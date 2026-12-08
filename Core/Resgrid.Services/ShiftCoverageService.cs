@@ -88,6 +88,12 @@ namespace Resgrid.Services
 
 			/// <summary>Shift id to its groups' department group ids (shift-wide needs are seen by those groups' admins).</summary>
 			public Dictionary<int, List<int>> ShiftGroupIds { get; } = new Dictionary<int, List<int>>();
+
+			/// <summary>Every shift day the roster read returned (started ones too) to its current start: an alert closes on its day's current start.</summary>
+			public Dictionary<int, DateTime> DayStarts { get; } = new Dictionary<int, DateTime>();
+
+			/// <summary>(shift day, position) to the moment the seat was found shortest.</summary>
+			public Dictionary<(int ShiftDayId, int ShiftPositionId), DateTime> SeatTimes { get; } = new Dictionary<(int, int), DateTime>();
 		}
 
 		#region Flag and access
@@ -279,9 +285,12 @@ namespace Resgrid.Services
 			var departmentId = department.DepartmentId;
 			var scan = new Scan();
 			// A failed roster read throws (RosterUnavailableException): no alert is ever resolved from a read that did not happen.
-			scan.Schedules = ((await _roster.Value.GetSchedulesForLocalDatesAsync(departmentId, fromLocal, toLocal, null, RosterChecks.None, cancellationToken))
-					?? new List<ShiftDaySchedule>())
-				.Where(s => ShiftCoverageAnalyzer.IsAhead(s, nowUtc)).OrderBy(s => s.StartsOnUtc).ToList();
+			var read = ((await _roster.Value.GetSchedulesForLocalDatesAsync(departmentId, fromLocal, toLocal, null, RosterChecks.None, cancellationToken))
+				?? new List<ShiftDaySchedule>()).Where(s => s?.Day != null).ToList();
+			// The current start of every day read, started or not: a day whose start moved closes its alert on the new start, not the stored one.
+			foreach (var schedule in read)
+				scan.DayStarts[schedule.Day.ShiftDayId] = schedule.StartsOnUtc;
+			scan.Schedules = read.Where(s => ShiftCoverageAnalyzer.IsAhead(s, nowUtc)).OrderBy(s => s.StartsOnUtc).ToList();
 
 			scan.Groups = (await _groups.GetAllGroupsForDepartmentAsync(departmentId) ?? new List<DepartmentGroup>()).Where(g => g != null).ToList();
 			scan.GroupNames = scan.Groups.GroupBy(g => g.DepartmentGroupId).ToDictionary(g => g.Key, g => g.First().Name);
@@ -300,12 +309,17 @@ namespace Resgrid.Services
 				return scan;
 
 			var fills = await PositionFillsAsync(departmentId, scan, cancellationToken);
-			var available = await AvailableCountsAsync(departmentId, scan.Schedules);
+			var available = await AvailableCountsAsync(departmentId, scan.Schedules, cancellationToken);
 			foreach (var schedule in scan.Schedules)
 			{
-				fills.TryGetValue(schedule.Day.ShiftDayId, out var dayFills);
-				available.TryGetValue(schedule.Day.ShiftDayId, out var count);
-				scan.Needs.AddRange(ShiftCoverageAnalyzer.Analyze(schedule, dayFills, scan.RoleNames, scan.GroupNames, count));
+				var dayId = schedule.Day.ShiftDayId;
+				fills.TryGetValue(dayId, out var dayFills);
+				available.TryGetValue(dayId, out var count);
+				var needs = ShiftCoverageAnalyzer.Analyze(schedule, dayFills, scan.RoleNames, scan.GroupNames, count);
+				foreach (var need in needs.Where(n => n.ShiftPositionId.HasValue))
+					if (scan.SeatTimes.TryGetValue((dayId, need.ShiftPositionId.Value), out var at))
+						need.AtUtc = at;
+				scan.Needs.AddRange(needs);
 			}
 
 			return scan;
@@ -313,23 +327,22 @@ namespace Resgrid.Services
 
 		/// <summary>
 		/// The SM3 seat fill of each day whose shift has required positions (only while Shifts.Rotations is on), from
-		/// <see cref="IShiftPositionsService.EvaluateDayAsync"/>: seats without a time window at the day's start, windowed seats at the minute
-		/// their window opens. A day whose seats could not be read is uncertain.
+		/// <see cref="IShiftPositionsService.EvaluateDayAsync"/> at every moment the set of active seats can change (<see cref="SeatInstants"/>):
+		/// each required seat keeps its greatest shortfall and the moment it was found. One member may sit seats whose windows do not overlap.
+		/// A day whose seats could not be read is uncertain; when the rotations flag cannot be read, every day is.
 		/// </summary>
 		private async Task<Dictionary<int, List<PositionFill>>> PositionFillsAsync(int departmentId, Scan scan, CancellationToken cancellationToken)
 		{
 			var result = new Dictionary<int, List<PositionFill>>();
-			bool rotationsOn;
-			try
+			var rotationsOn = await RotationsStateAsync(departmentId);
+			if (!rotationsOn.HasValue)
 			{
-				rotationsOn = await _rotations.Value.IsEnabledAsync(departmentId);
+				// Seats were not analyzed: a seat alert must not close (and raise Restored) because its need was not looked at.
+				foreach (var schedule in scan.Schedules)
+					scan.Uncertain.Add(schedule.Day.ShiftDayId);
+				return result;
 			}
-			catch (Exception ex)
-			{
-				Logging.LogException(ex, "Shifts coverage: the rotations flag could not be read; seats are not analyzed.");
-				rotationsOn = false;
-			}
-			if (!rotationsOn)
+			if (!rotationsOn.Value)
 				return result;
 
 			foreach (var shiftDays in scan.Schedules.GroupBy(s => s.Shift.ShiftId))
@@ -350,36 +363,31 @@ namespace Resgrid.Services
 
 				foreach (var position in positions)
 					scan.PositionNames[position.ShiftPositionId] = position.Name;
-				var required = positions.Where(p => p.IsRequired && p.MinimumCount > 0).ToList();
+				var required = new HashSet<int>(positions.Where(p => p.IsRequired && p.MinimumCount > 0).Select(p => p.ShiftPositionId));
 				if (required.Count == 0)
 					continue;
-				var minutes = required.Select(WindowStart).Distinct().ToList();
 
 				foreach (var schedule in shiftDays)
 				{
 					var dayId = schedule.Day.ShiftDayId;
 					try
 					{
-						var fills = new List<PositionFill>();
-						foreach (var minute in minutes)
+						var worst = new Dictionary<int, (PositionFill Fill, DateTime At)>();
+						foreach (var minute in SeatInstants(positions, schedule.StartsOnUtc, schedule.EndsOnUtc))
 						{
-							DateTime? at = null;
-							if (minute.HasValue)
-							{
-								at = schedule.StartsOnUtc.AddMinutes(minute.Value);
-								// The seat's window never opens during this day.
-								if (at.Value >= schedule.EndsOnUtc)
-									continue;
-							}
-
+							cancellationToken.ThrowIfCancellationRequested();
+							var at = schedule.StartsOnUtc.AddMinutes(minute);
 							var day = await _positions.Value.EvaluateDayAsync(departmentId, dayId, at);
 							if (day == null)
 								throw new InvalidOperationException($"The seats of shift day {dayId} could not be evaluated.");
-							var ids = new HashSet<int>(required.Where(p => WindowStart(p) == minute).Select(p => p.ShiftPositionId));
-							fills.AddRange((day.Positions ?? new List<PositionFill>()).Where(f => f?.Position != null && ids.Contains(f.Position.ShiftPositionId)));
+							foreach (var fill in (day.Positions ?? new List<PositionFill>()).Where(f => f?.Position != null && f.Active && required.Contains(f.Position.ShiftPositionId)))
+								if (!worst.TryGetValue(fill.Position.ShiftPositionId, out var current) || fill.Shortfall > current.Fill.Shortfall)
+									worst[fill.Position.ShiftPositionId] = (fill, at);
 						}
 
-						result[dayId] = fills;
+						result[dayId] = worst.Values.Select(w => w.Fill).ToList();
+						foreach (var pair in worst)
+							scan.SeatTimes[(dayId, pair.Key)] = pair.Value.At;
 					}
 					catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
 					{
@@ -396,24 +404,64 @@ namespace Resgrid.Services
 			return result;
 		}
 
-		private static int? WindowStart(ShiftPosition position) =>
-			position.ActiveFromMinute.HasValue && position.ActiveToMinute.HasValue ? position.ActiveFromMinute : null;
+		/// <summary>
+		/// The minutes after a day's start at which the set of active seats can change: the start (which also catches a window that wraps past
+		/// midnight and is already open then), and every window's opening and closing minute inside the day (repeated each 24 hours of a longer day).
+		/// </summary>
+		public static List<int> SeatInstants(IEnumerable<ShiftPosition> positions, DateTime startsOnUtc, DateTime endsOnUtc)
+		{
+			var length = (endsOnUtc - startsOnUtc).TotalMinutes;
+			var minutes = new SortedSet<int> { 0 };
+			foreach (var position in (positions ?? Enumerable.Empty<ShiftPosition>()).Where(p => p != null && p.ActiveFromMinute.HasValue && p.ActiveToMinute.HasValue))
+				foreach (var boundary in new[] { position.ActiveFromMinute.Value, position.ActiveToMinute.Value })
+					for (var minute = Math.Max(0, boundary); minute < length; minute += 1440)
+						if (minute > 0)
+							minutes.Add(minute);
+			return minutes.ToList();
+		}
+
+		/// <summary>
+		/// Shifts.Rotations for the seat analysis: true on, false confirmed off, null when the flag could not be read.
+		/// <see cref="IShiftRotationService.IsEnabledAsync"/> reads a failed flag read as off, so an off answer is confirmed with an evaluation
+		/// that throws on a failed read (a flag that is not defined reads as on, so "not found" after an off answer is a failed read too).
+		/// </summary>
+		private async Task<bool?> RotationsStateAsync(int departmentId)
+		{
+			try
+			{
+				if (await _rotations.Value.IsEnabledAsync(departmentId))
+					return true;
+				var evaluation = await _flags.EvaluateAsync(FeatureFlagKeys.ShiftsRotations, departmentId);
+				if (evaluation == null || evaluation.IsEnabled || evaluation.Source == FeatureFlagEvaluationSource.NotFound)
+				{
+					Logging.LogError($"Shifts coverage: the rotations flag for department {departmentId} gave no settled answer; seat alerts stay as they are.");
+					return null;
+				}
+				return false;
+			}
+			catch (Exception ex)
+			{
+				Logging.LogException(ex, "Shifts coverage: the rotations flag could not be read; seat alerts stay as they are.");
+				return null;
+			}
+		}
 
 		/// <summary>
 		/// Members available for the whole of each day and not already on it (availability, SM4), only while availability is on. A failed read
 		/// counts nobody: the count is a hint, never a reason to fail the pass.
 		/// </summary>
-		private async Task<Dictionary<int, int>> AvailableCountsAsync(int departmentId, List<ShiftDaySchedule> schedules)
+		private async Task<Dictionary<int, int>> AvailableCountsAsync(int departmentId, List<ShiftDaySchedule> schedules, CancellationToken cancellationToken)
 		{
 			var result = new Dictionary<int, int>();
 			IMemberAvailabilityService availability;
+			cancellationToken.ThrowIfCancellationRequested();
 			try
 			{
 				availability = _availability.Value;
 				if (availability == null || !await availability.IsEnabledAsync(departmentId))
 					return result;
 			}
-			catch (Exception ex)
+			catch (Exception ex) when (!(ex is OperationCanceledException && cancellationToken.IsCancellationRequested))
 			{
 				Logging.LogException(ex, "Shifts coverage: availability could not be read; nobody is counted as available.");
 				return result;
@@ -421,13 +469,15 @@ namespace Resgrid.Services
 
 			foreach (var window in schedules.GroupBy(s => (s.StartsOnUtc, s.EndsOnUtc)))
 			{
+				// Each read is its own round trip: none starts once the pass is cancelled.
+				cancellationToken.ThrowIfCancellationRequested();
 				List<string> userIds = null;
 				try
 				{
 					userIds = (await availability.GetAvailableForAsync(departmentId, window.Key.StartsOnUtc, window.Key.EndsOnUtc) ?? new List<AvailabilityWindow>())
 						.Where(w => w != null).Select(w => w.UserId).ToList();
 				}
-				catch (Exception ex)
+				catch (Exception ex) when (!(ex is OperationCanceledException && cancellationToken.IsCancellationRequested))
 				{
 					Logging.LogException(ex, "Shifts coverage: available members could not be read; nobody is counted as available.");
 				}
@@ -486,7 +536,7 @@ namespace Resgrid.Services
 			var last = today.AddDays(LookAheadDays);
 			var scan = await ScanAsync(department, today, last, nowUtc, cancellationToken);
 			var existing = (await _alerts.GetForDaysAsync(departmentId, today, last)) ?? new List<ShiftCoverageAlert>();
-			var plan = ShiftCoverageAnalyzer.Plan(existing, scan.Needs, scan.Uncertain, nowUtc);
+			var plan = ShiftCoverageAnalyzer.Plan(existing, scan.Needs, scan.Uncertain, nowUtc, scan.DayStarts);
 
 			var changed = 0;
 			var open = new List<ShiftCoverageAlert>();
@@ -638,7 +688,8 @@ namespace Resgrid.Services
 				try
 				{
 					sent = await ContentNoticeDelivery.SendAsync(_communication.Value, _departments, _settings, _profiles, departmentId, set.Select(r => r.Key).ToList(),
-						(culture, dept) => Digest(list, scan, dept ?? department, culture), EventCode(departmentId), "Coverage digest", cancellationToken);
+						(culture, dept) => Digest(list, scan, dept ?? department, culture), EventCode(departmentId), "Coverage digest", cancellationToken,
+						requireDelivery: true);
 				}
 				catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
 				{

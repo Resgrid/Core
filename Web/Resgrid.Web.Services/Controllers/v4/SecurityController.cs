@@ -28,6 +28,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 		private readonly IDepartmentTasksService _departmentTasksService;
 		private readonly ITimeOffService _timeOffService;
 		private readonly IShiftTradeLedgerService _shiftTradeLedgerService;
+		private readonly IRecallService _recallService;
+		private readonly IVacancyService _vacancyService;
 
 		/// <summary>
 		/// Operations to perform against the security sub-system
@@ -35,7 +37,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 		public SecurityController(IDepartmentsService departmentsService, IDepartmentGroupsService departmentGroupsService,
 			IPermissionsService permissionsService, IPersonnelRolesService personnelRolesService, IUserProfileService userProfileService,
 			INovuProvider novuProvider, IDepartmentTasksService departmentTasksService, ITimeOffService timeOffService,
-			IShiftTradeLedgerService shiftTradeLedgerService)
+			IShiftTradeLedgerService shiftTradeLedgerService, IRecallService recallService, IVacancyService vacancyService)
 		{
 			_departmentsService = departmentsService;
 			_departmentGroupsService = departmentGroupsService;
@@ -46,6 +48,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 			_departmentTasksService = departmentTasksService;
 			_timeOffService = timeOffService;
 			_shiftTradeLedgerService = shiftTradeLedgerService;
+			_recallService = recallService;
+			_vacancyService = vacancyService;
 		}
 		#endregion Members and Constructors
 
@@ -135,6 +139,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 			await SetWorkforceProRightsAsync(result.Data);
 			await SetTimeOffRightsAsync(result.Data);
 			await SetTradeLedgerRightsAsync(result.Data);
+			await SetRecallRightsAsync(result.Data);
+			await SetVacancyRightsAsync(result.Data);
 
 			result.PageSize = 1;
 			result.Status = ResponseHelper.Success;
@@ -198,6 +204,43 @@ namespace Resgrid.Web.Services.Controllers.v4
 			{
 				Resgrid.Framework.Logging.LogException(ex, "Security/GetCurrentUsersRights: the trade ledger right could not be read; failing closed.");
 				data.CanManageTradeLedger = false;
+			}
+		}
+
+		/// <summary>
+		/// Shifts recall navigation right (SM5): the user holds Start Recall (151) or is a department admin, and the department's Shifts.Recall
+		/// flag and Shifts module are on. Every active member answers their own recalls without it. Fails closed and never fails the rights call.
+		/// </summary>
+		private async Task SetRecallRightsAsync(DepartmentRightsResultData data)
+		{
+			try
+			{
+				var access = await _recallService.GetAccessAsync(DepartmentId, UserId);
+				data.CanStartRecall = access != null && access.Enabled && access.CanStart;
+			}
+			catch (System.Exception ex)
+			{
+				Resgrid.Framework.Logging.LogException(ex, "Security/GetCurrentUsersRights: the recall right could not be read; failing closed.");
+				data.CanStartRecall = false;
+			}
+		}
+
+		/// <summary>
+		/// Shifts vacancies and callbacks navigation right (SM5): the user manages vacancies for the department or for at least one group (Manage
+		/// Shifts or a department admin), and the department's Shifts.Vacancies flag and Shifts module are on. Every member answers their own
+		/// offers without it. Fails closed and never fails the rights call.
+		/// </summary>
+		private async Task SetVacancyRightsAsync(DepartmentRightsResultData data)
+		{
+			try
+			{
+				var access = await _vacancyService.GetAccessAsync(DepartmentId, UserId);
+				data.CanManageVacancies = access != null && access.Enabled && access.CanManageAny;
+			}
+			catch (System.Exception ex)
+			{
+				Resgrid.Framework.Logging.LogException(ex, "Security/GetCurrentUsersRights: the vacancy right could not be read; failing closed.");
+				data.CanManageVacancies = false;
 			}
 		}
 	}

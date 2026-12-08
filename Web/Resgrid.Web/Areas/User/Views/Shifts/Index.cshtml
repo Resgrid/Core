@@ -170,6 +170,11 @@
 										</td>
 										<td>
 											<a asp-controller="Shifts" asp-action="ShiftCalendar" asp-route-area="User" asp-route-shiftId="@g.ShiftId" class='btn btn-xs btn-primary'>@localizer["ViewCalendarButton"]</a>
+											@* Rotation rights follow the rotation page's own rule (Manage Rotations, by the shift's groups), not shift editing. *@
+											@if (showRotationButtons && rotationAccess.CanManageShift((g.Groups ?? new List<ShiftGroup>()).Select(x => x.DepartmentGroupId)))
+											{
+												<a asp-controller="ShiftRotations" asp-action="Shift" asp-route-area="User" asp-route-id="@g.ShiftId" class='btn btn-xs btn-default'>@rotationsLocalizer["ShiftRotationButton"]</a>
+											}
 											@* Department admins, and group admins whose groups make up the whole shift. *@
 											@if (Model.ManageableShiftIds.Contains(g.ShiftId))
 											{
@@ -178,10 +183,6 @@
 													<a asp-controller="Shifts" asp-action="EditShiftDetails" asp-route-area="User" asp-route-shiftId="@g.ShiftId" class='btn btn-xs btn-primary'>@localizer["EditDetailsButton"]</a>
 													<a asp-controller="Shifts" asp-action="EditShiftDays" asp-route-area="User" asp-route-shiftId="@g.ShiftId" class='btn btn-xs btn-success'>@localizer["EditCalendarButton"]</a>
 													<a asp-controller="Shifts" asp-action="EditShiftGroups" asp-route-area="User" asp-route-shiftId="@g.ShiftId" class='btn btn-xs btn-info'>@localizer["EditGroupsButton"]</a>
-												}
-												@if (showRotationButtons)
-												{
-													<a asp-controller="ShiftRotations" asp-action="Shift" asp-route-area="User" asp-route-id="@g.ShiftId" class='btn btn-xs btn-default'>@rotationsLocalizer["ShiftRotationButton"]</a>
 												}
 												@if (Model.CanDeleteShifts)
 												{

@@ -20,7 +20,9 @@ namespace Resgrid.Web.Services.Controllers.v4
 	/// <summary>
 	/// Shifts SM4 coverage look-ahead for the apps (free; shifts plan SM4, SF-11, VS17, VS18): what the caller may read, the needs short on
 	/// the shift days ahead (group roles, positions, minimum complements, with the available count) and the open shortfall alerts the hourly
-	/// analyzer recorded. 404 while the Shifts module or the Shifts.Coverage flag is off; 403 for a member who supervises no shifts.
+	/// analyzer recorded. Every route is 404 while the Shifts module or the Shifts.Coverage flag is off (department admins included).
+	/// GetCoverageAccess then answers 200 with CanView false for a member who supervises no shifts; the data routes (GetLookAhead,
+	/// GetOpenAlerts) answer 403 for that member. Each request takes one access decision (<see cref="IShiftCoverageService.GetAccessAsync"/>).
 	/// <see cref="IShiftCoverageService"/> decides what is short and who sees it (department admins and Create Shift holders every group,
 	/// group admins their own).
 	/// </summary>
@@ -45,15 +47,15 @@ namespace Resgrid.Web.Services.Controllers.v4
 		}
 		#endregion Members and Constructors
 
-		/// <summary>What the caller may read of coverage.</summary>
+		/// <summary>What the caller may read of coverage: 200 with CanView false for a member who supervises no shifts; 404 while coverage is off.</summary>
 		[HttpGet("GetCoverageAccess")]
 		[ProducesResponseType(StatusCodes.Status200OK)]
 		[ProducesResponseType(StatusCodes.Status404NotFound)]
 		public async Task<ActionResult<GetCoverageAccessResult>> GetCoverageAccess()
 		{
-			if (!await _coverage.IsEnabledAsync(DepartmentId))
-				return NotFound();
 			var access = await _coverage.GetAccessAsync(DepartmentId, UserId);
+			if (access == null || !access.Enabled)
+				return NotFound();
 			return Reply(new GetCoverageAccessResult
 			{
 				Data = new CoverageAccessResultData
@@ -77,17 +79,17 @@ namespace Resgrid.Web.Services.Controllers.v4
 		[ProducesResponseType(StatusCodes.Status404NotFound)]
 		public async Task<ActionResult<GetCoverageLookAheadResult>> GetLookAhead(int days = 14, int? groupId = null, CancellationToken cancellationToken = default)
 		{
-			if (!await _coverage.IsEnabledAsync(DepartmentId))
+			var access = await _coverage.GetAccessAsync(DepartmentId, UserId);
+			if (access == null || !access.Enabled)
 				return NotFound();
 			if (days < 1 || days > MaxDays)
 				return BadRequest();
-			var access = await _coverage.GetAccessAsync(DepartmentId, UserId);
 			if (!access.CanView)
 				return Forbid();
 
 			var lookAhead = await _coverage.GetLookAheadAsync(DepartmentId, UserId, days, groupId, cancellationToken);
 			if (lookAhead == null)
-				return Forbid();
+				return await RefusedAsync();
 
 			var alertIds = lookAhead.OpenAlerts.Where(a => !string.IsNullOrWhiteSpace(a.Fingerprint)).GroupBy(a => a.Fingerprint)
 				.ToDictionary(g => g.Key, g => g.First().ShiftCoverageAlertId);
@@ -109,20 +111,26 @@ namespace Resgrid.Web.Services.Controllers.v4
 		[ProducesResponseType(StatusCodes.Status404NotFound)]
 		public async Task<ActionResult<GetCoverageAlertsResult>> GetOpenAlerts(int daysAhead = 7, CancellationToken cancellationToken = default)
 		{
-			if (!await _coverage.IsEnabledAsync(DepartmentId))
+			var access = await _coverage.GetAccessAsync(DepartmentId, UserId);
+			if (access == null || !access.Enabled)
 				return NotFound();
 			if (daysAhead < 0 || daysAhead > MaxDays)
 				return BadRequest();
+			if (!access.CanView)
+				return Forbid();
 
 			var alerts = await _coverage.GetOpenAlertsForUserAsync(DepartmentId, UserId, daysAhead, cancellationToken);
 			if (alerts == null)
-				return Forbid();
+				return await RefusedAsync();
 
 			var result = new GetCoverageAlertsResult { Data = alerts.OpenAlerts.Select(a => AlertData(a, alerts)).ToList() };
 			return Reply(result, result.Data.Count);
 		}
 
 		#region Helpers
+		/// <summary>The read refused after access was granted (coverage turned off or the member's scope changed in between): 404 when off, else 403.</summary>
+		private async Task<ActionResult> RefusedAsync() => await _coverage.IsEnabledAsync(DepartmentId) ? (ActionResult)Forbid() : NotFound();
+
 		private static string Date(DateTime date) => date.ToString(DateFormat, CultureInfo.InvariantCulture);
 
 		private static DateTime Utc(DateTime value) => DateTime.SpecifyKind(value, DateTimeKind.Utc);

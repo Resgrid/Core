@@ -3,6 +3,6 @@
   "revision": 1,
   "kind": "partner",
   "launch": "scorm",
-  "title": "Partner course packages (SCORM / cmi5)",
-  "summary": "Course packages bought from a partner or exported from another learning system, imported as SCORM 1.2/2004 or cmi5 and played in a sandboxed player. Attribution and licence stay the publisher's."
+  "title": "Course packages you already have (SCORM / cmi5)",
+  "summary": "Course packages the department already has, exported from another learning system or bought from a provider (Resgrid supplies none), imported as SCORM 1.2/2004 or cmi5 and played in a sandboxed player. Attribution and licence stay the publisher's."
 }

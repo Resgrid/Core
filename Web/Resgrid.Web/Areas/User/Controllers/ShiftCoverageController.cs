@@ -38,16 +38,18 @@ namespace Resgrid.Web.Areas.User.Controllers
 		public static readonly int[] DayOptions = { 7, 14, 21, 28 };
 
 		private readonly IShiftCoverageService _coverage;
+		private readonly IShiftRotationService _rotations;
 		private readonly IDepartmentsService _departments;
 		private readonly IDepartmentGroupsService _groups;
 		private readonly IStringLocalizer<Resgrid.Localization.Areas.User.ShiftCoverage.ShiftCoverage> _text;
 
 		private ShiftCoverageAccess _access;
 
-		public ShiftCoverageController(IShiftCoverageService coverage, IDepartmentsService departments, IDepartmentGroupsService groups,
-			IStringLocalizer<Resgrid.Localization.Areas.User.ShiftCoverage.ShiftCoverage> text)
+		public ShiftCoverageController(IShiftCoverageService coverage, IShiftRotationService rotations, IDepartmentsService departments,
+			IDepartmentGroupsService groups, IStringLocalizer<Resgrid.Localization.Areas.User.ShiftCoverage.ShiftCoverage> text)
 		{
 			_coverage = coverage;
+			_rotations = rotations;
 			_departments = departments;
 			_groups = groups;
 			_text = text;
@@ -55,14 +57,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 		public override async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
 		{
-			if (!SettingsHelper.IsShiftsEnabled() || !await _coverage.IsEnabledAsync(DepartmentId))
-			{
-				context.Result = NotFound();
-				return;
-			}
-
+			// One read decides the gate: GetAccessAsync is off (and CanView false) while the Shifts module or the Shifts.Coverage flag is off.
 			_access = await _coverage.GetAccessAsync(DepartmentId, UserId);
-			if (_access == null || !_access.CanView)
+			if (_access == null || !_access.Enabled || !_access.CanView)
 			{
 				context.Result = NotFound();
 				return;
@@ -91,7 +88,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 				Days = span,
 				GroupId = groupId,
 				Groups = groups.Select(g => new KeyValuePair<int, string>(g.DepartmentGroupId, g.Name)).ToList(),
-				DayOptions = DayOptions.ToList(),
+				DayOptions = DayOptionsFor(span),
+				RotationsOn = await _rotations.IsEnabledAsync(DepartmentId),
 				DaysAhead = BuildDays(lookAhead, department, Text, CultureInfo.CurrentCulture),
 				TotalShort = lookAhead.Needs.Sum(n => n.Shortfall),
 				ShiftDays = lookAhead.Needs.Select(n => n.ShiftDayId).Distinct().Count()
@@ -103,11 +101,16 @@ namespace Resgrid.Web.Areas.User.Controllers
 		public async Task<IActionResult> Alerts(CancellationToken cancellationToken)
 		{
 			var department = await _departments.GetDepartmentByIdAsync(DepartmentId, false);
-			var lookAhead = await _coverage.GetLookAheadAsync(DepartmentId, UserId, DefaultDays, null, cancellationToken);
-			if (lookAhead == null)
+			// The stored open alerts only (today through the next DefaultDays - 1 days): the page needs no roster scan.
+			var alerts = await _coverage.GetOpenAlertsForUserAsync(DepartmentId, UserId, DefaultDays - 1, cancellationToken);
+			if (alerts == null)
 				return NotFound();
 
-			return View(new CoverageAlertsView { Alerts = BuildAlerts(lookAhead, department, Text, CultureInfo.CurrentCulture) });
+			return View(new CoverageAlertsView
+			{
+				Alerts = BuildAlerts(alerts, department, Text, CultureInfo.CurrentCulture),
+				RotationsOn = await _rotations.IsEnabledAsync(DepartmentId)
+			});
 		}
 
 		private string Text(string key) => _text[key].Value;
@@ -116,6 +119,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 		/// <summary>The look-ahead's day count within the page's bounds.</summary>
 		public static int ClampDays(int? days) => Math.Max(1, Math.Min(days ?? DefaultDays, 31));
+
+		/// <summary>The filter's day options with the page's own span among them, so another filter's submit keeps the range shown.</summary>
+		public static List<int> DayOptionsFor(int days) => DayOptions.Append(ClampDays(days)).Distinct().OrderBy(d => d).ToList();
 
 		/// <summary>The needs grouped by department-local date, each with its open alert's first seen and notified moments.</summary>
 		public static List<CoverageDayView> BuildDays(ShiftCoverageLookAhead lookAhead, Department department, Func<string, string> text, CultureInfo culture)
@@ -145,7 +151,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 						Available = need.AvailableCount,
 						AlertFirstSeen = alert == null ? null : Moment(alert.FirstSeenOn, department, culture),
 						AlertNotified = alert?.NotifiedOn == null ? null : Moment(alert.NotifiedOn.Value, department, culture),
-						IsSeat = need.Kind != (int)ShiftCoverageAlertKinds.GroupRole
+						IsSeat = need.Kind != (int)ShiftCoverageAlertKinds.GroupRole,
+						SeatAt = need.Kind != (int)ShiftCoverageAlertKinds.GroupRole && need.AtUtc.HasValue
+							? DateTime.SpecifyKind(need.AtUtc.Value, DateTimeKind.Utc).ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture)
+							: null
 					});
 				}
 

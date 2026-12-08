@@ -11,6 +11,7 @@ using Resgrid.Model.Events;
 using Resgrid.Model.Providers;
 using Resgrid.Model.Queue;
 using Resgrid.Model.Repositories;
+using Resgrid.Model.Repositories.Queries;
 using Resgrid.Model.Roster;
 using Resgrid.Model.Services;
 using Resgrid.Services;
@@ -877,6 +878,166 @@ namespace Resgrid.Tests.Services
 
 			result.Should().Be(ShiftTimeErrors.DurationOutOfRange);
 			_shiftsRepository.Verify(x => x.SaveOrUpdateAsync(It.IsAny<Shift>(), It.IsAny<CancellationToken>(), It.IsAny<bool>()), Times.Never);
+		}
+
+		[Test]
+		public async Task Changing_shift_times_commits_the_shift_and_its_days_together_then_moves_the_roster_on()
+		{
+			var unitOfWork = new Mock<IUnitOfWork>();
+			var roster = SpyRoster();
+			SetupTimeChangeWrites(failDayWrite: false);
+
+			(await ServiceWith(roster, unitOfWork.Object).ChangeShiftTimesAsync(ShiftId, 480, 1440, false)).Should().Be(ShiftTimeErrors.None);
+
+			unitOfWork.Verify(x => x.CommitChanges(), Times.Once);
+			unitOfWork.Verify(x => x.DiscardChanges(), Times.Never);
+			roster.Verify(x => x.InvalidateAsync(DepartmentId), Times.Once);
+		}
+
+		[Test]
+		public async Task A_failed_day_write_rolls_back_the_new_shift_times()
+		{
+			var unitOfWork = new Mock<IUnitOfWork>();
+			var roster = SpyRoster();
+			SetupTimeChangeWrites(failDayWrite: true);
+
+			Func<Task> change = () => ServiceWith(roster, unitOfWork.Object).ChangeShiftTimesAsync(ShiftId, 480, 1440, false);
+
+			await change.Should().ThrowAsync<InvalidOperationException>();
+			unitOfWork.Verify(x => x.DiscardChanges(), Times.Once, "the shift row and the day rows land together or not at all");
+			unitOfWork.Verify(x => x.CommitChanges(), Times.Never);
+			roster.Verify(x => x.InvalidateAsync(It.IsAny<int>()), Times.Never);
+		}
+
+		[Test]
+		public async Task Adding_or_removing_days_moves_the_roster_on()
+		{
+			var roster = SpyRoster();
+			_shiftDaysRepository.Setup(x => x.SaveOrUpdateAsync(It.IsAny<ShiftDay>(), It.IsAny<CancellationToken>(), It.IsAny<bool>()))
+				.ReturnsAsync((ShiftDay d, CancellationToken _, bool __) => d);
+
+			(await ServiceWith(roster).UpdateShiftDatesAsync(_shift, new List<ShiftDay> { _day, new ShiftDay { Day = _day.Day.AddDays(1) } })).Should().BeTrue();
+
+			roster.Verify(x => x.InvalidateAsync(DepartmentId), Times.Once);
+		}
+
+		[Test]
+		public async Task A_signup_that_needs_no_approval_moves_the_roster_on()
+		{
+			var roster = SpyRoster();
+
+			(await ServiceWith(roster).SignupUserForShiftDayAsync(ShiftDayId, PeerTeam, "someone")).Success.Should().BeTrue();
+
+			roster.Verify(x => x.InvalidateAsync(DepartmentId), Times.Once);
+		}
+
+		[Test]
+		public async Task A_signup_waiting_for_approval_moves_the_roster_on_once_through_its_notification()
+		{
+			var roster = SpyRoster();
+			_shift.RequireApproval = true;
+
+			(await ServiceWith(roster).SignupUserForShiftDayAsync(ShiftDayId, CrisisTeam, "clinician")).Item.ApprovalPending.Should().BeTrue();
+
+			// The pending-approval notification (PublishAsync) already invalidates; the new non-pending call does not add a second one.
+			roster.Verify(x => x.InvalidateAsync(DepartmentId), Times.Once);
+		}
+
+		[Test]
+		public async Task A_signup_is_not_deleted_when_its_shift_cannot_be_read()
+		{
+			_shiftsRepository.Setup(x => x.GetByIdAsync(77)).ThrowsAsync(new InvalidOperationException("shift read failed"));
+			var signup = new ShiftSignup { ShiftSignupId = 5, ShiftId = 77, UserId = "alice", ShiftDay = _day.Day };
+
+			Func<Task> delete = () => _service.DeleteShiftSignupAsync(signup);
+
+			await delete.Should().ThrowAsync<InvalidOperationException>();
+			_shiftSignupRepository.Verify(x => x.DeleteAsync(It.IsAny<ShiftSignup>(), It.IsAny<CancellationToken>()), Times.Never);
+		}
+
+		[Test]
+		public async Task A_trade_can_be_requested_for_a_day_still_running_on_its_stored_window()
+		{
+			// The shift's times say yesterday's day ended at 19:00; it kept a window that runs another hour (SF-18).
+			var now = DateTime.UtcNow;
+			var running = new ShiftDay
+			{
+				ShiftDayId = 41, ShiftId = ShiftId, Day = now.Date.AddDays(-1), StartsOnUtc = now.AddHours(-20), EndsOnUtc = now.AddHours(1)
+			};
+			_shift.Days.Add(running);
+			_signups.Add(new ShiftSignup { ShiftSignupId = 5, ShiftId = ShiftId, UserId = "alice", ShiftDay = running.Day, DepartmentGroupId = CrisisTeam });
+			_shiftSignupTradeRepository.Setup(x => x.SaveOrUpdateAsync(It.IsAny<ShiftSignupTrade>(), It.IsAny<CancellationToken>(), It.IsAny<bool>()))
+				.ReturnsAsync((ShiftSignupTrade t, CancellationToken _, bool __) => t);
+
+			var result = await _service.RequestTradeForSignupAsync(5, "alice", new List<string>(), null);
+
+			result.Error.Should().NotBe(ShiftActionErrors.DayInPast);
+			result.Success.Should().BeTrue();
+		}
+
+		[Test]
+		public async Task A_trade_cannot_be_requested_once_the_day_stored_window_has_ended()
+		{
+			// The shift's times (a 48-hour tour from midnight) say yesterday's day still runs; its stored window ended an hour ago.
+			var now = DateTime.UtcNow;
+			_shift.StartMinuteOfDay = 0;
+			_shift.DurationMinutes = 2880;
+			var ended = new ShiftDay
+			{
+				ShiftDayId = 41, ShiftId = ShiftId, Day = now.Date.AddDays(-1), StartsOnUtc = now.AddHours(-20), EndsOnUtc = now.AddHours(-1)
+			};
+			_shift.Days.Add(ended);
+			_signups.Add(new ShiftSignup { ShiftSignupId = 5, ShiftId = ShiftId, UserId = "alice", ShiftDay = ended.Day, DepartmentGroupId = CrisisTeam });
+
+			(await _service.RequestTradeForSignupAsync(5, "alice", new List<string>(), null)).Error.Should().Be(ShiftActionErrors.DayInPast);
+		}
+
+		[Test]
+		public async Task Today_list_keeps_a_day_still_running_on_its_stored_window()
+		{
+			var now = DateTime.UtcNow;
+			// Yesterday's day kept a window that runs another hour; the shift's times say it ended yesterday at 19:00.
+			var running = new ShiftDay
+			{
+				ShiftDayId = 41, ShiftId = ShiftId, Day = now.Date.AddDays(-1), StartsOnUtc = now.AddHours(-20), EndsOnUtc = now.AddHours(1)
+			};
+			var ended = new ShiftDay { ShiftDayId = 42, ShiftId = ShiftId, Day = now.Date.AddDays(-2) };
+			_shift.Days = new List<ShiftDay> { running, ended, _day };
+
+			var days = await _service.GetShiftDaysForDayAsync(now, DepartmentId);
+
+			days.Select(x => x.ShiftDayId).Should().Equal(41);
+		}
+
+		/// <summary>A roster that builds schedules from this fixture and records invalidations.</summary>
+		private Mock<IRosterService> SpyRoster()
+		{
+			var real = BuildRoster(null);
+			var roster = new Mock<IRosterService>();
+			roster.Setup(x => x.GetScheduleForDayAsync(It.IsAny<int>(), It.IsAny<RosterChecks>(), It.IsAny<CancellationToken>()))
+				.Returns((int id, RosterChecks checks, CancellationToken token) => real.GetScheduleForDayAsync(id, checks, token));
+			roster.Setup(x => x.InvalidateAsync(It.IsAny<int>())).Returns(Task.CompletedTask);
+			return roster;
+		}
+
+		private ShiftsService ServiceWith(Mock<IRosterService> roster, IUnitOfWork unitOfWork = null) =>
+			new ShiftsService(_shiftsRepository.Object, _shiftPersonRepository.Object, _shiftDaysRepository.Object, _shiftGroupsRepository.Object,
+				_shiftSignupRepository.Object, _shiftSignupTradeRepository.Object, _personnelRolesService.Object, _shiftSignupTradeUserRepository.Object,
+				_shiftSignupTradeUserShiftsRepository.Object, new Mock<IShiftStaffingRepository>().Object, new Mock<IShiftStaffingPersonRepository>().Object,
+				_departmentsService.Object, _departmentGroupsService.Object, new Mock<IShiftGroupAssignmentsRepository>().Object, _shiftGroupRolesRepository.Object,
+				_eventAggregator.Object, _departmentSettingsService.Object, unitOfWork: unitOfWork, roster: new Lazy<IRosterService>(() => roster.Object));
+
+		private void SetupTimeChangeWrites(bool failDayWrite)
+		{
+			_shiftDaysRepository.Setup(x => x.GetAllShiftDaysByShiftIdAsync(ShiftId)).ReturnsAsync(new List<ShiftDay> { _day });
+			if (failDayWrite)
+				_shiftDaysRepository.Setup(x => x.SaveOrUpdateAsync(It.IsAny<ShiftDay>(), It.IsAny<CancellationToken>(), It.IsAny<bool>()))
+					.ThrowsAsync(new InvalidOperationException("day write failed"));
+			else
+				_shiftDaysRepository.Setup(x => x.SaveOrUpdateAsync(It.IsAny<ShiftDay>(), It.IsAny<CancellationToken>(), It.IsAny<bool>()))
+					.ReturnsAsync((ShiftDay d, CancellationToken _, bool __) => d);
+			_shiftsRepository.Setup(x => x.SaveOrUpdateAsync(It.IsAny<Shift>(), It.IsAny<CancellationToken>(), It.IsAny<bool>()))
+				.ReturnsAsync((Shift s, CancellationToken _, bool __) => s);
 		}
 
 		private void SetupMembers(params string[] userIds)

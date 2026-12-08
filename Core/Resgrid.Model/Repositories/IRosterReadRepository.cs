@@ -21,6 +21,14 @@ namespace Resgrid.Model.Repositories
 		/// <summary>The department's shift days whose local date is in [fromLocalDate, toLocalDate] (dates only).</summary>
 		Task<List<ShiftDay>> GetShiftDaysInRangeAsync(int departmentId, DateTime fromLocalDate, DateTime toLocalDate, CancellationToken cancellationToken = default);
 
+		/// <summary>
+		/// The department's shift days whose local date is in [fromLocalDate, toLocalDate] and whose stored end instant is after
+		/// <paramref name="endsAfterUtc"/>: days stamped with longer instants than their shift's current times (the shift was shortened
+		/// after they were stamped) that are still running. Days without stored instants are left out (they follow their shift's times).
+		/// </summary>
+		Task<List<ShiftDay>> GetShiftDaysEndingAfterAsync(int departmentId, DateTime fromLocalDate, DateTime toLocalDate, DateTime endsAfterUtc,
+			CancellationToken cancellationToken = default);
+
 		/// <summary>Every day of one shift (for recomputing future days when its times change).</summary>
 		Task<List<ShiftDay>> GetShiftDaysForShiftAsync(int shiftId, CancellationToken cancellationToken = default);
 

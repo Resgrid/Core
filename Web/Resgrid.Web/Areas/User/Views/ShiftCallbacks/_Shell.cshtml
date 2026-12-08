@@ -1,0 +1,79 @@
+﻿@using Resgrid.Web.Areas.User.Models
+@using Resgrid.Web.Areas.User.Models.ShiftCallbacks
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftCallbacks.ShiftCallbacks> text
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Shifts.Shifts> shiftsLocalizer
+@*
+    Heading, section strip, banners and styles of the callback pages (Shifts SM5). ViewData["CallbacksTitle"] the heading (the module name
+    when absent), ViewData["CallbacksSubtitle"] optional, ViewData["CallbacksSection"] the current section (Index, MyOffers, Metrics, Delivery).
+*@
+@{
+    var shell = ViewData["ShiftCallbacksShell"] as CallbacksShellView ?? new CallbacksShellView();
+    var moduleName = text["ModuleTitle"].Value;
+    var title = (string)ViewData["CallbacksTitle"] ?? moduleName;
+    var subtitle = (string)ViewData["CallbacksSubtitle"];
+    var section = (string)ViewData["CallbacksSection"] ?? (shell.CanManage ? "Index" : "MyOffers");
+    var shiftsName = await departmentTerms.NameAsync(DepartmentTerms.Shifts, shiftsLocalizer["ShiftsHeader"].Value);
+    var tabs = new ModuleTabsView { Label = moduleName };
+    if (shell.CanManage)
+    {
+        tabs.Tabs.Add(new ModuleTab(text["TabOverview"].Value, "fa-phone", "ShiftCallbacks", "Index", section == "Index"));
+    }
+    tabs.Tabs.Add(new ModuleTab(text["TabMyOffers"].Value, "fa-inbox", "ShiftCallbacks", "MyOffers", section == "MyOffers"));
+    if (shell.CanManage)
+    {
+        tabs.Tabs.Add(new ModuleTab(text["TabMetrics"].Value, "fa-bar-chart", "ShiftCallbacks", "Metrics", section == "Metrics"));
+    }
+    if (shell.CanManageDepartment)
+    {
+        tabs.Tabs.Add(new ModuleTab(text["TabDelivery"].Value, "fa-sliders", "ShiftCallbacks", "Delivery", section == "Delivery"));
+    }
+}
+<link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/module-workspace.css" asp-append-version="true" />
+<style>
+    .callback-num { text-align: right; white-space: nowrap; }
+    .callback-inline-form { display: inline-flex; gap: 4px; align-items: center; margin: 0; }
+    .callback-pills { margin-bottom: 10px; }
+    .callback-pills .label { display: inline-block; margin: 0 4px 4px 0; padding: 4px 8px; }
+    .callback-pills a.is-current .label { outline: 2px solid #1c84c6; }
+    .callback-log-tampered { background: #fbeaec; }
+    .callback-badge { display: inline-block; margin-right: 4px; }
+    .callback-fieldset { border: 0; margin: 0 0 12px 0; padding: 0; }
+    .callback-fieldset legend { font-size: 13px; font-weight: 600; border: 0; margin-bottom: 4px; }
+</style>
+<div class="row wrapper border-bottom white-bg page-heading rgw-page-heading">
+    <div class="col-sm-12">
+        <h2>@title</h2>
+        <ol class="breadcrumb">
+            <li><a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a></li>
+            <li><a asp-controller="Shifts" asp-action="Index" asp-route-area="User">@shiftsName</a></li>
+            @if (title == moduleName)
+            {
+                <li class="active"><strong>@moduleName</strong></li>
+            }
+            else
+            {
+                <li><a asp-controller="ShiftCallbacks" asp-action="@(shell.CanManage ? "Index" : "MyOffers")" asp-route-area="User">@moduleName</a></li>
+                <li class="active"><strong>@title</strong></li>
+            }
+        </ol>
+        @if (!string.IsNullOrEmpty(subtitle))
+        {
+            <small class="text-muted">@subtitle</small>
+        }
+    </div>
+    <div class="col-sm-12 rgw-module-navigation">
+        @await Html.PartialAsync("~/Areas/User/Views/Shared/_ModuleTabs.cshtml", tabs)
+    </div>
+</div>
+@if (!string.IsNullOrEmpty(shell.Message))
+{
+    <div class="alert alert-success alert-dismissable m-t-sm" role="status" id="callbacks-message">
+        <button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>
+        <i class="fa fa-check" aria-hidden="true"></i> @shell.Message
+    </div>
+}
+@if (!string.IsNullOrEmpty(shell.Error))
+{
+    <div class="alert alert-danger m-t-sm" role="alert" id="callbacks-error"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> @shell.Error</div>
+}

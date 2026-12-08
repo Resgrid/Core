@@ -1,0 +1,27 @@
+@using Resgrid.Web.Areas.User.Models.LaborRules
+@model LaborRuleFindingsView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.LaborRules.LaborRules> laborText
+@*
+    Labor rule findings (Shifts SM4): one line per member and finding, most severe first, with the window it was measured over. Used by
+    the labor rule check page in front of a sign-up, assignment or trade and by the activation preview.
+*@
+@if (Model != null && Model.Lines.Count > 0)
+{
+    <ul class="list-unstyled labor-rule-findings m-b-sm">
+        @foreach (var line in Model.Lines)
+        {
+            <li class="m-b-xs">
+                <span class="label @line.SeverityClass">@line.SeverityName</span>
+                @if (!string.IsNullOrEmpty(line.MemberName))
+                {
+                    <strong>@line.MemberName:</strong>
+                }
+                <strong>@line.KindName</strong> — @line.Text
+                @if (!string.IsNullOrEmpty(line.Window))
+                {
+                    <br /><small class="text-muted">@line.Window</small>
+                }
+            </li>
+        }
+    </ul>
+}

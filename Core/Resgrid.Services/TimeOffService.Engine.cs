@@ -201,8 +201,10 @@ namespace Resgrid.Services
 					var rows = wrapped ? read.Where(r => r.TimeOffRequestId <= start).ToList() : read;
 					if (rows.Count > 0)
 					{
-						after = rows.Max(r => r.TimeOffRequestId);
+						// The cursor moves past a page only once the page finished: a page cancelled part way is read again by the next pass.
+						var last = rows.Max(r => r.TimeOffRequestId);
 						acted += await SweepPageAsync(rows, nowUtc, cancellationToken);
+						after = last;
 					}
 					if (rows.Count == SweepBatch)
 						continue;

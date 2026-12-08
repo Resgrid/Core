@@ -285,19 +285,30 @@ namespace Resgrid.Model.LaborRules
 		/// <summary>Sets one field (whole-number fields round to the nearest whole number; null clears it, so the default applies).</summary>
 		public void Set(LaborRuleParameterFields field, decimal? value)
 		{
-			int? whole = value.HasValue ? (int?)Math.Round(value.Value, MidpointRounding.AwayFromZero) : null;
+			// Whole-number fields round; a value past the int range clamps (Validate then refuses it as out of range) instead of overflowing,
+			// and decimal fields never go through the conversion.
+			int? Whole()
+			{
+				if (!value.HasValue)
+					return null;
+				if (value.Value >= int.MaxValue)
+					return int.MaxValue;
+				if (value.Value <= int.MinValue)
+					return int.MinValue;
+				return (int)Math.Round(value.Value, MidpointRounding.AwayFromZero);
+			}
 			switch (field)
 			{
 				case LaborRuleParameterFields.Hours: Hours = value; break;
 				case LaborRuleParameterFields.Ratio: Ratio = value; break;
 				case LaborRuleParameterFields.WindowHours: WindowHours = value; break;
-				case LaborRuleParameterFields.Days: Days = whole; break;
-				case LaborRuleParameterFields.DaysOff: DaysOff = whole; break;
-				case LaborRuleParameterFields.WindowDays: WindowDays = whole; break;
-				case LaborRuleParameterFields.ReferenceWeeks: ReferenceWeeks = whole; break;
-				case LaborRuleParameterFields.JoinGapMinutes: JoinGapMinutes = whole; break;
-				case LaborRuleParameterFields.NightStartMinute: NightStartMinute = whole; break;
-				case LaborRuleParameterFields.NightEndMinute: NightEndMinute = whole; break;
+				case LaborRuleParameterFields.Days: Days = Whole(); break;
+				case LaborRuleParameterFields.DaysOff: DaysOff = Whole(); break;
+				case LaborRuleParameterFields.WindowDays: WindowDays = Whole(); break;
+				case LaborRuleParameterFields.ReferenceWeeks: ReferenceWeeks = Whole(); break;
+				case LaborRuleParameterFields.JoinGapMinutes: JoinGapMinutes = Whole(); break;
+				case LaborRuleParameterFields.NightStartMinute: NightStartMinute = Whole(); break;
+				case LaborRuleParameterFields.NightEndMinute: NightEndMinute = Whole(); break;
 				case LaborRuleParameterFields.MinNightHours: MinNightHours = value; break;
 			}
 		}

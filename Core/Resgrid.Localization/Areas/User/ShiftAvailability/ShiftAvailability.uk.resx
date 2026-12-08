@@ -218,6 +218,14 @@
     <value>Кінець у час початку або раніше означає наступний день.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="ExtraDaysLabel" xml:space="preserve">
+    <value>Додаткові дні</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExtraDaysHelp" xml:space="preserve">
+    <value>Додаткові дні: повні дні, на які вікно триває після часу завершення (цілий тиждень: однаковий початок і кінець, плюс 6 днів).</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="EffectiveFromLabel" xml:space="preserve">
     <value>Діє з</value>
     <comment>machine-translated</comment>

@@ -130,14 +130,22 @@
     </script>
     @if (Model.ProtectionEnforced) {
         <script>
+            // Set while the protected section is held with unsaved input (concealServerContent kept the page rather than leaving it).
+            var heldDraft = false;
             window.resgridAdpPageRevealed = function () {
+                // A re-verify that brought a held draft back keeps it: its forms already carry the new grant, so the person saves it.
+                // Reopening here would reload the record and drop what they typed.
+                if (heldDraft) {
+                    heldDraft = false;
+                    return;
+                }
                 if (window.resgridAdpReveal) window.resgridAdpReveal.submitWithGrant(document.getElementById('record-inventory-reopen'));
             };
             // The protected section leaves the DOM at expiry (held in the reveal module's memory only): unsaved input waits for a re-verify,
             // otherwise the page is replaced by the withheld GET.
             window.resgridAdpPageConcealed = function () {
                 document.querySelectorAll('input[name="@HttpProtectedGrantContext.FormFieldName"]').forEach(function (field) { field.value = ''; });
-                resgridAdpReveal.concealServerContent({ hold: document.getElementById('record-inventory-protected'), withheldUrl: @Html.Raw(JsonConvert.SerializeObject(Url.Action("Edit", "RecordsInventory", new { area = "User", recordId = Model.RecordId, kind = Model.Kind }), new JsonSerializerSettings { StringEscapeHandling = StringEscapeHandling.EscapeHtml })) });
+                heldDraft = resgridAdpReveal.concealServerContent({ hold: document.getElementById('record-inventory-protected'), withheldUrl: @Html.Raw(JsonConvert.SerializeObject(Url.Action("Edit", "RecordsInventory", new { area = "User", recordId = Model.RecordId, kind = Model.Kind }), new JsonSerializerSettings { StringEscapeHandling = StringEscapeHandling.EscapeHtml })) });
             };
         </script>
         @await Html.PartialAsync("_AdpRevealScripts", new AdpRevealView {

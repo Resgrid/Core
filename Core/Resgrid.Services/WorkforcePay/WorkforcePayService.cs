@@ -582,7 +582,7 @@ namespace Resgrid.Services
 
 		/// <summary>Moves the default flag off every other row, in the caller's transaction (the same lock as the row that took it): a row that
 		/// changed under us is a conflict, never a silent second default. <paramref name="alsoKeep"/> keeps more rows' flags (rule set defaults
-		/// dated for a later takeover, and the one in force until then).</summary>
+		/// that take over on another date: the default timeline).</summary>
 		private async Task ClearOtherDefaultsAsync<T>(Ctx ctx, string keepId, IReadOnlyCollection<string> alsoKeep = null) where T : WorkforceRow
 		{
 			foreach (var row in await _rows.ListAsync<T>(ctx.DepartmentId, new { IsDefault = true }))
@@ -628,22 +628,16 @@ namespace Resgrid.Services
 		}
 
 		/// <summary>
-		/// A default rule set takes over on its EffectiveFrom (RuleSetFor picks the newest default in force on a date). Saving a later-dated
-		/// default leaves the default in force today flagged until then, so today's cards are never handed to whichever set has the best
-		/// priority; a default scheduled for a later date than today keeps its flag too (re-saving today's default never cancels it). The other
-		/// defaults in force today are replaced by the saved one and give the flag up.
+		/// A default rule set takes over on its EffectiveFrom (RuleSetFor picks the newest default in force on a date), so the defaults form a
+		/// timeline: each governs from its date until the next one takes over. Saving a default therefore replaces only a default that takes
+		/// over on the same date. An earlier default keeps its flag (it still governs the dates before the saved one, so a rebuild of an older
+		/// card is priced by the set that was the default then, not by whichever set has the best priority), and a default scheduled for a later
+		/// date keeps its flag too (re-saving today's default never cancels it).
 		/// </summary>
 		private async Task ClearOtherRuleSetDefaultsAsync(Ctx ctx, WorkforcePayRuleSet saved)
 		{
-			var today = TodayLocal(ctx.Department);
 			var others = (await _rows.ListAsync<WorkforcePayRuleSet>(ctx.DepartmentId, new { IsDefault = true })).Where(r => !Same(r.Id, saved.Id) && !r.IsArchived).ToList();
-			var keep = others.Where(r => r.EffectiveFrom.Date > today).Select(r => r.Id).ToList();
-			if (saved.EffectiveFrom.Date > today)
-			{
-				var current = others.Where(r => r.EffectiveFrom == default || r.EffectiveFrom.Date <= today)
-					.OrderByDescending(r => r.EffectiveFrom.Date).ThenBy(r => r.Priority).ThenBy(r => r.CreatedOn).FirstOrDefault();
-				if (current != null) keep.Add(current.Id);
-			}
+			var keep = others.Where(r => r.EffectiveFrom.Date != saved.EffectiveFrom.Date).Select(r => r.Id).ToList();
 			await ClearOtherDefaultsAsync<WorkforcePayRuleSet>(ctx, saved.Id, keep);
 		}
 
@@ -758,14 +752,16 @@ namespace Resgrid.Services
 				}
 				// The code a rule set uses: the one with the system key, else the department's own active code that made the seed skip (a REG
 				// entered by hand before the quick start has no system key). Only a code that pays like the standard one (paid, same category,
-				// hourly) is taken: an unpaid or flat REG would price every regular hour at nothing, so it stops the quick start with an error the
-				// administrator can act on instead.
+				// hourly) is taken: the first that fits of the system-key matches, then of the code matches. Only when there are candidates and none
+				// fits (an unpaid or flat REG would price every regular hour at nothing) does the quick start stop with an error the administrator
+				// can act on.
 				string CodeId(string key)
 				{
 					var standard = standardCodes.First(c => c.SystemKey == key);
-					var found = codes.FirstOrDefault(c => Same(c.SystemKey, key) && !c.IsArchived) ?? codes.FirstOrDefault(c => Same(c.Code, standard.Code) && !c.IsArchived);
-					if (found == null) return null;
-					if (!QuickStartCodeFits(found, standard)) throw Fail(409, "QuickStartPayCodeIncompatible");
+					var candidates = codes.Where(c => Same(c.SystemKey, key) && !c.IsArchived).Concat(codes.Where(c => Same(c.Code, standard.Code) && !c.IsArchived)).ToList();
+					if (candidates.Count == 0) return null;
+					var found = candidates.FirstOrDefault(c => QuickStartCodeFits(c, standard));
+					if (found == null) throw Fail(409, "QuickStartPayCodeIncompatible");
 					return found.Id;
 				}
 

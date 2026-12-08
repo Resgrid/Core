@@ -58,7 +58,7 @@ namespace Resgrid.Tests.Web.User
 			while (root != null && !File.Exists(Path.Combine(root.FullName, "Resgrid.sln"))) root = root.Parent;
 			var builder = WebApplication.CreateBuilder(new WebApplicationOptions { ContentRootPath = Path.Combine(root!.FullName, "Web", "Resgrid.Web"), EnvironmentName = "Testing" });
 			builder.Logging.ClearProviders(); builder.WebHost.UseUrls("http://127.0.0.1:0");
-			builder.Services.AddHttpContextAccessor(); builder.Services.AddLocalization(); builder.Services.AddWebOptimizer();
+			builder.Services.AddHttpContextAccessor(); builder.Services.AddLocalization(); builder.Services.AddWebOptimizerForTests();
 			// The real catalog and an allowing access check, so asp-for editors carry their Admin Assist field help.
 			var access = new Mock<IAdminAssistAccessService>();
 			access.Setup(a => a.CanAccessAsync(It.IsAny<AdminAssistActor>(), It.IsAny<bool>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);

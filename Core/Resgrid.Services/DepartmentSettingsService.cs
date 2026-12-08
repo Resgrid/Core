@@ -61,6 +61,10 @@ namespace Resgrid.Services
 		// Security-relevant settings ride the standard department-data window instead, so a missed
 		// invalidation cannot keep an old policy in force for two weeks.
 		private static TimeSpan SecuritySettingCacheLength = TimeSpan.FromDays(1);
+		// The roster policy decides who counts as on duty for dispatch. A cache fill that read the old row before an administrator's save can
+		// land after the save's invalidation (RetrieveAsync has no generation check), so the cached copy is kept short: a lost race
+		// corrects itself within a minute instead of standing for two weeks.
+		private static TimeSpan ShiftRosterPolicyCacheLength = TimeSpan.FromMinutes(1);
 		private static TimeSpan ThatsNotLongThisIsLongCacheLength = TimeSpan.FromDays(365);
 		private static TimeSpan TwoYearCacheLength = TimeSpan.FromDays(730);
 
@@ -2083,7 +2087,7 @@ namespace Resgrid.Services
 			}
 
 			var value = Config.SystemBehaviorConfig.CacheEnabled && !bypassCache
-				? await _cacheProvider.RetrieveAsync<string>(string.Format(ShiftRosterPolicyCacheKey, departmentId), getSetting, LongCacheLength)
+				? await _cacheProvider.RetrieveAsync<string>(string.Format(ShiftRosterPolicyCacheKey, departmentId), getSetting, ShiftRosterPolicyCacheLength)
 				: await getSetting();
 
 			if (!String.IsNullOrWhiteSpace(value))

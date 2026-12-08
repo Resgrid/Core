@@ -98,11 +98,12 @@
         }
         @if (Model.ProtectedGrant != null)
         {
-            @* ReportRevealed rendered the pay amounts in plain text: when the grant expires (or is concealed) the page is replaced by the
-               withheld GET of the same range so they leave the DOM. *@
+            @* ReportRevealed rendered the pay amounts in plain text: when the grant expires (or is concealed) the page content leaves the DOM
+               at once (held in the reveal module's memory only, never on screen) and the page is replaced by the withheld GET of the same
+               range. A navigation alone would leave the amounts on screen until the next page arrived. *@
             <script type="text/javascript">
                 window.resgridAdpPageConcealed = function () {
-                    window.location.replace(@Html.ScriptJson(Url.Action("Report", "TimePay", new { area = "User", from = TimePayForm.DateInput(Model.From), to = TimePayForm.DateInput(Model.To), groupBy = Model.GroupBy })));
+                    resgridAdpReveal.concealServerContent({ hold: document.querySelector('.wrapper-content'), withheldUrl: @Html.ScriptJson(Url.Action("Report", "TimePay", new { area = "User", from = TimePayForm.DateInput(Model.From), to = TimePayForm.DateInput(Model.To), groupBy = Model.GroupBy })) });
                 };
             </script>
         }

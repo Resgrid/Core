@@ -170,4 +170,8 @@
   <data name="Next" xml:space="preserve"><value>Successivo</value></data>
   <data name="IntervalUnit" xml:space="preserve"><value>Unità dell’intervallo</value></data>
   <data name="ImportPreviewAll" xml:space="preserve"><value>Mostra le altre {0} righe valide</value></data>
+  <data name="PresetLegalNotice" xml:space="preserve">
+    <value>Non è una consulenza legale. Gli intervalli di manutenzione dei modelli sono punti di partenza suggeriti, tratti da norme comuni e dalla prassi dei produttori. I vostri codici vigenti, l'autorità competente, l'assicuratore e le istruzioni del produttore decidono cosa è richiesto: confermate ogni intervallo con loro prima di farvi affidamento.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

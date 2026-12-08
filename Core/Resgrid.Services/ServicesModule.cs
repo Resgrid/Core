@@ -43,6 +43,9 @@ namespace Resgrid.Services
 			builder.RegisterType<AdminAssist.ShiftStaffingAutomationEvidenceSource>().As<Resgrid.Model.AdminAssist.IAdminAssistEvidenceSource>().InstancePerLifetimeScope();
 			builder.RegisterType<AdminAssist.RosterChecksEvidenceSource>().As<Resgrid.Model.AdminAssist.IAdminAssistEvidenceSource>().InstancePerLifetimeScope();
 			builder.RegisterType<AdminAssist.RotationsEvidenceSource>().As<Resgrid.Model.AdminAssist.IAdminAssistEvidenceSource>().InstancePerLifetimeScope();
+			builder.RegisterType<AdminAssist.ShiftCoverageEvidenceSource>().As<Resgrid.Model.AdminAssist.IAdminAssistEvidenceSource>().InstancePerLifetimeScope();
+			builder.RegisterType<AdminAssist.LaborRulesEvidenceSource>().As<Resgrid.Model.AdminAssist.IAdminAssistEvidenceSource>().InstancePerLifetimeScope();
+			builder.RegisterType<AdminAssist.VacanciesEvidenceSource>().As<Resgrid.Model.AdminAssist.IAdminAssistEvidenceSource>().InstancePerLifetimeScope();
 			builder.RegisterType<AdminAssist.SetupInventoryEvidenceSource>().As<Resgrid.Model.AdminAssist.IAdminAssistEvidenceSource>().InstancePerLifetimeScope();
 			builder.RegisterType<AdminAssist.VoiceEvidenceSource>().As<Resgrid.Model.AdminAssist.IAdminAssistEvidenceSource>().InstancePerLifetimeScope();
 			builder.RegisterType<AdminAssist.AdminAssistAskService>().As<Resgrid.Model.AdminAssist.IAdminAssistAskService>().InstancePerLifetimeScope();
@@ -304,6 +307,12 @@ namespace Resgrid.Services
 			builder.RegisterType<MemberAvailabilityService>().As<IMemberAvailabilityService>().InstancePerLifetimeScope();
 			// Shifts SM4 look-ahead coverage analyzer and shortfall alerts (worker 105).
 			builder.RegisterType<ShiftCoverageService>().As<IShiftCoverageService>().InstancePerLifetimeScope();
+			// Shifts SM5 outreach: offers, recalls and polls by push, SMS, voice and email; the month's SMS and voice use and quiet hours.
+			builder.RegisterType<ShiftOutreachService>().As<IShiftOutreachService>().InstancePerLifetimeScope();
+			// Shifts SM5 vacancies, first-come callback campaigns and the hash-chained offer log (worker 106).
+			builder.RegisterType<VacancyService>().As<IVacancyService>().InstancePerLifetimeScope();
+			// Shifts SM5 emergency recall with headcount, deployment availability polls and deployment holds with home-station backfill (worker 106).
+			builder.RegisterType<RecallService>().As<IRecallService>().InstancePerLifetimeScope();
 			// Workforce Pro SM7 time and pay (timecards, time clock, leave banks, payroll export).
 			builder.RegisterType<WorkforcePayService>().As<IWorkforcePayService>().InstancePerLifetimeScope();
 			// A lock's or reopen's Business Ops hours sync is an outbox row written with it; this runs it (post-commit, then worker command 40's retries).

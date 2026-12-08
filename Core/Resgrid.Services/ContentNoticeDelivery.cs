@@ -104,9 +104,13 @@ namespace Resgrid.Services
 			public string Message { get; }
 		}
 
+		/// <summary>
+		/// Sends the notice to each active member and returns how many it counts as sent: members it could be sent to, or with
+		/// <paramref name="requireDelivery"/> only members a channel actually delivered to (for a caller that retries when nothing went out).
+		/// </summary>
 		public static async Task<int> SendAsync(ICommunicationService communication, IDepartmentsService departments, IDepartmentSettingsService settings,
 			IUserProfileService profiles, int departmentId, IEnumerable<string> userIds, Func<CultureInfo, Department, Notice> compose, string eventCode,
-			string failure, CancellationToken cancellationToken)
+			string failure, CancellationToken cancellationToken, bool requireDelivery = false)
 		{
 			var wanted = (userIds ?? Enumerable.Empty<string>()).Where(id => !string.IsNullOrWhiteSpace(id)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 			if (wanted.Count == 0 || compose == null || !ConfigHelper.CanTransmit(departmentId))
@@ -130,7 +134,10 @@ namespace Resgrid.Services
 					var (culture, profile) = await cultures.ForMemberAsync(userId);
 					if (!composed.TryGetValue(culture.Name, out var notice))
 						composed[culture.Name] = notice = compose(culture, department);
-					if (await communication.SendNotificationAsync(userId, departmentId, notice.Message, number, department, notice.Title, profile, false, eventCode))
+					var counted = requireDelivery
+						? await communication.SendNotificationDeliveredAsync(userId, departmentId, notice.Message, number, department, notice.Title, profile, false, eventCode)
+						: await communication.SendNotificationAsync(userId, departmentId, notice.Message, number, department, notice.Title, profile, false, eventCode);
+					if (counted)
 						sent++;
 				}
 				catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)

@@ -11,7 +11,10 @@ namespace Resgrid.Model.Availability
 		/// <summary>The availability rows to write (not yet saved), in task order.</summary>
 		public List<MemberAvailability> Rows { get; set; } = new List<MemberAvailability>();
 
-		/// <summary>Tasks to deactivate: converted, or a one-off date already past (it would never run again).</summary>
+		/// <summary>
+		/// Tasks to deactivate: converted, or a one-off date already past and beyond the scheduler's same-day catch-up (it would never run
+		/// again).
+		/// </summary>
 		public List<int> ConvertedTaskIds { get; set; } = new List<int>();
 
 		/// <summary>Tasks left as they are: an unreadable time, no days, or data that is not a staffing level.</summary>
@@ -43,8 +46,14 @@ namespace Resgrid.Model.Availability
 			int.TryParse(task?.Data?.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var level) ? level : (int?)null;
 
 		/// <param name="kindForLevel">The availability kind for a staffing level (Available when null).</param>
+		/// <param name="catchUp">
+		/// The staffing scheduler's catch-up interval (WorkerConfig.ScheduledTaskCatchUpMinutes). A one-off whose time has passed but that
+		/// the scheduler could still run late (the same department-local day, within this interval, not before the task was added) is carried
+		/// over as a one-off row starting at its time, so the availability staffing pass catches it up instead (unless its staffing was
+		/// written already); none is carried over when zero.
+		/// </param>
 		public static StaffingConversionResult Convert(IEnumerable<ScheduledTask> tasks, int departmentId, string userId, DateTime nowUtc, Department department,
-			Func<int, int> kindForLevel = null)
+			Func<int, int> kindForLevel = null, TimeSpan catchUp = default)
 		{
 			var result = new StaffingConversionResult();
 			var weekly = new List<(ScheduledTask Task, int Level, int Minute, List<DayOfWeek> Days)>();
@@ -67,7 +76,7 @@ namespace Resgrid.Model.Availability
 						continue;
 					}
 					var local = DateTime.SpecifyKind(task.SpecifcDate.Value, DateTimeKind.Unspecified);
-					if (AvailabilityExpander.ToUtc(local, department) <= nowUtc)
+					if (AvailabilityExpander.ToUtc(local, department) <= nowUtc && !StillDueForCatchUp(task, local, nowUtc, department, catchUp))
 						result.ConvertedTaskIds.Add(task.ScheduledTaskId); // already ran (or never will): nothing to carry over
 					else
 						oneOff.Add((task, level.Value, local));
@@ -126,6 +135,20 @@ namespace Resgrid.Model.Availability
 			}
 
 			return result;
+		}
+
+		/// <summary>
+		/// A past one-off the staffing scheduler would still run late (ScheduledTask.GetDueOccurrence): its department-local day is today's,
+		/// it is at most <paramref name="catchUp"/> old, and it is not before the task was added.
+		/// </summary>
+		private static bool StillDueForCatchUp(ScheduledTask task, DateTime local, DateTime nowUtc, Department department, TimeSpan catchUp)
+		{
+			if (catchUp <= TimeSpan.Zero)
+				return false;
+			var startUtc = AvailabilityExpander.ToUtc(local, department);
+			if (nowUtc - startUtc > catchUp || local.Date != AvailabilityExpander.LocalDate(nowUtc, department))
+				return false;
+			return !task.AddedOn.HasValue || startUtc >= DateTime.SpecifyKind(task.AddedOn.Value, DateTimeKind.Utc);
 		}
 
 		/// <summary>Minutes from a weekly point to the next one (cyclic); a lone point lasts the week.</summary>

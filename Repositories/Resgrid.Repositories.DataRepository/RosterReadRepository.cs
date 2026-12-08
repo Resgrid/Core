@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Dapper;
 using Resgrid.Model;
 using Resgrid.Model.Repositories;
 using Resgrid.Model.Repositories.Connection;
@@ -79,6 +80,25 @@ namespace Resgrid.Repositories.DataRepository
 					FromDate = DatabaseTimestamp(DateTime.SpecifyKind(fromLocalDate.Date, DateTimeKind.Unspecified)),
 					ToDate = DatabaseTimestamp(DateTime.SpecifyKind(toLocalDate.Date.AddDays(1), DateTimeKind.Unspecified))
 				}, cancellationToken)).ToList();
+		}
+
+		public async Task<List<ShiftDay>> GetShiftDaysEndingAfterAsync(int departmentId, DateTime fromLocalDate, DateTime toLocalDate, DateTime endsAfterUtc,
+			CancellationToken cancellationToken = default)
+		{
+			if (toLocalDate.Date < fromLocalDate.Date)
+				(fromLocalDate, toLocalDate) = (toLocalDate, fromLocalDate);
+
+			var parameters = new DynamicParameters();
+			parameters.Add("DepartmentId", departmentId);
+			parameters.Add("FromDate", DatabaseTimestamp(DateTime.SpecifyKind(fromLocalDate.Date, DateTimeKind.Unspecified)));
+			parameters.Add("ToDate", DatabaseTimestamp(DateTime.SpecifyKind(toLocalDate.Date.AddDays(1), DateTimeKind.Unspecified)));
+			parameters.Add("EndsAfter", DatabaseTimestamp(DateTime.SpecifyKind(endsAfterUtc, DateTimeKind.Utc)), System.Data.DbType.DateTime2);
+			return (await QueryAsync<ShiftDay>(
+				$"SELECT d.* FROM {Tbl("ShiftDays")} d INNER JOIN {Tbl("Shifts")} s ON s.{Col("ShiftId")} = d.{Col("ShiftId")} " +
+				$"WHERE s.{Col("DepartmentId")} = {P}DepartmentId AND d.{Col("Day")} >= {P}FromDate AND d.{Col("Day")} < {P}ToDate " +
+				$"AND d.{Col("EndsOnUtc")} IS NOT NULL AND d.{Col("EndsOnUtc")} > {P}EndsAfter " +
+				$"ORDER BY d.{Col("Day")}, d.{Col("ShiftDayId")}",
+				parameters, cancellationToken)).ToList();
 		}
 
 		public async Task<List<ShiftDay>> GetShiftDaysForShiftAsync(int shiftId, CancellationToken cancellationToken = default) =>

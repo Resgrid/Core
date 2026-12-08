@@ -15,7 +15,14 @@ namespace Resgrid.Model.Roster
 		/// <summary>Overlaps with another shift, a static crew, a desk row, a deployment, a calendar item or a class (SF-22, warn).</summary>
 		Conflicts = 2,
 
-		All = Certifications | Conflicts
+		All = Certifications | Conflicts,
+
+		/// <summary>
+		/// Every requested check must complete: a check source that fails throws <see cref="RosterUnavailableException"/> instead of being
+		/// logged and skipped, so a count read from the schedules is never a zero from a failed check (Admin Assist evidence). Not part of
+		/// <see cref="All"/>: day views stay advisory.
+		/// </summary>
+		Strict = 4
 	}
 
 	/// <summary>What <c>IRosterService.ResolveAsync</c> includes.</summary>

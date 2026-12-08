@@ -12,9 +12,11 @@ namespace Resgrid.Services
 	/// The durable Business Ops hours sync of a Workforce Pro SM7 timecard (PR #599 round 2). Locking a card (or reopening it) writes a
 	/// TimecardBusinessOpsSync row to the domain event outbox in the same transaction (WorkforcePayService.QueueBusinessOpsSyncAsync). The
 	/// outbox dispatches it after the commit and, when that did not happen or this listener threw, again from worker command 40 with backoff
-	/// (DomainEventOutboxService), so a sync that fails after the card's change commits is retried until the Business Ops copy matches the card.
-	/// The sync reads the card afresh, so a late or repeated row always brings the copy to the card's current state. An auto-activated
-	/// singleton like <see cref="ChecklistReviewOutboxListener"/>; it listens on the async rail, the one the outbox awaits for its retry decision.
+	/// (DomainEventOutboxService), so a sync that fails after the card's change commits is retried. The retries are bounded: after
+	/// DomainEventOutboxService.MaximumAttempts (8) failed deliveries the row is parked as Failed and the Business Ops copy can stay behind the
+	/// card (the parked row shows in the outbox health counts) until the card's next lock or reopen queues a new sync. The sync reads the card
+	/// afresh, so a late or repeated row always brings the copy to the card's current state. An auto-activated singleton like
+	/// <see cref="ChecklistReviewOutboxListener"/>; it listens on the async rail, the one the outbox awaits for its retry decision.
 	/// </summary>
 	public sealed class WorkforcePayOutboxListener
 	{

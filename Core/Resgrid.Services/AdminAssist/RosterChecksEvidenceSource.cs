@@ -14,8 +14,8 @@ namespace Resgrid.Services.AdminAssist
 	/// <summary>
 	/// Shifts SM1 roster checks (shifts plan §4.3, SF-21, SF-22): over the next seven days of shift days, how many roster entries have a
 	/// certification gap for a role they fill and how many overlap another shift, a static crew, a deployment, a calendar item or a class.
-	/// Read through the one roster resolver with the department's roster settings; counts only, no member is named. A failed roster read
-	/// fails the source (never zero).
+	/// Read through the one roster resolver with the department's roster settings; counts only, no member is named. A failed roster read,
+	/// or a check that could not run (strict checks), fails the source (never zero).
 	/// </summary>
 	public sealed class RosterChecksEvidenceSource(IRosterService roster, IDepartmentsService departments) : IAdminAssistEvidenceSource
 	{
@@ -37,8 +37,10 @@ namespace Resgrid.Services.AdminAssist
 			if (certificationsOn || conflictsOn)
 			{
 				var localToday = now.TimeConverter(department).Date;
-				var checks = (certificationsOn ? RosterChecks.Certifications : RosterChecks.None) | (conflictsOn ? RosterChecks.Conflicts : RosterChecks.None);
-				var schedules = await roster.GetSchedulesForLocalDatesAsync(actor.DepartmentId, localToday, localToday.AddDays(LookAheadDays), null, checks, ct)
+				var checks = (certificationsOn ? RosterChecks.Certifications : RosterChecks.None) | (conflictsOn ? RosterChecks.Conflicts : RosterChecks.None) |
+				             RosterChecks.Strict;
+				// Seven local dates, inclusive: today through day 6.
+				var schedules = await roster.GetSchedulesForLocalDatesAsync(actor.DepartmentId, localToday, localToday.AddDays(LookAheadDays - 1), null, checks, ct)
 					?? throw new InvalidOperationException("Roster unavailable.");
 				ct.ThrowIfCancellationRequested();
 

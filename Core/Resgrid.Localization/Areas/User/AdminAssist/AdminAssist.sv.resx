@@ -8746,11 +8746,11 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeaturePurpose.addon-lms" xml:space="preserve">
-    <value>Tillägget för utbildningshantering, i paket om 25 medlemmar: kurser, formella utbildningsrapporter och verifierbara intyg. Erbjuds när Resgrid aktiverar det för er avdelning.</value>
+    <value>Tillägget för lärhantering, köpt i paket om 25 medlemmar: verktyg för att skapa eller importera kurser, formella utbildningsrapporter och verifierbara intyg. Det innehåller inget kursinnehåll; avdelningar skriver egna kurser eller importerar dem de redan har. Erbjuds när Resgrid aktiverar det för er avdelning.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureValue.addon-lms" xml:space="preserve">
-    <value>Lägger till kurser, formella rapporter och verifierbara intyg till det kostnadsfria utbildningsregistret, för de medlemmar ni aktiverar.</value>
+    <value>Lägger till avdelningens egna kurser, formella rapporter och verifierbara intyg i det kostnadsfria utbildningsregistret, för de medlemmar ni aktiverar.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureExample.addon-lms" xml:space="preserve">
@@ -10014,7 +10014,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.ai-course-drafts" xml:space="preserve">
-    <value>Kräver Enhanced AI med kunskapssvar och LMS-tillägget; öppna Utbildning, Kursbibliotek, Utkast med AI. Utkast publiceras aldrig av sig själva, varje tal måste finnas i de citerade avsnitten, innehåll markerat ingen AI skickas aldrig och avdelningar med Advanced Data Protection får inga utkast.</value>
+    <value>Kräver Enhanced AI med kunskapssvar och LMS-tillägget; öppna Utbildning, Hantera kurser, Utkast med AI. Utkast publiceras aldrig av sig själva, varje tal måste finnas i de citerade avsnitten, innehåll markerat ingen AI skickas aldrig och avdelningar med Advanced Data Protection får inga utkast.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Feature.ai-flashcards" xml:space="preserve">
@@ -10038,15 +10038,15 @@
     <comment>machine-translated</comment>
   </data>
   <data name="Feature.lms-starter-courses" xml:space="preserve">
-    <value>Startkurser</value>
+    <value>Startmallar</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeaturePurpose.lms-starter-courses" xml:space="preserve">
-    <value>Kurser skrivna av Resgrid (kom igång med Resgrid, grunderna i säkerhet vid insats, en disposition om farliga ämnen, förargrunder) att kopiera till avdelningen som utkast.</value>
+    <value>Korta kursmallar skrivna av Resgrid (kom igång med Resgrid, grundläggande säkerhet vid insatser, en disposition för medvetenhet om farliga ämnen, grundläggande körning och fler) som en avdelning kopierar som utkast och fyller med sina egna rutiner. De är inte färdiga kurser och inte ett kursbibliotek.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureValue.lms-starter-courses" xml:space="preserve">
-    <value>En avdelning får en strukturerad första kurs på några minuter och anpassar den till sina rutiner; kopian behåller källangivelsen och partnerplatserna visar var ackrediterat innehåll kopplas in.</value>
+    <value>En avdelning börjar en kurs från en struktur i stället för en tom sida och anpassar den till sina rutiner; kopian behåller sin källhänvisning. Utöver Akademin är dessa mallar det enda innehåll Resgrid tillhandahåller.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureExample.lms-starter-courses" xml:space="preserve">
@@ -10054,7 +10054,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.lms-starter-courses" xml:space="preserve">
-    <value>Kräver LMS-tillägget och Hantera kurser; öppna Utbildning, Kursbibliotek, Startkurser. Startkurserna innehåller ingen standardtext och ingen ackreditering.</value>
+    <value>Kräver LMS-tillägget och Hantera kurser; öppna Utbildning, Hantera kurser, Startmallar. Mallarna innehåller ingen standardtext och ingen ackreditering.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Setting.LmsStandardsSettings" xml:space="preserve">
@@ -10110,15 +10110,15 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeaturePurpose.lms-content-standards" xml:space="preserve">
-    <value>Importera SCORM 1.2/2004- och cmi5-paket som spelas upp i en isolerad spelare, starta vidareutbildningskurser från tredje part via LTI 1.3 med poängåterföring och skicka resultat till ett externt LRS som xAPI-uttryck.</value>
+    <value>Importera de SCORM 1.2/2004- och cmi5-paket avdelningen redan har, uppspelade i en isolerad spelare, starta kurser den licensierar från en extern leverantör via LTI 1.3 med poängåterföring, och skicka resultat till ett externt LRS som xAPI-uttryck.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureValue.lms-content-standards" xml:space="preserve">
-    <value>E-learning från partner och köpt innehåll körs i Resgrid och hamnar i utbildningsintyget, och resultaten kan gå till avdelningens egen LRS.</value>
+    <value>E-learning som avdelningen redan äger eller licensierar körs i Resgrid och hamnar i utbildningsregistret, och resultat kan flöda till avdelningens eget LRS. Resgrid tillhandahåller inga paket eller LTI-innehåll.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureExample.lms-content-standards" xml:space="preserve">
-    <value>En hjärtkurs från en CAPCE-leverantör startar från en lektion via LTI; poängen kommer tillbaka, lektionen slutförs och poängen hamnar i medlemmens intyg.</value>
+    <value>En avdelning som licensierar en hjärtkurs från en CAPCE-ackrediterad leverantör startar den från en kurslektion via LTI; poängen kommer tillbaka, lektionen slutförs och fortbildningstimmarna hamnar i medlemmens utbildningsregister.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.lms-content-standards" xml:space="preserve">
@@ -10569,7 +10569,7 @@
     <value>Ingen urdrifttagning passerar 10 timmar per dygn utan brandbevakning eller annan åtgärd, och försäkringsbolaget och räddningstjänsten meddelas i tid.</value>
   </data>
   <data name="FeatureSetup.fire-protection-impairments" xml:space="preserve">
-    <value>Under Beredskap, Brandskydd registrerar du varje urdrifttagning innan anläggningen stängs av, eller som en akut urdrifttagning.</value>
+    <value>Under Beredskap, Brandskydd registrerar du varje urdrifttagning innan anläggningen stängs av, eller som en akut urdrifttagning. Tröskeln på 10 timmar är ett förslag från NFPA 25, inte juridisk rådgivning: bekräfta den med ansvarig myndighet och ert försäkringsbolag.</value>
   </data>
   <data name="Feature.fire-watches" xml:space="preserve">
     <value>Brandbevakningar</value>
@@ -10581,7 +10581,7 @@
     <value>En missad rond når brandvakten, sedan arbetsledaren och kontrollrummet, och varje rond finns registrerad för försäkringsbolaget.</value>
   </data>
   <data name="FeatureSetup.fire-watches" xml:space="preserve">
-    <value>Lägg till förinställningarna för bevakningstyper, ställ in eskaleringsstegen för var och en och starta sedan en bevakning från ett tillstånd för heta arbeten eller en urdrifttagning.</value>
+    <value>Lägg till förinställningarna för bevakningstyper, ställ in eskaleringsstegen för var och en och starta sedan en bevakning från ett tillstånd för heta arbeten eller en urdrifttagning. Förvalens längder är förslag, inte juridisk rådgivning: bekräfta dem med ansvarig myndighet och ert försäkringsbolag.</value>
   </data>
   <data name="Feature.fire-watch-checkpoint-labels" xml:space="preserve">
     <value>Kontrollpunktsetiketter</value>
@@ -10611,7 +10611,7 @@
     <value>Varje brandsläckares månatliga, årliga, 6-åriga och hydrostatiska datum i en lista för försäkringsbolaget och brandinspektören.</value>
   </data>
   <data name="FeatureSetup.equipment-service" xml:space="preserve">
-    <value>Under Beredskap, Utrustningsservice lägger du till en klass från en förinställning, länkar inventarieartiklarna och bekräftar varje krav på utrustningsenheterna.</value>
+    <value>Under Beredskap, Utrustningsservice lägger du till en klass från en förinställning, länkar inventarieartiklarna och bekräftar varje krav på utrustningsenheterna. Förvalens intervall är förslag, inte juridisk rådgivning: bekräfta dem mot era gällande föreskrifter, med ansvarig myndighet och tillverkaren.</value>
   </data>
   <data name="Rule.impairment-over-threshold" xml:space="preserve">
     <value>Urdrifttagning över gränsvärdet utan åtgärd</value>
@@ -10991,7 +10991,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeaturePurpose.shift-trade-ledger" xml:space="preserve">
-    <value>Varje genomfört passbyte registreras: vem som arbetade för vem, när och hur många timmar, och vad som fortfarande är skyldigt mellan varje par medlemmar efter återbetalningar och efterskänkningar. Reskontran är informativ (FLSA 7(p)(3) kräver ingen återbetalning) och ett byte ändrar aldrig timmarna på tidrapporten; avdelningen kan sätta en återbetalningsfrist och se förfallna saldon.</value>
+    <value>Varje genomfört passbyte registreras: vem som arbetade för vem, när och hur många timmar, och vad som fortfarande är skyldigt mellan varje par medlemmar efter återbetalningar och efterskänkningar. Reskontran är informativ (FLSA 7(p)(3) kräver ingen återbetalning) och ett byte ändrar aldrig timmarna på tidrapporten; avdelningen kan sätta en återbetalningsfrist och se förfallna saldon. Detta är inte juridisk rådgivning: bekräfta hur bytt tid behandlas i er jurisdiktion.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.shift-trade-ledger" xml:space="preserve">
@@ -11039,7 +11039,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.workforce-time-pay" xml:space="preserve">
-    <value>Slå på Tid och lön i Workforce Pro, öppna sedan Tid och lön, Inställningar och välj en snabbstartsmall för att skapa lönearter, en lönekalender och en regeluppsättning. Ange varje medlems regeluppsättning och lönesats på fliken Medlemmar, bygg periodens tidrapporter på Översikten och lägg till en exportprofil som matchar er lönetjänsts importformat.</value>
+    <value>Slå på Tid och lön i Workforce Pro, öppna sedan Tid och lön, Inställningar och välj en snabbstartsmall för att skapa lönearter, en lönekalender och en regeluppsättning. Ange varje medlems regeluppsättning och lönesats på fliken Medlemmar, bygg periodens tidrapporter på Översikten och lägg till en exportprofil som matchar er lönetjänsts importformat. Förval är förslag, inte juridisk rådgivning: bekräfta varje gräns för er jurisdiktion och era avtal innan ni betalar enligt dem.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Setting.ShiftRosterPolicy" xml:space="preserve">
@@ -11247,7 +11247,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FieldHelp.VacancyDeliveryPolicy.QuietHoursEnabled" xml:space="preserve">
-    <value>På: SMS och röstsamtal för inkallningar och utlåningsförfrågningar väntar tills de tysta timmarna är slut. Push skickas ändå. Akuta inkallningar ignorerar dem.</value>
+    <value>På: under tysta timmar skickas ett inkallningserbjudande bara via push och e-post (en medlem som bara nås via SMS eller röstsamtal får det efteråt), liksom en utlåningsförfrågan. Akuta inkallningar ignorerar dem.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Field.VacancyDeliveryPolicy.QuietStartMinute" xml:space="preserve">
@@ -11328,6 +11328,114 @@
   </data>
   <data name="FieldHelp.VacancyDeliveryPolicy.UnfilledAlertHours" xml:space="preserve">
     <value>En vakans som fortfarande är öppen så många timmar före start utlöser ”Vakans ej tillsatt” och meddelar schemaläggarna. 0: vid start.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-availability" xml:space="preserve">
+    <value>Tillgänglighet och beredskap</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-availability" xml:space="preserve">
+    <value>Medlemmar anger när de kan och inte kan arbeta och om de har beredskap; arbetsledare ser lagets tillgänglighet, avdelningsadministratörer anger arbetsklasser och ett passdags segment registrerar delpass, förlängning och tidig avlösning.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-availability" xml:space="preserve">
+    <value>Öppna Pass och sedan Tillgänglighet. Medlemmar lägger till sina tider och beredskap; arbetsledare använder Lagets tillgänglighet; avdelningsadministratörer anger varje medlems arbetsklass under Arbetsklasser.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-labor-rules" xml:space="preserve">
+    <value>Arbetstidsregler</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-labor-rules" xml:space="preserve">
+    <value>Kontrollerar anmälningar, tilldelningar, byten och inkallningserbjudanden mot regler för arbete och vila (kostnadsfria paket för NWCG, EU:s och Storbritanniens arbetstid, kanadensisk federal rätt och trötthetsgrunder, eller egna): varnar, kräver skäl eller blockerar, med registrerade åsidosättanden och undantag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-labor-rules" xml:space="preserve">
+    <value>Öppna Pass och sedan Arbetstidsregler. Lägg till ett paket eller bygg en regeluppsättning, välj vilka arbetsklasser den gäller, förhandsgranska vem som skulle få anmärkningar och aktivera den. Ge behörigheten ”Åsidosätt arbetstidsregler” till de roller som får gå förbi en blockering. Paketens värden är förslag, inte juridisk rådgivning: bekräfta varje siffra för er jurisdiktion innan ni aktiverar en uppsättning.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-coverage-lookahead" xml:space="preserve">
+    <value>Bemanningsprognos</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-coverage-lookahead" xml:space="preserve">
+    <value>Kontrollerar varje timme de kommande veckorna efter passdagar som saknar positioner eller rolltäckning och meddelar schemaläggarna, så att luckor upptäcks före dagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-coverage-lookahead" xml:space="preserve">
+    <value>Ange positioner och rolltäckning för passen (Rotationer), öppna sedan Pass och Bemanningsprognos för att se dagar med brist; varningar går till passets gruppadministratörer.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-callbacks" xml:space="preserve">
+    <value>Inkallningar (lediga pass)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-callbacks" xml:space="preserve">
+    <value>Öppnar vakanser för tomma platser (för hand, från godkänd ledighet, bemanningsluckor eller utlåningar) och erbjuder dem behöriga medlemmar i vågor via push, e-post och, när det är tillåtet, SMS och röstsamtal; första giltiga ja tillsätter platsen och varje steg sparas i en manipuleringssäker erbjudandelogg.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-callbacks" xml:space="preserve">
+    <value>Öppna Pass, sedan Inkallningar och sedan Utskick för att välja kanaler, vågor, tysta timmar och gränser för SMS och röstsamtal. Öppna sedan en vakans från en passdag och starta en inkallning; medlemmar svarar under Mina erbjudanden, i appen, med SMS-svar eller per telefon.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-recall" xml:space="preserve">
+    <value>Akut inkallning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-recall" xml:space="preserve">
+    <value>Kallar in medlemmar som inte är i tjänst med kritisk push (och SMS eller röstsamtal när det är tillåtet) och visar live vem som kommer och när; frågar även efter tillgänglighet för utlåningar och ersätter utlånade medlemmars hemmaplatser.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-recall" xml:space="preserve">
+    <value>Ge behörigheten ”Starta inkallning” till de roller som får kalla in personal, tillåt vid behov SMS eller röstsamtal under Inkallningar, Utskick, och se till att medlemmarnas mobilnummer är verifierade. Öppna Pass och sedan Inkallning för att starta en och följa antalet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.coverage-shortfalls" xml:space="preserve">
+    <value>Pass de kommande 7 dagarna saknar positioner eller roller</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.coverage-shortfalls" xml:space="preserve">
+    <value>Bemanningsprognosen hittade passdagar den kommande veckan där tillsatta platser eller roller understiger passets behov. De som arbetar då kan bli hårt belastade och en nödvändig roll kan saknas.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.coverage-shortfalls" xml:space="preserve">
+    <value>Öppna Pass och sedan Bemanningsprognos och fyll dagarna med brist: tilldela medlemmar, öppna en vakans och starta en inkallning, eller ändra passets positioner om behovet ändrats.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.labor-rule-overrides" xml:space="preserve">
+    <value>Arbetstidsreglerna åsidosätts ofta</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.labor-rule-overrides" xml:space="preserve">
+    <value>Fler än 10 blockerande anmärkningar har åsidosatts de senaste 30 dagarna. Täta åsidosättanden betyder att reglerna inte passar hur avdelningen bemannar, eller att personal arbetar över säkra gränser.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.labor-rule-overrides" xml:space="preserve">
+    <value>Öppna Pass, sedan Arbetstidsregler och sedan Åsidosättanden, granska skälen och justera antingen regeluppsättningen (gränser, allvarlighetsgrader, arbetsklasser) eller åtgärda bemanningen som tvingar fram åsidosättandena.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.vacancies-unfilled-soon" xml:space="preserve">
+    <value>Vakanser som börjar snart är fortfarande inte tillsatta</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.vacancies-unfilled-soon" xml:space="preserve">
+    <value>Öppna vakanser börjar inom utskicksreglernas varningstid och ingen har tackat ja. De platserna blir tomma om ingen placeras.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.vacancies-unfilled-soon" xml:space="preserve">
+    <value>Öppna Pass och sedan Inkallningar, starta eller bredda en inkallning (fler medlemmar per våg, SMS eller röstsamtal om det är tillåtet) eller tillsätt platsen för hand.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.offer-log-broken" xml:space="preserve">
+    <value>Inkallningarnas erbjudandelogg klarade inte verifieringen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.offer-log-broken" xml:space="preserve">
+    <value>Hashkedjan i avdelningens erbjudandelogg går inte att verifiera, så en rad har ändrats eller tagits bort utanför Resgrid. Uppgifterna om vem som erbjöds vilken plats och när går inte längre att lita på.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.offer-log-broken" xml:space="preserve">
+    <value>Öppna Pass och sedan Inkallningar, kör Verifiera på erbjudandeloggen för att hitta den första felaktiga posten, exportera loggen och kontakta Resgrids support. Redigera inte databasen för hand.</value>
     <comment>machine-translated</comment>
   </data>
 </root>

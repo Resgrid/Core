@@ -190,13 +190,19 @@ namespace Resgrid.Services
 
 			NormalizeTimes(shift);
 
-			var saved = await _shiftsRepository.SaveOrUpdateAsync(shift, cancellationToken, true);
+			// The definition and its day windows commit together (as ChangeShiftTimesAsync), so an interrupted edit cannot leave days on old times
+			// that a retry, seeing no change in the saved definition, would never move.
+			Shift saved = null;
+			await InTransactionAsync(async () =>
+			{
+				saved = await _shiftsRepository.SaveOrUpdateAsync(shift, cancellationToken, true);
+
+				// Changed times move future days only; days already started keep the times they ran with (SF-18).
+				if (saved != null && stored != null && Resgrid.Model.Roster.ShiftTimes.Resolve(stored) != Resgrid.Model.Roster.ShiftTimes.Resolve(saved))
+					await ApplyTimesToDaysAsync(saved, stored, false, cancellationToken);
+			}, cancellationToken);
+
 			if (_searchProjections != null && saved != null) await _searchProjections.Value.ProjectShiftAsync(saved, cancellationToken);
-
-			// Changed times move future days only; days already started keep the times they ran with (SF-18).
-			if (saved != null && stored != null && Resgrid.Model.Roster.ShiftTimes.Resolve(stored) != Resgrid.Model.Roster.ShiftTimes.Resolve(saved))
-				await ApplyTimesToDaysAsync(saved, stored, false, cancellationToken);
-
 			if (saved != null) await InvalidateRosterAsync(saved.DepartmentId);
 			return saved;
 		}
@@ -221,8 +227,15 @@ namespace Resgrid.Services
 			};
 
 			Resgrid.Model.Roster.ShiftTimes.Apply(stored, startMinuteOfDay, durationMinutes, department?.Use24HourTime ?? false);
-			await _shiftsRepository.SaveOrUpdateAsync(stored, cancellationToken, true);
-			await ApplyTimesToDaysAsync(stored, previous, applyToPastDays, cancellationToken);
+
+			// One transaction (DeleteShift's pattern): a failed or cancelled day write rolls the definition back too, so a retry still sees the
+			// time change and runs it in full instead of finding nothing to do while some days keep their old windows.
+			await InTransactionAsync(async () =>
+			{
+				await _shiftsRepository.SaveOrUpdateAsync(stored, cancellationToken, true);
+				await ApplyTimesToDaysAsync(stored, previous, applyToPastDays, cancellationToken);
+			}, cancellationToken);
+
 			await InvalidateRosterAsync(stored.DepartmentId);
 			return Resgrid.Model.Roster.ShiftTimeErrors.None;
 		}
@@ -275,6 +288,31 @@ namespace Resgrid.Services
 		}
 
 		private Task InvalidateRosterAsync(int departmentId) => _roster == null ? Task.CompletedTask : _roster.Value.InvalidateAsync(departmentId);
+
+		/// <summary>
+		/// Runs the writes in one transaction unless the caller already holds one (then they join it): commit on success, roll back and rethrow
+		/// on failure or cancellation. Without a unit of work (tests, older hosts) the writes run as they are.
+		/// </summary>
+		private async Task InTransactionAsync(Func<Task> writes, CancellationToken cancellationToken)
+		{
+			var owns = _unitOfWork != null && _unitOfWork.Transaction == null;
+			if (_unitOfWork != null)
+				await _unitOfWork.CreateOrGetConnectionAsync(cancellationToken);
+
+			try
+			{
+				await writes();
+
+				if (owns)
+					_unitOfWork.CommitChanges();
+			}
+			catch
+			{
+				if (owns)
+					_unitOfWork.DiscardChanges();
+				throw;
+			}
+		}
 
 		public async Task<Shift> UpdateShiftStartDayAsync(Shift shift, DateTime startDay, CancellationToken cancellationToken = default(CancellationToken))
 		{
@@ -377,6 +415,8 @@ namespace Resgrid.Services
 				}
 			}
 
+			// An added or removed day can be running now: cached on-duty reads move to a new roster version.
+			await InvalidateRosterAsync(shift.DepartmentId);
 			return true;
 		}
 
@@ -629,13 +669,20 @@ namespace Resgrid.Services
 				{
 					day.Shift = shift;
 
-					if (day.Day.Date == localDate ||
-					    (day.Day.Date < localDate && ShiftTimeWindow.IsActive(localNow, day.Day, shift)))
+					if (day.Day.Date == localDate || (day.Day.Date < localDate && IsRunning(day, shift, department, localNow)))
 						shiftDays.Add(day);
 				}
 			}
 
 			return shiftDays.OrderBy(x => x.Start).ToList();
+		}
+
+		/// <summary>The occurrence covers <paramref name="localNow"/>: its stored window when it has one (a day already running when the shift's times
+		/// were edited keeps it), else the shift's times.</summary>
+		private static bool IsRunning(ShiftDay day, Shift shift, Department department, DateTime localNow)
+		{
+			var (start, end) = Resgrid.Model.Roster.ShiftTimes.OccurrenceLocalWindow(day, shift, department);
+			return localNow >= start && localNow < end;
 		}
 
 		public string GenerateShiftNotificationText(Shift shift)
@@ -866,12 +913,14 @@ namespace Resgrid.Services
 			if (signup == null)
 				return false;
 
+			// Resolved before any write: a failed lookup leaves the signup in place rather than reporting failure for a delete that happened.
+			var shift = signup.Shift ?? (_roster != null ? await _shiftsRepository.GetByIdAsync(signup.ShiftId) : null);
+
 			// Trades started on this signup cascade away with it; one that uses it as the swap-back day, or an offer that
 			// put it up, would otherwise block the delete on a non-cascading foreign key.
 			await ReleaseTradeReferencesToSignupAsync(signup.ShiftSignupId, cancellationToken);
 
 			var deleted = await _shiftSignupRepository.DeleteAsync(signup, cancellationToken);
-			var shift = signup.Shift ?? (_roster != null ? await _shiftsRepository.GetByIdAsync(signup.ShiftId) : null);
 			if (shift != null)
 				await InvalidateRosterAsync(shift.DepartmentId);
 			return deleted;

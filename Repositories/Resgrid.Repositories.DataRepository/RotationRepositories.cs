@@ -54,6 +54,32 @@ namespace Resgrid.Repositories.DataRepository
 			(await QueryAsync<ShiftRotation>(
 				$"SELECT * FROM {Tbl("ShiftRotations")} WHERE {Col("IsActive")} = {P}Yes ORDER BY {Col("DepartmentId")}, {Col("ShiftRotationId")}",
 				new { Yes = true }, cancellationToken)).ToList();
+
+		public async Task<bool> UpdateGenerationProgressAsync(ShiftRotation binding, DateTime generatedThrough, int patternVersion, CancellationToken cancellationToken = default)
+		{
+			if (binding == null || binding.ShiftRotationId <= 0)
+				return false;
+
+			// Progress only, and only onto the binding that was applied: the whole-row update would put back a stale IsActive, crew or anchor
+			// over a manager's edit made while the run was working (CR043). A null code compares as '' (no untyped null parameter on PG).
+			var parameters = new DynamicParameters();
+			parameters.Add("DepartmentId", binding.DepartmentId);
+			parameters.Add("Id", binding.ShiftRotationId);
+			parameters.Add("Through", DatabaseTimestamp(generatedThrough.Date), System.Data.DbType.DateTime2);
+			parameters.Add("Version", patternVersion);
+			parameters.Add("Yes", true);
+			parameters.Add("PatternId", binding.RotationPatternId);
+			parameters.Add("Crew", binding.Crew ?? string.Empty);
+			parameters.Add("Code", binding.ShiftCode ?? string.Empty);
+			parameters.Add("Anchor", DatabaseTimestamp(binding.AnchorDate), System.Data.DbType.DateTime2);
+			parameters.Add("DaysAhead", binding.GenerateDaysAhead);
+			return await ExecuteAsync(
+				$"UPDATE {Tbl("ShiftRotations")} SET {Col("GeneratedThrough")} = {P}Through, {Col("PatternVersion")} = {P}Version " +
+				$"WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("ShiftRotationId")} = {P}Id AND {Col("IsActive")} = {P}Yes " +
+				$"AND {Col("RotationPatternId")} = {P}PatternId AND {Col("Crew")} = {P}Crew AND COALESCE({Col("ShiftCode")}, '') = {P}Code " +
+				$"AND {Col("AnchorDate")} = {P}Anchor AND {Col("GenerateDaysAhead")} = {P}DaysAhead",
+				parameters, cancellationToken) > 0;
+		}
 	}
 
 	public class ShiftDayExceptionsRepository : RmsRepositoryBase<ShiftDayException>, IShiftDayExceptionsRepository
@@ -105,6 +131,21 @@ namespace Resgrid.Repositories.DataRepository
 			(await QueryAsync<ReliefRule>(
 				$"SELECT * FROM {Tbl("ReliefRules")} WHERE {Col("IsActive")} = {P}Yes ORDER BY {Col("DepartmentId")}, {Col("ReliefRuleId")}",
 				new { Yes = true }, cancellationToken)).ToList();
+
+		public async Task<bool> UpdateAppliedThroughAsync(int departmentId, int reliefRuleId, DateTime appliedThroughLocal, CancellationToken cancellationToken = default)
+		{
+			// AppliedThrough only, and only while the rule is on: the whole-row update would turn a rule back on that a manager turned off
+			// while the run was working (CR045).
+			var parameters = new DynamicParameters();
+			parameters.Add("DepartmentId", departmentId);
+			parameters.Add("Id", reliefRuleId);
+			parameters.Add("Through", DatabaseTimestamp(appliedThroughLocal.Date), System.Data.DbType.DateTime2);
+			parameters.Add("Yes", true);
+			return await ExecuteAsync(
+				$"UPDATE {Tbl("ReliefRules")} SET {Col("AppliedThrough")} = {P}Through " +
+				$"WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("ReliefRuleId")} = {P}Id AND {Col("IsActive")} = {P}Yes",
+				parameters, cancellationToken) > 0;
+		}
 	}
 
 	public class ReliefRuleMembersRepository : RmsRepositoryBase<ReliefRuleMember>, IReliefRuleMembersRepository

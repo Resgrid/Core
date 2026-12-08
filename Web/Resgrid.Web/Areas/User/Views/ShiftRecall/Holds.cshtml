@@ -1,0 +1,85 @@
+﻿@using Resgrid.Web.Areas.User.Models.ShiftRecall
+@model RecallHoldsView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftRecall.ShiftRecall> text
+@*
+    Shifts → Recall → Deployment holds (SM5, VS45, Start Recall holders): the members a deployment holds off their home rosters, the window of
+    each hold and the backfill vacancies opened for the seats they leave. Holds are synced from the deployments every 15 minutes.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["HoldsTitle"];
+    ViewData["RecallTitle"] = text["HoldsTitle"].Value;
+    ViewData["RecallSubtitle"] = text["HoldsHelp"].Value;
+    ViewData["RecallSection"] = "Holds";
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    @if (!Model.BackfillOn)
+    {
+        <div class="alert alert-info" id="recall-backfill-off">@text["BackfillOffNote"]</div>
+    }
+
+    <div class="ibox" id="recall-holds">
+        <div class="ibox-title">
+            <h5>@text["HoldsTitle"]</h5>
+            <div class="ibox-tools">
+                @if (Model.ShowReleased)
+                {
+                    <a class="btn btn-xs btn-white" asp-controller="ShiftRecall" asp-action="Holds" asp-route-area="User" id="recall-hide-released">@text["HideReleased"]</a>
+                }
+                else
+                {
+                    <a class="btn btn-xs btn-white" asp-controller="ShiftRecall" asp-action="Holds" asp-route-all="true" asp-route-area="User" id="recall-show-released">@text["ShowReleased"]</a>
+                }
+            </div>
+        </div>
+        <div class="ibox-content">
+            @if (Model.Rows.Count == 0)
+            {
+                <p class="text-muted">@text["NoHolds"]</p>
+            }
+            else
+            {
+                <table class="table table-striped">
+                    <thead><tr><th>@text["Col.Member"]</th><th>@text["Col.Deployment"]</th><th>@text["Col.Window"]</th><th>@text["Col.Status"]</th><th>@text["Col.Vacancies"]</th></tr></thead>
+                    <tbody>
+                        @foreach (var row in Model.Rows)
+                        {
+                            <tr>
+                                <td>@row.Member</td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(row.DeploymentId))
+                                    {
+                                        <a asp-controller="Deployments" asp-action="View" asp-route-id="@row.DeploymentId" asp-route-tab="roster" asp-route-area="User">@row.DeploymentName</a>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">@row.DeploymentName</span>
+                                    }
+                                </td>
+                                <td>@row.Window</td>
+                                <td><span class="label @(row.IsReleased ? "label-default" : "label-warning")">@row.StateText</span></td>
+                                <td>
+                                    @if (row.Vacancies.Count == 0)
+                                    {
+                                        <span class="text-muted">@text["NoVacancies"]</span>
+                                    }
+                                    else
+                                    {
+                                        <ul class="recall-vacancies">
+                                            @foreach (var vacancy in row.Vacancies)
+                                            {
+                                                <li>@vacancy.When <span class="label @vacancy.StatusClass">@vacancy.StatusText</span> @vacancy.FilledBy</li>
+                                            }
+                                        </ul>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+</div>

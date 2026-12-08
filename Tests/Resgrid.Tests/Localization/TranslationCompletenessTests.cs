@@ -136,6 +136,13 @@ namespace Resgrid.Tests.Localization
 			"Areas/User/ShiftCoverage/ShiftCoverage",
 			// Shifts SM4 labor rules (2026-12-07): the safety packs, rule kinds and limits, rule sets, preview, opt-outs, overrides and the labor rule check.
 			"Areas/User/LaborRules/LaborRules",
+			// Shifts SM5 outreach (2026-12-07): what vacancy offers, recalls and deployment polls say by push, text, voice and email, and the replies.
+			"Areas/User/ShiftOutreach/ShiftOutreach",
+			// Shifts SM5 recall (2026-12-07): the emergency recall and its console, the deployment poll, the member's answer and deployment holds.
+			"Areas/User/ShiftRecall/ShiftRecall",
+			// Shifts SM5 callbacks (2026-12-07): vacancies, the callback preview and start, the offer log and its chain check, fill by hand, my offers,
+			// the delivery settings, metrics, the refusals and the admin notices.
+			"Areas/User/ShiftCallbacks/ShiftCallbacks",
 		};
 
 		private static string LocalizationRoot()
@@ -656,6 +663,8 @@ namespace Resgrid.Tests.Localization
 			"ShiftAvailability|es|MinutesFormat", "ShiftAvailability|fr|MinutesFormat", "ShiftAvailability|it|MinutesFormat",
 			"ShiftAvailability|pl|MinutesFormat", "ShiftAvailability|sv|MinutesFormat", "ShiftAvailability|es|HoursFormat",
 			"ShiftAvailability|fr|HoursFormat", "ShiftAvailability|es|No", "ShiftAvailability|it|No",
+			// Shifts SM5 callbacks (2026-12-07), checked side by side: "Status" is the same column word in German, Polish and Swedish.
+			"ShiftCallbacks|de|Col.Status", "ShiftCallbacks|pl|Col.Status", "ShiftCallbacks|sv|Col.Status",
 		};
 
 		[Test]

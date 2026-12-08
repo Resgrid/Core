@@ -2557,7 +2557,7 @@
     <value>Academy</value>
   </data>
   <data name="CourseLibraryTab" xml:space="preserve">
-    <value>Course library</value>
+    <value>Manage Courses</value>
   </data>
   <data name="LearningSource.LmsCourseCompletion" xml:space="preserve">
     <value>Online course</value>

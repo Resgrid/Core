@@ -218,6 +218,14 @@
     <value>Un final a la hora de inicio o antes es al día siguiente.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="ExtraDaysLabel" xml:space="preserve">
+    <value>Días adicionales</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExtraDaysHelp" xml:space="preserve">
+    <value>Días adicionales: los días completos que la ventana dura después de la hora de fin (una semana completa: el mismo inicio y fin, más 6 días).</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="EffectiveFromLabel" xml:space="preserve">
     <value>A partir del</value>
     <comment>machine-translated</comment>

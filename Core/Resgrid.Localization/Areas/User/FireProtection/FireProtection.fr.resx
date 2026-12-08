@@ -434,4 +434,8 @@
   <data name="IndustrialTemplateUnknown" xml:space="preserve">
     <value>Aucune réponse reçue. Rechargez la page pour vérifier si le modèle a été ajouté.</value>
   </data>
+  <data name="CodeLegalNotice" xml:space="preserve">
+    <value>Ceci n'est pas un avis juridique. Le seuil de 10 heures pour les mises hors service, les durées de surveillance et les préréglages de types de surveillance suivent des normes publiées (NFPA 25, NFPA 51B) et les recommandations d'assureurs, comme points de départ suggérés. Votre code incendie en vigueur, l'autorité compétente et votre assureur peuvent exiger autre chose : confirmez chaque chiffre avec eux avant de vous y fier.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

@@ -916,34 +916,47 @@ namespace Resgrid.Services
 		private async Task<Dictionary<int, HashSet<string>>> BuildStationRostersAsync(RecommendationContext context,
 			List<StationDistanceResult> stations, bool dispatchShiftInsteadOfGroup)
 		{
-			var rosters = new Dictionary<int, HashSet<string>>();
-
 			if (!dispatchShiftInsteadOfGroup)
-			{
-				foreach (var candidate in context.PersonnelCandidates)
-				{
-					if (!candidate.StationGroupId.HasValue)
-						continue;
-
-					if (!rosters.TryGetValue(candidate.StationGroupId.Value, out var roster))
-						rosters[candidate.StationGroupId.Value] = roster = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-
-					roster.Add(candidate.UserId);
-				}
-
-				return rosters;
-			}
+				return WholeGroupRosters(context);
 
 			// Shift-based departments dispatch whoever is on duty now instead of the whole group (same policy
 			// CallDispatchStatusService applies to group dispatches). This used to read signups for the UTC date, which
 			// missed assigned staff and trades and picked the wrong day near midnight.
 			var onDuty = await _shiftsService.GetOnDutyUserIdsForGroupsAsync(context.Request.DepartmentId,
-				stations.Select(x => x.Station.DepartmentGroupId), context.Now) ?? new Dictionary<int, List<string>>();
+				stations.Select(x => x.Station.DepartmentGroupId), context.Now);
+
+			if (onDuty == null)
+			{
+				// A failed roster read is not an empty station (SF-13): apply the one fallback every dispatch caller uses, the whole group.
+				context.Result.Notes.Add("The shift roster could not be read; station personnel fall back to each station's whole group.");
+				return WholeGroupRosters(context);
+			}
+
+			var rosters = new Dictionary<int, HashSet<string>>();
 
 			foreach (var station in stations)
 			{
 				onDuty.TryGetValue(station.Station.DepartmentGroupId, out var userIds);
 				rosters[station.Station.DepartmentGroupId] = new HashSet<string>(userIds ?? new List<string>(), StringComparer.OrdinalIgnoreCase);
+			}
+
+			return rosters;
+		}
+
+		/// <summary>Each station's whole group: the personnel candidates by their station group.</summary>
+		private static Dictionary<int, HashSet<string>> WholeGroupRosters(RecommendationContext context)
+		{
+			var rosters = new Dictionary<int, HashSet<string>>();
+
+			foreach (var candidate in context.PersonnelCandidates)
+			{
+				if (!candidate.StationGroupId.HasValue)
+					continue;
+
+				if (!rosters.TryGetValue(candidate.StationGroupId.Value, out var roster))
+					rosters[candidate.StationGroupId.Value] = roster = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+				roster.Add(candidate.UserId);
 			}
 
 			return rosters;

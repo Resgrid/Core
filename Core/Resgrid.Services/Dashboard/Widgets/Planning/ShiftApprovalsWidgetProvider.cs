@@ -94,7 +94,7 @@ namespace Resgrid.Services.Dashboard.Widgets.Planning
 			var items = new List<(DateTime Start, ShiftApprovalItem Item)>();
 			foreach (var signup in signups)
 			{
-				var window = ShiftWidgetHelpers.Window(signup.Shift, signup.ShiftDay);
+				var window = ShiftWidgetHelpers.Window(signup.Shift, signup.ShiftDay, department);
 				var day = ShiftWidgetHelpers.FindDay(signup.Shift, signup.ShiftDay);
 				items.Add((window.Start, new ShiftApprovalItem
 				{
@@ -113,7 +113,7 @@ namespace Resgrid.Services.Dashboard.Widgets.Planning
 			foreach (var trade in trades)
 			{
 				var source = trade.SourceShiftSignup;
-				var window = ShiftWidgetHelpers.Window(source.Shift, source.ShiftDay);
+				var window = ShiftWidgetHelpers.Window(source.Shift, source.ShiftDay, department);
 				var takerId = !string.IsNullOrWhiteSpace(trade.UserId) ? trade.UserId : trade.TargetShiftSignup?.UserId;
 				items.Add((window.Start, new ShiftApprovalItem
 				{

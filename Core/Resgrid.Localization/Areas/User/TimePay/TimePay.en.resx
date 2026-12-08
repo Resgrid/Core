@@ -493,6 +493,9 @@
   <data name="ErrorExportProfileNotFound" xml:space="preserve">
     <value>Export profile not found.</value>
   </data>
+  <data name="ErrorFindingNeedsCorrection" xml:space="preserve">
+    <value>This finding cannot be overridden. Correct the line it reports (give it an amount, or keep the period's pay rates in one currency), then review the timecard again.</value>
+  </data>
   <data name="ErrorFindingNotFound" xml:space="preserve">
     <value>Finding not found.</value>
   </data>
@@ -576,6 +579,9 @@
   </data>
   <data name="ErrorQuickStartPayCodeIncompatible" xml:space="preserve">
     <value>A REG, OT or DT pay code the department already has is not a paid hourly regular, overtime or double time code. Correct it or archive it, then run the quick start again.</value>
+  </data>
+  <data name="ErrorReviewedPayUnreadable" xml:space="preserve">
+    <value>The pay this timecard was reviewed with could not be read, so it was not frozen; try again shortly.</value>
   </data>
   <data name="ErrorRosterUnavailable" xml:space="preserve">
     <value>The roster could not be read; try again shortly.</value>
@@ -1631,7 +1637,7 @@
     <value>Payroll employee ids could not be read; check the protected data settings.</value>
   </data>
   <data name="Warning_pay_codes_not_in_layout" xml:space="preserve">
-    <value>Some pay codes have no hours column in this layout, so their hours are not in the file. Add the codes to a column's PayCodes or map them to a code a column takes.</value>
+    <value>Some pay codes have no column for their hours, units or amount in this layout, so those values are not in the file. Add the codes to a column's PayCodes or map them to a code a column takes.</value>
   </data>
   <data name="When" xml:space="preserve">
     <value>When</value>
@@ -1647,5 +1653,8 @@
   </data>
   <data name="Yes" xml:space="preserve">
     <value>Yes</value>
+  </data>
+  <data name="PresetLegalNotice" xml:space="preserve">
+    <value>Not legal advice. Presets (US FLSA 40-hour week and 7(k), private EMS, EU and UK working time) are suggested starting points from published rules. Overtime thresholds, work periods and averaging limits differ by jurisdiction and agreement and change over time. Confirm every number with the laws of your jurisdiction, your labor agreements and your legal or payroll counsel before you pay from a rule set.</value>
   </data>
 </root>

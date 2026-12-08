@@ -261,6 +261,11 @@ namespace Resgrid.Tests.Services
                 response = await client.GetAsync("/api/v4/WorkOrders/GetWorkOrderStats"); response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
                 response = await client.GetAsync("/User/WorkOrders/Reports?FromUtc=2026-08-01T00:00:00Z&UntilUtc=2026-10-01T00:00:00Z");
                 html = await response.Content.ReadAsStringAsync(); response.StatusCode.Should().Be(HttpStatusCode.OK, html); html.Should().Contain("name=\"FromUtc\" value=\"2026-08-01").And.NotContain("HTTP synthetic repair");
+                // PR #600 (CR090): a save that completed while its page was concealed opens the result with a grant-free Reopen post; that
+                // gets the unlock page for the result, as the GET does, not a bare 403.
+                response = await client.PostAsync("/User/WorkOrders/Reopen", new FormUrlEncodedContent(new Dictionary<string, string> { ["destination"] = "Detail", ["id"] = id, ["__RequestVerificationToken"] = csrf }));
+                html = await response.Content.ReadAsStringAsync(); response.StatusCode.Should().Be(HttpStatusCode.OK, html);
+                html.Should().Contain("name=\"destination\" value=\"Detail\"").And.Contain("name=\"id\" value=\"" + id + "\"").And.NotContain("HTTP synthetic repair");
                 response=await client.GetAsync("/api/v4/WorkOrders/GetWorkOrder?id="+id); var protectedError=await response.Content.ReadAsStringAsync();
                 response.StatusCode.Should().Be(HttpStatusCode.Forbidden); protectedError.Should().Contain("protected_data_required").And.NotContain("HTTP synthetic repair");
                 response=await client.GetAsync("/User/WorkOrders/Index?Status=Accepted&Page=0"); html=await response.Content.ReadAsStringAsync();

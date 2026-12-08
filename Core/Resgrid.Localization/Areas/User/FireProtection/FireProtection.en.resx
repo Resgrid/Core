@@ -434,4 +434,7 @@
   <data name="IndustrialTemplateUnknown" xml:space="preserve">
     <value>No reply was received. Reload the page to check whether the template was added.</value>
   </data>
+  <data name="CodeLegalNotice" xml:space="preserve">
+    <value>Not legal advice. The 10-hour impairment threshold, watch durations and watch type presets follow published standards (NFPA 25, NFPA 51B) and insurer guidance as suggested starting points. Your adopted fire code, authority having jurisdiction and insurer may require something different: confirm every number with them before you rely on it.</value>
+  </data>
 </root>

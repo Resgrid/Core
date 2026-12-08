@@ -86,7 +86,8 @@ namespace Resgrid.Tests.Web.Services
 
 			_controller = new ShiftsApiController(Mock.Of<IShiftsService>(), departments.Object, Mock.Of<IPersonnelRolesService>(),
 				Mock.Of<IDepartmentGroupsService>(), _authorization.Object, Mock.Of<IShiftStaffingService>(), Mock.Of<IWorkShiftsService>(),
-				Mock.Of<IDepartmentSettingsService>(), Mock.Of<IUnitsService>(), Mock.Of<ICertificationService>(), _roster.Object)
+				Mock.Of<IDepartmentSettingsService>(), Mock.Of<IUnitsService>(), Mock.Of<ICertificationService>(), _roster.Object,
+				Mock.Of<ILaborRulesService>())
 			{
 				ControllerContext = new ControllerContext { HttpContext = http }
 			};

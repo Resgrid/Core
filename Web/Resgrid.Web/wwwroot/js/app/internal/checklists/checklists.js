@@ -42,7 +42,14 @@
         return input;
     }
     function move(list, index, delta, render) { const next = index + delta; if (next < 0 || next >= list.length) return; [list[index], list[next]] = [list[next], list[index]]; render(); }
-    function error(message) { const node = document.getElementById('checklist-error'); node.textContent = tr(message); node.hidden = false; node.scrollIntoView({ block: 'nearest' }); }
+    // The message areas are looked up once and kept: while protected content is held out of the page (ADP conceal) they are
+    // detached, and a save that finishes then must still report, and record what the server accepted.
+    const notes = {};
+    function note(id) { const found = document.getElementById(id); if (found) notes[id] = found; return found || notes[id] || null; }
+    // A change made by script (a drawn signature, a located position) is reported like typing, so the run and the
+    // ADP draft tracking both see unsaved work.
+    const changed = node => node.dispatchEvent(new Event('input', { bubbles: true }));
+    function error(message) { const node = note('checklist-error'); if (!node) return; node.textContent = tr(message); node.hidden = false; if (node.isConnected) node.scrollIntoView({ block: 'nearest' }); }
     async function post(form, url, data) {
         const headers = new Headers();
         if (window.resgridAdpReveal) window.resgridAdpReveal.applyGrantHeader(headers);
@@ -52,7 +59,7 @@
             if (response.status === 403 && window.resgridAdpReveal) form.dispatchEvent(new CustomEvent('adp:grant-required'));
             throw new Error(result.message || result.Message || 'The request could not be completed.');
         }
-        document.getElementById('checklist-error').hidden = true; return result;
+        const errorNode = note('checklist-error'); if (errorNode) errorNode.hidden = true; return result;
     }
     function bindSave(form, collect) {
         form.addEventListener('submit', async event => {
@@ -260,7 +267,8 @@
                     const point = event => { const rect = canvas.getBoundingClientRect(); return [(event.clientX - rect.left) * canvas.width / rect.width, (event.clientY - rect.top) * canvas.height / rect.height]; };
                     canvas.addEventListener('pointerdown', event => { drawing = true; canvas.setPointerCapture(event.pointerId); context.beginPath(); context.moveTo(...point(event)); });
                     canvas.addEventListener('pointermove', event => { if (drawing) { context.lineTo(...point(event)); context.stroke(); marked = true; } });
-                    canvas.addEventListener('pointerup', () => { drawing = false; }); canvas.addEventListener('pointercancel', () => { drawing = false; });
+                    const endStroke = () => { if (drawing && marked) changed(canvas); drawing = false; };
+                    canvas.addEventListener('pointerup', endStroke); canvas.addEventListener('pointercancel', endStroke);
                     button(box, 'Clear signature', () => { context.fillRect(0, 0, canvas.width, canvas.height); marked = false; });
                     button(box, 'Save signature image', () => { if (!marked) { error('Draw a signature first.'); return; } canvas.toBlob(blob => upload(block, new File([blob], 'signature.png', { type: 'image/png' })), 'image/png'); });
                 }
@@ -273,13 +281,14 @@
         const longitude = field(root, 'Reported longitude', input, 'Longitude', 'number');
         button(root, 'Use current location', () => {
             if (!navigator.geolocation) { error('Location is unavailable. Enter coordinates manually.'); return; }
-            navigator.geolocation.getCurrentPosition(position => { input.Latitude = position.coords.latitude; input.Longitude = position.coords.longitude; latitude.value = input.Latitude; longitude.value = input.Longitude; dirty = true; }, () => error('Location could not be read. Enter coordinates manually.'), { timeout: 15000, maximumAge: 0 });
+            navigator.geolocation.getCurrentPosition(position => { input.Latitude = position.coords.latitude; input.Longitude = position.coords.longitude; latitude.value = input.Latitude; longitude.value = input.Longitude; changed(latitude); changed(longitude); }, () => error('Location could not be read. Enter coordinates manually.'), { timeout: 15000, maximumAge: 0 });
         });
         root.addEventListener('input', () => { dirty = true; generation++; visibility(); }); visibility();
         bindSave(form, () => { savingGeneration = generation; visibility(); input.Answers = [...answers.values()]; form.elements.inputJson.value = JSON.stringify(input); });
-        form.addEventListener('checklist:saved', event => { input.Revision = event.detail.revision; dirty = generation !== savingGeneration; const node = document.getElementById('checklist-saved'); node.textContent = tr(dirty ? 'Earlier progress saved; unsaved changes remain.' : 'Progress saved.'); node.hidden = false; if (!dirty) form.dispatchEvent(new CustomEvent('adp:draft-saved')); });
+        form.addEventListener('checklist:saved', event => { input.Revision = event.detail.revision; dirty = generation !== savingGeneration; const node = note('checklist-saved'); if (node) { node.textContent = tr(dirty ? 'Earlier progress saved; unsaved changes remain.' : 'Progress saved.'); node.hidden = false; } if (!dirty) form.dispatchEvent(new CustomEvent('adp:draft-saved')); });
         window.addEventListener('beforeunload', event => { if (dirty && form.dataset.busy !== 'true') { event.preventDefault(); event.returnValue = ''; } });
     }
     // The shared ADP binder installs its capture listener first and can hold a save for verification.
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { editor(); runner(); }); else { editor(); runner(); }
+    const start = () => { note('checklist-error'); note('checklist-saved'); editor(); runner(); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 }());

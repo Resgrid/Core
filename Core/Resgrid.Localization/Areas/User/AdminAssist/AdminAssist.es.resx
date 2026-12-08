@@ -8746,11 +8746,11 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeaturePurpose.addon-lms" xml:space="preserve">
-    <value>El complemento de gestión del aprendizaje, en paquetes de 25 miembros: cursos, informes de formación formales y certificados verificables. Disponible cuando Resgrid lo active para su departamento.</value>
+    <value>El complemento de gestión del aprendizaje, comprado en paquetes de 25 miembros: herramientas para crear o importar cursos, informes de formación formales y certificados verificables. No incluye contenido de cursos; los departamentos escriben sus propios cursos o importan los que ya tienen. Disponible cuando Resgrid lo active para su departamento.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureValue.addon-lms" xml:space="preserve">
-    <value>Añade cursos, informes formales y certificados verificables al expediente gratuito, para los miembros que habilite.</value>
+    <value>Añade los cursos propios del departamento, informes formales y certificados verificables al expediente gratuito, para los miembros que habilite.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureExample.addon-lms" xml:space="preserve">
@@ -10014,7 +10014,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.ai-course-drafts" xml:space="preserve">
-    <value>Necesita Enhanced AI con respuestas de conocimiento y el complemento LMS; abra Formación, Biblioteca de cursos, Borrador con IA. Los borradores nunca se publican solos, cada número debe aparecer en las secciones citadas, el contenido marcado sin IA nunca se envía y los departamentos con Advanced Data Protection no reciben borradores.</value>
+    <value>Necesita Enhanced AI con respuestas de conocimiento y el complemento LMS; abra Formación, Gestionar cursos, Borrador con IA. Los borradores nunca se publican solos, cada número debe aparecer en las secciones citadas, el contenido marcado sin IA nunca se envía y los departamentos con Advanced Data Protection no reciben borradores.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Feature.ai-flashcards" xml:space="preserve">
@@ -10038,15 +10038,15 @@
     <comment>machine-translated</comment>
   </data>
   <data name="Feature.lms-starter-courses" xml:space="preserve">
-    <value>Cursos iniciales</value>
+    <value>Plantillas iniciales</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeaturePurpose.lms-starter-courses" xml:space="preserve">
-    <value>Cursos escritos por Resgrid (primeros pasos con Resgrid, fundamentos de seguridad, un esquema de concienciación sobre materiales peligrosos, conducción básica) para copiar en el departamento como borrador.</value>
+    <value>Plantillas de curso breves escritas por Resgrid (primeros pasos con Resgrid, fundamentos de seguridad en incidentes, un esquema de concienciación sobre materiales peligrosos, fundamentos de conducción y otras) que un departamento copia como borrador y completa con sus propios procedimientos. No son cursos terminados ni una biblioteca de cursos.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureValue.lms-starter-courses" xml:space="preserve">
-    <value>Un departamento obtiene en minutos un primer curso estructurado y lo adapta a sus procedimientos; la copia conserva la atribución y los espacios de socios muestran dónde se conectará el contenido acreditado.</value>
+    <value>Un departamento empieza un curso desde una estructura en lugar de una página en blanco y lo adapta a sus procedimientos; la copia conserva su atribución. Aparte de la Academia, estas plantillas son el único contenido que ofrece Resgrid.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureExample.lms-starter-courses" xml:space="preserve">
@@ -10054,7 +10054,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.lms-starter-courses" xml:space="preserve">
-    <value>Necesita el complemento LMS y Gestionar cursos; abra Formación, Biblioteca de cursos, Cursos iniciales. Los cursos iniciales no incluyen texto de normas ni acreditación.</value>
+    <value>Necesita el complemento LMS y Gestionar cursos; abra Formación, Gestionar cursos, Plantillas iniciales. Las plantillas no incluyen texto de normas ni acreditación.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Setting.LmsStandardsSettings" xml:space="preserve">
@@ -10110,15 +10110,15 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeaturePurpose.lms-content-standards" xml:space="preserve">
-    <value>Importar paquetes SCORM 1.2/2004 y cmi5 reproducidos en un reproductor aislado, iniciar cursos de formación continua de terceros mediante LTI 1.3 con devolución de puntuación y enviar resultados a un LRS externo como declaraciones xAPI.</value>
+    <value>Importar los paquetes SCORM 1.2/2004 y cmi5 que el departamento ya tiene, reproducidos en un reproductor aislado, abrir cursos que licencia de un proveedor externo mediante LTI 1.3 con devolución de puntuación, y enviar resultados a un LRS externo como sentencias xAPI.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureValue.lms-content-standards" xml:space="preserve">
-    <value>El e-learning de socios y comprado se ejecuta dentro de Resgrid y queda en el expediente, y los resultados pueden llegar al LRS del propio departamento.</value>
+    <value>El e-learning que el departamento ya posee o licencia se ejecuta dentro de Resgrid y queda en el expediente, y los resultados pueden llegar al LRS del propio departamento. Resgrid no suministra paquetes ni contenido LTI.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureExample.lms-content-standards" xml:space="preserve">
-    <value>Un curso cardíaco de un proveedor CAPCE se inicia desde una lección mediante LTI; vuelve la puntuación, la lección se completa y el crédito llega al expediente del miembro.</value>
+    <value>Un departamento que licencia un curso de cardiología de un proveedor acreditado por CAPCE lo abre desde una lección del curso mediante LTI; la puntuación vuelve, la lección se completa y las horas llegan al expediente del miembro.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.lms-content-standards" xml:space="preserve">
@@ -10569,7 +10569,7 @@
     <value>Ningún deterioro supera las 10 horas en un día sin una vigilancia de incendios u otra medida, y se avisa a tiempo a la aseguradora y al cuerpo de bomberos.</value>
   </data>
   <data name="FeatureSetup.fire-protection-impairments" xml:space="preserve">
-    <value>En Preparación, Protección contra incendios, registre cada deterioro antes de desactivar el sistema, o como deterioro de emergencia.</value>
+    <value>En Preparación, Protección contra incendios, registre cada deterioro antes de desactivar el sistema, o como deterioro de emergencia. El umbral de 10 horas es una sugerencia de NFPA 25, no asesoramiento jurídico: confírmelo con la autoridad competente y su aseguradora.</value>
   </data>
   <data name="Feature.fire-watches" xml:space="preserve">
     <value>Vigilancias de incendios</value>
@@ -10581,7 +10581,7 @@
     <value>Una ronda omitida llega al vigilante, luego al supervisor y a la sala de control, y cada ronda queda registrada para la aseguradora.</value>
   </data>
   <data name="FeatureSetup.fire-watches" xml:space="preserve">
-    <value>Añada los tipos de vigilancia predefinidos, configure los niveles de escalamiento de cada uno y luego inicie una vigilancia desde un permiso de trabajo en caliente o un deterioro.</value>
+    <value>Añada los tipos de vigilancia predefinidos, configure los niveles de escalamiento de cada uno y luego inicie una vigilancia desde un permiso de trabajo en caliente o un deterioro. Las duraciones de los preajustes son sugerencias, no asesoramiento jurídico: confírmelas con la autoridad competente y su aseguradora.</value>
   </data>
   <data name="Feature.fire-watch-checkpoint-labels" xml:space="preserve">
     <value>Etiquetas de puntos de control</value>
@@ -10611,7 +10611,7 @@
     <value>Las fechas mensuales, anuales, sexenales e hidrostáticas de cada extintor en una sola lista para la aseguradora y el inspector de incendios.</value>
   </data>
   <data name="FeatureSetup.equipment-service" xml:space="preserve">
-    <value>En Preparación, Mantenimiento de equipos, añada una clase desde un valor predefinido, vincule los artículos de inventario y confirme cada requisito en los activos.</value>
+    <value>En Preparación, Mantenimiento de equipos, añada una clase desde un valor predefinido, vincule los artículos de inventario y confirme cada requisito en los activos. Los intervalos de los preajustes son sugerencias, no asesoramiento jurídico: confírmelos con sus códigos vigentes, la autoridad competente y el fabricante.</value>
   </data>
   <data name="Rule.impairment-over-threshold" xml:space="preserve">
     <value>Deterioro por encima de su umbral sin medida</value>
@@ -10991,7 +10991,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeaturePurpose.shift-trade-ledger" xml:space="preserve">
-    <value>Cada cambio de turno completado queda registrado: quién trabajó por quién, cuándo y cuántas horas, y lo que aún se debe entre cada par de miembros tras devoluciones y condonaciones. El registro es informativo (la FLSA 7(p)(3) no exige devolución) y un cambio nunca modifica las horas de la hoja de horas; el departamento puede fijar un plazo de devolución y ver los saldos vencidos.</value>
+    <value>Cada cambio de turno completado queda registrado: quién trabajó por quién, cuándo y cuántas horas, y lo que aún se debe entre cada par de miembros tras devoluciones y condonaciones. El registro es informativo (la FLSA 7(p)(3) no exige devolución) y un cambio nunca modifica las horas de la hoja de horas; el departamento puede fijar un plazo de devolución y ver los saldos vencidos. Esto no es asesoramiento jurídico: confirme cómo se trata el tiempo intercambiado en su jurisdicción.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.shift-trade-ledger" xml:space="preserve">
@@ -11039,7 +11039,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.workforce-time-pay" xml:space="preserve">
-    <value>Active Tiempo y pago en Workforce Pro, abra Tiempo y pago, Configuración y elija una plantilla de inicio rápido para crear códigos de pago, un calendario de pago y un conjunto de reglas. Defina el conjunto de reglas y la tarifa de cada miembro en la pestaña Miembros, genere las hojas de horas del periodo en el Tablero y añada un perfil de exportación que coincida con el formato de importación de su proveedor de nómina.</value>
+    <value>Active Tiempo y pago en Workforce Pro, abra Tiempo y pago, Configuración y elija una plantilla de inicio rápido para crear códigos de pago, un calendario de pago y un conjunto de reglas. Defina el conjunto de reglas y la tarifa de cada miembro en la pestaña Miembros, genere las hojas de horas del periodo en el Tablero y añada un perfil de exportación que coincida con el formato de importación de su proveedor de nómina. Los preajustes son sugerencias, no asesoramiento jurídico: confirme cada umbral para su jurisdicción y sus convenios antes de pagar con ellos.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Setting.ShiftRosterPolicy" xml:space="preserve">
@@ -11247,7 +11247,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FieldHelp.VacancyDeliveryPolicy.QuietHoursEnabled" xml:space="preserve">
-    <value>Activado: los SMS y la voz de las llamadas y consultas de despliegue esperan al final de las horas de silencio. El push se envía igual. Las llamadas de emergencia las ignoran.</value>
+    <value>Activado: en horas de silencio una oferta de llamada solo se envía por push y correo (un miembro al que solo se llega por SMS o voz la recibe al terminar), igual que una consulta de despliegue. Las llamadas de emergencia las ignoran.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Field.VacancyDeliveryPolicy.QuietStartMinute" xml:space="preserve">
@@ -11328,6 +11328,114 @@
   </data>
   <data name="FieldHelp.VacancyDeliveryPolicy.UnfilledAlertHours" xml:space="preserve">
     <value>Una vacante aún abierta este número de horas antes de su inicio activa «Vacante sin cubrir» y avisa a los planificadores. 0: al inicio.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-availability" xml:space="preserve">
+    <value>Disponibilidad y guardia localizable</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-availability" xml:space="preserve">
+    <value>Los miembros registran cuándo pueden y no pueden trabajar y si están de guardia localizable; los supervisores ven la disponibilidad de su equipo, los administradores del departamento fijan las categorías laborales y los tramos de un día de turno registran turnos parciales, prolongaciones y relevos anticipados.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-availability" xml:space="preserve">
+    <value>Abra Turnos y luego Disponibilidad. Los miembros añaden sus franjas y su guardia; los supervisores usan Disponibilidad del equipo; los administradores del departamento fijan la categoría de cada miembro en Categorías laborales.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-labor-rules" xml:space="preserve">
+    <value>Reglas laborales</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-labor-rules" xml:space="preserve">
+    <value>Comprueba inscripciones, asignaciones, intercambios y ofertas de llamada frente a reglas de trabajo y descanso (paquetes gratuitos NWCG, jornada de la UE y del Reino Unido, federal de Canadá y fatiga básica, o propias): avisa, pide un motivo o bloquea, con anulaciones y renuncias registradas.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-labor-rules" xml:space="preserve">
+    <value>Abra Turnos y luego Reglas laborales. Añada un paquete o cree un conjunto de reglas, elija las categorías que cubre, previsualice quién tendría hallazgos y actívelo. Dé el permiso «Anular reglas laborales» a los roles que puedan saltarse un bloqueo. Los valores de los paquetes son sugerencias, no asesoramiento jurídico: confirme cada cifra para su jurisdicción antes de activar un conjunto.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-coverage-lookahead" xml:space="preserve">
+    <value>Previsión de cobertura</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-coverage-lookahead" xml:space="preserve">
+    <value>Revisa cada hora las próximas semanas en busca de días de turno a los que les faltan puestos o cobertura de roles y avisa a los planificadores, para detectar huecos antes del día.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-coverage-lookahead" xml:space="preserve">
+    <value>Defina puestos y cobertura de roles en sus turnos (Rotaciones) y luego abra Turnos y Previsión de cobertura para ver los días cortos; los avisos van a los administradores de grupo del turno.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-callbacks" xml:space="preserve">
+    <value>Llamadas (turnos vacantes)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-callbacks" xml:space="preserve">
+    <value>Abre vacantes para puestos libres (a mano, por ausencias aprobadas, huecos de cobertura o despliegues) y las ofrece a miembros elegibles en oleadas por push, correo y, si se permite, SMS y voz; la primera aceptación válida cubre el puesto y cada paso queda en un registro de ofertas a prueba de manipulaciones.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-callbacks" xml:space="preserve">
+    <value>Abra Turnos, luego Llamadas y luego Envío para elegir canales, oleadas, horas de silencio y límites de SMS y voz. Después abra una vacante desde un día de turno e inicie una llamada; los miembros responden en Mis ofertas, en la app, respondiendo al SMS o por teléfono.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-recall" xml:space="preserve">
+    <value>Llamada de refuerzo de emergencia</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-recall" xml:space="preserve">
+    <value>Llama a los miembros fuera de servicio con un push crítico (y SMS o voz si se permite) y muestra en vivo quién viene y cuándo; también consulta la disponibilidad para despliegues y cubre los puestos de origen de los desplegados.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-recall" xml:space="preserve">
+    <value>Dé el permiso «Iniciar llamada de refuerzo» a los roles que puedan llamar al personal, permita SMS o voz en Llamadas, Envío si lo desea, y asegúrese de que los móviles de los miembros estén verificados. Abra Turnos y luego Llamada de refuerzo para iniciar una y seguir el recuento.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.coverage-shortfalls" xml:space="preserve">
+    <value>Turnos de los próximos 7 días no cubren sus puestos o roles</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.coverage-shortfalls" xml:space="preserve">
+    <value>La previsión de cobertura encontró días de turno de la próxima semana en los que los puestos o roles cubiertos no llegan a lo que el turno necesita. Quienes trabajen esos días pueden ir justos y puede faltar un rol obligatorio.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.coverage-shortfalls" xml:space="preserve">
+    <value>Abra Turnos y luego Previsión de cobertura y cubra los días cortos: asigne miembros, abra una vacante e inicie una llamada, o cambie los puestos del turno si la necesidad cambió.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.labor-rule-overrides" xml:space="preserve">
+    <value>Las reglas laborales se anulan a menudo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.labor-rule-overrides" xml:space="preserve">
+    <value>Se anularon más de 10 hallazgos de bloqueo en los últimos 30 días. Las anulaciones frecuentes indican que las reglas no encajan con cómo se organiza el personal o que hay personas trabajando por encima de límites seguros.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.labor-rule-overrides" xml:space="preserve">
+    <value>Abra Turnos, luego Reglas laborales y luego Anulaciones, revise los motivos y ajuste el conjunto de reglas (límites, severidades, categorías) o resuelva la falta de personal que obliga a anularlas.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.vacancies-unfilled-soon" xml:space="preserve">
+    <value>Vacantes que empiezan pronto siguen sin cubrir</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.vacancies-unfilled-soon" xml:space="preserve">
+    <value>Hay vacantes abiertas que empiezan dentro del plazo de aviso de la política de envío y nadie ha aceptado. Esos puestos quedarán vacíos si no se asigna a alguien.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.vacancies-unfilled-soon" xml:space="preserve">
+    <value>Abra Turnos y luego Llamadas, inicie o amplíe una llamada (más miembros por oleada, SMS o voz si se permite) o cubra el puesto a mano.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.offer-log-broken" xml:space="preserve">
+    <value>El registro de ofertas de llamadas no superó la verificación</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.offer-log-broken" xml:space="preserve">
+    <value>La cadena hash del registro de ofertas del departamento no se verifica, así que una fila se cambió o eliminó fuera de Resgrid. Ya no se puede confiar en el registro de a quién se ofreció qué puesto y cuándo.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.offer-log-broken" xml:space="preserve">
+    <value>Abra Turnos y luego Llamadas, ejecute Verificar en el registro de ofertas para encontrar la primera entrada errónea, exporte el registro y contacte con el soporte de Resgrid. No edite la base de datos a mano.</value>
     <comment>machine-translated</comment>
   </data>
 </root>

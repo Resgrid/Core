@@ -288,6 +288,20 @@ namespace Resgrid.Tests.Shifts
 		}
 
 		[Test]
+		public void Plan_decides_started_on_the_days_current_start_when_the_read_has_it()
+		{
+			// 7: stored start ahead, but the day moved earlier and is running. 8: stored start past, but the day moved later. 9: not read (removed).
+			var movedEarlier = Alert(Need(7, 1, 0), 17);
+			var movedLater = Alert(Need(8, 1, 0, startsOnUtc: Now.AddHours(-2)), 18);
+			var removed = Alert(Need(9, 1, 0), 19);
+			var starts = new Dictionary<int, DateTime> { [7] = Now.AddMinutes(-30), [8] = Now.AddHours(5) };
+
+			var plan = ShiftCoverageAnalyzer.Plan(new[] { movedEarlier, movedLater, removed }, Array.Empty<ShiftCoverageNeed>(), new HashSet<int>(), Now, starts);
+
+			plan.Resolves.Select(a => a.ShiftCoverageAlertId).Should().BeEquivalentTo(new[] { 18, 19 });
+		}
+
+		[Test]
 		public void Apply_reports_a_change_only_when_the_counts_or_the_instants_move()
 		{
 			var need = Need(1, 2, 1);

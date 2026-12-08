@@ -8746,11 +8746,11 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeaturePurpose.addon-lms" xml:space="preserve">
-    <value>Το πρόσθετο διαχείρισης μάθησης, σε πακέτα 25 μελών: μαθήματα, επίσημες αναφορές εκπαίδευσης και επαληθεύσιμα πιστοποιητικά. Διατίθεται μόλις το Resgrid το ενεργοποιήσει για το τμήμα σας.</value>
+    <value>Το πρόσθετο διαχείρισης μάθησης, σε πακέτα των 25 μελών: εργαλεία για δημιουργία ή εισαγωγή μαθημάτων, επίσημες αναφορές εκπαίδευσης και επαληθεύσιμα πιστοποιητικά. Δεν περιλαμβάνει περιεχόμενο μαθημάτων· οι υπηρεσίες γράφουν τα δικά τους μαθήματα ή εισάγουν όσα ήδη έχουν. Διατίθεται όταν η Resgrid το ενεργοποιήσει για την υπηρεσία σας.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureValue.addon-lms" xml:space="preserve">
-    <value>Προσθέτει μαθήματα, επίσημες αναφορές και επαληθεύσιμα πιστοποιητικά στο δωρεάν ιστορικό εκπαίδευσης, για τα μέλη που ενεργοποιείτε.</value>
+    <value>Προσθέτει τα δικά μαθήματα της υπηρεσίας, επίσημες αναφορές και επαληθεύσιμα πιστοποιητικά στο δωρεάν μητρώο, για τα μέλη που ενεργοποιείτε.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureExample.addon-lms" xml:space="preserve">
@@ -10014,7 +10014,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.ai-course-drafts" xml:space="preserve">
-    <value>Απαιτεί Enhanced AI με απαντήσεις γνώσης και το πρόσθετο LMS· ανοίξτε Εκπαίδευση, Βιβλιοθήκη μαθημάτων, Πρόχειρο με ΤΝ. Τα πρόχειρα δεν δημοσιεύονται ποτέ μόνα τους, κάθε αριθμός πρέπει να υπάρχει στις ενότητες που παρατίθενται, περιεχόμενο με σήμανση χωρίς ΤΝ δεν αποστέλλεται ποτέ και οι υπηρεσίες με Advanced Data Protection δεν λαμβάνουν πρόχειρα.</value>
+    <value>Απαιτεί Enhanced AI με απαντήσεις γνώσης και το πρόσθετο LMS· ανοίξτε Εκπαίδευση, Διαχείριση μαθημάτων, Πρόχειρο με ΤΝ. Τα πρόχειρα δεν δημοσιεύονται ποτέ μόνα τους, κάθε αριθμός πρέπει να υπάρχει στις ενότητες που παρατίθενται, περιεχόμενο με σήμανση χωρίς ΤΝ δεν αποστέλλεται ποτέ και οι υπηρεσίες με Advanced Data Protection δεν λαμβάνουν πρόχειρα.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Feature.ai-flashcards" xml:space="preserve">
@@ -10038,15 +10038,15 @@
     <comment>machine-translated</comment>
   </data>
   <data name="Feature.lms-starter-courses" xml:space="preserve">
-    <value>Αρχικά μαθήματα</value>
+    <value>Αρχικά υποδείγματα</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeaturePurpose.lms-starter-courses" xml:space="preserve">
-    <value>Μαθήματα γραμμένα από τη Resgrid (πρώτα βήματα με το Resgrid, βασικές αρχές ασφάλειας, διάγραμμα για επικίνδυνα υλικά, βασικά οδήγησης) για αντιγραφή στην υπηρεσία ως πρόχειρο.</value>
+    <value>Σύντομα υποδείγματα μαθημάτων γραμμένα από τη Resgrid (πρώτα βήματα στη Resgrid, βασικά στοιχεία ασφάλειας σε συμβάντα, διάγραμμα ευαισθητοποίησης για επικίνδυνα υλικά, βασικά στοιχεία οδήγησης και άλλα) που μια υπηρεσία αντιγράφει ως πρόχειρο και συμπληρώνει με τις δικές της διαδικασίες. Δεν είναι ολοκληρωμένα μαθήματα ούτε βιβλιοθήκη μαθημάτων.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureValue.lms-starter-courses" xml:space="preserve">
-    <value>Μια υπηρεσία αποκτά σε λίγα λεπτά ένα δομημένο πρώτο μάθημα και το προσαρμόζει στις διαδικασίες της· το αντίγραφο διατηρεί την αναφορά προέλευσης και οι θέσεις συνεργατών δείχνουν πού θα συνδεθεί διαπιστευμένο περιεχόμενο.</value>
+    <value>Μια υπηρεσία ξεκινά ένα μάθημα από μια δομή αντί για λευκή σελίδα και το προσαρμόζει στις διαδικασίες της· το αντίγραφο διατηρεί την απόδοση προέλευσης. Πέρα από την Ακαδημία, αυτά τα υποδείγματα είναι το μόνο περιεχόμενο που παρέχει η Resgrid.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureExample.lms-starter-courses" xml:space="preserve">
@@ -10054,7 +10054,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.lms-starter-courses" xml:space="preserve">
-    <value>Απαιτεί το πρόσθετο LMS και Διαχείριση μαθημάτων· ανοίξτε Εκπαίδευση, Βιβλιοθήκη μαθημάτων, Αρχικά μαθήματα. Τα αρχικά μαθήματα δεν περιέχουν κείμενο προτύπων ούτε διαπίστευση.</value>
+    <value>Απαιτεί το πρόσθετο LMS και Διαχείριση μαθημάτων· ανοίξτε Εκπαίδευση, Διαχείριση μαθημάτων, Αρχικά υποδείγματα. Τα υποδείγματα δεν περιέχουν κείμενο προτύπων ούτε διαπίστευση.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Setting.LmsStandardsSettings" xml:space="preserve">
@@ -10110,15 +10110,15 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeaturePurpose.lms-content-standards" xml:space="preserve">
-    <value>Εισαγωγή πακέτων SCORM 1.2/2004 και cmi5 που αναπαράγονται σε απομονωμένο πρόγραμμα, εκκίνηση μαθημάτων συνεχιζόμενης εκπαίδευσης τρίτων μέσω LTI 1.3 με επιστροφή βαθμολογίας και αποστολή αποτελεσμάτων σε εξωτερικό LRS ως δηλώσεις xAPI.</value>
+    <value>Εισαγωγή των πακέτων SCORM 1.2/2004 και cmi5 που ήδη έχει μια υπηρεσία, με αναπαραγωγή σε απομονωμένο πρόγραμμα, εκκίνηση μαθημάτων που αδειοδοτεί από τρίτο πάροχο μέσω LTI 1.3 με επιστροφή βαθμολογίας, και αποστολή αποτελεσμάτων σε εξωτερικό LRS ως δηλώσεις xAPI.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureValue.lms-content-standards" xml:space="preserve">
-    <value>Η ηλεκτρονική μάθηση συνεργατών και αγορών εκτελείται μέσα στο Resgrid και καταγράφεται στο ιστορικό εκπαίδευσης, ενώ τα αποτελέσματα μπορούν να μεταφερθούν στο LRS του τμήματος.</value>
+    <value>Το e-learning που η υπηρεσία ήδη κατέχει ή αδειοδοτεί εκτελείται μέσα στη Resgrid και καταγράφεται στο μητρώο, και τα αποτελέσματα μπορούν να περάσουν στο δικό της LRS. Η Resgrid δεν παρέχει πακέτα ή περιεχόμενο LTI.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureExample.lms-content-standards" xml:space="preserve">
-    <value>Ένα μάθημα καρδιολογίας παρόχου CAPCE ξεκινά από μια ενότητα μέσω LTI· η βαθμολογία επιστρέφει, η ενότητα ολοκληρώνεται και οι ώρες καταγράφονται στο ιστορικό του μέλους.</value>
+    <value>Μια υπηρεσία που αδειοδοτεί ένα καρδιολογικό μάθημα από πάροχο διαπιστευμένο από το CAPCE το ξεκινά από μια ενότητα μαθήματος μέσω LTI· η βαθμολογία επιστρέφει, η ενότητα ολοκληρώνεται και οι ώρες καταγράφονται στο μητρώο του μέλους.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.lms-content-standards" xml:space="preserve">
@@ -10569,7 +10569,7 @@
     <value>Καμία απενεργοποίηση δεν ξεπερνά τις 10 ώρες την ημέρα χωρίς πυροφύλαξη ή άλλο μέτρο, και ο ασφαλιστής και η πυροσβεστική ενημερώνονται έγκαιρα.</value>
   </data>
   <data name="FeatureSetup.fire-protection-impairments" xml:space="preserve">
-    <value>Στην ενότητα Ετοιμότητα, Πυροπροστασία, καταγράψτε κάθε απενεργοποίηση πριν κλείσει το σύστημα ή ως έκτακτη απενεργοποίηση.</value>
+    <value>Στην ενότητα Ετοιμότητα, Πυροπροστασία, καταγράψτε κάθε απενεργοποίηση πριν κλείσει το σύστημα ή ως έκτακτη απενεργοποίηση. Το όριο των 10 ωρών είναι πρόταση από το NFPA 25, όχι νομική συμβουλή: επιβεβαιώστε το με την αρμόδια αρχή και τον ασφαλιστή σας.</value>
   </data>
   <data name="Feature.fire-watches" xml:space="preserve">
     <value>Πυροφυλάξεις</value>
@@ -10581,7 +10581,7 @@
     <value>Μια χαμένη περιπολία φτάνει στον πυροφύλακα, μετά στον επόπτη και στο κέντρο ελέγχου, και κάθε περιπολία καταγράφεται για τον ασφαλιστή.</value>
   </data>
   <data name="FeatureSetup.fire-watches" xml:space="preserve">
-    <value>Προσθέστε τις προεπιλογές τύπων πυροφύλαξης, ορίστε τα επίπεδα κλιμάκωσης για τον καθένα και μετά ξεκινήστε πυροφύλαξη από άδεια θερμών εργασιών ή από απενεργοποίηση.</value>
+    <value>Προσθέστε τις προεπιλογές τύπων πυροφύλαξης, ορίστε τα επίπεδα κλιμάκωσης για τον καθένα και μετά ξεκινήστε πυροφύλαξη από άδεια θερμών εργασιών ή από απενεργοποίηση. Οι διάρκειες των προρυθμίσεων είναι προτάσεις, όχι νομική συμβουλή: επιβεβαιώστε τις με την αρμόδια αρχή και τον ασφαλιστή σας.</value>
   </data>
   <data name="Feature.fire-watch-checkpoint-labels" xml:space="preserve">
     <value>Ετικέτες σημείων ελέγχου</value>
@@ -10611,7 +10611,7 @@
     <value>Οι μηνιαίες, ετήσιες, εξαετείς και υδροστατικές ημερομηνίες κάθε πυροσβεστήρα σε μία λίστα για τον ασφαλιστή και τον επιθεωρητή πυρασφάλειας.</value>
   </data>
   <data name="FeatureSetup.equipment-service" xml:space="preserve">
-    <value>Στην ενότητα Ετοιμότητα, Συντήρηση εξοπλισμού, προσθέστε μια κατηγορία από προεπιλογή, συνδέστε τα είδη αποθέματος και επιβεβαιώστε κάθε απαίτηση στα πάγια.</value>
+    <value>Στην ενότητα Ετοιμότητα, Συντήρηση εξοπλισμού, προσθέστε μια κατηγορία από προεπιλογή, συνδέστε τα είδη αποθέματος και επιβεβαιώστε κάθε απαίτηση στα πάγια. Τα διαστήματα των προρυθμίσεων είναι προτάσεις, όχι νομική συμβουλή: επιβεβαιώστε τα με τους ισχύοντες κανονισμούς, την αρμόδια αρχή και τον κατασκευαστή.</value>
   </data>
   <data name="Rule.impairment-over-threshold" xml:space="preserve">
     <value>Απενεργοποίηση πάνω από το όριο χωρίς μέτρο</value>
@@ -10991,7 +10991,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeaturePurpose.shift-trade-ledger" xml:space="preserve">
-    <value>Κάθε ολοκληρωμένη ανταλλαγή βάρδιας καταγράφεται: ποιος εργάστηκε για ποιον, πότε και για πόσες ώρες, και τι οφείλεται ακόμη μεταξύ κάθε ζεύγους μελών μετά από επιστροφές και χαρίσματα. Το καθολικό είναι ενημερωτικό (το FLSA 7(p)(3) δεν απαιτεί επιστροφή) και μια ανταλλαγή δεν αλλάζει ποτέ τις ώρες του φύλλου χρόνου· το τμήμα μπορεί να ορίσει προθεσμία επιστροφής και να βλέπει εκπρόθεσμα υπόλοιπα.</value>
+    <value>Κάθε ολοκληρωμένη ανταλλαγή βάρδιας καταγράφεται: ποιος εργάστηκε για ποιον, πότε και για πόσες ώρες, και τι οφείλεται ακόμη μεταξύ κάθε ζεύγους μελών μετά από επιστροφές και χαρίσματα. Το καθολικό είναι ενημερωτικό (το FLSA 7(p)(3) δεν απαιτεί επιστροφή) και μια ανταλλαγή δεν αλλάζει ποτέ τις ώρες του φύλλου χρόνου· το τμήμα μπορεί να ορίσει προθεσμία επιστροφής και να βλέπει εκπρόθεσμα υπόλοιπα. Δεν αποτελεί νομική συμβουλή: επιβεβαιώστε πώς αντιμετωπίζεται ο ανταλλαγμένος χρόνος στη δικαιοδοσία σας.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.shift-trade-ledger" xml:space="preserve">
@@ -11039,7 +11039,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.workforce-time-pay" xml:space="preserve">
-    <value>Ενεργοποιήστε τον Χρόνο και αμοιβές στο Workforce Pro, ανοίξτε Χρόνος και αμοιβές, Ρυθμίσεις και επιλέξτε ένα πρότυπο γρήγορης εκκίνησης για να δημιουργήσετε κωδικούς αμοιβής, ένα ημερολόγιο μισθοδοσίας και ένα σύνολο κανόνων. Ορίστε το σύνολο κανόνων και την αμοιβή κάθε μέλους στην καρτέλα Μέλη, δημιουργήστε τα δελτία χρόνου της περιόδου στον Πίνακα και προσθέστε ένα προφίλ εξαγωγής που ταιριάζει με τη μορφή εισαγωγής του παρόχου μισθοδοσίας σας.</value>
+    <value>Ενεργοποιήστε τον Χρόνο και αμοιβές στο Workforce Pro, ανοίξτε Χρόνος και αμοιβές, Ρυθμίσεις και επιλέξτε ένα πρότυπο γρήγορης εκκίνησης για να δημιουργήσετε κωδικούς αμοιβής, ένα ημερολόγιο μισθοδοσίας και ένα σύνολο κανόνων. Ορίστε το σύνολο κανόνων και την αμοιβή κάθε μέλους στην καρτέλα Μέλη, δημιουργήστε τα δελτία χρόνου της περιόδου στον Πίνακα και προσθέστε ένα προφίλ εξαγωγής που ταιριάζει με τη μορφή εισαγωγής του παρόχου μισθοδοσίας σας. Οι προρυθμίσεις είναι προτάσεις, όχι νομική συμβουλή: επιβεβαιώστε κάθε όριο για τη δικαιοδοσία και τις συμβάσεις σας πριν πληρώσετε με αυτές.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Setting.ShiftRosterPolicy" xml:space="preserve">
@@ -11247,7 +11247,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FieldHelp.VacancyDeliveryPolicy.QuietHoursEnabled" xml:space="preserve">
-    <value>Ενεργό: SMS και φωνή για κλήσεις και δημοσκοπήσεις αποστολής περιμένουν το τέλος των ωρών ησυχίας. Το push στέλνεται κανονικά. Οι έκτακτες ανακλήσεις τις αγνοούν.</value>
+    <value>Ενεργό: τις ώρες ησυχίας μια προσφορά κλήσης στέλνεται μόνο με push και email (ένα μέλος που φτάνει μόνο με SMS ή φωνή τη λαμβάνει μετά), όπως και μια δημοσκόπηση αποστολής. Οι έκτακτες ανακλήσεις τις αγνοούν.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Field.VacancyDeliveryPolicy.QuietStartMinute" xml:space="preserve">
@@ -11328,6 +11328,114 @@
   </data>
   <data name="FieldHelp.VacancyDeliveryPolicy.UnfilledAlertHours" xml:space="preserve">
     <value>Μια κενή θέση ακόμη ανοιχτή τόσες ώρες πριν την έναρξη ενεργοποιεί το «Κενή θέση δεν καλύφθηκε» και ειδοποιεί τους προγραμματιστές. 0: στην έναρξη.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-availability" xml:space="preserve">
+    <value>Διαθεσιμότητα και ετοιμότητα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-availability" xml:space="preserve">
+    <value>Τα μέλη καταγράφουν πότε μπορούν και πότε όχι να εργαστούν και αν είναι σε ετοιμότητα· οι επόπτες βλέπουν τη διαθεσιμότητα της ομάδας, οι διαχειριστές του τμήματος ορίζουν κατηγορίες εργασίας και τα τμήματα μιας ημέρας βάρδιας καταγράφουν μερικές βάρδιες, παράταση και πρόωρη αντικατάσταση.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-availability" xml:space="preserve">
+    <value>Ανοίξτε Βάρδιες και μετά Διαθεσιμότητα. Τα μέλη προσθέτουν τα διαστήματα και την ετοιμότητά τους· οι επόπτες χρησιμοποιούν τη Διαθεσιμότητα ομάδας· οι διαχειριστές ορίζουν την κατηγορία κάθε μέλους στις Κατηγορίες εργασίας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-labor-rules" xml:space="preserve">
+    <value>Κανόνες χρόνου εργασίας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-labor-rules" xml:space="preserve">
+    <value>Ελέγχει εγγραφές, αναθέσεις, ανταλλαγές και προσφορές κλήσεων με βάση κανόνες εργασίας και ανάπαυσης (δωρεάν πακέτα NWCG, χρόνος εργασίας ΕΕ και ΗΒ, ομοσπονδιακοί Καναδά και βασικά κόπωσης, ή δικοί σας): προειδοποιεί, ζητά αιτιολογία ή αποκλείει, με καταγεγραμμένες παρακάμψεις και εξαιρέσεις.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-labor-rules" xml:space="preserve">
+    <value>Ανοίξτε Βάρδιες και μετά Κανόνες χρόνου εργασίας. Προσθέστε ένα πακέτο ή δημιουργήστε σύνολο κανόνων, επιλέξτε τις κατηγορίες που καλύπτει, δείτε σε προεπισκόπηση ποιοι θα είχαν ευρήματα και ενεργοποιήστε το. Δώστε την άδεια «Παράκαμψη κανόνων» στους ρόλους που μπορούν να ξεπεράσουν έναν αποκλεισμό. Οι τιμές των πακέτων είναι προτάσεις, όχι νομική συμβουλή: επιβεβαιώστε κάθε αριθμό για τη δικαιοδοσία σας πριν ενεργοποιήσετε ένα σύνολο.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-coverage-lookahead" xml:space="preserve">
+    <value>Πρόβλεψη κάλυψης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-coverage-lookahead" xml:space="preserve">
+    <value>Ελέγχει κάθε ώρα τις επόμενες εβδομάδες για ημέρες βάρδιας που υστερούν σε θέσεις ή κάλυψη ρόλων και ειδοποιεί τους προγραμματιστές, ώστε τα κενά να εντοπίζονται πριν από την ημέρα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-coverage-lookahead" xml:space="preserve">
+    <value>Ορίστε θέσεις και κάλυψη ρόλων στις βάρδιες (Εναλλαγές), μετά ανοίξτε Βάρδιες και Πρόβλεψη κάλυψης για να δείτε τις ελλιπείς ημέρες· οι ειδοποιήσεις πηγαίνουν στους διαχειριστές ομάδας της βάρδιας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-callbacks" xml:space="preserve">
+    <value>Κλήσεις (ανοιχτές βάρδιες)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-callbacks" xml:space="preserve">
+    <value>Ανοίγει κενές θέσεις για άδειες θέσεις (χειροκίνητα, από εγκεκριμένες άδειες, κενά κάλυψης ή αποστολές) και τις προσφέρει σε κατάλληλα μέλη σε κύματα με push, email και, όταν επιτρέπεται, SMS και φωνή· η πρώτη έγκυρη αποδοχή καλύπτει τη θέση και κάθε βήμα φυλάσσεται σε αρχείο προσφορών που δείχνει κάθε παραποίηση.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-callbacks" xml:space="preserve">
+    <value>Ανοίξτε Βάρδιες, μετά Κλήσεις και μετά Αποστολή για να επιλέξετε κανάλια, κύματα, ώρες ησυχίας και όρια SMS και φωνής. Έπειτα ανοίξτε κενή θέση από μια ημέρα βάρδιας και ξεκινήστε κλήση· τα μέλη απαντούν στις Προσφορές μου, στην εφαρμογή, με απάντηση SMS ή τηλεφωνικά.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-recall" xml:space="preserve">
+    <value>Έκτακτη ανάκληση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-recall" xml:space="preserve">
+    <value>Καλεί μέλη εκτός υπηρεσίας με κρίσιμο push (και SMS ή φωνή όταν επιτρέπεται) και δείχνει ζωντανά ποιος έρχεται και πότε· επίσης ρωτά για διαθεσιμότητα σε αποστολές και αναπληρώνει τις θέσεις βάσης των μελών σε αποστολή.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-recall" xml:space="preserve">
+    <value>Δώστε την άδεια «Έναρξη ανάκλησης» στους ρόλους που μπορούν να καλούν προσωπικό, επιτρέψτε αν θέλετε SMS ή φωνή στις Κλήσεις, Αποστολή, και βεβαιωθείτε ότι τα κινητά των μελών είναι επαληθευμένα. Ανοίξτε Βάρδιες και μετά Ανάκληση για να ξεκινήσετε μία και να παρακολουθείτε την καταμέτρηση.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.coverage-shortfalls" xml:space="preserve">
+    <value>Βάρδιες των επόμενων 7 ημερών υστερούν σε θέσεις ή ρόλους</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.coverage-shortfalls" xml:space="preserve">
+    <value>Η πρόβλεψη κάλυψης βρήκε ημέρες βάρδιας της επόμενης εβδομάδας όπου οι καλυμμένες θέσεις ή ρόλοι είναι κάτω από τις ανάγκες. Όσοι εργάζονται τότε μπορεί να πιέζονται και να λείπει απαιτούμενος ρόλος.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.coverage-shortfalls" xml:space="preserve">
+    <value>Ανοίξτε Βάρδιες και μετά Πρόβλεψη κάλυψης και καλύψτε τις ελλιπείς ημέρες: αναθέστε μέλη, ανοίξτε κενή θέση και ξεκινήστε κλήση ή αλλάξτε τις θέσεις της βάρδιας αν άλλαξε η ανάγκη.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.labor-rule-overrides" xml:space="preserve">
+    <value>Οι κανόνες χρόνου εργασίας παρακάμπτονται συχνά</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.labor-rule-overrides" xml:space="preserve">
+    <value>Περισσότερα από 10 ευρήματα αποκλεισμού παρακάμφθηκαν τις τελευταίες 30 ημέρες. Οι συχνές παρακάμψεις σημαίνουν ότι οι κανόνες δεν ταιριάζουν στη στελέχωση ή ότι εργάζονται πέρα από τα ασφαλή όρια.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.labor-rule-overrides" xml:space="preserve">
+    <value>Ανοίξτε Βάρδιες, μετά Κανόνες χρόνου εργασίας και μετά Παρακάμψεις, εξετάστε τις αιτιολογίες και είτε προσαρμόστε το σύνολο κανόνων (όρια, βαθμούς, κατηγορίες) είτε λύστε το θέμα στελέχωσης που επιβάλλει τις παρακάμψεις.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.vacancies-unfilled-soon" xml:space="preserve">
+    <value>Κενές θέσεις που ξεκινούν σύντομα δεν έχουν καλυφθεί</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.vacancies-unfilled-soon" xml:space="preserve">
+    <value>Ανοιχτές κενές θέσεις ξεκινούν μέσα στο διάστημα ειδοποίησης της πολιτικής αποστολής και κανείς δεν έχει αποδεχτεί. Οι θέσεις θα μείνουν κενές αν δεν τοποθετηθεί κάποιος.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.vacancies-unfilled-soon" xml:space="preserve">
+    <value>Ανοίξτε Βάρδιες και μετά Κλήσεις, ξεκινήστε ή διευρύνετε μια κλήση (περισσότερα μέλη ανά κύμα, SMS ή φωνή αν επιτρέπεται) ή καλύψτε τη θέση χειροκίνητα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.offer-log-broken" xml:space="preserve">
+    <value>Το αρχείο προσφορών κλήσεων απέτυχε στην επαλήθευση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.offer-log-broken" xml:space="preserve">
+    <value>Η αλυσίδα κατακερματισμού του αρχείου προσφορών του τμήματος δεν επαληθεύεται, άρα μια γραμμή άλλαξε ή αφαιρέθηκε εκτός Resgrid. Η καταγραφή του ποιος έλαβε ποια θέση και πότε δεν είναι πια αξιόπιστη.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.offer-log-broken" xml:space="preserve">
+    <value>Ανοίξτε Βάρδιες και μετά Κλήσεις, εκτελέστε Επαλήθευση στο αρχείο προσφορών για να βρείτε την πρώτη λανθασμένη εγγραφή, εξαγάγετε το αρχείο και επικοινωνήστε με την υποστήριξη Resgrid. Μην επεξεργάζεστε τη βάση δεδομένων χειροκίνητα.</value>
     <comment>machine-translated</comment>
   </data>
 </root>

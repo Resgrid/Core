@@ -170,4 +170,7 @@
   <data name="Next" xml:space="preserve"><value>Next</value></data>
   <data name="IntervalUnit" xml:space="preserve"><value>Interval unit</value></data>
   <data name="ImportPreviewAll" xml:space="preserve"><value>Show the other {0} valid rows</value></data>
+  <data name="PresetLegalNotice" xml:space="preserve">
+    <value>Not legal advice. Preset service intervals are suggested starting points taken from common standards and manufacturer practice. Your adopted codes, authority having jurisdiction, insurer and the manufacturer's instructions decide what is required: confirm every interval with them before you rely on it.</value>
+  </data>
 </root>

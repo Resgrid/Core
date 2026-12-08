@@ -336,8 +336,9 @@ namespace Resgrid.Services
 				return DispatcherDeskResult<ShiftDispatcher>.Fail(DispatcherDeskErrors.NotADispatcher);
 
 			var department = await _departmentsService.GetDepartmentByIdAsync(departmentId, false);
-			var (_, endLocal) = ShiftTimeWindow.GetWindow(day.Day, day.StartTime, day.EndTime, day.Hours, day.StartMinuteOfDay, day.DurationMinutes);
-			if (DispatcherDutyCalculator.ToUtc(endLocal, department) <= UtcNow())
+			// The day's own end: a running day that kept its window when the shift's times were edited still takes signups until it ends.
+			var (_, endUtc) = DispatcherDutyCalculator.DayUtcWindow(day, department);
+			if (endUtc <= UtcNow())
 				return DispatcherDeskResult<ShiftDispatcher>.Fail(DispatcherDeskErrors.InvalidInput, "The shift day is over.");
 
 			var roster = await GetDayRosterAsync(departmentId, shiftDayId);

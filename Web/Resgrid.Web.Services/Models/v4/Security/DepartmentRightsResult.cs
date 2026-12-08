@@ -174,6 +174,20 @@ namespace Resgrid.Web.Services.Models.v4.Security
 		public bool CanManageTradeLedger { get; set; }
 
 		/// <summary>
+		/// The user may start emergency recalls and deployment polls and read their consoles (Shifts SM5): they hold Start Recall (151) or are a
+		/// department admin, and the department's Shifts.Recall flag is on. Navigation only; every member answers their own recalls without it,
+		/// and the server checks every call. False when it could not be read.
+		/// </summary>
+		public bool CanStartRecall { get; set; }
+
+		/// <summary>
+		/// The user may open, fill and cancel vacancies and run callback campaigns (Shifts SM5): they manage shifts for the department or a group
+		/// (Manage Shifts or a department admin), and the department's Shifts.Vacancies flag is on. Navigation only; every member answers their
+		/// own offers without it, and the server checks every call. False when it could not be read.
+		/// </summary>
+		public bool CanManageVacancies { get; set; }
+
+		/// <summary>
 		/// Groups in the department the user is a member of
 		/// </summary>
 		public List<GroupRightData> Groups { get; set; }

@@ -189,6 +189,11 @@
 
 		var keep = hasUnsavedInput(elements) || (typeof options.isDirty === 'function' && !!options.isDirty());
 
+		// An open Bootstrap modal inside the held content is closed first: detached while open, its backdrop and the body's
+		// modal-open class would stay behind and cover the held panel's renew and leave buttons. Its field values are kept.
+		if ($.fn.modal)
+			$(elements).find('.modal.in').addBack('.modal.in').modal('hide');
+
 		$.each(elements, function (index, element) {
 			var marker = index === 0 ? heldPanel(options.withheldUrl) : window.document.createElement('div');
 			if (index > 0)
@@ -345,8 +350,10 @@
 		}
 		hideWarning();
 
-		// Content held at expiry comes back first, so its bound forms get the new grant below.
-		restoreHeld();
+		// Content held at expiry comes back first, so its bound forms get the new grant below. Never under a grant this clock
+		// already sees as over (a slow answer): grantAcquired then treats it as expired.
+		if (hasLiveGrant())
+			restoreHeld();
 
 		$.each(boundForms, function (_, form) {
 			writeGrantFields(form);
@@ -361,8 +368,20 @@
 		setGrant(token, expiresOnUtc);
 
 		var action = pendingAction || doReveal;
+		var form = pendingForm;
 		pendingAction = null;
 		pendingForm = null;
+
+		// A grant that is already over by the time it arrives reveals nothing and runs nothing: held content stays held, a
+		// waiting form is told its submit was not sent, and the expiry notice offers verification again.
+		if (!hasLiveGrant()) {
+			if (form)
+				form.dispatchEvent(new window.CustomEvent('adp:submit-cancelled'));
+			conceal();
+			showWarning(true);
+			return;
+		}
+
 		action();
 	}
 

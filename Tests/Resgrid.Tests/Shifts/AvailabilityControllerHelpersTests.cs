@@ -61,6 +61,29 @@ namespace Resgrid.Tests.Shifts
 			back.EndTime.Should().Be("06:00");
 			back.EffectiveFrom.Should().Be("2026-12-01");
 			back.OneOff.Should().BeFalse();
+			back.ExtraDays.Should().Be(0);
+		}
+
+		[TestCase(480, 2160, "08:00", "20:00", 1)]
+		[TestCase(480, 10080, "08:00", "08:00", 6)]
+		[TestCase(1140, 720, "19:00", "07:00", 0)]
+		[TestCase(480, 1440, "08:00", "08:00", 0)]
+		[TestCase(0, 20160, "00:00", "00:00", 13)]
+		public void A_window_longer_than_a_day_keeps_its_length_through_the_form(int start, int duration, string startTime, string endTime, int extraDays)
+		{
+			var row = new MemberAvailability
+			{
+				MemberAvailabilityId = 5, Kind = 0, DaysOfWeek = AvailabilityExpander.DaysOf(new[] { DayOfWeek.Friday }), StartMinuteOfDay = start, DurationMinutes = duration
+			};
+
+			var input = ShiftAvailabilityController.InputFor(row, NewYork);
+			(input.StartTime, input.EndTime, input.ExtraDays).Should().Be((startTime, endTime, extraDays));
+
+			// Saved again without touching the times: the same length, not the times' at most one day.
+			var (window, error) = ShiftAvailabilityController.BuildWindow(input, 7, "member", NewYork);
+			error.Should().Be(AvailabilityErrors.None);
+			window.DurationMinutes.Should().Be(duration);
+			AvailabilityRules.Validate(window, _ => true).Should().Be(AvailabilityErrors.None);
 		}
 
 		[Test]
@@ -118,6 +141,13 @@ namespace Resgrid.Tests.Shifts
 			adjustment.UserId.Should().Be("u1");
 			adjustment.DepartmentGroupId.Should().Be(5);
 			adjustment.EndsOnUtc.Should().Be(new DateTime(2026, 7, 5, 13, 0, 0, DateTimeKind.Utc));
+
+			// An unreadable slot names nobody (refused as not on the day), never the member with the group dropped.
+			var unreadable = ShiftAvailabilityController.BuildSegment(new SegmentInput { ShiftDayId = 400, Slot = "u1|x", Kind = (int)ShiftSegmentAdjustmentKinds.Partial }, 7, NewYork);
+			unreadable.UserId.Should().BeNull();
+			unreadable.DepartmentGroupId.Should().BeNull();
+			ShiftAvailabilityController.BuildSegment(new SegmentInput { ShiftDayId = 400, Slot = "u1|", Kind = (int)ShiftSegmentAdjustmentKinds.Partial }, 7, NewYork)
+				.UserId.Should().Be("u1", "a slot with no group is readable");
 		}
 
 		[Test]
@@ -150,6 +180,12 @@ namespace Resgrid.Tests.Shifts
 			AvailabilityController.TryRange("2026-03-10", null, new DateTime(2026, 3, 2), out from, out to).Should().BeTrue();
 			to.Should().Be(new DateTime(2026, 3, 23));
 			AvailabilityController.TryRange("03/10/2026", null, new DateTime(2026, 3, 2), out _, out _).Should().BeFalse();
+			// A late from cannot overflow the default end; the service refuses a range ending on the last representable day.
+			AvailabilityController.TryRange("9999-12-25", null, new DateTime(2026, 3, 2), out from, out to).Should().BeTrue();
+			(from, to).Should().Be((new DateTime(9999, 12, 25), DateTime.MaxValue.Date));
+			AvailabilityController.TryRange("9999-12-31", "9999-12-31", new DateTime(2026, 3, 2), out from, out to).Should().BeTrue();
+			to.Should().Be(DateTime.MaxValue.Date);
+			AvailabilityController.TryRange("2026-03-10", "bad", new DateTime(2026, 3, 2), out _, out _).Should().BeFalse();
 
 			var segment = AvailabilityController.ToAdjustment(new SegmentAdjustmentData { ShiftDayId = 4, UserId = " u1 ", DepartmentGroupId = 0, Kind = 2, StartsOnUtc = new DateTime(2026, 3, 2, 5, 0, 0) }, 7);
 			segment.UserId.Should().Be("u1");

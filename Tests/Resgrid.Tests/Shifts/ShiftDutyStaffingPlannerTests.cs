@@ -530,6 +530,59 @@ namespace Resgrid.Tests.Shifts
 			(window.EndsOnUtc - window.StartsOnUtc).Should().Be(TimeSpan.FromHours(hours));
 		}
 
+		private static Resgrid.Model.Roster.RosterSegment Segment(string userId, Resgrid.Model.Roster.RosterSegmentSources source, DateTime startUtc, double hours,
+			bool onLeave = false, Resgrid.Model.Roster.RosterSegmentStates state = Resgrid.Model.Roster.RosterSegmentStates.Confirmed, int dayId = 9) =>
+			new Resgrid.Model.Roster.RosterSegment
+			{
+				DepartmentId = 1, UserId = userId, ShiftId = 1, ShiftDayId = dayId, ShiftName = "A Shift", Source = source, State = state, OnLeave = onLeave,
+				StartsOnUtc = startUtc, EndsOnUtc = startUtc.AddHours(hours)
+			};
+
+		[Test]
+		public void Holdover_and_early_relief_join_the_day_they_touch_into_one_window()
+		{
+			var windows = ShiftStaffingAutomationService.WindowsOf(new[]
+			{
+				Segment("a", Resgrid.Model.Roster.RosterSegmentSources.Standing, Monday0700, 12),
+				Segment("a", Resgrid.Model.Roster.RosterSegmentSources.Holdover, Monday0700.AddHours(12), 2),
+				Segment("b", Resgrid.Model.Roster.RosterSegmentSources.EarlyRelief, Monday0700.AddHours(-1), 1),
+				Segment("B", Resgrid.Model.Roster.RosterSegmentSources.Signup, Monday0700, 12)
+			});
+
+			windows.Should().HaveCount(2);
+			var a = windows.Single(w => w.UserId == "a");
+			(a.StartsOnUtc, a.EndsOnUtc).Should().Be((Monday0700, Monday0700.AddHours(14)));
+			var b = windows.Single(w => w.UserId.Equals("b", StringComparison.OrdinalIgnoreCase));
+			(b.StartsOnUtc, b.EndsOnUtc).Should().Be((Monday0700.AddHours(-1), Monday0700.AddHours(12)));
+			b.ShiftName.Should().Be("A Shift");
+		}
+
+		[Test]
+		public void A_partial_window_and_a_disjoint_holdover_keep_their_own_keys()
+		{
+			var windows = ShiftStaffingAutomationService.WindowsOf(new[]
+			{
+				Segment("a", Resgrid.Model.Roster.RosterSegmentSources.Partial, Monday0700.AddHours(2), 4),
+				Segment("a", Resgrid.Model.Roster.RosterSegmentSources.Holdover, Monday0700.AddHours(12), 2)
+			}).OrderBy(w => w.StartsOnUtc).ToList();
+
+			windows.Select(w => (w.StartsOnUtc, w.EndsOnUtc)).Should().Equal((Monday0700.AddHours(2), Monday0700.AddHours(6)), (Monday0700.AddHours(12), Monday0700.AddHours(14)));
+			windows.Select(w => w.Key).Should().OnlyHaveUniqueItems();
+		}
+
+		[Test]
+		public void Leave_marked_by_the_roster_is_left_to_the_planner_and_pending_or_static_rows_are_not_windows()
+		{
+			var windows = ShiftStaffingAutomationService.WindowsOf(new[]
+			{
+				Segment("leave", Resgrid.Model.Roster.RosterSegmentSources.Standing, Monday0700, 12, onLeave: true),
+				Segment("waiting", Resgrid.Model.Roster.RosterSegmentSources.Signup, Monday0700, 12, state: Resgrid.Model.Roster.RosterSegmentStates.Pending),
+				new Resgrid.Model.Roster.RosterSegment { UserId = "crew", Source = Resgrid.Model.Roster.RosterSegmentSources.Static, StartsOnUtc = Monday0700, EndsOnUtc = Monday0700.AddHours(12) }
+			});
+
+			windows.Select(w => w.UserId).Should().Equal("leave");
+		}
+
 		[Test]
 		public void A_failed_start_is_retried_and_given_up_after_the_attempts_run_out()
 		{

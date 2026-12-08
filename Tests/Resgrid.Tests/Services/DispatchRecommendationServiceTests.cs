@@ -395,6 +395,35 @@ namespace Resgrid.Tests.Services
 		}
 
 		[Test]
+		public async Task shift_dispatch_falls_back_to_whole_groups_when_the_roster_cannot_be_read()
+		{
+			// SF-13: a failed roster read (null) is not an empty station; the dispatch callers' fallback is the whole group.
+			BuildCard(roleCount: 2);
+			_departmentSettingsService.Setup(x => x.GetDispatchShiftInsteadOfGroupAsync(DepartmentId)).ReturnsAsync(true);
+			_shiftsService.Setup(x => x.GetOnDutyUserIdsForGroupsAsync(DepartmentId, It.IsAny<IEnumerable<int>>(), It.IsAny<DateTime>()))
+				.ReturnsAsync((Dictionary<int, List<string>>)null);
+
+			var result = await _service.GetRecommendationAsync(BuildRequest());
+
+			result.Personnel.Select(p => p.UserId).Should().BeEquivalentTo(new[] { "user-1", "user-2" });
+			result.Notes.Should().Contain(n => n.Contains("shift roster could not be read"));
+		}
+
+		[Test]
+		public async Task shift_dispatch_with_nobody_on_duty_recommends_nobody_from_the_stations()
+		{
+			BuildCard(roleCount: 2);
+			_departmentSettingsService.Setup(x => x.GetDispatchShiftInsteadOfGroupAsync(DepartmentId)).ReturnsAsync(true);
+			_shiftsService.Setup(x => x.GetOnDutyUserIdsForGroupsAsync(DepartmentId, It.IsAny<IEnumerable<int>>(), It.IsAny<DateTime>()))
+				.ReturnsAsync(new Dictionary<int, List<string>>());
+
+			var result = await _service.GetRecommendationAsync(BuildRequest());
+
+			result.Personnel.Should().BeEmpty();
+			result.Notes.Should().NotContain(n => n.Contains("shift roster could not be read"));
+		}
+
+		[Test]
 		public async Task closest_unit_orders_by_distance_and_flags_radius_exclusions()
 		{
 			BuildCard(engineCount: 1);

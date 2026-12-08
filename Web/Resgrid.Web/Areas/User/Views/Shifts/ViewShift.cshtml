@@ -7,12 +7,17 @@
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftRotations.ShiftRotations> rotationsLocalizer
 @inject Resgrid.Model.Services.IMemberAvailabilityService availabilityService
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftAvailability.ShiftAvailability> availabilityLocalizer
+@inject Resgrid.Model.Services.IVacancyService vacancyService
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftCallbacks.ShiftCallbacks> callbacksLocalizer
 @{
 	ViewBag.Title = "Resgrid | " + localizer["ViewShiftHeader"];
 	// Shifts SM3: the day's seats (positions filled from the on-duty roster) while the Shifts.Rotations flag is on.
 	var showSeats = await rotationService.IsEnabledAsync(ClaimsAuthorizationHelper.GetDepartmentId());
 	// Shifts SM4: the day's partial, holdover and early-relief segments while the Shifts.Availability flag is on.
 	var showSegments = await availabilityService.IsEnabledAsync(ClaimsAuthorizationHelper.GetDepartmentId());
+	// Shifts SM5: open a vacancy on this day for vacancy managers while the Shifts.Vacancies flag is on.
+	var showVacancy = await vacancyService.IsEnabledAsync(ClaimsAuthorizationHelper.GetDepartmentId())
+		&& (await vacancyService.GetAccessAsync(ClaimsAuthorizationHelper.GetDepartmentId(), ClaimsAuthorizationHelper.GetUserId()))?.CanManageAny == true;
 	Layout = "~/Areas/User/Views/Shared/_UserLayout.cshtml";
 }
 @functions {
@@ -74,7 +79,7 @@
 			<div class="ibox float-e-margins">
 				<div class="ibox-title">
 					<h5>@localizer["ShiftDayDetail"]</h5>
-					@if (showSeats || showSegments)
+					@if (showSeats || showSegments || showVacancy)
 					{
 						<div class="ibox-tools">
 							@if (showSeats)
@@ -84,6 +89,10 @@
 							@if (showSegments)
 							{
 								<a id="shiftDaySegmentsLink" class="btn btn-xs btn-default" asp-controller="ShiftAvailability" asp-action="Segments" asp-route-id="@Model.ShiftDayId" asp-route-area="User">@availabilityLocalizer["SegmentsLink"]</a>
+							}
+							@if (showVacancy)
+							{
+								<a id="shiftDayOpenVacancyLink" class="btn btn-xs btn-default" asp-controller="ShiftCallbacks" asp-action="New" asp-route-shiftDayId="@Model.ShiftDayId" asp-route-area="User">@callbacksLocalizer["NewVacancy"]</a>
 							}
 						</div>
 					}

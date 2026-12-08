@@ -8746,11 +8746,11 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeaturePurpose.addon-lms" xml:space="preserve">
-    <value>Le module de gestion de l'apprentissage, vendu par packs de 25 membres : cours, rapports de formation officiels et certificats vérifiables. Proposé dès que Resgrid l'active pour votre service.</value>
+    <value>Le module de gestion de l'apprentissage, acheté par packs de 25 membres : des outils pour créer ou importer des cours, des rapports de formation officiels et des certificats vérifiables. Il n'inclut aucun contenu de cours ; les services rédigent leurs propres cours ou importent ceux qu'ils possèdent déjà. Proposé une fois que Resgrid l'active pour votre service.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureValue.addon-lms" xml:space="preserve">
-    <value>Ajoute des cours, des rapports officiels et des certificats vérifiables au relevé de formation gratuit, pour les membres que vous activez.</value>
+    <value>Ajoute les cours propres au service, des rapports officiels et des certificats vérifiables au relevé gratuit, pour les membres que vous activez.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureExample.addon-lms" xml:space="preserve">
@@ -10014,7 +10014,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.ai-course-drafts" xml:space="preserve">
-    <value>Nécessite Enhanced AI avec les réponses de connaissances et le module LMS ; ouvrez Formation, Bibliothèque de cours, Ébauche avec l'IA. Une ébauche n'est jamais publiée d'elle-même, chaque nombre doit figurer dans les sections citées, le contenu marqué sans IA n'est jamais envoyé et les services avec Advanced Data Protection n'ont pas d'ébauches.</value>
+    <value>Nécessite Enhanced AI avec les réponses de connaissances et le module LMS ; ouvrez Formation, Gérer les cours, Ébauche avec l'IA. Une ébauche n'est jamais publiée d'elle-même, chaque nombre doit figurer dans les sections citées, le contenu marqué sans IA n'est jamais envoyé et les services avec Advanced Data Protection n'ont pas d'ébauches.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Feature.ai-flashcards" xml:space="preserve">
@@ -10038,15 +10038,15 @@
     <comment>machine-translated</comment>
   </data>
   <data name="Feature.lms-starter-courses" xml:space="preserve">
-    <value>Cours de démarrage</value>
+    <value>Modèles de départ</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeaturePurpose.lms-starter-courses" xml:space="preserve">
-    <value>Des cours rédigés par Resgrid (bien démarrer avec Resgrid, bases de la sécurité, un plan de sensibilisation aux matières dangereuses, bases de la conduite) à copier en brouillon dans le service.</value>
+    <value>Des modèles de cours courts rédigés par Resgrid (prise en main de Resgrid, bases de la sécurité en intervention, un plan de sensibilisation aux matières dangereuses, bases de la conduite et d'autres) qu'un service copie en brouillon et complète avec ses propres procédures. Ce ne sont ni des cours complets ni une bibliothèque de cours.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureValue.lms-starter-courses" xml:space="preserve">
-    <value>Un service obtient en quelques minutes un premier cours structuré et l'adapte à ses procédures ; la copie garde son attribution et les emplacements partenaires montrent où se brancheront les contenus accrédités.</value>
+    <value>Un service démarre un cours à partir d'une structure plutôt que d'une page blanche et l'adapte à ses procédures ; la copie conserve son attribution. Hormis l'Académie, ces modèles sont le seul contenu fourni par Resgrid.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureExample.lms-starter-courses" xml:space="preserve">
@@ -10054,7 +10054,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.lms-starter-courses" xml:space="preserve">
-    <value>Nécessite le module LMS et le droit Gérer les cours ; ouvrez Formation, Bibliothèque de cours, Cours de démarrage. Ils ne contiennent aucun texte de norme et aucune accréditation.</value>
+    <value>Nécessite le module LMS et le droit Gérer les cours ; ouvrez Formation, Gérer les cours, Modèles de départ. Les modèles ne contiennent aucun texte de norme ni aucune accréditation.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Setting.LmsStandardsSettings" xml:space="preserve">
@@ -10110,15 +10110,15 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeaturePurpose.lms-content-standards" xml:space="preserve">
-    <value>Importer des paquets SCORM 1.2/2004 et cmi5 lus dans un lecteur isolé, lancer des cours de formation continue tiers via LTI 1.3 avec retour de note et envoyer les résultats à un LRS externe sous forme de déclarations xAPI.</value>
+    <value>Importer les paquets SCORM 1.2/2004 et cmi5 qu'un service possède déjà, lus dans un lecteur isolé, lancer via LTI 1.3 les cours qu'il acquiert sous licence auprès d'un fournisseur tiers avec retour de note, et envoyer les résultats à un LRS externe sous forme de déclarations xAPI.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureValue.lms-content-standards" xml:space="preserve">
-    <value>Le e-learning des partenaires et acheté s'exécute dans Resgrid et figure au relevé de formation, et les résultats peuvent alimenter le LRS du service.</value>
+    <value>Le e-learning que le service possède déjà ou acquiert sous licence s'exécute dans Resgrid et figure au relevé de formation, et les résultats peuvent alimenter le LRS du service. Resgrid ne fournit ni paquets ni contenu LTI.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureExample.lms-content-standards" xml:space="preserve">
-    <value>Un cours de cardiologie d'un fournisseur CAPCE se lance depuis une leçon via LTI ; la note revient, la leçon est terminée et le crédit figure au relevé du membre.</value>
+    <value>Un service qui acquiert sous licence un cours de cardiologie auprès d'un fournisseur accrédité CAPCE le lance depuis une leçon de cours via LTI ; la note revient, la leçon est terminée et les heures figurent au relevé du membre.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.lms-content-standards" xml:space="preserve">
@@ -10569,7 +10569,7 @@
     <value>Aucune mise hors service ne dépasse 10 heures par jour sans surveillance incendie ou autre mesure, et l’assureur et les sapeurs-pompiers sont prévenus à temps.</value>
   </data>
   <data name="FeatureSetup.fire-protection-impairments" xml:space="preserve">
-    <value>Dans Préparation opérationnelle, Protection incendie, enregistrez chaque mise hors service avant la coupure du système, ou comme mise hors service d’urgence.</value>
+    <value>Dans Préparation opérationnelle, Protection incendie, enregistrez chaque mise hors service avant la coupure du système, ou comme mise hors service d’urgence. Le seuil de 10 heures est une suggestion tirée de la NFPA 25, pas un avis juridique : confirmez-le avec l'autorité compétente et votre assureur.</value>
   </data>
   <data name="Feature.fire-watches" xml:space="preserve">
     <value>Surveillances incendie</value>
@@ -10581,7 +10581,7 @@
     <value>Une ronde manquée alerte le surveillant, puis le superviseur et la salle de contrôle, et chaque ronde est consignée pour l’assureur.</value>
   </data>
   <data name="FeatureSetup.fire-watches" xml:space="preserve">
-    <value>Ajoutez les préréglages de types de surveillance, définissez les niveaux d’escalade de chacun, puis démarrez une surveillance depuis un permis de feu ou une mise hors service.</value>
+    <value>Ajoutez les préréglages de types de surveillance, définissez les niveaux d’escalade de chacun, puis démarrez une surveillance depuis un permis de feu ou une mise hors service. Les durées des préréglages sont des suggestions, pas un avis juridique : confirmez-les avec l'autorité compétente et votre assureur.</value>
   </data>
   <data name="Feature.fire-watch-checkpoint-labels" xml:space="preserve">
     <value>Étiquettes de points de contrôle</value>
@@ -10611,7 +10611,7 @@
     <value>Les dates mensuelles, annuelles, sexennales et d’épreuve hydrostatique de chaque extincteur sur une seule liste pour l’assureur et l’inspecteur incendie.</value>
   </data>
   <data name="FeatureSetup.equipment-service" xml:space="preserve">
-    <value>Dans Préparation opérationnelle, Entretien des équipements, ajoutez une classe à partir d’un préréglage, liez les articles d’inventaire et confirmez chaque exigence sur les équipements.</value>
+    <value>Dans Préparation opérationnelle, Entretien des équipements, ajoutez une classe à partir d’un préréglage, liez les articles d’inventaire et confirmez chaque exigence sur les équipements. Les intervalles des préréglages sont des suggestions, pas un avis juridique : confirmez-les avec vos codes en vigueur, l'autorité compétente et le fabricant.</value>
   </data>
   <data name="Rule.impairment-over-threshold" xml:space="preserve">
     <value>Mise hors service au-delà de son seuil sans mesure</value>
@@ -10991,7 +10991,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeaturePurpose.shift-trade-ledger" xml:space="preserve">
-    <value>Chaque échange de garde terminé est enregistré : qui a travaillé pour qui, quand et pendant combien d'heures, et ce qui reste dû entre chaque paire de membres après remboursements et remises. Le registre est informatif (le FLSA 7(p)(3) n'exige aucun remboursement) et un échange ne modifie jamais les heures de la feuille de temps ; le service peut fixer un délai de remboursement et voir les soldes en retard.</value>
+    <value>Chaque échange de garde terminé est enregistré : qui a travaillé pour qui, quand et pendant combien d'heures, et ce qui reste dû entre chaque paire de membres après remboursements et remises. Le registre est informatif (le FLSA 7(p)(3) n'exige aucun remboursement) et un échange ne modifie jamais les heures de la feuille de temps ; le service peut fixer un délai de remboursement et voir les soldes en retard. Ceci n'est pas un avis juridique : vérifiez comment le temps échangé est traité dans votre juridiction.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.shift-trade-ledger" xml:space="preserve">
@@ -11039,7 +11039,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.workforce-time-pay" xml:space="preserve">
-    <value>Activez Temps et paie dans Workforce Pro, ouvrez Temps et paie, Paramétrage et choisissez un modèle de démarrage rapide pour créer des codes de paie, un calendrier de paie et un jeu de règles. Définissez le jeu de règles et le taux de chaque membre dans l'onglet Membres, générez les feuilles de temps de la période dans le Tableau et ajoutez un profil d'export correspondant au format d'import de votre prestataire de paie.</value>
+    <value>Activez Temps et paie dans Workforce Pro, ouvrez Temps et paie, Paramétrage et choisissez un modèle de démarrage rapide pour créer des codes de paie, un calendrier de paie et un jeu de règles. Définissez le jeu de règles et le taux de chaque membre dans l'onglet Membres, générez les feuilles de temps de la période dans le Tableau et ajoutez un profil d'export correspondant au format d'import de votre prestataire de paie. Les préréglages sont des suggestions, pas un avis juridique : vérifiez chaque seuil pour votre juridiction et vos accords avant de payer selon eux.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Setting.ShiftRosterPolicy" xml:space="preserve">
@@ -11247,7 +11247,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FieldHelp.VacancyDeliveryPolicy.QuietHoursEnabled" xml:space="preserve">
-    <value>Activé : les SMS et appels vocaux des rappels et sondages de déploiement attendent la fin des heures calmes. Le push part quand même. Les rappels d'urgence les ignorent.</value>
+    <value>Activé : pendant les heures calmes, une offre de rappel part uniquement par push et e-mail (un membre joignable seulement par SMS ou appel la reçoit ensuite), comme un sondage de déploiement. Les rappels d'urgence les ignorent.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Field.VacancyDeliveryPolicy.QuietStartMinute" xml:space="preserve">
@@ -11328,6 +11328,114 @@
   </data>
   <data name="FieldHelp.VacancyDeliveryPolicy.UnfilledAlertHours" xml:space="preserve">
     <value>Un poste vacant encore ouvert ce nombre d'heures avant son début déclenche « Poste vacant non pourvu » et prévient les planificateurs. 0 : au début.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-availability" xml:space="preserve">
+    <value>Disponibilités et astreinte</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-availability" xml:space="preserve">
+    <value>Les membres indiquent quand ils peuvent ou non travailler et s'ils sont d'astreinte ; les responsables voient les disponibilités de leur équipe, les administrateurs du service fixent les catégories de travail, et les segments d'un jour de garde enregistrent gardes partielles, prolongations et relèves anticipées.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-availability" xml:space="preserve">
+    <value>Ouvrez Gardes, puis Disponibilités. Les membres ajoutent leurs créneaux et leur astreinte ; les responsables utilisent Disponibilités de l'équipe ; les administrateurs du service fixent la catégorie de chaque membre sous Catégories de travail.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-labor-rules" xml:space="preserve">
+    <value>Règles de temps de travail</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-labor-rules" xml:space="preserve">
+    <value>Vérifie inscriptions, affectations, échanges et offres de rappel par rapport aux règles de travail et de repos (packs gratuits NWCG, temps de travail UE et Royaume-Uni, fédéral canadien et bases de la fatigue, ou les vôtres) : avertit, demande un motif ou bloque, avec dérogations et renonciations enregistrées.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-labor-rules" xml:space="preserve">
+    <value>Ouvrez Gardes, puis Règles de temps de travail. Ajoutez un pack ou créez un ensemble de règles, choisissez les catégories concernées, prévisualisez qui aurait des constats et activez-le. Donnez l'autorisation « Passer outre les règles » aux rôles qui peuvent dépasser un blocage. Les valeurs des packs sont des suggestions, pas un avis juridique : vérifiez chaque chiffre pour votre juridiction avant d'activer un ensemble.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-coverage-lookahead" xml:space="preserve">
+    <value>Anticipation de la couverture</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-coverage-lookahead" xml:space="preserve">
+    <value>Vérifie chaque heure les semaines à venir pour repérer les jours de garde à qui il manque des postes ou une couverture de rôle, et prévient les planificateurs, pour trouver les manques avant le jour.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-coverage-lookahead" xml:space="preserve">
+    <value>Définissez les postes et la couverture de rôle de vos gardes (Rotations), puis ouvrez Gardes, puis Anticipation de la couverture pour voir les jours en manque ; les alertes vont aux administrateurs de groupe de la garde.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-callbacks" xml:space="preserve">
+    <value>Rappels (postes vacants)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-callbacks" xml:space="preserve">
+    <value>Ouvre des postes vacants pour les places libres (à la main, depuis des congés approuvés, des manques de couverture ou des déploiements) et les propose aux membres éligibles par vagues, par push, e-mail et, si autorisé, SMS et appel vocal ; la première acceptation valide pourvoit le poste et chaque étape est conservée dans un journal des offres infalsifiable.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-callbacks" xml:space="preserve">
+    <value>Ouvrez Gardes, puis Rappels, puis Diffusion pour choisir canaux, vagues, heures calmes et limites SMS et appels vocaux. Ouvrez ensuite un poste vacant depuis un jour de garde et lancez un rappel ; les membres répondent dans Mes offres, dans l'application, par SMS ou par téléphone.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-recall" xml:space="preserve">
+    <value>Rappel d'urgence</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-recall" xml:space="preserve">
+    <value>Rappelle les membres hors service par push critique (et SMS ou appel vocal si autorisé) et affiche en direct qui vient et quand ; sonde aussi les membres pour les déploiements et remplace les membres déployés à leur poste d'origine.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-recall" xml:space="preserve">
+    <value>Donnez l'autorisation « Lancer un rappel » aux rôles qui peuvent rappeler du personnel, autorisez si besoin SMS ou appels vocaux dans Rappels, Diffusion, et vérifiez que les numéros mobiles des membres sont validés. Ouvrez Gardes, puis Rappel, pour en lancer un et suivre les réponses.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.coverage-shortfalls" xml:space="preserve">
+    <value>Des gardes des 7 prochains jours manquent de postes ou de rôles</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.coverage-shortfalls" xml:space="preserve">
+    <value>L'anticipation de la couverture a trouvé des jours de garde de la semaine à venir où les places ou rôles pourvus sont en dessous des besoins. Les personnes présentes risquent d'être surchargées et un rôle requis peut manquer.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.coverage-shortfalls" xml:space="preserve">
+    <value>Ouvrez Gardes, puis Anticipation de la couverture, et comblez les jours en manque : affectez des membres, ouvrez un poste vacant et lancez un rappel, ou modifiez les postes de la garde si le besoin a changé.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.labor-rule-overrides" xml:space="preserve">
+    <value>Les règles de temps de travail sont souvent contournées</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.labor-rule-overrides" xml:space="preserve">
+    <value>Plus de 10 constats bloquants ont été contournés ces 30 derniers jours. Des dérogations fréquentes signifient que les règles ne correspondent pas à l'organisation du service, ou que des personnes travaillent au-delà des limites sûres.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.labor-rule-overrides" xml:space="preserve">
+    <value>Ouvrez Gardes, puis Règles de temps de travail, puis Dérogations, examinez les motifs et ajustez l'ensemble de règles (limites, sévérités, catégories) ou traitez la situation d'effectif qui impose ces dérogations.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.vacancies-unfilled-soon" xml:space="preserve">
+    <value>Des postes vacants qui commencent bientôt ne sont pas pourvus</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.vacancies-unfilled-soon" xml:space="preserve">
+    <value>Des postes vacants commencent dans le délai d'alerte de la politique de diffusion et personne n'a accepté. Ces places resteront vides si personne n'y est affecté.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.vacancies-unfilled-soon" xml:space="preserve">
+    <value>Ouvrez Gardes, puis Rappels, lancez ou élargissez un rappel (plus de membres par vague, SMS ou appel vocal si autorisé), ou pourvoyez la place à la main.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.offer-log-broken" xml:space="preserve">
+    <value>Le journal des offres de rappel n'a pas passé la vérification</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.offer-log-broken" xml:space="preserve">
+    <value>La chaîne de hachage du journal des offres du service ne se vérifie pas : une ligne a été modifiée ou supprimée hors de Resgrid. On ne peut plus se fier à la trace de qui s'est vu proposer quelle place, et quand.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.offer-log-broken" xml:space="preserve">
+    <value>Ouvrez Gardes, puis Rappels, lancez Vérifier sur le journal des offres pour trouver la première entrée fautive, exportez le journal et contactez le support Resgrid. Ne modifiez pas la base de données à la main.</value>
     <comment>machine-translated</comment>
   </data>
 </root>

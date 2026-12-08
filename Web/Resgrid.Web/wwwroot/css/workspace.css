@@ -218,7 +218,7 @@ a.rgw-stat-tile:hover, a.rgw-stat-tile:focus { border-color: #1ab394; text-decor
 
 /* Help > What's new: the release summary, one card per item (title, text, then its buttons) and the earlier releases list. */
 .rgw-whatsnew-summary { font-size: 15px; color: #3d3d3d; margin: 0 0 15px 0; }
-.rgw-whatsnew-items { list-style: none; margin: 0 0 15px 0; padding: 0; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.rgw-whatsnew-items { list-style: none; margin: 0 0 15px 0; padding: 0; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); }
 .rgw-whatsnew-items .rgw-card p { margin: 0; }
 .rgw-whatsnew-items .rgw-card .rgw-card-action { margin-bottom: 0; padding-top: 6px; }
 .rgw-whatsnew-footer { margin-bottom: 0; }
@@ -226,7 +226,7 @@ a.rgw-stat-tile:hover, a.rgw-stat-tile:focus { border-color: #1ab394; text-decor
 .rgw-whatsnew-history li + li { margin-top: 10px; }
 
 /* Help > Guided tours: one panel per tour; each task is a numbered step (marker, then title, hint and buttons stacked). */
-.rgw-tours-grid { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 20px; align-items: start; }
+.rgw-tours-grid { grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 20px; align-items: start; }
 .rgw-tours-grid > .ibox { margin-bottom: 0; }
 .rgw-tours-grid .ibox-content > .rgw-toolbar:last-child { margin-bottom: 0; }
 .rgw-tour-tasks { list-style: none; margin: 0 0 15px 0; padding: 0; }

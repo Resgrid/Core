@@ -638,6 +638,9 @@
     <value>Exportprofilen hittades inte.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="ErrorFindingNeedsCorrection" xml:space="preserve">
+    <value>Den här avvikelsen kan inte åsidosättas. Rätta raden den gäller (ge den ett belopp eller håll periodens lönesatser i en valuta) och granska sedan tidkortet igen.</value>
+  </data>
   <data name="ErrorFindingNotFound" xml:space="preserve">
     <value>Avvikelsen hittades inte.</value>
     <comment>machine-translated</comment>
@@ -748,6 +751,9 @@
   </data>
   <data name="ErrorQuickStartPayCodeIncompatible" xml:space="preserve">
     <value>En befintlig lönekod REG, OT eller DT är inte en betald timkod för ordinarie tid, övertid eller dubbel lön. Rätta eller arkivera den och kör sedan snabbstarten igen.</value>
+  </data>
+  <data name="ErrorReviewedPayUnreadable" xml:space="preserve">
+    <value>Lönen som tidkortet granskades med kunde inte läsas, så det låstes inte; försök igen om en stund.</value>
   </data>
   <data name="ErrorRosterUnavailable" xml:space="preserve">
     <value>Schemat kunde inte läsas; försök igen om en stund.</value>
@@ -2152,7 +2158,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="Warning_pay_codes_not_in_layout" xml:space="preserve">
-    <value>Vissa lönekoder saknar timkolumn i den här layouten, så deras timmar finns inte i filen. Lägg till koderna i en kolumns PayCodes eller koppla dem till en kod som en kolumn tar med.</value>
+    <value>Vissa lönekoder saknar kolumn för sina timmar, enheter eller belopp i den här layouten, så de värdena finns inte i filen. Lägg till koderna i en kolumns PayCodes eller koppla dem till en kod som en kolumn tar med.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="When" xml:space="preserve">
@@ -2173,6 +2179,10 @@
   </data>
   <data name="Yes" xml:space="preserve">
     <value>Ja</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PresetLegalNotice" xml:space="preserve">
+    <value>Detta är inte juridisk rådgivning. Förval (US FLSA 40-timmarsvecka och 7(k), privat ambulans, EU:s och Storbritanniens arbetstid) är föreslagna utgångspunkter från publicerade regler. Övertidsgränser, arbetsperioder och genomsnittsgränser skiljer sig mellan jurisdiktioner och avtal och ändras över tid. Bekräfta varje siffra mot lagarna i er jurisdiktion, era kollektivavtal och med er juridiska eller lönerådgivare innan ni betalar enligt en regeluppsättning.</value>
     <comment>machine-translated</comment>
   </data>
 </root>

@@ -31,8 +31,11 @@ namespace Resgrid.Model.Services
 
 		Task<ShiftRotation> GetRotationForShiftAsync(int departmentId, int shiftId);
 
-		/// <summary>What binding or re-applying would do to the shift's future days, without writing.</summary>
-		Task<RotationOutcome<RotationApplyPreview>> PreviewAsync(ShiftRotation binding, string userId);
+		/// <summary>
+		/// What binding or re-applying would do to the shift's future days, without writing. With <paramref name="removeOffPatternDays"/> false
+		/// (the save keeps off-pattern days) nothing is planned for removal, as the save with the same option would do.
+		/// </summary>
+		Task<RotationOutcome<RotationApplyPreview>> PreviewAsync(ShiftRotation binding, string userId, bool removeOffPatternDays = true);
 
 		/// <summary>
 		/// Binds the shift to a pattern crew (or updates the binding) and applies it: future days the pattern works are added to the horizon,
@@ -196,13 +199,17 @@ namespace Resgrid.Model.Services
 
 		public string PatternName { get; set; }
 
-		/// <summary>The crew works the department-local date of <c>atUtc</c>.</summary>
+		/// <summary>
+		/// The crew works the department-local date of <c>atUtc</c> on its effective schedule: the pattern after skip, holiday and move exceptions.
+		/// </summary>
 		public bool WorksToday { get; set; }
 
 		/// <summary>A shift day of the crew is running at <c>atUtc</c>.</summary>
 		public bool OnDutyNow { get; set; }
 
-		/// <summary>The crew's next work date on or after today (department local).</summary>
+		/// <summary>
+		/// The crew's next work date on or after today (department local) on its effective schedule, looking two cycles ahead; null when none.
+		/// </summary>
 		public DateTime? NextWorkDay { get; set; }
 
 		/// <summary>Members on the crew's shift (standing roster).</summary>

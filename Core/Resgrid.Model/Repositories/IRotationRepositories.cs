@@ -26,6 +26,13 @@ namespace Resgrid.Model.Repositories
 
 		/// <summary>Every active binding in every department (the generation worker).</summary>
 		Task<List<ShiftRotation>> GetActiveAsync(CancellationToken cancellationToken = default);
+
+		/// <summary>
+		/// Records how far the binding generated and the pattern version it follows, only while the stored row is still the binding that was
+		/// applied (active, same pattern, crew, code, anchor and horizon): a manager's edit or removal during a run is never overwritten.
+		/// Returns false when the row changed.
+		/// </summary>
+		Task<bool> UpdateGenerationProgressAsync(ShiftRotation binding, DateTime generatedThrough, int patternVersion, CancellationToken cancellationToken = default);
 	}
 
 	public interface IShiftDayExceptionsRepository : IRepository<ShiftDayException>
@@ -46,6 +53,12 @@ namespace Resgrid.Model.Repositories
 
 		/// <summary>Every active rule in every department (the generation worker).</summary>
 		Task<List<ReliefRule>> GetActiveAsync(CancellationToken cancellationToken = default);
+
+		/// <summary>
+		/// Records how far the rule's relief days are written, only while the rule is still active (a rule turned off during a run stays off).
+		/// Returns false when the rule is gone or off.
+		/// </summary>
+		Task<bool> UpdateAppliedThroughAsync(int departmentId, int reliefRuleId, DateTime appliedThroughLocal, CancellationToken cancellationToken = default);
 	}
 
 	public interface IReliefRuleMembersRepository : IRepository<ReliefRuleMember>

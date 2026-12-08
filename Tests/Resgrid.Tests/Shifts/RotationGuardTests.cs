@@ -64,7 +64,8 @@ namespace Resgrid.Tests.Shifts
 			((int)PermissionTypes.ManageRotations).Should().Be(147);
 		}
 
-		private static (RotationsEvidenceSource Source, Mock<IShiftRotationService> Rotations) Evidence(bool enabled, List<ShiftRotation> rotations, List<RotationPattern> patterns)
+		private static (RotationsEvidenceSource Source, Mock<IShiftRotationService> Rotations) Evidence(bool enabled, List<ShiftRotation> rotations, List<RotationPattern> patterns,
+			bool flagStoreDown = false)
 		{
 			var service = new Mock<IShiftRotationService>();
 			service.Setup(s => s.IsEnabledAsync(7)).ReturnsAsync(enabled);
@@ -72,7 +73,13 @@ namespace Resgrid.Tests.Shifts
 			service.Setup(s => s.GetPatternsAsync(7)).ReturnsAsync(patterns);
 			var departments = new Mock<IDepartmentsService>();
 			departments.Setup(d => d.GetDepartmentByIdAsync(7, true)).ReturnsAsync(new Department { DepartmentId = 7, TimeZone = "UTC" });
-			return (new RotationsEvidenceSource(service.Object, departments.Object), service);
+			var flags = new Mock<IFeatureToggleService>();
+			if (flagStoreDown)
+				flags.Setup(f => f.EvaluateFreshAsync(FeatureFlagKeys.ShiftsRotations, 7)).ThrowsAsync(new InvalidOperationException("The flag store is unreachable."));
+			else
+				flags.Setup(f => f.EvaluateFreshAsync(FeatureFlagKeys.ShiftsRotations, 7))
+					.ReturnsAsync(new FeatureFlagEvaluation { Key = FeatureFlagKeys.ShiftsRotations, IsEnabled = enabled });
+			return (new RotationsEvidenceSource(service.Object, departments.Object, flags.Object), service);
 		}
 
 		private static Dictionary<string, ConfigurationEvidence> ById(IEnumerable<ConfigurationEvidence> evidence) => evidence.ToDictionary(e => e.Id);
@@ -110,9 +117,37 @@ namespace Resgrid.Tests.Shifts
 			service.Verify(s => s.GetRotationsAsync(It.IsAny<int>()), Times.Never);
 		}
 
+		[Test]
+		public async Task Evidence_fails_instead_of_reporting_unused_when_the_flag_store_is_down()
+		{
+			// IsEnabledAsync fails shut (false) on a store outage; the source must not turn that into "rotations are known to be unused".
+			var (source, service) = Evidence(false, new List<ShiftRotation>(), new List<RotationPattern>(), flagStoreDown: true);
+			Func<Task> read = () => source.ReadAsync(Actor, Now, CancellationToken.None);
+			await read.Should().ThrowAsync<InvalidOperationException>();
+			service.Verify(s => s.GetRotationsAsync(It.IsAny<int>()), Times.Never);
+		}
+
+		[Test]
+		public async Task Evidence_behind_threshold_is_capped_by_the_configured_horizon()
+		{
+			var weekdays = RotationPresets.Find(RotationPresets.FiveTwo).ToPattern(7, "Office");
+			weekdays.RotationPatternId = 2;
+			var rotations = new List<ShiftRotation>
+			{
+				// A 14-day horizon generated through its end is not behind, though it is fewer than BehindDays ahead.
+				new ShiftRotation { ShiftId = 11, RotationPatternId = 2, Crew = "A", IsActive = true, GenerateDaysAhead = 14, GeneratedThrough = Now.Date.AddDays(14) },
+				new ShiftRotation { ShiftId = 12, RotationPatternId = 2, Crew = "A", IsActive = true, GenerateDaysAhead = 14, GeneratedThrough = Now.Date.AddDays(3) }
+			};
+			var result = ById(await Evidence(true, rotations, new List<RotationPattern> { weekdays }).Source.ReadAsync(Actor, Now, CancellationToken.None));
+			result["rotationBindingsBehind"].Number.Should().Be(1);
+		}
+
 		[TestCase("DDOO\nOODD", "D,D,O,O|O,O,D,D")]
 		[TestCase("D D - -\r\n0, 0, n, n\r\n\r\n", "D,D,O,O|O,O,N,N")]
 		[TestCase("W O O", "W,O,O")]
+		[TestCase("D1,", "D1")]
+		[TestCase("D1,\nO", "D1|O")]
+		[TestCase("D1 N1", "D1,N1")]
 		public void Editor_grid_text_reads_one_line_per_crew(string text, string grid)
 		{
 			ShiftRotationsController.GridFromText(text).Should().Be(grid);

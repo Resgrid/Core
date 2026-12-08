@@ -170,6 +170,32 @@ namespace Resgrid.Tests.Web.User
 			hook.Should().Contain("var request = ++protocolsRequest;").And.Contain("if (request !== protocolsRequest) return;");
 			var revealedStart = source.IndexOf("window.resgridAdpPageRevealed = function () {", StringComparison.Ordinal);
 			source.Substring(revealedStart, start - revealedStart).Should().Contain("var request = ++protocolsRequest;").And.Contain("if (request !== protocolsRequest) return;");
+
+			// PR #600: the conceal retry would start a newer withheld request and drop the reveal's answer, so it is off while a reveal is in
+			// flight and comes back only if that reveal fails.
+			var revealed = source.Substring(revealedStart, start - revealedStart);
+			revealed.Should().Contain("$('#tab-8 .adp-protocols-retry').prop('disabled', true);")
+				.And.Contain("$('#tab-8 .adp-protocols-retry').prop('disabled', false);");
+			revealed.IndexOf("prop('disabled', true)", StringComparison.Ordinal).Should().BeLessThan(revealed.IndexOf("$.ajax(", StringComparison.Ordinal),
+				"the retry is disabled before the reveal request starts");
+			hook.Should().Contain("btn btn-default btn-xs adp-protocols-retry");
+		}
+
+		[Test]
+		public void The_records_inventory_reveal_keeps_a_held_draft_instead_of_reopening_the_record()
+		{
+			// PR #600: a re-verify through the banner's reveal button restores the held section and then runs the revealed hook. Reopening
+			// the record there would reload it and drop what was typed, so a held draft stays on the page with the new grant.
+			var source = View("RecordsInventory/Edit.cshtml");
+			var revealedStart = source.IndexOf("window.resgridAdpPageRevealed = function () {", StringComparison.Ordinal);
+			var concealedStart = source.IndexOf("window.resgridAdpPageConcealed = function () {", StringComparison.Ordinal);
+			revealedStart.Should().BeGreaterThan(0);
+			concealedStart.Should().BeGreaterThan(revealedStart);
+
+			var revealed = source.Substring(revealedStart, concealedStart - revealedStart);
+			revealed.IndexOf("if (heldDraft) {", StringComparison.Ordinal).Should().BeGreaterThan(0)
+				.And.BeLessThan(revealed.IndexOf("submitWithGrant(document.getElementById('record-inventory-reopen'))", StringComparison.Ordinal));
+			source.Substring(concealedStart).Should().Contain("heldDraft = resgridAdpReveal.concealServerContent({ hold: document.getElementById('record-inventory-protected')");
 		}
 
 		[Test]

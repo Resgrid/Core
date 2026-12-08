@@ -623,10 +623,15 @@ namespace Resgrid.Repositories.DataRepository
 			parameters.Add("Answer", answer);
 			parameters.Add("Eta", etaMinutes);
 			parameters.Add("Channel", responseChannel);
+			parameters.Add("Open", (int)RecallStatuses.Open);
+			parameters.Add("NoAnswer", (int)RecallAnswers.NoAnswer);
 			Sm5Sql.Ts(parameters, "Now", nowUtc);
+			// Only while the recall is open and before its close time, checked in this statement. NoAnswer is written only by the close, so
+			// an answer racing the close never overwrites it.
 			var rows = await ExecuteAsync(
 				$"UPDATE {Tbl("RecallResponses")} SET {Col("Answer")} = {P}Answer, {Col("EtaMinutes")} = {P}Eta, {Col("ResponseChannel")} = {P}Channel, " +
-				$"{Col("RespondedOn")} = {P}Now WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("RecallResponseId")} = {P}Id",
+				$"{Col("RespondedOn")} = {P}Now WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("RecallResponseId")} = {P}Id " +
+				$"AND {Col("Answer")} <> {P}NoAnswer AND {OpenRecall()}",
 				parameters, cancellationToken);
 			return rows == 1;
 		}
@@ -671,20 +676,50 @@ namespace Resgrid.Repositories.DataRepository
 			var parameters = new DynamicParameters();
 			parameters.Add("DepartmentId", departmentId);
 			parameters.Add("Id", recallResponseId);
-			Sm5Sql.Ts(parameters, "Now", nowUtc);
+			ClaimParameters(parameters, nowUtc);
+			// A send already under way finishes; a new claim never starts once the recall closed or its close time passed.
 			var rows = await ExecuteAsync(
 				$"UPDATE {Tbl("RecallResponses")} SET {Col("SentOn")} = {P}Now " +
-				$"WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("RecallResponseId")} = {P}Id AND {Col("SentOn")} IS NULL",
+				$"WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("RecallResponseId")} = {P}Id AND {Claimable(string.Empty)} AND {OpenRecall()}",
 				parameters, cancellationToken);
 			return rows == 1;
 		}
 
-		public async Task<List<RecallResponse>> GetUnsentAsync(int take, CancellationToken cancellationToken = default) =>
-			(await QueryAsync<RecallResponse>(
+		public async Task<List<RecallResponse>> GetUnsentAsync(int afterRecallResponseId, int take, DateTime nowUtc, CancellationToken cancellationToken = default)
+		{
+			var parameters = new DynamicParameters();
+			parameters.Add("After", afterRecallResponseId);
+			parameters.Add("Skip", 0);
+			parameters.Add("Take", Math.Clamp(take, 1, 5000));
+			ClaimParameters(parameters, nowUtc);
+			return (await QueryAsync<RecallResponse>(
 				$"SELECT r.* FROM {Tbl("RecallResponses")} r INNER JOIN {Tbl("Recalls")} c ON c.{Col("RecallId")} = r.{Col("RecallId")} " +
-				$"AND c.{Col("DepartmentId")} = r.{Col("DepartmentId")} WHERE r.{Col("SentOn")} IS NULL AND c.{Col("Status")} = {P}Open " +
+				$"AND c.{Col("DepartmentId")} = r.{Col("DepartmentId")} WHERE r.{Col("RecallResponseId")} > {P}After AND {Claimable("r.")} " +
+				$"AND c.{Col("Status")} = {P}Open AND (c.{Col("ClosesOn")} IS NULL OR c.{Col("ClosesOn")} > {P}Now) " +
 				$"ORDER BY r.{Col("RecallResponseId")} {Paging()}",
-				new { Open = (int)RecallStatuses.Open, Skip = 0, Take = Math.Clamp(take, 1, 5000) }, cancellationToken)).ToList();
+				parameters, cancellationToken)).ToList();
+		}
+
+		private static void ClaimParameters(DynamicParameters parameters, DateTime nowUtc)
+		{
+			parameters.Add("Open", (int)RecallStatuses.Open);
+			parameters.Add("Pending", (int)RecallAnswers.Pending);
+			Sm5Sql.Ts(parameters, "Now", nowUtc);
+			Sm5Sql.Ts(parameters, "Stale", nowUtc - RecallLimits.SendClaimLease);
+		}
+
+		/// <summary>
+		/// Never claimed, or claimed more than <see cref="RecallLimits.SendClaimLease"/> ago with no outcome recorded (nothing delivered and
+		/// still Pending: the sender stopped between the claim and <see cref="MarkSentAsync"/>). Needs @Pending and @Stale.
+		/// </summary>
+		private string Claimable(string alias) =>
+			$"({alias}{Col("SentOn")} IS NULL OR ({alias}{Col("SentOn")} < {P}Stale AND {alias}{Col("ChannelsSent")} = 0 AND {alias}{Col("Answer")} = {P}Pending))";
+
+		/// <summary>The response's recall is open and its close time has not passed (correlated on the updated row; needs @DepartmentId, @Open, @Now).</summary>
+		private string OpenRecall() =>
+			$"EXISTS (SELECT 1 FROM {Tbl("Recalls")} c WHERE c.{Col("DepartmentId")} = {P}DepartmentId " +
+			$"AND c.{Col("RecallId")} = {Tbl("RecallResponses")}.{Col("RecallId")} AND c.{Col("Status")} = {P}Open " +
+			$"AND (c.{Col("ClosesOn")} IS NULL OR c.{Col("ClosesOn")} > {P}Now))";
 
 		public Task<int> MarkNoAnswerAsync(int departmentId, int recallId, CancellationToken cancellationToken = default) =>
 			ExecuteAsync(
@@ -728,8 +763,14 @@ namespace Resgrid.Repositories.DataRepository
 			(await QueryAsync<int>(
 				$"SELECT d.{Col("DepartmentId")} FROM {Tbl("Deployments")} d WHERE d.{Col("IsDeleted")} = {(IsPostgres ? "FALSE" : "0")} " +
 				$"AND d.{Col("Status")} IN ({P}Active, {P}Demobilizing) " +
-				$"UNION SELECT h.{Col("DepartmentId")} FROM {Tbl("ShiftDeploymentHolds")} h WHERE h.{Col("ReleasedOn")} IS NULL",
-				new { Active = (int)Resgrid.Model.Invoicing.DeploymentStatuses.Active, Demobilizing = (int)Resgrid.Model.Invoicing.DeploymentStatuses.Demobilizing },
+				$"UNION SELECT h.{Col("DepartmentId")} FROM {Tbl("ShiftDeploymentHolds")} h WHERE h.{Col("ReleasedOn")} IS NULL " +
+				$"UNION SELECT v.{Col("DepartmentId")} FROM {Tbl("StaffingVacancies")} v WHERE v.{Col("Source")} = {P}Deployment " +
+				$"AND v.{Col("Status")} IN ({P}Open, {P}Offering)",
+				new
+				{
+					Active = (int)Resgrid.Model.Invoicing.DeploymentStatuses.Active, Demobilizing = (int)Resgrid.Model.Invoicing.DeploymentStatuses.Demobilizing,
+					Deployment = (int)VacancySources.Deployment, Open = (int)VacancyStatuses.Open, Offering = (int)VacancyStatuses.Offering
+				},
 				cancellationToken)).OrderBy(id => id).ToList();
 	}
 }

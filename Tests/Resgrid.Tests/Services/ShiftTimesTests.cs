@@ -168,6 +168,35 @@ namespace Resgrid.Tests.Services
 		}
 
 		[Test]
+		public void The_occurrence_local_window_reads_stored_instants_in_the_department_zone()
+		{
+			// Started at 07:00-19:00 EDT (11:00-23:00 UTC) before the shift was edited to 09:00-17:00.
+			var frozen = new ShiftDay { Day = new DateTime(2026, 6, 1), StartsOnUtc = new DateTime(2026, 6, 1, 11, 0, 0), EndsOnUtc = new DateTime(2026, 6, 1, 23, 0, 0) };
+			var shift = Shift(540, 480);
+
+			ShiftTimes.OccurrenceLocalWindow(frozen, shift, Dept("Eastern Standard Time")).Should()
+				.Be((new DateTime(2026, 6, 1, 7, 0, 0), new DateTime(2026, 6, 1, 19, 0, 0)));
+
+			// The department can come from the shift.
+			shift.Department = Dept("Eastern Standard Time");
+			ShiftTimes.OccurrenceLocalWindow(frozen, shift, null).End.Should().Be(new DateTime(2026, 6, 1, 19, 0, 0));
+		}
+
+		[Test]
+		public void The_occurrence_local_window_uses_the_shift_times_without_a_valid_pair_or_a_department()
+		{
+			var shift = Shift(540, 480);
+			var legacy = new ShiftDay { Day = new DateTime(2026, 6, 1) };
+			var backwards = new ShiftDay { Day = new DateTime(2026, 6, 1), StartsOnUtc = new DateTime(2026, 6, 1, 23, 0, 0), EndsOnUtc = new DateTime(2026, 6, 1, 11, 0, 0) };
+			var stored = new ShiftDay { Day = new DateTime(2026, 6, 1), StartsOnUtc = new DateTime(2026, 6, 1, 11, 0, 0), EndsOnUtc = new DateTime(2026, 6, 1, 23, 0, 0) };
+			var expected = (new DateTime(2026, 6, 1, 9, 0, 0), new DateTime(2026, 6, 1, 17, 0, 0));
+
+			ShiftTimes.OccurrenceLocalWindow(legacy, shift, Dept("Eastern Standard Time")).Should().Be(expected);
+			ShiftTimes.OccurrenceLocalWindow(backwards, shift, Dept("Eastern Standard Time")).Should().Be(expected);
+			ShiftTimes.OccurrenceLocalWindow(stored, shift, null).Should().Be(expected, "no zone to read the instants in");
+		}
+
+		[Test]
 		public void A_day_without_instants_is_computed_and_can_be_stamped()
 		{
 			var day = new ShiftDay { Day = new DateTime(2026, 6, 1) };

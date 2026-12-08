@@ -52,6 +52,13 @@ namespace Resgrid.Model
 
 		/// <summary>How often the worker's every-minute pass syncs deployment holds.</summary>
 		public static readonly TimeSpan HoldSyncInterval = TimeSpan.FromMinutes(15);
+
+		/// <summary>
+		/// A send claimed this long ago that never recorded an outcome (nothing delivered, no answer) may be claimed again: the sender
+		/// stopped between the claim and the delivery record. The member may then be paged twice; a recall prefers a repeated page to one
+		/// never sent. A send that finished (something delivered, Bounced, or answered) is never sent again.
+		/// </summary>
+		public static readonly TimeSpan SendClaimLease = TimeSpan.FromMinutes(10);
 	}
 
 	/// <summary>Who is acting, for the audit row (§12.3 rule 2).</summary>

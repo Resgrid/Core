@@ -27,6 +27,16 @@
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftTradeLedger.ShiftTradeLedger> tradeLedgerLocalizer
 @inject Resgrid.Model.Services.IShiftRotationService rotationService
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftRotations.ShiftRotations> rotationsLocalizer
+@inject Resgrid.Model.Services.IMemberAvailabilityService availabilityService
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftAvailability.ShiftAvailability> availabilityLocalizer
+@inject Resgrid.Model.Services.IShiftCoverageService coverageService
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftCoverage.ShiftCoverage> coverageLocalizer
+@inject Resgrid.Model.Services.ILaborRulesService laborRulesService
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.LaborRules.LaborRules> laborRulesLocalizer
+@inject Resgrid.Model.Services.IVacancyService vacancyService
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftCallbacks.ShiftCallbacks> callbacksLocalizer
+@inject Resgrid.Model.Services.IRecallService recallService
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftRecall.ShiftRecall> recallLocalizer
 @{
 	// Chat.System flag gates every chat surface (chat, assistant, moderation). When it is off
 	// the nav items are hidden entirely; the API 404s the endpoints regardless.
@@ -86,6 +96,25 @@
 	// Shifts rotations (SM3): the Shifts.Rotations flag (default on). Members read crews and a day's seats, so the link shows to all.
 	var showRotations = SettingsHelper.IsShiftsEnabled() && await rotationService.IsEnabledAsync(ClaimsAuthorizationHelper.GetDepartmentId());
 	var onRotationsPage = Html.IsController("ShiftRotations");
+	// Shifts SM4/SM5 (free): each page set has its own flag (default on). Availability, callbacks (members land on My offers) and recall
+	// (members answer recalls there) show to every member; coverage look-ahead to members who see some group's coverage; labor rules to
+	// members who manage rule sets or may override. The access reads run only when the flag is on.
+	var navShiftsDepartmentId = ClaimsAuthorizationHelper.GetDepartmentId();
+	var navUserId = ClaimsAuthorizationHelper.GetUserId();
+	var shiftsOn = SettingsHelper.IsShiftsEnabled();
+	var showAvailability = shiftsOn && await availabilityService.IsEnabledAsync(navShiftsDepartmentId);
+	var onAvailabilityPage = Html.IsController("ShiftAvailability");
+	var showCallbacks = shiftsOn && await vacancyService.IsEnabledAsync(navShiftsDepartmentId);
+	var onCallbacksPage = Html.IsController("ShiftCallbacks");
+	var showRecall = shiftsOn && await recallService.IsEnabledAsync(navShiftsDepartmentId);
+	var onRecallPage = Html.IsController("ShiftRecall");
+	var showCoverage = shiftsOn && await coverageService.IsEnabledAsync(navShiftsDepartmentId)
+		&& (await coverageService.GetAccessAsync(navShiftsDepartmentId, navUserId))?.CanView == true;
+	var onCoveragePage = Html.IsController("ShiftCoverage");
+	var laborAccess = shiftsOn && await laborRulesService.IsEnabledAsync(navShiftsDepartmentId) ? await laborRulesService.GetAccessAsync(navShiftsDepartmentId, navUserId) : null;
+	var showLaborRules = laborAccess != null && laborAccess.IsMember && laborAccess.CanViewOverrides;
+	var onLaborRulesPage = Html.IsController("LaborRules");
+	var showShiftsSm45 = showAvailability || showCallbacks || showRecall || showCoverage || showLaborRules;
 	// Workforce Pro SM10 Tasks: the Workforce.Pro flag (WorkforceProRequestGate, no billing call from the navigation) and its
 	// Workforce.Tasks child flag. A lapsed add-on keeps the link: the pages are read-only, they never disappear (D34).
 	var workforceProOffered = await WorkforceProRequestGate.IsOfferedAsync(Context, workforceProAccess, ClaimsAuthorizationHelper.GetDepartmentId());
@@ -165,14 +194,16 @@
 					<a asp-controller="Mapping" asp-action="Index" asp-route-area="User"><i class="fa fa-map-marker"></i> <span class="nav-label" data-i18n="nav.mapping">@(await departmentTerms.NameAsync(DepartmentTerms.Mapping))</span></a>
 				</li>
 			}
-			@if (showDispatcherDesk || showTimeOff || showTradeLedger)
+			@if (showDispatcherDesk || showTimeOff || showTradeLedger || showRotations || showShiftsSm45)
 			{
 				// The Dispatcher Desk and Time off live under the Shifts module: Shifts becomes a group holding the shift pages' entry,
 				// the desk board and the time-off pages. Breaks, Activity and Desk Settings are reached from the board's top buttons, so
 				// every desk page highlights the one desk entry; the time-off pages share their own entry the same way.
 				var shiftsName = await departmentTerms.NameAsync(DepartmentTerms.Shifts);
 				var onShiftsPage = Html.IsController("Shifts");
-				var shiftsGroupActive = onShiftsPage || (showDispatcherDesk && onDispatcherDeskPage) || (showTimeOff && onTimeOffPage) || (showTradeLedger && onTradeLedgerPage) || (showRotations && onRotationsPage);
+				var shiftsGroupActive = onShiftsPage || (showDispatcherDesk && onDispatcherDeskPage) || (showTimeOff && onTimeOffPage) || (showTradeLedger && onTradeLedgerPage) || (showRotations && onRotationsPage)
+					|| (showAvailability && onAvailabilityPage) || (showCallbacks && onCallbacksPage) || (showRecall && onRecallPage)
+					|| (showCoverage && onCoveragePage) || (showLaborRules && onLaborRulesPage);
 				<li class="sidebar-module-group @(shiftsGroupActive ? "active mm-active" : null)">
 					<a href="#" aria-label="@shiftsName" aria-controls="shifts-module-menu" aria-expanded="@(shiftsGroupActive ? "true" : "false")">
 						<i class="fa fa-briefcase"></i>
@@ -189,6 +220,24 @@
 								<a asp-controller="ShiftTimeOff" asp-action="Index" asp-route-area="User"><i class="fa fa-calendar-times-o"></i> @timeOffLocalizer["MenuLink"]</a>
 							</li>
 						}
+						@if (showAvailability)
+						{
+							<li class="@(onAvailabilityPage ? "active" : null)">
+								<a asp-controller="ShiftAvailability" asp-action="Index" asp-route-area="User"><i class="fa fa-calendar-check-o"></i> @availabilityLocalizer["MenuLink"]</a>
+							</li>
+						}
+						@if (showCallbacks)
+						{
+							<li class="@(onCallbacksPage ? "active" : null)">
+								<a asp-controller="ShiftCallbacks" asp-action="Index" asp-route-area="User"><i class="fa fa-bullhorn"></i> @callbacksLocalizer["ModuleTitle"]</a>
+							</li>
+						}
+						@if (showRecall)
+						{
+							<li class="@(onRecallPage ? "active" : null)">
+								<a asp-controller="ShiftRecall" asp-action="Index" asp-route-area="User"><i class="fa fa-bell"></i> @recallLocalizer["MenuLink"]</a>
+							</li>
+						}
 						@if (showTradeLedger)
 						{
 							<li class="@(onTradeLedgerPage ? "active" : null)">
@@ -199,6 +248,18 @@
 						{
 							<li class="@(onRotationsPage ? "active" : null)">
 								<a asp-controller="ShiftRotations" asp-action="Index" asp-route-area="User"><i class="fa fa-refresh"></i> @rotationsLocalizer["MenuLink"]</a>
+							</li>
+						}
+						@if (showCoverage)
+						{
+							<li class="@(onCoveragePage ? "active" : null)">
+								<a asp-controller="ShiftCoverage" asp-action="Index" asp-route-area="User"><i class="fa fa-area-chart"></i> @coverageLocalizer["MenuLink"]</a>
+							</li>
+						}
+						@if (showLaborRules)
+						{
+							<li class="@(onLaborRulesPage ? "active" : null)">
+								<a asp-controller="LaborRules" asp-action="Index" asp-route-area="User"><i class="fa fa-balance-scale"></i> @laborRulesLocalizer["MenuLink"]</a>
 							</li>
 						}
 						@if (showDispatcherDesk)

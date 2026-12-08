@@ -1,0 +1,1357 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>Llamadas de refuerzo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabOverview" xml:space="preserve">
+    <value>Resumen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabMyOffers" xml:space="preserve">
+    <value>Mis ofertas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabMetrics" xml:space="preserve">
+    <value>Métricas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabDelivery" xml:space="preserve">
+    <value>Ajustes de envío</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IndexSubtitle" xml:space="preserve">
+    <value>Puestos vacantes y las llamadas de refuerzo que los cubren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TileOpen" xml:space="preserve">
+    <value>Abiertas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TileOffering" xml:space="preserve">
+    <value>Ofreciéndose</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TileFilled30" xml:space="preserve">
+    <value>Cubiertas (30 días)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TileUnfilled30" xml:space="preserve">
+    <value>Sin cubrir (30 días)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VacanciesHeader" xml:space="preserve">
+    <value>Vacantes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewVacancy" xml:space="preserve">
+    <value>Nueva vacante</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerifyChain" xml:space="preserve">
+    <value>Comprobar registro de ofertas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllStatuses" xml:space="preserve">
+    <value>Todas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AnyOption" xml:space="preserve">
+    <value>Cualquiera</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Label.Group" xml:space="preserve">
+    <value>Grupo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Label.Cause" xml:space="preserve">
+    <value>Causa</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FilterApply" xml:space="preserve">
+    <value>Filtrar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FilterClear" xml:space="preserve">
+    <value>Limpiar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoVacancies" xml:space="preserve">
+    <value>No hay vacantes que coincidan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.When" xml:space="preserve">
+    <value>Cuándo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Shift" xml:space="preserve">
+    <value>Turno</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Seat" xml:space="preserve">
+    <value>Puesto</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Cause" xml:space="preserve">
+    <value>Causa</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Status" xml:space="preserve">
+    <value>Estado</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Replaces" xml:space="preserve">
+    <value>Sustituye a</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.FilledBy" xml:space="preserve">
+    <value>Cubierta por</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewDetails" xml:space="preserve">
+    <value>Ver</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewTitle" xml:space="preserve">
+    <value>Nueva vacante</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewSubtitle" xml:space="preserve">
+    <value>Abra un puesto manualmente: un día de turno o una franja propia.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDayHeader" xml:space="preserve">
+    <value>Día de turno</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Label.ShiftDay" xml:space="preserve">
+    <value>Día de turno (próximos 14 días)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoShiftDay" xml:space="preserve">
+    <value>Sin día de turno (indique una franja)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UseShiftDay" xml:space="preserve">
+    <value>Usar este día de turno</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoShiftDays" xml:space="preserve">
+    <value>No hay días de turno en los próximos 14 días. Indique una franja abajo.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeatHeader" xml:space="preserve">
+    <value>Puesto</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Label.Position" xml:space="preserve">
+    <value>Posición</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AnyPosition" xml:space="preserve">
+    <value>Cualquier posición</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PartialWindowHelp" xml:space="preserve">
+    <value>Deje las horas vacías para todo el día de turno o indique una parte.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WindowHelp" xml:space="preserve">
+    <value>Indique cuándo empieza y termina el puesto (hora del departamento).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Label.Starts" xml:space="preserve">
+    <value>Empieza</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Label.Ends" xml:space="preserve">
+    <value>Termina</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Label.Date" xml:space="preserve">
+    <value>Fecha</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Label.Time" xml:space="preserve">
+    <value>Hora</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Label.Role" xml:space="preserve">
+    <value>Rol</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AnyRole" xml:space="preserve">
+    <value>Cualquier rol</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoGroup" xml:space="preserve">
+    <value>Sin grupo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Label.Replaces" xml:space="preserve">
+    <value>Sustituye al miembro</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoOne" xml:space="preserve">
+    <value>Nadie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenVacancy" xml:space="preserve">
+    <value>Abrir vacante</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancelar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>Volver</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Guardar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DetailsTitle" xml:space="preserve">
+    <value>Vacante</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartCampaign" xml:space="preserve">
+    <value>Iniciar llamada de refuerzo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StopCampaign" xml:space="preserve">
+    <value>Detener llamada de refuerzo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FillByHand" xml:space="preserve">
+    <value>Cubrir manualmente</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelVacancy" xml:space="preserve">
+    <value>Cancelar vacante</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Reason" xml:space="preserve">
+    <value>Motivo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Created" xml:space="preserve">
+    <value>Abierta</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.UnfilledAlert" xml:space="preserve">
+    <value>Aviso de no cubierta enviado</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CampaignsHeader" xml:space="preserve">
+    <value>Llamadas de refuerzo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoCampaigns" xml:space="preserve">
+    <value>No se ha iniciado ninguna llamada de refuerzo.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Channels" xml:space="preserve">
+    <value>Canales</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Waves" xml:space="preserve">
+    <value>Oleadas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Started" xml:space="preserve">
+    <value>Iniciada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Ended" xml:space="preserve">
+    <value>Finalizada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Est.Push" xml:space="preserve">
+    <value>Notificaciones push</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Est.Sms" xml:space="preserve">
+    <value>Mensajes de texto (SMS)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Est.Voice" xml:space="preserve">
+    <value>Llamadas de voz</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Est.Email" xml:space="preserve">
+    <value>Correos electrónicos</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AnswerWindow" xml:space="preserve">
+    <value>{0} min para responder</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuietHoursRespected" xml:space="preserve">
+    <value>respetando el horario de silencio</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NextWave" xml:space="preserve">
+    <value>Próxima oleada {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CapValue" xml:space="preserve">
+    <value>Límite: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OffersHeader" xml:space="preserve">
+    <value>Ofertas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoOffers" xml:space="preserve">
+    <value>Aún no hay ofertas.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Order" xml:space="preserve">
+    <value>Orden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WaveNumber" xml:space="preserve">
+    <value>Oleada {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Member" xml:space="preserve">
+    <value>Miembro</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Sent" xml:space="preserve">
+    <value>Enviada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Expires" xml:space="preserve">
+    <value>Vence</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Answered" xml:space="preserve">
+    <value>Respondida</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LogHeader" xml:space="preserve">
+    <value>Registro de ofertas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportLog" xml:space="preserve">
+    <value>Exportar CSV</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LogHelp" xml:space="preserve">
+    <value>Solo lectura. El hash de cada entrada cubre su contenido y el hash de la entrada anterior.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChainBrokenStatus" xml:space="preserve">
+    <value>El registro de ofertas no superó la comprobación de integridad (última entrada válida {0}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChainIntactStatus" xml:space="preserve">
+    <value>El registro de ofertas se verificó hasta la entrada {0} el {1}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChainNotVerified" xml:space="preserve">
+    <value>El registro de ofertas aún no se ha verificado.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TamperedRows" xml:space="preserve">
+    <value>{0} entradas del registro de esta vacante ya no coinciden con su hash.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoLog" xml:space="preserve">
+    <value>No hay entradas en el registro.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Sequence" xml:space="preserve">
+    <value>Entrada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Time" xml:space="preserve">
+    <value>Hora</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Action" xml:space="preserve">
+    <value>Acción</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Channel" xml:space="preserve">
+    <value>Canal</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Wave" xml:space="preserve">
+    <value>Oleada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Actor" xml:space="preserve">
+    <value>Por</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Hash" xml:space="preserve">
+    <value>Hash de la entrada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TamperedLabel" xml:space="preserve">
+    <value>Alterada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartTitle" xml:space="preserve">
+    <value>Iniciar una llamada de refuerzo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OptionsHeader" xml:space="preserve">
+    <value>Ajustes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Label.Channels" xml:space="preserve">
+    <value>Canales</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.WaveSize" xml:space="preserve">
+    <value>Miembros por oleada (0 = todos a la vez)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.WaveMinutes" xml:space="preserve">
+    <value>Minutos entre oleadas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.OfferMinutes" xml:space="preserve">
+    <value>Minutos para responder a una oferta</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.RespectQuietHours" xml:space="preserve">
+    <value>Omitir SMS y llamadas de voz durante las horas de silencio</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RefreshPreview" xml:space="preserve">
+    <value>Actualizar vista previa</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TileCandidates" xml:space="preserve">
+    <value>Miembros a los que se ofrece</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TileWaves" xml:space="preserve">
+    <value>Oleadas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TileSkipped" xml:space="preserve">
+    <value>Omitidos</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TileFirstWave" xml:space="preserve">
+    <value>Primera oleada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LastWave" xml:space="preserve">
+    <value>Última oleada {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EstimatesHeader" xml:space="preserve">
+    <value>Mensajes (estimación)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EstimateHelp" xml:space="preserve">
+    <value>Recuentos si se ofrece a todos los miembros de la lista. La llamada de refuerzo se detiene con la primera aceptación.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Estimate" xml:space="preserve">
+    <value>Estimación</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.CampaignCap" xml:space="preserve">
+    <value>Límite de la llamada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.MonthLeft" xml:space="preserve">
+    <value>Restante este mes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoCap" xml:space="preserve">
+    <value>Sin límite</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SmsCappedWarning" xml:space="preserve">
+    <value>La estimación de mensajes de texto supera un límite: los mensajes posteriores pasan a push y correo electrónico.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceCappedWarning" xml:space="preserve">
+    <value>La estimación de llamadas de voz supera un límite: las llamadas posteriores pasan a push y correo electrónico.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuietNowWarning" xml:space="preserve">
+    <value>Ahora son horas de silencio: las ofertas solo se envían por push y correo. Un miembro al que solo se puede llegar por SMS o llamada recibe la oferta cuando terminan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CandidatesHeader" xml:space="preserve">
+    <value>Orden de ofertas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoCandidatesText" xml:space="preserve">
+    <value>No se puede ofrecer este puesto a ningún miembro.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Notes" xml:space="preserve">
+    <value>Notas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AvailableBadge" xml:space="preserve">
+    <value>Indicó disponibilidad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InGroupBadge" xml:space="preserve">
+    <value>En el grupo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaborWarningBadge" xml:space="preserve">
+    <value>Aviso de regla laboral</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SkippedHeader" xml:space="preserve">
+    <value>Omitidos</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoSkipped" xml:space="preserve">
+    <value>No se omitió a nadie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.SkipReason" xml:space="preserve">
+    <value>Por qué</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartButton" xml:space="preserve">
+    <value>Iniciar llamada de refuerzo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StopTitle" xml:space="preserve">
+    <value>Detener llamada de refuerzo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StopPrompt" xml:space="preserve">
+    <value>¿Detener la llamada de refuerzo en curso? Las ofertas abiertas se retiran y la vacante sigue abierta.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelTitle" xml:space="preserve">
+    <value>Cancelar vacante</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelPrompt" xml:space="preserve">
+    <value>¿Cancelar esta vacante? La llamada de refuerzo en curso se detiene y las ofertas abiertas se retiran.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChooseReason" xml:space="preserve">
+    <value>Elija un motivo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FillTitle" xml:space="preserve">
+    <value>Cubrir manualmente</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FillHelp" xml:space="preserve">
+    <value>Asigne un miembro a este puesto. Las reglas laborales se comprueban antes de la asignación.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChooseMember" xml:space="preserve">
+    <value>Elija un miembro</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FillButton" xml:space="preserve">
+    <value>Cubrir vacante</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyOffersTitle" xml:space="preserve">
+    <value>Mis ofertas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyOffersSubtitle" xml:space="preserve">
+    <value>Turnos abiertos que se le ofrecen. El primer miembro en aceptar obtiene el puesto.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoOffersForMe" xml:space="preserve">
+    <value>No tiene ofertas abiertas.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.AnswerBy" xml:space="preserve">
+    <value>Responder antes de</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Accept" xml:space="preserve">
+    <value>Aceptar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Decline" xml:space="preserve">
+    <value>Rechazar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeliveryTitle" xml:space="preserve">
+    <value>Ajustes de envío</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeliverySubtitle" xml:space="preserve">
+    <value>Cómo llegan las ofertas de refuerzo a los miembros y los límites de mensajes de texto y llamadas de voz.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UsageSms" xml:space="preserve">
+    <value>Mensajes de texto este mes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UsageVoice" xml:space="preserve">
+    <value>Llamadas de voz este mes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeftThisMonth" xml:space="preserve">
+    <value>Quedan {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Section.QuietHours" xml:space="preserve">
+    <value>Horario de silencio</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuietNowYes" xml:space="preserve">
+    <value>Vigente ahora</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuietNowNo" xml:space="preserve">
+    <value>Ahora no</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Section.Channels" xml:space="preserve">
+    <value>Canales</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.DefaultChannels" xml:space="preserve">
+    <value>Canales predeterminados</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DefaultChannelsHelp" xml:space="preserve">
+    <value>Las notificaciones push se usan siempre.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.AllowSms" xml:space="preserve">
+    <value>Permitir mensajes de texto (SMS)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.AllowVoice" xml:space="preserve">
+    <value>Permitir llamadas de voz</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Section.Waves" xml:space="preserve">
+    <value>Oleadas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.QuietHoursEnabled" xml:space="preserve">
+    <value>Usar horario de silencio</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.QuietStartMinute" xml:space="preserve">
+    <value>Inicio del horario de silencio</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.QuietEndMinute" xml:space="preserve">
+    <value>Fin del horario de silencio</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuietHoursHelp" xml:space="preserve">
+    <value>Hora del departamento. En horas de silencio una oferta se envía solo por push y correo, sin SMS ni llamada; un miembro al que solo se llega por SMS o llamada la recibe cuando terminan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Section.Caps" xml:space="preserve">
+    <value>Límites</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CapsHelp" xml:space="preserve">
+    <value>Cantidades, no dinero: 0 significa sin límite. Superado un límite, las ofertas pasan a push y correo.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.CampaignSmsCap" xml:space="preserve">
+    <value>Mensajes de texto por llamada de refuerzo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.CampaignVoiceCap" xml:space="preserve">
+    <value>Llamadas de voz por llamada de refuerzo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.MonthlySmsCap" xml:space="preserve">
+    <value>Mensajes de texto al mes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.MonthlyVoiceCap" xml:space="preserve">
+    <value>Llamadas de voz al mes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Section.Automatic" xml:space="preserve">
+    <value>Vacantes automáticas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.OpenFromTimeOff" xml:space="preserve">
+    <value>Abrir una vacante al aprobar un permiso</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.OpenFromAnalyzer" xml:space="preserve">
+    <value>Abrir una vacante desde alertas de dotación</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.BackfillDeployments" xml:space="preserve">
+    <value>Abrir vacantes de reemplazo para miembros desplegados</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.UnfilledAlertHours" xml:space="preserve">
+    <value>Avisar a los responsables estas horas antes de que empiece un puesto sin cubrir</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MetricsTitle" xml:space="preserve">
+    <value>Métricas de llamadas de refuerzo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MetricsSubtitle" xml:space="preserve">
+    <value>Vacantes abiertas en los últimos {0} días.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Last30Days" xml:space="preserve">
+    <value>Últimos 30 días</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Last90Days" xml:space="preserve">
+    <value>Últimos 90 días</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric.FillRate" xml:space="preserve">
+    <value>Tasa de cobertura</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric.AverageToFill" xml:space="preserve">
+    <value>Tiempo medio de cobertura</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric.MedianToFill" xml:space="preserve">
+    <value>Mediana del tiempo de cobertura</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric.OffersPerFill" xml:space="preserve">
+    <value>Ofertas por cobertura</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric.Opened" xml:space="preserve">
+    <value>Abiertas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric.Filled" xml:space="preserve">
+    <value>Cubiertas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric.FilledByOffer" xml:space="preserve">
+    <value>por oferta</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric.FilledManually" xml:space="preserve">
+    <value>manualmente</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric.Expired" xml:space="preserve">
+    <value>Vencidas sin cubrir</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric.Cancelled" xml:space="preserve">
+    <value>Canceladas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric.StillOpen" xml:space="preserve">
+    <value>Aún abiertas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric.OffersSent" xml:space="preserve">
+    <value>Ofertas enviadas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric.Accepted" xml:space="preserve">
+    <value>Aceptadas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric.Declined" xml:space="preserve">
+    <value>Rechazadas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric.NoAnswer" xml:space="preserve">
+    <value>Sin respuesta</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AnswersByChannelHeader" xml:space="preserve">
+    <value>Respuestas por canal</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoAnswers" xml:space="preserve">
+    <value>Aún no hay respuestas.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotApplicable" xml:space="preserve">
+    <value>Sin datos</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HoursValue" xml:space="preserve">
+    <value>{0} horas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownMember" xml:space="preserve">
+    <value>Miembro desconocido</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoShift" xml:space="preserve">
+    <value>Sin turno</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AnySeat" xml:space="preserve">
+    <value>Cualquier puesto</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartInvalid" xml:space="preserve">
+    <value>Indique una fecha y hora de inicio válidas.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndInvalid" xml:space="preserve">
+    <value>Indique una fecha y hora de fin válidas.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VacancyOpened" xml:space="preserve">
+    <value>Vacante abierta.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WaveProgress" xml:space="preserve">
+    <value>Oleada {0} · {1} por oleada · cada {2} min</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WaveSizeAll" xml:space="preserve">
+    <value>todos</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WavePosition" xml:space="preserve">
+    <value>Oleada {0}, n.º {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SystemActor" xml:space="preserve">
+    <value>Automático</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChainBrokenAt" xml:space="preserve">
+    <value>El registro de ofertas no superó la comprobación de integridad en la entrada {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChainIntact" xml:space="preserve">
+    <value>El registro de ofertas está íntegro ({0} entradas comprobadas).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CampaignStarted" xml:space="preserve">
+    <value>Llamada de refuerzo iniciada.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CampaignStopped" xml:space="preserve">
+    <value>Llamada de refuerzo detenida.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VacancyCancelled" xml:space="preserve">
+    <value>Vacante cancelada.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VacancyFilled" xml:space="preserve">
+    <value>Vacante cubierta por {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuietHoursInvalid" xml:space="preserve">
+    <value>Indique el horario de silencio como HH:mm.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeliverySaved" xml:space="preserve">
+    <value>Ajustes de envío guardados.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Status.Open" xml:space="preserve">
+    <value>Abierta</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Status.Offering" xml:space="preserve">
+    <value>Ofreciéndose</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Status.Filled" xml:space="preserve">
+    <value>Cubierta</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Status.Cancelled" xml:space="preserve">
+    <value>Cancelada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Status.Expired" xml:space="preserve">
+    <value>Vencida</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cause.Absence" xml:space="preserve">
+    <value>Ausencia de un miembro</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cause.Understaffed" xml:space="preserve">
+    <value>Falta de personal</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cause.Deployment" xml:space="preserve">
+    <value>Despliegue</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cause.Upstaff" xml:space="preserve">
+    <value>Refuerzo adicional</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cause.Event" xml:space="preserve">
+    <value>Evento</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.Manual" xml:space="preserve">
+    <value>Manual</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.Analyzer" xml:space="preserve">
+    <value>Alerta de dotación</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.TimeOff" xml:space="preserve">
+    <value>Permiso</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.Deployment" xml:space="preserve">
+    <value>Reemplazo por despliegue</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FillMethod.Offer" xml:space="preserve">
+    <value>por oferta</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FillMethod.Manual" xml:space="preserve">
+    <value>manualmente</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FillMethod.ForcedHire" xml:space="preserve">
+    <value>asignación obligatoria</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reason.None" xml:space="preserve">
+    <value>Sin motivo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reason.NoLongerNeeded" xml:space="preserve">
+    <value>Ya no es necesaria</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reason.CoveredAnotherWay" xml:space="preserve">
+    <value>Cubierta de otra forma</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reason.CreatedInError" xml:space="preserve">
+    <value>Creada por error</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reason.MemberReturned" xml:space="preserve">
+    <value>El miembro volvió</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reason.ShiftChanged" xml:space="preserve">
+    <value>Turno modificado</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reason.SupervisorAssigned" xml:space="preserve">
+    <value>Asignada por un supervisor</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reason.Other" xml:space="preserve">
+    <value>Otro</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skip.None" xml:space="preserve">
+    <value>No omitido</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skip.NotQualified" xml:space="preserve">
+    <value>No cualificado para el puesto</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skip.NotRested" xml:space="preserve">
+    <value>Descanso insuficiente</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skip.OnLeave" xml:space="preserve">
+    <value>De permiso</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skip.Conflict" xml:space="preserve">
+    <value>Ya asignado</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skip.Excluded" xml:space="preserve">
+    <value>Excluido</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skip.Unavailable" xml:space="preserve">
+    <value>Indicó no disponibilidad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skip.NoChannel" xml:space="preserve">
+    <value>No localizable</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OfferStatus.Queued" xml:space="preserve">
+    <value>En espera</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OfferStatus.Sent" xml:space="preserve">
+    <value>Enviada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OfferStatus.Accepted" xml:space="preserve">
+    <value>Aceptada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OfferStatus.Declined" xml:space="preserve">
+    <value>Rechazada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OfferStatus.NoAnswer" xml:space="preserve">
+    <value>Sin respuesta</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OfferStatus.Bounced" xml:space="preserve">
+    <value>No entregada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OfferStatus.Skipped" xml:space="preserve">
+    <value>Omitida</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OfferStatus.Withdrawn" xml:space="preserve">
+    <value>Retirada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OfferStatus.TooLate" xml:space="preserve">
+    <value>Demasiado tarde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Action.VacancyOpened" xml:space="preserve">
+    <value>Vacante abierta</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Action.CampaignStarted" xml:space="preserve">
+    <value>Llamada iniciada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Action.Offered" xml:space="preserve">
+    <value>Oferta enviada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Action.Skipped" xml:space="preserve">
+    <value>Omitido</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Action.Accepted" xml:space="preserve">
+    <value>Aceptada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Action.Declined" xml:space="preserve">
+    <value>Rechazada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Action.NoAnswer" xml:space="preserve">
+    <value>Sin respuesta</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Action.Bounced" xml:space="preserve">
+    <value>No entregada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Action.TooLate" xml:space="preserve">
+    <value>Respondida demasiado tarde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Action.Withdrawn" xml:space="preserve">
+    <value>Oferta retirada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Action.Filled" xml:space="preserve">
+    <value>Cubierta</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Action.FilledManually" xml:space="preserve">
+    <value>Cubierta manualmente</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Action.CampaignStopped" xml:space="preserve">
+    <value>Llamada detenida</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Action.CampaignEnded" xml:space="preserve">
+    <value>Llamada finalizada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Action.VacancyCancelled" xml:space="preserve">
+    <value>Vacante cancelada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Action.VacancyExpired" xml:space="preserve">
+    <value>Vacante vencida</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Action.Correction" xml:space="preserve">
+    <value>Entrada de corrección</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CampaignStatus.Running" xml:space="preserve">
+    <value>En curso</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CampaignStatus.Filled" xml:space="preserve">
+    <value>Cubierta</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CampaignStatus.Stopped" xml:space="preserve">
+    <value>Detenida</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CampaignStatus.Exhausted" xml:space="preserve">
+    <value>No queda nadie a quien ofrecer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CampaignStatus.CapReached" xml:space="preserve">
+    <value>Límite alcanzado</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CampaignStatus.Expired" xml:space="preserve">
+    <value>Vencida</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Channel.None" xml:space="preserve">
+    <value>Ninguno</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Channel.Push" xml:space="preserve">
+    <value>Notificación push</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Channel.Sms" xml:space="preserve">
+    <value>Mensaje de texto (SMS)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Channel.Voice" xml:space="preserve">
+    <value>Llamada de voz</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Channel.Email" xml:space="preserve">
+    <value>Correo electrónico</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Response.Push" xml:space="preserve">
+    <value>Notificación push</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Response.Sms" xml:space="preserve">
+    <value>Respuesta por mensaje de texto</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Response.Voice" xml:space="preserve">
+    <value>Llamada de voz</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Response.Web" xml:space="preserve">
+    <value>Página web</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Response.Omni" xml:space="preserve">
+    <value>Aplicación Omni</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Response.Api" xml:space="preserve">
+    <value>Integración API</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Filled" xml:space="preserve">
+    <value>Ha obtenido el puesto. Ya está en su horario.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Declined" xml:space="preserve">
+    <value>Ha rechazado la oferta.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.TooLate" xml:space="preserve">
+    <value>Otra persona obtuvo el puesto primero.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Expired" xml:space="preserve">
+    <value>Esta oferta ha finalizado.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.AlreadyAnswered" xml:space="preserve">
+    <value>Ya respondió a esta oferta.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.NotFound" xml:space="preserve">
+    <value>No se encontró esta oferta.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Blocked" xml:space="preserve">
+    <value>Una regla laboral le impide ocupar este puesto.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Conflict" xml:space="preserve">
+    <value>Está asignado o de permiso durante este puesto.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.None" xml:space="preserve">
+    <value>Sin error</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.Disabled" xml:space="preserve">
+    <value>Las llamadas de refuerzo no están activadas para este departamento.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotAllowed" xml:space="preserve">
+    <value>No tiene permiso para hacerlo.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotFound" xml:space="preserve">
+    <value>No se encontró la vacante.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidWindow" xml:space="preserve">
+    <value>Elija un día de turno o indique inicio y fin (el fin después del inicio).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidSeat" xml:space="preserve">
+    <value>La posición, el rol o el grupo no son válidos para este turno.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidCause" xml:space="preserve">
+    <value>Elija una causa válida.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidReason" xml:space="preserve">
+    <value>Elija un motivo.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotOpen" xml:space="preserve">
+    <value>La vacante ya no está abierta.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.CampaignRunning" xml:space="preserve">
+    <value>Ya hay una llamada de refuerzo en curso para esta vacante.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NoCampaign" xml:space="preserve">
+    <value>No hay ninguna llamada de refuerzo en curso para esta vacante.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NoCandidates" xml:space="preserve">
+    <value>Ahora mismo no se puede ofrecer este puesto a ningún miembro.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidMember" xml:space="preserve">
+    <value>Elija un miembro activo del departamento.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.Conflict" xml:space="preserve">
+    <value>El miembro ya está asignado durante este puesto.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.OnLeave" xml:space="preserve">
+    <value>El miembro está de permiso durante este puesto.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.LaborRuleReasonRequired" xml:space="preserve">
+    <value>Una regla laboral exige un motivo antes de asignar a este miembro.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.LaborRuleBlocked" xml:space="preserve">
+    <value>Una regla laboral impide a este miembro ocupar el puesto.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.RosterUnavailable" xml:space="preserve">
+    <value>No se pudo leer el cuadrante. No se envió nada; inténtelo de nuevo.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.AlreadyStarted" xml:space="preserve">
+    <value>El puesto ya ha comenzado.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Notice.Unfilled.Title" xml:space="preserve">
+    <value>Vacante aún abierta</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Notice.Unfilled.Message" xml:space="preserve">
+    <value>{0} ({1} a {2}) aún no está cubierta.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Notice.Seat" xml:space="preserve">
+    <value>Un puesto</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Notice.ChainBroken.Title" xml:space="preserve">
+    <value>Falló la comprobación del registro de ofertas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Notice.ChainBroken.Message" xml:space="preserve">
+    <value>El registro de ofertas de llamadas de refuerzo no superó la comprobación de integridad en la entrada {0}. Revíselo en Turnos, Llamadas de refuerzo.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

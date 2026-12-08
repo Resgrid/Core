@@ -44,10 +44,15 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (executed.Exception is WorkOrderException ex)
 			{
 				executed.ExceptionHandled = true;
-				if (HttpMethods.IsGet(Request.Method) && ex.Code == "ProtectedDataRequired")
+				// A page navigation without a grant gets the unlock page for what it asked for: a GET, or the Reopen post that opens a page
+				// (a save that completed while the page was concealed opens its result that way, with no grant), never a bare 403.
+				var reopening = string.Equals(context.RouteData.Values["action"]?.ToString(), nameof(Reopen), StringComparison.OrdinalIgnoreCase);
+				if ((HttpMethods.IsGet(Request.Method) || reopening) && ex.Code == "ProtectedDataRequired")
 				{
-					var orderId = Request.Query["id"].ToString() is { Length: > 0 } id ? id : context.RouteData.Values["id"]?.ToString();
-					executed.Result = View("Locked", new WorkOrderLockedView { Query = context.ActionArguments.TryGetValue("query", out var reportQuery) && reportQuery is WorkOrderReportQuery rq ? rq : new WorkOrderReportQuery(), Page = context.RouteData.Values["action"]?.ToString(), Id = orderId, Filter = context.ActionArguments.TryGetValue("filter", out var filters) && filters is WorkOrderFilter workOrderFilter ? workOrderFilter : new WorkOrderFilter() });
+					var orderId = reopening ? context.ActionArguments.TryGetValue("id", out var postedId) ? postedId as string : null
+						: Request.Query["id"].ToString() is { Length: > 0 } id ? id : context.RouteData.Values["id"]?.ToString();
+					var page = reopening ? context.ActionArguments.TryGetValue("destination", out var destination) ? destination as string : null : context.RouteData.Values["action"]?.ToString();
+					executed.Result = View("Locked", new WorkOrderLockedView { Query = context.ActionArguments.TryGetValue("query", out var reportQuery) && reportQuery is WorkOrderReportQuery rq ? rq : new WorkOrderReportQuery(), Page = page, Id = orderId, Filter = context.ActionArguments.TryGetValue("filter", out var filters) && filters is WorkOrderFilter workOrderFilter ? workOrderFilter : new WorkOrderFilter() });
 				}
 				else executed.Result = StatusCode(ex.StatusCode, new { message = _strings[ex.Code].Value, code = ex.Code });
 			}

@@ -116,18 +116,20 @@
   <data name="MessageAffiliateInvalid" xml:space="preserve"><value>That partner/account code is not valid or is no longer active.</value></data>
   <data name="MessageAffiliateAlreadySet" xml:space="preserve"><value>Your department already has a partner/account code. Contact us if it needs to change.</value></data>
   <data name="LmsTitle" xml:space="preserve"><value>LMS</value></data>
-  <data name="LmsTagline" xml:space="preserve"><value>Courses, formal training reports and verifiable certificates</value></data>
-  <data name="LmsFeature1" xml:space="preserve"><value>Courses with lessons, question banks and quizzes</value></data>
+  <data name="LmsTagline" xml:space="preserve"><value>Build or import your own courses, with formal training reports and verifiable certificates</value></data>
+  <data name="LmsFeature1" xml:space="preserve"><value>Course builder for your own courses: lessons, question banks and quizzes</value></data>
   <data name="LmsFeature2" xml:space="preserve"><value>Hosted video lessons, 100 GB included per department</value></data>
   <data name="LmsFeature3" xml:space="preserve"><value>Formal ISO FSRS and NREMT NCCP training reports</value></data>
   <data name="LmsFeature4" xml:space="preserve"><value>Certificates with a verification code, QR and public verify page, on your own template</value></data>
   <data name="LmsFeature5" xml:space="preserve"><value>Seats only for the members you switch on; everyone keeps free Training</value></data>
-  <data name="LmsNote" xml:space="preserve"><value>Priced per 25-member pack, graduated: the first 4 packs at the full price, then cheaper. Billed monthly per department; no trial. Requires a paid Resgrid plan.</value></data>
+  <data name="LmsFeature6" xml:space="preserve"><value>Import courses you already have: SCORM 1.2/2004, cmi5 and LTI 1.3</value></data>
+  <data name="LmsNote" xml:space="preserve"><value>No course content is included: you build your own courses or import ones you already have. Priced per 25-member pack, graduated: the first 4 packs at the full price, then cheaper. Billed monthly per department; no trial. Requires a paid Resgrid plan.</value></data>
   <data name="PerMemberPack" xml:space="preserve"><value>per {0}-member pack</value></data>
   <data name="PackTierLine" xml:space="preserve"><value>Packs {0}–{1}: {2} per pack</value></data>
   <data name="PackTierLineOpen" xml:space="preserve"><value>Packs {0} and up: {1} per pack</value></data>
   <data name="LmsRequiresPaidPlan" xml:space="preserve"><value>The LMS is sold with a paid Resgrid plan. Choose a plan on the subscription page first.</value></data>
   <data name="LmsBillingPacksNote" xml:space="preserve"><value>Each pack seats 25 members. Packs are priced in tiers: each pack is billed at the price of its own tier, so adding packs never makes earlier packs cheaper or dearer. Billed monthly; there is no trial and no annual term.</value></data>
+  <data name="LmsBillingContentNote" xml:space="preserve"><value>The LMS is the software only: it comes with no course library and no partner or accredited content. Your department writes its courses in the course builder or imports courses it already has, from another learning system or licensed directly from a content provider (SCORM 1.2/2004, cmi5 or LTI 1.3). The only content from Resgrid is the free Resgrid Academy on using Resgrid and a few short starter templates to build your own courses from.</value></data>
   <data name="LmsBillingSeatsNote" xml:space="preserve"><value>Adding packs is charged at once, prorated to your billing date. Removing packs takes effect at the next billing date, and only down to the members who are LMS-enabled.</value></data>
   <data name="LmsBillingFreeNote" xml:space="preserve"><value>Members who are not LMS-enabled keep the free Training module, their transcript and the Academy. Instructors, evaluators and officers need no seat.</value></data>
   <data name="LmsManageSeats" xml:space="preserve"><value>Manage LMS seats on the personnel page</value></data>

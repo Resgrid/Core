@@ -186,18 +186,28 @@ namespace Resgrid.Services
 				row.UpdatedByUserId = userId;
 			}
 
-			TimeOffType saved;
 			if (existing == null)
-				saved = await _types.SaveOrUpdateAsync(row, cancellationToken);
-			else
 			{
-				// Only the edited fields are written: an archive (or restore) saved after this edit read the type is not reversed by it.
-				if (!await _types.UpdateEditableAsync(row, cancellationToken))
-					return null;
-				saved = await GetTypeAsync(type.DepartmentId, type.TimeOffTypeId) ?? row;
+				var created = await _types.SaveOrUpdateAsync(row, cancellationToken);
+				Audit(type.DepartmentId, userId, AuditLogTypes.TimeOffTypeChanged, before, JsonConvert.SerializeObject(created));
+				return created;
 			}
-			Audit(type.DepartmentId, userId, AuditLogTypes.TimeOffTypeChanged, before, JsonConvert.SerializeObject(saved));
-			return saved;
+
+			// Only the edited fields are written: an archive (or restore) saved after this edit read the type is not reversed by it.
+			if (!await _types.UpdateEditableAsync(row, cancellationToken))
+				return null;
+			// The audit records what this edit wrote, before the refresh: a later writer's values are not attributed to this administrator, and a
+			// failed refresh does not lose the entry for an edit that committed.
+			Audit(type.DepartmentId, userId, AuditLogTypes.TimeOffTypeChanged, before, JsonConvert.SerializeObject(row));
+			try
+			{
+				return await GetTypeAsync(type.DepartmentId, type.TimeOffTypeId) ?? row;
+			}
+			catch (Exception ex)
+			{
+				Logging.LogException(ex, $"Reading time off type {type.TimeOffTypeId} back after an edit failed; the edit is saved.");
+				return row;
+			}
 		}
 
 		public async Task<bool> SetTypeArchivedAsync(int departmentId, int timeOffTypeId, bool archived, string userId, CancellationToken cancellationToken = default)

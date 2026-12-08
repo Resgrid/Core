@@ -99,6 +99,8 @@ namespace Resgrid.Providers.Migrations.Migrations
 					.WithColumn("WithdrawnByUserId").AsString(128).Nullable();
 			}
 			Execute.Sql("IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_LaborRuleOptOuts_Dept_User' AND object_id = OBJECT_ID('dbo.LaborRuleOptOuts')) CREATE INDEX [IX_LaborRuleOptOuts_Dept_User] ON [dbo].[LaborRuleOptOuts] ([DepartmentId], [UserId]);");
+			// One opt-out of a kind in force per member: a concurrent second record loses on the insert (LaborRuleErrors.OptOutExists).
+			Execute.Sql("IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_LaborRuleOptOuts_InForce' AND object_id = OBJECT_ID('dbo.LaborRuleOptOuts')) CREATE UNIQUE INDEX [UX_LaborRuleOptOuts_InForce] ON [dbo].[LaborRuleOptOuts] ([DepartmentId], [UserId], [Kind]) WHERE [WithdrawnOn] IS NULL;");
 		}
 
 		public override void Down()

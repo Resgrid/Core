@@ -8,8 +8,9 @@ using Resgrid.Model.Services;
 namespace Resgrid.Workers.Framework.Logic
 {
 	/// <summary>
-	/// Worker 104 (Shifts SM3, daily): extends every active rotation binding to its horizon (days from today on; past days are never added or
-	/// removed) and writes each rotation shift's relief (Kelly) days ahead. Departments with Shifts.Rotations off are skipped. Every write is
+	/// Worker 104 (Shifts SM3, daily): extends every active rotation binding to its horizon (days from tomorrow on; today and past days are
+	/// never added or removed) and writes each rotation shift's relief (Kelly) days ahead. A binding a pattern edit could not finish gets that
+	/// edit's removals (days nobody signed up for). Departments with Shifts.Rotations off are skipped. Every write is
 	/// idempotent (a day the shift has is not added again; relief days are unique per rule, member and date), so two hosts running it
 	/// record once. Runs in its own lifetime scope; each binding fails on its own.
 	/// </summary>

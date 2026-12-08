@@ -15,5 +15,11 @@
 		/// "NC:", like call-closed notices); recurring-call alerts ("RCA:") and case reviews ("PQ:") are known by their code.
 		/// </summary>
 		public bool ToDispatchApp { get; set; }
+
+		/// <summary>
+		/// A critical notification (Shifts SM5 emergency recall): it goes out when either the call or the notification push opt-in is on, on
+		/// the critical call channel with the emergency sound, like a dispatch.
+		/// </summary>
+		public bool Critical { get; set; }
 	}
 }

@@ -291,6 +291,13 @@ namespace Resgrid.Model.Services
 
 		/// <summary>The member's open offers with their vacancies, soonest seat first.</summary>
 		Task<List<Resgrid.Model.Vacancies.MyVacancyOffer>> GetMyOffersAsync(int departmentId, string userId);
+
+		/// <summary>
+		/// <see cref="RespondByTokenAsync(string, bool, OutreachResponseChannels, CancellationToken)"/> for a signed-in member (v4, the
+		/// Responder app's "VO:{token}" push): the token's offer must be the member's own in the department, else NotFound.
+		/// </summary>
+		Task<OfferResponseResult> RespondByTokenAsync(int departmentId, string token, string userId, bool accept, OutreachResponseChannels channel,
+			CancellationToken cancellationToken = default);
 	}
 
 	public enum RecallResponseOutcomes

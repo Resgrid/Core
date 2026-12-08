@@ -68,5 +68,29 @@ namespace Resgrid.Tests.Shifts
 			ShiftCoverageController.ClampDays(90).Should().Be(31);
 			ShiftCoverageController.DayOptions.Should().OnlyContain(d => d >= 1 && d <= 31);
 		}
+
+		[Test]
+		public void The_day_filter_keeps_the_span_shown_among_its_options()
+		{
+			ShiftCoverageController.DayOptionsFor(14).Should().Equal(7, 14, 21, 28);
+			ShiftCoverageController.DayOptionsFor(10).Should().Equal(7, 10, 14, 21, 28);
+			ShiftCoverageController.DayOptionsFor(31).Should().Equal(7, 14, 21, 28, 31);
+		}
+
+		[Test]
+		public void The_coverage_pages_gate_on_one_access_read_and_the_alerts_page_reads_stored_alerts()
+		{
+			var controller = FindRepositoryFile(Path.Combine("Web", "Resgrid.Web", "Areas", "User", "Controllers", "ShiftCoverageController.cs"));
+			if (controller == null)
+			{
+				Assert.Inconclusive("ShiftCoverageController.cs not found relative to the test assembly; source-scan check skipped.");
+				return;
+			}
+
+			var source = System.IO.File.ReadAllText(controller);
+			source.Should().NotContain("SettingsHelper.IsShiftsEnabled()", "GetAccessAsync already reads the module setting (no blocking read)");
+			Regex.IsMatch(source, @"public async Task<IActionResult> Alerts\([^)]*\)\s*\{[^}]*GetOpenAlertsForUserAsync\(", RegexOptions.Singleline).Should()
+				.BeTrue("the alerts page lists the stored open alerts without a roster scan");
+		}
 	}
 }

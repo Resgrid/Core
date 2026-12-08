@@ -26,7 +26,11 @@ namespace Resgrid.Web.Services.Models.v4.Availability
 		/// <summary>Groups the caller is a group admin of.</summary>
 		public List<int> AdminOfGroupIds { get; set; } = new List<int>();
 
-		/// <summary>Active Staffing Schedules the caller has that ConvertStaffingSchedules would turn into windows.</summary>
+		/// <summary>
+		/// Active Staffing Schedules the caller has: the candidates ConvertStaffingSchedules reads. Not every one becomes a window: one with
+		/// an unreadable time, no days or a level that is not a number is skipped, and a dated one already past the scheduler's catch-up is
+		/// turned off with no window.
+		/// </summary>
 		public int StaffingSchedulesToConvert { get; set; }
 	}
 
@@ -103,9 +107,10 @@ namespace Resgrid.Web.Services.Models.v4.Availability
 		public bool Success { get; set; }
 
 		/// <summary>
-		/// disabled, not_found, not_allowed, not_a_member, invalid_kind, invalid_days, invalid_start_minute, invalid_duration,
-		/// invalid_effective_dates, invalid_window, response_not_standby, invalid_response_minutes, invalid_staffing_level, invalid_labor_class,
-		/// invalid_custom_name, invalid_segment_kind, invalid_segment_window, segment_too_long, not_on_shift_day, nothing_to_convert, invalid_range.
+		/// not_found, not_allowed, not_a_member, invalid_kind, invalid_days, invalid_start_minute, invalid_duration, invalid_effective_dates,
+		/// invalid_window, response_not_standby, invalid_response_minutes, invalid_staffing_level, invalid_labor_class, invalid_custom_name,
+		/// invalid_segment_kind, invalid_segment_window, segment_too_long, not_on_shift_day, nothing_to_convert. A feature that is off answers
+		/// HTTP 404 with no body (no disabled code); GetTeamAvailability's invalid_range is an HTTP 400 of its own, not this body.
 		/// </summary>
 		public string Error { get; set; }
 

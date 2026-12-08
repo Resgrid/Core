@@ -192,9 +192,11 @@ namespace Resgrid.Model.Coverage
 		/// Plans one pass over the stored alerts of the analyzed days: a need without an alert is inserted; an open alert still short is
 		/// refreshed; a resolved one short again reopens; an open alert on a day not started that is no longer short resolves, unless its day
 		/// is in <paramref name="uncertainShiftDayIds"/> (the day could not be read in full: leave or seats unknown). Alerts on days that have
-		/// started are left as they are.
+		/// started are left as they are. Whether a day has started is decided on its current start in <paramref name="currentStartsOnUtc"/>
+		/// (every day the roster read returned, started ones too) when the day is there, else on the alert's stored start (a day since removed).
 		/// </summary>
-		public static ShiftCoveragePlan Plan(IEnumerable<ShiftCoverageAlert> existing, IEnumerable<ShiftCoverageNeed> needs, ISet<int> uncertainShiftDayIds, DateTime nowUtc)
+		public static ShiftCoveragePlan Plan(IEnumerable<ShiftCoverageAlert> existing, IEnumerable<ShiftCoverageNeed> needs, ISet<int> uncertainShiftDayIds, DateTime nowUtc,
+			IReadOnlyDictionary<int, DateTime> currentStartsOnUtc = null)
 		{
 			var plan = new ShiftCoveragePlan();
 			var byFingerprint = new Dictionary<string, ShiftCoverageAlert>(StringComparer.Ordinal);
@@ -214,7 +216,10 @@ namespace Resgrid.Model.Coverage
 					plan.Updates.Add((alert, need));
 			}
 
-			foreach (var alert in byFingerprint.Values.Where(a => !a.ResolvedOn.HasValue && !seen.Contains(a.Fingerprint) && a.StartsOnUtc > nowUtc))
+			DateTime StartsOn(ShiftCoverageAlert a) =>
+				currentStartsOnUtc != null && currentStartsOnUtc.TryGetValue(a.ShiftDayId, out var start) ? start : a.StartsOnUtc;
+
+			foreach (var alert in byFingerprint.Values.Where(a => !a.ResolvedOn.HasValue && !seen.Contains(a.Fingerprint) && StartsOn(a) > nowUtc))
 			{
 				if (uncertainShiftDayIds != null && uncertainShiftDayIds.Contains(alert.ShiftDayId))
 					continue;

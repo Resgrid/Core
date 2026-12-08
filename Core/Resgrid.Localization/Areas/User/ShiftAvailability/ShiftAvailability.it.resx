@@ -218,6 +218,14 @@
     <value>Una fine all'ora di inizio o prima cade il giorno successivo.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="ExtraDaysLabel" xml:space="preserve">
+    <value>Giorni aggiuntivi</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExtraDaysHelp" xml:space="preserve">
+    <value>Giorni aggiuntivi: i giorni interi in cui la finestra prosegue oltre l’ora di fine (una settimana intera: stesso inizio e stessa fine, più 6 giorni).</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="EffectiveFromLabel" xml:space="preserve">
     <value>A partire dal</value>
     <comment>machine-translated</comment>

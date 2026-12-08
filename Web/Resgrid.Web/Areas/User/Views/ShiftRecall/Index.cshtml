@@ -1,0 +1,76 @@
+﻿@using Resgrid.Web.Areas.User.Models.ShiftRecall
+@model RecallIndexView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftRecall.ShiftRecall> text
+@*
+    Shifts → Recall (SM5): the recalls and polls waiting for the member's own answer; for Start Recall holders, the open recalls with their
+    consoles and the ones closed in the last 30 days.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["ModuleTitle"];
+    ViewData["RecallSubtitle"] = text["IndexSubtitle"].Value;
+    ViewData["RecallSection"] = "Index";
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox" id="recall-mine">
+        <div class="ibox-title"><h5>@text["MyRecallsHeader"]</h5></div>
+        <div class="ibox-content">
+            @if (Model.Mine.Count == 0)
+            {
+                <p class="text-muted">@text["NoMyRecalls"]</p>
+            }
+            else
+            {
+                <table class="table table-striped">
+                    <thead><tr><th>@text["Col.Started"]</th><th>@text["Col.Kind"]</th><th>@text["Col.Message"]</th><th>@text["Col.ReportTo"]</th><th>@text["Col.Answer"]</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var row in Model.Mine)
+                        {
+                            <tr>
+                                <td>@row.Started</td>
+                                <td>@row.KindText</td>
+                                <td class="recall-message">@row.Message</td>
+                                <td>@row.ReportTo</td>
+                                <td><span class="label @Resgrid.Web.Areas.User.Controllers.ShiftRecallController.AnswerClass(row.Answer)">@row.AnswerText</span></td>
+                                <td><a class="btn btn-xs btn-primary" asp-controller="ShiftRecall" asp-action="Respond" asp-route-id="@row.RecallId" asp-route-area="User">@text["Respond"]</a></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+
+    @if (Model.CanStart)
+    {
+        <div class="ibox" id="recall-open">
+            <div class="ibox-title"><h5>@text["OpenHeader"]</h5></div>
+            <div class="ibox-content">
+                @if (Model.Open.Count == 0)
+                {
+                    <p class="text-muted">@text["NoOpenRecalls"]</p>
+                }
+                else
+                {
+                    @await Html.PartialAsync("_RecallRows", Model.Open)
+                }
+            </div>
+        </div>
+
+        <div class="ibox" id="recall-recent">
+            <div class="ibox-title"><h5>@text["RecentHeader"]</h5></div>
+            <div class="ibox-content">
+                @if (Model.Recent.Count == 0)
+                {
+                    <p class="text-muted">@text["NoRecentRecalls"]</p>
+                }
+                else
+                {
+                    @await Html.PartialAsync("_RecallRows", Model.Recent)
+                }
+            </div>
+        </div>
+    }
+</div>

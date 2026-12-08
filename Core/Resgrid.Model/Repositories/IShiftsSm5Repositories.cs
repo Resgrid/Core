@@ -177,7 +177,10 @@ namespace Resgrid.Model.Repositories
 		/// <summary>The member's responses on the department's open recalls.</summary>
 		Task<List<RecallResponse>> GetOpenForUserAsync(int departmentId, string userId);
 
-		/// <summary>Sets the answer (a member may change it while the recall is open; the service checks that).</summary>
+		/// <summary>
+		/// Sets the answer (a member may change it while the recall is open). Only while the recall is open and before its close time, checked
+		/// in the same statement, and never over the close's NoAnswer. False: nothing recorded (closed, or no such response).
+		/// </summary>
 		Task<bool> SetAnswerAsync(int departmentId, int recallResponseId, int answer, int? etaMinutes, int responseChannel, DateTime nowUtc,
 			CancellationToken cancellationToken = default);
 
@@ -193,13 +196,17 @@ namespace Resgrid.Model.Repositories
 		Task<RecallResponse> GetForRecallAndUserAsync(int departmentId, int recallId, string userId);
 
 		/// <summary>
-		/// Claims a response for sending: SentOn null → <paramref name="nowUtc"/>, only while unsent. True: this caller sends it (the web
-		/// request that started the recall and the worker's catch-up pass never send one response twice).
+		/// Claims a response for sending: SentOn → <paramref name="nowUtc"/>, only while unsent (or claimed more than
+		/// <see cref="RecallLimits.SendClaimLease"/> ago with no outcome recorded) and only while the recall is open and before its close time.
+		/// True: this caller sends it (the web request that started the recall and the worker's catch-up pass never send one response twice).
 		/// </summary>
 		Task<bool> TryClaimSendAsync(int departmentId, int recallResponseId, DateTime nowUtc, CancellationToken cancellationToken = default);
 
-		/// <summary>Responses of open recalls not yet claimed for sending, every department, oldest first (the worker's catch-up pass).</summary>
-		Task<List<RecallResponse>> GetUnsentAsync(int take, CancellationToken cancellationToken = default);
+		/// <summary>
+		/// Responses of open recalls (close time not passed) that can be claimed for sending (see <see cref="TryClaimSendAsync"/>), every
+		/// department, in id order after <paramref name="afterRecallResponseId"/> (the worker's catch-up pass pages with it).
+		/// </summary>
+		Task<List<RecallResponse>> GetUnsentAsync(int afterRecallResponseId, int take, DateTime nowUtc, CancellationToken cancellationToken = default);
 
 		/// <summary>On close: every Pending response of the recall → NoAnswer; returns how many.</summary>
 		Task<int> MarkNoAnswerAsync(int departmentId, int recallId, CancellationToken cancellationToken = default);
@@ -216,8 +223,8 @@ namespace Resgrid.Model.Repositories
 		// Added by RecallService (SM5 deployment holds, agent sm5rec).
 
 		/// <summary>
-		/// Departments the hold sync visits (every department): those with a non-deleted Active or Demobilizing deployment, and those with a
-		/// hold not yet released.
+		/// Departments the hold sync visits (every department): those with a non-deleted Active or Demobilizing deployment, those with a
+		/// hold not yet released, and those with an open backfill vacancy (source Deployment; a released hold's cancel is retried).
 		/// </summary>
 		Task<List<int>> GetDepartmentsToSyncAsync(CancellationToken cancellationToken = default);
 	}

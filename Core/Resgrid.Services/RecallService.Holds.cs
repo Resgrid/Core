@@ -8,6 +8,7 @@ using Resgrid.Model;
 using Resgrid.Model.Helpers;
 using Resgrid.Model.Invoicing;
 using Resgrid.Model.Roster;
+using Resgrid.Model.Services;
 
 namespace Resgrid.Services
 {
@@ -73,16 +74,13 @@ namespace Resgrid.Services
 				byPersonnel.TryAdd(hold.DeploymentPersonnelId, hold);
 
 			var changes = 0;
-			var leaveChanged = false;
 			var held = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 			var deployments = new Dictionary<string, Deployment>(StringComparer.OrdinalIgnoreCase);
 
 			// The policy's switch off: nobody is held (every active hold is released below).
 			if (policy.BackfillDeployments)
 			{
-				var headers = (await _deployments.GetDeploymentsForDepartmentAsync(departmentId, true, 0, 500) ?? new List<Deployment>())
-					.Where(d => d != null && !d.IsDeleted && IsHolding(d.Status)).ToList();
-				foreach (var header in headers)
+				foreach (var header in await HoldingDeploymentsAsync(departmentId))
 				{
 					var deployment = await _deployments.GetDeploymentByIdAsync(header.DeploymentId, departmentId);
 					if (deployment == null || deployment.DepartmentId != departmentId || !IsHolding(deployment.Status))
@@ -104,26 +102,55 @@ namespace Resgrid.Services
 						byPersonnel[person.DeploymentPersonnelId] = step.Hold;
 						held.Add(person.DeploymentPersonnelId);
 						changes += step.Changed ? 1 : 0;
-						leaveChanged |= step.LeaveChanged;
+						// Cleared after each member's change: a later member failing never leaves the roster showing this one on duty.
+						if (step.LeaveChanged)
+							await InvalidateRosterAsync(departmentId);
 					}
 				}
 			}
 
 			foreach (var hold in byPersonnel.Values.Where(h => !h.ReleasedOn.HasValue && !held.Contains(h.DeploymentPersonnelId)).ToList())
 			{
-				var releaseAt = await ReleaseTimeAsync(hold, deployments, nowUtc);
-				await ReleaseHoldAsync(hold, releaseAt, nowUtc, cancellationToken);
+				var releaseAt = await ReleaseTimeAsync(hold, deployments, policy.BackfillDeployments, nowUtc);
+				// Kept this pass: its deployment could not be read, or it still holds the member.
+				if (!releaseAt.HasValue)
+					continue;
+				await ReleaseHoldAsync(hold, releaseAt.Value, nowUtc, cancellationToken);
 				changes++;
-				leaveChanged = true;
+				await InvalidateRosterAsync(departmentId);
 			}
 
-			if (leaveChanged)
-				await InvalidateRosterAsync(departmentId);
+			// Released holds whose backfill vacancies are still open (a cancel that failed at the release): cancelled again every sync.
+			changes += await CancelReleasedBackfillAsync(departmentId, holds.Concat(byPersonnel.Values), cancellationToken);
 
 			if (policy.BackfillDeployments)
 				changes += await BackfillAsync(departmentId, byPersonnel.Values.Where(h => !h.ReleasedOn.HasValue && held.Contains(h.DeploymentPersonnelId)).ToList(),
 					nowUtc, cancellationToken);
 			return changes;
+		}
+
+		/// <summary>Open deployments read per page by the hold sync.</summary>
+		private const int DeploymentPageSize = 500;
+
+		/// <summary>Most deployment pages one hold sync reads; a hold whose deployment is beyond them is checked by id before any release.</summary>
+		private const int DeploymentMaxPages = 20;
+
+		/// <summary>The department's open deployments that hold their members, every page (a read failure throws: nothing is released).</summary>
+		private async Task<List<Deployment>> HoldingDeploymentsAsync(int departmentId)
+		{
+			var result = new List<Deployment>();
+			var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+			for (var page = 0; page < DeploymentMaxPages; page++)
+			{
+				var batch = await _deployments.GetDeploymentsForDepartmentAsync(departmentId, true, page * DeploymentPageSize, DeploymentPageSize) ?? new List<Deployment>();
+				foreach (var deployment in batch)
+					if (deployment != null && !deployment.IsDeleted && IsHolding(deployment.Status) && !string.IsNullOrWhiteSpace(deployment.DeploymentId) &&
+					    seen.Add(deployment.DeploymentId))
+						result.Add(deployment);
+				if (batch.Count < DeploymentPageSize)
+					break;
+			}
+			return result;
 		}
 
 		/// <summary>Active and Demobilizing deployments hold their members; Planned, Standby, Completed and Cancelled do not.</summary>
@@ -185,38 +212,55 @@ namespace Resgrid.Services
 			{
 				if (hold.MemberLeavePeriodId.HasValue)
 				{
-					await _leave.RemoveDeploymentAsync(departmentId, hold.MemberLeavePeriodId.Value, cancellationToken);
-					hold.MemberLeavePeriodId = null;
-					hold.UpdatedOn = nowUtc;
-					await _holds.UpdateAsync(hold, cancellationToken);
+					await InTransactionAsync(async () =>
+					{
+						await _leave.RemoveDeploymentAsync(departmentId, hold.MemberLeavePeriodId.Value, cancellationToken);
+						hold.MemberLeavePeriodId = null;
+						hold.UpdatedOn = nowUtc;
+						await _holds.UpdateAsync(hold, cancellationToken);
+					}, cancellationToken);
 					step.LeaveChanged = true;
 				}
 				return step;
 			}
 
-			var period = await _leave.SyncDeploymentAsync(departmentId, hold.MemberLeavePeriodId, hold.UserId, hold.StartsOnUtc, periodEnd, null, cancellationToken);
-			if (period != null && period.MemberLeavePeriodId != hold.MemberLeavePeriodId)
+			// One transaction: a new period and the hold's link to it commit together, so a failed link never leaves a period the next sync
+			// cannot find (it would write a second one).
+			await InTransactionAsync(async () =>
 			{
-				hold.MemberLeavePeriodId = period.MemberLeavePeriodId;
-				hold.UpdatedOn = nowUtc;
-				await _holds.UpdateAsync(hold, cancellationToken);
-				step.LeaveChanged = true;
-			}
+				var period = await _leave.SyncDeploymentAsync(departmentId, hold.MemberLeavePeriodId, hold.UserId, hold.StartsOnUtc, periodEnd, null, cancellationToken);
+				if (period != null && period.MemberLeavePeriodId != hold.MemberLeavePeriodId)
+				{
+					hold.MemberLeavePeriodId = period.MemberLeavePeriodId;
+					hold.UpdatedOn = nowUtc;
+					await _holds.UpdateAsync(hold, cancellationToken);
+					step.LeaveChanged = true;
+				}
+			}, cancellationToken);
 			step.LeaveChanged |= step.Changed;
 			return step;
 		}
 
 		/// <summary>
 		/// When the member came home: the roster row's removal, else the deployment's completion or cancellation, else now (deleted deployment,
-		/// moved back to Planned or Standby, the policy's switch turned off). Never later than now.
+		/// moved back to Planned or Standby, the policy's switch turned off). Never later than now. Null keeps the hold this pass: with holds on
+		/// (<paramref name="holding"/>), a deployment missing from the open list (the list moved while it was paged, or was cut short) that
+		/// still holds the member, or one that could not be read, never releases on a guess.
 		/// </summary>
-		private async Task<DateTime> ReleaseTimeAsync(ShiftDeploymentHold hold, Dictionary<string, Deployment> loaded, DateTime nowUtc)
+		private async Task<DateTime?> ReleaseTimeAsync(ShiftDeploymentHold hold, Dictionary<string, Deployment> loaded, bool holding, DateTime nowUtc)
 		{
 			Deployment deployment = null;
 			if (!string.IsNullOrWhiteSpace(hold.DeploymentId) && !loaded.TryGetValue(hold.DeploymentId, out deployment))
 			{
 				try { deployment = await _deployments.GetDeploymentByIdAsync(hold.DeploymentId, hold.DepartmentId); }
-				catch (Exception ex) { Logging.LogException(ex, "Shifts recall: a held member's deployment could not be read; released now."); }
+				catch (Exception ex)
+				{
+					Logging.LogException(ex, "Shifts recall: a held member's deployment could not be read.");
+					if (holding)
+						return null;
+				}
+				if (holding && StillHolds(deployment, hold, nowUtc))
+					return null;
 			}
 
 			DateTime? candidate = null;
@@ -234,6 +278,54 @@ namespace Resgrid.Services
 			return DateTime.SpecifyKind(at, DateTimeKind.Utc);
 		}
 
+		/// <summary>The deployment is the department's, not deleted, Active or Demobilizing, and the hold's member is still on it.</summary>
+		private static bool StillHolds(Deployment deployment, ShiftDeploymentHold hold, DateTime nowUtc)
+		{
+			if (deployment == null || deployment.DepartmentId != hold.DepartmentId || deployment.IsDeleted || !IsHolding(deployment.Status))
+				return false;
+			var person = (deployment.Personnel ?? new List<DeploymentPersonnel>()).FirstOrDefault(p => p != null && Same(p.DeploymentPersonnelId, hold.DeploymentPersonnelId));
+			return person != null && (!person.RemovedOn.HasValue || person.RemovedOn.Value > nowUtc);
+		}
+
+		/// <summary>
+		/// Cancels the open backfill vacancies (source Deployment) of released holds: the release cancels them, and a cancel that failed there is
+		/// retried here every sync (the department stays in the sync while any are open). Failures are logged and retried next sync.
+		/// </summary>
+		private async Task<int> CancelReleasedBackfillAsync(int departmentId, IEnumerable<ShiftDeploymentHold> holds, CancellationToken cancellationToken)
+		{
+			var released = new HashSet<string>(holds.Where(h => h != null && h.ReleasedOn.HasValue).Select(h => Id(h.ShiftDeploymentHoldId)), StringComparer.Ordinal);
+			if (released.Count == 0)
+				return 0;
+			List<StaffingVacancy> open;
+			try
+			{
+				open = (await _vacancyRows.GetOpenBySourceAsync(departmentId, (int)VacancySources.Deployment)) ?? new List<StaffingVacancy>();
+			}
+			catch (Exception ex)
+			{
+				Logging.LogException(ex, $"Shifts recall: the open backfill vacancies of department {departmentId} could not be read.");
+				return 0;
+			}
+
+			var cancelled = 0;
+			foreach (var sourceId in open.Where(v => v != null && v.SourceId != null && released.Contains(v.SourceId)).Select(v => v.SourceId).Distinct(StringComparer.Ordinal))
+			{
+				try
+				{
+					cancelled += await _vacancies.Value.CancelForSourceAsync(departmentId, VacancySources.Deployment, sourceId, VacancyReasonCodes.MemberReturned, cancellationToken);
+				}
+				catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+				{
+					throw;
+				}
+				catch (Exception ex)
+				{
+					Logging.LogException(ex, $"Shifts recall: the backfill vacancies of hold {sourceId} could not be cancelled; retried next sync.");
+				}
+			}
+			return cancelled;
+		}
+
 		/// <summary>Releases a hold: the window and the period end at the release (a period not yet begun is removed), backfill vacancies cancelled.</summary>
 		private async Task ReleaseHoldAsync(ShiftDeploymentHold hold, DateTime releaseAt, DateTime nowUtc, CancellationToken cancellationToken)
 		{
@@ -242,24 +334,28 @@ namespace Resgrid.Services
 				hold.EndsOnUtc = releaseAt;
 			hold.UpdatedOn = nowUtc;
 
-			if (hold.MemberLeavePeriodId.HasValue)
+			// One transaction: the period's end (or removal) and the released hold commit together.
+			await InTransactionAsync(async () =>
 			{
-				MemberLeavePeriod period = null;
-				if (hold.EndsOnUtc.Value > hold.StartsOnUtc)
-					period = await _leave.SyncDeploymentAsync(hold.DepartmentId, hold.MemberLeavePeriodId, hold.UserId, hold.StartsOnUtc, hold.EndsOnUtc.Value, null,
-						cancellationToken);
-				// Not begun, or the member has since left the department: the period goes.
-				if (period == null)
+				if (hold.MemberLeavePeriodId.HasValue)
 				{
-					await _leave.RemoveDeploymentAsync(hold.DepartmentId, hold.MemberLeavePeriodId.Value, cancellationToken);
-					hold.MemberLeavePeriodId = null;
+					MemberLeavePeriod period = null;
+					if (hold.EndsOnUtc.Value > hold.StartsOnUtc)
+						period = await _leave.SyncDeploymentAsync(hold.DepartmentId, hold.MemberLeavePeriodId, hold.UserId, hold.StartsOnUtc, hold.EndsOnUtc.Value, null,
+							cancellationToken);
+					// Not begun, or the member has since left the department: the period goes.
+					if (period == null)
+					{
+						await _leave.RemoveDeploymentAsync(hold.DepartmentId, hold.MemberLeavePeriodId.Value, cancellationToken);
+						hold.MemberLeavePeriodId = null;
+					}
+					else
+					{
+						hold.MemberLeavePeriodId = period.MemberLeavePeriodId;
+					}
 				}
-				else
-				{
-					hold.MemberLeavePeriodId = period.MemberLeavePeriodId;
-				}
-			}
-			await _holds.UpdateAsync(hold, cancellationToken);
+				await _holds.UpdateAsync(hold, cancellationToken);
+			}, cancellationToken);
 
 			try
 			{

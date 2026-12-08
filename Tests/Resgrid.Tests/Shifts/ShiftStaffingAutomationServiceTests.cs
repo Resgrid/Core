@@ -8,6 +8,7 @@ using Moq;
 using NUnit.Framework;
 using Resgrid.Model;
 using Resgrid.Model.Repositories;
+using Resgrid.Model.Roster;
 using Resgrid.Model.Services;
 using Resgrid.Services;
 
@@ -38,6 +39,8 @@ namespace Resgrid.Tests.Shifts
 		private Mock<IScheduledTasksService> _scheduledTasks;
 		private Mock<IMemberLeaveService> _leave;
 		private Mock<IDepartmentLockService> _locks;
+		private Mock<IRosterService> _roster;
+		private List<RosterSegment> _adjustedSegments;
 		private List<MemberLeavePeriod> _leavePeriods;
 		private ShiftStaffingAutomationConfig _config;
 		private List<ShiftDutyStaffingChange> _rows;
@@ -45,7 +48,24 @@ namespace Resgrid.Tests.Shifts
 		private int _nextRowId;
 
 		private ShiftStaffingAutomationService Service() => new ShiftStaffingAutomationService(_settings.Object, _changes.Object, _shifts.Object,
-			_departments.Object, _userStates.Object, _actionLogs.Object, _customStates.Object, _scheduledTasks.Object, _leave.Object, _locks.Object);
+			_departments.Object, _userStates.Object, _actionLogs.Object, _customStates.Object, _scheduledTasks.Object, _leave.Object, _locks.Object,
+			new Lazy<IRosterService>(() => _roster.Object));
+
+		/// <summary>The resolver's window over <see cref="_schedules"/>: their segments plus any adjusted ones a test adds.</summary>
+		private RosterWindow Resolved()
+		{
+			var department = new Department { DepartmentId = DepartmentId, TimeZone = "Eastern Standard Time" };
+			var segments = new List<RosterSegment>();
+			foreach (var schedule in _schedules)
+			{
+				schedule.Day.Shift ??= schedule.Shift;
+				if (schedule.EndsOnUtc <= schedule.StartsOnUtc)
+					(schedule.StartsOnUtc, schedule.EndsOnUtc) = ShiftTimes.UtcWindow(schedule.Day, schedule.Shift, department);
+				segments.AddRange(RosterResolver.SegmentsOf(schedule, DepartmentId));
+			}
+
+			return new RosterWindow { DepartmentId = DepartmentId, Schedules = _schedules.ToList(), Segments = segments.Concat(_adjustedSegments).ToList() };
+		}
 
 		[SetUp]
 		public void SetUp()
@@ -81,7 +101,10 @@ namespace Resgrid.Tests.Shifts
 			_changes.Setup(x => x.CloseAsync(DepartmentId, It.IsAny<int>(), It.IsAny<int>(), It.IsAny<DateTime>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
 
 			_shifts = new Mock<IShiftsService>();
-			_shifts.Setup(x => x.GetShiftDaySchedulesOverlappingAsync(DepartmentId, It.IsAny<DateTime>(), It.IsAny<DateTime>())).ReturnsAsync(() => _schedules);
+			_adjustedSegments = new List<RosterSegment>();
+			_roster = new Mock<IRosterService>();
+			_roster.Setup(x => x.ResolveAsync(DepartmentId, It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<RosterResolveOptions>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync(() => Resolved());
 
 			_departments = new Mock<IDepartmentsService>();
 			_departments.Setup(x => x.GetDepartmentByIdAsync(DepartmentId, It.IsAny<bool>()))
@@ -217,7 +240,7 @@ namespace Resgrid.Tests.Shifts
 
 			result.Applied.Should().Be(0);
 			_departments.Verify(x => x.GetDepartmentByIdAsync(It.IsAny<int>(), It.IsAny<bool>()), Times.Never);
-			_shifts.Verify(x => x.GetShiftDaySchedulesOverlappingAsync(It.IsAny<int>(), It.IsAny<DateTime>(), It.IsAny<DateTime>()), Times.Never);
+			_roster.Verify(x => x.ResolveAsync(It.IsAny<int>(), It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<RosterResolveOptions>(), It.IsAny<CancellationToken>()), Times.Never);
 		}
 
 		[Test]
@@ -234,7 +257,7 @@ namespace Resgrid.Tests.Shifts
 
 			result.Skipped.Should().Be(1);
 			_changes.Verify(x => x.CloseAsync(DepartmentId, 7, (int)ShiftDutyStaffingOutcomes.Disabled, Monday0700.AddHours(2), It.IsAny<CancellationToken>()), Times.Once);
-			_shifts.Verify(x => x.GetShiftDaySchedulesOverlappingAsync(It.IsAny<int>(), It.IsAny<DateTime>(), It.IsAny<DateTime>()), Times.Never);
+			_roster.Verify(x => x.ResolveAsync(It.IsAny<int>(), It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<RosterResolveOptions>(), It.IsAny<CancellationToken>()), Times.Never);
 			_userStates.Verify(x => x.CreateUserState(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<CancellationToken>(),
 				It.IsAny<bool>()), Times.Never);
 		}
@@ -406,8 +429,46 @@ namespace Resgrid.Tests.Shifts
 		{
 			await Service().RunDepartmentAsync(DepartmentId, Monday0700);
 
-			// Not just now and now + 30 minutes: a day that starts and ends between the two is on duty too.
-			_shifts.Verify(x => x.GetShiftDaySchedulesOverlappingAsync(DepartmentId, Monday0700, Monday0700.AddMinutes(30)), Times.Once);
+			// Not just now and now + 30 minutes: a day that starts and ends between the two is on duty too. Shift days only, judged at now.
+			_roster.Verify(x => x.ResolveAsync(DepartmentId, Monday0700, Monday0700.AddMinutes(30),
+				It.Is<RosterResolveOptions>(o => o.IncludeStatic == false && !o.IncludeDispatchers && o.NowUtc == Monday0700), It.IsAny<CancellationToken>()), Times.Once);
+		}
+
+		[Test]
+		public async Task Leave_later_in_the_hours_does_not_stop_the_start()
+		{
+			// The roster marks an upcoming day off when leave covers any part of it; the pass judges leave at the start instead, and the
+			// window then ends when the leave begins.
+			_schedules[0].Roster[0].OnLeave = true;
+			_leavePeriods.Add(new MemberLeavePeriod { DepartmentId = DepartmentId, UserId = "a", StartsOn = Monday0700.AddHours(8), EndsOn = Monday0700.AddDays(2),
+				Kind = (int)MemberLeaveKinds.Medical, OffDuty = true, PausesTraining = true });
+
+			var result = await Service().RunDepartmentAsync(DepartmentId, Monday0700);
+
+			result.Applied.Should().Be(2);
+			VerifyStartWrites("a", Times.Once());
+		}
+
+		[Test]
+		public async Task A_holdover_moves_the_end_to_the_end_of_the_holdover()
+		{
+			// a's shift day ends at 19:00 with a two-hour holdover recorded by a supervisor: no end is written at 19:00.
+			_adjustedSegments.Add(new RosterSegment
+			{
+				DepartmentId = DepartmentId, UserId = "a", ShiftId = 1, ShiftDayId = 9, ShiftName = "A Shift", Source = RosterSegmentSources.Holdover,
+				State = RosterSegmentStates.Confirmed, StartsOnUtc = Monday0700.AddHours(12), EndsOnUtc = Monday0700.AddHours(14)
+			});
+			_rows.Add(new ShiftDutyStaffingChange
+			{
+				ShiftDutyStaffingChangeId = 7, DepartmentId = DepartmentId, SourceKind = (int)DutyWindowSourceKinds.ShiftDay, SourceId = 9, ShiftId = 1, UserId = "a",
+				WindowStartsOnUtc = Monday0700, WindowEndsOnUtc = Monday0700.AddHours(12), StartDueOnUtc = Monday0700, StartOutcome = (int)ShiftDutyStaffingOutcomes.Applied,
+				StartedOnUtc = Monday0700, UpdatedOnUtc = Monday0700
+			});
+
+			await Service().RunDepartmentAsync(DepartmentId, Monday0700.AddHours(12).AddMinutes(5));
+
+			_changes.Verify(x => x.TryClaimEndAsync(DepartmentId, 7, It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<CancellationToken>()), Times.Never);
+			_userStates.Verify(x => x.CreateUserState("a", DepartmentId, OffDuty, It.IsAny<string>(), It.IsAny<CancellationToken>(), true), Times.Never);
 		}
 
 		[Test]

@@ -131,7 +131,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="PackSourceNote" xml:space="preserve">
-    <value>Wartości pakietów to punkty wyjścia z opublikowanych przepisów. Sprawdź je z umowami i lokalnym prawem przed aktywacją zestawu.</value>
+    <value>Wartości pakietów to sugerowane punkty wyjścia zaczerpnięte z opublikowanych przepisów; mogą być nieaktualne, niepełne lub nie dotyczyć Twojej służby. Przed aktywacją zestawu potwierdź każdą liczbę z przepisami Twojej jurysdykcji, umowami i układami zbiorowymi oraz z doradcą prawnym.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Kind.MaxContinuousHours" xml:space="preserve">
@@ -307,7 +307,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="Class.PerDiem" xml:space="preserve">
-    <value>Dniówkowy</value>
+    <value>Dniówka</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Class.Volunteer" xml:space="preserve">
@@ -315,7 +315,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="Class.PaidOnCall" xml:space="preserve">
-    <value>Płatny dyżur</value>
+    <value>Płatny za wezwanie</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Class.Dispatcher" xml:space="preserve">
@@ -323,11 +323,11 @@
     <comment>machine-translated</comment>
   </data>
   <data name="Class.Contractor" xml:space="preserve">
-    <value>Wykonawca</value>
+    <value>Kontraktor</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Class.Custom" xml:space="preserve">
-    <value>Inna</value>
+    <value>Zdefiniowana przez jednostkę</value>
     <comment>machine-translated</comment>
   </data>
   <data name="NoRuleSets" xml:space="preserve">
@@ -722,6 +722,10 @@
     <value>Ta rezygnacja jest już wycofana.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Error.SetChanged" xml:space="preserve">
+    <value>Zestaw reguł zmienił się po podglądzie. Wyświetl podgląd ponownie przed aktywacją.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="ParamError.Unreadable" xml:space="preserve">
     <value>Nie udało się odczytać limitów.</value>
     <comment>machine-translated</comment>
@@ -772,6 +776,10 @@
   </data>
   <data name="ParamError.TooLong" xml:space="preserve">
     <value>Limity są zbyt długie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegalNoticeTitle" xml:space="preserve">
+    <value>To nie jest porada prawna.</value>
     <comment>machine-translated</comment>
   </data>
 </root>

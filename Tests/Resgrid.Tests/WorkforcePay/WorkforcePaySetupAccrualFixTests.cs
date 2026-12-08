@@ -97,6 +97,29 @@ namespace Resgrid.Tests.WorkforcePay
 			PayrollExportFormatter.UncoveredPayCodes(layout, MoneyRows()).Should().BeEmpty();
 		}
 
+		[Test]
+		public void UncoveredPayCodes_AnAmountOnlyAdjustment_NeedsAnAmountColumn()
+		{
+			var rows = new List<PayrollExportRow>
+			{
+				new PayrollExportRow { EmployeeId = "1", PayCode = "REG", Hours = 8m, Amount = 200m },
+				new PayrollExportRow { EmployeeId = "1", PayCode = "BONUS", Hours = 0m, Amount = 50m }
+			};
+			// An unfiltered hours column but no amount column: the bonus would reach the file as zero hours with its amount dropped.
+			var layout = new PayrollExportLayout { IncludeAmounts = true, Columns = new List<PayrollExportColumn> { Col(PayrollExportFields.EmployeeId), Col(PayrollExportFields.Hours) } };
+			PayrollExportFormatter.UncoveredPayCodes(layout, rows).Should().Equal("BONUS");
+
+			layout.Columns.Add(Col(PayrollExportFields.Amount, "REG"));
+			PayrollExportFormatter.UncoveredPayCodes(layout, rows).Should().Equal(new[] { "BONUS" }, "an amount column that does not take the code does not carry it");
+
+			layout.Columns.Add(Col(PayrollExportFields.Amount, "BONUS"));
+			PayrollExportFormatter.UncoveredPayCodes(layout, rows).Should().BeEmpty();
+
+			layout.IncludeAmounts = false;
+			layout.Columns.RemoveAll(c => c.Field == PayrollExportFields.Amount);
+			PayrollExportFormatter.UncoveredPayCodes(layout, rows).Should().BeEmpty("without amounts in the file there is no amount to lose");
+		}
+
 		// ---------------------------------------------------------------- flat payout units (M5) and the quick start code check (O22)
 
 		[Test]
@@ -479,6 +502,19 @@ namespace Resgrid.Tests.WorkforcePay
 			harness.Store.Of<WorkforcePayRuleSet>().Should().ContainSingle().Which.RegularPayCodeId.Should().Be("own-reg");
 		}
 
+		[Test]
+		public async Task QuickStart_AnIncompatibleSystemKeyCode_FallsBackToACompatibleCodeMatch()
+		{
+			// The system-key REG was made unpaid; a paid hourly "REG" by code still fits, so the quick start takes it rather than stopping.
+			var harness = new PayHarness();
+			harness.Add(new WorkforcePayCode { Id = "sys-reg", SystemKey = "regular", Code = "REGX", Name = "Regular (unpaid)", Category = (int)PayCodeCategories.Regular, IsPaid = false });
+			harness.Add(new WorkforcePayCode { Id = "own-reg", Code = "REG", Name = "Regular", Category = (int)PayCodeCategories.Regular, IsPaid = true });
+
+			await harness.Service().QuickStartAsync(Actor(), QuickStart());
+
+			harness.Store.Of<WorkforcePayRuleSet>().Should().ContainSingle().Which.RegularPayCodeId.Should().Be("own-reg");
+		}
+
 		// ---------------------------------------------------------------- dated default rule sets (O23)
 
 		private static WorkforcePayRuleSet RuleSetInput(string name, DateTime effectiveFrom) => new WorkforcePayRuleSet
@@ -501,7 +537,7 @@ namespace Resgrid.Tests.WorkforcePay
 		}
 
 		[Test]
-		public async Task SaveRuleSet_ADefaultForToday_ReplacesTheOneInForce_AndKeepsAScheduledOne()
+		public async Task SaveRuleSet_ADefaultForToday_TakesOverToday_AndKeepsTheEarlierAndScheduledOnes()
 		{
 			var harness = new PayHarness();
 			harness.SeedPayCodesAndCalendar();
@@ -510,9 +546,39 @@ namespace Resgrid.Tests.WorkforcePay
 
 			var saved = await harness.Service().SaveRuleSetAsync(Actor(), RuleSetInput("Today", Today));
 
-			harness.Store.Of<WorkforcePayRuleSet>().Single(r => r.Id == "old").IsDefault.Should().BeFalse();
+			harness.Store.Of<WorkforcePayRuleSet>().Single(r => r.Id == "old").IsDefault.Should().BeTrue("it still governs the dates before today");
 			harness.Store.Of<WorkforcePayRuleSet>().Single(r => r.Id == "scheduled").IsDefault.Should().BeTrue("re-saving today's default never cancels a scheduled one");
 			harness.Store.Of<WorkforcePayRuleSet>().Single(r => r.Id == saved.Id).IsDefault.Should().BeTrue();
+			(await harness.Service().GetMemberAsync(Actor(), MemberId)).RuleSetName.Should().Be("Today", "the newest default in force governs today");
+		}
+
+		[Test]
+		public async Task SaveRuleSet_ADefaultForTheSameDate_ReplacesIt()
+		{
+			var harness = new PayHarness();
+			harness.SeedPayCodesAndCalendar();
+			harness.RuleSet("same", "Same day", Today, isDefault: true);
+
+			var saved = await harness.Service().SaveRuleSetAsync(Actor(), RuleSetInput("Replacement", Today));
+
+			harness.Store.Of<WorkforcePayRuleSet>().Single(r => r.Id == "same").IsDefault.Should().BeFalse();
+			harness.Store.Of<WorkforcePayRuleSet>().Single(r => r.Id == saved.Id).IsDefault.Should().BeTrue();
+		}
+
+		[Test]
+		public async Task SaveRuleSet_SchedulingALaterDefault_KeepsEveryEarlierDefaultsTimeline()
+		{
+			// April's default (A), June's (B, in force today in this scenario's terms) and a later one (C): saving C clears neither A nor B, so a
+			// rebuild of an April card still finds A rather than whichever set has the best priority.
+			var harness = new PayHarness();
+			harness.SeedPayCodesAndCalendar();
+			harness.RuleSet("a", "April", new DateTime(2026, 4, 1), isDefault: true);
+			harness.RuleSet("b", "June", new DateTime(2026, 6, 1), isDefault: true);
+			harness.RuleSet("other", "Better priority", new DateTime(2026, 1, 1), isDefault: false, priority: -5);
+
+			await harness.Service().SaveRuleSetAsync(Actor(), RuleSetInput("Next year", new DateTime(2027, 1, 1)));
+
+			harness.Store.Of<WorkforcePayRuleSet>().Where(r => r.IsDefault).Select(r => r.Name).Should().BeEquivalentTo("April", "June", "Next year");
 		}
 
 		[Test]

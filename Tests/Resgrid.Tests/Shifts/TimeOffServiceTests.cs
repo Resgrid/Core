@@ -735,6 +735,36 @@ namespace Resgrid.Tests.Shifts
 		}
 
 		[Test]
+		public async Task An_edit_is_audited_with_what_it_wrote_not_a_later_writers_values()
+		{
+			_types.SetupSequence(t => t.GetForDepartmentAsync(Dept))
+				.ReturnsAsync(new List<TimeOffType> { new TimeOffType { TimeOffTypeId = 9, DepartmentId = Dept, Name = "Current" } })
+				.ReturnsAsync(new List<TimeOffType> { new TimeOffType { TimeOffTypeId = 9, DepartmentId = Dept, Name = "Another admin's name" } });
+			_types.Setup(t => t.UpdateEditableAsync(It.IsAny<TimeOffType>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
+			var audits = new List<AuditEvent>();
+			_events.Setup(e => e.SendMessage(It.IsAny<AuditEvent>())).Callback<AuditEvent>(audits.Add);
+
+			var saved = await _service.SaveTypeAsync(new TimeOffType { TimeOffTypeId = 9, DepartmentId = Dept, Name = "Renamed" }, GroupAdmin);
+
+			saved.Name.Should().Be("Another admin's name", "the refreshed row is what the caller sees");
+			audits.Should().ContainSingle(a => a.Type == AuditLogTypes.TimeOffTypeChanged).Which.After.Should().Contain("Renamed").And.NotContain("Another admin");
+		}
+
+		[Test]
+		public async Task A_saved_edit_whose_refresh_fails_is_still_audited_and_returned()
+		{
+			_types.SetupSequence(t => t.GetForDepartmentAsync(Dept))
+				.ReturnsAsync(new List<TimeOffType> { new TimeOffType { TimeOffTypeId = 9, DepartmentId = Dept, Name = "Current" } })
+				.ThrowsAsync(new TimeoutException("refresh"));
+			_types.Setup(t => t.UpdateEditableAsync(It.IsAny<TimeOffType>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
+
+			var saved = await _service.SaveTypeAsync(new TimeOffType { TimeOffTypeId = 9, DepartmentId = Dept, Name = "Renamed" }, GroupAdmin);
+
+			saved.Name.Should().Be("Renamed");
+			_events.Verify(e => e.SendMessage(It.Is<AuditEvent>(a => a.Type == AuditLogTypes.TimeOffTypeChanged)), Times.Once);
+		}
+
+		[Test]
 		public async Task Archiving_a_type_writes_only_its_archived_flag()
 		{
 			_types.Setup(t => t.GetForDepartmentAsync(Dept)).ReturnsAsync(new List<TimeOffType> { new TimeOffType { TimeOffTypeId = 9, DepartmentId = Dept, Name = "Current" } });
@@ -815,6 +845,33 @@ namespace Resgrid.Tests.Shifts
 			_chains.Verify(c => c.WithdrawAsync(Dept, 901, Member, true, It.IsAny<CancellationToken>()), Times.Once, "an approver without a step row is never told it is their turn");
 			_requests.Verify(r => r.SetApprovalRoutingAsync(Dept, RequestId, (int)TimeOffApprovalModes.ApprovalChain, It.IsAny<int?>(), It.IsAny<DateTime>(), It.IsAny<CancellationToken>()), Times.Never);
 			_requests.Verify(r => r.SetApprovalRoutingAsync(Dept, RequestId, (int)TimeOffApprovalModes.Supervisors, null, It.IsAny<DateTime>(), It.IsAny<CancellationToken>()), Times.Once);
+		}
+
+		[Test]
+		public async Task A_recovered_chain_request_whose_steps_cannot_be_checked_is_withdrawn_and_supervisors_decide()
+		{
+			ChainRoutes(new TimeoutException("after commit"), complete: true);
+			_chains.Setup(c => c.HasAllStepsAsync(Dept, 901)).ThrowsAsync(new TimeoutException("step read"));
+
+			(await _service.SubmitAsync(Submit(1, 10, 12))).Success.Should().BeTrue();
+
+			_chains.Verify(c => c.WithdrawAsync(Dept, 901, Member, true, It.IsAny<CancellationToken>()), Times.Once);
+			_requests.Verify(r => r.SetApprovalRoutingAsync(Dept, RequestId, (int)TimeOffApprovalModes.Supervisors, null, It.IsAny<DateTime>(), It.IsAny<CancellationToken>()), Times.Once);
+			_requests.Verify(r => r.SetApprovalRoutingAsync(Dept, RequestId, (int)TimeOffApprovalModes.ApprovalChain, It.IsAny<int?>(), It.IsAny<DateTime>(), It.IsAny<CancellationToken>()), Times.Never);
+		}
+
+		[Test]
+		public async Task A_recovered_chain_request_that_can_be_neither_checked_nor_withdrawn_stays_linked()
+		{
+			ChainRoutes(new TimeoutException("after commit"), complete: true);
+			_chains.Setup(c => c.HasAllStepsAsync(Dept, 901)).ThrowsAsync(new TimeoutException("step read"));
+			_chains.Setup(c => c.WithdrawAsync(Dept, 901, Member, true, It.IsAny<CancellationToken>())).ThrowsAsync(new TimeoutException("withdraw"));
+
+			(await _service.SubmitAsync(Submit(1, 10, 12))).Success.Should().BeTrue();
+
+			_requests.Verify(r => r.SetApprovalRoutingAsync(Dept, RequestId, (int)TimeOffApprovalModes.ApprovalChain, 901, It.IsAny<DateTime>(), It.IsAny<CancellationToken>()), Times.Once,
+				"an active chain request nothing points at would decide nothing; linked, its decision applies");
+			_requests.Verify(r => r.SetApprovalRoutingAsync(Dept, RequestId, (int)TimeOffApprovalModes.Supervisors, It.IsAny<int?>(), It.IsAny<DateTime>(), It.IsAny<CancellationToken>()), Times.Never);
 		}
 
 		[Test]

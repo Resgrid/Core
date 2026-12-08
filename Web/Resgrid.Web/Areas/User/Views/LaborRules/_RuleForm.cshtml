@@ -1,0 +1,90 @@
+@using System.Globalization
+@using Resgrid.Model.LaborRules
+@using Resgrid.Web.Areas.User.Models.LaborRules
+@model LaborRuleRowView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.LaborRules.LaborRules> text
+@*
+    One rule's form on the set page: the kind's own limit fields (numbers posted invariant, night times as HH:mm), the severity (a break
+    rule can only inform or warn), where it is checked, and on/off. A new rule posts LaborRuleId 0.
+*@
+@{
+    var rule = Model.Rule;
+    var p = Model.Parameters ?? new LaborRuleParameters();
+    var isBreak = Model.Kind == LaborRuleKinds.BreakAfterHours;
+    var severities = isBreak
+        ? new[] { LaborRuleSeverities.Info, LaborRuleSeverities.Warn }
+        : new[] { LaborRuleSeverities.Info, LaborRuleSeverities.Warn, LaborRuleSeverities.RequireReason, LaborRuleSeverities.Block };
+    var points = new[] { LaborRulePoints.SignUp, LaborRulePoints.Assign, LaborRulePoints.Trade, LaborRulePoints.Offer };
+    string FieldName(LaborRuleParameterFields field) => field switch
+    {
+        LaborRuleParameterFields.NightStartMinute => "NightStart",
+        LaborRuleParameterFields.NightEndMinute => "NightEnd",
+        _ => field.ToString()
+    };
+    string Step(LaborRuleParameterFields field) => field switch
+    {
+        LaborRuleParameterFields.Hours or LaborRuleParameterFields.WindowHours or LaborRuleParameterFields.MinNightHours => "0.25",
+        LaborRuleParameterFields.Ratio => "0.05",
+        _ => "1"
+    };
+}
+<form method="post" asp-controller="LaborRules" asp-action="SaveRule" asp-route-area="User" id="@Model.Prefix-form">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="LaborRuleSetId" value="@rule.LaborRuleSetId" />
+    <input type="hidden" name="LaborRuleId" value="@rule.LaborRuleId" />
+    <input type="hidden" name="Kind" value="@rule.Kind" />
+    <div class="form-inline labor-rule-fields">
+        @foreach (var field in Model.Fields)
+        {
+            var id = Model.Prefix + "-" + field;
+            <div class="form-group">
+                <label for="@id">@text["Param." + field]</label>
+                @if (field == LaborRuleParameterFields.NightStartMinute || field == LaborRuleParameterFields.NightEndMinute)
+                {
+                    <input type="time" class="form-control input-sm" id="@id" name="@FieldName(field)" value="@LaborRuleFormat.Minute((int?)p.Get(field))" />
+                }
+                else
+                {
+                    <input type="number" class="form-control input-sm" id="@id" name="@FieldName(field)" step="@Step(field)" min="0" value="@LaborRuleFormat.Number(p.Get(field))" />
+                }
+            </div>
+        }
+    </div>
+    <div class="form-inline m-t-xs">
+        <div class="form-group">
+            <label for="@Model.Prefix-severity">@text["Col.Severity"]</label>
+            <select class="form-control input-sm" id="@Model.Prefix-severity" name="Severity">
+                @foreach (var severity in severities)
+                {
+                    if ((int)severity == rule.Severity)
+                    {
+                        <option value="@((int)severity)" selected="selected">@text["Severity." + severity]</option>
+                    }
+                    else
+                    {
+                        <option value="@((int)severity)">@text["Severity." + severity]</option>
+                    }
+                }
+            </select>
+        </div>
+        <span class="labor-points m-l-sm">
+            <strong>@text["Col.Points"]:</strong>
+            @foreach (var point in points)
+            {
+                var checkedPoint = (rule.AppliesAt & (int)point) != 0;
+                <label><input type="checkbox" name="Points" value="@((int)point)" checked="@checkedPoint" /> @text["Point." + point]</label>
+            }
+        </span>
+        <label class="m-l-sm"><input type="checkbox" name="IsActive" value="true" checked="@rule.IsActive" /> @text["Col.On"]</label>
+        <input type="hidden" name="IsActive" value="false" />
+        <button type="submit" class="btn btn-xs btn-primary m-l-sm">@text["SaveRule"]</button>
+    </div>
+    @if (isBreak)
+    {
+        <p class="text-muted small m-t-xs">@text["BreakNote"]</p>
+    }
+    @if (LaborRuleParameters.IsOptOutKind(rule.Kind))
+    {
+        <p class="text-muted small m-t-xs">@text["OptOutNote"]</p>
+    }
+</form>

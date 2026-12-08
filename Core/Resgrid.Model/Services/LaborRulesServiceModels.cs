@@ -31,7 +31,9 @@ namespace Resgrid.Model.Services
 		/// <summary>The member already has an opt-out of that kind in force.</summary>
 		OptOutExists = 14,
 		InvalidDate = 15,
-		AlreadyWithdrawn = 16
+		AlreadyWithdrawn = 16,
+		/// <summary>The set changed (or was activated) after its activation preview ran: preview it again.</summary>
+		SetChanged = 17
 	}
 
 	/// <summary>A labor rule change's result.</summary>

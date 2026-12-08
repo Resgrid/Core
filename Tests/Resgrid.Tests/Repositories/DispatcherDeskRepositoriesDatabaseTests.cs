@@ -732,12 +732,20 @@ namespace Resgrid.Tests.Repositories
 					  "INSERT INTO shiftdays (shiftdayid, shiftid, day) VALUES (100, 3, '2026-11-19'), (101, 3, '2026-11-20'), (102, 3, '2026-12-25');"
 					: "INSERT INTO Shifts (ShiftId, DepartmentId, Name, Color, StartTime, EndTime, AssignmentType, RequireApproval) VALUES (3, 7, 'Dispatch A', '#123456', '7:00 AM', '7:00 PM', 1, 1); " +
 					  "INSERT INTO ShiftDays (ShiftDayId, ShiftId, Day) VALUES (100, 3, '2026-11-19'), (101, 3, '2026-11-20'), (102, 3, '2026-12-25');");
+				// Day 100 kept the window it started with (M0445): the desk reads it rather than the shift's current times.
+				await db.ExecuteAsync(IsPostgres
+						? "UPDATE shiftdays SET startsonutc = @Start, endsonutc = @End WHERE shiftdayid = 100"
+						: "UPDATE ShiftDays SET StartsOnUtc = @Start, EndsOnUtc = @End WHERE ShiftDayId = 100",
+					new { Start = new DateTime(2026, 11, 19, 12, 0, 0), End = new DateTime(2026, 11, 20, 0, 0, 0) });
 			}
 
 			var days = (await Dispatchers().GetShiftDayTimesAsync(Dept, new[] { 3 }, new DateTime(2026, 11, 19), new DateTime(2026, 11, 20))).ToList();
 			days.Select(x => x.ShiftDayId).Should().BeEquivalentTo(new[] { 100, 101 });
 			days.First().ShiftName.Should().Be("Dispatch A");
 			days.First().RequireApproval.Should().BeTrue();
+			days.Single(x => x.ShiftDayId == 100).StartsOnUtc.Should().Be(new DateTime(2026, 11, 19, 12, 0, 0));
+			days.Single(x => x.ShiftDayId == 100).EndsOnUtc.Should().Be(new DateTime(2026, 11, 20, 0, 0, 0));
+			days.Single(x => x.ShiftDayId == 101).StartsOnUtc.Should().BeNull();
 			(await Dispatchers().GetShiftDayTimesAsync(Dept, new int[0], new DateTime(2026, 11, 19), new DateTime(2026, 11, 20))).Should().BeEmpty();
 			(await Dispatchers().GetShiftDayTimesByIdAsync(102)).Day.Should().Be(new DateTime(2026, 12, 25));
 

@@ -178,6 +178,12 @@
   <data name="EndTimeHelp" xml:space="preserve">
     <value>An end at or before the start is the next day.</value>
   </data>
+  <data name="ExtraDaysLabel" xml:space="preserve">
+    <value>Extra days</value>
+  </data>
+  <data name="ExtraDaysHelp" xml:space="preserve">
+    <value>Extra days: the whole days the window runs past the end time (a full week: the same start and end, plus 6 days).</value>
+  </data>
   <data name="EffectiveFromLabel" xml:space="preserve">
     <value>Starting on</value>
   </data>

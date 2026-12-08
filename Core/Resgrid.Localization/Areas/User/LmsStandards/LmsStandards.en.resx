@@ -80,7 +80,7 @@
     <value>Content packages</value>
   </data>
   <data name="Std.PackagesIntro" xml:space="preserve">
-    <value>SCORM 1.2, SCORM 2004 and cmi5 packages for course lessons, played in a sandboxed player.</value>
+    <value>SCORM 1.2, SCORM 2004 and cmi5 packages your department already has, from another learning system or a content provider, used as course lessons and played in a sandboxed player. Resgrid supplies no packages.</value>
   </data>
   <data name="Std.StoreNotConfigured" xml:space="preserve">
     <value>LMS media storage is not configured on this system, so packages cannot be uploaded or played.</value>
@@ -170,7 +170,7 @@
     <value>LTI tools</value>
   </data>
   <data name="Std.ToolsIntro" xml:space="preserve">
-    <value>Third-party courses (LTI 1.3) that open from a lesson and report the score back.</value>
+    <value>Courses your department licenses from a third-party provider over LTI 1.3, opened from a lesson with the score reported back. Resgrid supplies no LTI content; the agreement is between your department and the provider.</value>
   </data>
   <data name="Std.NewTool" xml:space="preserve">
     <value>Register a tool</value>

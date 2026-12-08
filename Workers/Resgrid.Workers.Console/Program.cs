@@ -647,6 +647,15 @@ namespace Resgrid.Workers.Console
 					Cron.MinuteIntervals(60),
 					stoppingToken);
 
+				// Worker ID 106: Shifts SM5 callbacks and recall (shifts plan §4.10, SM5; free), every minute. Due offer waves (claimed per wave, so
+				// two hosts never send one twice), offer timeouts, campaign ends, vacancy expiry and the once-per-vacancy VacancyUnfilled notice,
+				// automatic vacancies from approved time off and coverage alerts, the weekly offer log verify, then recall closes and deployment holds.
+				_logger.Log(LogLevel.Information, "Scheduling Shift Callbacks");
+				await Client.ScheduleAsync("Shift Callbacks",
+					new Commands.ShiftCallbacksCommand(106),
+					Cron.MinuteIntervals(1),
+					stoppingToken);
+
 				// Worker ID 98: Training T5 standards (M0392-M0394). Unpacks queued SCORM / cmi5 packages into the LMS media store (a stale
 				// claim goes back to the queue), delivers due xAPI statements to each department's LRS with retry and backoff, and purges
 				// delivered statements, expired launch sessions and AGS tokens. Due-work queries only; no department sweep, no billing gate (R-L9).

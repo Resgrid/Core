@@ -61,7 +61,7 @@ namespace Resgrid.Model.Services
 		/// <summary>True when the level is one of the department's staffing levels (its active custom levels, else the built-in ones).</summary>
 		Task<bool> IsValidStaffingLevelAsync(int departmentId, int staffingLevel);
 
-		/// <summary>The signed-in member's live windows (weekly and one-off).</summary>
+		/// <summary>The signed-in member's live windows (weekly and one-off); empty when they are not a current member.</summary>
 		Task<List<MemberAvailability>> GetMyAvailabilityAsync(int departmentId, string userId);
 
 		/// <summary>Adds or changes one of the signed-in member's windows (Source Member); raises AvailabilityChanged.</summary>
@@ -82,9 +82,12 @@ namespace Resgrid.Model.Services
 		Task<Resgrid.Model.Availability.AvailabilityOutcome<MemberAvailability>> SaveMemberAvailabilityAsync(MemberAvailability window, string actorUserId,
 			CancellationToken cancellationToken = default);
 
-		/// <summary>Removes a member's window as their supervisor (audited) or as the member. Raises AvailabilityChanged.</summary>
+		/// <summary>
+		/// Removes a member's window as their supervisor (audited) or as the member. Raises AvailabilityChanged. NotFound when the window
+		/// is not <paramref name="memberUserId"/>'s (the member the request names; null or blank names none).
+		/// </summary>
 		Task<Resgrid.Model.Availability.AvailabilityOutcome<bool>> DeleteMemberAvailabilityAsync(int departmentId, int memberAvailabilityId, string actorUserId,
-			CancellationToken cancellationToken = default);
+			string memberUserId, CancellationToken cancellationToken = default);
 
 		/// <summary>
 		/// The team view for department-local dates [fromLocal, toLocal] (at most 62 days): per day, the count of members per kind and their
@@ -97,7 +100,7 @@ namespace Resgrid.Model.Services
 		/// <summary>How the department uses availability, stand-by, conversion and labor classes (Admin Assist evidence; no permission check).</summary>
 		Task<Resgrid.Model.Availability.AvailabilityUsage> GetUsageAsync(int departmentId);
 
-		/// <summary>Every labor class row of the department (or one member), any dates (no permission check: readers decide).</summary>
+		/// <summary>Every labor class row of the department (or one member), any dates; empty while availability is off (no permission check: readers decide).</summary>
 		Task<List<MemberLaborClass>> GetLaborClassesAsync(int departmentId, string userId = null);
 
 		/// <summary>Adds or changes a member's labor class (department admins only); audited as MemberLaborClassChanged.</summary>
@@ -262,6 +265,12 @@ namespace Resgrid.Model.Services
 		/// </summary>
 		Task<LaborRuleOutcome<LaborRuleSet>> SaveRuleSetAsync(LaborRuleSet set, string userId, CancellationToken cancellationToken = default);
 
+		/// <summary>
+		/// Saves only a set's name, effective date and member classes (148): <see cref="LaborRuleSet.IsActive"/> is ignored, so a details save
+		/// never activates or deactivates the set. Bumps the version and audits LaborRuleSetChanged when something changed.
+		/// </summary>
+		Task<LaborRuleOutcome<LaborRuleSet>> SaveRuleSetDetailsAsync(LaborRuleSet set, string userId, CancellationToken cancellationToken = default);
+
 		/// <summary>Adds (id 0) or changes a rule of a set: parameters, severity, points, active (148). Bumps the set's version; audits LaborRuleSetChanged.</summary>
 		Task<LaborRuleOutcome<LaborRule>> SaveRuleAsync(LaborRule rule, string userId, CancellationToken cancellationToken = default);
 
@@ -356,6 +365,9 @@ namespace Resgrid.Model.Services
 
 		/// <summary>Members available for the whole day and not on it (availability, SM4), for the "tonight 4 available" line.</summary>
 		public int AvailableCount { get; set; }
+
+		/// <summary>Seat needs: the moment the seat was found shortest (its seat view opens there); null for group role needs.</summary>
+		public DateTime? AtUtc { get; set; }
 
 		/// <summary>"{ShiftDayId}:{Kind}:{GroupId|0}:{RoleId|0}:{PositionId|0}" (<see cref="ShiftCoverageAlert.Fingerprint"/>).</summary>
 		public string Fingerprint => $"{ShiftDayId}:{Kind}:{GroupId ?? 0}:{RoleId ?? 0}:{ShiftPositionId ?? 0}";

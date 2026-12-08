@@ -196,6 +196,39 @@ const expiresIn = (page, minutes) => page.evaluate((m) => new Date(Date.now() + 
         assert.equal(await page.evaluate(() => location.hash), '', 'a second conceal of held content does not navigate');
         await page.close();
 
+        // ---- PR #600 (CR171): a grant already over when it arrives restores nothing and runs nothing; the next live one does ----
+        page = await browser.newPage();
+        await harness(page, serverPage, serverOptions());
+        await holdHook(page);
+        await page.fill('#note', 'typed edit');
+        await page.clock.fastForward(5 * MINUTE + 1000);
+        assert.equal(await page.evaluate(() => heldResult), true);
+        await page.click('.adp-held-renew');
+        await resolvePost(page, 0, { success: true, grantToken: 'OLD', expiresOnUtc: await expiresIn(page, -1) });
+        assert.equal(await page.evaluate(() => document.getElementById('content')), null, 'an expired grant does not put the plain text back');
+        assert.equal(await page.evaluate(() => document.querySelectorAll('.adp-held-content').length), 1, 'the placeholder stays');
+        assert.match(await warningText(page) || '', /has expired/, 'the expiry notice offers verification again');
+        assert.equal(await page.evaluate(() => resgridAdpReveal.hasLiveGrant()), false);
+        await page.click('.adp-held-renew');
+        await resolvePost(page, 1, { success: true, grantToken: 'N2', expiresOnUtc: await expiresIn(page, 15) });
+        assert.equal(await page.inputValue('#note'), 'typed edit', 'a live grant brings the draft back');
+        assert.equal(await field(page, '__ResgridProtectedGrant'), 'N2');
+        await page.close();
+
+        // ---- PR #600 (CR173): an open modal inside held content is closed before it leaves, so its backdrop cannot cover the page ----
+        page = await browser.newPage();
+        await harness(page, `<div id="content"><form id="f"><input id="note" name="Note" value="server text"></form>`
+            + `<div class="modal in" id="m"><form id="mf"><input id="mi" name="Qty" value="3"></form></div></div>`, serverOptions());
+        await holdHook(page);
+        await page.fill('#mi', '7');
+        await page.clock.fastForward(5 * MINUTE + 1000);
+        assert.equal(await page.evaluate(() => heldResult), true, 'typed modal input keeps the page');
+        assert.deepEqual(await page.evaluate(() => modalCalls), ['hide'], 'the open modal is closed before the content is detached');
+        await page.click('.adp-held-renew');
+        await resolvePost(page, 0, { success: true, grantToken: 'M1', expiresOnUtc: await expiresIn(page, 15) });
+        assert.equal(await page.inputValue('#mi'), '7', 'the modal keeps what was typed');
+        await page.close();
+
         // ---- Reveal-only page: values conceal at expiry, warning offered before, hidden after ----
         page = await browser.newPage();
         await harness(page, `<input id="notes" data-adp-field="calls.notes:1" value="REDACTED">`, {});

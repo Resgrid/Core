@@ -1,0 +1,1033 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>Callbacks</value>
+  </data>
+  <data name="TabOverview" xml:space="preserve">
+    <value>Overview</value>
+  </data>
+  <data name="TabMyOffers" xml:space="preserve">
+    <value>My offers</value>
+  </data>
+  <data name="TabMetrics" xml:space="preserve">
+    <value>Metrics</value>
+  </data>
+  <data name="TabDelivery" xml:space="preserve">
+    <value>Delivery settings</value>
+  </data>
+  <data name="IndexSubtitle" xml:space="preserve">
+    <value>Open seats and the callbacks that fill them.</value>
+  </data>
+  <data name="TileOpen" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="TileOffering" xml:space="preserve">
+    <value>Offering</value>
+  </data>
+  <data name="TileFilled30" xml:space="preserve">
+    <value>Filled (30 days)</value>
+  </data>
+  <data name="TileUnfilled30" xml:space="preserve">
+    <value>Unfilled (30 days)</value>
+  </data>
+  <data name="VacanciesHeader" xml:space="preserve">
+    <value>Vacancies</value>
+  </data>
+  <data name="NewVacancy" xml:space="preserve">
+    <value>New vacancy</value>
+  </data>
+  <data name="VerifyChain" xml:space="preserve">
+    <value>Check offer log</value>
+  </data>
+  <data name="AllStatuses" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="AnyOption" xml:space="preserve">
+    <value>Any</value>
+  </data>
+  <data name="Label.Group" xml:space="preserve">
+    <value>Group</value>
+  </data>
+  <data name="Label.Cause" xml:space="preserve">
+    <value>Cause</value>
+  </data>
+  <data name="FilterApply" xml:space="preserve">
+    <value>Filter</value>
+  </data>
+  <data name="FilterClear" xml:space="preserve">
+    <value>Clear</value>
+  </data>
+  <data name="NoVacancies" xml:space="preserve">
+    <value>No vacancies match.</value>
+  </data>
+  <data name="Col.When" xml:space="preserve">
+    <value>When</value>
+  </data>
+  <data name="Col.Shift" xml:space="preserve">
+    <value>Shift</value>
+  </data>
+  <data name="Col.Seat" xml:space="preserve">
+    <value>Seat</value>
+  </data>
+  <data name="Col.Cause" xml:space="preserve">
+    <value>Cause</value>
+  </data>
+  <data name="Col.Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Col.Replaces" xml:space="preserve">
+    <value>Replaces</value>
+  </data>
+  <data name="Col.FilledBy" xml:space="preserve">
+    <value>Filled by</value>
+  </data>
+  <data name="ViewDetails" xml:space="preserve">
+    <value>View</value>
+  </data>
+  <data name="NewTitle" xml:space="preserve">
+    <value>New vacancy</value>
+  </data>
+  <data name="NewSubtitle" xml:space="preserve">
+    <value>Open a seat by hand: a shift day, or a window of your own.</value>
+  </data>
+  <data name="ShiftDayHeader" xml:space="preserve">
+    <value>Shift day</value>
+  </data>
+  <data name="Label.ShiftDay" xml:space="preserve">
+    <value>Shift day (next 14 days)</value>
+  </data>
+  <data name="NoShiftDay" xml:space="preserve">
+    <value>No shift day (enter a window)</value>
+  </data>
+  <data name="UseShiftDay" xml:space="preserve">
+    <value>Use this shift day</value>
+  </data>
+  <data name="NoShiftDays" xml:space="preserve">
+    <value>No shift days in the next 14 days. Enter a window below.</value>
+  </data>
+  <data name="SeatHeader" xml:space="preserve">
+    <value>Seat</value>
+  </data>
+  <data name="Label.Position" xml:space="preserve">
+    <value>Position</value>
+  </data>
+  <data name="AnyPosition" xml:space="preserve">
+    <value>Any position</value>
+  </data>
+  <data name="PartialWindowHelp" xml:space="preserve">
+    <value>Leave the times empty for the whole shift day, or enter part of it.</value>
+  </data>
+  <data name="WindowHelp" xml:space="preserve">
+    <value>Enter when the seat starts and ends (department time).</value>
+  </data>
+  <data name="Label.Starts" xml:space="preserve">
+    <value>Starts</value>
+  </data>
+  <data name="Label.Ends" xml:space="preserve">
+    <value>Ends</value>
+  </data>
+  <data name="Label.Date" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="Label.Time" xml:space="preserve">
+    <value>Time</value>
+  </data>
+  <data name="Label.Role" xml:space="preserve">
+    <value>Role</value>
+  </data>
+  <data name="AnyRole" xml:space="preserve">
+    <value>Any role</value>
+  </data>
+  <data name="NoGroup" xml:space="preserve">
+    <value>No group</value>
+  </data>
+  <data name="Label.Replaces" xml:space="preserve">
+    <value>Replaces member</value>
+  </data>
+  <data name="NoOne" xml:space="preserve">
+    <value>No one</value>
+  </data>
+  <data name="OpenVacancy" xml:space="preserve">
+    <value>Open vacancy</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="DetailsTitle" xml:space="preserve">
+    <value>Vacancy</value>
+  </data>
+  <data name="StartCampaign" xml:space="preserve">
+    <value>Start callback</value>
+  </data>
+  <data name="StopCampaign" xml:space="preserve">
+    <value>Stop callback</value>
+  </data>
+  <data name="FillByHand" xml:space="preserve">
+    <value>Fill by hand</value>
+  </data>
+  <data name="CancelVacancy" xml:space="preserve">
+    <value>Cancel vacancy</value>
+  </data>
+  <data name="Col.Reason" xml:space="preserve">
+    <value>Reason</value>
+  </data>
+  <data name="Col.Created" xml:space="preserve">
+    <value>Opened</value>
+  </data>
+  <data name="Col.UnfilledAlert" xml:space="preserve">
+    <value>Unfilled alert sent</value>
+  </data>
+  <data name="CampaignsHeader" xml:space="preserve">
+    <value>Callbacks</value>
+  </data>
+  <data name="NoCampaigns" xml:space="preserve">
+    <value>No callback has been started.</value>
+  </data>
+  <data name="Col.Channels" xml:space="preserve">
+    <value>Channels</value>
+  </data>
+  <data name="Col.Waves" xml:space="preserve">
+    <value>Waves</value>
+  </data>
+  <data name="Col.Started" xml:space="preserve">
+    <value>Started</value>
+  </data>
+  <data name="Col.Ended" xml:space="preserve">
+    <value>Ended</value>
+  </data>
+  <data name="Est.Push" xml:space="preserve">
+    <value>Push notifications</value>
+  </data>
+  <data name="Est.Sms" xml:space="preserve">
+    <value>Text messages (SMS)</value>
+  </data>
+  <data name="Est.Voice" xml:space="preserve">
+    <value>Voice calls</value>
+  </data>
+  <data name="Est.Email" xml:space="preserve">
+    <value>Emails</value>
+  </data>
+  <data name="AnswerWindow" xml:space="preserve">
+    <value>{0} min to answer</value>
+  </data>
+  <data name="QuietHoursRespected" xml:space="preserve">
+    <value>quiet hours respected</value>
+  </data>
+  <data name="NextWave" xml:space="preserve">
+    <value>Next wave {0}</value>
+  </data>
+  <data name="CapValue" xml:space="preserve">
+    <value>Cap: {0}</value>
+  </data>
+  <data name="OffersHeader" xml:space="preserve">
+    <value>Offers</value>
+  </data>
+  <data name="NoOffers" xml:space="preserve">
+    <value>No offers yet.</value>
+  </data>
+  <data name="Col.Order" xml:space="preserve">
+    <value>Order</value>
+  </data>
+  <data name="WaveNumber" xml:space="preserve">
+    <value>Wave {0}</value>
+  </data>
+  <data name="Col.Member" xml:space="preserve">
+    <value>Member</value>
+  </data>
+  <data name="Col.Sent" xml:space="preserve">
+    <value>Sent</value>
+  </data>
+  <data name="Col.Expires" xml:space="preserve">
+    <value>Expires</value>
+  </data>
+  <data name="Col.Answered" xml:space="preserve">
+    <value>Answered</value>
+  </data>
+  <data name="LogHeader" xml:space="preserve">
+    <value>Offer log</value>
+  </data>
+  <data name="ExportLog" xml:space="preserve">
+    <value>Export CSV</value>
+  </data>
+  <data name="LogHelp" xml:space="preserve">
+    <value>Read-only. Each entry's hash covers its content and the hash of the entry before it.</value>
+  </data>
+  <data name="ChainBrokenStatus" xml:space="preserve">
+    <value>The offer log failed its integrity check (last good entry {0}).</value>
+  </data>
+  <data name="ChainIntactStatus" xml:space="preserve">
+    <value>The offer log was verified through entry {0} on {1}.</value>
+  </data>
+  <data name="ChainNotVerified" xml:space="preserve">
+    <value>The offer log has not been verified yet.</value>
+  </data>
+  <data name="TamperedRows" xml:space="preserve">
+    <value>{0} entries of this vacancy's log no longer match their hash.</value>
+  </data>
+  <data name="NoLog" xml:space="preserve">
+    <value>No log entries.</value>
+  </data>
+  <data name="Col.Sequence" xml:space="preserve">
+    <value>Entry</value>
+  </data>
+  <data name="Col.Time" xml:space="preserve">
+    <value>Time</value>
+  </data>
+  <data name="Col.Action" xml:space="preserve">
+    <value>Action</value>
+  </data>
+  <data name="Col.Channel" xml:space="preserve">
+    <value>Channel</value>
+  </data>
+  <data name="Col.Wave" xml:space="preserve">
+    <value>Wave</value>
+  </data>
+  <data name="Col.Actor" xml:space="preserve">
+    <value>By</value>
+  </data>
+  <data name="Col.Hash" xml:space="preserve">
+    <value>Entry hash</value>
+  </data>
+  <data name="TamperedLabel" xml:space="preserve">
+    <value>Altered</value>
+  </data>
+  <data name="StartTitle" xml:space="preserve">
+    <value>Start a callback</value>
+  </data>
+  <data name="OptionsHeader" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="Label.Channels" xml:space="preserve">
+    <value>Channels</value>
+  </data>
+  <data name="Field.WaveSize" xml:space="preserve">
+    <value>Members per wave (0 = everyone at once)</value>
+  </data>
+  <data name="Field.WaveMinutes" xml:space="preserve">
+    <value>Minutes between waves</value>
+  </data>
+  <data name="Field.OfferMinutes" xml:space="preserve">
+    <value>Minutes to answer an offer</value>
+  </data>
+  <data name="Field.RespectQuietHours" xml:space="preserve">
+    <value>Skip text messages and voice calls during quiet hours</value>
+  </data>
+  <data name="RefreshPreview" xml:space="preserve">
+    <value>Update preview</value>
+  </data>
+  <data name="TileCandidates" xml:space="preserve">
+    <value>Members offered</value>
+  </data>
+  <data name="TileWaves" xml:space="preserve">
+    <value>Waves</value>
+  </data>
+  <data name="TileSkipped" xml:space="preserve">
+    <value>Skipped</value>
+  </data>
+  <data name="TileFirstWave" xml:space="preserve">
+    <value>First wave</value>
+  </data>
+  <data name="LastWave" xml:space="preserve">
+    <value>Last wave {0}</value>
+  </data>
+  <data name="EstimatesHeader" xml:space="preserve">
+    <value>Messages (estimate)</value>
+  </data>
+  <data name="EstimateHelp" xml:space="preserve">
+    <value>Counts if every member listed is offered. The callback stops at the first accept.</value>
+  </data>
+  <data name="Col.Estimate" xml:space="preserve">
+    <value>Estimate</value>
+  </data>
+  <data name="Col.CampaignCap" xml:space="preserve">
+    <value>Callback cap</value>
+  </data>
+  <data name="Col.MonthLeft" xml:space="preserve">
+    <value>Left this month</value>
+  </data>
+  <data name="NoCap" xml:space="preserve">
+    <value>No cap</value>
+  </data>
+  <data name="SmsCappedWarning" xml:space="preserve">
+    <value>The text message estimate passes a cap: later text messages fall back to push and email.</value>
+  </data>
+  <data name="VoiceCappedWarning" xml:space="preserve">
+    <value>The voice call estimate passes a cap: later calls fall back to push and email.</value>
+  </data>
+  <data name="QuietNowWarning" xml:space="preserve">
+    <value>It is quiet hours now: offers go by push and email only. A member who can only be reached by text or call gets the offer when quiet hours end.</value>
+  </data>
+  <data name="CandidatesHeader" xml:space="preserve">
+    <value>Offer order</value>
+  </data>
+  <data name="NoCandidatesText" xml:space="preserve">
+    <value>No member can be offered this seat.</value>
+  </data>
+  <data name="Col.Notes" xml:space="preserve">
+    <value>Notes</value>
+  </data>
+  <data name="AvailableBadge" xml:space="preserve">
+    <value>Said available</value>
+  </data>
+  <data name="InGroupBadge" xml:space="preserve">
+    <value>In the group</value>
+  </data>
+  <data name="LaborWarningBadge" xml:space="preserve">
+    <value>Labor rule warning</value>
+  </data>
+  <data name="SkippedHeader" xml:space="preserve">
+    <value>Skipped</value>
+  </data>
+  <data name="NoSkipped" xml:space="preserve">
+    <value>No one was skipped.</value>
+  </data>
+  <data name="Col.SkipReason" xml:space="preserve">
+    <value>Why</value>
+  </data>
+  <data name="StartButton" xml:space="preserve">
+    <value>Start callback</value>
+  </data>
+  <data name="StopTitle" xml:space="preserve">
+    <value>Stop callback</value>
+  </data>
+  <data name="StopPrompt" xml:space="preserve">
+    <value>Stop the running callback? Open offers are withdrawn and the vacancy stays open.</value>
+  </data>
+  <data name="CancelTitle" xml:space="preserve">
+    <value>Cancel vacancy</value>
+  </data>
+  <data name="CancelPrompt" xml:space="preserve">
+    <value>Cancel this vacancy? A running callback stops and open offers are withdrawn.</value>
+  </data>
+  <data name="ChooseReason" xml:space="preserve">
+    <value>Choose a reason</value>
+  </data>
+  <data name="FillTitle" xml:space="preserve">
+    <value>Fill by hand</value>
+  </data>
+  <data name="FillHelp" xml:space="preserve">
+    <value>Put a member on this seat. Labor rules are checked before the member is assigned.</value>
+  </data>
+  <data name="ChooseMember" xml:space="preserve">
+    <value>Choose a member</value>
+  </data>
+  <data name="FillButton" xml:space="preserve">
+    <value>Fill vacancy</value>
+  </data>
+  <data name="MyOffersTitle" xml:space="preserve">
+    <value>My offers</value>
+  </data>
+  <data name="MyOffersSubtitle" xml:space="preserve">
+    <value>Open shifts offered to you. The first member to accept gets the seat.</value>
+  </data>
+  <data name="NoOffersForMe" xml:space="preserve">
+    <value>You have no open offers.</value>
+  </data>
+  <data name="Col.AnswerBy" xml:space="preserve">
+    <value>Answer by</value>
+  </data>
+  <data name="Accept" xml:space="preserve">
+    <value>Accept</value>
+  </data>
+  <data name="Decline" xml:space="preserve">
+    <value>Decline</value>
+  </data>
+  <data name="DeliveryTitle" xml:space="preserve">
+    <value>Delivery settings</value>
+  </data>
+  <data name="DeliverySubtitle" xml:space="preserve">
+    <value>How callback offers reach members, and the caps on text messages and voice calls.</value>
+  </data>
+  <data name="UsageSms" xml:space="preserve">
+    <value>Text messages this month</value>
+  </data>
+  <data name="UsageVoice" xml:space="preserve">
+    <value>Voice calls this month</value>
+  </data>
+  <data name="LeftThisMonth" xml:space="preserve">
+    <value>{0} left</value>
+  </data>
+  <data name="Section.QuietHours" xml:space="preserve">
+    <value>Quiet hours</value>
+  </data>
+  <data name="QuietNowYes" xml:space="preserve">
+    <value>In effect now</value>
+  </data>
+  <data name="QuietNowNo" xml:space="preserve">
+    <value>Not now</value>
+  </data>
+  <data name="Section.Channels" xml:space="preserve">
+    <value>Channels</value>
+  </data>
+  <data name="Field.DefaultChannels" xml:space="preserve">
+    <value>Default channels</value>
+  </data>
+  <data name="DefaultChannelsHelp" xml:space="preserve">
+    <value>Push notifications are always used.</value>
+  </data>
+  <data name="Field.AllowSms" xml:space="preserve">
+    <value>Allow text messages (SMS)</value>
+  </data>
+  <data name="Field.AllowVoice" xml:space="preserve">
+    <value>Allow voice calls</value>
+  </data>
+  <data name="Section.Waves" xml:space="preserve">
+    <value>Waves</value>
+  </data>
+  <data name="Field.QuietHoursEnabled" xml:space="preserve">
+    <value>Use quiet hours</value>
+  </data>
+  <data name="Field.QuietStartMinute" xml:space="preserve">
+    <value>Quiet hours start</value>
+  </data>
+  <data name="Field.QuietEndMinute" xml:space="preserve">
+    <value>Quiet hours end</value>
+  </data>
+  <data name="QuietHoursHelp" xml:space="preserve">
+    <value>Department time. During quiet hours an offer goes by push and email only, without its text message or call; a member who can only be reached by text or call gets the offer when quiet hours end.</value>
+  </data>
+  <data name="Section.Caps" xml:space="preserve">
+    <value>Caps</value>
+  </data>
+  <data name="CapsHelp" xml:space="preserve">
+    <value>Counts, not money: 0 means no cap. Past a cap, offers fall back to push and email.</value>
+  </data>
+  <data name="Field.CampaignSmsCap" xml:space="preserve">
+    <value>Text messages per callback</value>
+  </data>
+  <data name="Field.CampaignVoiceCap" xml:space="preserve">
+    <value>Voice calls per callback</value>
+  </data>
+  <data name="Field.MonthlySmsCap" xml:space="preserve">
+    <value>Text messages per month</value>
+  </data>
+  <data name="Field.MonthlyVoiceCap" xml:space="preserve">
+    <value>Voice calls per month</value>
+  </data>
+  <data name="Section.Automatic" xml:space="preserve">
+    <value>Automatic vacancies</value>
+  </data>
+  <data name="Field.OpenFromTimeOff" xml:space="preserve">
+    <value>Open a vacancy when time off is approved</value>
+  </data>
+  <data name="Field.OpenFromAnalyzer" xml:space="preserve">
+    <value>Open a vacancy from staffing alerts</value>
+  </data>
+  <data name="Field.BackfillDeployments" xml:space="preserve">
+    <value>Open backfill vacancies for deployed members</value>
+  </data>
+  <data name="Field.UnfilledAlertHours" xml:space="preserve">
+    <value>Alert managers this many hours before an unfilled seat starts</value>
+  </data>
+  <data name="MetricsTitle" xml:space="preserve">
+    <value>Callback metrics</value>
+  </data>
+  <data name="MetricsSubtitle" xml:space="preserve">
+    <value>Vacancies opened in the last {0} days.</value>
+  </data>
+  <data name="Last30Days" xml:space="preserve">
+    <value>Last 30 days</value>
+  </data>
+  <data name="Last90Days" xml:space="preserve">
+    <value>Last 90 days</value>
+  </data>
+  <data name="Metric.FillRate" xml:space="preserve">
+    <value>Fill rate</value>
+  </data>
+  <data name="Metric.AverageToFill" xml:space="preserve">
+    <value>Average time to fill</value>
+  </data>
+  <data name="Metric.MedianToFill" xml:space="preserve">
+    <value>Median time to fill</value>
+  </data>
+  <data name="Metric.OffersPerFill" xml:space="preserve">
+    <value>Offers per fill</value>
+  </data>
+  <data name="Metric.Opened" xml:space="preserve">
+    <value>Opened</value>
+  </data>
+  <data name="Metric.Filled" xml:space="preserve">
+    <value>Filled</value>
+  </data>
+  <data name="Metric.FilledByOffer" xml:space="preserve">
+    <value>by offer</value>
+  </data>
+  <data name="Metric.FilledManually" xml:space="preserve">
+    <value>by hand</value>
+  </data>
+  <data name="Metric.Expired" xml:space="preserve">
+    <value>Expired unfilled</value>
+  </data>
+  <data name="Metric.Cancelled" xml:space="preserve">
+    <value>Cancelled</value>
+  </data>
+  <data name="Metric.StillOpen" xml:space="preserve">
+    <value>Still open</value>
+  </data>
+  <data name="Metric.OffersSent" xml:space="preserve">
+    <value>Offers sent</value>
+  </data>
+  <data name="Metric.Accepted" xml:space="preserve">
+    <value>Accepted</value>
+  </data>
+  <data name="Metric.Declined" xml:space="preserve">
+    <value>Declined</value>
+  </data>
+  <data name="Metric.NoAnswer" xml:space="preserve">
+    <value>No answer</value>
+  </data>
+  <data name="AnswersByChannelHeader" xml:space="preserve">
+    <value>Answers by channel</value>
+  </data>
+  <data name="NoAnswers" xml:space="preserve">
+    <value>No answers yet.</value>
+  </data>
+  <data name="NotApplicable" xml:space="preserve">
+    <value>No data</value>
+  </data>
+  <data name="HoursValue" xml:space="preserve">
+    <value>{0} hours</value>
+  </data>
+  <data name="UnknownMember" xml:space="preserve">
+    <value>Unknown member</value>
+  </data>
+  <data name="NoShift" xml:space="preserve">
+    <value>No shift</value>
+  </data>
+  <data name="AnySeat" xml:space="preserve">
+    <value>Any seat</value>
+  </data>
+  <data name="StartInvalid" xml:space="preserve">
+    <value>Enter a valid start date and time.</value>
+  </data>
+  <data name="EndInvalid" xml:space="preserve">
+    <value>Enter a valid end date and time.</value>
+  </data>
+  <data name="VacancyOpened" xml:space="preserve">
+    <value>Vacancy opened.</value>
+  </data>
+  <data name="WaveProgress" xml:space="preserve">
+    <value>Wave {0} · {1} per wave · every {2} min</value>
+  </data>
+  <data name="WaveSizeAll" xml:space="preserve">
+    <value>all</value>
+  </data>
+  <data name="WavePosition" xml:space="preserve">
+    <value>Wave {0}, #{1}</value>
+  </data>
+  <data name="SystemActor" xml:space="preserve">
+    <value>Automatic</value>
+  </data>
+  <data name="ChainBrokenAt" xml:space="preserve">
+    <value>The offer log failed its integrity check at entry {0}.</value>
+  </data>
+  <data name="ChainIntact" xml:space="preserve">
+    <value>The offer log is intact ({0} entries checked).</value>
+  </data>
+  <data name="CampaignStarted" xml:space="preserve">
+    <value>Callback started.</value>
+  </data>
+  <data name="CampaignStopped" xml:space="preserve">
+    <value>Callback stopped.</value>
+  </data>
+  <data name="VacancyCancelled" xml:space="preserve">
+    <value>Vacancy cancelled.</value>
+  </data>
+  <data name="VacancyFilled" xml:space="preserve">
+    <value>Vacancy filled by {0}.</value>
+  </data>
+  <data name="QuietHoursInvalid" xml:space="preserve">
+    <value>Enter quiet hours as HH:mm.</value>
+  </data>
+  <data name="DeliverySaved" xml:space="preserve">
+    <value>Delivery settings saved.</value>
+  </data>
+  <data name="Status.Open" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="Status.Offering" xml:space="preserve">
+    <value>Offering</value>
+  </data>
+  <data name="Status.Filled" xml:space="preserve">
+    <value>Filled</value>
+  </data>
+  <data name="Status.Cancelled" xml:space="preserve">
+    <value>Cancelled</value>
+  </data>
+  <data name="Status.Expired" xml:space="preserve">
+    <value>Expired</value>
+  </data>
+  <data name="Cause.Absence" xml:space="preserve">
+    <value>Member absence</value>
+  </data>
+  <data name="Cause.Understaffed" xml:space="preserve">
+    <value>Understaffed</value>
+  </data>
+  <data name="Cause.Deployment" xml:space="preserve">
+    <value>Deployment</value>
+  </data>
+  <data name="Cause.Upstaff" xml:space="preserve">
+    <value>Extra staffing</value>
+  </data>
+  <data name="Cause.Event" xml:space="preserve">
+    <value>Event</value>
+  </data>
+  <data name="Source.Manual" xml:space="preserve">
+    <value>By hand</value>
+  </data>
+  <data name="Source.Analyzer" xml:space="preserve">
+    <value>Staffing alert</value>
+  </data>
+  <data name="Source.TimeOff" xml:space="preserve">
+    <value>Time off</value>
+  </data>
+  <data name="Source.Deployment" xml:space="preserve">
+    <value>Deployment backfill</value>
+  </data>
+  <data name="FillMethod.Offer" xml:space="preserve">
+    <value>via offer</value>
+  </data>
+  <data name="FillMethod.Manual" xml:space="preserve">
+    <value>by hand</value>
+  </data>
+  <data name="FillMethod.ForcedHire" xml:space="preserve">
+    <value>forced hire</value>
+  </data>
+  <data name="Reason.None" xml:space="preserve">
+    <value>No reason given</value>
+  </data>
+  <data name="Reason.NoLongerNeeded" xml:space="preserve">
+    <value>No longer needed</value>
+  </data>
+  <data name="Reason.CoveredAnotherWay" xml:space="preserve">
+    <value>Covered another way</value>
+  </data>
+  <data name="Reason.CreatedInError" xml:space="preserve">
+    <value>Created in error</value>
+  </data>
+  <data name="Reason.MemberReturned" xml:space="preserve">
+    <value>Member returned</value>
+  </data>
+  <data name="Reason.ShiftChanged" xml:space="preserve">
+    <value>Shift changed</value>
+  </data>
+  <data name="Reason.SupervisorAssigned" xml:space="preserve">
+    <value>Assigned by a supervisor</value>
+  </data>
+  <data name="Reason.Other" xml:space="preserve">
+    <value>Other</value>
+  </data>
+  <data name="Skip.None" xml:space="preserve">
+    <value>Not skipped</value>
+  </data>
+  <data name="Skip.NotQualified" xml:space="preserve">
+    <value>Not qualified for the seat</value>
+  </data>
+  <data name="Skip.NotRested" xml:space="preserve">
+    <value>Not enough rest</value>
+  </data>
+  <data name="Skip.OnLeave" xml:space="preserve">
+    <value>On leave</value>
+  </data>
+  <data name="Skip.Conflict" xml:space="preserve">
+    <value>Already rostered</value>
+  </data>
+  <data name="Skip.Excluded" xml:space="preserve">
+    <value>Excluded</value>
+  </data>
+  <data name="Skip.Unavailable" xml:space="preserve">
+    <value>Said unavailable</value>
+  </data>
+  <data name="Skip.NoChannel" xml:space="preserve">
+    <value>Cannot be reached</value>
+  </data>
+  <data name="OfferStatus.Queued" xml:space="preserve">
+    <value>Waiting</value>
+  </data>
+  <data name="OfferStatus.Sent" xml:space="preserve">
+    <value>Sent</value>
+  </data>
+  <data name="OfferStatus.Accepted" xml:space="preserve">
+    <value>Accepted</value>
+  </data>
+  <data name="OfferStatus.Declined" xml:space="preserve">
+    <value>Declined</value>
+  </data>
+  <data name="OfferStatus.NoAnswer" xml:space="preserve">
+    <value>No answer</value>
+  </data>
+  <data name="OfferStatus.Bounced" xml:space="preserve">
+    <value>Not delivered</value>
+  </data>
+  <data name="OfferStatus.Skipped" xml:space="preserve">
+    <value>Skipped</value>
+  </data>
+  <data name="OfferStatus.Withdrawn" xml:space="preserve">
+    <value>Withdrawn</value>
+  </data>
+  <data name="OfferStatus.TooLate" xml:space="preserve">
+    <value>Too late</value>
+  </data>
+  <data name="Action.VacancyOpened" xml:space="preserve">
+    <value>Vacancy opened</value>
+  </data>
+  <data name="Action.CampaignStarted" xml:space="preserve">
+    <value>Callback started</value>
+  </data>
+  <data name="Action.Offered" xml:space="preserve">
+    <value>Offer sent</value>
+  </data>
+  <data name="Action.Skipped" xml:space="preserve">
+    <value>Skipped</value>
+  </data>
+  <data name="Action.Accepted" xml:space="preserve">
+    <value>Accepted</value>
+  </data>
+  <data name="Action.Declined" xml:space="preserve">
+    <value>Declined</value>
+  </data>
+  <data name="Action.NoAnswer" xml:space="preserve">
+    <value>No answer</value>
+  </data>
+  <data name="Action.Bounced" xml:space="preserve">
+    <value>Not delivered</value>
+  </data>
+  <data name="Action.TooLate" xml:space="preserve">
+    <value>Answered too late</value>
+  </data>
+  <data name="Action.Withdrawn" xml:space="preserve">
+    <value>Offer withdrawn</value>
+  </data>
+  <data name="Action.Filled" xml:space="preserve">
+    <value>Filled</value>
+  </data>
+  <data name="Action.FilledManually" xml:space="preserve">
+    <value>Filled by hand</value>
+  </data>
+  <data name="Action.CampaignStopped" xml:space="preserve">
+    <value>Callback stopped</value>
+  </data>
+  <data name="Action.CampaignEnded" xml:space="preserve">
+    <value>Callback ended</value>
+  </data>
+  <data name="Action.VacancyCancelled" xml:space="preserve">
+    <value>Vacancy cancelled</value>
+  </data>
+  <data name="Action.VacancyExpired" xml:space="preserve">
+    <value>Vacancy expired</value>
+  </data>
+  <data name="Action.Correction" xml:space="preserve">
+    <value>Correction entry</value>
+  </data>
+  <data name="CampaignStatus.Running" xml:space="preserve">
+    <value>Running</value>
+  </data>
+  <data name="CampaignStatus.Filled" xml:space="preserve">
+    <value>Filled</value>
+  </data>
+  <data name="CampaignStatus.Stopped" xml:space="preserve">
+    <value>Stopped</value>
+  </data>
+  <data name="CampaignStatus.Exhausted" xml:space="preserve">
+    <value>No one left to offer</value>
+  </data>
+  <data name="CampaignStatus.CapReached" xml:space="preserve">
+    <value>Cap reached</value>
+  </data>
+  <data name="CampaignStatus.Expired" xml:space="preserve">
+    <value>Expired</value>
+  </data>
+  <data name="Channel.None" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="Channel.Push" xml:space="preserve">
+    <value>Push notification</value>
+  </data>
+  <data name="Channel.Sms" xml:space="preserve">
+    <value>Text message (SMS)</value>
+  </data>
+  <data name="Channel.Voice" xml:space="preserve">
+    <value>Voice call</value>
+  </data>
+  <data name="Channel.Email" xml:space="preserve">
+    <value>Email message</value>
+  </data>
+  <data name="Response.Push" xml:space="preserve">
+    <value>Push notification</value>
+  </data>
+  <data name="Response.Sms" xml:space="preserve">
+    <value>Text message reply</value>
+  </data>
+  <data name="Response.Voice" xml:space="preserve">
+    <value>Voice call</value>
+  </data>
+  <data name="Response.Web" xml:space="preserve">
+    <value>Web page</value>
+  </data>
+  <data name="Response.Omni" xml:space="preserve">
+    <value>Omni app</value>
+  </data>
+  <data name="Response.Api" xml:space="preserve">
+    <value>API integration</value>
+  </data>
+  <data name="Outcome.Filled" xml:space="preserve">
+    <value>You got the seat. It is now on your schedule.</value>
+  </data>
+  <data name="Outcome.Declined" xml:space="preserve">
+    <value>You declined the offer.</value>
+  </data>
+  <data name="Outcome.TooLate" xml:space="preserve">
+    <value>Someone else took the seat first.</value>
+  </data>
+  <data name="Outcome.Expired" xml:space="preserve">
+    <value>This offer has ended.</value>
+  </data>
+  <data name="Outcome.AlreadyAnswered" xml:space="preserve">
+    <value>You already answered this offer.</value>
+  </data>
+  <data name="Outcome.NotFound" xml:space="preserve">
+    <value>This offer was not found.</value>
+  </data>
+  <data name="Outcome.Blocked" xml:space="preserve">
+    <value>A labor rule stops you from taking this seat.</value>
+  </data>
+  <data name="Outcome.Conflict" xml:space="preserve">
+    <value>You are rostered or on leave during this seat.</value>
+  </data>
+  <data name="Error.None" xml:space="preserve">
+    <value>No error</value>
+  </data>
+  <data name="Error.Disabled" xml:space="preserve">
+    <value>Callbacks are not turned on for this department.</value>
+  </data>
+  <data name="Error.NotAllowed" xml:space="preserve">
+    <value>You are not allowed to do that.</value>
+  </data>
+  <data name="Error.NotFound" xml:space="preserve">
+    <value>The vacancy was not found.</value>
+  </data>
+  <data name="Error.InvalidWindow" xml:space="preserve">
+    <value>Choose a shift day or enter when the seat starts and ends (the end after the start).</value>
+  </data>
+  <data name="Error.InvalidSeat" xml:space="preserve">
+    <value>The position, role or group is not valid for this shift.</value>
+  </data>
+  <data name="Error.InvalidCause" xml:space="preserve">
+    <value>Choose a valid cause.</value>
+  </data>
+  <data name="Error.InvalidReason" xml:space="preserve">
+    <value>Choose a reason.</value>
+  </data>
+  <data name="Error.NotOpen" xml:space="preserve">
+    <value>The vacancy is no longer open.</value>
+  </data>
+  <data name="Error.CampaignRunning" xml:space="preserve">
+    <value>A callback is already running for this vacancy.</value>
+  </data>
+  <data name="Error.NoCampaign" xml:space="preserve">
+    <value>No callback is running for this vacancy.</value>
+  </data>
+  <data name="Error.NoCandidates" xml:space="preserve">
+    <value>No member can be offered this seat right now.</value>
+  </data>
+  <data name="Error.InvalidMember" xml:space="preserve">
+    <value>Choose an active member of the department.</value>
+  </data>
+  <data name="Error.Conflict" xml:space="preserve">
+    <value>The member is already rostered during this seat.</value>
+  </data>
+  <data name="Error.OnLeave" xml:space="preserve">
+    <value>The member is on leave during this seat.</value>
+  </data>
+  <data name="Error.LaborRuleReasonRequired" xml:space="preserve">
+    <value>A labor rule needs a reason before this member can be assigned.</value>
+  </data>
+  <data name="Error.LaborRuleBlocked" xml:space="preserve">
+    <value>A labor rule blocks this member from the seat.</value>
+  </data>
+  <data name="Error.RosterUnavailable" xml:space="preserve">
+    <value>The roster could not be read. Nothing was sent; try again.</value>
+  </data>
+  <data name="Error.AlreadyStarted" xml:space="preserve">
+    <value>The seat has already started.</value>
+  </data>
+  <data name="Notice.Unfilled.Title" xml:space="preserve">
+    <value>Vacancy still open</value>
+  </data>
+  <data name="Notice.Unfilled.Message" xml:space="preserve">
+    <value>{0} ({1} to {2}) is still not filled.</value>
+  </data>
+  <data name="Notice.Seat" xml:space="preserve">
+    <value>A seat</value>
+  </data>
+  <data name="Notice.ChainBroken.Title" xml:space="preserve">
+    <value>Offer log check failed</value>
+  </data>
+  <data name="Notice.ChainBroken.Message" xml:space="preserve">
+    <value>The callback offer log failed its integrity check at entry {0}. Review it under Shifts, Callbacks.</value>
+  </data>
+</root>

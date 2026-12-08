@@ -152,6 +152,26 @@ namespace Resgrid.Model.Roster
 			return ComputeUtcWindow(day.Day, shift ?? day.Shift, department);
 		}
 
+		/// <summary>
+		/// The day's department-local [start, end): its stored instants converted with the department's zone when it has a valid pair (a day that
+		/// had started when the shift's times were edited keeps the window it runs with), else the shift's current times
+		/// (<see cref="ShiftTimeWindow.GetWindow(DateTime, Shift)"/>). Without a department (none given, none on the shift) the shift's times are used.
+		/// </summary>
+		public static (DateTime Start, DateTime End) OccurrenceLocalWindow(ShiftDay day, Shift shift, Department department)
+		{
+			if (day == null)
+				throw new ArgumentNullException(nameof(day));
+
+			shift ??= day.Shift;
+			department ??= shift?.Department;
+
+			if (department != null && day.StartsOnUtc.HasValue && day.EndsOnUtc.HasValue && day.EndsOnUtc.Value > day.StartsOnUtc.Value)
+				return (DateTime.SpecifyKind(day.StartsOnUtc.Value, DateTimeKind.Utc).TimeConverter(department),
+					DateTime.SpecifyKind(day.EndsOnUtc.Value, DateTimeKind.Utc).TimeConverter(department));
+
+			return ShiftTimeWindow.GetWindow(day.Day, shift);
+		}
+
 		/// <summary>Writes the computed instants onto the day (used when a day is added and when future days are recomputed).</summary>
 		public static void Stamp(ShiftDay day, Shift shift, Department department)
 		{

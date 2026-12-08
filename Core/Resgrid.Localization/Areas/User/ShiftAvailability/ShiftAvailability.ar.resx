@@ -218,6 +218,14 @@
     <value>النهاية عند البداية أو قبلها تكون في اليوم التالي.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="ExtraDaysLabel" xml:space="preserve">
+    <value>أيام إضافية</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExtraDaysHelp" xml:space="preserve">
+    <value>أيام إضافية: الأيام الكاملة التي تستمر فيها النافذة بعد وقت الانتهاء (أسبوع كامل: البداية والنهاية نفسها، مع 6 أيام).</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="EffectiveFromLabel" xml:space="preserve">
     <value>ابتداءً من</value>
     <comment>machine-translated</comment>

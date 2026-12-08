@@ -60,5 +60,35 @@ namespace Resgrid.Tests.Dashboard.Widgets
 			signup.Url.Should().Be("/User/Shifts/ViewShift?shiftDayId=100");
 			data.TradeRequests.Should().ContainSingle().Which.Should().BeEquivalentTo(new { ShiftSignupTradeId = 7, RequesterName = "Grace Hopper" });
 		}
+
+		[Test]
+		public async Task A_signup_still_running_on_its_day_stored_window_stays_listed()
+		{
+			// Now is 08:00 PDT on 31 Oct. The shift's times (07:00-19:00) say the 30 Oct day is over, but that day kept the 24-hour window it
+			// started with, 19:00 PDT on 30 Oct (02:00 UTC on 31 Oct) to 19:00 PDT on 31 Oct (SF-18).
+			var shift = Shift(1);
+			shift.Days.Add(new ShiftDay
+			{
+				ShiftDayId = 99, ShiftId = 1, Day = Today.AddDays(-1), StartsOnUtc = new DateTime(2026, 10, 31, 2, 0, 0), EndsOnUtc = new DateTime(2026, 11, 1, 2, 0, 0)
+			});
+			var shifts = new Mock<IShiftsService>();
+			shifts.Setup(x => x.GetShiftSignupsForUserAsync(UserId)).ReturnsAsync(new List<ShiftSignup>
+			{
+				new ShiftSignup { ShiftSignupId = 1, ShiftId = 1, Shift = shift, ShiftDay = Today.AddDays(-1), UserId = UserId }
+			});
+			shifts.Setup(x => x.GetOpenTradeRequestsForUserAsync(UserId)).ReturnsAsync(new List<ShiftSignupTrade>());
+			var departments = new Mock<IDepartmentsService>();
+			departments.Setup(x => x.GetDepartmentByIdAsync(DepartmentId, It.IsAny<bool>())).ReturnsAsync(ShiftsTodayWidgetProviderTests.PacificDepartment());
+			departments.Setup(x => x.GetAllPersonnelNamesForDepartmentAsync(DepartmentId)).ReturnsAsync(new List<PersonName>());
+			var groups = new Mock<IDepartmentGroupsService>();
+			groups.Setup(x => x.GetAllGroupsForDepartmentAsync(DepartmentId)).ReturnsAsync(new List<DepartmentGroup>());
+			var provider = new ShiftsMineWidgetProvider(shifts.Object, departments.Object, groups.Object);
+
+			var data = (ShiftsMineWidgetData)await provider.GetDataAsync(For("shifts.mine"), CancellationToken.None);
+
+			var signup = data.Signups.Should().ContainSingle().Subject;
+			signup.StartUtc.Should().Be(new DateTime(2026, 10, 31, 2, 0, 0));
+			signup.EndUtc.Should().Be(new DateTime(2026, 11, 1, 2, 0, 0));
+		}
 	}
 }

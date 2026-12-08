@@ -96,7 +96,7 @@ namespace Resgrid.Tests.Web.User
 
 			_controller = new ShiftsController(_shifts.Object, _groups.Object, _departments.Object, _roles.Object, _events.Object,
 				_settings.Object, _authorization.Object, _workshifts.Object, _staffing.Object, _units.Object, strings.Object,
-				_dispatchers.Object, _dispatchAccess.Object, _presence.Object, _deskConfig.Object, deskStrings.Object)
+				_dispatchers.Object, _dispatchAccess.Object, _presence.Object, _deskConfig.Object, deskStrings.Object, Mock.Of<ILaborRulesService>())
 			{
 				ControllerContext = new ControllerContext { HttpContext = _http },
 				TempData = new TempDataDictionary(_http, Mock.Of<ITempDataProvider>())
@@ -697,6 +697,72 @@ namespace Resgrid.Tests.Web.User
 			var result = (await _controller.GetShiftDaysUserIsOn(60)).Should().BeOfType<JsonResult>().Subject;
 
 			((List<ShiftDayJson>)result.Value).Select(x => x.ShiftSignupId).Should().BeEquivalentTo(new[] { 1 });
+		}
+
+		[Test]
+		public async Task GetShiftDaysUserIsOn_offers_a_day_still_running_on_its_stored_window()
+		{
+			SetupTrade(60, DepartmentId, Me);
+			_departments.Setup(x => x.GetDepartmentByIdAsync(DepartmentId, It.IsAny<bool>())).ReturnsAsync(new Department { DepartmentId = DepartmentId, TimeZone = "UTC" });
+			var now = DateTime.UtcNow;
+			var yesterday = now.Date.AddDays(-1);
+			// The shift's times now say a day lasts one minute from midnight; yesterday's day kept a window that runs another hour (SF-18).
+			var shift = new Shift { ShiftId = 6, DepartmentId = DepartmentId, Name = "B", StartMinuteOfDay = 0, DurationMinutes = 1 };
+			_shifts.Setup(x => x.GetShiftSignupsForUserAsync(Me)).ReturnsAsync(new List<ShiftSignup>
+			{
+				new ShiftSignup { ShiftSignupId = 1, ShiftId = 6, UserId = Me, Shift = shift, ShiftDay = yesterday },
+				new ShiftSignup { ShiftSignupId = 2, ShiftId = 6, UserId = Me, Shift = shift, ShiftDay = yesterday.AddDays(-1) }
+			});
+			_shifts.Setup(x => x.GetShiftDayForSignupAsync(1)).ReturnsAsync(new ShiftDay
+			{
+				ShiftDayId = 80, ShiftId = 6, Day = yesterday, StartsOnUtc = now.AddHours(-20), EndsOnUtc = now.AddHours(1)
+			});
+			_shifts.Setup(x => x.GetShiftDayForSignupAsync(2)).ReturnsAsync(new ShiftDay { ShiftDayId = 81, ShiftId = 6, Day = yesterday.AddDays(-1) });
+
+			var result = (await _controller.GetShiftDaysUserIsOn(60)).Should().BeOfType<JsonResult>().Subject;
+
+			((List<ShiftDayJson>)result.Value).Select(x => x.ShiftSignupId).Should().BeEquivalentTo(new[] { 1 });
+		}
+
+		[Test]
+		public async Task EditShiftDetails_publishes_the_shift_with_its_saved_times()
+		{
+			var shift = SetupShift(5, DepartmentId, 10);
+			shift.AssignmentType = (int)ShiftAssignmentTypes.Signup;
+			_shifts.Setup(x => x.UpdateShiftAsync(shift, It.IsAny<CancellationToken>())).ReturnsAsync(shift);
+			var saved = new Shift
+			{
+				ShiftId = 5, DepartmentId = DepartmentId, Name = "A Shift", StartTime = "7:00 AM", EndTime = "7:00 PM", StartMinuteOfDay = 420, DurationMinutes = 720,
+				AssignmentType = shift.AssignmentType, Groups = shift.Groups, Personnel = new List<ShiftPerson>()
+			};
+			// The service saves the times on its own copy of the shift; the controller reads it back before publishing.
+			_shifts.Setup(x => x.ChangeShiftTimesAsync(5, 420, 720, false, It.IsAny<CancellationToken>()))
+				.Callback(() => _shifts.Setup(x => x.GetShiftByIdAsync(5)).ReturnsAsync(saved))
+				.ReturnsAsync(Resgrid.Model.Roster.ShiftTimeErrors.None);
+			ShiftUpdatedEvent published = null;
+			_events.Setup(x => x.SendMessage(It.IsAny<ShiftUpdatedEvent>())).Callback<ShiftUpdatedEvent>(e => published = e);
+			_events.Setup(x => x.SendMessage(It.IsAny<AuditEvent>()));
+
+			var model = new EditShiftView { Shift = new Shift { ShiftId = 5, Name = "A Shift", StartTime = "07:00", EndTime = "19:00" } };
+			(await _controller.EditShiftDetails(model, Form(new Dictionary<string, StringValues>()), CancellationToken.None)).Should().BeOfType<RedirectToActionResult>();
+
+			published.Should().NotBeNull();
+			published.Item.Should().BeSameAs(saved);
+			published.Item.StartMinuteOfDay.Should().Be(420);
+		}
+
+		[Test]
+		public void A_posted_length_too_large_for_minutes_is_refused_as_out_of_range_not_an_overflow()
+		{
+			var method = typeof(ShiftsController).GetMethod("LengthMinutes", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+			int? Minutes(decimal? hours) => (int?)method.Invoke(null, new object[] { hours });
+
+			Minutes(null).Should().BeNull();
+			Minutes(12.5m).Should().Be(750);
+			Minutes(decimal.MaxValue).Should().Be(-1);
+			Minutes(-2m).Should().Be(-1);
+			Resgrid.Model.Roster.ShiftTimes.TryNormalize("07:00", null, Minutes(decimal.MaxValue), out _, out _)
+				.Should().Be(Resgrid.Model.Roster.ShiftTimeErrors.DurationOutOfRange);
 		}
 
 		#endregion Trades

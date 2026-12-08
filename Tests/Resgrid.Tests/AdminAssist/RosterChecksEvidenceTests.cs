@@ -53,7 +53,8 @@ namespace Resgrid.Tests.AdminAssist
 			Assert.That(result["rosterConflictChecksOn"].Boolean, Is.True);
 			Assert.That(result["upcomingRosterCertificationGaps"].Number, Is.EqualTo(1), "pending sign-ups are not on duty");
 			Assert.That(result["upcomingRosterConflicts"].Number, Is.EqualTo(1), "a day already over is not upcoming");
-			roster.Verify(r => r.GetSchedulesForLocalDatesAsync(7, Now.Date, Now.Date.AddDays(7), null, RosterChecks.All, It.IsAny<CancellationToken>()), Times.Once);
+			roster.Verify(r => r.GetSchedulesForLocalDatesAsync(7, Now.Date, Now.Date.AddDays(6), null, RosterChecks.All | RosterChecks.Strict, It.IsAny<CancellationToken>()),
+				Times.Once, "seven local dates, and a check that cannot run fails the read");
 		}
 
 		[Test]

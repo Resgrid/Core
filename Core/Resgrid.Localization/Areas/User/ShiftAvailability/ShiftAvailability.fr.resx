@@ -218,6 +218,14 @@
     <value>Une fin à l'heure de début ou avant tombe le lendemain.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="ExtraDaysLabel" xml:space="preserve">
+    <value>Jours supplémentaires</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExtraDaysHelp" xml:space="preserve">
+    <value>Jours supplémentaires : les jours entiers pendant lesquels la plage se prolonge après l’heure de fin (une semaine complète : même début et même fin, plus 6 jours).</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="EffectiveFromLabel" xml:space="preserve">
     <value>À partir du</value>
     <comment>machine-translated</comment>

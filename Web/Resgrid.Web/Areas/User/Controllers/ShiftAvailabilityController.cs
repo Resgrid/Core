@@ -179,6 +179,16 @@ namespace Resgrid.Web.Areas.User.Controllers
 		public static int DurationBetween(int startMinute, int endMinute) =>
 			endMinute > startMinute ? endMinute - startMinute : endMinute + AvailabilityExpander.MinutesPerDay - startMinute;
 
+		/// <summary>The most whole days a weekly window can run past its end time (the 14-day limit: a same start and end is a day, plus 13).</summary>
+		public const int MaxExtraDays = MemberAvailability.MaxDurationMinutes / AvailabilityExpander.MinutesPerDay - 1;
+
+		/// <summary>The whole days a weekly window runs past the end time its start and length give (0 for a window of a day or less).</summary>
+		public static int ExtraDaysOf(int startMinute, int durationMinutes)
+		{
+			var end = (startMinute + durationMinutes) % AvailabilityExpander.MinutesPerDay;
+			return Math.Max(0, (durationMinutes - DurationBetween(startMinute, end)) / AvailabilityExpander.MinutesPerDay);
+		}
+
 		/// <summary>
 		/// The posted form as a window for the service, department-local text converted (one-off ends to UTC with the department's zone).
 		/// Unreadable text becomes a value the service refuses (start minute -1, missing instants); unreadable effective dates are reported here.
@@ -212,8 +222,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var startMinute = ParseMinute(input.StartTime);
 			var endMinute = ParseMinute(input.EndTime);
 			window.StartMinuteOfDay = startMinute ?? -1;
+			// The extra days keep a window longer than a day (36 hours, a whole week) as long as it was: the times alone give at most a day.
 			window.DurationMinutes = startMinute.HasValue && startMinute.Value >= 0 && endMinute.HasValue && endMinute.Value >= 0
-				? DurationBetween(startMinute.Value, endMinute.Value)
+				? DurationBetween(startMinute.Value, endMinute.Value) + Math.Max(0, input.ExtraDays) * AvailabilityExpander.MinutesPerDay
 				: (int?)null;
 
 			if (!string.IsNullOrWhiteSpace(input.EffectiveFrom))
@@ -253,6 +264,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				input.Days = AvailabilityExpander.DaysIn(row.DaysOfWeek).Select(d => (int)d).ToList();
 				input.StartTime = FormatMinute(row.StartMinuteOfDay ?? 0);
 				input.EndTime = FormatMinute((row.StartMinuteOfDay ?? 0) + (row.DurationMinutes ?? 0));
+				input.ExtraDays = ExtraDaysOf(row.StartMinuteOfDay ?? 0, row.DurationMinutes ?? 0);
 				input.EffectiveFrom = row.EffectiveFrom?.ToString(DateFormat, CultureInfo.InvariantCulture);
 				input.EffectiveTo = row.EffectiveTo?.ToString(DateFormat, CultureInfo.InvariantCulture);
 			}
@@ -435,7 +447,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var self = string.IsNullOrWhiteSpace(userId) || string.Equals(userId, UserId, StringComparison.OrdinalIgnoreCase);
 			var outcome = self
 				? await _availability.DeleteMyAvailabilityAsync(DepartmentId, id, UserId, cancellationToken)
-				: await _availability.DeleteMemberAvailabilityAsync(DepartmentId, id, UserId, cancellationToken);
+				: await _availability.DeleteMemberAvailabilityAsync(DepartmentId, id, UserId, userId, cancellationToken);
 			if (outcome.Succeeded)
 				Flash(L("WindowRemoved"));
 			else
@@ -653,7 +665,12 @@ namespace Resgrid.Web.Areas.User.Controllers
 		public static ShiftSegmentAdjustment BuildSegment(SegmentInput input, int departmentId, Department department)
 		{
 			input ??= new SegmentInput();
-			TrySlot(input.Slot, out var userId, out var groupId);
+			// An unreadable slot names no member (refused as not on the shift day), never the member with its group dropped.
+			if (!TrySlot(input.Slot, out var userId, out var groupId))
+			{
+				userId = null;
+				groupId = null;
+			}
 			var adjustment = new ShiftSegmentAdjustment
 			{
 				ShiftSegmentAdjustmentId = Math.Max(0, input.Id),
@@ -711,7 +728,6 @@ namespace Resgrid.Web.Areas.User.Controllers
 					SlotValue(m.UserId, m.GroupId) == model.Input.Slot))
 				.OrderBy(i => i.Text, StringComparer.CurrentCultureIgnoreCase).ToList();
 
-			var adjustable = new HashSet<string>(day.Members.Where(m => m.CanAdjust).Select(m => m.UserId), StringComparer.OrdinalIgnoreCase);
 			foreach (var a in day.Adjustments)
 			{
 				model.Rows.Add(new SegmentRow
@@ -724,7 +740,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 					From = FormatInstant(a.StartsOnUtc, department),
 					To = FormatInstant(a.EndsOnUtc, department),
 					Length = L("HoursFormat", Resgrid.Model.Roster.ShiftTimes.ElapsedHours(a.StartsOnUtc, a.EndsOnUtc).ToString("0.##", CultureInfo.CurrentCulture)),
-					CanDelete = adjustable.Contains(a.UserId) || _access.IsDepartmentAdmin
+					CanDelete = day.DeletableAdjustmentIds.Contains(a.ShiftSegmentAdjustmentId) || _access.IsDepartmentAdmin
 				});
 			}
 			return model;

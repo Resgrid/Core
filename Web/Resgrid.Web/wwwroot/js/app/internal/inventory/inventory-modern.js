@@ -2,6 +2,9 @@
     'use strict';
     const settings = JSON.parse(document.getElementById('inventory-settings').textContent);
     const message = document.getElementById('inventory-message');
+    // Held by reference: when the grant runs out the wrapper (and this form) leaves the DOM, where getElementById no longer finds it.
+    const pageForm = document.getElementById('inventory-page');
+    let refreshAfterRenewal = false;
     // A command posted from inside a modal reports back inside that modal; the page
     // level banner is only used for commands that live on the page itself.
     function notify(form, body, kind) {
@@ -41,9 +44,11 @@
             if (!response.ok) throw new Error(result.message || settings.failed);
             const pendingAsset = form.dataset.inventoryCreateAsset === 'true' && !(result.currentLocationId || result.CurrentLocationId);
             if (result.awaitingWitness || result.AwaitingWitness || pendingAsset) { notify(form, settings.witness + ' ' + form.querySelector('[name="RequestId"]').value, 'alert-warning'); return; }
-            const page = document.getElementById('inventory-page');
-            ['__ResgridProtectedGrant', '__ResgridProtectedGrantExpiresOn'].forEach(name => { const field = form.querySelector('[name="' + name + '"]'); if (field) hidden(page, name, field.value); });
-            page.submit();
+            // The grant ran out while the command was in flight, so the page is held off the DOM. The command is committed (not an
+            // error): the result is reloaded once a re-verify brings a live grant back, instead of the stale held form.
+            if (!pageForm.isConnected) { refreshAfterRenewal = true; return; }
+            ['__ResgridProtectedGrant', '__ResgridProtectedGrantExpiresOn'].forEach(name => { const field = form.querySelector('[name="' + name + '"]'); if (field) hidden(pageForm, name, field.value); });
+            pageForm.submit();
         } catch (error) { notify(form, error.message || settings.failed, 'alert-danger'); }
         finally { delete form.dataset.sending; }
     }));
@@ -81,7 +86,13 @@
             refreshKitLines(lines);
         });
     });
-    window.resgridAdpPageRevealed = () => { if (window.resgridAdpReveal) window.resgridAdpReveal.submitWithGrant(document.getElementById('inventory-page')); };
+    window.resgridAdpPageRevealed = () => { if (window.resgridAdpReveal) window.resgridAdpReveal.submitWithGrant(pageForm); };
+    // A re-verify restores the held page first; a command that completed while it was held then reloads the committed result.
+    window.resgridAdpPageRenewed = () => {
+        if (!refreshAfterRenewal || !window.resgridAdpReveal) return;
+        refreshAfterRenewal = false;
+        window.resgridAdpReveal.submitWithGrant(pageForm);
+    };
     // Grant expiry on a page rendered revealed: the content leaves the DOM (held in the reveal module's memory only); unsaved input waits for a
     // re-verify, otherwise the page is replaced by the withheld index.
     window.resgridAdpPageConcealed = () => { window.resgridAdpReveal.concealServerContent({ hold: document.querySelector('.wrapper-content'), withheldUrl: settings.index }); };

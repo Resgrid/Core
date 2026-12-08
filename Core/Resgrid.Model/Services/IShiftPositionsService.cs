@@ -27,7 +27,8 @@ namespace Resgrid.Model.Services
 
 		/// <summary>
 		/// Seats the day's on-duty roster in the shift's positions. <paramref name="atUtc"/> picks the time-of-day window (null: the day's
-		/// start). Null when the day is not found or rotations are off.
+		/// start); a moment inside the day also seats only who is on duty then (partial days, holdovers, early relief, leave at that moment)
+		/// instead of the whole-day roster. Null when the day is not found or rotations are off.
 		/// </summary>
 		Task<ShiftDayPositions> EvaluateDayAsync(int departmentId, int shiftDayId, DateTime? atUtc = null);
 	}

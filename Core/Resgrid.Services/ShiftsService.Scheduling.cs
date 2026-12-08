@@ -181,6 +181,8 @@ namespace Resgrid.Services
 
 			if (signup.ApprovalPending)
 				await PublishRosterChangeAsync(schedule.Shift.DepartmentId, ShiftQueueTypes.SignupPendingApproval, schedule.Shift.ShiftId, signup.ShiftSignupId, 0, userId);
+			else
+				await InvalidateRosterAsync(schedule.Shift.DepartmentId); // the member is on the roster now: cached on-duty reads move on (as SignupForShiftDayAsync)
 
 			return ShiftActionResult<ShiftSignup>.Ok(signup);
 		}
@@ -426,7 +428,10 @@ namespace Resgrid.Services
 
 			shift.Department = shift.Department ?? await _departmentsService.GetDepartmentByIdAsync(shift.DepartmentId, false);
 
-			if (IsOver(new ShiftDay { Day = signup.ShiftDay, Shift = shift, ShiftId = shift.ShiftId }, shift.Department))
+			// The saved occurrence: a day already running when the shift's times were edited keeps its stored window (both checks below use it).
+			var sourceDay = await SavedShiftDayAsync(shift, signup.ShiftDay);
+
+			if (IsOver(sourceDay, shift.Department, shift))
 				return ShiftActionResult<ShiftSignupTrade>.Fail(ShiftActionErrors.DayInPast);
 
 			var existing = await _shiftSignupTradeRepository.GetShiftSignupTradeBySourceShiftSignupIdAsync(shiftSignupId);
@@ -453,8 +458,10 @@ namespace Resgrid.Services
 			}
 
 			// The department's trade rules (SM4 trade ledger): lead time before the shift, open requests and hours owed.
-			var sourceWindow = ShiftTimeWindow.GetWindow(signup.ShiftDay, shift);
-			var ruleCheck = await CheckTradeRulesAsync(shift.DepartmentId, userId, ShiftTradeLedgerService.ToUtc(sourceWindow.Start, shift.Department));
+			var sourceStartUtc = shift.Department != null
+				? ShiftTimes.UtcWindow(sourceDay, shift, shift.Department).StartUtc
+				: ShiftTradeLedgerService.ToUtc(ShiftTimeWindow.GetWindow(signup.ShiftDay, shift).Start, null);
+			var ruleCheck = await CheckTradeRulesAsync(shift.DepartmentId, userId, sourceStartUtc);
 
 			if (ruleCheck != ShiftActionErrors.None)
 				return ShiftActionResult<ShiftSignupTrade>.Fail(ruleCheck);
@@ -1094,20 +1101,36 @@ namespace Resgrid.Services
 
 			var department = shift.Department ?? await _departmentsService.GetDepartmentByIdAsync(shift.DepartmentId, false);
 
-			return IsOver(new ShiftDay { Day = source.ShiftDay, Shift = shift, ShiftId = shift.ShiftId }, department);
+			return IsOver(await SavedShiftDayAsync(shift, source.ShiftDay), department, shift);
+		}
+
+		/// <summary>
+		/// The shift's saved day on a date (with its stored instants), from the shift's loaded days or else the repository; a stand-in day with no
+		/// stored instants (so the shift's times decide) when the shift has no day on that date.
+		/// </summary>
+		private async Task<ShiftDay> SavedShiftDayAsync(Shift shift, DateTime shiftDay)
+		{
+			var day = shift.Days?.FirstOrDefault(x => x != null && x.Day.Date == shiftDay.Date);
+
+			if (day == null && shift.ShiftId > 0)
+				day = ((await _shiftDaysRepository.GetAllShiftDaysByShiftIdAsync(shift.ShiftId)) ?? Enumerable.Empty<ShiftDay>())
+					.FirstOrDefault(x => x != null && x.Day.Date == shiftDay.Date);
+
+			return day ?? new ShiftDay { Day = shiftDay, Shift = shift, ShiftId = shift.ShiftId };
 		}
 
 		private static bool IsOver(ShiftDaySchedule schedule)
 		{
-			return IsOver(schedule.Day, schedule.Shift.Department);
+			return IsOver(schedule.Day, schedule.Shift.Department, schedule.Shift);
 		}
 
-		private static bool IsOver(ShiftDay day, Department department)
+		/// <summary>The occurrence has ended in department-local time: its stored window when it has one, else the shift's times.</summary>
+		private static bool IsOver(ShiftDay day, Department department, Shift shift)
 		{
 			if (department == null)
 				return false;
 
-			return DateTime.UtcNow.TimeConverter(department) >= day.End;
+			return DateTime.UtcNow.TimeConverter(department) >= ShiftTimes.OccurrenceLocalWindow(day, shift ?? day.Shift, department).End;
 		}
 
 		private static int? NormalizeGroupId(int? departmentGroupId)

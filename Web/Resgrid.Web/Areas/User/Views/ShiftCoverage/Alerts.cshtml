@@ -56,7 +56,7 @@
                                     <td>@row.LastSeen</td>
                                     <td>@(row.Notified ?? text["NotNotified"].Value)</td>
                                     <td>
-                                        @if (row.IsSeat)
+                                        @if (row.IsSeat && Model.RotationsOn)
                                         {
                                             <a class="btn btn-xs btn-default" asp-controller="ShiftRotations" asp-action="Day" asp-route-id="@row.ShiftDayId" asp-route-area="User">@text["OpenSeats"]</a>
                                         }

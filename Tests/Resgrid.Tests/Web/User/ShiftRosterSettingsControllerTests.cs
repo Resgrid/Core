@@ -132,5 +132,18 @@ namespace Resgrid.Tests.Web.User
 			_roster.Verify(x => x.SavePolicyAsync(It.IsAny<int>(), It.IsAny<ShiftRosterPolicy>(), It.IsAny<CancellationToken>()), Times.Never);
 			_audits.Should().BeEmpty();
 		}
+
+		[Test]
+		public async Task A_value_that_failed_to_bind_is_not_saved_as_its_default()
+		{
+			var controller = Build(true);
+			controller.ModelState.AddModelError(nameof(RosterSettingsView.StaticCrewsOnDuty), "The value 'maybe' is not valid.");
+
+			var result = await controller.Index(new RosterSettingsView { StaticCrewsOnDuty = false, QualificationMode = 0 }, CancellationToken.None);
+
+			result.Should().BeOfType<ViewResult>();
+			_roster.Verify(x => x.SavePolicyAsync(It.IsAny<int>(), It.IsAny<ShiftRosterPolicy>(), It.IsAny<CancellationToken>()), Times.Never);
+			_audits.Should().BeEmpty();
+		}
 	}
 }

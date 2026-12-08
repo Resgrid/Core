@@ -36,6 +36,10 @@
             @Html.AntiForgeryToken()
             <input type="hidden" name="Id" value="@item.Id" /><input type="hidden" name="Revision" value="@item.Revision" /><input type="hidden" name="PresetKey" value="@item.PresetKey" />
             <p class="text-muted small">@L["RulePreset"]: @Preset(item.PresetKey) @if (!Model.IsNew) { <span>· v@(item.Version)</span> }</p>
+            @if (!string.IsNullOrEmpty(item.PresetKey) && item.PresetKey != Resgrid.Model.WorkforcePay.PayRulePresets.Custom)
+            {
+                <div class="alert alert-warning" role="note"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> @L["PresetLegalNotice"]</div>
+            }
             <div class="row">
                 <div class="col-sm-4 form-group"><label for="rs-name">@L["Name"]</label><input type="text" class="form-control" id="rs-name" name="Name" maxlength="100" value="@item.Name" required /></div>
                 <div class="col-sm-3 form-group">

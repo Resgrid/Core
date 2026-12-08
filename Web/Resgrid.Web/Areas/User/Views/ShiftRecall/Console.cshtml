@@ -1,0 +1,244 @@
+﻿@using Resgrid.Model
+@using Resgrid.Web.Areas.User.Models.ShiftRecall
+@model RecallConsoleView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftRecall.ShiftRecall> text
+@*
+    Shifts → Recall → Console (SM5, Start Recall holders): the headcount of an emergency recall (VS26) or the availability of a deployment
+    poll (VS28) against the number needed, every recipient's answer with their ETA, and the close (with an optional stand-down push to the
+    members who said they were coming). While the recall is open the tiles and the list refresh from ConsoleData every ten seconds.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["ConsoleTitle"];
+    ViewData["RecallTitle"] = text["ConsoleTitle"].Value;
+    ViewData["RecallSubtitle"] = Model.KindText;
+    ViewData["RecallSection"] = Model.IsPoll ? "Poll" : "Index";
+    var comingLabel = Model.IsPoll ? text["Tile.Available"].Value : text["Tile.Coming"].Value;
+    var targetClass = !Model.Needed.HasValue ? string.Empty : Model.Coming >= Model.Needed.Value ? "recall-tile-met" : "recall-tile-short";
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page" id="recall-console" data-refresh-url="@Url.Action("ConsoleData", "ShiftRecall", new { area = "User", id = Model.Id })" data-open="@(Model.IsOpen ? "true" : "false")" data-poll="@(Model.IsPoll ? "true" : "false")"
+     data-on-deployment="@text["OnDeployment"]">
+    <div class="ibox" id="recall-summary">
+        <div class="ibox-title">
+            <h5>@Model.KindText <span class="label @(Model.IsOpen ? "label-primary" : "label-default")" id="recall-status">@Model.StatusText</span></h5>
+        </div>
+        <div class="ibox-content">
+            <p class="recall-message lead" id="recall-text">@Model.Message</p>
+            @if (!string.IsNullOrWhiteSpace(Model.ReportTo))
+            {
+                <p><strong>@text["ReportToLabel"]:</strong> @Model.ReportTo</p>
+            }
+            @if (Model.IsPoll && !string.IsNullOrWhiteSpace(Model.DeploymentName))
+            {
+                <p>
+                    <strong>@text["DeploymentLabel"]:</strong>
+                    <a asp-controller="Deployments" asp-action="View" asp-route-id="@Model.DeploymentId" asp-route-tab="roster" asp-route-area="User">@Model.DeploymentName</a>
+                </p>
+            }
+            <p class="text-muted">@Model.StartedText · <span id="recall-closes">@Model.ClosesText</span></p>
+            <p class="text-muted">@Model.SentTo · @Model.ChannelsText</p>
+
+            <div class="rgw-stat-tiles" role="list">
+                @if (Model.Needed.HasValue)
+                {
+                    <div class="rgw-stat-tile" role="listitem"><div class="rgw-stat-label">@text["Tile.Needed"]</div><div class="rgw-stat-value" id="recall-tile-needed">@Model.Needed</div></div>
+                }
+                <div class="rgw-stat-tile @targetClass" role="listitem" id="recall-tile-coming-box"><div class="rgw-stat-label">@comingLabel</div><div class="rgw-stat-value" id="recall-tile-coming">@Model.Coming</div></div>
+                <div class="rgw-stat-tile" role="listitem"><div class="rgw-stat-label">@text["Tile.Cant"]</div><div class="rgw-stat-value" id="recall-tile-cant">@Model.Cant</div></div>
+                <div class="rgw-stat-tile" role="listitem"><div class="rgw-stat-label">@text["Tile.Pending"]</div><div class="rgw-stat-value" id="recall-tile-pending">@Model.Pending</div></div>
+                <div class="rgw-stat-tile" role="listitem"><div class="rgw-stat-label">@text["Tile.NoAnswer"]</div><div class="rgw-stat-value" id="recall-tile-noanswer">@Model.NoAnswer</div></div>
+            </div>
+            <p class="m-t-sm">
+                <strong id="recall-target">@Model.TargetText</strong>
+                <span class="text-muted" id="recall-not-reached">@(Model.NotReached > 0 ? string.Format(text["NotReached"].Value, Model.NotReached) : string.Empty)</span>
+                <span class="text-muted" id="recall-unsent">@(Model.Unsent > 0 ? string.Format(text["Unsent"].Value, Model.Unsent) : string.Empty)</span>
+            </p>
+            <p class="text-muted small"><span id="recall-updated">@Model.UpdatedText</span> @if (Model.IsOpen) { <span id="recall-auto-refresh">· @text["AutoRefresh"]</span> }</p>
+
+            @if (Model.CanClose)
+            {
+                <form asp-controller="ShiftRecall" asp-action="Close" asp-route-id="@Model.Id" asp-route-area="User" method="post" class="form-inline m-t-sm" id="recall-close-form">
+                    @Html.AntiForgeryToken()
+                    <div class="checkbox m-r-sm"><label><input type="checkbox" name="standDown" value="true" id="recall-stand-down" /> @text["StandDownLabel"]</label></div>
+                    <button type="submit" class="btn btn-warning" id="recall-close-button" onclick="return confirm(this.getAttribute('data-confirm'));" data-confirm="@text["CloseConfirm"]">@text["CloseButton"]</button>
+                </form>
+            }
+        </div>
+    </div>
+
+    @if (Model.IsPoll)
+    {
+        <div class="ibox" id="recall-available">
+            <div class="ibox-title"><h5>@text["AvailableHeader"]</h5></div>
+            <div class="ibox-content">
+                @{ var available = Model.Rows.Where(r => r.Answer == (int)RecallAnswers.Coming).ToList(); }
+                <p class="text-muted @(available.Count == 0 ? string.Empty : "hidden")" id="recall-none-available">@text["NoneAvailable"]</p>
+                <ul class="list-unstyled" id="recall-available-list">
+                    @foreach (var row in available)
+                    {
+                        <li>@row.Name @if (row.OnDeployment) { <span class="label label-default">@text["OnDeployment"]</span> }</li>
+                    }
+                </ul>
+                @if (!string.IsNullOrWhiteSpace(Model.DeploymentName))
+                {
+                    <a class="btn btn-sm btn-primary" asp-controller="Deployments" asp-action="View" asp-route-id="@Model.DeploymentId" asp-route-tab="roster" asp-route-area="User" id="recall-add-to-deployment">@text["AddToDeployment"]</a>
+                }
+            </div>
+        </div>
+    }
+
+    <div class="ibox" id="recall-responses">
+        <div class="ibox-title"><h5>@text["ResponsesHeader"]</h5></div>
+        <div class="ibox-content">
+            <table class="table table-striped" id="recall-responses-table">
+                <thead><tr><th>@text["Col.Member"]</th><th>@text["Col.Answer"]</th><th class="recall-num">@text["Col.Eta"]</th><th>@text["Col.Delivery"]</th><th>@text["Col.Answered"]</th></tr></thead>
+                <tbody id="recall-responses-body">
+                    @foreach (var row in Model.Rows)
+                    {
+                        <tr>
+                            <td>@row.Name @if (row.OnDeployment) { <span class="label label-default">@text["OnDeployment"]</span> }</td>
+                            <td><span class="label @row.AnswerClass">@row.AnswerText</span></td>
+                            <td class="recall-num">@row.Eta</td>
+                            <td>@row.Delivered</td>
+                            <td>@row.Answered</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var root = document.getElementById('recall-console');
+            if (!root || root.getAttribute('data-open') !== 'true' || !window.fetch) {
+                return;
+            }
+            var url = root.getAttribute('data-refresh-url');
+            var isPoll = root.getAttribute('data-poll') === 'true';
+            var onDeploymentText = root.getAttribute('data-on-deployment');
+            var comingAnswer = @((int)RecallAnswers.Coming);
+
+            function setText(id, value) {
+                var el = document.getElementById(id);
+                if (el) {
+                    el.textContent = value == null ? '' : String(value);
+                }
+            }
+
+            function nameCell(row) {
+                var td = document.createElement('td');
+                td.appendChild(document.createTextNode(row.Name || ''));
+                if (row.OnDeployment) {
+                    var label = document.createElement('span');
+                    label.className = 'label label-default';
+                    label.textContent = onDeploymentText;
+                    td.appendChild(document.createTextNode(' '));
+                    td.appendChild(label);
+                }
+                return td;
+            }
+
+            function cell(value, className) {
+                var td = document.createElement('td');
+                if (className) {
+                    td.className = className;
+                }
+                td.textContent = value || '';
+                return td;
+            }
+
+            function render(data) {
+                setText('recall-tile-needed', data.Needed);
+                setText('recall-tile-coming', data.Coming);
+                setText('recall-tile-cant', data.Cant);
+                setText('recall-tile-pending', data.Pending);
+                setText('recall-tile-noanswer', data.NoAnswer);
+                setText('recall-target', data.TargetText);
+                setText('recall-updated', data.UpdatedText);
+                setText('recall-status', data.StatusText);
+                setText('recall-closes', data.ClosesText);
+
+                var box = document.getElementById('recall-tile-coming-box');
+                if (box && data.Needed != null) {
+                    box.classList.toggle('recall-tile-met', data.Coming >= data.Needed);
+                    box.classList.toggle('recall-tile-short', data.Coming < data.Needed);
+                }
+
+                var body = document.getElementById('recall-responses-body');
+                if (body) {
+                    while (body.firstChild) {
+                        body.removeChild(body.firstChild);
+                    }
+                    (data.Rows || []).forEach(function (row) {
+                        var tr = document.createElement('tr');
+                        tr.appendChild(nameCell(row));
+                        var answer = document.createElement('td');
+                        var pill = document.createElement('span');
+                        pill.className = 'label ' + (row.AnswerClass || '');
+                        pill.textContent = row.AnswerText || '';
+                        answer.appendChild(pill);
+                        tr.appendChild(answer);
+                        tr.appendChild(cell(row.Eta, 'recall-num'));
+                        tr.appendChild(cell(row.Delivered));
+                        tr.appendChild(cell(row.Answered));
+                        body.appendChild(tr);
+                    });
+                }
+
+                if (isPoll) {
+                    var list = document.getElementById('recall-available-list');
+                    if (list) {
+                        while (list.firstChild) {
+                            list.removeChild(list.firstChild);
+                        }
+                        var available = (data.Rows || []).filter(function (row) { return row.Answer === comingAnswer; });
+                        available.forEach(function (row) {
+                            var li = document.createElement('li');
+                            var td = nameCell(row);
+                            while (td.firstChild) {
+                                li.appendChild(td.firstChild);
+                            }
+                            list.appendChild(li);
+                        });
+                        var none = document.getElementById('recall-none-available');
+                        if (none) {
+                            none.classList.toggle('hidden', available.length > 0);
+                        }
+                    }
+                }
+
+                if (!data.IsOpen) {
+                    var refresh = document.getElementById('recall-auto-refresh');
+                    if (refresh) {
+                        refresh.parentNode.removeChild(refresh);
+                    }
+                    var form = document.getElementById('recall-close-form');
+                    if (form) {
+                        form.parentNode.removeChild(form);
+                    }
+                    return false;
+                }
+                return true;
+            }
+
+            function tick() {
+                fetch(url, { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
+                    .then(function (response) { return response.ok ? response.json() : null; })
+                    .then(function (data) {
+                        if (data && render(data) === false) {
+                            return;
+                        }
+                        window.setTimeout(tick, 10000);
+                    })
+                    .catch(function () { window.setTimeout(tick, 30000); });
+            }
+
+            window.setTimeout(tick, 10000);
+        })();
+    </script>
+}

@@ -16,6 +16,9 @@ namespace Resgrid.Web.Areas.User.Models.ShiftCoverage
 		/// <summary>The day options of the filter.</summary>
 		public List<int> DayOptions { get; set; } = new List<int>();
 
+		/// <summary>Shifts.Rotations is on: seat needs link to the day's seats page (off: to the shift day).</summary>
+		public bool RotationsOn { get; set; }
+
 		public List<CoverageDayView> DaysAhead { get; set; } = new List<CoverageDayView>();
 
 		public int TotalShort { get; set; }
@@ -63,11 +66,17 @@ namespace Resgrid.Web.Areas.User.Models.ShiftCoverage
 
 		/// <summary>Positions and complements link to the SM3 seats page; group roles to the shift day.</summary>
 		public bool IsSeat { get; set; }
+
+		/// <summary>Seats: the UTC moment the seat was found shortest ("yyyy-MM-ddTHH:mm:ssZ"), so the seats page opens there; null opens the day's start.</summary>
+		public string SeatAt { get; set; }
 	}
 
 	public sealed class CoverageAlertsView
 	{
 		public List<CoverageAlertRowView> Alerts { get; set; } = new List<CoverageAlertRowView>();
+
+		/// <summary>Shifts.Rotations is on: seat alerts link to the day's seats page (off: to the shift day).</summary>
+		public bool RotationsOn { get; set; }
 	}
 
 	public sealed class CoverageAlertRowView

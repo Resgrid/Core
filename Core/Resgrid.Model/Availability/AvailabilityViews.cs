@@ -24,6 +24,12 @@ namespace Resgrid.Model.Availability
 
 		public List<ShiftSegmentAdjustment> Adjustments { get; set; } = new List<ShiftSegmentAdjustment>();
 
+		/// <summary>
+		/// The adjustments the reader may remove: the check the removal makes, against the adjustment's group (its slot's group when it
+		/// names none).
+		/// </summary>
+		public HashSet<int> DeletableAdjustmentIds { get; set; } = new HashSet<int>();
+
 		/// <summary>The reader may adjust at least one member's segment.</summary>
 		public bool CanAdjust { get; set; }
 	}

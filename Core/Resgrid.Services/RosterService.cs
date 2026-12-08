@@ -25,7 +25,9 @@ namespace Resgrid.Services
 	{
 		// Every roster write moves the department to a new version; a read keyed by an older version is never read again (RoadClosureService).
 		private const string VersionKey = "RosterVersion1_{0}";
-		private const string OnDutyKey = "RosterOnDuty1_{0}_{1}_{2}";
+		// The roster policy is part of the on-duty key: a saved policy is never answered from a bucket filled under the old one, even when
+		// the version bump after the save failed (SavePolicyAsync).
+		private const string OnDutyKey = "RosterOnDuty2_{0}_{1}_{2}_{3}";
 		private static readonly TimeSpan VersionLength = TimeSpan.FromDays(30);
 
 		/// <summary>On-duty reads near now are cached per five-minute bucket (leave that starts inside a bucket shows at the next one).</summary>
@@ -145,16 +147,34 @@ namespace Resgrid.Services
 				return new List<ShiftDaySchedule>();
 
 			var nowUtc = DateTime.UtcNow;
-			// Overlaps are found across every shift, so a filtered view still sees the member's other shifts.
-			var loadShiftId = (checks & RosterChecks.Conflicts) != 0 ? null : shiftId;
-			var data = await LoadAsync(department, fromLocalDate.Date, toLocalDate.Date, loadShiftId, null, null, null, cancellationToken);
-			var schedules = BuildSchedules(data, nowUtc, (day, window) => true);
+			var fromDate = fromLocalDate.Date;
+			var toDate = toLocalDate.Date;
+			if ((checks & RosterChecks.Conflicts) == 0)
+			{
+				var data = await LoadAsync(department, fromDate, toDate, shiftId, null, null, null, cancellationToken);
+				var schedules = BuildSchedules(data, nowUtc, (day, window) => true);
+				await ApplyChecksAsync(data, schedules, null, checks, cancellationToken);
+				return Ordered(schedules);
+			}
 
-			await ApplyChecksAsync(data, schedules, checks, cancellationToken);
+			// Overlaps are found across every shift and every day that can overlap the requested ones (an overnight or multi-day day from an
+			// earlier date, a day of another shift starting before a requested one ends), so a filtered or one-day view still sees the member's
+			// other shifts. Only the requested days are returned and certification-checked.
+			var definitions = await ReadDefinitionsAsync(departmentId, cancellationToken);
+			var reach = ShiftTimes.LookBackDays(definitions);
+			var all = await LoadAsync(department, fromDate.AddDays(-reach), toDate.AddDays(reach), null, definitions, null, null, cancellationToken);
+			var candidates = BuildSchedules(all, nowUtc, (day, window) => true);
+			var requested = candidates.Where(x => x.Day != null && x.Day.Day.Date >= fromDate && x.Day.Day.Date <= toDate &&
+			                                      (!shiftId.HasValue || x.Shift.ShiftId == shiftId.Value)).ToList();
+			foreach (var shift in all.Shifts)
+				shift.Days = (shift.Days ?? new List<ShiftDay>()).Where(x => x != null && x.Day.Date >= fromDate && x.Day.Date <= toDate).ToList();
 
-			return schedules.Where(x => !shiftId.HasValue || x.Shift.ShiftId == shiftId.Value)
-				.OrderBy(x => x.StartsOnUtc).ThenBy(x => x.Shift.Name).ToList();
+			await ApplyChecksAsync(all, requested, candidates, checks, cancellationToken);
+			return Ordered(requested);
 		}
+
+		private static List<ShiftDaySchedule> Ordered(IEnumerable<ShiftDaySchedule> schedules) =>
+			schedules.OrderBy(x => x.StartsOnUtc).ThenBy(x => x.Shift.Name).ToList();
 
 		public async Task<List<ShiftDaySchedule>> GetSchedulesOverlappingAsync(int departmentId, DateTime fromUtc, DateTime toUtc, CancellationToken cancellationToken = default)
 		{
@@ -226,7 +246,16 @@ namespace Resgrid.Services
 		}
 
 		public async Task<RosterWindow> ResolveAsync(int departmentId, DateTime fromUtc, DateTime toUtc, RosterResolveOptions options = null,
-			CancellationToken cancellationToken = default)
+			CancellationToken cancellationToken = default) =>
+			(await ResolveCoreAsync(departmentId, fromUtc, toUtc, options, cancellationToken)).Window;
+
+		/// <summary>
+		/// <see cref="ResolveAsync"/> with the data it was resolved from (null when the department was not found). A window with
+		/// <paramref name="fromUtc"/> equal to <paramref name="toUtc"/> is an instant: what runs at it. Any other window is [from, to): a
+		/// segment that starts at the window's end is not in it.
+		/// </summary>
+		private async Task<(RosterWindow Window, RosterData Data)> ResolveCoreAsync(int departmentId, DateTime fromUtc, DateTime toUtc, RosterResolveOptions options,
+			CancellationToken cancellationToken)
 		{
 			options = options ?? new RosterResolveOptions();
 			if (toUtc < fromUtc)
@@ -238,29 +267,29 @@ namespace Resgrid.Services
 			var result = new RosterWindow { DepartmentId = departmentId, FromUtc = fromUtc, ToUtc = toUtc };
 			var department = await GetDepartmentAsync(departmentId);
 			if (department == null)
-				return result;
+				return (result, null);
 
 			result.TimeZone = department.TimeZone;
 			var nowUtc = options.NowUtc.HasValue ? DateTime.SpecifyKind(options.NowUtc.Value, DateTimeKind.Utc) : DateTime.UtcNow;
 
-			List<Shift> definitions;
-			try
-			{
-				definitions = await _rosterReads.GetShiftDefinitionsAsync(departmentId, cancellationToken);
-			}
-			catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-			{
-				throw;
-			}
-			catch (Exception ex)
-			{
-				throw new RosterUnavailableException(departmentId, ex);
-			}
+			var definitions = await ReadDefinitionsAsync(departmentId, cancellationToken);
 
-			// One look-back for every "running at" question: the longest day the department's shifts have (SF-25).
+			// One look-back for every "running at" question: the longest day the department's shifts have (SF-25), or further back to a stored
+			// day still running at fromUtc (a day stamped before its shift was shortened keeps its own, longer instants: ShiftTimes.UtcWindow).
 			var lookBack = ShiftTimes.LookBackDays(definitions);
 			var localFrom = fromUtc.TimeConverter(department).Date.AddDays(-lookBack);
-			var localTo = toUtc.TimeConverter(department).Date;
+			var running = await EarliestStoredDayRunningAtAsync(department, fromUtc, localFrom, cancellationToken);
+			if (running.HasValue && running.Value < localFrom)
+			{
+				lookBack += (int)(localFrom - running.Value).TotalDays;
+				localFrom = running.Value;
+			}
+
+			// An early relief runs up to ShiftSegmentAdjustment.MaxExtensionMinutes before its own day starts, so with adjustments on, the
+			// days starting within that reach after the window are read too: they lend their roster to a relief inside it (and are then
+			// left out of the schedules, which keep only the days running in the window).
+			var adjustmentsOn = await SegmentAdjustmentsOnAsync(departmentId);
+			var localTo = (adjustmentsOn ? toUtc.AddMinutes(ShiftSegmentAdjustment.MaxExtensionMinutes) : toUtc).TimeConverter(department).Date;
 
 			// Leave is read through the end of the longest day that can start by toUtc: a day that has not started is off when leave
 			// covers any part of it (MemberLeaveRules.IsOffDutyForWindow), not only its start.
@@ -268,30 +297,38 @@ namespace Resgrid.Services
 				(Min(fromUtc, nowUtc).AddDays(-lookBack), Max(toUtc, nowUtc).AddDays(lookBack)), cancellationToken);
 			result.Policy = data.Policy;
 
-			result.Schedules = BuildSchedules(data, nowUtc, (day, window) => window.StartUtc <= toUtc && window.EndUtc > fromUtc);
-			await ApplyChecksAsync(data, result.Schedules, options.Checks & RosterChecks.Certifications, cancellationToken);
+			result.Schedules = BuildSchedules(data, nowUtc, (day, window) => InWindow(window.StartUtc, window.EndUtc, fromUtc, toUtc));
+			await ApplyChecksAsync(data, result.Schedules, null, options.Checks & (RosterChecks.Certifications | RosterChecks.Strict), cancellationToken);
 
 			var segments = result.Schedules.SelectMany(x => RosterResolver.SegmentsOf(x, departmentId)).ToList();
-			segments = await ApplySegmentAdjustmentsAsync(data, result.Schedules, segments, fromUtc, toUtc, nowUtc, cancellationToken);
+			if (adjustmentsOn)
+				segments = await ApplySegmentAdjustmentsAsync(data, result.Schedules, segments, fromUtc, toUtc, nowUtc, cancellationToken);
 
 			var includeStatic = options.IncludeStatic ?? data.Policy.StaticCrewsOnDuty;
 			if (includeStatic && !options.ShiftId.HasValue)
 				segments.AddRange((await LoadStaticSegmentsAsync(data, localFrom, toUtc.TimeConverter(department).AddDays(1), nowUtc))
-					.Where(x => x.StartsOnUtc <= toUtc && x.EndsOnUtc > fromUtc));
+					.Where(x => InWindow(x.StartsOnUtc, x.EndsOnUtc, fromUtc, toUtc)));
 
 			if (options.IncludeDispatchers && !options.ShiftId.HasValue)
-				segments.AddRange(await LoadDispatcherSegmentsAsync(data, fromUtc, toUtc));
+				segments.AddRange((await LoadDispatcherSegmentsAsync(data, fromUtc, toUtc)).Where(x => InWindow(x.StartsOnUtc, x.EndsOnUtc, fromUtc, toUtc)));
 
 			if ((options.Checks & RosterChecks.Conflicts) != 0 && !data.Policy.HideConflicts)
 			{
-				RosterResolver.DetectConflicts(segments, await LoadExternalConflictsAsync(departmentId, segments, cancellationToken));
+				RosterResolver.DetectConflicts(segments, await LoadExternalConflictsAsync(departmentId, segments, (options.Checks & RosterChecks.Strict) != 0, cancellationToken));
 				foreach (var schedule in result.Schedules)
 					RosterResolver.CopyConflicts(schedule, segments);
 			}
 
 			result.Segments = segments;
-			return result;
+			return (result, data);
 		}
+
+		/// <summary>
+		/// A window with equal ends is an instant (runs at it: start inclusive, end exclusive); any other window is [from, to), so a segment
+		/// or day that starts at the window's exclusive end is not in it.
+		/// </summary>
+		private static bool InWindow(DateTime startUtc, DateTime endUtc, DateTime fromUtc, DateTime toUtc) =>
+			fromUtc >= toUtc ? startUtc <= fromUtc && fromUtc < endUtc : startUtc < toUtc && endUtc > fromUtc;
 
 		#endregion Schedules
 
@@ -301,22 +338,33 @@ namespace Resgrid.Services
 		{
 			atUtc = DateTime.SpecifyKind(atUtc, DateTimeKind.Utc);
 
-			async Task<List<RosterSegment>> read(DateTime fromUtc, DateTime toUtc, DateTime nowUtc)
+			async Task<(List<RosterSegment> Segments, ShiftRosterPolicy Policy)> read(DateTime fromUtc, DateTime toUtc, DateTime nowUtc)
 			{
-				var window = await ResolveAsync(departmentId, fromUtc, toUtc, new RosterResolveOptions { NowUtc = nowUtc }, cancellationToken);
-				return window.Segments.Where(x => RosterResolver.CountsForDispatch(x, window.Policy)).ToList();
+				var (window, data) = await ResolveCoreAsync(departmentId, fromUtc, toUtc, new RosterResolveOptions { NowUtc = nowUtc }, cancellationToken);
+
+				// A segment that starts after nowUtc (inside a bucket) is judged as it will be once it runs (leave covering its start), not as
+				// an upcoming window (leave covering any part of it): an uncached read at any instant it covers sees it running, so leave later
+				// in its hours must not drop it from the bucket. Only leave beginning inside the bucket waits for the next one.
+				if (data != null && !data.LeaveUnavailable)
+				{
+					foreach (var segment in window.Segments.Where(x => x != null && x.StartsOnUtc > nowUtc && x.Source != RosterSegmentSources.Dispatcher &&
+					                                                    !string.IsNullOrWhiteSpace(x.UserId)))
+						segment.OnLeave = MemberLeaveRules.IsOffDutyForWindow(data.Leave, segment.UserId, segment.StartsOnUtc, segment.EndsOnUtc, segment.StartsOnUtc);
+				}
+
+				return (window.Segments.Where(x => RosterResolver.CountsForDispatch(x, window.Policy)).ToList(), window.Policy);
 			}
 
 			var nearNow = Math.Abs((atUtc - DateTime.UtcNow).TotalMinutes) <= OnDutyLength.TotalMinutes;
 			if (!nearNow || !Config.SystemBehaviorConfig.CacheEnabled || _cacheProvider == null)
-				return (await read(atUtc, atUtc, atUtc)).Where(x => x.Covers(atUtc)).ToList();
+				return (await read(atUtc, atUtc, atUtc)).Segments.Where(x => x.Covers(atUtc)).ToList();
 
 			var version = await GetVersionAsync(departmentId);
 			if (string.IsNullOrWhiteSpace(version))
-				return (await read(atUtc, atUtc, atUtc)).Where(x => x.Covers(atUtc)).ToList();
+				return (await read(atUtc, atUtc, atUtc)).Segments.Where(x => x.Covers(atUtc)).ToList();
 
 			var bucket = new DateTime(atUtc.Ticks - atUtc.Ticks % OnDutyBucket.Ticks, DateTimeKind.Utc);
-			var key = string.Format(OnDutyKey, departmentId, version, bucket.Ticks);
+			var key = OnDutyCacheKey(departmentId, version, await GetPolicyAsync(departmentId), bucket);
 
 			try
 			{
@@ -333,12 +381,13 @@ namespace Resgrid.Services
 				Logging.LogException(ex, $"Reading the cached roster for department {departmentId} failed.");
 			}
 
-			// Everything that counts at some moment of the bucket, leave checked at the bucket's start for running days.
-			var segments = await read(bucket, bucket + OnDutyBucket, bucket);
+			// Everything that counts at some moment of the bucket, leave checked at the bucket's start for running days and at their own start
+			// for days starting inside it. Stored under the policy the read actually used.
+			var (segments, used) = await read(bucket, bucket + OnDutyBucket, bucket);
 
 			try
 			{
-				await _cacheProvider.SetStringAsync(key, JsonConvert.SerializeObject(segments), OnDutyLength);
+				await _cacheProvider.SetStringAsync(used != null ? OnDutyCacheKey(departmentId, version, used, bucket) : key, JsonConvert.SerializeObject(segments), OnDutyLength);
 			}
 			catch (Exception ex)
 			{
@@ -371,6 +420,13 @@ namespace Resgrid.Services
 			}
 
 			return result;
+		}
+
+		private static string OnDutyCacheKey(int departmentId, string version, ShiftRosterPolicy policy, DateTime bucket)
+		{
+			var normalized = (policy ?? new ShiftRosterPolicy()).Normalized();
+			var stamp = $"{(normalized.StaticCrewsOnDuty ? 1 : 0)}{normalized.QualificationMode}{(normalized.HideConflicts ? 1 : 0)}";
+			return string.Format(OnDutyKey, departmentId, version, stamp, bucket.Ticks);
 		}
 
 		public async Task<int> GetLookBackDaysAsync(int departmentId)
@@ -416,6 +472,66 @@ namespace Resgrid.Services
 			catch (Exception ex)
 			{
 				throw new RosterUnavailableException(departmentId, ex);
+			}
+		}
+
+		private async Task<List<Shift>> ReadDefinitionsAsync(int departmentId, CancellationToken cancellationToken)
+		{
+			try
+			{
+				return await _rosterReads.GetShiftDefinitionsAsync(departmentId, cancellationToken) ?? new List<Shift>();
+			}
+			catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+			{
+				throw;
+			}
+			catch (Exception ex)
+			{
+				throw new RosterUnavailableException(departmentId, ex);
+			}
+		}
+
+		/// <summary>
+		/// The earliest local date before <paramref name="localFrom"/> of a stored day still running at <paramref name="fromUtc"/> (null when
+		/// none). A day keeps the instants it was stamped with, so one stamped before its shift was shortened can run past what the current
+		/// definitions' look-back reaches. Days without stored instants follow their shift's times and are covered by that look-back.
+		/// </summary>
+		private async Task<DateTime?> EarliestStoredDayRunningAtAsync(Department department, DateTime fromUtc, DateTime localFrom, CancellationToken cancellationToken)
+		{
+			// No day runs longer than ShiftTimes.MaxDurationMinutes; a day more for the zone offset.
+			var earliest = fromUtc.TimeConverter(department).Date.AddDays(-(TimeSpan.FromMinutes(ShiftTimes.MaxDurationMinutes).Days + 2));
+			if (earliest >= localFrom)
+				return null;
+
+			try
+			{
+				var days = await _rosterReads.GetShiftDaysEndingAfterAsync(department.DepartmentId, earliest, localFrom.AddDays(-1), fromUtc, cancellationToken);
+				return (days ?? new List<ShiftDay>()).Where(x => x != null).Select(x => (DateTime?)x.Day.Date).Min();
+			}
+			catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+			{
+				throw;
+			}
+			catch (Exception ex)
+			{
+				throw new RosterUnavailableException(department.DepartmentId, ex);
+			}
+		}
+
+		/// <summary>SM4 segment adjustments (SF-35) apply while the Shifts.Availability flag is on; a failed flag read resolves without them.</summary>
+		private async Task<bool> SegmentAdjustmentsOnAsync(int departmentId)
+		{
+			if (_segmentAdjustments == null || _featureToggles == null)
+				return false;
+
+			try
+			{
+				return await _featureToggles.Value.IsEnabledAsync(FeatureFlagKeys.ShiftsAvailability, departmentId, true);
+			}
+			catch (Exception ex)
+			{
+				Logging.LogException(ex, $"Roster: the availability flag for department {departmentId} could not be read; resolved without segment adjustments.");
+				return false;
 			}
 		}
 
@@ -607,10 +723,11 @@ namespace Resgrid.Services
 		}
 
 		/// <summary>
-		/// SM4 partial, holdover and early-relief segments (SF-35) while the Shifts.Availability flag is on: one read of the adjustments on the
-		/// loaded days, applied by <see cref="RosterResolver.ApplyAdjustments"/>. A holdover of a day that ended before the window (or an early
-		/// relief of one starting after it) is built from that day's own roster, then kept only where it overlaps the window. Advisory: a
-		/// failed read is logged and the roster resolves without adjustments.
+		/// SM4 partial, holdover and early-relief segments (SF-35), called while the Shifts.Availability flag is on
+		/// (<see cref="SegmentAdjustmentsOnAsync"/>): one read of the adjustments on the loaded days, applied by
+		/// <see cref="RosterResolver.ApplyAdjustments"/>. A holdover of a day that ended before the window (or an early relief of one starting
+		/// after it: the caller reads those days too) is built from that day's own roster, then kept only where it overlaps the window; the
+		/// day itself is not. Advisory: a failed read is logged and the roster resolves without adjustments.
 		/// </summary>
 		private async Task<List<RosterSegment>> ApplySegmentAdjustmentsAsync(RosterData data, List<ShiftDaySchedule> schedules, List<RosterSegment> segments,
 			DateTime fromUtc, DateTime toUtc, DateTime nowUtc, CancellationToken cancellationToken)
@@ -621,9 +738,6 @@ namespace Resgrid.Services
 			var departmentId = data.Department.DepartmentId;
 			try
 			{
-				if (!await _featureToggles.Value.IsEnabledAsync(FeatureFlagKeys.ShiftsAvailability, departmentId, true))
-					return segments;
-
 				var dayIds = data.DaysByShift.Values.SelectMany(x => x).Where(x => x != null).Select(x => x.ShiftDayId).Distinct().ToList();
 				var adjustments = (await _segmentAdjustments.GetForShiftDaysAsync(departmentId, dayIds) ?? new List<ShiftSegmentAdjustment>())
 					.Where(x => x != null && !x.IsDeleted && x.DepartmentId == departmentId).ToList();
@@ -655,7 +769,7 @@ namespace Resgrid.Services
 						continue;
 					if (changed)
 					{
-						if (!(segment.StartsOnUtc <= toUtc && segment.EndsOnUtc > fromUtc))
+						if (!InWindow(segment.StartsOnUtc, segment.EndsOnUtc, fromUtc, toUtc))
 							continue;
 						if (data.Members != null && !data.Members.IsCurrent(segment.UserId))
 							continue;
@@ -683,33 +797,48 @@ namespace Resgrid.Services
 
 		#region Checks
 
-		private async Task ApplyChecksAsync(RosterData data, List<ShiftDaySchedule> schedules, RosterChecks checks, CancellationToken cancellationToken)
+		/// <summary>
+		/// Runs <paramref name="checks"/> on <paramref name="schedules"/>. Overlaps are also looked for against <paramref name="candidates"/>
+		/// (other days loaded around them, e.g. an overnight day from the date before), which are not themselves annotated.
+		/// <see cref="RosterChecks.Strict"/> turns a failed check source into <see cref="RosterUnavailableException"/>.
+		/// </summary>
+		private async Task ApplyChecksAsync(RosterData data, List<ShiftDaySchedule> schedules, List<ShiftDaySchedule> candidates, RosterChecks checks,
+			CancellationToken cancellationToken)
 		{
-			if (schedules == null || schedules.Count == 0 || checks == RosterChecks.None)
+			if (schedules == null || schedules.Count == 0 || (checks & RosterChecks.All) == RosterChecks.None)
 				return;
 
+			var strict = (checks & RosterChecks.Strict) != 0;
 			if ((checks & RosterChecks.Certifications) != 0)
-				await ApplyCertificationChecksAsync(data, schedules);
+				await ApplyCertificationChecksAsync(data, schedules, strict);
 
 			if ((checks & RosterChecks.Conflicts) != 0 && !data.Policy.HideConflicts)
 			{
-				var segments = schedules.SelectMany(x => RosterResolver.SegmentsOf(x, data.Department.DepartmentId)).ToList();
-				if (data.Policy.StaticCrewsOnDuty && schedules.Count > 0)
+				var departmentId = data.Department.DepartmentId;
+				var own = schedules.SelectMany(x => RosterResolver.SegmentsOf(x, departmentId)).ToList();
+				var from = schedules.Min(x => x.StartsOnUtc);
+				var to = schedules.Max(x => x.EndsOnUtc);
+				var ownDays = new HashSet<int>(schedules.Where(x => x?.Day != null).Select(x => x.Day.ShiftDayId));
+				var segments = own.Concat((candidates ?? new List<ShiftDaySchedule>())
+						.Where(x => x?.Day != null && !ownDays.Contains(x.Day.ShiftDayId) && x.StartsOnUtc < to && x.EndsOnUtc > from)
+						.SelectMany(x => RosterResolver.SegmentsOf(x, departmentId)))
+					.ToList();
+
+				if (data.Policy.StaticCrewsOnDuty)
 				{
 					try
 					{
-						var from = schedules.Min(x => x.StartsOnUtc);
-						var to = schedules.Max(x => x.EndsOnUtc);
 						segments.AddRange((await LoadStaticSegmentsAsync(data, from.TimeConverter(data.Department).Date.AddDays(-1), to.TimeConverter(data.Department).AddDays(1), DateTime.UtcNow))
 							.Where(x => x.StartsOnUtc < to && x.EndsOnUtc > from));
 					}
-					catch (Exception ex)
+					catch (Exception ex) when (!strict)
 					{
 						Logging.LogException(ex, "Roster: static crews could not be read for the overlap check.");
 					}
 				}
 
-				RosterResolver.DetectConflicts(segments, await LoadExternalConflictsAsync(data.Department.DepartmentId, segments, cancellationToken));
+				cancellationToken.ThrowIfCancellationRequested();
+				RosterResolver.DetectConflicts(segments, await LoadExternalConflictsAsync(departmentId, own, strict, cancellationToken));
 				foreach (var schedule in schedules)
 					RosterResolver.CopyConflicts(schedule, segments);
 			}
@@ -719,7 +848,7 @@ namespace Resgrid.Services
 		/// Certification currency for the roles a member fills on a day (SF-21, warn): a member holding a role that the day's group requires,
 		/// where that role has certification requirements the member does not meet on the day, gets a warning. Advisory: a failure is logged.
 		/// </summary>
-		private async Task ApplyCertificationChecksAsync(RosterData data, List<ShiftDaySchedule> schedules)
+		private async Task ApplyCertificationChecksAsync(RosterData data, List<ShiftDaySchedule> schedules, bool strict)
 		{
 			if (data.Policy.Qualification == RosterQualificationModes.Off)
 				return;
@@ -785,15 +914,19 @@ namespace Resgrid.Services
 			}
 			catch (Exception ex)
 			{
+				if (strict)
+					throw new RosterUnavailableException(data.Department.DepartmentId, ex);
 				Logging.LogException(ex, "Roster: certification checks could not run.");
 			}
 		}
 
 		/// <summary>
 		/// The members' deployments, calendar items (signed up or required) and enrolled class sessions overlapping their segments (SF-22, warn).
-		/// Each source is advisory: a failed read is logged and skipped.
+		/// Each source is advisory: a failed read is logged and skipped, unless <paramref name="strict"/>, where it fails the read
+		/// (<see cref="RosterUnavailableException"/>). The caller's cancellation stops the reads between sources and is never swallowed (the
+		/// source ports take no token of their own).
 		/// </summary>
-		private async Task<List<(string UserId, RosterConflict Item)>> LoadExternalConflictsAsync(int departmentId, List<RosterSegment> segments,
+		private async Task<List<(string UserId, RosterConflict Item)>> LoadExternalConflictsAsync(int departmentId, List<RosterSegment> segments, bool strict,
 			CancellationToken cancellationToken)
 		{
 			var items = new List<(string UserId, RosterConflict Item)>();
@@ -805,6 +938,9 @@ namespace Resgrid.Services
 			var fromUtc = confirmed.Min(x => x.StartsOnUtc);
 			var toUtc = confirmed.Max(x => x.EndsOnUtc);
 
+			bool skip(Exception ex) => !(ex is OperationCanceledException && cancellationToken.IsCancellationRequested) && !strict;
+
+			cancellationToken.ThrowIfCancellationRequested();
 			try
 			{
 				var seats = ((await _deploymentPersonnelRepository.GetActiveAssignmentsForUsersAsync(departmentId, userIds, fromUtc, toUtc, null))
@@ -831,11 +967,16 @@ namespace Resgrid.Services
 					}
 				}
 			}
-			catch (Exception ex)
+			catch (Exception ex) when (skip(ex))
 			{
 				Logging.LogException(ex, "Roster: deployments could not be read for the overlap check.");
 			}
+			catch (Exception ex) when (!(ex is OperationCanceledException))
+			{
+				throw new RosterUnavailableException(departmentId, ex);
+			}
 
+			cancellationToken.ThrowIfCancellationRequested();
 			try
 			{
 				foreach (var item in (await _calendarService.Value.GetAllCalendarItemsForDepartmentInRangeAsync(departmentId, fromUtc, toUtc) ?? new List<CalendarItem>())
@@ -855,11 +996,16 @@ namespace Resgrid.Services
 					}
 				}
 			}
-			catch (Exception ex)
+			catch (Exception ex) when (skip(ex))
 			{
 				Logging.LogException(ex, "Roster: calendar items could not be read for the overlap check.");
 			}
+			catch (Exception ex) when (!(ex is OperationCanceledException))
+			{
+				throw new RosterUnavailableException(departmentId, ex);
+			}
 
+			cancellationToken.ThrowIfCancellationRequested();
 			try
 			{
 				foreach (var booking in await _trainingBookings.Value.GetBookingsAsync(departmentId, fromUtc, toUtc, userIds) ?? new List<RosterTrainingBooking>())
@@ -877,11 +1023,16 @@ namespace Resgrid.Services
 					}));
 				}
 			}
-			catch (Exception ex)
+			catch (Exception ex) when (skip(ex))
 			{
 				Logging.LogException(ex, "Roster: class sessions could not be read for the overlap check.");
 			}
+			catch (Exception ex) when (!(ex is OperationCanceledException))
+			{
+				throw new RosterUnavailableException(departmentId, ex);
+			}
 
+			cancellationToken.ThrowIfCancellationRequested();
 			return items;
 		}
 

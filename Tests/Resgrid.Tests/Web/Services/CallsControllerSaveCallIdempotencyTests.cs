@@ -179,6 +179,23 @@ namespace Resgrid.Tests.Web.Services
 		private int CallAddedEvents() =>
 			_events.Invocations.Count(i => i.Method.Name == nameof(IEventAggregator.SendMessage) && i.Arguments[0] is CallAddedEvent);
 
+		private Call AnnouncedCall() =>
+			_events.Invocations.Where(i => i.Method.Name == nameof(IEventAggregator.SendMessage) && i.Arguments[0] is CallAddedEvent)
+				.Select(i => ((CallAddedEvent)i.Arguments[0]).Call).Last();
+
+		/// <summary>Records, for every save of an existing call from now on, the protocols that rode it (wraps the current setup).</summary>
+		private List<List<CallProtocol>> CarriedProtocolsOnResave()
+		{
+			var carried = new List<List<CallProtocol>>();
+			_callsService.Setup(x => x.SaveCallAsync(It.Is<Call>(c => c.CallId > 0), It.IsAny<CancellationToken>()))
+				.ReturnsAsync((Call call, CancellationToken _) =>
+				{
+					carried.Add((call.Protocols ?? new List<CallProtocol>()).ToList());
+					return call;
+				});
+			return carried;
+		}
+
 		[Test]
 		public async Task A_keyed_call_sent_again_returns_the_first_call_without_saving_or_paging_again()
 		{
@@ -750,11 +767,70 @@ namespace Resgrid.Tests.Web.Services
 			input.ProtocolIds = new List<int> { 31 };
 			await Controller("msg-1@cad.example").Awaiting(c => c.SaveCall(input, CancellationToken.None)).Should().ThrowAsync<TimeoutException>();
 			_protectedCallWrite = new ProtectedWriteResult { Success = true, IsProtected = true };
+			var carried = CarriedProtocolsOnResave();
 
 			await Controller("msg-1@cad.example").SaveCall(input, CancellationToken.None);
 
-			stored.Protocols.Should().BeEmpty("the stored protocol is already there, so nothing is added and nothing stored rides the save");
+			carried.Should().NotBeEmpty().And.OnlyContain(rows => rows.Count == 0,
+				"the stored protocol is already there, so nothing is added and nothing stored rides a save");
 			_callsService.Verify(x => x.ProtectStoredCallProtocolsAsync(DepartmentId, storedProtocols, It.IsAny<CancellationToken>()), Times.Once);
+			AnnouncedCall().Protocols.Should().ContainSingle("the call goes out with the protocol it has (PR #600 CR086)")
+				.Which.CallProtocolId.Should().Be(6);
+		}
+
+		[Test]
+		public async Task A_protected_resume_inserts_a_missing_protocol_once_and_announces_the_call_with_every_protocol()
+		{
+			// PR #600 (CR085/CR086): the protocol the first attempt never wrote is inserted by the resume's first save only, not carried
+			// again by the protected re-save, and the announced call has the stored protocol as well as the added one.
+			var storedProtocols = new List<CallProtocol> { new CallProtocol { CallProtocolId = 6, DispatchProtocolId = 32, Data = "32-B" } };
+			_callsService.Setup(x => x.GetCallProtocolsByCallIdAsync(It.IsAny<int>())).ReturnsAsync(() => storedProtocols);
+			_protocols.Setup(x => x.PrepareCallProtocolsAsync(It.IsAny<int>(), It.IsAny<Call>(), It.IsAny<IEnumerable<ProtocolAttachRequest>>(), It.IsAny<string>(),
+					It.IsAny<IEnumerable<CallProtocol>>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync(() => new ProtocolAttachResult
+				{
+					Attached = new List<CallProtocol> { new CallProtocol { DispatchProtocolId = 31, Data = "31-A" }, new CallProtocol { DispatchProtocolId = 32, Data = "32-B" } }
+				});
+			var failChildRows = true;
+			Call stored = null;
+			_callsService.Setup(x => x.SaveCallAsync(It.IsAny<Call>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync((Call call, CancellationToken _) =>
+				{
+					if (call.CallId <= 0)
+					{
+						call.CallId = 700 + _saved.Count;
+						if (failChildRows)
+						{
+							failChildRows = false;
+							stored = new Call
+							{
+								CallId = call.CallId, DepartmentId = call.DepartmentId, State = call.State,
+								Dispatches = call.Dispatches.ToList(), GroupDispatches = new List<CallDispatchGroup>(),
+								RoleDispatches = new List<CallDispatchRole>(), UnitDispatches = new List<CallDispatchUnit>(),
+								Contacts = new List<CallContact>()
+							};
+							_saved.Add(stored);
+							throw new TimeoutException("A child row could not be written.");
+						}
+
+						_saved.Add(call);
+					}
+
+					return call;
+				});
+
+			var input = Input();
+			input.ProtocolIds = new List<int> { 31, 32 };
+			await Controller("msg-1@cad.example").Awaiting(c => c.SaveCall(input, CancellationToken.None)).Should().ThrowAsync<TimeoutException>();
+			_protectedCallWrite = new ProtectedWriteResult { Success = true, IsProtected = true };
+			var carried = CarriedProtocolsOnResave();
+
+			await Controller("msg-1@cad.example").SaveCall(input, CancellationToken.None);
+
+			carried.Should().HaveCount(2, "the dispatch-record save and the protected re-save");
+			carried[0].Should().ContainSingle("only the missing protocol rides the first save").Which.DispatchProtocolId.Should().Be(31);
+			carried[1].Should().BeEmpty("the protocol inserted by the first save is not rewritten by the protected re-save");
+			AnnouncedCall().Protocols.Select(x => x.DispatchProtocolId).Should().BeEquivalentTo(new[] { 32, 31 });
 		}
 
 		[Test]
@@ -802,11 +878,13 @@ namespace Resgrid.Tests.Web.Services
 			input.ProtocolIds = new List<int> { 31 };
 			await Controller("msg-1@cad.example").Awaiting(c => c.SaveCall(input, CancellationToken.None)).Should().ThrowAsync<TimeoutException>();
 
+			var carried = CarriedProtocolsOnResave();
 			await Controller("msg-1@cad.example").SaveCall(input, CancellationToken.None);
 
 			// PR #599 round 2 (C33): the stored row is matched, not carried: the save cascade would rewrite its removal from this read.
-			stored.Protocols.Should().BeEmpty("a removed protocol stays removed, and the stored row never rides the save");
+			carried.Should().OnlyContain(rows => rows.Count == 0, "a removed protocol stays removed, and the stored row never rides the save");
 			removedProtocol.RemovedOn.Should().NotBeNull();
+			stored.Protocols.Should().ContainSingle("the announced call still has the removed row, as a loaded call does").Which.Should().BeSameAs(removedProtocol);
 			stored.Contacts.Should().ContainSingle().Which.CallContactId.Should().Be("cc-1");
 		}
 

@@ -1,0 +1,693 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>Ανάκληση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MenuLink" xml:space="preserve">
+    <value>Ανάκληση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IndexSubtitle" xml:space="preserve">
+    <value>Έκτακτες ανακλήσεις και δημοσκοπήσεις αποστολής, καθώς και όσες περιμένουν την απάντησή σας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabRecalls" xml:space="preserve">
+    <value>Ανακλήσεις</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabStart" xml:space="preserve">
+    <value>Έναρξη ανάκλησης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabPoll" xml:space="preserve">
+    <value>Δημοσκόπηση αποστολής</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabHolds" xml:space="preserve">
+    <value>Δεσμεύσεις αποστολής</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyRecallsHeader" xml:space="preserve">
+    <value>Αναμένει την απάντησή σας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoMyRecalls" xml:space="preserve">
+    <value>Καμία ανάκληση δεν περιμένει την απάντησή σας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenHeader" xml:space="preserve">
+    <value>Ανοιχτές ανακλήσεις</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoOpenRecalls" xml:space="preserve">
+    <value>Καμία ανάκληση δεν είναι ανοιχτή.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecentHeader" xml:space="preserve">
+    <value>Κλεισμένες τις τελευταίες 30 ημέρες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoRecentRecalls" xml:space="preserve">
+    <value>Καμία ανάκληση δεν έκλεισε τις τελευταίες 30 ημέρες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Started" xml:space="preserve">
+    <value>Έναρξη</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Kind" xml:space="preserve">
+    <value>Είδος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Message" xml:space="preserve">
+    <value>Μήνυμα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.ReportTo" xml:space="preserve">
+    <value>Παρουσίαση σε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Closes" xml:space="preserve">
+    <value>Κλείνει</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Recipients" xml:space="preserve">
+    <value>Στάλθηκε σε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Member" xml:space="preserve">
+    <value>Μέλος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Answer" xml:space="preserve">
+    <value>Απάντηση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Eta" xml:space="preserve">
+    <value>Άφιξη</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Answered" xml:space="preserve">
+    <value>Απαντήθηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Delivery" xml:space="preserve">
+    <value>Παραδόθηκε με</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Deployment" xml:space="preserve">
+    <value>Αποστολή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Window" xml:space="preserve">
+    <value>Δέσμευση από – έως</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Status" xml:space="preserve">
+    <value>Κατάσταση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Vacancies" xml:space="preserve">
+    <value>Κενές θέσεις αναπλήρωσης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenConsole" xml:space="preserve">
+    <value>Άνοιγμα κονσόλας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Respond" xml:space="preserve">
+    <value>Απάντηση τώρα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Emergency" xml:space="preserve">
+    <value>Έκτακτη ανάκληση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.DeploymentPoll" xml:space="preserve">
+    <value>Δημοσκόπηση διαθεσιμότητας αποστολής</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Status.Open" xml:space="preserve">
+    <value>Ανοιχτή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Status.Closed" xml:space="preserve">
+    <value>Κλειστή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Answer.Pending" xml:space="preserve">
+    <value>Σε αναμονή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Answer.Coming" xml:space="preserve">
+    <value>Έρχομαι</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Answer.Available" xml:space="preserve">
+    <value>Διαθέσιμος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Answer.Cant" xml:space="preserve">
+    <value>Δεν μπορώ να έρθω</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Answer.NoAnswer" xml:space="preserve">
+    <value>Χωρίς απάντηση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Answer.Bounced" xml:space="preserve">
+    <value>Δεν εντοπίστηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Channel.Push" xml:space="preserve">
+    <value>Ειδοποίηση push</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Channel.Sms" xml:space="preserve">
+    <value>Μήνυμα κειμένου (SMS)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Channel.Voice" xml:space="preserve">
+    <value>Φωνητική κλήση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Channel.Email" xml:space="preserve">
+    <value>Ηλεκτρονικό ταχυδρομείο</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Via.Web" xml:space="preserve">
+    <value>Ιστότοπος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Via.Omni" xml:space="preserve">
+    <value>Εφαρμογή Resgrid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Via.Api" xml:space="preserve">
+    <value>API (ενοποίηση)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownMember" xml:space="preserve">
+    <value>Άγνωστο μέλος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WholeDepartment" xml:space="preserve">
+    <value>Ολόκληρο το τμήμα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClosesNever" xml:space="preserve">
+    <value>Ανοιχτή μέχρι να κλείσει</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hours" xml:space="preserve">
+    <value>{0} ώρα(ες)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Minutes" xml:space="preserve">
+    <value>{0} λεπτά</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PollStarted" xml:space="preserve">
+    <value>Η δημοσκόπηση στάλθηκε σε {0} μέλη.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecallStarted" xml:space="preserve">
+    <value>Η ανάκληση στάλθηκε σε {0} μέλη.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecallStartedSending" xml:space="preserve">
+    <value>Η ανάκληση ξεκίνησε: έχουν σταλεί {0} από {1}· τα υπόλοιπα αποστέλλονται.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncludesOnDuty" xml:space="preserve">
+    <value>συμπεριλαμβανομένων των μελών σε υπηρεσία</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartedBy" xml:space="preserve">
+    <value>Ξεκίνησε {0} από {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClosesAt" xml:space="preserve">
+    <value>Κλείνει {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClosedAt" xml:space="preserve">
+    <value>Έκλεισε {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChannelsUsed" xml:space="preserve">
+    <value>Μέσω {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShortOf" xml:space="preserve">
+    <value>Λείπουν {0} από τον απαιτούμενο αριθμό</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TargetMet" xml:space="preserve">
+    <value>Ο απαιτούμενος αριθμός επιτεύχθηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LastUpdated" xml:space="preserve">
+    <value>Ενημερώθηκε {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EtaMinutes" xml:space="preserve">
+    <value>σε {0} λεπτά</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Sending" xml:space="preserve">
+    <value>Αποστολή…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecallClosedMessage" xml:space="preserve">
+    <value>Η ανάκληση έκλεισε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AnswerRecorded" xml:space="preserve">
+    <value>Η απάντησή σας καταγράφηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecallIsClosed" xml:space="preserve">
+    <value>Αυτή η ανάκληση έκλεισε· δεν γίνονται πλέον δεκτές απαντήσεις.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeletedDeployment" xml:space="preserve">
+    <value>Διαγραμμένη αποστολή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenEnded" xml:space="preserve">
+    <value>μέχρι την αποδέσμευση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Released" xml:space="preserve">
+    <value>Αποδεσμεύτηκε {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Held" xml:space="preserve">
+    <value>Δεσμευμένος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VacancyStatus.Open" xml:space="preserve">
+    <value>Ανοιχτή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VacancyStatus.Offering" xml:space="preserve">
+    <value>Σε προσφορά</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VacancyStatus.Filled" xml:space="preserve">
+    <value>Καλύφθηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VacancyStatus.Cancelled" xml:space="preserve">
+    <value>Ακυρώθηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VacancyStatus.Expired" xml:space="preserve">
+    <value>Έληξε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.Disabled" xml:space="preserve">
+    <value>Η ανάκληση δεν είναι ενεργή για αυτό το τμήμα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotAllowed" xml:space="preserve">
+    <value>Δεν έχετε δικαίωμα να ξεκινήσετε ανάκληση.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotFound" xml:space="preserve">
+    <value>Η ανάκληση δεν βρέθηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidMessage" xml:space="preserve">
+    <value>Εισαγάγετε μήνυμα έως 250 χαρακτήρες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidReportTo" xml:space="preserve">
+    <value>Το «Παρουσίαση σε» μπορεί να έχει έως 200 χαρακτήρες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidGroup" xml:space="preserve">
+    <value>Επιλέξτε μια ομάδα αυτού του τμήματος.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidRoles" xml:space="preserve">
+    <value>Επιλέξτε ρόλους αυτού του τμήματος (έως 50).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidNeeded" xml:space="preserve">
+    <value>Ο απαιτούμενος αριθμός πρέπει να είναι από 1 έως 10.000.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidCloses" xml:space="preserve">
+    <value>Επιλέξτε πότε κλείνουν οι απαντήσεις (έως 7 ημέρες).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NoRecipients" xml:space="preserve">
+    <value>Κανένα μέλος δεν ταιριάζει με τις επιλογές ομάδας, ρόλων και υπηρεσίας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.DeploymentNotFound" xml:space="preserve">
+    <value>Επιλέξτε μια αποστολή αυτού του τμήματος.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.DeploymentClosed" xml:space="preserve">
+    <value>Αυτή η αποστολή ολοκληρώθηκε ή ακυρώθηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.AlreadyClosed" xml:space="preserve">
+    <value>Η ανάκληση έχει ήδη κλείσει.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidEta" xml:space="preserve">
+    <value>Εισαγάγετε χρόνο άφιξης από 0 έως 720 λεπτά.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartTitle" xml:space="preserve">
+    <value>Έναρξη έκτακτης ανάκλησης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartHelp" xml:space="preserve">
+    <value>Καλεί τώρα τα μέλη εκτός υπηρεσίας να επιστρέψουν. Απαντούν «Έρχομαι» με χρόνο άφιξης ή «Δεν μπορώ να έρθω».</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MessageLabel" xml:space="preserve">
+    <value>Μήνυμα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MessageHelp" xml:space="preserve">
+    <value>Αυτό που διαβάζουν τα μέλη, όπως η φύση μιας κλήσης. Έως 250 χαρακτήρες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportToLabel" xml:space="preserve">
+    <value>Παρουσίαση σε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportToHelp" xml:space="preserve">
+    <value>Σταθμός ή χώρος συγκέντρωσης. Προαιρετικό.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupLabel" xml:space="preserve">
+    <value>Ομάδα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RolesLabel" xml:space="preserve">
+    <value>Ρόλοι</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RolesHelp" xml:space="preserve">
+    <value>Προαιρετικό. Μέλη με οποιονδήποτε από τους επιλεγμένους ρόλους.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NeededLabel" xml:space="preserve">
+    <value>Απαιτούμενος αριθμός</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NeededHelp" xml:space="preserve">
+    <value>Προαιρετικό. Η κονσόλα δείχνει πόσοι ακόμη χρειάζονται.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChannelsLabel" xml:space="preserve">
+    <value>Αποστολή μέσω</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChannelNotAllowed" xml:space="preserve">
+    <value>(δεν επιτρέπεται από την πολιτική παράδοσης)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncludeOnDutyLabel" xml:space="preserve">
+    <value>Ερώτηση και στα μέλη που είναι τώρα σε υπηρεσία</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncludeOnDutyPollLabel" xml:space="preserve">
+    <value>Ερώτηση και στα μέλη που βρίσκονται τώρα σε υπηρεσία</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClosesInLabel" xml:space="preserve">
+    <value>Οι απαντήσεις κλείνουν μετά από</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewButton" xml:space="preserve">
+    <value>Καταμέτρηση παραληπτών</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewResult" xml:space="preserve">
+    <value>Θα ερωτηθούν {0} μέλη.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartButton" xml:space="preserve">
+    <value>Έναρξη ανάκλησης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartConfirm" xml:space="preserve">
+    <value>Αποστολή αυτής της έκτακτης ανάκλησης τώρα;</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmergencyCostNote" xml:space="preserve">
+    <value>Η έκτακτη ανάκληση αφορά την ασφάλεια ζωής: αγνοεί τις ώρες ησυχίας και τα όρια αποστολής, οπότε το μηνιαίο όριο δεν την μπλοκάρει ποτέ. Τα μηνύματα κειμένου και οι φωνητικές κλήσεις της μετρούν ωστόσο στη χρήση αυτού του μήνα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MonthlyUse" xml:space="preserve">
+    <value>Αυτόν τον μήνα: χρησιμοποιήθηκαν {0} μηνύματα κειμένου και {1} φωνητικές κλήσεις.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuietNowNote" xml:space="preserve">
+    <value>Ισχύουν τώρα ώρες ησυχίας: αυτή η δημοσκόπηση αποστέλλεται χωρίς μηνύματα κειμένου ή φωνητικές κλήσεις.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PollTitle" xml:space="preserve">
+    <value>Δημοσκόπηση διαθεσιμότητας αποστολής</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PollHelp" xml:space="preserve">
+    <value>Ρωτά τα μέλη αν είναι διαθέσιμα για μια αποστολή. Απαντούν «Διαθέσιμος» ή «Δεν μπορώ να έρθω».</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeploymentLabel" xml:space="preserve">
+    <value>Αποστολή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoOpenDeployments" xml:space="preserve">
+    <value>Δεν υπάρχει ενεργή αποστολή για δημοσκόπηση.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PollMessageHelp" xml:space="preserve">
+    <value>Προαιρετικό. Αν μείνει κενό, τα μέλη διαβάζουν το όνομα της αποστολής.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartPollButton" xml:space="preserve">
+    <value>Αποστολή δημοσκόπησης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Ακύρωση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConsoleTitle" xml:space="preserve">
+    <value>Κονσόλα ανάκλησης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tile.Needed" xml:space="preserve">
+    <value>Απαιτούνται</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tile.Coming" xml:space="preserve">
+    <value>Έρχονται</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tile.Available" xml:space="preserve">
+    <value>Διαθέσιμοι</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tile.Cant" xml:space="preserve">
+    <value>Δεν μπορούν</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tile.Pending" xml:space="preserve">
+    <value>Σε αναμονή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tile.NoAnswer" xml:space="preserve">
+    <value>Χωρίς απάντηση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotReached" xml:space="preserve">
+    <value>{0} δεν ήταν δυνατό να εντοπιστούν.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Unsent" xml:space="preserve">
+    <value>{0} αποστέλλονται ακόμη.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StandDownLabel" xml:space="preserve">
+    <value>Αποστολή ανάκλησης κινητοποίησης στα μέλη που έρχονται</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CloseButton" xml:space="preserve">
+    <value>Κλείσιμο ανάκλησης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CloseConfirm" xml:space="preserve">
+    <value>Κλείσιμο αυτής της ανάκλησης; Τα μέλη δεν θα μπορούν πλέον να απαντήσουν.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AutoRefresh" xml:space="preserve">
+    <value>ανανεώνεται κάθε 10 δευτερόλεπτα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddToDeployment" xml:space="preserve">
+    <value>Άνοιγμα καταλόγου αποστολής</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnDeployment" xml:space="preserve">
+    <value>Στην αποστολή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AvailableHeader" xml:space="preserve">
+    <value>Διαθέσιμα μέλη</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoneAvailable" xml:space="preserve">
+    <value>Κανένα μέλος δεν έχει απαντήσει ακόμη ότι είναι διαθέσιμο.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ResponsesHeader" xml:space="preserve">
+    <value>Απαντήσεις</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RespondTitle" xml:space="preserve">
+    <value>Η απάντησή σας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="YourAnswer" xml:space="preserve">
+    <value>Η απάντησή σας:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ComingButton" xml:space="preserve">
+    <value>Έρχομαι</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AvailableButton" xml:space="preserve">
+    <value>Διαθέσιμος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CantButton" xml:space="preserve">
+    <value>Δεν μπορώ να έρθω</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EtaLabel" xml:space="preserve">
+    <value>Άφιξη (λεπτά)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EtaHelp" xml:space="preserve">
+    <value>Προαιρετικό: λεπτά μέχρι την άφιξή σας (0 έως 720).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChangeAnswerHelp" xml:space="preserve">
+    <value>Μπορείτε να αλλάξετε την απάντησή σας όσο η ανάκληση είναι ανοιχτή.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HoldsTitle" xml:space="preserve">
+    <value>Δεσμεύσεις αποστολής</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HoldsHelp" xml:space="preserve">
+    <value>Μέλη που μια αποστολή κρατά εκτός του βασικού τους προγράμματος, και οι κενές θέσεις που άνοιξαν για αυτά. Συγχρονίζεται κάθε 15 λεπτά.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoHolds" xml:space="preserve">
+    <value>Κανένα μέλος δεν δεσμεύεται από αποστολή.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShowReleased" xml:space="preserve">
+    <value>Εμφάνιση αποδεσμευμένων</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HideReleased" xml:space="preserve">
+    <value>Απόκρυψη αποδεσμευμένων</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoVacancies" xml:space="preserve">
+    <value>Καμία</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BackfillOffNote" xml:space="preserve">
+    <value>Η αναπλήρωση είναι ανενεργή στην πολιτική αποστολής: τα μέλη σε αποστολή δεν αφαιρούνται από τα προγράμματα βάσης τους και δεν ανοίγουν κενές θέσεις για αυτά.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Notice.StandDown.Title" xml:space="preserve">
+    <value>Λήξη κινητοποίησης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Notice.StandDown.Message" xml:space="preserve">
+    <value>Η έκτακτη ανάκληση έκλεισε. Λήξη κινητοποίησης: δεν χρειάζεστε πλέον.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Notice.PollClosed.Title" xml:space="preserve">
+    <value>Η δημοσκόπηση αποστολής έκλεισε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Notice.PollClosed.Message" xml:space="preserve">
+    <value>Η δημοσκόπηση διαθεσιμότητας αποστολής έκλεισε. Ευχαριστούμε για την απάντησή σας.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

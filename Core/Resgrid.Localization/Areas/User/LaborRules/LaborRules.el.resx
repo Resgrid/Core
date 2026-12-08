@@ -131,7 +131,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="PackSourceNote" xml:space="preserve">
-    <value>Οι τιμές των πακέτων είναι σημεία εκκίνησης από τους δημοσιευμένους κανόνες. Ελέγξτε τις με τις συμφωνίες σας και την τοπική νομοθεσία πριν ενεργοποιήσετε ένα σύνολο.</value>
+    <value>Οι τιμές των πακέτων είναι προτεινόμενα σημεία εκκίνησης από δημοσιευμένους κανόνες· μπορεί να είναι παρωχημένες, ελλιπείς ή να μην ισχύουν για την υπηρεσία σας. Επιβεβαιώστε κάθε αριθμό με τη νομοθεσία της δικής σας δικαιοδοσίας, τις συμβάσεις εργασίας σας και τον νομικό σας σύμβουλο πριν ενεργοποιήσετε ένα σύνολο.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Kind.MaxContinuousHours" xml:space="preserve">
@@ -315,7 +315,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="Class.PaidOnCall" xml:space="preserve">
-    <value>Αμειβόμενη επιφυλακή</value>
+    <value>Αμειβόμενος ανά κλήση</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Class.Dispatcher" xml:space="preserve">
@@ -323,11 +323,11 @@
     <comment>machine-translated</comment>
   </data>
   <data name="Class.Contractor" xml:space="preserve">
-    <value>Εξωτερικός συνεργάτης</value>
+    <value>Εργολάβος</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Class.Custom" xml:space="preserve">
-    <value>Άλλο</value>
+    <value>Ορίζεται από το τμήμα</value>
     <comment>machine-translated</comment>
   </data>
   <data name="NoRuleSets" xml:space="preserve">
@@ -722,6 +722,10 @@
     <value>Αυτή η εξαίρεση έχει ήδη ανακληθεί.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Error.SetChanged" xml:space="preserve">
+    <value>Το σύνολο κανόνων άλλαξε μετά την προεπισκόπηση. Δείτε ξανά την προεπισκόπηση πριν το ενεργοποιήσετε.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="ParamError.Unreadable" xml:space="preserve">
     <value>Δεν ήταν δυνατή η ανάγνωση των ορίων.</value>
     <comment>machine-translated</comment>
@@ -772,6 +776,10 @@
   </data>
   <data name="ParamError.TooLong" xml:space="preserve">
     <value>Τα όρια είναι πολύ μεγάλα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegalNoticeTitle" xml:space="preserve">
+    <value>Δεν αποτελεί νομική συμβουλή.</value>
     <comment>machine-translated</comment>
   </data>
 </root>

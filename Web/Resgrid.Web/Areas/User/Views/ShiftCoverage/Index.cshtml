@@ -27,7 +27,7 @@
                         }
                     </select>
                 </div>
-                @if (Model.Groups.Count > 1)
+                @if (Model.Groups.Count >= 1)
                 {
                     <div class="form-group">
                         <label for="coverage-group">@text["GroupLabel"]</label>
@@ -89,9 +89,9 @@
                                             }
                                         </td>
                                         <td>
-                                            @if (row.IsSeat)
+                                            @if (row.IsSeat && Model.RotationsOn)
                                             {
-                                                <a class="btn btn-xs btn-default" asp-controller="ShiftRotations" asp-action="Day" asp-route-id="@row.ShiftDayId" asp-route-area="User">@text["OpenSeats"]</a>
+                                                <a class="btn btn-xs btn-default" asp-controller="ShiftRotations" asp-action="Day" asp-route-id="@row.ShiftDayId" asp-route-at="@row.SeatAt" asp-route-area="User">@text["OpenSeats"]</a>
                                             }
                                             else
                                             {

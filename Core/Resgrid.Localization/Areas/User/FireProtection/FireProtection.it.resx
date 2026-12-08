@@ -434,4 +434,8 @@
   <data name="IndustrialTemplateUnknown" xml:space="preserve">
     <value>Nessuna risposta ricevuta. Ricarica la pagina per verificare se il modello è stato aggiunto.</value>
   </data>
+  <data name="CodeLegalNotice" xml:space="preserve">
+    <value>Non è una consulenza legale. La soglia di 10 ore per i fuori servizio, le durate di sorveglianza e i modelli dei tipi di sorveglianza seguono norme pubblicate (NFPA 25, NFPA 51B) e indicazioni degli assicuratori come punti di partenza suggeriti. Il vostro codice antincendio vigente, l'autorità competente e l'assicuratore possono richiedere altro: confermate ogni numero con loro prima di farvi affidamento.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

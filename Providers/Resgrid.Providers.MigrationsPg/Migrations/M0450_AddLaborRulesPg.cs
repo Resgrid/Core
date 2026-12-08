@@ -84,7 +84,9 @@ CREATE TABLE IF NOT EXISTS public.laborruleoptouts (
 	recordedon timestamp without time zone NOT NULL,
 	withdrawnbyuserid citext NULL
 );
-CREATE INDEX IF NOT EXISTS ix_laborruleoptouts_dept_user ON public.laborruleoptouts (departmentid, userid);");
+CREATE INDEX IF NOT EXISTS ix_laborruleoptouts_dept_user ON public.laborruleoptouts (departmentid, userid);
+-- One opt-out of a kind in force per member: a concurrent second record loses on the insert (LaborRuleErrors.OptOutExists).
+CREATE UNIQUE INDEX IF NOT EXISTS ux_laborruleoptouts_inforce ON public.laborruleoptouts (departmentid, userid, kind) WHERE withdrawnon IS NULL;");
 		}
 
 		public override void Down()

@@ -265,8 +265,9 @@ namespace Resgrid.Model.WorkforcePay
 		/// <summary>
 		/// The payroll codes of rows with a value no column of its kind takes: hours no hours column takes, units no units column takes, an amount
 		/// no amount column takes. Those values would not reach the file (a "time and a half" column without a column for leave, say; or the hours
-		/// of a code only an amount column picks). A value kind the layout has no column for is checked against every value column instead. Empty
-		/// when the columns take every value.
+		/// of a code only an amount column picks). A value kind the layout has no column for is checked against every value column instead, except
+		/// an amount-only row (an adjustment with no hours or units): nothing but an Amount column can carry it, so with amounts in the file only an
+		/// Amount column that takes its code covers it. Empty when the columns take every value.
 		/// </summary>
 		public static List<string> UncoveredPayCodes(PayrollExportLayout layout, IEnumerable<PayrollExportRow> rows)
 		{
@@ -274,16 +275,17 @@ namespace Resgrid.Model.WorkforcePay
 				|| (layout.IncludeAmounts && c.Field == PayrollExportFields.Amount)).ToList();
 			if (values.Count == 0) return new List<string>();
 			// An unfiltered column matches every code.
-			bool Takes(string field, string code)
+			bool Takes(string field, string code, bool ownKindOnly = false)
 			{
 				var kind = values.Where(c => c.Field == field).ToList();
-				return (kind.Count == 0 ? values : kind).Any(c => c.Matches(code));
+				return (kind.Count == 0 && !ownKindOnly ? values : kind).Any(c => c.Matches(code));
 			}
 			bool Covered(PayrollExportRow r)
 			{
 				var code = r.PayCode ?? string.Empty;
+				var amountOnly = r.Hours == 0 && (r.Units ?? 0m) == 0;
 				return (r.Hours == 0 || Takes(PayrollExportFields.Hours, code)) && ((r.Units ?? 0m) == 0 || Takes(PayrollExportFields.Units, code))
-					&& (!layout.IncludeAmounts || (r.Amount ?? 0m) == 0 || Takes(PayrollExportFields.Amount, code));
+					&& (!layout.IncludeAmounts || (r.Amount ?? 0m) == 0 || Takes(PayrollExportFields.Amount, code, ownKindOnly: amountOnly));
 			}
 			return (rows ?? Enumerable.Empty<PayrollExportRow>()).Where(r => !Covered(r)).Select(r => r.PayCode ?? string.Empty)
 				.Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(code => code, StringComparer.Ordinal).ToList();

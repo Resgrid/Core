@@ -66,10 +66,18 @@ namespace Resgrid.Tests.Shifts
 		private DateTime _now;
 		private DateTime _day;
 		private DateTime _startsOnUtc;
+		private bool _doNotBroadcast;
+
+		[TearDown]
+		public void TearDown() => Resgrid.Config.SystemBehaviorConfig.DoNotBroadcast = _doNotBroadcast;
 
 		[SetUp]
 		public void SetUp()
 		{
+			// Fixtures built on TestBase leave the static DoNotBroadcast on; the digest tests need delivery attempted.
+			_doNotBroadcast = Resgrid.Config.SystemBehaviorConfig.DoNotBroadcast;
+			Resgrid.Config.SystemBehaviorConfig.DoNotBroadcast = false;
+
 			// The analyzer's own reads (AnalyzeAsync) use the clock: the shift day is two days ahead of now.
 			_now = DateTime.SpecifyKind(DateTime.UtcNow.Date.AddHours(8), DateTimeKind.Utc);
 			_day = _now.Date.AddDays(2);
@@ -140,8 +148,14 @@ namespace Resgrid.Tests.Shifts
 				.ReturnsAsync(() => new DepartmentModuleSettings { ShiftsDisabled = _moduleOff });
 			_flags.Setup(f => f.IsEnabledAsync(FeatureFlagKeys.ShiftsCoverage, Dept, It.IsAny<bool>(), It.IsAny<IDictionary<string, string>>()))
 				.ReturnsAsync(() => _flagOn);
-			_communication.Setup(c => c.SendNotificationAsync(It.IsAny<string>(), Dept, It.IsAny<string>(), It.IsAny<string>(), It.IsAny<Department>(),
+			// Rotations confirmed off unless a test turns them on (an off answer is confirmed with an evaluation).
+			_flags.Setup(f => f.EvaluateAsync(FeatureFlagKeys.ShiftsRotations, Dept, It.IsAny<IDictionary<string, string>>()))
+				.ReturnsAsync(new FeatureFlagEvaluation { Key = FeatureFlagKeys.ShiftsRotations, IsEnabled = false, Source = FeatureFlagEvaluationSource.Override });
+			// The digest counts a member only when a channel delivered to them (an undelivered digest is retried).
+			_communication.Setup(c => c.SendNotificationDeliveredAsync(It.IsAny<string>(), Dept, It.IsAny<string>(), It.IsAny<string>(), It.IsAny<Department>(),
 				It.IsAny<string>(), It.IsAny<UserProfile>(), It.IsAny<bool>(), It.IsAny<string>())).ReturnsAsync(() => _delivered);
+			_communication.Setup(c => c.SendNotificationAsync(It.IsAny<string>(), Dept, It.IsAny<string>(), It.IsAny<string>(), It.IsAny<Department>(),
+				It.IsAny<string>(), It.IsAny<UserProfile>(), It.IsAny<bool>(), It.IsAny<string>())).ReturnsAsync(true);
 			_events.Setup(e => e.SendMessage(It.IsAny<ShiftCoverageWorkflowEvent>())).Callback<ShiftCoverageWorkflowEvent>(e => _raised.Add(e));
 
 			_service = new ShiftCoverageService(_alerts.Object, _definitions.Object, new Lazy<IRosterService>(() => _roster.Object),
@@ -183,7 +197,7 @@ namespace Resgrid.Tests.Shifts
 		}
 
 		private void VerifySent(string userId, Func<Times> times) =>
-			_communication.Verify(c => c.SendNotificationAsync(userId, Dept, It.IsAny<string>(), It.IsAny<string>(), It.IsAny<Department>(), It.IsAny<string>(),
+			_communication.Verify(c => c.SendNotificationDeliveredAsync(userId, Dept, It.IsAny<string>(), It.IsAny<string>(), It.IsAny<Department>(), It.IsAny<string>(),
 				It.IsAny<UserProfile>(), It.IsAny<bool>(), "NSC:" + Dept), times);
 
 		[Test]
@@ -244,7 +258,7 @@ namespace Resgrid.Tests.Shifts
 
 			await _service.RunAsync(_now);
 
-			_communication.Verify(c => c.SendNotificationAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<Department>(),
+			_communication.Verify(c => c.SendNotificationDeliveredAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<Department>(),
 				It.IsAny<string>(), It.IsAny<UserProfile>(), It.IsAny<bool>(), It.IsAny<string>()), Times.Never);
 			_store.Single().NotifiedOn.Should().Be(_now, "an alert nobody could be told about is not retried every hour");
 			_raised.Should().ContainSingle(e => e.Change == ShiftCoverageWorkflowChanges.Understaffed);
@@ -299,6 +313,24 @@ namespace Resgrid.Tests.Shifts
 			await _service.RunAsync(_now.AddHours(2));
 			alert.ResolvedOn.Should().Be(_now.AddHours(2));
 			_raised.Should().BeEmpty("nobody was told it was short, so nobody is told it is restored");
+		}
+
+		[Test]
+		public async Task A_digest_that_could_be_sent_but_was_not_delivered_is_retried()
+		{
+			// SendNotificationAsync says the member could be sent to; only the delivered answer counts for the digest.
+			_delivered = false;
+
+			await _service.RunAsync(_now);
+
+			_store.Single().NotifiedOn.Should().BeNull();
+			_communication.Verify(c => c.SendNotificationAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<Department>(),
+				It.IsAny<string>(), It.IsAny<UserProfile>(), It.IsAny<bool>(), It.IsAny<string>()), Times.Never);
+
+			_delivered = true;
+			await _service.RunAsync(_now.AddHours(1));
+			_store.Single().NotifiedOn.Should().Be(_now.AddHours(1));
+			_raised.Should().ContainSingle(e => e.Change == ShiftCoverageWorkflowChanges.Understaffed);
 		}
 
 		[Test]
@@ -418,6 +450,157 @@ namespace Resgrid.Tests.Shifts
 			await _service.RunAsync(_now.AddHours(1));
 
 			alert.ResolvedOn.Should().BeNull("the seats could not be read, so the shortfall is not taken as filled");
+		}
+
+		private ShiftPosition Officer() =>
+			new ShiftPosition { ShiftPositionId = 31, ShiftId = ShiftId, DepartmentId = Dept, Name = "Officer", RequiredRoleId = Captain, MinimumCount = 1, IsRequired = true };
+
+		private void SeatShort(ShiftPosition position)
+		{
+			_rotations.Setup(r => r.IsEnabledAsync(Dept)).ReturnsAsync(true);
+			_positions.Setup(p => p.GetPositionsAsync(Dept, ShiftId)).ReturnsAsync(new List<ShiftPosition> { position });
+			_positions.Setup(p => p.EvaluateDayAsync(Dept, ShiftDayId, It.IsAny<DateTime?>())).ReturnsAsync(new ShiftDayPositions
+			{
+				ShiftId = ShiftId, ShiftDayId = ShiftDayId, Positions = new List<PositionFill> { new PositionFill { Position = position, Shortfall = 1 } }
+			});
+		}
+
+		[Test]
+		public async Task A_rotations_flag_that_cannot_be_read_keeps_seat_alerts_open()
+		{
+			_open = 0;
+			SeatShort(Officer());
+			await _service.RunAsync(_now);
+			var alert = _store.Should().ContainSingle().Subject;
+			alert.NotifiedOn.Should().Be(_now);
+
+			// IShiftRotationService.IsEnabledAsync reads a failed flag read as off; the confirming evaluation fails too.
+			_rotations.Setup(r => r.IsEnabledAsync(Dept)).ReturnsAsync(false);
+			_flags.Setup(f => f.EvaluateAsync(FeatureFlagKeys.ShiftsRotations, Dept, It.IsAny<IDictionary<string, string>>()))
+				.ThrowsAsync(new TimeoutException("flag store"));
+			await _service.RunAsync(_now.AddHours(1));
+			alert.ResolvedOn.Should().BeNull("the seats were not analyzed, so the shortfall is not taken as filled");
+
+			// A flag "not found" after an off answer is a failed read too (an undefined flag reads as on).
+			_flags.Setup(f => f.EvaluateAsync(FeatureFlagKeys.ShiftsRotations, Dept, It.IsAny<IDictionary<string, string>>()))
+				.ReturnsAsync(new FeatureFlagEvaluation { Key = FeatureFlagKeys.ShiftsRotations, IsEnabled = false, Source = FeatureFlagEvaluationSource.NotFound });
+			await _service.RunAsync(_now.AddHours(2));
+			alert.ResolvedOn.Should().BeNull();
+			_raised.Should().ContainSingle(e => e.Change == ShiftCoverageWorkflowChanges.Understaffed);
+
+			// Confirmed off: seats are no longer a need and the alert closes.
+			_flags.Setup(f => f.EvaluateAsync(FeatureFlagKeys.ShiftsRotations, Dept, It.IsAny<IDictionary<string, string>>()))
+				.ReturnsAsync(new FeatureFlagEvaluation { Key = FeatureFlagKeys.ShiftsRotations, IsEnabled = false, Source = FeatureFlagEvaluationSource.Override });
+			await _service.RunAsync(_now.AddHours(3));
+			alert.ResolvedOn.Should().Be(_now.AddHours(3));
+			_raised.Select(e => e.Change).Should().Equal(ShiftCoverageWorkflowChanges.Understaffed, ShiftCoverageWorkflowChanges.Restored);
+		}
+
+		[Test]
+		public async Task Seats_are_checked_at_every_window_boundary_and_keep_their_greatest_shortfall()
+		{
+			_open = 0;
+			var officer = Officer();
+			// 22:00–06:00 relative to a 07:00 start: open at the start (wraps), closes at minute 360, opens again at 1320.
+			var night = new ShiftPosition
+			{
+				ShiftPositionId = 32, ShiftId = ShiftId, DepartmentId = Dept, Name = "Night EMT", MinimumCount = 2, IsRequired = true,
+				ActiveFromMinute = 1320, ActiveToMinute = 360
+			};
+			var asked = new List<DateTime>();
+			_rotations.Setup(r => r.IsEnabledAsync(Dept)).ReturnsAsync(true);
+			_positions.Setup(p => p.GetPositionsAsync(Dept, ShiftId)).ReturnsAsync(new List<ShiftPosition> { officer, night });
+			_positions.Setup(p => p.EvaluateDayAsync(Dept, ShiftDayId, It.IsAny<DateTime?>())).ReturnsAsync((int d, int id, DateTime? at) =>
+			{
+				asked.Add(at.Value);
+				var minute = (int)(at.Value - _startsOnUtc).TotalMinutes;
+				var nightOpen = minute < 360 || minute >= 1320;
+				// The officer is short only at 22:00, when the one member who can sit it is taken by the night seat.
+				return new ShiftDayPositions
+				{
+					ShiftId = ShiftId, ShiftDayId = ShiftDayId,
+					Positions = new List<PositionFill>
+					{
+						new PositionFill { Position = officer, Shortfall = minute == 1320 ? 1 : 0 },
+						new PositionFill { Position = night, Active = nightOpen, Shortfall = nightOpen ? (minute == 0 ? 2 : 1) : 0 }
+					}
+				};
+			});
+
+			var needs = await _service.AnalyzeAsync(Dept, _now.Date, _now.Date.AddDays(7));
+
+			asked.Should().Equal(_startsOnUtc, _startsOnUtc.AddMinutes(360), _startsOnUtc.AddMinutes(1320));
+			var nightNeed = needs.Should().ContainSingle(n => n.ShiftPositionId == 32).Subject;
+			nightNeed.Kind.Should().Be((int)ShiftCoverageAlertKinds.Complement);
+			nightNeed.Filled.Should().Be(0, "the wrapping window is open and empty at the start");
+			nightNeed.AtUtc.Should().Be(_startsOnUtc);
+			var officerNeed = needs.Should().ContainSingle(n => n.ShiftPositionId == 31).Subject;
+			officerNeed.Filled.Should().Be(0);
+			officerNeed.AtUtc.Should().Be(_startsOnUtc.AddMinutes(1320));
+		}
+
+		[Test]
+		public void Seat_instants_are_the_start_and_every_window_boundary_inside_the_day()
+		{
+			var start = _startsOnUtc;
+			ShiftPosition W(int from, int to) => new ShiftPosition { ActiveFromMinute = from, ActiveToMinute = to };
+
+			ShiftCoverageService.SeatInstants(new[] { new ShiftPosition() }, start, start.AddDays(1)).Should().Equal(0);
+			ShiftCoverageService.SeatInstants(new[] { W(1320, 360), W(600, 900) }, start, start.AddDays(1)).Should().Equal(0, 360, 600, 900, 1320);
+			ShiftCoverageService.SeatInstants(new[] { W(600, 900) }, start, start.AddHours(12)).Should().Equal(0, 600);
+			ShiftCoverageService.SeatInstants(new[] { W(0, 120) }, start, start.AddDays(2)).Should().Equal(0, 120, 1440, 1560);
+		}
+
+		[Test]
+		public async Task An_alert_closes_on_its_days_current_start_not_the_stored_one()
+		{
+			await _service.RunAsync(_now);
+			var alert = _store.Single();
+			_open = 0;
+
+			// The day's start moved earlier and the day is now running: the stored start still says ahead, but the alert stays as it is.
+			var running = _now.AddHours(1);
+			_roster.Setup(r => r.GetSchedulesForLocalDatesAsync(Dept, It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<int?>(), It.IsAny<RosterChecks>(),
+				It.IsAny<CancellationToken>())).ReturnsAsync(() =>
+			{
+				var moved = Schedule();
+				moved.StartsOnUtc = running.AddMinutes(-30);
+				moved.EndsOnUtc = moved.StartsOnUtc.AddDays(1);
+				return new List<ShiftDaySchedule> { moved };
+			});
+			await _service.RunAsync(running);
+			alert.ResolvedOn.Should().BeNull("the day has started");
+
+			// The stored start is now in the past, but the day moved later again and is filled: it closes on its current start.
+			alert.StartsOnUtc = running.AddMinutes(-30);
+			_roster.Setup(r => r.GetSchedulesForLocalDatesAsync(Dept, It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<int?>(), It.IsAny<RosterChecks>(),
+				It.IsAny<CancellationToken>())).ReturnsAsync(() => new List<ShiftDaySchedule> { Schedule() });
+			await _service.RunAsync(running.AddHours(1));
+			alert.ResolvedOn.Should().Be(running.AddHours(1));
+		}
+
+		[Test]
+		public async Task An_alert_on_a_removed_future_day_closes()
+		{
+			await _service.RunAsync(_now);
+			_roster.Setup(r => r.GetSchedulesForLocalDatesAsync(Dept, It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<int?>(), It.IsAny<RosterChecks>(),
+				It.IsAny<CancellationToken>())).ReturnsAsync(new List<ShiftDaySchedule>());
+
+			await _service.RunAsync(_now.AddHours(1));
+
+			_store.Single().ResolvedOn.Should().Be(_now.AddHours(1));
+		}
+
+		[Test]
+		public async Task No_availability_read_starts_after_cancellation()
+		{
+			using var cancel = new CancellationTokenSource();
+			_availability.Setup(a => a.IsEnabledAsync(Dept)).ReturnsAsync(true).Callback(() => cancel.Cancel());
+
+			Func<Task> analyze = () => _service.AnalyzeAsync(Dept, _now.Date, _now.Date.AddDays(7), cancel.Token);
+
+			await analyze.Should().ThrowAsync<OperationCanceledException>();
+			_availability.Verify(a => a.GetAvailableForAsync(It.IsAny<int>(), It.IsAny<DateTime>(), It.IsAny<DateTime>()), Times.Never);
 		}
 
 		[Test]

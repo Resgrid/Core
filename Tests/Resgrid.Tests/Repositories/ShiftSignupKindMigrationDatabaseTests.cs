@@ -22,8 +22,10 @@ namespace Resgrid.Tests.Repositories
 	/// <summary>
 	/// Real-database proof for M0446 (shifts plan §4.3, D20 / SF-05) on both engines: existing sign-up rows are classified by rule. A
 	/// "remove from day" marker and a denied row in a group where the member stands on the shift become removals; a denied request in
-	/// another group stays a sign-up (it affects only itself); a live row a supervisor put on the day becomes SupervisorAssigned. User ids
-	/// compare case-insensitively. The rollback drops the column. The shift tables are stand-ins with only the columns the migration reads.
+	/// another group stays a sign-up (it affects only itself); a reviewed denied row on a shift that does not require approval is a removal
+	/// (a review only denies a pending request, and a request is pending only where approval is required); a live row a supervisor put on the
+	/// day becomes SupervisorAssigned. User ids compare case-insensitively. The rollback drops the column. The shift tables are stand-ins with
+	/// only the columns the migration reads.
 	/// Set RESGRID_ADP_SQLSERVER_TEST_CONNECTION / RESGRID_ADP_POSTGRES_TEST_CONNECTION (server-level connections) to run.
 	/// </summary>
 	[TestFixture(DatabaseTypes.SqlServer), TestFixture(DatabaseTypes.Postgres), NonParallelizable]
@@ -69,6 +71,7 @@ namespace Resgrid.Tests.Repositories
 			var text = IsPostgres ? "varchar(256)" : "nvarchar(256)";
 			var flag = IsPostgres ? "boolean" : "bit";
 			var timestamp = IsPostgres ? "timestamp" : "datetime2";
+			await setup.ExecuteAsync($"CREATE TABLE {Table("Shifts")} ({Table("ShiftId")} int PRIMARY KEY, {Table("RequireApproval")} {flag} NULL)");
 			await setup.ExecuteAsync($"CREATE TABLE {Table("ShiftPersons")} ({Table("ShiftPersonId")} int PRIMARY KEY, {Table("ShiftId")} int NOT NULL, " +
 				$"{Table("UserId")} {text} NOT NULL, {Table("GroupId")} int NULL)");
 			await setup.ExecuteAsync($"CREATE TABLE {Table("ShiftSignups")} ({Table("ShiftSignupId")} int PRIMARY KEY, {Table("ShiftId")} int NOT NULL, " +
@@ -76,12 +79,15 @@ namespace Resgrid.Tests.Repositories
 				$"{Table("Denied")} {flag} NOT NULL, {Table("DepartmentGroupId")} int NULL, {Table("ApprovalPending")} {flag} NOT NULL, " +
 				$"{Table("AssignedByUserId")} {text} NULL, {Table("ReviewedByUserId")} {text} NULL, {Table("ReviewedOn")} {timestamp} NULL)");
 
+			// Shift 1 requires approval (a denied row there is ambiguous unless it is a marker or a standing slot); 2 does not; 3 never set it.
+			await setup.ExecuteAsync($"INSERT INTO {Table("Shifts")} ({Table("ShiftId")}, {Table("RequireApproval")}) VALUES (1, @Yes), (2, @No), (3, NULL)",
+				new { Yes = true, No = false });
 			await setup.ExecuteAsync($"INSERT INTO {Table("ShiftPersons")} ({Table("ShiftPersonId")}, {Table("ShiftId")}, {Table("UserId")}, {Table("GroupId")}) " +
 				"VALUES (1, 1, 'alice', 10), (2, 1, 'bob', 10), (3, 1, 'frank', NULL)");
 
 			var insert = $"INSERT INTO {Table("ShiftSignups")} ({Table("ShiftSignupId")}, {Table("ShiftId")}, {Table("UserId")}, {Table("SignupTimestamp")}, " +
 			             $"{Table("ShiftDay")}, {Table("Denied")}, {Table("DepartmentGroupId")}, {Table("ApprovalPending")}, {Table("AssignedByUserId")}, " +
-			             $"{Table("ReviewedByUserId")}, {Table("ReviewedOn")}) VALUES (@Id, 1, @UserId, @SignedUp, @Day, @Denied, @GroupId, @Pending, @AssignedBy, " +
+			             $"{Table("ReviewedByUserId")}, {Table("ReviewedOn")}) VALUES (@Id, @ShiftId, @UserId, @SignedUp, @Day, @Denied, @GroupId, @Pending, @AssignedBy, " +
 			             "@ReviewedBy, @ReviewedOn)";
 			var day = new DateTime(2026, 3, 7);
 			await setup.ExecuteAsync(insert, new[]
@@ -98,15 +104,21 @@ namespace Resgrid.Tests.Repositories
 				Row(5, "dave", Reviewed, day, false, 10, "DAVE", null, null),
 				Row(6, "erin", Reviewed, day, false, 10, null, null, null),
 				// 7: frank stands with no group; a denied row with no group is his removal.
-				Row(7, "frank", Reviewed.AddHours(-3), day, true, null, null, "sup", Reviewed)
+				Row(7, "frank", Reviewed.AddHours(-3), day, true, null, null, "sup", Reviewed),
+				// 8: hank signed himself up on a shift without approval and a supervisor took him off the day: a removal.
+				Row(8, "hank", Reviewed.AddHours(-4), day, true, 10, null, "sup", Reviewed, shiftId: 2),
+				// 9: the same on a shift whose approval flag was never set.
+				Row(9, "ivy", Reviewed.AddHours(-4), day, true, 10, null, "sup", Reviewed, shiftId: 3),
+				// 10: a denied row on a shift without approval but with no review recorded stays a sign-up.
+				Row(10, "jack", Reviewed.AddHours(-4), day, true, 10, null, null, null, shiftId: 2)
 			});
 
 			MigrateUp();
 		}
 
 		private static object Row(int id, string userId, DateTime signedUp, DateTime day, bool denied, int? groupId, string assignedBy, string reviewedBy,
-			DateTime? reviewedOn) =>
-			new { Id = id, UserId = userId, SignedUp = signedUp, Day = day, Denied = denied, GroupId = groupId, Pending = false, AssignedBy = assignedBy,
+			DateTime? reviewedOn, int shiftId = 1) =>
+			new { Id = id, ShiftId = shiftId, UserId = userId, SignedUp = signedUp, Day = day, Denied = denied, GroupId = groupId, Pending = false, AssignedBy = assignedBy,
 				ReviewedBy = reviewedBy, ReviewedOn = reviewedOn };
 
 		private void MigrateUp()
@@ -151,6 +163,9 @@ namespace Resgrid.Tests.Repositories
 			kinds[5].Should().Be((int)ShiftSignupKinds.Signup, "assigned by the member themselves");
 			kinds[6].Should().Be((int)ShiftSignupKinds.Signup);
 			kinds[7].Should().Be((int)ShiftSignupKinds.Removal, "no-group standing slot");
+			kinds[8].Should().Be((int)ShiftSignupKinds.Removal, "a review on a shift without approval only ever took a sign-up off the day");
+			kinds[9].Should().Be((int)ShiftSignupKinds.Removal, "an unset approval flag means no approval");
+			kinds[10].Should().Be((int)ShiftSignupKinds.Signup, "no review recorded");
 		}
 
 		[Test, Order(2)]

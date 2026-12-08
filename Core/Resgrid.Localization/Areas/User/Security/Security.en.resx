@@ -2187,25 +2187,25 @@
     <value>Build rotation patterns, bind a shift to a crew of a pattern and apply it, record day exceptions, set relief (Kelly day) rules and a shift's positions, and set which role can cover another. With the group lock, only for shifts that include their own group, and not patterns or role coverage. Members always see the rotation, their crew and the day's positions.</value>
   </data>
   <data name="AuditLogTypeShiftPatternChanged" xml:space="preserve">
-    <value>Rotation pattern changed</value>
+    <value>Rotation Pattern Changed</value>
   </data>
   <data name="AuditLogTypeShiftPatternRegenerated" xml:space="preserve">
-    <value>Shift rotation applied</value>
+    <value>Shift Rotation Applied</value>
   </data>
   <data name="AuditLogTypeShiftDayExceptionChanged" xml:space="preserve">
-    <value>Rotation day exception changed</value>
+    <value>Rotation Day Exception Changed</value>
   </data>
   <data name="AuditLogTypeReliefRuleChanged" xml:space="preserve">
-    <value>Relief rule changed</value>
+    <value>Relief Rule Changed</value>
   </data>
   <data name="AuditLogTypeShiftPositionChanged" xml:space="preserve">
-    <value>Shift position changed</value>
+    <value>Shift Position Changed</value>
   </data>
   <data name="AuditLogTypeRoleCoverageChanged" xml:space="preserve">
-    <value>Role coverage changed</value>
+    <value>Role Coverage Changed</value>
   </data>
   <data name="AuditLogTypeSeatQualificationModeChanged" xml:space="preserve">
-    <value>Seat qualification mode changed</value>
+    <value>Seat Qualification Mode Changed</value>
   </data>
   <data name="PermLaborRulesSectionHeader" xml:space="preserve">
     <value>Shifts: labor rules</value>
@@ -2223,28 +2223,28 @@
     <value>Go ahead with a sign-up, assignment or trade that a Block labor rule refuses, giving a reason that is recorded. With the group lock, only for members of the holder's own group. Rules that only need a reason do not need this permission.</value>
   </data>
   <data name="AuditLogTypeMemberLaborClassChanged" xml:space="preserve">
-    <value>Member labor class changed</value>
+    <value>Member Labor Class Changed</value>
   </data>
   <data name="AuditLogTypeAvailabilitySetBySupervisor" xml:space="preserve">
-    <value>Availability set by supervisor</value>
+    <value>Availability Set By Supervisor</value>
   </data>
   <data name="AuditLogTypeShiftSegmentAdjusted" xml:space="preserve">
-    <value>Shift segment adjusted</value>
+    <value>Shift Segment Adjusted</value>
   </data>
   <data name="AuditLogTypeLaborRuleSetActivated" xml:space="preserve">
-    <value>Labor rule set activated</value>
+    <value>Labor Rule Set Activated</value>
   </data>
   <data name="AuditLogTypeLaborRuleSetChanged" xml:space="preserve">
-    <value>Labor rule set changed</value>
+    <value>Labor Rule Set Changed</value>
   </data>
   <data name="AuditLogTypeLaborRuleOverridden" xml:space="preserve">
-    <value>Labor rule overridden</value>
+    <value>Labor Rule Overridden</value>
   </data>
   <data name="AuditLogTypeWorkingTimeOptOutRecorded" xml:space="preserve">
-    <value>Working time opt-out recorded</value>
+    <value>Working Time Opt-Out Recorded</value>
   </data>
   <data name="AuditLogTypeWorkingTimeOptOutWithdrawn" xml:space="preserve">
-    <value>Working time opt-out withdrawn</value>
+    <value>Working Time Opt-Out Withdrawn</value>
   </data>
   <data name="PermVacanciesSectionHeader" xml:space="preserve">
     <value>Shifts: open shifts and recall</value>
@@ -2262,28 +2262,28 @@
     <value>Start and close an emergency recall or a deployment availability poll, which reaches off-duty members by critical push (and SMS or voice when allowed). Department-wide.</value>
   </data>
   <data name="AuditLogTypeVacancyCreatedManually" xml:space="preserve">
-    <value>Vacancy created manually</value>
+    <value>Vacancy Created Manually</value>
   </data>
   <data name="AuditLogTypeVacancyCancelled" xml:space="preserve">
-    <value>Vacancy cancelled</value>
+    <value>Vacancy Cancelled</value>
   </data>
   <data name="AuditLogTypeVacancyFilledManually" xml:space="preserve">
-    <value>Vacancy filled manually</value>
+    <value>Vacancy Filled Manually</value>
   </data>
   <data name="AuditLogTypeCampaignStarted" xml:space="preserve">
-    <value>Callback campaign started</value>
+    <value>Callback Campaign Started</value>
   </data>
   <data name="AuditLogTypeCampaignStopped" xml:space="preserve">
-    <value>Callback campaign stopped</value>
+    <value>Callback Campaign Stopped</value>
   </data>
   <data name="AuditLogTypeRecallStarted" xml:space="preserve">
-    <value>Recall started</value>
+    <value>Recall Started</value>
   </data>
   <data name="AuditLogTypeRecallClosed" xml:space="preserve">
-    <value>Recall closed</value>
+    <value>Recall Closed</value>
   </data>
   <data name="AuditLogTypeVacancyDeliveryPolicyChanged" xml:space="preserve">
-    <value>Vacancy delivery policy changed</value>
+    <value>Vacancy Delivery Policy Changed</value>
   </data>
 </root>
 

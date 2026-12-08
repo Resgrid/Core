@@ -48,6 +48,13 @@ namespace Resgrid.Model.Repositories
 		Task<List<LaborRuleSet>> GetForDepartmentAsync(int departmentId);
 
 		Task<LaborRuleSet> GetByIdForDepartmentAsync(int departmentId, int laborRuleSetId);
+
+		/// <summary>
+		/// Activates the set and advances its version only while it is still inactive, live and at <paramref name="expectedVersion"/> (the
+		/// version the activation preview evaluated). False: the set changed or was activated since; preview it again.
+		/// </summary>
+		Task<bool> TryActivateAsync(int departmentId, int laborRuleSetId, int expectedVersion, string userId, DateTime nowUtc,
+			CancellationToken cancellationToken = default);
 	}
 
 	public interface ILaborRulesRepository : IRepository<LaborRule>

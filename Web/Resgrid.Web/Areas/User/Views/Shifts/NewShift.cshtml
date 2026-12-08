@@ -148,7 +148,7 @@
                                     </div>
 
                                     <div class="form-group">
-                                        <label class="col-sm-2 control-label">@localizer["ShiftLengthLabel"]</label>
+                                        <label class="col-sm-2 control-label" asp-for="LengthHours">@localizer["ShiftLengthLabel"]</label>
                                         <div class="col-sm-3">
                                             <input type="number" class="form-control" asp-for="LengthHours" min="0.25" max="336" step="0.25">
                                             <span class="help-block m-b-none">@localizer["ShiftLengthHelp"]</span>
@@ -330,6 +330,14 @@
 
                     var $valid = $validate.isValid();
                     if (!$valid) {
+                        return false;
+                    }
+
+                    // The finish button submits without the browser's checks, so the length's quarter-hour step and range are checked
+                    // here, as the edit form's browser validation does.
+                    var length = document.getElementById('LengthHours');
+                    if (length && $(length).is(':visible') && length.checkValidity && !length.checkValidity()) {
+                        length.reportValidity();
                         return false;
                     }
 

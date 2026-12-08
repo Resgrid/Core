@@ -189,12 +189,12 @@ namespace Resgrid.Tests.Repositories
 			}, CancellationToken.None);
 		}
 
-		private async Task PolicyAsync(int departmentId, int? escalateAfterHours)
+		private async Task PolicyAsync(int departmentId, int? escalateAfterHours, int? departmentGroupId = null)
 		{
 			await using var database = Connect(_connection);
 			await database.ExecuteAsync(
-				$"INSERT INTO {Table("TimeOffPolicies")} ({Table("DepartmentId")}, {Table("ApprovalMode")}, {Table("GroupAdminsApprove")}, {Table("EscalateAfterHours")}, {Table("CreatedOn")}) " +
-				"VALUES (@DepartmentId, 0, @Yes, @Hours, @Now)", new { DepartmentId = departmentId, Yes = true, Hours = escalateAfterHours, Now });
+				$"INSERT INTO {Table("TimeOffPolicies")} ({Table("DepartmentId")}, {Table("DepartmentGroupId")}, {Table("ApprovalMode")}, {Table("GroupAdminsApprove")}, {Table("EscalateAfterHours")}, {Table("CreatedOn")}) " +
+				"VALUES (@DepartmentId, @GroupId, 0, @Yes, @Hours, @Now)", new { DepartmentId = departmentId, GroupId = departmentGroupId, Yes = true, Hours = escalateAfterHours, Now });
 		}
 
 		private async Task ApprovalAsync(int approvalRequestId, ApprovalRequestStatuses status)
@@ -225,6 +225,22 @@ namespace Resgrid.Tests.Repositories
 			first.Select(r => r.TimeOffRequestId).Should().Equal(escalates.TimeOffRequestId, chainDecided.TimeOffRequestId);
 			var next = await Requests().GetSweepCandidatesAsync(Now, TimeSpan.FromDays(14), 2, first.Max(r => r.TimeOffRequestId));
 			next.Select(r => r.TimeOffRequestId).Should().Equal(started.TimeOffRequestId);
+		}
+
+		[Test]
+		public async Task A_department_without_a_default_policy_escalates_on_the_built_in_hours()
+		{
+			// Department 9 saved a policy for one group only (one that never escalates): every other member falls back to TimeOffPolicy.BuiltIn
+			// (48 hours), so the group policy must not hide them. Department 10 saved no policy at all. Department 8's default never escalates.
+			await PolicyAsync(9, null, departmentGroupId: 30);
+			await PolicyAsync(OtherDepartmentId, null);
+			var due = await RequestAsync((int)TimeOffRequestStates.Pending, departmentId: 9, submitted: Now.AddDays(-3));
+			await RequestAsync((int)TimeOffRequestStates.Pending, departmentId: 9, submitted: Now.AddDays(-1)); // 24 hours: the built-in 48 have not passed
+			var noPolicy = await RequestAsync((int)TimeOffRequestStates.Pending, departmentId: 10, submitted: Now.AddDays(-3));
+			await RequestAsync((int)TimeOffRequestStates.Pending, departmentId: OtherDepartmentId, submitted: Now.AddDays(-3)); // its default governs: never escalates
+
+			var all = await Requests().GetSweepCandidatesAsync(Now, TimeSpan.FromDays(14), 50);
+			all.Select(r => r.TimeOffRequestId).Should().Equal(due.TimeOffRequestId, noPolicy.TimeOffRequestId);
 		}
 
 		[Test]

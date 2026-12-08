@@ -77,6 +77,36 @@ const htmlJson = value => JSON.stringify(value).replace(/</g, '\\u003c');
         await page.waitForFunction(() => document.querySelector('input[type=file]').value === '');
         await picker.setInputFiles(uploadFile);
         await page.waitForFunction(() => window.uploadAttempts === 2 && document.querySelector('input[type=file]').value === '');
+
+        // PR #600: a drawn signature and a located position report as input (the ADP draft tracker keeps the run on the page for them), and
+        // a save that completes while the run is held off the page (ADP conceal detaches it) still records its revision and notice.
+        const signature = { ...item, Id: '55555555-5555-5555-5555-555555555555', Name: 'Signed by', Type: 9, Required: false, Critical: false, RequireNoteOnFail: false, PassingValue: null };
+        const signed = { Completion: { Id: run.Completion.Id }, Form: { ...definition, Sections: [{ ...definition.Sections[0], Items: [signature] }] }, Input: { Revision: 4, Answers: [], Note: null }, Files: [] };
+        await page.setContent(`<div id="checklist-error" hidden></div><div id="checklist-saved" hidden></div><form id="checklist-run" action="/run/save" data-upload="/upload" data-remove="/remove" data-evidence="/evidence"><input name="id" value="${signed.Completion.Id}"><input name="inputJson"><input name="__RequestVerificationToken" value="csrf"><div id="checklist-answers"></div><button type="submit" name="submit" value="false">Save progress</button></form><script id="checklist-run-data" type="application/json">${htmlJson(signed)}</script>`);
+        await page.evaluate(() => {
+            window.requests = []; window.fetch = (url, options) => new Promise(resolve => requests.push({ url, fields: Object.fromEntries(options.body.entries()), resolve }));
+            window.inputEvents = 0; document.addEventListener('input', () => inputEvents++, true);
+            Object.defineProperty(navigator, 'geolocation', { configurable: true, value: { getCurrentPosition: success => success({ coords: { latitude: 45.5, longitude: -122.6 } }) } });
+        });
+        await page.addScriptTag({ path: script });
+        const pad = await page.locator('canvas').first().boundingBox();
+        await page.mouse.move(pad.x + 10, pad.y + 10); await page.mouse.down(); await page.mouse.move(pad.x + 60, pad.y + 30); await page.mouse.up();
+        assert.equal(await page.evaluate(() => inputEvents), 1, 'a drawn stroke reports as input');
+        await page.getByRole('button', { name: 'Use current location', exact: true }).click();
+        assert.equal(await page.getByLabel('Reported latitude', { exact: true }).inputValue(), '45.5');
+        assert.equal(await page.evaluate(() => inputEvents), 3, 'a located position reports as input on both coordinate fields');
+        await page.getByRole('button', { name: 'Save progress', exact: true }).click();
+        await page.evaluate(() => { window.heldParts = ['checklist-error', 'checklist-saved', 'checklist-run'].map(id => document.getElementById(id)); heldParts.forEach(node => node.remove()); });
+        await page.evaluate(() => requests[0].resolve({ ok: true, status: 200, json: async () => ({ revision: 5 }) }));
+        await page.waitForFunction(() => !heldParts[1].hidden);
+        assert.equal(await page.evaluate(() => heldParts[1].textContent), 'Progress saved.', 'the held notice records the accepted save');
+        await page.evaluate(() => heldParts.forEach(node => document.body.appendChild(node)));
+        await page.getByRole('button', { name: 'Save progress', exact: true }).click();
+        const resumed = JSON.parse(await page.evaluate(() => requests[1].fields.inputJson));
+        assert.equal(resumed.Revision, 5, 'the revision accepted while held is kept'); assert.equal(resumed.Latitude, 45.5); assert.equal(resumed.Longitude, -122.6);
+        await page.evaluate(() => { heldParts.forEach(node => node.remove()); requests[1].resolve({ ok: false, status: 409, json: async () => ({ message: 'Reload before saving.' }) }); });
+        await page.waitForFunction(() => !heldParts[0].hidden);
+        assert.match(await page.evaluate(() => heldParts[0].textContent), /Reload/, 'a refusal while held is reported in the held error area');
         assert.deepEqual(errors, []);
         console.log('PASS: builder types and ordering, escaped content, conditional visibility, serialized saves, revision updates, CSRF, conflict preserves unsaved work.');
     } finally { await browser.close(); }

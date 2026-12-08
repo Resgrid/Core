@@ -218,6 +218,14 @@
     <value>Ein Ende zur oder vor der Startzeit liegt am nächsten Tag.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="ExtraDaysLabel" xml:space="preserve">
+    <value>Zusätzliche Tage</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExtraDaysHelp" xml:space="preserve">
+    <value>Zusätzliche Tage: die ganzen Tage, die das Fenster über die Endzeit hinaus dauert (eine ganze Woche: gleicher Start und gleiches Ende, plus 6 Tage).</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="EffectiveFromLabel" xml:space="preserve">
     <value>Gültig ab</value>
     <comment>machine-translated</comment>

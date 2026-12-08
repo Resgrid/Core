@@ -29,9 +29,12 @@ namespace Resgrid.Workers.Console.Tasks
 
 				var result = await new RotationGenerationLogic().Process(cancellationToken);
 
-				if (result != null && !result.Item1)
-					_logger.LogWarning($"RotationGeneration::{result.Item2}");
-				else if (!string.IsNullOrWhiteSpace(result?.Item2))
+				// A pass with a failed binding is a failed job, so the scheduler records it and retries (ChatRetentionTask precedent). Days and
+				// relief written for the other bindings stay: every write is idempotent and the retry skips what exists.
+				if (result == null || !result.Item1)
+					throw new InvalidOperationException($"RotationGeneration::{result?.Item2}");
+
+				if (!string.IsNullOrWhiteSpace(result.Item2))
 					_logger.LogInformation($"RotationGeneration::{result.Item2}");
 
 				progress.Report(100, $"Finishing the {Name} Task");
@@ -42,8 +45,9 @@ namespace Resgrid.Workers.Console.Tasks
 			}
 			catch (Exception ex)
 			{
-				Resgrid.Framework.Logging.LogException(ex);
+				// The logic and the service already reported each failure to Sentry; this is the host log line before the job fails.
 				_logger.LogError(ex.ToString());
+				throw;
 			}
 		}
 	}

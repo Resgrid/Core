@@ -127,7 +127,7 @@ namespace Resgrid.Tests.Web.User
 			builder.Services.AddHttpContextAccessor();
 			builder.Services.AddLocalization();
 			builder.Services.AddAdminAssistFieldHelpStubs();
-			builder.Services.AddWebOptimizer();
+			builder.Services.AddWebOptimizerForTests();
 			builder.Services.AddDataProtection().UseEphemeralDataProtectionProvider();
 			builder.Services.AddControllersWithViews()
 				.AddApplicationPart(typeof(Resgrid.Web.Areas.User.Controllers.DispatcherDeskController).Assembly)

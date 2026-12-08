@@ -517,32 +517,48 @@ namespace Resgrid.Model.Vacancies
 		/// </summary>
 		public static VacancyChainVerdict Verify(int departmentId, IEnumerable<IReadOnlyList<VacancyOfferEvent>> pages, VacancyOfferChainCheckpoint checkpoint)
 		{
-			var verdict = new VacancyChainVerdict { TailSequence = 0, TailHash = VacancyOfferChain.Genesis };
-			var mark = checkpoint != null && checkpoint.Sequence > 0 ? checkpoint : null;
+			var verdict = StartVerify();
 			foreach (var page in pages ?? Enumerable.Empty<IReadOnlyList<VacancyOfferEvent>>())
-			{
-				if (page == null || page.Count == 0)
+				if (page == null || page.Count == 0 || !VerifyPage(departmentId, page, checkpoint, verdict))
 					break;
-				if (mark != null)
+			return FinishVerify(verdict, checkpoint);
+		}
+
+		/// <summary>A verdict before the first page: the chain starts at the genesis hash.</summary>
+		public static VacancyChainVerdict StartVerify() => new VacancyChainVerdict { TailSequence = 0, TailHash = VacancyOfferChain.Genesis };
+
+		/// <summary>Checks the next page (sequence order) into <paramref name="verdict"/>; false once a break is found (stop reading).</summary>
+		public static bool VerifyPage(int departmentId, IReadOnlyList<VacancyOfferEvent> page, VacancyOfferChainCheckpoint checkpoint, VacancyChainVerdict verdict)
+		{
+			if (verdict == null || verdict.IsBroken)
+				return false;
+			if (page == null || page.Count == 0)
+				return true;
+			if (checkpoint != null && checkpoint.Sequence > 0)
+			{
+				var atMark = page.FirstOrDefault(r => r != null && r.Sequence == checkpoint.Sequence);
+				if (atMark != null && !string.Equals(atMark.Hash, checkpoint.Hash, StringComparison.Ordinal))
 				{
-					var atMark = page.FirstOrDefault(r => r.Sequence == mark.Sequence);
-					if (atMark != null && !string.Equals(atMark.Hash, mark.Hash, StringComparison.Ordinal))
-					{
-						verdict.BrokenAtSequence = mark.Sequence;
-						return verdict;
-					}
+					verdict.BrokenAtSequence = checkpoint.Sequence;
+					return false;
 				}
-				var bad = VacancyOfferChain.VerifySegment(page, departmentId, verdict.TailSequence, verdict.TailHash, out var tailSequence, out var tailHash);
-				verdict.RowsChecked += page.Count;
-				if (bad.HasValue)
-				{
-					verdict.BrokenAtSequence = bad.Value;
-					return verdict;
-				}
-				verdict.TailSequence = tailSequence;
-				verdict.TailHash = tailHash;
 			}
-			if (mark != null && verdict.TailSequence < mark.Sequence)
+			var bad = VacancyOfferChain.VerifySegment(page, departmentId, verdict.TailSequence, verdict.TailHash, out var tailSequence, out var tailHash);
+			verdict.RowsChecked += page.Count;
+			if (bad.HasValue)
+			{
+				verdict.BrokenAtSequence = bad.Value;
+				return false;
+			}
+			verdict.TailSequence = tailSequence;
+			verdict.TailHash = tailHash;
+			return true;
+		}
+
+		/// <summary>After the last page: a chain shorter than the checkpoint (rows removed from its end) is a break.</summary>
+		public static VacancyChainVerdict FinishVerify(VacancyChainVerdict verdict, VacancyOfferChainCheckpoint checkpoint)
+		{
+			if (verdict != null && !verdict.IsBroken && checkpoint != null && checkpoint.Sequence > 0 && verdict.TailSequence < checkpoint.Sequence)
 				verdict.BrokenAtSequence = verdict.TailSequence + 1;
 			return verdict;
 		}

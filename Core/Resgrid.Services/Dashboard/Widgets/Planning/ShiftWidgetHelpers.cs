@@ -15,9 +15,15 @@ namespace Resgrid.Services.Dashboard.Widgets.Planning
 		internal static ShiftDay FindDay(Shift shift, DateTime date) =>
 			shift?.Days?.FirstOrDefault(x => x != null && x.Day.Date == date.Date);
 
-		/// <summary>A signup's department-local window (the shift's start/end times on the signup's day).</summary>
-		internal static (DateTime Start, DateTime End) Window(Shift shift, DateTime shiftDay) =>
-			ShiftTimeWindow.GetWindow(shiftDay, shift);
+		/// <summary>
+		/// A signup's department-local window: the shift day's stored window when the shift has that day loaded with one (a day already running
+		/// when the shift's times were edited keeps its window), else the shift's start/end times on the signup's day.
+		/// </summary>
+		internal static (DateTime Start, DateTime End) Window(Shift shift, DateTime shiftDay, Department department)
+		{
+			var day = FindDay(shift, shiftDay);
+			return day != null ? Resgrid.Model.Roster.ShiftTimes.OccurrenceLocalWindow(day, shift, department) : ShiftTimeWindow.GetWindow(shiftDay, shift);
+		}
 
 		internal static DateTime ToUtc(DateTime local, Department department) =>
 			department != null ? local.DepartmentLocalToUtc(department) : DateTime.SpecifyKind(local, DateTimeKind.Utc);

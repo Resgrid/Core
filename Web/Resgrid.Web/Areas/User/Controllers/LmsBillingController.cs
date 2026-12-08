@@ -86,6 +86,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (status != null && !status.HasEntityPlan && !status.Active)
 				view.Notices.Add(AddonStrings["LmsRequiresPaidPlan"]);
 
+			// First: the LMS is the software only. No course library or partner content comes with it (Academy and starters aside).
+			view.Notes.Add(AddonStrings["LmsBillingContentNote"]);
 			view.Notes.Add(AddonStrings["LmsBillingPacksNote"]);
 			view.Notes.Add(AddonStrings["LmsBillingSeatsNote"]);
 			view.Notes.Add(AddonStrings["LmsBillingFreeNote"]);

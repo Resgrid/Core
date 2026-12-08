@@ -291,6 +291,60 @@ namespace Resgrid.Tests.Repositories
 		}
 
 		[Test]
+		public async Task Progress_writes_land_only_on_the_binding_and_rule_as_they_were_applied()
+		{
+			// A binding as the generation run read it (no shift code), then edited under it by a manager.
+			var applied = await Rotations().InsertAsync(new ShiftRotation
+			{
+				DepartmentId = DepartmentId, ShiftId = 61, RotationPatternId = 1, Crew = "A", AnchorDate = new DateTime(2026, 12, 1), GenerateDaysAhead = 400,
+				IsActive = true, CreatedOn = Now, CreatedByUserId = "admin"
+			}, CancellationToken.None);
+			(await Rotations().UpdateGenerationProgressAsync(applied, new DateTime(2028, 1, 5), 3)).Should().BeTrue();
+			var stored = await Rotations().GetForShiftAsync(DepartmentId, 61);
+			stored.GeneratedThrough.Should().Be(new DateTime(2028, 1, 5));
+			stored.PatternVersion.Should().Be(3);
+			stored.Crew.Should().Be("A");
+
+			var other = new ShiftRotation
+			{
+				ShiftRotationId = applied.ShiftRotationId, DepartmentId = OtherDepartmentId, RotationPatternId = 1, Crew = "A", AnchorDate = applied.AnchorDate,
+				GenerateDaysAhead = 400
+			};
+			(await Rotations().UpdateGenerationProgressAsync(other, new DateTime(2029, 1, 1), 9)).Should().BeFalse("another department cannot write the row");
+
+			stored.ShiftCode = "D";
+			await Rotations().UpdateAsync(stored, CancellationToken.None);
+			(await Rotations().UpdateGenerationProgressAsync(applied, new DateTime(2028, 2, 1), 4)).Should().BeFalse("the code changed under the run");
+			applied.ShiftCode = "D";
+			(await Rotations().UpdateGenerationProgressAsync(applied, new DateTime(2028, 2, 1), 4)).Should().BeTrue();
+
+			var current = await Rotations().GetForShiftAsync(DepartmentId, 61);
+			current.IsActive = false;
+			await Rotations().UpdateAsync(current, CancellationToken.None);
+			(await Rotations().UpdateGenerationProgressAsync(applied, new DateTime(2028, 3, 1), 5)).Should().BeFalse("a removed binding stays removed");
+			var removed = await Rotations().GetForShiftAsync(DepartmentId, 61);
+			removed.IsActive.Should().BeFalse();
+			removed.GeneratedThrough.Should().Be(new DateTime(2028, 2, 1));
+			removed.PatternVersion.Should().Be(4);
+
+			var rule = await Rules().InsertAsync(new ReliefRule
+			{
+				DepartmentId = DepartmentId, ShiftId = 61, Name = "Kelly 61", EveryNthTour = 7, IsActive = true, CreatedOn = Now, CreatedByUserId = "admin"
+			}, CancellationToken.None);
+			(await Rules().UpdateAppliedThroughAsync(DepartmentId, rule.ReliefRuleId, new DateTime(2027, 4, 1))).Should().BeTrue();
+			(await Rules().UpdateAppliedThroughAsync(OtherDepartmentId, rule.ReliefRuleId, new DateTime(2027, 6, 1))).Should().BeFalse();
+			(await Rules().GetByIdForDepartmentAsync(DepartmentId, rule.ReliefRuleId)).AppliedThrough.Should().Be(new DateTime(2027, 4, 1));
+
+			var turnedOff = await Rules().GetByIdForDepartmentAsync(DepartmentId, rule.ReliefRuleId);
+			turnedOff.IsActive = false;
+			await Rules().UpdateAsync(turnedOff, CancellationToken.None);
+			(await Rules().UpdateAppliedThroughAsync(DepartmentId, rule.ReliefRuleId, new DateTime(2027, 5, 1))).Should().BeFalse("a rule turned off stays off");
+			var off = await Rules().GetByIdForDepartmentAsync(DepartmentId, rule.ReliefRuleId);
+			off.IsActive.Should().BeFalse();
+			off.AppliedThrough.Should().Be(new DateTime(2027, 4, 1));
+		}
+
+		[Test]
 		public async Task Positions_hide_deleted_rows_and_coverage_is_one_row_per_role_pair()
 		{
 			await Positions().InsertAsync(new ShiftPosition

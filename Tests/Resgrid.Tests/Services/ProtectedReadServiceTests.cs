@@ -433,6 +433,9 @@ namespace Resgrid.Tests.Services
 			// Workforce Pro SM7 time and pay, catalog v42: wholly private Content through WorkforcePayTables.Fields<T>() in WorkforcePayService
 			// (reveal with the grant; pricing, reports and exports through the costing workload purpose). Setup tables are configuration and unbound.
 			covered = covered.Concat(Resgrid.Model.WorkforcePay.WorkforcePayTables.ProtectedContent).ToArray();
+			// Shifts SM4 labor rules, catalog v43: an override's reason through the LaborRuleProtectedFields.Overrides accessor map in
+			// LaborRulesService.RevealAsync (rule set managers, override holders and the member; REDACTED otherwise).
+			covered = covered.Concat(Resgrid.Model.LaborRuleProtectedFields.All().Select(f => f.Table).Distinct()).ToArray();
 
 			AdpTableBindings.V1.Select(b => b.TableName)
 				.Should().BeEquivalentTo(covered.Concat(withoutReadAccessors),

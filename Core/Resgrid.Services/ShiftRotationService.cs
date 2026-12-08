@@ -11,6 +11,7 @@ using Resgrid.Model.Events;
 using Resgrid.Model.Helpers;
 using Resgrid.Model.Providers;
 using Resgrid.Model.Repositories;
+using Resgrid.Model.Repositories.Queries;
 using Resgrid.Model.Roster;
 using Resgrid.Model.Rotations;
 using Resgrid.Model.Services;
@@ -45,11 +46,12 @@ namespace Resgrid.Services
 		private readonly IMemberLeaveService _leave;
 		private readonly Lazy<IRosterService> _roster;
 		private readonly IEventAggregator _events;
+		private readonly IUnitOfWork _unitOfWork;
 
 		public ShiftRotationService(IRotationPatternsRepository patterns, IShiftRotationsRepository rotations, IShiftDayExceptionsRepository exceptions,
 			IReliefRulesRepository reliefRules, IReliefRuleMembersRepository reliefMembers, IShiftReliefDaysRepository reliefDays, IShiftsService shifts,
 			IDepartmentsService departments, IDepartmentGroupsService groups, IPersonnelRolesService roles, IPermissionsService permissions,
-			IFeatureToggleService flags, IMemberLeaveService leave, Lazy<IRosterService> roster, IEventAggregator events)
+			IFeatureToggleService flags, IMemberLeaveService leave, Lazy<IRosterService> roster, IEventAggregator events, IUnitOfWork unitOfWork)
 		{
 			_patterns = patterns;
 			_rotations = rotations;
@@ -66,6 +68,7 @@ namespace Resgrid.Services
 			_leave = leave;
 			_roster = roster;
 			_events = events;
+			_unitOfWork = unitOfWork;
 		}
 
 		#region Flag and access
@@ -210,24 +213,32 @@ namespace Resgrid.Services
 
 			Audit(saved.DepartmentId, userId, AuditLogTypes.ShiftPatternChanged, before, JsonConvert.SerializeObject(PatternSnapshot(saved)));
 
-			if (shapeChanged)
+			// A changed grid re-applies every bound shift; a binding still on an older version (an earlier re-apply that failed) is finished
+			// on any save of the pattern, changed or not (CR039).
+			var bindings = pattern.RotationPatternId > 0
+				? (await _rotations.GetForPatternAsync(saved.DepartmentId, saved.RotationPatternId) ?? new List<ShiftRotation>())
+					.Where(b => b.IsActive && (shapeChanged || IsPendingPatternVersion(b, saved))).ToList()
+				: new List<ShiftRotation>();
+			if (shapeChanged || bindings.Count > 0)
 			{
 				var department = await _departments.GetDepartmentByIdAsync(saved.DepartmentId, false);
 				var today = LocalToday(department, now);
-				ContentWorkflowContext.Publish(_events, new RotationWorkflowEvent
-				{
-					DepartmentId = saved.DepartmentId,
-					Change = RotationWorkflowChanges.PatternChanged,
-					PatternId = saved.RotationPatternId,
-					PatternVersion = saved.Version,
-					EffectiveFrom = today.AddDays(1),
-					ActorUserId = userId,
-					OccurredOn = now
-				});
+				if (shapeChanged)
+					ContentWorkflowContext.Publish(_events, new RotationWorkflowEvent
+					{
+						DepartmentId = saved.DepartmentId,
+						Change = RotationWorkflowChanges.PatternChanged,
+						PatternId = saved.RotationPatternId,
+						PatternVersion = saved.Version,
+						EffectiveFrom = today.AddDays(1),
+						ActorUserId = userId,
+						OccurredOn = now
+					});
 
-				// Every bound shift follows the new grid from tomorrow: missing days come in, and days it no longer works go unless someone
-				// is signed up. A crew the pattern no longer has stops generating (its days stay).
-				foreach (var binding in (await _rotations.GetForPatternAsync(saved.DepartmentId, saved.RotationPatternId) ?? new List<ShiftRotation>()).Where(b => b.IsActive))
+				// Every bound shift follows the new grid from tomorrow (today's days and relief stay as they are, CR037): missing days come
+				// in, and days it no longer works go unless someone is signed up. A crew the pattern no longer has stops generating (its days
+				// stay). A failed re-apply leaves the binding on the old version, so the nightly run finishes it with removals.
+				foreach (var binding in bindings)
 				{
 					try
 					{
@@ -242,11 +253,11 @@ namespace Resgrid.Services
 							continue;
 						}
 
-						await ApplyAsync(department, shift, binding, saved, grid, true, true, userId, now, cancellationToken);
+						await ApplyAsync(department, shift, binding, saved, grid, true, today.AddDays(1), true, userId, now, cancellationToken);
 					}
 					catch (Exception ex)
 					{
-						Logging.LogException(ex, $"Shifts rotations: re-applying pattern {saved.RotationPatternId} to shift {binding.ShiftId} failed.");
+						Logging.LogException(ex, $"Shifts rotations: re-applying pattern {saved.RotationPatternId} to shift {binding.ShiftId} failed; the nightly run retries it.");
 					}
 				}
 			}
@@ -286,14 +297,14 @@ namespace Resgrid.Services
 		public async Task<ShiftRotation> GetRotationForShiftAsync(int departmentId, int shiftId) =>
 			departmentId <= 0 || shiftId <= 0 ? null : await _rotations.GetForShiftAsync(departmentId, shiftId);
 
-		public async Task<RotationOutcome<RotationApplyPreview>> PreviewAsync(ShiftRotation binding, string userId)
+		public async Task<RotationOutcome<RotationApplyPreview>> PreviewAsync(ShiftRotation binding, string userId, bool removeOffPatternDays = true)
 		{
 			var checkedBinding = await CheckBindingAsync(binding, userId);
 			if (!checkedBinding.Outcome.Succeeded)
 				return checkedBinding.Outcome;
 
 			var (department, shift, pattern, grid) = checkedBinding.Context;
-			var preview = await PlanAsync(department, shift, binding, grid, DateTime.UtcNow);
+			var preview = await PlanAsync(department, shift, binding, grid, DateTime.UtcNow, removeOffPatternDays, null);
 			preview.Rotation = binding;
 			return RotationOutcome<RotationApplyPreview>.Ok(preview);
 		}
@@ -319,7 +330,7 @@ namespace Resgrid.Services
 			row.UpdatedOn = existing == null ? (DateTime?)null : now;
 			row = existing == null ? await _rotations.InsertAsync(row, cancellationToken) : await _rotations.UpdateAsync(row, cancellationToken);
 
-			var preview = await ApplyAsync(department, shift, row, pattern, grid, removeOffPatternDays, false, userId, now, cancellationToken);
+			var preview = await ApplyAsync(department, shift, row, pattern, grid, removeOffPatternDays, null, false, userId, now, cancellationToken);
 			Audit(row.DepartmentId, userId, AuditLogTypes.ShiftPatternRegenerated, before, JsonConvert.SerializeObject(new
 			{
 				Rotation = BindingSnapshot(row),
@@ -375,6 +386,9 @@ namespace Resgrid.Services
 				if (dept == null)
 					continue;
 
+				// The run rolls the horizon forward from tomorrow and leaves today as it is (like a pattern edit, CR037): today's days were
+				// written by earlier runs or the save that bound the shift, and one a pattern edit left out stays out.
+				var tomorrow = LocalToday(dept, utcNow).AddDays(1);
 				foreach (var binding in department)
 				{
 					result.Bindings++;
@@ -385,7 +399,10 @@ namespace Resgrid.Services
 						var shift = grid == null ? null : await _shifts.GetShiftByIdAsync(binding.ShiftId);
 						if (shift == null || shift.DepartmentId != binding.DepartmentId || grid.CrewIndex(binding.Crew) < 0)
 							continue;
-						var applied = await ApplyAsync(dept, shift, binding, pattern, grid, false, true, null, utcNow, cancellationToken);
+						// Additions only, except for a binding a pattern edit could not finish (still on an older version): it gets that
+						// edit's removals now, after today and never a day someone signed up for (CR039).
+						var applied = await ApplyAsync(dept, shift, binding, pattern, grid, IsPendingPatternVersion(binding, pattern), tomorrow, true, null, utcNow,
+							cancellationToken);
 						result.DaysAdded += applied.DaysToAdd.Count;
 						result.ReliefDaysWritten += applied.ReliefDaysWritten;
 					}
@@ -446,10 +463,15 @@ namespace Resgrid.Services
 			return (RotationOutcome<RotationApplyPreview>.Ok(null), (department, shift, pattern, grid));
 		}
 
-		/// <summary>What the binding would change from today (department local) to its horizon.</summary>
-		private async Task<RotationApplyPreview> PlanAsync(Department department, Shift shift, ShiftRotation binding, RotationGrid grid, DateTime utcNow)
+		/// <summary>
+		/// What the binding would change from <paramref name="fromLocal"/> (today, department local, when null or earlier) to its horizon. Off-pattern
+		/// days (always after today) are looked up only when <paramref name="includeRemovals"/>: an additions-only run reads no sign-ups.
+		/// </summary>
+		private async Task<RotationApplyPreview> PlanAsync(Department department, Shift shift, ShiftRotation binding, RotationGrid grid, DateTime utcNow,
+			bool includeRemovals, DateTime? fromLocal)
 		{
 			var today = LocalToday(department, utcNow);
+			var from = fromLocal.HasValue && fromLocal.Value.Date > today ? fromLocal.Value.Date : today;
 			var horizon = RotationGenerator.Horizon(binding, today);
 			var existingDays = (shift.Days ?? new List<ShiftDay>()).Where(d => d != null).ToList();
 			var futureMax = existingDays.Select(d => d.Day.Date).DefaultIfEmpty(horizon).Max();
@@ -458,10 +480,13 @@ namespace Resgrid.Services
 			var preview = new RotationApplyPreview
 			{
 				GenerateThrough = horizon,
-				DaysToAdd = RotationGenerator.DaysToAdd(grid, binding, today, horizon, existingDays.Select(d => d.Day), exceptions)
+				DaysToAdd = RotationGenerator.DaysToAdd(grid, binding, from, horizon, existingDays.Select(d => d.Day), exceptions)
 			};
+			if (!includeRemovals)
+				return preview;
 
-			foreach (var day in RotationGenerator.OffPatternDays(grid, binding, today, existingDays.Select(d => d.Day), exceptions))
+			// OffPatternDays returns days after the date given: today at the earliest, the day before an effective date otherwise.
+			foreach (var day in RotationGenerator.OffPatternDays(grid, binding, from > today ? from.AddDays(-1) : today, existingDays.Select(d => d.Day), exceptions))
 			{
 				var shiftDay = existingDays.First(d => d.Day.Date == day);
 				var signups = await _shifts.GetShiftSignpsForShiftDayAsync(shiftDay.ShiftDayId) ?? new List<ShiftSignup>();
@@ -475,17 +500,29 @@ namespace Resgrid.Services
 		}
 
 		/// <summary>
-		/// Adds the days the binding works to its horizon, removes (when asked) future days it no longer works that nobody signed up for,
-		/// records how far it generated and writes the shift's relief days.
+		/// Adds the days the binding works from <paramref name="fromLocal"/> (today when null) to its horizon, removes (when asked) future days
+		/// it no longer works that nobody signed up for, records how far it generated and writes the shift's relief days. The date write and
+		/// the binding's progress commit together, so a failed write leaves the binding on its old pattern version for a retry (CR039).
 		/// </summary>
 		private async Task<RotationApplyPreview> ApplyAsync(Department department, Shift shift, ShiftRotation binding, RotationPattern pattern, RotationGrid grid,
-			bool removeOffPatternDays, bool fromWorker, string userId, DateTime utcNow, CancellationToken cancellationToken)
+			bool removeOffPatternDays, DateTime? fromLocal, bool fromWorker, string userId, DateTime utcNow, CancellationToken cancellationToken)
 		{
-			var preview = await PlanAsync(department, shift, binding, grid, utcNow);
+			var preview = await InTransactionAsync(
+				() => ApplyDatesAsync(department, shift, binding, pattern, grid, removeOffPatternDays, fromLocal, utcNow, cancellationToken), cancellationToken);
+			await AfterDatesAsync(department, shift, binding, pattern, grid, preview, fromLocal, fromWorker, userId, utcNow, cancellationToken);
+			return preview;
+		}
+
+		/// <summary>
+		/// The date half of <see cref="ApplyAsync"/>: the shift's days and the binding's progress, written on the unit of work (the caller owns
+		/// the transaction). The progress write lands only on the binding as it was applied (CR043).
+		/// </summary>
+		private async Task<RotationApplyPreview> ApplyDatesAsync(Department department, Shift shift, ShiftRotation binding, RotationPattern pattern,
+			RotationGrid grid, bool removeOffPatternDays, DateTime? fromLocal, DateTime utcNow, CancellationToken cancellationToken)
+		{
+			var preview = await PlanAsync(department, shift, binding, grid, utcNow, removeOffPatternDays, fromLocal);
 			preview.Rotation = binding;
-			var remove = removeOffPatternDays ? new HashSet<DateTime>(preview.DaysToRemove) : new HashSet<DateTime>();
-			if (!removeOffPatternDays)
-				preview.DaysToRemove.Clear();
+			var remove = new HashSet<DateTime>(preview.DaysToRemove);
 
 			if (preview.DaysToAdd.Count > 0 || remove.Count > 0)
 			{
@@ -493,13 +530,21 @@ namespace Resgrid.Services
 				days.AddRange(preview.DaysToAdd.Select(d => new ShiftDay { ShiftId = shift.ShiftId, Day = d }));
 				await _shifts.UpdateShiftDatesAsync(shift, days, cancellationToken);
 				shift.Days = days;
-				await InvalidateRosterAsync(shift.DepartmentId);
 			}
 
+			if (binding.ShiftRotationId > 0 && !await _rotations.UpdateGenerationProgressAsync(binding, preview.GenerateThrough, pattern.Version, cancellationToken))
+				Logging.LogInfo($"Shifts rotations: shift {shift.ShiftId}'s rotation changed while it was applied; its progress was left to the newer save.");
 			binding.GeneratedThrough = preview.GenerateThrough;
 			binding.PatternVersion = pattern.Version;
-			if (binding.ShiftRotationId > 0)
-				await _rotations.UpdateAsync(binding, cancellationToken);
+			return preview;
+		}
+
+		/// <summary>After the dates commit: the roster cache, the DaysGenerated event and the shift's relief days.</summary>
+		private async Task AfterDatesAsync(Department department, Shift shift, ShiftRotation binding, RotationPattern pattern, RotationGrid grid,
+			RotationApplyPreview preview, DateTime? fromLocal, bool fromWorker, string userId, DateTime utcNow, CancellationToken cancellationToken)
+		{
+			if (preview.DaysToAdd.Count > 0 || preview.DaysToRemove.Count > 0)
+				await InvalidateRosterAsync(shift.DepartmentId);
 
 			if (preview.DaysToAdd.Count > 0)
 				ContentWorkflowContext.Publish(_events, new RotationWorkflowEvent
@@ -517,9 +562,15 @@ namespace Resgrid.Services
 					OccurredOn = utcNow
 				});
 
-			preview.ReliefDaysWritten = await ApplyReliefAsync(department, shift, binding, grid, userId, utcNow, cancellationToken);
-			return preview;
+			preview.ReliefDaysWritten = await ApplyReliefAsync(department, shift, binding, grid, fromLocal, userId, utcNow, cancellationToken);
 		}
+
+		/// <summary>
+		/// A binding a pattern edit could not finish: it follows an older version of its pattern (0 is a binding never applied, which has no
+		/// edit to finish).
+		/// </summary>
+		private static bool IsPendingPatternVersion(ShiftRotation binding, RotationPattern pattern) =>
+			binding != null && pattern != null && binding.PatternVersion > 0 && binding.PatternVersion < pattern.Version;
 
 		#endregion Bindings and generation
 
@@ -561,13 +612,21 @@ namespace Resgrid.Services
 			row.Kind = exception.Kind;
 			row.MovedToDay = exception.Kind == (int)ShiftDayExceptionKinds.Moved ? exception.MovedToDay?.Date : null;
 			row.Note = note;
-			row.CreatedOn = DateTime.UtcNow;
+			var now = DateTime.UtcNow;
+			row.CreatedOn = now;
 			row.CreatedByUserId = userId;
-			row = existing == null ? await _exceptions.InsertAsync(row, cancellationToken) : await _exceptions.UpdateAsync(row, cancellationToken);
-			Audit(row.DepartmentId, userId, AuditLogTypes.ShiftDayExceptionChanged, before, JsonConvert.SerializeObject(ExceptionSnapshot(row)));
 
-			await ReapplyShiftAsync(department, shift, userId, cancellationToken);
-			return RotationOutcome<ShiftDayException>.Ok(row);
+			// The exception and the dates it changes commit together: a failed reconciliation leaves the exception as it was, so the
+			// schedule never disagrees with a saved exception that nothing will reconcile again (CR038).
+			var (savedRow, reapplied) = await InTransactionAsync(async () =>
+			{
+				var written = existing == null ? await _exceptions.InsertAsync(row, cancellationToken) : await _exceptions.UpdateAsync(row, cancellationToken);
+				return (written, await ReapplyDatesAsync(department, shift, now, cancellationToken));
+			}, cancellationToken);
+			Audit(savedRow.DepartmentId, userId, AuditLogTypes.ShiftDayExceptionChanged, before, JsonConvert.SerializeObject(ExceptionSnapshot(savedRow)));
+
+			await AfterReapplyAsync(department, shift, reapplied, userId, now, cancellationToken);
+			return RotationOutcome<ShiftDayException>.Ok(savedRow);
 		}
 
 		public async Task<RotationOutcome<bool>> DeleteExceptionAsync(int departmentId, int shiftDayExceptionId, string userId, CancellationToken cancellationToken = default)
@@ -583,24 +642,47 @@ namespace Resgrid.Services
 			if (!access.CanManageShift(GroupIdsOf(shift)))
 				return RotationOutcome<bool>.Fail(RotationErrors.NotAllowed);
 
-			await _exceptions.DeleteAsync(row, cancellationToken);
-			Audit(departmentId, userId, AuditLogTypes.ShiftDayExceptionChanged, JsonConvert.SerializeObject(ExceptionSnapshot(row)), null);
 			var department = await _departments.GetDepartmentByIdAsync(departmentId, false);
-			await ReapplyShiftAsync(department, shift, userId, cancellationToken);
+			var now = DateTime.UtcNow;
+
+			// The delete and the dates it changes commit together: once the row is gone nothing would remove a moved day's former
+			// destination again (the nightly run only adds), so a failed reconciliation keeps the exception (CR038).
+			var reapplied = await InTransactionAsync(async () =>
+			{
+				await _exceptions.DeleteAsync(row, cancellationToken);
+				return await ReapplyDatesAsync(department, shift, now, cancellationToken);
+			}, cancellationToken);
+			Audit(departmentId, userId, AuditLogTypes.ShiftDayExceptionChanged, JsonConvert.SerializeObject(ExceptionSnapshot(row)), null);
+
+			await AfterReapplyAsync(department, shift, reapplied, userId, now, cancellationToken);
 			return RotationOutcome<bool>.Ok(true);
 		}
 
-		/// <summary>After an exception changes, the shift's future days follow the pattern again (days with sign-ups stay).</summary>
-		private async Task ReapplyShiftAsync(Department department, Shift shift, string userId, CancellationToken cancellationToken)
+		/// <summary>
+		/// The date half of re-applying a shift after an exception changed: its future days follow the pattern again (days with sign-ups stay).
+		/// Runs inside the caller's transaction; null when the shift is not on an active rotation.
+		/// </summary>
+		private async Task<(ShiftRotation Binding, RotationPattern Pattern, RotationGrid Grid, RotationApplyPreview Preview)?> ReapplyDatesAsync(Department department,
+			Shift shift, DateTime utcNow, CancellationToken cancellationToken)
 		{
 			var binding = await _rotations.GetForShiftAsync(shift.DepartmentId, shift.ShiftId);
 			if (binding == null || !binding.IsActive)
-				return;
+				return null;
 			var pattern = await GetPatternAsync(shift.DepartmentId, binding.RotationPatternId);
 			var grid = RotationGrid.Parse(pattern);
 			if (grid == null || grid.CrewIndex(binding.Crew) < 0)
-				return;
-			await ApplyAsync(department, shift, binding, pattern, grid, true, false, userId, DateTime.UtcNow, cancellationToken);
+				return null;
+			var preview = await ApplyDatesAsync(department, shift, binding, pattern, grid, true, null, utcNow, cancellationToken);
+			return (binding, pattern, grid, preview);
+		}
+
+		private async Task AfterReapplyAsync(Department department, Shift shift,
+			(ShiftRotation Binding, RotationPattern Pattern, RotationGrid Grid, RotationApplyPreview Preview)? reapplied, string userId, DateTime utcNow,
+			CancellationToken cancellationToken)
+		{
+			if (reapplied.HasValue)
+				await AfterDatesAsync(department, shift, reapplied.Value.Binding, reapplied.Value.Pattern, reapplied.Value.Grid, reapplied.Value.Preview, null, false,
+					userId, utcNow, cancellationToken);
 		}
 
 		#endregion Exceptions
@@ -647,46 +729,57 @@ namespace Resgrid.Services
 			}
 
 			var now = DateTime.UtcNow;
-			ReliefRule saved;
+			ReliefRule existing = null;
 			string before = null;
 			if (rule.ReliefRuleId > 0)
 			{
-				var existing = await _reliefRules.GetByIdForDepartmentAsync(rule.DepartmentId, rule.ReliefRuleId);
+				existing = await _reliefRules.GetByIdForDepartmentAsync(rule.DepartmentId, rule.ReliefRuleId);
 				if (existing == null || existing.ShiftId != rule.ShiftId)
 					return RotationOutcome<ReliefRule>.Fail(RotationErrors.NotFound);
 				before = JsonConvert.SerializeObject(new { Rule = ReliefSnapshot(existing), Members = await _reliefMembers.GetForRuleAsync(rule.DepartmentId, existing.ReliefRuleId) });
-				existing.Name = name;
-				existing.EveryNthTour = rule.EveryNthTour;
-				existing.TimeOffTypeId = rule.TimeOffTypeId;
-				existing.IsActive = true;
-				existing.UpdatedOn = now;
-				saved = await _reliefRules.UpdateAsync(existing, cancellationToken);
-			}
-			else
-			{
-				saved = await _reliefRules.InsertAsync(new ReliefRule
-				{
-					DepartmentId = rule.DepartmentId,
-					ShiftId = rule.ShiftId,
-					Name = name,
-					EveryNthTour = rule.EveryNthTour,
-					TimeOffTypeId = rule.TimeOffTypeId,
-					IsActive = true,
-					CreatedOn = now,
-					CreatedByUserId = userId
-				}, cancellationToken);
 			}
 
-			await _reliefMembers.DeleteForRuleAsync(saved.DepartmentId, saved.ReliefRuleId, cancellationToken);
-			var members = new List<ReliefRuleMember>();
-			foreach (var pair in groups.OrderBy(g => g.Value).ThenBy(g => g.Key, StringComparer.OrdinalIgnoreCase))
-				members.Add(await _reliefMembers.InsertAsync(new ReliefRuleMember
+			// The rule, the removal of its old groups and the new set commit together: a failure part way keeps the previous rule and groups
+			// for generation instead of a rule with some or none of its members (CR040). Relief days are written after the commit.
+			var (saved, members) = await InTransactionAsync(async () =>
+			{
+				ReliefRule written;
+				if (existing != null)
 				{
-					DepartmentId = saved.DepartmentId,
-					ReliefRuleId = saved.ReliefRuleId,
-					UserId = pair.Key,
-					ReliefGroup = pair.Value
-				}, cancellationToken));
+					existing.Name = name;
+					existing.EveryNthTour = rule.EveryNthTour;
+					existing.TimeOffTypeId = rule.TimeOffTypeId;
+					existing.IsActive = true;
+					existing.UpdatedOn = now;
+					written = await _reliefRules.UpdateAsync(existing, cancellationToken);
+				}
+				else
+				{
+					written = await _reliefRules.InsertAsync(new ReliefRule
+					{
+						DepartmentId = rule.DepartmentId,
+						ShiftId = rule.ShiftId,
+						Name = name,
+						EveryNthTour = rule.EveryNthTour,
+						TimeOffTypeId = rule.TimeOffTypeId,
+						IsActive = true,
+						CreatedOn = now,
+						CreatedByUserId = userId
+					}, cancellationToken);
+				}
+
+				await _reliefMembers.DeleteForRuleAsync(written.DepartmentId, written.ReliefRuleId, cancellationToken);
+				var list = new List<ReliefRuleMember>();
+				foreach (var pair in groups.OrderBy(g => g.Value).ThenBy(g => g.Key, StringComparer.OrdinalIgnoreCase))
+					list.Add(await _reliefMembers.InsertAsync(new ReliefRuleMember
+					{
+						DepartmentId = written.DepartmentId,
+						ReliefRuleId = written.ReliefRuleId,
+						UserId = pair.Key,
+						ReliefGroup = pair.Value
+					}, cancellationToken));
+				return (written, list);
+			}, cancellationToken);
 
 			Audit(saved.DepartmentId, userId, AuditLogTypes.ReliefRuleChanged, before,
 				JsonConvert.SerializeObject(new { Rule = ReliefSnapshot(saved), Members = members.Select(m => new { m.UserId, m.ReliefGroup }) }));
@@ -695,7 +788,7 @@ namespace Resgrid.Services
 			var pattern = await GetPatternAsync(saved.DepartmentId, binding.RotationPatternId);
 			var grid = RotationGrid.Parse(pattern);
 			if (grid != null)
-				await ApplyReliefAsync(department, shift, binding, grid, userId, now, cancellationToken);
+				await ApplyReliefAsync(department, shift, binding, grid, null, userId, now, cancellationToken);
 			return RotationOutcome<ReliefRule>.Ok(saved);
 		}
 
@@ -746,6 +839,13 @@ namespace Resgrid.Services
 			if (day.IsCancelled)
 				return RotationOutcome<bool>.Fail(RotationErrors.AlreadyCancelled);
 
+			// A relief day that has started is a record, like the roster around it: cancelling it would put the member back on a tour that is
+			// already running or over (CR136). AlreadyCancelled reads "already cancelled or has started".
+			var department = await _departments.GetDepartmentByIdAsync(departmentId, false);
+			var startUtc = department == null ? day.Day.Date : ShiftTimes.ComputeUtcWindow(day.Day, shift, department).StartUtc;
+			if (startUtc <= DateTime.UtcNow)
+				return RotationOutcome<bool>.Fail(RotationErrors.AlreadyCancelled);
+
 			var before = JsonConvert.SerializeObject(day);
 			await CancelReliefRowAsync(day, userId, cancellationToken);
 			await InvalidateRosterAsync(departmentId);
@@ -754,24 +854,27 @@ namespace Resgrid.Services
 		}
 
 		/// <summary>
-		/// Writes the shift's relief days from today for <see cref="ReliefDaysAhead"/> days and cancels written ones the rules no longer
-		/// grant (a group or pattern change). A day a person cancelled stays cancelled; one the system cancelled comes back when granted again.
+		/// Writes the shift's relief days from <paramref name="fromLocal"/> (today when null) through <see cref="ReliefDaysAhead"/> days ahead and
+		/// cancels written ones after today the rules no longer grant (a group or pattern change). A day a person cancelled stays cancelled; one
+		/// the system cancelled comes back when granted again. Each grant (leave period and ledger row) commits on its own.
 		/// </summary>
-		private async Task<int> ApplyReliefAsync(Department department, Shift shift, ShiftRotation binding, RotationGrid grid, string userId, DateTime utcNow,
-			CancellationToken cancellationToken)
+		private async Task<int> ApplyReliefAsync(Department department, Shift shift, ShiftRotation binding, RotationGrid grid, DateTime? fromLocal, string userId,
+			DateTime utcNow, CancellationToken cancellationToken)
 		{
 			var written = 0;
+			var cancelled = 0;
 			var rules = (await _reliefRules.GetForShiftAsync(shift.DepartmentId, shift.ShiftId) ?? new List<ReliefRule>()).Where(r => r.IsActive).ToList();
 			if (rules.Count == 0 || department == null)
 				return 0;
 
 			var today = LocalToday(department, utcNow);
+			var from = fromLocal.HasValue && fromLocal.Value.Date > today ? fromLocal.Value.Date : today;
 			var through = today.AddDays(ReliefDaysAhead);
 			var exceptions = await _exceptions.GetForShiftAsync(shift.DepartmentId, shift.ShiftId, today.AddDays(-grid.CycleDays), through.AddDays(grid.CycleDays)) ?? new List<ShiftDayException>();
 			foreach (var rule in rules)
 			{
 				var members = await _reliefMembers.GetForRuleAsync(shift.DepartmentId, rule.ReliefRuleId) ?? new List<ReliefRuleMember>();
-				var wanted = ReliefCalculator.ReliefDays(grid, binding, rule, members, today, through, exceptions);
+				var wanted = ReliefCalculator.ReliefDays(grid, binding, rule, members, from, through, exceptions);
 				var ledger = (await _reliefDays.GetForRuleAsync(shift.DepartmentId, rule.ReliefRuleId, today, through) ?? new List<ShiftReliefDay>())
 					.GroupBy(d => Key(d.UserId, d.Day)).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
 				var wantedKeys = new HashSet<string>(wanted.Select(w => Key(w.UserId, w.Day)), StringComparer.Ordinal);
@@ -782,57 +885,75 @@ namespace Resgrid.Services
 					if (row != null && (!row.IsCancelled || row.CancelledByUserId != null))
 						continue;
 
+					// The off-duty period and its ledger row commit together (CR041, CR137): a failed or raced ledger write (the rule, member
+					// and day are unique) rolls the period back instead of leaving an off-duty period nothing links to or cancels.
 					var window = ShiftTimes.ComputeUtcWindow(day, shift, department);
-					var leave = await _leave.SaveReliefAsync(shift.DepartmentId, memberId, window.StartUtc, window.EndUtc, userId, cancellationToken);
-					if (leave == null)
-						continue;
-
-					if (row == null)
+					var granted = await InTransactionAsync(async () =>
 					{
-						await _reliefDays.InsertAsync(new ShiftReliefDay
+						var leave = await _leave.SaveReliefAsync(shift.DepartmentId, memberId, window.StartUtc, window.EndUtc, userId, cancellationToken);
+						if (leave == null)
+							return false;
+
+						if (row == null)
 						{
-							DepartmentId = shift.DepartmentId,
-							ReliefRuleId = rule.ReliefRuleId,
-							ShiftId = shift.ShiftId,
-							UserId = leave.UserId,
-							Day = day,
-							MemberLeavePeriodId = leave.MemberLeavePeriodId,
-							CreatedOn = utcNow
-						}, cancellationToken);
-					}
-					else
-					{
-						row.MemberLeavePeriodId = leave.MemberLeavePeriodId;
-						row.CancelledOn = null;
-						row.CancelledByUserId = null;
-						await _reliefDays.UpdateAsync(row, cancellationToken);
-					}
+							await _reliefDays.InsertAsync(new ShiftReliefDay
+							{
+								DepartmentId = shift.DepartmentId,
+								ReliefRuleId = rule.ReliefRuleId,
+								ShiftId = shift.ShiftId,
+								UserId = leave.UserId,
+								Day = day,
+								MemberLeavePeriodId = leave.MemberLeavePeriodId,
+								CreatedOn = utcNow
+							}, cancellationToken);
+						}
+						else
+						{
+							row.MemberLeavePeriodId = leave.MemberLeavePeriodId;
+							row.CancelledOn = null;
+							row.CancelledByUserId = null;
+							await _reliefDays.UpdateAsync(row, cancellationToken);
+						}
 
-					written++;
+						return true;
+					}, cancellationToken);
+					if (granted)
+						written++;
 				}
 
 				foreach (var row in ledger.Values.Where(r => !r.IsCancelled && r.Day.Date > today && !wantedKeys.Contains(Key(r.UserId, r.Day))))
+				{
 					await CancelReliefRowAsync(row, null, cancellationToken);
+					cancelled++;
+				}
 
-				rule.AppliedThrough = through;
-				await _reliefRules.UpdateAsync(rule, cancellationToken);
+				// AppliedThrough only, and only while the rule is still on: the whole-row write would turn back on a rule a manager turned
+				// off during the run (CR045).
+				if (await _reliefRules.UpdateAppliedThroughAsync(shift.DepartmentId, rule.ReliefRuleId, through, cancellationToken))
+					rule.AppliedThrough = through;
 			}
 
-			if (written > 0)
+			// A cancellation-only change (a member's group moved, a tour skipped) changes the roster too (CR123).
+			if (written > 0 || cancelled > 0)
 				await InvalidateRosterAsync(shift.DepartmentId);
 			return written;
 		}
 
-		/// <summary>Cancels a ledger row and removes its leave period. <paramref name="userId"/> null: the system cancelled it.</summary>
-		private async Task CancelReliefRowAsync(ShiftReliefDay row, string userId, CancellationToken cancellationToken)
-		{
-			if (row.MemberLeavePeriodId.HasValue)
-				await _leave.RemoveReliefAsync(row.DepartmentId, row.MemberLeavePeriodId.Value, cancellationToken);
-			row.MemberLeavePeriodId = null;
-			row.CancelledOn = DateTime.UtcNow;
-			row.CancelledByUserId = userId;
-			await _reliefDays.UpdateAsync(row, cancellationToken);
-		}
+		/// <summary>
+		/// Cancels a ledger row and removes its leave period, together (a removed period behind a live row would put the member back on duty
+		/// with the day still counted as relief). <paramref name="userId"/> null: the system cancelled it.
+		/// </summary>
+		private Task CancelReliefRowAsync(ShiftReliefDay row, string userId, CancellationToken cancellationToken) =>
+			InTransactionAsync(async () =>
+			{
+				if (row.MemberLeavePeriodId.HasValue)
+					await _leave.RemoveReliefAsync(row.DepartmentId, row.MemberLeavePeriodId.Value, cancellationToken);
+				row.MemberLeavePeriodId = null;
+				row.CancelledOn = DateTime.UtcNow;
+				row.CancelledByUserId = userId;
+				await _reliefDays.UpdateAsync(row, cancellationToken);
+				return true;
+			}, cancellationToken);
 
 		private static string Key(string userId, DateTime day) => (userId ?? string.Empty).ToUpperInvariant() + "|" + day.Date.ToString("yyyy-MM-dd");
 
@@ -858,6 +979,12 @@ namespace Resgrid.Services
 				if (shift == null || shift.DepartmentId != departmentId)
 					continue;
 
+				// The effective schedule, like OnDutyNow: the pattern after skip, holiday and move exceptions (CR125). Two cycles find the next
+				// tour when the crew's next one is skipped.
+				var scheduleEnd = today.AddDays(Math.Max(1, grid.CycleDays) * 2);
+				var exceptions = await _exceptions.GetForShiftAsync(departmentId, shift.ShiftId, today, scheduleEnd) ?? new List<ShiftDayException>();
+				var schedule = RotationGenerator.ExpectedDays(grid, binding, today, scheduleEnd, exceptions);
+
 				crews.Add(new CrewSummary
 				{
 					Crew = binding.Crew,
@@ -865,9 +992,9 @@ namespace Resgrid.Services
 					ShiftName = shift.Name,
 					RotationPatternId = pattern.RotationPatternId,
 					PatternName = pattern.Name,
-					WorksToday = grid.Works(binding.Crew, binding.ShiftCode, binding.AnchorDate, today),
+					WorksToday = schedule.Contains(today),
 					OnDutyNow = (shift.Days ?? new List<ShiftDay>()).Any(d => d?.StartsOnUtc != null && d.EndsOnUtc != null && d.StartsOnUtc <= atUtc && d.EndsOnUtc > atUtc),
-					NextWorkDay = grid.WorkDays(binding.Crew, binding.ShiftCode, binding.AnchorDate, today, today.AddDays(grid.CycleDays)).Cast<DateTime?>().FirstOrDefault(),
+					NextWorkDay = schedule.Cast<DateTime?>().FirstOrDefault(),
 					MemberUserIds = (shift.Personnel ?? new List<ShiftPerson>()).Where(p => p?.UserId != null).Select(p => p.UserId)
 						.Distinct(StringComparer.OrdinalIgnoreCase).ToList()
 				});
@@ -897,6 +1024,30 @@ namespace Resgrid.Services
 
 		internal static DateTime LocalToday(Department department, DateTime utcNow) =>
 			department == null ? utcNow.Date : TimeConverterHelper.TimeConverter(utcNow, department).Date;
+
+		/// <summary>
+		/// Runs <paramref name="work"/> in one transaction on the scope's unit of work. When a transaction is already open (an outer write of
+		/// this service) the work joins it and the outer owner commits or rolls back.
+		/// </summary>
+		private async Task<T> InTransactionAsync<T>(Func<Task<T>> work, CancellationToken cancellationToken)
+		{
+			var owns = _unitOfWork.Transaction == null;
+			if (owns)
+				await _unitOfWork.CreateOrGetConnectionAsync(cancellationToken);
+			try
+			{
+				var result = await work();
+				if (owns)
+					_unitOfWork.CommitChanges();
+				return result;
+			}
+			catch
+			{
+				if (owns)
+					_unitOfWork.DiscardChanges();
+				throw;
+			}
+		}
 
 		private async Task InvalidateRosterAsync(int departmentId)
 		{

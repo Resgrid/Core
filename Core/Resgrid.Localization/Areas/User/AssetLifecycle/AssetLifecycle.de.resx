@@ -170,4 +170,8 @@
   <data name="Next" xml:space="preserve"><value>Weiter</value></data>
   <data name="IntervalUnit" xml:space="preserve"><value>Intervalleinheit</value></data>
   <data name="ImportPreviewAll" xml:space="preserve"><value>Die übrigen {0} gültigen Zeilen anzeigen</value></data>
+  <data name="PresetLegalNotice" xml:space="preserve">
+    <value>Keine Rechtsberatung. Die Wartungsintervalle der Vorlagen sind vorgeschlagene Ausgangswerte aus gängigen Normen und Herstellerpraxis. Ihre geltenden Vorschriften, die zuständige Behörde, Ihr Versicherer und die Herstelleranweisungen bestimmen, was verlangt ist: Bestätigen Sie jedes Intervall mit ihnen, bevor Sie sich darauf verlassen.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

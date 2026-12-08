@@ -1619,9 +1619,10 @@ namespace Resgrid.Web.Services.Controllers.v4
 		private async Task<bool> IsShiftDayOverAsync(ShiftDay day, Shift shift)
 		{
 			_department ??= await _departmentsService.GetDepartmentByIdAsync(DepartmentId, false);
-			var (_, endLocal) = ShiftTimeWindow.GetWindow(day.Day, shift);
+			// The day's own end (its stored instants when it has them), so a running day that kept its window across a time edit still offers signup.
+			var (_, endUtc) = Resgrid.Model.Roster.ShiftTimes.UtcWindow(day, shift, _department);
 
-			return DispatcherDutyCalculator.ToUtc(endLocal, _department) <= DateTime.UtcNow;
+			return endUtc <= DateTime.UtcNow;
 		}
 
 		/// <summary>The dispatch roster is the whole shift's (no group), so it takes the whole shift's management scope.</summary>

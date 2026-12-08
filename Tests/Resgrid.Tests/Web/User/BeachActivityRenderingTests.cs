@@ -114,7 +114,7 @@ namespace Resgrid.Tests.Web.User
 			var builder = WebApplication.CreateBuilder(new WebApplicationOptions { ContentRootPath = Path.Combine((root ?? throw new InvalidOperationException("Could not locate Resgrid.sln above the test output.")).FullName, "Web", "Resgrid.Web"), EnvironmentName = "Testing" });
 			builder.Logging.ClearProviders(); builder.WebHost.UseUrls("http://127.0.0.1:0");
 			builder.Services.AddHttpContextAccessor(); builder.Services.AddLocalization(); builder.Services.AddAdminAssistFieldHelpStubs();
-			builder.Services.AddWebOptimizer(); builder.Services.AddDataProtection().UseEphemeralDataProtectionProvider();
+			builder.Services.AddWebOptimizerForTests(); builder.Services.AddDataProtection().UseEphemeralDataProtectionProvider();
 			builder.Services.AddControllersWithViews().AddApplicationPart(typeof(Resgrid.Web.Areas.User.Controllers.RecordSavedReportsController).Assembly)
 				.AddApplicationPart(typeof(BeachActivityRenderingController).Assembly);
 			await using var app = builder.Build();

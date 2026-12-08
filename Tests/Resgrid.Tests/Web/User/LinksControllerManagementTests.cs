@@ -332,7 +332,7 @@ namespace Resgrid.Tests.Web.User
 			builder.Logging.ClearProviders();
 			builder.WebHost.UseUrls("http://127.0.0.1:0");
 			builder.Services.AddHttpContextAccessor();
-			builder.Services.AddLocalization(); builder.Services.AddAdminAssistFieldHelpStubs(); builder.Services.AddWebOptimizer();
+			builder.Services.AddLocalization(); builder.Services.AddAdminAssistFieldHelpStubs(); builder.Services.AddWebOptimizerForTests();
 			builder.Services.AddDataProtection().UseEphemeralDataProtectionProvider();
 			builder.Services.AddAuthentication("links-test").AddScheme<AuthenticationSchemeOptions, TestAuthentication>("links-test", _ => { });
 			// The production policy (Startup): Department_Update is the department-admin claim.

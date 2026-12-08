@@ -301,7 +301,7 @@ namespace Resgrid.Web.Areas.User.Models.LaborRules
 			if (string.IsNullOrWhiteSpace(text))
 				return null;
 			var parts = text.Trim().Split(':');
-			if (parts.Length < 2 || !int.TryParse(parts[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out var h) ||
+			if (parts.Length != 2 || !int.TryParse(parts[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out var h) ||
 			    !int.TryParse(parts[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out var m) || h < 0 || h > 23 || m < 0 || m > 59)
 				return null;
 			return h * 60 + m;

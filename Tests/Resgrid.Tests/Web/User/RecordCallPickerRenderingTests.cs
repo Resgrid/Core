@@ -52,7 +52,7 @@ namespace Resgrid.Tests.Web.User
 			var builder = WebApplication.CreateBuilder(new WebApplicationOptions { ContentRootPath = Path.Combine(root!.FullName, "Web", "Resgrid.Web"), EnvironmentName = "Testing" });
 			builder.Logging.ClearProviders(); builder.WebHost.UseUrls("http://127.0.0.1:0");
 			builder.Services.AddHttpContextAccessor(); builder.Services.AddLocalization(); builder.Services.AddAdminAssistFieldHelpStubs();
-			builder.Services.AddWebOptimizer();
+			builder.Services.AddWebOptimizerForTests();
 			builder.Services.AddSingleton(Moq.Mock.Of<Resgrid.Model.Services.IUdfRenderingService>());
 			builder.Services.AddDataProtection().UseEphemeralDataProtectionProvider();
 			builder.Services.AddControllersWithViews().AddRazorOptions(o => o.AreaViewLocationFormats.Add("/Areas/User/Views/Records/{0}.cshtml"))

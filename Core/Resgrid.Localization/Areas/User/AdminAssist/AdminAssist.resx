@@ -8548,10 +8548,10 @@
     <value>LMS Add-on</value>
   </data>
   <data name="FeaturePurpose.addon-lms" xml:space="preserve">
-    <value>The learning management add-on, bought in 25-member packs: courses, formal training reports and verifiable certificates. Offered once Resgrid switches it on for your department.</value>
+    <value>The learning management add-on, bought in 25-member packs: tools to build or import courses, formal training reports and verifiable certificates. It includes no course content; departments write their own courses or import ones they already have. Offered once Resgrid switches it on for your department.</value>
   </data>
   <data name="FeatureValue.addon-lms" xml:space="preserve">
-    <value>Adds courses, formal reports and verifiable certificates to the free transcript, for the members you enable.</value>
+    <value>Adds the department's own courses, formal reports and verifiable certificates to the free transcript, for the members you enable.</value>
   </data>
   <data name="FeatureExample.addon-lms" xml:space="preserve">
     <value>A department buys 2 packs, enables its 40 career members and runs the ISO FSRS report; its volunteers keep free Training.</value>
@@ -8986,7 +8986,7 @@
     <value>A training officer turns the new mayday SOP into a draft course with four modules and five quiz questions, checks each lesson against its cited section, and submits it for approval.</value>
   </data>
   <data name="FeatureSetup.ai-course-drafts" xml:space="preserve">
-    <value>Needs Enhanced AI with knowledge answers and the LMS add-on; open Trainings, Course library, Draft with AI. Drafts are never published on their own, every number must appear in the cited sections, content marked no AI is never sent, and departments using Advanced Data Protection do not get drafts.</value>
+    <value>Needs Enhanced AI with knowledge answers and the LMS add-on; open Trainings, Manage Courses, Draft with AI. Drafts are never published on their own, every number must appear in the cited sections, content marked no AI is never sent, and departments using Advanced Data Protection do not get drafts.</value>
   </data>
   <data name="Feature.ai-flashcards" xml:space="preserve">
     <value>Course flashcards</value>
@@ -9004,19 +9004,19 @@
     <value>Needs Enhanced AI with knowledge answers and the LMS add-on; open a course and choose Flashcards. Practice is never graded or recorded on the transcript.</value>
   </data>
   <data name="Feature.lms-starter-courses" xml:space="preserve">
-    <value>Starter courses</value>
+    <value>Starter templates</value>
   </data>
   <data name="FeaturePurpose.lms-starter-courses" xml:space="preserve">
-    <value>Courses written by Resgrid (getting started with Resgrid, incident safety basics, a hazardous materials awareness outline, driver basics) to copy into the department as a draft.</value>
+    <value>Short course templates written by Resgrid (getting started with Resgrid, incident safety basics, a hazardous materials awareness outline, driver basics and others) that a department copies as a draft and fills with its own procedures. They are not finished courses or a course library.</value>
   </data>
   <data name="FeatureValue.lms-starter-courses" xml:space="preserve">
-    <value>A department gets a structured first course in minutes and adapts it to its own procedures; the copy keeps its attribution, and partner slots show where accredited content will plug in.</value>
+    <value>A department starts a course from a structure instead of a blank page and adapts it to its own procedures; the copy keeps its attribution. Besides the Academy, these templates are the only content Resgrid provides.</value>
   </data>
   <data name="FeatureExample.lms-starter-courses" xml:space="preserve">
     <value>A volunteer department copies Getting started with Resgrid, adds its radio channels and station names, and assigns it to every new member after approval.</value>
   </data>
   <data name="FeatureSetup.lms-starter-courses" xml:space="preserve">
-    <value>Needs the LMS add-on and Manage Courses; open Trainings, Course library, Starter courses. Starters carry no standard's text and no accreditation.</value>
+    <value>Needs the LMS add-on and the Manage Courses permission; open Trainings, Manage Courses, Starter templates. Templates carry no standard's text and no accreditation.</value>
   </data>
   <data name="Feature.ai-protocol-tools" xml:space="preserve">
     <value>Protocol practice cards, training and translation drafts</value>
@@ -9334,7 +9334,7 @@
     <value>No impairment passes 10 hours in a day without a fire watch or another measure, and the insurer and fire department are told on time.</value>
   </data>
   <data name="FeatureSetup.fire-protection-impairments" xml:space="preserve">
-    <value>Under Readiness, Fire protection, record each impairment before the system is shut off, or as an emergency impairment.</value>
+    <value>Under Readiness, Fire protection, record each impairment before the system is shut off, or as an emergency impairment. The 10-hour threshold is a suggestion from NFPA 25, not legal advice: confirm it with your authority having jurisdiction and insurer.</value>
   </data>
   <data name="Feature.fire-watches" xml:space="preserve">
     <value>Fire watches</value>
@@ -9346,7 +9346,7 @@
     <value>A missed round reaches the watcher, then the supervisor and the control room, and every round is on record for the insurer.</value>
   </data>
   <data name="FeatureSetup.fire-watches" xml:space="preserve">
-    <value>Add the watch type presets, set each ladder, then start a watch from a hot work permit or an impairment.</value>
+    <value>Add the watch type presets, set each ladder, then start a watch from a hot work permit or an impairment. Preset durations are suggestions, not legal advice: confirm them with your authority having jurisdiction and insurer.</value>
   </data>
   <data name="Feature.fire-watch-checkpoint-labels" xml:space="preserve">
     <value>Checkpoint labels</value>
@@ -9376,7 +9376,7 @@
     <value>Every extinguisher's monthly, annual, 6-year and hydrostatic dates on one list for the insurer and the fire inspector.</value>
   </data>
   <data name="FeatureSetup.equipment-service" xml:space="preserve">
-    <value>Under Readiness, Equipment service, add a class from a preset, link the inventory items and confirm each requirement on the assets.</value>
+    <value>Under Readiness, Equipment service, add a class from a preset, link the inventory items and confirm each requirement on the assets. Preset intervals are suggestions, not legal advice: confirm them with your adopted codes, authority having jurisdiction and the manufacturer.</value>
   </data>
   <data name="Rule.impairment-over-threshold" xml:space="preserve">
     <value>Impairment over its threshold without a measure</value>
@@ -9721,7 +9721,7 @@
     <value>Trade ledger</value>
   </data>
   <data name="FeaturePurpose.shift-trade-ledger" xml:space="preserve">
-    <value>Every completed shift trade is recorded: who worked for whom, when and for how many hours, and what is still owed between each pair of members after pay-backs and forgiveness. The ledger is informational (FLSA 7(p)(3) does not require payback) and a trade never changes timecard hours; the department may set a repayment window and see overdue balances.</value>
+    <value>Every completed shift trade is recorded: who worked for whom, when and for how many hours, and what is still owed between each pair of members after pay-backs and forgiveness. The ledger is informational (FLSA 7(p)(3) does not require payback) and a trade never changes timecard hours; the department may set a repayment window and see overdue balances. This is not legal advice: confirm how traded time is treated in your jurisdiction.</value>
   </data>
   <data name="FeatureSetup.shift-trade-ledger" xml:space="preserve">
     <value>Open Shifts, then Trade Ledger. Every member sees their own ledger and may forgive hours owed to them. Trade Rules (department admins) set when a trade needs an approver, how many open requests and owed hours a member may have, how far ahead a trade must be asked for and the repayment window. The Security page's Manage trade ledger permission lets chosen roles see every member's balances, record adjustments and forgive on a member's behalf.</value>
@@ -9757,7 +9757,7 @@
     <value>Timecards built from the shift roster, approved time off and the time clock, calculated against your pay and compliance rules (overtime work periods, rest limits and contract or union rules), approved and locked per pay period, with leave banks, labor cost and a payroll export file your payroll provider imports. Resgrid calculates; your department confirms.</value>
   </data>
   <data name="FeatureSetup.workforce-time-pay" xml:space="preserve">
-    <value>Turn on Time and pay in Workforce Pro, then open Time and Pay, Setup and choose a quick start preset to create pay codes, a pay calendar and a rule set. Set each member's rule set and rate on the Members tab, build the period's timecards on the Board and add an export profile that matches your payroll provider's import layout.</value>
+    <value>Turn on Time and pay in Workforce Pro, then open Time and Pay, Setup and choose a quick start preset to create pay codes, a pay calendar and a rule set. Set each member's rule set and rate on the Members tab, build the period's timecards on the Board and add an export profile that matches your payroll provider's import layout. Presets are suggestions, not legal advice: confirm each threshold with your jurisdiction and labor agreements before you pay from them.</value>
   </data>
   <data name="Setting.ShiftRosterPolicy" xml:space="preserve">
     <value>Roster Settings</value>
@@ -9913,7 +9913,7 @@
     <value>Quiet hours</value>
   </data>
   <data name="FieldHelp.VacancyDeliveryPolicy.QuietHoursEnabled" xml:space="preserve">
-    <value>On: SMS and voice for callbacks and deployment polls wait until quiet hours end. Push still goes. Emergency recalls ignore quiet hours.</value>
+    <value>On: in quiet hours a callback offer goes by push and email only (a member reachable only by SMS or voice gets it when they end), and so does a deployment poll. Emergency recalls ignore quiet hours.</value>
   </data>
   <data name="Field.VacancyDeliveryPolicy.QuietStartMinute" xml:space="preserve">
     <value>Quiet hours start</value>
@@ -9974,5 +9974,86 @@
   </data>
   <data name="FieldHelp.VacancyDeliveryPolicy.UnfilledAlertHours" xml:space="preserve">
     <value>An open vacancy this many hours before its start raises the Vacancy unfilled trigger and notifies schedulers. 0: at start.</value>
+  </data>
+  <data name="Feature.shift-availability" xml:space="preserve">
+    <value>Availability and stand-by</value>
+  </data>
+  <data name="FeaturePurpose.shift-availability" xml:space="preserve">
+    <value>Members record when they can and cannot work and whether they are on stand-by; supervisors see their team's availability, department admins set labor classes, and a shift day's segments record partial shifts, holdover and early relief.</value>
+  </data>
+  <data name="FeatureSetup.shift-availability" xml:space="preserve">
+    <value>Open Shifts, then Availability. Members add their windows and stand-by; supervisors use Team availability; department admins set each member's labor class under Labor classes.</value>
+  </data>
+  <data name="Feature.shift-labor-rules" xml:space="preserve">
+    <value>Labor rules</value>
+  </data>
+  <data name="FeaturePurpose.shift-labor-rules" xml:space="preserve">
+    <value>Checks sign-ups, assignments, trades and callback offers against work and rest rules (free packs for NWCG, EU and UK working time, Canada federal and fatigue basics, or your own), warning, asking for a reason or blocking, with recorded overrides and working-time opt-outs.</value>
+  </data>
+  <data name="FeatureSetup.shift-labor-rules" xml:space="preserve">
+    <value>Open Shifts, then Labor Rules. Add a pack or build a rule set, choose the labor classes it covers, preview who would have findings, and activate it. Give the Override labor rules permission to the roles that may go past a Block. Pack values are suggestions, not legal advice: confirm each number with your local jurisdiction before you activate a set.</value>
+  </data>
+  <data name="Feature.shift-coverage-lookahead" xml:space="preserve">
+    <value>Coverage look-ahead</value>
+  </data>
+  <data name="FeaturePurpose.shift-coverage-lookahead" xml:space="preserve">
+    <value>Checks the coming weeks every hour for shift days short of their positions or role coverage and alerts schedulers, so gaps are found before the day.</value>
+  </data>
+  <data name="FeatureSetup.shift-coverage-lookahead" xml:space="preserve">
+    <value>Set positions and role coverage on your shifts (Rotations), then open Shifts, then Coverage look-ahead to see short days; alerts go to the shift's group admins.</value>
+  </data>
+  <data name="Feature.shift-callbacks" xml:space="preserve">
+    <value>Callbacks (open shifts)</value>
+  </data>
+  <data name="FeaturePurpose.shift-callbacks" xml:space="preserve">
+    <value>Opens vacancies for empty seats (by hand, from approved time off, coverage gaps or deployments) and offers them to eligible members in waves by push, email and, when allowed, SMS and voice; the first valid accept fills the seat and every step is kept in a tamper-evident offer log.</value>
+  </data>
+  <data name="FeatureSetup.shift-callbacks" xml:space="preserve">
+    <value>Open Shifts, then Callbacks, then Delivery to choose channels, waves, quiet hours and SMS and voice limits. Then open a vacancy from a shift day and start a callback; members answer under My offers, in the app, by SMS reply or by phone.</value>
+  </data>
+  <data name="Feature.shift-recall" xml:space="preserve">
+    <value>Emergency recall</value>
+  </data>
+  <data name="FeaturePurpose.shift-recall" xml:space="preserve">
+    <value>Calls in off-duty members with a critical push (and SMS or voice when allowed) and shows a live headcount of who is coming and when; also polls members for deployments and backfills deployed members' home seats.</value>
+  </data>
+  <data name="FeatureSetup.shift-recall" xml:space="preserve">
+    <value>Give the Start recall permission to the roles that may call people in, allow SMS or voice under Callbacks, Delivery if wanted, and make sure members' mobile numbers are verified. Open Shifts, then Recall, to start one and watch the headcount.</value>
+  </data>
+  <data name="Rule.coverage-shortfalls" xml:space="preserve">
+    <value>Shifts in the next 7 days are short of their positions or roles</value>
+  </data>
+  <data name="RuleWhy.coverage-shortfalls" xml:space="preserve">
+    <value>The coverage look-ahead found shift days in the coming week where filled seats or roles fall below what the shift needs. The people on those days may be stretched, and a required role may be missing.</value>
+  </data>
+  <data name="RuleNext.coverage-shortfalls" xml:space="preserve">
+    <value>Open Shifts, then Coverage look-ahead, and fill the short days: assign members, open a vacancy and start a callback, or change the shift's positions if the need changed.</value>
+  </data>
+  <data name="Rule.labor-rule-overrides" xml:space="preserve">
+    <value>Labor rules are overridden often</value>
+  </data>
+  <data name="RuleWhy.labor-rule-overrides" xml:space="preserve">
+    <value>More than 10 Block findings were overridden in the last 30 days. Frequent overrides mean the rules do not fit how the department staffs, or people are working past safe limits.</value>
+  </data>
+  <data name="RuleNext.labor-rule-overrides" xml:space="preserve">
+    <value>Open Shifts, then Labor Rules, then Overrides, review the reasons, and either adjust the rule set (limits, severities, labor classes) or address the staffing that forces the overrides.</value>
+  </data>
+  <data name="Rule.vacancies-unfilled-soon" xml:space="preserve">
+    <value>Vacancies starting soon are still unfilled</value>
+  </data>
+  <data name="RuleWhy.vacancies-unfilled-soon" xml:space="preserve">
+    <value>Open vacancies start within the delivery policy's unfilled alert lead and nobody has accepted. Those seats will be empty unless someone is placed.</value>
+  </data>
+  <data name="RuleNext.vacancies-unfilled-soon" xml:space="preserve">
+    <value>Open Shifts, then Callbacks, start or widen a callback (more members per wave, SMS or voice if allowed), or fill the seat by hand.</value>
+  </data>
+  <data name="Rule.offer-log-broken" xml:space="preserve">
+    <value>The callback offer log failed verification</value>
+  </data>
+  <data name="RuleWhy.offer-log-broken" xml:space="preserve">
+    <value>The hash chain of the department's offer log does not verify, so a row was changed or removed outside Resgrid. The record of who was offered which seat, and when, can no longer be relied on.</value>
+  </data>
+  <data name="RuleNext.offer-log-broken" xml:space="preserve">
+    <value>Open Shifts, then Callbacks, run Verify on the offer log to find the first bad entry, export the log, and contact Resgrid support. Do not edit the database by hand.</value>
   </data>
 </root>

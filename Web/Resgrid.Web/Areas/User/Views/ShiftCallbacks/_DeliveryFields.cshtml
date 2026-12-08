@@ -1,0 +1,77 @@
+@using Resgrid.Web.Areas.User.Models.ShiftCallbacks
+@model DeliveryForm
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftCallbacks.ShiftCallbacks> text
+@*
+    The delivery settings editors (setting 157), rendered with the form as the model so every editor is bound with asp-for under its
+    VacancyDeliveryPolicy member name: the posted names stay "WaveSize", "AllowSms", ... and Admin Assist field help (matched on the
+    ShiftCallbacks/Delivery route and the asp-for name) lands after each editor. Checkboxes sit in <admin-assist-help-after> so the help
+    never splits a checkbox from its label; asp-for writes each checkbox's "false" hidden input at the end of the form.
+*@
+<admin-assist-help-after><div class="checkbox"><label><input type="checkbox" asp-for="AllowSms" /> @text["Field.AllowSms"]</label></div></admin-assist-help-after>
+<admin-assist-help-after><div class="checkbox"><label><input type="checkbox" asp-for="AllowVoice" /> @text["Field.AllowVoice"]</label></div></admin-assist-help-after>
+
+<h4>@text["Section.Waves"]</h4>
+<div class="row">
+    <div class="col-sm-6 form-group">
+        <label asp-for="WaveSize">@text["Field.WaveSize"]</label>
+        <input type="number" class="form-control" asp-for="WaveSize" min="0" max="@Resgrid.Model.VacancyDeliveryPolicy.MaxWaveSize" />
+    </div>
+    <div class="col-sm-6 form-group">
+        <label asp-for="WaveMinutes">@text["Field.WaveMinutes"]</label>
+        <input type="number" class="form-control" asp-for="WaveMinutes" min="1" max="@Resgrid.Model.VacancyDeliveryPolicy.MaxWaveMinutes" />
+    </div>
+</div>
+<div class="row">
+    <div class="col-sm-6 form-group">
+        <label asp-for="OfferMinutes">@text["Field.OfferMinutes"]</label>
+        <input type="number" class="form-control" asp-for="OfferMinutes" min="5" max="@Resgrid.Model.VacancyDeliveryPolicy.MaxOfferMinutes" />
+    </div>
+</div>
+
+<h4>@text["Section.QuietHours"]</h4>
+<admin-assist-help-after><div class="checkbox"><label><input type="checkbox" asp-for="QuietHoursEnabled" /> @text["Field.QuietHoursEnabled"]</label></div></admin-assist-help-after>
+<div class="row">
+    <div class="col-sm-6 form-group">
+        <label asp-for="QuietStartMinute">@text["Field.QuietStartMinute"]</label>
+        <input type="time" class="form-control" asp-for="QuietStartMinute" />
+    </div>
+    <div class="col-sm-6 form-group">
+        <label asp-for="QuietEndMinute">@text["Field.QuietEndMinute"]</label>
+        <input type="time" class="form-control" asp-for="QuietEndMinute" />
+    </div>
+</div>
+<p class="help-block">@text["QuietHoursHelp"]</p>
+
+<h4>@text["Section.Caps"]</h4>
+<p class="help-block">@text["CapsHelp"]</p>
+<div class="row">
+    <div class="col-sm-6 form-group">
+        <label asp-for="CampaignSmsCap">@text["Field.CampaignSmsCap"]</label>
+        <input type="number" class="form-control" asp-for="CampaignSmsCap" min="0" max="@Resgrid.Model.VacancyDeliveryPolicy.MaxCap" />
+    </div>
+    <div class="col-sm-6 form-group">
+        <label asp-for="CampaignVoiceCap">@text["Field.CampaignVoiceCap"]</label>
+        <input type="number" class="form-control" asp-for="CampaignVoiceCap" min="0" max="@Resgrid.Model.VacancyDeliveryPolicy.MaxCap" />
+    </div>
+</div>
+<div class="row">
+    <div class="col-sm-6 form-group">
+        <label asp-for="MonthlySmsCap">@text["Field.MonthlySmsCap"]</label>
+        <input type="number" class="form-control" asp-for="MonthlySmsCap" min="0" max="@Resgrid.Model.VacancyDeliveryPolicy.MaxCap" />
+    </div>
+    <div class="col-sm-6 form-group">
+        <label asp-for="MonthlyVoiceCap">@text["Field.MonthlyVoiceCap"]</label>
+        <input type="number" class="form-control" asp-for="MonthlyVoiceCap" min="0" max="@Resgrid.Model.VacancyDeliveryPolicy.MaxCap" />
+    </div>
+</div>
+
+<h4>@text["Section.Automatic"]</h4>
+<admin-assist-help-after><div class="checkbox"><label><input type="checkbox" asp-for="OpenFromTimeOff" /> @text["Field.OpenFromTimeOff"]</label></div></admin-assist-help-after>
+<admin-assist-help-after><div class="checkbox"><label><input type="checkbox" asp-for="OpenFromAnalyzer" /> @text["Field.OpenFromAnalyzer"]</label></div></admin-assist-help-after>
+<admin-assist-help-after><div class="checkbox"><label><input type="checkbox" asp-for="BackfillDeployments" /> @text["Field.BackfillDeployments"]</label></div></admin-assist-help-after>
+<div class="row">
+    <div class="col-sm-6 form-group">
+        <label asp-for="UnfilledAlertHours">@text["Field.UnfilledAlertHours"]</label>
+        <input type="number" class="form-control" asp-for="UnfilledAlertHours" min="0" max="336" />
+    </div>
+</div>

@@ -1,0 +1,119 @@
+﻿@using Resgrid.Web.Areas.User.Models.ShiftCallbacks
+@model CallbacksIndexView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftCallbacks.ShiftCallbacks> text
+@*
+    Shifts → Callbacks (SM5): the overview tiles, the vacancies the manager may work (filtered by status, group and cause) and the way into a
+    vacancy's callback, offers and log. Managers only; members land on My offers.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["ModuleTitle"];
+    ViewData["CallbacksSubtitle"] = text["IndexSubtitle"].Value;
+    ViewData["CallbacksSection"] = "Index";
+    var shell = ViewData["ShiftCallbacksShell"] as CallbacksShellView ?? new CallbacksShellView();
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="rgw-stat-tiles" id="callbacks-tiles">
+        <div class="rgw-stat-tile"><div class="rgw-stat-label">@text["TileOpen"]</div><div class="rgw-stat-value">@Model.Open</div></div>
+        <div class="rgw-stat-tile"><div class="rgw-stat-label">@text["TileOffering"]</div><div class="rgw-stat-value">@Model.Offering</div></div>
+        <div class="rgw-stat-tile"><div class="rgw-stat-label">@text["TileFilled30"]</div><div class="rgw-stat-value">@Model.Filled30Days</div></div>
+        <div class="rgw-stat-tile"><div class="rgw-stat-label">@text["TileUnfilled30"]</div><div class="rgw-stat-value">@Model.Unfilled30Days</div></div>
+    </div>
+
+    <div class="ibox" id="callbacks-vacancies">
+        <div class="ibox-title">
+            <h5>@text["VacanciesHeader"]</h5>
+            <div class="ibox-tools">
+                <a class="btn btn-primary btn-xs" asp-controller="ShiftCallbacks" asp-action="New" asp-route-area="User" id="callbacks-new"><i class="fa fa-plus" aria-hidden="true"></i> @text["NewVacancy"]</a>
+                @if (shell.CanManageDepartment)
+                {
+                    <form method="post" asp-controller="ShiftCallbacks" asp-action="VerifyChain" asp-route-area="User" class="callback-inline-form" id="callbacks-verify">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-default btn-xs"><i class="fa fa-shield" aria-hidden="true"></i> @text["VerifyChain"]</button>
+                    </form>
+                }
+            </div>
+        </div>
+        <div class="ibox-content">
+            <div class="callback-pills" id="callbacks-status-pills">
+                <a asp-controller="ShiftCallbacks" asp-action="Index" asp-route-area="User" asp-route-groupId="@Model.GroupId" asp-route-cause="@Model.Cause" class="@(Model.Status.HasValue ? "" : "is-current")"><span class="label label-default">@text["AllStatuses"]</span></a>
+                @foreach (var status in Model.Statuses)
+                {
+                    <a asp-controller="ShiftCallbacks" asp-action="Index" asp-route-area="User" asp-route-status="@status.Value" asp-route-groupId="@Model.GroupId" asp-route-cause="@Model.Cause" class="@(status.Selected ? "is-current" : "")"><span class="label @Resgrid.Web.Areas.User.Controllers.ShiftCallbacksController.StatusClass(int.Parse(status.Value))">@status.Text</span></a>
+                }
+            </div>
+
+            <form method="get" asp-controller="ShiftCallbacks" asp-action="Index" asp-route-area="User" class="form-inline m-b-sm" id="callbacks-filter">
+                @if (Model.Status.HasValue)
+                {
+                    <input type="hidden" name="status" value="@Model.Status" />
+                }
+                <div class="form-group">
+                    <label for="callbacks-filter-group">@text["Label.Group"]</label>
+                    <select class="form-control input-sm" id="callbacks-filter-group" name="groupId">
+                        <option value="">@text["AnyOption"]</option>
+                        @foreach (var group in Model.Groups)
+                        {
+                            <option value="@group.Value" selected="@group.Selected">@group.Text</option>
+                        }
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="callbacks-filter-cause">@text["Label.Cause"]</label>
+                    <select class="form-control input-sm" id="callbacks-filter-cause" name="cause">
+                        <option value="">@text["AnyOption"]</option>
+                        @foreach (var cause in Model.Causes)
+                        {
+                            <option value="@cause.Value" selected="@cause.Selected">@cause.Text</option>
+                        }
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-default btn-sm">@text["FilterApply"]</button>
+                <a class="btn btn-link btn-sm" asp-controller="ShiftCallbacks" asp-action="Index" asp-route-area="User">@text["FilterClear"]</a>
+            </form>
+
+            @if (Model.Vacancies.Count == 0)
+            {
+                <p class="text-muted" id="callbacks-none">@text["NoVacancies"]</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-striped rgw-table" id="callbacks-table">
+                        <thead>
+                            <tr>
+                                <th>@text["Col.When"]</th>
+                                <th>@text["Col.Shift"]</th>
+                                <th>@text["Col.Seat"]</th>
+                                <th>@text["Col.Cause"]</th>
+                                <th>@text["Col.Status"]</th>
+                                <th>@text["Col.Replaces"]</th>
+                                <th>@text["Col.FilledBy"]</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var row in Model.Vacancies)
+                            {
+                                <tr>
+                                    <td>@row.When</td>
+                                    <td>@row.ShiftName</td>
+                                    <td>@row.Seat</td>
+                                    <td>@row.CauseName<div class="rgw-sub">@row.SourceName</div></td>
+                                    <td><span class="label @row.StatusClass">@row.StatusName</span></td>
+                                    <td>@row.ReplacesName</td>
+                                    <td>@row.FilledByName</td>
+                                    <td class="rgw-row-actions">
+                                        <a class="btn btn-default btn-xs" asp-controller="ShiftCallbacks" asp-action="Details" asp-route-area="User" asp-route-id="@row.Id">@text["ViewDetails"]</a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

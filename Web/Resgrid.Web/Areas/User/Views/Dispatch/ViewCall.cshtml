@@ -1320,6 +1320,9 @@
                 var protocolsRequest = 0;
                 window.resgridAdpPageRevealed = function () {
                     var request = ++protocolsRequest;
+                    // A conceal retry left on the tab would start a newer (withheld) request and drop this reveal's answer: it stays off
+                    // while the reveal is in flight, and comes back only if the reveal fails.
+                    $('#tab-8 .adp-protocols-retry').prop('disabled', true);
                     $.ajax({
                         url: '@Url.Action("CallProtocolsRevealed", "Dispatch", new { area = "User" })',
                         method: 'POST',
@@ -1329,6 +1332,9 @@
                         if (request !== protocolsRequest) return;
                         $('#tab-8').html(html);
                         $('#tab-8 form').each(function () { resgridAdpReveal.bindForm(this); });
+                    }).fail(function () {
+                        if (request !== protocolsRequest) return;
+                        $('#tab-8 .adp-protocols-retry').prop('disabled', false);
                     });
                 };
                 // When the grant expires (or is concealed) the revealed tab leaves the DOM with the call fields, and the same action without
@@ -1348,7 +1354,7 @@
                         if (request !== protocolsRequest) return;
                         $('#tab-8').empty().append($('<div class="alert alert-warning" role="alert"></div>').append(
                             $('<span></span>').text(@Html.ScriptJson(localizer["ProtocolsWithheldReloadFailed"].Value)), ' ',
-                            $('<button type="button" class="btn btn-default btn-xs"></button>').text(@Html.ScriptJson(localizer["ProtocolsReloadRetry"].Value))
+                            $('<button type="button" class="btn btn-default btn-xs adp-protocols-retry"></button>').text(@Html.ScriptJson(localizer["ProtocolsReloadRetry"].Value))
                                 .on('click', window.resgridAdpPageConcealed)));
                     });
                 };

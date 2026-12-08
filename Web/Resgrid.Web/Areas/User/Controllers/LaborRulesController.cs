@@ -14,6 +14,7 @@ using Resgrid.Model.Helpers;
 using Resgrid.Model.LaborRules;
 using Resgrid.Model.Services;
 using Resgrid.Providers.Claims;
+using Resgrid.Services;
 using Resgrid.Web.Areas.User.Models.LaborRules;
 using Resgrid.Web.Helpers;
 
@@ -193,9 +194,15 @@ namespace Resgrid.Web.Areas.User.Controllers
 		{
 			if (!_access.CanManage)
 				return NotManager();
-			var date = ParseDate(effectiveFrom) ?? await TodayAsync();
+			// Today only when no date was given; a date that cannot be read is refused, not replaced.
+			var date = string.IsNullOrWhiteSpace(effectiveFrom) ? await TodayAsync() : ParseDate(effectiveFrom);
+			if (!date.HasValue)
+			{
+				Flash(error: ErrorText(LaborRuleErrors.InvalidEffectiveDate));
+				return RedirectToAction(nameof(Index));
+			}
 			var cleanName = string.IsNullOrWhiteSpace(name) ? PackName(packKey) : name;
-			var outcome = await _labor.AddPackAsync(DepartmentId, packKey, cleanName, date, UserId, cancellationToken);
+			var outcome = await _labor.AddPackAsync(DepartmentId, packKey, cleanName, date.Value, UserId, cancellationToken);
 			if (!outcome.Success)
 			{
 				Flash(error: ErrorText(outcome));
@@ -274,14 +281,14 @@ namespace Resgrid.Web.Areas.User.Controllers
 				Flash(error: ErrorText(LaborRuleErrors.InvalidEffectiveDate));
 				return RedirectToAction(nameof(Set), new { id = form.LaborRuleSetId });
 			}
-			var outcome = await _labor.SaveRuleSetAsync(new LaborRuleSet
+			// Details only: activation and deactivation are their own actions (a stale active switch never reactivates the set).
+			var outcome = await _labor.SaveRuleSetDetailsAsync(new LaborRuleSet
 			{
 				LaborRuleSetId = existing.Set.LaborRuleSetId,
 				DepartmentId = DepartmentId,
 				Name = form.Name,
 				EffectiveFrom = date.Value,
-				AppliesToClasses = string.Join(",", (form.Classes ?? new List<int>()).Distinct().Select(c => c.ToString(CultureInfo.InvariantCulture))),
-				IsActive = existing.Set.IsActive
+				AppliesToClasses = string.Join(",", (form.Classes ?? new List<int>()).Distinct().Select(c => c.ToString(CultureInfo.InvariantCulture)))
 			}, UserId, cancellationToken);
 			if (outcome.Success)
 				Flash(L("Saved"));
@@ -464,8 +471,14 @@ namespace Resgrid.Web.Areas.User.Controllers
 		{
 			if (!_access.CanManage)
 				return NotManager();
-			var date = ParseDate(withdrawnOn) ?? await TodayAsync();
-			var outcome = await _labor.WithdrawOptOutAsync(DepartmentId, id, date, UserId, cancellationToken);
+			// Today only when no date was given; a date that cannot be read withdraws nothing.
+			var date = string.IsNullOrWhiteSpace(withdrawnOn) ? await TodayAsync() : ParseDate(withdrawnOn);
+			if (!date.HasValue)
+			{
+				Flash(error: ErrorText(LaborRuleErrors.InvalidDate));
+				return RedirectToAction(nameof(OptOuts));
+			}
+			var outcome = await _labor.WithdrawOptOutAsync(DepartmentId, id, date.Value, UserId, cancellationToken);
 			if (outcome.Success)
 				Flash(L("OptOutWithdrawn"));
 			else

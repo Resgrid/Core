@@ -179,7 +179,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 		/// <summary>
 		/// The editor's grid text as stored grid text: one line per crew; tokens split on spaces, commas or semicolons, or one character per
-		/// day when a line has no separator (so "DDOO" and "D D O O" read the same). Blank lines are dropped.
+		/// day when a line has no separator (so "DDOO" and "D D O O" read the same; "D1," is the one token D1). Blank lines are dropped.
 		/// </summary>
 		public static string GridFromText(string text)
 		{
@@ -196,9 +196,16 @@ namespace Resgrid.Web.Areas.User.Controllers
 			return RotationGrid.Serialize(rows);
 		}
 
-		/// <summary>The stored grid as editor text: one line per crew, tokens separated by spaces.</summary>
+		/// <summary>
+		/// The stored grid as editor text: one line per crew, tokens separated by spaces. A row of one token longer than a character (a one-day
+		/// cycle worked as "D1") gets a trailing comma, or <see cref="GridFromText"/> would read it back one character per day (CR134).
+		/// </summary>
 		public static string TextFromGrid(string grid) =>
-			string.Join("\n", (grid ?? string.Empty).Split('|').Where(r => r.Length > 0).Select(r => string.Join(" ", r.Split(','))));
+			string.Join("\n", (grid ?? string.Empty).Split('|').Where(r => r.Length > 0).Select(r =>
+			{
+				var tokens = r.Split(',');
+				return tokens.Length == 1 && tokens[0].Length > 1 ? tokens[0] + "," : string.Join(" ", tokens);
+			}));
 
 		private bool CanManageShift(Shift shift) => _access.CanManageShift((shift?.Groups ?? new List<ShiftGroup>()).Select(g => g.DepartmentGroupId));
 
@@ -508,7 +515,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			if (!string.Equals(input.Submit, "apply", StringComparison.OrdinalIgnoreCase))
 			{
-				var preview = await _rotations.PreviewAsync(binding, UserId);
+				// The preview honours the removal option the apply will use: with it off nothing is listed for removal (CR135).
+				var preview = await _rotations.PreviewAsync(binding, UserId, input.RemoveOffPatternDays);
 				return View(await ShiftViewAsync(shift, department, current, input, preview.Succeeded ? null : new[] { ErrorText(preview) }, preview.Value));
 			}
 
@@ -774,8 +782,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 		// ---------------------------------------------------------------- a shift day's seats
 
+		/// <summary>A shift day's seats at its start, or at <paramref name="at"/> (a UTC moment, "yyyy-MM-ddTHH:mm:ssZ": the coverage page's shortage time).</summary>
 		[HttpGet]
-		public async Task<IActionResult> Day(int id)
+		public async Task<IActionResult> Day(int id, string at = null)
 		{
 			var day = await _shifts.GetShiftDayByIdAsync(id);
 			if (day == null)
@@ -784,7 +793,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (shift == null)
 				return NotFound();
 
-			var evaluation = await _positions.EvaluateDayAsync(DepartmentId, id);
+			DateTime? atUtc = null;
+			if (!string.IsNullOrWhiteSpace(at) &&
+			    DateTime.TryParse(at, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out var moment))
+				atUtc = DateTime.SpecifyKind(moment, DateTimeKind.Utc);
+			var evaluation = await _positions.EvaluateDayAsync(DepartmentId, id, atUtc);
 			if (evaluation == null)
 				return NotFound();
 

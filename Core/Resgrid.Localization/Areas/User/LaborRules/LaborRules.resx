@@ -113,7 +113,7 @@
     <value>An empty rule set for your own rules.</value>
   </data>
   <data name="PackSourceNote" xml:space="preserve">
-    <value>Pack values are starting points from the published rules. Check them against your agreements and local law before you activate a set.</value>
+    <value>Pack values are suggested starting points taken from published rules; they can be out of date, incomplete or not apply to your service. Confirm every number with the laws of your own jurisdiction, your labor agreements and your legal counsel before you activate a set.</value>
   </data>
   <data name="Kind.MaxContinuousHours" xml:space="preserve">
     <value>Maximum continuous work</value>
@@ -251,7 +251,7 @@
     <value>Volunteer</value>
   </data>
   <data name="Class.PaidOnCall" xml:space="preserve">
-    <value>Paid on-call</value>
+    <value>Paid on call</value>
   </data>
   <data name="Class.Dispatcher" xml:space="preserve">
     <value>Dispatcher</value>
@@ -260,7 +260,7 @@
     <value>Contractor</value>
   </data>
   <data name="Class.Custom" xml:space="preserve">
-    <value>Other</value>
+    <value>Department-defined</value>
   </data>
   <data name="NoRuleSets" xml:space="preserve">
     <value>No rule sets yet. Add one from a pack.</value>
@@ -556,6 +556,9 @@
   <data name="Error.AlreadyWithdrawn" xml:space="preserve">
     <value>That opt-out is already withdrawn.</value>
   </data>
+  <data name="Error.SetChanged" xml:space="preserve">
+    <value>The rule set changed after its preview ran. Preview it again before activating it.</value>
+  </data>
   <data name="ParamError.Unreadable" xml:space="preserve">
     <value>The limits could not be read.</value>
   </data>
@@ -594,5 +597,8 @@
   </data>
   <data name="ParamError.TooLong" xml:space="preserve">
     <value>The limits are too long.</value>
+  </data>
+  <data name="LegalNoticeTitle" xml:space="preserve">
+    <value>Not legal advice.</value>
   </data>
 </root>

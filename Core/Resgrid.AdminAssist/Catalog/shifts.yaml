@@ -743,48 +743,6 @@
       "AllowedValues": "Validated by the Roster Settings page and ShiftRosterPolicy.Normalized; Admin Assist never saves a proposed value.",
       "EvidenceSource": "ShiftRosterPolicy",
       "Availability": "available"
-    }
-  ],
-  "Capabilities": [
-    {
-      "Id": "shifts",
-      "AreaId": "shifts",
-      "LabelKey": "Feature.shifts",
-      "PurposeKey": "FeaturePurpose.shifts",
-      "ValueKey": "AreaValue.shifts",
-      "ExampleKey": "AreaExample.shifts",
-      "AdoptionKey": "FeatureSetup.shifts",
-      "ReleaseStatus": "available",
-      "Location": {
-        "Controller": "Shifts",
-        "Action": "Index"
-      },
-      "Requirements": [
-        {
-          "Kind": "module",
-          "Id": "Shifts"
-        }
-      ],
-      "SettingIds": [
-        "module.ShiftsDisabled"
-      ],
-      "RuleIds": [
-        "shift-open-slots",
-        "shift-overlaps",
-        "shift-trades"
-      ],
-      "Setup": {
-        "EvidenceId": "upcomingShiftCount",
-        "Minimum": 1,
-        "RuleIds": [
-          "shift-open-slots",
-          "shift-overlaps",
-          "shift-trades"
-        ],
-        "GuidanceKey": "SetupEvidence.shifts"
-      },
-      "Prominence": "Key",
-      "DocsPath": "/web-app/shifts/"
     },
     {
       "Id": "setting.VacancyDeliveryPolicy",
@@ -831,7 +789,7 @@
       "Location": {
         "Controller": "ShiftCallbacks",
         "Action": "Delivery",
-        "Field": "DefaultChannels"
+        "Field": null
       },
       "Owner": "Resgrid.Core",
       "ReviewedOn": "2026-12-07T00:00:00Z",
@@ -1413,6 +1371,48 @@
       "AllowedValues": "Validated by the Callback Delivery page and VacancyDeliveryPolicy.Normalized; Admin Assist never saves a proposed value.",
       "EvidenceSource": "VacancyDeliveryPolicy",
       "Availability": "available"
+    }
+  ],
+  "Capabilities": [
+    {
+      "Id": "shifts",
+      "AreaId": "shifts",
+      "LabelKey": "Feature.shifts",
+      "PurposeKey": "FeaturePurpose.shifts",
+      "ValueKey": "AreaValue.shifts",
+      "ExampleKey": "AreaExample.shifts",
+      "AdoptionKey": "FeatureSetup.shifts",
+      "ReleaseStatus": "available",
+      "Location": {
+        "Controller": "Shifts",
+        "Action": "Index"
+      },
+      "Requirements": [
+        {
+          "Kind": "module",
+          "Id": "Shifts"
+        }
+      ],
+      "SettingIds": [
+        "module.ShiftsDisabled"
+      ],
+      "RuleIds": [
+        "shift-open-slots",
+        "shift-overlaps",
+        "shift-trades"
+      ],
+      "Setup": {
+        "EvidenceId": "upcomingShiftCount",
+        "Minimum": 1,
+        "RuleIds": [
+          "shift-open-slots",
+          "shift-overlaps",
+          "shift-trades"
+        ],
+        "GuidanceKey": "SetupEvidence.shifts"
+      },
+      "Prominence": "Key",
+      "DocsPath": "/web-app/shifts/"
     },
     {
       "Id": "calendar",
@@ -1689,6 +1689,145 @@
       ],
       "Prominence": "Detail",
       "DocsPath": "/web-app/shifts/#rotations"
+    },
+    {
+      "Id": "shift-availability",
+      "AreaId": "shifts",
+      "LabelKey": "Feature.shift-availability",
+      "PurposeKey": "FeaturePurpose.shift-availability",
+      "ValueKey": "AreaValue.shifts",
+      "ExampleKey": "AreaExample.shifts",
+      "AdoptionKey": "FeatureSetup.shift-availability",
+      "ReleaseStatus": "available",
+      "Location": {
+        "Controller": "ShiftAvailability",
+        "Action": "Index"
+      },
+      "Requirements": [
+        {
+          "Kind": "module",
+          "Id": "Shifts"
+        }
+      ],
+      "SettingIds": [
+        "module.ShiftsDisabled"
+      ],
+      "RuleIds": [],
+      "Prominence": "Detail",
+      "DocsPath": "/web-app/shifts/#availability"
+    },
+    {
+      "Id": "shift-labor-rules",
+      "AreaId": "shifts",
+      "LabelKey": "Feature.shift-labor-rules",
+      "PurposeKey": "FeaturePurpose.shift-labor-rules",
+      "ValueKey": "AreaValue.shifts",
+      "ExampleKey": "AreaExample.shifts",
+      "AdoptionKey": "FeatureSetup.shift-labor-rules",
+      "ReleaseStatus": "available",
+      "Location": {
+        "Controller": "LaborRules",
+        "Action": "Index"
+      },
+      "Requirements": [
+        {
+          "Kind": "module",
+          "Id": "Shifts"
+        }
+      ],
+      "SettingIds": [
+        "module.ShiftsDisabled"
+      ],
+      "RuleIds": [
+        "labor-rule-overrides"
+      ],
+      "Prominence": "Detail",
+      "DocsPath": "/web-app/shifts/#labor-rules"
+    },
+    {
+      "Id": "shift-coverage-lookahead",
+      "AreaId": "shifts",
+      "LabelKey": "Feature.shift-coverage-lookahead",
+      "PurposeKey": "FeaturePurpose.shift-coverage-lookahead",
+      "ValueKey": "AreaValue.shifts",
+      "ExampleKey": "AreaExample.shifts",
+      "AdoptionKey": "FeatureSetup.shift-coverage-lookahead",
+      "ReleaseStatus": "available",
+      "Location": {
+        "Controller": "ShiftCoverage",
+        "Action": "Index"
+      },
+      "Requirements": [
+        {
+          "Kind": "module",
+          "Id": "Shifts"
+        }
+      ],
+      "SettingIds": [
+        "module.ShiftsDisabled"
+      ],
+      "RuleIds": [
+        "coverage-shortfalls"
+      ],
+      "Prominence": "Detail",
+      "DocsPath": "/web-app/shifts/#coverage-look-ahead"
+    },
+    {
+      "Id": "shift-callbacks",
+      "AreaId": "shifts",
+      "LabelKey": "Feature.shift-callbacks",
+      "PurposeKey": "FeaturePurpose.shift-callbacks",
+      "ValueKey": "AreaValue.shifts",
+      "ExampleKey": "AreaExample.shifts",
+      "AdoptionKey": "FeatureSetup.shift-callbacks",
+      "ReleaseStatus": "available",
+      "Location": {
+        "Controller": "ShiftCallbacks",
+        "Action": "Index"
+      },
+      "Requirements": [
+        {
+          "Kind": "module",
+          "Id": "Shifts"
+        }
+      ],
+      "SettingIds": [
+        "setting.VacancyDeliveryPolicy",
+        "module.ShiftsDisabled"
+      ],
+      "RuleIds": [
+        "vacancies-unfilled-soon",
+        "offer-log-broken"
+      ],
+      "Prominence": "Detail",
+      "DocsPath": "/web-app/shifts/#callbacks"
+    },
+    {
+      "Id": "shift-recall",
+      "AreaId": "shifts",
+      "LabelKey": "Feature.shift-recall",
+      "PurposeKey": "FeaturePurpose.shift-recall",
+      "ValueKey": "AreaValue.shifts",
+      "ExampleKey": "AreaExample.shifts",
+      "AdoptionKey": "FeatureSetup.shift-recall",
+      "ReleaseStatus": "available",
+      "Location": {
+        "Controller": "ShiftRecall",
+        "Action": "Index"
+      },
+      "Requirements": [
+        {
+          "Kind": "module",
+          "Id": "Shifts"
+        }
+      ],
+      "SettingIds": [
+        "setting.VacancyDeliveryPolicy",
+        "module.ShiftsDisabled"
+      ],
+      "RuleIds": [],
+      "Prominence": "Detail",
+      "DocsPath": "/web-app/shifts/#emergency-recall"
     }
   ],
   "Rules": [
@@ -1923,6 +2062,110 @@
           "EvidenceId": "rotationBindingsBehind",
           "Comparison": "Greater",
           "Number": 0
+        }
+      ]
+    },
+    {
+      "Id": "coverage-shortfalls",
+      "AreaId": "shifts",
+      "Severity": "Warning",
+      "TitleKey": "Rule.coverage-shortfalls",
+      "ExplanationKey": "RuleWhy.coverage-shortfalls",
+      "NextActionKey": "RuleNext.coverage-shortfalls",
+      "Location": {
+        "Controller": "ShiftCoverage",
+        "Action": "Index"
+      },
+      "AppliesWhen": [
+        {
+          "EvidenceId": "coverageLookAheadOn",
+          "Comparison": "IsTrue",
+          "Number": null
+        }
+      ],
+      "FailsWhen": [
+        {
+          "EvidenceId": "upcomingCoverageShortfalls",
+          "Comparison": "Greater",
+          "Number": 0
+        }
+      ]
+    },
+    {
+      "Id": "labor-rule-overrides",
+      "AreaId": "shifts",
+      "Severity": "Information",
+      "TitleKey": "Rule.labor-rule-overrides",
+      "ExplanationKey": "RuleWhy.labor-rule-overrides",
+      "NextActionKey": "RuleNext.labor-rule-overrides",
+      "Location": {
+        "Controller": "LaborRules",
+        "Action": "Overrides"
+      },
+      "AppliesWhen": [
+        {
+          "EvidenceId": "laborRulesActive",
+          "Comparison": "IsTrue",
+          "Number": null
+        }
+      ],
+      "FailsWhen": [
+        {
+          "EvidenceId": "laborOverrides30Days",
+          "Comparison": "Greater",
+          "Number": 10
+        }
+      ]
+    },
+    {
+      "Id": "vacancies-unfilled-soon",
+      "AreaId": "shifts",
+      "Severity": "Warning",
+      "TitleKey": "Rule.vacancies-unfilled-soon",
+      "ExplanationKey": "RuleWhy.vacancies-unfilled-soon",
+      "NextActionKey": "RuleNext.vacancies-unfilled-soon",
+      "Location": {
+        "Controller": "ShiftCallbacks",
+        "Action": "Index"
+      },
+      "AppliesWhen": [
+        {
+          "EvidenceId": "vacanciesOn",
+          "Comparison": "IsTrue",
+          "Number": null
+        }
+      ],
+      "FailsWhen": [
+        {
+          "EvidenceId": "vacanciesUnfilledSoon",
+          "Comparison": "Greater",
+          "Number": 0
+        }
+      ]
+    },
+    {
+      "Id": "offer-log-broken",
+      "AreaId": "shifts",
+      "Severity": "Critical",
+      "TitleKey": "Rule.offer-log-broken",
+      "ExplanationKey": "RuleWhy.offer-log-broken",
+      "NextActionKey": "RuleNext.offer-log-broken",
+      "Location": {
+        "Controller": "ShiftCallbacks",
+        "Action": "Index"
+      },
+      "AppliesWhen": [
+        {
+          "EvidenceId": "vacanciesOn",
+          "Comparison": "IsTrue",
+          "Number": null
+        }
+      ],
+      "FailsWhen": [
+        {
+          "EvidenceId": "offerLogBroken",
+          "Comparison": "IsTrue",
+          "Number": null
         }
       ]
     }
@@ -2197,7 +2440,7 @@
       "Id": "shift-trade-ledger",
       "Locale": "en",
       "TitleKey": "Feature.shift-trade-ledger",
-      "Body": "Trade ledger Every completed shift trade is recorded: who worked for whom, when and for how many hours, and what is still owed between each pair of members after pay-backs and forgiveness. The ledger is informational (FLSA 7(p)(3) does not require payback) and a trade never changes timecard hours; the department may set a repayment window and see overdue balances. Open Shifts, then Trade Ledger. Every member sees their own ledger and may forgive hours owed to them. Trade Rules (department admins) set when a trade needs an approver, how many open requests and owed hours a member may have, how far ahead a trade must be asked for and the repayment window. The Security page's Manage trade ledger permission lets chosen roles see every member's balances, record adjustments and forgive on a member's behalf.",
+      "Body": "Trade ledger Every completed shift trade is recorded: who worked for whom, when and for how many hours, and what is still owed between each pair of members after pay-backs and forgiveness. The ledger is informational (FLSA 7(p)(3) does not require payback) and a trade never changes timecard hours; the department may set a repayment window and see overdue balances. This is not legal advice: confirm how traded time is treated in your jurisdiction. Open Shifts, then Trade Ledger. Every member sees their own ledger and may forgive hours owed to them. Trade Rules (department admins) set when a trade needs an approver, how many open requests and owed hours a member may have, how far ahead a trade must be asked for and the repayment window. The Security page's Manage trade ledger permission lets chosen roles see every member's balances, record adjustments and forgive on a member's behalf.",
       "SourcePath": "docs/admin-assist/settings-reference.md",
       "Anchor": "shift-trade-ledger",
       "PackVersion": "2026.09.25.2",
@@ -2263,7 +2506,7 @@
       "Id": "setting.VacancyDeliveryPolicy",
       "Locale": "en",
       "TitleKey": "Setting.VacancyDeliveryPolicy",
-      "Body": "Callback Delivery. How callbacks (open shift offers) and recalls reach members. Push and in-app go first and are always used; SMS and voice go only when allowed here and chosen on the callback or recall, and are metered (counted against the per-callback and monthly limits, billed at the existing message rates). Waves offer the seat to a set number of eligible members at a time; the first valid accept fills it. Quiet hours hold SMS and voice for callbacks and deployment polls; an emergency recall ignores quiet hours and the per-callback limits, and its SMS and voice still count toward the month. The policy also chooses which vacancies open by themselves (approved time off, coverage gaps, deployed members' home seats) and when an unfilled vacancy raises an alert. Changes are audited (VacancyDeliveryPolicyChanged). Part of Shifts (free).",
+      "Body": "Callback Delivery. How callbacks (open shift offers) and recalls reach members. Push and in-app go first and are always used; SMS and voice go only when allowed here and chosen on the callback or recall, and are metered (counted against the per-callback and monthly limits, billed at the existing message rates). Waves offer the seat to a set number of eligible members at a time; the first valid accept fills it. Quiet hours skip SMS and voice for callback offers and deployment polls (an offer to a member reachable only by SMS or voice waits until they end); an emergency recall ignores quiet hours and the per-callback limits, and its SMS and voice still count toward the month. The policy also chooses which vacancies open by themselves (approved time off, coverage gaps, deployed members' home seats) and when an unfilled vacancy raises an alert. Changes are audited (VacancyDeliveryPolicyChanged). Part of Shifts (free).",
       "SourcePath": "docs/admin-assist/settings-reference.md",
       "Anchor": "setting-vacancydeliverypolicy",
       "PackVersion": "2026.09.25.2",
@@ -2340,7 +2583,7 @@
       "Id": "field.VacancyDeliveryPolicy.QuietHoursEnabled",
       "Locale": "en",
       "TitleKey": "Field.VacancyDeliveryPolicy.QuietHoursEnabled",
-      "Body": "Callback Delivery / Quiet hours. On: SMS and voice for callbacks and deployment polls wait until quiet hours end. Push still goes. Emergency recalls ignore quiet hours. On (default): during quiet hours (department time) a callback wave or deployment poll still sends push and in-app, and holds SMS and voice until the quiet hours end. An emergency recall ignores quiet hours.",
+      "Body": "Callback Delivery / Quiet hours. On: in quiet hours a callback offer goes by push and email only (a member reachable only by SMS or voice gets it when they end), and so does a deployment poll. Emergency recalls ignore quiet hours. On (default): during quiet hours (department time) a callback offer still goes by push, email and in-app, without its SMS or voice call; an offer to a member who can only be reached by SMS or voice waits until the quiet hours end. A deployment poll started in quiet hours goes by push and email only. An emergency recall ignores quiet hours.",
       "SourcePath": "docs/admin-assist/settings-reference.md",
       "Anchor": "field-vacancydeliverypolicy-quiethoursenabled",
       "PackVersion": "2026.09.25.2",
@@ -2475,6 +2718,61 @@
       "Body": "Rotations and positions. Generates shift days from a rotation pattern (24/48, Kelly days, Pitman, DuPont and others) so each shift follows one crew without entering days by hand, gives members relief days every Nth tour, and seats the on-duty roster in each shift day's positions, with acting-up through the role coverage hierarchy. Open Shifts, then Rotations. Start a pattern from a preset, then open each shift's rotation, choose its crew and anchor date, preview and apply. Add relief rules and positions on the shift, and set which role can fill another under Role coverage.",
       "SourcePath": "docs/admin-assist/settings-reference.md",
       "Anchor": "shift-rotations",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z"
+    },
+    {
+      "Id": "shift-availability",
+      "Locale": "en",
+      "TitleKey": "Feature.shift-availability",
+      "Body": "Availability and stand-by. Members record when they can and cannot work and whether they are on stand-by; supervisors see their team's availability, department admins set labor classes, and a shift day's segments record partial shifts, holdover and early relief. Open Shifts, then Availability. Members add their windows and stand-by; supervisors use Team availability; department admins set each member's labor class under Labor classes.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "shift-availability",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z"
+    },
+    {
+      "Id": "shift-labor-rules",
+      "Locale": "en",
+      "TitleKey": "Feature.shift-labor-rules",
+      "Body": "Labor rules. Checks sign-ups, assignments, trades and callback offers against work and rest rules (free packs for NWCG, EU and UK working time, Canada federal and fatigue basics, or your own), warning, asking for a reason or blocking, with recorded overrides and working-time opt-outs. Open Shifts, then Labor Rules. Add a pack or build a rule set, choose the labor classes it covers, preview who would have findings, and activate it. Give the Override labor rules permission to the roles that may go past a Block. Pack values are suggestions, not legal advice: confirm each number with your local jurisdiction before you activate a set.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "shift-labor-rules",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z"
+    },
+    {
+      "Id": "shift-coverage-lookahead",
+      "Locale": "en",
+      "TitleKey": "Feature.shift-coverage-lookahead",
+      "Body": "Coverage look-ahead. Checks the coming weeks every hour for shift days short of their positions or role coverage and alerts schedulers, so gaps are found before the day. Set positions and role coverage on your shifts (Rotations), then open Shifts, then Coverage look-ahead to see short days; alerts go to the shift's group admins.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "shift-coverage-lookahead",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z"
+    },
+    {
+      "Id": "shift-callbacks",
+      "Locale": "en",
+      "TitleKey": "Feature.shift-callbacks",
+      "Body": "Callbacks (open shifts). Opens vacancies for empty seats (by hand, from approved time off, coverage gaps or deployments) and offers them to eligible members in waves by push, email and, when allowed, SMS and voice; the first valid accept fills the seat and every step is kept in a tamper-evident offer log. Open Shifts, then Callbacks, then Delivery to choose channels, waves, quiet hours and SMS and voice limits. Then open a vacancy from a shift day and start a callback; members answer under My offers, in the app, by SMS reply or by phone.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "shift-callbacks",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z"
+    },
+    {
+      "Id": "shift-recall",
+      "Locale": "en",
+      "TitleKey": "Feature.shift-recall",
+      "Body": "Emergency recall. Calls in off-duty members with a critical push (and SMS or voice when allowed) and shows a live headcount of who is coming and when; also polls members for deployments and backfills deployed members' home seats. Give the Start recall permission to the roles that may call people in, allow SMS or voice under Callbacks, Delivery if wanted, and make sure members' mobile numbers are verified. Open Shifts, then Recall, to start one and watch the headcount.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "shift-recall",
       "PackVersion": "2026.09.25.2",
       "Owner": "Resgrid.Core",
       "ReviewedOn": "2026-12-07T00:00:00Z"

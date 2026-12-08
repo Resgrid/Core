@@ -12,6 +12,7 @@ using Resgrid.Model.Helpers;
 using Resgrid.Model.LaborRules;
 using Resgrid.Model.Providers;
 using Resgrid.Model.Repositories;
+using Resgrid.Model.Repositories.Queries;
 using Resgrid.Model.Roster;
 using Resgrid.Model.Services;
 
@@ -27,8 +28,14 @@ namespace Resgrid.Services
 	/// </summary>
 	public class LaborRulesService : ILaborRulesService
 	{
-		/// <summary>The roster is read this far past the proposal's end (rest and day-off rules look at what follows).</summary>
+		/// <summary>The roster is read at least this far past the proposal's end (rest and day-off rules look at what follows).</summary>
 		public const int LookAheadDays = 14;
+
+		/// <summary>
+		/// Days read past the proposal's end: a rule's rolling window touches the proposal from either side, so the horizon is at least the
+		/// rules' own reach (the evaluator's look-back days, e.g. a 28-day weekly-rest window), never under <see cref="LookAheadDays"/>.
+		/// </summary>
+		public static int LookAheadFor(int lookbackDays) => Math.Max(LookAheadDays, lookbackDays);
 
 		/// <summary>The overrides log reaches back at most this far.</summary>
 		public const int MaxOverrideDays = 366;
@@ -53,12 +60,13 @@ namespace Resgrid.Services
 		private readonly Lazy<IProtectedReadService> _protectedRead;
 		private readonly IProtectedGrantContext _grant;
 		private readonly IEventAggregator _events;
+		private readonly IUnitOfWork _unitOfWork;
 
 		public LaborRulesService(ILaborRuleSetsRepository sets, ILaborRulesRepository rules, ILaborRuleOverridesRepository overrides,
 			ILaborRuleOptOutsRepository optOuts, IMemberLaborClassesRepository classes, IDepartmentsService departments, IDepartmentGroupsService groups,
 			IPersonnelRolesService roles, IPermissionsService permissions, IDepartmentSettingsService settings, IFeatureToggleService flags,
 			Lazy<IShiftsService> shifts, Lazy<IRosterService> roster, Lazy<IProtectedWriteService> protectedWrite, Lazy<IProtectedReadService> protectedRead,
-			IProtectedGrantContext grant, IEventAggregator events)
+			IProtectedGrantContext grant, IEventAggregator events, IUnitOfWork unitOfWork = null)
 		{
 			_sets = sets;
 			_rules = rules;
@@ -77,6 +85,7 @@ namespace Resgrid.Services
 			_protectedRead = protectedRead;
 			_grant = grant;
 			_events = events;
+			_unitOfWork = unitOfWork;
 		}
 
 		#region Flag and access
@@ -207,18 +216,30 @@ namespace Resgrid.Services
 				return LaborRuleOutcome<LaborRuleSet>.Fail(LaborRuleErrors.InvalidEffectiveDate);
 
 			var (set, rules) = LaborRulePacks.Build(pack, departmentId, cleanName, effectiveFromLocal, userId, DateTime.UtcNow);
-			var saved = await _sets.InsertAsync(set, cancellationToken);
-			foreach (var rule in rules)
+			// The set and its rules commit together: a failed rule insert leaves no partial set.
+			LaborRuleSet saved = null;
+			await InTransactionAsync(async () =>
 			{
-				rule.LaborRuleSetId = saved.LaborRuleSetId;
-				await _rules.InsertAsync(rule, cancellationToken);
-			}
+				saved = await _sets.InsertAsync(set, cancellationToken);
+				foreach (var rule in rules)
+				{
+					rule.LaborRuleSetId = saved.LaborRuleSetId;
+					await _rules.InsertAsync(rule, cancellationToken);
+				}
+			}, cancellationToken);
 
 			Audit(departmentId, userId, AuditLogTypes.LaborRuleSetChanged, null, Json(SetSnapshot(saved, rules)));
 			return LaborRuleOutcome<LaborRuleSet>.Ok(saved);
 		}
 
-		public async Task<LaborRuleOutcome<LaborRuleSet>> SaveRuleSetAsync(LaborRuleSet set, string userId, CancellationToken cancellationToken = default)
+		public Task<LaborRuleOutcome<LaborRuleSet>> SaveRuleSetAsync(LaborRuleSet set, string userId, CancellationToken cancellationToken = default) =>
+			SaveRuleSetCoreAsync(set, userId, false, cancellationToken);
+
+		public Task<LaborRuleOutcome<LaborRuleSet>> SaveRuleSetDetailsAsync(LaborRuleSet set, string userId, CancellationToken cancellationToken = default) =>
+			SaveRuleSetCoreAsync(set, userId, true, cancellationToken);
+
+		/// <param name="detailsOnly">Name, effective date and classes only: <see cref="LaborRuleSet.IsActive"/> is ignored (never activates or deactivates).</param>
+		private async Task<LaborRuleOutcome<LaborRuleSet>> SaveRuleSetCoreAsync(LaborRuleSet set, string userId, bool detailsOnly, CancellationToken cancellationToken)
 		{
 			if (set == null)
 				return LaborRuleOutcome<LaborRuleSet>.Fail(LaborRuleErrors.NotFound);
@@ -238,8 +259,8 @@ namespace Resgrid.Services
 				return LaborRuleOutcome<LaborRuleSet>.Fail(LaborRuleErrors.InvalidClasses);
 
 			var rules = await _rules.GetForSetAsync(set.DepartmentId, existing.LaborRuleSetId) ?? new List<LaborRule>();
-			var activate = set.IsActive && !existing.IsActive;
-			var deactivate = !set.IsActive && existing.IsActive;
+			var activate = !detailsOnly && set.IsActive && !existing.IsActive;
+			var deactivate = !detailsOnly && !set.IsActive && existing.IsActive;
 			var changed = existing.Name != name || existing.EffectiveFrom.Date != set.EffectiveFrom.Date || (existing.AppliesToClasses ?? "") != (classes ?? "") || deactivate;
 
 			if (changed)
@@ -307,37 +328,42 @@ namespace Resgrid.Services
 			var severity = LaborRuleEvaluator.SeverityOf(kind, rule.Severity);
 			var json = parameters.Serialize(kind);
 			var setBefore = Json(SetSnapshot(set, rules));
-			LaborRule saved;
-			if (existing != null)
-			{
-				if (existing.Parameters == json && existing.Severity == severity && existing.AppliesAt == rule.AppliesAt && existing.IsActive == rule.IsActive)
-					return LaborRuleOutcome<LaborRule>.Ok(existing);
-				existing.Parameters = json;
-				existing.Severity = severity;
-				existing.AppliesAt = rule.AppliesAt;
-				existing.IsActive = rule.IsActive;
-				saved = await _rules.UpdateAsync(existing, cancellationToken);
-			}
-			else
-			{
-				saved = await _rules.InsertAsync(new LaborRule
-				{
-					DepartmentId = rule.DepartmentId,
-					LaborRuleSetId = set.LaborRuleSetId,
-					Kind = kindValue,
-					Parameters = json,
-					Severity = severity,
-					AppliesAt = rule.AppliesAt,
-					IsActive = rule.IsActive,
-					SortOrder = rules.Count == 0 ? 0 : rules.Max(r => r.SortOrder) + 1
-				}, cancellationToken);
-				rules.Add(saved);
-			}
+			LaborRule saved = null;
+			if (existing != null && existing.Parameters == json && existing.Severity == severity && existing.AppliesAt == rule.AppliesAt && existing.IsActive == rule.IsActive)
+				return LaborRuleOutcome<LaborRule>.Ok(existing);
 
-			set.Version++;
-			set.UpdatedOn = DateTime.UtcNow;
-			set.UpdatedByUserId = userId;
-			set = await _sets.UpdateAsync(set, cancellationToken);
+			// The rule write and the set's version bump commit together; the audit follows the commit.
+			await InTransactionAsync(async () =>
+			{
+				if (existing != null)
+				{
+					existing.Parameters = json;
+					existing.Severity = severity;
+					existing.AppliesAt = rule.AppliesAt;
+					existing.IsActive = rule.IsActive;
+					saved = await _rules.UpdateAsync(existing, cancellationToken);
+				}
+				else
+				{
+					saved = await _rules.InsertAsync(new LaborRule
+					{
+						DepartmentId = rule.DepartmentId,
+						LaborRuleSetId = set.LaborRuleSetId,
+						Kind = kindValue,
+						Parameters = json,
+						Severity = severity,
+						AppliesAt = rule.AppliesAt,
+						IsActive = rule.IsActive,
+						SortOrder = rules.Count == 0 ? 0 : rules.Max(r => r.SortOrder) + 1
+					}, cancellationToken);
+					rules.Add(saved);
+				}
+
+				set.Version++;
+				set.UpdatedOn = DateTime.UtcNow;
+				set.UpdatedByUserId = userId;
+				set = await _sets.UpdateAsync(set, cancellationToken);
+			}, cancellationToken);
 			Audit(set.DepartmentId, userId, AuditLogTypes.LaborRuleSetChanged, setBefore, Json(SetSnapshot(set, rules)));
 			return LaborRuleOutcome<LaborRule>.Ok(saved);
 		}
@@ -392,10 +418,19 @@ namespace Resgrid.Services
 
 			var set = view.Set;
 			var before = Json(SetSnapshot(set, view.Rules));
+			// Only the version the preview evaluated, still inactive: a rule edit or another activation since then wins, and this one asks for
+			// a new preview (an activation that already happened is not an error).
+			if (!await _sets.TryActivateAsync(departmentId, set.LaborRuleSetId, preview.Version, userId, now, cancellationToken))
+			{
+				var current = await LiveSetAsync(departmentId, laborRuleSetId);
+				return current != null && current.IsActive
+					? LaborRuleOutcome<LaborRuleActivationPreview>.Ok(preview)
+					: LaborRuleOutcome<LaborRuleActivationPreview>.Fail(LaborRuleErrors.SetChanged);
+			}
 			set.IsActive = true;
+			set.Version = preview.Version + 1;
 			set.UpdatedOn = now;
 			set.UpdatedByUserId = userId;
-			set = await _sets.UpdateAsync(set, cancellationToken);
 
 			Audit(departmentId, userId, AuditLogTypes.LaborRuleSetActivated, before,
 				Json(new { Set = SetSnapshot(set, view.Rules), preview.ImpactedMembers, preview.MembersChecked, preview.RosterUnavailable }));
@@ -442,7 +477,7 @@ namespace Resgrid.Services
 			RosterWindow window;
 			try
 			{
-				window = await _roster.Value.ResolveAsync(set.DepartmentId, preview.FromUtc.AddDays(-lookback), preview.ToUtc.AddDays(LookAheadDays),
+				window = await _roster.Value.ResolveAsync(set.DepartmentId, preview.FromUtc.AddDays(-lookback), preview.ToUtc.AddDays(LookAheadFor(lookback)),
 					new RosterResolveOptions { IncludeDispatchers = true }, cancellationToken);
 			}
 			catch (Exception ex) when (!(ex is OperationCanceledException))
@@ -522,15 +557,27 @@ namespace Resgrid.Services
 			if (existing.Any(o => o.Kind == kind && (o.WithdrawnOn == null || o.WithdrawnOn.Value.Date > signedOnLocal.Date)))
 				return LaborRuleOutcome<LaborRuleOptOut>.Fail(LaborRuleErrors.OptOutExists);
 
-			var saved = await _optOuts.InsertAsync(new LaborRuleOptOut
+			LaborRuleOptOut saved;
+			try
 			{
-				DepartmentId = departmentId,
-				UserId = member.UserId,
-				Kind = kind,
-				SignedOn = signedOnLocal.Date,
-				RecordedByUserId = actorUserId,
-				RecordedOn = DateTime.UtcNow
-			}, cancellationToken);
+				saved = await _optOuts.InsertAsync(new LaborRuleOptOut
+				{
+					DepartmentId = departmentId,
+					UserId = member.UserId,
+					Kind = kind,
+					SignedOn = signedOnLocal.Date,
+					RecordedByUserId = actorUserId,
+					RecordedOn = DateTime.UtcNow
+				}, cancellationToken);
+			}
+			catch (Exception ex) when (!(ex is OperationCanceledException))
+			{
+				// A concurrent record of the same kind won (UX_LaborRuleOptOuts_InForce): this one is the duplicate.
+				var inForce = await GetOptOutsAsync(departmentId, member.UserId);
+				if (inForce.Any(o => o.Kind == kind && o.WithdrawnOn == null))
+					return LaborRuleOutcome<LaborRuleOptOut>.Fail(LaborRuleErrors.OptOutExists);
+				throw;
+			}
 			Audit(departmentId, actorUserId, AuditLogTypes.WorkingTimeOptOutRecorded, null, Json(OptOutSnapshot(saved)), saved.UserId);
 			return LaborRuleOutcome<LaborRuleOptOut>.Ok(saved);
 		}
@@ -739,7 +786,7 @@ namespace Resgrid.Services
 					return LaborRuleCheckResult.None;
 
 				var lookback = LaborRuleEvaluator.LookbackDays(entries.Select(e => e.Rule));
-				var window = await _roster.Value.ResolveAsync(input.DepartmentId, startUtc.AddDays(-lookback), endUtc.AddDays(LookAheadDays),
+				var window = await _roster.Value.ResolveAsync(input.DepartmentId, startUtc.AddDays(-lookback), endUtc.AddDays(LookAheadFor(lookback)),
 					new RosterResolveOptions { IncludeDispatchers = true }, cancellationToken);
 
 				var existing = Work(window?.Segments)
@@ -777,7 +824,7 @@ namespace Resgrid.Services
 		public async Task<LaborRuleCheckInput> BuildShiftDayInputAsync(int departmentId, int shiftDayId, string userId, LaborRulePoints point,
 			CancellationToken cancellationToken = default)
 		{
-			if (departmentId <= 0 || shiftDayId <= 0 || string.IsNullOrWhiteSpace(userId))
+			if (departmentId <= 0 || shiftDayId <= 0 || string.IsNullOrWhiteSpace(userId) || !await IsEnabledAsync(departmentId))
 				return null;
 			try
 			{
@@ -814,8 +861,8 @@ namespace Resgrid.Services
 			var inputs = new List<LaborRuleCheckInput>();
 			var source = trade?.SourceShiftSignup;
 			var departmentId = trade?.GetDepartmentId();
-			if (source == null || !departmentId.HasValue)
-				return inputs; // a static (workshift) day trade has no shift day to check
+			if (source == null || !departmentId.HasValue || !await IsEnabledAsync(departmentId.Value))
+				return inputs; // a static (workshift) day trade has no shift day to check; nothing is checked while labor rules are off
 
 			try
 			{
@@ -882,7 +929,19 @@ namespace Resgrid.Services
 					var result = await CheckAsync(input, cancellationToken) ?? LaborRuleCheckResult.None;
 					var item = new LaborRuleGateItem { Input = input, Result = result };
 					if (result.IsBlocked)
-						item.CanOverride = await CanOverrideForAsync(input.DepartmentId, actorUserId, input.UserId);
+					{
+						try
+						{
+							item.CanOverride = await CanOverrideForAsync(input.DepartmentId, actorUserId, input.UserId);
+						}
+						catch (Exception ex) when (!(ex is OperationCanceledException))
+						{
+							// Only this participant goes ahead without findings; the other participants' findings (a known Block included) stand.
+							Logging.LogException(ex, "Shifts labor rules: the override permission could not be read; this participant goes ahead without labor rule findings.");
+							gate.Items.Add(new LaborRuleGateItem { Input = input, Result = LaborRuleCheckResult.None, Outcome = LaborRuleGateOutcomes.Proceed });
+							continue;
+						}
+					}
 
 					if (!result.NeedsReason)
 						item.Outcome = LaborRuleGateOutcomes.Proceed;
@@ -996,6 +1055,26 @@ namespace Resgrid.Services
 			(optOuts ?? Enumerable.Empty<LaborRuleOptOut>())
 			.Where(o => o != null && Same(o.UserId, userId) && o.SignedOn.Date <= localDate.Date && (o.WithdrawnOn == null || o.WithdrawnOn.Value.Date > localDate.Date))
 			.Select(o => o.Kind).Distinct().ToList();
+
+		/// <summary>Runs the writes in one transaction (joins the caller's when there is one); without a unit of work they run as they are.</summary>
+		private async Task InTransactionAsync(Func<Task> work, CancellationToken cancellationToken)
+		{
+			var owns = _unitOfWork != null && _unitOfWork.Transaction == null;
+			if (_unitOfWork != null)
+				await _unitOfWork.CreateOrGetConnectionAsync(cancellationToken);
+			try
+			{
+				await work();
+				if (owns)
+					_unitOfWork.CommitChanges();
+			}
+			catch
+			{
+				if (owns)
+					_unitOfWork.DiscardChanges();
+				throw;
+			}
+		}
 
 		private async Task<LaborRuleErrors> ManageRefusalAsync(int departmentId, string userId)
 		{

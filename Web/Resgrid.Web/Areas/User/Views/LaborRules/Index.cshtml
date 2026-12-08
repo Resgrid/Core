@@ -80,7 +80,7 @@
     <div class="ibox" id="laborrules-add">
         <div class="ibox-title"><h5>@text["AddFromPack"]</h5></div>
         <div class="ibox-content">
-            <p class="text-muted">@text["PackSourceNote"]</p>
+            <partial name="_LegalNotice" />
             <form method="post" asp-controller="LaborRules" asp-action="AddPack" asp-route-area="User">
                 @Html.AntiForgeryToken()
                 <div class="form-group">

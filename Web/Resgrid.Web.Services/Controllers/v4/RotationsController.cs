@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Resgrid.Model;
+using Resgrid.Model.Helpers;
 using Resgrid.Model.Rotations;
 using Resgrid.Model.Services;
 using Resgrid.Providers.Claims;
@@ -152,7 +153,10 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 		#region Shift rotation, exceptions and relief
 
-		/// <summary>A shift's rotation binding, its exceptions in the next 90 days and its relief rules.</summary>
+		/// <summary>
+		/// A shift's rotation binding (null when the shift is not on a rotation or its rotation was removed), its exceptions from yesterday to 90
+		/// days ahead (department-local dates) and its relief rules.
+		/// </summary>
 		[HttpGet("GetShiftRotation")]
 		[ProducesResponseType(StatusCodes.Status200OK)]
 		[ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -166,10 +170,13 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 			var access = await _rotations.GetAccessAsync(DepartmentId, UserId);
 			var binding = await _rotations.GetRotationForShiftAsync(DepartmentId, shiftId);
-			var today = DateTime.UtcNow.Date;
+			// Department-local dates, as generation and the exception rules use (CR130).
+			var department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId, false);
+			var today = department == null ? DateTime.UtcNow.Date : DateTime.UtcNow.TimeConverter(department).Date;
 			var data = new ShiftRotationDetailData
 			{
-				Rotation = binding == null ? null : RotationData(binding),
+				// A removed rotation (inactive row) is no rotation: it generates nothing and the shift can be bound again (CR131).
+				Rotation = binding == null || !binding.IsActive ? null : RotationData(binding),
 				Exceptions = (await _rotations.GetExceptionsAsync(DepartmentId, shiftId, today.AddDays(-1), today.AddDays(90))).Select(ExceptionData).ToList(),
 				CanManage = access.CanManageShift((shift.Groups ?? new List<ShiftGroup>()).Select(g => g.DepartmentGroupId))
 			};
@@ -184,7 +191,10 @@ namespace Resgrid.Web.Services.Controllers.v4
 			return Reply(new GetShiftRotationResult { Data = data });
 		}
 
-		/// <summary>What binding (or re-applying) a shift's rotation would change, without writing.</summary>
+		/// <summary>
+		/// What binding (or re-applying) a shift's rotation would change, without writing. RemoveOffPatternDays false plans no removals, as the
+		/// save with the same input would do. Data.Id is the ShiftId (nothing is saved).
+		/// </summary>
 		[HttpPost("PreviewShiftRotation")]
 		[Consumes("application/json")]
 		[ProducesResponseType(StatusCodes.Status200OK)]
@@ -197,11 +207,14 @@ namespace Resgrid.Web.Services.Controllers.v4
 			var binding = Binding(input);
 			if (binding == null)
 				return ActionReply(RotationErrors.InvalidAnchor, RotationGridErrors.None, null);
-			var outcome = await _rotations.PreviewAsync(binding, UserId);
+			var outcome = await _rotations.PreviewAsync(binding, UserId, input.RemoveOffPatternDays);
 			return ActionReply(outcome.Error, outcome.GridError, input.ShiftId, outcome.Value);
 		}
 
-		/// <summary>Binds a shift to a pattern crew and applies it (future days only; days with sign-ups always stay).</summary>
+		/// <summary>
+		/// Binds a shift to a pattern crew and applies it (future days only; days with sign-ups always stay). Data.Id is the ShiftId (a shift has
+		/// one rotation).
+		/// </summary>
 		[HttpPost("SaveShiftRotation")]
 		[Consumes("application/json")]
 		[ProducesResponseType(StatusCodes.Status200OK)]
@@ -644,6 +657,11 @@ namespace Resgrid.Web.Services.Controllers.v4
 			SortOrder = p.SortOrder
 		};
 
+		/// <summary>
+		/// Every write's reply (CR129): the outcome travels in the envelope, so a refused or invalid write (not_allowed, invalid_name, not_found…)
+		/// is HTTP 200 with Status "Failure", Data.Success false and Data.Error set. HTTP 400 is only a missing or unreadable body and 404 the
+		/// feature turned off.
+		/// </summary>
 		private ActionResult<RotationActionResult> ActionReply(RotationErrors error, RotationGridErrors gridError, int? id, RotationApplyPreview preview = null)
 		{
 			var success = error == RotationErrors.None;

@@ -1,0 +1,72 @@
+﻿@using Resgrid.Web.Areas.User.Models
+@using Resgrid.Web.Areas.User.Models.ShiftRecall
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftRecall.ShiftRecall> text
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Shifts.Shifts> shiftsLocalizer
+@*
+    Heading, section strip, banners and styles of the recall pages (Shifts SM5). ViewData["RecallTitle"] the heading (the module name when
+    absent), ViewData["RecallSubtitle"] optional, ViewData["RecallSection"] the current section (Index, Start, Poll, Holds).
+*@
+@{
+    var shell = ViewData["ShiftRecallShell"] as RecallShellView ?? new RecallShellView();
+    var moduleName = text["ModuleTitle"].Value;
+    var title = (string)ViewData["RecallTitle"] ?? moduleName;
+    var subtitle = (string)ViewData["RecallSubtitle"];
+    var section = (string)ViewData["RecallSection"] ?? "Index";
+    var shiftsName = await departmentTerms.NameAsync(DepartmentTerms.Shifts, shiftsLocalizer["ShiftsHeader"].Value);
+    var tabs = new ModuleTabsView { Label = moduleName };
+    tabs.Tabs.Add(new ModuleTab(text["TabRecalls"].Value, "fa-bullhorn", "ShiftRecall", "Index", section == "Index"));
+    if (shell.CanStart)
+    {
+        tabs.Tabs.Add(new ModuleTab(text["TabStart"].Value, "fa-exclamation-triangle", "ShiftRecall", "Start", section == "Start"));
+        tabs.Tabs.Add(new ModuleTab(text["TabPoll"].Value, "fa-plane", "ShiftRecall", "DeploymentPoll", section == "Poll"));
+        tabs.Tabs.Add(new ModuleTab(text["TabHolds"].Value, "fa-user-times", "ShiftRecall", "Holds", section == "Holds"));
+    }
+}
+<link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/module-workspace.css" asp-append-version="true" />
+<style>
+    .recall-num { text-align: right; white-space: nowrap; }
+    .recall-message { white-space: pre-wrap; }
+    .recall-tile-short .rgw-stat-value { color: #ed5565; }
+    .recall-tile-met .rgw-stat-value { color: #1ab394; }
+    .recall-answer-buttons { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+    .recall-answer-buttons .form-group { margin-bottom: 0; }
+    .recall-vacancies { margin: 0; padding-left: 0; list-style: none; }
+    .recall-vacancies li { margin-bottom: 2px; }
+</style>
+<div class="row wrapper border-bottom white-bg page-heading rgw-page-heading">
+    <div class="col-sm-12">
+        <h2>@title</h2>
+        <ol class="breadcrumb">
+            <li><a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a></li>
+            <li><a asp-controller="Shifts" asp-action="Index" asp-route-area="User">@shiftsName</a></li>
+            @if (title == moduleName)
+            {
+                <li class="active"><strong>@moduleName</strong></li>
+            }
+            else
+            {
+                <li><a asp-controller="ShiftRecall" asp-action="Index" asp-route-area="User">@moduleName</a></li>
+                <li class="active"><strong>@title</strong></li>
+            }
+        </ol>
+        @if (!string.IsNullOrEmpty(subtitle))
+        {
+            <small class="text-muted">@subtitle</small>
+        }
+    </div>
+    <div class="col-sm-12 rgw-module-navigation">
+        @await Html.PartialAsync("~/Areas/User/Views/Shared/_ModuleTabs.cshtml", tabs)
+    </div>
+</div>
+@if (!string.IsNullOrEmpty(shell.Message))
+{
+    <div class="alert alert-success alert-dismissable m-t-sm" role="status" id="recall-message">
+        <button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>
+        <i class="fa fa-check" aria-hidden="true"></i> @shell.Message
+    </div>
+}
+@if (!string.IsNullOrEmpty(shell.Error))
+{
+    <div class="alert alert-danger m-t-sm" role="alert" id="recall-error"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> @shell.Error</div>
+}

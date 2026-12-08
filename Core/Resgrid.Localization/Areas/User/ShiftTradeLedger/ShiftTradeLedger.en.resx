@@ -245,7 +245,7 @@
     <value>History</value>
   </data>
   <data name="InformationalHelp" xml:space="preserve">
-    <value>The trade ledger is informational. Under FLSA section 7(p)(3) traded time does not have to be paid back, and a trade never changes timecard hours: the member scheduled is credited with the shift. Resgrid calculates the balances; your department confirms them and decides whether payback is expected.</value>
+    <value>The trade ledger is informational. Under FLSA section 7(p)(3) traded time does not have to be paid back, and a trade never changes timecard hours: the member scheduled is credited with the shift. Resgrid calculates the balances; your department confirms them and decides whether payback is expected. This is not legal advice: confirm how traded time is treated under the laws of your jurisdiction and your labor agreements.</value>
   </data>
   <data name="Kind.Adjusted" xml:space="preserve">
     <value>Adjustment</value>

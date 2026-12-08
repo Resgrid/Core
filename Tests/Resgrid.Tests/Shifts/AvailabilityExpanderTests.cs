@@ -134,7 +134,8 @@ namespace Resgrid.Tests.Shifts
 			var outside = OneOff(3, "a", U(2026, 3, 10), U(2026, 3, 11));
 
 			var windows = AvailabilityExpander.Expand(new[] { row, gone, outside }, Utc, U(2026, 3, 3), U(2026, 3, 3, 12));
-			windows.Should().ContainSingle(w => w.MemberAvailabilityId == 1 && !w.IsRecurring && w.StartsOnUtc == U(2026, 3, 2, 10));
+			var rowStart = U(2026, 3, 2, 10);
+			windows.Should().ContainSingle(w => w.MemberAvailabilityId == 1 && !w.IsRecurring && w.StartsOnUtc == rowStart);
 
 			var clipped = AvailabilityExpander.Clip(windows, U(2026, 3, 3), U(2026, 3, 3, 12)).Single();
 			clipped.StartsOnUtc.Should().Be(U(2026, 3, 3));

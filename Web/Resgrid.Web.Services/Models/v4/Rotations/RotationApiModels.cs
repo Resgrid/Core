@@ -94,8 +94,27 @@ namespace Resgrid.Web.Services.Models.v4.Rotations
 		public bool IsActive { get; set; }
 	}
 
-	public class SaveShiftRotationInput : ShiftRotationData
+	/// <summary>
+	/// Preview or save of a shift's rotation: only what a caller sets. GeneratedThrough and IsActive are server state (see
+	/// <see cref="ShiftRotationData"/>), not part of the write.
+	/// </summary>
+	public class SaveShiftRotationInput
 	{
+		public int ShiftId { get; set; }
+
+		public int RotationPatternId { get; set; }
+
+		public string Crew { get; set; }
+
+		/// <summary>Only days with this work code (D, N); null for any work day.</summary>
+		public string ShiftCode { get; set; }
+
+		/// <summary>yyyy-MM-dd: day 1 of the cycle.</summary>
+		public string AnchorDate { get; set; }
+
+		/// <summary>Days ahead to generate (1..800); 0 is the default, 400.</summary>
+		public int GenerateDaysAhead { get; set; }
+
 		/// <summary>Remove future days the pattern no longer works (days with sign-ups always stay).</summary>
 		public bool RemoveOffPatternDays { get; set; }
 	}
@@ -189,10 +208,12 @@ namespace Resgrid.Web.Services.Models.v4.Rotations
 
 		public string PatternName { get; set; }
 
+		/// <summary>The crew works today (department local) on its effective schedule: the pattern after skip, holiday and move exceptions.</summary>
 		public bool WorksToday { get; set; }
 
 		public bool OnDutyNow { get; set; }
 
+		/// <summary>yyyy-MM-dd: the next work date on or after today on the effective schedule (two cycles ahead); null when none.</summary>
 		public string NextWorkDay { get; set; }
 
 		public int MemberCount { get; set; }
@@ -295,6 +316,9 @@ namespace Resgrid.Web.Services.Models.v4.Rotations
 		public bool QualificationWarning { get; set; }
 	}
 
+	/// <summary>
+	/// Every rotation and position write. A refused or invalid write is HTTP 200 with Status "Failure" and Data.Success false; read Data.Error.
+	/// </summary>
 	public class RotationActionResult : StandardApiResponseV4Base
 	{
 		public RotationActionResultData Data { get; set; }
@@ -302,6 +326,7 @@ namespace Resgrid.Web.Services.Models.v4.Rotations
 
 	public class RotationActionResultData
 	{
+		/// <summary>The write was made (or, for a preview, planned). False: nothing was written and <see cref="Error"/> says why.</summary>
 		public bool Success { get; set; }
 
 		/// <summary>
@@ -313,7 +338,10 @@ namespace Resgrid.Web.Services.Models.v4.Rotations
 		/// <summary>invalid_grid only: cycle_out_of_range, no_crews, duplicate_crew, row_count_mismatch, row_length_mismatch, bad_token, no_work_days, too_many_crews, bad_crew_name.</summary>
 		public string GridError { get; set; }
 
-		/// <summary>The saved row's id.</summary>
+		/// <summary>
+		/// On success, the row the action is about: the pattern, exception, relief rule, relief day, position or role coverage id it saved or
+		/// removed. Rotation preview, save and remove return the ShiftId (not a ShiftRotationId; a preview saves nothing). Null on failure.
+		/// </summary>
 		public int? Id { get; set; }
 
 		/// <summary>Save or preview of a shift rotation: days added, removed and kept (yyyy-MM-dd).</summary>

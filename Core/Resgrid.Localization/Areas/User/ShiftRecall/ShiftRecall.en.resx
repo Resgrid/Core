@@ -1,0 +1,535 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>Recall</value>
+  </data>
+  <data name="MenuLink" xml:space="preserve">
+    <value>Recall</value>
+  </data>
+  <data name="IndexSubtitle" xml:space="preserve">
+    <value>Emergency recalls and deployment polls, and the ones waiting for your answer.</value>
+  </data>
+  <data name="TabRecalls" xml:space="preserve">
+    <value>Recalls</value>
+  </data>
+  <data name="TabStart" xml:space="preserve">
+    <value>Start a recall</value>
+  </data>
+  <data name="TabPoll" xml:space="preserve">
+    <value>Deployment poll</value>
+  </data>
+  <data name="TabHolds" xml:space="preserve">
+    <value>Deployment holds</value>
+  </data>
+  <data name="MyRecallsHeader" xml:space="preserve">
+    <value>Waiting for your answer</value>
+  </data>
+  <data name="NoMyRecalls" xml:space="preserve">
+    <value>No recall is waiting for your answer.</value>
+  </data>
+  <data name="OpenHeader" xml:space="preserve">
+    <value>Open recalls</value>
+  </data>
+  <data name="NoOpenRecalls" xml:space="preserve">
+    <value>No recall is open.</value>
+  </data>
+  <data name="RecentHeader" xml:space="preserve">
+    <value>Closed in the last 30 days</value>
+  </data>
+  <data name="NoRecentRecalls" xml:space="preserve">
+    <value>No recall closed in the last 30 days.</value>
+  </data>
+  <data name="Col.Started" xml:space="preserve">
+    <value>Started</value>
+  </data>
+  <data name="Col.Kind" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="Col.Message" xml:space="preserve">
+    <value>Message</value>
+  </data>
+  <data name="Col.ReportTo" xml:space="preserve">
+    <value>Report to</value>
+  </data>
+  <data name="Col.Closes" xml:space="preserve">
+    <value>Closes</value>
+  </data>
+  <data name="Col.Recipients" xml:space="preserve">
+    <value>Sent to</value>
+  </data>
+  <data name="Col.Member" xml:space="preserve">
+    <value>Member</value>
+  </data>
+  <data name="Col.Answer" xml:space="preserve">
+    <value>Answer</value>
+  </data>
+  <data name="Col.Eta" xml:space="preserve">
+    <value>ETA</value>
+  </data>
+  <data name="Col.Answered" xml:space="preserve">
+    <value>Answered</value>
+  </data>
+  <data name="Col.Delivery" xml:space="preserve">
+    <value>Delivered by</value>
+  </data>
+  <data name="Col.Deployment" xml:space="preserve">
+    <value>Deployment</value>
+  </data>
+  <data name="Col.Window" xml:space="preserve">
+    <value>Held from – to</value>
+  </data>
+  <data name="Col.Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Col.Vacancies" xml:space="preserve">
+    <value>Backfill vacancies</value>
+  </data>
+  <data name="OpenConsole" xml:space="preserve">
+    <value>Open console</value>
+  </data>
+  <data name="Respond" xml:space="preserve">
+    <value>Answer</value>
+  </data>
+  <data name="Kind.Emergency" xml:space="preserve">
+    <value>Emergency recall</value>
+  </data>
+  <data name="Kind.DeploymentPoll" xml:space="preserve">
+    <value>Deployment availability poll</value>
+  </data>
+  <data name="Status.Open" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="Status.Closed" xml:space="preserve">
+    <value>Closed</value>
+  </data>
+  <data name="Answer.Pending" xml:space="preserve">
+    <value>Waiting</value>
+  </data>
+  <data name="Answer.Coming" xml:space="preserve">
+    <value>Coming</value>
+  </data>
+  <data name="Answer.Available" xml:space="preserve">
+    <value>Available</value>
+  </data>
+  <data name="Answer.Cant" xml:space="preserve">
+    <value>Can't come</value>
+  </data>
+  <data name="Answer.NoAnswer" xml:space="preserve">
+    <value>No answer</value>
+  </data>
+  <data name="Answer.Bounced" xml:space="preserve">
+    <value>Not reached</value>
+  </data>
+  <data name="Channel.Push" xml:space="preserve">
+    <value>Push notification</value>
+  </data>
+  <data name="Channel.Sms" xml:space="preserve">
+    <value>Text message (SMS)</value>
+  </data>
+  <data name="Channel.Voice" xml:space="preserve">
+    <value>Voice call</value>
+  </data>
+  <data name="Channel.Email" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="Via.Web" xml:space="preserve">
+    <value>Website</value>
+  </data>
+  <data name="Via.Omni" xml:space="preserve">
+    <value>Resgrid app</value>
+  </data>
+  <data name="Via.Api" xml:space="preserve">
+    <value>API (integration)</value>
+  </data>
+  <data name="UnknownMember" xml:space="preserve">
+    <value>Unknown member</value>
+  </data>
+  <data name="WholeDepartment" xml:space="preserve">
+    <value>Whole department</value>
+  </data>
+  <data name="ClosesNever" xml:space="preserve">
+    <value>Open until closed</value>
+  </data>
+  <data name="Hours" xml:space="preserve">
+    <value>{0} hour(s)</value>
+  </data>
+  <data name="Minutes" xml:space="preserve">
+    <value>{0} minutes</value>
+  </data>
+  <data name="PollStarted" xml:space="preserve">
+    <value>Poll sent to {0} members.</value>
+  </data>
+  <data name="RecallStarted" xml:space="preserve">
+    <value>Recall sent to {0} members.</value>
+  </data>
+  <data name="RecallStartedSending" xml:space="preserve">
+    <value>Recall started: {0} of {1} sent so far; the rest are on their way.</value>
+  </data>
+  <data name="IncludesOnDuty" xml:space="preserve">
+    <value>including members on duty</value>
+  </data>
+  <data name="StartedBy" xml:space="preserve">
+    <value>Started {0} by {1}</value>
+  </data>
+  <data name="ClosesAt" xml:space="preserve">
+    <value>Closes {0}</value>
+  </data>
+  <data name="ClosedAt" xml:space="preserve">
+    <value>Closed {0}</value>
+  </data>
+  <data name="ChannelsUsed" xml:space="preserve">
+    <value>By {0}</value>
+  </data>
+  <data name="ShortOf" xml:space="preserve">
+    <value>{0} short of the number needed</value>
+  </data>
+  <data name="TargetMet" xml:space="preserve">
+    <value>Number needed reached</value>
+  </data>
+  <data name="LastUpdated" xml:space="preserve">
+    <value>Updated {0}</value>
+  </data>
+  <data name="EtaMinutes" xml:space="preserve">
+    <value>in {0} min</value>
+  </data>
+  <data name="Sending" xml:space="preserve">
+    <value>Sending…</value>
+  </data>
+  <data name="RecallClosedMessage" xml:space="preserve">
+    <value>The recall is closed.</value>
+  </data>
+  <data name="AnswerRecorded" xml:space="preserve">
+    <value>Your answer is recorded.</value>
+  </data>
+  <data name="RecallIsClosed" xml:space="preserve">
+    <value>This recall is closed; answers are no longer taken.</value>
+  </data>
+  <data name="DeletedDeployment" xml:space="preserve">
+    <value>Deleted deployment</value>
+  </data>
+  <data name="OpenEnded" xml:space="preserve">
+    <value>until released</value>
+  </data>
+  <data name="Released" xml:space="preserve">
+    <value>Released {0}</value>
+  </data>
+  <data name="Held" xml:space="preserve">
+    <value>Held</value>
+  </data>
+  <data name="VacancyStatus.Open" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="VacancyStatus.Offering" xml:space="preserve">
+    <value>Offering</value>
+  </data>
+  <data name="VacancyStatus.Filled" xml:space="preserve">
+    <value>Filled</value>
+  </data>
+  <data name="VacancyStatus.Cancelled" xml:space="preserve">
+    <value>Cancelled</value>
+  </data>
+  <data name="VacancyStatus.Expired" xml:space="preserve">
+    <value>Expired</value>
+  </data>
+  <data name="Error.Disabled" xml:space="preserve">
+    <value>Recall is not turned on for this department.</value>
+  </data>
+  <data name="Error.NotAllowed" xml:space="preserve">
+    <value>You do not have permission to start a recall.</value>
+  </data>
+  <data name="Error.NotFound" xml:space="preserve">
+    <value>That recall was not found.</value>
+  </data>
+  <data name="Error.InvalidMessage" xml:space="preserve">
+    <value>Enter a message of at most 250 characters.</value>
+  </data>
+  <data name="Error.InvalidReportTo" xml:space="preserve">
+    <value>Report to can be at most 200 characters.</value>
+  </data>
+  <data name="Error.InvalidGroup" xml:space="preserve">
+    <value>Choose a group of this department.</value>
+  </data>
+  <data name="Error.InvalidRoles" xml:space="preserve">
+    <value>Choose roles of this department (at most 50).</value>
+  </data>
+  <data name="Error.InvalidNeeded" xml:space="preserve">
+    <value>Number needed must be between 1 and 10,000.</value>
+  </data>
+  <data name="Error.InvalidCloses" xml:space="preserve">
+    <value>Choose when answers close (at most 7 days).</value>
+  </data>
+  <data name="Error.NoRecipients" xml:space="preserve">
+    <value>No member matches the group, roles and duty choices.</value>
+  </data>
+  <data name="Error.DeploymentNotFound" xml:space="preserve">
+    <value>Choose a deployment of this department.</value>
+  </data>
+  <data name="Error.DeploymentClosed" xml:space="preserve">
+    <value>That deployment is completed or cancelled.</value>
+  </data>
+  <data name="Error.AlreadyClosed" xml:space="preserve">
+    <value>That recall is already closed.</value>
+  </data>
+  <data name="Error.InvalidEta" xml:space="preserve">
+    <value>Enter an ETA from 0 to 720 minutes.</value>
+  </data>
+  <data name="StartTitle" xml:space="preserve">
+    <value>Start an emergency recall</value>
+  </data>
+  <data name="StartHelp" xml:space="preserve">
+    <value>Calls off-duty members back to duty now. They answer Coming with an ETA, or Can't come.</value>
+  </data>
+  <data name="MessageLabel" xml:space="preserve">
+    <value>Message</value>
+  </data>
+  <data name="MessageHelp" xml:space="preserve">
+    <value>What members read, like a dispatch nature. At most 250 characters.</value>
+  </data>
+  <data name="ReportToLabel" xml:space="preserve">
+    <value>Report to</value>
+  </data>
+  <data name="ReportToHelp" xml:space="preserve">
+    <value>Station or staging area. Optional.</value>
+  </data>
+  <data name="GroupLabel" xml:space="preserve">
+    <value>Group</value>
+  </data>
+  <data name="RolesLabel" xml:space="preserve">
+    <value>Roles</value>
+  </data>
+  <data name="RolesHelp" xml:space="preserve">
+    <value>Optional. Members holding any chosen role.</value>
+  </data>
+  <data name="NeededLabel" xml:space="preserve">
+    <value>Number needed</value>
+  </data>
+  <data name="NeededHelp" xml:space="preserve">
+    <value>Optional. The console shows how many more are needed.</value>
+  </data>
+  <data name="ChannelsLabel" xml:space="preserve">
+    <value>Send by</value>
+  </data>
+  <data name="ChannelNotAllowed" xml:space="preserve">
+    <value>(not allowed by the delivery policy)</value>
+  </data>
+  <data name="IncludeOnDutyLabel" xml:space="preserve">
+    <value>Also ask members who are on duty now</value>
+  </data>
+  <data name="IncludeOnDutyPollLabel" xml:space="preserve">
+    <value>Also ask members who are on duty now</value>
+  </data>
+  <data name="ClosesInLabel" xml:space="preserve">
+    <value>Answers close after</value>
+  </data>
+  <data name="PreviewButton" xml:space="preserve">
+    <value>Count recipients</value>
+  </data>
+  <data name="PreviewResult" xml:space="preserve">
+    <value>{0} members would be asked.</value>
+  </data>
+  <data name="StartButton" xml:space="preserve">
+    <value>Start recall</value>
+  </data>
+  <data name="StartConfirm" xml:space="preserve">
+    <value>Send this emergency recall now?</value>
+  </data>
+  <data name="EmergencyCostNote" xml:space="preserve">
+    <value>An emergency recall is life safety: it ignores quiet hours and the delivery caps, so the monthly cap never blocks it. Its text messages and voice calls still count toward this month's use.</value>
+  </data>
+  <data name="MonthlyUse" xml:space="preserve">
+    <value>This month: {0} text messages and {1} voice calls used.</value>
+  </data>
+  <data name="QuietNowNote" xml:space="preserve">
+    <value>Quiet hours are on now: this poll goes out without text messages or voice calls.</value>
+  </data>
+  <data name="PollTitle" xml:space="preserve">
+    <value>Deployment availability poll</value>
+  </data>
+  <data name="PollHelp" xml:space="preserve">
+    <value>Asks members whether they are available for a deployment. They answer Available or Can't come.</value>
+  </data>
+  <data name="DeploymentLabel" xml:space="preserve">
+    <value>Deployment</value>
+  </data>
+  <data name="NoOpenDeployments" xml:space="preserve">
+    <value>There is no active deployment to poll for.</value>
+  </data>
+  <data name="PollMessageHelp" xml:space="preserve">
+    <value>Optional. Left empty, members read the deployment's name.</value>
+  </data>
+  <data name="StartPollButton" xml:space="preserve">
+    <value>Send poll</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="ConsoleTitle" xml:space="preserve">
+    <value>Recall console</value>
+  </data>
+  <data name="Tile.Needed" xml:space="preserve">
+    <value>Needed</value>
+  </data>
+  <data name="Tile.Coming" xml:space="preserve">
+    <value>Coming</value>
+  </data>
+  <data name="Tile.Available" xml:space="preserve">
+    <value>Available</value>
+  </data>
+  <data name="Tile.Cant" xml:space="preserve">
+    <value>Can't come</value>
+  </data>
+  <data name="Tile.Pending" xml:space="preserve">
+    <value>Waiting</value>
+  </data>
+  <data name="Tile.NoAnswer" xml:space="preserve">
+    <value>No answer</value>
+  </data>
+  <data name="NotReached" xml:space="preserve">
+    <value>{0} could not be reached.</value>
+  </data>
+  <data name="Unsent" xml:space="preserve">
+    <value>{0} still being sent.</value>
+  </data>
+  <data name="StandDownLabel" xml:space="preserve">
+    <value>Send a stand-down to members who are coming</value>
+  </data>
+  <data name="CloseButton" xml:space="preserve">
+    <value>Close recall</value>
+  </data>
+  <data name="CloseConfirm" xml:space="preserve">
+    <value>Close this recall? Members can no longer answer.</value>
+  </data>
+  <data name="AutoRefresh" xml:space="preserve">
+    <value>refreshes every 10 seconds</value>
+  </data>
+  <data name="AddToDeployment" xml:space="preserve">
+    <value>Open the deployment roster</value>
+  </data>
+  <data name="OnDeployment" xml:space="preserve">
+    <value>On the deployment</value>
+  </data>
+  <data name="AvailableHeader" xml:space="preserve">
+    <value>Available members</value>
+  </data>
+  <data name="NoneAvailable" xml:space="preserve">
+    <value>No member has answered available yet.</value>
+  </data>
+  <data name="ResponsesHeader" xml:space="preserve">
+    <value>Answers</value>
+  </data>
+  <data name="RespondTitle" xml:space="preserve">
+    <value>Your answer</value>
+  </data>
+  <data name="YourAnswer" xml:space="preserve">
+    <value>Your answer:</value>
+  </data>
+  <data name="ComingButton" xml:space="preserve">
+    <value>Coming</value>
+  </data>
+  <data name="AvailableButton" xml:space="preserve">
+    <value>Available</value>
+  </data>
+  <data name="CantButton" xml:space="preserve">
+    <value>Can't come</value>
+  </data>
+  <data name="EtaLabel" xml:space="preserve">
+    <value>ETA (minutes)</value>
+  </data>
+  <data name="EtaHelp" xml:space="preserve">
+    <value>Optional: minutes until you arrive (0 to 720).</value>
+  </data>
+  <data name="ChangeAnswerHelp" xml:space="preserve">
+    <value>You can change your answer while the recall is open.</value>
+  </data>
+  <data name="HoldsTitle" xml:space="preserve">
+    <value>Deployment holds</value>
+  </data>
+  <data name="HoldsHelp" xml:space="preserve">
+    <value>Members a deployment holds off their home roster, and the vacancies opened for their seats. Synced every 15 minutes.</value>
+  </data>
+  <data name="NoHolds" xml:space="preserve">
+    <value>No member is held by a deployment.</value>
+  </data>
+  <data name="ShowReleased" xml:space="preserve">
+    <value>Show released</value>
+  </data>
+  <data name="HideReleased" xml:space="preserve">
+    <value>Hide released</value>
+  </data>
+  <data name="NoVacancies" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="BackfillOffNote" xml:space="preserve">
+    <value>Backfill is off in the vacancy delivery policy: deployed members are not kept off their home rosters and no vacancies are opened for their seats.</value>
+  </data>
+  <data name="Notice.StandDown.Title" xml:space="preserve">
+    <value>Stand down</value>
+  </data>
+  <data name="Notice.StandDown.Message" xml:space="preserve">
+    <value>The emergency recall is closed. Stand down: you are no longer needed.</value>
+  </data>
+  <data name="Notice.PollClosed.Title" xml:space="preserve">
+    <value>Deployment poll closed</value>
+  </data>
+  <data name="Notice.PollClosed.Message" xml:space="preserve">
+    <value>The deployment availability poll is closed. Thank you for answering.</value>
+  </data>
+</root>

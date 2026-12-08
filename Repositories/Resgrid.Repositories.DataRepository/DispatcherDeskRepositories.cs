@@ -80,6 +80,7 @@ namespace Resgrid.Repositories.DataRepository
 			$"SELECT d.{Col("ShiftId")} AS ShiftId, d.{Col("ShiftDayId")} AS ShiftDayId, d.{Col("Day")} AS Day, s.{Col("Name")} AS ShiftName, " +
 			$"s.{Col("Color")} AS Color, s.{Col("StartTime")} AS StartTime, s.{Col("EndTime")} AS EndTime, s.{Col("Hours")} AS Hours, " +
 			$"s.{Col("StartMinuteOfDay")} AS StartMinuteOfDay, s.{Col("DurationMinutes")} AS DurationMinutes, " +
+			$"d.{Col("StartsOnUtc")} AS StartsOnUtc, d.{Col("EndsOnUtc")} AS EndsOnUtc, " +
 			$"s.{Col("AssignmentType")} AS AssignmentType, s.{Col("RequireApproval")} AS RequireApproval " +
 			$"FROM {Tbl("ShiftDays")} d INNER JOIN {Tbl("Shifts")} s ON s.{Col("ShiftId")} = d.{Col("ShiftId")} ";
 

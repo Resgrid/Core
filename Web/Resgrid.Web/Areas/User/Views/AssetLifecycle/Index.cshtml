@@ -36,6 +36,7 @@
                     {
                         <form asp-action="AddPreset" method="post" class="m-t-md">
                             <h4>@L["AddClass"]</h4>
+                            <div class="alert alert-warning" role="note"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> @L["PresetLegalNotice"]</div>
                             <div class="form-group"><label for="kind">@L["Preset"]</label>
                                 <select name="kind" id="kind" class="form-control">@foreach (var preset in AssetClassPresets.All()) { <option value="@preset.Kind">@L["Kind" + preset.Kind] · @string.Format(L[preset.Requirements.Count == 1 ? "RequirementCountOne" : "RequirementCount"].Value, preset.Requirements.Count)</option> }</select></div>
                             <div class="form-group"><label for="itemIds">@L["InventoryItems"]</label>

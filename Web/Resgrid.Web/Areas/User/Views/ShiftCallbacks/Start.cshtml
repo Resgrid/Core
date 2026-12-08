@@ -1,0 +1,221 @@
+﻿@using Resgrid.Web.Areas.User.Models.ShiftCallbacks
+@model CampaignStartView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftCallbacks.ShiftCallbacks> text
+@*
+    Start a first-come callback (SM5): the settings (refresh the preview with GET), then who would be offered in which wave, who is skipped
+    and why, and the message counts against the caps. Counts only, never money. Start posts the previewed settings.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["StartTitle"];
+    ViewData["CallbacksTitle"] = text["StartTitle"].Value;
+    ViewData["CallbacksSubtitle"] = Model.ShiftName + " · " + Model.Seat + " · " + Model.When;
+    ViewData["CallbacksSection"] = "Index";
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox" id="callbacks-start-options">
+        <div class="ibox-title"><h5>@text["OptionsHeader"]</h5></div>
+        <div class="ibox-content">
+            <form method="get" asp-controller="ShiftCallbacks" asp-action="Start" asp-route-area="User" id="callbacks-start-preview">
+                <input type="hidden" name="id" value="@Model.Id" />
+                <fieldset class="callback-fieldset">
+                    <legend>@text["Label.Channels"]</legend>
+                    @foreach (var channel in Model.ChannelChoices)
+                    {
+                        <label class="checkbox-inline">
+                            <input type="checkbox" name="Channels" value="@channel.Value" checked="@channel.Selected" /> @channel.Text
+                        </label>
+                    }
+                </fieldset>
+                <div class="row">
+                    <div class="col-sm-4 form-group">
+                        <label for="callbacks-start-wavesize">@text["Field.WaveSize"]</label>
+                        <input type="number" class="form-control" id="callbacks-start-wavesize" name="WaveSize" min="0" max="@Resgrid.Model.VacancyDeliveryPolicy.MaxWaveSize" value="@Model.WaveSize" />
+                    </div>
+                    <div class="col-sm-4 form-group">
+                        <label for="callbacks-start-waveminutes">@text["Field.WaveMinutes"]</label>
+                        <input type="number" class="form-control" id="callbacks-start-waveminutes" name="WaveMinutes" min="1" max="@Resgrid.Model.VacancyDeliveryPolicy.MaxWaveMinutes" value="@Model.WaveMinutes" />
+                    </div>
+                    <div class="col-sm-4 form-group">
+                        <label for="callbacks-start-offerminutes">@text["Field.OfferMinutes"]</label>
+                        <input type="number" class="form-control" id="callbacks-start-offerminutes" name="OfferMinutes" min="1" max="@Resgrid.Model.VacancyDeliveryPolicy.MaxOfferMinutes" value="@Model.OfferMinutes" />
+                    </div>
+                </div>
+                <div class="checkbox">
+                    <label>
+                        <input type="checkbox" name="RespectQuietHours" value="true" checked="@Model.RespectQuietHours" /> @text["Field.RespectQuietHours"]
+                    </label>
+                    <input type="hidden" name="RespectQuietHours" value="false" />
+                </div>
+                <button type="submit" class="btn btn-default">@text["RefreshPreview"]</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="rgw-stat-tiles" id="callbacks-start-tiles">
+        <div class="rgw-stat-tile"><div class="rgw-stat-label">@text["TileCandidates"]</div><div class="rgw-stat-value">@Model.Candidates.Count</div></div>
+        <div class="rgw-stat-tile"><div class="rgw-stat-label">@text["TileWaves"]</div><div class="rgw-stat-value">@Model.Waves</div></div>
+        <div class="rgw-stat-tile"><div class="rgw-stat-label">@text["TileSkipped"]</div><div class="rgw-stat-value">@Model.Skipped.Count</div></div>
+        <div class="rgw-stat-tile"><div class="rgw-stat-label">@text["TileFirstWave"]</div><div class="rgw-stat-value">@Model.FirstWave</div>@if (!string.IsNullOrEmpty(Model.LastWave)) {<div class="rgw-sub">@text["LastWave", Model.LastWave]</div>}</div>
+    </div>
+
+    <div class="ibox" id="callbacks-start-estimate">
+        <div class="ibox-title"><h5>@text["EstimatesHeader"]</h5></div>
+        <div class="ibox-content">
+            <p class="text-muted">@text["EstimateHelp"]</p>
+            <table class="table rgw-table">
+                <thead>
+                    <tr>
+                        <th></th>
+                        <th class="callback-num">@text["Col.Estimate"]</th>
+                        <th class="callback-num">@text["Col.CampaignCap"]</th>
+                        <th class="callback-num">@text["Col.MonthLeft"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>@text["Est.Push"]</td>
+                        <td class="callback-num">@Model.EstimatedPushes</td>
+                        <td></td>
+                        <td></td>
+                    </tr>
+                    <tr class="@(Model.SmsCapped ? "warning" : "")">
+                        <td>@text["Est.Sms"]</td>
+                        <td class="callback-num">@Model.EstimatedSms</td>
+                        <td class="callback-num">@(Model.SmsCap > 0 ? Model.SmsCap.ToString() : text["NoCap"].Value)</td>
+                        <td class="callback-num">@(Model.MonthlySmsRemaining.HasValue ? Model.MonthlySmsRemaining.Value.ToString() : text["NoCap"].Value)</td>
+                    </tr>
+                    <tr class="@(Model.VoiceCapped ? "warning" : "")">
+                        <td>@text["Est.Voice"]</td>
+                        <td class="callback-num">@Model.EstimatedVoice</td>
+                        <td class="callback-num">@(Model.VoiceCap > 0 ? Model.VoiceCap.ToString() : text["NoCap"].Value)</td>
+                        <td class="callback-num">@(Model.MonthlyVoiceRemaining.HasValue ? Model.MonthlyVoiceRemaining.Value.ToString() : text["NoCap"].Value)</td>
+                    </tr>
+                    <tr>
+                        <td>@text["Est.Email"]</td>
+                        <td class="callback-num">@Model.EstimatedEmails</td>
+                        <td></td>
+                        <td></td>
+                    </tr>
+                </tbody>
+            </table>
+            @if (Model.SmsCapped)
+            {
+                <div class="alert alert-warning" role="status">@text["SmsCappedWarning"]</div>
+            }
+            @if (Model.VoiceCapped)
+            {
+                <div class="alert alert-warning" role="status">@text["VoiceCappedWarning"]</div>
+            }
+            @if (Model.QuietNow && Model.RespectQuietHours)
+            {
+                <div class="alert alert-info" role="status">@text["QuietNowWarning"]</div>
+            }
+        </div>
+    </div>
+
+    <div class="ibox" id="callbacks-start-candidates">
+        <div class="ibox-title"><h5>@text["CandidatesHeader"]</h5></div>
+        <div class="ibox-content">
+            @if (Model.Candidates.Count == 0)
+            {
+                <p class="text-muted">@text["NoCandidatesText"]</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-striped rgw-table">
+                        <thead>
+                            <tr>
+                                <th class="callback-num">@text["Col.Order"]</th>
+                                <th class="callback-num">@text["Col.Wave"]</th>
+                                <th>@text["Col.Member"]</th>
+                                <th>@text["Col.Channels"]</th>
+                                <th>@text["Col.Notes"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var c in Model.Candidates)
+                            {
+                                <tr>
+                                    <td class="callback-num">@c.ListPosition</td>
+                                    <td class="callback-num">@c.Wave</td>
+                                    <td>@c.Name</td>
+                                    <td>@c.Channels</td>
+                                    <td>
+                                        @if (c.AvailableWholeWindow)
+                                        {
+                                            <span class="label label-primary callback-badge">@text["AvailableBadge"]</span>
+                                        }
+                                        @if (c.InVacancyGroup)
+                                        {
+                                            <span class="label label-info callback-badge">@text["InGroupBadge"]</span>
+                                        }
+                                        @if (c.LaborWarning)
+                                        {
+                                            <span class="label label-warning callback-badge">@text["LaborWarningBadge"]</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="ibox" id="callbacks-start-skipped">
+        <div class="ibox-title"><h5>@text["SkippedHeader"]</h5></div>
+        <div class="ibox-content">
+            @if (Model.Skipped.Count == 0)
+            {
+                <p class="text-muted">@text["NoSkipped"]</p>
+            }
+            else
+            {
+                <table class="table table-striped rgw-table">
+                    <thead>
+                        <tr>
+                            <th>@text["Col.Member"]</th>
+                            <th>@text["Col.SkipReason"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var c in Model.Skipped)
+                        {
+                            <tr>
+                                <td>@c.Name</td>
+                                <td>@c.SkipReason</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+
+    <div class="ibox" id="callbacks-start-go">
+        <div class="ibox-content">
+            @if (!string.IsNullOrEmpty(Model.Error))
+            {
+                <div class="alert alert-warning" role="alert">@Model.Error</div>
+            }
+            <form method="post" asp-controller="ShiftCallbacks" asp-action="Start" asp-route-area="User" asp-route-id="@Model.Id" class="callback-inline-form" id="callbacks-start-form">
+                @Html.AntiForgeryToken()
+                @foreach (var channel in Model.ChannelChoices.Where(c => c.Selected))
+                {
+                    <input type="hidden" name="Channels" value="@channel.Value" />
+                }
+                <input type="hidden" name="WaveSize" value="@Model.WaveSize" />
+                <input type="hidden" name="WaveMinutes" value="@Model.WaveMinutes" />
+                <input type="hidden" name="OfferMinutes" value="@Model.OfferMinutes" />
+                <input type="hidden" name="RespectQuietHours" value="@(Model.RespectQuietHours ? "true" : "false")" />
+                <button type="submit" class="btn btn-primary" disabled="@(Model.Candidates.Count == 0)"><i class="fa fa-bullhorn" aria-hidden="true"></i> @text["StartButton"]</button>
+            </form>
+            <a class="btn btn-default" asp-controller="ShiftCallbacks" asp-action="Details" asp-route-area="User" asp-route-id="@Model.Id">@text["Back"]</a>
+        </div>
+    </div>
+</div>

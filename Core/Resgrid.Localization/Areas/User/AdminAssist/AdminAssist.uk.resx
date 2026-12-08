@@ -8746,11 +8746,11 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeaturePurpose.addon-lms" xml:space="preserve">
-    <value>Доповнення для керування навчанням, пакетами на 25 учасників: курси, офіційні звіти про навчання та сертифікати, які можна перевірити. Доступне, щойно Resgrid увімкне його для вашого підрозділу.</value>
+    <value>Доповнення для керування навчанням, що купується пакетами по 25 учасників: інструменти для створення або імпорту курсів, офіційні звіти про навчання та сертифікати, які можна перевірити. Воно не містить вмісту курсів; підрозділи пишуть власні курси або імпортують ті, що вже мають. Доступне, коли Resgrid увімкне його для вашого підрозділу.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureValue.addon-lms" xml:space="preserve">
-    <value>Додає курси, офіційні звіти та сертифікати, які можна перевірити, до безкоштовного переліку навчання для учасників, яким ви ввімкнете LMS.</value>
+    <value>Додає власні курси підрозділу, офіційні звіти та сертифікати, які можна перевірити, до безкоштовного журналу навчання для учасників, яких ви ввімкнете.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureExample.addon-lms" xml:space="preserve">
@@ -10014,7 +10014,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.ai-course-drafts" xml:space="preserve">
-    <value>Потрібні Enhanced AI з відповідями на основі знань і доповнення LMS; відкрийте Навчання, Бібліотека курсів, Чернетка з ШІ. Чернетки ніколи не публікуються самі, кожне число має бути в цитованих розділах, вміст із позначкою без ШІ ніколи не надсилається, а підрозділи з Advanced Data Protection чернеток не отримують.</value>
+    <value>Потрібні Enhanced AI з відповідями на основі знань і доповнення LMS; відкрийте Навчання, Керування курсами, Чернетка з ШІ. Чернетки ніколи не публікуються самі, кожне число має бути в цитованих розділах, вміст із позначкою без ШІ ніколи не надсилається, а підрозділи з Advanced Data Protection чернеток не отримують.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Feature.ai-flashcards" xml:space="preserve">
@@ -10038,15 +10038,15 @@
     <comment>machine-translated</comment>
   </data>
   <data name="Feature.lms-starter-courses" xml:space="preserve">
-    <value>Стартові курси</value>
+    <value>Стартові шаблони</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeaturePurpose.lms-starter-courses" xml:space="preserve">
-    <value>Курси від Resgrid (початок роботи з Resgrid, основи безпеки, план щодо небезпечних матеріалів, основи керування транспортом) для копіювання в підрозділ як чернетка.</value>
+    <value>Короткі шаблони курсів від Resgrid (початок роботи з Resgrid, основи безпеки на подіях, план ознайомлення з небезпечними матеріалами, основи керування транспортом та інші), які підрозділ копіює як чернетку й наповнює власними процедурами. Це не готові курси й не бібліотека курсів.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureValue.lms-starter-courses" xml:space="preserve">
-    <value>Підрозділ за кілька хвилин отримує структурований перший курс і адаптує його до своїх процедур; копія зберігає зазначення авторства, а місця партнерів показують, куди під'єднається акредитований вміст.</value>
+    <value>Підрозділ починає курс зі структури, а не з порожньої сторінки, і адаптує його до своїх процедур; копія зберігає зазначення джерела. Крім Академії, ці шаблони — єдиний вміст, який надає Resgrid.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureExample.lms-starter-courses" xml:space="preserve">
@@ -10054,7 +10054,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.lms-starter-courses" xml:space="preserve">
-    <value>Потрібні доповнення LMS і право «Керування курсами»; відкрийте Навчання, Бібліотека курсів, Стартові курси. Стартові курси не містять тексту стандартів і не дають акредитації.</value>
+    <value>Потрібні доповнення LMS і право «Керування курсами»; відкрийте Навчання, Керування курсами, Стартові шаблони. Шаблони не містять тексту стандартів і не мають акредитації.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Setting.LmsStandardsSettings" xml:space="preserve">
@@ -10110,15 +10110,15 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeaturePurpose.lms-content-standards" xml:space="preserve">
-    <value>Імпортуйте пакети SCORM 1.2/2004 і cmi5, що відтворюються в ізольованому програвачі, запускайте сторонні курси безперервної освіти через LTI 1.3 з поверненням оцінки та надсилайте результати до зовнішнього LRS як твердження xAPI.</value>
+    <value>Імпорт пакетів SCORM 1.2/2004 і cmi5, які підрозділ уже має, з відтворенням в ізольованому програвачі, запуск через LTI 1.3 курсів, ліцензованих у стороннього постачальника, з поверненням оцінки та надсилання результатів до зовнішнього LRS як тверджень xAPI.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureValue.lms-content-standards" xml:space="preserve">
-    <value>Партнерське й придбане електронне навчання працює в Resgrid і потрапляє до навчальної виписки, а результати можуть надходити до власного LRS підрозділу.</value>
+    <value>Електронне навчання, яким підрозділ уже володіє або яке ліцензує, працює в Resgrid і потрапляє до журналу навчання, а результати можуть надходити до власного LRS підрозділу. Resgrid не надає пакетів чи вмісту LTI.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureExample.lms-content-standards" xml:space="preserve">
-    <value>Кардіологічний курс постачальника CAPCE запускається з уроку через LTI; оцінка повертається, урок завершується, а кредит потрапляє до виписки учасника.</value>
+    <value>Підрозділ, що ліцензує кардіологічний курс у постачальника з акредитацією CAPCE, запускає його з уроку курсу через LTI; оцінка повертається, урок завершується, а години зараховуються до журналу навчання учасника.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.lms-content-standards" xml:space="preserve">
@@ -10569,7 +10569,7 @@
     <value>Жодне відключення не перевищує 10 годин на добу без пожежного чергування чи іншого заходу, а страховика й пожежну охорону повідомляють вчасно.</value>
   </data>
   <data name="FeatureSetup.fire-protection-impairments" xml:space="preserve">
-    <value>У розділі Готовність, Протипожежний захист реєструйте кожне відключення до вимкнення системи або як аварійне відключення.</value>
+    <value>У розділі Готовність, Протипожежний захист реєструйте кожне відключення до вимкнення системи або як аварійне відключення. Поріг у 10 годин — це пропозиція з NFPA 25, а не юридична консультація: підтвердьте його з уповноваженим органом і страховиком.</value>
   </data>
   <data name="Feature.fire-watches" xml:space="preserve">
     <value>Пожежні чергування</value>
@@ -10581,7 +10581,7 @@
     <value>Про пропущений обхід дізнається черговий, потім керівник зміни та диспетчерська, а кожен обхід задокументовано для страховика.</value>
   </data>
   <data name="FeatureSetup.fire-watches" xml:space="preserve">
-    <value>Додайте шаблони типів чергувань, налаштуйте рівні ескалації для кожного, а потім почніть чергування з дозволу на вогневі роботи або з відключення.</value>
+    <value>Додайте шаблони типів чергувань, налаштуйте рівні ескалації для кожного, а потім почніть чергування з дозволу на вогневі роботи або з відключення. Тривалості в шаблонах — це пропозиції, а не юридична консультація: підтвердьте їх з уповноваженим органом і страховиком.</value>
   </data>
   <data name="Feature.fire-watch-checkpoint-labels" xml:space="preserve">
     <value>Мітки контрольних точок</value>
@@ -10611,7 +10611,7 @@
     <value>Щомісячні, щорічні, 6-річні та гідравлічні строки кожного вогнегасника в одному списку для страховика та пожежного інспектора.</value>
   </data>
   <data name="FeatureSetup.equipment-service" xml:space="preserve">
-    <value>У розділі Готовність, Обслуговування обладнання додайте клас із шаблону, прив’яжіть позиції інвентарю та підтвердьте кожну вимогу для одиниць майна.</value>
+    <value>У розділі Готовність, Обслуговування обладнання додайте клас із шаблону, прив’яжіть позиції інвентарю та підтвердьте кожну вимогу для одиниць майна. Інтервали в шаблонах — це пропозиції, а не юридична консультація: підтвердьте їх відповідно до чинних норм, з уповноваженим органом і виробником.</value>
   </data>
   <data name="Rule.impairment-over-threshold" xml:space="preserve">
     <value>Відключення понад поріг без заходу</value>
@@ -10991,7 +10991,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeaturePurpose.shift-trade-ledger" xml:space="preserve">
-    <value>Кожен завершений обмін змінами записується: хто працював замість кого, коли і скільки годин, і що ще заборговано між кожною парою учасників після повернень і прощень. Реєстр має інформаційний характер (FLSA 7(p)(3) не вимагає повернення), а обмін ніколи не змінює години в табелі; відділ може встановити строк повернення та бачити прострочені баланси.</value>
+    <value>Кожен завершений обмін змінами записується: хто працював замість кого, коли і скільки годин, і що ще заборговано між кожною парою учасників після повернень і прощень. Реєстр має інформаційний характер (FLSA 7(p)(3) не вимагає повернення), а обмін ніколи не змінює години в табелі; відділ може встановити строк повернення та бачити прострочені баланси. Це не юридична консультація: перевірте, як обмінений час трактується у вашій юрисдикції.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.shift-trade-ledger" xml:space="preserve">
@@ -11039,7 +11039,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.workforce-time-pay" xml:space="preserve">
-    <value>Увімкніть Облік часу та оплату в Workforce Pro, відкрийте Облік часу та оплата, Налаштування й виберіть шаблон швидкого старту, щоб створити коди оплати, календар виплат і набір правил. Задайте набір правил і ставку кожного учасника на вкладці Учасники, сформуйте табелі періоду на Дошці й додайте профіль експорту, що відповідає формату імпорту вашого постачальника розрахунку зарплати.</value>
+    <value>Увімкніть Облік часу та оплату в Workforce Pro, відкрийте Облік часу та оплата, Налаштування й виберіть шаблон швидкого старту, щоб створити коди оплати, календар виплат і набір правил. Задайте набір правил і ставку кожного учасника на вкладці Учасники, сформуйте табелі періоду на Дошці й додайте профіль експорту, що відповідає формату імпорту вашого постачальника розрахунку зарплати. Шаблони — це пропозиції, а не юридична консультація: перевірте кожен поріг для вашої юрисдикції та угод, перш ніж платити за ними.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Setting.ShiftRosterPolicy" xml:space="preserve">
@@ -11247,7 +11247,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FieldHelp.VacancyDeliveryPolicy.QuietHoursEnabled" xml:space="preserve">
-    <value>Увімкнено: SMS і дзвінки для викликів та опитувань щодо відряджень чекають кінця тихих годин. Push надсилається все одно. Екстрені виклики їх ігнорують.</value>
+    <value>Увімкнено: у тихі години пропозиція виклику надсилається лише через push та e-mail (член, доступний лише через SMS або дзвінок, отримає її пізніше), так само й опитування щодо відрядження. Екстрені виклики їх ігнорують.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Field.VacancyDeliveryPolicy.QuietStartMinute" xml:space="preserve">
@@ -11328,6 +11328,114 @@
   </data>
   <data name="FieldHelp.VacancyDeliveryPolicy.UnfilledAlertHours" xml:space="preserve">
     <value>Вакансія, ще відкрита за стільки годин до початку, запускає тригер «Вакансію не заповнено» і сповіщає планувальників. 0: на початку.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-availability" xml:space="preserve">
+    <value>Доступність і чергування в резерві</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-availability" xml:space="preserve">
+    <value>Члени зазначають, коли можуть і не можуть працювати та чи перебувають у резерві; керівники бачать доступність команди, адміністратори підрозділу задають трудові класи, а сегменти дня зміни фіксують часткові зміни, подовження та ранню заміну.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-availability" xml:space="preserve">
+    <value>Відкрийте Зміни, потім Доступність. Члени додають свої проміжки та резерв; керівники користуються Доступністю команди; адміністратори підрозділу задають клас кожного члена в розділі Трудові класи.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-labor-rules" xml:space="preserve">
+    <value>Правила робочого часу</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-labor-rules" xml:space="preserve">
+    <value>Перевіряє записи, призначення, обміни та пропозиції викликів на відповідність правилам роботи й відпочинку (безкоштовні пакети NWCG, робочий час ЄС і Великої Британії, федеральні правила Канади та основи втоми або власні): попереджає, просить причину або блокує, з фіксацією обходів і відмов.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-labor-rules" xml:space="preserve">
+    <value>Відкрийте Зміни, потім Правила робочого часу. Додайте пакет або створіть набір правил, оберіть класи, яких він стосується, перегляньте, у кого будуть зауваження, і активуйте його. Надайте дозвіл «Обходити правила робочого часу» ролям, яким можна обійти блокування. Значення пакетів — це пропозиції, а не юридична консультація: перевірте кожне число для вашої юрисдикції, перш ніж активувати набір.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-coverage-lookahead" xml:space="preserve">
+    <value>Прогноз покриття</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-coverage-lookahead" xml:space="preserve">
+    <value>Щогодини перевіряє найближчі тижні на дні змін, яким бракує посад або покриття ролей, і сповіщає планувальників, щоб прогалини виявлялися заздалегідь.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-coverage-lookahead" xml:space="preserve">
+    <value>Задайте посади й покриття ролей для змін (Ротації), потім відкрийте Зміни та Прогноз покриття, щоб побачити дні з нестачею; сповіщення отримують адміністратори групи зміни.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-callbacks" xml:space="preserve">
+    <value>Виклики (вільні зміни)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-callbacks" xml:space="preserve">
+    <value>Відкриває вакансії на вільні місця (вручну, зі схваленої відсутності, прогалин у покритті чи відряджень) і пропонує їх відповідним членам хвилями через push, e-mail і, якщо дозволено, SMS та голосові дзвінки; перша дійсна згода заповнює місце, а кожен крок зберігається в захищеному від підробки журналі пропозицій.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-callbacks" xml:space="preserve">
+    <value>Відкрийте Зміни, потім Виклики, потім Доставку, щоб вибрати канали, хвилі, тихі години й ліміти SMS і дзвінків. Потім відкрийте вакансію з дня зміни й розпочніть виклик; члени відповідають у Моїх пропозиціях, у застосунку, відповіддю на SMS або телефоном.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-recall" xml:space="preserve">
+    <value>Екстрений виклик</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-recall" xml:space="preserve">
+    <value>Викликає членів поза службою критичним push (і SMS або дзвінком, якщо дозволено) та показує в реальному часі, хто прибуде і коли; також опитує щодо відряджень і заміщає домашні місця членів у відрядженні.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-recall" xml:space="preserve">
+    <value>Надайте дозвіл «Розпочати виклик» ролям, які можуть викликати людей, за потреби дозвольте SMS або дзвінки в розділі Виклики, Доставка, і переконайтеся, що мобільні номери членів підтверджено. Відкрийте Зміни, потім Виклик, щоб розпочати його й стежити за підрахунком.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.coverage-shortfalls" xml:space="preserve">
+    <value>Змінам у найближчі 7 днів бракує посад або ролей</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.coverage-shortfalls" xml:space="preserve">
+    <value>Прогноз покриття знайшов дні змін наступного тижня, де заповнених місць або ролей менше, ніж потрібно зміні. Люди в ці дні можуть бути перевантажені, а потрібної ролі може не бути.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.coverage-shortfalls" xml:space="preserve">
+    <value>Відкрийте Зміни, потім Прогноз покриття, і заповніть дні з нестачею: призначте членів, відкрийте вакансію й розпочніть виклик або змініть посади зміни, якщо потреба змінилася.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.labor-rule-overrides" xml:space="preserve">
+    <value>Правила робочого часу часто обходять</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.labor-rule-overrides" xml:space="preserve">
+    <value>За останні 30 днів обійдено понад 10 блокувальних зауважень. Часті обходи означають, що правила не відповідають тому, як укомплектовується підрозділ, або люди працюють понад безпечні межі.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.labor-rule-overrides" xml:space="preserve">
+    <value>Відкрийте Зміни, потім Правила робочого часу, потім Обходи, перегляньте причини й або змініть набір правил (межі, рівні, трудові класи), або усуньте проблему з укомплектуванням, що змушує їх обходити.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.vacancies-unfilled-soon" xml:space="preserve">
+    <value>Вакансії, що скоро починаються, досі не заповнені</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.vacancies-unfilled-soon" xml:space="preserve">
+    <value>Відкриті вакансії починаються в межах попереджувального строку політики доставки, і ніхто не погодився. Ці місця залишаться порожніми, якщо нікого не призначити.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.vacancies-unfilled-soon" xml:space="preserve">
+    <value>Відкрийте Зміни, потім Виклики, розпочніть або розширте виклик (більше членів у хвилі, SMS чи дзвінки, якщо дозволено) або заповніть місце вручну.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.offer-log-broken" xml:space="preserve">
+    <value>Журнал пропозицій викликів не пройшов перевірку</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.offer-log-broken" xml:space="preserve">
+    <value>Хеш-ланцюжок журналу пропозицій підрозділу не проходить перевірку, отже рядок змінено або видалено поза Resgrid. На запис про те, кому і коли пропонували яке місце, більше не можна покладатися.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.offer-log-broken" xml:space="preserve">
+    <value>Відкрийте Зміни, потім Виклики, запустіть Перевірити для журналу пропозицій, щоб знайти перший хибний запис, експортуйте журнал і зверніться до підтримки Resgrid. Не редагуйте базу даних вручну.</value>
     <comment>machine-translated</comment>
   </data>
 </root>

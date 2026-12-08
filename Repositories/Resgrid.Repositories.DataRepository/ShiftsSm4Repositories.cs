@@ -34,9 +34,11 @@ namespace Resgrid.Repositories.DataRepository
 			parameters.Add("Zero", 0);
 			parameters.Add("From", DatabaseTimestamp(fromUtc), System.Data.DbType.DateTime2);
 			parameters.Add("To", DatabaseTimestamp(toUtc), System.Data.DbType.DateTime2);
+			// An instant (from == to) is inside a window that starts at it (AvailabilityExpander.Overlaps); a range keeps the strict overlap.
+			var startsBefore = fromUtc >= toUtc ? $"{Col("StartsOnUtc")} <= {P}From" : $"{Col("StartsOnUtc")} < {P}To";
 			return (await QueryAsync<MemberAvailability>(
 				$"SELECT * FROM {Tbl("MemberAvailabilities")} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("IsDeleted")} = {P}No " +
-				$"AND ({Col("DaysOfWeek")} <> {P}Zero OR ({Col("StartsOnUtc")} < {P}To AND {Col("EndsOnUtc")} > {P}From)) " +
+				$"AND ({Col("DaysOfWeek")} <> {P}Zero OR ({startsBefore} AND {Col("EndsOnUtc")} > {P}From)) " +
 				$"ORDER BY {Col("UserId")}, {Col("MemberAvailabilityId")}",
 				parameters)).ToList();
 		}
@@ -85,10 +87,15 @@ namespace Resgrid.Repositories.DataRepository
 			var ids = InListValue(shiftDayIds?.Distinct());
 			if (ids.Length == 0)
 				return new List<ShiftSegmentAdjustment>();
-			return (await QueryAsync<ShiftSegmentAdjustment>(
-				$"SELECT * FROM {Tbl("ShiftSegmentAdjustments")} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {InList("ShiftDayId", "Ids")} " +
-				$"AND {Col("IsDeleted")} = {P}No ORDER BY {Col("ShiftDayId")}, {Col("ShiftSegmentAdjustmentId")}",
-				new { DepartmentId = departmentId, Ids = ids, No = false })).ToList();
+
+			// A long roster range can carry thousands of days: SQL Server takes at most 2,100 parameters per statement.
+			var result = new List<ShiftSegmentAdjustment>();
+			foreach (var chunk in ids.Chunk(1000))
+				result.AddRange(await QueryAsync<ShiftSegmentAdjustment>(
+					$"SELECT * FROM {Tbl("ShiftSegmentAdjustments")} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {InList("ShiftDayId", "Ids")} " +
+					$"AND {Col("IsDeleted")} = {P}No",
+					new { DepartmentId = departmentId, Ids = chunk, No = false }));
+			return result.OrderBy(x => x.ShiftDayId).ThenBy(x => x.ShiftSegmentAdjustmentId).ToList();
 		}
 
 		public async Task<List<ShiftSegmentAdjustment>> GetForDepartmentAsync(int departmentId, DateTime fromUtc, DateTime toUtc)
@@ -124,6 +131,24 @@ namespace Resgrid.Repositories.DataRepository
 			QueryFirstOrDefaultAsync<LaborRuleSet>(
 				$"SELECT * FROM {Tbl("LaborRuleSets")} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("LaborRuleSetId")} = {P}Id",
 				new { DepartmentId = departmentId, Id = laborRuleSetId });
+
+		public async Task<bool> TryActivateAsync(int departmentId, int laborRuleSetId, int expectedVersion, string userId, DateTime nowUtc,
+			CancellationToken cancellationToken = default)
+		{
+			var parameters = new DynamicParameters();
+			parameters.Add("DepartmentId", departmentId);
+			parameters.Add("Id", laborRuleSetId);
+			parameters.Add("Expected", expectedVersion);
+			parameters.Add("UserId", userId);
+			parameters.Add("Yes", true);
+			parameters.Add("No", false);
+			parameters.Add("Now", DatabaseTimestamp(nowUtc), System.Data.DbType.DateTime2);
+			return await ExecuteAsync(
+				$"UPDATE {Tbl("LaborRuleSets")} SET {Col("IsActive")} = {P}Yes, {Col("Version")} = {Col("Version")} + 1, {Col("UpdatedOn")} = {P}Now, " +
+				$"{Col("UpdatedByUserId")} = {P}UserId WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("LaborRuleSetId")} = {P}Id " +
+				$"AND {Col("IsActive")} = {P}No AND {Col("IsDeleted")} = {P}No AND {Col("Version")} = {P}Expected",
+				parameters, cancellationToken) == 1;
+		}
 	}
 
 	public class LaborRulesRepository : RmsRepositoryBase<LaborRule>, ILaborRulesRepository

@@ -1,0 +1,78 @@
+﻿@using Resgrid.Model
+@using Resgrid.Web.Areas.User.Models.ShiftRecall
+@model RecallRespondView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftRecall.ShiftRecall> text
+@*
+    Shifts → Recall → Respond (SM5, the member): answer one's own emergency recall (Coming with an ETA, or Can't) or deployment poll
+    (Available or Can't). The answer can be changed while the recall is open.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["RespondTitle"];
+    ViewData["RecallTitle"] = text["RespondTitle"].Value;
+    ViewData["RecallSubtitle"] = Model.KindText;
+    ViewData["RecallSection"] = "Index";
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    @await Html.PartialAsync("_Errors", Model.Errors)
+
+    <div class="ibox" id="recall-respond">
+        <div class="ibox-title"><h5>@Model.KindText</h5></div>
+        <div class="ibox-content">
+            <p class="recall-message lead">@Model.Message</p>
+            @if (!string.IsNullOrWhiteSpace(Model.ReportTo))
+            {
+                <p><strong>@text["ReportToLabel"]:</strong> @Model.ReportTo</p>
+            }
+            <p class="text-muted">
+                @Model.Started
+                @if (!string.IsNullOrEmpty(Model.Closes))
+                {
+                    <span>· @string.Format(text["ClosesAt"].Value, Model.Closes)</span>
+                }
+            </p>
+            <p id="recall-your-answer">
+                <strong>@text["YourAnswer"]</strong>
+                <span class="label @Resgrid.Web.Areas.User.Controllers.ShiftRecallController.AnswerClass(Model.Answer)">@Model.AnswerText</span>
+                @if (Model.Answer == (int)RecallAnswers.Coming && Model.Eta.HasValue)
+                {
+                    <span class="text-muted">@string.Format(text["EtaMinutes"].Value, Model.Eta.Value)</span>
+                }
+            </p>
+
+            @if (Model.IsOpen)
+            {
+                <div class="recall-answer-buttons">
+                    <form asp-controller="ShiftRecall" asp-action="Respond" asp-route-id="@Model.RecallId" asp-route-area="User" method="post" class="form-inline" id="recall-coming-form">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="coming" value="true" />
+                        @if (!Model.IsPoll)
+                        {
+                            <div class="form-group">
+                                <label for="recall-eta">@text["EtaLabel"]</label>
+                                <input type="number" class="form-control" id="recall-eta" name="eta" min="0" max="@RecallResponse.MaxEtaMinutes" value="@Model.Eta" style="width: 100px" />
+                            </div>
+                        }
+                        <button type="submit" class="btn btn-primary" id="recall-coming-button">@(Model.IsPoll ? text["AvailableButton"] : text["ComingButton"])</button>
+                    </form>
+                    <form asp-controller="ShiftRecall" asp-action="Respond" asp-route-id="@Model.RecallId" asp-route-area="User" method="post" class="form-inline" id="recall-cant-form">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="coming" value="false" />
+                        <button type="submit" class="btn btn-danger" id="recall-cant-button">@text["CantButton"]</button>
+                    </form>
+                </div>
+                @if (!Model.IsPoll)
+                {
+                    <p class="help-block">@text["EtaHelp"]</p>
+                }
+                <p class="text-muted">@text["ChangeAnswerHelp"]</p>
+            }
+            else
+            {
+                <div class="alert alert-info" id="recall-closed">@text["RecallIsClosed"]</div>
+            }
+        </div>
+    </div>
+</div>

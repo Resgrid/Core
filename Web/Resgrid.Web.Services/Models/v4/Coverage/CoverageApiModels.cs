@@ -4,7 +4,8 @@ using System.Collections.Generic;
 namespace Resgrid.Web.Services.Models.v4.Coverage
 {
 	// Shifts SM4 coverage look-ahead (v4). Department-local dates are "yyyy-MM-dd" strings; moments are UTC. Every route is 404 while the
-	// Shifts module or the department's Shifts.Coverage flag is off, and 403 for a member who supervises no shifts.
+	// Shifts module or the department's Shifts.Coverage flag is off. For a member who supervises no shifts, GetCoverageAccess answers 200 with
+	// CanView false (the probe); the data routes, GetLookAhead and GetOpenAlerts, answer 403.
 
 	public class GetCoverageAccessResult : StandardApiResponseV4Base
 	{

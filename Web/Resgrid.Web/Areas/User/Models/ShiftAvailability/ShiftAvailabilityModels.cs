@@ -39,6 +39,9 @@ namespace Resgrid.Web.Areas.User.Models.ShiftAvailability
 		/// <summary>Weekly: "HH:mm"; at or before the start means the next day.</summary>
 		public string EndTime { get; set; }
 
+		/// <summary>Weekly: whole days the window runs past the end time (0 to 13), for a window longer than a day.</summary>
+		public int ExtraDays { get; set; }
+
 		/// <summary>Weekly: "yyyy-MM-dd" first date (optional).</summary>
 		public string EffectiveFrom { get; set; }
 

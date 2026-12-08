@@ -17,6 +17,7 @@ namespace Resgrid.Tests.Wellness
 {
 	/// <summary>BBP / infectious-disease exposure cases: report, the designated-officer workflow, follow-ups and the restricted tier.</summary>
 	[TestFixture]
+	[Resgrid.Tests.Helpers.BroadcastEnabled]
 	public class ExposureCaseServiceTests
 	{
 		private static readonly DateTime Yesterday = DateTime.UtcNow.AddDays(-1);

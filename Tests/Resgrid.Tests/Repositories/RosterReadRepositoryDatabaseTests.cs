@@ -242,6 +242,22 @@ namespace Resgrid.Tests.Repositories
 			(await Reads().GetShiftDaysForShiftAsync(1)).First().StartsOnUtc.Should().BeNull();
 		}
 
+		[Test, Order(4)]
+		public async Task Stored_days_still_running_are_found_by_their_end_and_only_for_the_department()
+		{
+			// 2026-03-06 was stamped four days long (its shift since shortened); 2026-03-07 has no instants and follows its shift.
+			var sixth = (await Reads().GetShiftDaysForShiftAsync(1)).First();
+			await Reads().UpdateShiftDayInstantsAsync(sixth.ShiftDayId, new DateTime(2026, 3, 6, 12, 0, 0, DateTimeKind.Utc), new DateTime(2026, 3, 10, 12, 0, 0, DateTimeKind.Utc));
+			var other = (await Reads().GetShiftDaysForShiftAsync(3)).Single();
+			await Reads().UpdateShiftDayInstantsAsync(other.ShiftDayId, new DateTime(2026, 3, 7, 12, 0, 0, DateTimeKind.Utc), new DateTime(2026, 3, 11, 12, 0, 0, DateTimeKind.Utc));
+
+			var running = await Reads().GetShiftDaysEndingAfterAsync(DepartmentId, new DateTime(2026, 2, 20), new DateTime(2026, 3, 8), new DateTime(2026, 3, 9, 8, 0, 0, DateTimeKind.Utc));
+
+			running.Select(d => d.ShiftDayId).Should().Equal(sixth.ShiftDayId);
+			(await Reads().GetShiftDaysEndingAfterAsync(DepartmentId, new DateTime(2026, 2, 20), new DateTime(2026, 3, 8), new DateTime(2026, 3, 10, 12, 0, 0, DateTimeKind.Utc)))
+				.Should().BeEmpty("the end is exclusive");
+		}
+
 		[Test, Order(5)]
 		public async Task A_missing_table_throws_instead_of_returning_an_empty_roster()
 		{

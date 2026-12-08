@@ -57,7 +57,7 @@
 @if (!string.IsNullOrEmpty(shell.Message))
 {
     <div class="alert alert-success alert-dismissable m-t-sm" role="status" id="laborrules-message">
-        <button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>
+        <button type="button" class="close" data-dismiss="alert" aria-label="@commonLocalizer["Close"]"><span aria-hidden="true">&times;</span></button>
         <i class="fa fa-check" aria-hidden="true"></i> @shell.Message
     </div>
 }

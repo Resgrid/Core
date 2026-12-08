@@ -486,6 +486,51 @@ namespace Resgrid.Tests.Services
 		}
 
 		[Test]
+		public void A_day_that_kept_its_window_after_a_time_edit_is_still_running()
+		{
+			// The shift now reads 06:00-07:00, but the day started at 07:00-19:00 EDT (11:00-23:00 UTC) and kept that window (SF-18).
+			var day = new DateTime(2026, 10, 1);
+			var eastern = new Department { DepartmentId = DepartmentId, TimeZone = "Eastern Standard Time" };
+			var shift = new Shift { ShiftId = 5, DepartmentId = DepartmentId, Name = "A Shift", StartTime = "06:00", EndTime = "07:00" };
+			var schedule = new ShiftDaySchedule
+			{
+				Shift = shift,
+				Day = new ShiftDay
+				{
+					ShiftDayId = 1, ShiftId = 5, Day = day, Shift = shift, StartsOnUtc = new DateTime(2026, 10, 1, 11, 0, 0),
+					EndsOnUtc = new DateTime(2026, 10, 1, 23, 0, 0)
+				}
+			};
+			var localNow = new DateTime(2026, 10, 1, 12, 0, 0);
+
+			var staffing = ShiftStaffingService.FromSchedule(schedule, null, localNow, eastern);
+
+			staffing.Start.Should().Be(new DateTime(2026, 10, 1, 7, 0, 0));
+			staffing.End.Should().Be(new DateTime(2026, 10, 1, 19, 0, 0));
+			staffing.IsActive.Should().BeTrue();
+			staffing.IsOver.Should().BeFalse();
+
+			// Without the department the stored instants cannot be read: the shift's times, which ended at 07:00.
+			ShiftStaffingService.FromSchedule(schedule, null, localNow).IsOver.Should().BeTrue();
+		}
+
+		[Test]
+		public async Task A_static_shift_read_does_not_depend_on_the_responder_shift_look_back()
+		{
+			// The roster's look-back is unavailable (a roster outage): a read of static shifts only never asks for it.
+			var roster = new Mock<IRosterService>();
+			roster.Setup(x => x.GetLookBackDaysAsync(It.IsAny<int>())).ThrowsAsync(new InvalidOperationException("roster down"));
+			var service = new ShiftStaffingService(_shifts.Object, _workshifts.Object, _staffingRepository.Object, _staffingPersonRepository.Object,
+				_fillsRepository.Object, _units.Object, _departments.Object, _groups.Object, new Lazy<IRosterService>(() => roster.Object));
+
+			(await service.GetStaffingForRangeAsync(DepartmentId, new DateTime(2026, 10, 1), new DateTime(2026, 10, 2), workshiftsOnly: true)).Should().BeEmpty();
+			(await service.GetStaffingForRangeAsync(DepartmentId, new DateTime(2026, 10, 1), new DateTime(2026, 10, 2), workshiftId: "ws")).Should().BeEmpty();
+
+			roster.Verify(x => x.GetLookBackDaysAsync(It.IsAny<int>()), Times.Never);
+			_shifts.Verify(x => x.GetShiftDaySchedulesForDateRangeAsync(It.IsAny<int>(), It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<int?>()), Times.Never);
+		}
+
+		[Test]
 		public void A_static_shift_day_keeps_its_stored_utc_window_beside_the_local_one()
 		{
 			// 05:30-06:30 UTC on 2026-11-01 runs 01:30 EDT to 01:30 EST: the local ends read the same, the UTC ends keep the hour worked.

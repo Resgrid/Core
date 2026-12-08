@@ -155,6 +155,7 @@ namespace Resgrid.Tests.WorkforcePay
 				});
 			_businessOps = new Mock<IBusinessOperationsAccessService>();
 			_businessOps.Setup(b => b.CanUseWorkforceAsync(Dept)).ReturnsAsync(true);
+			_businessOps.Setup(b => b.CanUseWorkforceOrThrowAsync(Dept)).ReturnsAsync(true);
 			_profileRows = new Mock<IEmployeeCompensationProfileRepository>();
 			_profileRows.Setup(p => p.GetMemberProfilesAsync(Dept, It.IsAny<string>())).ReturnsAsync(() => _memberProfiles.AsEnumerable());
 			_profileRows.Setup(p => p.GetDefaultsForDepartmentAsync(Dept)).ReturnsAsync(() => _defaultProfiles.AsEnumerable());
@@ -484,6 +485,27 @@ namespace Resgrid.Tests.WorkforcePay
 			view.Timecard.BlockingCount.Should().Be(2);
 		}
 
+		[Test]
+		public async Task O15_ACurrencyMismatch_IsCorrected_NotOverridden()
+		{
+			Seed();
+			foreach (var day in new[] { 0, 2, 3, 4 }) Shift(Member, Mon.AddDays(day));
+			var euro = Profile(30m, "EUR", Member, Mon.AddDays(2), Mon.AddDays(3));
+			_memberProfiles.Add(euro);
+			_rate = (user, asOf) => Comp(euro.Covers(asOf) ? euro : Profile(20m));
+			var view = await Service().GetMyTimecardAsync(As(Member), Mon);
+
+			var refusal = await Refused(() => Service().OverrideFindingAsync(As(Admin), view.Timecard.Id, "currency_mismatch:20261118", "approve anyway"));
+
+			refusal.StatusCode.Should().Be(409);
+			refusal.Code.Should().Be("FindingNeedsCorrection");
+			CardOf(Member).BlockingCount.Should().Be(2, "an unpriced line would be approved and exported at zero");
+			// An override carried into a rebuild (recorded before this rule) does not clear it either; other blocking findings still can be overridden.
+			new PayFinding { Code = "currency_mismatch", Severity = (int)PayRuleSeverities.Block, Overridden = true }.Blocks.Should().BeTrue();
+			new PayFinding { Code = "amount_unreadable", Severity = (int)PayRuleSeverities.Block, Overridden = true }.Blocks.Should().BeFalse();
+			new PayFinding { RuleKind = 1, Severity = (int)PayRuleSeverities.RequireReason, Overridden = true }.Blocks.Should().BeFalse();
+		}
+
 		// ---------------------------------------------------------------- O16: traded time in punch-only mode
 
 		[Test]
@@ -504,6 +526,41 @@ namespace Resgrid.Tests.WorkforcePay
 			var credited = EntriesOf(CardOf(Admin));
 			credited.Should().ContainSingle(e => e.Source == (int)TimeEntrySources.TradeCredit).Which.Hours.Should().Be(8m);
 			CardOf(Admin).TotalHours.Should().Be(8m, "the scheduled member is paid the slot in every time clock mode");
+		}
+
+		[Test]
+		public async Task O16_AnExcludedPunch_StaysExcluded_WhenATradeLaterSplitsIt()
+		{
+			Seed(TimeClockModes.PunchesOnly);
+			Punch(Member, Mon.AddDays(1).AddHours(8), TimePunchKinds.In);
+			Punch(Member, Mon.AddDays(1).AddHours(18), TimePunchKinds.Out);
+			var view = await Service().GetMyTimecardAsync(As(Member), Mon.AddDays(1));
+			var punched = EntriesOf(CardOf(Member)).Single(e => e.Source == (int)TimeEntrySources.TimeClock);
+			await Service().ExcludeEntryAsync(As(Member), view.Timecard.Id, punched.Id, true, "Duplicate of another punch");
+
+			// A trade recorded afterwards splits the punch into a traded piece and the member's own piece, under new references.
+			Shift(Member, Mon.AddDays(1), tradedFrom: Admin, tradeId: 77);
+			_clock.Now = _clock.Now.AddMinutes(10);
+			await Service().GetMyTimecardAsync(As(Member), Mon.AddDays(1));
+
+			var pieces = EntriesOf(CardOf(Member)).Where(e => e.SourceRef != null && e.SourceRef.StartsWith("punch:", StringComparison.Ordinal)).ToList();
+			pieces.Select(e => e.Source).Should().BeEquivalentTo(new[] { (int)TimeEntrySources.TradeWorked, (int)TimeEntrySources.TimeClock });
+			pieces.Should().OnlyContain(e => e.IsExcluded, "a rebuild does not put back hours someone took off the card");
+			CardOf(Member).TotalHours.Should().Be(0m);
+		}
+
+		[Test]
+		public async Task O16_AShortPieceOfASplitPunch_IsKept()
+		{
+			Seed(TimeClockModes.PunchesOnly);
+			Shift(Member, Mon.AddDays(1), tradedFrom: Admin, tradeId: 77);   // 08:00 to 16:00
+			Punch(Member, Mon.AddDays(1).AddHours(8).AddSeconds(-30), TimePunchKinds.In);   // 30 seconds before the traded slot
+			Punch(Member, Mon.AddDays(1).AddHours(16), TimePunchKinds.Out);
+
+			await Service().GetMyTimecardAsync(As(Member), Mon.AddDays(1));
+
+			var own = EntriesOf(CardOf(Member)).Where(e => e.Source == (int)TimeEntrySources.TimeClock).ToList();
+			own.Should().ContainSingle("a piece under a minute is still time the member punched").Which.Hours.Should().BeGreaterThan(0m);
 		}
 
 		// ---------------------------------------------------------------- O17: the money reviewed is compared before a freeze
@@ -527,6 +584,23 @@ namespace Resgrid.Tests.WorkforcePay
 			var submitted = await Service().SubmitTimecardAsync(As(Member), card.Id, reviewed.Timecard.Revision);
 
 			submitted.Timecard.State.Should().Be((int)TimecardStates.Submitted);
+		}
+
+		[Test]
+		public async Task O17_ReviewedPayThatCannotBeRead_KeepsTheCardOpen_AndTheFreezeIsRetryable()
+		{
+			Seed();
+			var card = await MemberCardAsync(Mon.AddDays(1));
+			var stored = CardOf(Member);
+			stored.Content = ProtectedDataEnvelope.Prefix + "sealed";   // the workload lane cannot open it: the reviewed money is unknown
+			var revision = stored.Revision;
+
+			var refusal = await Refused(() => Service().SubmitTimecardAsync(As(Member), card.Id, card.Revision));
+
+			refusal.StatusCode.Should().Be(503);
+			refusal.Code.Should().Be("ReviewedPayUnreadable");
+			CardOf(Member).State.Should().Be((int)TimecardStates.Open, "the fingerprint alone does not freeze a card whose reviewed money could not be compared");
+			CardOf(Member).Revision.Should().Be(revision, "nothing commits");
 		}
 
 		[Test]
@@ -590,6 +664,49 @@ namespace Resgrid.Tests.WorkforcePay
 			EntriesOf(biweekly).Should().BeEmpty("11-20 is already on the approved weekly card");
 			biweekly.TotalHours.Should().Be(0m);
 			Findings(biweekly).Should().ContainSingle(f => f.Code == "other_card").Which.Key.Should().Be("other_card:20261120");
+		}
+
+		[Test]
+		public async Task O18_AnAmountOnlyLineOnAnotherCalendarsCard_DoesNotTakeTheDaysWork()
+		{
+			Seed();
+			var weekly = await MemberCardAsync(Mon.AddDays(1));
+			await Service().ApproveTimecardAsync(As(Admin), weekly.Id, 0);
+			// The approved weekly card also carries an amount-only adjustment dated 11-20, a day it holds no work for.
+			var stored = CardOf(Member, Cal1);
+			var lines = JsonConvert.DeserializeObject<List<PayLine>>(stored.PayLinesJson);
+			lines.Add(new PayLine { Date = Mon.AddDays(4), PayCodeId = Reg, Hours = 0m, Source = (int)TimeEntrySources.Adjustment });
+			stored.PayLinesJson = JsonConvert.SerializeObject(lines);
+			Add(Calendar(Cal2, PayFrequencies.Biweekly, false));
+			Add(RuleSet("rs-2", Cal2, TimeClockModes.RosterOnly, false));
+			Add(new WorkforcePayMember { Id = "pay-member", UserId = Member, RuleSetId = "rs-2", Revision = 1 });
+			Shift(Member, Mon.AddDays(4));
+
+			await Service().GetMyTimecardAsync(As(Member), Mon.AddDays(4));
+
+			var biweekly = CardOf(Member, Cal2);
+			EntriesOf(biweekly).Select(e => e.WorkDate).Should().Equal(new[] { Mon.AddDays(4) }, "the shift worked on 11-20 is paid; only 11-17's work is the weekly card's");
+			Findings(biweekly).Should().ContainSingle(f => f.Code == "other_card").Which.Key.Should().Be("other_card:20261117");
+		}
+
+		[Test]
+		public async Task O18_BulkGeneration_CutsTheNewCalendarsCard_WhenItTakesOverPartWayThroughThePeriod()
+		{
+			Seed();
+			Add(Calendar(Cal2, PayFrequencies.Biweekly, false));
+			Add(RuleSet("rs-2", Cal2, TimeClockModes.RosterOnly, false, Mon.AddDays(3)));   // the member's own set from Thursday 11-19
+			Add(new WorkforcePayMember { Id = "pay-member", UserId = Member, RuleSetId = "rs-2", Revision = 1 });
+			Shift(Member, Mon.AddDays(1));
+			Shift(Member, Mon.AddDays(4));
+			_departments.Setup(d => d.GetAllMembersForDepartmentAsync(Dept)).ReturnsAsync(new List<DepartmentMember>
+			{
+				new DepartmentMember { DepartmentId = Dept, UserId = Admin, IsAdmin = true }, new DepartmentMember { DepartmentId = Dept, UserId = Member }
+			});
+
+			var generated = await Service().GenerateTimecardsAsync(As(Admin), Cal2, Mon);
+
+			generated.Should().Be(1, "only the member's rule set reaches the biweekly calendar");
+			EntriesOf(CardOf(Member, Cal2)).Select(e => e.WorkDate).Should().Equal(new[] { Mon.AddDays(4) }, "11-17 belongs to the weekly calendar");
 		}
 
 		// ---------------------------------------------------------------- C32 / O12: a payout line follows its bank debit
@@ -730,6 +847,49 @@ namespace Resgrid.Tests.WorkforcePay
 
 			await sync.Should().ThrowAsync<TimeoutException>("the outbox marks the row failed and delivers it again");
 			CardOf(Member).State.Should().Be((int)TimecardStates.Locked, "the lock committed on its own");
+		}
+
+		[Test]
+		public async Task O13_AnAccessCheckThatCannotBeEvaluated_Throws_SoTheOutboxRetriesIt()
+		{
+			Seed();
+			var card = await MemberCardAsync(Mon.AddDays(1));
+			await Service().ApproveTimecardAsync(As(Admin), card.Id, 0);
+			(await Service().LockPeriodAsync(As(Admin), Cal1, Mon)).Should().Be(1);
+			_businessOps.Setup(b => b.CanUseWorkforceOrThrowAsync(Dept)).ThrowsAsync(new TimeoutException("billing unreachable"));
+
+			Func<Task> sync = () => Service().SyncBusinessOpsCopyAsync(Dept, card.Id, Admin);
+
+			await sync.Should().ThrowAsync<TimeoutException>("a failed entitlement read is not a confirmed denial: the outbox delivers the row again");
+		}
+
+		[Test]
+		public async Task O13_TheThrowingWorkforceCheck_PropagatesAFailedRead_WhileThePublicCheckFailsClosed()
+		{
+			var flags = new Mock<IFeatureToggleService>();
+			flags.Setup(f => f.EvaluateFreshAsync(It.IsAny<string>(), Dept)).ThrowsAsync(new TimeoutException("flags unreachable"));
+			var access = new BusinessOperationsAccessService(flags.Object, Mock.Of<IDepartmentSettingsService>(), Mock.Of<ISubscriptionsService>());
+
+			(await access.CanUseWorkforceAsync(Dept)).Should().BeFalse();
+			Func<Task> strict = () => access.CanUseWorkforceOrThrowAsync(Dept);
+			await strict.Should().ThrowAsync<TimeoutException>();
+
+			flags.Setup(f => f.EvaluateFreshAsync(It.IsAny<string>(), Dept)).ReturnsAsync(new FeatureFlagEvaluation { IsEnabled = false });
+			(await access.CanUseWorkforceOrThrowAsync(Dept)).Should().BeFalse("a flag that is off is a confirmed denial");
+		}
+
+		[Test]
+		public async Task O13_AConfirmedAccessDenial_EndsTheSyncWithoutWriting()
+		{
+			Seed();
+			var card = await MemberCardAsync(Mon.AddDays(1));
+			await Service().ApproveTimecardAsync(As(Admin), card.Id, 0);
+			(await Service().LockPeriodAsync(As(Admin), Cal1, Mon)).Should().Be(1);
+			_businessOps.Setup(b => b.CanUseWorkforceOrThrowAsync(Dept)).ReturnsAsync(false);
+
+			await Service().SyncBusinessOpsCopyAsync(Dept, card.Id, Admin);
+
+			_workforce.Verify(w => w.SaveWorkEntryAsync(It.IsAny<WorkforceWorkEntry>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
 		}
 
 		[Test]

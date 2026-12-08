@@ -2033,6 +2033,184 @@ namespace Resgrid.Chatbot.Localization
 				"Вашу відповідь \"{0}\" на {1} записано.",
 				"تم تسجيل ردك \"{0}\" على {1}."),
 
+			// ---- Shifts SM5 outreach: answers to an open shift offer, emergency recall or deployment poll by text ----
+
+			["Outreach_OfferFilled"] = L(
+				"The shift is yours: {0}. Thank you.",
+				"El turno es tuyo: {0}. Gracias.",
+				"Passet är ditt: {0}. Tack.",
+				"Die Schicht gehört Ihnen: {0}. Danke.",
+				"Le quart est à vous : {0}. Merci.",
+				"Il turno è tuo: {0}. Grazie.",
+				"Zmiana jest Twoja: {0}. Dziękujemy.",
+				"Зміна ваша: {0}. Дякуємо.",
+				"المناوبة لك: {0}. شكرًا لك."),
+
+			["Outreach_OfferDeclined"] = L(
+				"You passed on {0}. Thank you.",
+				"Has rechazado {0}. Gracias.",
+				"Du tackade nej till {0}. Tack.",
+				"Sie haben {0} abgelehnt. Danke.",
+				"Vous avez refusé {0}. Merci.",
+				"Hai rinunciato a {0}. Grazie.",
+				"Odrzucono {0}. Dziękujemy.",
+				"Ви відмовилися від {0}. Дякуємо.",
+				"لقد اعتذرت عن {0}. شكرًا لك."),
+
+			["Outreach_OfferTooLate"] = L(
+				"Sorry, someone else already took {0}. Thank you for answering.",
+				"Lo sentimos, otra persona ya tomó {0}. Gracias por responder.",
+				"Tyvärr har någon annan redan tagit {0}. Tack för ditt svar.",
+				"Leider hat bereits jemand anderes {0} übernommen. Danke für Ihre Antwort.",
+				"Désolé, quelqu'un d'autre a déjà pris {0}. Merci d'avoir répondu.",
+				"Spiacenti, qualcun altro ha già preso {0}. Grazie per aver risposto.",
+				"Niestety ktoś inny już przejął {0}. Dziękujemy za odpowiedź.",
+				"На жаль, {0} уже взяв хтось інший. Дякуємо за відповідь.",
+				"عذرًا، أخذ شخص آخر {0} بالفعل. شكرًا لردك."),
+
+			["Outreach_OfferExpired"] = L(
+				"The offer for {0} has ended.",
+				"La oferta de {0} ha terminado.",
+				"Erbjudandet för {0} har gått ut.",
+				"Das Angebot für {0} ist abgelaufen.",
+				"L'offre pour {0} est terminée.",
+				"L'offerta per {0} è terminata.",
+				"Oferta na {0} wygasła.",
+				"Пропозиція щодо {0} завершилася.",
+				"انتهى العرض الخاص بـ {0}."),
+
+			["Outreach_OfferAlready"] = L(
+				"You already answered the offer for {0}.",
+				"Ya respondiste a la oferta de {0}.",
+				"Du har redan svarat på erbjudandet för {0}.",
+				"Sie haben das Angebot für {0} bereits beantwortet.",
+				"Vous avez déjà répondu à l'offre pour {0}.",
+				"Hai già risposto all'offerta per {0}.",
+				"Już odpowiedziano na ofertę na {0}.",
+				"Ви вже відповіли на пропозицію щодо {0}.",
+				"لقد رددت بالفعل على العرض الخاص بـ {0}."),
+
+			["Outreach_OfferBlocked"] = L(
+				"You cannot take {0} because of a work-hour rule.",
+				"No puedes tomar {0} por una regla de horas de trabajo.",
+				"Du kan inte ta {0} på grund av en arbetstidsregel.",
+				"Sie können {0} wegen einer Arbeitszeitregel nicht übernehmen.",
+				"Vous ne pouvez pas prendre {0} à cause d'une règle sur les heures de travail.",
+				"Non puoi prendere {0} a causa di una regola sull'orario di lavoro.",
+				"Nie możesz przyjąć {0} z powodu zasady czasu pracy.",
+				"Ви не можете взяти {0} через правило робочого часу.",
+				"لا يمكنك أخذ {0} بسبب قاعدة ساعات العمل."),
+
+			["Outreach_OfferConflict"] = L(
+				"You cannot take {0} because you are already scheduled or on leave then.",
+				"No puedes tomar {0} porque ya tienes turno o permiso en ese momento.",
+				"Du kan inte ta {0} eftersom du redan är schemalagd eller ledig då.",
+				"Sie können {0} nicht übernehmen, da Sie zu dieser Zeit bereits eingeteilt oder abwesend sind.",
+				"Vous ne pouvez pas prendre {0} car vous êtes déjà planifié ou en congé à ce moment-là.",
+				"Non puoi prendere {0} perché in quel momento sei già in turno o in ferie.",
+				"Nie możesz przyjąć {0}, ponieważ masz wtedy już zmianę lub urlop.",
+				"Ви не можете взяти {0}, бо в цей час уже маєте зміну або відпустку.",
+				"لا يمكنك أخذ {0} لأنك مجدول بالفعل أو في إجازة في ذلك الوقت."),
+
+			["Outreach_NotFound"] = L(
+				"That request no longer needs an answer.",
+				"Esa solicitud ya no necesita respuesta.",
+				"Den förfrågan behöver inte längre något svar.",
+				"Diese Anfrage benötigt keine Antwort mehr.",
+				"Cette demande n'a plus besoin de réponse.",
+				"Quella richiesta non ha più bisogno di una risposta.",
+				"Ta prośba nie wymaga już odpowiedzi.",
+				"Цей запит більше не потребує відповіді.",
+				"لم يعد هذا الطلب بحاجة إلى رد."),
+
+			["Outreach_RecallComing"] = L(
+				"Thank you. You are marked as coming.",
+				"Gracias. Estás marcado como que vienes.",
+				"Tack. Du är markerad som på väg.",
+				"Danke. Sie sind als kommend eingetragen.",
+				"Merci. Vous êtes indiqué comme venant.",
+				"Grazie. Sei segnato come in arrivo.",
+				"Dziękujemy. Oznaczono, że przyjedziesz.",
+				"Дякуємо. Вас позначено як того, хто прибуде.",
+				"شكرًا لك. تم تسجيلك على أنك قادم."),
+
+			["Outreach_RecallComingEta"] = L(
+				"Thank you. You are marked as coming in {0} minutes.",
+				"Gracias. Estás marcado como que llegas en {0} minutos.",
+				"Tack. Du är markerad som på väg, framme om {0} minuter.",
+				"Danke. Sie sind als kommend in {0} Minuten eingetragen.",
+				"Merci. Vous êtes indiqué comme arrivant dans {0} minutes.",
+				"Grazie. Sei segnato come in arrivo tra {0} minuti.",
+				"Dziękujemy. Oznaczono, że przyjedziesz za {0} min.",
+				"Дякуємо. Вас позначено як того, хто прибуде за {0} хв.",
+				"شكرًا لك. تم تسجيلك على أنك قادم خلال {0} دقيقة."),
+
+			["Outreach_RecallCant"] = L(
+				"Thank you. You are marked as not coming.",
+				"Gracias. Estás marcado como que no vienes.",
+				"Tack. Du är markerad som att du inte kommer.",
+				"Danke. Sie sind als nicht kommend eingetragen.",
+				"Merci. Vous êtes indiqué comme ne venant pas.",
+				"Grazie. Sei segnato come non in arrivo.",
+				"Dziękujemy. Oznaczono, że nie przyjedziesz.",
+				"Дякуємо. Вас позначено як того, хто не прибуде.",
+				"شكرًا لك. تم تسجيلك على أنك لن تأتي."),
+
+			["Outreach_RecallClosed"] = L(
+				"That recall has closed. Your answer was not recorded.",
+				"Ese llamado ha terminado. Tu respuesta no se registró.",
+				"Den inkallelsen är avslutad. Ditt svar registrerades inte.",
+				"Dieser Rückruf ist beendet. Ihre Antwort wurde nicht erfasst.",
+				"Ce rappel est clos. Votre réponse n'a pas été enregistrée.",
+				"Quel richiamo è chiuso. La tua risposta non è stata registrata.",
+				"To wezwanie zostało zamknięte. Twoja odpowiedź nie została zapisana.",
+				"Цей виклик закрито. Вашу відповідь не записано.",
+				"تم إغلاق هذا الاستدعاء. لم يتم تسجيل ردك."),
+
+			["Outreach_PollAvailable"] = L(
+				"Thank you. You are marked as available for the deployment.",
+				"Gracias. Estás marcado como disponible para el despliegue.",
+				"Tack. Du är markerad som tillgänglig för insatsen.",
+				"Danke. Sie sind als verfügbar für den Einsatz eingetragen.",
+				"Merci. Vous êtes indiqué comme disponible pour le déploiement.",
+				"Grazie. Sei segnato come disponibile per l'impiego.",
+				"Dziękujemy. Oznaczono Cię jako dostępnego do wyjazdu.",
+				"Дякуємо. Вас позначено як доступного для відрядження.",
+				"شكرًا لك. تم تسجيلك على أنك متاح للانتشار."),
+
+			["Outreach_PollUnavailable"] = L(
+				"Thank you. You are marked as not available for the deployment.",
+				"Gracias. Estás marcado como no disponible para el despliegue.",
+				"Tack. Du är markerad som inte tillgänglig för insatsen.",
+				"Danke. Sie sind als nicht verfügbar für den Einsatz eingetragen.",
+				"Merci. Vous êtes indiqué comme non disponible pour le déploiement.",
+				"Grazie. Sei segnato come non disponibile per l'impiego.",
+				"Dziękujemy. Oznaczono Cię jako niedostępnego do wyjazdu.",
+				"Дякуємо. Вас позначено як недоступного для відрядження.",
+				"شكرًا لك. تم تسجيلك على أنك غير متاح للانتشار."),
+
+			["Outreach_ReportTo"] = L(
+				"Report to {0}.",
+				"Preséntate en {0}.",
+				"Rapportera till {0}.",
+				"Melden Sie sich bei {0}.",
+				"Présentez-vous à {0}.",
+				"Presentati a {0}.",
+				"Zgłoś się do {0}.",
+				"Прибудьте до {0}.",
+				"توجه إلى {0}."),
+
+			["Outreach_Failed"] = L(
+				"Your answer could not be recorded. Please answer in the Resgrid app.",
+				"No se pudo registrar tu respuesta. Responde en la aplicación Resgrid.",
+				"Ditt svar kunde inte registreras. Svara i Resgrid-appen.",
+				"Ihre Antwort konnte nicht erfasst werden. Bitte antworten Sie in der Resgrid-App.",
+				"Votre réponse n'a pas pu être enregistrée. Répondez dans l'application Resgrid.",
+				"Non è stato possibile registrare la tua risposta. Rispondi nell'app Resgrid.",
+				"Nie udało się zapisać odpowiedzi. Odpowiedz w aplikacji Resgrid.",
+				"Не вдалося записати вашу відповідь. Дайте відповідь у застосунку Resgrid.",
+				"تعذر تسجيل ردك. يرجى الرد في تطبيق Resgrid."),
+
 			// ---- MyScheduleActionHandler (my schedule) ----
 
 			["Sched_Header"] = L(

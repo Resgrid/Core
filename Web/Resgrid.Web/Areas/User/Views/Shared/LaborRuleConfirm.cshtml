@@ -1,0 +1,67 @@
+@using Resgrid.Model.Services
+@using Resgrid.Web.Areas.User.Models.LaborRules
+@model LaborRuleConfirmView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.LaborRules.LaborRules> laborText
+@*
+    The labor rule check in front of a sign-up, assignment or trade (Shifts SM4, shifts plan §4.12): the findings, then either a reason box
+    that posts the same action again with LaborRuleReason (RequireReason, or a Block the actor may override), or the refusal.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + laborText["ConfirmTitle"];
+    var blocked = Model.Outcome == LaborRuleGateOutcomes.Blocked;
+}
+
+<div class="row wrapper border-bottom white-bg page-heading rgw-page-heading">
+    <div class="col-sm-12">
+        <h2>@laborText["ConfirmTitle"]</h2>
+    </div>
+</div>
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox" id="laborrules-confirm">
+        <div class="ibox-title"><h5>@laborText["FindingsHeading"]</h5></div>
+        <div class="ibox-content">
+            @if (blocked)
+            {
+                <div class="alert alert-danger" role="alert">
+                    <i class="fa fa-ban" aria-hidden="true"></i> @laborText["ConfirmBlocked"]
+                    <br /><small>@laborText["ConfirmBlockedHelp"]</small>
+                </div>
+            }
+            else if (Model.IsOverride)
+            {
+                <div class="alert alert-warning" role="alert"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> @laborText["ConfirmOverride"]</div>
+            }
+            else
+            {
+                <div class="alert alert-warning" role="alert"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> @laborText["ConfirmReasonRequired"]</div>
+            }
+
+            @await Html.PartialAsync("~/Areas/User/Views/Shared/_LaborRuleFindings.cshtml", Model.Findings)
+
+            @if (!blocked)
+            {
+                <form method="post" asp-controller="@Model.Controller" asp-action="@Model.Action" asp-route-area="User" id="laborrules-confirm-form">
+                    @Html.AntiForgeryToken()
+                    @foreach (var field in Model.Fields)
+                    {
+                        <input type="hidden" name="@field.Key" value="@field.Value" />
+                    }
+                    <div class="form-group">
+                        <label for="laborrules-reason">@laborText["Col.Reason"]</label>
+                        <textarea class="form-control" id="laborrules-reason" name="@LaborRuleFormat.ReasonField" rows="3" maxlength="@Resgrid.Model.LaborRuleOverride.MaxReasonLength" required="required">@Model.Reason</textarea>
+                    </div>
+                    <button type="submit" class="btn btn-warning">@laborText["GoAhead"]</button>
+                    @if (!string.IsNullOrEmpty(Model.CancelUrl))
+                    {
+                        <a class="btn btn-default" href="@Model.CancelUrl">@laborText["Cancel"]</a>
+                    }
+                </form>
+            }
+            else if (!string.IsNullOrEmpty(Model.CancelUrl))
+            {
+                <a class="btn btn-default" href="@Model.CancelUrl">@laborText["Cancel"]</a>
+            }
+        </div>
+    </div>
+</div>

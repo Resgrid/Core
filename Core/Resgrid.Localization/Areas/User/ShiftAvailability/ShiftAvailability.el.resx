@@ -218,6 +218,14 @@
     <value>Λήξη την ώρα έναρξης ή νωρίτερα σημαίνει την επόμενη μέρα.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="ExtraDaysLabel" xml:space="preserve">
+    <value>Επιπλέον ημέρες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExtraDaysHelp" xml:space="preserve">
+    <value>Επιπλέον ημέρες: οι ολόκληρες ημέρες που το παράθυρο διαρκεί μετά την ώρα λήξης (μια ολόκληρη εβδομάδα: ίδια έναρξη και λήξη, συν 6 ημέρες).</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="EffectiveFromLabel" xml:space="preserve">
     <value>Ισχύει από</value>
     <comment>machine-translated</comment>

@@ -14,6 +14,7 @@ using Resgrid.Model.Helpers;
 using Resgrid.Model.Invoicing;
 using Resgrid.Model.Providers;
 using Resgrid.Model.Repositories;
+using Resgrid.Model.Repositories.Queries;
 using Resgrid.Model.Services;
 
 namespace Resgrid.Services
@@ -35,8 +36,11 @@ namespace Resgrid.Services
 		/// <summary>The worker leaves a recall this young to the request still sending it.</summary>
 		public static readonly TimeSpan CatchUpGrace = TimeSpan.FromSeconds(30);
 
-		/// <summary>Most unsent responses one worker pass picks up.</summary>
+		/// <summary>Unsent responses read per page by the worker's catch-up pass.</summary>
 		public const int CatchUpBatch = 2000;
+
+		/// <summary>Most pages one catch-up pass reads (the next pass starts again from the first).</summary>
+		public const int CatchUpMaxPages = 25;
 
 		/// <summary>Sent counts are written to the recall every this many sends (and at the end).</summary>
 		private const int CountFlushEvery = 25;
@@ -61,12 +65,13 @@ namespace Resgrid.Services
 		private readonly IUserProfileService _profiles;
 		private readonly Lazy<ICommunicationService> _communication;
 		private readonly IEventAggregator _events;
+		private readonly IUnitOfWork _unitOfWork;
 
 		public RecallService(IRecallsRepository recalls, IRecallResponsesRepository responses, IShiftDeploymentHoldsRepository holds,
 			IStaffingVacanciesRepository vacancyRows, Lazy<IShiftOutreachService> outreach, Lazy<IVacancyService> vacancies, Lazy<IRosterService> roster,
 			IMemberLeaveService leave, IDeploymentService deployments, IDepartmentsService departments, IDepartmentGroupsService groups,
 			IPersonnelRolesService roles, IPermissionsService permissions, IFeatureToggleService flags, IDepartmentSettingsService settings,
-			IUserProfileService profiles, Lazy<ICommunicationService> communication, IEventAggregator events)
+			IUserProfileService profiles, Lazy<ICommunicationService> communication, IEventAggregator events, IUnitOfWork unitOfWork = null)
 		{
 			_recalls = recalls;
 			_responses = responses;
@@ -86,6 +91,7 @@ namespace Resgrid.Services
 			_profiles = profiles;
 			_communication = communication;
 			_events = events;
+			_unitOfWork = unitOfWork;
 		}
 
 		#region Flag and access
@@ -147,20 +153,21 @@ namespace Resgrid.Services
 		#region Start
 
 		public Task<RecallOutcome> StartRecallAsync(StartRecallRequest request, RecallActor actor, CancellationToken cancellationToken = default) =>
-			StartAsync(RecallKinds.Emergency, request, actor);
+			StartAsync(RecallKinds.Emergency, request, actor, cancellationToken);
 
 		public Task<RecallOutcome> StartDeploymentPollAsync(StartRecallRequest request, RecallActor actor, CancellationToken cancellationToken = default) =>
-			StartAsync(RecallKinds.DeploymentPoll, request, actor);
+			StartAsync(RecallKinds.DeploymentPoll, request, actor, cancellationToken);
 
 		/// <summary>
 		/// Validates, selects the recipients, writes the recall and one response per recipient, audits, raises RecallStarted and sends for up to
-		/// <see cref="InRequestSendBudget"/>. Once the recall row exists nothing listens to the caller's cancellation: a page closed in the
-		/// browser never leaves a recall half sent (the worker finishes it).
+		/// <see cref="InRequestSendBudget"/>. The caller's cancellation stops it until the recall is written; once the recall and its responses
+		/// commit nothing listens to it: a page closed in the browser never leaves a recall half sent (the worker finishes it).
 		/// </summary>
-		private async Task<RecallOutcome> StartAsync(RecallKinds kind, StartRecallRequest request, RecallActor actor)
+		private async Task<RecallOutcome> StartAsync(RecallKinds kind, StartRecallRequest request, RecallActor actor, CancellationToken cancellationToken)
 		{
 			if (request == null)
 				return RecallOutcome.Fail(RecallErrors.NotFound);
+			cancellationToken.ThrowIfCancellationRequested();
 			var departmentId = request.DepartmentId;
 			var access = await GetAccessAsync(departmentId, actor?.UserId);
 			if (!access.Enabled)
@@ -171,6 +178,7 @@ namespace Resgrid.Services
 			var checkedRequest = await ValidateAsync(kind, request);
 			if (checkedRequest.Error != RecallErrors.None)
 				return RecallOutcome.Fail(checkedRequest.Error);
+			cancellationToken.ThrowIfCancellationRequested();
 
 			var now = DateTime.UtcNow;
 			var recipients = await SelectRecipientsAsync(kind, request, checkedRequest.Deployment, now);
@@ -178,32 +186,40 @@ namespace Resgrid.Services
 				return RecallOutcome.Fail(RecallErrors.NoRecipients);
 
 			var budget = await BudgetAsync(departmentId, now);
-			var recall = await _recalls.InsertAsync(new Recall
-			{
-				DepartmentId = departmentId,
-				Kind = (int)kind,
-				Status = (int)RecallStatuses.Open,
-				Message = checkedRequest.Message,
-				ReportTo = checkedRequest.ReportTo,
-				DepartmentGroupId = request.DepartmentGroupId,
-				RoleIds = RecallRules.FormatRoleIds(checkedRequest.RoleIds),
-				NeededCount = request.NeededCount,
-				DeploymentId = kind == RecallKinds.DeploymentPoll ? checkedRequest.Deployment?.DeploymentId : null,
-				CallId = kind == RecallKinds.Emergency && request.CallId > 0 ? request.CallId : null,
-				Channels = (budget.Policy ?? new VacancyDeliveryPolicy()).AllowedChannels(request.Channels & (int)KnownChannels),
-				IncludeOnDuty = request.IncludeOnDuty,
-				Recipients = recipients.Count,
-				StartedOn = now,
-				StartedByUserId = actor?.UserId,
-				ClosesOn = request.ClosesInMinutes.HasValue ? now.AddMinutes(request.ClosesInMinutes.Value) : (DateTime?)null
-			}, CancellationToken.None);
+			cancellationToken.ThrowIfCancellationRequested();
 
+			// One transaction: the recall and every recipient's response commit together, before anything is published or sent, so a failed
+			// insert never leaves an open recall whose missing recipients nobody would ever page.
+			Recall recall = null;
 			var rows = new List<RecallResponse>(recipients.Count);
-			foreach (var userId in recipients)
-				rows.Add(await InsertResponseAsync(recall, userId));
+			await InTransactionAsync(async () =>
+			{
+				recall = await _recalls.InsertAsync(new Recall
+				{
+					DepartmentId = departmentId,
+					Kind = (int)kind,
+					Status = (int)RecallStatuses.Open,
+					Message = checkedRequest.Message,
+					ReportTo = checkedRequest.ReportTo,
+					DepartmentGroupId = request.DepartmentGroupId,
+					RoleIds = RecallRules.FormatRoleIds(checkedRequest.RoleIds),
+					NeededCount = request.NeededCount,
+					DeploymentId = kind == RecallKinds.DeploymentPoll ? checkedRequest.Deployment?.DeploymentId : null,
+					CallId = kind == RecallKinds.Emergency && request.CallId > 0 ? request.CallId : null,
+					Channels = (budget.Policy ?? new VacancyDeliveryPolicy()).AllowedChannels(request.Channels & (int)KnownChannels),
+					IncludeOnDuty = request.IncludeOnDuty,
+					Recipients = recipients.Count,
+					StartedOn = now,
+					StartedByUserId = actor?.UserId,
+					ClosesOn = request.ClosesInMinutes.HasValue ? now.AddMinutes(request.ClosesInMinutes.Value) : (DateTime?)null
+				}, CancellationToken.None);
+
+				foreach (var userId in recipients)
+					rows.Add(await InsertResponseAsync(recall, userId));
+			}, cancellationToken);
 
 			Audit(departmentId, actor, AuditLogTypes.RecallStarted, null, JsonConvert.SerializeObject(Snapshot(recall, null, null)));
-			Publish(recall, VacancyWorkflowChanges.RecallStarted, 0, 0, actor?.UserId, now);
+			Publish(recall, VacancyWorkflowChanges.RecallStarted, 0, 0, 0, actor?.UserId, now);
 
 			var sent = 0;
 			try
@@ -316,7 +332,8 @@ namespace Resgrid.Services
 			if (kind == RecallKinds.DeploymentPoll)
 			{
 				deployment = string.IsNullOrWhiteSpace(request.DeploymentId) ? null : await _deployments.GetDeploymentByIdAsync(request.DeploymentId.Trim(), request.DepartmentId);
-				if (deployment == null || deployment.DepartmentId != request.DepartmentId)
+				// The same checks as the start: a deleted or closed deployment has nobody to poll.
+				if (deployment == null || deployment.DepartmentId != request.DepartmentId || deployment.IsDeleted || !deployment.IsOpen)
 					return 0;
 			}
 			return (await SelectRecipientsAsync(kind, request, deployment, nowUtc)).Count;
@@ -438,7 +455,8 @@ namespace Resgrid.Services
 
 			var clock = Stopwatch.StartNew();
 			int sent = 0, sms = 0, voice = 0;
-			foreach (var row in responses.Where(r => r != null && !r.SentOn.HasValue))
+			// The claim decides what is sendable (unsent, or a stale claim with no outcome; recall still open).
+			foreach (var row in responses.Where(r => r != null))
 			{
 				if (budget.HasValue && clock.Elapsed > budget.Value)
 					break;
@@ -473,6 +491,14 @@ namespace Resgrid.Services
 						Logging.LogException(ex, $"Shifts recall: recall {recall.RecallId} could not reach {row.UserId}.");
 					}
 
+					// What went out is counted before the delivery record is written: a failed record never hides paid SMS and voice from the
+					// caps or the month's use (the counts are flushed below and at the end).
+					sent++;
+					sms += result?.Sms ?? 0;
+					voice += result?.VoiceCalls ?? 0;
+					if (smsLeft.HasValue) smsLeft -= result?.Sms ?? 0;
+					if (voiceLeft.HasValue) voiceLeft -= result?.VoiceCalls ?? 0;
+
 					var delivered = result?.ChannelsDelivered ?? 0;
 					var at = DateTime.UtcNow;
 					await _responses.MarkSentAsync(recall.DepartmentId, row.RecallResponseId, delivered, at, CancellationToken.None);
@@ -481,11 +507,6 @@ namespace Resgrid.Services
 					if (delivered == 0 && row.Answer == (int)RecallAnswers.Pending)
 						row.Answer = (int)RecallAnswers.Bounced;
 
-					sent++;
-					sms += result?.Sms ?? 0;
-					voice += result?.VoiceCalls ?? 0;
-					if (smsLeft.HasValue) smsLeft -= result?.Sms ?? 0;
-					if (voiceLeft.HasValue) voiceLeft -= result?.VoiceCalls ?? 0;
 					if (sent % CountFlushEvery == 0 && (sms > 0 || voice > 0))
 					{
 						await AddCountsAsync(recall, sms, voice);
@@ -539,13 +560,33 @@ namespace Resgrid.Services
 			};
 		}
 
-		/// <summary>The worker's catch-up: responses of open recalls nobody claimed yet (the start ran out of time or failed).</summary>
+		/// <summary>
+		/// The worker's catch-up: responses of open recalls nobody claimed yet (the start ran out of time or failed) or whose claim went stale.
+		/// Pages by response id, so rows it skips (a department with recall off, a recall still sending in its request) never hide the rows
+		/// behind them.
+		/// </summary>
 		private async Task<int> SendUnsentAsync(DateTime nowUtc, CancellationToken cancellationToken)
 		{
-			var rows = await _responses.GetUnsentAsync(CatchUpBatch, cancellationToken) ?? new List<RecallResponse>();
 			var sent = 0;
 			var enabled = new Dictionary<int, bool>();
-			foreach (var group in rows.Where(r => r != null).GroupBy(r => (r.DepartmentId, r.RecallId)))
+			var after = 0;
+			for (var page = 0; page < CatchUpMaxPages; page++)
+			{
+				var rows = (await _responses.GetUnsentAsync(after, CatchUpBatch, nowUtc, cancellationToken) ?? new List<RecallResponse>()).Where(r => r != null).ToList();
+				if (rows.Count == 0)
+					break;
+				after = rows.Max(r => r.RecallResponseId);
+				sent += await SendUnsentPageAsync(rows, enabled, nowUtc, cancellationToken);
+				if (rows.Count < CatchUpBatch)
+					break;
+			}
+			return sent;
+		}
+
+		private async Task<int> SendUnsentPageAsync(List<RecallResponse> rows, Dictionary<int, bool> enabled, DateTime nowUtc, CancellationToken cancellationToken)
+		{
+			var sent = 0;
+			foreach (var group in rows.GroupBy(r => (r.DepartmentId, r.RecallId)))
 			{
 				cancellationToken.ThrowIfCancellationRequested();
 				try
@@ -618,9 +659,10 @@ namespace Resgrid.Services
 			}
 
 			int? eta = coming && etaMinutes.HasValue ? Math.Clamp(etaMinutes.Value, 0, RecallResponse.MaxEtaMinutes) : (int?)null;
-			await _responses.SetAnswerAsync(response.DepartmentId, response.RecallResponseId, coming ? (int)RecallAnswers.Coming : (int)RecallAnswers.Cant, eta,
+			// The write re-checks that the recall is still open: a close landing after the read above wins.
+			var recorded = await _responses.SetAnswerAsync(response.DepartmentId, response.RecallResponseId, coming ? (int)RecallAnswers.Coming : (int)RecallAnswers.Cant, eta,
 				(int)channel, now, CancellationToken.None);
-			result.Outcome = RecallResponseOutcomes.Recorded;
+			result.Outcome = recorded ? RecallResponseOutcomes.Recorded : RecallResponseOutcomes.Closed;
 			return result;
 		}
 
@@ -681,24 +723,48 @@ namespace Resgrid.Services
 		private async Task<RecallOutcome> CloseAsync(Recall recall, RecallActor actor, bool standDown, DateTime nowUtc)
 		{
 			var before = JsonConvert.SerializeObject(Snapshot(recall, null, null));
-			if (!await _recalls.TryCloseAsync(recall.DepartmentId, recall.RecallId, actor?.UserId, nowUtc, CancellationToken.None))
+
+			// One transaction: the close and the pending answers turning No answer commit together, so a failure between them never leaves a
+			// closed recall with answers still Pending (a retry would find it already closed and stop).
+			var closed = false;
+			await InTransactionAsync(async () =>
+			{
+				closed = await _recalls.TryCloseAsync(recall.DepartmentId, recall.RecallId, actor?.UserId, nowUtc, CancellationToken.None);
+				if (closed)
+					await _responses.MarkNoAnswerAsync(recall.DepartmentId, recall.RecallId, CancellationToken.None);
+			}, CancellationToken.None);
+			if (!closed)
 				return RecallOutcome.Fail(RecallErrors.AlreadyClosed);
 
 			recall.Status = (int)RecallStatuses.Closed;
 			recall.ClosedOn = nowUtc;
 			recall.ClosedByUserId = actor?.UserId;
-			await _responses.MarkNoAnswerAsync(recall.DepartmentId, recall.RecallId, CancellationToken.None);
 			var counts = await _responses.CountByAnswerAsync(recall.DepartmentId, recall.RecallId) ?? new Dictionary<int, int>();
 			var coming = counts.TryGetValue((int)RecallAnswers.Coming, out var c) ? c : 0;
 			var cant = counts.TryGetValue((int)RecallAnswers.Cant, out var n) ? n : 0;
+			var offersSent = await CountSentAsync(recall);
 
 			if (actor != null && !string.IsNullOrWhiteSpace(actor.UserId))
 				Audit(recall.DepartmentId, actor, AuditLogTypes.RecallClosed, before, JsonConvert.SerializeObject(Snapshot(recall, coming, cant)));
-			Publish(recall, VacancyWorkflowChanges.RecallClosed, coming, cant, actor?.UserId, nowUtc);
+			Publish(recall, VacancyWorkflowChanges.RecallClosed, coming, cant, offersSent, actor?.UserId, nowUtc);
 
 			if (standDown && coming > 0)
 				await StandDownAsync(recall);
 			return new RecallOutcome { Recall = recall, Recipients = recall.Recipients };
+		}
+
+		/// <summary>Responses actually sent (claimed for delivery) on the recall, for the RecallClosed payload; 0 when they cannot be read.</summary>
+		private async Task<int> CountSentAsync(Recall recall)
+		{
+			try
+			{
+				return ((await _responses.GetForRecallAsync(recall.DepartmentId, recall.RecallId)) ?? new List<RecallResponse>()).Count(r => r != null && r.SentOn.HasValue);
+			}
+			catch (Exception ex)
+			{
+				Logging.LogException(ex, $"Shifts recall: the sent responses of recall {recall.RecallId} could not be counted.");
+				return 0;
+			}
 		}
 
 		/// <summary>"Stand down" to the members who said they were coming, each in their own language; failures are logged, never thrown.</summary>
@@ -845,7 +911,11 @@ namespace Resgrid.Services
 			CantCount = cant
 		};
 
-		private void Publish(Recall recall, VacancyWorkflowChanges change, int coming, int cant, string actorUserId, DateTime nowUtc)
+		/// <summary>
+		/// RecallStarted / RecallClosed. <paramref name="offersSent"/> is what went out so far (none at the start, published before the first
+		/// page; the responses sent at the close), never the members selected.
+		/// </summary>
+		private void Publish(Recall recall, VacancyWorkflowChanges change, int coming, int cant, int offersSent, string actorUserId, DateTime nowUtc)
 		{
 			try
 			{
@@ -857,7 +927,7 @@ namespace Resgrid.Services
 					GroupId = recall.DepartmentGroupId,
 					RoleId = RecallRules.ParseRoleIds(recall.RoleIds).Cast<int?>().FirstOrDefault(),
 					Mode = ((RecallKinds)recall.Kind).ToString(),
-					OffersSent = recall.Recipients,
+					OffersSent = offersSent,
 					ComingCount = coming,
 					CantCount = cant,
 					ActorUserId = actorUserId,
@@ -884,6 +954,29 @@ namespace Resgrid.Services
 				ServerName = Environment.MachineName,
 				Successful = true
 			});
+		}
+
+		/// <summary>
+		/// Runs <paramref name="work"/> in one transaction (joining one already open, which then commits it): writes that only make sense
+		/// together commit together. The token only covers opening the connection; the writes inside pass their own.
+		/// </summary>
+		private async Task InTransactionAsync(Func<Task> work, CancellationToken cancellationToken)
+		{
+			var owns = _unitOfWork != null && _unitOfWork.Transaction == null;
+			if (_unitOfWork != null)
+				await _unitOfWork.CreateOrGetConnectionAsync(cancellationToken);
+			try
+			{
+				await work();
+				if (owns)
+					_unitOfWork.CommitChanges();
+			}
+			catch
+			{
+				if (owns)
+					_unitOfWork.DiscardChanges();
+				throw;
+			}
 		}
 
 		private async Task InvalidateRosterAsync(int departmentId)

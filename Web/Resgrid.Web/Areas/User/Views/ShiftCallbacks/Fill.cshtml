@@ -1,0 +1,49 @@
+﻿@using Resgrid.Web.Areas.User.Models.ShiftCallbacks
+@model FillView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftCallbacks.ShiftCallbacks> text
+@*
+    Fill a vacancy by hand (SM5): a member and a coded reason. The member is put on the seat through the shift assignment path; a labor rule
+    that needs a reason (or blocks) shows the shared labor rule check page instead.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["FillTitle"];
+    ViewData["CallbacksTitle"] = text["FillTitle"].Value;
+    ViewData["CallbacksSubtitle"] = Model.ShiftName + " · " + Model.Seat + " · " + Model.When;
+    ViewData["CallbacksSection"] = "Index";
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox" id="callbacks-fill">
+        <div class="ibox-title"><h5>@text["FillTitle"]</h5></div>
+        <div class="ibox-content">
+            <p class="text-muted">@text["FillHelp"]</p>
+            <form method="post" asp-controller="ShiftCallbacks" asp-action="Fill" asp-route-area="User" asp-route-id="@Model.Id" id="callbacks-fill-form">
+                @Html.AntiForgeryToken()
+                <div class="form-group">
+                    <label for="callbacks-fill-member">@text["Col.Member"]</label>
+                    <select class="form-control" id="callbacks-fill-member" name="memberUserId" required="required">
+                        <option value="">@text["ChooseMember"]</option>
+                        @foreach (var member in Model.Members)
+                        {
+                            <option value="@member.Value" selected="@member.Selected">@member.Text</option>
+                        }
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="callbacks-fill-reason">@text["Col.Reason"]</label>
+                    <select class="form-control" id="callbacks-fill-reason" name="reason" required="required">
+                        <option value="">@text["ChooseReason"]</option>
+                        @foreach (var reason in Model.Reasons)
+                        {
+                            <option value="@reason.Value">@reason.Text</option>
+                        }
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary" id="callbacks-fill-submit">@text["FillButton"]</button>
+                <a class="btn btn-default" asp-controller="ShiftCallbacks" asp-action="Details" asp-route-area="User" asp-route-id="@Model.Id">@text["Back"]</a>
+            </form>
+        </div>
+    </div>
+</div>

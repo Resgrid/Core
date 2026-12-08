@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.Data.SqlClient;
 using Newtonsoft.Json;
+using Npgsql;
 using Resgrid.Framework;
 using Resgrid.Model;
 using Resgrid.Model.Events;
@@ -152,13 +154,25 @@ namespace Resgrid.Services
 			var all = await GetCoveragesAsync(coverage.DepartmentId);
 			var existing = all.FirstOrDefault(c => c.PersonnelRoleCoverageId == coverage.PersonnelRoleCoverageId && coverage.PersonnelRoleCoverageId > 0)
 			               ?? all.FirstOrDefault(c => c.RoleId == coverage.RoleId && c.CoversRoleId == coverage.CoversRoleId);
+			// An edit that moves a row onto a pair another row already holds is refused (the unique department + role + covered role index).
+			if (existing != null && all.Any(c => c.PersonnelRoleCoverageId != existing.PersonnelRoleCoverageId && c.RoleId == coverage.RoleId &&
+			                                     c.CoversRoleId == coverage.CoversRoleId))
+				return RotationOutcome<PersonnelRoleCoverage>.Fail(RotationErrors.InvalidRule);
 			var before = existing == null ? null : JsonConvert.SerializeObject(existing);
 			var row = existing ?? new PersonnelRoleCoverage { DepartmentId = coverage.DepartmentId, CreatedOn = DateTime.UtcNow, CreatedByUserId = userId };
 			row.RoleId = coverage.RoleId;
 			row.CoversRoleId = coverage.CoversRoleId;
 			row.IsActing = coverage.IsActing;
 			row.PayCode = coverage.IsActing ? payCode : null;
-			row = existing == null ? await _coverages.InsertAsync(row, cancellationToken) : await _coverages.UpdateAsync(row, cancellationToken);
+			try
+			{
+				row = existing == null ? await _coverages.InsertAsync(row, cancellationToken) : await _coverages.UpdateAsync(row, cancellationToken);
+			}
+			catch (Exception ex) when (IsUniqueViolation(ex))
+			{
+				// Another save took the pair between the read and the write (UX_PersonnelRoleCoverages_Dept_Role_Covers).
+				return RotationOutcome<PersonnelRoleCoverage>.Fail(RotationErrors.InvalidRule);
+			}
 			Audit(row.DepartmentId, userId, AuditLogTypes.RoleCoverageChanged, before, JsonConvert.SerializeObject(row));
 			return RotationOutcome<PersonnelRoleCoverage>.Ok(row);
 		}
@@ -199,13 +213,30 @@ namespace Resgrid.Services
 			if (positions.Count == 0)
 				return result;
 
-			var rolesByUser = await _roles.GetAllRolesForUsersInDepartmentAsync(departmentId) ?? new Dictionary<string, List<PersonnelRole>>();
-			var candidates = (schedule.Roster ?? new List<ShiftDayRosterEntry>()).Where(r => r != null && r.IsOnDuty()).Select(r => new SeatCandidate
+			var rolesByUser = RoleIndex(await _roles.GetAllRolesForUsersInDepartmentAsync(departmentId));
+			List<SeatCandidate> candidates;
+			if (atUtc.HasValue && schedule.StartsOnUtc != default && atUtc.Value >= schedule.StartsOnUtc && atUtc.Value < schedule.EndsOnUtc)
 			{
-				UserId = r.UserId,
-				GroupId = r.DepartmentGroupId,
-				RoleIds = Roles(rolesByUser, r.UserId)
-			}).ToList();
+				// A moment of the day: who is on duty then, from the resolved segments (partial days, holdovers and early relief applied, leave
+				// checked at that moment), not the whole-day roster.
+				var moment = DateTime.SpecifyKind(atUtc.Value, DateTimeKind.Utc);
+				var window = await _roster.Value.ResolveAsync(departmentId, moment, moment.AddMinutes(1),
+					new RosterResolveOptions { ShiftId = schedule.Shift.ShiftId, NowUtc = moment });
+				candidates = (window?.Segments ?? new List<RosterSegment>())
+					.Where(s => s != null && s.ShiftDayId == shiftDayId && !string.IsNullOrWhiteSpace(s.UserId) && s.IsOnDuty && s.Covers(moment))
+					.OrderBy(s => s.StartsOnUtc).ThenBy(s => s.GroupId ?? 0)
+					.Select(s => new SeatCandidate { UserId = s.UserId, GroupId = s.GroupId, RoleIds = RolesOf(rolesByUser, s.UserId) })
+					.ToList();
+			}
+			else
+			{
+				candidates = (schedule.Roster ?? new List<ShiftDayRosterEntry>()).Where(r => r != null && r.IsOnDuty()).Select(r => new SeatCandidate
+				{
+					UserId = r.UserId,
+					GroupId = r.DepartmentGroupId,
+					RoleIds = RolesOf(rolesByUser, r.UserId)
+				}).ToList();
+			}
 
 			// The department's roster certification checks (Roster Settings, SM1) bound every seat: Off skips the reads (every member qualifies),
 			// Block makes every seat Block whatever the position says, Warn leaves each position's own mode.
@@ -268,12 +299,30 @@ namespace Resgrid.Services
 			}
 		}
 
-		private static List<int> Roles(Dictionary<string, List<PersonnelRole>> rolesByUser, string userId)
+		/// <summary>Each member's role ids, keyed case-insensitively; the first of two keys that differ only in case wins.</summary>
+		public static Dictionary<string, List<int>> RoleIndex(Dictionary<string, List<PersonnelRole>> rolesByUser)
 		{
-			foreach (var pair in rolesByUser)
-				if (string.Equals(pair.Key, userId, StringComparison.OrdinalIgnoreCase))
-					return (pair.Value ?? new List<PersonnelRole>()).Where(r => r != null).Select(r => r.PersonnelRoleId).Distinct().ToList();
-			return new List<int>();
+			var index = new Dictionary<string, List<int>>(StringComparer.OrdinalIgnoreCase);
+			foreach (var pair in rolesByUser ?? new Dictionary<string, List<PersonnelRole>>())
+				if (pair.Key != null)
+					index.TryAdd(pair.Key, (pair.Value ?? new List<PersonnelRole>()).Where(r => r != null).Select(r => r.PersonnelRoleId).Distinct().ToList());
+			return index;
+		}
+
+		private static List<int> RolesOf(Dictionary<string, List<int>> index, string userId) =>
+			userId != null && index.TryGetValue(userId, out var ids) ? ids.ToList() : new List<int>();
+
+		private static bool IsUniqueViolation(Exception ex)
+		{
+			for (var current = ex; current != null; current = current.InnerException)
+			{
+				if (current is PostgresException postgres)
+					return postgres.SqlState == "23505";
+				if (current is SqlException sql)
+					return sql.Number == 2601 || sql.Number == 2627;
+			}
+
+			return false;
 		}
 
 		private static bool Outside(int? minute) => minute.HasValue && (minute < 0 || minute > 1439);

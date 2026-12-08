@@ -32,7 +32,10 @@ namespace Resgrid.Web.Services.Models.v4.Shifts
 		public List<RosterSegmentResultData> Segments { get; set; } = new List<RosterSegmentResultData>();
 	}
 
-	/// <summary>One member on (or listed for) one window</summary>
+	/// <summary>
+	/// One member on (or listed for) one window. A member can have more than one segment for the same shift day: a partial window, a
+	/// holdover after its end or an early relief before its start each come back as their own segment.
+	/// </summary>
 	public class RosterSegmentResultData
 	{
 		/// <summary>Member user id</summary>
@@ -71,7 +74,10 @@ namespace Resgrid.Web.Services.Models.v4.Shifts
 		/// <summary>Elapsed hours between the instants (daylight-saving correct)</summary>
 		public decimal Hours { get; set; }
 
-		/// <summary>0 Standing, 1 Signup, 2 Supervisor assigned, 3 Trade, 4 Static crew</summary>
+		/// <summary>
+		/// 0 Standing, 1 Signup, 2 Supervisor assigned, 3 Trade, 4 Static crew, 5 Dispatcher, 6 Callback, 7 Holdover (after the shift day's
+		/// end), 8 Early relief (before the shift day's start), 9 Partial (part of the shift day)
+		/// </summary>
 		public int Source { get; set; }
 
 		/// <summary>0 Confirmed, 1 Waiting for approval</summary>
@@ -80,7 +86,10 @@ namespace Resgrid.Web.Services.Models.v4.Shifts
 		/// <summary>Confirmed and not on leave</summary>
 		public bool OnDuty { get; set; }
 
-		/// <summary>On off-duty leave when the window starts (or now, for a running window); shown as Off, never the leave type</summary>
+		/// <summary>
+		/// On off-duty leave for the window; shown as Off, never the leave type. A window that has not started is on leave when off-duty
+		/// leave covers any part of it; a running window when leave covers its start or now; an ended window when leave covered its start.
+		/// </summary>
 		public bool OnLeave { get; set; }
 
 		/// <summary>The member is hidden in the department (shift supervisors only; false for everyone else)</summary>

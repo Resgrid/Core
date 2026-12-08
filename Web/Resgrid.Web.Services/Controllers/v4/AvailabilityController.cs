@@ -137,7 +137,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 				return BadRequest("A body is required.");
 			var outcome = IsSelf(input.UserId)
 				? await _availability.DeleteMyAvailabilityAsync(DepartmentId, input.MemberAvailabilityId, UserId, cancellationToken)
-				: await _availability.DeleteMemberAvailabilityAsync(DepartmentId, input.MemberAvailabilityId, UserId, cancellationToken);
+				: await _availability.DeleteMemberAvailabilityAsync(DepartmentId, input.MemberAvailabilityId, UserId, input.UserId.Trim(), cancellationToken);
 			return ActionReply(outcome.Error, outcome.Succeeded ? input.MemberAvailabilityId : (int?)null);
 		}
 
@@ -362,24 +362,29 @@ namespace Resgrid.Web.Services.Controllers.v4
 		public static string Code<T>(T value) where T : struct, Enum =>
 			Regex.Replace(value.ToString(), "(?<!^)([A-Z])", "_$1").ToLowerInvariant();
 
-		/// <summary>The team view's range: from (default today) to (default from + 13 days); unreadable text is refused.</summary>
+		/// <summary>
+		/// The team view's range: from (default today) to (default from + 13 days, at most the last representable date); unreadable text is
+		/// refused. Both are read before the default is worked out, so a late from cannot overflow it; a range the service cannot read (one
+		/// ending on 9999-12-31) is refused there as invalid_range.
+		/// </summary>
 		public static bool TryRange(string from, string to, DateTime today, out DateTime start, out DateTime end)
 		{
 			start = today.Date;
-			end = start.AddDays(TeamDefaultDays - 1);
+			end = start;
+			DateTime? last = null;
 			if (!String.IsNullOrWhiteSpace(from))
 			{
 				if (!TryDate(from, out var f))
 					return false;
 				start = f.Date;
-				end = start.AddDays(TeamDefaultDays - 1);
 			}
 			if (!String.IsNullOrWhiteSpace(to))
 			{
 				if (!TryDate(to, out var t))
 					return false;
-				end = t.Date;
+				last = t.Date;
 			}
+			end = last ?? (start <= DateTime.MaxValue.Date.AddDays(-(TeamDefaultDays - 1)) ? start.AddDays(TeamDefaultDays - 1) : DateTime.MaxValue.Date);
 			return true;
 		}
 

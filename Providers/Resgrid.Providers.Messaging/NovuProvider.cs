@@ -1084,6 +1084,12 @@ namespace Resgrid.Providers.Messaging
 			return await SendNotification(title, body, $"{depCode}_User_{userId}", eventCode, type, false, 0, null, ChatConfig.NovuNotificationUserWorkflowId, GetSoundFileNameFromType(type));
 		}
 
+		public async Task<bool> SendUserCriticalNotification(string title, string body, string userId, string depCode, string eventCode, string type)
+		{
+			return await SendNotification(title, body, $"{depCode}_User_{userId}", eventCode, type, false, 0, null, ChatConfig.NovuDispatchUserWorkflowId,
+				GetSoundFileNameFromType(type), "calls");
+		}
+
 		public async Task<bool> SendICUserNotification(string title, string body, string userId, string depCode, string eventCode, string type)
 		{
 			return await SendNotification(title, body, $"{depCode}_IC_User_{userId}", eventCode, type, false, 0, null, ChatConfig.NovuNotificationUserWorkflowId, GetSoundFileNameFromType(type));
@@ -1311,6 +1317,8 @@ namespace Resgrid.Providers.Messaging
 			string channel = "calls";
 			if (IsTimeOffEventCode(eventCode)) // Shifts time off (before "t", which is a 1 on 1 chat)
 				channel = "notifications";
+			else if (IsShiftOutreachEventCode(eventCode)) // Shifts SM5 offers and recall answers; an emergency recall passes "calls" itself
+				channel = "notifications";
 			else if (eventCode.ToLower().StartsWith("m")) // message
 				channel = "messages";
 			else if (eventCode.ToLower().StartsWith("c")) //call
@@ -1324,6 +1332,10 @@ namespace Resgrid.Providers.Messaging
 
 			return channel;
 		}
+
+		/// <summary>Shifts SM5 vacancy offers ("VO:{token}") and recall or poll answers ("RC:{token}"; not "RCA:", a recurring-call alert).</summary>
+		private static bool IsShiftOutreachEventCode(string eventCode) =>
+			eventCode != null && (eventCode.StartsWith("vo:", StringComparison.OrdinalIgnoreCase) || eventCode.StartsWith("rc:", StringComparison.OrdinalIgnoreCase));
 
 		private static bool IsTimeOffEventCode(string eventCode) =>
 			eventCode != null && eventCode.StartsWith("to:", StringComparison.OrdinalIgnoreCase);

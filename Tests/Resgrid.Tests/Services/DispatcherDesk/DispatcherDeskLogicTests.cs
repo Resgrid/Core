@@ -53,6 +53,36 @@ namespace Resgrid.Tests.Services.DispatcherDesk
 		}
 
 		[Test]
+		public void A_day_with_stored_instants_keeps_the_window_it_runs_with_after_the_shift_times_change()
+		{
+			// The shift now reads 9:00 AM-5:00 PM, but day 19 had started at 07:00-19:00 EST when it was edited (SF-18): its stored pair wins.
+			var started = Day(100, 19, "9:00 AM", "5:00 PM");
+			started.StartsOnUtc = new DateTime(2026, 11, 19, 12, 0, 0);
+			started.EndsOnUtc = new DateTime(2026, 11, 20, 0, 0, 0);
+			// Day 20 has no stored pair (a row written before SM1): the shift's current times.
+			var legacy = Day(101, 20, "9:00 AM", "5:00 PM");
+
+			var windows = DispatcherDutyCalculator.Build(new[] { started, legacy }, new[] { Row("ann", null) }, Eastern);
+
+			windows.Single(x => x.ShiftDayId == 100).StartUtc.Should().Be(new DateTime(2026, 11, 19, 12, 0, 0, DateTimeKind.Utc));
+			windows.Single(x => x.ShiftDayId == 100).EndUtc.Should().Be(new DateTime(2026, 11, 20, 0, 0, 0, DateTimeKind.Utc));
+			windows.Single(x => x.ShiftDayId == 100).EndUtc.Kind.Should().Be(DateTimeKind.Utc);
+			windows.Single(x => x.ShiftDayId == 101).StartUtc.Should().Be(new DateTime(2026, 11, 20, 14, 0, 0, DateTimeKind.Utc));
+			windows.Single(x => x.ShiftDayId == 101).EndUtc.Should().Be(new DateTime(2026, 11, 20, 22, 0, 0, DateTimeKind.Utc));
+		}
+
+		[Test]
+		public void An_invalid_stored_pair_falls_back_to_the_shift_times()
+		{
+			var day = Day(100, 19);
+			day.StartsOnUtc = new DateTime(2026, 11, 20, 0, 0, 0);
+			day.EndsOnUtc = new DateTime(2026, 11, 19, 12, 0, 0);
+
+			DispatcherDutyCalculator.DayUtcWindow(day, Eastern).Should()
+				.Be((new DateTime(2026, 11, 19, 12, 0, 0, DateTimeKind.Utc), new DateTime(2026, 11, 20, 0, 0, 0, DateTimeKind.Utc)));
+		}
+
+		[Test]
 		public void A_denied_day_row_keeps_a_standing_dispatcher_off_that_day_only()
 		{
 			var windows = DispatcherDutyCalculator.Build(new[] { Day(100, 19), Day(101, 20) },

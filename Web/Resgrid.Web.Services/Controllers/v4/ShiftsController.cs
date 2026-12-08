@@ -15,6 +15,7 @@ using Resgrid.Providers.Claims;
 using Resgrid.Web.Services.Controllers.Version3.Models.Shifts;
 using Resgrid.Web.Services.Helpers;
 using Resgrid.Web.Services.Models.v4.Shifts;
+using LaborRuleApi = Resgrid.Web.Services.Controllers.v4.LaborRulesController;
 using IAuthorizationService = Resgrid.Model.Services.IAuthorizationService;
 
 namespace Resgrid.Web.Services.Controllers.v4
@@ -41,6 +42,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 		private readonly IUnitsService _unitsService;
 		private readonly ICertificationService _certificationService;
 		private readonly IRosterService _rosterService;
+		private readonly ILaborRulesService _laborRulesService;
 
 		public ShiftsController(
 			IShiftsService shiftsService,
@@ -53,9 +55,11 @@ namespace Resgrid.Web.Services.Controllers.v4
 			IDepartmentSettingsService departmentSettingsService,
 			IUnitsService unitsService,
 			ICertificationService certificationService,
-			IRosterService rosterService
+			IRosterService rosterService,
+			ILaborRulesService laborRulesService
 		)
 		{
+			_laborRulesService = laborRulesService;
 			_shiftsService = shiftsService;
 			_departmentsService = departmentsService;
 			_personnelRolesService = personnelRolesService;
@@ -228,9 +232,10 @@ namespace Resgrid.Web.Services.Controllers.v4
 		}
 
 		/// <summary>
-		/// Gets the resolved roster (one segment per member per shift day, and static crews when the department counts them as on duty)
+		/// Gets the resolved roster (each member's segments on each shift day, and static crews when the department counts them as on duty)
 		/// running at some moment between the start of the first day and the end of the last day in the department's zone, with UTC
-		/// instants and the department's time zone id. At most 62 days; default today.
+		/// instants and the department's time zone id. A member can have more than one segment for the same shift day (a partial window, a
+		/// holdover after its end, an early relief before its start). At most 62 days; default today.
 		/// </summary>
 		/// <param name="start">First day, yyyy-MM-dd (department local)</param>
 		/// <param name="end">Last day, yyyy-MM-dd (department local)</param>
@@ -362,6 +367,18 @@ namespace Resgrid.Web.Services.Controllers.v4
 			if (shiftDay == null)
 				return NotFound();
 
+			// Labor rules (Shifts SM4): Warn/Info go ahead with the findings; RequireReason waits for LaborRuleReason; Block refuses.
+			var laborGate = await LaborRuleGateAsync(shiftDay.ShiftDayId, UserId, LaborRulePoints.SignUp, input.LaborRuleReason, cancellationToken);
+			result.LaborRuleFindings = LaborRuleApi.FindingsData(laborGate);
+			if (!laborGate.Proceeds)
+			{
+				result.RequiresReason = laborGate.Outcome == LaborRuleGateOutcomes.ReasonRequired;
+				result.ErrorCode = LaborRuleErrorCode(laborGate);
+				result.Status = ResponseHelper.Failure;
+				ResponseHelper.PopulateV4ResponseData(result);
+				return result;
+			}
+
 			var signup = await _shiftsService.SignupUserForShiftDayAsync(shiftDay.ShiftDayId, input.GroupId, UserId, cancellationToken);
 
 			if (signup.Success)
@@ -369,6 +386,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 				result.Id = signup.Item.ShiftSignupId.ToString();
 				result.ApprovalPending = signup.Item.ApprovalPending;
 				result.Status = ResponseHelper.Created;
+				await _laborRulesService.CompleteGateAsync(laborGate, UserId, cancellationToken);
 			}
 			else
 			{
@@ -562,11 +580,21 @@ namespace Resgrid.Web.Services.Controllers.v4
 				return OperationResult(ShiftActionErrors.NotAllowed);
 
 			var asApprover = lookups.Authority.IsApprover(shift, trade.GetDepartmentGroupId());
+
+			// Labor rules (Shifts SM4): the taker receives the source day in place of the day they give (a swap checks the requester too).
+			var laborGate = await LaborRuleTradeGateAsync(trade, input.TargetShiftSignupId > 0 ? null : input.AcceptedUserId,
+				input.TargetShiftSignupId > 0 ? input.TargetShiftSignupId : null, input.LaborRuleReason, cancellationToken);
+			if (!laborGate.Proceeds)
+				return LaborRuleRefusal(laborGate);
+
 			var picked = await _shiftsService.PickTradeOfferAsync(input.ShiftSignupTradeId, UserId, asApprover, input.AcceptedUserId, input.TargetShiftSignupId, cancellationToken);
 
-			return picked.Success
+			if (picked.Success)
+				await _laborRulesService.CompleteGateAsync(laborGate, UserId, cancellationToken);
+
+			return WithLaborRuleFindings(picked.Success
 				? OperationResult(ShiftActionErrors.None, input.ShiftSignupTradeId.ToString(), picked.Item?.ApprovalPending ?? false, ResponseHelper.Updated)
-				: OperationResult(picked.Error);
+				: OperationResult(picked.Error), picked.Success ? laborGate : null);
 		}
 
 		/// <summary>
@@ -906,11 +934,19 @@ namespace Resgrid.Web.Services.Controllers.v4
 			if (!lookups.Authority.IsApprover(shift, trade.GetDepartmentGroupId()))
 				return OperationResult(ShiftActionErrors.NotAllowed);
 
+			// Approving completes the trade: the labor rules are checked for whoever receives a day (Shifts SM4).
+			var laborGate = input.Approve ? await LaborRuleTradeGateAsync(trade, null, null, input.LaborRuleReason, cancellationToken) : LaborRuleGate.Open;
+			if (!laborGate.Proceeds)
+				return LaborRuleRefusal(laborGate);
+
 			var reviewed = await _shiftsService.ReviewTradeAsync(input.ShiftSignupTradeId, input.Approve, UserId, input.Note, cancellationToken);
 
-			return reviewed.Success
+			if (reviewed.Success)
+				await _laborRulesService.CompleteGateAsync(laborGate, UserId, cancellationToken);
+
+			return WithLaborRuleFindings(reviewed.Success
 				? OperationResult(ShiftActionErrors.None, input.ShiftSignupTradeId.ToString(), status: ResponseHelper.Updated)
-				: OperationResult(reviewed.Error);
+				: OperationResult(reviewed.Error), reviewed.Success ? laborGate : null);
 		}
 
 		/// <summary>
@@ -972,11 +1008,18 @@ namespace Resgrid.Web.Services.Controllers.v4
 			if (!scope.CanManageShiftGroup(shift, input.GroupId > 0 ? input.GroupId : (int?)null))
 				return OperationResult(ShiftActionErrors.NotAllowed);
 
+			var laborGate = await LaborRuleGateAsync(input.ShiftDayId, input.UserId, LaborRulePoints.Assign, input.LaborRuleReason, cancellationToken);
+			if (!laborGate.Proceeds)
+				return LaborRuleRefusal(laborGate);
+
 			var assigned = await _shiftsService.AssignUserToShiftDayAsync(input.ShiftDayId, input.UserId, input.GroupId, UserId, cancellationToken);
 
-			return assigned.Success
+			if (assigned.Success)
+				await _laborRulesService.CompleteGateAsync(laborGate, UserId, cancellationToken);
+
+			return WithLaborRuleFindings(assigned.Success
 				? OperationResult(ShiftActionErrors.None, assigned.Item.ShiftSignupId.ToString(), status: ResponseHelper.Created)
-				: OperationResult(assigned.Error);
+				: OperationResult(assigned.Error), assigned.Success ? laborGate : null);
 		}
 
 		/// <summary>
@@ -1699,6 +1742,11 @@ namespace Resgrid.Web.Services.Controllers.v4
 			if (endDate < startDate)
 				return false;
 
+			// Callers turn the last day into its exclusive successor and the roster looks back and ahead a few days from the range: a date
+			// at either end of the calendar has no room for that (9999-12-31 has no next day).
+			if (startDate < DateTime.MinValue.AddYears(1) || endDate > DateTime.MaxValue.Date.AddYears(-1))
+				return false;
+
 			return (endDate - startDate).TotalDays <= MaxRangeDays;
 		}
 
@@ -1712,6 +1760,48 @@ namespace Resgrid.Web.Services.Controllers.v4
 			}
 
 			return false;
+		}
+
+		/// <summary>The labor rule gate for <paramref name="memberUserId"/> working <paramref name="shiftDayId"/> (open when labor rules are off).</summary>
+		private async Task<LaborRuleGate> LaborRuleGateAsync(int shiftDayId, string memberUserId, LaborRulePoints point, string reason, CancellationToken cancellationToken)
+		{
+			var input = await _laborRulesService.BuildShiftDayInputAsync(DepartmentId, shiftDayId, memberUserId, point, cancellationToken);
+			return input == null ? LaborRuleGate.Open : await _laborRulesService.GateAsync(new[] { input }, UserId, reason, cancellationToken) ?? LaborRuleGate.Open;
+		}
+
+		/// <summary>The labor rule gate of completing <paramref name="trade"/>: whoever receives a day, in place of the day they give.</summary>
+		private async Task<LaborRuleGate> LaborRuleTradeGateAsync(ShiftSignupTrade trade, string takerUserId, int? targetShiftSignupId, string reason, CancellationToken cancellationToken)
+		{
+			var inputs = await _laborRulesService.BuildTradeInputsAsync(trade, takerUserId, targetShiftSignupId, cancellationToken);
+			return inputs == null || inputs.Count == 0 ? LaborRuleGate.Open : await _laborRulesService.GateAsync(inputs, UserId, reason, cancellationToken) ?? LaborRuleGate.Open;
+		}
+
+		/// <summary>requires_reason (send LaborRuleReason) or labor_rule_blocked.</summary>
+		public static string LaborRuleErrorCode(LaborRuleGate gate) =>
+			gate?.Outcome == LaborRuleGateOutcomes.Blocked ? "labor_rule_blocked" : gate?.Outcome == LaborRuleGateOutcomes.ReasonRequired ? "requires_reason" : "";
+
+		private ActionResult<ShiftOperationResult> LaborRuleRefusal(LaborRuleGate gate)
+		{
+			var result = new ShiftOperationResult
+			{
+				Id = "",
+				ErrorCode = LaborRuleErrorCode(gate),
+				RequiresReason = gate.Outcome == LaborRuleGateOutcomes.ReasonRequired,
+				LaborRuleFindings = LaborRuleApi.FindingsData(gate),
+				Status = ResponseHelper.Failure
+			};
+
+			ResponseHelper.PopulateV4ResponseData(result);
+
+			return result;
+		}
+
+		/// <summary>Adds the findings of a gate that went ahead (Warn/Info, or overridden) to the reply.</summary>
+		private static ActionResult<ShiftOperationResult> WithLaborRuleFindings(ActionResult<ShiftOperationResult> reply, LaborRuleGate gate)
+		{
+			if (gate != null && gate.HasFindings && reply?.Value != null)
+				reply.Value.LaborRuleFindings = LaborRuleApi.FindingsData(gate);
+			return reply;
 		}
 
 		private ActionResult<ShiftOperationResult> OperationResult(ShiftActionErrors error, string id = "", bool approvalPending = false, string status = null)

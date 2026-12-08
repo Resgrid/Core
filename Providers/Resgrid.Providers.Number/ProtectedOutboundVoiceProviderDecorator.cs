@@ -58,6 +58,13 @@ namespace Resgrid.Providers.NumberProvider
 		public Task<bool> SendCommunicationTestCallAsync(string phoneNumber, string responseToken)
 			=> _inner.SendCommunicationTestCallAsync(phoneNumber, responseToken);
 
+		// Shifts SM5 outreach calls carry only a token; the spoken text is built by the Twilio endpoint from ids and names, no call data.
+		public Task<bool> SendShiftOfferCallAsync(string phoneNumber, string token)
+			=> _inner.SendShiftOfferCallAsync(phoneNumber, token);
+
+		public Task<bool> SendRecallCallAsync(string phoneNumber, string token)
+			=> _inner.SendRecallCallAsync(phoneNumber, token);
+
 		private static bool HasEnvelopedField(Call call)
 		{
 			// Name, address and type are operational plaintext (2026-10-17); these are the spoken fields that can be sealed.

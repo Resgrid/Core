@@ -11,6 +11,7 @@ using Resgrid.Model.Events;
 using Resgrid.Model.Helpers;
 using Resgrid.Model.Providers;
 using Resgrid.Model.Repositories;
+using Resgrid.Model.Repositories.Queries;
 using Resgrid.Model.Services;
 
 namespace Resgrid.Services
@@ -45,11 +46,13 @@ namespace Resgrid.Services
 		private readonly Lazy<IScheduledTasksService> _scheduledTasks;
 		private readonly Lazy<IAuthorizationService> _authorization;
 		private readonly Lazy<IRosterService> _roster;
+		private readonly IUnitOfWork _unitOfWork;
 
 		public MemberAvailabilityService(IMemberAvailabilitiesRepository windows, IMemberLaborClassesRepository laborClasses,
 			IShiftSegmentAdjustmentsRepository adjustments, IDepartmentsService departments, IDepartmentGroupsService groups, IDepartmentSettingsService settings,
 			IFeatureToggleService flags, ICustomStateService customStates, IDepartmentLockService locks, IEventAggregator events,
-			Lazy<IUserStateService> userStates, Lazy<IScheduledTasksService> scheduledTasks, Lazy<IAuthorizationService> authorization, Lazy<IRosterService> roster)
+			Lazy<IUserStateService> userStates, Lazy<IScheduledTasksService> scheduledTasks, Lazy<IAuthorizationService> authorization, Lazy<IRosterService> roster,
+			IUnitOfWork unitOfWork = null)
 		{
 			_windows = windows;
 			_laborClasses = laborClasses;
@@ -65,6 +68,7 @@ namespace Resgrid.Services
 			_scheduledTasks = scheduledTasks;
 			_authorization = authorization;
 			_roster = roster;
+			_unitOfWork = unitOfWork;
 		}
 
 		#region Flag and access
@@ -219,6 +223,9 @@ namespace Resgrid.Services
 		{
 			if (string.IsNullOrWhiteSpace(userId) || !await IsEnabledAsync(departmentId))
 				return new List<MemberAvailability>();
+			// A removed, disabled or import-dormant member reads nothing, as on every other read (LoadRowsAsync, GetAccessAsync).
+			if (!DepartmentMemberStateHelper.IsCurrentMember(await _departments.GetDepartmentMemberAsync(userId, departmentId, false), departmentId))
+				return new List<MemberAvailability>();
 			return Order(await _windows.GetForUserAsync(departmentId, userId), departmentId);
 		}
 
@@ -326,12 +333,14 @@ namespace Resgrid.Services
 		}
 
 		public Task<AvailabilityOutcome<bool>> DeleteMyAvailabilityAsync(int departmentId, int memberAvailabilityId, string userId, CancellationToken cancellationToken = default) =>
-			DeleteWindowAsync(departmentId, memberAvailabilityId, userId, true, cancellationToken);
+			DeleteWindowAsync(departmentId, memberAvailabilityId, userId, null, true, cancellationToken);
 
-		public Task<AvailabilityOutcome<bool>> DeleteMemberAvailabilityAsync(int departmentId, int memberAvailabilityId, string actorUserId, CancellationToken cancellationToken = default) =>
-			DeleteWindowAsync(departmentId, memberAvailabilityId, actorUserId, false, cancellationToken);
+		public Task<AvailabilityOutcome<bool>> DeleteMemberAvailabilityAsync(int departmentId, int memberAvailabilityId, string actorUserId, string memberUserId,
+			CancellationToken cancellationToken = default) =>
+			DeleteWindowAsync(departmentId, memberAvailabilityId, actorUserId, memberUserId, false, cancellationToken);
 
-		private async Task<AvailabilityOutcome<bool>> DeleteWindowAsync(int departmentId, int memberAvailabilityId, string actorUserId, bool ownOnly, CancellationToken cancellationToken)
+		private async Task<AvailabilityOutcome<bool>> DeleteWindowAsync(int departmentId, int memberAvailabilityId, string actorUserId, string memberUserId, bool ownOnly,
+			CancellationToken cancellationToken)
 		{
 			var access = await GetAccessAsync(departmentId, actorUserId);
 			if (!access.Enabled)
@@ -341,6 +350,9 @@ namespace Resgrid.Services
 
 			var existing = memberAvailabilityId > 0 ? await _windows.GetByIdForDepartmentAsync(departmentId, memberAvailabilityId) : null;
 			if (existing == null || existing.IsDeleted)
+				return AvailabilityOutcome<bool>.Fail(AvailabilityErrors.NotFound);
+			// The window must be the member the request names: an id typed against the wrong member removes nothing.
+			if (!string.IsNullOrWhiteSpace(memberUserId) && !Same(existing.UserId, memberUserId.Trim()))
 				return AvailabilityOutcome<bool>.Fail(AvailabilityErrors.NotFound);
 			var self = Same(existing.UserId, actorUserId);
 			if (ownOnly && !self)
@@ -395,7 +407,8 @@ namespace Resgrid.Services
 				return AvailabilityOutcome<List<AvailabilityTeamDay>>.Fail(AvailabilityErrors.Disabled);
 			if (!access.CanSupervise)
 				return AvailabilityOutcome<List<AvailabilityTeamDay>>.Fail(AvailabilityErrors.NotAllowed);
-			if (toLocal.Date < fromLocal.Date || (toLocal.Date - fromLocal.Date).TotalDays + 1 > AvailabilityRules.MaxTeamDays)
+			// The read runs to the midnight after the last day, so the last day must have one (9999-12-31 has none).
+			if (toLocal.Date < fromLocal.Date || (toLocal.Date - fromLocal.Date).TotalDays + 1 > AvailabilityRules.MaxTeamDays || toLocal.Date >= DateTime.MaxValue.Date)
 				return AvailabilityOutcome<List<AvailabilityTeamDay>>.Fail(AvailabilityErrors.InvalidRange);
 
 			var department = await _departments.GetDepartmentByIdAsync(departmentId, false);
@@ -448,7 +461,7 @@ namespace Resgrid.Services
 
 		public async Task<List<MemberLaborClass>> GetLaborClassesAsync(int departmentId, string userId = null)
 		{
-			if (departmentId <= 0)
+			if (departmentId <= 0 || !await IsEnabledAsync(departmentId))
 				return new List<MemberLaborClass>();
 			var rows = string.IsNullOrWhiteSpace(userId) ? await _laborClasses.GetForDepartmentAsync(departmentId) : await _laborClasses.GetForUserAsync(departmentId, userId);
 			return (rows ?? new List<MemberLaborClass>()).Where(c => c != null && c.DepartmentId == departmentId).ToList();
@@ -564,38 +577,63 @@ namespace Resgrid.Services
 
 			var department = await _departments.GetDepartmentByIdAsync(departmentId, false);
 			var now = DateTime.UtcNow;
-			var conversion = StaffingScheduleConversion.Convert(tasks, departmentId, userId, now, department, await ConvertedKindsAsync(departmentId));
+			var conversion = StaffingScheduleConversion.Convert(tasks, departmentId, userId, now, department, await ConvertedKindsAsync(departmentId), StaffingCatchUp());
 			if (conversion.ConvertedTaskIds.Count == 0)
 				return AvailabilityOutcome<List<MemberAvailability>>.Fail(AvailabilityErrors.NothingToConvert);
 
+			// One transaction: the rows and the deactivation of the schedules they replace commit together or not at all. A failure part
+			// way leaves the schedules running and no rows (the request fails; a retry converts them again from the start), never rows beside
+			// a schedule that still runs, a duplicate row on retry, or a success reported while a schedule is still active. Tasks are
+			// deactivated, never deleted.
+			var owns = _unitOfWork != null && _unitOfWork.Transaction == null;
+			if (_unitOfWork != null)
+				await _unitOfWork.CreateOrGetConnectionAsync(cancellationToken);
+
 			var written = new List<MemberAvailability>();
-			foreach (var row in conversion.Rows)
+			try
 			{
-				row.CreatedOn = now;
-				row.CreatedByUserId = actorUserId;
-				var saved = await _windows.InsertAsync(row, cancellationToken);
-				written.Add(saved);
+				foreach (var row in conversion.Rows)
+				{
+					row.CreatedOn = now;
+					row.CreatedByUserId = actorUserId;
+					written.Add(await _windows.InsertAsync(row, cancellationToken));
+				}
+
+				foreach (var taskId in conversion.ConvertedTaskIds)
+					await _scheduledTasks.Value.DisabledScheduledTaskByIdAsync(taskId, cancellationToken);
+
+				if (owns)
+					_unitOfWork.CommitChanges();
+			}
+			catch
+			{
+				if (owns)
+					_unitOfWork.DiscardChanges();
+				throw;
+			}
+
+			// After the commit: a read during the transaction may have cached the schedules as still active.
+			try
+			{
+				_scheduledTasks.Value.InvalidateScheduledTasksCache();
+			}
+			catch (Exception ex)
+			{
+				Logging.LogException(ex, "Shifts availability: the scheduled tasks cache could not be cleared after a conversion.");
+			}
+
+			foreach (var saved in written)
+			{
 				if (!self)
 					Audit(departmentId, actorUserId, AuditLogTypes.AvailabilitySetBySupervisor, null, JsonConvert.SerializeObject(Snapshot(saved)));
 				PublishChanged(saved, "Added", MemberAvailabilitySources.Converted, actorUserId, now);
 			}
 
-			// The rows are written first: a failure part way leaves a schedule running beside its row (the same level written twice), never
-			// a member with neither. Tasks are deactivated, never deleted.
-			foreach (var taskId in conversion.ConvertedTaskIds)
-			{
-				try
-				{
-					await _scheduledTasks.Value.DisabledScheduledTaskByIdAsync(taskId, cancellationToken);
-				}
-				catch (Exception ex)
-				{
-					Logging.LogException(ex, $"Shifts availability: staffing schedule {taskId} was converted but could not be deactivated.");
-				}
-			}
-
 			return AvailabilityOutcome<List<MemberAvailability>>.Ok(written);
 		}
+
+		/// <summary>The staffing scheduler's catch-up interval (WorkerConfig.ScheduledTaskCatchUpMinutes), which the staffing pass shares.</summary>
+		private static TimeSpan StaffingCatchUp() => TimeSpan.FromMinutes(Math.Max(0, Config.WorkerConfig.ScheduledTaskCatchUpMinutes));
 
 		/// <summary>
 		/// The kind a converted row gets for its staffing level: Unavailable when the level means unavailable (a custom level's meaning, or
@@ -627,7 +665,7 @@ namespace Resgrid.Services
 		public async Task<int> ApplyStaffingLevelsAsync(DateTime nowUtc, CancellationToken cancellationToken = default)
 		{
 			nowUtc = DateTime.SpecifyKind(nowUtc, DateTimeKind.Utc);
-			var catchUp = TimeSpan.FromMinutes(Math.Max(0, Config.WorkerConfig.ScheduledTaskCatchUpMinutes));
+			var catchUp = StaffingCatchUp();
 			var from = nowUtc - catchUp;
 			var to = nowUtc + StaffingLookAhead;
 			var applied = 0;
@@ -644,7 +682,9 @@ namespace Resgrid.Services
 					if (dept == null)
 						continue;
 
-					var occurrences = AvailabilityExpander.Expand(department, dept, from, to).Where(w => w.StartsOnUtc >= from && w.StartsOnUtc <= to).ToList();
+					var rowsById = department.GroupBy(r => r.MemberAvailabilityId).ToDictionary(g => g.Key, g => g.First());
+					var occurrences = AvailabilityExpander.Expand(department, dept, from, to)
+						.Where(w => w.StartsOnUtc >= from && w.StartsOnUtc <= to && !StartsBeforeItApplies(w, rowsById)).ToList();
 					if (occurrences.Count == 0)
 						continue;
 
@@ -660,14 +700,35 @@ namespace Resgrid.Services
 
 					foreach (var due in AvailabilityExpander.DueStaffing(occurrences.Where(o => active.Contains(o.UserId)), nowUtc, StaffingLookAhead, catchUp, last))
 					{
+						// A staffing set since the read above (the member's own change, say) wins as it would have had it been read: the
+						// DueStaffing check is made again on the member's latest staffing right before the write.
+						if (await StaffingSetSinceStartAsync(department.Key, due))
+							continue;
+
+						var state = new UserState
+						{
+							UserId = due.UserId,
+							DepartmentId = department.Key,
+							State = due.StaffingLevel.Value,
+							Timestamp = DateTime.UtcNow,
+							Note = StaffingNote
+						};
 						try
 						{
-							await _userStates.Value.CreateUserState(due.UserId, department.Key, due.StaffingLevel.Value, StaffingNote, cancellationToken, autoGenerated: true);
+							await _userStates.Value.CreateUserStateAsync(state, true, cancellationToken);
 							applied++;
 						}
-						catch (Exception ex) when (!(ex is OperationCanceledException && cancellationToken.IsCancellationRequested))
+						catch (Exception ex)
 						{
-							Logging.LogException(ex, $"Shifts availability: staffing level from availability {due.MemberAvailabilityId} could not be written.");
+							var cancelled = ex is OperationCanceledException && cancellationToken.IsCancellationRequested;
+							// Saved, but its protected-data step or its announcement did not run: both run again now, so the note is
+							// protected and the change announced (still as automatic), rather than leaving it plaintext and unannounced.
+							if (state.UserStateId > 0 && await FinishStaffingAsync(department.Key, state.UserStateId))
+								applied++;
+							else if (!cancelled)
+								Logging.LogException(ex, $"Shifts availability: staffing level from availability {due.MemberAvailabilityId} could not be written.");
+							if (cancelled)
+								throw;
 						}
 					}
 				}
@@ -682,6 +743,48 @@ namespace Resgrid.Services
 			}
 
 			return applied;
+		}
+
+		/// <summary>
+		/// A recurring window with no effective date applies from when it was saved ("from now"): a start before that is not caught up.
+		/// Converted rows keep the catch-up (they continue a Staffing Schedule the scheduler would still have run late), and one-off rows
+		/// and explicit effective dates are taken as written.
+		/// </summary>
+		public static bool StartsBeforeItApplies(AvailabilityWindow occurrence, IDictionary<int, MemberAvailability> rows) =>
+			occurrence != null && rows != null && rows.TryGetValue(occurrence.MemberAvailabilityId, out var row) && row != null && row.DaysOfWeek != 0 &&
+			!row.EffectiveFrom.HasValue && row.Source != (int)MemberAvailabilitySources.Converted && row.CreatedOn > DateTime.MinValue &&
+			occurrence.StartsOnUtc < DateTime.SpecifyKind(row.CreatedOn, DateTimeKind.Utc);
+
+		/// <summary>
+		/// The member's latest staffing (read now, in this department) was written at or after the start's look-ahead: the rule
+		/// <see cref="AvailabilityExpander.DueStaffing"/> applies to the pass's read, applied again to what is there now.
+		/// </summary>
+		private async Task<bool> StaffingSetSinceStartAsync(int departmentId, AvailabilityWindow due)
+		{
+			var latest = await _userStates.Value.GetLastUserStateByUserIdAsync(due.UserId);
+			if (latest == null || latest.UserStateId <= 0 || latest.DepartmentId != departmentId)
+				return false;
+			return DateTime.SpecifyKind(latest.Timestamp, DateTimeKind.Utc) >= due.StartsOnUtc - StaffingLookAhead;
+		}
+
+		/// <summary>
+		/// Runs the protected-data step and the announcement again for a staffing this pass saved whose save then failed (the step is
+		/// idempotent; the announcement only goes out while it is still the member's latest). False when the protected write is still
+		/// refused: the staffing stays unannounced, as an unprotected staffing is on the API's resume path.
+		/// </summary>
+		private async Task<bool> FinishStaffingAsync(int departmentId, int userStateId)
+		{
+			try
+			{
+				await _userStates.Value.ProtectUserStateAsync(departmentId, userStateId, CancellationToken.None);
+				await _userStates.Value.AnnounceUserStateAsync(departmentId, userStateId, true);
+				return true;
+			}
+			catch (Exception ex)
+			{
+				Logging.LogException(ex, $"Shifts availability: staffing {userStateId} was saved but could not be protected and announced.");
+				return false;
+			}
 		}
 
 		#endregion Staffing schedules
@@ -724,6 +827,9 @@ namespace Resgrid.Services
 			day.Adjustments = (await _adjustments.GetForShiftDaysAsync(departmentId, new[] { shiftDayId }) ?? new List<ShiftSegmentAdjustment>())
 				.Where(a => a != null && !a.IsDeleted && a.DepartmentId == departmentId && a.ShiftDayId == shiftDayId)
 				.OrderBy(a => a.StartsOnUtc).ThenBy(a => a.ShiftSegmentAdjustmentId).ToList();
+			foreach (var adjustment in day.Adjustments)
+				if (scope.CanManageShiftGroup(schedule.Shift, AdjustmentGroup(schedule, adjustment)))
+					day.DeletableAdjustmentIds.Add(adjustment.ShiftSegmentAdjustmentId);
 			return AvailabilityOutcome<SegmentDay>.Ok(day);
 		}
 
@@ -748,15 +854,15 @@ namespace Resgrid.Services
 			var slots = (schedule.Roster ?? new List<ShiftDayRosterEntry>()).Where(e => e != null && Same(e.UserId, adjustment.UserId)).ToList();
 			if (slots.Count == 0)
 				return AvailabilityOutcome<ShiftSegmentAdjustment>.Fail(AvailabilityErrors.NotOnShiftDay);
-			var slot = (adjustment.DepartmentGroupId.HasValue ? slots.FirstOrDefault(s => s.DepartmentGroupId == adjustment.DepartmentGroupId) : null) ?? slots[0];
-			var shiftGroups = new HashSet<int>((schedule.Shift.Groups ?? new List<ShiftGroup>()).Where(g => g != null).Select(g => g.DepartmentGroupId));
-			if (adjustment.DepartmentGroupId.HasValue && slot.DepartmentGroupId != adjustment.DepartmentGroupId && !shiftGroups.Contains(adjustment.DepartmentGroupId.Value))
-				return AvailabilityOutcome<ShiftSegmentAdjustment>.Fail(AvailabilityErrors.NotAllowed);
+			// The roster slot the adjustment is for (the one RosterResolver.ApplyAdjustments applies it to): the slot of the group it names,
+			// which the member must have on the day, else the member's first slot.
+			var slot = adjustment.DepartmentGroupId.HasValue ? slots.FirstOrDefault(s => s.DepartmentGroupId == adjustment.DepartmentGroupId) : slots[0];
+			if (slot == null)
+				return AvailabilityOutcome<ShiftSegmentAdjustment>.Fail(AvailabilityErrors.NotOnShiftDay);
 
-			// The check the day's add and remove use (ShiftManagementScope): the slot's group, and the group named when it is another one.
+			// The check the day's add and remove use (ShiftManagementScope), for the slot's group.
 			var scope = await ScopeAsync(departmentId, actorUserId);
-			if (!scope.CanManageShiftGroup(schedule.Shift, slot.DepartmentGroupId) ||
-			    (adjustment.DepartmentGroupId.HasValue && !scope.CanManageShiftGroup(schedule.Shift, adjustment.DepartmentGroupId)))
+			if (!scope.CanManageShiftGroup(schedule.Shift, slot.DepartmentGroupId))
 				return AvailabilityOutcome<ShiftSegmentAdjustment>.Fail(AvailabilityErrors.NotAllowed);
 
 			AvailabilityRules.AnchorSegment(adjustment, schedule.StartsOnUtc, schedule.EndsOnUtc);
@@ -766,10 +872,13 @@ namespace Resgrid.Services
 
 			var live = (await _adjustments.GetForShiftDaysAsync(departmentId, new[] { adjustment.ShiftDayId }) ?? new List<ShiftSegmentAdjustment>())
 				.Where(a => a != null && !a.IsDeleted && a.DepartmentId == departmentId && a.ShiftDayId == adjustment.ShiftDayId).ToList();
+			// Without an id, the member's adjustment of that kind for the same slot is changed (another slot's is its own row). With one, the
+			// stored adjustment must be the member's and in a slot the caller manages too: one they cannot see as theirs to change is NotFound.
 			var existing = adjustment.ShiftSegmentAdjustmentId > 0
 				? live.FirstOrDefault(a => a.ShiftSegmentAdjustmentId == adjustment.ShiftSegmentAdjustmentId)
-				: live.FirstOrDefault(a => Same(a.UserId, adjustment.UserId) && a.Kind == adjustment.Kind);
-			if (adjustment.ShiftSegmentAdjustmentId > 0 && (existing == null || !Same(existing.UserId, adjustment.UserId)))
+				: live.FirstOrDefault(a => Same(a.UserId, adjustment.UserId) && a.Kind == adjustment.Kind && AdjustmentGroup(schedule, a) == slot.DepartmentGroupId);
+			if (adjustment.ShiftSegmentAdjustmentId > 0 &&
+			    (existing == null || !Same(existing.UserId, adjustment.UserId) || !scope.CanManageShiftGroup(schedule.Shift, AdjustmentGroup(schedule, existing))))
 				return AvailabilityOutcome<ShiftSegmentAdjustment>.Fail(AvailabilityErrors.NotFound);
 
 			var now = DateTime.UtcNow;
@@ -824,10 +933,7 @@ namespace Resgrid.Services
 			var schedule = await _roster.Value.GetScheduleForDayAsync(existing.ShiftDayId);
 			bool allowed;
 			if (schedule?.Shift != null && schedule.Shift.DepartmentId == departmentId)
-			{
-				var slotGroup = (schedule.Roster ?? new List<ShiftDayRosterEntry>()).FirstOrDefault(e => e != null && Same(e.UserId, existing.UserId))?.DepartmentGroupId;
-				allowed = scope.CanManageShiftGroup(schedule.Shift, existing.DepartmentGroupId ?? slotGroup);
-			}
+				allowed = scope.CanManageShiftGroup(schedule.Shift, AdjustmentGroup(schedule, existing));
 			else
 			{
 				allowed = scope.AllGroups; // the day is gone: department-wide supervisors only
@@ -844,6 +950,11 @@ namespace Resgrid.Services
 			await InvalidateRosterAsync(departmentId);
 			return AvailabilityOutcome<bool>.Ok(true);
 		}
+
+		/// <summary>The group an adjustment is checked against: the group it names, else its member's first slot's group on the day.</summary>
+		private static int? AdjustmentGroup(ShiftDaySchedule schedule, ShiftSegmentAdjustment adjustment) =>
+			adjustment.DepartmentGroupId ??
+			(schedule?.Roster ?? new List<ShiftDayRosterEntry>()).FirstOrDefault(e => e != null && Same(e.UserId, adjustment.UserId))?.DepartmentGroupId;
 
 		private async Task<ShiftManagementScope> ScopeAsync(int departmentId, string userId) =>
 			await _authorization.Value.GetShiftManagementScopeAsync(userId, departmentId) ?? ShiftManagementScope.None();

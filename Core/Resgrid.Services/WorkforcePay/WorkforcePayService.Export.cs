@@ -68,8 +68,8 @@ namespace Resgrid.Services
 			var codes = (await SetupAsync(ctx.DepartmentId)).CodesById;
 			var map = Decode<Dictionary<string, string>>(profile.PayCodeMapJson) ?? new Dictionary<string, string>();
 			var map2 = new Dictionary<string, string>(map, StringComparer.OrdinalIgnoreCase);
-			var userIds = data.Cards.Select(c => c.UserId).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
-			var payMembers = (await ListEveryPageAsync<WorkforcePayMember>(ctx.DepartmentId, null)).Where(m => userIds.Contains(m.UserId, StringComparer.OrdinalIgnoreCase)).ToList();
+			var userIds = new HashSet<string>(data.Cards.Select(c => c.UserId), StringComparer.OrdinalIgnoreCase);
+			var payMembers = (await ListEveryPageAsync<WorkforcePayMember>(ctx.DepartmentId, null)).Where(m => userIds.Contains(m.UserId)).ToList();
 			if (!await RevealForWorkloadAsync(ctx.DepartmentId, payMembers)) data.Warnings.Add("employee_ids_withheld");
 			var pays = payMembers.GroupBy(m => m.UserId, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
 			if (profile.IncludeAmounts)
@@ -414,8 +414,12 @@ namespace Resgrid.Services
 					// The grant is dated on the period's start, so the cap reads the highest balance from that date through today (usage since then
 					// does not make room the backdated grant would overflow on an earlier day). A future-dated credit (an opening balance, an
 					// adjustment) is not yet in the bank and takes no part.
-					var earned = AccrualCalculator.Capped(bank, AccrualCalculator.HighestBalanceBetween(ledger.Where(e => Same(e.BankId, bank.Id)), effectiveOn, today), rule.RateHours);
-					if (await Post(AccrualEntryKinds.Accrual, AccrualSourceKinds.Grant, earned, effectiveOn, $"grant:{rule.Id}:{key}")) grants++;
+					// An already-posted grant (most hourly runs) and an uncapped bank (Capped ignores the balance) skip the ledger scan.
+					var sourceRef = $"grant:{rule.Id}:{key}";
+					if (ledger.Any(e => Same(e.BankId, bank.Id) && string.Equals(e.SourceRef, sourceRef, StringComparison.Ordinal))) continue;
+					var peak = bank.MaxBalanceHours.HasValue ? AccrualCalculator.HighestBalanceBetween(ledger.Where(e => Same(e.BankId, bank.Id)), effectiveOn, today) : 0m;
+					var earned = AccrualCalculator.Capped(bank, peak, rule.RateHours);
+					if (await Post(AccrualEntryKinds.Accrual, AccrualSourceKinds.Grant, earned, effectiveOn, sourceRef)) grants++;
 				}
 			}
 			return (grants, expiries);

@@ -42,10 +42,18 @@
 				<li>
 
 				</li>
-				@if (User?.Identity?.IsAuthenticated == true)
+				@* The dashboard needs the Department_View policy's claim: an identity without it (no department membership) gets Sign Out
+				   instead of a link that only brings it back here. *@
+				@if (User?.Identity?.IsAuthenticated == true && User.HasClaim(Resgrid.Providers.Claims.ResgridClaimTypes.Resources.Department, Resgrid.Providers.Claims.ResgridClaimTypes.Actions.View))
 				{
 					<li>
 						<a class="btn btn-primary m-t" asp-controller="Home" asp-action="Dashboard" asp-route-area="User">Dashboard</a>
+					</li>
+				}
+				else if (User?.Identity?.IsAuthenticated == true)
+				{
+					<li>
+						<a class="btn btn-primary m-t" asp-controller="Account" asp-action="LogOff" asp-route-area="">Sign Out</a>
 					</li>
 				}
 				else

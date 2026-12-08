@@ -61,9 +61,12 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return Unauthorized();
 			input ??= new RosterSettingsView();
 
-			if (!Enum.IsDefined(typeof(RosterQualificationModes), input.QualificationMode))
+			// A value that failed to bind (a tampered check box or mode) comes through as its default: never save it.
+			var modeDefined = Enum.IsDefined(typeof(RosterQualificationModes), input.QualificationMode);
+			if (!ModelState.IsValid || !modeDefined)
 			{
-				ModelState.AddModelError(nameof(input.QualificationMode), _localizer["RosterSettingsQualificationInvalid"]);
+				if (!modeDefined)
+					ModelState.AddModelError(nameof(input.QualificationMode), _localizer["RosterSettingsQualificationInvalid"]);
 				FillModes(input);
 				return View(input);
 			}

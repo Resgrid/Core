@@ -1660,6 +1660,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 			Call savedCall;
 			List<CallProtocol> storedProtocols = new List<CallProtocol>();
+			List<CallProtocol> insertedProtocols = new List<CallProtocol>();
 			if (resuming)
 			{
 				savedCall = await _callsService.GetCallByIdAsync(receipt.EntityId.Value);
@@ -1714,6 +1715,10 @@ namespace Resgrid.Web.Services.Controllers.v4
 					if (addedRecords || addedLinks || addedReferences)
 						savedCall = await _callsService.SaveCallAsync(savedCall, cancellationToken);
 
+					// The missing protocols are inserted once, by the save above (its own ADP net envelopes them): they leave the call
+					// now, so the protected re-save below does not carry them through the cascade again.
+					insertedProtocols = TakeSavedProtocols(savedCall);
+
 					await _inboundEmailReceiptsService.CompleteStepAsync(receipt, InboundEmailPendingSteps.DispatchRecords);
 				}
 
@@ -1756,6 +1761,12 @@ namespace Resgrid.Web.Services.Controllers.v4
 					if (storedProtocols.Count > 0)
 						await _callsService.ProtectStoredCallProtocolsAsync(savedCall.DepartmentId, storedProtocols, cancellationToken);
 				}
+
+				// Every save is done: a resumed call goes out with all of its protocols (the stored ones and the ones this request
+				// added), as a first attempt's call does, so the page, the voice prompt and Call Added workflows keep the determinant.
+				// Nothing saves the call after this point.
+				if (resuming)
+					savedCall.Protocols = ResumedProtocols(storedProtocols, insertedProtocols);
 
 				//OutboundEventProvider handler = new OutboundEventProvider.CallAddedTopicHandler();
 				//OutboundEventProvider..Handle(new CallAddedEvent() { DepartmentId = DepartmentId, Call = savedCall });
@@ -2241,6 +2252,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 			Call savedCall;
 			List<CallProtocol> storedProtocols = new List<CallProtocol>();
+			List<CallProtocol> insertedProtocols = new List<CallProtocol>();
 			if (resuming)
 			{
 				savedCall = await _callsService.GetCallByIdAsync(receipt.EntityId.Value);
@@ -2294,6 +2306,10 @@ namespace Resgrid.Web.Services.Controllers.v4
 					if (addedRecords || addedLinks || addedReferences)
 						savedCall = await _callsService.SaveCallAsync(savedCall, cancellationToken);
 
+					// The missing protocols are inserted once, by the save above (its own ADP net envelopes them): they leave the call
+					// now, so the protected re-save below does not carry them through the cascade again.
+					insertedProtocols = TakeSavedProtocols(savedCall);
+
 					await _inboundEmailReceiptsService.CompleteStepAsync(receipt, InboundEmailPendingSteps.DispatchRecords);
 				}
 
@@ -2314,6 +2330,12 @@ namespace Resgrid.Web.Services.Controllers.v4
 					if (storedProtocols.Count > 0)
 						await _callsService.ProtectStoredCallProtocolsAsync(savedCall.DepartmentId, storedProtocols, cancellationToken);
 				}
+
+				// Every save is done: a resumed call goes out with all of its protocols (the stored ones and the ones this request
+				// added), as a first attempt's call does, so the page, the voice prompt and Call Added workflows keep the determinant.
+				// Nothing saves the call after this point.
+				if (resuming)
+					savedCall.Protocols = ResumedProtocols(storedProtocols, insertedProtocols);
 
 				// Call Added still goes out, as on the web form. Checked off BEFORE it is sent: once it has gone, no retry may send it
 				// again, and a step already recorded cannot be. A saved receipt that cannot record it (the store failing) gives the claim
@@ -2406,6 +2428,24 @@ namespace Resgrid.Web.Services.Controllers.v4
 			saved.References = missing;
 			return true;
 		}
+
+		/// <summary>
+		/// The protocols a resumed save just inserted, taken off the call: they are stored now, so a later save of the call does not
+		/// rewrite them through its cascade. <see cref="ResumedProtocols"/> gives the call its whole set back once every save is done.
+		/// </summary>
+		internal static List<CallProtocol> TakeSavedProtocols(Call saved)
+		{
+			var taken = (saved?.Protocols ?? Enumerable.Empty<CallProtocol>()).Where(x => x != null).ToList();
+			if (saved != null)
+				saved.Protocols = new List<CallProtocol>();
+
+			return taken;
+		}
+
+		/// <summary>A resumed call's protocols once every save is done: the stored rows plus the ones the resume inserted.</summary>
+		internal static List<CallProtocol> ResumedProtocols(IEnumerable<CallProtocol> storedProtocols, IEnumerable<CallProtocol> insertedProtocols) =>
+			(storedProtocols ?? Enumerable.Empty<CallProtocol>()).Concat(insertedProtocols ?? Enumerable.Empty<CallProtocol>())
+				.Where(x => x != null).Distinct().ToList();
 
 		/// <summary>
 		/// Adds to <paramref name="saved"/> (its contacts loaded) the contact links and protocols of <paramref name="requested"/> it does

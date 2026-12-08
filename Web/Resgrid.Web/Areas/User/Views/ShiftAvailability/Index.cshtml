@@ -118,8 +118,10 @@
                         <input type="time" class="form-control" id="availability-start" name="StartTime" value="@Model.Input.StartTime" />
                         <label for="availability-end">@text["EndTimeLabel"]</label>
                         <input type="time" class="form-control" id="availability-end" name="EndTime" value="@Model.Input.EndTime" />
+                        <label for="availability-extra-days">@text["ExtraDaysLabel"]</label>
+                        <input type="number" class="form-control" id="availability-extra-days" name="ExtraDays" min="0" max="@Resgrid.Web.Areas.User.Controllers.ShiftAvailabilityController.MaxExtraDays" step="1" value="@Model.Input.ExtraDays" />
                     </div>
-                    <span class="help-block">@text["EndTimeHelp"]</span>
+                    <span class="help-block">@text["EndTimeHelp"] @text["ExtraDaysHelp"]</span>
                     <div class="form-inline">
                         <label for="availability-from">@text["EffectiveFromLabel"]</label>
                         <input type="date" class="form-control" id="availability-from" name="EffectiveFrom" value="@Model.Input.EffectiveFrom" />

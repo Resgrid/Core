@@ -95,7 +95,7 @@
     <value>Add module</value>
   </data>
   <data name="AddonNotice" xml:space="preserve">
-    <value>Authoring courses and assigning them needs the LMS add-on. The Resgrid Academy is free for everyone.</value>
+    <value>Authoring courses and assigning them needs the LMS add-on, which includes no course content: departments build or import their own. The Resgrid Academy is free for everyone.</value>
   </data>
   <data name="AddOwnerButton" xml:space="preserve">
     <value>Add owner</value>
@@ -638,10 +638,10 @@
     <value>You have completed this lesson.</value>
   </data>
   <data name="LibraryIntro" xml:space="preserve">
-    <value>Your department's courses: author, approve, publish, assign and report.</value>
+    <value>The courses your department builds or imports: author, approve, publish, assign and report. The LMS comes with no course content of its own.</value>
   </data>
   <data name="LibraryTitle" xml:space="preserve">
-    <value>Course library</value>
+    <value>Manage Courses</value>
   </data>
   <data name="Lifecycle.AlreadyDecided" xml:space="preserve">
     <value>This step was already decided, or you already approved this round.</value>
@@ -784,6 +784,9 @@
   <data name="NewCourseHeader" xml:space="preserve">
     <value>New course</value>
   </data>
+  <data name="ImportCourseButton" xml:space="preserve">
+    <value>Import a course</value>
+  </data>
   <data name="NewLessonFormat" xml:space="preserve">
     <value>New lesson: {0}</value>
   </data>
@@ -806,7 +809,7 @@
     <value>No question banks yet.</value>
   </data>
   <data name="NoCourses" xml:space="preserve">
-    <value>No courses yet.</value>
+    <value>No courses yet. The LMS includes no course content: create your own, start from a Resgrid template, or import a SCORM, cmi5 or LTI 1.3 course you already have.</value>
   </data>
   <data name="NoneOption" xml:space="preserve">
     <value>None</value>
@@ -1403,10 +1406,10 @@
     <value>Weekly protocol question</value>
   </data>
   <data name="Studio.TabsLabel" xml:space="preserve">
-    <value>Course library sections</value>
+    <value>Course management sections</value>
   </data>
   <data name="Studio.StartersTab" xml:space="preserve">
-    <value>Starter courses</value>
+    <value>Starter templates</value>
   </data>
   <data name="Studio.DraftTab" xml:space="preserve">
     <value>Draft with AI</value>
@@ -1457,7 +1460,7 @@
     <value>Done.</value>
   </data>
   <data name="Studio.StarterCloned" xml:space="preserve">
-    <value>Starter course copied as a draft: {0} lessons and {1} questions. Adapt it, then submit it for approval.</value>
+    <value>Template copied as a draft course: {0} lessons and {1} questions. Fill it with your own procedures and material, then submit it for approval.</value>
   </data>
   <data name="Studio.Drafted" xml:space="preserve">
     <value>Draft course created with {0} modules, {1} lessons and {2} questions. Check every lesson against its cited section, then submit it for approval.</value>
@@ -1514,40 +1517,40 @@
     <value>Drafted with Enhanced AI from {0}; content of the department's own source.</value>
   </data>
   <data name="Studio.StarterAttribution" xml:space="preserve">
-    <value>Based on the Resgrid starter course "{0}" (revision {1}). Resgrid starter content is free for any Resgrid department to use and adapt; it carries no accreditation.</value>
+    <value>Based on the Resgrid starter template "{0}" (revision {1}). Resgrid templates are free for any Resgrid department to use and adapt; they carry no accreditation.</value>
   </data>
   <data name="Studio.StarterBankName" xml:space="preserve">
     <value>{0} — check questions</value>
   </data>
   <data name="Studio.StartersTitle" xml:space="preserve">
-    <value>Starter courses</value>
+    <value>Starter templates</value>
   </data>
   <data name="Studio.StartersIntro" xml:space="preserve">
-    <value>Courses written by Resgrid to start from. Copy one into your department as a draft, adapt it, and publish it through your normal approval.</value>
+    <value>Short templates written by Resgrid to give your own course a head start: an outline, a few brief lessons and check questions. They are not finished training courses and not a course library. Copy one into your department as a draft, fill it with your own procedures and material, and publish it through your normal approval.</value>
   </data>
   <data name="Studio.AuthorNeeded" xml:space="preserve">
-    <value>Copying a starter needs Manage Courses and an active LMS add-on.</value>
+    <value>Copying a template needs Manage Courses and an active LMS add-on.</value>
   </data>
   <data name="Studio.StartersLicence" xml:space="preserve">
-    <value>Starters are Resgrid's own plain-language text: no standard's text and no accreditation. Your copy keeps its attribution.</value>
+    <value>Templates are Resgrid's own plain-language text: no standard's text and no accreditation. Your copy keeps its attribution.</value>
   </data>
   <data name="Studio.StarterFacts" xml:space="preserve">
-    <value>{0} modules · {1} lessons · {2} hours · revision {3}</value>
+    <value>Template: {0} modules · {1} short lessons · {2} check questions · revision {3}</value>
   </data>
   <data name="Studio.LicenceResgridStarter" xml:space="preserve">
-    <value>Resgrid starter licence: free to use and adapt</value>
+    <value>Resgrid template licence: free to use and adapt</value>
   </data>
   <data name="Studio.CloneButton" xml:space="preserve">
     <value>Copy as a draft</value>
   </data>
   <data name="Studio.PartnerHeader" xml:space="preserve">
-    <value>Partner content</value>
+    <value>Courses you already have</value>
   </data>
   <data name="Studio.PartnerIntro" xml:space="preserve">
-    <value>Accredited continuing education stays with the partner who holds the accreditation. Resgrid launches it and records the completion.</value>
+    <value>Resgrid provides no partner or accredited course content. Courses your department already has from another learning system, or licenses directly from a content provider, are imported and played here; any accreditation stays with that provider, and Resgrid records the completion.</value>
   </data>
-  <data name="Studio.PartnerComing" xml:space="preserve">
-    <value>Arrives with standards support (LTI, SCORM and cmi5).</value>
+  <data name="Studio.PartnerSetUp" xml:space="preserve">
+    <value>Set up under Standards</value>
   </data>
   <data name="Studio.Starter.resgrid-onboarding.Title" xml:space="preserve">
     <value>Getting started with Resgrid</value>
@@ -1574,16 +1577,16 @@
     <value>Vehicle inspection, emergency driving, intersections, and backing with a spotter. Pair it with a practical session.</value>
   </data>
   <data name="Studio.Starter.partner-ce-lti.Title" xml:space="preserve">
-    <value>Partner continuing education (LTI 1.3)</value>
+    <value>Courses from your own content provider (LTI 1.3)</value>
   </data>
   <data name="Studio.Starter.partner-ce-lti.Summary" xml:space="preserve">
-    <value>Accredited courses from a content partner, launched from Resgrid with completions reported to the transcript.</value>
+    <value>Continuing-education or e-learning courses your department licenses directly from a provider, registered as an LTI 1.3 tool and launched from a lesson, with the score reported to the transcript.</value>
   </data>
   <data name="Studio.Starter.partner-packages-scorm.Title" xml:space="preserve">
-    <value>Partner course packages (SCORM / cmi5)</value>
+    <value>Course packages you already have (SCORM / cmi5)</value>
   </data>
   <data name="Studio.Starter.partner-packages-scorm.Summary" xml:space="preserve">
-    <value>Packages bought from a partner or exported from another learning system, played in a sandboxed player.</value>
+    <value>Packages exported from another learning system or bought from a provider, uploaded as SCORM 1.2/2004 or cmi5 and played in a sandboxed player.</value>
   </data>
   <data name="Studio.DraftTitle" xml:space="preserve">
     <value>Draft a course with AI</value>
@@ -1751,7 +1754,7 @@
     <value>Citations of {0} drafted lessons</value>
   </data>
   <data name="Studio.OriginStarterHeader" xml:space="preserve">
-    <value>Starter course.</value>
+    <value>Started from a Resgrid template.</value>
   </data>
   <data name="Studio.OriginLicenceFormat" xml:space="preserve">
     <value>Licence: {0}</value>

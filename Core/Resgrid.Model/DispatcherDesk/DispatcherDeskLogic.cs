@@ -20,9 +20,7 @@ namespace Resgrid.Model
 
 			foreach (var day in (days ?? Enumerable.Empty<ShiftDayTimesRow>()).Where(x => x != null))
 			{
-				var (localStart, localEnd) = ShiftTimeWindow.GetWindow(day.Day, day.StartTime, day.EndTime, day.Hours, day.StartMinuteOfDay, day.DurationMinutes);
-				var startUtc = ToUtc(localStart, department);
-				var endUtc = ToUtc(localEnd, department);
+				var (startUtc, endUtc) = DayUtcWindow(day, department);
 
 				var dayRows = rows.Where(x => x.ShiftId == day.ShiftId && x.ShiftDayId == day.ShiftDayId)
 					.GroupBy(x => x.UserId, StringComparer.OrdinalIgnoreCase)
@@ -91,6 +89,22 @@ namespace Resgrid.Model
 				IsPending = pending,
 				ShiftDispatcherId = row.ShiftDispatcherId
 			};
+		}
+
+		/// <summary>
+		/// The day's [start, end) instants: the stored ones when the day has a valid pair (a day already started when the shift's times were
+		/// edited keeps its window, as <c>ShiftTimes.UtcWindow</c> does for the roster), else computed from the shift's current times.
+		/// </summary>
+		public static (DateTime StartUtc, DateTime EndUtc) DayUtcWindow(ShiftDayTimesRow day, Department department)
+		{
+			if (day == null)
+				throw new ArgumentNullException(nameof(day));
+
+			if (day.StartsOnUtc.HasValue && day.EndsOnUtc.HasValue && day.EndsOnUtc.Value > day.StartsOnUtc.Value)
+				return (DateTime.SpecifyKind(day.StartsOnUtc.Value, DateTimeKind.Utc), DateTime.SpecifyKind(day.EndsOnUtc.Value, DateTimeKind.Utc));
+
+			var (localStart, localEnd) = ShiftTimeWindow.GetWindow(day.Day, day.StartTime, day.EndTime, day.Hours, day.StartMinuteOfDay, day.DurationMinutes);
+			return (ToUtc(localStart, department), ToUtc(localEnd, department));
 		}
 
 		public static DateTime ToUtc(DateTime local, Department department)

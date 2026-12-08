@@ -320,7 +320,8 @@ namespace Resgrid.Services
 		/// <summary>
 		/// The chain's pending request for the subject, if a failed submission left one and it is complete (a step row for every approver);
 		/// one the submission stopped part way through is withdrawn, since an approver without a step row is never told it is their turn.
-		/// Null when there is none, it is incomplete, or it cannot be read.
+		/// Null when there is none, it is incomplete, or it cannot be read. A pending request whose completeness cannot be read is withdrawn so
+		/// supervisors can decide; when that withdrawal fails too it is returned (and linked) rather than left active but unlinked.
 		/// </summary>
 		private async Task<ApprovalRequest> RecoveredChainRequestAsync(TimeOffRequest request, string subjectId)
 		{
@@ -329,14 +330,38 @@ namespace Resgrid.Services
 			{
 				var status = await _chains.Value.GetSubjectStatusAsync(request.DepartmentId, SignatureSubjectKinds.TimeOffRequestApproval, subjectId, request.UserId, true);
 				pending = (status?.History ?? new List<ApprovalRequest>()).FirstOrDefault(a => a != null && a.IsPending);
-				if (pending == null || await _chains.Value.HasAllStepsAsync(request.DepartmentId, pending.ApprovalRequestId))
-					return pending;
 			}
 			catch (Exception ex)
 			{
 				Logging.LogException(ex, "Shifts time off: the approval chain could not be read after a failed submission.");
 				return null;
 			}
+			if (pending == null)
+				return null;
+
+			bool complete;
+			try
+			{
+				complete = await _chains.Value.HasAllStepsAsync(request.DepartmentId, pending.ApprovalRequestId);
+			}
+			catch (Exception ex)
+			{
+				// The chain holds a request whose steps cannot be checked. Withdrawn, supervisors decide; if it cannot be withdrawn either it stays
+				// the request's chain (linked), so its decision still applies rather than an active chain request nothing points at.
+				Logging.LogException(ex, "Shifts time off: the recovered approval chain request could not be checked for completeness.");
+				try
+				{
+					await _chains.Value.WithdrawAsync(request.DepartmentId, pending.ApprovalRequestId, request.UserId, true, CancellationToken.None);
+					return null;
+				}
+				catch (Exception withdrawEx)
+				{
+					Logging.LogException(withdrawEx, "Shifts time off: an unchecked approval chain request could not be withdrawn; the request stays linked to it.");
+					return pending;
+				}
+			}
+			if (complete)
+				return pending;
 
 			try { await _chains.Value.WithdrawAsync(request.DepartmentId, pending.ApprovalRequestId, request.UserId, true, CancellationToken.None); }
 			catch (Exception ex) { Logging.LogException(ex, "Shifts time off: an incomplete approval chain request could not be withdrawn."); }

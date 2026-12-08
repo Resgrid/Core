@@ -68,7 +68,8 @@ namespace Resgrid.Model.Lms
 	/// A Resgrid starter course (T5 item 4, §13a.4 point 2 "Resgrid-authored starters (free)"): structure and original Resgrid text only, no
 	/// standard's text and no accreditation claim. Cloned into a department as a draft course the department edits, submits and publishes
 	/// through its normal approval; the clone keeps the attribution (source, licence, revision). A partner entry (<see cref="IsPartnerSlot"/>)
-	/// documents where third-party, CE-bearing content plugs in (LTI 1.3 or SCORM/cmi5, built with the standards work) and has no content.
+	/// documents how a department brings in courses it already has or licenses itself (LTI 1.3 or SCORM/cmi5 under Standards) and has no
+	/// content: Resgrid sells no partner or accredited course content, and the copy for these entries must never suggest it does.
 	/// </summary>
 	public sealed class LmsStarterCourseManifest
 	{

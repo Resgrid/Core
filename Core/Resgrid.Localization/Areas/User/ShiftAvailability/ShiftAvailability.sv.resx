@@ -218,6 +218,14 @@
     <value>Ett slut vid eller före starttiden är nästa dag.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="ExtraDaysLabel" xml:space="preserve">
+    <value>Extra dagar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExtraDaysHelp" xml:space="preserve">
+    <value>Extra dagar: de hela dagar som fönstret pågår efter sluttiden (en hel vecka: samma start och slut, plus 6 dagar).</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="EffectiveFromLabel" xml:space="preserve">
     <value>Gäller från</value>
     <comment>machine-translated</comment>

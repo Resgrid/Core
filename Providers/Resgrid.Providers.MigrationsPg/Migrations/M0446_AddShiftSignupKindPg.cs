@@ -21,7 +21,9 @@ BEGIN
 			(ss.assignedbyuserid IS NOT NULL AND ss.reviewedon IS NOT NULL AND lower(ss.assignedbyuserid::text) = lower(ss.reviewedbyuserid::text)
 				AND ss.signuptimestamp = ss.reviewedon)
 			OR EXISTS (SELECT 1 FROM shiftpersons sp WHERE sp.shiftid = ss.shiftid AND lower(sp.userid::text) = lower(ss.userid::text)
-				AND ((sp.groupid IS NULL AND ss.departmentgroupid IS NULL) OR sp.groupid = ss.departmentgroupid)));
+				AND ((sp.groupid IS NULL AND ss.departmentgroupid IS NULL) OR sp.groupid = ss.departmentgroupid))
+			OR (ss.reviewedon IS NOT NULL AND EXISTS (SELECT 1 FROM shifts s WHERE s.shiftid = ss.shiftid
+				AND (s.requireapproval IS NULL OR s.requireapproval = false))));
 
 		UPDATE shiftsignups SET kind = 2
 		WHERE denied = false AND kind = 0 AND assignedbyuserid IS NOT NULL AND lower(assignedbyuserid::text) <> lower(userid::text);

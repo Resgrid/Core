@@ -73,9 +73,16 @@ namespace Resgrid.Model.Rotations
 			return future.Where(d => !expected.Contains(d)).ToList();
 		}
 
-		/// <summary>The horizon a binding generates to from today.</summary>
+		/// <summary>
+		/// The horizon a binding generates to from today. Zero or less is the default horizon, as saving a binding stores it, so a preview
+		/// and the save of the same input plan the same days.
+		/// </summary>
 		public static DateTime Horizon(ShiftRotation binding, DateTime todayLocal) =>
-			todayLocal.Date.AddDays(Math.Max(1, Math.Min(ShiftRotation.MaxDaysAhead, binding?.GenerateDaysAhead ?? ShiftRotation.DefaultDaysAhead)));
+			todayLocal.Date.AddDays(Math.Min(ShiftRotation.MaxDaysAhead, DaysAhead(binding)));
+
+		/// <summary>The binding's horizon in days: <see cref="ShiftRotation.DefaultDaysAhead"/> when unset (zero or less).</summary>
+		public static int DaysAhead(ShiftRotation binding) =>
+			binding == null || binding.GenerateDaysAhead <= 0 ? ShiftRotation.DefaultDaysAhead : binding.GenerateDaysAhead;
 
 		private static Dictionary<DateTime, ShiftDayException> Exceptions(IEnumerable<ShiftDayException> exceptions)
 		{

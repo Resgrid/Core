@@ -8746,11 +8746,11 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeaturePurpose.addon-lms" xml:space="preserve">
-    <value>Das Lernmanagement-Add-on in Paketen zu 25 Mitgliedern: Kurse, formelle Ausbildungsberichte und überprüfbare Zertifikate. Verfügbar, sobald Resgrid es für Ihre Abteilung freischaltet.</value>
+    <value>Das Lernmanagement-Add-on, gekauft in Paketen zu 25 Mitgliedern: Werkzeuge zum Erstellen oder Importieren von Kursen, formelle Ausbildungsberichte und überprüfbare Zertifikate. Es enthält keine Kursinhalte; Abteilungen schreiben eigene Kurse oder importieren vorhandene. Verfügbar, sobald Resgrid es für Ihre Abteilung freischaltet.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureValue.addon-lms" xml:space="preserve">
-    <value>Ergänzt den kostenlosen Ausbildungsnachweis um Kurse, formelle Berichte und überprüfbare Zertifikate für die freigeschalteten Mitglieder.</value>
+    <value>Ergänzt den kostenlosen Bildungsnachweis um die eigenen Kurse der Abteilung, formelle Berichte und überprüfbare Zertifikate, für die Mitglieder, die Sie freischalten.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureExample.addon-lms" xml:space="preserve">
@@ -10014,7 +10014,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.ai-course-drafts" xml:space="preserve">
-    <value>Erfordert Enhanced AI mit Wissensantworten und das LMS-Add-on; öffnen Sie Ausbildung, Kursbibliothek, Mit KI entwerfen. Entwürfe werden nie von selbst veröffentlicht, jede Zahl muss in den zitierten Abschnitten stehen, als keine KI markierte Inhalte werden nie gesendet, und Abteilungen mit Advanced Data Protection erhalten keine Entwürfe.</value>
+    <value>Erfordert Enhanced AI mit Wissensantworten und das LMS-Add-on; öffnen Sie Ausbildung, Kurse verwalten, Mit KI entwerfen. Entwürfe werden nie von selbst veröffentlicht, jede Zahl muss in den zitierten Abschnitten stehen, als keine KI markierte Inhalte werden nie gesendet, und Abteilungen mit Advanced Data Protection erhalten keine Entwürfe.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Feature.ai-flashcards" xml:space="preserve">
@@ -10038,15 +10038,15 @@
     <comment>machine-translated</comment>
   </data>
   <data name="Feature.lms-starter-courses" xml:space="preserve">
-    <value>Startkurse</value>
+    <value>Startvorlagen</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeaturePurpose.lms-starter-courses" xml:space="preserve">
-    <value>Von Resgrid verfasste Kurse (Erste Schritte mit Resgrid, Grundlagen der Einsatzsicherheit, eine Gliederung zum Gefahrstoff-Grundwissen, Fahrergrundlagen) zum Kopieren als Entwurf in die Abteilung.</value>
+    <value>Kurze, von Resgrid verfasste Kursvorlagen (Einstieg in Resgrid, Grundlagen der Einsatzsicherheit, eine Gliederung zur Gefahrstoff-Sensibilisierung, Fahrgrundlagen und weitere), die eine Abteilung als Entwurf kopiert und mit ihren eigenen Verfahren füllt. Sie sind keine fertigen Kurse und keine Kursbibliothek.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureValue.lms-starter-courses" xml:space="preserve">
-    <value>Eine Abteilung erhält in Minuten einen strukturierten ersten Kurs und passt ihn an ihre Verfahren an; die Kopie behält die Quellenangabe, und Partnerplätze zeigen, wo akkreditierte Inhalte andocken.</value>
+    <value>Eine Abteilung beginnt einen Kurs mit einer Struktur statt mit einer leeren Seite und passt ihn an ihre Verfahren an; die Kopie behält ihre Quellenangabe. Neben der Akademie sind diese Vorlagen die einzigen Inhalte von Resgrid.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureExample.lms-starter-courses" xml:space="preserve">
@@ -10054,7 +10054,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.lms-starter-courses" xml:space="preserve">
-    <value>Erfordert das LMS-Add-on und „Kurse verwalten“; öffnen Sie Ausbildung, Kursbibliothek, Startkurse. Startkurse enthalten keinen Normtext und keine Akkreditierung.</value>
+    <value>Erfordert das LMS-Add-on und „Kurse verwalten“; öffnen Sie Ausbildung, Kurse verwalten, Startvorlagen. Vorlagen enthalten keinen Normtext und keine Akkreditierung.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Setting.LmsStandardsSettings" xml:space="preserve">
@@ -10110,15 +10110,15 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeaturePurpose.lms-content-standards" xml:space="preserve">
-    <value>SCORM-1.2/2004- und cmi5-Pakete importieren und in einem abgeschotteten Player abspielen, CE-Kurse von Drittanbietern über LTI 1.3 mit Punkterückmeldung starten und Ergebnisse als xAPI-Statements an einen externen LRS senden.</value>
+    <value>Vorhandene SCORM-1.2/2004- und cmi5-Pakete der Abteilung importieren und in einem abgeschotteten Player abspielen, bei einem Drittanbieter lizenzierte Kurse über LTI 1.3 mit Punkterückmeldung starten und Ergebnisse als xAPI-Statements an einen externen LRS senden.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureValue.lms-content-standards" xml:space="preserve">
-    <value>E-Learning von Partnern und Zukäufe laufen in Resgrid und landen im Bildungsnachweis; Ergebnisse können in den eigenen LRS der Abteilung fließen.</value>
+    <value>E-Learning, das die Abteilung bereits besitzt oder lizenziert, läuft in Resgrid und landet im Bildungsnachweis; Ergebnisse können in den eigenen LRS der Abteilung fließen. Resgrid liefert keine Pakete und keine LTI-Inhalte.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureExample.lms-content-standards" xml:space="preserve">
-    <value>Ein Herz-Kurs eines CAPCE-Anbieters startet über LTI aus einer Kurslektion; die Punktzahl kommt zurück, die Lektion ist abgeschlossen und die Stunden landen im Nachweis des Mitglieds.</value>
+    <value>Eine Abteilung, die einen Kardiologie-Kurs bei einem CAPCE-akkreditierten Anbieter lizenziert, startet ihn über LTI aus einer Kurslektion; die Punktzahl kommt zurück, die Lektion wird abgeschlossen und die Fortbildungsstunden landen im Bildungsnachweis des Mitglieds.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.lms-content-standards" xml:space="preserve">
@@ -10569,7 +10569,7 @@
     <value>Keine Außerbetriebnahme überschreitet 10 Stunden am Tag ohne Brandwache oder andere Maßnahme, und Versicherer und Feuerwehr werden rechtzeitig informiert.</value>
   </data>
   <data name="FeatureSetup.fire-protection-impairments" xml:space="preserve">
-    <value>Erfassen Sie unter Einsatzbereitschaft, Brandschutz jede Außerbetriebnahme, bevor die Anlage abgeschaltet wird, oder als Notfall-Außerbetriebnahme.</value>
+    <value>Erfassen Sie unter Einsatzbereitschaft, Brandschutz jede Außerbetriebnahme, bevor die Anlage abgeschaltet wird, oder als Notfall-Außerbetriebnahme. Die 10-Stunden-Schwelle ist ein Vorschlag aus NFPA 25, keine Rechtsberatung: Bestätigen Sie sie mit der zuständigen Behörde und Ihrem Versicherer.</value>
   </data>
   <data name="Feature.fire-watches" xml:space="preserve">
     <value>Brandwachen</value>
@@ -10581,7 +10581,7 @@
     <value>Ein versäumter Rundgang erreicht den Wachposten, dann den Vorgesetzten und die Leitstelle, und jeder Rundgang ist für den Versicherer dokumentiert.</value>
   </data>
   <data name="FeatureSetup.fire-watches" xml:space="preserve">
-    <value>Fügen Sie die Wachtyp-Vorlagen hinzu, legen Sie jeweils die Eskalationsstufen fest und starten Sie dann eine Brandwache aus einer Heißarbeitsgenehmigung oder einer Außerbetriebnahme.</value>
+    <value>Fügen Sie die Wachtyp-Vorlagen hinzu, legen Sie jeweils die Eskalationsstufen fest und starten Sie dann eine Brandwache aus einer Heißarbeitsgenehmigung oder einer Außerbetriebnahme. Die Dauern der Vorlagen sind Vorschläge, keine Rechtsberatung: Bestätigen Sie sie mit der zuständigen Behörde und Ihrem Versicherer.</value>
   </data>
   <data name="Feature.fire-watch-checkpoint-labels" xml:space="preserve">
     <value>Kontrollpunkt-Etiketten</value>
@@ -10611,7 +10611,7 @@
     <value>Die monatlichen, jährlichen, 6-jährlichen und Druckprüfungstermine jedes Feuerlöschers in einer Liste für den Versicherer und den Brandschutzprüfer.</value>
   </data>
   <data name="FeatureSetup.equipment-service" xml:space="preserve">
-    <value>Fügen Sie unter Einsatzbereitschaft, Gerätewartung eine Klasse aus einer Vorlage hinzu, verknüpfen Sie die Inventarartikel und bestätigen Sie jede Anforderung an den Geräten.</value>
+    <value>Fügen Sie unter Einsatzbereitschaft, Gerätewartung eine Klasse aus einer Vorlage hinzu, verknüpfen Sie die Inventarartikel und bestätigen Sie jede Anforderung an den Geräten. Die Intervalle der Vorlagen sind Vorschläge, keine Rechtsberatung: Bestätigen Sie sie anhand Ihrer geltenden Vorschriften, mit der zuständigen Behörde und dem Hersteller.</value>
   </data>
   <data name="Rule.impairment-over-threshold" xml:space="preserve">
     <value>Außerbetriebnahme über Schwellenwert ohne Maßnahme</value>
@@ -10991,7 +10991,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeaturePurpose.shift-trade-ledger" xml:space="preserve">
-    <value>Jeder abgeschlossene Schichttausch wird erfasst: wer für wen wann und wie viele Stunden gearbeitet hat und was zwischen zwei Mitgliedern nach Rückgaben und Erlassen noch geschuldet wird. Das Konto dient nur der Information (FLSA 7(p)(3) verlangt keine Rückgabe), und ein Tausch ändert nie die Stunden auf dem Stundenzettel; die Abteilung kann eine Rückgabefrist festlegen und überfällige Salden sehen.</value>
+    <value>Jeder abgeschlossene Schichttausch wird erfasst: wer für wen wann und wie viele Stunden gearbeitet hat und was zwischen zwei Mitgliedern nach Rückgaben und Erlassen noch geschuldet wird. Das Konto dient nur der Information (FLSA 7(p)(3) verlangt keine Rückgabe), und ein Tausch ändert nie die Stunden auf dem Stundenzettel; die Abteilung kann eine Rückgabefrist festlegen und überfällige Salden sehen. Dies ist keine Rechtsberatung: Klären Sie, wie getauschte Zeit in Ihrer Rechtsordnung behandelt wird.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.shift-trade-ledger" xml:space="preserve">
@@ -11039,7 +11039,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.workforce-time-pay" xml:space="preserve">
-    <value>Schalten Sie Zeit und Lohn in Workforce Pro ein, öffnen Sie dann Zeit und Lohn, Einrichtung und wählen Sie eine Schnellstart-Vorlage, um Lohnarten, einen Abrechnungskalender und einen Regelsatz anzulegen. Legen Sie auf der Registerkarte Mitglieder den Regelsatz und den Satz jedes Mitglieds fest, erstellen Sie auf der Übersicht die Stundenzettel des Zeitraums und fügen Sie ein Exportprofil hinzu, das zum Importformat Ihres Lohnabrechnungsanbieters passt.</value>
+    <value>Schalten Sie Zeit und Lohn in Workforce Pro ein, öffnen Sie dann Zeit und Lohn, Einrichtung und wählen Sie eine Schnellstart-Vorlage, um Lohnarten, einen Abrechnungskalender und einen Regelsatz anzulegen. Legen Sie auf der Registerkarte Mitglieder den Regelsatz und den Satz jedes Mitglieds fest, erstellen Sie auf der Übersicht die Stundenzettel des Zeitraums und fügen Sie ein Exportprofil hinzu, das zum Importformat Ihres Lohnabrechnungsanbieters passt. Vorlagen sind Vorschläge, keine Rechtsberatung: Prüfen Sie jede Grenze für Ihre Rechtsordnung und Ihre Verträge, bevor Sie danach abrechnen.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Setting.ShiftRosterPolicy" xml:space="preserve">
@@ -11247,7 +11247,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FieldHelp.VacancyDeliveryPolicy.QuietHoursEnabled" xml:space="preserve">
-    <value>An: SMS und Sprachanrufe für Rückrufe und Einsatzabfragen warten bis zum Ende der Ruhezeit. Push geht trotzdem raus. Notfall-Rückalarmierungen ignorieren Ruhezeiten.</value>
+    <value>An: Während der Ruhezeit geht ein Rückrufangebot nur per Push und E-Mail raus (ein Mitglied, das nur per SMS oder Sprachanruf erreichbar ist, erhält es danach), ebenso eine Einsatzabfrage. Notfall-Rückalarmierungen ignorieren Ruhezeiten.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Field.VacancyDeliveryPolicy.QuietStartMinute" xml:space="preserve">
@@ -11328,6 +11328,114 @@
   </data>
   <data name="FieldHelp.VacancyDeliveryPolicy.UnfilledAlertHours" xml:space="preserve">
     <value>Eine offene Schicht, die so viele Stunden vor Beginn noch offen ist, löst den Auslöser „Offene Schicht nicht besetzt“ aus und benachrichtigt die Planer. 0: bei Beginn.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-availability" xml:space="preserve">
+    <value>Verfügbarkeit und Bereitschaft</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-availability" xml:space="preserve">
+    <value>Mitglieder erfassen, wann sie arbeiten können und wann nicht und ob sie in Bereitschaft sind; Vorgesetzte sehen die Verfügbarkeit ihres Teams, Abteilungsadministratoren legen Arbeitsklassen fest, und die Abschnitte eines Schichttags erfassen Teilschichten, Verlängerungen und frühe Ablösung.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-availability" xml:space="preserve">
+    <value>Öffnen Sie Schichten, dann Verfügbarkeit. Mitglieder tragen ihre Zeitfenster und Bereitschaft ein; Vorgesetzte nutzen die Teamverfügbarkeit; Abteilungsadministratoren legen unter Arbeitsklassen die Klasse jedes Mitglieds fest.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-labor-rules" xml:space="preserve">
+    <value>Arbeitszeitregeln</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-labor-rules" xml:space="preserve">
+    <value>Prüft Eintragungen, Zuweisungen, Tausche und Rückrufangebote gegen Arbeits- und Ruhezeitregeln (kostenlose Pakete für NWCG, EU- und UK-Arbeitszeit, kanadisches Bundesrecht und Ermüdungsgrundlagen oder eigene), warnt, verlangt eine Begründung oder blockiert, mit erfassten Übersteuerungen und Arbeitszeit-Opt-outs.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-labor-rules" xml:space="preserve">
+    <value>Öffnen Sie Schichten, dann Arbeitszeitregeln. Fügen Sie ein Paket hinzu oder erstellen Sie einen Regelsatz, wählen Sie die betroffenen Arbeitsklassen, prüfen Sie in der Vorschau, wer Befunde hätte, und aktivieren Sie ihn. Geben Sie die Berechtigung „Arbeitszeitregeln übersteuern“ den Rollen, die eine Blockierung übergehen dürfen. Paketwerte sind Vorschläge, keine Rechtsberatung: Prüfen Sie jede Zahl für Ihre Rechtsordnung, bevor Sie einen Regelsatz aktivieren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-coverage-lookahead" xml:space="preserve">
+    <value>Besetzungsvorschau</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-coverage-lookahead" xml:space="preserve">
+    <value>Prüft stündlich die kommenden Wochen auf Schichttage, denen Positionen oder Rollenabdeckung fehlen, und benachrichtigt die Planer, damit Lücken vor dem Tag auffallen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-coverage-lookahead" xml:space="preserve">
+    <value>Legen Sie Positionen und Rollenabdeckung für Ihre Schichten fest (Rotationen), öffnen Sie dann Schichten und Besetzungsvorschau, um unterbesetzte Tage zu sehen; Warnungen gehen an die Gruppenadministratoren der Schicht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-callbacks" xml:space="preserve">
+    <value>Rückrufe (offene Schichten)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-callbacks" xml:space="preserve">
+    <value>Legt offene Schichten für leere Plätze an (von Hand, aus genehmigter Abwesenheit, Besetzungslücken oder Einsätzen) und bietet sie geeigneten Mitgliedern in Wellen per Push, E-Mail und, wenn erlaubt, SMS und Sprachanruf an; die erste gültige Zusage besetzt den Platz, und jeder Schritt wird in einem manipulationssicheren Angebotsprotokoll festgehalten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-callbacks" xml:space="preserve">
+    <value>Öffnen Sie Schichten, dann Rückrufe, dann Zustellung, um Kanäle, Wellen, Ruhezeiten und SMS- und Sprachanruf-Grenzen zu wählen. Legen Sie dann an einem Schichttag eine offene Schicht an und starten Sie einen Rückruf; Mitglieder antworten unter Meine Angebote, in der App, per SMS-Antwort oder per Telefon.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-recall" xml:space="preserve">
+    <value>Notfall-Rückalarmierung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-recall" xml:space="preserve">
+    <value>Ruft dienstfreie Mitglieder per kritischer Push-Nachricht (und, wenn erlaubt, per SMS oder Sprachanruf) zurück und zeigt live, wer kommt und wann; fragt außerdem die Verfügbarkeit für Einsätze ab und besetzt die Heimatplätze eingesetzter Mitglieder nach.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-recall" xml:space="preserve">
+    <value>Geben Sie die Berechtigung „Rückalarmierung starten“ den Rollen, die Personal zurückrufen dürfen, erlauben Sie bei Bedarf SMS oder Sprachanrufe unter Rückrufe, Zustellung, und stellen Sie sicher, dass die Mobilnummern der Mitglieder bestätigt sind. Öffnen Sie Schichten, dann Rückalarmierung, um eine zu starten und die Rückmeldungen zu verfolgen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.coverage-shortfalls" xml:space="preserve">
+    <value>Schichten in den nächsten 7 Tagen sind unterbesetzt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.coverage-shortfalls" xml:space="preserve">
+    <value>Die Besetzungsvorschau hat in der kommenden Woche Schichttage gefunden, an denen besetzte Plätze oder Rollen unter dem Bedarf der Schicht liegen. Die Eingeteilten sind dann womöglich überlastet, und eine nötige Rolle kann fehlen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.coverage-shortfalls" xml:space="preserve">
+    <value>Öffnen Sie Schichten, dann Besetzungsvorschau, und füllen Sie die Lücken: Mitglieder einteilen, eine offene Schicht anlegen und einen Rückruf starten oder die Positionen der Schicht anpassen, falls sich der Bedarf geändert hat.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.labor-rule-overrides" xml:space="preserve">
+    <value>Arbeitszeitregeln werden häufig übersteuert</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.labor-rule-overrides" xml:space="preserve">
+    <value>In den letzten 30 Tagen wurden mehr als 10 blockierende Befunde übersteuert. Häufige Übersteuerungen bedeuten, dass die Regeln nicht zur Personalplanung passen oder Menschen über sichere Grenzen hinaus arbeiten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.labor-rule-overrides" xml:space="preserve">
+    <value>Öffnen Sie Schichten, dann Arbeitszeitregeln, dann Übersteuerungen, prüfen Sie die Begründungen und passen Sie entweder den Regelsatz an (Grenzen, Schweregrade, Arbeitsklassen) oder beheben Sie die Personalsituation, die die Übersteuerungen erzwingt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.vacancies-unfilled-soon" xml:space="preserve">
+    <value>Bald beginnende offene Schichten sind noch unbesetzt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.vacancies-unfilled-soon" xml:space="preserve">
+    <value>Offene Schichten beginnen innerhalb der Vorwarnzeit der Zustellungsrichtlinie, und niemand hat zugesagt. Diese Plätze bleiben leer, wenn niemand eingeteilt wird.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.vacancies-unfilled-soon" xml:space="preserve">
+    <value>Öffnen Sie Schichten, dann Rückrufe, starten oder erweitern Sie einen Rückruf (mehr Mitglieder pro Welle, SMS oder Sprachanruf, wenn erlaubt) oder besetzen Sie den Platz von Hand.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.offer-log-broken" xml:space="preserve">
+    <value>Das Angebotsprotokoll der Rückrufe hat die Prüfung nicht bestanden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.offer-log-broken" xml:space="preserve">
+    <value>Die Hash-Kette des Angebotsprotokolls der Abteilung lässt sich nicht bestätigen; eine Zeile wurde also außerhalb von Resgrid geändert oder entfernt. Auf den Nachweis, wem wann welcher Platz angeboten wurde, ist kein Verlass mehr.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.offer-log-broken" xml:space="preserve">
+    <value>Öffnen Sie Schichten, dann Rückrufe, führen Sie für das Angebotsprotokoll „Prüfen“ aus, um den ersten fehlerhaften Eintrag zu finden, exportieren Sie das Protokoll und wenden Sie sich an den Resgrid-Support. Bearbeiten Sie die Datenbank nicht von Hand.</value>
     <comment>machine-translated</comment>
   </data>
 </root>

@@ -187,13 +187,21 @@ namespace Resgrid.Repositories.DataRepository
 			parameters.Add("ChainRejected", (int)Resgrid.Model.Approvals.ApprovalRequestStatuses.Rejected);
 			parameters.Add("After", Math.Max(0, afterTimeOffRequestId));
 			parameters.Add("Take", Math.Max(1, take));
+			var builtInHours = TimeOffPolicy.BuiltIn(0).EscalateAfterHours ?? 0;
+			parameters.Add("BuiltInSubmittedBy", DatabaseTimestamp(nowUtc - TimeSpan.FromHours(Math.Max(0, builtInHours))), System.Data.DbType.DateTime2);
 
-			// Escalation needs a policy with hours that have passed since the request was submitted: a department without one never escalates,
-			// and a request no policy of its department would escalate yet is not a candidate (the sweep checks the member's own policy).
+			// Escalation needs hours that have passed since the request was submitted under a policy that could govern it: a saved policy of the
+			// department with escalation hours, or - when the department has no default policy row, so a member whose group has no policy of its
+			// own falls back to TimeOffPolicy.BuiltIn - the built-in hours. A request no such policy would escalate yet is not a candidate. This is
+			// a superset; the sweep checks the member's own effective policy.
 			var due = IsPostgres
 				? $"t.{Col("SubmittedOn")} + (p.{Col("EscalateAfterHours")} * INTERVAL '1 hour') <= {P}Now"
 				: $"DATEADD(hour, p.{Col("EscalateAfterHours")}, t.{Col("SubmittedOn")}) <= {P}Now";
-			var escalates = $"EXISTS (SELECT 1 FROM {Tbl("TimeOffPolicies")} p WHERE p.{Col("DepartmentId")} = t.{Col("DepartmentId")} AND p.{Col("EscalateAfterHours")} > 0 AND {due})";
+			var builtInDue = builtInHours > 0
+				? $" OR (NOT EXISTS (SELECT 1 FROM {Tbl("TimeOffPolicies")} d WHERE d.{Col("DepartmentId")} = t.{Col("DepartmentId")} AND d.{Col("DepartmentGroupId")} IS NULL) " +
+				  $"AND t.{Col("SubmittedOn")} <= {P}BuiltInSubmittedBy)"
+				: string.Empty;
+			var escalates = $"(EXISTS (SELECT 1 FROM {Tbl("TimeOffPolicies")} p WHERE p.{Col("DepartmentId")} = t.{Col("DepartmentId")} AND p.{Col("EscalateAfterHours")} > 0 AND {due}){builtInDue})";
 			// The chain decided but its callback could not apply the decision to the request (it is still pending): the sweep applies it again.
 			var chainDecided = $"EXISTS (SELECT 1 FROM {Tbl("ApprovalRequests")} a WHERE a.{Col("DepartmentId")} = t.{Col("DepartmentId")} " +
 				$"AND a.{Col("ApprovalRequestId")} = t.{Col("ApprovalRequestId")} AND (a.{Col("Status")} = {P}ChainApproved OR a.{Col("Status")} = {P}ChainRejected))";

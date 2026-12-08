@@ -147,6 +147,34 @@ namespace Resgrid.Tests.Shifts
 		}
 
 		[Test]
+		public void A_past_dated_task_the_scheduler_could_still_run_late_is_carried_over()
+		{
+			// 2026-04-01 12:00 EDT; the scheduler catches up two hours on the same local day.
+			var now = new DateTime(2026, 4, 1, 16, 0, 0, DateTimeKind.Utc);
+			var catchUp = TimeSpan.FromMinutes(120);
+			ScheduledTask Dated(int id, DateTime local, DateTime? addedOnUtc = null) => new ScheduledTask
+			{
+				ScheduledTaskId = id, DepartmentId = Dept, UserId = User, Active = true, TaskType = (int)TaskTypes.UserStaffingLevel,
+				ScheduleType = (int)ScheduleTypes.SpecifcDateTime, SpecifcDate = local, Data = "2", AddedOn = addedOnUtc
+			};
+			var lateButDue = Dated(31, new DateTime(2026, 4, 1, 11, 0, 0));
+			var tooLate = Dated(32, new DateTime(2026, 4, 1, 9, 30, 0));
+			var yesterday = Dated(33, new DateTime(2026, 3, 31, 23, 0, 0));
+			var addedAfter = Dated(34, new DateTime(2026, 4, 1, 11, 30, 0), new DateTime(2026, 4, 1, 15, 45, 0, DateTimeKind.Utc));
+
+			var result = StaffingScheduleConversion.Convert(new[] { lateButDue, tooLate, yesterday, addedAfter }, Dept, User, now, NewYork, KindFor, catchUp);
+
+			result.ConvertedTaskIds.Should().BeEquivalentTo(new[] { 31, 32, 33, 34 }, "every one is turned off; the one still due lives on as a window");
+			var row = result.Rows.Single();
+			row.ScheduledTaskId.Should().Be(31);
+			row.StartsOnUtc.Should().Be(new DateTime(2026, 4, 1, 15, 0, 0, DateTimeKind.Utc), "11:00 EDT, so the staffing pass catches it up");
+			row.StaffingLevel.Should().Be(2);
+
+			StaffingScheduleConversion.Convert(new[] { Dated(31, new DateTime(2026, 4, 1, 11, 0, 0)) }, Dept, User, now, NewYork, KindFor).Rows
+				.Should().BeEmpty("with no catch-up a past date is only turned off");
+		}
+
+		[Test]
 		public void Converted_kind_follows_the_levels_meaning()
 		{
 			MemberAvailabilityService.ConvertedKind((int)StaffingBaseTypes.Unavailable).Should().Be((int)MemberAvailabilityKinds.Unavailable);

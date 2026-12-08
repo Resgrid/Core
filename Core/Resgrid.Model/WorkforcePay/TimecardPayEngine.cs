@@ -125,8 +125,18 @@ namespace Resgrid.Model.WorkforcePay
 		public string OverriddenByUserId { get; set; }
 		public DateTime? OverriddenOn { get; set; }
 
-		/// <summary>Stops approval until a supervisor overrides it.</summary>
-		public bool Blocks => !Overridden && (Severity == (int)PayRuleSeverities.Block || Severity == (int)PayRuleSeverities.RequireReason);
+		/// <summary>
+		/// Calculation notes an override cannot clear: the line they report would be approved and exported at an amount that is wrong, not merely
+		/// unusual ("currency_mismatch": the line is left unpriced because its rate is in another currency than the card). They block until
+		/// the cause is corrected (an amount on the line, or rates in one currency); an override recorded before this rule does not clear them.
+		/// </summary>
+		public static readonly IReadOnlyCollection<string> CorrectionRequiredCodes = new HashSet<string>(StringComparer.Ordinal) { "currency_mismatch" };
+
+		/// <summary>Whether a supervisor's override clears this finding (false for <see cref="CorrectionRequiredCodes"/>).</summary>
+		public bool Overridable => Code == null || !CorrectionRequiredCodes.Contains(Code);
+
+		/// <summary>Stops approval until a supervisor overrides it (or, for a finding that is not <see cref="Overridable"/>, until it is corrected).</summary>
+		public bool Blocks => (!Overridden || !Overridable) && (Severity == (int)PayRuleSeverities.Block || Severity == (int)PayRuleSeverities.RequireReason);
 	}
 
 	public sealed class PayEngineResult

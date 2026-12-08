@@ -262,6 +262,10 @@
     <value>Su questa voce non è più dovuto nulla.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Error.ledger_changed" xml:space="preserve">
+    <value>Il registro è cambiato durante il salvataggio, quindi non è stato registrato nulla. Controlla la voce e riprova.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="Error.policy_required" xml:space="preserve">
     <value>Impossibile leggere le regole di scambio.</value>
     <comment>machine-translated</comment>
@@ -303,7 +307,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="InformationalHelp" xml:space="preserve">
-    <value>Il registro degli scambi è informativo. Secondo la sezione 7(p)(3) del FLSA il tempo scambiato non deve essere restituito, e uno scambio non modifica mai le ore del foglio presenze: il turno è accreditato al membro programmato. Resgrid calcola i saldi; il tuo dipartimento li conferma e decide se è prevista la restituzione.</value>
+    <value>Il registro degli scambi è informativo. Secondo la sezione 7(p)(3) del FLSA il tempo scambiato non deve essere restituito, e uno scambio non modifica mai le ore del foglio presenze: il turno è accreditato al membro programmato. Resgrid calcola i saldi; il tuo dipartimento li conferma e decide se è prevista la restituzione. Non è una consulenza legale: verificate come viene trattato il tempo scambiato secondo le leggi della vostra giurisdizione e i vostri contratti di lavoro.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Kind.Adjusted" xml:space="preserve">

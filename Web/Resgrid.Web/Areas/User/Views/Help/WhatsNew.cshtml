@@ -5,6 +5,7 @@
 @*
     "What's new" (A3): the release's micro-lesson from its manifest, in the member's language, with the items the department can use (each
     linking to its page and the Academy lesson that teaches it). Marking it read keeps it off the dashboard for this member.
+    Items are cards (title, text, then the buttons), not .rgw-journey rows: that class lays a row out side by side for one-line tour tasks.
 *@
 @{
     var release = Model.Release;
@@ -18,57 +19,90 @@
 @await Html.PartialAsync("_Shell")
 
 <div class="wrapper wrapper-content rgw-page">
-    @if (!string.IsNullOrWhiteSpace(release.Summary))
-    {
-        <p class="lead">@release.Summary</p>
-    }
-
-    <ol class="rgw-journey">
-        @foreach (var item in release.Items)
-        {
-            <li>
-                <h4>@item.Title</h4>
-                <p>@item.Body</p>
-                <div class="rgw-row-actions">
-                    @if (!string.IsNullOrWhiteSpace(item.PageUrl))
-                    {
-                        <a class="btn btn-white btn-xs" href="@item.PageUrl"><i class="fa fa-arrow-right" aria-hidden="true"></i> @localizer["TryIt"]</a>
-                    }
-                    @if (!string.IsNullOrWhiteSpace(item.LessonUrl))
-                    {
-                        <a class="btn btn-white btn-xs" href="@item.LessonUrl" target="_blank" rel="noopener"><i class="fa fa-play-circle" aria-hidden="true"></i> @localizer["WatchLesson"]</a>
-                    }
+    <div class="row">
+        <div class="@(Model.Releases.Count > 1 ? "col-lg-9" : "col-lg-12")">
+            <section class="ibox rgw-whatsnew" aria-labelledby="whatsnew-release-title">
+                <div class="ibox-title">
+                    <h5 id="whatsnew-release-title"><i class="fa fa-bullhorn" aria-hidden="true"></i> @release.Title</h5>
                 </div>
-            </li>
-        }
-    </ol>
+                <div class="ibox-content">
+                    @if (!string.IsNullOrWhiteSpace(release.Summary))
+                    {
+                        <p class="rgw-whatsnew-summary">@release.Summary</p>
+                    }
 
-    <div class="rgw-toolbar">
-        @if (!release.Dismissed)
+                    <ul class="rgw-card-grid rgw-whatsnew-items">
+                        @foreach (var item in release.Items)
+                        {
+                            <li class="rgw-card">
+                                <h4>@item.Title</h4>
+                                <p>@item.Body</p>
+                                @if (!string.IsNullOrWhiteSpace(item.PageUrl) || !string.IsNullOrWhiteSpace(item.LessonUrl))
+                                {
+                                    <div class="rgw-card-action rgw-toolbar">
+                                        @if (!string.IsNullOrWhiteSpace(item.PageUrl))
+                                        {
+                                            <a class="btn btn-primary btn-xs" href="@item.PageUrl"><i class="fa fa-arrow-right" aria-hidden="true"></i> @localizer["TryIt"]</a>
+                                        }
+                                        @if (!string.IsNullOrWhiteSpace(item.LessonUrl))
+                                        {
+                                            <a class="btn btn-white btn-xs" href="@item.LessonUrl" target="_blank" rel="noopener"><i class="fa fa-play-circle" aria-hidden="true"></i> @localizer["WatchLesson"]</a>
+                                        }
+                                    </div>
+                                }
+                            </li>
+                        }
+                    </ul>
+
+                    <div class="rgw-toolbar rgw-whatsnew-footer">
+                        @if (!release.Dismissed)
+                        {
+                            <form method="post" asp-controller="Help" asp-action="Dismiss" asp-route-area="User" class="inline">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="key" value="@(AcademyManifests.WhatsNewKeyPrefix + release.Release)" />
+                                <input type="hidden" name="returnUrl" value="@Url.Action("WhatsNew", "Help", new { area = "User", release = release.Release })" />
+                                <button type="submit" class="btn btn-primary"><i class="fa fa-check" aria-hidden="true"></i> @localizer["MarkRead"]</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <span class="text-muted"><i class="fa fa-check" aria-hidden="true"></i> @localizer["ReadLabel"]</span>
+                        }
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        @if (Model.Releases.Count > 1)
         {
-            <form method="post" asp-controller="Help" asp-action="Dismiss" asp-route-area="User" class="inline">
-                @Html.AntiForgeryToken()
-                <input type="hidden" name="key" value="@(AcademyManifests.WhatsNewKeyPrefix + release.Release)" />
-                <input type="hidden" name="returnUrl" value="@Url.Action("WhatsNew", "Help", new { area = "User", release = release.Release })" />
-                <button type="submit" class="btn btn-primary"><i class="fa fa-check" aria-hidden="true"></i> @localizer["MarkRead"]</button>
-            </form>
-        }
-        else
-        {
-            <span class="text-muted"><i class="fa fa-check" aria-hidden="true"></i> @localizer["ReadLabel"]</span>
+            <div class="col-lg-3">
+                <section class="ibox" aria-labelledby="whatsnew-earlier-title">
+                    <div class="ibox-title">
+                        <h5 id="whatsnew-earlier-title"><i class="fa fa-history" aria-hidden="true"></i> @localizer["EarlierReleases"]</h5>
+                    </div>
+                    <div class="ibox-content">
+                        <ul class="list-unstyled rgw-whatsnew-history">
+                            @foreach (var other in Model.Releases)
+                            {
+                                var current = string.Equals(other.Release, release.Release, StringComparison.OrdinalIgnoreCase);
+                                <li>
+                                    @if (current)
+                                    {
+                                        <strong aria-current="page">@AcademyManifests.Text(other.Title, System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName)</strong>
+                                    }
+                                    else
+                                    {
+                                        <a asp-controller="Help" asp-action="WhatsNew" asp-route-area="User" asp-route-release="@other.Release">@AcademyManifests.Text(other.Title, System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName)</a>
+                                    }
+                                    <div class="small text-muted">@other.PublishedOn.ToString("d", System.Globalization.CultureInfo.CurrentUICulture)</div>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                </section>
+            </div>
         }
     </div>
-
-    @if (Model.Releases.Count > 1)
-    {
-        <h4 class="m-t-lg">@localizer["EarlierReleases"]</h4>
-        <ul>
-            @foreach (var other in Model.Releases)
-            {
-                <li><a asp-controller="Help" asp-action="WhatsNew" asp-route-area="User" asp-route-release="@other.Release">@AcademyManifests.Text(other.Title, System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName)</a></li>
-            }
-        </ul>
-    }
 </div>
 
 @section Styles {

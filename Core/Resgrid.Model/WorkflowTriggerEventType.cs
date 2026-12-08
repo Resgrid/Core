@@ -512,7 +512,36 @@ RecordPermitExpiring = 163,
 
 		// Shifts SM4 trade ledger (free tier, §12.2 family F7 "trade_ledger_event"): hours owed for a trade passed the department's
 		// repayment window. Payload ShiftTradeLedgerWorkflowEvent: ids, hours and dates; never the trade note (D38).
-		TradeLedgerOverdue = 337
+		TradeLedgerOverdue = 337,
+
+		// Shifts SM3 rotations (free tier, §12.2 family F2 "rotation_event"): a rotation added shift days, or a pattern changed. Payload
+		// RotationWorkflowEvent: ids, counts and dates.
+		RotationDaysGenerated = 338,
+		RotationPatternChanged = 339,
+
+		// Shifts SM4 coverage look-ahead (free tier, §12.2 family F3 "coverage_event"): an upcoming shift day is short of a required role,
+		// position or minimum complement, or a shortfall reported earlier is filled. Payload ShiftCoverageWorkflowEvent: ids, counts, times.
+		ShiftUnderstaffed = 340,
+		ShiftCoverageRestored = 341,
+
+		// Shifts SM4 availability (free tier, §12.2 family F5 "availability_event"): a member's availability or stand-by window was added,
+		// changed or removed. Payload AvailabilityWorkflowEvent: member, kind, window, response minutes, who changed it.
+		AvailabilityChanged = 342,
+
+		// Shifts SM4 labor rules (free tier, §12.2 family F6 "labor_rule_event"): someone went ahead with a Block or RequireReason finding, or a
+		// rule set was activated. Payload LaborRuleWorkflowEvent: ids, kind, severity, subject; never the override reason.
+		LaborRuleOverridden = 343,
+		LaborRuleSetActivated = 344,
+
+		// Shifts SM5 open shifts and recall (free tier, §12.2 family F8 "vacancy_event"): a vacancy opened, a member accepted an offer, a
+		// vacancy filled or went unfilled, or an emergency recall or deployment poll started or closed. Payload VacancyWorkflowEvent: ids,
+		// cause, mode, wave and counts; never a reason or an answer's text.
+		VacancyCreated = 345,
+		VacancyOfferAccepted = 346,
+		VacancyFilled = 347,
+		VacancyUnfilled = 348,
+		RecallStarted = 349,
+		RecallClosed = 350
 	}
 
 	public static class WorkflowTriggerEventTypes

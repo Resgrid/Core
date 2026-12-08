@@ -344,7 +344,7 @@ namespace Resgrid.Tests.Security.Audit20261005
 				Shift = new Shift { ShiftId = 88, Groups = new List<ShiftGroup> { new ShiftGroup { ShiftGroupId = 5, ShiftId = 88, DepartmentGroupId = 3 } } }
 			};
 
-			await Build<ShiftsController>().NewShift(model, Form(new Dictionary<string, StringValues> { ["Shift_Name"] = "A Shift" }), CancellationToken.None);
+			await Build<ShiftsController>().NewShift(model, Form(new Dictionary<string, StringValues> { ["Shift_Name"] = "A Shift", ["Shift_StartTime"] = "07:00", ["Shift_EndTime"] = "19:00" }), CancellationToken.None);
 
 			saved.Should().NotBeNull();
 			saved.ShiftId.Should().Be(0);

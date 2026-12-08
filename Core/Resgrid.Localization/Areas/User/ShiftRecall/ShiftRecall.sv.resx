@@ -1,0 +1,693 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>Inkallning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MenuLink" xml:space="preserve">
+    <value>Inkallning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IndexSubtitle" xml:space="preserve">
+    <value>Akuta inkallningar och insatsförfrågningar, och de som väntar på ditt svar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabRecalls" xml:space="preserve">
+    <value>Inkallningar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabStart" xml:space="preserve">
+    <value>Starta inkallning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabPoll" xml:space="preserve">
+    <value>Insatsförfrågan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabHolds" xml:space="preserve">
+    <value>Insatsbindningar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyRecallsHeader" xml:space="preserve">
+    <value>Väntar på ditt svar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoMyRecalls" xml:space="preserve">
+    <value>Ingen inkallning väntar på ditt svar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenHeader" xml:space="preserve">
+    <value>Öppna inkallningar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoOpenRecalls" xml:space="preserve">
+    <value>Ingen inkallning är öppen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecentHeader" xml:space="preserve">
+    <value>Stängda de senaste 30 dagarna</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoRecentRecalls" xml:space="preserve">
+    <value>Ingen inkallning stängdes de senaste 30 dagarna.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Started" xml:space="preserve">
+    <value>Startad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Kind" xml:space="preserve">
+    <value>Typ</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Message" xml:space="preserve">
+    <value>Meddelande</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.ReportTo" xml:space="preserve">
+    <value>Rapportera till</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Closes" xml:space="preserve">
+    <value>Stänger</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Recipients" xml:space="preserve">
+    <value>Skickat till</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Member" xml:space="preserve">
+    <value>Medlem</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Answer" xml:space="preserve">
+    <value>Svar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Eta" xml:space="preserve">
+    <value>Ankomst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Answered" xml:space="preserve">
+    <value>Besvarad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Delivery" xml:space="preserve">
+    <value>Levererat via</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Deployment" xml:space="preserve">
+    <value>Insats</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Window" xml:space="preserve">
+    <value>Bunden från – till</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Status" xml:space="preserve">
+    <value>Läge</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Vacancies" xml:space="preserve">
+    <value>Ersättningsvakanser</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenConsole" xml:space="preserve">
+    <value>Öppna konsolen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Respond" xml:space="preserve">
+    <value>Svara</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Emergency" xml:space="preserve">
+    <value>Akut inkallning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.DeploymentPoll" xml:space="preserve">
+    <value>Tillgänglighetsförfrågan för insats</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Status.Open" xml:space="preserve">
+    <value>Öppen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Status.Closed" xml:space="preserve">
+    <value>Stängd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Answer.Pending" xml:space="preserve">
+    <value>Väntar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Answer.Coming" xml:space="preserve">
+    <value>Kommer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Answer.Available" xml:space="preserve">
+    <value>Tillgänglig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Answer.Cant" xml:space="preserve">
+    <value>Kan inte komma</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Answer.NoAnswer" xml:space="preserve">
+    <value>Inget svar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Answer.Bounced" xml:space="preserve">
+    <value>Ej nådd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Channel.Push" xml:space="preserve">
+    <value>Pushnotis</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Channel.Sms" xml:space="preserve">
+    <value>Textmeddelande (SMS)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Channel.Voice" xml:space="preserve">
+    <value>Röstsamtal</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Channel.Email" xml:space="preserve">
+    <value>E-post</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Via.Web" xml:space="preserve">
+    <value>Webbplats</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Via.Omni" xml:space="preserve">
+    <value>Resgrid-appen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Via.Api" xml:space="preserve">
+    <value>API (integrering)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownMember" xml:space="preserve">
+    <value>Okänd medlem</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WholeDepartment" xml:space="preserve">
+    <value>Hela avdelningen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClosesNever" xml:space="preserve">
+    <value>Öppen tills den stängs</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hours" xml:space="preserve">
+    <value>{0} timme/timmar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Minutes" xml:space="preserve">
+    <value>{0} minuter</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PollStarted" xml:space="preserve">
+    <value>Förfrågan skickad till {0} medlemmar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecallStarted" xml:space="preserve">
+    <value>Inkallning skickad till {0} medlemmar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecallStartedSending" xml:space="preserve">
+    <value>Inkallning startad: {0} av {1} skickade hittills; resten är på väg.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncludesOnDuty" xml:space="preserve">
+    <value>inklusive medlemmar i tjänst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartedBy" xml:space="preserve">
+    <value>Startad {0} av {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClosesAt" xml:space="preserve">
+    <value>Stänger {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClosedAt" xml:space="preserve">
+    <value>Stängd {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChannelsUsed" xml:space="preserve">
+    <value>Via {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShortOf" xml:space="preserve">
+    <value>{0} saknas till antalet som behövs</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TargetMet" xml:space="preserve">
+    <value>Antalet som behövs är nått</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LastUpdated" xml:space="preserve">
+    <value>Uppdaterad {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EtaMinutes" xml:space="preserve">
+    <value>om {0} min</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Sending" xml:space="preserve">
+    <value>Skickar…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecallClosedMessage" xml:space="preserve">
+    <value>Inkallningen är stängd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AnswerRecorded" xml:space="preserve">
+    <value>Ditt svar är registrerat.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecallIsClosed" xml:space="preserve">
+    <value>Den här inkallningen är stängd; svar tas inte längre emot.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeletedDeployment" xml:space="preserve">
+    <value>Borttagen insats</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenEnded" xml:space="preserve">
+    <value>tills den släpps</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Released" xml:space="preserve">
+    <value>Släppt {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Held" xml:space="preserve">
+    <value>Bunden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VacancyStatus.Open" xml:space="preserve">
+    <value>Öppen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VacancyStatus.Offering" xml:space="preserve">
+    <value>Erbjuds</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VacancyStatus.Filled" xml:space="preserve">
+    <value>Tillsatt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VacancyStatus.Cancelled" xml:space="preserve">
+    <value>Avbruten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VacancyStatus.Expired" xml:space="preserve">
+    <value>Utgången</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.Disabled" xml:space="preserve">
+    <value>Inkallning är inte aktiverad för den här avdelningen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotAllowed" xml:space="preserve">
+    <value>Du har inte behörighet att starta en inkallning.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotFound" xml:space="preserve">
+    <value>Inkallningen hittades inte.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidMessage" xml:space="preserve">
+    <value>Ange ett meddelande på högst 250 tecken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidReportTo" xml:space="preserve">
+    <value>”Rapportera till” får vara högst 200 tecken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidGroup" xml:space="preserve">
+    <value>Välj en grupp i den här avdelningen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidRoles" xml:space="preserve">
+    <value>Välj roller i den här avdelningen (högst 50).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidNeeded" xml:space="preserve">
+    <value>Antalet som behövs måste vara mellan 1 och 10 000.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidCloses" xml:space="preserve">
+    <value>Välj när svaren stänger (högst 7 dagar).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NoRecipients" xml:space="preserve">
+    <value>Ingen medlem matchar valen av grupp, roller och tjänst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.DeploymentNotFound" xml:space="preserve">
+    <value>Välj en insats i den här avdelningen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.DeploymentClosed" xml:space="preserve">
+    <value>Den insatsen är avslutad eller avbruten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.AlreadyClosed" xml:space="preserve">
+    <value>Inkallningen är redan stängd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidEta" xml:space="preserve">
+    <value>Ange en ankomsttid från 0 till 720 minuter.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartTitle" xml:space="preserve">
+    <value>Starta en akut inkallning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartHelp" xml:space="preserve">
+    <value>Kallar in lediga medlemmar till tjänst nu. De svarar Kommer med ankomsttid, eller Kan inte komma.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MessageLabel" xml:space="preserve">
+    <value>Meddelande</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MessageHelp" xml:space="preserve">
+    <value>Det medlemmarna läser, som en larmtyp. Högst 250 tecken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportToLabel" xml:space="preserve">
+    <value>Rapportera till</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportToHelp" xml:space="preserve">
+    <value>Station eller uppsamlingsplats. Valfritt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupLabel" xml:space="preserve">
+    <value>Grupp</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RolesLabel" xml:space="preserve">
+    <value>Roller</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RolesHelp" xml:space="preserve">
+    <value>Valfritt. Medlemmar med någon av de valda rollerna.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NeededLabel" xml:space="preserve">
+    <value>Antal som behövs</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NeededHelp" xml:space="preserve">
+    <value>Valfritt. Konsolen visar hur många fler som behövs.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChannelsLabel" xml:space="preserve">
+    <value>Skicka via</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChannelNotAllowed" xml:space="preserve">
+    <value>(tillåts inte av leveranspolicyn)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncludeOnDutyLabel" xml:space="preserve">
+    <value>Fråga även medlemmar som är i tjänst nu</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncludeOnDutyPollLabel" xml:space="preserve">
+    <value>Fråga även de som är i tjänst just nu</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClosesInLabel" xml:space="preserve">
+    <value>Svaren stänger efter</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewButton" xml:space="preserve">
+    <value>Räkna mottagare</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewResult" xml:space="preserve">
+    <value>{0} medlemmar skulle tillfrågas.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartButton" xml:space="preserve">
+    <value>Starta inkallning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartConfirm" xml:space="preserve">
+    <value>Skicka den här akuta inkallningen nu?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmergencyCostNote" xml:space="preserve">
+    <value>En akut inkallning gäller liv och hälsa: den ignorerar tysta timmar och leveranstaken, så månadstaket stoppar den aldrig. Dess textmeddelanden och röstsamtal räknas ändå in i månadens användning.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MonthlyUse" xml:space="preserve">
+    <value>Den här månaden: {0} textmeddelanden och {1} röstsamtal använda.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuietNowNote" xml:space="preserve">
+    <value>Tysta timmar gäller nu: förfrågan skickas utan textmeddelanden och röstsamtal.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PollTitle" xml:space="preserve">
+    <value>Tillgänglighetsförfrågan för insats</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PollHelp" xml:space="preserve">
+    <value>Frågar medlemmar om de är tillgängliga för en insats. De svarar Tillgänglig eller Kan inte komma.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeploymentLabel" xml:space="preserve">
+    <value>Insats</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoOpenDeployments" xml:space="preserve">
+    <value>Det finns ingen aktiv insats att fråga för.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PollMessageHelp" xml:space="preserve">
+    <value>Valfritt. Om det lämnas tomt läser medlemmarna insatsens namn.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartPollButton" xml:space="preserve">
+    <value>Skicka förfrågan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Avbryt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConsoleTitle" xml:space="preserve">
+    <value>Inkallningskonsol</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tile.Needed" xml:space="preserve">
+    <value>Behövs</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tile.Coming" xml:space="preserve">
+    <value>Kommer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tile.Available" xml:space="preserve">
+    <value>Tillgängliga</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tile.Cant" xml:space="preserve">
+    <value>Kan inte</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tile.Pending" xml:space="preserve">
+    <value>Väntar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tile.NoAnswer" xml:space="preserve">
+    <value>Inget svar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotReached" xml:space="preserve">
+    <value>{0} kunde inte nås.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Unsent" xml:space="preserve">
+    <value>{0} skickas fortfarande.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StandDownLabel" xml:space="preserve">
+    <value>Skicka avlysning till medlemmar som kommer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CloseButton" xml:space="preserve">
+    <value>Stäng inkallning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CloseConfirm" xml:space="preserve">
+    <value>Stäng den här inkallningen? Medlemmar kan då inte längre svara.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AutoRefresh" xml:space="preserve">
+    <value>uppdateras var 10:e sekund</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddToDeployment" xml:space="preserve">
+    <value>Öppna insatsens bemanning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnDeployment" xml:space="preserve">
+    <value>Med i insatsen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AvailableHeader" xml:space="preserve">
+    <value>Tillgängliga medlemmar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoneAvailable" xml:space="preserve">
+    <value>Ingen medlem har svarat tillgänglig ännu.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ResponsesHeader" xml:space="preserve">
+    <value>Svar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RespondTitle" xml:space="preserve">
+    <value>Ditt svar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="YourAnswer" xml:space="preserve">
+    <value>Ditt svar:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ComingButton" xml:space="preserve">
+    <value>Jag kommer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AvailableButton" xml:space="preserve">
+    <value>Tillgänglig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CantButton" xml:space="preserve">
+    <value>Kan inte komma</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EtaLabel" xml:space="preserve">
+    <value>Ankomst (minuter)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EtaHelp" xml:space="preserve">
+    <value>Valfritt: minuter tills du är på plats (0 till 720).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChangeAnswerHelp" xml:space="preserve">
+    <value>Du kan ändra ditt svar medan inkallningen är öppen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HoldsTitle" xml:space="preserve">
+    <value>Insatsbindningar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HoldsHelp" xml:space="preserve">
+    <value>Medlemmar som en insats håller borta från ordinarie schema, och vakanserna som öppnats för deras platser. Synkas var 15:e minut.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoHolds" xml:space="preserve">
+    <value>Ingen medlem är bunden av en insats.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShowReleased" xml:space="preserve">
+    <value>Visa släppta</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HideReleased" xml:space="preserve">
+    <value>Dölj släppta</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoVacancies" xml:space="preserve">
+    <value>Inga</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BackfillOffNote" xml:space="preserve">
+    <value>Ersättning är avstängd i utskicksreglerna: utlånade medlemmar tas inte bort från sina hemscheman och inga vakanser öppnas för deras platser.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Notice.StandDown.Title" xml:space="preserve">
+    <value>Avlysning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Notice.StandDown.Message" xml:space="preserve">
+    <value>Den akuta inkallningen är stängd. Avlysning: du behövs inte längre.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Notice.PollClosed.Title" xml:space="preserve">
+    <value>Insatsförfrågan stängd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Notice.PollClosed.Message" xml:space="preserve">
+    <value>Tillgänglighetsförfrågan för insatsen är stängd. Tack för ditt svar.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

@@ -94,10 +94,11 @@ namespace Resgrid.Services
 				{
 					videos = await FetchAsync(site, cancellationToken);
 				}
-				catch (Exception ex) when ((ex is HttpRequestException || ex is OperationCanceledException || ex is InvalidOperationException)
+				catch (Exception ex) when ((ex is HttpRequestException || ex is IOException || ex is OperationCanceledException || ex is InvalidOperationException)
 					&& !cancellationToken.IsCancellationRequested)
 				{
 					// A caller that gave up is not an outage: its cancellation propagates and the list is not marked for the retry interval.
+					// IOException covers a connection reset while the body streams in (HttpIOException derives from it).
 					// Unreachable for now: keep the list read before (or stay unknown) and try again shortly.
 					Framework.Logging.LogInfo($"Reading the Academy media list from {site}{AcademyManifests.SiteManifestFile} failed: {ex.Message}");
 					videos = previous?.Videos;

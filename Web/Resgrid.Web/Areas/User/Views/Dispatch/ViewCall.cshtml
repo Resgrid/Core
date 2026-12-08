@@ -1315,27 +1315,47 @@
                 // ADP catalog 39: after step-up the protocols tab is rendered again with the grant (case answers and the override and removal
                 // reasons as written) and swapped in place, so the call fields already revealed stay revealed. Its case forms are bound, so an
                 // override or a text to the caller carries the grant as well.
+                // Only the newest protocols request may fill the tab: a withheld load that finishes after a later reveal must not overwrite it
+                // (nor a slow reveal a later conceal).
+                var protocolsRequest = 0;
                 window.resgridAdpPageRevealed = function () {
+                    var request = ++protocolsRequest;
+                    // A conceal retry left on the tab would start a newer (withheld) request and drop this reveal's answer: it stays off
+                    // while the reveal is in flight, and comes back only if the reveal fails.
+                    $('#tab-8 .adp-protocols-retry').prop('disabled', true);
                     $.ajax({
                         url: '@Url.Action("CallProtocolsRevealed", "Dispatch", new { area = "User" })',
                         method: 'POST',
                         data: { callId: @Model.Call.CallId, __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').first().val() },
                         beforeSend: function (xhr) { resgridAdpReveal.applyGrantHeader(xhr); }
                     }).done(function (html) {
+                        if (request !== protocolsRequest) return;
                         $('#tab-8').html(html);
                         $('#tab-8 form').each(function () { resgridAdpReveal.bindForm(this); });
+                    }).fail(function () {
+                        if (request !== protocolsRequest) return;
+                        $('#tab-8 .adp-protocols-retry').prop('disabled', false);
                     });
                 };
                 // When the grant expires (or is concealed) the revealed tab leaves the DOM with the call fields, and the same action without
-                // the grant header puts back the withheld tab (REDACTED answers and reasons, unbound forms) as the page load had it.
+                // the grant header puts back the withheld tab (REDACTED answers and reasons, unbound forms) as the page load had it. If that
+                // load fails the tab says so and offers a retry, instead of staying blank.
                 window.resgridAdpPageConcealed = function () {
+                    var request = ++protocolsRequest;
                     $('#tab-8').empty();
                     $.ajax({
                         url: '@Url.Action("CallProtocolsRevealed", "Dispatch", new { area = "User" })',
                         method: 'POST',
                         data: { callId: @Model.Call.CallId, __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').first().val() }
                     }).done(function (html) {
+                        if (request !== protocolsRequest) return;
                         $('#tab-8').html(html);
+                    }).fail(function () {
+                        if (request !== protocolsRequest) return;
+                        $('#tab-8').empty().append($('<div class="alert alert-warning" role="alert"></div>').append(
+                            $('<span></span>').text(@Html.ScriptJson(localizer["ProtocolsWithheldReloadFailed"].Value)), ' ',
+                            $('<button type="button" class="btn btn-default btn-xs adp-protocols-retry"></button>').text(@Html.ScriptJson(localizer["ProtocolsReloadRetry"].Value))
+                                .on('click', window.resgridAdpPageConcealed)));
                     });
                 };
             </script>

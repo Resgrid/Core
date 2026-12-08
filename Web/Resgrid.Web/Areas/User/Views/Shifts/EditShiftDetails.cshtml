@@ -86,6 +86,24 @@
 							</div>
 						</div>
 						<div class="form-group">
+							<label class="col-sm-2 control-label" asp-for="LengthHours">@localizer["ShiftLengthLabel"]</label>
+							<div class="col-sm-3">
+								@* Quarter hours, as on the new-shift form; a stored length that is not one (set elsewhere) stays saveable unchanged. *@
+								<input type="number" class="form-control" asp-for="LengthHours" min="0.25" max="336" step="@(Model.LengthHours.HasValue && Model.LengthHours.Value % 0.25m != 0m ? "any" : "0.25")">
+							</div>
+							<div class="col-sm-offset-2 col-sm-10">
+								<span class="help-block m-b-none">@localizer["ShiftLengthHelp"]</span>
+							</div>
+						</div>
+						<div class="form-group">
+							<div class="col-sm-offset-2 col-sm-10">
+								<div class="checkbox">
+									<label><input type="checkbox" asp-for="ApplyTimesToPastDays" /> @localizer["ApplyTimesToPastDaysLabel"]</label>
+								</div>
+								<span class="help-block m-b-none">@localizer["ApplyTimesToPastDaysHelp"]</span>
+							</div>
+						</div>
+						<div class="form-group">
 							<div class="col-sm-offset-2 col-sm-10">
 								<div class="checkbox">
 									<label><input type="checkbox" asp-for="RequireApproval" /> @localizer["RequireApprovalLabel"]</label>

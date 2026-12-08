@@ -51,6 +51,8 @@
                 if (!response.ok) { blocked = response.status === 409; say(result.error || 'Draft could not be saved. Correct the form and try again.'); return; }
                 if (!Number.isSafeInteger(result.rowVersion) || result.rowVersion <= Number(version.value)) throw new Error('Invalid version response');
                 version.value = String(result.rowVersion); savedGeneration = sentGeneration;
+                // Tells the ADP reveal module the form holds nothing unsaved, so a grant expiry may replace the page with its withheld GET.
+                if (generation === savedGeneration) form.dispatchEvent(new CustomEvent('adp:draft-saved'));
                 say(generation === savedGeneration ? 'Draft saved. Attachments require Save Draft.' : 'Unsaved changes');
             } catch (_) { blocked = true; say('Save could not be confirmed. Your text remains here. Reload to check the saved draft before continuing.'); }
             finally { pending = null; if (!manual && generation !== savedGeneration && !blocked && !needsGrant && savedGeneration === sentGeneration) schedule(); }

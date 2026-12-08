@@ -170,4 +170,8 @@
   <data name="Next" xml:space="preserve"><value>Наступна</value></data>
   <data name="IntervalUnit" xml:space="preserve"><value>Одиниця інтервалу</value></data>
   <data name="ImportPreviewAll" xml:space="preserve"><value>Показати інші дійсні рядки ({0})</value></data>
+  <data name="PresetLegalNotice" xml:space="preserve">
+    <value>Це не юридична консультація. Інтервали обслуговування в шаблонах — це запропоновані відправні точки з поширених стандартів і практики виробників. Що саме потрібно, визначають чинні норми, уповноважений орган, страховик та інструкції виробника: підтвердьте з ними кожен інтервал, перш ніж на нього покладатися.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

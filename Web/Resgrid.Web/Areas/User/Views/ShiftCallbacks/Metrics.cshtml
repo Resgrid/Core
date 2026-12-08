@@ -1,0 +1,87 @@
+﻿@using Resgrid.Web.Areas.User.Models.ShiftCallbacks
+@model MetricsView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftCallbacks.ShiftCallbacks> text
+@*
+    Callback metrics (SM5) over the last 30 or 90 days for the vacancies the manager may work: fill rate, time to fill, offers per fill and
+    answers by channel.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["MetricsTitle"];
+    ViewData["CallbacksTitle"] = text["MetricsTitle"].Value;
+    ViewData["CallbacksSubtitle"] = text["MetricsSubtitle", Model.Days].Value;
+    ViewData["CallbacksSection"] = "Metrics";
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="callback-pills" id="callbacks-metrics-period">
+        <a asp-controller="ShiftCallbacks" asp-action="Metrics" asp-route-area="User" asp-route-days="30" class="@(Model.Days == 30 ? "is-current" : "")"><span class="label label-default">@text["Last30Days"]</span></a>
+        <a asp-controller="ShiftCallbacks" asp-action="Metrics" asp-route-area="User" asp-route-days="90" class="@(Model.Days == 90 ? "is-current" : "")"><span class="label label-default">@text["Last90Days"]</span></a>
+    </div>
+
+    <div class="rgw-stat-tiles" id="callbacks-metrics-tiles">
+        <div class="rgw-stat-tile"><div class="rgw-stat-label">@text["Metric.FillRate"]</div><div class="rgw-stat-value">@Model.FillRate</div></div>
+        <div class="rgw-stat-tile"><div class="rgw-stat-label">@text["Metric.AverageToFill"]</div><div class="rgw-stat-value">@Model.AverageHoursToFill</div></div>
+        <div class="rgw-stat-tile"><div class="rgw-stat-label">@text["Metric.MedianToFill"]</div><div class="rgw-stat-value">@Model.MedianHoursToFill</div></div>
+        <div class="rgw-stat-tile"><div class="rgw-stat-label">@text["Metric.OffersPerFill"]</div><div class="rgw-stat-value">@Model.OffersPerFill</div></div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4">
+            <div class="ibox" id="callbacks-metrics-vacancies">
+                <div class="ibox-title"><h5>@text["VacanciesHeader"]</h5></div>
+                <div class="ibox-content">
+                    <table class="table rgw-table">
+                        <tbody>
+                            <tr><td>@text["Metric.Opened"]</td><td class="callback-num">@Model.Opened</td></tr>
+                            <tr><td>@text["Metric.Filled"]</td><td class="callback-num">@Model.Filled</td></tr>
+                            <tr><td class="rgw-sub">@text["Metric.FilledByOffer"]</td><td class="callback-num">@Model.FilledByOffer</td></tr>
+                            <tr><td class="rgw-sub">@text["Metric.FilledManually"]</td><td class="callback-num">@Model.FilledManually</td></tr>
+                            <tr><td>@text["Metric.Expired"]</td><td class="callback-num">@Model.Expired</td></tr>
+                            <tr><td>@text["Metric.Cancelled"]</td><td class="callback-num">@Model.Cancelled</td></tr>
+                            <tr><td>@text["Metric.StillOpen"]</td><td class="callback-num">@Model.StillOpen</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="ibox" id="callbacks-metrics-offers">
+                <div class="ibox-title"><h5>@text["OffersHeader"]</h5></div>
+                <div class="ibox-content">
+                    <table class="table rgw-table">
+                        <tbody>
+                            <tr><td>@text["Metric.OffersSent"]</td><td class="callback-num">@Model.OffersSent</td></tr>
+                            <tr><td>@text["Metric.Accepted"]</td><td class="callback-num">@Model.Accepted</td></tr>
+                            <tr><td>@text["Metric.Declined"]</td><td class="callback-num">@Model.Declined</td></tr>
+                            <tr><td>@text["Metric.NoAnswer"]</td><td class="callback-num">@Model.NoAnswer</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="ibox" id="callbacks-metrics-channels">
+                <div class="ibox-title"><h5>@text["AnswersByChannelHeader"]</h5></div>
+                <div class="ibox-content">
+                    @if (Model.AnswersByChannel.Count == 0)
+                    {
+                        <p class="text-muted">@text["NoAnswers"]</p>
+                    }
+                    else
+                    {
+                        <table class="table rgw-table">
+                            <tbody>
+                                @foreach (var pair in Model.AnswersByChannel)
+                                {
+                                    <tr><td>@pair.Key</td><td class="callback-num">@pair.Value</td></tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

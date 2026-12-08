@@ -3,6 +3,6 @@
   "revision": 1,
   "kind": "partner",
   "launch": "lti13",
-  "title": "Partner continuing education (LTI 1.3)",
-  "summary": "Accredited continuing-education courses from a content partner, launched from Resgrid over LTI 1.3 with completions reported back to the transcript. The partner keeps the accreditation and reports it; Resgrid hosts the launch."
+  "title": "Courses from your own content provider (LTI 1.3)",
+  "summary": "Continuing-education or e-learning courses the department licenses directly from a provider (Resgrid sells none), registered as an LTI 1.3 tool and launched from a lesson, with the score reported back to the transcript. The provider keeps any accreditation and reports it; Resgrid hosts the launch."
 }

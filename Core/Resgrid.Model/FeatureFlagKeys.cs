@@ -272,6 +272,43 @@ namespace Resgrid.Model
 		public const string ShiftsTradeLedger = "Shifts.TradeLedger";
 
 		/// <summary>
+		/// Shifts SM3 rotations and positions rollout (free tier D28, shifts plan SM3): off hides the rotation, position and role coverage pages
+		/// and v4 routes and skips the rotation generation worker; shift days and relief days already generated stay. Seeded on by M0447.
+		/// </summary>
+		public const string ShiftsRotations = "Shifts.Rotations";
+
+		/// <summary>
+		/// Shifts SM4 availability rollout (free tier, shifts plan §4.6, SF-35): off hides the availability, labor class and segment adjustment
+		/// pages and v4 routes, stops applying availability staffing levels, and the roster ignores segment adjustments; rows stay. Seeded on
+		/// by M0449.
+		/// </summary>
+		public const string ShiftsAvailability = "Shifts.Availability";
+
+		/// <summary>
+		/// Shifts SM4 labor rules rollout (free safety packs, shifts plan §4.12): off hides the labor rules pages and v4 routes and no rule is
+		/// evaluated at sign-up, assignment or trade; rule sets, overrides and opt-outs stay. Seeded on by M0450.
+		/// </summary>
+		public const string ShiftsLaborRules = "Shifts.LaborRules";
+
+		/// <summary>
+		/// Shifts SM4 coverage look-ahead rollout (free tier, SF-11, VS17, VS18): off hides the coverage page and v4 routes and the analyzer
+		/// worker skips the department; alerts stay. Seeded on by M0451.
+		/// </summary>
+		public const string ShiftsCoverage = "Shifts.Coverage";
+
+		/// <summary>
+		/// Shifts SM5 open shifts rollout (free tier, shifts plan §4.10): off hides the vacancy and callback pages and v4 routes, the worker
+		/// sends no waves for the department and no vacancy opens automatically; vacancies, campaigns and the offer log stay. Seeded on by M0452.
+		/// </summary>
+		public const string ShiftsVacancies = "Shifts.Vacancies";
+
+		/// <summary>
+		/// Shifts SM5 emergency recall and deployment backfill rollout (free tier, VS26, VS28, VS45): off hides the recall console, deployment
+		/// poll and v4 routes, and deployment holds stop syncing (holds already written stay). Seeded on by M0453.
+		/// </summary>
+		public const string ShiftsRecall = "Shifts.Recall";
+
+		/// <summary>
 		/// Workforce Pro SM7 time and pay rollout (child of <see cref="WorkforcePro"/>, shifts plan §4.12-§4.17): off hides pay setup, timecards,
 		/// the labor cost report, their v4 routes and the pay sweep; the data is kept. Seeded off by the time and pay migration (M0443).
 		/// </summary>

@@ -24,7 +24,18 @@ namespace Resgrid.Model
 		Manual = 0,
 
 		/// <summary>Written by an approved Shifts time-off request (SM4); owned by the request, read-only everywhere else.</summary>
-		TimeOff = 1
+		TimeOff = 1,
+
+		/// <summary>
+		/// A relief (Kelly) day a rotation's relief rule granted (SM3); owned by the <see cref="ShiftReliefDay"/> ledger row. Off duty, never
+		/// pauses training, so the training leave page does not list it.
+		/// </summary>
+		Relief = 2,
+		/// <summary>
+		/// A deployed member held off home rosters for the deployment window (SM5, VS45); owned by the <see cref="ShiftDeploymentHold"/> row.
+		/// Off duty, never pauses training, so the training leave page does not list it.
+		/// </summary>
+		Deployment = 3
 	}
 
 	/// <summary>
@@ -79,6 +90,20 @@ namespace Resgrid.Model
 
 		[NotMapped]
 		[JsonIgnore]
+		public bool IsFromRelief => Source == (int)MemberLeaveSources.Relief;
+
+		/// <summary>Written by a deployment hold (SM5, VS45): off duty for the deployment window, never pauses training.</summary>
+		[NotMapped]
+		[JsonIgnore]
+		public bool IsFromDeployment => Source == (int)MemberLeaveSources.Deployment;
+
+		/// <summary>Written by Shifts (time off, relief or a deployment hold) and changed only there.</summary>
+		[NotMapped]
+		[JsonIgnore]
+		public bool IsSystemOwned => Source != (int)MemberLeaveSources.Manual;
+
+		[NotMapped]
+		[JsonIgnore]
 		public object IdValue
 		{
 			get { return MemberLeavePeriodId; }
@@ -95,7 +120,7 @@ namespace Resgrid.Model
 		public int IdType => 0;
 
 		[NotMapped]
-		public IEnumerable<string> IgnoredProperties => new string[] { "IdValue", "IdType", "TableName", "IdName", "IsFromTimeOff" };
+		public IEnumerable<string> IgnoredProperties => new string[] { "IdValue", "IdType", "TableName", "IdName", "IsFromTimeOff", "IsFromRelief", "IsFromDeployment", "IsSystemOwned" };
 	}
 
 	/// <summary>Which readers honour which leave periods (D45). Pure; every reader filters through here.</summary>
@@ -115,6 +140,29 @@ namespace Resgrid.Model
 		/// <summary>True when an off-duty period of <paramref name="userId"/> covers <paramref name="utc"/> (start inclusive, end exclusive).</summary>
 		public static bool IsOffDutyAt(IEnumerable<MemberLeavePeriod> leaves, string userId, DateTime utc) =>
 			OffDutyPeriods(leaves).Any(l => String.Equals(l.UserId, userId, StringComparison.OrdinalIgnoreCase) && l.StartsOn <= utc && l.EndsOn > utc);
+
+		/// <summary>
+		/// The duty-window leave rule, shared by the shift roster and the dispatcher desk so they never disagree. A window that has not started
+		/// at <paramref name="nowUtc"/> (planning) is on leave when an off-duty period covers any part of it, so leave from 14:00 takes the
+		/// member off tomorrow's 08:00 day; a running window when a period covers its start or now (who is on duty at this moment); a window
+		/// that has ended, or one judged without a now, when a period covered its start (the hours worked before the leave stay).
+		/// </summary>
+		public static bool IsOffDutyForWindow(IEnumerable<MemberLeavePeriod> leaves, string userId, DateTime startUtc, DateTime endUtc, DateTime? nowUtc)
+		{
+			var periods = OffDutyPeriods(leaves).Where(l => String.Equals(l.UserId, userId, StringComparison.OrdinalIgnoreCase)).ToList();
+			if (periods.Count == 0)
+				return false;
+			if (periods.Any(l => l.StartsOn <= startUtc && l.EndsOn > startUtc))
+				return true;
+			if (!nowUtc.HasValue)
+				return false;
+
+			var now = nowUtc.Value;
+			if (now < startUtc)
+				return periods.Any(l => l.StartsOn < endUtc && l.EndsOn > startUtc);
+
+			return now < endUtc && periods.Any(l => l.StartsOn <= now && l.EndsOn > now);
+		}
 	}
 
 	/// <summary>What a member can pin to My Training. Append only.</summary>

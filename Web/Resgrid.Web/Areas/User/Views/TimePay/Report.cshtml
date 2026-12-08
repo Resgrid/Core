@@ -9,11 +9,30 @@
     ViewBag.Title = "Resgrid | " + L["TimeAndPay"];
     var report = Model.Report;
     var currency = report.Currency;
+    // Pay amounts resolve under the reader's own grant: withheld until revealed (ReportRevealed), then replaced by the GET when the grant ends.
+    var protectedPage = report.CostsWithheld || Model.ProtectedGrant != null;
+    var adpReveal = new Resgrid.Web.Areas.User.Models.AdpRevealView
+    {
+        BannerTitle = L["ProtectedPayData"].Value,
+        GrantExpiresOnUtc = Model.ProtectedGrantExpiresOnUtc,
+        ServerRevealed = Model.ProtectedGrant != null,
+        BindForms = new List<string>()
+    };
 }
 
 @await Html.PartialAsync("_Shell")
 
 <div class="wrapper wrapper-content rgw-page">
+    @if (report.CostsWithheld)
+    {
+        <partial name="_AdpRevealBanner" model="adpReveal" />
+        <form id="adp-report-reveal-form" method="post" action="@Url.Action("ReportRevealed", "TimePay", new { area = "User" })">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="from" value="@TimePayForm.DateInput(Model.From)" />
+            <input type="hidden" name="to" value="@TimePayForm.DateInput(Model.To)" />
+            <input type="hidden" name="groupBy" value="@Model.GroupBy" />
+        </form>
+    }
     <div class="ibox">
         <div class="ibox-content">
             <form method="get" asp-action="Report" class="form-inline m-b-sm" id="report-filter">
@@ -65,3 +84,29 @@
         </div>
     </div>
 </div>
+
+@section Scripts {
+    @if (protectedPage)
+    {
+        @if (report.CostsWithheld)
+        {
+            <script type="text/javascript">
+                window.resgridAdpPageRevealed = function () {
+                    resgridAdpReveal.submitWithGrant(document.getElementById('adp-report-reveal-form'));
+                };
+            </script>
+        }
+        @if (Model.ProtectedGrant != null)
+        {
+            @* ReportRevealed rendered the pay amounts in plain text: when the grant expires (or is concealed) the page content leaves the DOM
+               at once (held in the reveal module's memory only, never on screen) and the page is replaced by the withheld GET of the same
+               range. A navigation alone would leave the amounts on screen until the next page arrived. *@
+            <script type="text/javascript">
+                window.resgridAdpPageConcealed = function () {
+                    resgridAdpReveal.concealServerContent({ hold: document.querySelector('.wrapper-content'), withheldUrl: @Html.ScriptJson(Url.Action("Report", "TimePay", new { area = "User", from = TimePayForm.DateInput(Model.From), to = TimePayForm.DateInput(Model.To), groupBy = Model.GroupBy })) });
+                };
+            </script>
+        }
+        <partial name="_AdpRevealScripts" model="adpReveal" />
+    }
+}

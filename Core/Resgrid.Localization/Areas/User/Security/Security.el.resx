@@ -2373,6 +2373,158 @@
   <data name="AuditLogTypeShiftTradeRulesChanged" xml:space="preserve">
     <value>Αλλαγή κανόνων ανταλλαγής βαρδιών</value>
   </data>
+  <data name="AuditLogTypeShiftTimesChanged" xml:space="preserve">
+    <value>Οι ώρες βάρδιας άλλαξαν</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeShiftRosterPolicyChanged" xml:space="preserve">
+    <value>Οι ρυθμίσεις του προγράμματος βαρδιών άλλαξαν</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRotationsSectionHeader" xml:space="preserve">
+    <value>Βάρδιες: εναλλαγές και θέσεις</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsManageRotationsLabel" xml:space="preserve">
+    <value>Διαχείριση εναλλαγών και θέσεων</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsManageRotationsNote" xml:space="preserve">
+    <value>Δημιουργία μοτίβων εναλλαγής, σύνδεση βάρδιας με ομάδα ενός μοτίβου και εφαρμογή του, καταγραφή εξαιρέσεων ημερών, ορισμός κανόνων ανάπαυσης (ημέρες Kelly) και θέσεων βάρδιας, και ορισμός ποιος ρόλος μπορεί να καλύψει άλλον. Με το κλείδωμα ομάδας, μόνο για βάρδιες που περιλαμβάνουν τη δική τους ομάδα, και όχι για μοτίβα ή κάλυψη ρόλων. Τα μέλη βλέπουν πάντα την εναλλαγή, την ομάδα τους και τις θέσεις της ημέρας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeShiftPatternChanged" xml:space="preserve">
+    <value>Το μοτίβο εναλλαγής άλλαξε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeShiftPatternRegenerated" xml:space="preserve">
+    <value>Η εναλλαγή βάρδιας εφαρμόστηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeShiftDayExceptionChanged" xml:space="preserve">
+    <value>Η εξαίρεση ημέρας εναλλαγής άλλαξε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeReliefRuleChanged" xml:space="preserve">
+    <value>Ο κανόνας ανάπαυσης άλλαξε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeShiftPositionChanged" xml:space="preserve">
+    <value>Η θέση βάρδιας άλλαξε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeRoleCoverageChanged" xml:space="preserve">
+    <value>Η κάλυψη ρόλου άλλαξε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeSeatQualificationModeChanged" xml:space="preserve">
+    <value>Ο τρόπος ελέγχου προσόντων θέσης άλλαξε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermLaborRulesSectionHeader" xml:space="preserve">
+    <value>Βάρδιες: κανόνες χρόνου εργασίας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsManageLaborRulesLabel" xml:space="preserve">
+    <value>Διαχείριση κανόνων χρόνου εργασίας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsManageLaborRulesNote" xml:space="preserve">
+    <value>Προσθήκη, αλλαγή, ενεργοποίηση και απόσυρση συνόλων κανόνων εργασίας και ανάπαυσης (πακέτα όπως εργασία/ανάπαυση NWCG ή χρόνος εργασίας ΕΕ) και καταγραφή ή ανάκληση των εξαιρέσεων μελών από το όριο χρόνου εργασίας. Για όλο το τμήμα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsOverrideLaborRulesLabel" xml:space="preserve">
+    <value>Παράκαμψη κανόνων χρόνου εργασίας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsOverrideLaborRulesNote" xml:space="preserve">
+    <value>Συνέχιση μιας εγγραφής, ανάθεσης ή ανταλλαγής που απορρίπτει ένας κανόνας αποκλεισμού, με αιτιολογία που καταγράφεται. Με κλείδωμα ομάδας, μόνο για μέλη της δικής του ομάδας. Οι κανόνες που απαιτούν μόνο αιτιολογία δεν χρειάζονται αυτό το δικαίωμα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeMemberLaborClassChanged" xml:space="preserve">
+    <value>Η κατηγορία απασχόλησης του μέλους άλλαξε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeAvailabilitySetBySupervisor" xml:space="preserve">
+    <value>Διαθεσιμότητα ορίστηκε από προϊστάμενο</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeShiftSegmentAdjusted" xml:space="preserve">
+    <value>Τμήμα βάρδιας προσαρμόστηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeLaborRuleSetActivated" xml:space="preserve">
+    <value>Σύνολο κανόνων εργασίας ενεργοποιήθηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeLaborRuleSetChanged" xml:space="preserve">
+    <value>Σύνολο κανόνων εργασίας άλλαξε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeLaborRuleOverridden" xml:space="preserve">
+    <value>Κανόνας εργασίας παρακάμφθηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeWorkingTimeOptOutRecorded" xml:space="preserve">
+    <value>Εξαίρεση από το όριο χρόνου εργασίας καταγράφηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeWorkingTimeOptOutWithdrawn" xml:space="preserve">
+    <value>Εξαίρεση από το όριο χρόνου εργασίας ανακλήθηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermVacanciesSectionHeader" xml:space="preserve">
+    <value>Βάρδιες: κενές θέσεις και ανάκληση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsManageVacanciesLabel" xml:space="preserve">
+    <value>Διαχείριση κενών θέσεων</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsManageVacanciesNote" xml:space="preserve">
+    <value>Άνοιγμα, ακύρωση και χειροκίνητη κάλυψη κενών θέσεων, έναρξη και διακοπή εκστρατειών κλήσης και αλλαγή του τρόπου αποστολής τους (κανάλια, κύματα, ώρες σιγής, όρια SMS και φωνητικών κλήσεων). Με κλείδωμα ομάδας, μόνο για κενές θέσεις της δικής του ομάδας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsStartRecallLabel" xml:space="preserve">
+    <value>Έναρξη ανάκλησης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsStartRecallNote" xml:space="preserve">
+    <value>Έναρξη και κλείσιμο έκτακτης ανάκλησης ή δημοσκόπησης διαθεσιμότητας για αποστολή, που φτάνει στα μέλη εκτός υπηρεσίας με κρίσιμη ειδοποίηση push (και SMS ή φωνητική κλήση όταν επιτρέπεται). Για όλο το τμήμα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeVacancyCreatedManually" xml:space="preserve">
+    <value>Κενή θέση δημιουργήθηκε χειροκίνητα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeVacancyCancelled" xml:space="preserve">
+    <value>Κενή θέση ακυρώθηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeVacancyFilledManually" xml:space="preserve">
+    <value>Κενή θέση καλύφθηκε χειροκίνητα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeCampaignStarted" xml:space="preserve">
+    <value>Εκστρατεία κλήσης ξεκίνησε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeCampaignStopped" xml:space="preserve">
+    <value>Εκστρατεία κλήσης διακόπηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeRecallStarted" xml:space="preserve">
+    <value>Ανάκληση ξεκίνησε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeRecallClosed" xml:space="preserve">
+    <value>Ανάκληση έκλεισε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeVacancyDeliveryPolicyChanged" xml:space="preserve">
+    <value>Η πολιτική αποστολής κενών θέσεων άλλαξε</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>
 
 

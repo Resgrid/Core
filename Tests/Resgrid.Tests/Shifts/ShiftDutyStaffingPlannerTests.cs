@@ -530,6 +530,59 @@ namespace Resgrid.Tests.Shifts
 			(window.EndsOnUtc - window.StartsOnUtc).Should().Be(TimeSpan.FromHours(hours));
 		}
 
+		private static Resgrid.Model.Roster.RosterSegment Segment(string userId, Resgrid.Model.Roster.RosterSegmentSources source, DateTime startUtc, double hours,
+			bool onLeave = false, Resgrid.Model.Roster.RosterSegmentStates state = Resgrid.Model.Roster.RosterSegmentStates.Confirmed, int dayId = 9) =>
+			new Resgrid.Model.Roster.RosterSegment
+			{
+				DepartmentId = 1, UserId = userId, ShiftId = 1, ShiftDayId = dayId, ShiftName = "A Shift", Source = source, State = state, OnLeave = onLeave,
+				StartsOnUtc = startUtc, EndsOnUtc = startUtc.AddHours(hours)
+			};
+
+		[Test]
+		public void Holdover_and_early_relief_join_the_day_they_touch_into_one_window()
+		{
+			var windows = ShiftStaffingAutomationService.WindowsOf(new[]
+			{
+				Segment("a", Resgrid.Model.Roster.RosterSegmentSources.Standing, Monday0700, 12),
+				Segment("a", Resgrid.Model.Roster.RosterSegmentSources.Holdover, Monday0700.AddHours(12), 2),
+				Segment("b", Resgrid.Model.Roster.RosterSegmentSources.EarlyRelief, Monday0700.AddHours(-1), 1),
+				Segment("B", Resgrid.Model.Roster.RosterSegmentSources.Signup, Monday0700, 12)
+			});
+
+			windows.Should().HaveCount(2);
+			var a = windows.Single(w => w.UserId == "a");
+			(a.StartsOnUtc, a.EndsOnUtc).Should().Be((Monday0700, Monday0700.AddHours(14)));
+			var b = windows.Single(w => w.UserId.Equals("b", StringComparison.OrdinalIgnoreCase));
+			(b.StartsOnUtc, b.EndsOnUtc).Should().Be((Monday0700.AddHours(-1), Monday0700.AddHours(12)));
+			b.ShiftName.Should().Be("A Shift");
+		}
+
+		[Test]
+		public void A_partial_window_and_a_disjoint_holdover_keep_their_own_keys()
+		{
+			var windows = ShiftStaffingAutomationService.WindowsOf(new[]
+			{
+				Segment("a", Resgrid.Model.Roster.RosterSegmentSources.Partial, Monday0700.AddHours(2), 4),
+				Segment("a", Resgrid.Model.Roster.RosterSegmentSources.Holdover, Monday0700.AddHours(12), 2)
+			}).OrderBy(w => w.StartsOnUtc).ToList();
+
+			windows.Select(w => (w.StartsOnUtc, w.EndsOnUtc)).Should().Equal((Monday0700.AddHours(2), Monday0700.AddHours(6)), (Monday0700.AddHours(12), Monday0700.AddHours(14)));
+			windows.Select(w => w.Key).Should().OnlyHaveUniqueItems();
+		}
+
+		[Test]
+		public void Leave_marked_by_the_roster_is_left_to_the_planner_and_pending_or_static_rows_are_not_windows()
+		{
+			var windows = ShiftStaffingAutomationService.WindowsOf(new[]
+			{
+				Segment("leave", Resgrid.Model.Roster.RosterSegmentSources.Standing, Monday0700, 12, onLeave: true),
+				Segment("waiting", Resgrid.Model.Roster.RosterSegmentSources.Signup, Monday0700, 12, state: Resgrid.Model.Roster.RosterSegmentStates.Pending),
+				new Resgrid.Model.Roster.RosterSegment { UserId = "crew", Source = Resgrid.Model.Roster.RosterSegmentSources.Static, StartsOnUtc = Monday0700, EndsOnUtc = Monday0700.AddHours(12) }
+			});
+
+			windows.Select(w => w.UserId).Should().Equal("leave");
+		}
+
 		[Test]
 		public void A_failed_start_is_retried_and_given_up_after_the_attempts_run_out()
 		{
@@ -568,13 +621,13 @@ namespace Resgrid.Tests.Shifts
 				ShiftDutyStaffingChangeId = 4, SourceKind = window.SourceKind, SourceId = 1, ShiftId = 1, UserId = "crew", WindowStartsOnUtc = window.StartsOnUtc,
 				WindowEndsOnUtc = window.EndsOnUtc, StartDueOnUtc = Monday0700, StartOutcome = (int)ShiftDutyStaffingOutcomes.Pending, UpdatedOnUtc = Monday0700
 			};
-			DutyStaffingPlanInput Input(DateTime staffingOn) => new DutyStaffingPlanInput
+			DutyStaffingPlanInput Input(DateTime staffingOn, string note = "Shift start: A Shift") => new DutyStaffingPlanInput
 			{
 				UtcNow = Monday0700.AddMinutes(10), Config = Config(), StartStaffing = OnShift, EndStaffing = OffDuty, Windows = new[] { window }, Rows = new[] { pending },
 				Members = new Dictionary<string, DutyStaffingMember>
 				{
 					["crew"] = new DutyStaffingMember { UserId = "crew", IsActive = true, StaffingRowId = 77, Staffing = OnShift, StaffingMeaning = (int)StaffingBaseTypes.OnShift,
-						StaffingOnUtc = staffingOn }
+						StaffingOnUtc = staffingOn, StaffingNote = note }
 				}
 			};
 
@@ -587,6 +640,14 @@ namespace Resgrid.Tests.Shifts
 			var own = ShiftDutyStaffingPlanner.Plan(Input(Monday0700.AddHours(-1))).Single();
 			own.Outcome.Should().Be(ShiftDutyStaffingOutcomes.AlreadyAtTarget);
 			own.LinkedStaffingRowId.Should().BeNull();
+
+			// The same staffing at the same moment set by a person (no automation note, or an end's note) is theirs: never adopted.
+			foreach (var note in new[] { null, "", "Back from training", "Shift end: A Shift" })
+			{
+				var manual = ShiftDutyStaffingPlanner.Plan(Input(Monday0700.AddSeconds(5), note)).Single();
+				manual.Outcome.Should().Be(ShiftDutyStaffingOutcomes.AlreadyAtTarget, "row 77 has note '{0}'", note);
+				manual.LinkedStaffingRowId.Should().BeNull();
+			}
 		}
 
 		[Test]
@@ -604,7 +665,7 @@ namespace Resgrid.Tests.Shifts
 				Members = new Dictionary<string, DutyStaffingMember>
 				{
 					["crew"] = new DutyStaffingMember { UserId = "crew", IsActive = true, StaffingRowId = 88, Staffing = OffDuty, StaffingMeaning = (int)StaffingBaseTypes.OffDuty,
-						StaffingOnUtc = end.AddSeconds(5) }
+						StaffingOnUtc = end.AddSeconds(5), StaffingNote = "Shift end: #1" }
 				}
 			};
 
@@ -612,6 +673,13 @@ namespace Resgrid.Tests.Shifts
 			linked.Kind.Should().Be(DutyStaffingActionKinds.End);
 			linked.Outcome.Should().Be(ShiftDutyStaffingOutcomes.Applied);
 			linked.LinkedStaffingRowId.Should().Be(88);
+
+			// A supervisor set (protected) Off Duty after the claim: their row is never recorded as the automation's.
+			input.Members["crew"].StaffingNote = "Sick";
+			var supervisor = ShiftDutyStaffingPlanner.Plan(input).Single();
+			supervisor.Outcome.Should().Be(ShiftDutyStaffingOutcomes.AlreadyAtTarget);
+			supervisor.LinkedStaffingRowId.Should().BeNull();
+			input.Members["crew"].StaffingNote = "Shift end: #1";
 
 			// An end nobody claimed yet: the member set Off Duty themselves.
 			row.EndOutcome = null;

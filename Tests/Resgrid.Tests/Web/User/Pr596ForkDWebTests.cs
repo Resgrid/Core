@@ -34,7 +34,9 @@ const src = fs.readFileSync(process.argv[1], 'utf8');
 const values = JSON.parse(process.argv[2]);
 const out = values.map(function (attr) {
   let replaced = null;
-  const window = { location: { origin: 'https://resgrid.example', replace: function (p) { replaced = p; } } };
+  // The reveal module's helper follows withheldUrl when nothing typed is held (PR #599 round 2); the stub records what it was given.
+  const window = { location: { origin: 'https://resgrid.example', replace: function (p) { replaced = p; } },
+    resgridAdpReveal: { concealServerContent: function (o) { replaced = o.withheldUrl; } } };
   const page = { getAttribute: function () { return attr; } };
   const document = { querySelectorAll: function () { return []; }, querySelector: function (s) { return s === '[data-task-conceal]' ? page : null; } };
   vm.runInNewContext(src, { window: window, document: document, URL: URL, encodeURIComponent: encodeURIComponent, decodeURIComponent: decodeURIComponent });

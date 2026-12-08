@@ -735,4 +735,10 @@
   <data name="LinkedCallUnavailable" xml:space="preserve">
     <value>لم يعد أحد البلاغات المرتبطة متاحًا وأُزيل من القائمة. راجع البلاغات المرتبطة ثم أرسل النموذج مرة أخرى.</value>
   </data>
+  <data name="ProtocolsWithheldReloadFailed" xml:space="preserve">
+    <value>تعذّرت إعادة تحميل علامة تبويب البروتوكولات.</value>
+  </data>
+  <data name="ProtocolsReloadRetry" xml:space="preserve">
+    <value>حاول مرة أخرى</value>
+  </data>
 </root>

@@ -56,6 +56,11 @@ namespace Resgrid.Workers.Console.Tasks
 				// Third phase (shifts plan §4.7, SM4): time-off leave and return staffing, and escalation of waiting requests.
 				await RunTimeOffAsync(cancellationToken);
 
+				// Availability staffing (shifts plan §4.6, SM4): the staffing level of availability windows starting now. After time off: a
+				// member whose staffing was written since a window came due keeps it. Its own failures never stop the pass.
+				if (!cancellationToken.IsCancellationRequested)
+					await RunAvailabilityStaffingAsync(cancellationToken);
+
 				if (cancellationToken.IsCancellationRequested)
 					return;
 
@@ -161,6 +166,25 @@ namespace Resgrid.Workers.Console.Tasks
 			catch (Exception ex)
 			{
 				Resgrid.Framework.Logging.LogException(ex, "Time off sweep pass failed");
+				_logger.LogError(ex.ToString());
+			}
+		}
+
+		private async Task RunAvailabilityStaffingAsync(CancellationToken cancellationToken)
+		{
+			try
+			{
+				var applied = await new AvailabilityStaffingLogic().ProcessAsync(DateTime.UtcNow, cancellationToken);
+				if (applied > 0)
+					_logger.LogInformation($"StaffingSchedule::Availability: {applied} staffing levels written.");
+			}
+			catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+			{
+				_logger.LogInformation("StaffingSchedule::Availability staffing pass cancelled.");
+			}
+			catch (Exception ex)
+			{
+				Resgrid.Framework.Logging.LogException(ex, "Availability staffing pass failed");
 				_logger.LogError(ex.ToString());
 			}
 		}

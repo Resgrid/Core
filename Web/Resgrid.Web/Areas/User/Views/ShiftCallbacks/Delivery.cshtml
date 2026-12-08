@@ -1,0 +1,49 @@
+﻿@using Resgrid.Web.Areas.User.Models.ShiftCallbacks
+@model DeliveryView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftCallbacks.ShiftCallbacks> text
+@*
+    Callback delivery settings (SM5, setting 157; department-wide managers): channels, waves, quiet hours, SMS and voice caps (counts, never
+    money), automatic vacancies and the unfilled alert, with this month's metered use. Field names match VacancyDeliveryPolicy (Admin Assist
+    points at them; the editors are in _DeliveryFields so they bind with asp-for under those names).
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["DeliveryTitle"];
+    ViewData["CallbacksTitle"] = text["DeliveryTitle"].Value;
+    ViewData["CallbacksSubtitle"] = text["DeliverySubtitle"].Value;
+    ViewData["CallbacksSection"] = "Delivery";
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="rgw-stat-tiles" id="callbacks-usage">
+        <div class="rgw-stat-tile"><div class="rgw-stat-label">@text["UsageSms"]</div><div class="rgw-stat-value">@Model.MonthlySmsUsed</div><div class="rgw-sub">@(Model.MonthlySmsRemaining.HasValue ? text["LeftThisMonth", Model.MonthlySmsRemaining.Value].Value : text["NoCap"].Value)</div></div>
+        <div class="rgw-stat-tile"><div class="rgw-stat-label">@text["UsageVoice"]</div><div class="rgw-stat-value">@Model.MonthlyVoiceUsed</div><div class="rgw-sub">@(Model.MonthlyVoiceRemaining.HasValue ? text["LeftThisMonth", Model.MonthlyVoiceRemaining.Value].Value : text["NoCap"].Value)</div></div>
+        <div class="rgw-stat-tile"><div class="rgw-stat-label">@text["Section.QuietHours"]</div><div class="rgw-stat-value">@(Model.QuietNow ? text["QuietNowYes"] : text["QuietNowNo"])</div></div>
+    </div>
+
+    <div class="ibox" id="callbacks-delivery">
+        <div class="ibox-title"><h5>@text["DeliveryTitle"]</h5></div>
+        <div class="ibox-content">
+            @await Html.PartialAsync("_Errors", Model.Errors)
+            <form method="post" asp-controller="ShiftCallbacks" asp-action="Delivery" asp-route-area="User" id="callbacks-delivery-form">
+                @Html.AntiForgeryToken()
+
+                <h4>@text["Section.Channels"]</h4>
+                <fieldset class="callback-fieldset">
+                    <legend>@text["Field.DefaultChannels"]</legend>
+                    @foreach (var channel in Model.ChannelChoices)
+                    {
+                        <label class="checkbox-inline">
+                            <input type="checkbox" name="DefaultChannels" id="DefaultChannels-@channel.Value" value="@channel.Value" checked="@channel.Selected" /> @channel.Text
+                        </label>
+                    }
+                    <p class="help-block">@text["DefaultChannelsHelp"]</p>
+                </fieldset>
+                <partial name="_DeliveryFields" model="Model.Form" />
+
+                <button type="submit" class="btn btn-primary" id="callbacks-delivery-save">@text["Save"]</button>
+            </form>
+        </div>
+    </div>
+</div>

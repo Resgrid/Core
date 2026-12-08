@@ -1,0 +1,11 @@
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.LaborRules.LaborRules> text
+@*
+    The labor rule packs suggest legal numbers (NWCG, EU WTD, UK WTR, Canada Labour Code, fatigue). Wherever a pack's values are offered or
+    about to be enforced (choosing a pack, editing a set made from one, activating it), say plainly that this is not legal advice and that the
+    department must confirm each number for its own jurisdiction.
+*@
+<div class="alert alert-warning" role="note" id="laborrules-legal-notice">
+    <i class="fa fa-exclamation-triangle" aria-hidden="true"></i>
+    <strong>@text["LegalNoticeTitle"]</strong>
+    @text["PackSourceNote"]
+</div>

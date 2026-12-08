@@ -1,0 +1,13 @@
+﻿@model List<string>
+@* Refusals of a recall form, above the form. *@
+@if (Model != null && Model.Count > 0)
+{
+    <div class="alert alert-danger" role="alert" id="recall-errors">
+        <ul class="m-b-none">
+            @foreach (var error in Model)
+            {
+                <li>@error</li>
+            }
+        </ul>
+    </div>
+}

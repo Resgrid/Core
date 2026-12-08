@@ -434,4 +434,8 @@
   <data name="IndustrialTemplateUnknown" xml:space="preserve">
     <value>Inget svar kom. Läs in sidan igen för att se om mallen lades till.</value>
   </data>
+  <data name="CodeLegalNotice" xml:space="preserve">
+    <value>Detta är inte juridisk rådgivning. Tröskeln på 10 timmar för urdrifttagningar, brandvaktens längd och förvalen för brandvaktstyper följer publicerade standarder (NFPA 25, NFPA 51B) och försäkringsbolagens råd som föreslagna utgångspunkter. Er gällande brandskyddsföreskrift, ansvarig myndighet och ert försäkringsbolag kan kräva något annat: bekräfta varje siffra med dem innan ni förlitar er på den.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

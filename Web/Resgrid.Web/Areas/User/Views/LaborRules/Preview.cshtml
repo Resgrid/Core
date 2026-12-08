@@ -1,0 +1,70 @@
+@using System.Globalization
+@using Resgrid.Model.Services
+@using Resgrid.Web.Areas.User.Models.LaborRules
+@model LaborRulePreviewView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.LaborRules.LaborRules> text
+@*
+    Activation preview (Shifts SM4): what the set would flag on the roster of the next 28 days, member by member, then activate.
+*@
+@{
+    var set = Model.Set;
+    var preview = Model.Preview;
+    ViewBag.Title = "Resgrid | " + text["ModuleTitle"];
+    ViewData["LaborRulesTitle"] = string.Format(CultureInfo.CurrentCulture, text["PreviewHeading"].Value, set.Name);
+    ViewData["LaborRulesSection"] = "Index";
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox" id="laborrules-preview">
+        <div class="ibox-title"><h5>@set.Name</h5></div>
+        <div class="ibox-content">
+            @if (preview.RosterUnavailable)
+            {
+                <div class="alert alert-warning" role="status">@text["PreviewRosterUnavailable"]</div>
+            }
+            else
+            {
+                <p>@string.Format(CultureInfo.CurrentCulture, text["PreviewIntro"].Value, LaborRuleActivationPreview.Days, preview.MembersChecked, preview.ImpactedMembers)</p>
+                @if (Model.Members.Count == 0)
+                {
+                    <p class="text-muted">@text["PreviewNoImpact"]</p>
+                }
+                else
+                {
+                    <table class="table table-striped">
+                        <thead><tr><th>@text["Col.Member"]</th><th>@text["Col.Findings"]</th></tr></thead>
+                        <tbody>
+                            @foreach (var member in Model.Members)
+                            {
+                                <tr>
+                                    <td><strong>@member.MemberName</strong></td>
+                                    <td>@await Html.PartialAsync("~/Areas/User/Views/Shared/_LaborRuleFindings.cshtml", new LaborRuleFindingsView { Lines = member.Lines })</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            }
+
+            @if (set.IsActive)
+            {
+                <p><span class="label label-primary">@text["AlreadyActive"]</span></p>
+            }
+            else
+            {
+                @if (!string.IsNullOrEmpty(set.PackKey) && set.PackKey != Resgrid.Model.LaborRulePackKeys.Custom)
+                {
+                    <partial name="_LegalNotice" />
+                }
+                <form method="post" asp-controller="LaborRules" asp-action="Activate" asp-route-area="User" id="laborrules-activate-form">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@set.LaborRuleSetId" />
+                    <button type="submit" class="btn btn-primary">@text["ActivateButton"]</button>
+                    <a class="btn btn-default" asp-controller="LaborRules" asp-action="Set" asp-route-id="@set.LaborRuleSetId" asp-route-area="User">@text["Edit"]</a>
+                </form>
+            }
+        </div>
+    </div>
+</div>

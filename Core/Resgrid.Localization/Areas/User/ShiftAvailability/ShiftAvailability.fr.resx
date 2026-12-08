@@ -1,0 +1,717 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>Disponibilité</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MenuLink" xml:space="preserve">
+    <value>Disponibilité</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabMine" xml:space="preserve">
+    <value>Ma disponibilité</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabTeam" xml:space="preserve">
+    <value>Équipe</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabLaborClasses" xml:space="preserve">
+    <value>Catégories d'emploi</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MineTitle" xml:space="preserve">
+    <value>Ma disponibilité</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MemberTitle" xml:space="preserve">
+    <value>Disponibilité de {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MineSubtitle" xml:space="preserve">
+    <value>Quand vous pouvez travailler, quand vous ne pouvez pas, et l'astreinte avec le temps qu'il vous faut pour intervenir.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TeamTitle" xml:space="preserve">
+    <value>Disponibilité de l'équipe</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TeamSubtitle" xml:space="preserve">
+    <value>Qui est disponible, indisponible, de préférence ou d'astreinte chaque jour.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaborClassesTitle" xml:space="preserve">
+    <value>Catégories d'emploi</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaborClassesSubtitle" xml:space="preserve">
+    <value>La catégorie d'emploi de chaque membre (professionnel, temps partiel, à la journée, volontaire et autres) pour les règles de travail et la paie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SegmentsTitle" xml:space="preserve">
+    <value>Portions de garde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SegmentsSubtitle" xml:space="preserve">
+    <value>{0}, {1} : gardes partielles, prolongations et relèves anticipées.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SegmentsLink" xml:space="preserve">
+    <value>Portions</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConvertHeader" xml:space="preserve">
+    <value>Plannings d'effectif</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConvertText" xml:space="preserve">
+    <value>{0} plannings d'effectif actifs peuvent être convertis en plages de disponibilité.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConvertHelp" xml:space="preserve">
+    <value>La conversion transforme chaque planning d'effectif en une plage de disponibilité hebdomadaire qui fixe le même niveau d'effectif à la même heure, puis désactive le planning. Les plannings sont conservés, pas supprimés.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConvertButton" xml:space="preserve">
+    <value>Convertir mes plannings d'effectif</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConvertMemberButton" xml:space="preserve">
+    <value>Convertir les plannings d'effectif de ce membre</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WindowsHeader" xml:space="preserve">
+    <value>Plages de disponibilité</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WindowsHelp" xml:space="preserve">
+    <value>Les plages hebdomadaires se répètent les jours choisis à l'heure du service ; une plage qui se termine à son heure de début ou avant se prolonge le lendemain. Les plages datées couvrent une seule période. Indisponible l'emporte sur toute autre plage qu'il chevauche.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoWindows" xml:space="preserve">
+    <value>Aucune plage de disponibilité pour l'instant.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Kind" xml:space="preserve">
+    <value>Catégorie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.When" xml:space="preserve">
+    <value>Quand</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Response" xml:space="preserve">
+    <value>Réponse</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.StaffingLevel" xml:space="preserve">
+    <value>Niveau d'effectif</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Source" xml:space="preserve">
+    <value>Défini par</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Modifier</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Supprimer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditWindowHeader" xml:space="preserve">
+    <value>Modifier la plage</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddWindowHeader" xml:space="preserve">
+    <value>Ajouter une plage</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindLabel" xml:space="preserve">
+    <value>Catégorie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindHelp" xml:space="preserve">
+    <value>Disponible ou de préférence : vous pouvez être planifié ou appelé. Indisponible : vous n'êtes ni planifié ni appelé. Astreinte : d'astreinte, prêt à intervenir dans les minutes indiquées.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WeeklyOption" xml:space="preserve">
+    <value>Chaque semaine</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OneOffOption" xml:space="preserve">
+    <value>Une seule fois</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WeeklyLegend" xml:space="preserve">
+    <value>Chaque semaine</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartTimeLabel" xml:space="preserve">
+    <value>De</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndTimeLabel" xml:space="preserve">
+    <value>À</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndTimeHelp" xml:space="preserve">
+    <value>Une fin à l'heure de début ou avant tombe le lendemain.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExtraDaysLabel" xml:space="preserve">
+    <value>Jours supplémentaires</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExtraDaysHelp" xml:space="preserve">
+    <value>Jours supplémentaires : les jours entiers pendant lesquels la plage se prolonge après l’heure de fin (une semaine complète : même début et même fin, plus 6 jours).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EffectiveFromLabel" xml:space="preserve">
+    <value>À partir du</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EffectiveToLabel" xml:space="preserve">
+    <value>Jusqu'au</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OneOffLegend" xml:space="preserve">
+    <value>Une seule fois</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartsOnLabel" xml:space="preserve">
+    <value>Commence</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndsOnLabel" xml:space="preserve">
+    <value>Se termine</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ResponseLabel" xml:space="preserve">
+    <value>Délai d'intervention (minutes)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StandbyHelp" xml:space="preserve">
+    <value>Astreinte uniquement : combien de minutes il vous faut pour intervenir (jusqu'à 24 heures).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingLevelLabel" xml:space="preserve">
+    <value>Niveau d'effectif</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoStaffingLevel" xml:space="preserve">
+    <value>Ne pas modifier</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StaffingLevelHelp" xml:space="preserve">
+    <value>Facultatif : définir ce niveau d'effectif au début de la plage.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveWindow" xml:space="preserve">
+    <value>Enregistrer la plage</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddWindow" xml:space="preserve">
+    <value>Ajouter la plage</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Annuler</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MinutesFormat" xml:space="preserve">
+    <value>{0} min</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Available" xml:space="preserve">
+    <value>Disponible</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Unavailable" xml:space="preserve">
+    <value>Indisponible</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Preferred" xml:space="preserve">
+    <value>De préférence</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Standby" xml:space="preserve">
+    <value>Astreinte</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Staffing.Available" xml:space="preserve">
+    <value>Disponible</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Staffing.Delayed" xml:space="preserve">
+    <value>Retardé</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Staffing.Unavailable" xml:space="preserve">
+    <value>Indisponible</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Staffing.Committed" xml:space="preserve">
+    <value>Engagé</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Staffing.OnShift" xml:space="preserve">
+    <value>De garde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.Member" xml:space="preserve">
+    <value>Membre</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.Supervisor" xml:space="preserve">
+    <value>Superviseur</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.Integration" xml:space="preserve">
+    <value>Intégration</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.Converted" xml:space="preserve">
+    <value>Planning d'effectif</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownLevel" xml:space="preserve">
+    <value>Niveau inconnu</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownMember" xml:space="preserve">
+    <value>Membre inconnu</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RangeFormat" xml:space="preserve">
+    <value>{0} – {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NextDay" xml:space="preserve">
+    <value>(lendemain)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PlusDays" xml:space="preserve">
+    <value>(+{0} jours)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EffectiveBetween" xml:space="preserve">
+    <value>Du {0} au {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EffectiveFrom" xml:space="preserve">
+    <value>À partir du {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EffectiveUntil" xml:space="preserve">
+    <value>Jusqu'au {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WindowAdded" xml:space="preserve">
+    <value>Plage ajoutée.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WindowSaved" xml:space="preserve">
+    <value>Plage enregistrée.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WindowRemoved" xml:space="preserve">
+    <value>Plage supprimée.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Converted" xml:space="preserve">
+    <value>{0} plages de disponibilité créées à partir des plannings d'effectif.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FromLabel" xml:space="preserve">
+    <value>Du</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ToLabel" xml:space="preserve">
+    <value>Au</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupLabel" xml:space="preserve">
+    <value>Groupe</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllGroups" xml:space="preserve">
+    <value>Tous mes groupes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Show" xml:space="preserve">
+    <value>Afficher</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TeamRangeHelp" xml:space="preserve">
+    <value>Jusqu'à {0} jours à la fois.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TeamDaysHeader" xml:space="preserve">
+    <value>Par jour</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoTeamDays" xml:space="preserve">
+    <value>Rien à afficher pour ces dates.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Day" xml:space="preserve">
+    <value>Jour</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Who" xml:space="preserve">
+    <value>Qui</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ResponseFormat" xml:space="preserve">
+    <value>intervient en {0} min</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TeamMembersHeader" xml:space="preserve">
+    <value>Membres</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TeamMembersHelp" xml:space="preserve">
+    <value>Ouvrez un membre pour ajouter ou modifier sa disponibilité à sa place.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaborClassesHeader" xml:space="preserve">
+    <value>Catégories d'emploi</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoLaborClasses" xml:space="preserve">
+    <value>Aucune catégorie d'emploi définie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Member" xml:space="preserve">
+    <value>Membre</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.LaborClass" xml:space="preserve">
+    <value>Catégorie d'emploi</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.EffectiveFrom" xml:space="preserve">
+    <value>Du</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.EffectiveTo" xml:space="preserve">
+    <value>Au</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.InEffect" xml:space="preserve">
+    <value>En vigueur</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>Oui</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>Non</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddLaborClassHeader" xml:space="preserve">
+    <value>Définir une catégorie d'emploi</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MemberLabel" xml:space="preserve">
+    <value>Membre</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaborClassLabel" xml:space="preserve">
+    <value>Catégorie d'emploi</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CustomNameLabel" xml:space="preserve">
+    <value>Nom (catégorie définie par le service)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CustomNameHelp" xml:space="preserve">
+    <value>Obligatoire pour une catégorie définie par le service, jusqu'à 50 caractères.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaborClassHelp" xml:space="preserve">
+    <value>Laissez les dates vides pour une catégorie sans début ni fin. Un membre peut avoir différentes catégories au fil du temps.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveLaborClass" xml:space="preserve">
+    <value>Enregistrer la catégorie d'emploi</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaborClass.Career" xml:space="preserve">
+    <value>Professionnel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaborClass.PartTime" xml:space="preserve">
+    <value>Temps partiel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaborClass.PerDiem" xml:space="preserve">
+    <value>À la journée</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaborClass.Volunteer" xml:space="preserve">
+    <value>Volontaire</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaborClass.PaidOnCall" xml:space="preserve">
+    <value>Rémunéré à l'appel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaborClass.Dispatcher" xml:space="preserve">
+    <value>Répartiteur</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaborClass.Contractor" xml:space="preserve">
+    <value>Prestataire</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaborClass.Custom" xml:space="preserve">
+    <value>Définie par le service</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaborClassSaved" xml:space="preserve">
+    <value>Catégorie d'emploi enregistrée.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaborClassRemoved" xml:space="preserve">
+    <value>Catégorie d'emploi supprimée.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DayRunsFormat" xml:space="preserve">
+    <value>La journée de garde va de {0} à {1}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SegmentsHelp" xml:space="preserve">
+    <value>Partielle : le membre ne travaille qu'une partie de la journée. Prolongation : le membre reste après la fin de la journée. Relève anticipée : le membre commence avant le début de la journée. L'effectif, la couverture et l'alerte utilisent les heures ajustées.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BackToShiftDay" xml:space="preserve">
+    <value>Retour à la journée de garde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SegmentsHeader" xml:space="preserve">
+    <value>Portions</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoSegments" xml:space="preserve">
+    <value>Aucune portion pour cette journée.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Segment" xml:space="preserve">
+    <value>Portion</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Group" xml:space="preserve">
+    <value>Groupe</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.From" xml:space="preserve">
+    <value>De</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.To" xml:space="preserve">
+    <value>À</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Length" xml:space="preserve">
+    <value>Durée</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddSegmentHeader" xml:space="preserve">
+    <value>Ajouter ou modifier une portion</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SlotLabel" xml:space="preserve">
+    <value>Membre</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SegmentKindLabel" xml:space="preserve">
+    <value>Portion</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SegmentKindHelp" xml:space="preserve">
+    <value>Une prolongation ou une relève anticipée peut durer jusqu'à {0} heures. Une portion de chaque type par membre et par jour ; enregistrer à nouveau la modifie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SegmentTimesHelp" xml:space="preserve">
+    <value>Partielle : les deux heures dans la journée. Prolongation : seule la fin compte (elle commence à la fin de la journée). Relève anticipée : seul le début compte (elle se termine au début de la journée).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveSegment" xml:space="preserve">
+    <value>Enregistrer la portion</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Segment.Partial" xml:space="preserve">
+    <value>Partielle</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Segment.Holdover" xml:space="preserve">
+    <value>Prolongation</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Segment.EarlyRelief" xml:space="preserve">
+    <value>Relève anticipée</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SlotFormat" xml:space="preserve">
+    <value>{0} ({1})</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HoursFormat" xml:space="preserve">
+    <value>{0} h</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SegmentSaved" xml:space="preserve">
+    <value>Portion enregistrée.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SegmentRemoved" xml:space="preserve">
+    <value>Portion supprimée.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.Disabled" xml:space="preserve">
+    <value>La disponibilité n'est pas activée pour ce service.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotFound" xml:space="preserve">
+    <value>Cet élément est introuvable.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotAllowed" xml:space="preserve">
+    <value>Vous n'êtes pas autorisé à faire cela.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotAMember" xml:space="preserve">
+    <value>Cette personne n'est pas membre actuel du service.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidKind" xml:space="preserve">
+    <value>Choisissez une catégorie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidDays" xml:space="preserve">
+    <value>Choisissez au moins un jour.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidStartMinute" xml:space="preserve">
+    <value>Saisissez une heure de début valide.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidDuration" xml:space="preserve">
+    <value>Une plage doit durer de 15 minutes à 14 jours.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidEffectiveDates" xml:space="preserve">
+    <value>Vérifiez les dates : la dernière ne peut pas précéder la première.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidWindow" xml:space="preserve">
+    <value>Saisissez un début et une fin, la fin après le début.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.ResponseNotStandby" xml:space="preserve">
+    <value>Un délai d'intervention ne s'applique qu'à l'astreinte.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidResponseMinutes" xml:space="preserve">
+    <value>Le délai d'intervention doit être de 0 minute à 24 heures.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidStaffingLevel" xml:space="preserve">
+    <value>Choisissez l'un des niveaux d'effectif du service.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidLaborClass" xml:space="preserve">
+    <value>Choisissez une catégorie d'emploi et vérifiez ses dates.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidCustomName" xml:space="preserve">
+    <value>Saisissez un nom de 50 caractères au plus pour une catégorie définie par le service.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidSegmentKind" xml:space="preserve">
+    <value>Choisissez un type de portion.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidSegmentWindow" xml:space="preserve">
+    <value>Vérifiez les heures : une partielle doit se situer dans la journée de garde sans la couvrir entièrement ; une prolongation doit se terminer après la fin de la journée ; une relève anticipée doit commencer avant le début de la journée.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.SegmentTooLong" xml:space="preserve">
+    <value>Une prolongation ou une relève anticipée peut durer au plus 24 heures.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotOnShiftDay" xml:space="preserve">
+    <value>Ce membre n'est pas sur cette journée de garde.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NothingToConvert" xml:space="preserve">
+    <value>Aucun planning d'effectif actif à convertir.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidRange" xml:space="preserve">
+    <value>Vérifiez les dates : 62 jours au plus, la fin au début ou après.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

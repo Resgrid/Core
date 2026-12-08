@@ -1,0 +1,785 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>قواعد العمل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MenuLink" xml:space="preserve">
+    <value>قواعد العمل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabRuleSets" xml:space="preserve">
+    <value>مجموعات القواعد</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabOptOuts" xml:space="preserve">
+    <value>حالات الانسحاب</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabOverrides" xml:space="preserve">
+    <value>التجاوزات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Intro" xml:space="preserve">
+    <value>تتحقق قواعد العمل من التسجيلات والتعيينات والتبديلات وفق حدود العمل والراحة. يمكن للقاعدة أن تُعلم أو تحذر أو تطلب سببًا أو تحظر.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.NWCG-WorkRest.Name" xml:space="preserve">
+    <value>NWCG العمل/الراحة (حرائق البراري)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.NWCG-WorkRest.Description" xml:space="preserve">
+    <value>معايير NWCG لإدارة الحوادث بين الوكالات (PMS 902)، العمل/الراحة: ساعتا عمل لكل ساعة راحة، ومناوبات من 16 ساعة، وعدم تجاوز 24 ساعة خدمة متواصلة، ويوما راحة بعد 14 يومًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.EU-WTD.Name" xml:space="preserve">
+    <value>توجيه الاتحاد الأوروبي بشأن وقت العمل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.EU-WTD.Description" xml:space="preserve">
+    <value>التوجيه 2003/88/EC: راحة يومية 11 ساعة، وراحة أسبوعية 24 ساعة، ومتوسط أسبوع 48 ساعة على مدى 17 أسبوعًا (يجوز للأعضاء الانسحاب)، وعمل ليلي بمتوسط 8 ساعات، واستراحة بعد 6 ساعات.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.UK-WTR.Name" xml:space="preserve">
+    <value>لوائح وقت العمل في المملكة المتحدة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.UK-WTR.Description" xml:space="preserve">
+    <value>Working Time Regulations 1998: راحة يومية 11 ساعة، وراحة أسبوعية 24 ساعة، ومتوسط أسبوع 48 ساعة على مدى 17 أسبوعًا (يجوز للأعضاء الانسحاب كتابيًا)، وعمل ليلي بمتوسط 8 ساعات، واستراحة بعد 6 ساعات.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.CA-Federal.Name" xml:space="preserve">
+    <value>قانون العمل الكندي (الاتحادي)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.CA-Federal.Description" xml:space="preserve">
+    <value>قانون العمل الكندي، الجزء الثالث: 8 ساعات راحة بين المناوبات ويوم راحة كامل واحد على الأقل أسبوعيًا؛ تجاوزهما يتطلب سببًا (يسمح القانون باستثناءات في حالات الطوارئ).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.Fatigue-Basics.Name" xml:space="preserve">
+    <value>أساسيات الإرهاق</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.Fatigue-Basics.Description" xml:space="preserve">
+    <value>تحذيرات عامة من الإرهاق لأي خدمة: مناوبة تتجاوز 24 ساعة، وأقل من 8 ساعات راحة بين المناوبات، وأكثر من 7 أيام متتالية.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.Custom.Name" xml:space="preserve">
+    <value>مخصص</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.Custom.Description" xml:space="preserve">
+    <value>مجموعة فارغة لقواعدك الخاصة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PackSourceNote" xml:space="preserve">
+    <value>قيم الحزم نقاط بداية مقترحة مأخوذة من قواعد منشورة؛ وقد تكون قديمة أو ناقصة أو لا تنطبق على جهتك. تحقق من كل رقم وفق قوانين ولايتك القضائية واتفاقيات العمل لديك ومع مستشارك القانوني قبل تفعيل أي مجموعة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.MaxContinuousHours" xml:space="preserve">
+    <value>الحد الأقصى للعمل المتواصل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.MinRestBetweenShifts" xml:space="preserve">
+    <value>الحد الأدنى للراحة بين المناوبات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.MaxShiftLength" xml:space="preserve">
+    <value>الحد الأقصى لطول المناوبة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.RollingWindowWorkRest" xml:space="preserve">
+    <value>نسبة العمل إلى الراحة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.MaxConsecutiveDays" xml:space="preserve">
+    <value>الحد الأقصى للأيام المتتالية</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.MinDaysOffAfter" xml:space="preserve">
+    <value>أيام الراحة بعد سلسلة أيام العمل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.WeeklyRest" xml:space="preserve">
+    <value>الراحة الأسبوعية</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.NightWorkAverage" xml:space="preserve">
+    <value>متوسط العمل الليلي</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.BreakAfterHours" xml:space="preserve">
+    <value>استراحة بعد ساعات العمل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.RollingAverageHours" xml:space="preserve">
+    <value>متوسط الساعات الأسبوعية</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.MaxContinuousHours" xml:space="preserve">
+    <value>{0} ساعة من العمل المتواصل؛ الحد هو {1} ساعة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.MinRestBetweenShifts" xml:space="preserve">
+    <value>{0} ساعة فقط من الراحة بين المناوبات؛ يلزم {1} ساعة على الأقل.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.MaxShiftLength" xml:space="preserve">
+    <value>مناوبة مدتها {0} ساعة؛ الحد الأقصى المسموح {1} ساعة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.RollingWindowWorkRest" xml:space="preserve">
+    <value>{0} ساعة عمل ضمن الفترة؛ لا يتجاوز {1} ساعة للحفاظ على نسبة العمل إلى الراحة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.MaxConsecutiveDays" xml:space="preserve">
+    <value>{0} يوم عمل متتالٍ؛ الحد هو {1} يوم.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.MinDaysOffAfter" xml:space="preserve">
+    <value>{0} يوم راحة فقط بعد سلسلة أيام العمل؛ يلزم {1} يوم راحة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.WeeklyRest" xml:space="preserve">
+    <value>أطول راحة في الفترة {0} ساعة؛ يلزم {1} ساعة على الأقل.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.NightWorkAverage" xml:space="preserve">
+    <value>يبلغ متوسط العمل الليلي {0} ساعة يوميًا؛ الحد هو {1} ساعة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.BreakAfterHours" xml:space="preserve">
+    <value>تحتاج مناوبة مدتها {0} ساعة إلى استراحة بعد {1} ساعة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.RollingAverageHours" xml:space="preserve">
+    <value>يبلغ متوسط العمل {0} ساعة أسبوعيًا خلال الفترة المرجعية؛ الحد هو {1} ساعة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Param.Hours" xml:space="preserve">
+    <value>الساعات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Param.Ratio" xml:space="preserve">
+    <value>ساعات العمل لكل ساعة راحة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Param.WindowHours" xml:space="preserve">
+    <value>الفترة (ساعات)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Param.Days" xml:space="preserve">
+    <value>الأيام</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Param.DaysOff" xml:space="preserve">
+    <value>أيام الراحة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Param.WindowDays" xml:space="preserve">
+    <value>الفترة (أيام)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Param.ReferenceWeeks" xml:space="preserve">
+    <value>الفترة المرجعية (أسابيع)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Param.JoinGapMinutes" xml:space="preserve">
+    <value>الاستراحات الأقصر تُحسب عملاً (دقائق)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Param.NightStartMinute" xml:space="preserve">
+    <value>بداية الليل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Param.NightEndMinute" xml:space="preserve">
+    <value>نهاية الليل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Param.MinNightHours" xml:space="preserve">
+    <value>ساعات الليل التي تجعل المناوبة ليلية</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Severity.Info" xml:space="preserve">
+    <value>معلومة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Severity.Warn" xml:space="preserve">
+    <value>تحذير</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Severity.Block" xml:space="preserve">
+    <value>حظر</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Severity.RequireReason" xml:space="preserve">
+    <value>يلزم سبب</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Point.SignUp" xml:space="preserve">
+    <value>التسجيل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Point.Assign" xml:space="preserve">
+    <value>التعيين</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Point.Trade" xml:space="preserve">
+    <value>التبديل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Point.Offer" xml:space="preserve">
+    <value>العرض</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Point.TimeOff" xml:space="preserve">
+    <value>الإجازة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Point.Timecard" xml:space="preserve">
+    <value>بطاقة الدوام</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Class.Career" xml:space="preserve">
+    <value>مهني</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Class.PartTime" xml:space="preserve">
+    <value>دوام جزئي</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Class.PerDiem" xml:space="preserve">
+    <value>باليومية</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Class.Volunteer" xml:space="preserve">
+    <value>متطوع</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Class.PaidOnCall" xml:space="preserve">
+    <value>مدفوع عند الاستدعاء</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Class.Dispatcher" xml:space="preserve">
+    <value>مُرسِل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Class.Contractor" xml:space="preserve">
+    <value>متعاقد</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Class.Custom" xml:space="preserve">
+    <value>يحددها القسم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoRuleSets" xml:space="preserve">
+    <value>لا توجد مجموعات قواعد بعد. أضف واحدة من حزمة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Name" xml:space="preserve">
+    <value>الاسم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Pack" xml:space="preserve">
+    <value>الحزمة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Version" xml:space="preserve">
+    <value>الإصدار</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.EffectiveFrom" xml:space="preserve">
+    <value>ساري من</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.AppliesTo" xml:space="preserve">
+    <value>ينطبق على</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Rules" xml:space="preserve">
+    <value>القواعد</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Status" xml:space="preserve">
+    <value>الحالة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusActive" xml:space="preserve">
+    <value>نشط</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusInactive" xml:space="preserve">
+    <value>غير نشط</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllMembers" xml:space="preserve">
+    <value>جميع الأعضاء</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddFromPack" xml:space="preserve">
+    <value>إضافة مجموعة قواعد من حزمة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddButton" xml:space="preserve">
+    <value>إضافة المجموعة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>تعديل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewActivate" xml:space="preserve">
+    <value>معاينة وتفعيل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deactivate" xml:space="preserve">
+    <value>إلغاء التفعيل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Retire" xml:space="preserve">
+    <value>سحب</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RetireConfirm" xml:space="preserve">
+    <value>سحب مجموعة القواعد هذه؟ تتوقف عن التحقق فورًا ولا يمكن استعادتها.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetHeading" xml:space="preserve">
+    <value>مجموعة القواعد: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VersionNote" xml:space="preserve">
+    <value>الإصدار {0}. كل تغيير يرفع الإصدار؛ ويسجل التجاوز الإصدار الذي مُنح بموجبه.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AppliesToHelp" xml:space="preserve">
+    <value>لا تحدد شيئًا لتطبيق المجموعة على جميع الأعضاء. العضو بلا فئة عمل يخضع فقط للمجموعات المطبقة على الجميع.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveSet" xml:space="preserve">
+    <value>حفظ المجموعة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Kind" xml:space="preserve">
+    <value>القاعدة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Limits" xml:space="preserve">
+    <value>الحدود</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Severity" xml:space="preserve">
+    <value>الخطورة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Points" xml:space="preserve">
+    <value>يُتحقق عند</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.On" xml:space="preserve">
+    <value>مفعّلة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveRule" xml:space="preserve">
+    <value>حفظ القاعدة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddRuleHeading" xml:space="preserve">
+    <value>إضافة قاعدة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>التالي</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Choose" xml:space="preserve">
+    <value>اختر…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoRules" xml:space="preserve">
+    <value>لا تحتوي هذه المجموعة على قواعد بعد.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BreakNote" xml:space="preserve">
+    <value>قاعدة الاستراحة يمكنها فقط الإعلام أو التحذير: سجلات المناوبات لا تُظهر متى أُخذت الاستراحات.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OptOutNote" xml:space="preserve">
+    <value>لا يُتحقق من الأعضاء الذين وقّعوا انسحابًا وفق هذه القاعدة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewHeading" xml:space="preserve">
+    <value>معاينة التفعيل: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewIntro" xml:space="preserve">
+    <value>فُحص جدول الأيام الـ {0} القادمة وفق هذه المجموعة: فُحص {1} عضوًا، منهم {2} لديهم ملاحظات.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewRosterUnavailable" xml:space="preserve">
+    <value>تعذرت قراءة الجدول، لذا لا توجد معاينة. لا يزال بإمكانك تفعيل المجموعة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewNoImpact" xml:space="preserve">
+    <value>لا تخالف المناوبات القادمة لأي عضو هذه القواعد.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Member" xml:space="preserve">
+    <value>العضو</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Findings" xml:space="preserve">
+    <value>الملاحظات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActivateButton" xml:space="preserve">
+    <value>تفعيل المجموعة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AlreadyActive" xml:space="preserve">
+    <value>مجموعة القواعد هذه نشطة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OptOutsHeading" xml:space="preserve">
+    <value>حالات الانسحاب من حد وقت العمل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OptOutsIntro" xml:space="preserve">
+    <value>العضو الذي وقّع انسحابًا من متوسط الأسبوع البالغ 48 ساعة لا يُتحقق منه وفقه ما دام الانسحاب ساريًا. احتفظ بالاتفاق الموقّع؛ ويجوز للعضو سحبه.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoOptOuts" xml:space="preserve">
+    <value>لا توجد حالات انسحاب مسجلة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.SignedOn" xml:space="preserve">
+    <value>تاريخ التوقيع</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.WithdrawnOn" xml:space="preserve">
+    <value>تاريخ السحب</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.RecordedBy" xml:space="preserve">
+    <value>سجّلها</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InForce" xml:space="preserve">
+    <value>سارية</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordOptOut" xml:space="preserve">
+    <value>تسجيل انسحاب</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordButton" xml:space="preserve">
+    <value>تسجيل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Withdraw" xml:space="preserve">
+    <value>سحب</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OptOutKindNote" xml:space="preserve">
+    <value>لا يمكن الانسحاب إلا من متوسط الأسبوع البالغ 48 ساعة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OverridesIntro" xml:space="preserve">
+    <value>ملاحظات قواعد العمل التي تم تجاوزها بسبب خلال آخر {0} يومًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoOverrides" xml:space="preserve">
+    <value>لا توجد تجاوزات خلال آخر {0} يومًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.When" xml:space="preserve">
+    <value>متى</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Measure" xml:space="preserve">
+    <value>المقاس / الحد</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Set" xml:space="preserve">
+    <value>مجموعة القواعد</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Subject" xml:space="preserve">
+    <value>لـ</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.By" xml:space="preserve">
+    <value>بواسطة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Reason" xml:space="preserve">
+    <value>السبب</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonWithheld" xml:space="preserve">
+    <value>محمي</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoReasonKept" xml:space="preserve">
+    <value>غير محفوظ</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SubjectShiftDay" xml:space="preserve">
+    <value>يوم المناوبة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AdpBannerTitle" xml:space="preserve">
+    <value>أسباب محمية</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FindingsHeading" xml:space="preserve">
+    <value>ملاحظات قواعد العمل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmTitle" xml:space="preserve">
+    <value>التحقق من قواعد العمل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmReasonRequired" xml:space="preserve">
+    <value>هذا التغيير يخالف قاعدة عمل. أدخل سببًا للمتابعة؛ يُحفظ السبب محميًا مع التجاوز.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmBlocked" xml:space="preserve">
+    <value>هذا التغيير يخالف قاعدة عمل تحظره.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmBlockedHelp" xml:space="preserve">
+    <value>يمكن لمن يملك صلاحية تجاوز قواعد العمل لهذا العضو إجراؤه مع ذكر سبب. لا يمكن لأحد تجاوز قاعدة لنفسه.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmOverride" xml:space="preserve">
+    <value>هذا التغيير يخالف قاعدة عمل تحظره. يمكنك تجاوزها لهذا العضو مع ذكر سبب.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GoAhead" xml:space="preserve">
+    <value>متابعة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>إلغاء</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlashWarnings" xml:space="preserve">
+    <value>قواعد العمل: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FlashOverride" xml:space="preserve">
+    <value>سُجل تجاوز قاعدة العمل.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>تم الحفظ.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Added" xml:space="preserve">
+    <value>أُضيفت المجموعة. راجع قواعدها ثم عاينها وفعّلها.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Activated" xml:space="preserve">
+    <value>فُعّلت مجموعة القواعد.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deactivated" xml:space="preserve">
+    <value>أُلغي تفعيل مجموعة القواعد.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Retired" xml:space="preserve">
+    <value>سُحبت مجموعة القواعد.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OptOutRecorded" xml:space="preserve">
+    <value>سُجل الانسحاب.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OptOutWithdrawn" xml:space="preserve">
+    <value>سُحب الانسحاب.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.Disabled" xml:space="preserve">
+    <value>قواعد العمل غير مفعلة لهذه الإدارة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotAllowed" xml:space="preserve">
+    <value>ليست لديك صلاحية للقيام بذلك.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotFound" xml:space="preserve">
+    <value>تعذر العثور على العنصر.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidName" xml:space="preserve">
+    <value>أدخل اسمًا لا يتجاوز 100 حرف.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidPack" xml:space="preserve">
+    <value>اختر حزمة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidEffectiveDate" xml:space="preserve">
+    <value>أدخل تاريخ سريان صالحًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidClasses" xml:space="preserve">
+    <value>اختر فئات العمل من القائمة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidKind" xml:space="preserve">
+    <value>اختر قاعدة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidParameters" xml:space="preserve">
+    <value>حدود القاعدة غير صالحة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidSeverity" xml:space="preserve">
+    <value>اختر درجة الخطورة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidPoints" xml:space="preserve">
+    <value>اختر مكان التحقق من القاعدة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidMember" xml:space="preserve">
+    <value>اختر عضوًا نشطًا في الإدارة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidOptOutKind" xml:space="preserve">
+    <value>لا يمكن الانسحاب إلا من متوسط الأسبوع البالغ 48 ساعة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.OptOutExists" xml:space="preserve">
+    <value>لدى العضو انسحاب ساري بالفعل.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidDate" xml:space="preserve">
+    <value>أدخل تاريخًا صالحًا (لا يمكن أن يسبق السحب التوقيع).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.AlreadyWithdrawn" xml:space="preserve">
+    <value>سُحب هذا الانسحاب بالفعل.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.SetChanged" xml:space="preserve">
+    <value>تغيّرت مجموعة القواعد بعد تشغيل معاينتها. اعرض المعاينة مرة أخرى قبل تفعيلها.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.Unreadable" xml:space="preserve">
+    <value>تعذرت قراءة الحدود.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.HoursOutOfRange" xml:space="preserve">
+    <value>الساعات خارج النطاق المسموح لهذه القاعدة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.RatioOutOfRange" xml:space="preserve">
+    <value>يجب أن تكون النسبة بين 0.25 و10.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.WindowHoursOutOfRange" xml:space="preserve">
+    <value>يجب أن تكون الفترة بين 4 و168 ساعة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.DaysOutOfRange" xml:space="preserve">
+    <value>يجب أن تكون الأيام بين 1 و60.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.DaysOffOutOfRange" xml:space="preserve">
+    <value>يجب أن تكون أيام الراحة بين 1 و14.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.WindowDaysOutOfRange" xml:space="preserve">
+    <value>يجب أن تكون الفترة بين 1 و28 يومًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.ReferenceWeeksOutOfRange" xml:space="preserve">
+    <value>يجب أن تكون الفترة المرجعية بين 1 و17 أسبوعًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.JoinGapOutOfRange" xml:space="preserve">
+    <value>يجب أن تكون مدة الاستراحة بين 0 و240 دقيقة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.NightWindowInvalid" xml:space="preserve">
+    <value>يجب أن يبدأ الليل وينتهي في وقتين مختلفين.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.MinNightHoursOutOfRange" xml:space="preserve">
+    <value>يجب أن تكون ساعات الليل بين 0.5 و12 وأن تقع ضمن الليل.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.RestLongerThanWindow" xml:space="preserve">
+    <value>يجب أن تكون الراحة أقصر من الفترة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ParamError.TooLong" xml:space="preserve">
+    <value>الحدود طويلة جدًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegalNoticeTitle" xml:space="preserve">
+    <value>هذه ليست استشارة قانونية.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

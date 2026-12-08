@@ -925,4 +925,10 @@
   <data name="PeerSupportTeamTerm" xml:space="preserve">
     <value>Peer support team</value>
   </data>
+  <data name="AdpHeldDraft" xml:space="preserve">
+    <value>Protected values are hidden because your verification ended. Re-verify to bring this page back with your unsaved changes.</value>
+  </data>
+  <data name="AdpLeaveWithoutSaving" xml:space="preserve">
+    <value>Leave without saving</value>
+  </data>
 </root>

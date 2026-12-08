@@ -55,7 +55,7 @@ namespace Resgrid.Tests.Web.User
 			var builder = WebApplication.CreateBuilder(new WebApplicationOptions { ContentRootPath = Path.Combine(root!.FullName, "Web", "Resgrid.Web"), EnvironmentName = "Testing" });
 			builder.Logging.ClearProviders(); builder.WebHost.UseUrls("http://127.0.0.1:0");
 			builder.Services.AddHttpContextAccessor(); builder.Services.AddLocalization(); builder.Services.AddAdminAssistFieldHelpStubs();
-			builder.Services.AddWebOptimizer();
+			builder.Services.AddWebOptimizerForTests();
 			builder.Services.AddDataProtection().UseEphemeralDataProtectionProvider();
 			// The flag service agrees with the module state, as it does in production (the state reads the flag).
 			var flags = new Mock<IFeatureToggleService>();
@@ -77,6 +77,13 @@ namespace Resgrid.Tests.Web.User
 			builder.Services.AddSingleton(Mock.Of<ITimeOffService>());
 			// ...and the SM4 trade ledger service (the Trade ledger menu item).
 			builder.Services.AddSingleton(Mock.Of<IShiftTradeLedgerService>());
+			// ...and the SM3 rotations and SM4/SM5 availability, coverage, labor rules, callbacks and recall services (their menu items).
+			builder.Services.AddSingleton(Mock.Of<IShiftRotationService>());
+			builder.Services.AddSingleton(Mock.Of<IMemberAvailabilityService>());
+			builder.Services.AddSingleton(Mock.Of<IShiftCoverageService>());
+			builder.Services.AddSingleton(Mock.Of<ILaborRulesService>());
+			builder.Services.AddSingleton(Mock.Of<IVacancyService>());
+			builder.Services.AddSingleton(Mock.Of<IRecallService>());
 			builder.Services.AddControllersWithViews()
 				.AddApplicationPart(typeof(Resgrid.Web.Areas.User.Controllers.LogsController).Assembly)
 				.AddApplicationPart(typeof(LegacyLogsNavigationRenderingController).Assembly);

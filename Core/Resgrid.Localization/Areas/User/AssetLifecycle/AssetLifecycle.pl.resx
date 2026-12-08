@@ -170,4 +170,8 @@
   <data name="Next" xml:space="preserve"><value>Następna</value></data>
   <data name="IntervalUnit" xml:space="preserve"><value>Jednostka interwału</value></data>
   <data name="ImportPreviewAll" xml:space="preserve"><value>Pokaż pozostałe prawidłowe wiersze ({0})</value></data>
+  <data name="PresetLegalNotice" xml:space="preserve">
+    <value>To nie jest porada prawna. Interwały serwisowe szablonów to sugerowane punkty wyjścia z popularnych norm i praktyki producentów. O wymaganiach decydują obowiązujące przepisy, właściwy organ, ubezpieczyciel i instrukcje producenta: potwierdź z nimi każdy interwał, zanim na nim polegasz.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

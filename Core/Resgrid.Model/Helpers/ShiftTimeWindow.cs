@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Globalization;
 
 namespace Resgrid.Model.Helpers
@@ -59,6 +59,42 @@ namespace Resgrid.Model.Helpers
 			}
 
 			return (start, end);
+		}
+
+		/// <summary>
+		/// The local [start, end) window of one shift day from the shift itself: its start minute and duration when it has them (shifts plan
+		/// §4.2, so a day can run longer than 24 hours), else its StartTime/EndTime text as <see cref="GetWindow(DateTime, string, string, int?)"/>.
+		/// A null shift runs a full day from midnight.
+		/// </summary>
+		public static (DateTime Start, DateTime End) GetWindow(DateTime shiftDay, Shift shift)
+		{
+			if (shift == null)
+				return (shiftDay.Date, shiftDay.Date.AddDays(1));
+
+			return GetWindow(shiftDay, shift.StartTime, shift.EndTime, shift.Hours, shift.StartMinuteOfDay, shift.DurationMinutes);
+		}
+
+		/// <summary>
+		/// <see cref="GetWindow(DateTime, string, string, int?)"/>, preferring a stored start minute and duration (both needed) over the text.
+		/// The end is the wall-clock start plus the duration; elapsed time comes from converting both ends to UTC.
+		/// </summary>
+		public static (DateTime Start, DateTime End) GetWindow(DateTime shiftDay, string startTime, string endTime, int? hours, int? startMinuteOfDay, int? durationMinutes)
+		{
+			if (startMinuteOfDay.HasValue && durationMinutes.HasValue && startMinuteOfDay.Value >= 0 && startMinuteOfDay.Value < 1440 && durationMinutes.Value > 0)
+			{
+				var start = shiftDay.Date.AddMinutes(startMinuteOfDay.Value);
+				return (start, start.AddMinutes(durationMinutes.Value));
+			}
+
+			return GetWindow(shiftDay, startTime, endTime, hours);
+		}
+
+		/// <summary>Whether <paramref name="localNow"/> falls inside the day's window (<see cref="GetWindow(DateTime, Shift)"/>).</summary>
+		public static bool IsActive(DateTime localNow, DateTime shiftDay, Shift shift)
+		{
+			var window = GetWindow(shiftDay, shift);
+
+			return localNow >= window.Start && localNow < window.End;
 		}
 
 		/// <summary>

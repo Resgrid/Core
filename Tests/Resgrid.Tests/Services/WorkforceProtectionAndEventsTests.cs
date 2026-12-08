@@ -46,10 +46,10 @@ namespace Resgrid.Tests.Services
 		public void Catalog_27_keeps_only_internal_fields_and_binds_no_customer_facing_table()
 		{
 			var catalog = new ProtectedFieldCatalog();
-			catalog.Version.Should().Be(42, "Phase D rides 26, the completion pass 27, Phase E 28, the Protected Workflows subject identifiers 29 " +
+			catalog.Version.Should().Be(43, "Phase D rides 26, the completion pass 27, Phase E 28, the Protected Workflows subject identifiers 29 " +
 				"(nothing on 26-29 is deployed yet), Admin Assist findings and dispatch traces 30, shared AI generations 31, Admin Assist " +
 				"diagnostic runs 32, Admin Assist change plans 33 (registry §4G, §4I), the Incident Back Office 34-36 (registry §4C), member wellness WL0 37 and WL1 38, " +
-				"the Protocols + Training/LMS copies of protected values 39 (round 8) and the Workforce Pro task, timeline and review-comment content 40 (SM10, SM11) Shifts SM4 time off 41 (M0442) and Workforce Pro SM7 time and pay 42 (M0443)");
+				"the Protocols + Training/LMS copies of protected values 39 (round 8) and the Workforce Pro task, timeline and review-comment content 40 (SM10, SM11) Shifts SM4 time off 41 (M0442) Workforce Pro SM7 time and pay 42 (M0443) and Shifts SM4 labor rule override reasons 43 (M0450)");
 			// SM7 (M0443): the wholly private Content of the pay tables that carry money, notes, payroll ids and export files.
 			catalog.GetAll().Where(f => f.AddedInCatalogVersion == 42).Select(f => f.FieldId).Should().BeEquivalentTo(new[]
 			{

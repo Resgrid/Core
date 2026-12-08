@@ -170,4 +170,8 @@
   <data name="Next" xml:space="preserve"><value>Suivant</value></data>
   <data name="IntervalUnit" xml:space="preserve"><value>Unité d’intervalle</value></data>
   <data name="ImportPreviewAll" xml:space="preserve"><value>Afficher les {0} autres lignes valides</value></data>
+  <data name="PresetLegalNotice" xml:space="preserve">
+    <value>Ceci n'est pas un avis juridique. Les intervalles d'entretien des préréglages sont des points de départ suggérés, tirés de normes courantes et des pratiques des fabricants. Vos codes en vigueur, l'autorité compétente, votre assureur et les instructions du fabricant déterminent ce qui est exigé : confirmez chaque intervalle avec eux avant de vous y fier.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

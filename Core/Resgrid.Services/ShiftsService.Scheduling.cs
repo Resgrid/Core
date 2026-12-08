@@ -8,120 +8,42 @@ using Resgrid.Model;
 using Resgrid.Model.Events;
 using Resgrid.Model.Helpers;
 using Resgrid.Model.Queue;
+using Resgrid.Model.Roster;
+using Resgrid.Model.Services;
 
 namespace Resgrid.Services
 {
 	/// <summary>
 	/// Day-level scheduling on top of the shift definitions: resolved rosters, open needs, who is on duty now, signups
-	/// with supervisor approval, single-day roster edits and trades. The roster rules themselves live in
-	/// <see cref="ShiftRosterBuilder"/>; this part loads the data and applies the workflow.
+	/// with supervisor approval, single-day roster edits and trades. Rosters come from <see cref="IRosterService"/> (SM1), whose
+	/// rules live in <see cref="RosterResolver"/> and <see cref="ShiftRosterBuilder"/>; this part applies the workflow.
 	/// </summary>
 	public partial class ShiftsService
 	{
-		private sealed class ScheduleData
-		{
-			public Department Department { get; set; }
-			public List<Shift> Shifts { get; set; } = new List<Shift>();
-			public List<ShiftSignup> Signups { get; set; } = new List<ShiftSignup>();
-			public List<ShiftSignupTrade> Trades { get; set; } = new List<ShiftSignupTrade>();
-			public Dictionary<string, List<PersonnelRole>> Roles { get; set; } = new Dictionary<string, List<PersonnelRole>>();
-
-			/// <summary>Off-duty leave (approved time off, manual leave of absence) overlapping the loaded days (D45).</summary>
-			public List<MemberLeavePeriod> Leave { get; set; } = new List<MemberLeavePeriod>();
-		}
+		/// <summary>The roster read model every schedule and on-duty question goes through (SM1).</summary>
+		private IRosterService Roster => _roster?.Value ?? throw new InvalidOperationException("ShiftsService needs IRosterService for schedules.");
 
 		#region Schedules
 
-		public async Task<ShiftDaySchedule> GetShiftDayScheduleAsync(int shiftDayId)
-		{
-			var day = await _shiftDaysRepository.GetShiftDayByIdAsync(shiftDayId);
+		public Task<ShiftDaySchedule> GetShiftDayScheduleAsync(int shiftDayId) => Roster.GetScheduleForDayAsync(shiftDayId);
 
-			if (day == null)
-				return null;
+		/// <summary>A day with certification warnings and overlaps (SF-21, SF-22) for the day view.</summary>
+		public Task<ShiftDaySchedule> GetShiftDayScheduleWithChecksAsync(int shiftDayId) => Roster.GetScheduleForDayAsync(shiftDayId, RosterChecks.All);
 
-			var shift = await GetShiftByIdAsync(day.ShiftId);
+		public Task<List<ShiftDaySchedule>> GetShiftDaySchedulesForDateRangeAsync(int departmentId, DateTime startDate, DateTime endDate, int? shiftId = null) =>
+			Roster.GetSchedulesForLocalDatesAsync(departmentId, startDate, endDate, shiftId);
 
-			if (shift == null)
-				return null;
-
-			return await BuildScheduleForDayAsync(shift, day);
-		}
-
-		public async Task<List<ShiftDaySchedule>> GetShiftDaySchedulesForDateRangeAsync(int departmentId, DateTime startDate, DateTime endDate, int? shiftId = null)
-		{
-			if (endDate.Date < startDate.Date)
-				(startDate, endDate) = (endDate, startDate);
-
-			var data = await LoadScheduleDataAsync(departmentId, startDate.Date, endDate.Date);
-			var localNow = data.Department != null ? DateTime.UtcNow.TimeConverter(data.Department) : (DateTime?)null;
-			var schedules = new List<ShiftDaySchedule>();
-
-			foreach (var shift in data.Shifts.Where(x => !shiftId.HasValue || x.ShiftId == shiftId.Value))
-			{
-				foreach (var day in (shift.Days ?? new List<ShiftDay>()).Where(x => x != null && x.Day.Date >= startDate.Date && x.Day.Date <= endDate.Date))
-					schedules.Add(BuildSchedule(shift, day, data, localNow));
-			}
-
-			return schedules.OrderBy(x => x.Day.Start).ThenBy(x => x.Shift.Name).ToList();
-		}
-
-		/// <summary>How many days back a running shift day may have started (see GetActiveShiftDaySchedulesAsync).</summary>
+		/// <summary>
+		/// The shortest look-back the "running now" questions use (a day the department's longest shift started that many days ago can still run);
+		/// the roster derives the real one from the shifts' durations (SF-25).
+		/// </summary>
 		public const int ActiveShiftLookBackDays = 7;
 
-		public async Task<List<ShiftDaySchedule>> GetActiveShiftDaySchedulesAsync(int departmentId, DateTime timestampUtc)
-		{
-			var department = await _departmentsService.GetDepartmentByIdAsync(departmentId, false);
+		public Task<List<ShiftDaySchedule>> GetActiveShiftDaySchedulesAsync(int departmentId, DateTime timestampUtc) =>
+			Roster.GetSchedulesOverlappingAsync(departmentId, timestampUtc, timestampUtc);
 
-			if (department == null)
-				return new List<ShiftDaySchedule>();
-
-			var localNow = timestampUtc.TimeConverter(department);
-
-			// Look back far enough for a long shift that started days ago. Three days missed shifts longer than 72 hours (a
-			// 96-hour day started four days ago was never on duty); a week covers every length the shift setup allows.
-			var data = await LoadScheduleDataAsync(departmentId, localNow.Date.AddDays(-ActiveShiftLookBackDays), localNow.Date, department);
-			var schedules = new List<ShiftDaySchedule>();
-
-			foreach (var shift in data.Shifts)
-			{
-				foreach (var day in (shift.Days ?? new List<ShiftDay>()).Where(x => x != null &&
-					ShiftTimeWindow.IsActive(localNow, x.Day, shift.StartTime, shift.EndTime, shift.Hours)))
-				{
-					schedules.Add(BuildSchedule(shift, day, data, localNow));
-				}
-			}
-
-			return schedules;
-		}
-
-		public async Task<List<ShiftDaySchedule>> GetShiftDaySchedulesOverlappingAsync(int departmentId, DateTime fromUtc, DateTime toUtc)
-		{
-			if (toUtc < fromUtc)
-				(fromUtc, toUtc) = (toUtc, fromUtc);
-
-			var department = await _departmentsService.GetDepartmentByIdAsync(departmentId, false);
-
-			if (department == null)
-				return new List<ShiftDaySchedule>();
-
-			var localFrom = fromUtc.TimeConverter(department);
-			var localTo = toUtc.TimeConverter(department);
-			var data = await LoadScheduleDataAsync(departmentId, localFrom.Date.AddDays(-ActiveShiftLookBackDays), localTo.Date, department);
-			var schedules = new List<ShiftDaySchedule>();
-
-			foreach (var shift in data.Shifts)
-			{
-				foreach (var day in (shift.Days ?? new List<ShiftDay>()).Where(x => x != null))
-				{
-					// Running at some moment of the interval: started by its end, still going after its start (IsActive's start <= t < end).
-					var window = ShiftTimeWindow.GetWindow(day.Day, shift.StartTime, shift.EndTime, shift.Hours);
-					if (window.Start <= localTo && window.End > localFrom)
-						schedules.Add(BuildSchedule(shift, day, data, localFrom));
-				}
-			}
-
-			return schedules;
-		}
+		public Task<List<ShiftDaySchedule>> GetShiftDaySchedulesOverlappingAsync(int departmentId, DateTime fromUtc, DateTime toUtc) =>
+			Roster.GetSchedulesOverlappingAsync(departmentId, fromUtc, toUtc);
 
 		public async Task<List<ShiftDaySchedule>> GetShiftDaysStartingWithinDayAsync(DateTime timestampUtc)
 		{
@@ -148,14 +70,13 @@ namespace Resgrid.Services
 					if (shift.Department == null || shift.Days == null)
 						continue;
 
-					var localNow = timestampUtc.TimeConverter(shift.Department);
-
 					foreach (var day in shift.Days.Where(x => x != null))
 					{
 						day.Shift = shift;
+						var (startUtc, _) = ShiftTimes.UtcWindow(day, shift, shift.Department);
 
-						if (day.Start > localNow && day.Start <= localNow.AddHours(24))
-							schedules.Add(await BuildScheduleForDayAsync(shift, day));
+						if (startUtc > timestampUtc && startUtc <= timestampUtc.AddHours(24))
+							schedules.Add(await Roster.BuildScheduleAsync(shift, day));
 					}
 				}
 				catch (Exception ex)
@@ -171,35 +92,24 @@ namespace Resgrid.Services
 		{
 			var onDuty = await GetOnDutyUserIdsForGroupsAsync(departmentId, new[] { departmentGroupId }, timestampUtc);
 
-			return onDuty.TryGetValue(departmentGroupId, out var userIds) ? userIds : new List<string>();
+			return onDuty != null && onDuty.TryGetValue(departmentGroupId, out var userIds) ? userIds : new List<string>();
 		}
 
+		/// <summary>
+		/// On-duty members per group from the resolver (static crews included when the department chose it, D6). A failed roster read returns
+		/// null, never an empty roster (SF-13): every dispatch caller then applies its one fallback (page the whole group).
+		/// </summary>
 		public async Task<Dictionary<int, List<string>>> GetOnDutyUserIdsForGroupsAsync(int departmentId, IEnumerable<int> departmentGroupIds, DateTime timestampUtc)
 		{
-			var groupIds = (departmentGroupIds ?? Enumerable.Empty<int>()).Distinct().ToList();
-			var result = groupIds.ToDictionary(x => x, x => new List<string>());
-
-			if (!groupIds.Any())
-				return result;
-
-			var onDutyEntries = (await GetActiveShiftDaySchedulesAsync(departmentId, timestampUtc))
-				.SelectMany(x => x.Roster)
-				.Where(x => x.IsOnDuty())
-				.ToList();
-
-			if (!onDutyEntries.Any())
-				return result;
-
-			foreach (var groupId in groupIds)
+			try
 			{
-				// Standing-roster people placed on a shift without a group cover their own group.
-				var members = onDutyEntries.Any(x => !x.DepartmentGroupId.HasValue)
-					? (await _departmentGroupsService.GetAllMembersForGroupAsync(groupId) ?? new List<DepartmentGroupMember>()).Select(x => x.UserId)
-					: Enumerable.Empty<string>();
-				result[groupId] = ShiftRosterGroups.Select(groupId, onDutyEntries, members);
+				return await Roster.GetOnDutyUserIdsForGroupsAsync(departmentId, departmentGroupIds, timestampUtc);
 			}
-
-			return result;
+			catch (RosterUnavailableException ex)
+			{
+				Logging.LogException(ex, $"On duty for department {departmentId}: the roster could not be read; callers fall back to whole groups.");
+				return null;
+			}
 		}
 
 		#endregion Schedules
@@ -263,6 +173,7 @@ namespace Resgrid.Services
 				UserId = userId,
 				DepartmentGroupId = groupId,
 				Denied = false,
+				Kind = (int)ShiftSignupKinds.Signup,
 				ApprovalPending = schedule.Shift.RequireApproval == true
 			};
 
@@ -270,6 +181,8 @@ namespace Resgrid.Services
 
 			if (signup.ApprovalPending)
 				await PublishRosterChangeAsync(schedule.Shift.DepartmentId, ShiftQueueTypes.SignupPendingApproval, schedule.Shift.ShiftId, signup.ShiftSignupId, 0, userId);
+			else
+				await InvalidateRosterAsync(schedule.Shift.DepartmentId); // the member is on the roster now: cached on-duty reads move on (as SignupForShiftDayAsync)
 
 			return ShiftActionResult<ShiftSignup>.Ok(signup);
 		}
@@ -323,6 +236,8 @@ namespace Resgrid.Services
 
 			signup.DepartmentGroupId = groupId;
 			signup.Denied = false;
+			signup.Kind = (int)(String.IsNullOrWhiteSpace(assignedByUserId) || SameUser(assignedByUserId, userId)
+				? ShiftSignupKinds.Signup : ShiftSignupKinds.SupervisorAssigned);
 			signup.ApprovalPending = false;
 			signup.AssignedByUserId = assignedByUserId;
 			signup.ReviewedByUserId = assignedByUserId;
@@ -370,7 +285,7 @@ namespace Resgrid.Services
 				}
 				else
 				{
-					// Standing roster: a denied signup for just this day takes them off it and leaves the rest of the month.
+					// Standing roster: a removal for just this day, in this slot's group only (D20), takes them off it and leaves the rest of the month.
 					var exclusion = new ShiftSignup
 					{
 						ShiftId = schedule.Shift.ShiftId,
@@ -513,7 +428,10 @@ namespace Resgrid.Services
 
 			shift.Department = shift.Department ?? await _departmentsService.GetDepartmentByIdAsync(shift.DepartmentId, false);
 
-			if (IsOver(new ShiftDay { Day = signup.ShiftDay, Shift = shift, ShiftId = shift.ShiftId }, shift.Department))
+			// The saved occurrence: a day already running when the shift's times were edited keeps its stored window (both checks below use it).
+			var sourceDay = await SavedShiftDayAsync(shift, signup.ShiftDay);
+
+			if (IsOver(sourceDay, shift.Department, shift))
 				return ShiftActionResult<ShiftSignupTrade>.Fail(ShiftActionErrors.DayInPast);
 
 			var existing = await _shiftSignupTradeRepository.GetShiftSignupTradeBySourceShiftSignupIdAsync(shiftSignupId);
@@ -540,8 +458,10 @@ namespace Resgrid.Services
 			}
 
 			// The department's trade rules (SM4 trade ledger): lead time before the shift, open requests and hours owed.
-			var sourceWindow = ShiftTimeWindow.GetWindow(signup.ShiftDay, shift.StartTime, shift.EndTime, shift.Hours);
-			var ruleCheck = await CheckTradeRulesAsync(shift.DepartmentId, userId, ShiftTradeLedgerService.ToUtc(sourceWindow.Start, shift.Department));
+			var sourceStartUtc = shift.Department != null
+				? ShiftTimes.UtcWindow(sourceDay, shift, shift.Department).StartUtc
+				: ShiftTradeLedgerService.ToUtc(ShiftTimeWindow.GetWindow(signup.ShiftDay, shift).Start, null);
+			var ruleCheck = await CheckTradeRulesAsync(shift.DepartmentId, userId, sourceStartUtc);
 
 			if (ruleCheck != ShiftActionErrors.None)
 				return ShiftActionResult<ShiftSignupTrade>.Fail(ruleCheck);
@@ -1013,130 +933,8 @@ namespace Resgrid.Services
 
 		#region Helpers
 
-		private async Task<ScheduleData> LoadScheduleDataAsync(int departmentId, DateTime startDate, DateTime endDate, Department department = null)
-		{
-			var data = new ScheduleData();
-
-			data.Department = department ?? await _departmentsService.GetDepartmentByIdAsync(departmentId, false);
-			data.Shifts = await GetAllShiftsByDepartmentAsync(departmentId);
-			data.Signups = ((await _shiftSignupRepository.GetShiftSignupsByDepartmentIdAndDateRangeAsync(departmentId, startDate.Date, endDate.Date.AddDays(1)))
-				?? Enumerable.Empty<ShiftSignup>()).ToList();
-			data.Trades = ((await _shiftSignupTradeRepository.GetShiftSignupTradesByDepartmentIdAsync(departmentId, startDate.Date))
-				?? Enumerable.Empty<ShiftSignupTrade>()).ToList();
-			data.Roles = await _personnelRolesService.GetAllRolesForUsersInDepartmentAsync(departmentId) ?? new Dictionary<string, List<PersonnelRole>>();
-
-			// Leave is checked at a day's start and, while it runs, now: through the end of the longest loaded day, not a fixed two days
-			// (a 72-hour day that started on the range's last date still runs two days later).
-			var leaveTo = endDate.Date.AddDays(2);
-			foreach (var shift in data.Shifts ?? new List<Shift>())
-			{
-				foreach (var day in (shift?.Days ?? new List<ShiftDay>()).Where(x => x != null && x.Day.Date >= startDate.Date && x.Day.Date <= endDate.Date))
-					leaveTo = LeaveLoadedThrough(leaveTo, shift, day);
-			}
-
-			data.Leave = await LoadLeaveAsync(departmentId, startDate.Date.AddDays(-1), leaveTo, data.Department);
-
-			foreach (var shift in data.Shifts)
-			{
-				shift.Department = shift.Department ?? data.Department;
-				shift.Personnel = shift.Personnel ?? new List<ShiftPerson>();
-				shift.Groups = shift.Groups ?? new List<ShiftGroup>();
-			}
-
-			return data;
-		}
-
-		private async Task<ShiftDaySchedule> BuildScheduleForDayAsync(Shift shift, ShiftDay day)
-		{
-			var department = shift.Department ?? await _departmentsService.GetDepartmentByIdAsync(shift.DepartmentId, false);
-			shift.Department = department;
-			shift.Personnel = shift.Personnel ?? new List<ShiftPerson>();
-			shift.Groups = shift.Groups ?? new List<ShiftGroup>();
-
-			var data = new ScheduleData
-			{
-				Department = department,
-				Signups = ((await _shiftSignupRepository.GetAllShiftSignupsByShiftIdAndDateAsync(shift.ShiftId, day.Day)) ?? Enumerable.Empty<ShiftSignup>()).ToList(),
-				Trades = ((await _shiftSignupTradeRepository.GetShiftSignupTradesByDepartmentIdAsync(shift.DepartmentId, day.Day.Date)) ?? Enumerable.Empty<ShiftSignupTrade>()).ToList(),
-				Roles = await _personnelRolesService.GetAllRolesForUsersInDepartmentAsync(shift.DepartmentId) ?? new Dictionary<string, List<PersonnelRole>>(),
-				Leave = await LoadLeaveAsync(shift.DepartmentId, day.Day.Date.AddDays(-1), LeaveLoadedThrough(day.Day.Date.AddDays(2), shift, day), department)
-			};
-
-			var localNow = department != null ? DateTime.UtcNow.TimeConverter(department) : (DateTime?)null;
-
-			return BuildSchedule(shift, day, data, localNow);
-		}
-
-		/// <summary>The later of <paramref name="leaveTo"/> and the local date after <paramref name="day"/>'s window ends (where its leave must be loaded to).</summary>
-		private static DateTime LeaveLoadedThrough(DateTime leaveTo, Shift shift, ShiftDay day)
-		{
-			var end = ShiftTimeWindow.GetWindow(day.Day, shift.StartTime, shift.EndTime, shift.Hours).End.Date.AddDays(1);
-			return end > leaveTo ? end : leaveTo;
-		}
-
-		private static ShiftDaySchedule BuildSchedule(Shift shift, ShiftDay day, ScheduleData data, DateTime? localNow)
-		{
-			day.Shift = shift;
-
-			var date = day.Day.Date;
-			var signups = data.Signups.Where(x => x.ShiftId == shift.ShiftId && x.ShiftDay.Date == date).ToList();
-			var signupIds = new HashSet<int>(signups.Select(x => x.ShiftSignupId));
-			var trades = data.Trades.Where(x => (x.SourceShiftSignupId.HasValue && signupIds.Contains(x.SourceShiftSignupId.Value)) ||
-			                                    (x.TargetShiftSignupId.HasValue && signupIds.Contains(x.TargetShiftSignupId.Value))).ToList();
-
-			var roster = ShiftRosterBuilder.Build(shift, date, signups, trades);
-			var isActive = localNow.HasValue && ShiftTimeWindow.IsActive(localNow.Value, day.Day, shift.StartTime, shift.EndTime, shift.Hours);
-			MarkOnLeave(roster, day, data, isActive ? localNow : null);
-
-			return new ShiftDaySchedule
-			{
-				Day = day,
-				Shift = shift,
-				Signups = signups,
-				Trades = trades,
-				Roster = roster,
-				Needs = ShiftRosterBuilder.CalculateNeeds(shift, roster, data.Roles),
-				IsActive = isActive
-			};
-		}
-
-		/// <summary>
-		/// Marks roster entries whose member is on off-duty leave (approved time off or a manual leave of absence, D45) when the day starts,
-		/// or now for a running day: they stay on the day as "Off" but are not on duty and do not fill needs.
-		/// </summary>
-		private static void MarkOnLeave(List<ShiftDayRosterEntry> roster, ShiftDay day, ScheduleData data, DateTime? localNowWhenActive)
-		{
-			if (roster == null || roster.Count == 0 || data?.Leave == null || data.Leave.Count == 0 || data.Department == null)
-				return;
-
-			var startUtc = DateTime.SpecifyKind(DateTime.SpecifyKind(day.Start, DateTimeKind.Unspecified).DepartmentLocalToUtc(data.Department), DateTimeKind.Utc);
-			var nowUtc = localNowWhenActive.HasValue
-				? DateTime.SpecifyKind(DateTime.SpecifyKind(localNowWhenActive.Value, DateTimeKind.Unspecified).DepartmentLocalToUtc(data.Department), DateTimeKind.Utc)
-				: (DateTime?)null;
-			foreach (var entry in roster)
-			{
-				if (entry == null || string.IsNullOrWhiteSpace(entry.UserId))
-					continue;
-				entry.OnLeave = MemberLeaveRules.IsOffDutyAt(data.Leave, entry.UserId, startUtc) || (nowUtc.HasValue && MemberLeaveRules.IsOffDutyAt(data.Leave, entry.UserId, nowUtc.Value));
-			}
-		}
-
-		private async Task<List<MemberLeavePeriod>> LoadLeaveAsync(int departmentId, DateTime fromLocalDate, DateTime toLocalDate, Department department)
-		{
-			if (_memberLeaveService == null || department == null)
-				return new List<MemberLeavePeriod>();
-			try
-			{
-				return await _memberLeaveService.GetOffDutyOverlappingAsync(departmentId, TrainingDueDates.StartOfLocalDayUtc(fromLocalDate, department),
-					TrainingDueDates.StartOfLocalDayUtc(toLocalDate, department)) ?? new List<MemberLeavePeriod>();
-			}
-			catch (Exception ex)
-			{
-				// Rosters still build without it: nobody is shown as off rather than nobody being shown at all.
-				Logging.LogException(ex, "Shifts: off-duty leave could not be read for the schedule.");
-				return new List<MemberLeavePeriod>();
-			}
-		}
+		/// <summary>A day of an already-loaded shift, resolved (the caller's shift and day as they are).</summary>
+		private Task<ShiftDaySchedule> BuildScheduleForDayAsync(Shift shift, ShiftDay day) => Roster.BuildScheduleAsync(shift, day);
 
 		private async Task<List<ShiftSignupTrade>> LoadTradesAsync(IEnumerable<int> tradeIds)
 		{
@@ -1196,8 +994,13 @@ namespace Resgrid.Services
 			}
 		}
 
+		/// <summary>
+		/// D20 (SF-05): a removal is its own kind, scoped to the row's group. Denied stays set so older clients still show the person as
+		/// not on; the roster reads <see cref="ShiftSignup.Kind"/>.
+		/// </summary>
 		private static void MarkRemoved(ShiftSignup signup, string userId, string note, DateTime now)
 		{
+			signup.Kind = (int)ShiftSignupKinds.Removal;
 			signup.Denied = true;
 			signup.ApprovalPending = false;
 			signup.ReviewedByUserId = userId;
@@ -1220,8 +1023,9 @@ namespace Resgrid.Services
 		}
 
 		/// <summary>
-		/// The department's trade rules for a new request (SM4 trade ledger). Fails open: a rule that cannot be read never blocks a trade, it
-		/// is logged.
+		/// The department's trade rules for a new request (SM4 trade ledger). Fails open, by design: a rule that cannot be read never blocks the
+		/// request (it is logged). A request is not a trade yet: the pick that completes it passes <see cref="TradeNeedsApprovalAsync"/>, which
+		/// fails closed to an approver, so an outage of these reads never lets a trade complete with no one checking it.
 		/// </summary>
 		private async Task<ShiftActionErrors> CheckTradeRulesAsync(int departmentId, string userId, DateTime? shiftStartUtc)
 		{
@@ -1244,7 +1048,10 @@ namespace Resgrid.Services
 			}
 		}
 
-		/// <summary>Whether a pick waits for an approver: the shift's setting, or the department's trade rules (fails to the shift's setting).</summary>
+		/// <summary>
+		/// Whether a pick waits for an approver: the shift's setting, or the department's trade rules. Fails closed: when the rules cannot be
+		/// read, the pick waits for an approver (a person checks what the rule would have; nothing is blocked).
+		/// </summary>
 		private async Task<bool> TradeNeedsApprovalAsync(ShiftSignupTrade trade, bool shiftRequiresApproval)
 		{
 			if (shiftRequiresApproval || _tradeLedger == null)
@@ -1256,8 +1063,8 @@ namespace Resgrid.Services
 			}
 			catch (Exception ex)
 			{
-				Logging.LogException(ex, "Shifts trade ledger: the trade approval rule could not be read; the shift's own setting applies.");
-				return false;
+				Logging.LogException(ex, "Shifts trade ledger: the trade approval rule could not be read; the pick waits for an approver.");
+				return true;
 			}
 		}
 
@@ -1294,20 +1101,36 @@ namespace Resgrid.Services
 
 			var department = shift.Department ?? await _departmentsService.GetDepartmentByIdAsync(shift.DepartmentId, false);
 
-			return IsOver(new ShiftDay { Day = source.ShiftDay, Shift = shift, ShiftId = shift.ShiftId }, department);
+			return IsOver(await SavedShiftDayAsync(shift, source.ShiftDay), department, shift);
+		}
+
+		/// <summary>
+		/// The shift's saved day on a date (with its stored instants), from the shift's loaded days or else the repository; a stand-in day with no
+		/// stored instants (so the shift's times decide) when the shift has no day on that date.
+		/// </summary>
+		private async Task<ShiftDay> SavedShiftDayAsync(Shift shift, DateTime shiftDay)
+		{
+			var day = shift.Days?.FirstOrDefault(x => x != null && x.Day.Date == shiftDay.Date);
+
+			if (day == null && shift.ShiftId > 0)
+				day = ((await _shiftDaysRepository.GetAllShiftDaysByShiftIdAsync(shift.ShiftId)) ?? Enumerable.Empty<ShiftDay>())
+					.FirstOrDefault(x => x != null && x.Day.Date == shiftDay.Date);
+
+			return day ?? new ShiftDay { Day = shiftDay, Shift = shift, ShiftId = shift.ShiftId };
 		}
 
 		private static bool IsOver(ShiftDaySchedule schedule)
 		{
-			return IsOver(schedule.Day, schedule.Shift.Department);
+			return IsOver(schedule.Day, schedule.Shift.Department, schedule.Shift);
 		}
 
-		private static bool IsOver(ShiftDay day, Department department)
+		/// <summary>The occurrence has ended in department-local time: its stored window when it has one, else the shift's times.</summary>
+		private static bool IsOver(ShiftDay day, Department department, Shift shift)
 		{
 			if (department == null)
 				return false;
 
-			return DateTime.UtcNow.TimeConverter(department) >= day.End;
+			return DateTime.UtcNow.TimeConverter(department) >= ShiftTimes.OccurrenceLocalWindow(day, shift ?? day.Shift, department).End;
 		}
 
 		private static int? NormalizeGroupId(int? departmentGroupId)
@@ -1362,6 +1185,9 @@ namespace Resgrid.Services
 		/// </summary>
 		private async Task PublishAsync(int departmentId, Action<string> send)
 		{
+			// Every roster change and trade step comes through here: cached on-duty reads move to a new version first.
+			await InvalidateRosterAsync(departmentId);
+
 			try
 			{
 				var number = await _departmentSettingsService.GetTextToCallNumberForDepartmentAsync(departmentId);

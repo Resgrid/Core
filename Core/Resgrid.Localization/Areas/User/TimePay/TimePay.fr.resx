@@ -638,6 +638,9 @@
     <value>Profil d'export introuvable.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="ErrorFindingNeedsCorrection" xml:space="preserve">
+    <value>Ce constat ne peut pas être outrepassé. Corrigez la ligne qu'il signale (donnez-lui un montant ou gardez les taux de paie de la période dans une seule devise), puis vérifiez de nouveau la feuille de temps.</value>
+  </data>
   <data name="ErrorFindingNotFound" xml:space="preserve">
     <value>Constat introuvable.</value>
     <comment>machine-translated</comment>
@@ -710,6 +713,14 @@
     <value>La paie n'est pas encore configurée.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="ErrorPayoutAmountFixed" xml:space="preserve">
+    <value>Le montant d'une ligne de paiement correspond à son débit sur le compteur. Supprimez la ligne et enregistrez un nouveau paiement pour le modifier.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPayoutReversed" xml:space="preserve">
+    <value>Ce paiement a été annulé dans son compteur. Enregistrez plutôt un nouveau paiement.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="ErrorPayUnavailable" xml:space="preserve">
     <value>Temps et paie n'est pas disponible.</value>
     <comment>machine-translated</comment>
@@ -737,6 +748,12 @@
   <data name="ErrorPunchNotFound" xml:space="preserve">
     <value>Pointage introuvable.</value>
     <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorQuickStartPayCodeIncompatible" xml:space="preserve">
+    <value>Un code de paie REG, OT ou DT existant du service n'est pas un code payé à l'heure pour les heures normales, les heures supplémentaires ou le temps double. Corrigez-le ou archivez-le, puis relancez le démarrage rapide.</value>
+  </data>
+  <data name="ErrorReviewedPayUnreadable" xml:space="preserve">
+    <value>La paie avec laquelle cette feuille de temps a été vérifiée n'a pas pu être lue ; elle n'a donc pas été figée. Réessayez dans un instant.</value>
   </data>
   <data name="ErrorRosterUnavailable" xml:space="preserve">
     <value>Le planning n'a pas pu être lu ; réessayez dans un instant.</value>
@@ -980,12 +997,20 @@
     <value>Repos compensateur choisi, mais aucun compteur de repos n'est configuré</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Finding_currency_mismatch" xml:space="preserve">
+    <value>Le taux de ce jour est dans une autre devise que la feuille de temps ; sa paie n'a pas été ajoutée</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="Finding_missing_punch" xml:space="preserve">
     <value>Pointage manquant</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Finding_no_rule_set" xml:space="preserve">
     <value>Aucun jeu de règles ne s'applique</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Finding_other_card" xml:space="preserve">
+    <value>Le temps de ce jour figure sur la feuille de temps du membre pour un autre calendrier de paie</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Finding_sleep_excluded" xml:space="preserve">
@@ -2133,7 +2158,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="Warning_pay_codes_not_in_layout" xml:space="preserve">
-    <value>Certains codes de paie n'ont pas de colonne d'heures dans ce format : leurs heures ne figurent pas dans le fichier. Ajoutez ces codes aux PayCodes d'une colonne ou associez-les à un code repris par une colonne.</value>
+    <value>Certains codes de paie n'ont pas de colonne pour leurs heures, unités ou montant dans ce format : ces valeurs ne figurent pas dans le fichier. Ajoutez ces codes aux PayCodes d'une colonne ou associez-les à un code repris par une colonne.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="When" xml:space="preserve">
@@ -2154,6 +2179,10 @@
   </data>
   <data name="Yes" xml:space="preserve">
     <value>Oui</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PresetLegalNotice" xml:space="preserve">
+    <value>Ceci n'est pas un avis juridique. Les préréglages (US FLSA semaine de 40 heures et 7(k), ambulances privées, temps de travail UE et Royaume-Uni) sont des points de départ suggérés, tirés des règles publiées. Les seuils d'heures supplémentaires, périodes de travail et limites de moyenne varient selon la juridiction et les accords, et évoluent. Vérifiez chaque chiffre au regard du droit de votre juridiction, de vos accords de travail et auprès de votre conseil juridique ou paie avant de payer selon un ensemble de règles.</value>
     <comment>machine-translated</comment>
   </data>
 </root>

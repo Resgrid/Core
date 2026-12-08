@@ -31,7 +31,8 @@ namespace Resgrid.Tests.Chatbot
 			_messages = new Mock<IMessageService>();
 			_calendar = new Mock<ICalendarService>();
 			_authorization = new Mock<IAuthorizationService>();
-			_resolver = new TextResponseResolver(_messages.Object, _calendar.Object, _authorization.Object);
+			_resolver = new TextResponseResolver(_messages.Object, _calendar.Object, _authorization.Object, Mock.Of<IShiftOutreachService>(),
+				Mock.Of<IVacancyService>(), Mock.Of<IRecallService>());
 		}
 
 		[Test]

@@ -1,0 +1,363 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using Microsoft.Data.SqlClient;
+using Newtonsoft.Json;
+using Npgsql;
+using Resgrid.Framework;
+using Resgrid.Model;
+using Resgrid.Model.Events;
+using Resgrid.Model.Providers;
+using Resgrid.Model.Repositories;
+using Resgrid.Model.Roster;
+using Resgrid.Model.Rotations;
+using Resgrid.Model.Services;
+
+namespace Resgrid.Services
+{
+	/// <summary>
+	/// Shifts SM3 positions and the role coverage hierarchy (shifts plan SM3). The seat fill is computed on read from the roster resolver's day
+	/// (who is on duty, by group) and the members' roles; nothing about who sits where is stored.
+	/// </summary>
+	public class ShiftPositionsService : IShiftPositionsService
+	{
+		private readonly IShiftPositionsRepository _positions;
+		private readonly IPersonnelRoleCoveragesRepository _coverages;
+		private readonly IShiftRotationService _rotations;
+		private readonly IShiftsService _shifts;
+		private readonly IPersonnelRolesService _roles;
+		private readonly IUnitsService _units;
+		private readonly Lazy<IRosterService> _roster;
+		private readonly Lazy<ICertificationService> _certifications;
+		private readonly IEventAggregator _events;
+
+		public ShiftPositionsService(IShiftPositionsRepository positions, IPersonnelRoleCoveragesRepository coverages, IShiftRotationService rotations,
+			IShiftsService shifts, IPersonnelRolesService roles, IUnitsService units, Lazy<IRosterService> roster, Lazy<ICertificationService> certifications,
+			IEventAggregator events)
+		{
+			_positions = positions;
+			_coverages = coverages;
+			_rotations = rotations;
+			_shifts = shifts;
+			_roles = roles;
+			_units = units;
+			_roster = roster;
+			_certifications = certifications;
+			_events = events;
+		}
+
+		public async Task<List<ShiftPosition>> GetPositionsAsync(int departmentId, int shiftId) =>
+			departmentId <= 0 || shiftId <= 0 ? new List<ShiftPosition>() : await _positions.GetForShiftAsync(departmentId, shiftId) ?? new List<ShiftPosition>();
+
+		public async Task<RotationOutcome<ShiftPosition>> SavePositionAsync(ShiftPosition position, string userId, CancellationToken cancellationToken = default)
+		{
+			if (position == null)
+				return RotationOutcome<ShiftPosition>.Fail(RotationErrors.NotFound);
+			var access = await _rotations.GetAccessAsync(position.DepartmentId, userId);
+			if (!access.Enabled)
+				return RotationOutcome<ShiftPosition>.Fail(RotationErrors.Disabled);
+			var shift = await _shifts.GetShiftByIdAsync(position.ShiftId);
+			if (shift == null || shift.DepartmentId != position.DepartmentId)
+				return RotationOutcome<ShiftPosition>.Fail(RotationErrors.NotFound);
+			if (!access.CanManageShift((shift.Groups ?? new List<ShiftGroup>()).Select(g => g.DepartmentGroupId)))
+				return RotationOutcome<ShiftPosition>.Fail(RotationErrors.NotAllowed);
+
+			var name = (position.Name ?? string.Empty).Trim();
+			if (name.Length == 0 || name.Length > ShiftPosition.MaxNameLength)
+				return RotationOutcome<ShiftPosition>.Fail(RotationErrors.InvalidName);
+			if (position.MinimumCount < 0 || position.MinimumCount > ShiftPosition.MaxMinimumCount || !Enum.IsDefined(typeof(SeatQualificationModes), position.QualificationMode))
+				return RotationOutcome<ShiftPosition>.Fail(RotationErrors.InvalidRule);
+			if (position.ActiveFromMinute.HasValue != position.ActiveToMinute.HasValue || Outside(position.ActiveFromMinute) || Outside(position.ActiveToMinute) ||
+			    (position.ActiveFromMinute.HasValue && position.ActiveFromMinute == position.ActiveToMinute))
+				return RotationOutcome<ShiftPosition>.Fail(RotationErrors.InvalidRule);
+			if (position.DepartmentGroupId.HasValue && !(shift.Groups ?? new List<ShiftGroup>()).Any(g => g.DepartmentGroupId == position.DepartmentGroupId))
+				return RotationOutcome<ShiftPosition>.Fail(RotationErrors.InvalidGroups);
+			if (position.RequiredRoleId.HasValue &&
+			    !(await _roles.GetRolesForDepartmentAsync(position.DepartmentId) ?? new List<PersonnelRole>()).Any(r => r.PersonnelRoleId == position.RequiredRoleId))
+				return RotationOutcome<ShiftPosition>.Fail(RotationErrors.InvalidRule);
+			if (position.UnitId.HasValue)
+			{
+				var unit = await _units.GetUnitByIdAsync(position.UnitId.Value);
+				if (unit == null || unit.DepartmentId != position.DepartmentId)
+					return RotationOutcome<ShiftPosition>.Fail(RotationErrors.InvalidRule);
+			}
+
+			var now = DateTime.UtcNow;
+			ShiftPosition saved;
+			string before = null;
+			var modeChanged = false;
+			if (position.ShiftPositionId > 0)
+			{
+				var existing = await _positions.GetByIdForDepartmentAsync(position.DepartmentId, position.ShiftPositionId);
+				if (existing == null || existing.IsDeleted || existing.ShiftId != position.ShiftId)
+					return RotationOutcome<ShiftPosition>.Fail(RotationErrors.NotFound);
+				before = JsonConvert.SerializeObject(Snapshot(existing));
+				modeChanged = existing.QualificationMode != position.QualificationMode;
+				Copy(position, existing, name);
+				existing.UpdatedOn = now;
+				saved = await _positions.UpdateAsync(existing, cancellationToken);
+			}
+			else
+			{
+				var row = new ShiftPosition { DepartmentId = position.DepartmentId, ShiftId = position.ShiftId, CreatedOn = now, CreatedByUserId = userId };
+				Copy(position, row, name);
+				saved = await _positions.InsertAsync(row, cancellationToken);
+			}
+
+			Audit(saved.DepartmentId, userId, AuditLogTypes.ShiftPositionChanged, before, JsonConvert.SerializeObject(Snapshot(saved)));
+			if (modeChanged)
+				Audit(saved.DepartmentId, userId, AuditLogTypes.SeatQualificationModeChanged, before, JsonConvert.SerializeObject(Snapshot(saved)));
+			return RotationOutcome<ShiftPosition>.Ok(saved);
+		}
+
+		public async Task<RotationOutcome<bool>> DeletePositionAsync(int departmentId, int shiftPositionId, string userId, CancellationToken cancellationToken = default)
+		{
+			var row = departmentId <= 0 ? null : await _positions.GetByIdForDepartmentAsync(departmentId, shiftPositionId);
+			if (row == null || row.IsDeleted)
+				return RotationOutcome<bool>.Fail(RotationErrors.NotFound);
+			var access = await _rotations.GetAccessAsync(departmentId, userId);
+			if (!access.Enabled)
+				return RotationOutcome<bool>.Fail(RotationErrors.Disabled);
+			var shift = await _shifts.GetShiftByIdAsync(row.ShiftId);
+			if (shift == null || !access.CanManageShift((shift.Groups ?? new List<ShiftGroup>()).Select(g => g.DepartmentGroupId)))
+				return RotationOutcome<bool>.Fail(RotationErrors.NotAllowed);
+
+			var before = JsonConvert.SerializeObject(Snapshot(row));
+			row.IsDeleted = true;
+			row.UpdatedOn = DateTime.UtcNow;
+			await _positions.UpdateAsync(row, cancellationToken);
+			Audit(departmentId, userId, AuditLogTypes.ShiftPositionChanged, before, null);
+			return RotationOutcome<bool>.Ok(true);
+		}
+
+		public async Task<List<PersonnelRoleCoverage>> GetCoveragesAsync(int departmentId) =>
+			departmentId <= 0 ? new List<PersonnelRoleCoverage>() : await _coverages.GetForDepartmentAsync(departmentId) ?? new List<PersonnelRoleCoverage>();
+
+		public async Task<RotationOutcome<PersonnelRoleCoverage>> SaveCoverageAsync(PersonnelRoleCoverage coverage, string userId, CancellationToken cancellationToken = default)
+		{
+			if (coverage == null)
+				return RotationOutcome<PersonnelRoleCoverage>.Fail(RotationErrors.NotFound);
+			var access = await _rotations.GetAccessAsync(coverage.DepartmentId, userId);
+			if (!access.Enabled)
+				return RotationOutcome<PersonnelRoleCoverage>.Fail(RotationErrors.Disabled);
+			if (!access.CanManageDepartment)
+				return RotationOutcome<PersonnelRoleCoverage>.Fail(RotationErrors.NotAllowed);
+			var roleIds = new HashSet<int>((await _roles.GetRolesForDepartmentAsync(coverage.DepartmentId) ?? new List<PersonnelRole>()).Select(r => r.PersonnelRoleId));
+			if (coverage.RoleId == coverage.CoversRoleId || !roleIds.Contains(coverage.RoleId) || !roleIds.Contains(coverage.CoversRoleId))
+				return RotationOutcome<PersonnelRoleCoverage>.Fail(RotationErrors.InvalidRule);
+			var payCode = string.IsNullOrWhiteSpace(coverage.PayCode) ? null : coverage.PayCode.Trim();
+			if (payCode != null && payCode.Length > PersonnelRoleCoverage.MaxPayCodeLength)
+				return RotationOutcome<PersonnelRoleCoverage>.Fail(RotationErrors.InvalidCode);
+
+			var all = await GetCoveragesAsync(coverage.DepartmentId);
+			var existing = all.FirstOrDefault(c => c.PersonnelRoleCoverageId == coverage.PersonnelRoleCoverageId && coverage.PersonnelRoleCoverageId > 0)
+			               ?? all.FirstOrDefault(c => c.RoleId == coverage.RoleId && c.CoversRoleId == coverage.CoversRoleId);
+			// An edit that moves a row onto a pair another row already holds is refused (the unique department + role + covered role index).
+			if (existing != null && all.Any(c => c.PersonnelRoleCoverageId != existing.PersonnelRoleCoverageId && c.RoleId == coverage.RoleId &&
+			                                     c.CoversRoleId == coverage.CoversRoleId))
+				return RotationOutcome<PersonnelRoleCoverage>.Fail(RotationErrors.InvalidRule);
+			var before = existing == null ? null : JsonConvert.SerializeObject(existing);
+			var row = existing ?? new PersonnelRoleCoverage { DepartmentId = coverage.DepartmentId, CreatedOn = DateTime.UtcNow, CreatedByUserId = userId };
+			row.RoleId = coverage.RoleId;
+			row.CoversRoleId = coverage.CoversRoleId;
+			row.IsActing = coverage.IsActing;
+			row.PayCode = coverage.IsActing ? payCode : null;
+			try
+			{
+				row = existing == null ? await _coverages.InsertAsync(row, cancellationToken) : await _coverages.UpdateAsync(row, cancellationToken);
+			}
+			catch (Exception ex) when (IsUniqueViolation(ex))
+			{
+				// Another save took the pair between the read and the write (UX_PersonnelRoleCoverages_Dept_Role_Covers).
+				return RotationOutcome<PersonnelRoleCoverage>.Fail(RotationErrors.InvalidRule);
+			}
+			Audit(row.DepartmentId, userId, AuditLogTypes.RoleCoverageChanged, before, JsonConvert.SerializeObject(row));
+			return RotationOutcome<PersonnelRoleCoverage>.Ok(row);
+		}
+
+		public async Task<RotationOutcome<bool>> DeleteCoverageAsync(int departmentId, int personnelRoleCoverageId, string userId, CancellationToken cancellationToken = default)
+		{
+			var row = departmentId <= 0 ? null : await _coverages.GetByIdForDepartmentAsync(departmentId, personnelRoleCoverageId);
+			if (row == null)
+				return RotationOutcome<bool>.Fail(RotationErrors.NotFound);
+			var access = await _rotations.GetAccessAsync(departmentId, userId);
+			if (!access.Enabled)
+				return RotationOutcome<bool>.Fail(RotationErrors.Disabled);
+			if (!access.CanManageDepartment)
+				return RotationOutcome<bool>.Fail(RotationErrors.NotAllowed);
+
+			await _coverages.DeleteAsync(row, cancellationToken);
+			Audit(departmentId, userId, AuditLogTypes.RoleCoverageChanged, JsonConvert.SerializeObject(row), null);
+			return RotationOutcome<bool>.Ok(true);
+		}
+
+		public async Task<ShiftDayPositions> EvaluateDayAsync(int departmentId, int shiftDayId, DateTime? atUtc = null)
+		{
+			if (departmentId <= 0 || shiftDayId <= 0 || !await _rotations.IsEnabledAsync(departmentId))
+				return null;
+
+			var schedule = await _roster.Value.GetScheduleForDayAsync(shiftDayId);
+			if (schedule?.Shift == null || schedule.Shift.DepartmentId != departmentId)
+				return null;
+
+			var result = new ShiftDayPositions
+			{
+				ShiftId = schedule.Shift.ShiftId,
+				ShiftDayId = shiftDayId,
+				StartsOnUtc = schedule.StartsOnUtc,
+				EndsOnUtc = schedule.EndsOnUtc
+			};
+			var positions = await GetPositionsAsync(departmentId, schedule.Shift.ShiftId);
+			if (positions.Count == 0)
+				return result;
+
+			var rolesByUser = RoleIndex(await _roles.GetAllRolesForUsersInDepartmentAsync(departmentId));
+			List<SeatCandidate> candidates;
+			if (atUtc.HasValue && schedule.StartsOnUtc != default && atUtc.Value >= schedule.StartsOnUtc && atUtc.Value < schedule.EndsOnUtc)
+			{
+				// A moment of the day: who is on duty then, from the resolved segments (partial days, holdovers and early relief applied, leave
+				// checked at that moment), not the whole-day roster.
+				var moment = DateTime.SpecifyKind(atUtc.Value, DateTimeKind.Utc);
+				var window = await _roster.Value.ResolveAsync(departmentId, moment, moment.AddMinutes(1),
+					new RosterResolveOptions { ShiftId = schedule.Shift.ShiftId, NowUtc = moment });
+				candidates = (window?.Segments ?? new List<RosterSegment>())
+					.Where(s => s != null && s.ShiftDayId == shiftDayId && !string.IsNullOrWhiteSpace(s.UserId) && s.IsOnDuty && s.Covers(moment))
+					.OrderBy(s => s.StartsOnUtc).ThenBy(s => s.GroupId ?? 0)
+					.Select(s => new SeatCandidate { UserId = s.UserId, GroupId = s.GroupId, RoleIds = RolesOf(rolesByUser, s.UserId) })
+					.ToList();
+			}
+			else
+			{
+				candidates = (schedule.Roster ?? new List<ShiftDayRosterEntry>()).Where(r => r != null && r.IsOnDuty()).Select(r => new SeatCandidate
+				{
+					UserId = r.UserId,
+					GroupId = r.DepartmentGroupId,
+					RoleIds = RolesOf(rolesByUser, r.UserId)
+				}).ToList();
+			}
+
+			// The department's roster certification checks (Roster Settings, SM1) bound every seat: Off skips the reads (every member qualifies),
+			// Block makes every seat Block whatever the position says, Warn leaves each position's own mode.
+			var policy = await _roster.Value.GetPolicyAsync(departmentId) ?? new ShiftRosterPolicy();
+			if (policy.Qualification == RosterQualificationModes.Block)
+				positions = positions.Select(AsBlock).ToList();
+
+			var day = schedule.StartsOnUtc == default ? DateTime.UtcNow : schedule.StartsOnUtc;
+			var cache = new Dictionary<string, SeatQualification>(StringComparer.OrdinalIgnoreCase);
+			// Qualification is read once per member and role before the pure evaluator runs.
+			foreach (var position in positions.Where(p => p.RequiredRoleId.HasValue && policy.Qualification != RosterQualificationModes.Off))
+				foreach (var candidate in candidates)
+					foreach (var roleId in candidate.RoleIds.Append(position.RequiredRoleId.Value).Distinct())
+					{
+						var key = candidate.UserId + "|" + roleId;
+						if (!cache.ContainsKey(key))
+							cache[key] = await QualificationAsync(departmentId, roleId, candidate.UserId, day);
+					}
+
+			var at = atUtc ?? schedule.StartsOnUtc;
+			int? minute = null;
+			if (schedule.StartsOnUtc != default && at >= schedule.StartsOnUtc)
+				minute = (int)((at - schedule.StartsOnUtc).TotalMinutes % 1440);
+
+			result.Positions = ShiftPositionEvaluator.Evaluate(positions, candidates, await GetCoveragesAsync(departmentId),
+				(userId, roleId) => cache.TryGetValue(userId + "|" + roleId, out var q) ? q : SeatQualification.Qualified, minute);
+			result.RequiredShortfall = ShiftPositionEvaluator.RequiredShortfall(result.Positions);
+			return result;
+		}
+
+		/// <summary>A copy of the position with its seats in Block mode (the stored row is never changed).</summary>
+		internal static ShiftPosition AsBlock(ShiftPosition position)
+		{
+			if (position == null || position.QualificationMode == (int)SeatQualificationModes.Block)
+				return position;
+			return new ShiftPosition
+			{
+				ShiftPositionId = position.ShiftPositionId, DepartmentId = position.DepartmentId, ShiftId = position.ShiftId,
+				DepartmentGroupId = position.DepartmentGroupId, Name = position.Name, RequiredRoleId = position.RequiredRoleId, UnitId = position.UnitId,
+				MinimumCount = position.MinimumCount, IsRequired = position.IsRequired, QualificationMode = (int)SeatQualificationModes.Block,
+				ActiveFromMinute = position.ActiveFromMinute, ActiveToMinute = position.ActiveToMinute, SortOrder = position.SortOrder,
+				IsDeleted = position.IsDeleted, CreatedOn = position.CreatedOn, CreatedByUserId = position.CreatedByUserId, UpdatedOn = position.UpdatedOn
+			};
+		}
+
+		private async Task<SeatQualification> QualificationAsync(int departmentId, int roleId, string userId, DateTime onDate)
+		{
+			try
+			{
+				var evaluation = await _certifications.Value.EvaluateUserForRoleAsync(departmentId, roleId, userId, onDate);
+				if (evaluation == null || (evaluation.Qualified && (evaluation.Violations == null || evaluation.Violations.Count == 0)))
+					return SeatQualification.Qualified;
+				return evaluation.Qualified || evaluation.WarningsOnly ? SeatQualification.Warning : SeatQualification.Unqualified;
+			}
+			catch (Exception ex)
+			{
+				// A certification read that fails never blocks a seat; the seat shows a warning instead.
+				Logging.LogException(ex, "Shifts positions: a seat qualification could not be read.");
+				return SeatQualification.Warning;
+			}
+		}
+
+		/// <summary>Each member's role ids, keyed case-insensitively; the first of two keys that differ only in case wins.</summary>
+		public static Dictionary<string, List<int>> RoleIndex(Dictionary<string, List<PersonnelRole>> rolesByUser)
+		{
+			var index = new Dictionary<string, List<int>>(StringComparer.OrdinalIgnoreCase);
+			foreach (var pair in rolesByUser ?? new Dictionary<string, List<PersonnelRole>>())
+				if (pair.Key != null)
+					index.TryAdd(pair.Key, (pair.Value ?? new List<PersonnelRole>()).Where(r => r != null).Select(r => r.PersonnelRoleId).Distinct().ToList());
+			return index;
+		}
+
+		private static List<int> RolesOf(Dictionary<string, List<int>> index, string userId) =>
+			userId != null && index.TryGetValue(userId, out var ids) ? ids.ToList() : new List<int>();
+
+		private static bool IsUniqueViolation(Exception ex)
+		{
+			for (var current = ex; current != null; current = current.InnerException)
+			{
+				if (current is PostgresException postgres)
+					return postgres.SqlState == "23505";
+				if (current is SqlException sql)
+					return sql.Number == 2601 || sql.Number == 2627;
+			}
+
+			return false;
+		}
+
+		private static bool Outside(int? minute) => minute.HasValue && (minute < 0 || minute > 1439);
+
+		private static void Copy(ShiftPosition from, ShiftPosition to, string name)
+		{
+			to.Name = name;
+			to.DepartmentGroupId = from.DepartmentGroupId;
+			to.RequiredRoleId = from.RequiredRoleId;
+			to.UnitId = from.UnitId;
+			to.MinimumCount = from.MinimumCount;
+			to.IsRequired = from.IsRequired;
+			to.QualificationMode = from.QualificationMode;
+			to.ActiveFromMinute = from.ActiveFromMinute;
+			to.ActiveToMinute = from.ActiveToMinute;
+			to.SortOrder = from.SortOrder;
+		}
+
+		private static object Snapshot(ShiftPosition p) => new
+		{
+			p.ShiftPositionId, p.ShiftId, p.DepartmentGroupId, p.Name, p.RequiredRoleId, p.UnitId, p.MinimumCount, p.IsRequired, p.QualificationMode,
+			p.ActiveFromMinute, p.ActiveToMinute, p.SortOrder, p.IsDeleted
+		};
+
+		private void Audit(int departmentId, string userId, AuditLogTypes type, string before, string after)
+		{
+			_events?.SendMessage(new AuditEvent
+			{
+				DepartmentId = departmentId,
+				UserId = userId,
+				Type = type,
+				Before = before,
+				After = after,
+				Successful = true
+			});
+		}
+	}
+}

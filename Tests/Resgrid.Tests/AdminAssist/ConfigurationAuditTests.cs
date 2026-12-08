@@ -1,3 +1,4 @@
+using System.Linq;
 using NUnit.Framework;
 using Resgrid.Model;
 using Resgrid.Repositories.DataRepository;
@@ -12,7 +13,10 @@ namespace Resgrid.Tests.AdminAssist
 		{
 			var day = new ShiftDay { ShiftId = 1, Day = new System.DateTime(2026, 9, 24) };
 			var stamp = ConfigurationAuditProjection.Project(day);
-			Assert.That(stamp.Values, Does.Not.Contain("Start").And.Not.Contain("End"));
+			var keys = Newtonsoft.Json.Linq.JObject.Parse(stamp.Values).Properties().Select(p => p.Name).ToList();
+			// The computed local window (Start, End) is never journaled; the stored instants (SM1, StartsOnUtc/EndsOnUtc) are columns.
+			Assert.That(keys, Does.Not.Contain("Start").And.Not.Contain("End"));
+			Assert.That(keys, Does.Contain("StartsOnUtc").And.Contain("EndsOnUtc"));
 		}
 
 		[Test]

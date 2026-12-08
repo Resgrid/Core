@@ -41,6 +41,7 @@ class Element {
     }
     appendChild(child) { child.parentElement = this; this.children.push(child); return child; }
     get firstElementChild() { return this.children[0]; }
+    get isConnected() { let node = this; while (node.parentElement) node = node.parentElement; return node.tagName === 'document'; }
     matches(selector) {
         const attribute = selector.match(/\[([^\]$=]+)(\$?=)?(?:"([^"]*)")?\]/);
         const head = attribute ? selector.replace(attribute[0], '') : selector;
@@ -115,12 +116,12 @@ function page({ response = { ok: true, json: async () => ({ success: true }) }, 
         lines = command.appendChild(new Element('div', { className: 'inventory-kit-lines' })); lines.appendChild(kitLine(0, 'item-a')); lines.appendChild(kitLine(1, 'item-b'));
         command.appendChild(new Element('button', { className: 'inventory-add-line' }));
     }
-    const requests = [], bound = [];
-    const window = { resgridAdpReveal: { bindForm(form) { bound.push(form); form.addEventListener('submit', event => { if (denied) event.preventDefault(); }); } } };
+    const requests = [], bound = [], grantSubmits = [];
+    const window = { resgridAdpReveal: { bindForm(form) { bound.push(form); form.addEventListener('submit', event => { if (denied) event.preventDefault(); }); }, submitWithGrant(form) { grantSubmits.push(form); return true; } } };
     vm.runInNewContext(fs.readFileSync(path.resolve(__dirname, '../../../Web/Resgrid.Web/wwwroot/js/app/internal/inventory/inventory-modern.js'), 'utf8'), {
         document, window, FormData, $: callback => callback(), fetch: async (url, options) => { requests.push({ url, ...options, values: Object.fromEntries(options.body) }); return typeof response === 'function' ? response() : response; }
     });
-    return { settings, message, reopen, getForm, command, requests, bound, lines, movement, cost };
+    return { document, window, settings, message, reopen, getForm, command, requests, bound, grantSubmits, lines, movement, cost };
 }
 
 function purchaseLine(formIndex, index, { receipt, serialized }) {
@@ -200,6 +201,25 @@ test('an outstanding command suppresses double submission and waits for its rece
     assert.equal(ui.requests.length, 1); assert.equal(ui.reopen.submissions.length, 0);
     complete({ ok: true, json: async () => ({ success: true }) }); await first;
     assert.equal(ui.reopen.submissions.length, 1);
+});
+test('a command that completes while the page is held reloads the committed result after re-verification, not an error', async () => {
+    let complete; const pending = new Promise(resolve => { complete = resolve; });
+    const ui = page({ response: () => pending });
+    const first = ui.command.emit('submit'); await Promise.resolve(); await Promise.resolve();
+    ui.reopen.remove(); ui.command.remove();
+    complete({ ok: true, json: async () => ({ success: true }) }); await first;
+    assert.equal(ui.message.hidden, true, 'a committed command is not reported as a failure');
+    assert.equal(ui.reopen.submissions.length, 0, 'nothing reloads while the page is held');
+    assert.equal(ui.grantSubmits.length, 0);
+    ui.document.appendChild(ui.reopen); ui.document.appendChild(ui.command);
+    ui.window.resgridAdpPageRenewed();
+    assert.deepEqual(ui.grantSubmits, [ui.reopen], 'the renewed grant reloads the committed result');
+    ui.window.resgridAdpPageRenewed();
+    assert.equal(ui.grantSubmits.length, 1, 'a later renewal does not reload again');
+});
+test('a renewal with no completed command leaves the page alone', () => {
+    const ui = page(); ui.window.resgridAdpPageRenewed();
+    assert.equal(ui.grantSubmits.length, 0);
 });
 test('serialized kits reject missing or duplicate asset selections before posting', async () => {
     for (const issuedAssets of [['asset-a', 'asset-a'], ['asset-a', '']]) {

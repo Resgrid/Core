@@ -1185,4 +1185,97 @@
   <data name="MyStatusOnLeave" xml:space="preserve">
     <value>You are on approved time off for this shift day.</value>
   </data>
+  <data name="RosterUnavailable" xml:space="preserve">
+    <value>The roster could not be loaded. Try again in a moment.</value>
+  </data>
+  <data name="UnknownRole" xml:space="preserve">
+    <value>Unknown role</value>
+  </data>
+  <data name="RosterCertificationGapFormat" xml:space="preserve">
+    <value>Certification missing or lapsed for {0}: {1}</value>
+  </data>
+  <data name="RosterConflictShiftFormat" xml:space="preserve">
+    <value>Also on {0} from {1} to {2}</value>
+  </data>
+  <data name="RosterConflictDeploymentFormat" xml:space="preserve">
+    <value>Deployed to {0} from {1} to {2}</value>
+  </data>
+  <data name="RosterConflictCalendarFormat" xml:space="preserve">
+    <value>Calendar: {0} from {1} to {2}</value>
+  </data>
+  <data name="RosterConflictTrainingFormat" xml:space="preserve">
+    <value>Class: {0} from {1} to {2}</value>
+  </data>
+  <data name="HiddenMemberBadge" xml:space="preserve">
+    <value>Hidden</value>
+  </data>
+  <data name="HiddenMemberBadgeTitle" xml:space="preserve">
+    <value>This member is hidden from personnel lists. They still count as on duty.</value>
+  </data>
+  <data name="ShiftLengthLabel" xml:space="preserve">
+    <value>Length (hours)</value>
+  </data>
+  <data name="ShiftLengthHelp" xml:space="preserve">
+    <value>How long each day of this shift runs, up to 336 hours. Leave blank to use the end time; when the end time equals the start time the day runs 24 hours.</value>
+  </data>
+  <data name="ApplyTimesToPastDaysLabel" xml:space="preserve">
+    <value>Also move days that already started</value>
+  </data>
+  <data name="ApplyTimesToPastDaysHelp" xml:space="preserve">
+    <value>Off: days that already started keep their times, so past rosters and hours stay as they were. On: every day of this shift moves to the new times.</value>
+  </data>
+  <data name="ShiftTimeStartInvalid" xml:space="preserve">
+    <value>Enter a valid start time.</value>
+  </data>
+  <data name="ShiftTimeEndInvalid" xml:space="preserve">
+    <value>Enter a valid end time.</value>
+  </data>
+  <data name="ShiftTimeLengthOutOfRange" xml:space="preserve">
+    <value>The shift length must be more than 0 and at most 336 hours.</value>
+  </data>
+  <data name="RosterSettingsTitle" xml:space="preserve">
+    <value>Roster settings</value>
+  </data>
+  <data name="RosterSettingsHelp" xml:space="preserve">
+    <value>These settings change who counts as on duty and what the shift day views check. They apply to every shift in the department.</value>
+  </data>
+  <data name="RosterStaticCrewsLabel" xml:space="preserve">
+    <value>Count static (unit) shift crews as on duty</value>
+  </data>
+  <data name="RosterStaticCrewsHelp" xml:space="preserve">
+    <value>On (default): members on a static unit shift count as on duty for shift-based dispatch, nearest unit and on-duty lists. Off: static crews show on their own pages only. Shift-driven staffing follows shift days either way.</value>
+  </data>
+  <data name="RosterQualificationLabel" xml:space="preserve">
+    <value>Certification checks</value>
+  </data>
+  <data name="RosterQualificationHelp" xml:space="preserve">
+    <value>Checks each member against the certifications required for the roles they fill on a shift day.</value>
+  </data>
+  <data name="RosterQualificationWarn" xml:space="preserve">
+    <value>Warn on the shift day (default)</value>
+  </data>
+  <data name="RosterQualificationOff" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="RosterQualificationBlock" xml:space="preserve">
+    <value>Block (keeps unqualified members out of position seats)</value>
+  </data>
+  <data name="RosterHideConflictsLabel" xml:space="preserve">
+    <value>Do not check for overlapping assignments</value>
+  </data>
+  <data name="RosterHideConflictsHelp" xml:space="preserve">
+    <value>When this is off, shift day views warn when a member is also on another shift, deployed, on a calendar item or in a class at the same time.</value>
+  </data>
+  <data name="RosterSettingsSaved" xml:space="preserve">
+    <value>Roster settings saved.</value>
+  </data>
+  <data name="RosterSettingsQualificationInvalid" xml:space="preserve">
+    <value>Choose a certification check option.</value>
+  </data>
+  <data name="ShiftCreateSignupOnly" xml:space="preserve">
+    <value>You can create sign-up shifts only. Ask a department admin to create assigned shifts.</value>
+  </data>
+  <data name="SignupShiftsOnlyHelp" xml:space="preserve">
+    <value>Your department lets every member create sign-up shifts. Assigned shifts, and approving or staffing shifts, need a shift supervisor.</value>
+  </data>
 </root>

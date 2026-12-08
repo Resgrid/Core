@@ -236,6 +236,31 @@ namespace Resgrid.Tests.Services.DispatcherDesk
 		}
 
 		[Test]
+		public async Task Signup_uses_the_day_stored_window_not_the_edited_shift_times()
+		{
+			// Now is 08:00 EST. The shift was edited to 6:00-7:30 AM (over by now), but the day had started at 07:00-19:00 EST and kept it.
+			_day.StartTime = "6:00 AM";
+			_day.EndTime = "7:30 AM";
+			_day.StartsOnUtc = new DateTime(2026, 11, 19, 12, 0, 0);
+			_day.EndsOnUtc = new DateTime(2026, 11, 20, 0, 0, 0);
+
+			(await _service.SignupForDayAsync(Dept, 100, "ann")).Success.Should().BeTrue("the day still runs until 19:00");
+		}
+
+		[Test]
+		public async Task Signup_is_refused_when_the_day_stored_window_has_ended()
+		{
+			// The template still says 7:00 AM-7:00 PM (running), but the day's stored window ended at 07:30 EST.
+			_day.StartsOnUtc = new DateTime(2026, 11, 19, 11, 0, 0);
+			_day.EndsOnUtc = new DateTime(2026, 11, 19, 12, 30, 0);
+
+			var result = await _service.SignupForDayAsync(Dept, 100, "ann");
+
+			result.Error.Should().Be(DispatcherDeskErrors.InvalidInput);
+			_rows.Should().BeEmpty();
+		}
+
+		[Test]
 		public async Task A_withdrawal_is_refused_when_the_row_is_no_longer_a_signup()
 		{
 			_breaks.Add(new DispatcherBreak { DispatcherBreakId = "b1", UserId = "ann", ShiftDayId = 100, State = (int)DispatcherBreakStates.Scheduled });

@@ -696,6 +696,56 @@ namespace Resgrid.Services
 					return "Shift Trade Ledger Adjusted";
 				case AuditLogTypes.ShiftTradeRulesChanged:
 					return "Shift Trade Rules Changed";
+				case AuditLogTypes.ShiftTimesChanged:
+					return "Shift Times Changed";
+				case AuditLogTypes.ShiftRosterPolicyChanged:
+					return "Shift Roster Settings Changed";
+				case AuditLogTypes.ShiftPatternChanged:
+					return "Rotation Pattern Changed";
+				case AuditLogTypes.ShiftPatternRegenerated:
+					return "Shift Rotation Applied";
+				case AuditLogTypes.ShiftDayExceptionChanged:
+					return "Rotation Day Exception Changed";
+				case AuditLogTypes.ReliefRuleChanged:
+					return "Relief Rule Changed";
+				case AuditLogTypes.ShiftPositionChanged:
+					return "Shift Position Changed";
+				case AuditLogTypes.RoleCoverageChanged:
+					return "Role Coverage Changed";
+				case AuditLogTypes.SeatQualificationModeChanged:
+					return "Seat Qualification Mode Changed";
+				case AuditLogTypes.MemberLaborClassChanged:
+					return "Member Labor Class Changed";
+				case AuditLogTypes.AvailabilitySetBySupervisor:
+					return "Availability Set By Supervisor";
+				case AuditLogTypes.ShiftSegmentAdjusted:
+					return "Shift Segment Adjusted";
+				case AuditLogTypes.LaborRuleSetActivated:
+					return "Labor Rule Set Activated";
+				case AuditLogTypes.LaborRuleSetChanged:
+					return "Labor Rule Set Changed";
+				case AuditLogTypes.LaborRuleOverridden:
+					return "Labor Rule Overridden";
+				case AuditLogTypes.WorkingTimeOptOutRecorded:
+					return "Working Time Opt-Out Recorded";
+				case AuditLogTypes.WorkingTimeOptOutWithdrawn:
+					return "Working Time Opt-Out Withdrawn";
+				case AuditLogTypes.VacancyCreatedManually:
+					return "Vacancy Created Manually";
+				case AuditLogTypes.VacancyCancelled:
+					return "Vacancy Cancelled";
+				case AuditLogTypes.VacancyFilledManually:
+					return "Vacancy Filled Manually";
+				case AuditLogTypes.CampaignStarted:
+					return "Callback Campaign Started";
+				case AuditLogTypes.CampaignStopped:
+					return "Callback Campaign Stopped";
+				case AuditLogTypes.RecallStarted:
+					return "Recall Started";
+				case AuditLogTypes.RecallClosed:
+					return "Recall Closed";
+				case AuditLogTypes.VacancyDeliveryPolicyChanged:
+					return "Vacancy Delivery Policy Changed";
 				case AuditLogTypes.AdminAssistReviewChanged:
 					return "Admin Assist Review Changed";
 				case AuditLogTypes.DepartmentSettingsChanged:

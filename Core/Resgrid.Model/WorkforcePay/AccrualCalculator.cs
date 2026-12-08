@@ -104,6 +104,20 @@ namespace Resgrid.Model.WorkforcePay
 				.Min(d => Round(Balance(list.Where(e => e.EffectiveOn.Date <= d)) + hours));
 		}
 
+		/// <summary>
+		/// The highest balance from <paramref name="from"/> through <paramref name="through"/>: on <paramref name="from"/> (entries effective on or
+		/// before it) and on every later date in the window an entry is effective. A credit backdated to <paramref name="from"/> is capped by this,
+		/// so it never lifts the balance over the bank's maximum on a day between its date and today; entries dated after
+		/// <paramref name="through"/> are not in the bank yet and take no part.
+		/// </summary>
+		public static decimal HighestBalanceBetween(IEnumerable<WorkforceAccrualEntry> entries, DateTime from, DateTime through)
+		{
+			var list = (entries ?? Enumerable.Empty<WorkforceAccrualEntry>()).Where(e => e.EffectiveOn.Date <= through.Date).ToList();
+			var day = from.Date;
+			return list.Select(e => e.EffectiveOn.Date).Where(d => d > day).Append(day).Distinct()
+				.Max(d => Balance(list.Where(e => e.EffectiveOn.Date <= d)));
+		}
+
 		public static decimal Round(decimal value) => Math.Round(value, 4, MidpointRounding.AwayFromZero);
 	}
 }

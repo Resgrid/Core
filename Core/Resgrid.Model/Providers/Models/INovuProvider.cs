@@ -220,6 +220,12 @@ public interface INovuProvider
 	Task<bool> SendUserNotification(string title, string body, string userId, string depCode, string eventCode, string type);
 
 	/// <summary>
+	/// A critical notification to a user subscriber ({depCode}_User_{userId}): the dispatch workflow on the "calls" channel (high priority,
+	/// sticky, iOS critical sound) whatever the event code. Shifts SM5 emergency recalls ("RC:{token}").
+	/// </summary>
+	Task<bool> SendUserCriticalNotification(string title, string body, string userId, string depCode, string eventCode, string type);
+
+	/// <summary>
 	/// Sends a notification to an IC app user subscriber ({depCode}_IC_User_{userId}) via the user-notification workflow.
 	/// </summary>
 	/// <param name="title">The notification title.</param>

@@ -1160,4 +1160,128 @@
     <value>Tiene una ausencia aprobada en este día de turno.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="RosterUnavailable" xml:space="preserve">
+    <value>No se pudo cargar la plantilla de turnos. Inténtelo de nuevo en un momento.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownRole" xml:space="preserve">
+    <value>Rol desconocido</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterCertificationGapFormat" xml:space="preserve">
+    <value>Certificación faltante o vencida para {0}: {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterConflictShiftFormat" xml:space="preserve">
+    <value>También en {0} de {1} a {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterConflictDeploymentFormat" xml:space="preserve">
+    <value>Desplegado en {0} de {1} a {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterConflictCalendarFormat" xml:space="preserve">
+    <value>Calendario: {0} de {1} a {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterConflictTrainingFormat" xml:space="preserve">
+    <value>Clase: {0} de {1} a {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HiddenMemberBadge" xml:space="preserve">
+    <value>Oculto</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HiddenMemberBadgeTitle" xml:space="preserve">
+    <value>Este miembro está oculto en las listas de personal. Sigue contando como de servicio.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftLengthLabel" xml:space="preserve">
+    <value>Duración (horas)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftLengthHelp" xml:space="preserve">
+    <value>Cuánto dura cada día de este turno, hasta 336 horas. Déjelo en blanco para usar la hora de fin; si la hora de fin es igual a la de inicio, el día dura 24 horas.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApplyTimesToPastDaysLabel" xml:space="preserve">
+    <value>Mover también los días que ya comenzaron</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApplyTimesToPastDaysHelp" xml:space="preserve">
+    <value>Desactivado: los días que ya comenzaron conservan sus horas, así las plantillas y horas pasadas quedan igual. Activado: todos los días de este turno pasan al nuevo horario.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftTimeStartInvalid" xml:space="preserve">
+    <value>Introduzca una hora de inicio válida.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftTimeEndInvalid" xml:space="preserve">
+    <value>Introduzca una hora de fin válida.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftTimeLengthOutOfRange" xml:space="preserve">
+    <value>La duración del turno debe ser mayor que 0 y de 336 horas como máximo.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterSettingsTitle" xml:space="preserve">
+    <value>Configuración de la plantilla de turnos</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterSettingsHelp" xml:space="preserve">
+    <value>Esta configuración cambia quién cuenta como de servicio y qué revisan las vistas de días de turno. Se aplica a todos los turnos del departamento.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterStaticCrewsLabel" xml:space="preserve">
+    <value>Contar las dotaciones de turnos fijos (unidades) como de servicio</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterStaticCrewsHelp" xml:space="preserve">
+    <value>Activado (predeterminado): los miembros de un turno fijo de unidad cuentan como de servicio para el despacho por turnos, la unidad más cercana y las listas de servicio. Desactivado: las dotaciones fijas solo aparecen en sus propias páginas. La disponibilidad automática por turnos sigue los días de turno en ambos casos.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterQualificationLabel" xml:space="preserve">
+    <value>Comprobación de certificaciones</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterQualificationHelp" xml:space="preserve">
+    <value>Compara a cada miembro con las certificaciones requeridas para los roles que cubre en un día de turno.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterQualificationWarn" xml:space="preserve">
+    <value>Avisar en el día de turno (predeterminado)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterQualificationOff" xml:space="preserve">
+    <value>Desactivado</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterQualificationBlock" xml:space="preserve">
+    <value>Bloquear (deja fuera de los puestos a los miembros no cualificados)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterHideConflictsLabel" xml:space="preserve">
+    <value>No comprobar asignaciones superpuestas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterHideConflictsHelp" xml:space="preserve">
+    <value>Si está desactivado, las vistas de días de turno avisan cuando un miembro también está en otro turno, desplegado, en un elemento del calendario o en una clase al mismo tiempo.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterSettingsSaved" xml:space="preserve">
+    <value>Configuración de la plantilla de turnos guardada.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterSettingsQualificationInvalid" xml:space="preserve">
+    <value>Elija una opción de comprobación de certificaciones.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftCreateSignupOnly" xml:space="preserve">
+    <value>Solo puede crear turnos de inscripción. Pida a un administrador del departamento que cree los turnos asignados.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignupShiftsOnlyHelp" xml:space="preserve">
+    <value>Su departamento permite a todos los miembros crear turnos de inscripción. Los turnos asignados, y aprobar o dotar turnos, requieren un supervisor de turno.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

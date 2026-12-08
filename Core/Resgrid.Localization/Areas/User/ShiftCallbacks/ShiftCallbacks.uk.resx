@@ -1,0 +1,1357 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>Виклики</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabOverview" xml:space="preserve">
+    <value>Огляд</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabMyOffers" xml:space="preserve">
+    <value>Мої пропозиції</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabMetrics" xml:space="preserve">
+    <value>Показники</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabDelivery" xml:space="preserve">
+    <value>Налаштування надсилання</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IndexSubtitle" xml:space="preserve">
+    <value>Вільні місця та виклики, що їх заповнюють.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TileOpen" xml:space="preserve">
+    <value>Відкриті</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TileOffering" xml:space="preserve">
+    <value>Пропонуються</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TileFilled30" xml:space="preserve">
+    <value>Заповнені (30 днів)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TileUnfilled30" xml:space="preserve">
+    <value>Незаповнені (30 днів)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VacanciesHeader" xml:space="preserve">
+    <value>Вакансії</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewVacancy" xml:space="preserve">
+    <value>Нова вакансія</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VerifyChain" xml:space="preserve">
+    <value>Перевірити журнал пропозицій</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllStatuses" xml:space="preserve">
+    <value>Усі</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AnyOption" xml:space="preserve">
+    <value>Будь-яке</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Label.Group" xml:space="preserve">
+    <value>Група</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Label.Cause" xml:space="preserve">
+    <value>Причина</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FilterApply" xml:space="preserve">
+    <value>Фільтрувати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FilterClear" xml:space="preserve">
+    <value>Очистити</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoVacancies" xml:space="preserve">
+    <value>Немає відповідних вакансій.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.When" xml:space="preserve">
+    <value>Коли</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Shift" xml:space="preserve">
+    <value>Зміна</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Seat" xml:space="preserve">
+    <value>Місце</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Cause" xml:space="preserve">
+    <value>Причина</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Status" xml:space="preserve">
+    <value>Статус</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Replaces" xml:space="preserve">
+    <value>Замінює</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.FilledBy" xml:space="preserve">
+    <value>Заповнив</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewDetails" xml:space="preserve">
+    <value>Переглянути</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewTitle" xml:space="preserve">
+    <value>Нова вакансія</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewSubtitle" xml:space="preserve">
+    <value>Відкрийте місце вручну: день зміни або власний проміжок часу.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftDayHeader" xml:space="preserve">
+    <value>День зміни</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Label.ShiftDay" xml:space="preserve">
+    <value>День зміни (наступні 14 днів)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoShiftDay" xml:space="preserve">
+    <value>Без дня зміни (вкажіть проміжок)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UseShiftDay" xml:space="preserve">
+    <value>Використати цей день зміни</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoShiftDays" xml:space="preserve">
+    <value>Немає днів змін у наступні 14 днів. Вкажіть проміжок нижче.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeatHeader" xml:space="preserve">
+    <value>Місце</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Label.Position" xml:space="preserve">
+    <value>Посада</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AnyPosition" xml:space="preserve">
+    <value>Будь-яка посада</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PartialWindowHelp" xml:space="preserve">
+    <value>Залиште час порожнім для всього дня зміни або вкажіть його частину.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WindowHelp" xml:space="preserve">
+    <value>Вкажіть початок і кінець місця (час підрозділу).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Label.Starts" xml:space="preserve">
+    <value>Початок</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Label.Ends" xml:space="preserve">
+    <value>Кінець</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Label.Date" xml:space="preserve">
+    <value>Дата</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Label.Time" xml:space="preserve">
+    <value>Час</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Label.Role" xml:space="preserve">
+    <value>Роль</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AnyRole" xml:space="preserve">
+    <value>Будь-яка роль</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoGroup" xml:space="preserve">
+    <value>Без групи</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Label.Replaces" xml:space="preserve">
+    <value>Замінює учасника</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoOne" xml:space="preserve">
+    <value>Ніхто</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenVacancy" xml:space="preserve">
+    <value>Відкрити вакансію</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Скасувати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>Назад</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Зберегти</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DetailsTitle" xml:space="preserve">
+    <value>Вакансія</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartCampaign" xml:space="preserve">
+    <value>Почати виклик</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StopCampaign" xml:space="preserve">
+    <value>Зупинити виклик</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FillByHand" xml:space="preserve">
+    <value>Заповнити вручну</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelVacancy" xml:space="preserve">
+    <value>Скасувати вакансію</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Reason" xml:space="preserve">
+    <value>Підстава</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Created" xml:space="preserve">
+    <value>Відкрито</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.UnfilledAlert" xml:space="preserve">
+    <value>Сповіщення про незаповнення надіслано</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CampaignsHeader" xml:space="preserve">
+    <value>Виклики</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoCampaigns" xml:space="preserve">
+    <value>Жодного виклику не розпочато.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Channels" xml:space="preserve">
+    <value>Канали</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Waves" xml:space="preserve">
+    <value>Хвилі</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Started" xml:space="preserve">
+    <value>Розпочато</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Ended" xml:space="preserve">
+    <value>Завершено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Est.Push" xml:space="preserve">
+    <value>Push-сповіщення</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Est.Sms" xml:space="preserve">
+    <value>Текстові повідомлення (SMS)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Est.Voice" xml:space="preserve">
+    <value>Голосові дзвінки</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Est.Email" xml:space="preserve">
+    <value>Електронні листи</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AnswerWindow" xml:space="preserve">
+    <value>{0} хв на відповідь</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuietHoursRespected" xml:space="preserve">
+    <value>з дотриманням тихих годин</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NextWave" xml:space="preserve">
+    <value>Наступна хвиля {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CapValue" xml:space="preserve">
+    <value>Ліміт: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OffersHeader" xml:space="preserve">
+    <value>Пропозиції</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoOffers" xml:space="preserve">
+    <value>Ще немає пропозицій.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Order" xml:space="preserve">
+    <value>Порядок</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WaveNumber" xml:space="preserve">
+    <value>Хвиля {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Member" xml:space="preserve">
+    <value>Учасник</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Sent" xml:space="preserve">
+    <value>Надіслано</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Expires" xml:space="preserve">
+    <value>Спливає</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Answered" xml:space="preserve">
+    <value>Відповідь</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LogHeader" xml:space="preserve">
+    <value>Журнал пропозицій</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportLog" xml:space="preserve">
+    <value>Експорт CSV</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LogHelp" xml:space="preserve">
+    <value>Лише для читання. Хеш кожного запису охоплює його вміст і хеш попереднього запису.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChainBrokenStatus" xml:space="preserve">
+    <value>Журнал пропозицій не пройшов перевірку цілісності (останній дійсний запис {0}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChainIntactStatus" xml:space="preserve">
+    <value>Журнал пропозицій перевірено до запису {0} ({1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChainNotVerified" xml:space="preserve">
+    <value>Журнал пропозицій ще не перевірено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TamperedRows" xml:space="preserve">
+    <value>Записів журналу цієї вакансії, що не відповідають своєму хешу: {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoLog" xml:space="preserve">
+    <value>Немає записів у журналі.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Sequence" xml:space="preserve">
+    <value>Запис</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Time" xml:space="preserve">
+    <value>Час</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Action" xml:space="preserve">
+    <value>Дія</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Channel" xml:space="preserve">
+    <value>Канал</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Wave" xml:space="preserve">
+    <value>Хвиля</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Actor" xml:space="preserve">
+    <value>Ким</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Hash" xml:space="preserve">
+    <value>Хеш запису</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TamperedLabel" xml:space="preserve">
+    <value>Змінено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartTitle" xml:space="preserve">
+    <value>Почати виклик</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OptionsHeader" xml:space="preserve">
+    <value>Налаштування</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Label.Channels" xml:space="preserve">
+    <value>Канали</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.WaveSize" xml:space="preserve">
+    <value>Учасників на хвилю (0 = усі одразу)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.WaveMinutes" xml:space="preserve">
+    <value>Хвилин між хвилями</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.OfferMinutes" xml:space="preserve">
+    <value>Хвилин на відповідь на пропозицію</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.RespectQuietHours" xml:space="preserve">
+    <value>Пропускати SMS і голосові дзвінки в тихі години</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RefreshPreview" xml:space="preserve">
+    <value>Оновити попередній перегляд</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TileCandidates" xml:space="preserve">
+    <value>Учасники з пропозицією</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TileWaves" xml:space="preserve">
+    <value>Хвилі</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TileSkipped" xml:space="preserve">
+    <value>Пропущені</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TileFirstWave" xml:space="preserve">
+    <value>Перша хвиля</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LastWave" xml:space="preserve">
+    <value>Остання хвиля {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EstimatesHeader" xml:space="preserve">
+    <value>Повідомлення (оцінка)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EstimateHelp" xml:space="preserve">
+    <value>Кількість, якщо пропозицію отримає кожен учасник зі списку. Виклик зупиняється на першому прийнятті.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Estimate" xml:space="preserve">
+    <value>Оцінка</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.CampaignCap" xml:space="preserve">
+    <value>Ліміт виклику</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.MonthLeft" xml:space="preserve">
+    <value>Залишок цього місяця</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoCap" xml:space="preserve">
+    <value>Без ліміту</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SmsCappedWarning" xml:space="preserve">
+    <value>Оцінка текстових повідомлень перевищує ліміт: наступні повідомлення замінять push-сповіщення та електронна пошта.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoiceCappedWarning" xml:space="preserve">
+    <value>Оцінка голосових дзвінків перевищує ліміт: наступні дзвінки замінять push-сповіщення та електронна пошта.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuietNowWarning" xml:space="preserve">
+    <value>Зараз тихі години: пропозиції надсилаються лише через push та e-mail. Член, доступний лише через SMS або дзвінок, отримає пропозицію після їх завершення.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CandidatesHeader" xml:space="preserve">
+    <value>Порядок пропозицій</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoCandidatesText" xml:space="preserve">
+    <value>Це місце не можна запропонувати жодному учаснику.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Notes" xml:space="preserve">
+    <value>Примітки</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AvailableBadge" xml:space="preserve">
+    <value>Повідомив про доступність</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="InGroupBadge" xml:space="preserve">
+    <value>У групі</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaborWarningBadge" xml:space="preserve">
+    <value>Попередження правила праці</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SkippedHeader" xml:space="preserve">
+    <value>Пропущені</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoSkipped" xml:space="preserve">
+    <value>Нікого не пропущено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.SkipReason" xml:space="preserve">
+    <value>Чому</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartButton" xml:space="preserve">
+    <value>Почати виклик</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StopTitle" xml:space="preserve">
+    <value>Зупинити виклик</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StopPrompt" xml:space="preserve">
+    <value>Зупинити поточний виклик? Відкриті пропозиції буде відкликано, а вакансія залишиться відкритою.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelTitle" xml:space="preserve">
+    <value>Скасувати вакансію</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelPrompt" xml:space="preserve">
+    <value>Скасувати цю вакансію? Поточний виклик зупиниться, а відкриті пропозиції буде відкликано.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChooseReason" xml:space="preserve">
+    <value>Оберіть підставу</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FillTitle" xml:space="preserve">
+    <value>Заповнити вручну</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FillHelp" xml:space="preserve">
+    <value>Призначте учасника на це місце. Правила праці перевіряються перед призначенням.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChooseMember" xml:space="preserve">
+    <value>Оберіть учасника</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FillButton" xml:space="preserve">
+    <value>Заповнити вакансію</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyOffersTitle" xml:space="preserve">
+    <value>Мої пропозиції</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyOffersSubtitle" xml:space="preserve">
+    <value>Відкриті зміни, запропоновані вам. Місце отримує перший учасник, який прийме.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoOffersForMe" xml:space="preserve">
+    <value>У вас немає відкритих пропозицій.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.AnswerBy" xml:space="preserve">
+    <value>Відповісти до</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Accept" xml:space="preserve">
+    <value>Прийняти</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Decline" xml:space="preserve">
+    <value>Відхилити</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeliveryTitle" xml:space="preserve">
+    <value>Налаштування надсилання</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeliverySubtitle" xml:space="preserve">
+    <value>Як пропозиції викликів доходять до учасників і ліміти на текстові повідомлення та голосові дзвінки.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UsageSms" xml:space="preserve">
+    <value>Текстові повідомлення цього місяця</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UsageVoice" xml:space="preserve">
+    <value>Голосові дзвінки цього місяця</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeftThisMonth" xml:space="preserve">
+    <value>Залишилось {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Section.QuietHours" xml:space="preserve">
+    <value>Тихі години</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuietNowYes" xml:space="preserve">
+    <value>Діють зараз</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuietNowNo" xml:space="preserve">
+    <value>Не зараз</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Section.Channels" xml:space="preserve">
+    <value>Канали</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.DefaultChannels" xml:space="preserve">
+    <value>Канали за замовчуванням</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DefaultChannelsHelp" xml:space="preserve">
+    <value>Push-сповіщення використовуються завжди.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.AllowSms" xml:space="preserve">
+    <value>Дозволити текстові повідомлення (SMS)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.AllowVoice" xml:space="preserve">
+    <value>Дозволити голосові дзвінки</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Section.Waves" xml:space="preserve">
+    <value>Хвилі</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.QuietHoursEnabled" xml:space="preserve">
+    <value>Використовувати тихі години</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.QuietStartMinute" xml:space="preserve">
+    <value>Початок тихих годин</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.QuietEndMinute" xml:space="preserve">
+    <value>Кінець тихих годин</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuietHoursHelp" xml:space="preserve">
+    <value>Час підрозділу. У тихі години пропозиція надсилається лише через push та e-mail, без SMS чи дзвінка; член, доступний лише через SMS або дзвінок, отримає її після їх завершення.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Section.Caps" xml:space="preserve">
+    <value>Ліміти</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CapsHelp" xml:space="preserve">
+    <value>Кількість, а не гроші: 0 означає без ліміту. Після ліміту пропозиції йдуть через push і електронну пошту.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.CampaignSmsCap" xml:space="preserve">
+    <value>Текстових повідомлень на виклик</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.CampaignVoiceCap" xml:space="preserve">
+    <value>Голосових дзвінків на виклик</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.MonthlySmsCap" xml:space="preserve">
+    <value>Текстових повідомлень на місяць</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.MonthlyVoiceCap" xml:space="preserve">
+    <value>Голосових дзвінків на місяць</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Section.Automatic" xml:space="preserve">
+    <value>Автоматичні вакансії</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.OpenFromTimeOff" xml:space="preserve">
+    <value>Відкривати вакансію після схвалення відпустки</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.OpenFromAnalyzer" xml:space="preserve">
+    <value>Відкривати вакансію за сповіщеннями про укомплектованість</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.BackfillDeployments" xml:space="preserve">
+    <value>Відкривати вакансії на заміну для відряджених учасників</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.UnfilledAlertHours" xml:space="preserve">
+    <value>Сповіщати керівників за стільки годин до початку незаповненого місця</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MetricsTitle" xml:space="preserve">
+    <value>Показники викликів</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MetricsSubtitle" xml:space="preserve">
+    <value>Вакансії, відкриті за останні {0} днів.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Last30Days" xml:space="preserve">
+    <value>Останні 30 днів</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Last90Days" xml:space="preserve">
+    <value>Останні 90 днів</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric.FillRate" xml:space="preserve">
+    <value>Рівень заповнення</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric.AverageToFill" xml:space="preserve">
+    <value>Середній час заповнення</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric.MedianToFill" xml:space="preserve">
+    <value>Медіанний час заповнення</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric.OffersPerFill" xml:space="preserve">
+    <value>Пропозицій на заповнення</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric.Opened" xml:space="preserve">
+    <value>Відкрито</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric.Filled" xml:space="preserve">
+    <value>Заповнено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric.FilledByOffer" xml:space="preserve">
+    <value>через пропозицію</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric.FilledManually" xml:space="preserve">
+    <value>вручну</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric.Expired" xml:space="preserve">
+    <value>Сплили незаповненими</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric.Cancelled" xml:space="preserve">
+    <value>Скасовано</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric.StillOpen" xml:space="preserve">
+    <value>Досі відкриті</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric.OffersSent" xml:space="preserve">
+    <value>Надіслані пропозиції</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric.Accepted" xml:space="preserve">
+    <value>Прийнято</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric.Declined" xml:space="preserve">
+    <value>Відхилено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric.NoAnswer" xml:space="preserve">
+    <value>Без відповіді</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AnswersByChannelHeader" xml:space="preserve">
+    <value>Відповіді за каналами</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoAnswers" xml:space="preserve">
+    <value>Ще немає відповідей.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotApplicable" xml:space="preserve">
+    <value>Немає даних</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HoursValue" xml:space="preserve">
+    <value>{0} год</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownMember" xml:space="preserve">
+    <value>Невідомий учасник</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoShift" xml:space="preserve">
+    <value>Без зміни</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AnySeat" xml:space="preserve">
+    <value>Будь-яке місце</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartInvalid" xml:space="preserve">
+    <value>Вкажіть дійсні дату й час початку.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EndInvalid" xml:space="preserve">
+    <value>Вкажіть дійсні дату й час завершення.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VacancyOpened" xml:space="preserve">
+    <value>Вакансію відкрито.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WaveProgress" xml:space="preserve">
+    <value>Хвиля {0} · {1} на хвилю · кожні {2} хв</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WaveSizeAll" xml:space="preserve">
+    <value>усі</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WavePosition" xml:space="preserve">
+    <value>Хвиля {0}, № {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SystemActor" xml:space="preserve">
+    <value>Автоматично</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChainBrokenAt" xml:space="preserve">
+    <value>Журнал пропозицій не пройшов перевірку цілісності на записі {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChainIntact" xml:space="preserve">
+    <value>Журнал пропозицій цілісний (перевірено записів: {0}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CampaignStarted" xml:space="preserve">
+    <value>Виклик розпочато.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CampaignStopped" xml:space="preserve">
+    <value>Виклик зупинено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VacancyCancelled" xml:space="preserve">
+    <value>Вакансію скасовано.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VacancyFilled" xml:space="preserve">
+    <value>Вакансію заповнено: {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuietHoursInvalid" xml:space="preserve">
+    <value>Вкажіть тихі години у форматі HH:mm.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeliverySaved" xml:space="preserve">
+    <value>Налаштування надсилання збережено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Status.Open" xml:space="preserve">
+    <value>Відкрита</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Status.Offering" xml:space="preserve">
+    <value>Пропонується</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Status.Filled" xml:space="preserve">
+    <value>Заповнена</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Status.Cancelled" xml:space="preserve">
+    <value>Скасована</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Status.Expired" xml:space="preserve">
+    <value>Сплила</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cause.Absence" xml:space="preserve">
+    <value>Відсутність учасника</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cause.Understaffed" xml:space="preserve">
+    <value>Нестача персоналу</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cause.Deployment" xml:space="preserve">
+    <value>Відрядження</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cause.Upstaff" xml:space="preserve">
+    <value>Посилення</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cause.Event" xml:space="preserve">
+    <value>Подія</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.Manual" xml:space="preserve">
+    <value>Вручну</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.Analyzer" xml:space="preserve">
+    <value>Сповіщення про укомплектованість</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.TimeOff" xml:space="preserve">
+    <value>Відпустка</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.Deployment" xml:space="preserve">
+    <value>Заміна на час відрядження</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FillMethod.Offer" xml:space="preserve">
+    <value>через пропозицію</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FillMethod.Manual" xml:space="preserve">
+    <value>вручну</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FillMethod.ForcedHire" xml:space="preserve">
+    <value>примусове призначення</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reason.None" xml:space="preserve">
+    <value>Без підстави</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reason.NoLongerNeeded" xml:space="preserve">
+    <value>Більше не потрібна</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reason.CoveredAnotherWay" xml:space="preserve">
+    <value>Покрито іншим способом</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reason.CreatedInError" xml:space="preserve">
+    <value>Створено помилково</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reason.MemberReturned" xml:space="preserve">
+    <value>Учасник повернувся</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reason.ShiftChanged" xml:space="preserve">
+    <value>Зміну змінено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reason.SupervisorAssigned" xml:space="preserve">
+    <value>Призначено керівником</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reason.Other" xml:space="preserve">
+    <value>Інше</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skip.None" xml:space="preserve">
+    <value>Не пропущено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skip.NotQualified" xml:space="preserve">
+    <value>Не кваліфікований для місця</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skip.NotRested" xml:space="preserve">
+    <value>Недостатній відпочинок</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skip.OnLeave" xml:space="preserve">
+    <value>У відпустці</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skip.Conflict" xml:space="preserve">
+    <value>Уже в графіку</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skip.Excluded" xml:space="preserve">
+    <value>Виключено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skip.Unavailable" xml:space="preserve">
+    <value>Повідомив про недоступність</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skip.NoChannel" xml:space="preserve">
+    <value>Недоступний для зв'язку</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OfferStatus.Queued" xml:space="preserve">
+    <value>Очікує</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OfferStatus.Sent" xml:space="preserve">
+    <value>Надіслано</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OfferStatus.Accepted" xml:space="preserve">
+    <value>Прийнято</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OfferStatus.Declined" xml:space="preserve">
+    <value>Відхилено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OfferStatus.NoAnswer" xml:space="preserve">
+    <value>Без відповіді</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OfferStatus.Bounced" xml:space="preserve">
+    <value>Не доставлено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OfferStatus.Skipped" xml:space="preserve">
+    <value>Пропущено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OfferStatus.Withdrawn" xml:space="preserve">
+    <value>Відкликано</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OfferStatus.TooLate" xml:space="preserve">
+    <value>Запізно</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Action.VacancyOpened" xml:space="preserve">
+    <value>Вакансію відкрито</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Action.CampaignStarted" xml:space="preserve">
+    <value>Виклик розпочато</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Action.Offered" xml:space="preserve">
+    <value>Пропозицію надіслано</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Action.Skipped" xml:space="preserve">
+    <value>Пропущено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Action.Accepted" xml:space="preserve">
+    <value>Прийнято</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Action.Declined" xml:space="preserve">
+    <value>Відхилено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Action.NoAnswer" xml:space="preserve">
+    <value>Без відповіді</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Action.Bounced" xml:space="preserve">
+    <value>Не доставлено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Action.TooLate" xml:space="preserve">
+    <value>Відповідь запізно</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Action.Withdrawn" xml:space="preserve">
+    <value>Пропозицію відкликано</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Action.Filled" xml:space="preserve">
+    <value>Заповнено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Action.FilledManually" xml:space="preserve">
+    <value>Заповнено вручну</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Action.CampaignStopped" xml:space="preserve">
+    <value>Виклик зупинено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Action.CampaignEnded" xml:space="preserve">
+    <value>Виклик завершено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Action.VacancyCancelled" xml:space="preserve">
+    <value>Вакансію скасовано</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Action.VacancyExpired" xml:space="preserve">
+    <value>Вакансія сплила</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Action.Correction" xml:space="preserve">
+    <value>Коригувальний запис</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CampaignStatus.Running" xml:space="preserve">
+    <value>Триває</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CampaignStatus.Filled" xml:space="preserve">
+    <value>Заповнено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CampaignStatus.Stopped" xml:space="preserve">
+    <value>Зупинено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CampaignStatus.Exhausted" xml:space="preserve">
+    <value>Нікому більше пропонувати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CampaignStatus.CapReached" xml:space="preserve">
+    <value>Ліміт досягнуто</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CampaignStatus.Expired" xml:space="preserve">
+    <value>Сплив</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Channel.None" xml:space="preserve">
+    <value>Немає</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Channel.Push" xml:space="preserve">
+    <value>Push-сповіщення</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Channel.Sms" xml:space="preserve">
+    <value>Текстове повідомлення (SMS)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Channel.Voice" xml:space="preserve">
+    <value>Голосовий дзвінок</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Channel.Email" xml:space="preserve">
+    <value>Електронний лист</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Response.Push" xml:space="preserve">
+    <value>Push-сповіщення</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Response.Sms" xml:space="preserve">
+    <value>Відповідь текстовим повідомленням</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Response.Voice" xml:space="preserve">
+    <value>Голосовий дзвінок</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Response.Web" xml:space="preserve">
+    <value>Вебсторінка</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Response.Omni" xml:space="preserve">
+    <value>Застосунок Omni</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Response.Api" xml:space="preserve">
+    <value>Інтеграція API</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Filled" xml:space="preserve">
+    <value>Місце ваше. Воно вже у вашому графіку.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Declined" xml:space="preserve">
+    <value>Ви відхилили пропозицію.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.TooLate" xml:space="preserve">
+    <value>Хтось інший зайняв місце першим.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Expired" xml:space="preserve">
+    <value>Ця пропозиція завершилася.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.AlreadyAnswered" xml:space="preserve">
+    <value>Ви вже відповіли на цю пропозицію.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.NotFound" xml:space="preserve">
+    <value>Пропозицію не знайдено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Blocked" xml:space="preserve">
+    <value>Правило праці не дозволяє вам зайняти це місце.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Outcome.Conflict" xml:space="preserve">
+    <value>Ви в графіку або у відпустці під час цього місця.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.None" xml:space="preserve">
+    <value>Без помилки</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.Disabled" xml:space="preserve">
+    <value>Виклики не ввімкнено для цього підрозділу.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotAllowed" xml:space="preserve">
+    <value>Вам це не дозволено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotFound" xml:space="preserve">
+    <value>Вакансію не знайдено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidWindow" xml:space="preserve">
+    <value>Оберіть день зміни або вкажіть початок і кінець (кінець після початку).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidSeat" xml:space="preserve">
+    <value>Посада, роль або група недійсні для цієї зміни.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidCause" xml:space="preserve">
+    <value>Оберіть дійсну причину.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidReason" xml:space="preserve">
+    <value>Оберіть підставу.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotOpen" xml:space="preserve">
+    <value>Вакансія вже не відкрита.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.CampaignRunning" xml:space="preserve">
+    <value>Для цієї вакансії вже триває виклик.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NoCampaign" xml:space="preserve">
+    <value>Для цієї вакансії немає активного виклику.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NoCandidates" xml:space="preserve">
+    <value>Зараз це місце не можна запропонувати жодному учаснику.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidMember" xml:space="preserve">
+    <value>Оберіть активного учасника підрозділу.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.Conflict" xml:space="preserve">
+    <value>Учасник уже в графіку під час цього місця.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.OnLeave" xml:space="preserve">
+    <value>Учасник у відпустці під час цього місця.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.LaborRuleReasonRequired" xml:space="preserve">
+    <value>Правило праці вимагає підставу перед призначенням цього учасника.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.LaborRuleBlocked" xml:space="preserve">
+    <value>Правило праці блокує цього учасника для місця.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.RosterUnavailable" xml:space="preserve">
+    <value>Не вдалося прочитати графік. Нічого не надіслано; спробуйте ще раз.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.AlreadyStarted" xml:space="preserve">
+    <value>Місце вже почалося.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Notice.Unfilled.Title" xml:space="preserve">
+    <value>Вакансія досі відкрита</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Notice.Unfilled.Message" xml:space="preserve">
+    <value>{0} (з {1} до {2}) досі не заповнено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Notice.Seat" xml:space="preserve">
+    <value>Одне місце</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Notice.ChainBroken.Title" xml:space="preserve">
+    <value>Перевірка журналу пропозицій не вдалася</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Notice.ChainBroken.Message" xml:space="preserve">
+    <value>Журнал пропозицій викликів не пройшов перевірку цілісності на записі {0}. Перегляньте його в розділі Зміни, Виклики.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

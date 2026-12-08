@@ -41,7 +41,10 @@ namespace Resgrid.Web.Areas.User.Models
 		/// <summary>
 		/// The page itself was rendered with protected values in plain text by a *Revealed action (not revealed in place by
 		/// the module). The module then runs the host's conceal hook (window.resgridAdpPageConcealed) when that grant expires
-		/// or is concealed, so the host can take the values out of the DOM, normally by replacing the page with its withheld GET.
+		/// or is concealed, and the hook hands the plain-text content and its withheld GET to
+		/// resgridAdpReveal.concealServerContent: the content leaves the DOM (detached, held in the module's memory only). With
+		/// nothing typed the page is replaced by the withheld GET; unsaved input in a form inside it stays on the page behind a
+		/// re-verify prompt and comes back as typed with the next grant, as <see cref="BindForms"/> promises.
 		/// </summary>
 		public bool ServerRevealed { get; set; }
 

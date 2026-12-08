@@ -1130,8 +1130,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return NotFound();
 			if (!scope.AssignRight.CoversMember(period.UserId))
 				return Unauthorized();
-			// Shifts time off owns its period: it is cancelled through the request, not here.
-			if (period.IsFromTimeOff)
+			// Shifts time off, relief days and deployment holds own their periods: they change through the request, the relief ledger or the
+			// deployment hold, not here.
+			if (period.IsSystemOwned)
 				return BadRequest();
 
 			var deleted = await _leaveService.DeleteAsync(DepartmentId, memberLeavePeriodId, UserId);
@@ -1143,9 +1144,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 		{
 			model.Department = await DepartmentAsync();
 			model.Names = await NamesAsync();
-			// Time off that does not pause training (a vacation) is the Shifts module's business, not training's (D45).
+			// Time off that does not pause training (a vacation) is the Shifts module's business, not training's (D45); relief days and
+			// deployment holds never pause training and are never listed here.
 			model.Periods = (await _leaveService.GetForDepartmentAsync(DepartmentId) ?? new List<MemberLeavePeriod>())
-				.Where(p => p.PausesTraining && scope.AssignRight.CoversMember(p.UserId)).OrderByDescending(p => p.StartsOn).ToList();
+				.Where(p => p.PausesTraining && !p.IsFromRelief && !p.IsFromDeployment && scope.AssignRight.CoversMember(p.UserId)).OrderByDescending(p => p.StartsOn).ToList();
 			model.Members = (await SelectableMembersAsync()).Where(m => scope.AssignRight.CoversMember(m.Value)).ToList();
 		}
 

@@ -120,6 +120,8 @@ namespace Resgrid.Repositories.DataRepository
 			return (existing, false);
 		}
 
+		public Task LockDepartmentAsync(int departmentId, CancellationToken cancellationToken = default) => LockRecordsDepartmentAsync(departmentId, cancellationToken);
+
 		public async Task<List<int>> GetDepartmentsWithDueDebtsAsync(DateTime sinceUtc, DateTime beforeUtc, CancellationToken cancellationToken = default)
 		{
 			var parameters = new DynamicParameters();
@@ -167,11 +169,13 @@ namespace Resgrid.Repositories.DataRepository
 			var trades = Tbl("ShiftSignupTrades");
 			var signups = Tbl("ShiftSignups");
 			var shifts = Tbl("Shifts");
-			// Trades since the open-request change carry DepartmentId and SourceDay; older shift trades are found through their signup.
+			// A static shift day by its stored day (trades since the open-request change carry DepartmentId and SourceDay). A signup trade by either
+			// leg, as SelectShiftSignupTradesByDepartmentIdQuery: a swap whose source day left the window still counts while its swap-back day is in it.
 			var sql =
 				$"SELECT DISTINCT {Col("DepartmentId")} FROM {trades} WHERE {Col("DepartmentId")} IS NOT NULL AND {Col("SourceDay")} >= {P}From " +
 				$"UNION SELECT DISTINCT s.{Col("DepartmentId")} FROM {trades} t INNER JOIN {signups} ss ON ss.{Col("ShiftSignupId")} = t.{Col("SourceShiftSignupId")} " +
-				$"INNER JOIN {shifts} s ON s.{Col("ShiftId")} = ss.{Col("ShiftId")} WHERE t.{Col("DepartmentId")} IS NULL AND ss.{Col("ShiftDay")} >= {P}From";
+				$"INNER JOIN {shifts} s ON s.{Col("ShiftId")} = ss.{Col("ShiftId")} LEFT JOIN {signups} ts ON ts.{Col("ShiftSignupId")} = t.{Col("TargetShiftSignupId")} " +
+				$"WHERE ss.{Col("ShiftDay")} >= {P}From OR ts.{Col("ShiftDay")} >= {P}From";
 			return (await QueryAsync<int>(sql, parameters, cancellationToken)).ToList();
 		}
 	}

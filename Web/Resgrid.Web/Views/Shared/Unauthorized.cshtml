@@ -30,6 +30,11 @@
 
 		<div class="error-desc">
 			The resource you requested or operation you tried to perform could not be be completed, due to a lack of permissions or access rights.
+			@* This page has no app menu. Offering Sign In to someone who is still signed in reads as "it logged me out". *@
+			@if (User?.Identity?.IsAuthenticated == true)
+			{
+				<p class="m-t"><b>You are still signed in.</b></p>
+			}
 			<ul class="list-inline">
 				<li>
 					<a class="btn btn-primary m-t" href="javascript:history.back();">Go Back</a>
@@ -37,15 +42,32 @@
 				<li>
 
 				</li>
-				<li>
-					<a class="btn btn-primary m-t" asp-controller="Account" asp-action="LogOn" asp-route-area="">Sign In</a>
-				</li>
-				<li>
+				@* The dashboard needs the Department_View policy's claim: an identity without it (no department membership) gets Sign Out
+				   instead of a link that only brings it back here. *@
+				@if (User?.Identity?.IsAuthenticated == true && User.HasClaim(Resgrid.Providers.Claims.ResgridClaimTypes.Resources.Department, Resgrid.Providers.Claims.ResgridClaimTypes.Actions.View))
+				{
+					<li>
+						<a class="btn btn-primary m-t" asp-controller="Home" asp-action="Dashboard" asp-route-area="User">Dashboard</a>
+					</li>
+				}
+				else if (User?.Identity?.IsAuthenticated == true)
+				{
+					<li>
+						<a class="btn btn-primary m-t" asp-controller="Account" asp-action="LogOff" asp-route-area="">Sign Out</a>
+					</li>
+				}
+				else
+				{
+					<li>
+						<a class="btn btn-primary m-t" asp-controller="Account" asp-action="LogOn" asp-route-area="">Sign In</a>
+					</li>
+					<li>
 
-				</li>
-				<li>
-					<a class="btn btn-primary m-t" href="https://resgrid.com">Home</a>
-				</li>
+					</li>
+					<li>
+						<a class="btn btn-primary m-t" href="https://resgrid.com">Home</a>
+					</li>
+				}
 				<li>
 
 				</li>

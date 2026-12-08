@@ -474,10 +474,11 @@ namespace Resgrid.Services
 			// Nothing is sent when the user has push off, so say so rather than reporting success —
 			// a caller that reports delivery (the communication test) would otherwise claim a send
 			// that never left this method.
-			if (profile == null || !profile.SendNotificationPush)
+			// A critical message (an emergency recall) also goes when only the call push opt-in is on.
+			if (profile == null || !(profile.SendNotificationPush || (message.Critical && profile.SendPush)))
 				return false;
 
-			string soundType = SoundCode(PushSoundTypes.ModernNotification);
+			string soundType = SoundCode(message.Critical ? PushSoundTypes.ModernCallEmergency : PushSoundTypes.ModernNotification);
 
 			// An event code supplied on the message wins, so a caller can round-trip its own
 			// identifier to the device (the communication test sends "CT:{responseToken}" and the
@@ -493,7 +494,9 @@ namespace Resgrid.Services
 			{
 				// Delivered means Novu, the only transport, accepted the message.
 				if (!string.IsNullOrWhiteSpace(message.DepartmentCode))
-					delivered = await _novuProvider.SendUserNotification(message.Title, message.SubTitle, userId, message.DepartmentCode, eventCode, soundType);
+					delivered = message.Critical
+						? await _novuProvider.SendUserCriticalNotification(message.Title, message.SubTitle, userId, message.DepartmentCode, eventCode, soundType)
+						: await _novuProvider.SendUserNotification(message.Title, message.SubTitle, userId, message.DepartmentCode, eventCode, soundType);
 			}
 			catch (Exception ex)
 			{

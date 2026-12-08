@@ -96,7 +96,7 @@ namespace Resgrid.Tests.Web.User
 
 			_controller = new ShiftsController(_shifts.Object, _groups.Object, _departments.Object, _roles.Object, _events.Object,
 				_settings.Object, _authorization.Object, _workshifts.Object, _staffing.Object, _units.Object, strings.Object,
-				_dispatchers.Object, _dispatchAccess.Object, _presence.Object, _deskConfig.Object, deskStrings.Object)
+				_dispatchers.Object, _dispatchAccess.Object, _presence.Object, _deskConfig.Object, deskStrings.Object, Mock.Of<ILaborRulesService>())
 			{
 				ControllerContext = new ControllerContext { HttpContext = _http },
 				TempData = new TempDataDictionary(_http, Mock.Of<ITempDataProvider>())
@@ -226,6 +226,47 @@ namespace Resgrid.Tests.Web.User
 		}
 
 		[Test]
+		public async Task NewShift_a_signup_only_creator_cannot_create_an_assigned_shift()
+		{
+			// D21 (SF-12): Create Shift set to "Everyone" lets members create sign-up shifts only.
+			_scope = new ShiftManagementScope { CanCreateSignupShifts = true };
+
+			var form = Form(new Dictionary<string, StringValues>
+			{
+				{ "Shift_Name", "Nights" }, { "Shift_StartTime", "19:00" }, { "Shift_EndTime", "07:00" }, { "groupSelection_1", "10" }
+			});
+			var result = await _controller.NewShift(new NewShiftView { Shift = new Shift(), AssignmentType = ShiftAssignmentTypes.Assigned }, form,
+				CancellationToken.None);
+
+			result.Should().BeOfType<ViewResult>();
+			_shifts.Verify(x => x.SaveShiftAsync(It.IsAny<Shift>(), It.IsAny<CancellationToken>()), Times.Never);
+		}
+
+		[Test]
+		public async Task NewShift_a_signup_only_creator_can_create_a_signup_shift_for_a_department_group()
+		{
+			_scope = new ShiftManagementScope { CanCreateSignupShifts = true };
+			_groups.Setup(x => x.GetAllGroupsForDepartmentAsync(DepartmentId)).ReturnsAsync(new List<DepartmentGroup> { new DepartmentGroup { DepartmentGroupId = 10, Name = "Station 1" } });
+			Shift saved = null;
+			_shifts.Setup(x => x.SaveShiftAsync(It.IsAny<Shift>(), It.IsAny<CancellationToken>()))
+				.Callback((Shift shift, CancellationToken _) => saved = shift)
+				.ReturnsAsync((Shift shift, CancellationToken _) => shift);
+			_events.Setup(x => x.SendMessage(It.IsAny<ShiftCreatedEvent>()));
+
+			var form = Form(new Dictionary<string, StringValues>
+			{
+				{ "Shift_Name", "Nights" }, { "Shift_StartTime", "19:00" }, { "Shift_EndTime", "07:00" }, { "groupSelection_1", "10" }
+			});
+			var result = await _controller.NewShift(new NewShiftView { Shift = new Shift(), AssignmentType = ShiftAssignmentTypes.Signup }, form,
+				CancellationToken.None);
+
+			result.Should().BeOfType<RedirectToActionResult>();
+			saved.Should().NotBeNull();
+			saved.AssignmentType.Should().Be((int)ShiftAssignmentTypes.Signup);
+			saved.Groups.Should().ContainSingle(x => x.DepartmentGroupId == 10);
+		}
+
+		[Test]
 		public async Task EditShiftDetails_updates_only_the_shift_row_and_leaves_a_signup_shifts_personnel_alone()
 		{
 			var shift = SetupShift(5, DepartmentId, 10);
@@ -234,7 +275,7 @@ namespace Resgrid.Tests.Web.User
 			_events.Setup(x => x.SendMessage(It.IsAny<ShiftUpdatedEvent>()));
 
 			// The form never posts AssignmentType, so the model's default (Assigned) must not be trusted.
-			var model = new EditShiftView { Shift = new Shift { ShiftId = 5, Name = "Renamed" }, RequireApproval = true };
+			var model = new EditShiftView { Shift = new Shift { ShiftId = 5, Name = "Renamed", StartTime = "19:00", EndTime = "07:00" }, RequireApproval = true };
 			var form = Form(new Dictionary<string, StringValues> { { "PersonnelLoaded", "true" } });
 
 			(await _controller.EditShiftDetails(model, form, CancellationToken.None)).Should().BeOfType<RedirectToActionResult>();
@@ -254,7 +295,7 @@ namespace Resgrid.Tests.Web.User
 			_shifts.Setup(x => x.UpdateShiftAsync(shift, It.IsAny<CancellationToken>())).ReturnsAsync(shift);
 			_events.Setup(x => x.SendMessage(It.IsAny<ShiftUpdatedEvent>()));
 
-			var model = new EditShiftView { Shift = new Shift { ShiftId = 5 } };
+			var model = new EditShiftView { Shift = new Shift { ShiftId = 5, StartTime = "19:00", EndTime = "07:00" } };
 
 			await _controller.EditShiftDetails(model, Form(new Dictionary<string, StringValues> { { "PersonnelLoaded", "false" } }), CancellationToken.None);
 			_shifts.Verify(x => x.UpdateShiftPersonnel(It.IsAny<Shift>(), It.IsAny<List<ShiftPerson>>(), It.IsAny<CancellationToken>()), Times.Never);
@@ -484,7 +525,7 @@ namespace Resgrid.Tests.Web.User
 			day.Day = DateTime.UtcNow.Date.AddDays(3);
 			day.Shift = shift;
 
-			_shifts.Setup(x => x.GetShiftDayScheduleAsync(70)).ReturnsAsync(new ShiftDaySchedule
+			_shifts.Setup(x => x.GetShiftDayScheduleWithChecksAsync(70)).ReturnsAsync(new ShiftDaySchedule
 			{
 				Shift = shift,
 				Day = day,
@@ -656,6 +697,72 @@ namespace Resgrid.Tests.Web.User
 			var result = (await _controller.GetShiftDaysUserIsOn(60)).Should().BeOfType<JsonResult>().Subject;
 
 			((List<ShiftDayJson>)result.Value).Select(x => x.ShiftSignupId).Should().BeEquivalentTo(new[] { 1 });
+		}
+
+		[Test]
+		public async Task GetShiftDaysUserIsOn_offers_a_day_still_running_on_its_stored_window()
+		{
+			SetupTrade(60, DepartmentId, Me);
+			_departments.Setup(x => x.GetDepartmentByIdAsync(DepartmentId, It.IsAny<bool>())).ReturnsAsync(new Department { DepartmentId = DepartmentId, TimeZone = "UTC" });
+			var now = DateTime.UtcNow;
+			var yesterday = now.Date.AddDays(-1);
+			// The shift's times now say a day lasts one minute from midnight; yesterday's day kept a window that runs another hour (SF-18).
+			var shift = new Shift { ShiftId = 6, DepartmentId = DepartmentId, Name = "B", StartMinuteOfDay = 0, DurationMinutes = 1 };
+			_shifts.Setup(x => x.GetShiftSignupsForUserAsync(Me)).ReturnsAsync(new List<ShiftSignup>
+			{
+				new ShiftSignup { ShiftSignupId = 1, ShiftId = 6, UserId = Me, Shift = shift, ShiftDay = yesterday },
+				new ShiftSignup { ShiftSignupId = 2, ShiftId = 6, UserId = Me, Shift = shift, ShiftDay = yesterday.AddDays(-1) }
+			});
+			_shifts.Setup(x => x.GetShiftDayForSignupAsync(1)).ReturnsAsync(new ShiftDay
+			{
+				ShiftDayId = 80, ShiftId = 6, Day = yesterday, StartsOnUtc = now.AddHours(-20), EndsOnUtc = now.AddHours(1)
+			});
+			_shifts.Setup(x => x.GetShiftDayForSignupAsync(2)).ReturnsAsync(new ShiftDay { ShiftDayId = 81, ShiftId = 6, Day = yesterday.AddDays(-1) });
+
+			var result = (await _controller.GetShiftDaysUserIsOn(60)).Should().BeOfType<JsonResult>().Subject;
+
+			((List<ShiftDayJson>)result.Value).Select(x => x.ShiftSignupId).Should().BeEquivalentTo(new[] { 1 });
+		}
+
+		[Test]
+		public async Task EditShiftDetails_publishes_the_shift_with_its_saved_times()
+		{
+			var shift = SetupShift(5, DepartmentId, 10);
+			shift.AssignmentType = (int)ShiftAssignmentTypes.Signup;
+			_shifts.Setup(x => x.UpdateShiftAsync(shift, It.IsAny<CancellationToken>())).ReturnsAsync(shift);
+			var saved = new Shift
+			{
+				ShiftId = 5, DepartmentId = DepartmentId, Name = "A Shift", StartTime = "7:00 AM", EndTime = "7:00 PM", StartMinuteOfDay = 420, DurationMinutes = 720,
+				AssignmentType = shift.AssignmentType, Groups = shift.Groups, Personnel = new List<ShiftPerson>()
+			};
+			// The service saves the times on its own copy of the shift; the controller reads it back before publishing.
+			_shifts.Setup(x => x.ChangeShiftTimesAsync(5, 420, 720, false, It.IsAny<CancellationToken>()))
+				.Callback(() => _shifts.Setup(x => x.GetShiftByIdAsync(5)).ReturnsAsync(saved))
+				.ReturnsAsync(Resgrid.Model.Roster.ShiftTimeErrors.None);
+			ShiftUpdatedEvent published = null;
+			_events.Setup(x => x.SendMessage(It.IsAny<ShiftUpdatedEvent>())).Callback<ShiftUpdatedEvent>(e => published = e);
+			_events.Setup(x => x.SendMessage(It.IsAny<AuditEvent>()));
+
+			var model = new EditShiftView { Shift = new Shift { ShiftId = 5, Name = "A Shift", StartTime = "07:00", EndTime = "19:00" } };
+			(await _controller.EditShiftDetails(model, Form(new Dictionary<string, StringValues>()), CancellationToken.None)).Should().BeOfType<RedirectToActionResult>();
+
+			published.Should().NotBeNull();
+			published.Item.Should().BeSameAs(saved);
+			published.Item.StartMinuteOfDay.Should().Be(420);
+		}
+
+		[Test]
+		public void A_posted_length_too_large_for_minutes_is_refused_as_out_of_range_not_an_overflow()
+		{
+			var method = typeof(ShiftsController).GetMethod("LengthMinutes", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+			int? Minutes(decimal? hours) => (int?)method.Invoke(null, new object[] { hours });
+
+			Minutes(null).Should().BeNull();
+			Minutes(12.5m).Should().Be(750);
+			Minutes(decimal.MaxValue).Should().Be(-1);
+			Minutes(-2m).Should().Be(-1);
+			Resgrid.Model.Roster.ShiftTimes.TryNormalize("07:00", null, Minutes(decimal.MaxValue), out _, out _)
+				.Should().Be(Resgrid.Model.Roster.ShiftTimeErrors.DurationOutOfRange);
 		}
 
 		#endregion Trades
@@ -897,7 +1004,7 @@ namespace Resgrid.Tests.Web.User
 
 			var model = new EditShiftView
 			{
-				Shift = new Shift { ShiftId = 5 },
+				Shift = new Shift { ShiftId = 5, StartTime = "19:00", EndTime = "07:00" },
 				Dispatch = new ShiftDispatchSectionView { IsEnabled = true, IsDispatchOnly = true, RequiredDispatchers = 2, MinimumOnDesk = 1, AllowSelfScheduledBreaks = true }
 			};
 			var form = DispatchForm(
@@ -931,7 +1038,7 @@ namespace Resgrid.Tests.Web.User
 			_shifts.Setup(x => x.UpdateShiftAsync(shift, It.IsAny<CancellationToken>())).ReturnsAsync(shift);
 			_events.Setup(x => x.SendMessage(It.IsAny<ShiftUpdatedEvent>()));
 
-			var model = new EditShiftView { Shift = new Shift { ShiftId = 5 }, Dispatch = new ShiftDispatchSectionView { IsEnabled = true } };
+			var model = new EditShiftView { Shift = new Shift { ShiftId = 5, StartTime = "19:00", EndTime = "07:00" }, Dispatch = new ShiftDispatchSectionView { IsEnabled = true } };
 			await _controller.EditShiftDetails(model, Form(new Dictionary<string, StringValues> { { "dispatchRoster", Colleague } }), CancellationToken.None);
 
 			model.Dispatch = new ShiftDispatchSectionView { IsEnabled = false };
@@ -951,7 +1058,7 @@ namespace Resgrid.Tests.Web.User
 			_dispatchers.Setup(x => x.GetSettingsForShiftAsync(5)).ReturnsAsync(new ShiftDispatchSetting { ShiftDispatchSettingId = "s1", ShiftId = 5, DepartmentId = DepartmentId, IsEnabled = true });
 			var saved = CaptureSavedSettings();
 
-			var model = new EditShiftView { Shift = new Shift { ShiftId = 5 }, Dispatch = new ShiftDispatchSectionView { IsEnabled = false } };
+			var model = new EditShiftView { Shift = new Shift { ShiftId = 5, StartTime = "19:00", EndTime = "07:00" }, Dispatch = new ShiftDispatchSectionView { IsEnabled = false } };
 			await _controller.EditShiftDetails(model, DispatchForm(("dispatchRoster", Colleague)), CancellationToken.None);
 
 			saved.ShiftDispatchSettingId.Should().Be("s1", "the shift's settings row is updated, not duplicated");
@@ -977,7 +1084,7 @@ namespace Resgrid.Tests.Web.User
 			_dispatchers.Setup(x => x.SetStandingRosterAsync(DepartmentId, 5, It.IsAny<IEnumerable<(string UserId, bool IsSupervisor)>>(), Me, It.IsAny<CancellationToken>()))
 				.ReturnsAsync(DispatcherDeskResult<List<ShiftDispatcher>>.Fail(DispatcherDeskErrors.NotADispatcher));
 
-			var model = new EditShiftView { Shift = new Shift { ShiftId = 5 }, Dispatch = new ShiftDispatchSectionView { IsEnabled = true } };
+			var model = new EditShiftView { Shift = new Shift { ShiftId = 5, StartTime = "19:00", EndTime = "07:00" }, Dispatch = new ShiftDispatchSectionView { IsEnabled = true } };
 			await _controller.EditShiftDetails(model, DispatchForm(("dispatchRoster", Other)), CancellationToken.None);
 
 			Message.Should().Be("Error.NotADispatcher");
@@ -1116,7 +1223,7 @@ namespace Resgrid.Tests.Web.User
 			var day = shift.Days.First();
 			day.Day = DateTime.UtcNow.Date.AddDays(3);
 			day.Shift = shift;
-			_shifts.Setup(x => x.GetShiftDayScheduleAsync(70)).ReturnsAsync(new ShiftDaySchedule { Shift = shift, Day = day });
+			_shifts.Setup(x => x.GetShiftDayScheduleWithChecksAsync(70)).ReturnsAsync(new ShiftDaySchedule { Shift = shift, Day = day });
 			_dispatchers.Setup(x => x.GetSettingsForShiftAsync(5)).ReturnsAsync(new ShiftDispatchSetting { ShiftId = 5, IsEnabled = true, RequiredDispatchers = 2 });
 			_dispatchers.Setup(x => x.GetDayRosterAsync(DepartmentId, 70)).ReturnsAsync(new List<DispatcherDutyWindow>
 			{
@@ -1141,7 +1248,7 @@ namespace Resgrid.Tests.Web.User
 			var shift = SetupShift(5, DepartmentId, 10);
 			var day = shift.Days.First();
 			day.Shift = shift;
-			_shifts.Setup(x => x.GetShiftDayScheduleAsync(70)).ReturnsAsync(new ShiftDaySchedule { Shift = shift, Day = day });
+			_shifts.Setup(x => x.GetShiftDayScheduleWithChecksAsync(70)).ReturnsAsync(new ShiftDaySchedule { Shift = shift, Day = day });
 			_dispatchers.Setup(x => x.GetSettingsForShiftAsync(5)).ReturnsAsync(new ShiftDispatchSetting { ShiftId = 5, IsEnabled = false });
 
 			var model = (await _controller.ViewShift(70)).Should().BeOfType<ViewResult>().Which.Model.Should().BeOfType<ShiftDayView>().Subject;
@@ -1260,7 +1367,7 @@ namespace Resgrid.Tests.Web.User
 				})
 				.ReturnsAsync(DispatcherDeskResult<List<ShiftDispatcher>>.Ok(new List<ShiftDispatcher>()));
 
-			var model = new EditShiftView { Shift = new Shift { ShiftId = 5 }, Dispatch = new ShiftDispatchSectionView { IsEnabled = true } };
+			var model = new EditShiftView { Shift = new Shift { ShiftId = 5, StartTime = "19:00", EndTime = "07:00" }, Dispatch = new ShiftDispatchSectionView { IsEnabled = true } };
 			var form = DispatchForm(("dispatchRosterEdit", "1"), ("dispatchRosterWas", new StringValues(new[] { Colleague, Other })), ("dispatchSupervisorWas", Other),
 				("dispatchRoster", Colleague), ("dispatchSupervisor", Colleague));
 

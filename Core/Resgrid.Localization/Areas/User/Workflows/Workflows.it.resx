@@ -1874,4 +1874,56 @@
     <value>Restituzione dello scambio di turno scaduta</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Trigger.RotationDaysGenerated" xml:space="preserve">
+    <value>Giorni di rotazione generati</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.RotationPatternChanged" xml:space="preserve">
+    <value>Schema di rotazione modificato</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ShiftUnderstaffed" xml:space="preserve">
+    <value>Turno sotto organico</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ShiftCoverageRestored" xml:space="preserve">
+    <value>Copertura del turno ripristinata</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.AvailabilityChanged" xml:space="preserve">
+    <value>Disponibilità modificata</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.LaborRuleOverridden" xml:space="preserve">
+    <value>Regola di lavoro ignorata</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.LaborRuleSetActivated" xml:space="preserve">
+    <value>Insieme di regole di lavoro attivato</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.VacancyCreated" xml:space="preserve">
+    <value>Posto vacante creato</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.VacancyOfferAccepted" xml:space="preserve">
+    <value>Offerta di posto vacante accettata</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.VacancyFilled" xml:space="preserve">
+    <value>Posto vacante coperto</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.VacancyUnfilled" xml:space="preserve">
+    <value>Posto vacante non coperto</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.RecallStarted" xml:space="preserve">
+    <value>Richiamo avviato</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.RecallClosed" xml:space="preserve">
+    <value>Richiamo chiuso</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

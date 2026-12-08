@@ -42,6 +42,37 @@ namespace Resgrid.Tests.Web
 			File.Exists(FindRepositoryFile($"Web/Resgrid.Web/Views/Shared/{result.ViewName}.cshtml")).Should().BeTrue();
 		}
 
+		/// <summary>
+		/// The error and permissions pages have no app menu. A user still signed in who sees a lone "Sign In" button believes
+		/// the app logged them out (a failed group delete, reported 2026-12, was described that way). Sign In belongs to
+		/// signed-out visitors only; a signed-in user is told so and offered the dashboard. The dashboard sits behind the
+		/// Department_View policy, so it is offered only to an identity holding that claim; one without it (no department
+		/// membership) gets Sign Out rather than a link that brings it straight back to the permissions page.
+		/// </summary>
+		[TestCase("Error")]
+		[TestCase("Unauthorized")]
+		public void Bare_error_pages_offer_sign_in_only_to_signed_out_visitors(string view)
+		{
+			var markup = File.ReadAllText(FindRepositoryFile($"Web/Resgrid.Web/Views/Shared/{view}.cshtml"));
+
+			var links = Regex.Match(markup,
+				@"@if \(User\?\.Identity\?\.IsAuthenticated == true && User\.HasClaim\(Resgrid\.Providers\.Claims\.ResgridClaimTypes\.Resources\.Department, Resgrid\.Providers\.Claims\.ResgridClaimTypes\.Actions\.View\)\)\s*\{(?<dashboard>.*?)\}"
+				+ @"\s*else if \(User\?\.Identity\?\.IsAuthenticated == true\)\s*\{(?<signedIn>.*?)\}\s*else\s*\{(?<signedOut>.*?)\}",
+				RegexOptions.Singleline);
+			links.Success.Should().BeTrue($"{view}.cshtml should choose its links by whether the user is signed in and may open the dashboard");
+
+			links.Groups["dashboard"].Value.Should().Contain(@"asp-action=""Dashboard""").And.NotContain("LogOn");
+			links.Groups["signedIn"].Value.Should().Contain(@"asp-controller=""Account"" asp-action=""LogOff""").And.NotContain("Dashboard").And.NotContain("LogOn");
+			links.Groups["signedOut"].Value.Should().Contain(@"asp-action=""LogOn""");
+			Regex.Matches(markup, @"asp-action=""LogOn""").Count.Should().Be(1, "the sign-in link lives only in the signed-out branch");
+			Regex.Matches(markup, @"asp-action=""Dashboard""").Count.Should().Be(1, "the dashboard link lives only in the branch that holds its claim");
+			markup.Should().Contain("You are still signed in.");
+
+			// The claim the page checks is the one the dashboard's policy requires.
+			File.ReadAllText(FindRepositoryFile("Web/Resgrid.Web/Startup.cs")).Should().Contain(
+				"options.AddPolicy(ResgridResources.Department_View, policy => policy.RequireClaim(ResgridClaimTypes.Resources.Department, ResgridClaimTypes.Actions.View));");
+		}
+
 		private static string FindRepositoryFile(string relativePath)
 		{
 			var directory = new DirectoryInfo(TestContext.CurrentContext.TestDirectory);

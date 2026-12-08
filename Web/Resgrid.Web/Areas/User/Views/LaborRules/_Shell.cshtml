@@ -1,0 +1,67 @@
+@using Resgrid.Web.Areas.User.Models
+@using Resgrid.Web.Areas.User.Models.LaborRules
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.LaborRules.LaborRules> text
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Shifts.Shifts> shiftsLocalizer
+@*
+    Heading, section strip and banners of the labor rule pages (Shifts SM4). ViewData["LaborRulesTitle"] the heading (the module name when
+    absent), ViewData["LaborRulesSection"] the current section (Index, OptOuts, Overrides).
+*@
+@{
+    var shell = ViewData["LaborRulesShell"] as LaborRulesShellView ?? new LaborRulesShellView();
+    var moduleName = text["ModuleTitle"].Value;
+    var title = (string)ViewData["LaborRulesTitle"] ?? moduleName;
+    var section = (string)ViewData["LaborRulesSection"] ?? "Index";
+    var shiftsName = await departmentTerms.NameAsync(DepartmentTerms.Shifts, shiftsLocalizer["ShiftsHeader"].Value);
+    var tabs = new ModuleTabsView { Label = moduleName };
+    if (shell.CanManage)
+    {
+        tabs.Tabs.Add(new ModuleTab(text["TabRuleSets"].Value, "fa-balance-scale", "LaborRules", "Index", section == "Index"));
+        tabs.Tabs.Add(new ModuleTab(text["TabOptOuts"].Value, "fa-file-text-o", "LaborRules", "OptOuts", section == "OptOuts"));
+    }
+    if (shell.CanViewOverrides)
+    {
+        tabs.Tabs.Add(new ModuleTab(text["TabOverrides"].Value, "fa-exclamation-triangle", "LaborRules", "Overrides", section == "Overrides"));
+    }
+}
+<link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/module-workspace.css" asp-append-version="true" />
+<style>
+    .labor-num { text-align: right; white-space: nowrap; }
+    .labor-inline-form { display: inline-flex; gap: 4px; align-items: center; margin: 0; }
+    .labor-rule-fields .form-group { margin-right: 12px; }
+    .labor-rule-fields input[type=number], .labor-rule-fields input[type=time] { max-width: 120px; }
+    .labor-points label { font-weight: normal; margin-right: 10px; }
+</style>
+<div class="row wrapper border-bottom white-bg page-heading rgw-page-heading">
+    <div class="col-sm-12">
+        <h2>@title</h2>
+        <ol class="breadcrumb">
+            <li><a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a></li>
+            <li><a asp-controller="Shifts" asp-action="Index" asp-route-area="User">@shiftsName</a></li>
+            @if (title == moduleName)
+            {
+                <li class="active"><strong>@moduleName</strong></li>
+            }
+            else
+            {
+                <li><a asp-controller="LaborRules" asp-action="Index" asp-route-area="User">@moduleName</a></li>
+                <li class="active"><strong>@title</strong></li>
+            }
+        </ol>
+        <small class="text-muted">@text["Intro"]</small>
+    </div>
+    <div class="col-sm-12 rgw-module-navigation">
+        @await Html.PartialAsync("~/Areas/User/Views/Shared/_ModuleTabs.cshtml", tabs)
+    </div>
+</div>
+@if (!string.IsNullOrEmpty(shell.Message))
+{
+    <div class="alert alert-success alert-dismissable m-t-sm" role="status" id="laborrules-message">
+        <button type="button" class="close" data-dismiss="alert" aria-label="@commonLocalizer["Close"]"><span aria-hidden="true">&times;</span></button>
+        <i class="fa fa-check" aria-hidden="true"></i> @shell.Message
+    </div>
+}
+@if (!string.IsNullOrEmpty(shell.Error))
+{
+    <div class="alert alert-danger m-t-sm" role="alert" id="laborrules-error"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> @shell.Error</div>
+}

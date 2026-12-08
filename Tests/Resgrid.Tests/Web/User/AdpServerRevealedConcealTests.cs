@@ -29,6 +29,8 @@ namespace Resgrid.Tests.Web.User
 	/// grant expires: the reveal module runs the page's conceal hook for a server-revealed page even though it never revealed anything itself
 	/// (PR #599 found TimePay's pay data left on screen). Every view that hands the module a server grant's expiry says whether the page was
 	/// rendered revealed, each such page names its withheld GET, and the protocol step-through page now carries the grant's expiry at all.
+	/// The hooks hand that content to the module's concealServerContent: the plain text leaves the DOM, but unsaved input is held in memory
+	/// for the next grant instead of being thrown away with the page (PR #599 round 2: the module's contract that typed work survives expiry).
 	/// </summary>
 	[TestFixture]
 	[NonParallelizable]
@@ -95,15 +97,15 @@ namespace Resgrid.Tests.Web.User
 		/// <summary>The page (or the script it loads) that defines the conceal hook, and what the hook must contain: its withheld GET.</summary>
 		private static readonly object[] ConcealHooks =
 		{
-			new object[] { "Records/Edit.cshtml", new[] { "window.resgridAdpPageConcealed", "getElementById('record-edit-form')", "form.remove()", "Url.Action(\"Edit\", \"Records\"", "Url.Action(\"New\", \"Records\"", "ServerRevealed = holdsGrant" } },
-			new object[] { "Records/EditDefinition.cshtml", new[] { "window.resgridAdpPageConcealed", "form.remove()", "Url.Action(\"Edit\", \"Records\"", "Url.Action(\"New\", \"Records\"", "ServerRevealed = holdsGrant" } },
-			new object[] { "IncidentReports/Edit.cshtml", new[] { "window.resgridAdpPageConcealed", "getElementById('incident-edit-form')", "form.remove()", "Url.Action(\"Edit\", \"IncidentReports\"", "ServerRevealed = holdsGrant" } },
-			new object[] { "DispatchCaseReviews/Review.cshtml", new[] { "window.resgridAdpPageConcealed", "Url.Action(\"Review\", \"DispatchCaseReviews\"", "ServerRevealed = Model.ProtectedGrant != null" } },
-			new object[] { "ProtocolTools/Steps.cshtml", new[] { "window.resgridAdpPageConcealed", "Url.Action(\"Steps\", \"ProtocolTools\"", "ServerRevealed = serverRevealed", "GrantExpiresOnUtc = serverRevealed ? Model.ProtectedGrantExpiresOnUtc : null" } },
-			new object[] { "RecordsInventory/Edit.cshtml", new[] { "window.resgridAdpPageConcealed", "Url.Action(\"Edit\", \"RecordsInventory\"", "ServerRevealed = !string.IsNullOrWhiteSpace(Model.ProtectedGrant)" } },
-			new object[] { "Checklists/_ProtectionScripts.cshtml", new[] { "window.resgridAdpPageConcealed", "querySelector('.wrapper-content')", "replaceChildren()", "ServerRevealed = !string.IsNullOrWhiteSpace((string)ViewBag.ProtectedGrant)" } },
-			new object[] { "TimePay/Member.cshtml", new[] { "window.resgridAdpPageConcealed", "Url.Action(\"Member\", \"TimePay\"", "ServerRevealed = Model.ProtectedGrant != null" } },
-			new object[] { "TimePay/_TimecardScripts.cshtml", new[] { "window.resgridAdpPageConcealed", "Url.Action(\"Timecard\", \"TimePay\"", "ServerRevealed = Model.ProtectedGrant != null" } },
+			new object[] { "Records/Edit.cshtml", new[] { "window.resgridAdpPageConcealed", "concealServerContent({ hold: document.getElementById('record-edit-form')", "Url.Action(\"Edit\", \"Records\"", "Url.Action(\"New\", \"Records\"", "ServerRevealed = holdsGrant" } },
+			new object[] { "Records/EditDefinition.cshtml", new[] { "window.resgridAdpPageConcealed", "concealServerContent({ hold: document.getElementById('record-edit-form')", "Url.Action(\"Edit\", \"Records\"", "Url.Action(\"New\", \"Records\"", "ServerRevealed = holdsGrant" } },
+			new object[] { "IncidentReports/Edit.cshtml", new[] { "window.resgridAdpPageConcealed", "concealServerContent({ hold: document.getElementById('incident-edit-form')", "Url.Action(\"Edit\", \"IncidentReports\"", "ServerRevealed = holdsGrant" } },
+			new object[] { "DispatchCaseReviews/Review.cshtml", new[] { "window.resgridAdpPageConcealed", "concealServerContent({ hold: document.querySelector('.wrapper-content')", "Url.Action(\"Review\", \"DispatchCaseReviews\"", "ServerRevealed = Model.ProtectedGrant != null" } },
+			new object[] { "ProtocolTools/Steps.cshtml", new[] { "window.resgridAdpPageConcealed", "concealServerContent({ hold: document.querySelector('.wrapper-content')", "Url.Action(\"Steps\", \"ProtocolTools\"", "ServerRevealed = serverRevealed", "GrantExpiresOnUtc = serverRevealed ? Model.ProtectedGrantExpiresOnUtc : null" } },
+			new object[] { "RecordsInventory/Edit.cshtml", new[] { "window.resgridAdpPageConcealed", "concealServerContent({ hold: document.getElementById('record-inventory-protected')", "Url.Action(\"Edit\", \"RecordsInventory\"", "ServerRevealed = !string.IsNullOrWhiteSpace(Model.ProtectedGrant)" } },
+			new object[] { "Checklists/_ProtectionScripts.cshtml", new[] { "window.resgridAdpPageConcealed", "concealServerContent({ hold: document.querySelector('.wrapper-content')", "Url.Action(\"Index\", \"Checklists\")", "ServerRevealed = !string.IsNullOrWhiteSpace((string)ViewBag.ProtectedGrant)" } },
+			new object[] { "TimePay/Member.cshtml", new[] { "window.resgridAdpPageConcealed", "concealServerContent({ hold: document.querySelector('.wrapper-content')", "Url.Action(\"Member\", \"TimePay\"", "ServerRevealed = Model.ProtectedGrant != null" } },
+			new object[] { "TimePay/_TimecardScripts.cshtml", new[] { "window.resgridAdpPageConcealed", "concealServerContent({ hold: document.querySelector('.wrapper-content')", "Url.Action(\"Timecard\", \"TimePay\"", "ServerRevealed = Model.ProtectedGrant != null" } },
 			new object[] { "Tasks/_Scripts.cshtml", new[] { "tasks.js", "ServerRevealed = !string.IsNullOrWhiteSpace((string)ViewBag.ProtectedGrant)" } },
 			new object[] { "WorkOrders/_Scripts.cshtml", new[] { "work-orders.js", "index = Url.Action(\"Index\")", "ServerRevealed = !string.IsNullOrWhiteSpace((string)ViewBag.ProtectedGrant)" } },
 			new object[] { "Inventory/Workspace.cshtml", new[] { "inventory-modern.js", "index = Url.Action(\"Index\", new { tab = Model.Tab, page = Model.Page, id = Model.Id", "ServerRevealed = !string.IsNullOrWhiteSpace((string)ViewBag.ProtectedGrant)" } },
@@ -119,20 +121,34 @@ namespace Resgrid.Tests.Web.User
 
 			foreach (var fragment in fragments)
 				source.Should().Contain(fragment, "{0} must take its plain text back when the grant expires", view);
+
+			// The page itself is never torn down by the hook: emptying or removing the content, or navigating straight away, throws away
+			// what the person typed. The module decides (navigate only when nothing is unsaved).
+			if (view.EndsWith(".cshtml", StringComparison.Ordinal) && !view.StartsWith("Tasks/", StringComparison.Ordinal) && !view.StartsWith("WorkOrders/", StringComparison.Ordinal)
+				&& !view.StartsWith("Inventory/", StringComparison.Ordinal))
+			{
+				var start = source.IndexOf("window.resgridAdpPageConcealed = function () {", StringComparison.Ordinal);
+				var hook = source.Substring(start, source.IndexOf("};", start, StringComparison.Ordinal) - start);
+				hook.Should().Contain("concealServerContent", "{0}'s hook must hand its content to the module", view);
+				hook.Should().NotContain("form.remove()").And.NotContain("replaceChildren()").And.NotContain("window.location.replace(", "{0} must not discard unsaved input", view);
+			}
 		}
 
 		[Test]
 		public void The_module_scripts_behind_the_shared_partials_define_the_hook_they_rely_on()
 		{
 			var inventory = File.ReadAllText(RepositoryFile("Web/Resgrid.Web/wwwroot/js/app/internal/inventory/inventory-modern.js"));
-			inventory.Should().Contain("window.resgridAdpPageConcealed = () => { document.querySelector('.wrapper-content').replaceChildren(); window.location.replace(settings.index); };");
+			inventory.Should().Contain("window.resgridAdpPageConcealed = () => { window.resgridAdpReveal.concealServerContent({ hold: document.querySelector('.wrapper-content'), withheldUrl: settings.index }); };");
 
+			// A work-order save in flight keeps the page (and its RequestId) and still opens its result, withheld.
 			var workOrders = File.ReadAllText(RepositoryFile("Web/Resgrid.Web/wwwroot/js/app/internal/workorders/work-orders.js"));
-			workOrders.Should().Contain("window.resgridAdpPageConcealed = function () {").And.Contain("window.location.replace(config.index);");
+			workOrders.Should().Contain("window.resgridAdpPageConcealed = function () {")
+				.And.Contain("concealServerContent({ hold: '.work-order-protected', withheldUrl: config.index, isDirty: function () { return inFlight > 0; } })")
+				.And.NotContain("replaceChildren()");
 
 			// tasks.js installs the hook only on a page that names its withheld GET: the task, its editor and a recurrence show protected text.
 			var tasks = File.ReadAllText(RepositoryFile("Web/Resgrid.Web/wwwroot/js/app/internal/tasks/tasks.js"));
-			tasks.Should().Contain("document.querySelector('[data-task-conceal]')");
+			tasks.Should().Contain("document.querySelector('[data-task-conceal]')").And.Contain("concealServerContent({ hold: page, withheldUrl: path })");
 			View("Tasks/Detail.cshtml").Should().Contain("data-task-conceal=\"@Url.Action(\"View\", \"Tasks\"");
 			View("Tasks/Edit.cshtml").Should().Contain("data-task-conceal=");
 			View("Tasks/EditRecurrence.cshtml").Should().Contain("data-task-conceal=\"@Url.Action(\"EditRecurrence\", \"Tasks\", new { area = \"User\", id = input.Id })\"");
@@ -148,6 +164,56 @@ namespace Resgrid.Tests.Web.User
 
 			hook.Should().Contain("$('#tab-8').empty();").And.Contain("CallProtocolsRevealed");
 			hook.Should().NotContain("applyGrantHeader", "the withheld tab is fetched without the grant, so the answers come back REDACTED");
+
+			// A failed reload says so with a retry instead of leaving the tab blank, and a late answer never overwrites a newer reveal.
+			hook.Should().Contain(".fail(function () {").And.Contain("localizer[\"ProtocolsWithheldReloadFailed\"]").And.Contain("localizer[\"ProtocolsReloadRetry\"]");
+			hook.Should().Contain("var request = ++protocolsRequest;").And.Contain("if (request !== protocolsRequest) return;");
+			var revealedStart = source.IndexOf("window.resgridAdpPageRevealed = function () {", StringComparison.Ordinal);
+			source.Substring(revealedStart, start - revealedStart).Should().Contain("var request = ++protocolsRequest;").And.Contain("if (request !== protocolsRequest) return;");
+
+			// PR #600: the conceal retry would start a newer withheld request and drop the reveal's answer, so it is off while a reveal is in
+			// flight and comes back only if that reveal fails.
+			var revealed = source.Substring(revealedStart, start - revealedStart);
+			revealed.Should().Contain("$('#tab-8 .adp-protocols-retry').prop('disabled', true);")
+				.And.Contain("$('#tab-8 .adp-protocols-retry').prop('disabled', false);");
+			revealed.IndexOf("prop('disabled', true)", StringComparison.Ordinal).Should().BeLessThan(revealed.IndexOf("$.ajax(", StringComparison.Ordinal),
+				"the retry is disabled before the reveal request starts");
+			hook.Should().Contain("btn btn-default btn-xs adp-protocols-retry");
+		}
+
+		[Test]
+		public void The_records_inventory_reveal_keeps_a_held_draft_instead_of_reopening_the_record()
+		{
+			// PR #600: a re-verify through the banner's reveal button restores the held section and then runs the revealed hook. Reopening
+			// the record there would reload it and drop what was typed, so a held draft stays on the page with the new grant.
+			var source = View("RecordsInventory/Edit.cshtml");
+			var revealedStart = source.IndexOf("window.resgridAdpPageRevealed = function () {", StringComparison.Ordinal);
+			var concealedStart = source.IndexOf("window.resgridAdpPageConcealed = function () {", StringComparison.Ordinal);
+			revealedStart.Should().BeGreaterThan(0);
+			concealedStart.Should().BeGreaterThan(revealedStart);
+
+			var revealed = source.Substring(revealedStart, concealedStart - revealedStart);
+			revealed.IndexOf("if (heldDraft) {", StringComparison.Ordinal).Should().BeGreaterThan(0)
+				.And.BeLessThan(revealed.IndexOf("submitWithGrant(document.getElementById('record-inventory-reopen'))", StringComparison.Ordinal));
+			source.Substring(concealedStart).Should().Contain("heldDraft = resgridAdpReveal.concealServerContent({ hold: document.getElementById('record-inventory-protected')");
+		}
+
+		[Test]
+		public void The_module_offers_the_held_draft_with_localized_text()
+		{
+			var partial = View("Shared/_AdpRevealScripts.cshtml");
+			partial.Should().Contain("held: @Html.ScriptJson(commonLocalizer[\"AdpHeldDraft\"].Value)").And.Contain("discard: @Html.ScriptJson(commonLocalizer[\"AdpLeaveWithoutSaving\"].Value)");
+
+			var module = File.ReadAllText(RepositoryFile("Web/Resgrid.Web/wwwroot/js/app/internal/dataprotection/resgrid.adp.reveal.js"));
+			module.Should().Contain("concealServerContent: concealServerContent").And.Contain("restoreHeld();").And.Contain("'adp:draft-saved'");
+
+			foreach (var language in new[] { "en", "ar", "de", "el", "es", "fr", "it", "pl", "sv", "uk" })
+			{
+				var common = File.ReadAllText(RepositoryFile("Core/Resgrid.Localization/Common." + language + ".resx"));
+				common.Should().Contain("<data name=\"AdpHeldDraft\"").And.Contain("<data name=\"AdpLeaveWithoutSaving\"");
+				var call = File.ReadAllText(RepositoryFile("Core/Resgrid.Localization/Areas/User/Dispatch/Call." + language + ".resx"));
+				call.Should().Contain("<data name=\"ProtocolsWithheldReloadFailed\"").And.Contain("<data name=\"ProtocolsReloadRetry\"");
+			}
 		}
 
 		// ---------------------------------------------------------------- the reveal module itself (node)

@@ -1,0 +1,243 @@
+﻿@using Resgrid.Web.Areas.User.Models.ShiftCallbacks
+@model VacancyDetailView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftCallbacks.ShiftCallbacks> text
+@*
+    One vacancy (SM5): what it is, the actions on it (start or stop a callback, fill by hand, cancel), its callbacks, every offer and the
+    read-only offer log with the chain status. Rows whose own hash no longer matches their content are marked; the CSV carries the hashes.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["DetailsTitle"];
+    ViewData["CallbacksTitle"] = text["DetailsTitle"].Value;
+    ViewData["CallbacksSubtitle"] = Model.ShiftName + " · " + Model.Seat + " · " + Model.When;
+    ViewData["CallbacksSection"] = "Index";
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox" id="callbacks-vacancy">
+        <div class="ibox-title">
+            <h5>@Model.ShiftName · @Model.Seat</h5>
+            <div class="ibox-tools">
+                @if (Model.CanStart)
+                {
+                    <a class="btn btn-primary btn-xs" asp-controller="ShiftCallbacks" asp-action="Start" asp-route-area="User" asp-route-id="@Model.Id" id="callbacks-start"><i class="fa fa-bullhorn" aria-hidden="true"></i> @text["StartCampaign"]</a>
+                }
+                @if (Model.CanStop)
+                {
+                    <a class="btn btn-warning btn-xs" asp-controller="ShiftCallbacks" asp-action="Stop" asp-route-area="User" asp-route-id="@Model.Id" id="callbacks-stop"><i class="fa fa-stop" aria-hidden="true"></i> @text["StopCampaign"]</a>
+                }
+                @if (Model.CanFill)
+                {
+                    <a class="btn btn-default btn-xs" asp-controller="ShiftCallbacks" asp-action="Fill" asp-route-area="User" asp-route-id="@Model.Id" id="callbacks-fill"><i class="fa fa-user-plus" aria-hidden="true"></i> @text["FillByHand"]</a>
+                }
+                @if (Model.CanCancel)
+                {
+                    <a class="btn btn-default btn-xs" asp-controller="ShiftCallbacks" asp-action="Cancel" asp-route-area="User" asp-route-id="@Model.Id" id="callbacks-cancel"><i class="fa fa-times" aria-hidden="true"></i> @text["CancelVacancy"]</a>
+                }
+            </div>
+        </div>
+        <div class="ibox-content">
+            <div class="rgw-stat-tiles">
+                <div class="rgw-stat-tile"><div class="rgw-stat-label">@text["Col.Status"]</div><div class="rgw-stat-value"><span class="label @Model.StatusClass">@Model.StatusName</span></div></div>
+                <div class="rgw-stat-tile"><div class="rgw-stat-label">@text["Col.When"]</div><div class="rgw-stat-value">@Model.When</div></div>
+                <div class="rgw-stat-tile"><div class="rgw-stat-label">@text["Col.Cause"]</div><div class="rgw-stat-value">@Model.CauseName<div class="rgw-sub">@Model.SourceName</div></div></div>
+            </div>
+            <dl class="dl-horizontal">
+                @if (!string.IsNullOrEmpty(Model.ReplacesName))
+                {
+                    <dt>@text["Col.Replaces"]</dt>
+                    <dd>@Model.ReplacesName</dd>
+                }
+                @if (!string.IsNullOrEmpty(Model.FilledByName))
+                {
+                    <dt>@text["Col.FilledBy"]</dt>
+                    <dd>@Model.FilledByName <span class="text-muted">@Model.FilledVia @Model.FilledOn</span></dd>
+                }
+                @if (!string.IsNullOrEmpty(Model.ReasonName))
+                {
+                    <dt>@text["Col.Reason"]</dt>
+                    <dd>@Model.ReasonName</dd>
+                }
+                <dt>@text["Col.Created"]</dt>
+                <dd>@Model.CreatedOn</dd>
+                @if (!string.IsNullOrEmpty(Model.UnfilledNotifiedOn))
+                {
+                    <dt>@text["Col.UnfilledAlert"]</dt>
+                    <dd>@Model.UnfilledNotifiedOn</dd>
+                }
+            </dl>
+        </div>
+    </div>
+
+    <div class="ibox" id="callbacks-campaigns">
+        <div class="ibox-title"><h5>@text["CampaignsHeader"]</h5></div>
+        <div class="ibox-content">
+            @if (Model.Campaigns.Count == 0)
+            {
+                <p class="text-muted">@text["NoCampaigns"]</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-striped rgw-table">
+                        <thead>
+                            <tr>
+                                <th>@text["Col.Status"]</th>
+                                <th>@text["Col.Channels"]</th>
+                                <th>@text["Col.Waves"]</th>
+                                <th>@text["Col.Started"]</th>
+                                <th>@text["Col.Ended"]</th>
+                                <th class="callback-num">@text["Est.Push"]</th>
+                                <th class="callback-num">@text["Est.Sms"]</th>
+                                <th class="callback-num">@text["Est.Voice"]</th>
+                                <th class="callback-num">@text["Est.Email"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var c in Model.Campaigns)
+                            {
+                                <tr>
+                                    <td><span class="label @c.StatusClass">@c.StatusName</span></td>
+                                    <td>@c.Channels</td>
+                                    <td>
+                                        @c.Waves
+                                        <div class="rgw-sub">@text["AnswerWindow", c.OfferMinutes]@(c.RespectQuietHours ? " · " + text["QuietHoursRespected"].Value : "")</div>
+                                        @if (!string.IsNullOrEmpty(c.NextWave))
+                                        {
+                                            <div class="rgw-sub">@text["NextWave", c.NextWave]</div>
+                                        }
+                                    </td>
+                                    <td>@c.Started<div class="rgw-sub">@c.StartedBy</div></td>
+                                    <td>@c.Ended<div class="rgw-sub">@c.EndReason</div></td>
+                                    <td class="callback-num">@c.PushesSent</td>
+                                    <td class="callback-num">@c.SmsSent<div class="rgw-sub">@text["CapValue", c.SmsCap]</div></td>
+                                    <td class="callback-num">@c.VoiceCalls<div class="rgw-sub">@text["CapValue", c.VoiceCap]</div></td>
+                                    <td class="callback-num">@c.EmailsSent</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="ibox" id="callbacks-offers">
+        <div class="ibox-title"><h5>@text["OffersHeader"]</h5></div>
+        <div class="ibox-content">
+            @if (Model.Offers.Count == 0)
+            {
+                <p class="text-muted">@text["NoOffers"]</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-striped rgw-table">
+                        <thead>
+                            <tr>
+                                <th class="callback-num">@text["Col.Order"]</th>
+                                <th>@text["Col.Member"]</th>
+                                <th>@text["Col.Status"]</th>
+                                <th>@text["Col.Channels"]</th>
+                                <th>@text["Col.Sent"]</th>
+                                <th>@text["Col.Expires"]</th>
+                                <th>@text["Col.Answered"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var o in Model.Offers)
+                            {
+                                <tr>
+                                    <td class="callback-num">@o.ListPosition<div class="rgw-sub">@text["WaveNumber", o.Wave]</div></td>
+                                    <td>@o.Member</td>
+                                    <td><span class="label @o.StatusClass">@o.StatusName</span>@if (!string.IsNullOrEmpty(o.SkipReason)) {<div class="rgw-sub">@o.SkipReason</div>}</td>
+                                    <td>@o.Channels</td>
+                                    <td>@o.Sent</td>
+                                    <td>@o.Expires</td>
+                                    <td>@o.Responded<div class="rgw-sub">@o.ResponseChannel</div></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="ibox" id="callbacks-log">
+        <div class="ibox-title">
+            <h5>@text["LogHeader"]</h5>
+            <div class="ibox-tools">
+                <a class="btn btn-default btn-xs" asp-controller="ShiftCallbacks" asp-action="LogCsv" asp-route-area="User" asp-route-id="@Model.Id" id="callbacks-log-csv"><i class="fa fa-download" aria-hidden="true"></i> @text["ExportLog"]</a>
+                @if (Model.CanVerify)
+                {
+                    <form method="post" asp-controller="ShiftCallbacks" asp-action="VerifyChain" asp-route-area="User" asp-route-id="@Model.Id" class="callback-inline-form" id="callbacks-log-verify">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-default btn-xs"><i class="fa fa-shield" aria-hidden="true"></i> @text["VerifyChain"]</button>
+                    </form>
+                }
+            </div>
+        </div>
+        <div class="ibox-content">
+            <p class="text-muted">@text["LogHelp"]</p>
+            @if (Model.ChainBroken)
+            {
+                <div class="alert alert-danger" role="alert" id="callbacks-chain-broken"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> @text["ChainBrokenStatus", Model.ChainSequence]</div>
+            }
+            else if (Model.ChainVerified)
+            {
+                <div class="alert alert-success" role="status" id="callbacks-chain-ok"><i class="fa fa-shield" aria-hidden="true"></i> @text["ChainIntactStatus", Model.ChainSequence, Model.ChainVerifiedOn]</div>
+            }
+            else
+            {
+                <div class="alert alert-info" role="status" id="callbacks-chain-unverified">@text["ChainNotVerified"]</div>
+            }
+            @if (Model.TamperedCount > 0)
+            {
+                <div class="alert alert-danger" role="alert" id="callbacks-tampered"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> @text["TamperedRows", Model.TamperedCount]</div>
+            }
+
+            @if (Model.Log.Count == 0)
+            {
+                <p class="text-muted">@text["NoLog"]</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table rgw-table" id="callbacks-log-table">
+                        <thead>
+                            <tr>
+                                <th class="callback-num">@text["Col.Sequence"]</th>
+                                <th>@text["Col.Time"]</th>
+                                <th>@text["Col.Action"]</th>
+                                <th>@text["Col.Member"]</th>
+                                <th>@text["Col.Channel"]</th>
+                                <th>@text["Col.Wave"]</th>
+                                <th>@text["Col.Reason"]</th>
+                                <th>@text["Col.Actor"]</th>
+                                <th>@text["Col.Hash"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var row in Model.Log)
+                            {
+                                <tr class="@(row.Tampered ? "callback-log-tampered" : "")">
+                                    <td class="callback-num">@row.Sequence</td>
+                                    <td>@row.When</td>
+                                    <td>@row.Action</td>
+                                    <td>@row.Member</td>
+                                    <td>@row.Channel</td>
+                                    <td>@row.Wave</td>
+                                    <td>@row.Reason</td>
+                                    <td>@row.Actor</td>
+                                    <td class="rgw-mono">@row.Hash @if (row.Tampered) { <span class="label label-danger callback-badge">@text["TamperedLabel"]</span> }</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

@@ -451,7 +451,43 @@ ViewChecklistResults = 113,
 		/// default: department and group admins, locked to group (a group admin works only with trades involving a member of their own group);
 		/// offered Department admins, Department and group admins, Select roles; lock to group supported.
 		/// </summary>
-		ManageShiftTradeLedger = 146
+		ManageShiftTradeLedger = 146,
+
+		/// <summary>
+		/// Shifts SM3 rotations and positions (free tier D28, shifts plan SM3): rotation patterns, crew bindings, exceptions, relief (Kelly)
+		/// rules and days, positions and the role coverage hierarchy. No-row default: department admins; offered Department admins, Department
+		/// and group admins, Select roles; lock to group supported (a locked holder manages only shifts with one of their groups; patterns and
+		/// the coverage hierarchy stay department-wide).
+		/// </summary>
+		ManageRotations = 147,
+
+		/// <summary>
+		/// Shifts SM4 labor rules (free safety packs, shifts plan §4.12, §12.4): add, edit, activate and retire labor rule sets and their
+		/// rules, and record or withdraw members' working-time opt-outs. No-row default: department admins; offered Department admins and
+		/// Select roles; no group lock (rule sets are department-wide).
+		/// </summary>
+		ManageLaborRules = 148,
+
+		/// <summary>
+		/// Shifts SM4 labor rules (§12.4): go ahead with an assignment, sign-up or trade a Block rule refuses (with a reason, recorded as a
+		/// LaborRuleOverride). RequireReason findings need only a reason, not this permission. No-row default: department admins; offered
+		/// Department admins, Department and group admins, Select roles; lock to group supported (a locked holder overrides only for members
+		/// of their own group).
+		/// </summary>
+		OverrideLaborRules = 149,
+
+		/// <summary>
+		/// Shifts SM5 open shifts (free, shifts plan §4.10, §12.4): open, cancel and fill vacancies by hand, and start and stop callback
+		/// campaigns. No-row default: department and group admins; offered Department admins, Department and group admins, Select roles;
+		/// lock to group supported (a locked holder works vacancies of their own group only).
+		/// </summary>
+		ManageVacancies = 150,
+
+		/// <summary>
+		/// Shifts SM5 emergency recall (free, §12.4): start and close an emergency recall or a deployment availability poll. No-row default:
+		/// department admins; offered Department admins and Select roles; no group lock.
+		/// </summary>
+		StartRecall = 151
 	}
 
 }

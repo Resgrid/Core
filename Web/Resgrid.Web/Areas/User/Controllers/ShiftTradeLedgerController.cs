@@ -136,15 +136,74 @@ namespace Resgrid.Web.Areas.User.Controllers
 			return FormatDate(local.Date) + " " + local.ToString(department?.Use24HourTime == true ? "HH:mm" : "h:mm tt", CultureInfo.CurrentCulture);
 		}
 
-		internal static bool TryHours(string value, out decimal hours)
+		internal static bool TryHours(string value, out decimal hours) => TryHours(value, CultureInfo.CurrentCulture, out hours);
+
+		/// <summary>
+		/// Hours as typed, with one reading per input: first strictly in <paramref name="culture"/> (its decimal separator, and its group separator
+		/// only between groups of three digits), then, when that culture's decimal separator is not ".", as a plain decimal with a "." point and
+		/// no grouping. Under de-DE "1,5" and "1.5" are 1.5 and "1.500" is 1500 (never 15); under en-US "1,500" is 1500 and "1,5" is rejected.
+		/// </summary>
+		internal static bool TryHours(string value, CultureInfo culture, out decimal hours)
 		{
+			hours = 0m;
 			var v = value?.Trim();
-			if (!string.IsNullOrEmpty(v) && (decimal.TryParse(v, NumberStyles.Number, CultureInfo.CurrentCulture, out hours) ||
-			                                 decimal.TryParse(v, NumberStyles.Number, CultureInfo.InvariantCulture, out hours)))
+			if (string.IsNullOrEmpty(v))
+				return false;
+
+			var format = (culture ?? CultureInfo.InvariantCulture).NumberFormat;
+			if (TryStrictHours(v, format.NumberDecimalSeparator, format.NumberGroupSeparator, format.NegativeSign, out hours))
 				return true;
+			if (format.NumberDecimalSeparator != "." && TryStrictHours(v, ".", null, "-", out hours))
+				return true;
+
 			hours = 0m;
 			return false;
 		}
+
+		private static bool TryStrictHours(string value, string decimalSeparator, string groupSeparator, string negativeSign, out decimal hours)
+		{
+			hours = 0m;
+			var negative = false;
+			if (value.StartsWith("-", StringComparison.Ordinal) || (!string.IsNullOrEmpty(negativeSign) && value.StartsWith(negativeSign, StringComparison.Ordinal)))
+			{
+				negative = true;
+				value = value.Substring(value.StartsWith("-", StringComparison.Ordinal) ? 1 : negativeSign.Length);
+			}
+			else if (value.StartsWith("+", StringComparison.Ordinal))
+			{
+				value = value.Substring(1);
+			}
+
+			// A culture grouping with a (no-break) space also takes a plain space.
+			if (!string.IsNullOrEmpty(groupSeparator) && groupSeparator.Trim().Length == 0)
+			{
+				value = value.Replace(" ", groupSeparator).Replace("\u00A0", groupSeparator).Replace("\u202F", groupSeparator);
+			}
+
+			var point = string.IsNullOrEmpty(decimalSeparator) ? -1 : value.IndexOf(decimalSeparator, StringComparison.Ordinal);
+			var whole = point < 0 ? value : value.Substring(0, point);
+			var fraction = point < 0 ? string.Empty : value.Substring(point + decimalSeparator.Length);
+
+			if (!string.IsNullOrEmpty(groupSeparator) && whole.Contains(groupSeparator))
+			{
+				var groups = whole.Split(new[] { groupSeparator }, StringSplitOptions.None);
+				if (groups[0].Length < 1 || groups[0].Length > 3 || groups.Skip(1).Any(g => g.Length != 3))
+					return false;
+				whole = string.Concat(groups);
+			}
+
+			if ((point >= 0 && fraction.Length == 0) || whole.Length + fraction.Length == 0 || !whole.All(IsAsciiDigit) || !fraction.All(IsAsciiDigit))
+				return false;
+			if (!decimal.TryParse((whole.Length == 0 ? "0" : whole) + (fraction.Length == 0 ? string.Empty : "." + fraction), NumberStyles.AllowDecimalPoint,
+				    CultureInfo.InvariantCulture, out hours))
+				return false;
+
+			if (negative)
+				hours = -hours;
+			return true;
+		}
+
+		private static bool IsAsciiDigit(char c) => c >= '0' && c <= '9';
 
 		private static string Number(decimal? value) => value.HasValue ? value.Value.ToString("0.##", CultureInfo.CurrentCulture) : string.Empty;
 

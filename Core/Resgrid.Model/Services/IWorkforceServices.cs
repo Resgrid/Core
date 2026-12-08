@@ -63,6 +63,12 @@ namespace Resgrid.Model.Services
 		Task<List<EmployeeCompensationProfile>> GetDefaultProfilesAsync(int departmentId);
 		Task<EmployeeCompensationProfile> GetProfileAsync(string profileId, int departmentId);
 		Task<EmployeeCompensationProfile> SaveProfileAsync(EmployeeCompensationProfile profile, string userId, string ipAddress, string userAgent, CancellationToken cancellationToken = default);
+		/// <summary>
+		/// Writes the profile inside the caller's open transaction and adds its audit event to <paramref name="audits"/> instead of publishing it:
+		/// the caller publishes once its own transaction commits, so a change that rolls back is never audited as made. Returns the stored row.
+		/// </summary>
+		Task<EmployeeCompensationProfile> SaveProfileForTransactionAsync(EmployeeCompensationProfile profile, string userId, string ipAddress, string userAgent, ICollection<Resgrid.Model.Events.AuditEvent> audits,
+			CancellationToken cancellationToken = default);
 		Task<EmployeeCompensationProfile> SaveComponentsAsync(string profileId, int departmentId, List<EmployeePayComponent> payComponents, List<EmployeeCostComponent> costComponents, string userId, string ipAddress, string userAgent, CancellationToken cancellationToken = default);
 		/// <summary>Saves the profile and replaces its pay / cost components in one transaction: nothing is written unless both succeed.</summary>
 		Task<EmployeeCompensationProfile> SaveProfileWithComponentsAsync(EmployeeCompensationProfile profile, List<EmployeePayComponent> payComponents, List<EmployeeCostComponent> costComponents, string userId, string ipAddress, string userAgent, CancellationToken cancellationToken = default);

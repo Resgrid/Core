@@ -379,5 +379,22 @@
 		/// unreadable = off. Read through <c>IDepartmentSettingsService.GetShiftStaffingAutomationConfigAsync</c>.
 		/// </summary>
 		ShiftStaffingAutomation = 155,
+
+		/// <summary>
+		/// ProtoBuf <see cref="Resgrid.Model.Roster.ShiftRosterPolicy"/>, Shifts → Roster Settings (shifts plan §4.3, SM1): whether static
+		/// (unit) shift crews count as on duty (D6), the seat qualification mode (Warn by default, D10) and whether day views check
+		/// overlaps. Missing or unreadable = defaults (static crews not on duty, Warn, overlaps checked). Read through
+		/// <c>IDepartmentSettingsService.GetShiftRosterPolicyAsync</c>.
+		/// </summary>
+		ShiftRosterPolicy = 156,
+
+		/// <summary>
+		/// ProtoBuf <see cref="Resgrid.Model.VacancyDeliveryPolicy"/>, Shifts → Callbacks → Delivery (shifts plan §4.10, SM5): default channels,
+		/// whether SMS and voice are allowed, wave size and minutes, offer minutes, quiet hours, per-campaign and monthly SMS/voice caps
+		/// (counts; D2 bills at the existing message rates), automatic vacancies from time off, the analyzer and deployments, and the
+		/// unfilled alert lead. Missing or unreadable = defaults (push only). Read through
+		/// <c>IDepartmentSettingsService.GetVacancyDeliveryPolicyAsync</c>.
+		/// </summary>
+		VacancyDeliveryPolicy = 157,
 	}
 }

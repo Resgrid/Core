@@ -128,6 +128,21 @@ namespace Resgrid.Tests.Localization
 			"Areas/User/TimePay/TimePay",
 			// Shifts SM4 trade ledger (2026-12-07): my ledger, a member's ledger, the department ledger with adjustments and the trade rules.
 			"Areas/User/ShiftTradeLedger/ShiftTradeLedger",
+			// Shifts SM3 rotations (2026-12-07): patterns and presets, a shift's rotation, exceptions, relief days, positions and role coverage.
+			"Areas/User/ShiftRotations/ShiftRotations",
+			// Shifts SM4 availability (2026-12-07): my availability and stand-by, the team view, labor classes, conversion and shift-day segments.
+			"Areas/User/ShiftAvailability/ShiftAvailability",
+			// Shifts SM4 coverage look-ahead (2026-12-07): the shortfalls ahead, the open alerts and the menu link.
+			"Areas/User/ShiftCoverage/ShiftCoverage",
+			// Shifts SM4 labor rules (2026-12-07): the safety packs, rule kinds and limits, rule sets, preview, opt-outs, overrides and the labor rule check.
+			"Areas/User/LaborRules/LaborRules",
+			// Shifts SM5 outreach (2026-12-07): what vacancy offers, recalls and deployment polls say by push, text, voice and email, and the replies.
+			"Areas/User/ShiftOutreach/ShiftOutreach",
+			// Shifts SM5 recall (2026-12-07): the emergency recall and its console, the deployment poll, the member's answer and deployment holds.
+			"Areas/User/ShiftRecall/ShiftRecall",
+			// Shifts SM5 callbacks (2026-12-07): vacancies, the callback preview and start, the offer log and its chain check, fill by hand, my offers,
+			// the delivery settings, metrics, the refusals and the admin notices.
+			"Areas/User/ShiftCallbacks/ShiftCallbacks",
 		};
 
 		private static string LocalizationRoot()
@@ -164,6 +179,10 @@ namespace Resgrid.Tests.Localization
 		/// </summary>
 		private static readonly HashSet<string> KnownIdenticalEverywhere = new HashSet<string>(StringComparer.Ordinal)
 		{
+			// Shifts SM3 rotations (2026-12-07): schedule names written as numbers (24/48) and the "{0}: {1}" shift-and-day heading.
+			"ShiftRotations|Preset.24-48.Name", "ShiftRotations|Preset.24-72.Name", "ShiftRotations|Preset.48-96.Name", "ShiftRotations|DayHeading",
+			// Shifts SM4 availability (2026-12-07): the "{0} – {1}" time range and "{0} ({1})" member-and-group label are format only.
+			"ShiftAvailability|RangeFormat", "ShiftAvailability|SlotFormat",
 			"HomeDashboard|Category.IncidentBackOffice", "HomeDashboard|Dash.DepartmentIdMeta", "HomeDashboard|Dash.Size.l", "HomeDashboard|Dash.Size.m", "HomeDashboard|Dash.Size.s",
 			"HomeDashboard|Dash.Size.xl", "HomeDashboard|Dash.Size.xs", "DashboardWidgets|W.admin.plan.Addon.ADP",
 			"DashboardWidgets|W.admin.plan.Addon.EnhancedAi", "DashboardWidgets|W.admin.plan.Addon.IncidentBackOffice",
@@ -217,6 +236,15 @@ namespace Resgrid.Tests.Localization
 			"TrainingReviews|es|Hours.Value", "TrainingReviews|fr|Hours.Value", "TrainingReviews|it|Hours.Value", "TrainingReviews|fr|Col.Actions",
 			// Shifts SM4 trade ledger (2026-12-07), checked side by side: "Actions" is the same French word (as in Training reviews).
 			"ShiftTradeLedger|fr|Col.Actions",
+			// Shifts SM3 rotations (2026-12-07), checked side by side: the same word in that language (Rotation, Code, Name, Minimum, Position,
+			// Optional; French Rotations, Active, Description, Note; Italian Preset; Swedish "{0}: rotation").
+			"ShiftRotations|de|OpenRotation", "ShiftRotations|de|ShiftRotationButton", "ShiftRotations|de|Col.Code", "ShiftRotations|de|ShiftCodeLabel",
+			"ShiftRotations|de|Col.Name", "ShiftRotations|de|PatternNameLabel", "ShiftRotations|de|Col.Minimum", "ShiftRotations|de|Col.Position",
+			"ShiftRotations|de|Optional", "ShiftRotations|fr|ModuleTitle", "ShiftRotations|fr|MenuLink", "ShiftRotations|fr|Active",
+			"ShiftRotations|fr|OpenRotation", "ShiftRotations|fr|ShiftRotationButton", "ShiftRotations|fr|Col.Code", "ShiftRotations|fr|ShiftCodeLabel",
+			"ShiftRotations|fr|Col.Description", "ShiftRotations|fr|Col.Note", "ShiftRotations|fr|Col.Minimum", "ShiftRotations|it|Col.Preset",
+			"ShiftRotations|pl|Col.Minimum", "ShiftRotations|sv|OpenRotation", "ShiftRotations|sv|ShiftRotationButton", "ShiftRotations|sv|Col.Minimum",
+			"ShiftRotations|sv|Col.Position", "ShiftRotations|sv|ShiftRotationHeading",
 			// Home dashboard (2026-10-31), checked side by side: the same word in that language (Status, Budget, Personnel,
 			// Normal, Chat, Spam, compass letters), the module's own wording (Messages it "Inbox", sv "Poll"), or a proper name
 			// (Cal OES Attachment A). Product names, sizes and format-only strings are in KnownIdenticalEverywhere.
@@ -631,6 +659,12 @@ namespace Resgrid.Tests.Localization
 			"Reviews|es|ReviewerRoles", "Reviews|fr|ColActions", "Reviews|fr|SignatureReference", "Reviews|it|NotifyChecklistFallback",
 			// Shifts SM4 time off (2026-12-06), checked side by side: "{0} KB" is the same file-size abbreviation in German and Greek.
 			"ShiftTimeOff|de|FileSizeKb", "ShiftTimeOff|el|FileSizeKb",
+			// Shifts SM4 availability (2026-12-07), checked side by side: "{0} min" and "{0} h" are the same abbreviations, "No" the same word.
+			"ShiftAvailability|es|MinutesFormat", "ShiftAvailability|fr|MinutesFormat", "ShiftAvailability|it|MinutesFormat",
+			"ShiftAvailability|pl|MinutesFormat", "ShiftAvailability|sv|MinutesFormat", "ShiftAvailability|es|HoursFormat",
+			"ShiftAvailability|fr|HoursFormat", "ShiftAvailability|es|No", "ShiftAvailability|it|No",
+			// Shifts SM5 callbacks (2026-12-07), checked side by side: "Status" is the same column word in German, Polish and Swedish.
+			"ShiftCallbacks|de|Col.Status", "ShiftCallbacks|pl|Col.Status", "ShiftCallbacks|sv|Col.Status",
 		};
 
 		[Test]

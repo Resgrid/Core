@@ -170,4 +170,8 @@
   <data name="Next" xml:space="preserve"><value>Επόμενη</value></data>
   <data name="IntervalUnit" xml:space="preserve"><value>Μονάδα διαστήματος</value></data>
   <data name="ImportPreviewAll" xml:space="preserve"><value>Εμφάνιση των υπόλοιπων {0} έγκυρων γραμμών</value></data>
+  <data name="PresetLegalNotice" xml:space="preserve">
+    <value>Δεν αποτελεί νομική συμβουλή. Τα διαστήματα συντήρησης των προρυθμίσεων είναι προτεινόμενα σημεία εκκίνησης από κοινά πρότυπα και την πρακτική των κατασκευαστών. Οι ισχύοντες κανονισμοί σας, η αρμόδια αρχή, ο ασφαλιστής και οι οδηγίες του κατασκευαστή καθορίζουν τι απαιτείται: επιβεβαιώστε κάθε διάστημα μαζί τους πριν βασιστείτε σε αυτό.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

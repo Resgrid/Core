@@ -1,0 +1,95 @@
+@using System.Globalization
+@using Resgrid.Web.Areas.User.Models.LaborRules
+@model LaborRuleOptOutsView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.LaborRules.LaborRules> text
+@*
+    Working time opt-outs (Shifts SM4): members who signed an opt-out of the 48-hour average week (EU WTD art. 22, UK WTR reg. 5), when,
+    who recorded it, and its withdrawal. Manage Labor Rules (148) only.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["ModuleTitle"];
+    ViewData["LaborRulesTitle"] = text["OptOutsHeading"].Value;
+    ViewData["LaborRulesSection"] = "OptOuts";
+    var today = Model.Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox" id="laborrules-optouts">
+        <div class="ibox-title"><h5>@text["OptOutsHeading"]</h5></div>
+        <div class="ibox-content">
+            <p class="text-muted">@text["OptOutsIntro"]</p>
+            @if (Model.Rows.Count == 0)
+            {
+                <p class="text-muted">@text["NoOptOuts"]</p>
+            }
+            else
+            {
+                <table class="table table-striped">
+                    <thead>
+                        <tr><th>@text["Col.Member"]</th><th>@text["Col.Kind"]</th><th>@text["Col.SignedOn"]</th><th>@text["Col.WithdrawnOn"]</th><th>@text["Col.RecordedBy"]</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model.Rows)
+                        {
+                            <tr>
+                                <td><strong>@row.MemberName</strong></td>
+                                <td>@LaborRuleFormat.KindName(row.OptOut.Kind)</td>
+                                <td>@row.OptOut.SignedOn.ToString("d")</td>
+                                <td>
+                                    @if (row.OptOut.WithdrawnOn.HasValue)
+                                    {
+                                        @row.OptOut.WithdrawnOn.Value.ToString("d")
+                                    }
+                                    else if (row.InForce)
+                                    {
+                                        <span class="label label-primary">@text["InForce"]</span>
+                                    }
+                                </td>
+                                <td>@row.RecordedByName</td>
+                                <td class="text-right">
+                                    @if (!row.OptOut.WithdrawnOn.HasValue)
+                                    {
+                                        <form class="labor-inline-form" method="post" asp-controller="LaborRules" asp-action="WithdrawOptOut" asp-route-area="User">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@row.OptOut.LaborRuleOptOutId" />
+                                            <label class="sr-only" for="withdraw-@row.OptOut.LaborRuleOptOutId">@text["Col.WithdrawnOn"]</label>
+                                            <input type="date" class="form-control input-sm" id="withdraw-@row.OptOut.LaborRuleOptOutId" name="withdrawnOn" value="@today" />
+                                            <button type="submit" class="btn btn-xs btn-warning">@text["Withdraw"]</button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+
+    <div class="ibox" id="laborrules-optout-record">
+        <div class="ibox-title"><h5>@text["RecordOptOut"]</h5></div>
+        <div class="ibox-content">
+            <p class="text-muted">@text["OptOutKindNote"]</p>
+            <form method="post" asp-controller="LaborRules" asp-action="RecordOptOut" asp-route-area="User" class="form-inline">
+                @Html.AntiForgeryToken()
+                <div class="form-group">
+                    <label for="laborrules-optout-member">@text["Col.Member"]</label>
+                    <select class="form-control" id="laborrules-optout-member" name="userId" required="required">
+                        <option value="">@text["Choose"]</option>
+                        @foreach (var member in Model.Members)
+                        {
+                            <option value="@member.Key">@member.Value</option>
+                        }
+                    </select>
+                </div>
+                <div class="form-group m-l-sm">
+                    <label for="laborrules-optout-signed">@text["Col.SignedOn"]</label>
+                    <input type="date" class="form-control" id="laborrules-optout-signed" name="signedOn" value="@today" required="required" />
+                </div>
+                <button type="submit" class="btn btn-primary m-l-sm">@text["RecordButton"]</button>
+            </form>
+        </div>
+    </div>
+</div>

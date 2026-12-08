@@ -729,12 +729,29 @@ namespace Resgrid.Web.Areas.User.Controllers
 		[HttpGet]
 		public async Task<IActionResult> Report(string from = null, string to = null, string groupBy = "member")
 		{
+			return await ReportView(from, to, groupBy, null, null);
+		}
+
+		/// <summary>ADP reveal for the report's pay amounts, which resolve under the reader's grant (as <see cref="MemberRevealed"/>).</summary>
+		[HttpPost, ValidateAntiForgeryToken]
+		public async Task<IActionResult> ReportRevealed(string from = null, string to = null, string groupBy = "member")
+		{
+			var (grant, expires) = PostedGrant();
+			return await ReportView(from, to, groupBy, grant, expires);
+		}
+
+		private async Task<IActionResult> ReportView(string from, string to, string groupBy, string grant, DateTime? expires)
+		{
 			Section("Report", L("LaborCostReport"));
 			var toDate = ParseDate(to) ?? Today;
 			var fromDate = ParseDate(from) ?? new DateTime(toDate.Year, toDate.Month, 1);
 			var group = groupBy is "member" or "group" or "paycode" or "costcenter" ? groupBy : "member";
 			var report = await _pay.GetLaborCostReportAsync(Actor, fromDate, toDate, group);
-			return View(new TimePayReportView { Report = report, From = fromDate, To = toDate, GroupBy = group });
+			var revealed = grant != null && report.CostsIncluded;
+			return View("Report", new TimePayReportView
+			{
+				Report = report, From = fromDate, To = toDate, GroupBy = group, ProtectedGrant = revealed ? grant : null, ProtectedGrantExpiresOnUtc = revealed ? expires : null
+			});
 		}
 	}
 }

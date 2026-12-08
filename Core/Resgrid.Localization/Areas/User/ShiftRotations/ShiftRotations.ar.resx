@@ -1,0 +1,997 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>التناوبات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MenuLink" xml:space="preserve">
+    <value>التناوبات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabOverview" xml:space="preserve">
+    <value>نظرة عامة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabCoverage" xml:space="preserve">
+    <value>تغطية الأدوار</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IndexSubtitle" xml:space="preserve">
+    <value>الأطقم المناوبة والورديات التي يعمل بها كل طاقم والأنماط التي تولّد أيامها.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CrewsHeader" xml:space="preserve">
+    <value>الأطقم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoCrews" xml:space="preserve">
+    <value>لم تُربط أي وردية بطاقم بعد.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnDutyNow" xml:space="preserve">
+    <value>في الخدمة الآن</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorksToday" xml:space="preserve">
+    <value>يعمل اليوم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OffToday" xml:space="preserve">
+    <value>إجازة اليوم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationsHeader" xml:space="preserve">
+    <value>الورديات ذات التناوب</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationsHelp" xml:space="preserve">
+    <value>تتبع كل وردية طاقمًا واحدًا من نمط. تُولَّد أيامها مسبقًا كل ليلة، ولا يُعاد كتابة الأيام الماضية أبدًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoRotations" xml:space="preserve">
+    <value>لا توجد وردية تتبع تناوبًا بعد.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Stopped" xml:space="preserve">
+    <value>متوقف</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Active" xml:space="preserve">
+    <value>نشط</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenRotation" xml:space="preserve">
+    <value>التناوب</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenPositions" xml:space="preserve">
+    <value>المناصب</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetUpRotationLabel" xml:space="preserve">
+    <value>إعداد تناوب لـ</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetUpRotation" xml:space="preserve">
+    <value>إعداد</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PatternsHeader" xml:space="preserve">
+    <value>الأنماط</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewPattern" xml:space="preserve">
+    <value>نمط جديد</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoPatterns" xml:space="preserve">
+    <value>لا توجد أنماط بعد. ابدأ من قالب جاهز أدناه.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PatternGapWarning" xml:space="preserve">
+    <value>في {0} يوم/أيام من الدورة لا يعمل أي طاقم.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>تعديل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>حذف</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>إلغاء</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmDeletePattern" xml:space="preserve">
+    <value>حذف هذا النمط؟</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PresetsHeader" xml:space="preserve">
+    <value>القوالب الجاهزة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PresetsHelp" xml:space="preserve">
+    <value>جداول شائعة للبدء بنمط. يمكنك لاحقًا إعادة تسمية الأطقم وتغيير أي يوم.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UsePreset" xml:space="preserve">
+    <value>استخدام</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Crew" xml:space="preserve">
+    <value>الطاقم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Crews" xml:space="preserve">
+    <value>الأطقم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Shift" xml:space="preserve">
+    <value>الوردية</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Shifts" xml:space="preserve">
+    <value>الورديات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Pattern" xml:space="preserve">
+    <value>النمط</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Now" xml:space="preserve">
+    <value>الآن</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.NextWorkDay" xml:space="preserve">
+    <value>يوم العمل التالي</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Members" xml:space="preserve">
+    <value>الأعضاء</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Code" xml:space="preserve">
+    <value>الرمز</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Anchor" xml:space="preserve">
+    <value>تاريخ الارتكاز</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.GeneratedThrough" xml:space="preserve">
+    <value>تم التوليد حتى</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Name" xml:space="preserve">
+    <value>الاسم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.CycleDays" xml:space="preserve">
+    <value>الدورة (أيام)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Preset" xml:space="preserve">
+    <value>القالب</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Description" xml:space="preserve">
+    <value>الوصف</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Day" xml:space="preserve">
+    <value>اليوم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Kind" xml:space="preserve">
+    <value>النوع</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.MovedTo" xml:space="preserve">
+    <value>نُقل إلى</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Note" xml:space="preserve">
+    <value>ملاحظة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.EveryNth" xml:space="preserve">
+    <value>كل مناوبة رقم N</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.AppliedThrough" xml:space="preserve">
+    <value>طُبّق حتى</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Member" xml:space="preserve">
+    <value>العضو</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Role" xml:space="preserve">
+    <value>الدور</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Group" xml:space="preserve">
+    <value>المجموعة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Unit" xml:space="preserve">
+    <value>الوحدة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Minimum" xml:space="preserve">
+    <value>الحد الأدنى</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Mode" xml:space="preserve">
+    <value>إذا لم يكن مؤهلًا</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Window" xml:space="preserve">
+    <value>ساعات التفعيل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.SortOrder" xml:space="preserve">
+    <value>الترتيب</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Covers" xml:space="preserve">
+    <value>يمكنه شغل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Acting" xml:space="preserve">
+    <value>بالإنابة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.PayCode" xml:space="preserve">
+    <value>رمز الأجر</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Position" xml:space="preserve">
+    <value>المنصب</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Seated" xml:space="preserve">
+    <value>مشغول</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Short" xml:space="preserve">
+    <value>ناقص</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewPatternTitle" xml:space="preserve">
+    <value>نمط تناوب جديد</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditPatternTitle" xml:space="preserve">
+    <value>تعديل نمط التناوب</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PatternSubtitle" xml:space="preserve">
+    <value>دورة من الأيام والأطقم والأيام التي يعمل فيها كل طاقم.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PatternHelp" xml:space="preserve">
+    <value>اكتب سطرًا واحدًا لكل طاقم بنفس ترتيب تسميات الأطقم. كل يوم رمز: W أو D لمناوبة نهارية، N لمناوبة ليلية، وأي رمز قصير تستخدمه، وO أو - للإجازة. افصل الأيام بمسافات أو اكتب حرفًا واحدًا لكل يوم.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PatternBoundWarning" xml:space="preserve">
+    <value>{0} وردية/ورديات تتبع هذا النمط. حفظ شبكة معدّلة يعيد تطبيقها من الغد؛ الأيام التي عُمل بها بالفعل لا تتغير أبدًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PatternNameLabel" xml:space="preserve">
+    <value>الاسم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CycleDaysLabel" xml:space="preserve">
+    <value>طول الدورة (أيام)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CycleDaysHelp" xml:space="preserve">
+    <value>عدد الأيام قبل أن يتكرر النمط (3 لنمط 24/48، و28 لنمط DuPont).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CrewsLabel" xml:space="preserve">
+    <value>تسميات الأطقم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CrewsHelp" xml:space="preserve">
+    <value>مفصولة بفواصل، مثل A,B,C.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GridLabel" xml:space="preserve">
+    <value>الأيام لكل طاقم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GridHelp" xml:space="preserve">
+    <value>سطر واحد لكل طاقم؛ رمز واحد لكل يوم من الدورة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CheckPattern" xml:space="preserve">
+    <value>تحقق</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SavePattern" xml:space="preserve">
+    <value>حفظ النمط</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GridPreviewHeader" xml:space="preserve">
+    <value>دورة واحدة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GapDaysText" xml:space="preserve">
+    <value>لا أحد يعمل في يوم/أيام الدورة {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OverlapDaysText" xml:space="preserve">
+    <value>يعمل طاقمان بالرمز نفسه في يوم/أيام الدورة {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CodesText" xml:space="preserve">
+    <value>رموز العمل: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PatternSaved" xml:space="preserve">
+    <value>تم حفظ النمط {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PatternDeleted" xml:space="preserve">
+    <value>تم حذف النمط.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftRotationTitle" xml:space="preserve">
+    <value>تناوب الوردية</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftRotationHeading" xml:space="preserve">
+    <value>{0}: التناوب</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftRotationSubtitle" xml:space="preserve">
+    <value>الطاقم الذي تتبعه هذه الوردية، واستثناءات الأيام وأيام التعويض.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BindingHeader" xml:space="preserve">
+    <value>الطاقم والنمط</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BindingHelp" xml:space="preserve">
+    <value>تعمل الوردية الأيام التي يعمل فيها طاقمها في النمط، محسوبةً من تاريخ الارتكاز. تُظهر المعاينة ما سيتغير قبل أن تطبّقه.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GeneratedThroughText" xml:space="preserve">
+    <value>تم توليد الأيام حتى {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoPatternsForBinding" xml:space="preserve">
+    <value>أنشئ نمطًا أولًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PatternLabel" xml:space="preserve">
+    <value>النمط</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CrewLabel" xml:space="preserve">
+    <value>الطاقم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CrewHelp" xml:space="preserve">
+    <value>طاقم واحد لكل وردية. أنشئ وردية واحدة لكل طاقم.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftCodeLabel" xml:space="preserve">
+    <value>الرمز</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftCodeHelp" xml:space="preserve">
+    <value>فقط للأنماط ذات رموز النهار والليل (D أو N): الرمز الذي تعمل به هذه الوردية. اتركه فارغًا لكل يوم عمل.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AnchorLabel" xml:space="preserve">
+    <value>تاريخ الارتكاز</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AnchorHelp" xml:space="preserve">
+    <value>تاريخ يمثّل اليوم 1 من الدورة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HorizonLabel" xml:space="preserve">
+    <value>الأيام المسبقة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HorizonHelp" xml:space="preserve">
+    <value>إلى أي مدى تُولَّد أيام الوردية مسبقًا (حتى 800).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemoveOffPatternLabel" xml:space="preserve">
+    <value>إزالة الأيام المستقبلية التي لم يعد النمط يعمل فيها</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemoveOffPatternHelp" xml:space="preserve">
+    <value>تُحفظ الأيام التي سجّل فيها أحد وتُدرج في قائمة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewRotation" xml:space="preserve">
+    <value>معاينة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApplyRotation" xml:space="preserve">
+    <value>تطبيق</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmRemoveRotation" xml:space="preserve">
+    <value>إيقاف توليد الأيام لهذه الوردية؟ تبقى الأيام المولّدة بالفعل.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemoveRotation" xml:space="preserve">
+    <value>إيقاف التناوب</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewHeader" xml:space="preserve">
+    <value>معاينة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewSummary" xml:space="preserve">
+    <value>أُضيف {0} يوم/أيام، وأُزيل {1}، وأُبقي {2} لأن أحدًا سجّل فيها، حتى {3}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewFirstDays" xml:space="preserve">
+    <value>أول الأيام المضافة:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewRemovedDays" xml:space="preserve">
+    <value>الأيام المزالة:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewKeptDays" xml:space="preserve">
+    <value>الأيام المحفوظة (سجّل فيها أحد):</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationApplied" xml:space="preserve">
+    <value>تم تطبيق التناوب: أُضيف {0} يوم/أيام، وأُزيل {1}، وأُبقي {2}، وكُتب {3} يوم/أيام تعويض.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationRemoved" xml:space="preserve">
+    <value>لم تعد الوردية تتبع تناوبًا. تبقى أيامها.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExceptionsHeader" xml:space="preserve">
+    <value>استثناءات الأيام</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExceptionsHelp" xml:space="preserve">
+    <value>تخطَّ يومًا، أو حدّد عطلة (بلا مناوبة)، أو انقل مناوبة إلى تاريخ آخر. من اليوم فصاعدًا فقط.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddException" xml:space="preserve">
+    <value>إضافة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExceptionSaved" xml:space="preserve">
+    <value>تم حفظ الاستثناء وأُعيد تطبيق التناوب.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExceptionDeleted" xml:space="preserve">
+    <value>تمت إزالة الاستثناء وأُعيد تطبيق التناوب.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExceptionKind.Skip" xml:space="preserve">
+    <value>تخطي</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExceptionKind.Holiday" xml:space="preserve">
+    <value>عطلة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExceptionKind.Moved" xml:space="preserve">
+    <value>نقل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefHeader" xml:space="preserve">
+    <value>أيام التعويض (Kelly)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefHelp" xml:space="preserve">
+    <value>يحصل كل عضو في القاعدة على إجازة كل مناوبة رقم N. يأخذ الأعضاء في مجموعات إجازة مختلفة إجازتهم في مناوبات مختلفة، فلا ينقص الطاقم إلا مجموعة واحدة على الأكثر في كل مناوبة. تُحتسب أيام الإجازة الدورية إجازةً في جدول المناوبة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DefaultReliefName" xml:space="preserve">
+    <value>أيام Kelly</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EveryNthLabel" xml:space="preserve">
+    <value>كل مناوبة رقم N</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EveryNthHelp" xml:space="preserve">
+    <value>مثال 7: يحصل العضو على إجازة في مناوبة واحدة من كل سبع.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefGroupsLabel" xml:space="preserve">
+    <value>مجموعات التعويض</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefGroupsHelp" xml:space="preserve">
+    <value>أعطِ كل عضو مجموعة من 1 إلى N؛ اتركها فارغة لاستبعاده. وزّع الطاقم بالتساوي على المجموعات.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefGroupFor" xml:space="preserve">
+    <value>مجموعة التعويض لـ {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefMemberGroup" xml:space="preserve">
+    <value>{0} (المجموعة {1})</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveReliefRule" xml:space="preserve">
+    <value>حفظ قاعدة التعويض</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StopReliefRule" xml:space="preserve">
+    <value>إيقاف</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmDeleteRelief" xml:space="preserve">
+    <value>إيقاف قاعدة التعويض هذه؟ تُلغى أيام التعويض بعد اليوم.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoShiftMembers" xml:space="preserve">
+    <value>أضف أعضاء إلى الوردية قبل تحديد أيام التعويض.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefDaysHeader" xml:space="preserve">
+    <value>أيام التعويض القادمة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cancelled" xml:space="preserve">
+    <value>ملغى</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelReliefDay" xml:space="preserve">
+    <value>إلغاء</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefRuleSaved" xml:space="preserve">
+    <value>تم حفظ قاعدة التعويض وكتابة أيام التعويض.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefRuleDeleted" xml:space="preserve">
+    <value>تم إيقاف قاعدة التعويض.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefDayCancelled" xml:space="preserve">
+    <value>تم إلغاء يوم التعويض. عاد العضو إلى جدول المناوبات.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PositionsTitle" xml:space="preserve">
+    <value>مناصب الوردية</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PositionsHeading" xml:space="preserve">
+    <value>{0}: المناصب</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PositionsSubtitle" xml:space="preserve">
+    <value>المقاعد التي يجب أن يشغلها كل يوم من هذه الوردية.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PositionsHeader" xml:space="preserve">
+    <value>المناصب</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PositionsHelp" xml:space="preserve">
+    <value>المنصب مقعد يُشغل من قائمة المناوبين في اليوم: يجلس أولًا الأعضاء الذين يحملون الدور، ثم الأعضاء الذين يمكن لأدوارهم شغله (تغطية الأدوار). المنصب بلا دور هو حد أدنى من الملاك يشغله أي مناوب.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoPositions" xml:space="preserve">
+    <value>لا توجد مناصب بعد.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Optional" xml:space="preserve">
+    <value>اختياري</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddPositionHeader" xml:space="preserve">
+    <value>إضافة منصب</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditPositionHeader" xml:space="preserve">
+    <value>تعديل المنصب</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PositionRoleHelp" xml:space="preserve">
+    <value>اتركه على أي دور للحد الأدنى من الملاك.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequiredLabel" xml:space="preserve">
+    <value>مطلوب (المقعد الفارغ يُحتسب نقصًا)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ModeHelp" xml:space="preserve">
+    <value>«تحذير» يُجلس عضوًا انتهت صلاحية شهادته للدور ويُشير إلى ذلك؛ «منع» يُبقيه خارج المقعد.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WindowFrom" xml:space="preserve">
+    <value>من</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WindowTo" xml:space="preserve">
+    <value>إلى</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WindowHelp" xml:space="preserve">
+    <value>اتركه فارغًا لليوم كاملًا. تمتد الأوقات عبر منتصف الليل (من 19:00 إلى 07:00).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SavePosition" xml:space="preserve">
+    <value>حفظ المنصب</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmDeletePosition" xml:space="preserve">
+    <value>حذف هذا المنصب؟</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PositionSaved" xml:space="preserve">
+    <value>تم حفظ المنصب {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PositionDeleted" xml:space="preserve">
+    <value>تم حذف المنصب.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UpcomingDaysHeader" xml:space="preserve">
+    <value>المقاعد في الأيام القادمة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AnyGroup" xml:space="preserve">
+    <value>أي مجموعة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AnyRole" xml:space="preserve">
+    <value>أي دور</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoUnit" xml:space="preserve">
+    <value>بلا وحدة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WholeDay" xml:space="preserve">
+    <value>اليوم كاملًا</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Mode.Warn" xml:space="preserve">
+    <value>تحذير</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Mode.Block" xml:space="preserve">
+    <value>منع</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CoverageTitle" xml:space="preserve">
+    <value>تغطية الأدوار</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CoverageSubtitle" xml:space="preserve">
+    <value>أي دور يمكنه شغل مقعد دور آخر.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CoverageHeader" xml:space="preserve">
+    <value>من يمكنه شغل أي مقعد</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CoverageHelp" xml:space="preserve">
+    <value>سلاسل التغطية: العضو الذي يمكنه شغل مقعد ملازم، حيث يمكن للملازم شغل مقعد نقيب، يمكنه شغل مقعد النقيب أيضًا. حدّد رابطًا على أنه بالإنابة لإظهار شارة «بالإنابة» ونقل رمز الأجر الخاص به.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoCoverage" xml:space="preserve">
+    <value>لا توجد تغطية بعد: لا يمكن شغل المنصب إلا للأعضاء الذين يحملون دوره.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CoverageNeedsRoles" xml:space="preserve">
+    <value>أنشئ دورين على الأقل أولًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Acting" xml:space="preserve">
+    <value>بالإنابة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveCoverage" xml:space="preserve">
+    <value>حفظ</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CoverageSaved" xml:space="preserve">
+    <value>تم حفظ التغطية.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CoverageDeleted" xml:space="preserve">
+    <value>تمت إزالة التغطية.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DayTitle" xml:space="preserve">
+    <value>مقاعد يوم الوردية</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DayHeading" xml:space="preserve">
+    <value>{0}: {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DayHeader" xml:space="preserve">
+    <value>المقاعد</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DaySeatsLink" xml:space="preserve">
+    <value>المقاعد</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShortfallText" xml:space="preserve">
+    <value>{0} مقعد/مقاعد مطلوبة فارغة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllSeatsFilled" xml:space="preserve">
+    <value>كل مقعد مطلوب مشغول.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OutsideWindow" xml:space="preserve">
+    <value>خارج ساعاته</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViaRole" xml:space="preserve">
+    <value>بصفة {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QualificationWarning" xml:space="preserve">
+    <value>انتهت صلاحية المؤهل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BlockedText" xml:space="preserve">
+    <value>مُبعد (غير مؤهل): {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftRotationButton" xml:space="preserve">
+    <value>التناوب</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownMember" xml:space="preserve">
+    <value>عضو غير معروف</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownRole" xml:space="preserve">
+    <value>دور غير معروف</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownShift" xml:space="preserve">
+    <value>وردية غير معروفة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.Disabled" xml:space="preserve">
+    <value>التناوبات متوقفة لهذه الإدارة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotAllowed" xml:space="preserve">
+    <value>ليس لديك إذن لتغيير هذا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotFound" xml:space="preserve">
+    <value>هذا العنصر لم يعد موجودًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidName" xml:space="preserve">
+    <value>أدخل اسمًا (حتى 100 حرف).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidGrid" xml:space="preserve">
+    <value>أيام النمط لا تطابق دورته وأطقمه.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.PatternInUse" xml:space="preserve">
+    <value>هناك وردية تتبع هذا النمط. أوقف تناوبها أولًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidCrew" xml:space="preserve">
+    <value>هذا الطاقم غير موجود في النمط.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidCode" xml:space="preserve">
+    <value>هذا الرمز غير مستخدم في النمط.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidAnchor" xml:space="preserve">
+    <value>أدخل تاريخ ارتكاز صالحًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidHorizon" xml:space="preserve">
+    <value>يجب أن تكون الأيام المسبقة بين 1 و800.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidException" xml:space="preserve">
+    <value>أدخل تاريخًا صالحًا (اليوم أو لاحقًا)؛ النقل يحتاج إلى تاريخ الوجهة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidRule" xml:space="preserve">
+    <value>تحقق من القاعدة: اسم، وكل مناوبة رقم N بين 2 و30، واختيارات صالحة للدور والمجموعة والوحدة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidGroups" xml:space="preserve">
+    <value>يجب أن تكون مجموعة التعويض لكل عضو بين 1 وN، ويجب أن يكون عضو واحد على الأقل في القاعدة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotARotationShift" xml:space="preserve">
+    <value>هذه الوردية لا تتبع تناوبًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.AlreadyCancelled" xml:space="preserve">
+    <value>يوم التعويض هذا ملغى بالفعل أو بدأ.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidWindow" xml:space="preserve">
+    <value>أدخل ساعتي التفعيل بصيغة HH:mm، أو اترك كليهما فارغًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GridError.CycleOutOfRange" xml:space="preserve">
+    <value>يجب أن تكون الدورة بين 1 و366 يومًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GridError.NoCrews" xml:space="preserve">
+    <value>أدخل تسمية طاقم واحدة على الأقل.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GridError.DuplicateCrew" xml:space="preserve">
+    <value>يجب أن تكون كل تسمية طاقم مختلفة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GridError.RowCountMismatch" xml:space="preserve">
+    <value>اكتب سطرًا واحدًا من الأيام لكل تسمية طاقم.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GridError.RowLengthMismatch" xml:space="preserve">
+    <value>يجب أن يحتوي كل سطر على رمز لكل يوم من الدورة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GridError.BadToken" xml:space="preserve">
+    <value>رموز الأيام حروف أو أرقام، حتى 4 أحرف.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GridError.NoWorkDays" xml:space="preserve">
+    <value>لا يعمل أي طاقم في أي يوم من الدورة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GridError.TooManyCrews" xml:space="preserve">
+    <value>يمكن أن يحتوي النمط على ما يصل إلى 12 طاقمًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GridError.BadCrewName" xml:space="preserve">
+    <value>تسميات الأطقم حروف وأرقام ومسافات و- أو _، حتى 16 حرفًا، وتبدأ بحرف أو رقم.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.24-48.Name" xml:space="preserve">
+    <value>24/48</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.24-48.Help" xml:space="preserve">
+    <value>ثلاثة أطقم، 24 ساعة عمل و48 إجازة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.24-72.Name" xml:space="preserve">
+    <value>24/72</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.24-72.Help" xml:space="preserve">
+    <value>أربعة أطقم، 24 ساعة عمل و72 إجازة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.48-96.Name" xml:space="preserve">
+    <value>48/96</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.48-96.Help" xml:space="preserve">
+    <value>ثلاثة أطقم، مناوبتان من 24 ساعة وأربعة أيام إجازة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.california.Name" xml:space="preserve">
+    <value>تناوب كاليفورنيا</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.california.Help" xml:space="preserve">
+    <value>ثلاثة أطقم على تسعة أيام: عمل، إجازة، عمل، إجازة، عمل، ثم أربعة أيام إجازة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.kelly.Name" xml:space="preserve">
+    <value>24/48 مع أيام Kelly</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.kelly.Help" xml:space="preserve">
+    <value>24/48 إضافةً إلى يوم تعويض كل مناوبة سابعة لكل عضو (حدّد قاعدة التعويض في الوردية).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.pitman.Name" xml:space="preserve">
+    <value>Pitman 2-2-3 (12 ساعة)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.pitman.Help" xml:space="preserve">
+    <value>أربعة أطقم بمناوبات نهارية (D) وليلية (N) من 12 ساعة على 14 يومًا، جدول شائع في مراكز الاتصال 911.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.dupont.Name" xml:space="preserve">
+    <value>DuPont (12 ساعة)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.dupont.Help" xml:space="preserve">
+    <value>أربعة أطقم على 28 يومًا: ليالٍ ونهارات واستراحة سبعة أيام، شائع لدى فرق الاستجابة للطوارئ الصناعية.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.4on4off.Name" xml:space="preserve">
+    <value>4 عمل، 4 إجازة (12 ساعة)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.4on4off.Help" xml:space="preserve">
+    <value>أربعة أطقم، أربعة أيام أو ليالٍ من 12 ساعة ثم أربعة أيام إجازة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.5-2.Name" xml:space="preserve">
+    <value>5 عمل، 2 إجازة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.5-2.Help" xml:space="preserve">
+    <value>طاقم واحد يعمل في أيام الأسبوع.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

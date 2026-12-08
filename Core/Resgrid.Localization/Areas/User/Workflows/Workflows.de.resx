@@ -1874,4 +1874,56 @@
     <value>Rückzahlung eines Schichttauschs überfällig</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Trigger.RotationDaysGenerated" xml:space="preserve">
+    <value>Rotationstage erzeugt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.RotationPatternChanged" xml:space="preserve">
+    <value>Rotationsmuster geändert</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ShiftUnderstaffed" xml:space="preserve">
+    <value>Schicht unterbesetzt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ShiftCoverageRestored" xml:space="preserve">
+    <value>Schichtbesetzung wiederhergestellt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.AvailabilityChanged" xml:space="preserve">
+    <value>Verfügbarkeit geändert</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.LaborRuleOverridden" xml:space="preserve">
+    <value>Arbeitszeitregel übersteuert</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.LaborRuleSetActivated" xml:space="preserve">
+    <value>Arbeitszeitregelsatz aktiviert</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.VacancyCreated" xml:space="preserve">
+    <value>Offene Schicht angelegt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.VacancyOfferAccepted" xml:space="preserve">
+    <value>Angebot für offene Schicht angenommen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.VacancyFilled" xml:space="preserve">
+    <value>Offene Schicht besetzt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.VacancyUnfilled" xml:space="preserve">
+    <value>Offene Schicht unbesetzt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.RecallStarted" xml:space="preserve">
+    <value>Rückalarmierung gestartet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.RecallClosed" xml:space="preserve">
+    <value>Rückalarmierung beendet</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

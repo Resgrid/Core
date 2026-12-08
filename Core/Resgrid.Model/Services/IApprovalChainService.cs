@@ -58,6 +58,21 @@ namespace Resgrid.Model.Services
 		/// <summary>One request with its steps and what the member may do (null when it does not exist).</summary>
 		Task<ApprovalView> GetViewAsync(int departmentId, int approvalRequestId, string userId, bool isDepartmentAdmin);
 
+		/// <summary>Whether the member may open the request: the admission <see cref="GetViewAsync"/> applies, without building the view (list links).</summary>
+		Task<bool> CanViewAsync(int departmentId, int approvalRequestId, string userId, bool isDepartmentAdmin);
+
+		/// <summary>Whether the request has a step row for every signer of its signature request (a submission that failed part way has not).</summary>
+		Task<bool> HasAllStepsAsync(int departmentId, int approvalRequestId);
+
+		/// <summary>
+		/// Who decided an approved request: the recorded decider, else the signer who signed last (what the completion hook records). Null
+		/// when the request is not approved or nobody signed.
+		/// </summary>
+		Task<string> GetDeciderUserIdAsync(int departmentId, int approvalRequestId);
+
+		/// <summary>The owning module applied an approved request later (its own retry): AppliedOn is set and an earlier ApplyError cleared, once.</summary>
+		Task<bool> MarkAppliedAsync(int departmentId, int approvalRequestId, CancellationToken cancellationToken = default);
+
 		/// <summary>A subject's approval state (the module page's panel and the approvals tab).</summary>
 		Task<ApprovalSubjectStatus> GetSubjectStatusAsync(int departmentId, SignatureSubjectKinds kind, string subjectId, string userId, bool isDepartmentAdmin);
 

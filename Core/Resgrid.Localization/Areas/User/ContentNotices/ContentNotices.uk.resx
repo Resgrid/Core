@@ -662,4 +662,36 @@
     <value>Вашу затверджену відпустку {0} скасовано. {1}</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="ShiftCoverage.Digest.Title" xml:space="preserve">
+    <value>Найближчі нестачі персоналу: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftCoverage.Digest.TitleOne" xml:space="preserve">
+    <value>Нестача персоналу: {0} {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftCoverage.Digest.Line" xml:space="preserve">
+    <value>{0}, {1}: {2}, бракує {3} з {4}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftCoverage.Digest.More" xml:space="preserve">
+    <value>і ще {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftCoverage.Digest.Footer" xml:space="preserve">
+    <value>Перегляньте прогноз укомплектування: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftCoverage.Need.Position" xml:space="preserve">
+    <value>посада {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftCoverage.Need.Complement" xml:space="preserve">
+    <value>мінімальний склад {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftCoverage.Need.InGroup" xml:space="preserve">
+    <value>{0} у {1}</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

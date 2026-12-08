@@ -792,18 +792,18 @@ namespace Resgrid.Services
 
 			var member = await _departmentsService.GetDepartmentMemberAsync(userId, departmentId, false);
 
-			if (member == null || member.IsDeleted)
+			// SF-12: deleted and disabled members supervise nothing.
+			if (member == null || member.IsDeleted || member.IsDisabled == true)
 				return scope;
 
 			var permission = await _permissionsService.GetPermissionByDepartmentTypeAsync(departmentId, PermissionTypes.CreateShift);
 
 			if (permission != null)
 			{
+				// D21 (SF-12): "Everyone" lets members create sign-up shifts only. Supervisor and trade-approver scope comes from roles and
+				// group admin below, never from this setting.
 				if (permission.Action == (int)PermissionActions.Everyone)
-				{
-					scope.AllGroups = true;
-					return scope;
-				}
+					scope.CanCreateSignupShifts = true;
 
 				if ((permission.Action == (int)PermissionActions.DepartmentAdminsAndSelectRoles ||
 				     permission.Action == (int)PermissionActions.DepartmentAndGroupAdminsAndSelectRoles) &&

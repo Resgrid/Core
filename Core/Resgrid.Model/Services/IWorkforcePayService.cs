@@ -87,5 +87,8 @@ namespace Resgrid.Model.Services
 		/// <summary>The sweep (worker 103 phase): refreshes open cards of the current and previous period, posts monthly and annual grants and
 		/// year-end expiry, and flags punches left open. Idempotent.</summary>
 		Task<WorkforcePaySweepResult> SweepAsync(int departmentId, DateTime utcNow, CancellationToken cancellationToken = default);
+		/// <summary>Brings a timecard's Business Ops hours copy to the card as it now stands (the domain event outbox runs it after a lock or reopen
+		/// commits, and retries it). No gate: the outbox is the only caller. Throws when the copy could not be written, so the outbox retries.</summary>
+		Task SyncBusinessOpsCopyAsync(int departmentId, string timecardId, string actorUserId = null);
 	}
 }

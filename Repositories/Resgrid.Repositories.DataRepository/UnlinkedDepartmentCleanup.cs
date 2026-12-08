@@ -55,7 +55,12 @@ namespace Resgrid.Repositories.DataRepository
 			"PublicConditionChanges", "PublicConditionNotices", "PublicConditionLocations", "PublicConditionBoards", "MarineConditionSources",
 			"PeopleCountReadings", "PeopleCountHours", "PeopleCountAreas", "ShiftDutyStaffingChanges",
 			"TimeOffSlotClaims", "TimeOffRequestFiles", "TimeOffDecisions", "TimeOffRequests", "TimeOffBlackouts", "TimeOffPolicies", "TimeOffTypes",
-			"ShiftTradeLedgerEntries", "ShiftTradePolicies"
+			"ShiftTradeLedgerEntries", "ShiftTradePolicies",
+			"ShiftReliefDays", "ReliefRuleMembers", "ReliefRules", "ShiftDayExceptions", "ShiftRotations", "RotationPatterns", "ShiftPositions", "PersonnelRoleCoverages",
+			"MemberAvailabilities", "MemberLaborClasses", "ShiftSegmentAdjustments", "LaborRuleOptOuts", "LaborRuleOverrides", "LaborRules", "LaborRuleSets",
+			"ShiftCoverageAlerts",
+			"VacancyOfferChainCheckpoints", "VacancyOfferEvents", "VacancyOffers", "VacancyCampaigns", "StaffingVacancies",
+			"RecallResponses", "Recalls", "ShiftDeploymentHolds"
 		};
 
 		public static async Task DeleteWithinTransactionAsync(DbConnection connection, DbTransaction transaction, int departmentId, DatabaseTypes type, CancellationToken ct = default)
@@ -144,6 +149,18 @@ namespace Resgrid.Repositories.DataRepository
 			await Delete("TimeOffSlotClaims", "TimeOffRequestFiles", "TimeOffDecisions", "TimeOffRequests", "TimeOffBlackouts", "TimeOffPolicies", "TimeOffTypes");
 			// Shifts SM4 trade ledger (M0444): the append-only ledger and the trade rules; no foreign keys.
 			await Delete("ShiftTradeLedgerEntries", "ShiftTradePolicies");
+			// Shifts SM3 rotations (M0447): relief ledger and member groups before their rules, exceptions and bindings before the patterns;
+			// positions and the role coverage hierarchy (M0448). No foreign keys. The off-duty relief periods go with MemberLeavePeriods.
+			await Delete("ShiftReliefDays", "ReliefRuleMembers", "ReliefRules", "ShiftDayExceptions", "ShiftRotations", "RotationPatterns", "ShiftPositions",
+				"PersonnelRoleCoverages");
+			// Shifts SM4 availability, labor classes and segment adjustments (M0449), labor rules with overrides and opt-outs (M0450) and
+			// coverage alerts (M0451). No foreign keys.
+			await Delete("MemberAvailabilities", "MemberLaborClasses", "ShiftSegmentAdjustments", "LaborRuleOptOuts", "LaborRuleOverrides", "LaborRules",
+				"LaborRuleSets", "ShiftCoverageAlerts");
+			// Shifts SM5 vacancies, campaigns, offers and the chained offer log (M0452; cleared only with the department, §12.3 rule 6), and
+			// recalls, their responses and deployment holds (M0453; the holds' off-duty periods go with MemberLeavePeriods). No foreign keys.
+			await Delete("VacancyOfferChainCheckpoints", "VacancyOfferEvents", "VacancyOffers", "VacancyCampaigns", "StaffingVacancies",
+				"RecallResponses", "Recalls", "ShiftDeploymentHolds");
 
 			// Intake channels and their message audit, voice intake sessions, AI destination advice and review requests, dedicated
 			// numbers and their billing accounts (M0323); no foreign keys. The department deletion flow reads the numbers still held at the

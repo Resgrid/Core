@@ -1,0 +1,217 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>Besetzungsvorschau</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MenuLink" xml:space="preserve">
+    <value>Besetzungsvorschau</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabLookAhead" xml:space="preserve">
+    <value>Vorschau</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabAlerts" xml:space="preserve">
+    <value>Offene Warnungen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Intro" xml:space="preserve">
+    <value>Fehlbesetzungen in Schichten, die noch nicht begonnen haben: die erforderlichen Rollen jeder Gruppe, erforderliche Funktionen und Mindestbesetzungen. Die Dienstplaner werden über jede neue Lücke einmal informiert.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AlertsIntro" xml:space="preserve">
+    <value>Lücken, die die stündliche Analyse für die kommenden Tage erfasst hat. Eine Warnung schließt sich von selbst, sobald der Bedarf gedeckt ist.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DaysLabel" xml:space="preserve">
+    <value>Tage voraus</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupLabel" xml:space="preserve">
+    <value>Gruppe</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllGroups" xml:space="preserve">
+    <value>Alle Gruppen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Show" xml:space="preserve">
+    <value>Anzeigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoNeeds" xml:space="preserve">
+    <value>Keine Fehlbesetzungen in den kommenden Schichten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Summary" xml:space="preserve">
+    <value>{0} fehlen an {1} Schichttagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Shift" xml:space="preserve">
+    <value>Schicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Starts" xml:space="preserve">
+    <value>Beginn</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Group" xml:space="preserve">
+    <value>Gruppe</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Need" xml:space="preserve">
+    <value>Bedarf</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Required" xml:space="preserve">
+    <value>Erforderlich</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Filled" xml:space="preserve">
+    <value>Besetzt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Short" xml:space="preserve">
+    <value>Fehlend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Available" xml:space="preserve">
+    <value>Verfügbar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Alert" xml:space="preserve">
+    <value>Warnung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Day" xml:space="preserve">
+    <value>Tag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.FirstSeen" xml:space="preserve">
+    <value>Zuerst erkannt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.LastSeen" xml:space="preserve">
+    <value>Zuletzt erkannt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Notified" xml:space="preserve">
+    <value>Benachrichtigt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AvailableHint" xml:space="preserve">
+    <value>Mitglieder, die angegeben haben, die ganze Schicht arbeiten zu können, und nicht eingeteilt sind</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.GroupRole" xml:space="preserve">
+    <value>Rolle</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Position" xml:space="preserve">
+    <value>Funktion</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Complement" xml:space="preserve">
+    <value>Mindestbesetzung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenDay" xml:space="preserve">
+    <value>Tag öffnen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenSeats" xml:space="preserve">
+    <value>Plätze</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AlertSince" xml:space="preserve">
+    <value>Seit {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotNotified" xml:space="preserve">
+    <value>Noch nicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoAlerts" xml:space="preserve">
+    <value>Keine offenen Warnungen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownShift" xml:space="preserve">
+    <value>Schicht Nr. {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownGroup" xml:space="preserve">
+    <value>Gruppe Nr. {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownRole" xml:space="preserve">
+    <value>Rolle Nr. {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownPosition" xml:space="preserve">
+    <value>Funktion Nr. {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoGroup" xml:space="preserve">
+    <value>Ganze Schicht</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

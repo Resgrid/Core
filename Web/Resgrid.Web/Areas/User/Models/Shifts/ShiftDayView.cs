@@ -99,6 +99,15 @@ namespace Resgrid.Web.Areas.User.Models.Shifts
 		/// <summary>On approved time off or other leave for the day (D45): badged "Off", never the type (D14).</summary>
 		public bool OnLeave { get; set; }
 
+		/// <summary>The member is hidden in the department (SF-02): kept for coverage, badged for supervisors.</summary>
+		public bool IsHiddenMember { get; set; }
+
+		/// <summary>
+		/// SM1 roster checks, already worded: certification gaps for roles the slot needs (SF-21) and overlaps with another shift, a deployment,
+		/// a calendar item or a class (SF-22). Warn only; shown to supervisors and to the member.
+		/// </summary>
+		public List<string> Warnings { get; set; } = new List<string>();
+
 		public int? ShiftSignupId { get; set; }
 		public bool IsYou { get; set; }
 

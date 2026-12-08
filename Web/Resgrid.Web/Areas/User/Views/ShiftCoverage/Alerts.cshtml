@@ -1,0 +1,76 @@
+﻿@using Resgrid.Web.Areas.User.Models.ShiftCoverage
+@model CoverageAlertsView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftCoverage.ShiftCoverage> text
+@*
+    Shifts → Coverage look-ahead → Open alerts (SM4): the gaps the hourly analyzer (worker 105) recorded on the coming days, with when each
+    was first and last seen and when the schedulers were told. An alert closes by itself once its need is filled.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["ModuleTitle"];
+    ViewData["CoverageSection"] = "Alerts";
+    ViewData["CoverageSubtitle"] = text["AlertsIntro"].Value;
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox" id="coverage-alerts">
+        <div class="ibox-content">
+            @if (Model.Alerts.Count == 0)
+            {
+                <div class="alert alert-success" id="coverage-alerts-none"><i class="fa fa-check" aria-hidden="true"></i> @text["NoAlerts"]</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>@text["Col.Day"]</th>
+                                <th>@text["Col.Shift"]</th>
+                                <th>@text["Col.Starts"]</th>
+                                <th>@text["Col.Group"]</th>
+                                <th>@text["Col.Need"]</th>
+                                <th class="coverage-num">@text["Col.Required"]</th>
+                                <th class="coverage-num">@text["Col.Filled"]</th>
+                                <th class="coverage-num">@text["Col.Short"]</th>
+                                <th>@text["Col.FirstSeen"]</th>
+                                <th>@text["Col.LastSeen"]</th>
+                                <th>@text["Col.Notified"]</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var row in Model.Alerts)
+                            {
+                                <tr>
+                                    <td>@row.DayText</td>
+                                    <td>@row.ShiftName</td>
+                                    <td>@row.Starts</td>
+                                    <td>@row.GroupName</td>
+                                    <td><span class="label coverage-kind">@row.KindText</span> @row.NeedName</td>
+                                    <td class="coverage-num">@row.Required</td>
+                                    <td class="coverage-num">@row.Filled</td>
+                                    <td class="coverage-num"><span class="coverage-short">@row.Shortfall</span></td>
+                                    <td>@row.FirstSeen</td>
+                                    <td>@row.LastSeen</td>
+                                    <td>@(row.Notified ?? text["NotNotified"].Value)</td>
+                                    <td>
+                                        @if (row.IsSeat && Model.RotationsOn)
+                                        {
+                                            <a class="btn btn-xs btn-default" asp-controller="ShiftRotations" asp-action="Day" asp-route-id="@row.ShiftDayId" asp-route-area="User">@text["OpenSeats"]</a>
+                                        }
+                                        else
+                                        {
+                                            <a class="btn btn-xs btn-default" asp-controller="Shifts" asp-action="ViewShift" asp-route-shiftDayId="@row.ShiftDayId" asp-route-area="User">@text["OpenDay"]</a>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

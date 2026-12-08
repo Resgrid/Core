@@ -1,0 +1,114 @@
+﻿@using Resgrid.Web.Areas.User.Models.ShiftAvailability
+@model SegmentsView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftAvailability.ShiftAvailability> text
+@*
+    Shifts → a shift day → Segments (SM4, SF-35): a member working part of the day (partial), staying past its end (holdover) or relieving
+    early before its start (early relief). Staffing, coverage and dispatch read the adjusted roster. Who may adjust: the shift's managers.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["SegmentsTitle"];
+    ViewData["AvailabilityTitle"] = text["SegmentsTitle"].Value;
+    ViewData["AvailabilitySubtitle"] = string.Format(text["SegmentsSubtitle"].Value, Model.ShiftName, Model.Day);
+    ViewData["AvailabilitySection"] = "Segments";
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox" id="availability-segment-day">
+        <div class="ibox-content">
+            <p>@string.Format(text["DayRunsFormat"].Value, Model.DayStarts, Model.DayEnds)</p>
+            <p class="text-muted">@text["SegmentsHelp"]</p>
+            <a class="btn btn-default btn-sm" asp-controller="Shifts" asp-action="ViewShift" asp-route-area="User" asp-route-shiftDayId="@Model.ShiftDayId">@text["BackToShiftDay"]</a>
+        </div>
+    </div>
+
+    <div class="ibox" id="availability-segments">
+        <div class="ibox-title"><h5>@text["SegmentsHeader"]</h5></div>
+        <div class="ibox-content">
+            @if (Model.Rows.Count == 0)
+            {
+                <p class="text-muted">@text["NoSegments"]</p>
+            }
+            else
+            {
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>@text["Col.Member"]</th>
+                            <th>@text["Col.Segment"]</th>
+                            <th>@text["Col.Group"]</th>
+                            <th>@text["Col.From"]</th>
+                            <th>@text["Col.To"]</th>
+                            <th class="availability-num">@text["Col.Length"]</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model.Rows)
+                        {
+                            <tr>
+                                <td>@row.MemberName</td>
+                                <td>@row.KindName</td>
+                                <td>@row.GroupName</td>
+                                <td>@row.From</td>
+                                <td>@row.To</td>
+                                <td class="availability-num">@row.Length</td>
+                                <td class="text-right">
+                                    @if (row.CanDelete)
+                                    {
+                                        <form asp-controller="ShiftAvailability" asp-action="DeleteSegment" asp-route-area="User" method="post" class="availability-inline-form">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@row.Id" />
+                                            <input type="hidden" name="shiftDayId" value="@Model.ShiftDayId" />
+                                            <button type="submit" class="btn btn-xs btn-danger">@text["Delete"]</button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+
+    @if (Model.CanAdjust && Model.Slots.Count > 0)
+    {
+        <div class="ibox" id="availability-segment-form">
+            <div class="ibox-title"><h5>@text["AddSegmentHeader"]</h5></div>
+            <div class="ibox-content">
+                @await Html.PartialAsync("_Errors", Model.Errors)
+                <form asp-controller="ShiftAvailability" asp-action="SaveSegment" asp-route-area="User" method="post" class="availability-form">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="ShiftDayId" value="@Model.ShiftDayId" />
+                    <div class="form-group">
+                        <label for="segment-slot">@text["SlotLabel"]</label>
+                        <select class="form-control" id="segment-slot" name="Slot">
+                            @foreach (var s in Model.Slots) { <option value="@s.Value" selected="@s.Selected">@s.Text</option> }
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="segment-kind">@text["SegmentKindLabel"]</label>
+                        <select class="form-control" id="segment-kind" name="Kind">
+                            @foreach (var k in Model.Kinds) { <option value="@k.Value" selected="@k.Selected">@k.Text</option> }
+                        </select>
+                        <span class="help-block">@string.Format(text["SegmentKindHelp"].Value, ShiftSegmentAdjustment.MaxExtensionMinutes / 60)</span>
+                    </div>
+                    <div class="form-inline">
+                        <label for="segment-start">@text["StartsOnLabel"]</label>
+                        <input type="datetime-local" class="form-control" id="segment-start" name="StartsOn" value="@Model.Input.StartsOn" />
+                        <label for="segment-end">@text["EndsOnLabel"]</label>
+                        <input type="datetime-local" class="form-control" id="segment-end" name="EndsOn" value="@Model.Input.EndsOn" />
+                    </div>
+                    <span class="help-block">@text["SegmentTimesHelp"]</span>
+                    <button type="submit" class="btn btn-primary">@text["SaveSegment"]</button>
+                </form>
+            </div>
+        </div>
+    }
+    else if (Model.Errors.Count > 0)
+    {
+        @await Html.PartialAsync("_Errors", Model.Errors)
+    }
+</div>

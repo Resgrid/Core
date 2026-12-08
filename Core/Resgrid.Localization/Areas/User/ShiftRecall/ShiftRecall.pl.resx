@@ -1,0 +1,693 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>Wezwanie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MenuLink" xml:space="preserve">
+    <value>Wezwanie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IndexSubtitle" xml:space="preserve">
+    <value>Wezwania alarmowe i ankiety oddelegowania oraz te, które czekają na Twoją odpowiedź.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabRecalls" xml:space="preserve">
+    <value>Wezwania</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabStart" xml:space="preserve">
+    <value>Rozpocznij wezwanie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabPoll" xml:space="preserve">
+    <value>Ankieta oddelegowania</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabHolds" xml:space="preserve">
+    <value>Blokady oddelegowania</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyRecallsHeader" xml:space="preserve">
+    <value>Czeka na Twoją odpowiedź</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoMyRecalls" xml:space="preserve">
+    <value>Żadne wezwanie nie czeka na Twoją odpowiedź.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenHeader" xml:space="preserve">
+    <value>Otwarte wezwania</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoOpenRecalls" xml:space="preserve">
+    <value>Brak otwartych wezwań.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecentHeader" xml:space="preserve">
+    <value>Zamknięte w ciągu ostatnich 30 dni</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoRecentRecalls" xml:space="preserve">
+    <value>W ciągu ostatnich 30 dni nie zamknięto żadnego wezwania.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Started" xml:space="preserve">
+    <value>Rozpoczęto</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Kind" xml:space="preserve">
+    <value>Rodzaj</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Message" xml:space="preserve">
+    <value>Wiadomość</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.ReportTo" xml:space="preserve">
+    <value>Zgłosić się do</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Closes" xml:space="preserve">
+    <value>Zamknięcie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Recipients" xml:space="preserve">
+    <value>Wysłano do</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Member" xml:space="preserve">
+    <value>Członek</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Answer" xml:space="preserve">
+    <value>Odpowiedź</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Eta" xml:space="preserve">
+    <value>Przyjazd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Answered" xml:space="preserve">
+    <value>Odpowiedziano</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Delivery" xml:space="preserve">
+    <value>Dostarczono przez</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Deployment" xml:space="preserve">
+    <value>Oddelegowanie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Window" xml:space="preserve">
+    <value>Zablokowany od – do</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Status" xml:space="preserve">
+    <value>Stan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Vacancies" xml:space="preserve">
+    <value>Wakaty zastępcze</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenConsole" xml:space="preserve">
+    <value>Otwórz konsolę</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Respond" xml:space="preserve">
+    <value>Odpowiedz</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Emergency" xml:space="preserve">
+    <value>Wezwanie alarmowe</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.DeploymentPoll" xml:space="preserve">
+    <value>Ankieta dostępności do oddelegowania</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Status.Open" xml:space="preserve">
+    <value>Otwarte</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Status.Closed" xml:space="preserve">
+    <value>Zamknięte</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Answer.Pending" xml:space="preserve">
+    <value>Oczekuje</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Answer.Coming" xml:space="preserve">
+    <value>Przybędę</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Answer.Available" xml:space="preserve">
+    <value>Dostępny</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Answer.Cant" xml:space="preserve">
+    <value>Nie mogę przybyć</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Answer.NoAnswer" xml:space="preserve">
+    <value>Brak odpowiedzi</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Answer.Bounced" xml:space="preserve">
+    <value>Nie dotarło</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Channel.Push" xml:space="preserve">
+    <value>Powiadomienie push</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Channel.Sms" xml:space="preserve">
+    <value>Wiadomość tekstowa (SMS)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Channel.Voice" xml:space="preserve">
+    <value>Połączenie głosowe</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Channel.Email" xml:space="preserve">
+    <value>Poczta e-mail</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Via.Web" xml:space="preserve">
+    <value>Strona internetowa</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Via.Omni" xml:space="preserve">
+    <value>Aplikacja Resgrid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Via.Api" xml:space="preserve">
+    <value>API (integracja)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownMember" xml:space="preserve">
+    <value>Nieznany członek</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WholeDepartment" xml:space="preserve">
+    <value>Cały oddział</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClosesNever" xml:space="preserve">
+    <value>Otwarte do zamknięcia</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hours" xml:space="preserve">
+    <value>{0} godz.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Minutes" xml:space="preserve">
+    <value>{0} minut</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PollStarted" xml:space="preserve">
+    <value>Ankietę wysłano do {0} członków.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecallStarted" xml:space="preserve">
+    <value>Wezwanie wysłano do {0} członków.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecallStartedSending" xml:space="preserve">
+    <value>Wezwanie rozpoczęte: wysłano dotąd {0} z {1}; reszta jest w drodze.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncludesOnDuty" xml:space="preserve">
+    <value>w tym członkowie na służbie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartedBy" xml:space="preserve">
+    <value>Rozpoczęte {0} przez {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClosesAt" xml:space="preserve">
+    <value>Zamknięcie {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClosedAt" xml:space="preserve">
+    <value>Zamknięte {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChannelsUsed" xml:space="preserve">
+    <value>Przez {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShortOf" xml:space="preserve">
+    <value>Brakuje {0} do wymaganej liczby</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TargetMet" xml:space="preserve">
+    <value>Osiągnięto wymaganą liczbę</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LastUpdated" xml:space="preserve">
+    <value>Zaktualizowano {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EtaMinutes" xml:space="preserve">
+    <value>za {0} min</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Sending" xml:space="preserve">
+    <value>Wysyłanie…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecallClosedMessage" xml:space="preserve">
+    <value>Wezwanie zostało zamknięte.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AnswerRecorded" xml:space="preserve">
+    <value>Twoja odpowiedź została zapisana.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecallIsClosed" xml:space="preserve">
+    <value>To wezwanie jest zamknięte; odpowiedzi nie są już przyjmowane.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeletedDeployment" xml:space="preserve">
+    <value>Usunięte oddelegowanie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenEnded" xml:space="preserve">
+    <value>do zwolnienia</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Released" xml:space="preserve">
+    <value>Zwolniony {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Held" xml:space="preserve">
+    <value>Zablokowany</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VacancyStatus.Open" xml:space="preserve">
+    <value>Otwarty</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VacancyStatus.Offering" xml:space="preserve">
+    <value>Oferowany</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VacancyStatus.Filled" xml:space="preserve">
+    <value>Obsadzony</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VacancyStatus.Cancelled" xml:space="preserve">
+    <value>Anulowany</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VacancyStatus.Expired" xml:space="preserve">
+    <value>Wygasły</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.Disabled" xml:space="preserve">
+    <value>Wezwania nie są włączone dla tego oddziału.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotAllowed" xml:space="preserve">
+    <value>Nie masz uprawnień do rozpoczęcia wezwania.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotFound" xml:space="preserve">
+    <value>Nie znaleziono tego wezwania.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidMessage" xml:space="preserve">
+    <value>Wpisz wiadomość o długości do 250 znaków.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidReportTo" xml:space="preserve">
+    <value>Pole „Zgłosić się do” może mieć najwyżej 200 znaków.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidGroup" xml:space="preserve">
+    <value>Wybierz grupę z tego oddziału.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidRoles" xml:space="preserve">
+    <value>Wybierz role z tego oddziału (najwyżej 50).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidNeeded" xml:space="preserve">
+    <value>Wymagana liczba musi mieścić się w zakresie od 1 do 10 000.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidCloses" xml:space="preserve">
+    <value>Wybierz, kiedy zamknąć odpowiedzi (najwyżej 7 dni).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NoRecipients" xml:space="preserve">
+    <value>Żaden członek nie pasuje do wybranej grupy, ról i służby.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.DeploymentNotFound" xml:space="preserve">
+    <value>Wybierz oddelegowanie z tego oddziału.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.DeploymentClosed" xml:space="preserve">
+    <value>To oddelegowanie jest zakończone lub anulowane.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.AlreadyClosed" xml:space="preserve">
+    <value>To wezwanie jest już zamknięte.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidEta" xml:space="preserve">
+    <value>Podaj czas przyjazdu od 0 do 720 minut.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartTitle" xml:space="preserve">
+    <value>Rozpocznij wezwanie alarmowe</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartHelp" xml:space="preserve">
+    <value>Wzywa teraz członków po służbie z powrotem. Odpowiadają „Przybędę” z czasem przyjazdu lub „Nie mogę przybyć”.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MessageLabel" xml:space="preserve">
+    <value>Wiadomość</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MessageHelp" xml:space="preserve">
+    <value>To, co czytają członkowie, jak rodzaj zdarzenia. Najwyżej 250 znaków.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportToLabel" xml:space="preserve">
+    <value>Zgłosić się do</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportToHelp" xml:space="preserve">
+    <value>Strażnica lub miejsce zbiórki. Opcjonalnie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupLabel" xml:space="preserve">
+    <value>Grupa</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RolesLabel" xml:space="preserve">
+    <value>Role</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RolesHelp" xml:space="preserve">
+    <value>Opcjonalnie. Członkowie z dowolną z wybranych ról.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NeededLabel" xml:space="preserve">
+    <value>Wymagana liczba</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NeededHelp" xml:space="preserve">
+    <value>Opcjonalnie. Konsola pokazuje, ilu jeszcze brakuje.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChannelsLabel" xml:space="preserve">
+    <value>Wyślij przez</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChannelNotAllowed" xml:space="preserve">
+    <value>(niedozwolone przez zasady dostarczania)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncludeOnDutyLabel" xml:space="preserve">
+    <value>Zapytaj także członków, którzy są teraz na służbie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncludeOnDutyPollLabel" xml:space="preserve">
+    <value>Zapytaj również członków obecnie na służbie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ClosesInLabel" xml:space="preserve">
+    <value>Odpowiedzi zamykane po</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewButton" xml:space="preserve">
+    <value>Policz odbiorców</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PreviewResult" xml:space="preserve">
+    <value>Zapytanych zostałoby {0} członków.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartButton" xml:space="preserve">
+    <value>Rozpocznij wezwanie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartConfirm" xml:space="preserve">
+    <value>Wysłać teraz to wezwanie alarmowe?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EmergencyCostNote" xml:space="preserve">
+    <value>Wezwanie alarmowe służy ratowaniu życia: pomija godziny ciszy i limity wysyłki, więc limit miesięczny nigdy go nie blokuje. Jego wiadomości tekstowe i połączenia głosowe nadal wliczają się do zużycia w tym miesiącu.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MonthlyUse" xml:space="preserve">
+    <value>W tym miesiącu: wykorzystano {0} wiadomości tekstowych i {1} połączeń głosowych.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuietNowNote" xml:space="preserve">
+    <value>Trwają godziny ciszy: ta ankieta zostanie wysłana bez wiadomości tekstowych i połączeń głosowych.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PollTitle" xml:space="preserve">
+    <value>Ankieta dostępności do oddelegowania</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PollHelp" xml:space="preserve">
+    <value>Pyta członków, czy są dostępni do oddelegowania. Odpowiadają „Dostępny” lub „Nie mogę przybyć”.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeploymentLabel" xml:space="preserve">
+    <value>Oddelegowanie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoOpenDeployments" xml:space="preserve">
+    <value>Brak aktywnego oddelegowania, dla którego można przeprowadzić ankietę.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PollMessageHelp" xml:space="preserve">
+    <value>Opcjonalnie. Jeśli puste, członkowie zobaczą nazwę oddelegowania.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartPollButton" xml:space="preserve">
+    <value>Wyślij ankietę</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Anuluj</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConsoleTitle" xml:space="preserve">
+    <value>Konsola wezwania</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tile.Needed" xml:space="preserve">
+    <value>Potrzebni</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tile.Coming" xml:space="preserve">
+    <value>Przybędą</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tile.Available" xml:space="preserve">
+    <value>Dostępni</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tile.Cant" xml:space="preserve">
+    <value>Nie mogą</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tile.Pending" xml:space="preserve">
+    <value>Oczekują</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tile.NoAnswer" xml:space="preserve">
+    <value>Brak odpowiedzi</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotReached" xml:space="preserve">
+    <value>Nie udało się dotrzeć do {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Unsent" xml:space="preserve">
+    <value>{0} jest jeszcze wysyłanych.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StandDownLabel" xml:space="preserve">
+    <value>Wyślij odwołanie do członków, którzy przybywają</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CloseButton" xml:space="preserve">
+    <value>Zamknij wezwanie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CloseConfirm" xml:space="preserve">
+    <value>Zamknąć to wezwanie? Członkowie nie będą mogli już odpowiedzieć.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AutoRefresh" xml:space="preserve">
+    <value>odświeża się co 10 sekund</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddToDeployment" xml:space="preserve">
+    <value>Otwórz skład oddelegowania</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnDeployment" xml:space="preserve">
+    <value>W oddelegowaniu</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AvailableHeader" xml:space="preserve">
+    <value>Dostępni członkowie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoneAvailable" xml:space="preserve">
+    <value>Żaden członek nie odpowiedział jeszcze, że jest dostępny.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ResponsesHeader" xml:space="preserve">
+    <value>Odpowiedzi</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RespondTitle" xml:space="preserve">
+    <value>Twoja odpowiedź</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="YourAnswer" xml:space="preserve">
+    <value>Twoja odpowiedź:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ComingButton" xml:space="preserve">
+    <value>Przybędę</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AvailableButton" xml:space="preserve">
+    <value>Dostępny</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CantButton" xml:space="preserve">
+    <value>Nie mogę przybyć</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EtaLabel" xml:space="preserve">
+    <value>Przyjazd (minuty)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EtaHelp" xml:space="preserve">
+    <value>Opcjonalnie: minuty do Twojego przyjazdu (0–720).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChangeAnswerHelp" xml:space="preserve">
+    <value>Możesz zmienić odpowiedź, dopóki wezwanie jest otwarte.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HoldsTitle" xml:space="preserve">
+    <value>Blokady oddelegowania</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HoldsHelp" xml:space="preserve">
+    <value>Członkowie, których oddelegowanie wyłącza z macierzystego grafiku, oraz wakaty otwarte na ich miejsca. Synchronizowane co 15 minut.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoHolds" xml:space="preserve">
+    <value>Żaden członek nie jest zablokowany przez oddelegowanie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShowReleased" xml:space="preserve">
+    <value>Pokaż zwolnionych</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HideReleased" xml:space="preserve">
+    <value>Ukryj zwolnionych</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoVacancies" xml:space="preserve">
+    <value>Brak</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BackfillOffNote" xml:space="preserve">
+    <value>Uzupełnianie jest wyłączone w polityce dostarczania: członkowie na wyjeździe nie są zdejmowani z macierzystych grafików i nie otwiera się wakatów na ich miejsca.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Notice.StandDown.Title" xml:space="preserve">
+    <value>Odwołanie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Notice.StandDown.Message" xml:space="preserve">
+    <value>Wezwanie alarmowe zostało zamknięte. Odwołanie: nie jesteś już potrzebny.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Notice.PollClosed.Title" xml:space="preserve">
+    <value>Ankieta oddelegowania zamknięta</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Notice.PollClosed.Message" xml:space="preserve">
+    <value>Ankieta dostępności do oddelegowania została zamknięta. Dziękujemy za odpowiedź.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

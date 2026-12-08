@@ -20,6 +20,7 @@ const root = path.resolve(__dirname, '../../..');
         await page.evaluate(() => {
             window.requests = [];
             window.fetch = (url, options) => new Promise(resolve => window.requests.push({ url, values: Array.from(options.body.entries()), resolve }));
+            window.draftSaved = 0; document.getElementById('record-edit-form').addEventListener('adp:draft-saved', () => window.draftSaved++);
         });
         await page.addScriptTag({ path: path.join(root, 'Web/Resgrid.Web/wwwroot/lib/quill/dist/quill.min.js') });
         await page.addScriptTag({ path: path.join(root, 'Web/Resgrid.Web/wwwroot/js/record-authoring.js') });
@@ -42,6 +43,7 @@ const root = path.resolve(__dirname, '../../..');
         assert.equal(await page.evaluate(() => requests.length), 1, 'Only one save may be in flight');
         await page.evaluate(() => requests[0].resolve({ ok: true, status: 200, json: async () => ({ rowVersion: 5 }) }));
         assert.equal(await page.locator('[name=RowVersion]').inputValue(), '5');
+        assert.equal(await page.evaluate(() => draftSaved), 0, 'The ADP module is told the draft is saved only when no later edit is pending');
         await page.clock.fastForward(2100);
         assert.equal(await page.evaluate(() => requests.length), 2);
         const second = Object.fromEntries(await page.evaluate(() => requests[1].values));

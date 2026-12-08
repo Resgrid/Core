@@ -1194,4 +1194,128 @@
     <value>Έχετε εγκεκριμένη άδεια αυτή την ημέρα βάρδιας.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="RosterUnavailable" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η φόρτωση του προγράμματος βαρδιών. Δοκιμάστε ξανά σε λίγο.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownRole" xml:space="preserve">
+    <value>Άγνωστος ρόλος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterCertificationGapFormat" xml:space="preserve">
+    <value>Λείπει ή έληξε πιστοποίηση για {0}: {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterConflictShiftFormat" xml:space="preserve">
+    <value>Επίσης σε {0} από {1} έως {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterConflictDeploymentFormat" xml:space="preserve">
+    <value>Σε αποστολή {0} από {1} έως {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterConflictCalendarFormat" xml:space="preserve">
+    <value>Ημερολόγιο: {0} από {1} έως {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterConflictTrainingFormat" xml:space="preserve">
+    <value>Μάθημα: {0} από {1} έως {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HiddenMemberBadge" xml:space="preserve">
+    <value>Κρυφό</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HiddenMemberBadgeTitle" xml:space="preserve">
+    <value>Αυτό το μέλος είναι κρυμμένο από τις λίστες προσωπικού. Εξακολουθεί να μετρά ως σε υπηρεσία.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftLengthLabel" xml:space="preserve">
+    <value>Διάρκεια (ώρες)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftLengthHelp" xml:space="preserve">
+    <value>Πόσο διαρκεί κάθε ημέρα αυτής της βάρδιας, έως 336 ώρες. Αφήστε κενό για να χρησιμοποιηθεί η ώρα λήξης· αν η ώρα λήξης είναι ίδια με την ώρα έναρξης, η ημέρα διαρκεί 24 ώρες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApplyTimesToPastDaysLabel" xml:space="preserve">
+    <value>Μετακίνηση και των ημερών που έχουν ήδη ξεκινήσει</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApplyTimesToPastDaysHelp" xml:space="preserve">
+    <value>Ανενεργό: οι ημέρες που έχουν ξεκινήσει κρατούν τις ώρες τους, ώστε τα προηγούμενα προγράμματα και οι ώρες να μένουν ως είχαν. Ενεργό: όλες οι ημέρες αυτής της βάρδιας μεταφέρονται στις νέες ώρες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftTimeStartInvalid" xml:space="preserve">
+    <value>Εισαγάγετε έγκυρη ώρα έναρξης.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftTimeEndInvalid" xml:space="preserve">
+    <value>Εισαγάγετε έγκυρη ώρα λήξης.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftTimeLengthOutOfRange" xml:space="preserve">
+    <value>Η διάρκεια της βάρδιας πρέπει να είναι μεγαλύτερη από 0 και έως 336 ώρες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterSettingsTitle" xml:space="preserve">
+    <value>Ρυθμίσεις προγράμματος βαρδιών</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterSettingsHelp" xml:space="preserve">
+    <value>Αυτές οι ρυθμίσεις αλλάζουν ποιος μετρά ως σε υπηρεσία και τι ελέγχουν οι προβολές ημερών βάρδιας. Ισχύουν για κάθε βάρδια του τμήματος.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterStaticCrewsLabel" xml:space="preserve">
+    <value>Μέτρηση των πληρωμάτων σταθερών βαρδιών (μονάδων) ως σε υπηρεσία</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterStaticCrewsHelp" xml:space="preserve">
+    <value>Ενεργό (προεπιλογή): τα μέλη μιας σταθερής βάρδιας μονάδας μετρούν ως σε υπηρεσία για την κινητοποίηση βάσει βάρδιας, την πλησιέστερη μονάδα και τις λίστες υπηρεσίας. Ανενεργό: τα σταθερά πληρώματα εμφανίζονται μόνο στις δικές τους σελίδες. Η αυτόματη διαθεσιμότητα από βάρδιες ακολουθεί τις ημέρες βάρδιας σε κάθε περίπτωση.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterQualificationLabel" xml:space="preserve">
+    <value>Έλεγχοι πιστοποιήσεων</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterQualificationHelp" xml:space="preserve">
+    <value>Ελέγχει κάθε μέλος έναντι των πιστοποιήσεων που απαιτούνται για τους ρόλους που καλύπτει σε μια ημέρα βάρδιας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterQualificationWarn" xml:space="preserve">
+    <value>Προειδοποίηση στην ημέρα βάρδιας (προεπιλογή)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterQualificationOff" xml:space="preserve">
+    <value>Ανενεργό</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterQualificationBlock" xml:space="preserve">
+    <value>Αποκλεισμός (κρατά τα μη πιστοποιημένα μέλη εκτός θέσεων)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterHideConflictsLabel" xml:space="preserve">
+    <value>Χωρίς έλεγχο για επικαλυπτόμενες αναθέσεις</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterHideConflictsHelp" xml:space="preserve">
+    <value>Όταν αυτό είναι ανενεργό, οι προβολές ημερών βάρδιας προειδοποιούν όταν ένα μέλος βρίσκεται ταυτόχρονα σε άλλη βάρδια, σε αποστολή, σε στοιχείο ημερολογίου ή σε μάθημα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterSettingsSaved" xml:space="preserve">
+    <value>Οι ρυθμίσεις προγράμματος βαρδιών αποθηκεύτηκαν.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterSettingsQualificationInvalid" xml:space="preserve">
+    <value>Επιλέξτε μια επιλογή ελέγχου πιστοποιήσεων.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftCreateSignupOnly" xml:space="preserve">
+    <value>Μπορείτε να δημιουργήσετε μόνο βάρδιες με εγγραφή. Ζητήστε από έναν διαχειριστή του τμήματος να δημιουργήσει τις ανατεθειμένες βάρδιες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignupShiftsOnlyHelp" xml:space="preserve">
+    <value>Το τμήμα σας επιτρέπει σε κάθε μέλος να δημιουργεί βάρδιες με εγγραφή. Οι ανατεθειμένες βάρδιες, καθώς και η έγκριση ή η στελέχωση βαρδιών, απαιτούν επόπτη βάρδιας.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

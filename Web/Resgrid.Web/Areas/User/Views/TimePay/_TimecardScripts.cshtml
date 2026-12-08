@@ -22,11 +22,12 @@
     }
     @if (Model.ProtectedGrant != null)
     {
-        @* TimecardRevealed rendered the notes and amounts in plain text: when the grant expires (or is concealed) the page is replaced by
-           the withheld GET so they leave the DOM. *@
+        @* TimecardRevealed rendered the notes and amounts in plain text: when the grant expires (or is concealed) the page content leaves
+           the DOM (held in the reveal module's memory only). An entry being typed stays behind a re-verify prompt and comes back with the
+           next grant; otherwise the page is replaced by the withheld GET. *@
         <script type="text/javascript">
             window.resgridAdpPageConcealed = function () {
-                window.location.replace(@Html.ScriptJson(Url.Action("Timecard", "TimePay", new { area = "User", id = Model.Detail.Timecard.Id, edit = string.IsNullOrEmpty(Model.EntryForm?.Id) ? null : Model.EntryForm.Id })));
+                resgridAdpReveal.concealServerContent({ hold: document.querySelector('.wrapper-content'), withheldUrl: @Html.ScriptJson(Url.Action("Timecard", "TimePay", new { area = "User", id = Model.Detail.Timecard.Id, edit = string.IsNullOrEmpty(Model.EntryForm?.Id) ? null : Model.EntryForm.Id })) });
             };
         </script>
     }

@@ -99,8 +99,9 @@ namespace Resgrid.Web.Areas.User.Models.Subscription
 			{
 				// A pack add-on (protocols-training-knowledge-plan §17.4): 25-member packs, graduated, monthly only, no trial; sold only
 				// with a paid base plan (the card rule below; §25.4a item 9). Its prices are the Billing API's (the card reads its status).
+				// The copy never implies bundled course content: departments build their own courses or import ones they already have.
 				Type = PlanAddonTypes.Lms, Key = "Lms", Icon = "fa-graduation-cap", Slug = "lms", FeatureFlag = FeatureFlagKeys.TrainingLms,
-				Period = AddonBillingPeriod.Monthly, FeatureCount = 5, IsPackAddon = true, PackSizeSource = () => LmsAddonConfig.PackSize
+				Period = AddonBillingPeriod.Monthly, FeatureCount = 6, IsPackAddon = true, PackSizeSource = () => LmsAddonConfig.PackSize
 			},
 			new AddonDefinition
 			{

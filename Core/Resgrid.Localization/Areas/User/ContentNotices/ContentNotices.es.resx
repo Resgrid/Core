@@ -662,4 +662,36 @@
     <value>Se canceló su tiempo libre aprobado {0}. {1}</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="ShiftCoverage.Digest.Title" xml:space="preserve">
+    <value>Faltas de personal próximas: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftCoverage.Digest.TitleOne" xml:space="preserve">
+    <value>Falta de personal: {0} el {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftCoverage.Digest.Line" xml:space="preserve">
+    <value>{0}, {1}: {2}, faltan {3} de {4}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftCoverage.Digest.More" xml:space="preserve">
+    <value>y {0} más</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftCoverage.Digest.Footer" xml:space="preserve">
+    <value>Revise la previsión de cobertura: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftCoverage.Need.Position" xml:space="preserve">
+    <value>puesto {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftCoverage.Need.Complement" xml:space="preserve">
+    <value>dotación mínima {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftCoverage.Need.InGroup" xml:space="preserve">
+    <value>{0} en {1}</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

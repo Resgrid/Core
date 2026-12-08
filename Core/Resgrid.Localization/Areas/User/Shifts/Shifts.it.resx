@@ -1121,4 +1121,128 @@
     <value>Hai un'assenza approvata in questo giorno di turno.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="RosterUnavailable" xml:space="preserve">
+    <value>Impossibile caricare il ruolino dei turni. Riprova tra un momento.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownRole" xml:space="preserve">
+    <value>Ruolo sconosciuto</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterCertificationGapFormat" xml:space="preserve">
+    <value>Certificazione mancante o scaduta per {0}: {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterConflictShiftFormat" xml:space="preserve">
+    <value>Anche in {0} dalle {1} alle {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterConflictDeploymentFormat" xml:space="preserve">
+    <value>Impiegato in {0} dalle {1} alle {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterConflictCalendarFormat" xml:space="preserve">
+    <value>Calendario: {0} dalle {1} alle {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterConflictTrainingFormat" xml:space="preserve">
+    <value>Corso: {0} dalle {1} alle {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HiddenMemberBadge" xml:space="preserve">
+    <value>Nascosto</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HiddenMemberBadgeTitle" xml:space="preserve">
+    <value>Questo membro è nascosto negli elenchi del personale. Conta comunque come in servizio.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftLengthLabel" xml:space="preserve">
+    <value>Durata (ore)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftLengthHelp" xml:space="preserve">
+    <value>Quanto dura ogni giorno di questo turno, fino a 336 ore. Lascia vuoto per usare l'ora di fine; se l'ora di fine coincide con quella di inizio, il giorno dura 24 ore.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApplyTimesToPastDaysLabel" xml:space="preserve">
+    <value>Sposta anche i giorni già iniziati</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApplyTimesToPastDaysHelp" xml:space="preserve">
+    <value>Disattivato: i giorni già iniziati mantengono i loro orari, così ruolini e ore passati restano invariati. Attivato: tutti i giorni di questo turno passano ai nuovi orari.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftTimeStartInvalid" xml:space="preserve">
+    <value>Inserisci un'ora di inizio valida.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftTimeEndInvalid" xml:space="preserve">
+    <value>Inserisci un'ora di fine valida.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftTimeLengthOutOfRange" xml:space="preserve">
+    <value>La durata del turno deve essere maggiore di 0 e al massimo di 336 ore.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterSettingsTitle" xml:space="preserve">
+    <value>Impostazioni del ruolino dei turni</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterSettingsHelp" xml:space="preserve">
+    <value>Queste impostazioni cambiano chi conta come in servizio e cosa controllano le viste dei giorni di turno. Valgono per tutti i turni del dipartimento.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterStaticCrewsLabel" xml:space="preserve">
+    <value>Conta gli equipaggi dei turni fissi (mezzi) come in servizio</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterStaticCrewsHelp" xml:space="preserve">
+    <value>Attivo (predefinito): i membri di un turno fisso di unità contano come in servizio per l'allertamento a turni, l'unità più vicina e gli elenchi di servizio. Disattivo: gli equipaggi fissi compaiono solo nelle proprie pagine. La disponibilità automatica dai turni segue comunque i giorni di turno.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterQualificationLabel" xml:space="preserve">
+    <value>Controllo delle certificazioni</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterQualificationHelp" xml:space="preserve">
+    <value>Confronta ogni membro con le certificazioni richieste per i ruoli che ricopre in un giorno di turno.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterQualificationWarn" xml:space="preserve">
+    <value>Avvisa nel giorno di turno (predefinito)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterQualificationOff" xml:space="preserve">
+    <value>Disattivato</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterQualificationBlock" xml:space="preserve">
+    <value>Blocca (esclude dalle posizioni i membri non qualificati)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterHideConflictsLabel" xml:space="preserve">
+    <value>Non controllare le assegnazioni sovrapposte</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterHideConflictsHelp" xml:space="preserve">
+    <value>Se disattivato, le viste dei giorni di turno avvisano quando un membro è anche in un altro turno, impiegato, in un elemento del calendario o in un corso nello stesso momento.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterSettingsSaved" xml:space="preserve">
+    <value>Impostazioni del ruolino dei turni salvate.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterSettingsQualificationInvalid" xml:space="preserve">
+    <value>Scegli un'opzione di controllo delle certificazioni.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftCreateSignupOnly" xml:space="preserve">
+    <value>Puoi creare solo turni con iscrizione. Chiedi a un amministratore del dipartimento di creare i turni assegnati.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignupShiftsOnlyHelp" xml:space="preserve">
+    <value>Il tuo dipartimento consente a ogni membro di creare turni con iscrizione. I turni assegnati, e l'approvazione o la copertura dei turni, richiedono un supervisore di turno.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

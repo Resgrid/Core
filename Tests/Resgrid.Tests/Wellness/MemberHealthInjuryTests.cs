@@ -20,6 +20,7 @@ namespace Resgrid.Tests.Wellness
 {
 	/// <summary>Injury → return to duty, the operational / protected split for supervisors, and medical clearance.</summary>
 	[TestFixture]
+	[Resgrid.Tests.Helpers.BroadcastEnabled]
 	public class InjuryAndDutyStatusTests
 	{
 		private static readonly DateTime Today = DateTime.UtcNow.Date;
@@ -283,6 +284,7 @@ namespace Resgrid.Tests.Wellness
 
 	/// <summary>Retention, legal hold, worker 91's WL1 steps, settings, ADP catalog 38 and the exclusion guards.</summary>
 	[TestFixture]
+	[Resgrid.Tests.Helpers.BroadcastEnabled]
 	public class MemberHealthRetentionAndWorkerTests
 	{
 		[Test]

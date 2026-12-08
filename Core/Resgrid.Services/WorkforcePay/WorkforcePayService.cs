@@ -50,17 +50,20 @@ namespace Resgrid.Services
 		private readonly Lazy<ITimeOffService> _timeOff;
 		private readonly Lazy<IWorkforceService> _workforce;
 		private readonly Lazy<IBusinessOperationsAccessService> _businessOps;
+		/// <summary>Compensation profile rows, for their effective dates only (rates are resolved through <see cref="ICompensationCostService"/>).</summary>
+		private readonly IEmployeeCompensationProfileRepository _profileRows;
+		private readonly IDomainEventOutboxService _outbox;
 		private readonly TimeProvider _clock;
 
 		public WorkforcePayService(IWorkforceRowRepository rows, IWorkforceProAccessService workforcePro, IFeatureToggleService flags, IPermissionsService permissions,
 			IDepartmentsService departments, IDepartmentGroupsService groups, IPersonnelRolesService roles, IUserProfileService profiles, IShiftStaffingService staffing,
 			ICompensationCostService compensation, IUnitOfWork uow, IAuditLogsRepository audit, IEventAggregator events, Lazy<IProtectedReadService> read,
 			Lazy<IProtectedWriteService> write, Lazy<ITimeOffService> timeOff, Lazy<IWorkforceService> workforce, Lazy<IBusinessOperationsAccessService> businessOps,
-			TimeProvider clock = null)
+			IEmployeeCompensationProfileRepository profileRows, IDomainEventOutboxService outbox, TimeProvider clock = null)
 		{
 			_rows = rows; _workforcePro = workforcePro; _flags = flags; _permissions = permissions; _departments = departments; _groups = groups; _roles = roles;
 			_profiles = profiles; _staffing = staffing; _compensation = compensation; _uow = uow; _audit = audit; _events = events; _read = read; _write = write;
-			_timeOff = timeOff; _workforce = workforce; _businessOps = businessOps;
+			_timeOff = timeOff; _workforce = workforce; _businessOps = businessOps; _profileRows = profileRows; _outbox = outbox;
 			_clock = clock ?? TimeProvider.System;
 		}
 
@@ -430,7 +433,8 @@ namespace Resgrid.Services
 
 		/// <summary>The member's rule set: their own, else the highest-priority set for one of their roles, else the default set. With
 		/// <paramref name="asOf"/>, a set whose EffectiveFrom is later is not in force yet and takes no part in the precedence (when no set is in
-		/// force on that date, every active set stays eligible, so an older card is still priced rather than left without rules).</summary>
+		/// force on that date, every active set stays eligible, so an older card is still priced rather than left without rules). A default saved
+		/// for a later date leaves the default in force flagged until then, so of the defaults in force the newest EffectiveFrom is the default.</summary>
 		private static WorkforcePayRuleSet RuleSetFor(Setup setup, WorkforcePayMember payMember, IReadOnlyCollection<int> roleIds, DateTime? asOf = null)
 		{
 			var active = setup.RuleSets.Where(r => !r.IsArchived).ToList();
@@ -445,7 +449,8 @@ namespace Resgrid.Services
 				if (own != null) return own;
 			}
 			var byRole = active.Where(r => AccrualCalculator.RoleIds(r.RoleIdsCsv).Any(id => roleIds?.Contains(id) == true)).OrderBy(r => r.Priority).ThenBy(r => r.Name).FirstOrDefault();
-			return byRole ?? active.OrderByDescending(r => r.IsDefault).ThenBy(r => r.Priority).ThenBy(r => r.CreatedOn).FirstOrDefault();
+			return byRole ?? active.OrderByDescending(r => r.IsDefault).ThenByDescending(r => r.IsDefault ? r.EffectiveFrom.Date : DateTime.MinValue)
+				.ThenBy(r => r.Priority).ThenBy(r => r.CreatedOn).FirstOrDefault();
 		}
 
 		private static WorkforcePayCalendar CalendarFor(Setup setup, WorkforcePayRuleSet ruleSet) =>
@@ -576,12 +581,13 @@ namespace Resgrid.Services
 		}
 
 		/// <summary>Moves the default flag off every other row, in the caller's transaction (the same lock as the row that took it): a row that
-		/// changed under us is a conflict, never a silent second default.</summary>
-		private async Task ClearOtherDefaultsAsync<T>(Ctx ctx, string keepId) where T : WorkforceRow
+		/// changed under us is a conflict, never a silent second default. <paramref name="alsoKeep"/> keeps more rows' flags (rule set defaults
+		/// that take over on another date: the default timeline).</summary>
+		private async Task ClearOtherDefaultsAsync<T>(Ctx ctx, string keepId, IReadOnlyCollection<string> alsoKeep = null) where T : WorkforceRow
 		{
 			foreach (var row in await _rows.ListAsync<T>(ctx.DepartmentId, new { IsDefault = true }))
 			{
-				if (Same(row.Id, keepId)) continue;
+				if (Same(row.Id, keepId) || (alsoKeep != null && alsoKeep.Any(id => Same(row.Id, id)))) continue;
 				var revision = RevisionOf(row);
 				switch (row) { case WorkforcePayCalendar c: c.IsDefault = false; break; case WorkforcePayRuleSet r: r.IsDefault = false; break; }
 				Stamp(row, ctx.UserId, revision);
@@ -618,7 +624,21 @@ namespace Resgrid.Services
 				r.DoubleTimePayCodeId = string.IsNullOrWhiteSpace(i.DoubleTimePayCodeId) ? null : i.DoubleTimePayCodeId;
 				var after = (r.RulesJson, r.WorkPeriodDays, r.WorkPeriodAnchor.Date, r.RegularPayCodeId, r.OvertimePayCodeId, r.DoubleTimePayCodeId, r.TimeClockMode).ToString();
 				r.Version = r.Version <= 0 ? 1 : priced != after ? r.Version + 1 : r.Version;
-			}, afterSave: row => row.IsDefault ? ClearOtherDefaultsAsync<WorkforcePayRuleSet>(ctx, row.Id) : Task.CompletedTask);
+			}, afterSave: row => row.IsDefault ? ClearOtherRuleSetDefaultsAsync(ctx, row) : Task.CompletedTask);
+		}
+
+		/// <summary>
+		/// A default rule set takes over on its EffectiveFrom (RuleSetFor picks the newest default in force on a date), so the defaults form a
+		/// timeline: each governs from its date until the next one takes over. Saving a default therefore replaces only a default that takes
+		/// over on the same date. An earlier default keeps its flag (it still governs the dates before the saved one, so a rebuild of an older
+		/// card is priced by the set that was the default then, not by whichever set has the best priority), and a default scheduled for a later
+		/// date keeps its flag too (re-saving today's default never cancels it).
+		/// </summary>
+		private async Task ClearOtherRuleSetDefaultsAsync(Ctx ctx, WorkforcePayRuleSet saved)
+		{
+			var others = (await _rows.ListAsync<WorkforcePayRuleSet>(ctx.DepartmentId, new { IsDefault = true })).Where(r => !Same(r.Id, saved.Id) && !r.IsArchived).ToList();
+			var keep = others.Where(r => r.EffectiveFrom.Date != saved.EffectiveFrom.Date).Select(r => r.Id).ToList();
+			await ClearOtherDefaultsAsync<WorkforcePayRuleSet>(ctx, saved.Id, keep);
 		}
 
 		public async Task<WorkforceAccrualBank> SaveAccrualBankAsync(WorkforcePayActor actor, WorkforceAccrualBank bank)
@@ -688,6 +708,13 @@ namespace Resgrid.Services
 		}
 
 		/// <summary>The standard pay codes a quick start creates (system keys keep them findable; departments rename and recode freely).</summary>
+		/// <summary>
+		/// Whether the department's own code can stand in for a standard quick start code on a rule set: paid, the same category, the same basis.
+		/// A hand-made "REG" that is unpaid or flat per unit would otherwise become the rule set's regular code and price regular hours at nothing.
+		/// </summary>
+		public static bool QuickStartCodeFits(WorkforcePayCode code, WorkforcePayCode standard) =>
+			code != null && standard != null && code.IsPaid && code.Category == standard.Category && code.Basis == standard.Basis;
+
 		private static IEnumerable<WorkforcePayCode> StandardCodes() => new[]
 		{
 			new WorkforcePayCode { SystemKey = "regular", Code = "REG", Name = "Regular", Category = (int)PayCodeCategories.Regular, Multiplier = 1m, CostingPayCode = (int)PayCodes.Regular, CountsAsHoursWorked = true, IsPaid = true, SortOrder = 10 },
@@ -724,11 +751,18 @@ namespace Resgrid.Services
 					codes.Add(code);
 				}
 				// The code a rule set uses: the one with the system key, else the department's own active code that made the seed skip (a REG
-				// entered by hand before the quick start has no system key).
+				// entered by hand before the quick start has no system key). Only a code that pays like the standard one (paid, same category,
+				// hourly) is taken: the first that fits of the system-key matches, then of the code matches. Only when there are candidates and none
+				// fits (an unpaid or flat REG would price every regular hour at nothing) does the quick start stop with an error the administrator
+				// can act on.
 				string CodeId(string key)
 				{
 					var standard = standardCodes.First(c => c.SystemKey == key);
-					return (codes.FirstOrDefault(c => Same(c.SystemKey, key) && !c.IsArchived) ?? codes.FirstOrDefault(c => Same(c.Code, standard.Code) && !c.IsArchived))?.Id;
+					var candidates = codes.Where(c => Same(c.SystemKey, key) && !c.IsArchived).Concat(codes.Where(c => Same(c.Code, standard.Code) && !c.IsArchived)).ToList();
+					if (candidates.Count == 0) return null;
+					var found = candidates.FirstOrDefault(c => QuickStartCodeFits(c, standard));
+					if (found == null) throw Fail(409, "QuickStartPayCodeIncompatible");
+					return found.Id;
 				}
 
 				string compBankId = null;
@@ -831,7 +865,8 @@ namespace Resgrid.Services
 			var withheld = pay == null ? new HashSet<WorkforcePayMember>() : await RevealAsync(ctx.Actor, new[] { pay });
 			var roleIds = ((await _roles.GetRolesForUserAsync(userId, ctx.DepartmentId)) ?? new List<PersonnelRole>()).Select(r => r.PersonnelRoleId).ToArray();
 			// The member's own rate row under the reader's grant (never the workload lane: this is a person reading pay).
-			var own = (await _compensation.GetMemberProfilesAsync(ctx.DepartmentId, userId)).FirstOrDefault(p => p.Covers(Now.Date)) ?? (await _compensation.GetMemberProfilesAsync(ctx.DepartmentId, userId)).FirstOrDefault();
+			var profiles = await _compensation.GetMemberProfilesAsync(ctx.DepartmentId, userId) ?? new List<EmployeeCompensationProfile>();
+			var own = profiles.FirstOrDefault(p => p.Covers(Now.Date)) ?? profiles.FirstOrDefault();
 			var rateWithheld = own != null && (WorkforceProtectionSeam.IsUnavailable(own.BaseAmount) || WorkforceProtectionSeam.IsUnavailable(own.RegularHourlyEquivalent));
 			var ruleSet = RuleSetFor(setup, pay, roleIds, TodayLocal(ctx.Department));
 			return new WorkforcePayMemberView
@@ -885,26 +920,29 @@ namespace Resgrid.Services
 					var profiles = await _compensation.GetMemberProfilesAsync(ctx.DepartmentId, member.UserId);
 					var current = profiles.FirstOrDefault(p => p.EffectiveOn.Date == effectiveOn);
 					var previous = profiles.Where(p => p.EffectiveOn.Date < effectiveOn && !p.ExpiresOn.HasValue).OrderByDescending(p => p.EffectiveOn).FirstOrDefault();
-					// The compensation store publishes its audit events as each write lands: the overlap it would refuse is refused here first, so a
-					// rate change that rolls back is never audited as made.
+					// The overlap the compensation store would refuse is refused here first, with the pay error code.
 					var until = (current?.ExpiresOn ?? DateTime.MaxValue).Date;
 					if (profiles.Any(p => !ReferenceEquals(p, current) && !ReferenceEquals(p, previous) && p.EffectiveOn.Date <= until && (p.ExpiresOn ?? DateTime.MaxValue).Date >= effectiveOn))
 						throw Fail(400, "workforce_profile_overlap");
+					// Both writes join this transaction and hand their audit events back instead of publishing them: they are published once it
+					// commits, so a rate change that rolls back (the second write failing, a later step throwing) is never audited as made.
+					var audits = new List<AuditEvent>();
 					try
 					{
 						if (previous != null && current == null)
 						{
 							// A new rate from a date ends the open one the day before (profiles of one member never overlap).
 							previous.ExpiresOn = effectiveOn.AddDays(-1);
-							await _compensation.SaveProfileAsync(previous, ctx.UserId, ctx.Actor.IpAddress, ctx.Actor.UserAgent);
+							await _compensation.SaveProfileForTransactionAsync(previous, ctx.UserId, ctx.Actor.IpAddress, ctx.Actor.UserAgent, audits);
 						}
 						var profile = current ?? new EmployeeCompensationProfile { DepartmentId = ctx.DepartmentId, Scope = (int)CompensationScopes.Member, UserId = member.UserId, EffectiveOn = effectiveOn,
 							StandardHoursPerDay = 8, StandardHoursPerWeek = 40, Source = "workforce-pro" };
 						profile.Scope = (int)CompensationScopes.Member; profile.UserId = member.UserId; profile.PayBasis = input.PayBasis ?? (int)PayBases.Hourly;
 						profile.BaseAmountValue = input.BaseAmount; profile.RegularHourlyEquivalent = null; profile.Currency = string.IsNullOrWhiteSpace(input.Currency) ? profile.Currency ?? "USD" : input.Currency;
-						await _compensation.SaveProfileAsync(profile, ctx.UserId, ctx.Actor.IpAddress, ctx.Actor.UserAgent);
+						await _compensation.SaveProfileForTransactionAsync(profile, ctx.UserId, ctx.Actor.IpAddress, ctx.Actor.UserAgent, audits);
 					}
 					catch (InvalidOperationException ex) { throw Fail(400, ex.Message); }
+					after.Add(() => { foreach (var audit in audits) _events.SendMessage<AuditEvent>(audit); return Task.CompletedTask; });
 				}
 				return row;
 			});

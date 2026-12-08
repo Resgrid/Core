@@ -618,6 +618,9 @@
                                         if (row.Type == PermissionTypes.ViewIncidentBackOffice) { <tr><td colspan="5"><strong>@localizer["PermIncidentBackOfficeSectionHeader"]</strong><br /><small>@localizer["PermIncidentBackOfficeSectionNote"]</small></td></tr> }
                                         if (row.Type == PermissionTypes.ApproveTimeOff) { <tr><td colspan="5"><strong>@localizer["PermTimeOffSectionHeader"]</strong></td></tr> }
                                         if (row.Type == PermissionTypes.ManageShiftTradeLedger) { <tr><td colspan="5"><strong>@localizer["PermShiftTradesSectionHeader"]</strong></td></tr> }
+                                        if (row.Type == PermissionTypes.ManageRotations) { <tr><td colspan="5"><strong>@localizer["PermRotationsSectionHeader"]</strong></td></tr> }
+                                        if (row.Type == PermissionTypes.ManageLaborRules) { <tr><td colspan="5"><strong>@localizer["PermLaborRulesSectionHeader"]</strong></td></tr> }
+                                        if (row.Type == PermissionTypes.ManageVacancies) { <tr><td colspan="5"><strong>@localizer["PermVacanciesSectionHeader"]</strong></td></tr> }
                                         if (row.Type == PermissionTypes.ManageTasks) { <tr><td colspan="5"><strong>@localizer["PermWorkforceProSectionHeader"]</strong><br /><small>@localizer["PermWorkforceProSectionNote"]</small></td></tr> }
                                         if (row.Type == PermissionTypes.ManagePaySetup) { <tr><td colspan="5"><strong>@localizer["PermWorkforcePaySectionHeader"]</strong><br /><small>@localizer["PermWorkforcePaySectionNote"]</small></td></tr> }
                                         <tr data-record-perm="@row.PermissionType" data-record-el="@row.ElementId">

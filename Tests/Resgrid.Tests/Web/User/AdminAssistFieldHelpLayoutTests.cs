@@ -111,7 +111,7 @@ namespace Resgrid.Tests.Web.User
 			while (root != null && !File.Exists(Path.Combine(root.FullName, "Resgrid.sln"))) root = root.Parent;
 			var builder = WebApplication.CreateBuilder(new WebApplicationOptions { ContentRootPath = Path.Combine(root!.FullName, "Web", "Resgrid.Web"), EnvironmentName = "Testing" });
 			builder.Logging.ClearProviders(); builder.WebHost.UseUrls("http://127.0.0.1:0");
-			builder.Services.AddHttpContextAccessor(); builder.Services.AddLocalization(); builder.Services.AddWebOptimizer();
+			builder.Services.AddHttpContextAccessor(); builder.Services.AddLocalization(); builder.Services.AddWebOptimizerForTests();
 			// The real catalog and an allowing access check, so asp-for editors carry their Admin Assist field help.
 			var access = new Mock<IAdminAssistAccessService>();
 			access.Setup(a => a.CanAccessAsync(It.IsAny<AdminAssistActor>(), It.IsAny<bool>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
@@ -169,6 +169,8 @@ namespace Resgrid.Tests.Web.User
 		[TestCase("Records/Settings", "Resgrid.Web.Areas.User.Models.Records.RecordsSettingsView")]
 		[TestCase("Security/SecurityPolicy", "Resgrid.Web.Areas.User.Models.Security.SecurityPolicyEditView")]
 		[TestCase("ShiftStaffingAutomation/Index", "Resgrid.Web.Areas.User.Models.Shifts.ShiftStaffingAutomationView")]
+		[TestCase("ShiftRosterSettings/Index", "Resgrid.Web.Areas.User.Models.Shifts.RosterSettingsView")]
+		[TestCase("ShiftCallbacks/Delivery", "Resgrid.Web.Areas.User.Models.ShiftCallbacks.DeliveryView")]
 		[TestCase("Wellness/Settings", "Resgrid.Web.Areas.User.Models.Wellness.WellnessSettingsView")]
 		public async Task Field_help_lands_where_it_reads(string screen, string model)
 		{

@@ -638,6 +638,9 @@
     <value>Exportprofil nicht gefunden.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="ErrorFindingNeedsCorrection" xml:space="preserve">
+    <value>Diese Feststellung kann nicht übersteuert werden. Korrigieren Sie die betroffene Zeile (geben Sie ihr einen Betrag oder halten Sie die Lohnsätze des Zeitraums in einer Währung) und prüfen Sie den Zeitnachweis dann erneut.</value>
+  </data>
   <data name="ErrorFindingNotFound" xml:space="preserve">
     <value>Feststellung nicht gefunden.</value>
     <comment>machine-translated</comment>
@@ -710,6 +713,14 @@
     <value>Der Lohn ist noch nicht eingerichtet.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="ErrorPayoutAmountFixed" xml:space="preserve">
+    <value>Der Betrag einer Auszahlungszeile entspricht der Abbuchung vom Zeitkonto. Entfernen Sie die Zeile und buchen Sie eine neue Auszahlung, um ihn zu ändern.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPayoutReversed" xml:space="preserve">
+    <value>Diese Auszahlung wurde im Zeitkonto storniert. Buchen Sie stattdessen eine neue Auszahlung.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="ErrorPayUnavailable" xml:space="preserve">
     <value>Zeit und Lohn ist nicht verfügbar.</value>
     <comment>machine-translated</comment>
@@ -737,6 +748,12 @@
   <data name="ErrorPunchNotFound" xml:space="preserve">
     <value>Stempelung nicht gefunden.</value>
     <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorQuickStartPayCodeIncompatible" xml:space="preserve">
+    <value>Eine vorhandene Lohnart REG, OT oder DT ist keine bezahlte stundenbasierte Lohnart für reguläre Stunden, Überstunden oder doppelte Vergütung. Korrigieren oder archivieren Sie sie und führen Sie den Schnellstart erneut aus.</value>
+  </data>
+  <data name="ErrorReviewedPayUnreadable" xml:space="preserve">
+    <value>Die Vergütung, mit der dieser Zeitnachweis geprüft wurde, konnte nicht gelesen werden, daher wurde er nicht festgeschrieben; versuchen Sie es gleich noch einmal.</value>
   </data>
   <data name="ErrorRosterUnavailable" xml:space="preserve">
     <value>Der Dienstplan konnte nicht gelesen werden; versuchen Sie es gleich noch einmal.</value>
@@ -980,12 +997,20 @@
     <value>Zeitausgleich gewählt, aber kein Zeitausgleichskonto eingerichtet</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Finding_currency_mismatch" xml:space="preserve">
+    <value>Der Satz an diesem Tag ist in einer anderen Währung als der Zeitnachweis; der Lohn wurde nicht addiert</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="Finding_missing_punch" xml:space="preserve">
     <value>Fehlende Stempelung</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Finding_no_rule_set" xml:space="preserve">
     <value>Kein Regelwerk anwendbar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Finding_other_card" xml:space="preserve">
+    <value>Die Zeit an diesem Tag steht auf dem Zeitnachweis des Mitglieds für einen anderen Lohnkalender</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Finding_sleep_excluded" xml:space="preserve">
@@ -2133,7 +2158,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="Warning_pay_codes_not_in_layout" xml:space="preserve">
-    <value>Einige Lohnarten haben in diesem Layout keine Stundenspalte, daher fehlen ihre Stunden in der Datei. Nehmen Sie die Codes in die PayCodes einer Spalte auf oder ordnen Sie sie einem Code zu, den eine Spalte übernimmt.</value>
+    <value>Einige Lohnarten haben in diesem Layout keine Spalte für ihre Stunden, Einheiten oder Beträge, daher fehlen diese Werte in der Datei. Nehmen Sie die Codes in die PayCodes einer Spalte auf oder ordnen Sie sie einem Code zu, den eine Spalte übernimmt.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="When" xml:space="preserve">
@@ -2154,6 +2179,10 @@
   </data>
   <data name="Yes" xml:space="preserve">
     <value>Ja</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PresetLegalNotice" xml:space="preserve">
+    <value>Keine Rechtsberatung. Vorlagen (US-FLSA 40-Stunden-Woche und 7(k), privater Rettungsdienst, EU- und UK-Arbeitszeit) sind vorgeschlagene Ausgangswerte aus veröffentlichten Regeln. Überstundengrenzen, Arbeitszeiträume und Durchschnittsgrenzen unterscheiden sich je nach Rechtsordnung und Vereinbarung und ändern sich mit der Zeit. Prüfen Sie jede Zahl anhand der Gesetze Ihrer Rechtsordnung, Ihrer Arbeits- und Tarifverträge und mit Ihrer Rechts- oder Lohnberatung, bevor Sie nach einem Regelsatz abrechnen.</value>
     <comment>machine-translated</comment>
   </data>
 </root>

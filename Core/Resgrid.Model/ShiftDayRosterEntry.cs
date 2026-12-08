@@ -48,6 +48,17 @@ namespace Resgrid.Model
 		/// </summary>
 		public bool OnLeave { get; set; }
 
+		/// <summary>The member is hidden in the department: kept on the roster for coverage and flagged for display (SF-02, SM1).</summary>
+		public bool IsHiddenMember { get; set; }
+
+		/// <summary>Certification gaps for the group's required roles the member holds (SF-21; warn only in SM1).</summary>
+		public System.Collections.Generic.List<Resgrid.Model.Roster.RosterCertificationWarning> CertificationWarnings { get; set; } =
+			new System.Collections.Generic.List<Resgrid.Model.Roster.RosterCertificationWarning>();
+
+		/// <summary>Overlaps for the member during the day (SF-22): another shift, a deployment, a calendar item or a class session.</summary>
+		public System.Collections.Generic.List<Resgrid.Model.Roster.RosterConflict> Conflicts { get; set; } =
+			new System.Collections.Generic.List<Resgrid.Model.Roster.RosterConflict>();
+
 		public bool IsOnDuty()
 		{
 			return !ApprovalPending && !OnLeave;

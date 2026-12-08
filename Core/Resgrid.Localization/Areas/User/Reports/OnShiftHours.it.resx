@@ -259,4 +259,7 @@
   <data name="UnknownPerson" xml:space="preserve">
     <value>Sconosciuto</value>
   </data>
+  <data name="TradedFromHidden" xml:space="preserve">
+    <value>un altro membro</value>
+  </data>
 </root>

@@ -508,7 +508,7 @@ namespace Resgrid.Tests.Web.Services
 				.ReturnsAsync(new UserProfile { UserId = UserId, FirstName = "Matt", LastName = "Casey" });
 
 			return new SecurityController(departments.Object, Mock.Of<IDepartmentGroupsService>(), Mock.Of<IPermissionsService>(), roles.Object, profiles.Object,
-				Mock.Of<INovuProvider>(), tasks, Mock.Of<ITimeOffService>(), Mock.Of<IShiftTradeLedgerService>())
+				Mock.Of<INovuProvider>(), tasks, Mock.Of<ITimeOffService>(), Mock.Of<IShiftTradeLedgerService>(), Mock.Of<IRecallService>(), Mock.Of<IVacancyService>())
 			{
 				ControllerContext = new ControllerContext { HttpContext = httpContext }
 			};

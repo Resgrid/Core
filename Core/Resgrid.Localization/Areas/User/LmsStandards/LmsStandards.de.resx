@@ -87,7 +87,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="Std.PackagesIntro" xml:space="preserve">
-    <value>SCORM-1.2-, SCORM-2004- und cmi5-Pakete für Kurslektionen, abgespielt in einem abgeschotteten Player.</value>
+    <value>SCORM-1.2-, SCORM-2004- und cmi5-Pakete, die Ihre Abteilung bereits hat, aus einem anderen Lernsystem oder von einem Inhaltsanbieter, als Kurslektionen genutzt und in einem abgeschotteten Player abgespielt. Resgrid liefert keine Pakete.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Std.StoreNotConfigured" xml:space="preserve">
@@ -207,7 +207,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="Std.ToolsIntro" xml:space="preserve">
-    <value>Kurse von Drittanbietern (LTI 1.3), die aus einer Lektion geöffnet werden und die Punktzahl zurückmelden.</value>
+    <value>Kurse, die Ihre Abteilung bei einem Drittanbieter lizenziert, über LTI 1.3 aus einer Lektion geöffnet, mit Rückmeldung der Punktzahl. Resgrid liefert keine LTI-Inhalte; die Vereinbarung besteht zwischen Ihrer Abteilung und dem Anbieter.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Std.NewTool" xml:space="preserve">

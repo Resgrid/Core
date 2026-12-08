@@ -876,4 +876,10 @@
     <value>Zespół wsparcia koleżeńskiego</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="AdpHeldDraft" xml:space="preserve">
+    <value>Chronione wartości są ukryte, ponieważ Twoja weryfikacja wygasła. Zweryfikuj się ponownie, aby przywrócić tę stronę wraz z niezapisanymi zmianami.</value>
+  </data>
+  <data name="AdpLeaveWithoutSaving" xml:space="preserve">
+    <value>Wyjdź bez zapisywania</value>
+  </data>
 </root>

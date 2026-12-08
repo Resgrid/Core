@@ -934,4 +934,10 @@
     <value>Ομάδα υποστήριξης συναδέλφων</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="AdpHeldDraft" xml:space="preserve">
+    <value>Οι προστατευμένες τιμές είναι κρυφές επειδή η επαλήθευσή σας έληξε. Επαληθεύστε ξανά για να επαναφέρετε αυτή τη σελίδα με τις μη αποθηκευμένες αλλαγές σας.</value>
+  </data>
+  <data name="AdpLeaveWithoutSaving" xml:space="preserve">
+    <value>Έξοδος χωρίς αποθήκευση</value>
+  </data>
 </root>

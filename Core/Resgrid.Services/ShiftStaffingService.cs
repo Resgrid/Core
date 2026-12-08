@@ -19,9 +19,8 @@ namespace Resgrid.Services
 	/// </summary>
 	public class ShiftStaffingService : IShiftStaffingService
 	{
-		// Shifts run up to 72 hours (48/96 rotations with long Hours), so a day that started this long before the window
-		// can still overlap it.
-		private const int LookBackDays = 3;
+		// The look-back when no roster service is supplied (tests); otherwise the roster derives it from the department's longest shift (SF-25).
+		private const int DefaultLookBackDays = ShiftsService.ActiveShiftLookBackDays;
 
 		private readonly IShiftsService _shiftsService;
 		private readonly IWorkShiftsService _workShiftsService;
@@ -31,11 +30,14 @@ namespace Resgrid.Services
 		private readonly IUnitsService _unitsService;
 		private readonly IDepartmentsService _departmentsService;
 		private readonly IDepartmentGroupsService _departmentGroupsService;
+		// Lazy: the roster reads static crews through this service.
+		private readonly Lazy<IRosterService> _roster;
 
 		public ShiftStaffingService(IShiftsService shiftsService, IWorkShiftsService workShiftsService, IShiftStaffingRepository shiftStaffingRepository,
 			IShiftStaffingPersonRepository shiftStaffingPersonRepository, IWorkshiftFillsRepository workshiftFillsRepository, IUnitsService unitsService,
-			IDepartmentsService departmentsService, IDepartmentGroupsService departmentGroupsService)
+			IDepartmentsService departmentsService, IDepartmentGroupsService departmentGroupsService, Lazy<IRosterService> roster = null)
 		{
+			_roster = roster;
 			_shiftsService = shiftsService;
 			_workShiftsService = workShiftsService;
 			_shiftStaffingRepository = shiftStaffingRepository;
@@ -63,15 +65,17 @@ namespace Resgrid.Services
 
 			if (!onlyWorkshift && !workshiftsOnly)
 			{
-				var schedules = await _shiftsService.GetShiftDaySchedulesForDateRangeAsync(departmentId, localStart.Date.AddDays(-LookBackDays), localEnd.Date,
+				// The responder shifts' look-back is read only here: a static-shift read must not depend on the shift definitions.
+				var lookBackDays = _roster != null ? await _roster.Value.GetLookBackDaysAsync(departmentId) : DefaultLookBackDays;
+				var schedules = await _shiftsService.GetShiftDaySchedulesForDateRangeAsync(departmentId, localStart.Date.AddDays(-lookBackDays), localEnd.Date,
 					onlyShift ? shiftId : null) ?? new List<ShiftDaySchedule>();
 				var manual = LatestByShiftDay(await _shiftStaffingRepository.GetShiftStaffingsByDepartmentIdAndDateRangeAsync(departmentId,
-					localStart.Date.AddDays(-LookBackDays), localEnd.Date.AddDays(1)));
+					localStart.Date.AddDays(-lookBackDays), localEnd.Date.AddDays(1)));
 
 				foreach (var schedule in schedules.Where(x => x?.Shift != null && x.Day != null))
 				{
 					manual.TryGetValue((schedule.Shift.ShiftId, schedule.Day.Day.Date), out var staffing);
-					var occurrence = FromSchedule(schedule, staffing, localNow);
+					var occurrence = FromSchedule(schedule, staffing, localNow, department);
 
 					if (Overlaps(occurrence, localStart, localEnd))
 						occurrences.Add(occurrence);
@@ -96,7 +100,10 @@ namespace Resgrid.Services
 				if (candidates.Any())
 				{
 					var lookups = await LoadUnitLookupsAsync(departmentId);
-					var trades = await _shiftsService.GetCompletedWorkshiftTradesAsync(departmentId, localStart.Date.AddDays(-LookBackDays)) ?? new List<ShiftSignupTrade>();
+					// Trades from the earliest selected static day on (its local start or its stored day, whichever is earlier), as the single-day
+					// read (GetWorkshiftDayStaffingAsync) takes them; matching to a day happens in FromWorkshiftDay.
+					var tradesFrom = candidates.SelectMany(c => c.Days.SelectMany(d => new[] { WorkshiftDayWindow(c.Workshift, d, department).Start.Date, d.Day.Date })).Min();
+					var trades = await _shiftsService.GetCompletedWorkshiftTradesAsync(departmentId, tradesFrom) ?? new List<ShiftSignupTrade>();
 
 					foreach (var candidate in candidates)
 					{
@@ -122,7 +129,7 @@ namespace Resgrid.Services
 			var department = schedule.Shift.Department ?? await _departmentsService.GetDepartmentByIdAsync(schedule.Shift.DepartmentId, false);
 			var localNow = department != null ? DateTime.UtcNow.TimeConverter(department) : (DateTime?)null;
 
-			return FromSchedule(schedule, Latest(manual), localNow);
+			return FromSchedule(schedule, Latest(manual), localNow, department);
 		}
 
 		public async Task<ShiftDayStaffing> GetWorkshiftDayStaffingAsync(string workshiftDayId)
@@ -222,7 +229,7 @@ namespace Resgrid.Services
 
 			var department = shift.Department ?? await _departmentsService.GetDepartmentByIdAsync(departmentId, false);
 			var localNow = department != null ? DateTime.UtcNow.TimeConverter(department) : (DateTime?)null;
-			var current = FromSchedule(schedule, Latest(await GetManualStaffingRecordsAsync(schedule)), localNow);
+			var current = FromSchedule(schedule, Latest(await GetManualStaffingRecordsAsync(schedule)), localNow, department);
 
 			// Slots the caller does not supervise keep whatever staffing they have now.
 			var kept = current.Personnel.Where(x => !scope.CanManageShiftGroup(shift, x.DepartmentGroupId));
@@ -413,12 +420,16 @@ namespace Resgrid.Services
 
 		#region Builders
 
-		/// <summary>A shift day's staffing from its resolved schedule and the manual staffing record in effect (or null).</summary>
-		public static ShiftDayStaffing FromSchedule(ShiftDaySchedule schedule, ShiftStaffing manual, DateTime? localNow)
+		/// <summary>
+		/// A shift day's staffing from its resolved schedule and the manual staffing record in effect (or null). The window is the occurrence's
+		/// own (its stored instants in the department's zone, so a day already running when the shift's times were edited keeps its window);
+		/// the shift's current times are the fallback for days without stored instants or when no department is known.
+		/// </summary>
+		public static ShiftDayStaffing FromSchedule(ShiftDaySchedule schedule, ShiftStaffing manual, DateTime? localNow, Department department = null)
 		{
 			var shift = schedule.Shift;
 			var day = schedule.Day;
-			var window = ShiftTimeWindow.GetWindow(day.Day, shift.StartTime, shift.EndTime, shift.Hours);
+			var window = Resgrid.Model.Roster.ShiftTimes.OccurrenceLocalWindow(day, shift, department);
 
 			var automatic = Distinct((schedule.Roster ?? new List<ShiftDayRosterEntry>())
 				.Where(x => x != null && x.IsOnDuty() && !String.IsNullOrWhiteSpace(x.UserId))
@@ -458,14 +469,19 @@ namespace Resgrid.Services
 					.Where(x => x != null && !String.IsNullOrWhiteSpace(x.UserId))
 					.Select(x =>
 					{
-						var roster = automatic.FirstOrDefault(a => SameUser(a.UserId, x.UserId));
+						// A trade belongs to the slot it was for: the taker's roster row in the same group. A supervisor who lists the taker in
+						// another group lists them for themselves, so that row never carries the trade (On-Shift Hours and scheduled pay would
+						// otherwise credit it to the member they traded with). How the roster put the person on the day stays with them either way.
+						var group = NormalizeGroupId(x.GroupId);
+						var slot = automatic.FirstOrDefault(a => SameUser(a.UserId, x.UserId) && NormalizeGroupId(a.DepartmentGroupId) == group);
+						var roster = slot ?? automatic.FirstOrDefault(a => SameUser(a.UserId, x.UserId));
 						return new ShiftDayStaffingPerson
 						{
 							UserId = x.UserId,
-							DepartmentGroupId = NormalizeGroupId(x.GroupId),
+							DepartmentGroupId = group,
 							RosterSource = roster?.RosterSource,
-							TradedFromUserId = roster?.TradedFromUserId,
-							ShiftSignupTradeId = roster?.ShiftSignupTradeId
+							TradedFromUserId = slot?.TradedFromUserId,
+							ShiftSignupTradeId = slot?.ShiftSignupTradeId
 						};
 					}));
 			}
@@ -538,6 +554,7 @@ namespace Resgrid.Services
 			UnitLookups lookups, Department department, DateTime? localNow, IEnumerable<ShiftSignupTrade> trades = null)
 		{
 			var window = WorkshiftDayWindow(workshift, day, department);
+			var storedWindow = ShiftTimeWindow.GetWorkshiftDayWindow(workshift.End, day.Day);
 			var unitByEntity = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
 
 			foreach (var entity in (entities ?? Enumerable.Empty<WorkshiftEntity>()).Where(x => x != null && !String.IsNullOrWhiteSpace(x.WorkshiftEntityId)))
@@ -570,6 +587,8 @@ namespace Resgrid.Services
 				Day = window.Start.Date,
 				Start = window.Start,
 				End = window.End,
+				StartUtc = DateTime.SpecifyKind(storedWindow.Start, DateTimeKind.Utc),
+				EndUtc = DateTime.SpecifyKind(storedWindow.End, DateTimeKind.Utc),
 				AutomaticPersonnel = automatic,
 				IsOver = localNow.HasValue && localNow.Value >= window.End,
 				IsActive = localNow.HasValue && localNow.Value >= window.Start && localNow.Value < window.End

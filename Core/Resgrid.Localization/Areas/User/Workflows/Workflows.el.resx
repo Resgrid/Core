@@ -1897,5 +1897,57 @@
     <value>Εκπρόθεσμη αποπληρωμή ανταλλαγής βάρδιας</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Trigger.RotationDaysGenerated" xml:space="preserve">
+    <value>Δημιουργήθηκαν ημέρες εναλλαγής</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.RotationPatternChanged" xml:space="preserve">
+    <value>Το μοτίβο εναλλαγής άλλαξε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ShiftUnderstaffed" xml:space="preserve">
+    <value>Βάρδια με ελλιπή στελέχωση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ShiftCoverageRestored" xml:space="preserve">
+    <value>Η στελέχωση της βάρδιας αποκαταστάθηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.AvailabilityChanged" xml:space="preserve">
+    <value>Η διαθεσιμότητα άλλαξε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.LaborRuleOverridden" xml:space="preserve">
+    <value>Κανόνας εργασίας παρακάμφθηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.LaborRuleSetActivated" xml:space="preserve">
+    <value>Σύνολο κανόνων εργασίας ενεργοποιήθηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.VacancyCreated" xml:space="preserve">
+    <value>Κενή θέση δημιουργήθηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.VacancyOfferAccepted" xml:space="preserve">
+    <value>Προσφορά κενής θέσης έγινε δεκτή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.VacancyFilled" xml:space="preserve">
+    <value>Κενή θέση καλύφθηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.VacancyUnfilled" xml:space="preserve">
+    <value>Κενή θέση δεν καλύφθηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.RecallStarted" xml:space="preserve">
+    <value>Ανάκληση ξεκίνησε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.RecallClosed" xml:space="preserve">
+    <value>Ανάκληση έκλεισε</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>
 

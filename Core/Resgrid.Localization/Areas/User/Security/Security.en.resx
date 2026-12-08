@@ -2171,6 +2171,120 @@
   <data name="AuditLogTypeShiftTradeRulesChanged" xml:space="preserve">
     <value>Shift Trade Rules Changed</value>
   </data>
+  <data name="AuditLogTypeShiftTimesChanged" xml:space="preserve">
+    <value>Shift Times Changed</value>
+  </data>
+  <data name="AuditLogTypeShiftRosterPolicyChanged" xml:space="preserve">
+    <value>Shift Roster Settings Changed</value>
+  </data>
+  <data name="PermRotationsSectionHeader" xml:space="preserve">
+    <value>Shifts: rotations and positions</value>
+  </data>
+  <data name="PermRecordsManageRotationsLabel" xml:space="preserve">
+    <value>Manage rotations and positions</value>
+  </data>
+  <data name="PermRecordsManageRotationsNote" xml:space="preserve">
+    <value>Build rotation patterns, bind a shift to a crew of a pattern and apply it, record day exceptions, set relief (Kelly day) rules and a shift's positions, and set which role can cover another. With the group lock, only for shifts that include their own group, and not patterns or role coverage. Members always see the rotation, their crew and the day's positions.</value>
+  </data>
+  <data name="AuditLogTypeShiftPatternChanged" xml:space="preserve">
+    <value>Rotation Pattern Changed</value>
+  </data>
+  <data name="AuditLogTypeShiftPatternRegenerated" xml:space="preserve">
+    <value>Shift Rotation Applied</value>
+  </data>
+  <data name="AuditLogTypeShiftDayExceptionChanged" xml:space="preserve">
+    <value>Rotation Day Exception Changed</value>
+  </data>
+  <data name="AuditLogTypeReliefRuleChanged" xml:space="preserve">
+    <value>Relief Rule Changed</value>
+  </data>
+  <data name="AuditLogTypeShiftPositionChanged" xml:space="preserve">
+    <value>Shift Position Changed</value>
+  </data>
+  <data name="AuditLogTypeRoleCoverageChanged" xml:space="preserve">
+    <value>Role Coverage Changed</value>
+  </data>
+  <data name="AuditLogTypeSeatQualificationModeChanged" xml:space="preserve">
+    <value>Seat Qualification Mode Changed</value>
+  </data>
+  <data name="PermLaborRulesSectionHeader" xml:space="preserve">
+    <value>Shifts: labor rules</value>
+  </data>
+  <data name="PermRecordsManageLaborRulesLabel" xml:space="preserve">
+    <value>Manage labor rules</value>
+  </data>
+  <data name="PermRecordsManageLaborRulesNote" xml:space="preserve">
+    <value>Add, change, activate and retire labor and rest rule sets (packs such as NWCG work/rest or EU working time), and record or withdraw members' working-time opt-outs. Department-wide.</value>
+  </data>
+  <data name="PermRecordsOverrideLaborRulesLabel" xml:space="preserve">
+    <value>Override labor rules</value>
+  </data>
+  <data name="PermRecordsOverrideLaborRulesNote" xml:space="preserve">
+    <value>Go ahead with a sign-up, assignment or trade that a Block labor rule refuses, giving a reason that is recorded. With the group lock, only for members of the holder's own group. Rules that only need a reason do not need this permission.</value>
+  </data>
+  <data name="AuditLogTypeMemberLaborClassChanged" xml:space="preserve">
+    <value>Member Labor Class Changed</value>
+  </data>
+  <data name="AuditLogTypeAvailabilitySetBySupervisor" xml:space="preserve">
+    <value>Availability Set By Supervisor</value>
+  </data>
+  <data name="AuditLogTypeShiftSegmentAdjusted" xml:space="preserve">
+    <value>Shift Segment Adjusted</value>
+  </data>
+  <data name="AuditLogTypeLaborRuleSetActivated" xml:space="preserve">
+    <value>Labor Rule Set Activated</value>
+  </data>
+  <data name="AuditLogTypeLaborRuleSetChanged" xml:space="preserve">
+    <value>Labor Rule Set Changed</value>
+  </data>
+  <data name="AuditLogTypeLaborRuleOverridden" xml:space="preserve">
+    <value>Labor Rule Overridden</value>
+  </data>
+  <data name="AuditLogTypeWorkingTimeOptOutRecorded" xml:space="preserve">
+    <value>Working Time Opt-Out Recorded</value>
+  </data>
+  <data name="AuditLogTypeWorkingTimeOptOutWithdrawn" xml:space="preserve">
+    <value>Working Time Opt-Out Withdrawn</value>
+  </data>
+  <data name="PermVacanciesSectionHeader" xml:space="preserve">
+    <value>Shifts: open shifts and recall</value>
+  </data>
+  <data name="PermRecordsManageVacanciesLabel" xml:space="preserve">
+    <value>Manage vacancies</value>
+  </data>
+  <data name="PermRecordsManageVacanciesNote" xml:space="preserve">
+    <value>Open, cancel and fill vacancies by hand, start and stop callback campaigns, and change how callbacks are delivered (channels, waves, quiet hours, SMS and voice caps). With the group lock, only for vacancies of the holder's own group.</value>
+  </data>
+  <data name="PermRecordsStartRecallLabel" xml:space="preserve">
+    <value>Start recall</value>
+  </data>
+  <data name="PermRecordsStartRecallNote" xml:space="preserve">
+    <value>Start and close an emergency recall or a deployment availability poll, which reaches off-duty members by critical push (and SMS or voice when allowed). Department-wide.</value>
+  </data>
+  <data name="AuditLogTypeVacancyCreatedManually" xml:space="preserve">
+    <value>Vacancy Created Manually</value>
+  </data>
+  <data name="AuditLogTypeVacancyCancelled" xml:space="preserve">
+    <value>Vacancy Cancelled</value>
+  </data>
+  <data name="AuditLogTypeVacancyFilledManually" xml:space="preserve">
+    <value>Vacancy Filled Manually</value>
+  </data>
+  <data name="AuditLogTypeCampaignStarted" xml:space="preserve">
+    <value>Callback Campaign Started</value>
+  </data>
+  <data name="AuditLogTypeCampaignStopped" xml:space="preserve">
+    <value>Callback Campaign Stopped</value>
+  </data>
+  <data name="AuditLogTypeRecallStarted" xml:space="preserve">
+    <value>Recall Started</value>
+  </data>
+  <data name="AuditLogTypeRecallClosed" xml:space="preserve">
+    <value>Recall Closed</value>
+  </data>
+  <data name="AuditLogTypeVacancyDeliveryPolicyChanged" xml:space="preserve">
+    <value>Vacancy Delivery Policy Changed</value>
+  </data>
 </root>
 
 

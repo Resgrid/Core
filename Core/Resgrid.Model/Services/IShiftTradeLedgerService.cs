@@ -30,6 +30,13 @@ namespace Resgrid.Model.Services
 		/// </summary>
 		Task<ShiftTradeMemberLedger> GetMemberLedgerAsync(int departmentId, string userId, string actingUserId);
 
+		/// <summary>
+		/// The member's own ledger for their GDPR archive: the rows of <paramref name="departmentId"/> naming <paramref name="userId"/>, whether or
+		/// not the ledger is on (the archive is a legal duty and never gated). Only the export section calls it, for the member whose archive it
+		/// builds; null without a department or member.
+		/// </summary>
+		Task<ShiftTradeMemberLedger> GetMemberLedgerForExportAsync(int departmentId, string userId);
+
 		/// <summary>Every pair and member total in the acting ledger manager's scope; null when they may not see it.</summary>
 		Task<ShiftTradeDepartmentLedger> GetDepartmentLedgerAsync(int departmentId, string actingUserId);
 

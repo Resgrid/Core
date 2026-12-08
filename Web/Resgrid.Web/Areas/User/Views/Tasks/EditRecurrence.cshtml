@@ -24,7 +24,8 @@
 
 @await Html.PartialAsync("_Shell")
 
-@* Unlocked through Reopen, the private description is plain text: at grant expiry tasks.js replaces the page with this withheld GET. *@
+@* Unlocked through Reopen, the private description is plain text: at grant expiry tasks.js takes the page content out of the DOM. Unsaved
+   schedule edits wait for a re-verify and come back as typed; with nothing typed the page is replaced by this withheld GET. *@
 <div class="wrapper wrapper-content rgw-page" data-task-conceal="@Url.Action("EditRecurrence", "Tasks", new { area = "User", id = input.Id })">
     <div class="row">
         <div class="col-lg-8">

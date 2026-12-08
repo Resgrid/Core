@@ -1,0 +1,155 @@
+@using Resgrid.Web.Areas.User.Models.ShiftRotations
+@model ShiftPositionsView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftRotations.ShiftRotations> text
+@*
+    Shifts → Rotations → a shift's positions (SM3): the seats a shift day must fill (a role, an optional group of the shift and unit, a
+    minimum count, required or not, a time-of-day window) and whether an unqualified member may sit (Warn) or not (Block). A seat with no
+    role is a minimum complement anyone on duty fills. The upcoming days link to each day's seats.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["PositionsTitle"];
+    ViewData["RotationsTitle"] = string.Format(text["PositionsHeading"].Value, Model.ShiftName);
+    ViewData["RotationsSubtitle"] = text["PositionsSubtitle"].Value;
+    ViewData["RotationsSection"] = "Index";
+    var editing = Model.Input.ShiftPositionId > 0;
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    @await Html.PartialAsync("_Errors", Model.Errors)
+
+    <div class="ibox" id="rotation-positions">
+        <div class="ibox-title">
+            <h5>@text["PositionsHeader"]</h5>
+            <div class="ibox-tools"><a class="btn btn-xs btn-default" asp-controller="ShiftRotations" asp-action="Shift" asp-route-id="@Model.ShiftId" asp-route-area="User">@text["OpenRotation"]</a></div>
+        </div>
+        <div class="ibox-content">
+            <p class="text-muted">@text["PositionsHelp"]</p>
+            @if (Model.Positions.Count == 0)
+            {
+                <p class="text-muted">@text["NoPositions"]</p>
+            }
+            else
+            {
+                <table class="table table-striped">
+                    <thead><tr><th>@text["Col.Name"]</th><th>@text["Col.Role"]</th><th>@text["Col.Group"]</th><th>@text["Col.Unit"]</th><th class="rotation-num">@text["Col.Minimum"]</th><th>@text["Col.Mode"]</th><th>@text["Col.Window"]</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var p in Model.Positions)
+                        {
+                            <tr>
+                                <td>@p.Name @if (!p.IsRequired) { <span class="label">@text["Optional"]</span> }</td>
+                                <td>@p.Role</td>
+                                <td>@p.Group</td>
+                                <td>@p.Unit</td>
+                                <td class="rotation-num">@p.MinimumCount</td>
+                                <td>@p.Mode</td>
+                                <td>@p.Window</td>
+                                <td class="text-right">
+                                    <a class="btn btn-xs btn-default" asp-controller="ShiftRotations" asp-action="Positions" asp-route-id="@Model.ShiftId" asp-route-positionId="@p.Id" asp-route-area="User">@text["Edit"]</a>
+                                    <form asp-controller="ShiftRotations" asp-action="DeletePosition" asp-route-area="User" method="post" class="rotation-inline-form" onsubmit="return confirm('@JsEncoder.Encode(text["ConfirmDeletePosition"].Value)');">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@p.Id" />
+                                        <input type="hidden" name="shiftId" value="@Model.ShiftId" />
+                                        <button type="submit" class="btn btn-xs btn-danger">@text["Delete"]</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+
+    <div class="ibox" id="rotation-position-edit">
+        <div class="ibox-title"><h5>@(editing ? text["EditPositionHeader"] : text["AddPositionHeader"])</h5></div>
+        <div class="ibox-content">
+            <form asp-controller="ShiftRotations" asp-action="Positions" asp-route-area="User" method="post" class="form-horizontal" id="rotation-position-form">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="ShiftId" value="@Model.ShiftId" />
+                <input type="hidden" name="ShiftPositionId" value="@Model.Input.ShiftPositionId" />
+                <div class="form-group">
+                    <label class="col-sm-3 control-label" for="position-name">@text["Col.Name"]</label>
+                    <div class="col-sm-5"><input type="text" class="form-control" id="position-name" name="Name" value="@Model.Input.Name" maxlength="100" required /></div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-3 control-label" for="position-role">@text["Col.Role"]</label>
+                    <div class="col-sm-5">
+                        <select class="form-control" id="position-role" name="RequiredRoleId">
+                            @foreach (var r in Model.Roles) { <option value="@r.Value" selected="@r.Selected">@r.Text</option> }
+                        </select>
+                    </div>
+                    <div class="col-sm-4"><span class="help-block m-b-none">@text["PositionRoleHelp"]</span></div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-3 control-label" for="position-group">@text["Col.Group"]</label>
+                    <div class="col-sm-5">
+                        <select class="form-control" id="position-group" name="DepartmentGroupId">
+                            @foreach (var g in Model.Groups) { <option value="@g.Value" selected="@g.Selected">@g.Text</option> }
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-3 control-label" for="position-unit">@text["Col.Unit"]</label>
+                    <div class="col-sm-5">
+                        <select class="form-control" id="position-unit" name="UnitId">
+                            @foreach (var u in Model.Units) { <option value="@u.Value" selected="@u.Selected">@u.Text</option> }
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-3 control-label" for="position-minimum">@text["Col.Minimum"]</label>
+                    <div class="col-sm-2"><input type="number" min="1" max="50" class="form-control" id="position-minimum" name="MinimumCount" value="@Model.Input.MinimumCount" required /></div>
+                    <label class="col-sm-2 control-label" for="position-sort">@text["Col.SortOrder"]</label>
+                    <div class="col-sm-2"><input type="number" min="0" max="999" class="form-control" id="position-sort" name="SortOrder" value="@Model.Input.SortOrder" /></div>
+                </div>
+                <div class="form-group">
+                    <div class="col-sm-offset-3 col-sm-9">
+                        <div class="checkbox">
+                            <label><input type="checkbox" name="IsRequired" value="true" checked="@Model.Input.IsRequired" /> @text["RequiredLabel"]</label>
+                            <input type="hidden" name="IsRequired" value="false" />
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-3 control-label" for="position-mode">@text["Col.Mode"]</label>
+                    <div class="col-sm-3">
+                        <select class="form-control" id="position-mode" name="QualificationMode">
+                            @foreach (var m in Model.Modes) { <option value="@m.Value" selected="@m.Selected">@m.Text</option> }
+                        </select>
+                    </div>
+                    <div class="col-sm-6"><span class="help-block m-b-none">@text["ModeHelp"]</span></div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-3 control-label" for="position-from">@text["Col.Window"]</label>
+                    <div class="col-sm-2"><input type="time" class="form-control" id="position-from" name="ActiveFrom" value="@Model.Input.ActiveFrom" aria-label="@text["WindowFrom"]" /></div>
+                    <div class="col-sm-2"><input type="time" class="form-control" id="position-to" name="ActiveTo" value="@Model.Input.ActiveTo" aria-label="@text["WindowTo"]" /></div>
+                    <div class="col-sm-5"><span class="help-block m-b-none">@text["WindowHelp"]</span></div>
+                </div>
+                <div class="form-group">
+                    <div class="col-sm-offset-3 col-sm-9">
+                        <button type="submit" class="btn btn-primary">@text["SavePosition"]</button>
+                        @if (editing)
+                        {
+                            <a class="btn btn-white" asp-controller="ShiftRotations" asp-action="Positions" asp-route-id="@Model.ShiftId" asp-route-area="User">@text["Cancel"]</a>
+                        }
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @if (Model.UpcomingDays.Count > 0 && Model.Positions.Count > 0)
+    {
+        <div class="ibox" id="rotation-position-days">
+            <div class="ibox-title"><h5>@text["UpcomingDaysHeader"]</h5></div>
+            <div class="ibox-content">
+                @foreach (var day in Model.UpcomingDays)
+                {
+                    <a class="btn btn-xs btn-default m-b-xs" asp-controller="ShiftRotations" asp-action="Day" asp-route-id="@day.ShiftDayId" asp-route-area="User">@day.Day</a>
+                }
+            </div>
+        </div>
+    }
+</div>

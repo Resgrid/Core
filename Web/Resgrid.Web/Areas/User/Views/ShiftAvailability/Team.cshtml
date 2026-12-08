@@ -1,0 +1,107 @@
+﻿@using Resgrid.Web.Areas.User.Models.ShiftAvailability
+@model TeamAvailabilityView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftAvailability.ShiftAvailability> text
+@*
+    Shifts → Availability → Team (SM4): for department admins and group admins, each day of a range with how many members are available,
+    unavailable, preferring or on stand-by, and who. A member's name opens their availability to edit it for them.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["TeamTitle"];
+    ViewData["AvailabilityTitle"] = text["TeamTitle"].Value;
+    ViewData["AvailabilitySubtitle"] = text["TeamSubtitle"].Value;
+    ViewData["AvailabilitySection"] = "Team";
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox" id="availability-team-filter">
+        <div class="ibox-content">
+            <form asp-controller="ShiftAvailability" asp-action="Team" asp-route-area="User" method="get" class="form-inline">
+                <label for="availability-team-from">@text["FromLabel"]</label>
+                <input type="date" class="form-control" id="availability-team-from" name="from" value="@Model.From" />
+                <label for="availability-team-to">@text["ToLabel"]</label>
+                <input type="date" class="form-control" id="availability-team-to" name="to" value="@Model.To" />
+                <label for="availability-team-group">@text["GroupLabel"]</label>
+                <select class="form-control" id="availability-team-group" name="groupId">
+                    <option value="">@text["AllGroups"]</option>
+                    @foreach (var g in Model.Groups) { <option value="@g.Value" selected="@g.Selected">@g.Text</option> }
+                </select>
+                <button type="submit" class="btn btn-primary">@text["Show"]</button>
+            </form>
+            <span class="help-block">@string.Format(text["TeamRangeHelp"].Value, Resgrid.Model.Availability.AvailabilityRules.MaxTeamDays)</span>
+        </div>
+    </div>
+
+    @await Html.PartialAsync("_Errors", Model.Errors)
+
+    <div class="ibox" id="availability-team-days">
+        <div class="ibox-title"><h5>@text["TeamDaysHeader"]</h5></div>
+        <div class="ibox-content">
+            @if (Model.Days.Count == 0)
+            {
+                <p class="text-muted">@text["NoTeamDays"]</p>
+            }
+            else
+            {
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>@text["Col.Day"]</th>
+                            @foreach (var k in Model.Kinds) { <th class="availability-num"><span class="availability-kind availability-kind-@k.Value">@k.Text</span></th> }
+                            <th>@text["Col.Who"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var day in Model.Days)
+                        {
+                            <tr class="@(day.IsToday ? "availability-team-today" : null)">
+                                <td>@day.Date</td>
+                                @foreach (var k in Model.Kinds)
+                                {
+                                    var kind = int.Parse(k.Value, System.Globalization.CultureInfo.InvariantCulture);
+                                    <td class="availability-num">@(day.Counts != null && day.Counts.TryGetValue(kind, out var count) ? count : 0)</td>
+                                }
+                                <td>
+                                    @if (day.Windows.Count > 0)
+                                    {
+                                        <ul class="availability-team-who">
+                                            @foreach (var w in day.Windows)
+                                            {
+                                                <li>
+                                                    <span class="availability-kind availability-kind-@w.Kind">@w.KindName</span>
+                                                    <a asp-controller="ShiftAvailability" asp-action="Index" asp-route-area="User" asp-route-userId="@w.UserId">@w.Name</a>
+                                                    <span class="text-muted">@w.When</span>
+                                                    @if (w.ResponseMinutes.HasValue)
+                                                    {
+                                                        <span class="text-muted">@string.Format(text["ResponseFormat"].Value, w.ResponseMinutes.Value)</span>
+                                                    }
+                                                </li>
+                                            }
+                                        </ul>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+
+    @if (Model.Members.Count > 0)
+    {
+        <div class="ibox" id="availability-team-members">
+            <div class="ibox-title"><h5>@text["TeamMembersHeader"]</h5></div>
+            <div class="ibox-content">
+                <p class="text-muted">@text["TeamMembersHelp"]</p>
+                <ul class="list-inline">
+                    @foreach (var m in Model.Members)
+                    {
+                        <li><a asp-controller="ShiftAvailability" asp-action="Index" asp-route-area="User" asp-route-userId="@m.Value">@m.Text</a></li>
+                    }
+                </ul>
+            </div>
+        </div>
+    }
+</div>

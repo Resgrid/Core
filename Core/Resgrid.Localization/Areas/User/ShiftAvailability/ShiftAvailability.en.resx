@@ -1,0 +1,553 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>Availability</value>
+  </data>
+  <data name="MenuLink" xml:space="preserve">
+    <value>Availability</value>
+  </data>
+  <data name="TabMine" xml:space="preserve">
+    <value>My availability</value>
+  </data>
+  <data name="TabTeam" xml:space="preserve">
+    <value>Team</value>
+  </data>
+  <data name="TabLaborClasses" xml:space="preserve">
+    <value>Labor classes</value>
+  </data>
+  <data name="MineTitle" xml:space="preserve">
+    <value>My availability</value>
+  </data>
+  <data name="MemberTitle" xml:space="preserve">
+    <value>Availability of {0}</value>
+  </data>
+  <data name="MineSubtitle" xml:space="preserve">
+    <value>When you can work, when you cannot, and stand-by with the time you need to respond.</value>
+  </data>
+  <data name="TeamTitle" xml:space="preserve">
+    <value>Team availability</value>
+  </data>
+  <data name="TeamSubtitle" xml:space="preserve">
+    <value>Who is available, unavailable, preferring or on stand-by each day.</value>
+  </data>
+  <data name="LaborClassesTitle" xml:space="preserve">
+    <value>Labor classes</value>
+  </data>
+  <data name="LaborClassesSubtitle" xml:space="preserve">
+    <value>Each member's labor class (career, part-time, per diem, volunteer and others) for labor rules and pay.</value>
+  </data>
+  <data name="SegmentsTitle" xml:space="preserve">
+    <value>Shift segments</value>
+  </data>
+  <data name="SegmentsSubtitle" xml:space="preserve">
+    <value>{0}, {1}: partial shifts, holdovers and early relief.</value>
+  </data>
+  <data name="SegmentsLink" xml:space="preserve">
+    <value>Segments</value>
+  </data>
+  <data name="ConvertHeader" xml:space="preserve">
+    <value>Staffing schedules</value>
+  </data>
+  <data name="ConvertText" xml:space="preserve">
+    <value>{0} active staffing schedules can be converted into availability windows.</value>
+  </data>
+  <data name="ConvertHelp" xml:space="preserve">
+    <value>Converting turns each staffing schedule into a weekly availability window that sets the same staffing level at the same time, then turns the schedule off. Schedules are kept, not deleted.</value>
+  </data>
+  <data name="ConvertButton" xml:space="preserve">
+    <value>Convert my staffing schedules</value>
+  </data>
+  <data name="ConvertMemberButton" xml:space="preserve">
+    <value>Convert this member's staffing schedules</value>
+  </data>
+  <data name="WindowsHeader" xml:space="preserve">
+    <value>Availability windows</value>
+  </data>
+  <data name="WindowsHelp" xml:space="preserve">
+    <value>Weekly windows repeat on the chosen days in department time; one that ends at or before its start runs into the next day. Dated windows cover one stretch of time. Unavailable wins over any other window it overlaps.</value>
+  </data>
+  <data name="NoWindows" xml:space="preserve">
+    <value>No availability windows yet.</value>
+  </data>
+  <data name="Col.Kind" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="Col.When" xml:space="preserve">
+    <value>When</value>
+  </data>
+  <data name="Col.Response" xml:space="preserve">
+    <value>Response</value>
+  </data>
+  <data name="Col.StaffingLevel" xml:space="preserve">
+    <value>Staffing level</value>
+  </data>
+  <data name="Col.Source" xml:space="preserve">
+    <value>Set by</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="EditWindowHeader" xml:space="preserve">
+    <value>Edit window</value>
+  </data>
+  <data name="AddWindowHeader" xml:space="preserve">
+    <value>Add a window</value>
+  </data>
+  <data name="KindLabel" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="KindHelp" xml:space="preserve">
+    <value>Available or preferred: you can be scheduled or called. Unavailable: do not schedule or call you. Stand-by: on call, ready to respond within the minutes you give.</value>
+  </data>
+  <data name="WeeklyOption" xml:space="preserve">
+    <value>Every week</value>
+  </data>
+  <data name="OneOffOption" xml:space="preserve">
+    <value>Once</value>
+  </data>
+  <data name="WeeklyLegend" xml:space="preserve">
+    <value>Every week</value>
+  </data>
+  <data name="StartTimeLabel" xml:space="preserve">
+    <value>From</value>
+  </data>
+  <data name="EndTimeLabel" xml:space="preserve">
+    <value>To</value>
+  </data>
+  <data name="EndTimeHelp" xml:space="preserve">
+    <value>An end at or before the start is the next day.</value>
+  </data>
+  <data name="ExtraDaysLabel" xml:space="preserve">
+    <value>Extra days</value>
+  </data>
+  <data name="ExtraDaysHelp" xml:space="preserve">
+    <value>Extra days: the whole days the window runs past the end time (a full week: the same start and end, plus 6 days).</value>
+  </data>
+  <data name="EffectiveFromLabel" xml:space="preserve">
+    <value>Starting on</value>
+  </data>
+  <data name="EffectiveToLabel" xml:space="preserve">
+    <value>Ending on</value>
+  </data>
+  <data name="OneOffLegend" xml:space="preserve">
+    <value>Once</value>
+  </data>
+  <data name="StartsOnLabel" xml:space="preserve">
+    <value>Starts</value>
+  </data>
+  <data name="EndsOnLabel" xml:space="preserve">
+    <value>Ends</value>
+  </data>
+  <data name="ResponseLabel" xml:space="preserve">
+    <value>Response time (minutes)</value>
+  </data>
+  <data name="StandbyHelp" xml:space="preserve">
+    <value>Stand-by only: how many minutes you need to respond (up to 24 hours).</value>
+  </data>
+  <data name="StaffingLevelLabel" xml:space="preserve">
+    <value>Staffing level</value>
+  </data>
+  <data name="NoStaffingLevel" xml:space="preserve">
+    <value>Do not change</value>
+  </data>
+  <data name="StaffingLevelHelp" xml:space="preserve">
+    <value>Optional: set this staffing level when the window starts.</value>
+  </data>
+  <data name="SaveWindow" xml:space="preserve">
+    <value>Save window</value>
+  </data>
+  <data name="AddWindow" xml:space="preserve">
+    <value>Add window</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="MinutesFormat" xml:space="preserve">
+    <value>{0} min</value>
+  </data>
+  <data name="Kind.Available" xml:space="preserve">
+    <value>Available</value>
+  </data>
+  <data name="Kind.Unavailable" xml:space="preserve">
+    <value>Unavailable</value>
+  </data>
+  <data name="Kind.Preferred" xml:space="preserve">
+    <value>Preferred</value>
+  </data>
+  <data name="Kind.Standby" xml:space="preserve">
+    <value>Stand-by</value>
+  </data>
+  <data name="Staffing.Available" xml:space="preserve">
+    <value>Available</value>
+  </data>
+  <data name="Staffing.Delayed" xml:space="preserve">
+    <value>Delayed</value>
+  </data>
+  <data name="Staffing.Unavailable" xml:space="preserve">
+    <value>Unavailable</value>
+  </data>
+  <data name="Staffing.Committed" xml:space="preserve">
+    <value>Committed</value>
+  </data>
+  <data name="Staffing.OnShift" xml:space="preserve">
+    <value>On shift</value>
+  </data>
+  <data name="Source.Member" xml:space="preserve">
+    <value>Member</value>
+  </data>
+  <data name="Source.Supervisor" xml:space="preserve">
+    <value>Supervisor</value>
+  </data>
+  <data name="Source.Integration" xml:space="preserve">
+    <value>Integration</value>
+  </data>
+  <data name="Source.Converted" xml:space="preserve">
+    <value>Staffing schedule</value>
+  </data>
+  <data name="UnknownLevel" xml:space="preserve">
+    <value>Unknown level</value>
+  </data>
+  <data name="UnknownMember" xml:space="preserve">
+    <value>Unknown member</value>
+  </data>
+  <data name="RangeFormat" xml:space="preserve">
+    <value>{0} – {1}</value>
+  </data>
+  <data name="NextDay" xml:space="preserve">
+    <value>(next day)</value>
+  </data>
+  <data name="PlusDays" xml:space="preserve">
+    <value>(+{0} days)</value>
+  </data>
+  <data name="EffectiveBetween" xml:space="preserve">
+    <value>From {0} to {1}</value>
+  </data>
+  <data name="EffectiveFrom" xml:space="preserve">
+    <value>From {0}</value>
+  </data>
+  <data name="EffectiveUntil" xml:space="preserve">
+    <value>Until {0}</value>
+  </data>
+  <data name="WindowAdded" xml:space="preserve">
+    <value>Window added.</value>
+  </data>
+  <data name="WindowSaved" xml:space="preserve">
+    <value>Window saved.</value>
+  </data>
+  <data name="WindowRemoved" xml:space="preserve">
+    <value>Window removed.</value>
+  </data>
+  <data name="Converted" xml:space="preserve">
+    <value>{0} availability windows created from staffing schedules.</value>
+  </data>
+  <data name="FromLabel" xml:space="preserve">
+    <value>From</value>
+  </data>
+  <data name="ToLabel" xml:space="preserve">
+    <value>To</value>
+  </data>
+  <data name="GroupLabel" xml:space="preserve">
+    <value>Group</value>
+  </data>
+  <data name="AllGroups" xml:space="preserve">
+    <value>All my groups</value>
+  </data>
+  <data name="Show" xml:space="preserve">
+    <value>Show</value>
+  </data>
+  <data name="TeamRangeHelp" xml:space="preserve">
+    <value>Up to {0} days at a time.</value>
+  </data>
+  <data name="TeamDaysHeader" xml:space="preserve">
+    <value>By day</value>
+  </data>
+  <data name="NoTeamDays" xml:space="preserve">
+    <value>Nothing to show for these dates.</value>
+  </data>
+  <data name="Col.Day" xml:space="preserve">
+    <value>Day</value>
+  </data>
+  <data name="Col.Who" xml:space="preserve">
+    <value>Who</value>
+  </data>
+  <data name="ResponseFormat" xml:space="preserve">
+    <value>responds in {0} min</value>
+  </data>
+  <data name="TeamMembersHeader" xml:space="preserve">
+    <value>Members</value>
+  </data>
+  <data name="TeamMembersHelp" xml:space="preserve">
+    <value>Open a member to add or change their availability for them.</value>
+  </data>
+  <data name="LaborClassesHeader" xml:space="preserve">
+    <value>Labor classes</value>
+  </data>
+  <data name="NoLaborClasses" xml:space="preserve">
+    <value>No labor classes set.</value>
+  </data>
+  <data name="Col.Member" xml:space="preserve">
+    <value>Member</value>
+  </data>
+  <data name="Col.LaborClass" xml:space="preserve">
+    <value>Labor class</value>
+  </data>
+  <data name="Col.EffectiveFrom" xml:space="preserve">
+    <value>From</value>
+  </data>
+  <data name="Col.EffectiveTo" xml:space="preserve">
+    <value>To</value>
+  </data>
+  <data name="Col.InEffect" xml:space="preserve">
+    <value>In effect</value>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>Yes</value>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="AddLaborClassHeader" xml:space="preserve">
+    <value>Set a labor class</value>
+  </data>
+  <data name="MemberLabel" xml:space="preserve">
+    <value>Member</value>
+  </data>
+  <data name="LaborClassLabel" xml:space="preserve">
+    <value>Labor class</value>
+  </data>
+  <data name="CustomNameLabel" xml:space="preserve">
+    <value>Name (department-defined class)</value>
+  </data>
+  <data name="CustomNameHelp" xml:space="preserve">
+    <value>Required for a department-defined class, up to 50 characters.</value>
+  </data>
+  <data name="LaborClassHelp" xml:space="preserve">
+    <value>Leave the dates empty for a class with no start or end. A member can hold different classes over time.</value>
+  </data>
+  <data name="SaveLaborClass" xml:space="preserve">
+    <value>Save labor class</value>
+  </data>
+  <data name="LaborClass.Career" xml:space="preserve">
+    <value>Career</value>
+  </data>
+  <data name="LaborClass.PartTime" xml:space="preserve">
+    <value>Part-time</value>
+  </data>
+  <data name="LaborClass.PerDiem" xml:space="preserve">
+    <value>Per diem</value>
+  </data>
+  <data name="LaborClass.Volunteer" xml:space="preserve">
+    <value>Volunteer</value>
+  </data>
+  <data name="LaborClass.PaidOnCall" xml:space="preserve">
+    <value>Paid on call</value>
+  </data>
+  <data name="LaborClass.Dispatcher" xml:space="preserve">
+    <value>Dispatcher</value>
+  </data>
+  <data name="LaborClass.Contractor" xml:space="preserve">
+    <value>Contractor</value>
+  </data>
+  <data name="LaborClass.Custom" xml:space="preserve">
+    <value>Department-defined</value>
+  </data>
+  <data name="LaborClassSaved" xml:space="preserve">
+    <value>Labor class saved.</value>
+  </data>
+  <data name="LaborClassRemoved" xml:space="preserve">
+    <value>Labor class removed.</value>
+  </data>
+  <data name="DayRunsFormat" xml:space="preserve">
+    <value>The shift day runs from {0} to {1}.</value>
+  </data>
+  <data name="SegmentsHelp" xml:space="preserve">
+    <value>Partial: the member works only part of the day. Holdover: the member stays after the day ends. Early relief: the member starts before the day begins. Staffing, coverage and dispatch use the adjusted times.</value>
+  </data>
+  <data name="BackToShiftDay" xml:space="preserve">
+    <value>Back to the shift day</value>
+  </data>
+  <data name="SegmentsHeader" xml:space="preserve">
+    <value>Segments</value>
+  </data>
+  <data name="NoSegments" xml:space="preserve">
+    <value>No segments for this day.</value>
+  </data>
+  <data name="Col.Segment" xml:space="preserve">
+    <value>Segment</value>
+  </data>
+  <data name="Col.Group" xml:space="preserve">
+    <value>Group</value>
+  </data>
+  <data name="Col.From" xml:space="preserve">
+    <value>From</value>
+  </data>
+  <data name="Col.To" xml:space="preserve">
+    <value>To</value>
+  </data>
+  <data name="Col.Length" xml:space="preserve">
+    <value>Length</value>
+  </data>
+  <data name="AddSegmentHeader" xml:space="preserve">
+    <value>Add or change a segment</value>
+  </data>
+  <data name="SlotLabel" xml:space="preserve">
+    <value>Member</value>
+  </data>
+  <data name="SegmentKindLabel" xml:space="preserve">
+    <value>Segment</value>
+  </data>
+  <data name="SegmentKindHelp" xml:space="preserve">
+    <value>A holdover or early relief can last up to {0} hours. One segment of each type per member and day; saving again changes it.</value>
+  </data>
+  <data name="SegmentTimesHelp" xml:space="preserve">
+    <value>Partial: both times inside the day. Holdover: only the end is used (it starts when the day ends). Early relief: only the start is used (it ends when the day starts).</value>
+  </data>
+  <data name="SaveSegment" xml:space="preserve">
+    <value>Save segment</value>
+  </data>
+  <data name="Segment.Partial" xml:space="preserve">
+    <value>Partial</value>
+  </data>
+  <data name="Segment.Holdover" xml:space="preserve">
+    <value>Holdover</value>
+  </data>
+  <data name="Segment.EarlyRelief" xml:space="preserve">
+    <value>Early relief</value>
+  </data>
+  <data name="SlotFormat" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="HoursFormat" xml:space="preserve">
+    <value>{0} h</value>
+  </data>
+  <data name="SegmentSaved" xml:space="preserve">
+    <value>Segment saved.</value>
+  </data>
+  <data name="SegmentRemoved" xml:space="preserve">
+    <value>Segment removed.</value>
+  </data>
+  <data name="Error.Disabled" xml:space="preserve">
+    <value>Availability is not turned on for this department.</value>
+  </data>
+  <data name="Error.NotFound" xml:space="preserve">
+    <value>That item could not be found.</value>
+  </data>
+  <data name="Error.NotAllowed" xml:space="preserve">
+    <value>You are not allowed to do that.</value>
+  </data>
+  <data name="Error.NotAMember" xml:space="preserve">
+    <value>That person is not a current member of the department.</value>
+  </data>
+  <data name="Error.InvalidKind" xml:space="preserve">
+    <value>Choose a type.</value>
+  </data>
+  <data name="Error.InvalidDays" xml:space="preserve">
+    <value>Choose at least one day.</value>
+  </data>
+  <data name="Error.InvalidStartMinute" xml:space="preserve">
+    <value>Enter a valid start time.</value>
+  </data>
+  <data name="Error.InvalidDuration" xml:space="preserve">
+    <value>A window must last from 15 minutes to 14 days.</value>
+  </data>
+  <data name="Error.InvalidEffectiveDates" xml:space="preserve">
+    <value>Check the dates: the last date cannot be before the first.</value>
+  </data>
+  <data name="Error.InvalidWindow" xml:space="preserve">
+    <value>Enter a start and an end, with the end after the start.</value>
+  </data>
+  <data name="Error.ResponseNotStandby" xml:space="preserve">
+    <value>A response time is only for stand-by.</value>
+  </data>
+  <data name="Error.InvalidResponseMinutes" xml:space="preserve">
+    <value>The response time must be from 0 minutes to 24 hours.</value>
+  </data>
+  <data name="Error.InvalidStaffingLevel" xml:space="preserve">
+    <value>Choose one of the department's staffing levels.</value>
+  </data>
+  <data name="Error.InvalidLaborClass" xml:space="preserve">
+    <value>Choose a labor class and check its dates.</value>
+  </data>
+  <data name="Error.InvalidCustomName" xml:space="preserve">
+    <value>Enter a name of up to 50 characters for a department-defined class.</value>
+  </data>
+  <data name="Error.InvalidSegmentKind" xml:space="preserve">
+    <value>Choose a segment type.</value>
+  </data>
+  <data name="Error.InvalidSegmentWindow" xml:space="preserve">
+    <value>Check the times: a partial must fall inside the shift day and cannot cover all of it; a holdover must end after the day ends; an early relief must start before the day starts.</value>
+  </data>
+  <data name="Error.SegmentTooLong" xml:space="preserve">
+    <value>A holdover or early relief can last at most 24 hours.</value>
+  </data>
+  <data name="Error.NotOnShiftDay" xml:space="preserve">
+    <value>That member is not on this shift day.</value>
+  </data>
+  <data name="Error.NothingToConvert" xml:space="preserve">
+    <value>There are no active staffing schedules to convert.</value>
+  </data>
+  <data name="Error.InvalidRange" xml:space="preserve">
+    <value>Check the dates: up to 62 days, with the end on or after the start.</value>
+  </data>
+</root>

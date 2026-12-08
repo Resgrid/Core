@@ -1,0 +1,97 @@
+﻿@using Resgrid.Web.Areas.User.Models.ShiftAvailability
+@model LaborClassesView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftAvailability.ShiftAvailability> text
+@*
+    Shifts → Availability → Labor classes (SM4): department admins set each member's labor class (career, part-time, per diem, volunteer,
+    paid on call, dispatcher, contractor or a custom name) with optional effective dates; labor rules and pay read it.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["LaborClassesTitle"];
+    ViewData["AvailabilityTitle"] = text["LaborClassesTitle"].Value;
+    ViewData["AvailabilitySubtitle"] = text["LaborClassesSubtitle"].Value;
+    ViewData["AvailabilitySection"] = "LaborClasses";
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox" id="availability-labor-classes">
+        <div class="ibox-title"><h5>@text["LaborClassesHeader"]</h5></div>
+        <div class="ibox-content">
+            @if (Model.Rows.Count == 0)
+            {
+                <p class="text-muted">@text["NoLaborClasses"]</p>
+            }
+            else
+            {
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>@text["Col.Member"]</th>
+                            <th>@text["Col.LaborClass"]</th>
+                            <th>@text["Col.EffectiveFrom"]</th>
+                            <th>@text["Col.EffectiveTo"]</th>
+                            <th>@text["Col.InEffect"]</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model.Rows)
+                        {
+                            <tr>
+                                <td>@row.MemberName</td>
+                                <td>@row.ClassName</td>
+                                <td>@row.EffectiveFrom</td>
+                                <td>@row.EffectiveTo</td>
+                                <td>@(row.InEffect ? text["Yes"] : text["No"])</td>
+                                <td class="text-right">
+                                    <form asp-controller="ShiftAvailability" asp-action="DeleteLaborClass" asp-route-area="User" method="post" class="availability-inline-form">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@row.Id" />
+                                        <button type="submit" class="btn btn-xs btn-danger">@text["Delete"]</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+
+    <div class="ibox" id="availability-labor-class-form">
+        <div class="ibox-title"><h5>@text["AddLaborClassHeader"]</h5></div>
+        <div class="ibox-content">
+            @await Html.PartialAsync("_Errors", Model.Errors)
+            <form asp-controller="ShiftAvailability" asp-action="SaveLaborClass" asp-route-area="User" method="post" class="availability-form">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="Id" value="@Model.Input.Id" />
+                <div class="form-group">
+                    <label for="labor-class-member">@text["MemberLabel"]</label>
+                    <select class="form-control" id="labor-class-member" name="UserId">
+                        @foreach (var m in Model.Members) { <option value="@m.Value" selected="@m.Selected">@m.Text</option> }
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="labor-class-kind">@text["LaborClassLabel"]</label>
+                    <select class="form-control" id="labor-class-kind" name="ClassKind">
+                        @foreach (var k in Model.Kinds) { <option value="@k.Value" selected="@k.Selected">@k.Text</option> }
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="labor-class-custom">@text["CustomNameLabel"]</label>
+                    <input type="text" class="form-control" id="labor-class-custom" name="CustomName" maxlength="@MemberLaborClass.MaxCustomNameLength" value="@Model.Input.CustomName" />
+                    <span class="help-block">@text["CustomNameHelp"]</span>
+                </div>
+                <div class="form-inline">
+                    <label for="labor-class-from">@text["EffectiveFromLabel"]</label>
+                    <input type="date" class="form-control" id="labor-class-from" name="EffectiveFrom" value="@Model.Input.EffectiveFrom" />
+                    <label for="labor-class-to">@text["EffectiveToLabel"]</label>
+                    <input type="date" class="form-control" id="labor-class-to" name="EffectiveTo" value="@Model.Input.EffectiveTo" />
+                </div>
+                <span class="help-block">@text["LaborClassHelp"]</span>
+                <button type="submit" class="btn btn-primary">@text["SaveLaborClass"]</button>
+            </form>
+        </div>
+    </div>
+</div>

@@ -385,6 +385,31 @@ namespace Resgrid.Web.Areas.User.Controllers
 			return (await PreparePostedProtocolsAsync(call, collection, stored, false)).Attached.Count > 0;
 		}
 
+		/// <summary>How often, and how many times, Update Call re-reads a call whose dispatch claim is still outstanding.</summary>
+		private static readonly TimeSpan DispatchClaimPollInterval = TimeSpan.FromMilliseconds(100);
+		private const int DispatchClaimPolls = 20;
+
+		/// <summary>
+		/// The stored call once no live dispatch claim is outstanding on it. The scheduled-calls worker claims a due call
+		/// (HasBeenDispatched set, DispatchClaimedOn stamped) before it pages, then completes the claim, or gives it back with
+		/// HasBeenDispatched false when the queue refuses the page. A claim lasts one queue write, so the read waits about two
+		/// seconds for it to end. One still outstanding after that keeps the flag set: a give-back after the save still finds the
+		/// row it expects and puts the call back to waiting, and a completion keeps it sent. An abandoned claim is not waited on.
+		/// </summary>
+		private async Task<Resgrid.Model.Call> ReadSettledDispatchStateAsync(int callId)
+		{
+			var current = await _callsService.GetCallByIdAsync(callId);
+			for (var poll = 0; poll < DispatchClaimPolls && current != null && current.HasBeenDispatched == true &&
+				current.DispatchClaimedOn.HasValue && !CallDispatchClaims.IsAbandoned(current, DateTime.UtcNow); poll++)
+			{
+				// Not tied to the request: the links this edit took off the call are already deleted, so the save must still run.
+				await Task.Delay(DispatchClaimPollInterval, CancellationToken.None);
+				current = await _callsService.GetCallByIdAsync(callId);
+			}
+
+			return current;
+		}
+
 		/// <summary>
 		/// Adds a model error for every field the department's new-call policy requires that the call would be left
 		/// without, named by the label the department sees on its settings screen.
@@ -1888,11 +1913,13 @@ namespace Resgrid.Web.Areas.User.Controllers
 				// A schedule this edit left as it was (unchanged, or not on the form) can come due while this save runs: the
 				// scheduled-calls worker claims the call by setting HasBeenDispatched on the stored row, and the save below writes every
 				// column. Saving the undispatched copy read at the top would hand the call back to the worker, which would page it a
-				// second time, so a dispatch the worker recorded since that read is kept.
+				// second time, so a dispatch the worker recorded since that read is kept. A claim the worker still holds is waited
+				// out first: copied while outstanding, a claim the worker then gave back would leave the call marked sent and never
+				// retried.
 				if (call.DispatchOn.HasValue && call.HasBeenDispatched != true &&
 					call.DispatchOn == loadedDispatchOn && call.HasBeenDispatched == loadedHasBeenDispatched)
 				{
-					var current = await _callsService.GetCallByIdAsync(call.CallId);
+					var current = await ReadSettledDispatchStateAsync(call.CallId);
 					if (current != null && current.HasBeenDispatched == true && current.DispatchOn == call.DispatchOn)
 						call.HasBeenDispatched = true;
 				}

@@ -25,6 +25,13 @@ namespace Resgrid.Model.Services
 		/// <summary>The department may use protected workforce pay data and field costing (Phase E, Workforce.InternalCosting).</summary>
 		Task<bool> CanUseWorkforceAsync(int departmentId);
 
+		/// <summary>
+		/// The same decision as <see cref="CanUseWorkforceAsync"/>, except that a check which cannot be evaluated (a flag, module setting or
+		/// billing read throws) throws rather than reading as a denial. For a caller that can retry (the outbox's Business Ops hours sync), so a
+		/// transient failure is not taken for a confirmed "no". False is a confirmed denial.
+		/// </summary>
+		Task<bool> CanUseWorkforceOrThrowAsync(int departmentId);
+
 		/// <summary>The department may use California pay data reporting (Phase E, Compliance.CaliforniaPayDataReporting); additionally requires the department's Advanced Data Protection state to be Enabled.</summary>
 		Task<bool> CanUsePayDataReportingAsync(int departmentId);
 

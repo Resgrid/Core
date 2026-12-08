@@ -215,6 +215,29 @@ a.rgw-stat-tile:hover, a.rgw-stat-tile:focus { border-color: #1ab394; text-decor
 .rgw-card h4 { margin: 0; }
 .rgw-card .rgw-card-meta { color: #676a6c; font-size: 12px; }
 .rgw-card .rgw-card-action { margin-top: auto; }
+
+/* Help > What's new: the release summary, one card per item (title, text, then its buttons) and the earlier releases list. */
+.rgw-whatsnew-summary { font-size: 15px; color: #3d3d3d; margin: 0 0 15px 0; }
+.rgw-whatsnew-items { list-style: none; margin: 0 0 15px 0; padding: 0; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); }
+.rgw-whatsnew-items .rgw-card p { margin: 0; }
+.rgw-whatsnew-items .rgw-card .rgw-card-action { margin-bottom: 0; padding-top: 6px; }
+.rgw-whatsnew-footer { margin-bottom: 0; }
+.rgw-whatsnew-history { margin: 0; }
+.rgw-whatsnew-history li + li { margin-top: 10px; }
+
+/* Help > Guided tours: one panel per tour; each task is a numbered step (marker, then title, hint and buttons stacked). */
+.rgw-tours-grid { grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 20px; align-items: start; }
+.rgw-tours-grid > .ibox { margin-bottom: 0; }
+.rgw-tours-grid .ibox-content > .rgw-toolbar:last-child { margin-bottom: 0; }
+.rgw-tour-tasks { list-style: none; margin: 0 0 15px 0; padding: 0; }
+.rgw-tour-tasks > li { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px solid #f0f0f0; }
+.rgw-tour-tasks > li:last-child { border-bottom: 0; }
+.rgw-tour-task-marker { flex: 0 0 24px; height: 24px; border: 1px solid #d5d8db; border-radius: 50%; color: #676a6c; font-size: 12px; font-weight: 600; line-height: 22px; text-align: center; }
+.rgw-tour-task-done .rgw-tour-task-marker { background: #1ab394; border-color: #1ab394; color: #ffffff; }
+.rgw-tour-task-body { flex: 1 1 auto; min-width: 0; }
+.rgw-tour-task-body .rgw-sub { margin-top: 2px; }
+.rgw-tour-task-done .rgw-tour-task-body > strong { color: #676a6c; }
+.rgw-tour-task-actions { margin: 6px 0 0 0; gap: 5px; }
 .rgw-next-action { border-left: 4px solid #1ab394; background: #f3faf8; padding: 12px 16px; margin-bottom: 16px; }
 .rgw-progress-honest { color: #676a6c; font-size: 12px; }
 .rgw-mono { font-family: Menlo, Consolas, monospace; font-size: 11px; color: #888888; }

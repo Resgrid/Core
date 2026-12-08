@@ -1,0 +1,151 @@
+﻿@using Resgrid.Model
+@using Resgrid.Web.Areas.User.Models.ShiftRecall
+@model RecallStartView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftRecall.ShiftRecall> text
+@*
+    Shifts → Recall → Start (SM5, Start Recall holders): an emergency recall (VS26) or a deployment availability poll (VS28). "Count" shows how
+    many members would be asked without starting anything. An emergency recall is life safety: it ignores quiet hours and the delivery caps,
+    and its text messages and voice calls still count toward the month's use. A poll honours both.
+*@
+@{
+    var heading = Model.IsPoll ? text["PollTitle"].Value : text["StartTitle"].Value;
+    var action = Model.IsPoll ? "DeploymentPoll" : "Start";
+    ViewBag.Title = "Resgrid | " + heading;
+    ViewData["RecallTitle"] = heading;
+    ViewData["RecallSubtitle"] = Model.IsPoll ? text["PollHelp"].Value : text["StartHelp"].Value;
+    ViewData["RecallSection"] = Model.IsPoll ? "Poll" : "Start";
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    @await Html.PartialAsync("_Errors", Model.Errors)
+
+    @if (Model.PreviewCount.HasValue)
+    {
+        <div class="alert alert-info" role="status" id="recall-preview">@string.Format(text["PreviewResult"].Value, Model.PreviewCount.Value)</div>
+    }
+
+    @if (Model.IsPoll && Model.Deployments.Count == 0)
+    {
+        <div class="alert alert-warning" id="recall-no-deployments">@text["NoOpenDeployments"]</div>
+    }
+
+    <div class="ibox" id="recall-start">
+        <div class="ibox-title"><h5>@heading</h5></div>
+        <div class="ibox-content">
+            @if (Model.IsPoll)
+            {
+                @if (Model.QuietNow)
+                {
+                    <div class="alert alert-warning" id="recall-quiet-now">@text["QuietNowNote"]</div>
+                }
+            }
+            else
+            {
+                <div class="alert alert-warning" id="recall-emergency-note"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> @text["EmergencyCostNote"]</div>
+            }
+            <form asp-controller="ShiftRecall" asp-action="@action" asp-route-area="User" method="post" class="form-horizontal" id="recall-start-form">
+                @Html.AntiForgeryToken()
+                @if (Model.IsPoll)
+                {
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" for="recall-deployment">@text["DeploymentLabel"]</label>
+                        <div class="col-sm-6">
+                            <select class="form-control" id="recall-deployment" name="DeploymentId" required>
+                                @foreach (var item in Model.Deployments)
+                                {
+                                    <option value="@item.Value" selected="@item.Selected">@item.Text</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                }
+                <div class="form-group">
+                    <label class="col-sm-3 control-label" for="recall-text">@text["MessageLabel"]</label>
+                    <div class="col-sm-6"><textarea class="form-control" id="recall-text" name="Message" rows="3" maxlength="@Recall.MaxMessageLength" required="@(!Model.IsPoll)">@Model.Message</textarea></div>
+                    <div class="col-sm-3"><span class="help-block m-b-none">@(Model.IsPoll ? text["PollMessageHelp"] : text["MessageHelp"])</span></div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-3 control-label" for="recall-report-to">@text["ReportToLabel"]</label>
+                    <div class="col-sm-6"><input type="text" class="form-control" id="recall-report-to" name="ReportTo" value="@Model.ReportTo" maxlength="@Recall.MaxReportToLength" /></div>
+                    <div class="col-sm-3"><span class="help-block m-b-none">@text["ReportToHelp"]</span></div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-3 control-label" for="recall-group">@text["GroupLabel"]</label>
+                    <div class="col-sm-6">
+                        <select class="form-control" id="recall-group" name="GroupId">
+                            @foreach (var item in Model.Groups)
+                            {
+                                <option value="@item.Value" selected="@item.Selected">@item.Text</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-3 control-label" for="recall-roles">@text["RolesLabel"]</label>
+                    <div class="col-sm-6">
+                        <select class="form-control" id="recall-roles" name="RoleIds" multiple size="@Math.Min(8, Math.Max(3, Model.Roles.Count))">
+                            @foreach (var item in Model.Roles)
+                            {
+                                <option value="@item.Value" selected="@item.Selected">@item.Text</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-sm-3"><span class="help-block m-b-none">@text["RolesHelp"]</span></div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-3 control-label" for="recall-needed">@text["NeededLabel"]</label>
+                    <div class="col-sm-2"><input type="number" class="form-control" id="recall-needed" name="Needed" value="@Model.Needed" min="1" max="@RecallLimits.MaxNeeded" /></div>
+                    <div class="col-sm-4"><span class="help-block m-b-none">@text["NeededHelp"]</span></div>
+                </div>
+                <div class="form-group">
+                    <span class="col-sm-3 control-label">@text["ChannelsLabel"]</span>
+                    <div class="col-sm-9">
+                        <div class="checkbox"><label><input type="checkbox" checked disabled /> @text["Channel.Push"]</label></div>
+                        <div class="checkbox">
+                            <label><input type="checkbox" name="Sms" value="true" id="recall-sms" checked="@Model.Sms" disabled="@(!Model.AllowSms)" /> @text["Channel.Sms"]</label>
+                            @if (!Model.AllowSms) { <span class="text-muted">@text["ChannelNotAllowed"]</span> }
+                        </div>
+                        <div class="checkbox">
+                            <label><input type="checkbox" name="Voice" value="true" id="recall-voice" checked="@Model.Voice" disabled="@(!Model.AllowVoice)" /> @text["Channel.Voice"]</label>
+                            @if (!Model.AllowVoice) { <span class="text-muted">@text["ChannelNotAllowed"]</span> }
+                        </div>
+                        <div class="checkbox"><label><input type="checkbox" name="Email" value="true" id="recall-email" checked="@Model.Email" /> @text["Channel.Email"]</label></div>
+                        <span class="help-block m-b-none" id="recall-monthly-use">@string.Format(text["MonthlyUse"].Value, Model.MonthlySmsUsed, Model.MonthlyVoiceUsed)</span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-sm-offset-3 col-sm-9">
+                        <div class="checkbox"><label><input type="checkbox" name="IncludeOnDuty" value="true" id="recall-include-on-duty" checked="@Model.IncludeOnDuty" /> @(Model.IsPoll ? text["IncludeOnDutyPollLabel"] : text["IncludeOnDutyLabel"])</label></div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-3 control-label" for="recall-closes">@text["ClosesInLabel"]</label>
+                    <div class="col-sm-3">
+                        <select class="form-control" id="recall-closes" name="ClosesIn">
+                            @foreach (var item in Model.ClosesChoices)
+                            {
+                                <option value="@item.Value" selected="@item.Selected">@item.Text</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="col-sm-offset-3 col-sm-9">
+                        <button type="submit" name="preview" value="true" formnovalidate class="btn btn-default" id="recall-preview-button">@text["PreviewButton"]</button>
+                        @if (Model.IsPoll)
+                        {
+                            <button type="submit" class="btn btn-primary" id="recall-start-button" disabled="@(Model.Deployments.Count == 0)">@text["StartPollButton"]</button>
+                        }
+                        else
+                        {
+                            <button type="submit" class="btn btn-danger" id="recall-start-button" onclick="return confirm(this.getAttribute('data-confirm'));" data-confirm="@text["StartConfirm"]">@text["StartButton"]</button>
+                        }
+                        <a class="btn btn-white" asp-controller="ShiftRecall" asp-action="Index" asp-route-area="User">@text["Cancel"]</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

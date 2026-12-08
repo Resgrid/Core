@@ -83,7 +83,7 @@ namespace Resgrid.Tests.Web.User
 			builder.Logging.ClearProviders();
 			builder.WebHost.UseUrls("http://127.0.0.1:0");
 			builder.Services.AddHttpContextAccessor();
-			builder.Services.AddLocalization(); builder.Services.AddAdminAssistFieldHelpStubs(); builder.Services.AddWebOptimizer();
+			builder.Services.AddLocalization(); builder.Services.AddAdminAssistFieldHelpStubs(); builder.Services.AddWebOptimizerForTests();
 			builder.Services.AddDataProtection().UseEphemeralDataProtectionProvider();
 			builder.Services.AddAuthentication("poi-test").AddScheme<AuthenticationSchemeOptions, TestAuthentication>("poi-test", _ => { });
 			builder.Services.AddAuthorization();

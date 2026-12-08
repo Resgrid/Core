@@ -164,11 +164,12 @@
                             <td>@(finding.Limit > 0 ? TimePayForm.Hours(finding.Limit) : "")</td>
                             <td><span class="label @SeverityClass(finding.Severity)">@SeverityLabel(finding.Severity)</span></td>
                             <td class="text-right">
-                                @if (finding.Overridden)
+                                @* A finding that needs correction (a rate in another currency) is never shown as overridden or offered an override. *@
+                                @if (finding.Overridden && finding.Overridable)
                                 {
                                     <span class="text-muted small"><i class="fa fa-check" aria-hidden="true"></i> @L["Overridden"] @time.Format(finding.OverriddenOn)</span>
                                 }
-                                else if (detail.CanOverride && finding.Severity >= (int)PayRuleSeverities.RequireReason)
+                                else if (detail.CanOverride && finding.Overridable && finding.Severity >= (int)PayRuleSeverities.RequireReason)
                                 {
                                     <form asp-action="OverrideFinding" asp-route-id="@card.Id" method="post" class="form-inline">
                                         @Html.AntiForgeryToken()<input type="hidden" name="findingKey" value="@finding.Key" />

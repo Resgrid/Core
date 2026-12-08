@@ -313,6 +313,14 @@ namespace Resgrid.Services
 			return savedCall;
 		}
 
+		public async Task ProtectStoredCallProtocolsAsync(int departmentId, IEnumerable<CallProtocol> rows, CancellationToken cancellationToken = default(CancellationToken))
+		{
+			// Read from the store, so a REDACTED placeholder here is not a reader's round trip: nothing restores it, and it is left alone.
+			foreach (var row in (rows ?? Enumerable.Empty<CallProtocol>()).Where(p => p != null && p.CallProtocolId > 0 &&
+				CallProtocolProtection.HasPlaintext(p) && !CallProtocolProtection.HasPlaceholder(p)))
+				await CallProtocolProtection.ProtectAsync(_protectedWriteService.Value, _callProtocolsRepository, departmentId, row, null, cancellationToken);
+		}
+
 		/// <summary>ADP catalog 39 write net for the protocols that rode the call's save cascade (<see cref="CallProtocolProtection"/>).</summary>
 		private async Task ProtectCallProtocolsAsync(Call savedCall, CancellationToken cancellationToken)
 		{

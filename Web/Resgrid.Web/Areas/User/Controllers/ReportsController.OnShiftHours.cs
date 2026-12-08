@@ -224,6 +224,21 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			string NameFor(string userId) => userId != null && names.TryGetValue(userId, out var name) && !String.IsNullOrWhiteSpace(name) ? name : unknown;
 
+			// A traded-from name follows the same personnel visibility as the people rows: a visible member who worked a trade for a hidden one
+			// shows a label that names no one, in the report and its CSV.
+			var hiddenTradedFrom = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+			foreach (var tradedFromId in report.People
+				         .SelectMany(x => x.Entries)
+				         .Where(x => x.IsTrade && !String.IsNullOrWhiteSpace(x.TradedFromUserId))
+				         .Select(x => x.TradedFromUserId)
+				         .Distinct(StringComparer.OrdinalIgnoreCase))
+			{
+				if (!await _authorizationService.CanUserViewPersonViaMatrixAsync(tradedFromId, UserId, DepartmentId))
+					hiddenTradedFrom.Add(tradedFromId);
+			}
+			var hiddenMember = _onShiftHoursLocalizer["TradedFromHidden"].Value;
+			string TradedFromFor(string userId) => userId != null && hiddenTradedFrom.Contains(userId) ? hiddenMember : NameFor(userId);
+
 			foreach (var person in report.People)
 			{
 				if (!await _authorizationService.CanUserViewPersonViaMatrixAsync(person.UserId, UserId, DepartmentId))
@@ -256,7 +271,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 						Hours = x.Hours,
 						IsPartial = x.IsPartial,
 						Source = x.Source,
-						TradedFromName = x.IsTrade ? NameFor(x.TradedFromUserId) : null,
+						TradedFromName = x.IsTrade ? TradedFromFor(x.TradedFromUserId) : null,
 						Assignment = x.UnitId.HasValue
 							? (unitNames.TryGetValue(x.UnitId.Value, out var unitName) ? unitName : "")
 							: (x.DepartmentGroupId.HasValue && groupNames.TryGetValue(x.DepartmentGroupId.Value, out var groupName) ? groupName : "")

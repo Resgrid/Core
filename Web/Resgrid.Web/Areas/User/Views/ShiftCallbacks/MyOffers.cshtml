@@ -1,0 +1,65 @@
+﻿@using Resgrid.Web.Areas.User.Models.ShiftCallbacks
+@model MyOffersView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftCallbacks.ShiftCallbacks> text
+@*
+    The member's open callback offers (SM5): accept or decline each. The first member to accept gets the seat; a late accept is told so.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["MyOffersTitle"];
+    ViewData["CallbacksTitle"] = text["MyOffersTitle"].Value;
+    ViewData["CallbacksSubtitle"] = text["MyOffersSubtitle"].Value;
+    ViewData["CallbacksSection"] = "MyOffers";
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox" id="callbacks-myoffers">
+        <div class="ibox-title"><h5>@text["MyOffersTitle"]</h5></div>
+        <div class="ibox-content">
+            @if (Model.Offers.Count == 0)
+            {
+                <p class="text-muted" id="callbacks-myoffers-none">@text["NoOffersForMe"]</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-striped rgw-table" id="callbacks-myoffers-table">
+                        <thead>
+                            <tr>
+                                <th>@text["Col.When"]</th>
+                                <th>@text["Col.Shift"]</th>
+                                <th>@text["Col.Seat"]</th>
+                                <th>@text["Col.AnswerBy"]</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var offer in Model.Offers)
+                            {
+                                <tr>
+                                    <td>@offer.When</td>
+                                    <td>@offer.ShiftName</td>
+                                    <td>@offer.Seat</td>
+                                    <td>@offer.Expires</td>
+                                    <td class="rgw-row-actions">
+                                        <form method="post" asp-controller="ShiftCallbacks" asp-action="Respond" asp-route-area="User" asp-route-id="@offer.OfferId" class="callback-inline-form">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="accept" value="true" />
+                                            <button type="submit" class="btn btn-primary btn-xs"><i class="fa fa-check" aria-hidden="true"></i> @text["Accept"]</button>
+                                        </form>
+                                        <form method="post" asp-controller="ShiftCallbacks" asp-action="Respond" asp-route-area="User" asp-route-id="@offer.OfferId" class="callback-inline-form">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="accept" value="false" />
+                                            <button type="submit" class="btn btn-default btn-xs"><i class="fa fa-times" aria-hidden="true"></i> @text["Decline"]</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

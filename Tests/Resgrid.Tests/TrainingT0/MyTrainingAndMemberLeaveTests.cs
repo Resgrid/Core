@@ -159,6 +159,7 @@ namespace Resgrid.Tests.TrainingT0
 		private Mock<IMemberLeavePeriodsRepository> _repository;
 		private Mock<IDepartmentsService> _departments;
 		private Mock<IEventAggregator> _events;
+		private Mock<IRosterService> _roster;
 		private MemberLeaveService _service;
 
 		[SetUp]
@@ -174,7 +175,33 @@ namespace Resgrid.Tests.TrainingT0
 					: new DepartmentMember { DepartmentId = departmentId, UserId = userId.ToLowerInvariant() });
 			_repository.Setup(x => x.SaveOrUpdateAsync(It.IsAny<MemberLeavePeriod>(), It.IsAny<CancellationToken>(), true))
 				.ReturnsAsync((MemberLeavePeriod p, CancellationToken _, bool _) => p);
-			_service = new MemberLeaveService(_repository.Object, _departments.Object, _events.Object);
+			_roster = new Mock<IRosterService>();
+			_service = new MemberLeaveService(_repository.Object, _departments.Object, _events.Object, new Lazy<IRosterService>(() => _roster.Object));
+		}
+
+		[Test]
+		public async Task Every_stored_leave_change_moves_the_roster_cache_to_a_new_version()
+		{
+			_repository.Setup(x => x.GetByIdAsync(5)).ReturnsAsync(new MemberLeavePeriod { MemberLeavePeriodId = 5, DepartmentId = DepartmentId, UserId = "ff1" });
+			_repository.Setup(x => x.GetByIdAsync(6)).ReturnsAsync(new MemberLeavePeriod { MemberLeavePeriodId = 6, DepartmentId = DepartmentId, UserId = "ff1", Source = (int)MemberLeaveSources.Relief });
+			_repository.Setup(x => x.DeleteForDepartmentAsync(DepartmentId, It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
+			var start = new DateTime(2026, 12, 7, 12, 0, 0, DateTimeKind.Utc);
+
+			await _service.SaveAsync(DepartmentId, "ff1", new DateTime(2026, 12, 1), new DateTime(2026, 12, 2), MemberLeaveKinds.Medical, null, "officer");
+			await _service.DeleteAsync(DepartmentId, 5, "officer");
+			await _service.SaveReliefAsync(DepartmentId, "ff1", start, start.AddHours(2), "officer");
+			await _service.RemoveReliefAsync(DepartmentId, 6);
+
+			_roster.Verify(x => x.InvalidateAsync(DepartmentId), Times.Exactly(4));
+		}
+
+		[Test]
+		public async Task A_refused_change_leaves_the_roster_cache_alone()
+		{
+			await _service.SaveAsync(DepartmentId, "gone", new DateTime(2026, 12, 1), new DateTime(2026, 12, 2), MemberLeaveKinds.Other, null, "officer");
+			await _service.DeleteAsync(DepartmentId, 404, "officer");
+
+			_roster.Verify(x => x.InvalidateAsync(It.IsAny<int>()), Times.Never);
 		}
 
 		[Test]

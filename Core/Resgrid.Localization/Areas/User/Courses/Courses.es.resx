@@ -107,7 +107,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="AddonNotice" xml:space="preserve">
-    <value>Crear y asignar cursos requiere el complemento LMS. La Academia Resgrid es gratuita para todos.</value>
+    <value>Crear y asignar cursos requiere el complemento LMS, que no incluye contenido de cursos: los departamentos crean o importan los suyos. La Academia Resgrid es gratuita para todos.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="AddOwnerButton" xml:space="preserve">
@@ -831,11 +831,11 @@
     <comment>machine-translated</comment>
   </data>
   <data name="LibraryIntro" xml:space="preserve">
-    <value>Los cursos de su departamento: crear, aprobar, publicar, asignar e informar.</value>
+    <value>Los cursos que su departamento crea o importa: redactar, aprobar, publicar, asignar e informar. El LMS no trae contenido de cursos propio.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="LibraryTitle" xml:space="preserve">
-    <value>Biblioteca de cursos</value>
+    <value>Gestionar cursos</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Lifecycle.AlreadyDecided" xml:space="preserve">
@@ -1026,6 +1026,10 @@
     <value>Nuevo curso</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="ImportCourseButton" xml:space="preserve">
+    <value>Importar un curso</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="NewLessonFormat" xml:space="preserve">
     <value>Nueva lección: {0}</value>
     <comment>machine-translated</comment>
@@ -1055,7 +1059,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="NoCourses" xml:space="preserve">
-    <value>Aún no hay cursos.</value>
+    <value>Aún no hay cursos. El LMS no incluye contenido de cursos: cree los suyos, parta de una plantilla de Resgrid o importe un curso SCORM, cmi5 o LTI 1.3 que ya tenga.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="NoneOption" xml:space="preserve">
@@ -1851,11 +1855,11 @@
     <comment>machine-translated</comment>
   </data>
   <data name="Studio.TabsLabel" xml:space="preserve">
-    <value>Secciones de la biblioteca de cursos</value>
+    <value>Secciones de gestión de cursos</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Studio.StartersTab" xml:space="preserve">
-    <value>Cursos iniciales</value>
+    <value>Plantillas iniciales</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Studio.DraftTab" xml:space="preserve">
@@ -1923,7 +1927,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="Studio.StarterCloned" xml:space="preserve">
-    <value>Curso inicial copiado como borrador: {0} lecciones y {1} preguntas. Adáptelo y envíelo para su aprobación.</value>
+    <value>Plantilla copiada como curso borrador: {0} lecciones y {1} preguntas. Complétela con sus propios procedimientos y materiales y envíela para su aprobación.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Studio.Drafted" xml:space="preserve">
@@ -1999,7 +2003,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="Studio.StarterAttribution" xml:space="preserve">
-    <value>Basado en el curso inicial de Resgrid «{0}» (revisión {1}). Cualquier departamento de Resgrid puede usar y adaptar libremente el contenido inicial de Resgrid; no está acreditado.</value>
+    <value>Basado en la plantilla inicial de Resgrid «{0}» (revisión {1}). Las plantillas de Resgrid son gratuitas para que cualquier departamento de Resgrid las use y adapte; no conllevan acreditación.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Studio.StarterBankName" xml:space="preserve">
@@ -2007,27 +2011,27 @@
     <comment>machine-translated</comment>
   </data>
   <data name="Studio.StartersTitle" xml:space="preserve">
-    <value>Cursos iniciales</value>
+    <value>Plantillas iniciales</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Studio.StartersIntro" xml:space="preserve">
-    <value>Cursos escritos por Resgrid para empezar. Copie uno en su departamento como borrador, adáptelo y publíquelo con su aprobación habitual.</value>
+    <value>Plantillas breves escritas por Resgrid para dar un primer impulso a su propio curso: un esquema, algunas lecciones breves y preguntas de comprobación. No son cursos de formación terminados ni una biblioteca de cursos. Copie una en su departamento como borrador, complétela con sus propios procedimientos y materiales y publíquela con su aprobación habitual.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Studio.AuthorNeeded" xml:space="preserve">
-    <value>Para copiar un curso inicial se necesitan Gestionar cursos y un complemento LMS activo.</value>
+    <value>Copiar una plantilla requiere Gestionar cursos y un complemento LMS activo.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Studio.StartersLicence" xml:space="preserve">
-    <value>Los cursos iniciales son texto propio de Resgrid en lenguaje sencillo: sin texto de normas y sin acreditación. Su copia conserva la atribución.</value>
+    <value>Las plantillas son texto propio de Resgrid en lenguaje claro: sin texto de normas y sin acreditación. Su copia conserva la atribución.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Studio.StarterFacts" xml:space="preserve">
-    <value>{0} módulos · {1} lecciones · {2} horas · revisión {3}</value>
+    <value>Plantilla: {0} módulos · {1} lecciones breves · {2} preguntas de comprobación · revisión {3}</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Studio.LicenceResgridStarter" xml:space="preserve">
-    <value>Licencia inicial de Resgrid: uso y adaptación libres</value>
+    <value>Licencia de plantillas de Resgrid: uso y adaptación gratuitos</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Studio.CloneButton" xml:space="preserve">
@@ -2035,15 +2039,15 @@
     <comment>machine-translated</comment>
   </data>
   <data name="Studio.PartnerHeader" xml:space="preserve">
-    <value>Contenido de socios</value>
+    <value>Cursos que ya tiene</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Studio.PartnerIntro" xml:space="preserve">
-    <value>La formación continua acreditada sigue siendo del socio que tiene la acreditación. Resgrid la inicia y registra la finalización.</value>
+    <value>Resgrid no ofrece contenido de cursos de socios ni acreditado. Los cursos que su departamento ya tiene de otro sistema de aprendizaje, o que licencia directamente de un proveedor de contenido, se importan y se reproducen aquí; cualquier acreditación sigue siendo del proveedor y Resgrid registra la finalización.</value>
     <comment>machine-translated</comment>
   </data>
-  <data name="Studio.PartnerComing" xml:space="preserve">
-    <value>Llega con la compatibilidad con estándares (LTI, SCORM y cmi5).</value>
+  <data name="Studio.PartnerSetUp" xml:space="preserve">
+    <value>Configurar en Estándares</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Studio.Starter.resgrid-onboarding.Title" xml:space="preserve">
@@ -2079,19 +2083,19 @@
     <comment>machine-translated</comment>
   </data>
   <data name="Studio.Starter.partner-ce-lti.Title" xml:space="preserve">
-    <value>Formación continua de socios (LTI 1.3)</value>
+    <value>Cursos de su propio proveedor de contenido (LTI 1.3)</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Studio.Starter.partner-ce-lti.Summary" xml:space="preserve">
-    <value>Cursos acreditados de un socio de contenidos, iniciados desde Resgrid con las finalizaciones registradas en el expediente.</value>
+    <value>Cursos de formación continua o e-learning que su departamento licencia directamente de un proveedor, registrados como herramienta LTI 1.3 y abiertos desde una lección, con la puntuación enviada al expediente.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Studio.Starter.partner-packages-scorm.Title" xml:space="preserve">
-    <value>Paquetes de cursos de socios (SCORM / cmi5)</value>
+    <value>Paquetes de cursos que ya tiene (SCORM / cmi5)</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Studio.Starter.partner-packages-scorm.Summary" xml:space="preserve">
-    <value>Paquetes comprados a un socio o exportados desde otro sistema de aprendizaje, reproducidos en un reproductor aislado.</value>
+    <value>Paquetes exportados de otro sistema de aprendizaje o comprados a un proveedor, subidos como SCORM 1.2/2004 o cmi5 y reproducidos en un reproductor aislado.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Studio.DraftTitle" xml:space="preserve">
@@ -2315,7 +2319,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="Studio.OriginStarterHeader" xml:space="preserve">
-    <value>Curso inicial.</value>
+    <value>Creado a partir de una plantilla de Resgrid.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Studio.OriginLicenceFormat" xml:space="preserve">

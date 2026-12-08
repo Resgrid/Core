@@ -1,0 +1,21 @@
+﻿@using Resgrid.Web.Areas.User.Models.ShiftRecall
+@model List<RecallRowView>
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftRecall.ShiftRecall> text
+@* A list of recalls with a link to each console. *@
+<table class="table table-striped">
+    <thead><tr><th>@text["Col.Started"]</th><th>@text["Col.Kind"]</th><th>@text["Col.Message"]</th><th>@text["Col.ReportTo"]</th><th>@text["Col.Closes"]</th><th class="recall-num">@text["Col.Recipients"]</th><th></th></tr></thead>
+    <tbody>
+        @foreach (var row in Model)
+        {
+            <tr>
+                <td>@row.Started</td>
+                <td>@row.KindText</td>
+                <td class="recall-message">@row.Message</td>
+                <td>@row.ReportTo</td>
+                <td>@row.Closes</td>
+                <td class="recall-num">@row.Recipients</td>
+                <td><a class="btn btn-xs btn-primary" asp-controller="ShiftRecall" asp-action="Console" asp-route-id="@row.Id" asp-route-area="User">@text["OpenConsole"]</a></td>
+            </tr>
+        }
+    </tbody>
+</table>

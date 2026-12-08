@@ -768,6 +768,42 @@ ChecklistReminderSettingsUpdated,
 		// forgiven on the creditor's behalf), or the department trade rules changed (ids, kinds, members, hours and reason codes; there is no
 		// free text on the ledger, D38).
 		ShiftTradeLedgerAdjusted,
-		ShiftTradeRulesChanged
+		ShiftTradeRulesChanged,
+		// Shifts SM1 (§4.2, SF-18): a shift's start or length changed (ids, start minute, length, and whether days already started moved), or
+		// the department roster options changed (static crews on duty, qualification mode, conflict display).
+		ShiftTimesChanged,
+		ShiftRosterPolicyChanged,
+		// Shifts SM3 (§12.4): a rotation pattern changed (with its version), a shift's rotation binding was applied, changed or removed (days
+		// added and removed), a skip, holiday or move was recorded or removed, a relief rule or its member groups changed or a relief day was
+		// cancelled, a position or the role coverage hierarchy changed, or a seat's qualification mode changed (Warn, Block).
+		ShiftPatternChanged,
+		ShiftPatternRegenerated,
+		ShiftDayExceptionChanged,
+		ReliefRuleChanged,
+		ShiftPositionChanged,
+		RoleCoverageChanged,
+		SeatQualificationModeChanged,
+		// Shifts SM4 (§12.3): a member's labor classes changed, a supervisor set or removed a member's availability, a partial, holdover or
+		// early-relief segment was recorded or removed, a labor rule set was activated, changed or retired, a Block or RequireReason finding
+		// was overridden (never the reason text), or a working-time opt-out was recorded or withdrawn.
+		MemberLaborClassChanged,
+		AvailabilitySetBySupervisor,
+		ShiftSegmentAdjusted,
+		LaborRuleSetActivated,
+		LaborRuleSetChanged,
+		LaborRuleOverridden,
+		WorkingTimeOptOutRecorded,
+		WorkingTimeOptOutWithdrawn,
+		// Shifts SM5 (§12.3): a vacancy was opened by hand, cancelled or filled by hand, a callback campaign was started or stopped, an
+		// emergency recall or deployment poll was started or closed, or the delivery policy (channels, waves, quiet hours, caps) changed.
+		// Reason codes only; the offer log itself is the hash-chained VacancyOfferEvents table.
+		VacancyCreatedManually,
+		VacancyCancelled,
+		VacancyFilledManually,
+		CampaignStarted,
+		CampaignStopped,
+		RecallStarted,
+		RecallClosed,
+		VacancyDeliveryPolicyChanged
 	}
 }

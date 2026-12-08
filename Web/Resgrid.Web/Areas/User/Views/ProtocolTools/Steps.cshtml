@@ -195,9 +195,10 @@
     else if (serverRevealed)
     {
         <script type="text/javascript">
-            // StepsRevealed rendered the step notes in plain text: when the grant expires (or is concealed) the page is replaced by the withheld GET.
+            // StepsRevealed rendered the step notes in plain text: when the grant expires (or is concealed) the page content leaves the DOM (held
+            // in the reveal module's memory only). A step note being typed waits for a re-verify; otherwise the page is replaced by the withheld GET.
             window.resgridAdpPageConcealed = function () {
-                window.location.replace(@Html.ScriptJson(Url.Action("Steps", "ProtocolTools", new { area = "User", callId = Model.Call.CallId, callProtocolId = checklist.Row.CallProtocolId })));
+                resgridAdpReveal.concealServerContent({ hold: document.querySelector('.wrapper-content'), withheldUrl: @Html.ScriptJson(Url.Action("Steps", "ProtocolTools", new { area = "User", callId = Model.Call.CallId, callProtocolId = checklist.Row.CallProtocolId })) });
             };
         </script>
         <partial name="_AdpRevealScripts" model="adpReveal" />

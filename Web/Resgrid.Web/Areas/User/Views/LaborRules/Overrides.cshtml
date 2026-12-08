@@ -1,0 +1,104 @@
+@using System.Globalization
+@using Resgrid.Web.Areas.User.Models.LaborRules
+@model LaborRuleOverridesView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.LaborRules.LaborRules> text
+@*
+    The overrides log (Shifts SM4): labor rule findings gone past with a reason in the last 90 days, with the set and version, who for, who
+    by, and the reason. Reasons are ADP catalog 43: sealed on a page load; step-up posts the grant to OverridesRevealed, which renders the
+    reasons the viewer may read (Manage or Override Labor Rules holders, and the member). Override holders locked to group see their groups.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["ModuleTitle"];
+    ViewData["LaborRulesTitle"] = text["TabOverrides"].Value;
+    ViewData["LaborRulesSection"] = "Overrides";
+    var protectedPage = Model.AnyWithheld || Model.Revealed;
+    var adpReveal = new Resgrid.Web.Areas.User.Models.AdpRevealView
+    {
+        BannerTitle = text["AdpBannerTitle"].Value,
+        GrantExpiresOnUtc = Model.GrantExpiresOnUtc,
+        ServerRevealed = Model.Revealed
+    };
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    @if (Model.AnyWithheld)
+    {
+        <partial name="_AdpRevealBanner" model="adpReveal" />
+        <form id="adp-laborrules-reveal-form" method="post" action="@Url.Action("OverridesRevealed", "LaborRules", new { area = "User" })">@Html.AntiForgeryToken()</form>
+    }
+    <div class="ibox" id="laborrules-overrides">
+        <div class="ibox-title"><h5>@text["TabOverrides"]</h5></div>
+        <div class="ibox-content">
+            <p class="text-muted">@string.Format(CultureInfo.CurrentCulture, text["OverridesIntro"].Value, Model.Days)</p>
+            @if (Model.Rows.Count == 0)
+            {
+                <p class="text-muted">@string.Format(CultureInfo.CurrentCulture, text["NoOverrides"].Value, Model.Days)</p>
+            }
+            else
+            {
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>@text["Col.When"]</th><th>@text["Col.Member"]</th><th>@text["Col.Kind"]</th><th>@text["Col.Measure"]</th><th>@text["Col.Set"]</th>
+                            <th>@text["Col.Subject"]</th><th>@text["Col.By"]</th><th>@text["Col.Reason"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model.Rows)
+                        {
+                            var o = row.View.Override;
+                            <tr>
+                                <td>@row.When</td>
+                                <td><strong>@row.MemberName</strong></td>
+                                <td>@row.KindName <span class="label">@row.SeverityName</span><br /><small class="text-muted">@row.PointName</small></td>
+                                <td>@o.Measure</td>
+                                <td>@(row.View.SetName ?? o.LaborRuleSetId.ToString(CultureInfo.InvariantCulture)) (v@(o.RuleSetVersion))</td>
+                                <td>@row.Subject</td>
+                                <td>@row.ByName</td>
+                                <td>
+                                    @if (row.View.Reason != null)
+                                    {
+                                        @row.View.Reason
+                                    }
+                                    else if (row.View.ReasonWithheld)
+                                    {
+                                        <span class="text-muted"><i class="fa fa-shield" aria-hidden="true"></i> @text["ReasonWithheld"]</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">@text["NoReasonKept"]</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @if (protectedPage)
+    {
+        @if (Model.AnyWithheld)
+        {
+            <script type="text/javascript">
+                window.resgridAdpPageRevealed = function () {
+                    resgridAdpReveal.submitWithGrant(document.getElementById('adp-laborrules-reveal-form'));
+                };
+            </script>
+        }
+        @if (Model.Revealed)
+        {
+            <script type="text/javascript">
+                window.resgridAdpPageConcealed = function () {
+                    resgridAdpReveal.concealServerContent({ hold: document.querySelector('.wrapper-content'), withheldUrl: @Html.ScriptJson(Url.Action("Overrides", "LaborRules", new { area = "User" })) });
+                };
+            </script>
+        }
+        <partial name="_AdpRevealScripts" model="adpReveal" />
+    }
+}

@@ -73,6 +73,9 @@ namespace Resgrid.Web.Services.Controllers
 	private readonly IDispatcherInboundTextHandler _dispatcherInboundTextHandler;
 	private readonly IDispatcherInboundVoiceHandler _dispatcherInboundVoiceHandler;
 	private readonly IVoiceIntakeRecordingService _voiceIntakeRecording;
+	private readonly IShiftOutreachService _shiftOutreach;
+	private readonly IVacancyService _vacancyService;
+	private readonly IRecallService _recallService;
 
 	public TwilioController(IDepartmentSettingsService departmentSettingsService, INumbersService numbersService,
 		ILimitsService limitsService, ICallsService callsService, IQueueService queueService, IDepartmentsService departmentsService,
@@ -88,8 +91,12 @@ namespace Resgrid.Web.Services.Controllers
 		ITextMessageProvider textMessageProvider, IIntakeConversationService intakeConversations, IIntakeConversationOperations intakeConversationOperations,
 		IIntakeScreeningService intakeScreening,
 		IDispatcherInboundTextHandler dispatcherInboundTextHandler, IDispatcherInboundVoiceHandler dispatcherInboundVoiceHandler,
-		IVoiceIntakeRecordingService voiceIntakeRecording)
+		IVoiceIntakeRecordingService voiceIntakeRecording,
+		IShiftOutreachService shiftOutreach, IVacancyService vacancyService, IRecallService recallService)
 	{
+		_shiftOutreach = shiftOutreach;
+		_vacancyService = vacancyService;
+		_recallService = recallService;
 		_voiceIntakeRecording = voiceIntakeRecording;
 		_intakeScreening = intakeScreening;
 		_intakeConversations = intakeConversations;
@@ -1500,6 +1507,222 @@ namespace Resgrid.Web.Services.Controllers
 			response.Redirect(new Uri($"{Config.SystemBehaviorConfig.ResgridApiBaseUrl}/api/Twilio/VoiceCallResponseOptions?userId={userId}&callId={callId}"), "GET");
 			return CreateVoiceContentResult(response);
 		}
+
+		// ---- Shifts SM5 outreach calls (shifts plan §4.10): an open shift offer (1 take, 2 pass, 9 repeat) and an emergency recall or deployment
+		// poll (1 coming, then the minutes; 2 can't; 9 repeat). The token is the offer's or recall response's secret; the answer goes through the
+		// vacancy or recall service like every other channel, and the member hears the outcome in their language. ----
+
+		[HttpGet("ShiftOfferCall")]
+		[Produces("application/xml")]
+		[ValidateRequest]
+		public async Task<ActionResult> ShiftOfferCall([FromQuery] string token)
+		{
+			return await OutreachCallAsync(OutreachKinds.VacancyOffer, token, "ShiftOfferCallRespond");
+		}
+
+		[HttpGet("ShiftOfferCallRespond")]
+		[Produces("application/xml")]
+		[ValidateRequest]
+		public async Task<ActionResult> ShiftOfferCallRespond([FromQuery] string token, [FromQuery] VoiceRequest twilioRequest)
+		{
+			var response = new VoiceResponse();
+			var script = await OutreachScriptAsync(OutreachKinds.VacancyOffer, token);
+			if (script == null || !script.Found)
+				return await OutreachEndAsync(response, script, "VoiceNotOpen");
+
+			var digits = twilioRequest?.Digits?.Trim();
+			if (digits == "9")
+				return OutreachRedirect(response, "ShiftOfferCall", token);
+			if (digits != "1" && digits != "2")
+			{
+				await AppendOutreachPromptAsync(response, ShiftOutreachText.Text("VoiceInvalid", script.Culture), script);
+				return OutreachRedirect(response, "ShiftOfferCall", token);
+			}
+
+			string spoken;
+			try
+			{
+				var result = await _vacancyService.RespondByTokenAsync(ShiftOutreachService.NormalizeToken(token, VacancyOffer.PushCodePrefix), digits == "1",
+					OutreachResponseChannels.Voice, CancellationToken.None);
+				spoken = ShiftOutreachText.OfferOutcomeSpoken(result?.Outcome ?? OfferResponseOutcomes.NotFound, script.Culture);
+			}
+			catch (Exception ex)
+			{
+				Logging.LogException(ex, "Shifts outreach: a voice answer to a shift offer could not be recorded.");
+				spoken = ShiftOutreachText.Text("VoiceError", script.Culture);
+			}
+
+			await AppendOutreachPromptAsync(response, spoken, script);
+			response.Hangup();
+			return CreateVoiceContentResult(response);
+		}
+
+		[HttpGet("RecallCall")]
+		[Produces("application/xml")]
+		[ValidateRequest]
+		public async Task<ActionResult> RecallCall([FromQuery] string token)
+		{
+			return await OutreachCallAsync(OutreachKinds.EmergencyRecall, token, "RecallCallRespond");
+		}
+
+		[HttpGet("RecallCallRespond")]
+		[Produces("application/xml")]
+		[ValidateRequest]
+		public async Task<ActionResult> RecallCallRespond([FromQuery] string token, [FromQuery] VoiceRequest twilioRequest)
+		{
+			var response = new VoiceResponse();
+			var script = await OutreachScriptAsync(OutreachKinds.EmergencyRecall, token);
+			if (script == null || !script.Found)
+				return await OutreachEndAsync(response, script, "VoiceNotOpen");
+
+			var digits = twilioRequest?.Digits?.Trim();
+			if (digits == "9")
+				return OutreachRedirect(response, "RecallCall", token);
+			if (digits != "1" && digits != "2")
+			{
+				await AppendOutreachPromptAsync(response, ShiftOutreachText.Text("VoiceInvalid", script.Culture), script);
+				return OutreachRedirect(response, "RecallCall", token);
+			}
+
+			var coming = digits == "1";
+			RecallResponseResult result;
+			try
+			{
+				result = await _recallService.RespondByTokenAsync(ShiftOutreachService.NormalizeToken(token, RecallResponse.PushCodePrefix), coming, null,
+					OutreachResponseChannels.Voice, CancellationToken.None);
+			}
+			catch (Exception ex)
+			{
+				Logging.LogException(ex, "Shifts outreach: a voice answer to a recall could not be recorded.");
+				return await OutreachEndAsync(response, script, "VoiceError");
+			}
+
+			// Coming to an emergency recall is recorded at once; the minutes until arrival are asked after, so hanging up keeps the answer.
+			if (coming && result?.Outcome == RecallResponseOutcomes.Recorded && result.Kind == (int)RecallKinds.Emergency)
+			{
+				var gather = new Gather(action: OutreachUri("RecallCallEta", token), method: "GET", finishOnKey: "#");
+				await AppendOutreachPromptAsync(gather, ShiftOutreachText.Text("VoiceEta", script.Culture), script);
+				response.Append(gather);
+			}
+
+			await AppendOutreachPromptAsync(response, ShiftOutreachText.RecallOutcomeSpoken(result, coming, null, script.Culture), script);
+			response.Hangup();
+			return CreateVoiceContentResult(response);
+		}
+
+		[HttpGet("RecallCallEta")]
+		[Produces("application/xml")]
+		[ValidateRequest]
+		public async Task<ActionResult> RecallCallEta([FromQuery] string token, [FromQuery] VoiceRequest twilioRequest)
+		{
+			var response = new VoiceResponse();
+			var script = await OutreachScriptAsync(OutreachKinds.EmergencyRecall, token);
+			if (script == null || !script.Found)
+				return await OutreachEndAsync(response, script, "VoiceNotOpen");
+
+			int? eta = int.TryParse(twilioRequest?.Digits?.Trim(), System.Globalization.NumberStyles.None, CultureInfo.InvariantCulture, out var minutes)
+				&& minutes <= RecallResponse.MaxEtaMinutes ? minutes : (int?)null;
+			var result = new RecallResponseResult { Outcome = RecallResponseOutcomes.Recorded, Kind = (int)RecallKinds.Emergency };
+			if (eta.HasValue)
+			{
+				try
+				{
+					result = await _recallService.RespondByTokenAsync(ShiftOutreachService.NormalizeToken(token, RecallResponse.PushCodePrefix), true, eta,
+						OutreachResponseChannels.Voice, CancellationToken.None);
+				}
+				catch (Exception ex)
+				{
+					Logging.LogException(ex, "Shifts outreach: the minutes until arrival for a recall could not be recorded.");
+					return await OutreachEndAsync(response, script, "VoiceError");
+				}
+			}
+
+			await AppendOutreachPromptAsync(response, ShiftOutreachText.RecallOutcomeSpoken(result, true, eta, script.Culture), script);
+			response.Hangup();
+			return CreateVoiceContentResult(response);
+		}
+
+		/// <summary>The offer or recall, then the keypad choices: read twice when nothing is pressed, then goodbye.</summary>
+		private async Task<ActionResult> OutreachCallAsync(OutreachKinds kind, string token, string respondAction)
+		{
+			var response = new VoiceResponse();
+			var script = await OutreachScriptAsync(kind, token);
+			if (script == null || !script.Found || !script.Open)
+				return await OutreachEndAsync(response, script, "VoiceNotOpen");
+
+			for (var repeat = 0; repeat < 2; repeat++)
+			{
+				var gather = new Gather(numDigits: 1, action: OutreachUri(respondAction, token), method: "GET") { BargeIn = true };
+				await AppendOutreachPromptAsync(gather, script.Prompt, script);
+				await AppendOutreachPromptAsync(gather, script.Menu, script);
+				response.Append(gather);
+			}
+
+			await AppendOutreachPromptAsync(response, ShiftOutreachText.Text("VoiceNoAnswer", script.Culture), script);
+			response.Hangup();
+			return CreateVoiceContentResult(response);
+		}
+
+		private async Task<OutreachVoiceScript> OutreachScriptAsync(OutreachKinds kind, string token)
+		{
+			if (string.IsNullOrWhiteSpace(token))
+				return null;
+			try
+			{
+				return await _shiftOutreach.GetVoiceScriptAsync(kind, token, DateTime.UtcNow);
+			}
+			catch (Exception ex)
+			{
+				Logging.LogException(ex, "Shifts outreach: the voice call script could not be read.");
+				return null;
+			}
+		}
+
+		private async Task<ActionResult> OutreachEndAsync(VoiceResponse response, OutreachVoiceScript script, string key)
+		{
+			await AppendOutreachPromptAsync(response, ShiftOutreachText.Text(key, script?.Culture ?? "en"), script);
+			response.Hangup();
+			return CreateVoiceContentResult(response);
+		}
+
+		private ActionResult OutreachRedirect(VoiceResponse response, string action, string token)
+		{
+			response.Redirect(OutreachUri(action, token), "GET");
+			return CreateVoiceContentResult(response);
+		}
+
+		private static Uri OutreachUri(string action, string token) =>
+			new Uri($"{Config.SystemBehaviorConfig.ResgridApiBaseUrl}/api/Twilio/{action}?token={Uri.EscapeDataString(token ?? string.Empty)}");
+
+		/// <summary>A prompt in the member's TTS voice (their language where the TTS has it, else the department's), through the prompt rules.</summary>
+		private async System.Threading.Tasks.Task AppendOutreachPromptAsync(VoiceResponse response, string text, OutreachVoiceScript script)
+		{
+			var voice = await OutreachVoiceAsync(script);
+			try
+			{
+				await _twilioVoiceResponseService.AppendPromptAsync(response, text, GetTtsPromptBudgetToken(), voice);
+			}
+			catch (OperationCanceledException) when (TtsBudgetExpired)
+			{
+				_twilioVoiceResponseService.AppendSayFallback(response, text);
+			}
+		}
+
+		private async System.Threading.Tasks.Task AppendOutreachPromptAsync(Gather gather, string text, OutreachVoiceScript script)
+		{
+			var voice = await OutreachVoiceAsync(script);
+			try
+			{
+				await _twilioVoiceResponseService.AppendPromptAsync(gather, text, GetTtsPromptBudgetToken(), voice);
+			}
+			catch (OperationCanceledException) when (TtsBudgetExpired)
+			{
+				_twilioVoiceResponseService.AppendSayFallback(gather, text);
+			}
+		}
+
+		private async Task<string> OutreachVoiceAsync(OutreachVoiceScript script) =>
+			!string.IsNullOrWhiteSpace(script?.Voice) ? script.Voice : await GetDepartmentTtsLanguageAsync(script?.DepartmentId > 0 ? script.DepartmentId : (int?)null);
 
 		[HttpGet("VoiceVerification")]
 		[Produces("application/xml")]

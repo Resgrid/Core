@@ -511,4 +511,28 @@
   <data name="TimeOff.Cancelled.Message" xml:space="preserve">
     <value>Your approved time off {0} was cancelled. {1}</value>
   </data>
+  <data name="ShiftCoverage.Digest.Title" xml:space="preserve">
+    <value>Staffing gaps ahead: {0}</value>
+  </data>
+  <data name="ShiftCoverage.Digest.TitleOne" xml:space="preserve">
+    <value>Staffing gap: {0} on {1}</value>
+  </data>
+  <data name="ShiftCoverage.Digest.Line" xml:space="preserve">
+    <value>{0}, {1}: {2} short by {3} of {4}</value>
+  </data>
+  <data name="ShiftCoverage.Digest.More" xml:space="preserve">
+    <value>and {0} more</value>
+  </data>
+  <data name="ShiftCoverage.Digest.Footer" xml:space="preserve">
+    <value>Review the coverage look-ahead: {0}</value>
+  </data>
+  <data name="ShiftCoverage.Need.Position" xml:space="preserve">
+    <value>position {0}</value>
+  </data>
+  <data name="ShiftCoverage.Need.Complement" xml:space="preserve">
+    <value>minimum complement {0}</value>
+  </data>
+  <data name="ShiftCoverage.Need.InGroup" xml:space="preserve">
+    <value>{0} in {1}</value>
+  </data>
 </root>

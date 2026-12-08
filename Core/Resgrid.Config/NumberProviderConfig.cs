@@ -18,6 +18,9 @@ namespace Resgrid.Config
 		public static string TwilioVoiceVerificationApiUrl = SystemBehaviorConfig.ResgridApiBaseUrl + "/api/Twilio/VoiceVerification?userId={0}&contactType={1}";
 		public static string TwilioVoiceApiUrl = SystemBehaviorConfig.ResgridApiBaseUrl + "/api/Twilio/InboundVoice";
 		public static string TwilioCommunicationTestApiUrl = SystemBehaviorConfig.ResgridApiBaseUrl + "/api/v4/CommunicationTestResponse/VoiceCall?token={0}";
+		// Shifts SM5 outreach calls: an open shift offer, and an emergency recall or deployment poll (token only).
+		public static string TwilioShiftOfferCallApiUrl = SystemBehaviorConfig.ResgridApiBaseUrl + "/api/Twilio/ShiftOfferCall?token={0}";
+		public static string TwilioRecallCallApiUrl = SystemBehaviorConfig.ResgridApiBaseUrl + "/api/Twilio/RecallCall?token={0}";
 
 		// Diafaan (https://www.diafaan.com)
 		public static string DiafaanSmsGatewayUrl = "";

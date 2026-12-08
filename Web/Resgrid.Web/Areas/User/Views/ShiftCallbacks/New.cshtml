@@ -1,0 +1,141 @@
+﻿@using Resgrid.Web.Areas.User.Models.ShiftCallbacks
+@model VacancyNewView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftCallbacks.ShiftCallbacks> text
+@*
+    Open a vacancy by hand (SM5). Pick a shift day in the next two weeks (then optionally a position and part of the day), or leave it empty
+    and enter the window. Dates and times are department-local. No script: choosing a shift day reloads the page with its positions.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["NewTitle"];
+    ViewData["CallbacksTitle"] = text["NewTitle"].Value;
+    ViewData["CallbacksSubtitle"] = text["NewSubtitle"].Value;
+    ViewData["CallbacksSection"] = "Index";
+    var form = Model.Form;
+    var hasDay = form.ShiftDayId.HasValue;
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox" id="callbacks-new-day">
+        <div class="ibox-title"><h5>@text["ShiftDayHeader"]</h5></div>
+        <div class="ibox-content">
+            <form method="get" asp-controller="ShiftCallbacks" asp-action="New" asp-route-area="User" class="form-inline" id="callbacks-new-day-form">
+                <div class="form-group">
+                    <label for="callbacks-new-shiftday">@text["Label.ShiftDay"]</label>
+                    <select class="form-control" id="callbacks-new-shiftday" name="shiftDayId">
+                        <option value="">@text["NoShiftDay"]</option>
+                        @foreach (var day in Model.ShiftDays)
+                        {
+                            <option value="@day.Value" selected="@day.Selected">@day.Text</option>
+                        }
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-default">@text["UseShiftDay"]</button>
+            </form>
+            @if (Model.ShiftDays.Count == 0)
+            {
+                <p class="text-muted m-t-sm">@text["NoShiftDays"]</p>
+            }
+        </div>
+    </div>
+
+    <div class="ibox" id="callbacks-new-seat">
+        <div class="ibox-title"><h5>@text["SeatHeader"]</h5></div>
+        <div class="ibox-content">
+            @await Html.PartialAsync("_Errors", Model.Errors)
+            <form method="post" asp-controller="ShiftCallbacks" asp-action="New" asp-route-area="User" id="callbacks-new-form">
+                @Html.AntiForgeryToken()
+                @if (hasDay)
+                {
+                    <input type="hidden" name="ShiftDayId" value="@form.ShiftDayId" />
+                    <p><strong>@Model.ShiftDayLabel</strong></p>
+                    <div class="form-group">
+                        <label for="callbacks-new-position">@text["Label.Position"]</label>
+                        <select class="form-control" id="callbacks-new-position" name="ShiftPositionId">
+                            <option value="">@text["AnyPosition"]</option>
+                            @foreach (var position in Model.Positions)
+                            {
+                                <option value="@position.Value" selected="@position.Selected">@position.Text</option>
+                            }
+                        </select>
+                    </div>
+                    <p class="text-muted">@text["PartialWindowHelp"]</p>
+                }
+                else
+                {
+                    <p class="text-muted">@text["WindowHelp"]</p>
+                }
+                <div class="row">
+                    <div class="col-sm-6">
+                        <fieldset class="callback-fieldset">
+                            <legend>@text["Label.Starts"]</legend>
+                            <div class="form-inline">
+                                <label class="sr-only" for="callbacks-new-startdate">@text["Label.Date"]</label>
+                                <input type="date" class="form-control" id="callbacks-new-startdate" name="StartDate" value="@form.StartDate" />
+                                <label class="sr-only" for="callbacks-new-starttime">@text["Label.Time"]</label>
+                                <input type="time" class="form-control" id="callbacks-new-starttime" name="StartTime" value="@form.StartTime" />
+                            </div>
+                        </fieldset>
+                    </div>
+                    <div class="col-sm-6">
+                        <fieldset class="callback-fieldset">
+                            <legend>@text["Label.Ends"]</legend>
+                            <div class="form-inline">
+                                <label class="sr-only" for="callbacks-new-enddate">@text["Label.Date"]</label>
+                                <input type="date" class="form-control" id="callbacks-new-enddate" name="EndDate" value="@form.EndDate" />
+                                <label class="sr-only" for="callbacks-new-endtime">@text["Label.Time"]</label>
+                                <input type="time" class="form-control" id="callbacks-new-endtime" name="EndTime" value="@form.EndTime" />
+                            </div>
+                        </fieldset>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-6 form-group">
+                        <label for="callbacks-new-role">@text["Label.Role"]</label>
+                        <select class="form-control" id="callbacks-new-role" name="RoleId">
+                            <option value="">@text["AnyRole"]</option>
+                            @foreach (var role in Model.Roles)
+                            {
+                                <option value="@role.Value" selected="@role.Selected">@role.Text</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-sm-6 form-group">
+                        <label for="callbacks-new-group">@text["Label.Group"]</label>
+                        <select class="form-control" id="callbacks-new-group" name="DepartmentGroupId">
+                            <option value="">@text["NoGroup"]</option>
+                            @foreach (var group in Model.Groups)
+                            {
+                                <option value="@group.Value" selected="@group.Selected">@group.Text</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-6 form-group">
+                        <label for="callbacks-new-cause">@text["Label.Cause"]</label>
+                        <select class="form-control" id="callbacks-new-cause" name="Cause">
+                            @foreach (var cause in Model.Causes)
+                            {
+                                <option value="@cause.Value" selected="@cause.Selected">@cause.Text</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-sm-6 form-group">
+                        <label for="callbacks-new-replaces">@text["Label.Replaces"]</label>
+                        <select class="form-control" id="callbacks-new-replaces" name="ReplacesUserId">
+                            <option value="">@text["NoOne"]</option>
+                            @foreach (var member in Model.Members)
+                            {
+                                <option value="@member.Value" selected="@member.Selected">@member.Text</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary" id="callbacks-new-submit">@text["OpenVacancy"]</button>
+                <a class="btn btn-default" asp-controller="ShiftCallbacks" asp-action="Index" asp-route-area="User">@text["Cancel"]</a>
+            </form>
+        </div>
+    </div>
+</div>

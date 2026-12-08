@@ -49,6 +49,9 @@ namespace Resgrid.Model
 		/// <summary>True when shift-driven staffing wrote the latest staffing row.</summary>
 		public bool StaffingWrittenByAutomation { get; set; }
 
+		/// <summary>The latest staffing row's note: the automation's own writes carry <see cref="ShiftDutyStaffingPlanner.AutomationNote"/>.</summary>
+		public string StaffingNote { get; set; }
+
 		/// <summary>The latest personnel status's meaning (<see cref="ActionBaseTypes"/>); null when none.</summary>
 		public int? StatusMeaning { get; set; }
 
@@ -183,6 +186,20 @@ namespace Resgrid.Model
 			(int)ActionBaseTypes.Delivering, (int)ActionBaseTypes.AtPatient, (int)ActionBaseTypes.AtHospital, (int)ActionBaseTypes.Searching,
 			(int)ActionBaseTypes.Loading
 		};
+
+		/// <summary>The note every staffing row a start writes begins with (the writer's identity for <see cref="LinkUnrecordedWrite"/>).</summary>
+		public const string StartNotePrefix = "Shift start: ";
+
+		/// <summary>The note every staffing row an end writes begins with.</summary>
+		public const string EndNotePrefix = "Shift end: ";
+
+		/// <summary>The note the automation writes on the staffing row of a start or an end of <paramref name="shiftName"/>.</summary>
+		public static string AutomationNote(DutyStaffingActionKinds kind, string shiftName) =>
+			(kind == DutyStaffingActionKinds.End ? EndNotePrefix : StartNotePrefix) + shiftName;
+
+		/// <summary>The note is one the automation writes for <paramref name="kind"/> (a start's or an end's); a person's own staffing never is.</summary>
+		public static bool IsAutomationNote(DutyStaffingActionKinds kind, string note) =>
+			note != null && note.StartsWith(kind == DutyStaffingActionKinds.End ? EndNotePrefix : StartNotePrefix, StringComparison.Ordinal);
 
 		public static string KeyOf(int sourceKind, int sourceId, string userId, DateTime startsOnUtc) =>
 			$"{sourceKind}:{sourceId}:{(userId ?? String.Empty).ToUpperInvariant()}:{startsOnUtc.Ticks}";
@@ -464,15 +481,17 @@ namespace Resgrid.Model
 
 		/// <summary>
 		/// A claimed start or end decided again (the pass that claimed it stopped): when the member's latest staffing is the target,
-		/// written at or after the due moment and not linked to any window, it is the write that pass made before it could record it.
-		/// The action records that staffing row (Applied) instead of settling as AlreadyAtTarget, so later decisions still know the
-		/// automation wrote it.
+		/// written at or after the due moment, not linked to any window and carrying the automation's own note for this kind of change,
+		/// it is the write that pass made before it could record it. The action records that staffing row (Applied) instead of settling as
+		/// AlreadyAtTarget, so later decisions still know the automation wrote it. The note is the writer's identity: a supervisor (or the
+		/// member) who sets the same staffing in that window wrote a row of their own, which is never adopted, so a protected choice of
+		/// theirs is never later treated as the automation's and overwritten.
 		/// </summary>
 		private static void LinkUnrecordedWrite(DutyStaffingAction action, DutyStaffingMember member)
 		{
 			if (action.Outcome != ShiftDutyStaffingOutcomes.AlreadyAtTarget || member?.StaffingRowId == null || member.StaffingRowId.Value <= 0
 				|| member.StaffingWrittenByAutomation || !member.StaffingOnUtc.HasValue || member.StaffingOnUtc.Value < action.DueUtc
-				|| !action.TargetStaffing.HasValue || member.Staffing != action.TargetStaffing)
+				|| !action.TargetStaffing.HasValue || member.Staffing != action.TargetStaffing || !IsAutomationNote(action.Kind, member.StaffingNote))
 				return;
 
 			action.Outcome = ShiftDutyStaffingOutcomes.Applied;
@@ -490,6 +509,7 @@ namespace Resgrid.Model
 			StaffingMeaning = member.StaffingMeaning,
 			StaffingOnUtc = member.StaffingOnUtc,
 			StaffingWrittenByAutomation = member.StaffingWrittenByAutomation,
+			StaffingNote = member.StaffingNote,
 			StatusMeaning = member.StatusMeaning,
 			StatusOnUtc = member.StatusOnUtc,
 			Leaves = member.Leaves ?? Array.Empty<DutyLeave>()

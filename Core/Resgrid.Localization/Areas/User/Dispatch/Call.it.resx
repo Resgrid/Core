@@ -1293,4 +1293,10 @@
   <data name="LinkedCallUnavailable" xml:space="preserve">
     <value>Una chiamata collegata non è più disponibile ed è stata rimossa dall'elenco. Controlla le chiamate collegate e invia di nuovo.</value>
   </data>
+  <data name="ProtocolsWithheldReloadFailed" xml:space="preserve">
+    <value>Impossibile ricaricare la scheda dei protocolli.</value>
+  </data>
+  <data name="ProtocolsReloadRetry" xml:space="preserve">
+    <value>Riprova</value>
+  </data>
 </root>

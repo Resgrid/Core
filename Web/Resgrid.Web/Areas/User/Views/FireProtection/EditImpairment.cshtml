@@ -66,6 +66,8 @@
                     <div class="col-sm-2"><input asp-for="Input.ThresholdHours" type="number" step="0.01" min="0.01" max="24" class="form-control" /></div>
                     <div class="col-sm-7"><span class="help-block">@localizer["ThresholdHelp"]</span></div>
                 </div>
+                @* The 10-hour default comes from NFPA 25: a suggestion, never legal advice. *@
+                <div class="row"><div class="col-sm-9 col-sm-offset-3"><div class="alert alert-warning" role="note"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> @localizer["CodeLegalNotice"]</div></div></div>
                 <div class="form-group">
                     <label class="col-sm-3 control-label">@localizer["Precautions"]</label>
                     <div class="col-sm-9">

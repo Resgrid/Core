@@ -434,4 +434,8 @@
   <data name="IndustrialTemplateUnknown" xml:space="preserve">
     <value>لم يصل أي رد. أعد تحميل الصفحة للتحقق مما إذا كانت قد تمت إضافة القالب.</value>
   </data>
+  <data name="CodeLegalNotice" xml:space="preserve">
+    <value>هذه ليست استشارة قانونية. يتبع حد العشر ساعات لتعطل الأنظمة ومدد المراقبة وقوالب أنواع المراقبة معايير منشورة (NFPA 25 وNFPA 51B) وإرشادات شركات التأمين كنقاط بداية مقترحة. قد يشترط قانون الحريق المعتمد لديك والجهة المختصة وشركة التأمين شيئًا مختلفًا: تحقق من كل رقم معهم قبل الاعتماد عليه.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

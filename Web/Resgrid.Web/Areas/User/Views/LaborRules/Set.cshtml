@@ -1,0 +1,118 @@
+@using System.Globalization
+@using Resgrid.Model.LaborRules
+@using Resgrid.Web.Areas.User.Models.LaborRules
+@model LaborRuleSetEditView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.LaborRules.LaborRules> text
+@*
+    One rule set (Shifts SM4): its name, effective date and labor classes, each rule's limits, severity and check points, and a new rule
+    (choose the kind, then its limits). Every save raises the set's version. Manage Labor Rules (148) only.
+*@
+@{
+    var set = Model.Set;
+    ViewBag.Title = "Resgrid | " + text["ModuleTitle"];
+    ViewData["LaborRulesTitle"] = string.Format(CultureInfo.CurrentCulture, text["SetHeading"].Value, set.Name);
+    ViewData["LaborRulesSection"] = "Index";
+    var classKinds = Enum.GetValues(typeof(MemberLaborClassKinds)).Cast<MemberLaborClassKinds>().ToList();
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox" id="laborrules-set">
+        <div class="ibox-title">
+            <h5>@set.Name</h5>
+            <div class="ibox-tools">
+                @if (set.IsActive)
+                {
+                    <span class="label label-primary">@text["StatusActive"]</span>
+                }
+                else
+                {
+                    <a class="btn btn-xs btn-primary" asp-controller="LaborRules" asp-action="Preview" asp-route-id="@set.LaborRuleSetId" asp-route-area="User">@text["PreviewActivate"]</a>
+                }
+            </div>
+        </div>
+        <div class="ibox-content">
+            <p class="text-muted">@Model.PackName · @string.Format(CultureInfo.CurrentCulture, text["VersionNote"].Value, set.Version)</p>
+            @if (!string.IsNullOrEmpty(set.PackKey) && set.PackKey != Resgrid.Model.LaborRulePackKeys.Custom)
+            {
+                <partial name="_LegalNotice" />
+            }
+            <form method="post" asp-controller="LaborRules" asp-action="SaveSet" asp-route-area="User" id="laborrules-set-form">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="LaborRuleSetId" value="@set.LaborRuleSetId" />
+                <div class="row">
+                    <div class="col-sm-6 form-group">
+                        <label for="laborrules-set-name">@text["Col.Name"]</label>
+                        <input type="text" class="form-control" id="laborrules-set-name" name="Name" value="@set.Name" maxlength="@LaborRuleSet.MaxNameLength" required="required" />
+                    </div>
+                    <div class="col-sm-3 form-group">
+                        <label for="laborrules-set-effective">@text["Col.EffectiveFrom"]</label>
+                        <input type="date" class="form-control" id="laborrules-set-effective" name="EffectiveFrom" value="@set.EffectiveFrom.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" required="required" />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>@text["Col.AppliesTo"]</label>
+                    <div>
+                        @foreach (var kind in classKinds)
+                        {
+                            <label class="checkbox-inline"><input type="checkbox" name="Classes" value="@((int)kind)" checked="@Model.Classes.Contains((int)kind)" /> @text["Class." + kind]</label>
+                        }
+                    </div>
+                    <span class="help-block">@text["AppliesToHelp"]</span>
+                </div>
+                <button type="submit" class="btn btn-primary">@text["SaveSet"]</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="ibox" id="laborrules-rules">
+        <div class="ibox-title"><h5>@text["Col.Rules"]</h5></div>
+        <div class="ibox-content">
+            @if (Model.Rules.Count == 0)
+            {
+                <p class="text-muted">@text["NoRules"]</p>
+            }
+            @foreach (var row in Model.Rules)
+            {
+                <div class="m-b-md" id="@row.Prefix">
+                    <h4>
+                        @text["Kind." + row.Kind]
+                        @if (!row.Rule.IsActive)
+                        {
+                            <span class="label">@text["StatusInactive"]</span>
+                        }
+                    </h4>
+                    @await Html.PartialAsync("_RuleForm", row)
+                </div>
+                <hr />
+            }
+
+            <h4>@text["AddRuleHeading"]</h4>
+            @if (Model.NewRule != null)
+            {
+                <div class="m-b-md" id="rule-new">
+                    <h5>@text["Kind." + Model.NewRule.Kind]</h5>
+                    @await Html.PartialAsync("_RuleForm", Model.NewRule)
+                </div>
+            }
+            else
+            {
+                <form method="get" asp-controller="LaborRules" asp-action="Set" asp-route-area="User" class="form-inline" id="laborrules-add-rule">
+                    <input type="hidden" name="id" value="@set.LaborRuleSetId" />
+                    <div class="form-group">
+                        <label for="laborrules-add-kind">@text["Col.Kind"]</label>
+                        <select class="form-control" id="laborrules-add-kind" name="addKind" required="required">
+                            <option value="">@text["Choose"]</option>
+                            @foreach (var kind in LaborRuleParameters.FreeKinds)
+                            {
+                                <option value="@((int)kind)">@text["Kind." + kind]</option>
+                            }
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-default">@text["Next"]</button>
+                </form>
+            }
+        </div>
+    </div>
+</div>

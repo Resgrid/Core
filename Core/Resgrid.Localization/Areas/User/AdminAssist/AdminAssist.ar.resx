@@ -8746,11 +8746,11 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeaturePurpose.addon-lms" xml:space="preserve">
-    <value>إضافة إدارة التعلم، بحزم من 25 عضوًا: دورات وتقارير تدريب رسمية وشهادات قابلة للتحقق. تُعرض عندما تفعّلها Resgrid لقسمك.</value>
+    <value>إضافة إدارة التعلم، تُشترى في حزم من 25 عضوًا: أدوات لإنشاء الدورات أو استيرادها، وتقارير تدريب رسمية، وشهادات قابلة للتحقق. لا تتضمن أي محتوى دورات؛ تكتب الإدارات دوراتها أو تستورد ما لديها بالفعل. تُتاح بعد أن تفعّلها Resgrid لإدارتك.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureValue.addon-lms" xml:space="preserve">
-    <value>تضيف دورات وتقارير رسمية وشهادات قابلة للتحقق إلى سجل التدريب المجاني، للأعضاء الذين تفعّلهم.</value>
+    <value>تضيف دورات الإدارة الخاصة والتقارير الرسمية والشهادات القابلة للتحقق إلى سجل التدريب المجاني، للأعضاء الذين تفعّلهم.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureExample.addon-lms" xml:space="preserve">
@@ -10014,7 +10014,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.ai-course-drafts" xml:space="preserve">
-    <value>يتطلب Enhanced AI مع إجابات المعرفة وإضافة LMS؛ افتح التدريب، ثم مكتبة الدورات، ثم مسودة بالذكاء الاصطناعي. لا تُنشر المسودات من تلقاء نفسها أبدًا، ويجب أن يظهر كل رقم في الأقسام المستشهد بها، ولا يُرسل المحتوى المعلَّم بدون ذكاء اصطناعي أبدًا، ولا تحصل الإدارات التي تستخدم Advanced Data Protection على مسودات.</value>
+    <value>يتطلب Enhanced AI مع إجابات المعرفة وإضافة LMS؛ افتح التدريب، ثم إدارة الدورات، ثم مسودة بالذكاء الاصطناعي. لا تُنشر المسودات من تلقاء نفسها أبدًا، ويجب أن يظهر كل رقم في الأقسام المستشهد بها، ولا يُرسل المحتوى المعلَّم بدون ذكاء اصطناعي أبدًا، ولا تحصل الإدارات التي تستخدم Advanced Data Protection على مسودات.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Feature.ai-flashcards" xml:space="preserve">
@@ -10038,15 +10038,15 @@
     <comment>machine-translated</comment>
   </data>
   <data name="Feature.lms-starter-courses" xml:space="preserve">
-    <value>الدورات التمهيدية</value>
+    <value>القوالب التمهيدية</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeaturePurpose.lms-starter-courses" xml:space="preserve">
-    <value>دورات كتبتها Resgrid (البدء مع Resgrid، وأساسيات السلامة، ومخطط التوعية بالمواد الخطرة، وأساسيات القيادة) لنسخها إلى الإدارة كمسودة.</value>
+    <value>قوالب دورات قصيرة كتبتها Resgrid (البدء باستخدام Resgrid، وأساسيات السلامة في الحوادث، ومخطط للتوعية بالمواد الخطرة، وأساسيات القيادة وغيرها) تنسخها الإدارة كمسودة وتملؤها بإجراءاتها. ليست دورات مكتملة ولا مكتبة دورات.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureValue.lms-starter-courses" xml:space="preserve">
-    <value>تحصل الإدارة خلال دقائق على دورة أولى منظمة وتكيّفها مع إجراءاتها؛ تحتفظ النسخة بإسناد المصدر، وتُظهر مواضع الشركاء أين سيُربط المحتوى المعتمد.</value>
+    <value>تبدأ الإدارة دورة من هيكل جاهز بدل صفحة فارغة وتكيّفها مع إجراءاتها؛ تحتفظ النسخة بالإسناد. إلى جانب الأكاديمية، هذه القوالب هي المحتوى الوحيد الذي توفره Resgrid.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureExample.lms-starter-courses" xml:space="preserve">
@@ -10054,7 +10054,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.lms-starter-courses" xml:space="preserve">
-    <value>يتطلب إضافة LMS وصلاحية إدارة الدورات؛ افتح التدريب، ثم مكتبة الدورات، ثم الدورات التمهيدية. لا تتضمن الدورات التمهيدية نصوص معايير ولا اعتمادًا.</value>
+    <value>يتطلب إضافة LMS وصلاحية إدارة الدورات؛ افتح التدريب، ثم إدارة الدورات، ثم القوالب التمهيدية. لا تتضمن القوالب نص أي معيار ولا أي اعتماد.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Setting.LmsStandardsSettings" xml:space="preserve">
@@ -10110,15 +10110,15 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeaturePurpose.lms-content-standards" xml:space="preserve">
-    <value>استيراد حزم SCORM 1.2/2004 وcmi5 وتشغيلها في مشغّل معزول، وتشغيل دورات التعليم المستمر من جهات خارجية عبر LTI 1.3 مع إرجاع الدرجة، وإرسال النتائج إلى LRS خارجي كبيانات xAPI.</value>
+    <value>استيراد حزم SCORM 1.2/2004 وcmi5 الموجودة لدى الإدارة بالفعل وتشغيلها في مشغل معزول، وفتح الدورات التي ترخصها من مزود خارجي عبر LTI 1.3 مع إعادة الدرجة، وإرسال النتائج إلى LRS خارجي كعبارات xAPI.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureValue.lms-content-standards" xml:space="preserve">
-    <value>يعمل التعلم الإلكتروني من الشركاء والمشترى داخل Resgrid ويُسجَّل في السجل الأكاديمي، ويمكن أن تنتقل النتائج إلى LRS الخاص بالقسم.</value>
+    <value>يعمل التعلم الإلكتروني الذي تملكه الإدارة أو ترخصه داخل Resgrid ويصل إلى سجل التدريب، ويمكن أن تتدفق النتائج إلى LRS الخاص بالإدارة. لا توفر Resgrid أي حزم أو محتوى LTI.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureExample.lms-content-standards" xml:space="preserve">
-    <value>تنطلق دورة قلبية من مزوّد معتمد من CAPCE من درس في دورة عبر LTI؛ تعود الدرجة ويكتمل الدرس وتُضاف الساعات إلى سجل العضو.</value>
+    <value>إدارة ترخص دورة في أمراض القلب من مزود معتمد من CAPCE تفتحها من درس في دورة عبر LTI؛ تعود الدرجة ويكتمل الدرس وتصل الساعات المعتمدة إلى سجل التدريب الخاص بالعضو.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.lms-content-standards" xml:space="preserve">
@@ -10569,7 +10569,7 @@
     <value>لا يتجاوز أي تعطيل 10 ساعات في اليوم دون حراسة حريق أو إجراء آخر، ويُبلَّغ كل من شركة التأمين وإدارة الإطفاء في الوقت المناسب.</value>
   </data>
   <data name="FeatureSetup.fire-protection-impairments" xml:space="preserve">
-    <value>من الجاهزية، الحماية من الحريق، سجّل كل تعطيل قبل إيقاف النظام، أو كتعطيل طارئ.</value>
+    <value>من الجاهزية، الحماية من الحريق، سجّل كل تعطيل قبل إيقاف النظام، أو كتعطيل طارئ. حد العشر ساعات اقتراح من NFPA 25 وليس استشارة قانونية: تحقق منه مع الجهة المختصة وشركة التأمين.</value>
   </data>
   <data name="Feature.fire-watches" xml:space="preserve">
     <value>حراسات الحريق</value>
@@ -10581,7 +10581,7 @@
     <value>تصل الجولة الفائتة إلى الحارس، ثم إلى المشرف وغرفة التحكم، وتبقى كل جولة مسجلة لشركة التأمين.</value>
   </data>
   <data name="FeatureSetup.fire-watches" xml:space="preserve">
-    <value>أضف الإعدادات المسبقة لأنواع الحراسة، واضبط مستويات التصعيد لكل نوع، ثم ابدأ حراسة من تصريح أعمال ساخنة أو من تعطيل.</value>
+    <value>أضف الإعدادات المسبقة لأنواع الحراسة، واضبط مستويات التصعيد لكل نوع، ثم ابدأ حراسة من تصريح أعمال ساخنة أو من تعطيل. مدد القوالب اقتراحات وليست استشارة قانونية: تحقق منها مع الجهة المختصة وشركة التأمين.</value>
   </data>
   <data name="Feature.fire-watch-checkpoint-labels" xml:space="preserve">
     <value>ملصقات نقاط التفتيش</value>
@@ -10611,7 +10611,7 @@
     <value>مواعيد الفحص الشهري والسنوي وكل 6 سنوات والاختبار الهيدروستاتيكي لكل طفاية في قائمة واحدة لشركة التأمين ومفتش الحريق.</value>
   </data>
   <data name="FeatureSetup.equipment-service" xml:space="preserve">
-    <value>من الجاهزية، صيانة المعدات، أضف فئة من إعداد مسبق، واربط أصناف المخزون، وأكّد كل متطلب على الأصول.</value>
+    <value>من الجاهزية، صيانة المعدات، أضف فئة من إعداد مسبق، واربط أصناف المخزون، وأكّد كل متطلب على الأصول. فترات القوالب اقتراحات وليست استشارة قانونية: تحقق منها وفق القوانين المعتمدة لديك ومع الجهة المختصة والمصنّع.</value>
   </data>
   <data name="Rule.impairment-over-threshold" xml:space="preserve">
     <value>تعطيل تجاوز حده دون إجراء</value>
@@ -10991,7 +10991,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeaturePurpose.shift-trade-ledger" xml:space="preserve">
-    <value>يُسجَّل كل تبادل ورديات مكتمل: من عمل بدلًا من من، ومتى، وكم ساعة، وما يبقى مستحقًا بين كل عضوين بعد الرد والتنازل. السجل للعلم فقط (لا يشترط القسم 7(p)(3) من FLSA الرد) ولا يغيّر التبادل أبدًا ساعات بطاقة الوقت؛ ويمكن للقسم تحديد مهلة رد ورؤية الأرصدة المتأخرة.</value>
+    <value>يُسجَّل كل تبادل ورديات مكتمل: من عمل بدلًا من من، ومتى، وكم ساعة، وما يبقى مستحقًا بين كل عضوين بعد الرد والتنازل. السجل للعلم فقط (لا يشترط القسم 7(p)(3) من FLSA الرد) ولا يغيّر التبادل أبدًا ساعات بطاقة الوقت؛ ويمكن للقسم تحديد مهلة رد ورؤية الأرصدة المتأخرة. هذه ليست استشارة قانونية: تحقق من كيفية معاملة الوقت المتبادل في ولايتك القضائية.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.shift-trade-ledger" xml:space="preserve">
@@ -11039,7 +11039,403 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.workforce-time-pay" xml:space="preserve">
-    <value>شغّل الوقت والأجور في Workforce Pro، ثم افتح الوقت والأجور، الإعداد واختر قالب بدء سريع لإنشاء رموز الأجور وتقويم رواتب ومجموعة قواعد. حدد مجموعة القواعد والمعدل لكل عضو في تبويب الأعضاء، وأنشئ بطاقات دوام الفترة في اللوحة، وأضف ملف تصدير يطابق تنسيق الاستيراد لدى مزود الرواتب لديك.</value>
+    <value>شغّل الوقت والأجور في Workforce Pro، ثم افتح الوقت والأجور، الإعداد واختر قالب بدء سريع لإنشاء رموز الأجور وتقويم رواتب ومجموعة قواعد. حدد مجموعة القواعد والمعدل لكل عضو في تبويب الأعضاء، وأنشئ بطاقات دوام الفترة في اللوحة، وأضف ملف تصدير يطابق تنسيق الاستيراد لدى مزود الرواتب لديك. القوالب اقتراحات وليست استشارة قانونية: تحقق من كل حد لولايتك القضائية واتفاقياتك قبل الدفع وفقها.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Setting.ShiftRosterPolicy" xml:space="preserve">
+    <value>إعدادات جدول المناوبات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingHelp.ShiftRosterPolicy" xml:space="preserve">
+    <value>تحدد من يُحتسب في الخدمة وما تتحقق منه عروض أيام المناوبات: هل تُحتسب طواقم المناوبات الثابتة (الوحدات) في الخدمة، وكيف تظهر نواقص الشهادات للأدوار التي يشغلها الأعضاء، وهل يُشار إلى التعيينات المتداخلة. تنطبق على كل مناوبات القسم.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftRosterPolicy.StaticCrewsOnDuty" xml:space="preserve">
+    <value>إعدادات جدول المناوبات / احتساب الطواقم الثابتة في الخدمة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftRosterPolicy.StaticCrewsOnDuty" xml:space="preserve">
+    <value>مفعّل (الافتراضي): يُحتسب أعضاء المناوبة الثابتة للوحدة في الخدمة لأغراض الإرسال حسب المناوبة وأقرب وحدة وقوائم المناوبين. معطّل: تظهر الطواقم الثابتة في صفحاتها الخاصة فقط. تتبع الجاهزية الآلية للمناوبات أيام المناوبة في الحالتين.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftRosterPolicy.QualificationMode" xml:space="preserve">
+    <value>إعدادات جدول المناوبات / التحقق من الشهادات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftRosterPolicy.QualificationMode" xml:space="preserve">
+    <value>التحذير (الافتراضي) يميّز العضو في يوم المناوبة الذي يفتقد شهادة مطلوبة لدور يشغله أو انتهت صلاحيتها. الإيقاف يتخطى الفحص. الحظر يبقي هذا العضو أيضًا خارج كل مقعد في مواقع المناوبة كان سيشغله.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftRosterPolicy.HideConflicts" xml:space="preserve">
+    <value>إعدادات جدول المناوبات / عدم التحقق من التعيينات المتداخلة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftRosterPolicy.HideConflicts" xml:space="preserve">
+    <value>عند الإيقاف (افتراضي): تحذّر عروض أيام المناوبات عندما يكون العضو أيضًا في مناوبة أخرى أو طاقم ثابت أو انتشار أو عنصر تقويم أو دورة في الوقت نفسه. عند التشغيل: لا تحذيرات للتداخل.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-roster-settings" xml:space="preserve">
+    <value>إعدادات جدول المناوبات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-roster-settings" xml:space="preserve">
+    <value>يحدد جدول مناوبات واحد من هو في الخدمة للإرسال وأقرب وحدة وقوائم المناوبين والجاهزية الآلية: أيام المناوبة مع تطبيق الإجازات والأعضاء المُزالين والتبادلات. تُحتسب الطواقم الثابتة للإرسال أيضًا ما لم تُوقف الإدارة ذلك. أوقات المناوبة بداية ومدة، لذا تُحسب مناوبات 24 و48 و72 ساعة وتغييرات التوقيت بشكل صحيح.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-roster-settings" xml:space="preserve">
+    <value>افتح المناوبات ثم إعدادات جدول المناوبات (مسؤولو القسم). اختر هل تُحتسب الطواقم الثابتة في الخدمة، وكيف تظهر نواقص الشهادات، وهل يُشار إلى التعيينات المتداخلة. تعرض صفحات أيام المناوبات بعدها التحذيرات للمشرفين وللعضو.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.shift-certification-gaps" xml:space="preserve">
+    <value>أعضاء في أيام مناوبات قادمة تنقصهم شهادة مطلوبة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.shift-certification-gaps" xml:space="preserve">
+    <value>خلال الأيام السبعة القادمة، هناك أعضاء في أيام مناوبات بأدوار تنقصهم شهادتها المطلوبة أو انتهت صلاحيتها.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.shift-certification-gaps" xml:space="preserve">
+    <value>افتح أيام المناوبات المشار إليها في تقويم المناوبات واستبدل العضو أو حدّث شهادته.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.shift-roster-conflicts" xml:space="preserve">
+    <value>أعضاء في أيام مناوبات قادمة لديهم تعيينات متداخلة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.shift-roster-conflicts" xml:space="preserve">
+    <value>خلال الأيام السبعة القادمة، هناك أعضاء في أيام مناوبات تتداخل مع مناوبة أخرى أو طاقم ثابت أو انتشار أو عنصر تقويم أو دورة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.shift-roster-conflicts" xml:space="preserve">
+    <value>افتح أيام المناوبات المشار إليها في تقويم المناوبات وعالج كل تداخل.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-rotations" xml:space="preserve">
+    <value>التناوب والمواقع</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-rotations" xml:space="preserve">
+    <value>ينشئ أيام المناوبة من نمط تناوب (24/48، أيام كيلي، Pitman، DuPont وغيرها) بحيث تتبع كل مناوبة طاقمًا واحدًا دون إدخال الأيام يدويًا، ويمنح الأعضاء يوم إجازة كل مناوبة رقم N، ويوزع الطاقم المناوب على مواقع كل يوم مناوبة، مع التكليف بالإنابة وفق تسلسل الأدوار.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-rotations" xml:space="preserve">
+    <value>افتح المناوبات ثم التناوب. ابدأ نمطًا من قالب جاهز، ثم افتح تناوب كل مناوبة واختر طاقمها وتاريخ البدء، واعرض المعاينة وطبّق. أضف قواعد الإجازة والمواقع إلى المناوبة، وحدد في تغطية الأدوار الدور الذي يمكنه شغل موقع دور آخر.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.rotation-pattern-gaps" xml:space="preserve">
+    <value>نمط تناوب مستخدم يترك أيامًا بلا طاقم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.rotation-pattern-gaps" xml:space="preserve">
+    <value>نمط تتبعه المناوبات يحتوي على أيام في الدورة لا يعمل فيها أي طاقم، فلا أحد مجدول في تلك الأيام. هذا متوقع في نمط أيام العمل، لا في التغطية على مدار الساعة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.rotation-pattern-gaps" xml:space="preserve">
+    <value>افتح المناوبات ثم التناوب، وراجع شبكة دورة النمط، وخصص طاقمًا لكل يوم مميز إذا كانت الإدارة تغطي كل الأيام.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.rotation-generation-behind" xml:space="preserve">
+    <value>لا يتم إنشاء أيام التناوب مسبقًا</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.rotation-generation-behind" xml:space="preserve">
+    <value>مناوبة على نظام التناوب لديها أقل من 30 يومًا منشأة مسبقًا. تُمدد أيامها عادةً كل ليلة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.rotation-generation-behind" xml:space="preserve">
+    <value>افتح تناوب المناوبة وطبّقه مرة أخرى؛ وإذا تأخر مجددًا، فاطلب من المسؤول التحقق من المهمة الليلية.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ManageRotations" xml:space="preserve">
+    <value>إدارة التناوب والمواقع</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ManageRotations" xml:space="preserve">
+    <value>من يمكنه إنشاء أنماط التناوب، وتطبيق تناوب المناوبة، وتسجيل استثناءات الأيام وأيام الإجازة الدورية، وتحديد مواقع المناوبة وتغطية الأدوار. يرى الأعضاء دائمًا الأطقم ومواقع اليوم. بدون إعداد، مسؤولو الإدارة فقط.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ManageLaborRules" xml:space="preserve">
+    <value>إدارة قواعد وقت العمل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.OverrideLaborRules" xml:space="preserve">
+    <value>تجاوز قواعد وقت العمل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ManageVacancies" xml:space="preserve">
+    <value>إدارة الشواغر والاستدعاءات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.StartRecall" xml:space="preserve">
+    <value>بدء الاستدعاء</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ManageLaborRules" xml:space="preserve">
+    <value>من يمكنه إضافة مجموعات قواعد العمل والراحة وتغييرها وتفعيلها وإيقافها وتسجيل تنازلات الأعضاء عن حد وقت العمل. بدون إعداد، مسؤولو القسم فقط.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.OverrideLaborRules" xml:space="preserve">
+    <value>من يمكنه المضي في تسجيل أو تعيين أو تبادل أو شغل ترفضه قاعدة حظر، مع ذكر سبب يتم تسجيله. القواعد التي تتطلب سببًا فقط لا تحتاجه. بدون إعداد، مسؤولو القسم فقط.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ManageVacancies" xml:space="preserve">
+    <value>من يمكنه فتح الشواغر وإلغاؤها وشغلها، وبدء الاستدعاءات وإيقافها، وتغيير طريقة إرسالها. مع قفل المجموعة، فقط شواغر مجموعته. بدون إعداد، مسؤولو القسم ومسؤولو المجموعات لمجموعتهم.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.StartRecall" xml:space="preserve">
+    <value>من يمكنه بدء وإغلاق استدعاء طارئ أو استطلاع توفر لمهمة انتداب. تصل الاستدعاءات إلى الأعضاء خارج الخدمة عبر إشعار دفع حرج، وعبر رسالة نصية أو مكالمة صوتية عند السماح. بدون إعداد، مسؤولو القسم فقط.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Setting.VacancyDeliveryPolicy" xml:space="preserve">
+    <value>إرسال الاستدعاءات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingHelp.VacancyDeliveryPolicy" xml:space="preserve">
+    <value>كيف تصل الاستدعاءات إلى الأعضاء: القنوات والموجات ومدة بقاء العرض مفتوحًا وساعات الهدوء وحدود الرسائل النصية والمكالمات الصوتية والشواغر التي تُفتح تلقائيًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.DefaultChannels" xml:space="preserve">
+    <value>القنوات الافتراضية</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.DefaultChannels" xml:space="preserve">
+    <value>القنوات التي يبدأ بها استدعاء جديد. يُرسل إشعار الدفع دائمًا، والرسائل النصية والمكالمات الصوتية فقط عند السماح بها.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.AllowSms" xml:space="preserve">
+    <value>السماح بالرسائل النصية</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.AllowSms" xml:space="preserve">
+    <value>يسمح للاستدعاءات بإرسال رسائل نصية إلى الأعضاء ذوي أرقام الجوال المؤكدة. تُحتسب الرسائل النصية وتُفوتر.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.AllowVoice" xml:space="preserve">
+    <value>السماح بالمكالمات الصوتية</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.AllowVoice" xml:space="preserve">
+    <value>يسمح للاستدعاءات بالاتصال هاتفيًا بالأعضاء الذين يجيبون بالضغط على مفتاح. تُحتسب المكالمات الصوتية وتُفوتر.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.WaveSize" xml:space="preserve">
+    <value>الأعضاء في كل موجة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.WaveSize" xml:space="preserve">
+    <value>عدد الأعضاء المؤهلين الذين تعرض عليهم كل موجة المقعد. 0 يعرضه على جميع المؤهلين دفعة واحدة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.WaveMinutes" xml:space="preserve">
+    <value>الدقائق بين الموجات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.WaveMinutes" xml:space="preserve">
+    <value>مدة الانتظار قبل إرسال الموجة التالية ما دام المقعد شاغرًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.OfferMinutes" xml:space="preserve">
+    <value>مدة بقاء العرض مفتوحًا (بالدقائق)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.OfferMinutes" xml:space="preserve">
+    <value>المدة المتاحة للعضو للرد على العرض قبل تعليمه بلا رد.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.QuietHoursEnabled" xml:space="preserve">
+    <value>ساعات الهدوء</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.QuietHoursEnabled" xml:space="preserve">
+    <value>مفعّل: خلال ساعات الهدوء يُرسل عرض الاستدعاء عبر إشعار الدفع والبريد الإلكتروني فقط (والعضو الذي لا يُوصل إليه إلا برسالة نصية أو مكالمة يتلقاه بعد انتهائها)، وكذلك استطلاع الانتداب. تتجاهلها الاستدعاءات الطارئة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.QuietStartMinute" xml:space="preserve">
+    <value>بداية ساعات الهدوء</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.QuietStartMinute" xml:space="preserve">
+    <value>الوقت المحلي للقسم الذي تبدأ فيه ساعات الهدوء.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.QuietEndMinute" xml:space="preserve">
+    <value>نهاية ساعات الهدوء</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.QuietEndMinute" xml:space="preserve">
+    <value>الوقت المحلي للقسم الذي تنتهي فيه ساعات الهدوء.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.CampaignSmsCap" xml:space="preserve">
+    <value>الرسائل النصية لكل استدعاء</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.CampaignSmsCap" xml:space="preserve">
+    <value>الحد الأقصى للرسائل النصية لكل استدعاء. 0: بلا حد لكل استدعاء.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.CampaignVoiceCap" xml:space="preserve">
+    <value>المكالمات الصوتية لكل استدعاء</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.CampaignVoiceCap" xml:space="preserve">
+    <value>الحد الأقصى للمكالمات الصوتية لكل استدعاء. 0: بلا حد لكل استدعاء.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.MonthlySmsCap" xml:space="preserve">
+    <value>الرسائل النصية شهريًا</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.MonthlySmsCap" xml:space="preserve">
+    <value>الحد الأقصى للرسائل النصية التي ترسلها الاستدعاءات والاستدعاءات الطارئة معًا في الشهر. 0: بلا حد شهري. تُحتسب الاستدعاءات الطارئة لكنها لا تتوقف أبدًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.MonthlyVoiceCap" xml:space="preserve">
+    <value>المكالمات الصوتية شهريًا</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.MonthlyVoiceCap" xml:space="preserve">
+    <value>الحد الأقصى للمكالمات الصوتية التي تجريها الاستدعاءات والاستدعاءات الطارئة معًا في الشهر. 0: بلا حد شهري. تُحتسب الاستدعاءات الطارئة لكنها لا تتوقف أبدًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.OpenFromTimeOff" xml:space="preserve">
+    <value>فتح شواغر من الإجازات المعتمدة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.OpenFromTimeOff" xml:space="preserve">
+    <value>يفتح شاغرًا عند اعتماد إجازة لعضو مجدول، ويلغيه إذا أُلغيت الإجازة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.OpenFromAnalyzer" xml:space="preserve">
+    <value>فتح شواغر من فجوات التغطية</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.OpenFromAnalyzer" xml:space="preserve">
+    <value>يفتح شاغرًا لكل نقص جديد يجده تحليل التغطية المسبق كل ساعة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.BackfillDeployments" xml:space="preserve">
+    <value>تعويض الأعضاء المنتدبين</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.BackfillDeployments" xml:space="preserve">
+    <value>يزيل الأعضاء المنتدبين من جداولهم الأصلية طوال الانتداب ويفتح مقاعدهم كشواغر.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.UnfilledAlertHours" xml:space="preserve">
+    <value>تنبيه عدم الشغل (ساعات قبل البدء)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.UnfilledAlertHours" xml:space="preserve">
+    <value>الشاغر الذي يبقى مفتوحًا قبل بدايته بهذا العدد من الساعات يطلق مشغل «شاغر لم يُشغل» ويُخطر المجدولين. 0: عند البدء.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-availability" xml:space="preserve">
+    <value>التوفر والاستعداد</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-availability" xml:space="preserve">
+    <value>يسجل الأعضاء متى يمكنهم العمل ومتى لا يمكنهم، وما إذا كانوا في وضع الاستعداد؛ ويرى المشرفون توفر فرقهم، ويحدد مسؤولو القسم فئات العمل، وتسجل مقاطع يوم المناوبة المناوبات الجزئية والتمديد والتبديل المبكر.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-availability" xml:space="preserve">
+    <value>افتح المناوبات ثم التوفر. يضيف الأعضاء فتراتهم واستعدادهم؛ ويستخدم المشرفون توفر الفريق؛ ويحدد مسؤولو القسم فئة كل عضو ضمن فئات العمل.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-labor-rules" xml:space="preserve">
+    <value>قواعد وقت العمل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-labor-rules" xml:space="preserve">
+    <value>يتحقق من التسجيلات والتعيينات والتبادلات وعروض الاستدعاء وفق قواعد العمل والراحة (حزم مجانية لـ NWCG ووقت العمل في الاتحاد الأوروبي والمملكة المتحدة والقواعد الفيدرالية الكندية وأساسيات الإرهاق، أو قواعدك)، فيحذر أو يطلب سببًا أو يمنع، مع تسجيل التجاوزات والتنازلات.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-labor-rules" xml:space="preserve">
+    <value>افتح المناوبات ثم قواعد وقت العمل. أضف حزمة أو أنشئ مجموعة قواعد، واختر فئات العمل التي تشملها، واستعرض من ستكون لديه ملاحظات، ثم فعّلها. امنح صلاحية «تجاوز قواعد وقت العمل» للأدوار التي يجوز لها تخطي المنع. قيم الحزم اقتراحات وليست استشارة قانونية: تحقق من كل رقم لولايتك القضائية قبل تفعيل أي مجموعة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-coverage-lookahead" xml:space="preserve">
+    <value>استشراف التغطية</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-coverage-lookahead" xml:space="preserve">
+    <value>يفحص الأسابيع القادمة كل ساعة بحثًا عن أيام مناوبة ينقصها شغل المواقع أو تغطية الأدوار وينبه المجدولين، لاكتشاف الفجوات قبل حلول اليوم.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-coverage-lookahead" xml:space="preserve">
+    <value>حدد المواقع وتغطية الأدوار لمناوباتك (التناوب)، ثم افتح المناوبات ثم استشراف التغطية لرؤية الأيام الناقصة؛ تذهب التنبيهات إلى مسؤولي مجموعة المناوبة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-callbacks" xml:space="preserve">
+    <value>الاستدعاءات (المناوبات الشاغرة)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-callbacks" xml:space="preserve">
+    <value>يفتح شواغر للمقاعد الفارغة (يدويًا أو من إجازات معتمدة أو فجوات تغطية أو انتدابات) ويعرضها على الأعضاء المؤهلين على موجات عبر إشعار الدفع والبريد الإلكتروني، والرسائل النصية والمكالمات الصوتية عند السماح؛ أول قبول صالح يشغل المقعد، وتُحفظ كل خطوة في سجل عروض يكشف أي عبث.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-callbacks" xml:space="preserve">
+    <value>افتح المناوبات ثم الاستدعاءات ثم الإرسال لاختيار القنوات والموجات وساعات الهدوء وحدود الرسائل النصية والمكالمات. ثم افتح شاغرًا من يوم مناوبة وابدأ استدعاءً؛ يجيب الأعضاء في عروضي أو في التطبيق أو بالرد على الرسالة النصية أو بالهاتف.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-recall" xml:space="preserve">
+    <value>الاستدعاء الطارئ</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-recall" xml:space="preserve">
+    <value>يستدعي الأعضاء خارج الخدمة بإشعار دفع حرج (ورسالة نصية أو مكالمة عند السماح) ويعرض عدًّا مباشرًا لمن سيحضر ومتى؛ كما يستطلع توفر الأعضاء للانتداب ويعوّض مقاعد المنتدبين الأصلية.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-recall" xml:space="preserve">
+    <value>امنح صلاحية «بدء الاستدعاء» للأدوار التي يجوز لها استدعاء الأفراد، واسمح بالرسائل النصية أو المكالمات ضمن الاستدعاءات، الإرسال إن أردت، وتأكد من تأكيد أرقام جوالات الأعضاء. افتح المناوبات ثم الاستدعاء لبدء واحد ومتابعة العد.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.coverage-shortfalls" xml:space="preserve">
+    <value>مناوبات الأيام السبعة القادمة ينقصها شغل المواقع أو الأدوار</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.coverage-shortfalls" xml:space="preserve">
+    <value>وجد استشراف التغطية أيام مناوبة في الأسبوع القادم تقل فيها المقاعد أو الأدوار المشغولة عن حاجة المناوبة. قد يكون العاملون في تلك الأيام تحت ضغط، وقد يغيب دور مطلوب.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.coverage-shortfalls" xml:space="preserve">
+    <value>افتح المناوبات ثم استشراف التغطية واملأ الأيام الناقصة: عيّن أعضاء، أو افتح شاغرًا وابدأ استدعاءً، أو غيّر مواقع المناوبة إن تغيرت الحاجة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.labor-rule-overrides" xml:space="preserve">
+    <value>يتم تجاوز قواعد وقت العمل كثيرًا</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.labor-rule-overrides" xml:space="preserve">
+    <value>تم تجاوز أكثر من 10 ملاحظات منع خلال آخر 30 يومًا. يعني التجاوز المتكرر أن القواعد لا تناسب طريقة تزويد القسم بالأفراد، أو أن الأشخاص يعملون بما يتجاوز الحدود الآمنة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.labor-rule-overrides" xml:space="preserve">
+    <value>افتح المناوبات ثم قواعد وقت العمل ثم التجاوزات، وراجع الأسباب، ثم عدّل مجموعة القواعد (الحدود والشدة وفئات العمل) أو عالج نقص الأفراد الذي يفرض التجاوزات.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.vacancies-unfilled-soon" xml:space="preserve">
+    <value>شواغر تبدأ قريبًا لم تُشغل بعد</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.vacancies-unfilled-soon" xml:space="preserve">
+    <value>تبدأ شواغر مفتوحة ضمن مهلة التنبيه في سياسة الإرسال ولم يقبلها أحد. ستبقى هذه المقاعد فارغة ما لم يُعيّن أحد.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.vacancies-unfilled-soon" xml:space="preserve">
+    <value>افتح المناوبات ثم الاستدعاءات، وابدأ استدعاءً أو وسّعه (أعضاء أكثر في كل موجة، ورسائل نصية أو مكالمات عند السماح)، أو اشغل المقعد يدويًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.offer-log-broken" xml:space="preserve">
+    <value>فشل سجل عروض الاستدعاءات في التحقق</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.offer-log-broken" xml:space="preserve">
+    <value>لا تتحقق سلسلة التجزئة في سجل عروض القسم، أي أن صفًا عُدّل أو حُذف خارج Resgrid. لم يعد يُعتمد على سجل من عُرض عليه أي مقعد ومتى.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.offer-log-broken" xml:space="preserve">
+    <value>افتح المناوبات ثم الاستدعاءات، وشغّل التحقق على سجل العروض لإيجاد أول إدخال تالف، وصدّر السجل، وتواصل مع دعم Resgrid. لا تعدّل قاعدة البيانات يدويًا.</value>
     <comment>machine-translated</comment>
   </data>
 </root>

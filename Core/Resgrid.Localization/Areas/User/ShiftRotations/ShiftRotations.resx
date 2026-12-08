@@ -1,0 +1,763 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>Rotations</value>
+  </data>
+  <data name="MenuLink" xml:space="preserve">
+    <value>Rotations</value>
+  </data>
+  <data name="TabOverview" xml:space="preserve">
+    <value>Overview</value>
+  </data>
+  <data name="TabCoverage" xml:space="preserve">
+    <value>Role coverage</value>
+  </data>
+  <data name="IndexSubtitle" xml:space="preserve">
+    <value>Crews on duty, the shifts each crew works and the patterns that generate their days.</value>
+  </data>
+  <data name="CrewsHeader" xml:space="preserve">
+    <value>Crews</value>
+  </data>
+  <data name="NoCrews" xml:space="preserve">
+    <value>No shift is bound to a crew yet.</value>
+  </data>
+  <data name="OnDutyNow" xml:space="preserve">
+    <value>On duty now</value>
+  </data>
+  <data name="WorksToday" xml:space="preserve">
+    <value>Works today</value>
+  </data>
+  <data name="OffToday" xml:space="preserve">
+    <value>Off today</value>
+  </data>
+  <data name="RotationsHeader" xml:space="preserve">
+    <value>Shifts on a rotation</value>
+  </data>
+  <data name="RotationsHelp" xml:space="preserve">
+    <value>Each shift follows one crew of a pattern. Its days are generated ahead every night; past days are never rewritten.</value>
+  </data>
+  <data name="NoRotations" xml:space="preserve">
+    <value>No shift follows a rotation yet.</value>
+  </data>
+  <data name="Stopped" xml:space="preserve">
+    <value>Stopped</value>
+  </data>
+  <data name="Active" xml:space="preserve">
+    <value>Active</value>
+  </data>
+  <data name="OpenRotation" xml:space="preserve">
+    <value>Rotation</value>
+  </data>
+  <data name="OpenPositions" xml:space="preserve">
+    <value>Positions</value>
+  </data>
+  <data name="SetUpRotationLabel" xml:space="preserve">
+    <value>Set up a rotation for</value>
+  </data>
+  <data name="SetUpRotation" xml:space="preserve">
+    <value>Set up</value>
+  </data>
+  <data name="PatternsHeader" xml:space="preserve">
+    <value>Patterns</value>
+  </data>
+  <data name="NewPattern" xml:space="preserve">
+    <value>New pattern</value>
+  </data>
+  <data name="NoPatterns" xml:space="preserve">
+    <value>No patterns yet. Start from a preset below.</value>
+  </data>
+  <data name="PatternGapWarning" xml:space="preserve">
+    <value>{0} day(s) of the cycle have no crew working.</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="ConfirmDeletePattern" xml:space="preserve">
+    <value>Delete this pattern?</value>
+  </data>
+  <data name="PresetsHeader" xml:space="preserve">
+    <value>Presets</value>
+  </data>
+  <data name="PresetsHelp" xml:space="preserve">
+    <value>Common schedules to start a pattern from. You can rename the crews and change any day after.</value>
+  </data>
+  <data name="UsePreset" xml:space="preserve">
+    <value>Use</value>
+  </data>
+  <data name="Col.Crew" xml:space="preserve">
+    <value>Crew</value>
+  </data>
+  <data name="Col.Crews" xml:space="preserve">
+    <value>Crews</value>
+  </data>
+  <data name="Col.Shift" xml:space="preserve">
+    <value>Shift</value>
+  </data>
+  <data name="Col.Shifts" xml:space="preserve">
+    <value>Shifts</value>
+  </data>
+  <data name="Col.Pattern" xml:space="preserve">
+    <value>Pattern</value>
+  </data>
+  <data name="Col.Now" xml:space="preserve">
+    <value>Now</value>
+  </data>
+  <data name="Col.NextWorkDay" xml:space="preserve">
+    <value>Next work day</value>
+  </data>
+  <data name="Col.Members" xml:space="preserve">
+    <value>Members</value>
+  </data>
+  <data name="Col.Code" xml:space="preserve">
+    <value>Code</value>
+  </data>
+  <data name="Col.Anchor" xml:space="preserve">
+    <value>Anchor date</value>
+  </data>
+  <data name="Col.GeneratedThrough" xml:space="preserve">
+    <value>Generated through</value>
+  </data>
+  <data name="Col.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Col.CycleDays" xml:space="preserve">
+    <value>Cycle (days)</value>
+  </data>
+  <data name="Col.Preset" xml:space="preserve">
+    <value>Preset</value>
+  </data>
+  <data name="Col.Description" xml:space="preserve">
+    <value>Description</value>
+  </data>
+  <data name="Col.Day" xml:space="preserve">
+    <value>Day</value>
+  </data>
+  <data name="Col.Kind" xml:space="preserve">
+    <value>Kind</value>
+  </data>
+  <data name="Col.MovedTo" xml:space="preserve">
+    <value>Moved to</value>
+  </data>
+  <data name="Col.Note" xml:space="preserve">
+    <value>Note</value>
+  </data>
+  <data name="Col.EveryNth" xml:space="preserve">
+    <value>Every Nth tour</value>
+  </data>
+  <data name="Col.AppliedThrough" xml:space="preserve">
+    <value>Applied through</value>
+  </data>
+  <data name="Col.Member" xml:space="preserve">
+    <value>Member</value>
+  </data>
+  <data name="Col.Role" xml:space="preserve">
+    <value>Role</value>
+  </data>
+  <data name="Col.Group" xml:space="preserve">
+    <value>Group</value>
+  </data>
+  <data name="Col.Unit" xml:space="preserve">
+    <value>Unit</value>
+  </data>
+  <data name="Col.Minimum" xml:space="preserve">
+    <value>Minimum</value>
+  </data>
+  <data name="Col.Mode" xml:space="preserve">
+    <value>If not qualified</value>
+  </data>
+  <data name="Col.Window" xml:space="preserve">
+    <value>Active hours</value>
+  </data>
+  <data name="Col.SortOrder" xml:space="preserve">
+    <value>Order</value>
+  </data>
+  <data name="Col.Covers" xml:space="preserve">
+    <value>Can fill</value>
+  </data>
+  <data name="Col.Acting" xml:space="preserve">
+    <value>Acting</value>
+  </data>
+  <data name="Col.PayCode" xml:space="preserve">
+    <value>Pay code</value>
+  </data>
+  <data name="Col.Position" xml:space="preserve">
+    <value>Position</value>
+  </data>
+  <data name="Col.Seated" xml:space="preserve">
+    <value>Seated</value>
+  </data>
+  <data name="Col.Short" xml:space="preserve">
+    <value>Short</value>
+  </data>
+  <data name="NewPatternTitle" xml:space="preserve">
+    <value>New rotation pattern</value>
+  </data>
+  <data name="EditPatternTitle" xml:space="preserve">
+    <value>Edit rotation pattern</value>
+  </data>
+  <data name="PatternSubtitle" xml:space="preserve">
+    <value>A cycle of days, the crews and which days each crew works.</value>
+  </data>
+  <data name="PatternHelp" xml:space="preserve">
+    <value>Write one line per crew, in the same order as the crew labels. Each day is a code: W or D for a day tour, N for a night tour, any short code you use, and O or - for off. Separate the days with spaces, or write one letter per day.</value>
+  </data>
+  <data name="PatternBoundWarning" xml:space="preserve">
+    <value>{0} shift(s) follow this pattern. Saving a changed grid re-applies them from tomorrow; days already worked never change.</value>
+  </data>
+  <data name="PatternNameLabel" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="CycleDaysLabel" xml:space="preserve">
+    <value>Cycle length (days)</value>
+  </data>
+  <data name="CycleDaysHelp" xml:space="preserve">
+    <value>The number of days before the pattern repeats (3 for 24/48, 28 for DuPont).</value>
+  </data>
+  <data name="CrewsLabel" xml:space="preserve">
+    <value>Crew labels</value>
+  </data>
+  <data name="CrewsHelp" xml:space="preserve">
+    <value>Comma separated, for example A,B,C.</value>
+  </data>
+  <data name="GridLabel" xml:space="preserve">
+    <value>Days per crew</value>
+  </data>
+  <data name="GridHelp" xml:space="preserve">
+    <value>One line per crew; one code per day of the cycle.</value>
+  </data>
+  <data name="CheckPattern" xml:space="preserve">
+    <value>Check</value>
+  </data>
+  <data name="SavePattern" xml:space="preserve">
+    <value>Save pattern</value>
+  </data>
+  <data name="GridPreviewHeader" xml:space="preserve">
+    <value>One cycle</value>
+  </data>
+  <data name="GapDaysText" xml:space="preserve">
+    <value>Nobody works cycle day(s) {0}.</value>
+  </data>
+  <data name="OverlapDaysText" xml:space="preserve">
+    <value>Two crews work the same code on cycle day(s) {0}.</value>
+  </data>
+  <data name="CodesText" xml:space="preserve">
+    <value>Work codes: {0}</value>
+  </data>
+  <data name="PatternSaved" xml:space="preserve">
+    <value>Pattern {0} saved.</value>
+  </data>
+  <data name="PatternDeleted" xml:space="preserve">
+    <value>Pattern deleted.</value>
+  </data>
+  <data name="ShiftRotationTitle" xml:space="preserve">
+    <value>Shift rotation</value>
+  </data>
+  <data name="ShiftRotationHeading" xml:space="preserve">
+    <value>{0}: rotation</value>
+  </data>
+  <data name="ShiftRotationSubtitle" xml:space="preserve">
+    <value>The crew this shift follows, day exceptions and relief days.</value>
+  </data>
+  <data name="BindingHeader" xml:space="preserve">
+    <value>Crew and pattern</value>
+  </data>
+  <data name="BindingHelp" xml:space="preserve">
+    <value>The shift works the days its crew works in the pattern, counted from the anchor date. Preview shows what would change before you apply it.</value>
+  </data>
+  <data name="GeneratedThroughText" xml:space="preserve">
+    <value>Days generated through {0}.</value>
+  </data>
+  <data name="NoPatternsForBinding" xml:space="preserve">
+    <value>Create a pattern first.</value>
+  </data>
+  <data name="PatternLabel" xml:space="preserve">
+    <value>Pattern</value>
+  </data>
+  <data name="CrewLabel" xml:space="preserve">
+    <value>Crew</value>
+  </data>
+  <data name="CrewHelp" xml:space="preserve">
+    <value>One crew per shift. Create one shift per crew.</value>
+  </data>
+  <data name="ShiftCodeLabel" xml:space="preserve">
+    <value>Code</value>
+  </data>
+  <data name="ShiftCodeHelp" xml:space="preserve">
+    <value>Only for patterns with day and night codes (D or N): the code this shift works. Leave blank for every work day.</value>
+  </data>
+  <data name="AnchorLabel" xml:space="preserve">
+    <value>Anchor date</value>
+  </data>
+  <data name="AnchorHelp" xml:space="preserve">
+    <value>A date that is day 1 of the cycle.</value>
+  </data>
+  <data name="HorizonLabel" xml:space="preserve">
+    <value>Days ahead</value>
+  </data>
+  <data name="HorizonHelp" xml:space="preserve">
+    <value>How far ahead the shift's days are generated (up to 800).</value>
+  </data>
+  <data name="RemoveOffPatternLabel" xml:space="preserve">
+    <value>Remove future days the pattern no longer works</value>
+  </data>
+  <data name="RemoveOffPatternHelp" xml:space="preserve">
+    <value>Days someone has signed up for are kept and listed.</value>
+  </data>
+  <data name="PreviewRotation" xml:space="preserve">
+    <value>Preview</value>
+  </data>
+  <data name="ApplyRotation" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="ConfirmRemoveRotation" xml:space="preserve">
+    <value>Stop generating days for this shift? Days already generated stay.</value>
+  </data>
+  <data name="RemoveRotation" xml:space="preserve">
+    <value>Stop rotation</value>
+  </data>
+  <data name="PreviewHeader" xml:space="preserve">
+    <value>Preview</value>
+  </data>
+  <data name="PreviewSummary" xml:space="preserve">
+    <value>{0} day(s) added, {1} removed and {2} kept because someone signed up, through {3}.</value>
+  </data>
+  <data name="PreviewFirstDays" xml:space="preserve">
+    <value>First days added:</value>
+  </data>
+  <data name="PreviewRemovedDays" xml:space="preserve">
+    <value>Days removed:</value>
+  </data>
+  <data name="PreviewKeptDays" xml:space="preserve">
+    <value>Days kept (someone signed up):</value>
+  </data>
+  <data name="RotationApplied" xml:space="preserve">
+    <value>Rotation applied: {0} day(s) added, {1} removed, {2} kept, {3} relief day(s) written.</value>
+  </data>
+  <data name="RotationRemoved" xml:space="preserve">
+    <value>The shift no longer follows a rotation. Its days stay.</value>
+  </data>
+  <data name="ExceptionsHeader" xml:space="preserve">
+    <value>Day exceptions</value>
+  </data>
+  <data name="ExceptionsHelp" xml:space="preserve">
+    <value>Skip a day, mark a holiday (no tour) or move a tour to another date. Only today or later.</value>
+  </data>
+  <data name="AddException" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="ExceptionSaved" xml:space="preserve">
+    <value>Exception saved and the rotation re-applied.</value>
+  </data>
+  <data name="ExceptionDeleted" xml:space="preserve">
+    <value>Exception removed and the rotation re-applied.</value>
+  </data>
+  <data name="ExceptionKind.Skip" xml:space="preserve">
+    <value>Skip</value>
+  </data>
+  <data name="ExceptionKind.Holiday" xml:space="preserve">
+    <value>Holiday</value>
+  </data>
+  <data name="ExceptionKind.Moved" xml:space="preserve">
+    <value>Move</value>
+  </data>
+  <data name="ReliefHeader" xml:space="preserve">
+    <value>Relief (Kelly) days</value>
+  </data>
+  <data name="ReliefHelp" xml:space="preserve">
+    <value>Each member in the rule gets every Nth tour off. Members in different relief groups take their relief on different tours, so the crew is short at most one group per tour. Relief days count as time off on the roster.</value>
+  </data>
+  <data name="DefaultReliefName" xml:space="preserve">
+    <value>Kelly days</value>
+  </data>
+  <data name="EveryNthLabel" xml:space="preserve">
+    <value>Every Nth tour</value>
+  </data>
+  <data name="EveryNthHelp" xml:space="preserve">
+    <value>For example 7: a member gets one tour off in seven.</value>
+  </data>
+  <data name="ReliefGroupsLabel" xml:space="preserve">
+    <value>Relief groups</value>
+  </data>
+  <data name="ReliefGroupsHelp" xml:space="preserve">
+    <value>Give each member a group from 1 to N; leave blank to leave them out. Spread the crew evenly across the groups.</value>
+  </data>
+  <data name="ReliefGroupFor" xml:space="preserve">
+    <value>Relief group for {0}</value>
+  </data>
+  <data name="ReliefMemberGroup" xml:space="preserve">
+    <value>{0} (group {1})</value>
+  </data>
+  <data name="SaveReliefRule" xml:space="preserve">
+    <value>Save relief rule</value>
+  </data>
+  <data name="StopReliefRule" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="ConfirmDeleteRelief" xml:space="preserve">
+    <value>Stop this relief rule? Relief days after today are cancelled.</value>
+  </data>
+  <data name="NoShiftMembers" xml:space="preserve">
+    <value>Add members to the shift before setting relief days.</value>
+  </data>
+  <data name="ReliefDaysHeader" xml:space="preserve">
+    <value>Relief days ahead</value>
+  </data>
+  <data name="Cancelled" xml:space="preserve">
+    <value>Cancelled</value>
+  </data>
+  <data name="CancelReliefDay" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="ReliefRuleSaved" xml:space="preserve">
+    <value>Relief rule saved and relief days written.</value>
+  </data>
+  <data name="ReliefRuleDeleted" xml:space="preserve">
+    <value>Relief rule stopped.</value>
+  </data>
+  <data name="ReliefDayCancelled" xml:space="preserve">
+    <value>Relief day cancelled. The member is back on the roster.</value>
+  </data>
+  <data name="PositionsTitle" xml:space="preserve">
+    <value>Shift positions</value>
+  </data>
+  <data name="PositionsHeading" xml:space="preserve">
+    <value>{0}: positions</value>
+  </data>
+  <data name="PositionsSubtitle" xml:space="preserve">
+    <value>The seats each day of this shift must fill.</value>
+  </data>
+  <data name="PositionsHeader" xml:space="preserve">
+    <value>Positions</value>
+  </data>
+  <data name="PositionsHelp" xml:space="preserve">
+    <value>A position is a seat filled from the day's on-duty roster: members holding the role sit first, then members whose role can fill it (Role coverage). A position with no role is a minimum complement anyone on duty fills.</value>
+  </data>
+  <data name="NoPositions" xml:space="preserve">
+    <value>No positions yet.</value>
+  </data>
+  <data name="Optional" xml:space="preserve">
+    <value>Optional</value>
+  </data>
+  <data name="AddPositionHeader" xml:space="preserve">
+    <value>Add a position</value>
+  </data>
+  <data name="EditPositionHeader" xml:space="preserve">
+    <value>Edit position</value>
+  </data>
+  <data name="PositionRoleHelp" xml:space="preserve">
+    <value>Leave as any role for a minimum complement.</value>
+  </data>
+  <data name="RequiredLabel" xml:space="preserve">
+    <value>Required (an empty seat counts as short)</value>
+  </data>
+  <data name="ModeHelp" xml:space="preserve">
+    <value>Warn seats a member whose certification for the role lapsed and flags it; Block keeps them out of the seat.</value>
+  </data>
+  <data name="WindowFrom" xml:space="preserve">
+    <value>From</value>
+  </data>
+  <data name="WindowTo" xml:space="preserve">
+    <value>To</value>
+  </data>
+  <data name="WindowHelp" xml:space="preserve">
+    <value>Leave blank for the whole day. Times wrap past midnight (19:00 to 07:00).</value>
+  </data>
+  <data name="SavePosition" xml:space="preserve">
+    <value>Save position</value>
+  </data>
+  <data name="ConfirmDeletePosition" xml:space="preserve">
+    <value>Delete this position?</value>
+  </data>
+  <data name="PositionSaved" xml:space="preserve">
+    <value>Position {0} saved.</value>
+  </data>
+  <data name="PositionDeleted" xml:space="preserve">
+    <value>Position deleted.</value>
+  </data>
+  <data name="UpcomingDaysHeader" xml:space="preserve">
+    <value>Seats on upcoming days</value>
+  </data>
+  <data name="AnyGroup" xml:space="preserve">
+    <value>Any group</value>
+  </data>
+  <data name="AnyRole" xml:space="preserve">
+    <value>Any role</value>
+  </data>
+  <data name="NoUnit" xml:space="preserve">
+    <value>No unit</value>
+  </data>
+  <data name="WholeDay" xml:space="preserve">
+    <value>Whole day</value>
+  </data>
+  <data name="Mode.Warn" xml:space="preserve">
+    <value>Warn</value>
+  </data>
+  <data name="Mode.Block" xml:space="preserve">
+    <value>Block</value>
+  </data>
+  <data name="CoverageTitle" xml:space="preserve">
+    <value>Role coverage</value>
+  </data>
+  <data name="CoverageSubtitle" xml:space="preserve">
+    <value>Which role can fill another role's seat.</value>
+  </data>
+  <data name="CoverageHeader" xml:space="preserve">
+    <value>Who can fill which seat</value>
+  </data>
+  <data name="CoverageHelp" xml:space="preserve">
+    <value>Coverage chains: a member who can fill a lieutenant's seat, where a lieutenant can fill a captain's, can fill the captain's seat too. Mark a link acting to show an Acting badge and carry its pay code.</value>
+  </data>
+  <data name="NoCoverage" xml:space="preserve">
+    <value>No coverage yet: only members holding a position's role can fill it.</value>
+  </data>
+  <data name="CoverageNeedsRoles" xml:space="preserve">
+    <value>Create at least two roles first.</value>
+  </data>
+  <data name="Acting" xml:space="preserve">
+    <value>Acting</value>
+  </data>
+  <data name="SaveCoverage" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="CoverageSaved" xml:space="preserve">
+    <value>Coverage saved.</value>
+  </data>
+  <data name="CoverageDeleted" xml:space="preserve">
+    <value>Coverage removed.</value>
+  </data>
+  <data name="DayTitle" xml:space="preserve">
+    <value>Shift day seats</value>
+  </data>
+  <data name="DayHeading" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="DayHeader" xml:space="preserve">
+    <value>Seats</value>
+  </data>
+  <data name="DaySeatsLink" xml:space="preserve">
+    <value>Seats</value>
+  </data>
+  <data name="ShortfallText" xml:space="preserve">
+    <value>{0} required seat(s) empty.</value>
+  </data>
+  <data name="AllSeatsFilled" xml:space="preserve">
+    <value>Every required seat is filled.</value>
+  </data>
+  <data name="OutsideWindow" xml:space="preserve">
+    <value>Outside its hours</value>
+  </data>
+  <data name="ViaRole" xml:space="preserve">
+    <value>as {0}</value>
+  </data>
+  <data name="QualificationWarning" xml:space="preserve">
+    <value>Qualification lapsed</value>
+  </data>
+  <data name="BlockedText" xml:space="preserve">
+    <value>Kept out (not qualified): {0}</value>
+  </data>
+  <data name="ShiftRotationButton" xml:space="preserve">
+    <value>Rotation</value>
+  </data>
+  <data name="UnknownMember" xml:space="preserve">
+    <value>Unknown member</value>
+  </data>
+  <data name="UnknownRole" xml:space="preserve">
+    <value>Unknown role</value>
+  </data>
+  <data name="UnknownShift" xml:space="preserve">
+    <value>Unknown shift</value>
+  </data>
+  <data name="Error.Disabled" xml:space="preserve">
+    <value>Rotations are turned off for this department.</value>
+  </data>
+  <data name="Error.NotAllowed" xml:space="preserve">
+    <value>You do not have permission to change this.</value>
+  </data>
+  <data name="Error.NotFound" xml:space="preserve">
+    <value>That item no longer exists.</value>
+  </data>
+  <data name="Error.InvalidName" xml:space="preserve">
+    <value>Enter a name (up to 100 characters).</value>
+  </data>
+  <data name="Error.InvalidGrid" xml:space="preserve">
+    <value>The pattern's days do not match its cycle and crews.</value>
+  </data>
+  <data name="Error.PatternInUse" xml:space="preserve">
+    <value>A shift follows this pattern. Stop its rotation first.</value>
+  </data>
+  <data name="Error.InvalidCrew" xml:space="preserve">
+    <value>That crew is not in the pattern.</value>
+  </data>
+  <data name="Error.InvalidCode" xml:space="preserve">
+    <value>That code is not used in the pattern.</value>
+  </data>
+  <data name="Error.InvalidAnchor" xml:space="preserve">
+    <value>Enter a valid anchor date.</value>
+  </data>
+  <data name="Error.InvalidHorizon" xml:space="preserve">
+    <value>Days ahead must be between 1 and 800.</value>
+  </data>
+  <data name="Error.InvalidException" xml:space="preserve">
+    <value>Enter a valid date (today or later); a move needs the date it moves to.</value>
+  </data>
+  <data name="Error.InvalidRule" xml:space="preserve">
+    <value>Check the rule: a name, every Nth tour between 2 and 30, and valid role, group and unit choices.</value>
+  </data>
+  <data name="Error.InvalidGroups" xml:space="preserve">
+    <value>Each member's relief group must be between 1 and the Nth tour, and at least one member must be in the rule.</value>
+  </data>
+  <data name="Error.NotARotationShift" xml:space="preserve">
+    <value>This shift does not follow a rotation.</value>
+  </data>
+  <data name="Error.AlreadyCancelled" xml:space="preserve">
+    <value>That relief day is already cancelled or has started.</value>
+  </data>
+  <data name="Error.InvalidWindow" xml:space="preserve">
+    <value>Enter both active hours as HH:mm, or leave both blank.</value>
+  </data>
+  <data name="GridError.CycleOutOfRange" xml:space="preserve">
+    <value>The cycle must be between 1 and 366 days.</value>
+  </data>
+  <data name="GridError.NoCrews" xml:space="preserve">
+    <value>Enter at least one crew label.</value>
+  </data>
+  <data name="GridError.DuplicateCrew" xml:space="preserve">
+    <value>Each crew label must be different.</value>
+  </data>
+  <data name="GridError.RowCountMismatch" xml:space="preserve">
+    <value>Write one line of days for each crew label.</value>
+  </data>
+  <data name="GridError.RowLengthMismatch" xml:space="preserve">
+    <value>Each line must have one code for every day of the cycle.</value>
+  </data>
+  <data name="GridError.BadToken" xml:space="preserve">
+    <value>Day codes are letters or digits, up to 4 characters.</value>
+  </data>
+  <data name="GridError.NoWorkDays" xml:space="preserve">
+    <value>No crew works any day of the cycle.</value>
+  </data>
+  <data name="GridError.TooManyCrews" xml:space="preserve">
+    <value>A pattern can have up to 12 crews.</value>
+  </data>
+  <data name="GridError.BadCrewName" xml:space="preserve">
+    <value>Crew labels are letters, digits, spaces, - or _, up to 16 characters, starting with a letter or digit.</value>
+  </data>
+  <data name="Preset.24-48.Name" xml:space="preserve">
+    <value>24/48</value>
+  </data>
+  <data name="Preset.24-48.Help" xml:space="preserve">
+    <value>Three crews, 24 hours on and 48 off.</value>
+  </data>
+  <data name="Preset.24-72.Name" xml:space="preserve">
+    <value>24/72</value>
+  </data>
+  <data name="Preset.24-72.Help" xml:space="preserve">
+    <value>Four crews, 24 hours on and 72 off.</value>
+  </data>
+  <data name="Preset.48-96.Name" xml:space="preserve">
+    <value>48/96</value>
+  </data>
+  <data name="Preset.48-96.Help" xml:space="preserve">
+    <value>Three crews, two 24-hour tours on and four days off.</value>
+  </data>
+  <data name="Preset.california.Name" xml:space="preserve">
+    <value>California swing</value>
+  </data>
+  <data name="Preset.california.Help" xml:space="preserve">
+    <value>Three crews over nine days: on, off, on, off, on, then four off.</value>
+  </data>
+  <data name="Preset.kelly.Name" xml:space="preserve">
+    <value>24/48 with Kelly days</value>
+  </data>
+  <data name="Preset.kelly.Help" xml:space="preserve">
+    <value>24/48 plus a relief day every seventh tour for each member (set the relief rule on the shift).</value>
+  </data>
+  <data name="Preset.pitman.Name" xml:space="preserve">
+    <value>Pitman 2-2-3 (12-hour)</value>
+  </data>
+  <data name="Preset.pitman.Help" xml:space="preserve">
+    <value>Four crews of 12-hour day (D) and night (N) tours over 14 days, a common 911 centre schedule.</value>
+  </data>
+  <data name="Preset.dupont.Name" xml:space="preserve">
+    <value>DuPont (12-hour)</value>
+  </data>
+  <data name="Preset.dupont.Help" xml:space="preserve">
+    <value>Four crews over 28 days: nights, days and a seven-day break, common for industrial emergency response teams.</value>
+  </data>
+  <data name="Preset.4on4off.Name" xml:space="preserve">
+    <value>4 on, 4 off (12-hour)</value>
+  </data>
+  <data name="Preset.4on4off.Help" xml:space="preserve">
+    <value>Four crews, four 12-hour days or nights then four off.</value>
+  </data>
+  <data name="Preset.5-2.Name" xml:space="preserve">
+    <value>5 on, 2 off</value>
+  </data>
+  <data name="Preset.5-2.Help" xml:space="preserve">
+    <value>One crew working weekdays.</value>
+  </data>
+</root>

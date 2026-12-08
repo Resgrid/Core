@@ -386,6 +386,9 @@ namespace Resgrid.Model.WorkforcePay
 		/// <summary>The selected cards were priced in more than one currency: amounts are left out (<see cref="CostsIncluded"/> false) rather
 		/// than added across currencies.</summary>
 		public bool MixedCurrencies { get; set; }
+		/// <summary>The reader manages pay but some card's amounts stayed sealed under their grant (none presented, or not enough): amounts are
+		/// left out (<see cref="CostsIncluded"/> false) until the report is read again with a protected data grant.</summary>
+		public bool CostsWithheld { get; set; }
 		public int TimecardCount { get; set; }
 		public string Currency { get; set; } = "USD";
 	}

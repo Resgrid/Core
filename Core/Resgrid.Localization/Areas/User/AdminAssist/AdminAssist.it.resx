@@ -8746,11 +8746,11 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeaturePurpose.addon-lms" xml:space="preserve">
-    <value>Il componente aggiuntivo per la gestione della formazione, in pacchetti da 25 membri: corsi, report formativi ufficiali e certificati verificabili. Disponibile quando Resgrid lo attiva per il vostro dipartimento.</value>
+    <value>Il componente di gestione dell'apprendimento, acquistato in pacchetti da 25 membri: strumenti per creare o importare corsi, report formativi ufficiali e certificati verificabili. Non include contenuti formativi; i dipartimenti scrivono i propri corsi o importano quelli che hanno già. Disponibile quando Resgrid lo attiva per il vostro dipartimento.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureValue.addon-lms" xml:space="preserve">
-    <value>Aggiunge corsi, report ufficiali e certificati verificabili al libretto formativo gratuito, per i membri che abilitate.</value>
+    <value>Aggiunge al libretto gratuito i corsi propri del dipartimento, report ufficiali e certificati verificabili, per i membri che abilitate.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureExample.addon-lms" xml:space="preserve">
@@ -10014,7 +10014,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.ai-course-drafts" xml:space="preserve">
-    <value>Richiede Enhanced AI con le risposte di conoscenza e il componente LMS; aprite Formazione, Libreria corsi, Bozza con IA. Le bozze non vengono mai pubblicate da sole, ogni numero deve comparire nelle sezioni citate, i contenuti senza IA non vengono mai inviati e i dipartimenti con Advanced Data Protection non ricevono bozze.</value>
+    <value>Richiede Enhanced AI con le risposte di conoscenza e il componente LMS; aprite Formazione, Gestisci corsi, Bozza con IA. Le bozze non vengono mai pubblicate da sole, ogni numero deve comparire nelle sezioni citate, i contenuti senza IA non vengono mai inviati e i dipartimenti con Advanced Data Protection non ricevono bozze.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Feature.ai-flashcards" xml:space="preserve">
@@ -10038,15 +10038,15 @@
     <comment>machine-translated</comment>
   </data>
   <data name="Feature.lms-starter-courses" xml:space="preserve">
-    <value>Corsi di partenza</value>
+    <value>Modelli di partenza</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeaturePurpose.lms-starter-courses" xml:space="preserve">
-    <value>Corsi scritti da Resgrid (primi passi con Resgrid, fondamenti di sicurezza, uno schema sulle merci pericolose, fondamenti di guida) da copiare come bozza nel dipartimento.</value>
+    <value>Brevi modelli di corso scritti da Resgrid (primi passi con Resgrid, basi di sicurezza negli interventi, una traccia di sensibilizzazione sulle sostanze pericolose, basi di guida e altri) che un dipartimento copia come bozza e completa con le proprie procedure. Non sono corsi completi né una libreria di corsi.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureValue.lms-starter-courses" xml:space="preserve">
-    <value>Un dipartimento ottiene in pochi minuti un primo corso strutturato e lo adatta alle proprie procedure; la copia mantiene l'attribuzione e gli spazi dei partner mostrano dove si collegheranno i contenuti accreditati.</value>
+    <value>Un dipartimento avvia un corso da una struttura invece che da una pagina vuota e lo adatta alle proprie procedure; la copia mantiene l'attribuzione. Oltre all'Accademia, questi modelli sono l'unico contenuto fornito da Resgrid.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureExample.lms-starter-courses" xml:space="preserve">
@@ -10054,7 +10054,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.lms-starter-courses" xml:space="preserve">
-    <value>Richiede il componente LMS e Gestisci corsi; aprite Formazione, Libreria corsi, Corsi di partenza. I corsi di partenza non contengono testi di norme né accreditamento.</value>
+    <value>Richiede il componente LMS e Gestisci corsi; aprite Formazione, Gestisci corsi, Modelli di partenza. I modelli non contengono testi di norme né accreditamento.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Setting.LmsStandardsSettings" xml:space="preserve">
@@ -10110,15 +10110,15 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeaturePurpose.lms-content-standards" xml:space="preserve">
-    <value>Importare pacchetti SCORM 1.2/2004 e cmi5 riprodotti in un lettore isolato, avviare corsi di formazione continua di terze parti tramite LTI 1.3 con restituzione del punteggio e inviare i risultati a un LRS esterno come dichiarazioni xAPI.</value>
+    <value>Importare i pacchetti SCORM 1.2/2004 e cmi5 che il dipartimento ha già, riprodotti in un lettore isolato, avviare tramite LTI 1.3 i corsi che ha in licenza da un fornitore terzo con restituzione del punteggio, e inviare i risultati a un LRS esterno come statement xAPI.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureValue.lms-content-standards" xml:space="preserve">
-    <value>L'e-learning dei partner e acquistato viene eseguito in Resgrid e finisce nel libretto formativo, e i risultati possono confluire nel LRS del dipartimento.</value>
+    <value>L'e-learning che il dipartimento possiede già o ha in licenza viene eseguito in Resgrid e arriva nel libretto, e i risultati possono confluire nel LRS del dipartimento. Resgrid non fornisce pacchetti né contenuti LTI.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureExample.lms-content-standards" xml:space="preserve">
-    <value>Un corso di cardiologia di un fornitore CAPCE si avvia da una lezione tramite LTI; il punteggio torna, la lezione si completa e il credito arriva nel libretto del membro.</value>
+    <value>Un dipartimento che ha in licenza un corso di cardiologia da un fornitore accreditato CAPCE lo avvia da una lezione del corso tramite LTI; il punteggio torna, la lezione si completa e le ore arrivano nel libretto del membro.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.lms-content-standards" xml:space="preserve">
@@ -10569,7 +10569,7 @@
     <value>Nessuna messa fuori servizio supera le 10 ore al giorno senza una sorveglianza antincendio o un’altra misura, e l’assicuratore e i vigili del fuoco vengono avvisati in tempo.</value>
   </data>
   <data name="FeatureSetup.fire-protection-impairments" xml:space="preserve">
-    <value>In Prontezza operativa, Protezione antincendio, registra ogni messa fuori servizio prima di disattivare l’impianto, oppure come messa fuori servizio di emergenza.</value>
+    <value>In Prontezza operativa, Protezione antincendio, registra ogni messa fuori servizio prima di disattivare l’impianto, oppure come messa fuori servizio di emergenza. La soglia di 10 ore è un suggerimento tratto da NFPA 25, non consulenza legale: confermatela con l'autorità competente e l'assicuratore.</value>
   </data>
   <data name="Feature.fire-watches" xml:space="preserve">
     <value>Sorveglianze antincendio</value>
@@ -10581,7 +10581,7 @@
     <value>Una ronda saltata raggiunge il sorvegliante, poi il supervisore e la sala controllo, e ogni ronda resta registrata per l’assicuratore.</value>
   </data>
   <data name="FeatureSetup.fire-watches" xml:space="preserve">
-    <value>Aggiungi le preimpostazioni dei tipi di sorveglianza, imposta i livelli di escalation di ciascuno, poi avvia una sorveglianza da un permesso di lavoro a caldo o da una messa fuori servizio.</value>
+    <value>Aggiungi le preimpostazioni dei tipi di sorveglianza, imposta i livelli di escalation di ciascuno, poi avvia una sorveglianza da un permesso di lavoro a caldo o da una messa fuori servizio. Le durate dei modelli sono suggerimenti, non consulenza legale: confermatele con l'autorità competente e l'assicuratore.</value>
   </data>
   <data name="Feature.fire-watch-checkpoint-labels" xml:space="preserve">
     <value>Etichette dei punti di controllo</value>
@@ -10611,7 +10611,7 @@
     <value>Le date mensili, annuali, sessennali e dei collaudi idrostatici di ogni estintore in un unico elenco per l’assicuratore e l’ispettore antincendio.</value>
   </data>
   <data name="FeatureSetup.equipment-service" xml:space="preserve">
-    <value>In Prontezza operativa, Manutenzione attrezzature, aggiungi una classe da una preimpostazione, collega gli articoli di inventario e conferma ogni requisito sui beni.</value>
+    <value>In Prontezza operativa, Manutenzione attrezzature, aggiungi una classe da una preimpostazione, collega gli articoli di inventario e conferma ogni requisito sui beni. Gli intervalli dei modelli sono suggerimenti, non consulenza legale: confermateli con i codici vigenti, l'autorità competente e il produttore.</value>
   </data>
   <data name="Rule.impairment-over-threshold" xml:space="preserve">
     <value>Messa fuori servizio oltre la soglia senza misura</value>
@@ -10991,7 +10991,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeaturePurpose.shift-trade-ledger" xml:space="preserve">
-    <value>Ogni scambio di turno completato viene registrato: chi ha lavorato per chi, quando e per quante ore, e quanto resta dovuto tra ogni coppia di membri dopo restituzioni e condoni. Il registro è informativo (il FLSA 7(p)(3) non richiede restituzione) e uno scambio non modifica mai le ore del foglio presenze; il dipartimento può fissare un termine di restituzione e vedere i saldi scaduti.</value>
+    <value>Ogni scambio di turno completato viene registrato: chi ha lavorato per chi, quando e per quante ore, e quanto resta dovuto tra ogni coppia di membri dopo restituzioni e condoni. Il registro è informativo (il FLSA 7(p)(3) non richiede restituzione) e uno scambio non modifica mai le ore del foglio presenze; il dipartimento può fissare un termine di restituzione e vedere i saldi scaduti. Non è una consulenza legale: verificate come viene trattato il tempo scambiato nella vostra giurisdizione.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.shift-trade-ledger" xml:space="preserve">
@@ -11039,7 +11039,403 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.workforce-time-pay" xml:space="preserve">
-    <value>Attiva Tempo e paga in Workforce Pro, poi apri Tempo e paga, Configurazione e scegli un modello di avvio rapido per creare codici paga, un calendario paga e un insieme di regole. Imposta l'insieme di regole e la tariffa di ogni membro nella scheda Membri, genera i fogli presenze del periodo nel Quadro e aggiungi un profilo di esportazione conforme al formato di importazione del tuo fornitore paghe.</value>
+    <value>Attiva Tempo e paga in Workforce Pro, poi apri Tempo e paga, Configurazione e scegli un modello di avvio rapido per creare codici paga, un calendario paga e un insieme di regole. Imposta l'insieme di regole e la tariffa di ogni membro nella scheda Membri, genera i fogli presenze del periodo nel Quadro e aggiungi un profilo di esportazione conforme al formato di importazione del tuo fornitore paghe. I modelli sono suggerimenti, non consulenza legale: verificate ogni soglia per la vostra giurisdizione e i vostri contratti prima di pagare in base a essi.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Setting.ShiftRosterPolicy" xml:space="preserve">
+    <value>Impostazioni del ruolino</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingHelp.ShiftRosterPolicy" xml:space="preserve">
+    <value>Stabilisce chi conta come in servizio e cosa controllano le viste dei giorni di turno: se gli equipaggi dei turni fissi (mezzi) contano come in servizio, come appaiono le certificazioni mancanti per i ruoli ricoperti e se le assegnazioni sovrapposte vengono segnalate. Vale per tutti i turni del dipartimento.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftRosterPolicy.StaticCrewsOnDuty" xml:space="preserve">
+    <value>Impostazioni del ruolino / Conta gli equipaggi fissi come in servizio</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftRosterPolicy.StaticCrewsOnDuty" xml:space="preserve">
+    <value>Attivo (predefinito): i membri di un turno fisso di unità contano come in servizio per l'allertamento a turni, l'unità più vicina e gli elenchi di servizio. Disattivo: gli equipaggi fissi compaiono solo nelle proprie pagine. La disponibilità automatica dai turni segue comunque i giorni di turno.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftRosterPolicy.QualificationMode" xml:space="preserve">
+    <value>Impostazioni del ruolino / Controllo delle certificazioni</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftRosterPolicy.QualificationMode" xml:space="preserve">
+    <value>Avvisa (predefinito) segnala un membro in un giorno di turno a cui manca, o è scaduta, una certificazione richiesta per un ruolo che ricopre. Disattivato salta il controllo. Blocca esclude inoltre quel membro da ogni posizione del turno che occuperebbe.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftRosterPolicy.HideConflicts" xml:space="preserve">
+    <value>Impostazioni del ruolino / Non controllare le assegnazioni sovrapposte</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftRosterPolicy.HideConflicts" xml:space="preserve">
+    <value>Disattivato (predefinito): le viste dei giorni di turno avvisano quando un membro è anche in un altro turno, in un equipaggio fisso, impiegato, in un elemento del calendario o in un corso nello stesso momento. Attivato: nessun avviso di sovrapposizione.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-roster-settings" xml:space="preserve">
+    <value>Impostazioni del ruolino</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-roster-settings" xml:space="preserve">
+    <value>Un unico quadro turni decide chi è in servizio per l'allertamento, l'unità più vicina, gli elenchi di servizio e la disponibilità automatica: giorni di turno con assenze, membri rimossi e scambi applicati. Anche gli equipaggi fissi contano per l'allertamento, salvo che il dipartimento lo disattivi. Gli orari sono un inizio e una durata, quindi turni di 24, 48 e 72 ore e cambi d'ora risultano corretti.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-roster-settings" xml:space="preserve">
+    <value>Apri Turni, poi Impostazioni del ruolino (amministratori del dipartimento). Scegli se gli equipaggi fissi contano come in servizio, come appaiono le certificazioni mancanti e se segnalare le assegnazioni sovrapposte. Le pagine dei giorni di turno mostrano poi gli avvisi ai supervisori e al membro.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.shift-certification-gaps" xml:space="preserve">
+    <value>A membri dei prossimi giorni di turno manca una certificazione richiesta</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.shift-certification-gaps" xml:space="preserve">
+    <value>Nei prossimi sette giorni, ci sono membri in giorni di turno con ruoli di cui non hanno, o hanno scaduta, la certificazione richiesta.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.shift-certification-gaps" xml:space="preserve">
+    <value>Apri i giorni di turno segnalati nel calendario dei Turni e sostituisci il membro o aggiorna la sua certificazione.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.shift-roster-conflicts" xml:space="preserve">
+    <value>Membri dei prossimi giorni di turno hanno assegnazioni sovrapposte</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.shift-roster-conflicts" xml:space="preserve">
+    <value>Nei prossimi sette giorni, ci sono membri in giorni di turno che si sovrappongono a un altro turno, un equipaggio fisso, un impiego, un elemento del calendario o un corso.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.shift-roster-conflicts" xml:space="preserve">
+    <value>Apri i giorni di turno segnalati nel calendario dei Turni e risolvi ogni sovrapposizione.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-rotations" xml:space="preserve">
+    <value>Rotazioni e posizioni</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-rotations" xml:space="preserve">
+    <value>Genera i giorni di turno da uno schema di rotazione (24/48, giorni Kelly, Pitman, DuPont e altri) così che ogni turno segua una squadra senza inserire i giorni a mano, assegna ai membri un giorno di riposo ogni N turni e colloca il personale in servizio nelle posizioni di ogni giorno di turno, con le funzioni superiori secondo la gerarchia dei ruoli.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-rotations" xml:space="preserve">
+    <value>Apri Turni, poi Rotazioni. Crea uno schema da un modello, poi apri la rotazione di ogni turno, scegli la squadra e la data di riferimento, visualizza l'anteprima e applica. Aggiungi regole di riposo e posizioni al turno e stabilisci quale ruolo può coprirne un altro in Copertura dei ruoli.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.rotation-pattern-gaps" xml:space="preserve">
+    <value>Uno schema di rotazione in uso lascia giorni senza squadra</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.rotation-pattern-gaps" xml:space="preserve">
+    <value>Uno schema seguito dai turni ha giorni del ciclo in cui nessuna squadra lavora, quindi nessuno è pianificato in quei giorni. È previsto per uno schema feriale, non per una copertura 24 ore su 24.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.rotation-pattern-gaps" xml:space="preserve">
+    <value>Apri Turni, poi Rotazioni, controlla la griglia di un ciclo dello schema e assegna una squadra a ogni giorno evidenziato se il dipartimento copre tutti i giorni.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.rotation-generation-behind" xml:space="preserve">
+    <value>I giorni di rotazione non vengono generati in anticipo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.rotation-generation-behind" xml:space="preserve">
+    <value>Un turno in rotazione ha meno di 30 giorni generati in anticipo. I suoi giorni vengono normalmente estesi ogni notte.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.rotation-generation-behind" xml:space="preserve">
+    <value>Apri la rotazione del turno e applicala di nuovo; se resta ancora indietro, chiedi all'amministratore di controllare il processo notturno.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ManageRotations" xml:space="preserve">
+    <value>Gestisci rotazioni e posizioni</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ManageRotations" xml:space="preserve">
+    <value>Chi può creare schemi di rotazione, applicare la rotazione di un turno, registrare eccezioni di giorno e giorni di riposo, definire le posizioni di un turno e la copertura dei ruoli. I membri vedono sempre le squadre e le posizioni del giorno. Senza impostazione, solo gli amministratori del dipartimento.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ManageLaborRules" xml:space="preserve">
+    <value>Gestisci regole di lavoro</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.OverrideLaborRules" xml:space="preserve">
+    <value>Ignora regole di lavoro</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ManageVacancies" xml:space="preserve">
+    <value>Gestisci posti vacanti e richiamate</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.StartRecall" xml:space="preserve">
+    <value>Avvia richiamo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ManageLaborRules" xml:space="preserve">
+    <value>Chi può aggiungere, modificare, attivare e ritirare insiemi di regole di lavoro e riposo e registrare le rinunce dei membri al limite dell'orario di lavoro. Senza impostazione, solo gli amministratori del dipartimento.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.OverrideLaborRules" xml:space="preserve">
+    <value>Chi può procedere con un'iscrizione, un'assegnazione, uno scambio o una copertura che una regola bloccante rifiuta, indicando un motivo registrato. Le regole che richiedono solo un motivo non ne hanno bisogno. Senza impostazione, solo gli amministratori del dipartimento.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ManageVacancies" xml:space="preserve">
+    <value>Chi può aprire, annullare e coprire posti vacanti, avviare e fermare richiamate e modificarne l'invio. Con il blocco di gruppo, solo i posti vacanti del proprio gruppo. Senza impostazione, amministratori del dipartimento e amministratori di gruppo per il proprio gruppo.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.StartRecall" xml:space="preserve">
+    <value>Chi può avviare e chiudere un richiamo di emergenza o un sondaggio di disponibilità per un dispiegamento. I richiami raggiungono i membri fuori servizio con push critico, e con SMS o voce se consentito. Senza impostazione, solo gli amministratori del dipartimento.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Setting.VacancyDeliveryPolicy" xml:space="preserve">
+    <value>Invio delle richiamate</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingHelp.VacancyDeliveryPolicy" xml:space="preserve">
+    <value>Come richiamate e richiami raggiungono i membri: canali, ondate, per quanto resta aperta un'offerta, ore di silenzio, limiti di SMS e chiamate vocali e quali posti vacanti si aprono da soli.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.DefaultChannels" xml:space="preserve">
+    <value>Canali predefiniti</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.DefaultChannels" xml:space="preserve">
+    <value>Canali con cui parte una nuova richiamata. Il push viene sempre inviato; SMS e voce solo se consentiti.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.AllowSms" xml:space="preserve">
+    <value>Consenti SMS</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.AllowSms" xml:space="preserve">
+    <value>Consente a richiamate e richiami di inviare SMS ai membri con un numero di cellulare verificato. Gli SMS sono conteggiati e fatturati.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.AllowVoice" xml:space="preserve">
+    <value>Consenti chiamate vocali</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.AllowVoice" xml:space="preserve">
+    <value>Consente a richiamate e richiami di telefonare ai membri, che rispondono premendo un tasto. Le chiamate vocali sono conteggiate e fatturate.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.WaveSize" xml:space="preserve">
+    <value>Membri per ondata</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.WaveSize" xml:space="preserve">
+    <value>A quanti membri idonei ogni ondata offre il posto. 0 lo offre a tutti gli idonei in una volta.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.WaveMinutes" xml:space="preserve">
+    <value>Minuti tra le ondate</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.WaveMinutes" xml:space="preserve">
+    <value>Quanto attendere prima di inviare l'ondata successiva finché il posto è ancora aperto.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.OfferMinutes" xml:space="preserve">
+    <value>Offerta aperta per (minuti)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.OfferMinutes" xml:space="preserve">
+    <value>Quanto tempo ha un membro per rispondere a un'offerta prima che sia segnata senza risposta.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.QuietHoursEnabled" xml:space="preserve">
+    <value>Ore di silenzio</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.QuietHoursEnabled" xml:space="preserve">
+    <value>Attivo: nelle ore di silenzio un'offerta di richiamata parte solo via push ed e-mail (un membro raggiungibile solo via SMS o voce la riceve dopo), così come un sondaggio di dispiegamento. I richiami di emergenza le ignorano.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.QuietStartMinute" xml:space="preserve">
+    <value>Inizio delle ore di silenzio</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.QuietStartMinute" xml:space="preserve">
+    <value>Ora locale del dipartimento in cui iniziano le ore di silenzio.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.QuietEndMinute" xml:space="preserve">
+    <value>Fine delle ore di silenzio</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.QuietEndMinute" xml:space="preserve">
+    <value>Ora locale del dipartimento in cui finiscono le ore di silenzio.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.CampaignSmsCap" xml:space="preserve">
+    <value>SMS per richiamata</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.CampaignSmsCap" xml:space="preserve">
+    <value>Numero massimo di SMS per richiamata. 0: nessun limite per richiamata.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.CampaignVoiceCap" xml:space="preserve">
+    <value>Chiamate vocali per richiamata</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.CampaignVoiceCap" xml:space="preserve">
+    <value>Numero massimo di chiamate vocali per richiamata. 0: nessun limite per richiamata.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.MonthlySmsCap" xml:space="preserve">
+    <value>SMS al mese</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.MonthlySmsCap" xml:space="preserve">
+    <value>Numero massimo di SMS che richiamate e richiami possono inviare insieme in un mese. 0: nessun limite mensile. I richiami di emergenza contano ma non vengono mai bloccati.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.MonthlyVoiceCap" xml:space="preserve">
+    <value>Chiamate vocali al mese</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.MonthlyVoiceCap" xml:space="preserve">
+    <value>Numero massimo di chiamate vocali che richiamate e richiami possono effettuare insieme in un mese. 0: nessun limite mensile. I richiami di emergenza contano ma non vengono mai bloccati.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.OpenFromTimeOff" xml:space="preserve">
+    <value>Apri posti vacanti dalle assenze approvate</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.OpenFromTimeOff" xml:space="preserve">
+    <value>Apre un posto vacante quando viene approvata un'assenza di un membro in turno e lo annulla se l'assenza viene annullata.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.OpenFromAnalyzer" xml:space="preserve">
+    <value>Apri posti vacanti dalle carenze di copertura</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.OpenFromAnalyzer" xml:space="preserve">
+    <value>Apre un posto vacante per ogni nuova carenza trovata dall'analisi oraria della copertura.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.BackfillDeployments" xml:space="preserve">
+    <value>Sostituisci i membri dispiegati</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.BackfillDeployments" xml:space="preserve">
+    <value>Toglie i membri dispiegati dai turni di origine per la durata del dispiegamento e apre i loro posti come posti vacanti.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.VacancyDeliveryPolicy.UnfilledAlertHours" xml:space="preserve">
+    <value>Avviso non coperto (ore prima dell'inizio)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.VacancyDeliveryPolicy.UnfilledAlertHours" xml:space="preserve">
+    <value>Un posto vacante ancora aperto questo numero di ore prima dell'inizio attiva «Posto vacante non coperto» e avvisa i pianificatori. 0: all'inizio.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-availability" xml:space="preserve">
+    <value>Disponibilità e reperibilità</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-availability" xml:space="preserve">
+    <value>I membri indicano quando possono o non possono lavorare e se sono reperibili; i supervisori vedono la disponibilità della squadra, gli amministratori del dipartimento impostano le classi di lavoro e i segmenti di un giorno di turno registrano turni parziali, prolungamenti e cambi anticipati.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-availability" xml:space="preserve">
+    <value>Apri Turni, poi Disponibilità. I membri aggiungono le fasce e la reperibilità; i supervisori usano Disponibilità della squadra; gli amministratori del dipartimento impostano la classe di ogni membro in Classi di lavoro.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-labor-rules" xml:space="preserve">
+    <value>Regole di lavoro</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-labor-rules" xml:space="preserve">
+    <value>Verifica iscrizioni, assegnazioni, scambi e offerte di richiamata rispetto alle regole di lavoro e riposo (pacchetti gratuiti NWCG, orario UE e Regno Unito, federale canadese e basi sulla fatica, o le tue): avvisa, chiede un motivo o blocca, con deroghe e rinunce registrate.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-labor-rules" xml:space="preserve">
+    <value>Apri Turni, poi Regole di lavoro. Aggiungi un pacchetto o crea un insieme di regole, scegli le classi coperte, visualizza in anteprima chi avrebbe rilievi e attivalo. Assegna il permesso «Ignora regole di lavoro» ai ruoli che possono superare un blocco. I valori dei pacchetti sono suggerimenti, non consulenza legale: verificate ogni numero per la vostra giurisdizione prima di attivare un insieme.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-coverage-lookahead" xml:space="preserve">
+    <value>Previsione della copertura</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-coverage-lookahead" xml:space="preserve">
+    <value>Controlla ogni ora le prossime settimane per i giorni di turno a cui mancano posizioni o copertura dei ruoli e avvisa i pianificatori, così le carenze emergono prima del giorno.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-coverage-lookahead" xml:space="preserve">
+    <value>Imposta posizioni e copertura dei ruoli dei turni (Rotazioni), poi apri Turni e Previsione della copertura per vedere i giorni scoperti; gli avvisi vanno agli amministratori di gruppo del turno.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-callbacks" xml:space="preserve">
+    <value>Richiamate (turni scoperti)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-callbacks" xml:space="preserve">
+    <value>Apre posti vacanti per i posti liberi (a mano, da assenze approvate, carenze di copertura o dispiegamenti) e li offre ai membri idonei a ondate via push, e-mail e, se consentito, SMS e voce; la prima accettazione valida copre il posto e ogni passaggio resta in un registro delle offerte a prova di manomissione.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-callbacks" xml:space="preserve">
+    <value>Apri Turni, poi Richiamate, poi Invio per scegliere canali, ondate, ore di silenzio e limiti di SMS e voce. Poi apri un posto vacante da un giorno di turno e avvia una richiamata; i membri rispondono in Le mie offerte, nell'app, rispondendo all'SMS o per telefono.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-recall" xml:space="preserve">
+    <value>Richiamo di emergenza</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-recall" xml:space="preserve">
+    <value>Richiama i membri fuori servizio con un push critico (e SMS o voce se consentito) e mostra in diretta chi arriva e quando; sonda anche la disponibilità per i dispiegamenti e copre i posti di origine dei membri dispiegati.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-recall" xml:space="preserve">
+    <value>Assegna il permesso «Avvia richiamo» ai ruoli che possono richiamare il personale, consenti se vuoi SMS o voce in Richiamate, Invio, e verifica che i cellulari dei membri siano confermati. Apri Turni, poi Richiamo, per avviarne uno e seguire il conteggio.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.coverage-shortfalls" xml:space="preserve">
+    <value>Turni dei prossimi 7 giorni sono scoperti in posizioni o ruoli</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.coverage-shortfalls" xml:space="preserve">
+    <value>La previsione della copertura ha trovato giorni di turno della prossima settimana in cui posti o ruoli coperti sono sotto il fabbisogno. Chi è in turno quei giorni può essere sovraccarico e può mancare un ruolo richiesto.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.coverage-shortfalls" xml:space="preserve">
+    <value>Apri Turni, poi Previsione della copertura, e copri i giorni scoperti: assegna membri, apri un posto vacante e avvia una richiamata, oppure cambia le posizioni del turno se il fabbisogno è cambiato.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.labor-rule-overrides" xml:space="preserve">
+    <value>Le regole di lavoro vengono ignorate spesso</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.labor-rule-overrides" xml:space="preserve">
+    <value>Negli ultimi 30 giorni sono stati ignorati più di 10 rilievi bloccanti. Deroghe frequenti indicano che le regole non si adattano all'organizzazione del personale o che si lavora oltre limiti sicuri.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.labor-rule-overrides" xml:space="preserve">
+    <value>Apri Turni, poi Regole di lavoro, poi Deroghe, esamina i motivi e regola l'insieme di regole (limiti, gravità, classi) oppure risolvi la carenza di personale che costringe alle deroghe.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.vacancies-unfilled-soon" xml:space="preserve">
+    <value>Posti vacanti che iniziano a breve non sono ancora coperti</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.vacancies-unfilled-soon" xml:space="preserve">
+    <value>Posti vacanti aperti iniziano entro l'anticipo di avviso della politica di invio e nessuno ha accettato. Quei posti resteranno vuoti se nessuno viene assegnato.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.vacancies-unfilled-soon" xml:space="preserve">
+    <value>Apri Turni, poi Richiamate, avvia o allarga una richiamata (più membri per ondata, SMS o voce se consentiti) oppure copri il posto a mano.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.offer-log-broken" xml:space="preserve">
+    <value>Il registro delle offerte di richiamata non ha superato la verifica</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.offer-log-broken" xml:space="preserve">
+    <value>La catena hash del registro delle offerte del dipartimento non si verifica: una riga è stata modificata o rimossa fuori da Resgrid. Non ci si può più fidare della traccia di chi ha ricevuto quale posto e quando.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.offer-log-broken" xml:space="preserve">
+    <value>Apri Turni, poi Richiamate, esegui Verifica sul registro delle offerte per trovare la prima voce errata, esporta il registro e contatta il supporto Resgrid. Non modificare il database a mano.</value>
     <comment>machine-translated</comment>
   </data>
 </root>

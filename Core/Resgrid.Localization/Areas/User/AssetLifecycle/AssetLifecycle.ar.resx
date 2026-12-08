@@ -170,4 +170,8 @@
   <data name="Next" xml:space="preserve"><value>التالي</value></data>
   <data name="IntervalUnit" xml:space="preserve"><value>وحدة الفاصل الزمني</value></data>
   <data name="ImportPreviewAll" xml:space="preserve"><value>عرض الصفوف الصالحة الأخرى ({0})</value></data>
+  <data name="PresetLegalNotice" xml:space="preserve">
+    <value>هذه ليست استشارة قانونية. فترات الصيانة في القوالب نقاط بداية مقترحة مأخوذة من معايير شائعة وممارسات المصنّعين. تحدد القوانين المعتمدة لديك والجهة المختصة وشركة التأمين وتعليمات المصنّع ما هو مطلوب: تحقق من كل فترة معهم قبل الاعتماد عليها.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

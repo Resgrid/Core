@@ -325,5 +325,18 @@
   "TimecardReopened": 334,
   "TimecardComplianceFlagged": 335,
   "PayrollExported": 336,
-  "TradeLedgerOverdue": 337
+  "TradeLedgerOverdue": 337,
+  "RotationDaysGenerated": 338,
+  "RotationPatternChanged": 339,
+  "ShiftUnderstaffed": 340,
+  "ShiftCoverageRestored": 341,
+  "AvailabilityChanged": 342,
+  "LaborRuleOverridden": 343,
+  "LaborRuleSetActivated": 344,
+  "VacancyCreated": 345,
+  "VacancyOfferAccepted": 346,
+  "VacancyFilled": 347,
+  "VacancyUnfilled": 348,
+  "RecallStarted": 349,
+  "RecallClosed": 350
 }

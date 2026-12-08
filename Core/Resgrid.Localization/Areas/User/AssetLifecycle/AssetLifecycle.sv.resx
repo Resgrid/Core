@@ -170,4 +170,8 @@
   <data name="Next" xml:space="preserve"><value>Nästa</value></data>
   <data name="IntervalUnit" xml:space="preserve"><value>Intervallenhet</value></data>
   <data name="ImportPreviewAll" xml:space="preserve"><value>Visa de övriga {0} giltiga raderna</value></data>
+  <data name="PresetLegalNotice" xml:space="preserve">
+    <value>Detta är inte juridisk rådgivning. Förvalens serviceintervall är föreslagna utgångspunkter från vanliga standarder och tillverkarnas praxis. Era gällande föreskrifter, ansvarig myndighet, försäkringsbolaget och tillverkarens anvisningar avgör vad som krävs: bekräfta varje intervall med dem innan ni förlitar er på det.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

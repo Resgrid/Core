@@ -56,6 +56,39 @@ namespace Resgrid.Repositories.DataRepository
 				throw;
 			}
 		}
+
+		/// <summary>The fields the type form edits; IsArchived, PayCodeId and AccrualBankTypeId are written only by their own operations.</summary>
+		private static readonly string[] EditableFields =
+		{
+			"Code", "Name", "Color", "Category", "IsPaid", "CountsAsHoursWorked", "RequiresApproval", "MinNoticeHours", "RequiresDocumentation", "RequiresReason",
+			"PausesTraining", "ExemptFromLimits", "AllowPartialDay", "StaffingLevel", "ReturnStaffingLevel", "SortOrder"
+		};
+
+		public async Task<bool> UpdateEditableAsync(TimeOffType type, CancellationToken cancellationToken = default)
+		{
+			if (type == null)
+				return false;
+			var parameters = new DynamicParameters(new
+			{
+				type.DepartmentId, Id = type.TimeOffTypeId, type.Code, type.Name, type.Color, type.Category, type.IsPaid, type.CountsAsHoursWorked, type.RequiresApproval,
+				type.MinNoticeHours, type.RequiresDocumentation, type.RequiresReason, type.PausesTraining, type.ExemptFromLimits, type.AllowPartialDay, type.StaffingLevel,
+				type.ReturnStaffingLevel, type.SortOrder, type.UpdatedByUserId
+			});
+			parameters.Add("UpdatedOn", DatabaseTimestamp(type.UpdatedOn ?? DateTime.UtcNow), System.Data.DbType.DateTime2);
+			var set = string.Join(", ", EditableFields.Select(f => $"{Col(f)} = {P}{f}"));
+			return await ExecuteAsync(
+				$"UPDATE {Tbl("TimeOffTypes")} SET {set}, {Col("UpdatedOn")} = {P}UpdatedOn, {Col("UpdatedByUserId")} = {P}UpdatedByUserId " +
+				$"WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("TimeOffTypeId")} = {P}Id", parameters, cancellationToken) == 1;
+		}
+
+		public async Task<bool> SetArchivedAsync(int departmentId, int timeOffTypeId, bool archived, string userId, DateTime nowUtc, CancellationToken cancellationToken = default)
+		{
+			var parameters = new DynamicParameters(new { DepartmentId = departmentId, Id = timeOffTypeId, Archived = archived, UserId = userId });
+			parameters.Add("Now", DatabaseTimestamp(nowUtc), System.Data.DbType.DateTime2);
+			return await ExecuteAsync(
+				$"UPDATE {Tbl("TimeOffTypes")} SET {Col("IsArchived")} = {P}Archived, {Col("UpdatedOn")} = {P}Now, {Col("UpdatedByUserId")} = {P}UserId " +
+				$"WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("TimeOffTypeId")} = {P}Id", parameters, cancellationToken) == 1;
+		}
 	}
 
 	/// <summary>Shifts SM4 time-off policies (department default and per group).</summary>
@@ -154,9 +187,21 @@ namespace Resgrid.Repositories.DataRepository
 			parameters.Add("ChainRejected", (int)Resgrid.Model.Approvals.ApprovalRequestStatuses.Rejected);
 			parameters.Add("After", Math.Max(0, afterTimeOffRequestId));
 			parameters.Add("Take", Math.Max(1, take));
+			var builtInHours = TimeOffPolicy.BuiltIn(0).EscalateAfterHours ?? 0;
+			parameters.Add("BuiltInSubmittedBy", DatabaseTimestamp(nowUtc - TimeSpan.FromHours(Math.Max(0, builtInHours))), System.Data.DbType.DateTime2);
 
-			// Escalation needs a policy with hours: a department without one never escalates, so its pending rows are not candidates.
-			var escalates = $"EXISTS (SELECT 1 FROM {Tbl("TimeOffPolicies")} p WHERE p.{Col("DepartmentId")} = t.{Col("DepartmentId")} AND p.{Col("EscalateAfterHours")} > 0)";
+			// Escalation needs hours that have passed since the request was submitted under a policy that could govern it: a saved policy of the
+			// department with escalation hours, or - when the department has no default policy row, so a member whose group has no policy of its
+			// own falls back to TimeOffPolicy.BuiltIn - the built-in hours. A request no such policy would escalate yet is not a candidate. This is
+			// a superset; the sweep checks the member's own effective policy.
+			var due = IsPostgres
+				? $"t.{Col("SubmittedOn")} + (p.{Col("EscalateAfterHours")} * INTERVAL '1 hour') <= {P}Now"
+				: $"DATEADD(hour, p.{Col("EscalateAfterHours")}, t.{Col("SubmittedOn")}) <= {P}Now";
+			var builtInDue = builtInHours > 0
+				? $" OR (NOT EXISTS (SELECT 1 FROM {Tbl("TimeOffPolicies")} d WHERE d.{Col("DepartmentId")} = t.{Col("DepartmentId")} AND d.{Col("DepartmentGroupId")} IS NULL) " +
+				  $"AND t.{Col("SubmittedOn")} <= {P}BuiltInSubmittedBy)"
+				: string.Empty;
+			var escalates = $"(EXISTS (SELECT 1 FROM {Tbl("TimeOffPolicies")} p WHERE p.{Col("DepartmentId")} = t.{Col("DepartmentId")} AND p.{Col("EscalateAfterHours")} > 0 AND {due}){builtInDue})";
 			// The chain decided but its callback could not apply the decision to the request (it is still pending): the sweep applies it again.
 			var chainDecided = $"EXISTS (SELECT 1 FROM {Tbl("ApprovalRequests")} a WHERE a.{Col("DepartmentId")} = t.{Col("DepartmentId")} " +
 				$"AND a.{Col("ApprovalRequestId")} = t.{Col("ApprovalRequestId")} AND (a.{Col("Status")} = {P}ChainApproved OR a.{Col("Status")} = {P}ChainRejected))";
@@ -223,9 +268,20 @@ namespace Resgrid.Repositories.DataRepository
 		public Task<bool> SetHasDocumentAsync(int departmentId, int timeOffRequestId, bool hasDocument, DateTime nowUtc, CancellationToken cancellationToken = default) =>
 			SetAsync(departmentId, timeOffRequestId, $"{Col("HasDocument")} = {P}HasDocument", null, p => p.Add("HasDocument", hasDocument), nowUtc, cancellationToken);
 
+		public async Task<bool> LockPendingAsync(int departmentId, int timeOffRequestId, DateTime nowUtc, CancellationToken cancellationToken = default)
+		{
+			var parameters = new DynamicParameters(new { DepartmentId = departmentId, Id = timeOffRequestId, Pending = (int)TimeOffRequestStates.Pending });
+			parameters.Add("Now", DatabaseTimestamp(nowUtc), System.Data.DbType.DateTime2);
+			return await ExecuteAsync(
+				$"UPDATE {Tbl("TimeOffRequests")} SET {Col("UpdatedOn")} = {P}Now WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("TimeOffRequestId")} = {P}Id " +
+				$"AND {Col("State")} = {P}Pending", parameters, cancellationToken) == 1;
+		}
+
 		public Task<bool> RefreshHasDocumentAsync(int departmentId, int timeOffRequestId, DateTime nowUtc, CancellationToken cancellationToken = default)
 		{
-			var files = $"EXISTS (SELECT 1 FROM {Tbl("TimeOffRequestFiles")} f WHERE f.{Col("DepartmentId")} = {P}DepartmentId AND f.{Col("TimeOffRequestId")} = {P}Id)";
+			// Only a completed file counts: an upload in flight has its row (no content yet) before its content is sealed and stored.
+			var files = $"EXISTS (SELECT 1 FROM {Tbl("TimeOffRequestFiles")} f WHERE f.{Col("DepartmentId")} = {P}DepartmentId AND f.{Col("TimeOffRequestId")} = {P}Id " +
+				$"AND f.{Col("Content")} IS NOT NULL)";
 			return SetAsync(departmentId, timeOffRequestId, $"{Col("HasDocument")} = " + (IsPostgres ? files : $"CASE WHEN {files} THEN 1 ELSE 0 END"), null, null, nowUtc,
 				cancellationToken);
 		}
@@ -292,6 +348,11 @@ namespace Resgrid.Repositories.DataRepository
 		public async Task<bool> DeleteForDepartmentAsync(int departmentId, int timeOffRequestFileId, CancellationToken cancellationToken = default) =>
 			await ExecuteAsync($"DELETE FROM {Tbl("TimeOffRequestFiles")} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("TimeOffRequestFileId")} = {P}Id",
 				new { DepartmentId = departmentId, Id = timeOffRequestFileId }, cancellationToken) == 1;
+
+		public async Task<bool> HasCompletedFileAsync(int departmentId, int timeOffRequestId, CancellationToken cancellationToken = default) =>
+			await ScalarAsync<int>(
+				$"SELECT CAST(COUNT(*) AS int) FROM {Tbl("TimeOffRequestFiles")} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("TimeOffRequestId")} = {P}Id " +
+				$"AND {Col("Content")} IS NOT NULL", new { DepartmentId = departmentId, Id = timeOffRequestId }, cancellationToken) > 0;
 	}
 
 	/// <summary>Shifts SM4 slot claims: one row per counted place; the unique (department, scope, date, slot) key settles races.</summary>
@@ -353,6 +414,11 @@ namespace Resgrid.Repositories.DataRepository
 
 			return false;
 		}
+
+		public async Task<List<TimeOffSlotClaim>> GetForRequestAsync(int departmentId, int timeOffRequestId) =>
+			(await QueryAsync<TimeOffSlotClaim>(
+				$"SELECT * FROM {Tbl("TimeOffSlotClaims")} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("TimeOffRequestId")} = {P}RequestId " +
+				$"ORDER BY {Col("SlotDate")}, {Col("TimeOffSlotClaimId")}", new { DepartmentId = departmentId, RequestId = timeOffRequestId })).ToList();
 
 		private async Task<bool> HoldsAsync(DynamicParameters key, CancellationToken cancellationToken) =>
 			await ScalarAsync<int>(

@@ -33,10 +33,17 @@ namespace Resgrid.Services
 			if (signups.Any(s => !shiftIds.Contains(s.ShiftId)) || trades.Any(t => t.SourceShiftSignup == null || !shiftIds.Contains(t.SourceShiftSignup.ShiftId) ||
 				(t.TargetShiftSignupId.HasValue && (t.TargetShiftSignup == null || !shiftIds.Contains(t.TargetShiftSignup.ShiftId)))))
 				throw new InvalidOperationException("Incomplete or out-of-scope trade evidence.");
-			var data = new ScheduleData { Department = department, Shifts = shifts, Signups = signups, Trades = trades, Roles = roles };
-			var localNow = TimeZoneInfo.ConvertTimeFromUtc(asOfUtc, zone);
+			// Evidence is the rosters as the shift rules make them: no leave or member-state reads (each is its own evidence source).
+			_ = zone;
+			foreach (var shift in shifts)
+			{
+				shift.Department = shift.Department ?? department;
+				shift.Personnel = shift.Personnel ?? new List<ShiftPerson>();
+				shift.Groups = shift.Groups ?? new List<ShiftGroup>();
+			}
+			var noLeave = new List<MemberLeavePeriod>();
 			return shifts.SelectMany(shift => (shift.Days ?? Array.Empty<ShiftDay>()).Where(day => day.Day.Date >= localStart.Date && day.Day.Date <= localEnd.Date)
-				.Select(day => BuildSchedule(shift, day, data, localNow))).ToList();
+				.Select(day => Resgrid.Model.Roster.RosterResolver.BuildDay(shift, day, signups, trades, roles, noLeave, department, asOfUtc, null))).ToList();
 		}
 	}
 }

@@ -16,6 +16,12 @@ namespace Resgrid.Web.Services.Models.v4.Shifts
 
 		/// <summary>Why the action failed (snake_case code), empty on success</summary>
 		public string ErrorCode { get; set; }
+
+		/// <summary>Labor rules (Shifts SM4): send the action again with LaborRuleReason to go ahead (error code requires_reason)</summary>
+		public bool RequiresReason { get; set; }
+
+		/// <summary>Labor rule findings of the action: why it was refused, or Warn/Info findings of one that went ahead</summary>
+		public List<Resgrid.Web.Services.Models.v4.LaborRules.LaborRuleFindingData> LaborRuleFindings { get; set; } = new List<Resgrid.Web.Services.Models.v4.LaborRules.LaborRuleFindingData>();
 	}
 
 	/// <summary>A role requirement on a shift group</summary>
@@ -379,6 +385,9 @@ namespace Resgrid.Web.Services.Models.v4.Shifts
 		public string AcceptedUserId { get; set; }
 
 		public int? TargetShiftSignupId { get; set; }
+
+		/// <summary>Labor rules (Shifts SM4): the reason to go past a RequireReason (or, for an Override Labor Rules holder, Block) finding</summary>
+		public string LaborRuleReason { get; set; }
 	}
 
 	public class CancelShiftTradeInput
@@ -393,6 +402,9 @@ namespace Resgrid.Web.Services.Models.v4.Shifts
 		public bool Approve { get; set; }
 
 		public string Note { get; set; }
+
+		/// <summary>Labor rules (Shifts SM4): the reason to go past a RequireReason (or, for an Override Labor Rules holder, Block) finding</summary>
+		public string LaborRuleReason { get; set; }
 	}
 
 	public class ReviewShiftTradeInput
@@ -402,6 +414,9 @@ namespace Resgrid.Web.Services.Models.v4.Shifts
 		public bool Approve { get; set; }
 
 		public string Note { get; set; }
+
+		/// <summary>Labor rules (Shifts SM4): the reason to go past a RequireReason (or, for an Override Labor Rules holder, Block) finding</summary>
+		public string LaborRuleReason { get; set; }
 	}
 
 	public class AssignToShiftDayInput
@@ -411,6 +426,9 @@ namespace Resgrid.Web.Services.Models.v4.Shifts
 		public string UserId { get; set; }
 
 		public int GroupId { get; set; }
+
+		/// <summary>Labor rules (Shifts SM4): the reason to go past a RequireReason (or, for an Override Labor Rules holder, Block) finding</summary>
+		public string LaborRuleReason { get; set; }
 	}
 
 	public class RemoveFromShiftDayInput

@@ -1293,4 +1293,10 @@
   <data name="LinkedCallUnavailable" xml:space="preserve">
     <value>Пов'язаний виклик більше недоступний і його вилучено зі списку. Перевірте пов'язані виклики та надішліть ще раз.</value>
   </data>
+  <data name="ProtocolsWithheldReloadFailed" xml:space="preserve">
+    <value>Не вдалося перезавантажити вкладку протоколів.</value>
+  </data>
+  <data name="ProtocolsReloadRetry" xml:space="preserve">
+    <value>Спробувати ще раз</value>
+  </data>
 </root>

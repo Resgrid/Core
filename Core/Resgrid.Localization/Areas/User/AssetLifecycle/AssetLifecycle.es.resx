@@ -170,4 +170,8 @@
   <data name="Next" xml:space="preserve"><value>Siguiente</value></data>
   <data name="IntervalUnit" xml:space="preserve"><value>Unidad del intervalo</value></data>
   <data name="ImportPreviewAll" xml:space="preserve"><value>Mostrar las otras {0} filas válidas</value></data>
+  <data name="PresetLegalNotice" xml:space="preserve">
+    <value>Esto no es asesoramiento jurídico. Los intervalos de servicio de los preajustes son puntos de partida sugeridos, tomados de normas habituales y de la práctica de los fabricantes. Sus códigos vigentes, la autoridad competente, su aseguradora y las instrucciones del fabricante deciden lo que se exige: confirme cada intervalo con ellos antes de confiar en él.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

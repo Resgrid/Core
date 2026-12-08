@@ -1712,5 +1712,44 @@
   <data name="Trigger.TradeLedgerOverdue" xml:space="preserve">
     <value>Shift trade payback overdue</value>
   </data>
+  <data name="Trigger.RotationDaysGenerated" xml:space="preserve">
+    <value>Rotation days generated</value>
+  </data>
+  <data name="Trigger.RotationPatternChanged" xml:space="preserve">
+    <value>Rotation pattern changed</value>
+  </data>
+  <data name="Trigger.ShiftUnderstaffed" xml:space="preserve">
+    <value>Shift understaffed</value>
+  </data>
+  <data name="Trigger.ShiftCoverageRestored" xml:space="preserve">
+    <value>Shift coverage restored</value>
+  </data>
+  <data name="Trigger.AvailabilityChanged" xml:space="preserve">
+    <value>Availability changed</value>
+  </data>
+  <data name="Trigger.LaborRuleOverridden" xml:space="preserve">
+    <value>Labor rule overridden</value>
+  </data>
+  <data name="Trigger.LaborRuleSetActivated" xml:space="preserve">
+    <value>Labor rule set activated</value>
+  </data>
+  <data name="Trigger.VacancyCreated" xml:space="preserve">
+    <value>Vacancy created</value>
+  </data>
+  <data name="Trigger.VacancyOfferAccepted" xml:space="preserve">
+    <value>Vacancy offer accepted</value>
+  </data>
+  <data name="Trigger.VacancyFilled" xml:space="preserve">
+    <value>Vacancy filled</value>
+  </data>
+  <data name="Trigger.VacancyUnfilled" xml:space="preserve">
+    <value>Vacancy unfilled</value>
+  </data>
+  <data name="Trigger.RecallStarted" xml:space="preserve">
+    <value>Recall started</value>
+  </data>
+  <data name="Trigger.RecallClosed" xml:space="preserve">
+    <value>Recall closed</value>
+  </data>
 </root>
 

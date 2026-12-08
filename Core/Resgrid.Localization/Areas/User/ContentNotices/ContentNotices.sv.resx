@@ -662,4 +662,36 @@
     <value>Din godkända ledighet {0} har avbrutits. {1}</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="ShiftCoverage.Digest.Title" xml:space="preserve">
+    <value>Kommande bemanningsluckor: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftCoverage.Digest.TitleOne" xml:space="preserve">
+    <value>Bemanningslucka: {0} den {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftCoverage.Digest.Line" xml:space="preserve">
+    <value>{0}, {1}: {2}, {3} av {4} saknas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftCoverage.Digest.More" xml:space="preserve">
+    <value>och {0} till</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftCoverage.Digest.Footer" xml:space="preserve">
+    <value>Se bemanningsprognosen: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftCoverage.Need.Position" xml:space="preserve">
+    <value>befattning {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftCoverage.Need.Complement" xml:space="preserve">
+    <value>minimibemanning {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftCoverage.Need.InGroup" xml:space="preserve">
+    <value>{0} i {1}</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

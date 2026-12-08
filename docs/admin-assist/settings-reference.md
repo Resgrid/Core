@@ -481,6 +481,41 @@ Manage Trade Ledger. Allows seeing every member's shift trade balances on the de
 
 Default: No permission row: department and group admins, locked to their own group. Source: PermissionTypes.ManageShiftTradeLedger.
 
+<a id="permission-managerotations"></a>
+## Manage Rotations
+
+Manage Rotations. Allows building rotation patterns, binding a shift to one crew of a pattern and applying it (adding the shift's future days and, when chosen, removing future days the pattern no longer works unless someone signed up), recording day exceptions, setting relief (Kelly day) rules and a shift's positions, and setting which role can fill another role's seat. Past shift days are never rewritten. Pattern, rotation, exception, relief, position and coverage changes are audited. With the group lock a holder manages only shifts that include their own group, and not patterns or role coverage. Members always see crews, rotations and a day's seats. With no saved rule only department admins may. Part of Shifts (free).
+
+Default: No permission row: department admins only. Source: PermissionTypes.ManageRotations.
+
+<a id="permission-managelaborrules"></a>
+## Manage Labor Rules
+
+Manage Labor Rules. Allows adding, changing, activating and retiring labor and rest rule sets (the free safety packs: NWCG work/rest, EU working time, UK working time, Canada federal, fatigue basics, or a custom set), choosing which labor classes each set applies to, and recording or withdrawing a member's working-time opt-out. Activation shows how many members would have a finding in the next 28 days. Rule set changes and opt-outs are audited. Rules are checked at sign-up, assignment, trades and vacancy offers. With no saved rule only department admins may. Part of Shifts (free).
+
+Default: No permission row: department admins only. Source: PermissionTypes.ManageLaborRules.
+
+<a id="permission-overridelaborrules"></a>
+## Override Labor Rules
+
+Override Labor Rules. Allows going ahead with a sign-up, assignment, trade or vacancy fill that a Block labor rule refuses (for example more than 16 hours on, or too little rest), giving a reason. Each override is recorded with the rule, the measure and the reason, audited and raises the Labor rule overridden workflow trigger; the reason is protected under Advanced Data Protection. Rules that only need a reason (RequireReason) do not need this permission. With the group lock a holder overrides only for members of their own group. With no saved rule only department admins may. Part of Shifts (free).
+
+Default: No permission row: department admins only. Source: PermissionTypes.OverrideLaborRules.
+
+<a id="permission-managevacancies"></a>
+## Manage Vacancies
+
+Manage Vacancies. Allows opening vacancies by hand, cancelling them and filling them by hand (with a reason code), starting and stopping callback campaigns (offers go out in waves by push, and by SMS, voice or email when the delivery policy allows; the first valid accept fills the seat), and changing the delivery policy (channels, waves, quiet hours, SMS and voice caps, automatic vacancies). Every offer, answer and fill is written to the department's hash-chained offer log, which cannot be edited. Starting, stopping, manual fills, cancellations and policy changes are audited. With the group lock a holder works only vacancies of their own group. With no saved rule department admins may, and group admins for their own group. Part of Shifts (free; SMS and voice are metered).
+
+Default: No permission row: department admins, and group admins for their own group's vacancies. Source: PermissionTypes.ManageVacancies.
+
+<a id="permission-startrecall"></a>
+## Start Recall
+
+Start Recall. Allows starting and closing an emergency recall, which reaches off-duty members (optionally of one group and with chosen roles) by critical push, and by SMS or voice when the delivery policy allows, and collects a headcount: coming with an ETA, or can't. An emergency recall ignores quiet hours and the per-campaign caps; its SMS and voice still count toward the month. Also allows starting a deployment availability poll, which asks who can go on a deployment and honours quiet hours and caps. Recalls are audited and raise the Recall started and Recall closed workflow triggers. With no saved rule only department admins may. Part of Shifts (free; SMS and voice are metered).
+
+Default: No permission row: department admins only. Source: PermissionTypes.StartRecall.
+
 <a id="setting-contentsetsettings"></a>
 ## Set update time
 
@@ -3190,7 +3225,196 @@ Time off Members ask for time off against their shifts, supervisors or the depar
 <a id="shift-trade-ledger"></a>
 ## Trade ledger
 
-Trade ledger Every completed shift trade is recorded: who worked for whom, when and for how many hours, and what is still owed between each pair of members after pay-backs and forgiveness. The ledger is informational (FLSA 7(p)(3) does not require payback) and a trade never changes timecard hours; the department may set a repayment window and see overdue balances. Open Shifts, then Trade Ledger. Every member sees their own ledger and may forgive hours owed to them. Trade Rules (department admins) set when a trade needs an approver, how many open requests and owed hours a member may have, how far ahead a trade must be asked for and the repayment window. The Security page's Manage trade ledger permission lets chosen roles see every member's balances, record adjustments and forgive on a member's behalf.
+Trade ledger Every completed shift trade is recorded: who worked for whom, when and for how many hours, and what is still owed between each pair of members after pay-backs and forgiveness. The ledger is informational (FLSA 7(p)(3) does not require payback) and a trade never changes timecard hours; the department may set a repayment window and see overdue balances. This is not legal advice: confirm how traded time is treated in your jurisdiction. Open Shifts, then Trade Ledger. Every member sees their own ledger and may forgive hours owed to them. Trade Rules (department admins) set when a trade needs an approver, how many open requests and owed hours a member may have, how far ahead a trade must be asked for and the repayment window. The Security page's Manage trade ledger permission lets chosen roles see every member's balances, record adjustments and forgive on a member's behalf.
+
+<a id="setting-shiftrosterpolicy"></a>
+## Roster Settings
+
+Roster Settings. Chooses who counts as on duty and what shift day views check: whether static (unit) shift crews count as on duty, how certification gaps for the roles members fill are shown, and whether overlapping assignments are flagged. Applies to every shift in the department.
+
+Default: missing = static crews on, certification checks warn, overlap checks on. Source: DepartmentSettingTypes.ShiftRosterPolicy.
+
+<a id="field-shiftrosterpolicy-staticcrewsonduty"></a>
+## Roster Settings / Count static crews as on duty
+
+Roster Settings / Count static crews as on duty. On (default): members on a static unit shift count as on duty for shift-based dispatch, nearest unit and on-duty lists. Off: static crews show on their own pages only. Shift-driven staffing follows shift days either way.
+
+Default: true. Source: ShiftRosterPolicy.StaticCrewsOnDuty.
+
+<a id="field-shiftrosterpolicy-qualificationmode"></a>
+## Roster Settings / Certification checks
+
+Roster Settings / Certification checks. Warn (default) flags a member on a shift day who lacks or let lapse a certification required for a role they fill. Off skips the check. Block also keeps such a member out of every shift position seat they would fill.
+
+Default: 0 (Warn). Source: ShiftRosterPolicy.QualificationMode.
+
+<a id="field-shiftrosterpolicy-hideconflicts"></a>
+## Roster Settings / Do not check for overlapping assignments
+
+Roster Settings / Do not check for overlapping assignments. Off (default): shift day views warn when a member is also on another shift, a static crew, a deployment, a calendar item or a class at the same time. On: no overlap warnings.
+
+Default: false. Source: ShiftRosterPolicy.HideConflicts.
+
+<a id="setting-vacancydeliverypolicy"></a>
+## Callback Delivery
+
+Callback Delivery. How callbacks (open shift offers) and recalls reach members. Push and in-app go first and are always used; SMS and voice go only when allowed here and chosen on the callback or recall, and are metered (counted against the per-callback and monthly limits, billed at the existing message rates). Waves offer the seat to a set number of eligible members at a time; the first valid accept fills it. Quiet hours skip SMS and voice for callback offers and deployment polls (an offer to a member reachable only by SMS or voice waits until they end); an emergency recall ignores quiet hours and the per-callback limits, and its SMS and voice still count toward the month. The policy also chooses which vacancies open by themselves (approved time off, coverage gaps, deployed members' home seats) and when an unfilled vacancy raises an alert. Changes are audited (VacancyDeliveryPolicyChanged). Part of Shifts (free).
+
+Default: missing = push only, SMS and voice off, 10 members per wave every 15 minutes, offers open 60 minutes, quiet hours 22:00-07:00, caps 50/20 per callback and 500/200 per month, open from time off and backfill deployments on, coverage gaps off, unfilled alert 12 hours. Source: DepartmentSettingTypes.VacancyDeliveryPolicy.
+
+<a id="field-vacancydeliverypolicy-defaultchannels"></a>
+## Callback Delivery / Default channels
+
+Callback Delivery / Default channels. Channels a new callback starts with. Push always goes; SMS and voice only when allowed. Push (default) always goes. Email, SMS and voice may be added; SMS and voice are dropped unless Allow SMS / Allow voice calls are on. Whoever starts a callback can change the channels for that callback.
+
+Default: 1 (Push). Source: VacancyDeliveryPolicy.DefaultChannels.
+
+<a id="field-vacancydeliverypolicy-allowsms"></a>
+## Callback Delivery / Allow SMS
+
+Callback Delivery / Allow SMS. Lets callbacks and recalls text members with a verified mobile number. SMS is metered. Off (default): no callback or recall sends SMS. On: SMS may be chosen on a callback or recall. Only verified mobile numbers that have not replied STOP are texted; members can answer by replying (for example Y or N). Each SMS counts toward the per-callback and monthly limits.
+
+Default: false. Source: VacancyDeliveryPolicy.AllowSms.
+
+<a id="field-vacancydeliverypolicy-allowvoice"></a>
+## Callback Delivery / Allow voice calls
+
+Callback Delivery / Allow voice calls. Lets callbacks and recalls phone members, who answer by pressing a key. Voice is metered. Off (default): no callback or recall places voice calls. On: voice may be chosen on a callback or recall; the call reads the offer or recall in the member's language and takes a key press as the answer. Each call counts toward the per-callback and monthly limits.
+
+Default: false. Source: VacancyDeliveryPolicy.AllowVoice.
+
+<a id="field-vacancydeliverypolicy-wavesize"></a>
+## Callback Delivery / Members per wave
+
+Callback Delivery / Members per wave. How many eligible members each wave offers the seat to. 0 offers everyone eligible at once. Default 10, up to 500. Members are taken in list order (qualified, rested, not on leave or already rostered). 0 offers everyone eligible in the first wave.
+
+Default: 10. Source: VacancyDeliveryPolicy.WaveSize.
+
+<a id="field-vacancydeliverypolicy-waveminutes"></a>
+## Callback Delivery / Minutes between waves
+
+Callback Delivery / Minutes between waves. How long to wait before the next wave goes out while the seat is still open. Default 15, from 1 to 1440 minutes. The next wave goes out on this schedule until the seat is filled, the list runs out, a limit is reached or the callback is stopped.
+
+Default: 15. Source: VacancyDeliveryPolicy.WaveMinutes.
+
+<a id="field-vacancydeliverypolicy-offerminutes"></a>
+## Callback Delivery / Offer open for (minutes)
+
+Callback Delivery / Offer open for (minutes). How long a member has to answer an offer before it is marked no answer. Default 60, from 5 minutes to 7 days. An answer after this time is not taken; the offer is recorded as no answer in the offer log.
+
+Default: 60. Source: VacancyDeliveryPolicy.OfferMinutes.
+
+<a id="field-vacancydeliverypolicy-quiethoursenabled"></a>
+## Callback Delivery / Quiet hours
+
+Callback Delivery / Quiet hours. On: in quiet hours a callback offer goes by push and email only (a member reachable only by SMS or voice gets it when they end), and so does a deployment poll. Emergency recalls ignore quiet hours. On (default): during quiet hours (department time) a callback offer still goes by push, email and in-app, without its SMS or voice call; an offer to a member who can only be reached by SMS or voice waits until the quiet hours end. A deployment poll started in quiet hours goes by push and email only. An emergency recall ignores quiet hours.
+
+Default: true. Source: VacancyDeliveryPolicy.QuietHoursEnabled.
+
+<a id="field-vacancydeliverypolicy-quietstartminute"></a>
+## Callback Delivery / Quiet hours start
+
+Callback Delivery / Quiet hours start. Department-local time quiet hours start. Default 22:00, stored as minutes after midnight (1320) in the department's time zone. A start later than the end spans midnight.
+
+Default: 1320 (22:00). Source: VacancyDeliveryPolicy.QuietStartMinute.
+
+<a id="field-vacancydeliverypolicy-quietendminute"></a>
+## Callback Delivery / Quiet hours end
+
+Callback Delivery / Quiet hours end. Department-local time quiet hours end. Default 07:00, stored as minutes after midnight (420) in the department's time zone. Equal start and end means no quiet hours.
+
+Default: 420 (07:00). Source: VacancyDeliveryPolicy.QuietEndMinute.
+
+<a id="field-vacancydeliverypolicy-campaignsmscap"></a>
+## Callback Delivery / SMS per callback
+
+Callback Delivery / SMS per callback. Most SMS one callback may send. 0: no limit per callback. Default 50. When a callback reaches it, later waves go by push and email only. The starter sees the estimate before starting and may set a lower limit on the callback. Emergency recalls ignore this limit.
+
+Default: 50. Source: VacancyDeliveryPolicy.CampaignSmsCap.
+
+<a id="field-vacancydeliverypolicy-campaignvoicecap"></a>
+## Callback Delivery / Voice calls per callback
+
+Callback Delivery / Voice calls per callback. Most voice calls one callback may place. 0: no limit per callback. Default 20. When a callback reaches it, later waves place no more voice calls. Emergency recalls ignore this limit.
+
+Default: 20. Source: VacancyDeliveryPolicy.CampaignVoiceCap.
+
+<a id="field-vacancydeliverypolicy-monthlysmscap"></a>
+## Callback Delivery / SMS per month
+
+Callback Delivery / SMS per month. Most SMS callbacks and recalls together may send in a month. 0: no monthly limit. Emergency recalls count but are never stopped. Default 500, counted from the start of the department's calendar month. When reached, callbacks and deployment polls send no more SMS that month; an emergency recall still sends and its SMS count toward the total.
+
+Default: 500. Source: VacancyDeliveryPolicy.MonthlySmsCap.
+
+<a id="field-vacancydeliverypolicy-monthlyvoicecap"></a>
+## Callback Delivery / Voice calls per month
+
+Callback Delivery / Voice calls per month. Most voice calls callbacks and recalls together may place in a month. 0: no monthly limit. Emergency recalls count but are never stopped. Default 200, counted from the start of the department's calendar month. When reached, callbacks and deployment polls place no more voice calls that month; an emergency recall still calls and its calls count toward the total.
+
+Default: 200. Source: VacancyDeliveryPolicy.MonthlyVoiceCap.
+
+<a id="field-vacancydeliverypolicy-openfromtimeoff"></a>
+## Callback Delivery / Open vacancies from approved time off
+
+Callback Delivery / Open vacancies from approved time off. Opens a vacancy when time off for a rostered member is approved, and cancels it if the time off is cancelled. On (default): approving time off for a member on a shift day opens a vacancy for their seat (one per shift day, never twice); cancelling the time off cancels it if still open. Off: vacancies are opened by hand.
+
+Default: true. Source: VacancyDeliveryPolicy.OpenFromTimeOff.
+
+<a id="field-vacancydeliverypolicy-openfromanalyzer"></a>
+## Callback Delivery / Open vacancies from coverage gaps
+
+Callback Delivery / Open vacancies from coverage gaps. Opens a vacancy for each new shortfall the hourly coverage look-ahead finds. Off (default). On: each new understaffed position or role need the coverage look-ahead finds opens one vacancy (never twice for the same gap). Needs the Shifts coverage look-ahead.
+
+Default: false. Source: VacancyDeliveryPolicy.OpenFromAnalyzer.
+
+<a id="field-vacancydeliverypolicy-backfilldeployments"></a>
+## Callback Delivery / Backfill deployed members
+
+Callback Delivery / Backfill deployed members. Takes deployed members off their home rosters while deployed and opens their home seats as vacancies. On (default): a member sent on a deployment is held off their home shift days through a deployment leave period, and each home shift day they would have worked opens a vacancy. On return the hold ends and open backfill vacancies are cancelled.
+
+Default: true. Source: VacancyDeliveryPolicy.BackfillDeployments.
+
+<a id="field-vacancydeliverypolicy-unfilledalerthours"></a>
+## Callback Delivery / Unfilled alert (hours before start)
+
+Callback Delivery / Unfilled alert (hours before start). An open vacancy this many hours before its start raises the Vacancy unfilled trigger and notifies schedulers. 0: at start. Default 12, up to 336 hours. Raised once per vacancy. The Admin Assist check for unfilled vacancies uses the same lead.
+
+Default: 12. Source: VacancyDeliveryPolicy.UnfilledAlertHours.
+
+<a id="shift-roster-settings"></a>
+## Roster settings
+
+Roster settings One roster decides who is on duty for dispatch, nearest unit, on-duty lists and staffing automation: shift days with leave, removed members and trades applied. Static crews count for dispatch too, unless the department turns that off. Shift times are a start and a length, so 24, 48 and 72-hour tours and clock changes come out right. Open Shifts, then Roster Settings (department admins). Choose whether static crews count as on duty, how certification gaps show and whether overlapping assignments are flagged. Shift day pages then show the warnings to supervisors and to the member.
+
+<a id="shift-rotations"></a>
+## Rotations and positions
+
+Rotations and positions. Generates shift days from a rotation pattern (24/48, Kelly days, Pitman, DuPont and others) so each shift follows one crew without entering days by hand, gives members relief days every Nth tour, and seats the on-duty roster in each shift day's positions, with acting-up through the role coverage hierarchy. Open Shifts, then Rotations. Start a pattern from a preset, then open each shift's rotation, choose its crew and anchor date, preview and apply. Add relief rules and positions on the shift, and set which role can fill another under Role coverage.
+
+<a id="shift-availability"></a>
+## Availability and stand-by
+
+Availability and stand-by. Members record when they can and cannot work and whether they are on stand-by; supervisors see their team's availability, department admins set labor classes, and a shift day's segments record partial shifts, holdover and early relief. Open Shifts, then Availability. Members add their windows and stand-by; supervisors use Team availability; department admins set each member's labor class under Labor classes.
+
+<a id="shift-labor-rules"></a>
+## Labor rules
+
+Labor rules. Checks sign-ups, assignments, trades and callback offers against work and rest rules (free packs for NWCG, EU and UK working time, Canada federal and fatigue basics, or your own), warning, asking for a reason or blocking, with recorded overrides and working-time opt-outs. Open Shifts, then Labor Rules. Add a pack or build a rule set, choose the labor classes it covers, preview who would have findings, and activate it. Give the Override labor rules permission to the roles that may go past a Block. Pack values are suggestions, not legal advice: confirm each number with your local jurisdiction before you activate a set.
+
+<a id="shift-coverage-lookahead"></a>
+## Coverage look-ahead
+
+Coverage look-ahead. Checks the coming weeks every hour for shift days short of their positions or role coverage and alerts schedulers, so gaps are found before the day. Set positions and role coverage on your shifts (Rotations), then open Shifts, then Coverage look-ahead to see short days; alerts go to the shift's group admins.
+
+<a id="shift-callbacks"></a>
+## Callbacks (open shifts)
+
+Callbacks (open shifts). Opens vacancies for empty seats (by hand, from approved time off, coverage gaps or deployments) and offers them to eligible members in waves by push, email and, when allowed, SMS and voice; the first valid accept fills the seat and every step is kept in a tamper-evident offer log. Open Shifts, then Callbacks, then Delivery to choose channels, waves, quiet hours and SMS and voice limits. Then open a vacancy from a shift day and start a callback; members answer under My offers, in the app, by SMS reply or by phone.
+
+<a id="shift-recall"></a>
+## Emergency recall
+
+Emergency recall. Calls in off-duty members with a critical push (and SMS or voice when allowed) and shows a live headcount of who is coming and when; also polls members for deployments and backfills deployed members' home seats. Give the Start recall permission to the roles that may call people in, allow SMS or voice under Callbacks, Delivery if wanted, and make sure members' mobile numbers are verified. Open Shifts, then Recall, to start one and watch the headcount.
 
 <a id="on-shift-hours-report"></a>
 ## On-Shift Hours report
@@ -4370,12 +4594,12 @@ Asset service setup Annual, 6-year and hydrostatic test service schedules for ev
 <a id="fire-protection-impairments"></a>
 ## Fire protection impairments
 
-Fire protection impairments Sprinkler, alarm, pump, standpipe and other fire protection systems out of service, each with its coordinator, red-tag number, authorization for planned work, precautions, and the fire department, alarm company, insurer and internal notifications at shut-off and restoration. The out-of-service clock counts the hours in any rolling 24 hours; at the threshold (10 hours by default, as NFPA 25 asks) the coordinator and managers are alerted and the impairment needs a fire watch or another recorded measure. Back in service for now stops the clock between work periods. A repair work order can be created from the impairment. Under Readiness, Fire protection. Requires the Readiness Pro add-on and the fire protection feature; Manage Fire Protection to run impairments. Workflow triggers: impairment out of service, over its threshold, restored.
+Fire protection impairments Sprinkler, alarm, pump, standpipe and other fire protection systems out of service, each with its coordinator, red-tag number, authorization for planned work, precautions, and the fire department, alarm company, insurer and internal notifications at shut-off and restoration. The out-of-service clock counts the hours in any rolling 24 hours; at the threshold (10 hours by default, as NFPA 25 asks) the coordinator and managers are alerted and the impairment needs a fire watch or another recorded measure. Back in service for now stops the clock between work periods. A repair work order can be created from the impairment. Under Readiness, Fire protection. Requires the Readiness Pro add-on and the fire protection feature; Manage Fire Protection to run impairments. Workflow triggers: impairment out of service, over its threshold, restored. The 10-hour threshold is a suggestion from NFPA 25, not legal advice: confirm it with your authority having jurisdiction and insurer.
 
 <a id="fire-watches"></a>
 ## Fire watches
 
-Fire watches Timed-round fire watches after hot work, during an impairment or on standby. A watch type sets the watch time (60 minutes after hot work by default), the monitoring time after it (3 hours), the round interval, the grace and the escalation ladder: watchers, then the supervisor, then the lead or control room, then a page group. Watchers accept the watch, record rounds by scanning checkpoint labels or confirming each checkpoint, hand over and close it when monitoring ends; offline rounds from the app keep their time. Start one from a hot work permit after recording work completed, from an impairment, from a call or on its own. Requires the Readiness Pro add-on and the fire protection feature; Manage Fire Protection to start, assign or cancel. Workflow triggers: watch started, round missed, watch closed.
+Fire watches Timed-round fire watches after hot work, during an impairment or on standby. A watch type sets the watch time (60 minutes after hot work by default), the monitoring time after it (3 hours), the round interval, the grace and the escalation ladder: watchers, then the supervisor, then the lead or control room, then a page group. Watchers accept the watch, record rounds by scanning checkpoint labels or confirming each checkpoint, hand over and close it when monitoring ends; offline rounds from the app keep their time. Start one from a hot work permit after recording work completed, from an impairment, from a call or on its own. Requires the Readiness Pro add-on and the fire protection feature; Manage Fire Protection to start, assign or cancel. Workflow triggers: watch started, round missed, watch closed. Preset durations are suggestions, not legal advice: confirm them with your authority having jurisdiction and insurer.
 
 <a id="fire-watch-checkpoint-labels"></a>
 ## Checkpoint labels
@@ -5134,7 +5358,7 @@ Tutor and scenario practice Learners ask questions about the course they are tak
 <a id="ai-course-drafts"></a>
 ## Course drafts from protocols and SOPs
 
-Course drafts from protocols and SOPs Draft an online course from a published protocol or an uploaded SOP document: modules, lessons that each cite the sections they teach, and a question bank to review. Training officers start from a complete draft that follows the department's own procedure instead of a blank page, and every lesson shows the source text it rests on. A training officer turns the new mayday SOP into a draft course with four modules and five quiz questions, checks each lesson against its cited section, and submits it for approval. Needs Enhanced AI with knowledge answers and the LMS add-on; open Trainings, Course library, Draft with AI. Drafts are never published on their own, every number must appear in the cited sections, content marked no AI is never sent, and departments using Advanced Data Protection do not get drafts.
+Course drafts from protocols and SOPs Draft an online course from a published protocol or an uploaded SOP document: modules, lessons that each cite the sections they teach, and a question bank to review. Training officers start from a complete draft that follows the department's own procedure instead of a blank page, and every lesson shows the source text it rests on. A training officer turns the new mayday SOP into a draft course with four modules and five quiz questions, checks each lesson against its cited section, and submits it for approval. Needs Enhanced AI with knowledge answers and the LMS add-on; open Trainings, Manage Courses, Draft with AI. Drafts are never published on their own, every number must appear in the cited sections, content marked no AI is never sent, and departments using Advanced Data Protection do not get drafts.
 
 <a id="ai-flashcards"></a>
 ## Course flashcards
@@ -5402,9 +5626,9 @@ Training data export Department owners and admins export everything the departme
 
 CE reporting files Builds a CE / CPD training-hours file with the columns your regulator or professional body asks for, and for US departments the CAPCE completion file, state CE files (Florida's CE Broker layout and a configurable CSV for other states) and a state-ready roster for systems such as Acadis, with a preview and per-department columns. Completions reach your regulator, professional body, CAPCE or state office without retyping a roster, and nothing is submitted before someone checks the file. Each month the EMS coordinator previews last month's CAPCE file, fixes two members missing a state license number and uploads the CSV to CAPCE. Open Trainings, choose Programs, then CE reporting, enter the provider numbers and the certification types that hold license numbers, then build a file for a date range.
 <a id="lms-starter-courses"></a>
-## Starter courses
+## Starter templates
 
-Starter courses Courses written by Resgrid (getting started with Resgrid, incident safety basics, a hazardous materials awareness outline, driver basics) to copy into the department as a draft. A department gets a structured first course in minutes and adapts it to its own procedures; the copy keeps its attribution, and partner slots show where accredited content will plug in. A volunteer department copies Getting started with Resgrid, adds its radio channels and station names, and assigns it to every new member after approval. Needs the LMS add-on and Manage Courses; open Trainings, Course library, Starter courses. Starters carry no standard's text and no accreditation.
+Starter templates Short course templates written by Resgrid (getting started with Resgrid, incident safety basics, a hazardous materials awareness outline, driver basics and others) that a department copies as a draft and fills with its own procedures. They are not finished courses or a course library. A department starts a course from a structure instead of a blank page and adapts it to its own procedures; the copy keeps its attribution. Besides the Academy, these templates are the only content Resgrid provides. A volunteer department copies Getting started with Resgrid, adds its radio channels and station names, and assigns it to every new member after approval. Needs the LMS add-on and the Manage Courses permission; open Trainings, Manage Courses, Starter templates. Templates carry no standard's text and no accreditation.
 <a id="setting-lmsstandardssettings"></a>
 ## xAPI (LRS) settings
 
@@ -5438,7 +5662,7 @@ xAPI (LRS) settings / Identify members by e-mail. Off: each member is a pseudony
 <a id="lms-content-standards"></a>
 ## SCORM, cmi5, xAPI and LTI
 
-SCORM, cmi5, xAPI and LTI Import SCORM 1.2/2004 and cmi5 packages played in a sandboxed player, launch third-party CE courses over LTI 1.3 with score passback, and send results to an external LRS as xAPI statements. Partner and purchased e-learning runs inside Resgrid and lands on the transcript, and results can flow to the department's own LRS. A CAPCE provider's cardiac course launches from a course lesson over LTI; the score comes back, the lesson completes and the credit lands on the member's transcript. Open Trainings, choose Standards, upload a package or register an LTI tool, then add a SCORM, cmi5 or LTI lesson to a course.
+SCORM, cmi5, xAPI and LTI Import the SCORM 1.2/2004 and cmi5 packages a department already has, played in a sandboxed player, launch courses it licenses from a third-party provider over LTI 1.3 with score passback, and send results to an external LRS as xAPI statements. E-learning the department already owns or licenses runs inside Resgrid and lands on the transcript, and results can flow to the department's own LRS. Resgrid supplies no packages or LTI content. A department that licenses a cardiac course from a CAPCE-accredited provider launches it from a course lesson over LTI; the score comes back, the lesson completes and the credit lands on the member's transcript. Open Trainings, choose Standards, upload a package or register an LTI tool, then add a SCORM, cmi5 or LTI lesson to a course.
 
 <a id="setting-stepuppolicy"></a>
 ## Step-Up Verification Policy
@@ -5483,4 +5707,4 @@ Switch Workforce Pro on for the members whose wellness and workplace exposure re
 <a id="workforce-time-pay"></a>
 ### Time and pay
 
-Time and pay Timecards built from the shift roster, approved time off and the time clock, calculated against your pay and compliance rules (overtime work periods, rest limits and contract or union rules), approved and locked per pay period, with leave banks, labor cost and a payroll export file your payroll provider imports. Resgrid calculates; your department confirms. Turn on Time and pay in Workforce Pro, then open Time and Pay, Setup and choose a quick start preset to create pay codes, a pay calendar and a rule set. Set each member's rule set and rate on the Members tab, build the period's timecards on the Board and add an export profile that matches your payroll provider's import layout.
+Time and pay Timecards built from the shift roster, approved time off and the time clock, calculated against your pay and compliance rules (overtime work periods, rest limits and contract or union rules), approved and locked per pay period, with leave banks, labor cost and a payroll export file your payroll provider imports. Resgrid calculates; your department confirms. Turn on Time and pay in Workforce Pro, then open Time and Pay, Setup and choose a quick start preset to create pay codes, a pay calendar and a rule set. Set each member's rule set and rate on the Members tab, build the period's timecards on the Board and add an export profile that matches your payroll provider's import layout. Presets are suggestions, not legal advice: confirm each threshold with your jurisdiction and labor agreements before you pay from them.

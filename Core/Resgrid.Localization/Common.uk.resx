@@ -876,4 +876,10 @@
     <value>Команда підтримки колег</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="AdpHeldDraft" xml:space="preserve">
+    <value>Захищені значення приховано, оскільки термін вашої перевірки завершився. Пройдіть перевірку повторно, щоб повернути цю сторінку з незбереженими змінами.</value>
+  </data>
+  <data name="AdpLeaveWithoutSaving" xml:space="preserve">
+    <value>Вийти без збереження</value>
+  </data>
 </root>

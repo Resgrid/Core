@@ -22,6 +22,7 @@ namespace Resgrid.Tests.AdminAssist
 		[TestCase("import-heartbeat", "importHeartbeatMissing", true, false)]
 		[TestCase("new-call-dispatch-lists-hidden", "newCallDispatchListsHidden", true, false)]
 		[TestCase("relay-dispatch-code", "dispatchEmailCodePresent", false, true)]
+		[TestCase("offer-log-broken", "offerLogBroken", true, false)]
 		public void Boolean_rules_distinguish_the_documented_failure_from_correct_configuration(string ruleId, string fact, bool failing, bool passing)
 		{
 			var rule = Rule(ruleId);
@@ -72,6 +73,13 @@ namespace Resgrid.Tests.AdminAssist
 		[TestCase("shift-trades", "unfilledShiftTrades", 1, 0)]
 		[TestCase("shift-staffing-conflicts", "shiftStaffingAutomationConflicts", 1, 0)]
 		[TestCase("shift-staffing-targets", "shiftStaffingAutomationUnresolvedTargets", 1, 0)]
+		[TestCase("shift-certification-gaps", "upcomingRosterCertificationGaps", 1, 0)]
+		[TestCase("shift-roster-conflicts", "upcomingRosterConflicts", 1, 0)]
+		[TestCase("rotation-pattern-gaps", "rotationPatternsWithGaps", 1, 0)]
+		[TestCase("rotation-generation-behind", "rotationBindingsBehind", 1, 0)]
+		[TestCase("coverage-shortfalls", "upcomingCoverageShortfalls", 1, 0)]
+		[TestCase("labor-rule-overrides", "laborOverrides30Days", 11, 10)]
+		[TestCase("vacancies-unfilled-soon", "vacanciesUnfilledSoon", 1, 0)]
 		[TestCase("import-blocking-issues", "importBlockingIssueCount", 1, 0)]
 		[TestCase("import-unreconciled", "importUnreconciledRunCount", 1, 0)]
 		[TestCase("import-dormant-members", "importOldestDormantDays", 15, 14)]

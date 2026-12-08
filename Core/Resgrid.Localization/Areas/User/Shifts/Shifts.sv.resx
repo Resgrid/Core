@@ -1121,4 +1121,128 @@
     <value>Du har godkänd ledighet den här passdagen.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="RosterUnavailable" xml:space="preserve">
+    <value>Passlistan kunde inte läsas in. Försök igen om en stund.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownRole" xml:space="preserve">
+    <value>Okänd roll</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterCertificationGapFormat" xml:space="preserve">
+    <value>Certifiering saknas eller har gått ut för {0}: {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterConflictShiftFormat" xml:space="preserve">
+    <value>Även på {0} från {1} till {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterConflictDeploymentFormat" xml:space="preserve">
+    <value>Utlånad till {0} från {1} till {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterConflictCalendarFormat" xml:space="preserve">
+    <value>Kalender: {0} från {1} till {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterConflictTrainingFormat" xml:space="preserve">
+    <value>Kurs: {0} från {1} till {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HiddenMemberBadge" xml:space="preserve">
+    <value>Dold</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HiddenMemberBadgeTitle" xml:space="preserve">
+    <value>Den här medlemmen är dold i personallistor. Medlemmen räknas fortfarande som i tjänst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftLengthLabel" xml:space="preserve">
+    <value>Längd (timmar)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftLengthHelp" xml:space="preserve">
+    <value>Hur länge varje dag av passet varar, upp till 336 timmar. Lämna tomt för att använda sluttiden; om sluttiden är samma som starttiden varar dagen 24 timmar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApplyTimesToPastDaysLabel" xml:space="preserve">
+    <value>Flytta även dagar som redan har börjat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApplyTimesToPastDaysHelp" xml:space="preserve">
+    <value>Av: dagar som redan har börjat behåller sina tider, så tidigare passlistor och timmar förblir oförändrade. På: alla dagar i passet flyttas till de nya tiderna.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftTimeStartInvalid" xml:space="preserve">
+    <value>Ange en giltig starttid.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftTimeEndInvalid" xml:space="preserve">
+    <value>Ange en giltig sluttid.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftTimeLengthOutOfRange" xml:space="preserve">
+    <value>Passets längd måste vara mer än 0 och högst 336 timmar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterSettingsTitle" xml:space="preserve">
+    <value>Inställningar för passlistan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterSettingsHelp" xml:space="preserve">
+    <value>Inställningarna styr vem som räknas som i tjänst och vad vyerna för passdagar kontrollerar. De gäller alla pass i organisationen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterStaticCrewsLabel" xml:space="preserve">
+    <value>Räkna besättningar på fasta (enhets-)pass som i tjänst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterStaticCrewsHelp" xml:space="preserve">
+    <value>På (standard): medlemmar på ett fast enhetspass räknas som i tjänst för passbaserat larm, närmaste enhet och tjänstgöringslistor. Av: fasta besättningar visas bara på sina egna sidor. Passstyrd bemanning följer passdagarna i båda fallen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterQualificationLabel" xml:space="preserve">
+    <value>Kontroll av certifieringar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterQualificationHelp" xml:space="preserve">
+    <value>Kontrollerar varje medlem mot de certifieringar som krävs för rollerna medlemmen har en passdag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterQualificationWarn" xml:space="preserve">
+    <value>Varna på passdagen (standard)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterQualificationOff" xml:space="preserve">
+    <value>Av</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterQualificationBlock" xml:space="preserve">
+    <value>Blockera (håller okvalificerade medlemmar borta från positioner)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterHideConflictsLabel" xml:space="preserve">
+    <value>Kontrollera inte överlappande uppdrag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterHideConflictsHelp" xml:space="preserve">
+    <value>När detta är av varnar vyerna för passdagar när en medlem samtidigt är på ett annat pass, utlånad, på en kalenderpost eller på en kurs.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterSettingsSaved" xml:space="preserve">
+    <value>Inställningarna för passlistan har sparats.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterSettingsQualificationInvalid" xml:space="preserve">
+    <value>Välj ett alternativ för certifieringskontroll.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftCreateSignupOnly" xml:space="preserve">
+    <value>Du kan bara skapa pass med anmälan. Be en avdelningsadministratör att skapa tilldelade pass.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignupShiftsOnlyHelp" xml:space="preserve">
+    <value>Din avdelning låter alla medlemmar skapa pass med anmälan. Tilldelade pass, och att godkänna eller bemanna pass, kräver en passansvarig.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

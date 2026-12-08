@@ -110,7 +110,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 		/// <summary>
 		/// Whether the approvals engine's page opens for this user: it admits department admins, the submitter and the chain's step holders
-		/// and signers (<see cref="IApprovalChainService.GetViewAsync"/>), so an Approve Time Off holder outside the chain gets no link to a 404.
+		/// and signers (<see cref="IApprovalChainService.CanViewAsync"/>, the page's own admission without building the page), so an Approve
+		/// Time Off holder outside the chain gets no link to a 404.
 		/// </summary>
 		private async Task<bool> CanOpenApprovalAsync(int? approvalRequestId)
 		{
@@ -120,7 +121,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return true;
 			try
 			{
-				return await _approvals.GetViewAsync(DepartmentId, approvalRequestId.Value, UserId, false) != null;
+				return await _approvals.CanViewAsync(DepartmentId, approvalRequestId.Value, UserId, false);
 			}
 			catch (Exception ex) when (!(ex is OperationCanceledException))
 			{

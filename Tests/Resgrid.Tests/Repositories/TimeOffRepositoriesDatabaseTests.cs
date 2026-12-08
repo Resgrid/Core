@@ -92,6 +92,12 @@ namespace Resgrid.Tests.Repositories
 			return new TimeOffTypesRepository(p.Connections, p.Configuration, p.UnitOfWork, p.Queries);
 		}
 
+		private TimeOffRequestFilesRepository Files()
+		{
+			var p = Parts();
+			return new TimeOffRequestFilesRepository(p.Connections, p.Configuration, p.UnitOfWork, p.Queries);
+		}
+
 		private IMigration[] Migrations() => IsPostgres ? new IMigration[] { new M0442_AddTimeOffPg() } : new IMigration[] { new M0442_AddTimeOff() };
 
 		[OneTimeSetUp]
@@ -172,23 +178,23 @@ namespace Resgrid.Tests.Repositories
 		}
 
 		private async Task<TimeOffRequest> RequestAsync(int state, int mode = (int)TimeOffApprovalModes.Supervisors, int departmentId = DepartmentId, DateTime? starts = null,
-			int? approvalRequestId = null, DateTime? leaveApplied = null)
+			int? approvalRequestId = null, DateTime? leaveApplied = null, DateTime? submitted = null)
 		{
 			var start = starts ?? Now.AddDays(3);
 			return await Requests().InsertAsync(new TimeOffRequest
 			{
 				DepartmentId = departmentId, UserId = "member-1", TimeOffTypeId = 1, StartsOnUtc = start, EndsOnUtc = start.AddDays(2), Hours = 48m, ShiftDays = 2,
-				State = state, ApprovalMode = mode, ApprovalRequestId = approvalRequestId, LeaveStaffingAppliedOn = leaveApplied, SubmittedOn = Now.AddDays(-1),
+				State = state, ApprovalMode = mode, ApprovalRequestId = approvalRequestId, LeaveStaffingAppliedOn = leaveApplied, SubmittedOn = submitted ?? Now.AddDays(-1),
 				SubmittedByUserId = "member-1", UpdatedOn = Now.AddDays(-1)
 			}, CancellationToken.None);
 		}
 
-		private async Task PolicyAsync(int departmentId, int? escalateAfterHours)
+		private async Task PolicyAsync(int departmentId, int? escalateAfterHours, int? departmentGroupId = null)
 		{
 			await using var database = Connect(_connection);
 			await database.ExecuteAsync(
-				$"INSERT INTO {Table("TimeOffPolicies")} ({Table("DepartmentId")}, {Table("ApprovalMode")}, {Table("GroupAdminsApprove")}, {Table("EscalateAfterHours")}, {Table("CreatedOn")}) " +
-				"VALUES (@DepartmentId, 0, @Yes, @Hours, @Now)", new { DepartmentId = departmentId, Yes = true, Hours = escalateAfterHours, Now });
+				$"INSERT INTO {Table("TimeOffPolicies")} ({Table("DepartmentId")}, {Table("DepartmentGroupId")}, {Table("ApprovalMode")}, {Table("GroupAdminsApprove")}, {Table("EscalateAfterHours")}, {Table("CreatedOn")}) " +
+				"VALUES (@DepartmentId, @GroupId, 0, @Yes, @Hours, @Now)", new { DepartmentId = departmentId, GroupId = departmentGroupId, Yes = true, Hours = escalateAfterHours, Now });
 		}
 
 		private async Task ApprovalAsync(int approvalRequestId, ApprovalRequestStatuses status)
@@ -204,6 +210,7 @@ namespace Resgrid.Tests.Repositories
 			await PolicyAsync(DepartmentId, 4);
 			await PolicyAsync(OtherDepartmentId, null);
 			var escalates = await RequestAsync((int)TimeOffRequestStates.Pending);
+			await RequestAsync((int)TimeOffRequestStates.Pending, submitted: Now.AddHours(-2)); // the 4-hour policy has not come due
 			await RequestAsync((int)TimeOffRequestStates.Pending, departmentId: OtherDepartmentId); // no escalating policy: never acted on
 			await ApprovalAsync(500, ApprovalRequestStatuses.Approved);
 			await ApprovalAsync(501, ApprovalRequestStatuses.Pending);
@@ -218,6 +225,22 @@ namespace Resgrid.Tests.Repositories
 			first.Select(r => r.TimeOffRequestId).Should().Equal(escalates.TimeOffRequestId, chainDecided.TimeOffRequestId);
 			var next = await Requests().GetSweepCandidatesAsync(Now, TimeSpan.FromDays(14), 2, first.Max(r => r.TimeOffRequestId));
 			next.Select(r => r.TimeOffRequestId).Should().Equal(started.TimeOffRequestId);
+		}
+
+		[Test]
+		public async Task A_department_without_a_default_policy_escalates_on_the_built_in_hours()
+		{
+			// Department 9 saved a policy for one group only (one that never escalates): every other member falls back to TimeOffPolicy.BuiltIn
+			// (48 hours), so the group policy must not hide them. Department 10 saved no policy at all. Department 8's default never escalates.
+			await PolicyAsync(9, null, departmentGroupId: 30);
+			await PolicyAsync(OtherDepartmentId, null);
+			var due = await RequestAsync((int)TimeOffRequestStates.Pending, departmentId: 9, submitted: Now.AddDays(-3));
+			await RequestAsync((int)TimeOffRequestStates.Pending, departmentId: 9, submitted: Now.AddDays(-1)); // 24 hours: the built-in 48 have not passed
+			var noPolicy = await RequestAsync((int)TimeOffRequestStates.Pending, departmentId: 10, submitted: Now.AddDays(-3));
+			await RequestAsync((int)TimeOffRequestStates.Pending, departmentId: OtherDepartmentId, submitted: Now.AddDays(-3)); // its default governs: never escalates
+
+			var all = await Requests().GetSweepCandidatesAsync(Now, TimeSpan.FromDays(14), 50);
+			all.Select(r => r.TimeOffRequestId).Should().Equal(due.TimeOffRequestId, noPolicy.TimeOffRequestId);
 		}
 
 		[Test]
@@ -237,19 +260,32 @@ namespace Resgrid.Tests.Repositories
 			(await repository.GetForDepartmentAsync(DepartmentId, pending.TimeOffRequestId)).EscalatedOn.Should().BeNull();
 		}
 
+		private async Task FileAsync(int timeOffRequestId, string content)
+		{
+			await using var database = Connect(_connection);
+			await database.ExecuteAsync(
+				$"INSERT INTO {Table("TimeOffRequestFiles")} ({Table("DepartmentId")}, {Table("TimeOffRequestId")}, {Table("FileName")}, {Table("ContentType")}, {Table("Size")}, " +
+				$"{Table("Content")}, {Table("IsProtected")}, {Table("ProtectedCatalogVersion")}, {Table("UploadedByUserId")}, {Table("UploadedOn")}) " +
+				"VALUES (@DepartmentId, @Id, 'a.pdf', 'application/pdf', 3, @Content, @No, 0, 'member-1', @Now)",
+				new { DepartmentId, Id = timeOffRequestId, Content = content, No = false, Now });
+		}
+
 		[Test]
 		public async Task The_document_flag_follows_the_files_the_request_has()
 		{
 			var request = await RequestAsync((int)TimeOffRequestStates.Pending);
 			var repository = Requests();
-			await using (var database = Connect(_connection))
-				await database.ExecuteAsync(
-					$"INSERT INTO {Table("TimeOffRequestFiles")} ({Table("DepartmentId")}, {Table("TimeOffRequestId")}, {Table("FileName")}, {Table("ContentType")}, {Table("Size")}, " +
-					$"{Table("IsProtected")}, {Table("ProtectedCatalogVersion")}, {Table("UploadedByUserId")}, {Table("UploadedOn")}) VALUES (@DepartmentId, @Id, 'a.pdf', 'application/pdf', 3, @No, 0, 'member-1', @Now)",
-					new { DepartmentId, Id = request.TimeOffRequestId, No = false, Now });
 
+			// An upload in flight (its row before its content is stored) is not a document yet.
+			await FileAsync(request.TimeOffRequestId, null);
+			await repository.RefreshHasDocumentAsync(DepartmentId, request.TimeOffRequestId, Now);
+			(await repository.GetForDepartmentAsync(DepartmentId, request.TimeOffRequestId)).HasDocument.Should().BeFalse();
+			(await Files().HasCompletedFileAsync(DepartmentId, request.TimeOffRequestId)).Should().BeFalse();
+
+			await FileAsync(request.TimeOffRequestId, "AAEC");
 			(await repository.RefreshHasDocumentAsync(DepartmentId, request.TimeOffRequestId, Now)).Should().BeTrue();
 			(await repository.GetForDepartmentAsync(DepartmentId, request.TimeOffRequestId)).HasDocument.Should().BeTrue();
+			(await Files().HasCompletedFileAsync(DepartmentId, request.TimeOffRequestId)).Should().BeTrue();
 
 			await using (var database = Connect(_connection))
 				await database.ExecuteAsync($"DELETE FROM {Table("TimeOffRequestFiles")}");
@@ -273,6 +309,44 @@ namespace Resgrid.Tests.Repositories
 			(await slots.CountAsync(DepartmentId, TimeOffRules.ShiftDayScope(40, 5), day, day)).Should().BeEmpty();
 			(await slots.CountAsync(DepartmentId, TimeOffRules.ShiftDayScope(400, 0), day, day)).Should().ContainKey(day);
 			(await slots.CountAsync(DepartmentId, TimeOffRules.DayScope(5), day, day)).Should().ContainKey(day);
+			(await slots.GetForRequestAsync(DepartmentId, 1)).Select(c => c.ScopeKey).Should().BeEquivalentTo(
+				new[] { TimeOffRules.ShiftDayScope(41, 5), TimeOffRules.ShiftDayScope(400, 0), TimeOffRules.DayScope(5) });
+		}
+
+		[Test]
+		public async Task Only_a_pending_request_is_locked_for_a_document_change()
+		{
+			var pending = await RequestAsync((int)TimeOffRequestStates.Pending);
+			var approved = await RequestAsync((int)TimeOffRequestStates.Approved);
+
+			(await Requests().LockPendingAsync(DepartmentId, pending.TimeOffRequestId, Now)).Should().BeTrue();
+			(await Requests().LockPendingAsync(DepartmentId, approved.TimeOffRequestId, Now)).Should().BeFalse("an approval already took it");
+		}
+
+		[Test]
+		public async Task A_type_edit_and_an_archive_write_only_their_own_columns()
+		{
+			var type = await Types().InsertAsync(new TimeOffType
+			{
+				DepartmentId = DepartmentId, Name = "Vacation", Code = "VAC", RequiresApproval = true, PayCodeId = "pc-1", AccrualBankTypeId = "bank-1", CreatedOn = Now, CreatedByUserId = "admin"
+			}, CancellationToken.None);
+
+			// An archive saved after an edit read the type: the edit does not restore it, and neither writes the pay code or the bank.
+			(await Types().SetArchivedAsync(DepartmentId, type.TimeOffTypeId, true, "admin", Now)).Should().BeTrue();
+			var edit = new TimeOffType
+			{
+				TimeOffTypeId = type.TimeOffTypeId, DepartmentId = DepartmentId, Name = "Annual leave", Code = "AL", RequiresApproval = false, StaffingLevel = 3,
+				IsArchived = false, PayCodeId = null, AccrualBankTypeId = null, UpdatedOn = Now, UpdatedByUserId = "editor"
+			};
+			(await Types().UpdateEditableAsync(edit)).Should().BeTrue();
+
+			var stored = (await Types().GetForDepartmentAsync(DepartmentId)).Single(t => t.TimeOffTypeId == type.TimeOffTypeId);
+			stored.Name.Should().Be("Annual leave");
+			stored.StaffingLevel.Should().Be(3);
+			stored.IsArchived.Should().BeTrue();
+			stored.PayCodeId.Should().Be("pc-1");
+			stored.AccrualBankTypeId.Should().Be("bank-1");
+			stored.UpdatedByUserId.Should().Be("editor");
 		}
 
 		[Test]

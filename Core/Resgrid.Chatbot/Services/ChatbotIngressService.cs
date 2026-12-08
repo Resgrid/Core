@@ -37,6 +37,8 @@ namespace Resgrid.Chatbot.Services
 		private const int MaxReplyTargets = 10;
 		private const string ReplyAnswerKey = "__replyAnswer";
 		private const string ReplyCountKey = "__replyCount";
+		// Shifts SM5: the parsed outcome ("Yes", "No", "Yes:15") of an SMS answer to an open shift offer or recall, parked for a numbered pick.
+		private const string ReplyOutreachKey = "__replyOutreach";
 
 		public ChatbotIngressService(
 			IChatbotUserIdentityService userIdentityService,
@@ -526,9 +528,15 @@ namespace Resgrid.Chatbot.Services
 					else if (IsExplicitNegativeAnswer(message.Text, session.Culture))
 						shortAnswer = "No";
 
-					if (shortAnswer != null)
+					// Shifts SM5: a text answer to an open shift offer or recall ("YES", "NO", "YES 15", or the member's own words), from a
+					// verified number only (an unverified one never reaches here). Only the parsed outcome is kept, never the text.
+					var outreachAnswer = IsSmsPlatform(message.Platform)
+						? Resgrid.Model.OutreachReplyParser.Parse(message.Text, session.Culture).ToAnswerCode()
+						: null;
+
+					if (shortAnswer != null || outreachAnswer != null)
 					{
-						var shortResponse = await TryResolveShortResponseAsync(session, shortAnswer);
+						var shortResponse = await TryResolveShortResponseAsync(session, shortAnswer, outreachAnswer);
 						if (shortResponse != null)
 						{
 							await _sessionManager.SaveSessionAsync(session);
@@ -670,10 +678,12 @@ namespace Resgrid.Chatbot.Services
 			}
 		}
 
-		private async Task<ChatbotResponse> TryResolveShortResponseAsync(ChatbotSession session, string answer)
+		private async Task<ChatbotResponse> TryResolveShortResponseAsync(ChatbotSession session, string answer, string outreachAnswer = null)
 		{
+			// A poll or RSVP needs a plain YES/NO; a shift offer or recall needs an outreach answer (which "YES 15" also is).
 			var targets = (await _textResponseResolver.GetPendingResponsesAsync(session.UserId,
 				session.DepartmentId, DateTime.UtcNow.AddDays(-1)))
+				.Where(target => TextResponseResolver.IsOutreach(target.Type) ? outreachAnswer != null : answer != null)
 				.Take(MaxReplyTargets)
 				.ToList();
 
@@ -681,9 +691,12 @@ namespace Resgrid.Chatbot.Services
 				return null;
 
 			if (targets.Count == 1)
-				return await _textResponseResolver.RecordResponseAsync(targets[0], answer, session);
+				return await _textResponseResolver.RecordResponseAsync(targets[0],
+					TextResponseResolver.IsOutreach(targets[0].Type) ? outreachAnswer : answer, session);
 
-			StoreReplyTargets(session, answer, targets);
+			StoreReplyTargets(session, answer ?? outreachAnswer, targets);
+			if (outreachAnswer != null)
+				session.Context[ReplyOutreachKey] = outreachAnswer;
 			return BuildReplyTargetPrompt(targets);
 		}
 
@@ -710,6 +723,8 @@ namespace Resgrid.Chatbot.Services
 			if (selected == null)
 				return BuildReplyTargetPrompt(targets, "I couldn't tell which one you meant.");
 
+			if (TextResponseResolver.IsOutreach(selected.Type) && session.Context.TryGetValue(ReplyOutreachKey, out var outreachAnswer))
+				answer = outreachAnswer;
 			var response = await _textResponseResolver.RecordResponseAsync(selected, answer, session);
 			session.Reset();
 			return response ?? new ChatbotResponse
@@ -809,6 +824,8 @@ namespace Resgrid.Chatbot.Services
 
 			var matches = targets.Where(target =>
 				(target.Type == PendingTextResponseType.Poll && input?.IndexOf("poll", StringComparison.OrdinalIgnoreCase) >= 0)
+				|| (target.Type == PendingTextResponseType.VacancyOffer && input?.IndexOf("shift", StringComparison.OrdinalIgnoreCase) >= 0)
+				|| (target.Type == PendingTextResponseType.Recall && input?.IndexOf("recall", StringComparison.OrdinalIgnoreCase) >= 0)
 				|| (target.Type == PendingTextResponseType.CalendarRsvp
 					&& (input?.IndexOf("calendar", StringComparison.OrdinalIgnoreCase) >= 0
 						|| input?.IndexOf("event", StringComparison.OrdinalIgnoreCase) >= 0))
@@ -829,6 +846,13 @@ namespace Resgrid.Chatbot.Services
 			builder.AppendLine("Did you mean this YES/NO response for:");
 			for (var i = 0; i < targets.Count; i++)
 			{
+				// A shift offer or recall label already says what it is, in the member's language ("Open shift ...").
+				if (TextResponseResolver.IsOutreach(targets[i].Type))
+				{
+					builder.AppendLine($"{i + 1}. {targets[i].Label}");
+					continue;
+				}
+
 				var type = targets[i].Type == PendingTextResponseType.Poll ? "Poll" : "Calendar";
 				builder.AppendLine($"{i + 1}. {type}: {targets[i].Label}");
 			}

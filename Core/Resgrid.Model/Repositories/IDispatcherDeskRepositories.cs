@@ -28,6 +28,18 @@ namespace Resgrid.Model.Repositories
 		public string StartTime { get; set; }
 		public string EndTime { get; set; }
 		public int? Hours { get; set; }
+
+		/// <summary>The shift's start minute and duration (SM1 time model); NULL on shifts saved before SM1.</summary>
+		public int? StartMinuteOfDay { get; set; }
+		public int? DurationMinutes { get; set; }
+
+		/// <summary>
+		/// The day's stored instants (ShiftDays.StartsOnUtc / EndsOnUtc, M0445). A day that had started when the shift's times were edited keeps
+		/// the window it ran with, so duty windows prefer these; NULL on days saved before SM1 (the shift's times are the fallback).
+		/// </summary>
+		public DateTime? StartsOnUtc { get; set; }
+		public DateTime? EndsOnUtc { get; set; }
+
 		public int AssignmentType { get; set; }
 		public bool? RequireApproval { get; set; }
 	}

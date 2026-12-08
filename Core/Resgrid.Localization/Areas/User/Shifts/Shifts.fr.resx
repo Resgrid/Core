@@ -1121,4 +1121,128 @@
     <value>Vous êtes en absence approuvée pour ce jour de garde.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="RosterUnavailable" xml:space="preserve">
+    <value>Le tableau de garde n'a pas pu être chargé. Réessayez dans un instant.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownRole" xml:space="preserve">
+    <value>Rôle inconnu</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterCertificationGapFormat" xml:space="preserve">
+    <value>Certification manquante ou expirée pour {0} : {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterConflictShiftFormat" xml:space="preserve">
+    <value>Aussi sur {0} de {1} à {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterConflictDeploymentFormat" xml:space="preserve">
+    <value>Déployé sur {0} de {1} à {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterConflictCalendarFormat" xml:space="preserve">
+    <value>Calendrier : {0} de {1} à {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterConflictTrainingFormat" xml:space="preserve">
+    <value>Cours : {0} de {1} à {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HiddenMemberBadge" xml:space="preserve">
+    <value>Masqué</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HiddenMemberBadgeTitle" xml:space="preserve">
+    <value>Ce membre est masqué dans les listes du personnel. Il compte toujours comme de service.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftLengthLabel" xml:space="preserve">
+    <value>Durée (heures)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftLengthHelp" xml:space="preserve">
+    <value>Durée de chaque jour de cette garde, jusqu'à 336 heures. Laissez vide pour utiliser l'heure de fin ; si l'heure de fin est égale à l'heure de début, le jour dure 24 heures.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApplyTimesToPastDaysLabel" xml:space="preserve">
+    <value>Déplacer aussi les jours déjà commencés</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApplyTimesToPastDaysHelp" xml:space="preserve">
+    <value>Désactivé : les jours déjà commencés gardent leurs horaires, les tableaux et heures passés restent inchangés. Activé : tous les jours de cette garde passent aux nouveaux horaires.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftTimeStartInvalid" xml:space="preserve">
+    <value>Saisissez une heure de début valide.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftTimeEndInvalid" xml:space="preserve">
+    <value>Saisissez une heure de fin valide.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftTimeLengthOutOfRange" xml:space="preserve">
+    <value>La durée de la garde doit être supérieure à 0 et d'au plus 336 heures.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterSettingsTitle" xml:space="preserve">
+    <value>Paramètres du tableau de garde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterSettingsHelp" xml:space="preserve">
+    <value>Ces paramètres déterminent qui compte comme de service et ce que vérifient les vues des jours de garde. Ils s'appliquent à toutes les gardes du service.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterStaticCrewsLabel" xml:space="preserve">
+    <value>Compter les équipages des gardes fixes (engins) comme de service</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterStaticCrewsHelp" xml:space="preserve">
+    <value>Activé (par défaut) : les membres d'une équipe fixe d'unité comptent comme en service pour l'alerte par équipe, l'unité la plus proche et les listes de garde. Désactivé : les équipes fixes n'apparaissent que sur leurs propres pages. La disponibilité pilotée par les gardes suit les jours de garde dans les deux cas.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterQualificationLabel" xml:space="preserve">
+    <value>Vérification des certifications</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterQualificationHelp" xml:space="preserve">
+    <value>Vérifie chaque membre par rapport aux certifications requises pour les rôles qu'il occupe un jour de garde.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterQualificationWarn" xml:space="preserve">
+    <value>Avertir le jour de garde (par défaut)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterQualificationOff" xml:space="preserve">
+    <value>Désactivé</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterQualificationBlock" xml:space="preserve">
+    <value>Bloquer (exclut des postes les membres non qualifiés)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterHideConflictsLabel" xml:space="preserve">
+    <value>Ne pas vérifier les affectations qui se chevauchent</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterHideConflictsHelp" xml:space="preserve">
+    <value>Si cette option est désactivée, les vues des jours de garde avertissent lorsqu'un membre est aussi sur une autre garde, déployé, sur un élément du calendrier ou en cours au même moment.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterSettingsSaved" xml:space="preserve">
+    <value>Paramètres du tableau de garde enregistrés.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterSettingsQualificationInvalid" xml:space="preserve">
+    <value>Choisissez une option de vérification des certifications.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftCreateSignupOnly" xml:space="preserve">
+    <value>Vous pouvez créer uniquement des gardes sur inscription. Demandez à un administrateur du service de créer les gardes assignées.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SignupShiftsOnlyHelp" xml:space="preserve">
+    <value>Votre service permet à chaque membre de créer des gardes sur inscription. Les gardes assignées, ainsi que l'approbation ou la dotation des gardes, nécessitent un responsable de garde.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

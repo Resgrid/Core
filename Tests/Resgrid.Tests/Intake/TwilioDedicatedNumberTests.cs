@@ -106,7 +106,7 @@ namespace Resgrid.Tests.Intake
 				Mock.Of<Resgrid.Model.Services.IAuthorizationService>(), Mock.Of<IAdpReleaseService>(), Mock.Of<IProtectedProjectionService>(),
 				_numbers.Object, _intake.Object, _voice.Object, _text.Object, _conversations.Object, _conversationOperations.Object, _screening.Object,
 				Mock.Of<Resgrid.Web.Services.Twilio.IDispatcherInboundTextHandler>(), Mock.Of<Resgrid.Web.Services.Twilio.IDispatcherInboundVoiceHandler>(),
-				_recording.Object)
+				_recording.Object, Mock.Of<IShiftOutreachService>(), Mock.Of<IVacancyService>(), Mock.Of<IRecallService>())
 			{
 				ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() }
 			};

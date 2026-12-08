@@ -434,4 +434,8 @@
   <data name="IndustrialTemplateUnknown" xml:space="preserve">
     <value>Es kam keine Antwort. Laden Sie die Seite neu, um zu prüfen, ob die Vorlage hinzugefügt wurde.</value>
   </data>
+  <data name="CodeLegalNotice" xml:space="preserve">
+    <value>Keine Rechtsberatung. Die 10-Stunden-Schwelle für Außerbetriebnahmen, die Brandwachendauern und die Vorlagen für Brandwachentypen folgen veröffentlichten Normen (NFPA 25, NFPA 51B) und Versichererhinweisen als vorgeschlagene Ausgangswerte. Ihre geltende Brandschutzvorschrift, die zuständige Behörde und Ihr Versicherer können anderes verlangen: Bestätigen Sie jede Zahl mit ihnen, bevor Sie sich darauf verlassen.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

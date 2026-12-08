@@ -113,7 +113,8 @@ namespace Resgrid.Services
 			// The same rule an approver meets (DecideAsync): a type that needs a document is not approved without one.
 			if (type?.RequiresDocumentation == true && !request.HasDocument)
 				return TimeOffResult.Refused(TimeOffRefusals.DocumentRequired);
-			return await ApproveInternalAsync(context, request, type, policy, approverUserId, TimeOffDecisionOutcomes.Approved, false, null, true, cancellationToken);
+			return await ApproveInternalAsync(context, request, type, policy, approverUserId, TimeOffDecisionOutcomes.Approved, false, null, true,
+				type?.RequiresDocumentation == true, cancellationToken);
 		}
 
 		/// <summary>
@@ -141,7 +142,18 @@ namespace Resgrid.Services
 				if (approval == null || approval.DepartmentId != r.DepartmentId)
 					return false;
 				if (approval.Status == (int)ApprovalRequestStatuses.Approved)
-					return (await ApplyChainApprovalAsync(approval, approval.DecidedByUserId, cancellationToken)).Success;
+				{
+					// Never applied without a decider: the completion hook claims the status before it records who signed last.
+					var decider = await _chains.Value.GetDeciderUserIdAsync(r.DepartmentId, approval.ApprovalRequestId);
+					if (string.IsNullOrWhiteSpace(decider))
+						return false;
+					if (!(await ApplyChainApprovalAsync(approval, decider, cancellationToken)).Success)
+						return false;
+					// Applied now: the approval no longer shows the earlier failure (its ApplyError) on the Approvals page.
+					try { await _chains.Value.MarkAppliedAsync(r.DepartmentId, approval.ApprovalRequestId, CancellationToken.None); }
+					catch (Exception ex) { Logging.LogException(ex, "Shifts time off: a chain approval was applied but could not be marked applied."); }
+					return true;
+				}
 				if (approval.Status != (int)ApprovalRequestStatuses.Rejected)
 					return false;
 				await OnChainRejectedAsync(approval, approval.DecidedByUserId, approval.RejectReason, cancellationToken);
@@ -166,21 +178,48 @@ namespace Resgrid.Services
 
 		#region Sweep
 
+		/// <summary>Where the next pass starts: the last id a pass capped at <see cref="SweepPages"/> reached (0 after a full lap). Process-wide; the worker resolves the service per run.</summary>
+		private static int _sweepAfter;
+
+		/// <summary>The next sweep pass starts from the first candidate again.</summary>
+		public static void ResetSweepCursor() => Interlocked.Exchange(ref _sweepAfter, 0);
+
 		public async Task<int> SweepAsync(DateTime nowUtc, CancellationToken cancellationToken = default)
 		{
-			// Page by id: rows a pass skips (a disabled department, nothing due yet) cannot fill every page and hold back the rows after them.
+			// Page by id from where the last capped pass stopped, and wrap at the end: rows a pass skips (a disabled department, nothing due
+			// yet) cannot fill every page and hold back the rows after them, pass after pass. A lap that began part way stops where it began.
 			var acted = 0;
-			var after = 0;
-			for (var page = 0; page < SweepPages; page++)
+			var start = Volatile.Read(ref _sweepAfter);
+			var after = start;
+			var wrapped = false;
+			try
 			{
-				cancellationToken.ThrowIfCancellationRequested();
-				var rows = await _requests.GetSweepCandidatesAsync(nowUtc, SweepLookback, SweepBatch, after, cancellationToken) ?? new List<TimeOffRequest>();
-				if (rows.Count == 0)
-					break;
-				after = rows.Max(r => r.TimeOffRequestId);
-				acted += await SweepPageAsync(rows, nowUtc, cancellationToken);
-				if (rows.Count < SweepBatch)
-					break;
+				for (var page = 0; page < SweepPages; page++)
+				{
+					cancellationToken.ThrowIfCancellationRequested();
+					var read = await _requests.GetSweepCandidatesAsync(nowUtc, SweepLookback, SweepBatch, after, cancellationToken) ?? new List<TimeOffRequest>();
+					var rows = wrapped ? read.Where(r => r.TimeOffRequestId <= start).ToList() : read;
+					if (rows.Count > 0)
+					{
+						// The cursor moves past a page only once the page finished: a page cancelled part way is read again by the next pass.
+						var last = rows.Max(r => r.TimeOffRequestId);
+						acted += await SweepPageAsync(rows, nowUtc, cancellationToken);
+						after = last;
+					}
+					if (rows.Count == SweepBatch)
+						continue;
+					if (wrapped || start == 0)
+					{
+						after = 0;
+						break;
+					}
+					wrapped = true;
+					after = 0;
+				}
+			}
+			finally
+			{
+				Interlocked.Exchange(ref _sweepAfter, after);
 			}
 
 			return acted;
@@ -245,10 +284,21 @@ namespace Resgrid.Services
 			if (!await _requests.MarkEscalatedAsync(r.DepartmentId, r.TimeOffRequestId, nowUtc, cancellationToken))
 				return false;
 			r.EscalatedOn = nowUtc;
-			if (!await NotifyApproversAsync(context, r, context.PolicyFor(r.UserId), escalated: true, cancellationToken))
+			bool delivered;
+			try
 			{
-				await _requests.ClearEscalatedAsync(r.DepartmentId, r.TimeOffRequestId, nowUtc, CancellationToken.None);
-				r.EscalatedOn = null;
+				delivered = await NotifyApproversAsync(context, r, context.PolicyFor(r.UserId), escalated: true, cancellationToken);
+			}
+			catch
+			{
+				// Stopped before the notice went out (a cancelled pass): the mark is taken back so the next pass escalates again.
+				try { await ClearEscalationAsync(r, nowUtc); }
+				catch (Exception clearEx) { Logging.LogException(clearEx, "Shifts time off: an escalation mark could not be taken back."); }
+				throw;
+			}
+			if (!delivered)
+			{
+				await ClearEscalationAsync(r, nowUtc);
 				return false;
 			}
 
@@ -263,19 +313,24 @@ namespace Resgrid.Services
 			return true;
 		}
 
+		/// <summary>Takes back only this pass's escalation mark (never one a later pass set).</summary>
+		private async Task ClearEscalationAsync(TimeOffRequest r, DateTime nowUtc)
+		{
+			await _requests.ClearEscalatedAsync(r.DepartmentId, r.TimeOffRequestId, nowUtc, CancellationToken.None);
+			r.EscalatedOn = null;
+		}
+
 		/// <summary>Time off started: the type's leave staffing, once (inactive members and types without one are marked decided).</summary>
 		private async Task<bool> ApplyLeaveStaffingAsync(TimeOffRequest r, TimeOffType type, bool active, DateTime nowUtc, CancellationToken cancellationToken)
 		{
 			if (r.EndsOnUtc <= nowUtc || !active || type?.StaffingLevel == null)
 				return await _requests.MarkLeaveStaffingAsync(r.DepartmentId, r.TimeOffRequestId, nowUtc, null, r.EndsOnUtc <= nowUtc, cancellationToken);
 
-			// A pass that wrote the staffing but failed before the mark below is not repeated: the member's latest state, set automatically
-			// to the leave's level since the leave began, is that write, and it is adopted instead of writing a second one.
-			var last = await _userStates.GetLastUserStateByUserIdAsync(r.UserId);
-			var written = last != null && last.DepartmentId == r.DepartmentId && last.AutoGenerated && last.State == type.StaffingLevel.Value && last.Timestamp >= r.StartsOnUtc
-				? last
-				: await _userStates.CreateUserState(r.UserId, r.DepartmentId, type.StaffingLevel.Value, "Time off", cancellationToken, autoGenerated: true);
-			return await _requests.MarkLeaveStaffingAsync(r.DepartmentId, r.TimeOffRequestId, nowUtc, written?.UserStateId, false, cancellationToken);
+			// Only the row this pass writes is recorded as the leave's: a state another process set (a shift-end update at the same level) is
+			// never adopted, so the return staffing cannot overwrite it. A pass stopped between the write and the mark writes the same level
+			// again on the next pass, and that second row is the one recorded.
+			var written = await _userStates.CreateUserState(r.UserId, r.DepartmentId, type.StaffingLevel.Value, "Time off", cancellationToken, autoGenerated: true);
+			return await _requests.MarkLeaveStaffingAsync(r.DepartmentId, r.TimeOffRequestId, nowUtc, written?.UserStateId, false, CancellationToken.None);
 		}
 
 		/// <summary>Time off ended: the type's return staffing, only when the member still has the staffing the leave set.</summary>
@@ -348,15 +403,19 @@ namespace Resgrid.Services
 				if (ids.Count == 0)
 					ids.UnionWith(((await _departments.GetActiveAdminsForDepartmentAsync(request.DepartmentId)) ?? new List<Model.Identity.IdentityUser>()).Select(u => u.Id).Where(id => !Same(id, request.UserId)));
 
+				// Nobody to tell, or a host that does not transmit: there is nothing a retry would deliver, so this counts as done.
+				if (ids.Count == 0 || !ConfigHelper.CanTransmit(request.DepartmentId))
+					return true;
+
 				var names = await NamesAsync(request.DepartmentId);
 				var member = NameOf(names, request.UserId);
-				await ContentNoticeDelivery.SendAsync(_communication.Value, _departments, _settings, _profiles, request.DepartmentId, ids, (culture, department) =>
+				// Every send failed: not delivered (an escalation takes its mark back and the next pass tries again).
+				return await ContentNoticeDelivery.SendAsync(_communication.Value, _departments, _settings, _profiles, request.DepartmentId, ids, (culture, department) =>
 						new ContentNoticeDelivery.Notice(
 							ContentNoticeText.Get(escalated ? "TimeOff.Escalated.Title" : "TimeOff.Pending.Title", culture),
 							ContentNoticeText.Format(escalated ? "TimeOff.Escalated.Message" : "TimeOff.Pending.Message", culture,
 								member ?? ContentNoticeText.Get("TimeOff.AMember", culture), DatesText(request, department, culture), Link(request.TimeOffRequestId))),
-					EventCode(request.TimeOffRequestId), "Time off notification", cancellationToken);
-				return true;
+					EventCode(request.TimeOffRequestId), "Time off notification", cancellationToken) > 0;
 			}
 			catch (Exception ex) when (!(ex is OperationCanceledException))
 			{

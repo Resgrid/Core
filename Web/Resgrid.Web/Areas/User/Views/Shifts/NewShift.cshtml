@@ -89,6 +89,10 @@
                                         <div class="col-sm-10">
                                             <select asp-for="AssignmentType" asp-items="ViewBag.ShiftAssignmentTypes" style="padding-left: 0; width: 40%;" class="form-control"></select>
                                             <span class="help-inline">@localizer["AssignmentTypeHelp"]</span>
+                                            @if (Model.SignupShiftsOnly)
+                                            {
+                                                <span class="help-block m-b-none" id="signupShiftsOnly">@localizer["SignupShiftsOnlyHelp"]</span>
+                                            }
                                         </div>
                                     </div>
 
@@ -140,6 +144,14 @@
                                         <div class="col-sm-3">
                                             <input type="text" class="form-control" asp-for="Shift.EndTime" name="Shift_EndTime" onkeydown="javascript:return false;">
                                             <span class="help-block m-b-none">@localizer["EndTimeHelp"]</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="col-sm-2 control-label" asp-for="LengthHours">@localizer["ShiftLengthLabel"]</label>
+                                        <div class="col-sm-3">
+                                            <input type="number" class="form-control" asp-for="LengthHours" min="0.25" max="336" step="0.25">
+                                            <span class="help-block m-b-none">@localizer["ShiftLengthHelp"]</span>
                                         </div>
                                     </div>
                                     <div class="form-group">
@@ -321,6 +333,14 @@
                         return false;
                     }
 
+                    // The finish button submits without the browser's checks, so the length's quarter-hour step and range are checked
+                    // here, as the edit form's browser validation does.
+                    var length = document.getElementById('LengthHours');
+                    if (length && $(length).is(':visible') && length.checkValidity && !length.checkValidity()) {
+                        length.reportValidity();
+                        return false;
+                    }
+
                     //var $total = navigation.find('li').length;
                     //var $current = index + 1;
                     //if ($current >= $total) {
@@ -355,6 +375,11 @@
             });
 
             $('#manualScheduleCalendar').children().first().css('width', '100%');
+
+            // D21: a sign-up-only creator has no personnel step.
+            if (@(Model.SignupShiftsOnly ? "true" : "false")) {
+                $('#rootwizard').bootstrapWizard('disable', 3);
+            }
             //$('#rootwizard').bootstrapWizard('disable', 2);
             //$('#manualScheduleCalendar').children().first().removeClass('width');
         });

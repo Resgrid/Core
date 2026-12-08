@@ -64,6 +64,27 @@
 		/// configured with; their config lives outside this repository.
 		/// </summary>
 		public static int MaxMessageSizeInBytes = 15 * 1024 * 1024;
+
+		/// <summary>
+		/// Longest one attempt to open the shared RabbitMQ connection to one host may take (TCP connect plus the AMQP
+		/// handshake), and longest a publisher waits for another caller's attempt to finish. Writes publish after their
+		/// database commit, so this caps how long a request can wait on a broker that is down. With fallback hosts the
+		/// caller that does the connecting can wait this long once per configured host.
+		/// </summary>
+		public static int RabbitConnectTimeoutSeconds = 5;
+
+		/// <summary>
+		/// Longest one publish on an open connection may take (channel open, publish and channel close). Publishes that
+		/// require a broker confirmation use the longer of this and UnitTrackingConfig.QueuePublishTimeoutSeconds.
+		/// </summary>
+		public static int RabbitPublishTimeoutSeconds = 5;
+
+		/// <summary>
+		/// After an attempt to connect to every host fails, publishers report failure at once for this many seconds
+		/// instead of each trying to connect again. Messages with a durable path (an outbox) are retried from it;
+		/// other messages are logged as not published. 0 turns the pause off.
+		/// </summary>
+		public static int RabbitUnavailableBackoffSeconds = 15;
 		#endregion RabbitMQ Bus Values
 	}
 

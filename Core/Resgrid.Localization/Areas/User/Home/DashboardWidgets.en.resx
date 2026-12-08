@@ -1482,6 +1482,54 @@
   <data name="W.shifts.coverage.StaticShift" xml:space="preserve">
     <value>Static shift</value>
   </data>
+  <data name="W.shifts.seats.Title" xml:space="preserve">
+    <value>Open Seats</value>
+  </data>
+  <data name="W.shifts.seats.Description" xml:space="preserve">
+    <value>Required positions and minimum complements still unfilled on the coming days' shifts, from the coverage look-ahead.</value>
+  </data>
+  <data name="W.shifts.seats.Setting.days" xml:space="preserve">
+    <value>Days ahead</value>
+  </data>
+  <data name="W.shifts.seats.Setting.maxItems" xml:space="preserve">
+    <value>Maximum items listed</value>
+  </data>
+  <data name="W.shifts.seats.Empty" xml:space="preserve">
+    <value>No open seats in this period.</value>
+  </data>
+  <data name="W.shifts.seats.NotScheduler" xml:space="preserve">
+    <value>Open seats are for shift supervisors.</value>
+  </data>
+  <data name="W.shifts.seats.Disabled" xml:space="preserve">
+    <value>Seat coverage alerts are turned off for this department.</value>
+  </data>
+  <data name="W.shifts.seats.OpenSeats" xml:space="preserve">
+    <value>Open seats</value>
+  </data>
+  <data name="W.shifts.seats.ShiftsAffected" xml:space="preserve">
+    <value>Shifts affected: {0}</value>
+  </data>
+  <data name="W.shifts.seats.Short" xml:space="preserve">
+    <value>{0} short</value>
+  </data>
+  <data name="W.shifts.seats.Position" xml:space="preserve">
+    <value>Position</value>
+  </data>
+  <data name="W.shifts.seats.Complement" xml:space="preserve">
+    <value>Minimum complement</value>
+  </data>
+  <data name="W.shifts.seats.Today" xml:space="preserve">
+    <value>Today</value>
+  </data>
+  <data name="W.shifts.seats.Tomorrow" xml:space="preserve">
+    <value>Tomorrow</value>
+  </data>
+  <data name="W.shifts.seats.ViewAll" xml:space="preserve">
+    <value>View all coverage alerts</value>
+  </data>
+  <data name="W.shifts.seats.ViewAllMore" xml:space="preserve">
+    <value>View all ({0} more)</value>
+  </data>
   <data name="W.trainings.mine.Title" xml:space="preserve">
     <value>My Trainings</value>
   </data>

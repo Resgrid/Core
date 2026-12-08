@@ -4,6 +4,11 @@ import { rgMaps } from './maps/rgMaps';
 import type { MapElementProps } from './components/map/MapElement';
 import type { UnitMapElementProps } from './components/unitMap/UnitMapElement';
 import type { ShiftsCalendarElementProps } from './components/shifts/ShiftsCalendarElement';
+import type { ScheduleElementProps } from './components/shifts/schedule/parts';
+import type { RosterBoardElementProps } from './components/shifts/board/RosterBoardElement';
+import type { DayViewElementProps } from './components/shifts/board/DayViewElement';
+import type { ShiftEditorElementProps } from './components/shifts/board/ShiftEditorElement';
+import type { StaticCrewsElementProps } from './components/shifts/board/StaticCrewsElement';
 import type { OmnibarElementProps } from './components/omnibar/OmnibarElement';
 import type { ChatPanelElementProps } from './components/chat/ChatPanelElement';
 import type { AssistantPanelElementProps } from './components/chat/AssistantPanelElement';
@@ -62,11 +67,60 @@ defineReactElement<UnitMapElementProps>(
   ],
 );
 
+// Shifts workspace (shifts plan SM2 §5.3): strings = the page's ShiftWorkspace resx keys, config = ShiftScheduleClientConfig.
+const shiftScheduleProps: readonly PropDefinition[] = [
+  { attribute: 'strings', property: 'strings', type: 'json', defaultValue: {} },
+  { attribute: 'config', property: 'config', type: 'json', defaultValue: {} },
+];
+
 defineReactElement<ShiftsCalendarElementProps>(
   'rg-shifts-calendar',
   () => import('./components/shifts/ShiftsCalendarElement'),
-  [],
+  [...shiftScheduleProps, { attribute: 'shiftid', property: 'shiftId', type: 'number' }],
 );
+
+defineReactElement<ScheduleElementProps>('rg-shift-signup-board', () => import('./components/shifts/schedule/SignupBoardElement'), shiftScheduleProps);
+
+defineReactElement<ScheduleElementProps>('rg-shift-my-schedule', () => import('./components/shifts/schedule/MyScheduleElement'), shiftScheduleProps);
+
+defineReactElement<ScheduleElementProps>('rg-shift-approvals', () => import('./components/shifts/schedule/ApprovalsElement'), shiftScheduleProps);
+
+// Shifts workspace W1 (SM2 §5.3): roster board, day view, shift editor, static crews. strings = ShiftWorkspace Board./Day./Editor./Crews. keys.
+defineReactElement<RosterBoardElementProps>('rg-shift-roster-board', () => import('./components/shifts/board/RosterBoardElement'), [
+  { attribute: 'strings', property: 'strings', type: 'json', defaultValue: {} },
+  { attribute: 'date', property: 'date', type: 'string', defaultValue: '' },
+  { attribute: 'view', property: 'view', type: 'string', defaultValue: 'day' },
+  { attribute: 'shiftid', property: 'shiftId', type: 'number' },
+  { attribute: 'groupid', property: 'groupId', type: 'number' },
+  { attribute: 'departmentid', property: 'departmentId', type: 'number' },
+  { attribute: 'dayurl', property: 'dayUrl', type: 'string', defaultValue: '' },
+  { attribute: 'culture', property: 'culture', type: 'string', defaultValue: '' },
+]);
+
+defineReactElement<DayViewElementProps>('rg-shift-day-view', () => import('./components/shifts/board/DayViewElement'), [
+  { attribute: 'strings', property: 'strings', type: 'json', defaultValue: {} },
+  { attribute: 'shiftdayid', property: 'shiftDayId', type: 'number' },
+  { attribute: 'departmentid', property: 'departmentId', type: 'number' },
+  { attribute: 'boardurl', property: 'boardUrl', type: 'string', defaultValue: '' },
+  { attribute: 'culture', property: 'culture', type: 'string', defaultValue: '' },
+]);
+
+defineReactElement<ShiftEditorElementProps>('rg-shift-editor', () => import('./components/shifts/board/ShiftEditorElement'), [
+  { attribute: 'strings', property: 'strings', type: 'json', defaultValue: {} },
+  { attribute: 'initial', property: 'initial', type: 'json', defaultValue: {} },
+  { attribute: 'returnurl', property: 'returnUrl', type: 'string', defaultValue: '' },
+  { attribute: 'culture', property: 'culture', type: 'string', defaultValue: '' },
+]);
+
+defineReactElement<StaticCrewsElementProps>('rg-shift-crews', () => import('./components/shifts/board/StaticCrewsElement'), [
+  { attribute: 'strings', property: 'strings', type: 'json', defaultValue: {} },
+  { attribute: 'date', property: 'date', type: 'string', defaultValue: '' },
+  { attribute: 'departmentid', property: 'departmentId', type: 'number' },
+  { attribute: 'culture', property: 'culture', type: 'string', defaultValue: '' },
+  { attribute: 'canedit', property: 'canEdit', type: 'boolean', defaultValue: false },
+  { attribute: 'editurl', property: 'editUrl', type: 'string', defaultValue: '' },
+  { attribute: 'dayurl', property: 'dayUrl', type: 'string', defaultValue: '' },
+]);
 
 defineReactElement<OmnibarElementProps>(
   'rg-omnibar',

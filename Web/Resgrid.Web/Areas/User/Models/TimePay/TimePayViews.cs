@@ -65,6 +65,26 @@ namespace Resgrid.Web.Areas.User.Models.TimePay
 		public List<WorkforceTimePunch> Punches { get; set; } = new List<WorkforceTimePunch>();
 		public List<SelectListItem> Members { get; set; } = new List<SelectListItem>();
 		public bool CanCorrect { get; set; }
+		/// <summary>From a kiosk screen's scanned link: the kiosk and the code it showed (the member's punch form opens with them).</summary>
+		public string KioskId { get; set; }
+		public string KioskCode { get; set; }
+		/// <summary>Pay setup managers and approvers: the station kiosks list (managers edit it) and its screens.</summary>
+		public bool CanOpenKiosk { get; set; }
+	}
+
+	public sealed class TimePayKiosksView
+	{
+		public List<WorkforceTimeClockKiosk> Kiosks { get; set; } = new List<WorkforceTimeClockKiosk>();
+		public List<SelectListItem> Stations { get; set; } = new List<SelectListItem>();
+		public Dictionary<int, string> StationNames { get; set; } = new Dictionary<int, string>();
+		public bool CanEdit { get; set; }
+	}
+
+	public sealed class TimePayKioskView
+	{
+		public WorkforceKioskScreen Screen { get; set; }
+		/// <summary>The link a member scans: their own clock page with this kiosk and the current code filled in.</summary>
+		public string PunchUrl { get; set; }
 	}
 
 	public sealed class TimePayBalancesView

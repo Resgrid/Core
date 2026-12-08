@@ -16,6 +16,8 @@ namespace Resgrid.Web.Areas.User.Models.Shifts
 		public bool Enabled { get; set; }
 		public bool SelectedShiftsOnly { get; set; }
 		public List<int> ShiftIds { get; set; } = new List<int>();
+		/// <summary>SM1 slice SA: static (unit) shift crews get the start and end changes too (Admin Assist field IncludeStaticShifts).</summary>
+		public bool IncludeStaticShifts { get; set; }
 		public string StartTarget { get; set; }
 		public string EndTarget { get; set; }
 		public int StartLeadMinutes { get; set; }
@@ -54,6 +56,7 @@ namespace Resgrid.Web.Areas.User.Models.Shifts
 				Enabled = config.Enabled,
 				SelectedShiftsOnly = config.SelectedShiftsOnly,
 				ShiftIds = (config.ShiftIds ?? new List<int>()).ToList(),
+				IncludeStaticShifts = config.IncludeStaticShifts,
 				StartTarget = config.GetStartTarget(),
 				EndTarget = config.GetEndTarget(),
 				StartLeadMinutes = config.StartLeadMinutes,
@@ -71,6 +74,7 @@ namespace Resgrid.Web.Areas.User.Models.Shifts
 				Enabled = Enabled,
 				SelectedShiftsOnly = SelectedShiftsOnly,
 				ShiftIds = (ShiftIds ?? new List<int>()).Where(x => x > 0).Distinct().ToList(),
+				IncludeStaticShifts = IncludeStaticShifts,
 				StartTarget = StartTarget?.Trim(),
 				EndTarget = EndTarget?.Trim(),
 				StartLeadMinutes = StartLeadMinutes,

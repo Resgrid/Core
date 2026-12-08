@@ -1065,6 +1065,33 @@
     <value>Separato da barra verticale (|)</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="FormatXlsx" xml:space="preserve">
+    <value>Foglio di calcolo (.xlsx)</value>
+  </data>
+  <data name="EgressTitle" xml:space="preserve">
+    <value>Invio di file fuori da Resgrid</value>
+  </data>
+  <data name="EgressHelp" xml:space="preserve">
+    <value>Scaricare un file paghe dalla pagina di esportazione non richiede altro. Un passaggio del workflow sull'evento Paghe esportate può anche inviare il file via e-mail o caricarlo verso una destinazione scelta dal tuo dipartimento; invia file solo dopo che qualcuno con il permesso Esporta paghe lo ha confermato per questo profilo. Cambiare formato, colonne o importi annulla la conferma.</value>
+  </data>
+  <data name="EgressAcknowledgedOn" xml:space="preserve">
+    <value>Confermato il {0}: i passaggi del workflow possono inviare i file di questo profilo.</value>
+  </data>
+  <data name="EgressNotAcknowledged" xml:space="preserve">
+    <value>Non confermato: i passaggi del workflow non inviano i file di questo profilo.</value>
+  </data>
+  <data name="EgressAcknowledge" xml:space="preserve">
+    <value>Conferma l'invio dei file</value>
+  </data>
+  <data name="EgressWithdraw" xml:space="preserve">
+    <value>Ritira la conferma</value>
+  </data>
+  <data name="EgressAcknowledged" xml:space="preserve">
+    <value>I passaggi del workflow possono ora inviare i file di questo profilo.</value>
+  </data>
+  <data name="EgressWithdrawn" xml:space="preserve">
+    <value>I passaggi del workflow non inviano più i file di questo profilo.</value>
+  </data>
   <data name="FormatSemicolon" xml:space="preserve">
     <value>Separato da punto e virgola</value>
     <comment>machine-translated</comment>
@@ -2184,5 +2211,146 @@
   <data name="PresetLegalNotice" xml:space="preserve">
     <value>Non è una consulenza legale. I modelli (US FLSA settimana di 40 ore e 7(k), EMS privato, orario UE e Regno Unito) sono punti di partenza suggeriti da norme pubblicate. Soglie di straordinario, periodi di lavoro e limiti di media variano per giurisdizione e contratto e cambiano nel tempo. Verificate ogni numero con le leggi della vostra giurisdizione, i vostri contratti di lavoro e il vostro consulente legale o paghe prima di pagare in base a un insieme di regole.</value>
     <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorApproverHasLines" xml:space="preserve">
+    <value>Hai aggiunto o modificato righe in questo foglio presenze, quindi deve approvarlo un altro approvatore.</value>
+  </data>
+  <data name="ApproverHasLinesNote" xml:space="preserve">
+    <value>Hai aggiunto o modificato righe in questo foglio. Lo approva un altro approvatore.</value>
+  </data>
+  <data name="ErrorLocationRequired" xml:space="preserve">
+    <value>Il tuo dipartimento accetta le timbrature solo in una sede. Consenti la posizione su questo dispositivo e riprova, oppure inserisci un codice sede.</value>
+  </data>
+  <data name="ErrorOutsideGeofence" xml:space="preserve">
+    <value>Questa timbratura è fuori da tutte le sedi controllate dal tuo dipartimento. Timbra in una sede oppure inserisci un codice sede.</value>
+  </data>
+  <data name="ErrorKioskCodeInvalid" xml:space="preserve">
+    <value>Questo codice sede non è più valido. Inserisci il codice mostrato ora dallo schermo della sede.</value>
+  </data>
+  <data name="ErrorKioskNotFound" xml:space="preserve">
+    <value>Questo chiosco della sede non è stato trovato.</value>
+  </data>
+  <data name="ErrorPaySourcesUnavailable" xml:space="preserve">
+    <value>Non è stato possibile leggere i dati dei turni in questo momento, quindi il foglio presenze non è stato ricostruito. Riprova tra qualche minuto.</value>
+  </data>
+  <data name="Finding_recall_callback" xml:space="preserve">
+    <value>Ha risposto a un richiamo che arriva: conferma le ore di richiamo lavorate.</value>
+  </data>
+  <data name="Finding_nominal_fee_ceiling" xml:space="preserve">
+    <value>Il compenso per chiamata e i rimborsi di questo periodo superano la quota di compenso simbolico del dipartimento. Verifica con il tuo consulente.</value>
+  </data>
+  <data name="Finding_status_guard" xml:space="preserve">
+    <value>Compenso di tipo volontario (per chiamata o rimborso) in un giorno con ore retribuite. Conferma che il lavoro volontario non è lo stesso servizio.</value>
+  </data>
+  <data name="Finding_outside_geofence" xml:space="preserve">
+    <value>Timbratura fuori da tutte le sedi controllate dal dipartimento.</value>
+  </data>
+  <data name="Finding_balance_short" xml:space="preserve">
+    <value>Le assenze in questo foglio superano il saldo ferie.</value>
+  </data>
+  <data name="RuleKindPerCallPay" xml:space="preserve">
+    <value>Compenso per chiamata</value>
+  </data>
+  <data name="RuleKindNominalFeeCeiling" xml:space="preserve">
+    <value>Tetto del compenso simbolico (volontari)</value>
+  </data>
+  <data name="RuleKindStatusGuard" xml:space="preserve">
+    <value>Controllo dello stato (personale retribuito come volontario)</value>
+  </data>
+  <data name="GeofenceMode" xml:space="preserve">
+    <value>Controllo della posizione della timbratura</value>
+  </data>
+  <data name="GeofenceModeOff" xml:space="preserve">
+    <value>Disattivato</value>
+  </data>
+  <data name="GeofenceModeRecord" xml:space="preserve">
+    <value>Registra e segnala le timbrature fuori sede</value>
+  </data>
+  <data name="GeofenceModeRequire" xml:space="preserve">
+    <value>Accetta timbrature solo in sede</value>
+  </data>
+  <data name="GeofenceRadiusMeters" xml:space="preserve">
+    <value>Raggio della sede (metri)</value>
+  </data>
+  <data name="GeofenceHelp" xml:space="preserve">
+    <value>Confronta la posizione di ogni timbratura con le sedi del dipartimento. La precisione indicata dal dispositivo allarga il raggio. Un codice sede da uno schermo chiosco vale come timbratura in quella sede.</value>
+  </data>
+  <data name="PunchPlaceNoLocation" xml:space="preserve">
+    <value>Nessuna posizione</value>
+  </data>
+  <data name="PunchPlaceInside" xml:space="preserve">
+    <value>In sede</value>
+  </data>
+  <data name="PunchPlaceOutside" xml:space="preserve">
+    <value>Fuori sede</value>
+  </data>
+  <data name="PunchPlaceNoStation" xml:space="preserve">
+    <value>Non controllata</value>
+  </data>
+  <data name="PunchPlaceKiosk" xml:space="preserve">
+    <value>Chiosco della sede</value>
+  </data>
+  <data name="LastPunchOutsideGeofence" xml:space="preserve">
+    <value>La tua ultima timbratura era fuori da tutte le sedi. L'approvatore la vede nel tuo foglio presenze.</value>
+  </data>
+  <data name="StationCode" xml:space="preserve">
+    <value>Codice sede</value>
+  </data>
+  <data name="StationCodeHelp" xml:space="preserve">
+    <value>Facoltativo: il codice sullo schermo di un chiosco della sede.</value>
+  </data>
+  <data name="GeofenceRecordHint" xml:space="preserve">
+    <value>Il tuo dipartimento registra dove si timbra. Il browser chiede la tua posizione.</value>
+  </data>
+  <data name="GeofenceRequireHint" xml:space="preserve">
+    <value>Il tuo dipartimento accetta timbrature solo in sede. Il browser chiede la tua posizione, oppure inserisci un codice sede.</value>
+  </data>
+  <data name="StationKiosks" xml:space="preserve">
+    <value>Chioschi delle sedi</value>
+  </data>
+  <data name="StationKiosk" xml:space="preserve">
+    <value>Chiosco della sede</value>
+  </data>
+  <data name="StationKiosksHelp" xml:space="preserve">
+    <value>Apri uno schermo chiosco su un dispositivo della sede. I membri inseriscono o scansionano il codice sul proprio telefono per timbrare in quella sede. Il codice cambia ogni 30 secondi.</value>
+  </data>
+  <data name="NoKiosks" xml:space="preserve">
+    <value>Ancora nessun chiosco della sede.</value>
+  </data>
+  <data name="OpenKioskScreen" xml:space="preserve">
+    <value>Apri schermo</value>
+  </data>
+  <data name="AddKiosk" xml:space="preserve">
+    <value>Aggiungi un chiosco</value>
+  </data>
+  <data name="Station" xml:space="preserve">
+    <value>Sede</value>
+  </data>
+  <data name="NoStation" xml:space="preserve">
+    <value>Nessuna sede</value>
+  </data>
+  <data name="Archive" xml:space="preserve">
+    <value>Archivia</value>
+  </data>
+  <data name="KioskSaved" xml:space="preserve">
+    <value>Chiosco salvato.</value>
+  </data>
+  <data name="KioskScreenHelp" xml:space="preserve">
+    <value>Per timbrare qui, inserisci questo codice nell'orologio marcatempo del telefono oppure scansionalo.</value>
+  </data>
+  <data name="KioskCodeChangesIn" xml:space="preserve">
+    <value>Il codice cambia tra {0} secondi.</value>
+  </data>
+  <data name="KioskQrAlt" xml:space="preserve">
+    <value>Scansiona per aprire il marcatempo con il codice di questa sede</value>
+  </data>
+  <data name="ErrorApprovalChainDecides" xml:space="preserve">
+    <value>Questo foglio lo decide la catena di approvazione dei fogli presenze del tuo dipartimento. Aprilo nella pagina Approvazioni oppure restituiscilo al membro.</value>
+  </data>
+  <data name="ApprovalChainNote" xml:space="preserve">
+    <value>Questo foglio lo decide la catena di approvazione del tuo dipartimento.</value>
+  </data>
+  <data name="OpenApproval" xml:space="preserve">
+    <value>Apri l'approvazione</value>
   </data>
 </root>

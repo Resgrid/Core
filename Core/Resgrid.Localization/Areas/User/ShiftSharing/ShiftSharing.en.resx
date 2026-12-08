@@ -1,0 +1,454 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>Sharing</value>
+  </data>
+  <data name="ModuleSubtitle" xml:space="preserve">
+    <value>Calendar feeds, live roster links, station displays and printouts of the shift roster.</value>
+  </data>
+  <data name="TabSharing" xml:space="preserve">
+    <value>Sharing</value>
+  </data>
+  <data name="TabDayRoster" xml:space="preserve">
+    <value>Day roster</value>
+  </data>
+  <data name="Never" xml:space="preserve">
+    <value>Never</value>
+  </data>
+  <data name="MyFeedTitle" xml:space="preserve">
+    <value>Subscribe to my shifts</value>
+  </data>
+  <data name="MyFeedHelp" xml:space="preserve">
+    <value>Add your shifts to Google Calendar, Outlook or Apple Calendar. Your calendar app checks the link on its own, so sign-ups, trades and assignments show up without you doing anything. The link never shows other people's contact details.</value>
+  </data>
+  <data name="FeedsOff" xml:space="preserve">
+    <value>Calendar feeds are turned off on this server.</value>
+  </data>
+  <data name="MyFeedNone" xml:space="preserve">
+    <value>You do not have a shift calendar link yet.</value>
+  </data>
+  <data name="CreateMyFeed" xml:space="preserve">
+    <value>Create my calendar link</value>
+  </data>
+  <data name="MyFeedActive" xml:space="preserve">
+    <value>Your shift calendar link is on (made {0}).</value>
+  </data>
+  <data name="LastUsed" xml:space="preserve">
+    <value>Last read by a calendar app: {0}.</value>
+  </data>
+  <data name="MyFeedReplaceHelp" xml:space="preserve">
+    <value>The link is shown only once, when it is made. If you lost it or someone else has it, make a new one: the old link stops working at once.</value>
+  </data>
+  <data name="ReplaceMyFeed" xml:space="preserve">
+    <value>Make a new link</value>
+  </data>
+  <data name="RotateConfirm" xml:space="preserve">
+    <value>Make a new link? The current link stops working at once.</value>
+  </data>
+  <data name="RevokeConfirm" xml:space="preserve">
+    <value>Turn this off? The link stops working at once and cannot be turned back on.</value>
+  </data>
+  <data name="Revoke" xml:space="preserve">
+    <value>Turn off</value>
+  </data>
+  <data name="Rotate" xml:space="preserve">
+    <value>New link</value>
+  </data>
+  <data name="MyFeedRevoked" xml:space="preserve">
+    <value>Your shift calendar link is turned off.</value>
+  </data>
+  <data name="Revoked" xml:space="preserve">
+    <value>Turned off. The link no longer works.</value>
+  </data>
+  <data name="DepartmentFeedsTitle" xml:space="preserve">
+    <value>Department calendar feeds</value>
+  </data>
+  <data name="DepartmentFeedsHelp" xml:space="preserve">
+    <value>A calendar of shift days for some groups or the whole department, with the names of who is on duty (or only how many) and the open positions. Never contact details.</value>
+  </data>
+  <data name="LinksTitle" xml:space="preserve">
+    <value>Live roster links</value>
+  </data>
+  <data name="LinksHelp" xml:space="preserve">
+    <value>A web page anyone with the link can open: who is on duty and the open positions, kept current. Links expire; you can turn one off at any time.</value>
+  </data>
+  <data name="DisplaysTitle" xml:space="preserve">
+    <value>Station displays</value>
+  </data>
+  <data name="DisplaysHelp" xml:space="preserve">
+    <value>A full-screen page for a screen on the wall of a station: the shift on now and the next one, who is on and the open positions. It refreshes itself every minute.</value>
+  </data>
+  <data name="ScopeStation" xml:space="preserve">
+    <value>Station: {0}</value>
+  </data>
+  <data name="ScopeAllGroups" xml:space="preserve">
+    <value>All groups</value>
+  </data>
+  <data name="ScopeGroups" xml:space="preserve">
+    <value>Groups: {0}</value>
+  </data>
+  <data name="ScopeShifts" xml:space="preserve">
+    <value>Shifts: {0}</value>
+  </data>
+  <data name="ScopeDaysAhead" xml:space="preserve">
+    <value>{0} days ahead</value>
+  </data>
+  <data name="ScopeNamesOff" xml:space="preserve">
+    <value>Counts only</value>
+  </data>
+  <data name="ScopeStatic" xml:space="preserve">
+    <value>With static crews</value>
+  </data>
+  <data name="ScopeMap" xml:space="preserve">
+    <value>Maps</value>
+  </data>
+  <data name="NoneYet" xml:space="preserve">
+    <value>None yet.</value>
+  </data>
+  <data name="ColName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="ColShows" xml:space="preserve">
+    <value>Shows</value>
+  </data>
+  <data name="ColCreated" xml:space="preserve">
+    <value>Made</value>
+  </data>
+  <data name="ColExpires" xml:space="preserve">
+    <value>Expires</value>
+  </data>
+  <data name="ColLastUsed" xml:space="preserve">
+    <value>Last opened</value>
+  </data>
+  <data name="ColViews" xml:space="preserve">
+    <value>Views (30 days)</value>
+  </data>
+  <data name="ColStatus" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="ColActions" xml:space="preserve">
+    <value>Actions</value>
+  </data>
+  <data name="NoExpiry" xml:space="preserve">
+    <value>Does not expire</value>
+  </data>
+  <data name="StatusActive" xml:space="preserve">
+    <value>On</value>
+  </data>
+  <data name="StatusRevoked" xml:space="preserve">
+    <value>Turned off</value>
+  </data>
+  <data name="StatusExpired" xml:space="preserve">
+    <value>Expired</value>
+  </data>
+  <data name="NewFeed" xml:space="preserve">
+    <value>New calendar feed</value>
+  </data>
+  <data name="NewLink" xml:space="preserve">
+    <value>New live roster link</value>
+  </data>
+  <data name="NewDisplay" xml:space="preserve">
+    <value>New station display</value>
+  </data>
+  <data name="CreateFeed" xml:space="preserve">
+    <value>Create feed</value>
+  </data>
+  <data name="CreateLink" xml:space="preserve">
+    <value>Create link</value>
+  </data>
+  <data name="CreateDisplay" xml:space="preserve">
+    <value>Create display</value>
+  </data>
+  <data name="FieldName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="FieldNameHelp" xml:space="preserve">
+    <value>For your list. Calendar apps show it as the calendar's name; a live roster page does not show it.</value>
+  </data>
+  <data name="FieldNameHelpDisplay" xml:space="preserve">
+    <value>For your list, for example the screen's location. The display shows the station's name.</value>
+  </data>
+  <data name="FieldStation" xml:space="preserve">
+    <value>Station (group)</value>
+  </data>
+  <data name="ChooseStation" xml:space="preserve">
+    <value>Choose a station</value>
+  </data>
+  <data name="FieldGroups" xml:space="preserve">
+    <value>Groups</value>
+  </data>
+  <data name="FieldGroupsHelp" xml:space="preserve">
+    <value>Leave empty for every group.</value>
+  </data>
+  <data name="FieldGroupsHelpLocked" xml:space="preserve">
+    <value>Choose at least one of your groups.</value>
+  </data>
+  <data name="FieldShifts" xml:space="preserve">
+    <value>Shifts</value>
+  </data>
+  <data name="FieldShiftsHelp" xml:space="preserve">
+    <value>Leave empty for every shift.</value>
+  </data>
+  <data name="FieldDaysAhead" xml:space="preserve">
+    <value>Days ahead</value>
+  </data>
+  <data name="FieldIncludeNames" xml:space="preserve">
+    <value>Show names</value>
+  </data>
+  <data name="FieldIncludeNamesHelp" xml:space="preserve">
+    <value>Off: only how many are on duty.</value>
+  </data>
+  <data name="FieldIncludeStatic" xml:space="preserve">
+    <value>Include static (unit) crews</value>
+  </data>
+  <data name="FieldShowMap" xml:space="preserve">
+    <value>Show a map of each station</value>
+  </data>
+  <data name="FieldExpires" xml:space="preserve">
+    <value>Expires after (days)</value>
+  </data>
+  <data name="FieldExpiresHelp" xml:space="preserve">
+    <value>From 1 to 365 days.</value>
+  </data>
+  <data name="IssuedTitle" xml:space="preserve">
+    <value>Copy the link now</value>
+  </data>
+  <data name="IssuedHelp" xml:space="preserve">
+    <value>This is the only time the link is shown. Anyone who has it can open it. If it gets out, make a new one or turn it off.</value>
+  </data>
+  <data name="IssuedFeedUrl" xml:space="preserve">
+    <value>Calendar link (paste it into your calendar app)</value>
+  </data>
+  <data name="IssuedPageUrl" xml:space="preserve">
+    <value>Page link</value>
+  </data>
+  <data name="IssuedSubscribe" xml:space="preserve">
+    <value>Subscribe in my calendar app</value>
+  </data>
+  <data name="IssuedSubscribeHelp" xml:space="preserve">
+    <value>On a phone or a computer with a calendar app, this opens the app to add the calendar. Otherwise copy the link above.</value>
+  </data>
+  <data name="IssuedOpen" xml:space="preserve">
+    <value>Open the page</value>
+  </data>
+  <data name="IssuedExpires" xml:space="preserve">
+    <value>The link expires on {0}.</value>
+  </data>
+  <data name="IssuedDone" xml:space="preserve">
+    <value>Done</value>
+  </data>
+  <data name="ErrorDisabled" xml:space="preserve">
+    <value>Sharing is not available for your department.</value>
+  </data>
+  <data name="ErrorNotAllowed" xml:space="preserve">
+    <value>You do not have the right to share shift rosters.</value>
+  </data>
+  <data name="ErrorGroupNotAllowed" xml:space="preserve">
+    <value>You can only share your own groups.</value>
+  </data>
+  <data name="ErrorInvalidName" xml:space="preserve">
+    <value>Enter a name of up to 100 characters.</value>
+  </data>
+  <data name="ErrorInvalidScope" xml:space="preserve">
+    <value>Check the groups and shifts: one of them is not your department's.</value>
+  </data>
+  <data name="ErrorInvalidExpiry" xml:space="preserve">
+    <value>Choose an expiry from 1 to 365 days.</value>
+  </data>
+  <data name="ErrorInvalidStation" xml:space="preserve">
+    <value>Choose a station.</value>
+  </data>
+  <data name="ErrorNotFound" xml:space="preserve">
+    <value>That link no longer exists.</value>
+  </data>
+  <data name="RosterUnavailable" xml:space="preserve">
+    <value>The roster cannot be read right now. Try again in a few minutes.</value>
+  </data>
+  <data name="StateOnDuty" xml:space="preserve">
+    <value>On duty</value>
+  </data>
+  <data name="StatePending" xml:space="preserve">
+    <value>Pending</value>
+  </data>
+  <data name="StateOff" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="NoShifts" xml:space="preserve">
+    <value>No shifts on this day.</value>
+  </data>
+  <data name="Shift" xml:space="preserve">
+    <value>Shift</value>
+  </data>
+  <data name="Station" xml:space="preserve">
+    <value>Station</value>
+  </data>
+  <data name="Position" xml:space="preserve">
+    <value>Position</value>
+  </data>
+  <data name="ColGroup" xml:space="preserve">
+    <value>Group</value>
+  </data>
+  <data name="ColMember" xml:space="preserve">
+    <value>Member</value>
+  </data>
+  <data name="ColRoles" xml:space="preserve">
+    <value>Roles</value>
+  </data>
+  <data name="ColTime" xml:space="preserve">
+    <value>Time</value>
+  </data>
+  <data name="NoGroup" xml:space="preserve">
+    <value>No group</value>
+  </data>
+  <data name="Traded" xml:space="preserve">
+    <value>traded</value>
+  </data>
+  <data name="OpenPositions" xml:space="preserve">
+    <value>Open positions</value>
+  </data>
+  <data name="DayRosterTitle" xml:space="preserve">
+    <value>Day roster</value>
+  </data>
+  <data name="FieldDate" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="FieldGroup" xml:space="preserve">
+    <value>Group</value>
+  </data>
+  <data name="Show" xml:space="preserve">
+    <value>Show</value>
+  </data>
+  <data name="DownloadPdf" xml:space="preserve">
+    <value>Download PDF</value>
+  </data>
+  <data name="Print" xml:space="preserve">
+    <value>Print</value>
+  </data>
+  <data name="PrintedOn" xml:space="preserve">
+    <value>Printed {0}</value>
+  </data>
+  <data name="LinkedRosterTitle" xml:space="preserve">
+    <value>{0} roster</value>
+  </data>
+  <data name="LinkedRosterHelp" xml:space="preserve">
+    <value>Shared with your department over a department link: who is on duty and the open positions for the next 7 days.</value>
+  </data>
+  <data name="BackToLinks" xml:space="preserve">
+    <value>Back to department links</value>
+  </data>
+  <data name="LinkShareRoster" xml:space="preserve">
+    <value>Shift roster</value>
+  </data>
+  <data name="LinkShareRosterHelp" xml:space="preserve">
+    <value>The other department can see your shift roster for the next 7 days: who is on duty, their groups and roles, and the open positions. Names only, never contact details.</value>
+  </data>
+  <data name="LinkRosterKind" xml:space="preserve">
+    <value>Shift roster</value>
+  </data>
+  <data name="ViewLinkedRoster" xml:space="preserve">
+    <value>View roster</value>
+  </data>
+  <data name="PublicRosterTitle" xml:space="preserve">
+    <value>Shift roster</value>
+  </data>
+  <data name="PublicUpdated" xml:space="preserve">
+    <value>Updated {0}</value>
+  </data>
+  <data name="PublicTimeZone" xml:space="preserve">
+    <value>Times are in the department's time zone ({0}).</value>
+  </data>
+  <data name="PublicNoShifts" xml:space="preserve">
+    <value>No shifts in this period.</value>
+  </data>
+  <data name="PublicNow" xml:space="preserve">
+    <value>On now</value>
+  </data>
+  <data name="PublicOnDutyCount" xml:space="preserve">
+    <value>{0} on duty</value>
+  </data>
+  <data name="PublicOpenCount" xml:space="preserve">
+    <value>{0} open</value>
+  </data>
+  <data name="PublicMapAlt" xml:space="preserve">
+    <value>Map of {0}</value>
+  </data>
+  <data name="PublicUnavailableTitle" xml:space="preserve">
+    <value>This link is not available</value>
+  </data>
+  <data name="PublicUnavailableHelp" xml:space="preserve">
+    <value>It may have expired or been turned off, or the roster cannot be read right now. Ask the department for a new link.</value>
+  </data>
+  <data name="DisplayNow" xml:space="preserve">
+    <value>On now</value>
+  </data>
+  <data name="DisplayNext" xml:space="preserve">
+    <value>Next</value>
+  </data>
+  <data name="DisplayNothingNow" xml:space="preserve">
+    <value>No shift on now</value>
+  </data>
+  <data name="DisplayNothingNext" xml:space="preserve">
+    <value>Nothing scheduled</value>
+  </data>
+  <data name="DisplayFull" xml:space="preserve">
+    <value>Fully staffed</value>
+  </data>
+</root>

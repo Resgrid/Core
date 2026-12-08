@@ -1,0 +1,49 @@
+@model Resgrid.Web.Areas.User.Models.TimePay.WorkingTimeParamsView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.TimePay.TimePayReports> R
+@*
+    Working time average parameters (Workforce Pro SM7, EU WTD / UK WTR): the reference period's end date, its length (1-52 weeks) and the
+    weekly limit. Blank length or limit: the default rule set's rolling-average check, else 17 weeks and 48 hours. The numbers offered are
+    common starting points, so the not-legal-advice notice is shown before the form.
+*@
+@await Html.PartialAsync("~/Areas/User/Views/TimePay/_Shell.cshtml")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="alert alert-warning" role="note" id="working-time-legal-notice"><i class="fa fa-balance-scale" aria-hidden="true"></i> @R["LegalNotice"]</div>
+    <div class="ibox">
+        <div class="ibox-content">
+            <p class="text-muted">@R["WorkingTimeHelp"] @R["HoursOnly"]</p>
+            <form asp-action="WorkingTimeParams" method="post" id="working-time-params">
+                @Html.AntiForgeryToken()
+                <div class="row">
+                    <div class="col-sm-3 form-group">
+                        <label for="working-time-end">@R["EndDate"]</label>
+                        <input type="date" class="form-control" id="working-time-end" name="EndDate" value="@Model.EndDate" required />
+                    </div>
+                    <div class="col-sm-3 form-group">
+                        <label for="working-time-weeks">@R["Weeks"]</label>
+                        <input type="number" class="form-control" id="working-time-weeks" name="Weeks" value="@Model.Weeks" min="1" max="52" step="1"
+                               placeholder="@Resgrid.Model.WorkforcePay.WorkingTimeAverageCalculator.DefaultWeeks" aria-describedby="working-time-weeks-help" />
+                        <span class="help-block" id="working-time-weeks-help">@R["WeeksHelp"]</span>
+                    </div>
+                    <div class="col-sm-3 form-group">
+                        <label for="working-time-limit">@R["WeeklyLimit"]</label>
+                        <input type="number" class="form-control" id="working-time-limit" name="WeeklyLimit" value="@Model.WeeklyLimit" min="1" max="168" step="0.5"
+                               placeholder="@Resgrid.Model.WorkforcePay.WorkingTimeAverageCalculator.DefaultWeeklyLimit.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)" />
+                    </div>
+                    <div class="col-sm-3 form-group">
+                        <label for="working-time-group">@R["Group"]</label>
+                        <select class="form-control" id="working-time-group" name="GroupId">
+                            <option value="">@R["AllGroups"]</option>
+                            @foreach (var group in Model.Groups)
+                            {
+                                <option value="@group.Value" selected="@group.Selected">@group.Text</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary">@R["Run"]</button>
+                <a asp-action="Index" class="btn btn-default">@R["BackToReports"]</a>
+            </form>
+        </div>
+    </div>
+</div>

@@ -257,7 +257,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				form = new ShiftLogAnchorForm
 				{
 					Id = anchor.Id, Kind = anchor.Kind, ShiftId = anchor.ShiftId, GroupId = anchor.GroupId, DailyStart = ShiftLogAnchorForm.Clock(anchor.DailyStartMinute) ?? "07:00",
-					IsActive = anchor.IsActive, Revision = anchor.Revision
+					Crew = anchor.Crew, IsActive = anchor.IsActive, Revision = anchor.Revision
 				};
 			}
 			return View("Anchors", await AnchorsViewAsync(anchors, form));
@@ -271,6 +271,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 				model.Shifts.Add(new SelectListItem(shift.Name, shift.ShiftId.ToString(CultureInfo.InvariantCulture), form.ShiftId == shift.ShiftId));
 			foreach (var group in ((await _groups.GetAllGroupsForDepartmentAsync(DepartmentId)) ?? new List<DepartmentGroup>()).Where(g => g != null).OrderBy(g => g.Name, StringComparer.CurrentCultureIgnoreCase))
 				model.Groups.Add(new SelectListItem(group.Name, group.DepartmentGroupId.ToString(CultureInfo.InvariantCulture), form.GroupId == group.DepartmentGroupId));
+			foreach (var crew in (await _logs.GetCrewLabelsAsync(Actor)) ?? new List<string>())
+				model.Crews.Add(new SelectListItem(crew, crew, string.Equals(form.Crew, crew, StringComparison.OrdinalIgnoreCase)));
+			// A saved crew no longer bound stays on the form, so it shows what is stored (saving it again is refused until it is bound).
+			if (!string.IsNullOrWhiteSpace(form.Crew) && model.Crews.All(c => !c.Selected)) model.Crews.Add(new SelectListItem(form.Crew, form.Crew, true));
 			return model;
 		}
 
@@ -283,7 +287,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			await _logs.SaveAnchorAsync(Actor, string.IsNullOrWhiteSpace(form.Id) ? null : form.Id, new ShiftLogAnchorInput
 			{
 				Kind = form.Kind, ShiftId = form.Kind == (int)ShiftLogAnchorKinds.ShiftGroup ? form.ShiftId : null, GroupId = form.GroupId, DailyStartMinute = minutes,
-				IsActive = form.IsActive, Revision = form.Revision
+				Crew = form.Kind == (int)ShiftLogAnchorKinds.Crew ? form.Crew : null, IsActive = form.IsActive, Revision = form.Revision
 			});
 			Flash(message: L("Saved"));
 			return RedirectToAction("Anchors");

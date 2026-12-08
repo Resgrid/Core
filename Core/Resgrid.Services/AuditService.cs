@@ -692,6 +692,32 @@ namespace Resgrid.Services
 					return "Workforce Accrual Adjusted";
 				case AuditLogTypes.WorkforcePayrollExported:
 					return "Workforce Payroll Exported";
+				case AuditLogTypes.WorkforcePayCodeChanged:
+					return "Workforce Pay Code Changed";
+				case AuditLogTypes.WorkforcePayPeriodChanged:
+					return "Workforce Pay Period Changed";
+				case AuditLogTypes.WorkforceWorkPeriodChanged:
+					return "Workforce Work Period Changed";
+				case AuditLogTypes.WorkforceTimecardLineEdited:
+					return "Workforce Timecard Line Edited";
+				case AuditLogTypes.WorkforceTimecardApproved:
+					return "Workforce Timecard Approved";
+				case AuditLogTypes.WorkforceTimecardReturned:
+					return "Workforce Timecard Returned";
+				case AuditLogTypes.WorkforceTimecardLocked:
+					return "Workforce Timecard Locked";
+				case AuditLogTypes.WorkforceTimecardReopened:
+					return "Workforce Timecard Reopened";
+				case AuditLogTypes.WorkforceAccrualProfileChanged:
+					return "Workforce Accrual Profile Changed";
+				case AuditLogTypes.WorkforceAccrualPayoutPosted:
+					return "Workforce Accrual Payout Posted";
+				case AuditLogTypes.WorkforceOpeningBalancesImported:
+					return "Workforce Opening Balances Imported";
+				case AuditLogTypes.WorkforcePayrollExportProfileChanged:
+					return "Workforce Payroll Export Profile Changed";
+				case AuditLogTypes.WorkforcePayrollExportDownloaded:
+					return "Workforce Payroll Export Downloaded";
 				case AuditLogTypes.ShiftTradeLedgerAdjusted:
 					return "Shift Trade Ledger Adjusted";
 				case AuditLogTypes.ShiftTradeRulesChanged:
@@ -714,6 +740,8 @@ namespace Resgrid.Services
 					return "Role Coverage Changed";
 				case AuditLogTypes.SeatQualificationModeChanged:
 					return "Seat Qualification Mode Changed";
+				case AuditLogTypes.SeatQualificationOverridden:
+					return "Seat Qualification Overridden";
 				case AuditLogTypes.MemberLaborClassChanged:
 					return "Member Labor Class Changed";
 				case AuditLogTypes.AvailabilitySetBySupervisor:
@@ -746,6 +774,22 @@ namespace Resgrid.Services
 					return "Recall Closed";
 				case AuditLogTypes.VacancyDeliveryPolicyChanged:
 					return "Vacancy Delivery Policy Changed";
+				case AuditLogTypes.ShiftCalendarFeedTokenChanged:
+					return "Shift Calendar Feed Token Changed";
+				case AuditLogTypes.ShiftNotificationPolicyChanged:
+					return "Shift Notification Policy Changed";
+				case AuditLogTypes.ShiftDispatchKillSwitchChanged:
+					return "Shift Dispatch Setting Changed";
+				case AuditLogTypes.ShiftTemplateChanged:
+					return "Shift Template Changed";
+				case AuditLogTypes.ShiftBulkChangeApplied:
+					return "Shift Bulk Change Applied";
+				case AuditLogTypes.RosterShareLinkCreated:
+					return "Roster Share Link Created";
+				case AuditLogTypes.RosterShareLinkRevoked:
+					return "Roster Share Link Revoked";
+				case AuditLogTypes.StationDisplayChanged:
+					return "Station Display Changed";
 				case AuditLogTypes.AdminAssistReviewChanged:
 					return "Admin Assist Review Changed";
 				case AuditLogTypes.DepartmentSettingsChanged:

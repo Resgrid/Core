@@ -399,4 +399,8 @@
   <data name="TaskReferenceAdopted" xml:space="preserve">
     <value>ouverte depuis cette ligne ; enregistrée avec le dossier</value>
   </data>
+  <data name="Crews" xml:space="preserve"><value>Équipages</value></data>
+  <data name="OnDutyNow" xml:space="preserve"><value>de garde maintenant</value></data>
+  <data name="FireWatchTaskTitle" xml:space="preserve"><value>Suivi de la surveillance incendie : {0}</value></data>
+  <data name="ImpairmentTaskTitle" xml:space="preserve"><value>Suivi de la mise hors service : {0}</value></data>
 </root>

@@ -547,12 +547,58 @@ namespace Resgrid.Tests.Shifts
 		}
 
 		[Test]
+		public async Task Without_a_rule_set_a_shift_that_overlaps_another_the_member_is_on_is_a_warning_that_goes_ahead()
+		{
+			// No rule set at all. The member is on Station 1 A (day 40) from 07:00 for 24 hours; the proposal (day 41) is 10:00 for 12 hours.
+			_segments.Add(new RosterSegment { DepartmentId = Dept, UserId = Member, ShiftDayId = 40, ShiftName = "Station 1 A", StartsOnUtc = Soon(3, 7), EndsOnUtc = Soon(3, 31) });
+			Segment(Peer, Soon(3, 7), 24, 40);
+
+			var result = await _service.CheckAsync(Proposal(Member, 12));
+
+			var finding = result.Findings.Should().ContainSingle().Subject;
+			finding.Kind.Should().Be(LaborRuleBuiltInKinds.OverlappingShift);
+			finding.Severity.Should().Be((int)LaborRuleSeverities.Warn);
+			finding.Measured.Should().Be(12m);
+			finding.Detail.Should().Be("Station 1 A");
+			finding.WindowStartUtc.Should().Be(Soon(3, 10));
+			finding.WindowEndUtc.Should().Be(Soon(3, 22));
+			result.IsBlocked.Should().BeFalse();
+			result.NeedsReason.Should().BeFalse();
+			(await _service.GateAsync(new[] { Proposal(Member, 12) }, Member, null)).Proceeds.Should().BeTrue("an overlap only warns");
+
+			(await _service.CheckAsync(Proposal(Peer, 12))).Findings.Should().ContainSingle("the other member is on day 40 too");
+			(await _service.CheckAsync(Proposal(Member, 12, shiftDayId: 40))).Findings.Should().BeEmpty("the day the member is already on is not an overlap with itself");
+			(await _service.CheckAsync(Proposal(Member, 12, point: LaborRulePoints.TimeOff))).Findings.Should().BeEmpty("time off covers shifts by design");
+
+			var trade = Proposal(Member, 12, point: LaborRulePoints.Trade);
+			trade.ReplacesShiftDayId = 40;
+			(await _service.CheckAsync(trade)).Findings.Should().BeEmpty("a trade gives up the day it replaces");
+		}
+
+		[Test]
+		public async Task With_a_rule_set_the_overlap_warning_comes_with_the_rule_findings()
+		{
+			SixteenHourSet(LaborRuleSeverities.Block);
+			_segments.Add(new RosterSegment { DepartmentId = Dept, UserId = Member, ShiftDayId = 40, ShiftName = "Station 1 A", StartsOnUtc = Soon(3, 7), EndsOnUtc = Soon(3, 11) });
+
+			var result = await _service.CheckAsync(Proposal(Member, 20));
+
+			result.IsBlocked.Should().BeTrue();
+			result.Findings.Select(f => f.Kind).Should().BeEquivalentTo(new[] { (int)LaborRuleKinds.MaxShiftLength, LaborRuleBuiltInKinds.OverlappingShift });
+			result.Findings.Single(f => f.Kind == LaborRuleBuiltInKinds.OverlappingShift).Measured.Should().Be(1m);
+		}
+
+		[Test]
 		public async Task A_check_uses_only_sets_in_effect_for_the_members_classes()
 		{
 			var set = SixteenHourSet(LaborRuleSeverities.Block);
 			set.EffectiveFrom = Today.AddDays(10);
 			(await _service.CheckAsync(Proposal(Member, 20))).Findings.Should().BeEmpty("the set is not in effect yet");
-			_roster.Verify(r => r.ResolveAsync(It.IsAny<int>(), It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<RosterResolveOptions>(), It.IsAny<CancellationToken>()), Times.Never);
+			// With no rule in effect only the built-in overlap check reads the roster, over the proposal's own window.
+			_roster.Verify(r => r.ResolveAsync(Dept, Soon(3, 10), Soon(3, 30), It.IsAny<RosterResolveOptions>(), It.IsAny<CancellationToken>()), Times.Once);
+			(await _service.CheckAsync(Proposal(Member, 20, point: LaborRulePoints.Offer))).Findings.Should().BeEmpty();
+			_roster.Verify(r => r.ResolveAsync(It.IsAny<int>(), It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<RosterResolveOptions>(), It.IsAny<CancellationToken>()), Times.Once,
+				"an offer is not checked for overlaps, so with no rule nothing is read");
 
 			set.EffectiveFrom = Today.AddDays(-1);
 			set.AppliesToClasses = ((int)MemberLaborClassKinds.Volunteer).ToString();

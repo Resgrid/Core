@@ -35,6 +35,9 @@ namespace Resgrid.Model
 		/// <summary>Training T5 (M0414): the creating department shares its course sets (and may sponsor LMS seats) over the link.</summary>
 		public bool DepartmentShareTraining { get; set; }
 
+		/// <summary>Shifts SM2 VS7 (M0456): the creating department shares its shift roster over the link.</summary>
+		public bool DepartmentShareRoster { get; set; }
+
 		[Required]
 		public int LinkedDepartmentId { get; set; } // Linked Department color for the Department
 
@@ -57,6 +60,9 @@ namespace Resgrid.Model
 
 		/// <summary>Training T5 (M0414): the linked department shares its course sets (and may sponsor LMS seats) over the link.</summary>
 		public bool LinkedDepartmentShareTraining { get; set; }
+
+		/// <summary>Shifts SM2 VS7 (M0456): the linked department shares its shift roster over the link.</summary>
+		public bool LinkedDepartmentShareRoster { get; set; }
 
 		public DateTime LinkCreated { get; set; }
 

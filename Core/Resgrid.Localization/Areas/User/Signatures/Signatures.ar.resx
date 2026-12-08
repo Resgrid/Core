@@ -1338,4 +1338,7 @@
     <value>أوافق على طلب الإجازة {0} (رمز المحتوى {1}).</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="StatementTimecardApproval" xml:space="preserve">
+    <value>أوافق على بطاقة الوقت {0} (رمز المحتوى {1}).</value>
+  </data>
 </root>

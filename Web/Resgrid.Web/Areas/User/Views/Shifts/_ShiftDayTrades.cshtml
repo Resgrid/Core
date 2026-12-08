@@ -1,0 +1,83 @@
+@using Resgrid.Model
+@using Resgrid.Web.Areas.User.Models.Shifts
+@model Resgrid.Web.Areas.User.Models.Shifts.ShiftDayView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Shifts.Shifts> localizer
+@* The trades on one shift day, with approve / deny for approvers (ViewShift and the workspace day page's panels, DayPanels). *@
+@if (Model.Trades.Any())
+{
+	<div class="ibox float-e-margins">
+		<div class="ibox-title">
+			<h5>@localizer["TradesSectionHeader"]</h5>
+		</div>
+		<div class="ibox-content">
+			<div class="table-responsive">
+				<table class="table table-striped">
+					<thead>
+						<tr>
+							<th>@localizer["TradeColumn"]</th>
+							<th>@localizer["GroupColumn"]</th>
+							<th>@localizer["StatusColumn"]</th>
+							<th></th>
+						</tr>
+					</thead>
+					<tbody>
+						@foreach (var trade in Model.Trades)
+						{
+							<tr>
+								<td>
+									@trade.FromName
+									@if (!String.IsNullOrWhiteSpace(trade.ToName))
+									{
+										<i class="fa fa-long-arrow-right"></i> @trade.ToName
+									}
+									@if (trade.SwapBackDay.HasValue)
+									{
+										<br /><small class="text-muted">@String.Format(localizer["SwapBackFormat"].Value, trade.SwapBackDay.Value.ToShortDateString())</small>
+									}
+									@if (!String.IsNullOrWhiteSpace(trade.Note))
+									{
+										<br /><small class="text-muted">@trade.Note</small>
+									}
+								</td>
+								<td>@trade.GroupName</td>
+								<td>
+									@switch (trade.Status)
+									{
+										case ShiftTradeStatus.Complete:
+											<span class="label label-success">@localizer["TradeStatusComplete"]</span>
+											break;
+										case ShiftTradeStatus.PendingApproval:
+											<span class="label label-warning">@localizer["TradeStatusPendingApproval"]</span>
+											break;
+										case ShiftTradeStatus.Denied:
+											<span class="label label-danger">@localizer["TradeStatusDenied"]</span>
+											break;
+										default:
+											<span class="label label-default">@localizer["TradeStatusOpen"]</span>
+											break;
+									}
+									@if (!String.IsNullOrWhiteSpace(trade.ReviewNote))
+									{
+										<br /><small class="text-muted">@trade.ReviewNote</small>
+									}
+								</td>
+								<td>
+									@if (trade.CanReview)
+									{
+										<form method="post" asp-controller="Shifts" asp-action="ReviewTrade" asp-route-area="User" class="form-inline">
+											<input type="hidden" name="shiftSignupTradeId" value="@trade.ShiftSignupTradeId" />
+											<input type="hidden" name="shiftDayId" value="@Model.ShiftDayId" />
+											<input type="text" name="note" class="form-control input-sm" maxlength="500" placeholder="@localizer["OptionalNotePlaceholder"]" />
+											<button type="submit" name="approve" value="true" class="btn btn-xs btn-primary">@localizer["ApproveButton"]</button>
+											<button type="submit" name="approve" value="false" class="btn btn-xs btn-danger">@localizer["DenyButton"]</button>
+										</form>
+									}
+								</td>
+							</tr>
+						}
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</div>
+}

@@ -50,6 +50,9 @@
 /* A section is a link, or a POST form's button where navigation must carry the protected-data grant
    (Shared/_ModuleTabs with Post); both draw the same pill. */
 .rgw-module-tabs > li > form { margin: 0; }
+/* An optional count after a section's label (ModuleTab.Count, e.g. approvals waiting). */
+.rgw-module-tabs .rgw-tab-count { margin-left: 4px; background: #245b7c; color: #fff; font-weight: 600; }
+.rgw-module-tabs > li.active .rgw-tab-count { background: #fff; color: #245b7c; }
 .rgw-module-tabs > li > form > button { display: block; font: inherit; line-height: 1.42857143; cursor: pointer; }
 .rgw-module-tabs > li > a,
 .rgw-module-tabs > li > form > button {

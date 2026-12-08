@@ -200,6 +200,23 @@ namespace Resgrid.Repositories.DataRepository
 		}
 	}
 
+	public class ShiftSeatOverridesRepository : RmsRepositoryBase<ShiftSeatOverride>, IShiftSeatOverridesRepository
+	{
+		public ShiftSeatOverridesRepository(IConnectionProvider connectionProvider, SqlConfiguration sqlConfiguration, IUnitOfWork unitOfWork, IQueryFactory queryFactory)
+			: base(connectionProvider, sqlConfiguration, unitOfWork, queryFactory) { }
+
+		public async Task<List<ShiftSeatOverride>> GetForDayAsync(int departmentId, int shiftDayId) =>
+			(await QueryAsync<ShiftSeatOverride>(
+				$"SELECT * FROM {Tbl("ShiftSeatOverrides")} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("ShiftDayId")} = {P}DayId " +
+				$"ORDER BY {Col("ShiftPositionId")}, {Col("ShiftSeatOverrideId")}",
+				new { DepartmentId = departmentId, DayId = shiftDayId })).ToList();
+
+		public Task<ShiftSeatOverride> GetByIdForDepartmentAsync(int departmentId, int shiftSeatOverrideId) =>
+			QueryFirstOrDefaultAsync<ShiftSeatOverride>(
+				$"SELECT * FROM {Tbl("ShiftSeatOverrides")} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("ShiftSeatOverrideId")} = {P}Id",
+				new { DepartmentId = departmentId, Id = shiftSeatOverrideId });
+	}
+
 	public class ShiftPositionsRepository : RmsRepositoryBase<ShiftPosition>, IShiftPositionsRepository
 	{
 		public ShiftPositionsRepository(IConnectionProvider connectionProvider, SqlConfiguration sqlConfiguration, IUnitOfWork unitOfWork, IQueryFactory queryFactory)

@@ -207,6 +207,9 @@ namespace Resgrid.Web.Areas.User.Models.ShiftRotations
 
 		/// <summary>Member user id → relief group (0 or blank: not in the rule).</summary>
 		public Dictionary<string, int> Groups { get; set; } = new Dictionary<string, int>();
+
+		/// <summary>Grant each relief day as approved time off of this type (Shifts time off on); null or 0: plain relief leave.</summary>
+		public int? TimeOffTypeId { get; set; }
 	}
 
 	public sealed class ShiftRotationView
@@ -243,6 +246,11 @@ namespace Resgrid.Web.Areas.User.Models.ShiftRotations
 		public List<ShiftMemberRow> Members { get; set; } = new List<ShiftMemberRow>();
 
 		public List<ReliefDayRow> ReliefDays { get; set; } = new List<ReliefDayRow>();
+
+		/// <summary>Shifts time off is on: the relief editor offers the time-off types.</summary>
+		public bool TimeOffEnabled { get; set; }
+
+		public List<SimpleChoice> TimeOffTypes { get; set; } = new List<SimpleChoice>();
 
 		public int? SuggestedEveryNthTour { get; set; }
 
@@ -291,6 +299,9 @@ namespace Resgrid.Web.Areas.User.Models.ShiftRotations
 
 		public string AppliedThrough { get; set; }
 
+		/// <summary>The time-off type the rule grants its relief days as; null for plain relief leave.</summary>
+		public string TimeOffType { get; set; }
+
 		public List<string> Members { get; set; } = new List<string>();
 	}
 
@@ -314,6 +325,9 @@ namespace Resgrid.Web.Areas.User.Models.ShiftRotations
 		public bool Cancelled { get; set; }
 
 		public bool Past { get; set; }
+
+		/// <summary>Granted as an approved time-off request (the rule names a time-off type).</summary>
+		public bool AsTimeOff { get; set; }
 	}
 
 	public sealed class ShiftPositionInput
@@ -448,11 +462,25 @@ namespace Resgrid.Web.Areas.User.Models.ShiftRotations
 
 		public int RequiredShortfall { get; set; }
 
+		/// <summary>Move-up and backfill suggestions were worked out for the short seats.</summary>
+		public bool HasSuggestions { get; set; }
+
+		/// <summary>The evaluated moment as given ("at"), kept across the override forms.</summary>
+		public string At { get; set; }
+
+		/// <summary>The department's handover record definition key (Start handover); null when not installed or not allowed.</summary>
+		public string HandoverDefinitionKey { get; set; }
+
+		/// <summary>No handover record is installed and the member may install one from the template catalog.</summary>
+		public bool CanInstallHandover { get; set; }
+
 		public List<DayPositionRow> Positions { get; set; } = new List<DayPositionRow>();
 	}
 
 	public sealed class DayPositionRow
 	{
+		public int ShiftPositionId { get; set; }
+
 		public string Name { get; set; }
 
 		public bool IsRequired { get; set; }
@@ -466,6 +494,45 @@ namespace Resgrid.Web.Areas.User.Models.ShiftRotations
 		public List<DaySeatRow> Seats { get; set; } = new List<DaySeatRow>();
 
 		public List<string> Blocked { get; set; } = new List<string>();
+
+		/// <summary>Block mode: who is kept out, with ids for "Seat anyway".</summary>
+		public List<DayMemberRow> BlockedMembers { get; set; } = new List<DayMemberRow>();
+
+		public List<DaySuggestionRow> Suggestions { get; set; } = new List<DaySuggestionRow>();
+	}
+
+	public sealed class DayMemberRow
+	{
+		public string UserId { get; set; }
+
+		public string Name { get; set; }
+	}
+
+	/// <summary>A move-up (an on-duty member seated elsewhere) or backfill (an off-duty member) who could fill a short seat. Nothing is assigned.</summary>
+	public sealed class DaySuggestionRow
+	{
+		public bool MoveUp { get; set; }
+
+		public string Name { get; set; }
+
+		public string ViaRole { get; set; }
+
+		public bool Acting { get; set; }
+
+		public string PayCode { get; set; }
+
+		public bool QualificationWarning { get; set; }
+
+		public bool StandBy { get; set; }
+
+		public string FromPosition { get; set; }
+
+		public bool FromOptionalSeat { get; set; }
+
+		/// <summary>Move up: who could take the seat left behind; null for none.</summary>
+		public string Backfill { get; set; }
+
+		public bool BackfillOnDuty { get; set; }
 	}
 
 	public sealed class DaySeatRow
@@ -479,5 +546,10 @@ namespace Resgrid.Web.Areas.User.Models.ShiftRotations
 		public string PayCode { get; set; }
 
 		public bool QualificationWarning { get; set; }
+
+		/// <summary>Seated by a supervisor's override despite Block mode.</summary>
+		public bool Overridden { get; set; }
+
+		public int? ShiftSeatOverrideId { get; set; }
 	}
 }

@@ -615,6 +615,18 @@
   <data name="ExportTemplate" xml:space="preserve"><value>Rapportexport (poster)</value></data>
   <data name="ExportTemplateNone" xml:space="preserve"><value>Ingen (skicka endast den renderade mallen)</value></data>
   <data name="ExportTemplateHelp" xml:space="preserve"><value>E-poststeg bifogar exporten; filuppladdningssteg laddar upp den under sitt filnamn i stället för den renderade texten. Exporter utformas under Poster &gt; Rapportexporter.</value></data>
+  <data name="PayrollExportAttachment" xml:space="preserve">
+    <value>Bifoga lönexportfilen</value>
+  </data>
+  <data name="PayrollExportAttachmentHelp" xml:space="preserve">
+    <value>E-poststeg bifogar filen från exporten som startade den här körningen; filuppladdningssteg laddar upp den under sitt filnamn. Filen skickas bara när dess exportprofil har en bekräftelse för utskick. För att spara krävs behörigheten Exportera lön.</value>
+  </data>
+  <data name="PayrollAttachmentRequiresExportPayroll" xml:space="preserve">
+    <value>Att skicka lönexportfilen från ett arbetsflödessteg kräver behörigheten Exportera lön.</value>
+  </data>
+  <data name="CredentialDeliversPayrollExport" xml:space="preserve">
+    <value>Ett arbetsflödessteg skickar lönexportfilen via den här autentiseringen, så att ändra den kräver behörigheten Exportera lön.</value>
+  </data>
   <data name="OAuth2Settings" xml:space="preserve">
     <value>OAuth2-klientautentiseringsuppgifter</value>
   </data>
@@ -1870,6 +1882,9 @@
     <value>Lön exporterad</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Trigger.AccrualPosted" xml:space="preserve">
+    <value>Ledighetssaldo bokfört</value>
+  </data>
   <data name="Trigger.TradeLedgerOverdue" xml:space="preserve">
     <value>Återbetalning av passbyte försenad</value>
     <comment>machine-translated</comment>
@@ -1924,6 +1939,30 @@
   </data>
   <data name="Trigger.RecallClosed" xml:space="preserve">
     <value>Inkallning avslutad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ShiftDeleted" xml:space="preserve">
+    <value>Skift borttaget</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ShiftDaysChanged" xml:space="preserve">
+    <value>Skiftdagar ändrade</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ShiftRosterChanged" xml:space="preserve">
+    <value>Skiftbemanning ändrad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ShiftSignupAdded" xml:space="preserve">
+    <value>Medlem tillagd på skiftdag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ShiftSignupRemoved" xml:space="preserve">
+    <value>Medlem borttagen från skiftdag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ShiftDayStarting" xml:space="preserve">
+    <value>Skiftdag börjar</value>
     <comment>machine-translated</comment>
   </data>
 </root>

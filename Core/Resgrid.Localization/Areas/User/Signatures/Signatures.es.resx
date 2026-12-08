@@ -1338,4 +1338,7 @@
     <value>Apruebo la solicitud de tiempo libre {0} (código de contenido {1}).</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="StatementTimecardApproval" xml:space="preserve">
+    <value>Apruebo la hoja de horas {0} (código de contenido {1}).</value>
+  </data>
 </root>

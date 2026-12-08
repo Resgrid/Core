@@ -1,5 +1,6 @@
 @model Resgrid.WebCore.Areas.User.Models.Links.LinkSharingView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Links.Links> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftSharing.ShiftSharing> shiftSharingLocalizer
 @*
     Round 10 A3: what this department shares with the other side of a link (each side sets only its own). Turning a kind off cuts the other
     side's access at once: reads stop, realtime groups rotate, set subscriptions are suspended and sponsorships over the link end.
@@ -34,6 +35,8 @@
           <span class="help-block small">@localizer["ShareProtocolsHelp"]</span></div>
         <div class="checkbox"><label><input type="checkbox" name="training" value="true" checked="@Model.Training" /> @localizer["ShareTraining"]</label><input type="hidden" name="training" value="false" />
           <span class="help-block small">@localizer["ShareTrainingHelp"]</span></div>
+        <div class="checkbox"><label><input type="checkbox" name="roster" value="true" checked="@Model.Roster" /> @shiftSharingLocalizer["LinkShareRoster"]</label><input type="hidden" name="roster" value="false" />
+          <span class="help-block small">@shiftSharingLocalizer["LinkShareRosterHelp"]</span></div>
         <p class="small text-muted">@localizer["SharingRevokeHelp"]</p>
         <a class="btn btn-white" asp-controller="Links" asp-action="Index" asp-route-area="User">@commonLocalizer["Cancel"]</a>
         <button type="submit" class="btn btn-primary">@localizer["SaveLink"]</button>

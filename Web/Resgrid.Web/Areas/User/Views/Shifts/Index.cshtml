@@ -6,6 +6,9 @@
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Shifts.ShiftStaffingAutomation> automation
 @inject Resgrid.Model.Services.IShiftRotationService rotationService
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftRotations.ShiftRotations> rotationsLocalizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftNotifications.ShiftNotifications> shiftNotices
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftWorkspace.ShiftWorkspace> workspaceText
+@inject Resgrid.Model.Services.IFeatureToggleService featureFlags
 @{
 	// Shifts SM3: a shift's rotation and positions, for Manage Rotations holders (the rotation page re-checks the shift's groups).
 	var rotationAccess = await rotationService.GetAccessAsync(ClaimsAuthorizationHelper.GetDepartmentId(), ClaimsAuthorizationHelper.GetUserId());
@@ -36,95 +39,79 @@
 	</style>
 }
 
-<div class="row wrapper border-bottom white-bg page-heading">
-	<div class="col-sm-4">
-		<h2>@moduleTitle</h2>
-		<ol class="breadcrumb">
-			<li>
-				<a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a>
-			</li>
-			<li class="active">
-				<strong>@moduleTitle</strong>
-			</li>
-		</ol>
-	</div>
-		<div class="col-sm-8">
-			<div class="btn-group top-page-buttons" style="float:right;padding-right:15px;">
-				<a id="yourShiftsButton" class="btn btn-primary top-button" title="@localizer["YourShiftsButton"]" href="@Url.Action("YourShifts", "Shifts", new {area = "User"})">@localizer["YourShiftsButton"]</a>
-				<a id="onDutyButton" class="btn btn-success top-button" title="@localizer["OnDutyButton"]" href="@Url.Action("OnDuty", "Shifts", new {area = "User"})">@localizer["OnDutyButton"]</a>
-				@if (Model.HasApprovals)
-				{
-					<a id="shiftApprovalsButton" class="btn btn-warning top-button" title="@localizer["ApprovalsButton"]" href="@Url.Action("Approvals", "Shifts", new {area = "User"})">
-						@localizer["ApprovalsButton"]
-						@if (Model.PendingApprovalsCount > 0)
-						{
-							<span class="badge">@Model.PendingApprovalsCount</span>
-						}
-					</a>
-				}
-				@if (Model.IsUserAdminOrGroupAdmin)
-				{
-					<a id="shiftDayStaffingButton" class="btn btn-info top-button" title="@localizer["ShiftStaffingButton"]" href="@Url.Action("ShiftStaffing", "Shifts", new {area = "User"})">@localizer["ShiftStaffingButton"]</a>
-				}
-				@if (Model.ShowStaffingAutomation)
-				{
-					<a id="staffingAutomationButton" class="btn btn-white top-button" title="@automation["PageTitle"]" asp-controller="ShiftStaffingAutomation" asp-action="Index" asp-route-area="User">@automation["PageTitle"]</a>
-					@* Roster settings (SM1): department admins, the same rule as staffing automation. *@
-					<a id="rosterSettingsButton" class="btn btn-white top-button" title="@localizer["RosterSettingsTitle"]" asp-controller="ShiftRosterSettings" asp-action="Index" asp-route-area="User">@localizer["RosterSettingsTitle"]</a>
-				}
-				@* Time off (SM4): only while the Shifts.TimeOff flag is on. *@
-				@await Component.InvokeAsync("ShiftTimeOffButton")
-				@if (Model.ShowDispatcherDesk)
-				{
-					<div class="btn-group">
-						<button type="button" id="dispatcherDeskMenuButton" class="btn btn-white top-button dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-							@desk["DispatcherDeskMenu"] <span class="caret"></span>
-						</button>
-						<ul class="dropdown-menu dropdown-menu-right" aria-labelledby="dispatcherDeskMenuButton">
-							<li><a asp-controller="DispatcherDesk" asp-action="Index" asp-route-area="User">@desk["DeskBoardTitle"]</a></li>
-							<li><a asp-controller="DispatcherDesk" asp-action="Breaks" asp-route-area="User">@desk["BreaksTitle"]</a></li>
-							@if (Model.ShowDispatcherActivity)
-							{
-								<li><a asp-controller="DispatcherDesk" asp-action="Activity" asp-route-area="User">@desk["ActivityTitle"]</a></li>
-							}
-							@if (Model.ShowDispatcherDeskSettings)
-							{
-								<li class="divider"></li>
-								<li><a asp-controller="DispatcherDesk" asp-action="Settings" asp-route-area="User">@desk["SettingsTitle"]</a></li>
-							}
-						</ul>
-					</div>
-				}
+@{
+	// The Shifts workspace shell (SM2): heading, text-only actions and the workspace strip; the module's pages are tabs, not header buttons.
+	var workspaceOn = await featureFlags.IsEnabledAsync(FeatureFlagKeys.ShiftsWorkspace, ClaimsAuthorizationHelper.GetDepartmentId(), true);
+	ViewData["WorkspaceTitle"] = moduleTitle;
+	ViewData["WorkspaceTab"] = Resgrid.Web.ViewComponents.ShiftWorkspaceTabKeys.Shifts;
+	Func<dynamic, Microsoft.AspNetCore.Html.IHtmlContent> headerActions = @<text>
+		@if (ClaimsAuthorizationHelper.CanCreateShift())
+		{
+			if (workspaceOn)
+			{
+				<a id="newShiftButton" class="btn btn-primary" asp-controller="ShiftWorkspace" asp-action="Editor" asp-route-area="User">@workspaceText["Ws.Action.NewShift"]</a>
+			}
+			else
+			{
+				<a id="newShiftButton" class="btn btn-primary" asp-controller="Shifts" asp-action="NewShift" asp-route-area="User">@localizer["AddRecurringGroupShift"]</a>
+			}
+			<a id="addUnitShiftButton" class="btn btn-default" asp-controller="Workshifts" asp-action="New" asp-route-area="User">@localizer["AddStaticShift"]</a>
+		}
+		@* With the workspace on these live in the Settings hub; until then they stay here. *@
+		@if (!workspaceOn && Model.IsUserAdminOrGroupAdmin)
+		{
+			<a id="shiftDayStaffingButton" class="btn btn-default" asp-controller="Shifts" asp-action="ShiftStaffing" asp-route-area="User">@localizer["ShiftStaffingButton"]</a>
+		}
+		@if (!workspaceOn && Model.ShowStaffingAutomation)
+		{
+			<a id="staffingAutomationButton" class="btn btn-default" asp-controller="ShiftStaffingAutomation" asp-action="Index" asp-route-area="User">@automation["PageTitle"]</a>
+			<a id="shiftNotificationSettingsButton" class="btn btn-default" asp-controller="ShiftNotifications" asp-action="Index" asp-route-area="User">@shiftNotices["NotificationSettingsButton"]</a>
+		}
+		@if (Model.ShowDispatcherDesk)
+		{
+			<div class="btn-group">
+				<button type="button" id="dispatcherDeskMenuButton" class="btn btn-default dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+					@desk["DispatcherDeskMenu"] <span class="caret"></span>
+				</button>
+				<ul class="dropdown-menu dropdown-menu-right" aria-labelledby="dispatcherDeskMenuButton">
+					<li><a asp-controller="DispatcherDesk" asp-action="Index" asp-route-area="User">@desk["DeskBoardTitle"]</a></li>
+					<li><a asp-controller="DispatcherDesk" asp-action="Breaks" asp-route-area="User">@desk["BreaksTitle"]</a></li>
+					@if (Model.ShowDispatcherActivity)
+					{
+						<li><a asp-controller="DispatcherDesk" asp-action="Activity" asp-route-area="User">@desk["ActivityTitle"]</a></li>
+					}
+					@if (Model.ShowDispatcherDeskSettings)
+					{
+						<li class="divider"></li>
+						<li><a asp-controller="DispatcherDesk" asp-action="Settings" asp-route-area="User">@desk["SettingsTitle"]</a></li>
+					}
+				</ul>
 			</div>
-		</div>
-</div>
+		}
+	</text>;
+	ViewData["HeaderActions"] = headerActions;
+}
+
+@await Html.PartialAsync("~/Areas/User/Views/ShiftWorkspace/_Shell.cshtml")
 
 <div class="row">
 	<div class="col-xs-12">
-		<div class="wrapper wrapper-content">
+		<div class="wrapper wrapper-content rgw-page">
 			<partial name="_ShiftsMessage" />
 			<div class="ibox float-e-margins">
 				<div class="ibox-title">
-					<h5>@localizer["RecurringGroupShifts"]</h5>
-					<div class="ibox-tools">
-						@if (ClaimsAuthorizationHelper.CanCreateShift())
-						{
-							<div class="buttons-actions">
-								<a id="manageInvitesButton" title="@localizer["AddRecurringGroupShift"]" class="btn btn-success" asp-controller="Shifts" asp-action="NewShift" asp-route-area="User">@localizer["AddRecurringGroupShift"]</a>
-							</div>
-						}
-					</div>
+					<h5 id="shiftDefinitionsTitle">@localizer["RecurringGroupShifts"]</h5>
 				</div>
 				<div class="ibox-content">
 					<div class="table-responsive">
-						<table class="table table-striped">
+						<table class="table table-striped rgw-table" aria-labelledby="shiftDefinitionsTitle">
 							<thead>
 								<tr>
 									<th>@localizer["NameColumn"]</th>
 									<th>@localizer["TypeColumn"]</th>
 									<th>@localizer["GroupsColumn"]</th>
 									<th>@localizer["PersonnelColumn"]</th>
-									<th class="span1"></th>
+									<th class="span1"><span class="sr-only">@workspaceText["Ws.Shifts.Actions"]</span></th>
 								</tr>
 							</thead>
 							<tbody>
@@ -159,17 +146,21 @@
 											}
 										</td>
 										<td>
-											@if (g.Personnel != null && g.Personnel.Count > 0)
+											@if (Model.CurrentPersonnelCounts.TryGetValue(g.ShiftId, out var currentPersonnel) && currentPersonnel > 0)
 											{
-												@Html.Raw(g.Personnel.Count)
+												@currentPersonnel
 											}
 											else
 											{
 												@Html.Raw("0")
 											}
 										</td>
-										<td>
-											<a asp-controller="Shifts" asp-action="ShiftCalendar" asp-route-area="User" asp-route-shiftId="@g.ShiftId" class='btn btn-xs btn-primary'>@localizer["ViewCalendarButton"]</a>
+										<td class="rgw-row-actions">
+											@if (workspaceOn && Model.ManageableShiftIds.Contains(g.ShiftId) && Model.CanUpdateShifts)
+											{
+												<a asp-controller="ShiftWorkspace" asp-action="Editor" asp-route-area="User" asp-route-shiftId="@g.ShiftId" class='btn btn-xs btn-default'>@workspaceText["Ws.Shifts.Open"]</a>
+											}
+											<a asp-controller="Shifts" asp-action="ShiftCalendar" asp-route-area="User" asp-route-shiftId="@g.ShiftId" class='btn btn-xs btn-default'>@localizer["ViewCalendarButton"]</a>
 											@* Rotation rights follow the rotation page's own rule (Manage Rotations, by the shift's groups), not shift editing. *@
 											@if (showRotationButtons && rotationAccess.CanManageShift((g.Groups ?? new List<ShiftGroup>()).Select(x => x.DepartmentGroupId)))
 											{
@@ -178,11 +169,16 @@
 											@* Department admins, and group admins whose groups make up the whole shift. *@
 											@if (Model.ManageableShiftIds.Contains(g.ShiftId))
 											{
-												@if (Model.CanUpdateShifts)
+												@if (Model.CanUpdateShifts && workspaceOn)
 												{
-													<a asp-controller="Shifts" asp-action="EditShiftDetails" asp-route-area="User" asp-route-shiftId="@g.ShiftId" class='btn btn-xs btn-primary'>@localizer["EditDetailsButton"]</a>
-													<a asp-controller="Shifts" asp-action="EditShiftDays" asp-route-area="User" asp-route-shiftId="@g.ShiftId" class='btn btn-xs btn-success'>@localizer["EditCalendarButton"]</a>
-													<a asp-controller="Shifts" asp-action="EditShiftGroups" asp-route-area="User" asp-route-shiftId="@g.ShiftId" class='btn btn-xs btn-info'>@localizer["EditGroupsButton"]</a>
+													@* SM2 direct replace: the editor holds details, days and groups; dispatchers and automation are on Shift options. *@
+													<a asp-controller="Shifts" asp-action="ShiftOptions" asp-route-area="User" asp-route-shiftId="@g.ShiftId" class='btn btn-xs btn-default'>@workspaceText["Ws.Options.Title"]</a>
+												}
+												else if (Model.CanUpdateShifts)
+												{
+													<a asp-controller="Shifts" asp-action="EditShiftDetails" asp-route-area="User" asp-route-shiftId="@g.ShiftId" class='btn btn-xs btn-default'>@localizer["EditDetailsButton"]</a>
+													<a asp-controller="Shifts" asp-action="EditShiftDays" asp-route-area="User" asp-route-shiftId="@g.ShiftId" class='btn btn-xs btn-default'>@localizer["EditCalendarButton"]</a>
+													<a asp-controller="Shifts" asp-action="EditShiftGroups" asp-route-area="User" asp-route-shiftId="@g.ShiftId" class='btn btn-xs btn-default'>@localizer["EditGroupsButton"]</a>
 												}
 												@if (Model.CanDeleteShifts)
 												{
@@ -212,17 +208,9 @@
       <div class="ibox float-e-margins">
         <div class="ibox-title">
           <h5>@localizer["CalendarSectionHeader"]</h5>
-          <div class="ibox-tools">
-            @if (ClaimsAuthorizationHelper.CanCreateShift())
-			{
-              <div class="buttons-actions">
-                <a id="addUnitShiftButton" title="@localizer["AddStaticShift"]" class="btn btn-success" href="@Url.Action("New", "Workshifts", new {area = "User"})">@localizer["AddStaticShift"]</a>
-              </div>
-			}
-          </div>
         </div>
         <div class="ibox-content">
-          <rg-shifts-calendar></rg-shifts-calendar>
+          @await Html.PartialAsync("~/Areas/User/Views/ShiftSchedule/_CalendarElement.cshtml", 0)
         </div>
       </div>
     </div>

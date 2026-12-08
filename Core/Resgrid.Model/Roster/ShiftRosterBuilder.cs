@@ -16,7 +16,9 @@ namespace Resgrid.Model
 	/// 3. The standing roster (ShiftPersons) is on every day, except a person who has a denied signup for the day
 	///    (a supervisor took them off that day) or whose slot was traded away. Someone who also has an on-duty signup
 	///    for the day in the same group is represented by that signup instead; a signup for another group, or one still
-	///    waiting for approval, leaves their standing slot alone.
+	///    waiting for approval, leaves their standing slot alone. Standing rows are effective-dated (M0455, VS9): only rows in effect on
+	///    the day count (<see cref="ShiftPerson.IsEffectiveOn"/>).
+	/// 4. A waitlist row (<see cref="ShiftSignupKinds.Waitlist"/>) is never on the roster, whatever its flags.
 	/// </summary>
 	public static class ShiftRosterBuilder
 	{
@@ -33,7 +35,10 @@ namespace Resgrid.Model
 
 			var date = day.Date;
 			var daySignups = (signups ?? Enumerable.Empty<ShiftSignup>())
-				.Where(x => x != null && x.ShiftId == shift.ShiftId && x.ShiftDay.Date == date)
+				.Where(x => x != null && x.ShiftId == shift.ShiftId && x.ShiftDay.Date == date && x.Kind != (int)ShiftSignupKinds.Waitlist)
+				.ToList();
+			var standing = (shift.Personnel ?? Enumerable.Empty<ShiftPerson>())
+				.Where(x => x != null && !String.IsNullOrWhiteSpace(x.UserId) && x.IsEffectiveOn(date))
 				.ToList();
 
 			var replacements = GetTradeReplacements(trades);
@@ -49,8 +54,7 @@ namespace Resgrid.Model
 			foreach (var signup in daySignups.Where(x => x.Denied && x.IsRemoval()))
 				removedSlots.Add(SlotKey(signup.UserId, signup.DepartmentGroupId));
 
-			var standingRoster = new HashSet<string>((shift.Personnel ?? Enumerable.Empty<ShiftPerson>())
-				.Where(x => x != null && !String.IsNullOrWhiteSpace(x.UserId)).Select(x => x.UserId), StringComparer.OrdinalIgnoreCase);
+			var standingRoster = new HashSet<string>(standing.Select(x => x.UserId), StringComparer.OrdinalIgnoreCase);
 
 			foreach (var signup in daySignups.Where(x => !x.Denied).OrderBy(x => x.ShiftSignupId))
 			{
@@ -85,9 +89,8 @@ namespace Resgrid.Model
 				});
 			}
 
-			if (shift.Personnel != null)
 			{
-				foreach (var person in shift.Personnel.Where(x => x != null && !String.IsNullOrWhiteSpace(x.UserId)))
+				foreach (var person in standing)
 				{
 					if (standingExclusions.Contains(person.UserId) || removedSlots.Contains(SlotKey(person.UserId, person.GroupId)) ||
 					    onDutySignupSlots.Contains(SlotKey(person.UserId, person.GroupId)))

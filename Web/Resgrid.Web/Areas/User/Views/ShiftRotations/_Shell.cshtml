@@ -32,6 +32,9 @@
     .rotation-inline-form { display: inline-flex; gap: 4px; align-items: center; margin: 0; }
     .rotation-seat-acting { background: #f8ac59; color: #fff; border-radius: 3px; padding: 1px 6px; font-size: 11px; }
     .rotation-seat-warning { color: #f8ac59; }
+    .rotation-seat-overridden { background: #ed5565; color: #fff; border-radius: 3px; padding: 1px 6px; font-size: 11px; }
+    .rotation-suggestions { margin: 4px 0 0; padding-left: 18px; }
+    .rotation-suggestions li { margin-bottom: 2px; }
     .rotation-num { text-align: right; white-space: nowrap; }
     .rotation-preview-days { margin: 0; padding-left: 18px; }
 </style>
@@ -57,6 +60,8 @@
         }
     </div>
     <div class="col-sm-12 rgw-module-navigation">
+        @* The Shifts workspace strip, then this module's own sections as the lighter second strip. *@
+        @await Component.InvokeAsync("ShiftWorkspaceTabs", new { active = "Rotations" })
         @await Html.PartialAsync("~/Areas/User/Views/Shared/_ModuleTabs.cshtml", tabs)
     </div>
 </div>

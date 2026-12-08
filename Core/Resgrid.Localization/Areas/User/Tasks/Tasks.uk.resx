@@ -399,4 +399,8 @@
   <data name="TaskReferenceAdopted" xml:space="preserve">
     <value>відкрито з цього рядка; зберігається із записом</value>
   </data>
+  <data name="Crews" xml:space="preserve"><value>Екіпажі</value></data>
+  <data name="OnDutyNow" xml:space="preserve"><value>зараз на чергуванні</value></data>
+  <data name="FireWatchTaskTitle" xml:space="preserve"><value>Подальші дії за пожежним чергуванням: {0}</value></data>
+  <data name="ImpairmentTaskTitle" xml:space="preserve"><value>Подальші дії за виведенням з роботи: {0}</value></data>
 </root>

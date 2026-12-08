@@ -1,0 +1,67 @@
+@using Resgrid.Web.Areas.User.Models
+@using Resgrid.Web.Areas.User.Models.ShiftSharing
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftSharing.ShiftSharing> text
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Shifts.Shifts> shiftsLocalizer
+@*
+    Heading, section strip and banners of the Shifts → Sharing pages (shifts plan SM1 VS49, SM2 VS5/VS7). ViewData["SharingTitle"] the heading
+    (the module name when absent), ViewData["SharingSubtitle"] optional, ViewData["SharingSection"] the current section (Index, DayRoster).
+*@
+@{
+    var shell = ViewData[Resgrid.Web.Areas.User.Controllers.ShiftSharingController.ShellKey] as SharingShellView ?? new SharingShellView();
+    var moduleName = text["ModuleTitle"].Value;
+    var title = (string)ViewData["SharingTitle"] ?? moduleName;
+    var subtitle = (string)ViewData["SharingSubtitle"];
+    var section = (string)ViewData["SharingSection"] ?? "Index";
+    var shiftsName = await departmentTerms.NameAsync(DepartmentTerms.Shifts, shiftsLocalizer["ShiftsHeader"].Value);
+    var tabs = new ModuleTabsView { Label = moduleName };
+    tabs.Tabs.Add(new ModuleTab(text["TabSharing"].Value, "fa-share-alt", "ShiftSharing", "Index", section == "Index"));
+    tabs.Tabs.Add(new ModuleTab(text["TabDayRoster"].Value, "fa-print", "ShiftSharing", "DayRoster", section == "DayRoster"));
+}
+<link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/module-workspace.css" asp-append-version="true" />
+<style>
+    .sharing-inline-form { display: inline-flex; gap: 4px; align-items: center; margin: 0; }
+    .sharing-url { font-family: Consolas, "Courier New", monospace; word-break: break-all; }
+    .sharing-fieldset { border: 0; margin: 0 0 12px 0; padding: 0; }
+    .sharing-fieldset legend { font-size: 13px; font-weight: 600; border: 0; margin-bottom: 4px; }
+    .sharing-new summary { cursor: pointer; font-weight: 600; margin: 8px 0; }
+    .sharing-status-revoked, .sharing-status-expired { color: #6a6c6f; }
+</style>
+<div class="row wrapper border-bottom white-bg page-heading rgw-page-heading">
+    <div class="col-sm-12">
+        <h2>@title</h2>
+        <ol class="breadcrumb">
+            <li><a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a></li>
+            <li><a asp-controller="Shifts" asp-action="Index" asp-route-area="User">@shiftsName</a></li>
+            @if (title == moduleName)
+            {
+                <li class="active"><strong>@moduleName</strong></li>
+            }
+            else
+            {
+                <li><a asp-controller="ShiftSharing" asp-action="Index" asp-route-area="User">@moduleName</a></li>
+                <li class="active"><strong>@title</strong></li>
+            }
+        </ol>
+        @if (!string.IsNullOrEmpty(subtitle))
+        {
+            <small class="text-muted">@subtitle</small>
+        }
+    </div>
+    <div class="col-sm-12 rgw-module-navigation">
+        @* The Shifts workspace strip (tab key Sharing), then this page's own sections as the lighter second strip. *@
+        @await Component.InvokeAsync("ShiftWorkspaceTabs", new { active = "Sharing" })
+        @await Html.PartialAsync("~/Areas/User/Views/Shared/_ModuleTabs.cshtml", tabs)
+    </div>
+</div>
+@if (!string.IsNullOrEmpty(shell.Message))
+{
+    <div class="alert alert-success alert-dismissable m-t-sm" role="status" id="sharing-message">
+        <button type="button" class="close" data-dismiss="alert" aria-label="@commonLocalizer["Close"]">&times;</button>
+        <i class="fa fa-check" aria-hidden="true"></i> @shell.Message
+    </div>
+}
+@if (!string.IsNullOrEmpty(shell.Error))
+{
+    <div class="alert alert-danger m-t-sm" role="alert" id="sharing-error"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> @shell.Error</div>
+}

@@ -3727,6 +3727,45 @@
     <value>Wyeksportowano płace</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="AuditLogTypeWorkforcePayCodeChanged" xml:space="preserve">
+    <value>Zmieniono składnik płacowy</value>
+  </data>
+  <data name="AuditLogTypeWorkforcePayPeriodChanged" xml:space="preserve">
+    <value>Zmieniono okres rozliczeniowy</value>
+  </data>
+  <data name="AuditLogTypeWorkforceWorkPeriodChanged" xml:space="preserve">
+    <value>Zmieniono okres pracy</value>
+  </data>
+  <data name="AuditLogTypeWorkforceTimecardLineEdited" xml:space="preserve">
+    <value>Edytowano wiersz karty czasu pracy</value>
+  </data>
+  <data name="AuditLogTypeWorkforceTimecardApproved" xml:space="preserve">
+    <value>Zatwierdzono kartę czasu pracy</value>
+  </data>
+  <data name="AuditLogTypeWorkforceTimecardReturned" xml:space="preserve">
+    <value>Zwrócono kartę czasu pracy</value>
+  </data>
+  <data name="AuditLogTypeWorkforceTimecardLocked" xml:space="preserve">
+    <value>Zablokowano kartę czasu pracy</value>
+  </data>
+  <data name="AuditLogTypeWorkforceTimecardReopened" xml:space="preserve">
+    <value>Ponownie otwarto kartę czasu pracy</value>
+  </data>
+  <data name="AuditLogTypeWorkforceAccrualProfileChanged" xml:space="preserve">
+    <value>Zmieniono zasady naliczania urlopu</value>
+  </data>
+  <data name="AuditLogTypeWorkforceAccrualPayoutPosted" xml:space="preserve">
+    <value>Zaksięgowano wypłatę salda urlopu</value>
+  </data>
+  <data name="AuditLogTypeWorkforceOpeningBalancesImported" xml:space="preserve">
+    <value>Zaimportowano salda początkowe</value>
+  </data>
+  <data name="AuditLogTypeWorkforcePayrollExportProfileChanged" xml:space="preserve">
+    <value>Zmieniono profil eksportu płac</value>
+  </data>
+  <data name="AuditLogTypeWorkforcePayrollExportDownloaded" xml:space="preserve">
+    <value>Pobrano eksport płac</value>
+  </data>
   <data name="AuditLogTypeShiftTradeLedgerAdjusted" xml:space="preserve">
     <value>Skorygowano rejestr zamian dyżurów</value>
   </data>
@@ -3883,6 +3922,54 @@
   </data>
   <data name="AuditLogTypeVacancyDeliveryPolicyChanged" xml:space="preserve">
     <value>Zmieniono zasady dostarczania wakatów</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeShiftCalendarFeedTokenChanged" xml:space="preserve">
+    <value>Zmieniono token kanału kalendarza zmian</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeShiftNotificationPolicyChanged" xml:space="preserve">
+    <value>Zmieniono zasady powiadomień o zmianach</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeShiftDispatchKillSwitchChanged" xml:space="preserve">
+    <value>Zmieniono ustawienie dysponowania według zmiany</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeShiftTemplateChanged" xml:space="preserve">
+    <value>Zmieniono szablon zmiany</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeShiftBulkChangeApplied" xml:space="preserve">
+    <value>Zastosowano zbiorczą zmianę grafiku</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeRosterShareLinkCreated" xml:space="preserve">
+    <value>Utworzono link udostępniania grafiku</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeRosterShareLinkRevoked" xml:space="preserve">
+    <value>Unieważniono link udostępniania grafiku</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeStationDisplayChanged" xml:space="preserve">
+    <value>Zmieniono wyświetlacz remizy</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeSeatQualificationOverridden" xml:space="preserve">
+    <value>Pominięto wymóg kwalifikacji stanowiska</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermShiftSharingSectionHeader" xml:space="preserve">
+    <value>Zmiany: udostępnianie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsShareShiftRostersLabel" xml:space="preserve">
+    <value>Udostępnianie grafików zmian</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsShareShiftRostersNote" xml:space="preserve">
+    <value>Tworzenie i wyłączanie kanałów kalendarza jednostki, linków do grafiku na żywo i ekranów w remizach (nazwiska, grupy i wolne stanowiska; nigdy dane kontaktowe). Z blokadą grupy tylko dla własnych grup członka. Każdy członek zawsze może subskrybować własne zmiany.</value>
     <comment>machine-translated</comment>
   </data>
 </root>

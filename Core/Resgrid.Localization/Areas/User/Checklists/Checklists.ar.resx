@@ -633,6 +633,9 @@
   <data name="AssignmentType2" xml:space="preserve"><value>دور وظيفي</value></data>
   <data name="AssignmentType3" xml:space="preserve"><value>مجموعة أو محطة</value></data>
   <data name="AssignmentType4" xml:space="preserve"><value>طاقم الوحدة</value></data>
+  <data name="AssignmentType5" xml:space="preserve"><value>طاقم المناوبة</value></data>
+  <data name="AssignmentType6" xml:space="preserve"><value>الطاقم المناوب</value></data>
+  <data name="AssignmentAnyCrew" xml:space="preserve"><value>الطاقم المناوب (أي طاقم)</value></data>
   <data name="AssignmentUnavailable" xml:space="preserve"><value>اختر إسنادًا متاحًا في هذه المؤسسة.</value></data>
   <data name="CalendarInclude" xml:space="preserve"><value>فحوص الجاهزية</value></data>
   <data name="CalendarRange" xml:space="preserve"><value>اختر فترة تقويم لا تتجاوز 93 يومًا.</value></data>
@@ -718,7 +721,7 @@
   <data name="StepScheduleAssignmentHint" xml:space="preserve"><value>من المسؤول عن الفحص وكم من الوقت لديه بعد فتحه.</value></data>
   <data name="HelpFieldScheduleName" xml:space="preserve"><value>يظهر في قائمة المستحق، فاجعله سهل التمييز بنظرة واحدة.</value></data>
   <data name="HelpFieldWindowMinutes" xml:space="preserve"><value>المدة المتاحة للطاقم لإنهاء الفحص بعد فتحه. بعدها يُحتسب فائتًا.</value></data>
-  <data name="HelpFieldAssignment" xml:space="preserve"><value>التوجيه التلقائي يرسل الفحص إلى من يحوز الهدف. اختر شخصًا أو دورًا أو مجموعة أو مركبة لتجاوز ذلك.</value></data>
+  <data name="HelpFieldAssignment" xml:space="preserve"><value>التوجيه التلقائي يرسل الفحص إلى من يحوز الهدف. اختر شخصًا أو دورًا أو مجموعة أو مركبة أو طاقم مناوبة لتجاوز ذلك. يُحدَّد الطاقم في كل مرة: أعضاؤه، أو المناوبون منهم حينها.</value></data>
   <data name="The witness signs at L2 (a fresh step-up or a passkey), bound to the content of the completion" xml:space="preserve">
     <value>يوقّع الشاهد بالمستوى L2 (إعادة تحقق جديدة من الهوية أو مفتاح مرور)، ويرتبط التوقيع بمحتوى الإنجاز</value>
     <comment>machine-translated</comment>

@@ -383,7 +383,7 @@
 		/// <summary>
 		/// ProtoBuf <see cref="Resgrid.Model.Roster.ShiftRosterPolicy"/>, Shifts → Roster Settings (shifts plan §4.3, SM1): whether static
 		/// (unit) shift crews count as on duty (D6), the seat qualification mode (Warn by default, D10) and whether day views check
-		/// overlaps. Missing or unreadable = defaults (static crews not on duty, Warn, overlaps checked). Read through
+		/// overlaps. Missing or unreadable = defaults (static crews on duty, D6 decided 2026-12-07; Warn; overlaps checked). Read through
 		/// <c>IDepartmentSettingsService.GetShiftRosterPolicyAsync</c>.
 		/// </summary>
 		ShiftRosterPolicy = 156,
@@ -396,5 +396,14 @@
 		/// <c>IDepartmentSettingsService.GetVacancyDeliveryPolicyAsync</c>.
 		/// </summary>
 		VacancyDeliveryPolicy = 157,
+
+		/// <summary>
+		/// ProtoBuf <see cref="Resgrid.Model.ShiftNotifications.ShiftNotificationPolicy"/>, Shifts → Notification Settings (shifts plan SM1,
+		/// SF-19): whether members may take a daily digest and when it goes, department quiet hours for shift notices, approver roles, the
+		/// reminder lead before a shift day starts and whether shift notices skip the staffing-level suppression. Missing or unreadable =
+		/// defaults (digest allowed at 18:00, no quiet hours, reminders 60 minutes ahead). Read through
+		/// <c>IDepartmentSettingsService.GetShiftNotificationPolicyAsync</c>.
+		/// </summary>
+		ShiftNotificationPolicy = 158,
 	}
 }

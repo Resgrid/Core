@@ -125,7 +125,7 @@ namespace Resgrid.Tests.Shifts
 						{
 							row = new ShiftDutyStaffingChange
 							{
-								ShiftDutyStaffingChangeId = _nextId++, DepartmentId = 1, SourceKind = action.Window.SourceKind, SourceId = action.Window.SourceId,
+								ShiftDutyStaffingChangeId = _nextId++, DepartmentId = 1, SourceKind = action.Window.SourceKind, SourceId = action.Window.SourceId, SourceKey = action.Window.SourceKey,
 								ShiftId = action.Window.ShiftId, UserId = action.Window.UserId, WindowStartsOnUtc = action.Window.StartsOnUtc,
 								WindowEndsOnUtc = action.Window.EndsOnUtc, StartDueOnUtc = action.DueUtc, UpdatedOnUtc = now
 							};
@@ -829,6 +829,101 @@ namespace Resgrid.Tests.Shifts
 
 			sim.Run(Monday0700.AddHours(3).AddMinutes(25), Monday0700.AddHours(13));
 			sim.Writes.Should().HaveCount(2, "the cut day is settled once");
+		}
+
+		private static Resgrid.Model.Roster.RosterSegment StaticSegment(string userId, string workshiftDayId, DateTime startUtc, double hours,
+			Resgrid.Model.Roster.RosterSegmentStates state = Resgrid.Model.Roster.RosterSegmentStates.Confirmed) =>
+			new Resgrid.Model.Roster.RosterSegment
+			{
+				DepartmentId = 1, UserId = userId, WorkshiftId = "ws", WorkshiftDayId = workshiftDayId, ShiftName = "Engine 1 crew",
+				Source = Resgrid.Model.Roster.RosterSegmentSources.Static, State = state, StartsOnUtc = startUtc, EndsOnUtc = startUtc.AddHours(hours)
+			};
+
+		private static DutyWindow StaticWindow(string workshiftDayId, string userId, DateTime startsUtc, double hours) =>
+			new DutyWindow
+			{
+				SourceKind = (int)DutyWindowSourceKinds.StaticShiftDay, SourceId = 0, SourceKey = workshiftDayId, ShiftId = 0, ShiftName = "Engine 1 crew",
+				UserId = userId, StartsOnUtc = startsUtc, EndsOnUtc = startsUtc.AddHours(hours)
+			};
+
+		[Test]
+		public void Static_crew_segments_are_one_static_shift_day_window_per_member_and_workshift_day()
+		{
+			var windows = ShiftStaffingAutomationService.WindowsOf(new[]
+			{
+				StaticSegment("crew", "wsd-1", Monday0700, 6),
+				StaticSegment("CREW", "WSD-1", Monday0700.AddHours(6), 6),
+				StaticSegment("other", "wsd-1", Monday0700, 12),
+				StaticSegment("crew", "wsd-2", Monday0700.AddDays(1), 12),
+				StaticSegment("waiting", "wsd-1", Monday0700, 12, Resgrid.Model.Roster.RosterSegmentStates.Pending),
+				Segment("crew", Resgrid.Model.Roster.RosterSegmentSources.Standing, Monday0700, 12)
+			});
+
+			var statics = windows.Where(w => w.SourceKind == (int)DutyWindowSourceKinds.StaticShiftDay).OrderBy(w => w.StartsOnUtc).ThenBy(w => w.UserId).ToList();
+			statics.Select(w => (w.SourceKey, w.UserId, w.StartsOnUtc, w.EndsOnUtc)).Should().Equal(
+				("wsd-1", "crew", Monday0700, Monday0700.AddHours(12)),
+				("wsd-1", "other", Monday0700, Monday0700.AddHours(12)),
+				("wsd-2", "crew", Monday0700.AddDays(1), Monday0700.AddDays(1).AddHours(12)));
+			statics.Should().OnlyContain(w => w.SourceId == 0 && w.ShiftId == 0 && w.ShiftName == "Engine 1 crew");
+
+			// The member's shift day and static day start together and still never share a key.
+			var shiftDay = windows.Single(w => w.SourceKind == (int)DutyWindowSourceKinds.ShiftDay);
+			(shiftDay.SourceId, shiftDay.SourceKey).Should().Be((9, String.Empty));
+			windows.Select(w => w.Key).Should().OnlyHaveUniqueItems();
+			StaticWindow("wsd-1", "crew", Monday0700, 12).Key.Should().NotBe(new DutyWindow { SourceId = 0, UserId = "crew", StartsOnUtc = Monday0700 }.Key);
+			StaticWindow("wsd-1", "crew", Monday0700, 12).Key.Should().Be(StaticWindow("WSD-1", "CREW", Monday0700, 12).Key, "the text id is case-insensitive like the user id");
+		}
+
+		[Test]
+		public void Static_shift_days_are_covered_only_when_the_department_includes_them()
+		{
+			var shiftsOnly = Config(c => { c.SelectedShiftsOnly = true; c.ShiftIds = new List<int>(); });
+			shiftsOnly.IsOn().Should().BeFalse("no shift chosen and static crews left out");
+			shiftsOnly.CoversWindow((int)DutyWindowSourceKinds.StaticShiftDay, 0).Should().BeFalse();
+
+			var staticOnly = Config(c => { c.SelectedShiftsOnly = true; c.ShiftIds = new List<int>(); c.IncludeStaticShifts = true; });
+			staticOnly.IsOn().Should().BeTrue("static crews alone are a valid choice");
+			staticOnly.CoversWindow((int)DutyWindowSourceKinds.StaticShiftDay, 0).Should().BeTrue();
+			staticOnly.CoversWindow((int)DutyWindowSourceKinds.ShiftDay, 1).Should().BeFalse();
+
+			Config(c => c.IncludeStaticShifts = false).CoversWindow((int)DutyWindowSourceKinds.StaticShiftDay, 0).Should().BeFalse("every shift still means ordinary shifts only");
+			Config(c => c.IncludeStaticShifts = false).CoversWindow((int)DutyWindowSourceKinds.ShiftDay, 1).Should().BeTrue();
+			Config(c => { c.Enabled = false; c.IncludeStaticShifts = true; }).CoversWindow((int)DutyWindowSourceKinds.StaticShiftDay, 0).Should().BeFalse();
+		}
+
+		[Test]
+		public void A_static_crew_day_sets_staffing_like_a_shift_day_when_included_and_not_at_all_otherwise()
+		{
+			var sim = new Sim().Member("crew");
+			sim.Config.IncludeStaticShifts = true;
+			sim.Schedule.Add(StaticWindow("wsd-1", "crew", Monday0700, 12));
+
+			sim.Run(Monday0700.AddHours(-1), Monday0700.AddHours(13));
+
+			sim.Writes.Should().Equal((Monday0700, "crew", OnShift), (Monday0700.AddHours(12), "crew", OffDuty));
+			var row = sim.Rows.Single();
+			(row.SourceKind, row.SourceId, row.SourceKey, row.ShiftId).Should().Be(((int)DutyWindowSourceKinds.StaticShiftDay, 0, "wsd-1", 0));
+			(row.StartOutcome, row.EndOutcome).Should().Be(((int)ShiftDutyStaffingOutcomes.Applied, (int)ShiftDutyStaffingOutcomes.Applied));
+
+			var excluded = new Sim().Member("crew");
+			excluded.Schedule.Add(StaticWindow("wsd-1", "crew", Monday0700, 12));
+			excluded.Run(Monday0700.AddHours(-1), Monday0700.AddHours(13));
+			excluded.Writes.Should().BeEmpty();
+			excluded.Rows.Should().BeEmpty();
+		}
+
+		[Test]
+		public void A_static_crew_day_back_to_back_with_a_shift_day_never_flaps_off_duty()
+		{
+			// Day shift 07:00-19:00, then the unit's static night crew 19:00-07:00: one change each way.
+			var sim = new Sim().Member("crew");
+			sim.Config.IncludeStaticShifts = true;
+			sim.Schedule.Add(Window(1, "crew", Monday0700, 12));
+			sim.Schedule.Add(StaticWindow("wsd-night", "crew", Monday0700.AddHours(12), 12));
+
+			sim.Run(Monday0700.AddHours(-1), Monday0700.AddDays(1).AddHours(1));
+
+			sim.Writes.Should().Equal((Monday0700, "crew", OnShift), (Monday0700.AddDays(1), "crew", OffDuty));
 		}
 	}
 }

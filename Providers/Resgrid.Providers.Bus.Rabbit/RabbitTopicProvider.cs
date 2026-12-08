@@ -131,6 +131,12 @@ namespace Resgrid.Providers.Bus.Rabbit
 			Id = Guid.NewGuid(), Type = (int)EventingTypes.DispatcherQueueUpdated, TimeStamp = DateTime.UtcNow, DepartmentId = departmentId, ItemId = dispatcherQueueItemId ?? string.Empty, Payload = payload
 		}.SerializeJson());
 
+		/// <summary>A shift roster changed (EventingTypes 22, shifts plan SM1); item id is the shift day id (empty when shift-wide), payload { shiftId, shiftDayId, day, change }.</summary>
+		public Task<bool> ShiftRosterUpdated(int departmentId, string shiftDayId, string payload) => SendMessage(Topics.EventingTopic, new EventingMessage
+		{
+			Id = Guid.NewGuid(), Type = (int)EventingTypes.ShiftRosterUpdated, TimeStamp = DateTime.UtcNow, DepartmentId = departmentId, ItemId = shiftDayId ?? string.Empty, Payload = payload
+		}.SerializeJson());
+
 		public Task<bool> OutstandingRequirementsUpdated(int departmentId, int callId, string payload) => SendMessage(Topics.EventingTopic, new EventingMessage
 		{
 			Id = Guid.NewGuid(), Type = (int)EventingTypes.OutstandingRequirementsUpdated, TimeStamp = DateTime.UtcNow, DepartmentId = departmentId, ItemId = callId.ToString(), Payload = payload

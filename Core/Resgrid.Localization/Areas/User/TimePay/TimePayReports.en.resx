@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="LaborReports" xml:space="preserve">
+    <value>Labor reports</value>
+  </data>
+  <data name="LaborReportsHelp" xml:space="preserve">
+    <value>Hours from Workforce Pro timecards for the members you manage or approve. Hours only: pay amounts never appear in these reports.</value>
+  </data>
+  <data name="LaborHours" xml:space="preserve">
+    <value>Labor hours</value>
+  </data>
+  <data name="LaborHoursHelp" xml:space="preserve">
+    <value>Hours by member and pay period from every timecard whose pay period overlaps the range. Each timecard is shown whole, with its state.</value>
+  </data>
+  <data name="WorkingTime" xml:space="preserve">
+    <value>Working time average</value>
+  </data>
+  <data name="WorkingTimeHelp" xml:space="preserve">
+    <value>Average weekly working time per member over a reference period, against a weekly limit (EU Working Time Directive and UK Working Time Regulations).</value>
+  </data>
+  <data name="OpenReport" xml:space="preserve">
+    <value>Open report</value>
+  </data>
+  <data name="From" xml:space="preserve">
+    <value>From</value>
+  </data>
+  <data name="To" xml:space="preserve">
+    <value>To</value>
+  </data>
+  <data name="RangeHelp" xml:space="preserve">
+    <value>Up to 400 days.</value>
+  </data>
+  <data name="Group" xml:space="preserve">
+    <value>Group</value>
+  </data>
+  <data name="AllGroups" xml:space="preserve">
+    <value>Every group in your scope</value>
+  </data>
+  <data name="Run" xml:space="preserve">
+    <value>Run report</value>
+  </data>
+  <data name="DownloadCsv" xml:space="preserve">
+    <value>Download CSV</value>
+  </data>
+  <data name="BackToReports" xml:space="preserve">
+    <value>Back to labor reports</value>
+  </data>
+  <data name="ChangeParameters" xml:space="preserve">
+    <value>Change parameters</value>
+  </data>
+  <data name="Member" xml:space="preserve">
+    <value>Member</value>
+  </data>
+  <data name="Period" xml:space="preserve">
+    <value>Pay period</value>
+  </data>
+  <data name="State" xml:space="preserve">
+    <value>State</value>
+  </data>
+  <data name="TotalHours" xml:space="preserve">
+    <value>Total hours</value>
+  </data>
+  <data name="RegularHours" xml:space="preserve">
+    <value>Regular</value>
+  </data>
+  <data name="OvertimeHours" xml:space="preserve">
+    <value>Overtime</value>
+  </data>
+  <data name="DoubleTimeHours" xml:space="preserve">
+    <value>Double time</value>
+  </data>
+  <data name="LeaveHours" xml:space="preserve">
+    <value>Leave</value>
+  </data>
+  <data name="OtherHours" xml:space="preserve">
+    <value>Other</value>
+  </data>
+  <data name="CompEarnedHours" xml:space="preserve">
+    <value>Comp time earned</value>
+  </data>
+  <data name="Total" xml:space="preserve">
+    <value>Total</value>
+  </data>
+  <data name="StateOpen" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="StateSubmitted" xml:space="preserve">
+    <value>Submitted</value>
+  </data>
+  <data name="StateApproved" xml:space="preserve">
+    <value>Approved</value>
+  </data>
+  <data name="StateLocked" xml:space="preserve">
+    <value>Locked</value>
+  </data>
+  <data name="StateExported" xml:space="preserve">
+    <value>Exported</value>
+  </data>
+  <data name="TimecardSummary" xml:space="preserve">
+    <value>{0} timecards for {1} members, {2} to {3}.</value>
+  </data>
+  <data name="NoTimecards" xml:space="preserve">
+    <value>No timecards in your scope overlap this range.</value>
+  </data>
+  <data name="EndDate" xml:space="preserve">
+    <value>Reference period ends on</value>
+  </data>
+  <data name="Weeks" xml:space="preserve">
+    <value>Reference period (weeks)</value>
+  </data>
+  <data name="WeeksHelp" xml:space="preserve">
+    <value>1 to 52 weeks.</value>
+  </data>
+  <data name="WeeklyLimit" xml:space="preserve">
+    <value>Weekly limit (hours)</value>
+  </data>
+  <data name="WorkedHours" xml:space="preserve">
+    <value>Hours worked</value>
+  </data>
+  <data name="LeaveNotCounted" xml:space="preserve">
+    <value>Leave (not counted)</value>
+  </data>
+  <data name="AverageWeekly" xml:space="preserve">
+    <value>Average per week</value>
+  </data>
+  <data name="HighestWeek" xml:space="preserve">
+    <value>Highest week</value>
+  </data>
+  <data name="DaysCovered" xml:space="preserve">
+    <value>Days with a timecard</value>
+  </data>
+  <data name="OptedOut" xml:space="preserve">
+    <value>Opted out</value>
+  </data>
+  <data name="OptOutWhole" xml:space="preserve">
+    <value>Yes</value>
+  </data>
+  <data name="OptOutPart" xml:space="preserve">
+    <value>Part of the period</value>
+  </data>
+  <data name="OptOutNone" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="OverLimit" xml:space="preserve">
+    <value>Over the limit</value>
+  </data>
+  <data name="WithinLimit" xml:space="preserve">
+    <value>Within the limit</value>
+  </data>
+  <data name="PeriodSummary" xml:space="preserve">
+    <value>{0} to {1} ({2} weeks), weekly limit {3} hours.</value>
+  </data>
+  <data name="OverLimitSummary" xml:space="preserve">
+    <value>{0} of {1} members average more than the weekly limit.</value>
+  </data>
+  <data name="FromRuleSet" xml:space="preserve">
+    <value>The reference period and limit start from the rolling average check of the rule set {0}.</value>
+  </data>
+  <data name="NoMembers" xml:space="preserve">
+    <value>No timecards in your scope fall in this reference period.</value>
+  </data>
+  <data name="Method" xml:space="preserve">
+    <value>How this is calculated</value>
+  </data>
+  <data name="MethodText" xml:space="preserve">
+    <value>Hours worked are the lines on each member's timecards dated inside the reference period: rostered and punched time, callbacks, holdovers, training and other worked time, including a traded shift worked for someone else. Leave, holidays not worked, payouts, stipends, premiums and shifts traded away are not counted. The average is the hours worked divided by the number of weeks; days without a timecard count as no hours. One limit and reference period apply to every member shown.</value>
+  </data>
+  <data name="MethodLeave" xml:space="preserve">
+    <value>Some rules leave annual, sick and family leave days out of the reference period and extend it by the same number of days. This report does not, so check members near the limit by hand.</value>
+  </data>
+  <data name="LegalNotice" xml:space="preserve">
+    <value>Not legal advice. 48 hours and 17 weeks are common starting points from the EU Working Time Directive and the UK Working Time Regulations, not the rule for your department. Limits, reference periods, exemptions and opt-outs differ by jurisdiction, sector and agreement and change over time. Confirm the limit, the reference period and every opt-out with the laws of your jurisdiction, your labor agreements and your legal adviser.</value>
+  </data>
+  <data name="CalculatesConfirms" xml:space="preserve">
+    <value>Resgrid calculates; your department confirms.</value>
+  </data>
+  <data name="HoursOnly" xml:space="preserve">
+    <value>Hours only: pay amounts are never included.</value>
+  </data>
+  <data name="ScheduleHint" xml:space="preserve">
+    <value>To receive these reports by email, schedule them on your profile's Reporting page.</value>
+  </data>
+  <data name="ScheduleNameLaborHours" xml:space="preserve">
+    <value>Labor hours (Workforce Pro)</value>
+  </data>
+  <data name="ScheduleNameWorkingTime" xml:space="preserve">
+    <value>Working time average (Workforce Pro)</value>
+  </data>
+  <data name="ScheduleUnavailable" xml:space="preserve">
+    <value>The labor reports cannot be scheduled: Workforce Pro is not licensed, timecards are off, or you may neither manage pay setup nor approve timecards. Choose another report, or go back and deactivate this schedule.</value>
+  </data>
+  <data name="RangeFormat" xml:space="preserve">
+    <value>{0} to {1}</value>
+  </data>
+</root>

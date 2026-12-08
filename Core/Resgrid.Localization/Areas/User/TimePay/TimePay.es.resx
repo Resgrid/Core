@@ -1065,6 +1065,33 @@
     <value>Separado por barra vertical (|)</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="FormatXlsx" xml:space="preserve">
+    <value>Hoja de cálculo (.xlsx)</value>
+  </data>
+  <data name="EgressTitle" xml:space="preserve">
+    <value>Enviar archivos fuera de Resgrid</value>
+  </data>
+  <data name="EgressHelp" xml:space="preserve">
+    <value>Descargar un archivo de nómina desde la página de exportación no requiere nada más. Un paso de flujo de trabajo en el disparador Nómina exportada también puede enviar el archivo por correo o subirlo a un destino que elija su departamento; solo envía archivos después de que alguien con el permiso Exportar nómina lo confirme para este perfil. Cambiar el formato, las columnas o los importes anula la confirmación.</value>
+  </data>
+  <data name="EgressAcknowledgedOn" xml:space="preserve">
+    <value>Confirmado el {0}: los pasos de flujo de trabajo pueden enviar los archivos de este perfil.</value>
+  </data>
+  <data name="EgressNotAcknowledged" xml:space="preserve">
+    <value>Sin confirmar: los pasos de flujo de trabajo no envían los archivos de este perfil.</value>
+  </data>
+  <data name="EgressAcknowledge" xml:space="preserve">
+    <value>Confirmar el envío de archivos</value>
+  </data>
+  <data name="EgressWithdraw" xml:space="preserve">
+    <value>Retirar la confirmación</value>
+  </data>
+  <data name="EgressAcknowledged" xml:space="preserve">
+    <value>Los pasos de flujo de trabajo ya pueden enviar los archivos de este perfil.</value>
+  </data>
+  <data name="EgressWithdrawn" xml:space="preserve">
+    <value>Los pasos de flujo de trabajo ya no envían los archivos de este perfil.</value>
+  </data>
   <data name="FormatSemicolon" xml:space="preserve">
     <value>Separado por punto y coma</value>
     <comment>machine-translated</comment>
@@ -2184,5 +2211,146 @@
   <data name="PresetLegalNotice" xml:space="preserve">
     <value>Esto no es asesoramiento jurídico. Los preajustes (US FLSA semana de 40 horas y 7(k), EMS privado, jornada de la UE y del Reino Unido) son puntos de partida sugeridos de normas publicadas. Los umbrales de horas extra, los periodos de trabajo y los límites de promedio varían según la jurisdicción y el convenio, y cambian con el tiempo. Confirme cada cifra con la legislación de su jurisdicción, sus convenios laborales y su asesoría jurídica o de nóminas antes de pagar con un conjunto de reglas.</value>
     <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorApproverHasLines" xml:space="preserve">
+    <value>Agregó o cambió líneas en esta hoja de horas, así que otra persona aprobadora debe aprobarla.</value>
+  </data>
+  <data name="ApproverHasLinesNote" xml:space="preserve">
+    <value>Agregó o cambió líneas en esta hoja. La aprueba otra persona aprobadora.</value>
+  </data>
+  <data name="ErrorLocationRequired" xml:space="preserve">
+    <value>Su departamento solo acepta fichajes en una estación. Permita la ubicación en este dispositivo y vuelva a intentarlo, o introduzca un código de estación.</value>
+  </data>
+  <data name="ErrorOutsideGeofence" xml:space="preserve">
+    <value>Este fichaje está fuera de todas las estaciones que comprueba su departamento. Fiche en una estación o introduzca un código de estación.</value>
+  </data>
+  <data name="ErrorKioskCodeInvalid" xml:space="preserve">
+    <value>Ese código de estación no está vigente. Introduzca el código que muestra ahora la pantalla de la estación.</value>
+  </data>
+  <data name="ErrorKioskNotFound" xml:space="preserve">
+    <value>No se encontró ese quiosco de estación.</value>
+  </data>
+  <data name="ErrorPaySourcesUnavailable" xml:space="preserve">
+    <value>No se pudieron leer los registros de turnos en este momento, así que la hoja de horas no se reconstruyó. Vuelva a intentarlo en unos minutos.</value>
+  </data>
+  <data name="Finding_recall_callback" xml:space="preserve">
+    <value>Respondió a un llamado que acudía: confirme las horas de retén trabajadas.</value>
+  </data>
+  <data name="Finding_nominal_fee_ceiling" xml:space="preserve">
+    <value>El pago por llamada y los estipendios de este periodo superan la proporción de tarifa nominal del departamento. Confírmelo con su propio asesor.</value>
+  </data>
+  <data name="Finding_status_guard" xml:space="preserve">
+    <value>Pago de tipo voluntario (por llamada o estipendio) en un día con horas pagadas. Confirme que el trabajo voluntario no es el mismo servicio.</value>
+  </data>
+  <data name="Finding_outside_geofence" xml:space="preserve">
+    <value>Fichó fuera de todas las estaciones que comprueba el departamento.</value>
+  </data>
+  <data name="Finding_balance_short" xml:space="preserve">
+    <value>El permiso en esta hoja supera el saldo de permisos.</value>
+  </data>
+  <data name="RuleKindPerCallPay" xml:space="preserve">
+    <value>Pago por llamada</value>
+  </data>
+  <data name="RuleKindNominalFeeCeiling" xml:space="preserve">
+    <value>Tope de tarifa nominal (voluntarios)</value>
+  </data>
+  <data name="RuleKindStatusGuard" xml:space="preserve">
+    <value>Control de condición (personal pagado como voluntario)</value>
+  </data>
+  <data name="GeofenceMode" xml:space="preserve">
+    <value>Comprobación de ubicación del fichaje</value>
+  </data>
+  <data name="GeofenceModeOff" xml:space="preserve">
+    <value>Desactivado</value>
+  </data>
+  <data name="GeofenceModeRecord" xml:space="preserve">
+    <value>Registrar y marcar fichajes fuera de una estación</value>
+  </data>
+  <data name="GeofenceModeRequire" xml:space="preserve">
+    <value>Aceptar fichajes solo en una estación</value>
+  </data>
+  <data name="GeofenceRadiusMeters" xml:space="preserve">
+    <value>Radio de la estación (metros)</value>
+  </data>
+  <data name="GeofenceHelp" xml:space="preserve">
+    <value>Compara la posición de cada fichaje con las ubicaciones de las estaciones del departamento. La precisión que informa el dispositivo amplía el radio. Un código de estación de una pantalla de quiosco cuenta como fichaje en esa estación.</value>
+  </data>
+  <data name="PunchPlaceNoLocation" xml:space="preserve">
+    <value>Sin ubicación</value>
+  </data>
+  <data name="PunchPlaceInside" xml:space="preserve">
+    <value>En una estación</value>
+  </data>
+  <data name="PunchPlaceOutside" xml:space="preserve">
+    <value>Fuera de las estaciones</value>
+  </data>
+  <data name="PunchPlaceNoStation" xml:space="preserve">
+    <value>Sin comprobar</value>
+  </data>
+  <data name="PunchPlaceKiosk" xml:space="preserve">
+    <value>Quiosco de estación</value>
+  </data>
+  <data name="LastPunchOutsideGeofence" xml:space="preserve">
+    <value>Su último fichaje fue fuera de todas las estaciones. Quien aprueba lo ve en su hoja de horas.</value>
+  </data>
+  <data name="StationCode" xml:space="preserve">
+    <value>Código de estación</value>
+  </data>
+  <data name="StationCodeHelp" xml:space="preserve">
+    <value>Opcional: el código de la pantalla de un quiosco de estación.</value>
+  </data>
+  <data name="GeofenceRecordHint" xml:space="preserve">
+    <value>Su departamento registra dónde se ficha. Su navegador le pide la ubicación.</value>
+  </data>
+  <data name="GeofenceRequireHint" xml:space="preserve">
+    <value>Su departamento solo acepta fichajes en una estación. Su navegador le pide la ubicación, o introduzca un código de estación.</value>
+  </data>
+  <data name="StationKiosks" xml:space="preserve">
+    <value>Quioscos de estación</value>
+  </data>
+  <data name="StationKiosk" xml:space="preserve">
+    <value>Quiosco de estación</value>
+  </data>
+  <data name="StationKiosksHelp" xml:space="preserve">
+    <value>Abra una pantalla de quiosco en un dispositivo de la estación. Los miembros introducen o escanean su código en su propio teléfono para fichar en esa estación. El código cambia cada 30 segundos.</value>
+  </data>
+  <data name="NoKiosks" xml:space="preserve">
+    <value>Aún no hay quioscos de estación.</value>
+  </data>
+  <data name="OpenKioskScreen" xml:space="preserve">
+    <value>Abrir pantalla</value>
+  </data>
+  <data name="AddKiosk" xml:space="preserve">
+    <value>Agregar un quiosco</value>
+  </data>
+  <data name="Station" xml:space="preserve">
+    <value>Estación</value>
+  </data>
+  <data name="NoStation" xml:space="preserve">
+    <value>Sin estación</value>
+  </data>
+  <data name="Archive" xml:space="preserve">
+    <value>Archivar</value>
+  </data>
+  <data name="KioskSaved" xml:space="preserve">
+    <value>Quiosco guardado.</value>
+  </data>
+  <data name="KioskScreenHelp" xml:space="preserve">
+    <value>Para fichar aquí, introduzca este código en el reloj de su teléfono o escanéelo.</value>
+  </data>
+  <data name="KioskCodeChangesIn" xml:space="preserve">
+    <value>El código cambia en {0} segundos.</value>
+  </data>
+  <data name="KioskQrAlt" xml:space="preserve">
+    <value>Escanee para abrir su reloj con el código de esta estación</value>
+  </data>
+  <data name="ErrorApprovalChainDecides" xml:space="preserve">
+    <value>La cadena de aprobación de hojas de horas de su departamento decide esta hoja. Ábrala en la página Aprobaciones o devuélvala al miembro.</value>
+  </data>
+  <data name="ApprovalChainNote" xml:space="preserve">
+    <value>La cadena de aprobación de su departamento decide esta hoja.</value>
+  </data>
+  <data name="OpenApproval" xml:space="preserve">
+    <value>Abrir la aprobación</value>
   </data>
 </root>

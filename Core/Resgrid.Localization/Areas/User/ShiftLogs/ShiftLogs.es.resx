@@ -136,4 +136,9 @@
   <data name="OtherLogsHelp" xml:space="preserve"><value>Registros de su grupo cuya programación de registro ha cambiado desde que se abrieron.</value></data>
   <data name="ErrorSummaryWithheld" xml:space="preserve"><value>El resumen del relevo no está disponible para usted, por lo que no puede reemplazarse aquí. Desbloquéelo primero en la página de Records del registro.</value></data>
   <data name="ErrorTooManyAnchors" xml:space="preserve"><value>Este departamento tiene el máximo de programaciones de registro permitido. Edite una inactiva y vuelva a activarla en su lugar.</value></data>
+  <data name="Kind3" xml:space="preserve"><value>Cada guardia de una dotación</value></data>
+  <data name="CrewAnchorHelp" xml:space="preserve"><value>Para cada dotación: un registro por guardia, en los turnos a los que esté vinculada su rotación. El relevo pasa a la dotación que entra a continuación en el grupo.</value></data>
+  <data name="ErrorCrewNotFound" xml:space="preserve"><value>Esa dotación no está vinculada a ningún turno.</value></data>
+  <data name="SourceFireWatches" xml:space="preserve"><value>Vigilancias contra incendios</value></data>
+  <data name="SourceImpairments" xml:space="preserve"><value>Fuera de servicio</value></data>
 </root>

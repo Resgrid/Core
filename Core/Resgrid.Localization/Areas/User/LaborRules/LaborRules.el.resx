@@ -210,6 +210,18 @@
     <value>Βάρδια {0} ωρών χρειάζεται διάλειμμα μετά από {1} ώρες.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Kind.OverlappingShift" xml:space="preserve">
+    <value>Επικαλυπτόμενη βάρδια</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.OverlappingShift" xml:space="preserve">
+    <value>Επικαλύπτεται με {0} για {1} ώρες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.OverlappingShiftUnnamed" xml:space="preserve">
+    <value>Επικαλύπτεται με άλλη βάρδια για {0} ώρες.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="Explain.RollingAverageHours" xml:space="preserve">
     <value>Η εργασία είναι κατά μέσο όρο {0} ώρες την εβδομάδα στην περίοδο αναφοράς· το όριο είναι {1} ώρες.</value>
     <comment>machine-translated</comment>

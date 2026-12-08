@@ -118,10 +118,6 @@
     <value>Con "Solo i turni selezionati sotto", anche le pagine Nuovo turno e Modifica turno mostrano una casella per questo.</value>
     <comment>machine-translated</comment>
   </data>
-  <data name="StaticShiftsNote" xml:space="preserve">
-    <value>I turni statici (Workshifts) non sono ancora supportati. Sono inclusi solo i turni con giorni pianificati.</value>
-    <comment>machine-translated</comment>
-  </data>
   <data name="ChooseShifts" xml:space="preserve">
     <value>Selezioni almeno un turno oppure scelga "Tutti i turni".</value>
     <comment>machine-translated</comment>
@@ -432,6 +428,14 @@
   </data>
   <data name="ChangedSinceLoaded" xml:space="preserve">
     <value>L'automazione della disponibilità è stata modificata da un'altra persona dopo l'apertura di questa pagina, quindi non è stato salvato nulla. Ricarichi la pagina per vedere le impostazioni attuali, poi ripeta le modifiche.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncludeStaticShiftsLabel" xml:space="preserve">
+    <value>Includi gli equipaggi dei turni fissi (di unità)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncludeStaticShiftsHelp" xml:space="preserve">
+    <value>I membri dell'equipaggio di un turno fisso (Workshift) ricevono le stesse modifiche di inizio e fine dei giorni di turno. Copre tutti i turni fissi; la scelta dei turni sopra vale solo per i turni pianificati.</value>
     <comment>machine-translated</comment>
   </data>
 </root>

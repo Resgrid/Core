@@ -37,5 +37,9 @@ namespace Resgrid.Web.Areas.User.Models
 		public bool Active { get; set; }
 		/// <summary>Link target (e.g. _blank for a printable report). Ignored for POST navigation.</summary>
 		public string Target { get; set; }
+		/// <summary>An optional count shown as a badge after the label (e.g. pending approvals); null shows none.</summary>
+		public int? Count { get; set; }
+		/// <summary>The count read out by screen readers (e.g. "3 waiting"); the badge itself is hidden from them.</summary>
+		public string CountLabel { get; set; }
 	}
 }

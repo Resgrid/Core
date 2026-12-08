@@ -341,7 +341,7 @@ namespace Resgrid.Tests.Services
 		[Test]
 		public async Task Assigning_brings_back_a_person_who_was_removed_for_the_day()
 		{
-			var removed = new ShiftSignup { ShiftSignupId = 7, ShiftId = ShiftId, UserId = "alice", ShiftDay = _day.Day, DepartmentGroupId = CrisisTeam, Denied = true };
+			var removed = new ShiftSignup { ShiftSignupId = 7, ShiftId = ShiftId, UserId = "alice", ShiftDay = _day.Day, DepartmentGroupId = PeerTeam, Denied = true };
 			_signups.Add(removed);
 
 			var result = await _service.AssignUserToShiftDayAsync(ShiftDayId, "alice", PeerTeam, "supervisor");
@@ -351,6 +351,24 @@ namespace Resgrid.Tests.Services
 			result.Item.Denied.Should().BeFalse();
 			result.Item.DepartmentGroupId.Should().Be(PeerTeam);
 			result.Item.AssignedByUserId.Should().Be("supervisor");
+		}
+
+		[Test]
+		public async Task Assigning_in_another_group_leaves_that_groups_removal_in_place()
+		{
+			// SM2: a removal in one group is never reused for another group (a day-only move of a standing member keeps the removal that
+			// takes them out of their standing group, and adds a new row in the other group).
+			var removed = new ShiftSignup { ShiftSignupId = 7, ShiftId = ShiftId, UserId = "alice", ShiftDay = _day.Day, DepartmentGroupId = CrisisTeam, Denied = true,
+				Kind = (int)ShiftSignupKinds.Removal };
+			_signups.Add(removed);
+
+			var result = await _service.AssignUserToShiftDayAsync(ShiftDayId, "alice", PeerTeam, "supervisor");
+
+			result.Success.Should().BeTrue();
+			result.Item.ShiftSignupId.Should().NotBe(7);
+			result.Item.DepartmentGroupId.Should().Be(PeerTeam);
+			removed.Denied.Should().BeTrue();
+			removed.DepartmentGroupId.Should().Be(CrisisTeam);
 		}
 
 		[Test]

@@ -98,7 +98,10 @@ namespace Resgrid.Tests.Repositories
 			return new TimeOffRequestFilesRepository(p.Connections, p.Configuration, p.UnitOfWork, p.Queries);
 		}
 
-		private IMigration[] Migrations() => IsPostgres ? new IMigration[] { new M0442_AddTimeOffPg() } : new IMigration[] { new M0442_AddTimeOff() };
+		// M0459 (SM3 leftovers) adds TimeOffRequests.Source, which the request entity writes.
+		private IMigration[] Migrations() => IsPostgres
+			? new IMigration[] { new M0442_AddTimeOffPg(), new M0459_AddSeatOverridesAndReliefTimeOffPg() }
+			: new IMigration[] { new M0442_AddTimeOff(), new M0459_AddSeatOverridesAndReliefTimeOff() };
 
 		[OneTimeSetUp]
 		public async Task Create_isolated_database()
@@ -258,6 +261,32 @@ namespace Resgrid.Tests.Repositories
 			(await repository.ClearEscalatedAsync(DepartmentId, pending.TimeOffRequestId, Now.AddMinutes(1))).Should().BeFalse("another pass's stamp is not taken back");
 			(await repository.ClearEscalatedAsync(DepartmentId, pending.TimeOffRequestId, Now)).Should().BeTrue();
 			(await repository.GetForDepartmentAsync(DepartmentId, pending.TimeOffRequestId)).EscalatedOn.Should().BeNull();
+		}
+
+		[Test]
+		public async Task A_request_keeps_its_source_and_a_member_request_defaults_to_member()
+		{
+			var member = await RequestAsync((int)TimeOffRequestStates.Pending);
+			var relief = await Requests().InsertAsync(new TimeOffRequest
+			{
+				DepartmentId = DepartmentId, UserId = "member-1", TimeOffTypeId = 1, StartsOnUtc = Now.AddDays(5), EndsOnUtc = Now.AddDays(6), Hours = 24m, ShiftDays = 1,
+				State = (int)TimeOffRequestStates.Approved, Source = (int)TimeOffRequestSources.Relief, ApprovalMode = (int)TimeOffApprovalModes.Supervisors,
+				SubmittedOn = Now, SubmittedByUserId = "admin", DecidedOn = Now, DecidedByUserId = "admin", UpdatedOn = Now
+			}, CancellationToken.None);
+
+			(await Requests().GetForDepartmentAsync(DepartmentId, member.TimeOffRequestId)).Source.Should().Be((int)TimeOffRequestSources.Member);
+			var read = await Requests().GetForDepartmentAsync(DepartmentId, relief.TimeOffRequestId);
+			read.Source.Should().Be((int)TimeOffRequestSources.Relief);
+			read.IsRelief.Should().BeTrue();
+
+			// A row written without the column (an older writer) reads as a member request.
+			await using var database = Connect(_connection);
+			var id = await database.ExecuteScalarAsync<int>(
+				$"INSERT INTO {Table("TimeOffRequests")} ({Table("DepartmentId")}, {Table("UserId")}, {Table("TimeOffTypeId")}, {Table("StartsOnUtc")}, {Table("EndsOnUtc")}, " +
+				$"{Table("IsPartial")}, {Table("Hours")}, {Table("ShiftDays")}, {Table("State")}, {Table("ApprovalMode")}, {Table("SubmittedOn")}, {Table("SubmittedByUserId")}, " +
+				$"{Table("UpdatedOn")}, {Table("HasDocument")}) VALUES (@DepartmentId, 'member-2', 1, @Now, @Now, @No, 0, 0, 0, 0, @Now, 'member-2', @Now, @No)" +
+				(IsPostgres ? $" RETURNING {Table("TimeOffRequestId")}" : "; SELECT CAST(SCOPE_IDENTITY() AS int)"), new { DepartmentId, Now, No = false });
+			(await Requests().GetForDepartmentAsync(DepartmentId, id)).Source.Should().Be((int)TimeOffRequestSources.Member);
 		}
 
 		private async Task FileAsync(int timeOffRequestId, string content)

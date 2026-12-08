@@ -72,4 +72,30 @@
             <a asp-action="Setup" class="btn btn-link">@L["Cancel"]</a>
         </form>
     </div></div>
+    @if (!Model.IsNew)
+    {
+        var shell = ViewData["TimePayShell"] as TimePayShellView ?? new TimePayShellView();
+        @* Egress acknowledgement (shifts plan §12.5): download needs none; a workflow step that sends the file somewhere does. *@
+        <div class="ibox" id="ep-egress"><div class="ibox-content">
+            <h4>@L["EgressTitle"]</h4>
+            <p class="small">@L["EgressHelp"]</p>
+            @if (item.EgressAcknowledgedOn.HasValue)
+            {
+                <p class="text-success small" id="ep-egress-state">@string.Format(System.Globalization.CultureInfo.CurrentCulture, L["EgressAcknowledgedOn"].Value, item.EgressAcknowledgedOn.Value.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture))</p>
+            }
+            else
+            {
+                <p class="text-muted small" id="ep-egress-state">@L["EgressNotAcknowledged"]</p>
+            }
+            @if (shell.Access.CanExportPayroll && shell.Access.Writable && !item.IsArchived)
+            {
+                <form asp-action="ExportEgress" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@item.Id" /><input type="hidden" name="revision" value="@item.Revision" />
+                    <input type="hidden" name="acknowledged" value="@(item.EgressAcknowledgedOn.HasValue ? "false" : "true")" />
+                    <button type="submit" class="btn btn-default btn-sm" id="ep-egress-toggle">@(item.EgressAcknowledgedOn.HasValue ? L["EgressWithdraw"] : L["EgressAcknowledge"])</button>
+                </form>
+            }
+        </div></div>
+    }
 </div>

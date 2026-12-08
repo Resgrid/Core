@@ -72,8 +72,9 @@ namespace Resgrid.Tests.Repositories
 			var flag = IsPostgres ? "boolean" : "bit";
 			var timestamp = IsPostgres ? "timestamp" : "datetime2";
 			await setup.ExecuteAsync($"CREATE TABLE {Table("Shifts")} ({Table("ShiftId")} int PRIMARY KEY, {Table("RequireApproval")} {flag} NULL)");
+			// EffectiveFrom / EffectiveTo: M0455 (SM2 VS9) effective-dated standing roster, department-local dates.
 			await setup.ExecuteAsync($"CREATE TABLE {Table("ShiftPersons")} ({Table("ShiftPersonId")} int PRIMARY KEY, {Table("ShiftId")} int NOT NULL, " +
-				$"{Table("UserId")} {text} NOT NULL, {Table("GroupId")} int NULL)");
+				$"{Table("UserId")} {text} NOT NULL, {Table("GroupId")} int NULL, {Table("EffectiveFrom")} date NULL, {Table("EffectiveTo")} date NULL)");
 			await setup.ExecuteAsync($"CREATE TABLE {Table("ShiftSignups")} ({Table("ShiftSignupId")} int PRIMARY KEY, {Table("ShiftId")} int NOT NULL, " +
 				$"{Table("UserId")} {text} NOT NULL, {Table("SignupTimestamp")} {timestamp} NOT NULL, {Table("ShiftDay")} {timestamp} NOT NULL, " +
 				$"{Table("Denied")} {flag} NOT NULL, {Table("DepartmentGroupId")} int NULL, {Table("ApprovalPending")} {flag} NOT NULL, " +

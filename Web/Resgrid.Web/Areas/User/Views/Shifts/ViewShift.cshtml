@@ -57,6 +57,9 @@
 
 <div class="wrapper wrapper-content">
 	<partial name="_ShiftsMessage" />
+	<div class="alert alert-info" role="status" hidden data-shift-roster-changed>
+		@localizer["RosterChangedNotice"] <a class="alert-link" href="@(Context.Request.Path + Context.Request.QueryString)">@localizer["RosterChangedReload"]</a>
+	</div>
 	<div class="row animated fadeInRight">
 		<div class="col-md-4">
 			<div class="widget style1 navy-bg">
@@ -147,53 +150,7 @@
 				</div>
 			</div>
 
-			<div class="ibox float-e-margins">
-				<div class="ibox-title">
-					<h5>@localizer["YourStatusHeader"]</h5>
-				</div>
-				<div class="ibox-content">
-					@if (Model.MyStatus == ShiftDayUserStatus.OnDuty)
-					{
-						<p><span class="label label-success">@localizer["MyStatusOnDuty"]</span></p>
-					}
-					else if (Model.MyStatus == ShiftDayUserStatus.OnLeave)
-					{
-						<p><span class="label label-warning">@localizer["MyStatusOnLeave"]</span></p>
-					}
-					else if (Model.MyStatus == ShiftDayUserStatus.Pending)
-					{
-						<p><span class="label label-warning">@localizer["MyStatusPending"]</span></p>
-					}
-					else if (Model.MyStatus == ShiftDayUserStatus.Removed)
-					{
-						<p><span class="label label-danger">@localizer["MyStatusRemoved"]</span></p>
-						@if (!String.IsNullOrWhiteSpace(Model.MyReviewNote))
-						{
-							<p><strong>@localizer["ReviewNoteLabel"]:</strong> @Model.MyReviewNote</p>
-						}
-					}
-					else
-					{
-						<p class="text-muted">@localizer["MyStatusNone"]</p>
-					}
-
-					@foreach (var group in Model.Groups.Where(x => x.CanSignup))
-					{
-						<form method="post" asp-controller="Shifts" asp-action="ShiftDaySignup" asp-route-area="User" class="m-b-xs">
-							<input type="hidden" name="shiftDayId" value="@Model.ShiftDayId" />
-							<input type="hidden" name="groupId" value="@group.DepartmentGroupId" />
-							<button type="submit" class="btn btn-success btn-block">@localizer["SignupForShiftWith"] @group.Name</button>
-						</form>
-					}
-					@if (Model.CanSignupWithoutGroup)
-					{
-						<form method="post" asp-controller="Shifts" asp-action="ShiftDaySignup" asp-route-area="User" class="m-b-xs">
-							<input type="hidden" name="shiftDayId" value="@Model.ShiftDayId" />
-							<button type="submit" class="btn btn-success btn-block">@localizer["SignupForShift"]</button>
-						</form>
-					}
-				</div>
-			</div>
+			<partial name="_ShiftDayYourStatus" model="Model" />
 		</div>
 
 		<div class="col-md-8">
@@ -299,96 +256,25 @@
 				</div>
 			}
 
-			@if (Model.Trades.Any())
-			{
-				<div class="ibox float-e-margins">
-					<div class="ibox-title">
-						<h5>@localizer["TradesSectionHeader"]</h5>
-					</div>
-					<div class="ibox-content">
-						<div class="table-responsive">
-							<table class="table table-striped">
-								<thead>
-									<tr>
-										<th>@localizer["TradeColumn"]</th>
-										<th>@localizer["GroupColumn"]</th>
-										<th>@localizer["StatusColumn"]</th>
-										<th></th>
-									</tr>
-								</thead>
-								<tbody>
-									@foreach (var trade in Model.Trades)
-									{
-										<tr>
-											<td>
-												@trade.FromName
-												@if (!String.IsNullOrWhiteSpace(trade.ToName))
-												{
-													<i class="fa fa-long-arrow-right"></i> @trade.ToName
-												}
-												@if (trade.SwapBackDay.HasValue)
-												{
-													<br /><small class="text-muted">@String.Format(localizer["SwapBackFormat"].Value, trade.SwapBackDay.Value.ToShortDateString())</small>
-												}
-												@if (!String.IsNullOrWhiteSpace(trade.Note))
-												{
-													<br /><small class="text-muted">@trade.Note</small>
-												}
-											</td>
-											<td>@trade.GroupName</td>
-											<td>
-												@switch (trade.Status)
-												{
-													case ShiftTradeStatus.Complete:
-														<span class="label label-success">@localizer["TradeStatusComplete"]</span>
-														break;
-													case ShiftTradeStatus.PendingApproval:
-														<span class="label label-warning">@localizer["TradeStatusPendingApproval"]</span>
-														break;
-													case ShiftTradeStatus.Denied:
-														<span class="label label-danger">@localizer["TradeStatusDenied"]</span>
-														break;
-													default:
-														<span class="label label-default">@localizer["TradeStatusOpen"]</span>
-														break;
-												}
-												@if (!String.IsNullOrWhiteSpace(trade.ReviewNote))
-												{
-													<br /><small class="text-muted">@trade.ReviewNote</small>
-												}
-											</td>
-											<td>
-												@if (trade.CanReview)
-												{
-													<form method="post" asp-controller="Shifts" asp-action="ReviewTrade" asp-route-area="User" class="form-inline">
-														<input type="hidden" name="shiftSignupTradeId" value="@trade.ShiftSignupTradeId" />
-														<input type="hidden" name="shiftDayId" value="@Model.ShiftDayId" />
-														<input type="text" name="note" class="form-control input-sm" maxlength="500" placeholder="@localizer["OptionalNotePlaceholder"]" />
-														<button type="submit" name="approve" value="true" class="btn btn-xs btn-primary">@localizer["ApproveButton"]</button>
-														<button type="submit" name="approve" value="false" class="btn btn-xs btn-danger">@localizer["DenyButton"]</button>
-													</form>
-												}
-											</td>
-										</tr>
-									}
-								</tbody>
-							</table>
-						</div>
-					</div>
-				</div>
-			}
+			<partial name="_ShiftDayTrades" model="Model" />
 		</div>
 	</div>
 </div>
 
 @section Scripts
 {
+	<script src="~/js/app/common/signalr/resgrid.common.signalr.js" asp-append-version="true"></script>
+	<script src="~/js/app/internal/shifts/resgrid.shifts.realtime.js" asp-append-version="true"></script>
 	<script>
 		$(document).ready(function () {
 			if ($.fn.select2) {
 				$('#addPersonUserId').select2();
 				$('#addDispatcherUserId').select2();
 			}
+
+			// Shifts SM1 realtime: someone else changed this day (or the whole shift); say so instead of reloading under the reader.
+			resgrid.shifts.realtime.onRosterUpdated(function () { resgrid.shifts.realtime.showChangedNotice(); },
+				{ shiftId: @Model.ShiftId, shiftDayId: @Model.ShiftDayId });
 		});
 	</script>
 }

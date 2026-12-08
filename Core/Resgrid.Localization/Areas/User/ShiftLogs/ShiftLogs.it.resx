@@ -136,4 +136,9 @@
   <data name="OtherLogsHelp" xml:space="preserve"><value>Registri del tuo gruppo la cui pianificazione è cambiata dopo l'apertura.</value></data>
   <data name="ErrorSummaryWithheld" xml:space="preserve"><value>Il riepilogo della consegna non è visibile per te, quindi non può essere sostituito qui. Sbloccalo prima nella pagina Records del record.</value></data>
   <data name="ErrorTooManyAnchors" xml:space="preserve"><value>Questo dipartimento ha il numero massimo di pianificazioni consentito. Modifica invece una pianificazione inattiva e riattivala.</value></data>
+  <data name="Kind3" xml:space="preserve"><value>Ogni turno di una squadra</value></data>
+  <data name="CrewAnchorHelp" xml:space="preserve"><value>Per ogni squadra: un registro per turno, sui turni a cui è legata la rotazione della squadra. Il passaggio di consegne va alla squadra che entra subito dopo nel gruppo.</value></data>
+  <data name="ErrorCrewNotFound" xml:space="preserve"><value>Questa squadra non è legata ad alcun turno.</value></data>
+  <data name="SourceFireWatches" xml:space="preserve"><value>Sorveglianze antincendio</value></data>
+  <data name="SourceImpairments" xml:space="preserve"><value>Messe fuori servizio</value></data>
 </root>

@@ -18,6 +18,9 @@ namespace Resgrid.Model
 		Protocols = 4,
 
 		/// <summary>Training T5: the side's course sets a linked department may subscribe to, and LMS sponsorship over the link.</summary>
-		Training = 5
+		Training = 5,
+
+		/// <summary>Shifts SM2 VS7 (M0456): the side's shift roster (names, groups, open positions; never contact data), read-only.</summary>
+		Roster = 6
 	}
 }

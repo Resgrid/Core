@@ -782,4 +782,7 @@
     <value>Wnioski urlopowe</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="KindTimecardApproval" xml:space="preserve">
+    <value>Karty czasu pracy</value>
+  </data>
 </root>

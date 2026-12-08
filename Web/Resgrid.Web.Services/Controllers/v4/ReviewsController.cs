@@ -166,6 +166,16 @@ namespace Resgrid.Web.Services.Controllers.v4
 		public async Task<ActionResult<ReviewsApiResult<ChecklistReviewPolicy>>> GetPolicy([FromQuery] string definitionId) =>
 			Reply(await _reviews.GetPolicyAsync(Actor, RequiredId(definitionId)));
 
+		/// <summary>The SM3 crew labels a CrewLead reviewer (ReviewerKind 4) can name now, besides "*" for whichever crew is on duty; empty while
+		/// the rotations bind none.</summary>
+		[HttpGet("GetCrews")]
+		[ProducesResponseType(StatusCodes.Status200OK)]
+		public async Task<ActionResult<ReviewsApiResult<List<string>>>> GetCrews()
+		{
+			var crews = await _reviews.GetCrewLabelsAsync(Actor) ?? new List<string>();
+			return Reply(crews, crews.Count);
+		}
+
 		/// <summary>Save a checklist's review policy (Manage Checklists and a Workforce Pro seat); it applies to runs submitted afterwards.</summary>
 		[HttpPost("SavePolicy")]
 		[ProducesResponseType(StatusCodes.Status200OK)]

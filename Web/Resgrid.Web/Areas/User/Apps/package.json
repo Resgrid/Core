@@ -5,7 +5,8 @@
     "start": "vite build --watch --mode development",
     "dev": "vite build --watch --mode development",
     "build": "vite build",
-    "watch": "vite build --watch --mode development"
+    "watch": "vite build --watch --mode development",
+    "test:board": "node --test --experimental-strip-types \"tests/board/*.test.ts\""
   },
   "private": true,
   "dependencies": {

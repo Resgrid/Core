@@ -1245,4 +1245,12 @@
     <value>Ihre Abteilung erlaubt jedem Mitglied, Eintragungsschichten zu erstellen. Zugewiesene Schichten sowie das Genehmigen oder Besetzen von Schichten erfordern einen Schichtverantwortlichen.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="RosterChangedNotice" xml:space="preserve">
+    <value>Der Dienstplan für diesen Tag hat sich seit dem Laden der Seite geändert.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterChangedReload" xml:space="preserve">
+    <value>Neu laden</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

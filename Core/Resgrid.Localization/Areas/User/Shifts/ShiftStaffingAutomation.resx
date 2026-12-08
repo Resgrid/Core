@@ -103,9 +103,6 @@
   <data name="ShiftsHelp" xml:space="preserve">
     <value>With "Only the shifts ticked below", the New Shift and Edit Shift pages also show a checkbox for this.</value>
   </data>
-  <data name="StaticShiftsNote" xml:space="preserve">
-    <value>Static shifts (Workshifts) are not covered yet. Only shifts with scheduled days are.</value>
-  </data>
   <data name="ChooseShifts" xml:space="preserve">
     <value>Tick at least one shift, or choose "Every shift".</value>
   </data>
@@ -339,5 +336,11 @@
   </data>
   <data name="ChangedSinceLoaded" xml:space="preserve">
     <value>Staffing Automation was changed by someone else after this page was opened, so nothing was saved. Reload the page to see the current settings, then make your changes again.</value>
+  </data>
+  <data name="IncludeStaticShiftsLabel" xml:space="preserve">
+    <value>Include static (unit) shift crews</value>
+  </data>
+  <data name="IncludeStaticShiftsHelp" xml:space="preserve">
+    <value>Members of a static shift (Workshift) crew get the same start and end changes as shift days. This covers every static shift; the shift choice above applies to scheduled shifts only.</value>
   </data>
 </root>

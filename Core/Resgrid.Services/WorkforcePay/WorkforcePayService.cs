@@ -54,17 +54,23 @@ namespace Resgrid.Services
 		private readonly IEmployeeCompensationProfileRepository _profileRows;
 		private readonly IDomainEventOutboxService _outbox;
 		private readonly TimeProvider _clock;
+		/// <summary>SM4/SM5 and call facts the timecard builder reads (segment adjustments, filled vacancies, recalls, call activity, station points).</summary>
+		private readonly IWorkforcePaySources _sources;
+		/// <summary>The generic approval-chain engine, lazily (it resolves approval sources, one of which is the timecard source).</summary>
+		private readonly Lazy<IApprovalChainService> _approvals;
 
 		public WorkforcePayService(IWorkforceRowRepository rows, IWorkforceProAccessService workforcePro, IFeatureToggleService flags, IPermissionsService permissions,
 			IDepartmentsService departments, IDepartmentGroupsService groups, IPersonnelRolesService roles, IUserProfileService profiles, IShiftStaffingService staffing,
 			ICompensationCostService compensation, IUnitOfWork uow, IAuditLogsRepository audit, IEventAggregator events, Lazy<IProtectedReadService> read,
 			Lazy<IProtectedWriteService> write, Lazy<ITimeOffService> timeOff, Lazy<IWorkforceService> workforce, Lazy<IBusinessOperationsAccessService> businessOps,
-			IEmployeeCompensationProfileRepository profileRows, IDomainEventOutboxService outbox, TimeProvider clock = null)
+			IEmployeeCompensationProfileRepository profileRows, IDomainEventOutboxService outbox, TimeProvider clock = null,
+			IWorkforcePaySources sources = null, Lazy<IApprovalChainService> approvals = null)
 		{
 			_rows = rows; _workforcePro = workforcePro; _flags = flags; _permissions = permissions; _departments = departments; _groups = groups; _roles = roles;
 			_profiles = profiles; _staffing = staffing; _compensation = compensation; _uow = uow; _audit = audit; _events = events; _read = read; _write = write;
 			_timeOff = timeOff; _workforce = workforce; _businessOps = businessOps; _profileRows = profileRows; _outbox = outbox;
 			_clock = clock ?? TimeProvider.System;
+			_sources = sources; _approvals = approvals;
 		}
 
 		private DateTime Now => _clock.GetUtcNow().UtcDateTime;
@@ -327,15 +333,16 @@ namespace Resgrid.Services
 			return withheld;
 		}
 
-		/// <summary>Workload decrypt (purpose workforce-costing) for engines and the payroll file: false when any slot stayed sealed.</summary>
-		private async Task<bool> RevealForWorkloadAsync<T>(int departmentId, IReadOnlyList<T> rows, CancellationToken cancellationToken = default) where T : WorkforceRow
+		/// <summary>Workload decrypt for engines (purpose workforce-costing) and payroll exports (<paramref name="purpose"/> payroll-export): false
+		/// when any slot stayed sealed.</summary>
+		private async Task<bool> RevealForWorkloadAsync<T>(int departmentId, IReadOnlyList<T> rows, CancellationToken cancellationToken = default, string purpose = null) where T : WorkforceRow
 		{
 			var fields = WorkforcePayTables.Fields<T>();
 			var sealedRows = rows.Where(r => fields.Values.Any(f => ProtectedDataEnvelope.HasEnvelopePrefix(f.Get(r) ?? string.Empty))).ToList();
 			if (sealedRows.Count == 0) return true;
 			try
 			{
-				await _read.Value.ResolveRecordsEntitiesForWorkloadAsync(departmentId, WorkforcePayTables.WorkloadPurpose, sealedRows.Select(r => (r, r.Id)).ToList(), fields, cancellationToken);
+				await _read.Value.ResolveRecordsEntitiesForWorkloadAsync(departmentId, purpose ?? WorkforcePayTables.WorkloadPurpose, sealedRows.Select(r => (r, r.Id)).ToList(), fields, cancellationToken);
 				var ok = sealedRows.All(r => fields.Values.All(f => !WorkforceProtectionSeam.IsUnavailable(f.Get(r))));
 				if (!ok) foreach (var row in sealedRows) foreach (var f in fields.Values) f.Set(row, null);
 				return ok;
@@ -504,9 +511,22 @@ namespace Resgrid.Services
 				if (afterSave != null) await afterSave(row);
 				return row;
 			});
-			await AuditAsync(ctx.Actor, ctx.DepartmentId, AuditLogTypes.WorkforcePaySetupChanged, saved.Id, new { Table = saved.TableName, saved.Id });
+			await AuditAsync(ctx.Actor, ctx.DepartmentId, SetupAuditType(saved), saved.Id, new { Table = saved.TableName, saved.Id });
 			return saved;
 		}
+
+		/// <summary>The §12.3 audit type of a setup row: pay code, pay calendar (pay period), rule set (its work period and pay rules), leave bank or
+		/// accrual rule (the accrual profile), or payroll export profile.</summary>
+		internal static AuditLogTypes SetupAuditType(WorkforceRow row) => row switch
+		{
+			WorkforcePayCode => AuditLogTypes.WorkforcePayCodeChanged,
+			WorkforcePayCalendar => AuditLogTypes.WorkforcePayPeriodChanged,
+			WorkforcePayRuleSet => AuditLogTypes.WorkforceWorkPeriodChanged,
+			WorkforceAccrualBank => AuditLogTypes.WorkforceAccrualProfileChanged,
+			WorkforceAccrualRule => AuditLogTypes.WorkforceAccrualProfileChanged,
+			WorkforcePayrollExportProfile => AuditLogTypes.WorkforcePayrollExportProfileChanged,
+			_ => AuditLogTypes.WorkforcePaySetupChanged
+		};
 
 		private static int RevisionOf(WorkforceRow row) => row switch
 		{
@@ -602,6 +622,9 @@ namespace Resgrid.Services
 			RequireManagePay(ctx);
 			var name = Text(ruleSet.Name, 100, true);
 			if (ruleSet.WorkPeriodDays < 1 || ruleSet.WorkPeriodDays > 28 || !Enum.IsDefined(typeof(TimeClockModes), ruleSet.TimeClockMode)) throw Fail(400, "InvalidInput");
+			if (!Enum.IsDefined(typeof(TimeClockGeofenceModes), ruleSet.GeofenceMode)
+				|| ruleSet.GeofenceRadiusMeters.HasValue && (ruleSet.GeofenceRadiusMeters < TimeClockGeofence.MinRadiusMeters || ruleSet.GeofenceRadiusMeters > TimeClockGeofence.MaxRadiusMeters))
+				throw Fail(400, "InvalidInput");
 			// Strict: malformed JSON (or a null rule) is refused, never saved as an empty rule set; an explicit [] stays valid.
 			if (!PayRuleJson.TryParseStrict(ruleSet.RulesJson, out var rules)) throw Fail(400, "RulesInvalid", new[] { "rules_json_invalid" });
 			var errors = PayRuleJson.Validate(rules);
@@ -611,6 +634,9 @@ namespace Resgrid.Services
 				if (!setup.PayCodes.Any(c => Same(c.Id, id))) throw Fail(400, "PayCodeNotFound");
 			if (string.IsNullOrWhiteSpace(ruleSet.RegularPayCodeId) || string.IsNullOrWhiteSpace(ruleSet.OvertimePayCodeId)) throw Fail(400, "PayCodesRequired");
 			if (!string.IsNullOrWhiteSpace(ruleSet.PayCalendarId) && !setup.Calendars.Any(c => Same(c.Id, ruleSet.PayCalendarId))) throw Fail(400, "CalendarNotFound");
+			// Per-call pay is one unit per call: its code must be a flat-per-unit code of this department.
+			foreach (var perCall in rules.Where(r => r.Kind == (int)PayRuleKinds.PerCallPay && !string.IsNullOrWhiteSpace(r.PayCodeId)))
+				if (!setup.PayCodes.Any(c => Same(c.Id, perCall.PayCodeId) && c.Basis == (int)PayCodeBases.FlatPerUnit)) throw Fail(400, "RulesInvalid", new[] { "rule_paycode_flat_required" });
 			var rulesJson = PayRuleJson.Write(rules);
 			return await SaveConfigAsync(ctx, ruleSet, (i, r) =>
 			{
@@ -622,6 +648,8 @@ namespace Resgrid.Services
 				r.TimeClockMode = i.TimeClockMode; r.RoleIdsCsv = string.Join(",", AccrualCalculator.RoleIds(i.RoleIdsCsv)); r.IsDefault = i.IsDefault; r.Priority = i.Priority;
 				r.IsArchived = i.IsArchived; r.RulesJson = rulesJson; r.RegularPayCodeId = i.RegularPayCodeId; r.OvertimePayCodeId = i.OvertimePayCodeId;
 				r.DoubleTimePayCodeId = string.IsNullOrWhiteSpace(i.DoubleTimePayCodeId) ? null : i.DoubleTimePayCodeId;
+				// The punch location check does not price a card (it flags or refuses punches at the clock), so it does not raise the version.
+				r.GeofenceMode = i.GeofenceMode; r.GeofenceRadiusMeters = i.GeofenceRadiusMeters;
 				var after = (r.RulesJson, r.WorkPeriodDays, r.WorkPeriodAnchor.Date, r.RegularPayCodeId, r.OvertimePayCodeId, r.DoubleTimePayCodeId, r.TimeClockMode).ToString();
 				r.Version = r.Version <= 0 ? 1 : priced != after ? r.Version + 1 : r.Version;
 			}, afterSave: row => row.IsDefault ? ClearOtherRuleSetDefaultsAsync(ctx, row) : Task.CompletedTask);
@@ -704,6 +732,8 @@ namespace Resgrid.Services
 				r.IncludeAmounts = input.IncludeAmounts; r.IsArchived = input.IsArchived;
 				var after = (r.Format, r.Grouping, r.IncludeHeader, r.DateFormat, r.DecimalPlaces, r.ColumnsJson, r.PayCodeMapJson, r.IncludeAmounts).ToString();
 				r.Version = r.Version <= 0 ? 1 : shape != after ? r.Version + 1 : r.Version;
+				// The egress acknowledgement covers the layout it was given for: a new layout (format, columns, amounts) needs a new one.
+				if (shape != after) { r.EgressAcknowledgedOn = null; r.EgressAcknowledgedByUserId = null; }
 			});
 		}
 
@@ -728,6 +758,13 @@ namespace Resgrid.Services
 			new WorkforcePayCode { SystemKey = "stipend", Code = "STP", Name = "Stipend", Category = (int)PayCodeCategories.Stipend, Basis = (int)PayCodeBases.FlatPerUnit, Multiplier = 1m, FlatAmount = 0m, CostingPayCode = (int)PayCodes.Other, CountsAsHoursWorked = false, IsPaid = true, SortOrder = 90 },
 			new WorkforcePayCode { SystemKey = "adjustment", Code = "ADJ", Name = "Adjustment", Category = (int)PayCodeCategories.Adjustment, Multiplier = 1m, CostingPayCode = (int)PayCodes.Regular, CountsAsHoursWorked = false, IsPaid = true, SortOrder = 100 }
 		};
+
+		/// <summary>The quick start's rule set name: the caller's (trimmed, at most the 100 a saved rule set allows), else the preset's name, never its key.</summary>
+		public static string QuickStartRuleSetName(WorkforcePayQuickStartInput input)
+		{
+			var name = string.IsNullOrWhiteSpace(input?.RuleSetName) ? PayRulePresets.DisplayName(input?.PresetKey) : input.RuleSetName.Trim();
+			return name.Length > 100 ? name.Substring(0, 100).TrimEnd() : name;
+		}
 
 		public async Task<WorkforcePaySetupView> QuickStartAsync(WorkforcePayActor actor, WorkforcePayQuickStartInput input)
 		{
@@ -797,7 +834,7 @@ namespace Resgrid.Services
 					if (CodeId("regular") == null || CodeId("overtime") == null) throw Fail(409, "PayCodesRequired");
 					var ruleSet = (WorkforcePayRuleSet)Init(new WorkforcePayRuleSet
 					{
-						Name = input.PresetKey, PresetKey = input.PresetKey, Version = 1, EffectiveFrom = Now.Date, PayCalendarId = calendar.Id, WorkPeriodDays = days,
+						Name = QuickStartRuleSetName(input), PresetKey = input.PresetKey, Version = 1, EffectiveFrom = Now.Date, PayCalendarId = calendar.Id, WorkPeriodDays = days,
 						WorkPeriodAnchor = (input.WorkPeriodAnchor ?? calendar.AnchorDate).Date, TimeClockMode = (int)TimeClockModes.RosterWithPunchExtensions,
 						IsDefault = !setup.RuleSets.Any(r => r.IsDefault && !r.IsArchived), RulesJson = PayRuleJson.Write(PayRulePresets.Rules(input.PresetKey, days, compBankId)),
 						RegularPayCodeId = CodeId("regular"), OvertimePayCodeId = CodeId("overtime"), DoubleTimePayCodeId = CodeId("doubletime")

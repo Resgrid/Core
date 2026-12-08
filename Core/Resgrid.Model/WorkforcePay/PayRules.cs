@@ -30,8 +30,11 @@ namespace Resgrid.Model.WorkforcePay
 		public int? Minutes { get; set; }
 		/// <summary>Rounding: "nearest", "up" or "down". Traded time: "scheduled" or "worker" (<see cref="TradedTimeModes"/>).</summary>
 		public string Mode { get; set; }
-		/// <summary>Comp time: hours credited per overtime hour (1.5 under FLSA 7(o)).</summary>
+		/// <summary>Comp time: hours credited per overtime hour (1.5 under FLSA 7(o)). Nominal fee ceiling: the share of the reference pay (0.20).</summary>
 		public decimal? Multiplier { get; set; }
+		/// <summary>Nominal fee ceiling: what the department would pay an employee for the same services in one pay period (department policy,
+		/// entered by the department; not a member's rate).</summary>
+		public decimal? ReferenceAmount { get; set; }
 		/// <summary>The pay code the rule writes (holiday premium, callback padding).</summary>
 		public string PayCodeId { get; set; }
 		/// <summary>Comp time: the bank comp hours go into.</summary>
@@ -126,6 +129,16 @@ namespace Resgrid.Model.WorkforcePay
 					case PayRuleKinds.TradedTime:
 						if (!TradedTimeModes.IsValid(rule.Mode)) errors.Add("rule_mode_invalid");
 						break;
+					case PayRuleKinds.PerCallPay:
+						if (string.IsNullOrWhiteSpace(rule.PayCodeId)) errors.Add("rule_paycode_required");
+						if (!string.IsNullOrWhiteSpace(rule.Mode) && !string.Equals(rule.Mode.Trim(), "responded", StringComparison.OrdinalIgnoreCase)
+							&& !string.Equals(rule.Mode.Trim(), "checked_in", StringComparison.OrdinalIgnoreCase))
+							errors.Add("rule_mode_invalid");
+						break;
+					case PayRuleKinds.NominalFeeCeiling:
+						if (!rule.ReferenceAmount.HasValue || rule.ReferenceAmount <= 0) errors.Add("rule_reference_amount_invalid");
+						if (rule.Multiplier.HasValue && (rule.Multiplier <= 0 || rule.Multiplier > 1)) errors.Add("rule_multiplier_invalid");
+						break;
 				}
 			}
 			return errors.Distinct().ToList();
@@ -199,6 +212,21 @@ namespace Resgrid.Model.WorkforcePay
 		public const string Custom = "custom";
 
 		public static readonly IReadOnlyList<string> All = new[] { UsFlsa40, Us7kFire, Us7kLawEnforcement, UsPrivateEms24, EuWorkingTime, UkWorkingTime, Custom };
+
+		/// <summary>
+		/// The name a rule set made from the preset starts with when the caller passes none (English, as the quick start's other starter rows;
+		/// the same wording as the setup page's preset list). The key itself is never a name.
+		/// </summary>
+		public static string DisplayName(string key) => key switch
+		{
+			UsFlsa40 => "40-hour week (US FLSA)",
+			Us7kFire => "Fire protection 7(k) (US FLSA)",
+			Us7kLawEnforcement => "Law enforcement 7(k) (US FLSA)",
+			UsPrivateEms24 => "24-hour shifts, private EMS (US)",
+			EuWorkingTime => "EU Working Time Directive",
+			UkWorkingTime => "UK Working Time Regulations",
+			_ => "Custom"
+		};
 
 		/// <summary>The work period length a preset starts with.</summary>
 		public static int WorkPeriodDays(string key) => key switch

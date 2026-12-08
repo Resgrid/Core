@@ -44,6 +44,14 @@ namespace Resgrid.Services
 				builders.Add((ReviewInboxLanes.ShiftLogs, () => ShiftLogsLaneAsync(ctx, perLane)));
 			builders.Add((ReviewInboxLanes.TradeApprovals, () => TradesLaneAsync(ctx, perLane)));
 			builders.Add((ReviewInboxLanes.ApprovalRequests, () => ApprovalsLaneAsync(ctx, perLane)));
+			// Module lanes after the built-in ones, in lane order: each registered lane source whose lane is not built in is a lane of its own
+			// (its own gate inside the source; a null contribution hides it). A new module lane is an enum value, a source and its registration.
+			foreach (var group in ModuleLaneSources(ctx).GroupBy(s => s.Lane).OrderBy(g => (int)g.Key))
+			{
+				var lane = group.Key;
+				var sources = group.ToList();
+				builders.Add((lane, () => ModuleLaneAsync(ctx, sources, perLane)));
+			}
 
 			Dictionary<string, string> names = null;
 			foreach (var (lane, build) in builders)
@@ -136,6 +144,13 @@ namespace Resgrid.Services
 					truncated |= await ScanAsync<ChecklistReview>(ctx.DepartmentId, new
 					{
 						State = pending, ReviewerKind = (int)ChecklistReviewerKinds.GroupAdmins, ReviewerId = adminGroups.ToArray()
+					}, Add);
+				// CrewLead: the reviews of each on-duty crew the actor leads now, and of "whichever crew is on duty" when they lead any.
+				var crewLeads = await CrewLeadReviewerIdsAsync(ctx);
+				if (crewLeads.Count > 0)
+					truncated |= await ScanAsync<ChecklistReview>(ctx.DepartmentId, new
+					{
+						State = pending, ReviewerKind = (int)ChecklistReviewerKinds.CrewLead, ReviewerId = crewLeads.ToArray()
 					}, Add);
 			}
 			var mine = candidates.Values.Where(r => ChecklistReviewRules.IsOpen(r) && SeparationAllows(ctx, r)).ToList();
@@ -407,6 +422,56 @@ namespace Resgrid.Services
 			return view;
 		}
 
+		/// <summary>The lanes this service builds itself; any other lane a registered <see cref="IReviewInboxLaneSource"/> names is a module lane.</summary>
+		public static readonly IReadOnlyCollection<ReviewInboxLanes> BuiltInLanes = new[]
+		{
+			ReviewInboxLanes.ChecklistRuns, ReviewInboxLanes.TaskVerification, ReviewInboxLanes.RecordsReviews, ReviewInboxLanes.WorkOrdersAwaitingClose,
+			ReviewInboxLanes.TrainingSubmissions, ReviewInboxLanes.ShiftLogs, ReviewInboxLanes.TradeApprovals, ReviewInboxLanes.ApprovalRequests
+		};
+
+		/// <summary>The registered lane sources for module lanes; a failure resolving them leaves the module lanes out (logged), never the inbox.</summary>
+		private List<IReviewInboxLaneSource> ModuleLaneSources(Ctx ctx)
+		{
+			try
+			{
+				return (_sources.LaneSources?.Value ?? Enumerable.Empty<IReviewInboxLaneSource>()).Where(s => s != null && !BuiltInLanes.Contains(s.Lane)).ToList();
+			}
+			catch (Exception ex) when (ex is not OperationCanceledException)
+			{
+				Framework.Logging.LogException(ex, $"The module review lanes could not be resolved for department {ctx.DepartmentId}.");
+				return new List<IReviewInboxLaneSource>();
+			}
+		}
+
+		/// <summary>A module lane: its sources' items merged (due first, then oldest submitted), the count their sum, the continuation the one
+		/// source with items past those shown. Null when no source contributes (each source's own gate decides).</summary>
+		private async Task<ReviewInboxLaneView> ModuleLaneAsync(Ctx ctx, List<IReviewInboxLaneSource> sources, int perLane)
+		{
+			var parts = new List<(int Count, string Path, List<ReviewInboxItem> Items)>();
+			foreach (var source in sources)
+			{
+				try
+				{
+					var part = await source.GetAsync(ctx.DepartmentId, ctx.UserId, MaxPerLane);
+					if (part == null) continue;
+					var items = (part.Items ?? new List<ReviewInboxItem>()).Where(i => i != null).ToList();
+					parts.Add((Math.Max(part.Count, items.Count), part.Path, items));
+				}
+				catch (Exception ex) when (ex is not OperationCanceledException)
+				{
+					Framework.Logging.LogException(ex, $"A {source.Lane} review lane source could not be read for department {ctx.DepartmentId}.");
+				}
+			}
+			if (parts.Count == 0) return null;
+			var all = parts.SelectMany(p => p.Items).ToList();
+			all.Sort((a, b) => CompareDue(a.DueOn, b.DueOn, a.SubmittedOn, b.SubmittedOn));
+			var view = Lane(all, Math.Max(parts.Sum(p => p.Count), all.Count), perLane, null);
+			var shown = new HashSet<ReviewInboxItem>(view.Items);
+			var more = parts.Where(p => p.Count > p.Items.Count(shown.Contains) && !string.IsNullOrWhiteSpace(p.Path)).ToList();
+			if (more.Count == 1) view.MorePath = more[0].Path;
+			return view;
+		}
+
 		/// <summary>The training lane's queues, named in a continuation link ("ShowAll" + queue in the Reviews strings).</summary>
 		public const string TrainingHoursQueue = "TrainingHours";
 		public const string GradingQueue = "Grading";
@@ -437,11 +502,11 @@ namespace Resgrid.Services
 				{
 					Id = trade.ShiftSignupTradeId.ToString(CultureInfo.InvariantCulture),
 					Label = shift.Name + " · " + source.ShiftDay.ToString("d", CultureInfo.CurrentCulture),
-					SubmittedByUserId = source.UserId, SubmittedOn = trade.RequestedOn, DueOn = source.ShiftDay, Path = "/User/Shifts/Approvals"
+					SubmittedByUserId = source.UserId, SubmittedOn = trade.RequestedOn, DueOn = source.ShiftDay, Path = "/User/ShiftSchedule/Approvals"
 				});
 			}
 			items = items.OrderBy(i => i.DueOn ?? DateTime.MaxValue).ToList();
-			return Lane(items, items.Count, perLane, "/User/Shifts/Approvals");
+			return Lane(items, items.Count, perLane, "/User/ShiftSchedule/Approvals");
 		}
 
 		/// <summary>Approval chain steps waiting on the actor (the generic approvals engine; never the actor's own submissions). Shown only when

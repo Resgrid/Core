@@ -1,0 +1,249 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>Schichtbenachrichtigungen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabSettings" xml:space="preserve">
+    <value>Abteilungseinstellungen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabMine" xml:space="preserve">
+    <value>Meine Benachrichtigungen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsTitle" xml:space="preserve">
+    <value>Benachrichtigungseinstellungen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsHelp" xml:space="preserve">
+    <value>Wie Schichtmitteilungen Ihre Mitglieder erreichen. Empfänger sind immer gezielt: Eine neue Schicht wird den Mitgliedern ihrer Gruppen und ihres Dienstplans angekündigt, nie der ganzen Abteilung, und ein Speichern ohne Änderung sendet nichts.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsSaved" xml:space="preserve">
+    <value>Benachrichtigungseinstellungen gespeichert.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DigestAllowedLabel" xml:space="preserve">
+    <value>Mitglieder dürfen eine tägliche Zusammenfassung wählen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DigestAllowedHelp" xml:space="preserve">
+    <value>Mitglieder, die sie wählen, erhalten nicht dringende Mitteilungen (Schichtänderungen, Einteilungen mehr als 24 Stunden im Voraus, Entscheidungen über Anmeldungen und Tausche) als eine Mitteilung pro Tag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DigestTimeLabel" xml:space="preserve">
+    <value>Zeit der Zusammenfassung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DigestTimeHelp" xml:space="preserve">
+    <value>Die Ortszeit der Abteilung, zu der die tägliche Zusammenfassung gesendet wird.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DigestTimeInvalid" xml:space="preserve">
+    <value>Geben Sie die Zeit der Zusammenfassung ein.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuietHoursLabel" xml:space="preserve">
+    <value>Ruhezeiten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuietHoursHelp" xml:space="preserve">
+    <value>Nicht dringende Schichtmitteilungen warten bis zum Ende der Ruhezeiten. Eine Änderung an einem Schichttag, der innerhalb von 24 Stunden beginnt, wird immer sofort gesendet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuietStartLabel" xml:space="preserve">
+    <value>Von</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuietEndLabel" xml:space="preserve">
+    <value>Bis</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuietHoursInvalid" xml:space="preserve">
+    <value>Geben Sie beide Zeiten der Ruhezeiten ein.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExemptLabel" xml:space="preserve">
+    <value>Schichtmitteilungen unabhängig vom Personalstatus des Mitglieds senden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExemptHelp" xml:space="preserve">
+    <value>Mitglieder, deren Personalstatus Benachrichtigungen sonst unterdrücken würde (zum Beispiel Nicht verfügbar), erhalten trotzdem Schichtmitteilungen. Deaktivierte und gelöschte Mitglieder nie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproverRolesLabel" xml:space="preserve">
+    <value>Genehmigerrollen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproverRolesHelp" xml:space="preserve">
+    <value>Mitglieder dieser Rollen erhalten zusätzlich zu Abteilungs- und Gruppenadministratoren Genehmigungsanfragen für Anmeldungen und Tausche.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproverRolesNone" xml:space="preserve">
+    <value>Diese Abteilung hat keine Personalrollen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemindersLabel" xml:space="preserve">
+    <value>Vor jedem Schichttag eine Erinnerung senden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemindersHelp" xml:space="preserve">
+    <value>Mitglieder, die an dem Tag arbeiten, erhalten vor Beginn eine Erinnerung (jedes Mitglied kann sie abbestellen). Die 24-Stunden-Erinnerung folgt ebenfalls dieser Einstellung.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeadMinutesLabel" xml:space="preserve">
+    <value>Vorlaufzeit der Erinnerung (Minuten)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeadMinutesHelp" xml:space="preserve">
+    <value>Wie viele Minuten vor Beginn eines Schichttags die Erinnerung gesendet wird und der Workflow-Auslöser für den Schichttagbeginn auslöst (0 ist bei Beginn, bis 1440).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeadMinutesInvalid" xml:space="preserve">
+    <value>Geben Sie eine Vorlaufzeit von 0 bis 1440 Minuten ein.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MineTitle" xml:space="preserve">
+    <value>Meine Schichtbenachrichtigungen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MineHelp" xml:space="preserve">
+    <value>Wählen Sie, welche Schichtmitteilungen Sie in dieser Abteilung erhalten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MineSaved" xml:space="preserve">
+    <value>Ihre Auswahl für Schichtbenachrichtigungen wurde gespeichert.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoriesLabel" xml:space="preserve">
+    <value>Senden Sie mir</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryShiftChanges" xml:space="preserve">
+    <value>Schichtänderungen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryShiftChangesHelp" xml:space="preserve">
+    <value>Eine Schicht, in der Sie sind oder zu deren Gruppen Sie gehören, wurde erstellt oder geändert, oder es wurden Tage hinzugefügt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryAssignments" xml:space="preserve">
+    <value>Einteilungen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryAssignmentsHelp" xml:space="preserve">
+    <value>Sie wurden einem Schichttag hinzugefügt oder davon entfernt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AssignmentsAlwaysSent" xml:space="preserve">
+    <value>Änderungen an einem Schichttag, der innerhalb von 24 Stunden beginnt, werden immer gesendet, auch wenn Einteilungen ausgeschaltet ist.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategorySignupDecisions" xml:space="preserve">
+    <value>Entscheidungen über Anmeldungen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategorySignupDecisionsHelp" xml:space="preserve">
+    <value>Eine Entscheidung über Ihre eigene Anmeldung.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryTrades" xml:space="preserve">
+    <value>Tausche</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryTradesHelp" xml:space="preserve">
+    <value>Tauschanfragen, Angebote und Ergebnisse.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryApprovals" xml:space="preserve">
+    <value>Genehmigungsanfragen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryApprovalsHelp" xml:space="preserve">
+    <value>Anmeldungen und Tauschanfragen, die auf Ihre Genehmigung warten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryReminders" xml:space="preserve">
+    <value>Erinnerungen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryRemindersHelp" xml:space="preserve">
+    <value>Eine Erinnerung vor Beginn eines Schichttags, an dem Sie arbeiten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemindersOffNote" xml:space="preserve">
+    <value>Ihre Abteilung sendet keine Schichterinnerungen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DigestLabel" xml:space="preserve">
+    <value>Nicht dringende Mitteilungen als eine tägliche Zusammenfassung senden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DigestHelp" xml:space="preserve">
+    <value>Schichtänderungen, Einteilungen mehr als 24 Stunden im Voraus, Entscheidungen über Anmeldungen und Tausche werden gesammelt und einmal täglich um {0} gesendet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotificationSettingsButton" xml:space="preserve">
+    <value>Benachrichtigungseinstellungen</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

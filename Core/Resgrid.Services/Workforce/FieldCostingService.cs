@@ -356,7 +356,7 @@ namespace Resgrid.Services.Workforce
 			await _seam.ResolveForWorkloadAsync(workEntries, departmentId, WorkforceProtectedFields.CostingWorkloadPurpose, WorkforceProtectedFields.WorkEntry);
 			foreach (var entry in workEntries.OrderBy(w => w.WorkDate))
 			{
-				var work = new LaborWorkQuantity { WorkforceEmploymentId = entry.WorkforceEmploymentId, SubjectLabel = ((WorkHoursTypes)entry.HoursType).ToString(), WorkDate = entry.WorkDate, PayCode = PayCodeFor((WorkHoursTypes)entry.HoursType), Hours = entry.Hours, SourceType = "WorkforceWorkEntry", SourceId = entry.WorkforceWorkEntryId, ApprovedPayrollCost = WorkforceProtectionSeam.IsUnavailable(entry.ApprovedPayrollCost) ? null : entry.ApprovedPayrollCostValue };
+				var work = new LaborWorkQuantity { WorkforceEmploymentId = entry.WorkforceEmploymentId, SubjectLabel = (Enum.IsDefined(typeof(PayCodes), entry.HoursType) ? (PayCodes)entry.HoursType : PayCodes.Regular).ToString(), WorkDate = entry.WorkDate, PayCode = PayCodeFor(entry.HoursType), Hours = entry.Hours, SourceType = "WorkforceWorkEntry", SourceId = entry.WorkforceWorkEntryId, ApprovedPayrollCost = WorkforceProtectionSeam.IsUnavailable(entry.ApprovedPayrollCost) ? null : entry.ApprovedPayrollCostValue };
 				var (profile, fallback) = await _compensation.ResolveProfileAsync(entry.WorkforceEmploymentId, null, departmentId, entry.WorkDate);
 				builder.AddLabor(FieldCostCalculator.CalculateLabor(new LaborCostInput { Work = work, Profile = profile, IsFallback = fallback, AsOf = entry.WorkDate, Currency = builder.Currency }), work, "WorkforceWorkEntry", entry.WorkforceWorkEntryId, work.SubjectLabel, false);
 			}
@@ -491,15 +491,8 @@ namespace Resgrid.Services.Workforce
 			return rows;
 		}
 
-		private static int PayCodeFor(WorkHoursTypes type) => type switch
-		{
-			WorkHoursTypes.Overtime => (int)PayCodes.Overtime,
-			WorkHoursTypes.DoubleTime => (int)PayCodes.DoubleTime,
-			WorkHoursTypes.Standby => (int)PayCodes.Standby,
-			WorkHoursTypes.Travel => (int)PayCodes.Travel,
-			WorkHoursTypes.PaidLeave => (int)PayCodes.PaidLeave,
-			_ => (int)PayCodes.Regular
-		};
+		/// <summary>A work entry's hours type is a <see cref="PayCodes"/> value (one enum since the SM7 dedupe); unknown values cost as regular.</summary>
+		private static int PayCodeFor(int hoursType) => Enum.IsDefined(typeof(PayCodes), hoursType) ? hoursType : (int)PayCodes.Regular;
 
 		private async Task ApplyRevenueAsync(FieldCostRun run, Deployment deployment, RevenueSources source, int departmentId)
 		{

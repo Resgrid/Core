@@ -19,17 +19,12 @@
 	}
 }
 
-<div class="row wrapper border-bottom white-bg page-heading">
-	<div class="col-sm-8">
-		<h2>@desk["ActivityTitle"]</h2>
-		<ol class="breadcrumb">
-			<li><a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a></li>
-			<li><a asp-controller="Shifts" asp-action="Index" asp-route-area="User">@shiftsLocalizer["ShiftsHeader"]</a></li>
-			<li><a asp-controller="DispatcherDesk" asp-action="Index" asp-route-area="User">@desk["DeskBoardTitle"]</a></li>
-			<li class="active"><strong>@desk["ActivityTitle"]</strong></li>
-		</ol>
-	</div>
-</div>
+@{
+	// The Shifts workspace shell (SM2 §5.2): heading, breadcrumb Home > Shifts > page, header actions and the workspace strip.
+	ViewData["WorkspaceTitle"] = desk["ActivityTitle"].Value;
+	ViewData["WorkspaceTab"] = Resgrid.Web.ViewComponents.ShiftWorkspaceTabKeys.DispatcherDesk;
+}
+@await Html.PartialAsync("~/Areas/User/Views/ShiftWorkspace/_Shell.cshtml")
 
 <div class="wrapper wrapper-content">
 	<div class="ibox float-e-margins">

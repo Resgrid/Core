@@ -309,6 +309,13 @@ namespace Resgrid.Model
 		public const string ShiftsRecall = "Shifts.Recall";
 
 		/// <summary>
+		/// Shifts SM2 workspace staged rollout (free tier, shifts plan SM2): off hides the workspace tabs (board, calendar, sign-up board, My
+		/// schedule, approvals, templates, bulk changes, sharing, station displays) and their v4 routes; data already written stays, live roster
+		/// links and station displays stop opening. Not a classic fallback: the old Shifts pages are not kept alongside. Seeded on by M0455.
+		/// </summary>
+		public const string ShiftsWorkspace = "Shifts.Workspace";
+
+		/// <summary>
 		/// Workforce Pro SM7 time and pay rollout (child of <see cref="WorkforcePro"/>, shifts plan §4.12-§4.17): off hides pay setup, timecards,
 		/// the labor cost report, their v4 routes and the pay sweep; the data is kept. Seeded off by the time and pay migration (M0443).
 		/// </summary>

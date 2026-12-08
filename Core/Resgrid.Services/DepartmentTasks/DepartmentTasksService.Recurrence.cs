@@ -26,6 +26,8 @@ namespace Resgrid.Services
 	{
 		/// <summary>The "shift:" prefix marks a Shift-day anchor on the mapped schedule, so Expand takes the starts it is given.</summary>
 		private const string ShiftAnchorPrefix = "shift:";
+		/// <summary>The "crew:" prefix marks an SM3 crew anchor the same way (the starts are the crew's bound shifts' days).</summary>
+		private const string CrewAnchorPrefix = "crew:";
 		private const string RecurrenceChangedAudit = "DepartmentTaskRecurrenceChanged";
 
 		private static readonly HashSet<int> RecurrenceFrequencies = new HashSet<int>
@@ -42,7 +44,8 @@ namespace Resgrid.Services
 			EndDate = recurrence.EndDate?.Date, ClockMinutes = string.IsNullOrWhiteSpace(recurrence.ClockMinutes) ? "0" : recurrence.ClockMinutes, Weekdays = recurrence.Weekdays,
 			DayOfMonth = recurrence.DayOfMonth, MonthOfYear = recurrence.MonthOfYear,
 			WorkshiftId = !string.IsNullOrWhiteSpace(recurrence.WorkshiftId) ? recurrence.WorkshiftId
-				: recurrence.ShiftId.HasValue ? ShiftAnchorPrefix + recurrence.ShiftId.Value.ToString(CultureInfo.InvariantCulture) : null,
+				: recurrence.ShiftId.HasValue ? ShiftAnchorPrefix + recurrence.ShiftId.Value.ToString(CultureInfo.InvariantCulture)
+				: !string.IsNullOrWhiteSpace(recurrence.Crew) ? CrewAnchorPrefix + recurrence.Crew.Trim() : null,
 			IsActive = recurrence.IsActive
 		};
 
@@ -58,10 +61,21 @@ namespace Resgrid.Services
 				.Where(v => v != null));
 		}
 
-		/// <summary>The anchor's starts for the window: a static workshift's days (UTC, as checklists read them) or a Shift's days at the shift's
-		/// local start converted with the recurrence's zone.</summary>
+		/// <summary>The anchor's starts for the window: a static workshift's days (UTC, as checklists read them), a Shift's days at the shift's
+		/// local start converted with the recurrence's zone, or an SM3 crew's tours: the Shift-day starts of every shift the crew label is bound to
+		/// now (each read through the Shift branch below, so the crew follows a rebinding and whatever time model that branch uses).</summary>
 		private async Task<IReadOnlyList<DateTime>> AnchorStartsAsync(DepartmentTaskRecurrence recurrence, DateTime fromUtc, DateTime untilUtc)
 		{
+			if (string.IsNullOrWhiteSpace(recurrence.WorkshiftId) && !recurrence.ShiftId.HasValue && !string.IsNullOrWhiteSpace(recurrence.Crew))
+			{
+				var crewStarts = new List<DateTime>();
+				foreach (var shiftId in await CrewShiftIdsAsync(recurrence.DepartmentId, recurrence.Crew))
+				{
+					var probe = new DepartmentTaskRecurrence { DepartmentId = recurrence.DepartmentId, TimeZoneId = recurrence.TimeZoneId, ShiftId = shiftId };
+					crewStarts.AddRange((await AnchorStartsAsync(probe, fromUtc, untilUtc)) ?? new List<DateTime>());
+				}
+				return crewStarts.Distinct().OrderBy(d => d).ToList();
+			}
 			if (!string.IsNullOrWhiteSpace(recurrence.WorkshiftId))
 				return (await _rows.WorkshiftStartsAsync(recurrence.DepartmentId, recurrence.WorkshiftId, fromUtc, untilUtc)) ?? new List<DateTime>();
 			if (!recurrence.ShiftId.HasValue) return null;
@@ -69,8 +83,9 @@ namespace Resgrid.Services
 			var firstDay = TimeZoneInfo.ConvertTimeFromUtc(ChecklistRecurrence.Utc(fromUtc), zone).Date.AddDays(-1);
 			var lastDay = TimeZoneInfo.ConvertTimeFromUtc(ChecklistRecurrence.Utc(untilUtc), zone).Date.AddDays(1);
 			var starts = new List<DateTime>();
-			foreach (var (day, startTime, endTime, hours) in (await _rows.ShiftDaysAsync(recurrence.DepartmentId, recurrence.ShiftId.Value, firstDay, lastDay)) ?? new List<(DateTime, string, string, int?)>())
-				starts.Add(ChecklistRecurrence.ToUtc(ShiftTimeWindow.GetWindow(day.Date, startTime, endTime, hours).Start, zone));
+			// SM1: the day's stored start first, else the shift's start minute (the legacy text times for a shift saved before SM1), in the recurrence's zone.
+			foreach (var day in ((await _rows.ShiftDaysAsync(recurrence.DepartmentId, recurrence.ShiftId.Value, firstDay, lastDay)) ?? new List<ShiftDay>()).Where(d => d != null))
+				starts.Add(Resgrid.Model.Roster.ShiftTimes.UtcWindowIn(day, day.Shift, local => ChecklistRecurrence.ToUtc(local, zone)).StartUtc);
 			return starts;
 		}
 
@@ -168,6 +183,7 @@ namespace Resgrid.Services
 			public int DueAfterMinutes { get; init; }
 			public string WorkshiftId { get; init; }
 			public int? ShiftId { get; init; }
+			public string Crew { get; init; }
 		}
 
 		/// <summary>Validates a recurrence input (400 InvalidSchedule for the schedule, the usual codes for the rest) and the manager's reach over
@@ -189,17 +205,20 @@ namespace Resgrid.Services
 
 			var workshift = string.IsNullOrWhiteSpace(input.WorkshiftId) ? null : input.WorkshiftId.Trim();
 			var shift = input.ShiftId.HasValue && input.ShiftId.Value > 0 ? input.ShiftId : null;
+			var crew = string.IsNullOrWhiteSpace(input.Crew) ? null : input.Crew.Trim();
 			string minutes = null;
 			if (input.Frequency == (int)ChecklistScheduleFrequency.PerShift)
 			{
-				// Per shift needs exactly one anchor: a static workshift (as checklists) or a Shift's days (D37).
-				if ((workshift == null) == (shift == null)) throw Fail(400, "InvalidSchedule");
+				// Per shift needs exactly one anchor: a static workshift (as checklists), a Shift's days (D37) or an SM3 crew's tours.
+				if ((workshift != null ? 1 : 0) + (shift != null ? 1 : 0) + (crew != null ? 1 : 0) != 1) throw Fail(400, "InvalidSchedule");
 				if (workshift != null && (workshift.Length > 64 || !await _rows.WorkshiftExistsAsync(ctx.DepartmentId, workshift))) throw Fail(400, "InvalidSchedule");
 				if (shift != null && !await _rows.ShiftExistsAsync(ctx.DepartmentId, shift.Value)) throw Fail(400, "InvalidSchedule");
+				// A crew the rotations bind now, stored with the binding's spelling.
+				if (crew != null && (crew = CrewLabel(await CrewsNowAsync(ctx.DepartmentId), crew)) == null) throw Fail(400, "InvalidSchedule");
 			}
 			else
 			{
-				if (workshift != null || shift != null) throw Fail(400, "InvalidSchedule");
+				if (workshift != null || shift != null || crew != null) throw Fail(400, "InvalidSchedule");
 				try { minutes = string.Join(",", ChecklistRecurrence.ParseTimes(input.TimesOfDay).Select(m => m.ToString(CultureInfo.InvariantCulture))); }
 				catch (ChecklistException) { throw Fail(400, "InvalidSchedule"); }
 			}
@@ -216,14 +235,15 @@ namespace Resgrid.Services
 			{
 				Title = title, Description = description, Category = category, Priority = input.Priority ?? category?.DefaultPriority ?? (int)DepartmentTaskPriorities.Normal,
 				Audience = audience, Frequency = input.Frequency, TimeZoneId = zone.Id, StartDate = input.StartDate.Date, EndDate = input.EndDate?.Date, ClockMinutes = minutes,
-				Weekdays = input.Weekdays, DayOfMonth = input.DayOfMonth, MonthOfYear = input.MonthOfYear, DueAfterMinutes = input.DueAfterMinutes, WorkshiftId = workshift, ShiftId = shift
+				Weekdays = input.Weekdays, DayOfMonth = input.DayOfMonth, MonthOfYear = input.MonthOfYear, DueAfterMinutes = input.DueAfterMinutes, WorkshiftId = workshift, ShiftId = shift,
+				Crew = crew
 			};
 		}
 
 		private static object RecurrenceAudit(DepartmentTaskRecurrence row, string action) => new
 		{
 			Action = action, RecurrenceId = row.Id, row.Title, row.CategoryId, row.Priority, row.AudienceKind, row.AudienceId, row.Frequency, row.TimeZoneId,
-			row.StartDate, row.EndDate, row.ClockMinutes, row.Weekdays, row.DayOfMonth, row.MonthOfYear, row.DueAfterMinutes, row.WorkshiftId, row.ShiftId, row.IsActive,
+			row.StartDate, row.EndDate, row.ClockMinutes, row.Weekdays, row.DayOfMonth, row.MonthOfYear, row.DueAfterMinutes, row.WorkshiftId, row.ShiftId, row.Crew, row.IsActive,
 			Description = string.IsNullOrEmpty(row.Content) ? null : "[protected]", row.Revision
 		};
 
@@ -249,7 +269,7 @@ namespace Resgrid.Services
 				row.Title = spec.Title; row.CategoryId = spec.Category?.Id; row.Priority = spec.Priority; row.AudienceKind = spec.Audience.Kind; row.AudienceId = spec.Audience.Id;
 				row.Frequency = spec.Frequency; row.TimeZoneId = spec.TimeZoneId; row.StartDate = spec.StartDate; row.EndDate = spec.EndDate; row.ClockMinutes = spec.ClockMinutes;
 				row.Weekdays = spec.Weekdays; row.DayOfMonth = spec.DayOfMonth; row.MonthOfYear = spec.MonthOfYear; row.DueAfterMinutes = spec.DueAfterMinutes;
-				row.WorkshiftId = spec.WorkshiftId; row.ShiftId = spec.ShiftId; row.IsActive = input.IsActive; row.UpdatedOn = now;
+				row.WorkshiftId = spec.WorkshiftId; row.ShiftId = spec.ShiftId; row.Crew = spec.Crew; row.IsActive = input.IsActive; row.UpdatedOn = now;
 				// Switched on again: nothing between the switch-off and now is generated (no backfill). Any edit regenerates from now: the
 				// occurrence keys keep what already exists, and the reconcile below moved or cancelled the untouched future ones.
 				if (reactivated) row.ActiveFromUtc = now;

@@ -32,6 +32,7 @@ namespace Resgrid.Tests.Web.User
 		private Mock<IDepartmentsService> _departments;
 		private Mock<IUsersService> _users;
 		private Mock<IUslaStatisticsService> _usla;
+		private Mock<IWorkforceLaborScheduledReportService> _labor;
 		private ProfileController _controller;
 		private IHttpContextAccessor _previousAccessor;
 
@@ -56,6 +57,7 @@ namespace Resgrid.Tests.Web.User
 			_departments = new Mock<IDepartmentsService>();
 			_users = new Mock<IUsersService>();
 			_usla = new Mock<IUslaStatisticsService>();
+			_labor = new Mock<IWorkforceLaborScheduledReportService>();
 			_controller = new ProfileController(
 				departmentsService: _departments.Object, usersService: _users.Object, authorizationService: _authorization.Object,
 				userProfileService: null, scheduledTasksService: _tasks.Object, certificationService: null,
@@ -66,7 +68,7 @@ namespace Resgrid.Tests.Web.User
 				departmentGroupsService: null, departmentSettingsService: null, passwordRecoveryService: null,
 				eventAggregator: null, protectedReadService: null, businessOperationsAccess: Mock.Of<IBusinessOperationsAccessService>(),
 				limitsService: null, profileLocalizer: null, mfaPolicyService: null, mfaEvidenceService: null, ssoBroker: null, ssoReturnTargets: null,
-				uslaStatistics: _usla.Object)
+				uslaStatistics: _usla.Object, laborReports: _labor.Object)
 			{
 				ControllerContext = new ControllerContext { HttpContext = http }
 			};
@@ -394,6 +396,80 @@ namespace Resgrid.Tests.Web.User
 			VerifyNoMutation();
 
 			_usla.Setup(u => u.CanReceiveScheduledAsync(DepartmentId, UserId)).ReturnsAsync(true);
+			ExpectMutation(nameof(ProfileController.ActivateScheduledReport), schedule, CancellationToken.None);
+			(await _controller.ActivateScheduledReport(ScheduleId, CancellationToken.None)).Should().BeOfType<EmptyResult>();
+			_tasks.Verify(s => s.EnableScheduledTaskByIdAsync(ScheduleId, CancellationToken.None), Times.Once);
+		}
+
+		// Workforce Pro SM7 labor reports (ReportTypes 20, 21): offered, saved and reactivated only while the member can receive them.
+		private static readonly string LaborHours = ((int)ReportTypes.WorkforceLaborHours).ToString();
+		private static readonly string WorkingTime = ((int)ReportTypes.WorkforceWorkingTimeAverage).ToString();
+
+		private static string LaborUnavailable() => Resgrid.Services.WorkforceLaborReportDocuments.Localized("ScheduleUnavailable", null, System.Globalization.CultureInfo.CurrentUICulture);
+
+		[Test]
+		public async Task Labor_reports_are_offered_in_the_picker_only_to_members_who_can_receive_them()
+		{
+			_labor.Setup(l => l.CanReceiveScheduledAsync(DepartmentId, UserId)).ReturnsAsync(false);
+			var hidden = (await _controller.AddNewScheduledReport()).Should().BeOfType<ViewResult>().Which.Model.Should().BeOfType<NewScheduledReportView>().Which;
+			hidden.ReportTypes.Select(i => i.Value).Should().NotContain(new[] { LaborHours, WorkingTime }, "a member who may neither manage pay setup nor approve timecards would never be sent them");
+
+			_labor.Setup(l => l.CanReceiveScheduledAsync(DepartmentId, UserId)).ReturnsAsync(true);
+			var offered = (await _controller.AddNewScheduledReport()).Should().BeOfType<ViewResult>().Which.Model.Should().BeOfType<NewScheduledReportView>().Which;
+			offered.ReportTypes.Select(i => i.Value).Should().Contain(new[] { LaborHours, WorkingTime });
+		}
+
+		[Test]
+		public async Task Labor_report_eligibility_that_cannot_be_read_hides_them()
+		{
+			_labor.Setup(l => l.CanReceiveScheduledAsync(DepartmentId, UserId)).ThrowsAsync(new InvalidOperationException("billing down"));
+			var model = (await _controller.AddNewScheduledReport()).Should().BeOfType<ViewResult>().Which.Model.Should().BeOfType<NewScheduledReportView>().Which;
+			model.ReportTypes.Select(i => i.Value).Should().NotContain(LaborHours);
+		}
+
+		[TestCase(ReportTypes.WorkforceLaborHours)]
+		[TestCase(ReportTypes.WorkforceWorkingTimeAverage)]
+		public async Task Creating_a_labor_schedule_the_member_cannot_receive_explains_why_and_saves_nothing(ReportTypes type)
+		{
+			_labor.Setup(l => l.CanReceiveScheduledAsync(DepartmentId, UserId)).ReturnsAsync(false);
+			var model = new NewScheduledReportView { ReportType = type, Time = "08:00", Monday = true };
+
+			(await _controller.AddNewScheduledReport(model, CancellationToken.None)).Should().BeOfType<ViewResult>().Which.Model.Should().BeSameAs(model);
+
+			model.ReportTypes.Should().Contain(i => i.Value == ((int)type).ToString() && i.Selected, "the form keeps the selection");
+			_controller.ModelState[""].Errors.Select(e => e.ErrorMessage).Should().Equal(LaborUnavailable());
+			VerifyNoMutation();
+		}
+
+		[Test]
+		public async Task Editing_a_labor_schedule_the_member_cannot_receive_explains_why_and_saves_nothing()
+		{
+			_labor.Setup(l => l.CanReceiveScheduledAsync(DepartmentId, UserId)).ReturnsAsync(false);
+			var schedule = OwnedReport(); schedule.Data = WorkingTime; schedule.ScheduleType = (int)ScheduleTypes.Weekly; schedule.Time = "07:00"; schedule.Monday = true;
+			_tasks.Setup(s => s.GetScheduledTaskByIdAsync(ScheduleId)).ReturnsAsync(schedule);
+
+			var form = (await _controller.EditScheduledReport(ScheduleId)).Should().BeOfType<ViewResult>().Which.Model.Should().BeOfType<EditScheduledReportView>().Which;
+			form.ReportType.Should().Be(ReportTypes.WorkforceWorkingTimeAverage);
+			_controller.ModelState[""].Errors.Select(e => e.ErrorMessage).Should().Equal(LaborUnavailable());
+
+			_controller.ModelState.Clear();
+			var post = new EditScheduledReportView { ScheduleId = ScheduleId, ReportType = ReportTypes.WorkforceLaborHours, Time = "08:00", Monday = true };
+			(await _controller.EditScheduledReport(post, CancellationToken.None)).Should().BeOfType<ViewResult>().Which.Model.Should().BeSameAs(post);
+			_controller.ModelState[""].Errors.Select(e => e.ErrorMessage).Should().Equal(LaborUnavailable());
+			VerifyNoMutation();
+		}
+
+		[Test]
+		public async Task Reactivating_a_labor_schedule_needs_the_same_eligibility_as_creating_one()
+		{
+			var schedule = OwnedReport(); schedule.Data = LaborHours; schedule.Active = false;
+			_tasks.Setup(s => s.GetScheduledTaskByIdAsync(ScheduleId)).ReturnsAsync(schedule);
+			_labor.Setup(l => l.CanReceiveScheduledAsync(DepartmentId, UserId)).ReturnsAsync(false);
+
+			(await _controller.ActivateScheduledReport(ScheduleId, CancellationToken.None)).Should().BeOfType<NotFoundResult>();
+			VerifyNoMutation();
+
+			_labor.Setup(l => l.CanReceiveScheduledAsync(DepartmentId, UserId)).ReturnsAsync(true);
 			ExpectMutation(nameof(ProfileController.ActivateScheduledReport), schedule, CancellationToken.None);
 			(await _controller.ActivateScheduledReport(ScheduleId, CancellationToken.None)).Should().BeOfType<EmptyResult>();
 			_tasks.Verify(s => s.EnableScheduledTaskByIdAsync(ScheduleId, CancellationToken.None), Times.Once);

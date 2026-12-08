@@ -1,0 +1,76 @@
+@using Resgrid.Model
+@using Resgrid.Web.Areas.User.Models.Shifts
+@model Resgrid.Web.Areas.User.Models.Shifts.ShiftDayView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Shifts.Shifts> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftWorkspace.ShiftWorkspace> text
+@inject Resgrid.Model.Services.IShiftRotationService rotationService
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftRotations.ShiftRotations> rotationsLocalizer
+@inject Resgrid.Model.Services.IMemberAvailabilityService availabilityService
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftAvailability.ShiftAvailability> availabilityLocalizer
+@inject Resgrid.Model.Services.IVacancyService vacancyService
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftCallbacks.ShiftCallbacks> callbacksLocalizer
+@*
+	Shifts SM2 direct replace: the classic day page's panels that the workspace day page (rg-shift-day-view) does not draw itself,
+	loaded into ShiftWorkspace/Day from Shifts/DayPanels. Your status and sign-up (with request trade and withdraw), pending sign-ups
+	to review, the day's dispatchers, its trades and the day's tool links. Every form posts to the classic endpoints, which return to
+	the day.
+*@
+@{
+	ViewData["ShowWithdraw"] = true;
+	var departmentId = ClaimsAuthorizationHelper.GetDepartmentId();
+	var showSeats = await rotationService.IsEnabledAsync(departmentId);
+	var showSegments = await availabilityService.IsEnabledAsync(departmentId);
+	var showVacancy = await vacancyService.IsEnabledAsync(departmentId)
+		&& (await vacancyService.GetAccessAsync(departmentId, ClaimsAuthorizationHelper.GetUserId()))?.CanManageAny == true;
+	var pending = Model.Groups.SelectMany(x => x.Roster).Concat(Model.OtherRoster).Where(x => x.CanReview).ToList();
+}
+<div class="row" id="shiftDayPanelsContent">
+	<div class="col-md-4">
+		<partial name="_ShiftDayYourStatus" model="Model" />
+		@if (showSeats || showSegments || showVacancy || Model.CanSupervise)
+		{
+			<div class="ibox float-e-margins">
+				<div class="ibox-title">
+					<h5>@text["Ws.Day.Tools"]</h5>
+				</div>
+				<div class="ibox-content">
+					@if (showSeats)
+					{
+						<a id="shiftDaySeatsLink" class="btn btn-default btn-block" asp-controller="ShiftRotations" asp-action="Day" asp-route-id="@Model.ShiftDayId" asp-route-area="User">@rotationsLocalizer["DaySeatsLink"]</a>
+					}
+					@if (showSegments)
+					{
+						<a id="shiftDaySegmentsLink" class="btn btn-default btn-block" asp-controller="ShiftAvailability" asp-action="Segments" asp-route-id="@Model.ShiftDayId" asp-route-area="User">@availabilityLocalizer["SegmentsLink"]</a>
+					}
+					@if (showVacancy)
+					{
+						<a id="shiftDayOpenVacancyLink" class="btn btn-default btn-block" asp-controller="ShiftCallbacks" asp-action="New" asp-route-shiftDayId="@Model.ShiftDayId" asp-route-area="User">@callbacksLocalizer["NewVacancy"]</a>
+					}
+					@if (Model.CanSupervise)
+					{
+						<a id="shiftDayStaffingLink" class="btn btn-default btn-block" asp-controller="Shifts" asp-action="ShiftStaffing" asp-route-area="User" asp-route-shiftId="@Model.ShiftId"
+						   asp-route-day="@Model.Start.ToString("MM/dd/yyyy", System.Globalization.CultureInfo.InvariantCulture)">@localizer["ShiftStaffingButton"]</a>
+					}
+				</div>
+			</div>
+		}
+	</div>
+	<div class="col-md-8">
+		@if (pending.Any())
+		{
+			<div class="ibox float-e-margins">
+				<div class="ibox-title">
+					<h5>@localizer["PendingSignupsHeader"]</h5>
+				</div>
+				<div class="ibox-content">
+					<partial name="_ShiftDayRoster" model='new ShiftDayRosterList { ShiftDayId = Model.ShiftDayId, ShowGroup = true, Rows = pending }' />
+				</div>
+			</div>
+		}
+		@if (Model.Dispatch != null)
+		{
+			<partial name="_ShiftDayDispatchers" model="Model" />
+		}
+		<partial name="_ShiftDayTrades" model="Model" />
+	</div>
+</div>

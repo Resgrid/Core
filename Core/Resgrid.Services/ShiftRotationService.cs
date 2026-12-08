@@ -47,12 +47,16 @@ namespace Resgrid.Services
 		private readonly Lazy<IRosterService> _roster;
 		private readonly IEventAggregator _events;
 		private readonly IUnitOfWork _unitOfWork;
+		// Lazy: time off reads the roster and shifts; a relief rule with a time-off type grants its days as approved time off (§4.4).
+		private readonly Lazy<ITimeOffService> _timeOff;
 
 		public ShiftRotationService(IRotationPatternsRepository patterns, IShiftRotationsRepository rotations, IShiftDayExceptionsRepository exceptions,
 			IReliefRulesRepository reliefRules, IReliefRuleMembersRepository reliefMembers, IShiftReliefDaysRepository reliefDays, IShiftsService shifts,
 			IDepartmentsService departments, IDepartmentGroupsService groups, IPersonnelRolesService roles, IPermissionsService permissions,
-			IFeatureToggleService flags, IMemberLeaveService leave, Lazy<IRosterService> roster, IEventAggregator events, IUnitOfWork unitOfWork)
+			IFeatureToggleService flags, IMemberLeaveService leave, Lazy<IRosterService> roster, IEventAggregator events, IUnitOfWork unitOfWork,
+			Lazy<ITimeOffService> timeOff)
 		{
+			_timeOff = timeOff;
 			_patterns = patterns;
 			_rotations = rotations;
 			_exceptions = exceptions;
@@ -716,9 +720,19 @@ namespace Resgrid.Services
 				return RotationOutcome<ReliefRule>.Fail(RotationErrors.InvalidName);
 			if (rule.EveryNthTour < ReliefRule.MinEveryNthTour || rule.EveryNthTour > ReliefRule.MaxEveryNthTour)
 				return RotationOutcome<ReliefRule>.Fail(RotationErrors.InvalidRule);
+			int? timeOffTypeId = rule.TimeOffTypeId.HasValue && rule.TimeOffTypeId.Value > 0 ? rule.TimeOffTypeId : null;
+			if (timeOffTypeId.HasValue)
+			{
+				var type = await _timeOff.Value.GetTypeAsync(rule.DepartmentId, timeOffTypeId.Value);
+				if (type == null || type.DepartmentId != rule.DepartmentId || type.IsArchived)
+					return RotationOutcome<ReliefRule>.Fail(RotationErrors.InvalidTimeOffType);
+			}
 
 			var groups = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-			var onShift = new HashSet<string>((shift.Personnel ?? new List<ShiftPerson>()).Where(p => p?.UserId != null).Select(p => p.UserId), StringComparer.OrdinalIgnoreCase);
+			// SM2 VS9: standing rows are effective-dated; members on the shift today or joining it later may be in a relief group.
+			var reliefToday = LocalToday(await _departments.GetDepartmentByIdAsync(rule.DepartmentId, false), DateTime.UtcNow);
+			var onShift = new HashSet<string>(Resgrid.Model.Roster.StandingRoster.OnOrAfter(shift.Personnel, reliefToday).Select(p => p.UserId),
+				StringComparer.OrdinalIgnoreCase);
 			foreach (var pair in memberGroups ?? new Dictionary<string, int>())
 			{
 				if (string.IsNullOrWhiteSpace(pair.Key) || pair.Value == 0)
@@ -731,11 +745,13 @@ namespace Resgrid.Services
 			var now = DateTime.UtcNow;
 			ReliefRule existing = null;
 			string before = null;
+			var typeChanged = false;
 			if (rule.ReliefRuleId > 0)
 			{
 				existing = await _reliefRules.GetByIdForDepartmentAsync(rule.DepartmentId, rule.ReliefRuleId);
 				if (existing == null || existing.ShiftId != rule.ShiftId)
 					return RotationOutcome<ReliefRule>.Fail(RotationErrors.NotFound);
+				typeChanged = existing.TimeOffTypeId != timeOffTypeId;
 				before = JsonConvert.SerializeObject(new { Rule = ReliefSnapshot(existing), Members = await _reliefMembers.GetForRuleAsync(rule.DepartmentId, existing.ReliefRuleId) });
 			}
 
@@ -748,7 +764,7 @@ namespace Resgrid.Services
 				{
 					existing.Name = name;
 					existing.EveryNthTour = rule.EveryNthTour;
-					existing.TimeOffTypeId = rule.TimeOffTypeId;
+					existing.TimeOffTypeId = timeOffTypeId;
 					existing.IsActive = true;
 					existing.UpdatedOn = now;
 					written = await _reliefRules.UpdateAsync(existing, cancellationToken);
@@ -761,7 +777,7 @@ namespace Resgrid.Services
 						ShiftId = rule.ShiftId,
 						Name = name,
 						EveryNthTour = rule.EveryNthTour,
-						TimeOffTypeId = rule.TimeOffTypeId,
+						TimeOffTypeId = timeOffTypeId,
 						IsActive = true,
 						CreatedOn = now,
 						CreatedByUserId = userId
@@ -785,6 +801,17 @@ namespace Resgrid.Services
 				JsonConvert.SerializeObject(new { Rule = ReliefSnapshot(saved), Members = members.Select(m => new { m.UserId, m.ReliefGroup }) }));
 
 			var department = await _departments.GetDepartmentByIdAsync(saved.DepartmentId, false);
+			// A new time-off type re-grants the rule's future days in the new form: the system cancels the days not started yet, and the apply
+			// below grants them again (a day a person cancelled stays cancelled).
+			if (typeChanged && department != null)
+			{
+				foreach (var day in (await _reliefDays.GetForRuleAsync(saved.DepartmentId, saved.ReliefRuleId, LocalToday(department, now), DateTime.MaxValue.Date) ??
+				                     new List<ShiftReliefDay>()).Where(d => !d.IsCancelled))
+				{
+					if (ShiftTimes.ComputeUtcWindow(day.Day, shift, department).StartUtc > now)
+						await CancelReliefRowAsync(day, null, cancellationToken);
+				}
+			}
 			var pattern = await GetPatternAsync(saved.DepartmentId, binding.RotationPatternId);
 			var grid = RotationGrid.Parse(pattern);
 			if (grid != null)
@@ -871,8 +898,14 @@ namespace Resgrid.Services
 			var from = fromLocal.HasValue && fromLocal.Value.Date > today ? fromLocal.Value.Date : today;
 			var through = today.AddDays(ReliefDaysAhead);
 			var exceptions = await _exceptions.GetForShiftAsync(shift.DepartmentId, shift.ShiftId, today.AddDays(-grid.CycleDays), through.AddDays(grid.CycleDays)) ?? new List<ShiftDayException>();
+			bool? timeOffOn = null;
 			foreach (var rule in rules)
 			{
+				// With a time-off type (and time off on), each day is granted as approved time off of that type, which owns the leave period;
+				// otherwise it is plain relief leave.
+				if (rule.TimeOffTypeId.HasValue && !timeOffOn.HasValue)
+					timeOffOn = await _timeOff.Value.IsEnabledAsync(shift.DepartmentId);
+				var asTimeOff = rule.TimeOffTypeId.HasValue && timeOffOn == true;
 				var members = await _reliefMembers.GetForRuleAsync(shift.DepartmentId, rule.ReliefRuleId) ?? new List<ReliefRuleMember>();
 				var wanted = ReliefCalculator.ReliefDays(grid, binding, rule, members, from, through, exceptions);
 				var ledger = (await _reliefDays.GetForRuleAsync(shift.DepartmentId, rule.ReliefRuleId, today, through) ?? new List<ShiftReliefDay>())
@@ -890,9 +923,12 @@ namespace Resgrid.Services
 					var window = ShiftTimes.ComputeUtcWindow(day, shift, department);
 					var granted = await InTransactionAsync(async () =>
 					{
-						var leave = await _leave.SaveReliefAsync(shift.DepartmentId, memberId, window.StartUtc, window.EndUtc, userId, cancellationToken);
+						var leave = asTimeOff
+							? await _timeOff.Value.GrantReliefAsync(shift.DepartmentId, memberId, rule.TimeOffTypeId.Value, window.StartUtc, window.EndUtc, userId, cancellationToken)
+							: await _leave.SaveReliefAsync(shift.DepartmentId, memberId, window.StartUtc, window.EndUtc, userId, cancellationToken);
 						if (leave == null)
 							return false;
+						var requestId = asTimeOff ? leave.TimeOffRequestId : null;
 
 						if (row == null)
 						{
@@ -904,12 +940,14 @@ namespace Resgrid.Services
 								UserId = leave.UserId,
 								Day = day,
 								MemberLeavePeriodId = leave.MemberLeavePeriodId,
+								TimeOffRequestId = requestId,
 								CreatedOn = utcNow
 							}, cancellationToken);
 						}
 						else
 						{
 							row.MemberLeavePeriodId = leave.MemberLeavePeriodId;
+							row.TimeOffRequestId = requestId;
 							row.CancelledOn = null;
 							row.CancelledByUserId = null;
 							await _reliefDays.UpdateAsync(row, cancellationToken);
@@ -946,9 +984,14 @@ namespace Resgrid.Services
 		private Task CancelReliefRowAsync(ShiftReliefDay row, string userId, CancellationToken cancellationToken) =>
 			InTransactionAsync(async () =>
 			{
-				if (row.MemberLeavePeriodId.HasValue)
+				// A day granted as time off is cancelled through its request (which removes the leave period it owns); plain relief leave
+				// is removed directly.
+				if (row.TimeOffRequestId.HasValue)
+					await _timeOff.Value.RevokeReliefAsync(row.DepartmentId, row.TimeOffRequestId.Value, userId, cancellationToken);
+				else if (row.MemberLeavePeriodId.HasValue)
 					await _leave.RemoveReliefAsync(row.DepartmentId, row.MemberLeavePeriodId.Value, cancellationToken);
 				row.MemberLeavePeriodId = null;
+				row.TimeOffRequestId = null;
 				row.CancelledOn = DateTime.UtcNow;
 				row.CancelledByUserId = userId;
 				await _reliefDays.UpdateAsync(row, cancellationToken);
@@ -995,7 +1038,7 @@ namespace Resgrid.Services
 					WorksToday = schedule.Contains(today),
 					OnDutyNow = (shift.Days ?? new List<ShiftDay>()).Any(d => d?.StartsOnUtc != null && d.EndsOnUtc != null && d.StartsOnUtc <= atUtc && d.EndsOnUtc > atUtc),
 					NextWorkDay = schedule.Cast<DateTime?>().FirstOrDefault(),
-					MemberUserIds = (shift.Personnel ?? new List<ShiftPerson>()).Where(p => p?.UserId != null).Select(p => p.UserId)
+					MemberUserIds = Resgrid.Model.Roster.StandingRoster.On(shift.Personnel, today).Select(p => p.UserId)
 						.Distinct(StringComparer.OrdinalIgnoreCase).ToList()
 				});
 			}

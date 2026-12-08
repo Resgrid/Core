@@ -1,0 +1,249 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>Notificaciones de turnos</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabSettings" xml:space="preserve">
+    <value>Configuración del departamento</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabMine" xml:space="preserve">
+    <value>Mis notificaciones</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsTitle" xml:space="preserve">
+    <value>Configuración de notificaciones</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsHelp" xml:space="preserve">
+    <value>Cómo llegan los avisos de turnos a sus miembros. Los destinatarios siempre son específicos: un turno nuevo se anuncia a los miembros de sus grupos y de su lista, nunca a todo el departamento, y un guardado sin cambios no envía nada.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsSaved" xml:space="preserve">
+    <value>Configuración de notificaciones guardada.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DigestAllowedLabel" xml:space="preserve">
+    <value>Los miembros pueden elegir un resumen diario</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DigestAllowedHelp" xml:space="preserve">
+    <value>Los miembros que lo elijan reciben los avisos no urgentes (cambios de turno, asignaciones con más de 24 horas de antelación, decisiones de inscripción e intercambios) en un solo aviso al día.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DigestTimeLabel" xml:space="preserve">
+    <value>Hora del resumen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DigestTimeHelp" xml:space="preserve">
+    <value>La hora local del departamento a la que se envía el resumen diario.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DigestTimeInvalid" xml:space="preserve">
+    <value>Introduzca la hora del resumen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuietHoursLabel" xml:space="preserve">
+    <value>Horas de silencio</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuietHoursHelp" xml:space="preserve">
+    <value>Los avisos de turno no urgentes esperan hasta que terminan las horas de silencio. Un cambio en un día de turno que empieza en menos de 24 horas siempre se envía de inmediato.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuietStartLabel" xml:space="preserve">
+    <value>Desde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuietEndLabel" xml:space="preserve">
+    <value>Hasta</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuietHoursInvalid" xml:space="preserve">
+    <value>Introduzca las dos horas de silencio.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExemptLabel" xml:space="preserve">
+    <value>Enviar avisos de turno sea cual sea el nivel de disponibilidad del miembro</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExemptHelp" xml:space="preserve">
+    <value>Los miembros cuyo nivel de disponibilidad detendría las notificaciones (por ejemplo No disponible) siguen recibiendo avisos de turno. Los miembros desactivados o eliminados nunca.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproverRolesLabel" xml:space="preserve">
+    <value>Roles de aprobadores</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproverRolesHelp" xml:space="preserve">
+    <value>Los miembros de estos roles también reciben solicitudes de aprobación de inscripciones e intercambios, además de los administradores del departamento y de grupo.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproverRolesNone" xml:space="preserve">
+    <value>Este departamento no tiene roles de personal.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemindersLabel" xml:space="preserve">
+    <value>Enviar un recordatorio antes de cada día de turno</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemindersHelp" xml:space="preserve">
+    <value>Los miembros que trabajan ese día reciben un recordatorio antes de que empiece (cada miembro puede desactivarlo). El recordatorio de 24 horas también sigue esta opción.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeadMinutesLabel" xml:space="preserve">
+    <value>Antelación del recordatorio (minutos)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeadMinutesHelp" xml:space="preserve">
+    <value>Cuántos minutos antes de que empiece un día de turno se envía el recordatorio y se activa el disparador de flujo de trabajo de inicio del día de turno (0 es al inicio, hasta 1440).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeadMinutesInvalid" xml:space="preserve">
+    <value>Introduzca una antelación de 0 a 1440 minutos.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MineTitle" xml:space="preserve">
+    <value>Mis notificaciones de turnos</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MineHelp" xml:space="preserve">
+    <value>Elija qué avisos de turno recibe en este departamento.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MineSaved" xml:space="preserve">
+    <value>Se guardaron sus preferencias de notificaciones de turnos.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoriesLabel" xml:space="preserve">
+    <value>Enviarme</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryShiftChanges" xml:space="preserve">
+    <value>Cambios de turno</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryShiftChangesHelp" xml:space="preserve">
+    <value>Se creó o cambió un turno en el que está o a cuyos grupos pertenece, o se añadieron días.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryAssignments" xml:space="preserve">
+    <value>Asignaciones</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryAssignmentsHelp" xml:space="preserve">
+    <value>Le añadieron o quitaron de un día de turno.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AssignmentsAlwaysSent" xml:space="preserve">
+    <value>Los cambios en un día de turno que empieza en menos de 24 horas siempre se envían, aunque Asignaciones esté desactivado.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategorySignupDecisions" xml:space="preserve">
+    <value>Decisiones de inscripción</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategorySignupDecisionsHelp" xml:space="preserve">
+    <value>Una decisión sobre su propia solicitud de inscripción.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryTrades" xml:space="preserve">
+    <value>Intercambios</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryTradesHelp" xml:space="preserve">
+    <value>Solicitudes de intercambio, ofertas y resultados.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryApprovals" xml:space="preserve">
+    <value>Solicitudes de aprobación</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryApprovalsHelp" xml:space="preserve">
+    <value>Inscripciones y solicitudes de intercambio que esperan su aprobación.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryReminders" xml:space="preserve">
+    <value>Recordatorios</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryRemindersHelp" xml:space="preserve">
+    <value>Un recordatorio antes de que empiece un día de turno en el que trabaja.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemindersOffNote" xml:space="preserve">
+    <value>Su departamento no envía recordatorios de turno.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DigestLabel" xml:space="preserve">
+    <value>Enviar los avisos no urgentes en un resumen diario</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DigestHelp" xml:space="preserve">
+    <value>Los cambios de turno, las asignaciones con más de 24 horas de antelación, las decisiones de inscripción y los intercambios se reúnen y se envían una vez al día a las {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotificationSettingsButton" xml:space="preserve">
+    <value>Configuración de notificaciones</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

@@ -699,6 +699,54 @@
   <data name="W.shifts.coverage.StaticShift" xml:space="preserve">
     <value>وردية ثابتة</value>
   </data>
+  <data name="W.shifts.seats.Title" xml:space="preserve">
+    <value>المقاعد الشاغرة</value>
+  </data>
+  <data name="W.shifts.seats.Description" xml:space="preserve">
+    <value>المواقع المطلوبة والحد الأدنى من الطاقم التي لا تزال غير مشغولة في ورديات الأيام القادمة، من توقعات التغطية.</value>
+  </data>
+  <data name="W.shifts.seats.Setting.days" xml:space="preserve">
+    <value>عدد الأيام القادمة</value>
+  </data>
+  <data name="W.shifts.seats.Setting.maxItems" xml:space="preserve">
+    <value>الحد الأقصى للعناصر المعروضة</value>
+  </data>
+  <data name="W.shifts.seats.Empty" xml:space="preserve">
+    <value>لا توجد مقاعد شاغرة في هذه الفترة.</value>
+  </data>
+  <data name="W.shifts.seats.NotScheduler" xml:space="preserve">
+    <value>المقاعد الشاغرة مخصصة لمشرفي الورديات.</value>
+  </data>
+  <data name="W.shifts.seats.Disabled" xml:space="preserve">
+    <value>تنبيهات تغطية المقاعد متوقفة لهذا القسم.</value>
+  </data>
+  <data name="W.shifts.seats.OpenSeats" xml:space="preserve">
+    <value>مقاعد شاغرة</value>
+  </data>
+  <data name="W.shifts.seats.ShiftsAffected" xml:space="preserve">
+    <value>الورديات المتأثرة: {0}</value>
+  </data>
+  <data name="W.shifts.seats.Short" xml:space="preserve">
+    <value>النقص: {0}</value>
+  </data>
+  <data name="W.shifts.seats.Position" xml:space="preserve">
+    <value>الموقع</value>
+  </data>
+  <data name="W.shifts.seats.Complement" xml:space="preserve">
+    <value>الحد الأدنى من الطاقم</value>
+  </data>
+  <data name="W.shifts.seats.Today" xml:space="preserve">
+    <value>اليوم</value>
+  </data>
+  <data name="W.shifts.seats.Tomorrow" xml:space="preserve">
+    <value>غدًا</value>
+  </data>
+  <data name="W.shifts.seats.ViewAll" xml:space="preserve">
+    <value>عرض جميع تنبيهات التغطية</value>
+  </data>
+  <data name="W.shifts.seats.ViewAllMore" xml:space="preserve">
+    <value>عرض الكل ({0} أخرى)</value>
+  </data>
   <data name="W.trainings.mine.Title" xml:space="preserve">
     <value>تدريباتي</value>
   </data>

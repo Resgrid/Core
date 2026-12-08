@@ -42,6 +42,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		private readonly IWorkOrdersService _orders;
 		private readonly Resgrid.Model.Providers.IPdfProvider _pdf;
 		private readonly IInventoryCatalogService _catalog;
+		private readonly IShiftRotationService _rotations;
 
 		/// <summary>How many serialized assets the impairment form's picker lists.</summary>
 		public const int AssetChoiceLimit = 500;
@@ -49,10 +50,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 		public FireProtectionController(IFireProtectionService fire, IReadinessLabelService labels, IDepartmentsService departments, IUserProfileService profiles,
 			IPersonnelRolesService roles, IDepartmentGroupsService groups, IRecordsPermitsService permits, IProtectedGrantContext grant,
 			IStringLocalizer<Resgrid.Localization.Areas.User.FireProtection.FireProtection> strings, Resgrid.Model.Providers.IPdfProvider pdf, IInventoryCatalogService catalog,
-			IWorkOrdersService orders = null)
+			IShiftRotationService rotations, IWorkOrdersService orders = null)
 		{
 			_fire = fire; _labels = labels; _departments = departments; _profiles = profiles; _roles = roles; _groups = groups; _permits = permits; _grant = grant;
-			_strings = strings; _pdf = pdf; _catalog = catalog; _orders = orders;
+			_strings = strings; _pdf = pdf; _catalog = catalog; _rotations = rotations; _orders = orders;
 		}
 
 		// ---------------------------------------------------------------- evidence and exports (FW4)
@@ -186,6 +187,20 @@ namespace Resgrid.Web.Areas.User.Controllers
 				.Where(m => DepartmentMemberStateHelper.IsActiveMember(m, DepartmentId))
 				.Select(m => new SelectListItem(profiles.TryGetValue(m.UserId, out var p) && p != null ? p.FullName.AsFirstNameLastName : m.UserId, m.UserId))
 				.OrderBy(i => i.Text, StringComparer.CurrentCultureIgnoreCase).ToList();
+		}
+
+		/// <summary>
+		/// The crew labels the start form offers for "watchers from a crew" (Shifts SM3); none while Shifts.Rotations is off. The picker is
+		/// optional, so a failed rotation read offers no crews rather than failing the form.
+		/// </summary>
+		private async Task<List<string>> CrewsAsync()
+		{
+			try { return Resgrid.Model.Rotations.CrewAudience.Labels(await _rotations.GetCrewsAsync(DepartmentId, DateTime.UtcNow)); }
+			catch (Exception ex) when (ex is not OperationCanceledException)
+			{
+				Resgrid.Framework.Logging.LogException(ex, "Fire watch start: the crews could not be read; no crew picker is offered.");
+				return new List<string>();
+			}
 		}
 
 		private DepartmentTime Time => DepartmentTime.From(ViewData);
@@ -398,7 +413,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (source == FireWatchSource.Call && callId.HasValue) { input.Title = string.Format(_strings["CallWatchTitle"].Value, callId.Value); context = callId.Value.ToString(); }
 			return View("StartWatch", new FireWatchStartView
 			{
-				Input = input, Types = types, Members = await MembersAsync(), Context = context,
+				Input = input, Types = types, Members = await MembersAsync(), Crews = await CrewsAsync(), Context = context,
 				CheckpointLabels = await _labels.ListAsync(DepartmentId, ReadinessLabelTarget.FireWatchCheckpoint), Error = TempData[ErrorKey] as string
 			});
 		}

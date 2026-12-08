@@ -153,6 +153,27 @@ namespace Resgrid.Model.Roster
 		}
 
 		/// <summary>
+		/// <see cref="UtcWindow(ShiftDay, Shift, Department)"/> for callers that convert local times with their own zone (a checklist recurrence or a
+		/// shift-log anchor keeps its own zone id): the stored instants when the day has a valid pair, else the shift's start minute and duration
+		/// (<see cref="Resolve"/>, which reads the legacy text exactly as <see cref="ShiftTimeWindow.GetWindow(DateTime, string, string, int?)"/> did
+		/// for rows saved before SM1) converted with <paramref name="localToUtc"/>.
+		/// </summary>
+		public static (DateTime StartUtc, DateTime EndUtc) UtcWindowIn(ShiftDay day, Shift shift, Func<DateTime, DateTime> localToUtc)
+		{
+			if (day == null)
+				throw new ArgumentNullException(nameof(day));
+			if (localToUtc == null)
+				throw new ArgumentNullException(nameof(localToUtc));
+
+			if (day.StartsOnUtc.HasValue && day.EndsOnUtc.HasValue && day.EndsOnUtc.Value > day.StartsOnUtc.Value)
+				return (DateTime.SpecifyKind(day.StartsOnUtc.Value, DateTimeKind.Utc), DateTime.SpecifyKind(day.EndsOnUtc.Value, DateTimeKind.Utc));
+
+			var (startMinute, duration) = Resolve(shift ?? day.Shift);
+			var (start, end) = LocalWindow(day.Day, startMinute, duration);
+			return (DateTime.SpecifyKind(localToUtc(start), DateTimeKind.Utc), DateTime.SpecifyKind(localToUtc(end), DateTimeKind.Utc));
+		}
+
+		/// <summary>
 		/// The day's department-local [start, end): its stored instants converted with the department's zone when it has a valid pair (a day that
 		/// had started when the shift's times were edited keeps the window it runs with), else the shift's current times
 		/// (<see cref="ShiftTimeWindow.GetWindow(DateTime, Shift)"/>). Without a department (none given, none on the shift) the shift's times are used.

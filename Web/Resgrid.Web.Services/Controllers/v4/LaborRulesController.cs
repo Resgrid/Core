@@ -422,6 +422,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 		public static LaborRuleFindingData FindingData(string userId, LaborRuleFinding finding)
 		{
 			var known = Enum.IsDefined(typeof(LaborRuleKinds), finding.Kind);
+			var overlap = finding.Kind == LaborRuleBuiltInKinds.OverlappingShift;
 			return new LaborRuleFindingData
 			{
 				UserId = userId,
@@ -429,14 +430,16 @@ namespace Resgrid.Web.Services.Controllers.v4
 				RuleSetVersion = finding.RuleSetVersion,
 				LaborRuleId = finding.LaborRuleId,
 				Kind = finding.Kind,
-				KindName = known ? LaborRulesText.KindName(((LaborRuleKinds)finding.Kind).ToString()) : null,
+				KindName = known ? LaborRulesText.KindName(((LaborRuleKinds)finding.Kind).ToString()) : overlap ? LaborRulesText.OverlapName() : null,
 				Severity = finding.Severity,
 				SeverityName = Enum.IsDefined(typeof(LaborRuleSeverities), finding.Severity) ? LaborRulesText.SeverityName(((LaborRuleSeverities)finding.Severity).ToString()) : null,
 				Measured = finding.Measured,
 				Limit = finding.Limit,
 				WindowStartUtc = finding.WindowStartUtc,
 				WindowEndUtc = finding.WindowEndUtc,
-				Message = known ? LaborRulesText.Explain(((LaborRuleKinds)finding.Kind).ToString(), finding.Measured, finding.Limit) : finding.Measure
+				Message = known ? LaborRulesText.Explain(((LaborRuleKinds)finding.Kind).ToString(), finding.Measured, finding.Limit)
+					: overlap ? LaborRulesText.ExplainOverlap(finding.Detail, finding.Measured)
+					: finding.Measure
 			};
 		}
 

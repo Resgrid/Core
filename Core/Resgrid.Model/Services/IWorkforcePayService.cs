@@ -28,6 +28,8 @@ namespace Resgrid.Model.Services
 		Task<WorkforceAccrualBank> SaveAccrualBankAsync(WorkforcePayActor actor, WorkforceAccrualBank bank);
 		Task<WorkforceAccrualRule> SaveAccrualRuleAsync(WorkforcePayActor actor, WorkforceAccrualRule rule);
 		Task<WorkforcePayrollExportProfile> SaveExportProfileAsync(WorkforcePayActor actor, WorkforcePayrollExportProfile profile);
+		/// <summary>Export payroll: acknowledge (or withdraw) that this profile's files may leave Resgrid through a workflow step (shifts plan §12.5).</summary>
+		Task<WorkforcePayrollExportProfile> SetExportEgressAcknowledgementAsync(WorkforcePayActor actor, string profileId, bool acknowledged, int revision);
 
 		// ---- members and pay rates (the shared compensation store: Business Ops reads these, no double entry)
 		Task<List<WorkforcePayMemberView>> GetMembersAsync(WorkforcePayActor actor);
@@ -55,6 +57,10 @@ namespace Resgrid.Model.Services
 		/// <summary>A supervisor approves (Submitted to Approved); never their own card unless the department allows it for administrators.</summary>
 		Task<WorkforceTimecardDetailView> ApproveTimecardAsync(WorkforcePayActor actor, string timecardId, int revision);
 		Task<WorkforceTimecardDetailView> ReturnTimecardAsync(WorkforcePayActor actor, string timecardId, string reason, int revision);
+		/// <summary>The "My reviews" timecard lane: submitted cards the actor can approve directly, oldest submission first (ids and periods only).
+		/// Null when the actor approves nothing here (module off, add-on not licensed, no seat, no Approve timecards) or while an approval chain
+		/// decides timecards.</summary>
+		Task<WorkforceTimecardApprovalQueue> GetTimecardApprovalQueueAsync(WorkforcePayActor actor, int take);
 		/// <summary>Locks approved cards of a period (Approved to Locked): posts their accruals and publishes their hours to Business Ops costing.</summary>
 		Task<int> LockPeriodAsync(WorkforcePayActor actor, string payCalendarId, DateTime periodDate);
 		/// <summary>Reopens a locked card that was not exported; an exported card is corrected by an adjustment on the next card.</summary>
@@ -64,6 +70,13 @@ namespace Resgrid.Model.Services
 		Task<WorkforcePunchStatus> GetPunchStatusAsync(WorkforcePayActor actor);
 		Task<WorkforcePunchStatus> PunchAsync(WorkforcePayActor actor, WorkforcePunchInput input);
 		Task<List<WorkforceTimePunch>> GetPunchesAsync(WorkforcePayActor actor, string userId, DateTime fromLocal, DateTime toLocal);
+
+		/// <summary>The department's station kiosks (pay setup managers and approvers, who open their screens). The code secret never leaves the service.</summary>
+		Task<List<WorkforceTimeClockKiosk>> GetKiosksAsync(WorkforcePayActor actor);
+		/// <summary>Creates or updates a kiosk (name, station, archived); a new kiosk gets its code secret.</summary>
+		Task<WorkforceTimeClockKiosk> SaveKioskAsync(WorkforcePayActor actor, WorkforceTimeClockKiosk kiosk);
+		/// <summary>The kiosk screen's current code (pay setup managers and approvers, who open the screen on the station device).</summary>
+		Task<WorkforceKioskScreen> GetKioskScreenAsync(WorkforcePayActor actor, string kioskId);
 
 		// ---- accruals
 		/// <summary>A member's balances in every active bank as of a date (no gate: callers are services that already enforce theirs).</summary>
@@ -90,5 +103,32 @@ namespace Resgrid.Model.Services
 		/// <summary>Brings a timecard's Business Ops hours copy to the card as it now stands (the domain event outbox runs it after a lock or reopen
 		/// commits, and retries it). No gate: the outbox is the only caller. Throws when the copy could not be written, so the outbox retries.</summary>
 		Task SyncBusinessOpsCopyAsync(int departmentId, string timecardId, string actorUserId = null);
+
+		// Labor reports (SM7)
+		/// <summary>Labor hours by member and pay period from every timecard whose period overlaps [<paramref name="from"/>, <paramref name="to"/>]
+		/// (at most 400 days; 400 InvalidRange), each card shown whole. Hours only, never money. Pay setup managers see every member, approvers
+		/// the members in their approval scope (their group when locked to it); 403 PermissionRequired otherwise. <paramref name="groupId"/>
+		/// narrows the scope to one group.</summary>
+		Task<WorkforceLaborHoursReport> GetLaborHoursReportAsync(WorkforcePayActor actor, DateTime from, DateTime to, int? groupId = null);
+		/// <summary>The average weekly working time (EU WTD / UK WTR) per member over the <paramref name="weeks"/> weeks (1-52) ending on
+		/// <paramref name="endDate"/>, against <paramref name="weeklyLimit"/> hours: worked hours only (leave, payouts, premiums and shifts traded
+		/// away left out). Null weeks or limit take the rolling-average check (106) of the department's default rule set, else 17 weeks and 48
+		/// hours (400 InvalidInput when out of range). Same viewers and scope as <see cref="GetLaborHoursReportAsync"/>. Opt-outs are SM4 data:
+		/// callers mark them with <see cref="WorkingTimeAverageCalculator.ApplyOptOuts"/>.</summary>
+		Task<WorkforceWorkingTimeAverageReport> GetWorkingTimeAverageReportAsync(WorkforcePayActor actor, DateTime endDate, int? weeks = null, decimal? weeklyLimit = null,
+			int? groupId = null);
+
+		// ---- Approvals engine (TimecardApproval subject source, shifts plan §12.4 rule 5). System calls for the source: no actor.
+		/// <summary>Workforce Pro licensed and Workforce.Timecards on (fails closed).</summary>
+		Task<bool> IsTimecardApprovalAvailableAsync(int departmentId);
+		/// <summary>The timecard as an approval subject (hours, never money); null when it is not in the department.</summary>
+		Task<Approvals.ApprovalSubjectInfo> DescribeTimecardForApprovalAsync(int departmentId, string timecardId);
+		/// <summary>Submitted cards not yet with the chain, newest first.</summary>
+		Task<List<Approvals.ApprovalSubjectInfo>> GetTimecardApprovalCandidatesAsync(int departmentId, int take);
+		/// <summary>The chain approved the card: it is approved as the deciding approver (blocking findings, a changed card or an approver with lines
+		/// on it refuse, and the refusal is recorded on the approval).</summary>
+		Task OnTimecardChainApprovedAsync(Approvals.ApprovalRequest approval, string approverUserId, CancellationToken cancellationToken = default);
+		/// <summary>The chain rejected the card: it goes back to the member (Open) with the reason.</summary>
+		Task OnTimecardChainRejectedAsync(Approvals.ApprovalRequest approval, string userId, string reason, CancellationToken cancellationToken = default);
 	}
 }

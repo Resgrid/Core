@@ -9,11 +9,11 @@ import {
   type KeyboardEvent,
   type MouseEvent as ReactMouseEvent,
   type ReactNode,
-  type RefObject,
 } from 'react';
 import { createPortal } from 'react-dom';
 import { t } from '../i18n';
 import type { ToastAction } from '../runtime';
+import { trapTab, useFocusReturn } from '../../shared/overlays';
 
 // Overlays render into document.body: .rg-dash is a size container (container-type), which also makes it the
 // containing block for position: fixed descendants, so a drawer or dialog inside it would be positioned wrongly.
@@ -22,45 +22,8 @@ export function DashLayer({ children }: { children: ReactNode }) {
   return createPortal(<div className="rg-dash-layer">{children}</div>, document.body);
 }
 
-const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-
-function trapTab(event: KeyboardEvent, container: HTMLElement | null): void {
-  if (event.key !== 'Tab' || !container) {
-    return;
-  }
-  const items = Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((item) => item.offsetParent !== null);
-  if (items.length === 0) {
-    return;
-  }
-  const first = items[0];
-  const last = items[items.length - 1];
-  if (event.shiftKey && document.activeElement === first) {
-    event.preventDefault();
-    last.focus();
-  } else if (!event.shiftKey && document.activeElement === last) {
-    event.preventDefault();
-    first.focus();
-  }
-}
-
-/** Keeps focus inside `container` while mounted and returns it to whatever had it before. */
-export function useFocusReturn(container: RefObject<HTMLElement | null>, initialSelector?: string): void {
-  useEffect(() => {
-    const previous = document.activeElement as HTMLElement | null;
-    const box = container.current;
-    const initial =
-      (initialSelector ? box?.querySelector<HTMLElement>(initialSelector) : null) ??
-      box?.querySelector<HTMLElement>('[data-autofocus]') ??
-      box?.querySelector<HTMLElement>(FOCUSABLE);
-    initial?.focus();
-    return () => {
-      if (previous && previous.isConnected && typeof previous.focus === 'function') {
-        previous.focus();
-      }
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-}
+// The focus trap and focus return are shared with the Shifts workspace (components/shared/overlays).
+export { useFocusReturn };
 
 export interface DialogProps {
   title: ReactNode;

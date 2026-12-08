@@ -699,6 +699,54 @@
   <data name="W.shifts.coverage.StaticShift" xml:space="preserve">
     <value>Turno estático</value>
   </data>
+  <data name="W.shifts.seats.Title" xml:space="preserve">
+    <value>Plazas abiertas</value>
+  </data>
+  <data name="W.shifts.seats.Description" xml:space="preserve">
+    <value>Puestos obligatorios y dotaciones mínimas aún sin cubrir en los turnos de los próximos días, según la previsión de cobertura.</value>
+  </data>
+  <data name="W.shifts.seats.Setting.days" xml:space="preserve">
+    <value>Días por adelantado</value>
+  </data>
+  <data name="W.shifts.seats.Setting.maxItems" xml:space="preserve">
+    <value>Máximo de elementos en la lista</value>
+  </data>
+  <data name="W.shifts.seats.Empty" xml:space="preserve">
+    <value>No hay plazas abiertas en este período.</value>
+  </data>
+  <data name="W.shifts.seats.NotScheduler" xml:space="preserve">
+    <value>Las plazas abiertas son para supervisores de turnos.</value>
+  </data>
+  <data name="W.shifts.seats.Disabled" xml:space="preserve">
+    <value>Las alertas de cobertura de plazas están desactivadas para este departamento.</value>
+  </data>
+  <data name="W.shifts.seats.OpenSeats" xml:space="preserve">
+    <value>Plazas abiertas</value>
+  </data>
+  <data name="W.shifts.seats.ShiftsAffected" xml:space="preserve">
+    <value>Turnos afectados: {0}</value>
+  </data>
+  <data name="W.shifts.seats.Short" xml:space="preserve">
+    <value>Faltan {0}</value>
+  </data>
+  <data name="W.shifts.seats.Position" xml:space="preserve">
+    <value>Puesto</value>
+  </data>
+  <data name="W.shifts.seats.Complement" xml:space="preserve">
+    <value>Dotación mínima</value>
+  </data>
+  <data name="W.shifts.seats.Today" xml:space="preserve">
+    <value>Hoy</value>
+  </data>
+  <data name="W.shifts.seats.Tomorrow" xml:space="preserve">
+    <value>Mañana</value>
+  </data>
+  <data name="W.shifts.seats.ViewAll" xml:space="preserve">
+    <value>Ver todas las alertas de cobertura</value>
+  </data>
+  <data name="W.shifts.seats.ViewAllMore" xml:space="preserve">
+    <value>Ver todas ({0} más)</value>
+  </data>
   <data name="W.trainings.mine.Title" xml:space="preserve">
     <value>Mis capacitaciones</value>
   </data>

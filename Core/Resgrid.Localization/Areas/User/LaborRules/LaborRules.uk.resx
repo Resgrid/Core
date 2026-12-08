@@ -210,6 +210,18 @@
     <value>Зміна тривалістю {0} год потребує перерви після {1} год.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Kind.OverlappingShift" xml:space="preserve">
+    <value>Зміна, що перетинається</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.OverlappingShift" xml:space="preserve">
+    <value>Перетинається з {0} на {1} год.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.OverlappingShiftUnnamed" xml:space="preserve">
+    <value>Перетинається з іншою зміною на {0} год.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="Explain.RollingAverageHours" xml:space="preserve">
     <value>Робота в середньому становить {0} год на тиждень за обліковий період; межа — {1} год.</value>
     <comment>machine-translated</comment>

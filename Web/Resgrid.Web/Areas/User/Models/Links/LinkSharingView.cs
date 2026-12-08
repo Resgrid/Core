@@ -14,5 +14,8 @@ namespace Resgrid.WebCore.Areas.User.Models.Links
 		public bool Orders { get; set; }
 		public bool Protocols { get; set; }
 		public bool Training { get; set; }
+
+		/// <summary>Shifts SM2 VS7: the side shares its shift roster (read on the other side's Shifts Sharing page).</summary>
+		public bool Roster { get; set; }
 	}
 }

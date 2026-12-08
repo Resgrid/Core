@@ -399,4 +399,8 @@
   <data name="TaskReferenceAdopted" xml:space="preserve">
     <value>öppnad från den här raden; sparas med posten</value>
   </data>
+  <data name="Crews" xml:space="preserve"><value>Besättningar</value></data>
+  <data name="OnDutyNow" xml:space="preserve"><value>i tjänst nu</value></data>
+  <data name="FireWatchTaskTitle" xml:space="preserve"><value>Uppföljning av brandvakt: {0}</value></data>
+  <data name="ImpairmentTaskTitle" xml:space="preserve"><value>Uppföljning av urdrifttagning: {0}</value></data>
 </root>

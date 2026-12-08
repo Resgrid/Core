@@ -399,4 +399,8 @@
   <data name="TaskReferenceAdopted" xml:space="preserve">
     <value>ανοίχτηκε από αυτή τη γραμμή· αποθηκεύεται με την εγγραφή</value>
   </data>
+  <data name="Crews" xml:space="preserve"><value>Πληρώματα</value></data>
+  <data name="OnDutyNow" xml:space="preserve"><value>σε υπηρεσία τώρα</value></data>
+  <data name="FireWatchTaskTitle" xml:space="preserve"><value>Ενέργειες συνέχειας πυροφύλαξης: {0}</value></data>
+  <data name="ImpairmentTaskTitle" xml:space="preserve"><value>Ενέργειες συνέχειας θέσης εκτός λειτουργίας: {0}</value></data>
 </root>

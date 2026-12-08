@@ -70,6 +70,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 		private readonly IDepartmentTasksService _departmentTasks;
 		/// <summary>Lifeguard use case G4: the scheduled USLA annual statistics are offered when the department has a lifeguard daily log definition.</summary>
 		private readonly IUslaStatisticsService _uslaStatistics;
+		/// <summary>Workforce Pro SM7: the scheduled labor reports (20, 21) are offered to members who hold Manage pay setup or Approve timecards while the add-on is licensed.</summary>
+		private readonly IWorkforceLaborScheduledReportService _laborReports;
 		private readonly ILimitsService _limitsService;
 		private readonly IStringLocalizer<Resgrid.Localization.Areas.User.Profile.Profile> _profileLocalizer;
 		private readonly IMfaPolicyService _mfaPolicyService;
@@ -87,10 +89,12 @@ namespace Resgrid.Web.Areas.User.Controllers
 			IEventAggregator eventAggregator, IProtectedReadService protectedReadService, IBusinessOperationsAccessService businessOperationsAccess,
 			ILimitsService limitsService, IStringLocalizer<Resgrid.Localization.Areas.User.Profile.Profile> profileLocalizer,
 			IMfaPolicyService mfaPolicyService, IMfaEvidenceService mfaEvidenceService, ISsoBrokerService ssoBroker,
-			ISsoReturnTargetRegistry ssoReturnTargets, IDepartmentTasksService departmentTasks = null, IUslaStatisticsService uslaStatistics = null)
+			ISsoReturnTargetRegistry ssoReturnTargets, IDepartmentTasksService departmentTasks = null, IUslaStatisticsService uslaStatistics = null,
+			IWorkforceLaborScheduledReportService laborReports = null)
 		{
 			_departmentTasks = departmentTasks;
 			_uslaStatistics = uslaStatistics;
+			_laborReports = laborReports;
 			_ssoBroker = ssoBroker;
 			_ssoReturnTargets = ssoReturnTargets;
 			_departmentsService = departmentsService;
@@ -152,6 +156,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 				ReportTypes.ErtManagement => Resgrid.Services.FireProtectionService.Localized("MrTitle", culture),
 				ReportTypes.DepartmentTaskCompletion => Resgrid.Services.DepartmentTasksService.Localized("CompletionReport", "Task completion and overdue", culture),
 				ReportTypes.UslaAnnualStatistics => Resgrid.Services.Records.UslaStatisticsService.Localized("UslaTitle", "USLA annual statistics", culture),
+				ReportTypes.WorkforceLaborHours => Resgrid.Services.WorkforceLaborReportDocuments.Localized("ScheduleNameLaborHours", "Labor hours (Workforce Pro)", culture),
+				ReportTypes.WorkforceWorkingTimeAverage => Resgrid.Services.WorkforceLaborReportDocuments.Localized("ScheduleNameWorkingTime", "Working time average (Workforce Pro)", culture),
 				_ => type.ToString()
 			};
 		}
@@ -160,10 +166,12 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var businessOperationsEnabled = await _businessOperationsAccess.IsEnabledAsync(DepartmentId);
 			var tasksReport = await CanScheduleTaskReportAsync();
 			var uslaReport = await CanScheduleUslaReportAsync();
+			var laborReports = await CanScheduleLaborReportsAsync();
 			return new SelectList(Enum.GetValues<ReportTypes>()
 				.Where(t => !businessOperationsEnabled || t != ReportTypes.Certifications)
 				.Where(t => t != ReportTypes.DepartmentTaskCompletion || tasksReport || t == selected)
 				.Where(t => t != ReportTypes.UslaAnnualStatistics || uslaReport || t == selected)
+				.Where(t => !IsLaborReport(t) || laborReports || t == selected)
 				.Select(t => new { Value = (int)t, Text = ChecklistReportName(t) }), "Value", "Text", (int)selected);
 		}
 
@@ -188,6 +196,22 @@ namespace Resgrid.Web.Areas.User.Controllers
 			try { return await _uslaStatistics.CanReceiveScheduledAsync(DepartmentId, UserId); }
 			catch (Exception ex) { Logging.LogException(ex, "USLA statistics eligibility could not be read for the report schedule picker."); return false; }
 		}
+
+		private static bool IsLaborReport(ReportTypes type) => type is ReportTypes.WorkforceLaborHours or ReportTypes.WorkforceWorkingTimeAverage;
+
+		/// <summary>Workforce Pro SM7: the labor reports are offered while Workforce Pro is licensed with Workforce.Timecards on and the member holds Manage
+		/// pay setup or Approve timecards. Delivery re-checks the same (and the member's approval scope) on every run.</summary>
+		private async Task<bool> CanScheduleLaborReportsAsync()
+		{
+			if (_laborReports == null) return false;
+			try { return await _laborReports.CanReceiveScheduledAsync(DepartmentId, UserId); }
+			catch (Exception ex) { Logging.LogException(ex, "Labor report eligibility could not be read for the report schedule picker."); return false; }
+		}
+
+		/// <summary>Why a labor report schedule cannot be saved; the form keeps the selection (as for USLA).</summary>
+		private static string LaborScheduleUnavailableMessage() => Resgrid.Services.WorkforceLaborReportDocuments.Localized("ScheduleUnavailable",
+			"The labor reports cannot be scheduled: Workforce Pro is not licensed, timecards are off, or you may neither manage pay setup nor approve timecards. Choose another report, or go back and deactivate this schedule.",
+			System.Globalization.CultureInfo.CurrentUICulture);
 
 		/// <summary>Why a USLA schedule cannot be saved; the form keeps the selection so the member can pick another report or go back and deactivate.</summary>
 		private static string UslaScheduleUnavailableMessage() => Resgrid.Services.Records.UslaStatisticsService.Localized("UslaScheduleUnavailable",
@@ -286,6 +310,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return NotFound();
 			if (model.ReportType == ReportTypes.UslaAnnualStatistics && !await CanScheduleUslaReportAsync())
 				ModelState.AddModelError("", UslaScheduleUnavailableMessage());
+			if (IsLaborReport(model.ReportType) && !await CanScheduleLaborReportsAsync())
+				ModelState.AddModelError("", LaborScheduleUnavailableMessage());
 			model.ReportTypes = await ChecklistReportTypesAsync(model.ReportType);
 
 			if (!model.SpecificDatetime)
@@ -382,6 +408,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			// The saved USLA selection stays (the form must not swap the report type silently); say up front why it cannot be saved as is.
 			if (model.ReportType == ReportTypes.UslaAnnualStatistics && !await CanScheduleUslaReportAsync())
 				ModelState.AddModelError("", UslaScheduleUnavailableMessage());
+			if (IsLaborReport(model.ReportType) && !await CanScheduleLaborReportsAsync())
+				ModelState.AddModelError("", LaborScheduleUnavailableMessage());
 			if (schedule.ScheduleType == (int)ScheduleTypes.SpecifcDateTime)
 			{
 				model.SpecificDatetime = true;
@@ -416,6 +444,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return NotFound();
 			if (model.ReportType == ReportTypes.UslaAnnualStatistics && !await CanScheduleUslaReportAsync())
 				ModelState.AddModelError("", UslaScheduleUnavailableMessage());
+			if (IsLaborReport(model.ReportType) && !await CanScheduleLaborReportsAsync())
+				ModelState.AddModelError("", LaborScheduleUnavailableMessage());
 			model.ReportTypes = await ChecklistReportTypesAsync(model.ReportType);
 
 
@@ -507,6 +537,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return NotFound();
 			// Reactivating a USLA schedule is subscribing again: the same eligibility as creating one (delivery still re-checks every run).
 			if (task.Data == ((int)ReportTypes.UslaAnnualStatistics).ToString() && !await CanScheduleUslaReportAsync())
+				return NotFound();
+			// Reactivating a labor report schedule is subscribing again: the same eligibility as creating one.
+			if (Enum.TryParse<ReportTypes>(task.Data, out var reactivated) && IsLaborReport(reactivated) && !await CanScheduleLaborReportsAsync())
 				return NotFound();
 			await _scheduledTasksService.EnableScheduledTaskByIdAsync(scheduleId, cancellationToken);
 			return new EmptyResult();

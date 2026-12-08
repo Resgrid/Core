@@ -19,7 +19,7 @@
         <div class="ibox-content">
             <p>@string.Format(text["DayRunsFormat"].Value, Model.DayStarts, Model.DayEnds)</p>
             <p class="text-muted">@text["SegmentsHelp"]</p>
-            <a class="btn btn-default btn-sm" asp-controller="Shifts" asp-action="ViewShift" asp-route-area="User" asp-route-shiftDayId="@Model.ShiftDayId">@text["BackToShiftDay"]</a>
+            <a class="btn btn-default btn-sm" asp-controller="ShiftWorkspace" asp-action="Day" asp-route-area="User" asp-route-shiftDayId="@Model.ShiftDayId">@text["BackToShiftDay"]</a>
         </div>
     </div>
 

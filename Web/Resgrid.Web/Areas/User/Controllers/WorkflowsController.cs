@@ -35,14 +35,18 @@ namespace Resgrid.Web.Areas.User.Controllers
 		private readonly IProtectedWorkflowService _protectedWorkflows;
 		private readonly Microsoft.Extensions.Localization.IStringLocalizer<Resgrid.Localization.Areas.User.Workflows.Workflows> _localizer;
 
+		private readonly IPayrollExportWorkflowAttachments _payrollExports;
+
 		public WorkflowsController(IWorkflowService workflowService, IDepartmentsService departmentsService,
 			IPermissionsService permissionsService, IDepartmentGroupsService departmentGroupsService,
 			IPersonnelRolesService personnelRolesService, IAuditService auditService,
 			IEventAggregator eventAggregator, ISubscriptionsService subscriptionsService,
 			IWorkflowTemplateContextBuilder contextBuilder, IRecordsCutoverService recordsCutoverService, IRecordsExportService recordsExportService,
 			IProtectedWorkflowService protectedWorkflows,
-			Microsoft.Extensions.Localization.IStringLocalizer<Resgrid.Localization.Areas.User.Workflows.Workflows> localizer)
+			Microsoft.Extensions.Localization.IStringLocalizer<Resgrid.Localization.Areas.User.Workflows.Workflows> localizer,
+			IPayrollExportWorkflowAttachments payrollExports = null)
 		{
+			_payrollExports          = payrollExports;
 			_localizer               = localizer;
 			_protectedWorkflows      = protectedWorkflows;
 			_recordsExportService    = recordsExportService;
@@ -429,6 +433,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 					WorkflowExportAttachmentRule.RestrictedRightsRequired => "ExportAttachmentRequiresRestrictedRights",
 					_                                                     => "ExportAttachmentRequiresRecordsRights"
 				}].Value);
+
+			// The payroll export file a PayrollExported step sends leaves Resgrid on every export with no acting user: Export payroll.
+			if (await WorkflowPayrollAttachmentRule.CheckStepAsync(_payrollExports, DepartmentId, step.ActionConfig, UserId) != null)
+				return BadRequest(_localizer["PayrollAttachmentRequiresExportPayroll"].Value);
 
 			// Protected Workflows: protected.* never in a condition, URL or header, and only in the output template of a
 			// workflow that has (or is being given) a protected release — otherwise it would silently render empty.
@@ -817,6 +825,13 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (exportError != null)
 			{
 				ModelState.AddModelError(string.Empty, _localizer["CredentialDeliversRecordsExport"].Value);
+				return View(model);
+			}
+
+			// The credential may hold the destination of the payroll export file a PayrollExported step sends through it.
+			if (await WorkflowPayrollAttachmentRule.CheckCredentialAsync(_workflowService, _payrollExports, DepartmentId, existing.WorkflowCredentialId, UserId, ct) != null)
+			{
+				ModelState.AddModelError(string.Empty, _localizer["CredentialDeliversPayrollExport"].Value);
 				return View(model);
 			}
 

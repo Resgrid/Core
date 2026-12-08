@@ -136,4 +136,9 @@
   <data name="OtherLogsHelp" xml:space="preserve"><value>Journaux de votre groupe dont la planification a changé depuis leur ouverture.</value></data>
   <data name="ErrorSummaryWithheld" xml:space="preserve"><value>Le résumé de passation vous est masqué ; il ne peut donc pas être remplacé ici. Déverrouillez-le d'abord sur la page Records de l'enregistrement.</value></data>
   <data name="ErrorTooManyAnchors" xml:space="preserve"><value>Ce service a atteint le nombre maximal de planifications de journal. Modifiez plutôt une planification inactive et réactivez-la.</value></data>
+  <data name="Kind3" xml:space="preserve"><value>Chaque garde d'une équipe</value></data>
+  <data name="CrewAnchorHelp" xml:space="preserve"><value>Pour chaque équipe : un journal par garde, sur les quarts auxquels son roulement est lié. La relève va à l'équipe qui prend la suite dans le groupe.</value></data>
+  <data name="ErrorCrewNotFound" xml:space="preserve"><value>Cette équipe n'est liée à aucun quart.</value></data>
+  <data name="SourceFireWatches" xml:space="preserve"><value>Surveillances incendie</value></data>
+  <data name="SourceImpairments" xml:space="preserve"><value>Mises hors service</value></data>
 </root>

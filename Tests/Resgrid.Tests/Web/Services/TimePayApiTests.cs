@@ -43,9 +43,17 @@ namespace Resgrid.Tests.Web.Services
 		private const string Member = "member-1";
 		private const string CardId = "8d1f6b2a-3c4e-4f50-9a1b-2c3d4e5f6a7b";
 		private Mock<IWorkforcePayService> _pay;
+		/// <summary>The second factor this session completed (none unless a test supplies one); read by the payroll export's step-up.</summary>
+		private Resgrid.Model.Security.MfaEvidence _secondFactor;
+		private const string SessionId = "session-1";
+		private const string SessionHeader = "Test-Session";
 
 		[SetUp]
-		public void SetUp() => _pay = new Mock<IWorkforcePayService>();
+		public void SetUp()
+		{
+			_pay = new Mock<IWorkforcePayService>();
+			_secondFactor = null;
+		}
 
 		private static WorkforceTimecardDetailView Card(int state, int revision) => new WorkforceTimecardDetailView
 		{
@@ -320,8 +328,27 @@ namespace Resgrid.Tests.Web.Services
 		}
 
 		[Test]
+		public async Task An_export_batch_download_without_a_recent_second_factor_is_refused_before_the_service()
+		{
+			await WithServer(async client =>
+			{
+				client.DefaultRequestHeaders.Add(SessionHeader, "1");
+				var response = await client.GetAsync(Route + "DownloadExportBatch/batch-1");
+
+				((int)response.StatusCode).Should().Be(403);
+				Prop(await Body(response), "type").Value<string>().Should().Be("step_up_required");
+			});
+
+			_pay.Verify(s => s.DownloadExportBatchAsync(It.IsAny<WorkforcePayActor>(), It.IsAny<string>()), Times.Never);
+		}
+
+		[Test]
 		public async Task An_export_batch_downloads_as_its_file_with_its_checksum()
 		{
+			_secondFactor = new Resgrid.Model.Security.MfaEvidence
+			{
+				UserId = Member, SessionKey = Resgrid.Model.Security.MfaEvidence.TrackedSessionKey(SessionId), Method = 1, VerifiedOnUtc = DateTime.UtcNow.AddSeconds(-5)
+			};
 			var content = Encoding.UTF8.GetBytes("EmployeeId,PayCode,Hours\r\nE100,REG,40\r\n");
 			_pay.Setup(s => s.DownloadExportBatchAsync(It.IsAny<WorkforcePayActor>(), "batch-1")).ReturnsAsync(new WorkforcePayrollExportFile
 			{
@@ -330,6 +357,7 @@ namespace Resgrid.Tests.Web.Services
 
 			await WithServer(async client =>
 			{
+				client.DefaultRequestHeaders.Add(SessionHeader, "1");
 				var response = await client.GetAsync(Route + "DownloadExportBatch/batch-1");
 				await Success(response);
 				response.Content.Headers.ContentType?.MediaType.Should().Be("text/csv");
@@ -360,11 +388,38 @@ namespace Resgrid.Tests.Web.Services
 				.AddApplicationPart(typeof(TimePayController).Assembly)
 				.AddNewtonsoftJson(o => o.SerializerSettings.ContractResolver = new Newtonsoft.Json.Serialization.DefaultContractResolver());
 			builder.Services.AddSingleton(_pay.Object);
+			// Step-up (shifts plan §12.4): approval needs no step-up here (rule off, no session); the payroll export's ProtectedData step-up has no
+			// evidence and no grant, so it refuses unless a test supplies one.
+			var stepUpPolicy = new Mock<IStepUpPolicyService>();
+			stepUpPolicy.Setup(p => p.GetRuleAsync(It.IsAny<int>(), It.IsAny<Resgrid.Model.Security.StepUpArea>(), It.IsAny<System.Threading.CancellationToken>()))
+				.ReturnsAsync(new Resgrid.Model.Security.StepUpRule { Required = false });
+			builder.Services.AddSingleton(stepUpPolicy.Object);
+			builder.Services.AddSingleton(Resgrid.Tests.Security.StepUpTestPolicies.Capabilities());
+			var evidence = new Mock<IMfaEvidenceService>();
+			evidence.Setup(e => e.GetLatestSecondFactorAsync(Member, Resgrid.Model.Security.MfaEvidence.TrackedSessionKey(SessionId), 1, It.IsAny<System.Threading.CancellationToken>()))
+				.ReturnsAsync(() => _secondFactor);
+			builder.Services.AddSingleton(evidence.Object);
+			var mfaPolicy = new Mock<IMfaPolicyService>();
+			mfaPolicy.Setup(m => m.IsEvidenceAcceptedAsync(DepartmentId, Resgrid.Model.Security.MfaMethodScope.Adp, It.IsAny<Resgrid.Model.Security.MfaEvidence>(),
+				It.IsAny<System.Threading.CancellationToken>())).ReturnsAsync(true);
+			builder.Services.AddSingleton(mfaPolicy.Object);
+			builder.Services.AddSingleton(Mock.Of<IProtectedDataGrantService>());
+			builder.Services.AddSingleton(Mock.Of<IDepartmentDataProtectionService>());
+			builder.Services.AddSingleton(Mock.Of<IMfaCredentialStateService>());
 
 			await using var app = builder.Build();
 			var previous = ApiClaims._httpContextAccessor;
 			ApiClaims._httpContextAccessor = app.Services.GetRequiredService<IHttpContextAccessor>();
 			app.UseRouting();
+			// The validated session the real pipeline leaves for the step-up checks, for a request that asks for one (the approval tests run without
+			// a session, where the Signatures step-up does not apply).
+			app.Use(async (context, next) =>
+			{
+				if (context.Request.Headers.ContainsKey(SessionHeader))
+					context.Items[Resgrid.Model.Security.ProtectedGrantSessionContext.HttpItemKey] =
+						new Resgrid.Model.Security.ProtectedGrantSessionContext { SessionId = SessionId, AuthenticationGeneration = 1 };
+				await next();
+			});
 			app.UseAuthentication();
 			app.UseAuthorization();
 			app.MapControllers();

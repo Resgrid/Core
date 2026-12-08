@@ -1,0 +1,26 @@
+@using System.Globalization
+@using Resgrid.Web.Areas.User.Models.ShiftSharing
+@model LinkedRosterView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftSharing.ShiftSharing> text
+@*
+    A linked department's roster (Department Links, share kind Roster): on-duty members, groups and open positions for the next days. The
+    link is re-checked on every request; names only, never contact data.
+*@
+@{
+    var title = string.Format(CultureInfo.CurrentUICulture, text["LinkedRosterTitle"].Value, Model.DepartmentName);
+    ViewBag.Title = "Resgrid | " + title;
+    ViewData["SharingTitle"] = title;
+    ViewData["SharingSubtitle"] = text["LinkedRosterHelp"].Value;
+    ViewData["SharingSection"] = "Index";
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox" id="sharing-linked-roster">
+        <div class="ibox-content">
+            @await Html.PartialAsync("_RosterBody", Model.Roster)
+            <a class="btn btn-white" asp-controller="Links" asp-action="Index" asp-route-area="User">@text["BackToLinks"]</a>
+        </div>
+    </div>
+</div>

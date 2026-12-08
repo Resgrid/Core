@@ -119,6 +119,14 @@ namespace Resgrid.Model.Services
 			string title, UserProfile profile, bool sendToICApp, string eventCode);
 
 		/// <summary>
+		/// A shift notice (shifts plan SM1, SF-19; only IShiftNotificationService calls this): <see cref="SendNotificationDeliveredAsync"/> to the
+		/// Responder app, except that with <paramref name="exemptFromStaffingSuppression"/> the member's staffing level does not hold it back
+		/// (the department's ShiftNotificationPolicy.ExemptFromStaffingSuppression). Disabled and deleted members are never sent to.
+		/// </summary>
+		Task<bool> SendShiftNotificationAsync(string userId, int departmentId, string message, string departmentNumber, Department department,
+			string title, UserProfile profile, string eventCode, bool exemptFromStaffingSuppression);
+
+		/// <summary>
 		/// Sends the trouble alert asynchronous.
 		/// </summary>
 		/// <param name="troubleAlertEvent">The trouble alert event.</param>

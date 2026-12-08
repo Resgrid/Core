@@ -48,7 +48,7 @@ namespace Resgrid.Services.Dashboard
 				Key = "shifts.mine",
 				Category = DashboardWidgetCategories.Planning,
 				Icon = "fa-briefcase",
-				ModuleUrl = "/User/Shifts/YourShifts",
+				ModuleUrl = "/User/ShiftSchedule/MySchedule",
 				AllowedSizes = Sizes(DashboardWidgetSizes.S, DashboardWidgetSizes.M),
 				DefaultSize = DashboardWidgetSizes.S,
 				DefaultRefreshSeconds = 300,
@@ -67,7 +67,7 @@ namespace Resgrid.Services.Dashboard
 				Key = "shifts.approvals",
 				Category = DashboardWidgetCategories.Planning,
 				Icon = "fa-check-circle",
-				ModuleUrl = "/User/Shifts/Approvals",
+				ModuleUrl = "/User/ShiftSchedule/Approvals",
 				AllowedSizes = Sizes(DashboardWidgetSizes.S, DashboardWidgetSizes.M),
 				DefaultSize = DashboardWidgetSizes.S,
 				DefaultRefreshSeconds = 300,
@@ -90,6 +90,31 @@ namespace Resgrid.Services.Dashboard
 				{
 					Number("days", 7, 1, 14),
 					Toggle("gapsOnly", false)
+				}
+			};
+
+			// Shifts SM3 seat shortfalls from the SM4 coverage alerts (shifts plan SM3, §4.5). Seats exist only with Shifts.Rotations and the
+			// alerts only with Shifts.Coverage; the provider re-checks both services' IsEnabledAsync (module switch included). Coverage-scoped
+			// content (IShiftCoverageService.GetAccessAsync: department admins, Create Shift holders, group admins); others get CanView = false.
+			yield return new DashboardWidgetDefinition
+			{
+				Key = "shifts.seats",
+				Category = DashboardWidgetCategories.Planning,
+				Icon = "fa-user-times",
+				ModuleUrl = Widgets.Planning.ShiftSeatsWidgetProvider.AlertsUrl,
+				AllowedSizes = Sizes(DashboardWidgetSizes.S, DashboardWidgetSizes.M, DashboardWidgetSizes.L),
+				DefaultSize = DashboardWidgetSizes.M,
+				DefaultRefreshSeconds = 900,
+				Gates = new DashboardWidgetGates
+				{
+					Policies = new[] { "Shift_View" },
+					Flags = new[] { Resgrid.Model.FeatureFlagKeys.ShiftsRotations, Resgrid.Model.FeatureFlagKeys.ShiftsCoverage },
+					Access = new[] { DashboardAccessChecks.ShiftsEnabled }
+				},
+				Settings = new[]
+				{
+					Number("days", 7, 1, 14),
+					Number("maxItems", 5, 1, 20)
 				}
 			};
 

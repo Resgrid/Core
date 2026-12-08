@@ -1065,6 +1065,33 @@
     <value>Separerad med lodstreck (|)</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="FormatXlsx" xml:space="preserve">
+    <value>Kalkylblad (.xlsx)</value>
+  </data>
+  <data name="EgressTitle" xml:space="preserve">
+    <value>Skicka filer ut från Resgrid</value>
+  </data>
+  <data name="EgressHelp" xml:space="preserve">
+    <value>Att ladda ner en lönefil från exportsidan kräver inget mer. Ett arbetsflödessteg på utlösaren Lön exporterad kan också e-posta eller ladda upp filen till ett mål som organisationen väljer; det skickar filer först när någon med behörigheten Exportera lön har bekräftat det för den här profilen. Om format, kolumner eller belopp ändras upphävs bekräftelsen.</value>
+  </data>
+  <data name="EgressAcknowledgedOn" xml:space="preserve">
+    <value>Bekräftat {0}: arbetsflödessteg får skicka den här profilens filer.</value>
+  </data>
+  <data name="EgressNotAcknowledged" xml:space="preserve">
+    <value>Inte bekräftat: arbetsflödessteg skickar inte den här profilens filer.</value>
+  </data>
+  <data name="EgressAcknowledge" xml:space="preserve">
+    <value>Bekräfta att filer skickas</value>
+  </data>
+  <data name="EgressWithdraw" xml:space="preserve">
+    <value>Dra tillbaka bekräftelsen</value>
+  </data>
+  <data name="EgressAcknowledged" xml:space="preserve">
+    <value>Arbetsflödessteg får nu skicka den här profilens filer.</value>
+  </data>
+  <data name="EgressWithdrawn" xml:space="preserve">
+    <value>Arbetsflödessteg skickar inte längre den här profilens filer.</value>
+  </data>
   <data name="FormatSemicolon" xml:space="preserve">
     <value>Semikolonseparerad</value>
     <comment>machine-translated</comment>
@@ -2184,5 +2211,146 @@
   <data name="PresetLegalNotice" xml:space="preserve">
     <value>Detta är inte juridisk rådgivning. Förval (US FLSA 40-timmarsvecka och 7(k), privat ambulans, EU:s och Storbritanniens arbetstid) är föreslagna utgångspunkter från publicerade regler. Övertidsgränser, arbetsperioder och genomsnittsgränser skiljer sig mellan jurisdiktioner och avtal och ändras över tid. Bekräfta varje siffra mot lagarna i er jurisdiktion, era kollektivavtal och med er juridiska eller lönerådgivare innan ni betalar enligt en regeluppsättning.</value>
     <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorApproverHasLines" xml:space="preserve">
+    <value>Du har lagt till eller ändrat rader på det här tidkortet, så en annan attestant måste godkänna det.</value>
+  </data>
+  <data name="ApproverHasLinesNote" xml:space="preserve">
+    <value>Du har lagt till eller ändrat rader på det här kortet. En annan attestant godkänner det.</value>
+  </data>
+  <data name="ErrorLocationRequired" xml:space="preserve">
+    <value>Din organisation tar bara emot stämplingar vid en station. Tillåt plats på den här enheten och försök igen, eller ange en stationskod.</value>
+  </data>
+  <data name="ErrorOutsideGeofence" xml:space="preserve">
+    <value>Stämplingen är utanför alla stationer som din organisation kontrollerar. Stämpla vid en station eller ange en stationskod.</value>
+  </data>
+  <data name="ErrorKioskCodeInvalid" xml:space="preserve">
+    <value>Stationskoden gäller inte längre. Ange koden som stationsskärmen visar nu.</value>
+  </data>
+  <data name="ErrorKioskNotFound" xml:space="preserve">
+    <value>Stationskiosken hittades inte.</value>
+  </data>
+  <data name="ErrorPaySourcesUnavailable" xml:space="preserve">
+    <value>Passuppgifterna kunde inte läsas just nu, så tidkortet byggdes inte om. Försök igen om några minuter.</value>
+  </data>
+  <data name="Finding_recall_callback" xml:space="preserve">
+    <value>Svarade att hen kommer på en inkallning: bekräfta de arbetade inkallningstimmarna.</value>
+  </data>
+  <data name="Finding_nominal_fee_ceiling" xml:space="preserve">
+    <value>Ersättning per larm och arvoden denna period överstiger organisationens andel för symbolisk ersättning. Stäm av med din egen rådgivare.</value>
+  </data>
+  <data name="Finding_status_guard" xml:space="preserve">
+    <value>Frivilligersättning (per larm eller arvode) en dag med betalda timmar. Bekräfta att det frivilliga arbetet inte är samma tjänst.</value>
+  </data>
+  <data name="Finding_outside_geofence" xml:space="preserve">
+    <value>Stämplade utanför alla stationer som organisationen kontrollerar.</value>
+  </data>
+  <data name="Finding_balance_short" xml:space="preserve">
+    <value>Ledigheten på det här kortet är mer än ledighetssaldot.</value>
+  </data>
+  <data name="RuleKindPerCallPay" xml:space="preserve">
+    <value>Ersättning per larm</value>
+  </data>
+  <data name="RuleKindNominalFeeCeiling" xml:space="preserve">
+    <value>Tak för symbolisk ersättning (frivilliga)</value>
+  </data>
+  <data name="RuleKindStatusGuard" xml:space="preserve">
+    <value>Statuskontroll (avlönad personal som frivilliga)</value>
+  </data>
+  <data name="GeofenceMode" xml:space="preserve">
+    <value>Platskontroll vid stämpling</value>
+  </data>
+  <data name="GeofenceModeOff" xml:space="preserve">
+    <value>Av</value>
+  </data>
+  <data name="GeofenceModeRecord" xml:space="preserve">
+    <value>Registrera och flagga stämplingar utanför en station</value>
+  </data>
+  <data name="GeofenceModeRequire" xml:space="preserve">
+    <value>Ta bara emot stämplingar vid en station</value>
+  </data>
+  <data name="GeofenceRadiusMeters" xml:space="preserve">
+    <value>Stationsradie (meter)</value>
+  </data>
+  <data name="GeofenceHelp" xml:space="preserve">
+    <value>Jämför varje stämplings position med organisationens stationsplatser. Den noggrannhet enheten rapporterar vidgar radien. En stationskod från en kioskskärm räknas som en stämpling vid den stationen.</value>
+  </data>
+  <data name="PunchPlaceNoLocation" xml:space="preserve">
+    <value>Ingen plats</value>
+  </data>
+  <data name="PunchPlaceInside" xml:space="preserve">
+    <value>Vid en station</value>
+  </data>
+  <data name="PunchPlaceOutside" xml:space="preserve">
+    <value>Utanför stationer</value>
+  </data>
+  <data name="PunchPlaceNoStation" xml:space="preserve">
+    <value>Inte kontrollerad</value>
+  </data>
+  <data name="PunchPlaceKiosk" xml:space="preserve">
+    <value>Stationskiosk</value>
+  </data>
+  <data name="LastPunchOutsideGeofence" xml:space="preserve">
+    <value>Din senaste stämpling var utanför alla stationer. Attestanten ser det på ditt tidkort.</value>
+  </data>
+  <data name="StationCode" xml:space="preserve">
+    <value>Stationskod</value>
+  </data>
+  <data name="StationCodeHelp" xml:space="preserve">
+    <value>Valfritt: koden på en stationskiosks skärm.</value>
+  </data>
+  <data name="GeofenceRecordHint" xml:space="preserve">
+    <value>Din organisation registrerar var stämplingar görs. Webbläsaren frågar efter din plats.</value>
+  </data>
+  <data name="GeofenceRequireHint" xml:space="preserve">
+    <value>Din organisation tar bara emot stämplingar vid en station. Webbläsaren frågar efter din plats, eller ange en stationskod.</value>
+  </data>
+  <data name="StationKiosks" xml:space="preserve">
+    <value>Stationskiosker</value>
+  </data>
+  <data name="StationKiosk" xml:space="preserve">
+    <value>Stationskiosk</value>
+  </data>
+  <data name="StationKiosksHelp" xml:space="preserve">
+    <value>Öppna en kioskskärm på en enhet på stationen. Medlemmar anger eller skannar koden i sin egen telefon för att stämpla vid stationen. Koden byts var 30:e sekund.</value>
+  </data>
+  <data name="NoKiosks" xml:space="preserve">
+    <value>Inga stationskiosker än.</value>
+  </data>
+  <data name="OpenKioskScreen" xml:space="preserve">
+    <value>Öppna skärm</value>
+  </data>
+  <data name="AddKiosk" xml:space="preserve">
+    <value>Lägg till en kiosk</value>
+  </data>
+  <data name="Station" xml:space="preserve">
+    <value>Station</value>
+  </data>
+  <data name="NoStation" xml:space="preserve">
+    <value>Ingen station</value>
+  </data>
+  <data name="Archive" xml:space="preserve">
+    <value>Arkivera</value>
+  </data>
+  <data name="KioskSaved" xml:space="preserve">
+    <value>Kiosken sparades.</value>
+  </data>
+  <data name="KioskScreenHelp" xml:space="preserve">
+    <value>För att stämpla här anger du koden i tidsklockan i telefonen, eller skannar den.</value>
+  </data>
+  <data name="KioskCodeChangesIn" xml:space="preserve">
+    <value>Koden byts om {0} sekunder.</value>
+  </data>
+  <data name="KioskQrAlt" xml:space="preserve">
+    <value>Skanna för att öppna tidsklockan med stationens kod</value>
+  </data>
+  <data name="ErrorApprovalChainDecides" xml:space="preserve">
+    <value>Organisationens attestkedja för tidkort avgör det här kortet. Öppna det på sidan Godkännanden eller skicka tillbaka det till medlemmen.</value>
+  </data>
+  <data name="ApprovalChainNote" xml:space="preserve">
+    <value>Organisationens attestkedja avgör det här kortet.</value>
+  </data>
+  <data name="OpenApproval" xml:space="preserve">
+    <value>Öppna godkännandet</value>
   </data>
 </root>

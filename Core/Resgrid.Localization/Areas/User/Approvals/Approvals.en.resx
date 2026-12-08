@@ -601,4 +601,7 @@
   <data name="KindTimeOffRequestApproval" xml:space="preserve">
     <value>Time off requests</value>
   </data>
+  <data name="KindTimecardApproval" xml:space="preserve">
+    <value>Timecards</value>
+  </data>
 </root>

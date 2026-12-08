@@ -9,6 +9,7 @@ using Resgrid.Model;
 using Resgrid.Model.Checklists;
 using Resgrid.Model.DepartmentTasks;
 using Resgrid.Model.Events;
+using Resgrid.Model.FireProtection;
 using Resgrid.Model.Services;
 using Resgrid.Model.WorkOrders;
 
@@ -25,6 +26,10 @@ namespace Resgrid.Services
 		public const string DefaultViolationTitle = "Corrective action for violation {0}";
 		public const string CallTitleKey = "CallTaskTitle";
 		public const string DefaultCallTitle = "Follow-up for call {0}";
+		public const string FireWatchTitleKey = "FireWatchTaskTitle";
+		public const string DefaultFireWatchTitle = "Fire watch follow-up: {0}";
+		public const string ImpairmentTitleKey = "ImpairmentTaskTitle";
+		public const string DefaultImpairmentTitle = "Impairment follow-up: {0}";
 
 		// ---------------------------------------------------------------- promote
 
@@ -320,6 +325,49 @@ namespace Resgrid.Services
 
 		private static string CallLabel(Call call) => Bounded(CallReference(call) + (string.IsNullOrWhiteSpace(call.Name) ? null : " " + call.Name.Trim()), 500);
 
+		private FireProtectionActor FireActor(Ctx ctx) => new FireProtectionActor { DepartmentId = ctx.DepartmentId, UserId = ctx.UserId };
+
+		/// <summary>A Readiness Pro fire watch the member can read (the fire-protection read gate: Readiness.FireWatch on and membership; history
+		/// stays readable after Readiness Pro lapses). 404 SourceNotFound otherwise.</summary>
+		private async Task<FireWatch> VisibleFireWatchAsync(Ctx ctx, string watchId)
+		{
+			if (string.IsNullOrWhiteSpace(watchId) || watchId.Length > 64 || _fireProtection == null) throw Fail(404, "SourceNotFound");
+			try
+			{
+				var view = await _fireProtection.Value.WatchAsync(FireActor(ctx), watchId.Trim());
+				if (view?.Watch == null || view.Watch.DepartmentId != ctx.DepartmentId) throw Fail(404, "SourceNotFound");
+				return view.Watch;
+			}
+			catch (DepartmentTaskException) { throw; }
+			catch (FireProtectionException) { throw Fail(404, "SourceNotFound"); }
+		}
+
+		/// <summary>A Readiness Pro impairment the member can read (same gate as a fire watch). 404 SourceNotFound otherwise.</summary>
+		private async Task<FireImpairment> VisibleImpairmentAsync(Ctx ctx, string impairmentId)
+		{
+			if (string.IsNullOrWhiteSpace(impairmentId) || impairmentId.Length > 64 || _fireProtection == null) throw Fail(404, "SourceNotFound");
+			try
+			{
+				var view = await _fireProtection.Value.ImpairmentAsync(FireActor(ctx), impairmentId.Trim());
+				if (view?.Impairment == null || view.Impairment.DepartmentId != ctx.DepartmentId) throw Fail(404, "SourceNotFound");
+				return view.Impairment;
+			}
+			catch (DepartmentTaskException) { throw; }
+			catch (FireProtectionException) { throw Fail(404, "SourceNotFound"); }
+		}
+
+		/// <summary>A fire watch's label: its title (operational, never protected), else a short reference from its id.</summary>
+		private static string FireWatchLabel(FireWatch watch) => Bounded(!string.IsNullOrWhiteSpace(watch.Title) ? watch.Title : "FW-" + ShortId(watch.Id), 500);
+
+		/// <summary>An impairment's label: its tag number and title (operational), else a short reference from its id.</summary>
+		private static string ImpairmentLabel(FireImpairment impairment)
+		{
+			var label = string.Join(" ", new[] { impairment.TagNumber, impairment.Title }.Where(v => !string.IsNullOrWhiteSpace(v)).Select(v => v.Trim()));
+			return Bounded(label.Length > 0 ? label : "IMP-" + ShortId(impairment.Id), 500);
+		}
+
+		private static string ShortId(string id) => new string((id ?? string.Empty).Where(char.IsLetterOrDigit).Take(8).ToArray()).ToUpperInvariant();
+
 		/// <summary>The call a Call-sourced create names: its CallId, else its reference read as a call id (0 when it is neither). A create and the
 		/// recognition of its replay both read it this way.</summary>
 		private static int CallIdFrom(int? callId, string sourceRef) =>
@@ -344,12 +392,37 @@ namespace Resgrid.Services
 				var (record, section, row) = await VisibleRecordRowAsync(ctx, sourceRef);
 				return (CanonicalRecordRowRef(record, section, row, sourceRef), RecordRowLabel(record, section, row), callId.HasValue ? (await VisibleCallAsync(ctx, callId.Value)).CallId : null);
 			}
+			if (sourceKind == (int)DepartmentTaskSourceKinds.FireWatch)
+			{
+				// A watch started from a call carries it; a call the member names must be visible to them as for any source.
+				var watch = await VisibleFireWatchAsync(ctx, sourceRef);
+				var watchCall = callId ?? watch.CallId;
+				return (watch.Id, FireWatchLabel(watch), watchCall.HasValue ? (await VisibleCallOrNullAsync(ctx, watchCall.Value, callId.HasValue))?.CallId : null);
+			}
+			if (sourceKind == (int)DepartmentTaskSourceKinds.Impairment)
+			{
+				var impairment = await VisibleImpairmentAsync(ctx, sourceRef);
+				return (impairment.Id, ImpairmentLabel(impairment), callId.HasValue ? (await VisibleCallAsync(ctx, callId.Value)).CallId : null);
+			}
 			// Any other source with a call id: the call must be the department's and visible.
 			return (sourceRef, null, callId.HasValue ? (await VisibleCallAsync(ctx, callId.Value)).CallId : null);
 		}
 
+		/// <summary>The call a source carries: the member's own choice must be visible (404 otherwise); the call a fire watch was started from is
+		/// kept only when the member can see it (null otherwise, so the watch still works as a source).</summary>
+		private async Task<Call> VisibleCallOrNullAsync(Ctx ctx, int callId, bool required)
+		{
+			if (required) return await VisibleCallAsync(ctx, callId);
+			try { return await VisibleCallAsync(ctx, callId); }
+			catch (DepartmentTaskException) { return null; }
+		}
+
 		private static bool IsLinkableSource(int sourceKind) =>
-			sourceKind is (int)DepartmentTaskSourceKinds.InspectionViolation or (int)DepartmentTaskSourceKinds.Call or (int)DepartmentTaskSourceKinds.RecordRow;
+			sourceKind is (int)DepartmentTaskSourceKinds.InspectionViolation or (int)DepartmentTaskSourceKinds.Call or (int)DepartmentTaskSourceKinds.RecordRow
+				or (int)DepartmentTaskSourceKinds.FireWatch or (int)DepartmentTaskSourceKinds.Impairment;
+
+		/// <summary>The source kinds a member creates a task from on the source's page (web "Create task", v4 CreateTask with a source).</summary>
+		public static bool IsCreatableSource(int sourceKind) => IsLinkableSource(sourceKind);
 
 		public async Task<DepartmentTaskSourceDraft> GetSourceDraftAsync(DepartmentTaskActor actor, int sourceKind, string sourceRef)
 		{
@@ -357,6 +430,27 @@ namespace Resgrid.Services
 			var ctx = await WriteGateAsync(actor);
 			var culture = CultureInfo.CurrentUICulture;
 			if (sourceKind == (int)DepartmentTaskSourceKinds.RecordRow) return await RecordRowDraftAsync(ctx, sourceRef, culture);
+			if (sourceKind == (int)DepartmentTaskSourceKinds.FireWatch)
+			{
+				var watch = await VisibleFireWatchAsync(ctx, sourceRef);
+				var call = watch.CallId.HasValue ? await VisibleCallOrNullAsync(ctx, watch.CallId.Value, false) : null;
+				return new DepartmentTaskSourceDraft
+				{
+					SourceKind = sourceKind, SourceRef = watch.Id, SourceLabel = FireWatchLabel(watch), CallId = call?.CallId,
+					Title = Bounded(string.Format(culture, Localized(FireWatchTitleKey, DefaultFireWatchTitle, culture), FireWatchLabel(watch)), DepartmentTaskRules.TitleMaxLength)
+				};
+			}
+			if (sourceKind == (int)DepartmentTaskSourceKinds.Impairment)
+			{
+				var impairment = await VisibleImpairmentAsync(ctx, sourceRef);
+				// Due when the system is expected back in service (an open impairment's restore target), when one is set and still ahead.
+				var due = impairment.ExpectedRestoreOn.HasValue && impairment.ExpectedRestoreOn.Value > Now ? impairment.ExpectedRestoreOn : null;
+				return new DepartmentTaskSourceDraft
+				{
+					SourceKind = sourceKind, SourceRef = impairment.Id, SourceLabel = ImpairmentLabel(impairment), DueOn = due,
+					Title = Bounded(string.Format(culture, Localized(ImpairmentTitleKey, DefaultImpairmentTitle, culture), ImpairmentLabel(impairment)), DepartmentTaskRules.TitleMaxLength)
+				};
+			}
 			if (sourceKind == (int)DepartmentTaskSourceKinds.Call)
 			{
 				var call = await VisibleCallAsync(ctx, int.TryParse(sourceRef, NumberStyles.None, CultureInfo.InvariantCulture, out var id) ? id : 0);

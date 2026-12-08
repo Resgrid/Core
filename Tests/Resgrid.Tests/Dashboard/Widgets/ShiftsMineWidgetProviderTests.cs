@@ -57,7 +57,7 @@ namespace Resgrid.Tests.Dashboard.Widgets
 			var signup = data.Signups.Single();
 			signup.Should().BeEquivalentTo(new { ShiftSignupId = 1, ShiftDayId = (int?)100, GroupName = "Station 10", ApprovalPending = true });
 			signup.StartUtc.Should().Be(new DateTime(2026, 11, 1, 15, 0, 0), "07:00 on 2026-11-01 is after the DST change (PST, UTC-8)");
-			signup.Url.Should().Be("/User/Shifts/ViewShift?shiftDayId=100");
+			signup.Url.Should().Be("/User/ShiftWorkspace/Day?shiftDayId=100");
 			data.TradeRequests.Should().ContainSingle().Which.Should().BeEquivalentTo(new { ShiftSignupTradeId = 7, RequesterName = "Grace Hopper" });
 		}
 

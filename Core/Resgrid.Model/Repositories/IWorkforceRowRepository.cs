@@ -114,9 +114,12 @@ namespace Resgrid.Model.Repositories
 
 		Task<bool> WorkshiftExistsAsync(int departmentId, string workshiftId) => Task.FromResult(false);
 
-		/// <summary>A shift's days whose local date is in [fromDay, untilDay), with the shift's times, for shift-day anchors (D37).</summary>
-		Task<List<(DateTime Day, string StartTime, string EndTime, int? Hours)>> ShiftDaysAsync(int departmentId, int shiftId, DateTime fromDay, DateTime untilDay) =>
-			Task.FromResult(new List<(DateTime Day, string StartTime, string EndTime, int? Hours)>());
+		/// <summary>
+		/// A shift's days whose local date is in [fromDay, untilDay), for shift-day anchors (D37): each day with its stored instants (StartsOnUtc,
+		/// EndsOnUtc) and, on <see cref="ShiftDay.Shift"/>, the shift's times (StartTime, EndTime, Hours, StartMinuteOfDay, DurationMinutes), so
+		/// <see cref="Roster.ShiftTimes.UtcWindowIn"/> reads the window (SM1).
+		/// </summary>
+		Task<List<ShiftDay>> ShiftDaysAsync(int departmentId, int shiftId, DateTime fromDay, DateTime untilDay) => Task.FromResult(new List<ShiftDay>());
 
 		Task<bool> ShiftExistsAsync(int departmentId, int shiftId) => Task.FromResult(false);
 

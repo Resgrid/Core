@@ -638,6 +638,18 @@
   <data name="ExportTemplate" xml:space="preserve"><value>Records report export</value></data>
   <data name="ExportTemplateNone" xml:space="preserve"><value>None (send the rendered template only)</value></data>
   <data name="ExportTemplateHelp" xml:space="preserve"><value>Email steps attach the export; file-upload steps upload it under its file name instead of the rendered text. Exports are designed under Records &gt; Report exports.</value></data>
+  <data name="PayrollExportAttachment" xml:space="preserve">
+    <value>Attach the payroll export file</value>
+  </data>
+  <data name="PayrollExportAttachmentHelp" xml:space="preserve">
+    <value>Email steps attach the file of the export that started this run; file-upload steps upload it under its file name. The file is sent only when its export profile carries an egress acknowledgement. Saving this needs the Export payroll permission.</value>
+  </data>
+  <data name="PayrollAttachmentRequiresExportPayroll" xml:space="preserve">
+    <value>Sending the payroll export file from a workflow step requires the Export payroll permission.</value>
+  </data>
+  <data name="CredentialDeliversPayrollExport" xml:space="preserve">
+    <value>A workflow step sends the payroll export file through this credential, so changing it requires the Export payroll permission.</value>
+  </data>
   <data name="OAuth2Settings" xml:space="preserve">
     <value>OAuth2 client credentials</value>
   </data>
@@ -1712,6 +1724,9 @@
   <data name="Trigger.PayrollExported" xml:space="preserve">
     <value>Payroll exported</value>
   </data>
+  <data name="Trigger.AccrualPosted" xml:space="preserve">
+    <value>Leave balance posted</value>
+  </data>
   <data name="Trigger.TradeLedgerOverdue" xml:space="preserve">
     <value>Shift trade payback overdue</value>
   </data>
@@ -1753,6 +1768,24 @@
   </data>
   <data name="Trigger.RecallClosed" xml:space="preserve">
     <value>Recall closed</value>
+  </data>
+  <data name="Trigger.ShiftDeleted" xml:space="preserve">
+    <value>Shift deleted</value>
+  </data>
+  <data name="Trigger.ShiftDaysChanged" xml:space="preserve">
+    <value>Shift days changed</value>
+  </data>
+  <data name="Trigger.ShiftRosterChanged" xml:space="preserve">
+    <value>Shift roster changed</value>
+  </data>
+  <data name="Trigger.ShiftSignupAdded" xml:space="preserve">
+    <value>Member added to shift day</value>
+  </data>
+  <data name="Trigger.ShiftSignupRemoved" xml:space="preserve">
+    <value>Member removed from shift day</value>
+  </data>
+  <data name="Trigger.ShiftDayStarting" xml:space="preserve">
+    <value>Shift day starting</value>
   </data>
 </root>
 

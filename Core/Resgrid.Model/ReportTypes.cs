@@ -30,6 +30,12 @@ namespace Resgrid.Model
 		DepartmentTaskCompletion = 18,
 		/// <summary>Lifeguard use case G4 (registry 19): the annual statistics in the USLA categories from the lifeguard daily logs, counts only.
 		/// A delivery in January covers the year just ended, any other month the current year to date.</summary>
-		UslaAnnualStatistics = 19
+		UslaAnnualStatistics = 19,
+		/// <summary>Workforce Pro SM7 (registry 20): labor hours by member and pay period from the timecards of the last 30 days, hours only.
+		/// Offered to and delivered for members who hold Manage pay setup or Approve timecards (their approval scope) while the add-on is licensed.</summary>
+		WorkforceLaborHours = 20,
+		/// <summary>Workforce Pro SM7 (registry 21): the average weekly working time (EU WTD / UK WTR) per member over the reference period of
+		/// the department's default rule set (else 17 weeks and 48 hours) ending on the delivery date. Same subscribers as 20.</summary>
+		WorkforceWorkingTimeAverage = 21
 	}
 }

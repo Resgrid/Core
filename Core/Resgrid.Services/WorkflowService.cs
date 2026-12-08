@@ -31,6 +31,7 @@ namespace Resgrid.Services
 		private readonly IWorkflowTemplateContextBuilder _contextBuilder;
 		private readonly ISubscriptionsService _subscriptionsService;
 		private readonly IRecordsExportService _recordsExportService;
+		private readonly Lazy<IPayrollExportWorkflowAttachments> _payrollExports;
 		private readonly Lazy<IProtectedProjectionService> _protectedProjection;
 		private readonly Lazy<IReadinessHistoryProtectionService> _history;
 		private IReadinessHistoryProtectionService History => _history?.Value ?? throw new InvalidOperationException("Readiness history protection is unavailable.");
@@ -49,8 +50,10 @@ namespace Resgrid.Services
 			IWorkflowTemplateContextBuilder contextBuilder,
 			ISubscriptionsService subscriptionsService,
 			IRecordsExportService recordsExportService, Lazy<IProtectedProjectionService> protectedProjection = null, Lazy<IReadinessHistoryProtectionService> history = null,
-			IProtectedWorkflowRuntime protectedRuntime = null, IProtectedWorkflowService protectedWorkflows = null)
+			IProtectedWorkflowRuntime protectedRuntime = null, IProtectedWorkflowService protectedWorkflows = null,
+			Lazy<IPayrollExportWorkflowAttachments> payrollExports = null)
 		{
+			_payrollExports = payrollExports;
 			_protectedRuntime = protectedRuntime;
 			_protectedWorkflows = protectedWorkflows;
 			_recordsExportService = recordsExportService;
@@ -383,6 +386,39 @@ namespace Resgrid.Services
 			{
 				var config = JObject.Parse(actionConfigJson);
 				var token = config.GetValue("recordsExportTemplateId", StringComparison.OrdinalIgnoreCase);
+				var value = token?.Type == JTokenType.String ? (string)token : null;
+				return string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+			}
+			catch (JsonException)
+			{
+				return null;
+			}
+		}
+
+		/// <summary>Whether a step's ActionConfig attaches the payroll export file (designer key <c>payrollExportAttachment</c>, a JSON true only).</summary>
+		public static bool ReadPayrollExportAttachment(string actionConfigJson)
+		{
+			if (string.IsNullOrWhiteSpace(actionConfigJson))
+				return false;
+			try
+			{
+				var token = JObject.Parse(actionConfigJson).GetValue("payrollExportAttachment", StringComparison.OrdinalIgnoreCase);
+				return token?.Type == JTokenType.Boolean && (bool)token;
+			}
+			catch (JsonException)
+			{
+				return false;
+			}
+		}
+
+		/// <summary>The export batch a PayrollExported payload (timecard_event, ExportBatchId) announces, or null.</summary>
+		public static string ReadPayrollExportBatchId(string eventPayloadJson)
+		{
+			if (string.IsNullOrWhiteSpace(eventPayloadJson))
+				return null;
+			try
+			{
+				var token = JObject.Parse(eventPayloadJson).GetValue("ExportBatchId", StringComparison.OrdinalIgnoreCase);
 				var value = token?.Type == JTokenType.String ? (string)token : null;
 				return string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 			}
@@ -839,6 +875,48 @@ namespace Resgrid.Services
 						}
 					}
 					// ── End export attachment ────────────────────────────────────────
+
+					// ── Payroll export attachment (shifts plan §4.14, §12.5) ─────────
+					// A step on the PayrollExported trigger that asks for the payroll file carries the batch the event announces: email
+					// actions attach it, file actions (SFTP, S3 and the other uploads) upload it. The flag must be in the step as saved (where
+					// WorkflowPayrollAttachmentRule checked Export payroll), and the export profile must carry an egress acknowledgement.
+					if (attachment == null && (ReadPayrollExportAttachment(renderedActionConfig) || ReadPayrollExportAttachment(step.ActionConfig)))
+					{
+						string payrollError = null;
+						if (triggerEventType != WorkflowTriggerEventType.PayrollExported)
+							payrollError = "A payroll export file can only be attached to the PayrollExported trigger.";
+						else if (!ReadPayrollExportAttachment(step.ActionConfig) || !ReadPayrollExportAttachment(renderedActionConfig))
+							payrollError = "A payroll export attachment must be set on the step itself, not by a template expression.";
+						else if (_payrollExports == null)
+							payrollError = "Payroll export delivery is not available on this host.";
+
+						if (payrollError == null)
+						{
+							try
+							{
+								attachment = await _payrollExports.Value.ResolvePayrollExportForWorkflowAsync(departmentId, ReadPayrollExportBatchId(eventPayloadJson), run.WorkflowRunId, cancellationToken);
+							}
+							catch (Exception payrollEx) when (!(payrollEx is OperationCanceledException && cancellationToken.IsCancellationRequested))
+							{
+								payrollError = payrollEx is InvalidOperationException ? $"Payroll export not sent: {payrollEx.Message}" : "Payroll export not sent.";
+								if (!(payrollEx is InvalidOperationException))
+									Logging.LogException(payrollEx);
+							}
+						}
+
+						if (payrollError != null)
+						{
+							sw.Stop();
+							logEntry.Status       = (int)WorkflowRunStatus.Failed;
+							logEntry.ErrorMessage = payrollError;
+							logEntry.DurationMs   = sw.ElapsedMilliseconds;
+							logEntry.CompletedOn  = DateTime.UtcNow;
+							await InsertLogAsync(departmentId, checklist, logEntry, cancellationToken);
+							anyFailure = true;
+							continue;
+						}
+					}
+					// ── End payroll export attachment ────────────────────────────────
 
 					var context = new WorkflowActionContext
 					{

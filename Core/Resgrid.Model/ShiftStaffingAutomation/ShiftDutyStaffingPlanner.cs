@@ -14,6 +14,10 @@ namespace Resgrid.Model
 
 		public int SourceId { get; set; }
 
+		/// <summary>The text source id: a static shift day's WorkshiftDayId (<see cref="DutyWindowSourceKinds.StaticShiftDay"/>), else empty.</summary>
+		public string SourceKey { get; set; } = String.Empty;
+
+		/// <summary>The shift; 0 for a static shift day.</summary>
 		public int ShiftId { get; set; }
 
 		public string ShiftName { get; set; }
@@ -24,7 +28,7 @@ namespace Resgrid.Model
 
 		public DateTime EndsOnUtc { get; set; }
 
-		public string Key => ShiftDutyStaffingPlanner.KeyOf(SourceKind, SourceId, UserId, StartsOnUtc);
+		public string Key => ShiftDutyStaffingPlanner.KeyOf(SourceKind, SourceId, SourceKey, UserId, StartsOnUtc);
 	}
 
 	/// <summary>What the planner knows about one member when a pass runs.</summary>
@@ -202,9 +206,15 @@ namespace Resgrid.Model
 			note != null && note.StartsWith(kind == DutyStaffingActionKinds.End ? EndNotePrefix : StartNotePrefix, StringComparison.Ordinal);
 
 		public static string KeyOf(int sourceKind, int sourceId, string userId, DateTime startsOnUtc) =>
-			$"{sourceKind}:{sourceId}:{(userId ?? String.Empty).ToUpperInvariant()}:{startsOnUtc.Ticks}";
+			KeyOf(sourceKind, sourceId, null, userId, startsOnUtc);
 
-		public static string KeyOf(ShiftDutyStaffingChange row) => KeyOf(row.SourceKind, row.SourceId, row.UserId, row.WindowStartsOnUtc);
+		/// <summary>The window key: source kind, int id, text id (static shift days, SM1), member and window start.</summary>
+		public static string KeyOf(int sourceKind, int sourceId, string sourceKey, string userId, DateTime startsOnUtc) =>
+			String.IsNullOrEmpty(sourceKey)
+				? $"{sourceKind}:{sourceId}:{(userId ?? String.Empty).ToUpperInvariant()}:{startsOnUtc.Ticks}"
+				: $"{sourceKind}:{sourceId}:{sourceKey.ToUpperInvariant()}:{(userId ?? String.Empty).ToUpperInvariant()}:{startsOnUtc.Ticks}";
+
+		public static string KeyOf(ShiftDutyStaffingChange row) => KeyOf(row.SourceKind, row.SourceId, row.SourceKey, row.UserId, row.WindowStartsOnUtc);
 
 		/// <summary>How far ahead of now the windows must be loaded: the start lead or the back-to-back gap, whichever is longer.</summary>
 		public static TimeSpan LookAhead(ShiftStaffingAutomationConfig config) =>
@@ -258,7 +268,7 @@ namespace Resgrid.Model
 			// Ends first, so a start decided in the same pass sees the end's change.
 			foreach (var row in openRows)
 			{
-				if (!config.CoversShift(row.ShiftId))
+				if (!config.CoversWindow(row.SourceKind, row.ShiftId))
 				{
 					actions.Add(new DutyStaffingAction { Kind = DutyStaffingActionKinds.Close, Row = row, Outcome = ShiftDutyStaffingOutcomes.Disabled, DueUtc = now });
 					continue;
@@ -337,7 +347,7 @@ namespace Resgrid.Model
 
 			foreach (var window in windows.OrderBy(x => x.StartsOnUtc).ThenBy(x => x.SourceId))
 			{
-				if (!config.CoversShift(window.ShiftId))
+				if (!config.CoversWindow(window.SourceKind, window.ShiftId))
 					continue;
 
 				var due = window.StartsOnUtc - lead;
@@ -366,11 +376,11 @@ namespace Resgrid.Model
 
 			// A start left pending by a pass that stopped part-way, whose window is no longer listed, can never be decided: give it up so
 			// its end can be settled.
-			foreach (var row in openRows.Where(x => x.StartOutcome == (int)ShiftDutyStaffingOutcomes.Pending && config.CoversShift(x.ShiftId)
+			foreach (var row in openRows.Where(x => x.StartOutcome == (int)ShiftDutyStaffingOutcomes.Pending && config.CoversWindow(x.SourceKind, x.ShiftId)
 				&& !windowsByKey.ContainsKey(KeyOf(x)) && x.UpdatedOnUtc <= now - PendingRetryAfter))
 			{
 				actions.Add(new DutyStaffingAction { Kind = DutyStaffingActionKinds.Start, Row = row, Outcome = ShiftDutyStaffingOutcomes.Failed, DueUtc = row.StartDueOnUtc,
-					Window = new DutyWindow { SourceKind = row.SourceKind, SourceId = row.SourceId, ShiftId = row.ShiftId, UserId = row.UserId,
+					Window = new DutyWindow { SourceKind = row.SourceKind, SourceId = row.SourceId, SourceKey = row.SourceKey ?? String.Empty, ShiftId = row.ShiftId, UserId = row.UserId,
 						StartsOnUtc = row.WindowStartsOnUtc, EndsOnUtc = row.WindowEndsOnUtc } });
 			}
 

@@ -438,4 +438,10 @@
     <value>Non è una consulenza legale. La soglia di 10 ore per i fuori servizio, le durate di sorveglianza e i modelli dei tipi di sorveglianza seguono norme pubblicate (NFPA 25, NFPA 51B) e indicazioni degli assicuratori come punti di partenza suggeriti. Il vostro codice antincendio vigente, l'autorità competente e l'assicuratore possono richiedere altro: confermate ogni numero con loro prima di farvi affidamento.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="WatcherCrew" xml:space="preserve"><value>Sorveglianti da una squadra</value></data>
+  <data name="WatcherCrewNone" xml:space="preserve"><value>Nessuna squadra</value></data>
+  <data name="WatcherCrewOnDuty" xml:space="preserve"><value>Squadra in servizio (qualsiasi)</value></data>
+  <data name="WatcherCrewHelp" xml:space="preserve"><value>Aggiunge i membri della squadra in servizio secondo il turno quando inizia la sorveglianza. L’esecutore dei lavori a caldo è escluso.</value></data>
+  <data name="ErrorCrewNotFound" xml:space="preserve"><value>Squadra non trovata. Le squadre provengono dalle rotazioni dei turni.</value></data>
+  <data name="ErrorCrewNoneOnDuty" xml:space="preserve"><value>Al momento nessuno di quella squadra è in servizio per la sorveglianza.</value></data>
 </root>

@@ -17,6 +17,8 @@ namespace Resgrid.Model.Services
 	{
 		Task<ChecklistReviewPolicy> GetPolicyAsync(DepartmentTaskActor actor, string definitionId);
 		Task<ChecklistReviewPolicy> SavePolicyAsync(DepartmentTaskActor actor, string definitionId, ChecklistReviewPolicyInput input);
+		/// <summary>The SM3 crew labels bound now, for a CrewLead reviewer choice (empty when the rotations are off); the reviews read gate.</summary>
+		Task<List<string>> GetCrewLabelsAsync(DepartmentTaskActor actor);
 
 		/// <summary>
 		/// Called by the Checklists service after a run is submitted and committed. Opens a review when the definition has a policy that

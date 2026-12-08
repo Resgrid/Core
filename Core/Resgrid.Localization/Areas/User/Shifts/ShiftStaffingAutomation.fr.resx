@@ -118,10 +118,6 @@
     <value>Avec "Uniquement les gardes cochées ci-dessous", les pages Nouvelle garde et Modifier la garde affichent aussi une case à cocher à cet effet.</value>
     <comment>machine-translated</comment>
   </data>
-  <data name="StaticShiftsNote" xml:space="preserve">
-    <value>Les gardes statiques (Workshifts) ne sont pas encore prises en charge. Seules les gardes avec des jours planifiés le sont.</value>
-    <comment>machine-translated</comment>
-  </data>
   <data name="ChooseShifts" xml:space="preserve">
     <value>Cochez au moins une garde, ou choisissez "Toutes les gardes".</value>
     <comment>machine-translated</comment>
@@ -432,6 +428,14 @@
   </data>
   <data name="ChangedSinceLoaded" xml:space="preserve">
     <value>L'automatisation des disponibilités a été modifiée par quelqu'un d'autre après l'ouverture de cette page : rien n'a été enregistré. Rechargez la page pour voir les paramètres actuels, puis refaites vos modifications.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncludeStaticShiftsLabel" xml:space="preserve">
+    <value>Inclure les équipages des services fixes (d'unité)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncludeStaticShiftsHelp" xml:space="preserve">
+    <value>Les membres d'un équipage de service fixe (Workshift) reçoivent les mêmes changements de début et de fin que les jours de service. Cela couvre tous les services fixes ; le choix des services ci-dessus ne s'applique qu'aux services planifiés.</value>
     <comment>machine-translated</comment>
   </data>
 </root>

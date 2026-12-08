@@ -238,8 +238,39 @@ namespace Resgrid.Web.Areas.User.Controllers
 				items.Add(new SelectListItem(member.Name, value, Is(value)) { Group = people });
 			}
 			items.AddRange(await RoleAndGroupChoicesAsync(Is, includeUnits: true));
+			// SM3 crews (D28): each crew label, and whoever is on duty for any crew. Only while the rotations bind a crew.
+			var crews = await CrewChoicesAsync();
+			if (crews.Count > 0)
+			{
+				var crewGroup = new SelectListGroup { Name = L("Crews") };
+				foreach (var crew in crews)
+				{
+					var value = TaskAudienceValue.Format(DepartmentTaskAudienceKinds.Crew, crew.Crew);
+					items.Add(new SelectListItem(CrewText(crew), value, Is(value)) { Group = crewGroup });
+				}
+				var onDuty = TaskAudienceValue.Format(DepartmentTaskAudienceKinds.OnDutyCrew, DepartmentTaskAudiences.AnyCrew);
+				items.Add(new SelectListItem(L("Audience6"), onDuty, Is(onDuty)) { Group = crewGroup });
+			}
 			return items;
 		}
+
+		/// <summary>The crews the rotations bind now (empty when they are off or the read fails: the crew choices are then left out).</summary>
+		private async Task<List<DepartmentTaskCrewChoice>> CrewChoicesAsync()
+		{
+			try { return (await _tasks.GetCrewChoicesAsync(Actor)) ?? new List<DepartmentTaskCrewChoice>(); }
+			catch (DepartmentTaskException) { return new List<DepartmentTaskCrewChoice>(); }
+		}
+
+		/// <summary>A crew choice's text: the label, then its shifts ("B · B Shift"), marked while it is on duty.</summary>
+		private string CrewText(DepartmentTaskCrewChoice crew)
+		{
+			var text = crew.ShiftNames == null || crew.ShiftNames.Count == 0 ? crew.Crew : crew.Crew + " · " + string.Join(", ", crew.ShiftNames);
+			return crew.OnDutyNow ? text + " (" + L("OnDutyNow") + ")" : text;
+		}
+
+		/// <summary>The sources a task is created from on the source's page (SM10b; fire watches and impairments 2026-12-07).</summary>
+		private static bool IsCreatableSource(int? sourceKind) => sourceKind is (int)DepartmentTaskSourceKinds.InspectionViolation or (int)DepartmentTaskSourceKinds.Call
+			or (int)DepartmentTaskSourceKinds.RecordRow or (int)DepartmentTaskSourceKinds.FireWatch or (int)DepartmentTaskSourceKinds.Impairment;
 
 		private async Task<List<SelectListItem>> RoleAndGroupChoicesAsync(Func<string, bool> isSelected, bool includeUnits)
 		{
@@ -416,7 +447,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				Input = new TaskFormInput { RequestId = Guid.NewGuid().ToString("D"), Audience = TaskAudienceValue.Format(DepartmentTaskAudienceKinds.Person, UserId) },
 				Categories = await ActiveCategoriesAsync(), CanAssignOthers = Access.CanManage, ProtectionEnforced = _protectionEnforced
 			};
-			if (sourceKind is (int)DepartmentTaskSourceKinds.InspectionViolation or (int)DepartmentTaskSourceKinds.Call or (int)DepartmentTaskSourceKinds.RecordRow && !string.IsNullOrWhiteSpace(sourceRef))
+			if (IsCreatableSource(sourceKind) && !string.IsNullOrWhiteSpace(sourceRef))
 			{
 				var draft = await _tasks.GetSourceDraftAsync(Actor, sourceKind.Value, sourceRef.Trim());
 				if (draft != null)
@@ -473,7 +504,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				if (!string.IsNullOrWhiteSpace(input.Audience) && !TaskAudienceValue.TryParse(input.Audience, out kind, out audienceId))
 					throw new DepartmentTaskException(400, "InvalidInput");
 				if (kind == 0) throw new DepartmentTaskException(400, "InvalidInput");
-				var sourced = input.SourceKind is (int)DepartmentTaskSourceKinds.InspectionViolation or (int)DepartmentTaskSourceKinds.Call or (int)DepartmentTaskSourceKinds.RecordRow;
+				var sourced = IsCreatableSource(input.SourceKind);
 				var created = await _tasks.CreateAsync(Actor, new DepartmentTaskInput
 				{
 					Title = title, Description = description, CategoryId = category, Priority = input.Priority, DueOn = due, AudienceKind = kind, AudienceId = audienceId,

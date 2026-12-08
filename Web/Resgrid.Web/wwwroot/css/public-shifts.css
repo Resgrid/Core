@@ -1,0 +1,54 @@
+/* Public shift pages (shifts plan SM2): the live roster link and the station display. Served under a strict CSP (this site's styles only). */
+.rgps { margin: 0; font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; color: #1f2933; background: #f4f6f8; line-height: 1.4; }
+.rgps-page { max-width: 960px; margin: 0 auto; padding: 16px; }
+.rgps h1 { font-size: 26px; margin: 4px 0 4px; }
+.rgps h2 { font-size: 19px; margin: 24px 0 8px; border-bottom: 1px solid #cbd2d9; padding-bottom: 4px; }
+.rgps h3 { font-size: 17px; margin: 0; }
+.rgps h4 { font-size: 15px; margin: 8px 0 4px; }
+.rgps-department { margin: 0; color: #52606d; font-weight: 600; }
+.rgps-meta, .rgps-footer { color: #52606d; font-size: 13px; }
+.rgps-empty { color: #52606d; font-style: italic; }
+.rgps-shift { background: #fff; border: 1px solid #d9e2ec; border-radius: 6px; padding: 12px; margin-bottom: 10px; }
+.rgps-shift.is-active { border-color: #1a7f37; box-shadow: inset 4px 0 0 #1a7f37; }
+.rgps-shift-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.rgps-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, .25); }
+.rgps-when { color: #3e4c59; font-variant-numeric: tabular-nums; }
+.rgps-badge { background: #1a7f37; color: #fff; border-radius: 10px; padding: 1px 8px; font-size: 12px; font-weight: 600; }
+.rgps-counts { margin: 6px 0; color: #3e4c59; }
+.rgps-open-count { margin-inline-start: 10px; color: #a61b1b; font-weight: 600; }
+.rgps-group { border-top: 1px solid #e4e7eb; padding-top: 6px; margin-top: 6px; }
+.rgps-group-count { font-weight: 400; color: #52606d; font-size: 13px; margin-inline-start: 6px; }
+.rgps-members { list-style: none; margin: 0; padding: 0; }
+.rgps-members li { padding: 2px 0; }
+.rgps-roles, .rgps-partial { color: #52606d; font-size: 13px; margin-inline-start: 8px; }
+.rgps-open { color: #a61b1b; margin: 4px 0 0; }
+.rgps-map { display: block; max-width: 100%; height: auto; border-radius: 4px; margin: 6px 0; }
+.rgps-full { margin-inline-start: 10px; color: #1a7f37; font-weight: 600; }
+
+/* Station display: dark, large type, readable across a room. */
+.rgps-display { background: #0b1218; color: #e6edf3; min-height: 100vh; }
+.rgps-display-page { padding: 2vw 3vw; }
+.rgps-display-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 2vw; border-bottom: 2px solid #22303c; padding-bottom: 1vw; }
+.rgps-display h1 { font-size: 4vw; margin: 0; }
+.rgps-display .rgps-department { color: #9fb3c8; font-size: 1.6vw; }
+.rgps-clock { font-size: 4vw; font-weight: 700; margin: 0; text-align: end; font-variant-numeric: tabular-nums; }
+.rgps-clock-date { display: block; font-size: 1.4vw; font-weight: 400; color: #9fb3c8; }
+.rgps-display-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 3vw; margin-top: 2vw; }
+.rgps-display h2 { font-size: 2.4vw; border-bottom: 1px solid #22303c; color: #9fb3c8; text-transform: uppercase; letter-spacing: .05em; }
+.rgps-display-now h2 { color: #56d364; }
+.rgps-display-shift h3 { font-size: 2.2vw; margin-bottom: .6vw; }
+.rgps-display .rgps-when { color: #9fb3c8; font-size: 1.6vw; font-weight: 400; margin-inline-start: .6vw; }
+.rgps-display .rgps-counts { font-size: 1.6vw; color: #c9d1d9; }
+.rgps-display .rgps-members li { font-size: 2vw; padding: .3vw 0; border-bottom: 1px solid #1b2733; }
+.rgps-display .rgps-roles, .rgps-display .rgps-partial { font-size: 1.4vw; color: #9fb3c8; }
+.rgps-display .rgps-open, .rgps-display .rgps-open-count { color: #ff7b72; font-size: 1.6vw; }
+.rgps-display .rgps-full { color: #56d364; }
+.rgps-display .rgps-empty { color: #9fb3c8; font-size: 1.8vw; }
+@media (max-width: 800px) {
+    .rgps-display-columns { grid-template-columns: 1fr; }
+    .rgps-display h1, .rgps-clock { font-size: 28px; }
+    .rgps-display h2 { font-size: 20px; }
+    .rgps-display-shift h3 { font-size: 18px; }
+    .rgps-display .rgps-members li, .rgps-display .rgps-counts, .rgps-display .rgps-when { font-size: 16px; }
+    .rgps-display .rgps-department, .rgps-clock-date, .rgps-display .rgps-roles, .rgps-display .rgps-partial, .rgps-display .rgps-open { font-size: 14px; }
+}

@@ -14,6 +14,7 @@ using Resgrid.Framework;
 using Resgrid.Model.Helpers;
 using Resgrid.Model.Providers;
 using Resgrid.Model.Messages;
+using Resgrid.Model.Rotations;
 using Resgrid.Web.Services.Models.v4.Messages;
 using IAuthorizationService = Resgrid.Model.Services.IAuthorizationService;
 
@@ -43,6 +44,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 		private readonly IUnitsService _unitsService;
 		private readonly ICalendarService _calendarService;
 		private readonly IProtectedReadService _protectedReadService;
+		private readonly IShiftRotationService _rotations;
 
 		public MessagesController(
 			ICallsService callsService,
@@ -56,7 +58,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 			IPersonnelRolesService personnelRolesService,
 			IUnitsService unitsService,
 			ICalendarService calendarService,
-			IProtectedReadService protectedReadService)
+			IProtectedReadService protectedReadService,
+			IShiftRotationService rotations)
 		{
 			_callsService = callsService;
 			_departmentsService = departmentsService;
@@ -70,6 +73,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 			_unitsService = unitsService;
 			_calendarService = calendarService;
 			_protectedReadService = protectedReadService;
+			_rotations = rotations;
 		}
 
 		/// <summary>
@@ -235,12 +239,17 @@ namespace Resgrid.Web.Services.Controllers.v4
 		/// </summary>
 		/// <param name="disallowNoone">Disallow adding a noone option</param>
 		/// <param name="includeUnits">Include units in the response list</param>
+		/// <param name="includeCrews">
+		/// Include Shifts SM3 crews (only while Shifts.Rotations is on): "C:*" is the on-duty crew (whoever is on duty when the message is sent)
+		/// and "C:{label}" a crew (its members when sent). Off by default so existing clients see the list they always did. SendMessage expands
+		/// a recipient whose id starts with "C:" whatever its Type.
+		/// </param>
 		/// <returns>MessageResult object populated with message information from the system.</returns>
 		[HttpGet("GetRecipients")]
 		[ProducesResponseType(StatusCodes.Status200OK)]
 		[ProducesResponseType(StatusCodes.Status401Unauthorized)]
 		[Authorize(Policy = ResgridResources.Messages_View)]
-		public async Task<ActionResult<GetRecipientsResult>> GetRecipients(bool disallowNoone, bool includeUnits)
+		public async Task<ActionResult<GetRecipientsResult>> GetRecipients(bool disallowNoone, bool includeUnits, bool includeCrews = false)
 		{
 			var result = new GetRecipientsResult();
 			var groups = await _departmentGroupsService.GetAllGroupsForDepartmentAsync(DepartmentId);
@@ -305,6 +314,17 @@ namespace Resgrid.Web.Services.Controllers.v4
 				}
 			}
 
+			if (includeCrews)
+			{
+				var crews = CrewAudience.Labels(await _rotations.GetCrewsAsync(DepartmentId, DateTime.UtcNow));
+				if (crews.Count > 0)
+				{
+					result.Data.Add(new RecipientsResultData { Id = CrewAudience.ToRecipientId(CrewAudience.OnDutyCrew), Type = "Crews", Name = "On-duty crew" });
+					foreach (var crew in crews)
+						result.Data.Add(new RecipientsResultData { Id = CrewAudience.ToRecipientId(crew), Type = "Crews", Name = crew });
+				}
+			}
+
 			result.PageSize = result.Data.Count();
 			result.Status = ResponseHelper.Success;
 
@@ -351,6 +371,10 @@ namespace Resgrid.Web.Services.Controllers.v4
 				message.SentOn = DateTime.UtcNow;
 
 				var usersToSendTo = new List<string>();
+
+				// Shifts SM3: "C:{label}" is a crew (its members now) and "C:*" the on-duty crew (whoever is on duty now), matched on the id prefix
+				// whatever the Type, so no new Type number. The person, group and role branches below never match a "C:" id.
+				var crewTokens = newMessageInput.Recipients.Select(x => CrewAudience.FromRecipientId(x?.Id)).Where(x => x != null).ToList();
 
 				if (newMessageInput.Recipients.Any(x => x.Name == "Everyone"))
 				{
@@ -444,6 +468,19 @@ namespace Resgrid.Web.Services.Controllers.v4
 										}
 									}
 								}
+							}
+						}
+					}
+
+					// Add the members of each crew (current members only, never the sender)
+					if (crewTokens.Count > 0)
+					{
+						foreach (var crewMember in await CrewAudience.ResolveRecipientsAsync(_rotations, departmentUsers, DepartmentId, crewTokens, DateTime.UtcNow, UserId))
+						{
+							if (usersToSendTo.All(x => !string.Equals(x, crewMember, StringComparison.OrdinalIgnoreCase)))
+							{
+								usersToSendTo.Add(crewMember);
+								message.AddRecipient(crewMember);
 							}
 						}
 					}

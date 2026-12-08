@@ -1094,13 +1094,21 @@ namespace Resgrid.Services
 			return (await SendNotificationCoreAsync(userId, departmentId, message, departmentNumber, department, title, profile, sendToICApp, eventCode)).Delivered;
 		}
 
+		public async Task<bool> SendShiftNotificationAsync(string userId, int departmentId, string message, string departmentNumber, Department department, string title, UserProfile profile, string eventCode, bool exemptFromStaffingSuppression)
+		{
+			return (await SendNotificationCoreAsync(userId, departmentId, message, departmentNumber, department, title, profile, false, eventCode,
+				honourStaffingSuppression: !exemptFromStaffingSuppression)).Delivered;
+		}
+
 		/// <summary>Eligible: the member could be sent to (the long-standing result). Delivered: at least one channel reported it sent.</summary>
-		private async Task<(bool Eligible, bool Delivered)> SendNotificationCoreAsync(string userId, int departmentId, string message, string departmentNumber, Department department, string title, UserProfile profile, bool sendToICApp, string eventCode)
+		/// <param name="honourStaffingSuppression">False only for shift notices whose department exempts them (SendShiftNotificationAsync).</param>
+		private async Task<(bool Eligible, bool Delivered)> SendNotificationCoreAsync(string userId, int departmentId, string message, string departmentNumber, Department department, string title, UserProfile profile, bool sendToICApp, string eventCode,
+			bool honourStaffingSuppression = true)
 		{
 			if (Config.SystemBehaviorConfig.DoNotBroadcast && !Config.SystemBehaviorConfig.BypassDoNotBroadcastDepartments.Contains(departmentId))
 				return (false, false);
 
-			if (!await CanSendToUser(userId, departmentId))
+			if (!await CanSendToUser(userId, departmentId, honourStaffingSuppression))
 				return (false, false);
 
 			if (profile == null)
@@ -1414,7 +1422,7 @@ namespace Resgrid.Services
 			}
 		}
 
-		private async Task<bool> CanSendToUser(string userId, int departmentId)
+		private async Task<bool> CanSendToUser(string userId, int departmentId, bool honourStaffingSuppression = true)
 		{
 			// Filter out disabled or deleted users
 			if (!string.IsNullOrWhiteSpace(userId))
@@ -1423,6 +1431,10 @@ namespace Resgrid.Services
 				if (member == null || member.IsDisabled.GetValueOrDefault() || member.IsDeleted)
 					return false;
 			}
+
+			// Shift notices a department exempts from staffing suppression (shifts plan SM1): disabled and deleted members were dropped above.
+			if (!honourStaffingSuppression)
+				return true;
 
 			var supressStaffingInfo = await _departmentSettingsService.GetDepartmentStaffingSuppressInfoAsync(departmentId);
 			var lastUserStaffing = await _userStateService.GetLastUserStateByUserIdAsync(userId);

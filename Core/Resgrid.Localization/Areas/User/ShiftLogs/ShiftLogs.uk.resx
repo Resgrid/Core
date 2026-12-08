@@ -136,4 +136,9 @@
   <data name="OtherLogsHelp" xml:space="preserve"><value>Журнали вашої групи, розклад яких змінився після їх відкриття.</value></data>
   <data name="ErrorSummaryWithheld" xml:space="preserve"><value>Підсумок передачі приховано від вас, тому його не можна замінити тут. Спершу розблокуйте його на сторінці Records запису.</value></data>
   <data name="ErrorTooManyAnchors" xml:space="preserve"><value>У цьому підрозділі максимальна дозволена кількість розкладів журналів. Натомість відредагуйте неактивний розклад і знову увімкніть його.</value></data>
+  <data name="Kind3" xml:space="preserve"><value>Кожне чергування екіпажу</value></data>
+  <data name="CrewAnchorHelp" xml:space="preserve"><value>Для кожного екіпажу: один журнал на чергування, на змінах, до яких прив’язано ротацію екіпажу. Передача йде екіпажу, який наступним заступає в групі.</value></data>
+  <data name="ErrorCrewNotFound" xml:space="preserve"><value>Цей екіпаж не прив’язано до жодної зміни.</value></data>
+  <data name="SourceFireWatches" xml:space="preserve"><value>Пожежні чергування</value></data>
+  <data name="SourceImpairments" xml:space="preserve"><value>Виведення з роботи</value></data>
 </root>

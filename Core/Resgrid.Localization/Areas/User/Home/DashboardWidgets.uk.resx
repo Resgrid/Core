@@ -699,6 +699,54 @@
   <data name="W.shifts.coverage.StaticShift" xml:space="preserve">
     <value>Статична зміна</value>
   </data>
+  <data name="W.shifts.seats.Title" xml:space="preserve">
+    <value>Вільні місця</value>
+  </data>
+  <data name="W.shifts.seats.Description" xml:space="preserve">
+    <value>Обов'язкові посади та мінімальний склад, досі не укомплектовані у змінах на найближчі дні, за прогнозом укомплектованості.</value>
+  </data>
+  <data name="W.shifts.seats.Setting.days" xml:space="preserve">
+    <value>Днів уперед</value>
+  </data>
+  <data name="W.shifts.seats.Setting.maxItems" xml:space="preserve">
+    <value>Максимум елементів у списку</value>
+  </data>
+  <data name="W.shifts.seats.Empty" xml:space="preserve">
+    <value>У цьому періоді вільних місць немає.</value>
+  </data>
+  <data name="W.shifts.seats.NotScheduler" xml:space="preserve">
+    <value>Вільні місця доступні керівникам змін.</value>
+  </data>
+  <data name="W.shifts.seats.Disabled" xml:space="preserve">
+    <value>Сповіщення про укомплектованість місць вимкнено для цього підрозділу.</value>
+  </data>
+  <data name="W.shifts.seats.OpenSeats" xml:space="preserve">
+    <value>Вільні місця</value>
+  </data>
+  <data name="W.shifts.seats.ShiftsAffected" xml:space="preserve">
+    <value>Зачеплених змін: {0}</value>
+  </data>
+  <data name="W.shifts.seats.Short" xml:space="preserve">
+    <value>Бракує: {0}</value>
+  </data>
+  <data name="W.shifts.seats.Position" xml:space="preserve">
+    <value>Посада</value>
+  </data>
+  <data name="W.shifts.seats.Complement" xml:space="preserve">
+    <value>Мінімальний склад</value>
+  </data>
+  <data name="W.shifts.seats.Today" xml:space="preserve">
+    <value>Сьогодні</value>
+  </data>
+  <data name="W.shifts.seats.Tomorrow" xml:space="preserve">
+    <value>Завтра</value>
+  </data>
+  <data name="W.shifts.seats.ViewAll" xml:space="preserve">
+    <value>Переглянути всі сповіщення про укомплектованість</value>
+  </data>
+  <data name="W.shifts.seats.ViewAllMore" xml:space="preserve">
+    <value>Переглянути всі (ще {0})</value>
+  </data>
   <data name="W.trainings.mine.Title" xml:space="preserve">
     <value>Моє навчання</value>
   </data>

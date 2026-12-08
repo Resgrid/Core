@@ -699,6 +699,54 @@
   <data name="W.shifts.coverage.StaticShift" xml:space="preserve">
     <value>Statische Schicht</value>
   </data>
+  <data name="W.shifts.seats.Title" xml:space="preserve">
+    <value>Offene Plätze</value>
+  </data>
+  <data name="W.shifts.seats.Description" xml:space="preserve">
+    <value>Erforderliche Funktionen und Mindestbesetzungen, die in den Schichten der kommenden Tage noch unbesetzt sind, aus der Besetzungsvorschau.</value>
+  </data>
+  <data name="W.shifts.seats.Setting.days" xml:space="preserve">
+    <value>Tage im Voraus</value>
+  </data>
+  <data name="W.shifts.seats.Setting.maxItems" xml:space="preserve">
+    <value>Maximale Anzahl angezeigter Einträge</value>
+  </data>
+  <data name="W.shifts.seats.Empty" xml:space="preserve">
+    <value>Keine offenen Plätze in diesem Zeitraum.</value>
+  </data>
+  <data name="W.shifts.seats.NotScheduler" xml:space="preserve">
+    <value>Offene Plätze sind für Schichtleitungen vorgesehen.</value>
+  </data>
+  <data name="W.shifts.seats.Disabled" xml:space="preserve">
+    <value>Besetzungswarnungen für Plätze sind für diese Abteilung ausgeschaltet.</value>
+  </data>
+  <data name="W.shifts.seats.OpenSeats" xml:space="preserve">
+    <value>Offene Plätze</value>
+  </data>
+  <data name="W.shifts.seats.ShiftsAffected" xml:space="preserve">
+    <value>Betroffene Schichten: {0}</value>
+  </data>
+  <data name="W.shifts.seats.Short" xml:space="preserve">
+    <value>{0} fehlen</value>
+  </data>
+  <data name="W.shifts.seats.Position" xml:space="preserve">
+    <value>Funktion</value>
+  </data>
+  <data name="W.shifts.seats.Complement" xml:space="preserve">
+    <value>Mindestbesetzung</value>
+  </data>
+  <data name="W.shifts.seats.Today" xml:space="preserve">
+    <value>Heute</value>
+  </data>
+  <data name="W.shifts.seats.Tomorrow" xml:space="preserve">
+    <value>Morgen</value>
+  </data>
+  <data name="W.shifts.seats.ViewAll" xml:space="preserve">
+    <value>Alle Besetzungswarnungen anzeigen</value>
+  </data>
+  <data name="W.shifts.seats.ViewAllMore" xml:space="preserve">
+    <value>Alle anzeigen ({0} weitere)</value>
+  </data>
   <data name="W.trainings.mine.Title" xml:space="preserve">
     <value>Meine Schulungen</value>
   </data>

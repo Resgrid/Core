@@ -438,4 +438,10 @@
     <value>Esto no es asesoramiento jurídico. El umbral de 10 horas para las fuera de servicio, las duraciones de vigilancia y los preajustes de tipos de vigilancia siguen normas publicadas (NFPA 25, NFPA 51B) y recomendaciones de aseguradoras como puntos de partida sugeridos. Su código de incendios vigente, la autoridad competente y su aseguradora pueden exigir otra cosa: confirme cada cifra con ellos antes de confiar en ella.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="WatcherCrew" xml:space="preserve"><value>Vigilantes de una dotación</value></data>
+  <data name="WatcherCrewNone" xml:space="preserve"><value>Sin dotación</value></data>
+  <data name="WatcherCrewOnDuty" xml:space="preserve"><value>Dotación de guardia (cualquiera)</value></data>
+  <data name="WatcherCrewHelp" xml:space="preserve"><value>Añade los miembros de la dotación que estén de guardia según el cuadrante cuando empiece la vigilancia. Se excluye al operador del trabajo en caliente.</value></data>
+  <data name="ErrorCrewNotFound" xml:space="preserve"><value>No se encontró esa dotación. Las dotaciones provienen de las rotaciones de turnos.</value></data>
+  <data name="ErrorCrewNoneOnDuty" xml:space="preserve"><value>Ahora mismo no hay nadie de esa dotación de guardia para vigilar.</value></data>
 </root>

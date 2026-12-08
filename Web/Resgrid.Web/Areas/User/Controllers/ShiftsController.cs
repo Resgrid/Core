@@ -28,6 +28,8 @@ using Resgrid.Web.Helpers;
 namespace Resgrid.Web.Areas.User.Controllers
 {
 	[Area("User")]
+	// Shifts SM2 direct replace: with Shifts.Workspace on, the classic GET pages that have a workspace page redirect to it.
+	[TypeFilter(typeof(Resgrid.Web.Filters.ShiftsWorkspaceRedirectFilter))]
 	public class ShiftsController : SecureBaseController
 	{
 		// The shift calendars load everything at once when they do not send a range.
@@ -94,6 +96,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 		{
 			var model = new ShiftsIndexModel();
 			model.Shifts = await _shiftsService.GetAllShiftsByDepartmentAsync(DepartmentId) ?? new List<Shift>();
+			var indexDepartment = await _departmentService.GetDepartmentByIdAsync(DepartmentId, false);
+			foreach (var listed in model.Shifts.Where(x => x != null))
+				model.CurrentPersonnelCounts[listed.ShiftId] = Resgrid.Model.Roster.StandingRoster.Current(listed.Personnel, indexDepartment).Count;
 
 			var scope = await GetScopeAsync();
 
@@ -236,10 +241,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 				{
 					await SaveDispatchSectionAsync(newShift, model.Dispatch, form, cancellationToken);
 					await SaveStaffingAutomationChoiceAsync(newShift.ShiftId, model.ShowStaffingAutomation, model.StaffingAutomationCovered, cancellationToken);
-				}
 
-				var number = await _departmentSettingsService.GetTextToCallNumberForDepartmentAsync(DepartmentId);
-				_eventAggregator.SendMessage<ShiftCreatedEvent>(new ShiftCreatedEvent() { DepartmentId = DepartmentId, DepartmentNumber = number, Item = newShift });
+					// Only a saved shift is announced: the outbound handler reads the shift id from the event's item.
+					var number = await _departmentSettingsService.GetTextToCallNumberForDepartmentAsync(DepartmentId);
+					_eventAggregator.SendMessage<ShiftCreatedEvent>(new ShiftCreatedEvent() { DepartmentId = DepartmentId, DepartmentNumber = number, Item = newShift });
+				}
 
 				return RedirectToAction("Index");
 			}
@@ -310,6 +316,14 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			if (ModelState.IsValid)
 			{
+				// SF-19: members hear about a change only when something changed (a save with nothing changed raises no ShiftUpdatedEvent).
+				var detailsChanged = !String.Equals(shift.Name ?? "", model.Shift.Name ?? "", StringComparison.Ordinal) ||
+				                     !String.Equals(shift.Code ?? "", model.Shift.Code ?? "", StringComparison.Ordinal) ||
+				                     !String.Equals(shift.Color ?? "", model.Shift.Color ?? "", StringComparison.OrdinalIgnoreCase) ||
+				                     (shift.RequireApproval == true) != model.RequireApproval;
+				var timesChanged = startMinute != oldStartMinute || duration != oldDuration;
+				var personnelChanged = false;
+
 				shift.Name = model.Shift.Name;
 				shift.Code = model.Shift.Code;
 				shift.Color = model.Shift.Color;
@@ -319,7 +333,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				// this loaded instance would re-sync them.
 				await _shiftsService.UpdateShiftAsync(shift, cancellationToken);
 
-				if (startMinute != oldStartMinute || duration != oldDuration)
+				if (timesChanged)
 				{
 					await _shiftsService.ChangeShiftTimesAsync(shift.ShiftId, startMinute, duration, model.ApplyTimesToPastDays, cancellationToken);
 					// The service saved the new times on its own copy: reload so the update event and the steps below see them.
@@ -345,28 +359,34 @@ namespace Resgrid.Web.Areas.User.Controllers
 				    String.Equals(form["PersonnelLoaded"], "true", StringComparison.OrdinalIgnoreCase))
 				{
 					var personnel = ReadPersonnel(form);
+					// SM2 VS9: the pickers show (and the save diffs against) the standing roster in effect today; ended and future rows stay.
+					var standingToday = Resgrid.Model.Roster.StandingRoster.Current(shift.Personnel, await _departmentService.GetDepartmentByIdAsync(DepartmentId, false));
 
 					if (!scope.AllGroups)
 					{
 						// A group-scoped supervisor only gets pickers for their own groups; people placed in any other group
-						// stay where they are.
+						// stay where they are (as of today: SM2 VS9 standing rows are effective-dated).
 						personnel.RemoveAll(x => x.GroupId.HasValue && !scope.GroupIds.Contains(x.GroupId.Value));
 
-						foreach (var kept in (shift.Personnel ?? new List<ShiftPerson>()).Where(x => x != null && x.GroupId.HasValue && !scope.GroupIds.Contains(x.GroupId.Value)))
+						foreach (var kept in standingToday.Where(x => x != null && x.GroupId.HasValue && !scope.GroupIds.Contains(x.GroupId.Value)))
 						{
 							if (!personnel.Any(x => SameUser(x.UserId, kept.UserId)))
 								personnel.Add(new ShiftPerson { UserId = kept.UserId, GroupId = kept.GroupId });
 						}
 					}
 
+					personnelChanged = !SamePersonnel(standingToday, personnel);
 					await _shiftsService.UpdateShiftPersonnel(shift, personnel, cancellationToken);
 				}
 
 				await SaveDispatchSectionAsync(shift, model.Dispatch, form, cancellationToken);
 				await SaveStaffingAutomationChoiceAsync(shift.ShiftId, model.ShowStaffingAutomation, model.StaffingAutomationCovered, cancellationToken);
 
-				var number = await _departmentSettingsService.GetTextToCallNumberForDepartmentAsync(DepartmentId);
-				_eventAggregator.SendMessage<ShiftUpdatedEvent>(new ShiftUpdatedEvent() { DepartmentId = DepartmentId, DepartmentNumber = number, Item = shift });
+				if (detailsChanged || timesChanged || personnelChanged)
+				{
+					var number = await _departmentSettingsService.GetTextToCallNumberForDepartmentAsync(DepartmentId);
+					_eventAggregator.SendMessage<ShiftUpdatedEvent>(new ShiftUpdatedEvent() { DepartmentId = DepartmentId, DepartmentNumber = number, Item = shift });
+				}
 
 				return RedirectToAction("Index");
 			}
@@ -378,6 +398,63 @@ namespace Resgrid.Web.Areas.User.Controllers
 			model.ShowStaffingAutomation = (await GetStaffingAutomationChoiceAsync(shift.ShiftId)).Show;
 
 			return View(model);
+		}
+
+		/// <summary>
+		/// Shifts SM2 direct replace: the shift settings the workspace editor (ShiftWorkspace/Editor) does not hold, on the workspace shell:
+		/// dispatchers on duty (M0324, with the break plan) and the staffing automation choice. The same model, checks and saves as
+		/// <see cref="EditShiftDetails(int)"/>; the editor links here.
+		/// </summary>
+		[HttpGet]
+		[Authorize(Policy = ResgridResources.Shift_Update)]
+		public async Task<IActionResult> ShiftOptions(int shiftId, bool saved = false)
+		{
+			var shift = shiftId > 0 ? await _shiftsService.GetShiftByIdAsync(shiftId) : null;
+
+			if (shift == null)
+				return RedirectToAction("Index");
+
+			if (shift.DepartmentId != DepartmentId)
+				return Unauthorized();
+
+			var scope = await GetScopeAsync();
+
+			if (!scope.CanManageShift(shift))
+				return Unauthorized();
+
+			var model = new EditShiftView();
+			model.Shift = await _shiftsService.PopulateShiftData(shift, true, true, true, false, false);
+			model.AssignmentType = (ShiftAssignmentTypes)shift.AssignmentType;
+			model.Dispatch = await BuildDispatchSectionAsync(shift, null, shift.AssignmentType == (int)ShiftAssignmentTypes.Assigned, null);
+			(model.ShowStaffingAutomation, model.StaffingAutomationCovered) = await GetStaffingAutomationChoiceAsync(shift.ShiftId);
+			ViewData["ShiftOptionsSaved"] = saved;
+
+			return View(model);
+		}
+
+		[HttpPost]
+		[ValidateAntiForgeryToken]
+		[Authorize(Policy = ResgridResources.Shift_Update)]
+		public async Task<IActionResult> ShiftOptions(EditShiftView model, IFormCollection form, CancellationToken cancellationToken)
+		{
+			var shiftId = model?.Shift?.ShiftId ?? 0;
+			var shift = shiftId > 0 ? await _shiftsService.GetShiftByIdAsync(shiftId) : null;
+
+			if (shift == null)
+				return RedirectToAction("Index");
+
+			if (shift.DepartmentId != DepartmentId)
+				return Unauthorized();
+
+			var scope = await GetScopeAsync();
+
+			if (!scope.CanManageShift(shift))
+				return Unauthorized();
+
+			await SaveDispatchSectionAsync(shift, model.Dispatch, form, cancellationToken);
+			await SaveStaffingAutomationChoiceAsync(shift.ShiftId, model.ShowStaffingAutomation, model.StaffingAutomationCovered, cancellationToken);
+
+			return RedirectToAction("ShiftOptions", new { shiftId = shift.ShiftId, saved = true });
 		}
 
 		[HttpGet]
@@ -475,6 +552,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 			}
 
 			days = guard.Days;
+			// SF-19: a save that adds or removes no date tells nobody.
+			var datesChanged = !new HashSet<DateTime>((shift.Days ?? new List<ShiftDay>()).Where(x => x != null).Select(x => x.Day.Date))
+				.SetEquals(days.Where(x => x != null).Select(x => x.Day.Date));
 			await _shiftsService.UpdateShiftDatesAsync(shift, days, cancellationToken);
 
 			if (guard.KeptCount > 0)
@@ -485,8 +565,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (startDay.HasValue && shift.StartDay != startDay.Value)
 				await _shiftsService.UpdateShiftStartDayAsync(shift, startDay.Value, cancellationToken);
 
-			var number = await _departmentSettingsService.GetTextToCallNumberForDepartmentAsync(DepartmentId);
-			_eventAggregator.SendMessage<ShiftDaysAddedEvent>(new ShiftDaysAddedEvent() { DepartmentId = DepartmentId, DepartmentNumber = number, Item = shift });
+			if (datesChanged)
+			{
+				var number = await _departmentSettingsService.GetTextToCallNumberForDepartmentAsync(DepartmentId);
+				_eventAggregator.SendMessage<ShiftDaysAddedEvent>(new ShiftDaysAddedEvent() { DepartmentId = DepartmentId, DepartmentNumber = number, Item = shift });
+			}
 
 			return RedirectToAction("Index");
 		}
@@ -641,6 +724,36 @@ namespace Resgrid.Web.Areas.User.Controllers
 			model.Dispatch = await BuildDayDispatchAsync(schedule, lookups, model);
 
 			return View(model);
+		}
+
+		/// <summary>
+		/// Shifts SM2 direct replace: the classic day page's panels the workspace day page (ShiftWorkspace/Day) does not draw itself
+		/// (your status and sign-up, pending sign-ups to review, trades, day dispatchers, the day's tool links), as a fragment the day
+		/// page loads. The same model as <see cref="ViewShift"/>, and the same POST endpoints (they return to ViewShift, which opens the
+		/// workspace day while the flag is on). 404 when the day is gone or in another department; 503 when the roster cannot be read.
+		/// </summary>
+		[HttpGet]
+		[Authorize(Policy = ResgridResources.Shift_View)]
+		public async Task<IActionResult> DayPanels(int shiftDayId)
+		{
+			ShiftDaySchedule schedule;
+			try
+			{
+				schedule = await _shiftsService.GetShiftDayScheduleWithChecksAsync(shiftDayId);
+			}
+			catch (Resgrid.Model.Roster.RosterUnavailableException)
+			{
+				return StatusCode(503);
+			}
+
+			if (schedule?.Shift == null || schedule.Day == null || schedule.Shift.DepartmentId != DepartmentId)
+				return NotFound();
+
+			var lookups = await GetLookupsAsync();
+			var model = await BuildShiftDayViewAsync(schedule, lookups);
+			model.Dispatch = await BuildDayDispatchAsync(schedule, lookups, model);
+
+			return PartialView("_DayPanels", model);
 		}
 
 		/// <summary>Signing up changes state, so it is a POST; an old link to it just lands on the day.</summary>
@@ -1329,8 +1442,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 			model.CanPickOwnTrades = authority.Settings?.Requester == true || authority.IsDepartmentApprover;
 
 			// A member of several departments has signups in each; this page is for the active one.
+			// Denied rows (refused requests, removals and SM2 waitlist rows, all stored denied) hold no slot: removals and refusals are
+			// listed below from the schedules.
 			model.Signups = (await _shiftsService.GetShiftSignupsForUserAsync(UserId) ?? new List<ShiftSignup>())
-				.Where(x => x?.Shift != null && x.Shift.DepartmentId == DepartmentId)
+				.Where(x => x?.Shift != null && x.Shift.DepartmentId == DepartmentId && !x.Denied)
 				.GroupBy(x => x.ShiftSignupId)
 				.Select(x => x.First())
 				.OrderBy(x => x.ShiftDay)
@@ -1350,23 +1465,16 @@ namespace Resgrid.Web.Areas.User.Controllers
 			}
 
 			// Signups are listed without the denied ones, so days a supervisor turned down or took the caller off come from
-			// the schedules. Someone put back on the day is on its roster again and not listed.
-			var today = lookups.LocalNow.Date;
-			var schedules = await _shiftsService.GetShiftDaySchedulesForDateRangeAsync(DepartmentId, today.AddDays(-7), today.AddDays(90)) ?? new List<ShiftDaySchedule>();
+			// the schedules. One rule with the workspace My schedule (Resgrid.Model.Roster.RemovedShiftDays): waitlist rows are not listed,
+			// and someone put back on the day is on its roster again and not listed.
+			var (removedFrom, removedTo) = Resgrid.Model.Roster.RemovedShiftDays.Window(lookups.LocalNow.Date);
+			var schedules = await _shiftsService.GetShiftDaySchedulesForDateRangeAsync(DepartmentId, removedFrom, removedTo) ?? new List<ShiftDaySchedule>();
 
-			foreach (var schedule in schedules.Where(x => x?.Shift != null && x.Day != null))
+			foreach (var removed in Resgrid.Model.Roster.RemovedShiftDays.ForMember(schedules, UserId, DepartmentId))
 			{
-				if (schedule.Roster.Any(x => SameUser(x.UserId, UserId)))
-					continue;
-
-				var denied = schedule.Signups.Where(x => SameUser(x.UserId, UserId) && x.Denied).OrderByDescending(x => x.ReviewedOn).FirstOrDefault();
-
-				if (denied == null)
-					continue;
-
-				denied.Shift = schedule.Shift;
-				model.RemovedSignups.Add(denied);
-				model.ShiftDayIds[denied.ShiftSignupId] = schedule.Day.ShiftDayId;
+				removed.Signup.Shift = removed.Schedule.Shift;
+				model.RemovedSignups.Add(removed.Signup);
+				model.ShiftDayIds[removed.Signup.ShiftSignupId] = removed.Schedule.Day.ShiftDayId;
 			}
 
 			return View(model);
@@ -2250,8 +2358,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return Json(usersJson);
 
 			var names = await GetNamesAsync();
-			var placements = (shift.Personnel ?? new List<ShiftPerson>())
-				.Where(x => x != null && !String.IsNullOrWhiteSpace(x.UserId))
+			// SM2 VS9: without a day, the standing roster in effect today (rows are effective-dated).
+			var placements = Resgrid.Model.Roster.StandingRoster.Current(shift.Personnel, await _departmentService.GetDepartmentByIdAsync(DepartmentId, false))
 				.Select(x => (x.UserId, x.GroupId))
 				.ToList();
 
@@ -2764,7 +2872,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 			}
 			else
 			{
-				var removed = schedule.Signups.Where(x => SameUser(x.UserId, UserId) && x.Denied).OrderByDescending(x => x.ReviewedOn).FirstOrDefault();
+				// A waitlist row (SM2, Kind 3) is stored denied but is not a removal.
+				var removed = schedule.Signups.Where(x => SameUser(x.UserId, UserId) && x.Denied && x.Kind != (int)ShiftSignupKinds.Waitlist)
+					.OrderByDescending(x => x.ReviewedOn).FirstOrDefault();
 
 				if (removed != null)
 				{
@@ -3393,6 +3503,16 @@ namespace Resgrid.Web.Areas.User.Controllers
 				text = Resgrid.Localization.Areas.User.LaborRules.LaborRulesText.Get("FlashOverride") + " " + text;
 			var current = TempData?[MessageKey] as string;
 			SetMessage(String.IsNullOrWhiteSpace(current) ? text : current + " " + text, "warning");
+		}
+
+		/// <summary>The same standing roster (person and group), ignoring order and user id case.</summary>
+		private static bool SamePersonnel(IEnumerable<ShiftPerson> current, IEnumerable<ShiftPerson> posted)
+		{
+			static string Key(ShiftPerson x) => (x.UserId ?? "").ToUpperInvariant() + "|" + (x.GroupId?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "");
+
+			var before = new HashSet<string>((current ?? Enumerable.Empty<ShiftPerson>()).Where(x => x != null).Select(Key));
+			var after = new HashSet<string>((posted ?? Enumerable.Empty<ShiftPerson>()).Where(x => x != null).Select(Key));
+			return before.SetEquals(after);
 		}
 
 		private static bool SameUser(string a, string b)

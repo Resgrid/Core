@@ -136,12 +136,14 @@ namespace Resgrid.Model.Helpers
 				(stored.DepartmentShareOrders && !updated.DepartmentShareOrders) ||
 				(stored.DepartmentShareProtocols && !updated.DepartmentShareProtocols) ||
 				(stored.DepartmentShareTraining && !updated.DepartmentShareTraining) ||
+				(stored.DepartmentShareRoster && !updated.DepartmentShareRoster) ||
 				(stored.LinkedDepartmentShareCalls && !updated.LinkedDepartmentShareCalls) ||
 				(stored.LinkedDepartmentShareUnits && !updated.LinkedDepartmentShareUnits) ||
 				(stored.LinkedDepartmentSharePersonnel && !updated.LinkedDepartmentSharePersonnel) ||
 				(stored.LinkedDepartmentShareOrders && !updated.LinkedDepartmentShareOrders) ||
 				(stored.LinkedDepartmentShareProtocols && !updated.LinkedDepartmentShareProtocols) ||
-				(stored.LinkedDepartmentShareTraining && !updated.LinkedDepartmentShareTraining);
+				(stored.LinkedDepartmentShareTraining && !updated.LinkedDepartmentShareTraining) ||
+				(stored.LinkedDepartmentShareRoster && !updated.LinkedDepartmentShareRoster);
 		}
 
 		/// <summary>
@@ -173,9 +175,11 @@ namespace Resgrid.Model.Helpers
 
 		/// <summary>
 		/// Sets what <paramref name="departmentId"/>'s side of <paramref name="link"/> shares (only that side's flags: a department never
-		/// changes what the other side shares with it). False when the department is not a party.
+		/// changes what the other side shares with it). False when the department is not a party. <paramref name="roster"/> null keeps the
+		/// side's roster share as it is (callers that predate the roster kind).
 		/// </summary>
-		public static bool SetSideShares(DepartmentLink link, int departmentId, bool calls, bool units, bool personnel, bool orders, bool protocols, bool training)
+		public static bool SetSideShares(DepartmentLink link, int departmentId, bool calls, bool units, bool personnel, bool orders, bool protocols, bool training,
+			bool? roster = null)
 		{
 			if (!IsParty(link, departmentId) || link.DepartmentId == link.LinkedDepartmentId)
 				return false;
@@ -188,6 +192,8 @@ namespace Resgrid.Model.Helpers
 				link.DepartmentShareOrders = orders;
 				link.DepartmentShareProtocols = protocols;
 				link.DepartmentShareTraining = training;
+				if (roster.HasValue)
+					link.DepartmentShareRoster = roster.Value;
 			}
 			else
 			{
@@ -197,6 +203,8 @@ namespace Resgrid.Model.Helpers
 				link.LinkedDepartmentShareOrders = orders;
 				link.LinkedDepartmentShareProtocols = protocols;
 				link.LinkedDepartmentShareTraining = training;
+				if (roster.HasValue)
+					link.LinkedDepartmentShareRoster = roster.Value;
 			}
 
 			return true;
@@ -220,6 +228,7 @@ namespace Resgrid.Model.Helpers
 				case DepartmentLinkShareTypes.Orders: return link.DepartmentShareOrders;
 				case DepartmentLinkShareTypes.Protocols: return link.DepartmentShareProtocols;
 				case DepartmentLinkShareTypes.Training: return link.DepartmentShareTraining;
+				case DepartmentLinkShareTypes.Roster: return link.DepartmentShareRoster;
 				default: return false;
 			}
 		}
@@ -234,6 +243,7 @@ namespace Resgrid.Model.Helpers
 				case DepartmentLinkShareTypes.Orders: return link.LinkedDepartmentShareOrders;
 				case DepartmentLinkShareTypes.Protocols: return link.LinkedDepartmentShareProtocols;
 				case DepartmentLinkShareTypes.Training: return link.LinkedDepartmentShareTraining;
+				case DepartmentLinkShareTypes.Roster: return link.LinkedDepartmentShareRoster;
 				default: return false;
 			}
 		}

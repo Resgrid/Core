@@ -77,6 +77,7 @@ namespace Resgrid.Providers.Bus
 			_eventAggregator.AddAsyncListener(recurringCallAlertsUpdatedTopicHandler);
 			_eventAggregator.AddAsyncListener(aiDestinationAdviceUpdatedTopicHandler);
 			_eventAggregator.AddAsyncListener(intakeConversationUpdatedTopicHandler);
+			_eventAggregator.AddAsyncListener(shiftRosterUpdatedTopicHandler);
 			_eventAggregator.AddAsyncListener<DomainEventDispatchedEvent>(async message =>
 			{
 				if (message.ProducerSubsystem != "Checklists") return;
@@ -765,6 +766,19 @@ namespace Resgrid.Providers.Bus
 
 			if (!await _rabbitTopicProvider.IntakeConversationUpdated(message.DepartmentId, message.CallId, message.Payload))
 				Framework.Logging.LogError($"Unable to publish the intake conversation realtime update for department {message.DepartmentId}.");
+		};
+
+		/// <summary>EventingTypes 22: a shift roster changed (ids, local day and a change code only; never names). Clients refetch the day.</summary>
+		public Func<ShiftRosterUpdatedEvent, Task> shiftRosterUpdatedTopicHandler = async delegate (ShiftRosterUpdatedEvent message)
+		{
+			if (message == null || message.DepartmentId <= 0)
+				return;
+
+			if (_rabbitTopicProvider == null)
+				_rabbitTopicProvider = new RabbitTopicProvider();
+
+			if (!await _rabbitTopicProvider.ShiftRosterUpdated(message.DepartmentId, message.ItemId, message.ToPayload()))
+				Framework.Logging.LogError($"Unable to publish the shift roster realtime update for department {message.DepartmentId}.");
 		};
 
 		public Func<RecurringCallAlertsUpdatedEvent, Task> recurringCallAlertsUpdatedTopicHandler = async delegate (RecurringCallAlertsUpdatedEvent message)

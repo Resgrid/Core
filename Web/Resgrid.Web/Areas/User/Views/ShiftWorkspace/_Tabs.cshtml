@@ -1,0 +1,9 @@
+@model Resgrid.Web.Areas.User.Models.ModuleTabsView
+@*
+    The Shifts workspace strip (ShiftWorkspaceTabsViewComponent): the module's own navigation, the same pills as every module's
+    section strip. A sub-module's own sections follow it as a second, lighter strip (shift-workspace.css).
+*@
+<link rel="stylesheet" href="~/css/shift-workspace.css" asp-append-version="true" />
+<div class="rgw-shift-workspace-tabs">
+    @await Html.PartialAsync("~/Areas/User/Views/Shared/_ModuleTabs.cshtml", Model)
+</div>

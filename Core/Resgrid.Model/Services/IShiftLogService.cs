@@ -29,6 +29,8 @@ namespace Resgrid.Model.Services
 
 		/// <summary>Creates (Revision 0) or edits an anchor; installs and publishes the Shift log definition on first use.</summary>
 		Task<ShiftLogAnchorView> SaveAnchorAsync(DepartmentTaskActor actor, string anchorId, ShiftLogAnchorInput input);
+		/// <summary>The SM3 crew labels bound now, for a Crew anchor (empty when the rotations are off); the shift log read gate.</summary>
+		Task<List<string>> GetCrewLabelsAsync(DepartmentTaskActor actor);
 
 		/// <summary>The current and recent logs of each anchor the member can see (newest first, <paramref name="perAnchor"/> per anchor).</summary>
 		Task<List<ShiftLogSummary>> ListLogsAsync(DepartmentTaskActor actor, string anchorId = null, int perAnchor = 5);

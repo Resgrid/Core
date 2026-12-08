@@ -185,7 +185,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 					Audience = TaskAudienceValue.Format(row.AudienceKind, row.AudienceId), Frequency = row.Frequency, TimeZoneId = row.TimeZoneId, StartDate = row.StartDate,
 					EndDate = row.EndDate, TimesOfDay = saved.TimesOfDay ?? "08:00", Weekdays = Enumerable.Range(0, 7).Where(d => (row.Weekdays & (1 << d)) != 0).ToList(),
 					DayOfMonth = row.DayOfMonth, MonthOfYear = row.MonthOfYear, DueAfterMinutes = row.DueAfterMinutes,
-					Anchor = !string.IsNullOrWhiteSpace(row.WorkshiftId) ? "w:" + row.WorkshiftId : row.ShiftId.HasValue ? "s:" + row.ShiftId.Value.ToString(CultureInfo.InvariantCulture) : null,
+					Anchor = !string.IsNullOrWhiteSpace(row.WorkshiftId) ? "w:" + row.WorkshiftId : row.ShiftId.HasValue ? "s:" + row.ShiftId.Value.ToString(CultureInfo.InvariantCulture)
+						: !string.IsNullOrWhiteSpace(row.Crew) ? "c:" + row.Crew : null,
 					IsActive = row.IsActive, Revision = row.Revision
 				};
 				if (!string.IsNullOrWhiteSpace(row.CategoryId) && view.Categories.All(c => c.Id != row.CategoryId))
@@ -203,10 +204,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 			RequireManager();
 			if (input == null || string.IsNullOrWhiteSpace(input.Title)) throw new DepartmentTaskException(400, "InvalidInput");
 			if (!TaskAudienceValue.TryParse(input.Audience, out var kind, out var audienceId) || kind == 0) throw new DepartmentTaskException(400, "InvalidInput");
-			string workshift = null; int? shift = null;
+			string workshift = null, crew = null; int? shift = null;
 			if (!string.IsNullOrWhiteSpace(input.Anchor))
 			{
 				if (input.Anchor.StartsWith("w:", StringComparison.Ordinal)) workshift = input.Anchor.Substring(2);
+				else if (input.Anchor.StartsWith("c:", StringComparison.Ordinal) && input.Anchor.Length > 2) crew = input.Anchor.Substring(2);
 				else if (input.Anchor.StartsWith("s:", StringComparison.Ordinal) && int.TryParse(input.Anchor.Substring(2), NumberStyles.None, CultureInfo.InvariantCulture, out var shiftId)) shift = shiftId;
 				else throw new DepartmentTaskException(400, "InvalidSchedule");
 			}
@@ -217,7 +219,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 				CategoryId = string.IsNullOrWhiteSpace(input.CategoryId) ? null : input.CategoryId, Priority = input.Priority, AudienceKind = kind, AudienceId = audienceId,
 				Frequency = input.Frequency, TimeZoneId = string.IsNullOrWhiteSpace(input.TimeZoneId) ? Time.ZoneId : input.TimeZoneId, StartDate = input.StartDate.Date,
 				EndDate = input.EndDate?.Date, TimesOfDay = input.TimesOfDay, Weekdays = input.WeekdayMask, DayOfMonth = input.DayOfMonth, MonthOfYear = input.MonthOfYear,
-				DueAfterMinutes = Math.Max(0, input.DueAfterMinutes), WorkshiftId = perShift ? workshift : null, ShiftId = perShift ? shift : null, IsActive = input.IsActive,
+				DueAfterMinutes = Math.Max(0, input.DueAfterMinutes), WorkshiftId = perShift ? workshift : null, ShiftId = perShift ? shift : null,
+				Crew = perShift ? crew : null, IsActive = input.IsActive,
 				Revision = input.Revision
 			});
 			Flash(L("RecurrenceSaved"));
@@ -241,7 +244,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (Access.Writable && !Access.HoldsSeat) throw new DepartmentTaskException(403, "SeatRequired");
 		}
 
-		/// <summary>Per-shift anchors: the department's static workshifts ("w:id") and shifts ("s:id").</summary>
+		/// <summary>Per-shift anchors: the department's static workshifts ("w:id"), shifts ("s:id") and SM3 crews ("c:label", a crew's tours on
+		/// whichever shifts its label is bound to).</summary>
 		private async Task<List<SelectListItem>> AnchorChoicesAsync(string selected)
 		{
 			var items = new List<SelectListItem>();
@@ -259,6 +263,15 @@ namespace Resgrid.Web.Areas.User.Controllers
 				var value = "s:" + shift.ShiftId.ToString(CultureInfo.InvariantCulture);
 				items.Add(new SelectListItem(shift.Name, value, value == selected) { Group = shiftGroup });
 			}
+			var crewGroup = new SelectListGroup { Name = L("Crews") };
+			foreach (var crew in await CrewChoicesAsync())
+			{
+				var value = "c:" + crew.Crew;
+				items.Add(new SelectListItem(CrewText(crew), value, string.Equals(value, selected, StringComparison.OrdinalIgnoreCase)) { Group = crewGroup });
+			}
+			// A saved crew no longer bound stays selectable, so the form shows what is stored (saving it again is refused until it is bound).
+			if (!string.IsNullOrWhiteSpace(selected) && selected.StartsWith("c:", StringComparison.Ordinal) && items.All(i => !string.Equals(i.Value, selected, StringComparison.OrdinalIgnoreCase)))
+				items.Add(new SelectListItem(selected.Substring(2), selected, true) { Group = crewGroup });
 			return items;
 		}
 

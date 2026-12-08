@@ -23,8 +23,12 @@ namespace Resgrid.Services
 	/// </summary>
 	public class ShiftPositionsService : IShiftPositionsService
 	{
+		/// <summary>Off-duty members whose certifications are read per seat when suggestions are asked for (route order; the rest show a warning).</summary>
+		public const int SuggestionQualificationReads = 15;
+
 		private readonly IShiftPositionsRepository _positions;
 		private readonly IPersonnelRoleCoveragesRepository _coverages;
+		private readonly IShiftSeatOverridesRepository _overrides;
 		private readonly IShiftRotationService _rotations;
 		private readonly IShiftsService _shifts;
 		private readonly IPersonnelRolesService _roles;
@@ -32,13 +36,23 @@ namespace Resgrid.Services
 		private readonly Lazy<IRosterService> _roster;
 		private readonly Lazy<ICertificationService> _certifications;
 		private readonly IEventAggregator _events;
+		private readonly IDepartmentsService _departments;
+		private readonly IDepartmentGroupsService _groups;
+		private readonly IMemberLeaveService _leave;
+		private readonly Lazy<IMemberAvailabilityService> _availability;
 
-		public ShiftPositionsService(IShiftPositionsRepository positions, IPersonnelRoleCoveragesRepository coverages, IShiftRotationService rotations,
-			IShiftsService shifts, IPersonnelRolesService roles, IUnitsService units, Lazy<IRosterService> roster, Lazy<ICertificationService> certifications,
-			IEventAggregator events)
+		public ShiftPositionsService(IShiftPositionsRepository positions, IPersonnelRoleCoveragesRepository coverages, IShiftSeatOverridesRepository overrides,
+			IShiftRotationService rotations, IShiftsService shifts, IPersonnelRolesService roles, IUnitsService units, Lazy<IRosterService> roster,
+			Lazy<ICertificationService> certifications, IEventAggregator events, IDepartmentsService departments, IDepartmentGroupsService groups,
+			IMemberLeaveService leave, Lazy<IMemberAvailabilityService> availability)
 		{
 			_positions = positions;
 			_coverages = coverages;
+			_overrides = overrides;
+			_departments = departments;
+			_groups = groups;
+			_leave = leave;
+			_availability = availability;
 			_rotations = rotations;
 			_shifts = shifts;
 			_roles = roles;
@@ -193,7 +207,7 @@ namespace Resgrid.Services
 			return RotationOutcome<bool>.Ok(true);
 		}
 
-		public async Task<ShiftDayPositions> EvaluateDayAsync(int departmentId, int shiftDayId, DateTime? atUtc = null)
+		public async Task<ShiftDayPositions> EvaluateDayAsync(int departmentId, int shiftDayId, DateTime? atUtc = null, bool includeSuggestions = false)
 		{
 			if (departmentId <= 0 || shiftDayId <= 0 || !await _rotations.IsEnabledAsync(departmentId))
 				return null;
@@ -245,6 +259,8 @@ namespace Resgrid.Services
 				positions = positions.Select(AsBlock).ToList();
 
 			var day = schedule.StartsOnUtc == default ? DateTime.UtcNow : schedule.StartsOnUtc;
+			var coverages = await GetCoveragesAsync(departmentId);
+			var overrides = await _overrides.GetForDayAsync(departmentId, shiftDayId) ?? new List<ShiftSeatOverride>();
 			var cache = new Dictionary<string, SeatQualification>(StringComparer.OrdinalIgnoreCase);
 			// Qualification is read once per member and role before the pure evaluator runs.
 			foreach (var position in positions.Where(p => p.RequiredRoleId.HasValue && policy.Qualification != RosterQualificationModes.Off))
@@ -261,10 +277,196 @@ namespace Resgrid.Services
 			if (schedule.StartsOnUtc != default && at >= schedule.StartsOnUtc)
 				minute = (int)((at - schedule.StartsOnUtc).TotalMinutes % 1440);
 
-			result.Positions = ShiftPositionEvaluator.Evaluate(positions, candidates, await GetCoveragesAsync(departmentId),
-				(userId, roleId) => cache.TryGetValue(userId + "|" + roleId, out var q) ? q : SeatQualification.Qualified, minute);
+			result.Positions = ShiftPositionEvaluator.Evaluate(positions, candidates, coverages,
+				(userId, roleId) => cache.TryGetValue(userId + "|" + roleId, out var q) ? q : SeatQualification.Qualified, minute, overrides);
 			result.RequiredShortfall = ShiftPositionEvaluator.RequiredShortfall(result.Positions);
+
+			if (includeSuggestions && result.Positions.Any(f => f.Active && f.Shortfall > 0))
+				await SuggestAsync(departmentId, schedule, result, candidates, coverages, policy, cache, day);
 			return result;
+		}
+
+		/// <summary>
+		/// Move-up and backfill suggestions (§4.5) for the day's short seats. Off duty means an active member who is not on this day, not on
+		/// off-duty leave over the day, not rostered anywhere over it and not marked Unavailable; stand-by members (Available for the whole
+		/// day) come first. Certifications are read for the first <see cref="SuggestionQualificationReads"/> eligible members per relevant seat.
+		/// A read that fails leaves the suggestions out (the seats still show).
+		/// </summary>
+		private async Task SuggestAsync(int departmentId, ShiftDaySchedule schedule, ShiftDayPositions result, List<SeatCandidate> candidates,
+			List<PersonnelRoleCoverage> coverages, ShiftRosterPolicy policy, Dictionary<string, SeatQualification> cache, DateTime day)
+		{
+			try
+			{
+				var starts = schedule.StartsOnUtc == default ? DateTime.UtcNow : schedule.StartsOnUtc;
+				var ends = schedule.EndsOnUtc > starts ? schedule.EndsOnUtc : starts.AddHours(24);
+				var present = new HashSet<string>(candidates.Select(c => c.UserId), StringComparer.OrdinalIgnoreCase);
+				var away = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+				foreach (var period in await _leave.GetOffDutyOverlappingAsync(departmentId, starts, ends) ?? new List<MemberLeavePeriod>())
+					if (!string.IsNullOrWhiteSpace(period?.UserId))
+						away.Add(period.UserId);
+				var window = await _roster.Value.ResolveAsync(departmentId, starts, ends, new RosterResolveOptions { NowUtc = DateTime.UtcNow });
+				foreach (var segment in window?.Segments ?? new List<RosterSegment>())
+					if (segment != null && segment.IsOnDuty && !string.IsNullOrWhiteSpace(segment.UserId) && segment.Overlaps(starts, ends))
+						away.Add(segment.UserId);
+				var standBy = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+				if (await _availability.Value.IsEnabledAsync(departmentId))
+				{
+					foreach (var w in await _availability.Value.GetWindowsAsync(departmentId, starts, ends) ?? new List<AvailabilityWindow>())
+						if (w != null && w.Kind == (int)MemberAvailabilityKinds.Unavailable && w.StartsOnUtc < ends && w.EndsOnUtc > starts && !string.IsNullOrWhiteSpace(w.UserId))
+							away.Add(w.UserId);
+					foreach (var w in await _availability.Value.GetAvailableForAsync(departmentId, starts, ends) ?? new List<AvailabilityWindow>())
+						if (!string.IsNullOrWhiteSpace(w?.UserId))
+							standBy.Add(w.UserId);
+				}
+
+				var rolesByUser = RoleIndex(await _roles.GetAllRolesForUsersInDepartmentAsync(departmentId));
+				var groupOf = new Dictionary<string, int>(await _groups.GetGroupIdsForAllUsersInDepartmentAsync(departmentId) ?? new Dictionary<string, int>(),
+					StringComparer.OrdinalIgnoreCase);
+				var offDuty = (await _departments.GetActiveMemberUserIdsAsync(departmentId) ?? new HashSet<string>())
+					.Where(u => !string.IsNullOrWhiteSpace(u) && !present.Contains(u) && !away.Contains(u))
+					.Select(u => new SeatCandidate { UserId = u, GroupId = groupOf.TryGetValue(u, out var g) ? g : (int?)null, RoleIds = RolesOf(rolesByUser, u) })
+					.ToList();
+
+				// Certifications for the off-duty members the suggestions can reach: the short seats, and the seats a move-up would leave.
+				if (policy.Qualification != RosterQualificationModes.Off)
+				{
+					var shortSeats = result.Positions.Where(f => f.Active && f.Shortfall > 0).Select(f => f.Position).ToList();
+					var byUser = candidates.ToDictionary(c => c.UserId, StringComparer.OrdinalIgnoreCase);
+					var relevant = new List<ShiftPosition>(shortSeats);
+					foreach (var fill in result.Positions.Where(f => f.Active && !shortSeats.Contains(f.Position)))
+						if (fill.Seats.Any(seat => byUser.TryGetValue(seat.UserId, out var person) &&
+						                           shortSeats.Any(p => ShiftPositionEvaluator.ViaRole(p, person, coverages).HasValue)))
+							relevant.Add(fill.Position);
+					foreach (var position in relevant.Where(p => p.RequiredRoleId.HasValue))
+						foreach (var userId in ShiftPositionEvaluator.Eligible(position, offDuty, coverages).Take(SuggestionQualificationReads))
+						{
+							var person = offDuty.First(o => string.Equals(o.UserId, userId, StringComparison.OrdinalIgnoreCase));
+							var via = ShiftPositionEvaluator.ViaRole(position, person, coverages) ?? position.RequiredRoleId.Value;
+							var key = userId + "|" + via;
+							if (!cache.ContainsKey(key))
+								cache[key] = await QualificationAsync(departmentId, via, userId, day);
+						}
+				}
+
+				ShiftPositionEvaluator.Suggest(result.Positions, candidates, offDuty, coverages,
+					(userId, roleId) => policy.Qualification == RosterQualificationModes.Off ? SeatQualification.Qualified
+						: cache.TryGetValue(userId + "|" + roleId, out var q) ? q : SeatQualification.Warning,
+					standBy);
+				result.HasSuggestions = true;
+			}
+			catch (Exception ex) when (!(ex is OperationCanceledException))
+			{
+				Logging.LogException(ex, "Shifts positions: seat suggestions could not be worked out.");
+			}
+		}
+
+		public async Task<RotationOutcome<ShiftSeatOverride>> OverrideSeatAsync(int departmentId, int shiftDayId, int shiftPositionId, string memberUserId,
+			string userId, string ipAddress = null, string userAgent = null, CancellationToken cancellationToken = default)
+		{
+			if (departmentId <= 0 || shiftDayId <= 0 || shiftPositionId <= 0 || string.IsNullOrWhiteSpace(memberUserId))
+				return RotationOutcome<ShiftSeatOverride>.Fail(RotationErrors.NotFound);
+			var access = await _rotations.GetAccessAsync(departmentId, userId);
+			if (!access.Enabled)
+				return RotationOutcome<ShiftSeatOverride>.Fail(RotationErrors.Disabled);
+			var day = await _shifts.GetShiftDayByIdAsync(shiftDayId);
+			var shift = day == null ? null : await _shifts.GetShiftByIdAsync(day.ShiftId);
+			if (shift == null || shift.DepartmentId != departmentId)
+				return RotationOutcome<ShiftSeatOverride>.Fail(RotationErrors.NotFound);
+			if (!access.CanManageShift((shift.Groups ?? new List<ShiftGroup>()).Select(g => g.DepartmentGroupId)))
+				return RotationOutcome<ShiftSeatOverride>.Fail(RotationErrors.NotAllowed);
+			var position = (await GetPositionsAsync(departmentId, shift.ShiftId)).FirstOrDefault(p => p.ShiftPositionId == shiftPositionId);
+			if (position == null)
+				return RotationOutcome<ShiftSeatOverride>.Fail(RotationErrors.NotFound);
+
+			// Only a member the seat keeps out on the day: on the day's roster, able to sit through their roles, Block in force and a qualification
+			// that is not current. Anyone else needs no override.
+			var schedule = await _roster.Value.GetScheduleForDayAsync(shiftDayId);
+			var entry = (schedule?.Roster ?? new List<ShiftDayRosterEntry>())
+				.FirstOrDefault(r => r != null && r.IsOnDuty() && string.Equals(r.UserId, memberUserId, StringComparison.OrdinalIgnoreCase));
+			if (entry == null)
+				return RotationOutcome<ShiftSeatOverride>.Fail(RotationErrors.NotFound);
+			var policy = await _roster.Value.GetPolicyAsync(departmentId) ?? new ShiftRosterPolicy();
+			var block = policy.Qualification == RosterQualificationModes.Block ||
+			            (policy.Qualification != RosterQualificationModes.Off && position.QualificationMode == (int)SeatQualificationModes.Block);
+			var person = new SeatCandidate
+			{
+				UserId = entry.UserId, GroupId = entry.DepartmentGroupId,
+				RoleIds = RolesOf(RoleIndex(await _roles.GetAllRolesForUsersInDepartmentAsync(departmentId)), entry.UserId)
+			};
+			var coverages = await GetCoveragesAsync(departmentId);
+			var via = ShiftPositionEvaluator.ViaRole(position, person, coverages);
+			if (!via.HasValue || !position.RequiredRoleId.HasValue)
+				return RotationOutcome<ShiftSeatOverride>.Fail(RotationErrors.NotBlocked);
+			var onDate = schedule.StartsOnUtc == default ? DateTime.UtcNow : schedule.StartsOnUtc;
+			if (!block || await QualificationAsync(departmentId, via.Value, entry.UserId, onDate) != SeatQualification.Unqualified)
+				return RotationOutcome<ShiftSeatOverride>.Fail(RotationErrors.NotBlocked);
+
+			var existing = (await _overrides.GetForDayAsync(departmentId, shiftDayId) ?? new List<ShiftSeatOverride>())
+				.FirstOrDefault(o => o.ShiftPositionId == shiftPositionId && string.Equals(o.UserId, entry.UserId, StringComparison.OrdinalIgnoreCase));
+			if (existing != null)
+				return RotationOutcome<ShiftSeatOverride>.Ok(existing);
+
+			ShiftSeatOverride saved;
+			try
+			{
+				saved = await _overrides.InsertAsync(new ShiftSeatOverride
+				{
+					DepartmentId = departmentId, ShiftDayId = shiftDayId, ShiftPositionId = shiftPositionId, UserId = entry.UserId,
+					CreatedOn = DateTime.UtcNow, CreatedByUserId = userId
+				}, cancellationToken);
+			}
+			catch (Exception ex) when (IsUniqueViolation(ex))
+			{
+				// Another supervisor overrode the same seat between the read and the write.
+				saved = (await _overrides.GetForDayAsync(departmentId, shiftDayId) ?? new List<ShiftSeatOverride>())
+					.FirstOrDefault(o => o.ShiftPositionId == shiftPositionId && string.Equals(o.UserId, entry.UserId, StringComparison.OrdinalIgnoreCase));
+				if (saved == null)
+					throw;
+				return RotationOutcome<ShiftSeatOverride>.Ok(saved);
+			}
+
+			AuditOverride(departmentId, userId, null, saved, ipAddress, userAgent);
+			return RotationOutcome<ShiftSeatOverride>.Ok(saved);
+		}
+
+		public async Task<RotationOutcome<bool>> RemoveSeatOverrideAsync(int departmentId, int shiftSeatOverrideId, string userId, string ipAddress = null,
+			string userAgent = null, CancellationToken cancellationToken = default)
+		{
+			var row = departmentId <= 0 ? null : await _overrides.GetByIdForDepartmentAsync(departmentId, shiftSeatOverrideId);
+			if (row == null)
+				return RotationOutcome<bool>.Fail(RotationErrors.NotFound);
+			var access = await _rotations.GetAccessAsync(departmentId, userId);
+			if (!access.Enabled)
+				return RotationOutcome<bool>.Fail(RotationErrors.Disabled);
+			var day = await _shifts.GetShiftDayByIdAsync(row.ShiftDayId);
+			var shift = day == null ? null : await _shifts.GetShiftByIdAsync(day.ShiftId);
+			if (shift == null || shift.DepartmentId != departmentId)
+				return RotationOutcome<bool>.Fail(RotationErrors.NotFound);
+			if (!access.CanManageShift((shift.Groups ?? new List<ShiftGroup>()).Select(g => g.DepartmentGroupId)))
+				return RotationOutcome<bool>.Fail(RotationErrors.NotAllowed);
+
+			await _overrides.DeleteAsync(row, cancellationToken);
+			AuditOverride(departmentId, userId, row, null, ipAddress, userAgent);
+			return RotationOutcome<bool>.Ok(true);
+		}
+
+		private void AuditOverride(int departmentId, string userId, ShiftSeatOverride before, ShiftSeatOverride after, string ipAddress, string userAgent)
+		{
+			static string Snap(ShiftSeatOverride o) => o == null ? null
+				: JsonConvert.SerializeObject(new { o.ShiftSeatOverrideId, o.ShiftDayId, o.ShiftPositionId, o.UserId, o.CreatedOn, o.CreatedByUserId });
+			_events?.SendMessage(new AuditEvent
+			{
+				DepartmentId = departmentId,
+				UserId = userId,
+				Type = AuditLogTypes.SeatQualificationOverridden,
+				Before = Snap(before),
+				After = Snap(after),
+				Successful = true,
+				TargetUserId = (after ?? before)?.UserId,
+				IpAddress = ipAddress,
+				UserAgent = userAgent,
+				ServerName = Environment.MachineName
+			});
 		}
 
 		/// <summary>A copy of the position with its seats in Block mode (the stored row is never changed).</summary>

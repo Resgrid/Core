@@ -434,6 +434,45 @@ namespace Resgrid.Tests.Shifts
 				It.Is<RosterResolveOptions>(o => o.IncludeStatic == false && !o.IncludeDispatchers && o.NowUtc == Monday0700), It.IsAny<CancellationToken>()), Times.Once);
 		}
 
+		private void AddStaticCrew(string userId, string workshiftDayId)
+		{
+			_departments.Setup(x => x.GetActiveMemberUserIdsAsync(DepartmentId)).ReturnsAsync(new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "a", "b", userId });
+			_adjustedSegments.Add(new RosterSegment
+			{
+				DepartmentId = DepartmentId, UserId = userId, WorkshiftId = "ws", WorkshiftDayId = workshiftDayId, ShiftName = "Engine 1 crew",
+				Source = RosterSegmentSources.Static, State = RosterSegmentStates.Confirmed, StartsOnUtc = Monday0700, EndsOnUtc = Monday0700.AddHours(12)
+			});
+		}
+
+		[Test]
+		public async Task Static_crews_are_read_and_staffed_when_the_department_includes_them()
+		{
+			_config.IncludeStaticShifts = true;
+			AddStaticCrew("crew", "wsd-1");
+
+			var result = await Service().RunDepartmentAsync(DepartmentId, Monday0700);
+
+			result.Applied.Should().Be(3);
+			_roster.Verify(x => x.ResolveAsync(DepartmentId, Monday0700, Monday0700.AddMinutes(30), It.Is<RosterResolveOptions>(o => o.IncludeStatic == true),
+				It.IsAny<CancellationToken>()), Times.Once);
+			_changes.Verify(x => x.TryInsertAsync(It.Is<ShiftDutyStaffingChange>(r => r.UserId == "crew" && r.SourceKind == (int)DutyWindowSourceKinds.StaticShiftDay &&
+				r.SourceId == 0 && r.SourceKey == "wsd-1" && r.ShiftId == 0 && r.WindowStartsOnUtc == Monday0700), It.IsAny<CancellationToken>()), Times.Once);
+			_userStates.Verify(x => x.CreateUserState("crew", DepartmentId, OnShift, "Shift start: Engine 1 crew", It.IsAny<CancellationToken>(), true), Times.Once);
+		}
+
+		[Test]
+		public async Task Static_crews_are_left_alone_when_the_department_leaves_them_out()
+		{
+			// Even if a static crew reached the pass, a department that did not include static shifts never staffs it.
+			AddStaticCrew("crew", "wsd-1");
+
+			var result = await Service().RunDepartmentAsync(DepartmentId, Monday0700);
+
+			result.Applied.Should().Be(2);
+			_changes.Verify(x => x.TryInsertAsync(It.Is<ShiftDutyStaffingChange>(r => r.UserId == "crew"), It.IsAny<CancellationToken>()), Times.Never);
+			_userStates.Verify(x => x.CreateUserState("crew", DepartmentId, It.IsAny<int>(), It.IsAny<string>(), It.IsAny<CancellationToken>(), It.IsAny<bool>()), Times.Never);
+		}
+
 		[Test]
 		public async Task Leave_later_in_the_hours_does_not_stop_the_start()
 		{

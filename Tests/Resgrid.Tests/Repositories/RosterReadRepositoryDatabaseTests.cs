@@ -101,8 +101,9 @@ namespace Resgrid.Tests.Repositories
 					$"{Table("Name")} {text} NULL, {Table("StartTime")} {text} NULL, {Table("EndTime")} {text} NULL, {Table("AssignmentType")} int NOT NULL DEFAULT 0)");
 				await setup.ExecuteAsync($"CREATE TABLE {Table("ShiftDays")} ({Table("ShiftDayId")} {identity}, {Table("ShiftId")} int NOT NULL, " +
 					$"{Table("Day")} {timestamp} NOT NULL, {Table("Processed")} {flag} NULL)");
+				// EffectiveFrom / EffectiveTo: M0455 (SM2 VS9) effective-dated standing roster, department-local dates.
 				await setup.ExecuteAsync($"CREATE TABLE {Table("ShiftPersons")} ({Table("ShiftPersonId")} {identity}, {Table("ShiftId")} int NOT NULL, " +
-					$"{Table("UserId")} {text} NOT NULL, {Table("GroupId")} int NULL)");
+					$"{Table("UserId")} {text} NOT NULL, {Table("GroupId")} int NULL, {Table("EffectiveFrom")} date NULL, {Table("EffectiveTo")} date NULL)");
 				await setup.ExecuteAsync($"CREATE TABLE {Table("ShiftAdmins")} ({Table("ShiftAdminId")} {identity}, {Table("ShiftId")} int NOT NULL, {Table("UserId")} {text} NOT NULL)");
 				await setup.ExecuteAsync($"CREATE TABLE {Table("ShiftGroups")} ({Table("ShiftGroupId")} int PRIMARY KEY, {Table("ShiftId")} int NOT NULL, {Table("DepartmentGroupId")} int NOT NULL)");
 				await setup.ExecuteAsync($"CREATE TABLE {Table("ShiftGroupRoles")} ({Table("ShiftGroupRoleId")} {identity}, {Table("ShiftGroupId")} int NOT NULL, " +

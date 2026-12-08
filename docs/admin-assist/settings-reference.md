@@ -516,6 +516,13 @@ Start Recall. Allows starting and closing an emergency recall, which reaches off
 
 Default: No permission row: department admins only. Source: PermissionTypes.StartRecall.
 
+<a id="permission-shareshiftrosters"></a>
+## Share Shift Rosters
+
+Share Shift Rosters. Allows creating, replacing and revoking department calendar feeds (iCal subscriptions of the shifts, with names but never contact data), live roster links (a read-only web page of who is on, by group, shift and days ahead, with names optional and an optional station map) and station displays (a full-screen board of the current and next shift at one station). Each is reached only by an unguessable link that can be revoked and, for live links, expires (90 days unless chosen otherwise); the link is shown once and only its hash is kept. Creating, replacing and revoking are audited. With the group lock a holder shares only their own groups' rosters. A member's own calendar feed needs no permission. With no saved rule only department admins may. Part of Shifts (free).
+
+Default: No permission row: department admins only. Source: PermissionTypes.ShareShiftRosters.
+
 <a id="setting-contentsetsettings"></a>
 ## Set update time
 
@@ -3152,6 +3159,13 @@ Staffing Automation / Wait for members on a call. While a member's status, set d
 
 Default: 0 (no wait); the page suggests 240 on first use. Source: ShiftStaffingAutomationConfig.HoldoverMaxMinutes.
 
+<a id="field-shiftstaffingautomationconfig-includestaticshifts"></a>
+## Staffing Automation / Include static shift crews
+
+Staffing Automation / Include static shift crews. Static (unit) shift crews start and end staffing like shift days: each crew member's confirmed static shift day is a duty window. Every static shift is included when this is on. Off by default.
+
+Default: Off. Source: ShiftStaffingAutomationConfig.IncludeStaticShifts.
+
 <a id="setting-dispatcherdeskconfig"></a>
 ## Dispatcher desk
 
@@ -3381,6 +3395,76 @@ Callback Delivery / Unfilled alert (hours before start). An open vacancy this ma
 
 Default: 12. Source: VacancyDeliveryPolicy.UnfilledAlertHours.
 
+<a id="setting-shiftnotificationpolicy"></a>
+## Shift notification settings
+
+Shift notification settings. How shift notices reach members: the daily digest, quiet hours, staffing-level suppression, approver roles and the reminder before each shift day. Notices go only to the members a change concerns, and a save that changes nothing sends nothing. A new shift is announced to the members of its groups and its standing roster, never the whole department. A change to a shift day starting within 24 hours is urgent: it skips opt-outs, quiet hours and digests. Changes are audited (ShiftNotificationPolicyChanged). Part of Shifts (free).
+
+Default: missing = members may choose a daily digest (sent 18:00), quiet hours off (22:00-07:00 when on), the staffing-level suppression applies, no approver roles, reminders on 60 minutes before the start. Source: DepartmentSettingTypes.ShiftNotificationPolicy.
+
+<a id="field-shiftnotificationpolicy-digestallowed"></a>
+## Shift notification settings / Members may choose a daily digest
+
+Shift notification settings / Members may choose a daily digest. Members who choose it get non-urgent shift notices (shift changes, assignments more than 24 hours ahead, sign-up decisions and trades) as one notice a day. On by default.
+
+Default: true. Source: ShiftNotificationPolicy.DigestAllowed.
+
+<a id="field-shiftnotificationpolicy-digestminuteofday"></a>
+## Shift notification settings / Digest time
+
+Shift notification settings / Digest time. The department's local time the daily digest is sent. 18:00 by default.
+
+Default: 1080 (18:00). Source: ShiftNotificationPolicy.DigestMinuteOfDay.
+
+<a id="field-shiftnotificationpolicy-quiethoursenabled"></a>
+## Shift notification settings / Quiet hours
+
+Shift notification settings / Quiet hours. Non-urgent shift notices wait until quiet hours end. A change to a shift day starting within 24 hours is always sent at once. Off by default.
+
+Default: false. Source: ShiftNotificationPolicy.QuietHoursEnabled.
+
+<a id="field-shiftnotificationpolicy-quietstartminute"></a>
+## Shift notification settings / Quiet hours from
+
+Shift notification settings / Quiet hours from. When shift quiet hours start, in department time. 22:00 by default.
+
+Default: 1320 (22:00). Source: ShiftNotificationPolicy.QuietStartMinute.
+
+<a id="field-shiftnotificationpolicy-quietendminute"></a>
+## Shift notification settings / Quiet hours until
+
+Shift notification settings / Quiet hours until. When shift quiet hours end and held notices are sent, in department time. 07:00 by default.
+
+Default: 420 (07:00). Source: ShiftNotificationPolicy.QuietEndMinute.
+
+<a id="field-shiftnotificationpolicy-exemptfromstaffingsuppression"></a>
+## Shift notification settings / Send shift notices whatever the member's staffing level
+
+Shift notification settings / Send shift notices whatever the member's staffing level. Members whose staffing level would otherwise stop notifications (for example Unavailable) still get shift notices. Disabled and deleted members never do. Off by default.
+
+Default: false. Source: ShiftNotificationPolicy.ExemptFromStaffingSuppression.
+
+<a id="field-shiftnotificationpolicy-approverroleids"></a>
+## Shift notification settings / Approver roles
+
+Shift notification settings / Approver roles. Members of these roles also get sign-up and trade approval requests, in addition to department and group admins. Getting a request does not by itself let them decide it. No roles by default.
+
+Default: empty (no roles). Source: ShiftNotificationPolicy.ApproverRoleIds.
+
+<a id="field-shiftnotificationpolicy-startingleadminutes"></a>
+## Shift notification settings / Reminder lead time (minutes)
+
+Shift notification settings / Reminder lead time (minutes). How many minutes before a shift day starts the reminder is sent and the Shift Day Starting workflow trigger fires (0 is at the start, up to 1440). 60 by default.
+
+Default: 60. Source: ShiftNotificationPolicy.StartingLeadMinutes.
+
+<a id="field-shiftnotificationpolicy-remindersenabled"></a>
+## Shift notification settings / Send a reminder before each shift day
+
+Shift notification settings / Send a reminder before each shift day. Members working the day get a reminder before it starts; each member can opt out. The 24-hour reminder follows this setting too. On by default.
+
+Default: true. Source: ShiftNotificationPolicy.RemindersEnabled.
+
 <a id="shift-roster-settings"></a>
 ## Roster settings
 
@@ -3389,7 +3473,7 @@ Roster settings One roster decides who is on duty for dispatch, nearest unit, on
 <a id="shift-rotations"></a>
 ## Rotations and positions
 
-Rotations and positions. Generates shift days from a rotation pattern (24/48, Kelly days, Pitman, DuPont and others) so each shift follows one crew without entering days by hand, gives members relief days every Nth tour, and seats the on-duty roster in each shift day's positions, with acting-up through the role coverage hierarchy. Open Shifts, then Rotations. Start a pattern from a preset, then open each shift's rotation, choose its crew and anchor date, preview and apply. Add relief rules and positions on the shift, and set which role can fill another under Role coverage.
+Rotations and positions. Generates shift days from a rotation pattern (24/48, Kelly days, Pitman, DuPont and others) so each shift follows one crew without entering days by hand, gives members relief days every Nth tour (optionally granted as time off of a chosen type), and seats the on-duty roster in each shift day's positions, with acting-up through the role coverage hierarchy, move-up and backfill suggestions for short seats, and a supervisor's audited override for a member a qualification block keeps out. Open Shifts, then Rotations. Start a pattern from a preset, then open each shift's rotation, choose its crew and anchor date, preview and apply. Add relief rules (choose a time-off type to grant relief days as time off) and positions on the shift, and set which role can fill another under Role coverage. A shift day's seats page lists suggestions for short seats, Seat anyway for blocked members and, once the Shift Handover record template is installed, Start handover.
 
 <a id="shift-availability"></a>
 ## Availability and stand-by
@@ -3415,6 +3499,26 @@ Callbacks (open shifts). Opens vacancies for empty seats (by hand, from approved
 ## Emergency recall
 
 Emergency recall. Calls in off-duty members with a critical push (and SMS or voice when allowed) and shows a live headcount of who is coming and when; also polls members for deployments and backfills deployed members' home seats. Give the Start recall permission to the roles that may call people in, allow SMS or voice under Callbacks, Delivery if wanted, and make sure members' mobile numbers are verified. Open Shifts, then Recall, to start one and watch the headcount.
+
+<a id="shift-workspace"></a>
+## Shifts workspace
+
+Shifts workspace. One place for the schedule: a roster board by group, role and seat, one calendar, a sign-up board with waitlists, My schedule, an approvals inbox, a coverage strip, the shift day view and a one-page shift editor. Every board change asks This day only or From this day on. Open Shifts. Supervisors start on the Board and members on My schedule. Create a shift in the editor, place people on the board, and use This day only for one-off changes and From this day on for standing changes. Every shift setting is under Settings.
+
+<a id="shift-templates"></a>
+## Roster templates, copy and bulk changes
+
+Roster templates, copy and bulk changes. Saves a day's roster or a shift's definition as a template, applies it to other days, copies a day or a week, and changes many days at once, one time or from a day on. Each shows a preview and checks labor rules first. Open Shifts, then Settings, then Templates. Save a day's roster from the day view, or a shift as a definition template, then apply it to chosen days after the preview, or create a new shift from it. Copy and bulk changes are on the board.
+
+<a id="shift-notifications"></a>
+## Shift notifications
+
+Shift notifications. Sends shift notices only to the members a change concerns, never department-wide, and nothing for a save that changes nothing. Members choose categories and a daily digest; the department sets quiet hours, approver roles and the reminder before each shift day. Push notices open the shift day in the apps. Open Shifts, then Settings, then Notification settings (department admins) to set the digest time, quiet hours, approver roles and the reminder. Members choose what they get under My shift notifications.
+
+<a id="shift-sharing"></a>
+## Roster sharing and calendar feeds
+
+Roster sharing and calendar feeds. Publishes the roster outside Resgrid: each member's own calendar feed, department calendar feeds, revocable live roster links, station displays, a printable or PDF day roster and a Shift roster share with linked departments. Shared views never show contact details. Members open Shifts, then Sharing, and choose Subscribe to my shifts. Give the Share Shift Rosters permission to the roles that publish rosters; they create department feeds, live links and station displays on the same page. Each link is shown once and can be replaced or turned off.
 
 <a id="on-shift-hours-report"></a>
 ## On-Shift Hours report
@@ -5707,4 +5811,4 @@ Switch Workforce Pro on for the members whose wellness and workplace exposure re
 <a id="workforce-time-pay"></a>
 ### Time and pay
 
-Time and pay Timecards built from the shift roster, approved time off and the time clock, calculated against your pay and compliance rules (overtime work periods, rest limits and contract or union rules), approved and locked per pay period, with leave banks, labor cost and a payroll export file your payroll provider imports. Resgrid calculates; your department confirms. Turn on Time and pay in Workforce Pro, then open Time and Pay, Setup and choose a quick start preset to create pay codes, a pay calendar and a rule set. Set each member's rule set and rate on the Members tab, build the period's timecards on the Board and add an export profile that matches your payroll provider's import layout. Presets are suggestions, not legal advice: confirm each threshold with your jurisdiction and labor agreements before you pay from them.
+Time and pay Timecards built from the shift roster, approved time off and the time clock, calculated against your pay and compliance rules (overtime work periods, rest limits and contract or union rules), approved and locked per pay period, with leave banks, labor cost and a payroll export file your payroll provider imports. Resgrid calculates; your department confirms. Turn on Time and pay in Workforce Pro, then open Time and Pay, Setup and choose a quick start preset to create pay codes, a pay calendar and a rule set. Set each member's rule set and rate on the Members tab, build the period's timecards on the Board and add an export profile that matches your payroll provider's import layout. Approvers and pay setup managers also get a Labor reports tab: hours by member and pay period, and the average weekly working time over a reference period for EU and UK working time rules (17 weeks and 48 hours unless your rule set or the report says otherwise), with members over the limit and their opt-outs shown; both can be emailed on a schedule from your profile. Presets are suggestions, not legal advice: confirm each threshold with your jurisdiction and labor agreements before you pay from them.

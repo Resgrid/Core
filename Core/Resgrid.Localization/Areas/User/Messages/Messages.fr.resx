@@ -251,4 +251,19 @@
     <value>Personne sur cette session n'a ce statut.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="CrewAudienceLabel" xml:space="preserve">
+    <value>Équipes de rotation</value>
+  </data>
+  <data name="CrewAudiencePlaceholder" xml:space="preserve">
+    <value>Sélectionnez des équipes...</value>
+  </data>
+  <data name="CrewAudienceOnDuty" xml:space="preserve">
+    <value>Équipe de garde (toutes)</value>
+  </data>
+  <data name="CrewAudienceHelp" xml:space="preserve">
+    <value>Une équipe correspond à ses membres au moment de l'envoi ; l'équipe de garde, à ceux qui sont de garde à ce moment-là. S'ajoute aux destinataires choisis ci-dessus.</value>
+  </data>
+  <data name="CrewAudienceNoMatch" xml:space="preserve">
+    <value>Personne ne fait partie des équipes choisies pour le moment.</value>
+  </data>
 </root>

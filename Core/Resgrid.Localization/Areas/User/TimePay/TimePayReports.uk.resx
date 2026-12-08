@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="LaborReports" xml:space="preserve">
+    <value>Звіти про робочий час</value>
+  </data>
+  <data name="LaborReportsHelp" xml:space="preserve">
+    <value>Години з табелів Workforce Pro учасників, якими ви керуєте або чиї табелі затверджуєте. Лише години: суми оплати в цих звітах ніколи не з'являються.</value>
+  </data>
+  <data name="LaborHours" xml:space="preserve">
+    <value>Робочі години</value>
+  </data>
+  <data name="LaborHoursHelp" xml:space="preserve">
+    <value>Години за учасником і розрахунковим періодом з кожного табеля, чий розрахунковий період перетинається з діапазоном. Кожен табель показано повністю, з його станом.</value>
+  </data>
+  <data name="WorkingTime" xml:space="preserve">
+    <value>Середній робочий час</value>
+  </data>
+  <data name="WorkingTimeHelp" xml:space="preserve">
+    <value>Середній тижневий робочий час кожного учасника за обліковий період порівняно з тижневою межею (Директива ЄС про робочий час і британські Working Time Regulations).</value>
+  </data>
+  <data name="OpenReport" xml:space="preserve">
+    <value>Відкрити звіт</value>
+  </data>
+  <data name="From" xml:space="preserve">
+    <value>Від</value>
+  </data>
+  <data name="To" xml:space="preserve">
+    <value>До</value>
+  </data>
+  <data name="RangeHelp" xml:space="preserve">
+    <value>До 400 днів.</value>
+  </data>
+  <data name="Group" xml:space="preserve">
+    <value>Група</value>
+  </data>
+  <data name="AllGroups" xml:space="preserve">
+    <value>Усі групи у вашій зоні</value>
+  </data>
+  <data name="Run" xml:space="preserve">
+    <value>Сформувати звіт</value>
+  </data>
+  <data name="DownloadCsv" xml:space="preserve">
+    <value>Завантажити CSV</value>
+  </data>
+  <data name="BackToReports" xml:space="preserve">
+    <value>Назад до звітів про робочий час</value>
+  </data>
+  <data name="ChangeParameters" xml:space="preserve">
+    <value>Змінити параметри</value>
+  </data>
+  <data name="Member" xml:space="preserve">
+    <value>Учасник</value>
+  </data>
+  <data name="Period" xml:space="preserve">
+    <value>Розрахунковий період</value>
+  </data>
+  <data name="State" xml:space="preserve">
+    <value>Стан</value>
+  </data>
+  <data name="TotalHours" xml:space="preserve">
+    <value>Усього годин</value>
+  </data>
+  <data name="RegularHours" xml:space="preserve">
+    <value>Звичайні</value>
+  </data>
+  <data name="OvertimeHours" xml:space="preserve">
+    <value>Понаднормові</value>
+  </data>
+  <data name="DoubleTimeHours" xml:space="preserve">
+    <value>Подвійна оплата</value>
+  </data>
+  <data name="LeaveHours" xml:space="preserve">
+    <value>Відпустка</value>
+  </data>
+  <data name="OtherHours" xml:space="preserve">
+    <value>Інше</value>
+  </data>
+  <data name="CompEarnedHours" xml:space="preserve">
+    <value>Накопичений компенсаційний час</value>
+  </data>
+  <data name="Total" xml:space="preserve">
+    <value>Разом</value>
+  </data>
+  <data name="StateOpen" xml:space="preserve">
+    <value>Відкрито</value>
+  </data>
+  <data name="StateSubmitted" xml:space="preserve">
+    <value>Надіслано</value>
+  </data>
+  <data name="StateApproved" xml:space="preserve">
+    <value>Затверджено</value>
+  </data>
+  <data name="StateLocked" xml:space="preserve">
+    <value>Заблоковано</value>
+  </data>
+  <data name="StateExported" xml:space="preserve">
+    <value>Експортовано</value>
+  </data>
+  <data name="TimecardSummary" xml:space="preserve">
+    <value>Табелів: {0}, учасників: {1}, з {2} по {3}.</value>
+  </data>
+  <data name="NoTimecards" xml:space="preserve">
+    <value>Жоден табель у вашій зоні не перетинається з цим діапазоном.</value>
+  </data>
+  <data name="EndDate" xml:space="preserve">
+    <value>Обліковий період закінчується</value>
+  </data>
+  <data name="Weeks" xml:space="preserve">
+    <value>Обліковий період (тижні)</value>
+  </data>
+  <data name="WeeksHelp" xml:space="preserve">
+    <value>Від 1 до 52 тижнів.</value>
+  </data>
+  <data name="WeeklyLimit" xml:space="preserve">
+    <value>Тижнева межа (години)</value>
+  </data>
+  <data name="WorkedHours" xml:space="preserve">
+    <value>Відпрацьовані години</value>
+  </data>
+  <data name="LeaveNotCounted" xml:space="preserve">
+    <value>Відпустка (не враховується)</value>
+  </data>
+  <data name="AverageWeekly" xml:space="preserve">
+    <value>У середньому за тиждень</value>
+  </data>
+  <data name="HighestWeek" xml:space="preserve">
+    <value>Найбільший тиждень</value>
+  </data>
+  <data name="DaysCovered" xml:space="preserve">
+    <value>Днів із табелем</value>
+  </data>
+  <data name="OptedOut" xml:space="preserve">
+    <value>Відмова (opt-out)</value>
+  </data>
+  <data name="OptOutWhole" xml:space="preserve">
+    <value>Так</value>
+  </data>
+  <data name="OptOutPart" xml:space="preserve">
+    <value>Частина періоду</value>
+  </data>
+  <data name="OptOutNone" xml:space="preserve">
+    <value>Ні</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Результат</value>
+  </data>
+  <data name="OverLimit" xml:space="preserve">
+    <value>Понад межу</value>
+  </data>
+  <data name="WithinLimit" xml:space="preserve">
+    <value>У межах</value>
+  </data>
+  <data name="PeriodSummary" xml:space="preserve">
+    <value>З {0} по {1} (тижнів: {2}), тижнева межа: {3} год.</value>
+  </data>
+  <data name="OverLimitSummary" xml:space="preserve">
+    <value>Учасників, які в середньому перевищують тижневу межу: {0} з {1}.</value>
+  </data>
+  <data name="FromRuleSet" xml:space="preserve">
+    <value>Обліковий період і межа взяті з перевірки ковзного середнього в наборі правил {0}.</value>
+  </data>
+  <data name="NoMembers" xml:space="preserve">
+    <value>Жоден табель у вашій зоні не припадає на цей обліковий період.</value>
+  </data>
+  <data name="Method" xml:space="preserve">
+    <value>Як це розраховується</value>
+  </data>
+  <data name="MethodText" xml:space="preserve">
+    <value>Відпрацьовані години — це рядки табелів кожного учасника з датою в межах облікового періоду: запланований і зафіксований час, виклики, затримки після зміни, навчання та інший робочий час, зокрема обміняна зміна, відпрацьована за когось іншого. Не враховуються відпустки, неробочі святкові дні, виплати, фіксовані надбавки, премії та віддані зміни. Середнє — це відпрацьовані години, поділені на кількість тижнів; дні без табеля рахуються як нуль годин. Для всіх показаних учасників діють та сама межа й обліковий період.</value>
+  </data>
+  <data name="MethodLeave" xml:space="preserve">
+    <value>Деякі правила виключають з облікового періоду дні щорічної відпустки, лікарняного та сімейної відпустки й подовжують його на стільки ж днів. Цей звіт цього не робить, тож перевірте учасників, близьких до межі, вручну.</value>
+  </data>
+  <data name="LegalNotice" xml:space="preserve">
+    <value>Це не юридична консультація. 48 годин і 17 тижнів — поширені відправні точки з Директиви ЄС про робочий час і британських Working Time Regulations, а не правило для вашого підрозділу. Межі, облікові періоди, винятки та відмови (opt-out) відрізняються залежно від юрисдикції, галузі й угод і змінюються з часом. Перевірте межу, обліковий період і кожну відмову відповідно до законів вашої юрисдикції, ваших трудових угод і з вашим юристом.</value>
+  </data>
+  <data name="CalculatesConfirms" xml:space="preserve">
+    <value>Resgrid розраховує; ваш підрозділ підтверджує.</value>
+  </data>
+  <data name="HoursOnly" xml:space="preserve">
+    <value>Лише години: суми оплати ніколи не включаються.</value>
+  </data>
+  <data name="ScheduleHint" xml:space="preserve">
+    <value>Щоб отримувати ці звіти електронною поштою, заплануйте їх на сторінці «Звіти» у своєму профілі.</value>
+  </data>
+  <data name="ScheduleNameLaborHours" xml:space="preserve">
+    <value>Робочі години (Workforce Pro)</value>
+  </data>
+  <data name="ScheduleNameWorkingTime" xml:space="preserve">
+    <value>Середній робочий час (Workforce Pro)</value>
+  </data>
+  <data name="ScheduleUnavailable" xml:space="preserve">
+    <value>Звіти про робочий час не можна запланувати: Workforce Pro не ліцензовано, табелі вимкнено або ви не можете ні керувати налаштуваннями оплати, ні затверджувати табелі. Виберіть інший звіт або поверніться й вимкніть цей розклад.</value>
+  </data>
+  <data name="RangeFormat" xml:space="preserve">
+    <value>З {0} по {1}</value>
+  </data>
+</root>

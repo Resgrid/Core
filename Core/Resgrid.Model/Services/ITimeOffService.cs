@@ -137,5 +137,16 @@ namespace Resgrid.Model.Services
 		/// again a chain decision whose callback could not apply it (a full day, a missing document, a failed write). Returns the rows acted on.
 		/// </summary>
 		Task<int> SweepAsync(DateTime nowUtc, CancellationToken cancellationToken = default);
+
+		/// <summary>
+		/// SM3 relief as time off (§4.4): grants one relief day as an approved request of <paramref name="timeOffTypeId"/> (Source = Relief; no
+		/// approval, notice, blackout or slot limits; no notification or trigger) and writes the shared leave period it owns. Returns the leave
+		/// period, or null when time off is off, the type is missing or archived, or the member is no longer current (nothing is written).
+		/// </summary>
+		Task<MemberLeavePeriod> GrantReliefAsync(int departmentId, string userId, int timeOffTypeId, DateTime startsOnUtc, DateTime endsOnUtc, string actingUserId,
+			CancellationToken cancellationToken = default);
+
+		/// <summary>Cancels a relief request (the relief ledger cancelled the day) and removes its leave period. True when it is cancelled.</summary>
+		Task<bool> RevokeReliefAsync(int departmentId, int timeOffRequestId, string actingUserId, CancellationToken cancellationToken = default);
 	}
 }

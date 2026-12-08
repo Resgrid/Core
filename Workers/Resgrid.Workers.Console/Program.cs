@@ -656,6 +656,16 @@ namespace Resgrid.Workers.Console
 					Cron.MinuteIntervals(1),
 					stoppingToken);
 
+				// Worker ID 107: Shifts SM1 shift notices (shifts plan SF-19, §8 "Notification noise"; setting 158), every 5 minutes. Held (quiet
+				// hours) notices that are due (claimed by delete, so two hosts never send one twice), due digests folded into one notice per member,
+				// 7-day retention, then the lead reminder and F1 ShiftDayStarting (356) once per shift day and start instant (ProcessLogTypes
+				// ShiftDayStarting). Due-work queries only: departments with shift days in the window, no department sweep.
+				_logger.Log(LogLevel.Information, "Scheduling Shift Notifications");
+				await Client.ScheduleAsync("Shift Notifications",
+					new Commands.ShiftNotificationsCommand(107),
+					Cron.MinuteIntervals(5),
+					stoppingToken);
+
 				// Worker ID 98: Training T5 standards (M0392-M0394). Unpacks queued SCORM / cmi5 packages into the LMS media store (a stale
 				// claim goes back to the queue), delivers due xAPI statements to each department's LRS with retry and backoff, and purges
 				// delivered statements, expired launch sessions and AGS tokens. Due-work queries only; no department sweep, no billing gate (R-L9).

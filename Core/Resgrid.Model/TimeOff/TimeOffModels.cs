@@ -60,7 +60,19 @@ namespace Resgrid.Model
 		/// Approved time off ended early (the member came back): the end moved to now. Shown as "Ended early"; the name stays Edited
 		/// because the API reports it.
 		/// </summary>
-		Edited = 9
+		Edited = 9,
+
+		/// <summary>Granted by a rotation's relief (Kelly) rule (SM3): approved on creation, no approval, notice, blackout or slot limits.</summary>
+		GrantedByRelief = 10
+	}
+
+	/// <summary>Where a request came from. A relief request is owned by its relief day: it changes only through Shifts → Rotations.</summary>
+	public enum TimeOffRequestSources
+	{
+		Member = 0,
+
+		/// <summary>A relief (Kelly) day a rotation's relief rule granted (SM3, <c>ShiftReliefDays.TimeOffRequestId</c>).</summary>
+		Relief = 1
 	}
 
 	/// <summary>How a policy routes approval.</summary>
@@ -98,7 +110,9 @@ namespace Resgrid.Model
 		PartialNotAllowed = 15,
 		DocumentRequired = 16,
 		/// <summary>The department uses Advanced Data Protection and the private reason, note or document could not be sealed now.</summary>
-		ProtectedDataUnavailable = 17
+		ProtectedDataUnavailable = 17,
+		/// <summary>Workforce Pro leave banks: the type's bank does not allow a negative balance and the request is more than what is left.</summary>
+		InsufficientBalance = 18
 	}
 
 	/// <summary>A department-defined kind of time off (Vacation, Sick, Kelly day…).</summary>
@@ -412,6 +426,9 @@ namespace Resgrid.Model
 		/// <summary><see cref="TimeOffRequestStates"/>.</summary>
 		public int State { get; set; } = (int)TimeOffRequestStates.Pending;
 
+		/// <summary><see cref="TimeOffRequestSources"/>: a member's request (or one a supervisor recorded), or a relief day the rotation granted.</summary>
+		public int Source { get; set; }
+
 		/// <summary>Private (ADP catalog <c>TimeOffRequests.Reason</c>): plaintext, or an envelope in a protected department.</summary>
 		public string Reason { get; set; }
 
@@ -488,8 +505,13 @@ namespace Resgrid.Model
 		[JsonIgnore]
 		public bool IsLive => IsPending || IsApproved;
 
+		/// <summary>Granted by a rotation's relief rule: owned by its relief day, so the time-off actions (cancel, end early, decide, attach) refuse it.</summary>
 		[NotMapped]
-		public IEnumerable<string> IgnoredProperties => new string[] { "IdValue", "IdType", "TableName", "IdName", "IsPending", "IsApproved", "IsLive" };
+		[JsonIgnore]
+		public bool IsRelief => Source == (int)TimeOffRequestSources.Relief;
+
+		[NotMapped]
+		public IEnumerable<string> IgnoredProperties => new string[] { "IdValue", "IdType", "TableName", "IdName", "IsPending", "IsApproved", "IsLive", "IsRelief" };
 	}
 
 	/// <summary>One step in a request's history. Append only: rows are never edited or deleted (except with the department).</summary>

@@ -524,7 +524,7 @@
     <value>To</value>
   </data>
   <data name="WindowHelp" xml:space="preserve">
-    <value>Leave blank for the whole day. Times wrap past midnight (19:00 to 07:00).</value>
+    <value>Leave blank for the whole day. Hours count from the shift's start (00:00 is the start), so 12:00 to 00:00 is the second half of a 24-hour shift.</value>
   </data>
   <data name="SavePosition" xml:space="preserve">
     <value>Save position</value>
@@ -619,6 +619,84 @@
   <data name="BlockedText" xml:space="preserve">
     <value>Kept out (not qualified): {0}</value>
   </data>
+  <data name="ReliefTimeOffLabel" xml:space="preserve">
+    <value>Grant as time off</value>
+  </data>
+  <data name="ReliefTimeOffNone" xml:space="preserve">
+    <value>No (plain relief leave)</value>
+  </data>
+  <data name="ReliefTimeOffHelp" xml:space="preserve">
+    <value>With a type, each relief day is an approved time-off request of that type, so who's off, timecards and leave reports count it. It changes only here: changing the type re-grants the rule's future relief days.</value>
+  </data>
+  <data name="ReliefTimeOffType" xml:space="preserve">
+    <value>Time off: {0}</value>
+  </data>
+  <data name="ReliefDayAsTimeOff" xml:space="preserve">
+    <value>Time off</value>
+  </data>
+  <data name="SeatOverridden" xml:space="preserve">
+    <value>The member is seated for this day despite the qualification block.</value>
+  </data>
+  <data name="SeatOverrideRemoved" xml:space="preserve">
+    <value>Override removed. The seat's qualification block applies again.</value>
+  </data>
+  <data name="OverriddenBadge" xml:space="preserve">
+    <value>Overridden</value>
+  </data>
+  <data name="RemoveOverride" xml:space="preserve">
+    <value>Remove override</value>
+  </data>
+  <data name="SeatAnyway" xml:space="preserve">
+    <value>Seat anyway</value>
+  </data>
+  <data name="SeatAnywayFor" xml:space="preserve">
+    <value>Seat {0} anyway</value>
+  </data>
+  <data name="ConfirmSeatAnyway" xml:space="preserve">
+    <value>Seat this member for this day even though their qualification is not current? The override is recorded in the audit log.</value>
+  </data>
+  <data name="SuggestionsHeader" xml:space="preserve">
+    <value>Suggestions</value>
+  </data>
+  <data name="SuggestionsHelp" xml:space="preserve">
+    <value>Who could fill this seat. Nothing is assigned until you change the roster.</value>
+  </data>
+  <data name="SuggestionMoveUp" xml:space="preserve">
+    <value>Move up {0} from {1}</value>
+  </data>
+  <data name="SuggestionBackfill" xml:space="preserve">
+    <value>then {0} takes that seat</value>
+  </data>
+  <data name="SuggestionOnDuty" xml:space="preserve">
+    <value>on duty</value>
+  </data>
+  <data name="SuggestionCallIn" xml:space="preserve">
+    <value>call-in</value>
+  </data>
+  <data name="SuggestionNoBackfill" xml:space="preserve">
+    <value>no one to take the seat left</value>
+  </data>
+  <data name="SuggestionOptionalSeat" xml:space="preserve">
+    <value>optional seat</value>
+  </data>
+  <data name="SuggestionCallInMember" xml:space="preserve">
+    <value>Call in {0}</value>
+  </data>
+  <data name="SuggestionStandBy" xml:space="preserve">
+    <value>Stand-by</value>
+  </data>
+  <data name="NoSuggestions" xml:space="preserve">
+    <value>No one on duty or off duty can fill this seat.</value>
+  </data>
+  <data name="StartHandover" xml:space="preserve">
+    <value>Start handover</value>
+  </data>
+  <data name="SetUpHandover" xml:space="preserve">
+    <value>Set up handover</value>
+  </data>
+  <data name="SetUpHandoverHelp" xml:space="preserve">
+    <value>Install the Shift Handover record template to start a handover from a shift day.</value>
+  </data>
   <data name="ShiftRotationButton" xml:space="preserve">
     <value>Rotation</value>
   </data>
@@ -675,6 +753,12 @@
   </data>
   <data name="Error.AlreadyCancelled" xml:space="preserve">
     <value>That relief day is already cancelled or has started.</value>
+  </data>
+  <data name="Error.NotBlocked" xml:space="preserve">
+    <value>That member is not kept out of this seat, so there is nothing to override.</value>
+  </data>
+  <data name="Error.InvalidTimeOffType" xml:space="preserve">
+    <value>Choose one of the department's active time-off types.</value>
   </data>
   <data name="Error.InvalidWindow" xml:space="preserve">
     <value>Enter both active hours as HH:mm, or leave both blank.</value>

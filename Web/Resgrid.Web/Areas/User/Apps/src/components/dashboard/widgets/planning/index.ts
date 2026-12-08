@@ -8,6 +8,7 @@ const widgets: WidgetRegistry = {
   'shifts.mine': lazy(() => import('./ShiftsMineWidget')),
   'shifts.approvals': lazy(() => import('./ShiftApprovalsWidget')),
   'shifts.coverage': lazy(() => import('./ShiftCoverageWidget')),
+  'shifts.seats': lazy(() => import('./ShiftSeatsWidget')),
   'tasks.mine': lazy(() => import('./TasksMineWidget')),
   'tasks.overdue': lazy(() => import('./TasksOverdueWidget')),
   'trainings.mine': lazy(() => import('./TrainingsMineWidget')),

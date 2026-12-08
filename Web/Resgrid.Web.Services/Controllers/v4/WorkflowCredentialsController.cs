@@ -28,10 +28,13 @@ namespace Resgrid.Web.Services.Controllers.v4
 		private readonly IPersonnelRolesService _personnelRolesService;
 		private readonly IRecordsExportService _recordsExportService;
 
+		private readonly IPayrollExportWorkflowAttachments _payrollExports;
+
 		public WorkflowCredentialsController(IWorkflowService workflowService, IDepartmentsService departmentsService,
 			IPermissionsService permissionsService, IDepartmentGroupsService departmentGroupsService,
-			IPersonnelRolesService personnelRolesService, IRecordsExportService recordsExportService)
+			IPersonnelRolesService personnelRolesService, IRecordsExportService recordsExportService, IPayrollExportWorkflowAttachments payrollExports = null)
 		{
+			_payrollExports = payrollExports;
 			_recordsExportService = recordsExportService;
 			_workflowService    = workflowService;
 			_departmentsService = departmentsService;
@@ -117,6 +120,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 				ClaimsAuthorizationHelper.CanViewRestrictedRecords(), ct);
 			if (exportError != null)
 				return StatusCode(StatusCodes.Status403Forbidden, new { error = "A workflow step sends a Records report export through this credential, so changing it requires the Print and Export Records and Manage Record Reports permissions (and View Restricted Sections when the export includes restricted sections)." });
+			if (await Resgrid.Services.WorkflowPayrollAttachmentRule.CheckCredentialAsync(_workflowService, _payrollExports, DepartmentId, existing.WorkflowCredentialId, UserId, ct) != null)
+				return StatusCode(StatusCodes.Status403Forbidden, new { error = "A workflow step sends the payroll export file through this credential, so changing it requires the Export payroll permission." });
 
 			var department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId);
 			existing.UpdatedByUserId = UserId;

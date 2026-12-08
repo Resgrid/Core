@@ -1,0 +1,585 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>Freigabe</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ModuleSubtitle" xml:space="preserve">
+    <value>Kalender-Feeds, Live-Dienstplan-Links, Wachen-Anzeigen und Ausdrucke des Schichtplans.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabSharing" xml:space="preserve">
+    <value>Freigabe</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabDayRoster" xml:space="preserve">
+    <value>Tagesdienstplan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Never" xml:space="preserve">
+    <value>Nie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyFeedTitle" xml:space="preserve">
+    <value>Meine Schichten abonnieren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyFeedHelp" xml:space="preserve">
+    <value>Fügen Sie Ihre Schichten zu Google Kalender, Outlook oder Apple Kalender hinzu. Ihre Kalender-App prüft den Link selbstständig, sodass Anmeldungen, Tausche und Einteilungen ohne Ihr Zutun erscheinen. Der Link zeigt nie Kontaktdaten anderer Personen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeedsOff" xml:space="preserve">
+    <value>Kalender-Feeds sind auf diesem Server ausgeschaltet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyFeedNone" xml:space="preserve">
+    <value>Sie haben noch keinen Schichtkalender-Link.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreateMyFeed" xml:space="preserve">
+    <value>Meinen Kalender-Link erstellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyFeedActive" xml:space="preserve">
+    <value>Ihr Schichtkalender-Link ist aktiv (erstellt {0}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LastUsed" xml:space="preserve">
+    <value>Zuletzt von einer Kalender-App gelesen: {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyFeedReplaceHelp" xml:space="preserve">
+    <value>Der Link wird nur einmal angezeigt, wenn er erstellt wird. Wenn Sie ihn verloren haben oder jemand anderes ihn hat, erstellen Sie einen neuen: Der alte Link funktioniert sofort nicht mehr.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReplaceMyFeed" xml:space="preserve">
+    <value>Neuen Link erstellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotateConfirm" xml:space="preserve">
+    <value>Einen neuen Link erstellen? Der aktuelle Link funktioniert sofort nicht mehr.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RevokeConfirm" xml:space="preserve">
+    <value>Ausschalten? Der Link funktioniert sofort nicht mehr und kann nicht wieder eingeschaltet werden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Revoke" xml:space="preserve">
+    <value>Ausschalten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rotate" xml:space="preserve">
+    <value>Neuer Link</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyFeedRevoked" xml:space="preserve">
+    <value>Ihr Schichtkalender-Link ist ausgeschaltet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Revoked" xml:space="preserve">
+    <value>Ausgeschaltet. Der Link funktioniert nicht mehr.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DepartmentFeedsTitle" xml:space="preserve">
+    <value>Kalender-Feeds der Abteilung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DepartmentFeedsHelp" xml:space="preserve">
+    <value>Ein Kalender der Schichttage für einzelne Gruppen oder die ganze Abteilung, mit den Namen der Diensthabenden (oder nur ihrer Anzahl) und den offenen Funktionen. Nie Kontaktdaten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LinksTitle" xml:space="preserve">
+    <value>Live-Dienstplan-Links</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LinksHelp" xml:space="preserve">
+    <value>Eine Webseite, die jeder mit dem Link öffnen kann: wer Dienst hat und welche Funktionen offen sind, stets aktuell. Links laufen ab; Sie können jeden jederzeit ausschalten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DisplaysTitle" xml:space="preserve">
+    <value>Wachen-Anzeigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DisplaysHelp" xml:space="preserve">
+    <value>Eine Vollbildseite für einen Bildschirm an der Wand einer Wache: die laufende und die nächste Schicht, wer Dienst hat und die offenen Funktionen. Sie aktualisiert sich jede Minute.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeStation" xml:space="preserve">
+    <value>Wache: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeAllGroups" xml:space="preserve">
+    <value>Alle Gruppen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeGroups" xml:space="preserve">
+    <value>Gruppen: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeShifts" xml:space="preserve">
+    <value>Schichten: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeDaysAhead" xml:space="preserve">
+    <value>{0} Tage voraus</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeNamesOff" xml:space="preserve">
+    <value>Nur Anzahlen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeStatic" xml:space="preserve">
+    <value>Mit festen Besatzungen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeMap" xml:space="preserve">
+    <value>Karten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoneYet" xml:space="preserve">
+    <value>Noch keine.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColName" xml:space="preserve">
+    <value>Bezeichnung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColShows" xml:space="preserve">
+    <value>Zeigt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColCreated" xml:space="preserve">
+    <value>Erstellt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColExpires" xml:space="preserve">
+    <value>Läuft ab</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColLastUsed" xml:space="preserve">
+    <value>Zuletzt geöffnet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColViews" xml:space="preserve">
+    <value>Aufrufe (30 Tage)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColStatus" xml:space="preserve">
+    <value>Zustand</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColActions" xml:space="preserve">
+    <value>Aktionen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoExpiry" xml:space="preserve">
+    <value>Läuft nicht ab</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusActive" xml:space="preserve">
+    <value>Aktiv</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusRevoked" xml:space="preserve">
+    <value>Ausgeschaltet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusExpired" xml:space="preserve">
+    <value>Abgelaufen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewFeed" xml:space="preserve">
+    <value>Neuer Kalender-Feed</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewLink" xml:space="preserve">
+    <value>Neuer Live-Dienstplan-Link</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewDisplay" xml:space="preserve">
+    <value>Neue Wachen-Anzeige</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreateFeed" xml:space="preserve">
+    <value>Feed erstellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreateLink" xml:space="preserve">
+    <value>Link erstellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreateDisplay" xml:space="preserve">
+    <value>Anzeige erstellen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldName" xml:space="preserve">
+    <value>Bezeichnung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldNameHelp" xml:space="preserve">
+    <value>Für Ihre Liste. Kalender-Apps zeigen ihn als Namen des Kalenders; eine Live-Dienstplan-Seite zeigt ihn nicht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldNameHelpDisplay" xml:space="preserve">
+    <value>Für Ihre Liste, zum Beispiel der Standort des Bildschirms. Die Anzeige zeigt den Namen der Wache.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldStation" xml:space="preserve">
+    <value>Wache (Gruppe)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChooseStation" xml:space="preserve">
+    <value>Wache auswählen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldGroups" xml:space="preserve">
+    <value>Gruppen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldGroupsHelp" xml:space="preserve">
+    <value>Leer lassen für alle Gruppen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldGroupsHelpLocked" xml:space="preserve">
+    <value>Wählen Sie mindestens eine Ihrer Gruppen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldShifts" xml:space="preserve">
+    <value>Schichten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldShiftsHelp" xml:space="preserve">
+    <value>Leer lassen für alle Schichten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldDaysAhead" xml:space="preserve">
+    <value>Tage voraus</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldIncludeNames" xml:space="preserve">
+    <value>Namen anzeigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldIncludeNamesHelp" xml:space="preserve">
+    <value>Aus: nur wie viele Dienst haben.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldIncludeStatic" xml:space="preserve">
+    <value>Feste Besatzungen (Einheiten) einbeziehen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldShowMap" xml:space="preserve">
+    <value>Eine Karte jeder Wache anzeigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldExpires" xml:space="preserve">
+    <value>Läuft ab nach (Tagen)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldExpiresHelp" xml:space="preserve">
+    <value>Von 1 bis 365 Tagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IssuedTitle" xml:space="preserve">
+    <value>Link jetzt kopieren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IssuedHelp" xml:space="preserve">
+    <value>Dies ist das einzige Mal, dass der Link angezeigt wird. Jeder, der ihn hat, kann ihn öffnen. Wenn er in falsche Hände gerät, erstellen Sie einen neuen oder schalten Sie ihn aus.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IssuedFeedUrl" xml:space="preserve">
+    <value>Kalender-Link (in Ihre Kalender-App einfügen)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IssuedPageUrl" xml:space="preserve">
+    <value>Seiten-Link</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IssuedSubscribe" xml:space="preserve">
+    <value>In meiner Kalender-App abonnieren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IssuedSubscribeHelp" xml:space="preserve">
+    <value>Auf einem Telefon oder Computer mit Kalender-App öffnet dies die App, um den Kalender hinzuzufügen. Sonst kopieren Sie den Link oben.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IssuedOpen" xml:space="preserve">
+    <value>Seite öffnen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IssuedExpires" xml:space="preserve">
+    <value>Der Link läuft am {0} ab.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IssuedDone" xml:space="preserve">
+    <value>Fertig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorDisabled" xml:space="preserve">
+    <value>Die Freigabe ist für Ihre Abteilung nicht verfügbar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNotAllowed" xml:space="preserve">
+    <value>Sie haben nicht das Recht, Schichtpläne freizugeben.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorGroupNotAllowed" xml:space="preserve">
+    <value>Sie können nur Ihre eigenen Gruppen freigeben.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInvalidName" xml:space="preserve">
+    <value>Geben Sie eine Bezeichnung mit höchstens 100 Zeichen ein.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInvalidScope" xml:space="preserve">
+    <value>Prüfen Sie die Gruppen und Schichten: Eine davon gehört nicht zu Ihrer Abteilung.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInvalidExpiry" xml:space="preserve">
+    <value>Wählen Sie eine Laufzeit von 1 bis 365 Tagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInvalidStation" xml:space="preserve">
+    <value>Wählen Sie eine Wache.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNotFound" xml:space="preserve">
+    <value>Dieser Link existiert nicht mehr.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterUnavailable" xml:space="preserve">
+    <value>Der Dienstplan kann gerade nicht gelesen werden. Versuchen Sie es in einigen Minuten erneut.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StateOnDuty" xml:space="preserve">
+    <value>Im Dienst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatePending" xml:space="preserve">
+    <value>Ausstehend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StateOff" xml:space="preserve">
+    <value>Frei</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoShifts" xml:space="preserve">
+    <value>Keine Schichten an diesem Tag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Shift" xml:space="preserve">
+    <value>Schicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Station" xml:space="preserve">
+    <value>Wache</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Position" xml:space="preserve">
+    <value>Funktion</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColGroup" xml:space="preserve">
+    <value>Gruppe</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColMember" xml:space="preserve">
+    <value>Mitglied</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColRoles" xml:space="preserve">
+    <value>Rollen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColTime" xml:space="preserve">
+    <value>Zeit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoGroup" xml:space="preserve">
+    <value>Keine Gruppe</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Traded" xml:space="preserve">
+    <value>getauscht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenPositions" xml:space="preserve">
+    <value>Offene Funktionen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DayRosterTitle" xml:space="preserve">
+    <value>Tagesdienstplan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldDate" xml:space="preserve">
+    <value>Datum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldGroup" xml:space="preserve">
+    <value>Gruppe</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Show" xml:space="preserve">
+    <value>Anzeigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DownloadPdf" xml:space="preserve">
+    <value>PDF herunterladen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Print" xml:space="preserve">
+    <value>Drucken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PrintedOn" xml:space="preserve">
+    <value>Gedruckt {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LinkedRosterTitle" xml:space="preserve">
+    <value>Dienstplan von {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LinkedRosterHelp" xml:space="preserve">
+    <value>Über eine Abteilungsverknüpfung mit Ihrer Abteilung geteilt: wer Dienst hat und die offenen Funktionen der nächsten 7 Tage.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BackToLinks" xml:space="preserve">
+    <value>Zurück zu den Abteilungsverknüpfungen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LinkShareRoster" xml:space="preserve">
+    <value>Schichtplan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LinkShareRosterHelp" xml:space="preserve">
+    <value>Die andere Abteilung sieht Ihren Schichtplan der nächsten 7 Tage: wer Dienst hat, Gruppen und Rollen sowie offene Funktionen. Nur Namen, nie Kontaktdaten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LinkRosterKind" xml:space="preserve">
+    <value>Schichtplan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewLinkedRoster" xml:space="preserve">
+    <value>Dienstplan ansehen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublicRosterTitle" xml:space="preserve">
+    <value>Schichtplan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublicUpdated" xml:space="preserve">
+    <value>Aktualisiert {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublicTimeZone" xml:space="preserve">
+    <value>Zeiten in der Zeitzone der Abteilung ({0}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublicNoShifts" xml:space="preserve">
+    <value>Keine Schichten in diesem Zeitraum.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublicNow" xml:space="preserve">
+    <value>Läuft</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublicOnDutyCount" xml:space="preserve">
+    <value>{0} im Dienst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublicOpenCount" xml:space="preserve">
+    <value>{0} offen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublicMapAlt" xml:space="preserve">
+    <value>Karte von {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublicUnavailableTitle" xml:space="preserve">
+    <value>Dieser Link ist nicht verfügbar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublicUnavailableHelp" xml:space="preserve">
+    <value>Er ist möglicherweise abgelaufen oder ausgeschaltet, oder der Dienstplan kann gerade nicht gelesen werden. Bitten Sie die Abteilung um einen neuen Link.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DisplayNow" xml:space="preserve">
+    <value>Jetzt im Dienst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DisplayNext" xml:space="preserve">
+    <value>Als Nächstes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DisplayNothingNow" xml:space="preserve">
+    <value>Derzeit keine Schicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DisplayNothingNext" xml:space="preserve">
+    <value>Nichts geplant</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DisplayFull" xml:space="preserve">
+    <value>Voll besetzt</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

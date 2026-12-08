@@ -102,6 +102,12 @@
 	var navShiftsDepartmentId = ClaimsAuthorizationHelper.GetDepartmentId();
 	var navUserId = ClaimsAuthorizationHelper.GetUserId();
 	var shiftsOn = SettingsHelper.IsShiftsEnabled();
+	// Shifts workspace (SM2, Shifts.Workspace flag, seeded on): the Shifts entry opens ShiftWorkspace/Index (the board for supervisors, My
+	// schedule for members) and every workspace page keeps the Shifts entry highlighted.
+	var shiftsWorkspaceOn = shiftsOn && await featureToggleService.IsEnabledAsync(FeatureFlagKeys.ShiftsWorkspace, navShiftsDepartmentId, true);
+	var shiftsEntryController = shiftsWorkspaceOn ? "ShiftWorkspace" : "Shifts";
+	var onShiftsWorkspacePage = Html.IsController("Shifts", "ShiftWorkspace", "ShiftSchedule", "Workshifts", "ShiftNotifications", "ShiftSharing",
+		"ShiftRosterSettings", "ShiftStaffingAutomation");
 	var showAvailability = shiftsOn && await availabilityService.IsEnabledAsync(navShiftsDepartmentId);
 	var onAvailabilityPage = Html.IsController("ShiftAvailability");
 	var showCallbacks = shiftsOn && await vacancyService.IsEnabledAsync(navShiftsDepartmentId);
@@ -200,7 +206,7 @@
 				// the desk board and the time-off pages. Breaks, Activity and Desk Settings are reached from the board's top buttons, so
 				// every desk page highlights the one desk entry; the time-off pages share their own entry the same way.
 				var shiftsName = await departmentTerms.NameAsync(DepartmentTerms.Shifts);
-				var onShiftsPage = Html.IsController("Shifts");
+				var onShiftsPage = onShiftsWorkspacePage;
 				var shiftsGroupActive = onShiftsPage || (showDispatcherDesk && onDispatcherDeskPage) || (showTimeOff && onTimeOffPage) || (showTradeLedger && onTradeLedgerPage) || (showRotations && onRotationsPage)
 					|| (showAvailability && onAvailabilityPage) || (showCallbacks && onCallbacksPage) || (showRecall && onRecallPage)
 					|| (showCoverage && onCoveragePage) || (showLaborRules && onLaborRulesPage);
@@ -212,7 +218,7 @@
 					</a>
 					<ul class="nav nav-second-level" id="shifts-module-menu">
 						<li class="@(onShiftsPage ? "active" : null)">
-							<a asp-controller="Shifts" asp-action="Index" asp-route-area="User"><i class="fa fa-calendar"></i> @shiftsName</a>
+							<a asp-controller="@shiftsEntryController" asp-action="Index" asp-route-area="User"><i class="fa fa-calendar"></i> @shiftsName</a>
 						</li>
 						@if (showTimeOff)
 						{
@@ -273,8 +279,8 @@
 			}
 			else if (SettingsHelper.IsShiftsEnabled())
 			{
-				<li class="@Html.IsSelected(controller: "Shifts")">
-					<a asp-controller="Shifts" asp-action="Index" asp-route-area="User"><i class="fa fa-briefcase"></i> <span class="nav-label" data-i18n="nav.mapping">@(await departmentTerms.NameAsync(DepartmentTerms.Shifts))</span></a>
+				<li class="@(onShiftsWorkspacePage ? "active" : null)">
+					<a asp-controller="@shiftsEntryController" asp-action="Index" asp-route-area="User"><i class="fa fa-briefcase"></i> <span class="nav-label" data-i18n="nav.shifts">@(await departmentTerms.NameAsync(DepartmentTerms.Shifts))</span></a>
 				</li>
 			}
 			@if (showTasks)

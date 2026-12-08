@@ -40,6 +40,7 @@ namespace Resgrid.Providers.Bus.Rabbit
 		public Func<int, string, string, Task> ProcessRecurringCallAlertsEvent;
 		public Func<int, string, string, Task> ProcessAiDestinationAdviceEvent;
 		public Func<int, string, string, Task> ProcessIntakeConversationEvent;
+		public Func<int, string, string, Task> ProcessShiftRosterEvent;
 
 		public async Task Start(string clientName, string queueName)
 		{
@@ -213,6 +214,9 @@ namespace Resgrid.Providers.Bus.Rabbit
 							case EventingTypes.DispatcherQueueUpdated:
 								if (ProcessDispatcherQueueEvent != null) await ProcessDispatcherQueueEvent.Invoke(eventingMessage.DepartmentId, eventingMessage.ItemId, eventingMessage.Payload);
 								break;
+							case EventingTypes.ShiftRosterUpdated:
+								if (ProcessShiftRosterEvent != null) await ProcessShiftRosterEvent.Invoke(eventingMessage.DepartmentId, eventingMessage.ItemId, eventingMessage.Payload);
+								break;
 							case EventingTypes.SessionEvent:
 								if (ProcessSessionEvent != null) await ProcessSessionEvent.Invoke(eventingMessage.ItemId, eventingMessage.Payload);
 								break;
@@ -301,6 +305,8 @@ namespace Resgrid.Providers.Bus.Rabbit
 		public void RegisterForAiDestinationAdviceEvents(Func<int, string, string, Task> aiDestinationAdviceEvent) => ProcessAiDestinationAdviceEvent = aiDestinationAdviceEvent;
 
 		public void RegisterForIntakeConversationEvents(Func<int, string, string, Task> intakeConversationEvent) => ProcessIntakeConversationEvent = intakeConversationEvent;
+
+		public void RegisterForShiftRosterEvents(Func<int, string, string, Task> shiftRosterEvent) => ProcessShiftRosterEvent = shiftRosterEvent;
 
 		public void RegisterForChatEvents(Func<int, string, Task> chatEvent)
 		{

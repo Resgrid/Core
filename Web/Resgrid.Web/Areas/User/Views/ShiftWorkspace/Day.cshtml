@@ -1,0 +1,75 @@
+@model Resgrid.Web.Areas.User.Models.ShiftWorkspace.ShiftWorkspaceDayView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftWorkspace.ShiftWorkspace> text
+@*
+    One shift day (shifts plan §5.3, SM2): rg-shift-day-view over the v4 ShiftBoard day read. Supervisors may save the day's roster as a
+    template (ShiftWorkspace/SaveDayTemplate, agent B's service).
+*@
+@{
+    var title = $"{Model.ShiftName} · {Model.DateText}";
+    ViewBag.Title = "Resgrid | " + text["Ws.Day.Title"];
+    ViewData["WorkspaceTitle"] = title;
+    ViewData["WorkspaceSubtitle"] = text["Ws.Day.Subtitle"].Value;
+    ViewData["WorkspaceTab"] = Resgrid.Web.ViewComponents.ShiftWorkspaceTabKeys.Board;
+    Func<dynamic, Microsoft.AspNetCore.Html.IHtmlContent> headerActions = @<text>
+        <a id="shiftDayOpenBoard" class="btn btn-default" asp-controller="ShiftWorkspace" asp-action="Board" asp-route-area="User" asp-route-date="@Model.Date" asp-route-shiftId="@Model.ShiftId">@text["Ws.Action.OpenBoard"]</a>
+        @if (Model.CanEditShift)
+        {
+            <a id="shiftDayEditShift" class="btn btn-default" asp-controller="ShiftWorkspace" asp-action="Editor" asp-route-area="User" asp-route-shiftId="@Model.ShiftId">@text["Ws.Action.EditShift"]</a>
+        }
+    </text>;
+    ViewData["HeaderActions"] = headerActions;
+}
+
+@await Html.PartialAsync("~/Areas/User/Views/ShiftWorkspace/_Shell.cshtml")
+
+<div class="wrapper wrapper-content rgw-page" id="shift-workspace-day">
+    <partial name="~/Areas/User/Views/Shifts/_ShiftsMessage.cshtml" />
+    <rg-shift-day-view strings="@System.Text.Json.JsonSerializer.Serialize(Model.Strings)" shiftdayid="@Model.ShiftDayId" departmentid="@Model.DepartmentId"
+                       boardurl="@Model.BoardUrl" culture="@Model.Culture"><p class="text-muted"><i class="fa fa-spinner fa-spin" aria-hidden="true"></i> @Model.LoadingText</p></rg-shift-day-view>
+
+    @* SM2 direct replace: the classic day page's panels (your status and sign-up, pending sign-ups, dispatchers, trades, day tools). *@
+    <section id="shiftDayPanels" class="m-t-md" aria-label="@text["Ws.Day.PanelsLabel"]" aria-busy="true"
+             data-url="@Url.Action("DayPanels", "Shifts", new { area = "User", shiftDayId = Model.ShiftDayId })">
+        <p class="text-muted" data-panels-loading><i class="fa fa-spinner fa-spin" aria-hidden="true"></i> @text["Ws.Day.PanelsLoading"]</p>
+        <div class="alert alert-warning" role="alert" hidden data-panels-failed>
+            @text["Ws.Day.PanelsFailed"] <button type="button" class="btn btn-default btn-xs" data-panels-retry>@text["Ws.Day.PanelsRetry"]</button>
+        </div>
+        <div data-panels-body></div>
+    </section>
+
+    @if (Model.CanSaveTemplate)
+    {
+        <div class="ibox m-t-md">
+            <div class="ibox-title"><h5 id="shiftDaySaveTemplateTitle">@text["Ws.Day.SaveTemplateTitle"]</h5></div>
+            <div class="ibox-content">
+                <form method="post" asp-controller="ShiftWorkspace" asp-action="SaveDayTemplate" asp-route-area="User" class="form-inline" aria-labelledby="shiftDaySaveTemplateTitle">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="shiftDayId" value="@Model.ShiftDayId" />
+                    <div class="form-group">
+                        <label for="shiftDayTemplateName">@text["Ws.Templates.Name"]</label>
+                        <input type="text" class="form-control" id="shiftDayTemplateName" name="name" maxlength="200" required value="@Model.ShiftName" />
+                    </div>
+                    @if (Model.Groups.Count > 1)
+                    {
+                        <div class="form-group">
+                            <label for="shiftDayTemplateGroup">@text["Ws.Templates.Group"]</label>
+                            <select class="form-control" id="shiftDayTemplateGroup" name="groupId">
+                                <option value="">@text["Ws.Templates.AllGroups"]</option>
+                                @foreach (var group in Model.Groups)
+                                {
+                                    <option value="@group.Id">@group.Name</option>
+                                }
+                            </select>
+                        </div>
+                    }
+                    <button type="submit" class="btn btn-default">@text["Ws.Templates.SaveButton"]</button>
+                </form>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts
+{
+    <script src="~/js/app/internal/shifts/resgrid.shifts.daypanels.js" asp-append-version="true"></script>
+}

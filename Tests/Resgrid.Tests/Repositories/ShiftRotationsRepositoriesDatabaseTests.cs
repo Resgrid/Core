@@ -32,10 +32,11 @@ using Resgrid.Repositories.DataRepository.Transactions;
 namespace Resgrid.Tests.Repositories
 {
 	/// <summary>
-	/// Real-database proof for the Shifts SM3 rotation and position repositories (M0447, M0448) on both engines: rows round-trip and never
+	/// Real-database proof for the Shifts SM3 rotation and position repositories (M0447, M0448, M0459) on both engines: rows round-trip and never
 	/// cross departments; deleted patterns and positions drop out of the lists; one binding per shift, one exception per shift and date, one
 	/// relief row per rule, member and date, one coverage row per role pair; exceptions are found by their date or the date they move to;
-	/// removing a rule's members touches only that rule; and rolling back both migrations removes every table and the flag's dependent rows.
+	/// removing a rule's members touches only that rule; one seat override per day, position and member; a relief day keeps the time-off
+	/// request it was granted as; and rolling back the migrations removes every table and the flag's dependent rows.
 	/// Set RESGRID_ADP_SQLSERVER_TEST_CONNECTION / RESGRID_ADP_POSTGRES_TEST_CONNECTION (server-level connections) to run.
 	/// </summary>
 	[TestFixture(DatabaseTypes.SqlServer), TestFixture(DatabaseTypes.Postgres), NonParallelizable]
@@ -46,7 +47,7 @@ namespace Resgrid.Tests.Repositories
 		private const int OtherDepartmentId = 8;
 		private static readonly DateTime Now = new DateTime(2026, 12, 7, 14, 0, 0, DateTimeKind.Utc);
 		private static readonly string[] OwnTables =
-			{ "RotationPatterns", "ShiftRotations", "ShiftDayExceptions", "ReliefRules", "ReliefRuleMembers", "ShiftReliefDays", "ShiftPositions", "PersonnelRoleCoverages" };
+			{ "RotationPatterns", "ShiftRotations", "ShiftDayExceptions", "ReliefRules", "ReliefRuleMembers", "ShiftReliefDays", "ShiftPositions", "PersonnelRoleCoverages", "ShiftSeatOverrides" };
 
 		private DatabaseTypes _previous;
 		private bool _configured;
@@ -69,6 +70,7 @@ namespace Resgrid.Tests.Repositories
 			queries[typeof(InsertQuery)] = new InsertQuery(configuration);
 			queries[typeof(UpdateQuery)] = new UpdateQuery(configuration);
 			queries[typeof(SelectByIdQuery)] = new SelectByIdQuery(configuration);
+			queries[typeof(DeleteQuery)] = new DeleteQuery(configuration);
 			var list = new Mock<IQueryList>();
 			list.Setup(l => l.RetrieveQueryList()).Returns(queries);
 			return (connections.Object, configuration, new UnitOfWork(connections.Object), new QueryFactory(list.Object));
@@ -88,10 +90,11 @@ namespace Resgrid.Tests.Repositories
 		private ShiftReliefDaysRepository ReliefDays() => Repo((a, b, c, d) => new ShiftReliefDaysRepository(a, b, c, d));
 		private ShiftPositionsRepository Positions() => Repo((a, b, c, d) => new ShiftPositionsRepository(a, b, c, d));
 		private PersonnelRoleCoveragesRepository Coverages() => Repo((a, b, c, d) => new PersonnelRoleCoveragesRepository(a, b, c, d));
+		private ShiftSeatOverridesRepository SeatOverrides() => Repo((a, b, c, d) => new ShiftSeatOverridesRepository(a, b, c, d));
 
 		private IMigration[] Migrations() => IsPostgres
-			? new IMigration[] { new M0447_AddRotationsPg(), new M0448_AddShiftPositionsPg() }
-			: new IMigration[] { new M0447_AddRotations(), new M0448_AddShiftPositions() };
+			? new IMigration[] { new M0447_AddRotationsPg(), new M0448_AddShiftPositionsPg(), new M0459_AddSeatOverridesAndReliefTimeOffPg() }
+			: new IMigration[] { new M0447_AddRotations(), new M0448_AddShiftPositions(), new M0459_AddSeatOverridesAndReliefTimeOff() };
 
 		[OneTimeSetUp]
 		public async Task Create_isolated_database()
@@ -287,6 +290,12 @@ namespace Resgrid.Tests.Repositories
 			var cancelled = await ReliefDays().GetByIdForDepartmentAsync(DepartmentId, day.ShiftReliefDayId);
 			cancelled.IsCancelled.Should().BeTrue();
 			cancelled.MemberLeavePeriodId.Should().Be(55);
+			cancelled.TimeOffRequestId.Should().BeNull("plain relief leave");
+
+			// M0459: a relief day granted as time off keeps its request id.
+			cancelled.TimeOffRequestId = 901;
+			await ReliefDays().UpdateAsync(cancelled, CancellationToken.None);
+			(await ReliefDays().GetByIdForDepartmentAsync(DepartmentId, day.ShiftReliefDayId)).TimeOffRequestId.Should().Be(901);
 			(await ReliefDays().GetByIdForDepartmentAsync(OtherDepartmentId, day.ShiftReliefDayId)).Should().BeNull();
 		}
 
@@ -380,7 +389,38 @@ namespace Resgrid.Tests.Repositories
 		}
 
 		[Test]
-		public async Task Rolling_back_M0447_and_M0448_removes_the_tables_and_the_flags_dependents()
+		public async Task Seat_overrides_are_one_per_day_position_and_member_and_stay_in_their_department()
+		{
+			var first = await SeatOverrides().InsertAsync(new ShiftSeatOverride
+			{
+				DepartmentId = DepartmentId, ShiftDayId = 500, ShiftPositionId = 31, UserId = "member-a", CreatedOn = Now, CreatedByUserId = "admin"
+			}, CancellationToken.None);
+			first.ShiftSeatOverrideId.Should().BePositive();
+			await SeatOverrides().InsertAsync(new ShiftSeatOverride { DepartmentId = DepartmentId, ShiftDayId = 500, ShiftPositionId = 32, UserId = "member-a", CreatedOn = Now },
+				CancellationToken.None);
+			await SeatOverrides().InsertAsync(new ShiftSeatOverride { DepartmentId = DepartmentId, ShiftDayId = 501, ShiftPositionId = 31, UserId = "member-a", CreatedOn = Now },
+				CancellationToken.None);
+			await SeatOverrides().InsertAsync(new ShiftSeatOverride { DepartmentId = OtherDepartmentId, ShiftDayId = 500, ShiftPositionId = 31, UserId = "member-a", CreatedOn = Now },
+				CancellationToken.None);
+			await FluentActions.Awaiting(() => SeatOverrides().InsertAsync(new ShiftSeatOverride
+			{
+				DepartmentId = DepartmentId, ShiftDayId = 500, ShiftPositionId = 31, UserId = IsPostgres ? "MEMBER-A" : "member-a", CreatedOn = Now
+			}, CancellationToken.None)).Should().ThrowAsync<Exception>("one override per day, position and member (user ids case-insensitive on Postgres)");
+
+			(await SeatOverrides().GetForDayAsync(DepartmentId, 500)).Select(o => o.ShiftPositionId).Should().BeEquivalentTo(new[] { 31, 32 });
+			(await SeatOverrides().GetForDayAsync(OtherDepartmentId, 500)).Should().ContainSingle();
+			var read = await SeatOverrides().GetByIdForDepartmentAsync(DepartmentId, first.ShiftSeatOverrideId);
+			read.UserId.Should().Be("member-a");
+			read.CreatedByUserId.Should().Be("admin");
+			read.CreatedOn.Should().Be(Now);
+			(await SeatOverrides().GetByIdForDepartmentAsync(OtherDepartmentId, first.ShiftSeatOverrideId)).Should().BeNull();
+
+			(await SeatOverrides().DeleteAsync(read, CancellationToken.None)).Should().BeTrue();
+			(await SeatOverrides().GetForDayAsync(DepartmentId, 500)).Select(o => o.ShiftPositionId).Should().Equal(32);
+		}
+
+		[Test]
+		public async Task Rolling_back_M0447_M0448_and_M0459_removes_the_tables_and_the_flags_dependents()
 		{
 			await using (var database = Connect(_connection))
 			{

@@ -66,6 +66,10 @@ namespace Resgrid.Web.Services.Models.v4.TimePay
 		public string ReplacesPunchId { get; set; }
 		public bool Void { get; set; }
 		public string Reason { get; set; }
+		/// <summary>The code a station kiosk screen shows (changes every 30 seconds): the member's own punch is placed at that station.</summary>
+		public string KioskCode { get; set; }
+		/// <summary>Optional with <see cref="KioskCode"/>: the kiosk the code came from (a scanned link carries it).</summary>
+		public string KioskId { get; set; }
 	}
 
 	/// <summary>Builds or locks the cards of the pay period containing PeriodDate (department local; required) on a calendar (empty: the default).</summary>

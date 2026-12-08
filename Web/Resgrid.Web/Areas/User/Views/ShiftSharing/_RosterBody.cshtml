@@ -1,0 +1,80 @@
+@using System.Globalization
+@using System.Linq
+@using Resgrid.Model.ShiftSharing
+@model SharedRosterView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftSharing.ShiftSharing> text
+@*
+    A projected roster (day roster, its PDF, a linked department's roster): per day, each shift with its groups, members (on duty, and on
+    internal views pending and off), roles and open positions. Plain markup with its own small styles so the PDF renderer needs no bundle.
+*@
+@{
+    var culture = CultureInfo.CurrentUICulture;
+    string Time(DateTime local) => local.ToString("t", culture);
+    string Range(DateTime start, DateTime end) => start.Date == end.Date ? Time(start) + " – " + Time(end) : Time(start) + " – " + end.ToString("g", culture);
+    string State(SharedRosterMemberStates state) => state switch
+    {
+        SharedRosterMemberStates.Pending => text["StatePending"].Value,
+        SharedRosterMemberStates.Off => text["StateOff"].Value,
+        _ => text["StateOnDuty"].Value
+    };
+}
+@if (!Model.Days.Any())
+{
+    <p class="text-muted roster-empty">@text["NoShifts"]</p>
+}
+@foreach (var day in Model.Days)
+{
+    <section class="roster-day">
+        <h3>@day.LocalDate.ToString("D", culture)</h3>
+        @foreach (var shift in day.Shifts)
+        {
+            <div class="roster-shift">
+                <h4>@(string.IsNullOrWhiteSpace(shift.Name) ? text["Shift"].Value : shift.Name) <small>@Range(shift.StartsLocal, shift.EndsLocal)</small></h4>
+                <table class="table table-condensed roster-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">@text["ColGroup"]</th>
+                            <th scope="col">@text["ColMember"]</th>
+                            <th scope="col">@text["ColRoles"]</th>
+                            <th scope="col">@text["ColTime"]</th>
+                            <th scope="col">@text["ColStatus"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var group in shift.Groups)
+                        {
+                            var groupName = string.IsNullOrWhiteSpace(group.Name) ? text["NoGroup"].Value : group.Name;
+                            if (group.Members.Count == 0)
+                            {
+                                <tr>
+                                    <th scope="row">@groupName</th>
+                                    <td colspan="4" class="text-muted">@string.Format(culture, text["PublicOnDutyCount"].Value, group.OnDutyCount)</td>
+                                </tr>
+                            }
+                            @for (var i = 0; i < group.Members.Count; i++)
+                            {
+                                var member = group.Members[i];
+                                <tr class="roster-state-@member.State.ToString().ToLowerInvariant()">
+                                    @if (i == 0)
+                                    {
+                                        <th scope="row" rowspan="@group.Members.Count">@groupName</th>
+                                    }
+                                    <td>@member.Name @if (member.Traded) { <span class="small text-muted">(@text["Traded"])</span> }</td>
+                                    <td>@string.Join(", ", member.Roles)</td>
+                                    <td>@(member.Partial ? Range(member.StartsLocal, member.EndsLocal) : string.Empty)</td>
+                                    <td>@State(member.State)</td>
+                                </tr>
+                            }
+                            @if (group.OpenCount > 0)
+                            {
+                                <tr class="roster-open">
+                                    <td colspan="5"><strong>@text["OpenPositions"]:</strong> @string.Join(", ", group.Needs.Where(n => n.Open > 0).Select(n => (n.RoleName ?? text["Position"].Value) + " × " + n.Open.ToString(culture)))</td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+}

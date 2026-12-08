@@ -17,11 +17,13 @@ namespace Resgrid.Services
 		private static readonly Regex RequestIdPattern = new Regex("^[A-Za-z0-9_-]{1,64}$", RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
 		/// <summary>Sources a member may name on create. Recurrence occurrences are system writes only (the sweep and a recurrence save);
-		/// InspectionViolation and Call are checked against the source (it exists in the department and the member can see it).</summary>
+		/// InspectionViolation, Call, FireWatch and Impairment are checked against the source (it exists in the department and the member can
+		/// see it; fire watches and impairments through the fire-protection read gate, 2026-12-07).</summary>
 		private static readonly HashSet<int> CreatableSources = new HashSet<int>
 		{
 			(int)DepartmentTaskSourceKinds.Manual, (int)DepartmentTaskSourceKinds.ChecklistItem, (int)DepartmentTaskSourceKinds.RecordRow,
-			(int)DepartmentTaskSourceKinds.InspectionViolation, (int)DepartmentTaskSourceKinds.Call
+			(int)DepartmentTaskSourceKinds.InspectionViolation, (int)DepartmentTaskSourceKinds.Call, (int)DepartmentTaskSourceKinds.FireWatch,
+			(int)DepartmentTaskSourceKinds.Impairment
 		};
 
 		/// <summary>The number in the department's local year: TSK-{year}-{sequence:D6} (call under the department lock).</summary>
@@ -70,10 +72,9 @@ namespace Resgrid.Services
 			var requestedRef = sourceRef;
 			var sourceLabel = Text(input.SourceLabel, 500);
 			// SM10b sources: the call or violation must exist in the department and be visible to the member; the reference, label and call id
-			// are taken from the source, never from the request.
+			// are taken from the source, never from the request. Fire watches and impairments the same, through the fire-protection read gate.
 			var callId = input.CallId;
-			if (input.SourceKind == (int)DepartmentTaskSourceKinds.Call || input.SourceKind == (int)DepartmentTaskSourceKinds.InspectionViolation
-				|| input.SourceKind == (int)DepartmentTaskSourceKinds.RecordRow || callId.HasValue)
+			if (IsLinkableSource(input.SourceKind) || callId.HasValue)
 			{
 				var linked = await ResolveSourceAsync(ctx, input.SourceKind, input.SourceKind == (int)DepartmentTaskSourceKinds.Manual ? null : sourceRef, callId);
 				if (input.SourceKind != (int)DepartmentTaskSourceKinds.Manual) { sourceRef = linked.SourceRef; sourceLabel = linked.SourceLabel; }

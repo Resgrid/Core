@@ -615,6 +615,18 @@
   <data name="ExportTemplate" xml:space="preserve"><value>Експорт звіту записів</value></data>
   <data name="ExportTemplateNone" xml:space="preserve"><value>Немає (надіслати лише сформований шаблон)</value></data>
   <data name="ExportTemplateHelp" xml:space="preserve"><value>Кроки електронної пошти прикріплюють експорт; кроки завантаження файлу надсилають його під назвою файлу замість сформованого тексту. Експорти створюються в розділі Записи &gt; Експорт звітів.</value></data>
+  <data name="PayrollExportAttachment" xml:space="preserve">
+    <value>Додати файл експорту зарплати</value>
+  </data>
+  <data name="PayrollExportAttachmentHelp" xml:space="preserve">
+    <value>Кроки електронної пошти додають файл експорту, який запустив це виконання; кроки вивантаження файлів вивантажують його під власною назвою. Файл надсилається лише тоді, коли його профіль експорту має підтвердження надсилання. Для збереження потрібен дозвіл «Експорт зарплати».</value>
+  </data>
+  <data name="PayrollAttachmentRequiresExportPayroll" xml:space="preserve">
+    <value>Надсилання файлу експорту зарплати з кроку робочого процесу потребує дозволу «Експорт зарплати».</value>
+  </data>
+  <data name="CredentialDeliversPayrollExport" xml:space="preserve">
+    <value>Крок робочого процесу надсилає файл експорту зарплати через ці облікові дані, тому їх зміна потребує дозволу «Експорт зарплати».</value>
+  </data>
   <data name="OAuth2Settings" xml:space="preserve">
     <value>Облікові дані клієнта OAuth2</value>
   </data>
@@ -1870,6 +1882,9 @@
     <value>Зарплату експортовано</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Trigger.AccrualPosted" xml:space="preserve">
+    <value>Залишок відпустки проведено</value>
+  </data>
   <data name="Trigger.TradeLedgerOverdue" xml:space="preserve">
     <value>Прострочене повернення обміну зміною</value>
     <comment>machine-translated</comment>
@@ -1924,6 +1939,30 @@
   </data>
   <data name="Trigger.RecallClosed" xml:space="preserve">
     <value>Виклик закрито</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ShiftDeleted" xml:space="preserve">
+    <value>Зміну видалено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ShiftDaysChanged" xml:space="preserve">
+    <value>Дні зміни змінено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ShiftRosterChanged" xml:space="preserve">
+    <value>Склад зміни змінено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ShiftSignupAdded" xml:space="preserve">
+    <value>Учасника додано до дня зміни</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ShiftSignupRemoved" xml:space="preserve">
+    <value>Учасника вилучено з дня зміни</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ShiftDayStarting" xml:space="preserve">
+    <value>День зміни починається</value>
     <comment>machine-translated</comment>
   </data>
 </root>

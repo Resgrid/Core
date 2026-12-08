@@ -3727,6 +3727,45 @@
     <value>Зарплату експортовано</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="AuditLogTypeWorkforcePayCodeChanged" xml:space="preserve">
+    <value>Код оплати змінено</value>
+  </data>
+  <data name="AuditLogTypeWorkforcePayPeriodChanged" xml:space="preserve">
+    <value>Розрахунковий період змінено</value>
+  </data>
+  <data name="AuditLogTypeWorkforceWorkPeriodChanged" xml:space="preserve">
+    <value>Робочий період змінено</value>
+  </data>
+  <data name="AuditLogTypeWorkforceTimecardLineEdited" xml:space="preserve">
+    <value>Рядок табеля змінено</value>
+  </data>
+  <data name="AuditLogTypeWorkforceTimecardApproved" xml:space="preserve">
+    <value>Табель затверджено</value>
+  </data>
+  <data name="AuditLogTypeWorkforceTimecardReturned" xml:space="preserve">
+    <value>Табель повернуто</value>
+  </data>
+  <data name="AuditLogTypeWorkforceTimecardLocked" xml:space="preserve">
+    <value>Табель заблоковано</value>
+  </data>
+  <data name="AuditLogTypeWorkforceTimecardReopened" xml:space="preserve">
+    <value>Табель знову відкрито</value>
+  </data>
+  <data name="AuditLogTypeWorkforceAccrualProfileChanged" xml:space="preserve">
+    <value>Правила нарахування відпустки змінено</value>
+  </data>
+  <data name="AuditLogTypeWorkforceAccrualPayoutPosted" xml:space="preserve">
+    <value>Виплату залишку відпустки проведено</value>
+  </data>
+  <data name="AuditLogTypeWorkforceOpeningBalancesImported" xml:space="preserve">
+    <value>Початкові залишки імпортовано</value>
+  </data>
+  <data name="AuditLogTypeWorkforcePayrollExportProfileChanged" xml:space="preserve">
+    <value>Профіль експорту зарплати змінено</value>
+  </data>
+  <data name="AuditLogTypeWorkforcePayrollExportDownloaded" xml:space="preserve">
+    <value>Експорт зарплати завантажено</value>
+  </data>
   <data name="AuditLogTypeShiftTradeLedgerAdjusted" xml:space="preserve">
     <value>Журнал обмінів змінами скориговано</value>
   </data>
@@ -3883,6 +3922,54 @@
   </data>
   <data name="AuditLogTypeVacancyDeliveryPolicyChanged" xml:space="preserve">
     <value>Змінено правила доставки вакансій</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeShiftCalendarFeedTokenChanged" xml:space="preserve">
+    <value>Змінено токен календарного каналу змін</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeShiftNotificationPolicyChanged" xml:space="preserve">
+    <value>Змінено політику сповіщень про зміни</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeShiftDispatchKillSwitchChanged" xml:space="preserve">
+    <value>Змінено налаштування диспетчеризації за зміною</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeShiftTemplateChanged" xml:space="preserve">
+    <value>Змінено шаблон зміни</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeShiftBulkChangeApplied" xml:space="preserve">
+    <value>Застосовано масову зміну графіка</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeRosterShareLinkCreated" xml:space="preserve">
+    <value>Створено посилання для спільного доступу до графіка</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeRosterShareLinkRevoked" xml:space="preserve">
+    <value>Відкликано посилання для спільного доступу до графіка</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeStationDisplayChanged" xml:space="preserve">
+    <value>Змінено дисплей станції</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeSeatQualificationOverridden" xml:space="preserve">
+    <value>Вимогу кваліфікації для місця перевизначено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermShiftSharingSectionHeader" xml:space="preserve">
+    <value>Зміни: поширення</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsShareShiftRostersLabel" xml:space="preserve">
+    <value>Поширювати графіки змін</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsShareShiftRostersNote" xml:space="preserve">
+    <value>Створювати й вимикати календарні стрічки підрозділу, посилання на актуальний графік та екрани станцій (імена, групи й вільні посади; ніколи контактні дані). З блокуванням групи — лише для власних груп учасника. Кожен учасник завжди може підписатися на власні зміни.</value>
     <comment>machine-translated</comment>
   </data>
 </root>

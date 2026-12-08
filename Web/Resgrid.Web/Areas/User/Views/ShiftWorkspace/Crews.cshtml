@@ -1,0 +1,87 @@
+@model Resgrid.Web.Areas.User.Models.ShiftWorkspace.ShiftWorkspaceCrewsView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftWorkspace.ShiftWorkspace> text
+@*
+    Static shifts (Workshifts) and who crews their units (SF-26): the list here, the crews by day in rg-shift-crews (v4 ShiftBoard static
+    crews, shown when the department's roster policy counts static crews as on duty).
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["Ws.Crews.Title"];
+    ViewData["WorkspaceTitle"] = text["Ws.Crews.Title"].Value;
+    ViewData["WorkspaceSubtitle"] = text["Ws.Crews.Subtitle"].Value;
+    ViewData["WorkspaceTab"] = Resgrid.Web.ViewComponents.ShiftWorkspaceTabKeys.Crews;
+    Func<dynamic, Microsoft.AspNetCore.Html.IHtmlContent> headerActions = @<text>
+        <a id="shiftCrewsNew" class="btn btn-primary" asp-controller="Workshifts" asp-action="New" asp-route-area="User">@text["Ws.Action.NewStaticShift"]</a>
+    </text>;
+    ViewData["HeaderActions"] = Model.CanCreate ? headerActions : null;
+}
+
+@await Html.PartialAsync("~/Areas/User/Views/ShiftWorkspace/_Shell.cshtml")
+
+<div class="wrapper wrapper-content rgw-page" id="shift-workspace-crews">
+    <div class="ibox">
+        <div class="ibox-title"><h5 id="shiftCrewsListTitle">@text["Ws.Crews.ListTitle"]</h5></div>
+        <div class="ibox-content">
+            @if (Model.Workshifts.Count == 0)
+            {
+                <p class="text-muted" id="shiftCrewsNone">@text["Ws.Crews.None"]</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-striped" aria-labelledby="shiftCrewsListTitle">
+                        <thead>
+                            <tr>
+                                <th scope="col">@text["Ws.Crews.Name"]</th>
+                                <th scope="col">@text["Ws.Crews.Times"]</th>
+                                <th scope="col">@text["Ws.Crews.Units"]</th>
+                                @if (Model.CanEdit || Model.CanDelete)
+                                {
+                                    <th scope="col"><span class="sr-only">@text["Ws.Shifts.Actions"]</span></th>
+                                }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var row in Model.Workshifts)
+                            {
+                                <tr>
+                                    <td>
+                                        @if (!string.IsNullOrWhiteSpace(row.Color))
+                                        {
+                                            <span class="rgw-shift-swatch" style="background-color:@row.Color" aria-hidden="true"></span>
+                                        }
+                                        @row.Name
+                                    </td>
+                                    <td>@row.Times</td>
+                                    <td>@row.Units</td>
+                                    @if (Model.CanEdit || Model.CanDelete)
+                                    {
+                                        <td class="text-right rgw-row-actions">
+                                            @if (Model.CanEdit)
+                                            {
+                                                <a class="btn btn-xs btn-default" asp-controller="Workshifts" asp-action="Edit" asp-route-area="User" asp-route-shiftId="@row.WorkshiftId"
+                                                   aria-label="@($"{text["Ws.Crews.Edit"].Value}: {row.Name}")">@text["Ws.Crews.Edit"]</a>
+                                            }
+                                            @if (Model.CanDelete)
+                                            {
+                                                <a class="btn btn-xs btn-default" asp-controller="Workshifts" asp-action="DeleteShift" asp-route-area="User" asp-route-shiftId="@row.WorkshiftId"
+                                                   aria-label="@($"{text["Ws.Crews.Delete"].Value}: {row.Name}")">@text["Ws.Crews.Delete"]</a>
+                                            }
+                                        </td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="ibox">
+        <div class="ibox-title"><h5>@text["Ws.Crews.CrewsTitle"]</h5></div>
+        <div class="ibox-content">
+            <rg-shift-crews strings="@System.Text.Json.JsonSerializer.Serialize(Model.Strings)" date="@Model.Date" departmentid="@Model.DepartmentId"
+                            culture="@Model.Culture" canedit="@(Model.CanEdit ? "true" : "false")" editurl="@Model.EditUrl" dayurl="@Model.DayUrl"><p class="text-muted"><i class="fa fa-spinner fa-spin" aria-hidden="true"></i> @Model.LoadingText</p></rg-shift-crews>
+        </div>
+    </div>
+</div>

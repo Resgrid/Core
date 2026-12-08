@@ -81,6 +81,8 @@ namespace Resgrid.Web.Areas.User.Models.FireProtection
 		public FireWatchStartInput Input { get; set; }
 		public List<FireWatchType> Types { get; set; } = new List<FireWatchType>();
 		public List<SelectListItem> Members { get; set; } = new List<SelectListItem>();
+		/// <summary>Shifts SM3: crew labels for "watchers from a crew"; empty (no picker) while Shifts.Rotations is off.</summary>
+		public List<string> Crews { get; set; } = new List<string>();
 		public List<ReadinessLabel> CheckpointLabels { get; set; } = new List<ReadinessLabel>();
 		public string Context { get; set; }
 		public string Error { get; set; }

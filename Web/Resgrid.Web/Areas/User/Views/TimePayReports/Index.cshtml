@@ -1,0 +1,34 @@
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.TimePay.TimePayReports> R
+@*
+    Labor reports (Workforce Pro SM7, shifts plan SM7 "Reports"): labor hours by member and pay period, and the working time average (EU WTD /
+    UK WTR). Hours only; pay setup managers and approvers (their approval scope).
+*@
+@await Html.PartialAsync("~/Areas/User/Views/TimePay/_Shell.cshtml")
+
+<div class="wrapper wrapper-content rgw-page">
+    <p class="text-muted" id="labor-reports-help">@R["LaborReportsHelp"]</p>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="ibox" id="labor-reports-hours">
+                <div class="ibox-title"><h5><i class="fa fa-clock-o" aria-hidden="true"></i> @R["LaborHours"]</h5></div>
+                <div class="ibox-content">
+                    <p>@R["LaborHoursHelp"]</p>
+                    <a asp-action="LaborHoursParams" class="btn btn-primary btn-sm">@R["OpenReport"]</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="ibox" id="labor-reports-working-time">
+                <div class="ibox-title"><h5><i class="fa fa-balance-scale" aria-hidden="true"></i> @R["WorkingTime"]</h5></div>
+                <div class="ibox-content">
+                    <p>@R["WorkingTimeHelp"]</p>
+                    <a asp-action="WorkingTimeParams" class="btn btn-primary btn-sm">@R["OpenReport"]</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <p class="text-muted small" id="labor-reports-schedule-hint">
+        <i class="fa fa-envelope-o" aria-hidden="true"></i>
+        <a asp-controller="Profile" asp-action="Reporting" asp-route-area="User">@R["ScheduleHint"]</a>
+    </p>
+</div>

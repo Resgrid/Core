@@ -1,0 +1,219 @@
+@model Resgrid.Web.Areas.User.Models.ShiftWorkspace.ShiftWorkspaceTemplatesView
+@using Resgrid.Model.ShiftWorkspace
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftWorkspace.ShiftWorkspace> text
+@*
+    Roster templates (shifts plan SM2): saved day rosters and shift definitions (agent B's IShiftRosterChangesService). A day roster applies
+    to a range of days after a preview; a shift definition becomes a new shift that opens in the editor. Saving happens from a day page or
+    the shift editor, and from the form here.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["Ws.Templates.Title"];
+    ViewData["WorkspaceTitle"] = text["Ws.Templates.Title"].Value;
+    ViewData["WorkspaceSubtitle"] = text["Ws.Templates.Subtitle"].Value;
+    ViewData["WorkspaceTab"] = Resgrid.Web.ViewComponents.ShiftWorkspaceTabKeys.Templates;
+    var apply = Model.Apply;
+}
+
+@await Html.PartialAsync("~/Areas/User/Views/ShiftWorkspace/_Shell.cshtml")
+
+<div class="wrapper wrapper-content rgw-page" id="shift-workspace-templates">
+    @if (!string.IsNullOrEmpty(Model.Message))
+    {
+        <div class="alert alert-success" role="status" id="shiftTemplatesMessage">@Model.Message</div>
+    }
+    @if (!string.IsNullOrEmpty(Model.Error))
+    {
+        <div class="alert alert-danger" role="alert" id="shiftTemplatesError">@Model.Error</div>
+    }
+
+    @if (apply != null && Model.ApplyTemplate != null)
+    {
+        <div class="ibox" id="shiftTemplateApply">
+            <div class="ibox-title"><h5 id="shiftTemplateApplyTitle">@text["Ws.Templates.ApplyTitle"]: @Model.ApplyTemplate.Name</h5></div>
+            <div class="ibox-content">
+                <form method="post" asp-controller="ShiftWorkspace" asp-action="ApplyTemplate" asp-route-area="User" class="form-horizontal" aria-labelledby="shiftTemplateApplyTitle">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="ShiftTemplateId" value="@apply.ShiftTemplateId" />
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" for="applyShiftId">@text["Ws.Templates.ApplyShift"]</label>
+                        <div class="col-sm-6">
+                            <select class="form-control" id="applyShiftId" name="ShiftId" required>
+                                @foreach (var shift in Model.Shifts)
+                                {
+                                    <option value="@shift.Id" selected="@(shift.Id == apply.ShiftId)">@shift.Name</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" for="applyStart">@text["Ws.Templates.Start"]</label>
+                        <div class="col-sm-3"><input type="date" class="form-control" id="applyStart" name="Start" value="@apply.Start" required /></div>
+                        <label class="col-sm-2 control-label" for="applyDays">@text["Ws.Templates.Days"]</label>
+                        <div class="col-sm-2"><input type="number" class="form-control" id="applyDays" name="Days" value="@apply.Days" min="1" max="@Resgrid.Web.Areas.User.Controllers.ShiftWorkspaceController.MaxTemplateDays" required /></div>
+                    </div>
+                    <fieldset class="form-group">
+                        <legend class="col-sm-3 control-label rgw-legend">@text["Ws.Templates.Scope"]</legend>
+                        <div class="col-sm-9">
+                            <div class="radio"><label><input type="radio" name="Scope" value="@((int)RosterChangeScopes.DayOnly)" checked="@(apply.Scope == (int)RosterChangeScopes.DayOnly)" /> @text["Ws.Templates.ScopeDay"]</label></div>
+                            <div class="radio"><label><input type="radio" name="Scope" value="@((int)RosterChangeScopes.FromThisDayOn)" checked="@(apply.Scope == (int)RosterChangeScopes.FromThisDayOn)" /> @text["Ws.Templates.ScopeFrom"]</label></div>
+                        </div>
+                    </fieldset>
+                    <fieldset class="form-group">
+                        <legend class="col-sm-3 control-label rgw-legend">@text["Ws.Templates.Mode"]</legend>
+                        <div class="col-sm-9">
+                            <div class="radio"><label><input type="radio" name="Mode" value="@((int)RosterApplyModes.Merge)" checked="@(apply.Mode == (int)RosterApplyModes.Merge)" /> @text["Ws.Templates.ModeMerge"]</label></div>
+                            <div class="radio"><label><input type="radio" name="Mode" value="@((int)RosterApplyModes.Replace)" checked="@(apply.Mode == (int)RosterApplyModes.Replace)" /> @text["Ws.Templates.ModeReplace"]</label></div>
+                        </div>
+                    </fieldset>
+                    @if (Model.RequiresReason || !string.IsNullOrEmpty(apply.LaborRuleReason))
+                    {
+                        @if (Model.RequiresReason)
+                        {
+                            <div class="alert alert-warning" role="status">@text["Ws.Templates.ReasonRequired"]</div>
+                        }
+                        <div class="form-group">
+                            <label class="col-sm-3 control-label" for="applyReason">@text["Ws.Templates.Reason"]</label>
+                            <div class="col-sm-9"><textarea class="form-control" id="applyReason" name="LaborRuleReason" rows="2" maxlength="500">@apply.LaborRuleReason</textarea></div>
+                        </div>
+                    }
+                    <div class="form-group">
+                        <div class="col-sm-9 col-sm-offset-3 rgw-form-actions">
+                            <button type="submit" name="confirm" value="false" class="btn btn-default">@text["Ws.Templates.Preview"]</button>
+                            @if (Model.Preview != null && Model.Preview.Count > 0 && string.IsNullOrEmpty(Model.Error))
+                            {
+                                <button type="submit" name="confirm" value="true" class="btn btn-primary" id="shiftTemplateApplyNow">@text["Ws.Templates.ApplyNow"]</button>
+                            }
+                            <a class="btn btn-default" asp-controller="ShiftWorkspace" asp-action="Templates" asp-route-area="User">@text["Ws.Templates.Cancel"]</a>
+                        </div>
+                    </div>
+                </form>
+
+                @if (Model.Preview != null)
+                {
+                    <h3 id="shiftTemplatePreviewTitle">@text["Ws.Templates.PreviewTitle"]</h3>
+                    @if (Model.Preview.Count == 0)
+                    {
+                        <p class="text-muted">@text["Ws.Templates.NoChanges"]</p>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-striped table-condensed" aria-labelledby="shiftTemplatePreviewTitle">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">@text["Ws.Templates.Date"]</th>
+                                        <th scope="col">@text["Ws.Templates.Member"]</th>
+                                        <th scope="col">@text["Ws.Templates.Change"]</th>
+                                        <th scope="col">@text["Ws.Templates.State"]</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var row in Model.Preview)
+                                    {
+                                        <tr>
+                                            <td>@row.Date</td>
+                                            <td>@row.Member</td>
+                                            <td>@row.Change</td>
+                                            <td>@row.State @if (!string.IsNullOrEmpty(row.Reason)) { <span class="text-muted">(@row.Reason)</span> }</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    }
+
+    <div class="ibox">
+        <div class="ibox-title"><h5 id="shiftTemplatesListTitle">@text["Ws.Templates.Title"]</h5></div>
+        <div class="ibox-content">
+            @if (Model.Templates.Count == 0)
+            {
+                <p class="text-muted" id="shiftTemplatesEmpty">@text["Ws.Templates.Empty"]</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-striped" aria-labelledby="shiftTemplatesListTitle">
+                        <thead>
+                            <tr>
+                                <th scope="col">@text["Ws.Templates.Name"]</th>
+                                <th scope="col">@text["Ws.Templates.Kind"]</th>
+                                <th scope="col">@text["Ws.Templates.Shift"]</th>
+                                <th scope="col">@text["Ws.Templates.Entries"]</th>
+                                <th scope="col">@text["Ws.Templates.Updated"]</th>
+                                <th scope="col"><span class="sr-only">@text["Ws.Shifts.Actions"]</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var row in Model.Templates)
+                            {
+                                <tr>
+                                    <td>@row.Name @if (!string.IsNullOrEmpty(row.GroupName)) { <span class="text-muted">(@row.GroupName)</span> }</td>
+                                    <td>@row.KindText</td>
+                                    <td>@row.ShiftName</td>
+                                    <td>@row.EntryCount</td>
+                                    <td>@row.Updated</td>
+                                    <td class="text-right rgw-row-actions">
+                                        @if (row.Kind == (int)ShiftTemplateKinds.DayRoster)
+                                        {
+                                            <a class="btn btn-xs btn-default" asp-controller="ShiftWorkspace" asp-action="ApplyTemplate" asp-route-area="User" asp-route-id="@row.ShiftTemplateId"
+                                               aria-label="@($"{text["Ws.Templates.Apply"].Value}: {row.Name}")">@text["Ws.Templates.Apply"]</a>
+                                        }
+                                        else if (Model.CanCreateShift)
+                                        {
+                                            <form method="post" asp-controller="ShiftWorkspace" asp-action="CreateShiftFromTemplate" asp-route-area="User" class="form-inline rgw-inline-form">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@row.ShiftTemplateId" />
+                                                <label class="sr-only" for="newShiftName-@row.ShiftTemplateId">@text["Ws.Templates.NewShiftName"]</label>
+                                                <input type="text" class="form-control input-sm" id="newShiftName-@row.ShiftTemplateId" name="name" maxlength="100" required value="@row.Name" />
+                                                <button type="submit" class="btn btn-xs btn-default">@text["Ws.Templates.CreateShift"]</button>
+                                            </form>
+                                        }
+                                        @if (row.CanManage)
+                                        {
+                                            <form method="post" asp-controller="ShiftWorkspace" asp-action="DeleteTemplate" asp-route-area="User" class="rgw-inline-form">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@row.ShiftTemplateId" />
+                                                <button type="submit" class="btn btn-xs btn-danger" data-confirm="@text["Ws.Templates.DeleteConfirm"]"
+                                                        aria-label="@($"{text["Ws.Templates.Delete"].Value}: {row.Name}")">@text["Ws.Templates.Delete"]</button>
+                                            </form>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    @if (Model.CanSave && Model.Shifts.Count > 0)
+    {
+        <div class="ibox">
+            <div class="ibox-title"><h5 id="shiftTemplatesSaveTitle">@text["Ws.Templates.SaveShiftTitle"]</h5></div>
+            <div class="ibox-content">
+                <form method="post" asp-controller="ShiftWorkspace" asp-action="SaveShiftTemplate" asp-route-area="User" class="form-inline" aria-labelledby="shiftTemplatesSaveTitle">
+                    @Html.AntiForgeryToken()
+                    <div class="form-group">
+                        <label for="saveTemplateShift">@text["Ws.Templates.Shift"]</label>
+                        <select class="form-control" id="saveTemplateShift" name="shiftId" required>
+                            @foreach (var shift in Model.Shifts)
+                            {
+                                <option value="@shift.Id">@shift.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="saveTemplateName">@text["Ws.Templates.Name"]</label>
+                        <input type="text" class="form-control" id="saveTemplateName" name="name" maxlength="200" required />
+                    </div>
+                    <button type="submit" class="btn btn-default">@text["Ws.Templates.SaveButton"]</button>
+                </form>
+            </div>
+        </div>
+    }
+</div>

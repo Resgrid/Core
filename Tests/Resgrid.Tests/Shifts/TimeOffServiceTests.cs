@@ -1058,6 +1058,75 @@ namespace Resgrid.Tests.Shifts
 			_slots.Verify(s => s.ReleaseShiftDaysAsync(Dept, RequestId, It.Is<IReadOnlyCollection<int>>(ids => ids.Count == 1 && ids.Contains(77)), It.IsAny<CancellationToken>()), Times.Once);
 		}
 
+		// SM3 relief (Kelly) days as time off: a system grant the relief ledger owns.
+		[Test]
+		public async Task A_relief_grant_is_an_approved_relief_request_that_owns_the_leave_period_with_no_slots_or_notice()
+		{
+			var starts = Today.AddDays(3).AddHours(12);
+			var leave = await _service.GrantReliefAsync(Dept, Member, 2, starts, starts.AddHours(24), "rotation-admin");
+
+			leave.Should().NotBeNull();
+			_requests.Verify(r => r.InsertAsync(It.Is<TimeOffRequest>(x => x.Source == (int)TimeOffRequestSources.Relief && x.State == (int)TimeOffRequestStates.Approved
+				&& x.TimeOffTypeId == 2 && x.UserId == Member && x.Hours == 24m && x.IsRelief), It.IsAny<CancellationToken>(), It.IsAny<bool>()), Times.Once);
+			VerifyLeaveWritten(pausesTraining: true);
+			_decisions.Verify(d => d.InsertAsync(It.Is<TimeOffDecision>(x => x.Outcome == (int)TimeOffDecisionOutcomes.GrantedByRelief), It.IsAny<CancellationToken>(), It.IsAny<bool>()), Times.Once);
+			_slots.Verify(s => s.TryClaimAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<DateTime>(), It.IsAny<int>(), It.IsAny<DateTime>(), It.IsAny<CancellationToken>()), Times.Never);
+			_events.Verify(e => e.SendMessage(It.IsAny<AuditEvent>()), Times.Never, "the rotation's own audit covers the grant");
+		}
+
+		[Test]
+		public async Task A_relief_grant_for_a_member_who_is_not_current_rolls_back_and_one_is_refused_when_time_off_is_off_or_the_type_is_archived()
+		{
+			var starts = Today.AddDays(3).AddHours(12);
+			_leave.Setup(l => l.SyncTimeOffAsync(Dept, RequestId, Member, It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<bool>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync((MemberLeavePeriod)null);
+			(await _service.GrantReliefAsync(Dept, Member, 2, starts, starts.AddHours(24), "rotation-admin")).Should().BeNull();
+			_requests.Verify(r => r.DeleteAsync(It.Is<TimeOffRequest>(x => x.TimeOffRequestId == RequestId), It.IsAny<CancellationToken>()), Times.Once);
+			_decisions.Verify(d => d.InsertAsync(It.IsAny<TimeOffDecision>(), It.IsAny<CancellationToken>(), It.IsAny<bool>()), Times.Never);
+
+			_requests.Invocations.Clear();
+			_types.Setup(t => t.GetForDepartmentAsync(Dept)).ReturnsAsync(new List<TimeOffType>
+			{
+				new TimeOffType { TimeOffTypeId = 2, DepartmentId = Dept, Name = "Kelly", IsArchived = true }
+			});
+			(await _service.GrantReliefAsync(Dept, Member, 2, starts, starts.AddHours(24), "rotation-admin")).Should().BeNull();
+			(await _service.GrantReliefAsync(Dept, Member, 99, starts, starts.AddHours(24), "rotation-admin")).Should().BeNull();
+			_flags.Setup(f => f.IsEnabledAsync(FeatureFlagKeys.ShiftsTimeOff, Dept, It.IsAny<bool>(), It.IsAny<IDictionary<string, string>>())).ReturnsAsync(false);
+			(await _service.GrantReliefAsync(Dept, Member, 1, starts, starts.AddHours(24), "rotation-admin")).Should().BeNull();
+			_requests.Verify(r => r.InsertAsync(It.IsAny<TimeOffRequest>(), It.IsAny<CancellationToken>(), It.IsAny<bool>()), Times.Never);
+		}
+
+		[Test]
+		public async Task Revoking_a_relief_grant_cancels_it_and_removes_the_leave_but_never_touches_a_member_request()
+		{
+			var request = Stored(state: (int)TimeOffRequestStates.Approved);
+			request.Source = (int)TimeOffRequestSources.Relief;
+
+			(await _service.RevokeReliefAsync(Dept, RequestId, "rotation-admin")).Should().BeTrue();
+			_requests.Verify(r => r.TryMoveStateAsync(Dept, RequestId, (int)TimeOffRequestStates.Approved, (int)TimeOffRequestStates.Cancelled, "rotation-admin", It.IsAny<DateTime>(),
+				It.IsAny<CancellationToken>()), Times.Once);
+			_leave.Verify(l => l.RemoveTimeOffAsync(Dept, RequestId, "rotation-admin", It.IsAny<CancellationToken>()), Times.Once);
+
+			_leave.Invocations.Clear();
+			request.Source = (int)TimeOffRequestSources.Member;
+			(await _service.RevokeReliefAsync(Dept, RequestId, "rotation-admin")).Should().BeFalse();
+			_leave.Verify(l => l.RemoveTimeOffAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+		}
+
+		[Test]
+		public async Task Time_off_actions_refuse_a_relief_request_which_changes_only_through_the_rotation()
+		{
+			var request = Stored(state: (int)TimeOffRequestStates.Approved, startsInDays: -1);
+			request.Source = (int)TimeOffRequestSources.Relief;
+
+			(await _service.CancelAsync(Dept, RequestId, Member, null)).Refusal.Should().Be(TimeOffRefusals.NotAllowed);
+			(await _service.CancelAsync(Dept, RequestId, Holder, null)).Refusal.Should().Be(TimeOffRefusals.NotAllowed);
+			(await _service.EndEarlyAsync(Dept, RequestId, Member)).Refusal.Should().Be(TimeOffRefusals.NotAllowed);
+			(await _service.AttachFileAsync(Dept, RequestId, Member, "note.pdf", "application/pdf", new byte[] { 1 })).Success.Should().BeFalse();
+			_leave.Verify(l => l.RemoveTimeOffAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+			_requests.Verify(r => r.TryMoveStateAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<DateTime>(), It.IsAny<CancellationToken>()), Times.Never);
+		}
+
 		private static ApprovalRequest Approval(ApprovalRequestStatuses status) => new ApprovalRequest
 		{
 			ApprovalRequestId = 900, DepartmentId = Dept, SubjectKind = (int)SignatureSubjectKinds.TimeOffRequestApproval, SubjectId = RequestId.ToString(),

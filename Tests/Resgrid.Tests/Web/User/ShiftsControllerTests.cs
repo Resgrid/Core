@@ -752,6 +752,48 @@ namespace Resgrid.Tests.Web.User
 		}
 
 		[Test]
+		public async Task EditShiftDetails_saving_with_nothing_changed_tells_nobody_and_a_rename_does()
+		{
+			// Shifts SM1 (SF-19): members hear about a change only when something changed.
+			var shift = SetupShift(5, DepartmentId, 10);
+			shift.AssignmentType = (int)ShiftAssignmentTypes.Signup;
+			var published = new List<ShiftUpdatedEvent>();
+			_events.Setup(x => x.SendMessage(It.IsAny<ShiftUpdatedEvent>())).Callback<ShiftUpdatedEvent>(e => published.Add(e));
+			_events.Setup(x => x.SendMessage(It.IsAny<AuditEvent>()));
+
+			var model = new EditShiftView { Shift = new Shift { ShiftId = 5, Name = "A Shift", StartTime = "19:00", EndTime = "07:00" } };
+			(await _controller.EditShiftDetails(model, Form(new Dictionary<string, StringValues>()), CancellationToken.None)).Should().BeOfType<RedirectToActionResult>();
+
+			published.Should().BeEmpty();
+			_shifts.Verify(x => x.ChangeShiftTimesAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
+
+			model = new EditShiftView { Shift = new Shift { ShiftId = 5, Name = "Renamed", StartTime = "19:00", EndTime = "07:00" } };
+			(await _controller.EditShiftDetails(model, Form(new Dictionary<string, StringValues>()), CancellationToken.None)).Should().BeOfType<RedirectToActionResult>();
+
+			published.Should().ContainSingle().Which.Item.Name.Should().Be("Renamed");
+		}
+
+		[Test]
+		public async Task EditShiftDays_saving_the_same_dates_tells_nobody_and_an_added_date_does()
+		{
+			var upcoming = DateTime.UtcNow.Date.AddDays(10);
+			var shift = SetupShift(5, DepartmentId, 10);
+			shift.Days = new List<ShiftDay> { new ShiftDay { ShiftDayId = 71, ShiftId = 5, Day = upcoming } };
+			_departments.Setup(x => x.GetDepartmentByIdAsync(DepartmentId, It.IsAny<bool>())).ReturnsAsync(new Department { DepartmentId = DepartmentId, TimeZone = "UTC" });
+			var published = new List<ShiftDaysAddedEvent>();
+			_events.Setup(x => x.SendMessage(It.IsAny<ShiftDaysAddedEvent>())).Callback<ShiftDaysAddedEvent>(e => published.Add(e));
+			string Kendo(DateTime d) => $"{d.Month}/{d.Day}/{d.Year}";
+
+			var same = new EditShiftView { Shift = new Shift { ShiftId = 5 }, Dates = Kendo(upcoming), LoadedDates = Kendo(upcoming) };
+			(await _controller.EditShiftDays(same, CancellationToken.None)).Should().BeOfType<RedirectToActionResult>();
+			published.Should().BeEmpty();
+
+			var added = new EditShiftView { Shift = new Shift { ShiftId = 5 }, Dates = Kendo(upcoming) + "," + Kendo(upcoming.AddDays(1)), LoadedDates = Kendo(upcoming) };
+			(await _controller.EditShiftDays(added, CancellationToken.None)).Should().BeOfType<RedirectToActionResult>();
+			published.Should().ContainSingle();
+		}
+
+		[Test]
 		public void A_posted_length_too_large_for_minutes_is_refused_as_out_of_range_not_an_overflow()
 		{
 			var method = typeof(ShiftsController).GetMethod("LengthMinutes", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);

@@ -23,26 +23,19 @@
 	<link rel="stylesheet" href="~/css/dispatcher-desk.css" asp-append-version="true" />
 }
 
-<div class="row wrapper border-bottom white-bg page-heading">
-	<div class="col-sm-6">
-		<h2>@desk["BreaksTitle"]</h2>
-		<ol class="breadcrumb">
-			<li><a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a></li>
-			<li><a asp-controller="Shifts" asp-action="Index" asp-route-area="User">@shiftsLocalizer["ShiftsHeader"]</a></li>
-			<li><a asp-controller="DispatcherDesk" asp-action="Index" asp-route-area="User">@desk["DeskBoardTitle"]</a></li>
-			<li class="active"><strong>@desk["BreaksTitle"]</strong></li>
-		</ol>
-	</div>
-	<div class="col-sm-6">
-		<div class="btn-group top-page-buttons" style="float:right;padding-right:15px;">
-			<a class="btn btn-primary top-button" asp-controller="DispatcherDesk" asp-action="Index" asp-route-area="User">@desk["DeskBoardTitle"]</a>
-			@if (Model.ShiftDayId.HasValue)
-			{
-				<a class="btn btn-white top-button" asp-controller="Shifts" asp-action="ViewShift" asp-route-area="User" asp-route-shiftDayId="@Model.ShiftDayId">@shiftsLocalizer["ViewShiftHeader"]</a>
-			}
-		</div>
-	</div>
-</div>
+@{
+	// The Shifts workspace shell (SM2 §5.2): heading, breadcrumb Home > Shifts > page, header actions and the workspace strip.
+	ViewData["WorkspaceTitle"] = desk["BreaksTitle"].Value;
+	ViewData["WorkspaceTab"] = Resgrid.Web.ViewComponents.ShiftWorkspaceTabKeys.DispatcherDesk;
+	Func<dynamic, Microsoft.AspNetCore.Html.IHtmlContent> headerActions = @<text>
+		@if (Model.ShiftDayId.HasValue)
+		{
+			<a class="btn btn-default" asp-controller="ShiftWorkspace" asp-action="Day" asp-route-area="User" asp-route-shiftDayId="@Model.ShiftDayId">@shiftsLocalizer["ViewShiftHeader"]</a>
+		}
+	</text>;
+	ViewData["HeaderActions"] = headerActions;
+}
+@await Html.PartialAsync("~/Areas/User/Views/ShiftWorkspace/_Shell.cshtml")
 
 <div class="wrapper wrapper-content" id="dispatcherBreaks">
 	<div id="breaksAlert" class="alert" style="display:none;" role="alert"></div>

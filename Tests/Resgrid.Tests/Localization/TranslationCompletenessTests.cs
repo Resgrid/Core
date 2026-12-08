@@ -143,6 +143,17 @@ namespace Resgrid.Tests.Localization
 			// Shifts SM5 callbacks (2026-12-07): vacancies, the callback preview and start, the offer log and its chain check, fill by hand, my offers,
 			// the delivery settings, metrics, the refusals and the admin notices.
 			"Areas/User/ShiftCallbacks/ShiftCallbacks",
+			// Shifts SM1 notices (2026-12-07): the department notification settings (setting 158) and My shift notifications.
+			"Areas/User/ShiftNotifications/ShiftNotifications",
+			// Shifts SM1/SM2 sharing (2026-12-07): the shift calendar feeds, live roster links, station displays, the day roster printout, the
+			// Department Links roster share and the anonymous roster and display pages.
+			"Areas/User/ShiftSharing/ShiftSharing",
+			// Shifts SM2 workspace (2026-12-07): the workspace tabs, settings hub, board, day view, shift editor, static crews and templates (W1),
+			// and the calendar, sign-up board, My schedule and approvals (W2).
+			"Areas/User/ShiftWorkspace/ShiftWorkspace",
+			// Workforce Pro SM7 labor reports (2026-12-07): labor hours by member and pay period, the working time average (EU WTD / UK WTR),
+			// its method and notice, and the scheduled report names.
+			"Areas/User/TimePay/TimePayReports",
 		};
 
 		private static string LocalizationRoot()
@@ -219,6 +230,8 @@ namespace Resgrid.Tests.Localization
 			// Shifts SM4 time off (2026-12-06): date and time ranges, "name: count" and the rostered day line are format only.
 			"ShiftTimeOff|DateRange", "ShiftTimeOff|TimeRange", "ShiftTimeOff|PartialDates", "ShiftTimeOff|PlacesLeftValue",
 			"ShiftTimeOff|RosteredDayFormat",
+			// Shifts SM2 workspace (2026-12-07): screen-reader announcements and need / certification lines are format only.
+			"ShiftWorkspace|Board.AnnounceCell", "ShiftWorkspace|Board.AnnounceMember", "ShiftWorkspace|Board.NeedLine", "ShiftWorkspace|Day.CertLine",
 		};
 
 		private static readonly HashSet<string> KnownIdentical = new HashSet<string>(StringComparer.Ordinal)
@@ -665,6 +678,18 @@ namespace Resgrid.Tests.Localization
 			"ShiftAvailability|fr|HoursFormat", "ShiftAvailability|es|No", "ShiftAvailability|it|No",
 			// Shifts SM5 callbacks (2026-12-07), checked side by side: "Status" is the same column word in German, Polish and Swedish.
 			"ShiftCallbacks|de|Col.Status", "ShiftCallbacks|pl|Col.Status", "ShiftCallbacks|sv|Col.Status",
+			// Shifts SM2 workspace (2026-12-07), checked side by side: the same word in these languages (Status, Name, Code, Minimum, Date,
+			// Type, Mode, Actions, Rotations, Notifications, Certification; Spanish Color).
+			"ShiftWorkspace|de|Board.ColStatus", "ShiftWorkspace|pl|Board.ColStatus", "ShiftWorkspace|sv|Board.ColStatus",
+			"ShiftWorkspace|fr|Board.CertWarning", "ShiftWorkspace|fr|Board.ColDate", "ShiftWorkspace|fr|Board.Date",
+			"ShiftWorkspace|de|Editor.Code", "ShiftWorkspace|fr|Editor.Code", "ShiftWorkspace|es|Editor.Color", "ShiftWorkspace|de|Editor.Name",
+			"ShiftWorkspace|de|Editor.SeatMinimum", "ShiftWorkspace|fr|Editor.SeatMinimum", "ShiftWorkspace|pl|Editor.SeatMinimum",
+			"ShiftWorkspace|sv|Editor.SeatMinimum", "ShiftWorkspace|fr|Editor.Type", "ShiftWorkspace|de|Ws.Crews.Name", "ShiftWorkspace|fr|Ws.Shifts.Actions",
+			"ShiftWorkspace|fr|Ws.Tab.Notifications", "ShiftWorkspace|fr|Ws.Tab.Rotations", "ShiftWorkspace|fr|Ws.Templates.Mode", "ShiftWorkspace|de|Ws.Templates.Name",
+			// Workforce Pro SM7 labor reports (2026-12-07), checked side by side: "No" (not opted out) is the same word in Spanish and Italian.
+			"TimePayReports|es|OptOutNone", "TimePayReports|it|OptOutNone",
+			// Workforce Pro SM7 time clock geofence (2026-12-07), checked side by side: "Station" is the same word in Swedish.
+			"TimePay|sv|Station",
 		};
 
 		[Test]

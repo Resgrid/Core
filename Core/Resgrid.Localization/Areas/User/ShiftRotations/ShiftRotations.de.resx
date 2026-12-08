@@ -679,7 +679,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="WindowHelp" xml:space="preserve">
-    <value>Leer lassen für den ganzen Tag. Zeiten gelten über Mitternacht hinaus (19:00 bis 07:00).</value>
+    <value>Für den ganzen Tag leer lassen. Die Stunden zählen ab Schichtbeginn (00:00 ist der Beginn), also ist 12:00 bis 00:00 die zweite Hälfte einer 24-Stunden-Schicht.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="SavePosition" xml:space="preserve">
@@ -806,6 +806,110 @@
     <value>Ferngehalten (nicht qualifiziert): {0}</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="ReliefTimeOffLabel" xml:space="preserve">
+    <value>Als Abwesenheit gewähren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefTimeOffNone" xml:space="preserve">
+    <value>Nein (einfache Entlastungsabwesenheit)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefTimeOffHelp" xml:space="preserve">
+    <value>Mit einer Art wird jeder Entlastungstag ein genehmigter Abwesenheitsantrag dieser Art und zählt so für Abwesenheitsübersicht, Zeitkarten und Abwesenheitsberichte. Er ändert sich nur hier: Eine andere Art gewährt die künftigen Entlastungstage der Regel neu.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefTimeOffType" xml:space="preserve">
+    <value>Abwesenheit: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefDayAsTimeOff" xml:space="preserve">
+    <value>Abwesenheit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeatOverridden" xml:space="preserve">
+    <value>Das Mitglied ist für diesen Tag trotz der Qualifikationssperre eingeteilt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeatOverrideRemoved" xml:space="preserve">
+    <value>Übersteuerung entfernt. Die Qualifikationssperre des Platzes gilt wieder.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OverriddenBadge" xml:space="preserve">
+    <value>Übersteuert</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemoveOverride" xml:space="preserve">
+    <value>Übersteuerung entfernen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeatAnyway" xml:space="preserve">
+    <value>Trotzdem einteilen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeatAnywayFor" xml:space="preserve">
+    <value>{0} trotzdem einteilen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmSeatAnyway" xml:space="preserve">
+    <value>Dieses Mitglied für diesen Tag einteilen, obwohl seine Qualifikation nicht aktuell ist? Die Übersteuerung wird im Prüfprotokoll erfasst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionsHeader" xml:space="preserve">
+    <value>Vorschläge</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionsHelp" xml:space="preserve">
+    <value>Wer diesen Platz besetzen könnte. Nichts wird zugewiesen, bis Sie den Dienstplan ändern.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionMoveUp" xml:space="preserve">
+    <value>{0} von {1} hochziehen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionBackfill" xml:space="preserve">
+    <value>dann übernimmt {0} diesen Platz</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionOnDuty" xml:space="preserve">
+    <value>im Dienst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionCallIn" xml:space="preserve">
+    <value>Einberufung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionNoBackfill" xml:space="preserve">
+    <value>niemand für den frei werdenden Platz</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionOptionalSeat" xml:space="preserve">
+    <value>optionaler Platz</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionCallInMember" xml:space="preserve">
+    <value>{0} einberufen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionStandBy" xml:space="preserve">
+    <value>Bereitschaft</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoSuggestions" xml:space="preserve">
+    <value>Niemand im Dienst oder außer Dienst kann diesen Platz besetzen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartHandover" xml:space="preserve">
+    <value>Übergabe starten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetUpHandover" xml:space="preserve">
+    <value>Übergabe einrichten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetUpHandoverHelp" xml:space="preserve">
+    <value>Installieren Sie die Datensatzvorlage Schichtübergabe, um eine Übergabe von einem Schichttag aus zu starten.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="ShiftRotationButton" xml:space="preserve">
     <value>Rotation</value>
     <comment>machine-translated</comment>
@@ -880,6 +984,14 @@
   </data>
   <data name="Error.AlreadyCancelled" xml:space="preserve">
     <value>Dieser Ausgleichstag ist bereits storniert oder hat begonnen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotBlocked" xml:space="preserve">
+    <value>Dieses Mitglied wird von diesem Platz nicht ausgeschlossen, es gibt also nichts zu übersteuern.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidTimeOffType" xml:space="preserve">
+    <value>Wählen Sie eine der aktiven Abwesenheitsarten der Abteilung.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Error.InvalidWindow" xml:space="preserve">

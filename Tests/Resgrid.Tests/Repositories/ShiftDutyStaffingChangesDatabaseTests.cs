@@ -107,9 +107,10 @@ namespace Resgrid.Tests.Repositories
 			}
 
 			var source = new Mock<IMigrationSource>();
+			// M0454 puts SourceKey (a static crew day's WorkshiftDayId) into the window key; the repository writes it.
 			source.Setup(s => s.GetMigrations()).Returns(IsPostgres
-				? new IMigration[] { new M0440_AddShiftDutyStaffingChangesPg() }
-				: new IMigration[] { new M0440_AddShiftDutyStaffingChanges() });
+				? new IMigration[] { new M0440_AddShiftDutyStaffingChangesPg(), new M0454_AddShiftNotificationsAndShareTokensPg() }
+				: new IMigration[] { new M0440_AddShiftDutyStaffingChanges(), new M0454_AddShiftNotificationsAndShareTokens() });
 			_runner = new ServiceCollection().AddFluentMigratorCore().ConfigureRunner(r =>
 			{
 				if (IsPostgres) r.AddPostgres(); else r.AddSqlServer();
@@ -175,6 +176,38 @@ namespace Resgrid.Tests.Repositories
 			stored.StartUserStateId.Should().BeNull();
 			stored.EndOutcome.Should().BeNull();
 			stored.IsOpen.Should().BeTrue();
+		}
+
+		private static ShiftDutyStaffingChange StaticWindow(string userId, DateTime startsOnUtc, string workshiftDayId) => new ShiftDutyStaffingChange
+		{
+			DepartmentId = DepartmentId, SourceKind = (int)DutyWindowSourceKinds.StaticShiftDay, SourceId = 0, SourceKey = workshiftDayId, ShiftId = 0,
+			UserId = userId, WindowStartsOnUtc = startsOnUtc, WindowEndsOnUtc = startsOnUtc.AddHours(12), StartOutcome = (int)ShiftDutyStaffingOutcomes.Pending,
+			StartDueOnUtc = startsOnUtc, UpdatedOnUtc = startsOnUtc
+		};
+
+		[Test]
+		public async Task Static_crew_windows_are_keyed_by_their_static_day_and_never_collide_with_shift_day_windows()
+		{
+			var repository = Repository();
+
+			// A shift-day window keeps SourceKey '' (its int SourceId is the key); a static crew day has SourceId 0 and its WorkshiftDayId.
+			var shiftDay = await repository.TryInsertAsync(Window("crew", Base));
+			var shiftDayZero = await repository.TryInsertAsync(Window("crew", Base, sourceId: 0));
+			var staticDay = await repository.TryInsertAsync(StaticWindow("crew", Base, "wsd-1"));
+			var otherStaticDay = await repository.TryInsertAsync(StaticWindow("crew", Base, "wsd-2"));
+
+			shiftDay.Should().NotBeNull();
+			shiftDayZero.Should().NotBeNull("a shift-day window with SourceId 0 and no key is not a static window");
+			staticDay.Should().NotBeNull("the same member and start on a static day is its own window");
+			otherStaticDay.Should().NotBeNull("another static day is its own window");
+			(await repository.TryInsertAsync(StaticWindow("crew", Base, "wsd-1"))).Should().BeNull("another pass owns this static start");
+			(await repository.TryInsertAsync(StaticWindow("CREW", Base, "wsd-1"))).Should().BeNull("user ids compare without case");
+
+			var stored = await ReadAsync(staticDay.ShiftDutyStaffingChangeId);
+			stored.SourceKind.Should().Be((int)DutyWindowSourceKinds.StaticShiftDay);
+			stored.SourceId.Should().Be(0);
+			stored.SourceKey.Should().Be("wsd-1");
+			(await ReadAsync(shiftDay.ShiftDutyStaffingChangeId)).SourceKey.Should().BeEmpty("shift-day rows store ''");
 		}
 
 		[Test]

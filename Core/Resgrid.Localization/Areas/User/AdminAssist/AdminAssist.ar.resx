@@ -11115,11 +11115,11 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeaturePurpose.shift-rotations" xml:space="preserve">
-    <value>ينشئ أيام المناوبة من نمط تناوب (24/48، أيام كيلي، Pitman، DuPont وغيرها) بحيث تتبع كل مناوبة طاقمًا واحدًا دون إدخال الأيام يدويًا، ويمنح الأعضاء يوم إجازة كل مناوبة رقم N، ويوزع الطاقم المناوب على مواقع كل يوم مناوبة، مع التكليف بالإنابة وفق تسلسل الأدوار.</value>
+    <value>ينشئ أيام الورديات من نمط تناوب (24/48، أيام كيلي، بيتمان، دوبونت وغيرها) بحيث تتبع كل وردية طاقمًا واحدًا دون إدخال الأيام يدويًا، ويمنح الأعضاء أيام راحة كل جولة رقم N (ويمكن منحها كإجازة من نوع مختار)، ويُجلس طاقم الخدمة في مواقع كل يوم وردية، مع التكليف بالإنابة عبر تسلسل تغطية الأدوار، واقتراحات النقل والتعويض للمقاعد الناقصة، وتجاوز مُدقَّق من المشرف لعضو يمنعه حظر المؤهل.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.shift-rotations" xml:space="preserve">
-    <value>افتح المناوبات ثم التناوب. ابدأ نمطًا من قالب جاهز، ثم افتح تناوب كل مناوبة واختر طاقمها وتاريخ البدء، واعرض المعاينة وطبّق. أضف قواعد الإجازة والمواقع إلى المناوبة، وحدد في تغطية الأدوار الدور الذي يمكنه شغل موقع دور آخر.</value>
+    <value>افتح الورديات، ثم التناوب. ابدأ نمطًا من قالب جاهز، ثم افتح تناوب كل وردية واختر طاقمها وتاريخ الارتكاز ثم عاين وطبّق. أضف قواعد الراحة (اختر نوع إجازة لمنح أيام الراحة كإجازة) والمواقع على الوردية، وحدّد أي دور يمكنه شغل دور آخر ضمن تغطية الأدوار. تعرض صفحة مقاعد يوم الوردية اقتراحات للمقاعد الناقصة، وزر الإجلاس على أي حال للأعضاء الممنوعين، وبدء التسليم بعد تثبيت قالب سجل تسليم الوردية.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Rule.rotation-pattern-gaps" xml:space="preserve">
@@ -11436,6 +11436,150 @@
   </data>
   <data name="RuleNext.offer-log-broken" xml:space="preserve">
     <value>افتح المناوبات ثم الاستدعاءات، وشغّل التحقق على سجل العروض لإيجاد أول إدخال تالف، وصدّر السجل، وتواصل مع دعم Resgrid. لا تعدّل قاعدة البيانات يدويًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftStaffingAutomationConfig.IncludeStaticShifts" xml:space="preserve">
+    <value>أتمتة الجاهزية / تضمين طواقم المناوبات الثابتة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftStaffingAutomationConfig.IncludeStaticShifts" xml:space="preserve">
+    <value>تبدأ طواقم المناوبات الثابتة (الوحدات) الجاهزية وتنهيها مثل أيام المناوبات: كل يوم مناوبة ثابتة مؤكد لعضو هو نافذة خدمة. عند التفعيل تُضمَّن جميع المناوبات الثابتة. معطّل افتراضيًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ShareShiftRosters" xml:space="preserve">
+    <value>مشاركة جداول المناوبات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ShareShiftRosters" xml:space="preserve">
+    <value>من يمكنه إنشاء خلاصات تقويم القسم وروابط الجدول المباشرة وشاشات المحطة واستبدالها وإلغاؤها. مع قفل المجموعة، جداول مجموعاته فقط. لا يحتاج تقويم العضو الخاص إلى أي صلاحية. بدون إعداد، مسؤولو القسم فقط.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Setting.ShiftNotificationPolicy" xml:space="preserve">
+    <value>إعدادات إشعارات المناوبات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingHelp.ShiftNotificationPolicy" xml:space="preserve">
+    <value>كيف تصل إشعارات المناوبات إلى الأعضاء: الملخص اليومي، وساعات الهدوء، والكتم حسب مستوى الجاهزية، وأدوار المعتمِدين، والتذكير قبل كل يوم مناوبة. تُرسل الإشعارات فقط إلى الأعضاء المعنيين بالتغيير، والحفظ الذي لا يغيّر شيئاً لا يرسل شيئاً.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftNotificationPolicy.DigestAllowed" xml:space="preserve">
+    <value>يمكن للأعضاء اختيار ملخص يومي</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftNotificationPolicy.DigestAllowed" xml:space="preserve">
+    <value>يتلقى الأعضاء الذين يختارونه إشعارات المناوبات غير العاجلة (تغييرات المناوبات، والتعيينات قبل أكثر من 24 ساعة، وقرارات التسجيل، والمبادلات) في إشعار واحد يومياً. مفعّل افتراضياً.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftNotificationPolicy.DigestMinuteOfDay" xml:space="preserve">
+    <value>وقت الملخص</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftNotificationPolicy.DigestMinuteOfDay" xml:space="preserve">
+    <value>الوقت المحلي للقسم الذي يُرسل فيه الملخص اليومي. 18:00 افتراضياً.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftNotificationPolicy.QuietHoursEnabled" xml:space="preserve">
+    <value>ساعات الهدوء</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftNotificationPolicy.QuietHoursEnabled" xml:space="preserve">
+    <value>تنتظر إشعارات المناوبات غير العاجلة حتى تنتهي ساعات الهدوء. التغيير على يوم مناوبة يبدأ خلال 24 ساعة يُرسل دائماً فوراً. معطّل افتراضياً.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftNotificationPolicy.QuietStartMinute" xml:space="preserve">
+    <value>ساعات الهدوء من</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftNotificationPolicy.QuietStartMinute" xml:space="preserve">
+    <value>وقت بدء ساعات هدوء المناوبات بتوقيت القسم. 22:00 افتراضياً.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftNotificationPolicy.QuietEndMinute" xml:space="preserve">
+    <value>ساعات الهدوء حتى</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftNotificationPolicy.QuietEndMinute" xml:space="preserve">
+    <value>وقت انتهاء ساعات الهدوء وإرسال الإشعارات المؤجلة، بتوقيت القسم. 07:00 افتراضياً.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftNotificationPolicy.ExemptFromStaffingSuppression" xml:space="preserve">
+    <value>إرسال إشعارات المناوبات أياً كان مستوى جاهزية العضو</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftNotificationPolicy.ExemptFromStaffingSuppression" xml:space="preserve">
+    <value>يتلقى الأعضاء الذين كان مستوى جاهزيتهم سيوقف الإشعارات (مثل غير متاح) إشعارات المناوبات رغم ذلك. لا يتلقاها الأعضاء المعطَّلون والمحذوفون أبداً. معطّل افتراضياً.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftNotificationPolicy.ApproverRoleIds" xml:space="preserve">
+    <value>أدوار المعتمِدين</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftNotificationPolicy.ApproverRoleIds" xml:space="preserve">
+    <value>يتلقى أعضاء هذه الأدوار أيضاً طلبات اعتماد التسجيل والمبادلة، إضافة إلى مسؤولي القسم والمجموعات. تلقي الطلب لا يمنحهم وحده حق البت فيه. لا أدوار افتراضياً.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftNotificationPolicy.StartingLeadMinutes" xml:space="preserve">
+    <value>مهلة التذكير (بالدقائق)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftNotificationPolicy.StartingLeadMinutes" xml:space="preserve">
+    <value>كم دقيقة قبل بدء يوم المناوبة يُرسل التذكير ويُطلق مشغّل سير العمل «بدء يوم المناوبة» (0 عند البدء، حتى 1440). 60 افتراضياً.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftNotificationPolicy.RemindersEnabled" xml:space="preserve">
+    <value>إرسال تذكير قبل كل يوم مناوبة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftNotificationPolicy.RemindersEnabled" xml:space="preserve">
+    <value>يتلقى الأعضاء العاملون في اليوم تذكيراً قبل بدئه، ويمكن لكل عضو إلغاء الاشتراك. يتبع تذكير الـ24 ساعة هذا الإعداد أيضاً. مفعّل افتراضياً.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-workspace" xml:space="preserve">
+    <value>مساحة عمل المناوبات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-workspace" xml:space="preserve">
+    <value>مكان واحد للجدول: لوحة جدول المناوبات حسب المجموعة والدور والمقعد، وتقويم واحد، ولوحة تسجيل مع قوائم انتظار، وجدولي، وصندوق الاعتمادات، وشريط التغطية، وعرض يوم المناوبة، ومحرر مناوبة في صفحة واحدة. كل تغيير على اللوحة يسأل: هذا اليوم فقط أم من هذا اليوم فصاعداً.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-workspace" xml:space="preserve">
+    <value>افتح المناوبات. يبدأ المشرفون في اللوحة والأعضاء في جدولي. أنشئ مناوبة في المحرر، وضع الأشخاص على اللوحة، واستخدم «هذا اليوم فقط» للتغييرات لمرة واحدة و«من هذا اليوم فصاعداً» للتغييرات الدائمة. كل إعدادات المناوبات تحت الإعدادات.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-templates" xml:space="preserve">
+    <value>قوالب جدول المناوبات والنسخ والتغييرات الجماعية</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-templates" xml:space="preserve">
+    <value>يحفظ جدول يوم أو تعريف مناوبة كقالب، ويطبقه على أيام أخرى، وينسخ يوماً أو أسبوعاً، ويغيّر أياماً كثيرة دفعة واحدة، لمرة واحدة أو من يوم معيّن فصاعداً. يعرض كل ذلك معاينة ويفحص قواعد العمل أولاً.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-templates" xml:space="preserve">
+    <value>افتح المناوبات، ثم الإعدادات، ثم القوالب. احفظ جدول يوم من عرض اليوم، أو مناوبة كقالب تعريف، ثم طبّقه على الأيام المختارة بعد المعاينة، أو أنشئ منه مناوبة جديدة. النسخ والتغييرات الجماعية على اللوحة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-notifications" xml:space="preserve">
+    <value>إشعارات المناوبات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-notifications" xml:space="preserve">
+    <value>يرسل إشعارات المناوبات فقط إلى الأعضاء المعنيين بالتغيير، وليس إلى القسم كله أبداً، ولا يرسل شيئاً عند حفظ لا يغيّر شيئاً. يختار الأعضاء الفئات وملخصاً يومياً، ويحدد القسم ساعات الهدوء وأدوار المعتمِدين والتذكير قبل كل يوم مناوبة. تفتح الإشعارات الفورية يوم المناوبة في التطبيقات.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-notifications" xml:space="preserve">
+    <value>افتح المناوبات، ثم الإعدادات، ثم إعدادات الإشعارات (مسؤولو القسم) لضبط وقت الملخص وساعات الهدوء وأدوار المعتمِدين والتذكير. يختار الأعضاء ما يتلقونه في «إشعارات مناوباتي».</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-sharing" xml:space="preserve">
+    <value>مشاركة جدول المناوبات وموجزات التقويم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-sharing" xml:space="preserve">
+    <value>ينشر جدول المناوبات خارج Resgrid: موجز تقويم خاص بكل عضو، وموجزات تقويم للقسم، وروابط مباشرة لجدول المناوبات قابلة للإلغاء، وشاشات عرض للمحطات، وجدول يوم قابل للطباعة أو بصيغة PDF، ومشاركة «جدول المناوبات» مع الأقسام المرتبطة. لا تعرض العروض المشتركة بيانات الاتصال أبداً.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-sharing" xml:space="preserve">
+    <value>يفتح الأعضاء المناوبات، ثم المشاركة، ويختارون «الاشتراك في مناوباتي». امنح إذن «مشاركة جداول المناوبات» للأدوار التي تنشر الجداول؛ فهي تنشئ موجزات القسم والروابط المباشرة وشاشات العرض في الصفحة نفسها. يُعرض كل رابط مرة واحدة ويمكن استبداله أو إيقافه.</value>
     <comment>machine-translated</comment>
   </data>
 </root>

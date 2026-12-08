@@ -5,6 +5,7 @@
 @using Resgrid.Web.Helpers
 @model Resgrid.WebCore.Areas.User.Models.Links.LinksIndexView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Links.Links> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftSharing.ShiftSharing> shiftSharingLocalizer
 @{
   ViewBag.Title = "Resgrid | " + localizer["PageTitle"];
 }
@@ -149,6 +150,12 @@
 							data = data.Length <= 0 ? localizer["Training"].Value : data + "," + localizer["Training"];
 						  }
 
+						  // Shifts SM2 VS7: the shift roster share kind.
+						  if (l.DepartmentShareRoster)
+						  {
+							data = data.Length <= 0 ? shiftSharingLocalizer["LinkRosterKind"].Value : data + "," + shiftSharingLocalizer["LinkRosterKind"];
+						  }
+
 						  var back = new System.Collections.Generic.List<string>();
 						  if (l.LinkedDepartmentShareCalls) { back.Add(localizer["Calls"].Value); }
 						  if (l.LinkedDepartmentSharePersonnel) { back.Add(localizer["Personnel"].Value); }
@@ -156,6 +163,7 @@
 						  if (l.LinkedDepartmentShareOrders) { back.Add(localizer["Orders"].Value); }
 						  if (l.LinkedDepartmentShareProtocols) { back.Add(localizer["Protocols"].Value); }
 						  if (l.LinkedDepartmentShareTraining) { back.Add(localizer["Training"].Value); }
+						  if (l.LinkedDepartmentShareRoster) { back.Add(shiftSharingLocalizer["LinkRosterKind"].Value); }
                         }
 
                         @if (!String.IsNullOrWhiteSpace(data))
@@ -213,6 +221,12 @@
 						{
                           <a href="@Url.Action("Protocols", "Links", new { area = "User", linkId = l.DepartmentLinkId })" class='btn btn-xs btn-info'>
                             @localizer["ViewProtocols"]
+                          </a>
+						}
+                        @if (Resgrid.Model.Helpers.DepartmentLinkSharing.GetSharedDepartmentId(l, Model.DepartmentId, Resgrid.Model.DepartmentLinkShareTypes.Roster).HasValue)
+						{
+                          <a href="@Url.Action("LinkedRoster", "ShiftSharing", new { area = "User", linkId = l.DepartmentLinkId })" class='btn btn-xs btn-info'>
+                            @shiftSharingLocalizer["ViewLinkedRoster"]
                           </a>
 						}
                       </td>

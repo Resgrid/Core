@@ -844,6 +844,8 @@ namespace Resgrid.Repositories.DataRepository.Servers.SqlServer
 											  'ShiftId', sp.shiftid,
 											  'UserId', sp.userid,
 											  'GroupId', sp.groupid,
+											  'EffectiveFrom', sp.effectivefrom,
+											  'EffectiveTo', sp.effectiveto,
 											  'shift', (SELECT row_to_json(s3) from shifts s3 where s3.shiftid = sp.shiftid)
 										  )
 									  )
@@ -872,6 +874,7 @@ namespace Resgrid.Repositories.DataRepository.Servers.SqlServer
 													'SignupTimestamp', ss.signuptimestamp,
 													'ShiftDay', ss.shiftday,
 													'Denied', ss.denied,
+													'Kind', ss.kind,
 													'ApprovalPending', ss.approvalpending,
 													'AssignedByUserId', ss.assignedbyuserid,
 													'ReviewedByUserId', ss.reviewedbyuserid,
@@ -929,6 +932,8 @@ namespace Resgrid.Repositories.DataRepository.Servers.SqlServer
 											  'ShiftId', sp.shiftid,
 											  'UserId', sp.userid,
 											  'GroupId', sp.groupid,
+											  'EffectiveFrom', sp.effectivefrom,
+											  'EffectiveTo', sp.effectiveto,
 											  'shift', (SELECT row_to_json(s3) from shifts s3 where s3.shiftid = sp.shiftid)
 										  )
 									  )
@@ -957,6 +962,7 @@ namespace Resgrid.Repositories.DataRepository.Servers.SqlServer
 													'SignupTimestamp', ss.signuptimestamp,
 													'ShiftDay', ss.shiftday,
 													'Denied', ss.denied,
+													'Kind', ss.kind,
 													'ApprovalPending', ss.approvalpending,
 													'AssignedByUserId', ss.assignedbyuserid,
 													'ReviewedByUserId', ss.reviewedbyuserid,
@@ -1059,6 +1065,8 @@ namespace Resgrid.Repositories.DataRepository.Servers.SqlServer
 											  'ShiftId', sp.shiftid,
 											  'UserId', sp.userid,
 											  'GroupId', sp.groupid,
+											  'EffectiveFrom', sp.effectivefrom,
+											  'EffectiveTo', sp.effectiveto,
 											  'shift', (SELECT row_to_json(s3) from shifts s3 where s3.shiftid = sp.shiftid)
 										  )
 									  )
@@ -1087,6 +1095,7 @@ namespace Resgrid.Repositories.DataRepository.Servers.SqlServer
 													'SignupTimestamp', ss.signuptimestamp,
 													'ShiftDay', ss.shiftday,
 													'Denied', ss.denied,
+													'Kind', ss.kind,
 													'ApprovalPending', ss.approvalpending,
 													'AssignedByUserId', ss.assignedbyuserid,
 													'ReviewedByUserId', ss.reviewedbyuserid,
@@ -1142,6 +1151,8 @@ namespace Resgrid.Repositories.DataRepository.Servers.SqlServer
 											  'ShiftId', sp.shiftid,
 											  'UserId', sp.userid,
 											  'GroupId', sp.groupid,
+											  'EffectiveFrom', sp.effectivefrom,
+											  'EffectiveTo', sp.effectiveto,
 											  'shift', (SELECT row_to_json(s3) from shifts s3 where s3.shiftid = sp.shiftid)
 										  )
 									  )
@@ -1170,6 +1181,7 @@ namespace Resgrid.Repositories.DataRepository.Servers.SqlServer
 													'SignupTimestamp', ss.signuptimestamp,
 													'ShiftDay', ss.shiftday,
 													'Denied', ss.denied,
+													'Kind', ss.kind,
 													'ApprovalPending', ss.approvalpending,
 													'AssignedByUserId', ss.assignedbyuserid,
 													'ReviewedByUserId', ss.reviewedbyuserid,

@@ -136,4 +136,9 @@
   <data name="OtherLogsHelp" xml:space="preserve"><value>Protokolle Ihrer Gruppe, deren Protokollplan sich seit dem Öffnen geändert hat.</value></data>
   <data name="ErrorSummaryWithheld" xml:space="preserve"><value>Die Übergabezusammenfassung ist für Sie zurückgehalten und kann hier nicht ersetzt werden. Entsperren Sie sie zuerst auf der Records-Seite des Datensatzes.</value></data>
   <data name="ErrorTooManyAnchors" xml:space="preserve"><value>Diese Abteilung hat die maximal zulässige Anzahl an Protokollplänen. Bearbeiten Sie stattdessen einen inaktiven Plan und schalten Sie ihn wieder ein.</value></data>
+  <data name="Kind3" xml:space="preserve"><value>Jeder Dienst einer Besatzung</value></data>
+  <data name="CrewAnchorHelp" xml:space="preserve"><value>Für jede Besatzung: ein Protokoll pro Dienst, auf den Schichten, an die der Dienstplan der Besatzung gebunden ist. Die Übergabe geht an die Besatzung, die als Nächste in der Gruppe den Dienst antritt.</value></data>
+  <data name="ErrorCrewNotFound" xml:space="preserve"><value>Diese Besatzung ist an keine Schicht gebunden.</value></data>
+  <data name="SourceFireWatches" xml:space="preserve"><value>Brandwachen</value></data>
+  <data name="SourceImpairments" xml:space="preserve"><value>Außerbetriebnahmen</value></data>
 </root>

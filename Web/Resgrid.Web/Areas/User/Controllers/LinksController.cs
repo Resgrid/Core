@@ -306,17 +306,19 @@ namespace Resgrid.Web.Areas.User.Controllers
 				Personnel = DepartmentLinkSharing.SideShares(link, DepartmentId, DepartmentLinkShareTypes.Personnel),
 				Orders = DepartmentLinkSharing.SideShares(link, DepartmentId, DepartmentLinkShareTypes.Orders),
 				Protocols = DepartmentLinkSharing.SideShares(link, DepartmentId, DepartmentLinkShareTypes.Protocols),
-				Training = DepartmentLinkSharing.SideShares(link, DepartmentId, DepartmentLinkShareTypes.Training)
+				Training = DepartmentLinkSharing.SideShares(link, DepartmentId, DepartmentLinkShareTypes.Training),
+				Roster = DepartmentLinkSharing.SideShares(link, DepartmentId, DepartmentLinkShareTypes.Roster)
 			});
 		}
 
 		[HttpPost]
 		[ValidateAntiForgeryToken]
 		[Authorize(Policy = ResgridResources.Department_Update)]
-		public async Task<IActionResult> Sharing(int linkId, bool calls, bool units, bool personnel, bool orders, bool protocols, bool training, CancellationToken cancellationToken)
+		public async Task<IActionResult> Sharing(int linkId, bool calls, bool units, bool personnel, bool orders, bool protocols, bool training, bool roster,
+			CancellationToken cancellationToken)
 		{
 			var link = await _departmentLinksService.GetLinkByIdAsync(linkId);
-			if (!DepartmentLinkSharing.SetSideShares(link, DepartmentId, calls, units, personnel, orders, protocols, training))
+			if (!DepartmentLinkSharing.SetSideShares(link, DepartmentId, calls, units, personnel, orders, protocols, training, roster))
 				return Unauthorized();
 
 			await _departmentLinksService.SaveAsync(link, cancellationToken);

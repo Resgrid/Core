@@ -47,15 +47,17 @@ namespace Resgrid.Services
 		private readonly IDomainEventOutboxService _outbox;
 		private readonly IRmsPermitsRepository _permits;
 		private readonly TimeProvider _clock;
+		/// <summary>Shifts SM3 crew audiences (watchers from a crew). Lazy: the rotation service reaches the shift and roster services.</summary>
+		private readonly Lazy<IShiftRotationService> _rotations;
 
 		public FireProtectionService(IReadinessRowRepository rows, IReadinessAccessService access, IFeatureToggleService flags, IPermissionsService permissions,
 			IDepartmentsService departments, IDepartmentGroupsService groups, IPersonnelRolesService roles, IUserProfileService profiles,
 			IDepartmentSettingsService settings, ICommunicationService communication, IUnitOfWork uow, IAuditLogsRepository audit,
-			IDomainEventOutboxService outbox, IRmsPermitsRepository permits, TimeProvider clock = null)
+			IDomainEventOutboxService outbox, IRmsPermitsRepository permits, TimeProvider clock = null, Lazy<IShiftRotationService> rotations = null)
 		{
 			_rows = rows; _access = access; _flags = flags; _permissions = permissions; _departments = departments; _groups = groups; _roles = roles;
 			_profiles = profiles; _settings = settings; _communication = communication; _uow = uow; _audit = audit; _outbox = outbox; _permits = permits;
-			_clock = clock ?? TimeProvider.System;
+			_clock = clock ?? TimeProvider.System; _rotations = rotations;
 		}
 
 		private DateTime Now => _clock.GetUtcNow().UtcDateTime;

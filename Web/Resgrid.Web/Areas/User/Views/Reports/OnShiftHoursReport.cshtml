@@ -22,6 +22,7 @@
 	}
 
 	var csvUrl = Url.Action("OnShiftHoursReportCsv", "Reports", new { Area = "User", start = Model.Start.ToString("o"), end = Model.End.ToString("o"), groupId = Model.GroupId, shift = Model.Shift });
+	var xlsxUrl = Url.Action("OnShiftHoursReportXlsx", "Reports", new { Area = "User", start = Model.Start.ToString("o"), end = Model.End.ToString("o"), groupId = Model.GroupId, shift = Model.Shift });
 	var approvedDays = Model.Occurrences.Count(x => x.Source == ShiftStaffingSources.Manual);
 }
 
@@ -127,7 +128,7 @@
 				<div>@Time(Model.Start) - @Time(Model.End)</div>
 				<div>@ScopeText()</div>
 				<div class="muted">@string.Format(localizer["RunOnFormat"].Value, Time(Model.RunOn))</div>
-				<div class="no-print" style="margin-top: 6px;"><a href="@csvUrl" class="btn btn-default btn-xs">@localizer["DownloadCsv"]</a></div>
+				<div class="no-print" style="margin-top: 6px;"><a href="@csvUrl" class="btn btn-default btn-xs">@localizer["DownloadCsv"]</a> <a href="@xlsxUrl" class="btn btn-default btn-xs" id="on-shift-hours-xlsx">@localizer["DownloadXlsx"]</a></div>
 			</div>
 		</div>
 

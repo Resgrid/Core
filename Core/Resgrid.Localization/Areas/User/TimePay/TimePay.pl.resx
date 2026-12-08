@@ -1065,6 +1065,33 @@
     <value>Rozdzielany pionową kreską (|)</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="FormatXlsx" xml:space="preserve">
+    <value>Arkusz kalkulacyjny (.xlsx)</value>
+  </data>
+  <data name="EgressTitle" xml:space="preserve">
+    <value>Wysyłanie plików poza Resgrid</value>
+  </data>
+  <data name="EgressHelp" xml:space="preserve">
+    <value>Pobranie pliku płacowego ze strony eksportu nie wymaga niczego więcej. Krok przepływu pracy na wyzwalaczu Wyeksportowano płace może też wysłać plik e-mailem lub przesłać go do miejsca wybranego przez Twoją jednostkę; wysyła pliki dopiero wtedy, gdy osoba z uprawnieniem Eksport płac potwierdzi to dla tego profilu. Zmiana formatu, kolumn lub kwot anuluje potwierdzenie.</value>
+  </data>
+  <data name="EgressAcknowledgedOn" xml:space="preserve">
+    <value>Potwierdzono {0}: kroki przepływu pracy mogą wysyłać pliki tego profilu.</value>
+  </data>
+  <data name="EgressNotAcknowledged" xml:space="preserve">
+    <value>Niepotwierdzone: kroki przepływu pracy nie wysyłają plików tego profilu.</value>
+  </data>
+  <data name="EgressAcknowledge" xml:space="preserve">
+    <value>Potwierdź wysyłanie plików</value>
+  </data>
+  <data name="EgressWithdraw" xml:space="preserve">
+    <value>Wycofaj potwierdzenie</value>
+  </data>
+  <data name="EgressAcknowledged" xml:space="preserve">
+    <value>Kroki przepływu pracy mogą teraz wysyłać pliki tego profilu.</value>
+  </data>
+  <data name="EgressWithdrawn" xml:space="preserve">
+    <value>Kroki przepływu pracy nie wysyłają już plików tego profilu.</value>
+  </data>
   <data name="FormatSemicolon" xml:space="preserve">
     <value>Rozdzielany średnikami</value>
     <comment>machine-translated</comment>
@@ -2184,5 +2211,146 @@
   <data name="PresetLegalNotice" xml:space="preserve">
     <value>To nie jest porada prawna. Szablony (US FLSA tydzień 40-godzinny i 7(k), prywatne EMS, czas pracy UE i Wielkiej Brytanii) to sugerowane punkty wyjścia z opublikowanych przepisów. Progi nadgodzin, okresy rozliczeniowe i limity średnie różnią się w zależności od jurysdykcji i umów oraz zmieniają się w czasie. Przed wypłatą według zestawu reguł potwierdź każdą liczbę z przepisami swojej jurysdykcji, umowami i układami zbiorowymi oraz z doradcą prawnym lub płacowym.</value>
     <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorApproverHasLines" xml:space="preserve">
+    <value>Dodano lub zmieniono przez Ciebie wiersze tej karty czasu pracy, więc musi ją zatwierdzić inna osoba zatwierdzająca.</value>
+  </data>
+  <data name="ApproverHasLinesNote" xml:space="preserve">
+    <value>Dodano lub zmieniono przez Ciebie wiersze tej karty. Zatwierdza ją inna osoba zatwierdzająca.</value>
+  </data>
+  <data name="ErrorLocationRequired" xml:space="preserve">
+    <value>Twoja jednostka przyjmuje odbicia tylko na stacji. Zezwól na lokalizację na tym urządzeniu i spróbuj ponownie albo wpisz kod stacji.</value>
+  </data>
+  <data name="ErrorOutsideGeofence" xml:space="preserve">
+    <value>To odbicie jest poza wszystkimi stacjami sprawdzanymi przez Twoją jednostkę. Odbij na stacji albo wpisz kod stacji.</value>
+  </data>
+  <data name="ErrorKioskCodeInvalid" xml:space="preserve">
+    <value>Ten kod stacji jest nieaktualny. Wpisz kod, który teraz pokazuje ekran stacji.</value>
+  </data>
+  <data name="ErrorKioskNotFound" xml:space="preserve">
+    <value>Nie znaleziono tego kiosku stacji.</value>
+  </data>
+  <data name="ErrorPaySourcesUnavailable" xml:space="preserve">
+    <value>Nie udało się teraz odczytać danych zmian, więc karta czasu pracy nie została odbudowana. Spróbuj ponownie za kilka minut.</value>
+  </data>
+  <data name="Finding_recall_callback" xml:space="preserve">
+    <value>Odpowiedziano na wezwanie „jadę”: potwierdź przepracowane godziny wezwania.</value>
+  </data>
+  <data name="Finding_nominal_fee_ceiling" xml:space="preserve">
+    <value>Wynagrodzenie za wezwania i ryczałty w tym okresie przekraczają ustalony przez jednostkę udział opłaty nominalnej. Potwierdź to z własnym doradcą.</value>
+  </data>
+  <data name="Finding_status_guard" xml:space="preserve">
+    <value>Wynagrodzenie typu wolontariackiego (za wezwanie lub ryczałt) w dniu z płatnymi godzinami. Potwierdź, że praca wolontariacka nie jest tą samą służbą.</value>
+  </data>
+  <data name="Finding_outside_geofence" xml:space="preserve">
+    <value>Odbicie poza wszystkimi stacjami sprawdzanymi przez jednostkę.</value>
+  </data>
+  <data name="Finding_balance_short" xml:space="preserve">
+    <value>Urlop na tej karcie przekracza saldo urlopu.</value>
+  </data>
+  <data name="RuleKindPerCallPay" xml:space="preserve">
+    <value>Wynagrodzenie za wezwanie</value>
+  </data>
+  <data name="RuleKindNominalFeeCeiling" xml:space="preserve">
+    <value>Limit opłaty nominalnej (wolontariusze)</value>
+  </data>
+  <data name="RuleKindStatusGuard" xml:space="preserve">
+    <value>Kontrola statusu (płatny personel jako wolontariusze)</value>
+  </data>
+  <data name="GeofenceMode" xml:space="preserve">
+    <value>Kontrola lokalizacji odbicia</value>
+  </data>
+  <data name="GeofenceModeOff" xml:space="preserve">
+    <value>Wyłączona</value>
+  </data>
+  <data name="GeofenceModeRecord" xml:space="preserve">
+    <value>Zapisuj i oznaczaj odbicia poza stacją</value>
+  </data>
+  <data name="GeofenceModeRequire" xml:space="preserve">
+    <value>Przyjmuj odbicia tylko na stacji</value>
+  </data>
+  <data name="GeofenceRadiusMeters" xml:space="preserve">
+    <value>Promień stacji (metry)</value>
+  </data>
+  <data name="GeofenceHelp" xml:space="preserve">
+    <value>Porównuje pozycję każdego odbicia z lokalizacjami stacji jednostki. Dokładność podana przez urządzenie powiększa promień. Kod stacji z ekranu kiosku liczy się jako odbicie na tej stacji.</value>
+  </data>
+  <data name="PunchPlaceNoLocation" xml:space="preserve">
+    <value>Brak lokalizacji</value>
+  </data>
+  <data name="PunchPlaceInside" xml:space="preserve">
+    <value>Na stacji</value>
+  </data>
+  <data name="PunchPlaceOutside" xml:space="preserve">
+    <value>Poza stacjami</value>
+  </data>
+  <data name="PunchPlaceNoStation" xml:space="preserve">
+    <value>Niesprawdzone</value>
+  </data>
+  <data name="PunchPlaceKiosk" xml:space="preserve">
+    <value>Kiosk stacji</value>
+  </data>
+  <data name="LastPunchOutsideGeofence" xml:space="preserve">
+    <value>Twoje ostatnie odbicie było poza wszystkimi stacjami. Osoba zatwierdzająca widzi to na Twojej karcie.</value>
+  </data>
+  <data name="StationCode" xml:space="preserve">
+    <value>Kod stacji</value>
+  </data>
+  <data name="StationCodeHelp" xml:space="preserve">
+    <value>Opcjonalnie: kod z ekranu kiosku stacji.</value>
+  </data>
+  <data name="GeofenceRecordHint" xml:space="preserve">
+    <value>Twoja jednostka zapisuje, gdzie wykonano odbicie. Przeglądarka poprosi o lokalizację.</value>
+  </data>
+  <data name="GeofenceRequireHint" xml:space="preserve">
+    <value>Twoja jednostka przyjmuje odbicia tylko na stacji. Przeglądarka poprosi o lokalizację albo wpisz kod stacji.</value>
+  </data>
+  <data name="StationKiosks" xml:space="preserve">
+    <value>Kioski stacji</value>
+  </data>
+  <data name="StationKiosk" xml:space="preserve">
+    <value>Kiosk stacji</value>
+  </data>
+  <data name="StationKiosksHelp" xml:space="preserve">
+    <value>Otwórz ekran kiosku na urządzeniu stacji. Członkowie wpisują lub skanują jego kod na własnym telefonie, aby odbić na tej stacji. Kod zmienia się co 30 sekund.</value>
+  </data>
+  <data name="NoKiosks" xml:space="preserve">
+    <value>Brak kiosków stacji.</value>
+  </data>
+  <data name="OpenKioskScreen" xml:space="preserve">
+    <value>Otwórz ekran</value>
+  </data>
+  <data name="AddKiosk" xml:space="preserve">
+    <value>Dodaj kiosk</value>
+  </data>
+  <data name="Station" xml:space="preserve">
+    <value>Stacja</value>
+  </data>
+  <data name="NoStation" xml:space="preserve">
+    <value>Bez stacji</value>
+  </data>
+  <data name="Archive" xml:space="preserve">
+    <value>Archiwizuj</value>
+  </data>
+  <data name="KioskSaved" xml:space="preserve">
+    <value>Zapisano kiosk.</value>
+  </data>
+  <data name="KioskScreenHelp" xml:space="preserve">
+    <value>Aby odbić tutaj, wpisz ten kod w zegarze pracy na telefonie albo go zeskanuj.</value>
+  </data>
+  <data name="KioskCodeChangesIn" xml:space="preserve">
+    <value>Kod zmieni się za {0} s.</value>
+  </data>
+  <data name="KioskQrAlt" xml:space="preserve">
+    <value>Zeskanuj, aby otworzyć zegar pracy z kodem tej stacji</value>
+  </data>
+  <data name="ErrorApprovalChainDecides" xml:space="preserve">
+    <value>O tej karcie decyduje ścieżka zatwierdzania kart czasu pracy Twojej jednostki. Otwórz ją na stronie Zatwierdzenia albo zwróć członkowi.</value>
+  </data>
+  <data name="ApprovalChainNote" xml:space="preserve">
+    <value>O tej karcie decyduje ścieżka zatwierdzania Twojej jednostki.</value>
+  </data>
+  <data name="OpenApproval" xml:space="preserve">
+    <value>Otwórz zatwierdzenie</value>
   </data>
 </root>

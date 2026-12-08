@@ -1,0 +1,44 @@
+@model Resgrid.Web.Areas.User.Models.ShiftWorkspace.ShiftWorkspaceEditorView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftWorkspace.ShiftWorkspace> text
+@*
+    The one-page shift editor (shifts plan §5.3, SM2): rg-shift-editor; it saves through the v4 Shifts writes (web BFF). An existing shift the
+    caller supervises can be saved as a definition template (ShiftWorkspace/SaveShiftTemplate).
+*@
+@{
+    var title = Model.IsNew ? text["Ws.Editor.NewTitle"].Value : $"{text["Ws.Editor.EditTitle"].Value}: {Model.ShiftName}";
+    ViewBag.Title = "Resgrid | " + (Model.IsNew ? text["Ws.Editor.NewTitle"] : text["Ws.Editor.EditTitle"]);
+    ViewData["WorkspaceTitle"] = title;
+    ViewData["WorkspaceSubtitle"] = text["Ws.Editor.Subtitle"].Value;
+    ViewData["WorkspaceTab"] = Resgrid.Web.ViewComponents.ShiftWorkspaceTabKeys.Shifts;
+    Func<dynamic, Microsoft.AspNetCore.Html.IHtmlContent> headerActions = @<text>
+        <a id="shiftEditorOpenBoard" class="btn btn-default" asp-controller="ShiftWorkspace" asp-action="Board" asp-route-area="User" asp-route-shiftId="@Model.ShiftId">@text["Ws.Action.OpenBoard"]</a>
+        @* SM2 direct replace: dispatchers on duty and staffing automation, which this editor does not hold. *@
+        <a id="shiftEditorOptions" class="btn btn-default" asp-controller="Shifts" asp-action="ShiftOptions" asp-route-area="User" asp-route-shiftId="@Model.ShiftId">@text["Ws.Options.Title"]</a>
+    </text>;
+    ViewData["HeaderActions"] = Model.IsNew ? null : headerActions;
+}
+
+@await Html.PartialAsync("~/Areas/User/Views/ShiftWorkspace/_Shell.cshtml")
+
+<div class="wrapper wrapper-content rgw-page" id="shift-workspace-editor">
+    <rg-shift-editor strings="@System.Text.Json.JsonSerializer.Serialize(Model.Strings)" initial="@Model.InitialJson" returnurl="@Model.ReturnUrl"
+                     culture="@Model.Culture"><p class="text-muted"><i class="fa fa-spinner fa-spin" aria-hidden="true"></i> @Model.LoadingText</p></rg-shift-editor>
+
+    @if (Model.CanSaveTemplate)
+    {
+        <div class="ibox m-t-md">
+            <div class="ibox-title"><h5 id="shiftEditorSaveTemplateTitle">@text["Ws.Templates.SaveShiftTitle"]</h5></div>
+            <div class="ibox-content">
+                <form method="post" asp-controller="ShiftWorkspace" asp-action="SaveShiftTemplate" asp-route-area="User" class="form-inline" aria-labelledby="shiftEditorSaveTemplateTitle">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="shiftId" value="@Model.ShiftId" />
+                    <div class="form-group">
+                        <label for="shiftEditorTemplateName">@text["Ws.Templates.Name"]</label>
+                        <input type="text" class="form-control" id="shiftEditorTemplateName" name="name" maxlength="200" required value="@Model.ShiftName" />
+                    </div>
+                    <button type="submit" class="btn btn-default">@text["Ws.Templates.SaveButton"]</button>
+                </form>
+            </div>
+        </div>
+    }
+</div>

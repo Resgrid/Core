@@ -42,7 +42,7 @@
                 <div class="col-sm-3 form-group">
                     <label for="pc-costing">@L["CostingType"]</label>
                     <select class="form-control" id="pc-costing" name="CostingPayCode">
-                        @foreach (WorkHoursTypes type in Enum.GetValues(typeof(WorkHoursTypes)))
+                        @foreach (Resgrid.Model.Workforce.PayCodes type in Enum.GetValues(typeof(Resgrid.Model.Workforce.PayCodes)))
                         {
                             <option value="@((int)type)" selected="@(item.CostingPayCode == (int)type)">@L["Costing" + type]</option>
                         }

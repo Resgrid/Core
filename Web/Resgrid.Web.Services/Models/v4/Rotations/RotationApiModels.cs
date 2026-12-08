@@ -163,7 +163,15 @@ namespace Resgrid.Web.Services.Models.v4.Rotations
 
 		public int EveryNthTour { get; set; }
 
+		/// <summary>
+		/// A time-off type: with Shifts time off on, each relief day is granted as an approved time-off request of this type (Source 1, relief)
+		/// that only the rotation changes. Null: plain relief leave. Saving refuses a type that is not one of the department's active types
+		/// (invalid_time_off_type); changing it re-grants the rule's future relief days.
+		/// </summary>
 		public int? TimeOffTypeId { get; set; }
+
+		/// <summary>Read only: the time-off type's name (null without a type).</summary>
+		public string TimeOffTypeName { get; set; }
 
 		public bool IsActive { get; set; }
 
@@ -186,6 +194,9 @@ namespace Resgrid.Web.Services.Models.v4.Rotations
 		public string Day { get; set; }
 
 		public bool Cancelled { get; set; }
+
+		/// <summary>The approved time-off request the relief day was granted as (the rule names a time-off type); null for plain relief leave.</summary>
+		public int? TimeOffRequestId { get; set; }
 	}
 
 	public class GetReliefDaysResult : StandardApiResponseV4Base
@@ -283,6 +294,12 @@ namespace Resgrid.Web.Services.Models.v4.Rotations
 
 		public int RequiredShortfall { get; set; }
 
+		/// <summary>The caller may seat a blocked member anyway (OverrideSeat) and remove an override (Manage Rotations for the shift).</summary>
+		public bool CanManage { get; set; }
+
+		/// <summary>Move-up and backfill suggestions were worked out (suggestions=true, a seat is short and the reads succeeded).</summary>
+		public bool HasSuggestions { get; set; }
+
 		public List<PositionFillData> Positions { get; set; } = new List<PositionFillData>();
 	}
 
@@ -300,6 +317,68 @@ namespace Resgrid.Web.Services.Models.v4.Rotations
 
 		/// <summary>Block mode: members kept out because their qualification is not current.</summary>
 		public int BlockedCount { get; set; }
+
+		/// <summary>Block mode: who is kept out (a supervisor may seat one anyway with OverrideSeat).</summary>
+		public List<SeatMemberData> Blocked { get; set; } = new List<SeatMemberData>();
+
+		/// <summary>Move-up and backfill suggestions for a short, active seat; empty unless asked for with suggestions=true. Nothing is assigned.</summary>
+		public List<SeatSuggestionData> Suggestions { get; set; } = new List<SeatSuggestionData>();
+	}
+
+	public class SeatMemberData
+	{
+		public string UserId { get; set; }
+
+		public string Name { get; set; }
+	}
+
+	public class SeatSuggestionData
+	{
+		/// <summary>0 MoveUp (an on-duty member seated elsewhere moves up), 1 Backfill (an off-duty member called in).</summary>
+		public int Kind { get; set; }
+
+		public string UserId { get; set; }
+
+		public string Name { get; set; }
+
+		/// <summary>The role that lets the member sit (the seat's role, or one that covers it).</summary>
+		public string ViaRoleName { get; set; }
+
+		public bool Acting { get; set; }
+
+		public string PayCode { get; set; }
+
+		/// <summary>Would sit with a qualification warning (Warn mode). Block mode never suggests an unqualified member.</summary>
+		public bool QualificationWarning { get; set; }
+
+		/// <summary>Backfill: marked available (stand-by) for the whole day.</summary>
+		public bool StandBy { get; set; }
+
+		/// <summary>Move up: the seat the member leaves.</summary>
+		public int? FromShiftPositionId { get; set; }
+
+		public string FromPositionName { get; set; }
+
+		/// <summary>Move up: the seat the member leaves is optional.</summary>
+		public bool FromOptionalSeat { get; set; }
+
+		/// <summary>Move up: who could take the seat the member leaves; null for none.</summary>
+		public string BackfillUserId { get; set; }
+
+		public string BackfillName { get; set; }
+
+		/// <summary>Move up: the backfill is already on duty (no call-in).</summary>
+		public bool BackfillOnDuty { get; set; }
+	}
+
+	/// <summary>Seat a member the seat's Block mode keeps out, on one shift day (audited).</summary>
+	public class OverrideSeatInput
+	{
+		public int ShiftDayId { get; set; }
+
+		public int ShiftPositionId { get; set; }
+
+		public string UserId { get; set; }
 	}
 
 	public class SeatData
@@ -314,6 +393,15 @@ namespace Resgrid.Web.Services.Models.v4.Rotations
 		public string ViaRoleName { get; set; }
 
 		public bool QualificationWarning { get; set; }
+
+		/// <summary>Seated by a supervisor's override despite Block mode (the "Overridden" badge).</summary>
+		public bool Overridden { get; set; }
+
+		/// <summary>The override to remove with RemoveSeatOverride; null when not overridden.</summary>
+		public int? ShiftSeatOverrideId { get; set; }
+
+		/// <summary>Acting pay code, when acting.</summary>
+		public string PayCode { get; set; }
 	}
 
 	/// <summary>
@@ -331,7 +419,8 @@ namespace Resgrid.Web.Services.Models.v4.Rotations
 
 		/// <summary>
 		/// disabled, not_allowed, not_found, invalid_name, invalid_grid, pattern_in_use, invalid_crew, invalid_code, invalid_anchor,
-		/// invalid_horizon, invalid_exception, invalid_rule, invalid_groups, not_a_rotation_shift, already_cancelled.
+		/// invalid_horizon, invalid_exception, invalid_rule, invalid_groups, not_a_rotation_shift, already_cancelled, not_blocked (a seat
+		/// override for a member the seat does not keep out), invalid_time_off_type (a relief rule's time-off type is not an active type).
 		/// </summary>
 		public string Error { get; set; }
 
@@ -340,7 +429,7 @@ namespace Resgrid.Web.Services.Models.v4.Rotations
 
 		/// <summary>
 		/// On success, the row the action is about: the pattern, exception, relief rule, relief day, position or role coverage id it saved or
-		/// removed. Rotation preview, save and remove return the ShiftId (not a ShiftRotationId; a preview saves nothing). Null on failure.
+		/// removed (OverrideSeat: the override id). Rotation preview, save and remove return the ShiftId (not a ShiftRotationId; a preview saves nothing). Null on failure.
 		/// </summary>
 		public int? Id { get; set; }
 

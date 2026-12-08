@@ -1338,4 +1338,7 @@
     <value>Zatwierdzam wniosek urlopowy {0} (kod treści {1}).</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="StatementTimecardApproval" xml:space="preserve">
+    <value>Zatwierdzam kartę czasu pracy {0} (kod treści {1}).</value>
+  </data>
 </root>

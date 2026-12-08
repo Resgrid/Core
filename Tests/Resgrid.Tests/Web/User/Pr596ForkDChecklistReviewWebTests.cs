@@ -74,7 +74,7 @@ namespace Resgrid.Tests.Web.User
 		}
 
 		private ChecklistReviewPanelViewComponent Panel() =>
-			Component(new ChecklistReviewPanelViewComponent(_reviews.Object, _workforcePro.Object, Mock.Of<IProtectedGrantContext>(), _roles.Object, _groups.Object, _departments.Object));
+			Component(new ChecklistReviewPanelViewComponent(_reviews.Object, _workforcePro.Object, Mock.Of<IProtectedGrantContext>(), _roles.Object, _groups.Object, _departments.Object, _text.Object));
 
 		private ChecklistReviewPolicyViewComponent PolicySection() =>
 			Component(new ChecklistReviewPolicyViewComponent(_reviews.Object, _workforcePro.Object, _roles.Object, _groups.Object, _departments.Object, _text.Object));

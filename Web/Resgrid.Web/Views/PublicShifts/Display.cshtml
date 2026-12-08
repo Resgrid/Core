@@ -1,0 +1,99 @@
+@model Resgrid.Model.ShiftSharing.StationDisplayView
+@using System.Globalization
+@using System.Linq
+@using Resgrid.Model.ShiftSharing
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftSharing.ShiftSharing> text
+@*
+    The station display (shifts plan SM2): a full-screen, dark, wall-friendly page for one station (department group) showing the shift on
+    now and the next one: who is on (names only when the display shows them), their positions and the open positions. No scripts (the CSP
+    forbids them); a meta refresh every minute keeps it current without counting a view.
+*@
+@{
+    Layout = null;
+    var culture = CultureInfo.CurrentUICulture;
+    string Time(DateTime local) => local.ToString("t", culture);
+    string Range(DateTime start, DateTime end) => start.Date == end.Date ? Time(start) + " – " + Time(end) : start.ToString("ddd", culture) + " " + Time(start) + " – " + end.ToString("ddd", culture) + " " + Time(end);
+    string Open(SharedRosterGroup g) => string.Join(", ", g.Needs.Where(n => n.Open > 0).Select(n => (n.RoleName ?? text["Position"].Value) + " × " + n.Open.ToString(culture)));
+    var station = string.IsNullOrWhiteSpace(Model.StationName) ? text["Station"].Value : Model.StationName;
+}
+<!DOCTYPE html>
+<html lang="@culture.TwoLetterISOLanguageName" dir="@(culture.TextInfo.IsRightToLeft ? "rtl" : "ltr")">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <meta http-equiv="refresh" content="@Resgrid.Web.Controllers.PublicShiftsController.DisplayRefreshSeconds;url=?@Resgrid.Web.Controllers.PublicShiftsController.RefreshQuery=1" />
+    <title>@station - @Model.DepartmentName</title>
+    <link rel="stylesheet" href="~/css/public-shifts.css" asp-append-version="true" />
+</head>
+<body class="rgps rgps-display">
+    <main class="rgps-display-page">
+        <header class="rgps-display-head">
+            <div>
+                <h1>@station</h1>
+                @if (!string.IsNullOrWhiteSpace(Model.DepartmentName))
+                {
+                    <p class="rgps-department">@Model.DepartmentName</p>
+                }
+            </div>
+            <p class="rgps-clock">@Model.GeneratedOnLocal.ToString("t", culture)<span class="rgps-clock-date">@Model.GeneratedOnLocal.ToString("D", culture)</span></p>
+        </header>
+        <div class="rgps-display-columns">
+            @foreach (var column in new[] { ("now", text["DisplayNow"].Value, Model.Current, text["DisplayNothingNow"].Value), ("next", text["DisplayNext"].Value, Model.Next, text["DisplayNothingNext"].Value) })
+            {
+                <section class="rgps-display-column rgps-display-@column.Item1" aria-labelledby="col-@column.Item1">
+                    <h2 id="col-@column.Item1">@column.Item2</h2>
+                    @if (column.Item3.Count == 0)
+                    {
+                        <p class="rgps-empty">@column.Item4</p>
+                    }
+                    @foreach (var shift in column.Item3)
+                    {
+                        <article class="rgps-display-shift">
+                            <h3>@(string.IsNullOrWhiteSpace(shift.Name) ? text["Shift"].Value : shift.Name) <span class="rgps-when">@Range(shift.StartsLocal, shift.EndsLocal)</span></h3>
+                            @foreach (var group in shift.Groups)
+                            {
+                                <p class="rgps-counts">
+                                    @string.Format(culture, text["PublicOnDutyCount"].Value, group.OnDutyCount)
+                                    @if (group.OpenCount > 0)
+                                    {
+                                        <span class="rgps-open-count">@string.Format(culture, text["PublicOpenCount"].Value, group.OpenCount)</span>
+                                    }
+                                    else if (group.Needs.Count > 0)
+                                    {
+                                        <span class="rgps-full">@text["DisplayFull"]</span>
+                                    }
+                                </p>
+                                @if (Model.IncludeNames && group.Members.Count > 0)
+                                {
+                                    <ul class="rgps-members">
+                                        @foreach (var member in group.Members)
+                                        {
+                                            <li>
+                                                <span class="rgps-name">@member.Name</span>
+                                                @if (member.Roles.Count > 0)
+                                                {
+                                                    <span class="rgps-roles">@string.Join(", ", member.Roles)</span>
+                                                }
+                                                @if (member.Partial)
+                                                {
+                                                    <span class="rgps-partial">@Range(member.StartsLocal, member.EndsLocal)</span>
+                                                }
+                                            </li>
+                                        }
+                                    </ul>
+                                }
+                                @if (group.OpenCount > 0)
+                                {
+                                    <p class="rgps-open"><strong>@text["OpenPositions"]:</strong> @Open(group)</p>
+                                }
+                            }
+                        </article>
+                    }
+                </section>
+            }
+        </div>
+    </main>
+</body>
+</html>

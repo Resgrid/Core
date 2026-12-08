@@ -35,7 +35,16 @@
 		TradeLimitReached,
 
 		/// <summary>The member owes more trade hours than the department allows before asking for another trade.</summary>
-		TradeHoursOwedLimit
+		TradeHoursOwedLimit,
+
+		/// <summary>The member is already on the day's waitlist for the group (SM2).</summary>
+		AlreadyWaitlisted,
+
+		/// <summary>The group has a seat the member fits (or takes anyone): sign up instead of joining the waitlist (SM2).</summary>
+		SeatAvailable,
+
+		/// <summary>The member is not on the day's waitlist (SM2).</summary>
+		NotOnWaitlist
 	}
 
 	public class ShiftActionResult<T>

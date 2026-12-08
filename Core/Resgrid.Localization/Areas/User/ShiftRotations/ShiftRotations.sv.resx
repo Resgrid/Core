@@ -679,7 +679,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="WindowHelp" xml:space="preserve">
-    <value>Lämna tomt för hela dagen. Tider går över midnatt (19:00 till 07:00).</value>
+    <value>Lämna tomt för hela dagen. Timmarna räknas från skiftets start (00:00 är starten), så 12:00 till 00:00 är andra halvan av ett 24-timmarsskift.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="SavePosition" xml:space="preserve">
@@ -806,6 +806,110 @@
     <value>Utesluten (ej behörig): {0}</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="ReliefTimeOffLabel" xml:space="preserve">
+    <value>Bevilja som frånvaro</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefTimeOffNone" xml:space="preserve">
+    <value>Nej (vanlig avlösningsledighet)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefTimeOffHelp" xml:space="preserve">
+    <value>Med en typ blir varje avlösningsdag en godkänd frånvaroansökan av den typen, så den räknas i vem som är borta, tidkort och frånvarorapporter. Den ändras bara här: byter du typ beviljas regelns framtida avlösningsdagar på nytt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefTimeOffType" xml:space="preserve">
+    <value>Frånvaro: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefDayAsTimeOff" xml:space="preserve">
+    <value>Frånvaro</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeatOverridden" xml:space="preserve">
+    <value>Medlemmen är placerad den här dagen trots behörighetsspärren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeatOverrideRemoved" xml:space="preserve">
+    <value>Åsidosättningen är borttagen. Platsens behörighetsspärr gäller igen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OverriddenBadge" xml:space="preserve">
+    <value>Åsidosatt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemoveOverride" xml:space="preserve">
+    <value>Ta bort åsidosättning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeatAnyway" xml:space="preserve">
+    <value>Placera ändå</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeatAnywayFor" xml:space="preserve">
+    <value>Placera {0} ändå</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmSeatAnyway" xml:space="preserve">
+    <value>Placera den här medlemmen den här dagen trots att behörigheten inte är aktuell? Åsidosättningen registreras i granskningsloggen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionsHeader" xml:space="preserve">
+    <value>Förslag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionsHelp" xml:space="preserve">
+    <value>Vem som kan fylla platsen. Inget tilldelas förrän du ändrar schemat.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionMoveUp" xml:space="preserve">
+    <value>Flytta upp {0} från {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionBackfill" xml:space="preserve">
+    <value>sedan tar {0} den platsen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionOnDuty" xml:space="preserve">
+    <value>i tjänst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionCallIn" xml:space="preserve">
+    <value>inkallning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionNoBackfill" xml:space="preserve">
+    <value>ingen som tar den lediga platsen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionOptionalSeat" xml:space="preserve">
+    <value>valfri plats</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionCallInMember" xml:space="preserve">
+    <value>Kalla in {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionStandBy" xml:space="preserve">
+    <value>Beredskap</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoSuggestions" xml:space="preserve">
+    <value>Ingen i eller utanför tjänst kan fylla den här platsen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartHandover" xml:space="preserve">
+    <value>Starta överlämning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetUpHandover" xml:space="preserve">
+    <value>Konfigurera överlämning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetUpHandoverHelp" xml:space="preserve">
+    <value>Installera postmallen Skiftöverlämning för att starta en överlämning från en skiftdag.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="ShiftRotationButton" xml:space="preserve">
     <value>Rotation</value>
     <comment>machine-translated</comment>
@@ -880,6 +984,14 @@
   </data>
   <data name="Error.AlreadyCancelled" xml:space="preserve">
     <value>Kompdagen är redan avbokad eller har börjat.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotBlocked" xml:space="preserve">
+    <value>Den medlemmen hålls inte borta från den här platsen, så det finns inget att åsidosätta.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidTimeOffType" xml:space="preserve">
+    <value>Välj en av avdelningens aktiva frånvarotyper.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Error.InvalidWindow" xml:space="preserve">

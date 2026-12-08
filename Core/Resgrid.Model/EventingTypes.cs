@@ -48,6 +48,12 @@
 		DispatcherQueueUpdated = 20,
 
 		/// <summary>An intake SMS conversation changed (hub event <c>intakeConversationUpdated</c>: call id, payload = conversation id, state, handler; M0325).</summary>
-		IntakeConversationUpdated = 21
+		IntakeConversationUpdated = 21,
+
+		/// <summary>
+		/// A shift day's roster changed (hub event <c>shiftRosterUpdated</c>: item id = the ShiftDayId, payload = shift id and local day;
+		/// shifts plan SM1): web shift pages and Omni refetch the day. Never carries names.
+		/// </summary>
+		ShiftRosterUpdated = 22
 	}
 }

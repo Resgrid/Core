@@ -1,0 +1,77 @@
+@model Resgrid.Web.Areas.User.Models.TimePay.TimePayKiosksView
+@using Resgrid.Web.Areas.User.Models.TimePay
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.TimePay.TimePay> L
+@*
+    Station kiosks (Workforce Pro SM7 time clock): a kiosk is a screen a supervisor opens on a station device. It shows a code that changes
+    every 30 seconds; members type or scan it on their own signed-in device, so the punch is theirs and is placed at that station.
+    No shared PIN and no device token.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + L["TimeAndPay"];
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox" id="kiosks">
+        <div class="ibox-title"><h3 class="h5"><i class="fa fa-tablet" aria-hidden="true"></i> @L["StationKiosks"]</h3></div>
+        <div class="ibox-content">
+            <p class="text-muted">@L["StationKiosksHelp"]</p>
+            @if (Model.Kiosks.Count == 0)
+            {
+                <p class="text-muted" id="kiosks-empty">@L["NoKiosks"]</p>
+            }
+            else
+            {
+                <table class="table table-striped" id="kiosks-table">
+                    <caption class="sr-only">@L["StationKiosks"]</caption>
+                    <thead><tr><th>@L["Name"]</th><th>@L["Station"]</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var kiosk in Model.Kiosks)
+                        {
+                            <tr>
+                                <td>@kiosk.Name @if (kiosk.IsArchived) { <span class="label label-default">@L["Archived"]</span> }</td>
+                                <td>@(kiosk.DepartmentGroupId.HasValue && Model.StationNames.TryGetValue(kiosk.DepartmentGroupId.Value, out var station) ? station : "")</td>
+                                <td class="text-right">
+                                    @if (!kiosk.IsArchived)
+                                    {
+                                        <a class="btn btn-xs btn-default" asp-action="Kiosk" asp-route-id="@kiosk.Id"><i class="fa fa-desktop" aria-hidden="true"></i> @L["OpenKioskScreen"]</a>
+                                    }
+                                    @if (Model.CanEdit)
+                                    {
+                                        <form asp-action="SaveKiosk" method="post" class="form-inline" style="display:inline-block">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@kiosk.Id" /><input type="hidden" name="revision" value="@kiosk.Revision" />
+                                            <input type="hidden" name="name" value="@kiosk.Name" /><input type="hidden" name="departmentGroupId" value="@kiosk.DepartmentGroupId" />
+                                            <input type="hidden" name="isArchived" value="@(kiosk.IsArchived ? "false" : "true")" />
+                                            <button type="submit" class="btn btn-xs btn-white">@(kiosk.IsArchived ? L["Restore"] : L["Archive"])</button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+
+            @if (Model.CanEdit)
+            {
+                <h4 class="h5 m-t-md">@L["AddKiosk"]</h4>
+                <form asp-action="SaveKiosk" method="post" class="form-inline" id="kiosk-add">
+                    @Html.AntiForgeryToken()
+                    <label class="sr-only" for="kiosk-name">@L["Name"]</label>
+                    <input type="text" class="form-control input-sm" id="kiosk-name" name="name" maxlength="100" required placeholder="@L["Name"]" />
+                    <label class="sr-only" for="kiosk-station">@L["Station"]</label>
+                    <select class="form-control input-sm" id="kiosk-station" name="departmentGroupId">
+                        <option value="">@L["NoStation"]</option>
+                        @foreach (var item in Model.Stations)
+                        {
+                            <option value="@item.Value">@item.Text</option>
+                        }
+                    </select>
+                    <button type="submit" class="btn btn-primary btn-sm">@L["Save"]</button>
+                </form>
+            }
+        </div>
+    </div>
+</div>

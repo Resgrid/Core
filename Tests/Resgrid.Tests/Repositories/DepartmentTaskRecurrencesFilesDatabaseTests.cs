@@ -55,6 +55,7 @@ namespace Resgrid.Tests.Repositories
 		}
 		private WorkforceRowRepository Repository(IUnitOfWork uow) => new(Connections(), Configuration(), uow, Mock.Of<IQueryFactory>());
 		private IMigration Sm10b() => IsPostgres ? new M0431_AddDepartmentTaskRecurrencesAndFilesPg() : new M0431_AddDepartmentTaskRecurrencesAndFiles();
+		private IMigration CrewAnchors() => IsPostgres ? new M0457_AddWorkforceCrewAnchorsPg() : new M0457_AddWorkforceCrewAnchors();
 
 		[OneTimeSetUp]
 		public async Task CreateOnlyAnIsolatedDatabase()
@@ -98,8 +99,8 @@ INSERT INTO {Q("Departments")} VALUES(77),(88);
 CREATE TABLE {Q("FeatureFlags")} ({Q("FeatureFlagId")} int {identity} PRIMARY KEY, {Q("FlagKey")} {text}(256) NOT NULL, {Q("Name")} {text}(256), {Q("Description")} {text}(1000), {Q("Category")} {text}(128), {Q("IsEnabledGlobally")} {boolean} NOT NULL);
 CREATE TABLE {Q("Workshifts")} ({Q("WorkshiftId")} {text}(64) PRIMARY KEY, {Q("DepartmentId")} int NOT NULL, {Q("DeletedOn")} {stamp} NULL);
 CREATE TABLE {Q("WorkshiftDays")} ({Q("WorkshiftDayId")} int {identity} PRIMARY KEY, {Q("WorkshiftId")} {text}(64) NOT NULL, {Q("Day")} {stamp} NOT NULL);
-CREATE TABLE {Q("Shifts")} ({Q("ShiftId")} int PRIMARY KEY, {Q("DepartmentId")} int NOT NULL, {Q("StartTime")} {text}(10) NULL, {Q("EndTime")} {text}(10) NULL, {Q("Hours")} int NULL);
-CREATE TABLE {Q("ShiftDays")} ({Q("ShiftDayId")} int {identity} PRIMARY KEY, {Q("ShiftId")} int NOT NULL, {Q("Day")} {stamp} NOT NULL);");
+CREATE TABLE {Q("Shifts")} ({Q("ShiftId")} int PRIMARY KEY, {Q("DepartmentId")} int NOT NULL, {Q("StartTime")} {text}(10) NULL, {Q("EndTime")} {text}(10) NULL, {Q("Hours")} int NULL, {Q("StartMinuteOfDay")} int NULL, {Q("DurationMinutes")} int NULL);
+CREATE TABLE {Q("ShiftDays")} ({Q("ShiftDayId")} int {identity} PRIMARY KEY, {Q("ShiftId")} int NOT NULL, {Q("Day")} {stamp} NOT NULL, {Q("StartsOnUtc")} {stamp} NULL, {Q("EndsOnUtc")} {stamp} NULL);");
 			}
 			var source = new Mock<IMigrationSource>(); source.Setup(s => s.GetMigrations()).Returns(new IMigration[]
 			{
@@ -107,7 +108,8 @@ CREATE TABLE {Q("ShiftDays")} ({Q("ShiftDayId")} int {identity} PRIMARY KEY, {Q(
 				IsPostgres ? new M0428_AddDepartmentTasksPg() : new M0428_AddDepartmentTasks(),
 				IsPostgres ? new M0433_AddDepartmentTaskRequestIdsPg() : new M0433_AddDepartmentTaskRequestIds(),
 				IsPostgres ? new M0434_AddDepartmentTaskRequestSourceRefsPg() : new M0434_AddDepartmentTaskRequestSourceRefs(),
-				Sm10b()
+				Sm10b(),
+				CrewAnchors()
 			});
 			_runner = new ServiceCollection().AddFluentMigratorCore().ConfigureRunner(r =>
 			{
@@ -241,8 +243,9 @@ CREATE TABLE {Q("ShiftDays")} ({Q("ShiftDayId")} int {identity} PRIMARY KEY, {Q(
 				await db.ExecuteAsync($"INSERT INTO {Q("Workshifts")} ({Q("WorkshiftId")}, {Q("DepartmentId")}) VALUES ('ws-1', 77), ('ws-gone', 77)");
 				await db.ExecuteAsync($"UPDATE {Q("Workshifts")} SET {Q("DeletedOn")} = @D WHERE {Q("WorkshiftId")} = 'ws-gone'", new { D = At(0) });
 				await db.ExecuteAsync($"INSERT INTO {Q("WorkshiftDays")} ({Q("WorkshiftId")}, {Q("Day")}) VALUES ('ws-1', @A), ('ws-1', @B), ('ws-gone', @A)", new { A = At(60 * 24), B = At(60 * 24 * 10) });
-				await db.ExecuteAsync($"INSERT INTO {Q("Shifts")} ({Q("ShiftId")}, {Q("DepartmentId")}, {Q("StartTime")}, {Q("EndTime")}) VALUES (12, 77, '07:00', '19:00')");
-				await db.ExecuteAsync($"INSERT INTO {Q("ShiftDays")} ({Q("ShiftId")}, {Q("Day")}) VALUES (12, @A), (12, @B)", new { A = new DateTime(2026, 11, 30), B = new DateTime(2026, 12, 20) });
+				await db.ExecuteAsync($"INSERT INTO {Q("Shifts")} ({Q("ShiftId")}, {Q("DepartmentId")}, {Q("StartTime")}, {Q("EndTime")}, {Q("StartMinuteOfDay")}, {Q("DurationMinutes")}) VALUES (12, 77, '07:00', '19:00', 420, 720)");
+				await db.ExecuteAsync($"INSERT INTO {Q("ShiftDays")} ({Q("ShiftId")}, {Q("Day")}, {Q("StartsOnUtc")}, {Q("EndsOnUtc")}) VALUES (12, @A, @S, @E), (12, @B, NULL, NULL), (12, @C, NULL, NULL)",
+					new { A = new DateTime(2026, 11, 30), B = new DateTime(2026, 12, 20), C = new DateTime(2026, 12, 1), S = new DateTime(2026, 11, 30, 12, 0, 0), E = new DateTime(2026, 12, 1, 0, 0, 0) });
 			}
 
 			(await ReadAsync(r => r.WorkshiftExistsAsync(77, "ws-1"))).Should().BeTrue();
@@ -253,9 +256,15 @@ CREATE TABLE {Q("ShiftDays")} ({Q("ShiftDayId")} int {identity} PRIMARY KEY, {Q(
 			(await ReadAsync(r => r.ShiftExistsAsync(77, 12))).Should().BeTrue();
 			(await ReadAsync(r => r.ShiftExistsAsync(88, 12))).Should().BeFalse();
 			var days = await ReadAsync(r => r.ShiftDaysAsync(77, 12, new DateTime(2026, 11, 27), new DateTime(2026, 12, 6)));
-			days.Should().ContainSingle();
-			days[0].Day.Should().Be(new DateTime(2026, 11, 30));
-			days[0].StartTime.Should().Be("07:00");
+			days.Select(d => d.Day).Should().Equal(new DateTime(2026, 11, 30), new DateTime(2026, 12, 1));
+			days[0].Shift.StartTime.Should().Be("07:00");
+			days[0].Shift.StartMinuteOfDay.Should().Be(420, "SM1 reads the time model");
+			days[0].Shift.DurationMinutes.Should().Be(720);
+			days[0].StartsOnUtc.Should().Be(new DateTime(2026, 11, 30, 12, 0, 0));
+			days[0].StartsOnUtc!.Value.Kind.Should().Be(DateTimeKind.Utc);
+			days[0].EndsOnUtc.Should().Be(new DateTime(2026, 12, 1, 0, 0, 0));
+			days[1].StartsOnUtc.Should().BeNull("a day without stored instants falls back to the shift's times");
+			days[0].ShiftDayId.Should().BePositive();
 			(await ReadAsync(r => r.ShiftDaysAsync(88, 12, new DateTime(2026, 11, 27), new DateTime(2026, 12, 6)))).Should().BeEmpty();
 		}
 
@@ -306,6 +315,42 @@ CREATE TABLE {Q("ShiftDays")} ({Q("ShiftDayId")} int {identity} PRIMARY KEY, {Q(
 					: "SELECT COUNT(1) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME = 'DepartmentTasks'")).Should().Be(1, "M0428's tasks table stays");
 			}
 			runner.Up(Sm10b());
+			runner.Up(CrewAnchors());
+			await WriteAsync(r => r.InsertAsync(NewRecurrence(77)));
+			(await CountAsync("DepartmentTaskRecurrences", 77)).Should().Be(1);
+		}
+
+		private async Task<int> CrewColumnsAsync()
+		{
+			await using var db = Connect(_connection);
+			return await db.ExecuteScalarAsync<int>(IsPostgres
+				? "SELECT COUNT(1) FROM information_schema.columns WHERE table_schema = 'public' AND column_name = 'crew' AND table_name = 'departmenttaskrecurrences'"
+				: "SELECT COUNT(1) FROM INFORMATION_SCHEMA.COLUMNS WHERE COLUMN_NAME = 'Crew' AND TABLE_NAME = 'DepartmentTaskRecurrences'");
+		}
+
+		[Test]
+		public async Task A_per_crew_recurrence_keeps_its_crew_label_and_matches_it_case_insensitively()
+		{
+			var crew = NewRecurrence(77);
+			crew.Frequency = 1; crew.Crew = "B";
+			await WriteAsync(async r => { await r.InsertAsync(crew); await r.InsertAsync(NewRecurrence(77)); });
+
+			(await ReadAsync(r => r.GetAsync<DepartmentTaskRecurrence>(77, crew.Id))).Crew.Should().Be("B");
+			(await ReadAsync(r => r.ListAsync<DepartmentTaskRecurrence>(77, new { Crew = "b" }))).Should().ContainSingle(x => x.Id == crew.Id, "a crew label compares like the rotation's");
+			(await ReadAsync(r => r.ListAsync<DepartmentTaskRecurrence>(77, new { Crew = (string)null }))).Should().ContainSingle(x => x.Crew == null);
+		}
+
+		[Test]
+		public async Task The_crew_migration_reruns_as_a_no_op_and_rolls_back_only_its_column()
+		{
+			var runner = _runner.GetRequiredService<IMigrationRunner>();
+			runner.Up(CrewAnchors());
+			(await CrewColumnsAsync()).Should().Be(1);
+			runner.Down(CrewAnchors());
+			(await CrewColumnsAsync()).Should().Be(0);
+			(await CountAsync("DepartmentTaskRecurrences", 77)).Should().Be(0, "the table stays");
+			runner.Up(CrewAnchors());
+			(await CrewColumnsAsync()).Should().Be(1);
 			await WriteAsync(r => r.InsertAsync(NewRecurrence(77)));
 			(await CountAsync("DepartmentTaskRecurrences", 77)).Should().Be(1);
 		}
@@ -324,12 +369,15 @@ CREATE TABLE {Q("ShiftDays")} ({Q("ShiftDayId")} int {identity} PRIMARY KEY, {Q(
 			var root = new System.IO.DirectoryInfo(TestContext.CurrentContext.TestDirectory);
 			while (root != null && !System.IO.File.Exists(System.IO.Path.Combine(root.FullName, "Resgrid.sln"))) root = root.Parent;
 			root.Should().NotBeNull();
-			var sql = System.IO.File.ReadAllText(System.IO.Path.Combine(root!.FullName, "Providers", "Resgrid.Providers.Migrations", "Migrations", "M0431_AddDepartmentTaskRecurrencesAndFiles.cs"));
-			var pg = System.IO.File.ReadAllText(System.IO.Path.Combine(root.FullName, "Providers", "Resgrid.Providers.MigrationsPg", "Migrations", "M0431_AddDepartmentTaskRecurrencesAndFilesPg.cs"));
+			// M0431 creates the tables; M0457 adds the SM3 crew anchor column to the recurrences.
+			var sql = System.IO.File.ReadAllText(System.IO.Path.Combine(root!.FullName, "Providers", "Resgrid.Providers.Migrations", "Migrations", "M0431_AddDepartmentTaskRecurrencesAndFiles.cs"))
+				+ System.IO.File.ReadAllText(System.IO.Path.Combine(root.FullName, "Providers", "Resgrid.Providers.Migrations", "Migrations", "M0457_AddWorkforceCrewAnchors.cs"));
+			var pg = System.IO.File.ReadAllText(System.IO.Path.Combine(root.FullName, "Providers", "Resgrid.Providers.MigrationsPg", "Migrations", "M0431_AddDepartmentTaskRecurrencesAndFilesPg.cs"))
+				+ System.IO.File.ReadAllText(System.IO.Path.Combine(root.FullName, "Providers", "Resgrid.Providers.MigrationsPg", "Migrations", "M0457_AddWorkforceCrewAnchorsPg.cs"));
 			foreach (var column in columns)
 			{
-				sql.Should().Contain("WithColumn(\"" + column + "\")", column);
-				pg.Should().Contain("WithColumn(\"" + column.ToLowerInvariant() + "\")", column);
+				(sql.Contains("WithColumn(\"" + column + "\")") || sql.Contains("AddColumn(\"" + column + "\")")).Should().BeTrue(column);
+				(pg.Contains("WithColumn(\"" + column.ToLowerInvariant() + "\")") || pg.Contains("ADD COLUMN IF NOT EXISTS " + column.ToLowerInvariant() + " ")).Should().BeTrue(column);
 			}
 			WorkforceTables.ProtectedContent.Should().Contain(table, "Content is wholly private (§12.5)");
 		}

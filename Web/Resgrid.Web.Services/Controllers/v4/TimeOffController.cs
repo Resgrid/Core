@@ -600,6 +600,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 			row.Hours = request.Hours;
 			row.ShiftDays = request.ShiftDays;
 			row.State = request.State;
+			row.Source = request.Source;
 			row.StateName = EnumName<TimeOffRequestStates>(request.State);
 			row.HasDocument = seesType && request.HasDocument;
 			row.SubmittedOn = Utc(request.SubmittedOn);

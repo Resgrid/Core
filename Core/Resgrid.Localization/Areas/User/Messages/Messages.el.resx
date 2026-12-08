@@ -309,4 +309,19 @@
     <value>Κανείς στη λίστα του μαθήματος δεν έχει αυτή την κατάσταση.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="CrewAudienceLabel" xml:space="preserve">
+    <value>Πληρώματα βάρδιας</value>
+  </data>
+  <data name="CrewAudiencePlaceholder" xml:space="preserve">
+    <value>Επιλέξτε πληρώματα...</value>
+  </data>
+  <data name="CrewAudienceOnDuty" xml:space="preserve">
+    <value>Πλήρωμα σε υπηρεσία (οποιοδήποτε)</value>
+  </data>
+  <data name="CrewAudienceHelp" xml:space="preserve">
+    <value>Ένα πλήρωμα είναι τα μέλη του τη στιγμή της αποστολής· το πλήρωμα σε υπηρεσία είναι όσοι είναι τότε σε υπηρεσία. Προστίθεται στους παραλήπτες που επιλέξατε παραπάνω.</value>
+  </data>
+  <data name="CrewAudienceNoMatch" xml:space="preserve">
+    <value>Κανείς δεν ανήκει αυτή τη στιγμή στα επιλεγμένα πληρώματα.</value>
+  </data>
 </root>

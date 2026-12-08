@@ -2052,6 +2052,38 @@
       "Availability": "available"
     },
     {
+      "Id": "permission.ShareShiftRosters",
+      "AreaId": "security",
+      "LabelKey": "Permission.ShareShiftRosters",
+      "HelpKey": "PermissionHelp.ShareShiftRosters",
+      "Binding": "PermissionTypes.ShareShiftRosters",
+      "ValueType": "permission",
+      "Classification": "Internal",
+      "Secret": false,
+      "Location": {
+        "Controller": "Security",
+        "Action": "Index"
+      },
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z",
+      "Impact": {
+        "Risk": "High",
+        "AudienceKey": "Impact.Audience",
+        "OperationKey": "Area.security",
+        "TimingKey": "Impact.PermissionTiming",
+        "ReversibilityKey": "Impact.PermissionReversal",
+        "VerificationKey": "Impact.Verify"
+      },
+      "Requires": [],
+      "Affects": [],
+      "Conflicts": [],
+      "DocumentationId": "permission.ShareShiftRosters",
+      "DefaultValue": "No permission row: department admins only",
+      "AllowedValues": "Actions 0, 1, 2, 4 and selected department role IDs for actions 2 and 4 (Everyone is not offered); group lock offered (a holder then shares only their own groups' rosters)",
+      "EvidenceSource": "ShiftSharingPermissionCatalog read by RosterShareService on the MVC Shifts Sharing page. Department calendar feeds, live roster links and station displays are audited when created, replaced or revoked (ids, kind and scope; never the link)",
+      "Availability": "available"
+    },
+    {
       "Id": "permission.CreateDocument",
       "AreaId": "security",
       "LabelKey": "Permission.CreateDocument",
@@ -9075,6 +9107,17 @@
       "Body": "Start Recall. Allows starting and closing an emergency recall, which reaches off-duty members (optionally of one group and with chosen roles) by critical push, and by SMS or voice when the delivery policy allows, and collects a headcount: coming with an ETA, or can't. An emergency recall ignores quiet hours and the per-campaign caps; its SMS and voice still count toward the month. Also allows starting a deployment availability poll, which asks who can go on a deployment and honours quiet hours and caps. Recalls are audited and raise the Recall started and Recall closed workflow triggers. With no saved rule only department admins may. Part of Shifts (free; SMS and voice are metered).",
       "SourcePath": "docs/admin-assist/settings-reference.md",
       "Anchor": "permission-startrecall",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z"
+    },
+    {
+      "Id": "permission.ShareShiftRosters",
+      "Locale": "en",
+      "TitleKey": "Permission.ShareShiftRosters",
+      "Body": "Share Shift Rosters. Allows creating, replacing and revoking department calendar feeds (iCal subscriptions of the shifts, with names but never contact data), live roster links (a read-only web page of who is on, by group, shift and days ahead, with names optional and an optional station map) and station displays (a full-screen board of the current and next shift at one station). Each is reached only by an unguessable link that can be revoked and, for live links, expires (90 days unless chosen otherwise); the link is shown once and only its hash is kept. Creating, replacing and revoking are audited. With the group lock a holder shares only their own groups' rosters. A member's own calendar feed needs no permission. With no saved rule only department admins may. Part of Shifts (free).",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "permission-shareshiftrosters",
       "PackVersion": "2026.09.25.2",
       "Owner": "Resgrid.Core",
       "ReviewedOn": "2026-12-07T00:00:00Z"

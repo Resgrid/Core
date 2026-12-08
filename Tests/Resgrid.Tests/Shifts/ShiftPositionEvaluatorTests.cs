@@ -124,5 +124,106 @@ namespace Resgrid.Tests.Shifts
 			fills.Single().Seats.Should().HaveCount(2);
 			fills.Single().Shortfall.Should().Be(1);
 		}
+
+		// ---------------------------------------------------------------- SM3 leftovers: overrides and suggestions (§4.5)
+
+		private static SeatQualification Lapsed(string user, int role) => user.StartsWith("lapsed") ? SeatQualification.Unqualified : SeatQualification.Qualified;
+
+		[Test]
+		public void A_seat_override_seats_a_blocked_member_for_that_seat_only_with_a_warning_and_the_overridden_badge()
+		{
+			var people = new[] { Person("lapsed", null, Medic) };
+			var overrides = new[] { new ShiftSeatOverride { ShiftSeatOverrideId = 9, ShiftPositionId = 1, UserId = "LAPSED" } };
+
+			var fill = ShiftPositionEvaluator.Evaluate(new[] { Seat(1, "Medic", Medic, mode: SeatQualificationModes.Block) }, people, Ladder, Lapsed, null, overrides).Single();
+
+			var seat = fill.Seats.Should().ContainSingle().Subject;
+			seat.UserId.Should().Be("lapsed");
+			seat.Overridden.Should().BeTrue();
+			seat.ShiftSeatOverrideId.Should().Be(9);
+			seat.QualificationWarning.Should().BeTrue();
+			fill.BlockedUserIds.Should().BeEmpty();
+			fill.Shortfall.Should().Be(0);
+
+			// An override names one seat: another Block seat still keeps the member out.
+			var other = ShiftPositionEvaluator.Evaluate(new[] { Seat(2, "Second medic", Medic, mode: SeatQualificationModes.Block) }, people, Ladder, Lapsed, null, overrides).Single();
+			other.Seats.Should().BeEmpty();
+			other.BlockedUserIds.Should().Equal("lapsed");
+		}
+
+		[Test]
+		public void A_short_seat_suggests_moving_up_a_seated_member_with_a_backfill_and_calling_in_off_duty_members_stand_by_first()
+		{
+			// The driver seat fills first (sort order) with the only engineer, leaving the officer seat short; the engineer can act up. The
+			// unseated firefighter cannot drive, so the driver seat's backfill is the off-duty engineer.
+			var positions = new[] { Seat(1, "Officer", Captain, sort: 1), Seat(2, "Driver", Engineer, sort: 0) };
+			var onDuty = new[] { Person("eng", null, Engineer), Person("ff", null, Firefighter) };
+			var fills = ShiftPositionEvaluator.Evaluate(positions, onDuty, Ladder);
+			var officer = fills.Single(f => f.Position.ShiftPositionId == 1);
+			officer.Shortfall.Should().Be(1);
+
+			var offDuty = new[] { Person("cpt-off", null, Captain), Person("lt-off", null, Lieutenant), Person("eng-off", null, Engineer), Person("ff-off", null, Firefighter) };
+			var suggestions = ShiftPositionEvaluator.Suggest(fills, onDuty, offDuty, Ladder, standBy: new HashSet<string> { "lt-off" });
+
+			suggestions.Should().OnlyContain(x => x.ShiftPositionId == 1);
+			var moveUp = suggestions.Should().ContainSingle(x => x.Kind == SeatSuggestionKinds.MoveUp).Subject;
+			moveUp.UserId.Should().Be("eng");
+			moveUp.Acting.Should().BeTrue();
+			moveUp.FromShiftPositionId.Should().Be(2);
+			moveUp.BackfillUserId.Should().Be("eng-off");
+			moveUp.BackfillOnDuty.Should().BeFalse();
+
+			var backfills = suggestions.Where(x => x.Kind == SeatSuggestionKinds.Backfill).ToList();
+			backfills.Select(x => x.UserId).Should().Equal("lt-off", "cpt-off", "eng-off");
+			backfills[0].StandBy.Should().BeTrue("stand-by members come first even when acting");
+			backfills[0].Acting.Should().BeTrue();
+			backfills[1].Acting.Should().BeFalse();
+			officer.Suggestions.Should().HaveCount(4);
+		}
+
+		[Test]
+		public void A_move_up_names_an_on_duty_backfill_and_block_mode_never_suggests_an_unqualified_member()
+		{
+			// Lieutenants act up for captain and can drive. "a-m" (engineer and lieutenant) takes the wheel first, the lapsed captain is kept out
+			// of the officer seat, and the engineer left unseated can drive if a-m moves up.
+			var coverages = new List<PersonnelRoleCoverage>
+			{
+				new PersonnelRoleCoverage { RoleId = Lieutenant, CoversRoleId = Captain, IsActing = true, PayCode = "ACT-CPT" },
+				new PersonnelRoleCoverage { RoleId = Lieutenant, CoversRoleId = Engineer }
+			};
+			var positions = new[] { Seat(1, "Officer", Captain, sort: 1, mode: SeatQualificationModes.Block), Seat(2, "Driver", Engineer, sort: 0) };
+			var onDuty = new[] { Person("a-m", null, Engineer, Lieutenant), Person("eng-b", null, Engineer), Person("lapsed-x", null, Captain) };
+			var fills = ShiftPositionEvaluator.Evaluate(positions, onDuty, coverages, Lapsed);
+			var officer = fills.Single(f => f.Position.ShiftPositionId == 1);
+			officer.Shortfall.Should().Be(1);
+			officer.BlockedUserIds.Should().Equal("lapsed-x");
+			fills.Single(f => f.Position.ShiftPositionId == 2).Seats.Single().UserId.Should().Be("a-m");
+
+			var suggestions = ShiftPositionEvaluator.Suggest(fills, onDuty, new[] { Person("lapsed-cpt", null, Captain), Person("cpt", null, Captain) }, coverages, Lapsed);
+
+			var moveUp = suggestions.Should().ContainSingle(x => x.Kind == SeatSuggestionKinds.MoveUp).Subject;
+			moveUp.UserId.Should().Be("a-m");
+			moveUp.Acting.Should().BeTrue();
+			moveUp.PayCode.Should().Be("ACT-CPT");
+			moveUp.BackfillUserId.Should().Be("eng-b");
+			moveUp.BackfillOnDuty.Should().BeTrue();
+			suggestions.Where(x => x.Kind == SeatSuggestionKinds.Backfill).Select(x => x.UserId).Should().Equal("cpt");
+		}
+
+		[Test]
+		public void No_suggestions_for_a_filled_or_inactive_seat_and_the_per_seat_cap_holds()
+		{
+			var night = Seat(2, "Night crew", Firefighter);
+			night.ActiveFromMinute = 720;
+			night.ActiveToMinute = 0;
+			var positions = new[] { Seat(1, "Crew", Firefighter, 1), night };
+			var fills = ShiftPositionEvaluator.Evaluate(positions, new[] { Person("ff", null, Firefighter) }, Ladder, null, 60);
+			var offDuty = Enumerable.Range(1, 9).Select(i => Person("off-" + i, null, Firefighter)).ToList();
+
+			ShiftPositionEvaluator.Suggest(fills, new[] { Person("ff", null, Firefighter) }, offDuty, Ladder).Should().BeEmpty();
+
+			var shortFills = ShiftPositionEvaluator.Evaluate(new[] { Seat(1, "Crew", Firefighter, 3) }, new[] { Person("ff", null, Firefighter) }, Ladder);
+			ShiftPositionEvaluator.Suggest(shortFills, new[] { Person("ff", null, Firefighter) }, offDuty, Ladder).Should().HaveCount(ShiftPositionEvaluator.MaxSuggestionsPerSeat);
+		}
 	}
 }

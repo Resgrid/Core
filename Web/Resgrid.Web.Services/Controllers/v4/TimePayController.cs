@@ -1,11 +1,13 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Resgrid.Model;
+using Resgrid.Model.Security;
 using Resgrid.Model.Services;
 using Resgrid.Model.WorkforcePay;
 using Resgrid.Providers.Claims;
@@ -30,10 +32,92 @@ namespace Resgrid.Web.Services.Controllers.v4
 	public class TimePayController : V4AuthenticatedApiControllerbase, IAsyncActionFilter
 	{
 		private readonly IWorkforcePayService _pay;
+		private readonly IStepUpPolicyService _stepUpPolicy;
+		private readonly IStepUpCapabilityService _stepUp;
+		private readonly IMfaEvidenceService _evidence;
+		private readonly IMfaPolicyService _mfaPolicy;
+		private readonly IProtectedDataGrantService _grants;
+		private readonly IDepartmentDataProtectionService _dataProtection;
+		private readonly IMfaCredentialStateService _credentialStates;
 
-		public TimePayController(IWorkforcePayService pay)
+		public TimePayController(IWorkforcePayService pay, IStepUpPolicyService stepUpPolicy, IStepUpCapabilityService stepUp, IMfaEvidenceService evidence,
+			IMfaPolicyService mfaPolicy, IProtectedDataGrantService grants, IDepartmentDataProtectionService dataProtection, IMfaCredentialStateService credentialStates)
 		{
 			_pay = pay;
+			_stepUpPolicy = stepUpPolicy;
+			_stepUp = stepUp;
+			_evidence = evidence;
+			_mfaPolicy = mfaPolicy;
+			_grants = grants;
+			_dataProtection = dataProtection;
+			_credentialStates = credentialStates;
+		}
+
+		/// <summary>
+		/// The L2 approval's step-up (shifts plan §12.4, Signatures area): the department's signatures rule decides. Optional: nothing asked.
+		/// Required: this session's server-side evidence (a second factor, or the password / SSO entered again where the rule allows it) within the
+		/// window, never anything from the body. Null to proceed; otherwise the one step-up refusal (403 step_up_required, area signatures). A
+		/// policy or evidence read that fails refuses (fail closed).
+		/// </summary>
+		private async Task<ObjectResult> SignaturesStepUpAsync(CancellationToken cancellationToken)
+		{
+			try
+			{
+				var sessionKey = ApiStepUpEvidence.SessionKey(HttpContext);
+				if (sessionKey == null)
+				{
+					if (!(await _stepUpPolicy.GetRuleAsync(DepartmentId, StepUpArea.Signatures, cancellationToken)).Required) return null;
+				}
+				else
+				{
+					var evaluation = await _stepUpPolicy.EvaluateAsync(new StepUpSubject
+					{
+						UserId = UserId, DepartmentId = DepartmentId, SessionKey = sessionKey,
+						AuthenticationGeneration = HttpProtectedGrantContext.SessionOf(HttpContext)?.AuthenticationGeneration ?? 0
+					}, StepUpArea.Signatures, cancellationToken);
+					if (evaluation?.Allowed == true) return null;
+				}
+			}
+			catch (Exception ex) when (!(ex is OperationCanceledException))
+			{
+				Framework.Logging.LogException(ex, "The timecard approval step-up could not be evaluated; refused.");
+			}
+			return await ApiStepUp.RefuseAsync(HttpContext, _stepUp, DepartmentId, UserId, StepUpArea.Signatures, cancellationToken);
+		}
+
+		/// <summary>
+		/// The payroll export's step-up (shifts plan §12.4-§12.5, ProtectedData area), as the ADP management commands take it: a second factor this
+		/// session completed within the protected-data window with a method the department accepts for protected data, or the
+		/// X-Resgrid-Protected-Grant header whose own verification is that recent, bound to this user, session and department at the current policy
+		/// epoch. A step-up-exempt grant is not proof (it was minted without a second factor). Null to proceed; otherwise 403 step_up_required, area
+		/// protected_data.
+		/// </summary>
+		private async Task<ObjectResult> ProtectedDataStepUpAsync(CancellationToken cancellationToken)
+		{
+			try
+			{
+				var rule = await _stepUpPolicy.GetRuleAsync(DepartmentId, StepUpArea.ProtectedData, cancellationToken);
+				var window = TimeSpan.FromMinutes(Math.Max(1, rule?.WindowMinutes ?? Config.TwoFactorConfig.StepUpVerificationWindowMinutes));
+				if (await ApiStepUpEvidence.HasRecentSecondFactorAsync(_evidence, _mfaPolicy, UserId, HttpContext, DepartmentId, MfaMethodScope.Adp, window, cancellationToken))
+					return null;
+				if (_grants.CanValidateGrants)
+				{
+					var token = Request.Headers[DataProtectionController.GrantHeader].ToString();
+					var policy = await _dataProtection.GetPolicyByDepartmentIdAsync(DepartmentId);
+					var outcome = _grants.ValidateGrant(token, DepartmentId, policy?.PolicyEpoch ?? 0, requiredScope: null, out var grant);
+					var now = DateTime.UtcNow;
+					if (outcome == ProtectedDataGrantValidationOutcome.Valid && !grant.StepUpExempt &&
+						await Resgrid.Services.ProtectedGrantBinding.CheckAsync(grant, UserId, HttpProtectedGrantContext.SessionOf(HttpContext), policy?.StepUpWindowMinutes,
+							_credentialStates) == ProtectedGrantBindingOutcome.Bound &&
+						grant.MfaAtUtc <= now.AddSeconds(30) && now - grant.MfaAtUtc <= window)
+						return null;
+				}
+			}
+			catch (Exception ex) when (!(ex is OperationCanceledException))
+			{
+				Framework.Logging.LogException(ex, "The payroll export step-up could not be evaluated; refused.");
+			}
+			return await ApiStepUp.RefuseAsync(HttpContext, _stepUp, DepartmentId, UserId, StepUpArea.ProtectedData, cancellationToken);
 		}
 
 		private WorkforcePayActor Actor => new WorkforcePayActor
@@ -167,11 +251,19 @@ namespace Resgrid.Web.Services.Controllers.v4
 		public async Task<ActionResult<TimePayApiResult<WorkforceTimecardDetailView>>> SubmitTimecard([FromBody] TimecardCommandApiInput input) =>
 			Reply(await _pay.SubmitTimecardAsync(Actor, RequiredId(Required(input).TimecardId), RequiredRevision(input)));
 
-		/// <summary>A supervisor approves a card (never their own unless a department administrator).</summary>
+		/// <summary>A supervisor approves a card at L2 (never their own unless a department administrator, never one whose lines they added or
+		/// changed). The department's signatures step-up rule applies: 403 step_up_required (area signatures) until this session verifies.</summary>
 		[HttpPost("ApproveTimecard")]
 		[ProducesResponseType(StatusCodes.Status200OK)]
-		public async Task<ActionResult<TimePayApiResult<WorkforceTimecardDetailView>>> ApproveTimecard([FromBody] TimecardCommandApiInput input) =>
-			Reply(await _pay.ApproveTimecardAsync(Actor, RequiredId(Required(input).TimecardId), RequiredRevision(input)));
+		[ProducesResponseType(StatusCodes.Status403Forbidden)]
+		public async Task<ActionResult<TimePayApiResult<WorkforceTimecardDetailView>>> ApproveTimecard([FromBody] TimecardCommandApiInput input, CancellationToken cancellationToken)
+		{
+			var id = RequiredId(Required(input).TimecardId);
+			var revision = RequiredRevision(input);
+			var refused = await SignaturesStepUpAsync(cancellationToken);
+			if (refused != null) return refused;
+			return Reply(await _pay.ApproveTimecardAsync(Actor, id, revision));
+		}
 
 		/// <summary>A supervisor returns a card to the member with a reason.</summary>
 		[HttpPost("ReturnTimecard")]
@@ -210,7 +302,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 				UserId = NullIfEmpty(input.UserId), Kind = input.Kind, PunchedOnLocal = correction ? input.PunchedOnLocal : null,
 				Source = PunchSource(correction, input.Source),
 				Latitude = input.Latitude, Longitude = input.Longitude, AccuracyMeters = input.AccuracyMeters,
-				ReplacesPunchId = NullIfEmpty(input.ReplacesPunchId), Void = input.Void, Reason = input.Reason
+				ReplacesPunchId = NullIfEmpty(input.ReplacesPunchId), Void = input.Void, Reason = input.Reason,
+				KioskCode = correction ? null : NullIfEmpty(input.KioskCode), KioskId = correction ? null : NullIfEmpty(input.KioskId)
 			}));
 		}
 
@@ -247,15 +340,26 @@ namespace Resgrid.Web.Services.Controllers.v4
 		/// <summary>Writes an immutable export batch of the period's locked cards (marks them exported; a re-export supersedes the last batch).</summary>
 		[HttpPost("CreateExportBatch")]
 		[ProducesResponseType(StatusCodes.Status200OK)]
-		public async Task<ActionResult<TimePayApiResult<WorkforcePayrollExportBatch>>> CreateExportBatch([FromBody] ExportBatchApiInput input) =>
-			Reply(await _pay.CreateExportBatchAsync(Actor, RequiredId(Required(input).ProfileId), NullIfEmpty(input.PayCalendarId), RequiredDate(input.PeriodDate)));
+		[ProducesResponseType(StatusCodes.Status403Forbidden)]
+		public async Task<ActionResult<TimePayApiResult<WorkforcePayrollExportBatch>>> CreateExportBatch([FromBody] ExportBatchApiInput input, CancellationToken cancellationToken)
+		{
+			var profileId = RequiredId(Required(input).ProfileId);
+			var periodDate = RequiredDate(input.PeriodDate);
+			var refused = await ProtectedDataStepUpAsync(cancellationToken);
+			if (refused != null) return refused;
+			return Reply(await _pay.CreateExportBatchAsync(Actor, profileId, NullIfEmpty(input.PayCalendarId), periodDate));
+		}
 
 		/// <summary>A batch's file, checked against its stored checksum (every download is audited).</summary>
 		[HttpGet("DownloadExportBatch/{id}")]
 		[ProducesResponseType(StatusCodes.Status200OK)]
-		public async Task<IActionResult> DownloadExportBatch(string id)
+		[ProducesResponseType(StatusCodes.Status403Forbidden)]
+		public async Task<IActionResult> DownloadExportBatch(string id, CancellationToken cancellationToken)
 		{
-			var file = await _pay.DownloadExportBatchAsync(Actor, RequiredId(id));
+			var batchId = RequiredId(id);
+			var refused = await ProtectedDataStepUpAsync(cancellationToken);
+			if (refused != null) return refused;
+			var file = await _pay.DownloadExportBatchAsync(Actor, batchId);
 			Response.Headers["X-Resgrid-Checksum"] = file.Checksum ?? string.Empty;
 			return File(file.Content, string.IsNullOrWhiteSpace(file.ContentType) ? "application/octet-stream" : file.ContentType, file.FileName);
 		}

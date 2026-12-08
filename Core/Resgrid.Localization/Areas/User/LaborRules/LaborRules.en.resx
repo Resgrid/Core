@@ -172,6 +172,15 @@
   <data name="Explain.BreakAfterHours" xml:space="preserve">
     <value>A shift of {0} hours needs a break after {1} hours.</value>
   </data>
+  <data name="Kind.OverlappingShift" xml:space="preserve">
+    <value>Overlapping shift</value>
+  </data>
+  <data name="Explain.OverlappingShift" xml:space="preserve">
+    <value>Overlaps {0} by {1} hours.</value>
+  </data>
+  <data name="Explain.OverlappingShiftUnnamed" xml:space="preserve">
+    <value>Overlaps another shift by {0} hours.</value>
+  </data>
   <data name="Explain.RollingAverageHours" xml:space="preserve">
     <value>Work averages {0} hours a week over the reference period; the limit is {1} hours.</value>
   </data>

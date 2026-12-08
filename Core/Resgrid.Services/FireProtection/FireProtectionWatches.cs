@@ -9,6 +9,7 @@ using Resgrid.Model;
 using Resgrid.Model.FireProtection;
 using Resgrid.Model.Helpers;
 using Resgrid.Model.Readiness;
+using Resgrid.Model.Rotations;
 
 namespace Resgrid.Services
 {
@@ -221,6 +222,14 @@ namespace Resgrid.Services
 			if (operatorId != null && watcherIds.Contains(operatorId, StringComparer.OrdinalIgnoreCase)) throw new FireProtectionException(400, "OperatorCannotWatch");
 			// The permit's recorded operator did the hot work, so that member never watches the job, whoever this start names as operator.
 			if (OperatorWatches(permit, watcherIds)) throw new FireProtectionException(400, "OperatorCannotWatch");
+			// Shifts SM3: the crew's members on duty now join the picked watchers. The operators are left out of the crew rather than refused:
+			// nobody picked them, and the rest of the crew can still watch.
+			if (!string.IsNullOrWhiteSpace(input.WatcherCrew))
+			{
+				foreach (var userId in await CrewWatchersAsync(actor.DepartmentId, input.WatcherCrew, operatorId, permit?.OperatorUserId))
+					if (!watcherIds.Contains(userId, StringComparer.OrdinalIgnoreCase)) watcherIds.Add(userId);
+				if (watcherIds.Count > MaxWatchers) throw new FireProtectionException(400, "TooMany");
+			}
 			// A type that requires scanning needs every checkpoint scanned: a named (unlabelled) checkpoint could only ever be ticked by hand.
 			if (type.RequireScan && names.Count > 0) throw new FireProtectionException(400, "ScanCheckpointRequired");
 			var now = Now;
@@ -320,6 +329,32 @@ namespace Resgrid.Services
 			});
 			await AlertAfterCommitAsync(actor.DepartmentId, () => NotifyAsync(actor.DepartmentId, notify, "AlertWatchTitle", "AlertWatchAssigned", PushCode(watchId), title));
 			return watchId;
+		}
+
+		/// <summary>
+		/// The watchers a crew gives at the start (Shifts SM3, D28): a crew label is that crew's members on duty now, "*" every crew's, through
+		/// the roster resolver; active members only, without <paramref name="excluded"/> (the operators). A label that names no crew (or rotations
+		/// turned off) is CrewNotFound; a crew that gives nobody is CrewNoneOnDuty, so a watch never starts believing a crew is on it.
+		/// </summary>
+		private async Task<List<string>> CrewWatchersAsync(int departmentId, string crew, params string[] excluded)
+		{
+			var token = crew.Trim();
+			var rotations = _rotations?.Value;
+			var now = Now;
+			var labels = rotations == null ? new List<string>() : CrewAudience.Labels(await rotations.GetCrewsAsync(departmentId, now));
+			// The crew as the department spells it (a label is matched without case).
+			var label = CrewAudience.IsOnDutyCrew(token) ? (labels.Count > 0 ? CrewAudience.OnDutyCrew : null)
+				: labels.FirstOrDefault(l => string.Equals(l, token, StringComparison.OrdinalIgnoreCase));
+			if (label == null) throw new FireProtectionException(400, "CrewNotFound");
+			var watchers = new List<string>();
+			foreach (var userId in await CrewAudience.ResolveAsync(rotations, departmentId, new[] { label }, now, labelsOnDutyOnly: true))
+			{
+				if (excluded.Any(e => string.Equals(e, userId, StringComparison.OrdinalIgnoreCase))) continue;
+				var member = await _departments.GetDepartmentMemberAsync(userId, departmentId, true);
+				if (DepartmentMemberStateHelper.IsActiveMember(member, departmentId)) watchers.Add(member.UserId);
+			}
+			if (watchers.Count == 0) throw new FireProtectionException(400, "CrewNoneOnDuty");
+			return watchers;
 		}
 
 		/// <summary>

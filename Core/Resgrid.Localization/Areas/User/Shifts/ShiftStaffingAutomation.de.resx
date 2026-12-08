@@ -118,10 +118,6 @@
     <value>Bei "Nur die unten markierten Schichten" zeigen auch die Seiten "Neue Schicht" und "Schicht bearbeiten" dafür ein Kontrollkästchen.</value>
     <comment>machine-translated</comment>
   </data>
-  <data name="StaticShiftsNote" xml:space="preserve">
-    <value>Statische Schichten (Workshifts) werden noch nicht berücksichtigt. Nur Schichten mit geplanten Tagen sind enthalten.</value>
-    <comment>machine-translated</comment>
-  </data>
   <data name="ChooseShifts" xml:space="preserve">
     <value>Markieren Sie mindestens eine Schicht oder wählen Sie "Jede Schicht".</value>
     <comment>machine-translated</comment>
@@ -432,6 +428,14 @@
   </data>
   <data name="ChangedSinceLoaded" xml:space="preserve">
     <value>Die Verfügbarkeits-Automatisierung wurde nach dem Öffnen dieser Seite von jemand anderem geändert, daher wurde nichts gespeichert. Laden Sie die Seite neu, um die aktuellen Einstellungen zu sehen, und nehmen Sie Ihre Änderungen dann erneut vor.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncludeStaticShiftsLabel" xml:space="preserve">
+    <value>Feste Schichtbesatzungen (Einheiten) einbeziehen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncludeStaticShiftsHelp" xml:space="preserve">
+    <value>Mitglieder einer festen Schichtbesatzung (Workshift) erhalten dieselben Start- und Endänderungen wie Schichttage. Das gilt für alle festen Schichten; die Schichtauswahl oben betrifft nur geplante Schichten.</value>
     <comment>machine-translated</comment>
   </data>
 </root>

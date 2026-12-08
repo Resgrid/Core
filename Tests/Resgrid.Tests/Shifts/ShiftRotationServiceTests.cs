@@ -93,6 +93,7 @@ namespace Resgrid.Tests.Shifts
 			public readonly Department Department = new Department { DepartmentId = Dept, ManagingUserId = Admin, TimeZone = "UTC" };
 			public readonly Mock<IShiftsService> Shifts = new Mock<IShiftsService>();
 			public readonly Mock<IMemberLeaveService> LeaveService = new Mock<IMemberLeaveService>();
+			public readonly Mock<ITimeOffService> TimeOff = new Mock<ITimeOffService>();
 			public readonly Mock<IEventAggregator> Events = new Mock<IEventAggregator>();
 			public readonly Mock<IRosterService> Roster = new Mock<IRosterService>();
 			public readonly Mock<IShiftReliefDaysRepository> ReliefDaysRepository;
@@ -243,7 +244,7 @@ namespace Resgrid.Tests.Shifts
 
 				Service = new ShiftRotationService(patterns.Object, rotations.Object, exceptions.Object, rules.Object, ruleMembers.Object, reliefDays.Object,
 					Shifts.Object, departments.Object, groups.Object, roles.Object, permissions.Object, flags.Object, LeaveService.Object,
-					new Lazy<IRosterService>(() => Roster.Object), Events.Object, Uow);
+					new Lazy<IRosterService>(() => Roster.Object), Events.Object, Uow, new Lazy<ITimeOffService>(() => TimeOff.Object));
 			}
 
 			private static T Replace<T>(List<T> rows, T row, Func<T, bool> same)
@@ -363,6 +364,98 @@ namespace Resgrid.Tests.Shifts
 			f.ReliefDays.Should().HaveCount(41, "nothing is written twice");
 			next.IsCancelled.Should().BeTrue("a person cancelled it");
 			f.Leave.Should().HaveCount(40);
+		}
+
+		/// <summary>Wires the time-off mock: the type exists, time off is on, grants write a TimeOff leave period and revokes remove it.</summary>
+		private static void WireTimeOff(Fixture f, int typeId, bool enabled = true)
+		{
+			f.TimeOff.Setup(t => t.IsEnabledAsync(Dept)).ReturnsAsync(enabled);
+			f.TimeOff.Setup(t => t.GetTypeAsync(Dept, typeId)).ReturnsAsync(new TimeOffType { TimeOffTypeId = typeId, DepartmentId = Dept, Name = "Kelly day" });
+			var nextRequest = 500;
+			f.TimeOff.Setup(t => t.GrantReliefAsync(Dept, It.IsAny<string>(), typeId, It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync((int _, string userId, int __, DateTime from, DateTime to, string ___, CancellationToken ____) =>
+				{
+					var period = new MemberLeavePeriod
+					{
+						MemberLeavePeriodId = f.Leave.Count + 1, DepartmentId = Dept, UserId = userId, StartsOn = from, EndsOn = to, Source = (int)MemberLeaveSources.TimeOff,
+						TimeOffRequestId = ++nextRequest, OffDuty = true
+					};
+					f.Leave.Add(period);
+					return period;
+				});
+			f.TimeOff.Setup(t => t.RevokeReliefAsync(Dept, It.IsAny<int>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync((int _, int requestId, string __, CancellationToken ___) => f.Leave.RemoveAll(l => l.TimeOffRequestId == requestId) > 0);
+		}
+
+		[Test]
+		public async Task A_relief_rule_with_a_time_off_type_grants_its_days_as_time_off_and_cancels_them_through_the_request()
+		{
+			var f = new Fixture();
+			WireTimeOff(f, 77);
+			var pattern = f.Kelly();
+			await f.Service.SaveRotationAsync(f.Binding(pattern), false, Admin);
+			var groups = Enumerable.Range(1, 7).ToDictionary(i => "m" + i, i => i);
+
+			var saved = await f.Service.SaveReliefRuleAsync(new ReliefRule { DepartmentId = Dept, ShiftId = ShiftId, Name = "Kelly", EveryNthTour = 7, TimeOffTypeId = 77 }, groups, Admin);
+
+			saved.Succeeded.Should().BeTrue();
+			saved.Value.TimeOffTypeId.Should().Be(77);
+			var written = f.ReliefDays.Where(d => !d.IsCancelled).ToList();
+			written.Should().HaveCount(41).And.OnlyContain(d => d.TimeOffRequestId.HasValue && d.MemberLeavePeriodId.HasValue);
+			f.Leave.Should().OnlyContain(l => l.Source == (int)MemberLeaveSources.TimeOff);
+			f.LeaveService.Verify(l => l.SaveReliefAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<string>(),
+				It.IsAny<CancellationToken>()), Times.Never);
+
+			var next = written.Single(d => d.Day == f.Today.AddDays(3));
+			var requestId = next.TimeOffRequestId.Value;
+			(await f.Service.CancelReliefDayAsync(Dept, next.ShiftReliefDayId, Admin)).Succeeded.Should().BeTrue();
+			f.TimeOff.Verify(t => t.RevokeReliefAsync(Dept, requestId, Admin, It.IsAny<CancellationToken>()), Times.Once);
+			f.LeaveService.Verify(l => l.RemoveReliefAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Never);
+			next.TimeOffRequestId.Should().BeNull();
+			f.Leave.Should().HaveCount(40);
+		}
+
+		[Test]
+		public async Task Relief_falls_back_to_plain_leave_when_time_off_is_off_and_a_missing_type_is_refused()
+		{
+			var f = new Fixture();
+			WireTimeOff(f, 77, enabled: false);
+			var pattern = f.Kelly();
+			await f.Service.SaveRotationAsync(f.Binding(pattern), false, Admin);
+			var groups = Enumerable.Range(1, 7).ToDictionary(i => "m" + i, i => i);
+
+			var missing = await f.Service.SaveReliefRuleAsync(new ReliefRule { DepartmentId = Dept, ShiftId = ShiftId, Name = "Kelly", EveryNthTour = 7, TimeOffTypeId = 12 }, groups, Admin);
+			missing.Succeeded.Should().BeFalse();
+			missing.Error.Should().Be(RotationErrors.InvalidTimeOffType);
+
+			var saved = await f.Service.SaveReliefRuleAsync(new ReliefRule { DepartmentId = Dept, ShiftId = ShiftId, Name = "Kelly", EveryNthTour = 7, TimeOffTypeId = 77 }, groups, Admin);
+			saved.Succeeded.Should().BeTrue();
+			f.ReliefDays.Should().HaveCount(41).And.OnlyContain(d => !d.TimeOffRequestId.HasValue);
+			f.Leave.Should().OnlyContain(l => l.Source == (int)MemberLeaveSources.Relief);
+		}
+
+		[Test]
+		public async Task Changing_a_rules_time_off_type_regrants_its_future_days_and_keeps_a_day_a_person_cancelled()
+		{
+			var f = new Fixture();
+			WireTimeOff(f, 77);
+			var pattern = f.Kelly();
+			await f.Service.SaveRotationAsync(f.Binding(pattern), false, Admin);
+			var groups = Enumerable.Range(1, 7).ToDictionary(i => "m" + i, i => i);
+			var rule = (await f.Service.SaveReliefRuleAsync(new ReliefRule { DepartmentId = Dept, ShiftId = ShiftId, Name = "Kelly", EveryNthTour = 7 }, groups, Admin)).Value;
+			var cancelledByPerson = f.ReliefDays.Single(d => d.Day == f.Today.AddDays(6));
+			await f.Service.CancelReliefDayAsync(Dept, cancelledByPerson.ShiftReliefDayId, Admin);
+
+			var saved = await f.Service.SaveReliefRuleAsync(new ReliefRule
+			{
+				ReliefRuleId = rule.ReliefRuleId, DepartmentId = Dept, ShiftId = ShiftId, Name = "Kelly", EveryNthTour = 7, TimeOffTypeId = 77
+			}, groups, Admin);
+
+			saved.Succeeded.Should().BeTrue();
+			var future = f.ReliefDays.Where(d => d.Day > f.Today && !d.IsCancelled).ToList();
+			future.Should().NotBeEmpty().And.OnlyContain(d => d.TimeOffRequestId.HasValue, "future days come back as time off");
+			cancelledByPerson.IsCancelled.Should().BeTrue("a person cancelled it");
+			cancelledByPerson.TimeOffRequestId.Should().BeNull();
 		}
 
 		[Test]

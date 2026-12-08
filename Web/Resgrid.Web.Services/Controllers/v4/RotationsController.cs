@@ -39,16 +39,18 @@ namespace Resgrid.Web.Services.Controllers.v4
 		private readonly IShiftsService _shiftsService;
 		private readonly IPersonnelRolesService _rolesService;
 		private readonly IDepartmentsService _departmentsService;
+		private readonly ITimeOffService _timeOffService;
 
 		/// <summary>Shifts rotations and positions for the apps.</summary>
 		public RotationsController(IShiftRotationService rotations, IShiftPositionsService positions, IShiftsService shiftsService,
-			IPersonnelRolesService rolesService, IDepartmentsService departmentsService)
+			IPersonnelRolesService rolesService, IDepartmentsService departmentsService, ITimeOffService timeOffService)
 		{
 			_rotations = rotations;
 			_positions = positions;
 			_shiftsService = shiftsService;
 			_rolesService = rolesService;
 			_departmentsService = departmentsService;
+			_timeOffService = timeOffService;
 		}
 		#endregion Members and Constructors
 
@@ -180,9 +182,14 @@ namespace Resgrid.Web.Services.Controllers.v4
 				Exceptions = (await _rotations.GetExceptionsAsync(DepartmentId, shiftId, today.AddDays(-1), today.AddDays(90))).Select(ExceptionData).ToList(),
 				CanManage = access.CanManageShift((shift.Groups ?? new List<ShiftGroup>()).Select(g => g.DepartmentGroupId))
 			};
-			foreach (var rule in await _rotations.GetReliefRulesAsync(DepartmentId, shiftId))
+			var rules = await _rotations.GetReliefRulesAsync(DepartmentId, shiftId);
+			var typeNames = rules.Any(r => r.TimeOffTypeId.HasValue)
+				? (await _timeOffService.GetTypesAsync(DepartmentId, true) ?? new List<TimeOffType>()).GroupBy(t => t.TimeOffTypeId).ToDictionary(t => t.Key, t => t.First().Name)
+				: new Dictionary<int, string>();
+			foreach (var rule in rules)
 			{
 				var item = ReliefData(rule);
+				item.TimeOffTypeName = rule.TimeOffTypeId.HasValue && typeNames.TryGetValue(rule.TimeOffTypeId.Value, out var typeName) ? typeName : null;
 				foreach (var member in await _rotations.GetReliefMembersAsync(DepartmentId, rule.ReliefRuleId))
 					item.MemberGroups[member.UserId] = member.ReliefGroup;
 				data.ReliefRules.Add(item);
@@ -345,7 +352,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 					UserId = d.UserId,
 					Name = NameFor(names, d.UserId),
 					Day = Date(d.Day),
-					Cancelled = d.IsCancelled
+					Cancelled = d.IsCancelled,
+					TimeOffRequestId = d.TimeOffRequestId
 				}).ToList()
 			};
 			return Reply(result, result.Data.Count);
@@ -508,21 +516,32 @@ namespace Resgrid.Web.Services.Controllers.v4
 			return ActionReply(outcome.Error, outcome.GridError, personnelRoleCoverageId);
 		}
 
-		/// <summary>A shift day's seats and who fills them (acting badge, qualification warnings, shortfall).</summary>
+		/// <summary>
+		/// A shift day's seats and who fills them (acting badge, qualification warnings, overrides, shortfall). suggestions=true adds move-up and
+		/// backfill suggestions for each short, active seat when the caller can manage the shift (on demand: it reads the department's off-duty
+		/// members, availability and certifications). Suggestions assign nothing.
+		/// </summary>
 		[HttpGet("GetShiftDayPositions")]
 		[ProducesResponseType(StatusCodes.Status200OK)]
 		[ProducesResponseType(StatusCodes.Status404NotFound)]
-		public async Task<ActionResult<GetShiftDayPositionsResult>> GetShiftDayPositions(int shiftDayId)
+		public async Task<ActionResult<GetShiftDayPositionsResult>> GetShiftDayPositions(int shiftDayId, bool suggestions = false)
 		{
 			if (!await IsEnabledAsync())
 				return NotFound();
-			var day = await _positions.EvaluateDayAsync(DepartmentId, shiftDayId);
+			var shiftDay = await _shiftsService.GetShiftDayByIdAsync(shiftDayId);
+			var shift = shiftDay == null ? null : await _shiftsService.GetShiftByIdAsync(shiftDay.ShiftId);
+			if (shift == null || shift.DepartmentId != DepartmentId)
+				return NotFound();
+			var access = await _rotations.GetAccessAsync(DepartmentId, UserId);
+			var canManage = access != null && access.CanManageShift((shift.Groups ?? new List<ShiftGroup>()).Select(g => g.DepartmentGroupId));
+			var day = await _positions.EvaluateDayAsync(DepartmentId, shiftDayId, null, suggestions && canManage);
 			if (day == null)
 				return NotFound();
 
 			var names = await NamesAsync();
-			var roles = (await _rolesService.GetRolesForDepartmentAsync(DepartmentId) ?? new List<PersonnelRole>()).ToDictionary(r => r.PersonnelRoleId, r => r.Name);
+			var roles = (await _rolesService.GetRolesForDepartmentAsync(DepartmentId) ?? new List<PersonnelRole>()).GroupBy(r => r.PersonnelRoleId).ToDictionary(r => r.Key, r => r.First().Name);
 			string RoleName(int? id) => id.HasValue && roles.TryGetValue(id.Value, out var name) ? name : null;
+			var positionNames = day.Positions.Where(f => f.Position != null).GroupBy(f => f.Position.ShiftPositionId).ToDictionary(f => f.Key, f => f.First().Position.Name);
 			return Reply(new GetShiftDayPositionsResult
 			{
 				Data = new ShiftDayPositionsData
@@ -530,6 +549,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 					ShiftId = day.ShiftId,
 					ShiftDayId = day.ShiftDayId,
 					RequiredShortfall = day.RequiredShortfall,
+					CanManage = canManage,
+					HasSuggestions = day.HasSuggestions,
 					Positions = day.Positions.Select(f => new PositionFillData
 					{
 						Position = PositionData(f.Position),
@@ -537,17 +558,72 @@ namespace Resgrid.Web.Services.Controllers.v4
 						Active = f.Active,
 						Shortfall = f.Shortfall,
 						BlockedCount = f.BlockedUserIds.Count,
+						Blocked = f.BlockedUserIds.Select(u => new SeatMemberData { UserId = u, Name = NameFor(names, u) }).ToList(),
 						Seats = f.Seats.Select(s => new SeatData
 						{
 							UserId = s.UserId,
 							Name = NameFor(names, s.UserId),
 							Acting = s.Acting,
 							ViaRoleName = RoleName(s.ViaRoleId),
-							QualificationWarning = s.QualificationWarning
+							QualificationWarning = s.QualificationWarning,
+							Overridden = s.Overridden,
+							ShiftSeatOverrideId = s.ShiftSeatOverrideId,
+							PayCode = s.PayCode
+						}).ToList(),
+						Suggestions = (f.Suggestions ?? new List<SeatSuggestion>()).Select(g => new SeatSuggestionData
+						{
+							Kind = (int)g.Kind,
+							UserId = g.UserId,
+							Name = NameFor(names, g.UserId),
+							ViaRoleName = RoleName(g.ViaRoleId),
+							Acting = g.Acting,
+							PayCode = g.PayCode,
+							QualificationWarning = g.QualificationWarning,
+							StandBy = g.StandBy,
+							FromShiftPositionId = g.FromShiftPositionId,
+							FromPositionName = g.FromShiftPositionId.HasValue && positionNames.TryGetValue(g.FromShiftPositionId.Value, out var from) ? from : null,
+							FromOptionalSeat = g.FromOptionalSeat,
+							BackfillUserId = g.BackfillUserId,
+							BackfillName = NameFor(names, g.BackfillUserId),
+							BackfillOnDuty = g.BackfillOnDuty
 						}).ToList()
 					}).ToList()
 				}
 			});
+		}
+
+		/// <summary>
+		/// Seats a member the seat's Block mode keeps out (qualification not current) on one shift day, with a warning and the "Overridden" badge.
+		/// Manage Rotations for the shift; audited (Seat Qualification Overridden). not_blocked: the member is not on the day's roster, cannot sit
+		/// the seat, or the seat would not keep them out (Warn mode, or qualified). Data.Id is the override id (an existing one is returned).
+		/// </summary>
+		[HttpPost("OverrideSeat")]
+		[Consumes("application/json")]
+		[ProducesResponseType(StatusCodes.Status200OK)]
+		[ProducesResponseType(StatusCodes.Status400BadRequest)]
+		[ProducesResponseType(StatusCodes.Status404NotFound)]
+		public async Task<ActionResult<RotationActionResult>> OverrideSeat([FromBody] OverrideSeatInput input, CancellationToken cancellationToken)
+		{
+			if (!await IsEnabledAsync())
+				return NotFound();
+			if (input == null)
+				return BadRequest("A body is required.");
+			var outcome = await _positions.OverrideSeatAsync(DepartmentId, input.ShiftDayId, input.ShiftPositionId, input.UserId, UserId,
+				IpAddressHelper.GetRequestIP(Request, true), Request.Headers["User-Agent"].ToString(), cancellationToken);
+			return ActionReply(outcome.Error, outcome.GridError, outcome.Value?.ShiftSeatOverrideId);
+		}
+
+		/// <summary>Removes a seat override: the member is kept out of the seat again (audited).</summary>
+		[HttpPost("RemoveSeatOverride")]
+		[ProducesResponseType(StatusCodes.Status200OK)]
+		[ProducesResponseType(StatusCodes.Status404NotFound)]
+		public async Task<ActionResult<RotationActionResult>> RemoveSeatOverride(int shiftSeatOverrideId, CancellationToken cancellationToken)
+		{
+			if (!await IsEnabledAsync())
+				return NotFound();
+			var outcome = await _positions.RemoveSeatOverrideAsync(DepartmentId, shiftSeatOverrideId, UserId,
+				IpAddressHelper.GetRequestIP(Request, true), Request.Headers["User-Agent"].ToString(), cancellationToken);
+			return ActionReply(outcome.Error, outcome.GridError, shiftSeatOverrideId);
 		}
 
 		#endregion Positions and coverage

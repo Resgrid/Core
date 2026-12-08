@@ -1253,9 +1253,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 									}
 								}
 
-								if (shift.Personnel != null && shift.Personnel.Count > 0)
+								// SM2 VS9: standing rows are effective-dated; the rows in effect on the day reported.
+								var standingOnDay = Resgrid.Model.Roster.StandingRoster.On(shift.Personnel, nextShiftDay.Day);
+								if (standingOnDay.Count > 0)
 								{
-									foreach (var person in shift.Personnel)
+									foreach (var person in standingOnDay)
 									{
 										var subRowPerson = new UpcomingShiftReadinessPersonnel();
 										subRowPerson.Name = await UserHelper.GetFullNameForUser(person.UserId);
@@ -1270,8 +1272,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 								if (shiftSignupsForDay != null)
 								{
 									// Signups without a group store a null DepartmentGroupId.
+									// Denied rows (refused requests, removals and SM2 waitlist rows) hold no seat.
 									foreach (var signup in shiftSignupsForDay.Where(x =>
-												 x != null && x.DepartmentGroupId == group.DepartmentGroupId))
+												 x != null && !x.Denied && x.DepartmentGroupId == group.DepartmentGroupId))
 									{
 										var subRowPerson = new UpcomingShiftReadinessPersonnel();
 										subRowPerson.Name = await UserHelper.GetFullNameForUser(signup.UserId);

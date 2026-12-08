@@ -210,6 +210,18 @@
     <value>تحتاج مناوبة مدتها {0} ساعة إلى استراحة بعد {1} ساعة.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Kind.OverlappingShift" xml:space="preserve">
+    <value>مناوبة متداخلة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.OverlappingShift" xml:space="preserve">
+    <value>تتداخل مع {0} لمدة {1} ساعة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.OverlappingShiftUnnamed" xml:space="preserve">
+    <value>تتداخل مع مناوبة أخرى لمدة {0} ساعة.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="Explain.RollingAverageHours" xml:space="preserve">
     <value>يبلغ متوسط العمل {0} ساعة أسبوعيًا خلال الفترة المرجعية؛ الحد هو {1} ساعة.</value>
     <comment>machine-translated</comment>

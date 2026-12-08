@@ -4,7 +4,9 @@
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.TimePay.TimePay> L
 @*
     The web time clock (Workforce Pro SM7): the member clocks in and out; supervisors list a member's punches and correct them (a correction
-    voids the punch it replaces and keeps it, with the reason, in the history).
+    voids the punch it replaces and keeps it, with the reason, in the history). When the member's rule set checks punch locations, each punch
+    sends a fresh browser position (the server decides; a refused or unavailable position is sent as none). A station code from a kiosk screen
+    places the punch at that station instead.
 *@
 @{
     ViewBag.Title = "Resgrid | " + L["TimeAndPay"];
@@ -12,6 +14,9 @@
     var shell = ViewData["TimePayShell"] as TimePayShellView ?? new TimePayShellView();
     string Kind(int value) => value == (int)TimePunchKinds.In ? L["PunchIn"].Value : L["PunchOut"].Value;
     string SourceOf(int value) => Enum.IsDefined(typeof(TimePunchSources), value) ? L["PunchSource" + ((TimePunchSources)value)].Value : value.ToString();
+    var geofenceOn = Model.Status.GeofenceMode != (int)TimeClockGeofenceModes.Off;
+    string PlaceOf(WorkforceTimePunch punch) => punch.GeofenceResult.HasValue && Enum.IsDefined(typeof(PunchGeofenceResults), punch.GeofenceResult.Value)
+        ? L["PunchPlace" + ((PunchGeofenceResults)punch.GeofenceResult.Value)].Value : "";
 }
 
 @await Html.PartialAsync("_Shell")
@@ -31,11 +36,29 @@
                         <span><i class="fa fa-circle-o" aria-hidden="true"></i> @L["NotClockedIn"]</span>
                     }
                 </p>
+                @if (Model.Status.LastPunchOutsideGeofence)
+                {
+                    <div class="alert alert-warning" role="status" id="time-clock-outside">@L["LastPunchOutsideGeofence"]</div>
+                }
                 @if (shell.Access.Writable)
                 {
-                    <form asp-action="Punch" method="post" id="time-clock-form">
+                    <form asp-action="Punch" method="post" id="time-clock-form" data-geofence="@(geofenceOn ? "on" : "off")">
                         @Html.AntiForgeryToken()
                         <input type="hidden" name="kind" value="@((int)(Model.Status.ClockedIn ? TimePunchKinds.Out : TimePunchKinds.In))" />
+                        <input type="hidden" name="latitude" id="time-clock-lat" />
+                        <input type="hidden" name="longitude" id="time-clock-lon" />
+                        <input type="hidden" name="accuracy" id="time-clock-acc" />
+                        <input type="hidden" name="kioskId" value="@Model.KioskId" />
+                        <div class="form-inline m-b-sm">
+                            <label for="time-clock-kiosk">@L["StationCode"]</label>
+                            <input type="text" class="form-control input-sm" id="time-clock-kiosk" name="kioskCode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off"
+                                   value="@Model.KioskCode" aria-describedby="time-clock-kiosk-help" />
+                            <span class="help-block" id="time-clock-kiosk-help">@L["StationCodeHelp"]</span>
+                        </div>
+                        @if (geofenceOn)
+                        {
+                            <p class="text-muted" id="time-clock-geofence-help">@(Model.Status.GeofenceMode == (int)TimeClockGeofenceModes.Require ? L["GeofenceRequireHint"] : L["GeofenceRecordHint"])</p>
+                        }
                         <button type="submit" class="btn btn-lg @(Model.Status.ClockedIn ? "btn-warning" : "btn-primary")">
                             <i class="fa @(Model.Status.ClockedIn ? "fa-sign-out" : "fa-sign-in")" aria-hidden="true"></i> @(Model.Status.ClockedIn ? L["ClockOut"] : L["ClockIn"])
                         </button>
@@ -43,6 +66,11 @@
                 }
             </div>
         </div>
+    }
+
+    @if (Model.CanOpenKiosk)
+    {
+        <p class="text-right"><a asp-action="Kiosks" class="btn btn-sm btn-white" id="clock-kiosks"><i class="fa fa-tablet" aria-hidden="true"></i> @L["StationKiosks"]</a></p>
     }
 
     <div class="ibox" id="time-clock-punches">
@@ -79,7 +107,7 @@
                             <tr data-punch-id="@punch.Id" class="@(punch.IsVoid ? "text-muted" : null)">
                                 <td>@time.Format(punch.PunchedOn) @if (punch.IsVoid) { <span class="label label-default">@L["Voided"]</span> }</td>
                                 <td>@Kind(punch.Kind)</td>
-                                <td>@SourceOf(punch.Source)</td>
+                                <td>@SourceOf(punch.Source) @if (PlaceOf(punch).Length > 0) { <small class="text-muted">· @PlaceOf(punch)</small> }</td>
                                 <td class="text-right">
                                     @if (Model.CanCorrect && !punch.IsVoid)
                                     {
@@ -117,3 +145,28 @@
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <script type="text/javascript">
+        (function () {
+            // Each punch sends a fresh position when the rule set checks punch locations; a refused or failed position is sent as none and the
+            // server decides (Record keeps the punch, Require refuses it). A station code needs no position.
+            var form = document.getElementById('time-clock-form');
+            if (!form || form.getAttribute('data-geofence') !== 'on' || !navigator.geolocation) return;
+            var located = false;
+            form.addEventListener('submit', function (e) {
+                if (located) return;
+                var code = document.getElementById('time-clock-kiosk');
+                if (code && code.value) return;
+                e.preventDefault();
+                var send = function () { located = true; form.submit(); };
+                navigator.geolocation.getCurrentPosition(function (p) {
+                    document.getElementById('time-clock-lat').value = p.coords.latitude.toFixed(7);
+                    document.getElementById('time-clock-lon').value = p.coords.longitude.toFixed(7);
+                    document.getElementById('time-clock-acc').value = Math.round(p.coords.accuracy * 100) / 100;
+                    send();
+                }, send, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+            });
+        })();
+    </script>
+}

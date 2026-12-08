@@ -57,13 +57,16 @@ namespace Resgrid.Services
 		private readonly IEventAggregator _events;
 		private readonly Lazy<IAuthorizationService> _authorization;
 		private readonly IUnitOfWork _unitOfWork;
+		/// <summary>Workforce Pro's leave balance check (SM7 leave banks), lazily: the pay service reads time off, so it is resolved on use.</summary>
+		private readonly Lazy<ILeaveBalanceCheck> _balances;
 
 		public TimeOffService(ITimeOffTypesRepository types, ITimeOffPoliciesRepository policies, ITimeOffBlackoutsRepository blackouts, ITimeOffRequestsRepository requests,
 			ITimeOffDecisionsRepository decisions, ITimeOffRequestFilesRepository files, ITimeOffSlotClaimsRepository slots, IDepartmentsService departments,
 			IDepartmentGroupsService groups, IPersonnelRolesService roles, IPermissionsService permissions, IShiftsService shifts, IMemberLeaveService leave,
 			IUserStateService userStates, IFeatureToggleService flags, IApprovalGateService gate, Lazy<IApprovalChainService> chains,
 			Lazy<IProtectedWriteService> protectedWrite, Lazy<IProtectedReadService> protectedRead, IProtectedGrantContext grant, Lazy<ICommunicationService> communication,
-			IDepartmentSettingsService settings, IUserProfileService profiles, IEventAggregator events, Lazy<IAuthorizationService> authorization, IUnitOfWork unitOfWork)
+			IDepartmentSettingsService settings, IUserProfileService profiles, IEventAggregator events, Lazy<IAuthorizationService> authorization, IUnitOfWork unitOfWork,
+			Lazy<ILeaveBalanceCheck> balances = null)
 		{
 			_types = types;
 			_policies = policies;
@@ -91,6 +94,7 @@ namespace Resgrid.Services
 			_events = events;
 			_authorization = authorization;
 			_unitOfWork = unitOfWork;
+			_balances = balances;
 		}
 
 		/// <summary>

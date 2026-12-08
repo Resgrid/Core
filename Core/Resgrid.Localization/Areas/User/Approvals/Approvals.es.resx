@@ -782,4 +782,7 @@
     <value>Solicitudes de tiempo libre</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="KindTimecardApproval" xml:space="preserve">
+    <value>Hojas de horas</value>
+  </data>
 </root>

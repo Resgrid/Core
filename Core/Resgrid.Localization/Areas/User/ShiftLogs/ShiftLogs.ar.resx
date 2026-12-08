@@ -136,4 +136,9 @@
   <data name="OtherLogsHelp" xml:space="preserve"><value>سجلات مجموعتك التي تغيّر جدولها منذ فتحها.</value></data>
   <data name="ErrorSummaryWithheld" xml:space="preserve"><value>ملخص التسليم محجوب عنك، لذا لا يمكن استبداله هنا. افتحه أولاً من صفحة Records الخاصة بالسجل.</value></data>
   <data name="ErrorTooManyAnchors" xml:space="preserve"><value>بلغ هذا القسم الحد الأقصى المسموح به من جداول السجلات. عدّل جدولاً غير نشط وأعد تفعيله بدلاً من ذلك.</value></data>
+  <data name="Kind3" xml:space="preserve"><value>كل مناوبة لطاقم</value></data>
+  <data name="CrewAnchorHelp" xml:space="preserve"><value>لكل طاقم: سجل واحد لكل مناوبة، على المناوبات المرتبط بها تناوب الطاقم. يُسلَّم السجل إلى الطاقم التالي في المجموعة.</value></data>
+  <data name="ErrorCrewNotFound" xml:space="preserve"><value>هذا الطاقم غير مرتبط بأي مناوبة.</value></data>
+  <data name="SourceFireWatches" xml:space="preserve"><value>مراقبات الحريق</value></data>
+  <data name="SourceImpairments" xml:space="preserve"><value>تعطيلات المنظومات</value></data>
 </root>

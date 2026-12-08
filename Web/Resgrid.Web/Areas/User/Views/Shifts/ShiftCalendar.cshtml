@@ -8,27 +8,6 @@
 	Layout = "~/Areas/User/Views/Shared/_UserLayout.cshtml";
 }
 
-@section Styles
-{
-	<link rel="stylesheet" href="~/lib/fullcalendar/index.global.min.css" />
-	<style>
-		.nohover {
-			text-decoration: none !important;
-			color: black !important;
-		}
-
-			.nohover a a:hover {
-				text-decoration: none !important;
-				color: black !important;
-			}
-
-		small {
-			font-size: 70%;
-			color: #000 !important;
-		}
-	</style>
-}
-
 <div class="row wrapper border-bottom white-bg page-heading">
 	<div class="col-sm-4">
 		<h2>@Model.Shift.Name @localizer["CalendarSuffix"]</h2>
@@ -51,19 +30,9 @@
 		<div class="wrapper wrapper-content">
 			<div class="ibox float-e-margins">
 				<div class="ibox-content">
-					<div id="shiftCalendar"></div>
+					@await Html.PartialAsync("~/Areas/User/Views/ShiftSchedule/_CalendarElement.cshtml", Model.Shift.ShiftId)
 				</div>
 			</div>
 		</div>
 	</div>
 </div>
-
-@section Scripts
-{
-	<script src="~/lib/fullcalendar/index.global.min.js"></script>
-	<script>
-		var shiftCalendarId = '@Model.Shift.ShiftId';
-	</script>
-
-	<script src="~/js/app/internal/shifts/resgrid.shifts.calendar.js"></script>
-}

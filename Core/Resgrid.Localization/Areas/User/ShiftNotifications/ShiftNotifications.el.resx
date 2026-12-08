@@ -1,0 +1,249 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>Ειδοποιήσεις βαρδιών</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabSettings" xml:space="preserve">
+    <value>Ρυθμίσεις τμήματος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabMine" xml:space="preserve">
+    <value>Οι ειδοποιήσεις μου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsTitle" xml:space="preserve">
+    <value>Ρυθμίσεις ειδοποιήσεων</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsHelp" xml:space="preserve">
+    <value>Πώς φτάνουν οι ειδοποιήσεις βαρδιών στα μέλη σας. Οι παραλήπτες είναι πάντα στοχευμένοι: μια νέα βάρδια ανακοινώνεται στα μέλη των ομάδων και του προγράμματός της, ποτέ σε όλο το τμήμα, και μια αποθήκευση χωρίς αλλαγές δεν στέλνει τίποτα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsSaved" xml:space="preserve">
+    <value>Οι ρυθμίσεις ειδοποιήσεων αποθηκεύτηκαν.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DigestAllowedLabel" xml:space="preserve">
+    <value>Τα μέλη μπορούν να επιλέξουν ημερήσια σύνοψη</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DigestAllowedHelp" xml:space="preserve">
+    <value>Τα μέλη που την επιλέγουν λαμβάνουν τις μη επείγουσες ειδοποιήσεις (αλλαγές βαρδιών, αναθέσεις πάνω από 24 ώρες πριν, αποφάσεις εγγραφών και ανταλλαγές) ως μία ειδοποίηση την ημέρα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DigestTimeLabel" xml:space="preserve">
+    <value>Ώρα σύνοψης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DigestTimeHelp" xml:space="preserve">
+    <value>Η τοπική ώρα του τμήματος κατά την οποία αποστέλλεται η ημερήσια σύνοψη.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DigestTimeInvalid" xml:space="preserve">
+    <value>Εισαγάγετε την ώρα της σύνοψης.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuietHoursLabel" xml:space="preserve">
+    <value>Ώρες ησυχίας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuietHoursHelp" xml:space="preserve">
+    <value>Οι μη επείγουσες ειδοποιήσεις βαρδιών περιμένουν μέχρι να λήξουν οι ώρες ησυχίας. Μια αλλαγή σε ημέρα βάρδιας που ξεκινά μέσα σε 24 ώρες αποστέλλεται πάντα αμέσως.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuietStartLabel" xml:space="preserve">
+    <value>Από</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuietEndLabel" xml:space="preserve">
+    <value>Έως</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuietHoursInvalid" xml:space="preserve">
+    <value>Εισαγάγετε και τις δύο ώρες ησυχίας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExemptLabel" xml:space="preserve">
+    <value>Αποστολή ειδοποιήσεων βαρδιών ανεξάρτητα από την κατάσταση διαθεσιμότητας του μέλους</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExemptHelp" xml:space="preserve">
+    <value>Τα μέλη των οποίων η κατάσταση διαθεσιμότητας θα σταματούσε αλλιώς τις ειδοποιήσεις (για παράδειγμα Μη διαθέσιμος) λαμβάνουν παρόλα αυτά ειδοποιήσεις βαρδιών. Τα απενεργοποιημένα και διαγραμμένα μέλη ποτέ.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproverRolesLabel" xml:space="preserve">
+    <value>Ρόλοι εγκριτών</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproverRolesHelp" xml:space="preserve">
+    <value>Τα μέλη αυτών των ρόλων λαμβάνουν επίσης αιτήματα έγκρισης εγγραφών και ανταλλαγών, εκτός από τους διαχειριστές τμήματος και ομάδων.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproverRolesNone" xml:space="preserve">
+    <value>Αυτό το τμήμα δεν έχει ρόλους προσωπικού.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemindersLabel" xml:space="preserve">
+    <value>Αποστολή υπενθύμισης πριν από κάθε ημέρα βάρδιας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemindersHelp" xml:space="preserve">
+    <value>Τα μέλη που εργάζονται την ημέρα λαμβάνουν υπενθύμιση πριν ξεκινήσει (κάθε μέλος μπορεί να την απενεργοποιήσει). Η υπενθύμιση 24 ωρών ακολουθεί επίσης αυτή τη ρύθμιση.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeadMinutesLabel" xml:space="preserve">
+    <value>Χρόνος προειδοποίησης υπενθύμισης (λεπτά)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeadMinutesHelp" xml:space="preserve">
+    <value>Πόσα λεπτά πριν ξεκινήσει μια ημέρα βάρδιας αποστέλλεται η υπενθύμιση και ενεργοποιείται το έναυσμα ροής εργασιών έναρξης ημέρας βάρδιας (0 είναι στην έναρξη, έως 1440).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeadMinutesInvalid" xml:space="preserve">
+    <value>Εισαγάγετε χρόνο προειδοποίησης από 0 έως 1440 λεπτά.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MineTitle" xml:space="preserve">
+    <value>Οι ειδοποιήσεις βαρδιών μου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MineHelp" xml:space="preserve">
+    <value>Επιλέξτε ποιες ειδοποιήσεις βαρδιών λαμβάνετε σε αυτό το τμήμα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MineSaved" xml:space="preserve">
+    <value>Οι επιλογές σας για τις ειδοποιήσεις βαρδιών αποθηκεύτηκαν.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoriesLabel" xml:space="preserve">
+    <value>Στείλτε μου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryShiftChanges" xml:space="preserve">
+    <value>Αλλαγές βαρδιών</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryShiftChangesHelp" xml:space="preserve">
+    <value>Μια βάρδια στην οποία συμμετέχετε ή στις ομάδες της οποίας ανήκετε δημιουργήθηκε ή άλλαξε, ή προστέθηκαν ημέρες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryAssignments" xml:space="preserve">
+    <value>Αναθέσεις</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryAssignmentsHelp" xml:space="preserve">
+    <value>Προστεθήκατε ή αφαιρεθήκατε από μια ημέρα βάρδιας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AssignmentsAlwaysSent" xml:space="preserve">
+    <value>Οι αλλαγές σε ημέρα βάρδιας που ξεκινά μέσα σε 24 ώρες αποστέλλονται πάντα, ακόμη κι αν οι Αναθέσεις είναι απενεργοποιημένες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategorySignupDecisions" xml:space="preserve">
+    <value>Αποφάσεις εγγραφών</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategorySignupDecisionsHelp" xml:space="preserve">
+    <value>Μια απόφαση για το δικό σας αίτημα εγγραφής.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryTrades" xml:space="preserve">
+    <value>Ανταλλαγές</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryTradesHelp" xml:space="preserve">
+    <value>Αιτήματα ανταλλαγής, προσφορές και αποτελέσματα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryApprovals" xml:space="preserve">
+    <value>Αιτήματα έγκρισης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryApprovalsHelp" xml:space="preserve">
+    <value>Αιτήματα εγγραφής και ανταλλαγής που περιμένουν την έγκρισή σας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryReminders" xml:space="preserve">
+    <value>Υπενθυμίσεις</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryRemindersHelp" xml:space="preserve">
+    <value>Μια υπενθύμιση πριν ξεκινήσει μια ημέρα βάρδιας που εργάζεστε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemindersOffNote" xml:space="preserve">
+    <value>Το τμήμα σας δεν στέλνει υπενθυμίσεις βαρδιών.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DigestLabel" xml:space="preserve">
+    <value>Αποστολή μη επειγουσών ειδοποιήσεων ως μία ημερήσια σύνοψη</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DigestHelp" xml:space="preserve">
+    <value>Οι αλλαγές βαρδιών, οι αναθέσεις πάνω από 24 ώρες πριν, οι αποφάσεις εγγραφών και οι ανταλλαγές συγκεντρώνονται και αποστέλλονται μία φορά την ημέρα στις {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotificationSettingsButton" xml:space="preserve">
+    <value>Ρυθμίσεις ειδοποιήσεων</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

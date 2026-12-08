@@ -7,6 +7,9 @@ namespace Resgrid.Web.Areas.User.Models.Shifts
 	{
 		public List<Shift> Shifts { get; set; }
 
+		/// <summary>Shift id to the members on its standing roster today (SM2 VS9: rows are effective-dated; ended and future rows do not count).</summary>
+		public Dictionary<int, int> CurrentPersonnelCounts { get; set; } = new Dictionary<int, int>();
+
 		/// <summary>Supervises at least one group (or all of them): gets staffing.</summary>
 		public bool IsUserAdminOrGroupAdmin { get; set; }
 

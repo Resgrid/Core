@@ -19,6 +19,9 @@ namespace Resgrid.Tests.Providers
 		[TestCase("M:7", "messages")]
 		[TestCase("C:9", "calls")]
 		[TestCase("N:3", "notifications")]
+		// Shifts SM1 shift notices: "SH:{shiftDayId}" is an ordinary notification, never the "calls" default an "s" code would fall to.
+		[TestCase("SH:42", "notifications")]
+		[TestCase("sh:42", "notifications")]
 		public void Event_codes_map_to_their_channel(string eventCode, string channel)
 		{
 			NovuProvider.GetAndroidChannelName(eventCode).Should().Be(channel);

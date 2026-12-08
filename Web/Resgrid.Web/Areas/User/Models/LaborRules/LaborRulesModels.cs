@@ -319,7 +319,9 @@ namespace Resgrid.Web.Areas.User.Models.LaborRules
 			_ => "label-info"
 		};
 
-		public static string KindName(int kind) => Enum.IsDefined(typeof(LaborRuleKinds), kind) ? LaborRulesText.KindName(((LaborRuleKinds)kind).ToString()) : kind.ToString(CultureInfo.InvariantCulture);
+		public static string KindName(int kind) => Enum.IsDefined(typeof(LaborRuleKinds), kind) ? LaborRulesText.KindName(((LaborRuleKinds)kind).ToString())
+			: kind == LaborRuleBuiltInKinds.OverlappingShift ? LaborRulesText.OverlapName()
+			: kind.ToString(CultureInfo.InvariantCulture);
 
 		public static string SeverityName(int severity) => Enum.IsDefined(typeof(LaborRuleSeverities), severity)
 			? LaborRulesText.SeverityName(((LaborRuleSeverities)severity).ToString())
@@ -335,7 +337,9 @@ namespace Resgrid.Web.Areas.User.Models.LaborRules
 			? string.Empty
 			: Enum.IsDefined(typeof(LaborRuleKinds), finding.Kind)
 				? LaborRulesText.Explain(((LaborRuleKinds)finding.Kind).ToString(), finding.Measured, finding.Limit)
-				: finding.Measure;
+				: finding.Kind == LaborRuleBuiltInKinds.OverlappingShift
+					? LaborRulesText.ExplainOverlap(finding.Detail, finding.Measured)
+					: finding.Measure;
 
 		/// <summary>The findings as lines, most severe first; names via <paramref name="name"/>, windows in department time via <paramref name="clock"/>.</summary>
 		public static List<LaborRuleFindingLine> Lines(IEnumerable<(string UserId, LaborRuleFinding Finding)> findings, Func<string, string> name, LaborRuleClock clock)

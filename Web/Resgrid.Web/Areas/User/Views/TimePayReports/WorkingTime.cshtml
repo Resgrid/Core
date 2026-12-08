@@ -1,0 +1,104 @@
+@model Resgrid.Web.Areas.User.Models.TimePay.WorkingTimeReportView
+@using Resgrid.Model.WorkforcePay
+@using Resgrid.Web.Areas.User.Models.TimePay
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.TimePay.TimePayReports> R
+@*
+    Working time average (Workforce Pro SM7, EU WTD / UK WTR): per member, hours worked over the reference period divided by its weeks, against
+    the weekly limit, with members over it highlighted and their SM4 opt-outs. States its method and carries the not-legal-advice notice.
+*@
+@{
+    var report = Model.Report;
+    var culture = System.Globalization.CultureInfo.CurrentCulture;
+    var ui = System.Globalization.CultureInfo.CurrentUICulture;
+    string Day(DateTime value) => value.ToString("d", culture);
+    var limit = Model.AskedWeeklyLimit?.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+}
+
+@await Html.PartialAsync("~/Areas/User/Views/TimePay/_Shell.cshtml")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="alert alert-warning" role="note" id="working-time-legal-notice"><i class="fa fa-balance-scale" aria-hidden="true"></i> @R["LegalNotice"]</div>
+    <div class="ibox">
+        <div class="ibox-content">
+            <div class="m-b-sm">
+                <a asp-action="WorkingTimeParams" class="btn btn-default btn-sm"><i class="fa fa-sliders" aria-hidden="true"></i> @R["ChangeParameters"]</a>
+                <a asp-action="WorkingTimeCsv" asp-route-endDate="@TimePayForm.DateInput(report.EndDate)" asp-route-weeks="@Model.AskedWeeks" asp-route-weeklyLimit="@limit"
+                   asp-route-groupId="@report.GroupId" class="btn btn-default btn-sm" id="working-time-csv"><i class="fa fa-download" aria-hidden="true"></i> @R["DownloadCsv"]</a>
+                <a asp-action="Index" class="btn btn-link btn-sm">@R["BackToReports"]</a>
+            </div>
+            <p id="working-time-period">
+                <strong>@string.Format(culture, R["PeriodSummary"].Value, Day(report.StartDate), Day(report.EndDate), report.Weeks, TimePayForm.Hours(report.WeeklyLimit))</strong>
+                @if (report.GroupId.HasValue)
+                {
+                    var group = report.Groups.FirstOrDefault(g => g.GroupId == report.GroupId.Value);
+                    <span class="text-muted">· @R["Group"]: @(group?.Name ?? "-")</span>
+                }
+            </p>
+            @if (report.FromRuleSet && !string.IsNullOrWhiteSpace(report.RuleSetName))
+            {
+                <p class="text-muted small" id="working-time-rule-set">@string.Format(culture, R["FromRuleSet"].Value, report.RuleSetName)</p>
+            }
+            @if (report.Rows.Count == 0)
+            {
+                <p class="text-muted" id="working-time-empty">@R["NoMembers"]</p>
+            }
+            else
+            {
+                <p id="working-time-over-summary" class="@(report.OverLimitCount > 0 ? "text-danger" : "text-muted")">
+                    @string.Format(culture, R["OverLimitSummary"].Value, report.OverLimitCount, report.Rows.Count)
+                </p>
+                <div class="table-responsive">
+                    <table class="table table-condensed" id="working-time-report">
+                        <caption class="sr-only">@R["WorkingTime"]</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">@R["Member"]</th><th scope="col">@R["Group"]</th>
+                                <th scope="col" class="text-right">@R["WorkedHours"]</th><th scope="col" class="text-right">@R["LeaveNotCounted"]</th>
+                                <th scope="col" class="text-right">@R["AverageWeekly"]</th><th scope="col" class="text-right">@R["HighestWeek"]</th>
+                                <th scope="col" class="text-right">@R["DaysCovered"]</th>
+                                @if (report.OptOutsChecked) { <th scope="col">@R["OptedOut"]</th> }
+                                <th scope="col">@R["Status"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var row in report.Rows)
+                            {
+                                <tr class="@(row.OverLimit ? "danger" : null)">
+                                    <td>@row.Name</td>
+                                    <td>@row.GroupName</td>
+                                    <td class="text-right">@TimePayForm.Hours(row.WorkedHours)</td>
+                                    <td class="text-right text-muted">@TimePayForm.Hours(row.LeaveHours)</td>
+                                    <td class="text-right"><strong>@TimePayForm.Hours(row.AverageWeeklyHours)</strong></td>
+                                    <td class="text-right">@TimePayForm.Hours(row.HighestWeekHours)</td>
+                                    <td class="text-right @(row.DaysCovered < report.DaysInPeriod ? "text-warning" : null)">@row.DaysCovered / @report.DaysInPeriod</td>
+                                    @if (report.OptOutsChecked)
+                                    {
+                                        <td>@Resgrid.Services.WorkforceLaborReportDocuments.OptOutName(row.OptOut, ui)</td>
+                                    }
+                                    <td>
+                                        @if (row.OverLimit)
+                                        {
+                                            <span class="label label-danger"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> @R["OverLimit"]</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="label label-default">@R["WithinLimit"]</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+    <div class="ibox" id="working-time-method">
+        <div class="ibox-title"><h5>@R["Method"]</h5></div>
+        <div class="ibox-content">
+            <p>@R["MethodText"]</p>
+            <p>@R["MethodLeave"]</p>
+            <p class="text-muted small">@R["CalculatesConfirms"]</p>
+        </div>
+    </div>
+</div>

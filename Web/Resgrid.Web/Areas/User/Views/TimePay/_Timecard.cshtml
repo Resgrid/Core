@@ -115,6 +115,19 @@
                     <button type="submit" class="btn btn-primary btn-sm" id="timecard-approve"><i class="fa fa-check" aria-hidden="true"></i> @L["Approve"]</button>
                 </form>
             }
+            @if (detail.ApproveBlockedReason == WorkforceTimecardDetailView.ApproverHasLinesReason)
+            {
+                <span class="text-muted small" id="timecard-approve-blocked"><i class="fa fa-info-circle" aria-hidden="true"></i> @L["ApproverHasLinesNote"]</span>
+            }
+            else if (detail.ApproveBlockedReason == WorkforceTimecardDetailView.ApprovalChainReason)
+            {
+                <span class="text-muted small" id="timecard-approve-chain"><i class="fa fa-info-circle" aria-hidden="true"></i> @L["ApprovalChainNote"]
+                    @if (card.ApprovalRequestId.HasValue)
+                    {
+                        <a asp-controller="Approvals" asp-action="Detail" asp-route-id="@card.ApprovalRequestId">@L["OpenApproval"]</a>
+                    }
+                </span>
+            }
             @if (detail.CanReturn)
             {
                 <form asp-action="Return" asp-route-id="@card.Id" method="post" class="form-inline d-inline">

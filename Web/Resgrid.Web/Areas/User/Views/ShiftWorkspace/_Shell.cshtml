@@ -1,0 +1,66 @@
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftWorkspace.ShiftWorkspace> text
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Shifts.Shifts> shiftsLocalizer
+@*
+    Heading and workspace tabs of the Shifts workspace pages (shifts plan SM2 §5.2). Model-free, so any page can use it:
+    ViewData["WorkspaceTitle"] the heading (the department's name for Shifts when absent), ViewData["WorkspaceSubtitle"] optional,
+    ViewData["WorkspaceTab"] the page's tab key (ShiftWorkspaceTabKeys), ViewData["WorkspaceActions"] an optional partial view path or
+    ViewData["HeaderActions"] an optional Razor template for the heading's actions (text-only buttons; Shared/_WorkspaceHeaderActions).
+*@
+@{
+    var shiftsName = await departmentTerms.NameAsync(DepartmentTerms.Shifts, shiftsLocalizer["ShiftsHeader"].Value);
+    var title = (string)ViewData["WorkspaceTitle"] ?? shiftsName;
+    var subtitle = (string)ViewData["WorkspaceSubtitle"];
+    var tab = (string)ViewData["WorkspaceTab"];
+    var actionsPartial = (string)ViewData["WorkspaceActions"];
+}
+<link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/module-workspace.css" asp-append-version="true" />
+<div class="row wrapper border-bottom white-bg page-heading rgw-page-heading">
+    <div class="col-sm-12">
+        <h2>@title</h2>
+        <ol class="breadcrumb">
+            <li><a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a></li>
+            @if (title == shiftsName)
+            {
+                <li class="active"><strong>@shiftsName</strong></li>
+            }
+            else
+            {
+                <li><a asp-controller="ShiftWorkspace" asp-action="Index" asp-route-area="User">@shiftsName</a></li>
+                <li class="active"><strong>@title</strong></li>
+            }
+        </ol>
+        @if (!string.IsNullOrEmpty(subtitle))
+        {
+            <small class="text-muted">@subtitle</small>
+        }
+    </div>
+    @{
+        // The page's own actions, then the module's header actions menu (§5.2: New shift, New rotation, Request time off, Print
+        // roster, Start callback; ShiftWorkspaceActionsViewComponent shows only what the caller may start) in one toolbar.
+        var pageActions = ViewData["HeaderActions"] as Func<dynamic, Microsoft.AspNetCore.Html.IHtmlContent>;
+        var moduleMenu = await Component.InvokeAsync("ShiftWorkspaceActions");
+        var menuWriter = new System.IO.StringWriter();
+        moduleMenu.WriteTo(menuWriter, System.Text.Encodings.Web.HtmlEncoder.Default);
+        var hasMenu = !string.IsNullOrWhiteSpace(menuWriter.ToString());
+    }
+    @if (!string.IsNullOrEmpty(actionsPartial) || pageActions != null || hasMenu)
+    {
+        <div class="col-sm-12 rgw-heading-actions">
+            <div class="btn-toolbar top-page-buttons rgw-header-actions">
+                @if (!string.IsNullOrEmpty(actionsPartial))
+                {
+                    @await Html.PartialAsync(actionsPartial)
+                }
+                else if (pageActions != null)
+                {
+                    @pageActions(null)
+                }
+                @moduleMenu
+            </div>
+        </div>
+    }
+    <div class="col-sm-12 rgw-module-navigation">
+        @await Component.InvokeAsync("ShiftWorkspaceTabs", new { active = tab })
+    </div>
+</div>

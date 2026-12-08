@@ -679,7 +679,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="WindowHelp" xml:space="preserve">
-    <value>Αφήστε κενό για όλη την ημέρα. Οι ώρες περνούν τα μεσάνυχτα (19:00 έως 07:00).</value>
+    <value>Αφήστε κενό για όλη την ημέρα. Οι ώρες μετρούν από την έναρξη της βάρδιας (00:00 είναι η έναρξη), οπότε 12:00 έως 00:00 είναι το δεύτερο μισό μιας 24ωρης βάρδιας.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="SavePosition" xml:space="preserve">
@@ -806,6 +806,110 @@
     <value>Αποκλείστηκε (χωρίς πιστοποίηση): {0}</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="ReliefTimeOffLabel" xml:space="preserve">
+    <value>Χορήγηση ως άδεια</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefTimeOffNone" xml:space="preserve">
+    <value>Όχι (απλή άδεια ανάπαυσης)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefTimeOffHelp" xml:space="preserve">
+    <value>Με τύπο, κάθε ημέρα ανάπαυσης γίνεται εγκεκριμένο αίτημα άδειας αυτού του τύπου, οπότε μετρά στους απόντες, στις κάρτες χρόνου και στις αναφορές αδειών. Αλλάζει μόνο εδώ: η αλλαγή τύπου χορηγεί ξανά τις μελλοντικές ημέρες ανάπαυσης του κανόνα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefTimeOffType" xml:space="preserve">
+    <value>Άδεια: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefDayAsTimeOff" xml:space="preserve">
+    <value>Άδεια</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeatOverridden" xml:space="preserve">
+    <value>Το μέλος τοποθετήθηκε για αυτή την ημέρα παρά τον αποκλεισμό προσόντων.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeatOverrideRemoved" xml:space="preserve">
+    <value>Η παράκαμψη αφαιρέθηκε. Ο αποκλεισμός προσόντων της θέσης ισχύει ξανά.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OverriddenBadge" xml:space="preserve">
+    <value>Παρακάμφθηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemoveOverride" xml:space="preserve">
+    <value>Αφαίρεση παράκαμψης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeatAnyway" xml:space="preserve">
+    <value>Τοποθέτηση παρ' όλα αυτά</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeatAnywayFor" xml:space="preserve">
+    <value>Τοποθέτηση {0} παρ' όλα αυτά</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmSeatAnyway" xml:space="preserve">
+    <value>Τοποθέτηση αυτού του μέλους για αυτή την ημέρα αν και τα προσόντα του δεν είναι σε ισχύ; Η παράκαμψη καταγράφεται στο αρχείο ελέγχου.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionsHeader" xml:space="preserve">
+    <value>Προτάσεις</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionsHelp" xml:space="preserve">
+    <value>Ποιος θα μπορούσε να καλύψει αυτή τη θέση. Τίποτα δεν ανατίθεται μέχρι να αλλάξετε το πρόγραμμα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionMoveUp" xml:space="preserve">
+    <value>Μετακίνηση {0} από {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionBackfill" xml:space="preserve">
+    <value>και μετά ο/η {0} παίρνει εκείνη τη θέση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionOnDuty" xml:space="preserve">
+    <value>σε υπηρεσία</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionCallIn" xml:space="preserve">
+    <value>κλήση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionNoBackfill" xml:space="preserve">
+    <value>κανείς για τη θέση που μένει κενή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionOptionalSeat" xml:space="preserve">
+    <value>προαιρετική θέση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionCallInMember" xml:space="preserve">
+    <value>Κλήση {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionStandBy" xml:space="preserve">
+    <value>Σε επιφυλακή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoSuggestions" xml:space="preserve">
+    <value>Κανείς σε υπηρεσία ή εκτός υπηρεσίας δεν μπορεί να καλύψει αυτή τη θέση.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartHandover" xml:space="preserve">
+    <value>Έναρξη παράδοσης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetUpHandover" xml:space="preserve">
+    <value>Ρύθμιση παράδοσης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetUpHandoverHelp" xml:space="preserve">
+    <value>Εγκαταστήστε το πρότυπο εγγραφής Παράδοσης Βάρδιας για να ξεκινάτε παράδοση από μια ημέρα βάρδιας.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="ShiftRotationButton" xml:space="preserve">
     <value>Εναλλαγή</value>
     <comment>machine-translated</comment>
@@ -880,6 +984,14 @@
   </data>
   <data name="Error.AlreadyCancelled" xml:space="preserve">
     <value>Αυτή η ημέρα αντικατάστασης έχει ήδη ακυρωθεί ή έχει ξεκινήσει.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotBlocked" xml:space="preserve">
+    <value>Αυτό το μέλος δεν αποκλείεται από αυτή τη θέση, οπότε δεν υπάρχει κάτι να παρακαμφθεί.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidTimeOffType" xml:space="preserve">
+    <value>Επιλέξτε έναν από τους ενεργούς τύπους άδειας του τμήματος.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Error.InvalidWindow" xml:space="preserve">

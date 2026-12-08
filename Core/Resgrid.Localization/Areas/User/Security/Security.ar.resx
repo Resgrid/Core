@@ -2322,6 +2322,45 @@
     <value>تصدير الرواتب</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="AuditLogTypeWorkforcePayCodeChanged" xml:space="preserve">
+    <value>تغيير رمز أجر</value>
+  </data>
+  <data name="AuditLogTypeWorkforcePayPeriodChanged" xml:space="preserve">
+    <value>تغيير فترة الأجور</value>
+  </data>
+  <data name="AuditLogTypeWorkforceWorkPeriodChanged" xml:space="preserve">
+    <value>تغيير فترة العمل</value>
+  </data>
+  <data name="AuditLogTypeWorkforceTimecardLineEdited" xml:space="preserve">
+    <value>تعديل سطر في بطاقة دوام</value>
+  </data>
+  <data name="AuditLogTypeWorkforceTimecardApproved" xml:space="preserve">
+    <value>اعتماد بطاقة دوام</value>
+  </data>
+  <data name="AuditLogTypeWorkforceTimecardReturned" xml:space="preserve">
+    <value>إرجاع بطاقة دوام</value>
+  </data>
+  <data name="AuditLogTypeWorkforceTimecardLocked" xml:space="preserve">
+    <value>قفل بطاقة دوام</value>
+  </data>
+  <data name="AuditLogTypeWorkforceTimecardReopened" xml:space="preserve">
+    <value>إعادة فتح بطاقة دوام</value>
+  </data>
+  <data name="AuditLogTypeWorkforceAccrualProfileChanged" xml:space="preserve">
+    <value>تغيير قواعد رصيد الإجازات</value>
+  </data>
+  <data name="AuditLogTypeWorkforceAccrualPayoutPosted" xml:space="preserve">
+    <value>تسجيل صرف رصيد إجازة</value>
+  </data>
+  <data name="AuditLogTypeWorkforceOpeningBalancesImported" xml:space="preserve">
+    <value>استيراد الأرصدة الافتتاحية</value>
+  </data>
+  <data name="AuditLogTypeWorkforcePayrollExportProfileChanged" xml:space="preserve">
+    <value>تغيير ملف تصدير الرواتب</value>
+  </data>
+  <data name="AuditLogTypeWorkforcePayrollExportDownloaded" xml:space="preserve">
+    <value>تنزيل تصدير الرواتب</value>
+  </data>
   <data name="AuditLogTypeShiftTradeLedgerAdjusted" xml:space="preserve">
     <value>تم تعديل سجل مبادلات المناوبات</value>
   </data>
@@ -2478,6 +2517,54 @@
   </data>
   <data name="AuditLogTypeVacancyDeliveryPolicyChanged" xml:space="preserve">
     <value>تم تغيير سياسة إرسال الشواغر</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeShiftCalendarFeedTokenChanged" xml:space="preserve">
+    <value>تم تغيير رمز موجز تقويم المناوبات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeShiftNotificationPolicyChanged" xml:space="preserve">
+    <value>تم تغيير سياسة إشعارات المناوبات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeShiftDispatchKillSwitchChanged" xml:space="preserve">
+    <value>تم تغيير إعداد الإرسال حسب المناوبة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeShiftTemplateChanged" xml:space="preserve">
+    <value>تم تغيير قالب المناوبة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeShiftBulkChangeApplied" xml:space="preserve">
+    <value>تم تطبيق تغيير جماعي على المناوبة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeRosterShareLinkCreated" xml:space="preserve">
+    <value>تم إنشاء رابط مشاركة جدول المناوبات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeRosterShareLinkRevoked" xml:space="preserve">
+    <value>تم إلغاء رابط مشاركة جدول المناوبات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeStationDisplayChanged" xml:space="preserve">
+    <value>تم تغيير شاشة المحطة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeSeatQualificationOverridden" xml:space="preserve">
+    <value>تم تجاوز تأهيل المقعد</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermShiftSharingSectionHeader" xml:space="preserve">
+    <value>المناوبات: المشاركة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsShareShiftRostersLabel" xml:space="preserve">
+    <value>مشاركة جداول المناوبات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsShareShiftRostersNote" xml:space="preserve">
+    <value>إنشاء موجزات تقويم القسم وروابط الجدول المباشرة وشاشات المراكز وإيقافها (الأسماء والمجموعات والمواقع الشاغرة؛ دون بيانات اتصال أبدًا). مع قفل المجموعة، على مجموعات العضو فقط. يمكن لكل عضو دائمًا الاشتراك في مناوباته.</value>
     <comment>machine-translated</comment>
   </data>
 </root>

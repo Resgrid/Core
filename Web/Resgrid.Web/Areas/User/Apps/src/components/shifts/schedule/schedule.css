@@ -1,0 +1,714 @@
+/* Shifts workspace pages (calendar, sign-up board, My schedule, approvals, coverage strip). INSPINIA palette; every state is an icon plus
+   text, colors only reinforce it, and every text/background pair here is at least 4.5:1. Logical properties so Arabic (RTL) mirrors. */
+
+.rg-ss {
+  color: #4a4d4f;
+  font-size: 13px;
+}
+
+.rg-ss *,
+.rg-ss *::before,
+.rg-ss *::after {
+  box-sizing: border-box;
+}
+
+.rg-ss :is(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid #1c84c6;
+  outline-offset: 2px;
+}
+
+.rg-ss-muted {
+  color: #5f6366;
+}
+
+.rg-ss-busy {
+  margin-inline-start: 8px;
+  color: #5f6366;
+}
+
+/* ---------------------------------------------------------------- toolbar and filters */
+
+.rg-ss-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 10px;
+}
+
+.rg-ss-range {
+  flex: 1 1 200px;
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  text-align: center;
+  color: #2f4050;
+}
+
+.rg-ss-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 14px;
+  margin-bottom: 10px;
+}
+
+.rg-ss-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 150px;
+}
+
+.rg-ss-field label {
+  margin: 0;
+  font-weight: 600;
+  font-size: 12px;
+}
+
+.rg-ss-check {
+  margin: 0 0 6px;
+}
+
+.rg-ss-subscribe,
+.rg-ss-links {
+  margin-inline-start: auto;
+}
+
+.rg-ss-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rg-ss-zone {
+  margin: 0 0 10px;
+  color: #5f6366;
+}
+
+.rg-ss-summary {
+  margin: 0 0 10px;
+  font-weight: 600;
+}
+
+.rg-ss-section-title {
+  margin: 14px 0 6px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #2f4050;
+}
+
+.rg-ss-empty {
+  margin: 18px 0;
+  padding: 18px;
+  border: 1px dashed #c9ced3;
+  border-radius: 4px;
+  text-align: center;
+  color: #5f6366;
+}
+
+/* ---------------------------------------------------------------- alerts (also inside the shared dialog layer) */
+
+.rg-ss-alert {
+  margin: 8px 0;
+  padding: 8px 12px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+}
+
+.rg-ss-alert-danger {
+  background: #fdeaec;
+  border-color: #f2b8be;
+  color: #8f1f2a;
+}
+
+.rg-ss-alert-warning {
+  background: #fdf1e2;
+  border-color: #f3cf9f;
+  color: #7a4205;
+}
+
+/* ---------------------------------------------------------------- badges */
+
+.rg-ss-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 7px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+
+.rg-ss-fill-filled.rg-ss-badge {
+  background: #e3f5ef;
+  border-color: #a9dcca;
+  color: #0d5e4b;
+}
+
+.rg-ss-fill-short.rg-ss-badge {
+  background: #fdf1e2;
+  border-color: #f3cf9f;
+  color: #7a4205;
+}
+
+.rg-ss-fill-open.rg-ss-badge {
+  background: #fdeaec;
+  border-color: #f2b8be;
+  color: #8f1f2a;
+}
+
+.rg-ss-fill-none.rg-ss-badge,
+.rg-ss-badge-muted {
+  background: #f1f2f3;
+  border-color: #d5d8db;
+  color: #4a4d4f;
+}
+
+.rg-ss-state-1 {
+  background: #e6f0f9;
+  border-color: #aecbe6;
+  color: #17507a;
+}
+
+.rg-ss-state-2 {
+  background: #fdf1e2;
+  border-color: #f3cf9f;
+  color: #7a4205;
+}
+
+.rg-ss-state-3 {
+  background: #fdeaec;
+  border-color: #f2b8be;
+  color: #8f1f2a;
+}
+
+.rg-ss-state-4 {
+  background: #efeaf7;
+  border-color: #cdbfe6;
+  color: #4f3582;
+}
+
+.rg-ss-state-5 {
+  background: #f1f2f3;
+  border-color: #d5d8db;
+  color: #4a4d4f;
+}
+
+.rg-ss-badge-today {
+  margin-inline-start: 8px;
+  background: #2f4050;
+  color: #ffffff;
+}
+
+.rg-ss-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+
+/* ---------------------------------------------------------------- coverage strip */
+
+.rg-ss-strip {
+  margin: 0 0 12px;
+}
+
+.rg-ss-strip-cells {
+  display: flex;
+  gap: 3px;
+  margin: 0;
+  padding: 0 0 4px;
+  list-style: none;
+  overflow-x: auto;
+}
+
+.rg-ss-strip-cell {
+  flex: 1 0 44px;
+  min-width: 44px;
+}
+
+.rg-ss-strip-btn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  min-height: 52px;
+  padding: 3px 2px;
+  border: 1px solid #d5d8db;
+  border-radius: 4px;
+  background: #f7f8f8;
+  color: #4a4d4f;
+  font-size: 11px;
+  line-height: 1.3;
+}
+
+button.rg-ss-strip-btn {
+  cursor: pointer;
+}
+
+button.rg-ss-strip-btn:hover {
+  border-color: #1c84c6;
+}
+
+.rg-ss-strip-selected .rg-ss-strip-btn,
+.rg-ss-strip-btn[aria-pressed='true'] {
+  box-shadow: 0 0 0 2px #2f4050;
+}
+
+.rg-ss-strip-day {
+  display: flex;
+  gap: 3px;
+  font-weight: 600;
+}
+
+.rg-ss-strip-level {
+  font-weight: 700;
+}
+
+.rg-ss-strip-mine,
+.rg-ss-strip-alert {
+  position: absolute;
+  top: 2px;
+  font-size: 9px;
+}
+
+.rg-ss-strip-mine {
+  inset-inline-start: 3px;
+}
+
+.rg-ss-strip-alert {
+  inset-inline-end: 3px;
+}
+
+.rg-ss-level-filled .rg-ss-strip-btn,
+.rg-ss-strip-legend .rg-ss-level-filled {
+  background: #e3f5ef;
+  border-color: #a9dcca;
+  color: #0d5e4b;
+}
+
+.rg-ss-level-short .rg-ss-strip-btn,
+.rg-ss-strip-legend .rg-ss-level-short {
+  background: #fdf1e2;
+  border-color: #f3cf9f;
+  color: #7a4205;
+}
+
+.rg-ss-level-open .rg-ss-strip-btn,
+.rg-ss-strip-legend .rg-ss-level-open {
+  background: #fdeaec;
+  border-color: #f2b8be;
+  color: #8f1f2a;
+}
+
+.rg-ss-strip-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 12px;
+  font-size: 12px;
+}
+
+.rg-ss-strip-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rg-ss-strip-legend > span {
+  padding: 0 6px;
+  border: 1px solid #d5d8db;
+  border-radius: 3px;
+}
+
+/* ---------------------------------------------------------------- calendar (react-big-calendar) */
+
+.rg-ss-cal .rbc-calendar {
+  min-height: 720px;
+}
+
+.rg-ss-cal .rbc-month-view,
+.rg-ss-cal .rbc-time-view,
+.rg-ss-cal .rbc-agenda-view table.rbc-agenda-table {
+  border-color: #d5d8db;
+  border-radius: 4px;
+}
+
+.rg-ss-cal .rbc-header {
+  padding: 6px 0;
+  font-weight: 600;
+}
+
+.rg-ss-cal .rbc-off-range-bg {
+  background: #f7f8f8;
+}
+
+.rg-ss-cal .rbc-off-range {
+  color: #6b6f72;
+}
+
+.rg-ss-cal .rbc-today {
+  background: #eef6fc;
+}
+
+.rg-ss-cal .rbc-date-cell.rbc-now {
+  font-weight: 700;
+}
+
+.rg-ss-cal .rg-ss-myday {
+  box-shadow: inset 0 3px 0 #2f4050;
+}
+
+.rg-ss-cal .rbc-event {
+  padding: 1px 4px;
+  border-radius: 3px;
+  box-shadow: none;
+}
+
+.rg-ss-cal .rbc-event:focus,
+.rg-ss-cal .rbc-event:focus-visible {
+  outline: 3px solid #1c84c6;
+  outline-offset: 1px;
+}
+
+.rg-ss-cal .rg-ss-ev-mine {
+  box-shadow: inset 0 0 0 2px #ffffff, 0 0 0 2px #2f4050;
+}
+
+.rg-ss-cal .rg-ss-ev-static {
+  background-image: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.18) 0 6px, transparent 6px 12px);
+}
+
+.rg-ss-cal .rg-ss-ev-over {
+  opacity: 0.75;
+}
+
+.rg-ss-ev-body {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.rg-ss-ev-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rg-ss-ev-body .rg-ss-badge {
+  padding: 0 5px;
+  font-size: 10px;
+  line-height: 15px;
+}
+
+.rg-ss-cal .rbc-show-more {
+  color: #17507a;
+  font-weight: 600;
+}
+
+.rg-ss-cal .rbc-agenda-view table.rbc-agenda-table tbody > tr > td {
+  vertical-align: middle;
+}
+
+/* ---------------------------------------------------------------- day blocks, cards and agenda */
+
+.rg-ss-dayblock {
+  margin: 14px 0;
+}
+
+.rg-ss-dayhead {
+  margin: 0 0 6px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #e3e5e7;
+  font-size: 14px;
+  font-weight: 600;
+  color: #2f4050;
+}
+
+.rg-ss-dayhead:focus {
+  outline: 3px solid #1c84c6;
+  outline-offset: 2px;
+}
+
+.rg-ss-cards,
+.rg-ss-agenda,
+.rg-ss-groups {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rg-ss-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 10px;
+}
+
+.rg-ss-card {
+  border: 1px solid #e3e5e7;
+  border-radius: 4px;
+  background: #ffffff;
+  padding: 10px 12px;
+}
+
+.rg-ss-card-mine {
+  border-inline-start: 4px solid #2f4050;
+}
+
+.rg-ss-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.rg-ss-card-title {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 140px;
+  min-width: 0;
+}
+
+.rg-ss-card-title h4 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.rg-ss-swatch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  border-radius: 4px;
+  background: #f1f2f3;
+  color: #4a4d4f;
+}
+
+.rg-ss-when {
+  color: #5f6366;
+}
+
+.rg-ss-grouprow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 0;
+  border-top: 1px solid #f0f1f2;
+}
+
+.rg-ss-groupinfo {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.rg-ss-groupname {
+  font-weight: 600;
+}
+
+.rg-ss-needs,
+.rg-ss-elig {
+  font-size: 12px;
+  color: #5f6366;
+}
+
+.rg-ss-elig-role .rg-ss-elig {
+  color: #7a4205;
+}
+
+.rg-ss-groupactions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.rg-ss-groupactions .btn,
+.rg-ss-grouprow > .btn {
+  min-height: 30px;
+}
+
+.rg-ss-cardlink {
+  display: inline-block;
+  margin-top: 6px;
+  color: #17507a;
+  font-weight: 600;
+}
+
+.rg-ss-agenda-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid #f0f1f2;
+}
+
+.rg-ss-agenda-main {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.rg-ss-agenda-kind {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: #5f6366;
+}
+
+.rg-ss-agenda-title {
+  font-weight: 600;
+  color: #17507a;
+}
+
+span.rg-ss-agenda-title {
+  color: inherit;
+}
+
+/* My schedule: removed or refused days, and the History pager (Older / the end line). */
+.rg-ss-removed {
+  margin-top: 18px;
+}
+
+.rg-ss-more {
+  margin: 14px 0;
+  text-align: center;
+}
+
+.rg-ss-more:focus {
+  outline: 3px solid #1c84c6;
+  outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------------- approvals table */
+
+.rg-ss-table {
+  margin-bottom: 0;
+}
+
+.rg-ss-table th {
+  white-space: nowrap;
+}
+
+.rg-ss-rowactions {
+  white-space: nowrap;
+  text-align: end;
+}
+
+.rg-ss-table .badge {
+  margin-inline-start: 4px;
+}
+
+@media (max-width: 640px) {
+  .rg-ss-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+
+  .rg-ss-table tr {
+    display: block;
+    padding: 8px 0;
+    border-bottom: 1px solid #e3e5e7;
+  }
+
+  .rg-ss-table td {
+    display: block;
+    border: 0 !important;
+    padding: 2px 0 !important;
+  }
+
+  .rg-ss-table td[data-label]::before {
+    content: attr(data-label) ': ';
+    font-weight: 600;
+  }
+
+  .rg-ss-rowactions {
+    text-align: start;
+    padding-top: 6px !important;
+  }
+
+  .rg-ss-range {
+    order: -1;
+    flex-basis: 100%;
+  }
+
+  .rg-ss-cards {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------------------------------------------------------------- dialog content (rendered in the shared layer, outside .rg-ss) */
+
+.rg-ss-dialog p {
+  margin: 0 0 6px;
+}
+
+.rg-ss-dialog-summary {
+  margin-bottom: 8px;
+}
+
+.rg-ss-dialog-heading {
+  margin: 10px 0 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.rg-ss-findings ul {
+  margin: 0 0 6px;
+  padding: 0;
+  list-style: none;
+}
+
+.rg-ss-finding {
+  margin: 0 0 4px;
+  padding: 6px 8px;
+  border-radius: 3px;
+  border: 1px solid #d5d8db;
+  background: #f7f8f8;
+  color: #4a4d4f;
+}
+
+.rg-ss-sev-1 {
+  background: #fdf1e2;
+  border-color: #f3cf9f;
+  color: #7a4205;
+}
+
+.rg-ss-sev-2 {
+  background: #fdeaec;
+  border-color: #f2b8be;
+  color: #8f1f2a;
+}
+
+.rg-ss-sev-3 {
+  background: #efeaf7;
+  border-color: #cdbfe6;
+  color: #4f3582;
+}
+
+.rg-ss-dialog .rg-ss-muted {
+  color: #5f6366;
+}
+
+.rg-ss-dialog .rg-ss-alert {
+  margin: 8px 0;
+  padding: 8px 12px;
+  border-radius: 4px;
+}

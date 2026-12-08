@@ -20,6 +20,12 @@ var resgrid;
                     unitStatusUpdatedCallback = unitCallback;
                 }
 
+                // A page can have several parts that each ask for the hub (a shift page plus its roster refresh): one connection per page,
+                // later callers only add their callbacks.
+                if (eventHub) {
+                    return;
+                }
+
                 var options = {
                     //transport: signalR.HttpTransportType.ServerSentEvents,
                     transport: signalR.HttpTransportType.None,
@@ -165,6 +171,19 @@ var resgrid;
                 // An intake SMS conversation changed (EventingTypes 21); payload = conversation id, state and handler (no text).
                 eventHub.on("intakeConversationUpdated", function (id, payload) {
                     document.dispatchEvent(new CustomEvent("resgrid:intake-conversation-updated", { detail: { callId: id, payload: payload } }));
+                });
+                // A shift roster changed (EventingTypes 22); id = shift day id ("" when shift-wide), payload = { shiftId, shiftDayId, day, change }.
+                eventHub.on("shiftRosterUpdated", function (id, payload) {
+                    var data = {};
+                    try { data = typeof payload === 'string' ? JSON.parse(payload) : (payload || {}); } catch (e) { data = {}; }
+                    document.dispatchEvent(new CustomEvent("resgrid:shift-roster-updated", {
+                        detail: {
+                            shiftDayId: Number(data.shiftDayId || id || 0) || 0,
+                            shiftId: Number(data.shiftId || 0) || 0,
+                            day: data.day || null,
+                            change: data.change || 'updated'
+                        }
+                    }));
                 });
                 eventHub.on("onConnected", function (id) {
                     //connectionId = id;

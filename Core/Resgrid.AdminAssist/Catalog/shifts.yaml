@@ -467,6 +467,41 @@
       "Availability": "available"
     },
     {
+      "Id": "field.ShiftStaffingAutomationConfig.IncludeStaticShifts",
+      "AreaId": "shifts",
+      "LabelKey": "Field.ShiftStaffingAutomationConfig.IncludeStaticShifts",
+      "HelpKey": "FieldHelp.ShiftStaffingAutomationConfig.IncludeStaticShifts",
+      "Binding": "ShiftStaffingAutomationConfig.IncludeStaticShifts",
+      "ValueType": "boolean",
+      "Classification": "Internal",
+      "Secret": false,
+      "Location": {
+        "Controller": "ShiftStaffingAutomation",
+        "Action": "Index",
+        "Field": "IncludeStaticShifts"
+      },
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z",
+      "Impact": {
+        "Risk": "Medium",
+        "AudienceKey": "Impact.Audience",
+        "OperationKey": "Area.shifts",
+        "TimingKey": "Impact.Timing",
+        "ReversibilityKey": "Impact.Reversal",
+        "VerificationKey": "Impact.Verify"
+      },
+      "Requires": [
+        "setting.ShiftStaffingAutomation"
+      ],
+      "Affects": [],
+      "Conflicts": [],
+      "DocumentationId": "field.ShiftStaffingAutomationConfig.IncludeStaticShifts",
+      "DefaultValue": "Off",
+      "AllowedValues": "Validated by the Staffing Automation page and ShiftStaffingAutomationConfig.Normalized; Admin Assist never saves a proposed value.",
+      "EvidenceSource": "ShiftStaffingAutomationConfig",
+      "Availability": "available"
+    },
+    {
       "Id": "module.ShiftsDisabled",
       "AreaId": "shifts",
       "LabelKey": "Module.ShiftsDisabled",
@@ -1371,6 +1406,354 @@
       "AllowedValues": "Validated by the Callback Delivery page and VacancyDeliveryPolicy.Normalized; Admin Assist never saves a proposed value.",
       "EvidenceSource": "VacancyDeliveryPolicy",
       "Availability": "available"
+    },
+    {
+      "Id": "setting.ShiftNotificationPolicy",
+      "AreaId": "shifts",
+      "LabelKey": "Setting.ShiftNotificationPolicy",
+      "HelpKey": "SettingHelp.ShiftNotificationPolicy",
+      "Binding": "DepartmentSettingTypes.ShiftNotificationPolicy",
+      "ValueType": "structured",
+      "Classification": "Internal",
+      "Secret": false,
+      "Location": {
+        "Controller": "ShiftNotifications",
+        "Action": "Index",
+        "Field": null
+      },
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z",
+      "Impact": {
+        "Risk": "Medium",
+        "AudienceKey": "Impact.Audience",
+        "OperationKey": "Area.shifts",
+        "TimingKey": "Impact.Timing",
+        "ReversibilityKey": "Impact.Reversal",
+        "VerificationKey": "Impact.Verify"
+      },
+      "Requires": [],
+      "Affects": [],
+      "Conflicts": [],
+      "DocumentationId": "setting.ShiftNotificationPolicy",
+      "DefaultValue": "missing = members may choose a daily digest (sent 18:00), quiet hours off (22:00-07:00 when on), the staffing-level suppression applies, no approver roles, reminders on 60 minutes before the start",
+      "AllowedValues": "Validated by the Notification settings page and ShiftNotificationPolicy.Normalized; Admin Assist never saves a proposed value.",
+      "EvidenceSource": "DepartmentSettings",
+      "Availability": "available"
+    },
+    {
+      "Id": "field.ShiftNotificationPolicy.DigestAllowed",
+      "AreaId": "shifts",
+      "LabelKey": "Field.ShiftNotificationPolicy.DigestAllowed",
+      "HelpKey": "FieldHelp.ShiftNotificationPolicy.DigestAllowed",
+      "Binding": "ShiftNotificationPolicy.DigestAllowed",
+      "ValueType": "boolean",
+      "Classification": "Internal",
+      "Secret": false,
+      "Location": {
+        "Controller": "ShiftNotifications",
+        "Action": "Index",
+        "Field": "DigestAllowed"
+      },
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z",
+      "Impact": {
+        "Risk": "Low",
+        "AudienceKey": "Impact.Audience",
+        "OperationKey": "Area.shifts",
+        "TimingKey": "Impact.Timing",
+        "ReversibilityKey": "Impact.Reversal",
+        "VerificationKey": "Impact.Verify"
+      },
+      "Requires": [
+        "setting.ShiftNotificationPolicy"
+      ],
+      "Affects": [],
+      "Conflicts": [],
+      "DocumentationId": "field.ShiftNotificationPolicy.DigestAllowed",
+      "DefaultValue": "true",
+      "AllowedValues": "Validated by the Notification settings page and ShiftNotificationPolicy.Normalized; Admin Assist never saves a proposed value.",
+      "EvidenceSource": "ShiftNotificationPolicy",
+      "Availability": "available"
+    },
+    {
+      "Id": "field.ShiftNotificationPolicy.DigestMinuteOfDay",
+      "AreaId": "shifts",
+      "LabelKey": "Field.ShiftNotificationPolicy.DigestMinuteOfDay",
+      "HelpKey": "FieldHelp.ShiftNotificationPolicy.DigestMinuteOfDay",
+      "Binding": "ShiftNotificationPolicy.DigestMinuteOfDay",
+      "ValueType": "integer",
+      "Classification": "Internal",
+      "Secret": false,
+      "Location": {
+        "Controller": "ShiftNotifications",
+        "Action": "Index",
+        "Field": "DigestTime"
+      },
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z",
+      "Impact": {
+        "Risk": "Low",
+        "AudienceKey": "Impact.Audience",
+        "OperationKey": "Area.shifts",
+        "TimingKey": "Impact.Timing",
+        "ReversibilityKey": "Impact.Reversal",
+        "VerificationKey": "Impact.Verify"
+      },
+      "Requires": [
+        "setting.ShiftNotificationPolicy"
+      ],
+      "Affects": [],
+      "Conflicts": [],
+      "DocumentationId": "field.ShiftNotificationPolicy.DigestMinuteOfDay",
+      "DefaultValue": "1080 (18:00)",
+      "AllowedValues": "Validated by the Notification settings page and ShiftNotificationPolicy.Normalized; Admin Assist never saves a proposed value.",
+      "EvidenceSource": "ShiftNotificationPolicy",
+      "Availability": "available"
+    },
+    {
+      "Id": "field.ShiftNotificationPolicy.QuietHoursEnabled",
+      "AreaId": "shifts",
+      "LabelKey": "Field.ShiftNotificationPolicy.QuietHoursEnabled",
+      "HelpKey": "FieldHelp.ShiftNotificationPolicy.QuietHoursEnabled",
+      "Binding": "ShiftNotificationPolicy.QuietHoursEnabled",
+      "ValueType": "boolean",
+      "Classification": "Internal",
+      "Secret": false,
+      "Location": {
+        "Controller": "ShiftNotifications",
+        "Action": "Index",
+        "Field": "QuietHoursEnabled"
+      },
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z",
+      "Impact": {
+        "Risk": "Low",
+        "AudienceKey": "Impact.Audience",
+        "OperationKey": "Area.shifts",
+        "TimingKey": "Impact.Timing",
+        "ReversibilityKey": "Impact.Reversal",
+        "VerificationKey": "Impact.Verify"
+      },
+      "Requires": [
+        "setting.ShiftNotificationPolicy"
+      ],
+      "Affects": [],
+      "Conflicts": [],
+      "DocumentationId": "field.ShiftNotificationPolicy.QuietHoursEnabled",
+      "DefaultValue": "false",
+      "AllowedValues": "Validated by the Notification settings page and ShiftNotificationPolicy.Normalized; Admin Assist never saves a proposed value.",
+      "EvidenceSource": "ShiftNotificationPolicy",
+      "Availability": "available"
+    },
+    {
+      "Id": "field.ShiftNotificationPolicy.QuietStartMinute",
+      "AreaId": "shifts",
+      "LabelKey": "Field.ShiftNotificationPolicy.QuietStartMinute",
+      "HelpKey": "FieldHelp.ShiftNotificationPolicy.QuietStartMinute",
+      "Binding": "ShiftNotificationPolicy.QuietStartMinute",
+      "ValueType": "integer",
+      "Classification": "Internal",
+      "Secret": false,
+      "Location": {
+        "Controller": "ShiftNotifications",
+        "Action": "Index",
+        "Field": null
+      },
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z",
+      "Impact": {
+        "Risk": "Low",
+        "AudienceKey": "Impact.Audience",
+        "OperationKey": "Area.shifts",
+        "TimingKey": "Impact.Timing",
+        "ReversibilityKey": "Impact.Reversal",
+        "VerificationKey": "Impact.Verify"
+      },
+      "Requires": [
+        "setting.ShiftNotificationPolicy"
+      ],
+      "Affects": [],
+      "Conflicts": [],
+      "DocumentationId": "field.ShiftNotificationPolicy.QuietStartMinute",
+      "DefaultValue": "1320 (22:00)",
+      "AllowedValues": "Validated by the Notification settings page and ShiftNotificationPolicy.Normalized; Admin Assist never saves a proposed value.",
+      "EvidenceSource": "ShiftNotificationPolicy",
+      "Availability": "available"
+    },
+    {
+      "Id": "field.ShiftNotificationPolicy.QuietEndMinute",
+      "AreaId": "shifts",
+      "LabelKey": "Field.ShiftNotificationPolicy.QuietEndMinute",
+      "HelpKey": "FieldHelp.ShiftNotificationPolicy.QuietEndMinute",
+      "Binding": "ShiftNotificationPolicy.QuietEndMinute",
+      "ValueType": "integer",
+      "Classification": "Internal",
+      "Secret": false,
+      "Location": {
+        "Controller": "ShiftNotifications",
+        "Action": "Index",
+        "Field": null
+      },
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z",
+      "Impact": {
+        "Risk": "Low",
+        "AudienceKey": "Impact.Audience",
+        "OperationKey": "Area.shifts",
+        "TimingKey": "Impact.Timing",
+        "ReversibilityKey": "Impact.Reversal",
+        "VerificationKey": "Impact.Verify"
+      },
+      "Requires": [
+        "setting.ShiftNotificationPolicy"
+      ],
+      "Affects": [],
+      "Conflicts": [],
+      "DocumentationId": "field.ShiftNotificationPolicy.QuietEndMinute",
+      "DefaultValue": "420 (07:00)",
+      "AllowedValues": "Validated by the Notification settings page and ShiftNotificationPolicy.Normalized; Admin Assist never saves a proposed value.",
+      "EvidenceSource": "ShiftNotificationPolicy",
+      "Availability": "available"
+    },
+    {
+      "Id": "field.ShiftNotificationPolicy.ExemptFromStaffingSuppression",
+      "AreaId": "shifts",
+      "LabelKey": "Field.ShiftNotificationPolicy.ExemptFromStaffingSuppression",
+      "HelpKey": "FieldHelp.ShiftNotificationPolicy.ExemptFromStaffingSuppression",
+      "Binding": "ShiftNotificationPolicy.ExemptFromStaffingSuppression",
+      "ValueType": "boolean",
+      "Classification": "Internal",
+      "Secret": false,
+      "Location": {
+        "Controller": "ShiftNotifications",
+        "Action": "Index",
+        "Field": "ExemptFromStaffingSuppression"
+      },
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z",
+      "Impact": {
+        "Risk": "Medium",
+        "AudienceKey": "Impact.Audience",
+        "OperationKey": "Area.shifts",
+        "TimingKey": "Impact.Timing",
+        "ReversibilityKey": "Impact.Reversal",
+        "VerificationKey": "Impact.Verify"
+      },
+      "Requires": [
+        "setting.ShiftNotificationPolicy"
+      ],
+      "Affects": [],
+      "Conflicts": [],
+      "DocumentationId": "field.ShiftNotificationPolicy.ExemptFromStaffingSuppression",
+      "DefaultValue": "false",
+      "AllowedValues": "Validated by the Notification settings page and ShiftNotificationPolicy.Normalized; Admin Assist never saves a proposed value.",
+      "EvidenceSource": "ShiftNotificationPolicy",
+      "Availability": "available"
+    },
+    {
+      "Id": "field.ShiftNotificationPolicy.ApproverRoleIds",
+      "AreaId": "shifts",
+      "LabelKey": "Field.ShiftNotificationPolicy.ApproverRoleIds",
+      "HelpKey": "FieldHelp.ShiftNotificationPolicy.ApproverRoleIds",
+      "Binding": "ShiftNotificationPolicy.ApproverRoleIds",
+      "ValueType": "list",
+      "Classification": "Internal",
+      "Secret": false,
+      "Location": {
+        "Controller": "ShiftNotifications",
+        "Action": "Index",
+        "Field": null
+      },
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z",
+      "Impact": {
+        "Risk": "Medium",
+        "AudienceKey": "Impact.Audience",
+        "OperationKey": "Area.shifts",
+        "TimingKey": "Impact.Timing",
+        "ReversibilityKey": "Impact.Reversal",
+        "VerificationKey": "Impact.Verify"
+      },
+      "Requires": [
+        "setting.ShiftNotificationPolicy"
+      ],
+      "Affects": [],
+      "Conflicts": [],
+      "DocumentationId": "field.ShiftNotificationPolicy.ApproverRoleIds",
+      "DefaultValue": "empty (no roles)",
+      "AllowedValues": "Validated by the Notification settings page and ShiftNotificationPolicy.Normalized; Admin Assist never saves a proposed value.",
+      "EvidenceSource": "ShiftNotificationPolicy",
+      "Availability": "available"
+    },
+    {
+      "Id": "field.ShiftNotificationPolicy.StartingLeadMinutes",
+      "AreaId": "shifts",
+      "LabelKey": "Field.ShiftNotificationPolicy.StartingLeadMinutes",
+      "HelpKey": "FieldHelp.ShiftNotificationPolicy.StartingLeadMinutes",
+      "Binding": "ShiftNotificationPolicy.StartingLeadMinutes",
+      "ValueType": "integer",
+      "Classification": "Internal",
+      "Secret": false,
+      "Location": {
+        "Controller": "ShiftNotifications",
+        "Action": "Index",
+        "Field": "StartingLeadMinutes"
+      },
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z",
+      "Impact": {
+        "Risk": "Low",
+        "AudienceKey": "Impact.Audience",
+        "OperationKey": "Area.shifts",
+        "TimingKey": "Impact.Timing",
+        "ReversibilityKey": "Impact.Reversal",
+        "VerificationKey": "Impact.Verify"
+      },
+      "Requires": [
+        "setting.ShiftNotificationPolicy"
+      ],
+      "Affects": [],
+      "Conflicts": [],
+      "DocumentationId": "field.ShiftNotificationPolicy.StartingLeadMinutes",
+      "DefaultValue": "60",
+      "AllowedValues": "Validated by the Notification settings page and ShiftNotificationPolicy.Normalized; Admin Assist never saves a proposed value.",
+      "EvidenceSource": "ShiftNotificationPolicy",
+      "Availability": "available"
+    },
+    {
+      "Id": "field.ShiftNotificationPolicy.RemindersEnabled",
+      "AreaId": "shifts",
+      "LabelKey": "Field.ShiftNotificationPolicy.RemindersEnabled",
+      "HelpKey": "FieldHelp.ShiftNotificationPolicy.RemindersEnabled",
+      "Binding": "ShiftNotificationPolicy.RemindersEnabled",
+      "ValueType": "boolean",
+      "Classification": "Internal",
+      "Secret": false,
+      "Location": {
+        "Controller": "ShiftNotifications",
+        "Action": "Index",
+        "Field": "RemindersEnabled"
+      },
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z",
+      "Impact": {
+        "Risk": "Low",
+        "AudienceKey": "Impact.Audience",
+        "OperationKey": "Area.shifts",
+        "TimingKey": "Impact.Timing",
+        "ReversibilityKey": "Impact.Reversal",
+        "VerificationKey": "Impact.Verify"
+      },
+      "Requires": [
+        "setting.ShiftNotificationPolicy"
+      ],
+      "Affects": [],
+      "Conflicts": [],
+      "DocumentationId": "field.ShiftNotificationPolicy.RemindersEnabled",
+      "DefaultValue": "true",
+      "AllowedValues": "Validated by the Notification settings page and ShiftNotificationPolicy.Normalized; Admin Assist never saves a proposed value.",
+      "EvidenceSource": "ShiftNotificationPolicy",
+      "Availability": "available"
     }
   ],
   "Capabilities": [
@@ -1490,7 +1873,7 @@
       ],
       "RuleIds": [],
       "Prominence": "Detail",
-      "DocsPath": "/web-app/workshifts/"
+      "DocsPath": "/web-app/shifts/#static-shifts"
     },
     {
       "Id": "shift-staffing",
@@ -1828,6 +2211,119 @@
       "RuleIds": [],
       "Prominence": "Detail",
       "DocsPath": "/web-app/shifts/#emergency-recall"
+    },
+    {
+      "Id": "shift-workspace",
+      "AreaId": "shifts",
+      "LabelKey": "Feature.shift-workspace",
+      "PurposeKey": "FeaturePurpose.shift-workspace",
+      "ValueKey": "AreaValue.shifts",
+      "ExampleKey": "AreaExample.shifts",
+      "AdoptionKey": "FeatureSetup.shift-workspace",
+      "ReleaseStatus": "available",
+      "Location": {
+        "Controller": "ShiftWorkspace",
+        "Action": "Index"
+      },
+      "Requirements": [
+        {
+          "Kind": "module",
+          "Id": "Shifts"
+        },
+        {
+          "Kind": "flag",
+          "Id": "Shifts.Workspace"
+        }
+      ],
+      "SettingIds": [
+        "module.ShiftsDisabled"
+      ],
+      "RuleIds": [],
+      "Prominence": "Detail",
+      "DocsPath": "/web-app/shifts/#shifts-workspace"
+    },
+    {
+      "Id": "shift-templates",
+      "AreaId": "shifts",
+      "LabelKey": "Feature.shift-templates",
+      "PurposeKey": "FeaturePurpose.shift-templates",
+      "ValueKey": "AreaValue.shifts",
+      "ExampleKey": "AreaExample.shifts",
+      "AdoptionKey": "FeatureSetup.shift-templates",
+      "ReleaseStatus": "available",
+      "Location": {
+        "Controller": "ShiftWorkspace",
+        "Action": "Templates"
+      },
+      "Requirements": [
+        {
+          "Kind": "module",
+          "Id": "Shifts"
+        },
+        {
+          "Kind": "flag",
+          "Id": "Shifts.Workspace"
+        }
+      ],
+      "SettingIds": [
+        "module.ShiftsDisabled"
+      ],
+      "RuleIds": [],
+      "Prominence": "Detail",
+      "DocsPath": "/web-app/shifts/#templates-copy-and-bulk-changes"
+    },
+    {
+      "Id": "shift-notifications",
+      "AreaId": "shifts",
+      "LabelKey": "Feature.shift-notifications",
+      "PurposeKey": "FeaturePurpose.shift-notifications",
+      "ValueKey": "AreaValue.shifts",
+      "ExampleKey": "AreaExample.shifts",
+      "AdoptionKey": "FeatureSetup.shift-notifications",
+      "ReleaseStatus": "available",
+      "Location": {
+        "Controller": "ShiftNotifications",
+        "Action": "Index"
+      },
+      "Requirements": [
+        {
+          "Kind": "module",
+          "Id": "Shifts"
+        }
+      ],
+      "SettingIds": [
+        "setting.ShiftNotificationPolicy",
+        "module.ShiftsDisabled"
+      ],
+      "RuleIds": [],
+      "Prominence": "Detail",
+      "DocsPath": "/web-app/shifts/#shift-notifications"
+    },
+    {
+      "Id": "shift-sharing",
+      "AreaId": "shifts",
+      "LabelKey": "Feature.shift-sharing",
+      "PurposeKey": "FeaturePurpose.shift-sharing",
+      "ValueKey": "AreaValue.shifts",
+      "ExampleKey": "AreaExample.shifts",
+      "AdoptionKey": "FeatureSetup.shift-sharing",
+      "ReleaseStatus": "available",
+      "Location": {
+        "Controller": "ShiftSharing",
+        "Action": "Index"
+      },
+      "Requirements": [
+        {
+          "Kind": "module",
+          "Id": "Shifts"
+        }
+      ],
+      "SettingIds": [
+        "module.ShiftsDisabled"
+      ],
+      "RuleIds": [],
+      "Prominence": "Detail",
+      "DocsPath": "/web-app/shifts/#sharing-the-roster"
     }
   ],
   "Rules": [
@@ -2316,6 +2812,17 @@
       "ReviewedOn": "2026-12-06T00:00:00Z"
     },
     {
+      "Id": "field.ShiftStaffingAutomationConfig.IncludeStaticShifts",
+      "Locale": "en",
+      "TitleKey": "Field.ShiftStaffingAutomationConfig.IncludeStaticShifts",
+      "Body": "Staffing Automation / Include static shift crews. Static (unit) shift crews start and end staffing like shift days: each crew member's confirmed static shift day is a duty window. Every static shift is included when this is on. Off by default.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "field-shiftstaffingautomationconfig-includestaticshifts",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z"
+    },
+    {
       "Id": "module.ShiftsDisabled",
       "Locale": "en",
       "TitleKey": "Module.ShiftsDisabled",
@@ -2715,7 +3222,7 @@
       "Id": "shift-rotations",
       "Locale": "en",
       "TitleKey": "Feature.shift-rotations",
-      "Body": "Rotations and positions. Generates shift days from a rotation pattern (24/48, Kelly days, Pitman, DuPont and others) so each shift follows one crew without entering days by hand, gives members relief days every Nth tour, and seats the on-duty roster in each shift day's positions, with acting-up through the role coverage hierarchy. Open Shifts, then Rotations. Start a pattern from a preset, then open each shift's rotation, choose its crew and anchor date, preview and apply. Add relief rules and positions on the shift, and set which role can fill another under Role coverage.",
+      "Body": "Rotations and positions. Generates shift days from a rotation pattern (24/48, Kelly days, Pitman, DuPont and others) so each shift follows one crew without entering days by hand, gives members relief days every Nth tour (optionally granted as time off of a chosen type), and seats the on-duty roster in each shift day's positions, with acting-up through the role coverage hierarchy, move-up and backfill suggestions for short seats, and a supervisor's audited override for a member a qualification block keeps out. Open Shifts, then Rotations. Start a pattern from a preset, then open each shift's rotation, choose its crew and anchor date, preview and apply. Add relief rules (choose a time-off type to grant relief days as time off) and positions on the shift, and set which role can fill another under Role coverage. A shift day's seats page lists suggestions for short seats, Seat anyway for blocked members and, once the Shift Handover record template is installed, Start handover.",
       "SourcePath": "docs/admin-assist/settings-reference.md",
       "Anchor": "shift-rotations",
       "PackVersion": "2026.09.25.2",
@@ -2773,6 +3280,160 @@
       "Body": "Emergency recall. Calls in off-duty members with a critical push (and SMS or voice when allowed) and shows a live headcount of who is coming and when; also polls members for deployments and backfills deployed members' home seats. Give the Start recall permission to the roles that may call people in, allow SMS or voice under Callbacks, Delivery if wanted, and make sure members' mobile numbers are verified. Open Shifts, then Recall, to start one and watch the headcount.",
       "SourcePath": "docs/admin-assist/settings-reference.md",
       "Anchor": "shift-recall",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z"
+    },
+    {
+      "Id": "setting.ShiftNotificationPolicy",
+      "Locale": "en",
+      "TitleKey": "Setting.ShiftNotificationPolicy",
+      "Body": "Shift notification settings. How shift notices reach members: the daily digest, quiet hours, staffing-level suppression, approver roles and the reminder before each shift day. Notices go only to the members a change concerns, and a save that changes nothing sends nothing. A new shift is announced to the members of its groups and its standing roster, never the whole department. A change to a shift day starting within 24 hours is urgent: it skips opt-outs, quiet hours and digests. Changes are audited (ShiftNotificationPolicyChanged). Part of Shifts (free).",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "setting-shiftnotificationpolicy",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z"
+    },
+    {
+      "Id": "field.ShiftNotificationPolicy.DigestAllowed",
+      "Locale": "en",
+      "TitleKey": "Field.ShiftNotificationPolicy.DigestAllowed",
+      "Body": "Shift notification settings / Members may choose a daily digest. Members who choose it get non-urgent shift notices (shift changes, assignments more than 24 hours ahead, sign-up decisions and trades) as one notice a day. On by default.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "field-shiftnotificationpolicy-digestallowed",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z"
+    },
+    {
+      "Id": "field.ShiftNotificationPolicy.DigestMinuteOfDay",
+      "Locale": "en",
+      "TitleKey": "Field.ShiftNotificationPolicy.DigestMinuteOfDay",
+      "Body": "Shift notification settings / Digest time. The department's local time the daily digest is sent. 18:00 by default.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "field-shiftnotificationpolicy-digestminuteofday",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z"
+    },
+    {
+      "Id": "field.ShiftNotificationPolicy.QuietHoursEnabled",
+      "Locale": "en",
+      "TitleKey": "Field.ShiftNotificationPolicy.QuietHoursEnabled",
+      "Body": "Shift notification settings / Quiet hours. Non-urgent shift notices wait until quiet hours end. A change to a shift day starting within 24 hours is always sent at once. Off by default.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "field-shiftnotificationpolicy-quiethoursenabled",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z"
+    },
+    {
+      "Id": "field.ShiftNotificationPolicy.QuietStartMinute",
+      "Locale": "en",
+      "TitleKey": "Field.ShiftNotificationPolicy.QuietStartMinute",
+      "Body": "Shift notification settings / Quiet hours from. When shift quiet hours start, in department time. 22:00 by default.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "field-shiftnotificationpolicy-quietstartminute",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z"
+    },
+    {
+      "Id": "field.ShiftNotificationPolicy.QuietEndMinute",
+      "Locale": "en",
+      "TitleKey": "Field.ShiftNotificationPolicy.QuietEndMinute",
+      "Body": "Shift notification settings / Quiet hours until. When shift quiet hours end and held notices are sent, in department time. 07:00 by default.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "field-shiftnotificationpolicy-quietendminute",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z"
+    },
+    {
+      "Id": "field.ShiftNotificationPolicy.ExemptFromStaffingSuppression",
+      "Locale": "en",
+      "TitleKey": "Field.ShiftNotificationPolicy.ExemptFromStaffingSuppression",
+      "Body": "Shift notification settings / Send shift notices whatever the member's staffing level. Members whose staffing level would otherwise stop notifications (for example Unavailable) still get shift notices. Disabled and deleted members never do. Off by default.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "field-shiftnotificationpolicy-exemptfromstaffingsuppression",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z"
+    },
+    {
+      "Id": "field.ShiftNotificationPolicy.ApproverRoleIds",
+      "Locale": "en",
+      "TitleKey": "Field.ShiftNotificationPolicy.ApproverRoleIds",
+      "Body": "Shift notification settings / Approver roles. Members of these roles also get sign-up and trade approval requests, in addition to department and group admins. Getting a request does not by itself let them decide it. No roles by default.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "field-shiftnotificationpolicy-approverroleids",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z"
+    },
+    {
+      "Id": "field.ShiftNotificationPolicy.StartingLeadMinutes",
+      "Locale": "en",
+      "TitleKey": "Field.ShiftNotificationPolicy.StartingLeadMinutes",
+      "Body": "Shift notification settings / Reminder lead time (minutes). How many minutes before a shift day starts the reminder is sent and the Shift Day Starting workflow trigger fires (0 is at the start, up to 1440). 60 by default.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "field-shiftnotificationpolicy-startingleadminutes",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z"
+    },
+    {
+      "Id": "field.ShiftNotificationPolicy.RemindersEnabled",
+      "Locale": "en",
+      "TitleKey": "Field.ShiftNotificationPolicy.RemindersEnabled",
+      "Body": "Shift notification settings / Send a reminder before each shift day. Members working the day get a reminder before it starts; each member can opt out. The 24-hour reminder follows this setting too. On by default.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "field-shiftnotificationpolicy-remindersenabled",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z"
+    },
+    {
+      "Id": "shift-workspace",
+      "Locale": "en",
+      "TitleKey": "Feature.shift-workspace",
+      "Body": "Shifts workspace. One place for the schedule: a roster board by group, role and seat, one calendar, a sign-up board with waitlists, My schedule, an approvals inbox, a coverage strip, the shift day view and a one-page shift editor. Every board change asks This day only or From this day on. Open Shifts. Supervisors start on the Board and members on My schedule. Create a shift in the editor, place people on the board, and use This day only for one-off changes and From this day on for standing changes. Every shift setting is under Settings.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "shift-workspace",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z"
+    },
+    {
+      "Id": "shift-templates",
+      "Locale": "en",
+      "TitleKey": "Feature.shift-templates",
+      "Body": "Roster templates, copy and bulk changes. Saves a day's roster or a shift's definition as a template, applies it to other days, copies a day or a week, and changes many days at once, one time or from a day on. Each shows a preview and checks labor rules first. Open Shifts, then Settings, then Templates. Save a day's roster from the day view, or a shift as a definition template, then apply it to chosen days after the preview, or create a new shift from it. Copy and bulk changes are on the board.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "shift-templates",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z"
+    },
+    {
+      "Id": "shift-notifications",
+      "Locale": "en",
+      "TitleKey": "Feature.shift-notifications",
+      "Body": "Shift notifications. Sends shift notices only to the members a change concerns, never department-wide, and nothing for a save that changes nothing. Members choose categories and a daily digest; the department sets quiet hours, approver roles and the reminder before each shift day. Push notices open the shift day in the apps. Open Shifts, then Settings, then Notification settings (department admins) to set the digest time, quiet hours, approver roles and the reminder. Members choose what they get under My shift notifications.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "shift-notifications",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-07T00:00:00Z"
+    },
+    {
+      "Id": "shift-sharing",
+      "Locale": "en",
+      "TitleKey": "Feature.shift-sharing",
+      "Body": "Roster sharing and calendar feeds. Publishes the roster outside Resgrid: each member's own calendar feed, department calendar feeds, revocable live roster links, station displays, a printable or PDF day roster and a Shift roster share with linked departments. Shared views never show contact details. Members open Shifts, then Sharing, and choose Subscribe to my shifts. Give the Share Shift Rosters permission to the roles that publish rosters; they create department feeds, live links and station displays on the same page. Each link is shown once and can be replaced or turned off.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "shift-sharing",
       "PackVersion": "2026.09.25.2",
       "Owner": "Resgrid.Core",
       "ReviewedOn": "2026-12-07T00:00:00Z"

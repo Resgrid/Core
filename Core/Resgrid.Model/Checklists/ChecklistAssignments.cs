@@ -4,7 +4,12 @@ using System.Threading.Tasks;
 
 namespace Resgrid.Model.Checklists
 {
-	public enum ChecklistAssignmentType { Automatic = 0, User = 1, Role = 2, Group = 3, Unit = 4 }
+	/// <summary>
+	/// Who a schedule's checks go to (persisted as an int: append only). Crew and OnDutyCrew are Shifts SM3 crew audiences (D28), resolved
+	/// through the roster at the moment of use: Crew's id is a crew label (the crew's members); OnDutyCrew's id is a crew label (those of the
+	/// crew on duty) or <see cref="Resgrid.Model.Rotations.CrewAudience.OnDutyCrew"/> "*" (every crew on duty). Both need Shifts.Rotations.
+	/// </summary>
+	public enum ChecklistAssignmentType { Automatic = 0, User = 1, Role = 2, Group = 3, Unit = 4, Crew = 5, OnDutyCrew = 6 }
 	public sealed class ChecklistAssignmentChoice { public int Type { get; set; } public string Id { get; set; } public string Name { get; set; } }
 	public sealed class ChecklistAssetTarget
 	{

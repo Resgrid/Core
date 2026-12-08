@@ -336,6 +336,13 @@ namespace Resgrid.Model
 		/// <summary>The off-duty leave period that takes the member off the roster; null once cancelled.</summary>
 		public int? MemberLeavePeriodId { get; set; }
 
+		/// <summary>
+		/// The approved time-off request the day was granted as, when the rule names a time-off type and time off is on (§4.4: system time off
+		/// of the rule's type, so who's off, timecards and leave staffing see it). The request owns the leave period. Null for plain relief leave
+		/// and once cancelled.
+		/// </summary>
+		public int? TimeOffRequestId { get; set; }
+
 		public DateTime CreatedOn { get; set; }
 
 		public DateTime? CancelledOn { get; set; }
@@ -482,6 +489,52 @@ namespace Resgrid.Model
 
 		[NotMapped]
 		public string IdName => "PersonnelRoleCoverageId";
+
+		[NotMapped]
+		public int IdType => 0;
+
+		[NotMapped]
+		public IEnumerable<string> IgnoredProperties => new string[] { "IdValue", "IdType", "TableName", "IdName" };
+	}
+
+	/// <summary>
+	/// A supervisor seated a member whose qualification for the seat is not current, on one shift day (§12.3 SeatQualificationOverridden). The
+	/// member sits with a warning instead of being kept out in Block mode. One row per day, position and member; removing it deletes the row
+	/// (both audited).
+	/// </summary>
+	[Table("ShiftSeatOverrides")]
+	public class ShiftSeatOverride : IEntity
+	{
+		[Key]
+		[Required]
+		[DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+		public int ShiftSeatOverrideId { get; set; }
+
+		public int DepartmentId { get; set; }
+
+		public int ShiftDayId { get; set; }
+
+		public int ShiftPositionId { get; set; }
+
+		public string UserId { get; set; }
+
+		public DateTime CreatedOn { get; set; }
+
+		public string CreatedByUserId { get; set; }
+
+		[NotMapped]
+		[JsonIgnore]
+		public object IdValue
+		{
+			get { return ShiftSeatOverrideId; }
+			set { ShiftSeatOverrideId = (int)value; }
+		}
+
+		[NotMapped]
+		public string TableName => "ShiftSeatOverrides";
+
+		[NotMapped]
+		public string IdName => "ShiftSeatOverrideId";
 
 		[NotMapped]
 		public int IdType => 0;

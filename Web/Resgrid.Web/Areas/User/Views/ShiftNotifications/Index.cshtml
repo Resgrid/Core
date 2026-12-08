@@ -1,0 +1,113 @@
+﻿@model Resgrid.Web.Areas.User.Models.ShiftNotifications.ShiftNotificationSettingsView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftNotifications.ShiftNotifications> text
+@*
+    Shifts → Notification settings (SM1, department admins): the shift notice policy (setting 158). Digests, quiet hours, the staffing
+    suppression exemption, approver roles, the before-shift reminder and its lead time. Saving is audited (ShiftNotificationPolicyChanged).
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["SettingsTitle"];
+}
+
+@await Html.PartialAsync("_Shell", Model.Shell)
+
+<div class="row">
+    <div class="col-xs-12">
+        <div class="wrapper wrapper-content">
+            <div class="ibox float-e-margins" id="shift-notification-settings">
+                <div class="ibox-content">
+                    <p class="text-muted">@text["SettingsHelp"]</p>
+                    <form class="form-horizontal" role="form" asp-controller="ShiftNotifications" asp-action="Index" asp-route-area="User" method="post" id="shift-notification-settings-form">
+                        @Html.AntiForgeryToken()
+                        <div asp-validation-summary="All" class="text-danger"></div>
+
+                        <div class="form-group">
+                            <div class="col-sm-offset-3 col-sm-9">
+                                <admin-assist-help-after><div class="checkbox"><label><input type="checkbox" asp-for="DigestAllowed" /> <strong>@text["DigestAllowedLabel"]</strong></label></div></admin-assist-help-after>
+                                <span class="help-block m-b-none">@text["DigestAllowedHelp"]</span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="col-sm-3 control-label" asp-for="DigestTime">@text["DigestTimeLabel"]</label>
+                            <admin-assist-help-after help-class="col-sm-offset-3 col-sm-9">
+                                <div class="col-sm-3"><input type="time" class="form-control" asp-for="DigestTime" /></div>
+                                <div class="col-sm-6"><span class="help-block m-b-none">@text["DigestTimeHelp"]</span></div>
+                            </admin-assist-help-after>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="col-sm-offset-3 col-sm-9">
+                                <admin-assist-help-after><div class="checkbox"><label><input type="checkbox" asp-for="QuietHoursEnabled" /> <strong>@text["QuietHoursLabel"]</strong></label></div></admin-assist-help-after>
+                                <span class="help-block m-b-none">@text["QuietHoursHelp"]</span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="col-sm-3 control-label" asp-for="QuietStart">@text["QuietStartLabel"]</label>
+                            <div class="col-sm-3"><input type="time" class="form-control" asp-for="QuietStart" /></div>
+                            <label class="col-sm-1 control-label" asp-for="QuietEnd">@text["QuietEndLabel"]</label>
+                            <div class="col-sm-3"><input type="time" class="form-control" asp-for="QuietEnd" /></div>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="col-sm-offset-3 col-sm-9">
+                                <admin-assist-help-after><div class="checkbox"><label><input type="checkbox" asp-for="ExemptFromStaffingSuppression" /> <strong>@text["ExemptLabel"]</strong></label></div></admin-assist-help-after>
+                                <span class="help-block m-b-none">@text["ExemptHelp"]</span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="col-sm-3 control-label">@text["ApproverRolesLabel"]</label>
+                            <div class="col-sm-9">
+                                <admin-assist-help-after>
+                                    <fieldset class="shift-notice-fieldset" id="approver-roles">
+                                        <legend class="sr-only">@text["ApproverRolesLabel"]</legend>
+                                        @if (Model.Roles == null || Model.Roles.Count == 0)
+                                        {
+                                            <p class="form-control-static text-muted">@text["ApproverRolesNone"]</p>
+                                        }
+                                        else
+                                        {
+                                            foreach (var role in Model.Roles)
+                                            {
+                                                <div class="checkbox">
+                                                    <label>
+                                                        <input type="checkbox" name="ApproverRoleIds" value="@role.PersonnelRoleId" @(Model.ApproverRoleIds != null && Model.ApproverRoleIds.Contains(role.PersonnelRoleId) ? "checked" : "") />
+                                                        @role.Name
+                                                    </label>
+                                                </div>
+                                            }
+                                        }
+                                    </fieldset>
+                                </admin-assist-help-after>
+                                <span class="help-block m-b-none">@text["ApproverRolesHelp"]</span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="col-sm-offset-3 col-sm-9">
+                                <admin-assist-help-after><div class="checkbox"><label><input type="checkbox" asp-for="RemindersEnabled" /> <strong>@text["RemindersLabel"]</strong></label></div></admin-assist-help-after>
+                                <span class="help-block m-b-none">@text["RemindersHelp"]</span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="col-sm-3 control-label" asp-for="StartingLeadMinutes">@text["LeadMinutesLabel"]</label>
+                            <admin-assist-help-after help-class="col-sm-offset-3 col-sm-9">
+                                <div class="col-sm-3"><input type="number" min="0" max="1440" step="1" class="form-control" asp-for="StartingLeadMinutes" /></div>
+                                <div class="col-sm-6"><span class="help-block m-b-none">@text["LeadMinutesHelp"]</span></div>
+                            </admin-assist-help-after>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="col-sm-offset-3 col-sm-9">
+                                <a class="btn btn-white" asp-controller="Shifts" asp-action="Index" asp-route-area="User">@commonLocalizer["Cancel"]</a>
+                                <button class="btn btn-primary" type="submit" id="shift-notification-settings-save">@commonLocalizer["Save"]</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1065,6 +1065,33 @@
     <value>Через вертикальну риску (|)</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="FormatXlsx" xml:space="preserve">
+    <value>Електронна таблиця (.xlsx)</value>
+  </data>
+  <data name="EgressTitle" xml:space="preserve">
+    <value>Надсилання файлів за межі Resgrid</value>
+  </data>
+  <data name="EgressHelp" xml:space="preserve">
+    <value>Завантаження файлу зарплати зі сторінки експорту не потребує нічого більше. Крок робочого процесу на тригері «Зарплату експортовано» також може надіслати файл електронною поштою або вивантажити його до місця, яке обирає ваш підрозділ; він надсилає файли лише після того, як особа з дозволом «Експорт зарплати» підтвердить це для цього профілю. Зміна формату, стовпців або сум скасовує підтвердження.</value>
+  </data>
+  <data name="EgressAcknowledgedOn" xml:space="preserve">
+    <value>Підтверджено {0}: кроки робочого процесу можуть надсилати файли цього профілю.</value>
+  </data>
+  <data name="EgressNotAcknowledged" xml:space="preserve">
+    <value>Не підтверджено: кроки робочого процесу не надсилають файли цього профілю.</value>
+  </data>
+  <data name="EgressAcknowledge" xml:space="preserve">
+    <value>Підтвердити надсилання файлів</value>
+  </data>
+  <data name="EgressWithdraw" xml:space="preserve">
+    <value>Відкликати підтвердження</value>
+  </data>
+  <data name="EgressAcknowledged" xml:space="preserve">
+    <value>Кроки робочого процесу тепер можуть надсилати файли цього профілю.</value>
+  </data>
+  <data name="EgressWithdrawn" xml:space="preserve">
+    <value>Кроки робочого процесу більше не надсилають файли цього профілю.</value>
+  </data>
   <data name="FormatSemicolon" xml:space="preserve">
     <value>Через крапку з комою</value>
     <comment>machine-translated</comment>
@@ -2184,5 +2211,146 @@
   <data name="PresetLegalNotice" xml:space="preserve">
     <value>Це не юридична консультація. Шаблони (US FLSA 40-годинний тиждень і 7(k), приватна EMS, робочий час ЄС і Великої Британії) — це запропоновані відправні точки з опублікованих правил. Пороги понаднормової роботи, облікові періоди та межі середніх значень відрізняються залежно від юрисдикції та угод і змінюються з часом. Перш ніж платити за набором правил, перевірте кожне число відповідно до законів вашої юрисдикції, ваших трудових угод і з вашим юристом або фахівцем з оплати праці.</value>
     <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorApproverHasLines" xml:space="preserve">
+    <value>Ви додали або змінили рядки в цьому табелі, тому його має затвердити інший затверджувач.</value>
+  </data>
+  <data name="ApproverHasLinesNote" xml:space="preserve">
+    <value>Ви додали або змінили рядки в цьому табелі. Його затверджує інший затверджувач.</value>
+  </data>
+  <data name="ErrorLocationRequired" xml:space="preserve">
+    <value>Ваш підрозділ приймає відмітки лише на станції. Дозвольте геолокацію на цьому пристрої та спробуйте ще раз або введіть код станції.</value>
+  </data>
+  <data name="ErrorOutsideGeofence" xml:space="preserve">
+    <value>Ця відмітка поза всіма станціями, які перевіряє ваш підрозділ. Відмітьтеся на станції або введіть код станції.</value>
+  </data>
+  <data name="ErrorKioskCodeInvalid" xml:space="preserve">
+    <value>Цей код станції вже не дійсний. Введіть код, який зараз показує екран станції.</value>
+  </data>
+  <data name="ErrorKioskNotFound" xml:space="preserve">
+    <value>Цей кіоск станції не знайдено.</value>
+  </data>
+  <data name="ErrorPaySourcesUnavailable" xml:space="preserve">
+    <value>Зараз не вдалося прочитати дані змін, тому табель не перебудовано. Спробуйте ще раз за кілька хвилин.</value>
+  </data>
+  <data name="Finding_recall_callback" xml:space="preserve">
+    <value>Відповів на виклик, що прибуде: підтвердьте відпрацьовані години виклику.</value>
+  </data>
+  <data name="Finding_nominal_fee_ceiling" xml:space="preserve">
+    <value>Оплата за виклики та стипендії цього періоду перевищують частку номінальної винагороди підрозділу. Уточніть у власного консультанта.</value>
+  </data>
+  <data name="Finding_status_guard" xml:space="preserve">
+    <value>Оплата волонтерського типу (за виклик або стипендія) у день з оплачуваними годинами. Підтвердьте, що волонтерська робота не є тією самою службою.</value>
+  </data>
+  <data name="Finding_outside_geofence" xml:space="preserve">
+    <value>Відмітка поза всіма станціями, які перевіряє підрозділ.</value>
+  </data>
+  <data name="Finding_balance_short" xml:space="preserve">
+    <value>Відпустка в цьому табелі перевищує залишок відпустки.</value>
+  </data>
+  <data name="RuleKindPerCallPay" xml:space="preserve">
+    <value>Оплата за виклик</value>
+  </data>
+  <data name="RuleKindNominalFeeCeiling" xml:space="preserve">
+    <value>Межа номінальної винагороди (волонтери)</value>
+  </data>
+  <data name="RuleKindStatusGuard" xml:space="preserve">
+    <value>Контроль статусу (оплачуваний персонал як волонтери)</value>
+  </data>
+  <data name="GeofenceMode" xml:space="preserve">
+    <value>Перевірка місця відмітки</value>
+  </data>
+  <data name="GeofenceModeOff" xml:space="preserve">
+    <value>Вимкнено</value>
+  </data>
+  <data name="GeofenceModeRecord" xml:space="preserve">
+    <value>Записувати й позначати відмітки поза станцією</value>
+  </data>
+  <data name="GeofenceModeRequire" xml:space="preserve">
+    <value>Приймати відмітки лише на станції</value>
+  </data>
+  <data name="GeofenceRadiusMeters" xml:space="preserve">
+    <value>Радіус станції (метри)</value>
+  </data>
+  <data name="GeofenceHelp" xml:space="preserve">
+    <value>Порівнює позицію кожної відмітки з розташуванням станцій підрозділу. Точність, яку повідомляє пристрій, розширює радіус. Код станції з екрана кіоску вважається відміткою на цій станції.</value>
+  </data>
+  <data name="PunchPlaceNoLocation" xml:space="preserve">
+    <value>Без місця</value>
+  </data>
+  <data name="PunchPlaceInside" xml:space="preserve">
+    <value>На станції</value>
+  </data>
+  <data name="PunchPlaceOutside" xml:space="preserve">
+    <value>Поза станціями</value>
+  </data>
+  <data name="PunchPlaceNoStation" xml:space="preserve">
+    <value>Не перевірено</value>
+  </data>
+  <data name="PunchPlaceKiosk" xml:space="preserve">
+    <value>Кіоск станції</value>
+  </data>
+  <data name="LastPunchOutsideGeofence" xml:space="preserve">
+    <value>Ваша остання відмітка була поза всіма станціями. Затверджувач бачить це у вашому табелі.</value>
+  </data>
+  <data name="StationCode" xml:space="preserve">
+    <value>Код станції</value>
+  </data>
+  <data name="StationCodeHelp" xml:space="preserve">
+    <value>Необов'язково: код з екрана кіоску станції.</value>
+  </data>
+  <data name="GeofenceRecordHint" xml:space="preserve">
+    <value>Ваш підрозділ записує, де зроблено відмітку. Браузер запитає ваше місцезнаходження.</value>
+  </data>
+  <data name="GeofenceRequireHint" xml:space="preserve">
+    <value>Ваш підрозділ приймає відмітки лише на станції. Браузер запитає ваше місцезнаходження, або введіть код станції.</value>
+  </data>
+  <data name="StationKiosks" xml:space="preserve">
+    <value>Кіоски станцій</value>
+  </data>
+  <data name="StationKiosk" xml:space="preserve">
+    <value>Кіоск станції</value>
+  </data>
+  <data name="StationKiosksHelp" xml:space="preserve">
+    <value>Відкрийте екран кіоску на пристрої станції. Члени вводять або сканують його код на власному телефоні, щоб відмітитися на цій станції. Код змінюється кожні 30 секунд.</value>
+  </data>
+  <data name="NoKiosks" xml:space="preserve">
+    <value>Кіосків станцій ще немає.</value>
+  </data>
+  <data name="OpenKioskScreen" xml:space="preserve">
+    <value>Відкрити екран</value>
+  </data>
+  <data name="AddKiosk" xml:space="preserve">
+    <value>Додати кіоск</value>
+  </data>
+  <data name="Station" xml:space="preserve">
+    <value>Станція</value>
+  </data>
+  <data name="NoStation" xml:space="preserve">
+    <value>Без станції</value>
+  </data>
+  <data name="Archive" xml:space="preserve">
+    <value>Архівувати</value>
+  </data>
+  <data name="KioskSaved" xml:space="preserve">
+    <value>Кіоск збережено.</value>
+  </data>
+  <data name="KioskScreenHelp" xml:space="preserve">
+    <value>Щоб відмітитися тут, введіть цей код у годиннику на телефоні або відскануйте його.</value>
+  </data>
+  <data name="KioskCodeChangesIn" xml:space="preserve">
+    <value>Код зміниться через {0} с.</value>
+  </data>
+  <data name="KioskQrAlt" xml:space="preserve">
+    <value>Відскануйте, щоб відкрити годинник з кодом цієї станції</value>
+  </data>
+  <data name="ErrorApprovalChainDecides" xml:space="preserve">
+    <value>Цей табель вирішує ланцюжок затвердження табелів вашого підрозділу. Відкрийте його на сторінці «Затвердження» або поверніть члену.</value>
+  </data>
+  <data name="ApprovalChainNote" xml:space="preserve">
+    <value>Цей табель вирішує ланцюжок затвердження вашого підрозділу.</value>
+  </data>
+  <data name="OpenApproval" xml:space="preserve">
+    <value>Відкрити затвердження</value>
   </data>
 </root>

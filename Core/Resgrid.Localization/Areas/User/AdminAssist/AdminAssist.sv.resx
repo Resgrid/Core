@@ -11115,11 +11115,11 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeaturePurpose.shift-rotations" xml:space="preserve">
-    <value>Skapar passdagar från ett rotationsmönster (24/48, Kelly-dagar, Pitman, DuPont med flera) så att varje pass följer ett skiftlag utan att dagar matas in för hand, ger medlemmar en avlösningsdag var N:te pass och placerar de som är i tjänst i varje passdags positioner, med tillförordnande enligt rollhierarkin.</value>
+    <value>Skapar skiftdagar från ett rotationsmönster (24/48, Kelly-dagar, Pitman, DuPont och andra) så att varje skift följer ett lag utan att dagar matas in för hand, ger medlemmar avlösningsdagar var N:e pass (valfritt beviljade som frånvaro av en vald typ) och placerar den tjänstgörande styrkan på varje skiftdags platser, med tillförordnande via rolltäckningshierarkin, förslag på uppflyttning och ersättare för saknade platser och en loggad åsidosättning av en arbetsledare för en medlem som en behörighetsspärr håller borta.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.shift-rotations" xml:space="preserve">
-    <value>Öppna Pass och sedan Rotationer. Skapa ett mönster från en förinställning, öppna sedan varje pass rotation, välj skiftlag och startdatum, förhandsgranska och tillämpa. Lägg till avlösningsregler och positioner på passet och ange under Rolltäckning vilken roll som kan täcka en annan.</value>
+    <value>Öppna Skift och sedan Rotationer. Starta ett mönster från en förinställning, öppna sedan varje skifts rotation, välj lag och ankardatum, förhandsgranska och verkställ. Lägg till avlösningsregler (välj en frånvarotyp för att bevilja avlösningsdagar som frånvaro) och platser på skiftet, och ange under Rolltäckning vilken roll som kan fylla en annan. En skiftdags platssida visar förslag för saknade platser, Placera ändå för spärrade medlemmar och, när postmallen Skiftöverlämning är installerad, Starta överlämning.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Rule.rotation-pattern-gaps" xml:space="preserve">
@@ -11436,6 +11436,150 @@
   </data>
   <data name="RuleNext.offer-log-broken" xml:space="preserve">
     <value>Öppna Pass och sedan Inkallningar, kör Verifiera på erbjudandeloggen för att hitta den första felaktiga posten, exportera loggen och kontakta Resgrids support. Redigera inte databasen för hand.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftStaffingAutomationConfig.IncludeStaticShifts" xml:space="preserve">
+    <value>Bemanningsautomatik / Inkludera besättningar på fasta skift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftStaffingAutomationConfig.IncludeStaticShifts" xml:space="preserve">
+    <value>Besättningar på fasta (enhets)skift startar och avslutar bemanning som skiftdagar: varje bekräftad fast skiftdag för en medlem är ett tjänstefönster. När detta är på ingår alla fasta skift. Av som standard.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ShareShiftRosters" xml:space="preserve">
+    <value>Dela skiftscheman</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ShareShiftRosters" xml:space="preserve">
+    <value>Vem som kan skapa, ersätta och återkalla avdelningens kalenderflöden, livelänkar till schemat och stationsskärmar. Med grupplåset bara de egna gruppernas scheman. En medlems eget kalenderflöde kräver ingen behörighet. Utan inställning bara avdelningsadministratörer.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Setting.ShiftNotificationPolicy" xml:space="preserve">
+    <value>Inställningar för skiftaviseringar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingHelp.ShiftNotificationPolicy" xml:space="preserve">
+    <value>Hur skiftaviseringar når medlemmarna: daglig sammanfattning, tysta timmar, undertryckning efter bemanningsnivå, godkännarroller och påminnelsen före varje passdag. Aviseringar går bara till de medlemmar som en ändring gäller, och en sparning som inte ändrar något skickar ingenting.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftNotificationPolicy.DigestAllowed" xml:space="preserve">
+    <value>Medlemmar får välja en daglig sammanfattning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftNotificationPolicy.DigestAllowed" xml:space="preserve">
+    <value>De som väljer den får skiftaviseringar som inte är brådskande (skiftändringar, tilldelningar mer än 24 timmar i förväg, beslut om anmälningar och byten) som en avisering per dag. På som standard.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftNotificationPolicy.DigestMinuteOfDay" xml:space="preserve">
+    <value>Tid för sammanfattningen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftNotificationPolicy.DigestMinuteOfDay" xml:space="preserve">
+    <value>Den lokala tid för avdelningen då den dagliga sammanfattningen skickas. 18:00 som standard.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftNotificationPolicy.QuietHoursEnabled" xml:space="preserve">
+    <value>Tysta timmar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftNotificationPolicy.QuietHoursEnabled" xml:space="preserve">
+    <value>Skiftaviseringar som inte är brådskande väntar tills de tysta timmarna är slut. En ändring av en passdag som börjar inom 24 timmar skickas alltid direkt. Av som standard.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftNotificationPolicy.QuietStartMinute" xml:space="preserve">
+    <value>Tysta timmar från</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftNotificationPolicy.QuietStartMinute" xml:space="preserve">
+    <value>När de tysta timmarna för skift börjar, i avdelningens tid. 22:00 som standard.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftNotificationPolicy.QuietEndMinute" xml:space="preserve">
+    <value>Tysta timmar till</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftNotificationPolicy.QuietEndMinute" xml:space="preserve">
+    <value>När de tysta timmarna slutar och väntande aviseringar skickas, i avdelningens tid. 07:00 som standard.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftNotificationPolicy.ExemptFromStaffingSuppression" xml:space="preserve">
+    <value>Skicka skiftaviseringar oavsett medlemmens bemanningsnivå</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftNotificationPolicy.ExemptFromStaffingSuppression" xml:space="preserve">
+    <value>Medlemmar vars bemanningsnivå annars skulle stoppa aviseringar (till exempel Ej tillgänglig) får ändå skiftaviseringar. Inaktiverade och borttagna medlemmar får dem aldrig. Av som standard.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftNotificationPolicy.ApproverRoleIds" xml:space="preserve">
+    <value>Godkännarroller</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftNotificationPolicy.ApproverRoleIds" xml:space="preserve">
+    <value>Medlemmar i dessa roller får också förfrågningar om godkännande av anmälningar och byten, utöver avdelnings- och gruppadministratörer. Att få en förfrågan ger dem inte i sig rätt att besluta om den. Inga roller som standard.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftNotificationPolicy.StartingLeadMinutes" xml:space="preserve">
+    <value>Påminnelsens framförhållning (minuter)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftNotificationPolicy.StartingLeadMinutes" xml:space="preserve">
+    <value>Hur många minuter innan en passdag börjar påminnelsen skickas och arbetsflödesutlösaren ”Passdag börjar” körs (0 vid start, upp till 1440). 60 som standard.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftNotificationPolicy.RemindersEnabled" xml:space="preserve">
+    <value>Skicka en påminnelse före varje passdag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftNotificationPolicy.RemindersEnabled" xml:space="preserve">
+    <value>Medlemmar som arbetar dagen får en påminnelse innan den börjar; varje medlem kan avstå. Påminnelsen 24 timmar innan följer också den här inställningen. På som standard.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-workspace" xml:space="preserve">
+    <value>Arbetsyta för skift</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-workspace" xml:space="preserve">
+    <value>Ett ställe för schemat: en bemanningstavla per grupp, roll och plats, en kalender, en anmälningstavla med väntelistor, Mitt schema, en inkorg för godkännanden, en täckningsremsa, passdagsvyn och en skiftredigerare på en sida. Varje ändring på tavlan frågar: Bara den här dagen eller Från den här dagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-workspace" xml:space="preserve">
+    <value>Öppna Skift. Arbetsledare börjar på Tavlan och medlemmar i Mitt schema. Skapa ett skift i redigeraren, placera personer på tavlan och använd ”Bara den här dagen” för tillfälliga ändringar och ”Från den här dagen” för bestående. Alla skiftinställningar finns under Inställningar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-templates" xml:space="preserve">
+    <value>Mallar för passlistan, kopiering och massändringar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-templates" xml:space="preserve">
+    <value>Sparar en dags bemanning eller ett skifts definition som mall, tillämpar den på andra dagar, kopierar en dag eller en vecka och ändrar många dagar på en gång, en gång eller från en dag och framåt. Allt visar först en förhandsgranskning och kontrollerar arbetstidsreglerna.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-templates" xml:space="preserve">
+    <value>Öppna Skift, sedan Inställningar, sedan Mallar. Spara en dags bemanning från dagsvyn, eller ett skift som definitionsmall, och tillämpa den sedan på valda dagar efter förhandsgranskningen, eller skapa ett nytt skift från den. Kopiering och massändringar finns på tavlan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-notifications" xml:space="preserve">
+    <value>Skiftaviseringar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-notifications" xml:space="preserve">
+    <value>Skickar skiftaviseringar bara till de medlemmar som en ändring gäller, aldrig till hela avdelningen, och ingenting när en sparning inte ändrar något. Medlemmar väljer kategorier och en daglig sammanfattning; avdelningen ställer in tysta timmar, godkännarroller och påminnelsen före varje passdag. Push-aviseringar öppnar passdagen i apparna.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-notifications" xml:space="preserve">
+    <value>Öppna Skift, sedan Inställningar, sedan Aviseringsinställningar (avdelningsadministratörer) för att ställa in sammanfattningstid, tysta timmar, godkännarroller och påminnelsen. Medlemmar väljer vad de får under Mina skiftaviseringar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-sharing" xml:space="preserve">
+    <value>Delning av passlistan och kalenderflöden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-sharing" xml:space="preserve">
+    <value>Publicerar passlistan utanför Resgrid: ett eget kalenderflöde för varje medlem, avdelningens kalenderflöden, återkalleliga länkar till passlistan i realtid, stationsskärmar, en utskrivbar passlista för dagen eller som PDF och delning av passlistan med länkade avdelningar. Delade vyer visar aldrig kontaktuppgifter.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-sharing" xml:space="preserve">
+    <value>Medlemmar öppnar Skift, sedan Delning, och väljer ”Prenumerera på mina skift”. Ge behörigheten ”Dela skiftscheman” till de roller som publicerar passlistor; de skapar avdelningsflöden, realtidslänkar och stationsskärmar på samma sida. Varje länk visas en gång och kan ersättas eller stängas av.</value>
     <comment>machine-translated</comment>
   </data>
 </root>

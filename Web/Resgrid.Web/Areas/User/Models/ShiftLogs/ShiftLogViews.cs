@@ -36,6 +36,8 @@ namespace Resgrid.Web.Areas.User.Models.ShiftLogs
 		public List<ShiftLogAnchorView> Anchors { get; set; } = new List<ShiftLogAnchorView>();
 		public List<SelectListItem> Shifts { get; set; } = new List<SelectListItem>();
 		public List<SelectListItem> Groups { get; set; } = new List<SelectListItem>();
+		/// <summary>SM3 crew labels for a Crew anchor (empty while the rotations bind none: the Crew kind is then not offered for a new anchor).</summary>
+		public List<SelectListItem> Crews { get; set; } = new List<SelectListItem>();
 		public ShiftLogAnchorForm Form { get; set; } = new ShiftLogAnchorForm();
 		public bool CanManage { get; set; }
 	}
@@ -48,6 +50,8 @@ namespace Resgrid.Web.Areas.User.Models.ShiftLogs
 		public int? ShiftId { get; set; }
 		public int GroupId { get; set; }
 		public string DailyStart { get; set; } = "07:00";
+		/// <summary>A Crew anchor's SM3 crew label.</summary>
+		public string Crew { get; set; }
 		public bool IsActive { get; set; } = true;
 		public int Revision { get; set; }
 

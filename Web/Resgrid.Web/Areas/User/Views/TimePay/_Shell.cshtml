@@ -10,6 +10,12 @@
     var access = shell.Access;
     var moduleName = L["TimeAndPay"].Value;
     var title = (string)ViewData["Title"] ?? moduleName;
+    // Pages set ViewBag.Title (this same entry) for the browser tab, with its "Resgrid | " prefix; the heading and breadcrumb never show it.
+    const string browserTitlePrefix = "Resgrid | ";
+    if (title.StartsWith(browserTitlePrefix, StringComparison.Ordinal))
+    {
+        title = title.Substring(browserTitlePrefix.Length);
+    }
     var subtitle = (string)ViewData["Subtitle"];
     var section = (string)ViewData["TimePaySection"] ?? "Mine";
     var supervisor = access.CanApproveTimecards || access.CanManagePay || access.CanExportPayroll;
@@ -30,6 +36,7 @@
     {
         tabs.Tabs.Add(new ModuleTab(L["Board"].Value, "fa-th-list", "TimePay", "Board", section == "Board"));
         tabs.Tabs.Add(new ModuleTab(L["LaborCostReport"].Value, "fa-bar-chart", "TimePay", "Report", section == "Report"));
+        if (access.TimecardsEnabled && (access.CanManagePay || access.CanApproveTimecards)) { tabs.Tabs.Add(new ModuleTab(Resgrid.Services.WorkforceLaborReportDocuments.Localized("LaborReports", "Labor reports", System.Globalization.CultureInfo.CurrentUICulture), "fa-line-chart", "TimePayReports", "Index", section == "LaborReports")); }
     }
     if (access.CanExportPayroll && access.PayrollExportEnabled)
     {
@@ -44,6 +51,9 @@
         tabs.Tabs.Add(new ModuleTab(L["PaySetup"].Value, "fa-cogs", "TimePay", "Setup", section == "Setup"));
     }
 }
+@* The heading layout and both tab strips (as the other Shifts workspace modules' shells load them). *@
+<link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/module-workspace.css" asp-append-version="true" />
 <div class="row wrapper border-bottom white-bg page-heading rgw-page-heading">
     <div class="col-sm-12">
         <h2>@title</h2>
@@ -65,6 +75,8 @@
         }
     </div>
     <div class="col-sm-12 rgw-module-navigation">
+        @* The Shifts workspace strip, then this module's own sections as the lighter second strip. *@
+        @await Component.InvokeAsync("ShiftWorkspaceTabs", new { active = "TimePay" })
         @await Html.PartialAsync("~/Areas/User/Views/Shared/_ModuleTabs.cshtml", tabs)
     </div>
 </div>

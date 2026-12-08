@@ -1,0 +1,106 @@
+@using System.Globalization
+@using Resgrid.Model.ShiftSharing
+@using Resgrid.Web.Areas.User.Models.ShiftSharing
+@model ShiftSharingIndexView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftSharing.ShiftSharing> text
+@*
+    The form for a new department feed, live roster link or station display (ViewData["ShareKind"]). A group-locked sharer sees only their
+    own groups and must pick at least one; the service enforces every rule again.
+*@
+@{
+    var kind = (RosterShareKinds)ViewData["ShareKind"];
+    var k = ((int)kind).ToString(CultureInfo.InvariantCulture);
+    var locked = !Model.Access.CanShareDepartment;
+    var display = kind == RosterShareKinds.StationDisplay;
+    var link = kind == RosterShareKinds.RosterLink;
+    var summaryKey = display ? "NewDisplay" : link ? "NewLink" : "NewFeed";
+    var submitKey = display ? "CreateDisplay" : link ? "CreateLink" : "CreateFeed";
+}
+<details class="sharing-new" id="sharing-new-@k">
+    <summary>@text[summaryKey]</summary>
+    <form asp-controller="ShiftSharing" asp-action="Create" asp-route-area="User" method="post" class="form-horizontal">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="kind" value="@k" />
+        <div class="form-group">
+            <label class="col-sm-3 control-label" for="share-name-@k">@text["FieldName"]</label>
+            <div class="col-sm-6">
+                <input type="text" class="form-control" id="share-name-@k" name="name" maxlength="100" required aria-describedby="share-name-help-@k" />
+                <span class="help-block small" id="share-name-help-@k">@text[display ? "FieldNameHelpDisplay" : "FieldNameHelp"]</span>
+            </div>
+        </div>
+        @if (display)
+        {
+            <div class="form-group">
+                <label class="col-sm-3 control-label" for="share-station-@k">@text["FieldStation"]</label>
+                <div class="col-sm-6">
+                    <select class="form-control" id="share-station-@k" name="stationGroupId" required>
+                        <option value="">@text["ChooseStation"]</option>
+                        @foreach (var group in Model.Groups)
+                        {
+                            <option value="@group.DepartmentGroupId">@group.Name</option>
+                        }
+                    </select>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="form-group">
+                <label class="col-sm-3 control-label" for="share-groups-@k">@text["FieldGroups"]</label>
+                <div class="col-sm-6">
+                    <select class="form-control" id="share-groups-@k" name="groupIds" multiple size="@Math.Min(8, Math.Max(3, Model.Groups.Count))" aria-describedby="share-groups-help-@k" required="@(locked ? "required" : null)">
+                        @foreach (var group in Model.Groups)
+                        {
+                            <option value="@group.DepartmentGroupId">@group.Name</option>
+                        }
+                    </select>
+                    <span class="help-block small" id="share-groups-help-@k">@text[locked ? "FieldGroupsHelpLocked" : "FieldGroupsHelp"]</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="col-sm-3 control-label" for="share-shifts-@k">@text["FieldShifts"]</label>
+                <div class="col-sm-6">
+                    <select class="form-control" id="share-shifts-@k" name="shiftIds" multiple size="@Math.Min(8, Math.Max(3, Model.Shifts.Count))" aria-describedby="share-shifts-help-@k">
+                        @foreach (var shift in Model.Shifts)
+                        {
+                            <option value="@shift.ShiftId">@shift.Name</option>
+                        }
+                    </select>
+                    <span class="help-block small" id="share-shifts-help-@k">@text["FieldShiftsHelp"]</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="col-sm-3 control-label" for="share-days-@k">@text["FieldDaysAhead"]</label>
+                <div class="col-sm-2">
+                    <input type="number" class="form-control" id="share-days-@k" name="daysAhead" min="1" max="@RosterShareScope.MaxDaysAhead" value="@(link ? 14 : 30)" />
+                </div>
+            </div>
+        }
+        <div class="form-group">
+            <div class="col-sm-offset-3 col-sm-9">
+                <div class="checkbox"><label><input type="checkbox" name="includeNames" value="true" checked /> @text["FieldIncludeNames"]</label><input type="hidden" name="includeNames" value="false" />
+                    <span class="help-block small">@text["FieldIncludeNamesHelp"]</span></div>
+                <div class="checkbox"><label><input type="checkbox" name="includeStatic" value="true" /> @text["FieldIncludeStatic"]</label><input type="hidden" name="includeStatic" value="false" /></div>
+                @if (link)
+                {
+                    <div class="checkbox"><label><input type="checkbox" name="showMap" value="true" /> @text["FieldShowMap"]</label><input type="hidden" name="showMap" value="false" /></div>
+                }
+            </div>
+        </div>
+        @if (link)
+        {
+            <div class="form-group">
+                <label class="col-sm-3 control-label" for="share-expires-@k">@text["FieldExpires"]</label>
+                <div class="col-sm-2">
+                    <input type="number" class="form-control" id="share-expires-@k" name="expiresInDays" min="1" max="365" value="@Model.DefaultLinkExpiryDays" aria-describedby="share-expires-help-@k" />
+                </div>
+                <div class="col-sm-7"><span class="help-block small" id="share-expires-help-@k">@text["FieldExpiresHelp"]</span></div>
+            </div>
+        }
+        <div class="form-group">
+            <div class="col-sm-offset-3 col-sm-9">
+                <button type="submit" class="btn btn-primary">@text[submitKey]</button>
+            </div>
+        </div>
+    </form>
+</details>

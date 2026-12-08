@@ -118,10 +118,6 @@
     <value>Med "Endast skiften som är markerade nedan" visar sidorna Nytt skift och Redigera skift också en kryssruta för detta.</value>
     <comment>machine-translated</comment>
   </data>
-  <data name="StaticShiftsNote" xml:space="preserve">
-    <value>Statiska skift (Workshifts) omfattas inte ännu. Endast skift med schemalagda dagar omfattas.</value>
-    <comment>machine-translated</comment>
-  </data>
   <data name="ChooseShifts" xml:space="preserve">
     <value>Markera minst ett skift eller välj "Alla skift".</value>
     <comment>machine-translated</comment>
@@ -432,6 +428,14 @@
   </data>
   <data name="ChangedSinceLoaded" xml:space="preserve">
     <value>Bemanningsautomationen ändrades av någon annan efter att den här sidan öppnades, så inget sparades. Läs in sidan igen för att se de aktuella inställningarna och gör sedan dina ändringar på nytt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncludeStaticShiftsLabel" xml:space="preserve">
+    <value>Inkludera besättningar på fasta skift (enheter)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncludeStaticShiftsHelp" xml:space="preserve">
+    <value>Medlemmar i en besättning på ett fast skift (Workshift) får samma start- och slutändringar som skiftdagar. Det gäller alla fasta skift; valet av skift ovan gäller bara schemalagda skift.</value>
     <comment>machine-translated</comment>
   </data>
 </root>

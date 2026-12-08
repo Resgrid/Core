@@ -12,6 +12,13 @@
 		Removal = 1,
 
 		/// <summary>A supervisor put the member on this day.</summary>
-		SupervisorAssigned = 2
+		SupervisorAssigned = 2,
+
+		/// <summary>
+		/// The member asked to be on this day's waitlist (shifts plan SM2): not on the roster and never counted as filling a need. When a
+		/// seat opens (a withdrawal or removal), the first waitlisted member for the group is offered it in sign-up order; an approval turns the
+		/// row into an approved <see cref="Signup"/>.
+		/// </summary>
+		Waitlist = 3
 	}
 }

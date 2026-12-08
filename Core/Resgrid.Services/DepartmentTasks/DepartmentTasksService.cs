@@ -74,6 +74,10 @@ namespace Resgrid.Services
 		// SM10b part 2: the Records row source (a row the member can read, its draft values).
 		private readonly Lazy<IRecordsService> _records;
 		private readonly Lazy<IRecordsAuthorizationService> _recordsAuthorization;
+		// 2026-12-07 (§15.1): SM3 crews for the Crew/OnDutyCrew audiences and per-crew recurrence, and the Readiness Pro fire watch and impairment
+		// sources. Lazy: rotations reach the roster resolver and fire protection reaches Records permits.
+		private readonly Lazy<IShiftRotationService> _rotations;
+		private readonly Lazy<IFireProtectionService> _fireProtection;
 
 		public DepartmentTasksService(IWorkforceRowRepository rows, IWorkforceProAccessService workforcePro, IFeatureToggleService flags, IPermissionsService permissions,
 			IDepartmentsService departments, IDepartmentGroupsService groups, IPersonnelRolesService roles, IUnitsService units, IChecklistAssignmentService audiences,
@@ -82,7 +86,7 @@ namespace Resgrid.Services
 			TimeProvider clock = null, Lazy<IWorkOrdersService> workOrders = null, Lazy<IReadinessAccessService> readiness = null, Lazy<ISignatureService> signatures = null,
 			IRecordAttachmentScanner scanner = null, Lazy<ICallsService> calls = null, Lazy<IAuthorizationService> authorization = null,
 			Lazy<IRecordsInspectionsService> inspections = null, Lazy<IRmsViolationsRepository> violations = null, Lazy<IRecordsService> records = null,
-			Lazy<IRecordsAuthorizationService> recordsAuthorization = null)
+			Lazy<IRecordsAuthorizationService> recordsAuthorization = null, Lazy<IShiftRotationService> rotations = null, Lazy<IFireProtectionService> fireProtection = null)
 		{
 			_rows = rows; _workforcePro = workforcePro; _flags = flags; _permissions = permissions; _departments = departments; _groups = groups; _roles = roles;
 			_units = units; _audiences = audiences; _profiles = profiles; _settings = settings; _communication = communication; _uow = uow; _audit = audit;
@@ -90,6 +94,7 @@ namespace Resgrid.Services
 			_clock = clock ?? TimeProvider.System;
 			_workOrders = workOrders; _readiness = readiness; _signatures = signatures; _scanner = scanner; _calls = calls; _authorization = authorization;
 			_inspections = inspections; _violations = violations; _records = records; _recordsAuthorization = recordsAuthorization;
+			_rotations = rotations; _fireProtection = fireProtection;
 		}
 
 		private DateTime Now => _clock.GetUtcNow().UtcDateTime;
@@ -186,6 +191,8 @@ namespace Resgrid.Services
 			foreach (var unitRole in (await _units.GetAllActiveRolesForUnitsByDepartmentIdAsync(departmentId)) ?? new List<UnitActiveRole>())
 				if (unitRole != null && unitRole.DepartmentId == departmentId && Same(unitRole.UserId, actor.UserId))
 					shared.Add(((int)DepartmentTaskAudienceKinds.Unit, unitRole.UnitId.ToString(CultureInfo.InvariantCulture)));
+			// Crew and OnDutyCrew audiences (SM3), resolved now: the crews the member stands on, and the on-duty crew when they are on duty.
+			shared.AddRange(await CrewAudiencesOfAsync(departmentId, actor.UserId));
 			shared = shared.Distinct().ToList();
 
 			var audiences = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { AudienceKey((int)DepartmentTaskAudienceKinds.Person, actor.UserId) };
@@ -219,8 +226,8 @@ namespace Resgrid.Services
 			if (!ctx.HasPermission) throw Fail(403, "PermissionRequired");
 		}
 
-		/// <summary>Whether a locked-to-group manager reaches the audience: their group, a member of it, or a unit stationed in it (roles are
-		/// department-wide, so never). Department-wide managers reach everything.</summary>
+		/// <summary>Whether a locked-to-group manager reaches the audience: their group, a member of it, or a unit stationed in it (roles and
+		/// crews are department-wide, so never). Department-wide managers reach everything.</summary>
 		private async Task<bool> InScopeAsync(Ctx ctx, int kind, string id)
 		{
 			if (!ctx.LockedToGroup) return true;
@@ -446,10 +453,11 @@ namespace Resgrid.Services
 		// ---------------------------------------------------------------- audiences
 
 		/// <summary>Validates and normalizes an audience: Person must be an active member, Role/Group/Unit the department's own (the checklist
-		/// assignment validation); Crew and OnDutyCrew wait for SM3 (400 AudienceNotSupported).</summary>
+		/// assignment validation); Crew a crew label the department's rotations bind now (stored with the binding's spelling) and OnDutyCrew
+		/// <see cref="DepartmentTaskAudiences.AnyCrew"/>, both only while the rotations have a crew (400 AudienceNotSupported otherwise).</summary>
 		private async Task<(int Kind, string Id)> AudienceAsync(int departmentId, int kind, string id)
 		{
-			if (kind == (int)DepartmentTaskAudienceKinds.Crew || kind == (int)DepartmentTaskAudienceKinds.OnDutyCrew) throw Fail(400, "AudienceNotSupported");
+			if (kind == (int)DepartmentTaskAudienceKinds.Crew || kind == (int)DepartmentTaskAudienceKinds.OnDutyCrew) return await CrewAudienceAsync(departmentId, kind, id);
 			if (!Enum.IsDefined(typeof(DepartmentTaskAudienceKinds), kind)) throw Fail(400, "InvalidInput");
 			var trimmed = string.IsNullOrWhiteSpace(id) ? null : id.Trim();
 			if (trimmed == null || trimmed.Length > 128) throw Fail(400, "AudienceNotFound");
@@ -474,6 +482,8 @@ namespace Resgrid.Services
 			if (kind == (int)DepartmentTaskAudienceKinds.Person) members.Add(id);
 			else if (kind is (int)DepartmentTaskAudienceKinds.Role or (int)DepartmentTaskAudienceKinds.Group or (int)DepartmentTaskAudienceKinds.Unit)
 				members.UnionWith((await _audiences.MembersAsync(departmentId, kind, id)) ?? new HashSet<string>());
+			else if (kind is (int)DepartmentTaskAudienceKinds.Crew or (int)DepartmentTaskAudienceKinds.OnDutyCrew)
+				members.UnionWith(await CrewMembersAsync(departmentId, kind, id));
 			members.IntersectWith(active);
 			return members;
 		}
@@ -625,6 +635,11 @@ namespace Resgrid.Services
 			}
 			foreach (var (kind, id) in tasks.Where(IsShared).Select(t => (t.AudienceKind, t.AudienceId)).Distinct())
 			{
+				if (kind is (int)DepartmentTaskAudienceKinds.Crew or (int)DepartmentTaskAudienceKinds.OnDutyCrew)
+				{
+					labels.Audiences[AudienceKey(kind, id)] = await CrewAudienceLabelAsync(departmentId, kind, id);
+					continue;
+				}
 				if (!int.TryParse(id, NumberStyles.None, CultureInfo.InvariantCulture, out var numeric)) continue;
 				string name = null;
 				try

@@ -1,0 +1,202 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>Shift notifications</value>
+  </data>
+  <data name="TabSettings" xml:space="preserve">
+    <value>Department settings</value>
+  </data>
+  <data name="TabMine" xml:space="preserve">
+    <value>My notifications</value>
+  </data>
+  <data name="SettingsTitle" xml:space="preserve">
+    <value>Notification settings</value>
+  </data>
+  <data name="SettingsHelp" xml:space="preserve">
+    <value>How shift notices reach your members. Recipients are always targeted: a new shift is announced to the members of its groups and its roster, never the whole department, and a save that changes nothing sends nothing.</value>
+  </data>
+  <data name="SettingsSaved" xml:space="preserve">
+    <value>Notification settings saved.</value>
+  </data>
+  <data name="DigestAllowedLabel" xml:space="preserve">
+    <value>Members may choose a daily digest</value>
+  </data>
+  <data name="DigestAllowedHelp" xml:space="preserve">
+    <value>Members who choose it get non-urgent notices (shift changes, assignments more than 24 hours ahead, sign-up decisions and trades) as one notice a day.</value>
+  </data>
+  <data name="DigestTimeLabel" xml:space="preserve">
+    <value>Digest time</value>
+  </data>
+  <data name="DigestTimeHelp" xml:space="preserve">
+    <value>The department's local time the daily digest is sent.</value>
+  </data>
+  <data name="DigestTimeInvalid" xml:space="preserve">
+    <value>Enter the digest time.</value>
+  </data>
+  <data name="QuietHoursLabel" xml:space="preserve">
+    <value>Quiet hours</value>
+  </data>
+  <data name="QuietHoursHelp" xml:space="preserve">
+    <value>Non-urgent shift notices wait until quiet hours end. A change to a shift day starting within 24 hours is always sent at once.</value>
+  </data>
+  <data name="QuietStartLabel" xml:space="preserve">
+    <value>From</value>
+  </data>
+  <data name="QuietEndLabel" xml:space="preserve">
+    <value>Until</value>
+  </data>
+  <data name="QuietHoursInvalid" xml:space="preserve">
+    <value>Enter both quiet hours times.</value>
+  </data>
+  <data name="ExemptLabel" xml:space="preserve">
+    <value>Send shift notices whatever the member's staffing level</value>
+  </data>
+  <data name="ExemptHelp" xml:space="preserve">
+    <value>Members whose staffing level would otherwise stop notifications (for example Unavailable) still get shift notices. Disabled and deleted members never do.</value>
+  </data>
+  <data name="ApproverRolesLabel" xml:space="preserve">
+    <value>Approver roles</value>
+  </data>
+  <data name="ApproverRolesHelp" xml:space="preserve">
+    <value>Members of these roles also get sign-up and trade approval requests, in addition to department and group admins.</value>
+  </data>
+  <data name="ApproverRolesNone" xml:space="preserve">
+    <value>This department has no personnel roles.</value>
+  </data>
+  <data name="RemindersLabel" xml:space="preserve">
+    <value>Send a reminder before each shift day</value>
+  </data>
+  <data name="RemindersHelp" xml:space="preserve">
+    <value>Members working the day get a reminder before it starts (each member can opt out). The 24-hour reminder follows this setting too.</value>
+  </data>
+  <data name="LeadMinutesLabel" xml:space="preserve">
+    <value>Reminder lead time (minutes)</value>
+  </data>
+  <data name="LeadMinutesHelp" xml:space="preserve">
+    <value>How many minutes before a shift day starts the reminder is sent and the Shift Day Starting workflow trigger fires (0 is at the start, up to 1440).</value>
+  </data>
+  <data name="LeadMinutesInvalid" xml:space="preserve">
+    <value>Enter a lead time from 0 to 1440 minutes.</value>
+  </data>
+  <data name="MineTitle" xml:space="preserve">
+    <value>My shift notifications</value>
+  </data>
+  <data name="MineHelp" xml:space="preserve">
+    <value>Choose which shift notices you get in this department.</value>
+  </data>
+  <data name="MineSaved" xml:space="preserve">
+    <value>Your shift notification choices were saved.</value>
+  </data>
+  <data name="CategoriesLabel" xml:space="preserve">
+    <value>Send me</value>
+  </data>
+  <data name="CategoryShiftChanges" xml:space="preserve">
+    <value>Shift changes</value>
+  </data>
+  <data name="CategoryShiftChangesHelp" xml:space="preserve">
+    <value>A shift you are on, or whose groups you belong to, was created or changed, or days were added.</value>
+  </data>
+  <data name="CategoryAssignments" xml:space="preserve">
+    <value>Assignments</value>
+  </data>
+  <data name="CategoryAssignmentsHelp" xml:space="preserve">
+    <value>You were added to or removed from a shift day.</value>
+  </data>
+  <data name="AssignmentsAlwaysSent" xml:space="preserve">
+    <value>Changes to a shift day starting within 24 hours are always sent, even when Assignments is off.</value>
+  </data>
+  <data name="CategorySignupDecisions" xml:space="preserve">
+    <value>Sign-up decisions</value>
+  </data>
+  <data name="CategorySignupDecisionsHelp" xml:space="preserve">
+    <value>A decision on your own sign-up request.</value>
+  </data>
+  <data name="CategoryTrades" xml:space="preserve">
+    <value>Trades</value>
+  </data>
+  <data name="CategoryTradesHelp" xml:space="preserve">
+    <value>Trade requests, offers and outcomes.</value>
+  </data>
+  <data name="CategoryApprovals" xml:space="preserve">
+    <value>Approval requests</value>
+  </data>
+  <data name="CategoryApprovalsHelp" xml:space="preserve">
+    <value>Sign-up and trade requests waiting for your approval.</value>
+  </data>
+  <data name="CategoryReminders" xml:space="preserve">
+    <value>Reminders</value>
+  </data>
+  <data name="CategoryRemindersHelp" xml:space="preserve">
+    <value>A reminder before a shift day you work starts.</value>
+  </data>
+  <data name="RemindersOffNote" xml:space="preserve">
+    <value>Your department does not send shift reminders.</value>
+  </data>
+  <data name="DigestLabel" xml:space="preserve">
+    <value>Send non-urgent notices as one daily digest</value>
+  </data>
+  <data name="DigestHelp" xml:space="preserve">
+    <value>Shift changes, assignments more than 24 hours ahead, sign-up decisions and trades are collected and sent once a day at {0}.</value>
+  </data>
+  <data name="NotificationSettingsButton" xml:space="preserve">
+    <value>Notification settings</value>
+  </data>
+</root>

@@ -49,6 +49,7 @@
   <data name="Lane6" xml:space="preserve"><value>Журнали змін</value></data>
   <data name="Lane7" xml:space="preserve"><value>Затвердження обмінів</value></data>
   <data name="Lane8" xml:space="preserve"><value>Запити на затвердження</value></data>
+  <data name="Lane10" xml:space="preserve"><value>Табелі на затвердження</value></data>
   <data name="LaneHelp1" xml:space="preserve"><value>Подані проходження чек-листів, що очікують на вашу перевірку. Бездоганні проходження можна підтвердити разом; проходження з непройденим пунктом перевіряють на його власній сторінці.</value></data>
   <data name="LaneHelp2" xml:space="preserve"><value>Виконані завдання в категоріях, які потребують підтвердження.</value></data>
   <data name="LaneHelp3" xml:space="preserve"><value>Записи, подані на вашу перевірку.</value></data>
@@ -57,6 +58,7 @@
   <data name="LaneHelp6" xml:space="preserve"><value>Завершені журнали змін для ознайомлення.</value></data>
   <data name="LaneHelp7" xml:space="preserve"><value>Обміни змінами, що очікують на ваше затвердження.</value></data>
   <data name="LaneHelp8" xml:space="preserve"><value>Кроки затвердження, що очікують на вас.</value></data>
+  <data name="LaneHelp10" xml:space="preserve"><value>Подані табелі, що очікують на ваше затвердження.</value></data>
   <data name="ManageSeats" xml:space="preserve"><value>Керувати місцями Workforce Pro</value></data>
   <data name="MyReviews" xml:space="preserve"><value>Мої перевірки</value></data>
   <data name="MyReviewsSubtitle" xml:space="preserve"><value>Усе, що очікує на вашу перевірку чи затвердження, з посиланням на сторінку, де це опрацьовують.</value></data>
@@ -166,4 +168,7 @@
   <data name="ErrorSignatureRefused" xml:space="preserve">
     <value>Не вдалося записати підпис. Спробуйте ще раз.</value>
   </data>
+  <data name="Lane9" xml:space="preserve"><value>Пожежні чергування до закриття</value></data>
+  <data name="ReviewerCrewLeads" xml:space="preserve"><value>Керівники екіпажів</value></data>
+  <data name="CrewOnDuty" xml:space="preserve"><value>черговий екіпаж</value></data>
 </root>

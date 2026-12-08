@@ -123,12 +123,16 @@ namespace Resgrid.Repositories.DataRepository
 				AND NOT EXISTS (SELECT 1 FROM {Tbl("ShiftSignupTrades")} t1 WHERE {Col("t1", "SourceShiftSignupId")} = {Col("ss", "ShiftSignupId")} AND {completed("t1")})
 				AND NOT EXISTS (SELECT 1 FROM {Tbl("ShiftSignupTrades")} t2 WHERE {Col("t2", "TargetShiftSignupId")} = {Col("ss", "ShiftSignupId")} AND {completed("t2")}))";
 
-			// A standing assignment, unless the member is off that day (a denied signup, or their signup traded away).
+			// A standing assignment in effect on the day (SM2 VS9: ShiftPersons rows are effective-dated, local dates, null = open), unless the
+			// member is off that day (a supervisor's removal, or their signup traded away). A denied request or a waitlist row (Kind 3, stored
+			// denied) does not take a standing member off the day (ShiftRosterBuilder rules 3 and 4).
 			// Aliases must not be reserved words: OFF is reserved in T-SQL and failed every SQL Server badge request.
-			var standing = $@"(EXISTS (SELECT 1 FROM {Tbl("ShiftPersons")} sp WHERE {Col("sp", "ShiftId")} = {Col("sd", "ShiftId")} AND {Col("sp", "UserId")} = {User})
+			var standing = $@"(EXISTS (SELECT 1 FROM {Tbl("ShiftPersons")} sp WHERE {Col("sp", "ShiftId")} = {Col("sd", "ShiftId")} AND {Col("sp", "UserId")} = {User}
+					AND ({Col("sp", "EffectiveFrom")} IS NULL OR {Col("sp", "EffectiveFrom")} < {P}DayEnd)
+					AND ({Col("sp", "EffectiveTo")} IS NULL OR {Col("sp", "EffectiveTo")} >= {P}DayStart))
 				AND NOT EXISTS (SELECT 1 FROM {Tbl("ShiftSignups")} sx
 					WHERE {Col("sx", "ShiftId")} = {Col("sd", "ShiftId")} AND {Col("sx", "UserId")} = {User} AND {onDay("sx", "ShiftDay")}
-					AND ({Col("sx", "Denied")} = {True}
+					AND (({Col("sx", "Denied")} = {True} AND {Col("sx", "Kind")} = {(int)ShiftSignupKinds.Removal})
 						OR EXISTS (SELECT 1 FROM {Tbl("ShiftSignupTrades")} t3 WHERE {Col("t3", "SourceShiftSignupId")} = {Col("sx", "ShiftSignupId")} AND {completed("t3")}))))";
 
 			// A day taken over through a completed trade: picked for it, or swapped into it.

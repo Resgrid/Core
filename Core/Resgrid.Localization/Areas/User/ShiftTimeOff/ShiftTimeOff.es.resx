@@ -934,6 +934,18 @@
     <value>Terminada antes</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Outcome.GrantedByRelief" xml:space="preserve">
+    <value>Concedido por una regla de descanso</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefBadge" xml:space="preserve">
+    <value>Día de descanso</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefHelp" xml:space="preserve">
+    <value>Una regla de descanso (Kelly) de una rotación concedió este día. Cámbielo o cancélelo en Turnos &gt; Rotaciones.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="Outcome.Escalated" xml:space="preserve">
     <value>Escalada</value>
     <comment>machine-translated</comment>
@@ -1153,6 +1165,9 @@
   <data name="Refusal.ProtectedDataUnavailable" xml:space="preserve">
     <value>Ahora mismo no se pudieron proteger los datos privados. Inténtelo de nuevo en unos minutos.</value>
     <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.InsufficientBalance" xml:space="preserve">
+    <value>El saldo de permisos es insuficiente para esta solicitud y esta bolsa de permisos no permite saldo negativo.</value>
   </data>
   <data name="Refusal.ReasonRequired" xml:space="preserve">
     <value>Este tipo requiere un motivo.</value>

@@ -94,6 +94,8 @@ namespace Resgrid.Model
 
 		/// <summary>Local dates that were full (SlotsFull).</summary>
 		public List<DateTime> FullDates { get; set; } = new List<DateTime>();
+		/// <summary><see cref="TimeOffRefusals.InsufficientBalance"/>: the hours the request is over the leave balance.</summary>
+		public decimal? ShortHours { get; set; }
 
 		public static TimeOffResult Refused(TimeOffRefusals refusal) => new TimeOffResult { Refusal = refusal };
 

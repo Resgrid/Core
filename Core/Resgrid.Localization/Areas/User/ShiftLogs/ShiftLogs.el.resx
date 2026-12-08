@@ -136,4 +136,9 @@
   <data name="OtherLogsHelp" xml:space="preserve"><value>Ημερολόγια της ομάδας σας των οποίων το πρόγραμμα άλλαξε από τότε που άνοιξαν.</value></data>
   <data name="ErrorSummaryWithheld" xml:space="preserve"><value>Η περίληψη της παράδοσης είναι κρυφή για εσάς, οπότε δεν μπορεί να αντικατασταθεί εδώ. Ξεκλειδώστε την πρώτα στη σελίδα Records της εγγραφής.</value></data>
   <data name="ErrorTooManyAnchors" xml:space="preserve"><value>Αυτό το τμήμα έχει τον μέγιστο επιτρεπόμενο αριθμό προγραμμάτων ημερολογίου. Επεξεργαστείτε ένα ανενεργό και ενεργοποιήστε το ξανά.</value></data>
+  <data name="Kind3" xml:space="preserve"><value>Κάθε υπηρεσία ενός πληρώματος</value></data>
+  <data name="CrewAnchorHelp" xml:space="preserve"><value>Για κάθε πλήρωμα: ένα ημερολόγιο ανά υπηρεσία, στις βάρδιες στις οποίες είναι συνδεδεμένη η εναλλαγή του πληρώματος. Η παράδοση γίνεται στο πλήρωμα που αναλαμβάνει επόμενο στην ομάδα.</value></data>
+  <data name="ErrorCrewNotFound" xml:space="preserve"><value>Αυτό το πλήρωμα δεν είναι συνδεδεμένο με καμία βάρδια.</value></data>
+  <data name="SourceFireWatches" xml:space="preserve"><value>Πυροφυλάξεις</value></data>
+  <data name="SourceImpairments" xml:space="preserve"><value>Θέσεις εκτός λειτουργίας</value></data>
 </root>

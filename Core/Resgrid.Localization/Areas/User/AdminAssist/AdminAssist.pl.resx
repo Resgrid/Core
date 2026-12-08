@@ -11115,11 +11115,11 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeaturePurpose.shift-rotations" xml:space="preserve">
-    <value>Tworzy dni zmian na podstawie wzorca rotacji (24/48, dni Kelly, Pitman, DuPont i inne), dzięki czemu każda zmiana podąża za jednym zespołem bez ręcznego wpisywania dni, daje członkom dzień odciążenia co N-tą służbę i obsadza stanowiska każdego dnia zmiany osobami na służbie, z pełnieniem obowiązków zgodnie z hierarchią ról.</value>
+    <value>Generuje dni zmian z wzorca rotacji (24/48, dni Kelly, Pitman, DuPont i inne), aby każda zmiana podążała za jedną załogą bez ręcznego wpisywania dni, daje członkom dni wolne co N-tą służbę (opcjonalnie przyznawane jako nieobecność wybranego typu) i przydziela obsadę dyżurną do stanowisk każdego dnia zmiany, z pełnieniem obowiązków przez hierarchię pokrycia ról, sugestiami przesunięcia i zastępstwa dla nieobsadzonych stanowisk oraz rejestrowanym nadpisaniem przez przełożonego dla członka wykluczonego blokadą kwalifikacji.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.shift-rotations" xml:space="preserve">
-    <value>Otwórz Zmiany, a następnie Rotacje. Utwórz wzorzec z szablonu, następnie otwórz rotację każdej zmiany, wybierz zespół i datę początkową, wyświetl podgląd i zastosuj. Dodaj reguły odciążenia i stanowiska do zmiany oraz określ w Zastępstwach ról, która rola może zastąpić inną.</value>
+    <value>Otwórz Zmiany, a potem Rotacje. Zacznij wzorzec od szablonu, potem otwórz rotację każdej zmiany, wybierz załogę i datę zakotwiczenia, obejrzyj podgląd i zastosuj. Dodaj reguły dni wolnych (wybierz typ nieobecności, aby przyznawać dni wolne jako nieobecność) i stanowiska na zmianie oraz ustaw w Pokryciu ról, która rola może zastąpić inną. Strona stanowisk dnia zmiany pokazuje sugestie dla nieobsadzonych stanowisk, Przydziel mimo to dla zablokowanych członków oraz, po zainstalowaniu szablonu rekordu przekazania zmiany, Rozpocznij przekazanie.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Rule.rotation-pattern-gaps" xml:space="preserve">
@@ -11436,6 +11436,150 @@
   </data>
   <data name="RuleNext.offer-log-broken" xml:space="preserve">
     <value>Otwórz Zmiany, potem Wezwania, uruchom Weryfikuj dla dziennika ofert, aby znaleźć pierwszy błędny wpis, wyeksportuj dziennik i skontaktuj się z pomocą Resgrid. Nie edytuj bazy danych ręcznie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftStaffingAutomationConfig.IncludeStaticShifts" xml:space="preserve">
+    <value>Automatyzacja dostępności / Uwzględnij załogi zmian stałych</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftStaffingAutomationConfig.IncludeStaticShifts" xml:space="preserve">
+    <value>Załogi zmian stałych (pojazdów) zaczynają i kończą dostępność jak dni zmian: każdy potwierdzony dzień zmiany stałej członka jest oknem służby. Po włączeniu uwzględniane są wszystkie zmiany stałe. Domyślnie wyłączone.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ShareShiftRosters" xml:space="preserve">
+    <value>Udostępnianie grafików zmian</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ShareShiftRosters" xml:space="preserve">
+    <value>Kto może tworzyć, zastępować i odwoływać kanały kalendarza jednostki, linki do grafiku na żywo i ekrany strażnicy. Z blokadą grupy tylko grafiki własnych grup. Własny kanał kalendarza członka nie wymaga uprawnienia. Bez ustawienia tylko administratorzy jednostki.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Setting.ShiftNotificationPolicy" xml:space="preserve">
+    <value>Ustawienia powiadomień o zmianach</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingHelp.ShiftNotificationPolicy" xml:space="preserve">
+    <value>Jak powiadomienia o zmianach docierają do członków: dzienne podsumowanie, godziny ciszy, wyciszenie według poziomu dostępności, role zatwierdzających i przypomnienie przed każdym dniem zmiany. Powiadomienia trafiają tylko do członków, których dotyczy zmiana, a zapis bez zmian niczego nie wysyła.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftNotificationPolicy.DigestAllowed" xml:space="preserve">
+    <value>Członkowie mogą wybrać dzienne podsumowanie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftNotificationPolicy.DigestAllowed" xml:space="preserve">
+    <value>Ci, którzy je wybiorą, dostają niepilne powiadomienia o zmianach (zmiany zmian, przydziały z ponad 24-godzinnym wyprzedzeniem, decyzje o zapisach i zamiany) w jednym powiadomieniu dziennie. Domyślnie włączone.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftNotificationPolicy.DigestMinuteOfDay" xml:space="preserve">
+    <value>Godzina podsumowania</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftNotificationPolicy.DigestMinuteOfDay" xml:space="preserve">
+    <value>Czas lokalny jednostki, o którym wysyłane jest dzienne podsumowanie. Domyślnie 18:00.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftNotificationPolicy.QuietHoursEnabled" xml:space="preserve">
+    <value>Godziny ciszy</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftNotificationPolicy.QuietHoursEnabled" xml:space="preserve">
+    <value>Niepilne powiadomienia o zmianach czekają do końca godzin ciszy. Zmiana dnia zmiany rozpoczynającego się w ciągu 24 godzin jest zawsze wysyłana od razu. Domyślnie wyłączone.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftNotificationPolicy.QuietStartMinute" xml:space="preserve">
+    <value>Godziny ciszy od</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftNotificationPolicy.QuietStartMinute" xml:space="preserve">
+    <value>Początek godzin ciszy dla zmian, w czasie jednostki. Domyślnie 22:00.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftNotificationPolicy.QuietEndMinute" xml:space="preserve">
+    <value>Godziny ciszy do</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftNotificationPolicy.QuietEndMinute" xml:space="preserve">
+    <value>Koniec godzin ciszy, gdy wstrzymane powiadomienia są wysyłane, w czasie jednostki. Domyślnie 07:00.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftNotificationPolicy.ExemptFromStaffingSuppression" xml:space="preserve">
+    <value>Wysyłaj powiadomienia o zmianach niezależnie od poziomu dostępności</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftNotificationPolicy.ExemptFromStaffingSuppression" xml:space="preserve">
+    <value>Członkowie, których poziom dostępności normalnie wstrzymałby powiadomienia (na przykład Niedostępny), i tak dostają powiadomienia o zmianach. Nigdy członkowie wyłączeni lub usunięci. Domyślnie wyłączone.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftNotificationPolicy.ApproverRoleIds" xml:space="preserve">
+    <value>Role zatwierdzających</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftNotificationPolicy.ApproverRoleIds" xml:space="preserve">
+    <value>Członkowie tych ról również dostają prośby o zatwierdzenie zapisów i zamian, oprócz administratorów jednostki i grup. Samo otrzymanie prośby nie pozwala im o niej decydować. Domyślnie brak ról.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftNotificationPolicy.StartingLeadMinutes" xml:space="preserve">
+    <value>Wyprzedzenie przypomnienia (minuty)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftNotificationPolicy.StartingLeadMinutes" xml:space="preserve">
+    <value>Ile minut przed początkiem dnia zmiany wysyłane jest przypomnienie i uruchamiany wyzwalacz przepływu pracy „Rozpoczęcie dnia zmiany” (0 na początku, do 1440). Domyślnie 60.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftNotificationPolicy.RemindersEnabled" xml:space="preserve">
+    <value>Wysyłaj przypomnienie przed każdym dniem zmiany</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftNotificationPolicy.RemindersEnabled" xml:space="preserve">
+    <value>Członkowie pracujący w danym dniu dostają przypomnienie przed jego rozpoczęciem; każdy członek może z niego zrezygnować. Przypomnienie 24-godzinne również podlega temu ustawieniu. Domyślnie włączone.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-workspace" xml:space="preserve">
+    <value>Obszar roboczy zmian</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-workspace" xml:space="preserve">
+    <value>Jedno miejsce na grafik: tablica obsady według grupy, roli i stanowiska, jeden kalendarz, tablica zapisów z listami oczekujących, Mój grafik, skrzynka zatwierdzeń, pasek obsady, widok dnia zmiany i jednostronicowy edytor zmiany. Każda zmiana na tablicy pyta: Tylko ten dzień czy Od tego dnia.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-workspace" xml:space="preserve">
+    <value>Otwórz Zmiany. Przełożeni zaczynają na Tablicy, a członkowie w Moim grafiku. Utwórz zmianę w edytorze, umieść osoby na tablicy i używaj „Tylko ten dzień” do jednorazowych zmian, a „Od tego dnia” do stałych. Wszystkie ustawienia zmian są w Ustawieniach.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-templates" xml:space="preserve">
+    <value>Szablony grafiku, kopiowanie i zmiany zbiorcze</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-templates" xml:space="preserve">
+    <value>Zapisuje obsadę dnia lub definicję zmiany jako szablon, stosuje go do innych dni, kopiuje dzień lub tydzień i zmienia wiele dni naraz, jednorazowo lub od danego dnia. Wszystko najpierw pokazuje podgląd i sprawdza zasady pracy.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-templates" xml:space="preserve">
+    <value>Otwórz Zmiany, potem Ustawienia, potem Szablony. Zapisz obsadę dnia z widoku dnia albo zmianę jako szablon definicji, a następnie po podglądzie zastosuj go do wybranych dni lub utwórz z niego nową zmianę. Kopiowanie i zmiany zbiorcze są na tablicy.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-notifications" xml:space="preserve">
+    <value>Powiadomienia o zmianach</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-notifications" xml:space="preserve">
+    <value>Wysyła powiadomienia o zmianach tylko do członków, których dotyczy zmiana, nigdy do całej jednostki, i nic przy zapisie bez zmian. Członkowie wybierają kategorie i dzienne podsumowanie; jednostka ustala godziny ciszy, role zatwierdzających i przypomnienie przed każdym dniem zmiany. Powiadomienia push otwierają dzień zmiany w aplikacjach.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-notifications" xml:space="preserve">
+    <value>Otwórz Zmiany, potem Ustawienia, potem Ustawienia powiadomień (administratorzy jednostki), aby ustawić godzinę podsumowania, godziny ciszy, role zatwierdzających i przypomnienie. Członkowie wybierają, co dostają, w Moich powiadomieniach o zmianach.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-sharing" xml:space="preserve">
+    <value>Udostępnianie grafiku i kanały kalendarza</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-sharing" xml:space="preserve">
+    <value>Publikuje grafik poza Resgrid: własny kanał kalendarza każdego członka, kanały kalendarza jednostki, odwoływalne linki do grafiku na żywo, ekrany w strażnicach, grafik dnia do druku lub w PDF oraz udostępnianie grafiku zmian powiązanym jednostkom. Udostępnione widoki nigdy nie pokazują danych kontaktowych.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-sharing" xml:space="preserve">
+    <value>Członkowie otwierają Zmiany, potem Udostępnianie, i wybierają „Subskrybuj moje zmiany”. Nadaj uprawnienie „Udostępnianie grafików zmian” rolom, które publikują grafiki; tworzą one na tej samej stronie kanały jednostki, linki na żywo i ekrany w strażnicach. Każdy link jest pokazywany raz i można go zastąpić lub wyłączyć.</value>
     <comment>machine-translated</comment>
   </data>
 </root>

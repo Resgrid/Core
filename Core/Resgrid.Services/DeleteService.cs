@@ -58,6 +58,7 @@ namespace Resgrid.Services
 		private readonly IRmsRecordLegalHoldsRepository _rmsLegalHolds;
 		private readonly INovuProvider _novuProvider;
 		private readonly IDepartmentPhoneNumbersService _departmentPhoneNumbers;
+		private readonly IRosterShareService _rosterShareService;
 
 		// How many Novu subscriber deletes run at once when a department is deleted.
 		private const int PushSubscriberDeleteParallelism = 4;
@@ -77,10 +78,11 @@ namespace Resgrid.Services
 			IDeploymentService deploymentService = null, IDeploymentPersonnelRepository deploymentPersonnel = null, IWorkforceService workforceService = null,
 			IMfaAccountCleanupService mfaAccountCleanup = null, IEmailMarketingService emailMarketingService = null,
 			IRmsDepartmentCutoversRepository rmsCutovers = null, IRmsRecordLegalHoldsRepository rmsLegalHolds = null,
-			INovuProvider novuProvider = null, IDepartmentPhoneNumbersService departmentPhoneNumbers = null)
+			INovuProvider novuProvider = null, IDepartmentPhoneNumbersService departmentPhoneNumbers = null, IRosterShareService rosterShareService = null)
 		{
 			_novuProvider = novuProvider;
 			_departmentPhoneNumbers = departmentPhoneNumbers;
+			_rosterShareService = rosterShareService;
 			_rmsCutovers = rmsCutovers;
 			_rmsLegalHolds = rmsLegalHolds;
 			_mfaAccountCleanup = mfaAccountCleanup;
@@ -228,6 +230,15 @@ namespace Resgrid.Services
 				var department = await _departmentsService.GetDepartmentByIdAsync(departmentId, false);
 				var removalDay = department == null ? DateTime.UtcNow.Date : DateTime.UtcNow.TimeConverter(department).Date;
 				await _workforceService.EndEmploymentsForMemberAsync(departmentId, userId, removalDay, actingUserId, cancellationToken);
+			}
+
+			// Shifts plan §12.5 SM1 "on member removal: feed tokens revoked": the member's shift calendar feed stops. Department feeds, links
+			// and displays the member created belong to the department and stay. Best effort: the feed also stops at once on its own, because
+			// resolving a member calendar requires a current membership.
+			if (_rosterShareService != null)
+			{
+				try { await _rosterShareService.RevokeForMemberAsync(departmentId, userId, actingUserId, cancellationToken); }
+				catch (Exception ex) { Logging.LogException(ex, $"DeleteService::Revoking the shift calendar feed of removed member {userId} in DepartmentId {departmentId} failed."); }
 			}
 		}
 

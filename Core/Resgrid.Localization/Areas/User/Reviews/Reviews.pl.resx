@@ -49,6 +49,7 @@
   <data name="Lane6" xml:space="preserve"><value>Dzienniki zmian</value></data>
   <data name="Lane7" xml:space="preserve"><value>Zatwierdzanie zamian</value></data>
   <data name="Lane8" xml:space="preserve"><value>Prośby o zatwierdzenie</value></data>
+  <data name="Lane10" xml:space="preserve"><value>Karty czasu pracy do zatwierdzenia</value></data>
   <data name="LaneHelp1" xml:space="preserve"><value>Przesłane wypełnienia list kontrolnych czekające na Twój przegląd. Wypełnienia bez błędów można potwierdzić razem; wypełnienie z niezaliczoną pozycją przegląda się na jego własnej stronie.</value></data>
   <data name="LaneHelp2" xml:space="preserve"><value>Ukończone zadania w kategoriach wymagających weryfikacji.</value></data>
   <data name="LaneHelp3" xml:space="preserve"><value>Rejestry przesłane do Twojego przeglądu.</value></data>
@@ -57,6 +58,7 @@
   <data name="LaneHelp6" xml:space="preserve"><value>Zamknięte dzienniki zmian do przeczytania.</value></data>
   <data name="LaneHelp7" xml:space="preserve"><value>Zamiany zmian czekające na Twoje zatwierdzenie.</value></data>
   <data name="LaneHelp8" xml:space="preserve"><value>Etapy zatwierdzania czekające na Ciebie.</value></data>
+  <data name="LaneHelp10" xml:space="preserve"><value>Przesłane karty czasu pracy czekające na Twoje zatwierdzenie.</value></data>
   <data name="ManageSeats" xml:space="preserve"><value>Zarządzaj licencjami Workforce Pro</value></data>
   <data name="MyReviews" xml:space="preserve"><value>Moje przeglądy</value></data>
   <data name="MyReviewsSubtitle" xml:space="preserve"><value>Wszystko, co czeka na Twój przegląd lub zatwierdzenie, z odnośnikiem do strony, na której się to załatwia.</value></data>
@@ -166,4 +168,7 @@
   <data name="ErrorSignatureRefused" xml:space="preserve">
     <value>Nie udało się zapisać podpisu. Spróbuj ponownie.</value>
   </data>
+  <data name="Lane9" xml:space="preserve"><value>Dozory pożarowe do zamknięcia</value></data>
+  <data name="ReviewerCrewLeads" xml:space="preserve"><value>Dowódcy zastępów</value></data>
+  <data name="CrewOnDuty" xml:space="preserve"><value>załoga na służbie</value></data>
 </root>

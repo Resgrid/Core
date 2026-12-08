@@ -1,0 +1,94 @@
+@using System.Globalization
+@using Resgrid.Model.ShiftSharing
+@using Resgrid.Web.Areas.User.Models.ShiftSharing
+@model ShiftSharingIndexView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftSharing.ShiftSharing> text
+@*
+    Shifts → Sharing (shifts plan SM1 VS49, SM2 VS7): the member's own calendar feed ("Subscribe to my shifts", every member), and for Share
+    Shift Rosters (permission 152) holders the department calendar feeds, live roster links and station displays with their views per day.
+    A URL is shown once, on the page that follows creating or replacing it; this page never shows one.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["ModuleTitle"];
+    ViewData["SharingSection"] = "Index";
+    ViewData["SharingSubtitle"] = text["ModuleSubtitle"].Value;
+    var culture = CultureInfo.CurrentUICulture;
+    string When(DateTime? utc) => utc.HasValue ? utc.Value.TimeConverter(Model.Department).ToString("g", culture) : text["Never"].Value;
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox" id="sharing-myfeed">
+        <div class="ibox-title"><h5>@text["MyFeedTitle"]</h5></div>
+        <div class="ibox-content">
+            <p>@text["MyFeedHelp"]</p>
+            @if (!Model.FeedsEnabled)
+            {
+                <p class="text-muted" id="sharing-feeds-off">@text["FeedsOff"]</p>
+            }
+            else if (Model.MyFeed == null)
+            {
+                <p class="text-muted" id="sharing-myfeed-none">@text["MyFeedNone"]</p>
+                <form asp-controller="ShiftSharing" asp-action="CreateMyFeed" asp-route-area="User" method="post" class="sharing-inline-form">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-primary" id="sharing-myfeed-create">@text["CreateMyFeed"]</button>
+                </form>
+            }
+            else
+            {
+                <p id="sharing-myfeed-active">
+                    @string.Format(culture, text["MyFeedActive"].Value, When(Model.MyFeed.CreatedOnUtc))
+                    <span class="text-muted">@string.Format(culture, text["LastUsed"].Value, When(Model.MyFeed.LastUsedOnUtc))</span>
+                </p>
+                <p class="small text-muted">@text["MyFeedReplaceHelp"]</p>
+                <form asp-controller="ShiftSharing" asp-action="CreateMyFeed" asp-route-area="User" method="post" class="sharing-inline-form"
+                      onsubmit="return confirm('@JsEncoder.Encode(text["RotateConfirm"].Value)');">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-white" id="sharing-myfeed-replace">@text["ReplaceMyFeed"]</button>
+                </form>
+                <form asp-controller="ShiftSharing" asp-action="RevokeMyFeed" asp-route-area="User" method="post" class="sharing-inline-form"
+                      onsubmit="return confirm('@JsEncoder.Encode(text["RevokeConfirm"].Value)');">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-danger" id="sharing-myfeed-revoke">@text["Revoke"]</button>
+                </form>
+            }
+        </div>
+    </div>
+
+    @if (Model.Access.CanShareAny)
+    {
+        @if (Model.FeedsEnabled)
+        {
+            <div class="ibox" id="sharing-department-feeds">
+                <div class="ibox-title"><h5>@text["DepartmentFeedsTitle"]</h5></div>
+                <div class="ibox-content">
+                    <p>@text["DepartmentFeedsHelp"]</p>
+                    @await Html.PartialAsync("_Tokens", Model, new ViewDataDictionary(ViewData) { ["ShareKind"] = RosterShareKinds.DepartmentCalendar, ["ShareTokens"] = Model.DepartmentFeeds })
+                    @await Html.PartialAsync("_NewShare", Model, new ViewDataDictionary(ViewData) { ["ShareKind"] = RosterShareKinds.DepartmentCalendar })
+                </div>
+            </div>
+        }
+
+        @if (Model.Access.WorkspaceEnabled)
+        {
+            <div class="ibox" id="sharing-links">
+                <div class="ibox-title"><h5>@text["LinksTitle"]</h5></div>
+                <div class="ibox-content">
+                    <p>@text["LinksHelp"]</p>
+                    @await Html.PartialAsync("_Tokens", Model, new ViewDataDictionary(ViewData) { ["ShareKind"] = RosterShareKinds.RosterLink, ["ShareTokens"] = Model.Links })
+                    @await Html.PartialAsync("_NewShare", Model, new ViewDataDictionary(ViewData) { ["ShareKind"] = RosterShareKinds.RosterLink })
+                </div>
+            </div>
+
+            <div class="ibox" id="sharing-displays">
+                <div class="ibox-title"><h5>@text["DisplaysTitle"]</h5></div>
+                <div class="ibox-content">
+                    <p>@text["DisplaysHelp"]</p>
+                    @await Html.PartialAsync("_Tokens", Model, new ViewDataDictionary(ViewData) { ["ShareKind"] = RosterShareKinds.StationDisplay, ["ShareTokens"] = Model.Displays })
+                    @await Html.PartialAsync("_NewShare", Model, new ViewDataDictionary(ViewData) { ["ShareKind"] = RosterShareKinds.StationDisplay })
+                </div>
+            </div>
+        }
+    }
+</div>

@@ -24,7 +24,9 @@
         [PayRuleKinds.CompTime] = "Multiplier, BankId, Hours", [PayRuleKinds.TradedTime] = "Mode (scheduled | worker)", [PayRuleKinds.MaxContinuousHours] = "Hours, Minutes, Severity",
         [PayRuleKinds.MinRestBetweenShifts] = "Hours, Severity", [PayRuleKinds.MaxHoursInWorkPeriod] = "Hours, Severity",
         [PayRuleKinds.MaxHoursInRollingDays] = "Hours, Days, Severity", [PayRuleKinds.MaxConsecutiveDays] = "Days, Severity",
-        [PayRuleKinds.RollingAverageWeeklyHours] = "Hours, Weeks, Severity", [PayRuleKinds.MaxShiftLength] = "Hours, Severity"
+        [PayRuleKinds.RollingAverageWeeklyHours] = "Hours, Weeks, Severity", [PayRuleKinds.MaxShiftLength] = "Hours, Severity",
+        [PayRuleKinds.PerCallPay] = "PayCodeId, Mode (responded | checked_in)", [PayRuleKinds.NominalFeeCeiling] = "ReferenceAmount, Multiplier, Severity",
+        [PayRuleKinds.StatusGuard] = "Severity"
     };
 }
 
@@ -70,6 +72,23 @@
                     <div class="checkbox"><label><input type="checkbox" name="IsDefault" value="true" checked="@item.IsDefault" /> @L["DefaultRuleSetHelp"]</label></div>
                     @if (!Model.IsNew) { <div class="checkbox"><label><input type="checkbox" name="IsArchived" value="true" checked="@item.IsArchived" /> @L["Archived"]</label></div> }
                 </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-3 form-group">
+                    <label for="rs-geofence">@L["GeofenceMode"]</label>
+                    <select class="form-control" id="rs-geofence" name="GeofenceMode" aria-describedby="rs-geofence-help">
+                        @foreach (TimeClockGeofenceModes mode in Enum.GetValues(typeof(TimeClockGeofenceModes)))
+                        {
+                            <option value="@((int)mode)" selected="@(item.GeofenceMode == (int)mode)">@L["GeofenceMode" + mode]</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-sm-3 form-group">
+                    <label for="rs-geofence-radius">@L["GeofenceRadiusMeters"]</label>
+                    <input type="number" class="form-control" id="rs-geofence-radius" name="GeofenceRadiusMeters" min="@TimeClockGeofence.MinRadiusMeters" max="@TimeClockGeofence.MaxRadiusMeters"
+                           value="@item.GeofenceRadiusMeters" placeholder="@TimeClockGeofence.DefaultRadiusMeters" aria-describedby="rs-geofence-help" />
+                </div>
+                <div class="col-sm-6"><p class="help-block" id="rs-geofence-help">@L["GeofenceHelp"]</p></div>
             </div>
             <div class="row">
                 @* Regular and overtime are required by the service: a new rule set starts on the standard codes (their system keys) and has no

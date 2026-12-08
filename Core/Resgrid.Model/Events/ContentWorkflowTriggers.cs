@@ -547,7 +547,7 @@ namespace Resgrid.Model.Events
 				{
 					V("RecordId", "string", "The log's record ID", "2b1a4b8e-1c2d-47a9-84f3-eb1d26c5a4e3"),
 					V("AnchorId", "string", "The log schedule (anchor) ID", "6c5a4e3f-2b1a-4b8e-9c2d-7a904f3eb1d2"),
-					V("AnchorKind", "string", "ShiftGroup or DailyGroup", "ShiftGroup"),
+					V("AnchorKind", "string", "ShiftGroup, DailyGroup or Crew", "ShiftGroup"),
 					V("ShiftId", "int", "Shift ID (0 for a daily group log)", 12),
 					V("ShiftDayId", "int", "Shift day ID (0 for a daily group log)", 340),
 					V("GroupId", "int", "Group ID", 4),
@@ -621,11 +621,11 @@ namespace Resgrid.Model.Events
 
 			// Workforce Pro SM7 time and pay (F10): never notes, reasons, rates or amounts (shifts plan §12.2).
 			new ContentWorkflowFamily("timecard_event", typeof(TimecardWorkflowEvent), "UserId",
-				"Submitted, Approved, Returned, Locked, Reopened, ComplianceFlagged or PayrollExported",
+				"Submitted, Approved, Returned, Locked, Reopened, ComplianceFlagged, PayrollExported or AccrualPosted",
 				Map((WorkflowTriggerEventType.TimecardSubmitted, "Submitted"), (WorkflowTriggerEventType.TimecardApproved, "Approved"),
 					(WorkflowTriggerEventType.TimecardReturned, "Returned"), (WorkflowTriggerEventType.TimecardLocked, "Locked"),
 					(WorkflowTriggerEventType.TimecardReopened, "Reopened"), (WorkflowTriggerEventType.TimecardComplianceFlagged, "ComplianceFlagged"),
-					(WorkflowTriggerEventType.PayrollExported, "PayrollExported")),
+					(WorkflowTriggerEventType.PayrollExported, "PayrollExported"), (WorkflowTriggerEventType.AccrualPosted, "AccrualPosted")),
 				new[]
 				{
 					V("TimecardId", "string", "Timecard ID (empty for a payroll export)", "8f0c1d2e-3a4b-4c5d-9e6f-7a8b9c0d1e2f"),
@@ -644,6 +644,8 @@ namespace Resgrid.Model.Events
 					V("GroupId", "int", "The member's group ID (0 when none)", 4),
 					V("ExportBatchId", "string", "Payroll export batch ID (payroll export only)", ""),
 					V("TimecardCount", "int", "Cards in the export batch (payroll export only)", 0),
+					V("AccrualBankId", "string", "Leave bank the entries were posted to (accrual posted only)", ""),
+					V("PostedEntries", "int", "Leave-bank entries posted (accrual posted only)", 0),
 					V("OccurredOn", "datetime", "When it happened (UTC)", SampleDay)
 				}),
 
@@ -768,6 +770,36 @@ namespace Resgrid.Model.Events
 					V("FilledVia", "string", "Offer, Manual or ForcedHire", "Offer"),
 					V("ComingCount", "int", "Recall: members coming", 0),
 					V("CantCount", "int", "Recall: members who can't", 0),
+					V("ActorUserId", "string", "Who did it (empty for the worker)", Officer),
+					V("OccurredOn", "datetime", "When it happened (UTC)", SampleDay)
+				}),
+
+			// Shifts SM0-SM1 shift events (F1): ids, names, counts, kinds and instants; never trade note or reason text (shifts plan §12.2, D38).
+			new ContentWorkflowFamily("shift_event", typeof(ShiftWorkflowEvent), "MemberUserId",
+				"ShiftDeleted, ShiftDaysChanged, ShiftRosterChanged, ShiftSignupAdded, ShiftSignupRemoved or ShiftDayStarting",
+				Map((WorkflowTriggerEventType.ShiftDeleted, "ShiftDeleted"), (WorkflowTriggerEventType.ShiftDaysChanged, "ShiftDaysChanged"),
+					(WorkflowTriggerEventType.ShiftRosterChanged, "ShiftRosterChanged"), (WorkflowTriggerEventType.ShiftSignupAdded, "ShiftSignupAdded"),
+					(WorkflowTriggerEventType.ShiftSignupRemoved, "ShiftSignupRemoved"), (WorkflowTriggerEventType.ShiftDayStarting, "ShiftDayStarting")),
+				new[]
+				{
+					V("ShiftId", "int", "Shift ID", 12),
+					V("ShiftDayId", "int", "Shift day ID (empty for ShiftDeleted and ShiftDaysChanged)", 9031),
+					V("ShiftName", "string", "Shift name", "A Shift"),
+					V("ShiftCode", "string", "Shift code", "A"),
+					V("AssignmentType", "string", "Assigned or Signup", "Assigned"),
+					V("GroupId", "int", "Group (station) ID, when the change is for one group", 21),
+					V("StartsOn", "datetime", "Shift day start (UTC)", SampleDay),
+					V("EndsOn", "datetime", "Shift day end (UTC)", SampleDay),
+					V("MemberUserId", "string", "The member added or removed", Member),
+					V("Source", "string", "Standing, Signup, SupervisorAssigned, Trade, Static or Dispatcher", "SupervisorAssigned"),
+					V("RemovalKind", "string", "Removed: Withdrawn, RemovedBySupervisor or Denied", ""),
+					V("DaysAdded", "int", "ShiftDaysChanged: days added", 0),
+					V("DaysRemoved", "int", "ShiftDaysChanged: days removed", 0),
+					V("FirstDay", "datetime", "ShiftDaysChanged: first day changed", SampleDay),
+					V("LastDay", "datetime", "ShiftDaysChanged: last day changed", SampleDay),
+					V("MembersAdded", "int", "ShiftRosterChanged: members added", 1),
+					V("MembersRemoved", "int", "ShiftRosterChanged: members removed", 0),
+					V("LeadMinutes", "int", "ShiftDayStarting: minutes before the start", 60),
 					V("ActorUserId", "string", "Who did it (empty for the worker)", Officer),
 					V("OccurredOn", "datetime", "When it happened (UTC)", SampleDay)
 				})

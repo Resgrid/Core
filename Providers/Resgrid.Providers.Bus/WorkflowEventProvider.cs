@@ -212,6 +212,8 @@ namespace Resgrid.Providers.Bus
 			_eventAggregator.AddListener<AvailabilityWorkflowEvent>(e => HandleEvent(e.DepartmentId, e.Trigger, e));
 			_eventAggregator.AddListener<LaborRuleWorkflowEvent>(e => HandleEvent(e.DepartmentId, e.Trigger, e));
 			_eventAggregator.AddListener<VacancyWorkflowEvent>(e => HandleEvent(e.DepartmentId, e.Trigger, e));
+			// Shifts SM0/SM1 F1 shift_event (351-356): ids, names, counts, kinds and instants; never a trade note or reason.
+			_eventAggregator.AddListener<ShiftWorkflowEvent>(e => HandleEvent(e.DepartmentId, e.Trigger, e));
 
 			// Records (RMS) lifecycle triggers 100-107 arrive through the DomainEventOutbox dispatcher (post-commit in
 			// the producing process, or worker command 40's sweep), never straight from the Records transaction

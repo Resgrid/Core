@@ -17,7 +17,8 @@ namespace Resgrid.Model.DepartmentTasks
 	// is operational (ids, states, times, the crew's member ids); the entry text and the handover summary are Records fields with
 	// ProtectionRequired under the Records catalog (§12.5). Values are stored as ints; never renumber.
 
-	/// <summary>What opens a department's shift logs (D37). Crew is reserved for SM3 crews (refused until then).</summary>
+	/// <summary>What opens a department's shift logs (D37). Crew (2026-12-07, after SM3) opens one log per tour of an SM3 crew: the shift days of
+	/// every shift the crew label is bound to, for the anchor's group.</summary>
 	public enum ShiftLogAnchorKinds { ShiftGroup = 1, DailyGroup = 2, Crew = 3 }
 
 	/// <summary>Where one log stands (derived from its link and record; never stored).</summary>
@@ -27,13 +28,17 @@ namespace Resgrid.Model.DepartmentTasks
 	/// One anchor (D37): ShiftGroup opens one log per shift day of <see cref="ShiftId"/> for the shift group <see cref="GroupId"/> at the day's
 	/// start (ShiftTimeWindow.GetWindow); DailyGroup opens one log per day for <see cref="GroupId"/> at <see cref="DailyStartMinute"/> in
 	/// <see cref="TimeZoneId"/>, running to the next day's start (23 or 25 elapsed hours across DST). <see cref="OpensFromUtc"/> is when the
-	/// anchor was created or last switched on: no window that started before it is ever opened (no backfill, REQ-G2-07).
+	/// anchor was created or last switched on: no window that started before it is ever opened (no backfill, REQ-G2-07). Crew opens one log per
+	/// shift day of each shift the SM3 crew label <see cref="Crew"/> is bound to (read at each sweep, so a rebinding moves the logs with the crew),
+	/// for the group <see cref="GroupId"/>: the crew is that day's on-duty roster in the group.
 	/// </summary>
 	public sealed class ShiftLogAnchor : WorkforceRow
 	{
 		public int Kind { get; set; }
 		public int? ShiftId { get; set; }
 		public int GroupId { get; set; }
+		/// <summary>Crew: the SM3 crew label (ShiftRotations.Crew).</summary>
+		public string Crew { get; set; }
 		/// <summary>DailyGroup: minutes after local midnight the log opens (0-1439).</summary>
 		public int? DailyStartMinute { get; set; }
 		/// <summary>The zone the anchor's local times are read in (the department's zone when it was saved).</summary>
@@ -106,6 +111,10 @@ namespace Resgrid.Model.DepartmentTasks
 		public const string InventoryUsage = "inventory-usage";
 		public const string WorkOrdersOpened = "work-orders-opened";
 		public const string WorkOrdersClosed = "work-orders-closed";
+		/// <summary>Readiness Pro fire watches running in the window (the group's, or with no lead group, or with a crew member on watch).</summary>
+		public const string FireWatches = "fire-watches";
+		/// <summary>Readiness Pro impairments active in the window (the register is department-wide).</summary>
+		public const string Impairments = "impairments";
 		/// <summary>Open SM10 tasks of the crew carried over at handover (a link, not a copy).</summary>
 		public const string TasksOpen = "tasks-open";
 		public const string Crew = "crew";
@@ -116,7 +125,7 @@ namespace Resgrid.Model.DepartmentTasks
 		public static readonly IReadOnlyList<string> Activity = new[]
 		{
 			Calls, UnitStatusChanges, UnitsOutOfService, ChecklistsDone, ChecklistsMissed, TasksDone, TasksOverdue, TrainingSessions, InventoryUsage,
-			WorkOrdersOpened, WorkOrdersClosed
+			WorkOrdersOpened, WorkOrdersClosed, FireWatches, Impairments
 		};
 
 		/// <summary>English labels for the record's own display text (snapshot, PDF); the web page localizes from the key.</summary>
@@ -125,6 +134,7 @@ namespace Resgrid.Model.DepartmentTasks
 			[Calls] = "Calls", [UnitStatusChanges] = "Unit status changes", [UnitsOutOfService] = "Units out of service", [ChecklistsDone] = "Checks done",
 			[ChecklistsMissed] = "Checks missed", [TasksDone] = "Tasks done", [TasksOverdue] = "Tasks overdue", [TrainingSessions] = "Training sessions",
 			[InventoryUsage] = "Inventory used", [WorkOrdersOpened] = "Work orders opened", [WorkOrdersClosed] = "Work orders closed",
+			[FireWatches] = "Fire watches", [Impairments] = "Impairments",
 			[TasksOpen] = "Open tasks carried over", [Crew] = "Crew", [HandoverSignoff] = "Outgoing sign-off", [HandoverAcknowledgement] = "Incoming acknowledgement"
 		};
 	}
@@ -250,6 +260,8 @@ namespace Resgrid.Model.DepartmentTasks
 		public int? ShiftId { get; set; }
 		public int GroupId { get; set; }
 		public int? DailyStartMinute { get; set; }
+		/// <summary>Crew anchors: the SM3 crew label.</summary>
+		public string Crew { get; set; }
 		public bool IsActive { get; set; } = true;
 		/// <summary>The stored revision when editing (0 creates).</summary>
 		public int Revision { get; set; }
@@ -264,6 +276,7 @@ namespace Resgrid.Model.DepartmentTasks
 		public int GroupId { get; set; }
 		public string GroupName { get; set; }
 		public int? DailyStartMinute { get; set; }
+		public string Crew { get; set; }
 		public string TimeZoneId { get; set; }
 		public bool IsActive { get; set; }
 		public DateTime OpensFromUtc { get; set; }
@@ -482,6 +495,19 @@ namespace Resgrid.Model.DepartmentTasks
 			var endUtc = ToUtc(end, zone);
 			if (endUtc <= startUtc) endUtc = startUtc.AddHours(1); // a one-hour shift that DST swallowed still has a window
 			return new ShiftLogWindow { LocalDay = shiftDay.Date, StartUtc = startUtc, EndUtc = endUtc, ShiftDayId = shiftDayId };
+		}
+
+		/// <summary>
+		/// A shift day's window under the SM1 time model: the day's stored instants when it has them (a started day keeps the window it ran with
+		/// after a time edit), else the shift's start minute and duration in <paramref name="zone"/> (<see cref="Roster.ShiftTimes.UtcWindowIn"/>; a
+		/// shift saved before SM1 reads its text times as before, and a day longer than 24 hours keeps its length).
+		/// </summary>
+		public static ShiftLogWindow ShiftDayWindow(ShiftDay day, Shift shift, DateTimeZone zone)
+		{
+			if (day == null) throw new ArgumentNullException(nameof(day));
+			var (startUtc, endUtc) = Roster.ShiftTimes.UtcWindowIn(day, shift, local => ToUtc(local, zone));
+			if (endUtc <= startUtc) endUtc = startUtc.AddHours(1); // a one-hour shift that DST swallowed still has a window
+			return new ShiftLogWindow { LocalDay = day.Day.Date, StartUtc = startUtc, EndUtc = endUtc, ShiftDayId = day.ShiftDayId > 0 ? day.ShiftDayId : null };
 		}
 
 		/// <summary>

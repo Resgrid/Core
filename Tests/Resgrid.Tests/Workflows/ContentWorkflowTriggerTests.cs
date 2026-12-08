@@ -52,7 +52,11 @@ namespace Resgrid.Tests.Workflows
 			// Shifts SM4 (free tier): F3 coverage_event 340-341, F5 availability_event 342, F6 labor_rule_event 343-344.
 			.Concat(Enumerable.Range(340, 5))
 			// Shifts SM5 (free tier): F8 vacancy_event 345-350.
-			.Concat(Enumerable.Range(345, 6)).ToArray();
+			.Concat(Enumerable.Range(345, 6))
+			// Shifts SM0-SM1 (free tier): F1 shift_event 351-356.
+			.Concat(Enumerable.Range(351, 6))
+			// Workforce Pro SM7 time and pay (continued): F10 timecard_event AccrualPosted 357 (351-356 are the SM1 shift_event block).
+			.Concat(Enumerable.Range(357, 1)).ToArray();
 
 		private static IEnumerable<WorkflowTriggerEventType> Triggers() => ContentWorkflowTriggers.Triggers.OrderBy(t => (int)t);
 

@@ -1,0 +1,2833 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Schedule.Loading" xml:space="preserve">
+    <value>جارٍ تحميل الجدول…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.LoadError" xml:space="preserve">
+    <value>تعذّر تحميل الجدول.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Retry" xml:space="preserve">
+    <value>أعد المحاولة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.ZoneNote" xml:space="preserve">
+    <value>الأوقات بتوقيت المنطقة الزمنية للقسم ({0}، {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.FillFilled" xml:space="preserve">
+    <value>مكتمل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.FillShort" xml:space="preserve">
+    <value>ينقص {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.FillOpen" xml:space="preserve">
+    <value>{0} شاغرة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.FillNone" xml:space="preserve">
+    <value>بلا حد أدنى</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Mine" xml:space="preserve">
+    <value>أنت</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.State1" xml:space="preserve">
+    <value>في الخدمة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.State2" xml:space="preserve">
+    <value>بانتظار الموافقة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.State3" xml:space="preserve">
+    <value>مرفوض</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.State4" xml:space="preserve">
+    <value>في قائمة الانتظار</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.State5" xml:space="preserve">
+    <value>إجازة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.KindStatic" xml:space="preserve">
+    <value>مناوبة ثابتة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.AllDay" xml:space="preserve">
+    <value>طوال اليوم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Needed" xml:space="preserve">
+    <value>مطلوب {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Waitlisted" xml:space="preserve">
+    <value>{0} بالانتظار</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Close" xml:space="preserve">
+    <value>إغلاق</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Cancel" xml:space="preserve">
+    <value>إلغاء</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Open" xml:space="preserve">
+    <value>فتح</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Updated" xml:space="preserve">
+    <value>تغيّر الجدول وتم تحديثه.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Today" xml:space="preserve">
+    <value>اليوم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.PartError" xml:space="preserve">
+    <value>تعذّر تحميل جزء: {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.ErrorGeneric" xml:space="preserve">
+    <value>لم تنجح العملية ({0}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.not_found" xml:space="preserve">
+    <value>يوم المناوبة هذا لم يعد موجودًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.not_allowed" xml:space="preserve">
+    <value>غير مسموح لك بذلك.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.already_signed_up" xml:space="preserve">
+    <value>أنت مسجّل بالفعل في هذا اليوم.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.already_on_roster" xml:space="preserve">
+    <value>أنت مدرج بالفعل في هذا اليوم.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.invalid_group" xml:space="preserve">
+    <value>اختر مجموعة لهذا اليوم.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.day_in_past" xml:space="preserve">
+    <value>بدأ هذا اليوم بالفعل.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.not_on_shift" xml:space="preserve">
+    <value>أنت غير مدرج في هذا اليوم.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.not_pending" xml:space="preserve">
+    <value>لم يعد هذا بانتظار قرار.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.not_eligible" xml:space="preserve">
+    <value>لا تستوفي متطلبات هذا اليوم.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.group_full" xml:space="preserve">
+    <value>هذه المجموعة ممتلئة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.role_required" xml:space="preserve">
+    <value>يتطلب هذا اليوم دورًا لا تملكه.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.invalid_request" xml:space="preserve">
+    <value>ألغِ التبادل في هذا اليوم أولًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.labor_rule_blocked" xml:space="preserve">
+    <value>تمنع ذلك قاعدة عمل.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.requires_reason" xml:space="preserve">
+    <value>تطلب قاعدة عمل ذكر سبب.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.already_waitlisted" xml:space="preserve">
+    <value>أنت في قائمة الانتظار بالفعل.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.seat_available" xml:space="preserve">
+    <value>يوجد مكان شاغر: سجّل بدلًا من ذلك.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.not_on_waitlist" xml:space="preserve">
+    <value>لست في قائمة الانتظار هذه.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.network" xml:space="preserve">
+    <value>تعذّر الوصول إلى الخادم.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.DoneSignup" xml:space="preserve">
+    <value>تم تسجيلك.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.DoneSignupPending" xml:space="preserve">
+    <value>تسجيلك بانتظار الموافقة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.DoneWithdraw" xml:space="preserve">
+    <value>انسحبت من اليوم.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.DoneWaitlistJoin" xml:space="preserve">
+    <value>أنت الآن في قائمة الانتظار.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.DoneWaitlistLeave" xml:space="preserve">
+    <value>غادرت قائمة الانتظار.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.LaborTitle" xml:space="preserve">
+    <value>فحص قواعد العمل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.LaborIntro" xml:space="preserve">
+    <value>يحسب Resgrid ويؤكد قسمك. اقرأ هذه النتائج قبل المتابعة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.LaborBlocked" xml:space="preserve">
+    <value>تمنع ذلك قاعدة. اسأل مشرفًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.LaborBlockedOverride" xml:space="preserve">
+    <value>تمنع ذلك قاعدة. يمكنك تجاوزها مع ذكر سبب.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.LaborReason" xml:space="preserve">
+    <value>السبب</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.LaborReasonHelp" xml:space="preserve">
+    <value>تطلب القاعدة سببًا؛ ويُسجَّل مع طلبك.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.LaborVersion" xml:space="preserve">
+    <value>إصدار مجموعة القواعد {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Today" xml:space="preserve">
+    <value>اليوم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Previous" xml:space="preserve">
+    <value>السابق</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Next" xml:space="preserve">
+    <value>التالي</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Month" xml:space="preserve">
+    <value>شهر</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Week" xml:space="preserve">
+    <value>أسبوع</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Day" xml:space="preserve">
+    <value>يوم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Agenda" xml:space="preserve">
+    <value>قائمة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Date" xml:space="preserve">
+    <value>التاريخ</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Time" xml:space="preserve">
+    <value>الوقت</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Event" xml:space="preserve">
+    <value>المناوبة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.NoEvents" xml:space="preserve">
+    <value>لا توجد أيام مناوبة في هذه الفترة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.ShowMore" xml:space="preserve">
+    <value>+{0} أخرى</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.FilterShift" xml:space="preserve">
+    <value>المناوبة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.AllShifts" xml:space="preserve">
+    <value>كل المناوبات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.FilterGroup" xml:space="preserve">
+    <value>المجموعة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.AllGroups" xml:space="preserve">
+    <value>كل المجموعات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.MineOnly" xml:space="preserve">
+    <value>مناوباتي فقط</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Subscribe" xml:space="preserve">
+    <value>الاشتراك في مناوباتي</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Filters" xml:space="preserve">
+    <value>عوامل تصفية التقويم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Views" xml:space="preserve">
+    <value>طرق عرض التقويم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Navigation" xml:space="preserve">
+    <value>التنقل في التقويم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Showing" xml:space="preserve">
+    <value>عرض {0} – {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Coverage.Label" xml:space="preserve">
+    <value>التغطية حسب اليوم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Coverage.CellFilled" xml:space="preserve">
+    <value>{0} مكتملة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Coverage.CellShort" xml:space="preserve">
+    <value>{0} ناقصة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Coverage.CellOpen" xml:space="preserve">
+    <value>{0} شاغرة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Coverage.CellNeeded" xml:space="preserve">
+    <value>مطلوب {0} أشخاص</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Coverage.CellNone" xml:space="preserve">
+    <value>لا مناوبات متابَعة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Coverage.CellAlerts" xml:space="preserve">
+    <value>تنبيه تغطية: ينقص {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Coverage.CellMine" xml:space="preserve">
+    <value>{0} لك</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Coverage.Summary" xml:space="preserve">
+    <value>{0} مكتملة · {1} ناقصة · {2} شاغرة · مطلوب {3} أشخاص</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Coverage.LegendFilled" xml:space="preserve">
+    <value>مكتمل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Coverage.LegendShort" xml:space="preserve">
+    <value>ناقص</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Coverage.LegendOpen" xml:space="preserve">
+    <value>شاغر</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Coverage.LegendNone" xml:space="preserve">
+    <value>غير متابَع</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.From" xml:space="preserve">
+    <value>من</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.To" xml:space="preserve">
+    <value>إلى</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.Group" xml:space="preserve">
+    <value>المجموعة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.AllGroups" xml:space="preserve">
+    <value>كل المجموعات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.Role" xml:space="preserve">
+    <value>الدور</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.AllRoles" xml:space="preserve">
+    <value>كل الأدوار</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.EligibleOnly" xml:space="preserve">
+    <value>فقط حيث أستوفي الشروط</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.ShowMine" xml:space="preserve">
+    <value>إظهار أيامي</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.Filters" xml:space="preserve">
+    <value>عوامل تصفية التسجيل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.Empty" xml:space="preserve">
+    <value>لا توجد أيام مناوبة مفتوحة مطابقة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.SignUp" xml:space="preserve">
+    <value>التسجيل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.Withdraw" xml:space="preserve">
+    <value>الانسحاب</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.JoinWaitlist" xml:space="preserve">
+    <value>الانضمام إلى قائمة الانتظار</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.LeaveWaitlist" xml:space="preserve">
+    <value>مغادرة قائمة الانتظار</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.Eligible" xml:space="preserve">
+    <value>لديك {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.NeedsRole" xml:space="preserve">
+    <value>يتطلب {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.GroupFull" xml:space="preserve">
+    <value>ممتلئة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.NoNeeds" xml:space="preserve">
+    <value>مفتوح للجميع</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.WithdrawTitle" xml:space="preserve">
+    <value>الانسحاب من هذا اليوم؟</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.WithdrawText" xml:space="preserve">
+    <value>{0}، {1}. سيصبح مكانك متاحًا لشخص آخر.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.LeaveWaitlistTitle" xml:space="preserve">
+    <value>مغادرة قائمة الانتظار؟</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.Started" xml:space="preserve">
+    <value>بدأ هذا اليوم؛ تتم التغييرات عبر مشرف.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.ApprovalRequired" xml:space="preserve">
+    <value>يتطلب موافقة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.RangeTooLong" xml:space="preserve">
+    <value>اختر 62 يومًا كحد أقصى.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.Upcoming" xml:space="preserve">
+    <value>القادم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.Empty" xml:space="preserve">
+    <value>لا شيء مجدول خلال الأيام الـ{0} القادمة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.Hours" xml:space="preserve">
+    <value>{0} ساعة مناوبة خلال الأيام الـ{1} القادمة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.Notifications" xml:space="preserve">
+    <value>إشعارات مناوباتي</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.Subscribe" xml:space="preserve">
+    <value>الاشتراك في مناوباتي</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.RequestTimeOff" xml:space="preserve">
+    <value>طلب إجازة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.FindShifts" xml:space="preserve">
+    <value>البحث عن مناوبات مفتوحة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.Window" xml:space="preserve">
+    <value>عرض القادم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.WindowDays" xml:space="preserve">
+    <value>{0} يومًا</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.KindShift" xml:space="preserve">
+    <value>مناوبة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.KindStatic" xml:space="preserve">
+    <value>مناوبة ثابتة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.KindTimeOff" xml:space="preserve">
+    <value>إجازة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.KindTrade" xml:space="preserve">
+    <value>تبادل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.KindOffer" xml:space="preserve">
+    <value>عرض استدعاء</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.TradeAsked" xml:space="preserve">
+    <value>طلب منك {0} تولي هذا اليوم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.TradeMine" xml:space="preserve">
+    <value>عرضت هذا اليوم للتبادل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.TradeOpen" xml:space="preserve">
+    <value>مفتوح</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.TradePending" xml:space="preserve">
+    <value>بانتظار الموافقة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.TradeDone" xml:space="preserve">
+    <value>تم التبادل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.OfferExpires" xml:space="preserve">
+    <value>الرد قبل {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.Approved" xml:space="preserve">
+    <value>تمت الموافقة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.Partial" xml:space="preserve">
+    <value>جزء من اليوم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.Actions" xml:space="preserve">
+    <value>إجراءات الجدول</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.All" xml:space="preserve">
+    <value>الكل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Signups" xml:space="preserve">
+    <value>التسجيلات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Trades" xml:space="preserve">
+    <value>التبادلات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.TimeOff" xml:space="preserve">
+    <value>الإجازات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Filter" xml:space="preserve">
+    <value>عرض</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Empty" xml:space="preserve">
+    <value>لا شيء بانتظارك.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Type" xml:space="preserve">
+    <value>النوع</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Member" xml:space="preserve">
+    <value>العضو</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.What" xml:space="preserve">
+    <value>المناوبة أو النوع</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.When" xml:space="preserve">
+    <value>متى</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Waiting" xml:space="preserve">
+    <value>بالانتظار منذ</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Actions" xml:space="preserve">
+    <value>الإجراءات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Approve" xml:space="preserve">
+    <value>موافقة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Deny" xml:space="preserve">
+    <value>رفض</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Note" xml:space="preserve">
+    <value>ملاحظة (اختيارية)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.ApproveTitle" xml:space="preserve">
+    <value>موافقة: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.DenyTitle" xml:space="preserve">
+    <value>رفض: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.NoFindings" xml:space="preserve">
+    <value>لا نتائج لقواعد العمل.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Approved" xml:space="preserve">
+    <value>تمت الموافقة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Denied" xml:space="preserve">
+    <value>تم الرفض.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.TradeTo" xml:space="preserve">
+    <value>{0} إلى {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Applicants" xml:space="preserve">
+    <value>{0} متقدمين</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Refused" xml:space="preserve">
+    <value>لم يُتخذ قرار: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Count" xml:space="preserve">
+    <value>{0} بالانتظار</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Title" xml:space="preserve">
+    <value>التقويم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Subtitle" xml:space="preserve">
+    <value>كل يوم مناوبة حسب الشهر أو الأسبوع أو اليوم أو القائمة، مع ما زال شاغرًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.Title" xml:space="preserve">
+    <value>التسجيلات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.Subtitle" xml:space="preserve">
+    <value>أيام المناوبة المفتوحة وما تحتاجه كل مجموعة. سجّل أو انسحب أو انضم إلى قائمة انتظار.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.Title" xml:space="preserve">
+    <value>جدولي</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.Subtitle" xml:space="preserve">
+    <value>مناوباتك القادمة والتبادلات والإجازات وعروض الاستدعاء.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Title" xml:space="preserve">
+    <value>الموافقات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Subtitle" xml:space="preserve">
+    <value>تسجيلات وتبادلات وإجازات بانتظار قرارك.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Title" xml:space="preserve">
+    <value>لوحة الجدول</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Loading" xml:space="preserve">
+    <value>جارٍ تحميل الجدول…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.LoadFailed" xml:space="preserve">
+    <value>تعذّرت قراءة الجدول. لا يُعرض شيء بدلاً من جدول فارغ.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Retry" xml:space="preserve">
+    <value>إعادة المحاولة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Previous" xml:space="preserve">
+    <value>السابق</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Next" xml:space="preserve">
+    <value>التالي</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Today" xml:space="preserve">
+    <value>اليوم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Date" xml:space="preserve">
+    <value>التاريخ</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.View" xml:space="preserve">
+    <value>العرض</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ViewDay" xml:space="preserve">
+    <value>يوم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ViewWeek" xml:space="preserve">
+    <value>أسبوع</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.View2Weeks" xml:space="preserve">
+    <value>أسبوعان</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.View4Weeks" xml:space="preserve">
+    <value>4 أسابيع</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Shift" xml:space="preserve">
+    <value>الوردية</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AllShifts" xml:space="preserve">
+    <value>كل الورديات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Group" xml:space="preserve">
+    <value>المجموعة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AllGroups" xml:space="preserve">
+    <value>كل المجموعات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Print" xml:space="preserve">
+    <value>طباعة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.TableView" xml:space="preserve">
+    <value>عرض جدولي</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.BoardView" xml:space="preserve">
+    <value>عرض اللوحة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Undo" xml:space="preserve">
+    <value>تراجع</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Toolbar" xml:space="preserve">
+    <value>أدوات اللوحة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.StatFilled" xml:space="preserve">
+    <value>المشغول / المطلوب</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.StatOpen" xml:space="preserve">
+    <value>أماكن شاغرة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.StatOff" xml:space="preserve">
+    <value>خارج الخدمة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.StatWarnings" xml:space="preserve">
+    <value>تحذيرات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.StatPending" xml:space="preserve">
+    <value>قيد الانتظار</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ClearFilter" xml:space="preserve">
+    <value>عرض الجميع</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Pool" xml:space="preserve">
+    <value>الأعضاء المتاحون</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.PoolSearch" xml:space="preserve">
+    <value>بحث عن الأعضاء</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.PoolRole" xml:space="preserve">
+    <value>الدور</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AllRoles" xml:space="preserve">
+    <value>كل الأدوار</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.PoolOnlyAvailable" xml:space="preserve">
+    <value>الأعضاء غير المسجّلين في هذا اليوم فقط</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.PoolEmpty" xml:space="preserve">
+    <value>لا يوجد أعضاء مطابقون.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.PoolMore" xml:space="preserve">
+    <value>عرض {0} إضافي</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.PoolHint" xml:space="preserve">
+    <value>اضغط Enter على عضو لالتقاطه، ثم استخدم مفاتيح الأسهم وEnter لوضعه.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.NoDays" xml:space="preserve">
+    <value>لا توجد أيام ورديات في هذا النطاق.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.NoGroup" xml:space="preserve">
+    <value>بلا مجموعة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.DropHere" xml:space="preserve">
+    <value>أفلت هنا</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AddHere" xml:space="preserve">
+    <value>ضع هنا</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Needs" xml:space="preserve">
+    <value>المطلوب بعد</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.NeedLine" xml:space="preserve">
+    <value>{0}: {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Filled" xml:space="preserve">
+    <value>مكتمل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Seats" xml:space="preserve">
+    <value>المقاعد</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.SeatOpen" xml:space="preserve">
+    <value>مقعد شاغر</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.SeatShort" xml:space="preserve">
+    <value>ناقص {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Acting" xml:space="preserve">
+    <value>بالإنابة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.CertWarning" xml:space="preserve">
+    <value>الشهادة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Conflict" xml:space="preserve">
+    <value>تعارض</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Partial" xml:space="preserve">
+    <value>جزئي</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Holdover" xml:space="preserve">
+    <value>تمديد</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.EarlyRelief" xml:space="preserve">
+    <value>استلام مبكر</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Pending" xml:space="preserve">
+    <value>قيد الانتظار</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Trade" xml:space="preserve">
+    <value>تبادل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Off" xml:space="preserve">
+    <value>خارج الخدمة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Hidden" xml:space="preserve">
+    <value>مخفي</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Blocked" xml:space="preserve">
+    <value>غير مؤهل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Remove" xml:space="preserve">
+    <value>إزالة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Pick" xml:space="preserve">
+    <value>التقاط {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Past" xml:space="preserve">
+    <value>انتهى</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Running" xml:space="preserve">
+    <value>جارٍ</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.LeaveUnavailable" xml:space="preserve">
+    <value>تعذّرت قراءة الإجازات: قد يظهر من هم في إجازة على أنهم في الخدمة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.OpenDay" xml:space="preserve">
+    <value>فتح اليوم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.GridLabel" xml:space="preserve">
+    <value>شبكة لوحة الجدول. الأسهم للتنقل، وEnter لالتقاط عضو أو وضعه، وEscape للإلغاء، وDelete للإزالة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ScopeTitle" xml:space="preserve">
+    <value>تطبيق هذا التغيير على</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ScopeDayOnly" xml:space="preserve">
+    <value>هذا اليوم فقط</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ScopeDayOnlyHint" xml:space="preserve">
+    <value>يتغير يوم الوردية هذا فقط.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ScopeFromThisDayOn" xml:space="preserve">
+    <value>من هذا اليوم فصاعداً</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ScopeFromThisDayOnHint" xml:space="preserve">
+    <value>يتغير التشكيل الدائم من هذا اليوم فصاعداً.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ScopeSeatOnly" xml:space="preserve">
+    <value>يُحدَّد المقعد لهذا اليوم فقط.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ChangeAssign" xml:space="preserve">
+    <value>إضافة {0} إلى {1} في {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ChangeMove" xml:space="preserve">
+    <value>نقل {0} إلى {1} في {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ChangeRemove" xml:space="preserve">
+    <value>إزالة {0} من {1} في {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ChangeSeat" xml:space="preserve">
+    <value>إجلاس {0} في {1} في {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Apply" xml:space="preserve">
+    <value>تطبيق</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Cancel" xml:space="preserve">
+    <value>إلغاء</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Close" xml:space="preserve">
+    <value>إغلاق</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ReasonTitle" xml:space="preserve">
+    <value>السبب مطلوب</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ReasonLabel" xml:space="preserve">
+    <value>سبب المتابعة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ReasonHint" xml:space="preserve">
+    <value>تتطلب قواعد العمل سبباً قبل هذا التغيير. يُسجَّل مع التجاوز.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Findings" xml:space="preserve">
+    <value>نتائج قواعد العمل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Saving" xml:space="preserve">
+    <value>جارٍ الحفظ…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AnnounceEmpty" xml:space="preserve">
+    <value>لا شيء هنا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AnnounceMember" xml:space="preserve">
+    <value>{0}، {1}، {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AnnounceSeat" xml:space="preserve">
+    <value>المقعد {0}، {1}، {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AnnounceCell" xml:space="preserve">
+    <value>{0}، {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AnnounceDropTarget" xml:space="preserve">
+    <value>الوضع في {0} {1} {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AnnouncePicked" xml:space="preserve">
+    <value>تم التقاط {0}. استخدم مفاتيح الأسهم لاختيار المكان، وEnter للوضع، وEscape للإلغاء.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AnnounceCancelled" xml:space="preserve">
+    <value>أُلغي.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AnnounceNoChange" xml:space="preserve">
+    <value>{0} موجود هناك بالفعل.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AnnounceChooseScope" xml:space="preserve">
+    <value>اختر ما إذا كان التغيير على {0} لهذا اليوم فقط أم من هذا اليوم فصاعداً.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AnnounceSaved" xml:space="preserve">
+    <value>تم حفظ التغيير لـ {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AnnounceUndone" xml:space="preserve">
+    <value>تم التراجع عن التغيير لـ {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AnnounceReason" xml:space="preserve">
+    <value>السبب مطلوب.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AnnounceFailed" xml:space="preserve">
+    <value>لم يتم التغيير لـ {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.DayIsPast" xml:space="preserve">
+    <value>انتهى هذا اليوم ولا يمكن تغييره.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.NotAllowed" xml:space="preserve">
+    <value>أنت لا تشرف على هذه المجموعة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AlreadyOnDay" xml:space="preserve">
+    <value>هذا العضو موجود بالفعل في هذا اليوم.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.not_found" xml:space="preserve">
+    <value>لم يُعثر على يوم الوردية هذا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.not_allowed" xml:space="preserve">
+    <value>أنت لا تشرف على هذه المجموعة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.day_in_past" xml:space="preserve">
+    <value>انتهى هذا اليوم ولا يمكن تغييره.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.already_on_roster" xml:space="preserve">
+    <value>هذا العضو موجود بالفعل في هذا اليوم.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.not_on_shift" xml:space="preserve">
+    <value>هذا العضو ليس في هذا اليوم.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.invalid_group" xml:space="preserve">
+    <value>هذه المجموعة ليست جزءاً من الوردية.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.labor_rule_blocked" xml:space="preserve">
+    <value>قاعدة عمل تمنع هذا التغيير.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.requires_reason" xml:space="preserve">
+    <value>السبب مطلوب.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.scope_not_available" xml:space="preserve">
+    <value>"من هذا اليوم فصاعداً" غير متاح بعد. استخدم "هذا اليوم فقط".</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.move_not_available" xml:space="preserve">
+    <value>لا يمكن نقل عضو من التشكيل الدائم هنا بعد. أزله ثم أضفه إلى المجموعة الأخرى.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.invalid_scope" xml:space="preserve">
+    <value>اختر هذا اليوم فقط أو من هذا اليوم فصاعداً.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.invalid_request" xml:space="preserve">
+    <value>تعذّر إجراء التغيير.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.network" xml:space="preserve">
+    <value>تعذّر الوصول إلى الخادم. حاول مرة أخرى.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ErrorGeneric" xml:space="preserve">
+    <value>تعذّر إجراء التغيير ({0}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Dismiss" xml:space="preserve">
+    <value>تجاهل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.TableCaption" xml:space="preserve">
+    <value>الجدول حسب اليوم والوردية والمجموعة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ColDate" xml:space="preserve">
+    <value>التاريخ</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ColShift" xml:space="preserve">
+    <value>الوردية</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ColGroup" xml:space="preserve">
+    <value>المجموعة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ColMember" xml:space="preserve">
+    <value>العضو</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ColStatus" xml:space="preserve">
+    <value>الحالة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ColNeeds" xml:space="preserve">
+    <value>المطلوب بعد</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.StatusOnDuty" xml:space="preserve">
+    <value>في الخدمة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Live" xml:space="preserve">
+    <value>تغيّر الجدول؛ تم التحديث.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.Title" xml:space="preserve">
+    <value>يوم الوردية</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.Loading" xml:space="preserve">
+    <value>جارٍ تحميل اليوم…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.NotFound" xml:space="preserve">
+    <value>لم يُعثر على يوم الوردية هذا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.Back" xml:space="preserve">
+    <value>العودة إلى اللوحة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.Timeline" xml:space="preserve">
+    <value>الجدول الزمني</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.TimelineLabel" xml:space="preserve">
+    <value>من في الخدمة على مدار اليوم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.Window" xml:space="preserve">
+    <value>من {0} إلى {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.Members" xml:space="preserve">
+    <value>في الجدول</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.NeedsRemaining" xml:space="preserve">
+    <value>المطلوب المتبقي</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.AllFilled" xml:space="preserve">
+    <value>جميع الاحتياجات مغطاة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.SeatsOpen" xml:space="preserve">
+    <value>{0} مقعد مطلوب شاغر.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.OpenSlots" xml:space="preserve">
+    <value>لا يزال مطلوباً {0} أشخاص.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.AddMember" xml:space="preserve">
+    <value>إضافة عضو</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.AddTo" xml:space="preserve">
+    <value>إضافة إلى</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.Add" xml:space="preserve">
+    <value>إضافة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.ChooseMember" xml:space="preserve">
+    <value>اختر عضواً</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.Remove" xml:space="preserve">
+    <value>إزالة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.NoMembers" xml:space="preserve">
+    <value>لا أحد في هذه المجموعة بعد.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.Warnings" xml:space="preserve">
+    <value>تحذيرات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.ConflictLine" xml:space="preserve">
+    <value>{0}: من {1} إلى {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.CertLine" xml:space="preserve">
+    <value>{0}: {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.ZoneNote" xml:space="preserve">
+    <value>الأوقات بالمنطقة الزمنية للإدارة ({0}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.TitleNew" xml:space="preserve">
+    <value>وردية جديدة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.TitleEdit" xml:space="preserve">
+    <value>تعديل الوردية</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Basics" xml:space="preserve">
+    <value>الأساسيات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Name" xml:space="preserve">
+    <value>الاسم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Code" xml:space="preserve">
+    <value>الرمز</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.CodeHint" xml:space="preserve">
+    <value>تسمية قصيرة تظهر في التقويمات واللوحات.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Color" xml:space="preserve">
+    <value>اللون</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.ContrastOk" xml:space="preserve">
+    <value>النص على هذا اللون مقروء.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.ContrastLow" xml:space="preserve">
+    <value>النص على هذا اللون يصعب قراءته؛ اختر لوناً أغمق أو أفتح.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Times" xml:space="preserve">
+    <value>الأوقات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Start" xml:space="preserve">
+    <value>يبدأ في</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.LengthHours" xml:space="preserve">
+    <value>المدة (ساعات)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.LengthMinutes" xml:space="preserve">
+    <value>و دقائق</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.WindowPreview" xml:space="preserve">
+    <value>تمتد من {0} إلى {1}{2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.NextDay" xml:space="preserve">
+    <value> في اليوم التالي</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.LaterDay" xml:space="preserve">
+    <value> بعد {0} أيام</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.DstNote" xml:space="preserve">
+    <value>الساعات هي وقت منقضٍ: عند تغيير الساعة قد يطول اليوم أو يقصر بساعة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Type" xml:space="preserve">
+    <value>النوع</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Assigned" xml:space="preserve">
+    <value>مُعيَّنة (التشكيل الدائم)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Signup" xml:space="preserve">
+    <value>تسجيل ذاتي</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.SignupOnly" xml:space="preserve">
+    <value>يمكنك إنشاء ورديات التسجيل الذاتي فقط.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.RequireApproval" xml:space="preserve">
+    <value>التسجيلات تحتاج إلى موافقة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Groups" xml:space="preserve">
+    <value>المجموعات والأدوار المطلوبة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.AddGroup" xml:space="preserve">
+    <value>إضافة مجموعة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.ChooseGroup" xml:space="preserve">
+    <value>اختر مجموعة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.RemoveGroup" xml:space="preserve">
+    <value>إزالة المجموعة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Role" xml:space="preserve">
+    <value>الدور</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.ChooseRole" xml:space="preserve">
+    <value>اختر دوراً</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Required" xml:space="preserve">
+    <value>المطلوب</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.AddRole" xml:space="preserve">
+    <value>إضافة احتياج دور</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.RemoveRole" xml:space="preserve">
+    <value>إزالة احتياج الدور</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.NoGroups" xml:space="preserve">
+    <value>لا توجد مجموعات بعد.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Roster" xml:space="preserve">
+    <value>التشكيل الدائم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.RosterHint" xml:space="preserve">
+    <value>الأعضاء في كل يوم من أيام الوردية، حسب المجموعة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.AddMember" xml:space="preserve">
+    <value>إضافة عضو</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.ChooseMember" xml:space="preserve">
+    <value>اختر عضواً</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.RemoveMember" xml:space="preserve">
+    <value>إزالة العضو</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.NoMembers" xml:space="preserve">
+    <value>لا أحد في التشكيل الدائم بعد.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Seats" xml:space="preserve">
+    <value>المقاعد</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.SeatsHint" xml:space="preserve">
+    <value>المواقع المطلوب شغلها كل يوم (تحتاج إلى التناوب).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.AddSeat" xml:space="preserve">
+    <value>إضافة مقعد</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.SeatName" xml:space="preserve">
+    <value>اسم المقعد</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.SeatGroup" xml:space="preserve">
+    <value>المجموعة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.SeatAnyGroup" xml:space="preserve">
+    <value>الوردية كاملة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.SeatRole" xml:space="preserve">
+    <value>يتطلب الدور</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.SeatAnyRole" xml:space="preserve">
+    <value>أي عضو</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.SeatUnit" xml:space="preserve">
+    <value>الوحدة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.SeatNoUnit" xml:space="preserve">
+    <value>بلا وحدة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.SeatMinimum" xml:space="preserve">
+    <value>الحد الأدنى</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.SeatRequired" xml:space="preserve">
+    <value>مقعد مطلوب</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.RemoveSeat" xml:space="preserve">
+    <value>إزالة المقعد</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Days" xml:space="preserve">
+    <value>الأيام</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.DaysHint" xml:space="preserve">
+    <value>حدّد التواريخ التي تعمل فيها الوردية. الأيام التي بدأت مقفلة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.DaysSelected" xml:space="preserve">
+    <value>تم تحديد {0} أيام</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.PrevMonth" xml:space="preserve">
+    <value>الشهر السابق</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.NextMonth" xml:space="preserve">
+    <value>الشهر التالي</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Locked" xml:space="preserve">
+    <value>مقفل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.RemoveDaysTitle" xml:space="preserve">
+    <value>إزالة الأيام</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.RemoveDaysMessage" xml:space="preserve">
+    <value>إزالة هذه الأيام ({0}) من الوردية؟ سيتم إلغاء التسجيلات فيها.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.RemoveDaysConfirm" xml:space="preserve">
+    <value>إزالة هذه الأيام ({0})</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.RemoveAllTitle" xml:space="preserve">
+    <value>لا توجد أيام قادمة متبقية</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.RemoveAllMessage" xml:space="preserve">
+    <value>هذا يترك الوردية بلا أيام قادمة. هل تريد إزالتها على أي حال؟</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.RemoveAllConfirm" xml:space="preserve">
+    <value>إزالة الكل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Save" xml:space="preserve">
+    <value>حفظ الوردية</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Saving" xml:space="preserve">
+    <value>جارٍ الحفظ…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Saved" xml:space="preserve">
+    <value>تم حفظ الوردية.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.SavedWithDays" xml:space="preserve">
+    <value>تم حفظ الوردية: أُضيف {0} يوماً، وأُزيل {1}، وبقي {2}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.BackToShifts" xml:space="preserve">
+    <value>العودة إلى الورديات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.OpenDetails" xml:space="preserve">
+    <value>المرسلون وتفاصيل أخرى</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Cancel" xml:space="preserve">
+    <value>إلغاء</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.NameRequired" xml:space="preserve">
+    <value>أدخل اسماً.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.not_found" xml:space="preserve">
+    <value>لم يُعثر على الوردية.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.not_allowed" xml:space="preserve">
+    <value>لا يمكنك تغيير هذه الوردية.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.name_required" xml:space="preserve">
+    <value>أدخل اسماً.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.start_time_invalid" xml:space="preserve">
+    <value>وقت البدء غير صالح.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.end_time_invalid" xml:space="preserve">
+    <value>وقت الانتهاء غير صالح.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.duration_out_of_range" xml:space="preserve">
+    <value>يجب أن تتراوح المدة بين دقيقة واحدة و336 ساعة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.signup_only" xml:space="preserve">
+    <value>يمكنك إنشاء ورديات التسجيل الذاتي فقط.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.groups_outside_scope" xml:space="preserve">
+    <value>اختر مجموعة واحدة على الأقل، وجميعها مجموعات تشرف عليها.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.invalid_group" xml:space="preserve">
+    <value>إحدى المجموعات غير صالحة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.invalid_role" xml:space="preserve">
+    <value>أحد الأدوار غير صالح.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.invalid_user" xml:space="preserve">
+    <value>أحد الأعضاء غير صالح.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.invalid_date" xml:space="preserve">
+    <value>أحد التواريخ غير صالح.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.too_many_days" xml:space="preserve">
+    <value>عدد الأيام كبير جداً في حفظ واحد (400 كحد أقصى).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.no_days" xml:space="preserve">
+    <value>حدّد يوماً واحداً على الأقل.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.invalid_request" xml:space="preserve">
+    <value>تعذّر حفظ الوردية.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.network" xml:space="preserve">
+    <value>تعذّر الوصول إلى الخادم. حاول مرة أخرى.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.ErrorGeneric" xml:space="preserve">
+    <value>تعذّر حفظ الوردية ({0}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.SeatError" xml:space="preserve">
+    <value>تعذّر حفظ مقعد ({0}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Crews.Title" xml:space="preserve">
+    <value>أطقم الورديات الثابتة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Crews.Loading" xml:space="preserve">
+    <value>جارٍ تحميل الأطقم…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Crews.LoadFailed" xml:space="preserve">
+    <value>تعذّرت قراءة الأطقم.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Crews.NotCounted" xml:space="preserve">
+    <value>لا تُحتسب أطقم الورديات الثابتة (الوحدات) كأفراد في الخدمة في هذه الإدارة (إعدادات الجدول).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Crews.Empty" xml:space="preserve">
+    <value>لا توجد أيام ورديات ثابتة هذا الأسبوع.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Crews.Week" xml:space="preserve">
+    <value>أسبوع {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Crews.Unit" xml:space="preserve">
+    <value>الوحدة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Crews.NoUnit" xml:space="preserve">
+    <value>بلا وحدة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Crews.NoCrew" xml:space="preserve">
+    <value>بلا طاقم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Crews.Edit" xml:space="preserve">
+    <value>تعديل الوردية الثابتة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Crews.ViewDay" xml:space="preserve">
+    <value>عرض اليوم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Crews.Off" xml:space="preserve">
+    <value>خارج الخدمة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Crews.ReadOnly" xml:space="preserve">
+    <value>تأتي الأطقم من الورديات الثابتة وتُغيَّر في الوردية الثابتة نفسها.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.TabsLabel" xml:space="preserve">
+    <value>مساحة عمل الورديات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Board" xml:space="preserve">
+    <value>اللوحة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Calendar" xml:space="preserve">
+    <value>التقويم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Signups" xml:space="preserve">
+    <value>التسجيلات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.MySchedule" xml:space="preserve">
+    <value>جدولي</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.YourShifts" xml:space="preserve">
+    <value>ورديّاتك</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Approvals" xml:space="preserve">
+    <value>الموافقات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.OnDuty" xml:space="preserve">
+    <value>في الخدمة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Shifts" xml:space="preserve">
+    <value>الورديات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Crews" xml:space="preserve">
+    <value>الورديات الثابتة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Templates" xml:space="preserve">
+    <value>القوالب</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Staffing" xml:space="preserve">
+    <value>التوظيف</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.TimeOff" xml:space="preserve">
+    <value>الإجازات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Trades" xml:space="preserve">
+    <value>التبادلات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Callbacks" xml:space="preserve">
+    <value>الاستدعاءات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Recall" xml:space="preserve">
+    <value>الاستدعاء العام</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Rotations" xml:space="preserve">
+    <value>التناوبات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Availability" xml:space="preserve">
+    <value>التوافر</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Coverage" xml:space="preserve">
+    <value>التغطية</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.LaborRules" xml:space="preserve">
+    <value>قواعد العمل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.ShiftLogs" xml:space="preserve">
+    <value>سجلات الورديات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.TimePay" xml:space="preserve">
+    <value>الوقت والأجر</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.DispatcherDesk" xml:space="preserve">
+    <value>مكتب الإرسال</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Sharing" xml:space="preserve">
+    <value>المشاركة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.MyNotifications" xml:space="preserve">
+    <value>إشعاراتي</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Notifications" xml:space="preserve">
+    <value>الإشعارات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Settings" xml:space="preserve">
+    <value>إعدادات الجدول</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.StaffingAutomation" xml:space="preserve">
+    <value>أتمتة التوظيف</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Action.NewShift" xml:space="preserve">
+    <value>وردية جديدة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Action.NewStaticShift" xml:space="preserve">
+    <value>وردية ثابتة جديدة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Action.RequestTimeOff" xml:space="preserve">
+    <value>طلب إجازة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Action.StartCallback" xml:space="preserve">
+    <value>بدء استدعاء</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Action.OpenBoard" xml:space="preserve">
+    <value>فتح اللوحة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Action.ClassicDay" xml:space="preserve">
+    <value>صفحة اليوم الكلاسيكية</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Board.Title" xml:space="preserve">
+    <value>لوحة الجدول</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Board.Subtitle" xml:space="preserve">
+    <value>من يعمل أين، حسب اليوم والمجموعة والمقعد. اسحب عضواً أو استخدم لوحة المفاتيح: Enter للالتقاط، والأسهم للتحريك، وEnter للوضع.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Day.Title" xml:space="preserve">
+    <value>يوم الوردية</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Day.Subtitle" xml:space="preserve">
+    <value>جدول اليوم حسب المجموعة والمقعد، مع ساعات كل عضو.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Editor.NewTitle" xml:space="preserve">
+    <value>وردية جديدة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Editor.EditTitle" xml:space="preserve">
+    <value>تعديل الوردية</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Editor.Subtitle" xml:space="preserve">
+    <value>الاسم والأوقات والمجموعات والاحتياجات والتشكيل الدائم والمقاعد والأيام في صفحة واحدة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Crews.Title" xml:space="preserve">
+    <value>الورديات الثابتة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Crews.Subtitle" xml:space="preserve">
+    <value>أطقم الوحدات من الورديات الثابتة، إلى جانب جدول الورديات.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Crews.ListTitle" xml:space="preserve">
+    <value>الورديات الثابتة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Crews.Name" xml:space="preserve">
+    <value>الاسم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Crews.Times" xml:space="preserve">
+    <value>الأوقات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Crews.Units" xml:space="preserve">
+    <value>الوحدات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Crews.Edit" xml:space="preserve">
+    <value>تعديل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Crews.Delete" xml:space="preserve">
+    <value>حذف</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Crews.None" xml:space="preserve">
+    <value>لا توجد ورديات ثابتة بعد.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Crews.CrewsTitle" xml:space="preserve">
+    <value>أطقم هذا الأسبوع</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Title" xml:space="preserve">
+    <value>القوالب</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Subtitle" xml:space="preserve">
+    <value>جداول أيام وتعريفات ورديات محفوظة. طبّق أحدها على نطاق من الأيام بعد معاينة أولاً.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Empty" xml:space="preserve">
+    <value>لا توجد قوالب بعد. احفظ جدول يوم من اللوحة، أو وردية من محررها.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Name" xml:space="preserve">
+    <value>الاسم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Kind" xml:space="preserve">
+    <value>النوع</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Shift" xml:space="preserve">
+    <value>الوردية</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Entries" xml:space="preserve">
+    <value>الإدخالات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Updated" xml:space="preserve">
+    <value>آخر تحديث</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.KindDay" xml:space="preserve">
+    <value>جدول يوم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.KindDefinition" xml:space="preserve">
+    <value>تعريف وردية</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Apply" xml:space="preserve">
+    <value>تطبيق</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Delete" xml:space="preserve">
+    <value>حذف</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.DeleteConfirm" xml:space="preserve">
+    <value>هل تريد حذف هذا القالب؟ لا تتغير الجداول المطبّقة منه بالفعل.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Deleted" xml:space="preserve">
+    <value>تم حذف القالب.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.ApplyTitle" xml:space="preserve">
+    <value>تطبيق القالب</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Start" xml:space="preserve">
+    <value>اليوم الأول</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Days" xml:space="preserve">
+    <value>عدد الأيام</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Scope" xml:space="preserve">
+    <value>النطاق</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.ScopeDay" xml:space="preserve">
+    <value>هذه الأيام فقط</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.ScopeFrom" xml:space="preserve">
+    <value>من اليوم الأول فصاعداً (التشكيل الدائم)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Mode" xml:space="preserve">
+    <value>الوضع</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.ModeMerge" xml:space="preserve">
+    <value>الإضافة إلى الجدول الموجود</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.ModeReplace" xml:space="preserve">
+    <value>استبدال الجدول</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Reason" xml:space="preserve">
+    <value>السبب (عندما تطلبه قاعدة عمل)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Preview" xml:space="preserve">
+    <value>معاينة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.ApplyNow" xml:space="preserve">
+    <value>تطبيق هذه التغييرات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Applied" xml:space="preserve">
+    <value>تم تطبيق القالب: أُضيف {0}، وأُزيل {1}، ونُقل {2}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.PreviewTitle" xml:space="preserve">
+    <value>ما الذي سيتغير</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Date" xml:space="preserve">
+    <value>اليوم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Member" xml:space="preserve">
+    <value>العضو</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Change" xml:space="preserve">
+    <value>التغيير</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.State" xml:space="preserve">
+    <value>النتيجة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.NoChanges" xml:space="preserve">
+    <value>لن يتغير شيء.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.CreateShift" xml:space="preserve">
+    <value>وردية جديدة من هذا القالب</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Error" xml:space="preserve">
+    <value>تعذّر تطبيق القالب ({0}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Change.Add" xml:space="preserve">
+    <value>إضافة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Change.Remove" xml:space="preserve">
+    <value>إزالة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Change.Move" xml:space="preserve">
+    <value>نقل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.State.Apply" xml:space="preserve">
+    <value>سيُطبَّق</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.State.NoChange" xml:space="preserve">
+    <value>بلا تغيير</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.State.Skipped" xml:space="preserve">
+    <value>تم التخطي</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.State.Blocked" xml:space="preserve">
+    <value>محظور</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.State.Applied" xml:space="preserve">
+    <value>تم التطبيق</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.State.Failed" xml:space="preserve">
+    <value>فشل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Shifts.Title" xml:space="preserve">
+    <value>تعريفات الورديات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Shifts.Actions" xml:space="preserve">
+    <value>الإجراءات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Shifts.Open" xml:space="preserve">
+    <value>فتح في المحرر</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.NotFound" xml:space="preserve">
+    <value>لم يُعثر على تلك الوردية أو اليوم.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Hub" xml:space="preserve">
+    <value>الإعدادات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Settings.Title" xml:space="preserve">
+    <value>إعدادات الورديات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Settings.Subtitle" xml:space="preserve">
+    <value>أدوات الجدولة وقواعد القسم وإعدادات الورديات الخاصة بك في مكان واحد.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Settings.Scheduling" xml:space="preserve">
+    <value>الجدولة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Settings.Department" xml:space="preserve">
+    <value>قواعد القسم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Settings.Personal" xml:space="preserve">
+    <value>إعداداتك</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Settings.CrewsHelp" xml:space="preserve">
+    <value>أطقم الوحدات التي تعمل بنمط ثابت ومن يشغلها.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Settings.TemplatesHelp" xml:space="preserve">
+    <value>جداول الأيام وتعريفات الورديات المحفوظة لإعادة استخدامها.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Settings.StaffingHelp" xml:space="preserve">
+    <value>غيّر من يعمل في يوم ما دون تعديل الوردية.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Settings.RotationsHelp" xml:space="preserve">
+    <value>أنماط التناوب والأطقم والمواقع لكل وردية.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Settings.LaborRulesHelp" xml:space="preserve">
+    <value>حدود ساعات العمل والراحة والاستثناءات والتجاوزات.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Settings.SettingsHelp" xml:space="preserve">
+    <value>قواعد القسم لكيفية إعداد الجدول ومن يُعدّ في الخدمة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Settings.StaffingAutomationHelp" xml:space="preserve">
+    <value>قواعد تملأ الأماكن الشاغرة وتعدّل التوظيف تلقائيًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Settings.NotificationsHelp" xml:space="preserve">
+    <value>إشعارات الورديات التي يرسلها القسم ومتى.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Settings.MyNotificationsHelp" xml:space="preserve">
+    <value>إشعارات الورديات التي تتلقاها وملخصك.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Settings.SharingHelp" xml:space="preserve">
+    <value>خلاصات التقويم وروابط الجدول المشتركة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Saved" xml:space="preserve">
+    <value>تم حفظ القالب.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.SaveShiftTitle" xml:space="preserve">
+    <value>حفظ وردية كقالب</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.SaveButton" xml:space="preserve">
+    <value>حفظ القالب</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.NewShiftName" xml:space="preserve">
+    <value>اسم الوردية الجديدة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Group" xml:space="preserve">
+    <value>المجموعة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.AllGroups" xml:space="preserve">
+    <value>كل المجموعات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Cancel" xml:space="preserve">
+    <value>إلغاء</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.ReasonRequired" xml:space="preserve">
+    <value>تتطلب قاعدة عمل سببًا لهذه التغييرات. أدخل سببًا ثم اعرض المعاينة مرة أخرى.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.ApplyShift" xml:space="preserve">
+    <value>تطبيق على الوردية</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Day.SaveTemplateTitle" xml:space="preserve">
+    <value>حفظ هذا اليوم كقالب</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Action.EditShift" xml:space="preserve">
+    <value>تعديل الوردية</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.ToolsLabel" xml:space="preserve">
+    <value>تغييرات الجدول</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Copy.DayButton" xml:space="preserve">
+    <value>نسخ اليوم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Copy.WeekButton" xml:space="preserve">
+    <value>نسخ الأسبوع</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.Button" xml:space="preserve">
+    <value>تغيير جماعي</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Tpl.Button" xml:space="preserve">
+    <value>تطبيق قالب</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Copy.DayTitle" xml:space="preserve">
+    <value>نسخ جدول يوم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Copy.WeekTitle" xml:space="preserve">
+    <value>نسخ جدول أسبوع</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Copy.Intro" xml:space="preserve">
+    <value>ينسخ من هم في الجدول إلى أيام أخرى. لا يتغير شيء حتى تراجع المعاينة وتطبقها.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Copy.SourceShift" xml:space="preserve">
+    <value>النسخ من الوردية</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Copy.SourceDay" xml:space="preserve">
+    <value>من اليوم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Copy.SourceWeek" xml:space="preserve">
+    <value>من الأسبوع الذي يبدأ في</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Copy.TargetShift" xml:space="preserve">
+    <value>إلى الوردية</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Copy.SameShift" xml:space="preserve">
+    <value>الوردية نفسها</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Copy.TargetDay" xml:space="preserve">
+    <value>إلى اليوم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Copy.TargetWeek" xml:space="preserve">
+    <value>إلى الأسبوع الذي يبدأ في</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Copy.Through" xml:space="preserve">
+    <value>حتى {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.Title" xml:space="preserve">
+    <value>تغيير جماعي للجدول</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.Intro" xml:space="preserve">
+    <value>أضف أعضاء أو أزلهم أو انقلهم في أيام كثيرة دفعة واحدة. لا يتغير شيء حتى تراجع المعاينة وتطبقها.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.Changes" xml:space="preserve">
+    <value>التغييرات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.RowLabel" xml:space="preserve">
+    <value>التغيير {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.Kind" xml:space="preserve">
+    <value>الإجراء</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.KindAdd" xml:space="preserve">
+    <value>إضافة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.KindRemove" xml:space="preserve">
+    <value>إزالة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.KindMove" xml:space="preserve">
+    <value>نقل إلى مجموعة أخرى</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.Member" xml:space="preserve">
+    <value>العضو</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.ChooseMember" xml:space="preserve">
+    <value>اختر عضوًا</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.FromGroup" xml:space="preserve">
+    <value>من المجموعة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.ToGroup" xml:space="preserve">
+    <value>إلى المجموعة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.AnyGroup" xml:space="preserve">
+    <value>أي مجموعة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.ChooseGroup" xml:space="preserve">
+    <value>اختر مجموعة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.AddRow" xml:space="preserve">
+    <value>إضافة تغيير آخر</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.RemoveRow" xml:space="preserve">
+    <value>إزالة هذا التغيير</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Tpl.Title" xml:space="preserve">
+    <value>تطبيق قالب جدول</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Tpl.Intro" xml:space="preserve">
+    <value>يضع الأعضاء المحفوظين في قالب جدول يومي في الأيام التي تختارها. لا يتغير شيء حتى تراجع المعاينة وتطبقها.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Tpl.Template" xml:space="preserve">
+    <value>القالب</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Tpl.ChooseTemplate" xml:space="preserve">
+    <value>اختر قالبًا</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Tpl.Loading" xml:space="preserve">
+    <value>جارٍ تحميل القوالب…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Tpl.LoadFailed" xml:space="preserve">
+    <value>تعذرت قراءة القوالب.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Tpl.None" xml:space="preserve">
+    <value>لا توجد قوالب جداول يومية بعد. احفظ واحدًا من يوم وردية أولًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Tpl.Option" xml:space="preserve">
+    <value>{0} ({1} أعضاء)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Tpl.ForGroup" xml:space="preserve">
+    <value>يغطي {0} فقط</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Tpl.Shift" xml:space="preserve">
+    <value>التطبيق على الوردية</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Tpl.TemplateShift" xml:space="preserve">
+    <value>وردية القالب ({0})</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Scope" xml:space="preserve">
+    <value>مدة التغيير</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.ScopeOneTime" xml:space="preserve">
+    <value>لمرة واحدة: الأيام المختارة فقط</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.ScopeOneTimeHint" xml:space="preserve">
+    <value>يبقى التشكيل الدائم كما هو.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.ScopePermanent" xml:space="preserve">
+    <value>دائم: من هذا اليوم فصاعدًا</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.ScopePermanentHint" xml:space="preserve">
+    <value>يتغير التشكيل الدائم من يوم البدء فصاعدًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.From" xml:space="preserve">
+    <value>من</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.To" xml:space="preserve">
+    <value>إلى</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.StartDay" xml:space="preserve">
+    <value>بدءًا من</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.DaysChosen" xml:space="preserve">
+    <value>{0} أيام</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Mode" xml:space="preserve">
+    <value>الأعضاء الموجودون بالفعل في تلك الأيام</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.ModeMerge" xml:space="preserve">
+    <value>الإبقاء عليهم وإضافة الأعضاء الجدد</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.ModeReplace" xml:space="preserve">
+    <value>استبدالهم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.ModeReplaceHint" xml:space="preserve">
+    <value>يُزال من تلك الأيام الأعضاء غير الموجودين في النسخة أو القالب.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Note" xml:space="preserve">
+    <value>ملاحظة (اختيارية)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.NoteHint" xml:space="preserve">
+    <value>تُسجل في سجل التدقيق.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Preview" xml:space="preserve">
+    <value>معاينة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Previewing" xml:space="preserve">
+    <value>جارٍ التحقق…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Back" xml:space="preserve">
+    <value>رجوع</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Apply" xml:space="preserve">
+    <value>تطبيق التغييرات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Applying" xml:space="preserve">
+    <value>جارٍ التطبيق…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.PreviewHeading" xml:space="preserve">
+    <value>ما الذي سيتغير</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Counts" xml:space="preserve">
+    <value>{0} للتغيير، {1} قائم بالفعل، {2} متخطى، {3} محظور.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.CountsFailed" xml:space="preserve">
+    <value>تعذر تغيير {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.NothingToDo" xml:space="preserve">
+    <value>لن يتغير شيء: كل عضو موجود بالفعل حيث يضعه هذا التغيير.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.BlockedNote" xml:space="preserve">
+    <value>تمنع قاعدة عمل هذا التغيير، لذا لا يمكن تطبيقه. غيّر الأيام أو الأعضاء ثم عاين مرة أخرى.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.TableCaption" xml:space="preserve">
+    <value>التغييرات المخطط لها</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.ColChange" xml:space="preserve">
+    <value>التغيير</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.ColResult" xml:space="preserve">
+    <value>النتيجة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.ColNotes" xml:space="preserve">
+    <value>السبب أو التحذير</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.ChangeAdd" xml:space="preserve">
+    <value>إضافة إلى {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.ChangeRemove" xml:space="preserve">
+    <value>إزالة من {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.ChangeMove" xml:space="preserve">
+    <value>نقل من {0} إلى {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.FromDate" xml:space="preserve">
+    <value>من {0} فصاعدًا</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.State.Apply" xml:space="preserve">
+    <value>سيتغير</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.State.NoChange" xml:space="preserve">
+    <value>قائم بالفعل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.State.Skipped" xml:space="preserve">
+    <value>متخطى</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.State.Blocked" xml:space="preserve">
+    <value>محظور</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.State.Applied" xml:space="preserve">
+    <value>تم التغيير</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.State.Failed" xml:space="preserve">
+    <value>فشل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.ErrorGeneric" xml:space="preserve">
+    <value>تعذر إجراء تغيير الجدول ({0}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Err.ShiftRequired" xml:space="preserve">
+    <value>اختر وردية.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Err.DateInvalid" xml:space="preserve">
+    <value>أدخل تاريخًا صالحًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Err.RangeBackwards" xml:space="preserve">
+    <value>تاريخ الانتهاء قبل تاريخ البدء.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Err.TooManyDays" xml:space="preserve">
+    <value>اختر {0} يومًا على الأكثر.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Err.SameDay" xml:space="preserve">
+    <value>اختر يومًا أو وردية مختلفة للنسخ إليها.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Err.NoChanges" xml:space="preserve">
+    <value>أضف تغييرًا واحدًا على الأقل.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Err.MemberRequired" xml:space="preserve">
+    <value>اختر عضوًا لكل تغيير.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Err.GroupRequired" xml:space="preserve">
+    <value>اختر المجموعات لكل إضافة ونقل.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Err.MoveSameGroup" xml:space="preserve">
+    <value>يحتاج النقل إلى مجموعتين مختلفتين.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Err.TooMany" xml:space="preserve">
+    <value>هذه تغييرات كثيرة جدًا دفعة واحدة (بحد أقصى {0}). اختر أيامًا أو أعضاء أقل.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Err.TemplateRequired" xml:space="preserve">
+    <value>اختر قالبًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.AnnounceApplied" xml:space="preserve">
+    <value>تم تحديث الجدول: أضيف {0}، وأزيل {1}، ونقل {2}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.AnnounceAppliedFailed" xml:space="preserve">
+    <value>تم تحديث الجدول: أضيف {0}، وأزيل {1}، ونقل {2}. تعذر تغيير {3}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.not_found" xml:space="preserve">
+    <value>لم يتم العثور على الوردية أو اليوم أو القالب.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.not_allowed" xml:space="preserve">
+    <value>غير مسموح لك بإجراء هذا التغيير.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.invalid_request" xml:space="preserve">
+    <value>تعذر إجراء تغيير الجدول.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.invalid_scope" xml:space="preserve">
+    <value>اختر لمرة واحدة أو دائم (التغيير الدائم يأخذ يوم بدء واحدًا).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.too_many" xml:space="preserve">
+    <value>هذه تغييرات كثيرة جدًا دفعة واحدة. اختر أيامًا أو أعضاء أقل.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.not_member" xml:space="preserve">
+    <value>لم يعد عضوًا في القسم.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.invalid_group" xml:space="preserve">
+    <value>المجموعة ليست جزءًا من هذه الوردية.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.day_in_past" xml:space="preserve">
+    <value>بدأ اليوم أو انتهى.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.no_shift_day" xml:space="preserve">
+    <value>لا تعمل الوردية في هذا اليوم.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.already_on" xml:space="preserve">
+    <value>موجود بالفعل في الجدول هناك.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.not_on" xml:space="preserve">
+    <value>غير موجود في الجدول هناك.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.not_assigned_shift" xml:space="preserve">
+    <value>لا يمكن تغيير وردية من يوم فصاعدًا إلا إذا كانت وردية معيّنة (تشكيل دائم). اختر لمرة واحدة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.labor_rule_blocked" xml:space="preserve">
+    <value>تمنع قاعدة عمل هذا التغيير.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.requires_reason" xml:space="preserve">
+    <value>تطلب قاعدة عمل سببًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.failed" xml:space="preserve">
+    <value>تعذر حفظ التغيير.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.qualification_missing" xml:space="preserve">
+    <value>تنقصه مؤهلات تحتاجها المجموعة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.on_leave" xml:space="preserve">
+    <value>في إجازة ذلك اليوم.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.labor_rule_warning" xml:space="preserve">
+    <value>تحذر قاعدة عمل بشأن هذا التغيير.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.empty_template" xml:space="preserve">
+    <value>لا يحتوي القالب على أعضاء.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.network" xml:space="preserve">
+    <value>تعذّر الوصول إلى الخادم. حاول مرة أخرى.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.ApplyToPast" xml:space="preserve">
+    <value>طبّق الأوقات الجديدة أيضًا على الأيام التي بدأت بالفعل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.ApplyToPastHelp" xml:space="preserve">
+    <value>تحتفظ الأيام التي بدأت بأوقاتها ما لم يتم تحديد هذا الخيار. يُسجل التغيير في سجل التدقيق.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ScopeSignupOnly" xml:space="preserve">
+    <value>لا تحتوي وردية التسجيل على قائمة دائمة، لذا تنطبق التغييرات على الأيام التي تختارها فقط.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.not_assigned_shift" xml:space="preserve">
+    <value>هذه وردية تسجيل، لذا ليس لها قائمة دائمة. استخدم "هذا اليوم فقط".</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.already_on" xml:space="preserve">
+    <value>هذا العضو موجود بالفعل في القائمة هناك.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.not_on" xml:space="preserve">
+    <value>هذا العضو ليس في القائمة هناك.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Day.Tools" xml:space="preserve">
+    <value>أدوات لهذا اليوم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Day.PanelsLabel" xml:space="preserve">
+    <value>التسجيلات والتبادلات والمرسلون</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Day.PanelsLoading" xml:space="preserve">
+    <value>جارٍ تحميل التسجيلات والتبادلات والمرسلين…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Day.PanelsFailed" xml:space="preserve">
+    <value>تعذر تحميل التسجيلات والتبادلات والمرسلين لهذا اليوم.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Day.PanelsRetry" xml:space="preserve">
+    <value>حاول مرة أخرى</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Options.Title" xml:space="preserve">
+    <value>الإرسال والأتمتة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Options.Subtitle" xml:space="preserve">
+    <value>المرسلون المناوبون وأتمتة التوظيف لهذه الوردية</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Options.Save" xml:space="preserve">
+    <value>حفظ</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Options.Saved" xml:space="preserve">
+    <value>تم حفظ إعدادات الإرسال والأتمتة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Options.BackToEditor" xml:space="preserve">
+    <value>العودة إلى المحرر</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.PendingCount" xml:space="preserve">
+    <value>{0} في الانتظار</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Actions.Menu" xml:space="preserve">
+    <value>ابدأ…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Actions.NewShift" xml:space="preserve">
+    <value>وردية جديدة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Actions.NewRotation" xml:space="preserve">
+    <value>تناوب جديد</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Actions.RequestTimeOff" xml:space="preserve">
+    <value>طلب إجازة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Actions.PrintRoster" xml:space="preserve">
+    <value>طباعة القائمة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Actions.StartCallback" xml:space="preserve">
+    <value>بدء الاستدعاء</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.Views" xml:space="preserve">
+    <value>الأيام القادمة أو السابقة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.History" xml:space="preserve">
+    <value>السجل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.HistoryRange" xml:space="preserve">
+    <value>عرض من {0} إلى {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.HistoryHours" xml:space="preserve">
+    <value>{0} ساعة مناوبة خلال هذه الأيام</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.HistoryEmpty" xml:space="preserve">
+    <value>لا توجد مناوبات سابقة من {0} إلى {1}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.HistoryOlder" xml:space="preserve">
+    <value>عرض أيام أقدم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.HistoryLoaded" xml:space="preserve">
+    <value>تم تحميل {0} إلى {1}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.HistoryEnd" xml:space="preserve">
+    <value>يعود السجل هنا إلى {0} يومًا مضت.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.Removed" xml:space="preserve">
+    <value>أُزلت منها أو رُفضت</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.RemovedHelp" xml:space="preserve">
+    <value>الأيام التي أزالك منها مشرف أو رفض فيها طلبك، من قبل أسبوع حتى {0} يومًا قادمًا. اليوم الذي تُعاد إليه يختفي من هذه القائمة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.RemovedBadge" xml:space="preserve">
+    <value>أُزلت</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.RefusedBadge" xml:space="preserve">
+    <value>مرفوض</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.RemovedNote" xml:space="preserve">
+    <value>ملاحظة: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

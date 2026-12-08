@@ -432,7 +432,7 @@ namespace Resgrid.Tests.Shifts
 			var officer = new ShiftPosition { ShiftPositionId = 31, ShiftId = ShiftId, DepartmentId = Dept, Name = "Officer", RequiredRoleId = Captain, MinimumCount = 1, IsRequired = true };
 			_rotations.Setup(r => r.IsEnabledAsync(Dept)).ReturnsAsync(true);
 			_positions.Setup(p => p.GetPositionsAsync(Dept, ShiftId)).ReturnsAsync(new List<ShiftPosition> { officer });
-			_positions.Setup(p => p.EvaluateDayAsync(Dept, ShiftDayId, It.IsAny<DateTime?>())).ReturnsAsync(new ShiftDayPositions
+			_positions.Setup(p => p.EvaluateDayAsync(Dept, ShiftDayId, It.IsAny<DateTime?>(), It.IsAny<bool>())).ReturnsAsync(new ShiftDayPositions
 			{
 				ShiftId = ShiftId, ShiftDayId = ShiftDayId, Positions = new List<PositionFill> { new PositionFill { Position = officer, Shortfall = 1 } }
 			});
@@ -446,7 +446,7 @@ namespace Resgrid.Tests.Shifts
 			alert.Required.Should().Be(1);
 			alert.Filled.Should().Be(0);
 
-			_positions.Setup(p => p.EvaluateDayAsync(Dept, ShiftDayId, It.IsAny<DateTime?>())).ReturnsAsync((ShiftDayPositions)null);
+			_positions.Setup(p => p.EvaluateDayAsync(Dept, ShiftDayId, It.IsAny<DateTime?>(), It.IsAny<bool>())).ReturnsAsync((ShiftDayPositions)null);
 			await _service.RunAsync(_now.AddHours(1));
 
 			alert.ResolvedOn.Should().BeNull("the seats could not be read, so the shortfall is not taken as filled");
@@ -459,7 +459,7 @@ namespace Resgrid.Tests.Shifts
 		{
 			_rotations.Setup(r => r.IsEnabledAsync(Dept)).ReturnsAsync(true);
 			_positions.Setup(p => p.GetPositionsAsync(Dept, ShiftId)).ReturnsAsync(new List<ShiftPosition> { position });
-			_positions.Setup(p => p.EvaluateDayAsync(Dept, ShiftDayId, It.IsAny<DateTime?>())).ReturnsAsync(new ShiftDayPositions
+			_positions.Setup(p => p.EvaluateDayAsync(Dept, ShiftDayId, It.IsAny<DateTime?>(), It.IsAny<bool>())).ReturnsAsync(new ShiftDayPositions
 			{
 				ShiftId = ShiftId, ShiftDayId = ShiftDayId, Positions = new List<PositionFill> { new PositionFill { Position = position, Shortfall = 1 } }
 			});
@@ -510,7 +510,7 @@ namespace Resgrid.Tests.Shifts
 			var asked = new List<DateTime>();
 			_rotations.Setup(r => r.IsEnabledAsync(Dept)).ReturnsAsync(true);
 			_positions.Setup(p => p.GetPositionsAsync(Dept, ShiftId)).ReturnsAsync(new List<ShiftPosition> { officer, night });
-			_positions.Setup(p => p.EvaluateDayAsync(Dept, ShiftDayId, It.IsAny<DateTime?>())).ReturnsAsync((int d, int id, DateTime? at) =>
+			_positions.Setup(p => p.EvaluateDayAsync(Dept, ShiftDayId, It.IsAny<DateTime?>(), It.IsAny<bool>())).ReturnsAsync((int d, int id, DateTime? at, bool suggest) =>
 			{
 				asked.Add(at.Value);
 				var minute = (int)(at.Value - _startsOnUtc).TotalMinutes;

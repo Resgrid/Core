@@ -235,23 +235,38 @@ namespace Resgrid.Providers.Bus.Rabbit
 		private async Task<bool> PublishAsync(string queueName, string message, bool durable, string expiration,
 			bool requirePublisherConfirmation)
 		{
+			// Null while the broker is unreachable: CreateConnection gives up at the connect limit, and during the
+			// unavailable backoff at once. The caller gets false; a message with an outbox is retried from it.
 			var connection = await RabbitConnection.CreateConnection(_clientName);
-			if (connection != null)
+			if (connection == null)
 			{
-				// await using so the channel is closed via DisposeAsync(): the synchronous Dispose() on a
-				// v7 IChannel skips the async Channel.Close/CloseOk handshake that releases the channel
-				// number back to the SessionManager, leaking channels until the connection hits its limit
-				// (ChannelAllocationException: "The connection cannot support any more channels").
-				var channelOptions = requirePublisherConfirmation
-					? new CreateChannelOptions(true, true)
-					: null;
+				Logging.LogError($"RabbitOutboundQueueProvider->SendMessage no broker connection; {queueName} message not published.");
+				return false;
+			}
 
-				await using (var channel = channelOptions == null
-					? await connection.CreateChannelAsync()
-					: await connection.CreateChannelAsync(channelOptions))
+			var attempt = new RabbitPublishAttempt();
+			try
+			{
+				// Channel open, publish (and confirm) and channel close all sit inside one limit, so a broker that
+				// stops answering on an open connection cannot hold the request either.
+				return await RabbitTimeouts.RunAsync(async cancellationToken =>
 				{
-					if (channel != null)
+					// await using so the channel is closed via DisposeAsync(): the synchronous Dispose() on a
+					// v7 IChannel skips the async Channel.Close/CloseOk handshake that releases the channel
+					// number back to the SessionManager, leaking channels until the connection hits its limit
+					// (ChannelAllocationException: "The connection cannot support any more channels").
+					var channelOptions = requirePublisherConfirmation
+						? new CreateChannelOptions(true, true)
+						: null;
+
+					await using (var channel = await connection.CreateChannelAsync(channelOptions, cancellationToken))
 					{
+						if (channel == null)
+						{
+							Logging.LogError("RabbitOutboundQueueProvider->SendMessage channel is null.");
+							return false;
+						}
+
 						var props = new BasicProperties();
 						props.Headers = new Dictionary<string, object>();
 
@@ -265,33 +280,25 @@ namespace Resgrid.Providers.Bus.Rabbit
 
 						props.Expiration = expiration;
 
-						using var publishTimeout = requirePublisherConfirmation
-							? new System.Threading.CancellationTokenSource(
-								TimeSpan.FromSeconds(Math.Max(1, UnitTrackingConfig.QueuePublishTimeoutSeconds)))
-							: null;
-
 						await channel.BasicPublishAsync(
 							exchange: ServiceBusConfig.RabbbitExchange,
 							routingKey: RabbitConnection.SetQueueNameForEnv(queueName),
 							mandatory: true,
 							basicProperties: props,
-						body: Encoding.UTF8.GetBytes(message),
-						cancellationToken: publishTimeout?.Token ?? default);
+							body: Encoding.UTF8.GetBytes(message),
+							cancellationToken: cancellationToken);
 
-						return true;
+						attempt.MarkPublished();
 					}
-					else
-					{
-						Logging.LogError("RabbitOutboundQueueProvider->SendMessage channel is null.");
-					}
-				}
+
+					return true;
+				}, RabbitTimeouts.PublishFor(requirePublisherConfirmation), $"publish to {queueName}");
 			}
-			else
+			catch (TimeoutException) when (attempt.Published)
 			{
-				Logging.LogError("RabbitOutboundQueueProvider->SendMessage connection is null.");
+				// The broker took the message (and confirmed it when asked); only the channel close ran long.
+				return true;
 			}
-
-			return false;
 		}
 
 		private async Task<bool> SendMessagesWithConfirmation(
@@ -348,35 +355,44 @@ namespace Resgrid.Providers.Bus.Rabbit
 				return false;
 			}
 
-			await using var channel =
-				await connection.CreateChannelAsync(new CreateChannelOptions(true, true), cancellationToken);
-			var props = new BasicProperties
+			var attempt = new RabbitPublishAttempt();
+			try
 			{
-				DeliveryMode = DeliveryModes.Persistent,
-				Expiration = expiration,
-				Headers = new Dictionary<string, object>
+				// One limit for the whole batch, channel open and close included (the confirm wait as before).
+				return await RabbitTimeouts.RunAsync(async publishToken =>
 				{
-					["x-redelivered-count"] = 0
-				}
-			};
+					await using var channel =
+						await connection.CreateChannelAsync(new CreateChannelOptions(true, true), publishToken);
+					var props = new BasicProperties
+					{
+						DeliveryMode = DeliveryModes.Persistent,
+						Expiration = expiration,
+						Headers = new Dictionary<string, object>
+						{
+							["x-redelivered-count"] = 0
+						}
+					};
 
-			using var publishTimeout =
-				CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-			publishTimeout.CancelAfter(
-				TimeSpan.FromSeconds(Math.Max(1, UnitTrackingConfig.QueuePublishTimeoutSeconds)));
+					foreach (var message in messages)
+					{
+						await channel.BasicPublishAsync(
+							exchange: ServiceBusConfig.RabbbitExchange,
+							routingKey: RabbitConnection.SetQueueNameForEnv(queueName),
+							mandatory: true,
+							basicProperties: props,
+							body: Encoding.UTF8.GetBytes(message),
+							cancellationToken: publishToken);
+					}
 
-			foreach (var message in messages)
-			{
-				await channel.BasicPublishAsync(
-					exchange: ServiceBusConfig.RabbbitExchange,
-					routingKey: RabbitConnection.SetQueueNameForEnv(queueName),
-					mandatory: true,
-					basicProperties: props,
-					body: Encoding.UTF8.GetBytes(message),
-					cancellationToken: publishTimeout.Token);
+					attempt.MarkPublished();
+					return true;
+				}, RabbitTimeouts.ConfirmedPublish, $"batch publish to {queueName}", cancellationToken: cancellationToken);
 			}
-
-			return true;
+			catch (TimeoutException) when (attempt.Published)
+			{
+				// Every message was confirmed; only the channel close ran long.
+				return true;
+			}
 		}
 
 		public async Task<bool> VerifyAndCreateClients()

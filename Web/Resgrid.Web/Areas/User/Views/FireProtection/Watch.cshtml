@@ -170,6 +170,8 @@
                     </div>
                 </div>
             }
+            @* Workforce Pro tasks linked to the watch (follow-ups), with "Create task" while licensed; renders nothing without Workforce Pro. *@
+            @await Component.InvokeAsync("DepartmentTaskLinks", new { sourceKind = (int)Resgrid.Model.DepartmentTasks.DepartmentTaskSourceKinds.FireWatch, sourceRef = watch.Id })
         </div>
     </div>
 </div>

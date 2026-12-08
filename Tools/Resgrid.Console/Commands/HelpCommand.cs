@@ -40,6 +40,7 @@ namespace Resgrid.Console.Commands
 			logger.LogInformation("--OidcUpdate :: Updates the Resgrid OIDC Database");
 			logger.LogInformation("--ResetPassword -- --UserId=[GUID] --Password=[PASSWORD] :: Resets the password for a user");
 			logger.LogInformation("--RoutingUsage [--Days=31] :: Routing calls per provider and day, this month's projection, busiest day, and the Mapbox bill they imply");
+			logger.LogInformation("--BackfillShiftDayInstants [--Apply] [--DepartmentId=1] [--RecomputeFuture] :: Stamps shift days saved before M0445 with their UTC start and end; --RecomputeFuture re-stamps days that have not started (after a time zone change). Dry run unless --Apply is passed");
 			logger.LogInformation("--SecurityRefresh :: Refreshes the Resgrid Security Matrix Cache");
 
 			return ExitCode.Success;

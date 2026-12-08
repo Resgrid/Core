@@ -615,6 +615,18 @@
   <data name="ExportTemplate" xml:space="preserve"><value>Berichtsexport (Datensätze)</value></data>
   <data name="ExportTemplateNone" xml:space="preserve"><value>Keiner (nur die gerenderte Vorlage senden)</value></data>
   <data name="ExportTemplateHelp" xml:space="preserve"><value>E-Mail-Schritte hängen den Export an; Datei-Upload-Schritte laden ihn unter seinem Dateinamen statt des gerenderten Textes hoch. Exporte werden unter Datensätze &gt; Berichtsexporte angelegt.</value></data>
+  <data name="PayrollExportAttachment" xml:space="preserve">
+    <value>Lohnexportdatei anhängen</value>
+  </data>
+  <data name="PayrollExportAttachmentHelp" xml:space="preserve">
+    <value>E-Mail-Schritte hängen die Datei des Exports an, der diesen Lauf ausgelöst hat; Datei-Upload-Schritte laden sie unter ihrem Dateinamen hoch. Die Datei wird nur gesendet, wenn ihr Exportprofil eine Versandbestätigung trägt. Zum Speichern ist die Berechtigung Lohnexport nötig.</value>
+  </data>
+  <data name="PayrollAttachmentRequiresExportPayroll" xml:space="preserve">
+    <value>Das Senden der Lohnexportdatei aus einem Workflow-Schritt erfordert die Berechtigung Lohnexport.</value>
+  </data>
+  <data name="CredentialDeliversPayrollExport" xml:space="preserve">
+    <value>Ein Workflow-Schritt sendet die Lohnexportdatei über diese Zugangsdaten; eine Änderung erfordert daher die Berechtigung Lohnexport.</value>
+  </data>
   <data name="OAuth2Settings" xml:space="preserve">
     <value>OAuth2-Clientanmeldeinformationen</value>
   </data>
@@ -1870,6 +1882,9 @@
     <value>Lohnabrechnung exportiert</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Trigger.AccrualPosted" xml:space="preserve">
+    <value>Urlaubskonto gebucht</value>
+  </data>
   <data name="Trigger.TradeLedgerOverdue" xml:space="preserve">
     <value>Rückzahlung eines Schichttauschs überfällig</value>
     <comment>machine-translated</comment>
@@ -1924,6 +1939,30 @@
   </data>
   <data name="Trigger.RecallClosed" xml:space="preserve">
     <value>Rückalarmierung beendet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ShiftDeleted" xml:space="preserve">
+    <value>Schicht gelöscht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ShiftDaysChanged" xml:space="preserve">
+    <value>Schichttage geändert</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ShiftRosterChanged" xml:space="preserve">
+    <value>Schichtbesetzung geändert</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ShiftSignupAdded" xml:space="preserve">
+    <value>Mitglied zum Schichttag hinzugefügt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ShiftSignupRemoved" xml:space="preserve">
+    <value>Mitglied vom Schichttag entfernt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ShiftDayStarting" xml:space="preserve">
+    <value>Schichttag beginnt</value>
     <comment>machine-translated</comment>
   </data>
 </root>

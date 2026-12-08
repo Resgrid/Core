@@ -38,6 +38,7 @@ public sealed class ApplicationHostedService : IHostedService, IDisposable
     private ICommandService _featureFlagsCommand;
     private ICommandService _authenticatorSeedsCommand;
     private ICommandService _routingUsageCommand;
+    private ICommandService _backfillShiftDayInstantsCommand;
     private ICommandService _helpCommand;
 
     // Cancellation token source used to submit a cancellation request.
@@ -69,6 +70,7 @@ public sealed class ApplicationHostedService : IHostedService, IDisposable
         [FromKeyedServices("FeatureFlagsCommand")] ICommandService featureFlagsCommand,
         [FromKeyedServices("AuthenticatorSeedsCommand")] ICommandService authenticatorSeedsCommand,
         [FromKeyedServices("RoutingUsageCommand")] ICommandService routingUsageCommand,
+        [FromKeyedServices("BackfillShiftDayInstantsCommand")] ICommandService backfillShiftDayInstantsCommand,
         [FromKeyedServices("HelpCommand")] ICommandService helpCommand)
     {
         _hostApplicationLifetime = hostApplicationLifetime;
@@ -87,6 +89,7 @@ public sealed class ApplicationHostedService : IHostedService, IDisposable
         _featureFlagsCommand = featureFlagsCommand;
         _authenticatorSeedsCommand = authenticatorSeedsCommand;
         _routingUsageCommand = routingUsageCommand;
+        _backfillShiftDayInstantsCommand = backfillShiftDayInstantsCommand;
         _helpCommand = helpCommand;
     }
 
@@ -226,6 +229,8 @@ public sealed class ApplicationHostedService : IHostedService, IDisposable
 		        return await _authenticatorSeedsCommand.ExecuteMainAsync(args, cancellationToken).ConfigureAwait(false);
 	        else if (args.Contains("--RoutingUsage"))
 		        return await _routingUsageCommand.ExecuteMainAsync(args, cancellationToken).ConfigureAwait(false);
+	        else if (args.Contains("--BackfillShiftDayInstants"))
+		        return await _backfillShiftDayInstantsCommand.ExecuteMainAsync(args, cancellationToken).ConfigureAwait(false);
 	        else
 	        {
 		        return await _helpCommand.ExecuteMainAsync(args, cancellationToken).ConfigureAwait(false);

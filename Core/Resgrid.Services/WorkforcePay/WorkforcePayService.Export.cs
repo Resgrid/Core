@@ -50,7 +50,7 @@ namespace Resgrid.Services
 
 		/// <summary>
 		/// The rows of a period's locked (and already exported) cards: the payroll employee id and money through the workload lane (purpose
-		/// workforce-costing), names and e-mail from the profiles, the payroll code from the layout's map, then the pay code's own payroll code.
+		/// payroll-export, §12.5), names and e-mail from the profiles, the payroll code from the layout's map, then the pay code's own payroll code.
 		/// The cards returned carry revealed Content: never write them back.
 		/// </summary>
 		private async Task<ExportData> ExportRowsAsync(Ctx ctx, WorkforcePayrollExportProfile profile, WorkforcePayCalendar calendar, PayPeriod period)
@@ -70,11 +70,11 @@ namespace Resgrid.Services
 			var map2 = new Dictionary<string, string>(map, StringComparer.OrdinalIgnoreCase);
 			var userIds = new HashSet<string>(data.Cards.Select(c => c.UserId), StringComparer.OrdinalIgnoreCase);
 			var payMembers = (await ListEveryPageAsync<WorkforcePayMember>(ctx.DepartmentId, null)).Where(m => userIds.Contains(m.UserId)).ToList();
-			if (!await RevealForWorkloadAsync(ctx.DepartmentId, payMembers)) data.Warnings.Add("employee_ids_withheld");
+			if (!await RevealForWorkloadAsync(ctx.DepartmentId, payMembers, default, WorkforcePayTables.ExportWorkloadPurpose)) data.Warnings.Add("employee_ids_withheld");
 			var pays = payMembers.GroupBy(m => m.UserId, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
 			if (profile.IncludeAmounts)
 			{
-				data.AmountsResolved = await RevealForWorkloadAsync(ctx.DepartmentId, data.Cards.Where(c => !string.IsNullOrEmpty(c.Content)).ToList());
+				data.AmountsResolved = await RevealForWorkloadAsync(ctx.DepartmentId, data.Cards.Where(c => !string.IsNullOrEmpty(c.Content)).ToList(), default, WorkforcePayTables.ExportWorkloadPurpose);
 				if (!data.AmountsResolved) data.Warnings.Add("amounts_withheld");
 			}
 			var profiles = (await _profiles.GetAllProfilesForDepartmentAsync(ctx.DepartmentId)) ?? new Dictionary<string, UserProfile>();
@@ -131,7 +131,9 @@ namespace Resgrid.Services
 			var data = await ExportRowsAsync(ctx, profile, calendar, period);
 			var layout = PayrollExportLayout.From(profile);
 			var grouped = PayrollExportFormatter.Group(data.Rows, layout.Grouping);
-			var text = data.Rows.Count == 0 ? string.Empty : PayrollExportFormatter.Render(layout, data.Rows);
+			// A workbook previews as the same columns in CSV (the sample is text).
+			var sampleLayout = layout.Format == PayrollExportFormats.Xlsx ? PayrollExportLayout.From(profile, PayrollExportFormats.Csv) : layout;
+			var text = data.Rows.Count == 0 ? string.Empty : PayrollExportFormatter.Render(sampleLayout, data.Rows);
 			var sample = string.Join("\r\n", text.Split(new[] { "\r\n" }, StringSplitOptions.None).Take(layout.Format == PayrollExportFormats.Json ? 60 : 21));
 			foreach (var card in data.Cards) card.Content = null;
 			return new WorkforcePayrollExportPreview
@@ -157,15 +159,15 @@ namespace Resgrid.Services
 				if (profile.IncludeAmounts && !data.AmountsResolved) throw Fail(403, "ProtectedDataRequired");
 				var layout = PayrollExportLayout.From(profile);
 				var grouped = PayrollExportFormatter.Group(data.Rows, layout.Grouping);
-				var text = PayrollExportFormatter.Render(layout, data.Rows);
+				var file = PayrollExportFormatter.RenderFile(layout, data.Rows);
 				var previous = (await _rows.ListAsync<WorkforcePayrollExportBatch>(ctx.DepartmentId, new { PayCalendarId = calendar.Id, PeriodStart = period.Start }, 0, 50, true)).FirstOrDefault();
 				var row = new WorkforcePayrollExportBatch
 				{
 					Id = NewId(), DepartmentId = ctx.DepartmentId, CreatedOn = Now, CreatedBy = ctx.UserId, ProfileId = profile.Id, ProfileVersion = profile.Version, ProfileName = profile.Name,
 					PayCalendarId = calendar.Id, PeriodStart = period.Start, PeriodEnd = period.End, TimecardCount = data.Cards.Count,
 					MemberCount = data.Cards.Select(c => c.UserId).Distinct(StringComparer.OrdinalIgnoreCase).Count(), LineCount = grouped.Count, TotalHours = grouped.Sum(r => r.Hours),
-					Checksum = PayrollExportFormatter.Checksum(text), FileName = FileNameFor(profile, period), ContentType = PayrollExportFormatter.ContentType(layout.Format),
-					SupersedesBatchId = previous?.Id, Content = text
+					Checksum = PayrollExportFormatter.Checksum(file), FileName = FileNameFor(profile, period), ContentType = PayrollExportFormatter.ContentType(layout.Format),
+					SupersedesBatchId = previous?.Id, Content = PayrollExportFormatter.StoredContent(layout.Format, file)
 				};
 				await SealAsync(ctx.Actor, row, true);
 				await _rows.InsertAsync(row);
@@ -202,14 +204,21 @@ namespace Resgrid.Services
 			RequireExportRead(ctx);
 			var batch = string.IsNullOrWhiteSpace(batchId) ? null : await _rows.GetAsync<WorkforcePayrollExportBatch>(ctx.DepartmentId, batchId);
 			if (batch == null || batch.DepartmentId != ctx.DepartmentId) throw Fail(404, "ExportBatchNotFound");
-			if (!await RevealForWorkloadAsync(ctx.DepartmentId, new[] { batch }) || batch.Content == null) throw Fail(403, "ProtectedDataRequired");
+			if (!await RevealForWorkloadAsync(ctx.DepartmentId, new[] { batch }, default, WorkforcePayTables.ExportWorkloadPurpose) || batch.Content == null) throw Fail(403, "ProtectedDataRequired");
 			// The checksum was taken when the batch was written: a file that no longer matches is refused, never handed to payroll.
-			if (!string.Equals(PayrollExportFormatter.Checksum(batch.Content), batch.Checksum, StringComparison.OrdinalIgnoreCase)) throw Fail(409, "ChecksumMismatch");
-			await AuditAsync(ctx.Actor, ctx.DepartmentId, AuditLogTypes.WorkforcePayrollExported, batch.Id, new { batch.Id, Downloaded = true, batch.Checksum });
-			return new WorkforcePayrollExportFile
-			{
-				BatchId = batch.Id, FileName = batch.FileName, ContentType = batch.ContentType, Content = new UTF8Encoding(false).GetBytes(batch.Content), Checksum = batch.Checksum
-			};
+			var bytes = BatchFileBytes(batch);
+			await AuditAsync(ctx.Actor, ctx.DepartmentId, AuditLogTypes.WorkforcePayrollExportDownloaded, batch.Id, new { batch.Id, batch.Checksum });
+			return new WorkforcePayrollExportFile { BatchId = batch.Id, FileName = batch.FileName, ContentType = batch.ContentType, Content = bytes, Checksum = batch.Checksum };
+		}
+
+		/// <summary>A revealed batch's file bytes, checked against the checksum taken when it was written (409 ChecksumMismatch).</summary>
+		private static byte[] BatchFileBytes(WorkforcePayrollExportBatch batch)
+		{
+			byte[] bytes;
+			try { bytes = PayrollExportFormatter.FileBytes(batch.ContentType, batch.Content); }
+			catch (FormatException) { throw Fail(409, "ChecksumMismatch"); }
+			if (!string.Equals(PayrollExportFormatter.Checksum(bytes), batch.Checksum, StringComparison.OrdinalIgnoreCase)) throw Fail(409, "ChecksumMismatch");
+			return bytes;
 		}
 
 		// ---------------------------------------------------------------- labor cost and overtime report
@@ -336,6 +345,9 @@ namespace Resgrid.Services
 			var book = await BookAsync(departmentId, access, null, setup);
 			var today = utcNow.TimeConverter(book.Department).Date;
 			var members = (await ActiveMembersAsync(departmentId)).Where(m => access.HoldsSeat(m.UserId)).Select(m => m.UserId).ToList();
+			// Approval chain decisions the cards could not take yet, and submissions that did not reach the chain (§12.4 rule 5).
+			try { result.ChainDecisionsApplied = await ReconcileChainsAsync(departmentId, cancellationToken); }
+			catch (Exception ex) when (!(ex is OperationCanceledException && cancellationToken.IsCancellationRequested)) { Framework.Logging.LogException(ex); }
 
 			foreach (var userId in members)
 			{
@@ -362,7 +374,13 @@ namespace Resgrid.Services
 				}
 
 				if (!book.Accruals) continue;
-				var (grants, expiries) = await WriteAsync(departmentId, async after => await GrantsAsync(book, userId, today), cancellationToken);
+				var (grants, expiries) = await WriteAsync(departmentId, async after =>
+				{
+					var posted = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+					var counts = await GrantsAsync(book, userId, today, posted);
+					PublishAccrualPosted(access, departmentId, userId, null, null, posted, after);
+					return counts;
+				}, cancellationToken);
 				result.AccrualGrants += grants;
 				result.YearEndEntries += expiries;
 			}
@@ -370,7 +388,7 @@ namespace Resgrid.Services
 		}
 
 		/// <summary>Monthly and annual grants and fiscal-year expiry for one member (idempotent by SourceRef; the unique ledger index backs it).</summary>
-		private async Task<(int Grants, int Expiries)> GrantsAsync(Book book, string userId, DateTime today)
+		private async Task<(int Grants, int Expiries)> GrantsAsync(Book book, string userId, DateTime today, Dictionary<string, int> posted = null)
 		{
 			var ledger = await LedgerAsync(book.DepartmentId, userId);
 			var pay = book.PayOf(userId);
@@ -392,6 +410,7 @@ namespace Resgrid.Services
 					};
 					await _rows.InsertAsync(entry);
 					ledger.Add(entry);
+					if (posted != null) posted[bank.Id] = posted.TryGetValue(bank.Id, out var count) ? count + 1 : 1;
 					return true;
 				}
 

@@ -124,6 +124,8 @@ namespace Resgrid.Tests.Web.User
 			builder.Services.AddSingleton(aiDispatch.Object);
 			builder.Services.AddDataProtection().UseEphemeralDataProtectionProvider();
 			builder.Services.AddDepartmentTerminologyStub();
+			// Shift sub-module screens (ShiftCallbacks/Delivery) render the Shifts workspace tab strip in their shell.
+			builder.Services.AddShiftWorkspaceTabsStubs();
 			builder.Services.AddControllersWithViews()
 				.AddApplicationPart(typeof(Resgrid.Web.Areas.User.Controllers.DepartmentController).Assembly)
 				.AddApplicationPart(typeof(AdminAssistFieldHelpLayoutController).Assembly);
@@ -171,6 +173,7 @@ namespace Resgrid.Tests.Web.User
 		[TestCase("ShiftStaffingAutomation/Index", "Resgrid.Web.Areas.User.Models.Shifts.ShiftStaffingAutomationView")]
 		[TestCase("ShiftRosterSettings/Index", "Resgrid.Web.Areas.User.Models.Shifts.RosterSettingsView")]
 		[TestCase("ShiftCallbacks/Delivery", "Resgrid.Web.Areas.User.Models.ShiftCallbacks.DeliveryView")]
+		[TestCase("ShiftNotifications/Index", "Resgrid.Web.Areas.User.Models.ShiftNotifications.ShiftNotificationSettingsView")]
 		[TestCase("Wellness/Settings", "Resgrid.Web.Areas.User.Models.Wellness.WellnessSettingsView")]
 		public async Task Field_help_lands_where_it_reads(string screen, string model)
 		{

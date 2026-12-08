@@ -348,7 +348,8 @@ namespace Resgrid.Model.Approvals
 			SignatureSubjectKinds.PayrollRunApproval,
 			SignatureSubjectKinds.CalOesMarsPackageApproval,
 			SignatureSubjectKinds.MutualAidAgreementApproval,
-			SignatureSubjectKinds.TimeOffRequestApproval
+			SignatureSubjectKinds.TimeOffRequestApproval,
+			SignatureSubjectKinds.TimecardApproval
 		};
 
 		public static bool IsApprovalKind(SignatureSubjectKinds kind) => Kinds.Contains(kind);

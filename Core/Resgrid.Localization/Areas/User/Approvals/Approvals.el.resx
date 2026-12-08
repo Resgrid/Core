@@ -782,4 +782,7 @@
     <value>Αιτήματα άδειας</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="KindTimecardApproval" xml:space="preserve">
+    <value>Κάρτες χρόνου</value>
+  </data>
 </root>

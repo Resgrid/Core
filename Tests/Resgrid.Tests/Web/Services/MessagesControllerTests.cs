@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using System.Security.Claims;
 using System.Threading;
 using System.Threading.Tasks;
@@ -30,6 +31,7 @@ namespace Resgrid.Tests.Web.Services
 		private Mock<IDepartmentGroupsService> _departmentGroupsService;
 		private Mock<IPersonnelRolesService> _personnelRolesService;
 		private Mock<IMessageService> _messageService;
+		private Mock<IShiftRotationService> _rotations;
 		private MessagesController _controller;
 		private Activity _activity;
 
@@ -40,6 +42,9 @@ namespace Resgrid.Tests.Web.Services
 			_departmentGroupsService = new Mock<IDepartmentGroupsService>();
 			_personnelRolesService = new Mock<IPersonnelRolesService>();
 			_messageService = new Mock<IMessageService>();
+			_rotations = new Mock<IShiftRotationService>();
+			_rotations.Setup(r => r.GetCrewsAsync(It.IsAny<int>(), It.IsAny<System.DateTime>())).ReturnsAsync(new List<CrewSummary>());
+			_rotations.Setup(r => r.ResolveCrewAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<System.DateTime>())).ReturnsAsync(new List<string>());
 
 			_departmentsService
 				.Setup(service => service.GetAllMembersForDepartmentAsync(DepartmentId))
@@ -86,7 +91,8 @@ namespace Resgrid.Tests.Web.Services
 				_personnelRolesService.Object,
 				Mock.Of<IUnitsService>(),
 				Mock.Of<ICalendarService>(),
-				PassThroughProtectedReads())
+				PassThroughProtectedReads(),
+				_rotations.Object)
 			{
 				ControllerContext = new ControllerContext { HttpContext = httpContext }
 			};
@@ -166,6 +172,69 @@ namespace Resgrid.Tests.Web.Services
 			messageToSave.Should().NotBeNull();
 			messageToSave.GetRecipients().Should().ContainSingle().Which.Should().Be(RecipientUserId);
 			_personnelRolesService.Verify(service => service.GetAllMembersOfRoleAsync(RoleId), Times.Once);
+		}
+
+		// ---------------------------------------------------------------- Shifts SM3 crew audiences
+
+		[Test]
+		public async Task GetRecipients_lists_crews_only_when_asked_for()
+		{
+			_rotations.Setup(r => r.GetCrewsAsync(DepartmentId, It.IsAny<System.DateTime>())).ReturnsAsync(new List<CrewSummary>
+			{
+				new CrewSummary { Crew = "B platoon", ShiftId = 2 }, new CrewSummary { Crew = "A platoon", ShiftId = 1 }, new CrewSummary { Crew = "a platoon", ShiftId = 3 }
+			});
+
+			var withoutCrews = (await _controller.GetRecipients(disallowNoone: true, includeUnits: false)).Value;
+			withoutCrews.Data.Should().NotContain(r => r.Id.StartsWith("C:"), "existing clients keep the list they always had");
+
+			var withCrews = (await _controller.GetRecipients(disallowNoone: true, includeUnits: false, includeCrews: true)).Value;
+			withCrews.Data.Where(r => r.Type == "Crews").Select(r => r.Id).Should().Equal("C:*", "C:A platoon", "C:B platoon");
+		}
+
+		[Test]
+		public async Task GetRecipients_lists_no_crews_while_rotations_are_off()
+		{
+			var result = (await _controller.GetRecipients(disallowNoone: true, includeUnits: false, includeCrews: true)).Value;
+			result.Data.Should().NotContain(r => r.Type == "Crews");
+		}
+
+		[Test]
+		public async Task SendMessage_expands_a_crew_and_the_on_duty_crew_on_the_id_prefix_to_current_members_only()
+		{
+			_departmentsService
+				.Setup(service => service.GetAllMembersForDepartmentAsync(DepartmentId))
+				.ReturnsAsync(new List<DepartmentMember>
+				{
+					new DepartmentMember { DepartmentId = DepartmentId, UserId = RecipientUserId },
+					new DepartmentMember { DepartmentId = DepartmentId, UserId = "on-duty-user" },
+					new DepartmentMember { DepartmentId = DepartmentId, UserId = "disabled-user", IsDisabled = true },
+					new DepartmentMember { DepartmentId = DepartmentId, UserId = SenderUserId }
+				});
+			_rotations.Setup(r => r.ResolveCrewAsync(DepartmentId, "A platoon", false, It.IsAny<System.DateTime>()))
+				.ReturnsAsync(new List<string> { RecipientUserId, "disabled-user", SenderUserId, "foreign-user" });
+			_rotations.Setup(r => r.ResolveCrewAsync(DepartmentId, null, true, It.IsAny<System.DateTime>()))
+				.ReturnsAsync(new List<string> { "on-duty-user", RecipientUserId });
+			Message messageToSave = null;
+			_messageService
+				.Setup(service => service.SaveMessageAsync(It.IsAny<Message>(), It.IsAny<CancellationToken>()))
+				.Callback<Message, CancellationToken>((message, _) => messageToSave = message)
+				.ReturnsAsync(new Message { MessageId = 124 });
+
+			await _controller.SendMessage(new NewMessageInput
+			{
+				Title = "Crew message",
+				Body = "Body",
+				Recipients = new List<MessageRecipientInput>
+				{
+					// A client that knows no crew type sends one it has (the prefix decides); the person branch never matches a "C:" id.
+					new MessageRecipientInput { Id = "C:A platoon", Type = 1, Name = "A platoon" },
+					new MessageRecipientInput { Id = "C:*", Type = 2, Name = "On-duty crew" }
+				}
+			}, CancellationToken.None);
+
+			messageToSave.Should().NotBeNull();
+			messageToSave.GetRecipients().Should().BeEquivalentTo(new[] { RecipientUserId, "on-duty-user" },
+				"a crew is its current members, the on-duty crew whoever is on duty, never the sender, disabled or foreign members");
 		}
 	}
 }

@@ -633,6 +633,9 @@
   <data name="AssignmentType2" xml:space="preserve"><value>Personnel role</value></data>
   <data name="AssignmentType3" xml:space="preserve"><value>Group or station</value></data>
   <data name="AssignmentType4" xml:space="preserve"><value>Unit crew</value></data>
+  <data name="AssignmentType5" xml:space="preserve"><value>Shift crew</value></data>
+  <data name="AssignmentType6" xml:space="preserve"><value>On-duty crew</value></data>
+  <data name="AssignmentAnyCrew" xml:space="preserve"><value>On-duty crew (any)</value></data>
   <data name="AssignmentUnavailable" xml:space="preserve"><value>Choose an available assignment in this department.</value></data>
   <data name="CalendarInclude" xml:space="preserve"><value>Readiness checks</value></data>
   <data name="CalendarRange" xml:space="preserve"><value>Choose a calendar range of up to 93 days.</value></data>
@@ -718,7 +721,7 @@
   <data name="StepScheduleAssignmentHint" xml:space="preserve"><value>Who is responsible for the check, and how long they have once it opens.</value></data>
   <data name="HelpFieldScheduleName" xml:space="preserve"><value>Shown on the due list, so make it recognisable at a glance.</value></data>
   <data name="HelpFieldWindowMinutes" xml:space="preserve"><value>How long the crew has to finish the check once it opens. After that it counts as missed.</value></data>
-  <data name="HelpFieldAssignment" xml:space="preserve"><value>Automatic routing sends the check to whoever holds the target. Pick a person, role, group or unit to override that.</value></data>
+  <data name="HelpFieldAssignment" xml:space="preserve"><value>Automatic routing sends the check to whoever holds the target. Pick a person, role, group, unit or shift crew to override that. A crew is looked up each time: its members, or those on duty then.</value></data>
   <data name="The witness signs at L2 (a fresh step-up or a passkey), bound to the content of the completion" xml:space="preserve">
     <value>The witness signs at L2 (a fresh step-up or a passkey), bound to the content of the completion</value>
   </data>

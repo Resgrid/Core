@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using Resgrid.Model;
 using Resgrid.Model.Checklists;
 using Resgrid.Model.DepartmentTasks;
+using Resgrid.Model.FireProtection;
 using Resgrid.Model.Repositories;
 using Resgrid.Model.Services;
 using Resgrid.Model.WorkOrders;
@@ -16,8 +17,8 @@ namespace Resgrid.Services
 	/// <summary>
 	/// Workforce Pro SM12 shift-log digests (shifts plan §11.6, §11.2 item 3): for a log's window and crew/group, the calls for the group's
 	/// units or station, unit status changes and units out of service, checklist runs done and missed for the group's targets, SM10 tasks
-	/// done and overdue for the crew, training sessions with the crew enrolled, inventory used by the group, and work orders opened and closed
-	/// (Readiness Pro only). References and counts only (ids and times), never module text; each line opens the live item under that module's
+	/// done and overdue for the crew, training sessions with the crew enrolled, inventory used by the group, work orders opened and closed
+	/// (Readiness Pro only), and fire watches run and impairments in effect (Readiness Pro with Readiness.FireWatch; 2026-12-07). References and counts only (ids and times), never module text; each line opens the live item under that module's
 	/// own permission. Each source runs behind its own try/catch: a failing source is "unavailable", never a failed log. A source whose module
 	/// gate is off at compute time is left out. Also the Records seam for the definition's computed fields (<see cref="IRecordActivityDigestSource"/>).
 	/// </summary>
@@ -60,15 +61,18 @@ namespace Resgrid.Services
 		/// <summary>Task labels go through the Tasks read policy as the viewer (lazy: the task service reaches Records, whose typed values reach this seam).</summary>
 		private readonly Lazy<IDepartmentTasksService> _tasks;
 		private readonly TimeProvider _clock;
+		/// <summary>Fire watches and impairments (Readiness Pro + Readiness.FireWatch; 2026-12-07). Lazy and optional: absent, those lines are left out.</summary>
+		private readonly Lazy<IFireProtectionService> _fireProtection;
 
 		public ShiftLogDigestService(IWorkforceRowRepository rows, IWorkforceProAccessService workforcePro, IFeatureToggleService flags, ICallsService calls, IUnitsService units,
 			IUnitStatesService unitStates, IDepartmentsService departments, IChecklistRepository checklists, IWorkOrderRepository workOrders, IReadinessAccessService readiness,
 			ILmsAccessService lms, Lazy<IShiftLogTrainingSource> training, IInventoryService inventory, IShiftLogRepository store, Lazy<IDepartmentTasksService> tasks,
-			TimeProvider clock = null)
+			TimeProvider clock = null, Lazy<IFireProtectionService> fireProtection = null)
 		{
 			_rows = rows; _workforcePro = workforcePro; _flags = flags; _calls = calls; _units = units; _unitStates = unitStates; _departments = departments;
 			_checklists = checklists; _workOrders = workOrders; _readiness = readiness; _lms = lms; _training = training; _inventory = inventory; _store = store; _tasks = tasks;
 			_clock = clock ?? TimeProvider.System;
+			_fireProtection = fireProtection;
 		}
 
 		private DateTime Now => _clock.GetUtcNow().UtcDateTime;
@@ -116,6 +120,8 @@ namespace Resgrid.Services
 			/// <summary>False when the group's units could not be read: a source scoped by them is unavailable, never a zero (an empty group is not a failed read).</summary>
 			public bool UnitsKnown { get; set; } = true;
 			public HashSet<string> Crew { get; init; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+			/// <summary>The SM3 crew label of a Crew-anchored log (its tasks for that crew and the on-duty crew are the crew's too); null otherwise.</summary>
+			public string CrewLabel { get; set; }
 			public CancellationToken Cancellation { get; init; }
 		}
 
@@ -163,6 +169,7 @@ namespace Resgrid.Services
 				context.UnitIds.Clear();
 				Framework.Logging.LogException(ex, $"Shift log digest: units of group {link.GroupId} could not be read.");
 			}
+			context.CrewLabel = await CrewLabelAsync(link, cancellationToken);
 
 			// Every source but training is scoped by the group's units too: with the unit lookup failed it would silently omit their part.
 			Task<ShiftLogDigestSource> Scoped(string key, Func<Task<IEnumerable<ShiftLogDigestReference>>> read) =>
@@ -209,6 +216,14 @@ namespace Resgrid.Services
 				var orders = await WorkOrdersAsync(context);
 				digest.Sources.Add(orders.Opened);
 				digest.Sources.Add(orders.Closed);
+			}
+			cancellationToken.ThrowIfCancellationRequested();
+			// Fire watches and impairments are Readiness Pro with Readiness.FireWatch on: only with both at compute time.
+			if (_fireProtection != null && await GateAsync(() => _readiness.CanUseFireProtectionAsync(link.DepartmentId)))
+			{
+				var fire = await FireProtectionAsync(context);
+				digest.Sources.Add(fire.Watches);
+				digest.Sources.Add(fire.Impairments);
 			}
 			cancellationToken.ThrowIfCancellationRequested();
 			return digest;
@@ -360,6 +375,11 @@ namespace Resgrid.Services
 			var audiences = context.Crew.Select(u => ((int)DepartmentTaskAudienceKinds.Person, u)).ToList();
 			audiences.Add(((int)DepartmentTaskAudienceKinds.Group, Text(context.Link.GroupId)));
 			audiences.AddRange(context.UnitIds.Select(u => ((int)DepartmentTaskAudienceKinds.Unit, Text(u))));
+			if (!string.IsNullOrWhiteSpace(context.CrewLabel))
+			{
+				audiences.Add(((int)DepartmentTaskAudienceKinds.Crew, context.CrewLabel));
+				audiences.Add(((int)DepartmentTaskAudienceKinds.OnDutyCrew, DepartmentTaskAudiences.AnyCrew));
+			}
 			return audiences;
 		}
 
@@ -415,6 +435,47 @@ namespace Resgrid.Services
 				.Where(i => i != null && i.DepartmentId == context.Link.DepartmentId && i.Amount < 0 && InWindow(i.TimeStamp, context.Start, context.End)
 					&& (i.GroupId == context.Link.GroupId || i.UnitId.HasValue && context.UnitIds.Contains(i.UnitId.Value)))
 				.Select(i => new ShiftLogDigestReference { Id = Text(i.InventoryId), ParentId = i.UnitId.HasValue ? Text(i.UnitId.Value) : null, At = i.TimeStamp }).ToList();
+
+		/// <summary>The crew label of a Crew-anchored log; null for other anchors, a missing anchor or a failed read (the crew's tasks then come
+		/// from its members, group and units only).</summary>
+		private async Task<string> CrewLabelAsync(ShiftLogLink link, CancellationToken cancellationToken)
+		{
+			if (string.IsNullOrWhiteSpace(link.AnchorId)) return null;
+			try
+			{
+				var anchor = await _rows.GetAsync<ShiftLogAnchor>(link.DepartmentId, link.AnchorId);
+				return anchor != null && anchor.DepartmentId == link.DepartmentId && anchor.Kind == (int)ShiftLogAnchorKinds.Crew && !string.IsNullOrWhiteSpace(anchor.Crew) ? anchor.Crew : null;
+			}
+			catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
+			catch (Exception ex)
+			{
+				Framework.Logging.LogException(ex, $"Shift log digest: the anchor of log {link.Id} could not be read.");
+				return null;
+			}
+		}
+
+		/// <summary>
+		/// Fire watches and impairments for the window (2026-12-07): references and times only. A watch is the group's when it names no lead group
+		/// or names this one, or when a crew member held it during the window; impairments are site-wide (a system out of service concerns every
+		/// crew on duty). One read for both; a failure makes both unavailable.
+		/// </summary>
+		private async Task<(ShiftLogDigestSource Watches, ShiftLogDigestSource Impairments)> FireProtectionAsync(Context context)
+		{
+			FireProtectionActivity activity;
+			try { activity = await _fireProtection.Value.ActivityAsync(context.Link.DepartmentId, context.Start, context.End) ?? new FireProtectionActivity(); }
+			catch (OperationCanceledException) when (context.Cancellation.IsCancellationRequested) { throw; }
+			catch (Exception ex)
+			{
+				Framework.Logging.LogException(ex, "Shift log digest: fire protection is unavailable.");
+				return (Unavailable(ShiftLogDigestSources.FireWatches), Unavailable(ShiftLogDigestSources.Impairments));
+			}
+			var watches = (activity.Watches ?? new List<FireWatchActivity>()).Where(w => w != null
+				&& (!w.LeadGroupId.HasValue || w.LeadGroupId.Value == context.Link.GroupId || (w.WatcherUserIds ?? new List<string>()).Any(context.Crew.Contains)))
+				.Select(w => new ShiftLogDigestReference { Id = w.Id, At = w.StartedOn });
+			var impairments = (activity.Impairments ?? new List<FireImpairmentActivity>()).Where(i => i != null)
+				.Select(i => new ShiftLogDigestReference { Id = i.Id, At = i.StartedOn });
+			return (Capped(ShiftLogDigestSources.FireWatches, watches), Capped(ShiftLogDigestSources.Impairments, impairments));
+		}
 
 		private async Task<(ShiftLogDigestSource Opened, ShiftLogDigestSource Closed)> WorkOrdersAsync(Context context)
 		{
@@ -492,6 +553,8 @@ namespace Resgrid.Services
 				case ShiftLogDigestSources.InventoryUsage: return "/User/Inventory/ViewEntry?inventoryId=" + id;
 				case ShiftLogDigestSources.WorkOrdersOpened:
 				case ShiftLogDigestSources.WorkOrdersClosed: return "/User/WorkOrders/Detail/" + id;
+				case ShiftLogDigestSources.FireWatches: return "/User/FireProtection/Watch/" + id;
+				case ShiftLogDigestSources.Impairments: return "/User/FireProtection/Impairment/" + id;
 				default: return null;
 			}
 		}
@@ -602,6 +665,18 @@ namespace Resgrid.Services
 							}
 							labels[key + "|" + reference.Id] = string.IsNullOrWhiteSpace(target) ? formName : formName + " — " + target;
 						}
+				});
+
+			var watchIds = Of(ShiftLogDigestSources.FireWatches).Select(r => r.Id).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+			var impairmentIds = Of(ShiftLogDigestSources.Impairments).Select(r => r.Id).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+			if ((watchIds.Count > 0 || impairmentIds.Count > 0) && viewer != null && viewer.DepartmentId == departmentId && _fireProtection != null)
+				await Part("fire protection", async () =>
+				{
+					// Read as the viewer through the fire-protection read gate (module off or not a member: the lines keep their ids).
+					var found = await _fireProtection.Value.ReferenceLabelsAsync(new FireProtectionActor { DepartmentId = viewer.DepartmentId, UserId = viewer.UserId }, watchIds, impairmentIds)
+						?? new Dictionary<string, string>();
+					foreach (var id in watchIds) if (found.TryGetValue(id, out var label)) labels[ShiftLogDigestSources.FireWatches + "|" + id] = label;
+					foreach (var id in impairmentIds) if (found.TryGetValue(id, out var label)) labels[ShiftLogDigestSources.Impairments + "|" + id] = label;
 				});
 
 			await Part("work order", async () =>

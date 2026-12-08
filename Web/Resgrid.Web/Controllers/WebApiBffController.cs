@@ -52,7 +52,35 @@ namespace Resgrid.Web.Controllers
 			"api/v4/Routes/AcknowledgeDeviation/",
 			// Routes and drive times for the web maps (maplibre-mapping-routing-navigation-plan.md §6.3): the route plan
 			// editor preview, Live / Station Routing, Directions and View Call's live ETAs. Routing never runs in the browser.
-			"api/v4/Routing/"
+			"api/v4/Routing/",
+			// Shifts workspace (shifts plan SM2 §5.3): the roster board reads and changes a day's roster; the calendar, sign-up board,
+			// My schedule and approvals inbox call the existing shift, labor rule, time off and offer routes. v4 re-checks every right.
+			"api/v4/ShiftBoard/",
+			// Roster changes (SM2 VS9/VS10): templates, copy day/week, bulk changes and the sign-up waitlist.
+			"api/v4/ShiftRosterChanges/",
+			"api/v4/Shifts/GetMyShifts",
+			"api/v4/Shifts/SignupForShiftDay",
+			"api/v4/Shifts/WithdrawFromShiftDay",
+			"api/v4/Shifts/GetShiftTrades",
+			"api/v4/Shifts/GetWorkshiftDays",
+			"api/v4/Shifts/GetPendingApprovals",
+			"api/v4/Shifts/ReviewShiftSignup",
+			"api/v4/Shifts/ReviewShiftTrade",
+			"api/v4/LaborRules/CheckShiftDay",
+			"api/v4/TimeOff/GetMyTimeOff",
+			"api/v4/TimeOff/GetTimeOffApprovalQueue",
+			"api/v4/TimeOff/DecideTimeOff",
+			"api/v4/Vacancies/GetMyOffers",
+			// The shift editor (SM2) saves through the SM1 shift write routes and the SM3 seat routes.
+			"api/v4/Shifts/CreateShift",
+			"api/v4/Shifts/UpdateShift",
+			"api/v4/Shifts/AddShiftDays",
+			"api/v4/Shifts/RemoveShiftDays",
+			"api/v4/Shifts/SetShiftGroups",
+			"api/v4/Shifts/GetRosterRange",
+			"api/v4/Rotations/GetShiftPositions",
+			"api/v4/Rotations/SaveShiftPosition",
+			"api/v4/Rotations/DeleteShiftPosition"
 		};
 
 		private readonly IHttpClientFactory _httpClientFactory;

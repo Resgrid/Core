@@ -1,0 +1,2833 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Schedule.Loading" xml:space="preserve">
+    <value>Φόρτωση προγράμματος…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.LoadError" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η φόρτωση του προγράμματος.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Retry" xml:space="preserve">
+    <value>Δοκιμάστε ξανά</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.ZoneNote" xml:space="preserve">
+    <value>Ώρες στη ζώνη ώρας του τμήματος ({0}, {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.FillFilled" xml:space="preserve">
+    <value>Πλήρες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.FillShort" xml:space="preserve">
+    <value>Λείπουν {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.FillOpen" xml:space="preserve">
+    <value>{0} ελεύθερες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.FillNone" xml:space="preserve">
+    <value>Χωρίς ελάχιστα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Mine" xml:space="preserve">
+    <value>Εσείς</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.State1" xml:space="preserve">
+    <value>Σε υπηρεσία</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.State2" xml:space="preserve">
+    <value>Αναμένει έγκριση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.State3" xml:space="preserve">
+    <value>Απορρίφθηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.State4" xml:space="preserve">
+    <value>Σε λίστα αναμονής</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.State5" xml:space="preserve">
+    <value>Εκτός</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.KindStatic" xml:space="preserve">
+    <value>Σταθερή βάρδια</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.AllDay" xml:space="preserve">
+    <value>Όλη μέρα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Needed" xml:space="preserve">
+    <value>Χρειάζονται {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Waitlisted" xml:space="preserve">
+    <value>{0} σε αναμονή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Close" xml:space="preserve">
+    <value>Κλείσιμο</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Cancel" xml:space="preserve">
+    <value>Άκυρο</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Open" xml:space="preserve">
+    <value>Άνοιγμα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Updated" xml:space="preserve">
+    <value>Το πρόγραμμα άλλαξε και ανανεώθηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Today" xml:space="preserve">
+    <value>Σήμερα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.PartError" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η φόρτωση μέρους: {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.ErrorGeneric" xml:space="preserve">
+    <value>Η ενέργεια απέτυχε ({0}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.not_found" xml:space="preserve">
+    <value>Αυτή η ημέρα βάρδιας δεν υπάρχει πλέον.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.not_allowed" xml:space="preserve">
+    <value>Δεν έχετε άδεια για αυτό.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.already_signed_up" xml:space="preserve">
+    <value>Έχετε ήδη εγγραφεί για αυτή την ημέρα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.already_on_roster" xml:space="preserve">
+    <value>Είστε ήδη στο πρόγραμμα αυτής της ημέρας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.invalid_group" xml:space="preserve">
+    <value>Επιλέξτε ομάδα για αυτή την ημέρα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.day_in_past" xml:space="preserve">
+    <value>Αυτή η ημέρα έχει ήδη ξεκινήσει.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.not_on_shift" xml:space="preserve">
+    <value>Δεν είστε στο πρόγραμμα αυτής της ημέρας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.not_pending" xml:space="preserve">
+    <value>Αυτό δεν αναμένει πλέον απόφαση.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.not_eligible" xml:space="preserve">
+    <value>Δεν πληροίτε τις προϋποθέσεις αυτής της ημέρας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.group_full" xml:space="preserve">
+    <value>Αυτή η ομάδα είναι πλήρης.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.role_required" xml:space="preserve">
+    <value>Αυτή η ημέρα απαιτεί ρόλο που δεν έχετε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.invalid_request" xml:space="preserve">
+    <value>Αναιρέστε πρώτα την ανταλλαγή αυτής της ημέρας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.labor_rule_blocked" xml:space="preserve">
+    <value>Ένας κανόνας εργασίας το εμποδίζει.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.requires_reason" xml:space="preserve">
+    <value>Ένας κανόνας εργασίας ζητά αιτιολογία.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.already_waitlisted" xml:space="preserve">
+    <value>Είστε ήδη στη λίστα αναμονής.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.seat_available" xml:space="preserve">
+    <value>Υπάρχει ελεύθερη θέση: εγγραφείτε κανονικά.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.not_on_waitlist" xml:space="preserve">
+    <value>Δεν είστε σε αυτή τη λίστα αναμονής.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.network" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η σύνδεση με τον διακομιστή.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.DoneSignup" xml:space="preserve">
+    <value>Η εγγραφή σας ολοκληρώθηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.DoneSignupPending" xml:space="preserve">
+    <value>Η εγγραφή σας αναμένει έγκριση.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.DoneWithdraw" xml:space="preserve">
+    <value>Αποσυρθήκατε από την ημέρα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.DoneWaitlistJoin" xml:space="preserve">
+    <value>Είστε στη λίστα αναμονής.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.DoneWaitlistLeave" xml:space="preserve">
+    <value>Αποχωρήσατε από τη λίστα αναμονής.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.LaborTitle" xml:space="preserve">
+    <value>Έλεγχος κανόνων εργασίας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.LaborIntro" xml:space="preserve">
+    <value>Το Resgrid υπολογίζει, το τμήμα σας επιβεβαιώνει. Διαβάστε τα ευρήματα πριν συνεχίσετε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.LaborBlocked" xml:space="preserve">
+    <value>Ένας κανόνας το εμποδίζει. Ρωτήστε έναν προϊστάμενο.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.LaborBlockedOverride" xml:space="preserve">
+    <value>Ένας κανόνας το εμποδίζει. Μπορείτε να τον παρακάμψετε με αιτιολογία.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.LaborReason" xml:space="preserve">
+    <value>Αιτιολογία</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.LaborReasonHelp" xml:space="preserve">
+    <value>Ο κανόνας ζητά αιτιολογία· καταγράφεται μαζί με το αίτημά σας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.LaborVersion" xml:space="preserve">
+    <value>Έκδοση συνόλου κανόνων {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Today" xml:space="preserve">
+    <value>Σήμερα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Previous" xml:space="preserve">
+    <value>Προηγούμενο</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Next" xml:space="preserve">
+    <value>Επόμενο</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Month" xml:space="preserve">
+    <value>Μήνας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Week" xml:space="preserve">
+    <value>Εβδομάδα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Day" xml:space="preserve">
+    <value>Ημέρα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Agenda" xml:space="preserve">
+    <value>Λίστα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Date" xml:space="preserve">
+    <value>Ημερομηνία</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Time" xml:space="preserve">
+    <value>Ώρα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Event" xml:space="preserve">
+    <value>Βάρδια</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.NoEvents" xml:space="preserve">
+    <value>Δεν υπάρχουν ημέρες βάρδιας σε αυτό το διάστημα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.ShowMore" xml:space="preserve">
+    <value>+{0} ακόμα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.FilterShift" xml:space="preserve">
+    <value>Βάρδια</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.AllShifts" xml:space="preserve">
+    <value>Όλες οι βάρδιες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.FilterGroup" xml:space="preserve">
+    <value>Ομάδα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.AllGroups" xml:space="preserve">
+    <value>Όλες οι ομάδες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.MineOnly" xml:space="preserve">
+    <value>Μόνο οι βάρδιές μου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Subscribe" xml:space="preserve">
+    <value>Συνδρομή στις βάρδιές μου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Filters" xml:space="preserve">
+    <value>Φίλτρα ημερολογίου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Views" xml:space="preserve">
+    <value>Προβολές ημερολογίου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Navigation" xml:space="preserve">
+    <value>Μετακίνηση στο ημερολόγιο</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Showing" xml:space="preserve">
+    <value>Εμφάνιση {0} – {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Coverage.Label" xml:space="preserve">
+    <value>Κάλυψη ανά ημέρα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Coverage.CellFilled" xml:space="preserve">
+    <value>{0} πλήρεις</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Coverage.CellShort" xml:space="preserve">
+    <value>{0} ελλιπείς</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Coverage.CellOpen" xml:space="preserve">
+    <value>{0} ελεύθερες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Coverage.CellNeeded" xml:space="preserve">
+    <value>Χρειάζονται {0} άτομα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Coverage.CellNone" xml:space="preserve">
+    <value>Καμία παρακολουθούμενη βάρδια</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Coverage.CellAlerts" xml:space="preserve">
+    <value>Ειδοποίηση κάλυψης: λείπουν {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Coverage.CellMine" xml:space="preserve">
+    <value>{0} δικές σας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Coverage.Summary" xml:space="preserve">
+    <value>{0} πλήρεις · {1} ελλιπείς · {2} ελεύθερες · χρειάζονται {3} άτομα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Coverage.LegendFilled" xml:space="preserve">
+    <value>Πλήρες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Coverage.LegendShort" xml:space="preserve">
+    <value>Ελλιπές</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Coverage.LegendOpen" xml:space="preserve">
+    <value>Ελεύθερο</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Coverage.LegendNone" xml:space="preserve">
+    <value>Χωρίς παρακολούθηση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.From" xml:space="preserve">
+    <value>Από</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.To" xml:space="preserve">
+    <value>Έως</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.Group" xml:space="preserve">
+    <value>Ομάδα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.AllGroups" xml:space="preserve">
+    <value>Όλες οι ομάδες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.Role" xml:space="preserve">
+    <value>Ρόλος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.AllRoles" xml:space="preserve">
+    <value>Όλοι οι ρόλοι</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.EligibleOnly" xml:space="preserve">
+    <value>Μόνο όπου πληρώ τις προϋποθέσεις</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.ShowMine" xml:space="preserve">
+    <value>Εμφάνιση των ημερών μου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.Filters" xml:space="preserve">
+    <value>Φίλτρα εγγραφών</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.Empty" xml:space="preserve">
+    <value>Καμία ανοιχτή ημέρα βάρδιας δεν ταιριάζει.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.SignUp" xml:space="preserve">
+    <value>Εγγραφή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.Withdraw" xml:space="preserve">
+    <value>Αποχώρηση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.JoinWaitlist" xml:space="preserve">
+    <value>Είσοδος στη λίστα αναμονής</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.LeaveWaitlist" xml:space="preserve">
+    <value>Αποχώρηση από τη λίστα αναμονής</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.Eligible" xml:space="preserve">
+    <value>Έχετε {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.NeedsRole" xml:space="preserve">
+    <value>Απαιτεί {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.GroupFull" xml:space="preserve">
+    <value>Πλήρης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.NoNeeds" xml:space="preserve">
+    <value>Ανοιχτό σε όλους</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.WithdrawTitle" xml:space="preserve">
+    <value>Αποχώρηση από αυτή την ημέρα;</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.WithdrawText" xml:space="preserve">
+    <value>{0}, {1}. Η θέση σας ελευθερώνεται για κάποιον άλλον.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.LeaveWaitlistTitle" xml:space="preserve">
+    <value>Αποχώρηση από τη λίστα αναμονής;</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.Started" xml:space="preserve">
+    <value>Αυτή η ημέρα έχει ξεκινήσει· οι αλλαγές γίνονται μέσω προϊσταμένου.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.ApprovalRequired" xml:space="preserve">
+    <value>Απαιτεί έγκριση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.RangeTooLong" xml:space="preserve">
+    <value>Επιλέξτε έως 62 ημέρες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.Upcoming" xml:space="preserve">
+    <value>Προσεχώς</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.Empty" xml:space="preserve">
+    <value>Τίποτα προγραμματισμένο τις επόμενες {0} ημέρες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.Hours" xml:space="preserve">
+    <value>{0} ώρες σε βάρδια τις επόμενες {1} ημέρες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.Notifications" xml:space="preserve">
+    <value>Οι ειδοποιήσεις βαρδιών μου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.Subscribe" xml:space="preserve">
+    <value>Συνδρομή στις βάρδιές μου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.RequestTimeOff" xml:space="preserve">
+    <value>Αίτηση άδειας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.FindShifts" xml:space="preserve">
+    <value>Εύρεση ανοιχτών βαρδιών</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.Window" xml:space="preserve">
+    <value>Εμφάνιση των επόμενων</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.WindowDays" xml:space="preserve">
+    <value>{0} ημέρες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.KindShift" xml:space="preserve">
+    <value>Βάρδια</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.KindStatic" xml:space="preserve">
+    <value>Σταθερή βάρδια</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.KindTimeOff" xml:space="preserve">
+    <value>Άδεια</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.KindTrade" xml:space="preserve">
+    <value>Ανταλλαγή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.KindOffer" xml:space="preserve">
+    <value>Προσφορά ανάκλησης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.TradeAsked" xml:space="preserve">
+    <value>Ο/Η {0} σας ζήτησε να αναλάβετε αυτή την ημέρα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.TradeMine" xml:space="preserve">
+    <value>Προσφέρατε αυτή την ημέρα για ανταλλαγή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.TradeOpen" xml:space="preserve">
+    <value>Ανοιχτή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.TradePending" xml:space="preserve">
+    <value>Αναμένει έγκριση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.TradeDone" xml:space="preserve">
+    <value>Ανταλλάχθηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.OfferExpires" xml:space="preserve">
+    <value>Απάντηση έως {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.Approved" xml:space="preserve">
+    <value>Εγκρίθηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.Partial" xml:space="preserve">
+    <value>Μέρος της ημέρας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.Actions" xml:space="preserve">
+    <value>Ενέργειες προγράμματος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.All" xml:space="preserve">
+    <value>Όλα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Signups" xml:space="preserve">
+    <value>Εγγραφές</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Trades" xml:space="preserve">
+    <value>Ανταλλαγές</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.TimeOff" xml:space="preserve">
+    <value>Άδειες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Filter" xml:space="preserve">
+    <value>Εμφάνιση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Empty" xml:space="preserve">
+    <value>Τίποτα δεν περιμένει εσάς.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Type" xml:space="preserve">
+    <value>Τύπος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Member" xml:space="preserve">
+    <value>Μέλος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.What" xml:space="preserve">
+    <value>Βάρδια ή τύπος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.When" xml:space="preserve">
+    <value>Πότε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Waiting" xml:space="preserve">
+    <value>Σε αναμονή από</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Actions" xml:space="preserve">
+    <value>Ενέργειες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Approve" xml:space="preserve">
+    <value>Έγκριση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Deny" xml:space="preserve">
+    <value>Απόρριψη</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Note" xml:space="preserve">
+    <value>Σημείωση (προαιρετικά)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.ApproveTitle" xml:space="preserve">
+    <value>Έγκριση: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.DenyTitle" xml:space="preserve">
+    <value>Απόρριψη: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.NoFindings" xml:space="preserve">
+    <value>Κανένα εύρημα κανόνων εργασίας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Approved" xml:space="preserve">
+    <value>Εγκρίθηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Denied" xml:space="preserve">
+    <value>Απορρίφθηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.TradeTo" xml:space="preserve">
+    <value>{0} προς {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Applicants" xml:space="preserve">
+    <value>{0} αιτούντες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Refused" xml:space="preserve">
+    <value>Δεν αποφασίστηκε: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Count" xml:space="preserve">
+    <value>{0} σε αναμονή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Title" xml:space="preserve">
+    <value>Ημερολόγιο</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Subtitle" xml:space="preserve">
+    <value>Κάθε ημέρα βάρδιας ανά μήνα, εβδομάδα, ημέρα ή λίστα, με ό,τι είναι ακόμα ελεύθερο.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.Title" xml:space="preserve">
+    <value>Εγγραφές</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.Subtitle" xml:space="preserve">
+    <value>Ανοιχτές ημέρες βάρδιας και τι χρειάζεται κάθε ομάδα. Εγγραφείτε, αποσυρθείτε ή μπείτε σε λίστα αναμονής.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.Title" xml:space="preserve">
+    <value>Το πρόγραμμά μου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.Subtitle" xml:space="preserve">
+    <value>Οι επόμενες βάρδιές σας, ανταλλαγές, άδειες και προσφορές ανάκλησης.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Title" xml:space="preserve">
+    <value>Εγκρίσεις</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Subtitle" xml:space="preserve">
+    <value>Εγγραφές, ανταλλαγές και άδειες που περιμένουν την απόφασή σας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Title" xml:space="preserve">
+    <value>Πίνακας προγράμματος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Loading" xml:space="preserve">
+    <value>Φόρτωση προγράμματος…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.LoadFailed" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η ανάγνωση του προγράμματος. Δεν εμφανίζεται τίποτα αντί για κενό πρόγραμμα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Retry" xml:space="preserve">
+    <value>Επανάληψη</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Previous" xml:space="preserve">
+    <value>Προηγούμενο</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Next" xml:space="preserve">
+    <value>Επόμενο</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Today" xml:space="preserve">
+    <value>Σήμερα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Date" xml:space="preserve">
+    <value>Ημερομηνία</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.View" xml:space="preserve">
+    <value>Προβολή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ViewDay" xml:space="preserve">
+    <value>Ημέρα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ViewWeek" xml:space="preserve">
+    <value>Εβδομάδα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.View2Weeks" xml:space="preserve">
+    <value>2 εβδομάδες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.View4Weeks" xml:space="preserve">
+    <value>4 εβδομάδες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Shift" xml:space="preserve">
+    <value>Βάρδια</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AllShifts" xml:space="preserve">
+    <value>Όλες οι βάρδιες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Group" xml:space="preserve">
+    <value>Ομάδα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AllGroups" xml:space="preserve">
+    <value>Όλες οι ομάδες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Print" xml:space="preserve">
+    <value>Εκτύπωση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.TableView" xml:space="preserve">
+    <value>Προβολή πίνακα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.BoardView" xml:space="preserve">
+    <value>Προβολή πίνακα ανακοινώσεων</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Undo" xml:space="preserve">
+    <value>Αναίρεση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Toolbar" xml:space="preserve">
+    <value>Εργαλεία πίνακα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.StatFilled" xml:space="preserve">
+    <value>Καλυμμένες / απαιτούμενες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.StatOpen" xml:space="preserve">
+    <value>Ανοιχτές θέσεις</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.StatOff" xml:space="preserve">
+    <value>Εκτός</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.StatWarnings" xml:space="preserve">
+    <value>Προειδοποιήσεις</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.StatPending" xml:space="preserve">
+    <value>Σε εκκρεμότητα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ClearFilter" xml:space="preserve">
+    <value>Εμφάνιση όλων</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Pool" xml:space="preserve">
+    <value>Διαθέσιμα μέλη</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.PoolSearch" xml:space="preserve">
+    <value>Αναζήτηση μελών</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.PoolRole" xml:space="preserve">
+    <value>Ρόλος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AllRoles" xml:space="preserve">
+    <value>Όλοι οι ρόλοι</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.PoolOnlyAvailable" xml:space="preserve">
+    <value>Μόνο μέλη που δεν είναι σε αυτή την ημέρα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.PoolEmpty" xml:space="preserve">
+    <value>Δεν βρέθηκαν μέλη.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.PoolMore" xml:space="preserve">
+    <value>Εμφάνιση {0} ακόμη</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.PoolHint" xml:space="preserve">
+    <value>Πατήστε Enter σε ένα μέλος για να το επιλέξετε και μετά τα βέλη και Enter για να το τοποθετήσετε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.NoDays" xml:space="preserve">
+    <value>Δεν υπάρχουν ημέρες βάρδιας σε αυτό το διάστημα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.NoGroup" xml:space="preserve">
+    <value>Χωρίς ομάδα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.DropHere" xml:space="preserve">
+    <value>Αποθέστε εδώ</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AddHere" xml:space="preserve">
+    <value>Τοποθέτηση εδώ</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Needs" xml:space="preserve">
+    <value>Απαιτούνται ακόμη</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.NeedLine" xml:space="preserve">
+    <value>{0}: {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Filled" xml:space="preserve">
+    <value>Καλυμμένο</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Seats" xml:space="preserve">
+    <value>Θέσεις</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.SeatOpen" xml:space="preserve">
+    <value>Ελεύθερη θέση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.SeatShort" xml:space="preserve">
+    <value>Λείπουν {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Acting" xml:space="preserve">
+    <value>Αναπληρωτής</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.CertWarning" xml:space="preserve">
+    <value>Πιστοποίηση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Conflict" xml:space="preserve">
+    <value>Σύγκρουση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Partial" xml:space="preserve">
+    <value>Μερική</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Holdover" xml:space="preserve">
+    <value>Παράταση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.EarlyRelief" xml:space="preserve">
+    <value>Πρόωρη αντικατάσταση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Pending" xml:space="preserve">
+    <value>Σε εκκρεμότητα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Trade" xml:space="preserve">
+    <value>Ανταλλαγή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Off" xml:space="preserve">
+    <value>Εκτός</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Hidden" xml:space="preserve">
+    <value>Κρυφό</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Blocked" xml:space="preserve">
+    <value>Μη κατάλληλος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Remove" xml:space="preserve">
+    <value>Αφαίρεση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Pick" xml:space="preserve">
+    <value>Επιλογή {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Past" xml:space="preserve">
+    <value>Έληξε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Running" xml:space="preserve">
+    <value>Σε εξέλιξη</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.LeaveUnavailable" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η ανάγνωση των αδειών: όσοι είναι σε άδεια μπορεί να εμφανίζονται ως εν υπηρεσία.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.OpenDay" xml:space="preserve">
+    <value>Άνοιγμα ημέρας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.GridLabel" xml:space="preserve">
+    <value>Πλέγμα πίνακα προγράμματος. Τα βέλη μετακινούν, το Enter επιλέγει ή τοποθετεί μέλος, το Escape ακυρώνει, το Delete αφαιρεί.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ScopeTitle" xml:space="preserve">
+    <value>Εφαρμογή αυτής της αλλαγής σε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ScopeDayOnly" xml:space="preserve">
+    <value>Μόνο αυτή την ημέρα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ScopeDayOnlyHint" xml:space="preserve">
+    <value>Αλλάζει μόνο αυτή η ημέρα βάρδιας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ScopeFromThisDayOn" xml:space="preserve">
+    <value>Από αυτή την ημέρα και μετά</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ScopeFromThisDayOnHint" xml:space="preserve">
+    <value>Η μόνιμη σύνθεση αλλάζει από αυτή την ημέρα και μετά.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ScopeSeatOnly" xml:space="preserve">
+    <value>Η θέση ορίζεται μόνο για αυτή την ημέρα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ChangeAssign" xml:space="preserve">
+    <value>Προσθήκη του {0} στο {1} στις {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ChangeMove" xml:space="preserve">
+    <value>Μετακίνηση του {0} στο {1} στις {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ChangeRemove" xml:space="preserve">
+    <value>Αφαίρεση του {0} από το {1} στις {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ChangeSeat" xml:space="preserve">
+    <value>Τοποθέτηση του {0} σε θέση στο {1} στις {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Apply" xml:space="preserve">
+    <value>Εφαρμογή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Cancel" xml:space="preserve">
+    <value>Άκυρο</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Close" xml:space="preserve">
+    <value>Κλείσιμο</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ReasonTitle" xml:space="preserve">
+    <value>Απαιτείται αιτιολογία</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ReasonLabel" xml:space="preserve">
+    <value>Λόγος συνέχισης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ReasonHint" xml:space="preserve">
+    <value>Οι εργασιακοί κανόνες απαιτούν αιτιολογία πριν από αυτή την αλλαγή. Καταγράφεται μαζί με την παράκαμψη.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Findings" xml:space="preserve">
+    <value>Ευρήματα εργασιακών κανόνων</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Saving" xml:space="preserve">
+    <value>Αποθήκευση…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AnnounceEmpty" xml:space="preserve">
+    <value>Δεν υπάρχει τίποτα εδώ.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AnnounceMember" xml:space="preserve">
+    <value>{0}, {1}, {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AnnounceSeat" xml:space="preserve">
+    <value>Θέση {0}, {1}, {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AnnounceCell" xml:space="preserve">
+    <value>{0}, {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AnnounceDropTarget" xml:space="preserve">
+    <value>Τοποθέτηση σε {0} {1} {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AnnouncePicked" xml:space="preserve">
+    <value>Επιλέχθηκε το {0}. Χρησιμοποιήστε τα βέλη για να επιλέξετε θέση, Enter για τοποθέτηση, Escape για ακύρωση.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AnnounceCancelled" xml:space="preserve">
+    <value>Ακυρώθηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AnnounceNoChange" xml:space="preserve">
+    <value>Το {0} είναι ήδη εκεί.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AnnounceChooseScope" xml:space="preserve">
+    <value>Επιλέξτε αν η αλλαγή για {0} ισχύει μόνο για αυτή την ημέρα ή από αυτή την ημέρα και μετά.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AnnounceSaved" xml:space="preserve">
+    <value>Η αλλαγή για {0} αποθηκεύτηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AnnounceUndone" xml:space="preserve">
+    <value>Η αλλαγή για {0} αναιρέθηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AnnounceReason" xml:space="preserve">
+    <value>Απαιτείται αιτιολογία.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AnnounceFailed" xml:space="preserve">
+    <value>Η αλλαγή για {0} δεν έγινε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.DayIsPast" xml:space="preserve">
+    <value>Αυτή η ημέρα έχει λήξει και δεν μπορεί να αλλάξει.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.NotAllowed" xml:space="preserve">
+    <value>Δεν εποπτεύετε αυτή την ομάδα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AlreadyOnDay" xml:space="preserve">
+    <value>Αυτό το μέλος είναι ήδη σε αυτή την ημέρα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.not_found" xml:space="preserve">
+    <value>Η ημέρα βάρδιας δεν βρέθηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.not_allowed" xml:space="preserve">
+    <value>Δεν εποπτεύετε αυτή την ομάδα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.day_in_past" xml:space="preserve">
+    <value>Αυτή η ημέρα έχει λήξει και δεν μπορεί να αλλάξει.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.already_on_roster" xml:space="preserve">
+    <value>Αυτό το μέλος είναι ήδη σε αυτή την ημέρα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.not_on_shift" xml:space="preserve">
+    <value>Αυτό το μέλος δεν είναι σε αυτή την ημέρα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.invalid_group" xml:space="preserve">
+    <value>Αυτή η ομάδα δεν ανήκει στη βάρδια.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.labor_rule_blocked" xml:space="preserve">
+    <value>Ένας εργασιακός κανόνας εμποδίζει αυτή την αλλαγή.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.requires_reason" xml:space="preserve">
+    <value>Απαιτείται αιτιολογία.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.scope_not_available" xml:space="preserve">
+    <value>Το «Από αυτή την ημέρα και μετά» δεν είναι ακόμη διαθέσιμο. Χρησιμοποιήστε το «Μόνο αυτή την ημέρα».</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.move_not_available" xml:space="preserve">
+    <value>Ένα μέλος της μόνιμης σύνθεσης δεν μπορεί ακόμη να μετακινηθεί εδώ. Αφαιρέστε το και προσθέστε το στην άλλη ομάδα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.invalid_scope" xml:space="preserve">
+    <value>Επιλέξτε μόνο αυτή την ημέρα ή από αυτή την ημέρα και μετά.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.invalid_request" xml:space="preserve">
+    <value>Η αλλαγή δεν ήταν δυνατή.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.network" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η σύνδεση με τον διακομιστή. Δοκιμάστε ξανά.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ErrorGeneric" xml:space="preserve">
+    <value>Η αλλαγή δεν ήταν δυνατή ({0}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Dismiss" xml:space="preserve">
+    <value>Απόρριψη</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.TableCaption" xml:space="preserve">
+    <value>Πρόγραμμα ανά ημέρα, βάρδια και ομάδα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ColDate" xml:space="preserve">
+    <value>Ημερομηνία</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ColShift" xml:space="preserve">
+    <value>Βάρδια</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ColGroup" xml:space="preserve">
+    <value>Ομάδα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ColMember" xml:space="preserve">
+    <value>Μέλος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ColStatus" xml:space="preserve">
+    <value>Κατάσταση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ColNeeds" xml:space="preserve">
+    <value>Απαιτούνται ακόμη</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.StatusOnDuty" xml:space="preserve">
+    <value>Εν υπηρεσία</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Live" xml:space="preserve">
+    <value>Το πρόγραμμα άλλαξε· ανανεώθηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.Title" xml:space="preserve">
+    <value>Ημέρα βάρδιας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.Loading" xml:space="preserve">
+    <value>Φόρτωση ημέρας…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.NotFound" xml:space="preserve">
+    <value>Η ημέρα βάρδιας δεν βρέθηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.Back" xml:space="preserve">
+    <value>Επιστροφή στον πίνακα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.Timeline" xml:space="preserve">
+    <value>Χρονολόγιο</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.TimelineLabel" xml:space="preserve">
+    <value>Ποιος είναι εν υπηρεσία μέσα στην ημέρα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.Window" xml:space="preserve">
+    <value>{0} έως {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.Members" xml:space="preserve">
+    <value>Στο πρόγραμμα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.NeedsRemaining" xml:space="preserve">
+    <value>Εκκρεμείς ανάγκες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.AllFilled" xml:space="preserve">
+    <value>Όλες οι ανάγκες καλύπτονται.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.SeatsOpen" xml:space="preserve">
+    <value>{0} απαιτούμενες θέσεις είναι ανοιχτές.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.OpenSlots" xml:space="preserve">
+    <value>Χρειάζονται ακόμη {0} άτομα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.AddMember" xml:space="preserve">
+    <value>Προσθήκη μέλους</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.AddTo" xml:space="preserve">
+    <value>Προσθήκη σε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.Add" xml:space="preserve">
+    <value>Προσθήκη</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.ChooseMember" xml:space="preserve">
+    <value>Επιλέξτε μέλος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.Remove" xml:space="preserve">
+    <value>Αφαίρεση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.NoMembers" xml:space="preserve">
+    <value>Κανείς δεν είναι ακόμη σε αυτή την ομάδα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.Warnings" xml:space="preserve">
+    <value>Προειδοποιήσεις</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.ConflictLine" xml:space="preserve">
+    <value>{0}: {1} έως {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.CertLine" xml:space="preserve">
+    <value>{0}: {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.ZoneNote" xml:space="preserve">
+    <value>Οι ώρες είναι στη ζώνη ώρας του τμήματος ({0}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.TitleNew" xml:space="preserve">
+    <value>Νέα βάρδια</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.TitleEdit" xml:space="preserve">
+    <value>Επεξεργασία βάρδιας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Basics" xml:space="preserve">
+    <value>Βασικά</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Name" xml:space="preserve">
+    <value>Όνομα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Code" xml:space="preserve">
+    <value>Κωδικός</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.CodeHint" xml:space="preserve">
+    <value>Σύντομη ετικέτα που εμφανίζεται σε ημερολόγια και πίνακες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Color" xml:space="preserve">
+    <value>Χρώμα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.ContrastOk" xml:space="preserve">
+    <value>Το κείμενο σε αυτό το χρώμα διαβάζεται.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.ContrastLow" xml:space="preserve">
+    <value>Το κείμενο σε αυτό το χρώμα δυσκολεύει την ανάγνωση· επιλέξτε πιο σκούρο ή πιο ανοιχτό χρώμα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Times" xml:space="preserve">
+    <value>Ώρες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Start" xml:space="preserve">
+    <value>Ξεκινά στις</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.LengthHours" xml:space="preserve">
+    <value>Διάρκεια (ώρες)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.LengthMinutes" xml:space="preserve">
+    <value>και λεπτά</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.WindowPreview" xml:space="preserve">
+    <value>Διαρκεί από {0} έως {1}{2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.NextDay" xml:space="preserve">
+    <value> την επόμενη ημέρα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.LaterDay" xml:space="preserve">
+    <value> μετά από {0} ημέρες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.DstNote" xml:space="preserve">
+    <value>Οι ώρες είναι πραγματικός χρόνος: σε αλλαγή ώρας η ημέρα διαρκεί μία ώρα περισσότερο ή λιγότερο.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Type" xml:space="preserve">
+    <value>Τύπος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Assigned" xml:space="preserve">
+    <value>Ανατεθειμένη (μόνιμη σύνθεση)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Signup" xml:space="preserve">
+    <value>Δήλωση συμμετοχής</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.SignupOnly" xml:space="preserve">
+    <value>Μπορείτε να δημιουργείτε μόνο βάρδιες με δήλωση συμμετοχής.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.RequireApproval" xml:space="preserve">
+    <value>Οι δηλώσεις συμμετοχής χρειάζονται έγκριση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Groups" xml:space="preserve">
+    <value>Ομάδες και ανάγκες ρόλων</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.AddGroup" xml:space="preserve">
+    <value>Προσθήκη ομάδας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.ChooseGroup" xml:space="preserve">
+    <value>Επιλέξτε ομάδα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.RemoveGroup" xml:space="preserve">
+    <value>Αφαίρεση ομάδας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Role" xml:space="preserve">
+    <value>Ρόλος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.ChooseRole" xml:space="preserve">
+    <value>Επιλέξτε ρόλο</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Required" xml:space="preserve">
+    <value>Απαιτείται</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.AddRole" xml:space="preserve">
+    <value>Προσθήκη ανάγκης ρόλου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.RemoveRole" xml:space="preserve">
+    <value>Αφαίρεση ανάγκης ρόλου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.NoGroups" xml:space="preserve">
+    <value>Δεν υπάρχουν ακόμη ομάδες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Roster" xml:space="preserve">
+    <value>Μόνιμη σύνθεση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.RosterHint" xml:space="preserve">
+    <value>Μέλη σε κάθε ημέρα της βάρδιας, ανά ομάδα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.AddMember" xml:space="preserve">
+    <value>Προσθήκη μέλους</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.ChooseMember" xml:space="preserve">
+    <value>Επιλέξτε μέλος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.RemoveMember" xml:space="preserve">
+    <value>Αφαίρεση μέλους</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.NoMembers" xml:space="preserve">
+    <value>Κανείς στη μόνιμη σύνθεση ακόμη.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Seats" xml:space="preserve">
+    <value>Θέσεις</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.SeatsHint" xml:space="preserve">
+    <value>Θέσεις προς κάλυψη κάθε ημέρα (χρειάζονται εναλλαγές).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.AddSeat" xml:space="preserve">
+    <value>Προσθήκη θέσης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.SeatName" xml:space="preserve">
+    <value>Όνομα θέσης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.SeatGroup" xml:space="preserve">
+    <value>Ομάδα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.SeatAnyGroup" xml:space="preserve">
+    <value>Ολόκληρη η βάρδια</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.SeatRole" xml:space="preserve">
+    <value>Απαιτεί ρόλο</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.SeatAnyRole" xml:space="preserve">
+    <value>Οποιοδήποτε μέλος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.SeatUnit" xml:space="preserve">
+    <value>Μονάδα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.SeatNoUnit" xml:space="preserve">
+    <value>Χωρίς μονάδα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.SeatMinimum" xml:space="preserve">
+    <value>Ελάχιστο</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.SeatRequired" xml:space="preserve">
+    <value>Υποχρεωτική θέση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.RemoveSeat" xml:space="preserve">
+    <value>Αφαίρεση θέσης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Days" xml:space="preserve">
+    <value>Ημέρες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.DaysHint" xml:space="preserve">
+    <value>Επιλέξτε τις ημερομηνίες που διαρκεί η βάρδια. Οι ημέρες που έχουν ξεκινήσει είναι κλειδωμένες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.DaysSelected" xml:space="preserve">
+    <value>Επιλέχθηκαν {0} ημέρες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.PrevMonth" xml:space="preserve">
+    <value>Προηγούμενος μήνας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.NextMonth" xml:space="preserve">
+    <value>Επόμενος μήνας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Locked" xml:space="preserve">
+    <value>Κλειδωμένο</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.RemoveDaysTitle" xml:space="preserve">
+    <value>Αφαίρεση ημερών</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.RemoveDaysMessage" xml:space="preserve">
+    <value>Αφαίρεση αυτών των {0} ημερών από τη βάρδια; Οι δηλώσεις συμμετοχής σε αυτές ακυρώνονται.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.RemoveDaysConfirm" xml:space="preserve">
+    <value>Αφαίρεση αυτών των {0} ημερών</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.RemoveAllTitle" xml:space="preserve">
+    <value>Δεν απομένουν επερχόμενες ημέρες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.RemoveAllMessage" xml:space="preserve">
+    <value>Έτσι η βάρδια μένει χωρίς επερχόμενες ημέρες. Αφαίρεση παρ' όλα αυτά;</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.RemoveAllConfirm" xml:space="preserve">
+    <value>Αφαίρεση όλων</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Save" xml:space="preserve">
+    <value>Αποθήκευση βάρδιας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Saving" xml:space="preserve">
+    <value>Αποθήκευση…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Saved" xml:space="preserve">
+    <value>Η βάρδια αποθηκεύτηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.SavedWithDays" xml:space="preserve">
+    <value>Η βάρδια αποθηκεύτηκε: προστέθηκαν {0} ημέρες, αφαιρέθηκαν {1}, διατηρήθηκαν {2}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.BackToShifts" xml:space="preserve">
+    <value>Επιστροφή στις βάρδιες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.OpenDetails" xml:space="preserve">
+    <value>Χειριστές και άλλες λεπτομέρειες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Cancel" xml:space="preserve">
+    <value>Άκυρο</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.NameRequired" xml:space="preserve">
+    <value>Εισαγάγετε όνομα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.not_found" xml:space="preserve">
+    <value>Η βάρδια δεν βρέθηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.not_allowed" xml:space="preserve">
+    <value>Δεν μπορείτε να αλλάξετε αυτή τη βάρδια.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.name_required" xml:space="preserve">
+    <value>Εισαγάγετε όνομα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.start_time_invalid" xml:space="preserve">
+    <value>Η ώρα έναρξης δεν είναι έγκυρη.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.end_time_invalid" xml:space="preserve">
+    <value>Η ώρα λήξης δεν είναι έγκυρη.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.duration_out_of_range" xml:space="preserve">
+    <value>Η διάρκεια πρέπει να είναι από 1 λεπτό έως 336 ώρες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.signup_only" xml:space="preserve">
+    <value>Μπορείτε να δημιουργείτε μόνο βάρδιες με δήλωση συμμετοχής.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.groups_outside_scope" xml:space="preserve">
+    <value>Επιλέξτε τουλάχιστον μία ομάδα, όλες από ομάδες που εποπτεύετε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.invalid_group" xml:space="preserve">
+    <value>Μια ομάδα δεν είναι έγκυρη.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.invalid_role" xml:space="preserve">
+    <value>Ένας ρόλος δεν είναι έγκυρος.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.invalid_user" xml:space="preserve">
+    <value>Ένα μέλος δεν είναι έγκυρο.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.invalid_date" xml:space="preserve">
+    <value>Μια ημερομηνία δεν είναι έγκυρη.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.too_many_days" xml:space="preserve">
+    <value>Πάρα πολλές ημέρες σε μία αποθήκευση (το πολύ 400).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.no_days" xml:space="preserve">
+    <value>Επιλέξτε τουλάχιστον μία ημέρα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.invalid_request" xml:space="preserve">
+    <value>Η βάρδια δεν ήταν δυνατό να αποθηκευτεί.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.network" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η σύνδεση με τον διακομιστή. Δοκιμάστε ξανά.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.ErrorGeneric" xml:space="preserve">
+    <value>Η βάρδια δεν ήταν δυνατό να αποθηκευτεί ({0}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.SeatError" xml:space="preserve">
+    <value>Μια θέση δεν ήταν δυνατό να αποθηκευτεί ({0}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Crews.Title" xml:space="preserve">
+    <value>Στατικά πληρώματα βάρδιας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Crews.Loading" xml:space="preserve">
+    <value>Φόρτωση πληρωμάτων…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Crews.LoadFailed" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η ανάγνωση των πληρωμάτων.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Crews.NotCounted" xml:space="preserve">
+    <value>Τα στατικά πληρώματα βάρδιας (μονάδων) δεν μετρούν ως εν υπηρεσία σε αυτό το τμήμα (ρυθμίσεις προγράμματος).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Crews.Empty" xml:space="preserve">
+    <value>Δεν υπάρχουν ημέρες στατικής βάρδιας αυτή την εβδομάδα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Crews.Week" xml:space="preserve">
+    <value>Εβδομάδα της {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Crews.Unit" xml:space="preserve">
+    <value>Μονάδα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Crews.NoUnit" xml:space="preserve">
+    <value>Χωρίς μονάδα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Crews.NoCrew" xml:space="preserve">
+    <value>Χωρίς πλήρωμα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Crews.Edit" xml:space="preserve">
+    <value>Επεξεργασία στατικής βάρδιας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Crews.ViewDay" xml:space="preserve">
+    <value>Προβολή ημέρας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Crews.Off" xml:space="preserve">
+    <value>Εκτός</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Crews.ReadOnly" xml:space="preserve">
+    <value>Τα πληρώματα προέρχονται από στατικές βάρδιες και αλλάζουν στην ίδια τη στατική βάρδια.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.TabsLabel" xml:space="preserve">
+    <value>Χώρος εργασίας βαρδιών</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Board" xml:space="preserve">
+    <value>Πίνακας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Calendar" xml:space="preserve">
+    <value>Ημερολόγιο</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Signups" xml:space="preserve">
+    <value>Δηλώσεις συμμετοχής</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.MySchedule" xml:space="preserve">
+    <value>Το πρόγραμμά μου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.YourShifts" xml:space="preserve">
+    <value>Οι βάρδιες σας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Approvals" xml:space="preserve">
+    <value>Εγκρίσεις</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.OnDuty" xml:space="preserve">
+    <value>Εν υπηρεσία</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Shifts" xml:space="preserve">
+    <value>Βάρδιες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Crews" xml:space="preserve">
+    <value>Στατικές βάρδιες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Templates" xml:space="preserve">
+    <value>Πρότυπα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Staffing" xml:space="preserve">
+    <value>Στελέχωση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.TimeOff" xml:space="preserve">
+    <value>Άδειες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Trades" xml:space="preserve">
+    <value>Ανταλλαγές</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Callbacks" xml:space="preserve">
+    <value>Επανακλήσεις</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Recall" xml:space="preserve">
+    <value>Ανάκληση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Rotations" xml:space="preserve">
+    <value>Εναλλαγές</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Availability" xml:space="preserve">
+    <value>Διαθεσιμότητα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Coverage" xml:space="preserve">
+    <value>Κάλυψη</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.LaborRules" xml:space="preserve">
+    <value>Εργασιακοί κανόνες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.ShiftLogs" xml:space="preserve">
+    <value>Αρχεία βαρδιών</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.TimePay" xml:space="preserve">
+    <value>Χρόνος και αμοιβή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.DispatcherDesk" xml:space="preserve">
+    <value>Γραφείο αποστολής</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Sharing" xml:space="preserve">
+    <value>Κοινοποίηση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.MyNotifications" xml:space="preserve">
+    <value>Οι ειδοποιήσεις μου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Notifications" xml:space="preserve">
+    <value>Ειδοποιήσεις</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Settings" xml:space="preserve">
+    <value>Ρυθμίσεις προγράμματος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.StaffingAutomation" xml:space="preserve">
+    <value>Αυτοματοποίηση στελέχωσης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Action.NewShift" xml:space="preserve">
+    <value>Νέα βάρδια</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Action.NewStaticShift" xml:space="preserve">
+    <value>Νέα στατική βάρδια</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Action.RequestTimeOff" xml:space="preserve">
+    <value>Αίτημα άδειας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Action.StartCallback" xml:space="preserve">
+    <value>Έναρξη επανάκλησης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Action.OpenBoard" xml:space="preserve">
+    <value>Άνοιγμα πίνακα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Action.ClassicDay" xml:space="preserve">
+    <value>Κλασική σελίδα ημέρας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Board.Title" xml:space="preserve">
+    <value>Πίνακας προγράμματος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Board.Subtitle" xml:space="preserve">
+    <value>Ποιος εργάζεται πού, ανά ημέρα, ομάδα και θέση. Σύρετε ένα μέλος ή χρησιμοποιήστε το πληκτρολόγιο: Enter για επιλογή, βέλη για μετακίνηση, Enter για τοποθέτηση.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Day.Title" xml:space="preserve">
+    <value>Ημέρα βάρδιας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Day.Subtitle" xml:space="preserve">
+    <value>Το πρόγραμμα της ημέρας ανά ομάδα και θέση, με τις ώρες κάθε μέλους.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Editor.NewTitle" xml:space="preserve">
+    <value>Νέα βάρδια</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Editor.EditTitle" xml:space="preserve">
+    <value>Επεξεργασία βάρδιας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Editor.Subtitle" xml:space="preserve">
+    <value>Όνομα, ώρες, ομάδες και ανάγκες, μόνιμη σύνθεση, θέσεις και ημέρες σε μία σελίδα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Crews.Title" xml:space="preserve">
+    <value>Στατικές βάρδιες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Crews.Subtitle" xml:space="preserve">
+    <value>Πληρώματα μονάδων από στατικές βάρδιες, μαζί με το πρόγραμμα βαρδιών.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Crews.ListTitle" xml:space="preserve">
+    <value>Στατικές βάρδιες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Crews.Name" xml:space="preserve">
+    <value>Όνομα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Crews.Times" xml:space="preserve">
+    <value>Ώρες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Crews.Units" xml:space="preserve">
+    <value>Μονάδες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Crews.Edit" xml:space="preserve">
+    <value>Επεξεργασία</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Crews.Delete" xml:space="preserve">
+    <value>Διαγραφή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Crews.None" xml:space="preserve">
+    <value>Δεν υπάρχουν ακόμη στατικές βάρδιες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Crews.CrewsTitle" xml:space="preserve">
+    <value>Πληρώματα αυτής της εβδομάδας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Title" xml:space="preserve">
+    <value>Πρότυπα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Subtitle" xml:space="preserve">
+    <value>Αποθηκευμένα προγράμματα ημέρας και ορισμοί βαρδιών. Εφαρμόστε ένα σε εύρος ημερών, πρώτα με προεπισκόπηση.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Empty" xml:space="preserve">
+    <value>Δεν υπάρχουν ακόμη πρότυπα. Αποθηκεύστε το πρόγραμμα μιας ημέρας από τον πίνακα ή μια βάρδια από τον επεξεργαστή της.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Name" xml:space="preserve">
+    <value>Όνομα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Kind" xml:space="preserve">
+    <value>Είδος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Shift" xml:space="preserve">
+    <value>Βάρδια</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Entries" xml:space="preserve">
+    <value>Εγγραφές</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Updated" xml:space="preserve">
+    <value>Ενημερώθηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.KindDay" xml:space="preserve">
+    <value>Πρόγραμμα ημέρας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.KindDefinition" xml:space="preserve">
+    <value>Ορισμός βάρδιας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Apply" xml:space="preserve">
+    <value>Εφαρμογή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Delete" xml:space="preserve">
+    <value>Διαγραφή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.DeleteConfirm" xml:space="preserve">
+    <value>Διαγραφή αυτού του προτύπου; Τα προγράμματα που έχουν ήδη εφαρμοστεί από αυτό δεν αλλάζουν.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Deleted" xml:space="preserve">
+    <value>Το πρότυπο διαγράφηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.ApplyTitle" xml:space="preserve">
+    <value>Εφαρμογή προτύπου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Start" xml:space="preserve">
+    <value>Πρώτη ημέρα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Days" xml:space="preserve">
+    <value>Αριθμός ημερών</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Scope" xml:space="preserve">
+    <value>Εύρος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.ScopeDay" xml:space="preserve">
+    <value>Μόνο αυτές οι ημέρες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.ScopeFrom" xml:space="preserve">
+    <value>Από την πρώτη ημέρα και μετά (μόνιμη σύνθεση)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Mode" xml:space="preserve">
+    <value>Τρόπος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.ModeMerge" xml:space="preserve">
+    <value>Προσθήκη στο υπάρχον πρόγραμμα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.ModeReplace" xml:space="preserve">
+    <value>Αντικατάσταση προγράμματος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Reason" xml:space="preserve">
+    <value>Αιτιολογία (όταν την ζητά εργασιακός κανόνας)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Preview" xml:space="preserve">
+    <value>Προεπισκόπηση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.ApplyNow" xml:space="preserve">
+    <value>Εφαρμογή αυτών των αλλαγών</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Applied" xml:space="preserve">
+    <value>Το πρότυπο εφαρμόστηκε: {0} προστέθηκαν, {1} αφαιρέθηκαν, {2} μετακινήθηκαν.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.PreviewTitle" xml:space="preserve">
+    <value>Τι θα αλλάξει</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Date" xml:space="preserve">
+    <value>Ημέρα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Member" xml:space="preserve">
+    <value>Μέλος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Change" xml:space="preserve">
+    <value>Αλλαγή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.State" xml:space="preserve">
+    <value>Αποτέλεσμα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.NoChanges" xml:space="preserve">
+    <value>Τίποτα δεν θα αλλάξει.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.CreateShift" xml:space="preserve">
+    <value>Νέα βάρδια από αυτό το πρότυπο</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Error" xml:space="preserve">
+    <value>Το πρότυπο δεν ήταν δυνατό να εφαρμοστεί ({0}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Change.Add" xml:space="preserve">
+    <value>Προσθήκη</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Change.Remove" xml:space="preserve">
+    <value>Αφαίρεση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Change.Move" xml:space="preserve">
+    <value>Μετακίνηση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.State.Apply" xml:space="preserve">
+    <value>Θα εφαρμοστεί</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.State.NoChange" xml:space="preserve">
+    <value>Καμία αλλαγή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.State.Skipped" xml:space="preserve">
+    <value>Παραλείφθηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.State.Blocked" xml:space="preserve">
+    <value>Αποκλείστηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.State.Applied" xml:space="preserve">
+    <value>Εφαρμόστηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.State.Failed" xml:space="preserve">
+    <value>Απέτυχε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Shifts.Title" xml:space="preserve">
+    <value>Ορισμοί βαρδιών</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Shifts.Actions" xml:space="preserve">
+    <value>Ενέργειες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Shifts.Open" xml:space="preserve">
+    <value>Άνοιγμα στον επεξεργαστή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.NotFound" xml:space="preserve">
+    <value>Η βάρδια ή η ημέρα δεν βρέθηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Hub" xml:space="preserve">
+    <value>Ρυθμίσεις</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Settings.Title" xml:space="preserve">
+    <value>Ρυθμίσεις βαρδιών</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Settings.Subtitle" xml:space="preserve">
+    <value>Εργαλεία προγραμματισμού, κανόνες της υπηρεσίας και οι δικές σας ρυθμίσεις βαρδιών σε ένα σημείο.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Settings.Scheduling" xml:space="preserve">
+    <value>Προγραμματισμός</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Settings.Department" xml:space="preserve">
+    <value>Κανόνες υπηρεσίας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Settings.Personal" xml:space="preserve">
+    <value>Οι ρυθμίσεις σας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Settings.CrewsHelp" xml:space="preserve">
+    <value>Πληρώματα μονάδων με σταθερό μοτίβο και ποιοι τα στελεχώνουν.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Settings.TemplatesHelp" xml:space="preserve">
+    <value>Αποθηκευμένα προγράμματα ημέρας και ορισμοί βαρδιών για επαναχρησιμοποίηση.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Settings.StaffingHelp" xml:space="preserve">
+    <value>Αλλάξτε ποιος εργάζεται μια ημέρα χωρίς να επεξεργαστείτε τη βάρδια.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Settings.RotationsHelp" xml:space="preserve">
+    <value>Μοτίβα εναλλαγής, πληρώματα και θέσεις για κάθε βάρδια.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Settings.LaborRulesHelp" xml:space="preserve">
+    <value>Όρια ωρών εργασίας και ανάπαυσης, εξαιρέσεις και παρακάμψεις.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Settings.SettingsHelp" xml:space="preserve">
+    <value>Κανόνες της υπηρεσίας για το πώς καταρτίζεται το πρόγραμμα και ποιος θεωρείται σε υπηρεσία.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Settings.StaffingAutomationHelp" xml:space="preserve">
+    <value>Κανόνες που καλύπτουν κενές θέσεις και προσαρμόζουν αυτόματα τη στελέχωση.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Settings.NotificationsHelp" xml:space="preserve">
+    <value>Ποιες ειδοποιήσεις βαρδιών στέλνει η υπηρεσία και πότε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Settings.MyNotificationsHelp" xml:space="preserve">
+    <value>Οι ειδοποιήσεις βαρδιών που λαμβάνετε και η σύνοψή σας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Settings.SharingHelp" xml:space="preserve">
+    <value>Ροές ημερολογίου και κοινόχρηστοι σύνδεσμοι προγράμματος.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Saved" xml:space="preserve">
+    <value>Το πρότυπο αποθηκεύτηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.SaveShiftTitle" xml:space="preserve">
+    <value>Αποθήκευση βάρδιας ως προτύπου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.SaveButton" xml:space="preserve">
+    <value>Αποθήκευση προτύπου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.NewShiftName" xml:space="preserve">
+    <value>Όνομα της νέας βάρδιας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Group" xml:space="preserve">
+    <value>Ομάδα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.AllGroups" xml:space="preserve">
+    <value>Όλες οι ομάδες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Cancel" xml:space="preserve">
+    <value>Ακύρωση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.ReasonRequired" xml:space="preserve">
+    <value>Ένας κανόνας εργασίας απαιτεί αιτιολογία για αυτές τις αλλαγές. Εισαγάγετε μία και κάντε ξανά προεπισκόπηση.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.ApplyShift" xml:space="preserve">
+    <value>Εφαρμογή στη βάρδια</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Day.SaveTemplateTitle" xml:space="preserve">
+    <value>Αποθήκευση αυτής της ημέρας ως προτύπου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Action.EditShift" xml:space="preserve">
+    <value>Επεξεργασία βάρδιας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.ToolsLabel" xml:space="preserve">
+    <value>Αλλαγές προγράμματος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Copy.DayButton" xml:space="preserve">
+    <value>Αντιγραφή ημέρας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Copy.WeekButton" xml:space="preserve">
+    <value>Αντιγραφή εβδομάδας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.Button" xml:space="preserve">
+    <value>Μαζική αλλαγή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Tpl.Button" xml:space="preserve">
+    <value>Εφαρμογή προτύπου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Copy.DayTitle" xml:space="preserve">
+    <value>Αντιγραφή προγράμματος ημέρας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Copy.WeekTitle" xml:space="preserve">
+    <value>Αντιγραφή προγράμματος εβδομάδας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Copy.Intro" xml:space="preserve">
+    <value>Αντιγράφει όσους είναι στο πρόγραμμα σε άλλες ημέρες. Τίποτα δεν αλλάζει μέχρι να ελέγξετε την προεπισκόπηση και να την εφαρμόσετε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Copy.SourceShift" xml:space="preserve">
+    <value>Αντιγραφή από βάρδια</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Copy.SourceDay" xml:space="preserve">
+    <value>Από την ημέρα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Copy.SourceWeek" xml:space="preserve">
+    <value>Από την εβδομάδα που ξεκινά</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Copy.TargetShift" xml:space="preserve">
+    <value>Στη βάρδια</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Copy.SameShift" xml:space="preserve">
+    <value>Η ίδια βάρδια</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Copy.TargetDay" xml:space="preserve">
+    <value>Στην ημέρα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Copy.TargetWeek" xml:space="preserve">
+    <value>Στην εβδομάδα που ξεκινά</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Copy.Through" xml:space="preserve">
+    <value>Έως {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.Title" xml:space="preserve">
+    <value>Μαζική αλλαγή προγράμματος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.Intro" xml:space="preserve">
+    <value>Προσθέστε, αφαιρέστε ή μετακινήστε μέλη σε πολλές ημέρες μαζί. Τίποτα δεν αλλάζει μέχρι να ελέγξετε την προεπισκόπηση και να την εφαρμόσετε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.Changes" xml:space="preserve">
+    <value>Αλλαγές</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.RowLabel" xml:space="preserve">
+    <value>Αλλαγή {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.Kind" xml:space="preserve">
+    <value>Ενέργεια</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.KindAdd" xml:space="preserve">
+    <value>Προσθήκη</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.KindRemove" xml:space="preserve">
+    <value>Αφαίρεση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.KindMove" xml:space="preserve">
+    <value>Μετακίνηση σε άλλη ομάδα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.Member" xml:space="preserve">
+    <value>Μέλος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.ChooseMember" xml:space="preserve">
+    <value>Επιλέξτε μέλος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.FromGroup" xml:space="preserve">
+    <value>Από ομάδα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.ToGroup" xml:space="preserve">
+    <value>Σε ομάδα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.AnyGroup" xml:space="preserve">
+    <value>Οποιαδήποτε ομάδα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.ChooseGroup" xml:space="preserve">
+    <value>Επιλέξτε ομάδα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.AddRow" xml:space="preserve">
+    <value>Προσθήκη άλλης αλλαγής</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.RemoveRow" xml:space="preserve">
+    <value>Αφαίρεση αυτής της αλλαγής</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Tpl.Title" xml:space="preserve">
+    <value>Εφαρμογή προτύπου προγράμματος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Tpl.Intro" xml:space="preserve">
+    <value>Τοποθετεί τα μέλη που είναι αποθηκευμένα σε πρότυπο προγράμματος ημέρας στις ημέρες που επιλέγετε. Τίποτα δεν αλλάζει μέχρι να ελέγξετε την προεπισκόπηση και να την εφαρμόσετε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Tpl.Template" xml:space="preserve">
+    <value>Πρότυπο</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Tpl.ChooseTemplate" xml:space="preserve">
+    <value>Επιλέξτε πρότυπο</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Tpl.Loading" xml:space="preserve">
+    <value>Φόρτωση προτύπων…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Tpl.LoadFailed" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η ανάγνωση των προτύπων.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Tpl.None" xml:space="preserve">
+    <value>Δεν υπάρχουν ακόμη πρότυπα προγράμματος ημέρας. Αποθηκεύστε πρώτα ένα από μια ημέρα βάρδιας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Tpl.Option" xml:space="preserve">
+    <value>{0} ({1} μέλη)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Tpl.ForGroup" xml:space="preserve">
+    <value>Καλύπτει μόνο {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Tpl.Shift" xml:space="preserve">
+    <value>Εφαρμογή στη βάρδια</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Tpl.TemplateShift" xml:space="preserve">
+    <value>Η βάρδια του προτύπου ({0})</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Scope" xml:space="preserve">
+    <value>Διάρκεια της αλλαγής</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.ScopeOneTime" xml:space="preserve">
+    <value>Μία φορά: μόνο οι επιλεγμένες ημέρες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.ScopeOneTimeHint" xml:space="preserve">
+    <value>Η μόνιμη σύνθεση μένει ως έχει.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.ScopePermanent" xml:space="preserve">
+    <value>Μόνιμα: από αυτή την ημέρα και μετά</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.ScopePermanentHint" xml:space="preserve">
+    <value>Η μόνιμη σύνθεση αλλάζει από την ημέρα έναρξης και μετά.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.From" xml:space="preserve">
+    <value>Από</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.To" xml:space="preserve">
+    <value>Έως</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.StartDay" xml:space="preserve">
+    <value>Με έναρξη</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.DaysChosen" xml:space="preserve">
+    <value>{0} ημέρες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Mode" xml:space="preserve">
+    <value>Μέλη που είναι ήδη σε αυτές τις ημέρες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.ModeMerge" xml:space="preserve">
+    <value>Διατήρηση και προσθήκη των νέων μελών</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.ModeReplace" xml:space="preserve">
+    <value>Αντικατάσταση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.ModeReplaceHint" xml:space="preserve">
+    <value>Τα μέλη που δεν είναι στην αντιγραφή ή στο πρότυπο αφαιρούνται από αυτές τις ημέρες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Note" xml:space="preserve">
+    <value>Σημείωση (προαιρετικά)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.NoteHint" xml:space="preserve">
+    <value>Καταγράφεται στο αρχείο ελέγχου.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Preview" xml:space="preserve">
+    <value>Προεπισκόπηση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Previewing" xml:space="preserve">
+    <value>Έλεγχος…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Back" xml:space="preserve">
+    <value>Πίσω</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Apply" xml:space="preserve">
+    <value>Εφαρμογή αλλαγών</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Applying" xml:space="preserve">
+    <value>Εφαρμογή…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.PreviewHeading" xml:space="preserve">
+    <value>Τι θα αλλάξει</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Counts" xml:space="preserve">
+    <value>{0} για αλλαγή, {1} ήδη στη θέση τους, {2} παραλείφθηκαν, {3} μπλοκαρίστηκαν.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.CountsFailed" xml:space="preserve">
+    <value>{0} δεν ήταν δυνατό να αλλάξουν.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.NothingToDo" xml:space="preserve">
+    <value>Τίποτα δεν θα άλλαζε: κάθε μέλος είναι ήδη εκεί όπου το τοποθετεί αυτή η αλλαγή.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.BlockedNote" xml:space="preserve">
+    <value>Ένας εργασιακός κανόνας εμποδίζει αυτή την αλλαγή, οπότε δεν μπορεί να εφαρμοστεί. Αλλάξτε τις ημέρες ή τα μέλη και κάντε ξανά προεπισκόπηση.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.TableCaption" xml:space="preserve">
+    <value>Προγραμματισμένες αλλαγές</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.ColChange" xml:space="preserve">
+    <value>Αλλαγή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.ColResult" xml:space="preserve">
+    <value>Αποτέλεσμα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.ColNotes" xml:space="preserve">
+    <value>Αιτία ή προειδοποίηση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.ChangeAdd" xml:space="preserve">
+    <value>Προσθήκη στο {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.ChangeRemove" xml:space="preserve">
+    <value>Αφαίρεση από το {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.ChangeMove" xml:space="preserve">
+    <value>Μετακίνηση από {0} σε {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.FromDate" xml:space="preserve">
+    <value>Από {0} και μετά</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.State.Apply" xml:space="preserve">
+    <value>Θα αλλάξει</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.State.NoChange" xml:space="preserve">
+    <value>Ήδη στη θέση του</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.State.Skipped" xml:space="preserve">
+    <value>Παραλείφθηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.State.Blocked" xml:space="preserve">
+    <value>Μπλοκαρίστηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.State.Applied" xml:space="preserve">
+    <value>Άλλαξε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.State.Failed" xml:space="preserve">
+    <value>Απέτυχε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.ErrorGeneric" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η αλλαγή του προγράμματος ({0}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Err.ShiftRequired" xml:space="preserve">
+    <value>Επιλέξτε βάρδια.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Err.DateInvalid" xml:space="preserve">
+    <value>Εισαγάγετε έγκυρη ημερομηνία.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Err.RangeBackwards" xml:space="preserve">
+    <value>Η ημερομηνία λήξης είναι πριν από την ημερομηνία έναρξης.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Err.TooManyDays" xml:space="preserve">
+    <value>Επιλέξτε το πολύ {0} ημέρες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Err.SameDay" xml:space="preserve">
+    <value>Επιλέξτε διαφορετική ημέρα ή βάρδια για αντιγραφή.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Err.NoChanges" xml:space="preserve">
+    <value>Προσθέστε τουλάχιστον μία αλλαγή.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Err.MemberRequired" xml:space="preserve">
+    <value>Επιλέξτε μέλος για κάθε αλλαγή.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Err.GroupRequired" xml:space="preserve">
+    <value>Επιλέξτε τις ομάδες για κάθε προσθήκη και μετακίνηση.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Err.MoveSameGroup" xml:space="preserve">
+    <value>Μια μετακίνηση χρειάζεται δύο διαφορετικές ομάδες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Err.TooMany" xml:space="preserve">
+    <value>Είναι πάρα πολλές αλλαγές μαζί (το πολύ {0}). Επιλέξτε λιγότερες ημέρες ή μέλη.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Err.TemplateRequired" xml:space="preserve">
+    <value>Επιλέξτε πρότυπο.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.AnnounceApplied" xml:space="preserve">
+    <value>Το πρόγραμμα ενημερώθηκε: {0} προστέθηκαν, {1} αφαιρέθηκαν, {2} μετακινήθηκαν.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.AnnounceAppliedFailed" xml:space="preserve">
+    <value>Το πρόγραμμα ενημερώθηκε: {0} προστέθηκαν, {1} αφαιρέθηκαν, {2} μετακινήθηκαν. {3} δεν ήταν δυνατό να αλλάξουν.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.not_found" xml:space="preserve">
+    <value>Η βάρδια, η ημέρα ή το πρότυπο δεν βρέθηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.not_allowed" xml:space="preserve">
+    <value>Δεν επιτρέπεται να κάνετε αυτή την αλλαγή.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.invalid_request" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η αλλαγή του προγράμματος.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.invalid_scope" xml:space="preserve">
+    <value>Επιλέξτε μία φορά ή μόνιμα (μια μόνιμη αλλαγή έχει μία ημέρα έναρξης).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.too_many" xml:space="preserve">
+    <value>Είναι πάρα πολλές αλλαγές μαζί. Επιλέξτε λιγότερες ημέρες ή μέλη.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.not_member" xml:space="preserve">
+    <value>Δεν είναι πλέον μέλος του τμήματος.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.invalid_group" xml:space="preserve">
+    <value>Η ομάδα δεν ανήκει σε αυτή τη βάρδια.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.day_in_past" xml:space="preserve">
+    <value>Η ημέρα έχει ξεκινήσει ή τελειώσει.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.no_shift_day" xml:space="preserve">
+    <value>Η βάρδια δεν λειτουργεί αυτή την ημέρα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.already_on" xml:space="preserve">
+    <value>Ήδη στο πρόγραμμα εκεί.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.not_on" xml:space="preserve">
+    <value>Δεν είναι στο πρόγραμμα εκεί.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.not_assigned_shift" xml:space="preserve">
+    <value>Μόνο μια ανατεθειμένη βάρδια (μόνιμη σύνθεση) μπορεί να αλλάξει από μια ημέρα και μετά. Επιλέξτε μία φορά.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.labor_rule_blocked" xml:space="preserve">
+    <value>Ένας εργασιακός κανόνας εμποδίζει αυτή την αλλαγή.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.requires_reason" xml:space="preserve">
+    <value>Ένας εργασιακός κανόνας ζητά αιτιολογία.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.failed" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η αποθήκευση της αλλαγής.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.qualification_missing" xml:space="preserve">
+    <value>Λείπει ένα προσόν που χρειάζεται η ομάδα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.on_leave" xml:space="preserve">
+    <value>Σε άδεια εκείνη την ημέρα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.labor_rule_warning" xml:space="preserve">
+    <value>Ένας εργασιακός κανόνας προειδοποιεί για αυτή την αλλαγή.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.empty_template" xml:space="preserve">
+    <value>Το πρότυπο δεν έχει μέλη.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.network" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η σύνδεση με τον διακομιστή. Δοκιμάστε ξανά.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.ApplyToPast" xml:space="preserve">
+    <value>Εφαρμογή των νέων ωρών και σε ημέρες που έχουν ήδη ξεκινήσει</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.ApplyToPastHelp" xml:space="preserve">
+    <value>Οι ημέρες που έχουν ξεκινήσει κρατούν τις ώρες τους, εκτός αν επιλεγεί αυτό. Η αλλαγή καταγράφεται στο αρχείο ελέγχου.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ScopeSignupOnly" xml:space="preserve">
+    <value>Μια βάρδια εγγραφής δεν έχει μόνιμη σύνθεση, οπότε οι αλλαγές ισχύουν μόνο για τις ημέρες που επιλέγετε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.not_assigned_shift" xml:space="preserve">
+    <value>Αυτή είναι βάρδια εγγραφής και δεν έχει μόνιμη σύνθεση. Χρησιμοποιήστε «Μόνο αυτή την ημέρα».</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.already_on" xml:space="preserve">
+    <value>Αυτό το μέλος είναι ήδη στη σύνθεση εκεί.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.not_on" xml:space="preserve">
+    <value>Αυτό το μέλος δεν είναι στη σύνθεση εκεί.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Day.Tools" xml:space="preserve">
+    <value>Εργαλεία για αυτή την ημέρα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Day.PanelsLabel" xml:space="preserve">
+    <value>Εγγραφές, ανταλλαγές και διεκπεραιωτές</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Day.PanelsLoading" xml:space="preserve">
+    <value>Φόρτωση εγγραφών, ανταλλαγών και διεκπεραιωτών…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Day.PanelsFailed" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η φόρτωση εγγραφών, ανταλλαγών και διεκπεραιωτών για αυτή την ημέρα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Day.PanelsRetry" xml:space="preserve">
+    <value>Δοκιμάστε ξανά</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Options.Title" xml:space="preserve">
+    <value>Διεκπεραίωση και αυτοματοποίηση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Options.Subtitle" xml:space="preserve">
+    <value>Διεκπεραιωτές σε υπηρεσία και αυτοματοποίηση στελέχωσης για αυτή τη βάρδια</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Options.Save" xml:space="preserve">
+    <value>Αποθήκευση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Options.Saved" xml:space="preserve">
+    <value>Οι ρυθμίσεις διεκπεραίωσης και αυτοματοποίησης αποθηκεύτηκαν.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Options.BackToEditor" xml:space="preserve">
+    <value>Επιστροφή στον επεξεργαστή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.PendingCount" xml:space="preserve">
+    <value>{0} σε αναμονή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Actions.Menu" xml:space="preserve">
+    <value>Έναρξη…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Actions.NewShift" xml:space="preserve">
+    <value>Νέα βάρδια</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Actions.NewRotation" xml:space="preserve">
+    <value>Νέα εναλλαγή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Actions.RequestTimeOff" xml:space="preserve">
+    <value>Αίτηση άδειας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Actions.PrintRoster" xml:space="preserve">
+    <value>Εκτύπωση σύνθεσης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Actions.StartCallback" xml:space="preserve">
+    <value>Έναρξη ανάκλησης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.Views" xml:space="preserve">
+    <value>Επόμενες ή προηγούμενες ημέρες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.History" xml:space="preserve">
+    <value>Ιστορικό</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.HistoryRange" xml:space="preserve">
+    <value>Εμφάνιση από {0} έως {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.HistoryHours" xml:space="preserve">
+    <value>{0} ώρες σε βάρδια αυτές τις ημέρες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.HistoryEmpty" xml:space="preserve">
+    <value>Καμία προηγούμενη βάρδια από {0} έως {1}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.HistoryOlder" xml:space="preserve">
+    <value>Εμφάνιση παλαιότερων ημερών</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.HistoryLoaded" xml:space="preserve">
+    <value>Φορτώθηκαν {0} έως {1}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.HistoryEnd" xml:space="preserve">
+    <value>Το ιστορικό εδώ φτάνει {0} ημέρες πίσω.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.Removed" xml:space="preserve">
+    <value>Αφαιρέσεις ή απορρίψεις</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.RemovedHelp" xml:space="preserve">
+    <value>Ημέρες από τις οποίες σε αφαίρεσε ένας επόπτης ή απέρριψε το αίτημά σου, από πριν από μία εβδομάδα έως {0} ημέρες μπροστά. Μια ημέρα στην οποία σε επαναφέρουν φεύγει από αυτή τη λίστα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.RemovedBadge" xml:space="preserve">
+    <value>Αφαιρέθηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.RefusedBadge" xml:space="preserve">
+    <value>Απορρίφθηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.RemovedNote" xml:space="preserve">
+    <value>Σημείωση: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

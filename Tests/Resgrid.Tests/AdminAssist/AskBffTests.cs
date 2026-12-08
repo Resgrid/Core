@@ -62,6 +62,11 @@ namespace Resgrid.Tests.AdminAssist
 		// Web map routing (route plan editor, Live / Station Routing, Directions, View Call ETAs) goes through the BFF.
 		[TestCase("api/v4/Routing/GetRoute", 30, false)]
 		[TestCase("api/v4/Routing/GetActiveNavigations", 30, false)]
+		// The Shifts workspace (SM2): the roster board and the workspace pages' shift routes go through the BFF.
+		[TestCase("api/v4/ShiftBoard/GetBoard", 30, false)]
+		[TestCase("api/v4/ShiftBoard/AssignMember", 30, false)]
+		[TestCase("api/v4/Shifts/GetMyShifts", 30, false)]
+		[TestCase("api/v4/ShiftRosterChanges/JoinWaitlist", 30, false)]
 		public async Task Attended_grant_and_extended_deadline_are_limited_to_expected_routes(string path, int seconds, bool grantExpected)
 		{
 			using var fixture = new Fixture();

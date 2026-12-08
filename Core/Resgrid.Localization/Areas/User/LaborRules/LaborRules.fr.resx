@@ -210,6 +210,18 @@
     <value>Une garde de {0} heures nécessite une pause après {1} heures.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Kind.OverlappingShift" xml:space="preserve">
+    <value>Garde qui se chevauche</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.OverlappingShift" xml:space="preserve">
+    <value>Chevauche {0} pendant {1} heures.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.OverlappingShiftUnnamed" xml:space="preserve">
+    <value>Chevauche une autre garde pendant {0} heures.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="Explain.RollingAverageHours" xml:space="preserve">
     <value>Le travail atteint en moyenne {0} heures par semaine sur la période de référence ; la limite est de {1} heures.</value>
     <comment>machine-translated</comment>

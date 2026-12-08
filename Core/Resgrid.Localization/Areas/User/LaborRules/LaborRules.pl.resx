@@ -210,6 +210,18 @@
     <value>Zmiana trwająca {0} godz. wymaga przerwy po {1} godz.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Kind.OverlappingShift" xml:space="preserve">
+    <value>Nakładająca się zmiana</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.OverlappingShift" xml:space="preserve">
+    <value>Nakłada się na {0} przez {1} godz.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.OverlappingShiftUnnamed" xml:space="preserve">
+    <value>Nakłada się na inną zmianę przez {0} godz.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="Explain.RollingAverageHours" xml:space="preserve">
     <value>Praca wynosi średnio {0} godz. tygodniowo w okresie rozliczeniowym; limit to {1} godz.</value>
     <comment>machine-translated</comment>

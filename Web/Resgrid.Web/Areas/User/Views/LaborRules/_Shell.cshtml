@@ -51,6 +51,8 @@
         <small class="text-muted">@text["Intro"]</small>
     </div>
     <div class="col-sm-12 rgw-module-navigation">
+        @* The Shifts workspace strip, then this module's own sections as the lighter second strip. *@
+        @await Component.InvokeAsync("ShiftWorkspaceTabs", new { active = "LaborRules" })
         @await Html.PartialAsync("~/Areas/User/Views/Shared/_ModuleTabs.cshtml", tabs)
     </div>
 </div>

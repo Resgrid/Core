@@ -131,6 +131,12 @@ namespace Resgrid.Providers.Bus.Rabbit
 			Id = Guid.NewGuid(), Type = (int)EventingTypes.DispatcherQueueUpdated, TimeStamp = DateTime.UtcNow, DepartmentId = departmentId, ItemId = dispatcherQueueItemId ?? string.Empty, Payload = payload
 		}.SerializeJson());
 
+		/// <summary>A shift roster changed (EventingTypes 22, shifts plan SM1); item id is the shift day id (empty when shift-wide), payload { shiftId, shiftDayId, day, change }.</summary>
+		public Task<bool> ShiftRosterUpdated(int departmentId, string shiftDayId, string payload) => SendMessage(Topics.EventingTopic, new EventingMessage
+		{
+			Id = Guid.NewGuid(), Type = (int)EventingTypes.ShiftRosterUpdated, TimeStamp = DateTime.UtcNow, DepartmentId = departmentId, ItemId = shiftDayId ?? string.Empty, Payload = payload
+		}.SerializeJson());
+
 		public Task<bool> OutstandingRequirementsUpdated(int departmentId, int callId, string payload) => SendMessage(Topics.EventingTopic, new EventingMessage
 		{
 			Id = Guid.NewGuid(), Type = (int)EventingTypes.OutstandingRequirementsUpdated, TimeStamp = DateTime.UtcNow, DepartmentId = departmentId, ItemId = callId.ToString(), Payload = payload
@@ -209,22 +215,32 @@ namespace Resgrid.Providers.Bus.Rabbit
 		{
 			try
 			{
-				// Validate/create connection first so a reconnect clears _exchangeDeclared
+				// Validate/create connection first so a reconnect clears _exchangeDeclared. Null while the broker is
+				// unreachable (bounded by the connect limit, at once during the unavailable backoff).
 				var connection = await RabbitConnection.CreateConnection(clientName);
+
+				if (connection == null)
+				{
+					Framework.Logging.LogError("RabbitTopicProvider->SendMessage no broker connection; eventing message not published.");
+					return false;
+				}
 
 				if (_exchangeDeclared)
 					return true;
 
-				if (connection != null)
+				await RabbitTimeouts.RunAsync(async cancellationToken =>
 				{
 					// await using to close the channel via DisposeAsync and release its channel number (see SendMessage).
-					await using (var channel = await connection.CreateChannelAsync())
+					await using (var channel = await connection.CreateChannelAsync(cancellationToken: cancellationToken))
 					{
-						await channel.ExchangeDeclareAsync(RabbitConnection.SetQueueNameForEnv(Topics.EventingTopic), "fanout");
+						await channel.ExchangeDeclareAsync(RabbitConnection.SetQueueNameForEnv(Topics.EventingTopic), "fanout",
+							cancellationToken: cancellationToken);
 					}
 
-					_exchangeDeclared = true;
-				}
+					return true;
+				}, RabbitTimeouts.Publish, "eventing exchange declaration");
+
+				_exchangeDeclared = true;
 			}
 			catch (Exception ex)
 			{
@@ -277,36 +293,48 @@ namespace Resgrid.Providers.Bus.Rabbit
 		{
 			var connection = await RabbitConnection.CreateConnection(_clientName);
 			if (connection == null)
-				return false;
-
-			var channelOptions = requirePublisherConfirmation
-				? new CreateChannelOptions(true, true)
-				: null;
-			await using (var channel = channelOptions == null
-				? await connection.CreateChannelAsync()
-				: await connection.CreateChannelAsync(channelOptions))
 			{
-				using var publishTimeout = requirePublisherConfirmation
-					? new System.Threading.CancellationTokenSource(
-						TimeSpan.FromSeconds(Math.Max(1, UnitTrackingConfig.QueuePublishTimeoutSeconds)))
-					: null;
-				await channel.BasicPublishAsync(
-					exchange: RabbitConnection.SetQueueNameForEnv(topicName),
-					routingKey: "",
-					mandatory: false,
-					basicProperties: new BasicProperties
-					{
-						DeliveryMode = requirePublisherConfirmation
-							? DeliveryModes.Persistent
-							: DeliveryModes.Transient
-					},
-					// UTF8: chat payloads carry emoji/unicode; superset of the ASCII previously used and
-					// the inbound consumer already decodes UTF8.
-					body: Encoding.UTF8.GetBytes(message),
-					cancellationToken: publishTimeout?.Token ?? default);
+				Framework.Logging.LogError($"RabbitTopicProvider->SendMessage no broker connection; {topicName} message not published.");
+				return false;
 			}
 
-			return true;
+			var attempt = new RabbitPublishAttempt();
+			try
+			{
+				// Channel open, publish and channel close sit inside one limit (see RabbitTimeouts).
+				return await RabbitTimeouts.RunAsync(async cancellationToken =>
+				{
+					var channelOptions = requirePublisherConfirmation
+						? new CreateChannelOptions(true, true)
+						: null;
+					await using (var channel = await connection.CreateChannelAsync(channelOptions, cancellationToken))
+					{
+						await channel.BasicPublishAsync(
+							exchange: RabbitConnection.SetQueueNameForEnv(topicName),
+							routingKey: "",
+							mandatory: false,
+							basicProperties: new BasicProperties
+							{
+								DeliveryMode = requirePublisherConfirmation
+									? DeliveryModes.Persistent
+									: DeliveryModes.Transient
+							},
+							// UTF8: chat payloads carry emoji/unicode; superset of the ASCII previously used and
+							// the inbound consumer already decodes UTF8.
+							body: Encoding.UTF8.GetBytes(message),
+							cancellationToken: cancellationToken);
+
+						attempt.MarkPublished();
+					}
+
+					return true;
+				}, RabbitTimeouts.PublishFor(requirePublisherConfirmation), $"publish to {topicName}");
+			}
+			catch (TimeoutException) when (attempt.Published)
+			{
+				// The broker took the message; only the channel close ran long.
+				return true;
+			}
 		}
 	}
 }

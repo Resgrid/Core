@@ -45,6 +45,11 @@
                             {
                                 <span class="label label-default">@text["EscalatedBadge"]</span>
                             }
+                            @if (request.IsRelief)
+                            {
+                                <span class="label label-info" id="timeOffReliefBadge">@text["ReliefBadge"]</span>
+                                <div class="help-block">@text["ReliefHelp"]</div>
+                            }
                         </dd>
                         <dt>@text["TypeLabel"]</dt>
                         <dd>

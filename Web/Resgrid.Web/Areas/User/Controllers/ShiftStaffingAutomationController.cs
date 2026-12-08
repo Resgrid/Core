@@ -143,7 +143,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (model.HoldoverOn && (model.HoldoverMaxMinutes < 1 || model.HoldoverMaxMinutes > ShiftStaffingAutomationConfig.MaxHoldoverMinutes))
 				ModelState.AddModelError(nameof(model.HoldoverMaxMinutes), String.Format(_localizer["HoldoverMinutesInvalid"].Value, ShiftStaffingAutomationConfig.MaxHoldoverMinutes));
 
-			if (model.Enabled && model.SelectedShiftsOnly && !model.ShiftIds.Any(id => model.Shifts.Any(s => s.ShiftId == id)))
+			// Static crews alone are a valid choice: "only the shifts ticked below" with none ticked covers just the static shifts.
+			if (model.Enabled && model.SelectedShiftsOnly && !model.IncludeStaticShifts && !model.ShiftIds.Any(id => model.Shifts.Any(s => s.ShiftId == id)))
 				ModelState.AddModelError(nameof(model.ShiftIds), _localizer["ChooseShifts"]);
 
 			// A target must be offered, or be the one already saved (kept as its own entry, so saving the page never changes it).

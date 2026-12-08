@@ -1,0 +1,74 @@
+@using Resgrid.Model
+@using Resgrid.Web.Areas.User.Models.Shifts
+@model Resgrid.Web.Areas.User.Models.Shifts.ShiftDayView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Shifts.Shifts> localizer
+@*
+	The caller's status on one shift day and their sign-up buttons (ViewShift and the workspace day page's panels, DayPanels).
+	Your own sign-up can be traded from here (Shifts/RequestTrade); the day panels also offer withdrawing it, which the classic page
+	shows on its roster row instead (ViewData["ShowWithdraw"]).
+*@
+@{
+	var mine = Model.Groups.SelectMany(x => x.Roster).Concat(Model.OtherRoster).FirstOrDefault(x => x.IsYou && x.ShiftSignupId > 0);
+	var showWithdraw = ViewData["ShowWithdraw"] as bool? == true;
+}
+<div class="ibox float-e-margins">
+	<div class="ibox-title">
+		<h5>@localizer["YourStatusHeader"]</h5>
+	</div>
+	<div class="ibox-content">
+		@if (Model.MyStatus == ShiftDayUserStatus.OnDuty)
+		{
+			<p><span class="label label-success">@localizer["MyStatusOnDuty"]</span></p>
+		}
+		else if (Model.MyStatus == ShiftDayUserStatus.OnLeave)
+		{
+			<p><span class="label label-warning">@localizer["MyStatusOnLeave"]</span></p>
+		}
+		else if (Model.MyStatus == ShiftDayUserStatus.Pending)
+		{
+			<p><span class="label label-warning">@localizer["MyStatusPending"]</span></p>
+		}
+		else if (Model.MyStatus == ShiftDayUserStatus.Removed)
+		{
+			<p><span class="label label-danger">@localizer["MyStatusRemoved"]</span></p>
+			@if (!String.IsNullOrWhiteSpace(Model.MyReviewNote))
+			{
+				<p><strong>@localizer["ReviewNoteLabel"]:</strong> @Model.MyReviewNote</p>
+			}
+		}
+		else
+		{
+			<p class="text-muted">@localizer["MyStatusNone"]</p>
+		}
+
+		@foreach (var group in Model.Groups.Where(x => x.CanSignup))
+		{
+			<form method="post" asp-controller="Shifts" asp-action="ShiftDaySignup" asp-route-area="User" class="m-b-xs">
+				<input type="hidden" name="shiftDayId" value="@Model.ShiftDayId" />
+				<input type="hidden" name="groupId" value="@group.DepartmentGroupId" />
+				<button type="submit" class="btn btn-success btn-block">@localizer["SignupForShiftWith"] @group.Name</button>
+			</form>
+		}
+		@if (Model.CanSignupWithoutGroup)
+		{
+			<form method="post" asp-controller="Shifts" asp-action="ShiftDaySignup" asp-route-area="User" class="m-b-xs">
+				<input type="hidden" name="shiftDayId" value="@Model.ShiftDayId" />
+				<button type="submit" class="btn btn-success btn-block">@localizer["SignupForShift"]</button>
+			</form>
+		}
+		@if (mine != null && !Model.IsOver && !Model.IsActive && !mine.ApprovalPending)
+		{
+			<div class="m-t-sm">
+				<a id="shiftDayRequestTrade" class="btn btn-default btn-block" href="@Url.Action("RequestTrade", "Shifts", new { area = "User", shiftSignupId = mine.ShiftSignupId })">@localizer["RequestTrade"]</a>
+				@if (showWithdraw && mine.CanWithdraw && !mine.CanManage)
+				{
+					<form method="post" asp-controller="Shifts" asp-action="DeleteShiftDaySignup" asp-route-area="User" class="m-t-xs">
+						<input type="hidden" name="shiftSignupId" value="@mine.ShiftSignupId" />
+						<input type="hidden" name="shiftDayId" value="@Model.ShiftDayId" />
+						<button type="submit" id="shiftDayWithdraw" class="btn btn-default btn-block" data-confirm="@localizer["WithdrawConfirm"]">@localizer["WithdrawButton"]</button>
+					</form>
+				}
+			</div>
+		}
+	</div>
+</div>

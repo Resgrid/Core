@@ -679,7 +679,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="WindowHelp" xml:space="preserve">
-    <value>Залиште порожнім для цілого дня. Час переходить через північ (з 19:00 до 07:00).</value>
+    <value>Залиште порожнім для всього дня. Години рахуються від початку зміни (00:00 — початок), тож 12:00–00:00 — друга половина 24-годинної зміни.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="SavePosition" xml:space="preserve">
@@ -806,6 +806,110 @@
     <value>Не допущено (немає кваліфікації): {0}</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="ReliefTimeOffLabel" xml:space="preserve">
+    <value>Надати як відсутність</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefTimeOffNone" xml:space="preserve">
+    <value>Ні (звичайний вихідний за ротацією)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefTimeOffHelp" xml:space="preserve">
+    <value>З типом кожен вихідний за ротацією стає схваленим запитом на відсутність цього типу, тож враховується у списку відсутніх, табелях і звітах про відсутність. Змінюється лише тут: зміна типу повторно надає майбутні вихідні правила.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefTimeOffType" xml:space="preserve">
+    <value>Відсутність: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefDayAsTimeOff" xml:space="preserve">
+    <value>Відсутність</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeatOverridden" xml:space="preserve">
+    <value>Учасника призначено на цей день попри блокування кваліфікації.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeatOverrideRemoved" xml:space="preserve">
+    <value>Скасування видалено. Блокування кваліфікації для місця знову діє.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OverriddenBadge" xml:space="preserve">
+    <value>Скасовано блок</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemoveOverride" xml:space="preserve">
+    <value>Прибрати скасування</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeatAnyway" xml:space="preserve">
+    <value>Призначити попри це</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeatAnywayFor" xml:space="preserve">
+    <value>Призначити {0} попри це</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmSeatAnyway" xml:space="preserve">
+    <value>Призначити цього учасника на цей день, хоча його кваліфікація не чинна? Скасування буде записано в журнал аудиту.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionsHeader" xml:space="preserve">
+    <value>Пропозиції</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionsHelp" xml:space="preserve">
+    <value>Хто міг би зайняти це місце. Нічого не призначається, доки ви не зміните графік.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionMoveUp" xml:space="preserve">
+    <value>Перевести {0} з {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionBackfill" xml:space="preserve">
+    <value>а {0} займає те місце</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionOnDuty" xml:space="preserve">
+    <value>на чергуванні</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionCallIn" xml:space="preserve">
+    <value>виклик</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionNoBackfill" xml:space="preserve">
+    <value>нікому зайняти звільнене місце</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionOptionalSeat" xml:space="preserve">
+    <value>необов'язкове місце</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionCallInMember" xml:space="preserve">
+    <value>Викликати {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionStandBy" xml:space="preserve">
+    <value>У резерві</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoSuggestions" xml:space="preserve">
+    <value>Ніхто на чергуванні чи поза ним не може зайняти це місце.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartHandover" xml:space="preserve">
+    <value>Почати передачу зміни</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetUpHandover" xml:space="preserve">
+    <value>Налаштувати передачу зміни</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetUpHandoverHelp" xml:space="preserve">
+    <value>Установіть шаблон запису передачі зміни, щоб починати передачу з дня зміни.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="ShiftRotationButton" xml:space="preserve">
     <value>Ротація</value>
     <comment>machine-translated</comment>
@@ -880,6 +984,14 @@
   </data>
   <data name="Error.AlreadyCancelled" xml:space="preserve">
     <value>Цей компенсаційний день уже скасовано або він розпочався.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotBlocked" xml:space="preserve">
+    <value>Цього учасника не відсторонено від цього місця, тож нічого скасовувати.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidTimeOffType" xml:space="preserve">
+    <value>Виберіть один з активних типів відсутності підрозділу.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Error.InvalidWindow" xml:space="preserve">

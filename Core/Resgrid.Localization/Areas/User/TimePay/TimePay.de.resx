@@ -1065,6 +1065,33 @@
     <value>Durch senkrechten Strich getrennt (|)</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="FormatXlsx" xml:space="preserve">
+    <value>Tabelle (.xlsx)</value>
+  </data>
+  <data name="EgressTitle" xml:space="preserve">
+    <value>Dateien aus Resgrid versenden</value>
+  </data>
+  <data name="EgressHelp" xml:space="preserve">
+    <value>Für den Download einer Lohndatei auf der Exportseite ist nichts weiter nötig. Ein Workflow-Schritt am Auslöser „Lohnexport erstellt“ kann die Datei außerdem per E-Mail senden oder an ein von Ihrer Organisation gewähltes Ziel hochladen; er sendet Dateien erst, nachdem jemand mit der Berechtigung Lohnexport dies für dieses Profil bestätigt hat. Eine Änderung von Format, Spalten oder Beträgen hebt die Bestätigung auf.</value>
+  </data>
+  <data name="EgressAcknowledgedOn" xml:space="preserve">
+    <value>Bestätigt am {0}: Workflow-Schritte dürfen die Dateien dieses Profils senden.</value>
+  </data>
+  <data name="EgressNotAcknowledged" xml:space="preserve">
+    <value>Nicht bestätigt: Workflow-Schritte senden die Dateien dieses Profils nicht.</value>
+  </data>
+  <data name="EgressAcknowledge" xml:space="preserve">
+    <value>Versand der Dateien bestätigen</value>
+  </data>
+  <data name="EgressWithdraw" xml:space="preserve">
+    <value>Bestätigung zurückziehen</value>
+  </data>
+  <data name="EgressAcknowledged" xml:space="preserve">
+    <value>Workflow-Schritte dürfen die Dateien dieses Profils jetzt senden.</value>
+  </data>
+  <data name="EgressWithdrawn" xml:space="preserve">
+    <value>Workflow-Schritte senden die Dateien dieses Profils nicht mehr.</value>
+  </data>
   <data name="FormatSemicolon" xml:space="preserve">
     <value>Semikolongetrennt</value>
     <comment>machine-translated</comment>
@@ -2184,5 +2211,146 @@
   <data name="PresetLegalNotice" xml:space="preserve">
     <value>Keine Rechtsberatung. Vorlagen (US-FLSA 40-Stunden-Woche und 7(k), privater Rettungsdienst, EU- und UK-Arbeitszeit) sind vorgeschlagene Ausgangswerte aus veröffentlichten Regeln. Überstundengrenzen, Arbeitszeiträume und Durchschnittsgrenzen unterscheiden sich je nach Rechtsordnung und Vereinbarung und ändern sich mit der Zeit. Prüfen Sie jede Zahl anhand der Gesetze Ihrer Rechtsordnung, Ihrer Arbeits- und Tarifverträge und mit Ihrer Rechts- oder Lohnberatung, bevor Sie nach einem Regelsatz abrechnen.</value>
     <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorApproverHasLines" xml:space="preserve">
+    <value>Sie haben Zeilen auf dieser Zeitkarte hinzugefügt oder geändert, daher muss eine andere genehmigende Person sie genehmigen.</value>
+  </data>
+  <data name="ApproverHasLinesNote" xml:space="preserve">
+    <value>Sie haben Zeilen auf dieser Karte hinzugefügt oder geändert. Eine andere genehmigende Person genehmigt sie.</value>
+  </data>
+  <data name="ErrorLocationRequired" xml:space="preserve">
+    <value>Ihre Organisation akzeptiert Stempelungen nur an einer Wache. Erlauben Sie auf diesem Gerät den Standort und versuchen Sie es erneut, oder geben Sie einen Wachencode ein.</value>
+  </data>
+  <data name="ErrorOutsideGeofence" xml:space="preserve">
+    <value>Diese Stempelung liegt außerhalb aller Wachen, die Ihre Organisation prüft. Stempeln Sie an einer Wache oder geben Sie einen Wachencode ein.</value>
+  </data>
+  <data name="ErrorKioskCodeInvalid" xml:space="preserve">
+    <value>Dieser Wachencode ist nicht aktuell. Geben Sie den Code ein, den der Wachenbildschirm jetzt zeigt.</value>
+  </data>
+  <data name="ErrorKioskNotFound" xml:space="preserve">
+    <value>Dieses Wachen-Terminal wurde nicht gefunden.</value>
+  </data>
+  <data name="ErrorPaySourcesUnavailable" xml:space="preserve">
+    <value>Die Schichtdaten konnten gerade nicht gelesen werden, daher wurde die Zeitkarte nicht neu erstellt. Versuchen Sie es in einigen Minuten erneut.</value>
+  </data>
+  <data name="Finding_recall_callback" xml:space="preserve">
+    <value>Auf eine Alarmierung mit „komme“ geantwortet: Bestätigen Sie die geleisteten Einsatzstunden.</value>
+  </data>
+  <data name="Finding_nominal_fee_ceiling" xml:space="preserve">
+    <value>Die Vergütung pro Einsatz und die Aufwandsentschädigungen liegen in diesem Zeitraum über dem von der Organisation festgelegten Anteil für eine geringfügige Entschädigung. Klären Sie das mit Ihrer eigenen Beratung.</value>
+  </data>
+  <data name="Finding_status_guard" xml:space="preserve">
+    <value>Vergütung als Freiwillige(r) (pro Einsatz oder Aufwandsentschädigung) an einem Tag mit bezahlten Stunden. Bestätigen Sie, dass die freiwillige Tätigkeit nicht dieselbe Leistung ist.</value>
+  </data>
+  <data name="Finding_outside_geofence" xml:space="preserve">
+    <value>Außerhalb aller Wachen gestempelt, die die Organisation prüft.</value>
+  </data>
+  <data name="Finding_balance_short" xml:space="preserve">
+    <value>Der Urlaub auf dieser Karte übersteigt das Urlaubskonto.</value>
+  </data>
+  <data name="RuleKindPerCallPay" xml:space="preserve">
+    <value>Vergütung pro Einsatz</value>
+  </data>
+  <data name="RuleKindNominalFeeCeiling" xml:space="preserve">
+    <value>Obergrenze geringfügige Entschädigung (Freiwillige)</value>
+  </data>
+  <data name="RuleKindStatusGuard" xml:space="preserve">
+    <value>Statusprüfung (bezahltes Personal als Freiwillige)</value>
+  </data>
+  <data name="GeofenceMode" xml:space="preserve">
+    <value>Standortprüfung beim Stempeln</value>
+  </data>
+  <data name="GeofenceModeOff" xml:space="preserve">
+    <value>Aus</value>
+  </data>
+  <data name="GeofenceModeRecord" xml:space="preserve">
+    <value>Erfassen und Stempelungen außerhalb einer Wache markieren</value>
+  </data>
+  <data name="GeofenceModeRequire" xml:space="preserve">
+    <value>Stempelungen nur an einer Wache annehmen</value>
+  </data>
+  <data name="GeofenceRadiusMeters" xml:space="preserve">
+    <value>Wachenradius (Meter)</value>
+  </data>
+  <data name="GeofenceHelp" xml:space="preserve">
+    <value>Prüft die Position jeder Stempelung gegen die Standorte der Wachen. Die vom Gerät gemeldete Genauigkeit vergrößert den Radius. Ein Wachencode von einem Terminalbildschirm zählt als Stempelung an dieser Wache.</value>
+  </data>
+  <data name="PunchPlaceNoLocation" xml:space="preserve">
+    <value>Kein Standort</value>
+  </data>
+  <data name="PunchPlaceInside" xml:space="preserve">
+    <value>An einer Wache</value>
+  </data>
+  <data name="PunchPlaceOutside" xml:space="preserve">
+    <value>Außerhalb der Wachen</value>
+  </data>
+  <data name="PunchPlaceNoStation" xml:space="preserve">
+    <value>Nicht geprüft</value>
+  </data>
+  <data name="PunchPlaceKiosk" xml:space="preserve">
+    <value>Wachen-Terminal</value>
+  </data>
+  <data name="LastPunchOutsideGeofence" xml:space="preserve">
+    <value>Ihre letzte Stempelung lag außerhalb aller Wachen. Die genehmigende Person sieht das auf Ihrer Zeitkarte.</value>
+  </data>
+  <data name="StationCode" xml:space="preserve">
+    <value>Wachencode</value>
+  </data>
+  <data name="StationCodeHelp" xml:space="preserve">
+    <value>Optional: der Code auf einem Wachen-Terminal.</value>
+  </data>
+  <data name="GeofenceRecordHint" xml:space="preserve">
+    <value>Ihre Organisation erfasst, wo gestempelt wird. Ihr Browser fragt nach Ihrem Standort.</value>
+  </data>
+  <data name="GeofenceRequireHint" xml:space="preserve">
+    <value>Ihre Organisation akzeptiert Stempelungen nur an einer Wache. Ihr Browser fragt nach Ihrem Standort, oder geben Sie einen Wachencode ein.</value>
+  </data>
+  <data name="StationKiosks" xml:space="preserve">
+    <value>Wachen-Terminals</value>
+  </data>
+  <data name="StationKiosk" xml:space="preserve">
+    <value>Wachen-Terminal</value>
+  </data>
+  <data name="StationKiosksHelp" xml:space="preserve">
+    <value>Öffnen Sie einen Terminalbildschirm auf einem Gerät der Wache. Mitglieder geben den Code auf ihrem eigenen Telefon ein oder scannen ihn, um an dieser Wache zu stempeln. Der Code wechselt alle 30 Sekunden.</value>
+  </data>
+  <data name="NoKiosks" xml:space="preserve">
+    <value>Noch keine Wachen-Terminals.</value>
+  </data>
+  <data name="OpenKioskScreen" xml:space="preserve">
+    <value>Bildschirm öffnen</value>
+  </data>
+  <data name="AddKiosk" xml:space="preserve">
+    <value>Terminal hinzufügen</value>
+  </data>
+  <data name="Station" xml:space="preserve">
+    <value>Wache</value>
+  </data>
+  <data name="NoStation" xml:space="preserve">
+    <value>Keine Wache</value>
+  </data>
+  <data name="Archive" xml:space="preserve">
+    <value>Archivieren</value>
+  </data>
+  <data name="KioskSaved" xml:space="preserve">
+    <value>Terminal gespeichert.</value>
+  </data>
+  <data name="KioskScreenHelp" xml:space="preserve">
+    <value>Um hier zu stempeln, geben Sie diesen Code in der Stempeluhr auf Ihrem Telefon ein oder scannen Sie ihn.</value>
+  </data>
+  <data name="KioskCodeChangesIn" xml:space="preserve">
+    <value>Der Code wechselt in {0} Sekunden.</value>
+  </data>
+  <data name="KioskQrAlt" xml:space="preserve">
+    <value>Scannen, um Ihre Stempeluhr mit dem Code dieser Wache zu öffnen</value>
+  </data>
+  <data name="ErrorApprovalChainDecides" xml:space="preserve">
+    <value>Die Genehmigungskette Ihrer Organisation für Zeitkarten entscheidet über diese Karte. Öffnen Sie sie auf der Seite Genehmigungen oder geben Sie sie an das Mitglied zurück.</value>
+  </data>
+  <data name="ApprovalChainNote" xml:space="preserve">
+    <value>Die Genehmigungskette Ihrer Organisation entscheidet über diese Karte.</value>
+  </data>
+  <data name="OpenApproval" xml:space="preserve">
+    <value>Genehmigung öffnen</value>
   </data>
 </root>

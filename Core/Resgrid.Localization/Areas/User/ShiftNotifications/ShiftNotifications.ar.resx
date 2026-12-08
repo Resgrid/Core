@@ -1,0 +1,249 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>إشعارات المناوبات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabSettings" xml:space="preserve">
+    <value>إعدادات القسم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabMine" xml:space="preserve">
+    <value>إشعاراتي</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsTitle" xml:space="preserve">
+    <value>إعدادات الإشعارات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsHelp" xml:space="preserve">
+    <value>كيف تصل إشعارات المناوبات إلى أعضائك. المستلمون محددون دائمًا: يُعلن عن المناوبة الجديدة لأعضاء مجموعاتها وقائمتها، وليس للقسم بأكمله، والحفظ الذي لا يغيّر شيئًا لا يرسل شيئًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsSaved" xml:space="preserve">
+    <value>تم حفظ إعدادات الإشعارات.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DigestAllowedLabel" xml:space="preserve">
+    <value>يمكن للأعضاء اختيار ملخص يومي</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DigestAllowedHelp" xml:space="preserve">
+    <value>يتلقى الأعضاء الذين يختارونه الإشعارات غير العاجلة (تغييرات المناوبات، والتعيينات قبل أكثر من 24 ساعة، وقرارات التسجيل، والتبادلات) كإشعار واحد في اليوم.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DigestTimeLabel" xml:space="preserve">
+    <value>وقت الملخص</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DigestTimeHelp" xml:space="preserve">
+    <value>الوقت المحلي للقسم الذي يُرسل فيه الملخص اليومي.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DigestTimeInvalid" xml:space="preserve">
+    <value>أدخل وقت الملخص.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuietHoursLabel" xml:space="preserve">
+    <value>ساعات الهدوء</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuietHoursHelp" xml:space="preserve">
+    <value>تنتظر إشعارات المناوبات غير العاجلة حتى انتهاء ساعات الهدوء. يُرسل التغيير على يوم مناوبة يبدأ خلال 24 ساعة فورًا دائمًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuietStartLabel" xml:space="preserve">
+    <value>من</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuietEndLabel" xml:space="preserve">
+    <value>حتى</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="QuietHoursInvalid" xml:space="preserve">
+    <value>أدخل وقتي ساعات الهدوء كليهما.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExemptLabel" xml:space="preserve">
+    <value>إرسال إشعارات المناوبات بغض النظر عن مستوى توفر العضو</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExemptHelp" xml:space="preserve">
+    <value>يتلقى الأعضاء الذين قد يوقف مستوى توفرهم الإشعارات (مثل غير متاح) إشعارات المناوبات مع ذلك. لا يتلقاها الأعضاء المعطّلون أو المحذوفون أبدًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproverRolesLabel" xml:space="preserve">
+    <value>أدوار المعتمِدين</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproverRolesHelp" xml:space="preserve">
+    <value>يتلقى أعضاء هذه الأدوار أيضًا طلبات اعتماد التسجيل والتبادل، إضافة إلى مسؤولي القسم والمجموعات.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApproverRolesNone" xml:space="preserve">
+    <value>لا توجد أدوار أفراد في هذا القسم.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemindersLabel" xml:space="preserve">
+    <value>إرسال تذكير قبل كل يوم مناوبة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemindersHelp" xml:space="preserve">
+    <value>يتلقى الأعضاء العاملون في اليوم تذكيرًا قبل بدايته (يمكن لكل عضو إلغاء الاشتراك). يتبع تذكير الـ24 ساعة هذا الإعداد أيضًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeadMinutesLabel" xml:space="preserve">
+    <value>مدة التذكير المسبق (دقائق)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeadMinutesHelp" xml:space="preserve">
+    <value>عدد الدقائق قبل بدء يوم المناوبة التي يُرسل فيها التذكير ويُطلق مشغّل سير العمل لبدء يوم المناوبة (0 عند البداية، حتى 1440).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeadMinutesInvalid" xml:space="preserve">
+    <value>أدخل مدة مسبقة من 0 إلى 1440 دقيقة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MineTitle" xml:space="preserve">
+    <value>إشعارات مناوباتي</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MineHelp" xml:space="preserve">
+    <value>اختر إشعارات المناوبات التي تتلقاها في هذا القسم.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MineSaved" xml:space="preserve">
+    <value>تم حفظ اختياراتك لإشعارات المناوبات.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoriesLabel" xml:space="preserve">
+    <value>أرسل إليّ</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryShiftChanges" xml:space="preserve">
+    <value>تغييرات المناوبات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryShiftChangesHelp" xml:space="preserve">
+    <value>أُنشئت أو تغيّرت مناوبة أنت فيها أو تنتمي إلى مجموعاتها، أو أُضيفت إليها أيام.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryAssignments" xml:space="preserve">
+    <value>التعيينات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryAssignmentsHelp" xml:space="preserve">
+    <value>أُضفت إلى يوم مناوبة أو أُزلت منه.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AssignmentsAlwaysSent" xml:space="preserve">
+    <value>تُرسل التغييرات على يوم مناوبة يبدأ خلال 24 ساعة دائمًا، حتى عند إيقاف التعيينات.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategorySignupDecisions" xml:space="preserve">
+    <value>قرارات التسجيل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategorySignupDecisionsHelp" xml:space="preserve">
+    <value>قرار بشأن طلب تسجيلك.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryTrades" xml:space="preserve">
+    <value>التبادلات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryTradesHelp" xml:space="preserve">
+    <value>طلبات التبادل والعروض والنتائج.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryApprovals" xml:space="preserve">
+    <value>طلبات الاعتماد</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryApprovalsHelp" xml:space="preserve">
+    <value>طلبات التسجيل والتبادل التي تنتظر اعتمادك.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryReminders" xml:space="preserve">
+    <value>التذكيرات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryRemindersHelp" xml:space="preserve">
+    <value>تذكير قبل بدء يوم مناوبة تعمل فيه.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemindersOffNote" xml:space="preserve">
+    <value>لا يرسل قسمك تذكيرات المناوبات.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DigestLabel" xml:space="preserve">
+    <value>إرسال الإشعارات غير العاجلة كملخص يومي واحد</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DigestHelp" xml:space="preserve">
+    <value>تُجمع تغييرات المناوبات والتعيينات قبل أكثر من 24 ساعة وقرارات التسجيل والتبادلات وتُرسل مرة واحدة يوميًا في {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotificationSettingsButton" xml:space="preserve">
+    <value>إعدادات الإشعارات</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

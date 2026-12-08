@@ -615,6 +615,18 @@
   <data name="ExportTemplate" xml:space="preserve"><value>Export de rapport (enregistrements)</value></data>
   <data name="ExportTemplateNone" xml:space="preserve"><value>Aucun (envoyer uniquement le modèle rendu)</value></data>
   <data name="ExportTemplateHelp" xml:space="preserve"><value>Les étapes e-mail joignent l'export ; les étapes d'envoi de fichier le téléversent sous son nom de fichier à la place du texte rendu. Les exports se conçoivent dans Enregistrements &gt; Exports de rapports.</value></data>
+  <data name="PayrollExportAttachment" xml:space="preserve">
+    <value>Joindre le fichier d'export de paie</value>
+  </data>
+  <data name="PayrollExportAttachmentHelp" xml:space="preserve">
+    <value>Les étapes e-mail joignent le fichier de l'export qui a lancé cette exécution ; les étapes de dépôt le déposent sous son nom de fichier. Le fichier n'est envoyé que si son profil d'export porte une confirmation d'envoi. L'enregistrement demande le droit Exporter la paie.</value>
+  </data>
+  <data name="PayrollAttachmentRequiresExportPayroll" xml:space="preserve">
+    <value>L'envoi du fichier d'export de paie depuis une étape de workflow demande le droit Exporter la paie.</value>
+  </data>
+  <data name="CredentialDeliversPayrollExport" xml:space="preserve">
+    <value>Une étape de workflow envoie le fichier d'export de paie avec cet identifiant ; le modifier demande donc le droit Exporter la paie.</value>
+  </data>
   <data name="OAuth2Settings" xml:space="preserve">
     <value>Identifiants client OAuth2</value>
   </data>
@@ -1870,6 +1882,9 @@
     <value>Paie exportée</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Trigger.AccrualPosted" xml:space="preserve">
+    <value>Solde de congés comptabilisé</value>
+  </data>
   <data name="Trigger.TradeLedgerOverdue" xml:space="preserve">
     <value>Remboursement d'échange de garde en retard</value>
     <comment>machine-translated</comment>
@@ -1924,6 +1939,30 @@
   </data>
   <data name="Trigger.RecallClosed" xml:space="preserve">
     <value>Rappel clôturé</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ShiftDeleted" xml:space="preserve">
+    <value>Garde supprimée</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ShiftDaysChanged" xml:space="preserve">
+    <value>Jours de garde modifiés</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ShiftRosterChanged" xml:space="preserve">
+    <value>Effectif de la garde modifié</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ShiftSignupAdded" xml:space="preserve">
+    <value>Membre ajouté au jour de garde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ShiftSignupRemoved" xml:space="preserve">
+    <value>Membre retiré du jour de garde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ShiftDayStarting" xml:space="preserve">
+    <value>Le jour de garde commence</value>
     <comment>machine-translated</comment>
   </data>
 </root>

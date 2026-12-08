@@ -33,6 +33,7 @@ namespace Resgrid.Services
 		private static string ShiftStaffingAutomationCacheKey = "DSetShiftStaffingAutomation_{0}";
 		private static string ShiftRosterPolicyCacheKey = "DSetShiftRosterPolicy_{0}";
 		private static string VacancyDeliveryPolicyCacheKey = "DSetVacancyDeliveryPolicy_{0}";
+		private static string ShiftNotificationPolicyCacheKey = "DSetShiftNotificationPolicy_{0}";
 		private static string TrainingRecordSettingsCacheKey = "DSetTrainingRecords_{0}";
 		private static string RequirePasswordResetViaEmailCacheKey = "DSetRequirePasswordResetViaEmail_{0}";
 		private static string ForceChatbotSecurityPinCacheKey = "DSetForceChatbotSecurityPin_{0}";
@@ -2154,6 +2155,44 @@ namespace Resgrid.Services
 			return await SaveOrUpdateSettingAsync(departmentId, ObjectSerialization.Serialize(stored), DepartmentSettingTypes.VacancyDeliveryPolicy, cancellationToken);
 		}
 
+		public async Task<Resgrid.Model.ShiftNotifications.ShiftNotificationPolicy> GetShiftNotificationPolicyAsync(int departmentId, bool bypassCache = false)
+		{
+			async Task<string> getSetting()
+			{
+				var setting = await GetSettingByDepartmentIdType(departmentId, DepartmentSettingTypes.ShiftNotificationPolicy);
+				return setting?.Setting ?? string.Empty;
+			}
+
+			var value = Config.SystemBehaviorConfig.CacheEnabled && !bypassCache
+				? await _cacheProvider.RetrieveAsync<string>(string.Format(ShiftNotificationPolicyCacheKey, departmentId), getSetting, LongCacheLength)
+				: await getSetting();
+
+			if (!String.IsNullOrWhiteSpace(value))
+			{
+				try
+				{
+					var policy = ObjectSerialization.Deserialize<Resgrid.Model.ShiftNotifications.ShiftNotificationPolicy>(value);
+					if (policy != null)
+						return policy.Normalized();
+				}
+				catch (Exception ex)
+				{
+					Logging.LogException(ex, $"Unreadable shift notification policy for department {departmentId}");
+				}
+			}
+
+			return new Resgrid.Model.ShiftNotifications.ShiftNotificationPolicy().Normalized();
+		}
+
+		public async Task<DepartmentSetting> SetShiftNotificationPolicyAsync(int departmentId, Resgrid.Model.ShiftNotifications.ShiftNotificationPolicy policy,
+			CancellationToken cancellationToken = default(CancellationToken))
+		{
+			var stored = (policy ?? new Resgrid.Model.ShiftNotifications.ShiftNotificationPolicy()).Normalized();
+
+			// SaveOrUpdateSettingAsync invalidates the cached value (the ShiftNotificationPolicy case in its cache switch).
+			return await SaveOrUpdateSettingAsync(departmentId, ObjectSerialization.Serialize(stored), DepartmentSettingTypes.ShiftNotificationPolicy, cancellationToken);
+		}
+
 		private static ShiftStaffingAutomationConfig ReadShiftStaffingAutomationConfig(int departmentId, string value)
 		{
 			if (!String.IsNullOrWhiteSpace(value))
@@ -2430,6 +2469,9 @@ namespace Resgrid.Services
 					break;
 				case DepartmentSettingTypes.VacancyDeliveryPolicy:
 					cacheKey = string.Format(VacancyDeliveryPolicyCacheKey, departmentId);
+					break;
+				case DepartmentSettingTypes.ShiftNotificationPolicy:
+					cacheKey = string.Format(ShiftNotificationPolicyCacheKey, departmentId);
 					break;
 				case DepartmentSettingTypes.TrainingRecordSettings:
 					cacheKey = string.Format(TrainingRecordSettingsCacheKey, departmentId);

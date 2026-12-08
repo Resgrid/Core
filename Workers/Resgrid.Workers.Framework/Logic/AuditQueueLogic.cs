@@ -872,6 +872,19 @@ namespace Resgrid.Workers.Framework.Logic
 				case AuditLogTypes.WorkforceTimePunchCorrected:
 				case AuditLogTypes.WorkforceAccrualAdjusted:
 				case AuditLogTypes.WorkforcePayrollExported:
+				case AuditLogTypes.WorkforcePayCodeChanged:
+				case AuditLogTypes.WorkforcePayPeriodChanged:
+				case AuditLogTypes.WorkforceWorkPeriodChanged:
+				case AuditLogTypes.WorkforceTimecardLineEdited:
+				case AuditLogTypes.WorkforceTimecardApproved:
+				case AuditLogTypes.WorkforceTimecardReturned:
+				case AuditLogTypes.WorkforceTimecardLocked:
+				case AuditLogTypes.WorkforceTimecardReopened:
+				case AuditLogTypes.WorkforceAccrualProfileChanged:
+				case AuditLogTypes.WorkforceAccrualPayoutPosted:
+				case AuditLogTypes.WorkforceOpeningBalancesImported:
+				case AuditLogTypes.WorkforcePayrollExportProfileChanged:
+				case AuditLogTypes.WorkforcePayrollExportDownloaded:
 					auditLog.Data = GetSettingsChangedAuditData(auditEvent.Before, auditEvent.After);
 					break;
 
@@ -923,6 +936,13 @@ namespace Resgrid.Workers.Framework.Logic
 				case AuditLogTypes.RoleCoverageChanged:
 					auditLog.Data = GetSnapshotAuditData(auditEvent, "PersonnelRoleCoverageId");
 					break;
+				// The override row (day, position, member); IP, user agent and server come from the request (the sender fills them) and
+				// TargetUserId is the member seated (ObjectId above). Removal is the same type with After null.
+				case AuditLogTypes.SeatQualificationOverridden:
+					auditLog.Data = GetSnapshotAuditData(auditEvent, "ShiftSeatOverrideId");
+					if (String.IsNullOrWhiteSpace(auditLog.ObjectId))
+						auditLog.ObjectId = SnapshotValue(auditEvent, "UserId");
+					break;
 
 				// Shifts SM4 (§12.3): the sender's record is the labor class, availability window, segment adjustment, rule set (with its
 				// rules), override (never the reason) or opt-out. Operational data only.
@@ -963,6 +983,25 @@ namespace Resgrid.Workers.Framework.Logic
 					break;
 				case AuditLogTypes.VacancyDeliveryPolicyChanged:
 					auditLog.Data = GetSnapshotAuditData(auditEvent, "DepartmentId");
+					break;
+
+				// Shifts SM1/SM2 (§12.3): token, template and bulk-change snapshots carry ids, kinds, scopes and counts only; a token itself is
+				// never in the snapshot (only its hash is stored, and the snapshot leaves that out too).
+				case AuditLogTypes.ShiftCalendarFeedTokenChanged:
+				case AuditLogTypes.RosterShareLinkCreated:
+				case AuditLogTypes.RosterShareLinkRevoked:
+				case AuditLogTypes.StationDisplayChanged:
+					auditLog.Data = GetSnapshotAuditData(auditEvent, "RosterShareTokenId");
+					break;
+				case AuditLogTypes.ShiftNotificationPolicyChanged:
+				case AuditLogTypes.ShiftDispatchKillSwitchChanged:
+					auditLog.Data = GetSnapshotAuditData(auditEvent, "DepartmentId");
+					break;
+				case AuditLogTypes.ShiftTemplateChanged:
+					auditLog.Data = GetSnapshotAuditData(auditEvent, "ShiftTemplateId");
+					break;
+				case AuditLogTypes.ShiftBulkChangeApplied:
+					auditLog.Data = GetSnapshotAuditData(auditEvent, "ShiftId");
 					break;
 
 				// Shifts SM4 (§12.4): a decision outside the approver chain. The sender's record holds ids, dates, states and the outcome, never

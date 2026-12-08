@@ -1,0 +1,20 @@
+@using System.Globalization
+@using Resgrid.Web.Areas.User.Controllers
+@model int
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftWorkspace.ShiftWorkspace> scheduleText
+@*
+    The one shift calendar on the classic Shifts pages (Shifts/ShiftCalendar, Shifts/Index). Model = a ShiftId, or 0 for every shift. The day
+    feed supplies the department zone, today and the clock setting; this adds the member's language and the realtime department.
+*@
+@{
+    var strings = ShiftScheduleController.StringsFrom(scheduleText, ShiftScheduleController.CalendarSection);
+    var culture = CultureInfo.CurrentUICulture;
+    var config = new
+    {
+        DepartmentId = ClaimsAuthorizationHelper.GetDepartmentId(),
+        Culture = culture.Name,
+        Rtl = culture.TextInfo.IsRightToLeft,
+        ShiftId = Model
+    };
+}
+<rg-shifts-calendar shiftid="@Model" strings="@System.Text.Json.JsonSerializer.Serialize(strings)" config="@System.Text.Json.JsonSerializer.Serialize(config)"><p class="text-muted"><i class="fa fa-spinner fa-spin" aria-hidden="true"></i> @scheduleText["Schedule.Loading"]</p></rg-shifts-calendar>

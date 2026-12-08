@@ -1,0 +1,2140 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Schedule.Loading" xml:space="preserve">
+    <value>Loading the schedule…</value>
+  </data>
+  <data name="Schedule.LoadError" xml:space="preserve">
+    <value>The schedule could not be loaded.</value>
+  </data>
+  <data name="Schedule.Retry" xml:space="preserve">
+    <value>Try again</value>
+  </data>
+  <data name="Schedule.ZoneNote" xml:space="preserve">
+    <value>Times are in the department time zone ({0}, {1}).</value>
+  </data>
+  <data name="Schedule.FillFilled" xml:space="preserve">
+    <value>Filled</value>
+  </data>
+  <data name="Schedule.FillShort" xml:space="preserve">
+    <value>Short {0}</value>
+  </data>
+  <data name="Schedule.FillOpen" xml:space="preserve">
+    <value>Open {0}</value>
+  </data>
+  <data name="Schedule.FillNone" xml:space="preserve">
+    <value>No minimums</value>
+  </data>
+  <data name="Schedule.Mine" xml:space="preserve">
+    <value>You</value>
+  </data>
+  <data name="Schedule.State1" xml:space="preserve">
+    <value>On duty</value>
+  </data>
+  <data name="Schedule.State2" xml:space="preserve">
+    <value>Waiting for approval</value>
+  </data>
+  <data name="Schedule.State3" xml:space="preserve">
+    <value>Denied</value>
+  </data>
+  <data name="Schedule.State4" xml:space="preserve">
+    <value>On the waitlist</value>
+  </data>
+  <data name="Schedule.State5" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="Schedule.KindStatic" xml:space="preserve">
+    <value>Static shift</value>
+  </data>
+  <data name="Schedule.AllDay" xml:space="preserve">
+    <value>All day</value>
+  </data>
+  <data name="Schedule.Needed" xml:space="preserve">
+    <value>{0} needed</value>
+  </data>
+  <data name="Schedule.Waitlisted" xml:space="preserve">
+    <value>{0} waiting</value>
+  </data>
+  <data name="Schedule.Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Schedule.Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Schedule.Open" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="Schedule.Updated" xml:space="preserve">
+    <value>The schedule changed and was refreshed.</value>
+  </data>
+  <data name="Schedule.Today" xml:space="preserve">
+    <value>Today</value>
+  </data>
+  <data name="Schedule.PartError" xml:space="preserve">
+    <value>Some of this could not be loaded: {0}.</value>
+  </data>
+  <data name="Schedule.ErrorGeneric" xml:space="preserve">
+    <value>That did not work ({0}).</value>
+  </data>
+  <data name="Schedule.Error.not_found" xml:space="preserve">
+    <value>That shift day no longer exists.</value>
+  </data>
+  <data name="Schedule.Error.not_allowed" xml:space="preserve">
+    <value>You are not allowed to do that.</value>
+  </data>
+  <data name="Schedule.Error.already_signed_up" xml:space="preserve">
+    <value>You are already signed up for this day.</value>
+  </data>
+  <data name="Schedule.Error.already_on_roster" xml:space="preserve">
+    <value>You are already on this day.</value>
+  </data>
+  <data name="Schedule.Error.invalid_group" xml:space="preserve">
+    <value>Pick a group for this day.</value>
+  </data>
+  <data name="Schedule.Error.day_in_past" xml:space="preserve">
+    <value>This day has already started.</value>
+  </data>
+  <data name="Schedule.Error.not_on_shift" xml:space="preserve">
+    <value>You are not on this day.</value>
+  </data>
+  <data name="Schedule.Error.not_pending" xml:space="preserve">
+    <value>This is no longer waiting for a decision.</value>
+  </data>
+  <data name="Schedule.Error.not_eligible" xml:space="preserve">
+    <value>You do not meet this day’s requirements.</value>
+  </data>
+  <data name="Schedule.Error.group_full" xml:space="preserve">
+    <value>This group is full.</value>
+  </data>
+  <data name="Schedule.Error.role_required" xml:space="preserve">
+    <value>This day needs a role you do not hold.</value>
+  </data>
+  <data name="Schedule.Error.invalid_request" xml:space="preserve">
+    <value>Undo the trade on this day first.</value>
+  </data>
+  <data name="Schedule.Error.labor_rule_blocked" xml:space="preserve">
+    <value>A labor rule blocks this.</value>
+  </data>
+  <data name="Schedule.Error.requires_reason" xml:space="preserve">
+    <value>A labor rule asks for a reason.</value>
+  </data>
+  <data name="Schedule.Error.already_waitlisted" xml:space="preserve">
+    <value>You are already on the waitlist.</value>
+  </data>
+  <data name="Schedule.Error.seat_available" xml:space="preserve">
+    <value>A place is open: sign up instead.</value>
+  </data>
+  <data name="Schedule.Error.not_on_waitlist" xml:space="preserve">
+    <value>You are not on this waitlist.</value>
+  </data>
+  <data name="Schedule.Error.network" xml:space="preserve">
+    <value>The server could not be reached.</value>
+  </data>
+  <data name="Schedule.DoneSignup" xml:space="preserve">
+    <value>You are signed up.</value>
+  </data>
+  <data name="Schedule.DoneSignupPending" xml:space="preserve">
+    <value>Your sign-up is waiting for approval.</value>
+  </data>
+  <data name="Schedule.DoneWithdraw" xml:space="preserve">
+    <value>You withdrew from the day.</value>
+  </data>
+  <data name="Schedule.DoneWaitlistJoin" xml:space="preserve">
+    <value>You are on the waitlist.</value>
+  </data>
+  <data name="Schedule.DoneWaitlistLeave" xml:space="preserve">
+    <value>You left the waitlist.</value>
+  </data>
+  <data name="Schedule.LaborTitle" xml:space="preserve">
+    <value>Labor rule check</value>
+  </data>
+  <data name="Schedule.LaborIntro" xml:space="preserve">
+    <value>Resgrid calculates; your department confirms. Read these findings before you continue.</value>
+  </data>
+  <data name="Schedule.LaborBlocked" xml:space="preserve">
+    <value>A rule blocks this. Ask a supervisor.</value>
+  </data>
+  <data name="Schedule.LaborBlockedOverride" xml:space="preserve">
+    <value>A rule blocks this. You may override it with a reason.</value>
+  </data>
+  <data name="Schedule.LaborReason" xml:space="preserve">
+    <value>Reason</value>
+  </data>
+  <data name="Schedule.LaborReasonHelp" xml:space="preserve">
+    <value>The rule asks for a reason; it is recorded with your request.</value>
+  </data>
+  <data name="Schedule.LaborVersion" xml:space="preserve">
+    <value>Rule set version {0}</value>
+  </data>
+  <data name="Calendar.Today" xml:space="preserve">
+    <value>Today</value>
+  </data>
+  <data name="Calendar.Previous" xml:space="preserve">
+    <value>Previous</value>
+  </data>
+  <data name="Calendar.Next" xml:space="preserve">
+    <value>Next</value>
+  </data>
+  <data name="Calendar.Month" xml:space="preserve">
+    <value>Month</value>
+  </data>
+  <data name="Calendar.Week" xml:space="preserve">
+    <value>Week</value>
+  </data>
+  <data name="Calendar.Day" xml:space="preserve">
+    <value>Day</value>
+  </data>
+  <data name="Calendar.Agenda" xml:space="preserve">
+    <value>List</value>
+  </data>
+  <data name="Calendar.Date" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="Calendar.Time" xml:space="preserve">
+    <value>Time</value>
+  </data>
+  <data name="Calendar.Event" xml:space="preserve">
+    <value>Shift</value>
+  </data>
+  <data name="Calendar.NoEvents" xml:space="preserve">
+    <value>No shift days in this range.</value>
+  </data>
+  <data name="Calendar.ShowMore" xml:space="preserve">
+    <value>+{0} more</value>
+  </data>
+  <data name="Calendar.FilterShift" xml:space="preserve">
+    <value>Shift</value>
+  </data>
+  <data name="Calendar.AllShifts" xml:space="preserve">
+    <value>All shifts</value>
+  </data>
+  <data name="Calendar.FilterGroup" xml:space="preserve">
+    <value>Group</value>
+  </data>
+  <data name="Calendar.AllGroups" xml:space="preserve">
+    <value>All groups</value>
+  </data>
+  <data name="Calendar.MineOnly" xml:space="preserve">
+    <value>Only my shifts</value>
+  </data>
+  <data name="Calendar.Subscribe" xml:space="preserve">
+    <value>Subscribe to my shifts</value>
+  </data>
+  <data name="Calendar.Filters" xml:space="preserve">
+    <value>Calendar filters</value>
+  </data>
+  <data name="Calendar.Views" xml:space="preserve">
+    <value>Calendar views</value>
+  </data>
+  <data name="Calendar.Navigation" xml:space="preserve">
+    <value>Move through the calendar</value>
+  </data>
+  <data name="Calendar.Showing" xml:space="preserve">
+    <value>Showing {0} – {1}</value>
+  </data>
+  <data name="Coverage.Label" xml:space="preserve">
+    <value>Coverage by day</value>
+  </data>
+  <data name="Coverage.CellFilled" xml:space="preserve">
+    <value>{0} filled</value>
+  </data>
+  <data name="Coverage.CellShort" xml:space="preserve">
+    <value>{0} short</value>
+  </data>
+  <data name="Coverage.CellOpen" xml:space="preserve">
+    <value>{0} open</value>
+  </data>
+  <data name="Coverage.CellNeeded" xml:space="preserve">
+    <value>{0} people needed</value>
+  </data>
+  <data name="Coverage.CellNone" xml:space="preserve">
+    <value>No tracked shifts</value>
+  </data>
+  <data name="Coverage.CellAlerts" xml:space="preserve">
+    <value>Coverage alert: {0} short</value>
+  </data>
+  <data name="Coverage.CellMine" xml:space="preserve">
+    <value>{0} yours</value>
+  </data>
+  <data name="Coverage.Summary" xml:space="preserve">
+    <value>{0} filled · {1} short · {2} open · {3} people needed</value>
+  </data>
+  <data name="Coverage.LegendFilled" xml:space="preserve">
+    <value>Filled</value>
+  </data>
+  <data name="Coverage.LegendShort" xml:space="preserve">
+    <value>Short</value>
+  </data>
+  <data name="Coverage.LegendOpen" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="Coverage.LegendNone" xml:space="preserve">
+    <value>Nothing tracked</value>
+  </data>
+  <data name="Signups.From" xml:space="preserve">
+    <value>From</value>
+  </data>
+  <data name="Signups.To" xml:space="preserve">
+    <value>To</value>
+  </data>
+  <data name="Signups.Group" xml:space="preserve">
+    <value>Group</value>
+  </data>
+  <data name="Signups.AllGroups" xml:space="preserve">
+    <value>All groups</value>
+  </data>
+  <data name="Signups.Role" xml:space="preserve">
+    <value>Role</value>
+  </data>
+  <data name="Signups.AllRoles" xml:space="preserve">
+    <value>All roles</value>
+  </data>
+  <data name="Signups.EligibleOnly" xml:space="preserve">
+    <value>Only where I am eligible</value>
+  </data>
+  <data name="Signups.ShowMine" xml:space="preserve">
+    <value>Show my days</value>
+  </data>
+  <data name="Signups.Filters" xml:space="preserve">
+    <value>Sign-up filters</value>
+  </data>
+  <data name="Signups.Empty" xml:space="preserve">
+    <value>No open shift days match.</value>
+  </data>
+  <data name="Signups.SignUp" xml:space="preserve">
+    <value>Sign up</value>
+  </data>
+  <data name="Signups.Withdraw" xml:space="preserve">
+    <value>Withdraw</value>
+  </data>
+  <data name="Signups.JoinWaitlist" xml:space="preserve">
+    <value>Join the waitlist</value>
+  </data>
+  <data name="Signups.LeaveWaitlist" xml:space="preserve">
+    <value>Leave the waitlist</value>
+  </data>
+  <data name="Signups.Eligible" xml:space="preserve">
+    <value>You hold {0}</value>
+  </data>
+  <data name="Signups.NeedsRole" xml:space="preserve">
+    <value>Needs {0}</value>
+  </data>
+  <data name="Signups.GroupFull" xml:space="preserve">
+    <value>Full</value>
+  </data>
+  <data name="Signups.NoNeeds" xml:space="preserve">
+    <value>Open to anyone</value>
+  </data>
+  <data name="Signups.WithdrawTitle" xml:space="preserve">
+    <value>Withdraw from this day?</value>
+  </data>
+  <data name="Signups.WithdrawText" xml:space="preserve">
+    <value>{0}, {1}. Your place opens for someone else.</value>
+  </data>
+  <data name="Signups.LeaveWaitlistTitle" xml:space="preserve">
+    <value>Leave the waitlist?</value>
+  </data>
+  <data name="Signups.Started" xml:space="preserve">
+    <value>This day has started; changes go through a supervisor.</value>
+  </data>
+  <data name="Signups.ApprovalRequired" xml:space="preserve">
+    <value>Needs approval</value>
+  </data>
+  <data name="Signups.RangeTooLong" xml:space="preserve">
+    <value>Pick at most 62 days.</value>
+  </data>
+  <data name="MySchedule.Upcoming" xml:space="preserve">
+    <value>Upcoming</value>
+  </data>
+  <data name="MySchedule.Empty" xml:space="preserve">
+    <value>Nothing scheduled in the next {0} days.</value>
+  </data>
+  <data name="MySchedule.Hours" xml:space="preserve">
+    <value>{0} hours on shift in the next {1} days</value>
+  </data>
+  <data name="MySchedule.Notifications" xml:space="preserve">
+    <value>My shift notifications</value>
+  </data>
+  <data name="MySchedule.Subscribe" xml:space="preserve">
+    <value>Subscribe to my shifts</value>
+  </data>
+  <data name="MySchedule.RequestTimeOff" xml:space="preserve">
+    <value>Request time off</value>
+  </data>
+  <data name="MySchedule.FindShifts" xml:space="preserve">
+    <value>Find open shifts</value>
+  </data>
+  <data name="MySchedule.Window" xml:space="preserve">
+    <value>Show the next</value>
+  </data>
+  <data name="MySchedule.WindowDays" xml:space="preserve">
+    <value>{0} days</value>
+  </data>
+  <data name="MySchedule.KindShift" xml:space="preserve">
+    <value>Shift</value>
+  </data>
+  <data name="MySchedule.KindStatic" xml:space="preserve">
+    <value>Static shift</value>
+  </data>
+  <data name="MySchedule.KindTimeOff" xml:space="preserve">
+    <value>Time off</value>
+  </data>
+  <data name="MySchedule.KindTrade" xml:space="preserve">
+    <value>Trade</value>
+  </data>
+  <data name="MySchedule.KindOffer" xml:space="preserve">
+    <value>Callback offer</value>
+  </data>
+  <data name="MySchedule.TradeAsked" xml:space="preserve">
+    <value>{0} asked you to take this day</value>
+  </data>
+  <data name="MySchedule.TradeMine" xml:space="preserve">
+    <value>You offered this day for trade</value>
+  </data>
+  <data name="MySchedule.TradeOpen" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="MySchedule.TradePending" xml:space="preserve">
+    <value>Waiting for approval</value>
+  </data>
+  <data name="MySchedule.TradeDone" xml:space="preserve">
+    <value>Traded</value>
+  </data>
+  <data name="MySchedule.OfferExpires" xml:space="preserve">
+    <value>Answer by {0}</value>
+  </data>
+  <data name="MySchedule.Approved" xml:space="preserve">
+    <value>Approved</value>
+  </data>
+  <data name="MySchedule.Partial" xml:space="preserve">
+    <value>Part of the day</value>
+  </data>
+  <data name="MySchedule.Actions" xml:space="preserve">
+    <value>Schedule actions</value>
+  </data>
+  <data name="Approvals.All" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="Approvals.Signups" xml:space="preserve">
+    <value>Sign-ups</value>
+  </data>
+  <data name="Approvals.Trades" xml:space="preserve">
+    <value>Trades</value>
+  </data>
+  <data name="Approvals.TimeOff" xml:space="preserve">
+    <value>Time off</value>
+  </data>
+  <data name="Approvals.Filter" xml:space="preserve">
+    <value>Show</value>
+  </data>
+  <data name="Approvals.Empty" xml:space="preserve">
+    <value>Nothing is waiting for you.</value>
+  </data>
+  <data name="Approvals.Type" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="Approvals.Member" xml:space="preserve">
+    <value>Member</value>
+  </data>
+  <data name="Approvals.What" xml:space="preserve">
+    <value>Shift or type</value>
+  </data>
+  <data name="Approvals.When" xml:space="preserve">
+    <value>When</value>
+  </data>
+  <data name="Approvals.Waiting" xml:space="preserve">
+    <value>Waiting</value>
+  </data>
+  <data name="Approvals.Actions" xml:space="preserve">
+    <value>Actions</value>
+  </data>
+  <data name="Approvals.Approve" xml:space="preserve">
+    <value>Approve</value>
+  </data>
+  <data name="Approvals.Deny" xml:space="preserve">
+    <value>Deny</value>
+  </data>
+  <data name="Approvals.Note" xml:space="preserve">
+    <value>Note (optional)</value>
+  </data>
+  <data name="Approvals.ApproveTitle" xml:space="preserve">
+    <value>Approve: {0}</value>
+  </data>
+  <data name="Approvals.DenyTitle" xml:space="preserve">
+    <value>Deny: {0}</value>
+  </data>
+  <data name="Approvals.NoFindings" xml:space="preserve">
+    <value>No labor rule findings.</value>
+  </data>
+  <data name="Approvals.Approved" xml:space="preserve">
+    <value>Approved.</value>
+  </data>
+  <data name="Approvals.Denied" xml:space="preserve">
+    <value>Denied.</value>
+  </data>
+  <data name="Approvals.TradeTo" xml:space="preserve">
+    <value>{0} to {1}</value>
+  </data>
+  <data name="Approvals.Applicants" xml:space="preserve">
+    <value>{0} applicants</value>
+  </data>
+  <data name="Approvals.Refused" xml:space="preserve">
+    <value>Not decided: {0}</value>
+  </data>
+  <data name="Approvals.Count" xml:space="preserve">
+    <value>{0} waiting</value>
+  </data>
+  <data name="Calendar.Title" xml:space="preserve">
+    <value>Calendar</value>
+  </data>
+  <data name="Calendar.Subtitle" xml:space="preserve">
+    <value>Every shift day by month, week, day or list, with what is still open.</value>
+  </data>
+  <data name="Signups.Title" xml:space="preserve">
+    <value>Sign-ups</value>
+  </data>
+  <data name="Signups.Subtitle" xml:space="preserve">
+    <value>Open shift days and what each group still needs. Sign up, withdraw or join a waitlist.</value>
+  </data>
+  <data name="MySchedule.Title" xml:space="preserve">
+    <value>My schedule</value>
+  </data>
+  <data name="MySchedule.Subtitle" xml:space="preserve">
+    <value>Your upcoming shifts, trades, time off and callback offers.</value>
+  </data>
+  <data name="Approvals.Title" xml:space="preserve">
+    <value>Approvals</value>
+  </data>
+  <data name="Approvals.Subtitle" xml:space="preserve">
+    <value>Sign-ups, trades and time off waiting for your decision.</value>
+  </data>
+  <data name="Board.Title" xml:space="preserve">
+    <value>Roster board</value>
+  </data>
+  <data name="Board.Loading" xml:space="preserve">
+    <value>Loading the roster…</value>
+  </data>
+  <data name="Board.LoadFailed" xml:space="preserve">
+    <value>The roster could not be read. Nothing is shown rather than an empty roster.</value>
+  </data>
+  <data name="Board.Retry" xml:space="preserve">
+    <value>Retry</value>
+  </data>
+  <data name="Board.Previous" xml:space="preserve">
+    <value>Previous</value>
+  </data>
+  <data name="Board.Next" xml:space="preserve">
+    <value>Next</value>
+  </data>
+  <data name="Board.Today" xml:space="preserve">
+    <value>Today</value>
+  </data>
+  <data name="Board.Date" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="Board.View" xml:space="preserve">
+    <value>View</value>
+  </data>
+  <data name="Board.ViewDay" xml:space="preserve">
+    <value>Day</value>
+  </data>
+  <data name="Board.ViewWeek" xml:space="preserve">
+    <value>Week</value>
+  </data>
+  <data name="Board.View2Weeks" xml:space="preserve">
+    <value>2 weeks</value>
+  </data>
+  <data name="Board.View4Weeks" xml:space="preserve">
+    <value>4 weeks</value>
+  </data>
+  <data name="Board.Shift" xml:space="preserve">
+    <value>Shift</value>
+  </data>
+  <data name="Board.AllShifts" xml:space="preserve">
+    <value>All shifts</value>
+  </data>
+  <data name="Board.Group" xml:space="preserve">
+    <value>Group</value>
+  </data>
+  <data name="Board.AllGroups" xml:space="preserve">
+    <value>All groups</value>
+  </data>
+  <data name="Board.Print" xml:space="preserve">
+    <value>Print</value>
+  </data>
+  <data name="Board.TableView" xml:space="preserve">
+    <value>Table view</value>
+  </data>
+  <data name="Board.BoardView" xml:space="preserve">
+    <value>Board view</value>
+  </data>
+  <data name="Board.Undo" xml:space="preserve">
+    <value>Undo</value>
+  </data>
+  <data name="Board.Toolbar" xml:space="preserve">
+    <value>Board tools</value>
+  </data>
+  <data name="Board.StatFilled" xml:space="preserve">
+    <value>Filled / required</value>
+  </data>
+  <data name="Board.StatOpen" xml:space="preserve">
+    <value>Open slots</value>
+  </data>
+  <data name="Board.StatOff" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="Board.StatWarnings" xml:space="preserve">
+    <value>Warnings</value>
+  </data>
+  <data name="Board.StatPending" xml:space="preserve">
+    <value>Pending</value>
+  </data>
+  <data name="Board.ClearFilter" xml:space="preserve">
+    <value>Show everyone</value>
+  </data>
+  <data name="Board.Pool" xml:space="preserve">
+    <value>Available members</value>
+  </data>
+  <data name="Board.PoolSearch" xml:space="preserve">
+    <value>Search members</value>
+  </data>
+  <data name="Board.PoolRole" xml:space="preserve">
+    <value>Role</value>
+  </data>
+  <data name="Board.AllRoles" xml:space="preserve">
+    <value>All roles</value>
+  </data>
+  <data name="Board.PoolOnlyAvailable" xml:space="preserve">
+    <value>Only members not on this day</value>
+  </data>
+  <data name="Board.PoolEmpty" xml:space="preserve">
+    <value>No members match.</value>
+  </data>
+  <data name="Board.PoolMore" xml:space="preserve">
+    <value>Show {0} more</value>
+  </data>
+  <data name="Board.PoolHint" xml:space="preserve">
+    <value>Press Enter on a member to pick them up, then use the arrow keys and Enter to place them.</value>
+  </data>
+  <data name="Board.NoDays" xml:space="preserve">
+    <value>No shift days in this range.</value>
+  </data>
+  <data name="Board.NoGroup" xml:space="preserve">
+    <value>No group</value>
+  </data>
+  <data name="Board.DropHere" xml:space="preserve">
+    <value>Drop here</value>
+  </data>
+  <data name="Board.AddHere" xml:space="preserve">
+    <value>Place here</value>
+  </data>
+  <data name="Board.Needs" xml:space="preserve">
+    <value>Still needed</value>
+  </data>
+  <data name="Board.NeedLine" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Board.Filled" xml:space="preserve">
+    <value>Filled</value>
+  </data>
+  <data name="Board.Seats" xml:space="preserve">
+    <value>Seats</value>
+  </data>
+  <data name="Board.SeatOpen" xml:space="preserve">
+    <value>Open seat</value>
+  </data>
+  <data name="Board.SeatShort" xml:space="preserve">
+    <value>{0} short</value>
+  </data>
+  <data name="Board.Acting" xml:space="preserve">
+    <value>Acting</value>
+  </data>
+  <data name="Board.CertWarning" xml:space="preserve">
+    <value>Certification</value>
+  </data>
+  <data name="Board.Conflict" xml:space="preserve">
+    <value>Conflict</value>
+  </data>
+  <data name="Board.Partial" xml:space="preserve">
+    <value>Partial</value>
+  </data>
+  <data name="Board.Holdover" xml:space="preserve">
+    <value>Holdover</value>
+  </data>
+  <data name="Board.EarlyRelief" xml:space="preserve">
+    <value>Early relief</value>
+  </data>
+  <data name="Board.Pending" xml:space="preserve">
+    <value>Pending</value>
+  </data>
+  <data name="Board.Trade" xml:space="preserve">
+    <value>Trade</value>
+  </data>
+  <data name="Board.Off" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="Board.Hidden" xml:space="preserve">
+    <value>Hidden</value>
+  </data>
+  <data name="Board.Blocked" xml:space="preserve">
+    <value>Not qualified</value>
+  </data>
+  <data name="Board.Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Board.Pick" xml:space="preserve">
+    <value>Pick up {0}</value>
+  </data>
+  <data name="Board.Past" xml:space="preserve">
+    <value>Ended</value>
+  </data>
+  <data name="Board.Running" xml:space="preserve">
+    <value>Running</value>
+  </data>
+  <data name="Board.LeaveUnavailable" xml:space="preserve">
+    <value>Leave could not be read: someone on leave may show as on duty.</value>
+  </data>
+  <data name="Board.OpenDay" xml:space="preserve">
+    <value>Open day</value>
+  </data>
+  <data name="Board.GridLabel" xml:space="preserve">
+    <value>Roster board grid. Arrow keys move, Enter picks up or places a member, Escape cancels, Delete removes.</value>
+  </data>
+  <data name="Board.ScopeTitle" xml:space="preserve">
+    <value>Apply this change to</value>
+  </data>
+  <data name="Board.ScopeDayOnly" xml:space="preserve">
+    <value>This day only</value>
+  </data>
+  <data name="Board.ScopeDayOnlyHint" xml:space="preserve">
+    <value>Only this shift day changes.</value>
+  </data>
+  <data name="Board.ScopeFromThisDayOn" xml:space="preserve">
+    <value>From this day on</value>
+  </data>
+  <data name="Board.ScopeFromThisDayOnHint" xml:space="preserve">
+    <value>The standing roster changes from this day forward.</value>
+  </data>
+  <data name="Board.ScopeSeatOnly" xml:space="preserve">
+    <value>A seat is set for this day only.</value>
+  </data>
+  <data name="Board.ChangeAssign" xml:space="preserve">
+    <value>Add {0} to {1} on {2}</value>
+  </data>
+  <data name="Board.ChangeMove" xml:space="preserve">
+    <value>Move {0} to {1} on {2}</value>
+  </data>
+  <data name="Board.ChangeRemove" xml:space="preserve">
+    <value>Remove {0} from {1} on {2}</value>
+  </data>
+  <data name="Board.ChangeSeat" xml:space="preserve">
+    <value>Seat {0} in {1} on {2}</value>
+  </data>
+  <data name="Board.Apply" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="Board.Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Board.Close" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="Board.ReasonTitle" xml:space="preserve">
+    <value>A reason is needed</value>
+  </data>
+  <data name="Board.ReasonLabel" xml:space="preserve">
+    <value>Reason for going ahead</value>
+  </data>
+  <data name="Board.ReasonHint" xml:space="preserve">
+    <value>Labor rules ask for a reason before this change. It is recorded with the override.</value>
+  </data>
+  <data name="Board.Findings" xml:space="preserve">
+    <value>Labor rule findings</value>
+  </data>
+  <data name="Board.Saving" xml:space="preserve">
+    <value>Saving…</value>
+  </data>
+  <data name="Board.AnnounceEmpty" xml:space="preserve">
+    <value>Nothing here.</value>
+  </data>
+  <data name="Board.AnnounceMember" xml:space="preserve">
+    <value>{0}, {1}, {2}</value>
+  </data>
+  <data name="Board.AnnounceSeat" xml:space="preserve">
+    <value>Seat {0}, {1}, {2}</value>
+  </data>
+  <data name="Board.AnnounceCell" xml:space="preserve">
+    <value>{0}, {1}</value>
+  </data>
+  <data name="Board.AnnounceDropTarget" xml:space="preserve">
+    <value>Place on {0} {1} {2}</value>
+  </data>
+  <data name="Board.AnnouncePicked" xml:space="preserve">
+    <value>{0} picked up. Use the arrow keys to choose where, Enter to place, Escape to cancel.</value>
+  </data>
+  <data name="Board.AnnounceCancelled" xml:space="preserve">
+    <value>Cancelled.</value>
+  </data>
+  <data name="Board.AnnounceNoChange" xml:space="preserve">
+    <value>{0} is already there.</value>
+  </data>
+  <data name="Board.AnnounceChooseScope" xml:space="preserve">
+    <value>Choose whether the change to {0} is for this day only or from this day on.</value>
+  </data>
+  <data name="Board.AnnounceSaved" xml:space="preserve">
+    <value>Saved the change for {0}.</value>
+  </data>
+  <data name="Board.AnnounceUndone" xml:space="preserve">
+    <value>Took back the change for {0}.</value>
+  </data>
+  <data name="Board.AnnounceReason" xml:space="preserve">
+    <value>A reason is needed.</value>
+  </data>
+  <data name="Board.AnnounceFailed" xml:space="preserve">
+    <value>The change for {0} was not made.</value>
+  </data>
+  <data name="Board.DayIsPast" xml:space="preserve">
+    <value>This day has ended and cannot change.</value>
+  </data>
+  <data name="Board.NotAllowed" xml:space="preserve">
+    <value>You do not supervise this group.</value>
+  </data>
+  <data name="Board.AlreadyOnDay" xml:space="preserve">
+    <value>That member is already on this day.</value>
+  </data>
+  <data name="Board.Error.not_found" xml:space="preserve">
+    <value>That shift day was not found.</value>
+  </data>
+  <data name="Board.Error.not_allowed" xml:space="preserve">
+    <value>You do not supervise this group.</value>
+  </data>
+  <data name="Board.Error.day_in_past" xml:space="preserve">
+    <value>This day has ended and cannot change.</value>
+  </data>
+  <data name="Board.Error.already_on_roster" xml:space="preserve">
+    <value>That member is already on this day.</value>
+  </data>
+  <data name="Board.Error.not_on_shift" xml:space="preserve">
+    <value>That member is not on this day.</value>
+  </data>
+  <data name="Board.Error.invalid_group" xml:space="preserve">
+    <value>That group is not part of the shift.</value>
+  </data>
+  <data name="Board.Error.labor_rule_blocked" xml:space="preserve">
+    <value>A labor rule blocks this change.</value>
+  </data>
+  <data name="Board.Error.requires_reason" xml:space="preserve">
+    <value>A reason is needed.</value>
+  </data>
+  <data name="Board.Error.scope_not_available" xml:space="preserve">
+    <value>"From this day on" is not available yet. Use "This day only".</value>
+  </data>
+  <data name="Board.Error.move_not_available" xml:space="preserve">
+    <value>A member on the standing roster cannot be moved here yet. Remove them, then add them to the other group.</value>
+  </data>
+  <data name="Board.Error.invalid_scope" xml:space="preserve">
+    <value>Choose this day only or from this day on.</value>
+  </data>
+  <data name="Board.Error.invalid_request" xml:space="preserve">
+    <value>The change could not be made.</value>
+  </data>
+  <data name="Board.Error.network" xml:space="preserve">
+    <value>The server could not be reached. Try again.</value>
+  </data>
+  <data name="Board.ErrorGeneric" xml:space="preserve">
+    <value>The change could not be made ({0}).</value>
+  </data>
+  <data name="Board.Dismiss" xml:space="preserve">
+    <value>Dismiss</value>
+  </data>
+  <data name="Board.TableCaption" xml:space="preserve">
+    <value>Roster by day, shift and group</value>
+  </data>
+  <data name="Board.ColDate" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="Board.ColShift" xml:space="preserve">
+    <value>Shift</value>
+  </data>
+  <data name="Board.ColGroup" xml:space="preserve">
+    <value>Group</value>
+  </data>
+  <data name="Board.ColMember" xml:space="preserve">
+    <value>Member</value>
+  </data>
+  <data name="Board.ColStatus" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Board.ColNeeds" xml:space="preserve">
+    <value>Still needed</value>
+  </data>
+  <data name="Board.StatusOnDuty" xml:space="preserve">
+    <value>On duty</value>
+  </data>
+  <data name="Board.Live" xml:space="preserve">
+    <value>The roster changed; refreshed.</value>
+  </data>
+  <data name="Day.Title" xml:space="preserve">
+    <value>Shift day</value>
+  </data>
+  <data name="Day.Loading" xml:space="preserve">
+    <value>Loading the day…</value>
+  </data>
+  <data name="Day.NotFound" xml:space="preserve">
+    <value>This shift day was not found.</value>
+  </data>
+  <data name="Day.Back" xml:space="preserve">
+    <value>Back to the board</value>
+  </data>
+  <data name="Day.Timeline" xml:space="preserve">
+    <value>Timeline</value>
+  </data>
+  <data name="Day.TimelineLabel" xml:space="preserve">
+    <value>Who is on duty across the day</value>
+  </data>
+  <data name="Day.Window" xml:space="preserve">
+    <value>{0} to {1}</value>
+  </data>
+  <data name="Day.Members" xml:space="preserve">
+    <value>On the roster</value>
+  </data>
+  <data name="Day.NeedsRemaining" xml:space="preserve">
+    <value>Needs remaining</value>
+  </data>
+  <data name="Day.AllFilled" xml:space="preserve">
+    <value>Every need is filled.</value>
+  </data>
+  <data name="Day.SeatsOpen" xml:space="preserve">
+    <value>{0} required seats are open.</value>
+  </data>
+  <data name="Day.OpenSlots" xml:space="preserve">
+    <value>{0} people still needed.</value>
+  </data>
+  <data name="Day.AddMember" xml:space="preserve">
+    <value>Add a member</value>
+  </data>
+  <data name="Day.AddTo" xml:space="preserve">
+    <value>Add to</value>
+  </data>
+  <data name="Day.Add" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="Day.ChooseMember" xml:space="preserve">
+    <value>Choose a member</value>
+  </data>
+  <data name="Day.Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Day.NoMembers" xml:space="preserve">
+    <value>Nobody is on this group yet.</value>
+  </data>
+  <data name="Day.Warnings" xml:space="preserve">
+    <value>Warnings</value>
+  </data>
+  <data name="Day.ConflictLine" xml:space="preserve">
+    <value>{0}: {1} to {2}</value>
+  </data>
+  <data name="Day.CertLine" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="Day.ZoneNote" xml:space="preserve">
+    <value>Times are in the department time zone ({0}).</value>
+  </data>
+  <data name="Editor.TitleNew" xml:space="preserve">
+    <value>New shift</value>
+  </data>
+  <data name="Editor.TitleEdit" xml:space="preserve">
+    <value>Edit shift</value>
+  </data>
+  <data name="Editor.Basics" xml:space="preserve">
+    <value>Basics</value>
+  </data>
+  <data name="Editor.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Editor.Code" xml:space="preserve">
+    <value>Code</value>
+  </data>
+  <data name="Editor.CodeHint" xml:space="preserve">
+    <value>A short label shown on calendars and boards.</value>
+  </data>
+  <data name="Editor.Color" xml:space="preserve">
+    <value>Color</value>
+  </data>
+  <data name="Editor.ContrastOk" xml:space="preserve">
+    <value>Text on this color is readable.</value>
+  </data>
+  <data name="Editor.ContrastLow" xml:space="preserve">
+    <value>Text on this color is hard to read; pick a darker or lighter color.</value>
+  </data>
+  <data name="Editor.Times" xml:space="preserve">
+    <value>Times</value>
+  </data>
+  <data name="Editor.Start" xml:space="preserve">
+    <value>Starts at</value>
+  </data>
+  <data name="Editor.LengthHours" xml:space="preserve">
+    <value>Length (hours)</value>
+  </data>
+  <data name="Editor.LengthMinutes" xml:space="preserve">
+    <value>and minutes</value>
+  </data>
+  <data name="Editor.WindowPreview" xml:space="preserve">
+    <value>Runs {0} to {1}{2}</value>
+  </data>
+  <data name="Editor.NextDay" xml:space="preserve">
+    <value> the next day</value>
+  </data>
+  <data name="Editor.LaterDay" xml:space="preserve">
+    <value> after {0} days</value>
+  </data>
+  <data name="Editor.DstNote" xml:space="preserve">
+    <value>Hours are elapsed time: across a clock change a day runs an hour longer or shorter.</value>
+  </data>
+  <data name="Editor.Type" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="Editor.Assigned" xml:space="preserve">
+    <value>Assigned (standing roster)</value>
+  </data>
+  <data name="Editor.Signup" xml:space="preserve">
+    <value>Sign-up</value>
+  </data>
+  <data name="Editor.SignupOnly" xml:space="preserve">
+    <value>You can create sign-up shifts only.</value>
+  </data>
+  <data name="Editor.RequireApproval" xml:space="preserve">
+    <value>Sign-ups need approval</value>
+  </data>
+  <data name="Editor.Groups" xml:space="preserve">
+    <value>Groups and role needs</value>
+  </data>
+  <data name="Editor.AddGroup" xml:space="preserve">
+    <value>Add group</value>
+  </data>
+  <data name="Editor.ChooseGroup" xml:space="preserve">
+    <value>Choose a group</value>
+  </data>
+  <data name="Editor.RemoveGroup" xml:space="preserve">
+    <value>Remove group</value>
+  </data>
+  <data name="Editor.Role" xml:space="preserve">
+    <value>Role</value>
+  </data>
+  <data name="Editor.ChooseRole" xml:space="preserve">
+    <value>Choose a role</value>
+  </data>
+  <data name="Editor.Required" xml:space="preserve">
+    <value>Required</value>
+  </data>
+  <data name="Editor.AddRole" xml:space="preserve">
+    <value>Add role need</value>
+  </data>
+  <data name="Editor.RemoveRole" xml:space="preserve">
+    <value>Remove role need</value>
+  </data>
+  <data name="Editor.NoGroups" xml:space="preserve">
+    <value>No groups yet.</value>
+  </data>
+  <data name="Editor.Roster" xml:space="preserve">
+    <value>Standing roster</value>
+  </data>
+  <data name="Editor.RosterHint" xml:space="preserve">
+    <value>Members on every day of the shift, by group.</value>
+  </data>
+  <data name="Editor.AddMember" xml:space="preserve">
+    <value>Add member</value>
+  </data>
+  <data name="Editor.ChooseMember" xml:space="preserve">
+    <value>Choose a member</value>
+  </data>
+  <data name="Editor.RemoveMember" xml:space="preserve">
+    <value>Remove member</value>
+  </data>
+  <data name="Editor.NoMembers" xml:space="preserve">
+    <value>Nobody on the standing roster yet.</value>
+  </data>
+  <data name="Editor.Seats" xml:space="preserve">
+    <value>Seats</value>
+  </data>
+  <data name="Editor.SeatsHint" xml:space="preserve">
+    <value>Positions to fill on each day (needs rotations).</value>
+  </data>
+  <data name="Editor.AddSeat" xml:space="preserve">
+    <value>Add seat</value>
+  </data>
+  <data name="Editor.SeatName" xml:space="preserve">
+    <value>Seat name</value>
+  </data>
+  <data name="Editor.SeatGroup" xml:space="preserve">
+    <value>Group</value>
+  </data>
+  <data name="Editor.SeatAnyGroup" xml:space="preserve">
+    <value>Whole shift</value>
+  </data>
+  <data name="Editor.SeatRole" xml:space="preserve">
+    <value>Needs role</value>
+  </data>
+  <data name="Editor.SeatAnyRole" xml:space="preserve">
+    <value>Any member</value>
+  </data>
+  <data name="Editor.SeatUnit" xml:space="preserve">
+    <value>Unit</value>
+  </data>
+  <data name="Editor.SeatNoUnit" xml:space="preserve">
+    <value>No unit</value>
+  </data>
+  <data name="Editor.SeatMinimum" xml:space="preserve">
+    <value>Minimum</value>
+  </data>
+  <data name="Editor.SeatRequired" xml:space="preserve">
+    <value>Required seat</value>
+  </data>
+  <data name="Editor.RemoveSeat" xml:space="preserve">
+    <value>Remove seat</value>
+  </data>
+  <data name="Editor.Days" xml:space="preserve">
+    <value>Days</value>
+  </data>
+  <data name="Editor.DaysHint" xml:space="preserve">
+    <value>Select the dates the shift runs. Days that have started are locked.</value>
+  </data>
+  <data name="Editor.DaysSelected" xml:space="preserve">
+    <value>{0} days selected</value>
+  </data>
+  <data name="Editor.PrevMonth" xml:space="preserve">
+    <value>Previous month</value>
+  </data>
+  <data name="Editor.NextMonth" xml:space="preserve">
+    <value>Next month</value>
+  </data>
+  <data name="Editor.Locked" xml:space="preserve">
+    <value>Locked</value>
+  </data>
+  <data name="Editor.RemoveDaysTitle" xml:space="preserve">
+    <value>Remove days</value>
+  </data>
+  <data name="Editor.RemoveDaysMessage" xml:space="preserve">
+    <value>Remove these {0} days from the shift? Sign-ups on them are cancelled.</value>
+  </data>
+  <data name="Editor.RemoveDaysConfirm" xml:space="preserve">
+    <value>Remove these {0} days</value>
+  </data>
+  <data name="Editor.RemoveAllTitle" xml:space="preserve">
+    <value>No upcoming days left</value>
+  </data>
+  <data name="Editor.RemoveAllMessage" xml:space="preserve">
+    <value>This leaves the shift with no upcoming days. Remove them anyway?</value>
+  </data>
+  <data name="Editor.RemoveAllConfirm" xml:space="preserve">
+    <value>Remove all</value>
+  </data>
+  <data name="Editor.Save" xml:space="preserve">
+    <value>Save shift</value>
+  </data>
+  <data name="Editor.Saving" xml:space="preserve">
+    <value>Saving…</value>
+  </data>
+  <data name="Editor.Saved" xml:space="preserve">
+    <value>The shift is saved.</value>
+  </data>
+  <data name="Editor.SavedWithDays" xml:space="preserve">
+    <value>The shift is saved: {0} days added, {1} removed, {2} kept.</value>
+  </data>
+  <data name="Editor.BackToShifts" xml:space="preserve">
+    <value>Back to shifts</value>
+  </data>
+  <data name="Editor.OpenDetails" xml:space="preserve">
+    <value>Dispatchers and other details</value>
+  </data>
+  <data name="Editor.Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Editor.NameRequired" xml:space="preserve">
+    <value>Enter a name.</value>
+  </data>
+  <data name="Editor.Error.not_found" xml:space="preserve">
+    <value>The shift was not found.</value>
+  </data>
+  <data name="Editor.Error.not_allowed" xml:space="preserve">
+    <value>You cannot change this shift.</value>
+  </data>
+  <data name="Editor.Error.name_required" xml:space="preserve">
+    <value>Enter a name.</value>
+  </data>
+  <data name="Editor.Error.start_time_invalid" xml:space="preserve">
+    <value>The start time is not valid.</value>
+  </data>
+  <data name="Editor.Error.end_time_invalid" xml:space="preserve">
+    <value>The end time is not valid.</value>
+  </data>
+  <data name="Editor.Error.duration_out_of_range" xml:space="preserve">
+    <value>The length must be between 1 minute and 336 hours.</value>
+  </data>
+  <data name="Editor.Error.signup_only" xml:space="preserve">
+    <value>You can create sign-up shifts only.</value>
+  </data>
+  <data name="Editor.Error.groups_outside_scope" xml:space="preserve">
+    <value>Pick at least one group, all of them groups you supervise.</value>
+  </data>
+  <data name="Editor.Error.invalid_group" xml:space="preserve">
+    <value>A group is not valid.</value>
+  </data>
+  <data name="Editor.Error.invalid_role" xml:space="preserve">
+    <value>A role is not valid.</value>
+  </data>
+  <data name="Editor.Error.invalid_user" xml:space="preserve">
+    <value>A member is not valid.</value>
+  </data>
+  <data name="Editor.Error.invalid_date" xml:space="preserve">
+    <value>A date is not valid.</value>
+  </data>
+  <data name="Editor.Error.too_many_days" xml:space="preserve">
+    <value>Too many days in one save (at most 400).</value>
+  </data>
+  <data name="Editor.Error.no_days" xml:space="preserve">
+    <value>Select at least one day.</value>
+  </data>
+  <data name="Editor.Error.invalid_request" xml:space="preserve">
+    <value>The shift could not be saved.</value>
+  </data>
+  <data name="Editor.Error.network" xml:space="preserve">
+    <value>The server could not be reached. Try again.</value>
+  </data>
+  <data name="Editor.ErrorGeneric" xml:space="preserve">
+    <value>The shift could not be saved ({0}).</value>
+  </data>
+  <data name="Editor.SeatError" xml:space="preserve">
+    <value>A seat could not be saved ({0}).</value>
+  </data>
+  <data name="Crews.Title" xml:space="preserve">
+    <value>Static shift crews</value>
+  </data>
+  <data name="Crews.Loading" xml:space="preserve">
+    <value>Loading crews…</value>
+  </data>
+  <data name="Crews.LoadFailed" xml:space="preserve">
+    <value>The crews could not be read.</value>
+  </data>
+  <data name="Crews.NotCounted" xml:space="preserve">
+    <value>Static (unit) shift crews are not counted as on duty in this department (Roster settings).</value>
+  </data>
+  <data name="Crews.Empty" xml:space="preserve">
+    <value>No static shift days this week.</value>
+  </data>
+  <data name="Crews.Week" xml:space="preserve">
+    <value>Week of {0}</value>
+  </data>
+  <data name="Crews.Unit" xml:space="preserve">
+    <value>Unit</value>
+  </data>
+  <data name="Crews.NoUnit" xml:space="preserve">
+    <value>No unit</value>
+  </data>
+  <data name="Crews.NoCrew" xml:space="preserve">
+    <value>No crew</value>
+  </data>
+  <data name="Crews.Edit" xml:space="preserve">
+    <value>Edit static shift</value>
+  </data>
+  <data name="Crews.ViewDay" xml:space="preserve">
+    <value>View day</value>
+  </data>
+  <data name="Crews.Off" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="Crews.ReadOnly" xml:space="preserve">
+    <value>Crews come from static shifts and are changed on the static shift itself.</value>
+  </data>
+  <data name="Ws.TabsLabel" xml:space="preserve">
+    <value>Shifts workspace</value>
+  </data>
+  <data name="Ws.Tab.Board" xml:space="preserve">
+    <value>Board</value>
+  </data>
+  <data name="Ws.Tab.Calendar" xml:space="preserve">
+    <value>Calendar</value>
+  </data>
+  <data name="Ws.Tab.Signups" xml:space="preserve">
+    <value>Sign-ups</value>
+  </data>
+  <data name="Ws.Tab.MySchedule" xml:space="preserve">
+    <value>My schedule</value>
+  </data>
+  <data name="Ws.Tab.YourShifts" xml:space="preserve">
+    <value>Your shifts</value>
+  </data>
+  <data name="Ws.Tab.Approvals" xml:space="preserve">
+    <value>Approvals</value>
+  </data>
+  <data name="Ws.Tab.OnDuty" xml:space="preserve">
+    <value>On duty</value>
+  </data>
+  <data name="Ws.Tab.Shifts" xml:space="preserve">
+    <value>Shifts</value>
+  </data>
+  <data name="Ws.Tab.Crews" xml:space="preserve">
+    <value>Static shifts</value>
+  </data>
+  <data name="Ws.Tab.Templates" xml:space="preserve">
+    <value>Templates</value>
+  </data>
+  <data name="Ws.Tab.Staffing" xml:space="preserve">
+    <value>Staffing</value>
+  </data>
+  <data name="Ws.Tab.TimeOff" xml:space="preserve">
+    <value>Time off</value>
+  </data>
+  <data name="Ws.Tab.Trades" xml:space="preserve">
+    <value>Trades</value>
+  </data>
+  <data name="Ws.Tab.Callbacks" xml:space="preserve">
+    <value>Callbacks</value>
+  </data>
+  <data name="Ws.Tab.Recall" xml:space="preserve">
+    <value>Recall</value>
+  </data>
+  <data name="Ws.Tab.Rotations" xml:space="preserve">
+    <value>Rotations</value>
+  </data>
+  <data name="Ws.Tab.Availability" xml:space="preserve">
+    <value>Availability</value>
+  </data>
+  <data name="Ws.Tab.Coverage" xml:space="preserve">
+    <value>Coverage</value>
+  </data>
+  <data name="Ws.Tab.LaborRules" xml:space="preserve">
+    <value>Labor rules</value>
+  </data>
+  <data name="Ws.Tab.ShiftLogs" xml:space="preserve">
+    <value>Shift logs</value>
+  </data>
+  <data name="Ws.Tab.TimePay" xml:space="preserve">
+    <value>Time and pay</value>
+  </data>
+  <data name="Ws.Tab.DispatcherDesk" xml:space="preserve">
+    <value>Dispatch desk</value>
+  </data>
+  <data name="Ws.Tab.Sharing" xml:space="preserve">
+    <value>Sharing</value>
+  </data>
+  <data name="Ws.Tab.MyNotifications" xml:space="preserve">
+    <value>My notifications</value>
+  </data>
+  <data name="Ws.Tab.Notifications" xml:space="preserve">
+    <value>Notifications</value>
+  </data>
+  <data name="Ws.Tab.Settings" xml:space="preserve">
+    <value>Roster settings</value>
+  </data>
+  <data name="Ws.Tab.StaffingAutomation" xml:space="preserve">
+    <value>Staffing automation</value>
+  </data>
+  <data name="Ws.Action.NewShift" xml:space="preserve">
+    <value>New shift</value>
+  </data>
+  <data name="Ws.Action.NewStaticShift" xml:space="preserve">
+    <value>New static shift</value>
+  </data>
+  <data name="Ws.Action.RequestTimeOff" xml:space="preserve">
+    <value>Request time off</value>
+  </data>
+  <data name="Ws.Action.StartCallback" xml:space="preserve">
+    <value>Start callback</value>
+  </data>
+  <data name="Ws.Action.OpenBoard" xml:space="preserve">
+    <value>Open the board</value>
+  </data>
+  <data name="Ws.Action.ClassicDay" xml:space="preserve">
+    <value>Classic day page</value>
+  </data>
+  <data name="Ws.Board.Title" xml:space="preserve">
+    <value>Roster board</value>
+  </data>
+  <data name="Ws.Board.Subtitle" xml:space="preserve">
+    <value>Who works where, by day, group and seat. Drag a member, or use the keyboard: Enter to pick up, arrow keys to move, Enter to place.</value>
+  </data>
+  <data name="Ws.Day.Title" xml:space="preserve">
+    <value>Shift day</value>
+  </data>
+  <data name="Ws.Day.Subtitle" xml:space="preserve">
+    <value>The day's roster by group and seat, with each member's hours.</value>
+  </data>
+  <data name="Ws.Editor.NewTitle" xml:space="preserve">
+    <value>New shift</value>
+  </data>
+  <data name="Ws.Editor.EditTitle" xml:space="preserve">
+    <value>Edit shift</value>
+  </data>
+  <data name="Ws.Editor.Subtitle" xml:space="preserve">
+    <value>Name, times, groups and needs, standing roster, seats and days on one page.</value>
+  </data>
+  <data name="Ws.Crews.Title" xml:space="preserve">
+    <value>Static shifts</value>
+  </data>
+  <data name="Ws.Crews.Subtitle" xml:space="preserve">
+    <value>Unit crews from static shifts, alongside the shift roster.</value>
+  </data>
+  <data name="Ws.Crews.ListTitle" xml:space="preserve">
+    <value>Static shifts</value>
+  </data>
+  <data name="Ws.Crews.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Ws.Crews.Times" xml:space="preserve">
+    <value>Times</value>
+  </data>
+  <data name="Ws.Crews.Units" xml:space="preserve">
+    <value>Units</value>
+  </data>
+  <data name="Ws.Crews.Edit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="Ws.Crews.Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Ws.Crews.None" xml:space="preserve">
+    <value>No static shifts yet.</value>
+  </data>
+  <data name="Ws.Crews.CrewsTitle" xml:space="preserve">
+    <value>Crews this week</value>
+  </data>
+  <data name="Ws.Templates.Title" xml:space="preserve">
+    <value>Templates</value>
+  </data>
+  <data name="Ws.Templates.Subtitle" xml:space="preserve">
+    <value>Saved day rosters and shift definitions. Apply one to a range of days with a preview first.</value>
+  </data>
+  <data name="Ws.Templates.Empty" xml:space="preserve">
+    <value>No templates yet. Save a day's roster from the board, or a shift from its editor.</value>
+  </data>
+  <data name="Ws.Templates.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Ws.Templates.Kind" xml:space="preserve">
+    <value>Kind</value>
+  </data>
+  <data name="Ws.Templates.Shift" xml:space="preserve">
+    <value>Shift</value>
+  </data>
+  <data name="Ws.Templates.Entries" xml:space="preserve">
+    <value>Entries</value>
+  </data>
+  <data name="Ws.Templates.Updated" xml:space="preserve">
+    <value>Updated</value>
+  </data>
+  <data name="Ws.Templates.KindDay" xml:space="preserve">
+    <value>Day roster</value>
+  </data>
+  <data name="Ws.Templates.KindDefinition" xml:space="preserve">
+    <value>Shift definition</value>
+  </data>
+  <data name="Ws.Templates.Apply" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="Ws.Templates.Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Ws.Templates.DeleteConfirm" xml:space="preserve">
+    <value>Delete this template? Rosters already applied from it do not change.</value>
+  </data>
+  <data name="Ws.Templates.Deleted" xml:space="preserve">
+    <value>The template was deleted.</value>
+  </data>
+  <data name="Ws.Templates.ApplyTitle" xml:space="preserve">
+    <value>Apply template</value>
+  </data>
+  <data name="Ws.Templates.Start" xml:space="preserve">
+    <value>First day</value>
+  </data>
+  <data name="Ws.Templates.Days" xml:space="preserve">
+    <value>Number of days</value>
+  </data>
+  <data name="Ws.Templates.Scope" xml:space="preserve">
+    <value>Scope</value>
+  </data>
+  <data name="Ws.Templates.ScopeDay" xml:space="preserve">
+    <value>These days only</value>
+  </data>
+  <data name="Ws.Templates.ScopeFrom" xml:space="preserve">
+    <value>From the first day on (standing roster)</value>
+  </data>
+  <data name="Ws.Templates.Mode" xml:space="preserve">
+    <value>Mode</value>
+  </data>
+  <data name="Ws.Templates.ModeMerge" xml:space="preserve">
+    <value>Add to the roster already there</value>
+  </data>
+  <data name="Ws.Templates.ModeReplace" xml:space="preserve">
+    <value>Replace the roster</value>
+  </data>
+  <data name="Ws.Templates.Reason" xml:space="preserve">
+    <value>Reason (when a labor rule asks for one)</value>
+  </data>
+  <data name="Ws.Templates.Preview" xml:space="preserve">
+    <value>Preview</value>
+  </data>
+  <data name="Ws.Templates.ApplyNow" xml:space="preserve">
+    <value>Apply these changes</value>
+  </data>
+  <data name="Ws.Templates.Applied" xml:space="preserve">
+    <value>The template was applied: {0} added, {1} removed, {2} moved.</value>
+  </data>
+  <data name="Ws.Templates.PreviewTitle" xml:space="preserve">
+    <value>What will change</value>
+  </data>
+  <data name="Ws.Templates.Date" xml:space="preserve">
+    <value>Day</value>
+  </data>
+  <data name="Ws.Templates.Member" xml:space="preserve">
+    <value>Member</value>
+  </data>
+  <data name="Ws.Templates.Change" xml:space="preserve">
+    <value>Change</value>
+  </data>
+  <data name="Ws.Templates.State" xml:space="preserve">
+    <value>Result</value>
+  </data>
+  <data name="Ws.Templates.NoChanges" xml:space="preserve">
+    <value>Nothing would change.</value>
+  </data>
+  <data name="Ws.Templates.CreateShift" xml:space="preserve">
+    <value>New shift from this template</value>
+  </data>
+  <data name="Ws.Templates.Error" xml:space="preserve">
+    <value>The template could not be applied ({0}).</value>
+  </data>
+  <data name="Ws.Change.Add" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="Ws.Change.Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Ws.Change.Move" xml:space="preserve">
+    <value>Move</value>
+  </data>
+  <data name="Ws.State.Apply" xml:space="preserve">
+    <value>Will apply</value>
+  </data>
+  <data name="Ws.State.NoChange" xml:space="preserve">
+    <value>No change</value>
+  </data>
+  <data name="Ws.State.Skipped" xml:space="preserve">
+    <value>Skipped</value>
+  </data>
+  <data name="Ws.State.Blocked" xml:space="preserve">
+    <value>Blocked</value>
+  </data>
+  <data name="Ws.State.Applied" xml:space="preserve">
+    <value>Applied</value>
+  </data>
+  <data name="Ws.State.Failed" xml:space="preserve">
+    <value>Failed</value>
+  </data>
+  <data name="Ws.Shifts.Title" xml:space="preserve">
+    <value>Shift definitions</value>
+  </data>
+  <data name="Ws.Shifts.Actions" xml:space="preserve">
+    <value>Actions</value>
+  </data>
+  <data name="Ws.Shifts.Open" xml:space="preserve">
+    <value>Open in editor</value>
+  </data>
+  <data name="Ws.NotFound" xml:space="preserve">
+    <value>That shift or day was not found.</value>
+  </data>
+  <data name="Ws.Tab.Hub" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="Ws.Settings.Title" xml:space="preserve">
+    <value>Shift settings</value>
+  </data>
+  <data name="Ws.Settings.Subtitle" xml:space="preserve">
+    <value>Scheduling tools, department rules and your own shift settings in one place.</value>
+  </data>
+  <data name="Ws.Settings.Scheduling" xml:space="preserve">
+    <value>Scheduling</value>
+  </data>
+  <data name="Ws.Settings.Department" xml:space="preserve">
+    <value>Department rules</value>
+  </data>
+  <data name="Ws.Settings.Personal" xml:space="preserve">
+    <value>Your settings</value>
+  </data>
+  <data name="Ws.Settings.CrewsHelp" xml:space="preserve">
+    <value>Unit crews that work a fixed pattern, and who crews them.</value>
+  </data>
+  <data name="Ws.Settings.TemplatesHelp" xml:space="preserve">
+    <value>Saved day rosters and shift definitions to reuse.</value>
+  </data>
+  <data name="Ws.Settings.StaffingHelp" xml:space="preserve">
+    <value>Change who works a day without editing the shift.</value>
+  </data>
+  <data name="Ws.Settings.RotationsHelp" xml:space="preserve">
+    <value>Rotation patterns, crews and positions for each shift.</value>
+  </data>
+  <data name="Ws.Settings.LaborRulesHelp" xml:space="preserve">
+    <value>Work-hour and rest limits, opt-outs and overrides.</value>
+  </data>
+  <data name="Ws.Settings.SettingsHelp" xml:space="preserve">
+    <value>Department rules for how the roster is worked out and who counts as on duty.</value>
+  </data>
+  <data name="Ws.Settings.StaffingAutomationHelp" xml:space="preserve">
+    <value>Rules that fill open slots and adjust staffing automatically.</value>
+  </data>
+  <data name="Ws.Settings.NotificationsHelp" xml:space="preserve">
+    <value>Which shift notices the department sends, and when.</value>
+  </data>
+  <data name="Ws.Settings.MyNotificationsHelp" xml:space="preserve">
+    <value>The shift notices you receive and your digest.</value>
+  </data>
+  <data name="Ws.Settings.SharingHelp" xml:space="preserve">
+    <value>Calendar feeds and shared roster links.</value>
+  </data>
+  <data name="Ws.Templates.Saved" xml:space="preserve">
+    <value>The template was saved.</value>
+  </data>
+  <data name="Ws.Templates.SaveShiftTitle" xml:space="preserve">
+    <value>Save a shift as a template</value>
+  </data>
+  <data name="Ws.Templates.SaveButton" xml:space="preserve">
+    <value>Save template</value>
+  </data>
+  <data name="Ws.Templates.NewShiftName" xml:space="preserve">
+    <value>Name of the new shift</value>
+  </data>
+  <data name="Ws.Templates.Group" xml:space="preserve">
+    <value>Group</value>
+  </data>
+  <data name="Ws.Templates.AllGroups" xml:space="preserve">
+    <value>All groups</value>
+  </data>
+  <data name="Ws.Templates.Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Ws.Templates.ReasonRequired" xml:space="preserve">
+    <value>A labor rule needs a reason for these changes. Enter one, then preview again.</value>
+  </data>
+  <data name="Ws.Templates.ApplyShift" xml:space="preserve">
+    <value>Apply to shift</value>
+  </data>
+  <data name="Ws.Day.SaveTemplateTitle" xml:space="preserve">
+    <value>Save this day as a template</value>
+  </data>
+  <data name="Ws.Action.EditShift" xml:space="preserve">
+    <value>Edit shift</value>
+  </data>
+  <data name="Board.Rc.ToolsLabel" xml:space="preserve">
+    <value>Roster changes</value>
+  </data>
+  <data name="Board.Copy.DayButton" xml:space="preserve">
+    <value>Copy day</value>
+  </data>
+  <data name="Board.Copy.WeekButton" xml:space="preserve">
+    <value>Copy week</value>
+  </data>
+  <data name="Board.Bulk.Button" xml:space="preserve">
+    <value>Bulk change</value>
+  </data>
+  <data name="Board.Tpl.Button" xml:space="preserve">
+    <value>Apply template</value>
+  </data>
+  <data name="Board.Copy.DayTitle" xml:space="preserve">
+    <value>Copy a day's roster</value>
+  </data>
+  <data name="Board.Copy.WeekTitle" xml:space="preserve">
+    <value>Copy a week's roster</value>
+  </data>
+  <data name="Board.Copy.Intro" xml:space="preserve">
+    <value>Copies who is on the roster to other days. Nothing changes until you review the preview and apply it.</value>
+  </data>
+  <data name="Board.Copy.SourceShift" xml:space="preserve">
+    <value>Copy from shift</value>
+  </data>
+  <data name="Board.Copy.SourceDay" xml:space="preserve">
+    <value>From day</value>
+  </data>
+  <data name="Board.Copy.SourceWeek" xml:space="preserve">
+    <value>From the week starting</value>
+  </data>
+  <data name="Board.Copy.TargetShift" xml:space="preserve">
+    <value>To shift</value>
+  </data>
+  <data name="Board.Copy.SameShift" xml:space="preserve">
+    <value>The same shift</value>
+  </data>
+  <data name="Board.Copy.TargetDay" xml:space="preserve">
+    <value>To day</value>
+  </data>
+  <data name="Board.Copy.TargetWeek" xml:space="preserve">
+    <value>To the week starting</value>
+  </data>
+  <data name="Board.Copy.Through" xml:space="preserve">
+    <value>Through {0}</value>
+  </data>
+  <data name="Board.Bulk.Title" xml:space="preserve">
+    <value>Bulk roster change</value>
+  </data>
+  <data name="Board.Bulk.Intro" xml:space="preserve">
+    <value>Add, remove or move members on many days at once. Nothing changes until you review the preview and apply it.</value>
+  </data>
+  <data name="Board.Bulk.Changes" xml:space="preserve">
+    <value>Changes</value>
+  </data>
+  <data name="Board.Bulk.RowLabel" xml:space="preserve">
+    <value>Change {0}</value>
+  </data>
+  <data name="Board.Bulk.Kind" xml:space="preserve">
+    <value>Action</value>
+  </data>
+  <data name="Board.Bulk.KindAdd" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="Board.Bulk.KindRemove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Board.Bulk.KindMove" xml:space="preserve">
+    <value>Move to another group</value>
+  </data>
+  <data name="Board.Bulk.Member" xml:space="preserve">
+    <value>Member</value>
+  </data>
+  <data name="Board.Bulk.ChooseMember" xml:space="preserve">
+    <value>Choose a member</value>
+  </data>
+  <data name="Board.Bulk.FromGroup" xml:space="preserve">
+    <value>From group</value>
+  </data>
+  <data name="Board.Bulk.ToGroup" xml:space="preserve">
+    <value>To group</value>
+  </data>
+  <data name="Board.Bulk.AnyGroup" xml:space="preserve">
+    <value>Any group</value>
+  </data>
+  <data name="Board.Bulk.ChooseGroup" xml:space="preserve">
+    <value>Choose a group</value>
+  </data>
+  <data name="Board.Bulk.AddRow" xml:space="preserve">
+    <value>Add another change</value>
+  </data>
+  <data name="Board.Bulk.RemoveRow" xml:space="preserve">
+    <value>Remove this change</value>
+  </data>
+  <data name="Board.Tpl.Title" xml:space="preserve">
+    <value>Apply a roster template</value>
+  </data>
+  <data name="Board.Tpl.Intro" xml:space="preserve">
+    <value>Puts the members saved in a day roster template on the days you choose. Nothing changes until you review the preview and apply it.</value>
+  </data>
+  <data name="Board.Tpl.Template" xml:space="preserve">
+    <value>Template</value>
+  </data>
+  <data name="Board.Tpl.ChooseTemplate" xml:space="preserve">
+    <value>Choose a template</value>
+  </data>
+  <data name="Board.Tpl.Loading" xml:space="preserve">
+    <value>Loading templates…</value>
+  </data>
+  <data name="Board.Tpl.LoadFailed" xml:space="preserve">
+    <value>The templates could not be read.</value>
+  </data>
+  <data name="Board.Tpl.None" xml:space="preserve">
+    <value>There are no day roster templates yet. Save one from a shift day first.</value>
+  </data>
+  <data name="Board.Tpl.Option" xml:space="preserve">
+    <value>{0} ({1} members)</value>
+  </data>
+  <data name="Board.Tpl.ForGroup" xml:space="preserve">
+    <value>Covers {0} only</value>
+  </data>
+  <data name="Board.Tpl.Shift" xml:space="preserve">
+    <value>Apply to shift</value>
+  </data>
+  <data name="Board.Tpl.TemplateShift" xml:space="preserve">
+    <value>The template's shift ({0})</value>
+  </data>
+  <data name="Board.Rc.Scope" xml:space="preserve">
+    <value>How long the change lasts</value>
+  </data>
+  <data name="Board.Rc.ScopeOneTime" xml:space="preserve">
+    <value>One-time: only the chosen days</value>
+  </data>
+  <data name="Board.Rc.ScopeOneTimeHint" xml:space="preserve">
+    <value>The standing roster stays as it is.</value>
+  </data>
+  <data name="Board.Rc.ScopePermanent" xml:space="preserve">
+    <value>Permanent: from this day on</value>
+  </data>
+  <data name="Board.Rc.ScopePermanentHint" xml:space="preserve">
+    <value>The standing roster changes from the start day forward.</value>
+  </data>
+  <data name="Board.Rc.From" xml:space="preserve">
+    <value>From</value>
+  </data>
+  <data name="Board.Rc.To" xml:space="preserve">
+    <value>To</value>
+  </data>
+  <data name="Board.Rc.StartDay" xml:space="preserve">
+    <value>Starting on</value>
+  </data>
+  <data name="Board.Rc.DaysChosen" xml:space="preserve">
+    <value>{0} days</value>
+  </data>
+  <data name="Board.Rc.Mode" xml:space="preserve">
+    <value>Members already on those days</value>
+  </data>
+  <data name="Board.Rc.ModeMerge" xml:space="preserve">
+    <value>Keep them and add the new members</value>
+  </data>
+  <data name="Board.Rc.ModeReplace" xml:space="preserve">
+    <value>Replace them</value>
+  </data>
+  <data name="Board.Rc.ModeReplaceHint" xml:space="preserve">
+    <value>Members who are not in the copy or the template are taken off those days.</value>
+  </data>
+  <data name="Board.Rc.Note" xml:space="preserve">
+    <value>Note (optional)</value>
+  </data>
+  <data name="Board.Rc.NoteHint" xml:space="preserve">
+    <value>Recorded in the audit log.</value>
+  </data>
+  <data name="Board.Rc.Preview" xml:space="preserve">
+    <value>Preview</value>
+  </data>
+  <data name="Board.Rc.Previewing" xml:space="preserve">
+    <value>Checking…</value>
+  </data>
+  <data name="Board.Rc.Back" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="Board.Rc.Apply" xml:space="preserve">
+    <value>Apply changes</value>
+  </data>
+  <data name="Board.Rc.Applying" xml:space="preserve">
+    <value>Applying…</value>
+  </data>
+  <data name="Board.Rc.PreviewHeading" xml:space="preserve">
+    <value>What will change</value>
+  </data>
+  <data name="Board.Rc.Counts" xml:space="preserve">
+    <value>{0} to change, {1} already in place, {2} skipped, {3} blocked.</value>
+  </data>
+  <data name="Board.Rc.CountsFailed" xml:space="preserve">
+    <value>{0} could not be changed.</value>
+  </data>
+  <data name="Board.Rc.NothingToDo" xml:space="preserve">
+    <value>Nothing would change: every member is already where this puts them.</value>
+  </data>
+  <data name="Board.Rc.BlockedNote" xml:space="preserve">
+    <value>A labor rule blocks this change, so it cannot be applied. Change the days or the members and preview again.</value>
+  </data>
+  <data name="Board.Rc.TableCaption" xml:space="preserve">
+    <value>Planned changes</value>
+  </data>
+  <data name="Board.Rc.ColChange" xml:space="preserve">
+    <value>Change</value>
+  </data>
+  <data name="Board.Rc.ColResult" xml:space="preserve">
+    <value>Result</value>
+  </data>
+  <data name="Board.Rc.ColNotes" xml:space="preserve">
+    <value>Reason or warning</value>
+  </data>
+  <data name="Board.Rc.ChangeAdd" xml:space="preserve">
+    <value>Add to {0}</value>
+  </data>
+  <data name="Board.Rc.ChangeRemove" xml:space="preserve">
+    <value>Remove from {0}</value>
+  </data>
+  <data name="Board.Rc.ChangeMove" xml:space="preserve">
+    <value>Move from {0} to {1}</value>
+  </data>
+  <data name="Board.Rc.FromDate" xml:space="preserve">
+    <value>From {0} on</value>
+  </data>
+  <data name="Board.Rc.State.Apply" xml:space="preserve">
+    <value>Will change</value>
+  </data>
+  <data name="Board.Rc.State.NoChange" xml:space="preserve">
+    <value>Already in place</value>
+  </data>
+  <data name="Board.Rc.State.Skipped" xml:space="preserve">
+    <value>Skipped</value>
+  </data>
+  <data name="Board.Rc.State.Blocked" xml:space="preserve">
+    <value>Blocked</value>
+  </data>
+  <data name="Board.Rc.State.Applied" xml:space="preserve">
+    <value>Changed</value>
+  </data>
+  <data name="Board.Rc.State.Failed" xml:space="preserve">
+    <value>Failed</value>
+  </data>
+  <data name="Board.Rc.ErrorGeneric" xml:space="preserve">
+    <value>The roster change could not be made ({0}).</value>
+  </data>
+  <data name="Board.Rc.Err.ShiftRequired" xml:space="preserve">
+    <value>Choose a shift.</value>
+  </data>
+  <data name="Board.Rc.Err.DateInvalid" xml:space="preserve">
+    <value>Enter a valid date.</value>
+  </data>
+  <data name="Board.Rc.Err.RangeBackwards" xml:space="preserve">
+    <value>The end date is before the start date.</value>
+  </data>
+  <data name="Board.Rc.Err.TooManyDays" xml:space="preserve">
+    <value>Choose at most {0} days.</value>
+  </data>
+  <data name="Board.Rc.Err.SameDay" xml:space="preserve">
+    <value>Choose a different day or shift to copy to.</value>
+  </data>
+  <data name="Board.Rc.Err.NoChanges" xml:space="preserve">
+    <value>Add at least one change.</value>
+  </data>
+  <data name="Board.Rc.Err.MemberRequired" xml:space="preserve">
+    <value>Choose a member for every change.</value>
+  </data>
+  <data name="Board.Rc.Err.GroupRequired" xml:space="preserve">
+    <value>Choose the groups for every add and move.</value>
+  </data>
+  <data name="Board.Rc.Err.MoveSameGroup" xml:space="preserve">
+    <value>A move needs two different groups.</value>
+  </data>
+  <data name="Board.Rc.Err.TooMany" xml:space="preserve">
+    <value>That is too many changes at once (at most {0}). Choose fewer days or members.</value>
+  </data>
+  <data name="Board.Rc.Err.TemplateRequired" xml:space="preserve">
+    <value>Choose a template.</value>
+  </data>
+  <data name="Board.Rc.AnnounceApplied" xml:space="preserve">
+    <value>Roster updated: {0} added, {1} removed, {2} moved.</value>
+  </data>
+  <data name="Board.Rc.AnnounceAppliedFailed" xml:space="preserve">
+    <value>Roster updated: {0} added, {1} removed, {2} moved. {3} could not be changed.</value>
+  </data>
+  <data name="Board.Rc.Reason.not_found" xml:space="preserve">
+    <value>The shift, day or template was not found.</value>
+  </data>
+  <data name="Board.Rc.Reason.not_allowed" xml:space="preserve">
+    <value>You are not allowed to make this change.</value>
+  </data>
+  <data name="Board.Rc.Reason.invalid_request" xml:space="preserve">
+    <value>The roster change could not be made.</value>
+  </data>
+  <data name="Board.Rc.Reason.invalid_scope" xml:space="preserve">
+    <value>Choose one-time or permanent (a permanent change takes one start day).</value>
+  </data>
+  <data name="Board.Rc.Reason.too_many" xml:space="preserve">
+    <value>That is too many changes at once. Choose fewer days or members.</value>
+  </data>
+  <data name="Board.Rc.Reason.not_member" xml:space="preserve">
+    <value>No longer a member of the department.</value>
+  </data>
+  <data name="Board.Rc.Reason.invalid_group" xml:space="preserve">
+    <value>The group is not part of this shift.</value>
+  </data>
+  <data name="Board.Rc.Reason.day_in_past" xml:space="preserve">
+    <value>The day has started or ended.</value>
+  </data>
+  <data name="Board.Rc.Reason.no_shift_day" xml:space="preserve">
+    <value>The shift does not run on this day.</value>
+  </data>
+  <data name="Board.Rc.Reason.already_on" xml:space="preserve">
+    <value>Already on the roster there.</value>
+  </data>
+  <data name="Board.Rc.Reason.not_on" xml:space="preserve">
+    <value>Not on the roster there.</value>
+  </data>
+  <data name="Board.Rc.Reason.not_assigned_shift" xml:space="preserve">
+    <value>Only an assigned (standing roster) shift can change from a day on. Choose one-time.</value>
+  </data>
+  <data name="Board.Rc.Reason.labor_rule_blocked" xml:space="preserve">
+    <value>A labor rule blocks this change.</value>
+  </data>
+  <data name="Board.Rc.Reason.requires_reason" xml:space="preserve">
+    <value>A labor rule asks for a reason.</value>
+  </data>
+  <data name="Board.Rc.Reason.failed" xml:space="preserve">
+    <value>The change could not be saved.</value>
+  </data>
+  <data name="Board.Rc.Reason.qualification_missing" xml:space="preserve">
+    <value>Missing a qualification the group needs.</value>
+  </data>
+  <data name="Board.Rc.Reason.on_leave" xml:space="preserve">
+    <value>On leave that day.</value>
+  </data>
+  <data name="Board.Rc.Reason.labor_rule_warning" xml:space="preserve">
+    <value>A labor rule warns about this change.</value>
+  </data>
+  <data name="Board.Rc.Reason.empty_template" xml:space="preserve">
+    <value>The template has no members.</value>
+  </data>
+  <data name="Board.Rc.Reason.network" xml:space="preserve">
+    <value>The server could not be reached. Try again.</value>
+  </data>
+  <data name="Editor.ApplyToPast" xml:space="preserve">
+    <value>Also apply the new times to days that have already started</value>
+  </data>
+  <data name="Editor.ApplyToPastHelp" xml:space="preserve">
+    <value>Days that have started keep their times unless this is ticked. The change is recorded in the audit log.</value>
+  </data>
+  <data name="Board.ScopeSignupOnly" xml:space="preserve">
+    <value>A sign-up shift has no standing roster, so changes apply only to the days you choose.</value>
+  </data>
+  <data name="Board.Error.not_assigned_shift" xml:space="preserve">
+    <value>This is a sign-up shift, so it has no standing roster. Use "This day only".</value>
+  </data>
+  <data name="Board.Error.already_on" xml:space="preserve">
+    <value>That member is already on the roster there.</value>
+  </data>
+  <data name="Board.Error.not_on" xml:space="preserve">
+    <value>That member is not on the roster there.</value>
+  </data>
+  <data name="Ws.Day.Tools" xml:space="preserve">
+    <value>Tools for this day</value>
+  </data>
+  <data name="Ws.Day.PanelsLabel" xml:space="preserve">
+    <value>Sign-ups, trades and dispatchers</value>
+  </data>
+  <data name="Ws.Day.PanelsLoading" xml:space="preserve">
+    <value>Loading sign-ups, trades and dispatchers…</value>
+  </data>
+  <data name="Ws.Day.PanelsFailed" xml:space="preserve">
+    <value>Sign-ups, trades and dispatchers for this day could not be loaded.</value>
+  </data>
+  <data name="Ws.Day.PanelsRetry" xml:space="preserve">
+    <value>Try again</value>
+  </data>
+  <data name="Ws.Options.Title" xml:space="preserve">
+    <value>Dispatch and automation</value>
+  </data>
+  <data name="Ws.Options.Subtitle" xml:space="preserve">
+    <value>Dispatchers on duty and staffing automation for this shift</value>
+  </data>
+  <data name="Ws.Options.Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Ws.Options.Saved" xml:space="preserve">
+    <value>Dispatch and automation settings saved.</value>
+  </data>
+  <data name="Ws.Options.BackToEditor" xml:space="preserve">
+    <value>Back to the editor</value>
+  </data>
+  <data name="Ws.Tab.PendingCount" xml:space="preserve">
+    <value>{0} waiting</value>
+  </data>
+  <data name="Ws.Actions.Menu" xml:space="preserve">
+    <value>Start…</value>
+  </data>
+  <data name="Ws.Actions.NewShift" xml:space="preserve">
+    <value>New shift</value>
+  </data>
+  <data name="Ws.Actions.NewRotation" xml:space="preserve">
+    <value>New rotation</value>
+  </data>
+  <data name="Ws.Actions.RequestTimeOff" xml:space="preserve">
+    <value>Request time off</value>
+  </data>
+  <data name="Ws.Actions.PrintRoster" xml:space="preserve">
+    <value>Print roster</value>
+  </data>
+  <data name="Ws.Actions.StartCallback" xml:space="preserve">
+    <value>Start callback</value>
+  </data>
+  <data name="MySchedule.Views" xml:space="preserve">
+    <value>Upcoming or past days</value>
+  </data>
+  <data name="MySchedule.History" xml:space="preserve">
+    <value>History</value>
+  </data>
+  <data name="MySchedule.HistoryRange" xml:space="preserve">
+    <value>Showing {0} to {1}</value>
+  </data>
+  <data name="MySchedule.HistoryHours" xml:space="preserve">
+    <value>{0} hours on shift in these days</value>
+  </data>
+  <data name="MySchedule.HistoryEmpty" xml:space="preserve">
+    <value>No past shifts from {0} to {1}.</value>
+  </data>
+  <data name="MySchedule.HistoryOlder" xml:space="preserve">
+    <value>Show older days</value>
+  </data>
+  <data name="MySchedule.HistoryLoaded" xml:space="preserve">
+    <value>Loaded {0} to {1}.</value>
+  </data>
+  <data name="MySchedule.HistoryEnd" xml:space="preserve">
+    <value>History here goes back {0} days.</value>
+  </data>
+  <data name="MySchedule.Removed" xml:space="preserve">
+    <value>Removed or refused</value>
+  </data>
+  <data name="MySchedule.RemovedHelp" xml:space="preserve">
+    <value>Days a supervisor took you off or turned down your request, from a week ago to {0} days ahead. A day you are put back on leaves this list.</value>
+  </data>
+  <data name="MySchedule.RemovedBadge" xml:space="preserve">
+    <value>Removed</value>
+  </data>
+  <data name="MySchedule.RefusedBadge" xml:space="preserve">
+    <value>Refused</value>
+  </data>
+  <data name="MySchedule.RemovedNote" xml:space="preserve">
+    <value>Note: {0}</value>
+  </data>
+</root>

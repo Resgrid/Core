@@ -251,4 +251,19 @@
     <value>Niemand auf der Liste dieses Kurses hat diesen Status.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="CrewAudienceLabel" xml:space="preserve">
+    <value>Schichtbesatzungen</value>
+  </data>
+  <data name="CrewAudiencePlaceholder" xml:space="preserve">
+    <value>Besatzungen auswählen...</value>
+  </data>
+  <data name="CrewAudienceOnDuty" xml:space="preserve">
+    <value>Diensthabende Besatzung (beliebig)</value>
+  </data>
+  <data name="CrewAudienceHelp" xml:space="preserve">
+    <value>Eine Besatzung sind ihre Mitglieder beim Senden der Nachricht; die diensthabende Besatzung ist, wer dann Dienst hat. Wird zu den oben gewählten Empfängern hinzugefügt.</value>
+  </data>
+  <data name="CrewAudienceNoMatch" xml:space="preserve">
+    <value>Den gewählten Besatzungen gehört derzeit niemand an.</value>
+  </data>
 </root>

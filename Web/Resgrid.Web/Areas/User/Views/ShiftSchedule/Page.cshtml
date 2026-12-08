@@ -1,0 +1,38 @@
+@using Resgrid.Web.Areas.User.Models.ShiftSchedule
+@model ShiftSchedulePageView
+@*
+    One Shifts workspace page (SM2): the workspace shell (W1's heading + ShiftWorkspaceTabs; WorkspaceTab = ShiftWorkspaceTabKeys), then the page's React element with its strings and config as JSON attributes. The element
+    replaces the loading line when it mounts.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + Model.Title;
+    ViewData["WorkspaceTitle"] = Model.Title;
+    ViewData["WorkspaceSubtitle"] = Model.Subtitle;
+    ViewData["WorkspaceTab"] = Model.Section;
+    var strings = System.Text.Json.JsonSerializer.Serialize(Model.Strings);
+    var config = System.Text.Json.JsonSerializer.Serialize(Model.Config);
+}
+
+@await Html.PartialAsync("~/Areas/User/Views/ShiftWorkspace/_Shell.cshtml")
+
+<div class="wrapper wrapper-content rgw-page" id="shift-schedule-@Model.Section.ToLowerInvariant()">
+    <div class="ibox">
+        <div class="ibox-content">
+            @switch (Model.Element)
+            {
+                case "rg-shift-signup-board":
+                    <rg-shift-signup-board strings="@strings" config="@config"><p class="text-muted"><i class="fa fa-spinner fa-spin" aria-hidden="true"></i> @Model.LoadingText</p></rg-shift-signup-board>
+                    break;
+                case "rg-shift-my-schedule":
+                    <rg-shift-my-schedule strings="@strings" config="@config"><p class="text-muted"><i class="fa fa-spinner fa-spin" aria-hidden="true"></i> @Model.LoadingText</p></rg-shift-my-schedule>
+                    break;
+                case "rg-shift-approvals":
+                    <rg-shift-approvals strings="@strings" config="@config"><p class="text-muted"><i class="fa fa-spinner fa-spin" aria-hidden="true"></i> @Model.LoadingText</p></rg-shift-approvals>
+                    break;
+                default:
+                    <rg-shifts-calendar strings="@strings" config="@config" shiftid="@Model.Config.ShiftId"><p class="text-muted"><i class="fa fa-spinner fa-spin" aria-hidden="true"></i> @Model.LoadingText</p></rg-shifts-calendar>
+                    break;
+            }
+        </div>
+    </div>
+</div>

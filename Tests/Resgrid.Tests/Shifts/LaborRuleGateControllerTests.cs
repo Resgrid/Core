@@ -311,7 +311,7 @@ namespace Resgrid.Tests.Shifts
 
 			_controller = new ShiftsApiController(_shifts.Object, Mock.Of<IDepartmentsService>(), Mock.Of<IPersonnelRolesService>(),
 				Mock.Of<IDepartmentGroupsService>(), authorization.Object, Mock.Of<IShiftStaffingService>(), Mock.Of<IWorkShiftsService>(),
-				Mock.Of<IDepartmentSettingsService>(), Mock.Of<IUnitsService>(), Mock.Of<ICertificationService>(), Mock.Of<Resgrid.Model.Services.IRosterService>(), _labor.Object)
+				Mock.Of<IDepartmentSettingsService>(), Mock.Of<IUnitsService>(), Mock.Of<ICertificationService>(), Mock.Of<Resgrid.Model.Services.IRosterService>(), _labor.Object, Mock.Of<Resgrid.Model.Providers.IEventAggregator>(), Mock.Of<Resgrid.Model.Services.IShiftPositionsService>())
 			{
 				ControllerContext = new ControllerContext { HttpContext = http }
 			};

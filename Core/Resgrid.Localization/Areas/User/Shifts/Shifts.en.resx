@@ -1278,4 +1278,10 @@
   <data name="SignupShiftsOnlyHelp" xml:space="preserve">
     <value>Your department lets every member create sign-up shifts. Assigned shifts, and approving or staffing shifts, need a shift supervisor.</value>
   </data>
+  <data name="RosterChangedNotice" xml:space="preserve">
+    <value>The roster for this day changed since the page loaded.</value>
+  </data>
+  <data name="RosterChangedReload" xml:space="preserve">
+    <value>Reload</value>
+  </data>
 </root>

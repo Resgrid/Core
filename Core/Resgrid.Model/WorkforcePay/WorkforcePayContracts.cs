@@ -78,6 +78,8 @@ namespace Resgrid.Model.WorkforcePay
 	public sealed class WorkforcePayQuickStartInput
 	{
 		public string PresetKey { get; set; }
+		/// <summary>The new rule set's name (the preset's name in the administrator's language); null = <see cref="PayRulePresets.DisplayName"/>.</summary>
+		public string RuleSetName { get; set; }
 		public int Frequency { get; set; } = (int)PayFrequencies.Biweekly;
 		public DateTime AnchorDate { get; set; }
 		public DateTime? WorkPeriodAnchor { get; set; }
@@ -233,6 +235,13 @@ namespace Resgrid.Model.WorkforcePay
 		public bool CanEdit { get; set; }
 		public bool CanSubmit { get; set; }
 		public bool CanApprove { get; set; }
+		/// <summary>Why an approver of this member may not approve this card, or null: <see cref="ApproverHasLinesReason"/> when the caller added,
+		/// changed or removed lines on it (shifts plan §12.4: another approver approves it).</summary>
+		public string ApproveBlockedReason { get; set; }
+		public const string ApproverHasLinesReason = "approver_has_lines";
+		/// <summary>The department routes timecards through its approval chain (§12.4 rule 5): the chain's approvers decide the card on the
+		/// Approvals page; approvers here may still return it.</summary>
+		public const string ApprovalChainReason = "approval_chain";
 		public bool CanReturn { get; set; }
 		public bool CanLock { get; set; }
 		public bool CanReopen { get; set; }
@@ -269,6 +278,21 @@ namespace Resgrid.Model.WorkforcePay
 		public WorkforceTimePunch LastPunch { get; set; }
 		public DateTime? LastPunchLocal { get; set; }
 		public List<WorkforceTimePunch> Today { get; set; } = new List<WorkforceTimePunch>();
+		/// <summary>The member's rule set's punch location check (<see cref="TimeClockGeofenceModes"/>): with Record or Require each punch sends a fresh position.</summary>
+		public int GeofenceMode { get; set; }
+		/// <summary>The last punch was recorded outside every station (Record mode): the card shows a finding the approver confirms.</summary>
+		public bool LastPunchOutsideGeofence { get; set; }
+	}
+
+	/// <summary>What a station kiosk screen shows: the rotating code members enter (or scan) on their own signed-in device to punch.</summary>
+	public sealed class WorkforceKioskScreen
+	{
+		public string KioskId { get; set; }
+		public string Name { get; set; }
+		public string StationName { get; set; }
+		public string Code { get; set; }
+		public int SecondsLeft { get; set; }
+		public int SliceSeconds { get; set; } = TimeClockKioskCodes.SliceSeconds;
 	}
 
 	public sealed class WorkforcePunchInput
@@ -287,6 +311,10 @@ namespace Resgrid.Model.WorkforcePay
 		/// <summary>With <see cref="ReplacesPunchId"/>: void that punch without a replacement (a punch made by mistake).</summary>
 		public bool Void { get; set; }
 		public string Reason { get; set; }
+		/// <summary>The code a station kiosk shows (rotates every 30 s): the punch is a kiosk punch at that station and needs no position.</summary>
+		public string KioskCode { get; set; }
+		/// <summary>Optional with <see cref="KioskCode"/>: the kiosk the code came from (a scanned link carries it).</summary>
+		public string KioskId { get; set; }
 	}
 
 	public sealed class WorkforceAccrualEntryView
@@ -400,5 +428,7 @@ namespace Resgrid.Model.WorkforcePay
 		public int AccrualGrants { get; set; }
 		public int YearEndEntries { get; set; }
 		public int OpenPunchFindings { get; set; }
+		/// <summary>Submitted cards that took an approval chain decision late, were unlinked from a closed request, or were sent to the chain.</summary>
+		public int ChainDecisionsApplied { get; set; }
 	}
 }

@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="LaborReports" xml:space="preserve">
+    <value>Αναφορές ωρών εργασίας</value>
+  </data>
+  <data name="LaborReportsHelp" xml:space="preserve">
+    <value>Ώρες από τα δελτία χρόνου Workforce Pro των μελών που διαχειρίζεστε ή εγκρίνετε. Μόνο ώρες: ποσά αμοιβών δεν εμφανίζονται ποτέ σε αυτές τις αναφορές.</value>
+  </data>
+  <data name="LaborHours" xml:space="preserve">
+    <value>Ώρες εργασίας</value>
+  </data>
+  <data name="LaborHoursHelp" xml:space="preserve">
+    <value>Ώρες ανά μέλος και περίοδο μισθοδοσίας από κάθε δελτίο χρόνου του οποίου η περίοδος επικαλύπτει το διάστημα. Κάθε δελτίο εμφανίζεται ολόκληρο, με την κατάστασή του.</value>
+  </data>
+  <data name="WorkingTime" xml:space="preserve">
+    <value>Μέσος χρόνος εργασίας</value>
+  </data>
+  <data name="WorkingTimeHelp" xml:space="preserve">
+    <value>Μέσος εβδομαδιαίος χρόνος εργασίας ανά μέλος σε μια περίοδο αναφοράς, σε σύγκριση με ένα εβδομαδιαίο όριο (Οδηγία της ΕΕ για τον χρόνο εργασίας και βρετανικοί Working Time Regulations).</value>
+  </data>
+  <data name="OpenReport" xml:space="preserve">
+    <value>Άνοιγμα αναφοράς</value>
+  </data>
+  <data name="From" xml:space="preserve">
+    <value>Από</value>
+  </data>
+  <data name="To" xml:space="preserve">
+    <value>Έως</value>
+  </data>
+  <data name="RangeHelp" xml:space="preserve">
+    <value>Έως 400 ημέρες.</value>
+  </data>
+  <data name="Group" xml:space="preserve">
+    <value>Ομάδα</value>
+  </data>
+  <data name="AllGroups" xml:space="preserve">
+    <value>Όλες οι ομάδες της αρμοδιότητάς σας</value>
+  </data>
+  <data name="Run" xml:space="preserve">
+    <value>Εκτέλεση αναφοράς</value>
+  </data>
+  <data name="DownloadCsv" xml:space="preserve">
+    <value>Λήψη CSV</value>
+  </data>
+  <data name="BackToReports" xml:space="preserve">
+    <value>Επιστροφή στις αναφορές ωρών εργασίας</value>
+  </data>
+  <data name="ChangeParameters" xml:space="preserve">
+    <value>Αλλαγή παραμέτρων</value>
+  </data>
+  <data name="Member" xml:space="preserve">
+    <value>Μέλος</value>
+  </data>
+  <data name="Period" xml:space="preserve">
+    <value>Περίοδος μισθοδοσίας</value>
+  </data>
+  <data name="State" xml:space="preserve">
+    <value>Κατάσταση</value>
+  </data>
+  <data name="TotalHours" xml:space="preserve">
+    <value>Συνολικές ώρες</value>
+  </data>
+  <data name="RegularHours" xml:space="preserve">
+    <value>Κανονικές</value>
+  </data>
+  <data name="OvertimeHours" xml:space="preserve">
+    <value>Υπερωρίες</value>
+  </data>
+  <data name="DoubleTimeHours" xml:space="preserve">
+    <value>Διπλή αμοιβή</value>
+  </data>
+  <data name="LeaveHours" xml:space="preserve">
+    <value>Άδεια</value>
+  </data>
+  <data name="OtherHours" xml:space="preserve">
+    <value>Άλλες</value>
+  </data>
+  <data name="CompEarnedHours" xml:space="preserve">
+    <value>Αναπληρωματικός χρόνος που κερδήθηκε</value>
+  </data>
+  <data name="Total" xml:space="preserve">
+    <value>Σύνολο</value>
+  </data>
+  <data name="StateOpen" xml:space="preserve">
+    <value>Ανοιχτό</value>
+  </data>
+  <data name="StateSubmitted" xml:space="preserve">
+    <value>Υποβλήθηκε</value>
+  </data>
+  <data name="StateApproved" xml:space="preserve">
+    <value>Εγκρίθηκε</value>
+  </data>
+  <data name="StateLocked" xml:space="preserve">
+    <value>Κλειδωμένο</value>
+  </data>
+  <data name="StateExported" xml:space="preserve">
+    <value>Εξήχθη</value>
+  </data>
+  <data name="TimecardSummary" xml:space="preserve">
+    <value>{0} δελτία χρόνου για {1} μέλη, από {2} έως {3}.</value>
+  </data>
+  <data name="NoTimecards" xml:space="preserve">
+    <value>Κανένα δελτίο χρόνου της αρμοδιότητάς σας δεν επικαλύπτει αυτό το διάστημα.</value>
+  </data>
+  <data name="EndDate" xml:space="preserve">
+    <value>Η περίοδος αναφοράς λήγει στις</value>
+  </data>
+  <data name="Weeks" xml:space="preserve">
+    <value>Περίοδος αναφοράς (εβδομάδες)</value>
+  </data>
+  <data name="WeeksHelp" xml:space="preserve">
+    <value>Από 1 έως 52 εβδομάδες.</value>
+  </data>
+  <data name="WeeklyLimit" xml:space="preserve">
+    <value>Εβδομαδιαίο όριο (ώρες)</value>
+  </data>
+  <data name="WorkedHours" xml:space="preserve">
+    <value>Ώρες που εργάστηκαν</value>
+  </data>
+  <data name="LeaveNotCounted" xml:space="preserve">
+    <value>Άδεια (δεν υπολογίζεται)</value>
+  </data>
+  <data name="AverageWeekly" xml:space="preserve">
+    <value>Μέσος όρος ανά εβδομάδα</value>
+  </data>
+  <data name="HighestWeek" xml:space="preserve">
+    <value>Υψηλότερη εβδομάδα</value>
+  </data>
+  <data name="DaysCovered" xml:space="preserve">
+    <value>Ημέρες με δελτίο χρόνου</value>
+  </data>
+  <data name="OptedOut" xml:space="preserve">
+    <value>Δήλωση εξαίρεσης</value>
+  </data>
+  <data name="OptOutWhole" xml:space="preserve">
+    <value>Ναι</value>
+  </data>
+  <data name="OptOutPart" xml:space="preserve">
+    <value>Μέρος της περιόδου</value>
+  </data>
+  <data name="OptOutNone" xml:space="preserve">
+    <value>Όχι</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Αποτέλεσμα</value>
+  </data>
+  <data name="OverLimit" xml:space="preserve">
+    <value>Πάνω από το όριο</value>
+  </data>
+  <data name="WithinLimit" xml:space="preserve">
+    <value>Εντός του ορίου</value>
+  </data>
+  <data name="PeriodSummary" xml:space="preserve">
+    <value>Από {0} έως {1} ({2} εβδομάδες), εβδομαδιαίο όριο {3} ώρες.</value>
+  </data>
+  <data name="OverLimitSummary" xml:space="preserve">
+    <value>{0} από {1} μέλη υπερβαίνουν κατά μέσο όρο το εβδομαδιαίο όριο.</value>
+  </data>
+  <data name="FromRuleSet" xml:space="preserve">
+    <value>Η περίοδος αναφοράς και το όριο προέρχονται από τον έλεγχο κινητού μέσου όρου του συνόλου κανόνων {0}.</value>
+  </data>
+  <data name="NoMembers" xml:space="preserve">
+    <value>Κανένα δελτίο χρόνου της αρμοδιότητάς σας δεν εμπίπτει σε αυτή την περίοδο αναφοράς.</value>
+  </data>
+  <data name="Method" xml:space="preserve">
+    <value>Πώς υπολογίζεται</value>
+  </data>
+  <data name="MethodText" xml:space="preserve">
+    <value>Οι ώρες εργασίας είναι οι γραμμές των δελτίων χρόνου κάθε μέλους με ημερομηνία μέσα στην περίοδο αναφοράς: προγραμματισμένος και καταγεγραμμένος χρόνος, ανακλήσεις, παρατάσεις, εκπαίδευση και άλλος χρόνος εργασίας, μαζί με βάρδια που ανταλλάχθηκε και εργάστηκε για κάποιον άλλον. Δεν υπολογίζονται άδειες, αργίες χωρίς εργασία, εκκαθαρίσεις, πάγια επιδόματα, προσαυξήσεις και βάρδιες που παραχωρήθηκαν. Ο μέσος όρος είναι οι ώρες εργασίας διαιρεμένες με τον αριθμό των εβδομάδων· οι ημέρες χωρίς δελτίο χρόνου μετρούν ως μηδέν ώρες. Το ίδιο όριο και η ίδια περίοδος αναφοράς ισχύουν για όλα τα μέλη που εμφανίζονται.</value>
+  </data>
+  <data name="MethodLeave" xml:space="preserve">
+    <value>Ορισμένοι κανόνες εξαιρούν από την περίοδο αναφοράς τις ημέρες ετήσιας άδειας, ασθενείας και οικογενειακής άδειας και την παρατείνουν κατά ίσο αριθμό ημερών. Αυτή η αναφορά δεν το κάνει, γι' αυτό ελέγξτε με το χέρι τα μέλη που πλησιάζουν το όριο.</value>
+  </data>
+  <data name="LegalNotice" xml:space="preserve">
+    <value>Δεν αποτελεί νομική συμβουλή. Οι 48 ώρες και οι 17 εβδομάδες είναι συνήθη σημεία εκκίνησης από την Οδηγία της ΕΕ για τον χρόνο εργασίας και τους βρετανικούς Working Time Regulations, όχι ο κανόνας του τμήματός σας. Τα όρια, οι περίοδοι αναφοράς, οι εξαιρέσεις και οι δηλώσεις εξαίρεσης διαφέρουν ανά δικαιοδοσία, κλάδο και σύμβαση και αλλάζουν με τον χρόνο. Επιβεβαιώστε το όριο, την περίοδο αναφοράς και κάθε δήλωση εξαίρεσης με τη νομοθεσία της δικαιοδοσίας σας, τις συμβάσεις εργασίας σας και τον νομικό σας σύμβουλο.</value>
+  </data>
+  <data name="CalculatesConfirms" xml:space="preserve">
+    <value>Το Resgrid υπολογίζει· το τμήμα σας επιβεβαιώνει.</value>
+  </data>
+  <data name="HoursOnly" xml:space="preserve">
+    <value>Μόνο ώρες: τα ποσά αμοιβών δεν περιλαμβάνονται ποτέ.</value>
+  </data>
+  <data name="ScheduleHint" xml:space="preserve">
+    <value>Για να λαμβάνετε αυτές τις αναφορές μέσω email, προγραμματίστε τις στη σελίδα Αναφορές του προφίλ σας.</value>
+  </data>
+  <data name="ScheduleNameLaborHours" xml:space="preserve">
+    <value>Ώρες εργασίας (Workforce Pro)</value>
+  </data>
+  <data name="ScheduleNameWorkingTime" xml:space="preserve">
+    <value>Μέσος χρόνος εργασίας (Workforce Pro)</value>
+  </data>
+  <data name="ScheduleUnavailable" xml:space="preserve">
+    <value>Οι αναφορές ωρών εργασίας δεν μπορούν να προγραμματιστούν: το Workforce Pro δεν έχει άδεια, τα δελτία χρόνου είναι απενεργοποιημένα ή δεν μπορείτε ούτε να διαχειριστείτε τις ρυθμίσεις αμοιβών ούτε να εγκρίνετε δελτία χρόνου. Επιλέξτε άλλη αναφορά ή επιστρέψτε και απενεργοποιήστε αυτόν τον προγραμματισμό.</value>
+  </data>
+  <data name="RangeFormat" xml:space="preserve">
+    <value>Από {0} έως {1}</value>
+  </data>
+</root>

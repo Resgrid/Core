@@ -503,6 +503,39 @@ namespace Resgrid.Tests.WorkforcePay
 		}
 
 		[Test]
+		public async Task QuickStart_NamesTheRuleSetForPeople_NotWithThePresetKey()
+		{
+			var harness = new PayHarness();
+			var input = QuickStart();
+			input.PresetKey = PayRulePresets.Us7kFire;
+
+			await harness.Service().QuickStartAsync(Actor(), input);
+
+			harness.Store.Of<WorkforcePayRuleSet>().Should().ContainSingle().Which.Name.Should().Be("Fire protection 7(k) (US FLSA)");
+		}
+
+		[Test]
+		public void QuickStartRuleSetName_TakesTheCallersLocalizedName_TrimmedAndCappedAt100()
+		{
+			WorkforcePayService.QuickStartRuleSetName(new WorkforcePayQuickStartInput { PresetKey = PayRulePresets.Us7kFire, RuleSetName = "  Protección contra incendios 7(k)  " })
+				.Should().Be("Protección contra incendios 7(k)");
+			WorkforcePayService.QuickStartRuleSetName(new WorkforcePayQuickStartInput { PresetKey = PayRulePresets.UsFlsa40, RuleSetName = new string('x', 120) })
+				.Should().HaveLength(100);
+			WorkforcePayService.QuickStartRuleSetName(new WorkforcePayQuickStartInput { PresetKey = PayRulePresets.UsFlsa40, RuleSetName = "   " })
+				.Should().Be("40-hour week (US FLSA)");
+		}
+
+		[Test]
+		public void EveryPreset_HasADisplayName_AndNoneIsItsKey()
+		{
+			foreach (var key in PayRulePresets.All.Where(k => k != PayRulePresets.Custom))
+				PayRulePresets.DisplayName(key).Should().NotBe("Custom").And.NotBe(key);
+
+			PayRulePresets.DisplayName("custom").Should().Be("Custom");
+			PayRulePresets.DisplayName(null).Should().Be("Custom");
+		}
+
+		[Test]
 		public async Task QuickStart_AnIncompatibleSystemKeyCode_FallsBackToACompatibleCodeMatch()
 		{
 			// The system-key REG was made unpaid; a paid hourly "REG" by code still fits, so the quick start takes it rather than stopping.

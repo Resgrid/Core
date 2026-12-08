@@ -2333,6 +2333,45 @@
     <value>Nómina exportada</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="AuditLogTypeWorkforcePayCodeChanged" xml:space="preserve">
+    <value>Código de pago cambiado</value>
+  </data>
+  <data name="AuditLogTypeWorkforcePayPeriodChanged" xml:space="preserve">
+    <value>Periodo de pago cambiado</value>
+  </data>
+  <data name="AuditLogTypeWorkforceWorkPeriodChanged" xml:space="preserve">
+    <value>Periodo de trabajo cambiado</value>
+  </data>
+  <data name="AuditLogTypeWorkforceTimecardLineEdited" xml:space="preserve">
+    <value>Línea de hoja de horas editada</value>
+  </data>
+  <data name="AuditLogTypeWorkforceTimecardApproved" xml:space="preserve">
+    <value>Hoja de horas aprobada</value>
+  </data>
+  <data name="AuditLogTypeWorkforceTimecardReturned" xml:space="preserve">
+    <value>Hoja de horas devuelta</value>
+  </data>
+  <data name="AuditLogTypeWorkforceTimecardLocked" xml:space="preserve">
+    <value>Hoja de horas bloqueada</value>
+  </data>
+  <data name="AuditLogTypeWorkforceTimecardReopened" xml:space="preserve">
+    <value>Hoja de horas reabierta</value>
+  </data>
+  <data name="AuditLogTypeWorkforceAccrualProfileChanged" xml:space="preserve">
+    <value>Reglas de acumulación de permisos cambiadas</value>
+  </data>
+  <data name="AuditLogTypeWorkforceAccrualPayoutPosted" xml:space="preserve">
+    <value>Pago de saldo de permisos registrado</value>
+  </data>
+  <data name="AuditLogTypeWorkforceOpeningBalancesImported" xml:space="preserve">
+    <value>Saldos iniciales importados</value>
+  </data>
+  <data name="AuditLogTypeWorkforcePayrollExportProfileChanged" xml:space="preserve">
+    <value>Perfil de exportación de nómina cambiado</value>
+  </data>
+  <data name="AuditLogTypeWorkforcePayrollExportDownloaded" xml:space="preserve">
+    <value>Exportación de nómina descargada</value>
+  </data>
   <data name="AuditLogTypeShiftTradeLedgerAdjusted" xml:space="preserve">
     <value>Registro de cambios de turno ajustado</value>
   </data>
@@ -2489,6 +2528,54 @@
   </data>
   <data name="AuditLogTypeVacancyDeliveryPolicyChanged" xml:space="preserve">
     <value>Política de envío de vacantes cambiada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeShiftCalendarFeedTokenChanged" xml:space="preserve">
+    <value>Token del feed de calendario de turnos cambiado</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeShiftNotificationPolicyChanged" xml:space="preserve">
+    <value>Política de notificaciones de turnos cambiada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeShiftDispatchKillSwitchChanged" xml:space="preserve">
+    <value>Configuración de despacho por turno cambiada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeShiftTemplateChanged" xml:space="preserve">
+    <value>Plantilla de turno cambiada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeShiftBulkChangeApplied" xml:space="preserve">
+    <value>Cambio masivo de turno aplicado</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeRosterShareLinkCreated" xml:space="preserve">
+    <value>Enlace de cuadrante compartido creado</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeRosterShareLinkRevoked" xml:space="preserve">
+    <value>Enlace de cuadrante compartido revocado</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeStationDisplayChanged" xml:space="preserve">
+    <value>Pantalla de estación cambiada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeSeatQualificationOverridden" xml:space="preserve">
+    <value>Cualificación del puesto anulada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermShiftSharingSectionHeader" xml:space="preserve">
+    <value>Turnos: compartir</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsShareShiftRostersLabel" xml:space="preserve">
+    <value>Compartir cuadrantes de turnos</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsShareShiftRostersNote" xml:space="preserve">
+    <value>Crear y desactivar calendarios del departamento, enlaces al cuadrante en vivo y pantallas de estación (nombres, grupos y puestos vacantes; nunca datos de contacto). Con el bloqueo de grupo, solo sobre los grupos del miembro. Todo miembro puede suscribirse siempre a sus propios turnos.</value>
     <comment>machine-translated</comment>
   </data>
 </root>

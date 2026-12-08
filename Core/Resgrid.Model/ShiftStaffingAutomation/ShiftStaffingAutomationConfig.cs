@@ -74,6 +74,14 @@ namespace Resgrid.Model
 		[ProtoMember(9)]
 		public int HoldoverMaxMinutes { get; set; }
 
+		/// <summary>
+		/// SM1 (D6 follow-up): static (unit) shift crews get the same start and end changes as shift days. Off by default, so a department
+		/// that turned the automation on before static crews were supported sees no change. Covers every static shift; the chosen-shifts list
+		/// applies to ordinary shifts only.
+		/// </summary>
+		[ProtoMember(10)]
+		public bool IncludeStaticShifts { get; set; }
+
 		public string GetStartTarget() => String.IsNullOrWhiteSpace(StartTarget) ? DefaultStartTarget : StartTarget.Trim();
 
 		public string GetEndTarget() => String.IsNullOrWhiteSpace(EndTarget) ? DefaultEndTarget : EndTarget.Trim();
@@ -81,7 +89,16 @@ namespace Resgrid.Model
 		/// <summary>True when the automation is on and covers at least one shift.</summary>
 		public bool IsOn()
 		{
-			return Enabled && (!SelectedShiftsOnly || (ShiftIds != null && ShiftIds.Any(x => x > 0)));
+			return Enabled && (IncludeStaticShifts || !SelectedShiftsOnly || (ShiftIds != null && ShiftIds.Any(x => x > 0)));
+		}
+
+		/// <summary>True when the automation is on and covers the window's source: a static shift day when static shifts are included, else its shift.</summary>
+		public bool CoversWindow(int sourceKind, int shiftId)
+		{
+			if (sourceKind == (int)DutyWindowSourceKinds.StaticShiftDay)
+				return Enabled && IncludeStaticShifts;
+
+			return CoversShift(shiftId);
 		}
 
 		/// <summary>True when the automation is on and covers <paramref name="shiftId"/>.</summary>
@@ -147,7 +164,8 @@ namespace Resgrid.Model
 				EndLagMinutes = Math.Clamp(EndLagMinutes, 0, MaxLeadMinutes),
 				ProtectedMeanings = (ProtectedMeanings ?? new List<int>())
 					.Where(x => x != (int)StaffingBaseTypes.None && Enum.IsDefined(typeof(StaffingBaseTypes), x)).Distinct().OrderBy(x => x).ToList(),
-				HoldoverMaxMinutes = Math.Clamp(HoldoverMaxMinutes, 0, MaxHoldoverMinutes)
+				HoldoverMaxMinutes = Math.Clamp(HoldoverMaxMinutes, 0, MaxHoldoverMinutes),
+				IncludeStaticShifts = IncludeStaticShifts
 			};
 		}
 	}

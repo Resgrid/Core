@@ -210,6 +210,18 @@
     <value>Un turno di {0} ore richiede una pausa dopo {1} ore.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Kind.OverlappingShift" xml:space="preserve">
+    <value>Turno sovrapposto</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.OverlappingShift" xml:space="preserve">
+    <value>Si sovrappone a {0} per {1} ore.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.OverlappingShiftUnnamed" xml:space="preserve">
+    <value>Si sovrappone a un altro turno per {0} ore.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="Explain.RollingAverageHours" xml:space="preserve">
     <value>Il lavoro è in media di {0} ore settimanali nel periodo di riferimento; il limite è di {1} ore.</value>
     <comment>machine-translated</comment>

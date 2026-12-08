@@ -414,7 +414,7 @@ namespace Resgrid.Services.Workforce
 			if (entry == null) throw new ArgumentNullException(nameof(entry));
 			if (string.IsNullOrWhiteSpace(entry.WorkforceWorkerId)) throw new InvalidOperationException("workforce_worker_required");
 			if (entry.Hours < 0 || entry.Hours > 24) throw new InvalidOperationException("workforce_hours_invalid");
-			if (!Enum.IsDefined(typeof(WorkHoursTypes), entry.HoursType)) throw new InvalidOperationException("workforce_hours_type_invalid");
+			if (!Enum.IsDefined(typeof(PayCodes), entry.HoursType)) throw new InvalidOperationException("workforce_hours_type_invalid");
 			var worker = await _workers.GetByIdForDepartmentAsync(entry.WorkforceWorkerId, entry.DepartmentId);
 			if (worker == null || worker.IsDeleted) throw new InvalidOperationException("workforce_worker_not_found");
 			if (string.IsNullOrWhiteSpace(entry.WorkforceEmploymentId))
@@ -429,6 +429,8 @@ namespace Resgrid.Services.Workforce
 			target.WorkCountry = Trim(entry.WorkCountry)?.ToUpperInvariant(); target.WorkSubdivision = Trim(entry.WorkSubdivision)?.ToUpperInvariant(); target.WorkMode = Enum.IsDefined(typeof(WorkModes), entry.WorkMode) ? entry.WorkMode : 0;
 			target.CallId = entry.CallId; target.DeploymentId = Trim(entry.DeploymentId); target.DeploymentTimeReportId = Trim(entry.DeploymentTimeReportId);
 			target.ExternalSource = Trim(entry.ExternalSource); target.ExternalId = Trim(entry.ExternalId); target.ImportBatchId = Trim(entry.ImportBatchId);
+			// The Workforce Pro timecard line and shift day the hours came from (M0458): field costing and pay data read the same facts.
+			target.TimecardLineId = Trim(entry.TimecardLineId); target.ShiftDayId = entry.ShiftDayId;
 			target.IsApproved = entry.IsApproved; target.IsReconciled = entry.IsReconciled;
 			foreach (var accessor in WorkforceProtectedFields.WorkEntry) Keep(existing, target, entry, accessor.Value);
 			if (existing != null) { target.RowVersion = existing.RowVersion + 1; target.EditedOn = now; target.EditedByUserId = userId; }

@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="LaborReports" xml:space="preserve">
+    <value>Arbetstidsrapporter</value>
+  </data>
+  <data name="LaborReportsHelp" xml:space="preserve">
+    <value>Timmar från Workforce Pro-tidkorten för de medlemmar du hanterar eller godkänner. Endast timmar: lönebelopp visas aldrig i dessa rapporter.</value>
+  </data>
+  <data name="LaborHours" xml:space="preserve">
+    <value>Arbetade timmar</value>
+  </data>
+  <data name="LaborHoursHelp" xml:space="preserve">
+    <value>Timmar per medlem och löneperiod från varje tidkort vars löneperiod överlappar intervallet. Varje tidkort visas i sin helhet, med sitt tillstånd.</value>
+  </data>
+  <data name="WorkingTime" xml:space="preserve">
+    <value>Genomsnittlig arbetstid</value>
+  </data>
+  <data name="WorkingTimeHelp" xml:space="preserve">
+    <value>Genomsnittlig arbetstid per vecka och medlem under en referensperiod, jämfört med en veckogräns (EU:s arbetstidsdirektiv och Storbritanniens Working Time Regulations).</value>
+  </data>
+  <data name="OpenReport" xml:space="preserve">
+    <value>Öppna rapport</value>
+  </data>
+  <data name="From" xml:space="preserve">
+    <value>Från</value>
+  </data>
+  <data name="To" xml:space="preserve">
+    <value>Till</value>
+  </data>
+  <data name="RangeHelp" xml:space="preserve">
+    <value>Upp till 400 dagar.</value>
+  </data>
+  <data name="Group" xml:space="preserve">
+    <value>Grupp</value>
+  </data>
+  <data name="AllGroups" xml:space="preserve">
+    <value>Alla grupper i ditt ansvarsområde</value>
+  </data>
+  <data name="Run" xml:space="preserve">
+    <value>Kör rapport</value>
+  </data>
+  <data name="DownloadCsv" xml:space="preserve">
+    <value>Ladda ned CSV</value>
+  </data>
+  <data name="BackToReports" xml:space="preserve">
+    <value>Tillbaka till arbetstidsrapporterna</value>
+  </data>
+  <data name="ChangeParameters" xml:space="preserve">
+    <value>Ändra parametrar</value>
+  </data>
+  <data name="Member" xml:space="preserve">
+    <value>Medlem</value>
+  </data>
+  <data name="Period" xml:space="preserve">
+    <value>Löneperiod</value>
+  </data>
+  <data name="State" xml:space="preserve">
+    <value>Tillstånd</value>
+  </data>
+  <data name="TotalHours" xml:space="preserve">
+    <value>Totalt antal timmar</value>
+  </data>
+  <data name="RegularHours" xml:space="preserve">
+    <value>Ordinarie</value>
+  </data>
+  <data name="OvertimeHours" xml:space="preserve">
+    <value>Övertid</value>
+  </data>
+  <data name="DoubleTimeHours" xml:space="preserve">
+    <value>Dubbel tid</value>
+  </data>
+  <data name="LeaveHours" xml:space="preserve">
+    <value>Ledighet</value>
+  </data>
+  <data name="OtherHours" xml:space="preserve">
+    <value>Övrigt</value>
+  </data>
+  <data name="CompEarnedHours" xml:space="preserve">
+    <value>Intjänad kompensationsledighet</value>
+  </data>
+  <data name="Total" xml:space="preserve">
+    <value>Totalt</value>
+  </data>
+  <data name="StateOpen" xml:space="preserve">
+    <value>Öppet</value>
+  </data>
+  <data name="StateSubmitted" xml:space="preserve">
+    <value>Inskickat</value>
+  </data>
+  <data name="StateApproved" xml:space="preserve">
+    <value>Godkänt</value>
+  </data>
+  <data name="StateLocked" xml:space="preserve">
+    <value>Låst</value>
+  </data>
+  <data name="StateExported" xml:space="preserve">
+    <value>Exporterat</value>
+  </data>
+  <data name="TimecardSummary" xml:space="preserve">
+    <value>{0} tidkort för {1} medlemmar, {2} till {3}.</value>
+  </data>
+  <data name="NoTimecards" xml:space="preserve">
+    <value>Inga tidkort i ditt ansvarsområde överlappar detta intervall.</value>
+  </data>
+  <data name="EndDate" xml:space="preserve">
+    <value>Referensperioden slutar</value>
+  </data>
+  <data name="Weeks" xml:space="preserve">
+    <value>Referensperiod (veckor)</value>
+  </data>
+  <data name="WeeksHelp" xml:space="preserve">
+    <value>1 till 52 veckor.</value>
+  </data>
+  <data name="WeeklyLimit" xml:space="preserve">
+    <value>Veckogräns (timmar)</value>
+  </data>
+  <data name="WorkedHours" xml:space="preserve">
+    <value>Arbetade timmar</value>
+  </data>
+  <data name="LeaveNotCounted" xml:space="preserve">
+    <value>Ledighet (räknas inte)</value>
+  </data>
+  <data name="AverageWeekly" xml:space="preserve">
+    <value>Genomsnitt per vecka</value>
+  </data>
+  <data name="HighestWeek" xml:space="preserve">
+    <value>Högsta vecka</value>
+  </data>
+  <data name="DaysCovered" xml:space="preserve">
+    <value>Dagar med tidkort</value>
+  </data>
+  <data name="OptedOut" xml:space="preserve">
+    <value>Har avstått (opt-out)</value>
+  </data>
+  <data name="OptOutWhole" xml:space="preserve">
+    <value>Ja</value>
+  </data>
+  <data name="OptOutPart" xml:space="preserve">
+    <value>Del av perioden</value>
+  </data>
+  <data name="OptOutNone" xml:space="preserve">
+    <value>Nej</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Resultat</value>
+  </data>
+  <data name="OverLimit" xml:space="preserve">
+    <value>Över gränsen</value>
+  </data>
+  <data name="WithinLimit" xml:space="preserve">
+    <value>Inom gränsen</value>
+  </data>
+  <data name="PeriodSummary" xml:space="preserve">
+    <value>{0} till {1} ({2} veckor), veckogräns {3} timmar.</value>
+  </data>
+  <data name="OverLimitSummary" xml:space="preserve">
+    <value>{0} av {1} medlemmar ligger i genomsnitt över veckogränsen.</value>
+  </data>
+  <data name="FromRuleSet" xml:space="preserve">
+    <value>Referensperioden och gränsen utgår från kontrollen av glidande medelvärde i regeluppsättningen {0}.</value>
+  </data>
+  <data name="NoMembers" xml:space="preserve">
+    <value>Inga tidkort i ditt ansvarsområde faller inom denna referensperiod.</value>
+  </data>
+  <data name="Method" xml:space="preserve">
+    <value>Så beräknas det</value>
+  </data>
+  <data name="MethodText" xml:space="preserve">
+    <value>Arbetade timmar är raderna på varje medlems tidkort med datum inom referensperioden: schemalagd och stämplad tid, inkallningar, förlängningar, utbildning och annan arbetad tid, även ett bytt pass som arbetats åt någon annan. Ledighet, ej arbetade helgdagar, utbetalningar, schablonersättningar, tillägg och bortbytta pass räknas inte. Genomsnittet är de arbetade timmarna delat med antalet veckor; dagar utan tidkort räknas som noll timmar. Samma gräns och referensperiod gäller för alla medlemmar som visas.</value>
+  </data>
+  <data name="MethodLeave" xml:space="preserve">
+    <value>Vissa regler lämnar semester-, sjuk- och föräldraledighetsdagar utanför referensperioden och förlänger den med lika många dagar. Den här rapporten gör inte det, så kontrollera medlemmar nära gränsen för hand.</value>
+  </data>
+  <data name="LegalNotice" xml:space="preserve">
+    <value>Detta är inte juridisk rådgivning. 48 timmar och 17 veckor är vanliga utgångspunkter från EU:s arbetstidsdirektiv och Storbritanniens Working Time Regulations, inte regeln för er organisation. Gränser, referensperioder, undantag och opt-outs skiljer sig mellan jurisdiktioner, sektorer och avtal och ändras över tid. Bekräfta gränsen, referensperioden och varje opt-out mot lagarna i er jurisdiktion, era kollektivavtal och med er juridiska rådgivare.</value>
+  </data>
+  <data name="CalculatesConfirms" xml:space="preserve">
+    <value>Resgrid beräknar; din organisation bekräftar.</value>
+  </data>
+  <data name="HoursOnly" xml:space="preserve">
+    <value>Endast timmar: lönebelopp ingår aldrig.</value>
+  </data>
+  <data name="ScheduleHint" xml:space="preserve">
+    <value>Om du vill få rapporterna via e-post schemalägger du dem på sidan Rapporter i din profil.</value>
+  </data>
+  <data name="ScheduleNameLaborHours" xml:space="preserve">
+    <value>Arbetade timmar (Workforce Pro)</value>
+  </data>
+  <data name="ScheduleNameWorkingTime" xml:space="preserve">
+    <value>Genomsnittlig arbetstid (Workforce Pro)</value>
+  </data>
+  <data name="ScheduleUnavailable" xml:space="preserve">
+    <value>Arbetstidsrapporterna kan inte schemaläggas: Workforce Pro är inte licensierat, tidkort är avstängda eller så får du varken hantera löneinställningar eller godkänna tidkort. Välj en annan rapport, eller gå tillbaka och inaktivera schemat.</value>
+  </data>
+  <data name="RangeFormat" xml:space="preserve">
+    <value>{0} till {1}</value>
+  </data>
+</root>

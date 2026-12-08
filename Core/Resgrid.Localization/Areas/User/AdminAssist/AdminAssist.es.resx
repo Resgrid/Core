@@ -11115,11 +11115,11 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeaturePurpose.shift-rotations" xml:space="preserve">
-    <value>Genera los días de turno a partir de un patrón de rotación (24/48, días Kelly, Pitman, DuPont y otros) para que cada turno siga a una dotación sin introducir días a mano, da a los miembros un día de relevo cada N guardias y asigna la plantilla de servicio a los puestos de cada día de turno, con ascenso interino según la jerarquía de roles.</value>
+    <value>Genera días de turno a partir de un patrón de rotación (24/48, días Kelly, Pitman, DuPont y otros) para que cada turno siga a una dotación sin introducir días a mano, da a los miembros días de relevo cada N guardias (opcionalmente concedidos como ausencia de un tipo elegido) y asigna la dotación de servicio a los puestos de cada día de turno, con funciones superiores a través de la jerarquía de cobertura de roles, sugerencias de ascenso y reemplazo para los puestos sin cubrir y una anulación auditada del supervisor para un miembro que un bloqueo de cualificación deja fuera.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.shift-rotations" xml:space="preserve">
-    <value>Abra Turnos y luego Rotaciones. Cree un patrón a partir de una plantilla, abra la rotación de cada turno, elija su dotación y fecha de anclaje, previsualice y aplique. Añada reglas de relevo y puestos en el turno, y defina qué rol puede cubrir a otro en Cobertura de roles.</value>
+    <value>Abra Turnos y luego Rotaciones. Empiece un patrón desde una plantilla, abra la rotación de cada turno, elija su dotación y fecha de anclaje, previsualice y aplique. Añada reglas de relevo (elija un tipo de ausencia para conceder los días de relevo como ausencia) y puestos en el turno, y defina qué rol puede cubrir a otro en Cobertura de roles. La página de puestos de un día de turno muestra sugerencias para los puestos sin cubrir, Asignar de todos modos para los miembros bloqueados y, una vez instalada la plantilla de registro de relevo de turno, Iniciar relevo.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Rule.rotation-pattern-gaps" xml:space="preserve">
@@ -11436,6 +11436,150 @@
   </data>
   <data name="RuleNext.offer-log-broken" xml:space="preserve">
     <value>Abra Turnos y luego Llamadas, ejecute Verificar en el registro de ofertas para encontrar la primera entrada errónea, exporte el registro y contacte con el soporte de Resgrid. No edite la base de datos a mano.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftStaffingAutomationConfig.IncludeStaticShifts" xml:space="preserve">
+    <value>Automatización de disponibilidad / Incluir tripulaciones de turnos fijos</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftStaffingAutomationConfig.IncludeStaticShifts" xml:space="preserve">
+    <value>Las tripulaciones de turnos fijos (de unidad) inician y terminan la disponibilidad como los días de turno: cada día de turno fijo confirmado de un miembro es una ventana de servicio. Si está activado, se incluyen todos los turnos fijos. Desactivado por defecto.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ShareShiftRosters" xml:space="preserve">
+    <value>Compartir cuadrantes de turnos</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ShareShiftRosters" xml:space="preserve">
+    <value>Quién puede crear, reemplazar y revocar los calendarios suscritos del departamento, los enlaces de cuadrante en vivo y las pantallas de estación. Con el bloqueo de grupo, solo los cuadrantes de sus propios grupos. El calendario propio de un miembro no necesita permiso. Sin ajuste, solo los administradores del departamento.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Setting.ShiftNotificationPolicy" xml:space="preserve">
+    <value>Ajustes de notificaciones de turnos</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingHelp.ShiftNotificationPolicy" xml:space="preserve">
+    <value>Cómo llegan los avisos de turnos a los miembros: resumen diario, horas de silencio, supresión por nivel de disponibilidad, roles aprobadores y el recordatorio antes de cada día de turno. Los avisos van solo a los miembros a los que afecta un cambio, y guardar sin cambios no envía nada.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftNotificationPolicy.DigestAllowed" xml:space="preserve">
+    <value>Los miembros pueden elegir un resumen diario</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftNotificationPolicy.DigestAllowed" xml:space="preserve">
+    <value>Quienes lo eligen reciben los avisos de turnos no urgentes (cambios de turno, asignaciones con más de 24 horas de antelación, decisiones de inscripción e intercambios) en un solo aviso al día. Activado por defecto.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftNotificationPolicy.DigestMinuteOfDay" xml:space="preserve">
+    <value>Hora del resumen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftNotificationPolicy.DigestMinuteOfDay" xml:space="preserve">
+    <value>La hora local del departamento a la que se envía el resumen diario. 18:00 por defecto.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftNotificationPolicy.QuietHoursEnabled" xml:space="preserve">
+    <value>Horas de silencio</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftNotificationPolicy.QuietHoursEnabled" xml:space="preserve">
+    <value>Los avisos de turnos no urgentes esperan a que terminen las horas de silencio. Un cambio en un día de turno que empieza en menos de 24 horas se envía siempre de inmediato. Desactivado por defecto.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftNotificationPolicy.QuietStartMinute" xml:space="preserve">
+    <value>Horas de silencio desde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftNotificationPolicy.QuietStartMinute" xml:space="preserve">
+    <value>Cuándo empiezan las horas de silencio de turnos, en hora del departamento. 22:00 por defecto.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftNotificationPolicy.QuietEndMinute" xml:space="preserve">
+    <value>Horas de silencio hasta</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftNotificationPolicy.QuietEndMinute" xml:space="preserve">
+    <value>Cuándo terminan las horas de silencio y se envían los avisos retenidos, en hora del departamento. 07:00 por defecto.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftNotificationPolicy.ExemptFromStaffingSuppression" xml:space="preserve">
+    <value>Enviar avisos de turnos sea cual sea el nivel de disponibilidad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftNotificationPolicy.ExemptFromStaffingSuppression" xml:space="preserve">
+    <value>Los miembros cuyo nivel de disponibilidad detendría las notificaciones (por ejemplo No disponible) reciben igualmente los avisos de turnos. Los miembros desactivados o eliminados nunca. Desactivado por defecto.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftNotificationPolicy.ApproverRoleIds" xml:space="preserve">
+    <value>Roles aprobadores</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftNotificationPolicy.ApproverRoleIds" xml:space="preserve">
+    <value>Los miembros de estos roles también reciben las solicitudes de aprobación de inscripciones e intercambios, además de los administradores del departamento y de los grupos. Recibir una solicitud no les permite por sí solo decidirla. Ningún rol por defecto.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftNotificationPolicy.StartingLeadMinutes" xml:space="preserve">
+    <value>Antelación del recordatorio (minutos)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftNotificationPolicy.StartingLeadMinutes" xml:space="preserve">
+    <value>Cuántos minutos antes de empezar un día de turno se envía el recordatorio y se dispara el desencadenador de flujo de trabajo «Inicio de día de turno» (0 al inicio, hasta 1440). 60 por defecto.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftNotificationPolicy.RemindersEnabled" xml:space="preserve">
+    <value>Enviar un recordatorio antes de cada día de turno</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftNotificationPolicy.RemindersEnabled" xml:space="preserve">
+    <value>Los miembros que trabajan ese día reciben un recordatorio antes de que empiece; cada miembro puede darse de baja. El recordatorio de 24 horas también sigue este ajuste. Activado por defecto.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-workspace" xml:space="preserve">
+    <value>Espacio de trabajo de turnos</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-workspace" xml:space="preserve">
+    <value>Un solo lugar para el horario: un tablero de cuadrante por grupo, rol y puesto, un calendario, un tablero de inscripciones con listas de espera, Mi horario, una bandeja de aprobaciones, una franja de cobertura, la vista del día de turno y un editor de turnos en una página. Cada cambio en el tablero pregunta: Solo este día o Desde este día.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-workspace" xml:space="preserve">
+    <value>Abra Turnos. Los supervisores empiezan en el Tablero y los miembros en Mi horario. Cree un turno en el editor, coloque a las personas en el tablero y use «Solo este día» para cambios puntuales y «Desde este día» para cambios permanentes. Todos los ajustes de turnos están en Ajustes.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-templates" xml:space="preserve">
+    <value>Plantillas de cuadrante, copia y cambios masivos</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-templates" xml:space="preserve">
+    <value>Guarda el cuadrante de un día o la definición de un turno como plantilla, la aplica a otros días, copia un día o una semana y cambia muchos días a la vez, una sola vez o desde un día en adelante. Todo muestra primero una vista previa y comprueba las reglas laborales.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-templates" xml:space="preserve">
+    <value>Abra Turnos, luego Ajustes, luego Plantillas. Guarde el cuadrante de un día desde la vista del día o un turno como plantilla de definición, aplíquela a los días elegidos tras la vista previa o cree con ella un turno nuevo. Copiar y los cambios masivos están en el tablero.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-notifications" xml:space="preserve">
+    <value>Notificaciones de turnos</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-notifications" xml:space="preserve">
+    <value>Envía los avisos de turnos solo a los miembros a los que afecta un cambio, nunca a todo el departamento, y nada al guardar sin cambios. Los miembros eligen categorías y un resumen diario; el departamento fija las horas de silencio, los roles aprobadores y el recordatorio antes de cada día de turno. Los avisos push abren el día de turno en las aplicaciones.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-notifications" xml:space="preserve">
+    <value>Abra Turnos, luego Ajustes, luego Ajustes de notificaciones (administradores del departamento) para fijar la hora del resumen, las horas de silencio, los roles aprobadores y el recordatorio. Los miembros eligen lo que reciben en Mis notificaciones de turnos.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-sharing" xml:space="preserve">
+    <value>Compartir el cuadrante y feeds de calendario</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-sharing" xml:space="preserve">
+    <value>Publica el cuadrante fuera de Resgrid: un feed de calendario propio para cada miembro, feeds de calendario del departamento, enlaces de cuadrante en vivo revocables, pantallas de estación, un cuadrante del día imprimible o en PDF y el cuadrante de turnos compartido con departamentos vinculados. Las vistas compartidas nunca muestran datos de contacto.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-sharing" xml:space="preserve">
+    <value>Los miembros abren Turnos, luego Compartir, y eligen «Suscribirme a mis turnos». Dé el permiso «Compartir cuadrantes de turnos» a los roles que publican cuadrantes; ellos crean feeds del departamento, enlaces en vivo y pantallas de estación en la misma página. Cada enlace se muestra una vez y puede sustituirse o desactivarse.</value>
     <comment>machine-translated</comment>
   </data>
 </root>

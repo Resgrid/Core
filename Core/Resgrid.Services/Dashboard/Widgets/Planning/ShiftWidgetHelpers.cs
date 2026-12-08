@@ -61,7 +61,8 @@ namespace Resgrid.Services.Dashboard.Widgets.Planning
 		internal static string GroupNameFor(Dictionary<int, string> groups, int? groupId) =>
 			groupId.HasValue && groups.TryGetValue(groupId.Value, out var name) ? name : string.Empty;
 
+		// Shifts SM2 direct replace: the workspace day page (it opens the classic day page while the Shifts.Workspace flag is off).
 		internal static string ViewShiftUrl(int? shiftDayId, string fallback) =>
-			shiftDayId.HasValue && shiftDayId.Value > 0 ? "/User/Shifts/ViewShift?shiftDayId=" + shiftDayId.Value.ToString(CultureInfo.InvariantCulture) : fallback;
+			shiftDayId.HasValue && shiftDayId.Value > 0 ? "/User/ShiftWorkspace/Day?shiftDayId=" + shiftDayId.Value.ToString(CultureInfo.InvariantCulture) : fallback;
 	}
 }

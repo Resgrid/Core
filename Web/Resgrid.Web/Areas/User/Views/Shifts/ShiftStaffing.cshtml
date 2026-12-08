@@ -27,22 +27,12 @@
 	</style>
 }
 
-<div class="row wrapper border-bottom white-bg page-heading">
-	<div class="col-sm-4">
-		<h2>@localizer["ShiftStaffingHeader"]</h2>
-		<ol class="breadcrumb">
-			<li>
-				<a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a>
-			</li>
-			<li>
-				<a asp-controller="Shifts" asp-action="Index" asp-route-area="User">@localizer["ShiftsHeader"]</a>
-			</li>
-			<li class="active">
-				<strong>@localizer["ShiftStaffingHeader"]</strong>
-			</li>
-		</ol>
-	</div>
-</div>
+@{
+	// The Shifts workspace shell (SM2): heading and the workspace strip.
+	ViewData["WorkspaceTitle"] = localizer["ShiftStaffingHeader"].Value;
+	ViewData["WorkspaceTab"] = Resgrid.Web.ViewComponents.ShiftWorkspaceTabKeys.Staffing;
+}
+@await Html.PartialAsync("~/Areas/User/Views/ShiftWorkspace/_Shell.cshtml")
 
 <div class="row">
 	<div class="col-xs-12">

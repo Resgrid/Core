@@ -633,6 +633,9 @@
   <data name="AssignmentType2" xml:space="preserve"><value>Personalroll</value></data>
   <data name="AssignmentType3" xml:space="preserve"><value>Grupp eller station</value></data>
   <data name="AssignmentType4" xml:space="preserve"><value>Enhetens besättning</value></data>
+  <data name="AssignmentType5" xml:space="preserve"><value>Skiftlag</value></data>
+  <data name="AssignmentType6" xml:space="preserve"><value>Skiftlag i tjänst</value></data>
+  <data name="AssignmentAnyCrew" xml:space="preserve"><value>Skiftlag i tjänst (valfritt)</value></data>
   <data name="AssignmentUnavailable" xml:space="preserve"><value>Välj en tillgänglig tilldelning i den här organisationen.</value></data>
   <data name="CalendarInclude" xml:space="preserve"><value>Beredskapskontroller</value></data>
   <data name="CalendarRange" xml:space="preserve"><value>Välj ett kalenderintervall på högst 93 dagar.</value></data>
@@ -718,7 +721,7 @@
   <data name="StepScheduleAssignmentHint" xml:space="preserve"><value>Vem som ansvarar för kontrollen och hur lång tid de har när den öppnats.</value></data>
   <data name="HelpFieldScheduleName" xml:space="preserve"><value>Visas i förfallolistan, så gör det igenkännbart vid en snabb blick.</value></data>
   <data name="HelpFieldWindowMinutes" xml:space="preserve"><value>Hur lång tid besättningen har på sig att slutföra kontrollen efter att den öppnats. Därefter räknas den som missad.</value></data>
-  <data name="HelpFieldAssignment" xml:space="preserve"><value>Automatisk routning skickar kontrollen till den som innehar objektet. Välj person, roll, grupp eller fordon för att åsidosätta.</value></data>
+  <data name="HelpFieldAssignment" xml:space="preserve"><value>Automatisk routning skickar kontrollen till den som innehar objektet. Välj person, roll, grupp, fordon eller skiftlag för att åsidosätta. Skiftlaget slås upp varje gång: dess medlemmar eller de som då är i tjänst.</value></data>
   <data name="The witness signs at L2 (a fresh step-up or a passkey), bound to the content of the completion" xml:space="preserve">
     <value>Vittnet signerar på L2 (en ny identitetskontroll eller en nyckel), knutet till innehållet i genomförandet</value>
     <comment>machine-translated</comment>

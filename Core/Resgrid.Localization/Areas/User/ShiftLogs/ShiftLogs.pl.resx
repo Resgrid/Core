@@ -136,4 +136,9 @@
   <data name="OtherLogsHelp" xml:space="preserve"><value>Dzienniki Twojej grupy, których harmonogram zmienił się od ich otwarcia.</value></data>
   <data name="ErrorSummaryWithheld" xml:space="preserve"><value>Podsumowanie przekazania jest dla Ciebie ukryte, więc nie można go tu zastąpić. Najpierw odblokuj je na stronie Records rekordu.</value></data>
   <data name="ErrorTooManyAnchors" xml:space="preserve"><value>Ten departament ma maksymalną dozwoloną liczbę harmonogramów dzienników. Zamiast tego edytuj nieaktywny harmonogram i włącz go ponownie.</value></data>
+  <data name="Kind3" xml:space="preserve"><value>Każda służba załogi</value></data>
+  <data name="CrewAnchorHelp" xml:space="preserve"><value>Dla każdej załogi: jeden dziennik na służbę, na zmianach, z którymi powiązany jest jej grafik rotacyjny. Przekazanie trafia do załogi, która jako następna obejmuje służbę w grupie.</value></data>
+  <data name="ErrorCrewNotFound" xml:space="preserve"><value>Ta załoga nie jest powiązana z żadną zmianą.</value></data>
+  <data name="SourceFireWatches" xml:space="preserve"><value>Dozory pożarowe</value></data>
+  <data name="SourceImpairments" xml:space="preserve"><value>Wyłączenia z eksploatacji</value></data>
 </root>

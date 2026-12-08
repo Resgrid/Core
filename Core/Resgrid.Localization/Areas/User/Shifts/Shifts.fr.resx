@@ -1245,4 +1245,12 @@
     <value>Votre service permet à chaque membre de créer des gardes sur inscription. Les gardes assignées, ainsi que l'approbation ou la dotation des gardes, nécessitent un responsable de garde.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="RosterChangedNotice" xml:space="preserve">
+    <value>Le tableau de service de ce jour a changé depuis le chargement de la page.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterChangedReload" xml:space="preserve">
+    <value>Recharger</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

@@ -679,7 +679,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="WindowHelp" xml:space="preserve">
-    <value>Déjelo en blanco para todo el día. Las horas cruzan la medianoche (de 19:00 a 07:00).</value>
+    <value>Déjelo en blanco para todo el día. Las horas cuentan desde el inicio del turno (00:00 es el inicio), así que 12:00 a 00:00 es la segunda mitad de un turno de 24 horas.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="SavePosition" xml:space="preserve">
@@ -806,6 +806,110 @@
     <value>Excluido (sin cualificación): {0}</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="ReliefTimeOffLabel" xml:space="preserve">
+    <value>Conceder como ausencia</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefTimeOffNone" xml:space="preserve">
+    <value>No (descanso de relevo simple)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefTimeOffHelp" xml:space="preserve">
+    <value>Con un tipo, cada día de relevo es una solicitud de ausencia aprobada de ese tipo, así que cuenta en quién está fuera, las hojas de horas y los informes de ausencias. Solo cambia aquí: cambiar el tipo vuelve a conceder los días de relevo futuros de la regla.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefTimeOffType" xml:space="preserve">
+    <value>Ausencia: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefDayAsTimeOff" xml:space="preserve">
+    <value>Ausencia</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeatOverridden" xml:space="preserve">
+    <value>El miembro ocupa el puesto este día pese al bloqueo de cualificación.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeatOverrideRemoved" xml:space="preserve">
+    <value>Anulación eliminada. El bloqueo de cualificación del puesto vuelve a aplicarse.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OverriddenBadge" xml:space="preserve">
+    <value>Anulado</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemoveOverride" xml:space="preserve">
+    <value>Quitar anulación</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeatAnyway" xml:space="preserve">
+    <value>Asignar de todos modos</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeatAnywayFor" xml:space="preserve">
+    <value>Asignar a {0} de todos modos</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmSeatAnyway" xml:space="preserve">
+    <value>¿Asignar a este miembro este día aunque su cualificación no esté vigente? La anulación queda en el registro de auditoría.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionsHeader" xml:space="preserve">
+    <value>Sugerencias</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionsHelp" xml:space="preserve">
+    <value>Quién podría cubrir este puesto. No se asigna nada hasta que cambie el cuadrante.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionMoveUp" xml:space="preserve">
+    <value>Subir a {0} desde {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionBackfill" xml:space="preserve">
+    <value>y {0} ocupa ese puesto</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionOnDuty" xml:space="preserve">
+    <value>de servicio</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionCallIn" xml:space="preserve">
+    <value>llamada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionNoBackfill" xml:space="preserve">
+    <value>nadie para el puesto que queda libre</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionOptionalSeat" xml:space="preserve">
+    <value>puesto opcional</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionCallInMember" xml:space="preserve">
+    <value>Llamar a {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionStandBy" xml:space="preserve">
+    <value>De guardia</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoSuggestions" xml:space="preserve">
+    <value>Nadie de servicio o fuera de servicio puede cubrir este puesto.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartHandover" xml:space="preserve">
+    <value>Iniciar relevo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetUpHandover" xml:space="preserve">
+    <value>Configurar relevo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetUpHandoverHelp" xml:space="preserve">
+    <value>Instale la plantilla de registro de relevo de turno para iniciar un relevo desde un día de turno.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="ShiftRotationButton" xml:space="preserve">
     <value>Rotación</value>
     <comment>machine-translated</comment>
@@ -880,6 +984,14 @@
   </data>
   <data name="Error.AlreadyCancelled" xml:space="preserve">
     <value>Ese día de relevo ya está cancelado o ha comenzado.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotBlocked" xml:space="preserve">
+    <value>Ese miembro no está excluido de este puesto, así que no hay nada que anular.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidTimeOffType" xml:space="preserve">
+    <value>Elija uno de los tipos de ausencia activos del departamento.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Error.InvalidWindow" xml:space="preserve">

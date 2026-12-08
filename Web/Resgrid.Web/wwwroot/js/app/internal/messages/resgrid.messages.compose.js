@@ -56,7 +56,7 @@ var resgrid;
                 $('#SendToAll').change(function () {
                     var disable = this.checked;
                     $('#SendToMatchOnly').prop('checked', false).prop('disabled', disable);
-                    $('#groups, #roles, #users').prop('disabled', disable).trigger('change.select2');
+                    $('#groups, #roles, #users, #crews').prop('disabled', disable).trigger('change.select2');
                 });
 
                 $('#SendToMatchOnly').change(function () {
@@ -70,6 +70,11 @@ var resgrid;
                 initSelect2('#roles', 'Select roles...', resgrid.absoluteBaseUrl + '/User/Department/GetRecipientsForGrid?filter=2');
                 initSelect2('#users', 'Select users...', resgrid.absoluteBaseUrl + '/User/Department/GetRecipientsForGrid?filter=3&filterSelf=true');
                 initSelect2('#exludedShifts', 'Select shifts to exclude...', resgrid.absoluteBaseUrl + '/User/Shifts/GetShiftsForDepartmentJson');
+
+                // Shifts SM3 crews: the options are rendered by the page (only while rotations are on); the placeholder comes from data-placeholder.
+                if ($('#crews').length) {
+                    $('#crews').select2({ allowClear: true, multiple: true });
+                }
 
                 $('#Message_ExpireOn').datetimepicker({ step: 15 });
                 $("#Message_ExpireOn").keypress(function (e) { e.preventDefault(); });

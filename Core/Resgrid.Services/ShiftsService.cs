@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Resgrid.Framework;
 using Resgrid.Model;
+using Resgrid.Model.Events;
 using Resgrid.Model.Helpers;
 using Resgrid.Model.Providers;
 using Resgrid.Model.Queue;
@@ -142,6 +143,7 @@ namespace Resgrid.Services
 			// always Manual. Rows stored with an older type keep their value (ShiftScheduleTypes).
 			if (shift != null && shift.ShiftId == 0)
 				shift.ScheduleType = (int)ShiftScheduleTypes.Manual;
+			var created = shift != null && shift.ShiftId == 0;
 
 			// SM1 time model: every saved shift carries its start minute and duration, and each day its instants in the department's zone.
 			if (shift != null)
@@ -171,6 +173,7 @@ namespace Resgrid.Services
 
 			if (_searchProjections != null && saved != null) await _searchProjections.Value.ProjectShiftAsync(saved, cancellationToken);
 			if (saved != null) await InvalidateRosterAsync(saved.DepartmentId);
+			if (saved != null) await RosterShiftUpdatedAsync(saved.DepartmentId, saved.ShiftId, created ? ShiftRosterChanges.Created : ShiftRosterChanges.Updated);
 			return saved;
 		}
 
@@ -204,6 +207,7 @@ namespace Resgrid.Services
 
 			if (_searchProjections != null && saved != null) await _searchProjections.Value.ProjectShiftAsync(saved, cancellationToken);
 			if (saved != null) await InvalidateRosterAsync(saved.DepartmentId);
+			if (saved != null) await RosterShiftUpdatedAsync(saved.DepartmentId, saved.ShiftId, ShiftRosterChanges.Updated);
 			return saved;
 		}
 
@@ -237,6 +241,7 @@ namespace Resgrid.Services
 			}, cancellationToken);
 
 			await InvalidateRosterAsync(stored.DepartmentId);
+			await RosterShiftUpdatedAsync(stored.DepartmentId, stored.ShiftId, ShiftRosterChanges.Times);
 			return Resgrid.Model.Roster.ShiftTimeErrors.None;
 		}
 
@@ -356,16 +361,11 @@ namespace Resgrid.Services
 
 			newPersonnel = newPersonnel ?? new List<ShiftPerson>();
 
-			foreach (var shiftPerson in dbShift.Personnel ?? new List<ShiftPerson>())
-			{
-				await _shiftPersonRepository.DeleteAsync(shiftPerson, cancellationToken);
-			}
-
-			foreach (var person in newPersonnel)
-			{
-				person.ShiftId = shift.ShiftId;
-				await _shiftPersonRepository.SaveOrUpdateAsync(person, cancellationToken);
-			}
+			// SM2 (VS9, M0455): the standing roster is effective-dated, so the save is a diff from the department's today, never a delete and
+			// re-insert: ended and future rows stay, a member no longer listed ends yesterday, a new one starts today (ShiftsService.Standing).
+			var edit = await PlanStandingSaveAsync(dbShift, newPersonnel);
+			if (!edit.IsEmpty)
+				await WriteStandingEditAsync(edit, cancellationToken);
 
 			// Standing shift members changed: worker 83 re-evaluates shift training (and protocol) audiences for them.
 			if (_audienceChanges != null)
@@ -373,6 +373,7 @@ namespace Resgrid.Services
 					ContentAudienceChangeSources.Shift, cancellationToken);
 
 			await InvalidateRosterAsync(dbShift.DepartmentId);
+			await RosterShiftUpdatedAsync(dbShift.DepartmentId, dbShift.ShiftId, ShiftRosterChanges.Standing);
 			return true;
 		}
 
@@ -417,6 +418,8 @@ namespace Resgrid.Services
 
 			// An added or removed day can be running now: cached on-duty reads move to a new roster version.
 			await InvalidateRosterAsync(shift.DepartmentId);
+			await RosterShiftUpdatedAsync(shift.DepartmentId, shift.ShiftId, ShiftRosterChanges.Days);
+			PublishDaysChanged(shift, existingDays, days); // F1 ShiftDaysChanged (SM1): one event per call, nothing when no date changed
 			return true;
 		}
 
@@ -436,6 +439,7 @@ namespace Resgrid.Services
 			}
 
 			await InvalidateRosterAsync(shift.DepartmentId);
+			await RosterShiftUpdatedAsync(shift.DepartmentId, shift.ShiftId, ShiftRosterChanges.Groups);
 			return true;
 		}
 
@@ -480,7 +484,11 @@ namespace Resgrid.Services
 			if (deleted && _searchProjections != null)
 				await _searchProjections.Value.RemoveAsync(shift.DepartmentId, SearchEntityTypes.Shift, shift.ShiftId.ToString(), cancellationToken);
 			if (deleted)
+			{
 				await InvalidateRosterAsync(shift.DepartmentId);
+				await RosterShiftUpdatedAsync(shift.DepartmentId, shift.ShiftId, ShiftRosterChanges.Deleted);
+				PublishShiftDeleted(shift); // F1 ShiftDeleted (SM1)
+			}
 			return deleted;
 		}
 
@@ -785,7 +793,13 @@ namespace Resgrid.Services
 			if (saved != null && saved.ApprovalPending && shift != null)
 				await PublishRosterChangeAsync(shift.DepartmentId, ShiftQueueTypes.SignupPendingApproval, shift.ShiftId, saved.ShiftSignupId, 0, userId);
 			else if (saved != null && shift != null)
+			{
 				await InvalidateRosterAsync(shift.DepartmentId);
+				// F1 (SM1): a sign-up with no approval puts the member on the day.
+				await PublishMemberAddedAsync(shift, await WorkflowDayAsync(shift, shiftDay), saved.DepartmentGroupId, userId, WorkflowSource(saved), userId);
+			}
+			if (saved != null && shift != null)
+				await RosterSignupDayUpdatedAsync(shift.DepartmentId, saved, ShiftRosterChanges.Signup);
 
 			return saved;
 		}
@@ -923,6 +937,16 @@ namespace Resgrid.Services
 			var deleted = await _shiftSignupRepository.DeleteAsync(signup, cancellationToken);
 			if (shift != null)
 				await InvalidateRosterAsync(shift.DepartmentId);
+			if (deleted && shift != null)
+				await RosterSignupDayUpdatedAsync(shift.DepartmentId, signup, ShiftRosterChanges.Removed);
+			// F1 (SM1): a withdrawn sign-up or assignment (a pending request was never on the roster). Removal and waitlist rows are not members.
+			if (deleted && shift != null && !signup.Denied &&
+			    (signup.Kind == (int)ShiftSignupKinds.Signup || signup.Kind == (int)ShiftSignupKinds.SupervisorAssigned))
+				await PublishMemberRemovedAsync(shift, await WorkflowDayAsync(shift, signup.ShiftDay), signup.DepartmentGroupId, signup.UserId,
+					WorkflowSource(signup), RemovalWithdrawn, null, !signup.ApprovalPending);
+			// SM2 waitlist: a withdrawn sign-up or assignment (on duty or pending) frees its seat for the group's waitlist.
+			if (deleted && shift != null && !signup.Denied && signup.Kind != (int)ShiftSignupKinds.Waitlist)
+				await PromoteAfterSignupLeftAsync(signup, signup.UserId, cancellationToken);
 			return deleted;
 		}
 

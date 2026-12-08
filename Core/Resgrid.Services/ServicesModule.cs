@@ -92,6 +92,8 @@ namespace Resgrid.Services
 			builder.RegisterType<ReadinessAccessService>().As<IReadinessAccessService>().InstancePerLifetimeScope();
 			// Industrial ERT G3 FW1/FW2 (Readiness Pro) and G5 M3 scan labels (core).
 			builder.RegisterType<FireProtectionService>().As<IFireProtectionService>().InstancePerLifetimeScope();
+			// Workforce Pro SM11: the "My reviews" fire-watch close-out lane (a module lane; the fire-protection gate stays in the source).
+			builder.RegisterType<FireWatchCloseOutReviewSource>().As<IReviewInboxLaneSource>().InstancePerLifetimeScope();
 			builder.RegisterType<ReadinessLabelService>().As<IReadinessLabelService>().InstancePerLifetimeScope();
 			// Industrial ERT G6 RDY4-WE (Readiness Pro): asset classes, service requirements and events, routes, the contractor import.
 			builder.RegisterType<AssetLifecycleService>().As<IAssetLifecycleService>().InstancePerLifetimeScope();
@@ -303,6 +305,7 @@ namespace Resgrid.Services
 			builder.RegisterType<ShiftRotationService>().As<IShiftRotationService>().InstancePerLifetimeScope();
 			builder.RegisterType<LaborRulesService>().As<ILaborRulesService>().InstancePerLifetimeScope();
 			builder.RegisterType<ShiftPositionsService>().As<IShiftPositionsService>().InstancePerLifetimeScope();
+			builder.RegisterType<ShiftRosterChangesService>().As<IShiftRosterChangesService>().InstancePerLifetimeScope();
 			// Shifts SM4 availability, stand-by, labor classes, staffing schedule conversion and segment adjustments (free).
 			builder.RegisterType<MemberAvailabilityService>().As<IMemberAvailabilityService>().InstancePerLifetimeScope();
 			// Shifts SM4 look-ahead coverage analyzer and shortfall alerts (worker 105).
@@ -313,8 +316,20 @@ namespace Resgrid.Services
 			builder.RegisterType<VacancyService>().As<IVacancyService>().InstancePerLifetimeScope();
 			// Shifts SM5 emergency recall with headcount, deployment availability polls and deployment holds with home-station backfill (worker 106).
 			builder.RegisterType<RecallService>().As<IRecallService>().InstancePerLifetimeScope();
+			// Shifts SM1 VS49 + SM2 VS7: roster share tokens (feeds, links, station displays) and what they show.
+			builder.RegisterType<RosterShareService>().As<IRosterShareService>().InstancePerLifetimeScope();
+			builder.RegisterType<ShiftRosterPublishingService>().As<IShiftRosterPublishingService>().InstancePerLifetimeScope();
+			// Shifts SM1 shift notices: policy (setting 158), opt-outs, digests, quiet hours, approver roles, "SH:" push codes (worker 107).
+			builder.RegisterType<ShiftNotificationService>().As<IShiftNotificationService>().InstancePerLifetimeScope();
 			// Workforce Pro SM7 time and pay (timecards, time clock, leave banks, payroll export).
-			builder.RegisterType<WorkforcePayService>().As<IWorkforcePayService>().InstancePerLifetimeScope();
+			// It is also the leave balance check on time-off approval (SM4) and the timecard that takes LMS class hours (R-C10).
+			builder.RegisterType<WorkforcePayService>().As<IWorkforcePayService>().As<ILeaveBalanceCheck>().As<ITrainingTimecardOffers>().As<IPayrollExportWorkflowAttachments>().InstancePerLifetimeScope();
+			// "My reviews" lane 10: submitted timecards the actor can approve directly (a module lane source; the pay gate stays in the service).
+			builder.RegisterType<TimecardReviewInboxSource>().As<IReviewInboxLaneSource>().InstancePerLifetimeScope();
+			// Workforce Pro SM7 labor reports by e-mail (ReportTypes 20 labor hours, 21 working time average), read as the subscriber.
+			builder.RegisterType<WorkforceLaborScheduledReportService>().As<IWorkforceLaborScheduledReportService>().InstancePerLifetimeScope();
+			// The SM4/SM5/call facts the timecard builder reads: holdover/early relief, filled vacancies, recall callbacks, call activity, station points.
+			builder.RegisterType<WorkforcePaySources>().As<IWorkforcePaySources>().InstancePerLifetimeScope();
 			// A lock's or reopen's Business Ops hours sync is an outbox row written with it; this runs it (post-commit, then worker command 40's retries).
 			builder.RegisterType<WorkforcePayOutboxListener>().AsSelf().SingleInstance().AutoActivate();
 			builder.RegisterType<ContentAudienceService>().As<IContentAudienceService>().InstancePerLifetimeScope();
@@ -437,7 +452,7 @@ namespace Resgrid.Services
 			builder.RegisterType<LmsLessonPlanService>().As<ILmsLessonPlanService>().InstancePerLifetimeScope();
 			builder.RegisterType<LmsClassSweepService>().As<ILmsClassSweepService>().InstancePerLifetimeScope();
 			builder.RegisterType<LmsEventRosterAudienceService>().As<IEventRosterAudienceService>().InstancePerLifetimeScope();
-			builder.RegisterType<UnavailableTrainingTimecardOffers>().As<ITrainingTimecardOffers>().InstancePerLifetimeScope();
+			// ITrainingTimecardOffers: Workforce Pro (WorkforcePayService, registered with SM7 above) takes class hours; UnavailableTrainingTimecardOffers stays for tests.
 			builder.RegisterType<LmsCourseAssessmentPostClassEvaluation>().As<ILmsPostClassEvaluation>().InstancePerLifetimeScope();
 			// T4: a skill sheet as the post-class evaluation (class sign-off opens a crew evaluation through the skills hook).
 			builder.RegisterType<LmsSkillSheetPostClassEvaluation>().As<ILmsPostClassEvaluation>().InstancePerLifetimeScope();
@@ -531,8 +546,10 @@ namespace Resgrid.Services
 			builder.RegisterType<Approvals.CalOesMarsPackageApprovalSource>().As<IApprovalSubjectSource>().InstancePerLifetimeScope();
 			builder.RegisterType<Approvals.MutualAidAgreementApprovalSource>().As<IApprovalSubjectSource>().InstancePerLifetimeScope();
 			builder.RegisterType<Approvals.TimeOffRequestApprovalSource>().As<IApprovalSubjectSource>().InstancePerLifetimeScope();
+			builder.RegisterType<Approvals.TimecardApprovalSource>().As<IApprovalSubjectSource>().InstancePerLifetimeScope();
 			foreach (var approvalKind in new[] { Model.SignatureSubjectKinds.PurchaseRequisitionApproval, Model.SignatureSubjectKinds.IncidentPlanApproval, Model.SignatureSubjectKinds.InvoiceApproval,
-				Model.SignatureSubjectKinds.CalOesMarsPackageApproval, Model.SignatureSubjectKinds.MutualAidAgreementApproval, Model.SignatureSubjectKinds.TimeOffRequestApproval })
+				Model.SignatureSubjectKinds.CalOesMarsPackageApproval, Model.SignatureSubjectKinds.MutualAidAgreementApproval, Model.SignatureSubjectKinds.TimeOffRequestApproval,
+				Model.SignatureSubjectKinds.TimecardApproval })
 			{
 				var kind = approvalKind;
 				builder.Register(c => new Approvals.ApprovalSignatureSubjectSource(kind, c.Resolve<System.Collections.Generic.IEnumerable<IApprovalSubjectSource>>(), c.Resolve<Lazy<IApprovalChainService>>()))
@@ -844,6 +861,10 @@ namespace Resgrid.Services
 			// Shifts SM4: the member's own time off requests, reasons as they see them, decision history and file names (never file contents).
 			builder.RegisterType<TimeOffGdprExportSection>().As<IGdprExportSection>().InstancePerLifetimeScope();
 			builder.RegisterType<ShiftTradeLedgerGdprExportSection>().As<IGdprExportSection>().InstancePerLifetimeScope();
+			// Workforce Pro SM10: the member's tasks (titles as stored; descriptions and their own notes as the display path shows them without a grant).
+			builder.RegisterType<DepartmentTasksGdprExportSection>().As<IGdprExportSection>().InstancePerLifetimeScope();
+			// Workforce Pro SM7: the member's pay settings, timecards (lines, findings, history), punches, leave ledger and export batch ids (never batch files).
+			builder.RegisterType<WorkforcePayGdprExportSection>().As<IGdprExportSection>().InstancePerLifetimeScope();
 
 			// Communication Test Services
 			builder.RegisterType<CommunicationTestService>().As<ICommunicationTestService>().InstancePerLifetimeScope();

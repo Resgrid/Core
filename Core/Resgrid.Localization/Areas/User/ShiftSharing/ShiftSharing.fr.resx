@@ -1,0 +1,585 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>Partage</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ModuleSubtitle" xml:space="preserve">
+    <value>Flux de calendrier, liens vers le tableau de service en direct, écrans de caserne et impressions du tableau des gardes.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabSharing" xml:space="preserve">
+    <value>Partage</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabDayRoster" xml:space="preserve">
+    <value>Tableau du jour</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Never" xml:space="preserve">
+    <value>Jamais</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyFeedTitle" xml:space="preserve">
+    <value>S'abonner à mes gardes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyFeedHelp" xml:space="preserve">
+    <value>Ajoutez vos gardes à Google Agenda, Outlook ou Apple Calendrier. Votre application de calendrier consulte le lien d'elle-même : inscriptions, échanges et affectations apparaissent sans que vous ayez rien à faire. Le lien n'affiche jamais les coordonnées d'autres personnes.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeedsOff" xml:space="preserve">
+    <value>Les flux de calendrier sont désactivés sur ce serveur.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyFeedNone" xml:space="preserve">
+    <value>Vous n'avez pas encore de lien de calendrier des gardes.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreateMyFeed" xml:space="preserve">
+    <value>Créer mon lien de calendrier</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyFeedActive" xml:space="preserve">
+    <value>Votre lien de calendrier des gardes est actif (créé le {0}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LastUsed" xml:space="preserve">
+    <value>Dernière lecture par une application de calendrier : {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyFeedReplaceHelp" xml:space="preserve">
+    <value>Le lien n'est affiché qu'une seule fois, à sa création. Si vous l'avez perdu ou si quelqu'un d'autre l'a, créez-en un nouveau : l'ancien lien cesse aussitôt de fonctionner.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReplaceMyFeed" xml:space="preserve">
+    <value>Créer un nouveau lien</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotateConfirm" xml:space="preserve">
+    <value>Créer un nouveau lien ? Le lien actuel cesse aussitôt de fonctionner.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RevokeConfirm" xml:space="preserve">
+    <value>Le désactiver ? Le lien cesse aussitôt de fonctionner et ne peut pas être réactivé.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Revoke" xml:space="preserve">
+    <value>Désactiver</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rotate" xml:space="preserve">
+    <value>Nouveau lien</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyFeedRevoked" xml:space="preserve">
+    <value>Votre lien de calendrier des gardes est désactivé.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Revoked" xml:space="preserve">
+    <value>Désactivé. Le lien ne fonctionne plus.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DepartmentFeedsTitle" xml:space="preserve">
+    <value>Flux de calendrier du service</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DepartmentFeedsHelp" xml:space="preserve">
+    <value>Un calendrier des jours de garde pour certains groupes ou tout le service, avec le nom des personnes de service (ou seulement leur nombre) et les postes vacants. Jamais de coordonnées.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LinksTitle" xml:space="preserve">
+    <value>Liens vers le tableau en direct</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LinksHelp" xml:space="preserve">
+    <value>Une page web que toute personne disposant du lien peut ouvrir : qui est de service et les postes vacants, toujours à jour. Les liens expirent ; vous pouvez en désactiver un à tout moment.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DisplaysTitle" xml:space="preserve">
+    <value>Écrans de caserne</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DisplaysHelp" xml:space="preserve">
+    <value>Une page plein écran pour un écran mural en caserne : la garde en cours et la suivante, qui est de service et les postes vacants. Elle s'actualise toute seule chaque minute.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeStation" xml:space="preserve">
+    <value>Caserne : {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeAllGroups" xml:space="preserve">
+    <value>Tous les groupes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeGroups" xml:space="preserve">
+    <value>Groupes : {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeShifts" xml:space="preserve">
+    <value>Gardes : {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeDaysAhead" xml:space="preserve">
+    <value>{0} jours à l'avance</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeNamesOff" xml:space="preserve">
+    <value>Nombres seulement</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeStatic" xml:space="preserve">
+    <value>Avec équipages fixes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeMap" xml:space="preserve">
+    <value>Cartes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoneYet" xml:space="preserve">
+    <value>Aucun pour l'instant.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColName" xml:space="preserve">
+    <value>Nom</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColShows" xml:space="preserve">
+    <value>Affiche</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColCreated" xml:space="preserve">
+    <value>Créé</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColExpires" xml:space="preserve">
+    <value>Expire</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColLastUsed" xml:space="preserve">
+    <value>Dernière ouverture</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColViews" xml:space="preserve">
+    <value>Vues (30 jours)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColStatus" xml:space="preserve">
+    <value>État</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColActions" xml:space="preserve">
+    <value>Actions possibles</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoExpiry" xml:space="preserve">
+    <value>N'expire pas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusActive" xml:space="preserve">
+    <value>Actif</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusRevoked" xml:space="preserve">
+    <value>Désactivé</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusExpired" xml:space="preserve">
+    <value>Expiré</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewFeed" xml:space="preserve">
+    <value>Nouveau flux de calendrier</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewLink" xml:space="preserve">
+    <value>Nouveau lien vers le tableau en direct</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewDisplay" xml:space="preserve">
+    <value>Nouvel écran de caserne</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreateFeed" xml:space="preserve">
+    <value>Créer le flux</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreateLink" xml:space="preserve">
+    <value>Créer le lien</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreateDisplay" xml:space="preserve">
+    <value>Créer l'écran</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldName" xml:space="preserve">
+    <value>Nom</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldNameHelp" xml:space="preserve">
+    <value>Pour votre liste. Les applications de calendrier l'affichent comme nom du calendrier ; la page du tableau en direct ne l'affiche pas.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldNameHelpDisplay" xml:space="preserve">
+    <value>Pour votre liste, par exemple l'emplacement de l'écran. L'écran affiche le nom de la caserne.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldStation" xml:space="preserve">
+    <value>Caserne (groupe)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChooseStation" xml:space="preserve">
+    <value>Choisissez une caserne</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldGroups" xml:space="preserve">
+    <value>Groupes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldGroupsHelp" xml:space="preserve">
+    <value>Laissez vide pour tous les groupes.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldGroupsHelpLocked" xml:space="preserve">
+    <value>Choisissez au moins un de vos groupes.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldShifts" xml:space="preserve">
+    <value>Gardes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldShiftsHelp" xml:space="preserve">
+    <value>Laissez vide pour toutes les gardes.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldDaysAhead" xml:space="preserve">
+    <value>Jours à l'avance</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldIncludeNames" xml:space="preserve">
+    <value>Afficher les noms</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldIncludeNamesHelp" xml:space="preserve">
+    <value>Désactivé : seulement le nombre de personnes de service.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldIncludeStatic" xml:space="preserve">
+    <value>Inclure les équipages fixes (d'engin)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldShowMap" xml:space="preserve">
+    <value>Afficher une carte de chaque caserne</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldExpires" xml:space="preserve">
+    <value>Expire après (jours)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldExpiresHelp" xml:space="preserve">
+    <value>De 1 à 365 jours.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IssuedTitle" xml:space="preserve">
+    <value>Copiez le lien maintenant</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IssuedHelp" xml:space="preserve">
+    <value>C'est la seule fois que le lien est affiché. Toute personne qui l'a peut l'ouvrir. S'il circule, créez-en un nouveau ou désactivez-le.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IssuedFeedUrl" xml:space="preserve">
+    <value>Lien du calendrier (collez-le dans votre application de calendrier)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IssuedPageUrl" xml:space="preserve">
+    <value>Lien de la page</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IssuedSubscribe" xml:space="preserve">
+    <value>S'abonner dans mon application de calendrier</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IssuedSubscribeHelp" xml:space="preserve">
+    <value>Sur un téléphone ou un ordinateur doté d'une application de calendrier, ceci ouvre l'application pour ajouter le calendrier. Sinon, copiez le lien ci-dessus.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IssuedOpen" xml:space="preserve">
+    <value>Ouvrir la page</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IssuedExpires" xml:space="preserve">
+    <value>Le lien expire le {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IssuedDone" xml:space="preserve">
+    <value>Terminé</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorDisabled" xml:space="preserve">
+    <value>Le partage n'est pas disponible pour votre service.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNotAllowed" xml:space="preserve">
+    <value>Vous n'avez pas le droit de partager les tableaux de garde.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorGroupNotAllowed" xml:space="preserve">
+    <value>Vous ne pouvez partager que vos propres groupes.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInvalidName" xml:space="preserve">
+    <value>Saisissez un nom de 100 caractères au maximum.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInvalidScope" xml:space="preserve">
+    <value>Vérifiez les groupes et les gardes : l'un d'eux n'appartient pas à votre service.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInvalidExpiry" xml:space="preserve">
+    <value>Choisissez une expiration de 1 à 365 jours.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInvalidStation" xml:space="preserve">
+    <value>Choisissez une caserne.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNotFound" xml:space="preserve">
+    <value>Ce lien n'existe plus.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterUnavailable" xml:space="preserve">
+    <value>Le tableau de service ne peut pas être lu pour le moment. Réessayez dans quelques minutes.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StateOnDuty" xml:space="preserve">
+    <value>De service</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatePending" xml:space="preserve">
+    <value>En attente</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StateOff" xml:space="preserve">
+    <value>Absent</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoShifts" xml:space="preserve">
+    <value>Aucune garde ce jour-là.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Shift" xml:space="preserve">
+    <value>Garde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Station" xml:space="preserve">
+    <value>Caserne</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Position" xml:space="preserve">
+    <value>Poste</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColGroup" xml:space="preserve">
+    <value>Groupe</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColMember" xml:space="preserve">
+    <value>Membre</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColRoles" xml:space="preserve">
+    <value>Rôles</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColTime" xml:space="preserve">
+    <value>Horaire</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoGroup" xml:space="preserve">
+    <value>Sans groupe</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Traded" xml:space="preserve">
+    <value>échangée</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenPositions" xml:space="preserve">
+    <value>Postes vacants</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DayRosterTitle" xml:space="preserve">
+    <value>Tableau du jour</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldDate" xml:space="preserve">
+    <value>Date du jour</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldGroup" xml:space="preserve">
+    <value>Groupe</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Show" xml:space="preserve">
+    <value>Afficher</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DownloadPdf" xml:space="preserve">
+    <value>Télécharger le PDF</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Print" xml:space="preserve">
+    <value>Imprimer</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PrintedOn" xml:space="preserve">
+    <value>Imprimé le {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LinkedRosterTitle" xml:space="preserve">
+    <value>Tableau de service de {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LinkedRosterHelp" xml:space="preserve">
+    <value>Partagé avec votre service via un lien entre services : qui est de service et les postes vacants des 7 prochains jours.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BackToLinks" xml:space="preserve">
+    <value>Retour aux liens entre services</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LinkShareRoster" xml:space="preserve">
+    <value>Tableau des gardes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LinkShareRosterHelp" xml:space="preserve">
+    <value>L'autre service voit votre tableau des gardes des 7 prochains jours : qui est de service, ses groupes et rôles, et les postes vacants. Uniquement les noms, jamais les coordonnées.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LinkRosterKind" xml:space="preserve">
+    <value>Tableau des gardes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewLinkedRoster" xml:space="preserve">
+    <value>Voir le tableau</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublicRosterTitle" xml:space="preserve">
+    <value>Tableau des gardes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublicUpdated" xml:space="preserve">
+    <value>Mis à jour le {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublicTimeZone" xml:space="preserve">
+    <value>Les heures sont dans le fuseau horaire du service ({0}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublicNoShifts" xml:space="preserve">
+    <value>Aucune garde sur cette période.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublicNow" xml:space="preserve">
+    <value>En cours</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublicOnDutyCount" xml:space="preserve">
+    <value>{0} de service</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublicOpenCount" xml:space="preserve">
+    <value>{0} vacants</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublicMapAlt" xml:space="preserve">
+    <value>Carte de {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublicUnavailableTitle" xml:space="preserve">
+    <value>Ce lien n'est pas disponible</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublicUnavailableHelp" xml:space="preserve">
+    <value>Il a peut-être expiré ou été désactivé, ou le tableau ne peut pas être lu pour le moment. Demandez un nouveau lien au service.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DisplayNow" xml:space="preserve">
+    <value>Maintenant</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DisplayNext" xml:space="preserve">
+    <value>Ensuite</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DisplayNothingNow" xml:space="preserve">
+    <value>Aucune garde en cours</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DisplayNothingNext" xml:space="preserve">
+    <value>Rien de prévu</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DisplayFull" xml:space="preserve">
+    <value>Effectif complet</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

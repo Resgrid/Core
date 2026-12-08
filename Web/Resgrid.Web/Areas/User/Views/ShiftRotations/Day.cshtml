@@ -4,7 +4,9 @@
 @*
     Shifts → Rotations → a shift day's seats (SM3): the day's on-duty roster seated in the shift's positions, holders first, then through
     the role coverage hierarchy. A seat filled up the hierarchy shows "Acting" with its pay code; a lapsed qualification shows a warning
-    (Warn) or keeps the member out (Block). Members can read it.
+    (Warn) or keeps the member out (Block), where a supervisor may seat them anyway for the day (audited, "Overridden"). Short seats list
+    move-up and backfill suggestions for supervisors (nothing is assigned). Start handover opens the department's handover record.
+    Members can read it.
 *@
 @{
     ViewBag.Title = "Resgrid | " + text["DayTitle"];
@@ -19,10 +21,20 @@
     <div class="ibox" id="rotation-day">
         <div class="ibox-title">
             <h5>@text["DayHeader"]</h5>
-            @if (Model.CanManage)
-            {
-                <div class="ibox-tools"><a class="btn btn-xs btn-default" asp-controller="ShiftRotations" asp-action="Positions" asp-route-id="@Model.ShiftId" asp-route-area="User">@text["OpenPositions"]</a></div>
-            }
+            <div class="ibox-tools">
+                @if (!string.IsNullOrEmpty(Model.HandoverDefinitionKey))
+                {
+                    <a class="btn btn-xs btn-primary" id="rotation-day-handover" asp-controller="Records" asp-action="New" asp-route-definitionKey="@Model.HandoverDefinitionKey" asp-route-area="User"><i class="fa fa-exchange" aria-hidden="true"></i> @text["StartHandover"]</a>
+                }
+                else if (Model.CanInstallHandover)
+                {
+                    <a class="btn btn-xs btn-default" id="rotation-day-handover-setup" asp-controller="RecordDefinitions" asp-action="Templates" asp-route-area="User" title="@text["SetUpHandoverHelp"]">@text["SetUpHandover"]</a>
+                }
+                @if (Model.CanManage)
+                {
+                    <a class="btn btn-xs btn-default" asp-controller="ShiftRotations" asp-action="Positions" asp-route-id="@Model.ShiftId" asp-route-area="User">@text["OpenPositions"]</a>
+                }
+            </div>
         </div>
         <div class="ibox-content">
             @if (Model.Positions.Count == 0)
@@ -67,11 +79,93 @@
                                             {
                                                 <i class="fa fa-exclamation-triangle rotation-seat-warning" aria-hidden="true"></i> <small class="rotation-seat-warning">@text["QualificationWarning"]</small>
                                             }
+                                            @if (seat.Overridden)
+                                            {
+                                                <span class="rotation-seat-overridden">@text["OverriddenBadge"]</span>
+                                                @if (Model.CanManage && seat.ShiftSeatOverrideId.HasValue)
+                                                {
+                                                    <form asp-controller="ShiftRotations" asp-action="RemoveSeatOverride" asp-route-area="User" method="post" class="rotation-inline-form">
+                                                        @Html.AntiForgeryToken()
+                                                        <input type="hidden" name="id" value="@seat.ShiftSeatOverrideId" />
+                                                        <input type="hidden" name="shiftDayId" value="@Model.ShiftDayId" />
+                                                        <input type="hidden" name="at" value="@Model.At" />
+                                                        <button type="submit" class="btn btn-xs btn-link">@text["RemoveOverride"]</button>
+                                                    </form>
+                                                }
+                                            }
                                         </div>
                                     }
-                                    @if (p.Blocked.Count > 0)
+                                    @if (p.BlockedMembers.Count > 0)
                                     {
                                         <small class="text-danger">@string.Format(text["BlockedText"].Value, string.Join(", ", p.Blocked))</small>
+                                        @if (Model.CanManage)
+                                        {
+                                            <div class="rotation-day-blocked">
+                                                @foreach (var member in p.BlockedMembers)
+                                                {
+                                                    <form asp-controller="ShiftRotations" asp-action="OverrideSeat" asp-route-area="User" method="post" class="rotation-inline-form" onsubmit="return confirm('@JsEncoder.Encode(text["ConfirmSeatAnyway"].Value)');">
+                                                        @Html.AntiForgeryToken()
+                                                        <input type="hidden" name="shiftDayId" value="@Model.ShiftDayId" />
+                                                        <input type="hidden" name="shiftPositionId" value="@p.ShiftPositionId" />
+                                                        <input type="hidden" name="memberUserId" value="@member.UserId" />
+                                                        <input type="hidden" name="at" value="@Model.At" />
+                                                        <button type="submit" class="btn btn-xs btn-warning" aria-label="@string.Format(text["SeatAnywayFor"].Value, member.Name)">@string.Format(text["SeatAnywayFor"].Value, member.Name)</button>
+                                                    </form>
+                                                }
+                                            </div>
+                                        }
+                                    }
+                                    @if (Model.HasSuggestions && p.Active && p.Shortfall > 0)
+                                    {
+                                        <div class="rotation-day-suggestions">
+                                            <strong>@text["SuggestionsHeader"]</strong> <small class="text-muted">@text["SuggestionsHelp"]</small>
+                                            @if (p.Suggestions.Count == 0)
+                                            {
+                                                <div class="text-muted"><small>@text["NoSuggestions"]</small></div>
+                                            }
+                                            else
+                                            {
+                                                <ul class="rotation-suggestions">
+                                                    @foreach (var s in p.Suggestions)
+                                                    {
+                                                        <li>
+                                                            @if (s.MoveUp)
+                                                            {
+                                                                <span class="rotation-suggestion-moveup">@string.Format(text["SuggestionMoveUp"].Value, s.Name, s.FromPosition)</span>
+                                                                if (s.FromOptionalSeat)
+                                                                {
+                                                                    <small class="text-muted">(@text["SuggestionOptionalSeat"])</small>
+                                                                }
+                                                                var backfill = string.IsNullOrEmpty(s.Backfill)
+                                                                    ? text["SuggestionNoBackfill"].Value
+                                                                    : string.Format(text["SuggestionBackfill"].Value, s.Backfill) + " (" + (s.BackfillOnDuty ? text["SuggestionOnDuty"].Value : text["SuggestionCallIn"].Value) + ")";
+                                                                <small class="text-muted">— @backfill</small>
+                                                            }
+                                                            else
+                                                            {
+                                                                <span class="rotation-suggestion-backfill">@string.Format(text["SuggestionCallInMember"].Value, s.Name)</span>
+                                                                if (s.StandBy)
+                                                                {
+                                                                    <span class="label label-primary">@text["SuggestionStandBy"]</span>
+                                                                }
+                                                            }
+                                                            @if (s.Acting)
+                                                            {
+                                                                <span class="rotation-seat-acting" title="@s.ViaRole">@text["Acting"]@(string.IsNullOrEmpty(s.PayCode) ? null : " · " + s.PayCode)</span>
+                                                            }
+                                                            else if (!string.IsNullOrEmpty(s.ViaRole))
+                                                            {
+                                                                <small class="text-muted">@string.Format(text["ViaRole"].Value, s.ViaRole)</small>
+                                                            }
+                                                            @if (s.QualificationWarning)
+                                                            {
+                                                                <i class="fa fa-exclamation-triangle rotation-seat-warning" aria-hidden="true"></i> <small class="rotation-seat-warning">@text["QualificationWarning"]</small>
+                                                            }
+                                                        </li>
+                                                    }
+                                                </ul>
+                                            }
+                                        </div>
                                     }
                                 </td>
                                 <td class="rotation-num">@if (p.Shortfall > 0) { <span class="text-danger">@p.Shortfall</span> } else { <span>0</span> }</td>

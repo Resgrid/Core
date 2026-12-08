@@ -251,4 +251,19 @@
     <value>Nikt na liście tych zajęć nie ma tego statusu.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="CrewAudienceLabel" xml:space="preserve">
+    <value>Załogi zmian</value>
+  </data>
+  <data name="CrewAudiencePlaceholder" xml:space="preserve">
+    <value>Wybierz załogi...</value>
+  </data>
+  <data name="CrewAudienceOnDuty" xml:space="preserve">
+    <value>Załoga na służbie (dowolna)</value>
+  </data>
+  <data name="CrewAudienceHelp" xml:space="preserve">
+    <value>Załoga to jej członkowie w chwili wysłania wiadomości; załoga na służbie to osoby pełniące wtedy służbę. Dodawana do odbiorców wybranych powyżej.</value>
+  </data>
+  <data name="CrewAudienceNoMatch" xml:space="preserve">
+    <value>W wybranych załogach nie ma teraz nikogo.</value>
+  </data>
 </root>

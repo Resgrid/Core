@@ -1,0 +1,37 @@
+@using System.Globalization
+@using Resgrid.Web.Areas.User.Models.ShiftSharing
+@model DayRosterView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftSharing.ShiftSharing> text
+@*
+    The day roster as a standalone document for the PDF provider (shifts plan VS5): no layout, no scripts, inline styles only.
+*@
+@{
+    Layout = null;
+    var culture = CultureInfo.CurrentUICulture;
+}
+<!DOCTYPE html>
+<html lang="@culture.TwoLetterISOLanguageName" dir="@(culture.TextInfo.IsRightToLeft ? "rtl" : "ltr")">
+<head>
+    <meta charset="utf-8" />
+    <title>@text["DayRosterTitle"] - @Model.Date.ToString("D", culture)</title>
+    <style>
+        body { font-family: Arial, Helvetica, sans-serif; font-size: 11px; color: #111; margin: 0; }
+        h1 { font-size: 18px; margin: 0 0 2px; }
+        h3 { font-size: 14px; margin: 14px 0 6px; border-bottom: 1px solid #999; }
+        h4 { font-size: 12px; margin: 10px 0 4px; }
+        h4 small { font-weight: normal; color: #444; }
+        .meta { color: #444; margin: 0 0 8px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border: 1px solid #bbb; padding: 3px 5px; text-align: start; vertical-align: top; }
+        thead th { background: #eee; }
+        .roster-shift { page-break-inside: avoid; }
+        .roster-state-pending td, .roster-state-off td, .text-muted, .small { color: #555; }
+        .roster-open td { color: #a61b1b; }
+    </style>
+</head>
+<body>
+    <h1>@Model.Department?.Name · @text["DayRosterTitle"]</h1>
+    <p class="meta">@Model.Date.ToString("D", culture)@(string.IsNullOrWhiteSpace(Model.GroupName) ? string.Empty : " · " + Model.GroupName) · @string.Format(culture, text["PrintedOn"].Value, Model.Roster.GeneratedOnLocal.ToString("g", culture))</p>
+    @await Html.PartialAsync("_RosterBody", Model.Roster)
+</body>
+</html>

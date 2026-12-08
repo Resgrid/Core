@@ -118,10 +118,6 @@
     <value>Przy opcji "Tylko zmiany zaznaczone poniżej" strony Nowa zmiana i Edytuj zmianę również pokazują pole wyboru dla tej funkcji.</value>
     <comment>machine-translated</comment>
   </data>
-  <data name="StaticShiftsNote" xml:space="preserve">
-    <value>Zmiany statyczne (Workshifts) nie są jeszcze obsługiwane. Obsługiwane są tylko zmiany z zaplanowanymi dniami.</value>
-    <comment>machine-translated</comment>
-  </data>
   <data name="ChooseShifts" xml:space="preserve">
     <value>Zaznacz co najmniej jedną zmianę lub wybierz "Każda zmiana".</value>
     <comment>machine-translated</comment>
@@ -432,6 +428,14 @@
   </data>
   <data name="ChangedSinceLoaded" xml:space="preserve">
     <value>Automatyzacja dostępności została zmieniona przez kogoś innego po otwarciu tej strony, więc nic nie zostało zapisane. Odśwież stronę, aby zobaczyć bieżące ustawienia, a następnie wprowadź zmiany ponownie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncludeStaticShiftsLabel" xml:space="preserve">
+    <value>Uwzględnij załogi stałych zmian (jednostek)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncludeStaticShiftsHelp" xml:space="preserve">
+    <value>Członkowie załogi stałej zmiany (Workshift) otrzymują te same zmiany na początku i końcu co dni zmian. Obejmuje to wszystkie stałe zmiany; wybór zmian powyżej dotyczy tylko zaplanowanych zmian.</value>
     <comment>machine-translated</comment>
   </data>
 </root>

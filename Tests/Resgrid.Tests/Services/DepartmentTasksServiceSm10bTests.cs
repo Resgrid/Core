@@ -34,7 +34,7 @@ namespace Resgrid.Tests.Services
 		private sealed partial class Rows
 		{
 			public readonly List<DateTime> WorkshiftDays = new List<DateTime>();
-			public readonly List<(DateTime Day, string StartTime, string EndTime, int? Hours)> ShiftDayRows = new List<(DateTime, string, string, int?)>();
+			public readonly List<ShiftDay> ShiftDayRows = new List<ShiftDay>();
 
 			public Task<List<int>> DepartmentsWithActiveRecurrencesAsync(int afterDepartmentId, int take = 500) => Task.FromResult(Of<DepartmentTaskRecurrence>()
 				.Where(r => r.IsActive && r.DepartmentId > afterDepartmentId).Select(r => r.DepartmentId).Distinct().OrderBy(d => d).Take(take).ToList());
@@ -43,7 +43,7 @@ namespace Resgrid.Tests.Services
 			public Task<List<DateTime>> WorkshiftStartsAsync(int departmentId, string workshiftId, DateTime fromUtc, DateTime untilUtc) =>
 				Task.FromResult(WorkshiftDays.Where(d => d >= fromUtc && d < untilUtc).OrderBy(d => d).ToList());
 			public Task<bool> WorkshiftExistsAsync(int departmentId, string workshiftId) => Task.FromResult(workshiftId == "ws-1");
-			public Task<List<(DateTime Day, string StartTime, string EndTime, int? Hours)>> ShiftDaysAsync(int departmentId, int shiftId, DateTime fromDay, DateTime untilDay) =>
+			public Task<List<ShiftDay>> ShiftDaysAsync(int departmentId, int shiftId, DateTime fromDay, DateTime untilDay) =>
 				Task.FromResult(ShiftDayRows.Where(d => d.Day >= fromDay.Date && d.Day < untilDay.Date).ToList());
 			public Task<bool> ShiftExistsAsync(int departmentId, int shiftId) => Task.FromResult(shiftId == 12);
 			public Task<List<DepartmentTask>> TasksForReportAsync(int departmentId, DateTime fromUtc, DateTime untilUtc, int take)
@@ -253,12 +253,31 @@ namespace Resgrid.Tests.Services
 			input.ShiftId = 99;
 			(await Refused(() => Full().SaveRecurrenceAsync(As(Manager), null, input))).Code.Should().Be("InvalidSchedule");
 
-			_rows.ShiftDayRows.Add((new DateTime(2026, 11, 30), "07:00", "19:00", null));
-			_rows.ShiftDayRows.Add((new DateTime(2026, 12, 2), "07:00", "19:00", null));
+			var legacy = new Shift { ShiftId = 12, StartTime = "07:00", EndTime = "19:00" };
+			_rows.ShiftDayRows.Add(new ShiftDay { ShiftId = 12, Day = new DateTime(2026, 11, 30), Shift = legacy });
+			_rows.ShiftDayRows.Add(new ShiftDay { ShiftId = 12, Day = new DateTime(2026, 12, 2), Shift = legacy });
 			input.ShiftId = 12;
 			var saved = await Full().SaveRecurrenceAsync(As(Manager), null, input);
 			Occurrences(saved.Recurrence.Id).Select(t => t.OccurrenceKey).Should().Equal(
 				DepartmentTaskRules.OccurrenceKey(new DateTime(2026, 11, 30, 7, 0, 0, DateTimeKind.Utc)), DepartmentTaskRules.OccurrenceKey(new DateTime(2026, 12, 2, 7, 0, 0, DateTimeKind.Utc)));
+		}
+
+		[Test]
+		public async Task Per_shift_recurrences_follow_stored_day_instants_then_the_shift_time_model()
+		{
+			var input = Daily(Member);
+			input.Frequency = (int)ChecklistScheduleFrequency.PerShift;
+			input.ShiftId = 12;
+
+			// SM1: the start minute wins over the text (08:00, not 07:00), and a day that started before a time edit keeps its stored start.
+			var shift = new Shift { ShiftId = 12, StartTime = "07:00", EndTime = "19:00", StartMinuteOfDay = 8 * 60, DurationMinutes = 48 * 60 };
+			_rows.ShiftDayRows.Add(new ShiftDay { ShiftId = 12, Day = new DateTime(2026, 11, 30), Shift = shift,
+				StartsOnUtc = new DateTime(2026, 11, 30, 6, 30, 0), EndsOnUtc = new DateTime(2026, 12, 2, 6, 30, 0) });
+			_rows.ShiftDayRows.Add(new ShiftDay { ShiftId = 12, Day = new DateTime(2026, 12, 2), Shift = shift });
+
+			var saved = await Full().SaveRecurrenceAsync(As(Manager), null, input);
+			Occurrences(saved.Recurrence.Id).Select(t => t.OccurrenceKey).Should().Equal(
+				DepartmentTaskRules.OccurrenceKey(new DateTime(2026, 11, 30, 6, 30, 0, DateTimeKind.Utc)), DepartmentTaskRules.OccurrenceKey(new DateTime(2026, 12, 2, 8, 0, 0, DateTimeKind.Utc)));
 		}
 
 		// ---------------------------------------------------------------- files and the completion policy

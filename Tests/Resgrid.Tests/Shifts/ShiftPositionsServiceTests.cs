@@ -8,6 +8,7 @@ using Moq;
 using Npgsql;
 using NUnit.Framework;
 using Resgrid.Model;
+using Resgrid.Model.Events;
 using Resgrid.Model.Providers;
 using Resgrid.Model.Repositories;
 using Resgrid.Model.Roster;
@@ -38,6 +39,14 @@ namespace Resgrid.Tests.Shifts
 		private Mock<IShiftRotationService> _rotations;
 		private Mock<IRosterService> _roster;
 		private Mock<IPersonnelRolesService> _roles;
+		private Mock<IShiftSeatOverridesRepository> _overrides;
+		private Mock<IShiftsService> _shifts;
+		private Mock<ICertificationService> _certifications;
+		private Mock<IDepartmentsService> _departments;
+		private Mock<IDepartmentGroupsService> _groups;
+		private Mock<IMemberLeaveService> _leave;
+		private Mock<IMemberAvailabilityService> _availability;
+		private Mock<IEventAggregator> _events;
 		private ShiftPositionsService _service;
 		private DateTime _startsOnUtc;
 
@@ -50,6 +59,15 @@ namespace Resgrid.Tests.Shifts
 			_rotations = new Mock<IShiftRotationService>();
 			_roster = new Mock<IRosterService>();
 			_roles = new Mock<IPersonnelRolesService>();
+			_overrides = new Mock<IShiftSeatOverridesRepository>();
+			_shifts = new Mock<IShiftsService>();
+			_certifications = new Mock<ICertificationService>();
+			_departments = new Mock<IDepartmentsService>();
+			_groups = new Mock<IDepartmentGroupsService>();
+			_leave = new Mock<IMemberLeaveService>();
+			_availability = new Mock<IMemberAvailabilityService>();
+			_events = new Mock<IEventAggregator>();
+			_overrides.Setup(o => o.GetForDayAsync(Dept, It.IsAny<int>())).ReturnsAsync(new List<ShiftSeatOverride>());
 
 			_rotations.Setup(r => r.IsEnabledAsync(Dept)).ReturnsAsync(true);
 			_rotations.Setup(r => r.GetAccessAsync(Dept, Admin)).ReturnsAsync(new RotationAccess { Enabled = true, IsMember = true, IsDepartmentAdmin = true });
@@ -86,9 +104,9 @@ namespace Resgrid.Tests.Shifts
 			});
 			_coverages.Setup(c => c.GetForDepartmentAsync(Dept)).ReturnsAsync(new List<PersonnelRoleCoverage>());
 
-			_service = new ShiftPositionsService(_positions.Object, _coverages.Object, _rotations.Object, new Mock<IShiftsService>().Object, _roles.Object,
-				new Mock<IUnitsService>().Object, new Lazy<IRosterService>(() => _roster.Object), new Lazy<ICertificationService>(() => new Mock<ICertificationService>().Object),
-				new Mock<IEventAggregator>().Object);
+			_service = new ShiftPositionsService(_positions.Object, _coverages.Object, _overrides.Object, _rotations.Object, _shifts.Object, _roles.Object,
+				new Mock<IUnitsService>().Object, new Lazy<IRosterService>(() => _roster.Object), new Lazy<ICertificationService>(() => _certifications.Object),
+				_events.Object, _departments.Object, _groups.Object, _leave.Object, new Lazy<IMemberAvailabilityService>(() => _availability.Object));
 		}
 
 		private RosterSegment Segment(string userId, DateTime from, DateTime to, RosterSegmentSources source = RosterSegmentSources.Standing) => new RosterSegment
@@ -214,6 +232,139 @@ namespace Resgrid.Tests.Shifts
 				.ThrowsAsync(new TimeoutException());
 			Func<Task> other = () => _service.SaveCoverageAsync(new PersonnelRoleCoverage { DepartmentId = Dept, RoleId = Captain, CoversRoleId = Firefighter }, Admin);
 			await other.Should().ThrowAsync<TimeoutException>("only the unique index violation is a refusal");
+		}
+
+		// ---------------------------------------------------------------- SM3 leftovers: seat overrides and suggestions
+
+		/// <summary>The firefighter seat in Block mode, the day's shift wired, and ff1's qualification lapsed.</summary>
+		private void BlockedSeat()
+		{
+			_positions.Setup(p => p.GetForShiftAsync(Dept, ShiftId)).ReturnsAsync(new List<ShiftPosition>
+			{
+				new ShiftPosition
+				{
+					ShiftPositionId = 31, DepartmentId = Dept, ShiftId = ShiftId, Name = "Firefighter", RequiredRoleId = Firefighter, MinimumCount = 2,
+					IsRequired = true, QualificationMode = (int)SeatQualificationModes.Block
+				}
+			});
+			_shifts.Setup(s => s.GetShiftDayByIdAsync(ShiftDayId)).ReturnsAsync(new ShiftDay { ShiftDayId = ShiftDayId, ShiftId = ShiftId, Day = _startsOnUtc.Date });
+			_shifts.Setup(s => s.GetShiftByIdAsync(ShiftId)).ReturnsAsync(new Shift { ShiftId = ShiftId, DepartmentId = Dept, Name = "A Shift" });
+			_certifications.Setup(c => c.EvaluateUserForRoleAsync(Dept, Firefighter, It.IsAny<string>(), It.IsAny<DateTime?>()))
+				.ReturnsAsync((int d, int role, string user, DateTime? on) => new RoleCertificationEvaluation
+				{
+					PersonnelRoleId = role, UserId = user, Qualified = !string.Equals(user, "ff1", StringComparison.OrdinalIgnoreCase)
+				});
+		}
+
+		[Test]
+		public async Task A_supervisor_seats_a_blocked_member_anyway_audited_with_ip_and_user_agent_and_the_day_shows_the_override()
+		{
+			BlockedSeat();
+			(await _service.EvaluateDayAsync(Dept, ShiftDayId)).Positions.Single().BlockedUserIds.Should().Equal("ff1");
+			_overrides.Setup(o => o.InsertAsync(It.IsAny<ShiftSeatOverride>(), It.IsAny<CancellationToken>(), It.IsAny<bool>()))
+				.ReturnsAsync((ShiftSeatOverride o, CancellationToken c, bool f) => { o.ShiftSeatOverrideId = 77; return o; });
+
+			var outcome = await _service.OverrideSeatAsync(Dept, ShiftDayId, 31, "FF1", Admin, "203.0.113.9", "UnitTest/1.0");
+
+			outcome.Succeeded.Should().BeTrue(outcome.Error.ToString());
+			outcome.Value.ShiftSeatOverrideId.Should().Be(77);
+			outcome.Value.UserId.Should().Be("ff1", "the roster's spelling is stored");
+			_events.Verify(e => e.SendMessage(It.Is<AuditEvent>(a => a.Type == AuditLogTypes.SeatQualificationOverridden && a.DepartmentId == Dept && a.UserId == Admin &&
+				a.TargetUserId == "ff1" && a.IpAddress == "203.0.113.9" && a.UserAgent == "UnitTest/1.0" && a.Before == null && a.After.Contains("77"))), Times.Once);
+
+			_overrides.Setup(o => o.GetForDayAsync(Dept, ShiftDayId)).ReturnsAsync(new List<ShiftSeatOverride> { outcome.Value });
+			var fill = (await _service.EvaluateDayAsync(Dept, ShiftDayId)).Positions.Single();
+			fill.BlockedUserIds.Should().BeEmpty();
+			var seat = fill.Seats.Single(x => x.UserId == "ff1");
+			seat.Overridden.Should().BeTrue();
+			seat.ShiftSeatOverrideId.Should().Be(77);
+			fill.Shortfall.Should().Be(0);
+
+			// Asking again returns the same override, unaudited.
+			_events.Invocations.Clear();
+			(await _service.OverrideSeatAsync(Dept, ShiftDayId, 31, "ff1", Admin)).Value.ShiftSeatOverrideId.Should().Be(77);
+			_events.Verify(e => e.SendMessage(It.IsAny<AuditEvent>()), Times.Never);
+		}
+
+		[Test]
+		public async Task An_override_is_refused_for_a_member_the_seat_does_not_keep_out_and_for_a_member_who_cannot_manage_the_shift()
+		{
+			BlockedSeat();
+			(await _service.OverrideSeatAsync(Dept, ShiftDayId, 31, "ff2", Admin)).Error.Should().Be(RotationErrors.NotBlocked, "ff2 is qualified");
+			(await _service.OverrideSeatAsync(Dept, ShiftDayId, 31, "stranger", Admin)).Error.Should().Be(RotationErrors.NotFound, "not on the day's roster");
+			(await _service.OverrideSeatAsync(Dept, ShiftDayId, 99, "ff1", Admin)).Error.Should().Be(RotationErrors.NotFound, "not a position of the shift");
+
+			_roster.Setup(r => r.GetPolicyAsync(Dept, It.IsAny<bool>())).ReturnsAsync(new ShiftRosterPolicy { QualificationMode = (int)RosterQualificationModes.Off });
+			(await _service.OverrideSeatAsync(Dept, ShiftDayId, 31, "ff1", Admin)).Error.Should().Be(RotationErrors.NotBlocked, "qualification checks are off");
+
+			_rotations.Setup(r => r.GetAccessAsync(Dept, "member")).ReturnsAsync(new RotationAccess { Enabled = true, IsMember = true });
+			(await _service.OverrideSeatAsync(Dept, ShiftDayId, 31, "ff1", "member")).Error.Should().Be(RotationErrors.NotAllowed);
+
+			_overrides.Verify(o => o.InsertAsync(It.IsAny<ShiftSeatOverride>(), It.IsAny<CancellationToken>(), It.IsAny<bool>()), Times.Never);
+			_events.Verify(e => e.SendMessage(It.IsAny<AuditEvent>()), Times.Never);
+		}
+
+		[Test]
+		public async Task Removing_an_override_deletes_it_audited_and_needs_the_right_to_manage_the_shift()
+		{
+			BlockedSeat();
+			var row = new ShiftSeatOverride { ShiftSeatOverrideId = 77, DepartmentId = Dept, ShiftDayId = ShiftDayId, ShiftPositionId = 31, UserId = "ff1" };
+			_overrides.Setup(o => o.GetByIdForDepartmentAsync(Dept, 77)).ReturnsAsync(row);
+			_rotations.Setup(r => r.GetAccessAsync(Dept, "member")).ReturnsAsync(new RotationAccess { Enabled = true, IsMember = true });
+
+			(await _service.RemoveSeatOverrideAsync(Dept, 77, "member")).Error.Should().Be(RotationErrors.NotAllowed);
+			(await _service.RemoveSeatOverrideAsync(Dept, 78, Admin)).Error.Should().Be(RotationErrors.NotFound);
+			_overrides.Verify(o => o.DeleteAsync(It.IsAny<ShiftSeatOverride>(), It.IsAny<CancellationToken>()), Times.Never);
+
+			(await _service.RemoveSeatOverrideAsync(Dept, 77, Admin, "203.0.113.9", "UnitTest/1.0")).Succeeded.Should().BeTrue();
+			_overrides.Verify(o => o.DeleteAsync(row, It.IsAny<CancellationToken>()), Times.Once);
+			_events.Verify(e => e.SendMessage(It.Is<AuditEvent>(a => a.Type == AuditLogTypes.SeatQualificationOverridden && a.After == null && a.Before.Contains("77") &&
+				a.TargetUserId == "ff1" && a.IpAddress == "203.0.113.9")), Times.Once);
+		}
+
+		[Test]
+		public async Task Suggestions_call_in_only_off_duty_members_who_are_free_stand_by_first_and_only_when_asked()
+		{
+			_positions.Setup(p => p.GetForShiftAsync(Dept, ShiftId)).ReturnsAsync(new List<ShiftPosition>
+			{
+				new ShiftPosition { ShiftPositionId = 31, DepartmentId = Dept, ShiftId = ShiftId, Name = "Firefighter", RequiredRoleId = Firefighter, MinimumCount = 3, IsRequired = true }
+			});
+			var everyone = new[] { "ff1", "ff2", "free", "leave", "elsewhere", "unavailable", "standby", "nocert" };
+			_roles.Setup(r => r.GetAllRolesForUsersInDepartmentAsync(Dept)).ReturnsAsync(everyone.Where(u => u != "nocert")
+				.ToDictionary(u => u, u => new List<PersonnelRole> { new PersonnelRole { PersonnelRoleId = Firefighter } }));
+			_departments.Setup(d => d.GetActiveMemberUserIdsAsync(Dept)).ReturnsAsync(new HashSet<string>(everyone));
+			_groups.Setup(g => g.GetGroupIdsForAllUsersInDepartmentAsync(Dept)).ReturnsAsync(new Dictionary<string, int>());
+			_leave.Setup(l => l.GetOffDutyOverlappingAsync(Dept, It.IsAny<DateTime>(), It.IsAny<DateTime>()))
+				.ReturnsAsync(new List<MemberLeavePeriod> { new MemberLeavePeriod { DepartmentId = Dept, UserId = "leave" } });
+			_roster.Setup(r => r.ResolveAsync(Dept, _startsOnUtc, _startsOnUtc.AddDays(1), It.IsAny<RosterResolveOptions>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync(new RosterWindow
+				{
+					DepartmentId = Dept,
+					Segments = new List<RosterSegment>
+					{
+						new RosterSegment { DepartmentId = Dept, UserId = "elsewhere", ShiftId = ShiftId + 1, StartsOnUtc = _startsOnUtc.AddHours(2), EndsOnUtc = _startsOnUtc.AddHours(12) }
+					}
+				});
+			_availability.Setup(a => a.IsEnabledAsync(Dept)).ReturnsAsync(true);
+			_availability.Setup(a => a.GetWindowsAsync(Dept, It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<string>())).ReturnsAsync(new List<AvailabilityWindow>
+			{
+				new AvailabilityWindow { UserId = "unavailable", Kind = (int)MemberAvailabilityKinds.Unavailable, StartsOnUtc = _startsOnUtc.AddHours(-1), EndsOnUtc = _startsOnUtc.AddHours(3) }
+			});
+			_availability.Setup(a => a.GetAvailableForAsync(Dept, It.IsAny<DateTime>(), It.IsAny<DateTime>()))
+				.ReturnsAsync(new List<AvailabilityWindow> { new AvailabilityWindow { UserId = "standby", Kind = (int)MemberAvailabilityKinds.Available } });
+
+			var plain = await _service.EvaluateDayAsync(Dept, ShiftDayId);
+			plain.HasSuggestions.Should().BeFalse();
+			plain.Positions.Single().Suggestions.Should().BeEmpty();
+			_departments.Verify(d => d.GetActiveMemberUserIdsAsync(It.IsAny<int>()), Times.Never, "suggestions are worked out only on request");
+
+			var day = await _service.EvaluateDayAsync(Dept, ShiftDayId, null, includeSuggestions: true);
+
+			day.HasSuggestions.Should().BeTrue();
+			var suggestions = day.Positions.Single().Suggestions;
+			suggestions.Should().OnlyContain(x => x.Kind == SeatSuggestionKinds.Backfill);
+			suggestions.Select(x => x.UserId).Should().Equal("standby", "free");
+			suggestions[0].StandBy.Should().BeTrue();
 		}
 	}
 }

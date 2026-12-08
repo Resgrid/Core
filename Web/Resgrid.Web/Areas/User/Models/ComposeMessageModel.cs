@@ -26,5 +26,8 @@ namespace Resgrid.Web.Areas.User.Models
 
 		/// <summary>Recent and upcoming class sessions for the event-roster audience picker.</summary>
 		public System.Collections.Generic.List<EventRosterAudienceSession> RosterSessions { get; set; } = new System.Collections.Generic.List<EventRosterAudienceSession>();
+
+		/// <summary>Shifts SM3: crew labels for the crew picker (a crew's members, or the on-duty crew); empty while Shifts.Rotations is off.</summary>
+		public System.Collections.Generic.List<string> Crews { get; set; } = new System.Collections.Generic.List<string>();
 	}
 }

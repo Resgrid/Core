@@ -34,12 +34,15 @@ namespace Resgrid.Web.Services.Controllers.v4
 		private readonly IProtectedWorkflowService _protectedWorkflows;
 		private readonly IRecordsExportService _recordsExportService;
 
+		private readonly IPayrollExportWorkflowAttachments _payrollExports;
+
 		public WorkflowsController(IWorkflowService workflowService, IDepartmentsService departmentsService,
 			IPermissionsService permissionsService, IDepartmentGroupsService departmentGroupsService,
 			IPersonnelRolesService personnelRolesService, ISubscriptionsService subscriptionsService,
 			IWorkflowTemplateContextBuilder contextBuilder, IProtectedWorkflowService protectedWorkflows,
-			IRecordsExportService recordsExportService)
+			IRecordsExportService recordsExportService, IPayrollExportWorkflowAttachments payrollExports = null)
 		{
+			_payrollExports          = payrollExports;
 			_recordsExportService    = recordsExportService;
 			_protectedWorkflows      = protectedWorkflows;
 			_workflowService         = workflowService;
@@ -225,6 +228,10 @@ namespace Resgrid.Web.Services.Controllers.v4
 			if (exportError != null)
 				return ExportAttachmentRefusal(exportError);
 
+			// The payroll export file a PayrollExported step sends leaves Resgrid on every export with no acting user: Export payroll.
+			if (await Resgrid.Services.WorkflowPayrollAttachmentRule.CheckStepAsync(_payrollExports, DepartmentId, step.ActionConfig, UserId) != null)
+				return StatusCode(StatusCodes.Status403Forbidden, new { error = PayrollAttachmentMessage });
+
 			// Protected Workflows: protected.* is never allowed in a condition, URL or header, and only renders in an
 			// output template of a workflow with a protected release.
 			var protectedTemplateError = await _protectedWorkflows.ValidateStepTemplatesAsync(step, ct);
@@ -302,6 +309,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 					ClaimsAuthorizationHelper.CanViewRestrictedRecords(), ct);
 				if (exportError != null)
 					return StatusCode(StatusCodes.Status403Forbidden, new { error = CredentialDeliversExportMessage });
+				if (await Resgrid.Services.WorkflowPayrollAttachmentRule.CheckCredentialAsync(_workflowService, _payrollExports, DepartmentId, cred.WorkflowCredentialId, UserId, ct) != null)
+					return StatusCode(StatusCodes.Status403Forbidden, new { error = CredentialDeliversPayrollMessage });
 
 				cred.UpdatedByUserId = UserId;
 			}
@@ -542,6 +551,9 @@ namespace Resgrid.Web.Services.Controllers.v4
 			bool isGroupAdmin = group != null && group.IsUserGroupAdmin(UserId);
 			return _permissionsService.IsUserAllowed(permission, department.IsUserAnAdmin(UserId), isGroupAdmin, roles);
 		}
+
+		private const string PayrollAttachmentMessage = "Sending the payroll export file from a workflow step requires the Export payroll permission.";
+		private const string CredentialDeliversPayrollMessage = "A workflow step sends the payroll export file through this credential, so changing it requires the Export payroll permission.";
 
 		private const string CredentialDeliversExportMessage = "A workflow step sends a Records report export through this credential, so changing it requires the Print and Export Records and Manage Record Reports permissions (and View Restricted Sections when the export includes restricted sections).";
 

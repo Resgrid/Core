@@ -291,4 +291,19 @@
   <data name="RosterAudienceNoMatch" xml:space="preserve">
     <value>Nobody on that class roster has that status.</value>
   </data>
+  <data name="CrewAudienceLabel" xml:space="preserve">
+    <value>Shift crews</value>
+  </data>
+  <data name="CrewAudiencePlaceholder" xml:space="preserve">
+    <value>Select crews...</value>
+  </data>
+  <data name="CrewAudienceOnDuty" xml:space="preserve">
+    <value>On-duty crew (any)</value>
+  </data>
+  <data name="CrewAudienceHelp" xml:space="preserve">
+    <value>A crew is its members when the message is sent; the on-duty crew is whoever is on duty then. Added to the recipients chosen above.</value>
+  </data>
+  <data name="CrewAudienceNoMatch" xml:space="preserve">
+    <value>Nobody is on the chosen crews right now.</value>
+  </data>
 </root>

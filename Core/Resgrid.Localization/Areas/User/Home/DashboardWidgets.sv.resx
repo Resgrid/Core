@@ -699,6 +699,54 @@
   <data name="W.shifts.coverage.StaticShift" xml:space="preserve">
     <value>Fast skift</value>
   </data>
+  <data name="W.shifts.seats.Title" xml:space="preserve">
+    <value>Lediga platser</value>
+  </data>
+  <data name="W.shifts.seats.Description" xml:space="preserve">
+    <value>Obligatoriska befattningar och minimibemanningar som fortfarande är obemannade på de kommande dagarnas skift, från täckningsprognosen.</value>
+  </data>
+  <data name="W.shifts.seats.Setting.days" xml:space="preserve">
+    <value>Antal dagar framåt</value>
+  </data>
+  <data name="W.shifts.seats.Setting.maxItems" xml:space="preserve">
+    <value>Högsta antal poster i listan</value>
+  </data>
+  <data name="W.shifts.seats.Empty" xml:space="preserve">
+    <value>Inga lediga platser under perioden.</value>
+  </data>
+  <data name="W.shifts.seats.NotScheduler" xml:space="preserve">
+    <value>Lediga platser är till för arbetsledare.</value>
+  </data>
+  <data name="W.shifts.seats.Disabled" xml:space="preserve">
+    <value>Täckningsvarningar för platser är avstängda för den här avdelningen.</value>
+  </data>
+  <data name="W.shifts.seats.OpenSeats" xml:space="preserve">
+    <value>Lediga platser</value>
+  </data>
+  <data name="W.shifts.seats.ShiftsAffected" xml:space="preserve">
+    <value>Berörda skift: {0}</value>
+  </data>
+  <data name="W.shifts.seats.Short" xml:space="preserve">
+    <value>{0} saknas</value>
+  </data>
+  <data name="W.shifts.seats.Position" xml:space="preserve">
+    <value>Befattning</value>
+  </data>
+  <data name="W.shifts.seats.Complement" xml:space="preserve">
+    <value>Minimibemanning</value>
+  </data>
+  <data name="W.shifts.seats.Today" xml:space="preserve">
+    <value>Idag</value>
+  </data>
+  <data name="W.shifts.seats.Tomorrow" xml:space="preserve">
+    <value>Imorgon</value>
+  </data>
+  <data name="W.shifts.seats.ViewAll" xml:space="preserve">
+    <value>Visa alla täckningsvarningar</value>
+  </data>
+  <data name="W.shifts.seats.ViewAllMore" xml:space="preserve">
+    <value>Visa alla ({0} till)</value>
+  </data>
   <data name="W.trainings.mine.Title" xml:space="preserve">
     <value>Mina utbildningar</value>
   </data>

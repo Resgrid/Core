@@ -26,7 +26,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 	[Route("api/v{VersionId:apiVersion}/[controller]")]
 	[ApiVersion("4.0")]
 	[ApiExplorerSettings(GroupName = "v4")]
-	public class ShiftsController : V4AuthenticatedApiControllerbase
+	public partial class ShiftsController : V4AuthenticatedApiControllerbase
 	{
 		#region Members and Constructors
 		private const int MaxRangeDays = 62;
@@ -43,6 +43,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 		private readonly ICertificationService _certificationService;
 		private readonly IRosterService _rosterService;
 		private readonly ILaborRulesService _laborRulesService;
+		private readonly Resgrid.Model.Providers.IEventAggregator _eventAggregator;
+		private readonly IShiftPositionsService _shiftPositionsService;
 
 		public ShiftsController(
 			IShiftsService shiftsService,
@@ -56,9 +58,13 @@ namespace Resgrid.Web.Services.Controllers.v4
 			IUnitsService unitsService,
 			ICertificationService certificationService,
 			IRosterService rosterService,
-			ILaborRulesService laborRulesService
+			ILaborRulesService laborRulesService,
+			Resgrid.Model.Providers.IEventAggregator eventAggregator,
+			IShiftPositionsService shiftPositionsService
 		)
 		{
+			_eventAggregator = eventAggregator;
+			_shiftPositionsService = shiftPositionsService;
 			_laborRulesService = laborRulesService;
 			_shiftsService = shiftsService;
 			_departmentsService = departmentsService;
@@ -1229,9 +1235,11 @@ namespace Resgrid.Web.Services.Controllers.v4
 			shift.EndTime = shiftData.EndTime;
 			shift.RequireApproval = shiftData.RequireApproval == true;
 			shift.CanManage = lookups.Scope.CanSuperviseShift(shiftData);
-			shift.PersonnelCount = shiftData.Personnel?.Count ?? 0;
+			// SM2 VS9: standing rows are effective-dated; count and match the rows in effect today (department-local).
+			var standingToday = Resgrid.Model.Roster.StandingRoster.On(shiftData.Personnel, lookups.LocalNow.Date);
+			shift.PersonnelCount = standingToday.Count;
 			shift.GroupCount = shiftData.Groups?.Count ?? 0;
-			shift.InShift = shiftData.Personnel != null && shiftData.Personnel.Any(x => SameUser(x.UserId, lookups.UserId));
+			shift.InShift = standingToday.Any(x => SameUser(x.UserId, lookups.UserId));
 
 			shift.Groups = (shiftData.Groups ?? new List<ShiftGroup>()).Where(x => x != null).Select(x => new ShiftGroupResultData
 			{
@@ -1298,8 +1306,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 				myStatus = 1;
 			else if (myEntry != null)
 				myStatus = 2;
-			else if (schedule.Signups.Any(x => SameUser(x.UserId, lookups.UserId) && x.Denied))
-				myStatus = 3;
+			else if (schedule.Signups.Any(x => SameUser(x.UserId, lookups.UserId) && x.Denied && x.Kind != (int)ShiftSignupKinds.Waitlist))
+				myStatus = 3; // A waitlist row (SM2, Kind 3) is stored denied but is not a refusal or removal.
 
 			var isOver = lookups.LocalNow >= day.End;
 
@@ -1844,6 +1852,9 @@ namespace Resgrid.Web.Services.Controllers.v4
 				case ShiftActionErrors.TradeLeadTime: return "trade_lead_time";
 				case ShiftActionErrors.TradeLimitReached: return "trade_limit_reached";
 				case ShiftActionErrors.TradeHoursOwedLimit: return "trade_hours_owed_limit";
+				case ShiftActionErrors.AlreadyWaitlisted: return "already_waitlisted";
+				case ShiftActionErrors.SeatAvailable: return "seat_available";
+				case ShiftActionErrors.NotOnWaitlist: return "not_on_waitlist";
 				default: return "invalid_request";
 			}
 		}

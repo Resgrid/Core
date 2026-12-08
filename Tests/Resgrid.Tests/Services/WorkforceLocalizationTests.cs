@@ -60,7 +60,7 @@ namespace Resgrid.Tests.Services
 			foreach (var s in Enum.GetNames<PayComponentBases>()) keys.Add("PayComponentBasis" + s);
 			foreach (var s in Enum.GetNames<CostComponentCategories>()) keys.Add("CostCategory" + s);
 			foreach (var s in Enum.GetNames<CostComponentBases>()) keys.Add("CostComponentBasis" + s);
-			foreach (var s in Enum.GetNames<WorkHoursTypes>()) keys.Add("HoursType" + s);
+			foreach (var s in Enum.GetNames<Resgrid.Model.Workforce.PayCodes>()) keys.Add("HoursType" + s);
 			foreach (var s in Enum.GetNames<EarningsSources>()) keys.Add("EarningsSource" + s);
 			foreach (var s in Enum.GetNames<ExemptProxyMethods>()) keys.Add("ExemptProxy" + s);
 			foreach (var s in Enum.GetNames<PayDataReportTypes>()) keys.Add("ReportType" + s);

@@ -679,7 +679,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="WindowHelp" xml:space="preserve">
-    <value>اتركه فارغًا لليوم كاملًا. تمتد الأوقات عبر منتصف الليل (من 19:00 إلى 07:00).</value>
+    <value>اتركه فارغًا لليوم كله. تُحسب الساعات من بداية الوردية (00:00 هي البداية)، فيكون 12:00 إلى 00:00 النصف الثاني من وردية 24 ساعة.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="SavePosition" xml:space="preserve">
@@ -806,6 +806,110 @@
     <value>مُبعد (غير مؤهل): {0}</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="ReliefTimeOffLabel" xml:space="preserve">
+    <value>منح كإجازة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefTimeOffNone" xml:space="preserve">
+    <value>لا (إجازة راحة عادية)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefTimeOffHelp" xml:space="preserve">
+    <value>مع تحديد نوع، يصبح كل يوم راحة طلب إجازة معتمدًا من ذلك النوع، فيُحتسب في قائمة الغائبين وبطاقات الوقت وتقارير الإجازات. لا يتغير إلا من هنا: تغيير النوع يعيد منح أيام الراحة المستقبلية للقاعدة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefTimeOffType" xml:space="preserve">
+    <value>إجازة: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefDayAsTimeOff" xml:space="preserve">
+    <value>إجازة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeatOverridden" xml:space="preserve">
+    <value>تم إجلاس العضو لهذا اليوم رغم حظر المؤهل.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeatOverrideRemoved" xml:space="preserve">
+    <value>تمت إزالة التجاوز. ينطبق حظر المؤهل للمقعد مرة أخرى.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OverriddenBadge" xml:space="preserve">
+    <value>متجاوز</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemoveOverride" xml:space="preserve">
+    <value>إزالة التجاوز</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeatAnyway" xml:space="preserve">
+    <value>إجلاس على أي حال</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeatAnywayFor" xml:space="preserve">
+    <value>إجلاس {0} على أي حال</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ConfirmSeatAnyway" xml:space="preserve">
+    <value>إجلاس هذا العضو لهذا اليوم رغم أن مؤهله غير ساري؟ يُسجَّل التجاوز في سجل التدقيق.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionsHeader" xml:space="preserve">
+    <value>اقتراحات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionsHelp" xml:space="preserve">
+    <value>من يمكنه شغل هذا المقعد. لا يُعيَّن أحد حتى تغيّر الجدول.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionMoveUp" xml:space="preserve">
+    <value>نقل {0} من {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionBackfill" xml:space="preserve">
+    <value>ثم يشغل {0} ذلك المقعد</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionOnDuty" xml:space="preserve">
+    <value>في الخدمة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionCallIn" xml:space="preserve">
+    <value>استدعاء</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionNoBackfill" xml:space="preserve">
+    <value>لا أحد لشغل المقعد المتروك</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionOptionalSeat" xml:space="preserve">
+    <value>مقعد اختياري</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionCallInMember" xml:space="preserve">
+    <value>استدعاء {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SuggestionStandBy" xml:space="preserve">
+    <value>احتياط</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoSuggestions" xml:space="preserve">
+    <value>لا يمكن لأحد في الخدمة أو خارجها شغل هذا المقعد.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StartHandover" xml:space="preserve">
+    <value>بدء التسليم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetUpHandover" xml:space="preserve">
+    <value>إعداد التسليم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetUpHandoverHelp" xml:space="preserve">
+    <value>ثبّت قالب سجل تسليم الوردية لبدء التسليم من يوم الوردية.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="ShiftRotationButton" xml:space="preserve">
     <value>التناوب</value>
     <comment>machine-translated</comment>
@@ -880,6 +984,14 @@
   </data>
   <data name="Error.AlreadyCancelled" xml:space="preserve">
     <value>يوم التعويض هذا ملغى بالفعل أو بدأ.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotBlocked" xml:space="preserve">
+    <value>هذا العضو غير ممنوع من هذا المقعد، فلا يوجد ما يمكن تجاوزه.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidTimeOffType" xml:space="preserve">
+    <value>اختر أحد أنواع الإجازات النشطة في القسم.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Error.InvalidWindow" xml:space="preserve">

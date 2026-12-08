@@ -1,0 +1,2833 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Schedule.Loading" xml:space="preserve">
+    <value>Dienstplan wird geladen…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.LoadError" xml:space="preserve">
+    <value>Der Dienstplan konnte nicht geladen werden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Retry" xml:space="preserve">
+    <value>Erneut versuchen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.ZoneNote" xml:space="preserve">
+    <value>Zeiten in der Zeitzone der Organisation ({0}, {1}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.FillFilled" xml:space="preserve">
+    <value>Besetzt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.FillShort" xml:space="preserve">
+    <value>{0} fehlen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.FillOpen" xml:space="preserve">
+    <value>{0} offen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.FillNone" xml:space="preserve">
+    <value>Keine Mindestbesetzung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Mine" xml:space="preserve">
+    <value>Sie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.State1" xml:space="preserve">
+    <value>Im Dienst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.State2" xml:space="preserve">
+    <value>Wartet auf Genehmigung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.State3" xml:space="preserve">
+    <value>Abgelehnt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.State4" xml:space="preserve">
+    <value>Auf der Warteliste</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.State5" xml:space="preserve">
+    <value>Frei</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.KindStatic" xml:space="preserve">
+    <value>Feste Schicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.AllDay" xml:space="preserve">
+    <value>Ganztägig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Needed" xml:space="preserve">
+    <value>{0} benötigt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Waitlisted" xml:space="preserve">
+    <value>{0} wartend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Close" xml:space="preserve">
+    <value>Schließen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Cancel" xml:space="preserve">
+    <value>Abbrechen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Open" xml:space="preserve">
+    <value>Öffnen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Updated" xml:space="preserve">
+    <value>Der Dienstplan hat sich geändert und wurde aktualisiert.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Today" xml:space="preserve">
+    <value>Heute</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.PartError" xml:space="preserve">
+    <value>Einiges konnte nicht geladen werden: {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.ErrorGeneric" xml:space="preserve">
+    <value>Das hat nicht funktioniert ({0}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.not_found" xml:space="preserve">
+    <value>Diesen Schichttag gibt es nicht mehr.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.not_allowed" xml:space="preserve">
+    <value>Das dürfen Sie nicht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.already_signed_up" xml:space="preserve">
+    <value>Sie sind für diesen Tag bereits angemeldet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.already_on_roster" xml:space="preserve">
+    <value>Sie sind an diesem Tag bereits eingeteilt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.invalid_group" xml:space="preserve">
+    <value>Wählen Sie eine Gruppe für diesen Tag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.day_in_past" xml:space="preserve">
+    <value>Dieser Tag hat bereits begonnen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.not_on_shift" xml:space="preserve">
+    <value>Sie sind an diesem Tag nicht eingeteilt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.not_pending" xml:space="preserve">
+    <value>Hier steht keine Entscheidung mehr aus.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.not_eligible" xml:space="preserve">
+    <value>Sie erfüllen die Anforderungen dieses Tages nicht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.group_full" xml:space="preserve">
+    <value>Diese Gruppe ist voll.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.role_required" xml:space="preserve">
+    <value>Dieser Tag erfordert eine Funktion, die Sie nicht haben.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.invalid_request" xml:space="preserve">
+    <value>Machen Sie zuerst den Tausch an diesem Tag rückgängig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.labor_rule_blocked" xml:space="preserve">
+    <value>Eine Arbeitszeitregel verhindert das.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.requires_reason" xml:space="preserve">
+    <value>Eine Arbeitszeitregel verlangt eine Begründung.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.already_waitlisted" xml:space="preserve">
+    <value>Sie stehen bereits auf der Warteliste.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.seat_available" xml:space="preserve">
+    <value>Ein Platz ist frei: melden Sie sich direkt an.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.not_on_waitlist" xml:space="preserve">
+    <value>Sie stehen nicht auf dieser Warteliste.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.Error.network" xml:space="preserve">
+    <value>Der Server war nicht erreichbar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.DoneSignup" xml:space="preserve">
+    <value>Sie sind angemeldet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.DoneSignupPending" xml:space="preserve">
+    <value>Ihre Anmeldung wartet auf Genehmigung.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.DoneWithdraw" xml:space="preserve">
+    <value>Sie haben sich von diesem Tag abgemeldet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.DoneWaitlistJoin" xml:space="preserve">
+    <value>Sie stehen auf der Warteliste.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.DoneWaitlistLeave" xml:space="preserve">
+    <value>Sie haben die Warteliste verlassen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.LaborTitle" xml:space="preserve">
+    <value>Prüfung der Arbeitszeitregeln</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.LaborIntro" xml:space="preserve">
+    <value>Resgrid berechnet, Ihre Organisation bestätigt. Lesen Sie diese Ergebnisse, bevor Sie fortfahren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.LaborBlocked" xml:space="preserve">
+    <value>Eine Regel verhindert das. Wenden Sie sich an eine Vorgesetzte oder einen Vorgesetzten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.LaborBlockedOverride" xml:space="preserve">
+    <value>Eine Regel verhindert das. Sie können sie mit Begründung übergehen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.LaborReason" xml:space="preserve">
+    <value>Begründung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.LaborReasonHelp" xml:space="preserve">
+    <value>Die Regel verlangt eine Begründung; sie wird mit Ihrer Anfrage gespeichert.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Schedule.LaborVersion" xml:space="preserve">
+    <value>Regelsatz-Version {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Today" xml:space="preserve">
+    <value>Heute</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Previous" xml:space="preserve">
+    <value>Zurück</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Next" xml:space="preserve">
+    <value>Weiter</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Month" xml:space="preserve">
+    <value>Monat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Week" xml:space="preserve">
+    <value>Woche</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Day" xml:space="preserve">
+    <value>Tag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Agenda" xml:space="preserve">
+    <value>Liste</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Date" xml:space="preserve">
+    <value>Datum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Time" xml:space="preserve">
+    <value>Uhrzeit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Event" xml:space="preserve">
+    <value>Schicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.NoEvents" xml:space="preserve">
+    <value>Keine Schichttage in diesem Zeitraum.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.ShowMore" xml:space="preserve">
+    <value>+{0} weitere</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.FilterShift" xml:space="preserve">
+    <value>Schicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.AllShifts" xml:space="preserve">
+    <value>Alle Schichten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.FilterGroup" xml:space="preserve">
+    <value>Gruppe</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.AllGroups" xml:space="preserve">
+    <value>Alle Gruppen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.MineOnly" xml:space="preserve">
+    <value>Nur meine Schichten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Subscribe" xml:space="preserve">
+    <value>Meine Schichten abonnieren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Filters" xml:space="preserve">
+    <value>Kalenderfilter</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Views" xml:space="preserve">
+    <value>Kalenderansichten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Navigation" xml:space="preserve">
+    <value>Im Kalender blättern</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Showing" xml:space="preserve">
+    <value>Zeigt {0} – {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Coverage.Label" xml:space="preserve">
+    <value>Besetzung nach Tag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Coverage.CellFilled" xml:space="preserve">
+    <value>{0} besetzt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Coverage.CellShort" xml:space="preserve">
+    <value>{0} unterbesetzt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Coverage.CellOpen" xml:space="preserve">
+    <value>{0} offen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Coverage.CellNeeded" xml:space="preserve">
+    <value>{0} Personen benötigt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Coverage.CellNone" xml:space="preserve">
+    <value>Keine erfassten Schichten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Coverage.CellAlerts" xml:space="preserve">
+    <value>Besetzungswarnung: {0} fehlen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Coverage.CellMine" xml:space="preserve">
+    <value>{0} von Ihnen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Coverage.Summary" xml:space="preserve">
+    <value>{0} besetzt · {1} unterbesetzt · {2} offen · {3} Personen benötigt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Coverage.LegendFilled" xml:space="preserve">
+    <value>Besetzt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Coverage.LegendShort" xml:space="preserve">
+    <value>Unterbesetzt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Coverage.LegendOpen" xml:space="preserve">
+    <value>Offen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Coverage.LegendNone" xml:space="preserve">
+    <value>Nicht erfasst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.From" xml:space="preserve">
+    <value>Von</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.To" xml:space="preserve">
+    <value>Bis</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.Group" xml:space="preserve">
+    <value>Gruppe</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.AllGroups" xml:space="preserve">
+    <value>Alle Gruppen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.Role" xml:space="preserve">
+    <value>Funktion</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.AllRoles" xml:space="preserve">
+    <value>Alle Funktionen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.EligibleOnly" xml:space="preserve">
+    <value>Nur wo ich die Voraussetzungen erfülle</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.ShowMine" xml:space="preserve">
+    <value>Meine Tage anzeigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.Filters" xml:space="preserve">
+    <value>Anmeldefilter</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.Empty" xml:space="preserve">
+    <value>Keine passenden offenen Schichttage.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.SignUp" xml:space="preserve">
+    <value>Anmelden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.Withdraw" xml:space="preserve">
+    <value>Abmelden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.JoinWaitlist" xml:space="preserve">
+    <value>Auf die Warteliste</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.LeaveWaitlist" xml:space="preserve">
+    <value>Warteliste verlassen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.Eligible" xml:space="preserve">
+    <value>Sie haben {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.NeedsRole" xml:space="preserve">
+    <value>Benötigt {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.GroupFull" xml:space="preserve">
+    <value>Voll</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.NoNeeds" xml:space="preserve">
+    <value>Für alle offen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.WithdrawTitle" xml:space="preserve">
+    <value>Von diesem Tag abmelden?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.WithdrawText" xml:space="preserve">
+    <value>{0}, {1}. Ihr Platz wird für andere frei.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.LeaveWaitlistTitle" xml:space="preserve">
+    <value>Warteliste verlassen?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.Started" xml:space="preserve">
+    <value>Dieser Tag hat begonnen; Änderungen laufen über eine Vorgesetzte oder einen Vorgesetzten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.ApprovalRequired" xml:space="preserve">
+    <value>Genehmigung erforderlich</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.RangeTooLong" xml:space="preserve">
+    <value>Wählen Sie höchstens 62 Tage.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.Upcoming" xml:space="preserve">
+    <value>Demnächst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.Empty" xml:space="preserve">
+    <value>In den nächsten {0} Tagen ist nichts geplant.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.Hours" xml:space="preserve">
+    <value>{0} Stunden im Dienst in den nächsten {1} Tagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.Notifications" xml:space="preserve">
+    <value>Meine Schicht-Benachrichtigungen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.Subscribe" xml:space="preserve">
+    <value>Meine Schichten abonnieren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.RequestTimeOff" xml:space="preserve">
+    <value>Abwesenheit beantragen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.FindShifts" xml:space="preserve">
+    <value>Offene Schichten finden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.Window" xml:space="preserve">
+    <value>Zeitraum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.WindowDays" xml:space="preserve">
+    <value>{0} Tage</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.KindShift" xml:space="preserve">
+    <value>Schicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.KindStatic" xml:space="preserve">
+    <value>Feste Schicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.KindTimeOff" xml:space="preserve">
+    <value>Abwesenheit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.KindTrade" xml:space="preserve">
+    <value>Tausch</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.KindOffer" xml:space="preserve">
+    <value>Rückrufangebot</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.TradeAsked" xml:space="preserve">
+    <value>{0} hat Sie gebeten, diesen Tag zu übernehmen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.TradeMine" xml:space="preserve">
+    <value>Sie haben diesen Tag zum Tausch angeboten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.TradeOpen" xml:space="preserve">
+    <value>Offen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.TradePending" xml:space="preserve">
+    <value>Wartet auf Genehmigung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.TradeDone" xml:space="preserve">
+    <value>Getauscht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.OfferExpires" xml:space="preserve">
+    <value>Antwort bis {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.Approved" xml:space="preserve">
+    <value>Genehmigt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.Partial" xml:space="preserve">
+    <value>Teil des Tages</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.Actions" xml:space="preserve">
+    <value>Aktionen zum Dienstplan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.All" xml:space="preserve">
+    <value>Alle</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Signups" xml:space="preserve">
+    <value>Anmeldungen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Trades" xml:space="preserve">
+    <value>Tausche</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.TimeOff" xml:space="preserve">
+    <value>Abwesenheiten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Filter" xml:space="preserve">
+    <value>Anzeigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Empty" xml:space="preserve">
+    <value>Nichts wartet auf Sie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Type" xml:space="preserve">
+    <value>Art</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Member" xml:space="preserve">
+    <value>Mitglied</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.What" xml:space="preserve">
+    <value>Schicht oder Art</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.When" xml:space="preserve">
+    <value>Wann</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Waiting" xml:space="preserve">
+    <value>Wartet seit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Actions" xml:space="preserve">
+    <value>Aktionen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Approve" xml:space="preserve">
+    <value>Genehmigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Deny" xml:space="preserve">
+    <value>Ablehnen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Note" xml:space="preserve">
+    <value>Notiz (optional)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.ApproveTitle" xml:space="preserve">
+    <value>Genehmigen: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.DenyTitle" xml:space="preserve">
+    <value>Ablehnen: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.NoFindings" xml:space="preserve">
+    <value>Keine Ergebnisse der Arbeitszeitregeln.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Approved" xml:space="preserve">
+    <value>Genehmigt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Denied" xml:space="preserve">
+    <value>Abgelehnt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.TradeTo" xml:space="preserve">
+    <value>{0} an {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Applicants" xml:space="preserve">
+    <value>{0} Bewerbungen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Refused" xml:space="preserve">
+    <value>Nicht entschieden: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Count" xml:space="preserve">
+    <value>{0} wartend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Title" xml:space="preserve">
+    <value>Kalender</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calendar.Subtitle" xml:space="preserve">
+    <value>Jeder Schichttag nach Monat, Woche, Tag oder Liste – mit dem, was noch offen ist.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.Title" xml:space="preserve">
+    <value>Anmeldungen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Signups.Subtitle" xml:space="preserve">
+    <value>Offene Schichttage und was jede Gruppe noch braucht. Anmelden, abmelden oder auf die Warteliste setzen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.Title" xml:space="preserve">
+    <value>Mein Dienstplan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.Subtitle" xml:space="preserve">
+    <value>Ihre nächsten Schichten, Tausche, Abwesenheiten und Rückrufangebote.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Title" xml:space="preserve">
+    <value>Genehmigungen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approvals.Subtitle" xml:space="preserve">
+    <value>Anmeldungen, Tausche und Abwesenheiten, die auf Ihre Entscheidung warten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Title" xml:space="preserve">
+    <value>Dienstplan-Übersicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Loading" xml:space="preserve">
+    <value>Dienstplan wird geladen…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.LoadFailed" xml:space="preserve">
+    <value>Der Dienstplan konnte nicht gelesen werden. Es wird nichts angezeigt, statt eines leeren Plans.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Retry" xml:space="preserve">
+    <value>Erneut versuchen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Previous" xml:space="preserve">
+    <value>Zurück</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Next" xml:space="preserve">
+    <value>Weiter</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Today" xml:space="preserve">
+    <value>Heute</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Date" xml:space="preserve">
+    <value>Datum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.View" xml:space="preserve">
+    <value>Ansicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ViewDay" xml:space="preserve">
+    <value>Tag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ViewWeek" xml:space="preserve">
+    <value>Woche</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.View2Weeks" xml:space="preserve">
+    <value>2 Wochen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.View4Weeks" xml:space="preserve">
+    <value>4 Wochen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Shift" xml:space="preserve">
+    <value>Schicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AllShifts" xml:space="preserve">
+    <value>Alle Schichten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Group" xml:space="preserve">
+    <value>Gruppe</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AllGroups" xml:space="preserve">
+    <value>Alle Gruppen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Print" xml:space="preserve">
+    <value>Drucken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.TableView" xml:space="preserve">
+    <value>Tabellenansicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.BoardView" xml:space="preserve">
+    <value>Tafelansicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Undo" xml:space="preserve">
+    <value>Rückgängig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Toolbar" xml:space="preserve">
+    <value>Werkzeuge der Übersicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.StatFilled" xml:space="preserve">
+    <value>Besetzt / benötigt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.StatOpen" xml:space="preserve">
+    <value>Offene Plätze</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.StatOff" xml:space="preserve">
+    <value>Frei</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.StatWarnings" xml:space="preserve">
+    <value>Warnungen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.StatPending" xml:space="preserve">
+    <value>Ausstehend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ClearFilter" xml:space="preserve">
+    <value>Alle anzeigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Pool" xml:space="preserve">
+    <value>Verfügbare Mitglieder</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.PoolSearch" xml:space="preserve">
+    <value>Mitglieder suchen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.PoolRole" xml:space="preserve">
+    <value>Rolle</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AllRoles" xml:space="preserve">
+    <value>Alle Rollen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.PoolOnlyAvailable" xml:space="preserve">
+    <value>Nur Mitglieder, die an diesem Tag nicht eingeteilt sind</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.PoolEmpty" xml:space="preserve">
+    <value>Keine passenden Mitglieder.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.PoolMore" xml:space="preserve">
+    <value>{0} weitere anzeigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.PoolHint" xml:space="preserve">
+    <value>Mit Enter ein Mitglied aufnehmen, dann mit den Pfeiltasten und Enter platzieren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.NoDays" xml:space="preserve">
+    <value>Keine Schichttage in diesem Zeitraum.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.NoGroup" xml:space="preserve">
+    <value>Keine Gruppe</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.DropHere" xml:space="preserve">
+    <value>Hier ablegen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AddHere" xml:space="preserve">
+    <value>Hier platzieren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Needs" xml:space="preserve">
+    <value>Noch benötigt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.NeedLine" xml:space="preserve">
+    <value>{0}: {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Filled" xml:space="preserve">
+    <value>Besetzt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Seats" xml:space="preserve">
+    <value>Plätze</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.SeatOpen" xml:space="preserve">
+    <value>Freier Platz</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.SeatShort" xml:space="preserve">
+    <value>{0} fehlen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Acting" xml:space="preserve">
+    <value>Kommissarisch</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.CertWarning" xml:space="preserve">
+    <value>Zertifizierung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Conflict" xml:space="preserve">
+    <value>Konflikt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Partial" xml:space="preserve">
+    <value>Teilweise</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Holdover" xml:space="preserve">
+    <value>Überhang</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.EarlyRelief" xml:space="preserve">
+    <value>Vorzeitige Ablösung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Pending" xml:space="preserve">
+    <value>Ausstehend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Trade" xml:space="preserve">
+    <value>Tausch</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Off" xml:space="preserve">
+    <value>Frei</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Hidden" xml:space="preserve">
+    <value>Ausgeblendet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Blocked" xml:space="preserve">
+    <value>Nicht qualifiziert</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Remove" xml:space="preserve">
+    <value>Entfernen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Pick" xml:space="preserve">
+    <value>{0} aufnehmen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Past" xml:space="preserve">
+    <value>Beendet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Running" xml:space="preserve">
+    <value>Läuft</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.LeaveUnavailable" xml:space="preserve">
+    <value>Abwesenheiten konnten nicht gelesen werden: Beurlaubte werden möglicherweise als im Dienst angezeigt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.OpenDay" xml:space="preserve">
+    <value>Tag öffnen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.GridLabel" xml:space="preserve">
+    <value>Dienstplan-Raster. Pfeiltasten bewegen, Enter nimmt ein Mitglied auf oder platziert es, Escape bricht ab, Entf entfernt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ScopeTitle" xml:space="preserve">
+    <value>Diese Änderung anwenden auf</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ScopeDayOnly" xml:space="preserve">
+    <value>Nur dieser Tag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ScopeDayOnlyHint" xml:space="preserve">
+    <value>Nur dieser Schichttag ändert sich.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ScopeFromThisDayOn" xml:space="preserve">
+    <value>Ab diesem Tag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ScopeFromThisDayOnHint" xml:space="preserve">
+    <value>Die Stammbesetzung ändert sich ab diesem Tag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ScopeSeatOnly" xml:space="preserve">
+    <value>Ein Platz wird nur für diesen Tag festgelegt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ChangeAssign" xml:space="preserve">
+    <value>{0} zu {1} am {2} hinzufügen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ChangeMove" xml:space="preserve">
+    <value>{0} nach {1} am {2} verschieben</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ChangeRemove" xml:space="preserve">
+    <value>{0} aus {1} am {2} entfernen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ChangeSeat" xml:space="preserve">
+    <value>{0} auf Platz in {1} am {2} setzen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Apply" xml:space="preserve">
+    <value>Anwenden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Cancel" xml:space="preserve">
+    <value>Abbrechen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Close" xml:space="preserve">
+    <value>Schließen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ReasonTitle" xml:space="preserve">
+    <value>Eine Begründung ist erforderlich</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ReasonLabel" xml:space="preserve">
+    <value>Grund für das Fortfahren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ReasonHint" xml:space="preserve">
+    <value>Arbeitszeitregeln verlangen vor dieser Änderung eine Begründung. Sie wird mit der Ausnahme gespeichert.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Findings" xml:space="preserve">
+    <value>Befunde der Arbeitszeitregeln</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Saving" xml:space="preserve">
+    <value>Speichern…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AnnounceEmpty" xml:space="preserve">
+    <value>Hier ist nichts.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AnnounceMember" xml:space="preserve">
+    <value>{0}, {1}, {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AnnounceSeat" xml:space="preserve">
+    <value>Platz {0}, {1}, {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AnnounceCell" xml:space="preserve">
+    <value>{0}, {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AnnounceDropTarget" xml:space="preserve">
+    <value>Platzieren auf {0} {1} {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AnnouncePicked" xml:space="preserve">
+    <value>{0} aufgenommen. Mit den Pfeiltasten das Ziel wählen, mit Enter platzieren, mit Escape abbrechen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AnnounceCancelled" xml:space="preserve">
+    <value>Abgebrochen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AnnounceNoChange" xml:space="preserve">
+    <value>{0} ist bereits dort.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AnnounceChooseScope" xml:space="preserve">
+    <value>Wählen Sie, ob die Änderung für {0} nur für diesen Tag oder ab diesem Tag gilt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AnnounceSaved" xml:space="preserve">
+    <value>Änderung für {0} gespeichert.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AnnounceUndone" xml:space="preserve">
+    <value>Änderung für {0} zurückgenommen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AnnounceReason" xml:space="preserve">
+    <value>Eine Begründung ist erforderlich.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AnnounceFailed" xml:space="preserve">
+    <value>Die Änderung für {0} wurde nicht vorgenommen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.DayIsPast" xml:space="preserve">
+    <value>Dieser Tag ist beendet und kann nicht geändert werden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.NotAllowed" xml:space="preserve">
+    <value>Sie leiten diese Gruppe nicht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.AlreadyOnDay" xml:space="preserve">
+    <value>Dieses Mitglied ist an diesem Tag bereits eingeteilt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.not_found" xml:space="preserve">
+    <value>Dieser Schichttag wurde nicht gefunden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.not_allowed" xml:space="preserve">
+    <value>Sie leiten diese Gruppe nicht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.day_in_past" xml:space="preserve">
+    <value>Dieser Tag ist beendet und kann nicht geändert werden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.already_on_roster" xml:space="preserve">
+    <value>Dieses Mitglied ist an diesem Tag bereits eingeteilt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.not_on_shift" xml:space="preserve">
+    <value>Dieses Mitglied ist an diesem Tag nicht eingeteilt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.invalid_group" xml:space="preserve">
+    <value>Diese Gruppe gehört nicht zur Schicht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.labor_rule_blocked" xml:space="preserve">
+    <value>Eine Arbeitszeitregel blockiert diese Änderung.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.requires_reason" xml:space="preserve">
+    <value>Eine Begründung ist erforderlich.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.scope_not_available" xml:space="preserve">
+    <value>"Ab diesem Tag" ist noch nicht verfügbar. Verwenden Sie "Nur dieser Tag".</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.move_not_available" xml:space="preserve">
+    <value>Ein Mitglied der Stammbesetzung kann hier noch nicht verschoben werden. Entfernen Sie es und fügen Sie es der anderen Gruppe hinzu.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.invalid_scope" xml:space="preserve">
+    <value>Wählen Sie "Nur dieser Tag" oder "Ab diesem Tag".</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.invalid_request" xml:space="preserve">
+    <value>Die Änderung konnte nicht vorgenommen werden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.network" xml:space="preserve">
+    <value>Der Server ist nicht erreichbar. Versuchen Sie es erneut.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ErrorGeneric" xml:space="preserve">
+    <value>Die Änderung konnte nicht vorgenommen werden ({0}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Dismiss" xml:space="preserve">
+    <value>Ausblenden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.TableCaption" xml:space="preserve">
+    <value>Dienstplan nach Tag, Schicht und Gruppe</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ColDate" xml:space="preserve">
+    <value>Datum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ColShift" xml:space="preserve">
+    <value>Schicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ColGroup" xml:space="preserve">
+    <value>Gruppe</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ColMember" xml:space="preserve">
+    <value>Mitglied</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ColStatus" xml:space="preserve">
+    <value>Status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ColNeeds" xml:space="preserve">
+    <value>Noch benötigt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.StatusOnDuty" xml:space="preserve">
+    <value>Im Dienst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Live" xml:space="preserve">
+    <value>Der Dienstplan hat sich geändert; aktualisiert.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.Title" xml:space="preserve">
+    <value>Schichttag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.Loading" xml:space="preserve">
+    <value>Tag wird geladen…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.NotFound" xml:space="preserve">
+    <value>Dieser Schichttag wurde nicht gefunden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.Back" xml:space="preserve">
+    <value>Zurück zur Übersicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.Timeline" xml:space="preserve">
+    <value>Zeitleiste</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.TimelineLabel" xml:space="preserve">
+    <value>Wer im Tagesverlauf im Dienst ist</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.Window" xml:space="preserve">
+    <value>{0} bis {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.Members" xml:space="preserve">
+    <value>Im Dienstplan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.NeedsRemaining" xml:space="preserve">
+    <value>Noch offener Bedarf</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.AllFilled" xml:space="preserve">
+    <value>Der gesamte Bedarf ist gedeckt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.SeatsOpen" xml:space="preserve">
+    <value>{0} erforderliche Plätze sind offen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.OpenSlots" xml:space="preserve">
+    <value>Es werden noch {0} Personen benötigt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.AddMember" xml:space="preserve">
+    <value>Mitglied hinzufügen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.AddTo" xml:space="preserve">
+    <value>Hinzufügen zu</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.Add" xml:space="preserve">
+    <value>Hinzufügen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.ChooseMember" xml:space="preserve">
+    <value>Mitglied wählen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.Remove" xml:space="preserve">
+    <value>Entfernen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.NoMembers" xml:space="preserve">
+    <value>Noch niemand in dieser Gruppe.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.Warnings" xml:space="preserve">
+    <value>Warnungen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.ConflictLine" xml:space="preserve">
+    <value>{0}: {1} bis {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.CertLine" xml:space="preserve">
+    <value>{0}: {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day.ZoneNote" xml:space="preserve">
+    <value>Die Zeiten gelten in der Zeitzone der Abteilung ({0}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.TitleNew" xml:space="preserve">
+    <value>Neue Schicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.TitleEdit" xml:space="preserve">
+    <value>Schicht bearbeiten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Basics" xml:space="preserve">
+    <value>Grunddaten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Name" xml:space="preserve">
+    <value>Name</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Code" xml:space="preserve">
+    <value>Code</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.CodeHint" xml:space="preserve">
+    <value>Eine Kurzbezeichnung für Kalender und Übersichten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Color" xml:space="preserve">
+    <value>Farbe</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.ContrastOk" xml:space="preserve">
+    <value>Text auf dieser Farbe ist lesbar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.ContrastLow" xml:space="preserve">
+    <value>Text auf dieser Farbe ist schwer lesbar; wählen Sie eine dunklere oder hellere Farbe.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Times" xml:space="preserve">
+    <value>Zeiten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Start" xml:space="preserve">
+    <value>Beginnt um</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.LengthHours" xml:space="preserve">
+    <value>Dauer (Stunden)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.LengthMinutes" xml:space="preserve">
+    <value>und Minuten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.WindowPreview" xml:space="preserve">
+    <value>Läuft von {0} bis {1}{2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.NextDay" xml:space="preserve">
+    <value> am nächsten Tag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.LaterDay" xml:space="preserve">
+    <value> nach {0} Tagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.DstNote" xml:space="preserve">
+    <value>Stunden sind verstrichene Zeit: bei einer Zeitumstellung dauert ein Tag eine Stunde länger oder kürzer.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Type" xml:space="preserve">
+    <value>Typ</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Assigned" xml:space="preserve">
+    <value>Zugewiesen (Stammbesetzung)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Signup" xml:space="preserve">
+    <value>Anmeldung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.SignupOnly" xml:space="preserve">
+    <value>Sie können nur Anmeldeschichten erstellen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.RequireApproval" xml:space="preserve">
+    <value>Anmeldungen müssen genehmigt werden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Groups" xml:space="preserve">
+    <value>Gruppen und Rollenbedarf</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.AddGroup" xml:space="preserve">
+    <value>Gruppe hinzufügen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.ChooseGroup" xml:space="preserve">
+    <value>Gruppe wählen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.RemoveGroup" xml:space="preserve">
+    <value>Gruppe entfernen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Role" xml:space="preserve">
+    <value>Rolle</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.ChooseRole" xml:space="preserve">
+    <value>Rolle wählen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Required" xml:space="preserve">
+    <value>Erforderlich</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.AddRole" xml:space="preserve">
+    <value>Rollenbedarf hinzufügen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.RemoveRole" xml:space="preserve">
+    <value>Rollenbedarf entfernen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.NoGroups" xml:space="preserve">
+    <value>Noch keine Gruppen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Roster" xml:space="preserve">
+    <value>Stammbesetzung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.RosterHint" xml:space="preserve">
+    <value>Mitglieder an jedem Tag der Schicht, nach Gruppe.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.AddMember" xml:space="preserve">
+    <value>Mitglied hinzufügen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.ChooseMember" xml:space="preserve">
+    <value>Mitglied wählen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.RemoveMember" xml:space="preserve">
+    <value>Mitglied entfernen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.NoMembers" xml:space="preserve">
+    <value>Noch niemand in der Stammbesetzung.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Seats" xml:space="preserve">
+    <value>Plätze</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.SeatsHint" xml:space="preserve">
+    <value>Zu besetzende Positionen an jedem Tag (benötigt Rotationen).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.AddSeat" xml:space="preserve">
+    <value>Platz hinzufügen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.SeatName" xml:space="preserve">
+    <value>Platzname</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.SeatGroup" xml:space="preserve">
+    <value>Gruppe</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.SeatAnyGroup" xml:space="preserve">
+    <value>Ganze Schicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.SeatRole" xml:space="preserve">
+    <value>Benötigt Rolle</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.SeatAnyRole" xml:space="preserve">
+    <value>Beliebiges Mitglied</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.SeatUnit" xml:space="preserve">
+    <value>Einheit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.SeatNoUnit" xml:space="preserve">
+    <value>Keine Einheit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.SeatMinimum" xml:space="preserve">
+    <value>Minimum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.SeatRequired" xml:space="preserve">
+    <value>Pflichtplatz</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.RemoveSeat" xml:space="preserve">
+    <value>Platz entfernen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Days" xml:space="preserve">
+    <value>Tage</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.DaysHint" xml:space="preserve">
+    <value>Wählen Sie die Tage, an denen die Schicht läuft. Bereits begonnene Tage sind gesperrt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.DaysSelected" xml:space="preserve">
+    <value>{0} Tage ausgewählt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.PrevMonth" xml:space="preserve">
+    <value>Voriger Monat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.NextMonth" xml:space="preserve">
+    <value>Nächster Monat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Locked" xml:space="preserve">
+    <value>Gesperrt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.RemoveDaysTitle" xml:space="preserve">
+    <value>Tage entfernen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.RemoveDaysMessage" xml:space="preserve">
+    <value>Diese {0} Tage aus der Schicht entfernen? Anmeldungen darauf werden storniert.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.RemoveDaysConfirm" xml:space="preserve">
+    <value>Diese {0} Tage entfernen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.RemoveAllTitle" xml:space="preserve">
+    <value>Keine kommenden Tage mehr</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.RemoveAllMessage" xml:space="preserve">
+    <value>Danach hat die Schicht keine kommenden Tage mehr. Trotzdem entfernen?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.RemoveAllConfirm" xml:space="preserve">
+    <value>Alle entfernen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Save" xml:space="preserve">
+    <value>Schicht speichern</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Saving" xml:space="preserve">
+    <value>Speichern…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Saved" xml:space="preserve">
+    <value>Die Schicht wurde gespeichert.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.SavedWithDays" xml:space="preserve">
+    <value>Die Schicht wurde gespeichert: {0} Tage hinzugefügt, {1} entfernt, {2} behalten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.BackToShifts" xml:space="preserve">
+    <value>Zurück zu den Schichten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.OpenDetails" xml:space="preserve">
+    <value>Disponenten und weitere Details</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Cancel" xml:space="preserve">
+    <value>Abbrechen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.NameRequired" xml:space="preserve">
+    <value>Geben Sie einen Namen ein.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.not_found" xml:space="preserve">
+    <value>Die Schicht wurde nicht gefunden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.not_allowed" xml:space="preserve">
+    <value>Sie können diese Schicht nicht ändern.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.name_required" xml:space="preserve">
+    <value>Geben Sie einen Namen ein.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.start_time_invalid" xml:space="preserve">
+    <value>Die Startzeit ist ungültig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.end_time_invalid" xml:space="preserve">
+    <value>Die Endzeit ist ungültig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.duration_out_of_range" xml:space="preserve">
+    <value>Die Dauer muss zwischen 1 Minute und 336 Stunden liegen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.signup_only" xml:space="preserve">
+    <value>Sie können nur Anmeldeschichten erstellen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.groups_outside_scope" xml:space="preserve">
+    <value>Wählen Sie mindestens eine Gruppe, und zwar nur Gruppen, die Sie leiten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.invalid_group" xml:space="preserve">
+    <value>Eine Gruppe ist ungültig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.invalid_role" xml:space="preserve">
+    <value>Eine Rolle ist ungültig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.invalid_user" xml:space="preserve">
+    <value>Ein Mitglied ist ungültig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.invalid_date" xml:space="preserve">
+    <value>Ein Datum ist ungültig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.too_many_days" xml:space="preserve">
+    <value>Zu viele Tage in einem Speichervorgang (höchstens 400).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.no_days" xml:space="preserve">
+    <value>Wählen Sie mindestens einen Tag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.invalid_request" xml:space="preserve">
+    <value>Die Schicht konnte nicht gespeichert werden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.Error.network" xml:space="preserve">
+    <value>Der Server ist nicht erreichbar. Versuchen Sie es erneut.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.ErrorGeneric" xml:space="preserve">
+    <value>Die Schicht konnte nicht gespeichert werden ({0}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.SeatError" xml:space="preserve">
+    <value>Ein Platz konnte nicht gespeichert werden ({0}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Crews.Title" xml:space="preserve">
+    <value>Feste Schichtbesatzungen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Crews.Loading" xml:space="preserve">
+    <value>Besatzungen werden geladen…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Crews.LoadFailed" xml:space="preserve">
+    <value>Die Besatzungen konnten nicht gelesen werden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Crews.NotCounted" xml:space="preserve">
+    <value>Feste Schichtbesatzungen (Einheiten) zählen in dieser Abteilung nicht als im Dienst (Dienstplan-Einstellungen).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Crews.Empty" xml:space="preserve">
+    <value>Keine festen Schichttage in dieser Woche.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Crews.Week" xml:space="preserve">
+    <value>Woche vom {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Crews.Unit" xml:space="preserve">
+    <value>Einheit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Crews.NoUnit" xml:space="preserve">
+    <value>Keine Einheit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Crews.NoCrew" xml:space="preserve">
+    <value>Keine Besatzung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Crews.Edit" xml:space="preserve">
+    <value>Feste Schicht bearbeiten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Crews.ViewDay" xml:space="preserve">
+    <value>Tag anzeigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Crews.Off" xml:space="preserve">
+    <value>Frei</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Crews.ReadOnly" xml:space="preserve">
+    <value>Besatzungen stammen aus festen Schichten und werden in der festen Schicht selbst geändert.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.TabsLabel" xml:space="preserve">
+    <value>Schichtbereich</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Board" xml:space="preserve">
+    <value>Übersicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Calendar" xml:space="preserve">
+    <value>Kalender</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Signups" xml:space="preserve">
+    <value>Anmeldungen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.MySchedule" xml:space="preserve">
+    <value>Mein Plan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.YourShifts" xml:space="preserve">
+    <value>Ihre Schichten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Approvals" xml:space="preserve">
+    <value>Genehmigungen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.OnDuty" xml:space="preserve">
+    <value>Im Dienst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Shifts" xml:space="preserve">
+    <value>Schichten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Crews" xml:space="preserve">
+    <value>Feste Schichten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Templates" xml:space="preserve">
+    <value>Vorlagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Staffing" xml:space="preserve">
+    <value>Besetzung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.TimeOff" xml:space="preserve">
+    <value>Freizeit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Trades" xml:space="preserve">
+    <value>Tausche</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Callbacks" xml:space="preserve">
+    <value>Rückrufe</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Recall" xml:space="preserve">
+    <value>Alarmierung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Rotations" xml:space="preserve">
+    <value>Rotationen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Availability" xml:space="preserve">
+    <value>Verfügbarkeit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Coverage" xml:space="preserve">
+    <value>Abdeckung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.LaborRules" xml:space="preserve">
+    <value>Arbeitszeitregeln</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.ShiftLogs" xml:space="preserve">
+    <value>Schichtprotokolle</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.TimePay" xml:space="preserve">
+    <value>Zeit und Vergütung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.DispatcherDesk" xml:space="preserve">
+    <value>Leitstellenplatz</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Sharing" xml:space="preserve">
+    <value>Freigabe</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.MyNotifications" xml:space="preserve">
+    <value>Meine Benachrichtigungen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Notifications" xml:space="preserve">
+    <value>Benachrichtigungen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Settings" xml:space="preserve">
+    <value>Dienstplan-Einstellungen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.StaffingAutomation" xml:space="preserve">
+    <value>Besetzungsautomatik</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Action.NewShift" xml:space="preserve">
+    <value>Neue Schicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Action.NewStaticShift" xml:space="preserve">
+    <value>Neue feste Schicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Action.RequestTimeOff" xml:space="preserve">
+    <value>Freizeit beantragen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Action.StartCallback" xml:space="preserve">
+    <value>Rückruf starten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Action.OpenBoard" xml:space="preserve">
+    <value>Übersicht öffnen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Action.ClassicDay" xml:space="preserve">
+    <value>Klassische Tagesseite</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Board.Title" xml:space="preserve">
+    <value>Dienstplan-Übersicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Board.Subtitle" xml:space="preserve">
+    <value>Wer wo arbeitet, nach Tag, Gruppe und Platz. Ziehen Sie ein Mitglied oder nutzen Sie die Tastatur: Enter zum Aufnehmen, Pfeiltasten zum Bewegen, Enter zum Platzieren.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Day.Title" xml:space="preserve">
+    <value>Schichttag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Day.Subtitle" xml:space="preserve">
+    <value>Der Dienstplan des Tages nach Gruppe und Platz, mit den Stunden jedes Mitglieds.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Editor.NewTitle" xml:space="preserve">
+    <value>Neue Schicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Editor.EditTitle" xml:space="preserve">
+    <value>Schicht bearbeiten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Editor.Subtitle" xml:space="preserve">
+    <value>Name, Zeiten, Gruppen und Bedarf, Stammbesetzung, Plätze und Tage auf einer Seite.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Crews.Title" xml:space="preserve">
+    <value>Feste Schichten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Crews.Subtitle" xml:space="preserve">
+    <value>Einheitenbesatzungen aus festen Schichten, neben dem Schichtplan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Crews.ListTitle" xml:space="preserve">
+    <value>Feste Schichten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Crews.Name" xml:space="preserve">
+    <value>Name</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Crews.Times" xml:space="preserve">
+    <value>Zeiten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Crews.Units" xml:space="preserve">
+    <value>Einheiten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Crews.Edit" xml:space="preserve">
+    <value>Bearbeiten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Crews.Delete" xml:space="preserve">
+    <value>Löschen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Crews.None" xml:space="preserve">
+    <value>Noch keine festen Schichten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Crews.CrewsTitle" xml:space="preserve">
+    <value>Besatzungen dieser Woche</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Title" xml:space="preserve">
+    <value>Vorlagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Subtitle" xml:space="preserve">
+    <value>Gespeicherte Tagespläne und Schichtdefinitionen. Wenden Sie eine auf einen Tagesbereich an, zuerst mit Vorschau.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Empty" xml:space="preserve">
+    <value>Noch keine Vorlagen. Speichern Sie einen Tagesplan aus der Übersicht oder eine Schicht aus ihrem Editor.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Name" xml:space="preserve">
+    <value>Name</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Kind" xml:space="preserve">
+    <value>Art</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Shift" xml:space="preserve">
+    <value>Schicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Entries" xml:space="preserve">
+    <value>Einträge</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Updated" xml:space="preserve">
+    <value>Aktualisiert</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.KindDay" xml:space="preserve">
+    <value>Tagesplan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.KindDefinition" xml:space="preserve">
+    <value>Schichtdefinition</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Apply" xml:space="preserve">
+    <value>Anwenden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Delete" xml:space="preserve">
+    <value>Löschen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.DeleteConfirm" xml:space="preserve">
+    <value>Diese Vorlage löschen? Bereits daraus angewendete Pläne bleiben unverändert.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Deleted" xml:space="preserve">
+    <value>Die Vorlage wurde gelöscht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.ApplyTitle" xml:space="preserve">
+    <value>Vorlage anwenden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Start" xml:space="preserve">
+    <value>Erster Tag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Days" xml:space="preserve">
+    <value>Anzahl der Tage</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Scope" xml:space="preserve">
+    <value>Geltungsbereich</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.ScopeDay" xml:space="preserve">
+    <value>Nur diese Tage</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.ScopeFrom" xml:space="preserve">
+    <value>Ab dem ersten Tag (Stammbesetzung)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Mode" xml:space="preserve">
+    <value>Modus</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.ModeMerge" xml:space="preserve">
+    <value>Zum vorhandenen Plan hinzufügen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.ModeReplace" xml:space="preserve">
+    <value>Plan ersetzen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Reason" xml:space="preserve">
+    <value>Grund (wenn eine Arbeitszeitregel einen verlangt)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Preview" xml:space="preserve">
+    <value>Vorschau</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.ApplyNow" xml:space="preserve">
+    <value>Diese Änderungen anwenden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Applied" xml:space="preserve">
+    <value>Die Vorlage wurde angewendet: {0} hinzugefügt, {1} entfernt, {2} verschoben.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.PreviewTitle" xml:space="preserve">
+    <value>Was sich ändern wird</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Date" xml:space="preserve">
+    <value>Tag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Member" xml:space="preserve">
+    <value>Mitglied</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Change" xml:space="preserve">
+    <value>Änderung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.State" xml:space="preserve">
+    <value>Ergebnis</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.NoChanges" xml:space="preserve">
+    <value>Es würde sich nichts ändern.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.CreateShift" xml:space="preserve">
+    <value>Neue Schicht aus dieser Vorlage</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Error" xml:space="preserve">
+    <value>Die Vorlage konnte nicht angewendet werden ({0}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Change.Add" xml:space="preserve">
+    <value>Hinzufügen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Change.Remove" xml:space="preserve">
+    <value>Entfernen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Change.Move" xml:space="preserve">
+    <value>Verschieben</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.State.Apply" xml:space="preserve">
+    <value>Wird angewendet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.State.NoChange" xml:space="preserve">
+    <value>Keine Änderung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.State.Skipped" xml:space="preserve">
+    <value>Übersprungen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.State.Blocked" xml:space="preserve">
+    <value>Blockiert</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.State.Applied" xml:space="preserve">
+    <value>Angewendet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.State.Failed" xml:space="preserve">
+    <value>Fehlgeschlagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Shifts.Title" xml:space="preserve">
+    <value>Schichtdefinitionen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Shifts.Actions" xml:space="preserve">
+    <value>Aktionen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Shifts.Open" xml:space="preserve">
+    <value>Im Editor öffnen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.NotFound" xml:space="preserve">
+    <value>Diese Schicht oder dieser Tag wurde nicht gefunden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Hub" xml:space="preserve">
+    <value>Einstellungen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Settings.Title" xml:space="preserve">
+    <value>Schichteinstellungen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Settings.Subtitle" xml:space="preserve">
+    <value>Planungswerkzeuge, Regeln der Abteilung und Ihre eigenen Schichteinstellungen an einem Ort.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Settings.Scheduling" xml:space="preserve">
+    <value>Planung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Settings.Department" xml:space="preserve">
+    <value>Regeln der Abteilung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Settings.Personal" xml:space="preserve">
+    <value>Ihre Einstellungen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Settings.CrewsHelp" xml:space="preserve">
+    <value>Fahrzeugbesatzungen mit festem Muster und wer sie besetzt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Settings.TemplatesHelp" xml:space="preserve">
+    <value>Gespeicherte Tagespläne und Schichtdefinitionen zur Wiederverwendung.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Settings.StaffingHelp" xml:space="preserve">
+    <value>Ändern, wer an einem Tag arbeitet, ohne die Schicht zu bearbeiten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Settings.RotationsHelp" xml:space="preserve">
+    <value>Rotationsmuster, Mannschaften und Positionen für jede Schicht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Settings.LaborRulesHelp" xml:space="preserve">
+    <value>Arbeitszeit- und Ruhezeitgrenzen, Opt-outs und Ausnahmen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Settings.SettingsHelp" xml:space="preserve">
+    <value>Regeln der Abteilung, wie der Dienstplan ermittelt wird und wer als im Dienst gilt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Settings.StaffingAutomationHelp" xml:space="preserve">
+    <value>Regeln, die offene Plätze besetzen und die Besetzung automatisch anpassen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Settings.NotificationsHelp" xml:space="preserve">
+    <value>Welche Schichtmitteilungen die Abteilung sendet und wann.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Settings.MyNotificationsHelp" xml:space="preserve">
+    <value>Die Schichtmitteilungen, die Sie erhalten, und Ihre Zusammenfassung.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Settings.SharingHelp" xml:space="preserve">
+    <value>Kalender-Feeds und geteilte Dienstplan-Links.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Saved" xml:space="preserve">
+    <value>Die Vorlage wurde gespeichert.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.SaveShiftTitle" xml:space="preserve">
+    <value>Schicht als Vorlage speichern</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.SaveButton" xml:space="preserve">
+    <value>Vorlage speichern</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.NewShiftName" xml:space="preserve">
+    <value>Name der neuen Schicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Group" xml:space="preserve">
+    <value>Gruppe</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.AllGroups" xml:space="preserve">
+    <value>Alle Gruppen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.Cancel" xml:space="preserve">
+    <value>Abbrechen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.ReasonRequired" xml:space="preserve">
+    <value>Eine Arbeitszeitregel verlangt eine Begründung für diese Änderungen. Geben Sie eine ein und zeigen Sie die Vorschau erneut an.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Templates.ApplyShift" xml:space="preserve">
+    <value>Auf Schicht anwenden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Day.SaveTemplateTitle" xml:space="preserve">
+    <value>Diesen Tag als Vorlage speichern</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Action.EditShift" xml:space="preserve">
+    <value>Schicht bearbeiten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.ToolsLabel" xml:space="preserve">
+    <value>Dienstplanänderungen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Copy.DayButton" xml:space="preserve">
+    <value>Tag kopieren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Copy.WeekButton" xml:space="preserve">
+    <value>Woche kopieren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.Button" xml:space="preserve">
+    <value>Sammeländerung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Tpl.Button" xml:space="preserve">
+    <value>Vorlage anwenden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Copy.DayTitle" xml:space="preserve">
+    <value>Dienstplan eines Tages kopieren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Copy.WeekTitle" xml:space="preserve">
+    <value>Dienstplan einer Woche kopieren</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Copy.Intro" xml:space="preserve">
+    <value>Kopiert die Besetzung auf andere Tage. Es ändert sich nichts, bis Sie die Vorschau geprüft und angewendet haben.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Copy.SourceShift" xml:space="preserve">
+    <value>Kopieren aus Schicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Copy.SourceDay" xml:space="preserve">
+    <value>Vom Tag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Copy.SourceWeek" xml:space="preserve">
+    <value>Aus der Woche ab</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Copy.TargetShift" xml:space="preserve">
+    <value>In Schicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Copy.SameShift" xml:space="preserve">
+    <value>Dieselbe Schicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Copy.TargetDay" xml:space="preserve">
+    <value>Auf den Tag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Copy.TargetWeek" xml:space="preserve">
+    <value>In die Woche ab</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Copy.Through" xml:space="preserve">
+    <value>Bis {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.Title" xml:space="preserve">
+    <value>Sammeländerung am Dienstplan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.Intro" xml:space="preserve">
+    <value>Mitglieder an vielen Tagen auf einmal hinzufügen, entfernen oder verschieben. Es ändert sich nichts, bis Sie die Vorschau geprüft und angewendet haben.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.Changes" xml:space="preserve">
+    <value>Änderungen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.RowLabel" xml:space="preserve">
+    <value>Änderung {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.Kind" xml:space="preserve">
+    <value>Aktion</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.KindAdd" xml:space="preserve">
+    <value>Hinzufügen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.KindRemove" xml:space="preserve">
+    <value>Entfernen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.KindMove" xml:space="preserve">
+    <value>In eine andere Gruppe verschieben</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.Member" xml:space="preserve">
+    <value>Mitglied</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.ChooseMember" xml:space="preserve">
+    <value>Mitglied auswählen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.FromGroup" xml:space="preserve">
+    <value>Aus Gruppe</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.ToGroup" xml:space="preserve">
+    <value>In Gruppe</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.AnyGroup" xml:space="preserve">
+    <value>Beliebige Gruppe</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.ChooseGroup" xml:space="preserve">
+    <value>Gruppe auswählen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.AddRow" xml:space="preserve">
+    <value>Weitere Änderung hinzufügen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Bulk.RemoveRow" xml:space="preserve">
+    <value>Diese Änderung entfernen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Tpl.Title" xml:space="preserve">
+    <value>Dienstplanvorlage anwenden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Tpl.Intro" xml:space="preserve">
+    <value>Setzt die in einer Tagesplanvorlage gespeicherten Mitglieder auf die gewählten Tage. Es ändert sich nichts, bis Sie die Vorschau geprüft und angewendet haben.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Tpl.Template" xml:space="preserve">
+    <value>Vorlage</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Tpl.ChooseTemplate" xml:space="preserve">
+    <value>Vorlage auswählen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Tpl.Loading" xml:space="preserve">
+    <value>Vorlagen werden geladen…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Tpl.LoadFailed" xml:space="preserve">
+    <value>Die Vorlagen konnten nicht gelesen werden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Tpl.None" xml:space="preserve">
+    <value>Es gibt noch keine Tagesplanvorlagen. Speichern Sie zuerst eine aus einem Schichttag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Tpl.Option" xml:space="preserve">
+    <value>{0} ({1} Mitglieder)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Tpl.ForGroup" xml:space="preserve">
+    <value>Nur für {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Tpl.Shift" xml:space="preserve">
+    <value>Auf Schicht anwenden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Tpl.TemplateShift" xml:space="preserve">
+    <value>Schicht der Vorlage ({0})</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Scope" xml:space="preserve">
+    <value>Dauer der Änderung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.ScopeOneTime" xml:space="preserve">
+    <value>Einmalig: nur die gewählten Tage</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.ScopeOneTimeHint" xml:space="preserve">
+    <value>Die Stammbesetzung bleibt unverändert.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.ScopePermanent" xml:space="preserve">
+    <value>Dauerhaft: ab diesem Tag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.ScopePermanentHint" xml:space="preserve">
+    <value>Die Stammbesetzung ändert sich ab dem Starttag.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.From" xml:space="preserve">
+    <value>Von</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.To" xml:space="preserve">
+    <value>Bis</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.StartDay" xml:space="preserve">
+    <value>Ab</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.DaysChosen" xml:space="preserve">
+    <value>{0} Tage</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Mode" xml:space="preserve">
+    <value>Mitglieder, die an diesen Tagen bereits eingeteilt sind</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.ModeMerge" xml:space="preserve">
+    <value>Behalten und die neuen Mitglieder hinzufügen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.ModeReplace" xml:space="preserve">
+    <value>Ersetzen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.ModeReplaceHint" xml:space="preserve">
+    <value>Mitglieder, die nicht in der Kopie oder Vorlage sind, werden von diesen Tagen entfernt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Note" xml:space="preserve">
+    <value>Notiz (optional)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.NoteHint" xml:space="preserve">
+    <value>Wird im Audit-Protokoll festgehalten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Preview" xml:space="preserve">
+    <value>Vorschau</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Previewing" xml:space="preserve">
+    <value>Wird geprüft…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Back" xml:space="preserve">
+    <value>Zurück</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Apply" xml:space="preserve">
+    <value>Änderungen anwenden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Applying" xml:space="preserve">
+    <value>Wird angewendet…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.PreviewHeading" xml:space="preserve">
+    <value>Was sich ändert</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Counts" xml:space="preserve">
+    <value>{0} zu ändern, {1} bereits vorhanden, {2} übersprungen, {3} blockiert.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.CountsFailed" xml:space="preserve">
+    <value>{0} konnten nicht geändert werden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.NothingToDo" xml:space="preserve">
+    <value>Es würde sich nichts ändern: Jedes Mitglied ist bereits dort eingeteilt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.BlockedNote" xml:space="preserve">
+    <value>Eine Arbeitszeitregel blockiert diese Änderung, daher kann sie nicht angewendet werden. Ändern Sie die Tage oder Mitglieder und erstellen Sie die Vorschau erneut.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.TableCaption" xml:space="preserve">
+    <value>Geplante Änderungen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.ColChange" xml:space="preserve">
+    <value>Änderung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.ColResult" xml:space="preserve">
+    <value>Ergebnis</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.ColNotes" xml:space="preserve">
+    <value>Grund oder Warnung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.ChangeAdd" xml:space="preserve">
+    <value>Zu {0} hinzufügen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.ChangeRemove" xml:space="preserve">
+    <value>Aus {0} entfernen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.ChangeMove" xml:space="preserve">
+    <value>Von {0} nach {1} verschieben</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.FromDate" xml:space="preserve">
+    <value>Ab {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.State.Apply" xml:space="preserve">
+    <value>Wird geändert</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.State.NoChange" xml:space="preserve">
+    <value>Bereits vorhanden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.State.Skipped" xml:space="preserve">
+    <value>Übersprungen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.State.Blocked" xml:space="preserve">
+    <value>Blockiert</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.State.Applied" xml:space="preserve">
+    <value>Geändert</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.State.Failed" xml:space="preserve">
+    <value>Fehlgeschlagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.ErrorGeneric" xml:space="preserve">
+    <value>Die Dienstplanänderung konnte nicht vorgenommen werden ({0}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Err.ShiftRequired" xml:space="preserve">
+    <value>Wählen Sie eine Schicht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Err.DateInvalid" xml:space="preserve">
+    <value>Geben Sie ein gültiges Datum ein.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Err.RangeBackwards" xml:space="preserve">
+    <value>Das Enddatum liegt vor dem Startdatum.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Err.TooManyDays" xml:space="preserve">
+    <value>Wählen Sie höchstens {0} Tage.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Err.SameDay" xml:space="preserve">
+    <value>Wählen Sie einen anderen Tag oder eine andere Schicht als Ziel.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Err.NoChanges" xml:space="preserve">
+    <value>Fügen Sie mindestens eine Änderung hinzu.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Err.MemberRequired" xml:space="preserve">
+    <value>Wählen Sie für jede Änderung ein Mitglied.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Err.GroupRequired" xml:space="preserve">
+    <value>Wählen Sie die Gruppen für jedes Hinzufügen und Verschieben.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Err.MoveSameGroup" xml:space="preserve">
+    <value>Ein Verschieben braucht zwei verschiedene Gruppen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Err.TooMany" xml:space="preserve">
+    <value>Das sind zu viele Änderungen auf einmal (höchstens {0}). Wählen Sie weniger Tage oder Mitglieder.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Err.TemplateRequired" xml:space="preserve">
+    <value>Wählen Sie eine Vorlage.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.AnnounceApplied" xml:space="preserve">
+    <value>Dienstplan aktualisiert: {0} hinzugefügt, {1} entfernt, {2} verschoben.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.AnnounceAppliedFailed" xml:space="preserve">
+    <value>Dienstplan aktualisiert: {0} hinzugefügt, {1} entfernt, {2} verschoben. {3} konnten nicht geändert werden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.not_found" xml:space="preserve">
+    <value>Die Schicht, der Tag oder die Vorlage wurde nicht gefunden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.not_allowed" xml:space="preserve">
+    <value>Sie dürfen diese Änderung nicht vornehmen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.invalid_request" xml:space="preserve">
+    <value>Die Dienstplanänderung konnte nicht vorgenommen werden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.invalid_scope" xml:space="preserve">
+    <value>Wählen Sie einmalig oder dauerhaft (eine dauerhafte Änderung hat genau einen Starttag).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.too_many" xml:space="preserve">
+    <value>Das sind zu viele Änderungen auf einmal. Wählen Sie weniger Tage oder Mitglieder.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.not_member" xml:space="preserve">
+    <value>Nicht mehr Mitglied der Abteilung.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.invalid_group" xml:space="preserve">
+    <value>Die Gruppe gehört nicht zu dieser Schicht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.day_in_past" xml:space="preserve">
+    <value>Der Tag hat begonnen oder ist vorbei.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.no_shift_day" xml:space="preserve">
+    <value>Die Schicht findet an diesem Tag nicht statt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.already_on" xml:space="preserve">
+    <value>Dort bereits im Dienstplan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.not_on" xml:space="preserve">
+    <value>Dort nicht im Dienstplan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.not_assigned_shift" xml:space="preserve">
+    <value>Nur eine zugewiesene Schicht (Stammbesetzung) kann ab einem Tag geändert werden. Wählen Sie einmalig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.labor_rule_blocked" xml:space="preserve">
+    <value>Eine Arbeitszeitregel blockiert diese Änderung.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.requires_reason" xml:space="preserve">
+    <value>Eine Arbeitszeitregel verlangt eine Begründung.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.failed" xml:space="preserve">
+    <value>Die Änderung konnte nicht gespeichert werden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.qualification_missing" xml:space="preserve">
+    <value>Es fehlt eine Qualifikation, die die Gruppe braucht.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.on_leave" xml:space="preserve">
+    <value>An diesem Tag abwesend.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.labor_rule_warning" xml:space="preserve">
+    <value>Eine Arbeitszeitregel warnt vor dieser Änderung.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.empty_template" xml:space="preserve">
+    <value>Die Vorlage enthält keine Mitglieder.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Rc.Reason.network" xml:space="preserve">
+    <value>Der Server ist nicht erreichbar. Versuchen Sie es erneut.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.ApplyToPast" xml:space="preserve">
+    <value>Die neuen Zeiten auch auf bereits begonnene Tage anwenden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Editor.ApplyToPastHelp" xml:space="preserve">
+    <value>Bereits begonnene Tage behalten ihre Zeiten, wenn dies nicht angekreuzt ist. Die Änderung wird im Audit-Protokoll festgehalten.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.ScopeSignupOnly" xml:space="preserve">
+    <value>Eine Anmeldeschicht hat keinen festen Dienstplan, daher gelten Änderungen nur für die ausgewählten Tage.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.not_assigned_shift" xml:space="preserve">
+    <value>Dies ist eine Anmeldeschicht ohne festen Dienstplan. Verwenden Sie „Nur dieser Tag“.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.already_on" xml:space="preserve">
+    <value>Dieses Mitglied steht dort bereits im Dienstplan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Board.Error.not_on" xml:space="preserve">
+    <value>Dieses Mitglied steht dort nicht im Dienstplan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Day.Tools" xml:space="preserve">
+    <value>Werkzeuge für diesen Tag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Day.PanelsLabel" xml:space="preserve">
+    <value>Anmeldungen, Tausche und Disponenten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Day.PanelsLoading" xml:space="preserve">
+    <value>Anmeldungen, Tausche und Disponenten werden geladen…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Day.PanelsFailed" xml:space="preserve">
+    <value>Anmeldungen, Tausche und Disponenten für diesen Tag konnten nicht geladen werden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Day.PanelsRetry" xml:space="preserve">
+    <value>Erneut versuchen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Options.Title" xml:space="preserve">
+    <value>Disposition und Automatisierung</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Options.Subtitle" xml:space="preserve">
+    <value>Diensthabende Disponenten und Personalautomatisierung für diese Schicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Options.Save" xml:space="preserve">
+    <value>Speichern</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Options.Saved" xml:space="preserve">
+    <value>Einstellungen für Disposition und Automatisierung gespeichert.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Options.BackToEditor" xml:space="preserve">
+    <value>Zurück zum Editor</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.PendingCount" xml:space="preserve">
+    <value>{0} ausstehend</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Actions.Menu" xml:space="preserve">
+    <value>Starten…</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Actions.NewShift" xml:space="preserve">
+    <value>Neue Schicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Actions.NewRotation" xml:space="preserve">
+    <value>Neue Rotation</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Actions.RequestTimeOff" xml:space="preserve">
+    <value>Abwesenheit beantragen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Actions.PrintRoster" xml:space="preserve">
+    <value>Dienstplan drucken</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Actions.StartCallback" xml:space="preserve">
+    <value>Rückruf starten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.Views" xml:space="preserve">
+    <value>Kommende oder vergangene Tage</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.History" xml:space="preserve">
+    <value>Verlauf</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.HistoryRange" xml:space="preserve">
+    <value>Angezeigt: {0} bis {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.HistoryHours" xml:space="preserve">
+    <value>{0} Stunden im Dienst an diesen Tagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.HistoryEmpty" xml:space="preserve">
+    <value>Keine vergangenen Schichten von {0} bis {1}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.HistoryOlder" xml:space="preserve">
+    <value>Ältere Tage anzeigen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.HistoryLoaded" xml:space="preserve">
+    <value>{0} bis {1} geladen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.HistoryEnd" xml:space="preserve">
+    <value>Der Verlauf reicht hier {0} Tage zurück.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.Removed" xml:space="preserve">
+    <value>Entfernt oder abgelehnt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.RemovedHelp" xml:space="preserve">
+    <value>Tage, an denen eine Führungskraft Sie ausgetragen oder Ihre Anfrage abgelehnt hat, von vor einer Woche bis {0} Tage im Voraus. Ein Tag, für den Sie wieder eingetragen werden, verschwindet aus dieser Liste.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.RemovedBadge" xml:space="preserve">
+    <value>Entfernt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.RefusedBadge" xml:space="preserve">
+    <value>Abgelehnt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MySchedule.RemovedNote" xml:space="preserve">
+    <value>Notiz: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

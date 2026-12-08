@@ -22,7 +22,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 {
 	/// <summary>
 	/// Shifts → Rotations (Shifts SM3, shifts plan §4.3, D8, D28): rotation patterns and presets, a shift bound to a crew of a pattern with
-	/// preview and apply, day exceptions, relief (Kelly day) rules, a shift's positions, the role coverage hierarchy and a shift day's seats.
+	/// preview and apply, day exceptions, relief (Kelly day) rules (optionally granted as time off of a type), a shift's positions, the role coverage hierarchy and a shift day's seats
+	/// (move-up and backfill suggestions, seat overrides in Block mode and a start-handover link to the Records handover template).
 	/// Members see the overview and a day's seats; Manage Rotations (147) holders and department admins change them (patterns and coverage
 	/// only when not locked to a group). Every page 404s while the Shifts.Rotations flag or the Shifts module is off.
 	/// <see cref="IShiftRotationService"/> and <see cref="IShiftPositionsService"/> enforce every rule; this controller shapes pages.
@@ -47,6 +48,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 		private readonly IDepartmentGroupsService _groups;
 		private readonly IPersonnelRolesService _roles;
 		private readonly IUnitsService _units;
+		private readonly ITimeOffService _timeOff;
+		private readonly IRecordDefinitionsService _recordDefinitions;
+		private readonly IRecordsCutoverService _records;
 		private readonly IStringLocalizer<Resgrid.Localization.Areas.User.ShiftRotations.ShiftRotations> _text;
 
 		private RotationAccess _access;
@@ -54,6 +58,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 		public ShiftRotationsController(IShiftRotationService rotations, IShiftPositionsService positions, IShiftsService shifts,
 			IDepartmentsService departments, IDepartmentGroupsService groups, IPersonnelRolesService roles, IUnitsService units,
+			ITimeOffService timeOff, IRecordDefinitionsService recordDefinitions, IRecordsCutoverService records,
 			IStringLocalizer<Resgrid.Localization.Areas.User.ShiftRotations.ShiftRotations> text)
 		{
 			_rotations = rotations;
@@ -63,6 +68,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 			_groups = groups;
 			_roles = roles;
 			_units = units;
+			_timeOff = timeOff;
+			_recordDefinitions = recordDefinitions;
+			_records = records;
 			_text = text;
 		}
 
@@ -455,9 +463,19 @@ namespace Resgrid.Web.Areas.User.Controllers
 				});
 			}
 
-			var memberIds = (shift.Personnel ?? new List<ShiftPerson>()).Select(p => p.UserId).Where(u => !string.IsNullOrWhiteSpace(u)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+			// SM2 VS9: standing rows are effective-dated; members on the shift today or joining it later.
+			var memberIds = Resgrid.Model.Roster.StandingRoster.OnOrAfter(shift.Personnel, today).Select(p => p.UserId).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 			var rules = await _rotations.GetReliefRulesAsync(DepartmentId, shift.ShiftId) ?? new List<ReliefRule>();
 			var editing = rules.FirstOrDefault(r => r.IsActive);
+			// Relief days as time off (SM3, D45): the types are offered while Shifts time off is on; a rule's type name shows either way.
+			model.TimeOffEnabled = await _timeOff.IsEnabledAsync(DepartmentId);
+			var timeOffTypes = model.TimeOffEnabled || rules.Any(r => r.TimeOffTypeId.HasValue)
+				? await _timeOff.GetTypesAsync(DepartmentId, true) ?? new List<TimeOffType>()
+				: new List<TimeOffType>();
+			var typeNames = timeOffTypes.GroupBy(t => t.TimeOffTypeId).ToDictionary(t => t.Key, t => t.First().Name);
+			if (model.TimeOffEnabled)
+				foreach (var type in timeOffTypes.Where(t => !t.IsArchived || t.TimeOffTypeId == editing?.TimeOffTypeId).OrderBy(t => t.Name, StringComparer.CurrentCultureIgnoreCase))
+					model.TimeOffTypes.Add(new SimpleChoice { Value = type.TimeOffTypeId.ToString(CultureInfo.InvariantCulture), Text = type.Name, Selected = type.TimeOffTypeId == editing?.TimeOffTypeId });
 			var editingGroups = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
 			foreach (var rule in rules.OrderByDescending(r => r.IsActive).ThenBy(r => r.Name, StringComparer.CurrentCultureIgnoreCase))
 			{
@@ -468,6 +486,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				model.ReliefRules.Add(new ReliefRuleRow
 				{
 					Id = rule.ReliefRuleId, Name = rule.Name, EveryNthTour = rule.EveryNthTour, IsActive = rule.IsActive, AppliedThrough = FormatDate(rule.AppliedThrough),
+					TimeOffType = rule.TimeOffTypeId.HasValue && typeNames.TryGetValue(rule.TimeOffTypeId.Value, out var typeName) ? typeName : null,
 					Members = members.OrderBy(m => m.ReliefGroup).Select(m => L("ReliefMemberGroup", NameFor(m.UserId), m.ReliefGroup)).ToList()
 				});
 			}
@@ -475,7 +494,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			model.ReliefInput = new ReliefRuleInput
 			{
 				ShiftId = shift.ShiftId, ReliefRuleId = editing?.ReliefRuleId ?? 0, Name = editing?.Name ?? L("DefaultReliefName"),
-				EveryNthTour = editing?.EveryNthTour ?? model.SuggestedEveryNthTour ?? 7, Groups = editingGroups
+				EveryNthTour = editing?.EveryNthTour ?? model.SuggestedEveryNthTour ?? 7, Groups = editingGroups, TimeOffTypeId = editing?.TimeOffTypeId
 			};
 			foreach (var userId in memberIds.OrderBy(u => NameFor(u), StringComparer.CurrentCultureIgnoreCase))
 				model.Members.Add(new ShiftMemberRow { UserId = userId, Name = NameFor(userId), Group = editingGroups.TryGetValue(userId, out var g) ? g : 0 });
@@ -485,7 +504,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			{
 				model.ReliefDays.Add(new ReliefDayRow
 				{
-					Id = day.ShiftReliefDayId, Member = NameFor(day.UserId), Day = FormatDate(day.Day), Cancelled = day.CancelledOn.HasValue, Past = day.Day.Date <= today
+					Id = day.ShiftReliefDayId, Member = NameFor(day.UserId), Day = FormatDate(day.Day), Cancelled = day.CancelledOn.HasValue, Past = day.Day.Date <= today,
+					AsTimeOff = day.TimeOffRequestId.HasValue
 				});
 			}
 
@@ -587,7 +607,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var outcome = await _rotations.SaveReliefRuleAsync(new ReliefRule
 			{
 				ReliefRuleId = input.ReliefRuleId, DepartmentId = DepartmentId, ShiftId = input.ShiftId, Name = input.Name?.Trim(), EveryNthTour = input.EveryNthTour,
-				IsActive = true
+				TimeOffTypeId = input.TimeOffTypeId > 0 ? input.TimeOffTypeId : null, IsActive = true
 			}, groups, UserId, cancellationToken);
 			Flash(outcome.Succeeded ? L("ReliefRuleSaved") : null, outcome.Succeeded ? null : ErrorText(outcome));
 			return RedirectToAction(nameof(Shift), new { id = input.ShiftId });
@@ -797,34 +817,101 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (!string.IsNullOrWhiteSpace(at) &&
 			    DateTime.TryParse(at, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out var moment))
 				atUtc = DateTime.SpecifyKind(moment, DateTimeKind.Utc);
-			var evaluation = await _positions.EvaluateDayAsync(DepartmentId, id, atUtc);
+			// Suggestions read the department's off-duty members, availability and certifications: worked out for whoever can manage the shift.
+			var canManage = CanManageShift(shift);
+			var evaluation = await _positions.EvaluateDayAsync(DepartmentId, id, atUtc, canManage);
 			if (evaluation == null)
 				return NotFound();
 
 			var department = await DepartmentAsync();
 			await NamesAsync();
 			var roles = (await _roles.GetRolesForDepartmentAsync(DepartmentId) ?? new List<PersonnelRole>()).GroupBy(r => r.PersonnelRoleId).ToDictionary(r => r.Key, r => r.First().Name);
+			string RoleName(int? roleId) => roleId.HasValue && roles.TryGetValue(roleId.Value, out var rn) ? rn : string.Empty;
+			var positionNames = evaluation.Positions.Where(f => f.Position != null).GroupBy(f => f.Position.ShiftPositionId).ToDictionary(f => f.Key, f => f.First().Position.Name);
 			var model = new DayPositionsView
 			{
 				ShiftId = shift.ShiftId, ShiftDayId = id, ShiftName = shift.Name, Day = FormatDate(day.Day),
 				Window = FormatInstant(evaluation.StartsOnUtc, department) + " – " + FormatInstant(evaluation.EndsOnUtc, department),
-				CanManage = CanManageShift(shift), RequiredShortfall = evaluation.RequiredShortfall
+				CanManage = canManage, RequiredShortfall = evaluation.RequiredShortfall, HasSuggestions = evaluation.HasSuggestions, At = at
 			};
 			foreach (var fill in evaluation.Positions)
 			{
 				model.Positions.Add(new DayPositionRow
 				{
+					ShiftPositionId = fill.Position?.ShiftPositionId ?? 0,
 					Name = fill.Position?.Name, IsRequired = fill.Position?.IsRequired ?? false, Active = fill.Active, MinimumCount = fill.Position?.MinimumCount ?? 0,
 					Shortfall = fill.Shortfall,
 					Seats = fill.Seats.Select(s => new DaySeatRow
 					{
-						Name = NameFor(s.UserId), Acting = s.Acting, PayCode = s.PayCode, QualificationWarning = s.QualificationWarning,
-						ViaRole = s.ViaRoleId.HasValue && roles.TryGetValue(s.ViaRoleId.Value, out var rn) ? rn : string.Empty
+						Name = NameFor(s.UserId), Acting = s.Acting, PayCode = s.PayCode, QualificationWarning = s.QualificationWarning, ViaRole = RoleName(s.ViaRoleId),
+						Overridden = s.Overridden, ShiftSeatOverrideId = s.ShiftSeatOverrideId
 					}).ToList(),
-					Blocked = (fill.BlockedUserIds ?? new List<string>()).Select(NameFor).ToList()
+					Blocked = (fill.BlockedUserIds ?? new List<string>()).Select(NameFor).ToList(),
+					BlockedMembers = (fill.BlockedUserIds ?? new List<string>()).Select(u => new DayMemberRow { UserId = u, Name = NameFor(u) }).ToList(),
+					Suggestions = (fill.Suggestions ?? new List<SeatSuggestion>()).Select(g => new DaySuggestionRow
+					{
+						MoveUp = g.Kind == SeatSuggestionKinds.MoveUp, Name = NameFor(g.UserId), ViaRole = RoleName(g.ViaRoleId), Acting = g.Acting, PayCode = g.PayCode,
+						QualificationWarning = g.QualificationWarning, StandBy = g.StandBy,
+						FromPosition = g.FromShiftPositionId.HasValue && positionNames.TryGetValue(g.FromShiftPositionId.Value, out var from) ? from : null,
+						FromOptionalSeat = g.FromOptionalSeat, Backfill = string.IsNullOrWhiteSpace(g.BackfillUserId) ? null : NameFor(g.BackfillUserId),
+						BackfillOnDuty = g.BackfillOnDuty
+					}).ToList()
 				});
 			}
+
+			await HandoverAsync(model);
 			return View(model);
+		}
+
+		/// <summary>Template keys (any pack) whose department clone is a shift handover record (§4.4 handover from the roster day, free tier).</summary>
+		public const string HandoverTemplateSuffix = ".shift-handover";
+
+		/// <summary>
+		/// The day's "Start handover" link: the department's published, not retired handover record (cloned from a shift-handover template) for a
+		/// member who may create records; otherwise, for a member who may change record definitions, a link to the template catalog. Records off:
+		/// neither. A failed read leaves both out.
+		/// </summary>
+		private async Task HandoverAsync(DayPositionsView model)
+		{
+			try
+			{
+				var state = await _records.GetModuleStateAsync(DepartmentId);
+				if (state == null || !state.RecordsUsable)
+					return;
+				var handover = (await _recordDefinitions.ListAsync(DepartmentId) ?? new List<RecordDefinitionSummary>())
+					.Where(d => !d.Retired && d.PublishedVersion.HasValue && !string.IsNullOrWhiteSpace(d.TemplateKey) &&
+					            d.TemplateKey.EndsWith(HandoverTemplateSuffix, StringComparison.OrdinalIgnoreCase))
+					.OrderBy(d => d.Name, StringComparer.CurrentCultureIgnoreCase).FirstOrDefault();
+				if (handover != null && ClaimsAuthorizationHelper.CanCreateRecord())
+					model.HandoverDefinitionKey = handover.Key;
+				else if (handover == null && User.HasClaim(ResgridClaimTypes.Resources.RecordDefinition, ResgridClaimTypes.Actions.Update))
+					model.CanInstallHandover = true;
+			}
+			catch (Exception ex)
+			{
+				Resgrid.Framework.Logging.LogException(ex);
+			}
+		}
+
+		/// <summary>Seats a member the seat's Block mode keeps out, on this shift day only (audited with the request's IP and user agent).</summary>
+		[HttpPost]
+		[ValidateAntiForgeryToken]
+		public async Task<IActionResult> OverrideSeat(int shiftDayId, int shiftPositionId, string memberUserId, string at, CancellationToken cancellationToken)
+		{
+			var outcome = await _positions.OverrideSeatAsync(DepartmentId, shiftDayId, shiftPositionId, memberUserId, UserId,
+				IpAddressHelper.GetRequestIP(Request, true), Request.Headers["User-Agent"].ToString(), cancellationToken);
+			Flash(outcome.Succeeded ? L("SeatOverridden") : null, outcome.Succeeded ? null : ErrorText(outcome));
+			return RedirectToAction(nameof(Day), new { id = shiftDayId, at = string.IsNullOrWhiteSpace(at) ? null : at });
+		}
+
+		[HttpPost]
+		[ValidateAntiForgeryToken]
+		public async Task<IActionResult> RemoveSeatOverride(int id, int shiftDayId, string at, CancellationToken cancellationToken)
+		{
+			var outcome = await _positions.RemoveSeatOverrideAsync(DepartmentId, id, UserId, IpAddressHelper.GetRequestIP(Request, true),
+				Request.Headers["User-Agent"].ToString(), cancellationToken);
+			Flash(outcome.Succeeded ? L("SeatOverrideRemoved") : null, outcome.Succeeded ? null : ErrorText(outcome));
+			return RedirectToAction(nameof(Day), new { id = shiftDayId, at = string.IsNullOrWhiteSpace(at) ? null : at });
 		}
 	}
 }

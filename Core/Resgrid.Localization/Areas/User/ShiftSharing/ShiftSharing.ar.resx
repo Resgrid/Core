@@ -1,0 +1,585 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>المشاركة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ModuleSubtitle" xml:space="preserve">
+    <value>موجزات التقويم وروابط الجدول المباشرة وشاشات المراكز ونسخ مطبوعة من جدول المناوبات.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabSharing" xml:space="preserve">
+    <value>المشاركة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabDayRoster" xml:space="preserve">
+    <value>جدول اليوم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Never" xml:space="preserve">
+    <value>أبدًا</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyFeedTitle" xml:space="preserve">
+    <value>الاشتراك في مناوباتي</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyFeedHelp" xml:space="preserve">
+    <value>أضف مناوباتك إلى تقويم Google أو Outlook أو تقويم Apple. يتحقق تطبيق التقويم من الرابط تلقائيًا، فتظهر التسجيلات والتبادلات والتعيينات دون أن تفعل شيئًا. لا يعرض الرابط أبدًا بيانات الاتصال الخاصة بالآخرين.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeedsOff" xml:space="preserve">
+    <value>موجزات التقويم معطلة على هذا الخادم.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyFeedNone" xml:space="preserve">
+    <value>ليس لديك رابط تقويم للمناوبات بعد.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreateMyFeed" xml:space="preserve">
+    <value>إنشاء رابط التقويم الخاص بي</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyFeedActive" xml:space="preserve">
+    <value>رابط تقويم مناوباتك مفعّل (أُنشئ في {0}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LastUsed" xml:space="preserve">
+    <value>آخر قراءة بواسطة تطبيق تقويم: {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyFeedReplaceHelp" xml:space="preserve">
+    <value>يُعرض الرابط مرة واحدة فقط عند إنشائه. إذا فقدته أو حصل عليه شخص آخر، فأنشئ رابطًا جديدًا: يتوقف الرابط القديم عن العمل فورًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReplaceMyFeed" xml:space="preserve">
+    <value>إنشاء رابط جديد</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotateConfirm" xml:space="preserve">
+    <value>إنشاء رابط جديد؟ يتوقف الرابط الحالي عن العمل فورًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RevokeConfirm" xml:space="preserve">
+    <value>إيقاف هذا؟ يتوقف الرابط عن العمل فورًا ولا يمكن إعادة تشغيله.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Revoke" xml:space="preserve">
+    <value>إيقاف</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rotate" xml:space="preserve">
+    <value>رابط جديد</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyFeedRevoked" xml:space="preserve">
+    <value>تم إيقاف رابط تقويم مناوباتك.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Revoked" xml:space="preserve">
+    <value>تم الإيقاف. لم يعد الرابط يعمل.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DepartmentFeedsTitle" xml:space="preserve">
+    <value>موجزات تقويم القسم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DepartmentFeedsHelp" xml:space="preserve">
+    <value>تقويم لأيام المناوبات لبعض المجموعات أو للقسم كله، مع أسماء المناوبين (أو عددهم فقط) والمواقع الشاغرة. دون بيانات اتصال أبدًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LinksTitle" xml:space="preserve">
+    <value>روابط الجدول المباشرة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LinksHelp" xml:space="preserve">
+    <value>صفحة ويب يمكن لأي شخص لديه الرابط فتحها: من هو في المناوبة والمواقع الشاغرة، محدّثة باستمرار. تنتهي صلاحية الروابط، ويمكنك إيقاف أي رابط في أي وقت.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DisplaysTitle" xml:space="preserve">
+    <value>شاشات المراكز</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DisplaysHelp" xml:space="preserve">
+    <value>صفحة بملء الشاشة لشاشة على جدار المركز: المناوبة الحالية والتالية، ومن فيها والمواقع الشاغرة. تتحدث تلقائيًا كل دقيقة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeStation" xml:space="preserve">
+    <value>المركز: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeAllGroups" xml:space="preserve">
+    <value>كل المجموعات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeGroups" xml:space="preserve">
+    <value>المجموعات: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeShifts" xml:space="preserve">
+    <value>المناوبات: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeDaysAhead" xml:space="preserve">
+    <value>{0} يومًا مقدمًا</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeNamesOff" xml:space="preserve">
+    <value>الأعداد فقط</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeStatic" xml:space="preserve">
+    <value>مع الطواقم الثابتة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeMap" xml:space="preserve">
+    <value>خرائط</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoneYet" xml:space="preserve">
+    <value>لا يوجد بعد.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColName" xml:space="preserve">
+    <value>الاسم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColShows" xml:space="preserve">
+    <value>يعرض</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColCreated" xml:space="preserve">
+    <value>أُنشئ</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColExpires" xml:space="preserve">
+    <value>تنتهي الصلاحية</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColLastUsed" xml:space="preserve">
+    <value>آخر فتح</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColViews" xml:space="preserve">
+    <value>المشاهدات (30 يومًا)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColStatus" xml:space="preserve">
+    <value>الحالة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColActions" xml:space="preserve">
+    <value>الإجراءات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoExpiry" xml:space="preserve">
+    <value>لا تنتهي صلاحيته</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusActive" xml:space="preserve">
+    <value>مفعّل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusRevoked" xml:space="preserve">
+    <value>موقوف</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusExpired" xml:space="preserve">
+    <value>منتهي الصلاحية</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewFeed" xml:space="preserve">
+    <value>موجز تقويم جديد</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewLink" xml:space="preserve">
+    <value>رابط جدول مباشر جديد</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewDisplay" xml:space="preserve">
+    <value>شاشة مركز جديدة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreateFeed" xml:space="preserve">
+    <value>إنشاء الموجز</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreateLink" xml:space="preserve">
+    <value>إنشاء الرابط</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreateDisplay" xml:space="preserve">
+    <value>إنشاء الشاشة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldName" xml:space="preserve">
+    <value>الاسم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldNameHelp" xml:space="preserve">
+    <value>لقائمتك. تعرضه تطبيقات التقويم كاسم للتقويم؛ ولا تعرضه صفحة الجدول المباشر.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldNameHelpDisplay" xml:space="preserve">
+    <value>لقائمتك، مثل موقع الشاشة. تعرض الشاشة اسم المركز.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldStation" xml:space="preserve">
+    <value>المركز (المجموعة)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChooseStation" xml:space="preserve">
+    <value>اختر مركزًا</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldGroups" xml:space="preserve">
+    <value>المجموعات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldGroupsHelp" xml:space="preserve">
+    <value>اتركه فارغًا لكل المجموعات.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldGroupsHelpLocked" xml:space="preserve">
+    <value>اختر مجموعة واحدة على الأقل من مجموعاتك.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldShifts" xml:space="preserve">
+    <value>المناوبات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldShiftsHelp" xml:space="preserve">
+    <value>اتركه فارغًا لكل المناوبات.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldDaysAhead" xml:space="preserve">
+    <value>أيام مقدمًا</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldIncludeNames" xml:space="preserve">
+    <value>إظهار الأسماء</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldIncludeNamesHelp" xml:space="preserve">
+    <value>عند الإيقاف: عدد المناوبين فقط.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldIncludeStatic" xml:space="preserve">
+    <value>تضمين الطواقم الثابتة (طواقم الوحدات)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldShowMap" xml:space="preserve">
+    <value>إظهار خريطة لكل مركز</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldExpires" xml:space="preserve">
+    <value>تنتهي الصلاحية بعد (أيام)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldExpiresHelp" xml:space="preserve">
+    <value>من 1 إلى 365 يومًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IssuedTitle" xml:space="preserve">
+    <value>انسخ الرابط الآن</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IssuedHelp" xml:space="preserve">
+    <value>هذه هي المرة الوحيدة التي يُعرض فيها الرابط. يمكن لأي شخص لديه فتحه. إذا انتشر، فأنشئ رابطًا جديدًا أو أوقفه.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IssuedFeedUrl" xml:space="preserve">
+    <value>رابط التقويم (الصقه في تطبيق التقويم)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IssuedPageUrl" xml:space="preserve">
+    <value>رابط الصفحة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IssuedSubscribe" xml:space="preserve">
+    <value>الاشتراك في تطبيق التقويم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IssuedSubscribeHelp" xml:space="preserve">
+    <value>على هاتف أو حاسوب فيه تطبيق تقويم، يفتح هذا التطبيق لإضافة التقويم. وإلا فانسخ الرابط أعلاه.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IssuedOpen" xml:space="preserve">
+    <value>فتح الصفحة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IssuedExpires" xml:space="preserve">
+    <value>تنتهي صلاحية الرابط في {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IssuedDone" xml:space="preserve">
+    <value>تم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorDisabled" xml:space="preserve">
+    <value>المشاركة غير متاحة لقسمك.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNotAllowed" xml:space="preserve">
+    <value>ليس لديك صلاحية مشاركة جداول المناوبات.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorGroupNotAllowed" xml:space="preserve">
+    <value>يمكنك مشاركة مجموعاتك فقط.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInvalidName" xml:space="preserve">
+    <value>أدخل اسمًا لا يزيد على 100 حرف.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInvalidScope" xml:space="preserve">
+    <value>تحقق من المجموعات والمناوبات: إحداها لا تتبع قسمك.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInvalidExpiry" xml:space="preserve">
+    <value>اختر مدة صلاحية من 1 إلى 365 يومًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInvalidStation" xml:space="preserve">
+    <value>اختر مركزًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNotFound" xml:space="preserve">
+    <value>لم يعد ذلك الرابط موجودًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterUnavailable" xml:space="preserve">
+    <value>تتعذر قراءة الجدول الآن. حاول مرة أخرى بعد بضع دقائق.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StateOnDuty" xml:space="preserve">
+    <value>في المناوبة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatePending" xml:space="preserve">
+    <value>قيد الانتظار</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StateOff" xml:space="preserve">
+    <value>خارج المناوبة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoShifts" xml:space="preserve">
+    <value>لا توجد مناوبات في هذا اليوم.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Shift" xml:space="preserve">
+    <value>مناوبة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Station" xml:space="preserve">
+    <value>مركز</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Position" xml:space="preserve">
+    <value>موقع</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColGroup" xml:space="preserve">
+    <value>المجموعة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColMember" xml:space="preserve">
+    <value>العضو</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColRoles" xml:space="preserve">
+    <value>الأدوار</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColTime" xml:space="preserve">
+    <value>الوقت</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoGroup" xml:space="preserve">
+    <value>بلا مجموعة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Traded" xml:space="preserve">
+    <value>مُبدَّلة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenPositions" xml:space="preserve">
+    <value>المواقع الشاغرة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DayRosterTitle" xml:space="preserve">
+    <value>جدول اليوم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldDate" xml:space="preserve">
+    <value>التاريخ</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldGroup" xml:space="preserve">
+    <value>المجموعة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Show" xml:space="preserve">
+    <value>عرض</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DownloadPdf" xml:space="preserve">
+    <value>تنزيل PDF</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Print" xml:space="preserve">
+    <value>طباعة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PrintedOn" xml:space="preserve">
+    <value>طُبع في {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LinkedRosterTitle" xml:space="preserve">
+    <value>جدول {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LinkedRosterHelp" xml:space="preserve">
+    <value>مُشارك مع قسمك عبر رابط أقسام: من في المناوبة والمواقع الشاغرة للأيام السبعة القادمة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BackToLinks" xml:space="preserve">
+    <value>العودة إلى روابط الأقسام</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LinkShareRoster" xml:space="preserve">
+    <value>جدول المناوبات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LinkShareRosterHelp" xml:space="preserve">
+    <value>يمكن للقسم الآخر رؤية جدول مناوباتك للأيام السبعة القادمة: من في المناوبة ومجموعاتهم وأدوارهم والمواقع الشاغرة. الأسماء فقط، دون بيانات اتصال أبدًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LinkRosterKind" xml:space="preserve">
+    <value>جدول المناوبات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewLinkedRoster" xml:space="preserve">
+    <value>عرض الجدول</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublicRosterTitle" xml:space="preserve">
+    <value>جدول المناوبات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublicUpdated" xml:space="preserve">
+    <value>حُدّث في {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublicTimeZone" xml:space="preserve">
+    <value>الأوقات بتوقيت القسم ({0}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublicNoShifts" xml:space="preserve">
+    <value>لا توجد مناوبات في هذه الفترة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublicNow" xml:space="preserve">
+    <value>جارية الآن</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublicOnDutyCount" xml:space="preserve">
+    <value>{0} في المناوبة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublicOpenCount" xml:space="preserve">
+    <value>{0} شاغر</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublicMapAlt" xml:space="preserve">
+    <value>خريطة {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublicUnavailableTitle" xml:space="preserve">
+    <value>هذا الرابط غير متاح</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublicUnavailableHelp" xml:space="preserve">
+    <value>ربما انتهت صلاحيته أو أُوقف، أو تتعذر قراءة الجدول الآن. اطلب من القسم رابطًا جديدًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DisplayNow" xml:space="preserve">
+    <value>الآن</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DisplayNext" xml:space="preserve">
+    <value>التالي</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DisplayNothingNow" xml:space="preserve">
+    <value>لا توجد مناوبة الآن</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DisplayNothingNext" xml:space="preserve">
+    <value>لا شيء مجدول</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DisplayFull" xml:space="preserve">
+    <value>مكتملة العدد</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

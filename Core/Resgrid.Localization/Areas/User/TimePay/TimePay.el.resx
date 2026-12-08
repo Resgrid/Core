@@ -1065,6 +1065,33 @@
     <value>Διαχωρισμένο με κάθετη γραμμή (|)</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="FormatXlsx" xml:space="preserve">
+    <value>Υπολογιστικό φύλλο (.xlsx)</value>
+  </data>
+  <data name="EgressTitle" xml:space="preserve">
+    <value>Αποστολή αρχείων εκτός Resgrid</value>
+  </data>
+  <data name="EgressHelp" xml:space="preserve">
+    <value>Η λήψη αρχείου μισθοδοσίας από τη σελίδα εξαγωγής δεν χρειάζεται τίποτε άλλο. Ένα βήμα ροής εργασίας στο έναυσμα «Εξαγωγή μισθοδοσίας» μπορεί επίσης να στείλει το αρχείο με email ή να το ανεβάσει σε προορισμό που επιλέγει ο οργανισμός σας· στέλνει αρχεία μόνο αφού κάποιος με δικαίωμα Εξαγωγής μισθοδοσίας το επιβεβαιώσει για αυτό το προφίλ. Η αλλαγή μορφής, στηλών ή ποσών ακυρώνει την επιβεβαίωση.</value>
+  </data>
+  <data name="EgressAcknowledgedOn" xml:space="preserve">
+    <value>Επιβεβαιώθηκε στις {0}: τα βήματα ροής εργασίας μπορούν να στέλνουν τα αρχεία αυτού του προφίλ.</value>
+  </data>
+  <data name="EgressNotAcknowledged" xml:space="preserve">
+    <value>Δεν έχει επιβεβαιωθεί: τα βήματα ροής εργασίας δεν στέλνουν τα αρχεία αυτού του προφίλ.</value>
+  </data>
+  <data name="EgressAcknowledge" xml:space="preserve">
+    <value>Επιβεβαίωση αποστολής αρχείων</value>
+  </data>
+  <data name="EgressWithdraw" xml:space="preserve">
+    <value>Ανάκληση της επιβεβαίωσης</value>
+  </data>
+  <data name="EgressAcknowledged" xml:space="preserve">
+    <value>Τα βήματα ροής εργασίας μπορούν πλέον να στέλνουν τα αρχεία αυτού του προφίλ.</value>
+  </data>
+  <data name="EgressWithdrawn" xml:space="preserve">
+    <value>Τα βήματα ροής εργασίας δεν στέλνουν πλέον τα αρχεία αυτού του προφίλ.</value>
+  </data>
   <data name="FormatSemicolon" xml:space="preserve">
     <value>Διαχωρισμένο με ερωτηματικό</value>
     <comment>machine-translated</comment>
@@ -2184,5 +2211,146 @@
   <data name="PresetLegalNotice" xml:space="preserve">
     <value>Δεν αποτελεί νομική συμβουλή. Οι προρυθμίσεις (US FLSA εβδομάδα 40 ωρών και 7(k), ιδιωτικό ΕΚΑΒ, χρόνος εργασίας ΕΕ και ΗΒ) είναι προτεινόμενα σημεία εκκίνησης από δημοσιευμένους κανόνες. Τα όρια υπερωριών, οι περίοδοι εργασίας και τα όρια μέσου όρου διαφέρουν ανά δικαιοδοσία και σύμβαση και αλλάζουν με τον χρόνο. Επιβεβαιώστε κάθε αριθμό με τη νομοθεσία της δικαιοδοσίας σας, τις συμβάσεις εργασίας σας και τον νομικό σας ή μισθοδοτικό σύμβουλο πριν πληρώσετε με ένα σύνολο κανόνων.</value>
     <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorApproverHasLines" xml:space="preserve">
+    <value>Προσθέσατε ή αλλάξατε γραμμές σε αυτή την κάρτα χρόνου, οπότε πρέπει να την εγκρίνει άλλος εγκρίνων.</value>
+  </data>
+  <data name="ApproverHasLinesNote" xml:space="preserve">
+    <value>Προσθέσατε ή αλλάξατε γραμμές σε αυτή την κάρτα. Την εγκρίνει άλλος εγκρίνων.</value>
+  </data>
+  <data name="ErrorLocationRequired" xml:space="preserve">
+    <value>Ο οργανισμός σας δέχεται χτυπήματα κάρτας μόνο σε σταθμό. Επιτρέψτε την τοποθεσία σε αυτή τη συσκευή και δοκιμάστε ξανά ή εισαγάγετε κωδικό σταθμού.</value>
+  </data>
+  <data name="ErrorOutsideGeofence" xml:space="preserve">
+    <value>Αυτό το χτύπημα είναι εκτός όλων των σταθμών που ελέγχει ο οργανισμός σας. Χτυπήστε κάρτα σε σταθμό ή εισαγάγετε κωδικό σταθμού.</value>
+  </data>
+  <data name="ErrorKioskCodeInvalid" xml:space="preserve">
+    <value>Αυτός ο κωδικός σταθμού δεν είναι τρέχων. Εισαγάγετε τον κωδικό που δείχνει τώρα η οθόνη του σταθμού.</value>
+  </data>
+  <data name="ErrorKioskNotFound" xml:space="preserve">
+    <value>Αυτό το τερματικό σταθμού δεν βρέθηκε.</value>
+  </data>
+  <data name="ErrorPaySourcesUnavailable" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η ανάγνωση των εγγραφών βαρδιών αυτή τη στιγμή, οπότε η κάρτα χρόνου δεν ανακατασκευάστηκε. Δοκιμάστε ξανά σε λίγα λεπτά.</value>
+  </data>
+  <data name="Finding_recall_callback" xml:space="preserve">
+    <value>Απάντησε σε ανάκληση ότι έρχεται: επιβεβαιώστε τις ώρες ανάκλησης που εργάστηκε.</value>
+  </data>
+  <data name="Finding_nominal_fee_ceiling" xml:space="preserve">
+    <value>Η αμοιβή ανά κλήση και τα επιδόματα αυτής της περιόδου υπερβαίνουν το μερίδιο ονομαστικής αμοιβής του οργανισμού. Επιβεβαιώστε με τον δικό σας σύμβουλο.</value>
+  </data>
+  <data name="Finding_status_guard" xml:space="preserve">
+    <value>Αμοιβή εθελοντικού τύπου (ανά κλήση ή επίδομα) σε ημέρα με αμειβόμενες ώρες. Επιβεβαιώστε ότι η εθελοντική εργασία δεν είναι η ίδια υπηρεσία.</value>
+  </data>
+  <data name="Finding_outside_geofence" xml:space="preserve">
+    <value>Χτύπημα κάρτας εκτός όλων των σταθμών που ελέγχει ο οργανισμός.</value>
+  </data>
+  <data name="Finding_balance_short" xml:space="preserve">
+    <value>Η άδεια σε αυτή την κάρτα υπερβαίνει το υπόλοιπο αδείας.</value>
+  </data>
+  <data name="RuleKindPerCallPay" xml:space="preserve">
+    <value>Αμοιβή ανά κλήση</value>
+  </data>
+  <data name="RuleKindNominalFeeCeiling" xml:space="preserve">
+    <value>Ανώτατο όριο ονομαστικής αμοιβής (εθελοντές)</value>
+  </data>
+  <data name="RuleKindStatusGuard" xml:space="preserve">
+    <value>Έλεγχος ιδιότητας (αμειβόμενο προσωπικό ως εθελοντές)</value>
+  </data>
+  <data name="GeofenceMode" xml:space="preserve">
+    <value>Έλεγχος τοποθεσίας χτυπήματος</value>
+  </data>
+  <data name="GeofenceModeOff" xml:space="preserve">
+    <value>Ανενεργό</value>
+  </data>
+  <data name="GeofenceModeRecord" xml:space="preserve">
+    <value>Καταγραφή και επισήμανση χτυπημάτων εκτός σταθμού</value>
+  </data>
+  <data name="GeofenceModeRequire" xml:space="preserve">
+    <value>Αποδοχή χτυπημάτων μόνο σε σταθμό</value>
+  </data>
+  <data name="GeofenceRadiusMeters" xml:space="preserve">
+    <value>Ακτίνα σταθμού (μέτρα)</value>
+  </data>
+  <data name="GeofenceHelp" xml:space="preserve">
+    <value>Ελέγχει τη θέση κάθε χτυπήματος σε σχέση με τις τοποθεσίες των σταθμών. Η ακρίβεια που αναφέρει η συσκευή διευρύνει την ακτίνα. Ένας κωδικός σταθμού από οθόνη τερματικού μετρά ως χτύπημα σε εκείνον τον σταθμό.</value>
+  </data>
+  <data name="PunchPlaceNoLocation" xml:space="preserve">
+    <value>Χωρίς τοποθεσία</value>
+  </data>
+  <data name="PunchPlaceInside" xml:space="preserve">
+    <value>Σε σταθμό</value>
+  </data>
+  <data name="PunchPlaceOutside" xml:space="preserve">
+    <value>Εκτός σταθμών</value>
+  </data>
+  <data name="PunchPlaceNoStation" xml:space="preserve">
+    <value>Δεν ελέγχθηκε</value>
+  </data>
+  <data name="PunchPlaceKiosk" xml:space="preserve">
+    <value>Τερματικό σταθμού</value>
+  </data>
+  <data name="LastPunchOutsideGeofence" xml:space="preserve">
+    <value>Το τελευταίο σας χτύπημα ήταν εκτός όλων των σταθμών. Ο εγκρίνων το βλέπει στην κάρτα χρόνου σας.</value>
+  </data>
+  <data name="StationCode" xml:space="preserve">
+    <value>Κωδικός σταθμού</value>
+  </data>
+  <data name="StationCodeHelp" xml:space="preserve">
+    <value>Προαιρετικό: ο κωδικός στην οθόνη τερματικού σταθμού.</value>
+  </data>
+  <data name="GeofenceRecordHint" xml:space="preserve">
+    <value>Ο οργανισμός σας καταγράφει πού γίνονται τα χτυπήματα. Το πρόγραμμα περιήγησης ζητά την τοποθεσία σας.</value>
+  </data>
+  <data name="GeofenceRequireHint" xml:space="preserve">
+    <value>Ο οργανισμός σας δέχεται χτυπήματα μόνο σε σταθμό. Το πρόγραμμα περιήγησης ζητά την τοποθεσία σας ή εισαγάγετε κωδικό σταθμού.</value>
+  </data>
+  <data name="StationKiosks" xml:space="preserve">
+    <value>Τερματικά σταθμών</value>
+  </data>
+  <data name="StationKiosk" xml:space="preserve">
+    <value>Τερματικό σταθμού</value>
+  </data>
+  <data name="StationKiosksHelp" xml:space="preserve">
+    <value>Ανοίξτε μια οθόνη τερματικού σε συσκευή του σταθμού. Τα μέλη εισάγουν ή σαρώνουν τον κωδικό στο δικό τους τηλέφωνο για να χτυπήσουν κάρτα σε εκείνον τον σταθμό. Ο κωδικός αλλάζει κάθε 30 δευτερόλεπτα.</value>
+  </data>
+  <data name="NoKiosks" xml:space="preserve">
+    <value>Δεν υπάρχουν ακόμη τερματικά σταθμών.</value>
+  </data>
+  <data name="OpenKioskScreen" xml:space="preserve">
+    <value>Άνοιγμα οθόνης</value>
+  </data>
+  <data name="AddKiosk" xml:space="preserve">
+    <value>Προσθήκη τερματικού</value>
+  </data>
+  <data name="Station" xml:space="preserve">
+    <value>Σταθμός</value>
+  </data>
+  <data name="NoStation" xml:space="preserve">
+    <value>Χωρίς σταθμό</value>
+  </data>
+  <data name="Archive" xml:space="preserve">
+    <value>Αρχειοθέτηση</value>
+  </data>
+  <data name="KioskSaved" xml:space="preserve">
+    <value>Το τερματικό αποθηκεύτηκε.</value>
+  </data>
+  <data name="KioskScreenHelp" xml:space="preserve">
+    <value>Για να χτυπήσετε κάρτα εδώ, εισαγάγετε αυτόν τον κωδικό στο ρολόι χρόνου του τηλεφώνου σας ή σαρώστε τον.</value>
+  </data>
+  <data name="KioskCodeChangesIn" xml:space="preserve">
+    <value>Ο κωδικός αλλάζει σε {0} δευτερόλεπτα.</value>
+  </data>
+  <data name="KioskQrAlt" xml:space="preserve">
+    <value>Σαρώστε για να ανοίξετε το ρολόι χρόνου με τον κωδικό αυτού του σταθμού</value>
+  </data>
+  <data name="ErrorApprovalChainDecides" xml:space="preserve">
+    <value>Την κάρτα αυτή την αποφασίζει η αλυσίδα εγκρίσεων του οργανισμού σας για κάρτες χρόνου. Ανοίξτε την στη σελίδα Εγκρίσεις ή επιστρέψτε την στο μέλος.</value>
+  </data>
+  <data name="ApprovalChainNote" xml:space="preserve">
+    <value>Την κάρτα αυτή την αποφασίζει η αλυσίδα εγκρίσεων του οργανισμού σας.</value>
+  </data>
+  <data name="OpenApproval" xml:space="preserve">
+    <value>Άνοιγμα της έγκρισης</value>
   </data>
 </root>

@@ -134,6 +134,8 @@
                     </ul>
                 </div>
             </div>
+            @* Workforce Pro tasks linked to the impairment (follow-ups), with "Create task" while licensed; renders nothing without Workforce Pro. *@
+            @await Component.InvokeAsync("DepartmentTaskLinks", new { sourceKind = (int)Resgrid.Model.DepartmentTasks.DepartmentTaskSourceKinds.Impairment, sourceRef = row.Id })
         </div>
         <div class="col-lg-5">
             <div class="ibox">

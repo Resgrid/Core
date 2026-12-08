@@ -30,7 +30,7 @@ namespace Resgrid.Tests.WorkforcePay
 	/// bank debit (C32, O12), and the Business Ops copy queued durably with the facts it was approved with (O11, O13).
 	/// </summary>
 	[TestFixture]
-	public class WorkforcePayRound2FixTests
+	public partial class WorkforcePayRound2FixTests
 	{
 		private sealed class Clock : TimeProvider
 		{
@@ -203,12 +203,12 @@ namespace Resgrid.Tests.WorkforcePay
 			Add(new WorkforcePayCode
 			{
 				Id = Reg, Code = "REG", Name = "Regular", Category = (int)PayCodeCategories.Regular, Basis = (int)PayCodeBases.Hourly, Multiplier = 1m,
-				CostingPayCode = (int)WorkHoursTypes.Regular, CountsAsHoursWorked = true, IsPaid = true, SortOrder = 1, Revision = 1
+				CostingPayCode = (int)Resgrid.Model.Workforce.PayCodes.Regular, CountsAsHoursWorked = true, IsPaid = true, SortOrder = 1, Revision = 1
 			});
 			Add(new WorkforcePayCode
 			{
 				Id = Ot, Code = "OT", Name = "Overtime", Category = (int)PayCodeCategories.Overtime, Basis = (int)PayCodeBases.Hourly, Multiplier = 1.5m,
-				CostingPayCode = (int)WorkHoursTypes.Overtime, CountsAsHoursWorked = true, IsPaid = true, SortOrder = 2, Revision = 1
+				CostingPayCode = (int)Resgrid.Model.Workforce.PayCodes.Overtime, CountsAsHoursWorked = true, IsPaid = true, SortOrder = 2, Revision = 1
 			});
 			Add(Calendar(Cal1, PayFrequencies.Weekly, true));
 			Add(RuleSet("rs-1", Cal1, mode, true));
@@ -256,7 +256,8 @@ namespace Resgrid.Tests.WorkforcePay
 		private static WorkforceWorkEntry Clone(WorkforceWorkEntry entry) => new WorkforceWorkEntry
 		{
 			DepartmentId = entry.DepartmentId, WorkforceWorkerId = entry.WorkforceWorkerId, WorkDate = entry.WorkDate, Hours = entry.Hours, HoursType = entry.HoursType,
-			IsApproved = entry.IsApproved, ExternalSource = entry.ExternalSource, ExternalId = entry.ExternalId
+			IsApproved = entry.IsApproved, ExternalSource = entry.ExternalSource, ExternalId = entry.ExternalId, TimecardLineId = entry.TimecardLineId,
+			ShiftDayId = entry.ShiftDayId
 		};
 
 		private WorkforceTimecard CardOf(string user, string calendarId = Cal1) =>
@@ -610,7 +611,7 @@ namespace Resgrid.Tests.WorkforcePay
 			var card = await MemberCardAsync(Mon.AddDays(1));
 			var stored = _rows.All.OfType<WorkforceTimecard>().Single();
 			var lines = JsonConvert.DeserializeObject<List<PayLine>>(stored.PayLinesJson);
-			lines.Should().OnlyContain(l => l.Paid == true && l.HoursType == (int)WorkHoursTypes.Regular, "a card priced now keeps the copy facts on its lines");
+			lines.Should().OnlyContain(l => l.Paid == true && l.HoursType == (int)Resgrid.Model.Workforce.PayCodes.Regular, "a card priced now keeps the copy facts on its lines");
 			foreach (var line in lines) { line.Paid = null; line.HoursType = null; }
 			stored.PayLinesJson = JsonConvert.SerializeObject(lines);
 
@@ -817,10 +818,14 @@ namespace Resgrid.Tests.WorkforcePay
 			await Service().SyncBusinessOpsCopyAsync(Dept, card.Id, Admin);
 
 			var copy = _workEntries.Values.Single();
-			copy.ExternalId.Should().Be($"{card.Id}:20261117:{(int)WorkHoursTypes.Regular}");
+			// One copy per timecard line (M0458): keyed by the line and carrying its id and shift day.
+			var line = _rows.Of<WorkforceTimeEntry>().Single(e => e.TimecardId == card.Id && e.Hours > 0);
+			copy.ExternalId.Should().Be($"{card.Id}:{line.Id}:20261117:{(int)Resgrid.Model.Workforce.PayCodes.Regular}");
+			copy.TimecardLineId.Should().Be(line.Id);
+			copy.ShiftDayId.Should().Be(line.ShiftDayId);
 			copy.ExternalSource.Should().Be(WorkforcePayService.BusinessOpsSource);
 			copy.Hours.Should().Be(8m);
-			copy.HoursType.Should().Be((int)WorkHoursTypes.Regular);
+			copy.HoursType.Should().Be((int)Resgrid.Model.Workforce.PayCodes.Regular);
 			copy.IsApproved.Should().BeTrue();
 
 			await Service().ReopenTimecardAsync(As(Admin), card.Id, "Wrong shift");

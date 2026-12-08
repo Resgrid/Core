@@ -1338,4 +1338,7 @@
     <value>Approvo la richiesta di assenza {0} (codice contenuto {1}).</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="StatementTimecardApproval" xml:space="preserve">
+    <value>Approvo il foglio presenze {0} (codice contenuto {1}).</value>
+  </data>
 </root>

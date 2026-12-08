@@ -176,7 +176,12 @@ namespace Resgrid.Tests.Services
 				// answers are outcomes (no free text is stored, §12.5).
 				("StaffingVacancies", "Cause"), ("StaffingVacancies", "ReasonCode"), ("VacancyCampaigns", "Channels"), ("VacancyOffers", "SkipReason"),
 				("VacancyOfferEvents", "Action"), ("Recalls", "Message"), ("Recalls", "ReportTo"), ("RecallResponses", "Answer"),
-				("RecallResponses", "EtaMinutes"), ("ShiftDeploymentHolds", "StartsOnUtc")
+				("RecallResponses", "EtaMinutes"), ("ShiftDeploymentHolds", "StartsOnUtc"),
+				// SM1/SM2 (M0454-M0455): notification policy choices, held notice text (as it would have been sent), share tokens (stored hashed,
+				// bearer secrets, not ADP), templates (ids only), view counts and effective-dated roster rows are operational (§12.5).
+				("ShiftNotificationPreferences", "OptOutCategories"), ("ShiftNotificationQueue", "Message"), ("RosterShareTokens", "TokenHash"),
+				("RosterShareTokens", "ScopeJson"), ("RosterShareTokens", "Name"), ("ShiftTemplates", "PayloadJson"), ("RosterShareViews", "Views"),
+				("ShiftPersons", "EffectiveFrom")
 			};
 
 			var boundFieldIds = AdpTableBindings.V1.SelectMany(b => b.Columns).Select(c => c.FieldId).ToHashSet(StringComparer.OrdinalIgnoreCase);

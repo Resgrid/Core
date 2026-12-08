@@ -30,6 +30,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 		private readonly IShiftTradeLedgerService _shiftTradeLedgerService;
 		private readonly IRecallService _recallService;
 		private readonly IVacancyService _vacancyService;
+		private readonly IRosterShareService _rosterShareService;
 
 		/// <summary>
 		/// Operations to perform against the security sub-system
@@ -37,7 +38,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 		public SecurityController(IDepartmentsService departmentsService, IDepartmentGroupsService departmentGroupsService,
 			IPermissionsService permissionsService, IPersonnelRolesService personnelRolesService, IUserProfileService userProfileService,
 			INovuProvider novuProvider, IDepartmentTasksService departmentTasksService, ITimeOffService timeOffService,
-			IShiftTradeLedgerService shiftTradeLedgerService, IRecallService recallService, IVacancyService vacancyService)
+			IShiftTradeLedgerService shiftTradeLedgerService, IRecallService recallService, IVacancyService vacancyService,
+			IRosterShareService rosterShareService = null)
 		{
 			_departmentsService = departmentsService;
 			_departmentGroupsService = departmentGroupsService;
@@ -50,6 +52,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 			_shiftTradeLedgerService = shiftTradeLedgerService;
 			_recallService = recallService;
 			_vacancyService = vacancyService;
+			_rosterShareService = rosterShareService;
 		}
 		#endregion Members and Constructors
 
@@ -141,6 +144,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 			await SetTradeLedgerRightsAsync(result.Data);
 			await SetRecallRightsAsync(result.Data);
 			await SetVacancyRightsAsync(result.Data);
+			await SetShiftSharingRightsAsync(result.Data);
 
 			result.PageSize = 1;
 			result.Status = ResponseHelper.Success;
@@ -241,6 +245,24 @@ namespace Resgrid.Web.Services.Controllers.v4
 			{
 				Resgrid.Framework.Logging.LogException(ex, "Security/GetCurrentUsersRights: the vacancy right could not be read; failing closed.");
 				data.CanManageVacancies = false;
+			}
+		}
+
+		/// <summary>
+		/// Shifts sharing navigation right (SM2): the user may share rosters (Share Shift Rosters 152 or a department admin; a group-locked
+		/// holder over at least one own group) and the Shifts module is on. Fails closed and never fails the rights call.
+		/// </summary>
+		private async Task SetShiftSharingRightsAsync(DepartmentRightsResultData data)
+		{
+			try
+			{
+				var access = _rosterShareService == null ? null : await _rosterShareService.GetAccessAsync(DepartmentId, UserId);
+				data.CanShareShiftRosters = access != null && access.Enabled && access.CanShareAny;
+			}
+			catch (System.Exception ex)
+			{
+				Resgrid.Framework.Logging.LogException(ex, "Security/GetCurrentUsersRights: the roster sharing right could not be read; failing closed.");
+				data.CanShareShiftRosters = false;
 			}
 		}
 	}

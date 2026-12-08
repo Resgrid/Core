@@ -80,6 +80,14 @@ namespace Resgrid.Model.Repositories
 		Task<ShiftReliefDay> GetByIdForDepartmentAsync(int departmentId, int shiftReliefDayId);
 	}
 
+	public interface IShiftSeatOverridesRepository : IRepository<ShiftSeatOverride>
+	{
+		/// <summary>The shift day's seat qualification overrides.</summary>
+		Task<List<ShiftSeatOverride>> GetForDayAsync(int departmentId, int shiftDayId);
+
+		Task<ShiftSeatOverride> GetByIdForDepartmentAsync(int departmentId, int shiftSeatOverrideId);
+	}
+
 	public interface IShiftPositionsRepository : IRepository<ShiftPosition>
 	{
 		/// <summary>The shift's live positions in sort order.</summary>

@@ -130,9 +130,10 @@ namespace Resgrid.Model.WorkforcePay
 		public bool IncludeAmounts { get; set; }
 		public List<PayrollExportColumn> Columns { get; set; } = new List<PayrollExportColumn>();
 
-		public static PayrollExportLayout From(WorkforcePayrollExportProfile profile) => new PayrollExportLayout
+		/// <param name="format">Another format for the same columns (a workbook's CSV preview); the profile's own when null.</param>
+		public static PayrollExportLayout From(WorkforcePayrollExportProfile profile, PayrollExportFormats? format = null) => new PayrollExportLayout
 		{
-			Format = (PayrollExportFormats)profile.Format, Grouping = (PayrollExportGroupings)profile.Grouping, IncludeHeader = profile.IncludeHeader,
+			Format = format ?? (PayrollExportFormats)profile.Format, Grouping = (PayrollExportGroupings)profile.Grouping, IncludeHeader = profile.IncludeHeader,
 			DateFormat = string.IsNullOrWhiteSpace(profile.DateFormat) ? "yyyy-MM-dd" : profile.DateFormat, DecimalPlaces = Math.Max(0, Math.Min(6, profile.DecimalPlaces)),
 			IncludeAmounts = profile.IncludeAmounts, Columns = PayrollExportFormatter.ParseColumns(profile.ColumnsJson)
 		};
@@ -342,8 +343,46 @@ namespace Resgrid.Model.WorkforcePay
 			}
 		}
 
+		/// <summary>
+		/// The file's bytes: the rendered text as UTF-8 (no byte order mark), or for <see cref="PayrollExportFormats.Xlsx"/> a workbook with one sheet.
+		/// Deterministic like the text formats (fixed entry order and timestamps), so the same timecards give the same checksum.
+		/// </summary>
+		public static byte[] RenderFile(PayrollExportLayout layout, IEnumerable<PayrollExportRow> rows)
+		{
+			if (layout.Format != PayrollExportFormats.Xlsx) return new UTF8Encoding(false).GetBytes(Render(layout, rows));
+			var records = Records(rows, layout.Grouping);
+			var all = layout.Columns ?? new List<PayrollExportColumn>();
+			var columns = all.Where(c => c.Field != PayrollExportFields.FileLine && (layout.IncludeAmounts || !PayrollExportFields.Money.Contains(c.Field))).ToList();
+			records = Order(records, columns, layout);
+			var sheet = new List<List<(string Text, decimal? Number)>>();
+			foreach (var line in all.Where(c => c.Field == PayrollExportFields.FileLine))
+				sheet.Add(new List<(string, decimal?)> { ((line.Constant ?? string.Empty).Replace("\r", " ").Replace("\n", " "), null) });
+			if (layout.IncludeHeader)
+				sheet.Add(columns.Select(c => (c.Header ?? c.Field, (decimal?)null)).ToList());
+			foreach (var record in records)
+				sheet.Add(columns.Select(c =>
+				{
+					var source = Source(record, c);
+					if (source == null) return (string.Empty, (decimal?)null);
+					return PayrollExportFields.IsNumber(c.Field) ? ((string)null, Number(source, c.Field, DecimalsFor(c, layout))) : (Text(source, c, layout), (decimal?)null);
+				}).ToList());
+			return XlsxSheetWriter.Write("Payroll", sheet);
+		}
+
+		/// <summary>The bytes a batch stores as text: Xlsx base64, everything else the text itself.</summary>
+		public static string StoredContent(PayrollExportFormats format, byte[] file) =>
+			format == PayrollExportFormats.Xlsx ? Convert.ToBase64String(file) : new UTF8Encoding(false).GetString(file);
+
+		/// <summary>A batch's stored content back to its file bytes (by its content type: Xlsx is stored base64).</summary>
+		public static byte[] FileBytes(string contentType, string storedContent) =>
+			string.Equals(contentType, XlsxContentType, StringComparison.OrdinalIgnoreCase)
+				? Convert.FromBase64String(storedContent ?? string.Empty) : new UTF8Encoding(false).GetBytes(storedContent ?? string.Empty);
+
+		public const string XlsxContentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+
 		public static string ContentType(PayrollExportFormats format) => format switch
 		{
+			PayrollExportFormats.Xlsx => XlsxContentType,
 			PayrollExportFormats.Json => "application/json",
 			PayrollExportFormats.Tsv => "text/tab-separated-values",
 			PayrollExportFormats.FixedWidth => "text/plain",
@@ -353,6 +392,7 @@ namespace Resgrid.Model.WorkforcePay
 
 		public static string Extension(PayrollExportFormats format) => format switch
 		{
+			PayrollExportFormats.Xlsx => "xlsx",
 			PayrollExportFormats.Json => "json",
 			PayrollExportFormats.Tsv => "tsv",
 			PayrollExportFormats.FixedWidth => "txt",
@@ -361,10 +401,13 @@ namespace Resgrid.Model.WorkforcePay
 		};
 
 		/// <summary>SHA-256 of the UTF-8 bytes, lowercase hex.</summary>
-		public static string Checksum(string text)
+		public static string Checksum(string text) => Checksum(Encoding.UTF8.GetBytes(text ?? string.Empty));
+
+		/// <summary>SHA-256 of the file bytes, lowercase hex (for text formats the same as <see cref="Checksum(string)"/>).</summary>
+		public static string Checksum(byte[] file)
 		{
 			using var sha = SHA256.Create();
-			var hash = sha.ComputeHash(Encoding.UTF8.GetBytes(text ?? string.Empty));
+			var hash = sha.ComputeHash(file ?? Array.Empty<byte>());
 			return string.Concat(hash.Select(b => b.ToString("x2", CultureInfo.InvariantCulture)));
 		}
 

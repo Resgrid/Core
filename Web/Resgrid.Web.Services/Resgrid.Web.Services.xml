@@ -5533,12 +5533,17 @@
             <param name="messageId">Integer message Identifier</param>
             <returns>MessageResult object populated with message information from the system.</returns>
         </member>
-        <member name="M:Resgrid.Web.Services.Controllers.v4.MessagesController.GetRecipients(System.Boolean,System.Boolean)">
+        <member name="M:Resgrid.Web.Services.Controllers.v4.MessagesController.GetRecipients(System.Boolean,System.Boolean,System.Boolean)">
             <summary>
             Gets all the recipients in the department plus default values the system accepts
             </summary>
             <param name="disallowNoone">Disallow adding a noone option</param>
             <param name="includeUnits">Include units in the response list</param>
+            <param name="includeCrews">
+            Include Shifts SM3 crews (only while Shifts.Rotations is on): "C:*" is the on-duty crew (whoever is on duty when the message is sent)
+            and "C:{label}" a crew (its members when sent). Off by default so existing clients see the list they always did. SendMessage expands
+            a recipient whose id starts with "C:" whatever its Type.
+            </param>
             <returns>MessageResult object populated with message information from the system.</returns>
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.MessagesController.SendMessage(Resgrid.Web.Services.Models.v4.Messages.NewMessageInput,System.Threading.CancellationToken)">
@@ -6858,6 +6863,10 @@
         <member name="M:Resgrid.Web.Services.Controllers.v4.ReviewsController.GetPolicy(System.String)">
             <summary>A checklist's review policy (Revision 0 and Policy None when it has none).</summary>
         </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ReviewsController.GetCrews">
+            <summary>The SM3 crew labels a CrewLead reviewer (ReviewerKind 4) can name now, besides "*" for whichever crew is on duty; empty while
+            the rotations bind none.</summary>
+        </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.ReviewsController.SavePolicy(Resgrid.Web.Services.Models.v4.Reviews.ReviewPolicySaveInput)">
             <summary>Save a checklist's review policy (Manage Checklists and a Workforce Pro seat); it applies to runs submitted afterwards.</summary>
         </member>
@@ -6899,7 +6908,7 @@
             <see cref="T:Resgrid.Model.Services.IShiftRotationService"/> and <see cref="T:Resgrid.Model.Services.IShiftPositionsService"/> decide every right (Manage Rotations, 147).
             </summary>
         </member>
-        <member name="M:Resgrid.Web.Services.Controllers.v4.RotationsController.#ctor(Resgrid.Model.Services.IShiftRotationService,Resgrid.Model.Services.IShiftPositionsService,Resgrid.Model.Services.IShiftsService,Resgrid.Model.Services.IPersonnelRolesService,Resgrid.Model.Services.IDepartmentsService)">
+        <member name="M:Resgrid.Web.Services.Controllers.v4.RotationsController.#ctor(Resgrid.Model.Services.IShiftRotationService,Resgrid.Model.Services.IShiftPositionsService,Resgrid.Model.Services.IShiftsService,Resgrid.Model.Services.IPersonnelRolesService,Resgrid.Model.Services.IDepartmentsService,Resgrid.Model.Services.ITimeOffService)">
             <summary>Shifts rotations and positions for the apps.</summary>
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.RotationsController.GetRotationAccess">
@@ -6977,8 +6986,22 @@
         <member name="M:Resgrid.Web.Services.Controllers.v4.RotationsController.DeleteRoleCoverage(System.Int32,System.Threading.CancellationToken)">
             <summary>Removes a coverage row.</summary>
         </member>
-        <member name="M:Resgrid.Web.Services.Controllers.v4.RotationsController.GetShiftDayPositions(System.Int32)">
-            <summary>A shift day's seats and who fills them (acting badge, qualification warnings, shortfall).</summary>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.RotationsController.GetShiftDayPositions(System.Int32,System.Boolean)">
+            <summary>
+            A shift day's seats and who fills them (acting badge, qualification warnings, overrides, shortfall). suggestions=true adds move-up and
+            backfill suggestions for each short, active seat when the caller can manage the shift (on demand: it reads the department's off-duty
+            members, availability and certifications). Suggestions assign nothing.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.RotationsController.OverrideSeat(Resgrid.Web.Services.Models.v4.Rotations.OverrideSeatInput,System.Threading.CancellationToken)">
+            <summary>
+            Seats a member the seat's Block mode keeps out (qualification not current) on one shift day, with a warning and the "Overridden" badge.
+            Manage Rotations for the shift; audited (Seat Qualification Overridden). not_blocked: the member is not on the day's roster, cannot sit
+            the seat, or the seat would not keep them out (Warn mode, or qualified). Data.Id is the override id (an existing one is returned).
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.RotationsController.RemoveSeatOverride(System.Int32,System.Threading.CancellationToken)">
+            <summary>Removes a seat override: the member is kept out of the seat again (audited).</summary>
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.RotationsController.Code``1(``0)">
             <summary>InvalidGrid → invalid_grid.</summary>
@@ -7368,7 +7391,7 @@
             Call Priorities, for example Low, Medium, High. Call Priorities can be system provided ones or custom for a department
             </summary>
         </member>
-        <member name="M:Resgrid.Web.Services.Controllers.v4.SecurityController.#ctor(Resgrid.Model.Services.IDepartmentsService,Resgrid.Model.Services.IDepartmentGroupsService,Resgrid.Model.Services.IPermissionsService,Resgrid.Model.Services.IPersonnelRolesService,Resgrid.Model.Services.IUserProfileService,Resgrid.Model.Providers.INovuProvider,Resgrid.Model.Services.IDepartmentTasksService,Resgrid.Model.Services.ITimeOffService,Resgrid.Model.Services.IShiftTradeLedgerService,Resgrid.Model.Services.IRecallService,Resgrid.Model.Services.IVacancyService)">
+        <member name="M:Resgrid.Web.Services.Controllers.v4.SecurityController.#ctor(Resgrid.Model.Services.IDepartmentsService,Resgrid.Model.Services.IDepartmentGroupsService,Resgrid.Model.Services.IPermissionsService,Resgrid.Model.Services.IPersonnelRolesService,Resgrid.Model.Services.IUserProfileService,Resgrid.Model.Providers.INovuProvider,Resgrid.Model.Services.IDepartmentTasksService,Resgrid.Model.Services.ITimeOffService,Resgrid.Model.Services.IShiftTradeLedgerService,Resgrid.Model.Services.IRecallService,Resgrid.Model.Services.IVacancyService,Resgrid.Model.Services.IRosterShareService)">
             <summary>
             Operations to perform against the security sub-system
             </summary>
@@ -7408,6 +7431,12 @@
             Shifts vacancies and callbacks navigation right (SM5): the user manages vacancies for the department or for at least one group (Manage
             Shifts or a department admin), and the department's Shifts.Vacancies flag and Shifts module are on. Every member answers their own
             offers without it. Fails closed and never fails the rights call.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.SecurityController.SetShiftSharingRightsAsync(Resgrid.Web.Services.Models.v4.Security.DepartmentRightsResultData)">
+            <summary>
+            Shifts sharing navigation right (SM2): the user may share rosters (Share Shift Rosters 152 or a department admin; a group-locked
+            holder over at least one own group) and the Shifts module is on. Fails closed and never fails the rights call.
             </summary>
         </member>
         <member name="T:Resgrid.Web.Services.Controllers.v4.ServiceContractsController">
@@ -7488,6 +7517,99 @@
         <member name="M:Resgrid.Web.Services.Controllers.v4.SessionsController.OwnSession">
             <summary>The session request validation accepted for this caller; for a locked session, only on these endpoints.</summary>
         </member>
+        <member name="T:Resgrid.Web.Services.Controllers.v4.ShiftBoardController">
+            <summary>
+            The roster board (Shifts SM2, shifts plan §5.3): reads shift days over a department-local range with groups, role needs, seats, the
+            members on each day and their resolver segments; and changes a day's roster (assign, move, remove, seat) for the groups the caller
+            supervises. The web board and the Omni day board use it. Behind the Shifts.Workspace flag (staged rollout).
+            </summary>
+        </member>
+        <member name="F:Resgrid.Web.Services.Controllers.v4.ShiftBoardController.MaxRangeDays">
+            <summary>Longest range one board read covers (a month view).</summary>
+        </member>
+        <member name="F:Resgrid.Web.Services.Controllers.v4.ShiftBoardController.MaxPositionDays">
+            <summary>Seats are evaluated per day; a range read includes them up to this many days.</summary>
+        </member>
+        <member name="F:Resgrid.Web.Services.Controllers.v4.ShiftBoardController.MaxPositionShiftDays">
+            <summary>And up to this many shift days.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftBoardController.GetBoard(System.String,System.String,System.Nullable{System.Int32},System.Nullable{System.Int32},System.Threading.CancellationToken)">
+            <summary>
+            The board for department-local days <paramref name="start"/>..<paramref name="end"/> (inclusive, at most 31 days; default today
+            and the next 6 days), optionally one shift and one group.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftBoardController.GetBoardDay(System.Int32,System.Threading.CancellationToken)">
+            <summary>One shift day on the board, with certification and conflict checks and its seats.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftBoardController.AssignMember(Resgrid.Web.Services.Models.v4.ShiftBoard.BoardAssignInput,System.Threading.CancellationToken)">
+            <summary>Puts a member on a shift day (this day only) or on the standing roster from this day on.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftBoardController.MoveMember(Resgrid.Web.Services.Models.v4.ShiftBoard.BoardMoveInput,System.Threading.CancellationToken)">
+            <summary>Moves a member from one group to another on a shift day (this day only).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftBoardController.RemoveMember(Resgrid.Web.Services.Models.v4.ShiftBoard.BoardRemoveInput,System.Threading.CancellationToken)">
+            <summary>Takes a member off a shift day (this day only) or off the standing roster from this day on.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftBoardController.AssignSeat(Resgrid.Web.Services.Models.v4.ShiftBoard.BoardSeatInput,System.Threading.CancellationToken)">
+            <summary>
+            Puts a member on a shift day in a seat's group (this day only) so the seat evaluator seats them. A member already on the day in the
+            seat's group is left as is.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftBoardController.FromThisDayOnAsync(Resgrid.Web.Services.Controllers.v4.ShiftBoardController.Target,Resgrid.Model.ShiftWorkspace.RosterChange,System.String,System.String,System.Threading.CancellationToken)">
+            <summary>
+            From this day on (VS9): the change goes to the effective-dated standing roster from the day, through the roster-change service
+            (labor rules over the next 28 days, audits, realtime). It edits the standing roster, so it needs Shift_Update as Edit Shift does.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftBoardController.ActionAsync(System.String,System.Int32,System.String,Resgrid.Model.Services.LaborRuleGate)">
+            <summary>The reply of a change: the error (null on success) and the day as it is now, so the board replaces it without a reload.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftBoardController.RequestIp">
+            <summary>The caller's IP for the audit, or null when it cannot be told (the helper throws; a board change never fails for it).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftBoardController.Failure(Resgrid.Web.Services.Models.v4.ShiftBoard.ShiftBoardResult)">
+            <summary>A failed read carries no board, so a client never draws an empty board for a read that did not happen.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftBoardController.TryGetRange(System.String,System.String,System.DateTime,System.DateTime@,System.DateTime@)">
+            <summary>Parses the department-local range: yyyy-MM-dd, end inclusive, at most <see cref="F:Resgrid.Web.Services.Controllers.v4.ShiftBoardController.MaxRangeDays"/> days.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Controllers.v4.BoardLookups">
+            <summary>What the board mapper reads besides the resolved window.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Controllers.v4.BoardLookups.Members">
+            <summary>Department members for the pool; null for callers who do not supervise (they get only the members on the days).</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Controllers.v4.ShiftBoardMapper">
+            <summary>Pure mapping of a resolved roster window to the board shape (unit tested).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftBoardMapper.InPool(Resgrid.Model.DepartmentMember)">
+            <summary>A member a supervisor can add from the pool: not deleted, disabled or waiting on an import.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Controllers.v4.ShiftCalendarFeedController">
+            <summary>
+            Shift calendar feeds (shifts plan SM1 VS49): the anonymous iCal feeds a calendar app subscribes to (a member's own shifts, or a
+            department feed a shift admin created), and the member's own feed management for Omni. A token is a bearer secret: only its hash is
+            stored and the URL is returned once. An unknown, revoked or expired token, a token of the other feed kind, a member who left, a
+            department whose Shifts module is off and the feeds being turned off are all a plain 404.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftCalendarFeedController.Member(System.String,System.Threading.CancellationToken)">
+            <summary>A member's shift days (anonymous; the token is the credential). ".ics" on the end is optional.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftCalendarFeedController.Department(System.String,System.Threading.CancellationToken)">
+            <summary>A department feed's shift days (anonymous; the token is the credential). ".ics" on the end is optional.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftCalendarFeedController.GetMyFeed">
+            <summary>Whether the member has a feed (never its URL: that is shown once, by <see cref="M:Resgrid.Web.Services.Controllers.v4.ShiftCalendarFeedController.CreateMyFeed(System.Threading.CancellationToken)"/>).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftCalendarFeedController.CreateMyFeed(System.Threading.CancellationToken)">
+            <summary>Issues the member's feed (replacing an earlier one, whose URL stops at once) and returns its URL this one time.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftCalendarFeedController.RevokeMyFeed(System.Threading.CancellationToken)">
+            <summary>Revokes the member's feed (idempotent: Revoked false when there was none).</summary>
+        </member>
         <member name="T:Resgrid.Web.Services.Controllers.v4.ShiftLogsController">
             <summary>
             Workforce Pro SM12 Shift log and handover for Omni and integrations (shifts-scheduling-modernization-plan.md §11.6 "Omni: open my crew's
@@ -7519,6 +7641,9 @@
         <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftLogsController.SaveAnchor(Resgrid.Web.Services.Models.v4.ShiftLogs.ShiftLogAnchorApiInput)">
             <summary>Creates or edits an anchor (a seated department administrator).</summary>
         </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftLogsController.GetCrews">
+            <summary>The SM3 crew labels a Crew anchor (Kind 3) can follow now; empty while the rotations bind none.</summary>
+        </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftLogsController.OpenCurrent(System.String)">
             <summary>Opens the anchor's current window by hand (a seated manager), when the sweep did not.</summary>
         </member>
@@ -7546,9 +7671,78 @@
             SeparationOfDuties) at the log's revision as read (409 Conflict when it changed; 409 LogNotFinalized / AlreadyReviewed).
             </summary>
         </member>
+        <member name="T:Resgrid.Web.Services.Controllers.v4.ShiftRosterChangesController">
+            <summary>
+            Shifts SM2 roster changes (VS9 / VS10): bulk one-time and permanent ("From this day on") changes, copy day / week, day roster and
+            shift definition templates, and shift day waitlists. Every change has a preview (nothing written). Changes are limited to the groups
+            the caller supervises (another group's change comes back as not_allowed); a permanent change edits the standing roster and needs
+            Shift_Update, as Edit Shift does. Behind the Shifts.Workspace flag (staged rollout).
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftRosterChangesController.PreviewBulk(Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RosterBulkInput,System.Threading.CancellationToken)">
+            <summary>Plans a bulk change (nothing written): every change on every day with its state, warnings and labor rule findings.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftRosterChangesController.ApplyBulk(Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RosterBulkInput,System.Threading.CancellationToken)">
+            <summary>Applies a bulk change: one-time (Scope 0, the dates given) or permanent from one day (Scope 1, needs Shift_Update).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftRosterChangesController.PreviewCopy(Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RosterCopyInput,System.Threading.CancellationToken)">
+            <summary>Plans copying a day or week of a shift's roster onto other days (nothing written).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftRosterChangesController.ApplyCopy(Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RosterCopyInput,System.Threading.CancellationToken)">
+            <summary>Copies a day or week of a shift's roster onto other days (day-only changes).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftRosterChangesController.GetTemplates(System.Nullable{System.Int32},System.Nullable{System.Int32})">
+            <summary>The department's templates (kind 1 day roster, 2 shift definition; shiftId: day rosters saved from that shift).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftRosterChangesController.GetTemplate(System.Int32)">
+            <summary>One template with its members (day roster) or definition.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftRosterChangesController.SaveDayTemplate(Resgrid.Web.Services.Models.v4.ShiftRosterChanges.SaveDayTemplateInput,System.Threading.CancellationToken)">
+            <summary>Saves a day's roster (one group, or the whole shift) as a template. Id = the template id.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftRosterChangesController.SaveShiftTemplate(Resgrid.Web.Services.Models.v4.ShiftRosterChanges.SaveShiftTemplateInput,System.Threading.CancellationToken)">
+            <summary>Saves a shift's times, groups with role needs and positions as a template. Id = the template id.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftRosterChangesController.RenameTemplate(Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RenameTemplateInput,System.Threading.CancellationToken)">
+            <summary>Renames a template.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftRosterChangesController.DeleteTemplate(Resgrid.Web.Services.Models.v4.ShiftRosterChanges.DeleteTemplateInput,System.Threading.CancellationToken)">
+            <summary>Deletes a template (soft).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftRosterChangesController.PreviewApplyTemplate(Resgrid.Web.Services.Models.v4.ShiftRosterChanges.ApplyTemplateInput,System.Threading.CancellationToken)">
+            <summary>Plans applying a day roster template (nothing written).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftRosterChangesController.ApplyTemplate(Resgrid.Web.Services.Models.v4.ShiftRosterChanges.ApplyTemplateInput,System.Threading.CancellationToken)">
+            <summary>Applies a day roster template to days (Scope 0) or to the standing roster from a day (Scope 1, needs Shift_Update).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftRosterChangesController.CreateShiftFromTemplate(Resgrid.Web.Services.Models.v4.ShiftRosterChanges.CreateShiftFromTemplateInput,System.Threading.CancellationToken)">
+            <summary>Creates a shift from a shift definition template with the given days. Id = the new shift id.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftRosterChangesController.GetWaitlist(System.Int32)">
+            <summary>A shift day's waitlist in promotion order: everyone for supervisors of the group, the caller's own rows otherwise.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftRosterChangesController.JoinWaitlist(Resgrid.Web.Services.Models.v4.ShiftRosterChanges.WaitlistInput,System.Threading.CancellationToken)">
+            <summary>Puts the caller on a full group's waitlist for the day. Id = the waitlist row; Data.Position = their place.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftRosterChangesController.LeaveWaitlist(Resgrid.Web.Services.Models.v4.ShiftRosterChanges.WaitlistInput,System.Threading.CancellationToken)">
+            <summary>Takes the caller off the day's waitlist (one group, or every group when none is given).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftRosterChangesController.WaitlistErrorCode(Resgrid.Model.ShiftActionErrors)">
+            <summary>The v4 Shifts codes plus the waitlist ones.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Controllers.v4.ShiftRosterChangesController.CanEditStandingRoster">
+            <summary>A permanent change edits the standing roster: the Shift_Update right, as Edit Shift.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftRosterChangesController.RequestIp">
+            <summary>The caller's IP for the audit, or null when it cannot be told (the helper throws; a roster change never fails for it).</summary>
+        </member>
         <member name="T:Resgrid.Web.Services.Controllers.v4.ShiftsController">
             <summary>
             Shifts: schedules, rosters, signups, trades and supervisor approvals
+            </summary>
+            <summary>
+            Shifts SM1 v4 writes (create, update, delete, days, groups) with the web's rules, and the roster range read. The service sends the
+            realtime <c>shiftRosterUpdated</c> events after each write.
             </summary>
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftsController.GetShifts">
@@ -7763,6 +7957,84 @@
             <summary>
             ShiftActionErrors as the snake_case codes the mobile apps translate.
             </summary>
+        </member>
+        <member name="F:Resgrid.Web.Services.Controllers.v4.ShiftsController.MaxDaysPerRequest">
+            <summary>Most days one request can add, remove or create a shift with.</summary>
+        </member>
+        <member name="F:Resgrid.Web.Services.Controllers.v4.ShiftsController.MaxSeatRangeDays">
+            <summary>Seats are evaluated per day (a schedule read each), so only for a short range.</summary>
+        </member>
+        <member name="F:Resgrid.Web.Services.Controllers.v4.ShiftsController.MaxRoleRequired">
+            <summary>Most of one role a group can need.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftsController.CreateShift(Resgrid.Web.Services.Models.v4.Shifts.CreateShiftInput,System.Threading.CancellationToken)">
+            <summary>
+            Creates a shift: name, times, assignment type (0 Assigned, 1 Signup), days, groups with role needs, and an Assigned shift's standing
+            roster. A member whose only create right is sign-up shifts (D21) creates sign-up shifts only; a group-scoped supervisor needs at
+            least one group, all their own.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftsController.UpdateShift(Resgrid.Web.Services.Models.v4.Shifts.UpdateShiftInput,System.Threading.CancellationToken)">
+            <summary>
+            Updates a shift's name, code, colour, approval flag, times (days that started keep the times they ran with unless
+            ApplyTimesToPastDays) and, for an Assigned shift, the standing roster (null leaves it). Assignment type, days and groups have their
+            own calls.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftsController.DeleteShift(Resgrid.Web.Services.Models.v4.Shifts.DeleteShiftInput,System.Threading.CancellationToken)">
+            <summary>Deletes a shift with its days, sign-ups and trades.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftsController.AddShiftDays(Resgrid.Web.Services.Models.v4.Shifts.ShiftDaysInput,System.Threading.CancellationToken)">
+            <summary>Adds days to a shift (dates it already has are skipped). New days take the shift's current times.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftsController.RemoveShiftDays(Resgrid.Web.Services.Models.v4.Shifts.ShiftDaysInput,System.Threading.CancellationToken)">
+            <summary>
+            Removes days from a shift (SF-03 guard, D44): days that started or were processed are kept (DaysKept), and a removal that leaves
+            the shift without an upcoming day needs ConfirmRemoveAll. Dates the shift does not have are ignored.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftsController.SetShiftGroups(Resgrid.Web.Services.Models.v4.Shifts.SetShiftGroupsInput,System.Threading.CancellationToken)">
+            <summary>
+            Replaces a shift's groups and their role needs. A group-scoped supervisor (who manages every group already on the shift) sets
+            their own groups only, at least one, so they can still manage it afterwards.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftsController.GetRosterRange(System.String,System.String,System.Nullable{System.Int32},System.Boolean,System.Threading.CancellationToken)">
+            <summary>
+            The department's shift days on each local date of a range (at most 62 days, default today): each day's needs (the shift's role
+            needs less who is on it), its roster segments and, with includeSeats on a range of at most 14 days and rotations on, its seats
+            (SM3). A shift day belongs to its own date even when it runs past midnight; static crew segments (when they count as on duty and
+            no shift filter is set) belong to the date they start. Every date is present; an empty range is still a success.
+            </summary>
+            <param name="start">First day, yyyy-MM-dd (department local)</param>
+            <param name="end">Last day, yyyy-MM-dd (department local)</param>
+            <param name="shiftId">Only this shift</param>
+            <param name="includeSeats">Evaluate SM3 seats (at most 14 days)</param>
+            <param name="cancellationToken">Cancellation</param>
+        </member>
+        <member name="T:Resgrid.Web.Services.Controllers.v4.ShiftsController.WriteReferences">
+            <summary>The department's groups, roles and members, to check the ids a write names.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftsController.GetManagedShiftAsync(System.Int32)">
+            <summary>The department's shift that the caller manages, or the refusal to return (not_found, not_allowed).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftsController.NormalizeTimes(Resgrid.Web.Services.Models.v4.Shifts.ShiftTimesInput,Resgrid.Model.Shift,System.Int32@,System.Int32@)">
+            <summary>
+            The posted times as a start minute and duration: StartMinuteOfDay with DurationMinutes win; else StartTime with LengthHours or
+            EndTime. With <paramref name="current"/> (an update) and no times posted, the shift's own times.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftsController.TryReadDays(System.Collections.Generic.IEnumerable{System.String},System.Collections.Generic.List{System.DateTime}@)">
+            <summary>Distinct department-local dates in order, or invalid_date / too_many_days.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftsController.TryReadGroups(System.Collections.Generic.IEnumerable{Resgrid.Web.Services.Models.v4.Shifts.ShiftGroupInput},Resgrid.Web.Services.Controllers.v4.ShiftsController.WriteReferences,System.Collections.Generic.ICollection{Resgrid.Model.ShiftGroup},System.Collections.Generic.List{Resgrid.Model.ShiftGroup}@)">
+            <summary>
+            The posted groups as shift groups (a group named twice is merged; the same role in it adds up), keeping the ids of the shift's
+            existing group rows; invalid_group or invalid_role.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftsController.TryReadPersonnel(System.Collections.Generic.IEnumerable{Resgrid.Web.Services.Models.v4.Shifts.ShiftPersonInput},Resgrid.Web.Services.Controllers.v4.ShiftsController.WriteReferences,System.Collections.Generic.List{Resgrid.Model.ShiftPerson}@)">
+            <summary>The posted standing roster (someone named twice keeps their first placement); invalid_user or invalid_group.</summary>
         </member>
         <member name="T:Resgrid.Web.Services.Controllers.v4.ShiftTradeLedgerController">
             <summary>
@@ -8191,6 +8463,10 @@
         <member name="M:Resgrid.Web.Services.Controllers.v4.TasksController.GetTask(System.String)">
             <summary>One task with its private text (redacted without a grant in a protected department), timeline and per-item Can flags.</summary>
         </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TasksController.GetCrews">
+            <summary>The SM3 crews a task can be for (AudienceKind 5 with the crew label; 6 with "*" is whoever is on duty for any crew), and that a
+            per-shift recurrence can follow (Recurrence.Crew). Empty while the rotations bind none.</summary>
+        </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.TasksController.GetRecordWork">
             <summary>The member's open Records work assignments, read-only (D36): open the record to work on them.</summary>
         </member>
@@ -8397,6 +8673,23 @@
             <c>code</c>. "Resgrid calculates; your department confirms": every figure is a calculation for the department to review.
             </summary>
         </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TimePayController.SignaturesStepUpAsync(System.Threading.CancellationToken)">
+            <summary>
+            The L2 approval's step-up (shifts plan §12.4, Signatures area): the department's signatures rule decides. Optional: nothing asked.
+            Required: this session's server-side evidence (a second factor, or the password / SSO entered again where the rule allows it) within the
+            window, never anything from the body. Null to proceed; otherwise the one step-up refusal (403 step_up_required, area signatures). A
+            policy or evidence read that fails refuses (fail closed).
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TimePayController.ProtectedDataStepUpAsync(System.Threading.CancellationToken)">
+            <summary>
+            The payroll export's step-up (shifts plan §12.4-§12.5, ProtectedData area), as the ADP management commands take it: a second factor this
+            session completed within the protected-data window with a method the department accepts for protected data, or the
+            X-Resgrid-Protected-Grant header whose own verification is that recent, bound to this user, session and department at the current policy
+            epoch. A step-up-exempt grant is not proof (it was minted without a second factor). Null to proceed; otherwise 403 step_up_required, area
+            protected_data.
+            </summary>
+        </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.TimePayController.RequiredDate(System.Nullable{System.DateTime})">
             <summary>An omitted period date would bind as DateTime.MinValue and reach the period calculator; it is refused instead.</summary>
         </member>
@@ -8443,8 +8736,9 @@
         <member name="M:Resgrid.Web.Services.Controllers.v4.TimePayController.SubmitTimecard(Resgrid.Web.Services.Models.v4.TimePay.TimecardCommandApiInput)">
             <summary>The member signs their own card (Open to Submitted).</summary>
         </member>
-        <member name="M:Resgrid.Web.Services.Controllers.v4.TimePayController.ApproveTimecard(Resgrid.Web.Services.Models.v4.TimePay.TimecardCommandApiInput)">
-            <summary>A supervisor approves a card (never their own unless a department administrator).</summary>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TimePayController.ApproveTimecard(Resgrid.Web.Services.Models.v4.TimePay.TimecardCommandApiInput,System.Threading.CancellationToken)">
+            <summary>A supervisor approves a card at L2 (never their own unless a department administrator, never one whose lines they added or
+            changed). The department's signatures step-up rule applies: 403 step_up_required (area signatures) until this session verifies.</summary>
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.TimePayController.ReturnTimecard(Resgrid.Web.Services.Models.v4.TimePay.TimecardCommandApiInput)">
             <summary>A supervisor returns a card to the member with a reason.</summary>
@@ -8473,10 +8767,10 @@
         <member name="M:Resgrid.Web.Services.Controllers.v4.TimePayController.PreviewExport(System.String,System.String,System.DateTime)">
             <summary>Previews a period's export in a profile's layout (counts, warnings and a sample).</summary>
         </member>
-        <member name="M:Resgrid.Web.Services.Controllers.v4.TimePayController.CreateExportBatch(Resgrid.Web.Services.Models.v4.TimePay.ExportBatchApiInput)">
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TimePayController.CreateExportBatch(Resgrid.Web.Services.Models.v4.TimePay.ExportBatchApiInput,System.Threading.CancellationToken)">
             <summary>Writes an immutable export batch of the period's locked cards (marks them exported; a re-export supersedes the last batch).</summary>
         </member>
-        <member name="M:Resgrid.Web.Services.Controllers.v4.TimePayController.DownloadExportBatch(System.String)">
+        <member name="M:Resgrid.Web.Services.Controllers.v4.TimePayController.DownloadExportBatch(System.String,System.Threading.CancellationToken)">
             <summary>A batch's file, checked against its stored checksum (every download is audited).</summary>
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.TimePayController.GetLaborCost(System.DateTime,System.DateTime,System.String)">
@@ -23142,8 +23436,21 @@
         <member name="P:Resgrid.Web.Services.Models.v4.Rotations.DayExceptionData.Kind">
             <summary>ShiftDayExceptionKinds: 0 Skip, 1 Holiday, 2 Moved.</summary>
         </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Rotations.ReliefRuleData.TimeOffTypeId">
+            <summary>
+            A time-off type: with Shifts time off on, each relief day is granted as an approved time-off request of this type (Source 1, relief)
+            that only the rotation changes. Null: plain relief leave. Saving refuses a type that is not one of the department's active types
+            (invalid_time_off_type); changing it re-grants the rule's future relief days.
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Rotations.ReliefRuleData.TimeOffTypeName">
+            <summary>Read only: the time-off type's name (null without a type).</summary>
+        </member>
         <member name="P:Resgrid.Web.Services.Models.v4.Rotations.ReliefRuleData.MemberGroups">
             <summary>Member user id → relief group (1..EveryNthTour).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Rotations.ReliefDayData.TimeOffRequestId">
+            <summary>The approved time-off request the relief day was granted as (the rule names a time-off type); null for plain relief leave.</summary>
         </member>
         <member name="P:Resgrid.Web.Services.Models.v4.Rotations.CrewData.WorksToday">
             <summary>The crew works today (department local) on its effective schedule: the pattern after skip, holiday and move exceptions.</summary>
@@ -23154,11 +23461,59 @@
         <member name="P:Resgrid.Web.Services.Models.v4.Rotations.ShiftPositionData.QualificationMode">
             <summary>SeatQualificationModes: 0 Warn, 1 Block.</summary>
         </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Rotations.ShiftDayPositionsData.CanManage">
+            <summary>The caller may seat a blocked member anyway (OverrideSeat) and remove an override (Manage Rotations for the shift).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Rotations.ShiftDayPositionsData.HasSuggestions">
+            <summary>Move-up and backfill suggestions were worked out (suggestions=true, a seat is short and the reads succeeded).</summary>
+        </member>
         <member name="P:Resgrid.Web.Services.Models.v4.Rotations.PositionFillData.BlockedCount">
             <summary>Block mode: members kept out because their qualification is not current.</summary>
         </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Rotations.PositionFillData.Blocked">
+            <summary>Block mode: who is kept out (a supervisor may seat one anyway with OverrideSeat).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Rotations.PositionFillData.Suggestions">
+            <summary>Move-up and backfill suggestions for a short, active seat; empty unless asked for with suggestions=true. Nothing is assigned.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Rotations.SeatSuggestionData.Kind">
+            <summary>0 MoveUp (an on-duty member seated elsewhere moves up), 1 Backfill (an off-duty member called in).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Rotations.SeatSuggestionData.ViaRoleName">
+            <summary>The role that lets the member sit (the seat's role, or one that covers it).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Rotations.SeatSuggestionData.QualificationWarning">
+            <summary>Would sit with a qualification warning (Warn mode). Block mode never suggests an unqualified member.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Rotations.SeatSuggestionData.StandBy">
+            <summary>Backfill: marked available (stand-by) for the whole day.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Rotations.SeatSuggestionData.FromShiftPositionId">
+            <summary>Move up: the seat the member leaves.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Rotations.SeatSuggestionData.FromOptionalSeat">
+            <summary>Move up: the seat the member leaves is optional.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Rotations.SeatSuggestionData.BackfillUserId">
+            <summary>Move up: who could take the seat the member leaves; null for none.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Rotations.SeatSuggestionData.BackfillOnDuty">
+            <summary>Move up: the backfill is already on duty (no call-in).</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.Rotations.OverrideSeatInput">
+            <summary>Seat a member the seat's Block mode keeps out, on one shift day (audited).</summary>
+        </member>
         <member name="P:Resgrid.Web.Services.Models.v4.Rotations.SeatData.Acting">
             <summary>Filling the seat acting up through the coverage hierarchy (the acting badge).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Rotations.SeatData.Overridden">
+            <summary>Seated by a supervisor's override despite Block mode (the "Overridden" badge).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Rotations.SeatData.ShiftSeatOverrideId">
+            <summary>The override to remove with RemoveSeatOverride; null when not overridden.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Rotations.SeatData.PayCode">
+            <summary>Acting pay code, when acting.</summary>
         </member>
         <member name="T:Resgrid.Web.Services.Models.v4.Rotations.RotationActionResult">
             <summary>
@@ -23171,7 +23526,8 @@
         <member name="P:Resgrid.Web.Services.Models.v4.Rotations.RotationActionResultData.Error">
             <summary>
             disabled, not_allowed, not_found, invalid_name, invalid_grid, pattern_in_use, invalid_crew, invalid_code, invalid_anchor,
-            invalid_horizon, invalid_exception, invalid_rule, invalid_groups, not_a_rotation_shift, already_cancelled.
+            invalid_horizon, invalid_exception, invalid_rule, invalid_groups, not_a_rotation_shift, already_cancelled, not_blocked (a seat
+            override for a member the seat does not keep out), invalid_time_off_type (a relief rule's time-off type is not an active type).
             </summary>
         </member>
         <member name="P:Resgrid.Web.Services.Models.v4.Rotations.RotationActionResultData.GridError">
@@ -23180,7 +23536,7 @@
         <member name="P:Resgrid.Web.Services.Models.v4.Rotations.RotationActionResultData.Id">
             <summary>
             On success, the row the action is about: the pattern, exception, relief rule, relief day, position or role coverage id it saved or
-            removed. Rotation preview, save and remove return the ShiftId (not a ShiftRotationId; a preview saves nothing). Null on failure.
+            removed (OverrideSeat: the override id). Rotation preview, save and remove return the ShiftId (not a ShiftRotationId; a preview saves nothing). Null on failure.
             </summary>
         </member>
         <member name="P:Resgrid.Web.Services.Models.v4.Rotations.RotationActionResultData.DaysAdded">
@@ -23817,6 +24173,13 @@
             own offers without it, and the server checks every call. False when it could not be read.
             </summary>
         </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Security.DepartmentRightsResultData.CanShareShiftRosters">
+            <summary>
+            Shifts sharing (SM2): the user may create department calendar feeds, live roster links and station displays (Share Shift Rosters,
+            permission 152, or a department admin; a group-locked holder over their own groups) and the Shifts module is on. Navigation only;
+            every member manages their own calendar feed without it, and the server checks every call. False when it could not be read.
+            </summary>
+        </member>
         <member name="P:Resgrid.Web.Services.Models.v4.Security.DepartmentRightsResultData.Groups">
             <summary>
             Groups in the department the user is a member of
@@ -23922,6 +24285,218 @@
         <member name="P:Resgrid.Web.Services.Models.v4.Sessions.UnlockSsoInput.CodeChallenge">
             <summary>S256 PKCE challenge; the verifier goes to <c>complete-unlock</c>.</summary>
         </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.ShiftBoard.ShiftBoardResult">
+            <summary>
+            The roster board (Shifts SM2, shifts plan §5.3): shift days in a department-local date range with their groups, role needs, seats and the
+            members on each day (with their resolver segments, certification warnings and conflicts), the member pool and, when the department counts
+            static crews as on duty, the static shift crews alongside. The web board and the Omni day board read this.
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftBoard.ShiftBoardResult.Data">
+            <summary>Response Data</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.ShiftBoard.ShiftBoardData">
+            <summary>A board read</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftBoard.ShiftBoardData.Start">
+            <summary>First department-local day, yyyy-MM-dd</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftBoard.ShiftBoardData.End">
+            <summary>Last department-local day (inclusive), yyyy-MM-dd</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftBoard.ShiftBoardData.TimeZone">
+            <summary>The department's time zone id (Windows or IANA, as stored on the department)</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftBoard.ShiftBoardData.Today">
+            <summary>Department-local today, yyyy-MM-dd</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftBoard.ShiftBoardData.GeneratedOnUtc">
+            <summary>When the board was read, UTC, ISO 8601</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftBoard.ShiftBoardData.CanManage">
+            <summary>The caller supervises at least one group (may change some day on the board)</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftBoard.ShiftBoardData.StaticCrewsOnDuty">
+            <summary>Static (unit) crews count as on duty (roster settings): <see cref="P:Resgrid.Web.Services.Models.v4.ShiftBoard.ShiftBoardData.StaticCrews"/> is filled</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftBoard.ShiftBoardData.PositionsIncluded">
+            <summary>Seats (SM3 positions) were evaluated for the days (rotations on and a day read or a range of at most 7 days)</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftBoard.ShiftBoardData.Shifts">
+            <summary>The shifts with days on the board (or the requested shift)</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftBoard.ShiftBoardData.ShiftOptions">
+            <summary>Every shift of the department, for the shift filter</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftBoard.ShiftBoardData.Roles">
+            <summary>Personnel roles named on the board</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftBoard.ShiftBoardData.Groups">
+            <summary>Department groups named on the board</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftBoard.ShiftBoardData.Members">
+            <summary>
+            The member pool: for supervisors every active member of the department; for others only the members on the board's days
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftBoard.ShiftBoardData.Days">
+            <summary>The shift days on the board, by day then shift</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftBoard.ShiftBoardData.StaticCrews">
+            <summary>Static (unit) shift crews in the range, when <see cref="P:Resgrid.Web.Services.Models.v4.ShiftBoard.ShiftBoardData.StaticCrewsOnDuty"/></summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftBoard.BoardShiftOptionData.AssignmentType">
+            <summary>0 Assigned (has a standing roster, so "From this day on" applies), 1 Signup (day-only changes).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftBoard.BoardShiftData.StartMinuteOfDay">
+            <summary>Start minute of the department-local day (0-1439), SM1 time model</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftBoard.BoardShiftData.DurationMinutes">
+            <summary>Length in minutes (up to 336 hours)</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftBoard.BoardShiftData.AssignmentType">
+            <summary>0 assigned (standing roster), 1 sign-up</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftBoard.BoardShiftData.CanManage">
+            <summary>The caller may change every group of this shift</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftBoard.BoardShiftGroupData.CanManage">
+            <summary>The caller may change this group's roster</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftBoard.BoardPoolMemberData.GroupId">
+            <summary>The member's department group (0 when none)</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftBoard.BoardPoolMemberData.Hidden">
+            <summary>Hidden in the department (shown to supervisors only)</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftBoard.BoardDayData.Date">
+            <summary>Department-local day, yyyy-MM-dd</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftBoard.BoardDayData.StartsOnUtc">
+            <summary>UTC, ISO 8601</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftBoard.BoardDayData.EndsOnUtc">
+            <summary>UTC, ISO 8601</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftBoard.BoardDayData.IsActive">
+            <summary>Running now</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftBoard.BoardDayData.IsPast">
+            <summary>Ended: no changes</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftBoard.BoardDayData.LeaveUnavailable">
+            <summary>Leave could not be read: someone on leave may show as on duty</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftBoard.BoardDayData.OpenSlots">
+            <summary>People still needed over every group and role</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftBoard.BoardDayData.RequiredShortfall">
+            <summary>Empty seats on required, active positions (0 when positions are not included)</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftBoard.BoardDayGroupData.GroupId">
+            <summary>The department group; 0 for members on the shift without a group</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftBoard.BoardNeedData.Needed">
+            <summary>People still needed in the role (0 when filled)</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftBoard.BoardMemberData.Source">
+            <summary>How the member is on the day: 0 standing roster, 1 sign-up, 2 supervisor assigned, 3 trade</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftBoard.BoardMemberData.Pending">
+            <summary>Waiting for approval: shown, not on duty</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftBoard.BoardMemberData.OnLeave">
+            <summary>Off (time off or other leave). Shown as "Off", never the leave type.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftBoard.BoardMemberData.Hidden">
+            <summary>Hidden member (supervisors only)</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftBoard.BoardMemberData.TradedFromUserId">
+            <summary>For a trade: whose slot it was</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftBoard.BoardMemberData.Segments">
+            <summary>
+            The member's resolver segments for the day: usually one for the whole day, or partial, holdover and early relief windows
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftBoard.BoardSegmentData.Source">
+            <summary>RosterSegmentSources: 0 standing, 1 sign-up, 2 assigned, 3 trade, 6 callback, 7 holdover, 8 early relief, 9 partial</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftBoard.BoardCertificationWarningData.Reason">
+            <summary>The certification types missing or lapsed (codes, comma separated)</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftBoard.BoardConflictData.Kind">
+            <summary>1 another shift or crew, 2 deployment, 3 calendar item, 4 class session</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftBoard.BoardPositionData.GroupId">
+            <summary>The group the seat belongs to; 0 for the whole shift</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftBoard.BoardPositionData.RoleId">
+            <summary>The role the seat needs; 0 for any member</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftBoard.BoardPositionData.Active">
+            <summary>The seat's time window includes the day's start</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftBoard.BoardPositionData.BlockedUserIds">
+            <summary>Block mode: members who hold the role but whose qualification is not current</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftBoard.BoardStaticCrewDayData.Date">
+            <summary>Department-local day, yyyy-MM-dd</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftBoard.BoardStaticUnitData.UnitId">
+            <summary>0 when the crew member is not tied to a unit</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.ShiftBoard.BoardChangeScopes">
+            <summary>The scope of a board change (VS9)</summary>
+        </member>
+        <member name="F:Resgrid.Web.Services.Models.v4.ShiftBoard.BoardChangeScopes.DayOnly">
+            <summary>This day only: a supervisor assignment or removal for the one day</summary>
+        </member>
+        <member name="F:Resgrid.Web.Services.Models.v4.ShiftBoard.BoardChangeScopes.FromThisDayOn">
+            <summary>From this day on: the standing roster, effective from the day (agent B's effective-dated ShiftPersons)</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.ShiftBoard.BoardAssignInput">
+            <summary>Put a member on a shift day</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftBoard.BoardAssignInput.GroupId">
+            <summary>The shift group; null or 0 for the shift without a group</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftBoard.BoardAssignInput.Scope">
+            <summary><see cref="T:Resgrid.Web.Services.Models.v4.ShiftBoard.BoardChangeScopes"/></summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftBoard.BoardAssignInput.LaborRuleReason">
+            <summary>Labor rules: the reason to go ahead past RequireReason findings</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.ShiftBoard.BoardMoveInput">
+            <summary>Move a member from one group to another on a shift day</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.ShiftBoard.BoardRemoveInput">
+            <summary>Take a member off a shift day</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftBoard.BoardRemoveInput.GroupId">
+            <summary>Only the member's entry in this group (0 for the shift without a group); null takes them off every group of the day</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.ShiftBoard.BoardSeatInput">
+            <summary>Put a member on a shift day in a seat's group so the seat evaluator seats them</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.ShiftBoard.ShiftBoardActionResult">
+            <summary>The result of a board change, with the day as it is after the change</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftBoard.ShiftBoardActionResult.Id">
+            <summary>Id of the signup that was created or changed (when there is one)</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftBoard.ShiftBoardActionResult.ErrorCode">
+            <summary>Why the change failed (snake_case code), empty on success</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftBoard.ShiftBoardActionResult.RequiresReason">
+            <summary>Labor rules: send the change again with LaborRuleReason (error code requires_reason)</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftBoard.ShiftBoardActionResult.LaborRuleFindings">
+            <summary>Labor rule findings: why the change was refused, or Warn/Info findings of one that went ahead</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftBoard.ShiftBoardActionResult.Data">
+            <summary>The day after the change (null when it failed before reading the day)</summary>
+        </member>
         <member name="T:Resgrid.Web.Services.Models.v4.ShiftLogs.ShiftLogsApiResult`1">
             <summary>The Workforce Pro shift log v4 envelope: the standard response fields plus the payload and the contract version Omni checks.</summary>
         </member>
@@ -23945,6 +24520,477 @@
         </member>
         <member name="T:Resgrid.Web.Services.Models.v4.ShiftLogs.ShiftLogAnchorApiInput">
             <summary>Create (no AnchorId) or edit an anchor: Kind 1 ShiftGroup (ShiftId + GroupId) or 2 DailyGroup (GroupId + DailyStartMinute).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftLogs.ShiftLogAnchorApiInput.Crew">
+            <summary>A Crew anchor's (Kind 3) SM3 crew label (GetCrews lists them).</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RosterChangeInput">
+            <summary>One change of one member: Kind 1 Add | 2 Remove | 3 Move.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RosterChangeInput.Kind">
+            <summary>1 Add, 2 Remove, 3 Move</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RosterChangeInput.UserId">
+            <summary>The member</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RosterChangeInput.FromGroupId">
+            <summary>Remove / Move: the group the member leaves (Remove with none = every group)</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RosterChangeInput.ToGroupId">
+            <summary>Add / Move: the group the member joins</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RosterBulkInput">
+            <summary>A bulk change: one-time on days (Scope 0) or permanent from one day (Scope 1)</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RosterBulkInput.ShiftId">
+            <summary>The shift</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RosterBulkInput.Scope">
+            <summary>0 This day only (the dates given), 1 From this day on (exactly one date)</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RosterBulkInput.Dates">
+            <summary>Department-local dates, yyyy-MM-dd</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RosterBulkInput.Changes">
+            <summary>The changes, applied on every date</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RosterBulkInput.LaborRuleReason">
+            <summary>Labor rules: the reason to go ahead with RequireReason / overridable Block findings</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RosterBulkInput.Note">
+            <summary>Shown to members taken off a day</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RosterCopyInput">
+            <summary>Copy a day (Days 1) or week (Days 7) of a shift's roster onto other days</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RosterCopyInput.SourceShiftId">
+            <summary>The shift copied from</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RosterCopyInput.SourceStart">
+            <summary>First department-local day copied from, yyyy-MM-dd</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RosterCopyInput.Days">
+            <summary>Days copied, 1..14</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RosterCopyInput.TargetShiftId">
+            <summary>The shift copied to (none or 0 = the source shift)</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RosterCopyInput.TargetStart">
+            <summary>First department-local day copied to, yyyy-MM-dd</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RosterCopyInput.Mode">
+            <summary>0 Merge (add only), 1 Replace (also take off whoever the source does not have)</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RosterCopyInput.GroupId">
+            <summary>Only this group</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RosterCopyInput.LaborRuleReason">
+            <summary>Labor rules reason</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RosterCopyInput.Note">
+            <summary>Shown to members taken off a day</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.SaveDayTemplateInput">
+            <summary>Save a day's roster (one group or the whole shift) as a template</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.SaveDayTemplateInput.ShiftDayId">
+            <summary>The shift day</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.SaveDayTemplateInput.Name">
+            <summary>Template name (200 characters at most)</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.SaveDayTemplateInput.GroupId">
+            <summary>Only this group (required for a group supervisor)</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.SaveShiftTemplateInput">
+            <summary>Save a shift's times, groups and positions as a template</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.SaveShiftTemplateInput.ShiftId">
+            <summary>The shift</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.SaveShiftTemplateInput.Name">
+            <summary>Template name</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RenameTemplateInput">
+            <summary>Rename a template</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RenameTemplateInput.ShiftTemplateId">
+            <summary>The template</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RenameTemplateInput.Name">
+            <summary>New name</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.DeleteTemplateInput">
+            <summary>Delete a template</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.DeleteTemplateInput.ShiftTemplateId">
+            <summary>The template</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.ApplyTemplateInput">
+            <summary>Apply a day roster template</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.ApplyTemplateInput.ShiftTemplateId">
+            <summary>The template</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.ApplyTemplateInput.ShiftId">
+            <summary>The shift (none or 0 = the template's)</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.ApplyTemplateInput.Dates">
+            <summary>Department-local dates, yyyy-MM-dd (Scope 1: exactly one, the first day)</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.ApplyTemplateInput.Scope">
+            <summary>0 This day only, 1 From this day on</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.ApplyTemplateInput.Mode">
+            <summary>0 Merge, 1 Replace</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.ApplyTemplateInput.LaborRuleReason">
+            <summary>Labor rules reason</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.ApplyTemplateInput.Note">
+            <summary>Shown to members taken off a day</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.CreateShiftFromTemplateInput">
+            <summary>Create a shift from a shift definition template</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.CreateShiftFromTemplateInput.ShiftTemplateId">
+            <summary>The template</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.CreateShiftFromTemplateInput.Name">
+            <summary>The new shift's name</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.CreateShiftFromTemplateInput.Days">
+            <summary>The new shift's days, yyyy-MM-dd</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.WaitlistInput">
+            <summary>Join or leave a day's waitlist</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.WaitlistInput.ShiftDayId">
+            <summary>The shift day</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.WaitlistInput.GroupId">
+            <summary>The group (none on a shift without groups; Leave with none = every group)</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RosterChangeResult">
+            <summary>The result of a roster change, copy, template write or apply</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RosterChangeResult.Id">
+            <summary>The template id (template writes) or the new shift id (create from template)</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RosterChangeResult.ErrorCode">
+            <summary>Why the request was refused (snake_case), empty on success</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RosterChangeResult.RequiresReason">
+            <summary>Labor rules: send again with LaborRuleReason</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RosterChangeResult.LaborRuleFindings">
+            <summary>Labor rule findings of the additions</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RosterChangeResult.Data">
+            <summary>The planned (preview) or applied changes; null for template writes</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RosterChangeOutcomeData">
+            <summary>Planned or applied changes</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RosterChangeOutcomeData.Applied">
+            <summary>Written (apply)</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RosterChangeOutcomeData.RequiresReason">
+            <summary>A labor rule needs a reason</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RosterChangeOutcomeData.Blocked">
+            <summary>A labor rule blocks a change and the caller may not override it</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RosterChangeOutcomeData.Counts">
+            <summary>Counts by state and kind</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RosterChangeOutcomeData.Items">
+            <summary>Every change on every day</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RosterChangeCountsData">
+            <summary>Counts of a preview or apply</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RosterChangeCountsData.Apply">
+            <summary>Would be applied (preview)</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RosterChangeCountsData.NoChange">
+            <summary>Already so</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RosterChangeCountsData.Skipped">
+            <summary>Not applicable</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RosterChangeCountsData.Blocked">
+            <summary>Refused by a labor rule</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RosterChangeCountsData.Applied">
+            <summary>Written</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RosterChangeCountsData.Failed">
+            <summary>Refused or failed on write</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RosterChangeCountsData.Added">
+            <summary>Additions applied or to apply</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RosterChangeCountsData.Removed">
+            <summary>Removals applied or to apply</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RosterChangeCountsData.Moved">
+            <summary>Moves applied or to apply</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RosterChangeItemData">
+            <summary>One change on one day (or from one day)</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RosterChangeItemData.ShiftId">
+            <summary>The shift</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RosterChangeItemData.ShiftDayId">
+            <summary>The shift day (none for a permanent change or a day without a shift day)</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RosterChangeItemData.Date">
+            <summary>Department-local day, yyyy-MM-dd (permanent: the first day)</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RosterChangeItemData.Scope">
+            <summary>0 This day only, 1 From this day on</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RosterChangeItemData.Kind">
+            <summary>1 Add, 2 Remove, 3 Move</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RosterChangeItemData.UserId">
+            <summary>The member</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RosterChangeItemData.Name">
+            <summary>The member's name</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RosterChangeItemData.FromGroupId">
+            <summary>Group left</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RosterChangeItemData.ToGroupId">
+            <summary>Group joined</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RosterChangeItemData.State">
+            <summary>0 Apply, 1 NoChange, 2 Skipped, 3 Blocked, 4 Applied, 5 Failed</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RosterChangeItemData.Reason">
+            <summary>Why skipped, blocked or failed (snake_case)</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.RosterChangeItemData.Warnings">
+            <summary>qualification_missing, on_leave, labor_rule_warning</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.ShiftTemplatesResult">
+            <summary>The department's templates</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.ShiftTemplatesResult.Data">
+            <summary>Templates, newest change first</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.ShiftTemplateResult">
+            <summary>One template with its content</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.ShiftTemplateResult.Data">
+            <summary>The template (null when not found)</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.ShiftTemplateData">
+            <summary>A saved day roster or shift definition</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.ShiftTemplateData.ShiftTemplateId">
+            <summary>Id</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.ShiftTemplateData.Kind">
+            <summary>1 Day roster, 2 Shift definition</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.ShiftTemplateData.Name">
+            <summary>Name</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.ShiftTemplateData.ShiftId">
+            <summary>The shift a day roster was saved from</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.ShiftTemplateData.ShiftName">
+            <summary>That shift's name</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.ShiftTemplateData.GroupId">
+            <summary>The group a group template belongs to</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.ShiftTemplateData.GroupName">
+            <summary>That group's name</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.ShiftTemplateData.EntryCount">
+            <summary>Members in a day roster</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.ShiftTemplateData.GroupCount">
+            <summary>Groups in a shift definition</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.ShiftTemplateData.CreatedOnUtc">
+            <summary>UTC, ISO 8601</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.ShiftTemplateData.UpdatedOnUtc">
+            <summary>UTC, ISO 8601</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.ShiftTemplateData.CanManage">
+            <summary>The caller may rename or delete it</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.ShiftTemplateData.Entries">
+            <summary>Day roster members (GetTemplate only)</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.ShiftTemplateData.Definition">
+            <summary>Shift definition (GetTemplate only)</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.ShiftTemplateEntryData">
+            <summary>A member of a day roster template</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.ShiftTemplateEntryData.UserId">
+            <summary>The member</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.ShiftTemplateEntryData.Name">
+            <summary>Name (empty when no longer a member)</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.ShiftTemplateEntryData.GroupId">
+            <summary>Group</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.ShiftTemplateEntryData.GroupName">
+            <summary>Group name</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.ShiftTemplateDefinitionData">
+            <summary>A shift definition template</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.ShiftTemplateDefinitionData.StartMinuteOfDay">
+            <summary>Start, minutes after local midnight</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.ShiftTemplateDefinitionData.DurationMinutes">
+            <summary>Length in minutes</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.ShiftTemplateDefinitionData.Color">
+            <summary>Colour</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.ShiftTemplateDefinitionData.Code">
+            <summary>Code</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.ShiftTemplateDefinitionData.AssignmentType">
+            <summary>0 Assigned, 1 Sign-up (ShiftAssignmentTypes)</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.ShiftTemplateDefinitionData.RequireApproval">
+            <summary>Sign-ups need approval</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.ShiftTemplateDefinitionData.Groups">
+            <summary>Groups with role needs</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.ShiftTemplateDefinitionData.Positions">
+            <summary>Positions</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.ShiftTemplateGroupData">
+            <summary>A group of a shift definition template</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.ShiftTemplateGroupData.GroupId">
+            <summary>Group</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.ShiftTemplateGroupData.Name">
+            <summary>Name (empty when the group is gone)</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.ShiftTemplateGroupData.Roles">
+            <summary>Role needs</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.ShiftTemplateRoleData">
+            <summary>A role need</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.ShiftTemplateRoleData.RoleId">
+            <summary>Role</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.ShiftTemplateRoleData.Name">
+            <summary>Name (empty when the role is gone)</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.ShiftTemplateRoleData.Required">
+            <summary>Required count</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.ShiftTemplateRoleData.Optional">
+            <summary>Optional count</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.ShiftTemplatePositionData">
+            <summary>A position of a shift definition template</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.ShiftTemplatePositionData.Name">
+            <summary>Name</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.ShiftTemplatePositionData.GroupId">
+            <summary>Group</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.ShiftTemplatePositionData.RoleId">
+            <summary>Required role</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.ShiftTemplatePositionData.UnitId">
+            <summary>Unit</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.ShiftTemplatePositionData.MinimumCount">
+            <summary>Minimum count</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.ShiftTemplatePositionData.IsRequired">
+            <summary>Required seat</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.WaitlistResult">
+            <summary>A day's waitlist</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.WaitlistResult.Data">
+            <summary>Entries in promotion order</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.WaitlistEntryData">
+            <summary>A waitlisted member</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.WaitlistEntryData.ShiftSignupId">
+            <summary>The waitlist row</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.WaitlistEntryData.UserId">
+            <summary>The member</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.WaitlistEntryData.Name">
+            <summary>Name</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.WaitlistEntryData.GroupId">
+            <summary>Group</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.WaitlistEntryData.GroupName">
+            <summary>Group name</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.WaitlistEntryData.Position">
+            <summary>1-based place in the group's waitlist</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.WaitlistEntryData.SignedUpOnUtc">
+            <summary>UTC, ISO 8601</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.WaitlistEntryData.IsMe">
+            <summary>The caller's own row</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.WaitlistWriteResult">
+            <summary>Join / leave the waitlist</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.WaitlistWriteResult.Id">
+            <summary>The waitlist row (join)</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.WaitlistWriteResult.ErrorCode">
+            <summary>Why it was refused (snake_case), empty on success</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.WaitlistWriteResult.Data">
+            <summary>The caller's place (join)</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.WaitlistPositionData">
+            <summary>A place in a waitlist</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.WaitlistPositionData.Position">
+            <summary>1-based place in the group's waitlist</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.ShiftSharing.ShiftCalendarFeedResult">
+            <summary>The member's shift calendar feed (shifts plan SM1 VS49). The URL is only ever in the answer to CreateMyFeed.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftSharing.ShiftCalendarFeedData.Active">
+            <summary>True when the member has an active feed.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftSharing.ShiftCalendarFeedData.TokenPrefix">
+            <summary>The first characters of the token (to tell feeds apart; not enough to use one).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftSharing.ShiftCalendarFeedData.Url">
+            <summary>The https feed URL: set only by CreateMyFeed, shown once.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftSharing.ShiftCalendarFeedData.WebcalUrl">
+            <summary>The webcal: form of <see cref="P:Resgrid.Web.Services.Models.v4.ShiftSharing.ShiftCalendarFeedData.Url"/> (calendar apps subscribe to it): set only by CreateMyFeed.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftSharing.ShiftCalendarFeedData.Revoked">
+            <summary>RevokeMyFeed: true when a feed was revoked.</summary>
         </member>
         <member name="T:Resgrid.Web.Services.Models.v4.Shifts.GetShiftDayResult">
             <summary>
@@ -24508,6 +25554,265 @@
         </member>
         <member name="P:Resgrid.Web.Services.Models.v4.Shifts.ShiftsResultData.Groups">
             <summary>Groups (teams) on the shift with their role requirements</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.Shifts.ShiftWriteResult">
+            <summary>
+            The reply to a shift write (Shifts SM1 v4 writes). Status is Created, Updated or Deleted on success; a refusal is Failure with a
+            snake_case ErrorCode: not_found, not_allowed, name_required, start_time_invalid, end_time_invalid, duration_out_of_range, signup_only,
+            groups_outside_scope, invalid_group, invalid_role, invalid_user, invalid_date, too_many_days, no_days, remove_all_confirm_required.
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.ShiftWriteResult.Id">
+            <summary>The shift id</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.ShiftWriteResult.ErrorCode">
+            <summary>Why the write was refused (empty on success)</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.ShiftWriteResult.DaysAdded">
+            <summary>Days the write added</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.ShiftWriteResult.DaysRemoved">
+            <summary>Days the write removed</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.ShiftWriteResult.DaysKept">
+            <summary>Days asked to be removed that were kept because they have started or been processed</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.ShiftWriteResult.TimesChanged">
+            <summary>True when the shift's start or length changed</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.Shifts.ShiftGroupRoleInput">
+            <summary>A role need on a shift group</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.ShiftGroupRoleInput.RoleId">
+            <summary>Personnel role id</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.ShiftGroupRoleInput.Required">
+            <summary>How many of the role the group needs on each day (1 to 99)</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.Shifts.ShiftGroupInput">
+            <summary>A group (station or team) on a shift with its role needs</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.ShiftGroupInput.GroupId">
+            <summary>Department group id</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.ShiftGroupInput.Roles">
+            <summary>Role needs (none: anyone in the group)</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.Shifts.ShiftPersonInput">
+            <summary>A member of an Assigned shift's standing roster</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.ShiftPersonInput.UserId">
+            <summary>Member user id</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.ShiftPersonInput.GroupId">
+            <summary>The group the member works in on the shift (none: the shift as a whole)</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.Shifts.ShiftTimesInput">
+            <summary>
+            A shift's times: StartMinuteOfDay and DurationMinutes (both set: these win), or StartTime ("07:00" / "7:00 AM") with EndTime or
+            LengthHours (LengthHours wins over EndTime; a shift longer than a day needs it).
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.ShiftTimesInput.StartMinuteOfDay">
+            <summary>Start minute of the department-local day (0 to 1439)</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.ShiftTimesInput.DurationMinutes">
+            <summary>Wall-clock length in minutes (1 to 20160)</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.ShiftTimesInput.StartTime">
+            <summary>Start time of day</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.ShiftTimesInput.EndTime">
+            <summary>End time of day (an end at or before the start ends the next day)</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.ShiftTimesInput.LengthHours">
+            <summary>Length in hours</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.Shifts.CreateShiftInput">
+            <summary>Creates a shift (Shift_Create)</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.CreateShiftInput.Name">
+            <summary>Name</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.CreateShiftInput.Code">
+            <summary>Short code</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.CreateShiftInput.Color">
+            <summary>Colour (#rrggbb)</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.CreateShiftInput.AssignmentType">
+            <summary>0 Assigned (a standing roster), 1 Signup</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.CreateShiftInput.RequireApproval">
+            <summary>Sign-ups need a supervisor's approval</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.CreateShiftInput.Days">
+            <summary>The shift's days, yyyy-MM-dd (department local), at most 400</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.CreateShiftInput.Groups">
+            <summary>Groups and their role needs</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.CreateShiftInput.Personnel">
+            <summary>The standing roster (Assigned shifts only)</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.Shifts.UpdateShiftInput">
+            <summary>Updates a shift's details (Shift_Update). Assignment type, days and groups do not change here.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.UpdateShiftInput.ShiftId">
+            <summary>Shift id</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.UpdateShiftInput.Name">
+            <summary>Name</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.UpdateShiftInput.Code">
+            <summary>Short code</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.UpdateShiftInput.Color">
+            <summary>Colour (#rrggbb)</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.UpdateShiftInput.RequireApproval">
+            <summary>Sign-ups need a supervisor's approval</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.UpdateShiftInput.ApplyTimesToPastDays">
+            <summary>A time change also rewrites days that already started (default: they keep the times they ran with)</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.UpdateShiftInput.Personnel">
+            <summary>
+            The whole standing roster of an Assigned shift; null leaves it as it is. A group-scoped supervisor's list only covers their own
+            groups: members placed in other groups stay.
+            </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.Shifts.DeleteShiftInput">
+            <summary>Deletes a shift (Shift_Delete)</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.DeleteShiftInput.ShiftId">
+            <summary>Shift id</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.Shifts.ShiftDaysInput">
+            <summary>Adds or removes shift days (Shift_Update)</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.ShiftDaysInput.ShiftId">
+            <summary>Shift id</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.ShiftDaysInput.Days">
+            <summary>Days, yyyy-MM-dd (department local), at most 400</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.ShiftDaysInput.ConfirmRemoveAll">
+            <summary>Removing: confirms a removal that leaves the shift without an upcoming day</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.Shifts.SetShiftGroupsInput">
+            <summary>Replaces a shift's groups and role needs (Shift_Update)</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.SetShiftGroupsInput.ShiftId">
+            <summary>Shift id</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.SetShiftGroupsInput.Groups">
+            <summary>Groups and their role needs</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.Shifts.RosterRangeResult">
+            <summary>
+            The department's shift days in a range of department-local dates with their needs, roster segments and (optionally) seats (Shifts
+            SM1). Every date in the range is present; a shift day belongs to its own date even when it runs past midnight.
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.RosterRangeResult.Data">
+            <summary>Response Data</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.Shifts.RosterRangeResultData">
+            <summary>A range of days</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.RosterRangeResultData.TimeZone">
+            <summary>The department's time zone id</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.RosterRangeResultData.FromUtc">
+            <summary>Start of the first day, UTC, ISO 8601</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.RosterRangeResultData.ToUtc">
+            <summary>End of the last day (exclusive), UTC, ISO 8601</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.RosterRangeResultData.StaticCrewsOnDuty">
+            <summary>True when static (unit) crews count as on duty in this department</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.RosterRangeResultData.SeatsIncluded">
+            <summary>True when seats were evaluated (includeSeats, at most 14 days, rotations on)</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.RosterRangeResultData.Days">
+            <summary>One entry per date, in order</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.Shifts.RosterRangeDayResultData">
+            <summary>One department-local date</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.RosterRangeDayResultData.Date">
+            <summary>yyyy-MM-dd</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.RosterRangeDayResultData.ShiftDays">
+            <summary>Shift days on this date, by start</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.RosterRangeDayResultData.StaticSegments">
+            <summary>Static crew segments starting on this date (when static crews count as on duty and no shift filter is set)</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.Shifts.RosterRangeShiftDayResultData">
+            <summary>One shift day</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.RosterRangeShiftDayResultData.AssignmentType">
+            <summary>0 Assigned, 1 Signup</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.RosterRangeShiftDayResultData.StartsOnUtc">
+            <summary>UTC, ISO 8601</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.RosterRangeShiftDayResultData.EndsOnUtc">
+            <summary>UTC, ISO 8601</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.RosterRangeShiftDayResultData.Hours">
+            <summary>Elapsed hours (23 or 25 over a clock change)</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.RosterRangeShiftDayResultData.IsActive">
+            <summary>Running now</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.RosterRangeShiftDayResultData.Filled">
+            <summary>Every group's role needs are met</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.RosterRangeShiftDayResultData.OpenSlots">
+            <summary>Role slots still open</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.RosterRangeShiftDayResultData.CanManage">
+            <summary>The caller supervises this shift</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.RosterRangeShiftDayResultData.Needs">
+            <summary>Each group's open role needs</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.RosterRangeShiftDayResultData.Seats">
+            <summary>Seats and who fills them (SeatsIncluded only)</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.RosterRangeShiftDayResultData.RequiredShortfall">
+            <summary>Empty seats on required, active positions (SeatsIncluded only)</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.RosterRangeShiftDayResultData.Segments">
+            <summary>The day's roster segments</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.Shifts.RosterRangeGroupNeedsResultData">
+            <summary>A group's needs on a shift day</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.RosterRangeGroupNeedsResultData.CanManage">
+            <summary>The caller supervises this group</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.Shifts.RosterRangeRoleNeedResultData">
+            <summary>A role need</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.RosterRangeRoleNeedResultData.Required">
+            <summary>How many the group needs</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.RosterRangeRoleNeedResultData.Needed">
+            <summary>How many are still missing</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.Shifts.RosterRangeSeatResultData">
+            <summary>A seat (position) on a shift day</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.RosterRangeSeatResultData.Active">
+            <summary>False when the seat's time window does not include the day's start</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.Shifts.RosterRangeSeatedResultData">
+            <summary>A member in a seat</summary>
         </member>
         <member name="P:Resgrid.Web.Services.Models.v4.Shifts.SignupShiftDayResult.ApprovalPending">
             <summary>The signup is waiting for supervisor approval</summary>
@@ -25657,6 +26962,10 @@
         <member name="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffRequestResultData.State">
             <summary>TimeOffRequestStates: 0 Draft, 1 Pending, 2 Approved, 3 Denied, 4 Cancelled, 5 Withdrawn.</summary>
         </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffRequestResultData.Source">
+            <summary>TimeOffRequestSources: 0 a member's request (or one a supervisor recorded), 1 a relief (Kelly) day a rotation's relief rule
+            granted. A relief request changes only from Shifts → Rotations: cancel and end early are refused (not_allowed).</summary>
+        </member>
         <member name="P:Resgrid.Web.Services.Models.v4.TimeOff.TimeOffRequestResultData.HasDocument">
             <summary>A document is attached (false when the caller may not see the request's details).</summary>
         </member>
@@ -25808,6 +27117,12 @@
         <member name="P:Resgrid.Web.Services.Models.v4.TimePay.PunchApiInput.Source">
             <summary>The member's own punch only: <c>TimePunchSources.Mobile</c> (1) from the Resgrid apps; anything else, or none, records an Api
             punch. A supervisor's correction is always a Supervisor punch.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.TimePay.PunchApiInput.KioskCode">
+            <summary>The code a station kiosk screen shows (changes every 30 seconds): the member's own punch is placed at that station.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.TimePay.PunchApiInput.KioskId">
+            <summary>Optional with <see cref="P:Resgrid.Web.Services.Models.v4.TimePay.PunchApiInput.KioskCode"/>: the kiosk the code came from (a scanned link carries it).</summary>
         </member>
         <member name="T:Resgrid.Web.Services.Models.v4.TimePay.TimecardPeriodApiInput">
             <summary>Builds or locks the cards of the pay period containing PeriodDate (department local; required) on a calendar (empty: the default).</summary>

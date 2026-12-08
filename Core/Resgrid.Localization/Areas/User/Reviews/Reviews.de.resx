@@ -49,6 +49,7 @@
   <data name="Lane6" xml:space="preserve"><value>Schichtprotokolle</value></data>
   <data name="Lane7" xml:space="preserve"><value>Tauschfreigaben</value></data>
   <data name="Lane8" xml:space="preserve"><value>Freigabeanfragen</value></data>
+  <data name="Lane10" xml:space="preserve"><value>Zeitnachweise zur Freigabe</value></data>
   <data name="LaneHelp1" xml:space="preserve"><value>Eingereichte Checklistendurchläufe, die auf Ihre Prüfung warten. Fehlerfreie Durchläufe können gemeinsam zur Kenntnis genommen werden; ein Durchlauf mit einem nicht bestandenen Punkt wird auf seiner eigenen Seite geprüft.</value></data>
   <data name="LaneHelp2" xml:space="preserve"><value>Erledigte Aufgaben in Kategorien, die eine Verifizierung verlangen.</value></data>
   <data name="LaneHelp3" xml:space="preserve"><value>Berichte, die Ihnen zur Prüfung vorgelegt wurden.</value></data>
@@ -57,6 +58,7 @@
   <data name="LaneHelp6" xml:space="preserve"><value>Abgeschlossene Schichtprotokolle zum Lesen.</value></data>
   <data name="LaneHelp7" xml:space="preserve"><value>Schichttausche, die auf Ihre Freigabe warten.</value></data>
   <data name="LaneHelp8" xml:space="preserve"><value>Freigabeschritte, die auf Sie warten.</value></data>
+  <data name="LaneHelp10" xml:space="preserve"><value>Eingereichte Zeitnachweise, die auf Ihre Freigabe warten.</value></data>
   <data name="ManageSeats" xml:space="preserve"><value>Workforce-Pro-Plätze verwalten</value></data>
   <data name="MyReviews" xml:space="preserve"><value>Meine Prüfungen</value></data>
   <data name="MyReviewsSubtitle" xml:space="preserve"><value>Alles, was auf Ihre Prüfung oder Freigabe wartet, jeweils mit einem Link zur Seite, auf der es bearbeitet wird.</value></data>
@@ -166,4 +168,7 @@
   <data name="ErrorSignatureRefused" xml:space="preserve">
     <value>Die Signatur konnte nicht gespeichert werden. Versuchen Sie es erneut.</value>
   </data>
+  <data name="Lane9" xml:space="preserve"><value>Abzuschließende Brandwachen</value></data>
+  <data name="ReviewerCrewLeads" xml:space="preserve"><value>Truppführungen</value></data>
+  <data name="CrewOnDuty" xml:space="preserve"><value>die diensthabende Besatzung</value></data>
 </root>

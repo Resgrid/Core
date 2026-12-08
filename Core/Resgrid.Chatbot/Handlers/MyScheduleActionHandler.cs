@@ -59,7 +59,8 @@ namespace Resgrid.Chatbot.Handlers
 				var shiftDays = await _shiftsService.GetShiftDaysForDayAsync(targetDate.Value, session.DepartmentId);
 				if (shiftDays != null && shiftDays.Count > 0)
 				{
-					var assignedShiftIds = (await _shiftsService.GetShiftPersonsForUserAsync(session.UserId) ?? new List<ShiftPerson>())
+					// SM2 VS9: standing rows are effective-dated; only the rows in effect on the asked day.
+					var assignedShiftIds = Resgrid.Model.Roster.StandingRoster.On(await _shiftsService.GetShiftPersonsForUserAsync(session.UserId), targetDate.Value)
 						.Select(p => p.ShiftId)
 						.ToHashSet();
 					var signups = (await _shiftsService.GetShiftSignupsForUserAsync(session.UserId) ?? new List<ShiftSignup>())

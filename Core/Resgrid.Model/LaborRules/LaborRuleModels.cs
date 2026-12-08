@@ -9,7 +9,10 @@ namespace Resgrid.Model
 	// Shifts SM4 labor rules as data (shifts plan §4.12, R11, R12, R26; free safety kinds). Values stored as ints are append only; never
 	// renumber. Pay kinds (overtime thresholds, sleep exclusion, callback minimums...) are SM7 / Workforce Pro and take values from 100.
 
-	/// <summary>A labor rule's kind. 1–99 are the free safety kinds; 100+ are reserved for Workforce Pro pay kinds (SM7).</summary>
+	/// <summary>
+	/// A labor rule's kind. 1–98 are the free safety kinds; 99 is taken by <see cref="LaborRuleBuiltInKinds.OverlappingShift"/>; 100+ are reserved
+	/// for Workforce Pro pay kinds (SM7).
+	/// </summary>
 	public enum LaborRuleKinds
 	{
 		/// <summary>Longest continuous work (segments with gaps under the rule's join gap count as one), hours.</summary>
@@ -32,6 +35,22 @@ namespace Resgrid.Model
 		BreakAfterHours = 9,
 		/// <summary>Average weekly hours over a reference period of N weeks may not exceed the limit (EU 48 h / 17 weeks) unless opted out.</summary>
 		RollingAverageHours = 10
+	}
+
+	/// <summary>
+	/// Findings every check makes whether or not the department has a rule set (they are not rules: no set, rule, version or override). Their
+	/// kinds sit outside <see cref="LaborRuleKinds"/> so no rule editor, pack or opt-out can offer them.
+	/// </summary>
+	public static class LaborRuleBuiltInKinds
+	{
+		/// <summary>
+		/// The proposal overlaps another shift day the member is already on (a sign-up waiting for approval counts). Always
+		/// <see cref="LaborRuleSeverities.Warn"/>: the action goes ahead. Measured = the overlapping hours, Detail = the other shift's name.
+		/// </summary>
+		public const int OverlappingShift = 99;
+
+		/// <summary>The points the overlap is checked at: the interactive ones. Time off overlaps shifts by design; vacancy offers rank on-duty members already.</summary>
+		public const LaborRulePoints OverlapPoints = LaborRulePoints.SignUp | LaborRulePoints.Assign | LaborRulePoints.Trade;
 	}
 
 	/// <summary>What happens when a rule is broken.</summary>

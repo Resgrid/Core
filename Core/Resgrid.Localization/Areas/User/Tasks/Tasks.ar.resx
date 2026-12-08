@@ -399,4 +399,8 @@
   <data name="TaskReferenceAdopted" xml:space="preserve">
     <value>فُتحت من هذا الصف؛ تُحفظ مع السجل</value>
   </data>
+  <data name="Crews" xml:space="preserve"><value>الطواقم</value></data>
+  <data name="OnDutyNow" xml:space="preserve"><value>مناوب الآن</value></data>
+  <data name="FireWatchTaskTitle" xml:space="preserve"><value>متابعة مراقبة الحريق: {0}</value></data>
+  <data name="ImpairmentTaskTitle" xml:space="preserve"><value>متابعة تعطيل المنظومة: {0}</value></data>
 </root>

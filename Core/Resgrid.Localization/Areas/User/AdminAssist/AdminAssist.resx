@@ -9814,10 +9814,10 @@
     <value>Rotations and positions</value>
   </data>
   <data name="FeaturePurpose.shift-rotations" xml:space="preserve">
-    <value>Generates shift days from a rotation pattern (24/48, Kelly days, Pitman, DuPont and others) so each shift follows one crew without entering days by hand, gives members relief days every Nth tour, and seats the on-duty roster in each shift day's positions, with acting-up through the role coverage hierarchy.</value>
+    <value>Generates shift days from a rotation pattern (24/48, Kelly days, Pitman, DuPont and others) so each shift follows one crew without entering days by hand, gives members relief days every Nth tour (optionally granted as time off of a chosen type), and seats the on-duty roster in each shift day's positions, with acting-up through the role coverage hierarchy, move-up and backfill suggestions for short seats, and a supervisor's audited override for a member a qualification block keeps out.</value>
   </data>
   <data name="FeatureSetup.shift-rotations" xml:space="preserve">
-    <value>Open Shifts, then Rotations. Start a pattern from a preset, then open each shift's rotation, choose its crew and anchor date, preview and apply. Add relief rules and positions on the shift, and set which role can fill another under Role coverage.</value>
+    <value>Open Shifts, then Rotations. Start a pattern from a preset, then open each shift's rotation, choose its crew and anchor date, preview and apply. Add relief rules (choose a time-off type to grant relief days as time off) and positions on the shift, and set which role can fill another under Role coverage. A shift day's seats page lists suggestions for short seats, Seat anyway for blocked members and, once the Shift Handover record template is installed, Start handover.</value>
   </data>
   <data name="Rule.rotation-pattern-gaps" xml:space="preserve">
     <value>A rotation pattern in use leaves days with no crew</value>
@@ -10055,5 +10055,113 @@
   </data>
   <data name="RuleNext.offer-log-broken" xml:space="preserve">
     <value>Open Shifts, then Callbacks, run Verify on the offer log to find the first bad entry, export the log, and contact Resgrid support. Do not edit the database by hand.</value>
+  </data>
+  <data name="Field.ShiftStaffingAutomationConfig.IncludeStaticShifts" xml:space="preserve">
+    <value>Staffing Automation / Include static shift crews</value>
+  </data>
+  <data name="FieldHelp.ShiftStaffingAutomationConfig.IncludeStaticShifts" xml:space="preserve">
+    <value>Static (unit) shift crews start and end staffing like shift days: each crew member's confirmed static shift day is a duty window. Every static shift is included when this is on. Off by default.</value>
+  </data>
+  <data name="Permission.ShareShiftRosters" xml:space="preserve">
+    <value>Share shift rosters</value>
+  </data>
+  <data name="PermissionHelp.ShareShiftRosters" xml:space="preserve">
+    <value>Who can create, replace and revoke department calendar feeds, live roster links and station displays. With the group lock, only their own groups' rosters. A member's own calendar feed needs no permission. With no setting, department admins only.</value>
+  </data>
+  <data name="Setting.ShiftNotificationPolicy" xml:space="preserve">
+    <value>Shift notification settings</value>
+  </data>
+  <data name="SettingHelp.ShiftNotificationPolicy" xml:space="preserve">
+    <value>How shift notices reach members: the daily digest, quiet hours, staffing-level suppression, approver roles and the reminder before each shift day. Notices go only to the members a change concerns, and a save that changes nothing sends nothing.</value>
+  </data>
+  <data name="Field.ShiftNotificationPolicy.DigestAllowed" xml:space="preserve">
+    <value>Members may choose a daily digest</value>
+  </data>
+  <data name="FieldHelp.ShiftNotificationPolicy.DigestAllowed" xml:space="preserve">
+    <value>Members who choose it get non-urgent shift notices (shift changes, assignments more than 24 hours ahead, sign-up decisions and trades) as one notice a day. On by default.</value>
+  </data>
+  <data name="Field.ShiftNotificationPolicy.DigestMinuteOfDay" xml:space="preserve">
+    <value>Digest time</value>
+  </data>
+  <data name="FieldHelp.ShiftNotificationPolicy.DigestMinuteOfDay" xml:space="preserve">
+    <value>The department's local time the daily digest is sent. 18:00 by default.</value>
+  </data>
+  <data name="Field.ShiftNotificationPolicy.QuietHoursEnabled" xml:space="preserve">
+    <value>Quiet hours</value>
+  </data>
+  <data name="FieldHelp.ShiftNotificationPolicy.QuietHoursEnabled" xml:space="preserve">
+    <value>Non-urgent shift notices wait until quiet hours end. A change to a shift day starting within 24 hours is always sent at once. Off by default.</value>
+  </data>
+  <data name="Field.ShiftNotificationPolicy.QuietStartMinute" xml:space="preserve">
+    <value>Quiet hours from</value>
+  </data>
+  <data name="FieldHelp.ShiftNotificationPolicy.QuietStartMinute" xml:space="preserve">
+    <value>When shift quiet hours start, in department time. 22:00 by default.</value>
+  </data>
+  <data name="Field.ShiftNotificationPolicy.QuietEndMinute" xml:space="preserve">
+    <value>Quiet hours until</value>
+  </data>
+  <data name="FieldHelp.ShiftNotificationPolicy.QuietEndMinute" xml:space="preserve">
+    <value>When shift quiet hours end and held notices are sent, in department time. 07:00 by default.</value>
+  </data>
+  <data name="Field.ShiftNotificationPolicy.ExemptFromStaffingSuppression" xml:space="preserve">
+    <value>Send shift notices whatever the member's staffing level</value>
+  </data>
+  <data name="FieldHelp.ShiftNotificationPolicy.ExemptFromStaffingSuppression" xml:space="preserve">
+    <value>Members whose staffing level would otherwise stop notifications (for example Unavailable) still get shift notices. Disabled and deleted members never do. Off by default.</value>
+  </data>
+  <data name="Field.ShiftNotificationPolicy.ApproverRoleIds" xml:space="preserve">
+    <value>Approver roles</value>
+  </data>
+  <data name="FieldHelp.ShiftNotificationPolicy.ApproverRoleIds" xml:space="preserve">
+    <value>Members of these roles also get sign-up and trade approval requests, in addition to department and group admins. Getting a request does not by itself let them decide it. No roles by default.</value>
+  </data>
+  <data name="Field.ShiftNotificationPolicy.StartingLeadMinutes" xml:space="preserve">
+    <value>Reminder lead time (minutes)</value>
+  </data>
+  <data name="FieldHelp.ShiftNotificationPolicy.StartingLeadMinutes" xml:space="preserve">
+    <value>How many minutes before a shift day starts the reminder is sent and the Shift Day Starting workflow trigger fires (0 is at the start, up to 1440). 60 by default.</value>
+  </data>
+  <data name="Field.ShiftNotificationPolicy.RemindersEnabled" xml:space="preserve">
+    <value>Send a reminder before each shift day</value>
+  </data>
+  <data name="FieldHelp.ShiftNotificationPolicy.RemindersEnabled" xml:space="preserve">
+    <value>Members working the day get a reminder before it starts; each member can opt out. The 24-hour reminder follows this setting too. On by default.</value>
+  </data>
+  <data name="Feature.shift-workspace" xml:space="preserve">
+    <value>Shifts workspace</value>
+  </data>
+  <data name="FeaturePurpose.shift-workspace" xml:space="preserve">
+    <value>One place for the schedule: a roster board by group, role and seat, one calendar, a sign-up board with waitlists, My schedule, an approvals inbox, a coverage strip, the shift day view and a one-page shift editor. Every board change asks This day only or From this day on.</value>
+  </data>
+  <data name="FeatureSetup.shift-workspace" xml:space="preserve">
+    <value>Open Shifts. Supervisors start on the Board and members on My schedule. Create a shift in the editor, place people on the board, and use This day only for one-off changes and From this day on for standing changes. Every shift setting is under Settings.</value>
+  </data>
+  <data name="Feature.shift-templates" xml:space="preserve">
+    <value>Roster templates, copy and bulk changes</value>
+  </data>
+  <data name="FeaturePurpose.shift-templates" xml:space="preserve">
+    <value>Saves a day's roster or a shift's definition as a template, applies it to other days, copies a day or a week, and changes many days at once, one time or from a day on. Each shows a preview and checks labor rules first.</value>
+  </data>
+  <data name="FeatureSetup.shift-templates" xml:space="preserve">
+    <value>Open Shifts, then Settings, then Templates. Save a day's roster from the day view, or a shift as a definition template, then apply it to chosen days after the preview, or create a new shift from it. Copy and bulk changes are on the board.</value>
+  </data>
+  <data name="Feature.shift-notifications" xml:space="preserve">
+    <value>Shift notifications</value>
+  </data>
+  <data name="FeaturePurpose.shift-notifications" xml:space="preserve">
+    <value>Sends shift notices only to the members a change concerns, never department-wide, and nothing for a save that changes nothing. Members choose categories and a daily digest; the department sets quiet hours, approver roles and the reminder before each shift day. Push notices open the shift day in the apps.</value>
+  </data>
+  <data name="FeatureSetup.shift-notifications" xml:space="preserve">
+    <value>Open Shifts, then Settings, then Notification settings (department admins) to set the digest time, quiet hours, approver roles and the reminder. Members choose what they get under My shift notifications.</value>
+  </data>
+  <data name="Feature.shift-sharing" xml:space="preserve">
+    <value>Roster sharing and calendar feeds</value>
+  </data>
+  <data name="FeaturePurpose.shift-sharing" xml:space="preserve">
+    <value>Publishes the roster outside Resgrid: each member's own calendar feed, department calendar feeds, revocable live roster links, station displays, a printable or PDF day roster and a Shift roster share with linked departments. Shared views never show contact details.</value>
+  </data>
+  <data name="FeatureSetup.shift-sharing" xml:space="preserve">
+    <value>Members open Shifts, then Sharing, and choose Subscribe to my shifts. Give the Share Shift Rosters permission to the roles that publish rosters; they create department feeds, live links and station displays on the same page. Each link is shown once and can be replaced or turned off.</value>
   </data>
 </root>

@@ -129,6 +129,7 @@ namespace Resgrid.Repositories.DataRepository
 			parameters.Add("DepartmentId", row.DepartmentId);
 			parameters.Add("SourceKind", row.SourceKind);
 			parameters.Add("SourceId", row.SourceId);
+			parameters.Add("SourceKey", row.SourceKey ?? String.Empty, DbType.String);
 			parameters.Add("ShiftId", row.ShiftId);
 			parameters.Add("UserId", row.UserId, DbType.String);
 			parameters.Add("StartOutcome", row.StartOutcome);
@@ -139,9 +140,9 @@ namespace Resgrid.Repositories.DataRepository
 			AddTimestamp(parameters, "UpdatedOnUtc", row.UpdatedOnUtc);
 			var startedOn = TimestampOrNull(parameters, "StartedOnUtc", row.StartedOnUtc);
 
-			var columns = Cols("DepartmentId", "SourceKind", "SourceId", "ShiftId", "UserId", "WindowStartsOnUtc", "WindowEndsOnUtc", "StartOutcome",
+			var columns = Cols("DepartmentId", "SourceKind", "SourceId", "SourceKey", "ShiftId", "UserId", "WindowStartsOnUtc", "WindowEndsOnUtc", "StartOutcome",
 				"StartDueOnUtc", "StartedOnUtc", "StartUserStateId", "Attempts", "UpdatedOnUtc");
-			var values = $"{P}DepartmentId, {P}SourceKind, {P}SourceId, {P}ShiftId, {P}UserId, {P}WindowStartsOnUtc, {P}WindowEndsOnUtc, {P}StartOutcome, " +
+			var values = $"{P}DepartmentId, {P}SourceKind, {P}SourceId, {P}SourceKey, {P}ShiftId, {P}UserId, {P}WindowStartsOnUtc, {P}WindowEndsOnUtc, {P}StartOutcome, " +
 				$"{P}StartDueOnUtc, {startedOn}, {IntOrNull(row.StartUserStateId)}, {P}Attempts, {P}UpdatedOnUtc";
 			var sql = IsPostgres
 				? $"INSERT INTO {Tbl(Table)} ({columns}) VALUES ({values}) RETURNING {Col("ShiftDutyStaffingChangeId")}"

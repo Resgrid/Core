@@ -46,7 +46,9 @@ namespace Resgrid.Chatbot.Handlers
 					return new ChatbotResponse { Text = ChatbotResources.Get("Shift_NotFound", culture, shiftDayId), Processed = true };
 
 				var signups = await _shiftsService.GetShiftSignpsForShiftDayAsync(shiftDayId);
-				var mySignup = signups?.FirstOrDefault(s => s.UserId == session.UserId);
+				// Only a live slot (signed up or assigned, pending or approved): a removal, a denied request and a waitlist row (SM2) are all
+				// stored denied, and deleting a removal would put a standing member back on the day.
+				var mySignup = signups?.FirstOrDefault(s => s != null && !s.Denied && string.Equals(s.UserId, session.UserId, StringComparison.OrdinalIgnoreCase));
 				if (mySignup == null)
 					return new ChatbotResponse { Text = ChatbotResources.Get("Shift_NotSignedUp", culture), Processed = true };
 

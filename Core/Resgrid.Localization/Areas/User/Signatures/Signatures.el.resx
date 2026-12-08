@@ -1338,4 +1338,7 @@
     <value>Εγκρίνω το αίτημα άδειας {0} (κωδικός περιεχομένου {1}).</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="StatementTimecardApproval" xml:space="preserve">
+    <value>Εγκρίνω την κάρτα χρόνου {0} (κωδικός περιεχομένου {1}).</value>
+  </data>
 </root>

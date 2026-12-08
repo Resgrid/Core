@@ -804,6 +804,42 @@ ChecklistReminderSettingsUpdated,
 		CampaignStopped,
 		RecallStarted,
 		RecallClosed,
-		VacancyDeliveryPolicyChanged
+		VacancyDeliveryPolicyChanged,
+		// Shifts SM1 (§12.3): a member or department calendar feed token was created, rotated or revoked (ids only, never the token), the
+		// shift notification policy changed, or the dispatch-by-shift switch (setting 22, the shift dispatch kill switch, §8) was turned on
+		// or off.
+		ShiftCalendarFeedTokenChanged,
+		ShiftNotificationPolicyChanged,
+		ShiftDispatchKillSwitchChanged,
+		// Shifts SM2 (§12.3): a shift template was saved or deleted, a bulk one-time or permanent roster change (VS9, VS10) was applied, a
+		// live roster link was created or revoked (VS7; ids and scope only, never the token), or a station display was created, changed or
+		// revoked.
+		ShiftTemplateChanged,
+		ShiftBulkChangeApplied,
+		RosterShareLinkCreated,
+		RosterShareLinkRevoked,
+		StationDisplayChanged,
+		// Shifts SM3 (§12.3): a supervisor seated a member whose qualification for a seat is not current on one shift day (Block mode), or
+		// removed that override (After null). Ids only; TargetUserId is the member.
+		SeatQualificationOverridden,
+		// Workforce Pro SM7 time and pay, the §12.3 list (together with WorkforceTimePunchCorrected, WorkforceAccrualAdjusted and
+		// WorkforcePayrollExported above, which already carry their names): a pay code, pay calendar, rule set (work period and pay rules),
+		// leave bank or accrual rule, or payroll export profile changed (settings only); a supervisor edited a member's timecard line (ids and
+		// hours; never the note); a timecard was approved, returned, locked or reopened (ids, states and hours; never the reason); a leave
+		// payout was posted (hours; never the cash amount); opening balances were imported (counts); a payroll export batch was downloaded
+		// (ids and checksum). WorkforcePaySetupChanged stays for the quick start, WorkforceTimecardDecided for finding overrides.
+		WorkforcePayCodeChanged,
+		WorkforcePayPeriodChanged,
+		WorkforceWorkPeriodChanged,
+		WorkforceTimecardLineEdited,
+		WorkforceTimecardApproved,
+		WorkforceTimecardReturned,
+		WorkforceTimecardLocked,
+		WorkforceTimecardReopened,
+		WorkforceAccrualProfileChanged,
+		WorkforceAccrualPayoutPosted,
+		WorkforceOpeningBalancesImported,
+		WorkforcePayrollExportProfileChanged,
+		WorkforcePayrollExportDownloaded
 	}
 }

@@ -127,8 +127,18 @@ namespace Resgrid.Web.Services.Controllers.v4
 			Required(input);
 			return Reply(await _logs.SaveAnchorAsync(Actor, NullIfEmpty(input.AnchorId), new ShiftLogAnchorInput
 			{
-				Kind = input.Kind, ShiftId = input.ShiftId, GroupId = input.GroupId, DailyStartMinute = input.DailyStartMinute, IsActive = input.IsActive, Revision = input.Revision
+				Kind = input.Kind, ShiftId = input.ShiftId, GroupId = input.GroupId, DailyStartMinute = input.DailyStartMinute, Crew = NullIfEmpty(input.Crew)?.Trim(),
+				IsActive = input.IsActive, Revision = input.Revision
 			}));
+		}
+
+		/// <summary>The SM3 crew labels a Crew anchor (Kind 3) can follow now; empty while the rotations bind none.</summary>
+		[HttpGet("GetCrews")]
+		[ProducesResponseType(StatusCodes.Status200OK)]
+		public async Task<ActionResult<ShiftLogsApiResult<List<string>>>> GetCrews()
+		{
+			var crews = await _logs.GetCrewLabelsAsync(Actor) ?? new List<string>();
+			return Reply(crews, crews.Count);
 		}
 
 		/// <summary>Opens the anchor's current window by hand (a seated manager), when the sweep did not.</summary>

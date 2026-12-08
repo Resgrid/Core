@@ -541,7 +541,21 @@ RecordPermitExpiring = 163,
 		VacancyFilled = 347,
 		VacancyUnfilled = 348,
 		RecallStarted = 349,
-		RecallClosed = 350
+		RecallClosed = 350,
+
+		// Shifts SM0-SM1 shift events (free tier, §12.2 family F1 "shift_event"): a shift was deleted, days were added or removed, a shift
+		// day's roster changed, a member was added to or removed from a day, or a day is about to start (the department's reminder lead).
+		// Payload ShiftWorkflowEvent: ids, names, counts, kinds and instants; never trade note or reason text (D38).
+		ShiftDeleted = 351,
+		ShiftDaysChanged = 352,
+		ShiftRosterChanged = 353,
+		ShiftSignupAdded = 354,
+		ShiftSignupRemoved = 355,
+		ShiftDayStarting = 356,
+		// Workforce Pro SM7 time and pay (§12.2 family F10 "timecard_event", continued): leave-bank entries were posted for a member (a card's
+		// leave, comp time and accruals when its period locked, or the sweep's grants and year-end expiry). Payload TimecardWorkflowEvent with
+		// AccrualBankId and PostedEntries: ids and a count; never the hours or the balance.
+		AccrualPosted = 357
 	}
 
 	public static class WorkflowTriggerEventTypes

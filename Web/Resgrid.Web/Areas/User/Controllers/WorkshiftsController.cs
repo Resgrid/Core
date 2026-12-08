@@ -35,10 +35,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 			_usersService = usersService;
 		}
 
+		/// <summary>There is no Workshifts index view: the static shifts list is the workspace's Static shifts page (Crews).</summary>
 		[HttpGet]
-		public async Task<IActionResult> Index()
+		public IActionResult Index()
 		{
-			return View();
+			return RedirectToAction("Crews", "ShiftWorkspace", new { area = "User" });
 		}
 
 		[HttpGet]

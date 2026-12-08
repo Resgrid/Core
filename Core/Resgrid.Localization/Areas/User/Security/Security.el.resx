@@ -2367,6 +2367,45 @@
     <value>Εξαγωγή μισθοδοσίας</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="AuditLogTypeWorkforcePayCodeChanged" xml:space="preserve">
+    <value>Αλλαγή κωδικού αμοιβής</value>
+  </data>
+  <data name="AuditLogTypeWorkforcePayPeriodChanged" xml:space="preserve">
+    <value>Αλλαγή περιόδου μισθοδοσίας</value>
+  </data>
+  <data name="AuditLogTypeWorkforceWorkPeriodChanged" xml:space="preserve">
+    <value>Αλλαγή περιόδου εργασίας</value>
+  </data>
+  <data name="AuditLogTypeWorkforceTimecardLineEdited" xml:space="preserve">
+    <value>Επεξεργασία γραμμής δελτίου χρόνου</value>
+  </data>
+  <data name="AuditLogTypeWorkforceTimecardApproved" xml:space="preserve">
+    <value>Έγκριση δελτίου χρόνου</value>
+  </data>
+  <data name="AuditLogTypeWorkforceTimecardReturned" xml:space="preserve">
+    <value>Επιστροφή δελτίου χρόνου</value>
+  </data>
+  <data name="AuditLogTypeWorkforceTimecardLocked" xml:space="preserve">
+    <value>Κλείδωμα δελτίου χρόνου</value>
+  </data>
+  <data name="AuditLogTypeWorkforceTimecardReopened" xml:space="preserve">
+    <value>Επαναφορά δελτίου χρόνου</value>
+  </data>
+  <data name="AuditLogTypeWorkforceAccrualProfileChanged" xml:space="preserve">
+    <value>Αλλαγή κανόνων υπολοίπου αδειών</value>
+  </data>
+  <data name="AuditLogTypeWorkforceAccrualPayoutPosted" xml:space="preserve">
+    <value>Καταχώριση εξαγοράς υπολοίπου αδειών</value>
+  </data>
+  <data name="AuditLogTypeWorkforceOpeningBalancesImported" xml:space="preserve">
+    <value>Εισαγωγή αρχικών υπολοίπων</value>
+  </data>
+  <data name="AuditLogTypeWorkforcePayrollExportProfileChanged" xml:space="preserve">
+    <value>Αλλαγή προφίλ εξαγωγής μισθοδοσίας</value>
+  </data>
+  <data name="AuditLogTypeWorkforcePayrollExportDownloaded" xml:space="preserve">
+    <value>Λήψη εξαγωγής μισθοδοσίας</value>
+  </data>
   <data name="AuditLogTypeShiftTradeLedgerAdjusted" xml:space="preserve">
     <value>Προσαρμογή μητρώου ανταλλαγών βαρδιών</value>
   </data>
@@ -2523,6 +2562,54 @@
   </data>
   <data name="AuditLogTypeVacancyDeliveryPolicyChanged" xml:space="preserve">
     <value>Η πολιτική αποστολής κενών θέσεων άλλαξε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeShiftCalendarFeedTokenChanged" xml:space="preserve">
+    <value>Το διακριτικό ροής ημερολογίου βαρδιών άλλαξε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeShiftNotificationPolicyChanged" xml:space="preserve">
+    <value>Η πολιτική ειδοποιήσεων βαρδιών άλλαξε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeShiftDispatchKillSwitchChanged" xml:space="preserve">
+    <value>Η ρύθμιση αποστολής ανά βάρδια άλλαξε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeShiftTemplateChanged" xml:space="preserve">
+    <value>Το πρότυπο βάρδιας άλλαξε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeShiftBulkChangeApplied" xml:space="preserve">
+    <value>Εφαρμόστηκε μαζική αλλαγή βάρδιας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeRosterShareLinkCreated" xml:space="preserve">
+    <value>Δημιουργήθηκε σύνδεσμος κοινής χρήσης προγράμματος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeRosterShareLinkRevoked" xml:space="preserve">
+    <value>Ανακλήθηκε σύνδεσμος κοινής χρήσης προγράμματος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeStationDisplayChanged" xml:space="preserve">
+    <value>Η οθόνη σταθμού άλλαξε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AuditLogTypeSeatQualificationOverridden" xml:space="preserve">
+    <value>Παράκαμψη προσόντων θέσης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermShiftSharingSectionHeader" xml:space="preserve">
+    <value>Βάρδιες: κοινή χρήση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsShareShiftRostersLabel" xml:space="preserve">
+    <value>Κοινή χρήση προγραμμάτων βαρδιών</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermRecordsShareShiftRostersNote" xml:space="preserve">
+    <value>Δημιουργία και απενεργοποίηση ροών ημερολογίου τμήματος, ζωντανών συνδέσμων προγράμματος και οθονών σταθμών (ονόματα, ομάδες και κενές θέσεις· ποτέ στοιχεία επικοινωνίας). Με κλείδωμα ομάδας, μόνο για τις ομάδες του μέλους. Κάθε μέλος μπορεί πάντα να εγγραφεί στις δικές του βάρδιες.</value>
     <comment>machine-translated</comment>
   </data>
 </root>

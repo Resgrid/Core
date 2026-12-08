@@ -68,6 +68,8 @@ namespace Resgrid.Model.Workforce
 		Stipend = 4
 	}
 
+	/// <summary>The pay code of a costed hour, and the hours type of a work entry (<see cref="WorkforceWorkEntry.HoursType"/>). One enum since
+	/// Workforce Pro SM7 (shifts plan §4.13): the duplicate WorkHoursTypes had the same names and values, so stored rows did not change.</summary>
 	public enum PayCodes
 	{
 		Regular = 0,
@@ -133,16 +135,6 @@ namespace Resgrid.Model.Workforce
 		Member = 3
 	}
 
-	public enum WorkHoursTypes
-	{
-		Regular = 0,
-		Overtime = 1,
-		DoubleTime = 2,
-		Standby = 3,
-		Travel = 4,
-		PaidLeave = 5,
-		Other = 6
-	}
 
 	public enum ExemptProxyMethods
 	{

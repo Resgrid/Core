@@ -31,7 +31,7 @@
                         {
                             <tr>
                                 <td>@anchor.GroupName</td>
-                                <td>@localizer["Kind" + anchor.Kind] @(anchor.Kind == (int)ShiftLogAnchorKinds.ShiftGroup ? anchor.ShiftName : ShiftLogAnchorForm.Clock(anchor.DailyStartMinute))</td>
+                                <td>@localizer["Kind" + anchor.Kind] @(anchor.Kind == (int)ShiftLogAnchorKinds.ShiftGroup ? anchor.ShiftName : anchor.Kind == (int)ShiftLogAnchorKinds.Crew ? anchor.Crew : ShiftLogAnchorForm.Clock(anchor.DailyStartMinute))</td>
                                 <td>@anchor.TimeZoneId</td>
                                 <td>@(anchor.IsActive ? localizer["Active"] : localizer["Inactive"])</td>
                                 <td class="text-right">
@@ -68,9 +68,26 @@
                             <select class="form-control" id="anchor-kind" name="Kind">
                                 <option value="@((int)ShiftLogAnchorKinds.ShiftGroup)" selected="@(form.Kind == (int)ShiftLogAnchorKinds.ShiftGroup)">@localizer["Kind1"]</option>
                                 <option value="@((int)ShiftLogAnchorKinds.DailyGroup)" selected="@(form.Kind == (int)ShiftLogAnchorKinds.DailyGroup)">@localizer["Kind2"]</option>
+                                @if (Model.Crews.Count > 0)
+                                {
+                                    <option value="@((int)ShiftLogAnchorKinds.Crew)" selected="@(form.Kind == (int)ShiftLogAnchorKinds.Crew)">@localizer["Kind3"]</option>
+                                }
                             </select>
                         </div>
                     </div>
+                    @if (Model.Crews.Count > 0)
+                    {
+                        <div class="form-group">
+                            <label class="col-sm-3 control-label" for="anchor-crew">@localizer["Crew"]</label>
+                            <div class="col-sm-9">
+                                <select class="form-control" id="anchor-crew" name="Crew">
+                                    <option value=""></option>
+                                    @foreach (var crew in Model.Crews) { <option value="@crew.Value" selected="@crew.Selected">@crew.Text</option> }
+                                </select>
+                                <span class="help-block">@localizer["CrewAnchorHelp"]</span>
+                            </div>
+                        </div>
+                    }
                     <div class="form-group">
                         <label class="col-sm-3 control-label" for="anchor-shift">@localizer["Shift"]</label>
                         <div class="col-sm-9">

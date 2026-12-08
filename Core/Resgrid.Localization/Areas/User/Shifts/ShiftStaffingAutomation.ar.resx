@@ -118,10 +118,6 @@
     <value>عند اختيار "المناوبات المحددة أدناه فقط"، تعرض صفحتا مناوبة جديدة وتعديل المناوبة مربع اختيار لهذا الغرض أيضًا.</value>
     <comment>machine-translated</comment>
   </data>
-  <data name="StaticShiftsNote" xml:space="preserve">
-    <value>المناوبات الثابتة (Workshifts) غير مشمولة بعد. المشمولة فقط هي المناوبات ذات الأيام المجدولة.</value>
-    <comment>machine-translated</comment>
-  </data>
   <data name="ChooseShifts" xml:space="preserve">
     <value>حدّد مناوبة واحدة على الأقل، أو اختر "كل مناوبة".</value>
     <comment>machine-translated</comment>
@@ -432,6 +428,14 @@
   </data>
   <data name="ChangedSinceLoaded" xml:space="preserve">
     <value>غيّر شخص آخر أتمتة التوظيف بعد فتح هذه الصفحة، لذلك لم يُحفظ أي شيء. أعد تحميل الصفحة لرؤية الإعدادات الحالية، ثم أجرِ تغييراتك مرة أخرى.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncludeStaticShiftsLabel" xml:space="preserve">
+    <value>تضمين أطقم المناوبات الثابتة (الوحدات)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncludeStaticShiftsHelp" xml:space="preserve">
+    <value>يحصل أعضاء طاقم المناوبة الثابتة (Workshift) على تغييرات البدء والانتهاء نفسها التي تحصل عليها أيام المناوبات. يشمل ذلك كل المناوبات الثابتة؛ ولا ينطبق اختيار المناوبات أعلاه إلا على المناوبات المجدولة.</value>
     <comment>machine-translated</comment>
   </data>
 </root>

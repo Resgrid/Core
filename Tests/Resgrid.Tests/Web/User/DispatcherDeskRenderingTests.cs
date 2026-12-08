@@ -127,6 +127,12 @@ namespace Resgrid.Tests.Web.User
 			builder.Services.AddHttpContextAccessor();
 			builder.Services.AddLocalization();
 			builder.Services.AddAdminAssistFieldHelpStubs();
+			// The desk pages render the Shifts workspace shell (tab strip and header actions). This member may use Dispatch, so the
+			// strip shows the Dispatch desk tab: the way back to the board from Breaks, Activity and Settings.
+			var dispatchAccess = new Moq.Mock<Resgrid.Model.Services.IDispatchAccessService>();
+			dispatchAccess.Setup(x => x.CanUseDispatchAsync(Moq.It.IsAny<int>(), Moq.It.IsAny<string>())).Returns(Task.FromResult(true));
+			builder.Services.AddSingleton(dispatchAccess.Object);
+			builder.Services.AddShiftWorkspaceTabsStubs();
 			builder.Services.AddWebOptimizerForTests();
 			builder.Services.AddDataProtection().UseEphemeralDataProtectionProvider();
 			builder.Services.AddControllersWithViews()
@@ -160,20 +166,21 @@ namespace Resgrid.Tests.Web.User
 				var index = await Render("Index");
 				// Without a layout the Scripts section is not written; the page body is what is checked here.
 				index.Should().Contain("id=\"deskMembers\"").And.Contain("Routing work to dispatchers is turned off").And.Contain("id=\"deskTransferModal\"");
-				// Breaks, Activity and Desk Settings are not in the sidebar; the board's top buttons are the way in, and they
-				// carry their name only (no icon), like On Duty Now.
+				// Breaks, Activity and Desk Settings are not in the sidebar; the board's heading actions (Shifts workspace shell) are
+				// the way in, and they carry their name only (no icon).
 				foreach (var (action, text) in new[] { ("Breaks", "Dispatcher Breaks"), ("Activity", "Dispatcher Activity"), ("Settings", "Dispatcher Desk Settings") })
-					index.Should().MatchRegex($"<a\\b(?=[^>]*\\btop-button\\b)(?=[^>]*href=\"/User/DispatcherDesk/{action}\")[^>]*>{text}</a>");
+					index.Should().MatchRegex($"<a\\b(?=[^>]*\\bbtn btn-(primary|default)\\b)(?=[^>]*href=\"/User/DispatcherDesk/{action}\")[^>]*>{text}</a>");
+				index.Should().Contain("rgw-page-heading").And.Contain("rgw-module-tabs");
 
 				var breaks = await Render("Breaks");
 				breaks.Should().Contain("id=\"breaksTimeline\"").And.Contain("id=\"breaksPlan\"").And.Contain("Days &lt;A&gt;").And.NotContain("Days <A>");
-				const string boardButton = "<a\\b(?=[^>]*\\btop-button\\b)(?=[^>]*href=\"/User/DispatcherDesk\")[^>]*>Dispatcher Desk</a>";
-				breaks.Should().MatchRegex(boardButton, "the way back to the board is a text-only top button");
+				const string boardTab = "<a\\b(?=[^>]*href=\"/User/DispatcherDesk\")(?=[^>]*aria-current=\"page\")[^>]*>\\s*<i class=\"fa fa-headphones\" aria-hidden=\"true\"></i> Dispatch desk</a>";
+				breaks.Should().MatchRegex(boardTab, "the way back to the board is the current Dispatch desk tab of the workspace strip");
 
 				var settings = await Render("Settings");
 				settings.Should().Contain("name=\"EmailCallMode\"").And.Contain("name=\"breakPlanMinutes_0\" value=\"30\"").And.Contain("name=\"breakPlanOffset_0\" value=\"240\"");
 				settings.Should().Contain("Enhanced AI is not available", "the department in this harness has no add-on");
-				settings.Should().MatchRegex(boardButton, "the way back to the board is a text-only top button");
+				settings.Should().MatchRegex(boardTab, "the way back to the board is the current Dispatch desk tab of the workspace strip");
 
 				var activity = await Render("Activity");
 				activity.Should().Contain("Pat &lt;Dispatcher&gt;").And.Contain("1:06:40").And.Contain("1:15");

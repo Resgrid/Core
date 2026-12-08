@@ -782,23 +782,33 @@ namespace Resgrid.Services
 				var localDate = clock.LocalDate(startUtc);
 
 				var entries = await ApplicableRulesAsync(input.DepartmentId, input.UserId, localDate, input.Point);
-				if (entries.Count == 0)
+				// The overlap with the member's other shifts is checked with or without a rule set (a warning, never a refusal).
+				var checkOverlap = input.ShiftDayId.HasValue && (input.Point & LaborRuleBuiltInKinds.OverlapPoints) != 0;
+				if (entries.Count == 0 && !checkOverlap)
 					return LaborRuleCheckResult.None;
 
-				var lookback = LaborRuleEvaluator.LookbackDays(entries.Select(e => e.Rule));
-				var window = await _roster.Value.ResolveAsync(input.DepartmentId, startUtc.AddDays(-lookback), endUtc.AddDays(LookAheadFor(lookback)),
-					new RosterResolveOptions { IncludeDispatchers = true }, cancellationToken);
+				// Without rules only the proposal's own window is read.
+				var lookback = entries.Count == 0 ? 0 : LaborRuleEvaluator.LookbackDays(entries.Select(e => e.Rule));
+				var window = await _roster.Value.ResolveAsync(input.DepartmentId, startUtc.AddDays(-lookback),
+					entries.Count == 0 ? endUtc : endUtc.AddDays(LookAheadFor(lookback)), new RosterResolveOptions { IncludeDispatchers = true }, cancellationToken);
 
-				var existing = Work(window?.Segments)
+				var others = Work(window?.Segments)
 					.Where(s => Same(s.UserId, input.UserId))
 					.Where(s => !(input.ReplacesShiftDayId.HasValue && s.ShiftDayId == input.ReplacesShiftDayId))
 					.Where(s => !(input.ShiftDayId.HasValue && s.ShiftDayId == input.ShiftDayId))
+					.ToList();
+
+				var findings = checkOverlap ? LaborRuleOverlaps.Find(others, startUtc, endUtc) : new List<LaborRuleFinding>();
+				if (entries.Count == 0)
+					return LaborRuleEvaluator.ToResult(findings);
+
+				var existing = others
 					.Where(s => !(s.StartsOnUtc == startUtc && s.EndsOnUtc == endUtc))
 					.Select(s => new LaborWorkInterval(s.StartsOnUtc, s.EndsOnUtc, s.ShiftDayId))
 					.ToList();
 
 				var optOuts = await _optOuts.GetForUserAsync(input.DepartmentId, input.UserId) ?? new List<LaborRuleOptOut>();
-				var findings = LaborRuleEvaluator.Evaluate(new LaborRuleEvaluationInput
+				findings.AddRange(LaborRuleEvaluator.Evaluate(new LaborRuleEvaluationInput
 				{
 					Rules = entries,
 					Existing = existing,
@@ -806,7 +816,7 @@ namespace Resgrid.Services
 					Clock = clock,
 					OptedOutKinds = OptedOutOn(optOuts, input.UserId, localDate),
 					Point = input.Point
-				});
+				}));
 				return LaborRuleEvaluator.ToResult(findings);
 			}
 			catch (OperationCanceledException)

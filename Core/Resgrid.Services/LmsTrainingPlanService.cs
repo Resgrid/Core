@@ -251,7 +251,9 @@ namespace Resgrid.Services
 					var shift = await _shifts.GetShiftByIdAsync(plan.ScopeId.Value);
 					if (shift == null || shift.DepartmentId != plan.DepartmentId)
 						return new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-					return new HashSet<string>((shift.Personnel ?? new List<ShiftPerson>()).Where(p => p?.UserId != null && active.Contains(p.UserId)).Select(p => p.UserId),
+					// SM2 VS9: the standing roster is effective-dated; the plan covers who is on it today (department-local).
+					var standing = Resgrid.Model.Roster.StandingRoster.Current(shift.Personnel, await _departments.GetDepartmentByIdAsync(plan.DepartmentId, false));
+					return new HashSet<string>(standing.Where(p => p?.UserId != null && active.Contains(p.UserId)).Select(p => p.UserId),
 						StringComparer.OrdinalIgnoreCase);
 				default:
 					return new HashSet<string>(active, StringComparer.OrdinalIgnoreCase);

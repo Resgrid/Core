@@ -118,10 +118,6 @@
     <value>Якщо вибрано "Лише зміни, позначені нижче", на сторінках створення та редагування зміни також з'являється відповідний прапорець.</value>
     <comment>machine-translated</comment>
   </data>
-  <data name="StaticShiftsNote" xml:space="preserve">
-    <value>Статичні зміни (Workshifts) поки не підтримуються. Підтримуються лише зміни із запланованими днями.</value>
-    <comment>machine-translated</comment>
-  </data>
   <data name="ChooseShifts" xml:space="preserve">
     <value>Позначте принаймні одну зміну або виберіть "Кожна зміна".</value>
     <comment>machine-translated</comment>
@@ -432,6 +428,14 @@
   </data>
   <data name="ChangedSinceLoaded" xml:space="preserve">
     <value>Автоматизацію укомплектованості змінив хтось інший після відкриття цієї сторінки, тому нічого не збережено. Перезавантажте сторінку, щоб побачити поточні налаштування, а потім внесіть зміни ще раз.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncludeStaticShiftsLabel" xml:space="preserve">
+    <value>Включити екіпажі постійних змін (підрозділів)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncludeStaticShiftsHelp" xml:space="preserve">
+    <value>Члени екіпажу постійної зміни (Workshift) отримують ті самі зміни на початку й наприкінці, що й дні змін. Це охоплює всі постійні зміни; вибір змін вище стосується лише запланованих змін.</value>
     <comment>machine-translated</comment>
   </data>
 </root>

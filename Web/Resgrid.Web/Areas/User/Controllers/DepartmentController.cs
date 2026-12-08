@@ -2337,8 +2337,25 @@ namespace Resgrid.Web.Areas.User.Controllers
 				model.UnitClearStatus = NormalizeUnitDispatchStatus(model.UnitClearStatus);
 				var unitTypeStatusOverrides = await BuildValidUnitTypeStatusOverridesAsync(model);
 
+				// Shifts SM1 dispatch kill switch (setting 22): who turned shift dispatch on or off, and when, is audited; a save that keeps it is not.
+				var dispatchShiftInsteadOfGroupBefore = await _departmentSettingsService.GetDispatchShiftInsteadOfGroupAsync(DepartmentId);
 				await _departmentSettingsService.SaveOrUpdateSettingAsync(DepartmentId, model.DispatchShiftInsteadOfGroup.ToString(),
 					DepartmentSettingTypes.DispatchShiftInsteadOfGroup, cancellationToken);
+				if (dispatchShiftInsteadOfGroupBefore != model.DispatchShiftInsteadOfGroup)
+				{
+					_eventAggregator.SendMessage<AuditEvent>(new AuditEvent
+					{
+						DepartmentId = DepartmentId,
+						UserId = UserId,
+						Type = AuditLogTypes.ShiftDispatchKillSwitchChanged,
+						Before = Newtonsoft.Json.JsonConvert.SerializeObject(new { DepartmentId, DispatchShiftInsteadOfGroup = dispatchShiftInsteadOfGroupBefore }),
+						After = Newtonsoft.Json.JsonConvert.SerializeObject(new { DepartmentId, DispatchShiftInsteadOfGroup = model.DispatchShiftInsteadOfGroup }),
+						Successful = true,
+						IpAddress = IpAddressHelper.GetRequestIP(Request, true),
+						ServerName = Environment.MachineName,
+						UserAgent = $"{Request?.Headers["User-Agent"]} {Request?.Headers["Accept-Language"]}"
+					});
+				}
 				await _departmentSettingsService.SaveOrUpdateSettingAsync(DepartmentId, model.AutoSetStatusForShiftPersonnel.ToString(),
 					DepartmentSettingTypes.AutoSetStatusForShiftDispatchPersonnel, cancellationToken);
 				await _departmentSettingsService.SaveOrUpdateSettingAsync(DepartmentId, model.ShiftDispatchStatus.ToString(),

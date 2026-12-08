@@ -69,6 +69,21 @@
                             <span class="help-block">@localizer["WatchersHelp"]</span>
                         </div>
                     </div>
+                    @if (Model.Crews.Count > 0)
+                    {
+                        @* Shifts SM3: the crew resolves when the watch starts, to its members on duty then; added to the watchers picked above. *@
+                        <div class="form-group">
+                            <label class="col-sm-3 control-label" for="Input_WatcherCrew">@localizer["WatcherCrew"]</label>
+                            <div class="col-sm-9">
+                                <select name="Input.WatcherCrew" id="Input_WatcherCrew" class="form-control">
+                                    <option value="">@localizer["WatcherCrewNone"]</option>
+                                    <option value="@Resgrid.Model.Rotations.CrewAudience.OnDutyCrew" selected="@(Model.Input.WatcherCrew == Resgrid.Model.Rotations.CrewAudience.OnDutyCrew)">@localizer["WatcherCrewOnDuty"]</option>
+                                    @foreach (var crew in Model.Crews) { <option value="@crew" selected="@(string.Equals(crew, Model.Input.WatcherCrew, StringComparison.OrdinalIgnoreCase))">@crew</option> }
+                                </select>
+                                <span class="help-block">@localizer["WatcherCrewHelp"]</span>
+                            </div>
+                        </div>
+                    }
                     <div class="form-group">
                         <label class="col-sm-3 control-label" for="Input_CheckpointLabelIds">@localizer["Checkpoints"]</label>
                         <div class="col-sm-9">

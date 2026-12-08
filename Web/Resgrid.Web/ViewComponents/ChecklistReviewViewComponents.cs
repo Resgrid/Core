@@ -23,7 +23,8 @@ namespace Resgrid.Web.ViewComponents
 	/// while Workforce Pro or Workforce.Reviews is off, for a run with no review, or when the review cannot be read; the completion page stands alone.
 	/// </summary>
 	public sealed class ChecklistReviewPanelViewComponent(IChecklistReviewService reviews, IWorkforceProAccessService workforcePro, IProtectedGrantContext grant,
-		IPersonnelRolesService roles, IDepartmentGroupsService groups, IDepartmentsService departments) : ViewComponent
+		IPersonnelRolesService roles, IDepartmentGroupsService groups, IDepartmentsService departments,
+		IStringLocalizer<Resgrid.Localization.Areas.User.Reviews.Reviews> text) : ViewComponent
 	{
 		public async Task<IViewComponentResult> InvokeAsync(string completionId)
 		{
@@ -43,7 +44,7 @@ namespace Resgrid.Web.ViewComponents
 				model = new ChecklistReviewPanelModel
 				{
 					View = view, Names = names,
-					ReviewerLabel = await ChecklistReviewDisplay.ReviewerNameAsync(roles, groups, names, departmentId, review.ReviewerKind, review.ReviewerId),
+					ReviewerLabel = await ChecklistReviewDisplay.ReviewerNameAsync(roles, groups, names, departmentId, review.ReviewerKind, review.ReviewerId, text["CrewOnDuty"].Value),
 					SubmitterName = review.SubmitterUserId != null && names.TryGetValue(review.SubmitterUserId, out var submitter) ? submitter : null,
 					CanStartCorrection = access.Licensed && review.State == (int)ChecklistReviewStates.Returned && string.Equals(review.SubmitterUserId, userId, StringComparison.OrdinalIgnoreCase),
 					OwnRun = review.State == (int)ChecklistReviewStates.Pending && !review.AllowSubmitterReview && string.Equals(review.SubmitterUserId, userId, StringComparison.OrdinalIgnoreCase),
@@ -92,7 +93,8 @@ namespace Resgrid.Web.ViewComponents
 						DefinitionId = policy.DefinitionId ?? definitionId, Policy = policy.Policy, Reviewer = selected, DueMinutes = policy.DueMinutes,
 						AllowSubmitterReview = policy.AllowSubmitterReview, ApprovalSignatureLevel = policy.ApprovalSignatureLevel, Revision = policy.Revision
 					},
-					Reviewers = await ChecklistReviewDisplay.ReviewerChoicesAsync(roles, groups, departments, text, departmentId, selected),
+					Reviewers = await ChecklistReviewDisplay.ReviewerChoicesAsync(roles, groups, departments, text, departmentId, selected,
+						await reviews.GetCrewLabelsAsync(new DepartmentTaskActor { DepartmentId = departmentId, UserId = userId })),
 					SignatureAvailable = Resgrid.Services.ChecklistReviewService.ApprovalSignatureSubject != null,
 					CanSave = access.Licensed && access.HoldsSeat(userId),
 					Message = TempData?[ReviewsController.MessageKey] as string,
@@ -124,7 +126,7 @@ namespace Resgrid.Web.ViewComponents
 
 		/// <summary>The reviewer's display name: the role, the group (its admins review) or the member; null when it no longer exists.</summary>
 		public static async Task<string> ReviewerNameAsync(IPersonnelRolesService roles, IDepartmentGroupsService groups, Dictionary<string, string> names, int departmentId,
-			int kind, string id)
+			int kind, string id, string crewOnDutyText = null)
 		{
 			if (string.IsNullOrWhiteSpace(id)) return null;
 			try
@@ -139,15 +141,19 @@ namespace Resgrid.Web.ViewComponents
 						return group?.DepartmentId == departmentId ? group.Name : null;
 					case ChecklistReviewerKinds.Person:
 						return names.TryGetValue(id, out var name) && !string.IsNullOrWhiteSpace(name) ? name : null;
+					case ChecklistReviewerKinds.CrewLead:
+						// An SM3 crew label, or "*" for whichever crew is on duty.
+						return id == Resgrid.Services.ChecklistReviewService.AnyCrew ? crewOnDutyText ?? id : id;
 				}
 			}
 			catch (Exception ex) { Logging.LogException(ex); }
 			return null;
 		}
 
-		/// <summary>Roles, group admins (by group) and active members as "kind:id" values; the stored reviewer stays selectable even if it changed.</summary>
+		/// <summary>Roles, group admins (by group), active members and, while the rotations bind crews, crew leads (each crew and the crew on duty) as
+		/// "kind:id" values; the stored reviewer stays selectable even if it changed.</summary>
 		public static async Task<List<SelectListItem>> ReviewerChoicesAsync(IPersonnelRolesService roles, IDepartmentGroupsService groups, IDepartmentsService departments,
-			IStringLocalizer text, int departmentId, string selected)
+			IStringLocalizer text, int departmentId, string selected, IReadOnlyCollection<string> crews = null)
 		{
 			bool Is(string value) => string.Equals(selected, value, StringComparison.OrdinalIgnoreCase);
 			var items = new List<SelectListItem> { new SelectListItem(text["ReviewerChoose"].Value, string.Empty, string.IsNullOrWhiteSpace(selected)) };
@@ -172,6 +178,17 @@ namespace Resgrid.Web.ViewComponents
 			{
 				var value = ReviewerValue.Format((int)ChecklistReviewerKinds.Person, member.UserId);
 				items.Add(new SelectListItem(member.Name, value, Is(value)) { Group = people });
+			}
+			if (crews != null && crews.Count > 0)
+			{
+				var crewGroup = new SelectListGroup { Name = text["ReviewerCrewLeads"].Value };
+				var any = ReviewerValue.Format((int)ChecklistReviewerKinds.CrewLead, Resgrid.Services.ChecklistReviewService.AnyCrew);
+				items.Add(new SelectListItem(string.Format(CultureInfo.CurrentCulture, text["ReviewerKind4"].Value, text["CrewOnDuty"].Value), any, Is(any)) { Group = crewGroup });
+				foreach (var crew in crews.Where(c => !string.IsNullOrWhiteSpace(c)))
+				{
+					var value = ReviewerValue.Format((int)ChecklistReviewerKinds.CrewLead, crew);
+					items.Add(new SelectListItem(string.Format(CultureInfo.CurrentCulture, text["ReviewerKind4"].Value, crew), value, Is(value)) { Group = crewGroup });
+				}
 			}
 			if (!string.IsNullOrWhiteSpace(selected) && items.All(i => !Is(i.Value)))
 				items.Add(new SelectListItem(text["ReviewerUnavailable"].Value, selected, true));

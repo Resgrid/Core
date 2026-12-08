@@ -1,0 +1,37 @@
+@model Resgrid.Web.Areas.User.Models.ShiftWorkspace.ShiftWorkspaceSettingsView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftWorkspace.ShiftWorkspace> text
+@*
+    The Shifts settings hub (shifts plan §5.2): one place for the module's scheduling tools, department rules and personal settings, so the
+    workspace strip stays short. Each card shows only to those who may open its page.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["Ws.Settings.Title"];
+    ViewData["WorkspaceTitle"] = text["Ws.Settings.Title"].Value;
+    ViewData["WorkspaceSubtitle"] = text["Ws.Settings.Subtitle"].Value;
+    ViewData["WorkspaceTab"] = Resgrid.Web.ViewComponents.ShiftWorkspaceTabKeys.Settings;
+}
+
+@await Html.PartialAsync("~/Areas/User/Views/ShiftWorkspace/_Shell.cshtml")
+
+<div class="wrapper wrapper-content rgw-page" id="shift-workspace-settings">
+    @for (var g = 0; g < Model.Groups.Count; g++)
+    {
+        var group = Model.Groups[g];
+        if (group.Cards.Count == 0)
+        {
+            continue;
+        }
+        <h2 class="rgw-shift-settings-group" id="shiftSettingsGroup@(g)">@group.Title</h2>
+        <ul class="list-unstyled rgw-shift-settings" aria-labelledby="shiftSettingsGroup@(g)">
+            @foreach (var card in group.Cards)
+            {
+                <li>
+                    <a class="rgw-shift-settings-card" id="@card.Id" asp-controller="@card.Controller" asp-action="@card.Action" asp-route-area="User">
+                        <h3><i class="fa @card.Icon" aria-hidden="true"></i>@card.Title</h3>
+                        <p>@card.Help</p>
+                    </a>
+                </li>
+            }
+        </ul>
+    }
+</div>

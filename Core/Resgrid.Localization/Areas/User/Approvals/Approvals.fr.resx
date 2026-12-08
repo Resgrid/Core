@@ -782,4 +782,7 @@
     <value>Demandes de congé</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="KindTimecardApproval" xml:space="preserve">
+    <value>Feuilles de temps</value>
+  </data>
 </root>

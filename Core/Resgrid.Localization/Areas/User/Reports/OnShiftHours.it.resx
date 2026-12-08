@@ -262,4 +262,8 @@
   <data name="TradedFromHidden" xml:space="preserve">
     <value>un altro membro</value>
   </data>
+  <data name="DownloadXlsx" xml:space="preserve">
+    <value>Scarica Excel</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

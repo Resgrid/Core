@@ -2165,6 +2165,45 @@
   <data name="AuditLogTypeWorkforcePayrollExported" xml:space="preserve">
     <value>Workforce Payroll Exported</value>
   </data>
+  <data name="AuditLogTypeWorkforcePayCodeChanged" xml:space="preserve">
+    <value>Workforce Pay Code Changed</value>
+  </data>
+  <data name="AuditLogTypeWorkforcePayPeriodChanged" xml:space="preserve">
+    <value>Workforce Pay Period Changed</value>
+  </data>
+  <data name="AuditLogTypeWorkforceWorkPeriodChanged" xml:space="preserve">
+    <value>Workforce Work Period Changed</value>
+  </data>
+  <data name="AuditLogTypeWorkforceTimecardLineEdited" xml:space="preserve">
+    <value>Workforce Timecard Line Edited</value>
+  </data>
+  <data name="AuditLogTypeWorkforceTimecardApproved" xml:space="preserve">
+    <value>Workforce Timecard Approved</value>
+  </data>
+  <data name="AuditLogTypeWorkforceTimecardReturned" xml:space="preserve">
+    <value>Workforce Timecard Returned</value>
+  </data>
+  <data name="AuditLogTypeWorkforceTimecardLocked" xml:space="preserve">
+    <value>Workforce Timecard Locked</value>
+  </data>
+  <data name="AuditLogTypeWorkforceTimecardReopened" xml:space="preserve">
+    <value>Workforce Timecard Reopened</value>
+  </data>
+  <data name="AuditLogTypeWorkforceAccrualProfileChanged" xml:space="preserve">
+    <value>Workforce Accrual Profile Changed</value>
+  </data>
+  <data name="AuditLogTypeWorkforceAccrualPayoutPosted" xml:space="preserve">
+    <value>Workforce Accrual Payout Posted</value>
+  </data>
+  <data name="AuditLogTypeWorkforceOpeningBalancesImported" xml:space="preserve">
+    <value>Workforce Opening Balances Imported</value>
+  </data>
+  <data name="AuditLogTypeWorkforcePayrollExportProfileChanged" xml:space="preserve">
+    <value>Workforce Payroll Export Profile Changed</value>
+  </data>
+  <data name="AuditLogTypeWorkforcePayrollExportDownloaded" xml:space="preserve">
+    <value>Workforce Payroll Export Downloaded</value>
+  </data>
   <data name="AuditLogTypeShiftTradeLedgerAdjusted" xml:space="preserve">
     <value>Shift Trade Ledger Adjusted</value>
   </data>
@@ -2284,6 +2323,42 @@
   </data>
   <data name="AuditLogTypeVacancyDeliveryPolicyChanged" xml:space="preserve">
     <value>Vacancy Delivery Policy Changed</value>
+  </data>
+  <data name="AuditLogTypeShiftCalendarFeedTokenChanged" xml:space="preserve">
+    <value>Shift Calendar Feed Token Changed</value>
+  </data>
+  <data name="AuditLogTypeShiftNotificationPolicyChanged" xml:space="preserve">
+    <value>Shift Notification Policy Changed</value>
+  </data>
+  <data name="AuditLogTypeShiftDispatchKillSwitchChanged" xml:space="preserve">
+    <value>Shift Dispatch Setting Changed</value>
+  </data>
+  <data name="AuditLogTypeShiftTemplateChanged" xml:space="preserve">
+    <value>Shift Template Changed</value>
+  </data>
+  <data name="AuditLogTypeShiftBulkChangeApplied" xml:space="preserve">
+    <value>Shift Bulk Change Applied</value>
+  </data>
+  <data name="AuditLogTypeRosterShareLinkCreated" xml:space="preserve">
+    <value>Roster Share Link Created</value>
+  </data>
+  <data name="AuditLogTypeRosterShareLinkRevoked" xml:space="preserve">
+    <value>Roster Share Link Revoked</value>
+  </data>
+  <data name="AuditLogTypeStationDisplayChanged" xml:space="preserve">
+    <value>Station Display Changed</value>
+  </data>
+  <data name="AuditLogTypeSeatQualificationOverridden" xml:space="preserve">
+    <value>Seat Qualification Overridden</value>
+  </data>
+  <data name="PermShiftSharingSectionHeader" xml:space="preserve">
+    <value>Shifts: sharing</value>
+  </data>
+  <data name="PermRecordsShareShiftRostersLabel" xml:space="preserve">
+    <value>Share shift rosters</value>
+  </data>
+  <data name="PermRecordsShareShiftRostersNote" xml:space="preserve">
+    <value>Create and turn off department calendar feeds, live roster links and station displays (names, groups and open positions; never contact details). With the group lock, only over the member's own groups. Every member can always subscribe to their own shifts.</value>
   </data>
 </root>
 

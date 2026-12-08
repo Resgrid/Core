@@ -338,5 +338,12 @@
   "VacancyFilled": 347,
   "VacancyUnfilled": 348,
   "RecallStarted": 349,
-  "RecallClosed": 350
+  "RecallClosed": 350,
+  "ShiftDeleted": 351,
+  "ShiftDaysChanged": 352,
+  "ShiftRosterChanged": 353,
+  "ShiftSignupAdded": 354,
+  "ShiftSignupRemoved": 355,
+  "ShiftDayStarting": 356,
+  "AccrualPosted": 357
 }

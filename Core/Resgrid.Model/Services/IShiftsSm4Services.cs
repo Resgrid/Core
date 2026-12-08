@@ -174,6 +174,9 @@ namespace Resgrid.Model.Services
 
 		public DateTime? WindowEndUtc { get; set; }
 
+		/// <summary>What the finding is about beyond its numbers, for its text (a built-in overlap: the other shift's name); null for rules.</summary>
+		public string Detail { get; set; }
+
 		/// <summary>"26/24": the measure and limit as stored on an override (numbers only, invariant culture).</summary>
 		public string Measure => Measured.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + "/" +
 			Limit.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);

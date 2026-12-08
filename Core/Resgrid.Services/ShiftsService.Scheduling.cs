@@ -178,11 +178,16 @@ namespace Resgrid.Services
 			};
 
 			signup = await _shiftSignupRepository.SaveOrUpdateAsync(signup, cancellationToken, true);
+			await ClearWaitlistRowsAsync(schedule, userId, groupId, cancellationToken); // SM2: signed up, so off the group's waitlist
 
 			if (signup.ApprovalPending)
 				await PublishRosterChangeAsync(schedule.Shift.DepartmentId, ShiftQueueTypes.SignupPendingApproval, schedule.Shift.ShiftId, signup.ShiftSignupId, 0, userId);
 			else
+			{
 				await InvalidateRosterAsync(schedule.Shift.DepartmentId); // the member is on the roster now: cached on-duty reads move on (as SignupForShiftDayAsync)
+				await PublishMemberAddedAsync(schedule.Shift, schedule.Day, groupId, userId, WorkflowSource(signup), userId); // F1 (SM1)
+			}
+			await RosterDayUpdatedAsync(schedule, ShiftRosterChanges.Signup);
 
 			return ShiftActionResult<ShiftSignup>.Ok(signup);
 		}
@@ -218,10 +223,12 @@ namespace Resgrid.Services
 			var now = DateTime.UtcNow;
 			var userSignups = schedule.Signups.Where(x => SameUser(x.UserId, userId)).ToList();
 
-			// Prefer reviving the person's own record for the day: approve a pending signup for the same group, or undo an
-			// earlier removal, rather than stacking up duplicate rows.
+			// Prefer reviving the person's own record for the day in this group: approve a pending signup, take them off the group's waitlist,
+			// or undo an earlier removal or denial, rather than stacking up duplicate rows. Another group's row is never reused (SM2: a day-only
+			// move would otherwise turn group A's removal into group B's assignment and put the member back on A).
 			var signup = userSignups.FirstOrDefault(x => x.ApprovalPending && !x.Denied && x.DepartmentGroupId == groupId)
-			             ?? userSignups.FirstOrDefault(x => x.Denied);
+			             ?? userSignups.FirstOrDefault(x => x.Kind == (int)ShiftSignupKinds.Waitlist && x.DepartmentGroupId == groupId)
+			             ?? userSignups.FirstOrDefault(x => x.Denied && x.DepartmentGroupId == groupId);
 
 			if (signup == null)
 			{
@@ -247,6 +254,8 @@ namespace Resgrid.Services
 			signup = await _shiftSignupRepository.SaveOrUpdateAsync(signup, cancellationToken, true);
 
 			await PublishRosterChangeAsync(schedule.Shift.DepartmentId, ShiftQueueTypes.DayAssigned, schedule.Shift.ShiftId, signup.ShiftSignupId, 0, assignedByUserId);
+			await PublishMemberAddedAsync(schedule.Shift, schedule.Day, groupId, userId, WorkflowSource(signup), assignedByUserId); // F1 (SM1)
+			await RosterDayUpdatedAsync(schedule, ShiftRosterChanges.Assigned);
 
 			return ShiftActionResult<ShiftSignup>.Ok(signup);
 		}
@@ -302,6 +311,11 @@ namespace Resgrid.Services
 			}
 
 			await PublishRosterChangeAsync(schedule.Shift.DepartmentId, ShiftQueueTypes.DayRemoved, schedule.Shift.ShiftId, marker?.ShiftSignupId ?? 0, 0, removedByUserId);
+			// F1 (SM1): the member taking themselves off withdrew; anyone else removed them.
+			await PublishMemberRemovedAsync(schedule.Shift, schedule.Day, entries[0].DepartmentGroupId, userId, WorkflowSource(entries[0].Source),
+				SameUser(removedByUserId, userId) ? RemovalWithdrawn : RemovalBySupervisor, removedByUserId, true);
+			await RosterDayUpdatedAsync(schedule, ShiftRosterChanges.Removed);
+			await PromoteFromWaitlistAsync(schedule.Day.ShiftDayId, entries.Select(x => x.DepartmentGroupId), removedByUserId, cancellationToken); // SM2 waitlist
 
 			return ShiftActionResult<bool>.Ok(true);
 		}
@@ -328,7 +342,18 @@ namespace Resgrid.Services
 			signup = await _shiftSignupRepository.SaveOrUpdateAsync(signup, cancellationToken, true);
 
 			if (shift != null)
+			{
 				await PublishRosterChangeAsync(shift.DepartmentId, ShiftQueueTypes.SignupReviewed, shift.ShiftId, signup.ShiftSignupId, 0, reviewerUserId);
+				// F1 (SM1): an approval puts the member on the day; a denial removes the request (it was never on the roster).
+				var reviewedDay = await WorkflowDayAsync(shift, signup.ShiftDay);
+				if (approve)
+					await PublishMemberAddedAsync(shift, reviewedDay, signup.DepartmentGroupId, signup.UserId, WorkflowSource(signup), reviewerUserId);
+				else
+					await PublishMemberRemovedAsync(shift, reviewedDay, signup.DepartmentGroupId, signup.UserId, WorkflowSource(signup), RemovalDenied, reviewerUserId, false);
+				await RosterSignupDayUpdatedAsync(shift.DepartmentId, signup, ShiftRosterChanges.Reviewed);
+				if (!approve)
+					await PromoteAfterSignupLeftAsync(signup, reviewerUserId, cancellationToken); // SM2 waitlist: the pending request held a slot
+			}
 
 			return ShiftActionResult<ShiftSignup>.Ok(signup);
 		}
@@ -791,9 +816,12 @@ namespace Resgrid.Services
 					ShiftSignupTradeId = trade.ShiftSignupTradeId,
 					UserId = takerUserId
 				}));
+				await PublishTradeCompletedAsync(trade, takerUserId, actingUserId); // F1 (SM1)
 
 				await RecordTradeLedgerAsync(departmentId.Value, trade.ShiftSignupTradeId, actingUserId);
 			}
+
+			await RosterTradeDaysUpdatedAsync(departmentId.Value, trade);
 
 			return ShiftActionResult<ShiftSignupTrade>.Ok(await GetShiftTradeByIdAsync(shiftSignupTradeId));
 		}
@@ -844,6 +872,7 @@ namespace Resgrid.Services
 				SourceUserId = sourceUserId,
 				UserIds = notify
 			}));
+			await RosterTradeDaysUpdatedAsync(departmentId.Value, trade);
 
 			return ShiftActionResult<bool>.Ok(true);
 		}
@@ -870,8 +899,11 @@ namespace Resgrid.Services
 
 			await PublishRosterChangeAsync(departmentId.Value, ShiftQueueTypes.TradeReviewed, trade.SourceShiftSignup?.ShiftId ?? 0, trade.SourceShiftSignupId ?? 0,
 				trade.ShiftSignupTradeId, reviewerUserId);
+			if (approve)
+				await PublishTradeCompletedAsync(trade, trade.GetPickedUserId(), reviewerUserId); // F1 (SM1)
 
 			await RecordTradeLedgerAsync(departmentId.Value, trade.ShiftSignupTradeId, reviewerUserId);
+			await RosterTradeDaysUpdatedAsync(departmentId.Value, trade);
 
 			return ShiftActionResult<ShiftSignupTrade>.Ok(await GetShiftTradeByIdAsync(shiftSignupTradeId));
 		}

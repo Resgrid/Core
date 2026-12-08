@@ -1,0 +1,48 @@
+@model Resgrid.Web.Areas.User.Models.TimePay.TimePayKioskView
+@using Resgrid.Web.Areas.User.Models.TimePay
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.TimePay.TimePay> L
+@*
+    A station kiosk screen (Workforce Pro SM7): opened by a supervisor on the station device. The code changes every 30 seconds (the previous
+    one is still accepted for one more slice); members type it, or scan the link, on their own signed-in device to punch at this station.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + L["StationKiosk"];
+    var screen = Model.Screen;
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox" id="kiosk-screen">
+        <div class="ibox-title">
+            <h3 class="h5"><i class="fa fa-desktop" aria-hidden="true"></i> @screen.Name @if (!string.IsNullOrWhiteSpace(screen.StationName)) { <small>· @screen.StationName</small> }</h3>
+        </div>
+        <div class="ibox-content text-center">
+            <p class="lead">@L["KioskScreenHelp"]</p>
+            <p id="kiosk-code" style="font-size: 4em; letter-spacing: 0.2em; font-family: monospace;" aria-live="polite">@screen.Code</p>
+            <p class="text-muted" id="kiosk-seconds" data-left="@screen.SecondsLeft">@string.Format(System.Globalization.CultureInfo.CurrentCulture, L["KioskCodeChangesIn"].Value, screen.SecondsLeft)</p>
+            <img id="kiosk-qr" src="@WebQrCode.DataUrl(Model.PunchUrl)" alt="@L["KioskQrAlt"]" style="width: 220px; height: 220px;" />
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script type="text/javascript">
+        (function () {
+            var url = @Html.ScriptJson(Url.Action("KioskCode", "TimePay", new { area = "User", id = screen.KioskId }));
+            var template = @Html.ScriptJson(L["KioskCodeChangesIn"].Value);
+            var code = document.getElementById('kiosk-code');
+            var seconds = document.getElementById('kiosk-seconds');
+            var qr = document.getElementById('kiosk-qr');
+            var left = parseInt(seconds.getAttribute('data-left'), 10) || 30;
+            function show() { seconds.textContent = template.replace('{0}', String(left)); }
+            function refresh() {
+                fetch(url, { credentials: 'same-origin', cache: 'no-store' })
+                    .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+                    .then(function (d) { code.textContent = d.code; qr.src = d.qr; left = d.secondsLeft; show(); })
+                    .catch(function () { left = 5; });
+            }
+            setInterval(function () { left -= 1; if (left <= 0) { refresh(); } else { show(); } }, 1000);
+        })();
+    </script>
+}

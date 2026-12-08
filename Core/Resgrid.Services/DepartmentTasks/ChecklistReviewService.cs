@@ -68,6 +68,8 @@ namespace Resgrid.Services
 		private readonly Lazy<ISignatureService> _signatures;
 		private readonly ReviewInboxSources _sources;
 		private readonly TimeProvider _clock;
+		/// <summary>SM3 crews for CrewLead reviewers (lazy and optional: absent, a CrewLead review has no lead and only admins act on it).</summary>
+		private readonly Lazy<IShiftRotationService> _rotations;
 
 		public ChecklistReviewService(IWorkforceRowRepository rows, IWorkforceProAccessService workforcePro, IFeatureToggleService flags, IDepartmentsService departments,
 			IDepartmentGroupsService groups, IPersonnelRolesService roles, IPermissionsService permissions, IChecklistRepository checklists,
@@ -77,7 +79,7 @@ namespace Resgrid.Services
 			Lazy<IRecordsCutoverService> recordsCutover, Lazy<IWorkOrdersService> workOrders, Lazy<IWorkOrderAuthorizationService> workOrderAuthorization,
 			Lazy<IReadinessAccessService> readiness, Lazy<ITrainingSubmissionService> trainingSubmissions, Lazy<IEnumerable<IReviewInboxLaneSource>> laneSources,
 			Lazy<IShiftsService> shifts, Lazy<IAuthorizationService> authorization, Lazy<IApprovalChainService> approvals, Lazy<IShiftLogService> shiftLogs,
-			TimeProvider clock = null)
+			TimeProvider clock = null, Lazy<IShiftRotationService> rotations = null)
 		{
 			_rows = rows; _workforcePro = workforcePro; _flags = flags; _departments = departments; _groups = groups; _roles = roles; _permissions = permissions;
 			_checklists = checklists; _checklistAuthorization = checklistAuthorization; _runs = runs; _profiles = profiles; _settings = settings;
@@ -89,6 +91,7 @@ namespace Resgrid.Services
 				Shifts = shifts, Authorization = authorization, Approvals = approvals, ShiftLogs = shiftLogs
 			};
 			_clock = clock ?? TimeProvider.System;
+			_rotations = rotations;
 		}
 
 		/// <summary>The inbox lanes' module sources, resolved only when a lane is built (never at construction).</summary>
@@ -219,7 +222,7 @@ namespace Resgrid.Services
 		}
 
 		/// <summary>The policy's reviewer rule (department admins always qualify): Role holds the role; GroupAdmins is an admin of that group; Person
-		/// is that member. CrewLead waits for SM3 crews and matches nobody but admins.</summary>
+		/// is that member; CrewLead is a lead of that crew (or of any crew on duty, for "*") at this moment.</summary>
 		private async Task<bool> IsReviewerAsync(Ctx ctx, int reviewerKind, string reviewerId)
 		{
 			if (ctx.IsAdmin) return true;
@@ -235,6 +238,8 @@ namespace Resgrid.Services
 					return group != null && group.DepartmentId == ctx.DepartmentId && group.IsUserGroupAdmin(ctx.UserId);
 				case ChecklistReviewerKinds.Person:
 					return Same(reviewerId, ctx.UserId);
+				case ChecklistReviewerKinds.CrewLead:
+					return (await CrewLeadsAsync(ctx.DepartmentId, reviewerId)).Contains(ctx.UserId);
 				default:
 					return false;
 			}
@@ -395,7 +400,7 @@ namespace Resgrid.Services
 
 		/// <summary>
 		/// Saves a definition's review policy (Manage Checklists, licensed, the actor's seat). The reviewer must exist (a role or group of the
-		/// department, or an active member); CrewLead waits for SM3. An approval signature level needs the ChecklistReview signature subject. The
+		/// department, or an active member; CrewLead a crew label bound now, or "*" for whichever crew is on duty). An approval signature level needs the ChecklistReview signature subject. The
 		/// policy applies to runs submitted afterwards; open reviews keep the snapshot they were opened with, and a run submitted earlier whose
 		/// review opens late (an outbox retry) is opened under the terms in force when it was submitted (<see cref="PolicyInForceAsync"/>).
 		/// </summary>
@@ -407,7 +412,6 @@ namespace Resgrid.Services
 			if (input == null) throw Fail(400, "InvalidInput");
 			var definition = await DefinitionAsync(ctx.DepartmentId, definitionId) ?? throw Fail(404, "ChecklistNotFound");
 			if (!Enum.IsDefined(typeof(ChecklistReviewPolicies), input.Policy)) throw Fail(400, "InvalidInput");
-			if (input.ReviewerKind == (int)ChecklistReviewerKinds.CrewLead) throw Fail(400, "ReviewerNotSupported");
 			if (!Enum.IsDefined(typeof(ChecklistReviewerKinds), input.ReviewerKind)) throw Fail(400, "InvalidInput");
 			if (input.DueMinutes < 0 || input.DueMinutes > MaxDueMinutes) throw Fail(400, "InvalidInput");
 			if (input.ApprovalSignatureLevel.HasValue)
@@ -453,6 +457,7 @@ namespace Resgrid.Services
 		/// <summary>Validates and normalizes a reviewer: a role or group of the department (digits), or an active member.</summary>
 		private async Task<string> ReviewerAsync(int departmentId, int kind, string id)
 		{
+			if (kind == (int)ChecklistReviewerKinds.CrewLead) return await CrewLeadReviewerAsync(departmentId, id);
 			var trimmed = string.IsNullOrWhiteSpace(id) ? null : id.Trim();
 			if (trimmed == null || trimmed.Length > 128) throw Fail(400, "ReviewerNotFound");
 			if (kind == (int)ChecklistReviewerKinds.Person)
@@ -1072,6 +1077,10 @@ namespace Resgrid.Services
 					if (group?.DepartmentId == departmentId)
 						foreach (var admin in (await _groups.GetAllAdminsForGroupAsync(groupId)) ?? new List<DepartmentGroupMember>())
 							if (!string.IsNullOrWhiteSpace(admin?.UserId)) users.Add(admin.UserId);
+					break;
+				case ChecklistReviewerKinds.CrewLead:
+					// The leads on duty when the review opens (or falls overdue): a later crew finds it in its inbox, as a role's new members do.
+					users.UnionWith(await CrewLeadsAsync(departmentId, review.ReviewerId));
 					break;
 			}
 			users.IntersectWith(await ActiveMembersAsync(departmentId));

@@ -1,0 +1,27 @@
+@using System.Globalization
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftSharing.ShiftSharing> text
+@*
+    What every unknown, revoked or expired shift link or display shows (and a roster that cannot be read right now): the same text for all,
+    so the page never tells whether a token ever existed.
+*@
+@{
+    Layout = null;
+    var culture = CultureInfo.CurrentUICulture;
+}
+<!DOCTYPE html>
+<html lang="@culture.TwoLetterISOLanguageName" dir="@(culture.TextInfo.IsRightToLeft ? "rtl" : "ltr")">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <title>@text["PublicUnavailableTitle"]</title>
+    <link rel="stylesheet" href="~/css/public-shifts.css" asp-append-version="true" />
+</head>
+<body class="rgps">
+    <main class="rgps-page">
+        <h1>@text["PublicUnavailableTitle"]</h1>
+        <p>@text["PublicUnavailableHelp"]</p>
+    </main>
+</body>
+</html>

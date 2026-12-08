@@ -18,7 +18,7 @@ namespace Resgrid.Services.Dashboard.Widgets.Planning
 	[DashboardWidget("shifts.mine")]
 	public class ShiftsMineWidgetProvider : IDashboardWidgetDataProvider
 	{
-		public const string YourShiftsUrl = "/User/Shifts/YourShifts";
+		public const string YourShiftsUrl = "/User/ShiftSchedule/MySchedule";
 
 		private readonly IShiftsService _shiftsService;
 		private readonly IDepartmentsService _departmentsService;

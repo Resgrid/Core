@@ -118,10 +118,6 @@
     <value>Con "Solo los turnos marcados abajo", las páginas Nuevo turno y Editar turno también muestran una casilla para esto.</value>
     <comment>machine-translated</comment>
   </data>
-  <data name="StaticShiftsNote" xml:space="preserve">
-    <value>Los turnos estáticos (Workshifts) aún no están cubiertos. Solo se cubren los turnos con días programados.</value>
-    <comment>machine-translated</comment>
-  </data>
   <data name="ChooseShifts" xml:space="preserve">
     <value>Marque al menos un turno o elija "Todos los turnos".</value>
     <comment>machine-translated</comment>
@@ -432,6 +428,14 @@
   </data>
   <data name="ChangedSinceLoaded" xml:space="preserve">
     <value>Otra persona cambió la automatización de disponibilidad después de abrir esta página, así que no se guardó nada. Vuelva a cargar la página para ver la configuración actual y luego haga sus cambios de nuevo.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncludeStaticShiftsLabel" xml:space="preserve">
+    <value>Incluir dotaciones de turnos fijos (de unidad)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IncludeStaticShiftsHelp" xml:space="preserve">
+    <value>Los miembros de la dotación de un turno fijo (Workshift) reciben los mismos cambios de inicio y fin que los días de turno. Abarca todos los turnos fijos; la selección de turnos de arriba solo se aplica a los turnos programados.</value>
     <comment>machine-translated</comment>
   </data>
 </root>

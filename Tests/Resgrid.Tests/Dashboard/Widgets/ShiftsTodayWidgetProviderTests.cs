@@ -77,7 +77,7 @@ namespace Resgrid.Tests.Dashboard.Widgets
 			day.IsFilled.Should().BeFalse();
 			day.StartUtc.Should().Be(new DateTime(2026, 10, 31, 14, 0, 0), "07:00 PDT is 14:00 UTC");
 			day.Groups.Select(g => (g.GroupName, g.OnDutyCount)).Should().Equal(("Station 10", 1), ("Station 12", 0), ("Station 11", 1), (string.Empty, 1));
-			day.Url.Should().Be("/User/Shifts/ViewShift?shiftDayId=1");
+			day.Url.Should().Be("/User/ShiftWorkspace/Day?shiftDayId=1");
 		}
 
 		[Test]

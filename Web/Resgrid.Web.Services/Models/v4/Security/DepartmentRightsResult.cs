@@ -188,6 +188,13 @@ namespace Resgrid.Web.Services.Models.v4.Security
 		public bool CanManageVacancies { get; set; }
 
 		/// <summary>
+		/// Shifts sharing (SM2): the user may create department calendar feeds, live roster links and station displays (Share Shift Rosters,
+		/// permission 152, or a department admin; a group-locked holder over their own groups) and the Shifts module is on. Navigation only;
+		/// every member manages their own calendar feed without it, and the server checks every call. False when it could not be read.
+		/// </summary>
+		public bool CanShareShiftRosters { get; set; }
+
+		/// <summary>
 		/// Groups in the department the user is a member of
 		/// </summary>
 		public List<GroupRightData> Groups { get; set; }

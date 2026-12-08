@@ -136,4 +136,9 @@
   <data name="OtherLogsHelp" xml:space="preserve"><value>Loggar för din grupp vars loggschema har ändrats sedan de öppnades.</value></data>
   <data name="ErrorSummaryWithheld" xml:space="preserve"><value>Överlämningssammanfattningen är dold för dig, så den kan inte ersättas här. Lås upp den först på postens Records-sida.</value></data>
   <data name="ErrorTooManyAnchors" xml:space="preserve"><value>Den här avdelningen har det högsta tillåtna antalet loggscheman. Redigera ett inaktivt schema och slå på det igen i stället.</value></data>
+  <data name="Kind3" xml:space="preserve"><value>Varje pass för en besättning</value></data>
+  <data name="CrewAnchorHelp" xml:space="preserve"><value>För varje besättning: en logg per pass, på de skift som besättningens rotation är kopplad till. Överlämningen går till den besättning som går på härnäst i gruppen.</value></data>
+  <data name="ErrorCrewNotFound" xml:space="preserve"><value>Den besättningen är inte kopplad till något skift.</value></data>
+  <data name="SourceFireWatches" xml:space="preserve"><value>Brandvakter</value></data>
+  <data name="SourceImpairments" xml:space="preserve"><value>Urdrifttagningar</value></data>
 </root>

@@ -179,6 +179,16 @@ namespace Resgrid.Web.Services.Controllers.v4
 			return Reply(categories, categories.Count);
 		}
 
+		/// <summary>The SM3 crews a task can be for (AudienceKind 5 with the crew label; 6 with "*" is whoever is on duty for any crew), and that a
+		/// per-shift recurrence can follow (Recurrence.Crew). Empty while the rotations bind none.</summary>
+		[HttpGet("GetCrews")]
+		[ProducesResponseType(StatusCodes.Status200OK)]
+		public async Task<ActionResult<TasksApiResult<List<DepartmentTaskCrewChoice>>>> GetCrews()
+		{
+			var crews = await _tasks.GetCrewChoicesAsync(Actor) ?? new List<DepartmentTaskCrewChoice>();
+			return Reply(crews, crews.Count);
+		}
+
 		/// <summary>The member's open Records work assignments, read-only (D36): open the record to work on them.</summary>
 		[HttpGet("GetRecordWork")]
 		[ProducesResponseType(StatusCodes.Status200OK)]

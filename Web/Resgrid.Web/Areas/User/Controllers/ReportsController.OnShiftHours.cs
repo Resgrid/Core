@@ -131,6 +131,43 @@ namespace Resgrid.Web.Areas.User.Controllers
 		}
 
 		/// <summary>
+		/// The same detail as <see cref="OnShiftHoursReportCsv"/> as an Excel workbook (shifts plan VS42): one sheet, the hours as numbers, written
+		/// by the repo's own SpreadsheetML writer (no third-party package).
+		/// </summary>
+		[HttpGet]
+		[Authorize(Policy = ResgridResources.Reports_View)]
+		[ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+		public async Task<IActionResult> OnShiftHoursReportXlsx(DateTime start, DateTime end, int groupId = 0, string shift = null)
+		{
+			var model = await OnShiftHoursReportModel(start, end, groupId, shift);
+
+			if (model == null)
+				return NotFound();
+
+			return File(OnShiftHoursWorkbook(model, _onShiftHoursLocalizer, SourceText), Resgrid.Services.DepartmentTaskReportDocuments.XlsxContentType, "on-shift-hours.xlsx");
+		}
+
+		/// <summary>The on-shift hours workbook: the CSV's columns and rows, hours as invariant numbers (numeric cells), times department-local.</summary>
+		public static byte[] OnShiftHoursWorkbook(OnShiftHoursView model, Microsoft.Extensions.Localization.IStringLocalizer localizer, Func<ShiftStaffingSources, string> sourceText)
+		{
+			string Time(DateTime value) => value.FormatForDepartment(model.Department, true);
+			string Hours(double value) => value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+
+			var headers = new[]
+			{
+				localizer["IdHeader"].Value, localizer["NameHeader"].Value, localizer["GroupHeader"].Value, localizer["ShiftHeader"].Value,
+				localizer["TypeHeader"].Value, localizer["AssignmentHeader"].Value, localizer["StartHeader"].Value, localizer["EndHeader"].Value,
+				localizer["HoursHeader"].Value, localizer["StaffingHeader"].Value, localizer["WorkedForHeader"].Value
+			};
+			var rows = model.People.SelectMany(person => person.Entries.Select(entry => new[]
+			{
+				person.ID ?? "", person.Name ?? "", person.Group ?? "", entry.ShiftName ?? "", entry.TypeName ?? "", entry.Assignment ?? "", Time(entry.Start),
+				Time(entry.End), Hours(entry.Hours), sourceText(entry.Source), entry.TradedFromName ?? ""
+			}));
+			return Resgrid.Services.DepartmentTaskReportDocuments.Xlsx(headers, rows, localizer["ReportName"].Value);
+		}
+
+		/// <summary>
 		/// Builds the report for department-local [start, end); null when the group or shift is not the department's. An
 		/// end of 23:59:59 counts the whole of that last day.
 		/// </summary>

@@ -1,0 +1,40 @@
+@model Resgrid.Web.Areas.User.Models.TimePay.LaborHoursParamsView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.TimePay.TimePayReports> R
+@*
+    Labor hours parameters (Workforce Pro SM7): a range of up to 400 days and an optional group; posts and redirects to the report.
+*@
+@await Html.PartialAsync("~/Areas/User/Views/TimePay/_Shell.cshtml")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox">
+        <div class="ibox-content">
+            <p class="text-muted">@R["LaborHoursHelp"] @R["HoursOnly"]</p>
+            <form asp-action="LaborHoursParams" method="post" id="labor-hours-params">
+                @Html.AntiForgeryToken()
+                <div class="row">
+                    <div class="col-sm-3 form-group">
+                        <label for="labor-hours-from">@R["From"]</label>
+                        <input type="date" class="form-control" id="labor-hours-from" name="From" value="@Model.From" required />
+                    </div>
+                    <div class="col-sm-3 form-group">
+                        <label for="labor-hours-to">@R["To"]</label>
+                        <input type="date" class="form-control" id="labor-hours-to" name="To" value="@Model.To" required aria-describedby="labor-hours-range-help" />
+                        <span class="help-block" id="labor-hours-range-help">@R["RangeHelp"]</span>
+                    </div>
+                    <div class="col-sm-4 form-group">
+                        <label for="labor-hours-group">@R["Group"]</label>
+                        <select class="form-control" id="labor-hours-group" name="GroupId">
+                            <option value="">@R["AllGroups"]</option>
+                            @foreach (var group in Model.Groups)
+                            {
+                                <option value="@group.Value" selected="@group.Selected">@group.Text</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary">@R["Run"]</button>
+                <a asp-action="Index" class="btn btn-default">@R["BackToReports"]</a>
+            </form>
+        </div>
+    </div>
+</div>

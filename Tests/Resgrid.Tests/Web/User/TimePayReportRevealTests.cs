@@ -59,7 +59,7 @@ namespace Resgrid.Tests.Web.User
 			ClaimsAuthorizationHelper._httpContextAccessor = new HttpContextAccessor { HttpContext = http };
 			var strings = new Mock<IStringLocalizer<Resgrid.Localization.Areas.User.TimePay.TimePay>>();
 			strings.Setup(s => s[It.IsAny<string>()]).Returns((string key) => new LocalizedString(key, key));
-			var controller = new MvcControllers.TimePayController(_pay.Object, Mock.Of<IWorkforceProAccessService>(), _grant.Object, Mock.Of<IPersonnelRolesService>(), strings.Object)
+			var controller = new MvcControllers.TimePayController(_pay.Object, Mock.Of<IWorkforceProAccessService>(), _grant.Object, Mock.Of<IPersonnelRolesService>(), strings.Object, Mock.Of<IDepartmentGroupsService>())
 			{
 				ControllerContext = new ControllerContext { HttpContext = http },
 				TempData = new TempDataDictionary(http, Mock.Of<ITempDataProvider>())

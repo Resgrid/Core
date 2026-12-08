@@ -15,7 +15,8 @@
     var lastPage = Model.Page.Total > 0 ? (Model.Page.Total - 1) / Resgrid.Web.Areas.User.Controllers.TasksController.BoardPageSize : 0;
     var previousPage = Math.Max(0, Math.Min(filter.Page - 1, lastPage));
     var states = new[] { DepartmentTaskStates.Open, DepartmentTaskStates.InProgress, DepartmentTaskStates.Blocked, DepartmentTaskStates.Done, DepartmentTaskStates.Verified, DepartmentTaskStates.Cancelled };
-    var audiences = new[] { DepartmentTaskAudienceKinds.Person, DepartmentTaskAudienceKinds.Role, DepartmentTaskAudienceKinds.Group, DepartmentTaskAudienceKinds.Unit };
+    var audiences = new[] { DepartmentTaskAudienceKinds.Person, DepartmentTaskAudienceKinds.Role, DepartmentTaskAudienceKinds.Group, DepartmentTaskAudienceKinds.Unit,
+        DepartmentTaskAudienceKinds.Crew, DepartmentTaskAudienceKinds.OnDutyCrew };
 }
 
 @await Html.PartialAsync("_Shell")

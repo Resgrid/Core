@@ -215,6 +215,7 @@ namespace Resgrid.Repositories.DataRepository
 			builder.RegisterType<ShiftReliefDaysRepository>().As<IShiftReliefDaysRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<ShiftPositionsRepository>().As<IShiftPositionsRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<PersonnelRoleCoveragesRepository>().As<IPersonnelRoleCoveragesRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<ShiftSeatOverridesRepository>().As<IShiftSeatOverridesRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<MemberAvailabilitiesRepository>().As<IMemberAvailabilitiesRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<MemberLaborClassesRepository>().As<IMemberLaborClassesRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<ShiftSegmentAdjustmentsRepository>().As<IShiftSegmentAdjustmentsRepository>().InstancePerLifetimeScope();
@@ -223,6 +224,12 @@ namespace Resgrid.Repositories.DataRepository
 			builder.RegisterType<LaborRuleOverridesRepository>().As<ILaborRuleOverridesRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<LaborRuleOptOutsRepository>().As<ILaborRuleOptOutsRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<ShiftCoverageAlertsRepository>().As<IShiftCoverageAlertsRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<ShiftNotificationPreferencesRepository>().As<IShiftNotificationPreferencesRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<ShiftNotificationQueueRepository>().As<IShiftNotificationQueueRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<RosterShareTokensRepository>().As<IRosterShareTokensRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<ShiftTemplatesRepository>().As<IShiftTemplatesRepository>().InstancePerLifetimeScope();
+			// Shifts SM2 share-link and station display views per day (M0455).
+			builder.RegisterType<RosterShareViewsRepository>().As<IRosterShareViewsRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<StaffingVacanciesRepository>().As<IStaffingVacanciesRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<VacancyCampaignsRepository>().As<IVacancyCampaignsRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<VacancyOffersRepository>().As<IVacancyOffersRepository>().InstancePerLifetimeScope();

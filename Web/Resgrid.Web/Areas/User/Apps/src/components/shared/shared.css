@@ -1,0 +1,166 @@
+/* Shared overlays and helpers (components/shared): dialogs render into body inside .rg-shared-layer. INSPINIA palette. */
+
+.rg-sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+.rg-shared-layer {
+  color: #676a6c;
+  font-family: 'Roboto', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
+
+.rg-shared-layer *,
+.rg-shared-layer *::before,
+.rg-shared-layer *::after {
+  box-sizing: border-box;
+}
+
+.rg-shared-layer button:focus-visible,
+.rg-shared-layer a:focus-visible,
+.rg-shared-layer input:focus-visible,
+.rg-shared-layer select:focus-visible,
+.rg-shared-layer textarea:focus-visible {
+  outline: 2px solid #1c84c6;
+  outline-offset: 2px;
+}
+
+.rg-shared-layer .btn-default {
+  background: #edf5fa;
+  border-color: #cbdfe9;
+  color: #245b7c;
+}
+
+.rg-shared-layer .btn-default:hover,
+.rg-shared-layer .btn-default:focus {
+  background: #d9eaf5;
+  border-color: #1c84c6;
+  color: #18577f;
+}
+
+.rg-sh-scrim {
+  position: fixed;
+  inset: 0;
+  background: rgba(47, 64, 80, 0.35);
+  z-index: 2100;
+}
+
+.rg-sh-modal {
+  position: fixed;
+  z-index: 2101;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.rg-sh-modal-box {
+  width: min(440px, 100%);
+  max-height: calc(100vh - 32px);
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border-radius: 4px;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.25);
+  animation: rg-sh-in 0.15s ease;
+}
+
+.rg-sh-modal-box.rg-sh-modal-wide {
+  width: min(680px, 100%);
+}
+
+.rg-sh-modal-box header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 14px 18px;
+  border-bottom: 1px solid #e7eaec;
+  font-size: 16px;
+  color: #2f4050;
+  font-weight: 500;
+}
+
+.rg-sh-close {
+  border: 0;
+  background: transparent;
+  color: #6f767c;
+  min-width: 32px;
+  min-height: 32px;
+  border-radius: 3px;
+}
+
+.rg-sh-close:hover {
+  background: #f3f3f4;
+}
+
+.rg-sh-modal-body {
+  padding: 14px 18px;
+  display: grid;
+  gap: 12px;
+  overflow: auto;
+}
+
+.rg-sh-modal-body label {
+  font-weight: 500;
+  color: #2f4050;
+  font-size: 13px;
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+
+.rg-sh-modal-body label.rg-sh-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-weight: 400;
+}
+
+.rg-sh-modal-body textarea,
+.rg-sh-modal-body input[type='text'],
+.rg-sh-modal-body select {
+  width: 100%;
+  border: 1px solid #dfe3e6;
+  border-radius: 3px;
+  padding: 6px 8px;
+  color: #2f4050;
+  font-weight: 400;
+}
+
+.rg-sh-modal-text {
+  margin: 0;
+}
+
+.rg-sh-modal-box footer {
+  padding: 10px 18px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+@keyframes rg-sh-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rg-sh-modal-box {
+    animation: none;
+  }
+}

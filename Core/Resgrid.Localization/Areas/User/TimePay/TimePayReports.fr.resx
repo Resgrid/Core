@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="LaborReports" xml:space="preserve">
+    <value>Rapports d'heures</value>
+  </data>
+  <data name="LaborReportsHelp" xml:space="preserve">
+    <value>Heures des feuilles de temps Workforce Pro des membres que vous gérez ou approuvez. Heures uniquement : aucun montant de paie n'apparaît dans ces rapports.</value>
+  </data>
+  <data name="LaborHours" xml:space="preserve">
+    <value>Heures de travail</value>
+  </data>
+  <data name="LaborHoursHelp" xml:space="preserve">
+    <value>Heures par membre et période de paie, de chaque feuille de temps dont la période de paie chevauche l'intervalle. Chaque feuille de temps est affichée en entier, avec son statut.</value>
+  </data>
+  <data name="WorkingTime" xml:space="preserve">
+    <value>Moyenne du temps de travail</value>
+  </data>
+  <data name="WorkingTimeHelp" xml:space="preserve">
+    <value>Temps de travail hebdomadaire moyen par membre sur une période de référence, comparé à une limite hebdomadaire (directive européenne sur le temps de travail et Working Time Regulations du Royaume-Uni).</value>
+  </data>
+  <data name="OpenReport" xml:space="preserve">
+    <value>Ouvrir le rapport</value>
+  </data>
+  <data name="From" xml:space="preserve">
+    <value>Du</value>
+  </data>
+  <data name="To" xml:space="preserve">
+    <value>Au</value>
+  </data>
+  <data name="RangeHelp" xml:space="preserve">
+    <value>Jusqu'à 400 jours.</value>
+  </data>
+  <data name="Group" xml:space="preserve">
+    <value>Groupe</value>
+  </data>
+  <data name="AllGroups" xml:space="preserve">
+    <value>Tous les groupes de votre périmètre</value>
+  </data>
+  <data name="Run" xml:space="preserve">
+    <value>Générer le rapport</value>
+  </data>
+  <data name="DownloadCsv" xml:space="preserve">
+    <value>Télécharger le CSV</value>
+  </data>
+  <data name="BackToReports" xml:space="preserve">
+    <value>Retour aux rapports d'heures</value>
+  </data>
+  <data name="ChangeParameters" xml:space="preserve">
+    <value>Modifier les paramètres</value>
+  </data>
+  <data name="Member" xml:space="preserve">
+    <value>Membre</value>
+  </data>
+  <data name="Period" xml:space="preserve">
+    <value>Période de paie</value>
+  </data>
+  <data name="State" xml:space="preserve">
+    <value>Statut</value>
+  </data>
+  <data name="TotalHours" xml:space="preserve">
+    <value>Total des heures</value>
+  </data>
+  <data name="RegularHours" xml:space="preserve">
+    <value>Normales</value>
+  </data>
+  <data name="OvertimeHours" xml:space="preserve">
+    <value>Heures supplémentaires</value>
+  </data>
+  <data name="DoubleTimeHours" xml:space="preserve">
+    <value>Double taux</value>
+  </data>
+  <data name="LeaveHours" xml:space="preserve">
+    <value>Absence</value>
+  </data>
+  <data name="OtherHours" xml:space="preserve">
+    <value>Autres</value>
+  </data>
+  <data name="CompEarnedHours" xml:space="preserve">
+    <value>Repos acquis</value>
+  </data>
+  <data name="Total" xml:space="preserve">
+    <value>Total général</value>
+  </data>
+  <data name="StateOpen" xml:space="preserve">
+    <value>Ouverte</value>
+  </data>
+  <data name="StateSubmitted" xml:space="preserve">
+    <value>Soumise</value>
+  </data>
+  <data name="StateApproved" xml:space="preserve">
+    <value>Approuvée</value>
+  </data>
+  <data name="StateLocked" xml:space="preserve">
+    <value>Verrouillée</value>
+  </data>
+  <data name="StateExported" xml:space="preserve">
+    <value>Exportée</value>
+  </data>
+  <data name="TimecardSummary" xml:space="preserve">
+    <value>{0} feuilles de temps pour {1} membres, du {2} au {3}.</value>
+  </data>
+  <data name="NoTimecards" xml:space="preserve">
+    <value>Aucune feuille de temps de votre périmètre ne chevauche cet intervalle.</value>
+  </data>
+  <data name="EndDate" xml:space="preserve">
+    <value>La période de référence se termine le</value>
+  </data>
+  <data name="Weeks" xml:space="preserve">
+    <value>Période de référence (semaines)</value>
+  </data>
+  <data name="WeeksHelp" xml:space="preserve">
+    <value>De 1 à 52 semaines.</value>
+  </data>
+  <data name="WeeklyLimit" xml:space="preserve">
+    <value>Limite hebdomadaire (heures)</value>
+  </data>
+  <data name="WorkedHours" xml:space="preserve">
+    <value>Heures travaillées</value>
+  </data>
+  <data name="LeaveNotCounted" xml:space="preserve">
+    <value>Absence (non comptée)</value>
+  </data>
+  <data name="AverageWeekly" xml:space="preserve">
+    <value>Moyenne par semaine</value>
+  </data>
+  <data name="HighestWeek" xml:space="preserve">
+    <value>Semaine la plus chargée</value>
+  </data>
+  <data name="DaysCovered" xml:space="preserve">
+    <value>Jours avec feuille de temps</value>
+  </data>
+  <data name="OptedOut" xml:space="preserve">
+    <value>Dérogation signée</value>
+  </data>
+  <data name="OptOutWhole" xml:space="preserve">
+    <value>Oui</value>
+  </data>
+  <data name="OptOutPart" xml:space="preserve">
+    <value>Une partie de la période</value>
+  </data>
+  <data name="OptOutNone" xml:space="preserve">
+    <value>Non</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Situation</value>
+  </data>
+  <data name="OverLimit" xml:space="preserve">
+    <value>Au-dessus de la limite</value>
+  </data>
+  <data name="WithinLimit" xml:space="preserve">
+    <value>Dans la limite</value>
+  </data>
+  <data name="PeriodSummary" xml:space="preserve">
+    <value>Du {0} au {1} ({2} semaines), limite hebdomadaire de {3} heures.</value>
+  </data>
+  <data name="OverLimitSummary" xml:space="preserve">
+    <value>{0} membres sur {1} dépassent en moyenne la limite hebdomadaire.</value>
+  </data>
+  <data name="FromRuleSet" xml:space="preserve">
+    <value>La période de référence et la limite reprennent le contrôle de moyenne glissante du jeu de règles {0}.</value>
+  </data>
+  <data name="NoMembers" xml:space="preserve">
+    <value>Aucune feuille de temps de votre périmètre ne tombe dans cette période de référence.</value>
+  </data>
+  <data name="Method" xml:space="preserve">
+    <value>Mode de calcul</value>
+  </data>
+  <data name="MethodText" xml:space="preserve">
+    <value>Les heures travaillées sont les lignes des feuilles de temps de chaque membre datées dans la période de référence : temps planifié et pointé, rappels, prolongations, formation et autre temps travaillé, y compris un poste échangé effectué pour quelqu'un d'autre. Les absences, jours fériés non travaillés, versements, indemnités forfaitaires, primes et postes cédés ne sont pas comptés. La moyenne est le total des heures travaillées divisé par le nombre de semaines ; les jours sans feuille de temps comptent pour zéro heure. La même limite et la même période de référence s'appliquent à tous les membres affichés.</value>
+  </data>
+  <data name="MethodLeave" xml:space="preserve">
+    <value>Certaines règles retirent de la période de référence les jours de congé annuel, de maladie et de congé familial et la prolongent d'autant de jours. Ce rapport ne le fait pas : vérifiez donc à la main les membres proches de la limite.</value>
+  </data>
+  <data name="LegalNotice" xml:space="preserve">
+    <value>Ceci n'est pas un avis juridique. 48 heures et 17 semaines sont des points de départ courants tirés de la directive européenne sur le temps de travail et des Working Time Regulations du Royaume-Uni, pas la règle de votre service. Limites, périodes de référence, exemptions et dérogations varient selon la juridiction, le secteur et les accords, et évoluent. Vérifiez la limite, la période de référence et chaque dérogation au regard du droit de votre juridiction, de vos accords de travail et auprès de votre conseil juridique.</value>
+  </data>
+  <data name="CalculatesConfirms" xml:space="preserve">
+    <value>Resgrid calcule ; votre service confirme.</value>
+  </data>
+  <data name="HoursOnly" xml:space="preserve">
+    <value>Heures uniquement : aucun montant de paie n'est inclus.</value>
+  </data>
+  <data name="ScheduleHint" xml:space="preserve">
+    <value>Pour recevoir ces rapports par e-mail, planifiez-les dans la page Rapports de votre profil.</value>
+  </data>
+  <data name="ScheduleNameLaborHours" xml:space="preserve">
+    <value>Heures de travail (Workforce Pro)</value>
+  </data>
+  <data name="ScheduleNameWorkingTime" xml:space="preserve">
+    <value>Moyenne du temps de travail (Workforce Pro)</value>
+  </data>
+  <data name="ScheduleUnavailable" xml:space="preserve">
+    <value>Les rapports d'heures ne peuvent pas être planifiés : Workforce Pro n'est pas sous licence, les feuilles de temps sont désactivées, ou vous ne pouvez ni gérer la configuration de la paie ni approuver les feuilles de temps. Choisissez un autre rapport, ou revenez en arrière et désactivez cette planification.</value>
+  </data>
+  <data name="RangeFormat" xml:space="preserve">
+    <value>Du {0} au {1}</value>
+  </data>
+</root>

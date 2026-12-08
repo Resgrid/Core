@@ -615,6 +615,18 @@
   <data name="ExportTemplate" xml:space="preserve"><value>Esportazione report dei record</value></data>
   <data name="ExportTemplateNone" xml:space="preserve"><value>Nessuna (invia solo il modello renderizzato)</value></data>
   <data name="ExportTemplateHelp" xml:space="preserve"><value>I passaggi e-mail allegano l'esportazione; i passaggi di caricamento file la caricano con il suo nome file al posto del testo renderizzato. Le esportazioni si progettano in Record &gt; Esportazioni di report.</value></data>
+  <data name="PayrollExportAttachment" xml:space="preserve">
+    <value>Allega il file di esportazione paghe</value>
+  </data>
+  <data name="PayrollExportAttachmentHelp" xml:space="preserve">
+    <value>I passaggi e-mail allegano il file dell'esportazione che ha avviato questa esecuzione; i passaggi di caricamento lo caricano con il suo nome file. Il file viene inviato solo se il suo profilo di esportazione ha una conferma di invio. Il salvataggio richiede il permesso Esporta paghe.</value>
+  </data>
+  <data name="PayrollAttachmentRequiresExportPayroll" xml:space="preserve">
+    <value>L'invio del file di esportazione paghe da un passaggio del workflow richiede il permesso Esporta paghe.</value>
+  </data>
+  <data name="CredentialDeliversPayrollExport" xml:space="preserve">
+    <value>Un passaggio del workflow invia il file di esportazione paghe tramite questa credenziale, quindi modificarla richiede il permesso Esporta paghe.</value>
+  </data>
   <data name="OAuth2Settings" xml:space="preserve">
     <value>Credenziali client OAuth2</value>
   </data>
@@ -1870,6 +1882,9 @@
     <value>Paghe esportate</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Trigger.AccrualPosted" xml:space="preserve">
+    <value>Saldo ferie registrato</value>
+  </data>
   <data name="Trigger.TradeLedgerOverdue" xml:space="preserve">
     <value>Restituzione dello scambio di turno scaduta</value>
     <comment>machine-translated</comment>
@@ -1924,6 +1939,30 @@
   </data>
   <data name="Trigger.RecallClosed" xml:space="preserve">
     <value>Richiamo chiuso</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ShiftDeleted" xml:space="preserve">
+    <value>Turno eliminato</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ShiftDaysChanged" xml:space="preserve">
+    <value>Giorni del turno modificati</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ShiftRosterChanged" xml:space="preserve">
+    <value>Ruolino del turno modificato</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ShiftSignupAdded" xml:space="preserve">
+    <value>Membro aggiunto al giorno di turno</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ShiftSignupRemoved" xml:space="preserve">
+    <value>Membro rimosso dal giorno di turno</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ShiftDayStarting" xml:space="preserve">
+    <value>Il giorno di turno sta iniziando</value>
     <comment>machine-translated</comment>
   </data>
 </root>

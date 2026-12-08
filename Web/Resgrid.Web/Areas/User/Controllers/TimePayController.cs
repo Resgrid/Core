@@ -42,13 +42,14 @@ namespace Resgrid.Web.Areas.User.Controllers
 		private readonly IProtectedGrantContext _grant;
 		private readonly IPersonnelRolesService _roles;
 		private readonly IStringLocalizer<Resgrid.Localization.Areas.User.TimePay.TimePay> _strings;
+		private readonly IDepartmentGroupsService _groups;
 
 		private WorkforcePayModuleAccess _access;
 
 		public TimePayController(IWorkforcePayService pay, IWorkforceProAccessService workforcePro, IProtectedGrantContext grant, IPersonnelRolesService roles,
-			IStringLocalizer<Resgrid.Localization.Areas.User.TimePay.TimePay> strings)
+			IStringLocalizer<Resgrid.Localization.Areas.User.TimePay.TimePay> strings, IDepartmentGroupsService groups)
 		{
-			_pay = pay; _workforcePro = workforcePro; _grant = grant; _roles = roles; _strings = strings;
+			_pay = pay; _workforcePro = workforcePro; _grant = grant; _roles = roles; _strings = strings; _groups = groups;
 		}
 
 		// ---------------------------------------------------------------- request plumbing
@@ -319,7 +320,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 			return ToCard(id, L("Submitted"));
 		}
 
+		// Shifts plan §12.4: the L2 timecard approval asks for the department's signatures step-up (HeldSubmissionReplayFilter replays the post).
 		[HttpPost, ValidateAntiForgeryToken]
+		[Resgrid.Web.Attributes.RequiresRecentTwoFactor(RequireForOperation = true, StepUpArea = Resgrid.Model.Security.StepUpArea.Signatures)]
 		public async Task<IActionResult> Approve(string id, int revision)
 		{
 			await _pay.ApproveTimecardAsync(Actor, id, revision);
@@ -371,11 +374,13 @@ namespace Resgrid.Web.Areas.User.Controllers
 		// ---------------------------------------------------------------- time clock
 
 		[HttpGet]
-		public async Task<IActionResult> Clock(string userId = null, string from = null, string to = null)
+		public async Task<IActionResult> Clock(string userId = null, string from = null, string to = null, string kiosk = null, string code = null)
 		{
 			Section("Clock", L("TimeClock"));
 			if (!Access.TimeClockEnabled) return NotFound();
-			var view = new TimePayClockView { To = ParseDate(to) ?? Today };
+			// A kiosk screen's scanned link carries the kiosk and its current code: the member's own punch form opens with them filled in.
+			var view = new TimePayClockView { To = ParseDate(to) ?? Today, KioskId = string.IsNullOrWhiteSpace(kiosk) ? null : kiosk.Trim(), KioskCode = string.IsNullOrWhiteSpace(code) ? null : code.Trim(),
+				CanOpenKiosk = Access.CanManagePay || Access.CanApproveTimecards };
 			view.From = ParseDate(from) ?? view.To.AddDays(-13);
 			if (Access.HoldsSeat)
 				view.Status = await _pay.GetPunchStatusAsync(Actor);
@@ -391,12 +396,13 @@ namespace Resgrid.Web.Areas.User.Controllers
 		}
 
 		[HttpPost, ValidateAntiForgeryToken]
-		public async Task<IActionResult> Punch(int kind, string latitude = null, string longitude = null, string accuracy = null)
+		public async Task<IActionResult> Punch(int kind, string latitude = null, string longitude = null, string accuracy = null, string kioskCode = null, string kioskId = null)
 		{
 			await _pay.PunchAsync(Actor, new WorkforcePunchInput
 			{
 				Kind = kind, Source = (int)TimePunchSources.Web,
-				Latitude = TimePayForm.Decimal(latitude), Longitude = TimePayForm.Decimal(longitude), AccuracyMeters = TimePayForm.Decimal(accuracy)
+				Latitude = TimePayForm.Decimal(latitude), Longitude = TimePayForm.Decimal(longitude), AccuracyMeters = TimePayForm.Decimal(accuracy),
+				KioskCode = string.IsNullOrWhiteSpace(kioskCode) ? null : kioskCode.Trim(), KioskId = string.IsNullOrWhiteSpace(kioskId) ? null : kioskId.Trim()
 			});
 			Flash(kind == (int)TimePunchKinds.In ? L("ClockedIn") : L("ClockedOut"));
 			return RedirectToAction("Clock");
@@ -420,6 +426,55 @@ namespace Resgrid.Web.Areas.User.Controllers
 			Flash(L("PunchCorrected"));
 			return RedirectToAction("Clock", new { userId });
 		}
+
+		// ---------------------------------------------------------------- station kiosks
+
+		[HttpGet]
+		public async Task<IActionResult> Kiosks()
+		{
+			Section("Clock", L("StationKiosks"));
+			if (!Access.TimeClockEnabled || !(Access.CanManagePay || Access.CanApproveTimecards)) return NotFound();
+			var view = new TimePayKiosksView { Kiosks = await _pay.GetKiosksAsync(Actor), CanEdit = Access.Writable && Access.CanManagePay };
+			var stations = (await _groups.GetAllStationGroupsForDepartmentAsync(DepartmentId)) ?? new List<Resgrid.Model.DepartmentGroup>();
+			view.Stations = stations.Where(g => g != null && g.DepartmentId == DepartmentId).OrderBy(g => g.Name, StringComparer.CurrentCultureIgnoreCase)
+				.Select(g => new SelectListItem(g.Name, g.DepartmentGroupId.ToString(CultureInfo.InvariantCulture))).ToList();
+			view.StationNames = stations.Where(g => g != null).GroupBy(g => g.DepartmentGroupId).ToDictionary(g => g.Key, g => g.First().Name);
+			return View(view);
+		}
+
+		[HttpPost, ValidateAntiForgeryToken]
+		public async Task<IActionResult> SaveKiosk(string id, string name, int? departmentGroupId, bool isArchived = false, int revision = 0)
+		{
+			await _pay.SaveKioskAsync(Actor, new WorkforceTimeClockKiosk
+			{
+				Id = string.IsNullOrWhiteSpace(id) ? null : id, Name = name, DepartmentGroupId = departmentGroupId > 0 ? departmentGroupId : null, IsArchived = isArchived, Revision = revision
+			});
+			Flash(L("KioskSaved"));
+			return RedirectToAction("Kiosks");
+		}
+
+		/// <summary>The station screen (a supervisor's session on the station device): the rotating code and a link members scan to punch.</summary>
+		[HttpGet]
+		public async Task<IActionResult> Kiosk(string id)
+		{
+			Section("Clock", L("StationKiosk"));
+			if (!Access.TimeClockEnabled || !(Access.CanManagePay || Access.CanApproveTimecards)) return NotFound();
+			var screen = await _pay.GetKioskScreenAsync(Actor, id);
+			return View(new TimePayKioskView { Screen = screen, PunchUrl = KioskPunchUrl(screen) });
+		}
+
+		/// <summary>The kiosk screen's refresh: the current code, its seconds left and the scan link (JSON; the page polls it).</summary>
+		[HttpGet]
+		public async Task<IActionResult> KioskCode(string id)
+		{
+			if (!Access.TimeClockEnabled || !(Access.CanManagePay || Access.CanApproveTimecards)) return NotFound();
+			var screen = await _pay.GetKioskScreenAsync(Actor, id);
+			var url = KioskPunchUrl(screen);
+			return Json(new { code = screen.Code, secondsLeft = screen.SecondsLeft, url, qr = WebQrCode.DataUrl(url) });
+		}
+
+		private string KioskPunchUrl(WorkforceKioskScreen screen) =>
+			Url.Action("Clock", "TimePay", new { area = "User", kiosk = screen.KioskId, code = screen.Code }, Request?.Scheme ?? "https");
 
 		// ---------------------------------------------------------------- leave and comp-time balances
 
@@ -547,6 +602,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			await _pay.QuickStartAsync(Actor, new WorkforcePayQuickStartInput
 			{
 				PresetKey = presetKey, Frequency = frequency, AnchorDate = ParseDate(anchorDate) ?? Today, WorkPeriodAnchor = ParseDate(workPeriodAnchor),
+				// The rule set is named as the setup page lists the preset (Setup.cshtml), in the administrator's language.
+				RuleSetName = PayRulePresets.All.Contains(presetKey ?? string.Empty) ? L("Preset_" + presetKey.Replace('-', '_')) : null,
 				WorkPeriodDays = workPeriodDays, CreateCompBank = createCompBank, ExportPresetKey = string.IsNullOrWhiteSpace(exportPresetKey) ? PayrollExportPresets.CsvPerDay : exportPresetKey
 			});
 			Flash(L("QuickStartDone"));
@@ -666,6 +723,16 @@ namespace Resgrid.Web.Areas.User.Controllers
 			return Saved();
 		}
 
+		/// <summary>Export payroll: acknowledge (or withdraw) that workflow steps may send this profile's files out of Resgrid (shifts plan §12.5).</summary>
+		[HttpPost, ValidateAntiForgeryToken]
+		[Resgrid.Web.Attributes.RequiresRecentTwoFactor(RequireForOperation = true, StepUpArea = Resgrid.Model.Security.StepUpArea.ProtectedData)]
+		public async Task<IActionResult> ExportEgress(string id, bool acknowledged, int revision)
+		{
+			await _pay.SetExportEgressAcknowledgementAsync(Actor, id, acknowledged, revision);
+			Flash(L(acknowledged ? "EgressAcknowledged" : "EgressWithdrawn"));
+			return RedirectToAction("ExportProfile", new { id });
+		}
+
 		/// <summary>A posted setup row: an empty id is a new row (the service assigns ids, the department and the audit fields).</summary>
 		private T Blank<T>(T item) where T : Resgrid.Model.DepartmentTasks.WorkforceRow
 		{
@@ -707,7 +774,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 			return View(view);
 		}
 
+		// Shifts plan §12.4-§12.5: building a payroll export and downloading it ask for the protected-data step-up.
 		[HttpPost, ValidateAntiForgeryToken]
+		[Resgrid.Web.Attributes.RequiresRecentTwoFactor(RequireForOperation = true, StepUpArea = Resgrid.Model.Security.StepUpArea.ProtectedData)]
 		public async Task<IActionResult> CreateBatch(string calendarId, string profileId, string date)
 		{
 			var periodDate = ParseDate(date) ?? Today;
@@ -718,6 +787,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 		/// <summary>A batch's file (POST: every download is audited and the file holds pay data, so it is never a link a page can prefetch).</summary>
 		[HttpPost, ValidateAntiForgeryToken]
+		[Resgrid.Web.Attributes.RequiresRecentTwoFactor(RequireForOperation = true, StepUpArea = Resgrid.Model.Security.StepUpArea.ProtectedData)]
 		public async Task<IActionResult> Download(string batchId)
 		{
 			var file = await _pay.DownloadExportBatchAsync(Actor, batchId);

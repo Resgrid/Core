@@ -487,7 +487,14 @@ ViewChecklistResults = 113,
 		/// Shifts SM5 emergency recall (free, §12.4): start and close an emergency recall or a deployment availability poll. No-row default:
 		/// department admins; offered Department admins and Select roles; no group lock.
 		/// </summary>
-		StartRecall = 151
+		StartRecall = 151,
+
+		/// <summary>
+		/// Shifts SM2 sharing (free, shifts plan VS7, §12.4): create and revoke live roster links, department calendar feeds and station
+		/// displays, and add a "Roster" share to Department Links. No-row default: department admins; offered Department admins, Department
+		/// and group admins, Everyone, Select roles; lock to group supported (a locked holder shares their own group's rosters only).
+		/// </summary>
+		ShareShiftRosters = 152
 	}
 
 }

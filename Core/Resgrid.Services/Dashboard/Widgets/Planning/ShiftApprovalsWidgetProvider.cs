@@ -18,7 +18,7 @@ namespace Resgrid.Services.Dashboard.Widgets.Planning
 	[DashboardWidget("shifts.approvals")]
 	public class ShiftApprovalsWidgetProvider : IDashboardWidgetDataProvider
 	{
-		public const string ApprovalsUrl = "/User/Shifts/Approvals";
+		public const string ApprovalsUrl = "/User/ShiftSchedule/Approvals";
 
 		private readonly IShiftsService _shiftsService;
 		private readonly IAuthorizationService _authorizationService;

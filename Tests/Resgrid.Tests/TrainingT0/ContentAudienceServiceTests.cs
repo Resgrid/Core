@@ -192,7 +192,8 @@ namespace Resgrid.Tests.TrainingT0
 			_units.Setup(x => x.GetAllActiveRolesForUnitsByDepartmentIdAsync(DepartmentId)).ReturnsAsync(new List<UnitActiveRole> { new UnitActiveRole { UnitId = 1, UserId = "A" } });
 			_units.Setup(x => x.GetUnitsForDepartmentAsync(DepartmentId)).ReturnsAsync(new List<Unit> { new Unit { UnitId = 1, Type = "Engine" } });
 			_units.Setup(x => x.GetUnitTypesForDepartmentAsync(DepartmentId)).ReturnsAsync(new List<UnitType> { new UnitType { UnitTypeId = 2, Type = "engine" }, new UnitType { UnitTypeId = 9, Type = "Ladder" } });
-			_shifts.Setup(x => x.GetShiftPersonsForUserAsync("a")).ReturnsAsync(new List<ShiftPerson> { new ShiftPerson { ShiftId = 4 }, new ShiftPerson { ShiftId = 44 } });
+			// Rows carry the member as stored; the standing-roster filter (SM2 VS9) ignores a row without a user.
+			_shifts.Setup(x => x.GetShiftPersonsForUserAsync("a")).ReturnsAsync(new List<ShiftPerson> { new ShiftPerson { ShiftId = 4, UserId = "a" }, new ShiftPerson { ShiftId = 44, UserId = "a" } });
 			_shifts.Setup(x => x.GetAllShiftsByDepartmentAsync(DepartmentId)).ReturnsAsync(new List<Shift> { new Shift { ShiftId = 4 } });
 
 			var facts = await _service.GetMemberFactsAsync(DepartmentId, "a");

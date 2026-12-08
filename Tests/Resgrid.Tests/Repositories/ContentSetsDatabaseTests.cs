@@ -70,13 +70,17 @@ namespace Resgrid.Tests.Repositories
 			{
 				new Resgrid.Providers.MigrationsPg.Migrations.M0386_AddMutualAidAgreementsPg(),
 				new Resgrid.Providers.MigrationsPg.Migrations.M0414_AddDepartmentLinkContentSharesPg(), new Resgrid.Providers.MigrationsPg.Migrations.M0415_AddContentSetsPg(),
-				new Resgrid.Providers.MigrationsPg.Migrations.M0416_AddLmsSponsorshipsPg(), new Resgrid.Providers.MigrationsPg.Migrations.M0417_AddMutualAidCountersignaturePg()
+				new Resgrid.Providers.MigrationsPg.Migrations.M0416_AddLmsSponsorshipsPg(), new Resgrid.Providers.MigrationsPg.Migrations.M0417_AddMutualAidCountersignaturePg(),
+				// DepartmentLinks.DepartmentShareRoster/LinkedDepartmentShareRoster (shifts SM2): the link repository writes every column.
+				new Resgrid.Providers.MigrationsPg.Migrations.M0456_AddDepartmentLinkRosterSharePg()
 			}
 			: new IMigration[]
 			{
 				new Resgrid.Providers.Migrations.Migrations.M0386_AddMutualAidAgreements(),
 				new Resgrid.Providers.Migrations.Migrations.M0414_AddDepartmentLinkContentShares(), new Resgrid.Providers.Migrations.Migrations.M0415_AddContentSets(),
-				new Resgrid.Providers.Migrations.Migrations.M0416_AddLmsSponsorships(), new Resgrid.Providers.Migrations.Migrations.M0417_AddMutualAidCountersignature()
+				new Resgrid.Providers.Migrations.Migrations.M0416_AddLmsSponsorships(), new Resgrid.Providers.Migrations.Migrations.M0417_AddMutualAidCountersignature(),
+				// DepartmentLinks.DepartmentShareRoster/LinkedDepartmentShareRoster (shifts SM2): the link repository writes every column.
+				new Resgrid.Providers.Migrations.Migrations.M0456_AddDepartmentLinkRosterShare()
 			};
 
 		private void Migrate(Action<IMigrationRunner> run)

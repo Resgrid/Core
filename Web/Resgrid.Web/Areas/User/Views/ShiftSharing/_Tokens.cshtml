@@ -1,0 +1,109 @@
+@using System.Collections.Generic
+@using System.Globalization
+@using System.Linq
+@using Resgrid.Model.ShiftSharing
+@using Resgrid.Web.Areas.User.Models.ShiftSharing
+@model ShiftSharingIndexView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftSharing.ShiftSharing> text
+@*
+    One kind's department tokens (feeds, links or displays): what each shows, who made it, when it expires, its views over the last 30
+    department-local days, and New link / Turn off for active ones. ViewData["ShareKind"], ViewData["ShareTokens"].
+*@
+@{
+    var kind = (RosterShareKinds)ViewData["ShareKind"];
+    var tokens = (ViewData["ShareTokens"] as List<RosterShareToken> ?? new List<RosterShareToken>())
+        .OrderBy(t => t.IsActiveAt(Model.NowUtc) ? 0 : 1).ThenByDescending(t => t.CreatedOnUtc).Take(50).ToList();
+    var culture = CultureInfo.CurrentUICulture;
+    var id = "sharing-tokens-" + ((int)kind).ToString(CultureInfo.InvariantCulture);
+    var counted = kind == RosterShareKinds.RosterLink || kind == RosterShareKinds.StationDisplay;
+    string When(DateTime? utc) => utc.HasValue ? utc.Value.TimeConverter(Model.Department).ToString("g", culture) : text["Never"].Value;
+    string Names(IEnumerable<int> ids, Dictionary<int, string> names) => string.Join(", ", ids.Select(i => names.TryGetValue(i, out var n) ? n : "#" + i.ToString(culture)));
+    string Shows(RosterShareToken token)
+    {
+        var scope = token.Scope;
+        var parts = new List<string>();
+        if (kind == RosterShareKinds.StationDisplay && scope.StationGroupId.HasValue)
+            parts.Add(string.Format(culture, text["ScopeStation"].Value, Names(new[] { scope.StationGroupId.Value }, Model.GroupNames)));
+        else
+            parts.Add(scope.GroupIds.Count == 0 ? text["ScopeAllGroups"].Value : string.Format(culture, text["ScopeGroups"].Value, Names(scope.GroupIds, Model.GroupNames)));
+        if (scope.ShiftIds.Count > 0)
+            parts.Add(string.Format(culture, text["ScopeShifts"].Value, Names(scope.ShiftIds, Model.ShiftNames)));
+        if (kind != RosterShareKinds.StationDisplay)
+            parts.Add(string.Format(culture, text["ScopeDaysAhead"].Value, scope.DaysAhead));
+        if (!scope.IncludeNames)
+            parts.Add(text["ScopeNamesOff"].Value);
+        if (scope.IncludeStatic)
+            parts.Add(text["ScopeStatic"].Value);
+        if (scope.ShowMap && kind == RosterShareKinds.RosterLink)
+            parts.Add(text["ScopeMap"].Value);
+        return string.Join(" · ", parts);
+    }
+}
+@if (tokens.Count == 0)
+{
+    <p class="text-muted" id="@id-none">@text["NoneYet"]</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped rgw-table" id="@id">
+            <thead>
+                <tr>
+                    <th scope="col">@text["ColName"]</th>
+                    <th scope="col">@text["ColShows"]</th>
+                    <th scope="col">@text["ColCreated"]</th>
+                    <th scope="col">@text["ColExpires"]</th>
+                    <th scope="col">@text["ColLastUsed"]</th>
+                    @if (counted)
+                    {
+                        <th scope="col" class="text-right">@text["ColViews"]</th>
+                    }
+                    <th scope="col">@text["ColStatus"]</th>
+                    <th scope="col"><span class="sr-only">@text["ColActions"]</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var token in tokens)
+                {
+                    var active = token.IsActiveAt(Model.NowUtc);
+                    var status = token.RevokedOnUtc.HasValue ? "revoked" : active ? "active" : "expired";
+                    <tr class="sharing-status-@status">
+                        <td>@token.Name</td>
+                        <td>@Shows(token)</td>
+                        <td>
+                            @When(token.CreatedOnUtc)
+                            @if (!string.IsNullOrWhiteSpace(token.CreatedByUserId) && Model.CreatorNames.TryGetValue(token.CreatedByUserId, out var creator))
+                            {
+                                <div class="small text-muted">@creator</div>
+                            }
+                        </td>
+                        <td>@(token.ExpiresOnUtc.HasValue ? When(token.ExpiresOnUtc) : text["NoExpiry"].Value)</td>
+                        <td>@When(token.LastUsedOnUtc)</td>
+                        @if (counted)
+                        {
+                            <td class="text-right">@(Model.Views.TryGetValue(token.RosterShareTokenId, out var views) ? views.ToString(culture) : "0")</td>
+                        }
+                        <td>@text[status == "active" ? "StatusActive" : status == "revoked" ? "StatusRevoked" : "StatusExpired"]</td>
+                        <td class="text-nowrap">
+                            @if (active)
+                            {
+                                <form asp-controller="ShiftSharing" asp-action="Rotate" asp-route-area="User" method="post" class="sharing-inline-form"
+                                      onsubmit="return confirm('@JsEncoder.Encode(text["RotateConfirm"].Value)');">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@token.RosterShareTokenId" />
+                                    <button type="submit" class="btn btn-xs btn-white">@text["Rotate"]</button>
+                                </form>
+                                <form asp-controller="ShiftSharing" asp-action="Revoke" asp-route-area="User" method="post" class="sharing-inline-form"
+                                      onsubmit="return confirm('@JsEncoder.Encode(text["RevokeConfirm"].Value)');">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@token.RosterShareTokenId" />
+                                    <button type="submit" class="btn btn-xs btn-danger">@text["Revoke"]</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

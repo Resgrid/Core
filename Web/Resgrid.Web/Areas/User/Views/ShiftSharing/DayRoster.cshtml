@@ -1,0 +1,64 @@
+@using System.Globalization
+@using Resgrid.Web.Areas.User.Models.ShiftSharing
+@model DayRosterView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftSharing.ShiftSharing> text
+@*
+    The printable day roster (shifts plan VS5): the shifts that start on a department-local day, optionally one group, with who is on, pending
+    and off and the open positions. Print hides the site chrome; the PDF comes from the same markup through the PDF provider.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["DayRosterTitle"];
+    ViewData["SharingTitle"] = text["DayRosterTitle"].Value;
+    ViewData["SharingSection"] = "DayRoster";
+    var culture = CultureInfo.CurrentUICulture;
+    var date = Model.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+}
+
+@await Html.PartialAsync("_Shell")
+<style>
+    .roster-day h3 { margin-top: 16px; }
+    .roster-shift { margin-bottom: 16px; }
+    .roster-state-pending td, .roster-state-off td { color: #6a6c6f; }
+    .roster-open td { color: #a61b1b; }
+    @@media print {
+        nav, .navbar-static-side, .navbar, .page-heading, .rgw-module-navigation, .footer, .sharing-day-form, #sharing-message, #sharing-error { display: none !important; }
+        #page-wrapper { margin: 0 !important; }
+        .ibox-content { border: 0 !important; }
+        .roster-shift { page-break-inside: avoid; }
+    }
+</style>
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox" id="sharing-dayroster">
+        <div class="ibox-content">
+            <form method="get" asp-controller="ShiftSharing" asp-action="DayRoster" asp-route-area="User" class="form-inline sharing-day-form">
+                <div class="form-group">
+                    <label for="dayroster-date">@text["FieldDate"]</label>
+                    <input type="date" class="form-control" id="dayroster-date" name="date" value="@date" />
+                </div>
+                <div class="form-group">
+                    <label for="dayroster-group">@text["FieldGroup"]</label>
+                    <select class="form-control" id="dayroster-group" name="groupId">
+                        <option value="">@text["ScopeAllGroups"]</option>
+                        @foreach (var group in Model.Groups)
+                        {
+                            <option value="@group.DepartmentGroupId" selected="@(Model.GroupId == group.DepartmentGroupId)">@group.Name</option>
+                        }
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-white">@text["Show"]</button>
+                <a class="btn btn-primary" asp-controller="ShiftSharing" asp-action="DayRosterPdf" asp-route-area="User" asp-route-date="@date" asp-route-groupId="@Model.GroupId" id="dayroster-pdf">@text["DownloadPdf"]</a>
+                <button type="button" class="btn btn-white" id="dayroster-print">@text["Print"]</button>
+            </form>
+            <h2 class="m-t-md">@Model.Date.ToString("D", culture)@(string.IsNullOrWhiteSpace(Model.GroupName) ? string.Empty : " · " + Model.GroupName)</h2>
+            <p class="small text-muted">@string.Format(culture, text["PrintedOn"].Value, Model.Roster.GeneratedOnLocal.ToString("g", culture))</p>
+            @await Html.PartialAsync("_RosterBody", Model.Roster)
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('dayroster-print').addEventListener('click', function () { window.print(); });
+    </script>
+}

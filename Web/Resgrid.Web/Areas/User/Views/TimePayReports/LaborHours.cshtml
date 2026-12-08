@@ -1,0 +1,84 @@
+@model Resgrid.Web.Areas.User.Models.TimePay.LaborHoursReportView
+@using Resgrid.Web.Areas.User.Models.TimePay
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.TimePay.TimePayReports> R
+@*
+    Labor hours by member and pay period (Workforce Pro SM7): every timecard in the reader's scope whose pay period overlaps the range, shown
+    whole with its state and stored hour totals, then the total row. Hours only, never money.
+*@
+@{
+    var report = Model.Report;
+    var culture = System.Globalization.CultureInfo.CurrentCulture;
+    string Day(DateTime value) => value.ToString("d", culture);
+    string State(int state) => Resgrid.Services.WorkforceLaborReportDocuments.StateName(state, System.Globalization.CultureInfo.CurrentUICulture);
+}
+
+@await Html.PartialAsync("~/Areas/User/Views/TimePay/_Shell.cshtml")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox">
+        <div class="ibox-content">
+            <div class="m-b-sm">
+                <a asp-action="LaborHoursParams" class="btn btn-default btn-sm"><i class="fa fa-sliders" aria-hidden="true"></i> @R["ChangeParameters"]</a>
+                <a asp-action="LaborHoursCsv" asp-route-from="@TimePayForm.DateInput(report.From)" asp-route-to="@TimePayForm.DateInput(report.To)" asp-route-groupId="@report.GroupId"
+                   class="btn btn-default btn-sm" id="labor-hours-csv"><i class="fa fa-download" aria-hidden="true"></i> @R["DownloadCsv"]</a>
+                <a asp-action="Index" class="btn btn-link btn-sm">@R["BackToReports"]</a>
+            </div>
+            <p class="text-muted small" id="labor-hours-summary">
+                @string.Format(culture, R["TimecardSummary"].Value, report.TimecardCount, report.MemberCount, Day(report.From), Day(report.To))
+                @if (report.GroupId.HasValue)
+                {
+                    var group = report.Groups.FirstOrDefault(g => g.GroupId == report.GroupId.Value);
+                    <span>· @R["Group"]: @(group?.Name ?? "-")</span>
+                }
+            </p>
+            <p class="text-muted small">@R["LaborHoursHelp"] @R["HoursOnly"]</p>
+            @if (report.Rows.Count == 0)
+            {
+                <p class="text-muted" id="labor-hours-empty">@R["NoTimecards"]</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-striped table-condensed" id="labor-hours-report">
+                        <caption class="sr-only">@R["LaborHours"]</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">@R["Member"]</th><th scope="col">@R["Group"]</th><th scope="col">@R["Period"]</th><th scope="col">@R["State"]</th>
+                                <th scope="col" class="text-right">@R["TotalHours"]</th><th scope="col" class="text-right">@R["RegularHours"]</th>
+                                <th scope="col" class="text-right">@R["OvertimeHours"]</th><th scope="col" class="text-right">@R["DoubleTimeHours"]</th>
+                                <th scope="col" class="text-right">@R["LeaveHours"]</th><th scope="col" class="text-right">@R["OtherHours"]</th>
+                                <th scope="col" class="text-right">@R["CompEarnedHours"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var row in report.Rows.Append(report.Totals))
+                            {
+                                var total = ReferenceEquals(row, report.Totals);
+                                <tr class="@(total ? "font-bold" : null)">
+                                    @if (total)
+                                    {
+                                        <td>@R["Total"]</td><td></td><td></td><td></td>
+                                    }
+                                    else
+                                    {
+                                        <td>@row.Name</td>
+                                        <td>@row.GroupName</td>
+                                        <td>@string.Format(culture, R["RangeFormat"].Value, Day(row.PeriodStart), Day(row.PeriodEnd))</td>
+                                        <td>@State(row.State)</td>
+                                    }
+                                    <td class="text-right">@TimePayForm.Hours(row.TotalHours)</td>
+                                    <td class="text-right">@TimePayForm.Hours(row.RegularHours)</td>
+                                    <td class="text-right">@TimePayForm.Hours(row.OvertimeHours)</td>
+                                    <td class="text-right">@TimePayForm.Hours(row.DoubleTimeHours)</td>
+                                    <td class="text-right">@TimePayForm.Hours(row.LeaveHours)</td>
+                                    <td class="text-right">@TimePayForm.Hours(row.OtherHours)</td>
+                                    <td class="text-right">@TimePayForm.Hours(row.CompEarnedHours)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

@@ -934,6 +934,18 @@
     <value>Avslutad i förtid</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Outcome.GrantedByRelief" xml:space="preserve">
+    <value>Beviljad av en avlösningsregel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefBadge" xml:space="preserve">
+    <value>Avlösningsdag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefHelp" xml:space="preserve">
+    <value>En avlösningsregel (Kelly) i en rotation beviljade den här dagen. Ändra eller avbryt den under Skift &gt; Rotationer.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="Outcome.Escalated" xml:space="preserve">
     <value>Eskalerad</value>
     <comment>machine-translated</comment>
@@ -1153,6 +1165,9 @@
   <data name="Refusal.ProtectedDataUnavailable" xml:space="preserve">
     <value>De privata uppgifterna kunde inte skyddas just nu. Försök igen om några minuter.</value>
     <comment>machine-translated</comment>
+  </data>
+  <data name="Refusal.InsufficientBalance" xml:space="preserve">
+    <value>Ledighetssaldot räcker inte för den här ansökan, och den här ledighetsbanken tillåter inte negativt saldo.</value>
   </data>
   <data name="Refusal.ReasonRequired" xml:space="preserve">
     <value>Den här typen kräver en anledning.</value>

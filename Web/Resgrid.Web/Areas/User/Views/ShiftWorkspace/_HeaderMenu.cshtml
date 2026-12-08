@@ -1,0 +1,19 @@
+@model Resgrid.Web.ViewComponents.ShiftWorkspaceHeaderMenu
+@*
+    The Shifts workspace header actions (shifts plan SM2 §5.2; ShiftWorkspaceActionsViewComponent): one text-only menu after the
+    page's own actions, holding only what the caller may start. Nothing renders when there is nothing to start.
+*@
+@if (Model.Actions.Count > 0)
+{
+    <div class="btn-group" role="group">
+        <button type="button" id="shiftWorkspaceActionsButton" class="btn btn-default dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+            @Model.Label <span class="caret"></span>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-right" aria-labelledby="shiftWorkspaceActionsButton">
+            @foreach (var action in Model.Actions)
+            {
+                <li><a id="@action.Id" asp-area="User" asp-controller="@action.Controller" asp-action="@action.Action">@action.Label</a></li>
+            }
+        </ul>
+    </div>
+}

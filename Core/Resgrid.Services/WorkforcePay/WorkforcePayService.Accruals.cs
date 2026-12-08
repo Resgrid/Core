@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using Resgrid.Model;
+using Resgrid.Model.Events;
 using Resgrid.Model.Helpers;
 using Resgrid.Model.WorkforcePay;
 
@@ -123,7 +124,8 @@ namespace Resgrid.Services
 
 				// The audit record commits with the entry: an audit failure rolls the adjustment back instead of reporting a committed
 				// change as failed (and a retry appending a second entry).
-				await AuditAsync(ctx.Actor, ctx.DepartmentId, AuditLogTypes.WorkforceAccrualAdjusted, entry.Id, new { member.UserId, BankId = bank.Id, Kind = kind.ToString(), Hours = hours, EffectiveOn = effectiveOn });
+				await AuditAsync(ctx.Actor, ctx.DepartmentId, kind == AccrualEntryKinds.Payout ? AuditLogTypes.WorkforceAccrualPayoutPosted : AuditLogTypes.WorkforceAccrualAdjusted, entry.Id,
+					new { member.UserId, BankId = bank.Id, Kind = kind.ToString(), Hours = hours, EffectiveOn = effectiveOn });
 				return entry.Id;
 			});
 			return await GetLedgerAsync(actor, member.UserId, found.Id);
@@ -230,7 +232,7 @@ namespace Resgrid.Services
 			}
 			catch (DryRunComplete) { /* counted, rolled back */ }
 			if (!dryRun && result.Imported > 0)
-				await AuditAsync(ctx.Actor, ctx.DepartmentId, AuditLogTypes.WorkforceAccrualAdjusted, "import", new { result.Imported, result.Skipped, Errors = result.Errors.Count });
+				await AuditAsync(ctx.Actor, ctx.DepartmentId, AuditLogTypes.WorkforceOpeningBalancesImported, "import", new { result.Imported, result.Skipped, Errors = result.Errors.Count });
 			return result;
 
 			Task<bool> ImportRowsAsync() => WriteAsync(ctx.DepartmentId, async after =>
@@ -277,8 +279,10 @@ namespace Resgrid.Services
 		/// the bank of the leave code or the time-off type, and per-hour / per-period accruals (when leave banks are on). Keyed by the lock so
 		/// a reopen and re-lock posts again after the reversal.
 		/// </summary>
-		private async Task PostTimecardLedgerAsync(Book book, WorkforceTimecard card, string lockKey, string actorUserId)
+		/// <summary>Posts a locked card's comp time, leave use and accruals. Returns the entries posted per bank (for AccrualPosted).</summary>
+		private async Task<Dictionary<string, int>> PostTimecardLedgerAsync(Book book, WorkforceTimecard card, string lockKey, string actorUserId)
 		{
+			var posted = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
 			var departmentId = book.DepartmentId;
 			var lines = Decode<List<PayLine>>(card.PayLinesJson) ?? new List<PayLine>();
 			var ledger = await LedgerAsync(departmentId, card.UserId);
@@ -297,6 +301,7 @@ namespace Resgrid.Services
 				};
 				await _rows.InsertAsync(entry);
 				ledger.Add(entry);
+				posted[bank.Id] = posted.TryGetValue(bank.Id, out var count) ? count + 1 : 1;
 			}
 
 			// Comp time earned as approved: the bank and multiplier the card was priced with ride on its comp lines, so a rule change between
@@ -338,7 +343,7 @@ namespace Resgrid.Services
 				}
 			}
 
-			if (!book.Accruals) return;
+			if (!book.Accruals) return posted;
 			var worked = lines.Where(l => l.Counted).Sum(l => l.Hours);
 			var pay = book.PayOf(card.UserId);
 			var roles = book.RolesOf(card.UserId);
@@ -348,6 +353,23 @@ namespace Resgrid.Services
 					var earned = AccrualCalculator.ForTimecard(rule, worked);
 					if (earned > 0) await Post(bank, AccrualEntryKinds.Accrual, AccrualCalculator.Capped(bank, BalanceOf(bank.Id), earned), $"acc:{card.Id}:{lockKey}:{rule.Id}");
 				}
+			return posted;
+		}
+
+		/// <summary>
+		/// AccrualPosted (trigger 357, §12.2 F10): one workflow event per bank that received entries, after the transaction commits. Ids and a
+		/// count only: the hours and the balance stay out of the payload. Unlicensed departments raise nothing (<see cref="Publish"/>).
+		/// </summary>
+		private void PublishAccrualPosted(WorkforceProAccess access, int departmentId, string userId, string timecardId, string actorUserId,
+			IReadOnlyDictionary<string, int> posted, List<Func<Task>> after)
+		{
+			if (posted == null || posted.Count == 0 || after == null) return;
+			foreach (var (bankId, count) in posted.Where(p => p.Value > 0).OrderBy(p => p.Key, StringComparer.OrdinalIgnoreCase).Select(p => (p.Key, p.Value)).ToList())
+				after.Add(async () => Publish(access, new TimecardWorkflowEvent
+				{
+					DepartmentId = departmentId, Change = TimecardWorkflowChanges.AccrualPosted, TimecardId = timecardId, UserId = userId, ActorUserId = actorUserId,
+					AccrualBankId = bankId, PostedEntries = count, GroupId = await GroupIdOfAsync(departmentId, userId), OccurredOn = Now
+				}));
 		}
 
 		/// <summary>Reverses what a card posted to the ledger (reopen): one reversal per posted entry not already reversed.</summary>
@@ -382,6 +404,8 @@ namespace Resgrid.Services
 			status.LastPunchLocal = last?.PunchedOn.TimeConverter(ctx.Department);
 			status.ClockedIn = last?.Kind == (int)TimePunchKinds.In;
 			status.Today = punches.Where(p => p.PunchedOn.TimeConverter(ctx.Department).Date == today).ToList();
+			status.GeofenceMode = (await ClockRuleSetAsync(ctx, subject))?.GeofenceMode ?? (int)TimeClockGeofenceModes.Off;
+			status.LastPunchOutsideGeofence = last?.GeofenceResult == (int)PunchGeofenceResults.Outside;
 			return status;
 		}
 
@@ -407,7 +431,16 @@ namespace Resgrid.Services
 			var punchedOn = input.PunchedOnLocal?.DepartmentLocalToUtc(ctx.Department) ?? Now;
 			if (punchedOn > Now.AddMinutes(5)) throw Fail(400, "PunchInFuture");
 			var source = correction ? (int)TimePunchSources.Supervisor
-				: Enum.IsDefined(typeof(TimePunchSources), input.Source) && input.Source != (int)TimePunchSources.Supervisor ? input.Source : (int)TimePunchSources.Web;
+				: Enum.IsDefined(typeof(TimePunchSources), input.Source) && input.Source != (int)TimePunchSources.Supervisor && input.Source != (int)TimePunchSources.Kiosk
+					? input.Source : (int)TimePunchSources.Web;
+			// The member's own punch: a kiosk code places it at that station; otherwise the rule set's location check decides (Require refuses a
+			// punch outside every station or without a position). A supervisor's correction is neither.
+			(PunchGeofenceResults? Result, decimal? Distance, string KioskId)? place = null;
+			if (!correction)
+			{
+				place = await PlaceOfPunchAsync(ctx, subject, input);
+				if (place.Value.KioskId != null) source = (int)TimePunchSources.Kiosk;
+			}
 			var punchId = await WriteAsync(ctx.DepartmentId, async after =>
 			{
 				var all = await _rows.ListAsync<WorkforceTimePunch>(ctx.DepartmentId, new { UserId = subject }, 0, 500, true);
@@ -430,6 +463,7 @@ namespace Resgrid.Services
 					Id = NewId(), DepartmentId = ctx.DepartmentId, CreatedOn = Now, CreatedBy = ctx.UserId, UserId = subject,
 					Kind = input.Void ? target.Kind : input.Kind, PunchedOn = input.Void ? target.PunchedOn : punchedOn, Source = source,
 					Latitude = input.Latitude, Longitude = input.Longitude, AccuracyMeters = input.AccuracyMeters, ReplacesPunchId = target?.Id, IsVoid = input.Void,
+					GeofenceResult = place?.Result is PunchGeofenceResults result ? (int)result : null, DistanceMeters = place?.Distance, KioskId = place?.KioskId,
 					Content = reason == null ? null : Encode(new NoteContent { Note = reason })
 				};
 				await SealAsync(ctx.Actor, row);

@@ -118,6 +118,7 @@ namespace Resgrid.Console
 					services.AddKeyedTransient<ICommandService, FeatureFlagsCommand>("FeatureFlagsCommand");
 					services.AddKeyedTransient<ICommandService, AuthenticatorSeedsCommand>("AuthenticatorSeedsCommand");
 					services.AddKeyedTransient<ICommandService, RoutingUsageCommand>("RoutingUsageCommand");
+					services.AddKeyedTransient<ICommandService, BackfillShiftDayInstantsCommand>("BackfillShiftDayInstantsCommand");
 					services.AddKeyedTransient<ICommandService, HelpCommand>("HelpCommand");
 
 					services.AddHostedService<ApplicationHostedService>();

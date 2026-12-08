@@ -80,15 +80,19 @@ namespace Resgrid.Services
 		/// <summary>The durable delivery of the log's Opened event (written with its claim, dispatched after commit, retried by worker command 40).</summary>
 		private readonly IDomainEventOutboxService _outbox;
 		private readonly TimeProvider _clock;
+		/// <summary>SM3 crews for Crew anchors (§11.10, D37: crew anchors replace both kinds once SM3 lands). Lazy and optional: absent, a Crew
+		/// anchor has no windows and cannot be saved.</summary>
+		private readonly Lazy<IShiftRotationService> _rotations;
 
 		public ShiftLogService(IWorkforceRowRepository rows, IShiftLogRepository store, IWorkforceProAccessService workforcePro, IFeatureToggleService flags, IDepartmentsService departments,
 			IDepartmentGroupsService groups, IShiftsService shifts, IRecordsService records, IRecordDefinitionsService definitions, IShiftLogDigestService digests,
 			ISignatureService signatures, IUnitOfWork uow, IAuditLogsRepository audit, IEventAggregator events, IRmsOperationalRecordsRepository recordRows, IDomainEventOutboxService outbox,
-			TimeProvider clock = null)
+			TimeProvider clock = null, Lazy<IShiftRotationService> rotations = null)
 		{
 			_rows = rows; _store = store; _workforcePro = workforcePro; _flags = flags; _departments = departments; _groups = groups; _shifts = shifts; _records = records;
 			_definitions = definitions; _digests = digests; _signatures = signatures; _uow = uow; _audit = audit; _events = events; _recordRows = recordRows; _outbox = outbox;
 			_clock = clock ?? TimeProvider.System;
+			_rotations = rotations;
 		}
 
 		private DateTime Now => _clock.GetUtcNow().UtcDateTime;
@@ -516,7 +520,8 @@ namespace Resgrid.Services
 			return new ShiftLogAnchorView
 			{
 				Id = anchor.Id, Kind = anchor.Kind, ShiftId = anchor.ShiftId, ShiftName = shiftName, GroupId = anchor.GroupId, GroupName = groupName,
-				DailyStartMinute = anchor.DailyStartMinute, TimeZoneId = anchor.TimeZoneId, IsActive = anchor.IsActive, OpensFromUtc = anchor.OpensFromUtc, Revision = anchor.Revision
+				DailyStartMinute = anchor.DailyStartMinute, Crew = anchor.Crew, TimeZoneId = anchor.TimeZoneId, IsActive = anchor.IsActive, OpensFromUtc = anchor.OpensFromUtc,
+				Revision = anchor.Revision
 			};
 		}
 

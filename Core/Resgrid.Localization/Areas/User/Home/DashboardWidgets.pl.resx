@@ -699,6 +699,54 @@
   <data name="W.shifts.coverage.StaticShift" xml:space="preserve">
     <value>Zmiana statyczna</value>
   </data>
+  <data name="W.shifts.seats.Title" xml:space="preserve">
+    <value>Wolne miejsca</value>
+  </data>
+  <data name="W.shifts.seats.Description" xml:space="preserve">
+    <value>Wymagane stanowiska i minimalne obsady wciąż nieobsadzone na zmianach w najbliższych dniach, według prognozy obsady.</value>
+  </data>
+  <data name="W.shifts.seats.Setting.days" xml:space="preserve">
+    <value>Liczba dni naprzód</value>
+  </data>
+  <data name="W.shifts.seats.Setting.maxItems" xml:space="preserve">
+    <value>Maksymalna liczba wyświetlanych elementów</value>
+  </data>
+  <data name="W.shifts.seats.Empty" xml:space="preserve">
+    <value>Brak wolnych miejsc w tym okresie.</value>
+  </data>
+  <data name="W.shifts.seats.NotScheduler" xml:space="preserve">
+    <value>Wolne miejsca są dostępne dla przełożonych zmian.</value>
+  </data>
+  <data name="W.shifts.seats.Disabled" xml:space="preserve">
+    <value>Ostrzeżenia o obsadzie miejsc są wyłączone dla tego oddziału.</value>
+  </data>
+  <data name="W.shifts.seats.OpenSeats" xml:space="preserve">
+    <value>Wolne miejsca</value>
+  </data>
+  <data name="W.shifts.seats.ShiftsAffected" xml:space="preserve">
+    <value>Zmiany, których to dotyczy: {0}</value>
+  </data>
+  <data name="W.shifts.seats.Short" xml:space="preserve">
+    <value>Brakuje: {0}</value>
+  </data>
+  <data name="W.shifts.seats.Position" xml:space="preserve">
+    <value>Stanowisko</value>
+  </data>
+  <data name="W.shifts.seats.Complement" xml:space="preserve">
+    <value>Minimalna obsada</value>
+  </data>
+  <data name="W.shifts.seats.Today" xml:space="preserve">
+    <value>Dziś</value>
+  </data>
+  <data name="W.shifts.seats.Tomorrow" xml:space="preserve">
+    <value>Jutro</value>
+  </data>
+  <data name="W.shifts.seats.ViewAll" xml:space="preserve">
+    <value>Pokaż wszystkie ostrzeżenia o obsadzie</value>
+  </data>
+  <data name="W.shifts.seats.ViewAllMore" xml:space="preserve">
+    <value>Pokaż wszystkie (jeszcze {0})</value>
+  </data>
   <data name="W.trainings.mine.Title" xml:space="preserve">
     <value>Moje szkolenia</value>
   </data>

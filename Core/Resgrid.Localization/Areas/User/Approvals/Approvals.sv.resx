@@ -782,4 +782,7 @@
     <value>Ledighetsansökningar</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="KindTimecardApproval" xml:space="preserve">
+    <value>Tidkort</value>
+  </data>
 </root>

@@ -49,6 +49,8 @@ namespace Resgrid.Web.Services.Models.v4.ShiftLogs
 		public int? ShiftId { get; set; }
 		public int GroupId { get; set; }
 		public int? DailyStartMinute { get; set; }
+		/// <summary>A Crew anchor's (Kind 3) SM3 crew label (GetCrews lists them).</summary>
+		public string Crew { get; set; }
 		public bool IsActive { get; set; } = true;
 		public int Revision { get; set; }
 	}

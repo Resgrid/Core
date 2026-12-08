@@ -1,0 +1,45 @@
+@using System.Globalization
+@using Resgrid.Model.ShiftSharing
+@using Resgrid.Web.Areas.User.Models.ShiftSharing
+@model ShiftSharingIssuedView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftSharing.ShiftSharing> text
+@*
+    The only time a new or replaced token's URL is shown: the answer to the POST that made it (no-store; never stored, never in TempData).
+    Calendar feeds also get the webcal: form a calendar app subscribes to.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["IssuedTitle"];
+    ViewData["SharingTitle"] = text["IssuedTitle"].Value;
+    ViewData["SharingSection"] = "Index";
+    var culture = CultureInfo.CurrentUICulture;
+    var calendar = Model.Kind == RosterShareKinds.MemberCalendar || Model.Kind == RosterShareKinds.DepartmentCalendar;
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox" id="sharing-issued">
+        <div class="ibox-title"><h5>@(string.IsNullOrWhiteSpace(Model.Name) ? text[Model.Kind == RosterShareKinds.MemberCalendar ? "MyFeedTitle" : "IssuedTitle"].Value : Model.Name)</h5></div>
+        <div class="ibox-content">
+            <div class="alert alert-warning" role="status">@text["IssuedHelp"]</div>
+            <div class="form-group">
+                <label for="sharing-issued-url">@text[calendar ? "IssuedFeedUrl" : "IssuedPageUrl"]</label>
+                <input type="text" class="form-control sharing-url" id="sharing-issued-url" value="@Model.Url" readonly />
+            </div>
+            @if (!string.IsNullOrWhiteSpace(Model.WebcalUrl))
+            {
+                <p><a class="btn btn-primary" href="@Model.WebcalUrl" id="sharing-issued-webcal" rel="noreferrer">@text["IssuedSubscribe"]</a></p>
+                <p class="small text-muted">@text["IssuedSubscribeHelp"]</p>
+            }
+            else
+            {
+                <p><a class="btn btn-primary" href="@Model.Url" target="_blank" rel="noopener noreferrer" id="sharing-issued-open">@text["IssuedOpen"]</a></p>
+            }
+            @if (Model.ExpiresOnUtc.HasValue)
+            {
+                <p class="text-muted">@string.Format(culture, text["IssuedExpires"].Value, Model.ExpiresOnUtc.Value.ToString("d", culture))</p>
+            }
+            <a class="btn btn-white" asp-controller="ShiftSharing" asp-action="Index" asp-route-area="User" id="sharing-issued-done">@text["IssuedDone"]</a>
+        </div>
+    </div>
+</div>

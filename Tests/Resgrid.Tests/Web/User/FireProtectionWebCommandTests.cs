@@ -65,7 +65,7 @@ namespace Resgrid.Tests.Web.User
 		}
 
 		private WebController Web() =>
-			new WebController(_fire.Object, null, null, null, null, null, null, Mock.Of<IProtectedGrantContext>(), _strings.Object, null, null, _orders.Object)
+			new WebController(_fire.Object, null, null, null, null, null, null, Mock.Of<IProtectedGrantContext>(), _strings.Object, null, null, Mock.Of<IShiftRotationService>(), _orders.Object)
 			{
 				ControllerContext = new ControllerContext { HttpContext = _http }
 			};
@@ -193,7 +193,7 @@ namespace Resgrid.Tests.Web.User
 			// A failure loading board data (an unrelated watch lookup) must not stop a label being created.
 			_fire.Setup(f => f.BoardAsync(It.IsAny<FireProtectionActor>())).ThrowsAsync(new InvalidOperationException("board read failed"));
 			var labels = new Mock<IReadinessLabelService>();
-			var web = new WebController(_fire.Object, labels.Object, null, null, null, null, null, Mock.Of<IProtectedGrantContext>(), _strings.Object, null, null, _orders.Object)
+			var web = new WebController(_fire.Object, labels.Object, null, null, null, null, null, Mock.Of<IProtectedGrantContext>(), _strings.Object, null, null, Mock.Of<IShiftRotationService>(), _orders.Object)
 			{
 				ControllerContext = new ControllerContext { HttpContext = _http }
 			};

@@ -1,0 +1,73 @@
+@model Resgrid.Web.Areas.User.Models.Shifts.EditShiftView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Shifts.Shifts> localizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Shifts.ShiftStaffingAutomation> automation
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.DispatcherDesk.DispatcherDesk> desk
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftWorkspace.ShiftWorkspace> text
+@*
+	Shifts SM2 direct replace: a shift's dispatchers on duty and staffing automation choice, the settings the workspace editor does
+	not hold (ShiftsController.ShiftOptions; the same saves as EditShiftDetails). On the workspace shell, Shifts tab.
+*@
+@{
+	ViewBag.Title = "Resgrid | " + text["Ws.Options.Title"];
+	Layout = "~/Areas/User/Views/Shared/_UserLayout.cshtml";
+	ViewData["WorkspaceTitle"] = $"{Model.Shift.Name} · {text["Ws.Options.Title"].Value}";
+	ViewData["WorkspaceSubtitle"] = text["Ws.Options.Subtitle"].Value;
+	ViewData["WorkspaceTab"] = Resgrid.Web.ViewComponents.ShiftWorkspaceTabKeys.Shifts;
+	Func<dynamic, Microsoft.AspNetCore.Html.IHtmlContent> headerActions = @<text>
+		<a id="shiftOptionsEditor" class="btn btn-default" asp-controller="ShiftWorkspace" asp-action="Editor" asp-route-area="User" asp-route-shiftId="@Model.Shift.ShiftId">@text["Ws.Options.BackToEditor"]</a>
+	</text>;
+	ViewData["HeaderActions"] = headerActions;
+	var saved = ViewData["ShiftOptionsSaved"] as bool? == true;
+}
+
+@await Html.PartialAsync("~/Areas/User/Views/ShiftWorkspace/_Shell.cshtml")
+
+<div class="wrapper wrapper-content rgw-page" id="shift-options">
+	<partial name="_ShiftsMessage" />
+	@if (saved)
+	{
+		<div class="alert alert-success alert-dismissable" role="status">
+			<button type="button" class="close" data-dismiss="alert" aria-hidden="true">&times;</button>
+			@text["Ws.Options.Saved"]
+		</div>
+	}
+	<div class="ibox float-e-margins">
+		<div class="ibox-content">
+			<form class="form-horizontal" role="form" method="post" asp-controller="Shifts" asp-action="ShiftOptions" asp-route-area="User">
+				<div asp-validation-summary="All" class="text-danger"></div>
+				<input type="hidden" asp-for="Shift.ShiftId" />
+				@if (Model.ShowStaffingAutomation)
+				{
+					<div class="form-group">
+						<div class="col-sm-offset-2 col-sm-10">
+							<input type="hidden" asp-for="ShowStaffingAutomation" />
+							<div class="checkbox">
+								<label><input type="checkbox" asp-for="StaffingAutomationCovered" /> @automation["ShiftCheckboxLabel"]</label>
+							</div>
+							<span class="help-block m-b-none">@automation["ShiftCheckboxHelp"] <a asp-controller="ShiftStaffingAutomation" asp-action="Index" asp-route-area="User">@automation["PageTitle"]</a></span>
+						</div>
+					</div>
+					<div class="hr-line-dashed"></div>
+				}
+				<div class="form-group">
+					<div class="col-sm-offset-2 col-sm-10">
+						<h3>@desk["DispatchersOnDutyHeader"]</h3>
+					</div>
+				</div>
+				<partial name="_ShiftDispatchSection" for="Dispatch" />
+
+				<div class="form-group">
+					<div class="col-sm-4 col-sm-offset-2">
+						<a class="btn btn-white" asp-controller="ShiftWorkspace" asp-action="Editor" asp-route-area="User" asp-route-shiftId="@Model.Shift.ShiftId">@localizer["CancelButton"]</a>
+						<button class="btn btn-primary" type="submit">@text["Ws.Options.Save"]</button>
+					</div>
+				</div>
+			</form>
+		</div>
+	</div>
+</div>
+
+@section Scripts
+{
+	<script src="~/js/app/internal/dispatcherdesk/resgrid.dispatcherdesk.breakplan.js" asp-append-version="true"></script>
+}

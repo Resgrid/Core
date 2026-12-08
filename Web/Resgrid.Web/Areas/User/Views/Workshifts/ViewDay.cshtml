@@ -12,32 +12,20 @@
 
 }
 
-<div class="row wrapper border-bottom white-bg page-heading">
-    <div class="col-sm-4">
-        <h2>@localizer["ViewStaticShiftDayHeader"]</h2>
-        <ol class="breadcrumb">
-            <li>
-                <a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a>
-            </li>
-            <li>
-                <a asp-controller="Shifts" asp-action="Index" asp-route-area="User">@commonLocalizer["ShiftsModule"]</a>
-            </li>
-            <li class="active">
-                <strong>@localizer["ViewStaticShiftDayHeader"]</strong>
-            </li>
-        </ol>
-    </div>
-    <div class="col-sm-8">
-        <div class="btn-group top-page-buttons" style="float:right;padding-right:15px;">
-
-            @if (ClaimsAuthorizationHelper.IsUserDepartmentAdmin())
-            {
-                <a id="editStaticShift" title="@localizer["EditStaticShiftHeader"]" class="btn btn-info" asp-controller="Workshifts" asp-action="Edit" asp-route-area="User" asp-route-shiftId="@Model.Shift.WorkshiftId">@localizer["EditStaticShiftHeader"]</a>
-                <a id="deleteStaticShift" title="@localizer["DeleteStaticShiftHeader"]" class="btn btn-danger" asp-controller="Workshifts" asp-action="DeleteShift" asp-route-area="User" asp-route-shiftId="@Model.Shift.WorkshiftId">@localizer["DeleteStaticShiftHeader"]</a>
-            }
-        </div>
-    </div>
-</div>
+@{
+	// The Shifts workspace shell (SM2 §5.2): heading, breadcrumb Home > Shifts > page, header actions and the workspace strip.
+	ViewData["WorkspaceTitle"] = localizer["ViewStaticShiftDayHeader"].Value;
+	ViewData["WorkspaceTab"] = Resgrid.Web.ViewComponents.ShiftWorkspaceTabKeys.Crews;
+	Func<dynamic, Microsoft.AspNetCore.Html.IHtmlContent> headerActions = @<text>
+		@if (ClaimsAuthorizationHelper.IsUserDepartmentAdmin())
+		{
+			<a id="editStaticShift" class="btn btn-default" asp-controller="Workshifts" asp-action="Edit" asp-route-area="User" asp-route-shiftId="@Model.Shift.WorkshiftId">@localizer["EditStaticShiftHeader"]</a>
+			<a id="deleteStaticShift" class="btn btn-default" asp-controller="Workshifts" asp-action="DeleteShift" asp-route-area="User" asp-route-shiftId="@Model.Shift.WorkshiftId">@localizer["DeleteStaticShiftHeader"]</a>
+		}
+	</text>;
+	ViewData["HeaderActions"] = headerActions;
+}
+@await Html.PartialAsync("~/Areas/User/Views/ShiftWorkspace/_Shell.cshtml")
 
 <div class="wrapper wrapper-content">
     <div class="row animated fadeInRight">

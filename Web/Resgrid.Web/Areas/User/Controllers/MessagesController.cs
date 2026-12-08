@@ -18,6 +18,7 @@ using Microsoft.Extensions.Localization;
 using System.Threading;
 using Resgrid.Framework;
 using Resgrid.Model.Messages;
+using Resgrid.Model.Rotations;
 
 namespace Resgrid.Web.Areas.User.Controllers
 {
@@ -41,6 +42,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		private readonly ICertificationService _certificationService;
 		private readonly IStringLocalizer<Resgrid.Localization.Areas.User.Messages.Messages> _messagesLocalizer;
 		private readonly IEventRosterAudienceService _rosterAudience;
+		private readonly IShiftRotationService _rotations;
 
 		public MessagesController(IMessageService messageService, IDepartmentsService departmentsService, IUsersService usersService,
 			ICommunicationService communicationService, Model.Services.IAuthorizationService authorizationService, IDepartmentGroupsService departmentGroupsService,
@@ -51,9 +53,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 			ICredentialStatusAudienceService credentialAudience,
 			ICertificationService certificationService,
 			IStringLocalizer<Resgrid.Localization.Areas.User.Messages.Messages> messagesLocalizer,
-			IEventRosterAudienceService rosterAudience)
+			IEventRosterAudienceService rosterAudience,
+			IShiftRotationService rotations)
 		{
 			_rosterAudience = rosterAudience;
+			_rotations = rotations;
 			_messagesLocalizer = messagesLocalizer;
 			_credentialAudience = credentialAudience;
 			_certificationService = certificationService;
@@ -185,6 +189,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (collection.ContainsKey("exludedShifts"))
 				shifts.AddRange(collection["exludedShifts"].ToString().Split(char.Parse(",")));
 
+			// Shifts SM3 crew audience: crew labels and "*" (the on-duty crew). Resolved at send time below; a crew label never holds a comma.
+			var crews = collection.ContainsKey("crews") && !model.SendToAll
+				? collection["crews"].ToString().Split(',').Select(c => c.Trim()).Where(c => c.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).ToList()
+				: new List<string>();
+
 			// Training T3 (LMS): "members whose certification X is expired / expiring within N days / missing". Resolved only while the
 			// LMS gate is open (one read); always active members only.
 			var credentialRecipients = new List<string>();
@@ -212,7 +221,18 @@ namespace Resgrid.Web.Areas.User.Controllers
 				credentialRecipients.AddRange(rosterRecipients);
 			}
 
-			if (!model.SendToAll && (roles.Count + groups.Count + users.Count + credentialRecipients.Count) == 0 && !credentialAudienceAsked && !rosterAudienceAsked)
+			// Shifts SM3: a crew label is the crew's members and "*" whoever is on duty now, at send time (current members, never the sender).
+			// Crews join the recipients in every mode, as the audiences above do: Send to matching only matches groups and roles, not crews.
+			if (crews.Count > 0)
+			{
+				var crewRecipients = await CrewAudience.ResolveRecipientsAsync(_rotations, await _departmentsService.GetAllMembersForDepartmentAsync(DepartmentId),
+					DepartmentId, crews, DateTime.UtcNow, UserId);
+				if (crewRecipients.Count == 0 && (roles.Count + groups.Count + users.Count + credentialRecipients.Count) == 0)
+					ModelState.AddModelError("", _messagesLocalizer["CrewAudienceNoMatch"].Value);
+				credentialRecipients.AddRange(crewRecipients);
+			}
+
+			if (!model.SendToAll && (roles.Count + groups.Count + users.Count + credentialRecipients.Count + crews.Count) == 0 && !credentialAudienceAsked && !rosterAudienceAsked)
 				ModelState.AddModelError("", "You must specify at least one Recipient.");
 
 			if (model.SendToMatchOnly && (roles.Count + groups.Count) == 0)
@@ -224,10 +244,12 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 				if (shifts.Any())
 				{
+					// SM2 VS9: the standing roster is effective-dated; who is on the shift today (department-local).
+					var shiftDepartment = await _departmentsService.GetDepartmentByIdAsync(DepartmentId, false);
 					foreach (var shiftId in shifts)
 					{
 						var shift = await _shiftsService.GetShiftByIdAsync(int.Parse(shiftId));
-						excludedUsers.AddRange(shift.Personnel.Select(x => x.UserId));
+						excludedUsers.AddRange(Resgrid.Model.Roster.StandingRoster.Current(shift?.Personnel, shiftDepartment).Select(x => x.UserId));
 					}
 				}
 				
@@ -613,6 +635,18 @@ namespace Resgrid.Web.Areas.User.Controllers
 			model.RosterAudienceAvailable = model.CredentialAudienceAvailable;
 			if (model.RosterAudienceAvailable)
 				model.RosterSessions = await _rosterAudience.GetSessionsAsync(DepartmentId, DateTime.UtcNow) ?? new List<EventRosterAudienceSession>();
+
+			// Shifts SM3: crew labels for the crew picker (none while Shifts.Rotations is off). The picker is optional, so a failed rotation read
+			// offers no crews rather than failing the compose page.
+			try
+			{
+				model.Crews = CrewAudience.Labels(await _rotations.GetCrewsAsync(DepartmentId, DateTime.UtcNow));
+			}
+			catch (Exception ex) when (ex is not OperationCanceledException)
+			{
+				Logging.LogException(ex, "Message compose: the crews could not be read; no crew picker is offered.");
+				model.Crews = new List<string>();
+			}
 
 			//model.Users = _departmentsService.GetAllUsersForDepartment(model.Department.DepartmentId);
 

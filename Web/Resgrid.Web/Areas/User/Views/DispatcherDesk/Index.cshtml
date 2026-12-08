@@ -24,30 +24,24 @@
 	<link rel="stylesheet" href="~/css/dispatcher-desk.css" asp-append-version="true" />
 }
 
-<div class="row wrapper border-bottom white-bg page-heading">
-	<div class="col-sm-6">
-		<h2>@desk["DeskBoardTitle"]</h2>
-		<ol class="breadcrumb">
-			<li><a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a></li>
-			<li><a asp-controller="Shifts" asp-action="Index" asp-route-area="User">@shiftsLocalizer["ShiftsHeader"]</a></li>
-			<li class="active"><strong>@desk["DeskBoardTitle"]</strong></li>
-		</ol>
-	</div>
-	<div class="col-sm-6">
-		<div class="btn-group top-page-buttons" style="float:right;padding-right:15px;">
-			<a class="btn btn-primary top-button" asp-controller="DispatcherDesk" asp-action="Breaks" asp-route-area="User">@desk["BreaksTitle"]</a>
-			<a class="btn btn-success top-button" asp-controller="Shifts" asp-action="OnDuty" asp-route-area="User">@shiftsLocalizer["OnDutyButton"]</a>
-			@if (Model.CanSupervise || Model.IsAdmin)
-			{
-				<a class="btn btn-info top-button" asp-controller="DispatcherDesk" asp-action="Activity" asp-route-area="User">@desk["ActivityTitle"]</a>
-			}
-			@if (Model.IsAdmin)
-			{
-				<a class="btn btn-white top-button" asp-controller="DispatcherDesk" asp-action="Settings" asp-route-area="User">@desk["SettingsTitle"]</a>
-			}
-		</div>
-	</div>
-</div>
+@{
+	// The Shifts workspace shell (SM2 §5.2): heading, breadcrumb Home > Shifts > page, header actions and the workspace strip.
+	ViewData["WorkspaceTitle"] = desk["DeskBoardTitle"].Value;
+	ViewData["WorkspaceTab"] = Resgrid.Web.ViewComponents.ShiftWorkspaceTabKeys.DispatcherDesk;
+	Func<dynamic, Microsoft.AspNetCore.Html.IHtmlContent> headerActions = @<text>
+		<a class="btn btn-primary" asp-controller="DispatcherDesk" asp-action="Breaks" asp-route-area="User">@desk["BreaksTitle"]</a>
+		@if (Model.CanSupervise || Model.IsAdmin)
+		{
+			<a class="btn btn-default" asp-controller="DispatcherDesk" asp-action="Activity" asp-route-area="User">@desk["ActivityTitle"]</a>
+		}
+		@if (Model.IsAdmin)
+		{
+			<a class="btn btn-default" asp-controller="DispatcherDesk" asp-action="Settings" asp-route-area="User">@desk["SettingsTitle"]</a>
+		}
+	</text>;
+	ViewData["HeaderActions"] = headerActions;
+}
+@await Html.PartialAsync("~/Areas/User/Views/ShiftWorkspace/_Shell.cshtml")
 
 <div class="wrapper wrapper-content" id="dispatcherDeskBoard">
 	@if (!Model.DeskEnabled)

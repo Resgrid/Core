@@ -97,6 +97,7 @@ namespace Resgrid.Services
 					string.Join(", ", (result.FullDates ?? new List<DateTime>()).Select(d => d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture))) + ".",
 				TimeOffRefusals.DocumentRequired => "Time off cannot be approved: a required document is missing.",
 				TimeOffRefusals.NotAMember => "Time off cannot be approved: the member is no longer a current member.",
+				TimeOffRefusals.InsufficientBalance => "Time off cannot be approved: the leave bank does not allow a negative balance and the request is more than what is left.",
 				_ => "Time off cannot be approved (" + result.Refusal + ")."
 			});
 		}

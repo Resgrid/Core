@@ -59,5 +59,8 @@ namespace Resgrid.Model.Providers
 
 		/// <summary>An intake SMS conversation changed (department id, call id, payload { conversationId, state, handler }; no text).</summary>
 		void RegisterForIntakeConversationEvents(Func<int, string, string, Task> intakeConversationEvent);
+
+		/// <summary>A shift roster changed (department id, shift day id or empty for a shift-wide change, payload { shiftId, shiftDayId, day, change }; no names).</summary>
+		void RegisterForShiftRosterEvents(Func<int, string, string, Task> shiftRosterEvent);
 	}
 }

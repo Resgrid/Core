@@ -266,8 +266,20 @@ namespace Resgrid.Model.DepartmentTasks
 		public int DueAfterMinutes { get; set; } = 60;
 		public string WorkshiftId { get; set; }
 		public int? ShiftId { get; set; }
+		/// <summary>PerShift on an SM3 crew's tours (a crew label); exclusive with <see cref="WorkshiftId"/> and <see cref="ShiftId"/>.</summary>
+		public string Crew { get; set; }
 		public bool IsActive { get; set; } = true;
 		public int Revision { get; set; }
+	}
+
+	/// <summary>An SM3 crew a task can be for (the Crew audience) or a per-crew recurrence can follow, as the rotations show it now.</summary>
+	public sealed class DepartmentTaskCrewChoice
+	{
+		public string Crew { get; set; }
+		/// <summary>The shifts the crew label is bound to.</summary>
+		public List<string> ShiftNames { get; set; } = new List<string>();
+		public bool OnDutyNow { get; set; }
+		public DateTime? NextWorkDay { get; set; }
 	}
 
 	/// <summary>A recurrence as the Recurring tab shows it: the row (Content blanked), its revealed description, labels, the next starts and its
@@ -506,5 +518,44 @@ namespace Resgrid.Model.DepartmentTasks
 		public int State { get; set; }
 		public int Priority { get; set; }
 		public bool Overdue { get; set; }
+	}
+
+	/// <summary>One task in a member's GDPR export ("workforce_tasks.json").</summary>
+	public sealed class DepartmentTaskExportRow
+	{
+		public string TaskId { get; set; }
+		public string DisplayNumber { get; set; }
+		public string Title { get; set; }
+		public string CategoryName { get; set; }
+		public string Priority { get; set; }
+		public string State { get; set; }
+		public string AudienceKind { get; set; }
+		public string AudienceId { get; set; }
+		/// <summary>How the member is on the task: Creator, Owner, Completer, Verifier, Participant (a timeline row names them).</summary>
+		public List<string> Relations { get; set; } = new List<string>();
+		public DateTime CreatedOn { get; set; }
+		public DateTime? DueOn { get; set; }
+		public DateTime? CompletedOn { get; set; }
+		public DateTime? VerifiedOn { get; set; }
+		public DateTime? CancelledOn { get; set; }
+		public string SourceKind { get; set; }
+		public string SourceLabel { get; set; }
+		/// <summary>The description (display path; the redaction placeholder when withheld).</summary>
+		public string Description { get; set; }
+		/// <summary>The completion note when the member completed the task (display path).</summary>
+		public string CompletionNote { get; set; }
+		public bool Redacted { get; set; }
+		public List<DepartmentTaskExportEvent> Timeline { get; set; } = new List<DepartmentTaskExportEvent>();
+	}
+
+	/// <summary>A timeline row in a member's export: the member wrote it or it names them; the note only when they wrote it.</summary>
+	public sealed class DepartmentTaskExportEvent
+	{
+		public string Kind { get; set; }
+		public DateTime OccurredOn { get; set; }
+		public string ActorUserId { get; set; }
+		public string SubjectUserId { get; set; }
+		public string Note { get; set; }
+		public bool NoteRedacted { get; set; }
 	}
 }

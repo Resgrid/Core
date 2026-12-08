@@ -14,7 +14,7 @@ namespace Resgrid.Web.ViewComponents
 {
 	/// <summary>
 	/// The tasks linked to a source page (Workforce Pro SM10b, §11.4 "Sources"): an inspection violation (source kind 3, the violation id) or a
-	/// call (source kind 4, the call id), listed through the source index, with "Create task" while the add-on is licensed; or a checklist
+	/// call (source kind 4, the call id), a Readiness Pro fire watch (6) or impairment (7) (their ids; 2026-12-07), listed through the source index, with "Create task" while the add-on is licensed; or a checklist
 	/// completion's failed items (source kind 1, <paramref name="sourceRefs"/> = "{completionId}:{itemId}" per item that opens a task; created by
 	/// the submit, so no "Create task"). Renders nothing while Workforce Pro or Workforce.Tasks is off, or when the panel cannot be read; the
 	/// source page stands alone.
@@ -25,7 +25,8 @@ namespace Resgrid.Web.ViewComponents
 		{
 			var refs = (sourceRefs ?? Enumerable.Empty<string>()).Where(r => !string.IsNullOrWhiteSpace(r)).ToList();
 			var many = sourceKind == (int)DepartmentTaskSourceKinds.ChecklistItem;
-			if (many ? refs.Count == 0 : sourceKind is not ((int)DepartmentTaskSourceKinds.InspectionViolation or (int)DepartmentTaskSourceKinds.Call) || string.IsNullOrWhiteSpace(sourceRef))
+			if (many ? refs.Count == 0 : sourceKind is not ((int)DepartmentTaskSourceKinds.InspectionViolation or (int)DepartmentTaskSourceKinds.Call
+				or (int)DepartmentTaskSourceKinds.FireWatch or (int)DepartmentTaskSourceKinds.Impairment) || string.IsNullOrWhiteSpace(sourceRef))
 				return Content(string.Empty);
 			var departmentId = ClaimsAuthorizationHelper.GetDepartmentId();
 			var userId = ClaimsAuthorizationHelper.GetUserId();

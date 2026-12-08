@@ -491,5 +491,38 @@ namespace Resgrid.Model.Services
 
 		/// <summary>Static shift day trades that have taken effect, for applying to the day's staffing.</summary>
 		Task<List<ShiftSignupTrade>> GetCompletedWorkshiftTradesAsync(int departmentId, DateTime startDate);
+
+		// ---- Shifts SM2 roster changes (VS9) and waitlists (ShiftsService.Standing / ShiftsService.Waitlist) ----
+
+		/// <summary>
+		/// "From this day on": applies Add / Remove / Move changes to the effective-dated standing roster from <paramref name="fromLocalDay"/>
+		/// (department-local, not before today) in one transaction. Days before it never change; re-running is a no-op (the edit comes back
+		/// empty). Assigned shifts only (else InvalidRequest); a group not on the shift is InvalidGroup; adding someone who is not a current
+		/// member is NotAllowed. Callers check the actor's scope.
+		/// </summary>
+		Task<ShiftActionResult<Resgrid.Model.Roster.StandingRosterEdit>> ChangeStandingRosterAsync(int shiftId, DateTime fromLocalDay,
+			IReadOnlyList<Resgrid.Model.ShiftWorkspace.RosterChange> changes, string actorUserId, CancellationToken cancellationToken = default(CancellationToken));
+
+		/// <summary>"This day only": takes the member off one group of the day (a removal in that group), leaving their other groups.</summary>
+		Task<ShiftActionResult<bool>> RemoveUserFromShiftDayGroupAsync(int shiftDayId, string userId, int? groupId, string removedByUserId, string note,
+			CancellationToken cancellationToken = default(CancellationToken));
+
+		/// <summary>"This day only": moves the member from one group to another on the day (assignment in the new group, removal in the old).</summary>
+		Task<ShiftActionResult<ShiftSignup>> MoveUserOnShiftDayAsync(int shiftDayId, string userId, int? fromGroupId, int? toGroupId, string byUserId, string note,
+			CancellationToken cancellationToken = default(CancellationToken));
+
+		/// <summary>
+		/// Puts the member on the day's waitlist for a full group (a <see cref="ShiftSignupKinds.Waitlist"/> row). SeatAvailable when they could
+		/// sign up instead; RoleRequired when they hold none of the group's roles; AlreadyWaitlisted / AlreadyOnRoster; DayInPast.
+		/// </summary>
+		Task<ShiftActionResult<ShiftSignup>> JoinShiftDayWaitlistAsync(int shiftDayId, int? departmentGroupId, string userId,
+			CancellationToken cancellationToken = default(CancellationToken));
+
+		/// <summary>Takes the member off the day's waitlist (one group, or every group when null). NotOnWaitlist when they were not on it.</summary>
+		Task<ShiftActionResult<bool>> LeaveShiftDayWaitlistAsync(int shiftDayId, int? departmentGroupId, string userId,
+			CancellationToken cancellationToken = default(CancellationToken));
+
+		/// <summary>The day's waitlist in promotion order (sign-up time, then id), positions per group.</summary>
+		Task<List<Resgrid.Model.ShiftWorkspace.ShiftWaitlistEntry>> GetShiftDayWaitlistAsync(int shiftDayId);
 	}
 }

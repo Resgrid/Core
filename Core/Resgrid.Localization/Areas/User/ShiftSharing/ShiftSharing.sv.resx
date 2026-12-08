@@ -1,0 +1,585 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>Delning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ModuleSubtitle" xml:space="preserve">
+    <value>Kalenderflöden, länkar till aktuell bemanning, stationsskärmar och utskrifter av passchemat.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabSharing" xml:space="preserve">
+    <value>Delning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TabDayRoster" xml:space="preserve">
+    <value>Dagens bemanning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Never" xml:space="preserve">
+    <value>Aldrig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyFeedTitle" xml:space="preserve">
+    <value>Prenumerera på mina pass</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyFeedHelp" xml:space="preserve">
+    <value>Lägg till dina pass i Google Kalender, Outlook eller Apple Kalender. Kalenderappen kontrollerar länken själv, så anmälningar, byten och tilldelningar dyker upp utan att du gör något. Länken visar aldrig andras kontaktuppgifter.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeedsOff" xml:space="preserve">
+    <value>Kalenderflöden är avstängda på den här servern.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyFeedNone" xml:space="preserve">
+    <value>Du har ingen länk till passkalendern ännu.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreateMyFeed" xml:space="preserve">
+    <value>Skapa min kalenderlänk</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyFeedActive" xml:space="preserve">
+    <value>Din länk till passkalendern är aktiv (skapad {0}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LastUsed" xml:space="preserve">
+    <value>Senast läst av en kalenderapp: {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyFeedReplaceHelp" xml:space="preserve">
+    <value>Länken visas bara en gång, när den skapas. Om du har tappat bort den eller någon annan har den, skapa en ny: den gamla länken slutar fungera direkt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReplaceMyFeed" xml:space="preserve">
+    <value>Skapa en ny länk</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotateConfirm" xml:space="preserve">
+    <value>Skapa en ny länk? Den nuvarande länken slutar fungera direkt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RevokeConfirm" xml:space="preserve">
+    <value>Stänga av? Länken slutar fungera direkt och kan inte slås på igen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Revoke" xml:space="preserve">
+    <value>Stäng av</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rotate" xml:space="preserve">
+    <value>Ny länk</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyFeedRevoked" xml:space="preserve">
+    <value>Din länk till passkalendern är avstängd.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Revoked" xml:space="preserve">
+    <value>Avstängd. Länken fungerar inte längre.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DepartmentFeedsTitle" xml:space="preserve">
+    <value>Avdelningens kalenderflöden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DepartmentFeedsHelp" xml:space="preserve">
+    <value>En kalender över passdagar för vissa grupper eller hela avdelningen, med namnen på dem som är i tjänst (eller bara antalet) och de vakanta befattningarna. Aldrig kontaktuppgifter.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LinksTitle" xml:space="preserve">
+    <value>Länkar till aktuell bemanning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LinksHelp" xml:space="preserve">
+    <value>En webbsida som alla med länken kan öppna: vilka som är i tjänst och vakanta befattningar, alltid aktuellt. Länkar upphör att gälla; du kan stänga av en när som helst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DisplaysTitle" xml:space="preserve">
+    <value>Stationsskärmar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DisplaysHelp" xml:space="preserve">
+    <value>En helskärmssida för en skärm på väggen i en station: det pågående och nästa pass, vilka som är i tjänst och vakanta befattningar. Den uppdateras själv varje minut.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeStation" xml:space="preserve">
+    <value>Stationen: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeAllGroups" xml:space="preserve">
+    <value>Alla grupper</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeGroups" xml:space="preserve">
+    <value>Grupper: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeShifts" xml:space="preserve">
+    <value>Pass: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeDaysAhead" xml:space="preserve">
+    <value>{0} dagar framåt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeNamesOff" xml:space="preserve">
+    <value>Endast antal</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeStatic" xml:space="preserve">
+    <value>Med fasta besättningar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeMap" xml:space="preserve">
+    <value>Kartor</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoneYet" xml:space="preserve">
+    <value>Inga ännu.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColName" xml:space="preserve">
+    <value>Namn</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColShows" xml:space="preserve">
+    <value>Visar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColCreated" xml:space="preserve">
+    <value>Skapad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColExpires" xml:space="preserve">
+    <value>Upphör</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColLastUsed" xml:space="preserve">
+    <value>Senast öppnad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColViews" xml:space="preserve">
+    <value>Visningar (30 dagar)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColStatus" xml:space="preserve">
+    <value>Läge</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColActions" xml:space="preserve">
+    <value>Åtgärder</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoExpiry" xml:space="preserve">
+    <value>Upphör inte</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusActive" xml:space="preserve">
+    <value>Aktiv</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusRevoked" xml:space="preserve">
+    <value>Avstängd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusExpired" xml:space="preserve">
+    <value>Utgången</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewFeed" xml:space="preserve">
+    <value>Nytt kalenderflöde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewLink" xml:space="preserve">
+    <value>Ny länk till aktuell bemanning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewDisplay" xml:space="preserve">
+    <value>Ny stationsskärm</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreateFeed" xml:space="preserve">
+    <value>Skapa flöde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreateLink" xml:space="preserve">
+    <value>Skapa länk</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreateDisplay" xml:space="preserve">
+    <value>Skapa skärm</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldName" xml:space="preserve">
+    <value>Namn</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldNameHelp" xml:space="preserve">
+    <value>För din lista. Kalenderappar visar det som kalenderns namn; sidan med aktuell bemanning visar det inte.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldNameHelpDisplay" xml:space="preserve">
+    <value>För din lista, till exempel var skärmen sitter. Skärmen visar stationens namn.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldStation" xml:space="preserve">
+    <value>Station (grupp)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ChooseStation" xml:space="preserve">
+    <value>Välj en station</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldGroups" xml:space="preserve">
+    <value>Grupper</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldGroupsHelp" xml:space="preserve">
+    <value>Lämna tomt för alla grupper.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldGroupsHelpLocked" xml:space="preserve">
+    <value>Välj minst en av dina grupper.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldShifts" xml:space="preserve">
+    <value>Pass</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldShiftsHelp" xml:space="preserve">
+    <value>Lämna tomt för alla pass.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldDaysAhead" xml:space="preserve">
+    <value>Dagar framåt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldIncludeNames" xml:space="preserve">
+    <value>Visa namn</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldIncludeNamesHelp" xml:space="preserve">
+    <value>Av: bara hur många som är i tjänst.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldIncludeStatic" xml:space="preserve">
+    <value>Ta med fasta besättningar (enheter)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldShowMap" xml:space="preserve">
+    <value>Visa en karta över varje station</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldExpires" xml:space="preserve">
+    <value>Upphör efter (dagar)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldExpiresHelp" xml:space="preserve">
+    <value>Från 1 till 365 dagar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IssuedTitle" xml:space="preserve">
+    <value>Kopiera länken nu</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IssuedHelp" xml:space="preserve">
+    <value>Det här är enda gången länken visas. Alla som har den kan öppna den. Om den sprids, skapa en ny eller stäng av den.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IssuedFeedUrl" xml:space="preserve">
+    <value>Kalenderlänk (klistra in den i kalenderappen)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IssuedPageUrl" xml:space="preserve">
+    <value>Sidans länk</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IssuedSubscribe" xml:space="preserve">
+    <value>Prenumerera i min kalenderapp</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IssuedSubscribeHelp" xml:space="preserve">
+    <value>På en telefon eller dator med kalenderapp öppnar detta appen för att lägga till kalendern. Annars kopierar du länken ovan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IssuedOpen" xml:space="preserve">
+    <value>Öppna sidan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IssuedExpires" xml:space="preserve">
+    <value>Länken upphör att gälla {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="IssuedDone" xml:space="preserve">
+    <value>Klar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorDisabled" xml:space="preserve">
+    <value>Delning är inte tillgänglig för din avdelning.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNotAllowed" xml:space="preserve">
+    <value>Du har inte behörighet att dela passcheman.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorGroupNotAllowed" xml:space="preserve">
+    <value>Du kan bara dela dina egna grupper.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInvalidName" xml:space="preserve">
+    <value>Ange ett namn på högst 100 tecken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInvalidScope" xml:space="preserve">
+    <value>Kontrollera grupperna och passen: någon av dem tillhör inte din avdelning.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInvalidExpiry" xml:space="preserve">
+    <value>Välj en giltighetstid på 1 till 365 dagar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInvalidStation" xml:space="preserve">
+    <value>Välj en station.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNotFound" xml:space="preserve">
+    <value>Den länken finns inte längre.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RosterUnavailable" xml:space="preserve">
+    <value>Bemanningen kan inte läsas just nu. Försök igen om några minuter.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StateOnDuty" xml:space="preserve">
+    <value>I tjänst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatePending" xml:space="preserve">
+    <value>Väntande</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StateOff" xml:space="preserve">
+    <value>Ledig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoShifts" xml:space="preserve">
+    <value>Inga pass den här dagen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Shift" xml:space="preserve">
+    <value>Pass</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Station" xml:space="preserve">
+    <value>Stationen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Position" xml:space="preserve">
+    <value>Befattning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColGroup" xml:space="preserve">
+    <value>Grupp</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColMember" xml:space="preserve">
+    <value>Medlem</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColRoles" xml:space="preserve">
+    <value>Roller</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ColTime" xml:space="preserve">
+    <value>Tid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoGroup" xml:space="preserve">
+    <value>Ingen grupp</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Traded" xml:space="preserve">
+    <value>bytt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenPositions" xml:space="preserve">
+    <value>Vakanta befattningar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DayRosterTitle" xml:space="preserve">
+    <value>Dagens bemanning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldDate" xml:space="preserve">
+    <value>Datum för dag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldGroup" xml:space="preserve">
+    <value>Grupp</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Show" xml:space="preserve">
+    <value>Visa</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DownloadPdf" xml:space="preserve">
+    <value>Ladda ned PDF</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Print" xml:space="preserve">
+    <value>Skriv ut</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PrintedOn" xml:space="preserve">
+    <value>Utskriven {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LinkedRosterTitle" xml:space="preserve">
+    <value>Bemanning för {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LinkedRosterHelp" xml:space="preserve">
+    <value>Delas med din avdelning via en avdelningslänk: vilka som är i tjänst och vakanta befattningar de kommande 7 dagarna.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BackToLinks" xml:space="preserve">
+    <value>Tillbaka till avdelningslänkar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LinkShareRoster" xml:space="preserve">
+    <value>Passchema</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LinkShareRosterHelp" xml:space="preserve">
+    <value>Den andra avdelningen kan se ditt passchema för de kommande 7 dagarna: vilka som är i tjänst, deras grupper och roller samt vakanta befattningar. Bara namn, aldrig kontaktuppgifter.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LinkRosterKind" xml:space="preserve">
+    <value>Passchema</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewLinkedRoster" xml:space="preserve">
+    <value>Visa bemanning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublicRosterTitle" xml:space="preserve">
+    <value>Passchema</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublicUpdated" xml:space="preserve">
+    <value>Uppdaterad {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublicTimeZone" xml:space="preserve">
+    <value>Tiderna är i avdelningens tidszon ({0}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublicNoShifts" xml:space="preserve">
+    <value>Inga pass under den här perioden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublicNow" xml:space="preserve">
+    <value>Pågår</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublicOnDutyCount" xml:space="preserve">
+    <value>{0} i tjänst</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublicOpenCount" xml:space="preserve">
+    <value>{0} vakanta</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublicMapAlt" xml:space="preserve">
+    <value>Karta över {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublicUnavailableTitle" xml:space="preserve">
+    <value>Den här länken är inte tillgänglig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PublicUnavailableHelp" xml:space="preserve">
+    <value>Den kan ha upphört att gälla eller stängts av, eller så kan bemanningen inte läsas just nu. Be avdelningen om en ny länk.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DisplayNow" xml:space="preserve">
+    <value>Nu</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DisplayNext" xml:space="preserve">
+    <value>Nästa</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DisplayNothingNow" xml:space="preserve">
+    <value>Inget pass pågår</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DisplayNothingNext" xml:space="preserve">
+    <value>Inget planerat</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DisplayFull" xml:space="preserve">
+    <value>Fullt bemannad</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

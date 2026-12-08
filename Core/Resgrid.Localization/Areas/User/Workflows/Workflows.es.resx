@@ -636,6 +636,18 @@
   <data name="ExportTemplate" xml:space="preserve"><value>Exportación de informe de registros</value></data>
   <data name="ExportTemplateNone" xml:space="preserve"><value>Ninguna (enviar solo la plantilla renderizada)</value></data>
   <data name="ExportTemplateHelp" xml:space="preserve"><value>Los pasos de correo adjuntan la exportación; los pasos de carga de archivos la suben con su nombre de archivo en lugar del texto renderizado. Las exportaciones se diseñan en Registros &gt; Exportaciones de informes.</value></data>
+  <data name="PayrollExportAttachment" xml:space="preserve">
+    <value>Adjuntar el archivo de exportación de nómina</value>
+  </data>
+  <data name="PayrollExportAttachmentHelp" xml:space="preserve">
+    <value>Los pasos de correo adjuntan el archivo de la exportación que inició esta ejecución; los pasos de subida lo suben con su nombre de archivo. El archivo solo se envía cuando su perfil de exportación tiene una confirmación de envío. Guardar esto requiere el permiso Exportar nómina.</value>
+  </data>
+  <data name="PayrollAttachmentRequiresExportPayroll" xml:space="preserve">
+    <value>Enviar el archivo de exportación de nómina desde un paso de flujo de trabajo requiere el permiso Exportar nómina.</value>
+  </data>
+  <data name="CredentialDeliversPayrollExport" xml:space="preserve">
+    <value>Un paso de flujo de trabajo envía el archivo de exportación de nómina con esta credencial, por lo que cambiarla requiere el permiso Exportar nómina.</value>
+  </data>
   <data name="OAuth2Settings" xml:space="preserve">
     <value>Credenciales de cliente OAuth2</value>
   </data>
@@ -1891,6 +1903,9 @@
     <value>Nómina exportada</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Trigger.AccrualPosted" xml:space="preserve">
+    <value>Saldo de permisos registrado</value>
+  </data>
   <data name="Trigger.TradeLedgerOverdue" xml:space="preserve">
     <value>Devolución de cambio de turno vencida</value>
     <comment>machine-translated</comment>
@@ -1945,6 +1960,30 @@
   </data>
   <data name="Trigger.RecallClosed" xml:space="preserve">
     <value>Llamada de refuerzo cerrada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ShiftDeleted" xml:space="preserve">
+    <value>Turno eliminado</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ShiftDaysChanged" xml:space="preserve">
+    <value>Días de turno cambiados</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ShiftRosterChanged" xml:space="preserve">
+    <value>Plantilla del turno cambiada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ShiftSignupAdded" xml:space="preserve">
+    <value>Miembro añadido al día de turno</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ShiftSignupRemoved" xml:space="preserve">
+    <value>Miembro retirado del día de turno</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.ShiftDayStarting" xml:space="preserve">
+    <value>El día de turno comienza</value>
     <comment>machine-translated</comment>
   </data>
 </root>

@@ -210,6 +210,18 @@
     <value>Eine Schicht von {0} Stunden braucht nach {1} Stunden eine Pause.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Kind.OverlappingShift" xml:space="preserve">
+    <value>Überschneidende Schicht</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.OverlappingShift" xml:space="preserve">
+    <value>Überschneidet sich {1} Stunden mit {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Explain.OverlappingShiftUnnamed" xml:space="preserve">
+    <value>Überschneidet sich {0} Stunden mit einer anderen Schicht.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="Explain.RollingAverageHours" xml:space="preserve">
     <value>Die Arbeit beträgt im Bezugszeitraum durchschnittlich {0} Stunden pro Woche; die Grenze liegt bei {1} Stunden.</value>
     <comment>machine-translated</comment>

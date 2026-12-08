@@ -2,7 +2,8 @@ using System;
 
 namespace Resgrid.Model.Events
 {
-	/// <summary>What happened to a timecard (<see cref="TimecardWorkflowEvent"/>). The trigger is 329 + the value (330-336).</summary>
+	/// <summary>What happened to a timecard (<see cref="TimecardWorkflowEvent"/>). The trigger is 329 + the value (330-336), except
+	/// <see cref="AccrualPosted"/>, whose trigger is 357 (337 and 351 were taken before it was registered).</summary>
 	public enum TimecardWorkflowChanges
 	{
 		Submitted = 1,
@@ -11,19 +12,26 @@ namespace Resgrid.Model.Events
 		Locked = 4,
 		Reopened = 5,
 		ComplianceFlagged = 6,
-		PayrollExported = 7
+		PayrollExported = 7,
+		/// <summary>Leave-bank entries were posted for a member: a card's leave, comp time and accruals when its period locked, or the
+		/// sweep's monthly / annual grants and year-end expiry. One event per member and bank per posting (no timecard for a sweep posting).</summary>
+		AccrualPosted = 8
 	}
 
 	/// <summary>
 	/// Family "timecard_event" (Workforce Pro SM7, §12.2 F10, triggers 330-336): a member signed their timecard, a supervisor approved or
-	/// returned it, a period's card was locked or reopened, a submitted card carried a blocking compliance finding, or a payroll export batch
-	/// was written (one event per batch: no timecard or member). Raised by WorkforcePayService after the change is stored. Ids, states, dates,
-	/// hours and counts only: never notes, reasons, rates or amounts.
+	/// returned it, a period's card was locked or reopened, a submitted card carried a blocking compliance finding, a payroll export batch
+	/// was written (one event per batch: no timecard or member), or leave-bank entries were posted (trigger 357, ids and a count: never the
+	/// hours or balance). Raised by WorkforcePayService after the change is stored. Ids, states, dates, hours and counts only: never notes,
+	/// reasons, rates, amounts or balances.
 	/// </summary>
 	public class TimecardWorkflowEvent
 	{
-		/// <summary>The first trigger value of the family; <see cref="Trigger"/> is this plus <see cref="Change"/>.</summary>
+		/// <summary>The first trigger value of the family; <see cref="Trigger"/> is this plus <see cref="Change"/> (except AccrualPosted).</summary>
 		public const int TriggerBase = 329;
+
+		/// <summary>The trigger of <see cref="TimecardWorkflowChanges.AccrualPosted"/> (registry: next free trigger when it was built).</summary>
+		public const int AccrualPostedTrigger = (int)WorkflowTriggerEventType.AccrualPosted;
 
 		public int DepartmentId { get; set; }
 
@@ -69,8 +77,16 @@ namespace Resgrid.Model.Events
 		/// <summary>Cards in the batch (PayrollExported only).</summary>
 		public int TimecardCount { get; set; }
 
+		/// <summary>The leave bank the entries were posted to (AccrualPosted only).</summary>
+		public string AccrualBankId { get; set; }
+
+		/// <summary>How many ledger entries were posted (AccrualPosted only). The hours are not carried: balances stay out of workflow payloads.</summary>
+		public int PostedEntries { get; set; }
+
 		public DateTime OccurredOn { get; set; }
 
-		public WorkflowTriggerEventType Trigger => (WorkflowTriggerEventType)(TriggerBase + (int)Change);
+		public WorkflowTriggerEventType Trigger => Change == TimecardWorkflowChanges.AccrualPosted
+			? (WorkflowTriggerEventType)AccrualPostedTrigger
+			: (WorkflowTriggerEventType)(TriggerBase + (int)Change);
 	}
 }

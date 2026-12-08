@@ -699,6 +699,54 @@
   <data name="W.shifts.coverage.StaticShift" xml:space="preserve">
     <value>Στατική βάρδια</value>
   </data>
+  <data name="W.shifts.seats.Title" xml:space="preserve">
+    <value>Κενές θέσεις</value>
+  </data>
+  <data name="W.shifts.seats.Description" xml:space="preserve">
+    <value>Υποχρεωτικές θέσεις και ελάχιστες συνθέσεις που παραμένουν ακάλυπτες στις βάρδιες των επόμενων ημερών, από την πρόβλεψη κάλυψης.</value>
+  </data>
+  <data name="W.shifts.seats.Setting.days" xml:space="preserve">
+    <value>Επόμενες ημέρες</value>
+  </data>
+  <data name="W.shifts.seats.Setting.maxItems" xml:space="preserve">
+    <value>Μέγιστος αριθμός στοιχείων στη λίστα</value>
+  </data>
+  <data name="W.shifts.seats.Empty" xml:space="preserve">
+    <value>Καμία κενή θέση σε αυτή την περίοδο.</value>
+  </data>
+  <data name="W.shifts.seats.NotScheduler" xml:space="preserve">
+    <value>Οι κενές θέσεις προορίζονται για προϊσταμένους βαρδιών.</value>
+  </data>
+  <data name="W.shifts.seats.Disabled" xml:space="preserve">
+    <value>Οι ειδοποιήσεις κάλυψης θέσεων είναι απενεργοποιημένες για αυτό το τμήμα.</value>
+  </data>
+  <data name="W.shifts.seats.OpenSeats" xml:space="preserve">
+    <value>Κενές θέσεις</value>
+  </data>
+  <data name="W.shifts.seats.ShiftsAffected" xml:space="preserve">
+    <value>Βάρδιες που επηρεάζονται: {0}</value>
+  </data>
+  <data name="W.shifts.seats.Short" xml:space="preserve">
+    <value>Λείπουν: {0}</value>
+  </data>
+  <data name="W.shifts.seats.Position" xml:space="preserve">
+    <value>Θέση</value>
+  </data>
+  <data name="W.shifts.seats.Complement" xml:space="preserve">
+    <value>Ελάχιστη σύνθεση</value>
+  </data>
+  <data name="W.shifts.seats.Today" xml:space="preserve">
+    <value>Σήμερα</value>
+  </data>
+  <data name="W.shifts.seats.Tomorrow" xml:space="preserve">
+    <value>Αύριο</value>
+  </data>
+  <data name="W.shifts.seats.ViewAll" xml:space="preserve">
+    <value>Προβολή όλων των ειδοποιήσεων κάλυψης</value>
+  </data>
+  <data name="W.shifts.seats.ViewAllMore" xml:space="preserve">
+    <value>Προβολή όλων ({0} ακόμη)</value>
+  </data>
   <data name="W.trainings.mine.Title" xml:space="preserve">
     <value>Οι εκπαιδεύσεις μου</value>
   </data>

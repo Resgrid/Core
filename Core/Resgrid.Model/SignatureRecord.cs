@@ -144,7 +144,14 @@ namespace Resgrid.Model
 		/// Shifts SM4 (free tier): a member's time-off request decided by the department's approval chain for time off (when the department
 		/// has one; otherwise the request's policy routes it to supervisors). SubjectId is the TimeOffRequestId. Appended; renumber on merge if taken.
 		/// </summary>
-		TimeOffRequestApproval = 32
+		TimeOffRequestApproval = 32,
+
+		/// <summary>
+		/// Workforce Pro SM7: a member's submitted timecard decided by the department's approval chain for timecards (shifts plan §12.4 rule 5),
+		/// when the department has one; otherwise approvers with the Approve timecards permission decide it. SubjectId is the timecard id.
+		/// Hours only: the approval document never carries rates or amounts. Appended; renumber on merge if taken.
+		/// </summary>
+		TimecardApproval = 33
 	}
 
 	/// <summary>What the signer means by signing (SignatureRecords.Intent). Persisted: append only.</summary>

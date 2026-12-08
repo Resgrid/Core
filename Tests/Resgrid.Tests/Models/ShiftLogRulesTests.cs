@@ -83,6 +83,31 @@ namespace Resgrid.Tests.Models
 		}
 
 		[Test]
+		public void An_SM1_shift_day_window_uses_stored_instants_then_the_time_model_and_keeps_the_text_fallback()
+		{
+			// No SM1 columns, no stored instants: the text times as before (a night shift across fall back runs 13 hours).
+			var legacy = new Shift { StartTime = "19:00", EndTime = "07:00" };
+			var fall = ShiftLogRules.ShiftDayWindow(new ShiftDay { ShiftDayId = 41, Day = new DateTime(2026, 10, 31) }, legacy, NewYork);
+			fall.StartUtc.Should().Be(Utc(2026, 10, 31, 23));
+			fall.EndUtc.Should().Be(Utc(2026, 11, 1, 12));
+			fall.ShiftDayId.Should().Be(41);
+			fall.LocalDay.Should().Be(new DateTime(2026, 10, 31));
+
+			// The start minute and duration win over the text: a 48-hour tour keeps its length (the text cannot say "two days later").
+			var tour = new Shift { StartTime = "07:00", EndTime = "07:00", StartMinuteOfDay = 7 * 60, DurationMinutes = 48 * 60 };
+			var long48 = ShiftLogRules.ShiftDayWindow(new ShiftDay { ShiftDayId = 42, Day = new DateTime(2026, 11, 20) }, tour, NewYork);
+			long48.StartUtc.Should().Be(Utc(2026, 11, 20, 12));
+			long48.EndUtc.Should().Be(Utc(2026, 11, 22, 12));
+
+			// A day that started before a time edit keeps the instants it was stamped with.
+			var frozen = new ShiftDay { ShiftDayId = 43, Day = new DateTime(2026, 11, 20), StartsOnUtc = Utc(2026, 11, 20, 11), EndsOnUtc = Utc(2026, 11, 21, 11) };
+			var kept = ShiftLogRules.ShiftDayWindow(frozen, tour, NewYork);
+			kept.StartUtc.Should().Be(Utc(2026, 11, 20, 11));
+			kept.EndUtc.Should().Be(Utc(2026, 11, 21, 11));
+			kept.StartUtc.Kind.Should().Be(DateTimeKind.Utc);
+		}
+
+		[Test]
 		public void The_sweep_opens_only_a_running_window_that_started_after_the_anchor_and_within_the_grace()
 		{
 			var window = new ShiftLogWindow { StartUtc = Utc(2026, 11, 28, 12), EndUtc = Utc(2026, 11, 29, 12) };

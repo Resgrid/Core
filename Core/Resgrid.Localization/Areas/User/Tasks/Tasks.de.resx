@@ -399,4 +399,8 @@
   <data name="TaskReferenceAdopted" xml:space="preserve">
     <value>aus dieser Zeile eröffnet; wird mit dem Datensatz gespeichert</value>
   </data>
+  <data name="Crews" xml:space="preserve"><value>Besatzungen</value></data>
+  <data name="OnDutyNow" xml:space="preserve"><value>jetzt im Dienst</value></data>
+  <data name="FireWatchTaskTitle" xml:space="preserve"><value>Nacharbeit zur Brandwache: {0}</value></data>
+  <data name="ImpairmentTaskTitle" xml:space="preserve"><value>Nacharbeit zur Außerbetriebnahme: {0}</value></data>
 </root>

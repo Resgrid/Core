@@ -76,6 +76,9 @@ namespace Resgrid.Web.Eventing
 			_rabbitInboundEventProvider.RegisterForAiDestinationAdviceEvents((departmentId, id, payload) => _eventingHub.Clients.Group(departmentId.ToString()).SendAsync("aiDestinationAdviceUpdated", id, payload));
 			// Call id plus conversation id, state and handler (no text); clients reload through IntakeConversations/GetForCall, which checks the viewer may see the call.
 			_rabbitInboundEventProvider.RegisterForIntakeConversationEvents((departmentId, id, payload) => _eventingHub.Clients.Group(departmentId.ToString()).SendAsync("intakeConversationUpdated", id, payload));
+			// Shift roster (EventingTypes 22): shift day id (empty = shift-wide) plus shift id, local day and a change code (no names); web shift pages,
+			// the board and Omni refetch through their own reads, which apply the viewer's rights.
+			_rabbitInboundEventProvider.RegisterForShiftRosterEvents((departmentId, id, payload) => _eventingHub.Clients.Group(departmentId.ToString()).SendAsync("shiftRosterUpdated", id ?? "", payload));
 			_rabbitInboundEventProvider.RegisterForUnitNavigationEvents((departmentId, id, payload) => _eventingHub.Clients.Group(departmentId.ToString()).SendAsync("unitNavigationUpdated", id, payload));
 
 			await StartProviderAsync();

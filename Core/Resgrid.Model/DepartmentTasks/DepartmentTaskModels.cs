@@ -16,11 +16,25 @@ namespace Resgrid.Model.DepartmentTasks
 	public enum DepartmentTaskPriorities { Low = 1, Normal = 2, High = 3, Urgent = 4 }
 
 	/// <summary>Who a task is for. Person is one member; Role, Group and Unit are shared audiences resolved to members when the task opens
-	/// (any member of the audience claims it). Crew and OnDutyCrew are reserved for SM3 (rotations) and are refused until then.</summary>
+	/// (any member of the audience claims it). Crew (AudienceId = an SM3 crew label, "A") and OnDutyCrew (AudienceId =
+	/// <see cref="DepartmentTaskAudiences.AnyCrew"/>) are shared audiences resolved through the SM3 rotations at the moment of use
+	/// (<c>IShiftRotationService.GetCrewsAsync</c>/<c>ResolveCrewAsync</c>): a crew is its standing members plus whoever is on duty for it now
+	/// (trades and sign-ups through the roster resolver); the on-duty crew is whoever is on duty for any crew now. Both need Shifts.Rotations
+	/// on; assigning to them is assigning to others (Manage tasks and a seat, D33), any member of them receives and completes.</summary>
 	public enum DepartmentTaskAudienceKinds { Person = 1, Role = 2, Group = 3, Unit = 4, Crew = 5, OnDutyCrew = 6 }
 
-	/// <summary>Where a task came from. ChecklistItem, RecordRow, InspectionViolation, Call and Recurrence are SM10b; FireWatch, Impairment
-	/// and WellnessFollowUp are reserved (not built: Readiness Pro FW sources, WL2).</summary>
+	/// <summary>Audience ids that are not a member, role, group or unit id.</summary>
+	public static class DepartmentTaskAudiences
+	{
+		/// <summary>The OnDutyCrew audience's id: whichever crew is on duty at the moment of use.</summary>
+		public const string AnyCrew = "*";
+		/// <summary>The longest crew label (ShiftRotations.Crew).</summary>
+		public const int CrewMaxLength = 16;
+	}
+
+	/// <summary>Where a task came from. ChecklistItem, RecordRow, InspectionViolation, Call and Recurrence are SM10b; FireWatch and Impairment
+	/// (Readiness Pro fire watch and impairment register, M0424/M0425; SourceRef = the watch or impairment id) were added on 2026-12-07;
+	/// WellnessFollowUp is reserved (WL2, not built).</summary>
 	public enum DepartmentTaskSourceKinds
 	{
 		Manual = 0, ChecklistItem = 1, RecordRow = 2, InspectionViolation = 3, Call = 4, Recurrence = 5, FireWatch = 6, Impairment = 7,
@@ -197,6 +211,8 @@ namespace Resgrid.Model.DepartmentTasks
 		public string WorkshiftId { get; set; }
 		/// <summary>PerShift on a Shift's days (Shifts.ShiftId, D37).</summary>
 		public int? ShiftId { get; set; }
+		/// <summary>PerShift on an SM3 crew's tours: the days of every shift the crew label is bound to (ShiftRotations.Crew), read at generation.</summary>
+		public string Crew { get; set; }
 		public bool IsActive { get; set; } = true;
 		/// <summary>No occurrence is generated before this instant: the create time, or when the recurrence was switched on again.</summary>
 		public DateTime ActiveFromUtc { get; set; }
@@ -288,7 +304,9 @@ namespace Resgrid.Model.DepartmentTasks
 			[typeof(Resgrid.Model.WorkforcePay.WorkforceAccrualRule)] = "WorkforceAccrualRules",
 			[typeof(Resgrid.Model.WorkforcePay.WorkforceAccrualEntry)] = "WorkforceAccrualEntries",
 			[typeof(Resgrid.Model.WorkforcePay.WorkforcePayrollExportProfile)] = "WorkforcePayrollExportProfiles",
-			[typeof(Resgrid.Model.WorkforcePay.WorkforcePayrollExportBatch)] = "WorkforcePayrollExportBatches"
+			[typeof(Resgrid.Model.WorkforcePay.WorkforcePayrollExportBatch)] = "WorkforcePayrollExportBatches",
+			// SM7 gap pass (M0458): time clock kiosks.
+			[typeof(Resgrid.Model.WorkforcePay.WorkforceTimeClockKiosk)] = "WorkforceTimeClockKiosks"
 		};
 
 		/// <summary>The binary ADP field of a task file's bytes (departmenttaskfiles.data, catalog 40).</summary>
@@ -374,12 +392,12 @@ namespace Resgrid.Model.DepartmentTasks
 			DateTime.SpecifyKind(startUtc, DateTimeKind.Utc).ToString("O", System.Globalization.CultureInfo.InvariantCulture);
 
 		/// <summary>Where generation resumes: never before the recurrence was (re)activated, never before now (no backfill after a lapse), and
-		/// otherwise after what was already generated. Workshift and shift-day anchors reconcile from now every sweep (days can be added inside
+		/// otherwise after what was already generated. Workshift, shift-day and crew anchors reconcile from now every sweep (days can be added inside
 		/// the generated window; the occurrence key keeps that idempotent).</summary>
 		public static DateTime GenerationStart(DepartmentTaskRecurrence recurrence, DateTime now)
 		{
 			var floor = new[] { now, DateTime.SpecifyKind(recurrence.ActiveFromUtc, DateTimeKind.Utc), DateTime.SpecifyKind(recurrence.CreatedOn, DateTimeKind.Utc) }.Max();
-			var anchored = !string.IsNullOrWhiteSpace(recurrence.WorkshiftId) || recurrence.ShiftId.HasValue;
+			var anchored = !string.IsNullOrWhiteSpace(recurrence.WorkshiftId) || recurrence.ShiftId.HasValue || !string.IsNullOrWhiteSpace(recurrence.Crew);
 			var generated = DateTime.SpecifyKind(recurrence.GeneratedThroughUtc, DateTimeKind.Utc);
 			return anchored || generated <= floor ? floor : generated;
 		}

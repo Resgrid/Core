@@ -518,6 +518,15 @@ namespace Resgrid.Model.Services
 		Task<DepartmentSetting> SetVacancyDeliveryPolicyAsync(int departmentId, VacancyDeliveryPolicy policy, CancellationToken cancellationToken = default(CancellationToken));
 
 		/// <summary>
+		/// Shift notices (<see cref="DepartmentSettingTypes.ShiftNotificationPolicy"/>, shifts plan SM1, SF-19); defaults when unset or
+		/// unreadable.
+		/// </summary>
+		Task<Resgrid.Model.ShiftNotifications.ShiftNotificationPolicy> GetShiftNotificationPolicyAsync(int departmentId, bool bypassCache = false);
+
+		/// <summary>Stores the shift notification policy (normalized); the cached value is invalidated.</summary>
+		Task<DepartmentSetting> SetShiftNotificationPolicyAsync(int departmentId, Resgrid.Model.ShiftNotifications.ShiftNotificationPolicy policy, CancellationToken cancellationToken = default(CancellationToken));
+
+		/// <summary>
 		/// Changes shift-driven staffing against the stored value under the department lock, so concurrent changes (two admins, two shifts'
 		/// checkboxes) all keep. <paramref name="change"/> gets the stored setting and its revision and returns the setting to store, or
 		/// null to store nothing. Returns what is stored afterwards.

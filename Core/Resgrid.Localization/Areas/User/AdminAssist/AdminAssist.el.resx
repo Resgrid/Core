@@ -11115,11 +11115,11 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeaturePurpose.shift-rotations" xml:space="preserve">
-    <value>Δημιουργεί ημέρες βάρδιας από ένα μοτίβο εναλλαγής (24/48, ημέρες Kelly, Pitman, DuPont και άλλα) ώστε κάθε βάρδια να ακολουθεί μία ομάδα χωρίς χειροκίνητη καταχώριση ημερών, δίνει στα μέλη ημέρα ανάπαυσης κάθε Ν-οστή βάρδια και τοποθετεί το προσωπικό υπηρεσίας στις θέσεις κάθε ημέρας βάρδιας, με αναπλήρωση σύμφωνα με την ιεραρχία ρόλων.</value>
+    <value>Δημιουργεί ημέρες βάρδιας από ένα μοτίβο εναλλαγής (24/48, ημέρες Kelly, Pitman, DuPont και άλλα) ώστε κάθε βάρδια να ακολουθεί ένα πλήρωμα χωρίς χειροκίνητη εισαγωγή ημερών, δίνει στα μέλη ημέρες ανάπαυσης κάθε Ν-οστή περιοδεία (προαιρετικά ως άδεια επιλεγμένου τύπου) και τοποθετεί το προσωπικό υπηρεσίας στις θέσεις κάθε ημέρας βάρδιας, με αναπλήρωση μέσω της ιεραρχίας κάλυψης ρόλων, προτάσεις μετακίνησης και αναπλήρωσης για ελλιπείς θέσεις και καταγεγραμμένη παράκαμψη από επόπτη για μέλος που αποκλείει ο έλεγχος προσόντων.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.shift-rotations" xml:space="preserve">
-    <value>Ανοίξτε Βάρδιες και μετά Εναλλαγές. Ξεκινήστε ένα μοτίβο από πρότυπο, ανοίξτε την εναλλαγή κάθε βάρδιας, επιλέξτε ομάδα και ημερομηνία αναφοράς, κάντε προεπισκόπηση και εφαρμόστε. Προσθέστε κανόνες ανάπαυσης και θέσεις στη βάρδια και ορίστε στην Κάλυψη ρόλων ποιος ρόλος μπορεί να καλύψει άλλον.</value>
+    <value>Ανοίξτε Βάρδιες και μετά Εναλλαγές. Ξεκινήστε ένα μοτίβο από πρότυπο, ανοίξτε την εναλλαγή κάθε βάρδιας, επιλέξτε πλήρωμα και ημερομηνία αγκύρωσης, κάντε προεπισκόπηση και εφαρμογή. Προσθέστε κανόνες ανάπαυσης (επιλέξτε τύπο άδειας για να χορηγούνται οι ημέρες ανάπαυσης ως άδεια) και θέσεις στη βάρδια, και ορίστε ποιος ρόλος καλύπτει άλλον στην Κάλυψη ρόλων. Η σελίδα θέσεων μιας ημέρας βάρδιας δείχνει προτάσεις για ελλιπείς θέσεις, Τοποθέτηση παρ' όλα αυτά για αποκλεισμένα μέλη και, μόλις εγκατασταθεί το πρότυπο εγγραφής Παράδοσης Βάρδιας, Έναρξη παράδοσης.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Rule.rotation-pattern-gaps" xml:space="preserve">
@@ -11436,6 +11436,150 @@
   </data>
   <data name="RuleNext.offer-log-broken" xml:space="preserve">
     <value>Ανοίξτε Βάρδιες και μετά Κλήσεις, εκτελέστε Επαλήθευση στο αρχείο προσφορών για να βρείτε την πρώτη λανθασμένη εγγραφή, εξαγάγετε το αρχείο και επικοινωνήστε με την υποστήριξη Resgrid. Μην επεξεργάζεστε τη βάση δεδομένων χειροκίνητα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftStaffingAutomationConfig.IncludeStaticShifts" xml:space="preserve">
+    <value>Αυτοματισμός διαθεσιμότητας / Συμπερίληψη πληρωμάτων σταθερών βαρδιών</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftStaffingAutomationConfig.IncludeStaticShifts" xml:space="preserve">
+    <value>Τα πληρώματα σταθερών βαρδιών (μονάδων) ξεκινούν και τερματίζουν τη διαθεσιμότητα όπως οι ημέρες βάρδιας: κάθε επιβεβαιωμένη ημέρα σταθερής βάρδιας ενός μέλους είναι παράθυρο υπηρεσίας. Όταν είναι ενεργό, περιλαμβάνονται όλες οι σταθερές βάρδιες. Απενεργοποιημένο από προεπιλογή.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ShareShiftRosters" xml:space="preserve">
+    <value>Κοινοποίηση προγραμμάτων βαρδιών</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ShareShiftRosters" xml:space="preserve">
+    <value>Ποιος μπορεί να δημιουργεί, να αντικαθιστά και να ανακαλεί ροές ημερολογίου του τμήματος, ζωντανούς συνδέσμους προγράμματος και οθόνες σταθμού. Με το κλείδωμα ομάδας, μόνο τα προγράμματα των δικών του ομάδων. Η προσωπική ροή ημερολογίου ενός μέλους δεν χρειάζεται δικαίωμα. Χωρίς ρύθμιση, μόνο οι διαχειριστές του τμήματος.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Setting.ShiftNotificationPolicy" xml:space="preserve">
+    <value>Ρυθμίσεις ειδοποιήσεων βαρδιών</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingHelp.ShiftNotificationPolicy" xml:space="preserve">
+    <value>Πώς φτάνουν οι ειδοποιήσεις βαρδιών στα μέλη: ημερήσια σύνοψη, ώρες ησυχίας, σίγαση βάσει επιπέδου διαθεσιμότητας, ρόλοι εγκρινόντων και η υπενθύμιση πριν από κάθε ημέρα βάρδιας. Οι ειδοποιήσεις πηγαίνουν μόνο στα μέλη που αφορά μια αλλαγή και μια αποθήκευση χωρίς αλλαγή δεν στέλνει τίποτα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftNotificationPolicy.DigestAllowed" xml:space="preserve">
+    <value>Τα μέλη μπορούν να επιλέξουν ημερήσια σύνοψη</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftNotificationPolicy.DigestAllowed" xml:space="preserve">
+    <value>Όσοι την επιλέγουν λαμβάνουν τις μη επείγουσες ειδοποιήσεις βαρδιών (αλλαγές βαρδιών, αναθέσεις πάνω από 24 ώρες νωρίτερα, αποφάσεις εγγραφών και ανταλλαγές) ως μία ειδοποίηση την ημέρα. Ενεργό από προεπιλογή.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftNotificationPolicy.DigestMinuteOfDay" xml:space="preserve">
+    <value>Ώρα σύνοψης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftNotificationPolicy.DigestMinuteOfDay" xml:space="preserve">
+    <value>Η τοπική ώρα του τμήματος κατά την οποία αποστέλλεται η ημερήσια σύνοψη. Προεπιλογή 18:00.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftNotificationPolicy.QuietHoursEnabled" xml:space="preserve">
+    <value>Ώρες ησυχίας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftNotificationPolicy.QuietHoursEnabled" xml:space="preserve">
+    <value>Οι μη επείγουσες ειδοποιήσεις βαρδιών περιμένουν να λήξουν οι ώρες ησυχίας. Μια αλλαγή σε ημέρα βάρδιας που ξεκινά μέσα σε 24 ώρες αποστέλλεται πάντα αμέσως. Ανενεργό από προεπιλογή.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftNotificationPolicy.QuietStartMinute" xml:space="preserve">
+    <value>Ώρες ησυχίας από</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftNotificationPolicy.QuietStartMinute" xml:space="preserve">
+    <value>Πότε ξεκινούν οι ώρες ησυχίας βαρδιών, σε ώρα τμήματος. Προεπιλογή 22:00.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftNotificationPolicy.QuietEndMinute" xml:space="preserve">
+    <value>Ώρες ησυχίας έως</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftNotificationPolicy.QuietEndMinute" xml:space="preserve">
+    <value>Πότε λήγουν οι ώρες ησυχίας και αποστέλλονται οι ειδοποιήσεις σε αναμονή, σε ώρα τμήματος. Προεπιλογή 07:00.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftNotificationPolicy.ExemptFromStaffingSuppression" xml:space="preserve">
+    <value>Αποστολή ειδοποιήσεων βαρδιών ανεξάρτητα από το επίπεδο διαθεσιμότητας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftNotificationPolicy.ExemptFromStaffingSuppression" xml:space="preserve">
+    <value>Μέλη των οποίων το επίπεδο διαθεσιμότητας θα σταματούσε αλλιώς τις ειδοποιήσεις (για παράδειγμα Μη διαθέσιμος) λαμβάνουν παρ' όλα αυτά ειδοποιήσεις βαρδιών. Τα απενεργοποιημένα και διαγραμμένα μέλη ποτέ. Ανενεργό από προεπιλογή.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftNotificationPolicy.ApproverRoleIds" xml:space="preserve">
+    <value>Ρόλοι εγκρινόντων</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftNotificationPolicy.ApproverRoleIds" xml:space="preserve">
+    <value>Τα μέλη αυτών των ρόλων λαμβάνουν επίσης αιτήματα έγκρισης εγγραφών και ανταλλαγών, επιπλέον των διαχειριστών τμήματος και ομάδων. Η λήψη ενός αιτήματος δεν τους δίνει από μόνη της το δικαίωμα να αποφασίσουν. Κανένας ρόλος από προεπιλογή.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftNotificationPolicy.StartingLeadMinutes" xml:space="preserve">
+    <value>Χρόνος υπενθύμισης (λεπτά)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftNotificationPolicy.StartingLeadMinutes" xml:space="preserve">
+    <value>Πόσα λεπτά πριν ξεκινήσει μια ημέρα βάρδιας αποστέλλεται η υπενθύμιση και ενεργοποιείται το έναυσμα ροής εργασιών «Έναρξη ημέρας βάρδιας» (0 στην έναρξη, έως 1440). Προεπιλογή 60.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftNotificationPolicy.RemindersEnabled" xml:space="preserve">
+    <value>Αποστολή υπενθύμισης πριν από κάθε ημέρα βάρδιας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftNotificationPolicy.RemindersEnabled" xml:space="preserve">
+    <value>Τα μέλη που εργάζονται την ημέρα λαμβάνουν υπενθύμιση πριν ξεκινήσει· κάθε μέλος μπορεί να την απενεργοποιήσει. Η υπενθύμιση 24 ωρών ακολουθεί επίσης αυτή τη ρύθμιση. Ενεργό από προεπιλογή.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-workspace" xml:space="preserve">
+    <value>Χώρος εργασίας βαρδιών</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-workspace" xml:space="preserve">
+    <value>Ένα σημείο για το πρόγραμμα: πίνακας σύνθεσης ανά ομάδα, ρόλο και θέση, ένα ημερολόγιο, πίνακας εγγραφών με λίστες αναμονής, Το πρόγραμμά μου, εισερχόμενα εγκρίσεων, λωρίδα κάλυψης, προβολή ημέρας βάρδιας και επεξεργαστής βάρδιας σε μία σελίδα. Κάθε αλλαγή στον πίνακα ρωτά: Μόνο αυτή την ημέρα ή Από αυτή την ημέρα και μετά.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-workspace" xml:space="preserve">
+    <value>Ανοίξτε τις Βάρδιες. Οι επόπτες ξεκινούν από τον Πίνακα και τα μέλη από Το πρόγραμμά μου. Δημιουργήστε μια βάρδια στον επεξεργαστή, τοποθετήστε άτομα στον πίνακα και χρησιμοποιήστε «Μόνο αυτή την ημέρα» για μεμονωμένες αλλαγές και «Από αυτή την ημέρα και μετά» για μόνιμες. Όλες οι ρυθμίσεις βαρδιών βρίσκονται στις Ρυθμίσεις.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-templates" xml:space="preserve">
+    <value>Πρότυπα προγράμματος, αντιγραφή και μαζικές αλλαγές</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-templates" xml:space="preserve">
+    <value>Αποθηκεύει τη σύνθεση μιας ημέρας ή τον ορισμό μιας βάρδιας ως πρότυπο, το εφαρμόζει σε άλλες ημέρες, αντιγράφει μια ημέρα ή μια εβδομάδα και αλλάζει πολλές ημέρες μαζί, μία φορά ή από μια ημέρα και μετά. Όλα δείχνουν πρώτα προεπισκόπηση και ελέγχουν τους κανόνες εργασίας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-templates" xml:space="preserve">
+    <value>Ανοίξτε Βάρδιες, μετά Ρυθμίσεις, μετά Πρότυπα. Αποθηκεύστε τη σύνθεση μιας ημέρας από την προβολή ημέρας ή μια βάρδια ως πρότυπο ορισμού, εφαρμόστε το σε επιλεγμένες ημέρες μετά την προεπισκόπηση ή δημιουργήστε από αυτό νέα βάρδια. Η αντιγραφή και οι μαζικές αλλαγές βρίσκονται στον πίνακα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-notifications" xml:space="preserve">
+    <value>Ειδοποιήσεις βαρδιών</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-notifications" xml:space="preserve">
+    <value>Στέλνει ειδοποιήσεις βαρδιών μόνο στα μέλη που αφορά μια αλλαγή, ποτέ σε όλο το τμήμα, και τίποτα για αποθήκευση χωρίς αλλαγή. Τα μέλη επιλέγουν κατηγορίες και ημερήσια σύνοψη· το τμήμα ορίζει ώρες ησυχίας, ρόλους εγκρινόντων και την υπενθύμιση πριν από κάθε ημέρα βάρδιας. Οι ειδοποιήσεις push ανοίγουν την ημέρα βάρδιας στις εφαρμογές.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-notifications" xml:space="preserve">
+    <value>Ανοίξτε Βάρδιες, μετά Ρυθμίσεις, μετά Ρυθμίσεις ειδοποιήσεων (διαχειριστές τμήματος) για να ορίσετε ώρα σύνοψης, ώρες ησυχίας, ρόλους εγκρινόντων και την υπενθύμιση. Τα μέλη επιλέγουν τι λαμβάνουν στις Ειδοποιήσεις των βαρδιών μου.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-sharing" xml:space="preserve">
+    <value>Κοινοποίηση προγράμματος και ροές ημερολογίου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-sharing" xml:space="preserve">
+    <value>Δημοσιεύει το πρόγραμμα εκτός Resgrid: προσωπική ροή ημερολογίου για κάθε μέλος, ροές ημερολογίου τμήματος, ανακλήσιμους ζωντανούς συνδέσμους προγράμματος, οθόνες σταθμών, εκτυπώσιμο ή PDF πρόγραμμα ημέρας και κοινοποίηση του προγράμματος βαρδιών σε συνδεδεμένα τμήματα. Οι κοινόχρηστες προβολές δεν δείχνουν ποτέ στοιχεία επικοινωνίας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-sharing" xml:space="preserve">
+    <value>Τα μέλη ανοίγουν Βάρδιες, μετά Κοινοποίηση, και επιλέγουν «Εγγραφή στις βάρδιές μου». Δώστε το δικαίωμα «Κοινοποίηση προγραμμάτων βαρδιών» στους ρόλους που δημοσιεύουν προγράμματα· αυτοί δημιουργούν ροές τμήματος, ζωντανούς συνδέσμους και οθόνες σταθμών στην ίδια σελίδα. Κάθε σύνδεσμος εμφανίζεται μία φορά και μπορεί να αντικατασταθεί ή να απενεργοποιηθεί.</value>
     <comment>machine-translated</comment>
   </data>
 </root>

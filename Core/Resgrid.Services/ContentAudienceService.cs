@@ -103,7 +103,10 @@ namespace Resgrid.Services
 							if (shift == null || shift.DepartmentId != departmentId)
 								break;
 							shift = await _shiftsService.PopulateShiftData(shift, false, true, false, false, false);
-							ids.UnionWith((shift?.Personnel ?? new List<ShiftPerson>()).Where(p => p != null).Select(p => p.UserId));
+							// SM2 VS9: the standing roster is effective-dated; the audience is who is on it today (department-local).
+							var shiftDepartment = await _departmentsService.GetDepartmentByIdAsync(departmentId, false);
+							ids.UnionWith(Resgrid.Model.Roster.StandingRoster.Current(shift?.Personnel ?? new List<ShiftPerson>(), shiftDepartment)
+								.Where(p => p != null).Select(p => p.UserId));
 						}
 						break;
 				}
@@ -158,6 +161,8 @@ namespace Resgrid.Services
 			var shiftPersons = await _shiftsService.GetShiftPersonsForUserAsync(userId) ?? new List<ShiftPerson>();
 			if (shiftPersons.Count > 0)
 			{
+				// SM2 VS9: only standing rows in effect today (department-local) make the member part of a shift.
+				shiftPersons = Resgrid.Model.Roster.StandingRoster.Current(shiftPersons, await _departmentsService.GetDepartmentByIdAsync(departmentId, false));
 				var departmentShiftIds = new HashSet<int>((await _shiftsService.GetAllShiftsByDepartmentAsync(departmentId) ?? new List<Shift>()).Select(s => s.ShiftId));
 				foreach (var person in shiftPersons)
 					if (person != null && departmentShiftIds.Contains(person.ShiftId))

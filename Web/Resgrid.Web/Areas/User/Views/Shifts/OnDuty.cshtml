@@ -20,27 +20,16 @@
 	}
 }
 
-<div class="row wrapper border-bottom white-bg page-heading">
-	<div class="col-sm-8">
-		<h2>@localizer["OnDutyHeader"]</h2>
-		<ol class="breadcrumb">
-			<li>
-				<a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a>
-			</li>
-			<li>
-				<a asp-controller="Shifts" asp-action="Index" asp-route-area="User">@localizer["ShiftsHeader"]</a>
-			</li>
-			<li class="active">
-				<strong>@localizer["OnDutyHeader"]</strong>
-			</li>
-		</ol>
-	</div>
-	<div class="col-sm-4">
-		<div class="btn-group top-page-buttons" style="float:right;padding-right:15px;">
-			<a class="btn btn-primary top-button" asp-controller="Shifts" asp-action="OnDuty" asp-route-area="User">@localizer["RefreshButton"]</a>
-		</div>
-	</div>
-</div>
+@{
+	// The Shifts workspace shell (SM2): heading and the workspace strip.
+	ViewData["WorkspaceTitle"] = localizer["OnDutyHeader"].Value;
+	ViewData["WorkspaceTab"] = Resgrid.Web.ViewComponents.ShiftWorkspaceTabKeys.OnDuty;
+	Func<dynamic, Microsoft.AspNetCore.Html.IHtmlContent> headerActions = @<text>
+		<a class="btn btn-default" asp-controller="Shifts" asp-action="OnDuty" asp-route-area="User">@localizer["RefreshButton"]</a>
+	</text>;
+	ViewData["HeaderActions"] = headerActions;
+}
+@await Html.PartialAsync("~/Areas/User/Views/ShiftWorkspace/_Shell.cshtml")
 
 <div class="row">
 	<div class="col-xs-12">
@@ -61,7 +50,7 @@
 				<div class="ibox float-e-margins">
 					<div class="ibox-title" style="@ColorStyle(shift.Color)">
 						<h5>
-							<a asp-controller="Shifts" asp-action="ViewShift" asp-route-area="User" asp-route-shiftDayId="@shift.ShiftDayId">@shift.ShiftName</a>
+							<a asp-controller="ShiftWorkspace" asp-action="Day" asp-route-area="User" asp-route-shiftDayId="@shift.ShiftDayId">@shift.ShiftName</a>
 							<small>@FormatTime(shift.Start) - @FormatTime(shift.End)</small>
 						</h5>
 						<div class="ibox-tools">
@@ -125,8 +114,12 @@
 
 @section Scripts
 {
+	<script src="~/js/app/common/signalr/resgrid.common.signalr.js" asp-append-version="true"></script>
+	<script src="~/js/app/internal/shifts/resgrid.shifts.realtime.js" asp-append-version="true"></script>
 	<script>
 		// Dispatchers leave this open: keep it current without a manual refresh.
 		setTimeout(function () { window.location.reload(); }, 60000);
+		// Shifts SM1 realtime: a roster change reloads it sooner (several changes in one action reload once).
+		resgrid.shifts.realtime.onRosterUpdated(function () { window.location.reload(); }, { debounceMs: 2000 });
 	</script>
 }

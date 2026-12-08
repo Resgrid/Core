@@ -97,7 +97,7 @@ namespace Resgrid.Model.WorkforcePay
 		/// <summary>Whether the line's hours were paid when the card was priced (its pay code's IsPaid then; comp lines always): the Business Ops
 		/// copy of a frozen card reads this, not the code as it is later. Null on lines priced before it was kept.</summary>
 		public bool? Paid { get; set; }
-		/// <summary><see cref="Resgrid.Model.Workforce.WorkHoursTypes"/> of the line when the card was priced (the code's costing pay code then). Null on
+		/// <summary><see cref="Resgrid.Model.Workforce.PayCodes"/> of the line when the card was priced (the code's costing pay code then). Null on
 		/// lines priced before it was kept.</summary>
 		public int? HoursType { get; set; }
 	}

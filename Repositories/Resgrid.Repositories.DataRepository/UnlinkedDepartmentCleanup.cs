@@ -43,7 +43,7 @@ namespace Resgrid.Repositories.DataRepository
 			"LmsMemberSeats", "LmsAddonLapses", "LmsAddonStates", "WorkforceProSeats", "WorkforceProAddonStates",
 			"DepartmentTaskFiles", "DepartmentTaskRecurrences", "DepartmentTaskEvents", "DepartmentTasks", "DepartmentTaskCategories", "ChecklistReviewActions", "ChecklistReviews", "ChecklistReviewPolicies",
 			"ShiftLogLinks", "ShiftLogAnchors",
-			"WorkforcePayrollExportBatches", "WorkforcePayrollExportProfiles", "WorkforceAccrualEntries", "WorkforceAccrualRules", "WorkforceAccrualBanks", "WorkforceTimePunches", "WorkforceTimecardEvents", "WorkforceTimeEntries", "WorkforceTimecards", "WorkforcePayMembers", "WorkforcePayRuleSets", "WorkforcePayCalendars", "WorkforcePayCodes",
+			"WorkforceTimeClockKiosks", "WorkforcePayrollExportBatches", "WorkforcePayrollExportProfiles", "WorkforceAccrualEntries", "WorkforceAccrualRules", "WorkforceAccrualBanks", "WorkforceTimePunches", "WorkforceTimecardEvents", "WorkforceTimeEntries", "WorkforceTimecards", "WorkforcePayMembers", "WorkforcePayRuleSets", "WorkforcePayCalendars", "WorkforcePayCodes",
 			"FireImpairmentNotifications", "FireImpairmentIntervals", "FireImpairmentSystems", "FireImpairments", "FireWatchEvents", "FireWatchRounds",
 			"FireWatchCheckpoints", "FireWatchWatchers", "FireWatches", "FireWatchTypes", "ReadinessLabels",
 			"AssetServiceEvents", "AssetRequirementStates", "AssetRouteRuns", "AssetServiceRequirements", "AssetClasses",
@@ -57,10 +57,12 @@ namespace Resgrid.Repositories.DataRepository
 			"TimeOffSlotClaims", "TimeOffRequestFiles", "TimeOffDecisions", "TimeOffRequests", "TimeOffBlackouts", "TimeOffPolicies", "TimeOffTypes",
 			"ShiftTradeLedgerEntries", "ShiftTradePolicies",
 			"ShiftReliefDays", "ReliefRuleMembers", "ReliefRules", "ShiftDayExceptions", "ShiftRotations", "RotationPatterns", "ShiftPositions", "PersonnelRoleCoverages",
+			"ShiftSeatOverrides",
 			"MemberAvailabilities", "MemberLaborClasses", "ShiftSegmentAdjustments", "LaborRuleOptOuts", "LaborRuleOverrides", "LaborRules", "LaborRuleSets",
 			"ShiftCoverageAlerts",
 			"VacancyOfferChainCheckpoints", "VacancyOfferEvents", "VacancyOffers", "VacancyCampaigns", "StaffingVacancies",
-			"RecallResponses", "Recalls", "ShiftDeploymentHolds"
+			"RecallResponses", "Recalls", "ShiftDeploymentHolds",
+			"ShiftNotificationQueue", "ShiftNotificationPreferences", "RosterShareViews", "RosterShareTokens", "ShiftTemplates"
 		};
 
 		public static async Task DeleteWithinTransactionAsync(DbConnection connection, DbTransaction transaction, int departmentId, DatabaseTypes type, CancellationToken ct = default)
@@ -153,6 +155,8 @@ namespace Resgrid.Repositories.DataRepository
 			// positions and the role coverage hierarchy (M0448). No foreign keys. The off-duty relief periods go with MemberLeavePeriods.
 			await Delete("ShiftReliefDays", "ReliefRuleMembers", "ReliefRules", "ShiftDayExceptions", "ShiftRotations", "RotationPatterns", "ShiftPositions",
 				"PersonnelRoleCoverages");
+			// Shifts SM3 seat qualification overrides (M0459). No foreign keys.
+			await Delete("ShiftSeatOverrides");
 			// Shifts SM4 availability, labor classes and segment adjustments (M0449), labor rules with overrides and opt-outs (M0450) and
 			// coverage alerts (M0451). No foreign keys.
 			await Delete("MemberAvailabilities", "MemberLaborClasses", "ShiftSegmentAdjustments", "LaborRuleOptOuts", "LaborRuleOverrides", "LaborRules",
@@ -161,6 +165,9 @@ namespace Resgrid.Repositories.DataRepository
 			// recalls, their responses and deployment holds (M0453; the holds' off-duty periods go with MemberLeavePeriods). No foreign keys.
 			await Delete("VacancyOfferChainCheckpoints", "VacancyOfferEvents", "VacancyOffers", "VacancyCampaigns", "StaffingVacancies",
 				"RecallResponses", "Recalls", "ShiftDeploymentHolds");
+			// Shifts SM1 notification preferences and held notices, roster share tokens (M0454) and SM2 share views and templates (M0455).
+			// Views before their tokens; no foreign keys.
+			await Delete("ShiftNotificationQueue", "ShiftNotificationPreferences", "RosterShareViews", "RosterShareTokens", "ShiftTemplates");
 
 			// Intake channels and their message audit, voice intake sessions, AI destination advice and review requests, dedicated
 			// numbers and their billing accounts (M0323); no foreign keys. The department deletion flow reads the numbers still held at the
@@ -240,7 +247,7 @@ namespace Resgrid.Repositories.DataRepository
 			// Workforce Pro SM7 time and pay (M0443): export batches and profiles, the accrual ledger, rules and banks, punches, the timecard
 			// timeline, entries and cards, then member pay setup, rule sets, calendars and pay codes; no foreign keys. Member pay rates are
 			// EmployeeCompensationProfiles rows (member scope), purged with the Business Ops compensation tables
-			await Delete("WorkforcePayrollExportBatches", "WorkforcePayrollExportProfiles", "WorkforceAccrualEntries", "WorkforceAccrualRules", "WorkforceAccrualBanks", "WorkforceTimePunches", "WorkforceTimecardEvents", "WorkforceTimeEntries", "WorkforceTimecards", "WorkforcePayMembers", "WorkforcePayRuleSets", "WorkforcePayCalendars", "WorkforcePayCodes");
+			await Delete("WorkforceTimeClockKiosks", "WorkforcePayrollExportBatches", "WorkforcePayrollExportProfiles", "WorkforceAccrualEntries", "WorkforceAccrualRules", "WorkforceAccrualBanks", "WorkforceTimePunches", "WorkforceTimecardEvents", "WorkforceTimeEntries", "WorkforceTimecards", "WorkforcePayMembers", "WorkforcePayRuleSets", "WorkforcePayCalendars", "WorkforcePayCodes");
 
 			// Industrial ERT fire protection (M0424, M0425) and scan labels (M0426); no foreign keys
 			await Delete("FireImpairmentNotifications", "FireImpairmentIntervals", "FireImpairmentSystems", "FireImpairments");

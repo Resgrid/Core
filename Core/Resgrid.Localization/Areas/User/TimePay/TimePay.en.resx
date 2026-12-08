@@ -817,6 +817,33 @@
   <data name="FormatPipe" xml:space="preserve">
     <value>Pipe separated (|)</value>
   </data>
+  <data name="FormatXlsx" xml:space="preserve">
+    <value>Spreadsheet (.xlsx)</value>
+  </data>
+  <data name="EgressTitle" xml:space="preserve">
+    <value>Sending files out of Resgrid</value>
+  </data>
+  <data name="EgressHelp" xml:space="preserve">
+    <value>Downloading a payroll file from the export page needs nothing more. A workflow step on the Payroll exported trigger can also email or upload the file to a destination your department chooses; it sends files only after someone with Export payroll acknowledges that for this profile. Changing the format, columns or amounts clears the acknowledgement.</value>
+  </data>
+  <data name="EgressAcknowledgedOn" xml:space="preserve">
+    <value>Acknowledged on {0}: workflow steps may send this profile's files.</value>
+  </data>
+  <data name="EgressNotAcknowledged" xml:space="preserve">
+    <value>Not acknowledged: workflow steps do not send this profile's files.</value>
+  </data>
+  <data name="EgressAcknowledge" xml:space="preserve">
+    <value>Acknowledge sending files</value>
+  </data>
+  <data name="EgressWithdraw" xml:space="preserve">
+    <value>Withdraw the acknowledgement</value>
+  </data>
+  <data name="EgressAcknowledged" xml:space="preserve">
+    <value>Workflow steps may now send this profile's files.</value>
+  </data>
+  <data name="EgressWithdrawn" xml:space="preserve">
+    <value>Workflow steps no longer send this profile's files.</value>
+  </data>
   <data name="FormatSemicolon" xml:space="preserve">
     <value>Semicolon separated</value>
   </data>
@@ -1656,5 +1683,146 @@
   </data>
   <data name="PresetLegalNotice" xml:space="preserve">
     <value>Not legal advice. Presets (US FLSA 40-hour week and 7(k), private EMS, EU and UK working time) are suggested starting points from published rules. Overtime thresholds, work periods and averaging limits differ by jurisdiction and agreement and change over time. Confirm every number with the laws of your jurisdiction, your labor agreements and your legal or payroll counsel before you pay from a rule set.</value>
+  </data>
+  <data name="ErrorApproverHasLines" xml:space="preserve">
+    <value>You added or changed lines on this timecard, so another approver must approve it.</value>
+  </data>
+  <data name="ApproverHasLinesNote" xml:space="preserve">
+    <value>You added or changed lines on this card. Another approver approves it.</value>
+  </data>
+  <data name="ErrorLocationRequired" xml:space="preserve">
+    <value>Your department accepts punches only at a station. Allow location on this device and try again, or enter a station code.</value>
+  </data>
+  <data name="ErrorOutsideGeofence" xml:space="preserve">
+    <value>This punch is outside every station your department checks. Punch at a station, or enter a station code.</value>
+  </data>
+  <data name="ErrorKioskCodeInvalid" xml:space="preserve">
+    <value>That station code is not current. Enter the code the station screen shows now.</value>
+  </data>
+  <data name="ErrorKioskNotFound" xml:space="preserve">
+    <value>That station kiosk was not found.</value>
+  </data>
+  <data name="ErrorPaySourcesUnavailable" xml:space="preserve">
+    <value>Shift records could not be read just now, so the timecard was not rebuilt. Try again in a few minutes.</value>
+  </data>
+  <data name="Finding_recall_callback" xml:space="preserve">
+    <value>Answered a recall as coming: confirm the callback hours worked.</value>
+  </data>
+  <data name="Finding_nominal_fee_ceiling" xml:space="preserve">
+    <value>Per-call and stipend pay this period is above the department's nominal-fee share. Confirm with your own adviser.</value>
+  </data>
+  <data name="Finding_status_guard" xml:space="preserve">
+    <value>Volunteer-type pay (per call or stipend) on a day with paid hours. Confirm the volunteer work is not the same service.</value>
+  </data>
+  <data name="Finding_outside_geofence" xml:space="preserve">
+    <value>Punched outside every station the department checks.</value>
+  </data>
+  <data name="Finding_balance_short" xml:space="preserve">
+    <value>Leave on this card is more than the leave balance.</value>
+  </data>
+  <data name="RuleKindPerCallPay" xml:space="preserve">
+    <value>Per-call pay</value>
+  </data>
+  <data name="RuleKindNominalFeeCeiling" xml:space="preserve">
+    <value>Nominal-fee ceiling (volunteers)</value>
+  </data>
+  <data name="RuleKindStatusGuard" xml:space="preserve">
+    <value>Status guard (paid staff volunteering)</value>
+  </data>
+  <data name="GeofenceMode" xml:space="preserve">
+    <value>Punch location check</value>
+  </data>
+  <data name="GeofenceModeOff" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="GeofenceModeRecord" xml:space="preserve">
+    <value>Record, and flag punches outside a station</value>
+  </data>
+  <data name="GeofenceModeRequire" xml:space="preserve">
+    <value>Accept punches only at a station</value>
+  </data>
+  <data name="GeofenceRadiusMeters" xml:space="preserve">
+    <value>Station radius (meters)</value>
+  </data>
+  <data name="GeofenceHelp" xml:space="preserve">
+    <value>Checks each punch's position against the department's station locations. The accuracy the device reports widens the radius. A station code from a kiosk screen counts as a punch at that station.</value>
+  </data>
+  <data name="PunchPlaceNoLocation" xml:space="preserve">
+    <value>No location</value>
+  </data>
+  <data name="PunchPlaceInside" xml:space="preserve">
+    <value>At a station</value>
+  </data>
+  <data name="PunchPlaceOutside" xml:space="preserve">
+    <value>Outside stations</value>
+  </data>
+  <data name="PunchPlaceNoStation" xml:space="preserve">
+    <value>Not checked</value>
+  </data>
+  <data name="PunchPlaceKiosk" xml:space="preserve">
+    <value>Station kiosk</value>
+  </data>
+  <data name="LastPunchOutsideGeofence" xml:space="preserve">
+    <value>Your last punch was outside every station. Your approver sees it on your timecard.</value>
+  </data>
+  <data name="StationCode" xml:space="preserve">
+    <value>Station code</value>
+  </data>
+  <data name="StationCodeHelp" xml:space="preserve">
+    <value>Optional: the code on a station kiosk screen.</value>
+  </data>
+  <data name="GeofenceRecordHint" xml:space="preserve">
+    <value>Your department records where punches are made. Your browser asks for your location.</value>
+  </data>
+  <data name="GeofenceRequireHint" xml:space="preserve">
+    <value>Your department accepts punches only at a station. Your browser asks for your location, or enter a station code.</value>
+  </data>
+  <data name="StationKiosks" xml:space="preserve">
+    <value>Station kiosks</value>
+  </data>
+  <data name="StationKiosk" xml:space="preserve">
+    <value>Station kiosk</value>
+  </data>
+  <data name="StationKiosksHelp" xml:space="preserve">
+    <value>Open a kiosk screen on a station device. Members enter or scan its code on their own phone to punch at that station. The code changes every 30 seconds.</value>
+  </data>
+  <data name="NoKiosks" xml:space="preserve">
+    <value>No station kiosks yet.</value>
+  </data>
+  <data name="OpenKioskScreen" xml:space="preserve">
+    <value>Open screen</value>
+  </data>
+  <data name="AddKiosk" xml:space="preserve">
+    <value>Add a kiosk</value>
+  </data>
+  <data name="Station" xml:space="preserve">
+    <value>Station</value>
+  </data>
+  <data name="NoStation" xml:space="preserve">
+    <value>No station</value>
+  </data>
+  <data name="Archive" xml:space="preserve">
+    <value>Archive</value>
+  </data>
+  <data name="KioskSaved" xml:space="preserve">
+    <value>Kiosk saved.</value>
+  </data>
+  <data name="KioskScreenHelp" xml:space="preserve">
+    <value>To punch here, enter this code in your phone's time clock, or scan it.</value>
+  </data>
+  <data name="KioskCodeChangesIn" xml:space="preserve">
+    <value>The code changes in {0} seconds.</value>
+  </data>
+  <data name="KioskQrAlt" xml:space="preserve">
+    <value>Scan to open your time clock with this station's code</value>
+  </data>
+  <data name="ErrorApprovalChainDecides" xml:space="preserve">
+    <value>Your department's approval chain for timecards decides this card. Open it on the Approvals page, or return it to the member.</value>
+  </data>
+  <data name="ApprovalChainNote" xml:space="preserve">
+    <value>Your department's approval chain decides this card.</value>
+  </data>
+  <data name="OpenApproval" xml:space="preserve">
+    <value>Open the approval</value>
   </data>
 </root>

@@ -1,0 +1,36 @@
+/* Shifts workspace (shifts plan SM2 §5.2): the module strip (ShiftWorkspaceTabs) sits first in the heading's navigation slot; a
+   sub-module's own sections follow as a second, lighter strip so the two levels read apart. */
+.rgw-shift-workspace-tabs { margin: 0; }
+.rgw-shift-workspace-tabs + .rgw-module-tabs { margin-top: 8px; padding-top: 8px; border-top: 1px solid #e7eaec; }
+.rgw-page-heading .rgw-shift-workspace-tabs + .rgw-module-tabs > li > a,
+.rgw-page-heading .rgw-shift-workspace-tabs + .rgw-module-tabs > li > form > button {
+    min-height: 30px;
+    padding: 4px 9px;
+    background: #fff;
+    font-weight: 600;
+}
+.rgw-page-heading .rgw-shift-workspace-tabs + .rgw-module-tabs > li.active > a,
+.rgw-page-heading .rgw-shift-workspace-tabs + .rgw-module-tabs > li.active > form > button { background: #245b7c; border-color: #245b7c; color: #fff; }
+
+/* Settings hub cards. */
+.rgw-shift-settings { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 15px; }
+.rgw-shift-settings .rgw-shift-settings-card { display: block; height: 100%; padding: 14px 16px; border: 1px solid #e7eaec; border-radius: 3px; background: #fff; color: inherit; }
+.rgw-shift-settings .rgw-shift-settings-card:hover,
+.rgw-shift-settings .rgw-shift-settings-card:focus { border-color: #1c84c6; text-decoration: none; }
+.rgw-shift-settings .rgw-shift-settings-card:focus-visible { outline: 2px solid #1c84c6; outline-offset: 2px; }
+.rgw-shift-settings h3 { margin: 0 0 6px; font-size: 15px; color: #245b7c; }
+.rgw-shift-settings h3 .fa { margin-right: 6px; }
+.rgw-shift-settings p { margin: 0; color: #5f6b75; }
+.rgw-shift-settings-group { margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: #5f6b75; }
+.rgw-shift-settings + .rgw-shift-settings-group { margin-top: 20px; }
+
+/* A shift's color beside its name in lists. */
+.rgw-shift-swatch { display: inline-block; width: 12px; height: 12px; margin-right: 6px; border-radius: 2px; vertical-align: -1px; border: 1px solid rgba(0, 0, 0, .15); }
+
+/* Row actions and small inline forms on the workspace lists (templates, static shifts). */
+#shift-workspace-templates .rgw-row-actions,
+#shift-workspace-crews .rgw-row-actions { white-space: nowrap; }
+.rgw-inline-form { display: inline-flex; gap: 4px; align-items: center; margin: 0 0 0 4px; vertical-align: middle; }
+.rgw-inline-form .input-sm { width: 12em; }
+.rgw-legend { border: 0; margin: 0; font-size: inherit; font-weight: 700; }
+.rgw-form-actions { display: flex; flex-wrap: wrap; gap: 8px; }

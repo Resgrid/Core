@@ -10,9 +10,15 @@ namespace Resgrid.Model
 	public enum DutyWindowSourceKinds
 	{
 		/// <summary>A day of a shift (<see cref="ShiftDay"/>); SourceId is the ShiftDayId.</summary>
-		ShiftDay = 1
+		ShiftDay = 1,
 
-		// SM1 adds static-shift crews; SM4 adds time off (shifts plan §13.12).
+		/// <summary>
+		/// A day of a static (unit) shift's crew (SM1, D6): SourceId is 0 and <see cref="ShiftDutyStaffingChange.SourceKey"/> holds the
+		/// WorkshiftDayId (static shift ids are text). Only when the department's automation includes static shifts.
+		/// </summary>
+		StaticShiftDay = 2
+
+		// SM4 time off is read as leave by the planner, not as a window source (shifts plan §13.12).
 	}
 
 	/// <summary>
@@ -78,8 +84,14 @@ namespace Resgrid.Model
 		/// <summary>A <see cref="DutyWindowSourceKinds"/> value.</summary>
 		public int SourceKind { get; set; }
 
-		/// <summary>The ShiftDayId for <see cref="DutyWindowSourceKinds.ShiftDay"/>.</summary>
+		/// <summary>The ShiftDayId for <see cref="DutyWindowSourceKinds.ShiftDay"/>; 0 for a static shift day.</summary>
 		public int SourceId { get; set; }
+
+		/// <summary>
+		/// The text source id (M0454): the WorkshiftDayId for <see cref="DutyWindowSourceKinds.StaticShiftDay"/>, empty for shift days. Part
+		/// of the window key.
+		/// </summary>
+		public string SourceKey { get; set; } = String.Empty;
 
 		public int ShiftId { get; set; }
 

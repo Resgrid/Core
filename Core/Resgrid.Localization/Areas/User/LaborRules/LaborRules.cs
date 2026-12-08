@@ -58,5 +58,28 @@ namespace Resgrid.Localization.Areas.User.LaborRules
 				return template;
 			}
 		}
+
+		/// <summary>The built-in overlap finding's name ("Overlapping shift").</summary>
+		public static string OverlapName(CultureInfo? culture = null) => Get("Kind.OverlappingShift", culture);
+
+		/// <summary>
+		/// The built-in overlap finding in words: the other shift (when known) and the overlapping hours ("Overlaps Station 1 A by 24 hours.").
+		/// </summary>
+		public static string ExplainOverlap(string? otherShift, decimal hours, CultureInfo? culture = null)
+		{
+			var c = culture ?? CultureInfo.CurrentUICulture;
+			var named = !string.IsNullOrWhiteSpace(otherShift);
+			var template = Get(named ? "Explain.OverlappingShift" : "Explain.OverlappingShiftUnnamed", c);
+			try
+			{
+				return named
+					? string.Format(c, template, otherShift!.Trim(), hours.ToString("0.##", c))
+					: string.Format(c, template, hours.ToString("0.##", c));
+			}
+			catch (FormatException)
+			{
+				return template;
+			}
+		}
 	}
 }

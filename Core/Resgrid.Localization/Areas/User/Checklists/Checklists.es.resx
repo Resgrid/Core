@@ -633,6 +633,9 @@
   <data name="AssignmentType2" xml:space="preserve"><value>Función del personal</value></data>
   <data name="AssignmentType3" xml:space="preserve"><value>Grupo o estación</value></data>
   <data name="AssignmentType4" xml:space="preserve"><value>Dotación de la unidad</value></data>
+  <data name="AssignmentType5" xml:space="preserve"><value>Dotación de turno</value></data>
+  <data name="AssignmentType6" xml:space="preserve"><value>Dotación de guardia</value></data>
+  <data name="AssignmentAnyCrew" xml:space="preserve"><value>Dotación de guardia (cualquiera)</value></data>
   <data name="AssignmentUnavailable" xml:space="preserve"><value>Seleccione una asignación disponible en esta organización.</value></data>
   <data name="CalendarInclude" xml:space="preserve"><value>Comprobaciones de disponibilidad</value></data>
   <data name="CalendarRange" xml:space="preserve"><value>Seleccione un intervalo de calendario de hasta 93 días.</value></data>
@@ -718,7 +721,7 @@
   <data name="StepScheduleAssignmentHint" xml:space="preserve"><value>Quién es responsable de la comprobación y cuánto tiempo tiene desde que se abre.</value></data>
   <data name="HelpFieldScheduleName" xml:space="preserve"><value>Aparece en la lista de pendientes, así que hágalo reconocible de un vistazo.</value></data>
   <data name="HelpFieldWindowMinutes" xml:space="preserve"><value>Cuánto tiempo tiene el personal para terminar la comprobación desde que se abre. Después cuenta como perdida.</value></data>
-  <data name="HelpFieldAssignment" xml:space="preserve"><value>El enrutamiento automático envía la comprobación a quien tenga el objetivo. Elija persona, rol, grupo o unidad para anularlo.</value></data>
+  <data name="HelpFieldAssignment" xml:space="preserve"><value>El enrutamiento automático envía la comprobación a quien tenga el objetivo. Elija persona, rol, grupo, unidad o dotación de turno para anularlo. La dotación se calcula cada vez: sus miembros o quienes estén de guardia en ese momento.</value></data>
   <data name="The witness signs at L2 (a fresh step-up or a passkey), bound to the content of the completion" xml:space="preserve">
     <value>El testigo firma en L2 (una nueva verificación de identidad o una llave de acceso), con la firma vinculada al contenido de la ejecución completada</value>
     <comment>machine-translated</comment>

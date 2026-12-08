@@ -437,4 +437,10 @@
   <data name="CodeLegalNotice" xml:space="preserve">
     <value>Not legal advice. The 10-hour impairment threshold, watch durations and watch type presets follow published standards (NFPA 25, NFPA 51B) and insurer guidance as suggested starting points. Your adopted fire code, authority having jurisdiction and insurer may require something different: confirm every number with them before you rely on it.</value>
   </data>
+  <data name="WatcherCrew" xml:space="preserve"><value>Watchers from a crew</value></data>
+  <data name="WatcherCrewNone" xml:space="preserve"><value>No crew</value></data>
+  <data name="WatcherCrewOnDuty" xml:space="preserve"><value>On-duty crew (any)</value></data>
+  <data name="WatcherCrewHelp" xml:space="preserve"><value>Adds the members of the crew who are on duty when the watch starts, from the roster. The hot work operator is left out.</value></data>
+  <data name="ErrorCrewNotFound" xml:space="preserve"><value>That crew was not found. Crews come from shift rotations.</value></data>
+  <data name="ErrorCrewNoneOnDuty" xml:space="preserve"><value>Nobody from that crew is on duty to watch now.</value></data>
 </root>

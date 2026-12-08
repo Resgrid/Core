@@ -782,4 +782,7 @@
     <value>Запити на відпустку</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="KindTimecardApproval" xml:space="preserve">
+    <value>Табелі</value>
+  </data>
 </root>

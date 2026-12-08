@@ -32,7 +32,7 @@ namespace Resgrid.Repositories.DataRepository
 
 		private static readonly ConcurrentDictionary<Type, PropertyInfo[]> ColumnCache = new ConcurrentDictionary<Type, PropertyInfo[]>();
 
-		/// <summary>The citext columns of the M0428 and M0429 PostgreSQL twins (text everywhere else). Names are shared across the Workforce Pro
+		/// <summary>The citext columns of the Workforce Pro PostgreSQL twins (M0428 onward; text everywhere else). Names are shared across the Workforce Pro
 		/// tables: a column listed here is citext in every table that has it.</summary>
 		private static readonly HashSet<string> CaseInsensitiveColumns = new HashSet<string>(StringComparer.Ordinal)
 		{
@@ -42,7 +42,9 @@ namespace Resgrid.Repositories.DataRepository
 			// M0430 shift logs: who signed the handover off, acknowledged it and finalized the log (its reviewer is ReviewedByUserId, above).
 			"HandoverSignedByUserId", "AcknowledgedByUserId", "FinalizedByUserId",
 			// M0443 time and pay: the member a pay row, card, entry, punch or ledger line belongs to, and who submitted, approved and locked a card.
-			"UserId", "SubmittedByUserId", "ApprovedByUserId", "LockedByUserId"
+			"UserId", "SubmittedByUserId", "ApprovedByUserId", "LockedByUserId",
+			// M0457 crew anchors: the SM3 crew label on a shift-log anchor and a task recurrence ("A" matches "a", as the rotations compare it).
+			"Crew"
 		};
 
 		private static readonly int[] OpenStates =
@@ -558,15 +560,31 @@ namespace Resgrid.Repositories.DataRepository
 				new { DepartmentId = departmentId, Id = workshiftId }) == 1;
 		}
 
-		public async Task<List<(DateTime Day, string StartTime, string EndTime, int? Hours)>> ShiftDaysAsync(int departmentId, int shiftId, DateTime fromDay, DateTime untilDay)
+		public async Task<List<Resgrid.Model.ShiftDay>> ShiftDaysAsync(int departmentId, int shiftId, DateTime fromDay, DateTime untilDay)
 		{
 			var parameters = new DynamicParameters();
 			parameters.Add("DepartmentId", departmentId); parameters.Add("ShiftId", shiftId);
 			AddTimestamp(parameters, "From", fromDay.Date); AddTimestamp(parameters, "Until", untilDay.Date);
-			var sql = $"SELECT d.{Col("Day")} AS {Col("Day")}, s.{Col("StartTime")} AS {Col("StartTime")}, s.{Col("EndTime")} AS {Col("EndTime")}, s.{Col("Hours")} AS {Col("Hours")} " +
+			var sql = $"SELECT d.{Col("ShiftDayId")} AS {Col("ShiftDayId")}, d.{Col("Day")} AS {Col("Day")}, d.{Col("StartsOnUtc")} AS {Col("StartsOnUtc")}, d.{Col("EndsOnUtc")} AS {Col("EndsOnUtc")}, " +
+				$"s.{Col("StartTime")} AS {Col("StartTime")}, s.{Col("EndTime")} AS {Col("EndTime")}, s.{Col("Hours")} AS {Col("Hours")}, " +
+				$"s.{Col("StartMinuteOfDay")} AS {Col("StartMinuteOfDay")}, s.{Col("DurationMinutes")} AS {Col("DurationMinutes")} " +
 				$"FROM {Tbl("ShiftDays")} d INNER JOIN {Tbl("Shifts")} s ON s.{Col("ShiftId")} = d.{Col("ShiftId")} " +
 				$"WHERE s.{Col("DepartmentId")} = {P}DepartmentId AND s.{Col("ShiftId")} = {P}ShiftId AND d.{Col("Day")} >= {P}From AND d.{Col("Day")} < {P}Until ORDER BY d.{Col("Day")}";
-			return (await QueryAsync<ShiftDayRow>(sql, parameters)).Select(r => (r.Day, r.StartTime, r.EndTime, r.Hours)).ToList();
+			var rows = (await QueryAsync<ShiftDayRow>(sql, parameters)).ToList();
+			if (rows.Count == 0) return new List<Resgrid.Model.ShiftDay>();
+			// One shift: its times ride on every day (stored instants first, the times as the fallback, ShiftTimes.UtcWindowIn).
+			var first = rows[0];
+			var shift = new Resgrid.Model.Shift
+			{
+				ShiftId = shiftId, DepartmentId = departmentId, StartTime = first.StartTime, EndTime = first.EndTime, Hours = first.Hours,
+				StartMinuteOfDay = first.StartMinuteOfDay, DurationMinutes = first.DurationMinutes
+			};
+			return rows.Select(r => new Resgrid.Model.ShiftDay
+			{
+				ShiftDayId = r.ShiftDayId, ShiftId = shiftId, Day = r.Day, Shift = shift,
+				StartsOnUtc = r.StartsOnUtc.HasValue ? DateTime.SpecifyKind(r.StartsOnUtc.Value, DateTimeKind.Utc) : null,
+				EndsOnUtc = r.EndsOnUtc.HasValue ? DateTime.SpecifyKind(r.EndsOnUtc.Value, DateTimeKind.Utc) : null
+			}).ToList();
 		}
 
 		public async Task<bool> ShiftExistsAsync(int departmentId, int shiftId) =>
@@ -598,6 +616,11 @@ namespace Resgrid.Repositories.DataRepository
 			public string StartTime { get; set; }
 			public string EndTime { get; set; }
 			public int? Hours { get; set; }
+			public int ShiftDayId { get; set; }
+			public DateTime? StartsOnUtc { get; set; }
+			public DateTime? EndsOnUtc { get; set; }
+			public int? StartMinuteOfDay { get; set; }
+			public int? DurationMinutes { get; set; }
 		}
 
 		private sealed class SentStepRow

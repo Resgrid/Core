@@ -1,0 +1,68 @@
+﻿@model Resgrid.Web.Areas.User.Models.ShiftNotifications.MyShiftNotificationsView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftNotifications.ShiftNotifications> text
+@*
+    My shift notifications (SM1, every member): the shift notice categories the member gets in this department and, when the department
+    allows it, a daily digest. Changes to a shift day starting within 24 hours are always sent; the page says so under Assignments.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["MineTitle"];
+}
+
+@await Html.PartialAsync("_Shell", Model.Shell)
+
+<div class="row">
+    <div class="col-xs-12">
+        <div class="wrapper wrapper-content">
+            <div class="ibox float-e-margins" id="my-shift-notifications">
+                <div class="ibox-content">
+                    <p class="text-muted">@text["MineHelp"]</p>
+                    <form class="form-horizontal" role="form" asp-controller="ShiftNotifications" asp-action="Mine" asp-route-area="User" method="post" id="my-shift-notifications-form">
+                        @Html.AntiForgeryToken()
+
+                        <div class="form-group">
+                            <label class="col-sm-3 control-label">@text["CategoriesLabel"]</label>
+                            <div class="col-sm-9">
+                                <fieldset class="shift-notice-fieldset" id="shift-notice-categories">
+                                    <legend class="sr-only">@text["CategoriesLabel"]</legend>
+                                    @foreach (var category in Model.Categories)
+                                    {
+                                        <div class="checkbox">
+                                            <label>
+                                                <input type="checkbox" name="Receive" value="@category.Value" id="receive-@category.Key" @(category.Receive ? "checked" : "") aria-describedby="receive-@category.Key-help" />
+                                                <strong>@category.Label</strong>
+                                            </label>
+                                            <span class="help-block m-b-none" id="receive-@category.Key-help">
+                                                @category.Help
+                                                @if (!string.IsNullOrEmpty(category.Note))
+                                                {
+                                                    <em class="shift-notice-note" id="receive-@category.Key-note">@category.Note</em>
+                                                }
+                                            </span>
+                                        </div>
+                                    }
+                                </fieldset>
+                            </div>
+                        </div>
+
+                        @if (Model.DigestAllowed)
+                        {
+                            <div class="form-group" id="shift-notice-digest">
+                                <div class="col-sm-offset-3 col-sm-9">
+                                    <div class="checkbox"><label><input type="checkbox" asp-for="Digest" /> <strong>@text["DigestLabel"]</strong></label></div>
+                                    <span class="help-block m-b-none">@string.Format(text["DigestHelp"].Value, Model.DigestTime)</span>
+                                </div>
+                            </div>
+                        }
+
+                        <div class="form-group">
+                            <div class="col-sm-offset-3 col-sm-9">
+                                <a class="btn btn-white" asp-controller="Shifts" asp-action="Index" asp-route-area="User">@commonLocalizer["Cancel"]</a>
+                                <button class="btn btn-primary" type="submit" id="my-shift-notifications-save">@commonLocalizer["Save"]</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

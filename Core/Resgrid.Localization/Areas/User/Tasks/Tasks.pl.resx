@@ -399,4 +399,8 @@
   <data name="TaskReferenceAdopted" xml:space="preserve">
     <value>utworzone z tego wiersza; zapisywane z rekordem</value>
   </data>
+  <data name="Crews" xml:space="preserve"><value>Załogi</value></data>
+  <data name="OnDutyNow" xml:space="preserve"><value>teraz na służbie</value></data>
+  <data name="FireWatchTaskTitle" xml:space="preserve"><value>Działania po dozorze pożarowym: {0}</value></data>
+  <data name="ImpairmentTaskTitle" xml:space="preserve"><value>Działania po wyłączeniu z eksploatacji: {0}</value></data>
 </root>

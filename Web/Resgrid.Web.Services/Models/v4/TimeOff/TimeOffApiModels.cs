@@ -138,6 +138,10 @@ namespace Resgrid.Web.Services.Models.v4.TimeOff
 		/// <summary>TimeOffRequestStates: 0 Draft, 1 Pending, 2 Approved, 3 Denied, 4 Cancelled, 5 Withdrawn.</summary>
 		public int State { get; set; }
 
+		/// <summary>TimeOffRequestSources: 0 a member's request (or one a supervisor recorded), 1 a relief (Kelly) day a rotation's relief rule
+		/// granted. A relief request changes only from Shifts → Rotations: cancel and end early are refused (not_allowed).</summary>
+		public int Source { get; set; }
+
 		public string StateName { get; set; }
 
 		/// <summary>A document is attached (false when the caller may not see the request's details).</summary>

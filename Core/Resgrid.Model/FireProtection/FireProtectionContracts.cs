@@ -119,6 +119,12 @@ namespace Resgrid.Model.FireProtection
 		/// <summary>When the watch clock starts (a permit's "work completed at"); now when empty. Never in the future.</summary>
 		public DateTime? StartedOn { get; set; }
 		public List<string> WatcherUserIds { get; set; } = new List<string>();
+		/// <summary>
+		/// Shifts SM3 crew audience (optional, needs Shifts.Rotations): a crew label, or <see cref="Resgrid.Model.Rotations.CrewAudience.OnDutyCrew"/>
+		/// ("*") for every crew. When the watch starts it resolves through the roster to the crew's members on duty now, who join
+		/// <see cref="WatcherUserIds"/>; the hot work operator is left out. A label that names no crew, or a crew with nobody on duty, is refused.
+		/// </summary>
+		public string WatcherCrew { get; set; }
 		/// <summary>Checkpoint label ids (department checkpoint labels), in route order.</summary>
 		public List<string> CheckpointLabelIds { get; set; } = new List<string>();
 		/// <summary>Further checkpoints without a label (manual attestation only), in route order after the labelled ones.</summary>
@@ -257,6 +263,71 @@ namespace Resgrid.Model.Services
 
 		/// <summary>Worker 101, every minute: impairment thresholds, due and missed rounds, the escalation ladder.</summary>
 		Task<FireProtectionSweepResult> SweepAsync(DateTime utcNow, CancellationToken cancellationToken = default);
+
+		/// <summary>
+		/// Workforce Pro SM12 shift-log digest (2026-12-07): the watches running and the impairments in effect at any time in [fromUtc, toUtc),
+		/// as ids, times, the lead group and the watchers only (never titles, areas or notes). No gate: the digest checks
+		/// <c>IReadinessAccessService.CanUseFireProtectionAsync</c> before it asks.
+		/// </summary>
+		Task<FireProtectionActivity> ActivityAsync(int departmentId, DateTime fromUtc, DateTime toUtc);
+
+		/// <summary>
+		/// Workforce Pro SM11 review inbox lane 9 (2026-12-07): active watches whose monitoring period is over (ready to close) that the member
+		/// can close (Manage fire protection: every one; otherwise the watches they accepted as a watcher), oldest due first. Empty, never a
+		/// refusal, when the module is off or the member is not active.
+		/// </summary>
+		Task<FireWatchCloseOutQueue> CloseOutQueueAsync(FireProtectionActor actor, int take);
+
+		/// <summary>
+		/// Live labels for watch and impairment references the member may read (the read gate): a watch's title, an impairment's tag number and
+		/// title (operational text, never protected). Keyed by id; empty when the module is off or the member is not active. At most 100 ids.
+		/// </summary>
+		Task<Dictionary<string, string>> ReferenceLabelsAsync(FireProtectionActor actor, IReadOnlyCollection<string> watchIds, IReadOnlyCollection<string> impairmentIds);
+	}
+
+	/// <summary>Fire protection activity for a shift-log digest window (references only).</summary>
+	public sealed class FireProtectionActivity
+	{
+		public List<FireWatchActivity> Watches { get; set; } = new List<FireWatchActivity>();
+		public List<FireImpairmentActivity> Impairments { get; set; } = new List<FireImpairmentActivity>();
+	}
+
+	public sealed class FireWatchActivity
+	{
+		public string Id { get; set; }
+		public DateTime StartedOn { get; set; }
+		/// <summary>Closed or cancelled at; null while the watch runs.</summary>
+		public DateTime? EndedOn { get; set; }
+		public int? LeadGroupId { get; set; }
+		/// <summary>Members who held the watch (accepted) at any time in the window.</summary>
+		public List<string> WatcherUserIds { get; set; } = new List<string>();
+	}
+
+	public sealed class FireImpairmentActivity
+	{
+		public string Id { get; set; }
+		public DateTime StartedOn { get; set; }
+		/// <summary>Restored or cancelled at; null while the system is still out of service.</summary>
+		public DateTime? EndedOn { get; set; }
+	}
+
+	/// <summary>A watch ready to close, for the review inbox (ids and times; the watch's title is operational and shown as its label).</summary>
+	public sealed class FireWatchCloseOut
+	{
+		public string Id { get; set; }
+		public string Title { get; set; }
+		public DateTime StartedOn { get; set; }
+		/// <summary>When monitoring ended (the watch became ready to close).</summary>
+		public DateTime MonitoringEndOn { get; set; }
+		public int? LeadGroupId { get; set; }
+		public int Revision { get; set; }
+	}
+
+	public sealed class FireWatchCloseOutQueue
+	{
+		/// <summary>Every watch waiting for the member (Items stops at take).</summary>
+		public int Total { get; set; }
+		public List<FireWatchCloseOut> Items { get; set; } = new List<FireWatchCloseOut>();
 	}
 
 	/// <summary>Scan labels (G5 M3 / RDY2, core): create, list, retire and resolve <c>/r/{code}</c>.</summary>

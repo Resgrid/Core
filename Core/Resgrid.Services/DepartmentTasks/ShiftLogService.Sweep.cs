@@ -20,6 +20,8 @@ namespace Resgrid.Services
 			public ShiftLogWindow Window { get; init; }
 			public List<string> Crew { get; init; } = new List<string>();
 			public string ShiftName { get; init; }
+			/// <summary>The shift the window is a day of (a Crew anchor's windows come from every shift bound to its crew label).</summary>
+			public int? ShiftId { get; init; }
 		}
 
 		public Task<List<int>> SweepDepartmentsAsync(int afterDepartmentId, int take = 500) => _store.DepartmentsWithActiveAnchorsAsync(afterDepartmentId, Math.Clamp(take, 1, 5000));
@@ -103,7 +105,7 @@ namespace Resgrid.Services
 					var row = new ShiftLogLink
 					{
 						Id = Guid.NewGuid().ToString("D"), DepartmentId = departmentId, CreatedOn = now, CreatedBy = actorUserId ?? SystemUserId,
-						RecordId = ShiftLogRules.RecordIdFor(departmentId, anchor.Id, start), AnchorId = anchor.Id, ShiftId = anchor.ShiftId, ShiftDayId = window.Window.ShiftDayId,
+						RecordId = ShiftLogRules.RecordIdFor(departmentId, anchor.Id, start), AnchorId = anchor.Id, ShiftId = window.ShiftId ?? anchor.ShiftId, ShiftDayId = window.Window.ShiftDayId,
 						GroupId = anchor.GroupId, WindowStartUtc = start, WindowEndUtc = window.Window.EndUtc, RosterUserIdsJson = ShiftLogRules.WriteIds(window.Crew), UpdatedOn = now, Revision = 1
 					};
 					await _rows.InsertAsync(row);
@@ -229,8 +231,9 @@ namespace Resgrid.Services
 					new AnchorWindow { Window = ShiftLogRules.DailyWindowAt(utc, anchor.DailyStartMinute.Value, zone), Crew = await GroupCrewAsync(anchor.DepartmentId, anchor.GroupId) }
 				};
 			}
-			if (anchor.Kind != (int)ShiftLogAnchorKinds.ShiftGroup || !anchor.ShiftId.HasValue) return new List<AnchorWindow>();
 			var local = ShiftLogRules.ToLocal(utc, zone).Date;
+			if (anchor.Kind == (int)ShiftLogAnchorKinds.Crew) return await CrewWindowsAsync(anchor, anchor.Crew, zone, local.AddDays(-1), local);
+			if (anchor.Kind != (int)ShiftLogAnchorKinds.ShiftGroup || !anchor.ShiftId.HasValue) return new List<AnchorWindow>();
 			return await ShiftWindowsAsync(anchor, zone, local.AddDays(-1), local);
 		}
 
@@ -240,11 +243,12 @@ namespace Resgrid.Services
 			var schedules = (await _shifts.GetShiftDaySchedulesForDateRangeAsync(anchor.DepartmentId, fromLocalDate, toLocalDate, anchor.ShiftId)) ?? new List<ShiftDaySchedule>();
 			foreach (var schedule in schedules.Where(s => s?.Day != null && s.Shift != null && s.Shift.ShiftId == anchor.ShiftId && s.Shift.DepartmentId == anchor.DepartmentId))
 			{
-				var window = ShiftLogRules.ShiftDayWindow(schedule.Day.Day, schedule.Shift.StartTime, schedule.Shift.EndTime, schedule.Shift.Hours, zone, schedule.Day.ShiftDayId);
+				// SM1: the day's stored instants first, else the shift's start minute and duration (a 48-hour tour keeps its length).
+				var window = ShiftLogRules.ShiftDayWindow(schedule.Day, schedule.Shift, zone);
 				// The day's roster for the group (ShiftRosterBuilder via the schedule): on-duty entries only; pending sign-ups are not the crew.
 				var crew = (schedule.Roster ?? new List<ShiftDayRosterEntry>()).Where(e => e != null && e.DepartmentGroupId == anchor.GroupId && e.IsOnDuty() && !string.IsNullOrWhiteSpace(e.UserId))
 					.Select(e => e.UserId).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-				windows.Add(new AnchorWindow { Window = window, Crew = crew, ShiftName = schedule.Shift.Name });
+				windows.Add(new AnchorWindow { Window = window, Crew = crew, ShiftName = schedule.Shift.Name, ShiftId = schedule.Shift.ShiftId });
 			}
 			return windows;
 		}
@@ -276,7 +280,22 @@ namespace Resgrid.Services
 				// The anchor's own next window after this log's start.
 				ShiftLogWindow successor = null;
 				List<string> scheduledCrew = null;
-				if (anchor.Kind == (int)ShiftLogAnchorKinds.DailyGroup && anchor.DailyStartMinute.HasValue)
+				var successorAnchorId = link.AnchorId;
+				if (anchor.Kind == (int)ShiftLogAnchorKinds.Crew)
+				{
+					// A crew hands over to the crew that comes on next in the group, whichever crew that is (A to B, not A to A's next tour), so
+					// the successor is the earliest window of any crew's shifts; its log lives on that crew's anchor when one is set up.
+					var next = await NextCrewWindowAsync(link, anchor, zone);
+					if (next.Window == null) return later?.RosterUserIds ?? new List<string>();
+					successor = next.Window.Window;
+					scheduledCrew = next.Window.Crew;
+					// No anchor for that crew in the group: nobody opens its log, so the schedule's crew acknowledges.
+					if (next.AnchorId == null) return scheduledCrew ?? new List<string>();
+					successorAnchorId = next.AnchorId;
+					// Another crew's log: this anchor's own later log (the same crew's next tour) is not the successor.
+					if (!string.Equals(successorAnchorId, link.AnchorId, StringComparison.OrdinalIgnoreCase)) later = null;
+				}
+				else if (anchor.Kind == (int)ShiftLogAnchorKinds.DailyGroup && anchor.DailyStartMinute.HasValue)
 				{
 					successor = ShiftLogRules.DailyWindowAt(link.WindowEndUtc, anchor.DailyStartMinute.Value, zone);
 					if (successor.StartUtc <= link.WindowStartUtc) successor = ShiftLogRules.DailyWindowAt(successor.EndUtc, anchor.DailyStartMinute.Value, zone);
@@ -293,7 +312,7 @@ namespace Resgrid.Services
 				if (successor == null || later != null && later.WindowStartUtc <= successor.StartUtc) return later?.RosterUserIds ?? new List<string>();
 				// The successor window comes first: its log's roster when it was opened (the newest-twenty read above may not reach it), its
 				// scheduled crew otherwise (a DailyGroup crew is the group's active members).
-				var opened = (await _rows.ListAsync<ShiftLogLink>(link.DepartmentId, new { AnchorId = link.AnchorId, WindowStartUtc = successor.StartUtc }, 0, 1))?.FirstOrDefault();
+				var opened = (await _rows.ListAsync<ShiftLogLink>(link.DepartmentId, new { AnchorId = successorAnchorId, WindowStartUtc = successor.StartUtc }, 0, 1))?.FirstOrDefault();
 				if (opened != null) return opened.RosterUserIds;
 				if (anchor.Kind == (int)ShiftLogAnchorKinds.DailyGroup) return await GroupCrewAsync(anchor.DepartmentId, anchor.GroupId);
 				return scheduledCrew ?? new List<string>();

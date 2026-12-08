@@ -129,6 +129,20 @@ namespace Resgrid.Model.Services
 		/// <summary>The calendar layer: the member's open tasks due in [from, until) (93 days at most); empty while the module is off. Every such task
 		/// is listed; a read past the service's per-read cap (10,000) ends the layer before the due time where it stopped, never with a gap.</summary>
 		Task<List<DepartmentTaskCalendarEntry>> GetCalendarAsync(DepartmentTaskActor actor, DateTime fromUtc, DateTime untilUtc);
+
+		// ---------------------------------------------------------------- 2026-12-07: SM3 crews, fire protection sources, GDPR
+
+		/// <summary>The SM3 crews a task can be for (Crew audience) or a per-crew recurrence can follow, as the rotations bind them now; empty
+		/// while Shifts.Rotations is off. Read gate only (the form decides who may assign).</summary>
+		Task<List<DepartmentTaskCrewChoice>> GetCrewChoicesAsync(DepartmentTaskActor actor);
+
+		/// <summary>
+		/// The member's tasks for their GDPR export (§12.6): tasks they created, are (or were) the owner of, completed or verified, and the timeline
+		/// rows they wrote or that name them. The title and operational fields as stored; the description and the member's own notes through the
+		/// display path, so text Advanced Data Protection withholds stays redacted. Never gated (the archive is a legal duty); never another
+		/// member's notes.
+		/// </summary>
+		Task<List<DepartmentTaskExportRow>> GetMemberExportAsync(int departmentId, string userId);
 	}
 
 	/// <summary>

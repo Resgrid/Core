@@ -101,7 +101,13 @@ namespace Resgrid.Model.Services
 		InvalidRule = 12,
 		InvalidGroups = 13,
 		NotARotationShift = 14,
-		AlreadyCancelled = 15
+		AlreadyCancelled = 15,
+
+		/// <summary>A seat override for a member the seat does not keep out (not on the day, cannot sit, Warn mode or qualified).</summary>
+		NotBlocked = 16,
+
+		/// <summary>A relief rule's time-off type is not one of the department's active types.</summary>
+		InvalidTimeOffType = 17
 	}
 
 	public sealed class RotationOutcome<T>

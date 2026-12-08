@@ -145,7 +145,10 @@
                                 }
                                 @foreach (var choice in Model.Assignments)
                                 {
-                                    <option value="@choice.Type:@choice.Id" selected="@(Model.Input.AssignmentType == choice.Type && Model.Input.AssignmentId == choice.Id)">@localizer["AssignmentType" + choice.Type]: @choice.Name</option>
+                                    @* Shifts SM3: "*" is the on-duty crew of any crew; its name is the token, so the page says it in words. *@
+                                    var anyCrew = choice.Type == (int)ChecklistAssignmentType.OnDutyCrew && Resgrid.Model.Rotations.CrewAudience.IsOnDutyCrew(choice.Id);
+                                    var choiceText = anyCrew ? localizer["AssignmentAnyCrew"].Value : localizer["AssignmentType" + choice.Type].Value + ": " + choice.Name;
+                                    <option value="@choice.Type:@choice.Id" selected="@(Model.Input.AssignmentType == choice.Type && Model.Input.AssignmentId == choice.Id)">@choiceText</option>
                                 }
                             </select>
                             <span class="help-block">@localizer["HelpFieldAssignment"]</span>

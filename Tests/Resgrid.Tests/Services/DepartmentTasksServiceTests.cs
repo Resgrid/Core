@@ -253,6 +253,7 @@ namespace Resgrid.Tests.Services
 			WriteReturns<DepartmentTaskEvent>(ProtectedWriteResult.Allowed());
 			_recordWork = new Mock<IRecordWorkAssignmentsService>();
 			SetUpSm10b();
+			SetUpCrewsAndFire();
 		}
 
 		private void ReadReturns<T>(ProtectedReadResult result, Action<IReadOnlyList<(T Entity, string RowKey)>> apply = null) where T : WorkforceRow =>
@@ -399,7 +400,7 @@ namespace Resgrid.Tests.Services
 		}
 
 		[Test]
-		public async Task Crew_audiences_wait_for_SM3()
+		public async Task Crew_audiences_need_a_crew_the_rotations_bind()
 		{
 			var input = new DepartmentTaskInput { Title = "x", AudienceKind = (int)DepartmentTaskAudienceKinds.Crew, AudienceId = "A" };
 			(await Refused(() => Service().CreateAsync(As(Manager), input))).Should().Match<DepartmentTaskException>(e => e.StatusCode == 400 && e.Code == "AudienceNotSupported");

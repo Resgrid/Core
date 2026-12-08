@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="LaborReports" xml:space="preserve">
+    <value>تقارير ساعات العمل</value>
+  </data>
+  <data name="LaborReportsHelp" xml:space="preserve">
+    <value>ساعات من بطاقات الوقت في Workforce Pro للأعضاء الذين تديرهم أو تعتمد بطاقاتهم. ساعات فقط: لا تظهر مبالغ الأجور في هذه التقارير أبدًا.</value>
+  </data>
+  <data name="LaborHours" xml:space="preserve">
+    <value>ساعات العمل</value>
+  </data>
+  <data name="LaborHoursHelp" xml:space="preserve">
+    <value>الساعات حسب العضو وفترة الدفع من كل بطاقة وقت تتداخل فترة دفعها مع النطاق. تُعرض كل بطاقة كاملة مع حالتها.</value>
+  </data>
+  <data name="WorkingTime" xml:space="preserve">
+    <value>متوسط وقت العمل</value>
+  </data>
+  <data name="WorkingTimeHelp" xml:space="preserve">
+    <value>متوسط وقت العمل الأسبوعي لكل عضو خلال فترة مرجعية مقارنةً بحد أسبوعي (توجيه الاتحاد الأوروبي بشأن وقت العمل ولوائح وقت العمل في المملكة المتحدة).</value>
+  </data>
+  <data name="OpenReport" xml:space="preserve">
+    <value>فتح التقرير</value>
+  </data>
+  <data name="From" xml:space="preserve">
+    <value>من</value>
+  </data>
+  <data name="To" xml:space="preserve">
+    <value>إلى</value>
+  </data>
+  <data name="RangeHelp" xml:space="preserve">
+    <value>حتى 400 يوم.</value>
+  </data>
+  <data name="Group" xml:space="preserve">
+    <value>المجموعة</value>
+  </data>
+  <data name="AllGroups" xml:space="preserve">
+    <value>كل المجموعات ضمن نطاقك</value>
+  </data>
+  <data name="Run" xml:space="preserve">
+    <value>تشغيل التقرير</value>
+  </data>
+  <data name="DownloadCsv" xml:space="preserve">
+    <value>تنزيل CSV</value>
+  </data>
+  <data name="BackToReports" xml:space="preserve">
+    <value>العودة إلى تقارير ساعات العمل</value>
+  </data>
+  <data name="ChangeParameters" xml:space="preserve">
+    <value>تغيير المعايير</value>
+  </data>
+  <data name="Member" xml:space="preserve">
+    <value>العضو</value>
+  </data>
+  <data name="Period" xml:space="preserve">
+    <value>فترة الدفع</value>
+  </data>
+  <data name="State" xml:space="preserve">
+    <value>الحالة</value>
+  </data>
+  <data name="TotalHours" xml:space="preserve">
+    <value>إجمالي الساعات</value>
+  </data>
+  <data name="RegularHours" xml:space="preserve">
+    <value>عادية</value>
+  </data>
+  <data name="OvertimeHours" xml:space="preserve">
+    <value>عمل إضافي</value>
+  </data>
+  <data name="DoubleTimeHours" xml:space="preserve">
+    <value>أجر مضاعف</value>
+  </data>
+  <data name="LeaveHours" xml:space="preserve">
+    <value>إجازة</value>
+  </data>
+  <data name="OtherHours" xml:space="preserve">
+    <value>أخرى</value>
+  </data>
+  <data name="CompEarnedHours" xml:space="preserve">
+    <value>وقت تعويضي مكتسب</value>
+  </data>
+  <data name="Total" xml:space="preserve">
+    <value>المجموع</value>
+  </data>
+  <data name="StateOpen" xml:space="preserve">
+    <value>مفتوحة</value>
+  </data>
+  <data name="StateSubmitted" xml:space="preserve">
+    <value>مقدَّمة</value>
+  </data>
+  <data name="StateApproved" xml:space="preserve">
+    <value>معتمدة</value>
+  </data>
+  <data name="StateLocked" xml:space="preserve">
+    <value>مقفلة</value>
+  </data>
+  <data name="StateExported" xml:space="preserve">
+    <value>مصدَّرة</value>
+  </data>
+  <data name="TimecardSummary" xml:space="preserve">
+    <value>{0} بطاقة وقت لعدد {1} من الأعضاء، من {2} إلى {3}.</value>
+  </data>
+  <data name="NoTimecards" xml:space="preserve">
+    <value>لا تتداخل أي بطاقة وقت ضمن نطاقك مع هذا النطاق الزمني.</value>
+  </data>
+  <data name="EndDate" xml:space="preserve">
+    <value>تنتهي الفترة المرجعية في</value>
+  </data>
+  <data name="Weeks" xml:space="preserve">
+    <value>الفترة المرجعية (أسابيع)</value>
+  </data>
+  <data name="WeeksHelp" xml:space="preserve">
+    <value>من 1 إلى 52 أسبوعًا.</value>
+  </data>
+  <data name="WeeklyLimit" xml:space="preserve">
+    <value>الحد الأسبوعي (ساعات)</value>
+  </data>
+  <data name="WorkedHours" xml:space="preserve">
+    <value>الساعات المعمول بها</value>
+  </data>
+  <data name="LeaveNotCounted" xml:space="preserve">
+    <value>إجازة (غير محتسبة)</value>
+  </data>
+  <data name="AverageWeekly" xml:space="preserve">
+    <value>المتوسط الأسبوعي</value>
+  </data>
+  <data name="HighestWeek" xml:space="preserve">
+    <value>أعلى أسبوع</value>
+  </data>
+  <data name="DaysCovered" xml:space="preserve">
+    <value>أيام لها بطاقة وقت</value>
+  </data>
+  <data name="OptedOut" xml:space="preserve">
+    <value>تنازل موقَّع</value>
+  </data>
+  <data name="OptOutWhole" xml:space="preserve">
+    <value>نعم</value>
+  </data>
+  <data name="OptOutPart" xml:space="preserve">
+    <value>جزء من الفترة</value>
+  </data>
+  <data name="OptOutNone" xml:space="preserve">
+    <value>لا</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>النتيجة</value>
+  </data>
+  <data name="OverLimit" xml:space="preserve">
+    <value>فوق الحد</value>
+  </data>
+  <data name="WithinLimit" xml:space="preserve">
+    <value>ضمن الحد</value>
+  </data>
+  <data name="PeriodSummary" xml:space="preserve">
+    <value>من {0} إلى {1} ({2} أسبوعًا)، والحد الأسبوعي {3} ساعة.</value>
+  </data>
+  <data name="OverLimitSummary" xml:space="preserve">
+    <value>{0} من أصل {1} عضوًا يتجاوز متوسطهم الحد الأسبوعي.</value>
+  </data>
+  <data name="FromRuleSet" xml:space="preserve">
+    <value>تُؤخذ الفترة المرجعية والحد من فحص المتوسط المتحرك في مجموعة القواعد {0}.</value>
+  </data>
+  <data name="NoMembers" xml:space="preserve">
+    <value>لا تقع أي بطاقة وقت ضمن نطاقك في هذه الفترة المرجعية.</value>
+  </data>
+  <data name="Method" xml:space="preserve">
+    <value>طريقة الحساب</value>
+  </data>
+  <data name="MethodText" xml:space="preserve">
+    <value>الساعات المعمول بها هي أسطر بطاقات الوقت لكل عضو المؤرخة داخل الفترة المرجعية: الوقت المجدول والمسجَّل، والاستدعاءات، والتمديدات، والتدريب، وغيرها من وقت العمل، بما في ذلك وردية متبادلة عُمل بها نيابةً عن شخص آخر. لا تُحتسب الإجازات، والعطلات غير المعمول بها، والمدفوعات، والبدلات الثابتة، والعلاوات، والورديات المتنازل عنها. المتوسط هو الساعات المعمول بها مقسومة على عدد الأسابيع، والأيام التي لا بطاقة وقت لها تُحتسب صفر ساعات. يسري الحد نفسه والفترة المرجعية نفسها على جميع الأعضاء المعروضين.</value>
+  </data>
+  <data name="MethodLeave" xml:space="preserve">
+    <value>تستبعد بعض القواعد أيام الإجازة السنوية والمرضية والعائلية من الفترة المرجعية وتمددها بعدد الأيام نفسه. لا يفعل هذا التقرير ذلك، لذا راجع يدويًا الأعضاء القريبين من الحد.</value>
+  </data>
+  <data name="LegalNotice" xml:space="preserve">
+    <value>هذه ليست استشارة قانونية. 48 ساعة و17 أسبوعًا نقاط بداية شائعة من توجيه الاتحاد الأوروبي بشأن وقت العمل ولوائح وقت العمل في المملكة المتحدة، وليست القاعدة الخاصة بإدارتك. تختلف الحدود والفترات المرجعية والاستثناءات والتنازلات بحسب الولاية القضائية والقطاع والاتفاقيات وتتغير بمرور الوقت. تحقق من الحد والفترة المرجعية وكل تنازل وفق قوانين ولايتك القضائية واتفاقيات العمل لديك ومع مستشارك القانوني.</value>
+  </data>
+  <data name="CalculatesConfirms" xml:space="preserve">
+    <value>يحسب Resgrid، وتؤكد إدارتك.</value>
+  </data>
+  <data name="HoursOnly" xml:space="preserve">
+    <value>ساعات فقط: لا تُضمَّن مبالغ الأجور أبدًا.</value>
+  </data>
+  <data name="ScheduleHint" xml:space="preserve">
+    <value>لتلقي هذه التقارير بالبريد الإلكتروني، جدولها في صفحة التقارير في ملفك الشخصي.</value>
+  </data>
+  <data name="ScheduleNameLaborHours" xml:space="preserve">
+    <value>ساعات العمل (Workforce Pro)</value>
+  </data>
+  <data name="ScheduleNameWorkingTime" xml:space="preserve">
+    <value>متوسط وقت العمل (Workforce Pro)</value>
+  </data>
+  <data name="ScheduleUnavailable" xml:space="preserve">
+    <value>لا يمكن جدولة تقارير ساعات العمل: Workforce Pro غير مرخَّص، أو بطاقات الوقت متوقفة، أو لا يمكنك إدارة إعداد الأجور ولا اعتماد بطاقات الوقت. اختر تقريرًا آخر، أو ارجع وألغِ تفعيل هذه الجدولة.</value>
+  </data>
+  <data name="RangeFormat" xml:space="preserve">
+    <value>من {0} إلى {1}</value>
+  </data>
+</root>

@@ -170,7 +170,7 @@ namespace Resgrid.Model.Workforce
 		public DateTime? StartTime { get; set; }
 		public DateTime? EndTime { get; set; }
 		public decimal Hours { get; set; }
-		/// <summary><see cref="WorkHoursTypes"/>.</summary>
+		/// <summary><see cref="PayCodes"/> (the one pay code enum; the former duplicate WorkHoursTypes had the same names and values).</summary>
 		public int HoursType { get; set; }
 		public string WorkforceEstablishmentId { get; set; }
 		public string WorkCountry { get; set; }
@@ -180,6 +180,10 @@ namespace Resgrid.Model.Workforce
 		public int? CallId { get; set; }
 		public string DeploymentId { get; set; }
 		public string DeploymentTimeReportId { get; set; }
+		/// <summary>The Workforce Pro timecard line (WorkforceTimeEntries.Id) a locked card's copy came from (shifts plan §4.13, M0458).</summary>
+		public string TimecardLineId { get; set; }
+		/// <summary>The shift day of that line, when it has one (M0458).</summary>
+		public int? ShiftDayId { get; set; }
 		/// <summary>ADP catalog 28: the approved payroll cost of the entry when the payroll system supplied it.</summary>
 		public string ApprovedPayrollCost { get; set; }
 		public string ExternalSource { get; set; }

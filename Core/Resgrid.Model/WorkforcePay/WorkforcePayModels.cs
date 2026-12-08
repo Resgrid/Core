@@ -82,6 +82,10 @@ namespace Resgrid.Model.WorkforcePay
 		public DateTime WorkPeriodAnchor { get; set; }
 		/// <summary><see cref="TimeClockModes"/>.</summary>
 		public int TimeClockMode { get; set; }
+		/// <summary><see cref="TimeClockGeofenceModes"/> (M0458): whether a punch's location is checked against the member's station.</summary>
+		public int GeofenceMode { get; set; }
+		/// <summary>The radius around the station a punch counts as inside (null: <see cref="TimeClockGeofence.DefaultRadiusMeters"/>).</summary>
+		public int? GeofenceRadiusMeters { get; set; }
 		/// <summary>Comma-separated personnel role ids the set applies to (a member override wins; the default set covers everyone else).</summary>
 		public string RoleIdsCsv { get; set; }
 		public bool IsDefault { get; set; }
@@ -157,6 +161,8 @@ namespace Resgrid.Model.WorkforcePay
 		public string LockedByUserId { get; set; }
 		public string ExportBatchId { get; set; }
 		public DateTime? ExportedOn { get; set; }
+		/// <summary>The approvals engine request of a submitted card when the department routes timecards through an approval chain (M0458).</summary>
+		public int? ApprovalRequestId { get; set; }
 		/// <summary>Private JSON (<see cref="TimecardMoney"/>): rates, line amounts and totals as calculated, frozen at lock.</summary>
 		public string Content { get; set; }
 		public bool IsProtected { get; set; }
@@ -192,6 +198,8 @@ namespace Resgrid.Model.WorkforcePay
 		/// <summary>Adjustment lines: the locked timecard they correct.</summary>
 		public string AdjustsTimecardId { get; set; }
 		public int? ShiftId { get; set; }
+		/// <summary>The shift day a roster, holdover or callback line belongs to (M0458; null for other lines).</summary>
+		public int? ShiftDayId { get; set; }
 		public int? CallId { get; set; }
 		/// <summary>Private JSON (<see cref="TimeEntryContent"/>): the note and an amount override.</summary>
 		public string Content { get; set; }
@@ -237,9 +245,32 @@ namespace Resgrid.Model.WorkforcePay
 		public decimal? AccuracyMeters { get; set; }
 		public string ReplacesPunchId { get; set; }
 		public bool IsVoid { get; set; }
+		/// <summary><see cref="PunchGeofenceResults"/> (M0458): the location check made when the punch was taken (null: no check).</summary>
+		public int? GeofenceResult { get; set; }
+		/// <summary>Metres from the station when the location was checked.</summary>
+		public decimal? DistanceMeters { get; set; }
+		/// <summary>The kiosk whose code the member scanned (kiosk punches only).</summary>
+		public string KioskId { get; set; }
 		/// <summary>Private JSON {"Note": …}: the correction reason.</summary>
 		public string Content { get; set; }
 		public bool IsProtected { get; set; }
+	}
+
+	/// <summary>
+	/// A time clock kiosk (shifts plan §7.3, M0458): a station screen, open under a supervisor's session, that shows a code changing every 30
+	/// seconds. A member scans it and punches from their own signed-in phone with source Kiosk: the code proves they were at the screen, no
+	/// shared PIN or device credential exists, and the punch is the member's own. <see cref="CodeSecret"/> keys the codes (never shown).
+	/// </summary>
+	public sealed class WorkforceTimeClockKiosk : WorkforceRow
+	{
+		public string Name { get; set; }
+		/// <summary>The station the kiosk stands at (its punches count as inside that station's geofence).</summary>
+		public int? DepartmentGroupId { get; set; }
+		[Newtonsoft.Json.JsonIgnore] public string CodeSecret { get; set; }
+		public bool IsArchived { get; set; }
+		public DateTime UpdatedOn { get; set; }
+		public string UpdatedBy { get; set; }
+		public int Revision { get; set; } = 1;
 	}
 
 	/// <summary>A leave bank (vacation, sick, holiday, comp …). Configuration, never protected.</summary>
@@ -331,6 +362,10 @@ namespace Resgrid.Model.WorkforcePay
 		public bool IncludeAmounts { get; set; }
 		public int Version { get; set; } = 1;
 		public bool IsArchived { get; set; }
+		/// <summary>Egress acknowledgement (shifts plan §12.5, M0458): when an Export payroll holder confirmed this profile's files may leave Resgrid
+		/// by Workflow (SFTP, S3, HTTP). Cleared when the profile's columns, format or amounts change; download needs no acknowledgement.</summary>
+		public DateTime? EgressAcknowledgedOn { get; set; }
+		public string EgressAcknowledgedByUserId { get; set; }
 		public DateTime UpdatedOn { get; set; }
 		public string UpdatedBy { get; set; }
 		public int Revision { get; set; } = 1;
@@ -372,6 +407,11 @@ namespace Resgrid.Model.WorkforcePay
 		/// allow-listed in DataProtectionConfig.BrokerWorkloadPurposes, so a protected department's pay is priced the same way its field costs are).</summary>
 		public const string WorkloadPurpose = Resgrid.Model.Workforce.WorkforceProtectedFields.CostingWorkloadPurpose;
 
+		/// <summary>The decrypt purpose of a payroll export (shifts plan §12.5): the preview, the batch, its download and its Workflow delivery read
+		/// the payroll employee ids, amounts and the file through it, never through costing. On DataProtectionConfig.BrokerWorkloadPurposes; each
+		/// host credential that exports (Web, Web.Services, Workers for Workflow delivery) must list it too.</summary>
+		public const string ExportWorkloadPurpose = "payroll-export";
+
 		public static readonly IReadOnlyDictionary<Type, string> All = new Dictionary<Type, string>
 		{
 			[typeof(WorkforcePayCode)] = "WorkforcePayCodes",
@@ -386,7 +426,8 @@ namespace Resgrid.Model.WorkforcePay
 			[typeof(WorkforceAccrualRule)] = "WorkforceAccrualRules",
 			[typeof(WorkforceAccrualEntry)] = "WorkforceAccrualEntries",
 			[typeof(WorkforcePayrollExportProfile)] = "WorkforcePayrollExportProfiles",
-			[typeof(WorkforcePayrollExportBatch)] = "WorkforcePayrollExportBatches"
+			[typeof(WorkforcePayrollExportBatch)] = "WorkforcePayrollExportBatches",
+			[typeof(WorkforceTimeClockKiosk)] = "WorkforceTimeClockKiosks"
 		};
 
 		/// <summary>Written once and never changed (the repository refuses an update or delete).</summary>

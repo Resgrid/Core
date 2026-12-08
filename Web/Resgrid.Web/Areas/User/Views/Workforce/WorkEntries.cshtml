@@ -40,7 +40,7 @@
                             <tr>
                                 <td>@e.WorkDate.ToString("yyyy-MM-dd")</td>
                                 <td>@(Model.WorkerNames.TryGetValue(e.WorkforceWorkerId, out var n) ? n : e.WorkforceWorkerId)</td>
-                                <td>@e.Hours.ToString("N2")</td><td>@localizer["HoursType" + (WorkHoursTypes)e.HoursType]</td>
+                                <td>@e.Hours.ToString("N2")</td><td>@localizer["HoursType" + (Resgrid.Model.Workforce.PayCodes)e.HoursType]</td>
                                 <td>@(Model.Establishments.FirstOrDefault(s => s.Value == e.WorkforceEstablishmentId)?.Text)</td>
                                 <td>@(e.CallId.HasValue ? "Call #" + e.CallId : !string.IsNullOrWhiteSpace(e.DeploymentId) ? localizer["Deployment"].Value : e.ExternalSource)</td>
                                 <td>@ProtectedDataEnvelope.SafeDisplay(e.ApprovedPayrollCost)</td>
@@ -71,7 +71,7 @@
                                 <div class="col-sm-6"><div class="form-group"><label>@localizer["Date"] *</label><input type="date" name="WorkDate" class="form-control" required value="@x.WorkDate.ToString("yyyy-MM-dd")" /></div></div>
                                 <div class="col-sm-6"><div class="form-group"><label>@localizer["Hours"] *</label><input type="number" step="0.01" min="0" max="24" name="Hours" class="form-control" required value="@x.Hours" /></div></div>
                             </div>
-                            <div class="form-group"><label>@localizer["HoursType"]</label><select name="HoursType" class="form-control">@foreach (WorkHoursTypes t in Enum.GetValues(typeof(WorkHoursTypes))) { <option value="@((int)t)" selected="@(x.HoursType == (int)t)">@localizer["HoursType" + t]</option> }</select></div>
+                            <div class="form-group"><label>@localizer["HoursType"]</label><select name="HoursType" class="form-control">@foreach (Resgrid.Model.Workforce.PayCodes t in Enum.GetValues(typeof(Resgrid.Model.Workforce.PayCodes))) { <option value="@((int)t)" selected="@(x.HoursType == (int)t)">@localizer["HoursType" + t]</option> }</select></div>
                             <div class="form-group"><label>@localizer["Establishment"]</label><select name="WorkforceEstablishmentId" class="form-control"><option value="">—</option>@foreach (var item in Model.Establishments) { <option value="@item.Value" selected="@(item.Value == x.WorkforceEstablishmentId)">@item.Text</option> }</select></div>
                             <div class="form-group"><label>@localizer["WorkMode"]</label><select name="WorkMode" class="form-control">@foreach (WorkModes m in Enum.GetValues(typeof(WorkModes))) { <option value="@((int)m)" selected="@(x.WorkMode == (int)m)">@localizer["WorkMode" + m]</option> }</select></div>
                             <div class="row"><div class="col-sm-6"><div class="form-group"><label>@localizer["WorkCountry"]</label><input type="text" name="WorkCountry" class="form-control" maxlength="2" value="@x.WorkCountry" /></div></div><div class="col-sm-6"><div class="form-group"><label>@localizer["WorkSubdivision"]</label><input type="text" name="WorkSubdivision" class="form-control" maxlength="5" value="@x.WorkSubdivision" /></div></div></div>

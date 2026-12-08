@@ -23,12 +23,17 @@ namespace Resgrid.Services
 			if (!ctx.IsAdmin) throw Fail(403, "PermissionRequired");
 
 			var kind = input.Kind;
-			if (kind == (int)ShiftLogAnchorKinds.Crew) throw Fail(400, "AnchorKindNotSupported");
-			if (kind != (int)ShiftLogAnchorKinds.ShiftGroup && kind != (int)ShiftLogAnchorKinds.DailyGroup) throw Fail(400, "InvalidInput");
+			if (kind != (int)ShiftLogAnchorKinds.ShiftGroup && kind != (int)ShiftLogAnchorKinds.DailyGroup && kind != (int)ShiftLogAnchorKinds.Crew) throw Fail(400, "InvalidInput");
 			var group = input.GroupId > 0 ? await _groups.GetGroupByIdAsync(input.GroupId, false) : null;
 			if (group == null || group.DepartmentId != ctx.DepartmentId) throw Fail(400, "GroupNotFound");
 			int? shiftId = null, startMinute = null;
-			if (kind == (int)ShiftLogAnchorKinds.ShiftGroup)
+			string crew = null;
+			if (kind == (int)ShiftLogAnchorKinds.Crew)
+			{
+				// SM3 crew (D37): a crew label bound to at least one shift, in a group on one of those shifts. Windows follow the label's shifts.
+				crew = await CrewAnchorLabelAsync(ctx.DepartmentId, input.Crew, group.DepartmentGroupId);
+			}
+			else if (kind == (int)ShiftLogAnchorKinds.ShiftGroup)
 			{
 				var shift = input.ShiftId.HasValue && input.ShiftId.Value > 0 ? await _shifts.GetShiftByIdAsync(input.ShiftId.Value) : null;
 				if (shift == null || shift.DepartmentId != ctx.DepartmentId) throw Fail(400, "ShiftNotFound");
@@ -49,12 +54,13 @@ namespace Resgrid.Services
 			var saved = await WriteAsync(ctx.DepartmentId, async after =>
 			{
 				// Under the department lock: the duplicate test reads every active anchor of the same kind, group and shift (a filtered read, not a
-				// page of the department's anchors), and the edited anchor is read by its id.
+				// page of the department's anchors), and the edited anchor is read by its id. A Crew anchor is unique per group and label.
 				if (input.IsActive)
 				{
 					var same = (await _rows.ListAsync<ShiftLogAnchor>(ctx.DepartmentId, new { IsActive = true, Kind = kind, GroupId = group.DepartmentGroupId, ShiftId = shiftId }, 0, MaxAnchors))
 						?? new List<ShiftLogAnchor>();
 					if (same.Any(a => a.DepartmentId == ctx.DepartmentId && a.IsActive && a.Kind == kind && a.GroupId == group.DepartmentGroupId && a.ShiftId == shiftId
+						&& string.Equals(a.Crew ?? string.Empty, crew ?? string.Empty, StringComparison.OrdinalIgnoreCase)
 						&& !string.Equals(a.Id, anchorId, StringComparison.OrdinalIgnoreCase)))
 						throw Fail(409, "AnchorExists");
 				}
@@ -67,7 +73,7 @@ namespace Resgrid.Services
 					anchor = new ShiftLogAnchor
 					{
 						Id = Guid.NewGuid().ToString("D"), DepartmentId = ctx.DepartmentId, CreatedOn = now, CreatedBy = ctx.UserId, Kind = kind, ShiftId = shiftId,
-						GroupId = group.DepartmentGroupId, DailyStartMinute = startMinute, TimeZoneId = ctx.Department?.TimeZone, IsActive = input.IsActive,
+						GroupId = group.DepartmentGroupId, DailyStartMinute = startMinute, Crew = crew, TimeZoneId = ctx.Department?.TimeZone, IsActive = input.IsActive,
 						OpensFromUtc = now, UpdatedOn = now, Revision = 1
 					};
 					await _rows.InsertAsync(anchor);
@@ -76,11 +82,12 @@ namespace Resgrid.Services
 				{
 					anchor = await AnchorRowAsync(ctx.DepartmentId, anchorId) ?? throw Fail(404, "AnchorNotFound");
 					if (input.Revision != anchor.Revision) throw Fail(409, "Conflict");
-					before = new { anchor.Kind, anchor.ShiftId, anchor.GroupId, anchor.DailyStartMinute, anchor.IsActive, anchor.TimeZoneId };
-					var reshaped = anchor.Kind != kind || anchor.ShiftId != shiftId || anchor.GroupId != group.DepartmentGroupId || anchor.DailyStartMinute != startMinute;
+					before = new { anchor.Kind, anchor.ShiftId, anchor.GroupId, anchor.DailyStartMinute, anchor.Crew, anchor.IsActive, anchor.TimeZoneId };
+					var reshaped = anchor.Kind != kind || anchor.ShiftId != shiftId || anchor.GroupId != group.DepartmentGroupId || anchor.DailyStartMinute != startMinute
+						|| !string.Equals(anchor.Crew ?? string.Empty, crew ?? string.Empty, StringComparison.Ordinal);
 					// Switched back on, or reshaped: nothing from before now opens (no backfill).
 					if (input.IsActive && (!anchor.IsActive || reshaped)) anchor.OpensFromUtc = now;
-					anchor.Kind = kind; anchor.ShiftId = shiftId; anchor.GroupId = group.DepartmentGroupId; anchor.DailyStartMinute = startMinute; anchor.IsActive = input.IsActive;
+					anchor.Kind = kind; anchor.ShiftId = shiftId; anchor.GroupId = group.DepartmentGroupId; anchor.DailyStartMinute = startMinute; anchor.Crew = crew; anchor.IsActive = input.IsActive;
 					anchor.TimeZoneId = ctx.Department?.TimeZone ?? anchor.TimeZoneId;
 					var expected = anchor.Revision;
 					anchor.Revision = expected + 1;
@@ -89,7 +96,7 @@ namespace Resgrid.Services
 				}
 				await AuditAsync(ctx.Actor, AuditAnchorChanged, anchor.Id, new
 				{
-					Before = before, After = new { anchor.Kind, anchor.ShiftId, anchor.GroupId, anchor.DailyStartMinute, anchor.IsActive, anchor.TimeZoneId }
+					Before = before, After = new { anchor.Kind, anchor.ShiftId, anchor.GroupId, anchor.DailyStartMinute, anchor.Crew, anchor.IsActive, anchor.TimeZoneId }
 				});
 				return anchor;
 			});

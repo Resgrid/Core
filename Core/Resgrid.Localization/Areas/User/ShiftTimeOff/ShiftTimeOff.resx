@@ -715,6 +715,15 @@
   <data name="Outcome.Edited" xml:space="preserve">
     <value>Ended early</value>
   </data>
+  <data name="Outcome.GrantedByRelief" xml:space="preserve">
+    <value>Granted by a relief rule</value>
+  </data>
+  <data name="ReliefBadge" xml:space="preserve">
+    <value>Relief day</value>
+  </data>
+  <data name="ReliefHelp" xml:space="preserve">
+    <value>A rotation's relief (Kelly) rule granted this day. Change or cancel it from Shifts &gt; Rotations.</value>
+  </data>
   <data name="Outcome.Escalated" xml:space="preserve">
     <value>Escalated</value>
   </data>
@@ -879,6 +888,9 @@
   </data>
   <data name="Refusal.ProtectedDataUnavailable" xml:space="preserve">
     <value>The private details could not be protected right now. Try again in a few minutes.</value>
+  </data>
+  <data name="Refusal.InsufficientBalance" xml:space="preserve">
+    <value>The leave balance is too low for this request, and this leave bank does not allow a negative balance.</value>
   </data>
   <data name="Refusal.ReasonRequired" xml:space="preserve">
     <value>This type needs a reason.</value>

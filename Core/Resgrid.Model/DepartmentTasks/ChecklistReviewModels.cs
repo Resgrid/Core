@@ -11,7 +11,9 @@ namespace Resgrid.Model.DepartmentTasks
 	/// <summary>None (default: nothing changes until a department turns it on), FailedOnly (runs with a failed item), or All runs.</summary>
 	public enum ChecklistReviewPolicies { None = 0, FailedOnly = 1, All = 2 }
 
-	/// <summary>Who reviews: a personnel role, a group's admins, or one named member. CrewLead is reserved for SM3 crews.</summary>
+	/// <summary>Who reviews: a personnel role, a group's admins, one named member, or the on-duty crew lead (CrewLead, after SM3: ReviewerId is an
+	/// SM3 crew label, or "*" for whichever crew is on duty; the lead is an on-duty member of that crew who is a group admin, or any on-duty member
+	/// of it when none of them is, read at the moment of review).</summary>
 	public enum ChecklistReviewerKinds { Role = 1, GroupAdmins = 2, Person = 3, CrewLead = 4 }
 
 	/// <summary>Pending (waiting on a reviewer), Acknowledged (clean run, noted), Returned (sent back for a correction run), Approved.</summary>
@@ -105,7 +107,13 @@ namespace Resgrid.Model.DepartmentTasks
 		TrainingSubmissions = 5,
 		ShiftLogs = 6,
 		TradeApprovals = 7,
-		ApprovalRequests = 8
+		ApprovalRequests = 8,
+		/// <summary>Readiness Pro fire watches past their monitoring period, waiting for the actor to close them out (a module lane: built from the
+		/// registered <c>IReviewInboxLaneSource</c>, which keeps the fire-protection gate).</summary>
+		FireWatchCloseOuts = 9,
+		/// <summary>Workforce Pro submitted timecards the actor can approve directly (a module lane: built from the registered
+		/// <c>IReviewInboxLaneSource</c>, which keeps the pay module's gate; empty while an approval chain decides timecards).</summary>
+		TimecardApprovals = 10
 	}
 
 	public sealed class ReviewInboxItem

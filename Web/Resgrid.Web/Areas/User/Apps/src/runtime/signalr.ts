@@ -48,6 +48,11 @@ export interface EventingHandlers {
   onOutstandingRequirementsUpdated?: (callId: string) => void;
   /** Incident command changed on a call (EventingTypes 9); the id is the event's item id. */
   onIncidentCommandUpdated?: (id: string) => void;
+  /**
+   * A shift roster changed (EventingTypes 22); the id is the shift day id ("" when the whole shift changed) and the payload is camel-cased
+   * JSON { shiftId, shiftDayId, day, change } (no names). Use runtime/shiftRosterEvents.ts rather than this directly.
+   */
+  onShiftRosterUpdated?: (shiftDayId: string, payload: string) => void;
   /** Called after an automatic reconnect has re-joined the department group. Events sent while offline were missed. */
   onResubscribed?: () => void;
 }
@@ -135,6 +140,10 @@ export async function connectEventingHub(departmentId: number, handlers: Eventin
   }
   if (handlers.onIncidentCommandUpdated) {
     connection.on('incidentCommandUpdated', (id: unknown) => handlers.onIncidentCommandUpdated?.(asId(id)));
+  }
+  if (handlers.onShiftRosterUpdated) {
+    connection.on('shiftRosterUpdated', (id: unknown, payload: unknown) =>
+      handlers.onShiftRosterUpdated?.(asId(id), typeof payload === 'string' ? payload : JSON.stringify(payload ?? {})));
   }
 
   // As with the geolocation hub, a reconnect gets a new connection id that is in no group yet.

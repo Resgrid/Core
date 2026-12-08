@@ -1,0 +1,31 @@
+@model Resgrid.Web.Areas.User.Models.ShiftWorkspace.ShiftWorkspaceBoardView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftWorkspace.ShiftWorkspace> text
+@*
+    The roster board (shifts plan §5.3, SM2): rg-shift-roster-board over the v4 ShiftBoard API through the web BFF. The element replaces the
+    loading line when it mounts.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["Ws.Board.Title"];
+    ViewData["WorkspaceTitle"] = text["Ws.Board.Title"].Value;
+    ViewData["WorkspaceSubtitle"] = text["Ws.Board.Subtitle"].Value;
+    ViewData["WorkspaceTab"] = Resgrid.Web.ViewComponents.ShiftWorkspaceTabKeys.Board;
+    Func<dynamic, Microsoft.AspNetCore.Html.IHtmlContent> headerActions = @<text>
+        @if (Model.CanCreateShift)
+        {
+            <a id="shiftWorkspaceNewShift" class="btn btn-primary" asp-controller="ShiftWorkspace" asp-action="Editor" asp-route-area="User">@text["Ws.Action.NewShift"]</a>
+        }
+        @if (Model.CanCreateStaticShift)
+        {
+            <a id="shiftWorkspaceNewStaticShift" class="btn btn-default" asp-controller="Workshifts" asp-action="New" asp-route-area="User">@text["Ws.Action.NewStaticShift"]</a>
+        }
+    </text>;
+    ViewData["HeaderActions"] = Model.CanCreateShift || Model.CanCreateStaticShift ? headerActions : null;
+}
+
+@await Html.PartialAsync("~/Areas/User/Views/ShiftWorkspace/_Shell.cshtml")
+
+<div class="wrapper wrapper-content rgw-page" id="shift-workspace-board">
+    <rg-shift-roster-board strings="@System.Text.Json.JsonSerializer.Serialize(Model.Strings)" date="@Model.Date" view="@Model.View"
+                           shiftid="@Model.ShiftId" groupid="@Model.GroupId" departmentid="@Model.DepartmentId" dayurl="@Model.DayUrl"
+                           culture="@Model.Culture"><p class="text-muted"><i class="fa fa-spinner fa-spin" aria-hidden="true"></i> @Model.LoadingText</p></rg-shift-roster-board>
+</div>

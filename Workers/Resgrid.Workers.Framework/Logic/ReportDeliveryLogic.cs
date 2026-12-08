@@ -154,6 +154,36 @@ namespace Resgrid.Workers.Framework.Logic
 				}
 				catch (Exception ex) { Logging.LogError($"USLA statistics delivery failed: {ex.GetType().FullName}."); return Tuple.Create(false, "USLA statistics delivery failed."); }
 			}
+			// Workforce Pro SM7 (20, 21): labor hours by member and pay period, and the working time average, hours only, as a PDF. The time and pay
+			// gate is applied to the subscriber (offered with Workforce.Timecards, licensed, Manage pay setup or Approve timecards, their approval
+			// scope); a department or subscriber that no longer passes it is skipped and the occurrence logged so it is not retried.
+			if (Resgrid.Services.WorkforceLaborScheduledReportService.IsLaborReport(item?.ScheduledTask?.Data))
+			{
+				try
+				{
+					if (item.Department?.DepartmentId != item.ScheduledTask.DepartmentId || !ConfigHelper.CanTransmit(item.ScheduledTask.DepartmentId)) return Tuple.Create(false, "Labor report delivery is unavailable.");
+					using var scope = Bootstrapper.GetKernel().BeginLifetimeScope();
+					var notification = await scope.Resolve<IWorkforceLaborScheduledReportService>().BuildScheduledAsync(item.ScheduledTask);
+					// A refused send (no attachment, provider rejection) is a failed run, retried; only a delivered report logs the occurrence.
+					if (!await _emailService.SendReportDeliveryAsync(notification, item.ScheduledTask.DepartmentId, $"{SystemBehaviorConfig.ResgridBaseUrl}/User/TimePayReports/Index", notification.Subject))
+						return Tuple.Create(false, "Labor report delivery failed.");
+					await _scheduledTasksService.CreateScheduleTaskLogAsync(item.ScheduledTask);
+					return Tuple.Create(true, "");
+				}
+				catch (Resgrid.Model.WorkforcePay.WorkforcePayException ex) when (ex.StatusCode is 402 or 403 or 404)
+				{
+					// Not offered, timecards off, the add-on lapsed, or the subscriber lost Manage pay setup and Approve timecards: log the occurrence so it
+					// is not retried. The skip only succeeds once that log is written; a failed write is a failed run (retried).
+					try { await _scheduledTasksService.CreateScheduleTaskLogAsync(item.ScheduledTask); }
+					catch (Exception logEx)
+					{
+						Logging.LogException(logEx, $"Labor report skip could not be logged for scheduled task {item.ScheduledTask.ScheduledTaskId} in department {item.ScheduledTask.DepartmentId}.");
+						return Tuple.Create(false, "Labor report skip could not be logged.");
+					}
+					return Tuple.Create(true, "Labor report skipped: " + ex.Code);
+				}
+				catch (Exception ex) { Logging.LogError($"Labor report delivery failed: {ex.GetType().FullName}."); return Tuple.Create(false, "Labor report delivery failed."); }
+			}
 			// Only a static PDF notice and authenticated link leave the system. No checklist data is emailed.
 			if (item?.ScheduledTask?.Data is "4" or "5")
 			{

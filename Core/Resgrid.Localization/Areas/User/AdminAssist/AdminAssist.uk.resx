@@ -11115,11 +11115,11 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeaturePurpose.shift-rotations" xml:space="preserve">
-    <value>Створює дні змін за шаблоном ротації (24/48, дні Келлі, Pitman, DuPont та інші), щоб кожна зміна відповідала одній черговій частині без ручного введення днів, надає учасникам день відпочинку кожне N-не чергування і розставляє черговий склад на посади кожного дня зміни з тимчасовим виконанням обов'язків за ієрархією ролей.</value>
+    <value>Створює дні змін за шаблоном ротації (24/48, дні Kelly, Pitman, DuPont та інші), щоб кожна зміна йшла за одним розрахунком без ручного введення днів, надає учасникам вихідні кожне N-те чергування (за бажанням як відсутність обраного типу) і розставляє черговий склад на посади кожного дня зміни, з виконанням обов'язків через ієрархію покриття ролей, пропозиціями переведення й заміни для незайнятих місць і зафіксованим в аудиті скасуванням блокування керівником для учасника, якого не допускає блокування кваліфікації.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.shift-rotations" xml:space="preserve">
-    <value>Відкрийте Зміни, потім Ротації. Створіть шаблон із готового варіанта, потім відкрийте ротацію кожної зміни, виберіть чергову частину та опорну дату, перегляньте й застосуйте. Додайте правила відпочинку та посади до зміни і вкажіть у Заміщенні ролей, яка роль може заміщати іншу.</value>
+    <value>Відкрийте Зміни, потім Ротації. Почніть шаблон із заготовки, потім відкрийте ротацію кожної зміни, виберіть розрахунок і дату прив'язки, перегляньте й застосуйте. Додайте правила вихідних (виберіть тип відсутності, щоб надавати вихідні як відсутність) і посади на зміні, а в розділі Покриття ролей укажіть, яка роль може заміняти іншу. Сторінка місць дня зміни показує пропозиції для незайнятих місць, Призначити попри це для заблокованих учасників і, після встановлення шаблону запису передачі зміни, Почати передачу зміни.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Rule.rotation-pattern-gaps" xml:space="preserve">
@@ -11436,6 +11436,150 @@
   </data>
   <data name="RuleNext.offer-log-broken" xml:space="preserve">
     <value>Відкрийте Зміни, потім Виклики, запустіть Перевірити для журналу пропозицій, щоб знайти перший хибний запис, експортуйте журнал і зверніться до підтримки Resgrid. Не редагуйте базу даних вручну.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftStaffingAutomationConfig.IncludeStaticShifts" xml:space="preserve">
+    <value>Автоматизація готовності / Враховувати екіпажі статичних змін</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftStaffingAutomationConfig.IncludeStaticShifts" xml:space="preserve">
+    <value>Екіпажі статичних змін (підрозділів) починають і завершують готовність, як дні змін: кожен підтверджений день статичної зміни учасника є вікном чергування. Якщо ввімкнено, враховуються всі статичні зміни. Типово вимкнено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ShareShiftRosters" xml:space="preserve">
+    <value>Поширення графіків змін</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ShareShiftRosters" xml:space="preserve">
+    <value>Хто може створювати, замінювати й відкликати календарні стрічки підрозділу, живі посилання на графік і екрани станції. З блокуванням групи лише графіки власних груп. Власна календарна стрічка учасника не потребує дозволу. Без налаштування лише адміністратори підрозділу.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Setting.ShiftNotificationPolicy" xml:space="preserve">
+    <value>Налаштування сповіщень про зміни</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingHelp.ShiftNotificationPolicy" xml:space="preserve">
+    <value>Як сповіщення про зміни доходять до учасників: щоденний дайджест, тихі години, приглушення за рівнем готовності, ролі затверджувачів і нагадування перед кожним днем зміни. Сповіщення надходять лише учасникам, яких стосується зміна, а збереження без змін нічого не надсилає.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftNotificationPolicy.DigestAllowed" xml:space="preserve">
+    <value>Учасники можуть обрати щоденний дайджест</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftNotificationPolicy.DigestAllowed" xml:space="preserve">
+    <value>Ті, хто його обирає, отримують нетермінові сповіщення про зміни (зміни у змінах, призначення більш ніж за 24 години, рішення щодо записів і обміни) одним сповіщенням на день. Увімкнено за замовчуванням.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftNotificationPolicy.DigestMinuteOfDay" xml:space="preserve">
+    <value>Час дайджесту</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftNotificationPolicy.DigestMinuteOfDay" xml:space="preserve">
+    <value>Місцевий час підрозділу, коли надсилається щоденний дайджест. За замовчуванням 18:00.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftNotificationPolicy.QuietHoursEnabled" xml:space="preserve">
+    <value>Тихі години</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftNotificationPolicy.QuietHoursEnabled" xml:space="preserve">
+    <value>Нетермінові сповіщення про зміни чекають до кінця тихих годин. Зміна дня зміни, що починається протягом 24 годин, завжди надсилається одразу. Вимкнено за замовчуванням.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftNotificationPolicy.QuietStartMinute" xml:space="preserve">
+    <value>Тихі години з</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftNotificationPolicy.QuietStartMinute" xml:space="preserve">
+    <value>Коли починаються тихі години для змін, за часом підрозділу. За замовчуванням 22:00.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftNotificationPolicy.QuietEndMinute" xml:space="preserve">
+    <value>Тихі години до</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftNotificationPolicy.QuietEndMinute" xml:space="preserve">
+    <value>Коли закінчуються тихі години й надсилаються відкладені сповіщення, за часом підрозділу. За замовчуванням 07:00.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftNotificationPolicy.ExemptFromStaffingSuppression" xml:space="preserve">
+    <value>Надсилати сповіщення про зміни незалежно від рівня готовності</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftNotificationPolicy.ExemptFromStaffingSuppression" xml:space="preserve">
+    <value>Учасники, чий рівень готовності інакше зупинив би сповіщення (наприклад, Недоступний), усе одно отримують сповіщення про зміни. Вимкнені й видалені учасники — ніколи. Вимкнено за замовчуванням.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftNotificationPolicy.ApproverRoleIds" xml:space="preserve">
+    <value>Ролі затверджувачів</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftNotificationPolicy.ApproverRoleIds" xml:space="preserve">
+    <value>Учасники цих ролей також отримують запити на затвердження записів і обмінів, на додачу до адміністраторів підрозділу та груп. Сам запит не дає їм права його вирішувати. За замовчуванням ролей немає.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftNotificationPolicy.StartingLeadMinutes" xml:space="preserve">
+    <value>Випередження нагадування (хвилини)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftNotificationPolicy.StartingLeadMinutes" xml:space="preserve">
+    <value>За скільки хвилин до початку дня зміни надсилається нагадування і спрацьовує тригер робочого процесу «Початок дня зміни» (0 — на початку, до 1440). За замовчуванням 60.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Field.ShiftNotificationPolicy.RemindersEnabled" xml:space="preserve">
+    <value>Надсилати нагадування перед кожним днем зміни</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FieldHelp.ShiftNotificationPolicy.RemindersEnabled" xml:space="preserve">
+    <value>Учасники, які працюють цього дня, отримують нагадування перед його початком; кожен може відмовитися. Нагадування за 24 години також підпорядковується цьому налаштуванню. Увімкнено за замовчуванням.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-workspace" xml:space="preserve">
+    <value>Робочий простір змін</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-workspace" xml:space="preserve">
+    <value>Одне місце для графіка: дошка складу за групою, роллю та місцем, один календар, дошка записів зі списками очікування, Мій графік, скринька затверджень, смуга покриття, перегляд дня зміни та редактор зміни на одній сторінці. Кожна зміна на дошці питає: Лише цей день чи Від цього дня.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-workspace" xml:space="preserve">
+    <value>Відкрийте Зміни. Керівники починають з Дошки, учасники — з Мого графіка. Створіть зміну в редакторі, розставте людей на дошці й використовуйте «Лише цей день» для разових змін, а «Від цього дня» — для постійних. Усі налаштування змін — у розділі Налаштування.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-templates" xml:space="preserve">
+    <value>Шаблони графіка, копіювання та масові зміни</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-templates" xml:space="preserve">
+    <value>Зберігає склад дня або визначення зміни як шаблон, застосовує його до інших днів, копіює день або тиждень і змінює багато днів одразу, разово або від певного дня. Усе спершу показує попередній перегляд і перевіряє правила праці.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-templates" xml:space="preserve">
+    <value>Відкрийте Зміни, потім Налаштування, потім Шаблони. Збережіть склад дня з перегляду дня або зміну як шаблон визначення, потім після попереднього перегляду застосуйте його до вибраних днів або створіть із нього нову зміну. Копіювання та масові зміни — на дошці.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-notifications" xml:space="preserve">
+    <value>Сповіщення про зміни</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-notifications" xml:space="preserve">
+    <value>Надсилає сповіщення про зміни лише учасникам, яких стосується зміна, ніколи всьому підрозділу, і нічого — при збереженні без змін. Учасники обирають категорії та щоденний дайджест; підрозділ налаштовує тихі години, ролі затверджувачів і нагадування перед кожним днем зміни. Push-сповіщення відкривають день зміни в застосунках.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-notifications" xml:space="preserve">
+    <value>Відкрийте Зміни, потім Налаштування, потім Налаштування сповіщень (адміністратори підрозділу), щоб задати час дайджесту, тихі години, ролі затверджувачів і нагадування. Учасники обирають, що отримувати, у розділі Мої сповіщення про зміни.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-sharing" xml:space="preserve">
+    <value>Поширення графіка та календарні стрічки</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-sharing" xml:space="preserve">
+    <value>Публікує графік поза Resgrid: власну календарну стрічку кожного учасника, календарні стрічки підрозділу, відкликні живі посилання на графік, екрани для станцій, графік дня для друку або в PDF і поширення графіка змін пов'язаним підрозділам. Спільні перегляди ніколи не показують контактних даних.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-sharing" xml:space="preserve">
+    <value>Учасники відкривають Зміни, потім Поширення, і обирають «Підписатися на мої зміни». Надайте дозвіл «Поширення графіків змін» ролям, які публікують графіки; вони створюють стрічки підрозділу, живі посилання та екрани станцій на тій самій сторінці. Кожне посилання показується один раз, його можна замінити або вимкнути.</value>
     <comment>machine-translated</comment>
   </data>
 </root>

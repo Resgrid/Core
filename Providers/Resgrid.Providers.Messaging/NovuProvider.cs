@@ -1319,6 +1319,8 @@ namespace Resgrid.Providers.Messaging
 				channel = "notifications";
 			else if (IsShiftOutreachEventCode(eventCode)) // Shifts SM5 offers and recall answers; an emergency recall passes "calls" itself
 				channel = "notifications";
+			else if (IsShiftNoticeEventCode(eventCode)) // Shifts SM1 shift notices ("SH:{shiftDayId}"; "s" would fall to "calls")
+				channel = "notifications";
 			else if (eventCode.ToLower().StartsWith("m")) // message
 				channel = "messages";
 			else if (eventCode.ToLower().StartsWith("c")) //call
@@ -1339,6 +1341,10 @@ namespace Resgrid.Providers.Messaging
 
 		private static bool IsTimeOffEventCode(string eventCode) =>
 			eventCode != null && eventCode.StartsWith("to:", StringComparison.OrdinalIgnoreCase);
+
+		/// <summary>Shifts SM1 shift notices: "SH:{shiftDayId}" (ShiftNotificationGate.PushCodeFor).</summary>
+		private static bool IsShiftNoticeEventCode(string eventCode) =>
+			eventCode != null && eventCode.StartsWith("sh:", StringComparison.OrdinalIgnoreCase);
 
 		private JObject CreateAndroidNotification(string title, string subTitle, string eventCode, string type,
 			int count, string color, string channel)
@@ -1393,6 +1399,8 @@ namespace Resgrid.Providers.Messaging
 			string category = null;
 
 			if (IsTimeOffEventCode(eventCode)) // Shifts time off (before "t", which is a 1 on 1 chat)
+				category = "notifications";
+			else if (IsShiftNoticeEventCode(eventCode)) // Shifts SM1 shift notices ("SH:{shiftDayId}")
 				category = "notifications";
 			else if (eventCode.ToLower().StartsWith("m")) // message
 				category = "messages";

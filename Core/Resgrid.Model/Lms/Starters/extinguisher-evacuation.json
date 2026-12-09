@@ -1,0 +1,13 @@
+{
+  "key": "extinguisher-evacuation",
+  "revision": 1,
+  "kind": "scorm",
+  "title": "Fire extinguisher use and evacuation",
+  "code": "RG-EVAC",
+  "summary": "Follow local evacuation procedures and decide when a trained, designated employee may use a portable extinguisher.",
+  "tags": "workplace safety, fire extinguisher, evacuation",
+  "hours": 0.42,
+  "license": "resgrid-starter",
+  "overview": "<p>Follow local evacuation procedures and decide when a trained, designated employee may use a portable extinguisher.</p><p>Use with the site's emergency action plan, evacuation drill and role-specific training.</p>",
+  "category": "WC-SAFETY"
+}

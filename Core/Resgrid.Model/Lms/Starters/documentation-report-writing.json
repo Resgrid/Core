@@ -1,0 +1,12 @@
+{
+  "key": "documentation-report-writing",
+  "revision": 1,
+  "kind": "scorm",
+  "title": "Documentation and report writing",
+  "code": "RG-DOC",
+  "summary": "Build a factual timeline, preserve the original record when making corrections, and handle records that may be requested in litigation.",
+  "tags": "documentation, incident reports, records",
+  "hours": 0.42,
+  "license": "resgrid-starter",
+  "overview": "<p>Build a factual timeline, preserve the original record when making corrections, and handle records that may be requested in litigation.</p><p>Use with the department's reporting, correction and records preservation procedures.</p>"
+}

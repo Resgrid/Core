@@ -218,7 +218,7 @@ namespace Resgrid.Tests.TrainingT5
 	{
 		public const int DepartmentId = LmsWorld.DepartmentId;
 
-		public readonly LmsWorld Lms = new LmsWorld();
+		public readonly LmsWorld Lms;
 		public readonly FakeLmsContentPackages Packages = new FakeLmsContentPackages();
 		public readonly FakeLmsRuntimeRegistrations Registrations = new FakeLmsRuntimeRegistrations();
 		public readonly FakeLmsRuntimeSessions Sessions = new FakeLmsRuntimeSessions();
@@ -243,8 +243,9 @@ namespace Resgrid.Tests.TrainingT5
 		public readonly LmsXapiService Xapi;
 		public readonly LmsStandardsLessonValidator Validator;
 
-		public LmsStandardsWorld()
+		public LmsStandardsWorld(LmsWorld lms = null)
 		{
+			Lms = lms ?? new LmsWorld();
 			LmsStandardsRuntimeService.ClearCache();
 			LmsLtiService.ClearCache();
 

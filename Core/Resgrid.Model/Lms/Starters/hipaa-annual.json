@@ -1,0 +1,13 @@
+{
+  "key": "hipaa-annual",
+  "revision": 1,
+  "kind": "scorm",
+  "title": "HIPAA annual refresher",
+  "code": "RG-HIPAA",
+  "summary": "Recognize protected health information, use it for authorized work, and report privacy or security incidents.",
+  "tags": "annual, HIPAA, privacy, protected health information",
+  "hours": 0.42,
+  "license": "resgrid-starter",
+  "overview": "<p>Recognize protected health information, use it for authorized work, and report privacy or security incidents.</p><p>Use with the organization's role-specific privacy and security policies.</p>",
+  "category": "WC-DATA"
+}

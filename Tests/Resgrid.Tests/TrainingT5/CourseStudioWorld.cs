@@ -117,6 +117,7 @@ namespace Resgrid.Tests.TrainingT5
 		public readonly LmsCourseDraftService Drafts;
 		public readonly LmsFlashcardService Flashcards;
 		public readonly LmsStarterCourseService Starters;
+		public readonly LmsStandardsWorld Standards;
 
 		public CourseStudioWorld()
 		{
@@ -175,7 +176,12 @@ namespace Resgrid.Tests.TrainingT5
 			Flashcards = new LmsFlashcardService(Knowledge.Object, Gate.Object, Protection.Object, ProtocolAccess.Object, Library.Object, Mock.Of<IKnowledgePageTextSource>(),
 				Lms.CourseService, Origins, Cards, Lms.Enrollments, ConversationProtection.Object, Admission.Object, Usage.Object, new Lazy<ILlmClient>(() => Llm.Object),
 				Generations.Object, Events.Object, TimeProvider.System);
-			Starters = new LmsStarterCourseService(Lms.CourseService, Lms.BankService, Origins, Events.Object);
+			Standards = new LmsStandardsWorld(Lms);
+			Lms.StandardsLessons.Setup(v => v.ApplyAsync(It.IsAny<LmsActor>(), It.IsAny<LmsLesson>(), It.IsAny<LmsLessonInput>()))
+				.Returns((LmsActor actor, LmsLesson lesson, LmsLessonInput input) => Standards.Validator.ApplyAsync(actor, lesson, input));
+			var learningRecords = new Mock<ILearningRecordService>();
+			learningRecords.Setup(r => r.GetCategoriesAsync(DepartmentId, false)).ReturnsAsync(() => Lms.Categories.ToList());
+			Starters = new LmsStarterCourseService(Lms.CourseService, Lms.BankService, Origins, Events.Object, Standards.PackageService, learningRecords.Object);
 
 			// The supersede hook on the real course service (protocol publishing is the library's; tests call the hook directly).
 			Lms.PublishedHooks.Add(new LmsFlashcardSupersedeHook(Cards));

@@ -99,8 +99,11 @@ namespace Resgrid.Model.Services
 		/// <summary>Every starter and partner slot in a language (round 9C: machine-translated variants, English when none ships).</summary>
 		IReadOnlyList<LmsStarterCourseManifest> GetCatalog(string culture);
 
+		/// <summary>The printable instructor plan or learner handout of a bundled SCORM starter.</summary>
+		byte[] GetPrintableMaterial(string starterKey, bool instructorPlan);
+
 		/// <summary>
-		/// Clones a starter into the department as a new DRAFT course (modules, block lessons, a question bank and a closing check) with its
+		/// Clones a starter into the department as a new draft course (native lessons or a bundled SCORM lesson) with its
 		/// attribution (source, licence, revision) recorded and shown on the course. Needs the LMS authoring gate (Manage Courses and the add-on).
 		/// </summary>
 		Task<LmsCourseDraftResult> CloneAsync(LmsActor actor, string starterKey, string locale, CancellationToken cancellationToken = default);

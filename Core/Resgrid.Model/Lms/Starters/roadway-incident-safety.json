@@ -1,0 +1,12 @@
+{
+  "key": "roadway-incident-safety",
+  "revision": 1,
+  "kind": "scorm",
+  "title": "Roadway incident safety",
+  "code": "RG-ROAD",
+  "summary": "Reduce struck-by risk through coordinated blocking, high-visibility apparel, safer movement and night operations.",
+  "tags": "roadway, traffic incident management, responder safety",
+  "hours": 0.42,
+  "license": "resgrid-starter",
+  "overview": "<p>Reduce struck-by risk through coordinated blocking, high-visibility apparel, safer movement and night operations.</p><p>Use with the department's approved traffic-control, blocking and high-visibility procedures.</p>"
+}

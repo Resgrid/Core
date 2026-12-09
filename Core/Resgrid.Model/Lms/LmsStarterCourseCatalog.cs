@@ -65,11 +65,8 @@ namespace Resgrid.Model.Lms
 	}
 
 	/// <summary>
-	/// A Resgrid starter course (T5 item 4, §13a.4 point 2 "Resgrid-authored starters (free)"): structure and original Resgrid text only, no
-	/// standard's text and no accreditation claim. Cloned into a department as a draft course the department edits, submits and publishes
-	/// through its normal approval; the clone keeps the attribution (source, licence, revision). A partner entry (<see cref="IsPartnerSlot"/>)
-	/// documents how a department brings in courses it already has or licenses itself (LTI 1.3 or SCORM/cmi5 under Standards) and has no
-	/// content: Resgrid sells no partner or accredited course content, and the copy for these entries must never suggest it does.
+	/// Catalog entry for a Resgrid course template, a bundled SCORM course, or instructions for third-party content. Courses and templates
+	/// are copied as department drafts with their source, licence and revision.
 	/// </summary>
 	public sealed class LmsStarterCourseManifest
 	{
@@ -81,7 +78,7 @@ namespace Resgrid.Model.Lms
 		[JsonProperty("revision")]
 		public int Revision { get; set; }
 
-		/// <summary>"course" (cloneable) or "partner" (a documented LTI/SCORM slot, nothing to clone).</summary>
+		/// <summary>"course" for a template, "scorm" for a bundled package, or "partner" for import instructions.</summary>
 		[JsonProperty("kind")]
 		public string Kind { get; set; } = "course";
 
@@ -105,6 +102,10 @@ namespace Resgrid.Model.Lms
 		[JsonProperty("license")]
 		public string License { get; set; }
 
+		/// <summary>Optional code of an existing training category in the department.</summary>
+		[JsonProperty("category")]
+		public string CategoryCode { get; set; }
+
 		/// <summary>Partner slots: "lti13", "scorm" or "cmi5", the standard the partner's content will launch over.</summary>
 		[JsonProperty("launch")]
 		public string Launch { get; set; }
@@ -122,10 +123,13 @@ namespace Resgrid.Model.Lms
 		public bool IsPartnerSlot => string.Equals(Kind, "partner", StringComparison.OrdinalIgnoreCase);
 
 		[JsonIgnore]
+		public bool IsScormCourse => string.Equals(Kind, "scorm", StringComparison.OrdinalIgnoreCase);
+
+		[JsonIgnore]
 		public string SourceKey => LmsStarterCourseCatalog.SourceKeyPrefix + Key;
 
 		[JsonIgnore]
-		public int LessonCount => (Modules ?? new List<LmsStarterModule>()).Sum(m => m.Lessons?.Count ?? 0) + (Check?.Questions?.Count > 0 ? 1 : 0);
+		public int LessonCount => IsScormCourse ? 1 : (Modules ?? new List<LmsStarterModule>()).Sum(m => m.Lessons?.Count ?? 0) + (Check?.Questions?.Count > 0 ? 1 : 0);
 	}
 
 	/// <summary>
@@ -163,15 +167,17 @@ namespace Resgrid.Model.Lms
 		/// </summary>
 		public static readonly ISet<string> TextProperties = SeedContentLocalization.Properties("title", "summary", "overview", "html", "text", "options", "explanation", "module");
 
-		/// <summary>A starter in a language (a translated copy; the starter itself in English or when the language ships no variant).</summary>
+		/// <summary>Localizes native starter content. Bundled SCORM catalog copy matches the English course in the package.</summary>
 		public static LmsStarterCourseManifest Localized(LmsStarterCourseManifest manifest, string culture) =>
-			SeedContentLocalization.Localize(manifest, SeedContentLocalization.StarterCourses, culture, TextProperties, manifest?.Key + "|" + manifest?.Revision);
+			manifest?.IsScormCourse == true ? manifest :
+				SeedContentLocalization.Localize(manifest, SeedContentLocalization.StarterCourses, culture, TextProperties, manifest?.Key + "|" + manifest?.Revision);
 
 		/// <summary>Every entry in a language, in catalog order.</summary>
 		public static IReadOnlyList<LmsStarterCourseManifest> AllFor(string culture) => All.Select(e => Localized(e, culture)).ToList();
 
-		/// <summary>Every English text of a starter (what the translations cover).</summary>
-		public static IReadOnlyList<string> TextOf(LmsStarterCourseManifest manifest) => SeedContentLocalization.CollectObject(manifest, TextProperties);
+		/// <summary>English starter text covered by seed translations. Bundled packages have their own language.</summary>
+		public static IReadOnlyList<string> TextOf(LmsStarterCourseManifest manifest) =>
+			manifest?.IsScormCourse == true ? Array.Empty<string>() : SeedContentLocalization.CollectObject(manifest, TextProperties);
 
 		/// <summary>The problems of one manifest (empty when it is valid).</summary>
 		public static List<string> Validate(LmsStarterCourseManifest manifest)
@@ -197,7 +203,7 @@ namespace Resgrid.Model.Lms
 				return problems;
 			}
 
-			if (!string.Equals(manifest.Kind, "course", StringComparison.OrdinalIgnoreCase))
+			if (!manifest.IsScormCourse && !string.Equals(manifest.Kind, "course", StringComparison.OrdinalIgnoreCase))
 				problems.Add("kind");
 			if (!string.Equals(manifest.License, ResgridLicense, StringComparison.Ordinal))
 				problems.Add("license");
@@ -206,6 +212,14 @@ namespace Resgrid.Model.Lms
 			if (string.IsNullOrWhiteSpace(manifest.Code) || manifest.Code.Length > 50)
 				problems.Add("code");
 			var modules = manifest.Modules ?? new List<LmsStarterModule>();
+			if (manifest.IsScormCourse)
+			{
+				if (modules.Count > 0 || manifest.Check != null)
+					problems.Add("scorm-inline-content");
+				if (string.IsNullOrWhiteSpace(manifest.Summary) || string.IsNullOrWhiteSpace(manifest.OverviewHtml))
+					problems.Add("scorm-description");
+				return problems;
+			}
 			if (modules.Count == 0)
 				problems.Add("modules");
 			foreach (var module in modules)

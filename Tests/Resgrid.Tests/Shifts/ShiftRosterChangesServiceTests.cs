@@ -355,6 +355,24 @@ namespace Resgrid.Tests.Shifts
 
 		#region Labor rules
 
+		[TestCase(LaborRuleGateOutcomes.ReasonRequired, RosterChangeReasons.RequiresReason)]
+		[TestCase(LaborRuleGateOutcomes.Blocked, RosterChangeReasons.LaborRuleBlocked)]
+		public async Task Day_move_reports_the_live_labor_refusal(LaborRuleGateOutcomes refusal, string reason)
+		{
+			var gate = new LaborRuleGate { Items = { new LaborRuleGateItem { Outcome = refusal } } };
+			_shiftsService.Setup(x => x.MoveUserOnShiftDayAsync(501, "a", StationA, StationB, "admin", null, It.IsAny<CancellationToken>(), null))
+				.ReturnsAsync(new ShiftActionResult<ShiftSignup> { Error = ShiftActionErrors.NotAllowed, LaborGate = gate });
+			var request = DayOnly(RosterChange.Move("a", StationA, StationB));
+			request.Dates = new List<DateTime> { _day1 };
+
+			var outcome = await _service.ApplyBulkAsync(Admin(), request);
+
+			outcome.Error.Should().Be(reason);
+			outcome.Applied.Should().BeFalse();
+			outcome.Items.Should().ContainSingle().Which.State.Should().Be(RosterChangeItemStates.Blocked);
+			outcome.Items.Single().Reason.Should().Be(reason);
+		}
+
 		private void LaborGate(LaborRuleGateOutcomes outcome, bool findings = false)
 		{
 			_laborRules.Setup(x => x.IsEnabledAsync(DepartmentId)).ReturnsAsync(true);

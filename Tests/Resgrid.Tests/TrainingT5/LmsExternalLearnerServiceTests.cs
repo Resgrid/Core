@@ -459,7 +459,7 @@ namespace Resgrid.Tests.TrainingT5
 		[TestCase(ProtocolPublicEligibility.NotPublished, "lms_xl_course_protocol_unavailable")]
 		public async Task Security_review_M3_a_course_whose_protocol_lesson_fails_the_public_rules_is_refused_to_external_learners(ProtocolPublicEligibility eligibility, string reason)
 		{
-			_courses.Setup(c => c.GetVisibleByIdAsync(DepartmentId, 12))
+			_courses.Setup(c => c.GetVisibleByIdAsync(DepartmentId, 12, It.IsAny<CancellationToken>()))
 				.ReturnsAsync(new LmsCourse { LmsCourseId = 12, DepartmentId = DepartmentId, CurrentVersionId = 40, Status = (int)ProtocolStatuses.Published });
 			_runtime.Setup(r => r.GetExternalProtocolEligibilityAsync(DepartmentId, 40)).ReturnsAsync(eligibility);
 

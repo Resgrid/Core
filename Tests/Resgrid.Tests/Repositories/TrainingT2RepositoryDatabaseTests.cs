@@ -409,6 +409,9 @@ namespace Resgrid.Tests.Repositories
 			var started = await Task.WhenAll(first.TryStartAsync(NewAttempt(), 0), second.TryStartAsync(NewAttempt(), 0));
 
 			started.Should().BeEquivalentTo(new[] { true, false });
+			var pinned = await enrollments.GetByIdForDepartmentAsync(_department, enrollment.LmsEnrollmentId);
+			pinned.StartedOn.Should().NotBeNull();
+			pinned.RowVersion.Should().Be(enrollment.RowVersion + 1);
 			var attempt = (await first.GetForEnrollmentLessonAsync(_department, enrollment.LmsEnrollmentId, _quiz.LmsLessonId)).Should().ContainSingle().Subject;
 			attempt.Passed = true;
 			attempt.Status = (int)LmsAttemptStatuses.Scored;

@@ -31,8 +31,9 @@ namespace Resgrid.Tests.Shifts
 	[TestFixture(DatabaseTypes.SqlServer), TestFixture(DatabaseTypes.Postgres), NonParallelizable]
 	public class ShiftAdmissionDatabaseTests(DatabaseTypes type)
 	{
-		[Test]
-		public async Task Concurrent_requests_for_the_last_position_commit_one_signup()
+		[TestCase(false)]
+		[TestCase(true)]
+		public async Task Concurrent_requests_respect_day_capacity_and_member_labor_rules(bool sameMemberOnDifferentDays)
 		{
 			var pg = type == DatabaseTypes.Postgres;
 			var connection = Environment.GetEnvironmentVariable(pg ? "RESGRID_ADP_POSTGRES_TEST_CONNECTION" : "RESGRID_ADP_SQLSERVER_TEST_CONNECTION");
@@ -51,7 +52,7 @@ namespace Resgrid.Tests.Shifts
 				var stamp = pg ? "timestamp" : "datetime2";
 				await db.ExecuteAsync($@"
 					CREATE TABLE {schema}.ShiftDays (ShiftDayId int PRIMARY KEY);
-					INSERT INTO {schema}.ShiftDays VALUES (1);
+					INSERT INTO {schema}.ShiftDays VALUES (1), (2);
 					CREATE TABLE {schema}.Shifts (ShiftId int PRIMARY KEY, DepartmentId int);
 					INSERT INTO {schema}.Shifts VALUES (1,1);
 					CREATE TABLE {schema}.ShiftSignups (ShiftSignupId {identity} PRIMARY KEY, ShiftId int, UserId varchar(64),
@@ -71,17 +72,18 @@ namespace Resgrid.Tests.Shifts
 				var firstRead = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 				var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
-				async Task<ShiftActionErrors> Claim(string user)
+				async Task<ShiftActionErrors> Claim(int dayId, string user, bool firstRequest)
 				{
 					using var work = new UnitOfWork(provider.Object);
 					var factory = new QueryFactory(list.Object);
 					var days = new ShiftDaysRepository(provider.Object, config, work, factory);
 					var signups = new ShiftSignupRepository(provider.Object, config, work, factory);
 					var roster = new Mock<IRosterService>();
-					roster.Setup(x => x.GetScheduleForDayAsync(1, RosterChecks.None, It.IsAny<CancellationToken>())).Returns(async () =>
+					var shiftDate = date.AddDays(dayId - 1);
+					roster.Setup(x => x.GetScheduleForDayAsync(dayId, RosterChecks.None, It.IsAny<CancellationToken>())).Returns(async () =>
 					{
-						var rows = (await signups.GetShiftSignupsByDepartmentIdAndDateRangeAsync(1, date, date.AddDays(1))).ToList();
-						if (user == "first")
+						var rows = (await signups.GetShiftSignupsByDepartmentIdAndDateRangeAsync(1, shiftDate, shiftDate.AddDays(1))).ToList();
+						if (firstRequest && !sameMemberOnDifferentDays)
 						{
 							firstRead.SetResult();
 							await release.Task.WaitAsync(TimeSpan.FromSeconds(15));
@@ -90,7 +92,7 @@ namespace Resgrid.Tests.Shifts
 						return new ShiftDaySchedule
 						{
 							Shift = new Shift { ShiftId = 1, DepartmentId = 1, Groups = new List<ShiftGroup> { group } },
-							Day = new ShiftDay { ShiftDayId = 1, Day = date }, Signups = rows,
+							Day = new ShiftDay { ShiftDayId = dayId, Day = shiftDate }, Signups = rows,
 							Roster = rows.Select(x => new ShiftDayRosterEntry { UserId = x.UserId, DepartmentGroupId = 1 }).ToList()
 						};
 					});
@@ -99,34 +101,52 @@ namespace Resgrid.Tests.Shifts
 					var roles = new Mock<IPersonnelRolesService>();
 					roles.Setup(x => x.GetAllRolesForUsersInDepartmentAsync(1)).ReturnsAsync(new[] { "first", "second" }
 						.ToDictionary(x => x, x => new List<PersonnelRole> { new() { PersonnelRoleId = 1 } }));
+					var labor = new Mock<ILaborRulesService>();
 					var service = AdmissionFixture.Create(days, signups, members.Object, Mock.Of<IDepartmentSettingsService>(), roles.Object,
-						new Lazy<IRosterService>(() => roster.Object), unitOfWork: work);
-					return (await service.AdmitAsync(1, 1, user, ShiftAdmissionKind.Signup, user, null, default)).Result.Error;
+						new Lazy<IRosterService>(() => roster.Object), labor, work);
+					if (sameMemberOnDifferentDays)
+					{
+						labor.Setup(x => x.GateAsync(It.IsAny<IEnumerable<LaborRuleCheckInput>>(), user, null, It.IsAny<CancellationToken>())).Returns(async () =>
+						{
+							var committed = await signups.GetShiftSignupsByDepartmentIdAndDateRangeAsync(1, date, date.AddDays(2));
+							if (firstRequest)
+							{
+								firstRead.SetResult();
+								await release.Task.WaitAsync(TimeSpan.FromSeconds(15));
+							}
+							return committed.Any(x => string.Equals(x.UserId, user, StringComparison.OrdinalIgnoreCase))
+								? new LaborRuleGate { Items = { new LaborRuleGateItem { Outcome = LaborRuleGateOutcomes.Blocked } } }
+								: LaborRuleGate.Open;
+						});
+					}
+					return (await service.AdmitAsync(dayId, 1, user, ShiftAdmissionKind.Signup, user, null, default)).Result.Error;
 				}
 
 				// A rejected nested assignment must roll back the vacancy claim and suppress its notifications.
 				using (var work = new UnitOfWork(provider.Object))
 				{
-					var admission = AdmissionFixture.Create(null, null, null, null, null, null, unitOfWork: work);
+					var days = new ShiftDaysRepository(provider.Object, config, work, new QueryFactory(list.Object));
+					var admission = AdmissionFixture.Create(days, null, null, null, null, null, unitOfWork: work);
 					var notified = false;
 					var filled = await admission.TryFillAsync(new StaffingVacancy { DepartmentId = 1, ShiftDayId = 1 }, "first", async () =>
 					{
-						await work.Connection.ExecuteAsync($"INSERT INTO {schema}.ShiftDays VALUES (2)", transaction: work.Transaction);
+						await work.Connection.ExecuteAsync($"INSERT INTO {schema}.ShiftDays VALUES (3)", transaction: work.Transaction);
 						await admission.AfterCommitAsync(() => { notified = true; return Task.CompletedTask; });
 						return false;
 					}, default);
 					filled.Should().BeFalse();
 					notified.Should().BeFalse();
-					(await db.ExecuteScalarAsync<int>($"SELECT COUNT(*) FROM {schema}.ShiftDays")).Should().Be(1);
+					(await db.ExecuteScalarAsync<int>($"SELECT COUNT(*) FROM {schema}.ShiftDays")).Should().Be(2);
 				}
 
-				var first = Claim("first");
+				var first = Claim(1, "first", true);
 				await Task.WhenAny(first, firstRead.Task).WaitAsync(TimeSpan.FromSeconds(15));
 				if (first.IsCompleted) await first;
-				var second = Claim("second");
+				var second = sameMemberOnDifferentDays ? Claim(2, "first", false) : Claim(1, "second", false);
 				await Task.Delay(150);
 				release.SetResult();
-				(await Task.WhenAll(first, second)).Should().Equal(ShiftActionErrors.None, ShiftActionErrors.GroupFull);
+				(await Task.WhenAll(first, second)).Should().Equal(ShiftActionErrors.None,
+					sameMemberOnDifferentDays ? ShiftActionErrors.NotAllowed : ShiftActionErrors.GroupFull);
 				(await db.ExecuteScalarAsync<int>($"SELECT COUNT(*) FROM {schema}.ShiftSignups")).Should().Be(1);
 			}
 			finally

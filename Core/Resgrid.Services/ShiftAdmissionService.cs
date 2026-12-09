@@ -58,6 +58,11 @@ namespace Resgrid.Services
 			CommitTogetherAsync(async () =>
 			{
 				_vacancy = (vacancy.DepartmentId, vacancy.ShiftDayId, vacancy.DepartmentGroupId, member);
+				if (vacancy.ShiftDayId.HasValue)
+				{
+					await _days.LockForAdmissionAsync(vacancy.ShiftDayId.Value, cancellationToken);
+					await _days.LockMemberForAdmissionAsync(vacancy.DepartmentId, member, wait: true, cancellationToken);
+				}
 				return await fill();
 			}, cancellationToken);
 
@@ -184,11 +189,12 @@ namespace Resgrid.Services
 
 			// Only an explicit assignment from an authorized staffing workflow may bypass role and capacity limits.
 			// A promotion acts as the waiting member, never as the supervisor who opened the slot.
-			var candidates = promoting ? queue.Select(x => x.UserId).Distinct(StringComparer.OrdinalIgnoreCase) : new[] { userId };
+			var queuedByMember = queue.ToLookup(x => x.UserId, StringComparer.OrdinalIgnoreCase);
+			var candidates = promoting ? queuedByMember.Select(x => x.Key) : new[] { userId };
 			foreach (var member in candidates)
 			{
 				token.ThrowIfCancellationRequested();
-				var queued = queue.Where(x => Same(x.UserId, member)).ToList();
+				var queued = queuedByMember[member];
 				var placements = day.Roster.Where(x => Same(x.UserId, member)).ToList();
 				var here = placements.Where(x => x.DepartmentGroupId == groupId).ToList();
 				if (promoting && here.Count > 0)
@@ -211,7 +217,7 @@ namespace Resgrid.Services
 				var fit = assigning ? ShiftActionErrors.None : eligibility.Check(member);
 				if (joining)
 				{
-					if (queued.Count > 0) return Result.Fail(ShiftActionErrors.AlreadyWaitlisted);
+					if (queued.Any()) return Result.Fail(ShiftActionErrors.AlreadyWaitlisted);
 					if (fit == ShiftActionErrors.None) return Result.Fail(ShiftActionErrors.SeatAvailable);
 					if (fit != ShiftActionErrors.GroupFull) return Result.Fail(fit);
 				}
@@ -221,8 +227,19 @@ namespace Resgrid.Services
 					return Result.Fail(fit);
 				}
 
-				var gate = joining ? LaborRuleGate.Open : await CheckLaborAsync(day, member, assigning, assigning ? actor : member, promoting ? null : reason, token);
-				if (!gate.Proceeds || (promoting && gate.Items.Any(i => i.Result.CheckFailed)))
+				var gate = LaborRuleGate.Open;
+				// The vacancy claim already checks its own window under the same member lock.
+				if (!joining && !(assigning && _vacancy.HasValue))
+				{
+					// Promotion can hold locks for multiple candidates. Never wait on a second candidate's lock.
+					var locked = await _days.LockMemberForAdmissionAsync(departmentId, member, wait: !promoting, token);
+					if (promoting && !locked)
+						return Result.Fail(ShiftActionErrors.RetryAdmission);
+					gate = await CheckLaborAsync(day, member, assigning, assigning ? actor : member, promoting ? null : reason, token);
+					if (promoting && gate.Items.Any(i => i.Result?.CheckFailed == true))
+						return Result.Fail(ShiftActionErrors.RetryAdmission);
+				}
+				if (!gate.Proceeds)
 				{
 					if (promoting) continue;
 					return new Result { Error = ShiftActionErrors.NotAllowed, LaborGate = gate };
@@ -247,7 +264,7 @@ namespace Resgrid.Services
 		}
 
 		private async Task<ShiftSignup> SaveAsync(ShiftDaySchedule day, int? groupId, string member, string actor,
-			ShiftAdmissionKind kind, List<ShiftSignup> queued, CancellationToken token)
+			ShiftAdmissionKind kind, IEnumerable<ShiftSignup> queued, CancellationToken token)
 		{
 			var assigning = kind == ShiftAdmissionKind.Assign;
 			var joining = kind == ShiftAdmissionKind.JoinWaitlist;
@@ -257,6 +274,8 @@ namespace Resgrid.Services
 			signup ??= queued.FirstOrDefault();
 			if (assigning) signup ??= existing.FirstOrDefault(x => x.Denied);
 			signup ??= new ShiftSignup { ShiftId = day.Shift.ShiftId, ShiftDay = day.Day.Day, UserId = member, SignupTimestamp = now, DepartmentGroupId = groupId };
+			if (kind == ShiftAdmissionKind.Signup)
+				signup.SignupTimestamp = now;
 			signup.Kind = (int)(joining ? ShiftSignupKinds.Waitlist : assigning && !string.IsNullOrWhiteSpace(actor) && !Same(actor, member)
 				? ShiftSignupKinds.SupervisorAssigned : ShiftSignupKinds.Signup);
 			signup.Denied = joining;

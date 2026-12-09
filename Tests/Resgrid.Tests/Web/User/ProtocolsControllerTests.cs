@@ -241,9 +241,22 @@ namespace Resgrid.Tests.Web.User
 			ProtocolCategory saved = null;
 			_library.Setup(x => x.SaveCategoryAsync(DepartmentId, It.IsAny<ProtocolCategory>(), UserId, It.IsAny<CancellationToken>()))
 				.ReturnsAsync((int _, ProtocolCategory category, string user, CancellationToken ct) => saved = category);
-			await _controller.SaveCategory(new ProtocolCategoryInput { Name = "Reviews", Approvers = new List<string> { "u:member", "r:8" } });
-			saved.ApprovalSteps[0].ApproverUserId.Should().Be("member");
-			saved.ApprovalSteps[1].ApproverRoleId.Should().Be(8);
+			await _controller.SaveCategory(new ProtocolCategoryInput { Name = "Reviews", Approvers = new List<string> { "r:8", "u:member", "r:8" } });
+			saved.ApprovalSteps[0].ApproverRoleId.Should().Be(8);
+			saved.ApprovalSteps[1].ApproverUserId.Should().Be("member");
+			saved.ApprovalSteps[2].ApproverRoleId.Should().Be(8);
+		}
+
+		[Test]
+		public async Task Category_save_rejects_a_duplicate_named_approver()
+		{
+			_departments.Setup(x => x.GetDepartmentMemberAsync(It.IsAny<string>(), DepartmentId, false))
+				.ReturnsAsync((string user, int departmentId, bool _) => new DepartmentMember { DepartmentId = departmentId, UserId = user });
+			var result = await _controller.SaveCategory(new ProtocolCategoryInput { Name = "Reviews", Approvers = new List<string> { "u:member", "u:MEMBER" } });
+
+			result.Should().BeOfType<RedirectToActionResult>();
+			_controller.TempData["ProtocolError"].Should().Be("DuplicateNamedApprover");
+			_library.Verify(x => x.SaveCategoryAsync(DepartmentId, It.IsAny<ProtocolCategory>(), UserId, It.IsAny<CancellationToken>()), Times.Never);
 		}
 
 		[TestCase("12:00", null)]

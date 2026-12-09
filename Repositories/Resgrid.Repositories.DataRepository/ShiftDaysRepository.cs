@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Data.Common;
+using System.Globalization;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Dapper;
 using Resgrid.Framework;
@@ -11,6 +13,7 @@ using Resgrid.Model.Repositories.Connection;
 using Resgrid.Model.Repositories.Queries;
 using Resgrid.Repositories.DataRepository.Configs;
 using Resgrid.Repositories.DataRepository.Queries.Shifts;
+using CommandDefinition = Dapper.CommandDefinition;
 
 namespace Resgrid.Repositories.DataRepository
 {
@@ -37,7 +40,36 @@ namespace Resgrid.Repositories.DataRepository
 			var sql = Config.DataConfig.DatabaseType == Config.DatabaseTypes.Postgres
 				? $"SELECT ShiftDayId FROM {table} WHERE ShiftDayId = @shiftDayId FOR UPDATE"
 				: $"SELECT ShiftDayId FROM {table} WITH (UPDLOCK, HOLDLOCK) WHERE ShiftDayId = @shiftDayId";
-			await transaction.Connection.ExecuteScalarAsync<int?>(new Dapper.CommandDefinition(sql, new { shiftDayId }, transaction, cancellationToken: cancellationToken));
+			await transaction.Connection.ExecuteScalarAsync<int?>(new CommandDefinition(sql, new { shiftDayId }, transaction, cancellationToken: cancellationToken));
+		}
+
+		public async Task<bool> LockMemberForAdmissionAsync(int departmentId, string userId, bool wait, CancellationToken cancellationToken)
+		{
+			var transaction = _unitOfWork.Transaction ?? throw new InvalidOperationException("Admission requires a transaction.");
+			var resource = $"ShiftAdmission:{departmentId.ToString(CultureInfo.InvariantCulture)}:{userId.ToUpperInvariant()}";
+			if (Config.DataConfig.DatabaseType == Config.DatabaseTypes.Postgres)
+			{
+				if (!wait)
+					return await transaction.Connection.ExecuteScalarAsync<bool>(new CommandDefinition(
+						"SELECT pg_try_advisory_xact_lock(hashtextextended(@resource, 0));", new { resource }, transaction, cancellationToken: cancellationToken));
+
+				await transaction.Connection.ExecuteAsync(new CommandDefinition(
+					"SELECT pg_advisory_xact_lock(hashtextextended(@resource, 0));", new { resource }, transaction, cancellationToken: cancellationToken));
+				return true;
+			}
+
+			const string sql = """
+				DECLARE @result int;
+				EXEC @result = sp_getapplock @Resource = @resource, @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = @timeout;
+				SELECT @result;
+				""";
+			var result = await transaction.Connection.ExecuteScalarAsync<int>(new CommandDefinition(
+				sql, new { resource, timeout = wait ? 15000 : 0 }, transaction, cancellationToken: cancellationToken));
+			if (!wait && result == -1)
+				return false;
+			if (result < 0)
+				throw new InvalidOperationException($"Could not lock the member for shift admission (sp_getapplock returned {result}).");
+			return true;
 		}
 
 		public async Task<IEnumerable<ShiftDay>> GetAllShiftDaysByShiftIdAsync(int shiftId)

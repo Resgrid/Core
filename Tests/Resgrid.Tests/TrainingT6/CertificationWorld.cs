@@ -152,7 +152,8 @@ namespace Resgrid.Tests.TrainingT6
 				.ReturnsAsync((LmsCertificationRequirementItem i, CancellationToken _, bool __) => { i.LmsCertificationRequirementItemId = 100 + Items.Count; Items.Add(i); return i; });
 
 			var enrollments = new Mock<ILmsEnrollmentsRepository>();
-			enrollments.Setup(e => e.GetByIdForDepartmentAsync(Dept, It.IsAny<int>())).ReturnsAsync((int d, int id) => Enrollments.TryGetValue(id, out var e) ? e : null);
+			enrollments.Setup(e => e.GetByIdForDepartmentAsync(Dept, It.IsAny<int>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync((int d, int id, CancellationToken _) => Enrollments.TryGetValue(id, out var e) ? e : null);
 
 			var states = new Mock<ILmsProgramStatesRepository>();
 			states.Setup(s => s.TryClaimRequirementSetSweepAsync(Dept, It.IsAny<DateTime>(), It.IsAny<CancellationToken>()))
@@ -168,7 +169,8 @@ namespace Resgrid.Tests.TrainingT6
 					return true;
 				});
 
-			Courses.Setup(c => c.GetVisibleByIdAsync(Dept, It.IsAny<int>())).ReturnsAsync((int d, int id) => new LmsCourse { LmsCourseId = id, DepartmentId = Dept, Title = "Course " + id });
+			Courses.Setup(c => c.GetVisibleByIdAsync(Dept, It.IsAny<int>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync((int d, int id, CancellationToken _) => new LmsCourse { LmsCourseId = id, DepartmentId = Dept, Title = "Course " + id });
 			Courses.Setup(c => c.GetVisibleByIdsAsync(Dept, It.IsAny<IEnumerable<int>>()))
 				.ReturnsAsync((int d, IEnumerable<int> ids) => ids.Select(id => new LmsCourse { LmsCourseId = id, DepartmentId = Dept, Title = "Course " + id }).ToList());
 			Trainings.Setup(t => t.GetTrainingByIdAsync(It.IsAny<int>())).ReturnsAsync((int id) => new Training { TrainingId = id, DepartmentId = Dept, Name = "Training " + id });

@@ -227,8 +227,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 				});
 			}
 
-			if (personnelChanged)
-				await _shiftsService.UpdateShiftPersonnel(shift, personnel, scope, cancellationToken);
+			if (personnelChanged && !await _shiftsService.UpdateShiftPersonnel(shift, personnel, scope, cancellationToken))
+				return WriteResult("not_allowed", shift.ShiftId);
 
 			// SF-19: members hear about a change only when something changed.
 			if (detailsChanged || timesChanged || personnelChanged)

@@ -1039,6 +1039,8 @@ namespace Resgrid.Tests.Web.User
 			var shift = SetupShift(5, DepartmentId, 10);
 			shift.AssignmentType = (int)ShiftAssignmentTypes.Assigned;
 			_shifts.Setup(x => x.UpdateShiftAsync(shift, It.IsAny<CancellationToken>())).ReturnsAsync(shift);
+			_shifts.Setup(x => x.UpdateShiftPersonnel(shift, It.IsAny<List<ShiftPerson>>(), It.IsAny<ShiftManagementScope>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync(true);
 			_events.Setup(x => x.SendMessage(It.IsAny<ShiftUpdatedEvent>()));
 			var saved = CaptureSavedSettings();
 			List<(string UserId, bool IsSupervisor)> roster = null;

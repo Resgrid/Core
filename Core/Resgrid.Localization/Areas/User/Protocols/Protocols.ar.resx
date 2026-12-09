@@ -4096,4 +4096,10 @@
   <data name="ErrorPublicationDate" xml:space="preserve">
     <value>أدخل تاريخي بدء وانتهاء صالحين أو اترك الحقول فارغة.</value>
   </data>
+  <data name="ProtocolDeleteConflict" xml:space="preserve">
+    <value>عدّل شخص ما هذا البروتوكول قبل حذفه. أعد تحميل الصفحة وحاول مرة أخرى.</value>
+  </data>
+  <data name="DuplicateNamedApprover" xml:space="preserve">
+    <value>اختر كل معتمد بالاسم مرة واحدة فقط.</value>
+  </data>
 </root>

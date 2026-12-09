@@ -4096,4 +4096,10 @@
   <data name="ErrorPublicationDate" xml:space="preserve">
     <value>Introduzca fechas válidas de inicio y vencimiento o deje los campos en blanco.</value>
   </data>
+  <data name="ProtocolDeleteConflict" xml:space="preserve">
+    <value>Alguien modificó este protocolo antes de que se pudiera eliminar. Vuelve a cargar la página e inténtalo de nuevo.</value>
+  </data>
+  <data name="DuplicateNamedApprover" xml:space="preserve">
+    <value>Selecciona a cada persona por nombre una sola vez para aprobar.</value>
+  </data>
 </root>

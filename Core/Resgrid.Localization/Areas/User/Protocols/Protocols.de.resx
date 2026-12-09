@@ -4096,4 +4096,10 @@
   <data name="ErrorPublicationDate" xml:space="preserve">
     <value>Geben Sie gültige Daten für Beginn und Ablauf ein oder lassen Sie die Felder leer.</value>
   </data>
+  <data name="ProtocolDeleteConflict" xml:space="preserve">
+    <value>Das Protokoll wurde vor dem Löschen geändert. Laden Sie die Seite neu und versuchen Sie es erneut.</value>
+  </data>
+  <data name="DuplicateNamedApprover" xml:space="preserve">
+    <value>Wählen Sie jede namentlich benannte Person nur einmal zur Genehmigung aus.</value>
+  </data>
 </root>

@@ -324,7 +324,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 			}, cancellationToken);
 			if (!outcome.Succeeded)
 			{
-				if (outcome.Error == ProtocolLifecycleErrors.NotAuthorized) return Unauthorized();
+				if (outcome.Error == ProtocolLifecycleErrors.NotAuthorized) return StatusCode(StatusCodes.Status403Forbidden);
 				var refused = Refused(new List<string> { outcome.Error.ToString() });
 				if (outcome.Error == ProtocolLifecycleErrors.StaleCopy) return Conflict(refused);
 				return BadRequest(refused);

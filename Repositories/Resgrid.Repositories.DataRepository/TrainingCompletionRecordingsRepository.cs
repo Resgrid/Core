@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Resgrid.Model;
 using Resgrid.Model.Repositories;
@@ -23,6 +24,45 @@ namespace Resgrid.Repositories.DataRepository
 			QueryFirstOrDefaultAsync<TrainingCompletionRecording>(
 				$"SELECT * FROM {Tbl("TrainingCompletionRecordings")} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("TrainingCompletionRecordingId")} = {P}Id",
 				new { DepartmentId = departmentId, Id = trainingCompletionRecordingId });
+
+		public async Task<bool> WithLockAsync(int departmentId, int trainingCompletionRecordingId, Func<TrainingCompletionRecording, Task<bool>> update,
+			CancellationToken cancellationToken)
+		{
+			var owns = UnitOfWork.Transaction == null;
+			await UnitOfWork.CreateOrGetConnectionAsync(cancellationToken);
+			try
+			{
+				var table = Tbl("TrainingCompletionRecordings") + (IsPostgres ? "" : " WITH (UPDLOCK, ROWLOCK)");
+				var recording = await QueryFirstOrDefaultAsync<TrainingCompletionRecording>(
+					$"SELECT * FROM {table} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("TrainingCompletionRecordingId")} = {P}Id" +
+					(IsPostgres ? " FOR UPDATE" : ""), new { DepartmentId = departmentId, Id = trainingCompletionRecordingId }, cancellationToken);
+				var saved = await update(recording);
+				if (owns)
+				{
+					if (saved) UnitOfWork.CommitChanges();
+					else UnitOfWork.DiscardChanges();
+				}
+				return saved;
+			}
+			catch
+			{
+				if (owns && UnitOfWork.Transaction != null)
+					UnitOfWork.DiscardChanges();
+				throw;
+			}
+		}
+
+		public async Task<bool> TryLinkEnrollmentAsync(int departmentId, int recordingId, int enrollmentId, int? learningRecordId, int? personnelCertificationId,
+			CancellationToken cancellationToken)
+		{
+			return await ExecuteAsync(
+				$"UPDATE {Tbl("TrainingCompletionRecordings")} SET {Col("EnrollmentId")} = {P}EnrollmentId, " +
+				$"{Col("LearningRecordId")} = {P}LearningRecordId, {Col("PersonnelCertificationId")} = {P}PersonnelCertificationId " +
+				$"WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("TrainingCompletionRecordingId")} = {P}Id AND {Col("VoidedOn")} IS NULL " +
+				$"AND ({Col("EnrollmentId")} IS NULL OR {Col("EnrollmentId")} = {P}EnrollmentId)",
+				new { DepartmentId = departmentId, Id = recordingId, EnrollmentId = enrollmentId, LearningRecordId = learningRecordId,
+					PersonnelCertificationId = personnelCertificationId }, cancellationToken) == 1;
+		}
 
 		public async Task<List<TrainingCompletionRecording>> GetByIdsAsync(int departmentId, IEnumerable<int> trainingCompletionRecordingIds)
 		{

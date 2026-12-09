@@ -62,7 +62,7 @@ namespace Resgrid.Tests.Repositories
 
 		private string T(string name) => IsPostgres ? name.ToLowerInvariant() : "[" + name + "]";
 
-		private TRepository Repository<TRepository>(Func<IConnectionProvider, SqlConfiguration, IUnitOfWork, IQueryFactory, TRepository> build)
+		private TRepository Repository<TRepository>(Func<IConnectionProvider, SqlConfiguration, IUnitOfWork, IQueryFactory, TRepository> build, bool transactional = false)
 		{
 			var connections = new Mock<IConnectionProvider>();
 			connections.Setup(c => c.Create()).Returns(() => Connect(_connection));
@@ -74,7 +74,8 @@ namespace Resgrid.Tests.Repositories
 				queries[query] = (IQuery)Activator.CreateInstance(query, configuration);
 			var list = new Mock<IQueryList>();
 			list.Setup(l => l.RetrieveQueryList()).Returns(queries);
-			return build(connections.Object, configuration, Mock.Of<IUnitOfWork>(), new QueryFactory(list.Object));
+			var work = transactional ? new Resgrid.Repositories.DataRepository.Transactions.UnitOfWork(connections.Object) : Mock.Of<IUnitOfWork>();
+			return build(connections.Object, configuration, work, new QueryFactory(list.Object));
 		}
 
 		private ServiceProvider Runner() => new ServiceCollection().AddFluentMigratorCore().ConfigureRunner(r =>
@@ -176,7 +177,7 @@ namespace Resgrid.Tests.Repositories
 		[Test, Order(2)]
 		public async Task Recordings_round_trip_with_case_insensitive_member_lookups()
 		{
-			var recordings = Repository((c, s, u, q) => new TrainingCompletionRecordingsRepository(c, s, u, q));
+			var recordings = Repository((c, s, u, q) => new TrainingCompletionRecordingsRepository(c, s, u, q), transactional: true);
 			var stored = await recordings.InsertAsync(new TrainingCompletionRecording
 			{
 				DepartmentId = Department, UserId = Member, TargetKind = (int)TrainingCompletionRecordingTargets.Course, TargetId = 31, TargetVersionId = 4, TargetName = "CPR",
@@ -195,10 +196,30 @@ namespace Resgrid.Tests.Repositories
 			(await recordings.GetForTargetAsync(Department, (int)TrainingCompletionRecordingTargets.Course, 31)).Should().ContainSingle();
 			(await recordings.GetByIdsAsync(Department, new[] { stored.TrainingCompletionRecordingId })).Single().Note.Should().Be("Group viewing");
 
-			stored.VoidedOn = DateTime.UtcNow;
-			stored.VoidedByUserId = Officer;
-			stored.VoidReason = "wrong class";
-			await recordings.SaveOrUpdateAsync(stored, default, true);
+			var voids = Repository((c, s, u, q) => new TrainingCompletionRecordingsRepository(c, s, u, q), transactional: true);
+			var locked = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+			var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+			const int enrollmentId = 4;
+			var link = recordings.WithLockAsync(Department, stored.TrainingCompletionRecordingId, async current =>
+			{
+				locked.SetResult();
+				await release.Task.WaitAsync(TimeSpan.FromSeconds(10));
+				return await recordings.TryLinkEnrollmentAsync(Department, current.TrainingCompletionRecordingId, enrollmentId, 7, null, default);
+			}, default);
+			await Task.WhenAny(link, locked.Task).WaitAsync(TimeSpan.FromSeconds(10));
+			if (link.IsCompleted)
+				await link;
+			var clear = voids.WithLockAsync(Department, stored.TrainingCompletionRecordingId, async current =>
+			{
+				current.EnrollmentId.Should().Be(enrollmentId);
+				current.VoidedOn = DateTime.UtcNow;
+				current.VoidedByUserId = Officer;
+				current.VoidReason = "wrong class";
+				return await voids.SaveOrUpdateAsync(current, default, true) != null;
+			}, default);
+			release.SetResult();
+			(await Task.WhenAll(link, clear)).Should().OnlyContain(saved => saved);
+			(await recordings.TryLinkEnrollmentAsync(Department, stored.TrainingCompletionRecordingId, enrollmentId, 7, null, default)).Should().BeFalse();
 			(await recordings.GetByIdForDepartmentAsync(Department, stored.TrainingCompletionRecordingId)).VoidReason.Should().Be("wrong class");
 			(await recordings.GetByIdForDepartmentAsync(OtherDepartment, stored.TrainingCompletionRecordingId)).Should().BeNull("every read starts at the department");
 		}

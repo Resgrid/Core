@@ -51,7 +51,8 @@ var resgrid;
                 var requiredWatch = Number(root.dataset.watchRequired) || 0;
                 var last = document.visibilityState === 'visible' ? Date.now() : null;
                 var pendingSeconds = 0;
-                var inFlight = Promise.resolve();
+                var inFlight = null;
+                var pending = null;
                 var status = document.getElementById('lms-progress-status');
                 var seatNote = document.getElementById('lms-seat-note');
                 var watchNote = document.getElementById('lms-watch-note');
@@ -80,28 +81,48 @@ var resgrid;
                         data.watched = Math.min(100, Math.floor(watched * 100 / video.duration));
                     }
 
-                    inFlight = inFlight.then(async function () {
-                        data.seconds = Math.min(120, Math.floor(pendingSeconds));
-                        try {
-                            var response = await post(url, data, root);
-                            var result = response && response.ok ? await response.json() : null;
-                            if (!result || !result.success) {
-                                showStatus(root.dataset.progressError);
-                                return false;
-                            }
-                            pendingSeconds = Math.max(0, pendingSeconds - data.seconds);
-                            savedSeat = result.seat;
-                            savedWatch = result.watched;
-                            showStatus('');
-                            updateRequirement(seatNote, Math.ceil(requiredSeat / 60), Math.floor(savedSeat / 60));
-                            updateRequirement(watchNote, requiredWatch, savedWatch);
-                            return true;
-                        } catch {
+                    if (pending) {
+                        pending.data = data;
+                        return pending.done;
+                    }
+                    var finish;
+                    var done = new Promise(function (resolve) { finish = resolve; });
+                    pending = { data: data, done: done, finish: finish };
+                    if (!inFlight) {
+                        inFlight = flush();
+                    }
+                    return done;
+                }
+
+                async function flush() {
+                    while (pending) {
+                        var save = pending;
+                        pending = null;
+                        save.finish(await send(save.data));
+                    }
+                    inFlight = null;
+                }
+
+                async function send(data) {
+                    data.seconds = Math.min(120, Math.floor(pendingSeconds));
+                    try {
+                        var response = await post(url, data, root);
+                        var result = response && response.ok ? await response.json() : null;
+                        if (!result || !result.success) {
                             showStatus(root.dataset.progressError);
                             return false;
                         }
-                    });
-                    return inFlight;
+                        pendingSeconds = Math.max(0, pendingSeconds - (Number(result.creditedSeconds) || 0));
+                        savedSeat = result.seat;
+                        savedWatch = result.watched;
+                        showStatus('');
+                        updateRequirement(seatNote, Math.ceil(requiredSeat / 60), Math.floor(savedSeat / 60));
+                        updateRequirement(watchNote, requiredWatch, savedWatch);
+                        return true;
+                    } catch {
+                        showStatus(root.dataset.progressError);
+                        return false;
+                    }
                 }
 
                 window.setInterval(function () {

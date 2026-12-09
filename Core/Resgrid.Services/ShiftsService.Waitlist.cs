@@ -18,6 +18,7 @@ namespace Resgrid.Services
 	/// </summary>
 	public partial class ShiftsService
 	{
+		private static readonly int[] WaitlistRetryDelaysMs = [250, 1000, 3000];
 		public Task<ShiftActionResult<ShiftSignup>> JoinShiftDayWaitlistAsync(int shiftDayId, int? departmentGroupId, string userId,
 			CancellationToken cancellationToken = default) =>
 			AdmitAsync(shiftDayId, departmentGroupId, userId, ShiftAdmissionKind.JoinWaitlist, userId, null, cancellationToken);
@@ -81,7 +82,16 @@ namespace Resgrid.Services
 			{
 				try
 				{
-					await AdmitAsync(shiftDayId, group, null, ShiftAdmissionKind.Promote, actorUserId, null, cancellationToken);
+					var result = await AdmitAsync(shiftDayId, group, null, ShiftAdmissionKind.Promote, actorUserId, null, cancellationToken);
+					foreach (var delay in WaitlistRetryDelaysMs)
+					{
+						if (result.Error != ShiftActionErrors.RetryAdmission) break;
+						// Re-enter admission with a fresh transaction and read capacity and eligibility under the day lock.
+						await Task.Delay(delay, CancellationToken.None);
+						result = await AdmitAsync(shiftDayId, group, null, ShiftAdmissionKind.Promote, actorUserId, null, CancellationToken.None);
+					}
+					if (result.Error == ShiftActionErrors.RetryAdmission)
+						Logging.LogError($"ShiftDayId:{shiftDayId} waitlist promotion could not check labor rules after retrying.");
 				}
 				catch (Exception ex) when (!(ex is OperationCanceledException))
 				{

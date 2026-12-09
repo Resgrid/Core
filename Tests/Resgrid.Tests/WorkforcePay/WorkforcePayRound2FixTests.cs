@@ -180,10 +180,10 @@ namespace Resgrid.Tests.WorkforcePay
 				.ReturnsAsync(new ProtectedReadResult());
 		}
 
-		private WorkforcePayService Service() => new WorkforcePayService(_rows, _workforcePro.Object, _flags.Object, _permissions.Object, _departments.Object, _groups.Object,
+		private WorkforcePayService Service(IWorkforcePaySources sources = null) => new WorkforcePayService(_rows, _workforcePro.Object, _flags.Object, _permissions.Object, _departments.Object, _groups.Object,
 			_roles.Object, _profiles.Object, _staffing.Object, _compensation.Object, _uow.Object, _audit.Object, _events.Object, new Lazy<IProtectedReadService>(() => _read.Object),
 			new Lazy<IProtectedWriteService>(() => _write.Object), new Lazy<ITimeOffService>(() => _timeOff.Object), new Lazy<IWorkforceService>(() => _workforce.Object),
-			new Lazy<IBusinessOperationsAccessService>(() => _businessOps.Object), _profileRows.Object, _outbox.Object, _clock);
+			new Lazy<IBusinessOperationsAccessService>(() => _businessOps.Object), _profileRows.Object, _outbox.Object, _clock, sources);
 
 		// ---------------------------------------------------------------- fixtures
 
@@ -415,6 +415,53 @@ namespace Resgrid.Tests.WorkforcePay
 			line.Hours.Should().Be(0.5m);
 			line.StartsOnUtc.Should().Be(start);
 			line.EndsOnUtc.Should().Be(start.AddMinutes(30));
+		}
+
+		[Test]
+		public async Task Repeated_hour_gaps_keep_distinct_entries_and_preserve_the_legacy_row_flags()
+		{
+			Seed(TimeClockModes.RosterWithPunchExtensions);
+			_departments.Setup(d => d.GetDepartmentByIdAsync(Dept, It.IsAny<bool>()))
+				.ReturnsAsync(new Department { DepartmentId = Dept, ManagingUserId = Admin, TimeZone = "Pacific Standard Time" });
+			var start = new DateTime(2026, 11, 1, 7, 0, 0, DateTimeKind.Utc);
+			Punch(Member, start, TimePunchKinds.In);
+			Punch(Member, start.AddHours(4), TimePunchKinds.Out);
+			StaffingVacancy Fill(int id, int from, int to) => new StaffingVacancy
+			{
+				StaffingVacancyId = id, FilledByUserId = Member, StartsOnUtc = start.AddMinutes(from), EndsOnUtc = start.AddMinutes(to)
+			};
+			var sources = new Mock<IWorkforcePaySources>();
+			sources.Setup(x => x.GetFilledVacanciesAsync(Dept, It.IsAny<DateTime>(), It.IsAny<DateTime>()))
+				.ReturnsAsync(new List<StaffingVacancy> { Fill(1, 0, 75), Fill(2, 90, 135), Fill(3, 150, 240) });
+			var service = Service(sources.Object);
+			await service.GetMyTimecardAsync(As(Member), start.Date);
+
+			var card = CardOf(Member);
+			List<WorkforceTimeEntry> Gaps() => EntriesOf(card).Where(e => e.Source == (int)TimeEntrySources.Holdover)
+				.OrderBy(e => e.StartsOnUtc).ToList();
+			var gaps = Gaps();
+			gaps.Select(e => e.StartsOnUtc).Should().Equal(start.AddMinutes(75), start.AddMinutes(135));
+			gaps.Select(e => e.SourceRef).Should().OnlyHaveUniqueItems();
+			gaps.Sum(e => e.Hours).Should().Be(0.5m);
+
+			// Recreate the prior persisted state: the two wall-clock references collided and only the first row was kept.
+			var legacy = gaps[0];
+			var legacyId = legacy.Id;
+			legacy.SourceRef = legacy.SourceRef[..(legacy.SourceRef.LastIndexOf(':') + 1)] + "gap202611010115";
+			legacy.IsExcluded = true;
+			legacy.SleepInterrupted = true;
+			_rows.All.Remove(gaps[1]);
+
+			_clock.Now = _clock.Now.AddMinutes(10);
+			await service.GetMyTimecardAsync(As(Member), start.Date);
+
+			gaps = Gaps();
+			gaps.Should().HaveCount(2);
+			gaps[0].Id.Should().Be(legacyId);
+			gaps[0].IsExcluded.Should().BeTrue();
+			gaps[0].SleepInterrupted.Should().BeTrue();
+			gaps[1].IsExcluded.Should().BeFalse();
+			gaps.Select(e => e.SourceRef).Should().OnlyHaveUniqueItems();
 		}
 
 		[Test]

@@ -4096,4 +4096,10 @@
   <data name="ErrorPublicationDate" xml:space="preserve">
     <value>Podaj prawidłowe daty początku i końca obowiązywania lub pozostaw pola puste.</value>
   </data>
+  <data name="ProtocolDeleteConflict" xml:space="preserve">
+    <value>Ktoś zmienił ten protokół, zanim można go było usunąć. Odśwież stronę i spróbuj ponownie.</value>
+  </data>
+  <data name="DuplicateNamedApprover" xml:space="preserve">
+    <value>Wybierz każdą imiennie wskazaną osobę zatwierdzającą tylko raz.</value>
+  </data>
 </root>

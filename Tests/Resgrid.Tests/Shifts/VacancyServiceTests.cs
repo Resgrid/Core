@@ -642,6 +642,9 @@ namespace Resgrid.Tests.Shifts
 			outcome.Error.Should().Be(VacancyErrors.None);
 			_vacancyRows.Get(vacancy.StaffingVacancyId).FilledVia.Should().Be((int)VacancyFillMethods.Manual);
 			_labor.Verify(l => l.CompleteGateAsync(proceeds, Admin, It.IsAny<CancellationToken>()), Times.Once);
+			_labor.Verify(l => l.GateAsync(It.Is<IEnumerable<LaborRuleCheckInput>>(inputs => inputs.Single().SubjectKind == "Vacancy"
+				&& inputs.Single().StartsOnUtc == vacancy.StartsOnUtc && inputs.Single().EndsOnUtc == vacancy.EndsOnUtc),
+				Admin, "covering", It.IsAny<CancellationToken>()), Times.Once);
 			_shifts.Verify(s => s.AssignUserToShiftDayAsync(DayId, "u1", Station1, Admin, It.IsAny<CancellationToken>(), "covering"), Times.Once);
 			_campaignRows.Get(campaign.VacancyCampaignId).Status.Should().Be((int)VacancyCampaignStatuses.Filled);
 			OfferOf("u2").Status.Should().Be((int)VacancyOfferStatuses.Withdrawn);

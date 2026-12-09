@@ -533,7 +533,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var result = await _learner.SaveProgressAsync(DepartmentId, UserId, id, lesson,
 				new LmsProgressInput { Seconds = seconds, VideoPositionSeconds = position, WatchedPercent = watched }, cancellationToken);
 			var progress = result.Value as LmsLessonProgress;
-			return Json(new { success = result.Succeeded, error = result.Succeeded ? null : result.Error.ToString(), seat = progress?.SeatSeconds ?? 0, watched = progress?.WatchedPercent ?? 0 });
+			return Json(new { success = result.Succeeded, error = result.Succeeded ? null : result.Error.ToString(), seat = progress?.SeatSeconds ?? 0,
+				watched = progress?.WatchedPercent ?? 0, creditedSeconds = result.CreditedSeconds });
 		}
 
 		[HttpPost]

@@ -377,7 +377,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 					}
 
 					personnelChanged = !SamePersonnel(standingToday, personnel);
-					await _shiftsService.UpdateShiftPersonnel(shift, personnel, scope, cancellationToken);
+					if (!await _shiftsService.UpdateShiftPersonnel(shift, personnel, scope, cancellationToken))
+						return Forbid();
 				}
 
 				await SaveDispatchSectionAsync(shift, model.Dispatch, form, cancellationToken);

@@ -160,7 +160,7 @@
                             </div>
                             <div class="form-group">
                                 <strong>@localizer["ApprovalStepsHeader"]</strong>
-                                <ol id="categoryApprovers">
+                                <ol id="categoryApprovers" data-duplicate-approver="@localizer["DuplicateNamedApprover"]">
                                     @if (editing != null)
                                     {
                                         foreach (var step in editing.ApprovalSteps.OrderBy(s => s.Order))

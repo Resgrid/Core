@@ -332,26 +332,44 @@ namespace Resgrid.Services
 			}
 
 			var voidedRecords = new List<LearningRecord>();
-			if (recording.TargetKind == (int)TrainingCompletionRecordingTargets.Training)
+			var target = recording.TargetKind == (int)TrainingCompletionRecordingTargets.Training
+				? null : _targets.FirstOrDefault(t => (int)t.Kind == recording.TargetKind);
+			if (recording.TargetKind != (int)TrainingCompletionRecordingTargets.Training && target == null)
 			{
-				voidedRecords.AddRange(await VoidTrainingAsync(recording, userId, why, cancellationToken));
-			}
-			else
-			{
-				var target = _targets.FirstOrDefault(t => (int)t.Kind == recording.TargetKind);
-				if (target == null)
-				{
-					result.Refusal = TrainingCompletionRecordingRules.Failed;
-					return result;
-				}
-				await target.VoidAsync(recording, userId, why, cancellationToken);
+				result.Refusal = TrainingCompletionRecordingRules.Failed;
+				return result;
 			}
 
+			async Task<bool> StoreVoidAsync(TrainingCompletionRecording current)
+			{
+				if (current == null || current.IsVoided)
+				{
+					result.Refusal = current == null ? TrainingCompletionRecordingRules.NotFound : TrainingCompletionRecordingRules.AlreadyVoided;
+					return false;
+				}
+
+				recording = current;
+				if (target == null)
+					voidedRecords.AddRange(await VoidTrainingAsync(recording, userId, why, cancellationToken));
+				else
+					await target.VoidAsync(recording, userId, why, cancellationToken);
+
+				recording.VoidedOn = DateTime.UtcNow;
+				recording.VoidedByUserId = userId;
+				recording.VoidReason = why;
+				result.Recording = await _recordings.SaveOrUpdateAsync(recording, cancellationToken, true);
+				return result.Recording != null;
+			}
+
+			var saved = target != null
+				? await _recordings.WithLockAsync(departmentId, trainingCompletionRecordingId, StoreVoidAsync, cancellationToken)
+				: await StoreVoidAsync(recording);
+			if (!saved)
+			{
+				result.Refusal ??= TrainingCompletionRecordingRules.Failed;
+				return result;
+			}
 			var before = JsonConvert.SerializeObject(new { recording.TrainingCompletionRecordingId, recording.UserId, recording.TargetKind, recording.TargetId, recording.LearningRecordId });
-			recording.VoidedOn = DateTime.UtcNow;
-			recording.VoidedByUserId = userId;
-			recording.VoidReason = why;
-			result.Recording = await _recordings.SaveOrUpdateAsync(recording, cancellationToken, true);
 			_events?.SendMessage(new AuditEvent
 			{
 				DepartmentId = departmentId,

@@ -26,5 +26,8 @@ namespace Resgrid.Model.Repositories
 
 		/// <summary>Serialize admission until the current unit of work commits or rolls back.</summary>
 		Task LockForAdmissionAsync(int shiftDayId, System.Threading.CancellationToken cancellationToken);
+
+		/// <summary>Serialize labor checks for a member across shift days until the admission transaction ends.</summary>
+		Task<bool> LockMemberForAdmissionAsync(int departmentId, string userId, bool wait, System.Threading.CancellationToken cancellationToken);
 	}
 }

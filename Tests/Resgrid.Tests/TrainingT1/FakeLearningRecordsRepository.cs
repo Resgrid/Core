@@ -28,7 +28,7 @@ namespace Resgrid.Tests.TrainingT1
 		public Task<List<LearningRecord>> GetByIdsForDepartmentAsync(int departmentId, IEnumerable<int> learningRecordIds) =>
 			Task.FromResult(Rows.Where(r => r.DepartmentId == departmentId && learningRecordIds.Contains(r.LearningRecordId)).Select(Copy).ToList());
 
-		public Task<List<LearningRecord>> GetBySourceAsync(int departmentId, int sourceKind, string sourceRefId) =>
+		public Task<List<LearningRecord>> GetBySourceAsync(int departmentId, int sourceKind, string sourceRefId, CancellationToken cancellationToken = default) =>
 			Task.FromResult(Rows.Where(r => r.DepartmentId == departmentId && r.SourceKind == sourceKind && r.SourceRefId == sourceRefId).Select(Copy).ToList());
 
 		public Task<HashSet<string>> GetExistingSourceRefIdsAsync(int departmentId, int sourceKind, IEnumerable<string> sourceRefIds) =>

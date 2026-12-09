@@ -387,7 +387,7 @@ namespace Resgrid.Services
 					foreach (var gap in PunchCoverage.Uncovered(start, end, traded.Select(s => (s.Start, s.End))))
 					{
 						if (Round((decimal)(gap.End - gap.Start).TotalHours) <= 0m) continue;
-						desired.Add(Punched(book, gap.Start, gap.End, null, TimeEntrySources.TimeClock, $"punch:{pair.In.Id}:{book.ToLocal(gap.Start).ToString("yyyyMMddHHmm", CultureInfo.InvariantCulture)}"));
+						desired.Add(Punched(book, gap.Start, gap.End, null, TimeEntrySources.TimeClock, $"punch:{pair.In.Id}:utc{gap.Start.Ticks.ToString(CultureInfo.InvariantCulture)}"));
 					}
 					continue;
 				}
@@ -403,7 +403,7 @@ namespace Resgrid.Services
 				foreach (var gap in PunchCoverage.Uncovered(start, end, covering))
 				{
 					if ((gap.End - gap.Start).TotalMinutes < 1) continue;
-					var part = gap.End <= firstStart ? "early" : gap.Start >= lastEnd ? "late" : "gap" + book.ToLocal(gap.Start).ToString("yyyyMMddHHmm", CultureInfo.InvariantCulture);
+					var part = gap.End <= firstStart ? "early" : gap.Start >= lastEnd ? "late" : "gapUtc" + gap.Start.Ticks.ToString(CultureInfo.InvariantCulture);
 					desired.Add(Punched(book, gap.Start, gap.End, holdoverCode, TimeEntrySources.Holdover, $"holdover:{pair.In.Id}:{part}"));
 				}
 			}
@@ -423,7 +423,7 @@ namespace Resgrid.Services
 		/// flags), changed ones update, new ones insert, vanished ones go. Manual lines are never touched. A punch split differently than before (a
 		/// trade added to or taken off the punched time) comes back under new references: a new piece of a punch whose overlapping old pieces were
 		/// all excluded is inserted excluded, so a rebuild does not put back hours someone took off the card.</summary>
-		private async Task ReconcileAsync(WorkforceTimecard card, List<WorkforceTimeEntry> existing, List<WorkforceTimeEntry> desired, string actorUserId)
+		private async Task ReconcileAsync(Book book, WorkforceTimecard card, List<WorkforceTimeEntry> existing, List<WorkforceTimeEntry> desired, string actorUserId)
 		{
 			var punchPieces = existing.Where(e => e.IsSystem && PunchOf(e.SourceRef) != null).ToList();
 			var current = new Dictionary<string, WorkforceTimeEntry>(StringComparer.Ordinal);
@@ -439,15 +439,26 @@ namespace Resgrid.Services
 			}
 			foreach (var want in desired.GroupBy(d => d.SourceRef, StringComparer.Ordinal).Select(g => g.First()))
 			{
-				if (current.Remove(want.SourceRef, out var have))
+				if (!current.Remove(want.SourceRef, out var have))
+				{
+					var legacyRef = LegacyPunchGapReference(book, want);
+					// During the repeated hour the old key can name two gaps. The stored instant identifies which row kept the flags.
+					if (legacyRef != null && current.TryGetValue(legacyRef, out var old) && old.StartsOnUtc == want.StartsOnUtc)
+					{
+						current.Remove(legacyRef);
+						have = old;
+					}
+				}
+				if (have != null)
 				{
 					if (have.WorkDate.Date == want.WorkDate.Date && have.StartsOnUtc == want.StartsOnUtc && have.EndsOnUtc == want.EndsOnUtc && have.Hours == want.Hours
 						&& have.Units == want.Units && SameCode(have.PayCodeId, want.PayCodeId) && have.Source == want.Source && have.CallId == want.CallId
-						&& have.ShiftDayId == want.ShiftDayId)
+						&& have.ShiftDayId == want.ShiftDayId && have.SourceRef == want.SourceRef)
 						continue;
 					var revision = have.Revision;
 					have.WorkDate = want.WorkDate.Date; have.StartsOnUtc = want.StartsOnUtc; have.EndsOnUtc = want.EndsOnUtc; have.Hours = want.Hours; have.PayCodeId = want.PayCodeId;
 					have.Source = want.Source; have.ShiftId = want.ShiftId; have.Units = want.Units; have.CallId = want.CallId; have.ShiftDayId = want.ShiftDayId;
+					have.SourceRef = want.SourceRef;
 					Stamp(have, actorUserId, revision);
 					await _rows.UpdateAsync(have, revision);
 				}
@@ -465,6 +476,17 @@ namespace Resgrid.Services
 				await LaborAnalyticsService.RemoveFundingTagsForEntryAsync(_rows, card.DepartmentId, stale.Id);
 				await _rows.DeleteAsync<WorkforceTimeEntry>(card.DepartmentId, stale.Id);
 			}
+		}
+
+		private static string LegacyPunchGapReference(Book book, WorkforceTimeEntry entry)
+		{
+			if (!entry.StartsOnUtc.HasValue) return null;
+			var reference = entry.SourceRef;
+			var part = reference.LastIndexOf(':') + 1;
+			var prefix = reference.StartsWith("holdover:", StringComparison.Ordinal) && reference.AsSpan(part).StartsWith("gapUtc", StringComparison.Ordinal) ? "gap"
+				: reference.StartsWith("punch:", StringComparison.Ordinal) && reference.AsSpan(part).StartsWith("utc", StringComparison.Ordinal) ? ""
+				: null;
+			return prefix == null ? null : reference[..part] + prefix + book.ToLocal(entry.StartsOnUtc.Value).ToString("yyyyMMddHHmm", CultureInfo.InvariantCulture);
 		}
 
 		/// <summary>The punch a system line was built from ("punch:{id}", "punch:{id}:trade:{slot}", "punch:{id}:{start}"); null for other lines.</summary>
@@ -572,7 +594,7 @@ namespace Resgrid.Services
 						});
 					desired = desired.Where(d => !foreign.Contains(d.WorkDate.Date)).ToList();
 				}
-				await ReconcileAsync(card, entries, desired, actorUserId);
+				await ReconcileAsync(book, card, entries, desired, actorUserId);
 				entries = await _rows.ListAsync<WorkforceTimeEntry>(departmentId, new { TimecardId = card.Id }, 0, 5000);
 			}
 			else notes.AddRange(previous.Where(f => f.Code == MissingPunch || f.Code == OtherCard || f.Code == RecallCallbackFinding || f.Code == OutsideGeofenceFinding));

@@ -4096,4 +4096,10 @@
   <data name="ErrorPublicationDate" xml:space="preserve">
     <value>Inserisci date di inizio e scadenza valide oppure lascia i campi vuoti.</value>
   </data>
+  <data name="ProtocolDeleteConflict" xml:space="preserve">
+    <value>Qualcuno ha modificato il protocollo prima che potesse essere eliminato. Ricarica la pagina e riprova.</value>
+  </data>
+  <data name="DuplicateNamedApprover" xml:space="preserve">
+    <value>Seleziona ogni approvatore per nome una sola volta.</value>
+  </data>
 </root>

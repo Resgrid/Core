@@ -31,7 +31,7 @@ namespace Resgrid.Providers.PdfProvider.Sealing
 			{
 				collection = X509CertificateLoader.LoadPkcs12Collection(pkcs12, password, X509KeyStorageFlags.EphemeralKeySet);
 			}
-			catch (CryptographicException)
+			catch (Exception ex) when (ex is CryptographicException or PlatformNotSupportedException)
 			{
 				// EphemeralKeySet is not available on every platform; the default key set works everywhere else.
 				collection = X509CertificateLoader.LoadPkcs12Collection(pkcs12, password, X509KeyStorageFlags.DefaultKeySet);

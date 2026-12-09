@@ -1630,6 +1630,12 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return RedirectToAction("Categories", new { edit = input.ProtocolCategoryId });
 			}
 
+			if (ProtocolApprovalStep.HasDuplicateNamedApprovers(steps))
+			{
+				TempData["ProtocolError"] = Text("DuplicateNamedApprover");
+				return RedirectToAction("Categories", new { edit = input.ProtocolCategoryId });
+			}
+
 			var saved = await _library.SaveCategoryAsync(DepartmentId, new ProtocolCategory
 			{
 				ProtocolCategoryId = input.ProtocolCategoryId,
@@ -1798,6 +1804,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			if (await _protocolsService.DeleteProtocol(id))
 				Audit(AuditLogTypes.ProtocolDeleted, Snapshot(protocol), null);
+			else
+				TempData["ProtocolError"] = Text("ProtocolDeleteConflict");
 
 			return RedirectToAction("Index");
 		}

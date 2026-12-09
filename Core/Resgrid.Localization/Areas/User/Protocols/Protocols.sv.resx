@@ -4096,4 +4096,10 @@
   <data name="ErrorPublicationDate" xml:space="preserve">
     <value>Ange giltiga start- och slutdatum eller lämna fälten tomma.</value>
   </data>
+  <data name="ProtocolDeleteConflict" xml:space="preserve">
+    <value>Någon ändrade protokollet innan det kunde tas bort. Ladda om sidan och försök igen.</value>
+  </data>
+  <data name="DuplicateNamedApprover" xml:space="preserve">
+    <value>Välj varje namngiven godkännare bara en gång.</value>
+  </data>
 </root>

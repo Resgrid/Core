@@ -255,6 +255,7 @@ namespace Resgrid.Tests.Security.Audit20261005
 			M<ICustomStateService>().Setup(x => x.GetAllCustomStatesForDepartmentAsync(DepartmentId)).ReturnsAsync(new List<CustomState>());
 			M<ICustomStateService>().Setup(x => x.GetDefaultUnitStatuses()).Returns(new List<CustomStateDetail>());
 			M<ICustomStateService>().Setup(x => x.GetDefaultPersonStatuses()).Returns(new List<CustomStateDetail>());
+			ArrangeCallProtocolHistory();
 
 			Authorization.Setup(x => x.CanUserViewPersonLocationViaMatrixAsync("seen-user", UserId, DepartmentId)).ReturnsAsync(true);
 			Authorization.Setup(x => x.CanUserViewPersonLocationViaMatrixAsync("hidden-user", UserId, DepartmentId)).ReturnsAsync(false);
@@ -291,8 +292,7 @@ namespace Resgrid.Tests.Security.Audit20261005
 					};
 					return c;
 				});
-			M<IProtocolsService>().Setup(x => x.GetProtocolByIdAsync(5)).ReturnsAsync(AttachedProtocol(5, DepartmentId));
-			M<IProtocolsService>().Setup(x => x.GetProtocolByIdAsync(6)).ReturnsAsync(AttachedProtocol(6, OtherDepartmentId));
+			ArrangeCallProtocolHistory(AttachedProtocol(5, DepartmentId), AttachedProtocol(6, OtherDepartmentId));
 
 			var protocols = Ok(await Build<CallsController>().GetCallExtraData(CallId)).Data.Protocols;
 
@@ -324,10 +324,7 @@ namespace Resgrid.Tests.Security.Audit20261005
 				});
 			var deleted = AttachedProtocol(7, DepartmentId);
 			deleted.IsDeleted = true;
-			M<IProtocolsService>().Setup(x => x.GetProtocolByIdAsync(5)).ReturnsAsync(AttachedProtocol(5, DepartmentId));
-			M<IProtocolsService>().Setup(x => x.GetProtocolByIdAsync(6)).ReturnsAsync(AttachedProtocol(6, DepartmentId));
-			M<IProtocolsService>().Setup(x => x.GetProtocolByIdAsync(7)).ReturnsAsync(deleted);
-			M<IProtocolsService>().Setup(x => x.GetProtocolByIdAsync(8)).ReturnsAsync(AttachedProtocol(8, OtherDepartmentId));
+			ArrangeCallProtocolHistory(AttachedProtocol(5, DepartmentId), AttachedProtocol(6, DepartmentId), deleted, AttachedProtocol(8, OtherDepartmentId));
 
 			var protocols = Ok(await Build<CallsController>().GetCallExtraData(CallId)).Data.Protocols;
 
@@ -337,6 +334,14 @@ namespace Resgrid.Tests.Security.Audit20261005
 			protocols.Single(p => p.Id == "5").RemovedOn.Should().BeNull();
 			protocols.Single(p => p.Id == "7").IsDeleted.Should().BeTrue();
 			Newtonsoft.Json.JsonConvert.SerializeObject(protocols).Should().NotContain("Caller hung up");
+		}
+
+		private void ArrangeCallProtocolHistory(params DispatchProtocol[] definitions)
+		{
+			var definitionsById = definitions.ToDictionary(p => p.DispatchProtocolId);
+			M<IProtocolsService>().Setup(x => x.GetCallProtocolHistoryAsync(DepartmentId, It.IsAny<List<CallProtocol>>()))
+				.ReturnsAsync((int _, List<CallProtocol> rows) => rows.Where(row => definitionsById.ContainsKey(row.DispatchProtocolId))
+					.Select(row => new CitedProtocol(definitionsById[row.DispatchProtocolId], row, "Cited text")).ToList());
 		}
 
 		private static DispatchProtocol AttachedProtocol(int id, int departmentId) => new DispatchProtocol

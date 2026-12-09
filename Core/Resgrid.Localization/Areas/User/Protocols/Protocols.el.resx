@@ -4096,4 +4096,10 @@
   <data name="ErrorPublicationDate" xml:space="preserve">
     <value>Εισαγάγετε έγκυρες ημερομηνίες έναρξης και λήξης ή αφήστε τα πεδία κενά.</value>
   </data>
+  <data name="ProtocolDeleteConflict" xml:space="preserve">
+    <value>Κάποιος άλλαξε αυτό το πρωτόκολλο πριν διαγραφεί. Επαναφορτώστε τη σελίδα και δοκιμάστε ξανά.</value>
+  </data>
+  <data name="DuplicateNamedApprover" xml:space="preserve">
+    <value>Επιλέξτε κάθε ονομαστικό υπεύθυνο έγκρισης μόνο μία φορά.</value>
+  </data>
 </root>

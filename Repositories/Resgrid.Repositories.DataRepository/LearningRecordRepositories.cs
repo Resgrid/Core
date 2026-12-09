@@ -93,12 +93,12 @@ namespace Resgrid.Repositories.DataRepository
 			return result;
 		}
 
-		public async Task<List<LearningRecord>> GetBySourceAsync(int departmentId, int sourceKind, string sourceRefId)
+		public async Task<List<LearningRecord>> GetBySourceAsync(int departmentId, int sourceKind, string sourceRefId, CancellationToken cancellationToken = default)
 		{
 			return (await QueryAsync<LearningRecord>(
 				$"SELECT * FROM {Tbl("LearningRecords")} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("SourceKind")} = {P}Kind AND {Col("SourceRefId")} = {P}Ref " +
 				$"ORDER BY {Col("LearningRecordId")}",
-				new { DepartmentId = departmentId, Kind = sourceKind, Ref = sourceRefId ?? string.Empty })).ToList();
+				new { DepartmentId = departmentId, Kind = sourceKind, Ref = sourceRefId ?? string.Empty }, cancellationToken)).ToList();
 		}
 
 		public async Task<HashSet<string>> GetExistingSourceRefIdsAsync(int departmentId, int sourceKind, IEnumerable<string> sourceRefIds)

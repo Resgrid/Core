@@ -1538,6 +1538,10 @@ namespace Resgrid.Services
 			if (departmentId <= 0 || category == null || string.IsNullOrWhiteSpace(category.Name))
 				return null;
 
+			var steps = category.ApprovalSteps;
+			if (ProtocolApprovalStep.HasDuplicateNamedApprovers(steps))
+				return null;
+
 			var all = await GetCategoriesAsync(departmentId);
 			ProtocolCategory target;
 			if (category.ProtocolCategoryId > 0)
@@ -1574,7 +1578,7 @@ namespace Resgrid.Services
 			target.Name = Truncate(category.Name.Trim(), ProtocolCategory.NameMaxLength);
 			target.Kind = category.Kind.HasValue && ProtocolKindRules.IsKnown(category.Kind.Value) ? category.Kind : null;
 			target.SortOrder = category.SortOrder;
-			target.ApprovalSteps = (category.ApprovalSteps ?? new List<ProtocolApprovalStep>())
+			target.ApprovalSteps = (steps ?? new List<ProtocolApprovalStep>())
 				.Where(s => s != null && (!string.IsNullOrWhiteSpace(s.ApproverUserId) || s.ApproverRoleId.HasValue))
 				.Select((s, i) => new ProtocolApprovalStep { Order = i + 1, ApproverUserId = string.IsNullOrWhiteSpace(s.ApproverUserId) ? null : s.ApproverUserId, ApproverRoleId = string.IsNullOrWhiteSpace(s.ApproverUserId) ? s.ApproverRoleId : null })
 				.Take(10)

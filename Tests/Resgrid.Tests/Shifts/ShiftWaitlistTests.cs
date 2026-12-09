@@ -59,6 +59,8 @@ namespace Resgrid.Tests.Shifts
 		{
 			_shiftsRepository = new Mock<IShiftsRepository>();
 			_shiftDaysRepository = new Mock<IShiftDaysRepository>();
+			_shiftDaysRepository.Setup(x => x.LockMemberForAdmissionAsync(DepartmentId, It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync(true);
 			_shiftSignupRepository = new Mock<IShiftSignupRepository>();
 			_shiftSignupTradeRepository = new Mock<IShiftSignupTradeRepository>();
 			_personnelRolesService = new Mock<IPersonnelRolesService>();
@@ -392,6 +394,36 @@ namespace Resgrid.Tests.Shifts
 
 			blocked.Kind.Should().Be((int)ShiftSignupKinds.Waitlist);
 			next.Kind.Should().Be((int)ShiftSignupKinds.Signup);
+		}
+
+		[Test]
+		public async Task Promotion_retries_a_failed_check_under_a_fresh_day_lock()
+		{
+			SignedUp("c1", CrisisTeam);
+			var first = Waitlisted("c2", CrisisTeam, DateTime.UtcNow.AddHours(-2));
+			var second = Waitlisted("c3", CrisisTeam, DateTime.UtcNow.AddHours(-1));
+			var failed = new LaborRuleGate { Items = { new LaborRuleGateItem { Result = LaborRuleCheckResult.Failed } } };
+			_labor.SetupSequence(x => x.GateAsync(It.IsAny<IEnumerable<LaborRuleCheckInput>>(), "c2", null, It.IsAny<CancellationToken>()))
+				.ReturnsAsync(failed).ReturnsAsync(LaborRuleGate.Open);
+
+			await _service.RemoveUserFromShiftDayAsync(ShiftDayId, "c1", "supervisor", null);
+
+			first.Kind.Should().Be((int)ShiftSignupKinds.Signup);
+			second.Kind.Should().Be((int)ShiftSignupKinds.Waitlist);
+			_shiftDaysRepository.Verify(x => x.LockForAdmissionAsync(ShiftDayId, It.IsAny<CancellationToken>()), Times.Exactly(2));
+		}
+
+		[Test]
+		public async Task Direct_signup_reusing_a_waitlist_row_resets_its_timestamp()
+		{
+			var oldTime = DateTime.UtcNow.AddDays(-1);
+			var waiting = Waitlisted("c2", CrisisTeam, oldTime);
+
+			var result = await _service.SignupUserForShiftDayAsync(ShiftDayId, CrisisTeam, "c2");
+
+			result.Success.Should().BeTrue();
+			result.Item.ShiftSignupId.Should().Be(waiting.ShiftSignupId);
+			result.Item.SignupTimestamp.Should().BeAfter(oldTime);
 		}
 
 		[Test]

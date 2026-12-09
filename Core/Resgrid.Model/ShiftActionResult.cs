@@ -44,7 +44,10 @@
 		SeatAvailable,
 
 		/// <summary>The member is not on the day's waitlist (SM2).</summary>
-		NotOnWaitlist
+		NotOnWaitlist,
+
+		/// <summary>A waitlist promotion could not finish its labor check and should be attempted again.</summary>
+		RetryAdmission
 	}
 
 	public class ShiftActionResult<T>

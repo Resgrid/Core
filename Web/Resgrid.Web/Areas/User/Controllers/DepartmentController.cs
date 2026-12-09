@@ -1261,6 +1261,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			await FillEmailCallUnitDispatchUnitsAsync(model);
 
 			await FillCallNumberingAsync(model);
+			model.Message = TempData[CallNumberRenumberMessageKey] as string;
+			model.ErrorMessage = TempData[CallNumberRenumberErrorKey] as string;
 
 			return View(model);
 		}
@@ -1313,7 +1315,44 @@ namespace Resgrid.Web.Areas.User.Controllers
 			model.CallNumberResetPeriod = next.Period;
 			model.CallNumberNextSequence = null;
 			model.CallNumberPreviewDate = string.IsNullOrWhiteSpace(department?.TimeZone) ? now : DateTimeHelpers.GetLocalDateTime(now, department.TimeZone);
+			model.CallNumberYear = await _callNumberingService.GetYearStatusAsync(DepartmentId, now) ?? new CallNumberYearStatus();
 		}
+
+		/// <summary>
+		/// Renumbers the calls logged in the current numbering year (a fiscal year when the department set its start), so calls
+		/// numbered before a year start, year name or pattern change take this year's numbers. Deleted calls keep theirs.
+		/// </summary>
+		[HttpPost]
+		[ValidateAntiForgeryToken]
+		[Authorize(Policy = ResgridResources.Department_Update)]
+		public async Task<IActionResult> RenumberCallNumbers(CancellationToken cancellationToken)
+		{
+			if (!await _authorizationService.CanUserModifyDepartmentAsync(UserId, DepartmentId))
+				return Unauthorized();
+
+			var now = DateTime.UtcNow;
+			var before = await _callNumberingService.GetNextAsync(DepartmentId, null, now);
+			var result = await _callNumberingService.RenumberCallsForYearAsync(DepartmentId, now, cancellationToken);
+
+			if (result?.Renumbered == true)
+			{
+				var after = await _callNumberingService.GetNextAsync(DepartmentId, null, now);
+				var from = result.From?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+				SendProfileAudit(JsonConvert.SerializeObject(new { CallNumberRenumberYearFrom = from, before.NextNumber }),
+					JsonConvert.SerializeObject(new { CallNumberRenumberYearFrom = from, result.Calls, CallNumbersChanged = result.Changed, after.NextNumber }));
+				TempData[CallNumberRenumberMessageKey] = _departmentLocalizer["CallNumberRenumbered", result.Changed, result.Calls,
+					result.From?.ToString("D", CultureInfo.CurrentUICulture) ?? string.Empty].Value;
+			}
+			else
+			{
+				TempData[CallNumberRenumberErrorKey] = _departmentLocalizer["CallNumberRenumberNoYear"].Value;
+			}
+
+			return RedirectToAction("CallSettings", "Department", new { Area = "User" });
+		}
+
+		private const string CallNumberRenumberMessageKey = "CallNumberRenumberMessage";
+		private const string CallNumberRenumberErrorKey = "CallNumberRenumberError";
 
 		/// <summary>
 		/// Builds the time-in-status threshold grid. Only the base types a dispatcher would plausibly

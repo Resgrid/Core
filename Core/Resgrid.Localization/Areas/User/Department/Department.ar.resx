@@ -2722,4 +2722,28 @@
   <data name="EmailCallUnitDispatchNoUnits" xml:space="preserve">
     <value>اختر وحدة واحدة على الأقل، أو خيارًا آخر لـ «إرسال الوحدات في البلاغات الواردة بالبريد».</value>
   </data>
+  <data name="CallNumberRenumber" xml:space="preserve">
+    <value>إعادة ترقيم هذه السنة</value>
+  </data>
+  <data name="CallNumberRenumberButton" xml:space="preserve">
+    <value>إعادة ترقيم البلاغات المسجلة منذ {0}</value>
+  </data>
+  <data name="CallNumberRenumberHelp" xml:space="preserve">
+    <value>يمنح كل بلاغ مسجل منذ بداية سنة الترقيم رقمًا جديدًا وفق النمط المحفوظ، بترتيب تسجيل البلاغات. استخدمه بعد تغيير بداية السنة أو اسم السنة أو النمط حتى تتطابق بلاغات هذه السنة السابقة. تحتفظ البلاغات المحذوفة بأرقامها.</value>
+  </data>
+  <data name="CallNumberRenumberConfirm" xml:space="preserve">
+    <value>هل تريد إعادة ترقيم كل البلاغات المسجلة منذ {0}؟ يحصل كل بلاغ على رقم جديد بترتيب تسجيله. لن تعود الأرقام التي سبق إرسالها أو طباعتها أو مشاركتها مطابقة للبلاغات. لا يمكن التراجع عن ذلك.</value>
+  </data>
+  <data name="CallNumberRenumbered" xml:space="preserve">
+    <value>تمت إعادة ترقيم البلاغات المسجلة منذ {2}: {0} من {1} بلاغ لها أرقام جديدة.</value>
+  </data>
+  <data name="CallNumberRenumberNoYear" xml:space="preserve">
+    <value>لم تتم إعادة ترقيم أي شيء. نمط رقم البلاغ لا يحتوي على سنة أو شهر أو يوم، لذلك لا تبدأ أرقامه من جديد أبدًا ولا توجد سنة لإعادة ترقيمها.</value>
+  </data>
+  <data name="CallNumberCarriedOver" xml:space="preserve">
+    <value>البلاغات المسجلة قبل بداية سنة الترقيم هذه لها بالفعل أرقام باسم هذه السنة، حتى {0}، لذلك تستمر هذه السنة بعدها بدلًا من البدء من 1 مجددًا. للبدء من 1، استخدم اسم سنة لا تحمله تلك البلاغات: عادةً ما تُسمى السنة المالية باسم السنة التي تنتهي فيها.</value>
+  </data>
+  <data name="CallNumberEarlierNumbers" xml:space="preserve">
+    <value>{0} من البلاغات المسجلة منذ {1} ما زالت تحمل أرقامًا من قبل تغيير سنة الترقيم أو اسم السنة أو النمط. أعد ترقيم بلاغات هذه السنة لتحصل على أرقام هذه السنة.</value>
+  </data>
 </root>

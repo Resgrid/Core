@@ -1,0 +1,94 @@
+@using Resgrid.Model
+@model Resgrid.Model.CalendarRsvpPageModel
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Calendar.Calendar> localizer
+@{
+    Layout = "_RecoveryLayout";
+    ViewData["Title"] = localizer["RsvpPageTitle"].Value;
+
+    string AnswerText(CalendarRsvpChoices choice) => choice switch
+    {
+        CalendarRsvpChoices.No => localizer["RsvpAnswerNo"].Value,
+        CalendarRsvpChoices.Maybe => localizer["RsvpAnswerMaybe"].Value,
+        _ => localizer["RsvpAnswerYes"].Value
+    };
+
+    // The clicked answer (or, once recorded, the answer on record) is the highlighted button.
+    var highlighted = Model.Recorded && Model.CurrentChoice.HasValue ? Model.CurrentChoice.Value : Model.Choice;
+    var buttons = new[]
+    {
+        (Choice: CalendarRsvpChoices.Yes, Value: "yes", Label: localizer["RsvpYes"].Value, Style: "btn-success"),
+        (Choice: CalendarRsvpChoices.Maybe, Value: "maybe", Label: localizer["RsvpMaybe"].Value, Style: "btn-primary"),
+        (Choice: CalendarRsvpChoices.No, Value: "no", Label: localizer["RsvpNo"].Value, Style: "btn-danger")
+    };
+}
+<div class="panel panel-default" style="margin-top: 20px;">
+    <div class="panel-body" style="padding: 30px;">
+        <h2 style="margin-top: 0;">@localizer["RsvpPageTitle"]</h2>
+
+        @if (!Model.Available)
+        {
+            <div class="alert alert-warning">
+                @localizer["RsvpUnavailable_" + (string.IsNullOrWhiteSpace(Model.UnavailableReason) ? CalendarRsvpPageModel.ReasonInvalid : Model.UnavailableReason)]
+            </div>
+        }
+        else
+        {
+            <p class="lead" style="margin-bottom: 5px;"><strong>@Model.Title</strong></p>
+            @if (!string.IsNullOrWhiteSpace(Model.DepartmentName))
+            {
+                <p class="text-muted">@Model.DepartmentName</p>
+            }
+            <p>
+                <i class="fa fa-clock-o"></i>
+                @if (Model.IsAllDay)
+                {
+                    @Model.StartLocal.ToString("D") <text>(@localizer["RsvpAllDay"])</text>
+                }
+                else
+                {
+                    @Model.StartLocal.ToString("f")
+                    @if (Model.EndLocal > Model.StartLocal)
+                    {
+                        <text> - @(Model.EndLocal.Date == Model.StartLocal.Date ? Model.EndLocal.ToString("t") : Model.EndLocal.ToString("f"))</text>
+                    }
+                }
+            </p>
+            @if (!string.IsNullOrWhiteSpace(Model.Location))
+            {
+                <p><i class="fa fa-map-marker"></i> @Model.Location</p>
+            }
+
+            @if (Model.Recorded)
+            {
+                <div class="alert alert-success">
+                    @(Model.CurrentChoice == CalendarRsvpChoices.No ? localizer["RsvpRecordedNo"] : Model.CurrentChoice == CalendarRsvpChoices.Maybe ? localizer["RsvpRecordedMaybe"] : localizer["RsvpRecordedYes"])
+                    @if (Model.ConfirmationEmailSent)
+                    {
+                        <br />@(Model.CurrentChoice == CalendarRsvpChoices.No ? localizer["RsvpEmailSent"] : localizer["RsvpEmailSentWithEvent"])
+                    }
+                </div>
+                <p class="text-muted">@localizer["RsvpChangeHint"]</p>
+            }
+            else
+            {
+                @if (Model.CurrentChoice.HasValue)
+                {
+                    <p class="text-muted">@string.Format(localizer["RsvpCurrentAnswer"].Value, AnswerText(Model.CurrentChoice.Value))</p>
+                }
+                <p><strong>@localizer["RsvpConfirmPrompt"]</strong></p>
+            }
+
+            <div>
+                @foreach (var button in buttons)
+                {
+                    <form method="post" action="@Url.Action("Respond", "PublicCalendar")" style="display: inline-block; margin: 0 6px 8px 0;">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="t" value="@Model.Token" />
+                        <input type="hidden" name="r" value="@button.Value" />
+                        <button type="submit" class="btn @(button.Choice == highlighted ? button.Style : "btn-default") btn-lg">@button.Label</button>
+                    </form>
+                }
+            </div>
+        }
+    </div>
+</div>

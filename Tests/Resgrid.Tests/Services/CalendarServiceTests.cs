@@ -124,7 +124,7 @@ namespace Resgrid.Tests.Services
 			{
 				// Arrange
 				var calendarItem = CreateRsvpCalendarItem();
-				_communicationServiceMock.Setup(x => x.SendCalendarAsync(UserId, 999, It.IsAny<string>(),
+				_communicationServiceMock.Setup(x => x.SendCalendarRsvpAsync(It.IsAny<CalendarItem>(), UserId, It.IsAny<string>(),
 					It.IsAny<string>(), It.IsAny<string>(), null, _testDepartment)).ReturnsAsync(true);
 
 				// Act
@@ -140,7 +140,7 @@ namespace Resgrid.Tests.Services
 			{
 				// Arrange
 				var calendarItem = CreateRsvpCalendarItem();
-				_communicationServiceMock.Setup(x => x.SendCalendarAsync(UserId, 999, It.IsAny<string>(),
+				_communicationServiceMock.Setup(x => x.SendCalendarRsvpAsync(It.IsAny<CalendarItem>(), UserId, It.IsAny<string>(),
 					It.IsAny<string>(), It.IsAny<string>(), null, _testDepartment)).ReturnsAsync(false);
 
 				// Act
@@ -156,16 +156,16 @@ namespace Resgrid.Tests.Services
 			{
 				// Arrange: "inactive-1" is not in the active member set (removed, disabled or hidden)
 				var calendarItem = CreateRsvpCalendarItem();
-				_communicationServiceMock.Setup(x => x.SendCalendarAsync(It.IsAny<string>(), 999, It.IsAny<string>(),
+				_communicationServiceMock.Setup(x => x.SendCalendarRsvpAsync(It.IsAny<CalendarItem>(), It.IsAny<string>(), It.IsAny<string>(),
 					It.IsAny<string>(), It.IsAny<string>(), null, _testDepartment)).ReturnsAsync(true);
 
 				// Act
 				await _calendarService.NotifyUsersAboutCalendarItemAsync(calendarItem, new List<string> { "inactive-1", UserId.ToUpperInvariant() });
 
 				// Assert
-				_communicationServiceMock.Verify(x => x.SendCalendarAsync("inactive-1", It.IsAny<int>(), It.IsAny<string>(),
+				_communicationServiceMock.Verify(x => x.SendCalendarRsvpAsync(It.IsAny<CalendarItem>(), "inactive-1", It.IsAny<string>(),
 					It.IsAny<string>(), It.IsAny<string>(), It.IsAny<UserProfile>(), It.IsAny<Department>()), Times.Never);
-				_communicationServiceMock.Verify(x => x.SendCalendarAsync(UserId.ToUpperInvariant(), 999, It.IsAny<string>(),
+				_communicationServiceMock.Verify(x => x.SendCalendarRsvpAsync(It.IsAny<CalendarItem>(), UserId.ToUpperInvariant(), It.IsAny<string>(),
 					It.IsAny<string>(), It.IsAny<string>(), null, _testDepartment), Times.Once);
 			}
 
@@ -188,16 +188,16 @@ namespace Resgrid.Tests.Services
 						}
 					}
 				});
-				_communicationServiceMock.Setup(x => x.SendCalendarAsync(It.IsAny<string>(), 999, It.IsAny<string>(),
+				_communicationServiceMock.Setup(x => x.SendCalendarRsvpAsync(It.IsAny<CalendarItem>(), It.IsAny<string>(), It.IsAny<string>(),
 					It.IsAny<string>(), It.IsAny<string>(), It.IsAny<UserProfile>(), _testDepartment)).ReturnsAsync(true);
 
 				// Act
 				await _calendarService.NotifyNewCalendarItemAsync(calendarItem);
 
 				// Assert
-				_communicationServiceMock.Verify(x => x.SendCalendarAsync("inactive-2", It.IsAny<int>(), It.IsAny<string>(),
+				_communicationServiceMock.Verify(x => x.SendCalendarRsvpAsync(It.IsAny<CalendarItem>(), "inactive-2", It.IsAny<string>(),
 					It.IsAny<string>(), It.IsAny<string>(), It.IsAny<UserProfile>(), It.IsAny<Department>()), Times.Never);
-				_communicationServiceMock.Verify(x => x.SendCalendarAsync(UserId, 999, It.IsAny<string>(),
+				_communicationServiceMock.Verify(x => x.SendCalendarRsvpAsync(It.IsAny<CalendarItem>(), UserId, It.IsAny<string>(),
 					It.IsAny<string>(), It.IsAny<string>(), It.IsAny<UserProfile>(), _testDepartment), Times.Once);
 			}
 

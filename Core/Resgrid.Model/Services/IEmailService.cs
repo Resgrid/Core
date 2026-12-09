@@ -235,5 +235,19 @@ namespace Resgrid.Model.Services
 		/// <param name="confirmUrl">The tokenised confirmation URL.</param>
 		/// <param name="culture">The recipient's preferred culture (UserProfile.Language); null falls back to English.</param>
 		Task<bool> SendCommunicationTestEmailAsync(string toEmailAddress, string firstName, string departmentName, string testName, string confirmUrl, string culture = null);
+
+		/// <summary>
+		/// Sends a calendar event notice or reminder for an RSVP event with Yes / No / Maybe buttons in place of the
+		/// "Reply YES or NO" line (an email reply is never read). Falls back to the plain notification email when the
+		/// buttons cannot be signed (no link passphrase configured, or the event is over). Honors DoNotBroadcast and
+		/// the member's email notification setting.
+		/// </summary>
+		/// <param name="calendarEmail">True for a new-event notice (the calendar subject), false for a reminder or broadcast.</param>
+		Task<bool> SendCalendarRsvpEmailAsync(string userId, CalendarItem calendarItem, string title, string message, bool calendarEmail,
+			UserProfile profile = null);
+
+		/// <summary>Confirms an RSVP answered from the email buttons; the event rides along as an .ics file when iCal is given.</summary>
+		Task<bool> SendCalendarRsvpConfirmationEmailAsync(string userId, CalendarItem calendarItem, CalendarRsvpChoices choice, string iCal,
+			UserProfile profile = null);
 	}
 }

@@ -23,6 +23,12 @@
 		/// This value is written into the X-WR-CACHETIME header on feed responses.
 		/// </summary>
 		public static int ICalFeedCacheDurationMinutes = 15;
+
+		/// <summary>
+		/// Requests per minute one address may make to the anonymous RSVP page opened from the Yes / No / Maybe buttons
+		/// in a calendar email (public/calendar/rsvp).
+		/// </summary>
+		public static int RsvpPageRateLimitPerMinute = 30;
 	}
 }
 

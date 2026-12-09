@@ -83,7 +83,7 @@ namespace Resgrid.Chatbot.Services
 				if (calendarItem == null || calendarItem.DepartmentId != departmentId
 					|| calendarItem.SignupType != (int)CalendarItemSignupTypes.RSVP
 					|| await _calendarService.GetCalendarItemAttendeeByUserAsync(calendarItemId, userId) != null
-					|| !await _authorizationService.CanUserCheckInToCalendarEventAsync(userId, calendarItemId))
+					|| !await _authorizationService.CanUserRsvpToCalendarEventAsync(userId, calendarItemId))
 					continue;
 
 				pending.Add(new PendingTextResponse
@@ -132,7 +132,7 @@ namespace Resgrid.Chatbot.Services
 			if (calendarItem == null || calendarItem.DepartmentId != session.DepartmentId
 				|| calendarItem.SignupType != (int)CalendarItemSignupTypes.RSVP
 				|| await _calendarService.GetCalendarItemAttendeeByUserAsync(target.SourceId, session.UserId) != null
-				|| !await _authorizationService.CanUserCheckInToCalendarEventAsync(session.UserId, target.SourceId))
+				|| !await _authorizationService.CanUserRsvpToCalendarEventAsync(session.UserId, target.SourceId))
 				return null;
 
 			var isYes = string.Equals(answer, "Yes", StringComparison.OrdinalIgnoreCase);

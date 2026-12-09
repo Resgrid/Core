@@ -423,4 +423,67 @@
   <data name="TrainingCategoryNone" xml:space="preserve">
     <value>Uncategorized</value>
   </data>
+  <data name="RsvpPageTitle" xml:space="preserve">
+    <value>Event RSVP</value>
+  </data>
+  <data name="RsvpConfirmPrompt" xml:space="preserve">
+    <value>Confirm your answer:</value>
+  </data>
+  <data name="RsvpYes" xml:space="preserve">
+    <value>Yes, I'll attend</value>
+  </data>
+  <data name="RsvpMaybe" xml:space="preserve">
+    <value>Maybe</value>
+  </data>
+  <data name="RsvpNo" xml:space="preserve">
+    <value>No, I can't attend</value>
+  </data>
+  <data name="RsvpAnswerYes" xml:space="preserve">
+    <value>Yes</value>
+  </data>
+  <data name="RsvpAnswerNo" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="RsvpAnswerMaybe" xml:space="preserve">
+    <value>Maybe</value>
+  </data>
+  <data name="RsvpCurrentAnswer" xml:space="preserve">
+    <value>Your current answer: {0}</value>
+  </data>
+  <data name="RsvpRecordedYes" xml:space="preserve">
+    <value>You're attending.</value>
+  </data>
+  <data name="RsvpRecordedMaybe" xml:space="preserve">
+    <value>You answered Maybe.</value>
+  </data>
+  <data name="RsvpRecordedNo" xml:space="preserve">
+    <value>You're marked as not attending.</value>
+  </data>
+  <data name="RsvpEmailSent" xml:space="preserve">
+    <value>A confirmation email is on its way.</value>
+  </data>
+  <data name="RsvpEmailSentWithEvent" xml:space="preserve">
+    <value>A confirmation email with the event attached is on its way.</value>
+  </data>
+  <data name="RsvpChangeHint" xml:space="preserve">
+    <value>You can change your answer below until the event ends.</value>
+  </data>
+  <data name="RsvpAllDay" xml:space="preserve">
+    <value>All day</value>
+  </data>
+  <data name="RsvpTooManyRequests" xml:space="preserve">
+    <value>Too many requests. Please wait a minute and try again.</value>
+  </data>
+  <data name="RsvpUnavailable_invalid" xml:space="preserve">
+    <value>This RSVP link is not valid. Open the event in Resgrid to answer.</value>
+  </data>
+  <data name="RsvpUnavailable_ended" xml:space="preserve">
+    <value>This event is over, so it no longer takes answers.</value>
+  </data>
+  <data name="RsvpUnavailable_not_rsvp" xml:space="preserve">
+    <value>This event no longer takes RSVPs.</value>
+  </data>
+  <data name="RsvpUnavailable_not_member" xml:space="preserve">
+    <value>This RSVP link can no longer be used. Open the event in Resgrid to answer.</value>
+  </data>
 </root>

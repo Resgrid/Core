@@ -150,6 +150,11 @@ export interface MapRendererProps {
   customOverlays?: CustomMapOverlay[];
   /** Move the camera to these bounds ([west, south, east, north]) once per new key, e.g. "Zoom to" a custom map. */
   focusRequest?: { key: number; bounds: [number, number, number, number] } | null;
+  /**
+   * GL renderers only: the GL map could not be created (no usable WebGL2 context). The element then switches to the
+   * Leaflet raster map; without a handler the renderer shows the error instead.
+   */
+  onGlUnavailable?: (error: unknown) => void;
 }
 
 const defaultPoiMarkerShape = 'MAP_PIN';

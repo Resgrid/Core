@@ -64,7 +64,7 @@ namespace Resgrid.Chatbot.Handlers
 				if (calendarItem == null)
 					return new ChatbotResponse { Text = ChatbotResources.Get("Cal_EventNotFound", culture, eventRef), Processed = true };
 
-				if (!await _authorizationService.CanUserCheckInToCalendarEventAsync(session.UserId, calendarItem.CalendarItemId))
+				if (!await _authorizationService.CanUserRsvpToCalendarEventAsync(session.UserId, calendarItem.CalendarItemId))
 					return new ChatbotResponse { Text = ChatbotResources.Get("Cal_NotAuthorized", culture), Processed = false };
 
 				var (attendeeType, note) = response.Trim().ToLowerInvariant() switch

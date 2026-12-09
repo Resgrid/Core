@@ -189,6 +189,14 @@
                                         <span class="text-muted">@localizer["CallNumberResets" + Model.CallNumberResetPeriod]</span>
                                     }
                                 </p>
+                                @if (!string.IsNullOrEmpty(Model.CallNumberYear.CarriedOverNumber))
+                                {
+                                    <div class="alert alert-warning m-t-sm m-b-none" id="call-number-carried-over">@localizer["CallNumberCarriedOver", Model.CallNumberYear.CarriedOverNumber]</div>
+                                }
+                                @if (Model.CallNumberYear.CallsWithEarlierNumbers > 0 && Model.CallNumberYear.RenumberFrom.HasValue)
+                                {
+                                    <div class="alert alert-info m-t-sm m-b-none" id="call-number-earlier-numbers">@localizer["CallNumberEarlierNumbers", Model.CallNumberYear.CallsWithEarlierNumbers, Model.CallNumberYear.RenumberFrom.Value.ToString("D", System.Globalization.CultureInfo.CurrentUICulture)]</div>
+                                }
                             </div>
                         </div>
                         <div class="form-group">
@@ -201,6 +209,18 @@
                                 <span class="help-block m-b-none">@localizer["CallNumberRaiseToHelp"]</span>
                             </div>
                         </div>
+                        @if (Model.CallNumberYear.CanRenumber && Model.CallNumberYear.RenumberFrom.HasValue)
+                        {
+                            var renumberFrom = Model.CallNumberYear.RenumberFrom.Value.ToString("D", System.Globalization.CultureInfo.CurrentUICulture);
+                            @* Submits the separate form below this one (forms cannot nest), so nothing typed above is saved or lost by it. *@
+                            <div class="form-group">
+                                <label class="col-sm-2 control-label">@localizer["CallNumberRenumber"]</label>
+                                <div class="col-sm-10">
+                                    <button type="submit" class="btn btn-white" form="call-number-renumber-form" id="call-number-renumber" data-confirm="@localizer["CallNumberRenumberConfirm", renumberFrom]">@localizer["CallNumberRenumberButton", renumberFrom]</button>
+                                    <span class="help-block m-b-none">@localizer["CallNumberRenumberHelp"]</span>
+                                </div>
+                            </div>
+                        }
 
                         <div class="form-group">
                             <div class="col-sm-8 col-sm-offset-2">
@@ -209,6 +229,7 @@
                             </div>
                         </div>
                     </form>
+                    <form id="call-number-renumber-form" method="post" action="@Url.Action("RenumberCallNumbers", "Department", new { area = "User" })">@Html.AntiForgeryToken()</form>
                 </div>
             </div>
         </div>

@@ -286,8 +286,12 @@ export function GlMapView({
   keepMarkersInView = false,
   customOverlays,
   focusRequest,
+  onGlUnavailable,
 }: MapRendererProps & { library: GlMapLibrary }) {
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
+  // Read when the map fails to start; a new handler from the element must not re-create the map.
+  const onGlUnavailableRef = useRef(onGlUnavailable);
+  onGlUnavailableRef.current = onGlUnavailable;
   const mapRef = useRef<MapboxMap | null>(null);
   const mapboxRef = useRef<MapboxGl | null>(null);
   const markerRefs = useRef<Map<string, MarkerState>>(new Map());
@@ -322,14 +326,28 @@ export function GlMapView({
       library.prepare?.(mapboxgl, resolvedMapConfig);
       mapboxRef.current = mapboxgl;
 
-      const map = new mapboxgl.Map({
-        container: mapContainerRef.current,
-        style: library.styleUrl(resolvedMapConfig),
-        center: [mapData?.CenterLon ?? -98.5795, mapData?.CenterLat ?? 39.8283],
-        zoom: mapData?.ZoomLevel ?? 4,
-        doubleClickZoom: false,
-        customAttribution: resolvedMapConfig.attribution || undefined,
-      });
+      let map: MapboxMap;
+      try {
+        map = new mapboxgl.Map({
+          container: mapContainerRef.current,
+          style: library.styleUrl(resolvedMapConfig),
+          center: [mapData?.CenterLon ?? -98.5795, mapData?.CenterLat ?? 39.8283],
+          zoom: mapData?.ZoomLevel ?? 4,
+          doubleClickZoom: false,
+          customAttribution: resolvedMapConfig.attribution || undefined,
+        });
+      } catch (constructError) {
+        // The style loads after the constructor returns, so a throw here is the GL context itself (maplibre-gl 6
+        // throws GPUInitializationError without WebGL2). The element swaps in the raster map when it can.
+        const fallback = onGlUnavailableRef.current;
+        if (!fallback) {
+          throw constructError;
+        }
+
+        console.warn(`${library.name} map unavailable, using the raster map`, constructError);
+        fallback(constructError);
+        return;
+      }
 
       map.addControl(new mapboxgl.NavigationControl(), 'top-left');
       mapRef.current = map;

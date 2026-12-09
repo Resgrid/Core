@@ -1,8 +1,9 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import type { GeoJsonObject } from 'geojson';
 import { usePrimitiveRuntime } from '../runtime';
+import { supportsWebGl2 } from '../../../maps/webglSupport';
 
 // A small Leaflet map filling the widget body, on the department's tiles (bootstrap Map config) unless the widget
 // overrides them. Zoom, fade and marker animations are off: a hidden tab or preview pane stalls requestAnimationFrame,
@@ -59,12 +60,16 @@ const MiniMapLibre = lazy(() => import('./MiniMapLibre'));
 
 export default function MiniMapView(props: MiniMapProps) {
   const { map: config } = usePrimitiveRuntime();
-  const styleUrl = config?.Renderer === 'maplibre' ? (props.dark && config.MapLibreStyleUrlNight) || config.MapLibreStyleUrl : null;
+  // MapLibre needs WebGL2; without it (or when the GL map still fails to start) the Leaflet mini map draws instead.
+  const [glFailed, setGlFailed] = useState(false);
+  const handleGlUnavailable = useCallback(() => setGlFailed(true), []);
+  const styleUrl =
+    config?.Renderer === 'maplibre' && !glFailed && supportsWebGl2() ? (props.dark && config.MapLibreStyleUrlNight) || config.MapLibreStyleUrl : null;
 
   if (styleUrl) {
     return (
       <Suspense fallback={<div className="rg-minimap rg-minimap-loading" role="region" aria-label={props.ariaLabel} aria-busy="true" />}>
-        <MiniMapLibre {...props} styleUrl={styleUrl} />
+        <MiniMapLibre {...props} styleUrl={styleUrl} onGlUnavailable={handleGlUnavailable} />
       </Suspense>
     );
   }

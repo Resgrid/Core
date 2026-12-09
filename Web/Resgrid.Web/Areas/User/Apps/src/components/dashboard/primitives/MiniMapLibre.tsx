@@ -15,9 +15,11 @@ const DEFAULT_COLOR = '#228BCB';
  * unless the user moved the map, and no animation (a hidden pane stalls requestAnimationFrame). Zooms are Leaflet
  * zooms on the way in (GL zoom is one lower, D24).
  */
-export default function MiniMapLibre(props: MiniMapProps & { styleUrl: string }) {
+export default function MiniMapLibre(props: MiniMapProps & { styleUrl: string; onGlUnavailable?: () => void }) {
   const { markers, geoJsonLayers, center, zoom = 13, fit = true, hiddenLayers, ariaLabel, legend, styleUrl } = props;
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const onGlUnavailableRef = useRef(props.onGlUnavailable);
+  onGlUnavailableRef.current = props.onGlUnavailable;
   const mapRef = useRef<GlMap | null>(null);
   const libRef = useRef<MapLibreModule | null>(null);
   const markerRefs = useRef<import('maplibre-gl').Marker[]>([]);
@@ -81,15 +83,22 @@ export default function MiniMapLibre(props: MiniMapProps & { styleUrl: string })
 
       libRef.current = maplibre;
       const start = center ?? [39.5, -98.35];
-      map = new maplibre.Map({
-        container,
-        style: styleUrl,
-        center: [start[1], start[0]],
-        zoom: Math.max(0, (center ? zoom : 4) - 1),
-        scrollZoom: false,
-        fadeDuration: 0,
-        attributionControl: { compact: true },
-      });
+      try {
+        map = new maplibre.Map({
+          container,
+          style: styleUrl,
+          center: [start[1], start[0]],
+          zoom: Math.max(0, (center ? zoom : 4) - 1),
+          scrollZoom: false,
+          fadeDuration: 0,
+          attributionControl: { compact: true },
+        });
+      } catch (constructError) {
+        // No usable WebGL2 context (GPUInitializationError): MiniMapView swaps in the Leaflet mini map.
+        console.warn('MapLibre mini map unavailable, using the raster map', constructError);
+        onGlUnavailableRef.current?.();
+        return;
+      }
       map.addControl(new maplibre.NavigationControl({ showCompass: false }), 'top-left');
       mapRef.current = map;
 

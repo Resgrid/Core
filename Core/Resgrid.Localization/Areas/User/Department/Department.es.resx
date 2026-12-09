@@ -2722,4 +2722,28 @@
   <data name="EmailCallUnitDispatchNoUnits" xml:space="preserve">
     <value>Elija al menos una unidad, u otra opción para «Despachar unidades en llamadas por correo».</value>
   </data>
+  <data name="CallNumberRenumber" xml:space="preserve">
+    <value>Renumerar este año</value>
+  </data>
+  <data name="CallNumberRenumberButton" xml:space="preserve">
+    <value>Renumerar las llamadas registradas desde el {0}</value>
+  </data>
+  <data name="CallNumberRenumberHelp" xml:space="preserve">
+    <value>Asigna a cada llamada registrada desde el inicio del año de numeración un número nuevo con el patrón guardado, en el orden en que se registraron. Úselo después de cambiar el inicio del año, el nombre del año o el patrón para que coincidan las llamadas anteriores de este año. Las llamadas eliminadas conservan sus números.</value>
+  </data>
+  <data name="CallNumberRenumberConfirm" xml:space="preserve">
+    <value>¿Renumerar todas las llamadas registradas desde el {0}? Cada llamada recibe un número nuevo en el orden en que se registró. Los números ya enviados, impresos o compartidos dejarán de coincidir con las llamadas. Esto no se puede deshacer.</value>
+  </data>
+  <data name="CallNumberRenumbered" xml:space="preserve">
+    <value>Se renumeraron las llamadas registradas desde el {2}: {0} de {1} llamadas tienen números nuevos.</value>
+  </data>
+  <data name="CallNumberRenumberNoYear" xml:space="preserve">
+    <value>No se renumeró nada. El patrón de número de llamada no tiene año, mes ni día, por lo que sus números nunca se reinician y no hay ningún año que renumerar.</value>
+  </data>
+  <data name="CallNumberCarriedOver" xml:space="preserve">
+    <value>Las llamadas registradas antes del inicio de este año de numeración ya tienen números con el nombre de este año, hasta {0}, por lo que este año continúa después de ellos en lugar de volver a empezar en 1. Para volver a empezar en 1, use un nombre de año que esas llamadas no tengan: un año fiscal suele nombrarse por el año en que termina.</value>
+  </data>
+  <data name="CallNumberEarlierNumbers" xml:space="preserve">
+    <value>{0} llamadas registradas desde el {1} aún tienen números de antes de que cambiara el año de numeración, el nombre del año o el patrón. Renumere las llamadas de este año para darles los números de este año.</value>
+  </data>
 </root>

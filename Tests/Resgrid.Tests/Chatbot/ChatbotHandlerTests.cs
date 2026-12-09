@@ -221,7 +221,7 @@ namespace Resgrid.Tests.Chatbot
 			calendar.Setup(c => c.GetCalendarItemByIdAsync(3))
 				.ReturnsAsync(new CalendarItem { CalendarItemId = 3, DepartmentId = 1, Title = "Drill" });
 			var authz = new Mock<IAuthorizationService>();
-			authz.Setup(a => a.CanUserCheckInToCalendarEventAsync("user-1", 3)).ReturnsAsync(true);
+			authz.Setup(a => a.CanUserRsvpToCalendarEventAsync("user-1", 3)).ReturnsAsync(true);
 
 			var handler = new CalendarRsvpHandler(calendar.Object, authz.Object);
 			var response = await handler.HandleAsync(Msg("rsvp yes to 3"),
@@ -238,7 +238,7 @@ namespace Resgrid.Tests.Chatbot
 			calendar.Setup(c => c.GetCalendarItemByIdAsync(3))
 				.ReturnsAsync(new CalendarItem { CalendarItemId = 3, DepartmentId = 1, Title = "Drill" });
 			var authz = new Mock<IAuthorizationService>();
-			authz.Setup(a => a.CanUserCheckInToCalendarEventAsync("user-1", 3)).ReturnsAsync(false);
+			authz.Setup(a => a.CanUserRsvpToCalendarEventAsync("user-1", 3)).ReturnsAsync(false);
 
 			var handler = new CalendarRsvpHandler(calendar.Object, authz.Object);
 			var response = await handler.HandleAsync(Msg("rsvp yes to 3"),

@@ -101,13 +101,56 @@ namespace Resgrid.Services
 			return result;
 		}
 
-		public async Task<bool> RenumberCallsForYearAsync(int departmentId, DateTime inYearUtc, CancellationToken cancellationToken = default(CancellationToken))
+		public async Task<CallNumberYearStatus> GetYearStatusAsync(int departmentId, DateTime utcDate)
+		{
+			var status = new CallNumberYearStatus();
+			var config = await _settings.GetCallNumberingConfigAsync(departmentId, true);
+			var period = CallNumberFormat.ResetPeriod(CallNumberFormat.EffectivePattern(config));
+			if (period == CallNumberResetPeriod.Never)
+				return status;
+
+			var timeZone = await TimeZoneAsync(departmentId);
+			var yearStart = period == CallNumberResetPeriod.Yearly ? config.YearStart() : NumberingYearStart.Calendar;
+			var localStart = yearStart.StartOf(ToLocal(utcDate, timeZone));
+			status.CanRenumber = true;
+			status.RenumberFrom = localStart;
+
+			// A monthly or daily pattern's year holds many scopes, and its numbers name the calendar date they were logged on.
+			if (period != CallNumberResetPeriod.Yearly)
+				return status;
+
+			var scope = Resolve(config, utcDate, timeZone);
+			var start = ToUtc(localStart, timeZone);
+			var end = ToUtc(localStart.AddYears(1), timeZone);
+
+			// Deleted calls keep their numbers when the year is renumbered, so only the others are counted.
+			var numbers = await _sequences.GetCallNumbersAsync(departmentId, start, end) ?? new List<string>();
+			var deleted = await _sequences.GetDeletedCallNumbersAsync(departmentId, start, end) ?? new List<string>();
+			status.CallsWithEarlierNumbers = Math.Max(0, numbers.Count(n => !scope.Wrote(n)) - deleted.Count(n => !scope.Wrote(n)));
+
+			// The year's name written before the year started: the calendar year of the same name, or an earlier year start or
+			// naming. HighestIssuedAsync seeds the sequence past these, so the year carries on after them instead of starting at 1.
+			if (scope.Year.HasValue && scope.Year.Value > 1 && scope.Year.Value < 9998)
+			{
+				var from = ToUtc(new DateTime(scope.Year.Value - 1, 1, 1, 0, 0, 0, DateTimeKind.Unspecified), timeZone);
+				if (from < start)
+				{
+					var carried = await _sequences.GetHighestIssuedAsync(departmentId, scope.SearchPrefix, scope.SearchSuffix, from, start);
+					if (carried > 0)
+						status.CarriedOverNumber = scope.Format(carried);
+				}
+			}
+
+			return status;
+		}
+
+		public async Task<CallNumberRenumberResult> RenumberCallsForYearAsync(int departmentId, DateTime inYearUtc, CancellationToken cancellationToken = default(CancellationToken))
 		{
 			var config = await _settings.GetCallNumberingConfigAsync(departmentId, true);
 			var pattern = CallNumberFormat.EffectivePattern(config);
 			var period = CallNumberFormat.ResetPeriod(pattern);
 			if (period == CallNumberResetPeriod.Never)
-				return false;
+				return new CallNumberRenumberResult();
 
 			// The numbering year for a yearly pattern (a fiscal year when the department set one), the calendar year for a pattern
 			// with {MM} or {DD}: either way every scope inside it is renumbered whole.
@@ -168,6 +211,7 @@ namespace Resgrid.Services
 				reserved[entry.Scope.Key] = await _sequences.RaiseLastSequenceAsync(departmentId, entry.Scope.Key, Math.Max(entry.Last, highest), cancellationToken);
 			}
 
+			var changed = 0;
 			foreach (var (call, number) in renumbered)
 			{
 				if (string.Equals(call.Number, number, StringComparison.Ordinal))
@@ -175,6 +219,7 @@ namespace Resgrid.Services
 
 				call.Number = number;
 				await _calls.SaveOrUpdateAsync(call, cancellationToken);
+				changed++;
 			}
 
 			// The counter comes back down to the highest number the scope now holds (deleted calls included), but only if no call
@@ -185,7 +230,7 @@ namespace Resgrid.Services
 				await _sequences.TrySetLastSequenceAsync(departmentId, entry.Scope.Key, Math.Max(entry.Last, highest), reserved[entry.Scope.Key], cancellationToken);
 			}
 
-			return true;
+			return new CallNumberRenumberResult { Renumbered = true, From = localStart, Calls = calls.Count, Changed = changed };
 		}
 
 		private static CallNumberScope Resolve(CallNumberingConfig config, DateTime utcDate, string timeZone)

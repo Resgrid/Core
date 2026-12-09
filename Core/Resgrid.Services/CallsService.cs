@@ -389,9 +389,9 @@ namespace Resgrid.Services
 			}
 		}
 
-		public Task<bool> RegenerateCallNumbersAsync(int departmentId, DateTime inYearUtc, CancellationToken cancellationToken = default(CancellationToken))
+		public async Task<bool> RegenerateCallNumbersAsync(int departmentId, DateTime inYearUtc, CancellationToken cancellationToken = default(CancellationToken))
 		{
-			return _callNumberingService.RenumberCallsForYearAsync(departmentId, inYearUtc, cancellationToken);
+			return (await _callNumberingService.RenumberCallsForYearAsync(departmentId, inYearUtc, cancellationToken)).Renumbered;
 		}
 
 		public async Task<string> GetCurrentCallNumberAsync(DateTime utcDate, int departmentId)

@@ -127,7 +127,7 @@ namespace Resgrid.Workers.Framework.Logic
 									if (calendarItem?.SignupType == (int)CalendarItemSignupTypes.RSVP)
 									{
 										rsvpItem = calendarItem;
-										text += " Reply YES or NO.";
+										text += Resgrid.Services.CalendarRsvpLinks.TextReplySuffix;
 									}
 								}
 								catch (Exception ex)
@@ -147,7 +147,9 @@ namespace Resgrid.Workers.Framework.Logic
 										if (!_notificationService.AllowToSendViaSms(notification.Type))
 											profile.SendNotificationSms = false;
 
-										var sent = await _communicationService.SendNotificationAsync(user, notification.DepartmentId, text, queueItem.DepartmentTextNumber, queueItem.Department, "Notification", profile);
+										var sent = rsvpItem != null
+											? await _communicationService.SendCalendarRsvpNotificationAsync(rsvpItem, user, text, queueItem.DepartmentTextNumber, queueItem.Department, "Notification", profile)
+											: await _communicationService.SendNotificationAsync(user, notification.DepartmentId, text, queueItem.DepartmentTextNumber, queueItem.Department, "Notification", profile);
 										if (sent && rsvpItem != null)
 										{
 											try

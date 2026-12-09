@@ -33,6 +33,7 @@ namespace Resgrid.Tests.Web.User
 		private DepartmentCallEmail _stored;
 		private DepartmentCallEmail _saved;
 		private Mock<ICallNumberingService> _numbering;
+		private Mock<IAuthorizationService> _authorization;
 		private EmailCallUnitDispatchConfig _unitDispatchSaved;
 		private DefaultHttpContext _httpContext;
 		private DepartmentController _controller;
@@ -51,8 +52,8 @@ namespace Resgrid.Tests.Web.User
 			departments.Setup(d => d.SaveDepartmentCallPruningAsync(It.IsAny<DepartmentCallPruning>(), It.IsAny<CancellationToken>()))
 				.ReturnsAsync((DepartmentCallPruning p, CancellationToken ct) => p);
 
-			var authorization = new Mock<IAuthorizationService>();
-			authorization.Setup(a => a.CanUserModifyDepartmentAsync(UserId, DepartmentId)).ReturnsAsync(true);
+			_authorization = new Mock<IAuthorizationService>();
+			_authorization.Setup(a => a.CanUserModifyDepartmentAsync(UserId, DepartmentId)).ReturnsAsync(true);
 
 			var settings = new Mock<IDepartmentSettingsService>();
 			settings.Setup(s => s.GetCallNumberingConfigAsync(DepartmentId, It.IsAny<bool>())).ReturnsAsync(new CallNumberingConfig());
@@ -95,7 +96,7 @@ namespace Resgrid.Tests.Web.User
 			Resgrid.Web.Helpers.ClaimsAuthorizationHelper._httpContextAccessor = new HttpContextAccessor { HttpContext = _httpContext };
 
 			_controller = new DepartmentController(departments.Object, Mock.Of<IUsersService>(), Mock.Of<IActionLogsService>(), Mock.Of<IEmailService>(),
-				Mock.Of<IDepartmentGroupsService>(), Mock.Of<IUserProfileService>(), Mock.Of<IDeleteService>(), Mock.Of<IInvitesService>(), authorization.Object,
+				Mock.Of<IDepartmentGroupsService>(), Mock.Of<IUserProfileService>(), Mock.Of<IDeleteService>(), Mock.Of<IInvitesService>(), _authorization.Object,
 				Mock.Of<IAddressService>(), Mock.Of<ISubscriptionsService>(), Mock.Of<ILimitsService>(), Mock.Of<ICallsService>(), settings.Object, units.Object,
 				Mock.Of<ICertificationService>(), Mock.Of<INumbersService>(), Mock.Of<IScheduledTasksService>(), Mock.Of<IPersonnelRolesService>(),
 				Mock.Of<IEventAggregator>(), Mock.Of<ICustomStateService>(), Mock.Of<ICqrsProvider>(), Mock.Of<IPrinterProvider>(), Mock.Of<IQueueService>(),
@@ -238,6 +239,47 @@ namespace Resgrid.Tests.Web.User
 
 			_unitDispatchSaved.GetMode().Should().Be(EmailCallUnitDispatchModes.AllUnits);
 			_unitDispatchSaved.UnitIds.Should().BeEmpty("a unit list is kept only for Selected units");
+		}
+
+		[Test]
+		public async Task Renumbering_the_year_renumbers_the_current_numbering_year_and_reports_it_on_the_settings_page()
+		{
+			_controller.TempData = new Microsoft.AspNetCore.Mvc.ViewFeatures.TempDataDictionary(_httpContext, Mock.Of<Microsoft.AspNetCore.Mvc.ViewFeatures.ITempDataProvider>());
+			_numbering.Setup(n => n.RenumberCallsForYearAsync(DepartmentId, It.IsAny<System.DateTime>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync(new CallNumberRenumberResult { Renumbered = true, From = new System.DateTime(2026, 11, 1), Calls = 143, Changed = 143 });
+			var before = System.DateTime.UtcNow;
+
+			var result = await _controller.RenumberCallNumbers(CancellationToken.None);
+
+			var redirect = result.Should().BeOfType<RedirectToActionResult>().Subject;
+			redirect.ActionName.Should().Be("CallSettings");
+			_numbering.Verify(n => n.RenumberCallsForYearAsync(DepartmentId, It.Is<System.DateTime>(d => d >= before), It.IsAny<CancellationToken>()), Times.Once,
+				"the year renumbered is the one a call logged now falls in");
+			_controller.TempData["CallNumberRenumberMessage"].Should().Be("CallNumberRenumbered");
+			_controller.TempData.ContainsKey("CallNumberRenumberError").Should().BeFalse();
+		}
+
+		[Test]
+		public async Task A_pattern_with_no_year_reports_that_nothing_was_renumbered()
+		{
+			_controller.TempData = new Microsoft.AspNetCore.Mvc.ViewFeatures.TempDataDictionary(_httpContext, Mock.Of<Microsoft.AspNetCore.Mvc.ViewFeatures.ITempDataProvider>());
+			_numbering.Setup(n => n.RenumberCallsForYearAsync(DepartmentId, It.IsAny<System.DateTime>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync(new CallNumberRenumberResult());
+
+			await _controller.RenumberCallNumbers(CancellationToken.None);
+
+			_controller.TempData["CallNumberRenumberError"].Should().Be("CallNumberRenumberNoYear");
+		}
+
+		[Test]
+		public async Task Only_a_department_admin_can_renumber_the_year()
+		{
+			_authorization.Setup(a => a.CanUserModifyDepartmentAsync(UserId, DepartmentId)).ReturnsAsync(false);
+
+			var result = await _controller.RenumberCallNumbers(CancellationToken.None);
+
+			result.Should().BeOfType<RedirectResult>().Which.Url.Should().Be("/Public/Unauthorized");
+			_numbering.Verify(n => n.RenumberCallsForYearAsync(It.IsAny<int>(), It.IsAny<System.DateTime>(), It.IsAny<CancellationToken>()), Times.Never);
 		}
 	}
 }

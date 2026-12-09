@@ -369,4 +369,67 @@
     <value>Без категорії</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="RsvpPageTitle" xml:space="preserve">
+    <value>Відповідь на подію</value>
+  </data>
+  <data name="RsvpConfirmPrompt" xml:space="preserve">
+    <value>Підтвердьте свою відповідь:</value>
+  </data>
+  <data name="RsvpYes" xml:space="preserve">
+    <value>Так, я буду</value>
+  </data>
+  <data name="RsvpMaybe" xml:space="preserve">
+    <value>Можливо</value>
+  </data>
+  <data name="RsvpNo" xml:space="preserve">
+    <value>Ні, я не зможу</value>
+  </data>
+  <data name="RsvpAnswerYes" xml:space="preserve">
+    <value>Так</value>
+  </data>
+  <data name="RsvpAnswerNo" xml:space="preserve">
+    <value>Ні</value>
+  </data>
+  <data name="RsvpAnswerMaybe" xml:space="preserve">
+    <value>Можливо</value>
+  </data>
+  <data name="RsvpCurrentAnswer" xml:space="preserve">
+    <value>Ваша поточна відповідь: {0}</value>
+  </data>
+  <data name="RsvpRecordedYes" xml:space="preserve">
+    <value>Ви берете участь.</value>
+  </data>
+  <data name="RsvpRecordedMaybe" xml:space="preserve">
+    <value>Ви відповіли «Можливо».</value>
+  </data>
+  <data name="RsvpRecordedNo" xml:space="preserve">
+    <value>Ви відповіли, що не братимете участі.</value>
+  </data>
+  <data name="RsvpEmailSent" xml:space="preserve">
+    <value>Лист із підтвердженням уже надіслано.</value>
+  </data>
+  <data name="RsvpEmailSentWithEvent" xml:space="preserve">
+    <value>Лист із підтвердженням і подією у вкладенні вже надіслано.</value>
+  </data>
+  <data name="RsvpChangeHint" xml:space="preserve">
+    <value>Ви можете змінити відповідь нижче до завершення події.</value>
+  </data>
+  <data name="RsvpAllDay" xml:space="preserve">
+    <value>Увесь день</value>
+  </data>
+  <data name="RsvpTooManyRequests" xml:space="preserve">
+    <value>Забагато запитів. Зачекайте хвилину й спробуйте ще раз.</value>
+  </data>
+  <data name="RsvpUnavailable_invalid" xml:space="preserve">
+    <value>Це посилання для відповіді недійсне. Відкрийте подію в Resgrid, щоб відповісти.</value>
+  </data>
+  <data name="RsvpUnavailable_ended" xml:space="preserve">
+    <value>Ця подія завершилася й більше не приймає відповідей.</value>
+  </data>
+  <data name="RsvpUnavailable_not_rsvp" xml:space="preserve">
+    <value>Ця подія більше не приймає відповідей.</value>
+  </data>
+  <data name="RsvpUnavailable_not_member" xml:space="preserve">
+    <value>Це посилання для відповіді більше не можна використати. Відкрийте подію в Resgrid, щоб відповісти.</value>
+  </data>
 </root>

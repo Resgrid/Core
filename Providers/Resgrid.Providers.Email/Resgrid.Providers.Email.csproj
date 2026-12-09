@@ -5,6 +5,8 @@
   </PropertyGroup>
   <ItemGroup>
     <None Remove="Template\Call.html" />
+    <None Remove="Template\CalendarRsvp.html" />
+    <None Remove="Template\CalendarRsvpConfirmation.html" />
     <None Remove="Template\CommunicationTest.html" />
     <None Remove="Template\Cancelled.html" />
     <None Remove="Template\ChargeFailed.html" />
@@ -20,6 +22,8 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Template\Call.html" />
+    <EmbeddedResource Include="Template\CalendarRsvp.html" />
+    <EmbeddedResource Include="Template\CalendarRsvpConfirmation.html" />
     <EmbeddedResource Include="Template\CommunicationTest.html" />
     <EmbeddedResource Include="Template\Cancelled.html" />
     <EmbeddedResource Include="Template\ChargeFailed.html" />

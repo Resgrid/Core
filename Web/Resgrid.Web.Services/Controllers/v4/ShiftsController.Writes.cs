@@ -227,17 +227,17 @@ namespace Resgrid.Web.Services.Controllers.v4
 				});
 			}
 
-			if (personnelChanged && !await _shiftsService.UpdateShiftPersonnel(shift, personnel, scope, cancellationToken))
-				return WriteResult("not_allowed", shift.ShiftId);
+			var personnelRefused = personnelChanged && !await _shiftsService.UpdateShiftPersonnel(shift, personnel, scope, cancellationToken);
 
 			// SF-19: members hear about a change only when something changed.
-			if (detailsChanged || timesChanged || personnelChanged)
+			if (detailsChanged || timesChanged || (personnelChanged && !personnelRefused))
 			{
 				var number = await _departmentSettingsService.GetTextToCallNumberForDepartmentAsync(DepartmentId);
 				_eventAggregator.SendMessage<ShiftUpdatedEvent>(new ShiftUpdatedEvent { DepartmentId = DepartmentId, DepartmentNumber = number, Item = shift });
 			}
 
-			var result = WriteResult(null, shift.ShiftId, ResponseHelper.Updated);
+			var result = personnelRefused ? WriteResult("not_allowed", shift.ShiftId) : WriteResult(null, shift.ShiftId, ResponseHelper.Updated);
+			result.Value.DetailsChanged = detailsChanged;
 			result.Value.TimesChanged = timesChanged;
 			return result;
 		}

@@ -243,20 +243,22 @@ namespace Resgrid.Services
 			// Match leave, trades and punches on the UTC timeline. Local dates still determine the pay period and work date.
 			var slots = new List<(string Ref, DateTime WorkDate, DateTime StartUtc, DateTime EndUtc)>();
 			var tradeSlots = new List<(string Ref, DateTime Start, DateTime End)>();
-			foreach (var shift in roster.Where(e => e.End > e.Start).OrderBy(e => e.Start))
+			foreach (var shift in roster.OrderBy(e => e.StartUtc ?? book.ToUtc(e.Start)))
 			{
+				var (startUtc, endUtc) = RosterInstants(book, shift);
+				if (endUtc <= startUtc) continue;
 				var staffing = shift.Staffing;
 				var occurrence = staffing?.ShiftDayId?.ToString(CultureInfo.InvariantCulture) ?? staffing?.WorkshiftDayId ?? "x";
 				var source = staffing?.ShiftId?.ToString(CultureInfo.InvariantCulture) ?? staffing?.WorkshiftId ?? "x";
 				var reference = $"roster:{source}:{occurrence}:{shift.Start.ToString("yyyyMMddHHmm", CultureInfo.InvariantCulture)}";
+				if (shift.StartUtc.HasValue && (book.ToUtc(shift.Start) != startUtc || startUtc.Ticks % TimeSpan.TicksPerMinute != 0))
+					reference += $":utc{startUtc.Ticks.ToString(CultureInfo.InvariantCulture)}";
 				if (mode == TimeClockModes.PunchesOnly)
 				{
-					if (shift.IsTrade) tradeSlots.Add((reference, book.ToUtc(shift.Start), book.ToUtc(shift.End)));
+					if (shift.IsTrade) tradeSlots.Add((reference, startUtc, endUtc));
 					continue;
 				}
 				var workDate = (staffing?.Start ?? shift.Start).Date;
-				var startUtc = book.ToUtc(shift.Start);
-				var endUtc = book.ToUtc(shift.End);
 				slots.Add((reference, workDate, startUtc, endUtc));
 				var hours = Round((decimal)(endUtc - startUtc).TotalHours);
 				var off = Round((decimal)Math.Min((double)hours, offs.Sum(o => Overlap(startUtc, endUtc, o.Request.StartsOnUtc, o.Request.EndsOnUtc))));
@@ -275,15 +277,15 @@ namespace Resgrid.Services
 			// own approved leave). Not a slot for punches or leave pay: the member was not there, so there is nothing to measure.
 			if (TradedTimeModes.CreditsScheduledMember(rules))
 			{
-				foreach (var shift in (tradedAway ?? new List<OnShiftHoursEntry>()).Where(e => e.End > e.Start).OrderBy(e => e.Start))
+				foreach (var shift in (tradedAway ?? new List<OnShiftHoursEntry>()).OrderBy(e => e.StartUtc ?? book.ToUtc(e.Start)))
 				{
+					var (startUtc, endUtc) = RosterInstants(book, shift);
+					if (endUtc <= startUtc) continue;
 					var staffing = shift.Staffing;
 					var occurrence = staffing?.ShiftDayId?.ToString(CultureInfo.InvariantCulture) ?? staffing?.WorkshiftDayId ?? "x";
 					var source = staffing?.ShiftId?.ToString(CultureInfo.InvariantCulture) ?? staffing?.WorkshiftId ?? "x";
 					var trade = shift.ShiftSignupTradeId?.ToString(CultureInfo.InvariantCulture) ?? "x";
 					var reference = $"trade:{trade}:{source}:{occurrence}:{shift.Start.ToString("yyyyMMddHHmm", CultureInfo.InvariantCulture)}";
-					var startUtc = book.ToUtc(shift.Start);
-					var endUtc = book.ToUtc(shift.End);
 					var hours = Round((decimal)(endUtc - startUtc).TotalHours);
 					var off = Round((decimal)Math.Min((double)hours, offs.Sum(o => Overlap(startUtc, endUtc, o.Request.StartsOnUtc, o.Request.EndsOnUtc))));
 					var credited = hours - off;

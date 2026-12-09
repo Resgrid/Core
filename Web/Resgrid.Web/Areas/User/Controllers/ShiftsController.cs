@@ -323,6 +323,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				                     (shift.RequireApproval == true) != model.RequireApproval;
 				var timesChanged = startMinute != oldStartMinute || duration != oldDuration;
 				var personnelChanged = false;
+				var personnelRefused = false;
 
 				shift.Name = model.Shift.Name;
 				shift.Code = model.Shift.Code;
@@ -377,24 +378,34 @@ namespace Resgrid.Web.Areas.User.Controllers
 					}
 
 					personnelChanged = !SamePersonnel(standingToday, personnel);
-					if (!await _shiftsService.UpdateShiftPersonnel(shift, personnel, scope, cancellationToken))
-						return Forbid();
+					personnelRefused = !await _shiftsService.UpdateShiftPersonnel(shift, personnel, scope, cancellationToken);
 				}
 
-				await SaveDispatchSectionAsync(shift, model.Dispatch, form, cancellationToken);
-				if (assigned && !loaded)
+				if (!personnelRefused)
 				{
-					var previous = TempData[MessageKey] as string;
-					var warning = _localizer["PersonnelNotSaved"].Value;
-					SetMessage(String.IsNullOrWhiteSpace(previous) ? warning : previous + " " + warning,
-						TempData[MessageTypeKey] as string == "danger" ? "danger" : "warning");
+					await SaveDispatchSectionAsync(shift, model.Dispatch, form, cancellationToken);
+					if (assigned && !loaded)
+					{
+						var previous = TempData[MessageKey] as string;
+						var warning = _localizer["PersonnelNotSaved"].Value;
+						SetMessage(String.IsNullOrWhiteSpace(previous) ? warning : previous + " " + warning,
+							TempData[MessageTypeKey] as string == "danger" ? "danger" : "warning");
+					}
+					await SaveStaffingAutomationChoiceAsync(shift.ShiftId, model.ShowStaffingAutomation, model.StaffingAutomationCovered, cancellationToken);
 				}
-				await SaveStaffingAutomationChoiceAsync(shift.ShiftId, model.ShowStaffingAutomation, model.StaffingAutomationCovered, cancellationToken);
 
-				if (detailsChanged || timesChanged || personnelChanged)
+				if (detailsChanged || timesChanged || (personnelChanged && !personnelRefused))
 				{
 					var number = await _departmentSettingsService.GetTextToCallNumberForDepartmentAsync(DepartmentId);
 					_eventAggregator.SendMessage<ShiftUpdatedEvent>(new ShiftUpdatedEvent() { DepartmentId = DepartmentId, DepartmentNumber = number, Item = shift });
+				}
+
+				if (personnelRefused)
+				{
+					if (!detailsChanged && !timesChanged)
+						return Forbid();
+
+					SetMessage(_localizer["ShiftPersonnelRefusedAfterSave"].Value, "warning");
 				}
 
 				return RedirectToAction("Index");

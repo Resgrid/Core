@@ -1084,4 +1084,5 @@
   <data name="TabMyLists" xml:space="preserve">
     <value>My lists</value>
   </data>
+  <data name="Error.RetryAdmission" xml:space="preserve"><value>The shift roster is busy. Try again shortly.</value></data>
 </root>

@@ -45,7 +45,8 @@ namespace Resgrid.Model.Vacancies
 		/// <summary>The roster could not be read (SF-13): nothing was offered.</summary>
 		RosterUnavailable = 17,
 		/// <summary>The seat started (or starts too soon to offer).</summary>
-		AlreadyStarted = 18
+		AlreadyStarted = 18,
+		RetryAdmission = 19
 	}
 
 	/// <summary>The result of a vacancy action: the value, or why it was refused (with the labor rule gate when a rule stopped it).</summary>

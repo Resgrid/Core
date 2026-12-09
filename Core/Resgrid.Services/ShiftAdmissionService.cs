@@ -45,7 +45,8 @@ namespace Resgrid.Services
 		// Scoped with the unit of work. A vacancy claim can contain an admission. Publish only
 		// after the outer claim commits, so a refused fill never sends an assignment notice.
 		private List<Func<Task>> _afterCommit;
-		private (int Department, int? Day, int? Group, string Member)? _vacancy;
+		private (StaffingVacancy Vacancy, string Member)? _vacancy;
+		private (DateTime? Start, DateTime? End) _assignmentWindow;
 
 		public Task AfterCommitAsync(Func<Task> publish)
 		{
@@ -57,11 +58,13 @@ namespace Resgrid.Services
 		public Task<bool> TryFillAsync(StaffingVacancy vacancy, string member, Func<Task<bool>> fill, CancellationToken cancellationToken) =>
 			CommitTogetherAsync(async () =>
 			{
-				_vacancy = (vacancy.DepartmentId, vacancy.ShiftDayId, vacancy.DepartmentGroupId, member);
+				_vacancy = (vacancy, member);
+				_assignmentWindow = (vacancy.StartsOnUtc, vacancy.EndsOnUtc);
 				if (vacancy.ShiftDayId.HasValue)
 				{
 					await _days.LockForAdmissionAsync(vacancy.ShiftDayId.Value, cancellationToken);
-					await _days.LockMemberForAdmissionAsync(vacancy.DepartmentId, member, wait: true, cancellationToken);
+					if (!await _days.LockMemberForAdmissionAsync(vacancy.DepartmentId, member, wait: true, cancellationToken))
+						return false;
 				}
 				return await fill();
 			}, cancellationToken);
@@ -77,10 +80,17 @@ namespace Resgrid.Services
 					result = Result.Fail(ShiftActionErrors.NotFound);
 				else if (!await CanAssignAsync(day, fromGroup, member, actor))
 					result = Result.Fail(ShiftActionErrors.NotAllowed);
-				else if (!day.Roster.Any(x => Same(x.UserId, member) && x.DepartmentGroupId == fromGroup))
-					result = Result.Fail(ShiftActionErrors.NotOnShift);
 				else
-					result = await move();
+				{
+					var source = day.Roster.FirstOrDefault(x => Same(x.UserId, member) && x.DepartmentGroupId == fromGroup);
+					if (source == null)
+						result = Result.Fail(ShiftActionErrors.NotOnShift);
+					else
+					{
+						_assignmentWindow = (source.AssignedStartsOnUtc, source.AssignedEndsOnUtc);
+						result = await move();
+					}
+				}
 				return result.Success;
 			}, cancellationToken);
 			return result;
@@ -108,7 +118,7 @@ namespace Resgrid.Services
 				_work.DiscardChanges();
 				throw;
 			}
-			finally { _afterCommit = null; _vacancy = null; }
+			finally { _afterCommit = null; _vacancy = null; _assignmentWindow = default; }
 
 			foreach (var notify in notifications)
 			{
@@ -202,7 +212,14 @@ namespace Resgrid.Services
 					foreach (var stale in queued) await _signups.DeleteAsync(stale, token);
 					continue;
 				}
-				if (assigning && here.Any(x => x.IsOnDuty())) return Result.Fail(ShiftActionErrors.AlreadyOnRoster);
+				if (assigning && here.Any(x => x.IsOnDuty()))
+				{
+					if (_vacancy.HasValue && !here.Any(x => x.IsOnDuty() &&
+						(x.AssignedStartsOnUtc ?? day.StartsOnUtc) <= _assignmentWindow.Start &&
+						(x.AssignedEndsOnUtc ?? day.EndsOnUtc) >= _assignmentWindow.End))
+						return Result.Fail(ShiftActionErrors.NotEligible);
+					return Result.Fail(ShiftActionErrors.AlreadyOnRoster);
+				}
 				if (!assigning && placements.Count > 0 && (here.Count > 0 || !await _settings.GetAllowSignupsForMultipleShiftGroupsAsync(departmentId)))
 				{
 					if (promoting) continue;
@@ -233,7 +250,7 @@ namespace Resgrid.Services
 				{
 					// Promotion can hold locks for multiple candidates. Never wait on a second candidate's lock.
 					var locked = await _days.LockMemberForAdmissionAsync(departmentId, member, wait: !promoting, token);
-					if (promoting && !locked)
+					if (!locked)
 						return Result.Fail(ShiftActionErrors.RetryAdmission);
 					gate = await CheckLaborAsync(day, member, assigning, assigning ? actor : member, promoting ? null : reason, token);
 					if (promoting && gate.Items.Any(i => i.Result?.CheckFailed == true))
@@ -256,8 +273,8 @@ namespace Resgrid.Services
 			// Callback authority is restricted to the claimed seat. A deleted group may fall back
 			// to an ungrouped assignment only when the shift itself no longer has groups.
 			if (_vacancy is { } seat)
-				return seat.Department == day.Shift.DepartmentId && seat.Day == day.Day.ShiftDayId && Same(seat.Member, member)
-					&& (seat.Group == groupId || (!groupId.HasValue && day.Shift.Groups?.Any() != true));
+				return seat.Vacancy.DepartmentId == day.Shift.DepartmentId && seat.Vacancy.ShiftDayId == day.Day.ShiftDayId && Same(seat.Member, member)
+					&& (seat.Vacancy.DepartmentGroupId == groupId || (!groupId.HasValue && day.Shift.Groups?.Any() != true));
 
 			var scope = await _authorization.Value.GetShiftManagementScopeAsync(actor, day.Shift.DepartmentId);
 			return scope?.CanManageShiftGroup(day.Shift, groupId) == true;
@@ -283,6 +300,11 @@ namespace Resgrid.Services
 			signup.AssignedByUserId = signup.ReviewedByUserId = assigning ? actor : null;
 			signup.ReviewedOn = assigning ? now : null;
 			signup.ReviewNote = null;
+			if (assigning)
+			{
+				signup.AssignedStartsOnUtc = _assignmentWindow.Start;
+				signup.AssignedEndsOnUtc = _assignmentWindow.End;
+			}
 			var saved = await _signups.SaveOrUpdateAsync(signup, token, true) ?? throw new InvalidOperationException("Shift signup was not saved.");
 			foreach (var stale in queued.Where(x => x.ShiftSignupId != saved.ShiftSignupId))
 				await _signups.DeleteAsync(stale, token);
@@ -295,7 +317,7 @@ namespace Resgrid.Services
 			{
 				DepartmentId = day.Shift.DepartmentId, UserId = member, ShiftDayId = day.Day.ShiftDayId,
 				Point = assigning ? LaborRulePoints.Assign : LaborRulePoints.SignUp,
-				StartsOnUtc = day.StartsOnUtc, EndsOnUtc = day.EndsOnUtc,
+				StartsOnUtc = _assignmentWindow.Start ?? day.StartsOnUtc, EndsOnUtc = _assignmentWindow.End ?? day.EndsOnUtc,
 				SubjectKind = LaborRulesService.SubjectShiftDay, SubjectId = day.Day.ShiftDayId.ToString(CultureInfo.InvariantCulture)
 			};
 			return _labor.Value.GateAsync(new[] { input }, actor, reason, token);

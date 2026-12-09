@@ -144,8 +144,26 @@ namespace Resgrid.Services
 				IpAddress = LmsCourseService.Truncate(ipAddress, 64),
 				UserAgent = LmsCourseService.Truncate(userAgent, 512)
 			};
-			if (await _attempts.TryStartAsync(attempt, player.Attempts.Count, cancellationToken))
+			var started = await _attempts.TryStartAsync(attempt, player.Attempts.Count, cancellationToken);
+			if (started.Started)
+			{
+				if (started.StartedCourse && _xapi != null && player.Outline?.Course is { IsSystem: false } course)
+				{
+					try
+					{
+						await _xapi.EnqueueAsync(new LmsXapiEvent
+						{
+							DepartmentId = departmentId, UserId = attempt.UserId, VerbId = LmsXapiVerbs.Attempted,
+							LmsCourseId = course.LmsCourseId, OccurredOn = attempt.StartedOn
+						}, cancellationToken);
+					}
+					catch (Exception ex) when (ex is not OperationCanceledException)
+					{
+						Logging.LogException(ex, "A course-start xAPI statement could not be queued.");
+					}
+				}
 				return View(attempt, lesson, now);
+			}
 
 			var refreshed = await _learner.GetPlayerAsync(departmentId, userId, lmsEnrollmentId, lmsLessonId);
 			if (refreshed.Error != LmsErrors.None)

@@ -414,6 +414,62 @@ namespace Resgrid.Tests.Shifts
 		}
 
 		[Test]
+		public async Task The_worker_retries_a_persisted_waitlist_when_the_member_lock_is_released()
+		{
+			var waiting = Waitlisted("c2", CrisisTeam, DateTime.UtcNow.AddHours(-1));
+			_shiftDaysRepository.Setup(x => x.GetDaysWithWaitlistsAsync(It.IsAny<DateTime>(), 0, It.IsAny<int>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync(new List<int> { ShiftDayId });
+			_shiftDaysRepository.SetupSequence(x => x.LockMemberForAdmissionAsync(DepartmentId, "c2", false, It.IsAny<CancellationToken>()))
+				.ReturnsAsync(false).ReturnsAsync(true);
+
+			(await _service.RetryWaitlistPromotionsAsync(DateTime.UtcNow)).Should().Be(0);
+			waiting.Kind.Should().Be((int)ShiftSignupKinds.Waitlist);
+
+			(await _service.RetryWaitlistPromotionsAsync(DateTime.UtcNow)).Should().Be(1);
+			waiting.Kind.Should().Be((int)ShiftSignupKinds.Signup);
+			_shiftDaysRepository.Verify(x => x.LockForAdmissionAsync(ShiftDayId, It.IsAny<CancellationToken>()), Times.Exactly(2));
+		}
+
+		[Test]
+		public async Task Signup_with_a_busy_member_lock_returns_a_retryable_refusal()
+		{
+			_shiftDaysRepository.Setup(x => x.LockMemberForAdmissionAsync(DepartmentId, "c2", true, It.IsAny<CancellationToken>()))
+				.ReturnsAsync(false);
+
+			var result = await _service.SignupUserForShiftDayAsync(ShiftDayId, CrisisTeam, "c2");
+
+			result.Error.Should().Be(ShiftActionErrors.RetryAdmission);
+			_signups.Should().BeEmpty();
+		}
+
+		[Test]
+		public async Task A_vacancy_fill_occupies_only_the_accepted_interval_on_the_roster()
+		{
+			var start = _day.Day.AddHours(15);
+			var end = _day.Day.AddHours(19);
+			var vacancy = new StaffingVacancy
+			{
+				DepartmentId = DepartmentId, ShiftDayId = ShiftDayId, DepartmentGroupId = CrisisTeam, StartsOnUtc = start, EndsOnUtc = end
+			};
+			var roster = BuildRoster();
+			var admission = AdmissionFixture.Create(_shiftDaysRepository.Object, _shiftSignupRepository.Object, _departmentsService.Object,
+				_departmentSettingsService.Object, _personnelRolesService.Object, new Lazy<IRosterService>(() => roster), _labor, _work.Object);
+
+			var filled = await admission.TryFillAsync(vacancy, "c2", async () =>
+				(await admission.AdmitAsync(ShiftDayId, CrisisTeam, "c2", ShiftAdmissionKind.Assign, "supervisor", null, default)).Result.Success, default);
+
+			filled.Should().BeTrue();
+			var row = _signups.Single();
+			row.AssignedStartsOnUtc.Should().Be(start);
+			row.AssignedEndsOnUtc.Should().Be(end);
+			var window = await roster.ResolveAsync(DepartmentId, start.AddHours(-1), end.AddHours(1));
+			var segment = window.Segments.Should().ContainSingle().Subject;
+			segment.StartsOnUtc.Should().Be(start);
+			segment.EndsOnUtc.Should().Be(end);
+			(await roster.ResolveAsync(DepartmentId, start.AddHours(-1), start)).Segments.Should().BeEmpty();
+		}
+
+		[Test]
 		public async Task Direct_signup_reusing_a_waitlist_row_resets_its_timestamp()
 		{
 			var oldTime = DateTime.UtcNow.AddDays(-1);

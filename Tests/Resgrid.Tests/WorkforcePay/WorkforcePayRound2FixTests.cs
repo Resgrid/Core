@@ -418,6 +418,36 @@ namespace Resgrid.Tests.WorkforcePay
 		}
 
 		[Test]
+		public async Task A_rostered_vacancy_through_the_repeated_hour_is_paid_as_one_callback()
+		{
+			Seed(TimeClockModes.RosterOnly);
+			_departments.Setup(d => d.GetDepartmentByIdAsync(Dept, It.IsAny<bool>()))
+				.ReturnsAsync(new Department { DepartmentId = Dept, ManagingUserId = Admin, TimeZone = "Pacific Standard Time" });
+			var local = new DateTime(2026, 11, 1, 1, 15, 0);
+			var starts = new DateTime(2026, 11, 1, 8, 15, 0, DateTimeKind.Utc);
+			var ends = starts.AddHours(1);
+			_roster.Add(new OnShiftHoursEntry
+			{
+				UserId = Member, Staffing = new ShiftDayStaffing { ShiftId = 1, ShiftDayId = 15, Start = local.Date },
+				Start = local, End = local, StartUtc = starts, EndUtc = ends, Hours = 1,
+				RosterSource = ShiftRosterSources.SupervisorAssigned
+			});
+			var sources = new Mock<IWorkforcePaySources>();
+			sources.Setup(x => x.GetFilledVacanciesAsync(Dept, It.IsAny<DateTime>(), It.IsAny<DateTime>()))
+				.ReturnsAsync(new List<StaffingVacancy>
+				{
+					new() { StaffingVacancyId = 21, ShiftDayId = 15, FilledByUserId = Member, StartsOnUtc = starts, EndsOnUtc = ends }
+				});
+
+			await Service(sources.Object).GetMyTimecardAsync(As(Member), local.Date);
+
+			var line = EntriesOf(CardOf(Member)).Should().ContainSingle(e => e.Source == (int)TimeEntrySources.Callback).Subject;
+			line.Hours.Should().Be(1m);
+			line.StartsOnUtc.Should().Be(starts);
+			line.EndsOnUtc.Should().Be(ends);
+		}
+
+		[Test]
 		public async Task Repeated_hour_gaps_keep_distinct_entries_and_preserve_the_legacy_row_flags()
 		{
 			Seed(TimeClockModes.RosterWithPunchExtensions);

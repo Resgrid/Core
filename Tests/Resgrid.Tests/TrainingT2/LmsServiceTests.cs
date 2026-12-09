@@ -212,6 +212,34 @@ namespace Resgrid.Tests.TrainingT2
 			_world.Records.Rows.Should().ContainSingle();
 		}
 
+		[TestCase(false)]
+		[TestCase(true)]
+		public async Task Recovery_restores_only_the_current_completion_after_a_void(bool retake)
+		{
+			var (course, _, _) = await _world.PublishedCourseAsync("Retake", LmsWorld.Reading("Reading"));
+			var enrollment = await EnrollAsync(LmsWorld.Member, course.LmsCourseId);
+			var stored = _world.Enrollments.Rows.Single();
+			var firstCompletedOn = DateTime.UtcNow.AddDays(-3);
+			var (first, _) = await _world.Records.InsertIfAbsentAsync(new LearningRecord
+			{
+				DepartmentId = D, UserId = LmsWorld.Member, SourceKind = (int)LearningRecordSourceKinds.LmsCourseCompletion,
+				SourceRefId = Resgrid.Services.LmsLearnerService.SourceRefFor(enrollment), CompletedOn = firstCompletedOn
+			});
+			await _world.Records.VoidAsync(D, first.LearningRecordId, "Incorrect credit", LmsWorld.Admin, firstCompletedOn.AddDays(1));
+			stored.Status = (int)LmsEnrollmentStatuses.Completed;
+			stored.IsOpen = false;
+			stored.CompletedOn = retake ? firstCompletedOn.AddDays(2) : firstCompletedOn;
+
+			await _world.Learner.RepairCompletionsAsync();
+			await _world.Learner.RepairCompletionsAsync();
+
+			_world.Records.Rows.Count.Should().Be(retake ? 2 : 1);
+			if (retake)
+				_world.Records.Live.Should().ContainSingle().Subject.CompletedOn.Should().Be(stored.CompletedOn);
+			else
+				_world.Records.Live.Should().BeEmpty();
+		}
+
 		[Test]
 		public async Task An_open_assessment_cannot_continue_after_withdrawal()
 		{
@@ -349,6 +377,31 @@ namespace Resgrid.Tests.TrainingT2
 
 		#region Assessments and grading
 
+		[TestCase(false)]
+		[TestCase(true)]
+		public async Task A_recovered_pass_uses_its_evidence_date_for_the_course_and_transcript(bool manuallyGraded)
+		{
+			var bank = await _world.BankAsync(LmsWorld.Single("Correct line?", "b", "a", "b"));
+			var (course, version, lessons) = await _world.PublishedCourseAsync("Hose", LmsWorld.Quiz(bank.LmsQuestionBankId, 100));
+			var enrollment = await EnrollAsync(LmsWorld.Member, course.LmsCourseId);
+			var submittedOn = DateTime.UtcNow.AddDays(-3);
+			var gradedOn = manuallyGraded ? submittedOn.AddDays(1) : (DateTime?)null;
+			await _world.Attempts.InsertAsync(new LmsAssessmentAttempt
+			{
+				DepartmentId = D, LmsCourseVersionId = version.LmsCourseVersionId, LmsLessonId = lessons[0].LmsLessonId,
+				LmsEnrollmentId = enrollment.LmsEnrollmentId, UserId = LmsWorld.Member, Passed = true,
+				Status = (int)(manuallyGraded ? LmsAttemptStatuses.Graded : LmsAttemptStatuses.Scored),
+				StartedOn = submittedOn.AddMinutes(-2), SubmittedOn = submittedOn, GradedOn = gradedOn
+			}, CancellationToken.None);
+
+			await _world.Learner.RepairCompletionsAsync();
+
+			var completedOn = gradedOn ?? submittedOn;
+			_world.Progress.Rows.Single().CompletedOn.Should().Be(completedOn);
+			_world.Enrollments.Rows.Single().CompletedOn.Should().Be(completedOn);
+			_world.Records.Live.Single().CompletedOn.Should().Be(completedOn);
+		}
+
 		[Test]
 		public async Task An_attempt_snapshots_its_questions_and_the_learner_never_receives_a_key()
 		{
@@ -373,6 +426,9 @@ namespace Resgrid.Tests.TrainingT2
 
 			(await _world.Assessment.StartAttemptAsync(D, LmsWorld.Member, enrollment.LmsEnrollmentId, quiz, false, null, null, null)).Attempt.LmsAssessmentAttemptId
 				.Should().Be(attempt.LmsAssessmentAttemptId, "an open attempt is resumed, not redrawn");
+			_world.Xapi.Verify(x => x.EnqueueAsync(It.Is<LmsXapiEvent>(e =>
+				e.VerbId == LmsXapiVerbs.Attempted && e.LmsCourseId == course.LmsCourseId && e.LmsLessonId == null),
+				It.IsAny<CancellationToken>()), Times.Once);
 
 			var result = await _world.Assessment.SubmitAttemptAsync(D, LmsWorld.Member, attempt.LmsAssessmentAttemptId, answers);
 			result.Attempt.Passed.Should().BeTrue();

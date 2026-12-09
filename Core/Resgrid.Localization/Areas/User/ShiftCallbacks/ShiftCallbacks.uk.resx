@@ -1409,4 +1409,5 @@
   <data name="TabMyLists" xml:space="preserve">
     <value>Мої списки</value>
   </data>
+  <data name="Error.RetryAdmission" xml:space="preserve"><value>Список персоналу зміни оновлюється. Повторіть спробу за мить.</value></data>
 </root>

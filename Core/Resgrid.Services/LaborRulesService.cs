@@ -800,7 +800,8 @@ namespace Resgrid.Services
 				var others = Work(window?.Segments)
 					.Where(s => Same(s.UserId, input.UserId))
 					.Where(s => !(input.ReplacesShiftDayId.HasValue && s.ShiftDayId == input.ReplacesShiftDayId))
-					.Where(s => !(input.ShiftDayId.HasValue && s.ShiftDayId == input.ShiftDayId))
+					.Where(s => !(input.ShiftDayId.HasValue && s.ShiftDayId == input.ShiftDayId &&
+						(!input.IncludesOtherWorkOnShiftDay || (s.StartsOnUtc == startUtc && s.EndsOnUtc == endUtc))))
 					.ToList();
 
 				var findings = checkOverlap ? LaborRuleOverlaps.Find(others, startUtc, endUtc) : new List<LaborRuleFinding>();

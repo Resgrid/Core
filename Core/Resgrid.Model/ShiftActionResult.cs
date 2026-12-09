@@ -46,7 +46,7 @@
 		/// <summary>The member is not on the day's waitlist (SM2).</summary>
 		NotOnWaitlist,
 
-		/// <summary>A waitlist promotion could not finish its labor check and should be attempted again.</summary>
+		/// <summary>A temporary lock or labor check prevented admission. The operation can be retried.</summary>
 		RetryAdmission
 	}
 

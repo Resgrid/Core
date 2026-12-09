@@ -289,7 +289,7 @@ namespace Resgrid.Services
 			}
 			else
 			{
-				candidates = (schedule.Roster ?? new List<ShiftDayRosterEntry>()).Where(r => r != null && r.IsOnDuty()).Select(r => new SeatCandidate
+				candidates = (schedule.Roster ?? new List<ShiftDayRosterEntry>()).Where(r => r != null && r.IsOnDuty() && (!atUtc.HasValue || r.Covers(atUtc.Value))).Select(r => new SeatCandidate
 				{
 					UserId = r.UserId,
 					GroupId = r.DepartmentGroupId,

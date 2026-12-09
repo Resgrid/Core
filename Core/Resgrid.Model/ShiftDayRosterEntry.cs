@@ -1,3 +1,5 @@
+using System;
+
 namespace Resgrid.Model
 {
 	public enum ShiftRosterSources
@@ -30,6 +32,14 @@ namespace Resgrid.Model
 
 		/// <summary>The signup backing this entry; null for standing-roster entries.</summary>
 		public int? ShiftSignupId { get; set; }
+
+		public DateTime? AssignedStartsOnUtc { get; set; }
+
+		public DateTime? AssignedEndsOnUtc { get; set; }
+
+		public bool Covers(DateTime utcNow) =>
+			(!AssignedStartsOnUtc.HasValue || AssignedStartsOnUtc.Value <= utcNow) &&
+			(!AssignedEndsOnUtc.HasValue || AssignedEndsOnUtc.Value > utcNow);
 
 		/// <summary>
 		/// Waiting for supervisor approval. Pending entries are shown on the day but are not on duty and do not fill needs.

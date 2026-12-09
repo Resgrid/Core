@@ -723,22 +723,24 @@ namespace Resgrid.Services
 					continue;
 				// One statement: the seat is still this campaign's, the campaign still runs and this bid still stands. A stop (which withdraws
 				// the bids and reopens the seat), a withdrawn bid or a fill another way meanwhile all leave the seat alone.
-				bool filled;
+				VacancyErrors claimError;
 				try
 				{
 					var claim = await ClaimAsync(vacancy, bid.UserId, campaign.StartedByUserId, null, () =>
 						_vacancyRows.TryFillForCampaignAsync(departmentId, vacancy.StaffingVacancyId, campaign.VacancyCampaignId, bid.VacancyOfferId,
 							bid.UserId, (int)VacancyFillMethods.Offer, nowUtc, bid.UserId, cancellationToken), cancellationToken);
-					filled = claim.Error == VacancyErrors.None;
+					claimError = claim.Error;
 				}
 				catch
 				{
 					await ReleaseBatchSeatAsync(campaign, bid);
 					throw;
 				}
-				if (!filled)
+				if (claimError != VacancyErrors.None)
 				{
 					await ReleaseBatchSeatAsync(campaign, bid);
+					if (claimError == VacancyErrors.RetryAdmission)
+						return 0;
 					// Only this bid went (the member took another seat of the batch): the next bidder in list order. Otherwise the stop or the
 					// sweep ends the campaign, and nobody is told they won.
 					var current = await _campaignRows.GetByIdForDepartmentAsync(departmentId, campaign.VacancyCampaignId);

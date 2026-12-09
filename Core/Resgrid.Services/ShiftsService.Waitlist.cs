@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Resgrid.Framework;
 using Resgrid.Model;
+using Resgrid.Model.Roster;
 using Resgrid.Model.Services;
 using Resgrid.Model.ShiftWorkspace;
 
@@ -91,12 +92,52 @@ namespace Resgrid.Services
 						result = await AdmitAsync(shiftDayId, group, null, ShiftAdmissionKind.Promote, actorUserId, null, CancellationToken.None);
 					}
 					if (result.Error == ShiftActionErrors.RetryAdmission)
-						Logging.LogError($"ShiftDayId:{shiftDayId} waitlist promotion could not check labor rules after retrying.");
+						Logging.LogInfo($"ShiftDayId:{shiftDayId} waitlist promotion deferred to the next worker pass.");
 				}
 				catch (Exception ex) when (!(ex is OperationCanceledException))
 				{
 					Logging.LogException(ex, $"ShiftDayId:{shiftDayId} waitlist promotion");
 				}
+			}
+		}
+
+		/// <summary>Revisits persisted waitlists so an interruption or exhausted retry cannot strand an eligible member.</summary>
+		public async Task<int> RetryWaitlistPromotionsAsync(DateTime utcNow, CancellationToken cancellationToken = default)
+		{
+			const int pageSize = 200;
+			var afterDayId = 0;
+			var promoted = 0;
+			// Dates are department-local. Include previous days for time-zone differences and overnight shifts.
+			var fromDate = DateTime.SpecifyKind(utcNow.Date.AddDays(-1 - ShiftTimes.MaxDurationMinutes / ShiftTimes.MinutesPerDay), DateTimeKind.Unspecified);
+			while (true)
+			{
+				var dayIds = await _shiftDaysRepository.GetDaysWithWaitlistsAsync(fromDate, afterDayId, pageSize, cancellationToken);
+				if (dayIds == null || dayIds.Count == 0)
+					return promoted;
+
+				foreach (var dayId in dayIds)
+				{
+					cancellationToken.ThrowIfCancellationRequested();
+					afterDayId = dayId;
+					try
+					{
+						var schedule = await Roster.GetScheduleForDayAsync(dayId, cancellationToken: cancellationToken);
+						if (schedule?.Day == null || IsOver(schedule))
+							continue;
+						foreach (var group in WaitlistRows(schedule).Select(row => row.DepartmentGroupId).Distinct())
+						{
+							var result = await AdmitAsync(dayId, group, null, ShiftAdmissionKind.Promote, null, null, cancellationToken);
+							if (result.Success)
+								promoted++;
+						}
+					}
+					catch (Exception ex) when (ex is not OperationCanceledException)
+					{
+						Logging.LogException(ex, $"ShiftDayId:{dayId} waitlist worker promotion");
+					}
+				}
+				if (dayIds.Count < pageSize)
+					return promoted;
 			}
 		}
 

@@ -316,6 +316,25 @@ namespace Resgrid.Tests.Web.User
 		}
 
 		[Test]
+		public async Task EditShiftDetails_warns_about_refused_personnel_and_announces_the_saved_details()
+		{
+			var shift = SetupShift(5, DepartmentId, 10);
+			shift.AssignmentType = (int)ShiftAssignmentTypes.Assigned;
+			_events.Setup(x => x.SendMessage(It.IsAny<ShiftUpdatedEvent>()));
+			_shifts.Setup(x => x.UpdateShiftAsync(shift, It.IsAny<CancellationToken>())).ReturnsAsync(shift);
+			_shifts.Setup(x => x.UpdateShiftPersonnel(shift, It.IsAny<List<ShiftPerson>>(), It.IsAny<ShiftManagementScope>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync(false);
+			var model = new EditShiftView { Shift = new Shift { ShiftId = 5, Name = "Renamed", StartTime = "19:00", EndTime = "07:00" } };
+			var form = Form(new Dictionary<string, StringValues> { { "PersonnelLoaded", "true" }, { "groupPersonnel_10", Colleague } });
+
+			(await _controller.EditShiftDetails(model, form, CancellationToken.None)).Should().BeOfType<RedirectToActionResult>();
+
+			Message.Should().Be("ShiftPersonnelRefusedAfterSave");
+			_controller.TempData["ShiftsMessageType"].Should().Be("warning");
+			_events.Verify(x => x.SendMessage(It.Is<ShiftUpdatedEvent>(e => e.Item.Name == "Renamed")), Times.Once);
+		}
+
+		[Test]
 		public async Task DeleteShift_requires_managing_the_shift()
 		{
 			_scope = new ShiftManagementScope { GroupIds = new HashSet<int> { 10 } };

@@ -524,5 +524,7 @@ namespace Resgrid.Model.Services
 
 		/// <summary>The day's waitlist in promotion order (sign-up time, then id), positions per group.</summary>
 		Task<List<Resgrid.Model.ShiftWorkspace.ShiftWaitlistEntry>> GetShiftDayWaitlistAsync(int shiftDayId);
+
+		Task<int> RetryWaitlistPromotionsAsync(DateTime utcNow, CancellationToken cancellationToken = default);
 	}
 }

@@ -26521,6 +26521,9 @@
         <member name="P:Resgrid.Web.Services.Models.v4.Shifts.ShiftWriteResult.TimesChanged">
             <summary>True when the shift's start or length changed</summary>
         </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.ShiftWriteResult.DetailsChanged">
+            <summary>True when shift details were saved, including when a later personnel write was refused.</summary>
+        </member>
         <member name="T:Resgrid.Web.Services.Models.v4.Shifts.ShiftGroupRoleInput">
             <summary>A role need on a shift group</summary>
         </member>

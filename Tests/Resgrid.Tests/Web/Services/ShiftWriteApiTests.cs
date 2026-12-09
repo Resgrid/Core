@@ -389,6 +389,24 @@ namespace Resgrid.Tests.Web.Services
 		}
 
 		[Test]
+		public async Task A_personnel_refusal_still_reports_and_announces_saved_details_and_times()
+		{
+			var input = Unchanged();
+			input.Name = "Renamed";
+			input.StartMinuteOfDay = 8 * 60;
+			input.Personnel = new List<ShiftPersonInput> { new ShiftPersonInput { UserId = Me, GroupId = StationA } };
+			_shifts.Setup(x => x.UpdateShiftPersonnel(It.IsAny<Shift>(), It.IsAny<List<ShiftPerson>>(), It.IsAny<ShiftManagementScope>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync(false);
+
+			var result = (await _controller.UpdateShift(input, CancellationToken.None)).Value;
+
+			result.ErrorCode.Should().Be("not_allowed");
+			result.DetailsChanged.Should().BeTrue();
+			result.TimesChanged.Should().BeTrue();
+			_sent.OfType<ShiftUpdatedEvent>().Should().ContainSingle().Subject.Item.Name.Should().Be("Renamed");
+		}
+
+		[Test]
 		public async Task A_group_scoped_supervisor_sets_their_own_groups_people_and_others_stay()
 		{
 			// A scoped supervisor manages a shift whose groups are all theirs; bob was placed in a group that is not on it.

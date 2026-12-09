@@ -212,18 +212,19 @@ namespace Resgrid.Tests.TrainingT2
 		public Task<List<LmsAssessmentAttempt>> GetFinishedForLessonAsync(int departmentId, int lmsLessonId) =>
 			Task.FromResult(Out(Rows.Where(a => a.DepartmentId == departmentId && a.LmsLessonId == lmsLessonId &&
 				(a.Status == (int)LmsAttemptStatuses.Scored || a.Status == (int)LmsAttemptStatuses.Graded))));
-		public async Task<bool> TryStartAsync(LmsAssessmentAttempt attempt, int expectedAttempts, CancellationToken cancellationToken = default)
+		public async Task<(bool Started, bool StartedCourse)> TryStartAsync(LmsAssessmentAttempt attempt, int expectedAttempts, CancellationToken cancellationToken = default)
 		{
 			var enrollment = await enrollments.GetByIdForDepartmentAsync(attempt.DepartmentId, attempt.LmsEnrollmentId, cancellationToken);
 			if (enrollment == null || enrollment.LmsCourseVersionId != attempt.LmsCourseVersionId || enrollment.Status == (int)LmsEnrollmentStatuses.Withdrawn)
-				return false;
+				return (false, false);
 			if (Rows.Count(a => a.DepartmentId == attempt.DepartmentId && a.LmsEnrollmentId == attempt.LmsEnrollmentId && a.LmsLessonId == attempt.LmsLessonId) != expectedAttempts)
-				return false;
+				return (false, false);
+			var startedCourse = !enrollment.StartedOn.HasValue;
 			enrollment.StartedOn ??= attempt.StartedOn;
 			if (!await enrollments.TryUpdateAsync(enrollment, enrollment.RowVersion, cancellationToken))
-				return false;
+				return (false, false);
 			await InsertAsync(attempt, cancellationToken, true);
-			return true;
+			return (true, startedCourse);
 		}
 		public Task<bool> TryUpdateAsync(LmsAssessmentAttempt attempt, long expectedRowVersion, CancellationToken cancellationToken = default) =>
 			TryVersioned(attempt, expectedRowVersion, v => attempt.RowVersion = v);

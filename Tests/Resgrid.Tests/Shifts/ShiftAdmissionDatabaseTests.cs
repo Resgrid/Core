@@ -51,13 +51,14 @@ namespace Resgrid.Tests.Shifts
 				var flag = pg ? "boolean" : "bit";
 				var stamp = pg ? "timestamp" : "datetime2";
 				await db.ExecuteAsync($@"
-					CREATE TABLE {schema}.ShiftDays (ShiftDayId int PRIMARY KEY);
-					INSERT INTO {schema}.ShiftDays VALUES (1), (2);
+					CREATE TABLE {schema}.ShiftDays (ShiftDayId int PRIMARY KEY, ShiftId int, Day {stamp});
+					INSERT INTO {schema}.ShiftDays (ShiftDayId) VALUES (1), (2);
 					CREATE TABLE {schema}.Shifts (ShiftId int PRIMARY KEY, DepartmentId int);
 					INSERT INTO {schema}.Shifts VALUES (1,1);
 					CREATE TABLE {schema}.ShiftSignups (ShiftSignupId {identity} PRIMARY KEY, ShiftId int, UserId varchar(64),
 						SignupTimestamp {stamp}, ShiftDay {stamp}, Denied {flag}, DepartmentGroupId int, ApprovalPending {flag},
-						AssignedByUserId varchar(64), ReviewedByUserId varchar(64), ReviewedOn {stamp}, ReviewNote varchar(255), Kind int);");
+						AssignedByUserId varchar(64), ReviewedByUserId varchar(64), ReviewedOn {stamp}, ReviewNote varchar(255), Kind int,
+						AssignedStartsOnUtc {stamp}, AssignedEndsOnUtc {stamp});");
 
 				SqlConfiguration config = pg ? new PostgreSqlConfiguration() : new SqlServerConfiguration();
 				config.SchemaName = schema;
@@ -130,7 +131,7 @@ namespace Resgrid.Tests.Shifts
 					var notified = false;
 					var filled = await admission.TryFillAsync(new StaffingVacancy { DepartmentId = 1, ShiftDayId = 1 }, "first", async () =>
 					{
-						await work.Connection.ExecuteAsync($"INSERT INTO {schema}.ShiftDays VALUES (3)", transaction: work.Transaction);
+						await work.Connection.ExecuteAsync($"INSERT INTO {schema}.ShiftDays (ShiftDayId) VALUES (3)", transaction: work.Transaction);
 						await admission.AfterCommitAsync(() => { notified = true; return Task.CompletedTask; });
 						return false;
 					}, default);
@@ -148,6 +149,25 @@ namespace Resgrid.Tests.Shifts
 				(await Task.WhenAll(first, second)).Should().Equal(ShiftActionErrors.None,
 					sameMemberOnDifferentDays ? ShiftActionErrors.NotAllowed : ShiftActionErrors.GroupFull);
 				(await db.ExecuteScalarAsync<int>($"SELECT COUNT(*) FROM {schema}.ShiftSignups")).Should().Be(1);
+
+				await db.ExecuteAsync($"UPDATE {schema}.ShiftDays SET ShiftId = 1, Day = @date WHERE ShiftDayId = 2", new { date });
+				using var waitlistWork = new UnitOfWork(provider.Object);
+				var waitlistDays = new ShiftDaysRepository(provider.Object, config, waitlistWork, new QueryFactory(list.Object));
+				var signups = new ShiftSignupRepository(provider.Object, config, waitlistWork, new QueryFactory(list.Object));
+				var windowStart = DateTime.SpecifyKind(date.AddHours(15), DateTimeKind.Utc);
+				var windowEnd = windowStart.AddHours(4);
+				await signups.SaveOrUpdateAsync(new ShiftSignup
+				{
+					ShiftId = 1, UserId = "coverage", ShiftDay = date, SignupTimestamp = windowStart,
+					Kind = (int)ShiftSignupKinds.SupervisorAssigned, AssignedStartsOnUtc = windowStart, AssignedEndsOnUtc = windowEnd
+				}, default);
+				var saved = (await signups.GetShiftSignupsByDepartmentIdAndDateRangeAsync(1, date, date.AddDays(1))).Single(x => x.UserId == "coverage");
+				saved.AssignedStartsOnUtc.Should().Be(windowStart);
+				saved.AssignedEndsOnUtc.Should().Be(windowEnd);
+				(await waitlistDays.GetDaysWithWaitlistsAsync(date, 0, 1, default)).Should().BeEmpty();
+				await db.ExecuteAsync($"INSERT INTO {schema}.ShiftSignups (ShiftId, ShiftDay, Kind) VALUES (1, @stamp, 3)", new { stamp = date.AddHours(10) });
+				(await waitlistDays.GetDaysWithWaitlistsAsync(date, 0, 1, default)).Should().Equal(2);
+				(await waitlistDays.GetDaysWithWaitlistsAsync(date, 2, 1, default)).Should().BeEmpty();
 			}
 			finally
 			{

@@ -42,6 +42,11 @@ namespace Resgrid.Model
 		/// <summary>Automatic shift staffing: how the roster put the person on the day.</summary>
 		public ShiftRosterSources? RosterSource { get; set; }
 
+		/// <summary>The accepted coverage interval for a vacancy-backed assignment, when present.</summary>
+		public DateTime? AssignedStartsOnUtc { get; set; }
+
+		public DateTime? AssignedEndsOnUtc { get; set; }
+
 		/// <summary>The person took this slot in a trade from this user.</summary>
 		public string TradedFromUserId { get; set; }
 

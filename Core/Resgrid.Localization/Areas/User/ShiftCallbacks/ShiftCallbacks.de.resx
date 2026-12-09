@@ -1409,4 +1409,5 @@
   <data name="TabMyLists" xml:space="preserve">
     <value>Meine Listen</value>
   </data>
+  <data name="Error.RetryAdmission" xml:space="preserve"><value>Der Schichtplan wird gerade bearbeitet. Versuchen Sie es in Kürze erneut.</value></data>
 </root>

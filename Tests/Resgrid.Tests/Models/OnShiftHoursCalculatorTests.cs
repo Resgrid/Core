@@ -94,6 +94,25 @@ namespace Resgrid.Tests.Models
 		}
 
 		[Test]
+		public void Vacancy_assignments_count_only_their_elapsed_hours_in_the_report()
+		{
+			var day = new DateTime(2026, 11, 1);
+			var callback = Person("a", 1);
+			callback.AssignedStartsOnUtc = new DateTime(2026, 11, 1, 8, 15, 0, DateTimeKind.Utc);
+			callback.AssignedEndsOnUtc = callback.AssignedStartsOnUtc.Value.AddHours(1);
+			var occurrence = Occurrence(StaffedShiftTypes.Assigned, ShiftStaffingSources.Automatic, day, 12, callback, Person("b", 1));
+			var department = new Department { TimeZone = "Pacific Standard Time" };
+
+			var people = OnShiftHoursCalculator.Calculate(new[] { occurrence }, day, day.AddDays(1), department: department);
+
+			var coverage = people.Single(x => x.UserId == "a").Entries.Single();
+			coverage.Hours.Should().Be(1);
+			coverage.Start.Should().Be(day.AddHours(1).AddMinutes(15));
+			coverage.End.Should().Be(coverage.Start);
+			people.Single(x => x.UserId == "b").TotalHours.Should().Be(12);
+		}
+
+		[Test]
 		public void The_group_filter_uses_the_slot_group_then_membership_for_slots_without_one()
 		{
 			var day = new DateTime(2026, 10, 1);

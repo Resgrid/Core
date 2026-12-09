@@ -277,9 +277,11 @@ namespace Resgrid.Services
 		{
 			LaborRuleGate gate = null;
 			ShiftActionResult<ShiftSignup> result = null;
+			var started = false;
 			var shiftBacked = vacancy.ShiftDayId.HasValue;
 			async Task<bool> FillAsync()
 			{
+				started = true;
 				// A shift-backed claim holds the day and member locks before checking the vacancy's actual window.
 				if (shiftBacked || (checkUnlinkedAssignment && await _labor.Value.IsEnabledAsync(vacancy.DepartmentId)))
 					gate = await _labor.Value.GateAsync(new[] { LaborInput(vacancy, userId, LaborRulePoints.Assign) }, actor, reason, token);
@@ -309,6 +311,8 @@ namespace Resgrid.Services
 				}
 				return (VacancyErrors.None, gate);
 			}
+			if (!started || result?.Error == ShiftActionErrors.RetryAdmission)
+				return (VacancyErrors.RetryAdmission, null);
 			if (gate?.Proceeds == false)
 				return (gate.Outcome == LaborRuleGateOutcomes.ReasonRequired
 					? VacancyErrors.LaborRuleReasonRequired : VacancyErrors.LaborRuleBlocked, gate);
@@ -647,7 +651,7 @@ namespace Resgrid.Services
 			{
 				await ReleaseBatchSeatAsync(campaign, offer);
 				if (claim.Gate != null) return Result(OfferResponseOutcomes.Blocked);
-				if (claim.Error == VacancyErrors.Conflict) return Result(OfferResponseOutcomes.Conflict);
+				if (claim.Error is VacancyErrors.Conflict or VacancyErrors.RetryAdmission) return Result(OfferResponseOutcomes.Conflict);
 				return await TooLateAsync(campaign, vacancy, offer, channelValue, names, now, cancellationToken, Result);
 			}
 

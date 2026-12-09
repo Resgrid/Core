@@ -1409,4 +1409,5 @@
   <data name="TabMyLists" xml:space="preserve">
     <value>Mes listes</value>
   </data>
+  <data name="Error.RetryAdmission" xml:space="preserve"><value>La liste du personnel de garde est en cours de mise à jour. Réessayez dans un instant.</value></data>
 </root>

@@ -22,7 +22,8 @@ namespace Resgrid.Workers.Framework.Logic
 			var vacancies = await RunAsync("vacancies", scope => scope.Resolve<IVacancyService>().RunAsync(now, cancellationToken), cancellationToken);
 			var recalls = await RunAsync("recalls", scope => scope.Resolve<IRecallService>().RunAsync(now, cancellationToken), cancellationToken);
 			var alerts = await RunAsync("deployment alerts", scope => scope.Resolve<IDeploymentAlertsService>().RunAsync(now, cancellationToken), cancellationToken);
-			return Append(Combine(vacancies, recalls), alerts);
+			var waitlists = await RunAsync("waitlists", scope => scope.Resolve<IShiftsService>().RetryWaitlistPromotionsAsync(now, cancellationToken), cancellationToken);
+			return Append(Append(Combine(vacancies, recalls), alerts), waitlists);
 		}
 
 		/// <summary>The testable core: both passes with the given services and clock; one failing never stops the other.</summary>

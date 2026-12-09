@@ -71,6 +71,8 @@ namespace Resgrid.Model
 						DepartmentGroupId = signup.DepartmentGroupId,
 						Source = ShiftRosterSources.Trade,
 						ShiftSignupId = signup.ShiftSignupId,
+						AssignedStartsOnUtc = signup.AssignedStartsOnUtc,
+						AssignedEndsOnUtc = signup.AssignedEndsOnUtc,
 						ApprovalPending = signup.ApprovalPending,
 						TradedFromUserId = signup.UserId,
 						ShiftSignupTradeId = replacement.ShiftSignupTradeId
@@ -85,6 +87,8 @@ namespace Resgrid.Model
 					DepartmentGroupId = signup.DepartmentGroupId,
 					Source = GetSignupSource(signup, standingRoster),
 					ShiftSignupId = signup.ShiftSignupId,
+					AssignedStartsOnUtc = signup.AssignedStartsOnUtc,
+					AssignedEndsOnUtc = signup.AssignedEndsOnUtc,
 					ApprovalPending = signup.ApprovalPending
 				});
 			}

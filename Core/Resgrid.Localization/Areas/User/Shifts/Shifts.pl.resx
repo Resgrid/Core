@@ -1257,4 +1257,6 @@
   <data name="PersonnelLoadFailed" xml:space="preserve"><value>Nie udało się wczytać personelu. Spróbuj ponownie przed zapisaniem.</value></data>
   <data name="RetryPersonnel" xml:space="preserve"><value>Wczytaj personel ponownie</value></data>
   <data name="PersonnelNotSaved" xml:space="preserve"><value>Zapisano szczegóły zmiany. Pominięto zmiany personelu z powodu niepełnego wczytania listy. Otwórz zmianę i spróbuj ponownie.</value></data>
+  <data name="ShiftPersonnelRefusedAfterSave" xml:space="preserve"><value>Zapisano szczegóły lub godziny zmiany. Zmiany personelu zostały odrzucone.</value></data>
+  <data name="ShiftErrorRetryAdmission" xml:space="preserve"><value>Grafik zmiany jest aktualnie zajęty. Spróbuj ponownie za chwilę.</value></data>
 </root>

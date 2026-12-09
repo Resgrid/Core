@@ -58,6 +58,8 @@ namespace Resgrid.Tests.Shifts
 			_shiftsRepository = new Mock<IShiftsRepository>();
 			_shiftPersonRepository = new Mock<IShiftPersonRepository>();
 			_shiftDaysRepository = new Mock<IShiftDaysRepository>();
+			_shiftDaysRepository.Setup(x => x.LockMemberForAdmissionAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync(true);
 			_shiftGroupsRepository = new Mock<IShiftGroupsRepository>();
 			_shiftSignupRepository = new Mock<IShiftSignupRepository>();
 			_shiftSignupTradeRepository = new Mock<IShiftSignupTradeRepository>();

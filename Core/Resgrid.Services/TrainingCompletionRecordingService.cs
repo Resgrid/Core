@@ -351,8 +351,8 @@ namespace Resgrid.Services
 				recording = current;
 				if (target == null)
 					voidedRecords.AddRange(await VoidTrainingAsync(recording, userId, why, cancellationToken));
-				else
-					await target.VoidAsync(recording, userId, why, cancellationToken);
+				else if (!await target.VoidAsync(recording, userId, why, cancellationToken))
+					return false;
 
 				recording.VoidedOn = DateTime.UtcNow;
 				recording.VoidedByUserId = userId;

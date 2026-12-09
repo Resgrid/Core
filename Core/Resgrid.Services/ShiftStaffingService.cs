@@ -183,12 +183,15 @@ namespace Resgrid.Services
 				include = OnShiftHoursCalculator.GroupFilter(groupIds, members);
 			}
 
+			var department = occurrences.Any(x => x.Personnel.Any(p => p?.AssignedStartsOnUtc != null))
+				? await _departmentsService.GetDepartmentByIdAsync(departmentId, false)
+				: null;
 			return new OnShiftHoursReport
 			{
 				Start = localStart,
 				End = localEnd,
 				Occurrences = occurrences.Where(x => include == null || x.Personnel.Any(p => p != null && include(x, p))).ToList(),
-				People = OnShiftHoursCalculator.Calculate(occurrences, localStart, localEnd, include)
+				People = OnShiftHoursCalculator.Calculate(occurrences, localStart, localEnd, include, department)
 			};
 		}
 
@@ -438,6 +441,8 @@ namespace Resgrid.Services
 					UserId = x.UserId,
 					DepartmentGroupId = x.DepartmentGroupId,
 					RosterSource = x.Source,
+					AssignedStartsOnUtc = x.AssignedStartsOnUtc,
+					AssignedEndsOnUtc = x.AssignedEndsOnUtc,
 					// A traded slot keeps who it came from and the trade, so On-Shift Hours and timecards know the member worked it for someone.
 					TradedFromUserId = x.Source == ShiftRosterSources.Trade ? x.TradedFromUserId : null,
 					ShiftSignupTradeId = x.Source == ShiftRosterSources.Trade ? x.ShiftSignupTradeId : null
@@ -480,6 +485,8 @@ namespace Resgrid.Services
 							UserId = x.UserId,
 							DepartmentGroupId = group,
 							RosterSource = roster?.RosterSource,
+							AssignedStartsOnUtc = roster?.AssignedStartsOnUtc,
+							AssignedEndsOnUtc = roster?.AssignedEndsOnUtc,
 							TradedFromUserId = slot?.TradedFromUserId,
 							ShiftSignupTradeId = slot?.ShiftSignupTradeId
 						};
@@ -788,6 +795,8 @@ namespace Resgrid.Services
 				DepartmentGroupId = person.DepartmentGroupId,
 				UnitId = person.UnitId,
 				RosterSource = person.RosterSource,
+				AssignedStartsOnUtc = person.AssignedStartsOnUtc,
+				AssignedEndsOnUtc = person.AssignedEndsOnUtc,
 				TradedFromUserId = person.TradedFromUserId,
 				ShiftSignupTradeId = person.ShiftSignupTradeId
 			};

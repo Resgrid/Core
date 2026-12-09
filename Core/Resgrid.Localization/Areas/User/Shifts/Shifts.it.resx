@@ -1257,4 +1257,6 @@
   <data name="PersonnelLoadFailed" xml:space="preserve"><value>Impossibile caricare il personale. Riprova prima di salvare.</value></data>
   <data name="RetryPersonnel" xml:space="preserve"><value>Ricarica personale</value></data>
   <data name="PersonnelNotSaved" xml:space="preserve"><value>Dettagli del turno salvati. Le modifiche al personale sono state ignorate perché il caricamento era incompleto. Riapri il turno e riprova.</value></data>
+  <data name="ShiftPersonnelRefusedAfterSave" xml:space="preserve"><value>I dettagli o gli orari del turno sono stati salvati. Le modifiche al personale sono state rifiutate.</value></data>
+  <data name="ShiftErrorRetryAdmission" xml:space="preserve"><value>Il personale del turno è in fase di aggiornamento. Riprova tra poco.</value></data>
 </root>

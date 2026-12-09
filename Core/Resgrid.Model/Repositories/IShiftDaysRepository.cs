@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace Resgrid.Model.Repositories
@@ -29,5 +30,7 @@ namespace Resgrid.Model.Repositories
 
 		/// <summary>Serialize labor checks for a member across shift days until the admission transaction ends.</summary>
 		Task<bool> LockMemberForAdmissionAsync(int departmentId, string userId, bool wait, System.Threading.CancellationToken cancellationToken);
+
+		Task<List<int>> GetDaysWithWaitlistsAsync(DateTime fromDate, int afterDayId, int limit, System.Threading.CancellationToken cancellationToken);
 	}
 }

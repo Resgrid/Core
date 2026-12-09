@@ -997,7 +997,8 @@ namespace Resgrid.Services
 			if (lesson == null)
 				return false;
 
-			var activityOn = recovering ? attempt.GradedOn ?? attempt.SubmittedOn ?? attempt.StartedOn : DateTime.UtcNow;
+			var passedOn = attempt.GradedOn ?? attempt.SubmittedOn ?? attempt.StartedOn;
+			var activityOn = recovering ? passedOn : DateTime.UtcNow;
 			var progressMap = (await _progress.GetForEnrollmentAsync(attempt.DepartmentId, enrollment.LmsEnrollmentId, cancellationToken) ?? new List<LmsLessonProgress>())
 				.GroupBy(p => p.LmsLessonId).ToDictionary(g => g.Key, g => g.First());
 			progressMap.TryGetValue(lesson.LmsLessonId, out var progress);
@@ -1008,14 +1009,15 @@ namespace Resgrid.Services
 			if (progress.Status != (int)LmsLessonProgressStatuses.Completed)
 			{
 				progress.Status = (int)LmsLessonProgressStatuses.Completed;
-				progress.CompletedOn = attempt.SubmittedOn ?? activityOn;
+				progress.CompletedOn = passedOn;
 				if (progress.LastSeenOn == null || progress.LastSeenOn < activityOn)
 					progress.LastSeenOn = activityOn;
 				await _progress.SaveOrUpdateAsync(progress, cancellationToken, true);
 			}
 			progressMap[lesson.LmsLessonId] = progress;
 
-			return await EvaluateCompletionAsync(enrollment, outline, progressMap, lesson.IsPreTest, cancellationToken, activityOn: activityOn);
+			return await EvaluateCompletionAsync(enrollment, outline, progressMap, lesson.IsPreTest, cancellationToken,
+				activityOn: activityOn, completedOn: recovering ? passedOn : null);
 		}
 
 		public async Task<LmsResult> RecordCrewPresenceAsync(LmsCrewViewing viewing, string userId, CancellationToken cancellationToken = default)
@@ -1136,7 +1138,7 @@ namespace Resgrid.Services
 		/// version's certification is issued or renewed. True when the course completed now.
 		/// </summary>
 		internal async Task<bool> EvaluateCompletionAsync(LmsEnrollment enrollment, LmsCourseOutline outline, IDictionary<int, LmsLessonProgress> progress, bool passedPreTest,
-			CancellationToken cancellationToken, TrainingCompletionRecording recording = null, DateTime? activityOn = null)
+			CancellationToken cancellationToken, TrainingCompletionRecording recording = null, DateTime? activityOn = null, DateTime? completedOn = null)
 		{
 			if (enrollment == null || !enrollment.IsOpen)
 				return false;
@@ -1159,7 +1161,7 @@ namespace Resgrid.Services
 				{
 					if (!MatchesRecording(current, enrollment))
 						return false;
-					fresh = await SaveCompletionStateAsync(enrollment, outline, progress, passedPreTest, now, activityOn ?? now, current, cancellationToken);
+					fresh = await SaveCompletionStateAsync(enrollment, outline, progress, passedPreTest, completedOn ?? now, activityOn ?? now, current, cancellationToken);
 					if (fresh == null)
 						return false;
 					await RecordCompletionAsync(fresh, outline, cancellationToken, current);
@@ -1169,7 +1171,7 @@ namespace Resgrid.Services
 			}
 			else
 			{
-				fresh = await SaveCompletionStateAsync(enrollment, outline, progress, passedPreTest, now, activityOn ?? now, null, cancellationToken);
+				fresh = await SaveCompletionStateAsync(enrollment, outline, progress, passedPreTest, completedOn ?? now, activityOn ?? now, null, cancellationToken);
 				if (fresh == null)
 					return false;
 				await RecordCompletionAsync(fresh, outline, cancellationToken);
@@ -1203,7 +1205,7 @@ namespace Resgrid.Services
 		}
 
 		private async Task<LmsEnrollment> SaveCompletionStateAsync(LmsEnrollment enrollment, LmsCourseOutline outline, IDictionary<int, LmsLessonProgress> progress,
-			bool passedPreTest, DateTime now, DateTime activityOn, TrainingCompletionRecording recording, CancellationToken cancellationToken)
+			bool passedPreTest, DateTime completedOn, DateTime activityOn, TrainingCompletionRecording recording, CancellationToken cancellationToken)
 		{
 			var required = outline.Lessons.Where(l => l.IsRequired && !l.IsPreTest).ToList();
 			if (required.Count == 0)
@@ -1214,7 +1216,7 @@ namespace Resgrid.Services
 			{
 				if (!fresh.IsOpen || fresh.LmsCourseVersionId != outline.Version.LmsCourseVersionId)
 					return null;
-				if (recording == null && RecordingIds(outline, progress).Any())
+				if (RecordingIds(outline, progress).Any(id => id != recording?.TrainingCompletionRecordingId))
 					return null;
 
 				var done = required.Count(l => progress.TryGetValue(l.LmsLessonId, out var p) && p.Status == (int)LmsLessonProgressStatuses.Completed);
@@ -1228,7 +1230,8 @@ namespace Resgrid.Services
 				{
 					fresh.Status = (int)LmsEnrollmentStatuses.Completed;
 					fresh.IsOpen = false;
-					fresh.CompletedOn = recording != null && recording.CompletedOn != default && recording.CompletedOn < now ? recording.CompletedOn : now;
+					fresh.CompletedOn = recording != null && recording.CompletedOn != default && recording.CompletedOn < completedOn
+						? recording.CompletedOn : completedOn;
 					fresh.TestedOut = passedPreTest && done < required.Count;
 					if (recording != null)
 					{
@@ -1403,7 +1406,7 @@ namespace Resgrid.Services
 						var activityOn = outline.Lessons.Select(l => progress.TryGetValue(l.LmsLessonId, out var row) &&
 							row.Status == (int)LmsLessonProgressStatuses.Completed ? row.CompletedOn ?? row.LastSeenOn : null).Max();
 						if (await EvaluateCompletionAsync(enrollment, outline, progress, false, cancellationToken,
-							activityOn: activityOn ?? enrollment.LastActivityOn ?? enrollment.StartedOn ?? enrollment.AssignedOn))
+							activityOn: activityOn ?? enrollment.LastActivityOn ?? enrollment.StartedOn ?? enrollment.AssignedOn, completedOn: activityOn))
 							repaired++;
 					}
 					catch (Exception ex) when (ex is not OperationCanceledException)
@@ -1420,7 +1423,10 @@ namespace Resgrid.Services
 			var kind = outline.Course.IsSystem ? LearningRecordSourceKinds.AcademyLesson : LearningRecordSourceKinds.LmsCourseCompletion;
 			var records = _recordRepository == null ? null : await _recordRepository.GetBySourceAsync(enrollment.DepartmentId, (int)kind, SourceRefFor(enrollment), cancellationToken);
 			var active = records?.LastOrDefault(r => !r.IsVoided);
-			if (active == null && records?.Count > 0)
+			if (active == null && records?.Any(r => r.LearningRecordId == enrollment.LearningRecordId ||
+				(enrollment.RecordedCompletionId.HasValue
+					? r.RecordedCompletionId == enrollment.RecordedCompletionId
+					: !r.RecordedCompletionId.HasValue && (enrollment.CompletedOn == null || r.CompletedOn >= enrollment.CompletedOn))) == true)
 				return false;
 
 			var saved = await RecordCompletionAsync(enrollment, outline, cancellationToken, recording, active?.LearningRecordId);
@@ -1516,8 +1522,7 @@ namespace Resgrid.Services
 			if (_recordings == null || !await _recordings.WithLockAsync(departmentId, recording.TrainingCompletionRecordingId, async current =>
 			{
 				enrollment = await _enrollments.GetByIdForDepartmentAsync(departmentId, enrollment.LmsEnrollmentId, cancellationToken);
-				if (enrollment == null || !enrollment.IsOpen || !MatchesRecording(current, enrollment) ||
-					!await LinkRecordingAsync(current, enrollment, cancellationToken))
+				if (enrollment == null || !enrollment.IsOpen || !MatchesRecording(current, enrollment))
 					return false;
 
 				var now = DateTime.UtcNow;
@@ -1527,6 +1532,10 @@ namespace Resgrid.Services
 					return false;
 				progressMap = (await _progress.GetForEnrollmentAsync(departmentId, enrollment.LmsEnrollmentId, cancellationToken) ?? [])
 					.ToDictionary(p => p.LmsLessonId);
+				// The versioned enrollment update serializes this check against other instructors staging the same enrollment.
+				if (RecordingIds(outline, progressMap).Any(id => id != current.TrainingCompletionRecordingId) ||
+					!await LinkRecordingAsync(current, enrollment, cancellationToken))
+					return false;
 				foreach (var lesson in outline.Lessons)
 				{
 					progressMap.TryGetValue(lesson.LmsLessonId, out var progress);

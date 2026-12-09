@@ -130,7 +130,7 @@ namespace Resgrid.Model.Repositories
 		/// <summary>Scored and graded attempts of a lesson (item analysis).</summary>
 		Task<List<LmsAssessmentAttempt>> GetFinishedForLessonAsync(int departmentId, int lmsLessonId);
 
-		Task<bool> TryStartAsync(LmsAssessmentAttempt attempt, int expectedAttempts, CancellationToken cancellationToken = default);
+		Task<(bool Started, bool StartedCourse)> TryStartAsync(LmsAssessmentAttempt attempt, int expectedAttempts, CancellationToken cancellationToken = default);
 
 		Task<bool> TryUpdateAsync(LmsAssessmentAttempt attempt, long expectedRowVersion, CancellationToken cancellationToken = default);
 	}

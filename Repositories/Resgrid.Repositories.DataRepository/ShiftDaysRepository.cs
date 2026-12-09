@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Data.Common;
+using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
 using System.Threading;
@@ -45,16 +46,21 @@ namespace Resgrid.Repositories.DataRepository
 
 		public async Task<bool> LockMemberForAdmissionAsync(int departmentId, string userId, bool wait, CancellationToken cancellationToken)
 		{
+			const int timeoutMs = 15000;
 			var transaction = _unitOfWork.Transaction ?? throw new InvalidOperationException("Admission requires a transaction.");
 			var resource = $"ShiftAdmission:{departmentId.ToString(CultureInfo.InvariantCulture)}:{userId.ToUpperInvariant()}";
 			if (Config.DataConfig.DatabaseType == Config.DatabaseTypes.Postgres)
 			{
-				if (!wait)
-					return await transaction.Connection.ExecuteScalarAsync<bool>(new CommandDefinition(
-						"SELECT pg_try_advisory_xact_lock(hashtextextended(@resource, 0));", new { resource }, transaction, cancellationToken: cancellationToken));
-
-				await transaction.Connection.ExecuteAsync(new CommandDefinition(
-					"SELECT pg_advisory_xact_lock(hashtextextended(@resource, 0));", new { resource }, transaction, cancellationToken: cancellationToken));
+				var started = Stopwatch.GetTimestamp();
+				var command = new CommandDefinition("SELECT pg_try_advisory_xact_lock(hashtextextended(@resource, 0));",
+					new { resource }, transaction, cancellationToken: cancellationToken);
+				while (!await transaction.Connection.ExecuteScalarAsync<bool>(command))
+				{
+					var remaining = timeoutMs - Stopwatch.GetElapsedTime(started).TotalMilliseconds;
+					if (!wait || remaining <= 0)
+						return false;
+					await Task.Delay(TimeSpan.FromMilliseconds(Math.Min(100, remaining)), cancellationToken);
+				}
 				return true;
 			}
 
@@ -64,12 +70,32 @@ namespace Resgrid.Repositories.DataRepository
 				SELECT @result;
 				""";
 			var result = await transaction.Connection.ExecuteScalarAsync<int>(new CommandDefinition(
-				sql, new { resource, timeout = wait ? 15000 : 0 }, transaction, cancellationToken: cancellationToken));
-			if (!wait && result == -1)
+				sql, new { resource, timeout = wait ? timeoutMs : 0 }, transaction, cancellationToken: cancellationToken));
+			if (result == -1)
 				return false;
 			if (result < 0)
 				throw new InvalidOperationException($"Could not lock the member for shift admission (sp_getapplock returned {result}).");
 			return true;
+		}
+
+		public async Task<List<int>> GetDaysWithWaitlistsAsync(DateTime fromDate, int afterDayId, int limit, CancellationToken cancellationToken)
+		{
+			var days = $"{_sqlConfiguration.SchemaName}.{_sqlConfiguration.ShiftDaysTable}";
+			var signups = $"{_sqlConfiguration.SchemaName}.{_sqlConfiguration.ShiftSignupsTable}";
+			var postgres = Config.DataConfig.DatabaseType == Config.DatabaseTypes.Postgres;
+			var top = postgres ? "" : "TOP (@limit) ";
+			var limitClause = postgres ? " LIMIT @limit" : "";
+			var sql = $"""
+				SELECT {top}d.ShiftDayId FROM {days} d
+				WHERE d.ShiftDayId > @afterDayId AND d.Day >= @fromDate
+					AND EXISTS (SELECT 1 FROM {signups} s WHERE s.ShiftId = d.ShiftId AND s.Kind = @waitlist
+						AND s.ShiftDay >= CAST(d.Day AS date) AND s.ShiftDay < {(postgres ? "CAST(d.Day AS date) + INTERVAL '1 day'" : "DATEADD(day, 1, CAST(d.Day AS date))")})
+				ORDER BY d.ShiftDayId{limitClause}
+				""";
+			await using var connection = _connectionProvider.Create();
+			await connection.OpenAsync(cancellationToken);
+			return (await connection.QueryAsync<int>(new CommandDefinition(sql,
+				new { fromDate, afterDayId, limit, waitlist = (int)ShiftSignupKinds.Waitlist }, cancellationToken: cancellationToken))).AsList();
 		}
 
 		public async Task<IEnumerable<ShiftDay>> GetAllShiftDaysByShiftIdAsync(int shiftId)

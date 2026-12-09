@@ -345,6 +345,21 @@ namespace Resgrid.Tests.TrainingT5
 		}
 
 		[Test]
+		public async Task A_refused_course_void_leaves_the_recording_available_to_retry()
+		{
+			var h = new Baseline();
+			var recording = new TrainingCompletionRecording { TrainingCompletionRecordingId = 1, DepartmentId = Dept, UserId = Alice, TargetKind = (int)TrainingCompletionRecordingTargets.Course, TargetId = 5 };
+			h.Recordings.Add(recording);
+			h.CourseTarget.SetupSequence(t => t.VoidAsync(recording, Officer, "duplicate", It.IsAny<CancellationToken>()))
+				.ReturnsAsync(false).ReturnsAsync(true);
+
+			(await h.Service.VoidAsync(Dept, 1, Officer, "duplicate")).Refusal.Should().Be(TrainingCompletionRecordingRules.Failed);
+			recording.VoidedOn.Should().BeNull();
+			(await h.Service.VoidAsync(Dept, 1, Officer, "duplicate")).Refusal.Should().BeNull();
+			recording.VoidedOn.Should().NotBeNull();
+		}
+
+		[Test]
 		public async Task The_workflow_payload_of_a_recorded_completion_carries_no_contact_data()
 		{
 			var h = new Baseline();
@@ -382,6 +397,29 @@ namespace Resgrid.Tests.TrainingT5
 			SourceKind = (int)TrainingCompletionRecordingSources.ClassSession, SourceRefId = "57", RecordedByUserId = LmsWorld.Admin, RecordedOn = DateTime.UtcNow,
 			CompletedOn = DateTime.UtcNow.AddHours(-1), AttestationVersion = TrainingCompletionAttestation.CurrentVersion
 		};
+
+		[Test]
+		public async Task A_second_recording_cannot_inherit_the_first_recordings_lesson_credit()
+		{
+			var world = new LmsWorld();
+			var (course, _, lessons) = await world.PublishedCourseAsync("CPR", LmsWorld.Reading("Theory"), LmsWorld.Reading("Practical"));
+			var enrollment = (await world.Learner.EnrollSelfAsync(world.Actor(LmsWorld.Member), course.LmsCourseId)).Enrollment;
+			var first = await world.StoreRecordingAsync(Recording(65, LmsWorld.Member, course.LmsCourseId), course);
+			var second = await world.StoreRecordingAsync(Recording(66, LmsWorld.Member, course.LmsCourseId), course);
+			await world.Progress.InsertAsync(new LmsLessonProgress
+			{
+				DepartmentId = LmsWorld.DepartmentId, LmsEnrollmentId = enrollment.LmsEnrollmentId, LmsLessonId = lessons[0].LmsLessonId,
+				UserId = LmsWorld.Member, Status = (int)LmsLessonProgressStatuses.Completed, RecordedCompletionId = first.TrainingCompletionRecordingId
+			}, CancellationToken.None);
+
+			var outcome = await world.Learner.RecordCompletionForMemberAsync(LmsWorld.DepartmentId, course.LmsCourseId, LmsWorld.Member, second);
+
+			outcome.Error.Should().Be(LmsErrors.StaleCopy);
+			world.Enrollments.Rows.Single().IsOpen.Should().BeTrue();
+			world.Progress.Rows.Single().RecordedCompletionId.Should().Be(first.TrainingCompletionRecordingId);
+			world.Recordings.Rows.Single(r => r.TrainingCompletionRecordingId == second.TrainingCompletionRecordingId).EnrollmentId.Should().BeNull();
+			world.Records.Live.Should().BeEmpty();
+		}
 
 		[TestCase(false)]
 		[TestCase(true)]

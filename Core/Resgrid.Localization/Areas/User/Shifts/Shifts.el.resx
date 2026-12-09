@@ -1330,4 +1330,6 @@
   <data name="PersonnelLoadFailed" xml:space="preserve"><value>Η φόρτωση του προσωπικού απέτυχε. Δοκιμάστε ξανά πριν αποθηκεύσετε.</value></data>
   <data name="RetryPersonnel" xml:space="preserve"><value>Επαναφόρτωση προσωπικού</value></data>
   <data name="PersonnelNotSaved" xml:space="preserve"><value>Τα στοιχεία της βάρδιας αποθηκεύτηκαν. Οι αλλαγές προσωπικού παραλείφθηκαν επειδή η φόρτωση δεν ολοκληρώθηκε. Ανοίξτε τη βάρδια και δοκιμάστε ξανά.</value></data>
+  <data name="ShiftPersonnelRefusedAfterSave" xml:space="preserve"><value>Τα στοιχεία ή οι ώρες της βάρδιας αποθηκεύτηκαν. Οι αλλαγές προσωπικού απορρίφθηκαν.</value></data>
+  <data name="ShiftErrorRetryAdmission" xml:space="preserve"><value>Το πρόγραμμα της βάρδιας είναι απασχολημένο. Δοκιμάστε ξανά σε λίγο.</value></data>
 </root>

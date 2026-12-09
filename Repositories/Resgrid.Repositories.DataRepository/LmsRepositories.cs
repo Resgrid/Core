@@ -433,7 +433,7 @@ namespace Resgrid.Repositories.DataRepository
 				$"AND {Col("Status")} IN ({(int)LmsAttemptStatuses.Scored}, {(int)LmsAttemptStatuses.Graded})", new { DepartmentId = departmentId, LessonId = lmsLessonId })).ToList();
 		}
 
-		public async Task<bool> TryStartAsync(LmsAssessmentAttempt attempt, int expectedAttempts, CancellationToken cancellationToken = default)
+		public async Task<(bool Started, bool StartedCourse)> TryStartAsync(LmsAssessmentAttempt attempt, int expectedAttempts, CancellationToken cancellationToken = default)
 		{
 			var owns = UnitOfWork.Transaction == null;
 			await UnitOfWork.CreateOrGetConnectionAsync(cancellationToken);
@@ -441,11 +441,11 @@ namespace Resgrid.Repositories.DataRepository
 			{
 				var lockedTable = Tbl("LmsEnrollments") + (IsPostgres ? "" : " WITH (UPDLOCK, ROWLOCK)");
 				var lockClause = IsPostgres ? " FOR UPDATE" : "";
-				var enrollment = await ScalarAsync<int>(
-					$"SELECT {Col("LmsEnrollmentId")} FROM {lockedTable} WHERE {Col("DepartmentId")} = {P}DepartmentId " +
+				var enrollment = await QueryFirstOrDefaultAsync<LmsEnrollment>(
+					$"SELECT {Cols("LmsEnrollmentId", "StartedOn")} FROM {lockedTable} WHERE {Col("DepartmentId")} = {P}DepartmentId " +
 					$"AND {Col("LmsEnrollmentId")} = {P}LmsEnrollmentId AND {Col("LmsCourseVersionId")} = {P}LmsCourseVersionId " +
 						$"AND {Col("Status")} <> {(int)LmsEnrollmentStatuses.Withdrawn}{lockClause}", attempt, cancellationToken);
-				if (enrollment > 0)
+				if (enrollment != null)
 				{
 					var count = await ScalarAsync<int>(
 						$"SELECT COUNT(1) FROM {Tbl("LmsAssessmentAttempts")} WHERE {Col("DepartmentId")} = {P}DepartmentId " +
@@ -453,17 +453,17 @@ namespace Resgrid.Repositories.DataRepository
 					if (count == expectedAttempts)
 					{
 						await InsertAsync(attempt, cancellationToken, true);
-					await ExecuteAsync($"UPDATE {Tbl("LmsEnrollments")} SET {Col("StartedOn")} = COALESCE({Col("StartedOn")}, {P}StartedOn), " +
-						$"{Col("RowVersion")} = {Col("RowVersion")} + 1 WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("LmsEnrollmentId")} = {P}EnrollmentId",
-						new { attempt.DepartmentId, EnrollmentId = enrollment, StartedOn = DatabaseTimestamp(attempt.StartedOn) }, cancellationToken);
+						await ExecuteAsync($"UPDATE {Tbl("LmsEnrollments")} SET {Col("StartedOn")} = COALESCE({Col("StartedOn")}, {P}StartedOn), " +
+							$"{Col("RowVersion")} = {Col("RowVersion")} + 1 WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("LmsEnrollmentId")} = {P}EnrollmentId",
+							new { attempt.DepartmentId, EnrollmentId = enrollment.LmsEnrollmentId, StartedOn = DatabaseTimestamp(attempt.StartedOn) }, cancellationToken);
 						if (owns)
 							UnitOfWork.CommitChanges();
-						return true;
+						return (true, !enrollment.StartedOn.HasValue);
 					}
 				}
 				if (owns)
 					UnitOfWork.DiscardChanges();
-				return false;
+				return (false, false);
 			}
 			catch
 			{

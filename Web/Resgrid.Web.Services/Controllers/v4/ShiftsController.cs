@@ -1842,6 +1842,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 				case ShiftActionErrors.AlreadyWaitlisted: return "already_waitlisted";
 				case ShiftActionErrors.SeatAvailable: return "seat_available";
 				case ShiftActionErrors.NotOnWaitlist: return "not_on_waitlist";
+				case ShiftActionErrors.RetryAdmission: return "retry_admission";
 				default: return "invalid_request";
 			}
 		}

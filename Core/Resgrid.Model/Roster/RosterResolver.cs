@@ -115,10 +115,11 @@ namespace Resgrid.Model.Roster
 
 			var offDuty = MemberLeaveRules.OffDutyPeriods(leave).ToList();
 			foreach (var entry in roster.Where(x => x != null && !string.IsNullOrWhiteSpace(x.UserId)))
-				entry.OnLeave = MemberLeaveRules.IsOffDutyForWindow(offDuty, entry.UserId, startUtc, endUtc, nowUtc);
+				entry.OnLeave = MemberLeaveRules.IsOffDutyForWindow(offDuty, entry.UserId,
+					entry.AssignedStartsOnUtc ?? startUtc, entry.AssignedEndsOnUtc ?? endUtc, nowUtc);
 		}
 
-		/// <summary>The day's roster as segments, one per entry, with the day's instants.</summary>
+		/// <summary>The day's roster as segments, using each assignment's accepted window when it has one.</summary>
 		public static List<RosterSegment> SegmentsOf(ShiftDaySchedule schedule, int departmentId)
 		{
 			var segments = new List<RosterSegment>();
@@ -135,8 +136,8 @@ namespace Resgrid.Model.Roster
 					ShiftDayId = schedule.Day.ShiftDayId,
 					ShiftName = schedule.Shift.Name,
 					GroupId = entry.DepartmentGroupId,
-					StartsOnUtc = schedule.StartsOnUtc,
-					EndsOnUtc = schedule.EndsOnUtc,
+					StartsOnUtc = DateTime.SpecifyKind(entry.AssignedStartsOnUtc ?? schedule.StartsOnUtc, DateTimeKind.Utc),
+					EndsOnUtc = DateTime.SpecifyKind(entry.AssignedEndsOnUtc ?? schedule.EndsOnUtc, DateTimeKind.Utc),
 					Source = (RosterSegmentSources)(int)entry.Source,
 					State = entry.ApprovalPending ? RosterSegmentStates.Pending : RosterSegmentStates.Confirmed,
 					ShiftSignupId = entry.ShiftSignupId,

@@ -408,7 +408,7 @@ namespace Resgrid.Tests.Repositories
 
 			var started = await Task.WhenAll(first.TryStartAsync(NewAttempt(), 0), second.TryStartAsync(NewAttempt(), 0));
 
-			started.Should().BeEquivalentTo(new[] { true, false });
+			started.Should().BeEquivalentTo(new[] { (true, true), (false, false) });
 			var pinned = await enrollments.GetByIdForDepartmentAsync(_department, enrollment.LmsEnrollmentId);
 			pinned.StartedOn.Should().NotBeNull();
 			pinned.RowVersion.Should().Be(enrollment.RowVersion + 1);

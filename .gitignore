@@ -94,6 +94,7 @@ Website.zip
 stage/
 Build/sites
 *.zip
+!Core/Resgrid.Services/Resources/LmsStarterPackages/*.zip
 Tests/Resgrid.Intergration.Tests/Website
 Web/Resgrid.Web/App_Data/Log.txt
 Azure/ResgridAzure/csx

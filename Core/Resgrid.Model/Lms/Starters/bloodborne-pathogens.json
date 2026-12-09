@@ -1,0 +1,13 @@
+{
+  "key": "bloodborne-pathogens",
+  "revision": 1,
+  "kind": "scorm",
+  "title": "Bloodborne pathogens and infection control",
+  "code": "RG-BBP",
+  "summary": "Recognize occupational exposure to blood and other potentially infectious materials, prevent contact, and act quickly after an exposure.",
+  "tags": "annual, infection control, bloodborne pathogens, occupational safety",
+  "hours": 0.5,
+  "license": "resgrid-starter",
+  "overview": "<p>Recognize occupational exposure to blood and other potentially infectious materials, prevent contact, and act quickly after an exposure.</p><p>Use with the department's exposure control plan, local reporting contacts, and any required interactive questions and answers with a qualified trainer.</p>",
+  "category": "OSHA-BBP"
+}

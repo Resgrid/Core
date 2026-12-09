@@ -144,8 +144,23 @@ namespace Resgrid.Web.Areas.User.Controllers
 				TempData["CourseError"] = OutcomeText(result.Outcome);
 				return RedirectToAction("Starters");
 			}
-			TempData["CourseMessage"] = string.Format(Text("Studio.StarterCloned"), result.Lessons, result.Questions);
+			TempData["CourseMessage"] = result.LmsContentPackageId.HasValue ? Text("Studio.ScormStarterCloned") :
+				string.Format(Text("Studio.StarterCloned"), result.Lessons, result.Questions);
 			return RedirectToAction("Builder", "Courses", new { area = "User", id = result.LmsCourseVersionId });
+		}
+
+		[HttpGet]
+		public async Task<IActionResult> StarterMaterial(string key, bool instructorPlan = false)
+		{
+			if (!(await ActorAsync()).MayManage)
+				return NotFound();
+
+			var material = _starters.GetPrintableMaterial(key, instructorPlan);
+			if (material == null)
+				return NotFound();
+
+			Response.Headers.CacheControl = "private, no-store";
+			return File(material, "application/pdf", instructorPlan ? "instructor-plan.pdf" : "learner-handout.pdf");
 		}
 
 		#endregion Starter library

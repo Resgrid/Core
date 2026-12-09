@@ -2,10 +2,6 @@
 @using Resgrid.Web.Areas.User.Models.Courses
 @model StarterLibraryModel
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Courses.Courses> localizer
-@* Resgrid starter templates (T5 item 4): short Resgrid-authored templates (not finished courses, not a course library) cloned into a draft
-   course with attribution for the department to fill with its own procedures, and the two ways to bring in courses
-   the department already has (LTI 1.3 / SCORM / cmi5 under Standards). A clone is a draft: edit it, then submit it through the normal approval.
-   The LMS ships no course library and no partner content; nothing here may suggest otherwise. *@
 @{
     ViewBag.Title = "Resgrid | " + localizer["Studio.StartersTitle"];
     ViewData["Section"] = "CourseLibrary";
@@ -36,8 +32,19 @@
                     <div class="rgw-card-meta"><span class="label label-primary"><i class="fa fa-star" aria-hidden="true"></i> @localizer["Studio.StarterSuggested"]</span></div>
                 }
                 <div class="rgw-card-meta">@Local("Studio.Starter." + starter.Key + ".Summary", starter.Summary)</div>
-                @* A starter is a short template, not a finished course: no hours on the card, only its shape (modules, short lessons, check questions). *@
-                <div class="rgw-card-meta">@string.Format(localizer["Studio.StarterFacts"].Value, starter.Modules.Count, starter.LessonCount, starter.Check?.Questions?.Count ?? 0, starter.Revision)</div>
+                @if (starter.IsScormCourse)
+                {
+                    <div class="rgw-card-meta">@localizer["Studio.ScormStarterFacts", starter.Revision]</div>
+                    <div class="rgw-card-meta">
+                        <a asp-action="StarterMaterial" asp-route-key="@starter.Key" asp-route-instructorPlan="true">@localizer["Studio.StarterInstructorPlan"]</a>
+                        <span aria-hidden="true"> · </span>
+                        <a asp-action="StarterMaterial" asp-route-key="@starter.Key">@localizer["Studio.StarterHandout"]</a>
+                    </div>
+                }
+                else
+                {
+                    <div class="rgw-card-meta">@string.Format(localizer["Studio.StarterFacts"].Value, starter.Modules.Count, starter.LessonCount, starter.Check?.Questions?.Count ?? 0, starter.Revision)</div>
+                }
                 <div class="rgw-card-meta"><i class="fa fa-balance-scale" aria-hidden="true"></i> @localizer["Studio.LicenceResgridStarter"]</div>
                 @if (Model.Status.CanAuthor)
                 {

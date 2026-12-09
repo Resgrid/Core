@@ -325,6 +325,7 @@ namespace Resgrid.Model.Lms
 		public const string Unconfigured = "Unconfigured";
 
 		public const string Unavailable = "Unavailable";
+		public const string StarterPackageUnavailable = "StarterPackageUnavailable";
 		public const string Busy = "Busy";
 		public const string BudgetExhausted = "BudgetExhausted";
 
@@ -384,6 +385,7 @@ namespace Resgrid.Model.Lms
 		public int LmsCourseId { get; set; }
 		public int LmsCourseVersionId { get; set; }
 		public int? LmsQuestionBankId { get; set; }
+		public int? LmsContentPackageId { get; set; }
 		public int Modules { get; set; }
 		public int Lessons { get; set; }
 		public int Questions { get; set; }
@@ -629,6 +631,8 @@ namespace Resgrid.Model.Lms
 					return lesson.LmsQuestionBankId.HasValue && banks != null && banks.TryGetValue(lesson.LmsQuestionBankId.Value, out var live) && live > 0 ? null : AssessmentBank;
 				case LmsLessonKinds.Survey:
 					return LmsSurveyQuestion.Parse(lesson.SurveyJson).Any(q => !string.IsNullOrWhiteSpace(q.Text)) ? null : LessonContent;
+				case LmsLessonKinds.Scorm:
+					return lesson.LmsContentPackageId is > 0 ? null : LessonContent;
 				default:
 					return LessonContent;
 			}

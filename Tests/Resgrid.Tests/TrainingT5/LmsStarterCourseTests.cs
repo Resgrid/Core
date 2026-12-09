@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Text;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Moq;
@@ -13,9 +14,7 @@ using Resgrid.Tests.TrainingT2;
 namespace Resgrid.Tests.TrainingT5
 {
 	/// <summary>
-	/// T5 item 4, the Resgrid starter course library: every embedded starter loads and validates, carries Resgrid's own text (no standard
-	/// cited by number) under the Resgrid starter licence; a clone is a DRAFT department course that passes the course validator and keeps its
-	/// attribution (source, licence, revision) on the origin row and in the overview; partner slots are documentation only; the LMS gate applies.
+	/// The starter library's native templates, bundled SCORM packages and department draft workflow.
 	/// </summary>
 	[TestFixture, NonParallelizable]
 	public class LmsStarterCourseTests
@@ -47,6 +46,8 @@ namespace Resgrid.Tests.TrainingT5
 			foreach (var starter in LmsStarterCourseCatalog.Courses)
 			{
 				starter.License.Should().Be(LmsStarterCourseCatalog.ResgridLicense);
+				if (starter.IsScormCourse)
+					continue;
 				var text = string.Join("\n", new[] { starter.Title, starter.Summary, starter.OverviewHtml }
 					.Concat(starter.Modules.SelectMany(m => m.Lessons.Select(l => l.Title + "\n" + l.Html)))
 					.Concat(starter.Check.Questions.Select(q => q.Text + "\n" + string.Join("\n", q.Options) + "\n" + q.Explanation)));
@@ -57,7 +58,7 @@ namespace Resgrid.Tests.TrainingT5
 		}
 
 		[Test]
-		public void A_validator_finds_an_empty_module_a_blank_lesson_and_an_empty_bank()
+		public void A_validator_finds_an_empty_module_a_blank_lesson_an_empty_bank_and_an_unlinked_package()
 		{
 			var outline = new LmsCourseOutline
 			{
@@ -72,7 +73,8 @@ namespace Resgrid.Tests.TrainingT5
 						Lessons =
 						{
 							new LmsLesson { Kind = (int)LmsLessonKinds.Blocks, Title = "Blank", ContentHtml = "<p> </p>" },
-							new LmsLesson { Kind = (int)LmsLessonKinds.Assessment, Title = "Check", LmsQuestionBankId = 9 }
+							new LmsLesson { Kind = (int)LmsLessonKinds.Assessment, Title = "Check", LmsQuestionBankId = 9 },
+							new LmsLesson { Kind = (int)LmsLessonKinds.Scorm, Title = "Package" }
 						}
 					}
 				}
@@ -82,7 +84,8 @@ namespace Resgrid.Tests.TrainingT5
 
 			problems.Should().BeEquivalentTo(new[]
 			{
-				LmsCourseValidator.ModuleTitle + ":1", LmsCourseValidator.EmptyModule + ":1", LmsCourseValidator.LessonContent + ":2.1", LmsCourseValidator.AssessmentBank + ":2.2"
+				LmsCourseValidator.ModuleTitle + ":1", LmsCourseValidator.EmptyModule + ":1", LmsCourseValidator.LessonContent + ":2.1",
+				LmsCourseValidator.AssessmentBank + ":2.2", LmsCourseValidator.LessonContent + ":2.3"
 			});
 		}
 
@@ -135,6 +138,98 @@ namespace Resgrid.Tests.TrainingT5
 				LmsCourseValidator.Validate(outline, _world.LiveQuestionsByBank(), StringHelpers.HtmlToPlainText).Should().BeEmpty(starter.Key);
 			}
 			_world.Origins.Rows.Should().HaveCount(LmsStarterCourseCatalog.Courses.Count());
+		}
+
+		[Test]
+		public async Task Every_bundled_course_imports_with_a_required_scored_lesson_and_printable_materials()
+		{
+			var starters = LmsStarterCourseCatalog.Courses.Where(c => c.IsScormCourse).ToList();
+			starters.Select(c => c.Key).Should().BeEquivalentTo(new[]
+			{
+				"bloodborne-pathogens", "responder-behavioral-health", "roadway-incident-safety", "personal-vehicle-response",
+				"documentation-report-writing", "privacy-confidentiality", "respect-at-work", "hazard-communication",
+				"extinguisher-evacuation", "gdpr-annual", "hipaa-annual", "cybersecurity-annual"
+			});
+
+			foreach (var starter in starters)
+			{
+				var cloned = await _world.Starters.CloneAsync(_world.Lms.AdminActor, starter.Key, "fr");
+				cloned.Succeeded.Should().BeTrue(starter.Key);
+				cloned.LmsQuestionBankId.Should().BeNull();
+
+				var outline = await _world.Lms.CourseService.GetOutlineAsync(CourseStudioWorld.DepartmentId, cloned.LmsCourseVersionId);
+				var lesson = outline.Modules.Single().Lessons.Single();
+				lesson.Kind.Should().Be((int)LmsLessonKinds.Scorm);
+				lesson.IsRequired.Should().BeTrue();
+				lesson.LmsContentPackageId.Should().Be(cloned.LmsContentPackageId);
+				outline.Version.CategoryId.Should().BeNull("no template category has been installed");
+
+				var package = await _world.Standards.PackageService.GetPackageAsync(CourseStudioWorld.DepartmentId, lesson.LmsContentPackageId.Value);
+				package.Standard.Should().Be((int)LmsContentStandards.Scorm12);
+				package.Title.Should().Be(starter.Title);
+				var sco = LmsPackageManifest.Parse(package.ManifestJson).Items.Single();
+				sco.Href.Should().Be("index.html");
+				sco.MasteryScore.Should().Be(80);
+				Encoding.ASCII.GetString(_world.Starters.GetPrintableMaterial(starter.Key, instructorPlan: true), 0, 5).Should().Be("%PDF-");
+				Encoding.ASCII.GetString(_world.Starters.GetPrintableMaterial(starter.Key, instructorPlan: false), 0, 5).Should().Be("%PDF-");
+			}
+
+			(await _world.Standards.PackageService.ProcessQueueAsync(starters.Count)).Should().Be(starters.Count);
+			foreach (var package in _world.Standards.Packages.Rows)
+			{
+				package.Status.Should().Be((int)LmsContentPackageStatuses.Ready);
+				_world.Standards.Objects.Should().ContainKey(package.ContentPrefix + "overview.mp4");
+				_world.Standards.Objects.Should().ContainKey(package.ContentPrefix + "captions.vtt");
+			}
+		}
+
+		[Test]
+		public async Task A_bundled_course_reuses_its_package_and_a_passing_score_completes_the_course()
+		{
+			const string key = "bloodborne-pathogens";
+			_world.Lms.Categories.Add(new TrainingCategory { DepartmentId = CourseStudioWorld.DepartmentId, TrainingCategoryId = 91, Code = "OSHA-BBP" });
+
+			var first = await _world.Starters.CloneAsync(_world.Lms.AdminActor, key, "en");
+			var second = await _world.Starters.CloneAsync(_world.Lms.AdminActor, key, "en");
+			first.Succeeded.Should().BeTrue(first.Outcome);
+			second.Succeeded.Should().BeTrue(second.Outcome);
+			(await _world.Standards.PackageService.ProcessQueueAsync(2)).Should().Be(1);
+			var published = await _world.PublishAsync(second.LmsCourseVersionId);
+			var assignment = await _world.Lms.Learner.AssignAsync(_world.Lms.AdminActor, second.LmsCourseId,
+				[new ContentAudienceRule(ContentAudienceKinds.User, LmsWorld.Member)], null);
+			assignment.Error.Should().Be(LmsErrors.None);
+			var enrollment = _world.Lms.Enrollments.Rows.Single(e => e.LmsCourseId == second.LmsCourseId && e.UserId == LmsWorld.Member);
+			var lesson = _world.Lms.Lessons.Rows.Single(l => l.LmsCourseVersionId == second.LmsCourseVersionId);
+			var launch = await _world.Standards.Runtime.LaunchAsync(CourseStudioWorld.DepartmentId, LmsWorld.Member, enrollment.LmsEnrollmentId,
+				lesson.LmsLessonId, null, "https://site.test");
+			launch.Succeeded.Should().BeTrue(launch.Error.ToString());
+			var outcome = await _world.Standards.Runtime.CommitScormAsync(LmsStandardsWorld.TokenOf(launch.Url), new LmsScormCommit
+			{
+				Values = { ["cmi.core.lesson_status"] = "passed", ["cmi.core.score.raw"] = "80" },
+				Finish = true
+			});
+
+			second.LmsContentPackageId.Should().Be(first.LmsContentPackageId);
+			_world.Standards.Packages.Rows.Should().ContainSingle();
+			published.CategoryId.Should().Be(91);
+			outcome.Succeeded.Should().BeTrue(outcome.Error.ToString());
+			outcome.Registration.ScorePercent.Should().Be(80);
+			outcome.CourseCompleted.Should().BeTrue();
+		}
+
+		[Test]
+		public async Task Bundled_courses_require_authoring_access_and_do_not_create_a_draft_when_storage_is_unavailable()
+		{
+			const string key = "bloodborne-pathogens";
+			_world.Lms.Store.SetupGet(s => s.IsConfigured).Returns(false);
+
+			var denied = await _world.Starters.CloneAsync(_world.Lms.Actor(LmsWorld.Member), key, "en");
+			var unavailable = await _world.Starters.CloneAsync(_world.Lms.AdminActor, key, "en");
+
+			denied.Outcome.Should().Be(LmsStudioOutcomes.NotAllowed);
+			unavailable.Outcome.Should().Be(LmsStudioOutcomes.StarterPackageUnavailable);
+			_world.Lms.Courses.Rows.Should().BeEmpty();
+			_world.Standards.Packages.Rows.Should().BeEmpty();
 		}
 
 		[Test]

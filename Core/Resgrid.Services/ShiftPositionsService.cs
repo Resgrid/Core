@@ -83,6 +83,10 @@ namespace Resgrid.Services
 			var name = (position.Name ?? string.Empty).Trim();
 			if (name.Length == 0 || name.Length > ShiftPosition.MaxNameLength)
 				return RotationOutcome<ShiftPosition>.Fail(RotationErrors.InvalidName);
+			// Insert only: an edit keeps the key the seat was added with (M0464 holds one live seat per department, shift and key).
+			var presetKey = string.IsNullOrWhiteSpace(position.PresetKey) ? null : position.PresetKey.Trim().ToLowerInvariant();
+			if (presetKey != null && presetKey.Length > ShiftPosition.MaxPresetKeyLength)
+				return RotationOutcome<ShiftPosition>.Fail(RotationErrors.InvalidRule);
 			if (position.MinimumCount < 0 || position.MinimumCount > ShiftPosition.MaxMinimumCount || !Enum.IsDefined(typeof(SeatQualificationModes), position.QualificationMode))
 				return RotationOutcome<ShiftPosition>.Fail(RotationErrors.InvalidRule);
 			if (position.ActiveFromMinute.HasValue != position.ActiveToMinute.HasValue || Outside(position.ActiveFromMinute) || Outside(position.ActiveToMinute) ||
@@ -117,8 +121,12 @@ namespace Resgrid.Services
 			}
 			else
 			{
-				var row = new ShiftPosition { DepartmentId = position.DepartmentId, ShiftId = position.ShiftId, CreatedOn = now, CreatedByUserId = userId };
+				var row = new ShiftPosition
+				{
+					DepartmentId = position.DepartmentId, ShiftId = position.ShiftId, PresetKey = presetKey, CreatedOn = now, CreatedByUserId = userId
+				};
 				Copy(position, row, name);
+				// A second live seat with the same preset key throws the store's unique violation; the pack that set the key reads it as "exists".
 				saved = await _positions.InsertAsync(row, cancellationToken);
 			}
 
@@ -588,7 +596,7 @@ namespace Resgrid.Services
 		private static object Snapshot(ShiftPosition p) => new
 		{
 			p.ShiftPositionId, p.ShiftId, p.DepartmentGroupId, p.Name, p.RequiredRoleId, p.UnitId, p.MinimumCount, p.IsRequired, p.QualificationMode,
-			p.ActiveFromMinute, p.ActiveToMinute, p.SortOrder, p.IsDeleted
+			p.ActiveFromMinute, p.ActiveToMinute, p.SortOrder, p.PresetKey, p.IsDeleted
 		};
 
 		private void Audit(int departmentId, string userId, AuditLogTypes type, string before, string after)

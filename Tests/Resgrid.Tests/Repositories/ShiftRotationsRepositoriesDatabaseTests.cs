@@ -93,8 +93,8 @@ namespace Resgrid.Tests.Repositories
 		private ShiftSeatOverridesRepository SeatOverrides() => Repo((a, b, c, d) => new ShiftSeatOverridesRepository(a, b, c, d));
 
 		private IMigration[] Migrations() => IsPostgres
-			? new IMigration[] { new M0447_AddRotationsPg(), new M0448_AddShiftPositionsPg(), new M0459_AddSeatOverridesAndReliefTimeOffPg() }
-			: new IMigration[] { new M0447_AddRotations(), new M0448_AddShiftPositions(), new M0459_AddSeatOverridesAndReliefTimeOff() };
+			? new IMigration[] { new M0447_AddRotationsPg(), new M0448_AddShiftPositionsPg(), new M0459_AddSeatOverridesAndReliefTimeOffPg(), new M0464_AddShiftPositionPresetKeyPg() }
+			: new IMigration[] { new M0447_AddRotations(), new M0448_AddShiftPositions(), new M0459_AddSeatOverridesAndReliefTimeOff(), new M0464_AddShiftPositionPresetKey() };
 
 		[OneTimeSetUp]
 		public async Task Create_isolated_database()

@@ -24,7 +24,8 @@ namespace Resgrid.Model.Services
 
 		/// <summary>
 		/// Adds the chosen console presets to a shift as SM3 positions through <see cref="IShiftPositionsService"/> (which applies Shifts.Rotations and
-		/// Manage Rotations). A preset whose name the shift already has (any case) is never added twice.
+		/// Manage Rotations). A preset whose name the shift already has (any case), or that was added to it before (by <see cref="ShiftPosition.PresetKey"/>,
+		/// renamed or not), is reported as existing; two requests adding the same preset at once insert it once (M0464's unique index on the key).
 		/// </summary>
 		Task<EccPositionsResult> AddConsolePositionsAsync(int departmentId, string userId, int shiftId, IReadOnlyCollection<string> presetKeys,
 			CancellationToken cancellationToken = default);

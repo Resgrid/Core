@@ -629,50 +629,105 @@ namespace Resgrid.Tests.ShiftPacks
 			positions.Verify(p => p.EvaluateDayAsync(Dept, It.IsAny<int>(), null, false), Times.Exactly(EccPackService.MaxSeatEvaluations));
 		}
 
-		private static (EccPackService Service, Mock<IShiftPositionsService> Positions) Presets(List<ShiftPosition> afterInsert, int insertedId)
+		/// <summary>What the store throws when M0464's UX_ShiftPositions_Dept_Shift_PresetKey refuses a second live seat for a preset.</summary>
+		private static Npgsql.PostgresException PresetTaken() =>
+			new Npgsql.PostgresException("duplicate key value violates unique constraint \"ux_shiftpositions_dept_shift_presetkey\"", "ERROR", "ERROR", "23505");
+
+		/// <summary>
+		/// The ECC service over a positions service whose reads of shift 9 come from <paramref name="reads"/> (one call each, the last repeated) and
+		/// whose inserts run <paramref name="insert"/>; every position handed to SavePositionAsync is captured.
+		/// </summary>
+		private static (EccPackService Service, Mock<IShiftPositionsService> Positions, List<ShiftPosition> Saved) Presets(
+			Func<ShiftPosition, Task<RotationOutcome<ShiftPosition>>> insert = null, params Func<List<ShiftPosition>>[] reads)
 		{
-			var packs = Packs();
 			var shifts = new Mock<IShiftsService>();
 			shifts.Setup(s => s.GetShiftByIdAsync(9)).ReturnsAsync(new Shift { ShiftId = 9, DepartmentId = Dept, Name = "A" });
 			var positions = new Mock<IShiftPositionsService>();
-			positions.SetupSequence(p => p.GetPositionsAsync(Dept, 9)).ReturnsAsync(new List<ShiftPosition>()).ReturnsAsync(afterInsert);
+			var read = 0;
+			positions.Setup(p => p.GetPositionsAsync(Dept, 9)).Returns(() =>
+			{
+				var next = reads.Length == 0 ? () => new List<ShiftPosition>() : reads[Math.Min(read++, reads.Length - 1)];
+				return Task.FromResult(next());
+			});
+			var saved = new List<ShiftPosition>();
 			positions.Setup(p => p.SavePositionAsync(It.IsAny<ShiftPosition>(), Admin, It.IsAny<CancellationToken>()))
-				.ReturnsAsync((ShiftPosition p, string _, CancellationToken _) => RotationOutcome<ShiftPosition>.Ok(new ShiftPosition { ShiftPositionId = insertedId, Name = p.Name }));
-			positions.Setup(p => p.DeletePositionAsync(Dept, It.IsAny<int>(), Admin, It.IsAny<CancellationToken>())).ReturnsAsync(RotationOutcome<bool>.Ok(true));
-			return (new EccPackService(packs.Object, positions.Object, shifts.Object, Mock.Of<IPersonnelRolesService>(), Mock.Of<IRosterService>(), Departments().Object,
-				Mock.Of<IUserProfileService>()), positions);
+				.Returns((ShiftPosition p, string _, CancellationToken _) =>
+				{
+					saved.Add(p);
+					return insert != null
+						? insert(p)
+						: Task.FromResult(RotationOutcome<ShiftPosition>.Ok(new ShiftPosition { ShiftPositionId = 20 + saved.Count, Name = p.Name, PresetKey = p.PresetKey }));
+				});
+			return (new EccPackService(Packs().Object, positions.Object, shifts.Object, Mock.Of<IPersonnelRolesService>(), Mock.Of<IRosterService>(), Departments().Object,
+				Mock.Of<IUserProfileService>()), positions, saved);
 		}
 
 		[Test]
-		public async Task A_preset_another_admin_added_at_the_same_time_is_kept_once_and_reported_as_existing()
+		public async Task A_preset_another_request_inserted_first_is_reported_as_existing_and_nothing_is_removed()
 		{
-			var (service, positions) = Presets(new List<ShiftPosition>
-			{
-				new ShiftPosition { ShiftPositionId = 7, DepartmentId = Dept, ShiftId = 9, Name = "Call taker" },
-				new ShiftPosition { ShiftPositionId = 11, DepartmentId = Dept, ShiftId = 9, Name = "Call taker" }
-			}, 11);
+			// Both requests read the shift before either inserted; the unique index refuses this one's insert.
+			var (service, positions, saved) = Presets(_ => Task.FromException<RotationOutcome<ShiftPosition>>(PresetTaken()),
+				() => new List<ShiftPosition>(),
+				() => new List<ShiftPosition> { new ShiftPosition { ShiftPositionId = 7, DepartmentId = Dept, ShiftId = 9, Name = "Call taker", PresetKey = "call-taker" } });
 
 			var result = await service.AddConsolePositionsAsync(Dept, Admin, 9, new[] { "call-taker" });
 
 			var outcome = result.Positions.Should().ContainSingle().Subject;
 			outcome.Outcome.Should().Be(EccPositionOutcomes.Exists);
-			outcome.ShiftPositionId.Should().Be(7);
-			positions.Verify(p => p.DeletePositionAsync(Dept, 11, Admin, It.IsAny<CancellationToken>()), Times.Once);
+			outcome.ShiftPositionId.Should().Be(7, "the seat the other request added is the one kept");
+			saved.Should().ContainSingle().Which.PresetKey.Should().Be("call-taker");
+			positions.Verify(p => p.DeletePositionAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
 		}
 
 		[Test]
-		public async Task The_first_insert_of_a_preset_is_kept()
+		public async Task The_first_insert_of_a_preset_is_added_with_its_key_and_not_read_back()
 		{
-			var (service, positions) = Presets(new List<ShiftPosition>
-			{
-				new ShiftPosition { ShiftPositionId = 7, DepartmentId = Dept, ShiftId = 9, Name = "Call taker" },
-				new ShiftPosition { ShiftPositionId = 11, DepartmentId = Dept, ShiftId = 9, Name = "Call taker" }
-			}, 7);
+			var (service, positions, saved) = Presets();
+
+			var result = await service.AddConsolePositionsAsync(Dept, Admin, 9, new[] { "CALL-TAKER", "supervisor" });
+
+			result.Positions.Select(p => (p.Key, p.Outcome, p.ShiftPositionId)).Should().Equal(
+				("call-taker", EccPositionOutcomes.Added, (int?)21), ("supervisor", EccPositionOutcomes.Added, (int?)22));
+			saved.Select(p => p.PresetKey).Should().Equal("call-taker", "supervisor");
+			positions.Verify(p => p.GetPositionsAsync(Dept, 9), Times.Once);
+			positions.Verify(p => p.DeletePositionAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+		}
+
+		[Test]
+		public async Task A_preset_seat_the_department_renamed_still_counts_as_the_preset()
+		{
+			var (service, _, saved) = Presets(null,
+				() => new List<ShiftPosition> { new ShiftPosition { ShiftPositionId = 5, DepartmentId = Dept, ShiftId = 9, Name = "Intake", PresetKey = "call-taker" } });
 
 			var result = await service.AddConsolePositionsAsync(Dept, Admin, 9, new[] { "call-taker" });
 
-			result.Positions.Should().ContainSingle().Which.Outcome.Should().Be(EccPositionOutcomes.Added);
-			positions.Verify(p => p.DeletePositionAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+			result.Positions.Should().ContainSingle().Which.Should().BeEquivalentTo(new { Outcome = EccPositionOutcomes.Exists, ShiftPositionId = (int?)5 });
+			saved.Should().BeEmpty();
+		}
+
+		[Test]
+		public async Task A_refused_preset_whose_winner_cannot_be_read_is_still_existing_and_the_rest_are_added()
+		{
+			var (service, _, _) = Presets(p => p.PresetKey == "call-taker"
+					? Task.FromException<RotationOutcome<ShiftPosition>>(PresetTaken())
+					: Task.FromResult(RotationOutcome<ShiftPosition>.Ok(new ShiftPosition { ShiftPositionId = 30, Name = p.Name, PresetKey = p.PresetKey })),
+				() => new List<ShiftPosition>(),
+				() => throw new TimeoutException("read lost"));
+
+			var result = await service.AddConsolePositionsAsync(Dept, Admin, 9, new[] { "call-taker", "supervisor" });
+
+			result.Positions.Select(p => (p.Key, p.Outcome, p.ShiftPositionId)).Should().Equal(
+				("call-taker", EccPositionOutcomes.Exists, (int?)null), ("supervisor", EccPositionOutcomes.Added, (int?)30));
+		}
+
+		[Test]
+		public async Task Other_store_errors_on_a_preset_insert_are_not_read_as_existing()
+		{
+			var (service, _, _) = Presets(_ => Task.FromException<RotationOutcome<ShiftPosition>>(new TimeoutException("connection lost")));
+
+			Func<Task> add = () => service.AddConsolePositionsAsync(Dept, Admin, 9, new[] { "call-taker" });
+
+			await add.Should().ThrowAsync<TimeoutException>();
 		}
 
 		// ---------------------------------------------------------------- EOC (CR126, CR139)

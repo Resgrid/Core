@@ -125,21 +125,39 @@ namespace Resgrid.Services
 					result.Positions.Add(new EccPositionOutcome { Key = key, Outcome = EccPositionOutcomes.Unknown });
 					continue;
 				}
-				if (names.Contains(preset.Name))
+				// A seat added from this preset before (renamed or not), or one the department named like it.
+				var already = existing.FirstOrDefault(p => string.Equals(p.PresetKey, preset.Key, StringComparison.OrdinalIgnoreCase));
+				if (already != null || names.Contains(preset.Name))
 				{
 					result.Positions.Add(new EccPositionOutcome
 					{
 						Key = preset.Key, Name = preset.Name, Outcome = EccPositionOutcomes.Exists,
-						ShiftPositionId = existing.FirstOrDefault(p => string.Equals((p.Name ?? string.Empty).Trim(), preset.Name, StringComparison.CurrentCultureIgnoreCase))?.ShiftPositionId
+						ShiftPositionId = (already ?? existing.FirstOrDefault(p => string.Equals((p.Name ?? string.Empty).Trim(), preset.Name, StringComparison.CurrentCultureIgnoreCase)))?.ShiftPositionId
 					});
 					continue;
 				}
 
-				var outcome = await _positions.SavePositionAsync(new ShiftPosition
+				RotationOutcome<ShiftPosition> outcome;
+				try
 				{
-					DepartmentId = departmentId, ShiftId = shiftId, Name = preset.Name, MinimumCount = Math.Max(0, preset.MinimumCount), IsRequired = preset.IsRequired,
-					QualificationMode = 0, SortOrder = nextOrder
-				}, userId, cancellationToken);
+					outcome = await _positions.SavePositionAsync(new ShiftPosition
+					{
+						DepartmentId = departmentId, ShiftId = shiftId, Name = preset.Name, MinimumCount = Math.Max(0, preset.MinimumCount), IsRequired = preset.IsRequired,
+						QualificationMode = 0, SortOrder = nextOrder, PresetKey = preset.Key
+					}, userId, cancellationToken);
+				}
+				catch (Exception ex) when (ShiftPackStoreErrors.IsUniqueViolation(ex))
+				{
+					// Another request added this preset between the read above and the insert: UX_ShiftPositions_Dept_Shift_PresetKey (M0464) kept its
+					// seat and refused this one, so nothing is left to remove. Reported like a repeat.
+					names.Add(preset.Name);
+					result.Positions.Add(new EccPositionOutcome
+					{
+						Key = preset.Key, Name = preset.Name, Outcome = EccPositionOutcomes.Exists,
+						ShiftPositionId = await PresetPositionIdAsync(departmentId, shiftId, preset.Key)
+					});
+					continue;
+				}
 				if (outcome == null || !outcome.Succeeded)
 				{
 					result.Positions.Add(new EccPositionOutcome
@@ -153,47 +171,29 @@ namespace Resgrid.Services
 				}
 				names.Add(preset.Name);
 				nextOrder++;
-				var addedId = outcome.Value?.ShiftPositionId;
-				var kept = await KeptPositionAsync(departmentId, shiftId, preset.Name, addedId, userId, cancellationToken);
-				result.Positions.Add(kept.HasValue
-					? new EccPositionOutcome { Key = preset.Key, Name = preset.Name, Outcome = EccPositionOutcomes.Exists, ShiftPositionId = kept.Value }
-					: new EccPositionOutcome { Key = preset.Key, Name = preset.Name, Outcome = EccPositionOutcomes.Added, ShiftPositionId = addedId });
+				result.Positions.Add(new EccPositionOutcome
+				{
+					Key = preset.Key, Name = preset.Name, Outcome = EccPositionOutcomes.Added, ShiftPositionId = outcome.Value?.ShiftPositionId
+				});
 			}
 			return result;
 		}
 
 		/// <summary>
-		/// Positions have no unique name, so two admins adding the same preset at once can both insert it. After an insert the shift is read again:
-		/// the first row with the preset's name (lowest id) is the one kept, and a later row this request inserted is removed again. Returns the kept
-		/// position's id when this request's row lost (reported as <see cref="EccPositionOutcomes.Exists"/>, as for a repeat), else null.
+		/// The live seat another request added from the preset (the one the unique index kept), read after this request's insert was refused. Null
+		/// when the read fails: the outcome is "exists" either way, only its id is missing.
 		/// </summary>
-		private async Task<int?> KeptPositionAsync(int departmentId, int shiftId, string name, int? addedId, string userId, CancellationToken cancellationToken)
+		private async Task<int?> PresetPositionIdAsync(int departmentId, int shiftId, string presetKey)
 		{
-			if (!addedId.HasValue)
-				return null;
 			try
 			{
-				var first = (await _positions.GetPositionsAsync(departmentId, shiftId) ?? new List<ShiftPosition>())
-					.Where(p => p != null && !p.IsDeleted && string.Equals((p.Name ?? string.Empty).Trim(), name, StringComparison.CurrentCultureIgnoreCase))
-					.OrderBy(p => p.ShiftPositionId).FirstOrDefault();
-				if (first == null || first.ShiftPositionId == addedId.Value)
-					return null;
-				var removed = await _positions.DeletePositionAsync(departmentId, addedId.Value, userId, cancellationToken);
-				if (removed == null || !removed.Succeeded)
-				{
-					Logging.LogError($"ECC pack: shift {shiftId} got the console position \"{name}\" twice and the second could not be removed ({removed?.Error}).");
-					return null;
-				}
-				return first.ShiftPositionId;
+				return (await _positions.GetPositionsAsync(departmentId, shiftId) ?? new List<ShiftPosition>())
+					.Where(p => p != null && !p.IsDeleted && string.Equals(p.PresetKey, presetKey, StringComparison.OrdinalIgnoreCase))
+					.OrderBy(p => p.ShiftPositionId).FirstOrDefault()?.ShiftPositionId;
 			}
-			catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+			catch (Exception ex) when (!(ex is OperationCanceledException))
 			{
-				throw;
-			}
-			catch (Exception ex)
-			{
-				// The insert stands; only the duplicate check failed.
-				Logging.LogException(ex, $"ECC pack: shift {shiftId}'s positions could not be read again after adding a console position.");
+				Logging.LogException(ex, $"ECC pack: shift {shiftId}'s positions could not be read again after another request added the console preset \"{presetKey}\".");
 				return null;
 			}
 		}

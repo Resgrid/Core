@@ -150,8 +150,12 @@ jobs:
         build-args: BUILD_VERSION=${{ steps.version.outputs.version }}
         tags: ${{ steps.meta.outputs.tags }}
         labels: ${{ steps.meta.outputs.labels }}
-        cache-from: type=gha
-        cache-to: type=gha,mode=max
+        # One cache scope per image. Without a scope every matrix job reads and writes the default
+        # "buildkit" scope, so each job overwrites the others' cache index and most layers rebuild
+        # every run (the sealing Maven build then re-downloads everything and gets HTTP 429 from
+        # Maven Central).
+        cache-from: type=gha,scope=${{ matrix.image }}
+        cache-to: type=gha,mode=max,scope=${{ matrix.image }}
 
   # ───────────────────────────────────────────────
   # GitHub Release – created after all Docker images are pushed

@@ -18,22 +18,21 @@ ARG BUILD_VERSION
 WORKDIR /app
 EXPOSE 80
 
-#FROM node:18.19-alpine3.19 AS node_base
+## Node for the SPA build (npm install + vite build of Areas/User/Apps during publish). It is copied
+## from the official image instead of installed from NodeSource's apt repo: NodeSource's nodejs
+## package Depends on python3, and apt could not resolve python3 against the DHI repo's ncurses
+## packages (Actions run 1097, 2026-12-09). The SPA has no node-gyp dependencies, so python3 is not
+## needed. Pinned to the multi-arch index digest of the tag; keep the major in step with node-version
+## in .github/workflows/dotnet.yml.
+FROM --platform=$BUILDPLATFORM node:22.23.5-trixie-slim@sha256:f0960f8dc047f358e3fb428f36ccba21732194fa5f0cac849f401e63e62fb9e6 AS node
 #FROM mcr.microsoft.com/dotnet/sdk:9.0.202-noble-amd64 AS build
 ## The SDK stages run on the build host's platform (BUILDPLATFORM) even for an arm64 image, so
 ## node, libman, restore and publish never run under QEMU. The publish output is portable IL
 ## (no RID, no apphost) that runs on either architecture; only the native wkhtmltopdf below is
 ## installed for the target platform.
 FROM --platform=$BUILDPLATFORM dhi.io/dotnet:9.0.314-sdk-debian13@sha256:a5ea1c5986cee5fc476a7e523cf4af9c06506c9a835a0197bfad52f8537e35ab AS build
-#RUN apt-get update && apt-get install nodejs
-#COPY --from=node_base . .
-#COPY --from=node_base /usr/lib /usr/lib
-#COPY --from=node_base /usr/local/share /usr/local/share
-#COPY --from=node_base /usr/local/lib /usr/local/lib
-#COPY --from=node_base /usr/local/include /usr/local/include
-#COPY --from=node_base /usr/local/bin /usr/local/bin
 RUN apt-get update
-RUN apt-get install -y ca-certificates curl gnupg
+RUN apt-get install -y ca-certificates
 ## The hardened DHI image marks tzdata as installed (dpkg) but ships none of the
 ## zone files, so a plain "apt-get install tzdata" is a no-op. --reinstall forces
 ## re-extraction; the test asserts the zone files are really present so the build
@@ -41,8 +40,15 @@ RUN apt-get install -y ca-certificates curl gnupg
 RUN DEBIAN_FRONTEND=noninteractive apt-get install -y --reinstall --no-install-recommends tzdata \
     && test -f /usr/share/zoneinfo/America/New_York \
     && test -f /usr/share/zoneinfo/Asia/Kolkata
-RUN curl -sL https://deb.nodesource.com/setup_20.x  | bash -
-RUN apt-get -y install nodejs
+## Same layout as the official image (node binary + bundled npm), linked into /usr/bin, which is on
+## PATH for the msbuild Exec tasks that run npm. The version check fails the build here, not in publish.
+COPY --from=node /usr/local/bin/node /usr/local/bin/node
+COPY --from=node /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/npm
+RUN ln -sf /usr/local/bin/node /usr/bin/node \
+    && ln -sf /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/bin/npm \
+    && ln -sf /usr/local/lib/node_modules/npm/bin/npx-cli.js /usr/bin/npx \
+    && node --version \
+    && npm --version
 ARG BUILD_VERSION
 WORKDIR /src
 ## Root MSBuild files must be present for the restore layer, otherwise the

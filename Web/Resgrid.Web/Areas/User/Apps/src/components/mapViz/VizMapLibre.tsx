@@ -123,7 +123,7 @@ function padBounds(box: [[number, number], [number, number]], fraction: number):
   ];
 }
 
-export default function VizMapLibre(props: VizMapProps & { styleUrl: string }) {
+export default function VizMapLibre(props: VizMapProps & { styleUrl: string; onGlUnavailable?: () => void }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<GlMap | null>(null);
   const libRef = useRef<MapLibreModule | null>(null);
@@ -147,14 +147,21 @@ export default function VizMapLibre(props: VizMapProps & { styleUrl: string }) {
       }
 
       libRef.current = maplibre;
-      map = new maplibre.Map({
-        container: containerRef.current,
-        style: props.styleUrl,
-        center: [-98.35, 39.5],
-        zoom: 3,
-        fadeDuration: document.hidden ? 0 : 300,
-        attributionControl: { compact: true, customAttribution: props.attribution || undefined },
-      });
+      try {
+        map = new maplibre.Map({
+          container: containerRef.current,
+          style: props.styleUrl,
+          center: [-98.35, 39.5],
+          zoom: 3,
+          fadeDuration: document.hidden ? 0 : 300,
+          attributionControl: { compact: true, customAttribution: props.attribution || undefined },
+        });
+      } catch (constructError) {
+        // No usable WebGL2 context (GPUInitializationError): the visualizer swaps in the Leaflet map.
+        console.warn('MapLibre visualizer map unavailable, using the raster map', constructError);
+        propsRef.current.onGlUnavailable?.();
+        return;
+      }
       map.addControl(new maplibre.NavigationControl({ showCompass: false }), 'top-left');
       map.once('load', () => {
         if (cancelled) {

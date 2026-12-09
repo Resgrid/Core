@@ -1941,6 +1941,19 @@ namespace Resgrid.Services
 			return false;
 		}
 
+		public async Task<bool> CanUserRsvpToCalendarEventAsync(string userId, int calendarItemId)
+		{
+			var item = await _calendarService.GetCalendarItemByIdAsync(calendarItemId);
+
+			if (item == null || string.IsNullOrWhiteSpace(userId) || item.SignupType == (int)CalendarItemSignupTypes.None)
+				return false;
+
+			// The event's own department with its full roster, as for check-in; the check-in mode plays no part.
+			var department = await _departmentsService.GetDepartmentByIdAsync(item.DepartmentId);
+
+			return IsCurrentCalendarDepartmentMember(department, userId);
+		}
+
 		public async Task<bool> CanUserAdminCheckInCalendarEventAsync(string userId, int calendarItemId, string targetUserId)
 		{
 			var item = await _calendarService.GetCalendarItemByIdAsync(calendarItemId);

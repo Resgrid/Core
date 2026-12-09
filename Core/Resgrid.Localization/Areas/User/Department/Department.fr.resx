@@ -2664,4 +2664,28 @@
   <data name="EmailCallUnitDispatchNoUnits" xml:space="preserve">
     <value>Choisissez au moins une unité, ou une autre option pour « Engager les unités sur les appels par e-mail ».</value>
   </data>
+  <data name="CallNumberRenumber" xml:space="preserve">
+    <value>Renuméroter cette année</value>
+  </data>
+  <data name="CallNumberRenumberButton" xml:space="preserve">
+    <value>Renuméroter les appels enregistrés depuis le {0}</value>
+  </data>
+  <data name="CallNumberRenumberHelp" xml:space="preserve">
+    <value>Attribue à chaque appel enregistré depuis le début de l'année de numérotation un nouveau numéro selon le modèle enregistré, dans l'ordre d'enregistrement des appels. Utilisez-le après avoir modifié le début de l'année, le nom de l'année ou le modèle pour que les appels antérieurs de cette année correspondent. Les appels supprimés conservent leurs numéros.</value>
+  </data>
+  <data name="CallNumberRenumberConfirm" xml:space="preserve">
+    <value>Renuméroter tous les appels enregistrés depuis le {0} ? Chaque appel reçoit un nouveau numéro dans l'ordre de son enregistrement. Les numéros déjà envoyés, imprimés ou partagés ne correspondront plus aux appels. Cette action est irréversible.</value>
+  </data>
+  <data name="CallNumberRenumbered" xml:space="preserve">
+    <value>Appels enregistrés depuis le {2} renumérotés : {0} appels sur {1} ont de nouveaux numéros.</value>
+  </data>
+  <data name="CallNumberRenumberNoYear" xml:space="preserve">
+    <value>Rien n'a été renuméroté. Le modèle de numéro d'appel ne contient ni année, ni mois, ni jour : ses numéros ne recommencent jamais et il n'y a aucune année à renuméroter.</value>
+  </data>
+  <data name="CallNumberCarriedOver" xml:space="preserve">
+    <value>Des appels enregistrés avant le début de cette année de numérotation ont déjà des numéros portant le nom de cette année, jusqu'à {0} : cette année continue donc après eux au lieu de recommencer à 1. Pour recommencer à 1, utilisez un nom d'année que ces appels n'ont pas : une année fiscale est généralement nommée d'après l'année où elle se termine.</value>
+  </data>
+  <data name="CallNumberEarlierNumbers" xml:space="preserve">
+    <value>{0} appels enregistrés depuis le {1} ont encore des numéros antérieurs au changement d'année de numérotation, de nom d'année ou de modèle. Renumérotez les appels de cette année pour leur donner les numéros de cette année.</value>
+  </data>
 </root>

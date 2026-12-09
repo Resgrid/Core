@@ -1102,8 +1102,9 @@ namespace Resgrid.Services
 
 		/// <summary>Eligible: the member could be sent to (the long-standing result). Delivered: at least one channel reported it sent.</summary>
 		/// <param name="honourStaffingSuppression">False only for shift notices whose department exempts them (SendShiftNotificationAsync).</param>
+		/// <param name="rsvpItem">An RSVP event: the email carries Yes / No / Maybe buttons instead of the reply line.</param>
 		private async Task<(bool Eligible, bool Delivered)> SendNotificationCoreAsync(string userId, int departmentId, string message, string departmentNumber, Department department, string title, UserProfile profile, bool sendToICApp, string eventCode,
-			bool honourStaffingSuppression = true)
+			bool honourStaffingSuppression = true, CalendarItem rsvpItem = null)
 		{
 			if (Config.SystemBehaviorConfig.DoNotBroadcast && !Config.SystemBehaviorConfig.BypassDoNotBroadcastDepartments.Contains(departmentId))
 				return (false, false);
@@ -1135,7 +1136,10 @@ namespace Resgrid.Services
 				{
 					try
 					{
-						delivered |= await _emailService.SendNotificationAsync(userId, $"{title} {message}", departmentId, profile);
+						if (rsvpItem != null)
+							delivered |= await _emailService.SendCalendarRsvpEmailAsync(userId, rsvpItem, title, message, false, profile);
+						else
+							delivered |= await _emailService.SendNotificationAsync(userId, $"{title} {message}", departmentId, profile);
 
 					}
 					catch (Exception ex)
@@ -1174,7 +1178,33 @@ namespace Resgrid.Services
 			return (true, delivered);
 		}
 
-		public async Task<bool> SendCalendarAsync(string userId, int departmentId, string message, string departmentNumber, string title = "Notification", UserProfile profile = null, Department department = null)
+		public Task<bool> SendCalendarAsync(string userId, int departmentId, string message, string departmentNumber, string title = "Notification", UserProfile profile = null, Department department = null)
+		{
+			return SendCalendarCoreAsync(userId, departmentId, message, departmentNumber, title, profile, null);
+		}
+
+		public Task<bool> SendCalendarRsvpAsync(CalendarItem calendarItem, string userId, string message, string departmentNumber, string title, UserProfile profile = null,
+			Department department = null)
+		{
+			if (calendarItem == null)
+				return Task.FromResult(false);
+
+			return SendCalendarCoreAsync(userId, calendarItem.DepartmentId, message, departmentNumber, title, profile, calendarItem);
+		}
+
+		public async Task<bool> SendCalendarRsvpNotificationAsync(CalendarItem calendarItem, string userId, string message, string departmentNumber, Department department,
+			string title, UserProfile profile = null)
+		{
+			if (calendarItem == null)
+				return false;
+
+			return (await SendNotificationCoreAsync(userId, calendarItem.DepartmentId, message, departmentNumber, department, title, profile, false, null,
+				rsvpItem: calendarItem)).Eligible;
+		}
+
+		/// <param name="rsvpItem">An RSVP event: the email carries Yes / No / Maybe buttons instead of the reply line.</param>
+		private async Task<bool> SendCalendarCoreAsync(string userId, int departmentId, string message, string departmentNumber, string title, UserProfile profile,
+			CalendarItem rsvpItem)
 		{
 			if (Config.SystemBehaviorConfig.DoNotBroadcast && !Config.SystemBehaviorConfig.BypassDoNotBroadcastDepartments.Contains(departmentId))
 				return false;
@@ -1203,7 +1233,10 @@ namespace Resgrid.Services
 				{
 					try
 					{
-						await _emailService.SendCalendarAsync(userId, $"{title} {message}", departmentId, profile);
+						if (rsvpItem != null)
+							await _emailService.SendCalendarRsvpEmailAsync(userId, rsvpItem, title, message, true, profile);
+						else
+							await _emailService.SendCalendarAsync(userId, $"{title} {message}", departmentId, profile);
 
 					}
 					catch (Exception ex)

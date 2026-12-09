@@ -474,7 +474,7 @@ namespace Resgrid.Tests.Services
 			Issued("b", new DateTime(2026, 3, 1, 7, 5, 0));
 			Issued("c", new DateTime(2026, 3, 2, 23, 59, 0));
 
-			(await _service.RenumberCallsForYearAsync(Dept, new DateTime(2026, 6, 1))).Should().BeTrue();
+			(await _service.RenumberCallsForYearAsync(Dept, new DateTime(2026, 6, 1))).Renumbered.Should().BeTrue();
 
 			_calls.Single(c => c.CallId == 2).Number.Should().Be("20260301-0705-01");
 			_calls.Single(c => c.CallId == 1).Number.Should().Be("20260301-0915-02");
@@ -552,7 +552,7 @@ namespace Resgrid.Tests.Services
 			Issued("z", new DateTime(2025, 12, 30));
 			await _sequences.RaiseFloorAsync(Dept, "2026-#", 40, "admin", DateTime.UtcNow);
 
-			(await _service.RenumberCallsForYearAsync(Dept, new DateTime(2026, 6, 1))).Should().BeTrue();
+			(await _service.RenumberCallsForYearAsync(Dept, new DateTime(2026, 6, 1))).Renumbered.Should().BeTrue();
 
 			_calls.Single(c => c.CallId == 2).Number.Should().Be("2026-040");
 			_calls.Single(c => c.CallId == 1).Number.Should().Be("2026-041");
@@ -578,7 +578,7 @@ namespace Resgrid.Tests.Services
 				Issued(created, new DateTime(2026, 10, 6));
 			};
 
-			(await _service.RenumberCallsForYearAsync(Dept, new DateTime(2026, 6, 1))).Should().BeTrue();
+			(await _service.RenumberCallsForYearAsync(Dept, new DateTime(2026, 6, 1))).Renumbered.Should().BeTrue();
 
 			_calls.Where(c => !c.IsDeleted && c.LoggedOn < new DateTime(2026, 3, 1)).OrderBy(c => c.LoggedOn).Select(c => c.Number)
 				.Should().Equal(new[] { "2026-001", "2026-003", "2026-004", "2026-005" }, "2026-002 still belongs to the deleted call");
@@ -595,7 +595,7 @@ namespace Resgrid.Tests.Services
 			Issued("2026-009", new DateTime(2026, 1, 5));
 			(await _sequences.TakeNextAsync(Dept, "2026-#", 9)).Should().Be(10);
 
-			(await _service.RenumberCallsForYearAsync(Dept, new DateTime(2026, 6, 1))).Should().BeTrue();
+			(await _service.RenumberCallsForYearAsync(Dept, new DateTime(2026, 6, 1))).Renumbered.Should().BeTrue();
 
 			_calls.Select(c => c.Number).Should().Equal(new[] { "2026-001", "2026-002" });
 			(await _service.AllocateCallNumberAsync(Dept, new DateTime(2026, 6, 1))).Should().Be("2026-003");
@@ -607,7 +607,7 @@ namespace Resgrid.Tests.Services
 			_saved = new CallNumberingConfig { Pattern = "{SEQ}", SequenceWidth = 6 };
 			Issued("000005", new DateTime(2026, 3, 1));
 
-			(await _service.RenumberCallsForYearAsync(Dept, new DateTime(2026, 6, 1))).Should().BeFalse();
+			(await _service.RenumberCallsForYearAsync(Dept, new DateTime(2026, 6, 1))).Renumbered.Should().BeFalse();
 			_calls.Single().Number.Should().Be("000005");
 		}
 
@@ -648,6 +648,92 @@ namespace Resgrid.Tests.Services
 		}
 
 		[Test]
+		public async Task Moving_to_a_November_year_after_it_started_restarts_at_01_and_renumbering_brings_its_calls_across()
+		{
+			// A department on the calendar year that raised its next number to continue an older system's count, then in
+			// December sets its numbering year to start on November 1. The calls it logged since November 1 carry on the
+			// calendar numbers until the year is renumbered.
+			_department.TimeZone = "Eastern Standard Time";
+			Issued("26-1", new DateTime(2026, 9, 20, 14, 0, 0, DateTimeKind.Utc));
+			await _sequences.RaiseFloorAsync(Dept, "26-#", 1154, "admin", new DateTime(2026, 10, 10, 12, 0, 0, DateTimeKind.Utc));
+			Issued("26-1154", new DateTime(2026, 10, 10, 16, 0, 0, DateTimeKind.Utc));
+			Issued("26-1155", new DateTime(2026, 11, 1, 3, 30, 0, DateTimeKind.Utc));   // 23:30 on 31 October in Ontario
+			Issued("26-1156", new DateTime(2026, 11, 1, 15, 55, 0, DateTimeKind.Utc));
+			Issued("26-1157", new DateTime(2026, 11, 20, 9, 0, 0, DateTimeKind.Utc));
+			Issued("26-1158", new DateTime(2026, 12, 8, 15, 30, 0, DateTimeKind.Utc));
+			Issued("26-1159", new DateTime(2026, 12, 8, 16, 0, 0, DateTimeKind.Utc), deleted: true);
+			_sequences.Rows["26-#"].LastSequence = 1159;
+			var december = new DateTime(2026, 12, 9, 15, 0, 0, DateTimeKind.Utc);
+
+			// On the calendar year nothing is out of place: every 2026 call has a 2026 number.
+			var calendar = await _service.GetYearStatusAsync(Dept, december);
+			calendar.CanRenumber.Should().BeTrue();
+			calendar.RenumberFrom.Should().Be(new DateTime(2026, 1, 1));
+			calendar.CallsWithEarlierNumbers.Should().Be(0);
+			calendar.CarriedOverNumber.Should().BeNull();
+
+			// Named by the year it starts in, November 2026 to October 2027 is "26" again: it carries on after the calendar
+			// numbers with the same text, the next number cannot be lowered under them, and the page says why.
+			var current = await _service.GetNextAsync(Dept, null, december);
+			var startYear = await _service.SaveAsync(Dept, "admin", new CallNumberingUpdate { Pattern = "{YY}-{SEQ}", SequenceWidth = 2, YearStartMonth = 11, YearStartDay = 1, YearLabel = (int)NumberingYearLabel.StartYear, ScopeKey = current.ScopeKey, NextSequence = 1 });
+			startYear.BelowCurrent.Should().NotBeNull();
+			startYear.BelowCurrent.NextNumber.Should().Be("26-1160");
+			var startYearStatus = await _service.GetYearStatusAsync(Dept, december);
+			startYearStatus.RenumberFrom.Should().Be(new DateTime(2026, 11, 1));
+			startYearStatus.CarriedOverNumber.Should().Be("26-1155", "the last calendar-2026 call before local midnight on 1 November");
+			startYearStatus.CallsWithEarlierNumbers.Should().Be(0);
+
+			// Named by the year it ends in, it is "27": a new sequence from 01, and the year's calls still carry 26- numbers.
+			await _service.SaveAsync(Dept, "admin", new CallNumberingUpdate { Pattern = "{YY}-{SEQ}", SequenceWidth = 2, YearStartMonth = 11, YearStartDay = 1, YearLabel = (int)NumberingYearLabel.EndYear });
+			(await _service.GetNextAsync(Dept, null, december)).NextNumber.Should().Be("27-01");
+			var endYearStatus = await _service.GetYearStatusAsync(Dept, december);
+			endYearStatus.CarriedOverNumber.Should().BeNull();
+			endYearStatus.CallsWithEarlierNumbers.Should().Be(3, "the deleted call keeps its number and is not counted");
+
+			var renumbered = await _service.RenumberCallsForYearAsync(Dept, december);
+			renumbered.Renumbered.Should().BeTrue();
+			renumbered.From.Should().Be(new DateTime(2026, 11, 1));
+			renumbered.Calls.Should().Be(3);
+			renumbered.Changed.Should().Be(3);
+
+			_calls.OrderBy(c => c.LoggedOn).Select(c => c.Number).Should().Equal("26-1", "26-1154", "26-1155", "27-01", "27-02", "27-03", "26-1159");
+			(await _service.GetYearStatusAsync(Dept, december)).CallsWithEarlierNumbers.Should().Be(0);
+			(await _service.AllocateCallNumberAsync(Dept, december)).Should().Be("27-04");
+
+			var again = await _service.RenumberCallsForYearAsync(Dept, december);
+			again.Changed.Should().Be(0, "a renumbered year already holds its own numbers");
+		}
+
+		[Test]
+		public async Task A_pattern_that_never_restarts_has_no_year_to_renumber()
+		{
+			_saved = new CallNumberingConfig { Pattern = "{SEQ}", SequenceWidth = 6 };
+
+			var status = await _service.GetYearStatusAsync(Dept, new DateTime(2026, 12, 9));
+
+			status.CanRenumber.Should().BeFalse();
+			status.RenumberFrom.Should().BeNull();
+		}
+
+		[TestCase("{YY}-{SEQ}", "27-01", true)]
+		[TestCase("{YY}-{SEQ}", "27-1", true)]
+		[TestCase("{YY}-{SEQ}", "27-1384", true)]
+		[TestCase("{YY}-{SEQ}", "26-1", false)]
+		[TestCase("{YY}-{SEQ}", "27-", false)]
+		[TestCase("{YY}-{SEQ}", "27-1a", false)]
+		[TestCase("{YY}-{SEQ}", null, false)]
+		[TestCase("FD{YYYY}-{SEQ}/E", "FD2027-0042/E", true)]
+		[TestCase("FD{YYYY}-{SEQ}/E", "FD2027-0042", false)]
+		[TestCase("{DD}-{MM}-{YYYY}-{HH}:{MIN}-{SEQ}", "09-12-2026-03:41-7", true)]
+		[TestCase("{DD}-{MM}-{YYYY}-{HH}:{MIN}-{SEQ}", "09-12-2026-xx:41-7", false)]
+		public void A_scope_knows_the_numbers_it_wrote(string pattern, string number, bool wrote)
+		{
+			var scope = CallNumberFormat.Resolve(pattern, 2, new DateTime(2026, 12, 9, 10, 15, 0), new NumberingYearStart(11, 1, NumberingYearLabel.EndYear));
+
+			scope.Wrote(number).Should().Be(wrote);
+		}
+
+		[Test]
 		public async Task Saving_stores_the_year_start_and_a_day_every_year_has()
 		{
 			var saved = await _service.SaveAsync(Dept, "admin", new CallNumberingUpdate { Pattern = "{YY}-{SEQ}", SequenceWidth = 4, YearStartMonth = 11, YearStartDay = 1, YearLabel = (int)NumberingYearLabel.StartYear });
@@ -674,7 +760,7 @@ namespace Resgrid.Tests.Services
 			Issued("b", new DateTime(2026, 11, 2));       // FY2026
 			Issued("c", new DateTime(2027, 1, 5));        // FY2026
 
-			(await _service.RenumberCallsForYearAsync(Dept, new DateTime(2026, 12, 1))).Should().BeTrue();
+			(await _service.RenumberCallsForYearAsync(Dept, new DateTime(2026, 12, 1))).Renumbered.Should().BeTrue();
 
 			_calls.Single(c => c.Number == "a").Should().NotBeNull("October is the previous fiscal year");
 			_calls.Single(c => c.CallId == 3).Number.Should().Be("2026-002", "2026-001 already belongs to a calendar-2026 call");

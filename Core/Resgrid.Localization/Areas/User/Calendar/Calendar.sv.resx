@@ -369,4 +369,67 @@
     <value>Utan kategori</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="RsvpPageTitle" xml:space="preserve">
+    <value>OSA till evenemang</value>
+  </data>
+  <data name="RsvpConfirmPrompt" xml:space="preserve">
+    <value>Bekräfta ditt svar:</value>
+  </data>
+  <data name="RsvpYes" xml:space="preserve">
+    <value>Ja, jag kommer</value>
+  </data>
+  <data name="RsvpMaybe" xml:space="preserve">
+    <value>Kanske</value>
+  </data>
+  <data name="RsvpNo" xml:space="preserve">
+    <value>Nej, jag kan inte komma</value>
+  </data>
+  <data name="RsvpAnswerYes" xml:space="preserve">
+    <value>Ja</value>
+  </data>
+  <data name="RsvpAnswerNo" xml:space="preserve">
+    <value>Nej</value>
+  </data>
+  <data name="RsvpAnswerMaybe" xml:space="preserve">
+    <value>Kanske</value>
+  </data>
+  <data name="RsvpCurrentAnswer" xml:space="preserve">
+    <value>Ditt nuvarande svar: {0}</value>
+  </data>
+  <data name="RsvpRecordedYes" xml:space="preserve">
+    <value>Du deltar.</value>
+  </data>
+  <data name="RsvpRecordedMaybe" xml:space="preserve">
+    <value>Du svarade Kanske.</value>
+  </data>
+  <data name="RsvpRecordedNo" xml:space="preserve">
+    <value>Du är markerad som att du inte deltar.</value>
+  </data>
+  <data name="RsvpEmailSent" xml:space="preserve">
+    <value>Ett bekräftelsemejl är på väg.</value>
+  </data>
+  <data name="RsvpEmailSentWithEvent" xml:space="preserve">
+    <value>Ett bekräftelsemejl med evenemanget bifogat är på väg.</value>
+  </data>
+  <data name="RsvpChangeHint" xml:space="preserve">
+    <value>Du kan ändra ditt svar nedan tills evenemanget är slut.</value>
+  </data>
+  <data name="RsvpAllDay" xml:space="preserve">
+    <value>Hela dagen</value>
+  </data>
+  <data name="RsvpTooManyRequests" xml:space="preserve">
+    <value>För många förfrågningar. Vänta en minut och försök igen.</value>
+  </data>
+  <data name="RsvpUnavailable_invalid" xml:space="preserve">
+    <value>Den här svarslänken är ogiltig. Öppna evenemanget i Resgrid för att svara.</value>
+  </data>
+  <data name="RsvpUnavailable_ended" xml:space="preserve">
+    <value>Evenemanget är över och tar inte längre emot svar.</value>
+  </data>
+  <data name="RsvpUnavailable_not_rsvp" xml:space="preserve">
+    <value>Evenemanget tar inte längre emot OSA.</value>
+  </data>
+  <data name="RsvpUnavailable_not_member" xml:space="preserve">
+    <value>Den här svarslänken kan inte längre användas. Öppna evenemanget i Resgrid för att svara.</value>
+  </data>
 </root>

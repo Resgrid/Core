@@ -288,6 +288,7 @@ namespace Resgrid.Services
 			//builder.RegisterType<PaymentProviderService>().As<IPaymentProviderService>().InstancePerLifetimeScope();
 			builder.RegisterType<CalendarService>().As<ICalendarService>().InstancePerLifetimeScope();
 			builder.RegisterType<CalendarExportService>().As<ICalendarExportService>().InstancePerLifetimeScope();
+			builder.RegisterType<CalendarRsvpLinkService>().As<ICalendarRsvpLinkService>().InstancePerLifetimeScope();
 			builder.RegisterType<NotesService>().As<INotesService>().InstancePerLifetimeScope();
 			builder.RegisterType<CertificationService>().As<ICertificationService>().InstancePerLifetimeScope();
 			builder.RegisterType<AffiliateService>().As<IAffiliateService>().InstancePerLifetimeScope();

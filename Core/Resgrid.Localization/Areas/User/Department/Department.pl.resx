@@ -2664,4 +2664,28 @@
   <data name="EmailCallUnitDispatchNoUnits" xml:space="preserve">
     <value>Wybierz co najmniej jedną jednostkę lub inną opcję dla „Dysponuj jednostki do zgłoszeń z e-maili”.</value>
   </data>
+  <data name="CallNumberRenumber" xml:space="preserve">
+    <value>Ponumeruj ten rok od nowa</value>
+  </data>
+  <data name="CallNumberRenumberButton" xml:space="preserve">
+    <value>Ponumeruj od nowa zgłoszenia zarejestrowane od {0}</value>
+  </data>
+  <data name="CallNumberRenumberHelp" xml:space="preserve">
+    <value>Nadaje każdemu zgłoszeniu zarejestrowanemu od początku roku numeracji nowy numer według zapisanego wzorca, w kolejności rejestracji. Użyj po zmianie początku roku, nazwy roku lub wzorca, aby wcześniejsze zgłoszenia z tego roku były zgodne. Usunięte zgłoszenia zachowują swoje numery.</value>
+  </data>
+  <data name="CallNumberRenumberConfirm" xml:space="preserve">
+    <value>Ponumerować od nowa wszystkie zgłoszenia zarejestrowane od {0}? Każde zgłoszenie otrzyma nowy numer w kolejności rejestracji. Numery już wysłane, wydrukowane lub udostępnione przestaną odpowiadać zgłoszeniom. Tej operacji nie można cofnąć.</value>
+  </data>
+  <data name="CallNumberRenumbered" xml:space="preserve">
+    <value>Ponumerowano od nowa zgłoszenia zarejestrowane od {2}: {0} z {1} zgłoszeń ma nowe numery.</value>
+  </data>
+  <data name="CallNumberRenumberNoYear" xml:space="preserve">
+    <value>Niczego nie ponumerowano. Wzorzec numeru zgłoszenia nie zawiera roku, miesiąca ani dnia, więc jego numery nigdy nie zaczynają się od nowa i nie ma roku do ponownej numeracji.</value>
+  </data>
+  <data name="CallNumberCarriedOver" xml:space="preserve">
+    <value>Zgłoszenia zarejestrowane przed początkiem tego roku numeracji mają już numery z nazwą tego roku, do {0}, więc w tym roku numeracja jest kontynuowana po nich zamiast zaczynać od 1. Aby zacząć od 1, użyj nazwy roku, której te zgłoszenia nie mają: rok obrachunkowy zwykle nazywa się od roku, w którym się kończy.</value>
+  </data>
+  <data name="CallNumberEarlierNumbers" xml:space="preserve">
+    <value>{0} zgłoszeń zarejestrowanych od {1} nadal ma numery sprzed zmiany roku numeracji, nazwy roku lub wzorca. Ponumeruj od nowa zgłoszenia z tego roku, aby otrzymały numery tego roku.</value>
+  </data>
 </root>

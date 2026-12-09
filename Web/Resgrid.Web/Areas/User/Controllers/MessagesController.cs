@@ -398,7 +398,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 						&& calendarItem.SignupType == (int)CalendarItemSignupTypes.RSVP)
 					{
 						model.CanRespondToCalendarRsvp =
-							await _authorizationService.CanUserCheckInToCalendarEventAsync(UserId, calendarItemId);
+							await _authorizationService.CanUserRsvpToCalendarEventAsync(UserId, calendarItemId);
 						var attendee = await _calendarService.GetCalendarItemAttendeeByUserAsync(calendarItemId, UserId);
 						model.CalendarRsvpAttendeeType = attendee?.AttendeeType;
 					}
@@ -486,7 +486,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var calendarItem = await _calendarService.GetCalendarItemByIdAsync(calendarItemId);
 			if (calendarItem == null || calendarItem.DepartmentId != DepartmentId
 				|| calendarItem.SignupType != (int)CalendarItemSignupTypes.RSVP
-				|| !await _authorizationService.CanUserCheckInToCalendarEventAsync(UserId, calendarItemId))
+				|| !await _authorizationService.CanUserRsvpToCalendarEventAsync(UserId, calendarItemId))
 				return Unauthorized();
 
 			var normalizedResponse = attending ? "Yes" : "No";

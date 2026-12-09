@@ -427,4 +427,67 @@
     <value>بدون فئة</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="RsvpPageTitle" xml:space="preserve">
+    <value>تأكيد الحضور للفعالية</value>
+  </data>
+  <data name="RsvpConfirmPrompt" xml:space="preserve">
+    <value>أكّد إجابتك:</value>
+  </data>
+  <data name="RsvpYes" xml:space="preserve">
+    <value>نعم، سأحضر</value>
+  </data>
+  <data name="RsvpMaybe" xml:space="preserve">
+    <value>ربما</value>
+  </data>
+  <data name="RsvpNo" xml:space="preserve">
+    <value>لا، لا أستطيع الحضور</value>
+  </data>
+  <data name="RsvpAnswerYes" xml:space="preserve">
+    <value>نعم</value>
+  </data>
+  <data name="RsvpAnswerNo" xml:space="preserve">
+    <value>لا</value>
+  </data>
+  <data name="RsvpAnswerMaybe" xml:space="preserve">
+    <value>ربما</value>
+  </data>
+  <data name="RsvpCurrentAnswer" xml:space="preserve">
+    <value>إجابتك الحالية: {0}</value>
+  </data>
+  <data name="RsvpRecordedYes" xml:space="preserve">
+    <value>أنت مسجل كحاضر.</value>
+  </data>
+  <data name="RsvpRecordedMaybe" xml:space="preserve">
+    <value>أجبت بـ «ربما».</value>
+  </data>
+  <data name="RsvpRecordedNo" xml:space="preserve">
+    <value>أنت مسجل كغير حاضر.</value>
+  </data>
+  <data name="RsvpEmailSent" xml:space="preserve">
+    <value>رسالة تأكيد بالبريد الإلكتروني في طريقها إليك.</value>
+  </data>
+  <data name="RsvpEmailSentWithEvent" xml:space="preserve">
+    <value>رسالة تأكيد بالبريد الإلكتروني مع الفعالية مرفقة في طريقها إليك.</value>
+  </data>
+  <data name="RsvpChangeHint" xml:space="preserve">
+    <value>يمكنك تغيير إجابتك أدناه حتى انتهاء الفعالية.</value>
+  </data>
+  <data name="RsvpAllDay" xml:space="preserve">
+    <value>طوال اليوم</value>
+  </data>
+  <data name="RsvpTooManyRequests" xml:space="preserve">
+    <value>طلبات كثيرة جدًا. يرجى الانتظار دقيقة ثم المحاولة مرة أخرى.</value>
+  </data>
+  <data name="RsvpUnavailable_invalid" xml:space="preserve">
+    <value>رابط الرد هذا غير صالح. افتح الفعالية في Resgrid للرد.</value>
+  </data>
+  <data name="RsvpUnavailable_ended" xml:space="preserve">
+    <value>انتهت هذه الفعالية ولم تعد تقبل الردود.</value>
+  </data>
+  <data name="RsvpUnavailable_not_rsvp" xml:space="preserve">
+    <value>لم تعد هذه الفعالية تقبل تأكيدات الحضور.</value>
+  </data>
+  <data name="RsvpUnavailable_not_member" xml:space="preserve">
+    <value>لم يعد من الممكن استخدام رابط الرد هذا. افتح الفعالية في Resgrid للرد.</value>
+  </data>
 </root>

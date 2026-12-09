@@ -785,6 +785,92 @@ namespace Resgrid.Providers.EmailProvider
 			return false;
 		}
 
+		public async Task<bool> SendCalendarRsvpMail(string email, CalendarRsvpEmailContent content)
+		{
+			if (String.IsNullOrWhiteSpace(email) || content == null || String.IsNullOrWhiteSpace(content.YesUrl)
+				|| String.IsNullOrWhiteSpace(content.NoUrl) || String.IsNullOrWhiteSpace(content.MaybeUrl))
+				return false;
+
+			var templateModel = new Dictionary<string, object>
+			{
+				{ "preheader", content.Preheader },
+				{ "heading", content.Heading },
+				{ "intro", content.Intro },
+				{ "department_name", content.DepartmentName },
+				{ "question", content.Question },
+				{ "yes_url", content.YesUrl },
+				{ "no_url", content.NoUrl },
+				{ "maybe_url", content.MaybeUrl },
+				{ "trouble_text", content.TroubleText }
+			};
+
+			try
+			{
+				var template = Mustachio.Parser.Parse(GetTempate("CalendarRsvp.html"));
+
+				Email newEmail = new Email();
+				newEmail.HtmlBody = template(templateModel);
+				newEmail.TextBody = content.TextBody;
+				newEmail.Sender = DONOTREPLY_EMAIL;
+				newEmail.To.Add(email);
+				newEmail.From = DONOTREPLY_EMAIL;
+				newEmail.Subject = content.Subject;
+
+				return await _emailSender.Send(newEmail);
+			}
+			catch (Exception ex)
+			{
+				Logging.LogException(ex);
+			}
+
+			return false;
+		}
+
+		public async Task<bool> SendCalendarRsvpConfirmationMail(string email, CalendarRsvpConfirmationEmailContent content)
+		{
+			if (String.IsNullOrWhiteSpace(email) || content == null)
+				return false;
+
+			var templateModel = new Dictionary<string, object>
+			{
+				{ "preheader", content.Preheader },
+				{ "heading", content.Heading },
+				{ "intro", content.Intro },
+				{ "department_name", content.DepartmentName },
+				{ "when", content.When },
+				{ "view_url", content.ViewUrl },
+				{ "change_text", content.ChangeText }
+			};
+
+			try
+			{
+				var template = Mustachio.Parser.Parse(GetTempate("CalendarRsvpConfirmation.html"));
+
+				Email newEmail = new Email();
+				newEmail.HtmlBody = template(templateModel);
+				newEmail.TextBody = content.TextBody;
+				newEmail.Sender = DONOTREPLY_EMAIL;
+				newEmail.To.Add(email);
+				newEmail.From = DONOTREPLY_EMAIL;
+				newEmail.Subject = content.Subject;
+
+				if (!String.IsNullOrWhiteSpace(content.ICal))
+				{
+					newEmail.AttachmentName = String.IsNullOrWhiteSpace(content.ICalFileName) ? "event.ics" : content.ICalFileName;
+					newEmail.AttachmentData = System.Text.Encoding.UTF8.GetBytes(content.ICal);
+					newEmail.AttachmentContentType = "text/calendar";
+				}
+
+				return await _emailSender.Send(newEmail);
+			}
+			catch (Exception ex)
+			{
+				Logging.LogException(ex);
+			}
+
+			return false;
+		}
+
 		/// <summary>
 		/// Department masthead variables (RMS plan section 4.10.1). The two sections are mutually exclusive, so a
 		/// department without the opt-in (or without a logo) renders today's Resgrid chrome byte-for-byte and the

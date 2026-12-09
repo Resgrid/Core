@@ -626,7 +626,7 @@ namespace Resgrid.Services
 					message = $"on {adjustedDateTime.ToShortDateString()} - {adjustedDateTime.ToShortTimeString()} at {calendarItem.Location}";
 
 				if (calendarItem.SignupType == (int)CalendarItemSignupTypes.RSVP)
-					message += " Reply YES or NO.";
+					message += CalendarRsvpLinks.TextReplySuffix;
 
 				if (ConfigHelper.CanTransmit(department.DepartmentId))
 				{
@@ -696,7 +696,7 @@ namespace Resgrid.Services
 				: $"on {adjustedDateTime.ToShortDateString()} - {adjustedDateTime.ToShortTimeString()} at {calendarItem.Location}";
 
 			if (calendarItem.SignupType == (int)CalendarItemSignupTypes.RSVP)
-				message += " Reply YES or NO.";
+				message += CalendarRsvpLinks.TextReplySuffix;
 
 			if (ConfigHelper.CanTransmit(department.DepartmentId))
 			{
@@ -728,8 +728,10 @@ namespace Resgrid.Services
 		private async System.Threading.Tasks.Task SendCalendarPromptAsync(CalendarItem calendarItem, string userId, string message,
 			string departmentNumber, string title, UserProfile profile, Department department)
 		{
-			var sent = await _communicationService.SendCalendarAsync(userId, calendarItem.DepartmentId, message,
-				departmentNumber, title, profile, department);
+			var sent = calendarItem.SignupType == (int)CalendarItemSignupTypes.RSVP
+				? await _communicationService.SendCalendarRsvpAsync(calendarItem, userId, message, departmentNumber, title, profile, department)
+				: await _communicationService.SendCalendarAsync(userId, calendarItem.DepartmentId, message,
+					departmentNumber, title, profile, department);
 
 			if (!sent
 				|| _textResponsePromptService == null

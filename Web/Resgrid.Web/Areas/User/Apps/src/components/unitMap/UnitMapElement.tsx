@@ -11,6 +11,7 @@ import {
   type MapConfigPayload,
   type MapRendererProps,
 } from '../map/mapTypes';
+import { supportsWebGl2, WEBGL2_UNAVAILABLE_MESSAGE } from '../../maps/webglSupport';
 import {
   applyLivePosition,
   buildUnitMapView,
@@ -59,6 +60,7 @@ const defaultStrings: Record<string, string> = {
   UnitMapLastUpdate: 'Last update: {0}',
   UnitMapLoadError: 'Unable to load the unit map.',
   UnitMapNotFound: 'This unit could not be found, or you may not view it.',
+  UnitMapNoWebGl2: WEBGL2_UNAVAILABLE_MESSAGE,
 };
 
 // Coalesces reloads from a burst of crew events (a staffing save touches every seat) into one request.
@@ -179,10 +181,20 @@ export default function UnitMapElement(props: UnitMapElementProps) {
     () => resolveMapConfig(props),
     [props.leafletOsmUrl, props.mapAccessToken, props.mapAttribution, props.mapConfig, props.mapProvider, props.mapStyleUrl],
   );
-  const useMapLibreRenderer = useMemo(() => isMapLibreRendererEnabled(resolvedMapConfig), [resolvedMapConfig]);
-  const useMapboxRenderer = useMemo(() => !useMapLibreRenderer && isMapboxRendererEnabled(resolvedMapConfig), [resolvedMapConfig, useMapLibreRenderer]);
+  // Same as MapElement: the GL maps need WebGL2, so without it (or when the GL map still fails to start) the Leaflet
+  // raster map draws instead.
+  const [glFailed, setGlFailed] = useState(false);
+  const glAvailable = !glFailed && supportsWebGl2();
+  const handleGlUnavailable = useCallback(() => setGlFailed(true), []);
+  const wantsGlRenderer = isMapLibreRendererEnabled(resolvedMapConfig) || isMapboxRendererEnabled(resolvedMapConfig);
+  const useMapLibreRenderer = useMemo(() => glAvailable && isMapLibreRendererEnabled(resolvedMapConfig), [glAvailable, resolvedMapConfig]);
+  const useMapboxRenderer = useMemo(
+    () => glAvailable && !useMapLibreRenderer && isMapboxRendererEnabled(resolvedMapConfig),
+    [glAvailable, resolvedMapConfig, useMapLibreRenderer],
+  );
   // Same gate as MapElement: a department with only a MapLibre style has no raster tile URL.
   const hasMapSource = useMapLibreRenderer || useMapboxRenderer || resolvedMapConfig.tileUrl.length > 0;
+  const glUnavailableError = wantsGlRenderer && !hasMapSource ? t('UnitMapNoWebGl2') : null;
 
   useEffect(() => writeKeepInView(keepInView), [keepInView]);
 
@@ -426,7 +438,9 @@ export default function UnitMapElement(props: UnitMapElementProps) {
         </div>
       </div>
 
-      {(error ?? rendererError) && <div className="rg-error rg-map__message" role="alert">{error ?? rendererError}</div>}
+      {(error ?? rendererError ?? glUnavailableError) && (
+        <div className="rg-error rg-map__message" role="alert">{error ?? rendererError ?? glUnavailableError}</div>
+      )}
 
       {view && !hasUnitPosition && locatedCrewCount > 0 && (
         <div className="rg-unit-map__notice" role="status">{t('UnitMapNoUnitPosition')}</div>
@@ -450,6 +464,7 @@ export default function UnitMapElement(props: UnitMapElementProps) {
               fitBoundsKey={fitBoundsKey}
               fitMaxZoom={FIT_MAX_ZOOM}
               keepMarkersInView={keepInView}
+              onGlUnavailable={handleGlUnavailable}
             />
           )}
 

@@ -31,6 +31,7 @@ import {
   type MapMarkerInfo,
   type MapRendererProps,
 } from './mapTypes';
+import { supportsWebGl2, WEBGL2_UNAVAILABLE_MESSAGE } from '../../maps/webglSupport';
 import './map.css';
 
 export type { MapElementProps } from './mapTypes';
@@ -209,13 +210,19 @@ export default function MapElement(props: MapElementProps) {
   );
   const mapHeight = props.mapHeight || '600px';
   const showButtons = props.showButtons ?? false;
+  // MapLibre and Mapbox GL both need WebGL2; without it (or when the GL map still fails to start) the Leaflet raster
+  // map draws instead, as the map kit's pages do.
+  const [glFailed, setGlFailed] = useState(false);
+  const glAvailable = !glFailed && supportsWebGl2();
+  const handleGlUnavailable = useCallback(() => setGlFailed(true), []);
+  const wantsGlRenderer = isMapLibreRendererEnabled(resolvedMapConfig) || isMapboxRendererEnabled(resolvedMapConfig);
   const useMapLibreRenderer = useMemo(
-    () => isMapLibreRendererEnabled(resolvedMapConfig),
-    [resolvedMapConfig],
+    () => glAvailable && isMapLibreRendererEnabled(resolvedMapConfig),
+    [glAvailable, resolvedMapConfig],
   );
   const useMapboxRenderer = useMemo(
-    () => !useMapLibreRenderer && isMapboxRendererEnabled(resolvedMapConfig),
-    [resolvedMapConfig, useMapLibreRenderer],
+    () => glAvailable && !useMapLibreRenderer && isMapboxRendererEnabled(resolvedMapConfig),
+    [glAvailable, resolvedMapConfig, useMapLibreRenderer],
   );
   const hasMapSource = useMapLibreRenderer || useMapboxRenderer || resolvedMapConfig.tileUrl.length > 0;
   const poiLayers = useMemo(() => mapData?.PoiLayers ?? [], [mapData]);
@@ -350,7 +357,7 @@ export default function MapElement(props: MapElementProps) {
     return () => {
       cancelled = true;
     };
-  }, [hasMapSource, useMapboxRenderer]);
+  }, [hasMapSource, useMapLibreRenderer, useMapboxRenderer]);
 
   useEffect(() => {
     let cancelled = false;
@@ -827,12 +834,16 @@ export default function MapElement(props: MapElementProps) {
   ]);
 
   const missingSourceMessage = useMemo(() => {
+    if (wantsGlRenderer && !glAvailable) {
+      return WEBGL2_UNAVAILABLE_MESSAGE;
+    }
+
     if (resolvedMapConfig.mapProvider === 'mapbox') {
       return 'Mapbox mode requires a style URL and access token.';
     }
 
     return 'Map configuration is missing a tile source. Pass `leafletosmurl` or `mapconfig`.';
-  }, [resolvedMapConfig.mapProvider]);
+  }, [glAvailable, resolvedMapConfig.mapProvider, wantsGlRenderer]);
 
   const combinedError = error ?? rendererError;
 
@@ -955,6 +966,7 @@ export default function MapElement(props: MapElementProps) {
             fitBoundsKey={fitBoundsKey}
             customOverlays={customMapOverlays}
             focusRequest={focusRequest}
+            onGlUnavailable={handleGlUnavailable}
           />
         )}
 

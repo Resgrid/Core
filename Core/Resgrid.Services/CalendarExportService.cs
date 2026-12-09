@@ -55,6 +55,18 @@ namespace Resgrid.Services
 			return SerializeCalendar(calendar);
 		}
 
+		/// <inheritdoc/>
+		public string GenerateICalForMember(CalendarItem calendarItem)
+		{
+			if (calendarItem == null)
+				return null;
+
+			var calendar = CreateBaseCalendar();
+			calendar.Events.Add(MapToCalendarEvent(calendarItem, includeAttendees: false));
+
+			return SerializeCalendar(calendar);
+		}
+
 		// ── Helpers ──────────────────────────────────────────────────────────────────
 
 		private static Calendar CreateBaseCalendar()
@@ -80,7 +92,7 @@ namespace Resgrid.Services
 				? generic
 				: value;
 
-		private static CalendarEvent MapToCalendarEvent(CalendarItem item)
+		private static CalendarEvent MapToCalendarEvent(CalendarItem item, bool includeAttendees = true)
 		{
 			var summary = SafeFeedText(item.Title,
 				SystemMessagesResources.Get("AdpProtectedCalendarTitle", null));
@@ -125,7 +137,7 @@ namespace Resgrid.Services
 			}
 
 			// Map attendees if loaded.
-			if (item.Attendees != null)
+			if (includeAttendees && item.Attendees != null)
 			{
 				foreach (var attendee in item.Attendees)
 				{

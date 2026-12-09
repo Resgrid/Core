@@ -427,4 +427,67 @@
     <value>Χωρίς κατηγορία</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="RsvpPageTitle" xml:space="preserve">
+    <value>Απάντηση συμμετοχής</value>
+  </data>
+  <data name="RsvpConfirmPrompt" xml:space="preserve">
+    <value>Επιβεβαιώστε την απάντησή σας:</value>
+  </data>
+  <data name="RsvpYes" xml:space="preserve">
+    <value>Ναι, θα συμμετέχω</value>
+  </data>
+  <data name="RsvpMaybe" xml:space="preserve">
+    <value>Ίσως</value>
+  </data>
+  <data name="RsvpNo" xml:space="preserve">
+    <value>Όχι, δεν μπορώ να συμμετέχω</value>
+  </data>
+  <data name="RsvpAnswerYes" xml:space="preserve">
+    <value>Ναι</value>
+  </data>
+  <data name="RsvpAnswerNo" xml:space="preserve">
+    <value>Όχι</value>
+  </data>
+  <data name="RsvpAnswerMaybe" xml:space="preserve">
+    <value>Ίσως</value>
+  </data>
+  <data name="RsvpCurrentAnswer" xml:space="preserve">
+    <value>Η τρέχουσα απάντησή σας: {0}</value>
+  </data>
+  <data name="RsvpRecordedYes" xml:space="preserve">
+    <value>Συμμετέχετε.</value>
+  </data>
+  <data name="RsvpRecordedMaybe" xml:space="preserve">
+    <value>Απαντήσατε «Ίσως».</value>
+  </data>
+  <data name="RsvpRecordedNo" xml:space="preserve">
+    <value>Έχετε δηλωθεί ότι δεν θα συμμετέχετε.</value>
+  </data>
+  <data name="RsvpEmailSent" xml:space="preserve">
+    <value>Ένα email επιβεβαίωσης είναι καθ' οδόν.</value>
+  </data>
+  <data name="RsvpEmailSentWithEvent" xml:space="preserve">
+    <value>Ένα email επιβεβαίωσης με συνημμένη την εκδήλωση είναι καθ' οδόν.</value>
+  </data>
+  <data name="RsvpChangeHint" xml:space="preserve">
+    <value>Μπορείτε να αλλάξετε την απάντησή σας παρακάτω μέχρι να τελειώσει η εκδήλωση.</value>
+  </data>
+  <data name="RsvpAllDay" xml:space="preserve">
+    <value>Όλη την ημέρα</value>
+  </data>
+  <data name="RsvpTooManyRequests" xml:space="preserve">
+    <value>Πάρα πολλά αιτήματα. Περιμένετε ένα λεπτό και δοκιμάστε ξανά.</value>
+  </data>
+  <data name="RsvpUnavailable_invalid" xml:space="preserve">
+    <value>Αυτός ο σύνδεσμος απάντησης δεν είναι έγκυρος. Ανοίξτε την εκδήλωση στο Resgrid για να απαντήσετε.</value>
+  </data>
+  <data name="RsvpUnavailable_ended" xml:space="preserve">
+    <value>Η εκδήλωση έχει λήξει και δεν δέχεται πλέον απαντήσεις.</value>
+  </data>
+  <data name="RsvpUnavailable_not_rsvp" xml:space="preserve">
+    <value>Η εκδήλωση δεν δέχεται πλέον απαντήσεις συμμετοχής.</value>
+  </data>
+  <data name="RsvpUnavailable_not_member" xml:space="preserve">
+    <value>Αυτός ο σύνδεσμος απάντησης δεν μπορεί πλέον να χρησιμοποιηθεί. Ανοίξτε την εκδήλωση στο Resgrid για να απαντήσετε.</value>
+  </data>
 </root>

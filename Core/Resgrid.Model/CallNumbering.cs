@@ -117,6 +117,41 @@ namespace Resgrid.Model
 
 		public string Format(int sequence) => Prefix + sequence.ToString("D" + Width, CultureInfo.InvariantCulture) + Suffix;
 
+		/// <summary>
+		/// True when <paramref name="number"/> is this scope's text around a run of digits, at any width and whatever time of day it
+		/// wrote: a number this sequence issued. False for one written under another pattern, year start or year name.
+		/// </summary>
+		public bool Wrote(string number)
+		{
+			var prefix = SearchPrefix;
+			var suffix = SearchSuffix;
+			if (string.IsNullOrEmpty(number) || number.Length <= prefix.Length + suffix.Length)
+				return false;
+			if (!MatchesAt(number, 0, prefix) || !MatchesAt(number, number.Length - suffix.Length, suffix))
+				return false;
+
+			for (var i = prefix.Length; i < number.Length - suffix.Length; i++)
+			{
+				if (number[i] < '0' || number[i] > '9')
+					return false;
+			}
+
+			return true;
+		}
+
+		/// <summary>Ordinal, with '?' (a time-of-day digit) matching any digit.</summary>
+		private static bool MatchesAt(string text, int index, string search)
+		{
+			for (var i = 0; i < search.Length; i++)
+			{
+				var c = text[index + i];
+				if (search[i] == '?' ? c < '0' || c > '9' : c != search[i])
+					return false;
+			}
+
+			return true;
+		}
+
 		private static string AsSearch(string keyText) => keyText.Replace(CallNumberFormat.HourToken, "??").Replace(CallNumberFormat.MinuteToken, "??");
 	}
 
@@ -445,6 +480,50 @@ namespace Resgrid.Model
 
 		/// <summary>The department's raised starting point for this scope; 0 when none was set.</summary>
 		public int FloorSequence { get; set; }
+	}
+
+	/// <summary>
+	/// The numbering year a call logged now falls in, as the Call Settings page explains it: what renumbering it would cover, and
+	/// why its numbers might not start again at 1.
+	/// </summary>
+	public class CallNumberYearStatus
+	{
+		/// <summary>False when the pattern never restarts, so there is no year to renumber.</summary>
+		public bool CanRenumber { get; set; }
+
+		/// <summary>
+		/// Department-local start of the year renumbering covers: the numbering year (a fiscal year when the department set its start)
+		/// for a yearly pattern, the calendar year for one with {MM} or {DD}.
+		/// </summary>
+		public DateTime? RenumberFrom { get; set; }
+
+		/// <summary>
+		/// Calls logged in this numbering year, deleted calls aside, whose numbers this year's sequence did not write: they were
+		/// numbered before the department changed its year start, year name or pattern. Renumbering the year gives them this year's
+		/// numbers. Counted for yearly patterns only.
+		/// </summary>
+		public int CallsWithEarlierNumbers { get; set; }
+
+		/// <summary>
+		/// The highest number written in this year's text by calls logged before the year started (the same year name used by the
+		/// calendar year or an earlier year start), which this year carries on after instead of starting at 1. Null when none.
+		/// </summary>
+		public string CarriedOverNumber { get; set; }
+	}
+
+	public class CallNumberRenumberResult
+	{
+		/// <summary>False, and nothing renumbered, when the pattern never restarts.</summary>
+		public bool Renumbered { get; set; }
+
+		/// <summary>Department-local start of the year renumbered.</summary>
+		public DateTime? From { get; set; }
+
+		/// <summary>Calls in the year, deleted calls aside.</summary>
+		public int Calls { get; set; }
+
+		/// <summary>Calls whose number changed.</summary>
+		public int Changed { get; set; }
 	}
 
 	public class CallNumberingUpdate

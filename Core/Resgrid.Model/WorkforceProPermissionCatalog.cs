@@ -14,7 +14,10 @@ namespace Resgrid.Model
 		{
 			// SM10 (139): create tasks for others, reassign, cancel or reopen others' tasks, verify, run the board and recurrences. No row:
 			// department and group admins. The lock is read: a group admin (or a role holder with the lock) manages only their groups' tasks.
-			new RecordPermissionDescriptor(PermissionTypes.ManageTasks, PermissionActions.DepartmentAndGroupAdmins, true, "ManageTasksNote", false)
+			new RecordPermissionDescriptor(PermissionTypes.ManageTasks, PermissionActions.DepartmentAndGroupAdmins, true, "ManageTasksNote", false),
+			// SM6 (156): ranking lists (create, edit, tiers, exemptions, moves, resets, corrections) and forced hire. Department-wide: no group
+			// lock. No row: department admins.
+			new RecordPermissionDescriptor(PermissionTypes.ManageCallbackLists, PermissionActions.DepartmentAdminsOnly, false, "ManageCallbackListsNote", false, false)
 		};
 
 		/// <summary>The descriptor of a Workforce Pro permission, or null (the twin of RecordPermissionCatalog.Get).</summary>

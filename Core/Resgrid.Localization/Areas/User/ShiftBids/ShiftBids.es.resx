@@ -1,0 +1,1125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Bids" xml:space="preserve">
+    <value>Pujas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyBids" xml:space="preserve">
+    <value>Mis pujas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyTurn" xml:space="preserve">
+    <value>Mi turno</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rounds" xml:space="preserve">
+    <value>Rondas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Round" xml:space="preserve">
+    <value>Ronda</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewRound" xml:space="preserve">
+    <value>Nueva ronda</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditRound" xml:space="preserve">
+    <value>Editar ronda</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeniorityList" xml:space="preserve">
+    <value>Lista de antigüedad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadOnlyTitle" xml:space="preserve">
+    <value>Solo lectura</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadOnly" xml:space="preserve">
+    <value>Workforce Pro no está activo para este departamento, por lo que las pujas y la lista de antigüedad solo se pueden ver, no cambiar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewAddon" xml:space="preserve">
+    <value>Ver Workforce Pro</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Grace" xml:space="preserve">
+    <value>Workforce Pro ha caducado. Las pujas siguen disponibles hasta {0} y después pasan a solo lectura.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeatNeededToRun" xml:space="preserve">
+    <value>Para ejecutar rondas y editar la lista de antigüedad se necesita una plaza de Workforce Pro. Pide a un administrador que te asigne una.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorGeneric" xml:space="preserve">
+    <value>Algo salió mal. Inténtalo de nuevo.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorBidsUnavailable" xml:space="preserve">
+    <value>Las pujas no están disponibles para este departamento.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorWorkforceProRequired" xml:space="preserve">
+    <value>Workforce Pro no está activo para este departamento, por lo que no se pueden cambiar las pujas.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorSeatRequired" xml:space="preserve">
+    <value>Necesitas una plaza de Workforce Pro para hacer esto.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPermissionRequired" xml:space="preserve">
+    <value>No tienes permiso para gestionar pujas y antigüedad.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorMembershipRequired" xml:space="preserve">
+    <value>Solo los miembros activos del departamento pueden hacer esto.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNotFound" xml:space="preserve">
+    <value>No se encontró esa ronda.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInvalidInput" xml:space="preserve">
+    <value>Faltan datos o no son válidos. Revisa el formulario e inténtalo de nuevo.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorConflict" xml:space="preserve">
+    <value>Otra persona cambió esto al mismo tiempo. Recarga la página e inténtalo de nuevo.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNotDraft" xml:space="preserve">
+    <value>Esto solo se puede hacer mientras la ronda es un borrador.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNotRunning" xml:space="preserve">
+    <value>La ronda no está en curso.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNotYourTurn" xml:space="preserve">
+    <value>No es tu turno.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNoPicksLeft" xml:space="preserve">
+    <value>No quedan elecciones en este turno.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorOutsidePeriod" xml:space="preserve">
+    <value>Los días elegidos están fuera del periodo de la ronda.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTooShort" xml:space="preserve">
+    <value>La elección es más corta de lo que permite la ronda.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTooLong" xml:space="preserve">
+    <value>La elección es más larga de lo que permite la ronda.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorMemberLimitReached" xml:space="preserve">
+    <value>Esta elección superaría el máximo de días que un miembro puede elegir en esta ronda.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorSlotsFull" xml:space="preserve">
+    <value>Uno o más de los días elegidos ya están completos.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorOptionFull" xml:space="preserve">
+    <value>Esa opción ya no tiene plazas disponibles.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorOptionNotFound" xml:space="preserve">
+    <value>Esa opción no se ofrece en esta ronda.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorAlreadyPicked" xml:space="preserve">
+    <value>Ya has elegido eso.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorOverlaps" xml:space="preserve">
+    <value>Los días elegidos se solapan con ausencias ya reservadas.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInsufficientBalance" xml:space="preserve">
+    <value>No hay saldo de ausencias suficiente para estos días.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTimeOffRefused" xml:space="preserve">
+    <value>No se pudo reservar la ausencia.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNotEligible" xml:space="preserve">
+    <value>Este miembro no puede tomar esa opción.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorLaborRuleBlocked" xml:space="preserve">
+    <value>Esta elección infringe una norma laboral, por lo que no se registró.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorRosterRefused" xml:space="preserve">
+    <value>No se pudo hacer el cambio en el cuadrante.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorReliefRefused" xml:space="preserve">
+    <value>No se pudo hacer el cambio del grupo de relevo.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNoBidders" xml:space="preserve">
+    <value>Nadie pujaría en esta ronda. Revisa quién puja.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNoOptions" xml:space="preserve">
+    <value>Añade al menos una opción antes de abrir la ronda.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorSetupIncomplete" xml:space="preserve">
+    <value>La configuración de la ronda está incompleta. Revisa los datos de este tipo de ronda.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorApplyDateInPast" xml:space="preserve">
+    <value>La fecha desde la que se aplican las elecciones está en el pasado.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorCannotVoid" xml:space="preserve">
+    <value>Esa entrada no se puede anular.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Picked" xml:space="preserve">
+    <value>Tu elección quedó registrada.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PickedWithWarnings" xml:space="preserve">
+    <value>Tu elección quedó registrada con {0} advertencia(s) de normas laborales.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TurnFinished" xml:space="preserve">
+    <value>El turno ha terminado.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoundSaved" xml:space="preserve">
+    <value>La ronda se guardó.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoundDeleted" xml:space="preserve">
+    <value>Se eliminó el borrador de la ronda.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoundScheduled" xml:space="preserve">
+    <value>La ronda está programada para abrirse.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoundOpened" xml:space="preserve">
+    <value>La ronda está abierta.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoundPaused" xml:space="preserve">
+    <value>La ronda está en pausa.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoundResumed" xml:space="preserve">
+    <value>La ronda se ha reanudado.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoundClosed" xml:space="preserve">
+    <value>La ronda está cerrada.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoundCancelled" xml:space="preserve">
+    <value>La ronda se canceló.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BidderSkipped" xml:space="preserve">
+    <value>Se omitió al miembro.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TurnExtended" xml:space="preserve">
+    <value>Se amplió el turno.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PickVoided" xml:space="preserve">
+    <value>La elección se anuló y su cambio se deshizo.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SenioritySaved" xml:space="preserve">
+    <value>Se guardó la entrada de antigüedad.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicySaved" xml:space="preserve">
+    <value>Se guardaron las reglas de antigüedad.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RankSaved" xml:space="preserve">
+    <value>Se guardó el rango.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RankDeleted" xml:space="preserve">
+    <value>Se eliminó el rango.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindVacation" xml:space="preserve">
+    <value>Vacaciones</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindShiftAssignment" xml:space="preserve">
+    <value>Asignación de turno de trabajo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindReliefDay" xml:space="preserve">
+    <value>Día de relevo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindPosition" xml:space="preserve">
+    <value>Puesto</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusDraft" xml:space="preserve">
+    <value>Borrador</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusScheduled" xml:space="preserve">
+    <value>Programada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusRunning" xml:space="preserve">
+    <value>En curso</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusPaused" xml:space="preserve">
+    <value>En pausa</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusClosed" xml:space="preserve">
+    <value>Cerrada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusCancelled" xml:space="preserve">
+    <value>Cancelada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StateWaiting" xml:space="preserve">
+    <value>En espera</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StateOnTurn" xml:space="preserve">
+    <value>En turno</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StateDone" xml:space="preserve">
+    <value>Terminado</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StateSkipped" xml:space="preserve">
+    <value>Omitido</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PickKindPick" xml:space="preserve">
+    <value>Elección</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PickKindPass" xml:space="preserve">
+    <value>Finalizó</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PickKindSkip" xml:space="preserve">
+    <value>Omitido</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PickKindVoid" xml:space="preserve">
+    <value>Anulado</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonNone" xml:space="preserve">
+    <value>Ninguno</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonMemberFinished" xml:space="preserve">
+    <value>el miembro terminó</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonPicksUsed" xml:space="preserve">
+    <value>se usaron todas las elecciones</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonTimedOut" xml:space="preserve">
+    <value>se agotó el tiempo del turno</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonSkippedByManager" xml:space="preserve">
+    <value>omitido por un gestor</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonRoundClosed" xml:space="preserve">
+    <value>ronda cerrada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonNotAMember" xml:space="preserve">
+    <value>ya no es un miembro activo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonVoidedByManager" xml:space="preserve">
+    <value>anulado por un gestor</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonMovedToEnd" xml:space="preserve">
+    <value>se agotó el tiempo del turno, pasó al final</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonRoundCancelled" xml:space="preserve">
+    <value>ronda cancelada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonFinishedByManager" xml:space="preserve">
+    <value>terminado por un gestor</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OrderSeniority" xml:space="preserve">
+    <value>Antigüedad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OrderRankThenSeniority" xml:space="preserve">
+    <value>Rango y luego antigüedad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaneNone" xml:space="preserve">
+    <value>Un solo orden para todos</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaneByShift" xml:space="preserve">
+    <value>Dentro de cada turno de trabajo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaneByGroup" xml:space="preserve">
+    <value>Dentro de cada grupo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeoutSkip" xml:space="preserve">
+    <value>Omitir al miembro</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeoutMoveToEnd" xml:space="preserve">
+    <value>Mover al miembro al final</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeDepartment" xml:space="preserve">
+    <value>el departamento</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeGroup" xml:space="preserve">
+    <value>cada grupo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeShift" xml:space="preserve">
+    <value>cada turno de trabajo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AudienceDepartment" xml:space="preserve">
+    <value>Todos en el departamento</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AudienceGroups" xml:space="preserve">
+    <value>Miembros de grupos</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AudienceShifts" xml:space="preserve">
+    <value>Miembros de turnos de trabajo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AudienceRoles" xml:space="preserve">
+    <value>Miembros con roles</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefGroupN" xml:space="preserve">
+    <value>Grupo de relevo {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoRoundsForYou" xml:space="preserve">
+    <value>Ahora mismo no estás en ninguna ronda de pujas.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind" xml:space="preserve">
+    <value>Tipo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Estado</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="YourPlace" xml:space="preserve">
+    <value>Tu posición</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="YourState" xml:space="preserve">
+    <value>Tu estado</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="YourTurnNow" xml:space="preserve">
+    <value>Es tu turno de pujar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TurnEnds" xml:space="preserve">
+    <value>El turno termina {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BidNow" xml:space="preserve">
+    <value>Pujar ahora</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Open" xml:space="preserve">
+    <value>Abrir</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Order" xml:space="preserve">
+    <value>Orden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PicksMade" xml:space="preserve">
+    <value>Elecciones hechas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PicksOf" xml:space="preserve">
+    <value>{0} de {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AheadOfYou" xml:space="preserve">
+    <value>Antes que tú</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NowBidding" xml:space="preserve">
+    <value>Pujando ahora</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deadline" xml:space="preserve">
+    <value>Fecha límite</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Period" xml:space="preserve">
+    <value>Periodo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeOffType" xml:space="preserve">
+    <value>Tipo de ausencia</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DaysPerPick" xml:space="preserve">
+    <value>Días por elección</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DaysRange" xml:space="preserve">
+    <value>De {0} a {1} días</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DaysPicked" xml:space="preserve">
+    <value>Días elegidos</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApplyFrom" xml:space="preserve">
+    <value>Se aplica desde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="YourPicks" xml:space="preserve">
+    <value>Tus elecciones</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Voided" xml:space="preserve">
+    <value>Anulado</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PickDays" xml:space="preserve">
+    <value>Elige tus días</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FirstDay" xml:space="preserve">
+    <value>Primer día</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LastDay" xml:space="preserve">
+    <value>Último día</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PickTheseDays" xml:space="preserve">
+    <value>Elegir estos días</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PlacesLeftHelp" xml:space="preserve">
+    <value>Plazas libres cada día. No se puede elegir un día completo.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day" xml:space="preserve">
+    <value>Día</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PlacesLeft" xml:space="preserve">
+    <value>Plazas libres</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Full" xml:space="preserve">
+    <value>Completo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WaitForTurn" xml:space="preserve">
+    <value>Puedes elegir cuando sea tu turno.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Choices" xml:space="preserve">
+    <value>Opciones</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Choice" xml:space="preserve">
+    <value>Opción</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoLimit" xml:space="preserve">
+    <value>Sin límite</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PickThis" xml:space="preserve">
+    <value>Elegir esto</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FinishConfirm" xml:space="preserve">
+    <value>¿Terminar tu turno? No podrás volver a elegir en esta ronda.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FinishMyTurn" xml:space="preserve">
+    <value>Terminar mi turno</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FinishHelp" xml:space="preserve">
+    <value>Termina antes si no quieres tus elecciones restantes.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HideFinished" xml:space="preserve">
+    <value>Ocultar terminadas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShowFinished" xml:space="preserve">
+    <value>Mostrar terminadas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoRounds" xml:space="preserve">
+    <value>Aún no hay rondas.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Opens" xml:space="preserve">
+    <value>Se abre</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Bidders" xml:space="preserve">
+    <value>Pujadores</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Finished" xml:space="preserve">
+    <value>Terminados</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Picks" xml:space="preserve">
+    <value>Elecciones</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OrderBy" xml:space="preserve">
+    <value>Ordenar por</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Lanes" xml:space="preserve">
+    <value>Órdenes separados</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WhenOpened" xml:space="preserve">
+    <value>Al abrirse</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoDeadline" xml:space="preserve">
+    <value>Sin fecha límite</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TurnLength" xml:space="preserve">
+    <value>Duración del turno</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MinutesN" xml:space="preserve">
+    <value>{0} minutos</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnTimeout" xml:space="preserve">
+    <value>Cuando se agota un turno</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PicksPerMember" xml:space="preserve">
+    <value>Elecciones por miembro</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MaxDaysPerMember" xml:space="preserve">
+    <value>Máximo de días por miembro</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SlotLimit" xml:space="preserve">
+    <value>Plazas por día</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SlotLimitText" xml:space="preserve">
+    <value>{0} por día en {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefRule" xml:space="preserve">
+    <value>Regla de relevo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenConfirm" xml:space="preserve">
+    <value>¿Abrir esta ronda? El orden de las pujas se fija al abrirla.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScheduleRound" xml:space="preserve">
+    <value>Programar ronda</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenRound" xml:space="preserve">
+    <value>Abrir ronda</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteConfirm" xml:space="preserve">
+    <value>¿Eliminar este borrador de ronda?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteDraft" xml:space="preserve">
+    <value>Eliminar borrador</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pause" xml:space="preserve">
+    <value>Pausar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Resume" xml:space="preserve">
+    <value>Reanudar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CloseConfirm" xml:space="preserve">
+    <value>¿Cerrar esta ronda ahora? Los miembros que no hayan terminado se omiten con el motivo «ronda cerrada».</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CloseRound" xml:space="preserve">
+    <value>Cerrar ronda</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelConfirm" xml:space="preserve">
+    <value>¿Cancelar esta ronda? Nadie más tendrá turno. Las elecciones ya hechas se mantienen a menos que las anules.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelRound" xml:space="preserve">
+    <value>Cancelar ronda</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Taken" xml:space="preserve">
+    <value>Ocupadas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PickForBidder" xml:space="preserve">
+    <value>Registrar una elección</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PickForHelp" xml:space="preserve">
+    <value>Registra una elección para el miembro al que le toca, por ejemplo una dada por teléfono. Se marca como hecha en su nombre.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordPick" xml:space="preserve">
+    <value>Registrar elección</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OrderPreview" xml:space="preserve">
+    <value>Vista previa del orden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OrderPreviewHelp" xml:space="preserve">
+    <value>El orden en que pujarían los miembros si la ronda se abriera ahora. El orden se fija al abrir la ronda.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoBidders" xml:space="preserve">
+    <value>Nadie pujaría en esta ronda.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Member" xml:space="preserve">
+    <value>Miembro</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeniorityDate" xml:space="preserve">
+    <value>Fecha de antigüedad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoLane" xml:space="preserve">
+    <value>Sin asignar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RankOrderN" xml:space="preserve">
+    <value>rango {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SkipConfirm" xml:space="preserve">
+    <value>¿Omitir a este miembro? La omisión se registra en el registro.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skip" xml:space="preserve">
+    <value>Omitir</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExtendHour" xml:space="preserve">
+    <value>+1 hora</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FinishForConfirm" xml:space="preserve">
+    <value>¿Terminar el turno de este miembro? Se registra como terminado por un gestor.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FinishForBidder" xml:space="preserve">
+    <value>Terminar turno</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ledger" xml:space="preserve">
+    <value>Registro</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LedgerHelp" xml:space="preserve">
+    <value>Cada elección, cierre, omisión y anulación, en orden. Las entradas nunca se modifican; una anulación añade una entrada nueva.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoPicksYet" xml:space="preserve">
+    <value>Aún no hay entradas.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="When" xml:space="preserve">
+    <value>Cuándo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Entry" xml:space="preserve">
+    <value>Entrada</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnBehalf" xml:space="preserve">
+    <value>En nombre de</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoidConfirm" xml:space="preserve">
+    <value>¿Anular esta elección? Se deshace el cambio que hizo y se añade una entrada de anulación al registro. Mientras la ronda está en curso, el miembro recibe otro turno.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Void" xml:space="preserve">
+    <value>Anular</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoundSetup" xml:space="preserve">
+    <value>Configuración de la ronda</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LiveEditHelp" xml:space="preserve">
+    <value>Esta ronda ya no es un borrador. Solo se pueden cambiar el nombre, la fecha límite, la duración de los turnos que aún no han empezado y los avisos.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Nombre</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindHelp" xml:space="preserve">
+    <value>Aquello por lo que pujan los miembros. El tipo no se puede cambiar después de guardar y abrir la ronda.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WhoBids" xml:space="preserve">
+    <value>Quién puja</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WhoBidsHelp" xml:space="preserve">
+    <value>Solo los miembros activos de este público tienen turno.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OrderHelp" xml:space="preserve">
+    <value>Antigüedad usa la lista de antigüedad. Los carriles dan a cada turno de trabajo o grupo su propio orden, y avanzan en paralelo.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpensHelp" xml:space="preserve">
+    <value>Déjalo en blanco para abrir la ronda a mano.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeadlineHelp" xml:space="preserve">
+    <value>Cuándo se cierra la ronda. Quien no haya terminado para entonces se omite con un motivo registrado. Déjalo en blanco para no tener fecha límite.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TurnLengthHelp" xml:space="preserve">
+    <value>Cuánto tiempo tiene cada miembro para su turno, en minutos.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotifyBidders" xml:space="preserve">
+    <value>Avisar a los miembros cuando se abra la ronda y cuando sea su turno</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Choose" xml:space="preserve">
+    <value>Elegir...</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeOffTypeHelp" xml:space="preserve">
+    <value>El tipo de ausencia que se reserva en cada elección. Las elecciones se comprueban con el saldo de ausencias del miembro.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MinDays" xml:space="preserve">
+    <value>Mínimo de días</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MaxDays" xml:space="preserve">
+    <value>Máximo de días</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MaxDaysPerMemberHelp" xml:space="preserve">
+    <value>El máximo de días que un miembro puede elegir en toda la ronda. Déjalo en blanco para no tener límite.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SlotScope" xml:space="preserve">
+    <value>Contar las plazas en</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SlotLimitHelp" xml:space="preserve">
+    <value>Cuántos miembros pueden estar ausentes el mismo día. Déjalo en blanco para no tener límite.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CountExistingTimeOff" xml:space="preserve">
+    <value>Contar las ausencias aprobadas ya reservadas dentro de las plazas por día</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WhatIsOffered" xml:space="preserve">
+    <value>Qué se ofrece</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApplyFromHelp" xml:space="preserve">
+    <value>El primer día en que las elecciones surten efecto. Las elecciones hechas más tarde se aplican desde el día en que se hacen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftChoicesHelp" xml:space="preserve">
+    <value>Elige los turnos de trabajo (y los grupos dentro de ellos) por los que pueden pujar los miembros y cuántas plazas tiene cada uno.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoAssignedShifts" xml:space="preserve">
+    <value>No hay turnos de trabajo asignados que ofrecer.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Places" xml:space="preserve">
+    <value>Plazas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PositionChoicesHelp" xml:space="preserve">
+    <value>Elige los puestos por los que pueden pujar los miembros. Un miembro puede ocupar un asiento cuando está en ese turno de trabajo y tiene un rol que el puesto acepta.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoPositions" xml:space="preserve">
+    <value>No hay puestos de turno que ofrecer.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeatCount" xml:space="preserve">
+    <value>Plazas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefRuleHelp" xml:space="preserve">
+    <value>Los miembros pujan por un grupo de relevo según esta regla.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Guardar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>Volver</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeniorityListHelp" xml:space="preserve">
+    <value>Primero los miembros más antiguos, en el orden que usaría una ronda con rango primero. Cada cambio queda en el registro de auditoría.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoMembers" xml:space="preserve">
+    <value>No hay miembros activos.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rank" xml:space="preserve">
+    <value>Rango</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoRank" xml:space="preserve">
+    <value>Sin rango</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ListNumber" xml:space="preserve">
+    <value>Número de lista</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DefaultDate" xml:space="preserve">
+    <value>Predeterminado {0} ({1})</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceNone" xml:space="preserve">
+    <value>ninguno</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceManual" xml:space="preserve">
+    <value>introducido</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceEmployment" xml:space="preserve">
+    <value>inicio del empleo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceServiceStart" xml:space="preserve">
+    <value>inicio del servicio</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeniorityRules" xml:space="preserve">
+    <value>Reglas de antigüedad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DefaultFromEmployment" xml:space="preserve">
+    <value>Usar la fecha de inicio del empleo cuando no se introduce fecha de antigüedad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DefaultFromEmploymentHelp" xml:space="preserve">
+    <value>Usa la fecha de inicio del servicio de la configuración de nómina de Workforce Pro.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DefaultFromEmploymentHelpBo" xml:space="preserve">
+    <value>Usa la fecha de inicio del empleo de los registros de personal de Business Ops, o el inicio del servicio de Workforce Pro si no hay ninguna.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TieBreaks" xml:space="preserve">
+    <value>Desempates</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TieBreaksHelp" xml:space="preserve">
+    <value>Cuando dos miembros tienen el mismo rango y fecha de antigüedad, estos criterios deciden el orden, del primero al último.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TieBreakN" xml:space="preserve">
+    <value>Desempate {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="None" xml:space="preserve">
+    <value>Ninguno</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TieBreakListNumber" xml:space="preserve">
+    <value>Número de lista</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TieBreakEmploymentStart" xml:space="preserve">
+    <value>Inicio del empleo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TieBreakName" xml:space="preserve">
+    <value>Nombre</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ranks" xml:space="preserve">
+    <value>Rangos</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RanksHelp" xml:space="preserve">
+    <value>El orden 1 es el más alto. Las rondas ordenadas por rango usan este orden antes que la antigüedad.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RankOrder" xml:space="preserve">
+    <value>Orden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Code" xml:space="preserve">
+    <value>Código</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Members" xml:space="preserve">
+    <value>Miembros</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteRankConfirm" xml:space="preserve">
+    <value>¿Eliminar este rango? Los miembros con este rango quedan sin rango.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Eliminar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewRank" xml:space="preserve">
+    <value>Nuevo rango</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddRank" xml:space="preserve">
+    <value>Añadir rango</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftBidsNav" xml:space="preserve">
+    <value>Pujas de turnos</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BoardChanged" xml:space="preserve">
+    <value>Esta ronda cambió mientras introducías una elección. Registra o borra la elección, o recarga para ver el tablero actual.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BoardUnavailable" xml:space="preserve">
+    <value>Este tablero ya no se actualiza: la ronda, las pujas o tu acceso a ellas cambiaron. Recarga la página.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReloadBoard" xml:space="preserve">
+    <value>Recargar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefOptionsKept" xml:space="preserve">
+    <value>Los grupos de relevo que ofrece este borrador. Si eliges otra regla de relevo, se ofrecen en su lugar todos los grupos de esa regla.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

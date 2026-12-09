@@ -1,0 +1,106 @@
+@model Resgrid.Web.Areas.User.Models.LaborAnalytics.LaborBudgetsView
+@using System.Globalization
+@using Resgrid.Web.Areas.User.Models.TimePay
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.LaborAnalytics.LaborAnalytics> L
+@*
+    Labor budgets (Workforce Pro SM9): the overtime budget of a period for the department or one group. The figures are sealed (ADP): withheld
+    on load, revealed under the reader's own grant; members who may not see pay see the periods only.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + L["Budgets"];
+    var revealed = Model.ProtectedGrant != null;
+    var withheld = Model.Access.CanSeeMoney && !revealed && Model.Budgets.Any(b => b.Withheld);
+    var adpReveal = new Resgrid.Web.Areas.User.Models.AdpRevealView
+    {
+        BannerTitle = L["ProtectedLaborData"].Value, GrantExpiresOnUtc = Model.ProtectedGrantExpiresOnUtc, ServerRevealed = revealed, BindForms = new List<string>()
+    };
+}
+@await Html.PartialAsync("_Shell")
+<div class="wrapper wrapper-content rgw-page">
+    @if (withheld || revealed)
+    {
+        @* Revealed, the banner stays for its Conceal button (the figures leave the page at once instead of at expiry). *@
+        <partial name="_AdpRevealBanner" model="adpReveal" />
+    }
+    @if (withheld)
+    {
+        <form id="labor-budgets-reveal-form" method="post" action="@Url.Action("BudgetsRevealed", "LaborAnalytics", new { area = "User" })">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="archived" value="@(Model.IncludeArchived ? "true" : "false")" />
+        </form>
+    }
+    <div class="ibox">
+        <div class="ibox-content">
+            <p>
+                @if (Model.Access.CanManage) { <a class="btn btn-primary btn-sm" asp-action="Budget" asp-route-area="User" id="labor-new-budget"><i class="fa fa-plus" aria-hidden="true"></i> @L["NewBudget"]</a> }
+                @if (Model.IncludeArchived) { <a class="btn btn-default btn-sm" asp-action="Budgets" asp-route-area="User">@L["HideArchived"]</a> }
+                else { <a class="btn btn-default btn-sm" asp-action="Budgets" asp-route-area="User" asp-route-archived="true">@L["ShowArchived"]</a> }
+            </p>
+            @if (!Model.Access.CanSeeMoney)
+            {
+                <p class="text-muted small">@L["BudgetFiguresHidden"]</p>
+            }
+            @if (Model.Budgets.Count == 0)
+            {
+                <p class="text-muted" id="labor-empty">@L["NoBudgets"]</p>
+            }
+            else
+            {
+                <table class="table table-striped table-condensed" id="labor-budgets">
+                    <thead>
+                        <tr>
+                            <th>@L["Name"]</th><th>@L["Period"]</th><th>@L["Group"]</th>
+                            @if (Model.Access.CanSeeMoney) { <th class="text-right">@L["BudgetAmount"]</th><th class="text-right">@L["BudgetHours"]</th> }
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var budget in Model.Budgets)
+                        {
+                            <tr>
+                                <td>@budget.Name @if (budget.IsArchived) { <span class="label label-default">@L["Archived"]</span> }</td>
+                                <td>@budget.StartDate.ToString("d", CultureInfo.CurrentCulture) &ndash; @budget.EndDate.ToString("d", CultureInfo.CurrentCulture)</td>
+                                <td>@(budget.GroupName ?? L["WholeDepartment"].Value)</td>
+                                @if (Model.Access.CanSeeMoney)
+                                {
+                                    <td class="text-right">@(budget.Withheld ? L["Withheld"].Value : TimePayForm.Money(budget.OvertimeAmount, null))</td>
+                                    <td class="text-right">@(budget.Withheld ? L["Withheld"].Value : budget.OvertimeHours.HasValue ? TimePayForm.Hours(budget.OvertimeHours.Value) : null)</td>
+                                }
+                                <td class="text-right">
+                                    <a class="btn btn-default btn-xs" asp-action="OvertimeForecast" asp-route-area="User" asp-route-BudgetId="@budget.Id">@L["View_overtime-forecast"]</a>
+                                    @if (Model.Access.CanManage) { <a class="btn btn-default btn-xs" asp-action="Budget" asp-route-area="User" asp-route-id="@budget.Id">@L["Edit"]</a> }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+</div>
+@section Scripts {
+    @if (withheld || revealed)
+    {
+        @if (withheld)
+        {
+            <script type="text/javascript">
+                window.resgridAdpPageRevealed = function () {
+                    resgridAdpReveal.submitWithGrant(document.getElementById('labor-budgets-reveal-form'));
+                };
+            </script>
+        }
+        @if (revealed)
+        {
+            <script type="text/javascript">
+                window.resgridAdpPageConcealed = function () {
+                    resgridAdpReveal.concealServerContent({ hold: document.querySelector('.wrapper-content'), withheldUrl: @Html.ScriptJson(Url.Action("Budgets", "LaborAnalytics", new { area = "User", archived = Model.IncludeArchived })) });
+                };
+            </script>
+        }
+        <partial name="_AdpRevealScripts" model="adpReveal" />
+        @if (revealed)
+        {
+            <partial name="_RevealedBannerScript" />
+        }
+    }
+}

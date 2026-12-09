@@ -118,6 +118,17 @@ namespace Resgrid.Model.Services
 		Task<WorkforceWorkingTimeAverageReport> GetWorkingTimeAverageReportAsync(WorkforcePayActor actor, DateTime endDate, int? weeks = null, decimal? weeklyLimit = null,
 			int? groupId = null);
 
+		// Labor analytics facts (SM9, shifts plan §7.3)
+		/// <summary>The labor analytics facts feed: one fact per pay line dated in [<paramref name="from"/>, <paramref name="to"/>] (at most
+		/// 3,660 days; 400 InvalidRange) of every timecard overlapping it, with the time entry's shift day; with <paramref name="includeBalances"/>,
+		/// leave balances per member and bank as of <paramref name="to"/> and, with money, the members' hourly rates (Business Ops compensation
+		/// rates, else the Workforce Pro rate): those read the department's whole leave ledger, so only a view that uses them asks; and, with
+		/// <paramref name="includeMoney"/>, line amounts. Needs Workforce.LaborAnalytics on (404 LaborAnalyticsUnavailable) and View labor analytics or an
+		/// SM7 labor cost permission (403 PermissionRequired); approvers locked to their group get their group's members. Money only for View
+		/// labor analytics and Manage pay setup holders, revealed under the actor's grant (never for an hours-only caller): a card that stays
+		/// sealed leaves every amount out (MoneyWithheld).</summary>
+		Task<Resgrid.Model.LaborAnalytics.LaborFactsResult> GetLaborAnalyticsFactsAsync(WorkforcePayActor actor, DateTime from, DateTime to, bool includeMoney, bool includeBalances = false);
+
 		// ---- Approvals engine (TimecardApproval subject source, shifts plan §12.4 rule 5). System calls for the source: no actor.
 		/// <summary>Workforce Pro licensed and Workforce.Timecards on (fails closed).</summary>
 		Task<bool> IsTimecardApprovalAvailableAsync(int departmentId);

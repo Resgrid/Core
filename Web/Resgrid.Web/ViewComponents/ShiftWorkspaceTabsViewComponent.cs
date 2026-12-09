@@ -48,14 +48,19 @@ namespace Resgrid.Web.ViewComponents
 		private readonly IStringLocalizer<Resgrid.Localization.Areas.User.ShiftWorkspace.ShiftWorkspace> _text;
 		private readonly IDepartmentTerminology _terms;
 		private readonly IShiftsService _shifts;
+		private readonly IShiftPacksService _packs;
+		private readonly ILaborAnalyticsService _laborAnalytics;
 
 		public ShiftWorkspaceTabsViewComponent(IFeatureToggleService flags, IAuthorizationService authorization, IDepartmentSettingsService settings,
 			IPersonnelRolesService roles, ITimeOffService timeOff, IShiftTradeLedgerService tradeLedger, IShiftRotationService rotations,
 			IMemberAvailabilityService availability, IVacancyService vacancies, IRecallService recall, IShiftCoverageService coverage,
 			ILaborRulesService laborRules, IDispatchAccessService dispatchAccess, IWorkforceProAccessService workforcePro,
-			IStringLocalizer<Resgrid.Localization.Areas.User.ShiftWorkspace.ShiftWorkspace> text, IDepartmentTerminology terms, IShiftsService shifts)
+			IStringLocalizer<Resgrid.Localization.Areas.User.ShiftWorkspace.ShiftWorkspace> text, IDepartmentTerminology terms, IShiftsService shifts,
+			IShiftPacksService packs, ILaborAnalyticsService laborAnalytics)
 		{
+			_laborAnalytics = laborAnalytics;
 			_shifts = shifts;
+			_packs = packs;
 			_flags = flags;
 			_authorization = authorization;
 			_settings = settings;
@@ -140,11 +145,16 @@ namespace Resgrid.Web.ViewComponents
 			var labor = await _laborRules.IsEnabledAsync(departmentId) ? await _laborRules.GetAccessAsync(departmentId, userId) : null;
 			access.LaborRules = labor != null && labor.IsMember && labor.CanViewOverrides;
 			access.DispatcherDesk = access.IsDepartmentAdmin || access.CanCreateShift || await _dispatchAccess.CanUseDispatchAsync(departmentId, userId);
+			// SM9 segment packs (free): the tab shows when a pack is on and the caller may use one (members see their own activity points).
+			access.Packs = (await _packs.GetAccessAsync(departmentId, userId))?.Any == true;
 
 			if (await WorkforceProRequestGate.IsOfferedAsync(HttpContext, _workforcePro, departmentId))
 			{
 				access.ShiftLogs = await _flags.IsEnabledAsync(FeatureFlagKeys.WorkforceShiftLog, departmentId);
 				access.TimePay = await _flags.IsEnabledAsync(FeatureFlagKeys.WorkforceTimecards, departmentId);
+				access.Bids = await _flags.IsEnabledAsync(FeatureFlagKeys.WorkforceBids, departmentId);
+				// SM9 labor analytics (Workforce Pro, a child of Workforce.Timecards): the service decides (flags, 155, pay setup, payroll export or approval).
+				access.LaborAnalytics = access.TimePay && (await _laborAnalytics.GetAccessAsync(departmentId, userId))?.CanRead == true;
 			}
 
 			return access;
@@ -240,12 +250,18 @@ namespace Resgrid.Web.ViewComponents
 				Add(ShiftWorkspaceTabKeys.Availability, text("Ws.Tab.Availability"), "fa-calendar-check-o", "ShiftAvailability", "Index");
 			if (access.Coverage)
 				Add(ShiftWorkspaceTabKeys.Coverage, text("Ws.Tab.Coverage"), "fa-area-chart", "ShiftCoverage", "Index");
+			if (access.Packs)
+				Add(ShiftWorkspaceTabKeys.Packs, text("Ws.Tab.Packs"), "fa-cubes", "ShiftPacks", "Index");
 			if (access.DispatcherDesk)
 				Add(ShiftWorkspaceTabKeys.DispatcherDesk, text("Ws.Tab.DispatcherDesk"), "fa-headphones", "DispatcherDesk", "Index");
 			if (access.ShiftLogs)
 				Add(ShiftWorkspaceTabKeys.ShiftLogs, text("Ws.Tab.ShiftLogs"), "fa-book", "ShiftLogs", "Index");
 			if (access.TimePay)
 				Add(ShiftWorkspaceTabKeys.TimePay, text("Ws.Tab.TimePay"), "fa-clock-o", "TimePay", "Index");
+			if (access.Bids)
+				Add(ShiftWorkspaceTabKeys.Bids, text("Ws.Tab.Bids"), "fa-hand-paper-o", "ShiftBids", "Index");
+			if (access.LaborAnalytics)
+				Add(ShiftWorkspaceTabKeys.LaborAnalytics, text("Ws.Tab.LaborAnalytics"), "fa-line-chart", "LaborAnalytics", "Index");
 
 			if (access.WorkspaceOn)
 			{
@@ -288,6 +304,13 @@ namespace Resgrid.Web.ViewComponents
 		public bool DispatcherDesk { get; set; }
 		public bool ShiftLogs { get; set; }
 		public bool TimePay { get; set; }
+
+		/// <summary>Workforce Pro SM8 bids and seniority: Workforce.Pro offered plus its Workforce.Bids child flag (the module decides read or write).</summary>
+		public bool Bids { get; set; }
+		/// <summary>SM9: a segment pack is on and the caller may use one.</summary>
+		public bool Packs { get; set; }
+		/// <summary>SM9: Workforce Pro labor analytics is on and the caller may read it.</summary>
+		public bool LaborAnalytics { get; set; }
 	}
 
 	/// <summary>The tab key a Shifts page names as its own (ViewData["WorkspaceTab"] or the component's active argument).</summary>
@@ -314,6 +337,7 @@ namespace Resgrid.Web.ViewComponents
 		public const string LaborRules = "LaborRules";
 		public const string ShiftLogs = "ShiftLogs";
 		public const string TimePay = "TimePay";
+		public const string Bids = "Bids";
 		public const string DispatcherDesk = "DispatcherDesk";
 		public const string Sharing = "Sharing";
 		public const string MyNotifications = "MyNotifications";
@@ -321,5 +345,9 @@ namespace Resgrid.Web.ViewComponents
 		public const string RosterSettings = "RosterSettings";
 		public const string StaffingAutomation = "StaffingAutomation";
 		public const string Settings = "Settings";
+		/// <summary>SM9 segment packs (activity points, response objectives, ECC, EMS demand, EOC, deployment alerts).</summary>
+		public const string Packs = "Packs";
+		/// <summary>SM9 Workforce Pro labor analytics.</summary>
+		public const string LaborAnalytics = "LaborAnalytics";
 	}
 }

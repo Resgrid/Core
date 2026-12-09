@@ -209,9 +209,14 @@ namespace Resgrid.Model.WorkforcePay
 		public const string UsPrivateEms24 = "us-private-ems-24";
 		public const string EuWorkingTime = "eu-wtd";
 		public const string UkWorkingTime = "uk-wtr";
+		/// <summary>Canada Labour Code Part III (federally regulated employers): overtime after 8 hours a day and 40 a week at 1.5× (ss. 169(1), 174).</summary>
+		public const string CanadaFederal = "ca-federal";
+		/// <summary>Ontario Employment Standards Act, 2000: overtime after 44 hours a week at 1.5× (s. 22); firefighters under the Fire Protection and
+		/// Prevention Act, 1997 are exempt (O. Reg. 285/01).</summary>
+		public const string OntarioEsa = "ca-on-esa";
 		public const string Custom = "custom";
 
-		public static readonly IReadOnlyList<string> All = new[] { UsFlsa40, Us7kFire, Us7kLawEnforcement, UsPrivateEms24, EuWorkingTime, UkWorkingTime, Custom };
+		public static readonly IReadOnlyList<string> All = new[] { UsFlsa40, Us7kFire, Us7kLawEnforcement, UsPrivateEms24, EuWorkingTime, UkWorkingTime, CanadaFederal, OntarioEsa, Custom };
 
 		/// <summary>
 		/// The name a rule set made from the preset starts with when the caller passes none (English, as the quick start's other starter rows;
@@ -225,6 +230,8 @@ namespace Resgrid.Model.WorkforcePay
 			UsPrivateEms24 => "24-hour shifts, private EMS (US)",
 			EuWorkingTime => "EU Working Time Directive",
 			UkWorkingTime => "UK Working Time Regulations",
+			CanadaFederal => "Canada Labour Code (federal)",
+			OntarioEsa => "Ontario Employment Standards Act",
 			_ => "Custom"
 		};
 
@@ -271,6 +278,13 @@ namespace Resgrid.Model.WorkforcePay
 					rules.Add(new PayRuleDefinition { Kind = (int)PayRuleKinds.MinRestBetweenShifts, Hours = 11, Severity = (int)PayRuleSeverities.Warn, Label = "Daily rest", Citation = "Working Time Regulations 1998 reg. 10" });
 					rules.Add(new PayRuleDefinition { Kind = (int)PayRuleKinds.RollingAverageWeeklyHours, Hours = 48, Weeks = 17, Severity = (int)PayRuleSeverities.Warn, Label = "Average weekly working time (unless opted out)", Citation = "Working Time Regulations 1998 reg. 4" });
 					rules.Add(new PayRuleDefinition { Kind = (int)PayRuleKinds.MaxConsecutiveDays, Days = 13, Severity = (int)PayRuleSeverities.Warn, Label = "Weekly rest (two days in fourteen)", Citation = "Working Time Regulations 1998 reg. 11" });
+					break;
+				case CanadaFederal:
+					rules.Add(new PayRuleDefinition { Kind = (int)PayRuleKinds.DailyOvertime, Hours = 8, Label = "Overtime after 8 hours a day", Citation = "Canada Labour Code s. 169(1), 174" });
+					rules.Add(new PayRuleDefinition { Kind = (int)PayRuleKinds.WorkPeriodOvertime, Hours = 40, Label = "Overtime after 40 hours a week", Citation = "Canada Labour Code s. 169(1), 174" });
+					break;
+				case OntarioEsa:
+					rules.Add(new PayRuleDefinition { Kind = (int)PayRuleKinds.WorkPeriodOvertime, Hours = 44, Label = "Overtime after 44 hours a week (firefighters exempt)", Citation = "Employment Standards Act, 2000 (Ontario) s. 22; O. Reg. 285/01" });
 					break;
 				case UsFlsa40:
 					rules.Add(new PayRuleDefinition { Kind = (int)PayRuleKinds.WorkPeriodOvertime, Hours = Flsa7kThresholds.StandardWeeklyHours, Label = "FLSA overtime after 40 hours", Citation = "29 USC 207(a)" });

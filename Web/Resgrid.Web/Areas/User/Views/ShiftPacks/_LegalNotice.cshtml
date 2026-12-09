@@ -1,0 +1,16 @@
+@model string
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftPacks.ShiftPacks> text
+@*
+    The packs offer numbers taken from published methods and standards (APCO Project RETAINS, NIMS, NWCG PMS 902). Wherever those numbers are
+    offered, edited or used, say plainly that this is not legal advice and that the department must confirm each number for its own
+    jurisdiction, agreements and records. The model is the resource key of the source sentence (Source.Retains, Source.Nims, Source.Nwcg).
+*@
+<div class="alert alert-warning" role="note" id="packs-legal-notice">
+    <i class="fa fa-exclamation-triangle" aria-hidden="true"></i>
+    <strong>@text["LegalNoticeTitle"]</strong>
+    @text["LegalNoticeBody"]
+    @if (!string.IsNullOrEmpty(Model))
+    {
+        <div><small>@text[Model]</small></div>
+    }
+</div>

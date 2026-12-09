@@ -1965,4 +1965,29 @@
     <value>Schichttag beginnt</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Trigger.BidRoundOpened" xml:space="preserve">
+    <value>Bieterrunde geöffnet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.BidTurnStarted" xml:space="preserve">
+    <value>Bieterzug begonnen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.BidPicked" xml:space="preserve">
+    <value>Auswahl in Bieterrunde getroffen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.BidRoundClosed" xml:space="preserve">
+    <value>Bieterrunde geschlossen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.CallbackListChanged" xml:space="preserve">
+    <value>Rangliste geändert</value>
+  </data>
+  <data name="Trigger.CallbackListReset" xml:space="preserve">
+    <value>Rangliste zurückgesetzt</value>
+  </data>
+  <data name="Trigger.ForcedHireAssigned" xml:space="preserve">
+    <value>Zwangsverpflichtung zugewiesen</value>
+  </data>
 </root>

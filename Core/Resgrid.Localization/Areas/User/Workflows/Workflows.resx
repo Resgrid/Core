@@ -1784,5 +1784,26 @@
   <data name="Trigger.ShiftDayStarting" xml:space="preserve">
     <value>Shift day starting</value>
   </data>
+  <data name="Trigger.BidRoundOpened" xml:space="preserve">
+    <value>Bid round opened</value>
+  </data>
+  <data name="Trigger.BidTurnStarted" xml:space="preserve">
+    <value>Bid turn started</value>
+  </data>
+  <data name="Trigger.BidPicked" xml:space="preserve">
+    <value>Bid picked</value>
+  </data>
+  <data name="Trigger.BidRoundClosed" xml:space="preserve">
+    <value>Bid round closed</value>
+  </data>
+  <data name="Trigger.CallbackListChanged" xml:space="preserve">
+    <value>Ranking list changed</value>
+  </data>
+  <data name="Trigger.CallbackListReset" xml:space="preserve">
+    <value>Ranking list reset</value>
+  </data>
+  <data name="Trigger.ForcedHireAssigned" xml:space="preserve">
+    <value>Forced hire assigned</value>
+  </data>
 </root>
 

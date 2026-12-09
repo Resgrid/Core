@@ -732,7 +732,7 @@ namespace Resgrid.Model.Events
 				{
 					V("RuleSetId", "int", "Labor rule set ID", 5),
 					V("RuleSetVersion", "int", "Rule set version", 2),
-					V("PackKey", "string", "Rule pack (NWCG-WorkRest, EU-WTD, UK-WTR, CA-Federal, Fatigue-Basics, Custom)", "NWCG-WorkRest"),
+					V("PackKey", "string", "Rule pack (NWCG-WorkRest, EU-WTD, UK-WTR, CA-Federal, CA-ON-ESA, Fatigue-Basics, Custom)", "NWCG-WorkRest"),
 					V("RuleKind", "string", "The rule kind overridden (empty for an activation)", "MaxContinuousHours"),
 					V("Severity", "string", "Block or RequireReason (empty for an activation)", "Block"),
 					V("AppliesAt", "string", "Where it happened: SignUp, Assign, Trade, Offer", "Assign"),
@@ -800,6 +800,48 @@ namespace Resgrid.Model.Events
 					V("MembersAdded", "int", "ShiftRosterChanged: members added", 1),
 					V("MembersRemoved", "int", "ShiftRosterChanged: members removed", 0),
 					V("LeadMinutes", "int", "ShiftDayStarting: minutes before the start", 60),
+					V("ActorUserId", "string", "Who did it (empty for the worker)", Officer),
+					V("OccurredOn", "datetime", "When it happened (UTC)", SampleDay)
+				}),
+
+			// Workforce Pro SM8 bids and seniority (F11): ids, kinds, codes, counts and instants; never a name or a note (shifts plan §12.2).
+			new ContentWorkflowFamily("bid_event", typeof(ShiftBidWorkflowEvent), "MemberUserId",
+				"RoundOpened, TurnStarted, Picked or RoundClosed",
+				Map((WorkflowTriggerEventType.BidRoundOpened, "RoundOpened"), (WorkflowTriggerEventType.BidTurnStarted, "TurnStarted"),
+					(WorkflowTriggerEventType.BidPicked, "Picked"), (WorkflowTriggerEventType.BidRoundClosed, "RoundClosed")),
+				new[]
+				{
+					V("BidRoundId", "string", "Bid round ID", "5d6e7f80-9a1b-4c2d-8e3f-4a5b6c7d8e9f"),
+					V("RoundKind", "string", "What the round bids for: Vacation, ShiftAssignment, ReliefDay or Position", "Vacation"),
+					V("MemberUserId", "string", "The bidder (turn started, picked; empty when a round opens or closes)", Member),
+					V("TurnDueOn", "datetime", "Turn started: when the member's turn runs out (UTC)", SampleDay.AddHours(24)),
+					V("PickKind", "string", "Picked: Pick, Pass, Skip or Void (a manager voided an earlier pick)", "Pick"),
+					V("PickReason", "string", "Picked: the reason code of a pass, skip or void (MemberFinished, PicksUsed, TimedOut, SkippedByManager, NotAMember, VoidedByManager, MovedToEnd, FinishedByManager, RoundClosed, RoundCancelled; None for a pick)", "None"),
+					V("StartDate", "datetime", "Picked: the vacation pick's first day (department local; vacation rounds only)", SampleDay.Date.AddDays(45)),
+					V("EndDate", "datetime", "Picked: the vacation pick's last day (department local; vacation rounds only)", SampleDay.Date.AddDays(51)),
+					V("PicksMade", "int", "Turn started, picked: picks the member has made in the round", 1),
+					V("PicksRemaining", "int", "Turn started, picked: picks the member has left", 2),
+					V("Bidders", "int", "Round opened, round closed: bidders in the round", 24),
+					V("Finished", "int", "Round closed: bidders who finished (done or skipped)", 0),
+					V("Status", "string", "Round closed: Closed or Cancelled", ""),
+					V("ActorUserId", "string", "Who acted (the member, a manager on their behalf; empty for the round timers)", Member),
+					V("OccurredOn", "datetime", "When it happened (UTC)", SampleDay)
+				}),
+
+			// Workforce Pro SM6 hiring assistant (F9): ids, the list version and ordering, counts and instants; never a reason, hours or a note
+			// (shifts plan §12.2).
+			new ContentWorkflowFamily("callback_event", typeof(CallbackWorkflowEvent), "MemberUserId",
+				"CallbackListChanged, CallbackListReset or ForcedHireAssigned",
+				Map((WorkflowTriggerEventType.CallbackListChanged, "CallbackListChanged"), (WorkflowTriggerEventType.CallbackListReset, "CallbackListReset"),
+					(WorkflowTriggerEventType.ForcedHireAssigned, "ForcedHireAssigned")),
+				new[]
+				{
+					V("CallbackListId", "int", "Ranking list ID", 4),
+					V("ListVersion", "int", "The list's version after the change", 3),
+					V("Ordering", "string", "Rotating, HoursBased, Seniority or Static", "HoursBased"),
+					V("VacancyId", "int", "ForcedHireAssigned: the vacancy filled", 412),
+					V("MemberUserId", "string", "ForcedHireAssigned: the member placed", Member),
+					V("MembersReset", "int", "CallbackListReset: members on the list", 0),
 					V("ActorUserId", "string", "Who did it (empty for the worker)", Officer),
 					V("OccurredOn", "datetime", "When it happened (UTC)", SampleDay)
 				})

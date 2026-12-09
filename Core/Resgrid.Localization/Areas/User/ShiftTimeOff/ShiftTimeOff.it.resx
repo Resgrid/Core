@@ -1529,4 +1529,13 @@
     <value>Non è possibile richiedere permessi il: {0} (date bloccate).</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Outcome.GrantedByBid" xml:space="preserve">
+    <value>Concesso da un turno di scelta</value>
+  </data>
+  <data name="BidBadge" xml:space="preserve">
+    <value>Scelta del turno</value>
+  </data>
+  <data name="BidHelp" xml:space="preserve">
+    <value>Una scelta di ferie in un turno di scelta ha concesso questi giorni. Solo il turno può modificarla: un responsabile annulla la scelta da Turni &gt; Scelte.</value>
+  </data>
 </root>

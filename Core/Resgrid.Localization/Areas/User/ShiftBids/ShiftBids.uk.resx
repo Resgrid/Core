@@ -1,0 +1,1125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Bids" xml:space="preserve">
+    <value>Ставки</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyBids" xml:space="preserve">
+    <value>Мої ставки</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyTurn" xml:space="preserve">
+    <value>Моя черга</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rounds" xml:space="preserve">
+    <value>Раунди</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Round" xml:space="preserve">
+    <value>Раунд</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewRound" xml:space="preserve">
+    <value>Новий раунд</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EditRound" xml:space="preserve">
+    <value>Редагувати раунд</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeniorityList" xml:space="preserve">
+    <value>Список стажу</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadOnlyTitle" xml:space="preserve">
+    <value>Лише читання</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadOnly" xml:space="preserve">
+    <value>Workforce Pro не активний для цього підрозділу, тому ставки та список стажу можна лише переглядати, але не змінювати.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewAddon" xml:space="preserve">
+    <value>Переглянути Workforce Pro</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Grace" xml:space="preserve">
+    <value>Підписка Workforce Pro закінчилася. Ставки залишаються доступними до {0}, після чого стануть лише для читання.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeatNeededToRun" xml:space="preserve">
+    <value>Для запуску раундів і редагування списку стажу потрібне місце Workforce Pro. Попросіть адміністратора призначити його вам.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorGeneric" xml:space="preserve">
+    <value>Щось пішло не так. Спробуйте ще раз.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorBidsUnavailable" xml:space="preserve">
+    <value>Ставки недоступні для цього підрозділу.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorWorkforceProRequired" xml:space="preserve">
+    <value>Workforce Pro не активний для цього підрозділу, тому ставки не можна змінювати.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorSeatRequired" xml:space="preserve">
+    <value>Для цього потрібне місце Workforce Pro.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPermissionRequired" xml:space="preserve">
+    <value>Ви не маєте дозволу керувати ставками та стажем.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorMembershipRequired" xml:space="preserve">
+    <value>Це можуть робити лише активні члени підрозділу.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNotFound" xml:space="preserve">
+    <value>Цей раунд не знайдено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInvalidInput" xml:space="preserve">
+    <value>Деякі дані відсутні або недійсні. Перевірте форму та спробуйте ще раз.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorConflict" xml:space="preserve">
+    <value>Хтось інший змінив це одночасно. Перезавантажте сторінку та спробуйте ще раз.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNotDraft" xml:space="preserve">
+    <value>Це можна зробити, лише поки раунд є чернеткою.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNotRunning" xml:space="preserve">
+    <value>Раунд не триває.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNotYourTurn" xml:space="preserve">
+    <value>Зараз не ваша черга.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNoPicksLeft" xml:space="preserve">
+    <value>У цій черзі не залишилося виборів.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorOutsidePeriod" xml:space="preserve">
+    <value>Вибрані дні виходять за період раунду.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTooShort" xml:space="preserve">
+    <value>Вибір коротший, ніж дозволяє раунд.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTooLong" xml:space="preserve">
+    <value>Вибір довший, ніж дозволяє раунд.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorMemberLimitReached" xml:space="preserve">
+    <value>Цей вибір перевищив би максимальну кількість днів, яку член може вибрати в цьому раунді.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorSlotsFull" xml:space="preserve">
+    <value>Один або кілька вибраних днів уже заповнені.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorOptionFull" xml:space="preserve">
+    <value>У цього варіанта не залишилося вільних місць.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorOptionNotFound" xml:space="preserve">
+    <value>Цей варіант не пропонується в цьому раунді.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorAlreadyPicked" xml:space="preserve">
+    <value>Ви вже це вибрали.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorOverlaps" xml:space="preserve">
+    <value>Вибрані дні перетинаються з уже заброньованою відсутністю.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInsufficientBalance" xml:space="preserve">
+    <value>Недостатньо залишку відпустки для цих днів.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTimeOffRefused" xml:space="preserve">
+    <value>Не вдалося забронювати відсутність.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNotEligible" xml:space="preserve">
+    <value>Цей член не може обрати цей варіант.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorLaborRuleBlocked" xml:space="preserve">
+    <value>Цей вибір порушує трудове правило, тому його не записано.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorRosterRefused" xml:space="preserve">
+    <value>Не вдалося внести зміну до графіка.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorReliefRefused" xml:space="preserve">
+    <value>Не вдалося змінити групу підміни.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNoBidders" xml:space="preserve">
+    <value>У цьому раунді ніхто не робив би ставок. Перевірте, хто робить ставки.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNoOptions" xml:space="preserve">
+    <value>Додайте принаймні один варіант перед відкриттям раунду.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorSetupIncomplete" xml:space="preserve">
+    <value>Налаштування раунду неповне. Перевірте відомості для цього виду раунду.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorApplyDateInPast" xml:space="preserve">
+    <value>Дата, з якої діють вибори, у минулому.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorCannotVoid" xml:space="preserve">
+    <value>Цей запис не можна анулювати.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Picked" xml:space="preserve">
+    <value>Ваш вибір записано.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PickedWithWarnings" xml:space="preserve">
+    <value>Ваш вибір записано з попередженнями щодо трудових правил: {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TurnFinished" xml:space="preserve">
+    <value>Чергу завершено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoundSaved" xml:space="preserve">
+    <value>Раунд збережено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoundDeleted" xml:space="preserve">
+    <value>Чернетку раунду видалено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoundScheduled" xml:space="preserve">
+    <value>Відкриття раунду заплановано.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoundOpened" xml:space="preserve">
+    <value>Раунд відкрито.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoundPaused" xml:space="preserve">
+    <value>Раунд призупинено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoundResumed" xml:space="preserve">
+    <value>Раунд відновлено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoundClosed" xml:space="preserve">
+    <value>Раунд закрито.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoundCancelled" xml:space="preserve">
+    <value>Раунд скасовано.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BidderSkipped" xml:space="preserve">
+    <value>Члена пропущено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TurnExtended" xml:space="preserve">
+    <value>Чергу продовжено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PickVoided" xml:space="preserve">
+    <value>Вибір анульовано, а його зміну скасовано.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SenioritySaved" xml:space="preserve">
+    <value>Запис стажу збережено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PolicySaved" xml:space="preserve">
+    <value>Правила стажу збережено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RankSaved" xml:space="preserve">
+    <value>Звання збережено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RankDeleted" xml:space="preserve">
+    <value>Звання видалено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindVacation" xml:space="preserve">
+    <value>Відпустка</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindShiftAssignment" xml:space="preserve">
+    <value>Призначення на зміну</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindReliefDay" xml:space="preserve">
+    <value>День підміни</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindPosition" xml:space="preserve">
+    <value>Посада</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusDraft" xml:space="preserve">
+    <value>Чернетка</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusScheduled" xml:space="preserve">
+    <value>Заплановано</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusRunning" xml:space="preserve">
+    <value>Триває</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusPaused" xml:space="preserve">
+    <value>Призупинено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusClosed" xml:space="preserve">
+    <value>Закрито</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StatusCancelled" xml:space="preserve">
+    <value>Скасовано</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StateWaiting" xml:space="preserve">
+    <value>Очікує</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StateOnTurn" xml:space="preserve">
+    <value>Його черга</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StateDone" xml:space="preserve">
+    <value>Завершено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="StateSkipped" xml:space="preserve">
+    <value>Пропущено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PickKindPick" xml:space="preserve">
+    <value>Вибір</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PickKindPass" xml:space="preserve">
+    <value>Завершив</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PickKindSkip" xml:space="preserve">
+    <value>Пропущено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PickKindVoid" xml:space="preserve">
+    <value>Анульовано</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonNone" xml:space="preserve">
+    <value>Немає</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonMemberFinished" xml:space="preserve">
+    <value>член завершив</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonPicksUsed" xml:space="preserve">
+    <value>використано всі вибори</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonTimedOut" xml:space="preserve">
+    <value>час черги вичерпано</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonSkippedByManager" xml:space="preserve">
+    <value>пропущено керівником</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonRoundClosed" xml:space="preserve">
+    <value>раунд закрито</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonNotAMember" xml:space="preserve">
+    <value>більше не є активним членом</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonVoidedByManager" xml:space="preserve">
+    <value>анульовано керівником</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonMovedToEnd" xml:space="preserve">
+    <value>час черги вичерпано, переміщено в кінець</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonRoundCancelled" xml:space="preserve">
+    <value>раунд скасовано</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReasonFinishedByManager" xml:space="preserve">
+    <value>завершено керівником</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OrderSeniority" xml:space="preserve">
+    <value>Стаж</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OrderRankThenSeniority" xml:space="preserve">
+    <value>Звання, потім стаж</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaneNone" xml:space="preserve">
+    <value>Один порядок для всіх</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaneByShift" xml:space="preserve">
+    <value>У межах кожної зміни</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaneByGroup" xml:space="preserve">
+    <value>У межах кожної групи</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeoutSkip" xml:space="preserve">
+    <value>Пропустити члена</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeoutMoveToEnd" xml:space="preserve">
+    <value>Перемістити члена в кінець</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeDepartment" xml:space="preserve">
+    <value>підрозділ</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeGroup" xml:space="preserve">
+    <value>кожна група</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScopeShift" xml:space="preserve">
+    <value>кожна зміна</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AudienceDepartment" xml:space="preserve">
+    <value>Усі в підрозділі</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AudienceGroups" xml:space="preserve">
+    <value>Члени груп</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AudienceShifts" xml:space="preserve">
+    <value>Члени змін</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AudienceRoles" xml:space="preserve">
+    <value>Члени з ролями</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefGroupN" xml:space="preserve">
+    <value>Група підміни {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoRoundsForYou" xml:space="preserve">
+    <value>Наразі ви не берете участі в жодному раунді ставок.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind" xml:space="preserve">
+    <value>Вид</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Статус</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="YourPlace" xml:space="preserve">
+    <value>Ваше місце</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="YourState" xml:space="preserve">
+    <value>Ваш статус</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="YourTurnNow" xml:space="preserve">
+    <value>Настала ваша черга робити ставку.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TurnEnds" xml:space="preserve">
+    <value>Черга закінчується {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BidNow" xml:space="preserve">
+    <value>Зробити ставку</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Open" xml:space="preserve">
+    <value>Відкрити</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Order" xml:space="preserve">
+    <value>Порядок</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PicksMade" xml:space="preserve">
+    <value>Зроблені вибори</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PicksOf" xml:space="preserve">
+    <value>{0} з {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AheadOfYou" xml:space="preserve">
+    <value>Перед вами</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NowBidding" xml:space="preserve">
+    <value>Робить ставку зараз</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deadline" xml:space="preserve">
+    <value>Кінцевий термін</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Period" xml:space="preserve">
+    <value>Період</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeOffType" xml:space="preserve">
+    <value>Тип відсутності</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DaysPerPick" xml:space="preserve">
+    <value>Днів на вибір</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DaysRange" xml:space="preserve">
+    <value>Від {0} до {1} днів</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DaysPicked" xml:space="preserve">
+    <value>Вибрані дні</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApplyFrom" xml:space="preserve">
+    <value>Діє з</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="YourPicks" xml:space="preserve">
+    <value>Ваші вибори</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Voided" xml:space="preserve">
+    <value>Анульовано</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PickDays" xml:space="preserve">
+    <value>Виберіть свої дні</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FirstDay" xml:space="preserve">
+    <value>Перший день</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LastDay" xml:space="preserve">
+    <value>Останній день</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PickTheseDays" xml:space="preserve">
+    <value>Вибрати ці дні</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PlacesLeftHelp" xml:space="preserve">
+    <value>Вільні місця на кожен день. Повний день вибрати не можна.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Day" xml:space="preserve">
+    <value>День</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PlacesLeft" xml:space="preserve">
+    <value>Вільні місця</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Full" xml:space="preserve">
+    <value>Заповнено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WaitForTurn" xml:space="preserve">
+    <value>Ви зможете вибирати, коли настане ваша черга.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Choices" xml:space="preserve">
+    <value>Варіанти</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Choice" xml:space="preserve">
+    <value>Варіант</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoLimit" xml:space="preserve">
+    <value>Без обмежень</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PickThis" xml:space="preserve">
+    <value>Вибрати це</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FinishConfirm" xml:space="preserve">
+    <value>Завершити вашу чергу? Ви більше не зможете вибирати в цьому раунді.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FinishMyTurn" xml:space="preserve">
+    <value>Завершити мою чергу</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FinishHelp" xml:space="preserve">
+    <value>Завершіть раніше, якщо не хочете використовувати решту виборів.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HideFinished" xml:space="preserve">
+    <value>Сховати завершені</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShowFinished" xml:space="preserve">
+    <value>Показати завершені</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoRounds" xml:space="preserve">
+    <value>Раундів ще немає.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Opens" xml:space="preserve">
+    <value>Відкривається</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Bidders" xml:space="preserve">
+    <value>Учасники ставок</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Finished" xml:space="preserve">
+    <value>Завершили</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Picks" xml:space="preserve">
+    <value>Вибори</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OrderBy" xml:space="preserve">
+    <value>Порядок за</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Lanes" xml:space="preserve">
+    <value>Окремі черги</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WhenOpened" xml:space="preserve">
+    <value>Під час відкриття</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoDeadline" xml:space="preserve">
+    <value>Без кінцевого терміну</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TurnLength" xml:space="preserve">
+    <value>Тривалість черги</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MinutesN" xml:space="preserve">
+    <value>{0} хв</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnTimeout" xml:space="preserve">
+    <value>Коли час черги спливає</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PicksPerMember" xml:space="preserve">
+    <value>Виборів на члена</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MaxDaysPerMember" xml:space="preserve">
+    <value>Макс. днів на члена</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SlotLimit" xml:space="preserve">
+    <value>Місць на день</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SlotLimitText" xml:space="preserve">
+    <value>{0} на день у: {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefRule" xml:space="preserve">
+    <value>Правило підміни</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenConfirm" xml:space="preserve">
+    <value>Відкрити цей раунд? Порядок ставок фіксується під час відкриття.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScheduleRound" xml:space="preserve">
+    <value>Запланувати раунд</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenRound" xml:space="preserve">
+    <value>Відкрити раунд</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteConfirm" xml:space="preserve">
+    <value>Видалити цю чернетку раунду?</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteDraft" xml:space="preserve">
+    <value>Видалити чернетку</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pause" xml:space="preserve">
+    <value>Призупинити</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Resume" xml:space="preserve">
+    <value>Відновити</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CloseConfirm" xml:space="preserve">
+    <value>Закрити цей раунд зараз? Члени, які не завершили, буде пропущено з причиною «раунд закрито».</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CloseRound" xml:space="preserve">
+    <value>Закрити раунд</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelConfirm" xml:space="preserve">
+    <value>Скасувати цей раунд? Ніхто інший не отримає черги. Уже зроблені вибори залишаються, якщо ви їх не анулюєте.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CancelRound" xml:space="preserve">
+    <value>Скасувати раунд</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Taken" xml:space="preserve">
+    <value>Зайнято</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PickForBidder" xml:space="preserve">
+    <value>Записати вибір</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PickForHelp" xml:space="preserve">
+    <value>Запишіть вибір за члена, чия зараз черга, наприклад наданий телефоном. Його буде позначено як зроблений від його імені.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RecordPick" xml:space="preserve">
+    <value>Записати вибір</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OrderPreview" xml:space="preserve">
+    <value>Попередній перегляд порядку</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OrderPreviewHelp" xml:space="preserve">
+    <value>Порядок, у якому члени робили б ставки, якби раунд відкрився зараз. Порядок фіксується під час відкриття раунду.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoBidders" xml:space="preserve">
+    <value>У цьому раунді ніхто не робив би ставок.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Member" xml:space="preserve">
+    <value>Член</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeniorityDate" xml:space="preserve">
+    <value>Дата стажу</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoLane" xml:space="preserve">
+    <value>Не призначено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RankOrderN" xml:space="preserve">
+    <value>звання {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SkipConfirm" xml:space="preserve">
+    <value>Пропустити цього члена? Пропуск буде записано в журнал.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Skip" xml:space="preserve">
+    <value>Пропустити</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExtendHour" xml:space="preserve">
+    <value>+1 година</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FinishForConfirm" xml:space="preserve">
+    <value>Завершити чергу цього члена? Буде записано, що її завершив керівник.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FinishForBidder" xml:space="preserve">
+    <value>Завершити чергу</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ledger" xml:space="preserve">
+    <value>Журнал</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LedgerHelp" xml:space="preserve">
+    <value>Кожен вибір, завершення, пропуск і анулювання за порядком. Записи ніколи не змінюються; анулювання додає новий запис.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoPicksYet" xml:space="preserve">
+    <value>Записів ще немає.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="When" xml:space="preserve">
+    <value>Коли</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Entry" xml:space="preserve">
+    <value>Запис</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OnBehalf" xml:space="preserve">
+    <value>Від імені</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VoidConfirm" xml:space="preserve">
+    <value>Анулювати цей вибір? Зміну, яку він зробив, буде скасовано, а в журнал додасться запис про анулювання. Поки раунд триває, член отримає ще одну чергу.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Void" xml:space="preserve">
+    <value>Анулювати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RoundSetup" xml:space="preserve">
+    <value>Налаштування раунду</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LiveEditHelp" xml:space="preserve">
+    <value>Цей раунд більше не є чернеткою. Можна змінити лише назву, кінцевий термін, тривалість черг, які ще не почалися, та сповіщення.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Назва</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindHelp" xml:space="preserve">
+    <value>Що саме вибирають члени. Вид не можна змінити після збереження та відкриття раунду.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WhoBids" xml:space="preserve">
+    <value>Хто робить ставки</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WhoBidsHelp" xml:space="preserve">
+    <value>Чергу отримують лише активні члени цієї аудиторії.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OrderHelp" xml:space="preserve">
+    <value>Стаж використовує список стажу. Смуги дають кожній зміні чи групі власний порядок, що виконуються паралельно.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpensHelp" xml:space="preserve">
+    <value>Залиште порожнім, щоб відкрити раунд вручну.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeadlineHelp" xml:space="preserve">
+    <value>Коли раунд закривається. Хто не завершить до цього часу, буде пропущений із записаною причиною. Залиште порожнім, якщо терміну немає.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TurnLengthHelp" xml:space="preserve">
+    <value>Скільки часу має кожен член на свою чергу, у хвилинах.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotifyBidders" xml:space="preserve">
+    <value>Сповіщати членів, коли раунд відкривається і коли настає їхня черга</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Choose" xml:space="preserve">
+    <value>Виберіть...</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeOffTypeHelp" xml:space="preserve">
+    <value>Тип відсутності, який бронюється для кожного вибору. Вибори перевіряються за залишком відпустки члена.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MinDays" xml:space="preserve">
+    <value>Мін. днів</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MaxDays" xml:space="preserve">
+    <value>Макс. днів</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MaxDaysPerMemberHelp" xml:space="preserve">
+    <value>Максимальна кількість днів, яку один член може вибрати за весь раунд. Залиште порожнім, якщо обмежень немає.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SlotScope" xml:space="preserve">
+    <value>Рахувати місця в межах</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SlotLimitHelp" xml:space="preserve">
+    <value>Скільки членів можуть бути відсутніми в один день. Залиште порожнім, якщо обмежень немає.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CountExistingTimeOff" xml:space="preserve">
+    <value>Враховувати вже заброньовану затверджену відсутність у місцях на день</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WhatIsOffered" xml:space="preserve">
+    <value>Що пропонується</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ApplyFromHelp" xml:space="preserve">
+    <value>Перший день, коли вибори набувають чинності. Вибори, зроблені пізніше, діють з дня, коли їх зроблено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftChoicesHelp" xml:space="preserve">
+    <value>Виберіть зміни (і групи в них), на які члени можуть робити ставки, та кількість місць у кожній.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoAssignedShifts" xml:space="preserve">
+    <value>Немає призначених змін для пропонування.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Places" xml:space="preserve">
+    <value>Місця</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PositionChoicesHelp" xml:space="preserve">
+    <value>Виберіть посади, на які члени можуть робити ставки. Член може зайняти місце, коли він на цій зміні й має роль, яку приймає посада.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoPositions" xml:space="preserve">
+    <value>Немає посад змін для пропонування.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeatCount" xml:space="preserve">
+    <value>Місця</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefRuleHelp" xml:space="preserve">
+    <value>Члени роблять ставки на групу підміни за цим правилом.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Зберегти</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>Назад</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeniorityListHelp" xml:space="preserve">
+    <value>Спершу члени з найбільшим стажем, у порядку, який використав би раунд зі званням на першому місці. Кожна зміна записується в журнал аудиту.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoMembers" xml:space="preserve">
+    <value>Немає активних членів.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rank" xml:space="preserve">
+    <value>Звання</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoRank" xml:space="preserve">
+    <value>Без звання</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ListNumber" xml:space="preserve">
+    <value>Номер у списку</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DefaultDate" xml:space="preserve">
+    <value>Типово {0} ({1})</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceNone" xml:space="preserve">
+    <value>немає</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceManual" xml:space="preserve">
+    <value>введено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceEmployment" xml:space="preserve">
+    <value>початок роботи</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SourceServiceStart" xml:space="preserve">
+    <value>початок служби</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SeniorityRules" xml:space="preserve">
+    <value>Правила стажу</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DefaultFromEmployment" xml:space="preserve">
+    <value>Використовувати дату початку роботи, коли дату стажу не введено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DefaultFromEmploymentHelp" xml:space="preserve">
+    <value>Використовує дату початку служби з налаштування оплати Workforce Pro.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DefaultFromEmploymentHelpBo" xml:space="preserve">
+    <value>Використовує дату початку роботи з кадрових записів Business Ops або початок служби з Workforce Pro, якщо її немає.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TieBreaks" xml:space="preserve">
+    <value>Критерії розв'язання рівності</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TieBreaksHelp" xml:space="preserve">
+    <value>Коли два члени мають однакове звання й дату стажу, порядок визначають ці критерії, від першого до останнього.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TieBreakN" xml:space="preserve">
+    <value>Критерій рівності {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="None" xml:space="preserve">
+    <value>Немає</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TieBreakListNumber" xml:space="preserve">
+    <value>Номер у списку</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TieBreakEmploymentStart" xml:space="preserve">
+    <value>Початок роботи</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TieBreakName" xml:space="preserve">
+    <value>Ім'я</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ranks" xml:space="preserve">
+    <value>Звання</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RanksHelp" xml:space="preserve">
+    <value>Порядок 1 — найвищий. Раунди, упорядковані за званням, використовують цей порядок перед стажем.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RankOrder" xml:space="preserve">
+    <value>Порядок</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Code" xml:space="preserve">
+    <value>Код</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Members" xml:space="preserve">
+    <value>Члени</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteRankConfirm" xml:space="preserve">
+    <value>Видалити це звання? Члени з цим званням залишаться без звання.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Видалити</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewRank" xml:space="preserve">
+    <value>Нове звання</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddRank" xml:space="preserve">
+    <value>Додати звання</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftBidsNav" xml:space="preserve">
+    <value>Ставки на зміни</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BoardChanged" xml:space="preserve">
+    <value>Цей раунд змінився, поки ви вводили вибір. Запишіть або очистьте вибір чи перезавантажте, щоб побачити актуальну дошку.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BoardUnavailable" xml:space="preserve">
+    <value>Ця дошка більше не оновлюється: змінився раунд, ставки або ваш доступ до них. Перезавантажте сторінку.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReloadBoard" xml:space="preserve">
+    <value>Перезавантажити</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefOptionsKept" xml:space="preserve">
+    <value>Групи підміни, які пропонує ця чернетка. Якщо вибрати інше правило підміни, натомість пропонуються всі групи цього правила.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

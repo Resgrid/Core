@@ -1,0 +1,17 @@
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ActivityPoints.ActivityPoints> text
+@*
+    Shown to a member when there is nothing for them yet: the department has no program, or the program keeps members' points private.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["ModuleTitle"];
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox">
+        <div class="ibox-content">
+            <p id="ap-nothing">@text["NothingForMember"]</p>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,12 @@
+{
+  "key": "cybersecurity-annual",
+  "revision": 1,
+  "kind": "scorm",
+  "title": "Cybersecurity annual refresher",
+  "code": "RG-CYBER",
+  "summary": "Recognize phishing, secure sign-ins and devices, and report suspected cybersecurity incidents quickly.",
+  "tags": "annual, cybersecurity, phishing, MFA",
+  "hours": 0.42,
+  "license": "resgrid-starter",
+  "overview": "<p>Recognize phishing, secure sign-ins and devices, and report suspected cybersecurity incidents quickly.</p><p>Use with the department's authorized tools and security incident reporting process.</p>"
+}

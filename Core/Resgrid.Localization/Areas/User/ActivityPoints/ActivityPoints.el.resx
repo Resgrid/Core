@@ -1,0 +1,813 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>Πόντοι δραστηριότητας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PacksBreadcrumb" xml:space="preserve">
+    <value>Πακέτα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.Report" xml:space="preserve">
+    <value>Αναφορά πίστωσης υπηρεσίας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.Credits" xml:space="preserve">
+    <value>Πιστώσεις</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.Corrections" xml:space="preserve">
+    <value>Διορθώσεις</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.Mine" xml:space="preserve">
+    <value>Οι πόντοι μου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.Setup" xml:space="preserve">
+    <value>Πρόγραμμα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegalNoticeTitle" xml:space="preserve">
+    <value>Δεν αποτελεί νομική συμβουλή.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegalNotice" xml:space="preserve">
+    <value>Αυτοί οι πόντοι, τα ανώτατα όρια και τα κατώφλια είναι ρυθμίσεις του δικού σας οργανισμού. Δεν αποτελούν νομική συμβουλή ούτε δήλωση για το τι απαιτεί κάποιος νόμος, πρόγραμμα ή φορέας. Επιβεβαιώστε κάθε τιμή με την ισχύουσα νομοθεσία και το έγγραφο του προγράμματός σας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PresetSourceFormat" xml:space="preserve">
+    <value>Πηγή προεπιλογής: {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.losap-style.Source" xml:space="preserve">
+    <value>Βασισμένο στον πίνακα πόντων του New York General Municipal Law §217(c) (προγράμματα επιβράβευσης υπηρεσίας, αναθεώρηση 2023-01-20)· επιβεβαιώστε με τον ισχύοντα νόμο και το έγγραφο του προγράμματός σας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.losap-style.Title" xml:space="preserve">
+    <value>Σύστημα πόντων τύπου LOSAP</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.custom.Title" xml:space="preserve">
+    <value>Προσαρμοσμένο (ξεκινήστε απλά)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.DefaultName" xml:space="preserve">
+    <value>Πόντοι πίστωσης υπηρεσίας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.losap-style.training" xml:space="preserve">
+    <value>Εκπαιδευτικά μαθήματα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.losap-style.drills" xml:space="preserve">
+    <value>Ασκήσεις</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.losap-style.standby" xml:space="preserve">
+    <value>Διανυκτέρευση ή επιφυλακή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.losap-style.office" xml:space="preserve">
+    <value>Εκλεγμένη ή διορισμένη θέση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.losap-style.meetings" xml:space="preserve">
+    <value>Συναντήσεις</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.losap-style.calls" xml:space="preserve">
+    <value>Αποκρίσεις οργανισμού</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.losap-style.misc" xml:space="preserve">
+    <value>Διάφορες δραστηριότητες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.losap-style.fire-prevention" xml:space="preserve">
+    <value>Μαθήματα πυροπρόληψης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.losap-style.disability" xml:space="preserve">
+    <value>Αναπηρία εν ώρα υπηρεσίας (μήνες)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.custom.calls" xml:space="preserve">
+    <value>Αποκρίσεις σε κλήσεις</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NothingForMember" xml:space="preserve">
+    <value>Δεν υπάρχει ακόμη κάτι να εμφανιστεί: ο οργανισμός σας δεν έχει πρόγραμμα πόντων ή οι πόντοι δεν εμφανίζονται στα μέλη.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.CallResponse" xml:space="preserve">
+    <value>Αποκρίσεις σε κλήσεις</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.OnScene" xml:space="preserve">
+    <value>Επί τόπου σε κλήσεις</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Training" xml:space="preserve">
+    <value>Εκπαίδευση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Drill" xml:space="preserve">
+    <value>Ασκήσεις (ημερολόγιο)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.DutyShift" xml:space="preserve">
+    <value>Βάρδιες υπηρεσίας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Standby" xml:space="preserve">
+    <value>Επιφυλακή (ημερολόγιο)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Meeting" xml:space="preserve">
+    <value>Συναντήσεις (ημερολόγιο)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Office" xml:space="preserve">
+    <value>Θέση που κατέχεται (χειροκίνητα)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Event" xml:space="preserve">
+    <value>Εκδηλώσεις (ημερολόγιο)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Other" xml:space="preserve">
+    <value>Άλλο (χειροκίνητα)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Unit.Occurrence" xml:space="preserve">
+    <value>Ανά περίσταση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Unit.Hour" xml:space="preserve">
+    <value>Ανά ώρα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Unit.Flat" xml:space="preserve">
+    <value>Σταθερό (μία φορά τον χρόνο)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.Manual" xml:space="preserve">
+    <value>Χειροκίνητα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.Call" xml:space="preserve">
+    <value>Κλήση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.Training" xml:space="preserve">
+    <value>Εκπαίδευση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.Calendar" xml:space="preserve">
+    <value>Ημερολόγιο</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.ShiftDay" xml:space="preserve">
+    <value>Ημέρα βάρδιας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.Correction" xml:space="preserve">
+    <value>Διόρθωση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Pending" xml:space="preserve">
+    <value>Σε εκκρεμότητα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Approved" xml:space="preserve">
+    <value>Εγκρίθηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Denied" xml:space="preserve">
+    <value>Απορρίφθηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Withdrawn" xml:space="preserve">
+    <value>Αποσύρθηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Mode.PerUnit" xml:space="preserve">
+    <value>Ανά μονάδα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Mode.PercentOfCalls" xml:space="preserve">
+    <value>Ποσοστό κλήσεων</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportIntro" xml:space="preserve">
+    <value>Οι πόντοι κάθε μέλους για το έτος του προγράμματος, μετά το ετήσιο ανώτατο όριο κάθε κατηγορίας, σε σύγκριση με το κατώφλι του έτους.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProgramYear" xml:space="preserve">
+    <value>Έτος προγράμματος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Show" xml:space="preserve">
+    <value>Εμφάνιση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DownloadCsv" xml:space="preserve">
+    <value>Λήψη CSV</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SyncNow" xml:space="preserve">
+    <value>Συγχρονισμός πιστώσεων</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SyncHelp" xml:space="preserve">
+    <value>Ενημέρωση των πιστώσεων που παράγει το Resgrid (κλήσεις, εκπαίδευση, παρουσίες ημερολογίου, ημέρες βάρδιας) για αυτό το έτος.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportTitle" xml:space="preserve">
+    <value>Ετήσια αναφορά πίστωσης υπηρεσίας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportSummaryFormat" xml:space="preserve">
+    <value>Έτος προγράμματος {0} έως {1}: {2} από {3} μέλη έφτασαν τους {4} πόντους.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DepartmentCallsFormat" xml:space="preserve">
+    <value>Ο οργανισμός είχε μέχρι στιγμής {0} κλήσεις στο έτος του προγράμματος.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="YearInProgress" xml:space="preserve">
+    <value>Το έτος του προγράμματος βρίσκεται σε εξέλιξη: οι πόντοι θα αλλάξουν.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SyncDoneFormat" xml:space="preserve">
+    <value>Συγχρονίστηκαν {0} νέες πιστώσεις.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SyncLimitReached" xml:space="preserve">
+    <value>Συμπληρώθηκε το όριο της εκτέλεσης· συγχρονίστε ξανά για να συνεχίσετε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SyncSourcesNotRead" xml:space="preserve">
+    <value>Ορισμένες πηγές δεν μπόρεσαν να διαβαστούν· οι πιστώσεις τους θα προστεθούν σε επόμενο συγχρονισμό.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SyncIncomplete" xml:space="preserve">
+    <value>Δεν ενημερώθηκαν όλες οι πιστώσεις: ορισμένες πηγές δεν διαβάστηκαν ή συμπληρώθηκε το όριο της εκτέλεσης.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LedgerTruncated" xml:space="preserve">
+    <value>Το καθολικό είναι μεγαλύτερο από όσο διαβάζει μία αναφορά· τα σύνολα μπορεί να είναι ελλιπή.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoMembers" xml:space="preserve">
+    <value>Δεν υπάρχουν μέλη για αναφορά.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Member" xml:space="preserve">
+    <value>Μέλος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category" xml:space="preserve">
+    <value>Κατηγορία</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Quantity" xml:space="preserve">
+    <value>Ποσότητα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PercentOfCalls" xml:space="preserve">
+    <value>Ποσοστό κλήσεων</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RawPoints" xml:space="preserve">
+    <value>Πόντοι πριν από το όριο</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Points" xml:space="preserve">
+    <value>Πόντοι</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Capped" xml:space="preserve">
+    <value>Στο όριο</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TotalPoints" xml:space="preserve">
+    <value>Σύνολο πόντων</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Threshold" xml:space="preserve">
+    <value>Κατώφλι</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Met" xml:space="preserve">
+    <value>Επιτεύχθηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointsShort" xml:space="preserve">
+    <value>Πόντοι που λείπουν</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>Ναι</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>Όχι</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CappedNote" xml:space="preserve">
+    <value>* Συμπληρώθηκε το ετήσιο όριο της κατηγορίας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryCellTitleFormat" xml:space="preserve">
+    <value>Ποσότητα {0}, πόντοι πριν από το όριο {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CalculatesConfirms" xml:space="preserve">
+    <value>Το Resgrid υπολογίζει· ο οργανισμός σας επιβεβαιώνει.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScheduleName" xml:space="preserve">
+    <value>Ετήσια πίστωση υπηρεσίας (πόντοι δραστηριότητας)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScheduleUnavailable" xml:space="preserve">
+    <value>Η ετήσια αναφορά πίστωσης υπηρεσίας δεν μπορεί να προγραμματιστεί: οι πόντοι δραστηριότητας είναι απενεργοποιημένοι ή δεν έχετε δικαίωμα διαχείρισής τους. Επιλέξτε άλλη αναφορά ή επιστρέψτε και απενεργοποιήστε αυτό το πρόγραμμα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetupIntro" xml:space="preserve">
+    <value>Το πρόγραμμα πόντων: κατηγορίες, πόντοι, όρια και το κατώφλι του έτους. Ξεκινήστε από μια προεπιλογή και αλλάξτε οποιαδήποτε τιμή.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PresetLabel" xml:space="preserve">
+    <value>Προεπιλογή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LoadPreset" xml:space="preserve">
+    <value>Φόρτωση προεπιλογής</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LoadPresetHelp" xml:space="preserve">
+    <value>Η φόρτωση προεπιλογής συμπληρώνει την παρακάτω φόρμα· τίποτα δεν αποθηκεύεται μέχρι να αποθηκεύσετε το πρόγραμμα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PresetLoaded" xml:space="preserve">
+    <value>Η προεπιλογή φορτώθηκε παρακάτω. Ελέγξτε κάθε τιμή και μετά αποθηκεύστε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProgramName" xml:space="preserve">
+    <value>Όνομα προγράμματος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="YearStartMonth" xml:space="preserve">
+    <value>Το έτος του προγράμματος ξεκινά τον</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AnnualThreshold" xml:space="preserve">
+    <value>Πόντοι για ένα έτος πίστωσης υπηρεσίας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MembersSeeOwnPoints" xml:space="preserve">
+    <value>Τα μέλη βλέπουν τους δικούς τους πόντους και μπορούν να ζητούν διορθώσεις</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Categories" xml:space="preserve">
+    <value>Κατηγορίες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoriesHelp" xml:space="preserve">
+    <value>Τα κλειδιά είναι σύντομα και σταθερά (γράμματα, αριθμοί, παύλες): οι πιστώσεις αναφέρονται σε αυτά. Αφήστε μια κενή γραμμή κενή για να αγνοηθεί.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryKey" xml:space="preserve">
+    <value>Κλειδί</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryName" xml:space="preserve">
+    <value>Όνομα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryKind" xml:space="preserve">
+    <value>Δραστηριότητα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryUnit" xml:space="preserve">
+    <value>Μονάδα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointsPerUnit" xml:space="preserve">
+    <value>Πόντοι</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AnnualCap" xml:space="preserve">
+    <value>Ετήσιο όριο</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryMode" xml:space="preserve">
+    <value>Πόντοι ανά</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PercentTiers" xml:space="preserve">
+    <value>Κλίμακες ποσοστού κλήσεων</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TiersPlaceholder" xml:space="preserve">
+    <value>κλήσεις από· ποσοστό· πόντοι</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CalendarTypes" xml:space="preserve">
+    <value>Τύποι ημερολογίου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Enabled" xml:space="preserve">
+    <value>Ενεργό</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Αφαίρεση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpSyncedKinds" xml:space="preserve">
+    <value>Οι αποκρίσεις σε κλήσεις, η παρουσία επί τόπου, η εκπαίδευση, οι βάρδιες υπηρεσίας και οι ασκήσεις, οι επιφυλακές, οι συναντήσεις και οι εκδηλώσεις με τύπους ημερολογίου πιστώνονται από τον συγχρονισμό. Οι ώρες προέρχονται από τις ώρες εκπαίδευσης, από την παρουσία έως την αποχώρηση στο ημερολόγιο και από τις ώρες βάρδιας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpManualKinds" xml:space="preserve">
+    <value>Η θέση που κατέχεται, το Άλλο, οι σταθερές κατηγορίες και οι κατηγορίες ημερολογίου χωρίς τύπους δέχονται μόνο χειροκίνητες πιστώσεις.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpTiers" xml:space="preserve">
+    <value>Κλίμακες ποσοστού κλήσεων, μία ανά γραμμή: κλήσεις οργανισμού από· ποσοστό κλήσεων· πόντοι (π.χ. 500; 7.5; 25). Ισχύουν μόνο οι κλίμακες της ζώνης στην οποία ανήκει ο αριθμός κλήσεων του έτους.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpRemove" xml:space="preserve">
+    <value>Η αφαίρεση μιας κατηγορίας διατηρεί τις πιστώσεις της στο καθολικό· δεν μετρούν μέχρι να υπάρξει ξανά κατηγορία με το ίδιο κλειδί.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveProgram" xml:space="preserve">
+    <value>Αποθήκευση προγράμματος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProgramSaved" xml:space="preserve">
+    <value>Το πρόγραμμα αποθηκεύτηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreditsIntro" xml:space="preserve">
+    <value>Όλες οι πιστώσεις του έτους προγράμματος. Οι πιστώσεις δεν τροποποιούνται ποτέ: αντιλογίστε μία για να την αναιρέσετε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllMembers" xml:space="preserve">
+    <value>Όλα τα μέλη</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllCategories" xml:space="preserve">
+    <value>Όλες οι κατηγορίες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreditsCountFormat" xml:space="preserve">
+    <value>{0} πιστώσεις από {1} έως {2}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoCredits" xml:space="preserve">
+    <value>Δεν υπάρχουν πιστώσεις.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Date" xml:space="preserve">
+    <value>Ημερομηνία</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source" xml:space="preserve">
+    <value>Πηγή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Label" xml:space="preserve">
+    <value>Ετικέτα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReversalBadge" xml:space="preserve">
+    <value>Αντιλογισμός</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReversedBadge" xml:space="preserve">
+    <value>Αντιλογίστηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CorrectionPendingBadge" xml:space="preserve">
+    <value>Ζητήθηκε διόρθωση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reverse" xml:space="preserve">
+    <value>Αντιλογισμός</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ManualCredit" xml:space="preserve">
+    <value>Προσθήκη πίστωσης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ManualCreditHelp" xml:space="preserve">
+    <value>Για δραστηριότητες που δεν καταγράφει το Resgrid (μια θέση, ένα μάθημα αλλού). Η ετικέτα είναι σύντομη επιχειρησιακή σημείωση, ποτέ σημείωση για το άτομο.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LabelPlaceholder" xml:space="preserve">
+    <value>π.χ. Γραμματέας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddCredit" xml:space="preserve">
+    <value>Προσθήκη πίστωσης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreditAdded" xml:space="preserve">
+    <value>Η πίστωση προστέθηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EntryReversed" xml:space="preserve">
+    <value>Η πίστωση αντιλογίστηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CorrectionsIntro" xml:space="preserve">
+    <value>Αιτήματα μελών για διόρθωση των πιστώσεών τους. Η έγκριση καταγράφει τον αντιλογισμό και τη διορθωμένη πίστωση· τίποτα δεν τροποποιείται.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShowAllCorrections" xml:space="preserve">
+    <value>Εμφάνιση όλων των αιτημάτων</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShowPendingCorrections" xml:space="preserve">
+    <value>Εμφάνιση εκκρεμών αιτημάτων</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoCorrections" xml:space="preserve">
+    <value>Δεν υπάρχουν αιτήματα διόρθωσης.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Requested" xml:space="preserve">
+    <value>Ζητήθηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DisputedCredit" xml:space="preserve">
+    <value>Αμφισβητούμενη πίστωση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MissingCredit" xml:space="preserve">
+    <value>Πίστωση που λείπει</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reason" xml:space="preserve">
+    <value>Αιτιολογία</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State" xml:space="preserve">
+    <value>Κατάσταση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approve" xml:space="preserve">
+    <value>Έγκριση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deny" xml:space="preserve">
+    <value>Απόρριψη</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CorrectionApproved" xml:space="preserve">
+    <value>Η διόρθωση εγκρίθηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CorrectionDenied" xml:space="preserve">
+    <value>Η διόρθωση απορρίφθηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MineIntro" xml:space="preserve">
+    <value>Οι πόντοι σας για το έτος προγράμματος και οι πιστώσεις πίσω από αυτούς.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyTotalFormat" xml:space="preserve">
+    <value>{0} από {1} πόντους</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ThresholdMet" xml:space="preserve">
+    <value>Επιτεύχθηκε έτος πίστωσης υπηρεσίας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointsShortFormat" xml:space="preserve">
+    <value>Λείπουν {0} πόντοι</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyCredits" xml:space="preserve">
+    <value>Οι πιστώσεις μου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dispute" xml:space="preserve">
+    <value>Αίτημα διόρθωσης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequestMissingCredit" xml:space="preserve">
+    <value>Αίτημα για πίστωση που λείπει</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequestCorrection" xml:space="preserve">
+    <value>Αίτημα διόρθωσης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DisputingFormat" xml:space="preserve">
+    <value>Διόρθωση της πίστωσης {0} της {1} (ποσότητα {2}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Ακύρωση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequestMissingHelp" xml:space="preserve">
+    <value>Πείτε στους διαχειριστές πόντων τι λείπει: την κατηγορία, την ημερομηνία, την ποσότητα και τον λόγο.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequestDisputeHelp" xml:space="preserve">
+    <value>Εισαγάγετε τη σωστή ποσότητα (0 για αφαίρεση της πίστωσης) και τον λόγο.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CorrectQuantity" xml:space="preserve">
+    <value>Σωστή ποσότητα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SendRequest" xml:space="preserve">
+    <value>Αποστολή αιτήματος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyRequests" xml:space="preserve">
+    <value>Τα αιτήματά μου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Withdraw" xml:space="preserve">
+    <value>Απόσυρση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CorrectionRequested" xml:space="preserve">
+    <value>Το αίτημά σας στάλθηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CorrectionWithdrawn" xml:space="preserve">
+    <value>Το αίτημά σας αποσύρθηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.Generic" xml:space="preserve">
+    <value>Το αίτημα δεν ολοκληρώθηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.PackDisabled" xml:space="preserve">
+    <value>Οι πόντοι δραστηριότητας δεν είναι ενεργοποιημένοι για αυτόν τον οργανισμό.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.MembershipRequired" xml:space="preserve">
+    <value>Μόνο τα μέλη του οργανισμού μπορούν να χρησιμοποιούν τους πόντους δραστηριότητας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.PermissionRequired" xml:space="preserve">
+    <value>Δεν έχετε δικαίωμα για αυτή την ενέργεια.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NoProgram" xml:space="preserve">
+    <value>Ο οργανισμός δεν έχει ακόμη πρόγραμμα πόντων.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidYear" xml:space="preserve">
+    <value>Αυτό το έτος προγράμματος δεν είναι έγκυρο.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidSettings" xml:space="preserve">
+    <value>Ορισμένες τιμές δεν είναι έγκυρες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.Conflict" xml:space="preserve">
+    <value>Κάποιος άλλος το άλλαξε πρώτος. Φορτώστε ξανά και δοκιμάστε πάλι.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidInput" xml:space="preserve">
+    <value>Το αίτημα είναι ελλιπές.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.CategoryNotFound" xml:space="preserve">
+    <value>Αυτή η κατηγορία δεν υπάρχει στο πρόγραμμα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidQuantity" xml:space="preserve">
+    <value>Εισαγάγετε ποσότητα έως 10.000 (πάνω από 0 για νέα πίστωση).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidDate" xml:space="preserve">
+    <value>Εισαγάγετε έγκυρη ημερομηνία που δεν είναι στο μέλλον.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.MemberNotFound" xml:space="preserve">
+    <value>Αυτό το μέλος δεν είναι τρέχον μέλος του οργανισμού.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.EntryNotFound" xml:space="preserve">
+    <value>Η πίστωση δεν βρέθηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.CannotReverseReversal" xml:space="preserve">
+    <value>Ένας αντιλογισμός δεν μπορεί να αντιλογιστεί.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.AlreadyReversed" xml:space="preserve">
+    <value>Η πίστωση έχει ήδη αντιλογιστεί.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.ReasonRequired" xml:space="preserve">
+    <value>Εισαγάγετε αιτιολογία.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.ReasonTooLong" xml:space="preserve">
+    <value>Η αιτιολογία μπορεί να έχει έως 500 χαρακτήρες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.TooManyPending" xml:space="preserve">
+    <value>Έχετε πάρα πολλά εκκρεμή αιτήματα. Περιμένετε πρώτα μια απόφαση.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.CannotCorrectReversal" xml:space="preserve">
+    <value>Ένας αντιλογισμός δεν μπορεί να διορθωθεί.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.CorrectionPending" xml:space="preserve">
+    <value>Υπάρχει ήδη εκκρεμής διόρθωση για αυτή την πίστωση.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.CorrectionNotFound" xml:space="preserve">
+    <value>Το αίτημα δεν βρέθηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotPending" xml:space="preserve">
+    <value>Το αίτημα έχει ήδη κριθεί ή αποσυρθεί.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Complete" xml:space="preserve">
+    <value>Πλήρες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CompletenessNote" xml:space="preserve">
+    <value>Σημείωση πληρότητας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SyncLocked" xml:space="preserve">
+    <value>Ο οργανισμός είναι κλειδωμένος για συντήρηση, επομένως οι πιστώσεις δεν ενημερώθηκαν.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

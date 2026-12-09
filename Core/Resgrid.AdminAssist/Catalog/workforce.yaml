@@ -111,9 +111,199 @@
       "RuleIds": [],
       "Prominence": "Detail",
       "DocsPath": "/web-app/workforce-pro/time-and-pay/"
+    },
+    {
+      "Id": "workforce-shift-bids",
+      "AreaId": "workforce-pro",
+      "LabelKey": "Feature.workforce-shift-bids",
+      "PurposeKey": "FeaturePurpose.workforce-shift-bids",
+      "ValueKey": "AreaValue.workforce-pro",
+      "ExampleKey": "AreaExample.workforce-pro",
+      "AdoptionKey": "FeatureSetup.workforce-shift-bids",
+      "ReleaseStatus": "planned",
+      "Location": {
+        "Controller": "ShiftBids",
+        "Action": "Index"
+      },
+      "Requirements": [
+        {
+          "Kind": "flag",
+          "Id": "Workforce.Pro"
+        },
+        {
+          "Kind": "flag",
+          "Id": "Workforce.Bids"
+        },
+        {
+          "Kind": "addon",
+          "Id": "WorkforcePro"
+        }
+      ],
+      "SettingIds": [
+        "permission.ManageShiftBids"
+      ],
+      "RuleIds": [
+        "bid-round-stalled",
+        "bid-bidder-timed-out"
+      ],
+      "Prominence": "Detail",
+      "DocsPath": "/web-app/workforce-pro/shift-bids/"
+    },
+    {
+      "Id": "workforce-labor-analytics",
+      "AreaId": "workforce-pro",
+      "LabelKey": "Feature.workforce-labor-analytics",
+      "PurposeKey": "FeaturePurpose.workforce-labor-analytics",
+      "ValueKey": "AreaValue.workforce-pro",
+      "ExampleKey": "AreaExample.workforce-pro",
+      "AdoptionKey": "FeatureSetup.workforce-labor-analytics",
+      "ReleaseStatus": "planned",
+      "Location": {
+        "Controller": "LaborAnalytics",
+        "Action": "Index"
+      },
+      "Requirements": [
+        {
+          "Kind": "flag",
+          "Id": "Workforce.Pro"
+        },
+        {
+          "Kind": "flag",
+          "Id": "Workforce.Timecards"
+        },
+        {
+          "Kind": "flag",
+          "Id": "Workforce.LaborAnalytics"
+        },
+        {
+          "Kind": "addon",
+          "Id": "WorkforcePro"
+        }
+      ],
+      "SettingIds": [
+        "permission.ViewLaborAnalytics"
+      ],
+      "RuleIds": [],
+      "Prominence": "Detail",
+      "DocsPath": "/web-app/workforce-pro/labor-analytics/"
+    },
+    {
+      "Id": "hiring-assistant",
+      "AreaId": "workforce-pro",
+      "LabelKey": "Feature.hiring-assistant",
+      "PurposeKey": "FeaturePurpose.hiring-assistant",
+      "ValueKey": "AreaValue.workforce-pro",
+      "ExampleKey": "AreaExample.workforce-pro",
+      "AdoptionKey": "FeatureSetup.hiring-assistant",
+      "ReleaseStatus": "planned",
+      "Location": {
+        "Controller": "CallbackLists",
+        "Action": "Index"
+      },
+      "Requirements": [
+        {
+          "Kind": "flag",
+          "Id": "Workforce.Pro"
+        },
+        {
+          "Kind": "flag",
+          "Id": "Workforce.HiringAssistant"
+        },
+        {
+          "Kind": "addon",
+          "Id": "WorkforcePro"
+        }
+      ],
+      "SettingIds": [
+        "permission.ManageCallbackLists"
+      ],
+      "RuleIds": [
+        "callback-ledger-broken"
+      ],
+      "Prominence": "Detail",
+      "DocsPath": "/web-app/workforce-pro/hiring-assistant/"
     }
   ],
-  "Rules": [],
+  "Rules": [
+    {
+      "Id": "bid-round-stalled",
+      "AreaId": "workforce-pro",
+      "Severity": "Warning",
+      "TitleKey": "Rule.bid-round-stalled",
+      "ExplanationKey": "RuleWhy.bid-round-stalled",
+      "NextActionKey": "RuleNext.bid-round-stalled",
+      "Location": {
+        "Controller": "ShiftBids",
+        "Action": "Rounds"
+      },
+      "AppliesWhen": [
+        {
+          "EvidenceId": "bidRoundsLive",
+          "Comparison": "Greater",
+          "Number": 0
+        }
+      ],
+      "FailsWhen": [
+        {
+          "EvidenceId": "bidRoundsStalled",
+          "Comparison": "Greater",
+          "Number": 0
+        }
+      ]
+    },
+    {
+      "Id": "bid-bidder-timed-out",
+      "AreaId": "workforce-pro",
+      "Severity": "Information",
+      "TitleKey": "Rule.bid-bidder-timed-out",
+      "ExplanationKey": "RuleWhy.bid-bidder-timed-out",
+      "NextActionKey": "RuleNext.bid-bidder-timed-out",
+      "Location": {
+        "Controller": "ShiftBids",
+        "Action": "Rounds"
+      },
+      "AppliesWhen": [
+        {
+          "EvidenceId": "bidRoundsLive",
+          "Comparison": "Greater",
+          "Number": 0
+        }
+      ],
+      "FailsWhen": [
+        {
+          "EvidenceId": "bidTurnsTimedOutRecent",
+          "Comparison": "Greater",
+          "Number": 0
+        }
+      ]
+    },
+    {
+      "Id": "callback-ledger-broken",
+      "AreaId": "workforce-pro",
+      "Severity": "Critical",
+      "TitleKey": "Rule.callback-ledger-broken",
+      "ExplanationKey": "RuleWhy.callback-ledger-broken",
+      "NextActionKey": "RuleNext.callback-ledger-broken",
+      "Location": {
+        "Controller": "CallbackLists",
+        "Action": "Index"
+      },
+      "AppliesWhen": [
+        {
+          "EvidenceId": "hiringAssistantOn",
+          "Comparison": "IsTrue",
+          "Number": null
+        }
+      ],
+      "FailsWhen": [
+        {
+          "EvidenceId": "callbackLedgerBroken",
+          "Comparison": "IsTrue",
+          "Number": null
+        }
+      ]
+    }
+  ],
   "Articles": [
     {
       "Id": "workforce-pro-seats",
@@ -130,12 +320,34 @@
       "Id": "workforce-time-pay",
       "Locale": "en",
       "TitleKey": "Feature.workforce-time-pay",
-      "Body": "Time and pay Timecards built from the shift roster, approved time off and the time clock, calculated against your pay and compliance rules (overtime work periods, rest limits and contract or union rules), approved and locked per pay period, with leave banks, labor cost and a payroll export file your payroll provider imports. Resgrid calculates; your department confirms. Turn on Time and pay in Workforce Pro, then open Time and Pay, Setup and choose a quick start preset to create pay codes, a pay calendar and a rule set. Set each member's rule set and rate on the Members tab, build the period's timecards on the Board and add an export profile that matches your payroll provider's import layout. Approvers and pay setup managers also get a Labor reports tab: hours by member and pay period, and the average weekly working time over a reference period for EU and UK working time rules (17 weeks and 48 hours unless your rule set or the report says otherwise), with members over the limit and their opt-outs shown; both can be emailed on a schedule from your profile. Presets are suggestions, not legal advice: confirm each threshold with your jurisdiction and labor agreements before you pay from them.",
+      "Body": "Time and pay Timecards built from the shift roster, approved time off and the time clock, calculated against your pay and compliance rules (overtime work periods, rest limits and contract or union rules), approved and locked per pay period, with leave banks, an estimated labor cost (hours × rate) and a payroll export file of hours, pay codes and rates that your payroll provider imports; your payroll system calculates pay, taxes and deductions. Resgrid calculates; your department confirms. Turn on Time and pay in Workforce Pro, then open Time and Pay, Setup and choose a quick start preset to create pay codes, a pay calendar and a rule set. Set each member's rule set and rate on the Members tab, build the period's timecards on the Board and add an export profile that matches your payroll provider's import layout. Approvers and pay setup managers also get a Labor reports tab: hours by member and pay period, and the average weekly working time over a reference period for EU and UK working time rules (17 weeks and 48 hours unless your rule set or the report says otherwise), with members over the limit and their opt-outs shown; both can be emailed on a schedule from your profile. Presets are suggestions, not legal advice: confirm each threshold with your jurisdiction and labor agreements before you pay from them.",
       "SourcePath": "docs/admin-assist/settings-reference.md",
       "Anchor": "workforce-time-pay",
       "PackVersion": "2026.09.25.2",
       "Owner": "Resgrid.Core",
-      "ReviewedOn": "2026-12-06T00:00:00Z"
+      "ReviewedOn": "2026-12-08T00:00:00Z"
+    },
+    {
+      "Id": "workforce-shift-bids",
+      "Locale": "en",
+      "TitleKey": "Feature.workforce-shift-bids",
+      "Body": "Bids and seniority Members bid in seniority order for vacation days, shift assignments, relief days or positions. Each pick applies at once, a turn that runs out passes to the next member, and every skip is recorded with its reason. Turn on Bids in Workforce Pro and fill in the seniority list and ranks. Then create a round, check its order preview and open it. Resgrid orders members from the seniority dates and ranks your department enters; it does not decide what seniority means under your contract.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "workforce-shift-bids",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-08T00:00:00Z"
+    },
+    {
+      "Id": "hiring-assistant",
+      "Locale": "en",
+      "TitleKey": "Feature.hiring-assistant",
+      "Body": "Hiring Assistant Ranking lists (callback, overtime or hiring lists) that decide who is asked first for voluntary overtime and who is ordered in or held over when nobody volunteers. A ranked callback offers a vacancy down a list one member at a time, posts it for bids or force-hires the next member of a mandatory list, and every offer, refusal and shift worked is charged on a ledger that cannot be edited and can be replayed. Resgrid ranks by your rules; your department confirms. With Workforce Pro and the Hiring Assistant on for your department, open Shifts, Callbacks, Callback lists and create a list from a preset: lowest hours, seniority rotation, holdover order, inverse seniority forced hire or overtime posting. Check who the list covers, how each answer is charged, when it resets and its fallback chain, then start a ranked callback from a vacancy. Give Manage callback lists to the roles that keep the lists; starting ranked callbacks needs Manage vacancies, and forced hire needs both. Presets are examples, not legal or contract advice: confirm with your agreement and jurisdiction.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "hiring-assistant",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-08T00:00:00Z"
     }
   ]
 }

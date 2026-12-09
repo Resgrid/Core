@@ -1182,6 +1182,10 @@
     <value>Scaduto</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="CampaignStatus.Starting" xml:space="preserve">
+    <value>In avvio</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="Channel.None" xml:space="preserve">
     <value>Nessuno</value>
     <comment>machine-translated</comment>
@@ -1353,5 +1357,56 @@
   <data name="Notice.ChainBroken.Message" xml:space="preserve">
     <value>Il registro delle offerte di richiamo non ha superato il controllo di integrità alla voce {0}. Controllalo in Turni, Richiami in servizio.</value>
     <comment>machine-translated</comment>
+  </data>
+  <data name="Notice.ForcedHire.Title" xml:space="preserve">
+    <value>Ti è stato assegnato un turno</value>
+  </data>
+  <data name="Notice.ForcedHire.Message" xml:space="preserve">
+    <value>Sei stato assegnato a {0} ({1} - {2}) dall'elenco obbligatorio.</value>
+  </data>
+  <data name="Notice.Escalation.Title" xml:space="preserve">
+    <value>Un richiamo richiede un'assegnazione obbligatoria</value>
+  </data>
+  <data name="Notice.Escalation.Message" xml:space="preserve">
+    <value>{0} ({1} - {2}) non è ancora coperto e ha raggiunto l'ora di escalation.</value>
+  </data>
+  <data name="OfferStatus.Bid" xml:space="preserve">
+    <value>Candidatura</value>
+  </data>
+  <data name="OfferStatus.NotAwarded" xml:space="preserve">
+    <value>Non assegnata</value>
+  </data>
+  <data name="Skip.Exempt" xml:space="preserve">
+    <value>Esente dall'elenco</value>
+  </data>
+  <data name="Skip.OutrankedBid" xml:space="preserve">
+    <value>Un'altra candidatura era più in alto</value>
+  </data>
+  <data name="Action.ForcedHire" xml:space="preserve">
+    <value>Assegnazione obbligatoria</value>
+  </data>
+  <data name="Action.Bid" xml:space="preserve">
+    <value>Candidatura</value>
+  </data>
+  <data name="Action.Awarded" xml:space="preserve">
+    <value>Assegnata</value>
+  </data>
+  <data name="Action.NotAwarded" xml:space="preserve">
+    <value>Non assegnata</value>
+  </data>
+  <data name="Action.Escalated" xml:space="preserve">
+    <value>Escalation eseguita</value>
+  </data>
+  <data name="Reason.Escalated" xml:space="preserve">
+    <value>Per escalation</value>
+  </data>
+  <data name="Outcome.BidRecorded" xml:space="preserve">
+    <value>La tua candidatura è registrata; l'ordine dell'elenco assegna il posto alla chiusura delle candidature.</value>
+  </data>
+  <data name="TabRankingLists" xml:space="preserve">
+    <value>Elenchi di priorità</value>
+  </data>
+  <data name="TabMyLists" xml:space="preserve">
+    <value>I miei elenchi</value>
   </data>
 </root>

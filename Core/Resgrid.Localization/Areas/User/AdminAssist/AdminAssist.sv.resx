@@ -11035,7 +11035,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeaturePurpose.workforce-time-pay" xml:space="preserve">
-    <value>Tidrapporter byggda från passchemat, godkänd ledighet och stämpelklockan, beräknade enligt era löne- och efterlevnadsregler (arbetsperioder för övertid, vilogränser och avtals- eller fackliga regler), godkända och låsta per löneperiod, med ledighetssaldon, personalkostnad och en exportfil som er lönetjänst importerar. Resgrid beräknar; er avdelning bekräftar.</value>
+    <value>Tidrapporter byggda från passchemat, godkänd ledighet och stämpelklockan, beräknade enligt era löne- och efterlevnadsregler (arbetsperioder för övertid, vilogränser och avtals- eller fackliga regler), godkända och låsta per löneperiod, med ledighetssaldon, en beräknad arbetskostnad (timmar × taxa) och en exportfil med timmar, lönekoder och taxor som er lönetjänst importerar; ert lönesystem beräknar lön, skatt och avdrag. Resgrid beräknar; er avdelning bekräftar.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.workforce-time-pay" xml:space="preserve">
@@ -11580,6 +11580,165 @@
   </data>
   <data name="FeatureSetup.shift-sharing" xml:space="preserve">
     <value>Medlemmar öppnar Skift, sedan Delning, och väljer ”Prenumerera på mina skift”. Ge behörigheten ”Dela skiftscheman” till de roller som publicerar passlistor; de skapar avdelningsflöden, realtidslänkar och stationsskärmar på samma sida. Varje länk visas en gång och kan ersättas eller stängas av.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ManageShiftBids" xml:space="preserve">
+    <value>Hantera passval och anciennitet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ManageShiftBids" xml:space="preserve">
+    <value>Vem som kan driva passvalsomgångar (skapa, öppna, pausa, stänga och avbryta en omgång, hoppa över en deltagare, förlänga en tur, ogiltigförklara ett val och registrera ett val för en medlems räkning) och redigera anciennitetslistan, grader och anciennitetsregler. Den som agerar behöver också en Workforce Pro-plats. Medlemmar väljer på sin egen tur utan denna behörighet. Utan inställning bara avdelningsadministratörer.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.workforce-shift-bids" xml:space="preserve">
+    <value>Bud och anciennitet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.workforce-shift-bids" xml:space="preserve">
+    <value>Medlemmar lägger bud i anciennitetsordning på semesterdagar, passtilldelningar, avlösningsdagar eller positioner. Varje val gäller direkt, en tur som löper ut går vidare till nästa medlem, och varje överhoppning registreras med sitt skäl.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.workforce-shift-bids" xml:space="preserve">
+    <value>Slå på Bud i Workforce Pro och fyll i anciennitetslistan och graderna. Skapa sedan en runda, kontrollera förhandsvisningen av ordningen och öppna den. Resgrid ordnar medlemmarna efter de anciennitetsdatum och grader som er avdelning anger; den avgör inte vad anciennitet innebär enligt ert avtal.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.bid-round-stalled" xml:space="preserve">
+    <value>En budrunda står still</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.bid-round-stalled" xml:space="preserve">
+    <value>En pågående budrunda har en tur eller sin tidsfrist mer än 30 minuter passerad, eller medlemmar som väntar utan att någon har turen, eller så har en runda varit pausad i mer än 3 dagar. Turerna flyttas normalt var 5:e minut, så en pågående runda som står still betyder att budjobbet inte körs eller att tillägget Workforce Pro har löpt ut.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.bid-round-stalled" xml:space="preserve">
+    <value>Öppna Pass, sedan Bud, sedan Rundor och rundans tavla. Återuppta eller stäng en pausad runda, eller förläng eller hoppa över den aktuella turen. Om pågående rundor fortsätter att stå still, be din administratör kontrollera budjobbet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.bid-bidder-timed-out" xml:space="preserve">
+    <value>Budturer löper ut</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.bid-bidder-timed-out" xml:space="preserve">
+    <value>Under de senaste 7 dagarna har medlemmars turer i en aktiv budrunda löpt ut innan de valde, så de hoppades över eller flyttades sist i sin kö. Varje överhoppning registreras med sitt skäl, men medlemmen förlorade sin plats i anciennitetsordningen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.bid-bidder-timed-out" xml:space="preserve">
+    <value>Öppna Pass, sedan Bud, sedan Rundor och rundans tavla för att se vems turer som löpte ut. Överväg en längre turlängd, att slå på aviseringar så att medlemmar vet när deras tur börjar, eller att registrera ett val för en medlems räkning.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ManageActivityPoints" xml:space="preserve">
+    <value>Hantera aktivitetspoäng</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ManageActivityPoints" xml:space="preserve">
+    <value>Vem som kan konfigurera aktivitetspoängprogrammet, kreditera och återföra poäng, avgöra rättelsebegäranden och läsa allas poäng och den årliga tjänstekreditrapporten. Medlemmar ser sina egna poäng när programmet tillåter det. Utan inställning endast avdelningens administratörer.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ViewLaborAnalytics" xml:space="preserve">
+    <value>Visa arbetsanalys</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ViewLaborAnalytics" xml:space="preserve">
+    <value>Vem som kan läsa Workforce Pros arbetsanalys med beräknade kostnader (övertidskostnader och prognos, budgetar, semesterskuld, prognoser, utjämning), registrera budgetar och finansieringskällor, koppla timmar, spara delade rapporter och exportera. Lönehanterare, löneexportörer och tidrapportgodkännare ser vyerna för medlemmar vars lön de ser. Utan inställning endast avdelningens administratörer. Beräknad kostnad = timmar × (grundlön × lönekodens multiplikator); ert lönesystem beräknar lönen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-packs" xml:space="preserve">
+    <value>Passpaket</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-packs" xml:space="preserve">
+    <value>Valfria verktyg för särskilda typer av verksamhet: aktivitetspoäng för frivilliga, rapporter om insatsmål, ett larmcentralspaket (ECC), efterfrågekurvor för ambulans, ett ledningscentralspaket (EOC) och rotationsvarningar för SAR-/skogsbrandsinsatser.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-packs" xml:space="preserve">
+    <value>Öppna Pass › Paket. Stäng av ett pakets funktionsflagga för att dölja det. Avdelningens administratörer konfigurerar varje paket; förinställda värden är startvärden som ska bekräftas för er jurisdiktion.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-activity-points" xml:space="preserve">
+    <value>Aktivitetspoäng</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-activity-points" xml:space="preserve">
+    <value>Krediterar frivilligas larm, utbildning, övningar, beredskap och andra aktiviteter som poäng med årliga tak och en årlig tröskel, och tar fram den årliga tjänstekreditrapporten (till exempel för ett tjänstetidsbelöningsprogram).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-activity-points" xml:space="preserve">
+    <value>Öppna Pass › Paket › Aktivitetspoäng, välj en förinställning eller ett eget program, koppla kategorier till larm, utbildning, kalendertyper och pass och synkronisera. Ge Hantera aktivitetspoäng till dem som driver programmet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-response-objectives" xml:space="preserve">
+    <value>Insatsmål</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-response-objectives" xml:space="preserve">
+    <value>Mäter tider för larmhantering, utryckning, framkörning och samlad styrka mot mål ni sätter (med startvärden i stil med NFPA 1710 och 1720) och rapporterar hur ofta varje mål nåddes.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-response-objectives" xml:space="preserve">
+    <value>Öppna Pass › Paket › Insatsmål, utgå från en förinställning, anpassa tider, ärendetyper och procentsatser efter er egen standard och kör rapporten för en period. Den visar hur ofta ett mål nåddes; den intygar aldrig efterlevnad.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.workforce-labor-analytics" xml:space="preserve">
+    <value>Arbetsanalys</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.workforce-labor-analytics" xml:space="preserve">
+    <value>Övertidstimmar och beräknad kostnad per medlem, grad, befattning, orsak och station, en övertidsprognos mot er budget, beräknad semesterskuld, prognoser för ledighet och vakanser, utjämning per grad och koppling till finansieringskällor för ersättning, med sparade rapporter och export. Beräknad kostnad = timmar × (grundlön × lönekodens multiplikator); ert lönesystem beräknar lönen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.workforce-labor-analytics" xml:space="preserve">
+    <value>Slå på Workforce.LaborAnalytics tillsammans med Tid och lön, öppna Pass › Arbetsanalys, registrera en årsbudget och eventuella bidrag eller ersättningsanspråk och koppla övertid till dem. Ge Visa arbetsanalys till dem som styr övertidskostnaderna.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.ai-schedule-assistant" xml:space="preserve">
+    <value>Schemaassistent</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.ai-schedule-assistant" xml:space="preserve">
+    <value>Föreslår en ordning för en inkallning och förslag för luckor i bemanningen (förflyttningar, byten, fyllnader), med ett skäl för varje. Endast rådgivande: en person beslutar och inget ändras förrän hen gör det.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureValue.ai-schedule-assistant" xml:space="preserve">
+    <value>Befäl ser en färdig kortlista och ett utkast till erbjudande i stället för att gå igenom schemat för hand.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureExample.ai-schedule-assistant" xml:space="preserve">
+    <value>En ambulanssjuksköterska sjukanmäler sig i natt: assistenten ordnar de behöriga medlemmarna efter tjänstetimmar de senaste två veckorna och skriver ett utkast till erbjudande.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.ai-schedule-assistant" xml:space="preserve">
+    <value>Med tillägget Enhanced AI slår du på Ai.ScheduleAssistant. Använd sedan Fråga assistenten på sidan för en öppen inkallning eller under Pass › Täckning. Modellen ser inga namn eller kontaktuppgifter.</value>
+  </data>
+  <data name="Feature.hiring-assistant" xml:space="preserve">
+    <value>Rangordnade inkallningslistor (Hiring Assistant)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.hiring-assistant" xml:space="preserve">
+    <value>Rangordnade listor (inkallnings-, övertids- eller anställningslistor) som avgör vem som tillfrågas först om frivillig övertid och vem som beordras in eller kvarhålls när ingen anmäler sig frivilligt. En inkallning i rangordning erbjuder en vakans en medlem i taget längs listan, lägger ut den för anmälningar eller beordrar nästa medlem på en obligatorisk lista, och varje erbjudande, nej och arbetat pass belastas i en liggare som inte kan redigeras och som kan spelas upp igen. Resgrid rangordnar efter era regler; er avdelning bekräftar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.hiring-assistant" xml:space="preserve">
+    <value>När Workforce Pro och Hiring Assistant är på för er avdelning öppnar du Pass, Inkallningar, Inkallningslistor och skapar en lista från en mall: minst timmar, rotation efter tjänstetid, kvarhållningsordning, beordring efter omvänd tjänstetid eller utlagd övertid. Kontrollera vilka listan omfattar, hur varje svar belastas, när den nollställs och dess reservkedja, och starta sedan en inkallning i rangordning från en vakans. Ge Hantera inkallningslistor till de roller som för listorna; att starta inkallningar i rangordning kräver Hantera vakanser och inkallningar, och beordringar kräver båda. Mallarna är exempel, inte juridisk eller avtalsmässig rådgivning: bekräfta med ert avtal och er jurisdiktion.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ManageCallbackLists" xml:space="preserve">
+    <value>Hantera inkallningslistor</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ManageCallbackLists" xml:space="preserve">
+    <value>Vem som får skapa och redigera Hiring Assistants rangordnade listor, ange nivåer och undantag, flytta medlemmar, nollställa en lista, rätta en belastning (aldrig sin egen) och läsa varje listas ordning, belastningar, uppspelningar och mått. Beordringar kräver denna behörighet tillsammans med Hantera vakanser och inkallningar för vakansen; inkallningar i rangordning och utlägg kräver bara Hantera vakanser och inkallningar, och varje medlem ser sin egen plats utan den. Inget grupplås: listorna gäller hela avdelningen. Utan inställning endast avdelningsadministratörer.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.callback-ledger-broken" xml:space="preserve">
+    <value>Inkallningslistornas belastningsliggare klarade inte verifieringen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.callback-ledger-broken" xml:space="preserve">
+    <value>Hashkedjan i avdelningens belastningsliggare för inkallningslistor går inte att verifiera, så en rad har ändrats eller tagits bort utanför Resgrid. Uppgiften om vem som belastades för vilket erbjudande, nej eller pass, och därmed varje listas ordning, går inte längre att lita på.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.callback-ledger-broken" xml:space="preserve">
+    <value>Öppna Pass, sedan Inkallningar och sedan Inkallningslistor, kör Verifiera för att hitta den första felaktiga posten och kontakta Resgrids support. Redigera inte databasen för hand.</value>
     <comment>machine-translated</comment>
   </data>
 </root>

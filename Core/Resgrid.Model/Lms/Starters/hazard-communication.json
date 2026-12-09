@@ -1,0 +1,13 @@
+{
+  "key": "hazard-communication",
+  "revision": 1,
+  "kind": "scorm",
+  "title": "Hazard communication and safety data sheets",
+  "code": "RG-HAZCOM",
+  "summary": "Use chemical labels, safety data sheets and local controls to make decisions before work and during an unexpected release.",
+  "tags": "industrial safety, hazard communication, safety data sheets",
+  "hours": 0.42,
+  "license": "resgrid-starter",
+  "overview": "<p>Use chemical labels, safety data sheets and local controls to make decisions before work and during an unexpected release.</p><p>Use with the site's chemical inventory, safety data sheets and task-specific training.</p>",
+  "category": "IS-HAZCOM"
+}

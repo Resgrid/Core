@@ -1965,4 +1965,29 @@
     <value>Il giorno di turno sta iniziando</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Trigger.BidRoundOpened" xml:space="preserve">
+    <value>Turno di scelta aperto</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.BidTurnStarted" xml:space="preserve">
+    <value>Membro chiamato a scegliere</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.BidPicked" xml:space="preserve">
+    <value>Scelta registrata</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.BidRoundClosed" xml:space="preserve">
+    <value>Turno di scelta chiuso</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.CallbackListChanged" xml:space="preserve">
+    <value>Lista di graduatoria modificata</value>
+  </data>
+  <data name="Trigger.CallbackListReset" xml:space="preserve">
+    <value>Lista di graduatoria azzerata</value>
+  </data>
+  <data name="Trigger.ForcedHireAssigned" xml:space="preserve">
+    <value>Assegnazione obbligatoria effettuata</value>
+  </data>
 </root>

@@ -58,7 +58,7 @@
                 <div class="col-sm-7 form-group">
                     <label for="ep-columns">@L["Columns"]</label>
                     <textarea class="form-control" id="ep-columns" name="columnsJson" rows="14" spellcheck="false" style="font-family: monospace;">@Model.Json</textarea>
-                    <p class="help-block small">@L["ColumnsHelp"] <code>employeeId, firstName, lastName, fullName, email, periodStart, periodEnd, workDate, payCode, payCodeName, hours, units, rate, amount, costCenter, group, timecardId, constant, fileLine</code></p>
+                    <p class="help-block small">@L["ColumnsHelp"] <code>@string.Join(", ", Resgrid.Model.WorkforcePay.PayrollExportFields.All)</code></p>
                     <p class="help-block small">@L["ColumnOptionsHelp"] <code>PayCodes, ExceptPayCodes, DateFormat, Decimals, DecimalSeparator, Quote, Sort</code></p>
                 </div>
                 <div class="col-sm-5 form-group">

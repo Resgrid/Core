@@ -1,0 +1,108 @@
+﻿@using Resgrid.Web.Areas.User.Models.CallbackLists
+@model CallbackChargesTableView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.CallbackLists.CallbackLists> text
+@*
+    Ledger rows of a ranking list (Workforce Pro SM6), oldest correction trail kept: voided rows are struck through, corrections name the row
+    they correct. A manager may correct a row (void it, or add or take off hours, with a reason) except their own and correction rows.
+*@
+@if (Model.Rows.Count == 0)
+{
+    <p class="text-muted">@text["NoCharges"]</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped rgw-table callback-charges">
+            <thead>
+                <tr>
+                    <th class="callback-num">#</th>
+                    <th>@text["Col.When"]</th>
+                    <th>@text["Col.Kind"]</th>
+                    <th>@text["Col.Member"]</th>
+                    <th class="callback-num">@text["Col.Hours"]</th>
+                    <th>@text["Col.Reason"]</th>
+                    <th>@text["Col.Actor"]</th>
+                    @if (Model.ShowVacancy)
+                    {
+                        <th>@text["Col.Vacancy"]</th>
+                    }
+                    <th>@text["Col.Hash"]</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Model.Rows)
+                {
+                    var hash = row.Hash ?? string.Empty;
+                    <tr class="@(row.IsVoided ? "callback-row-voided" : "")">
+                        <td class="callback-num">@row.Sequence</td>
+                        <td>@row.When</td>
+                        <td>
+                            @row.Kind
+                            @if (row.Moves)
+                            {
+                                <span class="label label-default callback-badge">@text["MovesBadge"]</span>
+                            }
+                            @if (row.IsVoided)
+                            {
+                                <span class="label label-warning callback-badge">@text["VoidedBadge"]</span>
+                            }
+                            else if (row.IsCorrected)
+                            {
+                                <span class="label label-info callback-badge">@text["CorrectedBadge"]</span>
+                            }
+                            @if (row.IsCorrection && row.CorrectsChargeId.HasValue)
+                            {
+                                <div class="rgw-sub">@text["CorrectsCharge", row.CorrectsChargeId.Value]</div>
+                            }
+                        </td>
+                        <td>@row.Member</td>
+                        <td class="callback-num">@row.Hours</td>
+                        <td>@row.Reason @if (!string.IsNullOrEmpty(row.Flags)) {<div class="rgw-sub">@row.Flags</div>}</td>
+                        <td>@row.Actor</td>
+                        @if (Model.ShowVacancy)
+                        {
+                            <td>
+                                @if (row.VacancyId.HasValue)
+                                {
+                                    <a asp-controller="CallbackLists" asp-action="Replay" asp-route-area="User" asp-route-vacancyId="@row.VacancyId">@text["VacancyNumber", row.VacancyId.Value]</a>
+                                }
+                            </td>
+                        }
+                        <td><span class="callback-hash" title="@hash">@(hash.Length > 12 ? hash.Substring(0, 12) + "…" : hash)</span></td>
+                        <td class="rgw-row-actions">
+                            @if (row.CanCorrect)
+                            {
+                                <details class="callback-correct">
+                                    <summary class="btn btn-default btn-xs">@text["Correct"]</summary>
+                                    <form method="post" asp-controller="CallbackLists" asp-action="Correct" asp-route-area="User" asp-route-id="@Model.ListId" class="m-t-xs">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="chargeId" value="@row.Id" />
+                                        <input type="hidden" name="returnTo" value="@Model.ReturnTo" />
+                                        <input type="hidden" name="member" value="@Model.Member" />
+                                        <input type="hidden" name="page" value="@Model.Page" />
+                                        <div class="radio m-t-none">
+                                            <label><input type="radio" name="voidCharge" value="false" checked /> @text["AdjustHours"]</label>
+                                            <input type="text" class="form-control input-sm" name="hoursDelta" inputmode="decimal" placeholder="@text["HoursDeltaPlaceholder"]" aria-label="@text["AdjustHours"]" />
+                                        </div>
+                                        <div class="radio">
+                                            <label><input type="radio" name="voidCharge" value="true" /> @text["VoidCharge"]</label>
+                                        </div>
+                                        <select class="form-control input-sm" name="reason" required aria-label="@text["Col.Reason"]">
+                                            <option value="">@text["ChooseReason"]</option>
+                                            @foreach (var reason in Model.CorrectionReasons)
+                                            {
+                                                <option value="@reason.Value">@reason.Text</option>
+                                            }
+                                        </select>
+                                        <button type="submit" class="btn btn-primary btn-xs m-t-xs">@text["SaveCorrection"]</button>
+                                    </form>
+                                </details>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

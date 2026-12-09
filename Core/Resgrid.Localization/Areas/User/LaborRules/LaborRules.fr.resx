@@ -794,4 +794,12 @@
     <value>Ceci n'est pas un avis juridique.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Pack.CA-ON-ESA.Name" xml:space="preserve">
+    <value>Loi sur les normes d'emploi de l'Ontario</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.CA-ON-ESA.Description" xml:space="preserve">
+    <value>Loi de 2000 sur les normes d'emploi de l'Ontario : 11 heures de repos par jour, 24 heures de congé par semaine et au plus 48 heures de travail par semaine sauf accord écrit du membre (avertissements), avec des notes au-delà d'une journée de 8 heures et lorsqu'une pause-repas de 30 minutes est due après 5 heures. Les pompiers régis par la Loi sur la prévention et la protection contre l'incendie sont exemptés de ces règles ; confirmez celles qui s'appliquent à vos membres.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

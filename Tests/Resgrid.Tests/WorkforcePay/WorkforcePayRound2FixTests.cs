@@ -353,14 +353,16 @@ namespace Resgrid.Tests.WorkforcePay
 			var adjustment = _rows.Of<WorkforceTimeEntry>().Single(e => e.Source == (int)TimeEntrySources.Adjustment);
 			var line = view.Lines.Single(l => l.EntryId == adjustment.Id);
 			line.Hours.Should().Be(0m);
-			line.Amount.Should().Be(50m);
-			view.Money.GrossPay.Should().Be(210m, "8 rostered hours at 20.00 plus the 50.00 allowance");
+			line.EstimatedCost.Should().Be(50m);
+			view.Money.EstimatedLaborCost.Should().Be(210m, "8 rostered hours at 20.00 plus the 50.00 allowance");
 			view.Timecard.TotalHours.Should().Be(8m);
 		}
 
 		[Test]
-		public async Task K4_ThePayrollFile_CarriesAnAmountOnlyLine_WhenItCarriesAmounts()
+		public async Task K4_ThePayrollFile_LeavesOutAnAmountOnlyLine_AndWarns_EvenWithRates()
 		{
+			// Owner rule 2026-12-08: a payroll file carries hours, units and rates, never an amount, so an amount-only line has nothing the
+			// file can say; the preview warns so the amount is entered in the payroll system.
 			Seed();
 			var card = await MemberCardAsync(Mon.AddDays(1));
 			await Service().SaveEntryAsync(As(Admin), card.Id, new WorkforceTimeEntryInput
@@ -369,11 +371,15 @@ namespace Resgrid.Tests.WorkforcePay
 			});
 			await Service().ApproveTimecardAsync(As(Admin), card.Id, 0);
 			(await Service().LockPeriodAsync(As(Admin), Cal1, Mon)).Should().Be(1);
-			Add(new WorkforcePayrollExportProfile { Id = "with-amounts", Name = "With amounts", IncludeAmounts = true });
+			Add(new WorkforcePayrollExportProfile { Id = "with-rates", Name = "With rates", IncludeAmounts = true });
 			Add(new WorkforcePayrollExportProfile { Id = "hours-only", Name = "Hours only", IncludeAmounts = false });
 
-			(await Service().PreviewExportAsync(As(Admin), "with-amounts", Cal1, Mon)).LineCount.Should().Be(2, "the allowance is paid through the file's amount column");
-			(await Service().PreviewExportAsync(As(Admin), "hours-only", Cal1, Mon)).LineCount.Should().Be(1, "a file of hours has nothing to say about a line with no hours");
+			var withRates = await Service().PreviewExportAsync(As(Admin), "with-rates", Cal1, Mon);
+			withRates.LineCount.Should().Be(1, "the file has no amount column for the allowance");
+			withRates.Warnings.Should().Contain(WorkforcePayService.AmountOnlyLinesWarning);
+			var hoursOnly = await Service().PreviewExportAsync(As(Admin), "hours-only", Cal1, Mon);
+			hoursOnly.LineCount.Should().Be(1, "a file of hours has nothing to say about a line with no hours");
+			hoursOnly.Warnings.Should().Contain(WorkforcePayService.AmountOnlyLinesWarning);
 		}
 
 		// ---------------------------------------------------------------- O19: every punch is read
@@ -441,11 +447,11 @@ namespace Resgrid.Tests.WorkforcePay
 
 			var view = await Service().GetMyTimecardAsync(As(Member), Mon);
 
-			view.Lines.Single(l => l.Date == Mon).Amount.Should().Be(160m);
-			view.Lines.Single(l => l.Date == Mon.AddDays(2)).Amount.Should().Be(240m, "the member's rate covers neither end of the period, but it is in force on this day");
-			view.Lines.Single(l => l.Date == Mon.AddDays(3)).Amount.Should().Be(240m);
-			view.Lines.Single(l => l.Date == Mon.AddDays(4)).Amount.Should().Be(160m, "the department rate is back the day after the member's ends");
-			view.Money.GrossPay.Should().Be(800m);
+			view.Lines.Single(l => l.Date == Mon).EstimatedCost.Should().Be(160m);
+			view.Lines.Single(l => l.Date == Mon.AddDays(2)).EstimatedCost.Should().Be(240m, "the member's rate covers neither end of the period, but it is in force on this day");
+			view.Lines.Single(l => l.Date == Mon.AddDays(3)).EstimatedCost.Should().Be(240m);
+			view.Lines.Single(l => l.Date == Mon.AddDays(4)).EstimatedCost.Should().Be(160m, "the department rate is back the day after the member's ends");
+			view.Money.EstimatedLaborCost.Should().Be(800m);
 			_resolvedAsOf.Should().BeEquivalentTo(new[] { Mon.AddDays(6), Mon, Mon.AddDays(2), Mon.AddDays(4) }, "one resolution per rate change, not one per work date");
 		}
 
@@ -460,8 +466,8 @@ namespace Resgrid.Tests.WorkforcePay
 
 			var view = await Service().GetMyTimecardAsync(As(Member), Mon);
 
-			view.Lines.Where(l => l.Hours > 0).Select(l => l.Amount).Should().Equal(160m, 240m, 240m, 160m);
-			view.Money.GrossPay.Should().Be(800m);
+			view.Lines.Where(l => l.Hours > 0).Select(l => l.EstimatedCost).Should().Equal(160m, 240m, 240m, 160m);
+			view.Money.EstimatedLaborCost.Should().Be(800m);
 			_resolvedAsOf.Should().BeEquivalentTo(new[] { Mon.AddDays(6), Mon, Mon.AddDays(2), Mon.AddDays(3), Mon.AddDays(4) });
 		}
 
@@ -477,9 +483,9 @@ namespace Resgrid.Tests.WorkforcePay
 			var view = await Service().GetMyTimecardAsync(As(Member), Mon);
 
 			view.Money.Currency.Should().Be("USD");
-			view.Money.GrossPay.Should().Be(320m, "the two euro days are not summed into a dollar total");
+			view.Money.EstimatedLaborCost.Should().Be(320m, "the two euro days are not summed into a dollar total");
 			view.Money.NeedsReview.Should().BeTrue();
-			view.Lines.Where(l => l.Date == Mon.AddDays(2) || l.Date == Mon.AddDays(3)).Should().HaveCount(2).And.OnlyContain(l => l.Amount == 0m && l.Rate == null);
+			view.Lines.Where(l => l.Date == Mon.AddDays(2) || l.Date == Mon.AddDays(3)).Should().HaveCount(2).And.OnlyContain(l => l.EstimatedCost == 0m && l.Rate == null);
 			var mismatches = view.Findings.Where(f => f.Code == "currency_mismatch").ToList();
 			mismatches.Select(f => f.Key).Should().BeEquivalentTo("currency_mismatch:20261118", "currency_mismatch:20261119");
 			mismatches.Should().OnlyContain(f => f.Blocks, "approval waits until the rates agree");
@@ -580,7 +586,7 @@ namespace Resgrid.Tests.WorkforcePay
 			CardOf(Member).State.Should().Be((int)TimecardStates.Open);
 			CardOf(Member).Revision.Should().BeGreaterThan(card.Revision, "the repriced card commits, so the member sees what they would sign");
 			var reviewed = await Service().GetTimecardAsync(As(Member), card.Id);
-			reviewed.Money.GrossPay.Should().Be(200m);
+			reviewed.Money.EstimatedLaborCost.Should().Be(200m);
 
 			var submitted = await Service().SubmitTimecardAsync(As(Member), card.Id, reviewed.Timecard.Revision);
 
@@ -784,7 +790,7 @@ namespace Resgrid.Tests.WorkforcePay
 			content.Amount.Should().Be(100m, "a note-only edit does not touch the amount the bank debit was paid at");
 			content.Note.Should().Be("Approved by the chief");
 			view.Entries.Single(e => e.Entry.Id == line.Id).Amount.Should().Be(100m);
-			view.Lines.Single(l => l.EntryId == line.Id).Amount.Should().Be(100m);
+			view.Lines.Single(l => l.EntryId == line.Id).EstimatedCost.Should().Be(100m);
 
 			var refusal = await Refused(() => Service().SaveEntryAsync(As(Admin), card.Id, new WorkforceTimeEntryInput { Id = line.Id, Amount = 75m }));
 

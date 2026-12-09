@@ -1182,6 +1182,10 @@
     <value>Expiré</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="CampaignStatus.Starting" xml:space="preserve">
+    <value>En démarrage</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="Channel.None" xml:space="preserve">
     <value>Aucun</value>
     <comment>machine-translated</comment>
@@ -1353,5 +1357,56 @@
   <data name="Notice.ChainBroken.Message" xml:space="preserve">
     <value>Le journal des offres de rappel a échoué au contrôle d'intégrité à l'entrée {0}. Consultez-le sous Quarts, Rappels.</value>
     <comment>machine-translated</comment>
+  </data>
+  <data name="Notice.ForcedHire.Title" xml:space="preserve">
+    <value>Un poste vous a été attribué</value>
+  </data>
+  <data name="Notice.ForcedHire.Message" xml:space="preserve">
+    <value>Vous avez été affecté à {0} ({1} à {2}) depuis la liste obligatoire.</value>
+  </data>
+  <data name="Notice.Escalation.Title" xml:space="preserve">
+    <value>Un rappel nécessite une affectation obligatoire</value>
+  </data>
+  <data name="Notice.Escalation.Message" xml:space="preserve">
+    <value>{0} ({1} à {2}) n'est toujours pas pourvu et a atteint son heure d'escalade.</value>
+  </data>
+  <data name="OfferStatus.Bid" xml:space="preserve">
+    <value>Candidature</value>
+  </data>
+  <data name="OfferStatus.NotAwarded" xml:space="preserve">
+    <value>Non attribuée</value>
+  </data>
+  <data name="Skip.Exempt" xml:space="preserve">
+    <value>Exempté de la liste</value>
+  </data>
+  <data name="Skip.OutrankedBid" xml:space="preserve">
+    <value>Une autre candidature était mieux classée</value>
+  </data>
+  <data name="Action.ForcedHire" xml:space="preserve">
+    <value>Affectation obligatoire</value>
+  </data>
+  <data name="Action.Bid" xml:space="preserve">
+    <value>Candidature</value>
+  </data>
+  <data name="Action.Awarded" xml:space="preserve">
+    <value>Attribué</value>
+  </data>
+  <data name="Action.NotAwarded" xml:space="preserve">
+    <value>Non attribué</value>
+  </data>
+  <data name="Action.Escalated" xml:space="preserve">
+    <value>Escaladé</value>
+  </data>
+  <data name="Reason.Escalated" xml:space="preserve">
+    <value>Escaladé</value>
+  </data>
+  <data name="Outcome.BidRecorded" xml:space="preserve">
+    <value>Votre candidature est enregistrée ; l'ordre de la liste attribue le poste à la clôture des candidatures.</value>
+  </data>
+  <data name="TabRankingLists" xml:space="preserve">
+    <value>Listes de classement</value>
+  </data>
+  <data name="TabMyLists" xml:space="preserve">
+    <value>Mes listes</value>
   </data>
 </root>

@@ -11035,7 +11035,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeaturePurpose.workforce-time-pay" xml:space="preserve">
-    <value>بطاقات دوام تُبنى من جدول المناوبات والإجازات المعتمدة وساعة الحضور، وتُحسب وفق قواعد الأجور والامتثال لديك (فترات العمل الإضافي وحدود الراحة وقواعد العقود أو النقابات)، وتُعتمد وتُقفل لكل فترة رواتب، مع أرصدة الإجازات وتكلفة العمالة وملف تصدير يستورده مزود الرواتب لديك. يحسب Resgrid؛ وتؤكد إدارتك.</value>
+    <value>بطاقات دوام تُبنى من جدول المناوبات والإجازات المعتمدة وساعة الحضور، وتُحسب وفق قواعد الأجور والامتثال لديك (فترات العمل الإضافي وحدود الراحة وقواعد العقود أو النقابات)، وتُعتمد وتُقفل لكل فترة رواتب، مع أرصدة الإجازات وتكلفة عمالة تقديرية (الساعات × السعر) وملف تصدير بالساعات ورموز الأجر والأسعار يستورده مزود الرواتب لديك؛ ويحسب نظام الرواتب لديك الأجر والضرائب والاستقطاعات. يحسب Resgrid؛ وتؤكد إدارتك.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.workforce-time-pay" xml:space="preserve">
@@ -11580,6 +11580,165 @@
   </data>
   <data name="FeatureSetup.shift-sharing" xml:space="preserve">
     <value>يفتح الأعضاء المناوبات، ثم المشاركة، ويختارون «الاشتراك في مناوباتي». امنح إذن «مشاركة جداول المناوبات» للأدوار التي تنشر الجداول؛ فهي تنشئ موجزات القسم والروابط المباشرة وشاشات العرض في الصفحة نفسها. يُعرض كل رابط مرة واحدة ويمكن استبداله أو إيقافه.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ManageShiftBids" xml:space="preserve">
+    <value>إدارة اختيار المناوبات والأقدمية</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ManageShiftBids" xml:space="preserve">
+    <value>من يمكنه إدارة جولات اختيار المناوبات (إعداد الجولة وفتحها وإيقافها مؤقتًا وإغلاقها وإلغاؤها، وتخطي عضو، وتمديد دور، وإبطال اختيار وتسجيل اختيار نيابةً عن عضو) وتعديل قائمة الأقدمية والرتب وقواعد الأقدمية. يحتاج العضو المنفّذ أيضًا إلى مقعد Workforce Pro. يختار الأعضاء في دورهم دون هذه الصلاحية. بدون إعداد، مسؤولو القسم فقط.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.workforce-shift-bids" xml:space="preserve">
+    <value>المزايدات والأقدمية</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.workforce-shift-bids" xml:space="preserve">
+    <value>يزايد الأعضاء بترتيب الأقدمية على أيام الإجازة أو التعيينات في المناوبات أو أيام الراحة أو المواقع. يُطبَّق كل اختيار فورًا، وينتقل الدور الذي تنتهي مدته إلى العضو التالي، ويُسجَّل كل تخطٍّ مع سببه.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.workforce-shift-bids" xml:space="preserve">
+    <value>فعّل المزايدات في Workforce Pro واملأ قائمة الأقدمية والرتب. ثم أنشئ جولة وراجع معاينة الترتيب وافتحها. يرتّب Resgrid الأعضاء وفق تواريخ الأقدمية والرتب التي يُدخلها قسمك؛ ولا يقرّر ما تعنيه الأقدمية بموجب عقدك.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.bid-round-stalled" xml:space="preserve">
+    <value>جولة مزايدة لا تتقدم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.bid-round-stalled" xml:space="preserve">
+    <value>في جولة مزايدة جارية دورٌ أو موعد نهائي مضى عليه أكثر من 30 دقيقة، أو أعضاء ينتظرون دون أن يكون الدور لأحد، أو جولة متوقفة مؤقتًا منذ أكثر من 3 أيام. تتقدم الأدوار عادةً كل 5 دقائق، لذا فإن بقاء جولة جارية عالقة يعني أن مهمة المزايدات لا تعمل أو أن إضافة Workforce Pro قد انتهت.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.bid-round-stalled" xml:space="preserve">
+    <value>افتح المناوبات ثم المزايدات ثم الجولات ولوحة الجولة. استأنف الجولة المتوقفة أو أغلقها، أو مدّد الدور الحالي أو تخطَّه. وإذا بقيت الجولات الجارية عالقة، فاطلب من المسؤول التحقق من مهمة المزايدات.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.bid-bidder-timed-out" xml:space="preserve">
+    <value>أدوار المزايدة تنتهي مدتها</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.bid-bidder-timed-out" xml:space="preserve">
+    <value>خلال آخر 7 أيام، انتهت مدة أدوار أعضاء في جولة مزايدة نشطة قبل أن يختاروا، فتم تخطيهم أو نقلهم إلى آخر مسارهم. يُسجَّل كل تخطٍّ مع سببه، لكن العضو خسر مكانه في ترتيب الأقدمية.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.bid-bidder-timed-out" xml:space="preserve">
+    <value>افتح المناوبات ثم المزايدات ثم الجولات ولوحة الجولة لمعرفة من انتهت مدة دوره. فكّر في مدة دور أطول، أو تفعيل الإشعارات ليعرف الأعضاء متى يبدأ دورهم، أو تسجيل اختيار نيابةً عن العضو.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ManageActivityPoints" xml:space="preserve">
+    <value>إدارة نقاط النشاط</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ManageActivityPoints" xml:space="preserve">
+    <value>من يمكنه إعداد برنامج نقاط النشاط وإضافة النقاط وعكسها والبت في طلبات التصحيح وقراءة نقاط الجميع وتقرير رصيد الخدمة السنوي. يقرأ الأعضاء نقاطهم عندما يسمح البرنامج بذلك. بدون إعداد، مسؤولو القسم فقط.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ViewLaborAnalytics" xml:space="preserve">
+    <value>عرض تحليلات العمل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ViewLaborAnalytics" xml:space="preserve">
+    <value>من يمكنه قراءة تحليلات العمل في Workforce Pro مع التكاليف التقديرية (إنفاق العمل الإضافي وتوقعاته، الميزانيات، التزامات الإجازات، التوقعات، المساواة)، وإدخال الميزانيات ومصادر التمويل، وربط الساعات، وحفظ التقارير المشتركة والتصدير. يقرأ مديرو إعداد الرواتب ومصدّرو الرواتب ومعتمدو بطاقات الوقت أيضًا العروض للأعضاء الذين يرون رواتبهم. بدون إعداد، مسؤولو القسم فقط. التكلفة التقديرية = الساعات × (الأجر الأساسي × مُضاعِف رمز الأجر)؛ ويحسب نظام الرواتب لديك الأجر.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-packs" xml:space="preserve">
+    <value>حزم المناوبات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-packs" xml:space="preserve">
+    <value>أدوات اختيارية لأنواع محددة من الخدمة: نقاط نشاط المتطوعين، وتقارير أهداف الاستجابة، وحزمة مركز الاتصالات الطارئة، ومنحنيات الطلب على الإسعاف، وحزمة مركز عمليات الطوارئ، وتنبيهات تناوب الانتشار للبحث والإنقاذ وحرائق الغابات.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-packs" xml:space="preserve">
+    <value>افتح المناوبات › الحزم. أوقف علامة ميزة الحزمة لإخفائها. يعدّ مسؤولو القسم كل حزمة؛ أرقام الإعدادات المسبقة قيم بدء يجب تأكيدها لولايتك القضائية.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-activity-points" xml:space="preserve">
+    <value>نقاط النشاط</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-activity-points" xml:space="preserve">
+    <value>يحتسب مكالمات المتطوعين والتدريب والتمارين والاستعداد والأنشطة الأخرى كنقاط بحدود سنوية وعتبة سنوية، ويصدر تقرير رصيد الخدمة السنوي (مثلًا لبرنامج مكافأة مدة الخدمة).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-activity-points" xml:space="preserve">
+    <value>افتح المناوبات › الحزم › نقاط النشاط، واختر إعدادًا مسبقًا أو ابدأ برنامجًا مخصصًا، واربط الفئات بالمكالمات والتدريب وأنواع التقويم والمناوبات، ثم زامن. امنح صلاحية إدارة نقاط النشاط لمن يديرون البرنامج.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-response-objectives" xml:space="preserve">
+    <value>أهداف الاستجابة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-response-objectives" xml:space="preserve">
+    <value>يقيس أوقات معالجة الإنذار والخروج والانتقال وتجمّع الطاقم مقابل أهداف تحددها (بقيم بدء على نمط NFPA 1710 و1720) ويبلّغ عن عدد مرات تحقيق كل منها.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-response-objectives" xml:space="preserve">
+    <value>افتح المناوبات › الحزم › أهداف الاستجابة، وابدأ من إعداد مسبق، وعدّل الأوقات وأنواع المكالمات والنسب وفق معيارك، وشغّل التقرير لفترة زمنية. يبلّغ التقرير عن عدد مرات تحقيق الهدف ولا يشهد بالامتثال أبدًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.workforce-labor-analytics" xml:space="preserve">
+    <value>تحليلات العمل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.workforce-labor-analytics" xml:space="preserve">
+    <value>ساعات العمل الإضافي وتكلفتها التقديرية حسب العضو والرتبة والموقع والسبب والمحطة، وتوقع العمل الإضافي مقابل ميزانيتك، والتزامات الإجازات التقديرية، وتوقعات الإجازات والشواغر، والمساواة حسب الرتبة، ووسم مصادر التمويل للاسترداد، مع تقارير محفوظة وتصدير. التكلفة التقديرية = الساعات × (الأجر الأساسي × مُضاعِف رمز الأجر)؛ ويحسب نظام الرواتب لديك الأجر.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.workforce-labor-analytics" xml:space="preserve">
+    <value>فعّل Workforce.LaborAnalytics مع الوقت والأجر، وافتح المناوبات › تحليلات العمل، وأدخل ميزانية السنة وأي منح أو مطالبات استرداد، ثم اربط العمل الإضافي بها. امنح صلاحية عرض تحليلات العمل لمن يديرون إنفاق العمل الإضافي.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.ai-schedule-assistant" xml:space="preserve">
+    <value>مساعد الجدولة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.ai-schedule-assistant" xml:space="preserve">
+    <value>يصوغ ترتيبًا للاستدعاء ومقترحات لسد فجوات التغطية (ترقيات، تبديلات، ملء)، مع سبب لكل منها. استشاري فقط: يقرر شخص ولا يتغير شيء حتى يفعل.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureValue.ai-schedule-assistant" xml:space="preserve">
+    <value>يرى الضباط قائمة مختصرة جاهزة ومسودة رسالة عرض بدلًا من مراجعة الجدول يدويًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureExample.ai-schedule-assistant" xml:space="preserve">
+    <value>يبلغ مسعف عن مرضه الليلة: يرتب المساعد الأعضاء المؤهلين حسب ساعات الخدمة في الأسبوعين الماضيين ويصوغ العرض.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.ai-schedule-assistant" xml:space="preserve">
+    <value>مع إضافة الذكاء الاصطناعي المحسّن، فعّل Ai.ScheduleAssistant. ثم استخدم «اسأل المساعد» في صفحة استدعاء مفتوح أو في المناوبات › التغطية. لا يرى النموذج أي أسماء أو بيانات اتصال.</value>
+  </data>
+  <data name="Feature.hiring-assistant" xml:space="preserve">
+    <value>قوائم ترتيب الاستدعاء (Hiring Assistant)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.hiring-assistant" xml:space="preserve">
+    <value>قوائم ترتيب (قوائم استدعاء أو عمل إضافي أو تعيين) تحدد من يُسأل أولًا عن العمل الإضافي الطوعي ومن يُستدعى إلزاميًا أو يُبقى في الخدمة عندما لا يتطوع أحد. يعرض الاستدعاء حسب الترتيب الشاغر على الأعضاء واحدًا تلو الآخر وفق القائمة، أو ينشره لتلقي الطلبات، أو يكلّف إلزاميًا العضو التالي في قائمة إلزامية، ويُحتسب كل عرض ورفض ومناوبة منجزة في سجل لا يمكن تعديله ويمكن إعادة تشغيله. يرتّب Resgrid وفق قواعدكم، وتؤكد إدارتكم.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.hiring-assistant" xml:space="preserve">
+    <value>عندما يكون Workforce Pro وHiring Assistant مفعّلين لإدارتكم، افتح المناوبات ثم الاستدعاءات ثم قوائم الاستدعاء، وأنشئ قائمة من قالب: أقل الساعات، أو التناوب حسب الأقدمية، أو ترتيب الإبقاء في الخدمة، أو التكليف الإلزامي حسب الأقدمية العكسية، أو نشر العمل الإضافي. تحقق ممن تشملهم القائمة، وكيف تُحتسب كل إجابة، ومتى يُعاد ضبطها، وسلسلة البدائل الخاصة بها، ثم ابدأ استدعاءً حسب الترتيب من شاغر. امنح صلاحية إدارة قوائم الاستدعاء للأدوار التي تتولى القوائم؛ ويتطلب بدء الاستدعاءات حسب الترتيب صلاحية إدارة الشواغر والاستدعاءات، ويتطلب التكليف الإلزامي الصلاحيتين معًا. القوالب أمثلة وليست استشارة قانونية أو تعاقدية: تحقق منها وفق اتفاقيتكم وولايتكم القضائية.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ManageCallbackLists" xml:space="preserve">
+    <value>إدارة قوائم الاستدعاء</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ManageCallbackLists" xml:space="preserve">
+    <value>من يمكنه إنشاء قوائم الترتيب في Hiring Assistant وتعديلها، وتحديد المستويات والإعفاءات، ونقل الأعضاء، وإعادة ضبط قائمة، وتصحيح احتساب (ليس احتسابه هو أبدًا)، والاطلاع على ترتيب كل قائمة واحتساباتها وإعادات تشغيلها ومقاييسها. يتطلب التكليف الإلزامي هذه الصلاحية مع صلاحية إدارة الشواغر والاستدعاءات على الشاغر؛ أما الاستدعاءات حسب الترتيب والنشر فتتطلب صلاحية إدارة الشواغر والاستدعاءات وحدها، ويرى كل عضو مكانه دونها. لا قفل للمجموعة: القوائم على مستوى الإدارة كلها. دون إعداد، مسؤولو الإدارة فقط.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.callback-ledger-broken" xml:space="preserve">
+    <value>فشل سجل احتساب قوائم الاستدعاء في التحقق</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.callback-ledger-broken" xml:space="preserve">
+    <value>لا يمكن التحقق من سلسلة التجزئة لسجل احتساب قوائم الاستدعاء في الإدارة، أي أن صفًا عُدّل أو حُذف خارج Resgrid. لم يعد من الممكن الاعتماد على سجل من احتُسب عليه كل عرض أو رفض أو مناوبة، ومن ثم على ترتيب كل قائمة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.callback-ledger-broken" xml:space="preserve">
+    <value>افتح المناوبات ثم الاستدعاءات ثم قوائم الاستدعاء، وشغّل التحقق لإيجاد أول إدخال تالف، وتواصل مع دعم Resgrid. لا تعدّل قاعدة البيانات يدويًا.</value>
     <comment>machine-translated</comment>
   </data>
 </root>

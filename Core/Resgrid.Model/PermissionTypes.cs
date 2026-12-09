@@ -494,7 +494,38 @@ ViewChecklistResults = 113,
 		/// displays, and add a "Roster" share to Department Links. No-row default: department admins; offered Department admins, Department
 		/// and group admins, Everyone, Select roles; lock to group supported (a locked holder shares their own group's rosters only).
 		/// </summary>
-		ShareShiftRosters = 152
+		ShareShiftRosters = 152,
+
+		/// <summary>
+		/// Workforce Pro SM8 bids and seniority (shifts plan §4.16, §12.4): edit the seniority list, ranks and tie-breaks; create, open, pause,
+		/// close and cancel bid rounds; skip a bidder, extend a turn, pick for a bidder and void a pick. Members in a round bid on their own turn
+		/// without it. No-row default: department admins; offered Department admins and Select roles; no group lock. The acting member also
+		/// needs a Workforce Pro seat (D33).
+		/// </summary>
+		ManageShiftBids = 153,
+
+		/// <summary>
+		/// Shifts SM9 activity points (free, R15): set up the points program, post manual credits (offices held, other activities) and decide
+		/// members' correction requests. No-row default: department admins; offered Department admins, Department and group admins, Select roles;
+		/// no group lock. Members always read their own points.
+		/// </summary>
+		ManageActivityPoints = 154,
+
+		/// <summary>
+		/// Workforce Pro SM9 labor analytics (§12.4 "View labor analytics (money)"): read overtime spend, budgets, forecasts and leave liability
+		/// in money, enter budgets and funding sources, and save shared labor reports. No-row default: department admins; offered Department
+		/// admins and Select roles; no group lock. SM7's labor cost readers (Manage pay setup, Export payroll, Approve timecards within its group
+		/// lock) read the views over the members they already see pay for.
+		/// </summary>
+		ViewLaborAnalytics = 155,
+
+		/// <summary>
+		/// Workforce Pro SM6 hiring assistant (shifts plan §4.11, §12.4): create and edit ranking lists, set tiers and exemptions, move members,
+		/// reset a list, correct a charge (never one's own) and forced hire. Composes with the Workforce Pro gate (licensed, the acting member's
+		/// seat, D33). No-row default: department admins; offered Department admins, Department and group admins, Select roles; no group lock
+		/// (lists are department-wide).
+		/// </summary>
+		ManageCallbackLists = 156
 	}
 
 }

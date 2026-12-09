@@ -184,6 +184,39 @@ namespace Resgrid.Workers.Framework.Logic
 				}
 				catch (Exception ex) { Logging.LogError($"Labor report delivery failed: {ex.GetType().FullName}."); return Tuple.Create(false, "Labor report delivery failed."); }
 			}
+			// Shifts SM9 free packs (22, 23): the annual service credit report (activity points, after a bounded credit sync) and the response
+			// objectives report (last 30 days), points, counts and times only, as a PDF. The pack must be on and the subscriber must still hold the
+			// right (Manage Activity Points / department admin); otherwise the occurrence is logged and skipped so it is not retried.
+			if (Resgrid.Services.ShiftPackScheduledReportService.IsPackReport(item?.ScheduledTask?.Data))
+			{
+				try
+				{
+					if (item.Department?.DepartmentId != item.ScheduledTask.DepartmentId || !ConfigHelper.CanTransmit(item.ScheduledTask.DepartmentId)) return Tuple.Create(false, "Shift pack report delivery is unavailable.");
+					using var scope = Bootstrapper.GetKernel().BeginLifetimeScope();
+					var notification = await scope.Resolve<IShiftPackScheduledReportService>().BuildScheduledAsync(item.ScheduledTask);
+					// The link follows the report that was built (the task as re-read then), not the queued copy's type.
+					var page = (notification as Resgrid.Services.ShiftPackReportNotification)?.LivePath ?? Resgrid.Services.ShiftPackScheduledReportService.LivePath(
+						item.ScheduledTask.Data == ((int)ReportTypes.VolunteerServiceCredit).ToString() ? ReportTypes.VolunteerServiceCredit : ReportTypes.ResponseObjectives);
+					// A refused send is a failed run, retried; only a delivered report logs the occurrence.
+					if (!await _emailService.SendReportDeliveryAsync(notification, item.ScheduledTask.DepartmentId, $"{SystemBehaviorConfig.ResgridBaseUrl}{page}", notification.Subject))
+						return Tuple.Create(false, "Shift pack report delivery failed.");
+					await _scheduledTasksService.CreateScheduleTaskLogAsync(item.ScheduledTask);
+					return Tuple.Create(true, "");
+				}
+				catch (Resgrid.Model.ShiftPacks.ShiftPackException ex) when (ex.StatusCode is 403 or 404)
+				{
+					// The pack is off, the program or objective set is gone, or the subscriber lost the right: log the occurrence so it is not retried.
+					// The skip only succeeds once that log is written; a failed write is a failed run (retried).
+					try { await _scheduledTasksService.CreateScheduleTaskLogAsync(item.ScheduledTask); }
+					catch (Exception logEx)
+					{
+						Logging.LogException(logEx, $"Shift pack report skip could not be logged for scheduled task {item.ScheduledTask.ScheduledTaskId} in department {item.ScheduledTask.DepartmentId}.");
+						return Tuple.Create(false, "Shift pack report skip could not be logged.");
+					}
+					return Tuple.Create(true, "Shift pack report skipped: " + ex.Code);
+				}
+				catch (Exception ex) { Logging.LogError($"Shift pack report delivery failed: {ex.GetType().FullName}."); return Tuple.Create(false, "Shift pack report delivery failed."); }
+			}
 			// Only a static PDF notice and authenticated link leave the system. No checklist data is emailed.
 			if (item?.ScheduledTask?.Data is "4" or "5")
 			{

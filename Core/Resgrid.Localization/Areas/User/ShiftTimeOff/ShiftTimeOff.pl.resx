@@ -1529,4 +1529,13 @@
     <value>Nie można wnioskować o wolne w dniach: {0} (daty zablokowane).</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Outcome.GrantedByBid" xml:space="preserve">
+    <value>Przyznane w rundzie wyboru</value>
+  </data>
+  <data name="BidBadge" xml:space="preserve">
+    <value>Wybór w rundzie</value>
+  </data>
+  <data name="BidHelp" xml:space="preserve">
+    <value>Te dni przyznał wybór urlopu w rundzie wyboru. Zmienić go może tylko runda: kierownik unieważnia wybór w Zmiany &gt; Rundy wyboru.</value>
+  </data>
 </root>

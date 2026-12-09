@@ -1,0 +1,12 @@
+{
+  "key": "personal-vehicle-response",
+  "revision": 1,
+  "kind": "scorm",
+  "title": "Responding in your personal vehicle",
+  "code": "RG-POV",
+  "summary": "Follow local rules for personal vehicle response, select the assigned destination, and park clear of incident operations.",
+  "tags": "personal vehicle, volunteer, responding, driving",
+  "hours": 0.33,
+  "license": "resgrid-starter",
+  "overview": "<p>Follow local rules for personal vehicle response, select the assigned destination, and park clear of incident operations.</p><p>Use with the department's response assignments, warning-light policy and insurance requirements.</p>"
+}

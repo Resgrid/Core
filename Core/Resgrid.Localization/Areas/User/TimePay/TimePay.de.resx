@@ -106,8 +106,8 @@
     <value>Negativen Saldo erlauben</value>
     <comment>machine-translated</comment>
   </data>
-  <data name="Amount" xml:space="preserve">
-    <value>Betrag</value>
+  <data name="EstimatedCost" xml:space="preserve">
+    <value>Gesch. Kosten</value>
     <comment>machine-translated</comment>
   </data>
   <data name="AmountOverride" xml:space="preserve">
@@ -183,7 +183,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="BaseRate" xml:space="preserve">
-    <value>Grundsatz</value>
+    <value>Basissatz</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Basis" xml:space="preserve">
@@ -219,7 +219,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="CalculatesConfirms" xml:space="preserve">
-    <value>Resgrid berechnet Stunden, Lohn und Feststellungen nach den Regeln Ihrer Organisation; Ihre Organisation prüft und bestätigt jeden Wert vor der Lohnabrechnung.</value>
+    <value>Resgrid berechnet Stunden, Sätze und Feststellungen nach den Regeln Ihrer Organisation; Ihre Organisation prüft und bestätigt jeden Wert, und Ihr Lohnabrechnungssystem berechnet den Lohn.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="CalendarHelp" xml:space="preserve">
@@ -536,10 +536,6 @@
   </data>
   <data name="EmployeeIdHelp" xml:space="preserve">
     <value>Die Kennung, unter der Ihr Lohnanbieter dieses Mitglied führt; sie wird in die Exportdatei geschrieben.</value>
-    <comment>machine-translated</comment>
-  </data>
-  <data name="EmployerCost" xml:space="preserve">
-    <value>Arbeitgeberkosten</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Ends" xml:space="preserve">
@@ -919,7 +915,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="ExportPreset_earnings_per_period_csv" xml:space="preserve">
-    <value>CSV, eine Zeile je Mitglied und Lohnart, mit Satz und Betrag</value>
+    <value>CSV, eine Zeile je Mitglied und Lohnart, mit Satz</value>
     <comment>machine-translated</comment>
   </data>
   <data name="ExportPreset_fixed_width_per_period" xml:space="preserve">
@@ -1136,8 +1132,12 @@
     <value>Die Zahlung für Workforce Pro ist überfällig. Zeit und Lohn bleibt bis {0} verfügbar.</value>
     <comment>machine-translated</comment>
   </data>
-  <data name="GrossPay" xml:space="preserve">
-    <value>Bruttolohn</value>
+  <data name="EstimatedLaborCost" xml:space="preserve">
+    <value>Geschätzte Personalkosten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EstimatedLaborCostNote" xml:space="preserve">
+    <value>Stunden × Satz, eine Schätzung für die Planung. Ihr Lohnabrechnungssystem berechnet den Lohn.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Group" xml:space="preserve">
@@ -1217,11 +1217,11 @@
     <comment>machine-translated</comment>
   </data>
   <data name="IncludeAmounts" xml:space="preserve">
-    <value>Beträge einschließen</value>
+    <value>Sätze einschließen</value>
     <comment>machine-translated</comment>
   </data>
   <data name="IncludeAmountsHelp" xml:space="preserve">
-    <value>Beträge sind geschützte Lohndaten: Schließen Sie sie nur ein, wenn Ihr Anbieter Beträge statt Stunden importiert.</value>
+    <value>Sätze sind geschützte Lohndaten: Schließen Sie sie nur ein, wenn Ihr Anbieter zu den Stunden einen Satz importiert. Die Datei enthält nie einen Betrag: Ihr Lohnabrechnungssystem berechnet den Lohn.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="IncludeHeader" xml:space="preserve">
@@ -1274,10 +1274,6 @@
   </data>
   <data name="LineSaved" xml:space="preserve">
     <value>Zeile gespeichert.</value>
-    <comment>machine-translated</comment>
-  </data>
-  <data name="LoadedCost" xml:space="preserve">
-    <value>Gesamtkosten</value>
     <comment>machine-translated</comment>
   </data>
   <data name="LockApproved" xml:space="preserve">
@@ -1349,11 +1345,11 @@
     <comment>machine-translated</comment>
   </data>
   <data name="MoneyNeedsReview" xml:space="preserve">
-    <value>Prüfen Sie diesen Lohn vor der Genehmigung:</value>
+    <value>Prüfen Sie diese Sätze vor der Genehmigung:</value>
     <comment>machine-translated</comment>
   </data>
   <data name="MoneyWithheld" xml:space="preserve">
-    <value>Lohnbeträge sind geschützt. Verifizieren Sie sich, um sie anzuzeigen.</value>
+    <value>Sätze und Kostenschätzungen sind geschützt. Verifizieren Sie sich, um sie anzuzeigen.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Multiplier" xml:space="preserve">
@@ -1572,8 +1568,8 @@
     <value>Periode mit dem Datum</value>
     <comment>machine-translated</comment>
   </data>
-  <data name="PremiumPay" xml:space="preserve">
-    <value>Zuschlagslohn</value>
+  <data name="EstimatedPremiumCost" xml:space="preserve">
+    <value>Geschätzte Kosten für Überstunden und Zuschläge</value>
     <comment>machine-translated</comment>
   </data>
   <data name="PresetDisclaimer" xml:space="preserve">
@@ -1757,7 +1753,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="ReportMixedCurrencies" xml:space="preserve">
-    <value>Die ausgewählten Zeitnachweise wurden in mehr als einer Währung bewertet, daher werden keine Lohnbeträge angezeigt. Die Stunden werden weiterhin ausgewiesen.</value>
+    <value>Die ausgewählten Zeitnachweise wurden in mehr als einer Währung bewertet, daher werden keine geschätzten Kosten angezeigt. Die Stunden werden weiterhin ausgewiesen.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Restore" xml:space="preserve">
@@ -2164,8 +2160,16 @@
     <value>Wartetage</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Warning_amount_column_empty" xml:space="preserve">
+    <value>Dieses Layout hat eine Betragsspalte. Exportdateien enthalten nie einen Betrag: Die Spalte bleibt leer, und Ihr Lohnabrechnungssystem berechnet die Beträge aus Stunden, Einheiten und Sätzen. Entfernen Sie die Spalte aus dem Profil.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Warning_amount_only_lines" xml:space="preserve">
+    <value>Einige Zeilen enthalten nur einen Betrag, ohne Stunden oder Einheiten. Exportdateien enthalten Stunden, Einheiten und Sätze, nie einen Betrag, daher fehlen diese Zeilen in der Datei: Erfassen Sie sie in Ihrem Lohnabrechnungssystem.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="Warning_amounts_withheld" xml:space="preserve">
-    <value>Beträge konnten nicht gelesen werden; prüfen Sie die Einstellungen für geschützte Daten.</value>
+    <value>Sätze konnten nicht gelesen werden; prüfen Sie die Einstellungen für geschützte Daten.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Warning_cards_already_exported" xml:space="preserve">
@@ -2185,7 +2189,11 @@
     <comment>machine-translated</comment>
   </data>
   <data name="Warning_pay_codes_not_in_layout" xml:space="preserve">
-    <value>Einige Lohnarten haben in diesem Layout keine Spalte für ihre Stunden, Einheiten oder Beträge, daher fehlen diese Werte in der Datei. Nehmen Sie die Codes in die PayCodes einer Spalte auf oder ordnen Sie sie einem Code zu, den eine Spalte übernimmt.</value>
+    <value>Einige Lohnarten haben in diesem Layout keine Spalte für ihre Stunden oder Einheiten, daher fehlen diese Werte in der Datei. Nehmen Sie die Codes in die PayCodes einer Spalte auf oder ordnen Sie sie einem Code zu, den eine Spalte übernimmt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Warning_rates_merged" xml:space="preserve">
+    <value>Einige Zeilen dieses Layouts fassen Positionen mit unterschiedlichen Sätzen zusammen (eine Zeile pro Mitglied oder eine Satzspalte über mehrere Lohnarten), daher bleibt ihr Satz leer. Prüfen Sie diese Sätze in Ihrem Lohnabrechnungssystem oder verwenden Sie eine Gruppierung pro Zeitraum oder pro Tag, die jeden Satz in einer eigenen Zeile hält.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="When" xml:space="preserve">
@@ -2352,5 +2360,13 @@
   </data>
   <data name="OpenApproval" xml:space="preserve">
     <value>Genehmigung öffnen</value>
+  </data>
+  <data name="Preset_ca_federal" xml:space="preserve">
+    <value>Kanadisches Arbeitsgesetzbuch (Bund)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset_ca_on_esa" xml:space="preserve">
+    <value>Ontario Employment Standards Act (Beschäftigungsstandards)</value>
+    <comment>machine-translated</comment>
   </data>
 </root>

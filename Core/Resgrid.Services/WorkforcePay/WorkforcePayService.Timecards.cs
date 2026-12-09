@@ -23,7 +23,8 @@ namespace Resgrid.Services
 		/// <summary>A card opened again within this time is not rebuilt (the roster query is not free).</summary>
 		private static readonly TimeSpan RefreshAfter = TimeSpan.FromMinutes(5);
 
-		/// <summary>The private Content of a timecard: the money as calculated (frozen once the card leaves Open), per pay line by index.</summary>
+		/// <summary>The private Content of a timecard: the rates and the estimated labor cost as calculated (frozen once the card leaves Open), per
+		/// pay line by index. Content stored before 2026-12-08 still reads (see <see cref="WorkforceTimecardMoney"/>).</summary>
 		private sealed class TimecardContent
 		{
 			public WorkforceTimecardMoney Money { get; set; }
@@ -33,7 +34,9 @@ namespace Resgrid.Services
 		private sealed class TimecardLineMoney
 		{
 			public int Index { get; set; }
+			/// <summary>Base rate × the pay code's multiplier (hourly codes) or the unit rate (flat codes); null when the line has none.</summary>
 			public decimal? Rate { get; set; }
+			/// <summary>The line's estimated cost: hours (or units) × <see cref="Rate"/>, or the entry's amount override. Never pay.</summary>
 			public decimal Amount { get; set; }
 		}
 
@@ -424,7 +427,12 @@ namespace Resgrid.Services
 			foreach (var row in existing.Where(e => e.IsSystem))
 			{
 				if (row.SourceRef != null && !current.ContainsKey(row.SourceRef)) current[row.SourceRef] = row;
-				else await _rows.DeleteAsync<WorkforceTimeEntry>(card.DepartmentId, row.Id);
+				else
+				{
+					// A deleted line takes its labor-analytics funding tags with it (same transaction), so no tag outlives its entry.
+					await LaborAnalyticsService.RemoveFundingTagsForEntryAsync(_rows, card.DepartmentId, row.Id);
+					await _rows.DeleteAsync<WorkforceTimeEntry>(card.DepartmentId, row.Id);
+				}
 			}
 			foreach (var want in desired.GroupBy(d => d.SourceRef, StringComparer.Ordinal).Select(g => g.First()))
 			{
@@ -449,7 +457,11 @@ namespace Resgrid.Services
 					await _rows.InsertAsync(want);
 				}
 			}
-			foreach (var stale in current.Values) await _rows.DeleteAsync<WorkforceTimeEntry>(card.DepartmentId, stale.Id);
+			foreach (var stale in current.Values)
+			{
+				await LaborAnalyticsService.RemoveFundingTagsForEntryAsync(_rows, card.DepartmentId, stale.Id);
+				await _rows.DeleteAsync<WorkforceTimeEntry>(card.DepartmentId, stale.Id);
+			}
 		}
 
 		/// <summary>The punch a system line was built from ("punch:{id}", "punch:{id}:trade:{slot}", "punch:{id}:{start}"); null for other lines.</summary>
@@ -729,9 +741,10 @@ namespace Resgrid.Services
 		}
 
 		/// <summary>
-		/// The money of a card's pay lines: hourly codes priced by the Business Ops labor calculator (rate × the code's multiplier, plus pay and
-		/// employer components) at the compensation in force on each line's work date, flat codes by units × amount, an entry's amount override
-		/// in place of either, comp and unpaid lines at zero. A line whose entry's private amount cannot be read is not silently priced as if it
+		/// The estimated labor cost of a card's pay lines, for planning (Workforce Pro never calculates pay; the payroll system takes the hours,
+		/// units and rates): hourly codes at hours × rate, the rate being the member's base rate in force on the line's work date × the code's
+		/// multiplier; flat codes at units × the unit rate; an entry's amount override in place of either; comp and unpaid lines at zero. No pay
+		/// component, employer cost or loaded cost is calculated. A line whose entry's private amount cannot be read is not silently priced as if it
 		/// had none: it raises a blocking finding in <paramref name="notes"/>. A line whose rate is in another currency than the card's is not
 		/// added into the card's totals (there is no conversion policy): it is priced at zero with a blocking finding.
 		/// </summary>
@@ -804,25 +817,17 @@ namespace Resgrid.Services
 				}
 				else
 				{
-					var labor = FieldCostCalculator.CalculateLabor(new LaborCostInput
+					// The rate of an hour is the member's base rate × the pay code's multiplier, and the line's estimate is hours × that rate.
+					// Nothing else is calculated: pay components, employer costs, taxes and deductions are the payroll system's (owner rule 2026-12-08).
+					var baseRate = FieldCostCalculator.HourlyRate(lineCompensation.Profile);
+					RateReview(money, lineCompensation, baseRate.HasValue);
+					if (baseRate.HasValue)
 					{
-						Work = new LaborWorkQuantity
-						{
-							WorkDate = line.Date, PayCode = code.CostingPayCode, Hours = line.Hours, Multiplier = code.Multiplier, SourceType = "timecard", SourceId = card.Id
-						},
-						Profile = lineCompensation.Profile, IsFallback = lineCompensation.IsFallback, AsOf = line.Date, Currency = money.Currency
-					});
-					rate = Math.Round(labor.BaseRate * labor.Multiplier, 4, MidpointRounding.AwayFromZero);
-					amount = labor.PayAmount;
-					money.PayComponents += labor.PayComponentAmount;
-					money.EmployerCost += labor.EmployerCostAmount;
-					if (labor.NeedsReview)
-					{
-						money.NeedsReview = true;
-						foreach (var reason in labor.ReviewReasons) if (!money.ReviewReasons.Contains(reason)) money.ReviewReasons.Add(reason);
+						rate = Math.Round(baseRate.Value * code.Multiplier, 4, MidpointRounding.AwayFromZero);
+						amount = Money2(line.Hours * baseRate.Value * code.Multiplier);
 					}
 				}
-				money.GrossPay += amount;
+				money.EstimatedLaborCost += amount;
 				content.Lines.Add(new TimecardLineMoney { Index = index, Rate = rate, Amount = amount });
 			}
 			if (missingProfile)
@@ -830,9 +835,22 @@ namespace Resgrid.Services
 				money.NeedsReview = true;
 				if (!money.ReviewReasons.Contains(LaborReviewReasons.NoProfile)) money.ReviewReasons.Insert(0, LaborReviewReasons.NoProfile);
 			}
-			money.GrossPay = Money2(money.GrossPay); money.PayComponents = Money2(money.PayComponents); money.EmployerCost = Money2(money.EmployerCost);
-			money.LoadedCost = Money2(money.GrossPay + money.PayComponents + money.EmployerCost);
+			money.EstimatedLaborCost = Money2(money.EstimatedLaborCost);
 			return content;
+		}
+
+		/// <summary>The review reasons about a line's rate itself: a role or department default stands in for the member's own rate, the rate's
+		/// profile is not approved, or the profile has no rate for its pay basis.</summary>
+		private static void RateReview(WorkforceTimecardMoney money, MemberCompensation compensation, bool hasRate)
+		{
+			void Add(string reason)
+			{
+				money.NeedsReview = true;
+				if (!money.ReviewReasons.Contains(reason)) money.ReviewReasons.Add(reason);
+			}
+			if (compensation.IsFallback) Add(compensation.Profile.Scope == (int)CompensationScopes.DepartmentDefault ? LaborReviewReasons.DepartmentFallback : LaborReviewReasons.RoleFallback);
+			if (!compensation.Profile.IsApproved) Add(LaborReviewReasons.UnapprovedProfile);
+			if (!hasRate) Add(LaborReviewReasons.NoRate);
 		}
 
 		// ---------------------------------------------------------------- cards
@@ -1029,7 +1047,7 @@ namespace Resgrid.Services
 				view.Lines.Add(new WorkforcePayLineView
 				{
 					Date = line.Date, PayCodeId = line.PayCodeId, PayCodeCode = code?.Code, PayCodeName = code?.Name, Category = line.Category, Kind = line.Kind, Hours = line.Hours,
-					Units = line.Units, EntryId = line.EntryId, Rate = showMoney ? priced?.Rate : null, Amount = showMoney ? priced?.Amount : null
+					Units = line.Units, EntryId = line.EntryId, Rate = showMoney ? priced?.Rate : null, EstimatedCost = showMoney ? priced?.Amount : null
 				});
 			}
 			foreach (var ev in events)
@@ -1061,7 +1079,7 @@ namespace Resgrid.Services
 			var names = await NamesAsync(ctx.DepartmentId);
 			var groups = await GroupsByUserAsync(ctx.DepartmentId);
 			var wide = ctx.HoldsManagePay || ctx.HoldsExport || !ctx.ApproveLockedToGroup;
-			// Gross pay is read under the viewer's own grant, as the card detail reads it; a card it does not open shows no amount.
+			// The estimated labor cost is read under the viewer's own grant, as the card detail reads it; a card it does not open shows none.
 			if (view.MoneyVisible) await RevealAsync(ctx.Actor, cards.Where(c => !string.IsNullOrEmpty(c.Content)).ToList());
 			foreach (var userId in userIds)
 			{
@@ -1073,7 +1091,7 @@ namespace Resgrid.Services
 					UserId = userId, Name = NameOf(names, userId), GroupName = group.Item2, TimecardId = card?.Id, State = card?.State, TotalHours = card?.TotalHours ?? 0m,
 					RegularHours = card?.RegularHours ?? 0m, OvertimeHours = card?.OvertimeHours ?? 0m, DoubleTimeHours = card?.DoubleTimeHours ?? 0m, LeaveHours = card?.LeaveHours ?? 0m,
 					OtherHours = card?.OtherHours ?? 0m, FindingCount = card?.FindingCount ?? 0, BlockingCount = card?.BlockingCount ?? 0, Revision = card?.Revision ?? 0,
-					GrossPay = view.MoneyVisible && card != null && !WorkforceProtectionSeam.IsUnavailable(card.Content) ? Decode<TimecardContent>(card.Content)?.Money?.GrossPay : null
+					EstimatedLaborCost = view.MoneyVisible && card != null && !WorkforceProtectionSeam.IsUnavailable(card.Content) ? Decode<TimecardContent>(card.Content)?.Money?.EstimatedLaborCost : null
 				});
 				if (card != null) card.Content = null;
 			}
@@ -1415,13 +1433,13 @@ namespace Resgrid.Services
 			return Decode<TimecardContent>(copy.Content) ?? new TimecardContent();
 		}
 
-		/// <summary>Whether two calculations pay the same (decoded values, never ciphertext): currency, totals, and each line's rate and amount.</summary>
+		/// <summary>Whether two calculations are the same (decoded values, never ciphertext): currency, the estimate, and each line's rate and
+		/// estimated cost.</summary>
 		private static bool SameMoney(TimecardContent a, TimecardContent b)
 		{
 			var x = a?.Money; var y = b?.Money;
 			if (x == null || y == null) return x == null && y == null;
-			if (!string.Equals(x.Currency, y.Currency, StringComparison.OrdinalIgnoreCase) || x.GrossPay != y.GrossPay || x.PayComponents != y.PayComponents
-				|| x.EmployerCost != y.EmployerCost || x.LoadedCost != y.LoadedCost)
+			if (!string.Equals(x.Currency, y.Currency, StringComparison.OrdinalIgnoreCase) || x.EstimatedLaborCost != y.EstimatedLaborCost)
 				return false;
 			var left = (a.Lines ?? new List<TimecardLineMoney>()).OrderBy(l => l.Index).ToList();
 			var right = (b.Lines ?? new List<TimecardLineMoney>()).OrderBy(l => l.Index).ToList();

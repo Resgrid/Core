@@ -68,6 +68,8 @@ namespace Resgrid.Model
 		MemberReturned = 4,
 		ShiftChanged = 5,
 		SupervisorAssigned = 6,
+		/// <summary>Workforce Pro SM6: stopped to escalate to a forced hire.</summary>
+		Escalated = 7,
 		Other = 99
 	}
 
@@ -76,7 +78,9 @@ namespace Resgrid.Model
 		/// <summary>Free: the first valid accept fills.</summary>
 		FirstValidAccept = 0,
 		/// <summary>Workforce Pro SM6 ranking lists.</summary>
-		Ranked = 1
+		Ranked = 1,
+		/// <summary>Workforce Pro SM6 overtime posting: members bid until the posting closes, then the list order awards the seat.</summary>
+		Posting = 2
 	}
 
 	public enum VacancyCampaignStatuses
@@ -89,7 +93,12 @@ namespace Resgrid.Model
 		/// <summary>The campaign's or the month's SMS or voice cap was reached before the next wave (push-only waves continue).</summary>
 		CapReached = 4,
 		/// <summary>The vacancy started, or the campaign's close time passed.</summary>
-		Expired = 5
+		Expired = 5,
+		/// <summary>
+		/// Workforce Pro SM6 ranked and posting starts: the snapshots and offers are still being written. The worker's due-wave and sweep passes
+		/// read Running only, so they leave it alone until the start makes it Running; a start that never finished is stopped by the worker.
+		/// </summary>
+		Starting = 6
 	}
 
 	/// <summary>Outreach channels (flags). Push and in-app first; SMS and voice only when the policy says so (§4.10 cost).</summary>
@@ -129,7 +138,11 @@ namespace Resgrid.Model
 		/// <summary>The campaign stopped or the seat filled before the member answered.</summary>
 		Withdrawn = 7,
 		/// <summary>Accepted after the seat was taken: told so, nothing changed.</summary>
-		TooLate = 8
+		TooLate = 8,
+		/// <summary>Workforce Pro SM6 posting: the member bid; the award at close decides.</summary>
+		Bid = 9,
+		/// <summary>Workforce Pro SM6 posting: the member bid and a higher-ranked bid won (or the award found them not free).</summary>
+		NotAwarded = 10
 	}
 
 	/// <summary>Why a candidate was left out (§4.10).</summary>
@@ -144,7 +157,11 @@ namespace Resgrid.Model
 		Excluded = 5,
 		Unavailable = 6,
 		/// <summary>Opted out of every channel the campaign uses (STOP is honoured).</summary>
-		NoChannel = 7
+		NoChannel = 7,
+		/// <summary>Workforce Pro SM6: exempt on the ranking list (leave, light duty, training, by request), with the list's exempt reason code.</summary>
+		Exempt = 8,
+		/// <summary>Workforce Pro SM6 posting: bid, but a member higher on the list was awarded the seat.</summary>
+		OutrankedBid = 9
 	}
 
 	/// <summary>What one offer log row records.</summary>
@@ -167,7 +184,17 @@ namespace Resgrid.Model
 		VacancyCancelled = 14,
 		VacancyExpired = 15,
 		/// <summary>A correction is a compensating row (§12.3 rule 4).</summary>
-		Correction = 16
+		Correction = 16,
+		/// <summary>Workforce Pro SM6: filled by a forced hire (mandatory overtime, holdover order).</summary>
+		ForcedHire = 17,
+		/// <summary>Workforce Pro SM6 posting: the member bid.</summary>
+		Bid = 18,
+		/// <summary>Workforce Pro SM6 posting: the list order awarded the seat to the member.</summary>
+		Awarded = 19,
+		/// <summary>Workforce Pro SM6 posting: the member's bid was not awarded.</summary>
+		NotAwarded = 20,
+		/// <summary>Workforce Pro SM6: the voluntary callback reached its escalation lead unfilled (managers told, or forced hire started).</summary>
+		Escalated = 21
 	}
 
 	/// <summary>
@@ -344,6 +371,21 @@ namespace Resgrid.Model
 		/// <summary><see cref="VacancyReasonCodes"/> when stopped by a person.</summary>
 		public int? ReasonCode { get; set; }
 
+		/// <summary>Workforce Pro SM6: the ranking list the candidates came from (ranked and posting campaigns).</summary>
+		public int? CallbackListId { get; set; }
+
+		/// <summary>Workforce Pro SM6: the list snapshot taken at start (the replay reads it).</summary>
+		public int? CallbackListSnapshotId { get; set; }
+
+		/// <summary>Workforce Pro SM6 multi-vacancy callbacks: campaigns started together share the key; a member hears once and picks a seat.</summary>
+		public string BatchKey { get; set; }
+
+		/// <summary>Workforce Pro SM6: <see cref="CallbackFillKinds"/> (0 for a free first-come campaign).</summary>
+		public int FillKind { get; set; }
+
+		/// <summary>Workforce Pro SM6 posting: when bidding closes and the list order awards the seat.</summary>
+		public DateTime? PostingClosesOnUtc { get; set; }
+
 		[NotMapped]
 		public bool IsRunning => Status == (int)VacancyCampaignStatuses.Running;
 
@@ -416,6 +458,21 @@ namespace Resgrid.Model
 
 		/// <summary><see cref="OutreachResponseChannels"/>.</summary>
 		public int? ResponseChannel { get; set; }
+
+		/// <summary>Workforce Pro SM6: the list the member was ranked on (a fallback chain can use several).</summary>
+		public int? CallbackListId { get; set; }
+
+		/// <summary>Workforce Pro SM6: the list snapshot that ranked the member.</summary>
+		public int? CallbackListSnapshotId { get; set; }
+
+		/// <summary>Workforce Pro SM6: the member's 1-based place on that list in the snapshot.</summary>
+		public int? ListRank { get; set; }
+
+		/// <summary>
+		/// Workforce Pro SM6 multi-vacancy batch: stamped on the member's first offer of the batch (lowest id) when their one refusal of the
+		/// batch is charged. The conditional stamp is the batch + member key, so two seats resolving at once charge the refusal once.
+		/// </summary>
+		public DateTime? RefusalChargedOn { get; set; }
 
 		[NotMapped]
 		public string PushCode => PushCodePrefix + Token;

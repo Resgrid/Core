@@ -1,0 +1,13 @@
+{
+  "key": "privacy-confidentiality",
+  "revision": 1,
+  "kind": "scorm",
+  "title": "Privacy and confidentiality",
+  "code": "RG-PRIVACY",
+  "summary": "Protect sensitive information on scene and afterward. Use approved channels and route media and records requests appropriately.",
+  "tags": "privacy, confidentiality, social media",
+  "hours": 0.33,
+  "license": "resgrid-starter",
+  "overview": "<p>Protect sensitive information on scene and afterward. Use approved channels and route media and records requests appropriately.</p><p>Use with the department's approved imaging, release and privacy incident procedures.</p>",
+  "category": "WC-DATA"
+}

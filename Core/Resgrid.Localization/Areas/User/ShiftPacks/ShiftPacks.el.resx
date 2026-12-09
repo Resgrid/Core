@@ -1,0 +1,1321 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>Επιχειρησιακά πακέτα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.Hub" xml:space="preserve">
+    <value>Πακέτα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.Ecc" xml:space="preserve">
+    <value>Κέντρο επικοινωνιών</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.EmsDemand" xml:space="preserve">
+    <value>Ζήτηση ΕΚΑΒ</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.Eoc" xml:space="preserve">
+    <value>Κέντρο επιχειρήσεων</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.Deployments" xml:space="preserve">
+    <value>Ειδοποιήσεις αποστολών</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Αποθήκευση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Ακύρωση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Show" xml:space="preserve">
+    <value>Εμφάνιση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Αφαίρεση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>Αποθηκεύτηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OpenDay" xml:space="preserve">
+    <value>Άνοιγμα ημέρας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnknownMember" xml:space="preserve">
+    <value>Άγνωστο μέλος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BackToEcc" xml:space="preserve">
+    <value>Επιστροφή στο κέντρο επικοινωνιών</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>Ναι</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>Όχι</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hub.Intro" xml:space="preserve">
+    <value>Τα πακέτα προσθέτουν έτοιμα εργαλεία για συνήθεις τύπους φορέων πάνω στις βάρδιές σας. Ανοίξτε όσα χρησιμοποιεί ο φορέας σας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hub.None" xml:space="preserve">
+    <value>Δεν υπάρχουν ενεργά πακέτα για τον φορέα σας ή δεν έχετε δικαίωμα να τα ανοίξετε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hub.Open" xml:space="preserve">
+    <value>Άνοιγμα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hub.ElsewhereIntro" xml:space="preserve">
+    <value>Ορισμένα πακέτα βρίσκονται μαζί με τη λειτουργία που αλλάζουν:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hub.LaborRulesLink" xml:space="preserve">
+    <value>Κανόνες εργασίας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hub.LaborRulesNote" xml:space="preserve">
+    <value>Τα πακέτα εργατικής νομοθεσίας για τον Καναδά και τον ESA του Οντάριο βρίσκονται στους Κανόνες εργασίας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hub.TimePayLink" xml:space="preserve">
+    <value>Χρόνος &amp; αμοιβή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Hub.TimePayNote" xml:space="preserve">
+    <value>Οι προεπιλογές αμοιβής βρίσκονται στη ρύθμιση Χρόνος &amp; αμοιβή.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.activity-points.Title" xml:space="preserve">
+    <value>Πόντοι δραστηριότητας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.activity-points.Description" xml:space="preserve">
+    <value>Πόντοι για κλήσεις, ασκήσεις, συναντήσεις και επιφυλακή, για ετήσια πίστωση υπηρεσίας εθελοντών.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.response-objectives.Title" xml:space="preserve">
+    <value>Στόχοι απόκρισης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.response-objectives.Description" xml:space="preserve">
+    <value>Στόχοι χρόνου εξόδου και μετάβασης ανά τύπο κλήσης και περιοχή, και πόσο συχνά επιτεύχθηκαν.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.ecc.Title" xml:space="preserve">
+    <value>Κέντρο επικοινωνιών έκτακτης ανάγκης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.ecc.Description" xml:space="preserve">
+    <value>Θέσεις κονσόλας, έλεγχοι ζεύξης εκπαιδευτή και εκπαιδευόμενου, και υπολογιστής στελέχωσης με καθαρές διαθέσιμες ώρες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.ecc.Note" xml:space="preserve">
+    <value>Μέθοδος υπολογισμού: APCO Project RETAINS.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.ems-demand.Title" xml:space="preserve">
+    <value>Ζήτηση ΕΚΑΒ</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.ems-demand.Description" xml:space="preserve">
+    <value>Κλήσεις ανά ώρα της εβδομάδας, δεσμευμένες ώρες οχημάτων και αξιοποίηση ωρών οχημάτων έναντι των προγραμματισμένων.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.eoc.Title" xml:space="preserve">
+    <value>Κέντρο επιχειρήσεων έκτακτης ανάγκης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.eoc.Description" xml:space="preserve">
+    <value>Επίπεδα ενεργοποίησης, οι θέσεις που χρειάζεται το καθένα, βάθος ανά θέση και επιχειρησιακές περίοδοι.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.eoc.Note" xml:space="preserve">
+    <value>Αρχική δομή: στυλ EOC του NIMS.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.deployment-alerts.Title" xml:space="preserve">
+    <value>Ειδοποιήσεις εναλλαγής αποστολών</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.deployment-alerts.Description" xml:space="preserve">
+    <value>Καταμέτρηση ημερών για μέλη σε αποστολή και ειδοποιήσεις τις ημέρες που επιλέγετε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.deployment-alerts.Note" xml:space="preserve">
+    <value>Προτεινόμενες ημέρες: διάρκεια αποστολής κατά NWCG PMS 902.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegalNoticeTitle" xml:space="preserve">
+    <value>Δεν αποτελεί νομική συμβουλή.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegalNoticeBody" xml:space="preserve">
+    <value>Αυτοί οι αριθμοί προέρχονται από δημοσιευμένες μεθόδους και πρότυπα και είναι μόνο σημεία εκκίνησης. Επιβεβαιώστε καθέναν με βάση τη νομοθεσία της δικαιοδοσίας σας, τις συμφωνίες σας και τα δικά σας αρχεία πριν βασιστείτε σε αυτόν.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.Retains" xml:space="preserve">
+    <value>Πηγή: η μέθοδος καθαρών διαθέσιμων ωρών εργασίας του APCO Project RETAINS Staffing Workbook (2005), Πίνακες II-1 και II-3. Κάθε αριθμός είναι του φορέα σας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.Nims" xml:space="preserve">
+    <value>Πηγή: δομές EOC του NIMS (FEMA National Incident Management System, 3η έκδοση, 2017). Τα ονόματα, οι αριθμοί και οι θέσεις των επιπέδων ενεργοποίησης διαφέρουν ανά δικαιοδοσία.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.Nwcg" xml:space="preserve">
+    <value>Πηγή: NWCG Standards for Interagency Incident Business Management (PMS 902, Μάιος 2025), κεφάλαιο 10: αποστολές 14 ημερών, παρατάσεις και υποχρεωτικές ημέρες ανάπαυσης. Επιβεβαιώστε με την τρέχουσα έκδοση, τον οδηγό της γεωγραφικής σας περιοχής και τις συμφωνίες σας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.Generic" xml:space="preserve">
+    <value>Αυτό δεν ήταν δυνατό.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.PackDisabled" xml:space="preserve">
+    <value>Αυτό το πακέτο δεν είναι ενεργό για τον φορέα σας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.PermissionRequired" xml:space="preserve">
+    <value>Μόνο οι διαχειριστές του φορέα μπορούν να αλλάξουν αυτό το πακέτο.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidSettings" xml:space="preserve">
+    <value>Ορισμένες ρυθμίσεις χρειάζονται διόρθωση:</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.Conflict" xml:space="preserve">
+    <value>Κάποιος άλλος αποθήκευσε αυτές τις ρυθμίσεις ενώ τις επεξεργαζόσασταν. Ανοίξτε ξανά τη σελίδα και επαναλάβετε τις αλλαγές σας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.ShiftNotFound" xml:space="preserve">
+    <value>Η βάρδια δεν βρέθηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.ScheduledHoursPerYear" xml:space="preserve">
+    <value>Οι προγραμματισμένες ώρες ετησίως πρέπει να είναι πάνω από 0 και έως 8.784.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.WeeksPerYear" xml:space="preserve">
+    <value>Οι εβδομάδες ετησίως πρέπει να είναι πάνω από 0 και έως 53.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.TurnoverPercent" xml:space="preserve">
+    <value>Η εναλλαγή προσωπικού πρέπει να είναι από 0 έως 100 τοις εκατό.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.Deductions" xml:space="preserve">
+    <value>Κάθε αφαίρεση χρειάζεται ώρες από 0 έως 8.784 και όνομα έως 100 χαρακτήρες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.DeductionsExceedSchedule" xml:space="preserve">
+    <value>Οι αφαιρέσεις φτάνουν ή ξεπερνούν τις προγραμματισμένες ώρες, οπότε δεν μένουν διαθέσιμες ώρες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.Positions" xml:space="preserve">
+    <value>Κάθε θέση χρειάζεται 0 έως 24 ώρες ημερησίως, 0 έως 7 ημέρες εβδομαδιαίως, 1 έως 100 άτομα και όνομα έως 100 χαρακτήρες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.TooMany" xml:space="preserve">
+    <value>Υπάρχουν πάρα πολλές γραμμές ή επιλογές.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.RoleIds" xml:space="preserve">
+    <value>Ένας επιλεγμένος ρόλος δεν ανήκει στον φορέα σας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.SameRole" xml:space="preserve">
+    <value>Ένας ρόλος δεν μπορεί να είναι ταυτόχρονα ρόλος εκπαιδευόμενου και εκπαιδευτή.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.PairingRoles" xml:space="preserve">
+    <value>Οι έλεγχοι ζεύξης χρειάζονται τουλάχιστον έναν ρόλο εκπαιδευόμενου και έναν ρόλο εκπαιδευτή.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.ShiftIds" xml:space="preserve">
+    <value>Μια επιλεγμένη βάρδια δεν ανήκει στον φορέα σας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.ShiftId" xml:space="preserve">
+    <value>Επιλέξτε βάρδια.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.PresetKeys" xml:space="preserve">
+    <value>Επιλέξτε τουλάχιστον μία θέση κονσόλας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.Settings" xml:space="preserve">
+    <value>Οι ρυθμίσεις λείπουν.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.SettingsType" xml:space="preserve">
+    <value>Οι ρυθμίσεις δεν αντιστοιχούν σε αυτό το πακέτο.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.TooLarge" xml:space="preserve">
+    <value>Οι ρυθμίσεις είναι πολύ μεγάλες για αποθήκευση.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.Calculator" xml:space="preserve">
+    <value>Λείπουν οι τιμές του υπολογιστή.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.Weeks" xml:space="preserve">
+    <value>Οι εβδομάδες ιστορικού πρέπει να είναι από 1 έως 52.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.PlannedUnits" xml:space="preserve">
+    <value>Οι προγραμματισμένες μονάδες πρέπει να είναι 0 έως 500 σε κάθε ώρα ή κενές σε όλες τις ώρες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.UhuHighWater" xml:space="preserve">
+    <value>Το ανώτατο όριο πρέπει να είναι πάνω από 0 και έως 100 τοις εκατό.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.TypeName" xml:space="preserve">
+    <value>Ένα όνομα τύπου κλήσης ή μονάδας είναι πολύ μεγάλο.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.Levels" xml:space="preserve">
+    <value>Προσθέστε από 1 έως 10 επίπεδα ενεργοποίησης.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.LevelNumbers" xml:space="preserve">
+    <value>Κάθε επίπεδο ενεργοποίησης χρειάζεται δικό του αριθμό.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.LevelName" xml:space="preserve">
+    <value>Κάθε επίπεδο ενεργοποίησης χρειάζεται όνομα έως 100 χαρακτήρες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.LevelPositions" xml:space="preserve">
+    <value>Ένα επίπεδο ενεργοποίησης μπορεί να έχει έως 60 θέσεις.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.Position" xml:space="preserve">
+    <value>Κάθε θέση χρειάζεται όνομα, 1 έως 50 έδρες και στόχο βάθους 1 έως 10.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.PeriodTemplates" xml:space="preserve">
+    <value>Μπορούν να υπάρχουν έως 10 πρότυπα περιόδων.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.PeriodTemplate" xml:space="preserve">
+    <value>Κάθε πρότυπο περιόδου χρειάζεται όνομα, 1 έως 48 ώρες και ώρα έναρξης.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.PeriodTemplateKeys" xml:space="preserve">
+    <value>Δύο πρότυπα περιόδων έχουν την ίδια διάρκεια και ώρα έναρξης.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.Level" xml:space="preserve">
+    <value>Επιλέξτε επίπεδο ενεργοποίησης.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.Periods" xml:space="preserve">
+    <value>Σχεδιάστε από 1 έως 60 περιόδους.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.LevelNumber" xml:space="preserve">
+    <value>Οι αριθμοί των επιπέδων ενεργοποίησης πρέπει να είναι από 0 έως 99.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.StartDay" xml:space="preserve">
+    <value>Επιλέξτε ημέρα έναρξης που να χωρά όλες τις περιόδους.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.Unreadable" xml:space="preserve">
+    <value>Μια τιμή δεν ήταν δυνατό να διαβαστεί. Δεν αποθηκεύτηκε τίποτα· εισαγάγετε ξανά τους αριθμούς.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.AlertDays" xml:space="preserve">
+    <value>Οι ημέρες ειδοποίησης πρέπει να είναι ακέραιοι από 1 έως 365, έως 10 συνολικά.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.AlertDaysDuplicate" xml:space="preserve">
+    <value>Μια ημέρα ειδοποίησης αναφέρεται δύο φορές.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.PresetKey" xml:space="preserve">
+    <value>Επιλέξτε τις ημέρες NWCG ή δικές σας ημέρες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.None" xml:space="preserve">
+    <value>Κανένα σφάλμα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.Disabled" xml:space="preserve">
+    <value>οι εναλλαγές είναι απενεργοποιημένες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.NotAllowed" xml:space="preserve">
+    <value>χρειάζεστε το δικαίωμα Διαχείριση εναλλαγών</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.NotFound" xml:space="preserve">
+    <value>δεν βρέθηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.InvalidName" xml:space="preserve">
+    <value>το όνομα δεν είναι έγκυρο</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.InvalidGrid" xml:space="preserve">
+    <value>το μοτίβο δεν είναι έγκυρο</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.PatternInUse" xml:space="preserve">
+    <value>το μοτίβο χρησιμοποιείται</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.InvalidCrew" xml:space="preserve">
+    <value>η ομάδα δεν είναι έγκυρη</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.InvalidCode" xml:space="preserve">
+    <value>ο κωδικός δεν είναι έγκυρος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.InvalidAnchor" xml:space="preserve">
+    <value>η ημερομηνία έναρξης δεν είναι έγκυρη</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.InvalidHorizon" xml:space="preserve">
+    <value>ο ορίζοντας δεν είναι έγκυρος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.InvalidException" xml:space="preserve">
+    <value>η εξαίρεση δεν είναι έγκυρη</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.InvalidRule" xml:space="preserve">
+    <value>ένας κανόνας θέσης δεν είναι έγκυρος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.InvalidGroups" xml:space="preserve">
+    <value>ένας σταθμός ή ομάδα δεν είναι έγκυρος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.NotARotationShift" xml:space="preserve">
+    <value>η βάρδια δεν είναι βάρδια εναλλαγής</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.AlreadyCancelled" xml:space="preserve">
+    <value>έχει ήδη ακυρωθεί</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.NotBlocked" xml:space="preserve">
+    <value>το μέλος δεν αποκλείεται από αυτή τη θέση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RotationError.InvalidTimeOffType" xml:space="preserve">
+    <value>ο τύπος άδειας δεν είναι έγκυρος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Title" xml:space="preserve">
+    <value>Κέντρο επικοινωνιών έκτακτης ανάγκης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Intro" xml:space="preserve">
+    <value>Θέσεις κονσόλας, ζεύξη εκπαιδευόμενων και υπολογιστής στελέχωσης για κέντρο επικοινωνιών.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.PositionsTitle" xml:space="preserve">
+    <value>Θέσεις κονσόλας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.PositionsIntro" xml:space="preserve">
+    <value>Προσθέστε τις συνήθεις θέσεις κονσόλας σε μια βάρδια ως θέσεις. Μια θέση που ήδη υπάρχει στη βάρδια (ίδιο όνομα) δεν προστίθεται ξανά· μετονομάστε ή αφαιρέστε τις στις Εναλλαγές.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Outcome.Added" xml:space="preserve">
+    <value>Προστέθηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Outcome.Exists" xml:space="preserve">
+    <value>Υπάρχει ήδη στη βάρδια</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Outcome.Unknown" xml:space="preserve">
+    <value>Δεν είναι γνωστή προεπιλογή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Outcome.Failed" xml:space="preserve">
+    <value>Δεν προστέθηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.NoShifts" xml:space="preserve">
+    <value>Ο φορέας σας δεν έχει ακόμη βάρδιες. Δημιουργήστε πρώτα μια βάρδια.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Shift" xml:space="preserve">
+    <value>Βάρδια</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Presets" xml:space="preserve">
+    <value>Θέσεις προς προσθήκη</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Optional" xml:space="preserve">
+    <value>προαιρετικό</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.PresetsHint" xml:space="preserve">
+    <value>Τα ονόματα είναι σημείο εκκίνησης· μετονομάστε τα μετά την προσθήκη.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.AddPositions" xml:space="preserve">
+    <value>Προσθήκη θέσεων</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.OpenRotations" xml:space="preserve">
+    <value>Άνοιγμα εναλλαγών</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.HoldoverNote" xml:space="preserve">
+    <value>Παρατάσεις: όταν μια θέση μένει κενή στην αλλαγή βάρδιας, χρησιμοποιήστε λίστα ανάκλησης (Βοηθός προσλήψεων) για να βρείτε ποιος μπορεί να μείνει ή να έρθει. Οι κανόνες υποχρεωτικής παράτασης είναι του φορέα σας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.PositionsAdded" xml:space="preserve">
+    <value>Προστέθηκαν {0} θέσεις.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.PositionsFailed" xml:space="preserve">
+    <value>Ορισμένες θέσεις δεν προστέθηκαν. Δείτε τη λίστα παρακάτω.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.RosterUnavailable" xml:space="preserve">
+    <value>Το πρόγραμμα υπηρεσίας δεν διαβάστηκε αυτή τη στιγμή. Δοκιμάστε ξανά σε λίγο.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Preset.call-taker" xml:space="preserve">
+    <value>Λήπτης κλήσεων</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Preset.fire-ems-dispatch" xml:space="preserve">
+    <value>Διαβιβαστής πυροσβεστικής/ΕΚΑΒ</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Preset.law-dispatch" xml:space="preserve">
+    <value>Διαβιβαστής αστυνομίας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Preset.tac-radio" xml:space="preserve">
+    <value>Τακτικό / ασύρματος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Preset.supervisor" xml:space="preserve">
+    <value>Επόπτης επικοινωνιών</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ecc.Preset.cto" xml:space="preserve">
+    <value>Εκπαιδευτής επικοινωνιών</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Title" xml:space="preserve">
+    <value>Υπολογιστής στελέχωσης (καθαρές διαθέσιμες ώρες)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Intro" xml:space="preserve">
+    <value>Πόσα μέλη πλήρους απασχόλησης χρειάζονται για να καλυφθούν οι θέσεις σας αφού αφαιρεθούν άδειες, εκπαίδευση και άλλες απουσίες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Open" xml:space="preserve">
+    <value>Άνοιγμα υπολογιστή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.NetAvailableHours" xml:space="preserve">
+    <value>Καθαρές διαθέσιμες ώρες ανά μέλος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.CoverageHours" xml:space="preserve">
+    <value>Ώρες κάλυψης ετησίως</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.BaseFte" xml:space="preserve">
+    <value>Μέλη πλήρους απασχόλησης (πριν την εναλλαγή)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.TotalFte" xml:space="preserve">
+    <value>Μέλη πλήρους απασχόλησης (με εναλλαγή)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.RoundedUp" xml:space="preserve">
+    <value>{0} με στρογγυλοποίηση προς τα πάνω</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.ScheduledHours" xml:space="preserve">
+    <value>Προγραμματισμένες ώρες ετησίως</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.ScheduledHoursHint" xml:space="preserve">
+    <value>Οι αμειβόμενες ώρες ενός μέλους πλήρους απασχόλησης (2.080 για εβδομάδα 40 ωρών).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Weeks" xml:space="preserve">
+    <value>Εβδομάδες ετησίως</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.WeeksHint" xml:space="preserve">
+    <value>Χρησιμοποιείται για τις ώρες κάλυψης (52 ή 52,14 για πλήρες έτος ημερών).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Turnover" xml:space="preserve">
+    <value>Περιθώριο εναλλαγής προσωπικού (%)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.TurnoverHint" xml:space="preserve">
+    <value>Προστίθεται για κενές θέσεις και μέλη σε εκπαίδευση.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Deductions" xml:space="preserve">
+    <value>Χρόνος απουσίας ετησίως (ώρες)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.DeductionsHint" xml:space="preserve">
+    <value>Μέσος όρος ωρών ανά μέλος πλήρους απασχόλησης, από τα δικά σας αρχεία αδειών, εκπαίδευσης και διαλειμμάτων.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.DeductionName" xml:space="preserve">
+    <value>Αιτία</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Hours" xml:space="preserve">
+    <value>Ώρες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.AddDeduction" xml:space="preserve">
+    <value>Προσθήκη γραμμής</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Positions" xml:space="preserve">
+    <value>Θέσεις προς κάλυψη</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.PositionsHint" xml:space="preserve">
+    <value>Μια θέση ανοιχτή 24 ώρες, 7 ημέρες την εβδομάδα χρειάζεται 8.736 ώρες ετησίως με 52 εβδομάδες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.PositionName" xml:space="preserve">
+    <value>Θέση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.HoursPerDay" xml:space="preserve">
+    <value>Ώρες ημερησίως</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.DaysPerWeek" xml:space="preserve">
+    <value>Ημέρες εβδομαδιαίως</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Staff" xml:space="preserve">
+    <value>Άτομα ταυτόχρονα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.AddPosition" xml:space="preserve">
+    <value>Προσθήκη θέσης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Calculate" xml:space="preserve">
+    <value>Υπολογισμός</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Result" xml:space="preserve">
+    <value>Αποτέλεσμα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.NoResult" xml:space="preserve">
+    <value>Εισαγάγετε τους αριθμούς σας και υπολογίστε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Unsaved" xml:space="preserve">
+    <value>Αυτοί οι αριθμοί δεν έχουν αποθηκευτεί ακόμη.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.DeductedHours" xml:space="preserve">
+    <value>Ώρες απουσίας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.AvailabilityFactor" xml:space="preserve">
+    <value>Διαθεσιμότητα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.ToHire" xml:space="preserve">
+    <value>Μέλη για στελέχωση (στρογγυλοποίηση προς τα πάνω)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Fte" xml:space="preserve">
+    <value>Μέλη πλήρους απασχόλησης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Calc.Method" xml:space="preserve">
+    <value>Καθαρές διαθέσιμες ώρες = προγραμματισμένες ώρες μείον απουσίες. Μέλη πλήρους απασχόλησης = ώρες κάλυψης ÷ καθαρές διαθέσιμες ώρες, και μετά προστίθεται το περιθώριο εναλλαγής.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.Title" xml:space="preserve">
+    <value>Ζεύξη εκπαιδευτή και εκπαιδευόμενου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.Intro" xml:space="preserve">
+    <value>Ελέγξτε ότι κάθε εκπαιδευόμενος σε ημέρα βάρδιας έχει εκπαιδευτή επικοινωνιών την ίδια ημέρα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.Enabled" xml:space="preserve">
+    <value>Έλεγχος ζεύξης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.NoRoles" xml:space="preserve">
+    <value>Ο φορέας σας δεν έχει ακόμη ρόλους. Προσθέστε πρώτα ρόλους εκπαιδευόμενου και εκπαιδευτή στο Προσωπικό.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.TraineeRoles" xml:space="preserve">
+    <value>Ρόλοι εκπαιδευόμενου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.CtoRoles" xml:space="preserve">
+    <value>Ρόλοι εκπαιδευτή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.SamePosition" xml:space="preserve">
+    <value>Ο εκπαιδευτής πρέπει να είναι στην ίδια θέση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.SamePositionHint" xml:space="preserve">
+    <value>Χρησιμοποιεί την κάλυψη θέσεων στις βάρδιες με θέσεις· βάρδιες χωρίς θέσεις ελέγχονται μόνο ανά ημέρα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.Shifts" xml:space="preserve">
+    <value>Βάρδιες προς έλεγχο</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.ShiftsHint" xml:space="preserve">
+    <value>Καμία επιλογή σημαίνει όλες οι βάρδιες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.OpenFindings" xml:space="preserve">
+    <value>Προβολή ευρημάτων</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.FindingsTitle" xml:space="preserve">
+    <value>Ευρήματα ζεύξης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.FindingsIntro" xml:space="preserve">
+    <value>Εκπαιδευόμενοι χωρίς εκπαιδευτή την ημέρα βάρδιάς τους τις επόμενες ημέρες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.Days" xml:space="preserve">
+    <value>Επόμενες ημέρες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.EditSettings" xml:space="preserve">
+    <value>Ρυθμίσεις ζεύξης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.NotConfigured" xml:space="preserve">
+    <value>Οι έλεγχοι ζεύξης είναι απενεργοποιημένοι. Ενεργοποιήστε τους και επιλέξτε ρόλους εκπαιδευόμενου και εκπαιδευτή στις ρυθμίσεις ζεύξης.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.Checked" xml:space="preserve">
+    <value>Ελέγχθηκαν {0} ημέρες βάρδιας από {1} έως {2}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.PositionsUnavailable" xml:space="preserve">
+    <value>Οι θέσεις δεν διαβάστηκαν για ορισμένες ημέρες, οπότε αυτές ελέγχθηκαν μόνο ανά ημέρα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.NoFindings" xml:space="preserve">
+    <value>Κάθε εκπαιδευόμενος έχει εκπαιδευτή τις ημέρες βάρδιάς του.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pairing.FindingsCount" xml:space="preserve">
+    <value>{0} ημέρες βάρδιας εκπαιδευόμενων χωρίς εκπαιδευτή.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Day" xml:space="preserve">
+    <value>Ημέρα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Shift" xml:space="preserve">
+    <value>Βάρδια</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.Trainee" xml:space="preserve">
+    <value>Εκπαιδευόμενος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Col.CtosOnDay" xml:space="preserve">
+    <value>Εκπαιδευτές εκείνη την ημέρα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.Title" xml:space="preserve">
+    <value>Ζήτηση ΕΚΑΒ</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.Intro" xml:space="preserve">
+    <value>Κλήσεις ανά ώρα της εβδομάδας, οι ώρες οχημάτων που απαίτησαν και η αξιοποίηση ωρών οχημάτων έναντι του σχεδίου σας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.Settings" xml:space="preserve">
+    <value>Ρυθμίσεις</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.Summary" xml:space="preserve">
+    <value>{0} εβδομάδες, {1} έως {2}: {3} κλήσεις, {4} αποκρίσεις μονάδων.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.CallTypes" xml:space="preserve">
+    <value>Τύποι κλήσεων</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.UnitTypes" xml:space="preserve">
+    <value>Τύποι μονάδων</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.TotalCommitted" xml:space="preserve">
+    <value>Δεσμευμένες ώρες μονάδων</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.TotalPlanned" xml:space="preserve">
+    <value>Προγραμματισμένες ώρες μονάδων</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.OverallUhu" xml:space="preserve">
+    <value>Αξιοποίηση ωρών μονάδων</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.HoursOver" xml:space="preserve">
+    <value>Ώρες πάνω από το ανώτατο όριο</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.Peak" xml:space="preserve">
+    <value>Πιο φορτωμένη ώρα: {0}, κατά μέσο όρο {1} κλήσεις (έως {2} σε μία εβδομάδα).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.NoPlan" xml:space="preserve">
+    <value>Δεν έχουν οριστεί προγραμματισμένες μονάδες, οπότε δεν εμφανίζεται η αξιοποίηση. Προσθέστε τις προγραμματισμένες μονάδες στις ρυθμίσεις.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.CurveTitle" xml:space="preserve">
+    <value>Ζήτηση ανά ώρα της εβδομάδας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.UhuTitle" xml:space="preserve">
+    <value>Αξιοποίηση ωρών μονάδων ανά ώρα της εβδομάδας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.TableTitle" xml:space="preserve">
+    <value>Κάθε ώρα της εβδομάδας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.SuggestedHint" xml:space="preserve">
+    <value>Μονάδες που θα έφερναν την αξιοποίηση της ώρας στο ανώτατο όριο.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.Method" xml:space="preserve">
+    <value>Οι κλήσεις μετρώνται με την έναρξή τους στην ώρα του φορέα σας και υπολογίζεται μέσος όρος ανά εβδομάδα. Μια μονάδα είναι δεσμευμένη από τη διάθεση έως την επιστροφή σε υπηρεσία (ή το κλείσιμο της κλήσης), έως 24 ώρες. Αξιοποίηση = δεσμευμένες ÷ προγραμματισμένες ώρες μονάδων.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.AverageCalls" xml:space="preserve">
+    <value>Μέσος όρος κλήσεων</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.CommittedUnitHours" xml:space="preserve">
+    <value>Δεσμευμένες ώρες μονάδων</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.PlannedUnits" xml:space="preserve">
+    <value>Προγραμματισμένες μονάδες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.UhuPercent" xml:space="preserve">
+    <value>Αξιοποίηση (%)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.HighWater" xml:space="preserve">
+    <value>Ανώτατο όριο</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.SettingsTitle" xml:space="preserve">
+    <value>Ρυθμίσεις ζήτησης ΕΚΑΒ</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.SettingsIntro" xml:space="preserve">
+    <value>Ποιες κλήσεις και μονάδες μετρούν, πόσο πίσω κοιτάμε και οι μονάδες που σχεδιάζετε για κάθε ώρα της εβδομάδας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.Weeks" xml:space="preserve">
+    <value>Εβδομάδες ιστορικού</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.WeeksHint" xml:space="preserve">
+    <value>Πλήρεις εβδομάδες πριν από σήμερα, από 1 έως 52.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.HighWaterPercent" xml:space="preserve">
+    <value>Ανώτατο όριο αξιοποίησης (%)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.HighWaterHint" xml:space="preserve">
+    <value>Οι ώρες πάνω από αυτό επισημαίνονται. Επιλέξτε τον αριθμό που συμφωνούν το σύστημα και τα πληρώματά σας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.NoCallTypes" xml:space="preserve">
+    <value>Ο φορέας σας δεν έχει τύπους κλήσεων· μετρά κάθε κλήση.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.NoUnitTypes" xml:space="preserve">
+    <value>Ο φορέας σας δεν έχει τύπους μονάδων· μετρά κάθε μονάδα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.TypesHint" xml:space="preserve">
+    <value>Καμία επιλογή σημαίνει όλα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.FillTitle" xml:space="preserve">
+    <value>Γρήγορη συμπλήρωση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.FillIntro" xml:space="preserve">
+    <value>Βάζει στο πλέγμα ένα σταθερό σχέδιο με ημερήσια αιχμή. Δεν αποθηκεύεται μέχρι να πατήσετε αποθήκευση.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.FillUnits" xml:space="preserve">
+    <value>Μονάδες όλη την ημέρα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.FillPeakUnits" xml:space="preserve">
+    <value>Μονάδες στην αιχμή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.FillPeakStart" xml:space="preserve">
+    <value>Έναρξη αιχμής (ώρα)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.FillPeakEnd" xml:space="preserve">
+    <value>Λήξη αιχμής (ώρα)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.Fill" xml:space="preserve">
+    <value>Συμπλήρωση πλέγματος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.PlanTitle" xml:space="preserve">
+    <value>Προγραμματισμένες μονάδες ανά ώρα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.Filled" xml:space="preserve">
+    <value>Το πλέγμα συμπληρώθηκε. Ελέγξτε το και μετά αποθηκεύστε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ems.PlanIntro" xml:space="preserve">
+    <value>Μονάδες σε υπηρεσία σε κάθε ώρα μιας τυπικής εβδομάδας, στην ώρα του φορέα σας. Αφήστε όλα τα κελιά κενά για κανένα σχέδιο· ένα κενό κελί σε σχέδιο μετρά ως 0.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Csv.Download" xml:space="preserve">
+    <value>Λήψη CSV</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Csv.HourOfWeek" xml:space="preserve">
+    <value>Ώρα εβδομάδας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Csv.Day" xml:space="preserve">
+    <value>Ημέρα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Csv.Hour" xml:space="preserve">
+    <value>Ώρα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Csv.AverageCalls" xml:space="preserve">
+    <value>Μέσος όρος κλήσεων</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Csv.PeakCalls" xml:space="preserve">
+    <value>Περισσότερες σε μία εβδομάδα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Csv.CommittedUnitHours" xml:space="preserve">
+    <value>Δεσμευμένες ώρες μονάδων</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Csv.PlannedUnits" xml:space="preserve">
+    <value>Προγραμματισμένες μονάδες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Csv.Uhu" xml:space="preserve">
+    <value>Αξιοποίηση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Csv.OverHighWater" xml:space="preserve">
+    <value>Πάνω από το ανώτατο όριο</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Csv.SuggestedUnits" xml:space="preserve">
+    <value>Μονάδες για το όριο</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Title" xml:space="preserve">
+    <value>Κέντρο επιχειρήσεων έκτακτης ανάγκης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Intro" xml:space="preserve">
+    <value>Σχεδιάστε μια ενεργοποίηση: τις θέσεις που χρειάζεται ένα επίπεδο, πόσο βάθος έχουν τα κατάλληλα μέλη σας και τις επιχειρησιακές περιόδους.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.PresetNotSaved" xml:space="preserve">
+    <value>Αυτή είναι η αρχική δομή σε στυλ NIMS. Αλλάξτε την και αποθηκεύστε τη στις ρυθμίσεις για να γίνει δική σας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Level" xml:space="preserve">
+    <value>Επίπεδο ενεργοποίησης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Template" xml:space="preserve">
+    <value>Επιχειρησιακές περίοδοι</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.StartDay" xml:space="preserve">
+    <value>Πρώτη ημέρα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Periods" xml:space="preserve">
+    <value>Περίοδοι</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Plan" xml:space="preserve">
+    <value>Σχεδιασμός</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.EditSettings" xml:space="preserve">
+    <value>Επίπεδα και περίοδοι</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.ActiveMembers" xml:space="preserve">
+    <value>{0} ενεργά μέλη.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.PlanTitle" xml:space="preserve">
+    <value>Επίπεδο {0}: {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.PositionsShort" xml:space="preserve">
+    <value>{0} από {1} θέσεις υπολείπονται του στόχου βάθους.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.AllDeep" xml:space="preserve">
+    <value>Κάθε θέση καλύπτει τον στόχο βάθους.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Position" xml:space="preserve">
+    <value>Θέση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Role" xml:space="preserve">
+    <value>Ρόλος καταλληλότητας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.AnyMember" xml:space="preserve">
+    <value>Οποιοδήποτε ενεργό μέλος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Seats" xml:space="preserve">
+    <value>Έδρες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.DepthTarget" xml:space="preserve">
+    <value>Στόχος βάθους</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Wanted" xml:space="preserve">
+    <value>Απαιτούμενοι κατάλληλοι</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Qualified" xml:space="preserve">
+    <value>Κατάλληλοι</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Depth" xml:space="preserve">
+    <value>Βάθος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Gap" xml:space="preserve">
+    <value>Έλλειμμα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.EveryPeriod" xml:space="preserve">
+    <value>Κάθε περίοδος της ημέρας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.SeatsPerPeriod" xml:space="preserve">
+    <value>Έδρες ανά περίοδο</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.PeriodsTitle" xml:space="preserve">
+    <value>Επιχειρησιακές περίοδοι</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.PeriodStart" xml:space="preserve">
+    <value>Έναρξη</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.PeriodEnd" xml:space="preserve">
+    <value>Λήξη</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Method" xml:space="preserve">
+    <value>Απαιτούμενοι κατάλληλοι = έδρες × στόχος βάθους. Κατάλληλοι = ενεργά μέλη με τον ρόλο (διαγραμμένα, απενεργοποιημένα και κρυφά μέλη δεν μετρούν ποτέ). Κάθε περίοδος της ημέρας = αρκετά κατάλληλα μέλη για να καλυφθούν οι έδρες σε κάθε περίοδο μιας ημέρας χωρίς κανείς να εργαστεί δύο φορές.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.SettingsTitle" xml:space="preserve">
+    <value>Επίπεδα και περίοδοι EOC</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.SettingsIntro" xml:space="preserve">
+    <value>Τα επίπεδα ενεργοποίησής σας, οι θέσεις που χρειάζεται το καθένα και τα πρότυπα επιχειρησιακών περιόδων.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Levels" xml:space="preserve">
+    <value>Επίπεδα ενεργοποίησης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.LevelsHint" xml:space="preserve">
+    <value>Αριθμήστε τα επίπεδα όπως η δικαιοδοσία σας (για παράδειγμα 3 παρακολούθηση, 2 μερική, 1 πλήρης).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.LevelNumber" xml:space="preserve">
+    <value>Αριθμός επιπέδου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.LevelName" xml:space="preserve">
+    <value>Όνομα επιπέδου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.RemoveLevel" xml:space="preserve">
+    <value>Αφαίρεση επιπέδου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.AddPosition" xml:space="preserve">
+    <value>Προσθήκη θέσης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.AddLevel" xml:space="preserve">
+    <value>Προσθήκη επιπέδου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Templates" xml:space="preserve">
+    <value>Πρότυπα επιχειρησιακών περιόδων</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.TemplatesHint" xml:space="preserve">
+    <value>Η διάρκεια μιας περιόδου και πότε ξεκινά η πρώτη κάθε ημέρα, στην ώρα του φορέα σας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.TemplateName" xml:space="preserve">
+    <value>Όνομα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.TemplateHours" xml:space="preserve">
+    <value>Ώρες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.TemplateStart" xml:space="preserve">
+    <value>Πρώτη έναρξη</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.AddTemplate" xml:space="preserve">
+    <value>Προσθήκη προτύπου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.ResetHint" xml:space="preserve">
+    <value>Επαναφέρει την αρχική δομή σε στυλ NIMS. Τα επίπεδα και τα πρότυπά σας αντικαθίστανται.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.Reset" xml:space="preserve">
+    <value>Επαναφορά στη δομή NIMS</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Eoc.ResetDone" xml:space="preserve">
+    <value>Η δομή σε στυλ NIMS επαναφέρθηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.Title" xml:space="preserve">
+    <value>Ειδοποιήσεις εναλλαγής αποστολών</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.Intro" xml:space="preserve">
+    <value>Πόσες ημέρες είναι κάθε μέλος σε αποστολή και ειδοποιήσεις τις ημέρες που επιλέγετε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.NotSaved" xml:space="preserve">
+    <value>Δεν αποστέλλεται τίποτα μέχρι να αποθηκεύσετε αυτές τις ρυθμίσεις. Οι ημέρες NWCG έχουν συμπληρωθεί ως πρόταση.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.SettingsTitle" xml:space="preserve">
+    <value>Ρυθμίσεις ειδοποιήσεων</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.Days" xml:space="preserve">
+    <value>Ειδοποίηση αυτές τις ημέρες της αποστολής</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.PresetNwcg" xml:space="preserve">
+    <value>Διάρκεια αποστολής NWCG: ημέρες 14, 21 και 28</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.PresetCustom" xml:space="preserve">
+    <value>Δικές μας ημέρες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.CustomDays" xml:space="preserve">
+    <value>Δικές μας ημέρες ειδοποίησης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.DaysHint" xml:space="preserve">
+    <value>Για δικές μας ημέρες: ακέραιες ημέρες χωρισμένες με κόμμα (η ημέρα 1 είναι η πρώτη). Έως 10.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.NotifyMember" xml:space="preserve">
+    <value>Ενημέρωση του μέλους</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.NotifyManagers" xml:space="preserve">
+    <value>Ενημέρωση διαχειριστών και κατόχων του δικαιώματος Διαχείριση αποστολών</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.SendRule" xml:space="preserve">
+    <value>Οι ειδοποιήσεις αποστέλλονται μία φορά την ημέρα μετά τις 08:00 στην ώρα της αποστολής. Όταν συμπληρώνονται ταυτόχρονα πολλές ημέρες ειδοποίησης, αποστέλλεται μόνο η πιο πρόσφατη.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.MembersTitle" xml:space="preserve">
+    <value>Μέλη σε αποστολή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.Today" xml:space="preserve">
+    <value>Σήμερα είναι {0}. Ανοιχτές αποστολές: {1}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.Partial" xml:space="preserve">
+    <value>Εμφανίζονται τα μέλη των {0} πιο πρόσφατων από {1} ανοιχτές αποστολές. Οι ειδοποιήσεις εξακολουθούν να πηγαίνουν στα μέλη κάθε ανοιχτής αποστολής.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.NoMembers" xml:space="preserve">
+    <value>Κανένα ενεργό μέλος δεν βρίσκεται σε ενεργή αποστολή ή σε αποστράτευση.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.Deployment" xml:space="preserve">
+    <value>Αποστολή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.Member" xml:space="preserve">
+    <value>Μέλος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.Started" xml:space="preserve">
+    <value>Έναρξη</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.Day" xml:space="preserve">
+    <value>Ημέρα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.MaxDays" xml:space="preserve">
+    <value>Μέγιστες ημέρες αποστολής</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.NextAlert" xml:space="preserve">
+    <value>Επόμενη ημέρα ειδοποίησης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.Reached" xml:space="preserve">
+    <value>Ημέρες ειδοποίησης που συμπληρώθηκαν</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.Method" xml:space="preserve">
+    <value>Η ημέρα 1 είναι η μεταγενέστερη μεταξύ της έναρξης της αποστολής και της ημέρας που προστέθηκε το μέλος, στη ζώνη ώρας της αποστολής (ή του φορέα σας). Οι ημέρες ταξιδιού δεν αφαιρούνται.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Alert.Title" xml:space="preserve">
+    <value>Ημέρα αποστολής {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Alert.MemberMessage" xml:space="preserve">
+    <value>{0}: σήμερα είναι η ημέρα {1} της αποστολής σας (ημέρα ειδοποίησης {2}). Ελέγξτε την εναλλαγή και τις ημέρες ανάπαυσης με τον υπεύθυνό σας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Alert.ManagerMessage" xml:space="preserve">
+    <value>{0}: ο/η {1} βρίσκεται στην ημέρα {2} της αποστολής (ημέρα ειδοποίησης {3}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Alert.AMember" xml:space="preserve">
+    <value>Ένα μέλος</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

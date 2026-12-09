@@ -1,0 +1,94 @@
+﻿@using Resgrid.Web.Areas.User.Models.CallbackLists
+@model MyListsView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.CallbackLists.CallbackLists> text
+@*
+    The member's own ranking list picture (Workforce Pro SM6): on each list they are on, their position, hours, tier and exemption, and their
+    own ledger rows; then their own offer history. Nobody else's rows are shown.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["MyListsTitle"];
+    ViewData["CallbacksTitle"] = text["MyListsTitle"].Value;
+    ViewData["CallbacksSubtitle"] = text["MyListsSubtitle"].Value;
+    ViewData["CallbacksSection"] = "MyLists";
+}
+
+@await Html.PartialAsync("~/Areas/User/Views/ShiftCallbacks/_Shell.cshtml")
+
+<div class="wrapper wrapper-content rgw-page">
+    <p class="text-muted" id="callback-mylists-help">@text["MyListsHelp"]</p>
+    @if (Model.Lists.Count == 0)
+    {
+        <div class="ibox"><div class="ibox-content"><p class="text-muted m-b-none" id="callback-mylists-none">@text["NoMyLists"]</p></div></div>
+    }
+    @foreach (var list in Model.Lists)
+    {
+        <div class="ibox callback-mylist">
+            <div class="ibox-title">
+                <h5>@list.ListName</h5>
+                <div class="ibox-tools"><span class="text-muted">@list.StyleName · @list.FillKinds</span></div>
+            </div>
+            <div class="ibox-content">
+                <div class="rgw-stat-tiles">
+                    <div class="rgw-stat-tile"><div class="rgw-stat-label">@text["Col.Position"]</div><div class="rgw-stat-value">@list.Position</div></div>
+                    <div class="rgw-stat-tile"><div class="rgw-stat-label">@text["Col.Hours"]</div><div class="rgw-stat-value">@list.Hours</div><div class="rgw-sub">@text["SincePeriod", list.PeriodStarted]</div></div>
+                    @if (list.ShowTier)
+                    {
+                        <div class="rgw-stat-tile"><div class="rgw-stat-label">@text["Col.Tier"]</div><div class="rgw-stat-value">@list.Tier</div></div>
+                    }
+                    @if (list.IsExempt)
+                    {
+                        <div class="rgw-stat-tile"><div class="rgw-stat-label">@text["Col.Status"]</div><div class="rgw-stat-value"><span class="label label-warning">@text["ExemptBadge"]</span></div></div>
+                    }
+                </div>
+                <details>
+                    <summary>@text["MyChargesHeader", list.Charges.Count]</summary>
+                    @await Html.PartialAsync("_Charges", new CallbackChargesTableView { ListId = list.ListId, Rows = list.Charges, ShowVacancy = false })
+                </details>
+            </div>
+        </div>
+    }
+
+    <div class="ibox" id="callback-mylists-history">
+        <div class="ibox-title"><h5>@text["MyHistoryHeader"]</h5></div>
+        <div class="ibox-content">
+            @if (Model.History.Count == 0)
+            {
+                <p class="text-muted">@text["NoHistory"]</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-striped rgw-table">
+                        <thead>
+                            <tr>
+                                <th>@text["Col.When"]</th>
+                                <th>@text["Col.Shift"]</th>
+                                <th>@text["Col.List"]</th>
+                                <th class="callback-num">@text["Col.ListRank"]</th>
+                                <th>@text["Col.OfferStatus"]</th>
+                                <th>@text["Col.Kind"]</th>
+                                <th class="callback-num">@text["Col.Hours"]</th>
+                                <th>@text["Col.Recorded"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.History)
+                            {
+                                <tr>
+                                    <td>@item.When</td>
+                                    <td>@item.ShiftName</td>
+                                    <td>@item.ListName</td>
+                                    <td class="callback-num">@item.ListRank</td>
+                                    <td>@item.OfferStatus</td>
+                                    <td>@item.Outcome</td>
+                                    <td class="callback-num">@item.Hours</td>
+                                    <td>@item.Recorded</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

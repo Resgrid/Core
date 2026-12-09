@@ -21,9 +21,19 @@ namespace Resgrid.Web.Services.Controllers.v4
 	/// access, the member's own timecard and any card in the caller's scope, the period board, sign-off and approval, manual lines, the time
 	/// clock and corrections, leave balances, payroll export batches and their files, the labor cost report and the pay setup. The service
 	/// enforces the same gate as the web: 404 PayUnavailable while Workforce.Pro or Workforce.Timecards is off, 402 WorkforceProRequired for
-	/// writes after a lapse, 403 SeatRequired / PermissionRequired. Notes and pay amounts are protected (revealed only with the protected-data
-	/// grant header; money only for the member themself and pay setup managers). Errors are ProblemDetails with the service's code in
-	/// <c>code</c>. "Resgrid calculates; your department confirms": every figure is a calculation for the department to review.
+	/// writes after a lapse, 403 SeatRequired / PermissionRequired. Notes, rates and estimated costs are protected (revealed only with the
+	/// protected-data grant header; money only for the member themself and pay setup managers). Errors are ProblemDetails with the service's code
+	/// in <c>code</c>. "Resgrid calculates; your department confirms": every figure is a calculation for the department to review.
+	/// <para>
+	/// Workforce Pro never calculates pay (no withholding, taxes, deductions, benefits, pay components or net pay). A timecard carries hours (or
+	/// units) per pay code and the rate for them (the member's base rate × the pay code's multiplier, or a per-unit code's amount per unit); a
+	/// payroll export batch written now sends those to the department's payroll system, which calculates pay, and carries no amount. A batch
+	/// written before amounts left the export downloads as it was written (its bytes are checksum-verified, never rewritten), so such a file
+	/// may still hold an amount column. <c>EstimatedLaborCost</c> (timecard, board row, labor cost report) and a pay line's <c>EstimatedCost</c>
+	/// are estimates for planning, never pay: a line's hours or units × the applicable rate, or, on a line a pay setup manager gave a fixed amount
+	/// (an amount-only adjustment, a leave payout), that amount as entered; unpaid and comp-time lines without one add nothing. (Labor analytics
+	/// estimates count rated lines only: hours or units × rate.)
+	/// </para>
 	/// </summary>
 	[Route("api/v{VersionId:apiVersion}/[controller]")]
 	[ApiVersion("4.0")]
@@ -350,7 +360,9 @@ namespace Resgrid.Web.Services.Controllers.v4
 			return Reply(await _pay.CreateExportBatchAsync(Actor, profileId, NullIfEmpty(input.PayCalendarId), periodDate));
 		}
 
-		/// <summary>A batch's file, checked against its stored checksum (every download is audited).</summary>
+		/// <summary>A batch's file as it was written, checked against its stored checksum (every download is audited). A batch written before amounts
+		/// left the export is served unchanged, so it may still hold an amount column; batches written now carry hours, units, pay codes and rates
+		/// only.</summary>
 		[HttpGet("DownloadExportBatch/{id}")]
 		[ProducesResponseType(StatusCodes.Status200OK)]
 		[ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -364,7 +376,10 @@ namespace Resgrid.Web.Services.Controllers.v4
 			return File(file.Content, string.IsNullOrWhiteSpace(file.ContentType) ? "application/octet-stream" : file.ContentType, file.FileName);
 		}
 
-		/// <summary>Labor cost and overtime from the timecards of a range (at most 400 days), by member, group, paycode or costcenter.</summary>
+		/// <summary>Labor cost and overtime from the timecards of a range (at most 400 days), by member, group, paycode or costcenter: hours by kind,
+		/// the overtime share and, for pay setup managers, the estimated labor cost and its overtime and premium part: each line's estimate as the
+		/// card priced it (hours or units × the applicable rate, or a fixed amount a pay setup manager entered on the line). Never pay, never
+		/// loaded with pay components or employer costs.</summary>
 		[HttpGet("GetLaborCost")]
 		[ProducesResponseType(StatusCodes.Status200OK)]
 		public async Task<ActionResult<TimePayApiResult<WorkforceLaborCostReport>>> GetLaborCost(DateTime from, DateTime to, string groupBy = "member") =>

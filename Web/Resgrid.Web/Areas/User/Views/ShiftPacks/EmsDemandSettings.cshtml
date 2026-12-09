@@ -1,0 +1,139 @@
+@using Resgrid.Web.Areas.User.Models.ShiftPacks
+@using System.Globalization
+@model EmsDemandSettingsView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftPacks.ShiftPacks> text
+@*
+    EMS demand settings (SM9): weeks of history, call and unit type filters, the unit hour utilization high-water mark, and the units planned
+    for each hour of the week (a 24 × 7 grid; every cell blank means no plan). The quick fill puts a flat plan with a daily peak into the grid
+    without saving it.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["Ems.SettingsTitle"];
+    ViewData["PacksSection"] = "EmsDemand";
+    ViewData["PacksTitle"] = text["Ems.SettingsTitle"].Value;
+    ViewData["PacksSubtitle"] = text["Ems.SettingsIntro"].Value;
+    var settings = Model.Pack.Settings;
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    @await Html.PartialAsync("_LegalNotice", string.Empty)
+    <form method="post" asp-controller="ShiftPacks" asp-action="EmsDemandSettings" asp-route-area="User" id="ems-settings-form">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="Revision" value="@Model.Pack.Revision" />
+        <div class="row">
+            <div class="col-lg-5">
+                <div class="ibox">
+                    <div class="ibox-content">
+                        <div class="form-group">
+                            <label for="ems-weeks">@text["Ems.Weeks"]</label>
+                            <input id="ems-weeks" name="Weeks" type="number" min="1" max="52" step="1" class="form-control" value="@settings.Weeks" required />
+                            <small class="text-muted">@text["Ems.WeeksHint"]</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="ems-highwater">@text["Ems.HighWaterPercent"]</label>
+                            <input id="ems-highwater" name="UhuHighWaterPercent" type="number" min="0" max="100" step="any" class="form-control" value="@ShiftPackFormat.Exact(Model.UhuHighWaterPercent)" required />
+                            <small class="text-muted">@text["Ems.HighWaterHint"]</small>
+                        </div>
+                        <fieldset class="form-group">
+                            <legend class="control-label">@text["Ems.CallTypes"]</legend>
+                            @if (Model.Pack.CallTypes.Count == 0)
+                            {
+                                <p class="text-muted">@text["Ems.NoCallTypes"]</p>
+                            }
+                            <div class="packs-checks">
+                                @foreach (var type in Model.Pack.CallTypes.Union(settings.CallTypes, StringComparer.CurrentCultureIgnoreCase))
+                                {
+                                    <label><input type="checkbox" name="CallTypes" value="@type" checked="@(settings.CallTypes.Contains(type, StringComparer.CurrentCultureIgnoreCase) ? "checked" : null)" /> @type</label>
+                                }
+                            </div>
+                            <small class="text-muted">@text["Ems.TypesHint"]</small>
+                        </fieldset>
+                        <fieldset class="form-group">
+                            <legend class="control-label">@text["Ems.UnitTypes"]</legend>
+                            @if (Model.Pack.UnitTypes.Count == 0)
+                            {
+                                <p class="text-muted">@text["Ems.NoUnitTypes"]</p>
+                            }
+                            <div class="packs-checks">
+                                @foreach (var type in Model.Pack.UnitTypes.Union(settings.UnitTypes, StringComparer.CurrentCultureIgnoreCase))
+                                {
+                                    <label><input type="checkbox" name="UnitTypes" value="@type" checked="@(settings.UnitTypes.Contains(type, StringComparer.CurrentCultureIgnoreCase) ? "checked" : null)" /> @type</label>
+                                }
+                            </div>
+                            <small class="text-muted">@text["Ems.TypesHint"]</small>
+                        </fieldset>
+                    </div>
+                </div>
+                <div class="ibox">
+                    <div class="ibox-title"><h5>@text["Ems.FillTitle"]</h5></div>
+                    <div class="ibox-content">
+                        <p class="text-muted">@text["Ems.FillIntro"]</p>
+                        <div class="row">
+                            <div class="col-xs-6 form-group">
+                                <label for="ems-fill-units">@text["Ems.FillUnits"]</label>
+                                <input id="ems-fill-units" name="FillUnits" type="number" min="0" max="500" class="form-control" value="@Model.FillUnits" />
+                            </div>
+                            <div class="col-xs-6 form-group">
+                                <label for="ems-fill-peak">@text["Ems.FillPeakUnits"]</label>
+                                <input id="ems-fill-peak" name="FillPeakUnits" type="number" min="0" max="500" class="form-control" value="@Model.FillPeakUnits" />
+                            </div>
+                            <div class="col-xs-6 form-group">
+                                <label for="ems-fill-start">@text["Ems.FillPeakStart"]</label>
+                                <input id="ems-fill-start" name="FillPeakStart" type="number" min="0" max="23" class="form-control" value="@Model.FillPeakStart" />
+                            </div>
+                            <div class="col-xs-6 form-group">
+                                <label for="ems-fill-end">@text["Ems.FillPeakEnd"]</label>
+                                <input id="ems-fill-end" name="FillPeakEnd" type="number" min="1" max="24" class="form-control" value="@Model.FillPeakEnd" />
+                            </div>
+                        </div>
+                        <button type="submit" name="Command" value="fill" class="btn btn-default" id="ems-fill" formnovalidate>@text["Ems.Fill"]</button>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <div class="ibox">
+                    <div class="ibox-title"><h5>@text["Ems.PlanTitle"]</h5></div>
+                    <div class="ibox-content">
+                        @if (Model.Filled)
+                        {
+                            <div class="alert alert-info" id="ems-filled">@text["Ems.Filled"]</div>
+                        }
+                        <p class="text-muted">@text["Ems.PlanIntro"]</p>
+                        <div class="table-responsive">
+                            <table class="table table-condensed packs-grid" id="ems-plan">
+                                <thead>
+                                    <tr>
+                                        <th>@text["Csv.Hour"]</th>
+                                        @foreach (var day in Model.DayNames)
+                                        {
+                                            <th>@day</th>
+                                        }
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @for (var hour = 0; hour < 24; hour++)
+                                    {
+                                        <tr>
+                                            <th scope="row">@hour.ToString("00"):00</th>
+                                            @for (var day = 0; day < 7; day++)
+                                            {
+                                                var index = day * 24 + hour;
+                                                <td><input type="number" min="0" max="500" step="1" name="PlannedUnits[@index]" value="@Model.Grid[index]" aria-label="@Model.DayNames[day] @hour.ToString("00"):00" /></td>
+                                            }
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="form-group">
+            <button type="submit" name="Command" value="save" class="btn btn-primary" id="ems-save">@text["Save"]</button>
+            <a class="btn btn-link" asp-controller="ShiftPacks" asp-action="EmsDemand" asp-route-area="User">@text["Cancel"]</a>
+        </div>
+    </form>
+</div>

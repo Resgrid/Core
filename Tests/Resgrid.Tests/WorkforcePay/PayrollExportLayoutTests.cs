@@ -22,10 +22,10 @@ namespace Resgrid.Tests.WorkforcePay
 		internal static List<PayrollExportRow> Rows() => new List<PayrollExportRow>
 		{
 			new PayrollExportRow { EmployeeId = "E200", FirstName = "Ana", LastName = "Zeller", TimecardId = "tc2", PeriodStart = Start, PeriodEnd = End, WorkDate = Start.AddDays(1), PayCode = "REG", PayCodeName = "Regular", Hours = 12m, CostCenter = "St 2" },
-			new PayrollExportRow { EmployeeId = "E100", FirstName = "Bo", LastName = "Adams; Jr.", TimecardId = "tc1", PeriodStart = Start, PeriodEnd = End, WorkDate = Start, PayCode = "REG", PayCodeName = "Regular", Hours = 8m, CostCenter = "St 1", Rate = 30m, Amount = 240m },
-			new PayrollExportRow { EmployeeId = "E100", FirstName = "Bo", LastName = "Adams; Jr.", TimecardId = "tc1", PeriodStart = Start, PeriodEnd = End, WorkDate = Start, PayCode = "REG", PayCodeName = "Regular", Hours = 4.125m, CostCenter = "St 1", Rate = 30m, Amount = 123.75m },
-			new PayrollExportRow { EmployeeId = "E100", FirstName = "Bo", LastName = "Adams; Jr.", TimecardId = "tc1", PeriodStart = Start, PeriodEnd = End, WorkDate = Start.AddDays(3), PayCode = "OT", PayCodeName = "Overtime", Hours = 6m, CostCenter = "St 1", Rate = 45m, Amount = 270m },
-			new PayrollExportRow { EmployeeId = "E100", FirstName = "Bo", LastName = "Adams; Jr.", TimecardId = "tc1", PeriodStart = Start, PeriodEnd = End, WorkDate = Start.AddDays(5), PayCode = "lv", PayCodeName = "Paid leave", Hours = 12m, CostCenter = "St 1", Rate = 30m, Amount = 360m }
+			new PayrollExportRow { EmployeeId = "E100", FirstName = "Bo", LastName = "Adams; Jr.", TimecardId = "tc1", PeriodStart = Start, PeriodEnd = End, WorkDate = Start, PayCode = "REG", PayCodeName = "Regular", Hours = 8m, CostCenter = "St 1", Rate = 30m },
+			new PayrollExportRow { EmployeeId = "E100", FirstName = "Bo", LastName = "Adams; Jr.", TimecardId = "tc1", PeriodStart = Start, PeriodEnd = End, WorkDate = Start, PayCode = "REG", PayCodeName = "Regular", Hours = 4.125m, CostCenter = "St 1", Rate = 30m },
+			new PayrollExportRow { EmployeeId = "E100", FirstName = "Bo", LastName = "Adams; Jr.", TimecardId = "tc1", PeriodStart = Start, PeriodEnd = End, WorkDate = Start.AddDays(3), PayCode = "OT", PayCodeName = "Overtime", Hours = 6m, CostCenter = "St 1", Rate = 45m },
+			new PayrollExportRow { EmployeeId = "E100", FirstName = "Bo", LastName = "Adams; Jr.", TimecardId = "tc1", PeriodStart = Start, PeriodEnd = End, WorkDate = Start.AddDays(5), PayCode = "lv", PayCodeName = "Paid leave", Hours = 12m, CostCenter = "St 1", Rate = 30m }
 		};
 
 		private static PayrollExportColumn Col(string header, string field, string[] codes = null, string[] except = null) =>
@@ -64,15 +64,15 @@ namespace Resgrid.Tests.WorkforcePay
 				{
 					Col("Employee", PayrollExportFields.EmployeeId), Col("Regular", PayrollExportFields.Hours, new[] { "REG" }), Col("Overtime", PayrollExportFields.Hours, new[] { "OT" }),
 					Col("Other", PayrollExportFields.Hours, except: new[] { "REG", "OT" }), Col("Regular rate", PayrollExportFields.Rate, new[] { "REG" }),
-					Col("Total hours", PayrollExportFields.Hours), Col("Gross", PayrollExportFields.Amount)
+					Col("Total hours", PayrollExportFields.Hours)
 				}
 			};
 			PayrollExportFormatter.Validate(layout).Should().BeEmpty();
 
 			PayrollExportFormatter.Render(layout, Rows()).Should().Be(
-				"Employee,Regular,Overtime,Other,Regular rate,Total hours,Gross\r\n" +
-				"E100,12.13,6.00,12.00,30.00,30.13,993.75\r\n" +
-				"E200,12.00,,,,12.00,\r\n");
+				"Employee,Regular,Overtime,Other,Regular rate,Total hours\r\n" +
+				"E100,12.13,6.00,12.00,30.00,30.13\r\n" +
+				"E200,12.00,,,,12.00\r\n");
 
 			// The preview's counts follow the file: one row per member.
 			var grouped = PayrollExportFormatter.Group(Rows(), PayrollExportGroupings.PerMember);

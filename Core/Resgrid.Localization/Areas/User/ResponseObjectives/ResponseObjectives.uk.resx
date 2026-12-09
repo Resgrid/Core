@@ -1,0 +1,441 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>Цілі реагування</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PacksBreadcrumb" xml:space="preserve">
+    <value>Пакети</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.Report" xml:space="preserve">
+    <value>Звіт</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.Settings" xml:space="preserve">
+    <value>Цілі</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegalNoticeTitle" xml:space="preserve">
+    <value>Не є юридичною порадою.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegalNotice" xml:space="preserve">
+    <value>Ці цілі є власними налаштуваннями вашого підрозділу. Вони не є юридичною порадою. Звіт показує, як часто кожну ціль було досягнуто; він не стверджує відповідності жодному стандарту. Перевірте значення за редакцією, яку ухвалив ваш уповноважений орган.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PresetSourceFormat" xml:space="preserve">
+    <value>Джерело шаблону: {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1710-style.Source" xml:space="preserve">
+    <value>Значення в стилі NFPA 1710 (видання 2020), §4.1.2: обробка тривоги 64 с, виїзд 60 с (ЕМД) / 80 с (пожежа), прямування 240 с (перша машина) і 480 с (ALS), у 90% випадків; NFPA 1750 (2026) об'єднує 1710 і 1720. Перевірте за редакцією, яку ухвалив ваш уповноважений орган</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1720-style.Source" xml:space="preserve">
+    <value>Значення в стилі NFPA 1720 (видання 2020), таблиця 4.3.2: особовий склад і час реагування за зоною попиту, від завершення сповіщення про виклик; NFPA 1750 (2026) об'єднує 1710 і 1720. Перевірте за редакцією, яку ухвалив ваш уповноважений орган, і прив'яжіть кожну зону до її станцій</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1710-style.Title" xml:space="preserve">
+    <value>Стиль NFPA 1710 (професійні)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1720-style.Title" xml:space="preserve">
+    <value>Стиль NFPA 1720 (добровольці)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.custom.Title" xml:space="preserve">
+    <value>Власні</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1710-style.Name" xml:space="preserve">
+    <value>Цілі реагування (стиль NFPA 1710)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1720-style.Name" xml:space="preserve">
+    <value>Цілі реагування (стиль NFPA 1720)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.custom.Name" xml:space="preserve">
+    <value>Цілі реагування</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1710-style.alarm-processing" xml:space="preserve">
+    <value>Обробка тривоги</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1710-style.turnout-ems" xml:space="preserve">
+    <value>Виїзд, ЕМД</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1710-style.turnout-fire" xml:space="preserve">
+    <value>Виїзд, пожежа та спеціальні операції</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1710-style.travel-first" xml:space="preserve">
+    <value>Прямування, перший підрозділ на місці</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1710-style.travel-als" xml:space="preserve">
+    <value>Прямування, підрозділ ALS</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1720-style.urban" xml:space="preserve">
+    <value>Міська зона</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1720-style.suburban" xml:space="preserve">
+    <value>Приміська зона</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1720-style.rural" xml:space="preserve">
+    <value>Сільська зона</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1720-style.remote" xml:space="preserve">
+    <value>Віддалена зона</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.custom.turnout" xml:space="preserve">
+    <value>Виїзд</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric.AlarmHandling" xml:space="preserve">
+    <value>Обробка тривоги (від реєстрації виклику до першого направлення)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric.Turnout" xml:space="preserve">
+    <value>Виїзд (від першого направлення до першого підрозділу в дорозі)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric.Travel" xml:space="preserve">
+    <value>Прямування (від першого підрозділу в дорозі до першого на місці)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric.DispatchToArrival" xml:space="preserve">
+    <value>Від направлення до прибуття (від першого направлення до першого підрозділу на місці)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric.CallToArrival" xml:space="preserve">
+    <value>Від виклику до прибуття (від реєстрації виклику до першого підрозділу на місці)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric.StaffAssembled" xml:space="preserve">
+    <value>Зібраний склад (від першого направлення до мінімального складу на місці)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportIntro" xml:space="preserve">
+    <value>Як часто кожну ціль було досягнуто для викликів у діапазоні дат. Час береться із записів викликів, направлень і статусів.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="From" xml:space="preserve">
+    <value>З</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="To" xml:space="preserve">
+    <value>По</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Show" xml:space="preserve">
+    <value>Показати</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DownloadCsv" xml:space="preserve">
+    <value>Завантажити CSV</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportTitle" xml:space="preserve">
+    <value>Цілі реагування</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportSummaryFormat" xml:space="preserve">
+    <value>З {0} по {1}: викликів {2}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TruncatedFormat" xml:space="preserve">
+    <value>Прочитано лише перші {0} викликів діапазону. Виберіть коротший діапазон.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotReadNotice" xml:space="preserve">
+    <value>Деякі записи направлень не вдалося прочитати; відповідний час показано як відсутність даних.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoObjectives" xml:space="preserve">
+    <value>Жодну ціль не ввімкнено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Objective" xml:space="preserve">
+    <value>Ціль</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric" xml:space="preserve">
+    <value>Що вимірюється</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Target" xml:space="preserve">
+    <value>Цільове значення</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TargetFormat" xml:space="preserve">
+    <value>{0} для {1}% викликів</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MinimumStaffFormat" xml:space="preserve">
+    <value>особовий склад: {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallsInScope" xml:space="preserve">
+    <value>Виклики в межах</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Samples" xml:space="preserve">
+    <value>Виміряні виклики</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoData" xml:space="preserve">
+    <value>Немає даних</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Result" xml:space="preserve">
+    <value>Результат</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeAtTargetShort" xml:space="preserve">
+    <value>Час на цільовому процентилі</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MetSentenceFormat" xml:space="preserve">
+    <value>Ціль досягнуто в {0}% випадків (цільове значення {1}%).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoSamples" xml:space="preserve">
+    <value>Для цієї цілі не вдалося виміряти жодного виклику.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NeverAssembledFormat" xml:space="preserve">
+    <value>Викликів, де мінімальний склад так і не зібрався: {0} (зараховано як недосягнуті).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MeasuredFrom" xml:space="preserve">
+    <value>Час вимірюється від реєстрації та направлення виклику і за змінами статусу підрозділів (у дорозі, на місці); зібраний склад враховує перший статус «на місці» кожного члена.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoDataHelp" xml:space="preserve">
+    <value>Немає даних означає, що для виклику бракує часу, потрібного для вимірювання (наприклад, жоден підрозділ не позначено на місці); такі виклики не враховуються ні в той, ні в інший бік.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TargetTime" xml:space="preserve">
+    <value>Цільовий час (секунди)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TargetPercent" xml:space="preserve">
+    <value>Цільовий відсоток</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MinimumStaff" xml:space="preserve">
+    <value>Мінімальний склад</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NeverAssembled" xml:space="preserve">
+    <value>Склад так і не зібрався</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MetCount" xml:space="preserve">
+    <value>Виклики в межах цілі</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MetPercent" xml:space="preserve">
+    <value>Відсоток у межах цілі</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeAtTarget" xml:space="preserve">
+    <value>Час на цільовому процентилі (секунди)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsIntro" xml:space="preserve">
+    <value>Цілі реагування підрозділу: що вимірюється, цільовий час і як часто його слід досягати. Почніть із шаблону та змініть будь-яке значення.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PresetLabel" xml:space="preserve">
+    <value>Шаблон</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LoadPreset" xml:space="preserve">
+    <value>Завантажити шаблон</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LoadPresetHelp" xml:space="preserve">
+    <value>Завантаження шаблону заповнює форму нижче; нічого не зберігається, доки ви не збережете цілі.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PresetLoaded" xml:space="preserve">
+    <value>Шаблон завантажено нижче. Перевірте кожне значення, потім збережіть.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetName" xml:space="preserve">
+    <value>Назва</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Objectives" xml:space="preserve">
+    <value>Цілі</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ObjectiveKey" xml:space="preserve">
+    <value>Ключ</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TargetSeconds" xml:space="preserve">
+    <value>Ціль (секунди)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallTypes" xml:space="preserve">
+    <value>Типи викликів</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Priorities" xml:space="preserve">
+    <value>Пріоритети</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Groups" xml:space="preserve">
+    <value>Групи</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Enabled" xml:space="preserve">
+    <value>Увімкнено</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Вилучити</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpMetrics" xml:space="preserve">
+    <value>Обробка тривоги триває від реєстрації виклику до першого направлення; виїзд — від першого направлення до першого підрозділу в дорозі; прямування — від «у дорозі» до «на місці»; зібраний склад — доки мінімальна кількість членів не буде на місці.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpScope" xml:space="preserve">
+    <value>Залиште типи викликів, пріоритети й групи порожніми, щоб охопити всі виклики. Група підходить, коли її було направлено або один із її підрозділів реагував.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpStaff" xml:space="preserve">
+    <value>Мінімальний склад використовується лише цілями «зібраний склад»; члени враховуються з їхнього власного статусу «на місці».</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpPercentile" xml:space="preserve">
+    <value>Ціль досягнуто для виклику, коли час не перевищує цільового. Звіт показує відсоток виміряних викликів, що її досягли, і час на цільовому процентилі.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveSettings" xml:space="preserve">
+    <value>Зберегти цілі</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsSaved" xml:space="preserve">
+    <value>Цілі збережено.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScheduleName" xml:space="preserve">
+    <value>Цілі реагування</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScheduleUnavailable" xml:space="preserve">
+    <value>Звіт про цілі реагування не можна запланувати: цілі реагування вимкнено або ви не адміністратор підрозділу. Виберіть інший звіт або поверніться й вимкніть цей розклад.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.Generic" xml:space="preserve">
+    <value>Не вдалося виконати запит.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.PackDisabled" xml:space="preserve">
+    <value>Цілі реагування не ввімкнено для цього підрозділу.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.PermissionRequired" xml:space="preserve">
+    <value>Лише адміністратори підрозділу можуть користуватися цілями реагування.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidSettings" xml:space="preserve">
+    <value>Деякі значення недійсні.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.Conflict" xml:space="preserve">
+    <value>Хтось інший змінив це раніше. Оновіть сторінку й спробуйте ще раз.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidRange" xml:space="preserve">
+    <value>Виберіть діапазон не більше 366 днів, кінець якого не раніше за початок.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NoSettings" xml:space="preserve">
+    <value>У підрозділу ще немає цілей реагування.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnavailableOptionFormat" xml:space="preserve">
+    <value>{0} (більше не доступно)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Complete" xml:space="preserve">
+    <value>Повний</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CompletenessNote" xml:space="preserve">
+    <value>Примітка щодо повноти</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

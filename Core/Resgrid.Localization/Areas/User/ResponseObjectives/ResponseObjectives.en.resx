@@ -1,0 +1,346 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>Response objectives</value>
+  </data>
+  <data name="PacksBreadcrumb" xml:space="preserve">
+    <value>Packs</value>
+  </data>
+  <data name="Tab.Report" xml:space="preserve">
+    <value>Report</value>
+  </data>
+  <data name="Tab.Settings" xml:space="preserve">
+    <value>Objectives</value>
+  </data>
+  <data name="LegalNoticeTitle" xml:space="preserve">
+    <value>Not legal advice.</value>
+  </data>
+  <data name="LegalNotice" xml:space="preserve">
+    <value>These objectives are your department's own settings. They are not legal advice. The report shows how often each objective was met; it does not state compliance with any standard. Confirm values against the edition your authority having jurisdiction adopted.</value>
+  </data>
+  <data name="PresetSourceFormat" xml:space="preserve">
+    <value>Preset source: {0}.</value>
+  </data>
+  <data name="Preset.nfpa-1710-style.Source" xml:space="preserve">
+    <value>Values in the style of NFPA 1710 (2020 edition), §4.1.2: alarm processing 64 s, turnout 60 s (EMS) / 80 s (fire), travel 240 s (first engine) and 480 s (ALS), 90% of the time; NFPA 1750 (2026) consolidates 1710 and 1720. Confirm against the edition your authority having jurisdiction adopted</value>
+  </data>
+  <data name="Preset.nfpa-1720-style.Source" xml:space="preserve">
+    <value>Values in the style of NFPA 1720 (2020 edition), Table 4.3.2: staff and response time by demand zone, timed from completed dispatch notification; NFPA 1750 (2026) consolidates 1710 and 1720. Confirm against the edition your authority having jurisdiction adopted and map each zone to its stations</value>
+  </data>
+  <data name="Preset.nfpa-1710-style.Title" xml:space="preserve">
+    <value>NFPA 1710 style (career)</value>
+  </data>
+  <data name="Preset.nfpa-1720-style.Title" xml:space="preserve">
+    <value>NFPA 1720 style (volunteer)</value>
+  </data>
+  <data name="Preset.custom.Title" xml:space="preserve">
+    <value>Custom</value>
+  </data>
+  <data name="Preset.nfpa-1710-style.Name" xml:space="preserve">
+    <value>Response objectives (NFPA 1710 style)</value>
+  </data>
+  <data name="Preset.nfpa-1720-style.Name" xml:space="preserve">
+    <value>Response objectives (NFPA 1720 style)</value>
+  </data>
+  <data name="Preset.custom.Name" xml:space="preserve">
+    <value>Response objectives</value>
+  </data>
+  <data name="Preset.nfpa-1710-style.alarm-processing" xml:space="preserve">
+    <value>Alarm processing</value>
+  </data>
+  <data name="Preset.nfpa-1710-style.turnout-ems" xml:space="preserve">
+    <value>Turnout, EMS</value>
+  </data>
+  <data name="Preset.nfpa-1710-style.turnout-fire" xml:space="preserve">
+    <value>Turnout, fire and special operations</value>
+  </data>
+  <data name="Preset.nfpa-1710-style.travel-first" xml:space="preserve">
+    <value>Travel, first arriving unit</value>
+  </data>
+  <data name="Preset.nfpa-1710-style.travel-als" xml:space="preserve">
+    <value>Travel, ALS unit</value>
+  </data>
+  <data name="Preset.nfpa-1720-style.urban" xml:space="preserve">
+    <value>Urban zone</value>
+  </data>
+  <data name="Preset.nfpa-1720-style.suburban" xml:space="preserve">
+    <value>Suburban zone</value>
+  </data>
+  <data name="Preset.nfpa-1720-style.rural" xml:space="preserve">
+    <value>Rural zone</value>
+  </data>
+  <data name="Preset.nfpa-1720-style.remote" xml:space="preserve">
+    <value>Remote zone</value>
+  </data>
+  <data name="Preset.custom.turnout" xml:space="preserve">
+    <value>Turnout</value>
+  </data>
+  <data name="Metric.AlarmHandling" xml:space="preserve">
+    <value>Alarm handling (call logged to first dispatch)</value>
+  </data>
+  <data name="Metric.Turnout" xml:space="preserve">
+    <value>Turnout (first dispatch to first unit en route)</value>
+  </data>
+  <data name="Metric.Travel" xml:space="preserve">
+    <value>Travel (first unit en route to first unit on scene)</value>
+  </data>
+  <data name="Metric.DispatchToArrival" xml:space="preserve">
+    <value>Dispatch to arrival (first dispatch to first unit on scene)</value>
+  </data>
+  <data name="Metric.CallToArrival" xml:space="preserve">
+    <value>Call to arrival (call logged to first unit on scene)</value>
+  </data>
+  <data name="Metric.StaffAssembled" xml:space="preserve">
+    <value>Staff assembled (first dispatch to the staff minimum on scene)</value>
+  </data>
+  <data name="ReportIntro" xml:space="preserve">
+    <value>How often each objective was met for calls in a date range. Times come from call, dispatch and status records.</value>
+  </data>
+  <data name="From" xml:space="preserve">
+    <value>From</value>
+  </data>
+  <data name="To" xml:space="preserve">
+    <value>To</value>
+  </data>
+  <data name="Show" xml:space="preserve">
+    <value>Show</value>
+  </data>
+  <data name="DownloadCsv" xml:space="preserve">
+    <value>Download CSV</value>
+  </data>
+  <data name="ReportTitle" xml:space="preserve">
+    <value>Response objectives</value>
+  </data>
+  <data name="ReportSummaryFormat" xml:space="preserve">
+    <value>{0} to {1}: {2} calls.</value>
+  </data>
+  <data name="TruncatedFormat" xml:space="preserve">
+    <value>Only the first {0} calls of the range were read. Choose a shorter range.</value>
+  </data>
+  <data name="NotReadNotice" xml:space="preserve">
+    <value>Some dispatch records could not be read; affected times show as no data.</value>
+  </data>
+  <data name="NoObjectives" xml:space="preserve">
+    <value>No objectives are enabled.</value>
+  </data>
+  <data name="Objective" xml:space="preserve">
+    <value>Objective</value>
+  </data>
+  <data name="Metric" xml:space="preserve">
+    <value>Measured</value>
+  </data>
+  <data name="Target" xml:space="preserve">
+    <value>Target</value>
+  </data>
+  <data name="TargetFormat" xml:space="preserve">
+    <value>{0} for {1}% of calls</value>
+  </data>
+  <data name="MinimumStaffFormat" xml:space="preserve">
+    <value>{0} staff</value>
+  </data>
+  <data name="CallsInScope" xml:space="preserve">
+    <value>Calls in scope</value>
+  </data>
+  <data name="Samples" xml:space="preserve">
+    <value>Calls measured</value>
+  </data>
+  <data name="NoData" xml:space="preserve">
+    <value>No data</value>
+  </data>
+  <data name="Result" xml:space="preserve">
+    <value>Result</value>
+  </data>
+  <data name="TimeAtTargetShort" xml:space="preserve">
+    <value>Time at target percentile</value>
+  </data>
+  <data name="MetSentenceFormat" xml:space="preserve">
+    <value>Met the objective {0}% of the time (target {1}%).</value>
+  </data>
+  <data name="NoSamples" xml:space="preserve">
+    <value>No calls could be measured for this objective.</value>
+  </data>
+  <data name="NeverAssembledFormat" xml:space="preserve">
+    <value>{0} calls never reached the staff minimum (counted as not met).</value>
+  </data>
+  <data name="MeasuredFrom" xml:space="preserve">
+    <value>Times are measured from call logged and dispatch times and from unit status changes (en route, on scene); staff assembled counts each member's first on-scene status.</value>
+  </data>
+  <data name="NoDataHelp" xml:space="preserve">
+    <value>No data means the call lacked a time the measure needs (for example no unit was marked on scene); such calls are not counted either way.</value>
+  </data>
+  <data name="TargetTime" xml:space="preserve">
+    <value>Target time (seconds)</value>
+  </data>
+  <data name="TargetPercent" xml:space="preserve">
+    <value>Target percent</value>
+  </data>
+  <data name="MinimumStaff" xml:space="preserve">
+    <value>Minimum staff</value>
+  </data>
+  <data name="NeverAssembled" xml:space="preserve">
+    <value>Staff never assembled</value>
+  </data>
+  <data name="MetCount" xml:space="preserve">
+    <value>Calls within target</value>
+  </data>
+  <data name="MetPercent" xml:space="preserve">
+    <value>Percent within target</value>
+  </data>
+  <data name="TimeAtTarget" xml:space="preserve">
+    <value>Time at target percentile (seconds)</value>
+  </data>
+  <data name="SettingsIntro" xml:space="preserve">
+    <value>The department's response objectives: what is measured, the target time and how often it should be met. Start from a preset and change any value.</value>
+  </data>
+  <data name="PresetLabel" xml:space="preserve">
+    <value>Preset</value>
+  </data>
+  <data name="LoadPreset" xml:space="preserve">
+    <value>Load preset</value>
+  </data>
+  <data name="LoadPresetHelp" xml:space="preserve">
+    <value>Loading a preset fills the form below; nothing is saved until you save the objectives.</value>
+  </data>
+  <data name="PresetLoaded" xml:space="preserve">
+    <value>The preset is loaded below. Review every value, then save.</value>
+  </data>
+  <data name="SetName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Objectives" xml:space="preserve">
+    <value>Objectives</value>
+  </data>
+  <data name="ObjectiveKey" xml:space="preserve">
+    <value>Key</value>
+  </data>
+  <data name="TargetSeconds" xml:space="preserve">
+    <value>Target (seconds)</value>
+  </data>
+  <data name="CallTypes" xml:space="preserve">
+    <value>Call types</value>
+  </data>
+  <data name="Priorities" xml:space="preserve">
+    <value>Priorities</value>
+  </data>
+  <data name="Groups" xml:space="preserve">
+    <value>Groups</value>
+  </data>
+  <data name="Enabled" xml:space="preserve">
+    <value>Enabled</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="HelpMetrics" xml:space="preserve">
+    <value>Alarm handling runs from the call being logged to the first dispatch; turnout from the first dispatch to the first unit en route; travel from en route to on scene; staff assembled until the minimum number of members are on scene.</value>
+  </data>
+  <data name="HelpScope" xml:space="preserve">
+    <value>Leave call types, priorities and groups empty to include every call. A group matches when it was dispatched or one of its units responded.</value>
+  </data>
+  <data name="HelpStaff" xml:space="preserve">
+    <value>Minimum staff is used only by staff assembled objectives; members count from their own on-scene status.</value>
+  </data>
+  <data name="HelpPercentile" xml:space="preserve">
+    <value>An objective is met for a call when the time is at or under the target. The report shows the percent of measured calls that met it and the time at the target percentile.</value>
+  </data>
+  <data name="SaveSettings" xml:space="preserve">
+    <value>Save objectives</value>
+  </data>
+  <data name="SettingsSaved" xml:space="preserve">
+    <value>The objectives were saved.</value>
+  </data>
+  <data name="ScheduleName" xml:space="preserve">
+    <value>Response objectives</value>
+  </data>
+  <data name="ScheduleUnavailable" xml:space="preserve">
+    <value>The response objectives report cannot be scheduled: Response objectives is off or you are not a department admin. Choose another report, or go back and deactivate this schedule.</value>
+  </data>
+  <data name="Error.Generic" xml:space="preserve">
+    <value>The request could not be completed.</value>
+  </data>
+  <data name="Error.PackDisabled" xml:space="preserve">
+    <value>Response objectives is not turned on for this department.</value>
+  </data>
+  <data name="Error.PermissionRequired" xml:space="preserve">
+    <value>Only department admins can use response objectives.</value>
+  </data>
+  <data name="Error.InvalidSettings" xml:space="preserve">
+    <value>Some values are not valid.</value>
+  </data>
+  <data name="Error.Conflict" xml:space="preserve">
+    <value>Someone else changed this first. Reload and try again.</value>
+  </data>
+  <data name="Error.InvalidRange" xml:space="preserve">
+    <value>Choose a range of at most 366 days, with the end on or after the start.</value>
+  </data>
+  <data name="Error.NoSettings" xml:space="preserve">
+    <value>The department has no response objectives yet.</value>
+  </data>
+  <data name="UnavailableOptionFormat" xml:space="preserve">
+    <value>{0} (no longer available)</value>
+  </data>
+  <data name="Complete" xml:space="preserve">
+    <value>Complete</value>
+  </data>
+  <data name="CompletenessNote" xml:space="preserve">
+    <value>Completeness note</value>
+  </data>
+</root>

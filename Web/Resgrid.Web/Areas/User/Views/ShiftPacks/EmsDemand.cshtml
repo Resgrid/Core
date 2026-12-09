@@ -1,0 +1,166 @@
+@using Resgrid.Web.Areas.User.Models.ShiftPacks
+@using System.Globalization
+@model EmsDemandPageView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftPacks.ShiftPacks> text
+@*
+    EMS demand (SM9, R18): the hour-of-week demand curve over the settings' weeks (call starts in department-local time, averaged per week, with
+    each hour's busiest week), the unit-hours committed to calls (dispatch until back in service, as the call unit times report works it out),
+    the planned units and unit hour utilization (committed ÷ planned unit-hours) against the high-water mark, with a CSV of every hour.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["Ems.Title"];
+    ViewData["PacksSection"] = "EmsDemand";
+    ViewData["PacksTitle"] = text["Ems.Title"].Value;
+    ViewData["PacksSubtitle"] = text["Ems.Intro"].Value;
+    var view = Model.Curve;
+    var curve = view.Curve;
+    var settings = view.Settings;
+    var hasPlan = curve.TotalPlannedUnitHours.HasValue;
+    var chart = new
+    {
+        labels = Model.Labels,
+        calls = curve.Hours.Select(h => h.AverageCalls).ToList(),
+        committed = curve.Hours.Select(h => h.CommittedUnitHours).ToList(),
+        planned = hasPlan ? curve.Hours.Select(h => (double?)h.PlannedUnits).ToList() : null,
+        uhu = hasPlan ? curve.Hours.Select(h => h.Uhu.HasValue ? (double?)Math.Round(h.Uhu.Value * 100, 1) : null).ToList() : null,
+        highWater = (double)Math.Round(settings.UhuHighWater * 100m, 1),
+        text = new
+        {
+            calls = text["Ems.AverageCalls"].Value,
+            committed = text["Ems.CommittedUnitHours"].Value,
+            planned = text["Ems.PlannedUnits"].Value,
+            uhu = text["Ems.UhuPercent"].Value,
+            highWater = text["Ems.HighWater"].Value
+        }
+    };
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox" id="ems-demand">
+        <div class="ibox-content">
+            <div class="packs-filters">
+                <a class="btn btn-sm btn-primary" asp-controller="ShiftPacks" asp-action="EmsDemandSettings" asp-route-area="User" id="ems-settings"><i class="fa fa-cog" aria-hidden="true"></i> @text["Ems.Settings"]</a>
+                <a class="btn btn-sm btn-default" asp-controller="ShiftPacks" asp-action="EmsDemandCsv" asp-route-area="User" id="ems-csv"><i class="fa fa-download" aria-hidden="true"></i> @text["Csv.Download"]</a>
+            </div>
+            <p class="text-muted" id="ems-summary">
+                @string.Format(text["Ems.Summary"].Value, curve.Weeks, curve.FromLocal.ToString("d"), curve.ToLocal.AddDays(-1).ToString("d"), curve.Calls, view.Commitments)
+                @if (settings.CallTypes.Count > 0)
+                {
+                    <br /><span>@text["Ems.CallTypes"]: @string.Join(", ", settings.CallTypes)</span>
+                }
+                @if (settings.UnitTypes.Count > 0)
+                {
+                    <br /><span>@text["Ems.UnitTypes"]: @string.Join(", ", settings.UnitTypes)</span>
+                }
+            </p>
+            <div class="row">
+                <div class="col-sm-3"><div class="widget style1 navy-bg"><span>@text["Ems.TotalCommitted"]</span><h2>@curve.TotalCommittedUnitHours.ToString("N1")</h2></div></div>
+                <div class="col-sm-3"><div class="widget style1 lazur-bg"><span>@text["Ems.TotalPlanned"]</span><h2>@(curve.TotalPlannedUnitHours?.ToString("N0") ?? "-")</h2></div></div>
+                <div class="col-sm-3"><div class="widget style1 yellow-bg"><span>@text["Ems.OverallUhu"]</span><h2>@(curve.OverallUhu.HasValue ? curve.OverallUhu.Value.ToString("P1") : "-")</h2></div></div>
+                <div class="col-sm-3"><div class="widget style1 red-bg"><span>@text["Ems.HoursOver"]</span><h2>@(hasPlan ? Model.HoursOverHighWater.ToString(CultureInfo.CurrentCulture) : "-")</h2></div></div>
+            </div>
+            @if (Model.PeakHour != null)
+            {
+                <p id="ems-peak">@string.Format(text["Ems.Peak"].Value, Model.Labels[Model.PeakHour.HourOfWeek], Model.PeakHour.AverageCalls.ToString("0.##"), Model.PeakHour.PeakCalls)</p>
+            }
+            @if (!hasPlan)
+            {
+                <div class="alert alert-info" id="ems-no-plan">@text["Ems.NoPlan"]</div>
+            }
+
+            <h4>@text["Ems.CurveTitle"]</h4>
+            <div class="packs-chart"><canvas id="ems-curve" role="img" aria-label="@text["Ems.CurveTitle"]"></canvas></div>
+            @if (hasPlan)
+            {
+                <h4>@text["Ems.UhuTitle"]</h4>
+                <div class="packs-chart"><canvas id="ems-uhu" role="img" aria-label="@text["Ems.UhuTitle"]"></canvas></div>
+            }
+
+            <h4>@text["Ems.TableTitle"]</h4>
+            <div class="table-responsive packs-scroll">
+                <table class="table table-striped table-condensed" id="ems-table">
+                    <thead>
+                        <tr>
+                            <th>@text["Csv.Day"]</th>
+                            <th>@text["Csv.Hour"]</th>
+                            <th class="packs-num">@text["Csv.AverageCalls"]</th>
+                            <th class="packs-num">@text["Csv.PeakCalls"]</th>
+                            <th class="packs-num">@text["Csv.CommittedUnitHours"]</th>
+                            <th class="packs-num">@text["Csv.PlannedUnits"]</th>
+                            <th class="packs-num">@text["Csv.Uhu"]</th>
+                            <th class="packs-num"><span title="@text["Ems.SuggestedHint"]">@text["Csv.SuggestedUnits"]</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var hour in curve.Hours)
+                        {
+                            <tr>
+                                <td>@Model.DayNames[hour.DayOfWeek]</td>
+                                <td>@hour.Hour.ToString("00"):00</td>
+                                <td class="packs-num">@hour.AverageCalls.ToString("0.##")</td>
+                                <td class="packs-num">@hour.PeakCalls</td>
+                                <td class="packs-num">@hour.CommittedUnitHours.ToString("0.##")</td>
+                                <td class="packs-num">@(hour.PlannedUnits?.ToString() ?? "-")</td>
+                                <td class="packs-num">
+                                    @if (hour.Uhu.HasValue)
+                                    {
+                                        <span class="@(hour.OverHighWater ? "packs-short" : null)">@hour.Uhu.Value.ToString("P1")</span>
+                                    }
+                                    else
+                                    {
+                                        <span>-</span>
+                                    }
+                                </td>
+                                <td class="packs-num">@(hour.SuggestedUnits?.ToString() ?? "-")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <p class="text-muted"><small>@text["Ems.Method"]</small></p>
+        </div>
+    </div>
+</div>
+
+<script id="ems-chart-data" type="application/json">@Html.ScriptJson(chart)</script>
+
+@section Scripts {
+    <script type="text/javascript">
+        (function () {
+            var node = document.getElementById('ems-chart-data');
+            if (!node || typeof Chart === 'undefined') { return; }
+            var data = JSON.parse(node.textContent || '{}');
+            Chart.defaults.animation = false;
+            var curve = document.getElementById('ems-curve');
+            if (curve) {
+                var sets = [
+                    { type: 'bar', label: data.text.calls, data: data.calls, backgroundColor: 'rgba(26,179,148,0.55)', yAxisID: 'y' },
+                    { type: 'line', label: data.text.committed, data: data.committed, borderColor: '#1c84c6', backgroundColor: '#1c84c6', pointRadius: 0, borderWidth: 2, yAxisID: 'y' }
+                ];
+                if (data.planned) {
+                    sets.push({ type: 'line', label: data.text.planned, data: data.planned, borderColor: '#f8ac59', backgroundColor: '#f8ac59', pointRadius: 0, borderWidth: 2, stepped: true, yAxisID: 'y' });
+                }
+                new Chart(curve, {
+                    data: { labels: data.labels, datasets: sets },
+                    options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, scales: { x: { ticks: { autoSkip: true, maxTicksLimit: 28 } }, y: { beginAtZero: true } } }
+                });
+            }
+            var uhu = document.getElementById('ems-uhu');
+            if (uhu && data.uhu) {
+                new Chart(uhu, {
+                    type: 'line',
+                    data: {
+                        labels: data.labels,
+                        datasets: [
+                            { label: data.text.uhu, data: data.uhu, borderColor: '#ed5565', backgroundColor: '#ed5565', pointRadius: 0, borderWidth: 2, spanGaps: false },
+                            { label: data.text.highWater, data: data.labels.map(function () { return data.highWater; }), borderColor: '#999', borderDash: [6, 4], pointRadius: 0, borderWidth: 1 }
+                        ]
+                    },
+                    options: { maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, scales: { x: { ticks: { autoSkip: true, maxTicksLimit: 28 } }, y: { beginAtZero: true } } }
+                });
+            }
+        })();
+    </script>
+}

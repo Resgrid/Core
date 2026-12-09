@@ -1,9 +1,11 @@
 ﻿@using Resgrid.Web.Areas.User.Models.ShiftCallbacks
 @model VacancyDetailView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftCallbacks.ShiftCallbacks> text
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.CallbackLists.CallbackLists> hiring
 @*
     One vacancy (SM5): what it is, the actions on it (start or stop a callback, fill by hand, cancel), its callbacks, every offer and the
     read-only offer log with the chain status. Rows whose own hash no longer matches their content are marked; the CSV carries the hashes.
+    Workforce Pro SM6: a ranked or posting callback, forced hire from the mandatory list, and the replay of the list snapshots it used.
 *@
 @{
     ViewBag.Title = "Resgrid | " + text["DetailsTitle"];
@@ -22,6 +24,18 @@
                 @if (Model.CanStart)
                 {
                     <a class="btn btn-primary btn-xs" asp-controller="ShiftCallbacks" asp-action="Start" asp-route-area="User" asp-route-id="@Model.Id" id="callbacks-start"><i class="fa fa-bullhorn" aria-hidden="true"></i> @text["StartCampaign"]</a>
+                    @if (Model.CanStartRanked)
+                    {
+                        <a class="btn btn-primary btn-xs" asp-controller="ShiftCallbacks" asp-action="Start" asp-route-area="User" asp-route-id="@Model.Id" asp-route-mode="@((int)Resgrid.Model.VacancyCampaignModes.Ranked)" id="callbacks-start-ranked"><i class="fa fa-list-ol" aria-hidden="true"></i> @hiring["StartRankedCampaign"]</a>
+                    }
+                }
+                @if (Model.CanForceHire)
+                {
+                    <a class="btn btn-danger btn-xs" asp-controller="ShiftCallbacks" asp-action="ForceHire" asp-route-area="User" asp-route-id="@Model.Id" id="callbacks-force-hire"><i class="fa fa-gavel" aria-hidden="true"></i> @hiring["ForceHire"]</a>
+                }
+                @if (Model.HasSnapshots)
+                {
+                    <a class="btn btn-default btn-xs" asp-controller="CallbackLists" asp-action="Replay" asp-route-area="User" asp-route-vacancyId="@Model.Id" id="callbacks-replay"><i class="fa fa-history" aria-hidden="true"></i> @hiring["ReplayLink"]</a>
                 }
                 @if (Model.CanStop)
                 {
@@ -70,6 +84,8 @@
         </div>
     </div>
 
+    @await Component.InvokeAsync("ScheduleAssistantPanel", new { kind = "callback", id = Model.Id, ready = Model.CanStart })
+
     <div class="ibox" id="callbacks-campaigns">
         <div class="ibox-title"><h5>@text["CampaignsHeader"]</h5></div>
         <div class="ibox-content">
@@ -84,6 +100,7 @@
                         <thead>
                             <tr>
                                 <th>@text["Col.Status"]</th>
+                                <th>@hiring["Col.Mode"]</th>
                                 <th>@text["Col.Channels"]</th>
                                 <th>@text["Col.Waves"]</th>
                                 <th>@text["Col.Started"]</th>
@@ -99,6 +116,21 @@
                             {
                                 <tr>
                                     <td><span class="label @c.StatusClass">@c.StatusName</span></td>
+                                    <td>
+                                        @c.ModeName
+                                        @if (c.IsRanked && !string.IsNullOrEmpty(c.ListName))
+                                        {
+                                            <div class="rgw-sub">@(c.ListName + (string.IsNullOrEmpty(c.FillKindName) ? "" : " · " + c.FillKindName))</div>
+                                        }
+                                        @if (!string.IsNullOrEmpty(c.PostingCloses))
+                                        {
+                                            <div class="rgw-sub">@hiring["PostingClosesAt", c.PostingCloses]</div>
+                                        }
+                                        @if (c.IsBatch)
+                                        {
+                                            <span class="label label-info callback-badge">@hiring["BatchBadge"]</span>
+                                        }
+                                    </td>
                                     <td>@c.Channels</td>
                                     <td>
                                         @c.Waves
@@ -150,7 +182,7 @@
                             {
                                 <tr>
                                     <td class="callback-num">@o.ListPosition<div class="rgw-sub">@text["WaveNumber", o.Wave]</div></td>
-                                    <td>@o.Member</td>
+                                    <td>@o.Member @if (!string.IsNullOrEmpty(o.ListRank)) {<div class="rgw-sub">@o.ListRank</div>}</td>
                                     <td><span class="label @o.StatusClass">@o.StatusName</span>@if (!string.IsNullOrEmpty(o.SkipReason)) {<div class="rgw-sub">@o.SkipReason</div>}</td>
                                     <td>@o.Channels</td>
                                     <td>@o.Sent</td>

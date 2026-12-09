@@ -794,4 +794,12 @@
     <value>Це не юридична консультація.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Pack.CA-ON-ESA.Name" xml:space="preserve">
+    <value>Закон Онтаріо про стандарти зайнятості</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.CA-ON-ESA.Description" xml:space="preserve">
+    <value>Закон Онтаріо про стандарти зайнятості 2000 р.: 11 годин відпочинку щодня, 24 вільні години щотижня та не більше 48 годин роботи на тиждень, якщо учасник не погодився письмово (попередження), з примітками після 8-годинного дня та коли після 5 годин належить 30-хвилинна перерва на їжу. Пожежники за Fire Protection and Prevention Act звільнені від цих правил; уточніть, які з них стосуються ваших учасників.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

@@ -31,6 +31,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 		private readonly IRecallService _recallService;
 		private readonly IVacancyService _vacancyService;
 		private readonly IRosterShareService _rosterShareService;
+		private readonly ICallbackListService _callbackListService;
 
 		/// <summary>
 		/// Operations to perform against the security sub-system
@@ -39,7 +40,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 			IPermissionsService permissionsService, IPersonnelRolesService personnelRolesService, IUserProfileService userProfileService,
 			INovuProvider novuProvider, IDepartmentTasksService departmentTasksService, ITimeOffService timeOffService,
 			IShiftTradeLedgerService shiftTradeLedgerService, IRecallService recallService, IVacancyService vacancyService,
-			IRosterShareService rosterShareService = null)
+			IRosterShareService rosterShareService = null, ICallbackListService callbackListService = null)
 		{
 			_departmentsService = departmentsService;
 			_departmentGroupsService = departmentGroupsService;
@@ -53,6 +54,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 			_recallService = recallService;
 			_vacancyService = vacancyService;
 			_rosterShareService = rosterShareService;
+			_callbackListService = callbackListService;
 		}
 		#endregion Members and Constructors
 
@@ -145,6 +147,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 			await SetRecallRightsAsync(result.Data);
 			await SetVacancyRightsAsync(result.Data);
 			await SetShiftSharingRightsAsync(result.Data);
+			await SetHiringAssistantRightsAsync(result.Data);
 
 			result.PageSize = 1;
 			result.Status = ResponseHelper.Success;
@@ -263,6 +266,32 @@ namespace Resgrid.Web.Services.Controllers.v4
 			{
 				Resgrid.Framework.Logging.LogException(ex, "Security/GetCurrentUsersRights: the roster sharing right could not be read; failing closed.");
 				data.CanShareShiftRosters = false;
+			}
+		}
+
+		/// <summary>
+		/// Workforce Pro SM6 Hiring Assistant rights: whether it is offered (Workforce.Pro and Workforce.HiringAssistant on) and licensed (the
+		/// add-on in force), whether the user may read the ranking lists (Manage Callback Lists 156 or a department admin; read-only after a
+		/// lapse) and manage them (also licensed and seated; forced hire needs this plus Manage Vacancies on the vacancy). Every member sees
+		/// their own list place without them. Fails closed and never fails the rights call.
+		/// </summary>
+		private async Task SetHiringAssistantRightsAsync(DepartmentRightsResultData data)
+		{
+			try
+			{
+				var access = _callbackListService == null ? null : await _callbackListService.GetAccessAsync(DepartmentId, UserId);
+				data.HiringAssistantOffered = access?.Offered == true;
+				data.HiringAssistantLicensed = data.HiringAssistantOffered && access.Licensed;
+				data.CanViewCallbackLists = data.HiringAssistantOffered && access.CanView;
+				data.CanManageCallbackLists = data.HiringAssistantOffered && access.CanManage;
+			}
+			catch (System.Exception ex)
+			{
+				Resgrid.Framework.Logging.LogException(ex, "Security/GetCurrentUsersRights: the Hiring Assistant rights could not be read; failing closed.");
+				data.HiringAssistantOffered = false;
+				data.HiringAssistantLicensed = false;
+				data.CanViewCallbackLists = false;
+				data.CanManageCallbackLists = false;
 			}
 		}
 	}

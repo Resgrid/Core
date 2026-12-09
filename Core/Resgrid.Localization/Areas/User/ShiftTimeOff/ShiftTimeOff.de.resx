@@ -1529,4 +1529,13 @@
     <value>An diesen Tagen kann keine Abwesenheit beantragt werden: {0} (Sperrtage).</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Outcome.GrantedByBid" xml:space="preserve">
+    <value>Durch eine Bieterrunde gewährt</value>
+  </data>
+  <data name="BidBadge" xml:space="preserve">
+    <value>Bieterwahl</value>
+  </data>
+  <data name="BidHelp" xml:space="preserve">
+    <value>Eine Urlaubswahl in einer Bieterrunde hat diese Tage gewährt. Nur die Runde kann sie ändern: Eine Führungskraft storniert die Wahl unter Schichten &gt; Bieterrunden.</value>
+  </data>
 </root>

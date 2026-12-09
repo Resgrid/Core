@@ -1,0 +1,172 @@
+@model Resgrid.Model.ShiftBids.SeniorityListView
+@using Resgrid.Model.ShiftBids
+@using Resgrid.Web.Areas.User.Models.ShiftBids
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftBids.ShiftBids> L
+@*
+    The seniority list (Workforce Pro SM8, D11): members most senior first, with their rank, seniority date (entered, or the default from
+    Business Ops employment start or the Workforce Pro service start), list number and where the date came from; the ranks and their order
+    (1 is the highest); and the tie-breaks. Every change is audited. The order shown is the one a round would use with rank order first.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + L["Bids"];
+    var culture = System.Globalization.CultureInfo.CurrentCulture;
+    var can = Model.Access?.CanRunRounds == true;
+    string D(DateTime? d) => d?.ToString("d", culture) ?? "";
+    string Input(DateTime? d) => d?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture) ?? "";
+    var allBreaks = Enum.GetValues(typeof(SeniorityTieBreaks)).Cast<SeniorityTieBreaks>().ToList();
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="ibox">
+                <div class="ibox-title"><h5>@L["SeniorityList"]</h5></div>
+                <div class="ibox-content" id="shift-bids-seniority">
+                    <p class="text-muted small">@L["SeniorityListHelp"]</p>
+                    @if (Model.Members.Count == 0)
+                    {
+                        <p class="text-muted">@L["NoMembers"]</p>
+                    }
+                    else
+                    {
+                        <table class="table table-striped table-condensed">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>@L["Member"]</th>
+                                    <th>@L["Rank"]</th>
+                                    <th>@L["SeniorityDate"]</th>
+                                    <th>@L["ListNumber"]</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var m in Model.Members)
+                                {
+                                    var s = m.Standing;
+                                    <tr>
+                                        <td>@s.Position</td>
+                                        <td>@m.Name</td>
+                                        @if (can)
+                                        {
+                                            <td colspan="4">
+                                                <form asp-action="SaveSeniority" method="post" class="form-inline">
+                                                    <input type="hidden" name="userId" value="@s.UserId" />
+                                                    <select name="rankId" class="form-control input-sm" aria-label="@L["Rank"]">
+                                                        <option value="">@L["NoRank"]</option>
+                                                        @foreach (var r in Model.Ranks)
+                                                        {
+                                                            <option value="@r.RankId" selected="@(s.RankId == r.RankId ? "selected" : null)">@r.Name</option>
+                                                        }
+                                                    </select>
+                                                    <input type="date" name="seniorityDate" value="@Input(m.EnteredDate)" class="form-control input-sm" aria-label="@L["SeniorityDate"]" />
+                                                    <input type="number" name="listNumber" value="@s.ListNumber" min="1" class="form-control input-sm" style="width: 90px;" aria-label="@L["ListNumber"]" />
+                                                    <button type="submit" class="btn btn-xs btn-primary">@L["Save"]</button>
+                                                    @if (!m.EnteredDate.HasValue && s.SeniorityDate.HasValue)
+                                                    {
+                                                        <small class="text-muted">@string.Format(culture, L["DefaultDate"].Value, D(s.SeniorityDate), L["Source" + s.DateSource].Value)</small>
+                                                    }
+                                                </form>
+                                            </td>
+                                        }
+                                        else
+                                        {
+                                            <td>@s.RankName</td>
+                                            <td>@D(s.SeniorityDate) @if (s.DateSource != SeniorityDateSources.None && s.DateSource != SeniorityDateSources.Manual) { <small class="text-muted">(@L["Source" + s.DateSource])</small> }</td>
+                                            <td>@s.ListNumber</td>
+                                            <td></td>
+                                        }
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="ibox">
+                <div class="ibox-title"><h5>@L["SeniorityRules"]</h5></div>
+                <div class="ibox-content" id="shift-bids-seniority-policy">
+                    <form asp-action="SavePolicy" method="post">
+                        <div class="checkbox">
+                            <label>
+                                <input type="checkbox" name="defaultFromEmployment" value="true" @(Model.DefaultFromEmployment ? "checked" : "") @(can ? "" : "disabled") />
+                                @L["DefaultFromEmployment"]
+                            </label>
+                            <input type="hidden" name="defaultFromEmployment" value="false" />
+                            <span class="help-block">@(Model.BusinessOpsEmployment ? L["DefaultFromEmploymentHelpBo"] : L["DefaultFromEmploymentHelp"])</span>
+                        </div>
+                        <label>@L["TieBreaks"]</label>
+                        <p class="text-muted small">@L["TieBreaksHelp"]</p>
+                        @for (var i = 0; i < allBreaks.Count; i++)
+                        {
+                            var current = i < Model.TieBreaks.Count ? (SeniorityTieBreaks?)Model.TieBreaks[i] : null;
+                            <select name="tieBreaks" class="form-control input-sm m-b-xs" aria-label="@string.Format(culture, L["TieBreakN"].Value, i + 1)" @(can ? "" : "disabled")>
+                                <option value="">@L["None"]</option>
+                                @foreach (var t in allBreaks)
+                                {
+                                    <option value="@t" selected="@(current == t ? "selected" : null)">@L["TieBreak" + t]</option>
+                                }
+                            </select>
+                        }
+                        @if (can)
+                        {
+                            <button type="submit" class="btn btn-primary btn-sm m-t-xs">@L["Save"]</button>
+                        }
+                    </form>
+                </div>
+            </div>
+            <div class="ibox">
+                <div class="ibox-title"><h5>@L["Ranks"]</h5></div>
+                <div class="ibox-content" id="shift-bids-ranks">
+                    <p class="text-muted small">@L["RanksHelp"]</p>
+                    <table class="table table-condensed">
+                        <thead><tr><th>@L["RankOrder"]</th><th>@L["Name"]</th><th>@L["Code"]</th><th>@L["Members"]</th><th></th></tr></thead>
+                        <tbody>
+                            @foreach (var r in Model.Ranks.OrderBy(r => r.SortOrder).ThenBy(r => r.Name, StringComparer.CurrentCultureIgnoreCase))
+                            {
+                                <tr>
+                                    @if (can)
+                                    {
+                                        <td colspan="4">
+                                            <form asp-action="SaveRank" method="post" class="form-inline">
+                                                <input type="hidden" name="rankId" value="@r.RankId" />
+                                                <input type="number" name="sortOrder" value="@r.SortOrder" min="0" class="form-control input-sm" style="width: 70px;" aria-label="@L["RankOrder"]" />
+                                                <input type="text" name="name" value="@r.Name" maxlength="50" required class="form-control input-sm" style="width: 120px;" aria-label="@L["Name"]" />
+                                                <input type="text" name="code" value="@r.Code" maxlength="10" class="form-control input-sm" style="width: 60px;" aria-label="@L["Code"]" />
+                                                <small class="text-muted">@r.Members</small>
+                                                <button type="submit" class="btn btn-xs btn-primary">@L["Save"]</button>
+                                            </form>
+                                        </td>
+                                        <td>
+                                            <form asp-action="DeleteRank" method="post" onsubmit="return confirm(this.dataset.confirm);" data-confirm="@L["DeleteRankConfirm"]">
+                                                <input type="hidden" name="rankId" value="@r.RankId" />
+                                                <button type="submit" class="btn btn-xs btn-danger" aria-label="@L["Delete"]"><i class="fa fa-trash" aria-hidden="true"></i></button>
+                                            </form>
+                                        </td>
+                                    }
+                                    else
+                                    {
+                                        <td>@r.SortOrder</td><td>@r.Name</td><td>@r.Code</td><td>@r.Members</td><td></td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                    @if (can)
+                    {
+                        <form asp-action="SaveRank" method="post" class="form-inline" id="shift-bids-new-rank">
+                            <input type="number" name="sortOrder" value="@(Model.Ranks.Count == 0 ? 1 : Model.Ranks.Max(r => r.SortOrder) + 1)" min="0" class="form-control input-sm" style="width: 70px;" aria-label="@L["RankOrder"]" />
+                            <input type="text" name="name" maxlength="50" required class="form-control input-sm" style="width: 120px;" placeholder="@L["NewRank"]" aria-label="@L["Name"]" />
+                            <input type="text" name="code" maxlength="10" class="form-control input-sm" style="width: 60px;" placeholder="@L["Code"]" aria-label="@L["Code"]" />
+                            <button type="submit" class="btn btn-xs btn-default">@L["AddRank"]</button>
+                        </form>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

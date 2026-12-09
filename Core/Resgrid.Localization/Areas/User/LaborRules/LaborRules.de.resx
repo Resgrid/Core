@@ -794,4 +794,12 @@
     <value>Keine Rechtsberatung.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Pack.CA-ON-ESA.Name" xml:space="preserve">
+    <value>Ontario Employment Standards Act (Beschäftigungsstandards)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.CA-ON-ESA.Description" xml:space="preserve">
+    <value>Ontario Employment Standards Act, 2000: 11 Stunden Ruhezeit pro Tag, 24 Stunden frei pro Woche und höchstens 48 Arbeitsstunden pro Woche, sofern das Mitglied nicht schriftlich zugestimmt hat (Warnungen), mit Hinweisen nach einem 8-Stunden-Tag und wenn nach 5 Stunden eine 30-minütige Essenspause fällig ist. Feuerwehrleute nach dem Fire Protection and Prevention Act sind von diesen Regeln ausgenommen; prüfen Sie, welche für Ihre Mitglieder gelten.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

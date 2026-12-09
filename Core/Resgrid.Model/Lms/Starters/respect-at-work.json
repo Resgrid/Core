@@ -1,0 +1,13 @@
+{
+  "key": "respect-at-work",
+  "revision": 1,
+  "kind": "scorm",
+  "title": "Respect at work and harassment prevention",
+  "code": "RG-RESPECT",
+  "summary": "Recognize harassment, intervene safely, use reporting channels and prevent retaliation.",
+  "tags": "harassment prevention, workplace conduct, retaliation",
+  "hours": 0.42,
+  "license": "resgrid-starter",
+  "overview": "<p>Recognize harassment, intervene safely, use reporting channels and prevent retaliation.</p><p>Use with the department's reporting channels and the applicable jurisdiction's timing, role and interactive training requirements.</p>",
+  "category": "WC-CONDUCT"
+}

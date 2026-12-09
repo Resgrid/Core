@@ -1,0 +1,813 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>Aktivitetspoäng</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PacksBreadcrumb" xml:space="preserve">
+    <value>Paket</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.Report" xml:space="preserve">
+    <value>Rapport om tjänstetid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.Credits" xml:space="preserve">
+    <value>Krediteringar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.Corrections" xml:space="preserve">
+    <value>Rättelser</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.Mine" xml:space="preserve">
+    <value>Mina poäng</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.Setup" xml:space="preserve">
+    <value>Program</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegalNoticeTitle" xml:space="preserve">
+    <value>Inte juridisk rådgivning.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegalNotice" xml:space="preserve">
+    <value>Dessa poäng, tak och tröskelvärden är er organisations egna inställningar. De är inte juridisk rådgivning och inget uttalande om vad någon lag, plan eller huvudman kräver. Kontrollera varje värde mot gällande lag och ert plandokument.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PresetSourceFormat" xml:space="preserve">
+    <value>Källa för förinställningen: {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.losap-style.Source" xml:space="preserve">
+    <value>Utformad efter poängtabellen i New York General Municipal Law §217(c) (belöningsprogram för tjänstgöring, revision 2023-01-20); kontrollera mot gällande lag och ert plandokument</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.losap-style.Title" xml:space="preserve">
+    <value>Poängsystem i LOSAP-stil</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.custom.Title" xml:space="preserve">
+    <value>Anpassat (börja enkelt)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.DefaultName" xml:space="preserve">
+    <value>Poäng för tjänstetid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.losap-style.training" xml:space="preserve">
+    <value>Utbildningar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.losap-style.drills" xml:space="preserve">
+    <value>Övningar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.losap-style.standby" xml:space="preserve">
+    <value>Jour eller beredskap</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.losap-style.office" xml:space="preserve">
+    <value>Vald eller utsedd befattning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.losap-style.meetings" xml:space="preserve">
+    <value>Möten</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.losap-style.calls" xml:space="preserve">
+    <value>Organisationens utryckningar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.losap-style.misc" xml:space="preserve">
+    <value>Övriga aktiviteter</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.losap-style.fire-prevention" xml:space="preserve">
+    <value>Brandförebyggande lektioner</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.losap-style.disability" xml:space="preserve">
+    <value>Arbetsoförmåga i tjänsten (månader)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.custom.calls" xml:space="preserve">
+    <value>Svar på larm</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NothingForMember" xml:space="preserve">
+    <value>Inget att visa ännu: er organisation har inget poängprogram, eller så visas poängen inte för medlemmarna.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.CallResponse" xml:space="preserve">
+    <value>Svar på larm</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.OnScene" xml:space="preserve">
+    <value>På plats vid larm</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Training" xml:space="preserve">
+    <value>Utbildning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Drill" xml:space="preserve">
+    <value>Övningar (kalender)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.DutyShift" xml:space="preserve">
+    <value>Tjänstepass</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Standby" xml:space="preserve">
+    <value>Beredskap (kalender)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Meeting" xml:space="preserve">
+    <value>Möten (kalender)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Office" xml:space="preserve">
+    <value>Innehavd befattning (manuellt)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Event" xml:space="preserve">
+    <value>Evenemang (kalender)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Other" xml:space="preserve">
+    <value>Övrigt (manuellt)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Unit.Occurrence" xml:space="preserve">
+    <value>Per tillfälle</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Unit.Hour" xml:space="preserve">
+    <value>Per timme</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Unit.Flat" xml:space="preserve">
+    <value>Fast (en gång per år)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.Manual" xml:space="preserve">
+    <value>Manuell</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.Call" xml:space="preserve">
+    <value>Larm</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.Training" xml:space="preserve">
+    <value>Utbildning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.Calendar" xml:space="preserve">
+    <value>Kalender</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.ShiftDay" xml:space="preserve">
+    <value>Passdag</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.Correction" xml:space="preserve">
+    <value>Rättelse</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Pending" xml:space="preserve">
+    <value>Väntar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Approved" xml:space="preserve">
+    <value>Godkänd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Denied" xml:space="preserve">
+    <value>Avslagen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Withdrawn" xml:space="preserve">
+    <value>Återkallad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Mode.PerUnit" xml:space="preserve">
+    <value>Per enhet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Mode.PercentOfCalls" xml:space="preserve">
+    <value>Andel av larmen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportIntro" xml:space="preserve">
+    <value>Varje medlems poäng för programåret, efter varje kategoris årstak, jämfört med årets tröskelvärde.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProgramYear" xml:space="preserve">
+    <value>Programår</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Show" xml:space="preserve">
+    <value>Visa</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DownloadCsv" xml:space="preserve">
+    <value>Ladda ned CSV</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SyncNow" xml:space="preserve">
+    <value>Synkronisera krediteringar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SyncHelp" xml:space="preserve">
+    <value>Uppdatera de krediteringar Resgrid härleder (larm, utbildning, kalenderincheckningar, passdagar) för det här året.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportTitle" xml:space="preserve">
+    <value>Årlig rapport om tjänstetid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportSummaryFormat" xml:space="preserve">
+    <value>Programår {0} till {1}: {2} av {3} medlemmar nådde {4} poäng.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DepartmentCallsFormat" xml:space="preserve">
+    <value>Organisationen har hittills haft {0} larm under programåret.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="YearInProgress" xml:space="preserve">
+    <value>Programåret pågår fortfarande: poängen kommer att ändras.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SyncDoneFormat" xml:space="preserve">
+    <value>{0} nya krediteringar synkroniserades.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SyncLimitReached" xml:space="preserve">
+    <value>Körningens gräns nåddes; synkronisera igen för att fortsätta.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SyncSourcesNotRead" xml:space="preserve">
+    <value>Vissa källor kunde inte läsas; deras krediteringar läggs till vid en senare synkronisering.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SyncIncomplete" xml:space="preserve">
+    <value>Alla krediteringar kunde inte uppdateras: vissa källor kunde inte läsas eller körningens gräns nåddes.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LedgerTruncated" xml:space="preserve">
+    <value>Registret är större än en rapport läser; summorna kan vara ofullständiga.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoMembers" xml:space="preserve">
+    <value>Inga medlemmar att rapportera.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Member" xml:space="preserve">
+    <value>Medlem</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category" xml:space="preserve">
+    <value>Kategori</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Quantity" xml:space="preserve">
+    <value>Antal</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PercentOfCalls" xml:space="preserve">
+    <value>Andel av larmen</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RawPoints" xml:space="preserve">
+    <value>Poäng före tak</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Points" xml:space="preserve">
+    <value>Poäng</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Capped" xml:space="preserve">
+    <value>Takbegränsad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TotalPoints" xml:space="preserve">
+    <value>Totalt antal poäng</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Threshold" xml:space="preserve">
+    <value>Tröskelvärde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Met" xml:space="preserve">
+    <value>Uppnått</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointsShort" xml:space="preserve">
+    <value>Poäng som saknas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>Ja</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>Nej</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CappedNote" xml:space="preserve">
+    <value>* Kategorins årstak nåddes.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryCellTitleFormat" xml:space="preserve">
+    <value>Antal {0}, poäng före tak {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CalculatesConfirms" xml:space="preserve">
+    <value>Resgrid räknar; er organisation bekräftar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScheduleName" xml:space="preserve">
+    <value>Årlig tjänstetid (aktivitetspoäng)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScheduleUnavailable" xml:space="preserve">
+    <value>Den årliga rapporten om tjänstetid kan inte schemaläggas: aktivitetspoäng är avstängt eller så får du inte hantera aktivitetspoäng. Välj en annan rapport, eller gå tillbaka och inaktivera schemat.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetupIntro" xml:space="preserve">
+    <value>Poängprogrammet: kategorier, poäng, tak och årets tröskelvärde. Börja från en förinställning och ändra valfritt värde.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PresetLabel" xml:space="preserve">
+    <value>Förinställning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LoadPreset" xml:space="preserve">
+    <value>Läs in förinställning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LoadPresetHelp" xml:space="preserve">
+    <value>En förinställning fyller i formuläret nedan; inget sparas förrän du sparar programmet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PresetLoaded" xml:space="preserve">
+    <value>Förinställningen är inläst nedan. Granska varje värde och spara sedan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProgramName" xml:space="preserve">
+    <value>Programnamn</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="YearStartMonth" xml:space="preserve">
+    <value>Programåret börjar i</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AnnualThreshold" xml:space="preserve">
+    <value>Poäng för ett års tjänstetid</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MembersSeeOwnPoints" xml:space="preserve">
+    <value>Medlemmar ser sina egna poäng och kan begära rättelser</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Categories" xml:space="preserve">
+    <value>Kategorier</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoriesHelp" xml:space="preserve">
+    <value>Nycklar är korta och stabila (bokstäver, siffror, bindestreck): krediteringar hänvisar till dem. Lämna en tom rad tom för att hoppa över den.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryKey" xml:space="preserve">
+    <value>Nyckel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryName" xml:space="preserve">
+    <value>Namn</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryKind" xml:space="preserve">
+    <value>Aktivitet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryUnit" xml:space="preserve">
+    <value>Enhet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointsPerUnit" xml:space="preserve">
+    <value>Poäng</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AnnualCap" xml:space="preserve">
+    <value>Årstak</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryMode" xml:space="preserve">
+    <value>Poäng efter</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PercentTiers" xml:space="preserve">
+    <value>Nivåer för andel av larm</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TiersPlaceholder" xml:space="preserve">
+    <value>larm från; procent; poäng</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CalendarTypes" xml:space="preserve">
+    <value>Kalendertyper</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Enabled" xml:space="preserve">
+    <value>Aktiverad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Ta bort</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpSyncedKinds" xml:space="preserve">
+    <value>Svar på larm, på plats, utbildning, tjänstepass samt övningar, beredskap, möten och evenemang med kalendertyper krediteras av synkroniseringen. Timmar kommer från utbildningstimmar, kalenderincheckning till utcheckning och passtimmar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpManualKinds" xml:space="preserve">
+    <value>Innehavd befattning, Övrigt, fasta kategorier och kalenderkategorier utan typer tar bara manuella krediteringar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpTiers" xml:space="preserve">
+    <value>Nivåer för andel av larm, en per rad: organisationens larm från; procent av larmen; poäng (till exempel 500; 7.5; 25). Endast nivåerna i det intervall som årets antal larm hamnar i gäller.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpRemove" xml:space="preserve">
+    <value>Om en kategori tas bort finns dess krediteringar kvar i registret; de räknas inte förrän en kategori med samma nyckel finns igen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveProgram" xml:space="preserve">
+    <value>Spara program</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProgramSaved" xml:space="preserve">
+    <value>Programmet sparades.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreditsIntro" xml:space="preserve">
+    <value>Alla krediteringar för programåret. Krediteringar redigeras aldrig: återför en för att ta tillbaka den.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllMembers" xml:space="preserve">
+    <value>Alla medlemmar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllCategories" xml:space="preserve">
+    <value>Alla kategorier</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreditsCountFormat" xml:space="preserve">
+    <value>{0} krediteringar från {1} till {2}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoCredits" xml:space="preserve">
+    <value>Inga krediteringar.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Date" xml:space="preserve">
+    <value>Datum</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source" xml:space="preserve">
+    <value>Källa</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Label" xml:space="preserve">
+    <value>Etikett</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReversalBadge" xml:space="preserve">
+    <value>Återföring</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReversedBadge" xml:space="preserve">
+    <value>Återförd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CorrectionPendingBadge" xml:space="preserve">
+    <value>Rättelse begärd</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reverse" xml:space="preserve">
+    <value>Återför</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ManualCredit" xml:space="preserve">
+    <value>Lägg till en kreditering</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ManualCreditHelp" xml:space="preserve">
+    <value>För aktiviteter som Resgrid inte registrerar (en befattning, en lektion någon annanstans). Etiketten är en kort operativ notering, aldrig en notering om personen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LabelPlaceholder" xml:space="preserve">
+    <value>t.ex. Sekreterare</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddCredit" xml:space="preserve">
+    <value>Lägg till kreditering</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreditAdded" xml:space="preserve">
+    <value>Krediteringen lades till.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EntryReversed" xml:space="preserve">
+    <value>Krediteringen återfördes.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CorrectionsIntro" xml:space="preserve">
+    <value>Medlemmarnas begäran om att rätta sina krediteringar. Ett godkännande skriver återföringen och den rättade krediteringen; inget redigeras.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShowAllCorrections" xml:space="preserve">
+    <value>Visa alla begäranden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShowPendingCorrections" xml:space="preserve">
+    <value>Visa väntande begäranden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoCorrections" xml:space="preserve">
+    <value>Inga begäranden om rättelse.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Requested" xml:space="preserve">
+    <value>Begärt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DisputedCredit" xml:space="preserve">
+    <value>Ifrågasatt kreditering</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MissingCredit" xml:space="preserve">
+    <value>Saknad kreditering</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reason" xml:space="preserve">
+    <value>Anledning</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State" xml:space="preserve">
+    <value>Status</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approve" xml:space="preserve">
+    <value>Godkänn</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deny" xml:space="preserve">
+    <value>Avslå</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CorrectionApproved" xml:space="preserve">
+    <value>Rättelsen godkändes.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CorrectionDenied" xml:space="preserve">
+    <value>Rättelsen avslogs.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MineIntro" xml:space="preserve">
+    <value>Dina poäng för programåret och krediteringarna bakom dem.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyTotalFormat" xml:space="preserve">
+    <value>{0} av {1} poäng</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ThresholdMet" xml:space="preserve">
+    <value>Ett års tjänstetid uppnått</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointsShortFormat" xml:space="preserve">
+    <value>{0} poäng saknas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyCredits" xml:space="preserve">
+    <value>Mina krediteringar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dispute" xml:space="preserve">
+    <value>Begär rättelse</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequestMissingCredit" xml:space="preserve">
+    <value>Begär en saknad kreditering</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequestCorrection" xml:space="preserve">
+    <value>Begär rättelse</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DisputingFormat" xml:space="preserve">
+    <value>Rättelse av krediteringen {0} den {1} (antal {2}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Avbryt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequestMissingHelp" xml:space="preserve">
+    <value>Berätta för poänghanterarna vad som saknas: kategori, datum, antal och varför.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequestDisputeHelp" xml:space="preserve">
+    <value>Ange rätt antal (0 för att ta bort krediteringen) och varför.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CorrectQuantity" xml:space="preserve">
+    <value>Rätt antal</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SendRequest" xml:space="preserve">
+    <value>Skicka begäran</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyRequests" xml:space="preserve">
+    <value>Mina begäranden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Withdraw" xml:space="preserve">
+    <value>Återkalla</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CorrectionRequested" xml:space="preserve">
+    <value>Din begäran skickades.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CorrectionWithdrawn" xml:space="preserve">
+    <value>Din begäran återkallades.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.Generic" xml:space="preserve">
+    <value>Begäran kunde inte slutföras.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.PackDisabled" xml:space="preserve">
+    <value>Aktivitetspoäng är inte aktiverat för den här organisationen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.MembershipRequired" xml:space="preserve">
+    <value>Endast organisationens medlemmar kan använda aktivitetspoäng.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.PermissionRequired" xml:space="preserve">
+    <value>Du har inte behörighet att göra detta.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NoProgram" xml:space="preserve">
+    <value>Organisationen har inget poängprogram ännu.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidYear" xml:space="preserve">
+    <value>Det programåret är ogiltigt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidSettings" xml:space="preserve">
+    <value>Vissa värden är ogiltiga.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.Conflict" xml:space="preserve">
+    <value>Någon annan ändrade detta först. Läs in igen och försök på nytt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidInput" xml:space="preserve">
+    <value>Begäran är ofullständig.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.CategoryNotFound" xml:space="preserve">
+    <value>Den kategorin finns inte i programmet.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidQuantity" xml:space="preserve">
+    <value>Ange ett antal på högst 10 000 (över 0 för en ny kreditering).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidDate" xml:space="preserve">
+    <value>Ange ett giltigt datum som inte ligger i framtiden.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.MemberNotFound" xml:space="preserve">
+    <value>Den personen är inte nuvarande medlem i organisationen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.EntryNotFound" xml:space="preserve">
+    <value>Krediteringen hittades inte.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.CannotReverseReversal" xml:space="preserve">
+    <value>En återföring kan inte återföras.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.AlreadyReversed" xml:space="preserve">
+    <value>Krediteringen har redan återförts.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.ReasonRequired" xml:space="preserve">
+    <value>Ange en anledning.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.ReasonTooLong" xml:space="preserve">
+    <value>Anledningen får vara högst 500 tecken.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.TooManyPending" xml:space="preserve">
+    <value>Du har för många väntande begäranden. Vänta först på ett beslut.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.CannotCorrectReversal" xml:space="preserve">
+    <value>En återföring kan inte rättas.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.CorrectionPending" xml:space="preserve">
+    <value>En rättelse av krediteringen väntar redan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.CorrectionNotFound" xml:space="preserve">
+    <value>Begäran hittades inte.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotPending" xml:space="preserve">
+    <value>Begäran har redan avgjorts eller återkallats.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Complete" xml:space="preserve">
+    <value>Fullständig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CompletenessNote" xml:space="preserve">
+    <value>Anmärkning om fullständighet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SyncLocked" xml:space="preserve">
+    <value>Organisationen är låst för underhåll, så krediteringarna uppdaterades inte.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

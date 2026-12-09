@@ -158,6 +158,7 @@ namespace Resgrid.Repositories.DataRepository
 			builder.RegisterType<IdentityRoleRepository>().As<IIdentityRoleRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<IdentityUserRepository>().As<IIdentityUserRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<AffiliateRepository>().As<IAffiliateRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<RanksRepository>().As<IRanksRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<AuditLogsRepository>().As<IAuditLogsRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<NotesRepository>().As<INotesRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<FileRepository>().As<IFileRepository>().InstancePerLifetimeScope();
@@ -302,6 +303,13 @@ namespace Resgrid.Repositories.DataRepository
 			builder.RegisterType<VacancyCampaignsRepository>().As<IVacancyCampaignsRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<VacancyOffersRepository>().As<IVacancyOffersRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<VacancyOfferEventsRepository>().As<IVacancyOfferEventsRepository>().InstancePerLifetimeScope();
+			// Workforce Pro SM6 hiring assistant: ranking lists, members, the hash-chained charge ledger, its checkpoints, snapshots and rank weights.
+			builder.RegisterType<CallbackListsRepository>().As<ICallbackListsRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<CallbackListMembersRepository>().As<ICallbackListMembersRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<CallbackListChargesRepository>().As<ICallbackListChargesRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<CallbackChargeChainCheckpointsRepository>().As<ICallbackChargeChainCheckpointsRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<CallbackListSnapshotsRepository>().As<ICallbackListSnapshotsRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<RankWeightsRepository>().As<IRankWeightsRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<VacancyOfferChainCheckpointsRepository>().As<IVacancyOfferChainCheckpointsRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<RecallsRepository>().As<IRecallsRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<RecallResponsesRepository>().As<IRecallResponsesRepository>().InstancePerLifetimeScope();

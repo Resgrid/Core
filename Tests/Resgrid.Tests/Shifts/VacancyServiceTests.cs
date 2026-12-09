@@ -26,7 +26,7 @@ namespace Resgrid.Tests.Shifts
 	/// The repositories are in-memory fakes whose conditional writes decide under a lock as the SQL does.
 	/// </summary>
 	[TestFixture]
-	public class VacancyServiceTests
+	public partial class VacancyServiceTests
 	{
 		private const int Dept = 7;
 		private const int ShiftId = 10;
@@ -94,6 +94,9 @@ namespace Resgrid.Tests.Shifts
 			_vacancyRows = new FakeVacancies();
 			_campaignRows = new FakeCampaigns();
 			_offerRows = new FakeOffers();
+			_offerRows.Campaigns = _campaignRows;
+			_vacancyRows.Campaigns = _campaignRows;
+			_vacancyRows.Offers = _offerRows;
 			_log = new FakeOfferLog();
 			_checkpoints = new FakeCheckpoints();
 			_policy = new VacancyDeliveryPolicy { AllowSms = true, AllowVoice = true, DefaultChannels = (int)(OutreachChannels.Push | OutreachChannels.Sms) }.Normalized();
@@ -226,13 +229,14 @@ namespace Resgrid.Tests.Shifts
 
 			_communication = new Mock<ICommunicationService>();
 
+			SetUpHiring();
 			_service = new VacancyService(_vacancyRows, _campaignRows, _offerRows, _log, _checkpoints, _timeOff.Object, _alerts.Object, _departments.Object,
 				_groups.Object, _roles.Object, _permissions.Object, _flags.Object, _settings.Object, _shifts.Object, _leave.Object,
 				new Mock<IUserProfileService>().Object, _events.Object, new Lazy<IRosterService>(() => _roster.Object),
 				new Lazy<IShiftPositionsService>(() => _positions.Object), new Lazy<IMemberAvailabilityService>(() => _availability.Object),
 				new Lazy<ILaborRulesService>(() => _labor.Object), new Lazy<IShiftCoverageService>(() => _coverage.Object),
 				new Lazy<ICertificationService>(() => _certifications.Object), new Lazy<IShiftOutreachService>(() => _outreach.Object),
-				new Lazy<ICommunicationService>(() => _communication.Object));
+				new Lazy<ICommunicationService>(() => _communication.Object), new Lazy<ICallbackListService>(() => _hiring));
 		}
 
 		// ---------------------------------------------------------------- helpers

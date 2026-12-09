@@ -50,6 +50,11 @@
                                 <span class="label label-info" id="timeOffReliefBadge">@text["ReliefBadge"]</span>
                                 <div class="help-block">@text["ReliefHelp"]</div>
                             }
+                            @if (request.IsBid)
+                            {
+                                <span class="label label-info" id="timeOffBidBadge">@text["BidBadge"]</span>
+                                <div class="help-block">@text["BidHelp"]</div>
+                            }
                         </dd>
                         <dt>@text["TypeLabel"]</dt>
                         <dd>

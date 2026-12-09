@@ -474,6 +474,13 @@ Export Payroll. Allows locking a pay period's approved timecards, reopening a lo
 
 Default: No permission row: department admins only. Source: PermissionTypes.ExportPayroll.
 
+<a id="permission-manageshiftbids"></a>
+## Manage Bids and Seniority
+
+Manage Bids and Seniority. Allows running shift bid rounds: setting a round up (who bids, in what order, turn length, picks per member and what can be picked), opening, pausing, resuming, closing and cancelling it, skipping a bidder, extending a bidder's turn, voiding a pick and recording a pick on a member's behalf; and editing the seniority list (each member's seniority date, list number and rank), the department's ranks and the seniority rules (whether seniority defaults to the employment start date, and the tie-breaks). Picks are kept in an append-only ledger. Round edits, openings, closings, manager overrides and seniority changes are audited. The acting member also needs a Workforce Pro seat to make changes; a holder without a seat can only view the rounds and the seniority list. Members bid on their own turn without this permission. With no saved rule only department admins may. Part of Workforce Pro.
+
+Default: No permission row: department admins only. Source: PermissionTypes.ManageShiftBids.
+
 <a id="permission-manageshifttradeledger"></a>
 ## Manage Trade Ledger
 
@@ -522,6 +529,27 @@ Default: No permission row: department admins only. Source: PermissionTypes.Star
 Share Shift Rosters. Allows creating, replacing and revoking department calendar feeds (iCal subscriptions of the shifts, with names but never contact data), live roster links (a read-only web page of who is on, by group, shift and days ahead, with names optional and an optional station map) and station displays (a full-screen board of the current and next shift at one station). Each is reached only by an unguessable link that can be revoked and, for live links, expires (90 days unless chosen otherwise); the link is shown once and only its hash is kept. Creating, replacing and revoking are audited. With the group lock a holder shares only their own groups' rosters. A member's own calendar feed needs no permission. With no saved rule only department admins may. Part of Shifts (free).
 
 Default: No permission row: department admins only. Source: PermissionTypes.ShareShiftRosters.
+
+<a id="permission-manageactivitypoints"></a>
+## Manage Activity Points
+
+Manage Activity Points. Allows setting up the activity points program (categories, points per occurrence, hour or flat amount, category caps and the yearly qualifying threshold), syncing credits from calls, training, calendar events and shift days, posting and reversing manual credits, deciding members' correction requests, and reading everyone's points and the annual service-credit report (CSV and scheduled PDF). Members read their own points when the program allows it. Program changes, manual credits and correction decisions are audited with ids only, never a note or reason. Points rules and thresholds are the department's own; a state benefit program's numbers must be confirmed against the current law. With no saved rule only department admins may. Part of Shifts (free).
+
+Default: No permission row: department admins only. Source: PermissionTypes.ManageActivityPoints.
+
+<a id="permission-viewlaboranalytics"></a>
+## View Labor Analytics
+
+View Labor Analytics. Allows reading Workforce Pro labor analytics with estimated costs: overtime hours and estimated cost by member, rank, position, cause and station; the overtime forecast against the department's budgets; leave liability; leave and vacancy forecasts; and equalization by rank. Holders with a Workforce Pro seat also enter budgets and funding sources, tag hours to a funding source and keep shared saved reports. Every view exports as CSV; exports are audited with the view and row count, never the figures. Estimated cost is hours × (base rate × pay-code multiplier), a planning estimate: the payroll system calculates pay, taxes, deductions and benefits. Pay setup managers also see estimated costs; payroll exporters and timecard approvers read the hours views only, approvers locked to their group for that group. Budget amounts are protected data. With no saved rule only department admins may. Part of Workforce Pro.
+
+Default: No permission row: department admins only. Source: PermissionTypes.ViewLaborAnalytics.
+
+<a id="permission-managecallbacklists"></a>
+## Manage Callback Lists
+
+Manage Callback Lists. Allows creating, editing, archiving and restoring the Hiring Assistant's ranking lists (callback, overtime or hiring lists), setting tiers and exemptions, moving members on rotating and static lists, resetting a list and correcting a charge (never one of the holder's own), and reading every list's ranking and charges, replaying snapshots, verifying the ledger and reading the metrics. Every charge is written to the department's hash-chained ledger, which cannot be edited. List changes, resets and charge corrections are audited; saving a list, switching it on or off and resetting it raise the Ranking list changed and Ranking list reset workflow triggers. Forced hire from a mandatory list (preview and confirm) also needs Manage Vacancies on the vacancy; starting ranked callbacks and overtime postings needs only Manage Vacancies. Every member sees their own place, hours and charges under My lists without it. Lists are department-wide, so there is no group lock. With no saved rule only department admins may. Part of Workforce Pro: changes and forced hire also need the add-on licensed and the acting member's own Workforce Pro seat; reading needs only the permission, so lists stay readable after a lapse.
+
+Default: No permission row: department admins only. Source: PermissionTypes.ManageCallbackLists.
 
 <a id="setting-contentsetsettings"></a>
 ## Set update time
@@ -5811,4 +5839,14 @@ Switch Workforce Pro on for the members whose wellness and workplace exposure re
 <a id="workforce-time-pay"></a>
 ### Time and pay
 
-Time and pay Timecards built from the shift roster, approved time off and the time clock, calculated against your pay and compliance rules (overtime work periods, rest limits and contract or union rules), approved and locked per pay period, with leave banks, labor cost and a payroll export file your payroll provider imports. Resgrid calculates; your department confirms. Turn on Time and pay in Workforce Pro, then open Time and Pay, Setup and choose a quick start preset to create pay codes, a pay calendar and a rule set. Set each member's rule set and rate on the Members tab, build the period's timecards on the Board and add an export profile that matches your payroll provider's import layout. Approvers and pay setup managers also get a Labor reports tab: hours by member and pay period, and the average weekly working time over a reference period for EU and UK working time rules (17 weeks and 48 hours unless your rule set or the report says otherwise), with members over the limit and their opt-outs shown; both can be emailed on a schedule from your profile. Presets are suggestions, not legal advice: confirm each threshold with your jurisdiction and labor agreements before you pay from them.
+Time and pay Timecards built from the shift roster, approved time off and the time clock, calculated against your pay and compliance rules (overtime work periods, rest limits and contract or union rules), approved and locked per pay period, with leave banks, an estimated labor cost (hours × rate) and a payroll export file of hours, pay codes and rates that your payroll provider imports; your payroll system calculates pay, taxes and deductions. Resgrid calculates; your department confirms. Turn on Time and pay in Workforce Pro, then open Time and Pay, Setup and choose a quick start preset to create pay codes, a pay calendar and a rule set. Set each member's rule set and rate on the Members tab, build the period's timecards on the Board and add an export profile that matches your payroll provider's import layout. Approvers and pay setup managers also get a Labor reports tab: hours by member and pay period, and the average weekly working time over a reference period for EU and UK working time rules (17 weeks and 48 hours unless your rule set or the report says otherwise), with members over the limit and their opt-outs shown; both can be emailed on a schedule from your profile. Presets are suggestions, not legal advice: confirm each threshold with your jurisdiction and labor agreements before you pay from them.
+
+<a id="workforce-shift-bids"></a>
+### Bids and seniority
+
+Members bid in seniority order for vacation days, shift assignments, relief days or positions. Each pick applies at once, a turn that runs out passes to the next member, and every skip is recorded with its reason. Turn on Bids in Workforce Pro and fill in the seniority list and ranks. Then create a round, check its order preview and open it. Resgrid orders members from the seniority dates and ranks your department enters; it does not decide what seniority means under your contract.
+
+<a id="hiring-assistant"></a>
+### Hiring Assistant
+
+Hiring Assistant Ranking lists (callback, overtime or hiring lists) that decide who is asked first for voluntary overtime and who is ordered in or held over when nobody volunteers. A ranked callback offers a vacancy down a list one member at a time, posts it for bids or force-hires the next member of a mandatory list, and every offer, refusal and shift worked is charged on a ledger that cannot be edited and can be replayed. Resgrid ranks by your rules; your department confirms. With Workforce Pro and the Hiring Assistant on for your department, open Shifts, Callbacks, Callback lists and create a list from a preset: lowest hours, seniority rotation, holdover order, inverse seniority forced hire or overtime posting. Check who the list covers, how each answer is charged, when it resets and its fallback chain, then start a ranked callback from a vacancy. Give Manage callback lists to the roles that keep the lists; starting ranked callbacks needs Manage vacancies, and forced hire needs both. Presets are examples, not legal or contract advice: confirm with your agreement and jurisdiction.

@@ -1859,7 +1859,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="Studio.StartersTab" xml:space="preserve">
-    <value>قوالب تمهيدية</value>
+    <value>الدورات الأساسية</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Studio.DraftTab" xml:space="preserve">
@@ -1915,7 +1915,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="Studio.Outcome.NotSaved" xml:space="preserve">
-    <value>تعذر حفظ المسودة كدورة. لم يُحفظ أي شيء.</value>
+    <value>تعذّر حفظ المسودة كدورة.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Studio.Outcome.Drafted" xml:space="preserve">
@@ -2011,12 +2011,10 @@
     <comment>machine-translated</comment>
   </data>
   <data name="Studio.StartersTitle" xml:space="preserve">
-    <value>قوالب تمهيدية</value>
-    <comment>machine-translated</comment>
+    <value>دورات أساسية وقوالب</value>
   </data>
   <data name="Studio.StartersIntro" xml:space="preserve">
-    <value>قوالب قصيرة كتبتها Resgrid لتمنح دورتك الخاصة بداية سريعة: مخطط وبعض الدروس الموجزة وأسئلة تحقق. ليست دورات تدريبية مكتملة وليست مكتبة دورات. انسخ أحدها إلى إدارتك كمسودة، واملأه بإجراءاتك وموادك، ثم انشره عبر الاعتماد المعتاد.</value>
-    <comment>machine-translated</comment>
+    <value>انسخ دورة مضمّنة أو قالبًا إلى قسمك كمسودة. أضف الإجراءات المحلية قبل إرسالها للموافقة.</value>
   </data>
   <data name="Studio.AuthorNeeded" xml:space="preserve">
     <value>يتطلب نسخ قالب صلاحية إدارة الدورات وإضافة LMS نشطة.</value>
@@ -2381,5 +2379,23 @@
   <data name="AssignedNotLicensedMessage" xml:space="preserve">
     <value>{0} منهم ليس لديهم مقعد LMS ولم يتم تسجيلهم؛ فعّل وصولهم إلى نظام إدارة التعلم ثم أعد التعيين.</value>
     <comment>machine-translated</comment>
+  </data>
+  <data name="Studio.ScormStarterFacts" xml:space="preserve">
+    <value>SCORM 1.2 · الإنجليزية · المراجعة {0}</value>
+  </data>
+  <data name="Studio.StarterInstructorPlan" xml:space="preserve">
+    <value>خطة المدرب (PDF)</value>
+  </data>
+  <data name="Studio.StarterHandout" xml:space="preserve">
+    <value>نشرة المتعلم (PDF)</value>
+  </data>
+  <data name="Studio.ScormStarterAttribution" xml:space="preserve">
+    <value>دورة Resgrid «{0}» (المراجعة {1}). يجوز للأقسام استخدامها وتكييفها بموجب ترخيص Resgrid الأساسي.</value>
+  </data>
+  <data name="Studio.ScormStarterCloned" xml:space="preserve">
+    <value>نُسخت دورة SCORM كمسودة. تحقق من حالة الحزمة في قسم المعايير قبل تعيينها.</value>
+  </data>
+  <data name="Studio.Outcome.StarterPackageUnavailable" xml:space="preserve">
+    <value>تعذّر إعداد حزمة الدورة المضمّنة. تحقق من تخزين وسائط نظام إدارة التعلم في قسم المعايير ثم أعد المحاولة.</value>
   </data>
 </root>

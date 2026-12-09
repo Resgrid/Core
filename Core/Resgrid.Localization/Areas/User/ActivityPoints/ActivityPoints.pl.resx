@@ -1,0 +1,813 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>Punkty aktywności</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PacksBreadcrumb" xml:space="preserve">
+    <value>Pakiety</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.Report" xml:space="preserve">
+    <value>Raport zaliczenia służby</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.Credits" xml:space="preserve">
+    <value>Zaliczenia</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.Corrections" xml:space="preserve">
+    <value>Korekty</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.Mine" xml:space="preserve">
+    <value>Moje punkty</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.Setup" xml:space="preserve">
+    <value>Program</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegalNoticeTitle" xml:space="preserve">
+    <value>To nie jest porada prawna.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegalNotice" xml:space="preserve">
+    <value>Te punkty, limity i progi są ustawieniami Twojej jednostki. Nie są poradą prawną ani stwierdzeniem, czego wymaga jakiekolwiek prawo, plan lub sponsor. Sprawdź każdą wartość z obowiązującym prawem i dokumentem planu.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PresetSourceFormat" xml:space="preserve">
+    <value>Źródło szablonu: {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.losap-style.Source" xml:space="preserve">
+    <value>Wzorowane na tabeli punktów New York General Municipal Law §217(c) (programy nagród za służbę, wersja z 2023-01-20); sprawdź z obowiązującą ustawą i dokumentem planu</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.losap-style.Title" xml:space="preserve">
+    <value>System punktowy w stylu LOSAP</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.custom.Title" xml:space="preserve">
+    <value>Własny (prosty start)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.DefaultName" xml:space="preserve">
+    <value>Punkty zaliczenia służby</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.losap-style.training" xml:space="preserve">
+    <value>Szkolenia</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.losap-style.drills" xml:space="preserve">
+    <value>Ćwiczenia</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.losap-style.standby" xml:space="preserve">
+    <value>Dyżur lub nocleg w strażnicy</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.losap-style.office" xml:space="preserve">
+    <value>Funkcja z wyboru lub mianowania</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.losap-style.meetings" xml:space="preserve">
+    <value>Zebrania</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.losap-style.calls" xml:space="preserve">
+    <value>Wyjazdy jednostki</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.losap-style.misc" xml:space="preserve">
+    <value>Inne działania</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.losap-style.fire-prevention" xml:space="preserve">
+    <value>Zajęcia z prewencji pożarowej</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.losap-style.disability" xml:space="preserve">
+    <value>Niezdolność z powodu służby (miesiące)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.custom.calls" xml:space="preserve">
+    <value>Udział w zdarzeniach</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NothingForMember" xml:space="preserve">
+    <value>Na razie nie ma nic do pokazania: jednostka nie ma programu punktowego albo punkty nie są pokazywane członkom.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.CallResponse" xml:space="preserve">
+    <value>Udział w zdarzeniach</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.OnScene" xml:space="preserve">
+    <value>Na miejscu zdarzeń</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Training" xml:space="preserve">
+    <value>Szkolenie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Drill" xml:space="preserve">
+    <value>Ćwiczenia (kalendarz)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.DutyShift" xml:space="preserve">
+    <value>Zmiany służbowe</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Standby" xml:space="preserve">
+    <value>Dyżur (kalendarz)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Meeting" xml:space="preserve">
+    <value>Zebrania (kalendarz)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Office" xml:space="preserve">
+    <value>Pełniona funkcja (ręcznie)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Event" xml:space="preserve">
+    <value>Wydarzenia (kalendarz)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Other" xml:space="preserve">
+    <value>Inne (ręcznie)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Unit.Occurrence" xml:space="preserve">
+    <value>Za wystąpienie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Unit.Hour" xml:space="preserve">
+    <value>Za godzinę</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Unit.Flat" xml:space="preserve">
+    <value>Ryczałt (raz w roku)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.Manual" xml:space="preserve">
+    <value>Ręcznie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.Call" xml:space="preserve">
+    <value>Zdarzenie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.Training" xml:space="preserve">
+    <value>Szkolenie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.Calendar" xml:space="preserve">
+    <value>Kalendarz</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.ShiftDay" xml:space="preserve">
+    <value>Dzień zmiany</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.Correction" xml:space="preserve">
+    <value>Korekta</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Pending" xml:space="preserve">
+    <value>Oczekuje</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Approved" xml:space="preserve">
+    <value>Zatwierdzona</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Denied" xml:space="preserve">
+    <value>Odrzucona</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Withdrawn" xml:space="preserve">
+    <value>Wycofana</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Mode.PerUnit" xml:space="preserve">
+    <value>Za jednostkę</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Mode.PercentOfCalls" xml:space="preserve">
+    <value>Odsetek zdarzeń</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportIntro" xml:space="preserve">
+    <value>Punkty każdego członka w roku programu, po rocznym limicie każdej kategorii, w porównaniu z progiem roku.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProgramYear" xml:space="preserve">
+    <value>Rok programu</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Show" xml:space="preserve">
+    <value>Pokaż</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DownloadCsv" xml:space="preserve">
+    <value>Pobierz CSV</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SyncNow" xml:space="preserve">
+    <value>Synchronizuj zaliczenia</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SyncHelp" xml:space="preserve">
+    <value>Zaktualizuj na ten rok zaliczenia wyliczane przez Resgrid (zdarzenia, szkolenia, obecności w kalendarzu, dni zmian).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportTitle" xml:space="preserve">
+    <value>Roczny raport zaliczenia służby</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportSummaryFormat" xml:space="preserve">
+    <value>Rok programu od {0} do {1}: {2} z {3} członków osiągnęło {4} pkt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DepartmentCallsFormat" xml:space="preserve">
+    <value>Jednostka miała dotąd {0} zdarzeń w roku programu.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="YearInProgress" xml:space="preserve">
+    <value>Rok programu jeszcze trwa: punkty się zmienią.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SyncDoneFormat" xml:space="preserve">
+    <value>Zsynchronizowano nowe zaliczenia: {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SyncLimitReached" xml:space="preserve">
+    <value>Osiągnięto limit przebiegu; zsynchronizuj ponownie, aby kontynuować.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SyncSourcesNotRead" xml:space="preserve">
+    <value>Nie udało się odczytać niektórych źródeł; ich zaliczenia zostaną dodane przy kolejnej synchronizacji.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SyncIncomplete" xml:space="preserve">
+    <value>Nie wszystkie zaliczenia zaktualizowano: nie odczytano niektórych źródeł lub osiągnięto limit przebiegu.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LedgerTruncated" xml:space="preserve">
+    <value>Rejestr jest większy, niż odczytuje jeden raport; sumy mogą być niepełne.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoMembers" xml:space="preserve">
+    <value>Brak członków do raportu.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Member" xml:space="preserve">
+    <value>Członek</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category" xml:space="preserve">
+    <value>Kategoria</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Quantity" xml:space="preserve">
+    <value>Ilość</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PercentOfCalls" xml:space="preserve">
+    <value>Odsetek zdarzeń</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RawPoints" xml:space="preserve">
+    <value>Punkty przed limitem</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Points" xml:space="preserve">
+    <value>Punkty</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Capped" xml:space="preserve">
+    <value>Ograniczone</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TotalPoints" xml:space="preserve">
+    <value>Suma punktów</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Threshold" xml:space="preserve">
+    <value>Próg</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Met" xml:space="preserve">
+    <value>Osiągnięty</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointsShort" xml:space="preserve">
+    <value>Brakujące punkty</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>Tak</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>Nie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CappedNote" xml:space="preserve">
+    <value>* Osiągnięto roczny limit kategorii.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryCellTitleFormat" xml:space="preserve">
+    <value>Ilość {0}, punkty przed limitem {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CalculatesConfirms" xml:space="preserve">
+    <value>Resgrid oblicza; Twoja jednostka potwierdza.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScheduleName" xml:space="preserve">
+    <value>Roczne zaliczenie służby (punkty aktywności)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScheduleUnavailable" xml:space="preserve">
+    <value>Nie można zaplanować rocznego raportu zaliczenia służby: punkty aktywności są wyłączone lub nie możesz nimi zarządzać. Wybierz inny raport albo wróć i wyłącz ten harmonogram.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetupIntro" xml:space="preserve">
+    <value>Program punktowy: kategorie, punkty, limity i próg roku. Zacznij od szablonu i zmień dowolną wartość.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PresetLabel" xml:space="preserve">
+    <value>Szablon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LoadPreset" xml:space="preserve">
+    <value>Wczytaj szablon</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LoadPresetHelp" xml:space="preserve">
+    <value>Wczytanie szablonu wypełnia poniższy formularz; nic nie jest zapisywane, dopóki nie zapiszesz programu.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PresetLoaded" xml:space="preserve">
+    <value>Szablon wczytano poniżej. Sprawdź każdą wartość, a potem zapisz.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProgramName" xml:space="preserve">
+    <value>Nazwa programu</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="YearStartMonth" xml:space="preserve">
+    <value>Rok programu zaczyna się w</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AnnualThreshold" xml:space="preserve">
+    <value>Punkty za rok zaliczonej służby</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MembersSeeOwnPoints" xml:space="preserve">
+    <value>Członkowie widzą swoje punkty i mogą prosić o korekty</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Categories" xml:space="preserve">
+    <value>Kategorie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoriesHelp" xml:space="preserve">
+    <value>Klucze są krótkie i stałe (litery, cyfry, łączniki): odwołują się do nich zaliczenia. Zostaw pusty wiersz pusty, aby go pominąć.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryKey" xml:space="preserve">
+    <value>Klucz</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryName" xml:space="preserve">
+    <value>Nazwa</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryKind" xml:space="preserve">
+    <value>Aktywność</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryUnit" xml:space="preserve">
+    <value>Jednostka</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointsPerUnit" xml:space="preserve">
+    <value>Punkty</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AnnualCap" xml:space="preserve">
+    <value>Limit roczny</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryMode" xml:space="preserve">
+    <value>Punkty według</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PercentTiers" xml:space="preserve">
+    <value>Progi odsetka zdarzeń</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TiersPlaceholder" xml:space="preserve">
+    <value>zdarzenia od; procent; punkty</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CalendarTypes" xml:space="preserve">
+    <value>Typy kalendarza</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Enabled" xml:space="preserve">
+    <value>Włączone</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Usuń</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpSyncedKinds" xml:space="preserve">
+    <value>Udział w zdarzeniach, obecność na miejscu, szkolenia, zmiany służbowe oraz ćwiczenia, dyżury, zebrania i wydarzenia z typami kalendarza są zaliczane przez synchronizację. Godziny pochodzą z godzin szkoleń, z czasu od zameldowania do wymeldowania w kalendarzu i z godzin zmian.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpManualKinds" xml:space="preserve">
+    <value>Pełniona funkcja, Inne, kategorie ryczałtowe i kategorie kalendarza bez typów przyjmują tylko zaliczenia ręczne.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpTiers" xml:space="preserve">
+    <value>Progi odsetka zdarzeń, jeden w wierszu: zdarzenia jednostki od; procent zdarzeń; punkty (np. 500; 7.5; 25). Obowiązują tylko progi przedziału, w którym mieści się liczba zdarzeń w roku.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpRemove" xml:space="preserve">
+    <value>Usunięcie kategorii zostawia jej zaliczenia w rejestrze; nie liczą się, dopóki znowu nie powstanie kategoria z tym samym kluczem.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveProgram" xml:space="preserve">
+    <value>Zapisz program</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProgramSaved" xml:space="preserve">
+    <value>Program został zapisany.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreditsIntro" xml:space="preserve">
+    <value>Wszystkie zaliczenia z roku programu. Zaliczeń nigdy się nie edytuje: odwróć zaliczenie, aby je cofnąć.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllMembers" xml:space="preserve">
+    <value>Wszyscy członkowie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllCategories" xml:space="preserve">
+    <value>Wszystkie kategorie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreditsCountFormat" xml:space="preserve">
+    <value>Zaliczenia: {0}, od {1} do {2}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoCredits" xml:space="preserve">
+    <value>Brak zaliczeń.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Date" xml:space="preserve">
+    <value>Data</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source" xml:space="preserve">
+    <value>Źródło</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Label" xml:space="preserve">
+    <value>Etykieta</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReversalBadge" xml:space="preserve">
+    <value>Odwrócenie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReversedBadge" xml:space="preserve">
+    <value>Odwrócone</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CorrectionPendingBadge" xml:space="preserve">
+    <value>Zgłoszono korektę</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reverse" xml:space="preserve">
+    <value>Odwróć</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ManualCredit" xml:space="preserve">
+    <value>Dodaj zaliczenie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ManualCreditHelp" xml:space="preserve">
+    <value>Dla aktywności, których Resgrid nie rejestruje (pełniona funkcja, zajęcia prowadzone gdzie indziej). Etykieta to krótka notatka operacyjna, nigdy notatka o osobie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LabelPlaceholder" xml:space="preserve">
+    <value>np. Sekretarz</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddCredit" xml:space="preserve">
+    <value>Dodaj zaliczenie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreditAdded" xml:space="preserve">
+    <value>Dodano zaliczenie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EntryReversed" xml:space="preserve">
+    <value>Zaliczenie odwrócono.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CorrectionsIntro" xml:space="preserve">
+    <value>Prośby członków o korektę zaliczeń. Zatwierdzenie zapisuje odwrócenie i poprawione zaliczenie; nic nie jest edytowane.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShowAllCorrections" xml:space="preserve">
+    <value>Pokaż wszystkie prośby</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShowPendingCorrections" xml:space="preserve">
+    <value>Pokaż oczekujące prośby</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoCorrections" xml:space="preserve">
+    <value>Brak próśb o korektę.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Requested" xml:space="preserve">
+    <value>Wnioskowane</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DisputedCredit" xml:space="preserve">
+    <value>Kwestionowane zaliczenie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MissingCredit" xml:space="preserve">
+    <value>Brakujące zaliczenie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reason" xml:space="preserve">
+    <value>Uzasadnienie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State" xml:space="preserve">
+    <value>Stan</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approve" xml:space="preserve">
+    <value>Zatwierdź</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deny" xml:space="preserve">
+    <value>Odrzuć</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CorrectionApproved" xml:space="preserve">
+    <value>Korektę zatwierdzono.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CorrectionDenied" xml:space="preserve">
+    <value>Korektę odrzucono.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MineIntro" xml:space="preserve">
+    <value>Twoje punkty w roku programu i zaliczenia, z których wynikają.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyTotalFormat" xml:space="preserve">
+    <value>{0} z {1} pkt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ThresholdMet" xml:space="preserve">
+    <value>Rok zaliczonej służby osiągnięty</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointsShortFormat" xml:space="preserve">
+    <value>Brakuje {0} pkt</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyCredits" xml:space="preserve">
+    <value>Moje zaliczenia</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dispute" xml:space="preserve">
+    <value>Poproś o korektę</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequestMissingCredit" xml:space="preserve">
+    <value>Poproś o brakujące zaliczenie</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequestCorrection" xml:space="preserve">
+    <value>Poproś o korektę</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DisputingFormat" xml:space="preserve">
+    <value>Korekta zaliczenia {0} z {1} (ilość {2}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Anuluj</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequestMissingHelp" xml:space="preserve">
+    <value>Napisz zarządzającym punktami, czego brakuje: kategorię, datę, ilość i powód.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequestDisputeHelp" xml:space="preserve">
+    <value>Wpisz właściwą ilość (0, aby usunąć zaliczenie) i powód.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CorrectQuantity" xml:space="preserve">
+    <value>Właściwa ilość</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SendRequest" xml:space="preserve">
+    <value>Wyślij prośbę</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyRequests" xml:space="preserve">
+    <value>Moje prośby</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Withdraw" xml:space="preserve">
+    <value>Wycofaj</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CorrectionRequested" xml:space="preserve">
+    <value>Twoja prośba została wysłana.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CorrectionWithdrawn" xml:space="preserve">
+    <value>Twoja prośba została wycofana.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.Generic" xml:space="preserve">
+    <value>Nie udało się wykonać żądania.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.PackDisabled" xml:space="preserve">
+    <value>Punkty aktywności nie są włączone dla tej jednostki.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.MembershipRequired" xml:space="preserve">
+    <value>Tylko członkowie jednostki mogą korzystać z punktów aktywności.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.PermissionRequired" xml:space="preserve">
+    <value>Nie masz uprawnień, aby to zrobić.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NoProgram" xml:space="preserve">
+    <value>Jednostka nie ma jeszcze programu punktowego.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidYear" xml:space="preserve">
+    <value>Ten rok programu jest nieprawidłowy.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidSettings" xml:space="preserve">
+    <value>Niektóre wartości są nieprawidłowe.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.Conflict" xml:space="preserve">
+    <value>Ktoś inny zmienił to wcześniej. Odśwież i spróbuj ponownie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidInput" xml:space="preserve">
+    <value>Żądanie jest niekompletne.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.CategoryNotFound" xml:space="preserve">
+    <value>Tej kategorii nie ma w programie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidQuantity" xml:space="preserve">
+    <value>Wpisz ilość najwyżej 10 000 (większą od 0 dla nowego zaliczenia).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidDate" xml:space="preserve">
+    <value>Wpisz prawidłową datę, która nie jest w przyszłości.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.MemberNotFound" xml:space="preserve">
+    <value>Ta osoba nie jest obecnym członkiem jednostki.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.EntryNotFound" xml:space="preserve">
+    <value>Nie znaleziono tego zaliczenia.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.CannotReverseReversal" xml:space="preserve">
+    <value>Nie można odwrócić odwrócenia.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.AlreadyReversed" xml:space="preserve">
+    <value>To zaliczenie zostało już odwrócone.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.ReasonRequired" xml:space="preserve">
+    <value>Wpisz uzasadnienie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.ReasonTooLong" xml:space="preserve">
+    <value>Uzasadnienie może mieć najwyżej 500 znaków.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.TooManyPending" xml:space="preserve">
+    <value>Masz zbyt wiele oczekujących próśb. Najpierw poczekaj na decyzję.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.CannotCorrectReversal" xml:space="preserve">
+    <value>Nie można korygować odwrócenia.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.CorrectionPending" xml:space="preserve">
+    <value>Korekta tego zaliczenia już oczekuje.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.CorrectionNotFound" xml:space="preserve">
+    <value>Nie znaleziono tej prośby.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotPending" xml:space="preserve">
+    <value>O tej prośbie już zdecydowano lub ją wycofano.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Complete" xml:space="preserve">
+    <value>Kompletny</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CompletenessNote" xml:space="preserve">
+    <value>Uwaga o kompletności</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SyncLocked" xml:space="preserve">
+    <value>Jednostka jest zablokowana na czas prac konserwacyjnych, więc zaliczenia nie zostały zaktualizowane.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

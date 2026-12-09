@@ -144,6 +144,34 @@
       "DocsPath": "/web-app/destinations/#ai-destination-advice"
     },
     {
+      "Id": "ai-schedule-assistant",
+      "AreaId": "ai",
+      "LabelKey": "Feature.ai-schedule-assistant",
+      "PurposeKey": "FeaturePurpose.ai-schedule-assistant",
+      "ValueKey": "FeatureValue.ai-schedule-assistant",
+      "ExampleKey": "FeatureExample.ai-schedule-assistant",
+      "AdoptionKey": "FeatureSetup.ai-schedule-assistant",
+      "ReleaseStatus": "available",
+      "Location": {
+        "Controller": "ShiftCoverage",
+        "Action": "Index"
+      },
+      "Requirements": [
+        {
+          "Kind": "addon",
+          "Id": "EnhancedAi"
+        },
+        {
+          "Kind": "flag",
+          "Id": "Ai.ScheduleAssistant"
+        }
+      ],
+      "SettingIds": [],
+      "RuleIds": [],
+      "Prominence": "Detail",
+      "DocsPath": "/web-app/shift-packs/#schedule-assistant"
+    },
+    {
       "Id": "ai-knowledge",
       "AreaId": "ai",
       "LabelKey": "Feature.ai-knowledge",

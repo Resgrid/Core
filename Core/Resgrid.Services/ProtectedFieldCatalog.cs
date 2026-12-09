@@ -856,6 +856,13 @@ namespace Resgrid.Services
 				list.Add(new ProtectedFieldDefinition(table.ToLowerInvariant() + ".content", PersonnelFamily, table, "Content", ProtectedFieldStorageKind.Text,
 					ProtectedFieldClassification.Sensitive, PermissionTypes.ViewProtectedPersonnelData, PermissionTypes.ViewProtectedPersonnelData,
 					Resgrid.Model.WorkforcePay.WorkforcePayTables.CatalogVersion));
+
+			// Workforce Pro SM9 labor analytics (catalog 44, M0462; shifts plan §12.5): a budget's amounts are money (Personnel family, as SM7's
+			// pay). Its name, period and group stay operational; funding sources, tags and saved report definitions hold no money.
+			foreach (var table in Resgrid.Model.LaborAnalytics.LaborAnalyticsTables.ProtectedContent.OrderBy(t => t, StringComparer.Ordinal))
+				list.Add(new ProtectedFieldDefinition(table.ToLowerInvariant() + ".content", PersonnelFamily, table, "Content", ProtectedFieldStorageKind.Text,
+					ProtectedFieldClassification.Sensitive, PermissionTypes.ViewProtectedPersonnelData, PermissionTypes.ViewProtectedPersonnelData,
+					Resgrid.Model.LaborAnalytics.LaborAnalyticsTables.CatalogVersion));
 			return list;
 		}
 	}

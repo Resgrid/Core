@@ -1,0 +1,207 @@
+﻿@using Resgrid.Web.Areas.User.Models.CallbackLists
+@model CallbackListDetailView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.CallbackLists.CallbackLists> text
+@*
+    One ranking list (Workforce Pro SM6): its policy, the ranking (position, tier, hours, charged, worked, seniority date and position, rank),
+    the exempt and ineligible members, the recent ledger with corrections, and the ledger chain status. Managers with a seat may edit, reset
+    (after a confirm; a snapshot is kept), archive or restore, set a member's tier or exemption, and move a member on a rotating or static list.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + Model.Name;
+    ViewData["CallbacksTitle"] = Model.Name;
+    ViewData["CallbacksSubtitle"] = Model.StyleName + " · " + Model.FillKinds + " · " + Model.ShiftName;
+    ViewData["CallbacksSection"] = "Lists";
+}
+
+@await Html.PartialAsync("~/Areas/User/Views/ShiftCallbacks/_Shell.cshtml")
+@await Html.PartialAsync("_Banners")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox" id="callback-list">
+        <div class="ibox-title">
+            <h5>@Model.Name</h5>
+            <div class="ibox-tools">
+                @if (Model.CanManage && Model.IsActive)
+                {
+                    <a class="btn btn-primary btn-xs" asp-controller="CallbackLists" asp-action="Edit" asp-route-area="User" asp-route-id="@Model.Id" id="callback-list-edit"><i class="fa fa-pencil" aria-hidden="true"></i> @text["EditList"]</a>
+                    <form method="post" asp-controller="CallbackLists" asp-action="Reset" asp-route-area="User" asp-route-id="@Model.Id" class="callback-inline-form" id="callback-list-reset-form" onsubmit="return confirm('@JsEncoder.Encode(text["ConfirmReset"])');">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-warning btn-xs"><i class="fa fa-undo" aria-hidden="true"></i> @text["ResetList"]</button>
+                    </form>
+                }
+                @if (Model.CanManage)
+                {
+                    <form method="post" asp-controller="CallbackLists" asp-action="SetActive" asp-route-area="User" asp-route-id="@Model.Id" class="callback-inline-form" id="callback-list-active-form">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="active" value="@(Model.IsActive ? "false" : "true")" />
+                        <button type="submit" class="btn btn-default btn-xs"><i class="fa @(Model.IsActive ? "fa-archive" : "fa-folder-open")" aria-hidden="true"></i> @(Model.IsActive ? text["ArchiveList"] : text["RestoreList"])</button>
+                    </form>
+                }
+                <a class="btn btn-default btn-xs" asp-controller="CallbackLists" asp-action="Charges" asp-route-area="User" asp-route-id="@Model.Id" id="callback-list-charges-link"><i class="fa fa-book" aria-hidden="true"></i> @text["AllCharges"]</a>
+                <a class="btn btn-default btn-xs" asp-controller="CallbackLists" asp-action="Metrics" asp-route-area="User" asp-route-listId="@Model.Id" id="callback-list-metrics-link"><i class="fa fa-bar-chart" aria-hidden="true"></i> @text["MetricsLink"]</a>
+            </div>
+        </div>
+        <div class="ibox-content">
+            <div class="rgw-stat-tiles">
+                <div class="rgw-stat-tile"><div class="rgw-stat-label">@text["Col.Status"]</div><div class="rgw-stat-value"><span class="label @(Model.IsActive ? "label-primary" : "label-default")">@(Model.IsActive ? text["Active"] : text["Archived"])</span></div></div>
+                <div class="rgw-stat-tile"><div class="rgw-stat-label">@text["Col.Priority"]</div><div class="rgw-stat-value">@Model.Priority</div><div class="rgw-sub">@text["VersionValue", Model.Version]</div></div>
+                <div class="rgw-stat-tile"><div class="rgw-stat-label">@text["PeriodStarted"]</div><div class="rgw-stat-value">@Model.PeriodStarted</div></div>
+                <div class="rgw-stat-tile"><div class="rgw-stat-label">@text["NextReset"]</div><div class="rgw-stat-value">@(string.IsNullOrEmpty(Model.NextReset) ? text["NotApplicable"].Value : Model.NextReset)</div>@if (!string.IsNullOrEmpty(Model.LastReset)) {<div class="rgw-sub">@text["LastResetValue", Model.LastReset]</div>}</div>
+            </div>
+
+            <div id="callback-list-chain">
+                @if (!Model.ChainVerified)
+                {
+                    <p class="text-muted"><i class="fa fa-shield" aria-hidden="true"></i> @text["ChainNotVerified"]</p>
+                }
+                else if (Model.ChainBroken)
+                {
+                    <div class="alert alert-danger" role="alert"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> @text["ChainBrokenAt", Model.ChainSequence]</div>
+                }
+                else
+                {
+                    <p class="text-success"><i class="fa fa-shield" aria-hidden="true"></i> @text["ChainVerifiedOn", Model.ChainSequence, Model.ChainVerifiedOn]</p>
+                }
+                <form method="post" asp-controller="CallbackLists" asp-action="VerifyChain" asp-route-area="User" asp-route-id="@Model.Id" class="callback-inline-form" id="callback-list-verify">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-default btn-xs"><i class="fa fa-shield" aria-hidden="true"></i> @text["VerifyChain"]</button>
+                </form>
+            </div>
+
+            <details class="m-t-sm" id="callback-list-policy">
+                <summary>@text["PolicyHeader"]</summary>
+                <dl class="dl-horizontal m-t-sm">
+                    @foreach (var line in Model.Policy)
+                    {
+                        <dt>@line.Key</dt>
+                        <dd>@line.Value</dd>
+                    }
+                </dl>
+            </details>
+        </div>
+    </div>
+
+    <div class="ibox" id="callback-list-ranking">
+        <div class="ibox-title"><h5>@text["RankingHeader"]</h5></div>
+        <div class="ibox-content">
+            @if (Model.Ranking.Count == 0)
+            {
+                <p class="text-muted">@text["NoRanking"]</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-striped rgw-table" id="callback-list-ranking-table">
+                        <thead>
+                            <tr>
+                                <th class="callback-num">@text["Col.Position"]</th>
+                                <th>@text["Col.Member"]</th>
+                                <th class="callback-num">@text["Col.Tier"]</th>
+                                <th class="callback-num">@text["Col.Hours"]</th>
+                                <th class="callback-num">@text["Col.Charged"]</th>
+                                @if (Model.ShowWorked)
+                                {
+                                    <th class="callback-num">@text["Col.Worked"]</th>
+                                }
+                                <th>@text["Col.SeniorityDate"]</th>
+                                <th class="callback-num">@text["Col.SeniorityPosition"]</th>
+                                <th>@text["Col.Rank"]</th>
+                                <th>@text["Col.LastCharged"]</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var line in Model.Ranking)
+                            {
+                                <tr>
+                                    <td class="callback-num">@line.Position</td>
+                                    <td>@line.Name</td>
+                                    <td class="callback-num">@line.Tier</td>
+                                    <td class="callback-num">@line.Hours</td>
+                                    <td class="callback-num">@line.ChargedHours</td>
+                                    @if (Model.ShowWorked)
+                                    {
+                                        <td class="callback-num">@line.WorkedHours</td>
+                                    }
+                                    <td>@line.SeniorityDate</td>
+                                    <td class="callback-num">@line.SeniorityPosition</td>
+                                    <td>@line.RankName</td>
+                                    <td>@line.LastCharged</td>
+                                    <td class="rgw-row-actions">
+                                        <a class="btn btn-default btn-xs" asp-controller="CallbackLists" asp-action="Member" asp-route-area="User" asp-route-id="@Model.Id" asp-route-userId="@line.UserId">@(Model.CanManage ? text["ManageMember"] : text["ViewMember"])</a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="ibox" id="callback-list-others">
+        <div class="ibox-title"><h5>@text["OthersHeader"]</h5></div>
+        <div class="ibox-content">
+            @if (Model.Others.Count == 0)
+            {
+                <p class="text-muted">@text["NoOthers"]</p>
+            }
+            else
+            {
+                <table class="table table-striped rgw-table" id="callback-list-others-table">
+                    <thead>
+                        <tr>
+                            <th>@text["Col.Member"]</th>
+                            <th>@text["Col.Status"]</th>
+                            <th class="callback-num">@text["Col.Hours"]</th>
+                            <th>@text["Col.SeniorityDate"]</th>
+                            <th>@text["Col.Rank"]</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var line in Model.Others)
+                        {
+                            <tr class="callback-row-exempt">
+                                <td>@line.Name</td>
+                                <td>
+                                    @if (line.IsExempt)
+                                    {
+                                        <span class="label label-warning callback-badge">@text["ExemptBadge"]</span> @line.ExemptReason
+                                    }
+                                    @if (line.IsIneligible)
+                                    {
+                                        <span class="label label-default callback-badge">@text["IneligibleBadge"]</span>
+                                    }
+                                </td>
+                                <td class="callback-num">@line.Hours</td>
+                                <td>@line.SeniorityDate</td>
+                                <td>@line.RankName</td>
+                                <td class="rgw-row-actions">
+                                    @if (!line.IsIneligible)
+                                    {
+                                        <a class="btn btn-default btn-xs" asp-controller="CallbackLists" asp-action="Member" asp-route-area="User" asp-route-id="@Model.Id" asp-route-userId="@line.UserId">@(Model.CanManage ? text["ManageMember"] : text["ViewMember"])</a>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+
+    <div class="ibox" id="callback-list-recent">
+        <div class="ibox-title">
+            <h5>@text["RecentChargesHeader"]</h5>
+            <div class="ibox-tools">
+                <a class="btn btn-default btn-xs" asp-controller="CallbackLists" asp-action="Charges" asp-route-area="User" asp-route-id="@Model.Id">@text["AllCharges"]</a>
+            </div>
+        </div>
+        <div class="ibox-content">
+            @await Html.PartialAsync("_Charges", Model.Recent)
+        </div>
+    </div>
+
+    <a class="btn btn-default" asp-controller="CallbackLists" asp-action="Index" asp-route-area="User" asp-route-archived="@(Model.IsActive ? (bool?)null : true)">@text["BackToLists"]</a>
+</div>

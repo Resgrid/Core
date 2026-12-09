@@ -1,0 +1,184 @@
+﻿@using Resgrid.Web.Areas.User.Models.CallbackLists
+@model CallbackMetricsView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.CallbackLists.CallbackLists> text
+@*
+    Hiring assistant metrics (Workforce Pro SM6): fills over a window (all lists or one), the offer outcomes, hours by rank, and how evenly
+    hours are spread on each list (equalization), with the chosen list's members. Counts and hours only.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["MetricsTitle"];
+    ViewData["CallbacksTitle"] = text["MetricsTitle"].Value;
+    ViewData["CallbacksSubtitle"] = text["MetricsSubtitle", Model.Days].Value;
+    ViewData["CallbacksSection"] = "Lists";
+}
+
+@await Html.PartialAsync("~/Areas/User/Views/ShiftCallbacks/_Shell.cshtml")
+@await Html.PartialAsync("_Banners")
+
+<div class="wrapper wrapper-content rgw-page">
+    <form method="get" asp-controller="CallbackLists" asp-action="Metrics" asp-route-area="User" class="form-inline m-b-sm" id="callback-metrics-filter">
+        <div class="form-group">
+            <label for="callback-metrics-days">@text["Field.Window"]</label>
+            <select class="form-control input-sm" id="callback-metrics-days" name="days">
+                @foreach (var days in new[] { 30, 90, 365 })
+                {
+                    <option value="@days" selected="@(Model.Days == days)">@text["DaysValue", days]</option>
+                }
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="callback-metrics-list">@text["Col.List"]</label>
+            <select class="form-control input-sm" id="callback-metrics-list" name="listId">
+                <option value="">@text["AllLists"]</option>
+                @foreach (var list in Model.Lists)
+                {
+                    <option value="@list.Value" selected="@list.Selected">@list.Text</option>
+                }
+            </select>
+        </div>
+        <button type="submit" class="btn btn-default btn-sm">@text["FilterApply"]</button>
+    </form>
+
+    <div class="rgw-stat-tiles" id="callback-metrics-tiles">
+        <div class="rgw-stat-tile"><div class="rgw-stat-label">@text["Tile.Vacancies"]</div><div class="rgw-stat-value">@Model.Vacancies</div></div>
+        <div class="rgw-stat-tile"><div class="rgw-stat-label">@text["Tile.Filled"]</div><div class="rgw-stat-value">@Model.Filled</div><div class="rgw-sub">@text["FilledBreakdown", Model.FilledVoluntary, Model.FilledByPosting, Model.ForcedHires]</div></div>
+        <div class="rgw-stat-tile"><div class="rgw-stat-label">@text["Tile.Unfilled"]</div><div class="rgw-stat-value">@Model.Unfilled</div></div>
+        <div class="rgw-stat-tile"><div class="rgw-stat-label">@text["Tile.FillRate"]</div><div class="rgw-stat-value">@Model.FillRate</div></div>
+        <div class="rgw-stat-tile"><div class="rgw-stat-label">@text["Tile.MedianToFill"]</div><div class="rgw-stat-value">@Model.MedianHoursToFill</div></div>
+        <div class="rgw-stat-tile"><div class="rgw-stat-label">@text["Tile.OffersPerFill"]</div><div class="rgw-stat-value">@Model.OffersPerFill</div></div>
+        <div class="rgw-stat-tile"><div class="rgw-stat-label">@text["Tile.MedianResponse"]</div><div class="rgw-stat-value">@Model.MedianResponse</div></div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-5">
+            <div class="ibox" id="callback-metrics-outcomes">
+                <div class="ibox-title"><h5>@text["OutcomesHeader"]</h5></div>
+                <div class="ibox-content">
+                    <table class="table rgw-table">
+                        <tbody>
+                            <tr><td>@text["Outcome.Offers"]</td><td class="callback-num">@Model.Offers</td></tr>
+                            <tr><td>@text["Outcome.Accepted"]</td><td class="callback-num">@Model.Accepted</td></tr>
+                            <tr><td>@text["Outcome.Declined"]</td><td class="callback-num">@Model.Declined</td></tr>
+                            <tr><td>@text["Outcome.NoAnswer"]</td><td class="callback-num">@Model.NoAnswer</td></tr>
+                            <tr><td>@text["Outcome.ContactErrors"]</td><td class="callback-num">@Model.ContactErrors</td></tr>
+                            <tr><td>@text["Outcome.Skipped"]</td><td class="callback-num">@Model.Skipped</td></tr>
+                            <tr><td>@text["Outcome.Bypassed"]</td><td class="callback-num">@Model.Bypassed</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-7">
+            <div class="ibox" id="callback-metrics-rank">
+                <div class="ibox-title"><h5>@text["ByRankHeader"]</h5></div>
+                <div class="ibox-content">
+                    @if (Model.ByRank.Count == 0)
+                    {
+                        <p class="text-muted">@text["NoData"]</p>
+                    }
+                    else
+                    {
+                        <table class="table table-striped rgw-table">
+                            <thead>
+                                <tr>
+                                    <th>@text["Col.Rank"]</th>
+                                    <th class="callback-num">@text["Col.Members"]</th>
+                                    <th class="callback-num">@text["Col.HoursOffered"]</th>
+                                    <th class="callback-num">@text["Col.Charged"]</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var rank in Model.ByRank)
+                                {
+                                    <tr>
+                                        <td>@rank.Rank</td>
+                                        <td class="callback-num">@rank.Members</td>
+                                        <td class="callback-num">@rank.HoursOffered</td>
+                                        <td class="callback-num">@rank.HoursCharged</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="ibox" id="callback-metrics-equalization">
+        <div class="ibox-title"><h5>@text["EqualizationHeader"]</h5></div>
+        <div class="ibox-content">
+            <p class="text-muted">@text["EqualizationHelp"]</p>
+            @if (Model.Equalization.Count == 0)
+            {
+                <p class="text-muted">@text["NoData"]</p>
+            }
+            else
+            {
+                <table class="table table-striped rgw-table">
+                    <thead>
+                        <tr>
+                            <th>@text["Col.List"]</th>
+                            <th class="callback-num">@text["Col.Members"]</th>
+                            <th class="callback-num">@text["Col.Average"]</th>
+                            <th class="callback-num">@text["Col.Spread"]</th>
+                            <th class="callback-num">@text["Col.StandardDeviation"]</th>
+                            <th>@text["PeriodStarted"]</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model.Equalization)
+                        {
+                            <tr class="@(row.Selected ? "info" : "")">
+                                <td>@row.ListName</td>
+                                <td class="callback-num">@row.Members</td>
+                                <td class="callback-num">@row.Average</td>
+                                <td class="callback-num">@row.Spread</td>
+                                <td class="callback-num">@row.StandardDeviation</td>
+                                <td>@row.PeriodStarted</td>
+                                <td class="rgw-row-actions">
+                                    <a class="btn btn-default btn-xs" asp-controller="CallbackLists" asp-action="Metrics" asp-route-area="User" asp-route-days="@Model.Days" asp-route-listId="@row.ListId">@text["ShowMembers"]</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.SelectedListName))
+    {
+        <div class="ibox" id="callback-metrics-members">
+            <div class="ibox-title"><h5>@Model.SelectedListName</h5></div>
+            <div class="ibox-content">
+                <table class="table table-striped rgw-table">
+                    <thead>
+                        <tr>
+                            <th class="callback-num">@text["Col.Position"]</th>
+                            <th>@text["Col.Member"]</th>
+                            <th class="callback-num">@text["Col.Hours"]</th>
+                            <th class="callback-num">@text["Col.Charged"]</th>
+                            <th class="callback-num">@text["Col.Worked"]</th>
+                            <th>@text["Col.Rank"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var line in Model.SelectedMembers)
+                        {
+                            <tr>
+                                <td class="callback-num">@if (line.IsExempt){<span class="label label-warning callback-badge">@text["ExemptBadge"]</span>}else{<text>@line.Position</text>}</td>
+                                <td>@line.Name</td>
+                                <td class="callback-num">@line.Hours</td>
+                                <td class="callback-num">@line.ChargedHours</td>
+                                <td class="callback-num">@line.WorkedHours</td>
+                                <td>@line.RankName</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>

@@ -1,0 +1,96 @@
+@using Resgrid.Web.Areas.User.Models.ShiftPacks
+@model EccPairingPageView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftPacks.ShiftPacks> text
+@*
+    ECC pack → CTO/trainee pairing findings (SM9): every trainee on a shift day in the next N days (department local, from the roster: standing,
+    sign-ups, assignments, trades, callbacks, holdovers and the dispatcher desk; on leave excluded) with no CTO on the same day, or on the same
+    position when the settings ask (from the SM3 seat fill).
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["Pairing.FindingsTitle"];
+    ViewData["PacksSection"] = "Ecc";
+    ViewData["PacksTitle"] = text["Pairing.FindingsTitle"].Value;
+    ViewData["PacksSubtitle"] = text["Pairing.FindingsIntro"].Value;
+    var pairing = Model.Pairing ?? new Resgrid.Model.Services.EccPairingView();
+    string Names(IEnumerable<int> ids) => string.Join(", ", ids.Select(id => Model.Roles.TryGetValue(id, out var name) ? name : "#" + id));
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox" id="ecc-findings">
+        <div class="ibox-content">
+            <form method="get" asp-controller="ShiftPacks" asp-action="EccFindings" asp-route-area="User" class="packs-filters" id="ecc-findings-filter">
+                <div class="form-group">
+                    <label for="ecc-days">@text["Pairing.Days"]</label>
+                    <select id="ecc-days" name="days" class="form-control input-sm">
+                        @foreach (var option in Model.DayOptions)
+                        {
+                            <option value="@option" selected="@(option == pairing.Days ? "selected" : null)">@option</option>
+                        }
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-sm btn-primary">@text["Show"]</button>
+                <a class="btn btn-sm btn-default" asp-controller="ShiftPacks" asp-action="Ecc" asp-route-area="User">@text["Pairing.EditSettings"]</a>
+            </form>
+
+            @if (!pairing.Configured)
+            {
+                <div class="alert alert-info" id="ecc-findings-off">@text["Pairing.NotConfigured"]</div>
+            }
+            else if (Model.RosterUnavailable)
+            {
+                @* Nothing was checked: no range and no "no findings". *@
+                <div class="alert alert-warning" id="ecc-findings-unavailable">@text["Ecc.RosterUnavailable"]</div>
+            }
+            else
+            {
+                <p class="text-muted">
+                    @string.Format(text["Pairing.Checked"].Value, pairing.ShiftDays, pairing.FromLocal.ToString("d"), pairing.ToLocal.AddDays(-1).ToString("d"))
+                    @text["Pairing.TraineeRoles"]: @Names(Model.Settings.TraineeRoleIds) &middot; @text["Pairing.CtoRoles"]: @Names(Model.Settings.CtoRoleIds)
+                    @if (Model.Settings.SamePosition)
+                    {
+                        <span>&middot; @text["Pairing.SamePosition"]</span>
+                    }
+                </p>
+                @if (pairing.PositionsUnavailable)
+                {
+                    <div class="alert alert-warning" id="ecc-findings-positions">@text["Pairing.PositionsUnavailable"]</div>
+                }
+                @if (pairing.Findings.Count == 0)
+                {
+                    <div class="alert alert-success" id="ecc-findings-none"><i class="fa fa-check" aria-hidden="true"></i> @text["Pairing.NoFindings"]</div>
+                }
+                else
+                {
+                    <div class="alert alert-warning" id="ecc-findings-summary"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i> @string.Format(text["Pairing.FindingsCount"].Value, pairing.Findings.Count)</div>
+                    <div class="table-responsive">
+                        <table class="table table-striped" id="ecc-findings-table">
+                            <thead>
+                                <tr>
+                                    <th>@text["Col.Day"]</th>
+                                    <th>@text["Col.Shift"]</th>
+                                    <th>@text["Col.Trainee"]</th>
+                                    <th class="packs-num">@text["Col.CtosOnDay"]</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var finding in pairing.Findings)
+                                {
+                                    <tr>
+                                        <td>@finding.Day.ToString("D")</td>
+                                        <td>@finding.ShiftName</td>
+                                        <td>@(finding.TraineeName ?? text["UnknownMember"].Value)</td>
+                                        <td class="packs-num">@finding.CtosOnDay</td>
+                                        <td><a class="btn btn-xs btn-default" asp-controller="ShiftWorkspace" asp-action="Day" asp-route-shiftDayId="@finding.ShiftDayId" asp-route-area="User">@text["OpenDay"]</a></td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</div>

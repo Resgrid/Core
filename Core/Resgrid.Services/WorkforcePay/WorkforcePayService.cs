@@ -209,7 +209,7 @@ namespace Resgrid.Services
 		private async Task<bool> CanViewMemberAsync(Ctx ctx, string subjectUserId) =>
 			Same(subjectUserId, ctx.UserId) || ctx.HoldsManagePay || ctx.HoldsExport || await CanApproveForAsync(ctx, subjectUserId);
 
-		/// <summary>Money (rates, gross pay, loaded cost): the member's own and pay setup managers (the Business Ops internal-costs precedent).</summary>
+		/// <summary>Money (rates and the estimated labor cost, hours × rate): the member's own and pay setup managers (the Business Ops internal-costs precedent).</summary>
 		private static bool CanViewMoney(Ctx ctx, string subjectUserId) => Same(subjectUserId, ctx.UserId) || ctx.HoldsManagePay;
 
 		private static WorkforcePayModuleAccess AccessView(Ctx ctx) => new WorkforcePayModuleAccess

@@ -1,0 +1,30 @@
+﻿@using Resgrid.Web.Areas.User.Models.CallbackLists
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.CallbackLists.CallbackLists> text
+@*
+    Banners of the ranking list pages (Workforce Pro SM6): read only after the add-on lapses, and a manager without a Workforce Pro seat
+    (lists can be read, not changed).
+*@
+@{
+    var banner = ViewData["CallbackListsShell"] as CallbackListsShellView ?? new CallbackListsShellView();
+}
+@if (banner.ReadOnly)
+{
+    <div class="alert alert-warning m-t-sm" role="status" id="callback-lists-read-only">
+        <strong><i class="fa fa-lock" aria-hidden="true"></i> @text["ReadOnlyTitle"]</strong>
+        @text["ReadOnlyBanner"]
+        @if (banner.IsDepartmentAdmin)
+        {
+            <a asp-controller="WorkforceProBilling" asp-action="Index" asp-route-area="User">@text["ViewAddon"]</a>
+        }
+    </div>
+}
+else if (banner.SeatMissing)
+{
+    <div class="alert alert-info m-t-sm" role="status" id="callback-lists-no-seat">
+        <i class="fa fa-id-badge" aria-hidden="true"></i> @text["SeatMissingBanner"]
+        @if (banner.IsDepartmentAdmin)
+        {
+            <a asp-controller="WorkforceProSeats" asp-action="Index" asp-route-area="User">@text["ManageSeats"]</a>
+        }
+    </div>
+}

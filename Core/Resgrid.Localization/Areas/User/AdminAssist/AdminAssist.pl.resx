@@ -11035,7 +11035,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeaturePurpose.workforce-time-pay" xml:space="preserve">
-    <value>Karty czasu pracy tworzone z grafiku zmian, zatwierdzonych nieobecności i rejestratora czasu, obliczane według Twoich zasad płacowych i zgodności (okresy rozliczeniowe nadgodzin, limity odpoczynku oraz zasady układów zbiorowych lub związkowe), zatwierdzane i blokowane za każdy okres płacowy, z kontami urlopowymi, kosztami pracy i plikiem eksportu, który importuje Twój dostawca płac. Resgrid oblicza; Twoja jednostka zatwierdza.</value>
+    <value>Karty czasu pracy tworzone z grafiku zmian, zatwierdzonych nieobecności i rejestratora czasu, obliczane według Twoich zasad płacowych i zgodności (okresy rozliczeniowe nadgodzin, limity odpoczynku oraz zasady układów zbiorowych lub związkowe), zatwierdzane i blokowane za każdy okres płacowy, z kontami urlopowymi, szacowanym kosztem pracy (godziny × stawka) i plikiem eksportu z godzinami, kodami płacowymi i stawkami, który importuje Twój dostawca płac; wynagrodzenie, podatki i potrącenia oblicza Twój system płacowy. Resgrid oblicza; Twoja jednostka zatwierdza.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.workforce-time-pay" xml:space="preserve">
@@ -11580,6 +11580,165 @@
   </data>
   <data name="FeatureSetup.shift-sharing" xml:space="preserve">
     <value>Członkowie otwierają Zmiany, potem Udostępnianie, i wybierają „Subskrybuj moje zmiany”. Nadaj uprawnienie „Udostępnianie grafików zmian” rolom, które publikują grafiki; tworzą one na tej samej stronie kanały jednostki, linki na żywo i ekrany w strażnicach. Każdy link jest pokazywany raz i można go zastąpić lub wyłączyć.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ManageShiftBids" xml:space="preserve">
+    <value>Zarządzaj wyborem zmian i stażem</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ManageShiftBids" xml:space="preserve">
+    <value>Kto może prowadzić rundy wyboru zmian (konfigurować, otwierać, wstrzymywać, zamykać i anulować rundę, pomijać uczestnika, wydłużać turę, unieważniać wybór i zapisywać wybór w imieniu członka) oraz edytować listę stażu, stopnie i zasady stażu. Działający członek potrzebuje też miejsca Workforce Pro. Członkowie wybierają w swojej turze bez tego uprawnienia. Bez ustawienia tylko administratorzy jednostki.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.workforce-shift-bids" xml:space="preserve">
+    <value>Licytacje i staż</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.workforce-shift-bids" xml:space="preserve">
+    <value>Członkowie licytują według stażu dni urlopu, przydziały do zmian, dni wolne lub stanowiska. Każdy wybór obowiązuje od razu, kolej, która minie, przechodzi na następnego członka, a każde pominięcie jest zapisywane z jego powodem.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.workforce-shift-bids" xml:space="preserve">
+    <value>Włącz licytacje w Workforce Pro i uzupełnij listę stażu oraz stopnie. Następnie utwórz rundę, sprawdź podgląd kolejności i otwórz ją. Resgrid ustala kolejność członków na podstawie dat stażu i stopni wprowadzonych przez jednostkę; nie rozstrzyga, co oznacza staż w świetle Twojej umowy.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.bid-round-stalled" xml:space="preserve">
+    <value>Runda licytacji stoi w miejscu</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.bid-round-stalled" xml:space="preserve">
+    <value>W trwającej rundzie licytacji kolej lub termin minęły ponad 30 minut temu, albo członkowie czekają, a nikt nie ma kolei, albo runda jest wstrzymana od ponad 3 dni. Kolejki przesuwają się zwykle co 5 minut, więc trwająca runda, która stoi, oznacza, że proces licytacji nie działa lub dodatek Workforce Pro wygasł.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.bid-round-stalled" xml:space="preserve">
+    <value>Otwórz Zmiany, potem Licytacje, potem Rundy i tablicę rundy. Wznów lub zamknij wstrzymaną rundę albo przedłuż lub pomiń bieżącą kolej. Jeśli trwające rundy nadal stoją, poproś administratora o sprawdzenie procesu licytacji.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.bid-bidder-timed-out" xml:space="preserve">
+    <value>Kolejki w licytacjach mijają</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.bid-bidder-timed-out" xml:space="preserve">
+    <value>W ostatnich 7 dniach kolej członków w aktywnej rundzie licytacji minęła, zanim dokonali wyboru, więc zostali pominięci lub przesunięci na koniec swojej ścieżki. Każde pominięcie jest zapisane z powodem, ale członek stracił swoje miejsce w kolejności stażu.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.bid-bidder-timed-out" xml:space="preserve">
+    <value>Otwórz Zmiany, potem Licytacje, potem Rundy i tablicę rundy, aby zobaczyć, czyja kolej minęła. Rozważ dłuższy czas trwania kolei, włączenie powiadomień, aby członkowie wiedzieli, kiedy zaczyna się ich kolej, lub zapisanie wyboru w imieniu członka.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ManageActivityPoints" xml:space="preserve">
+    <value>Zarządzanie punktami aktywności</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ManageActivityPoints" xml:space="preserve">
+    <value>Kto może konfigurować program punktów aktywności, przyznawać i cofać punkty, rozpatrywać wnioski o korektę oraz czytać punkty wszystkich i roczny raport zaliczeń służby. Członkowie widzą własne punkty, gdy program na to pozwala. Bez ustawienia tylko administratorzy działu.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ViewLaborAnalytics" xml:space="preserve">
+    <value>Wyświetlanie analityki pracy</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ViewLaborAnalytics" xml:space="preserve">
+    <value>Kto może czytać analitykę pracy Workforce Pro z szacowanymi kosztami (wydatki i prognoza nadgodzin, budżety, zobowiązania urlopowe, prognozy, wyrównanie), wprowadzać budżety i źródła finansowania, przypisywać godziny, zapisywać wspólne raporty i eksportować. Menedżerowie płac, eksporterzy płac i zatwierdzający karty czasu widzą widoki członków, których płace widzą. Bez ustawienia tylko administratorzy działu. Szacowany koszt = godziny × (stawka podstawowa × mnożnik kodu płacowego); wynagrodzenie oblicza Twój system płacowy.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-packs" xml:space="preserve">
+    <value>Pakiety zmian</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-packs" xml:space="preserve">
+    <value>Opcjonalne narzędzia dla określonych rodzajów służby: punkty aktywności ochotników, raporty celów reagowania, pakiet centrum powiadamiania (ECC), krzywe zapotrzebowania ratownictwa medycznego, pakiet centrum zarządzania kryzysowego (EOC) i alerty rotacji delegacji SAR/pożarów lasów.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-packs" xml:space="preserve">
+    <value>Otwórz Zmiany › Pakiety. Wyłącz flagę funkcji pakietu, aby go ukryć. Administratorzy działu konfigurują każdy pakiet; wartości predefiniowane są wartościami początkowymi do potwierdzenia dla Twojej jurysdykcji.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-activity-points" xml:space="preserve">
+    <value>Punkty aktywności</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-activity-points" xml:space="preserve">
+    <value>Przyznaje punkty za wyjazdy, szkolenia, ćwiczenia, dyżury i inne działania ochotników z rocznymi limitami i rocznym progiem oraz tworzy roczny raport zaliczeń służby (np. dla programu nagród za staż).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-activity-points" xml:space="preserve">
+    <value>Otwórz Zmiany › Pakiety › Punkty aktywności, wybierz ustawienie wstępne lub własny program, przypisz kategorie do wyjazdów, szkoleń, typów kalendarza i zmian, a następnie zsynchronizuj. Nadaj uprawnienie Zarządzanie punktami aktywności osobom prowadzącym program.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-response-objectives" xml:space="preserve">
+    <value>Cele reagowania</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-response-objectives" xml:space="preserve">
+    <value>Mierzy czasy obsługi alarmu, wyjazdu, dojazdu i zebrania obsady względem ustalonych celów (z wartościami początkowymi w stylu NFPA 1710 i 1720) i raportuje, jak często każdy został osiągnięty.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-response-objectives" xml:space="preserve">
+    <value>Otwórz Zmiany › Pakiety › Cele reagowania, zacznij od ustawienia wstępnego, dostosuj czasy, rodzaje zgłoszeń i procenty do własnego standardu i uruchom raport dla zakresu dat. Raport pokazuje, jak często cel osiągnięto; nigdy nie poświadcza zgodności.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.workforce-labor-analytics" xml:space="preserve">
+    <value>Analityka pracy</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.workforce-labor-analytics" xml:space="preserve">
+    <value>Godziny i szacowany koszt nadgodzin według członka, stopnia, stanowiska, przyczyny i jednostki, prognoza nadgodzin względem budżetu, szacowane zobowiązania urlopowe, prognozy urlopów i wakatów, wyrównanie według stopnia i przypisanie do źródeł finansowania na potrzeby zwrotów, z zapisanymi raportami i eksportem. Szacowany koszt = godziny × (stawka podstawowa × mnożnik kodu płacowego); wynagrodzenie oblicza Twój system płacowy.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.workforce-labor-analytics" xml:space="preserve">
+    <value>Włącz Workforce.LaborAnalytics razem z Czasem i płacami, otwórz Zmiany › Analityka pracy, wprowadź budżet roczny oraz dotacje lub wnioski o zwrot i przypisz do nich nadgodziny. Nadaj Wyświetlanie analityki pracy osobom zarządzającym wydatkami na nadgodziny.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.ai-schedule-assistant" xml:space="preserve">
+    <value>Asystent grafiku</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.ai-schedule-assistant" xml:space="preserve">
+    <value>Przygotowuje kolejność wezwania oraz propozycje na luki w obsadzie (przesunięcia, zamiany, uzupełnienia) z uzasadnieniem każdej. Tylko doradczo: decyduje człowiek i nic się nie zmienia, dopóki tego nie zrobi.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureValue.ai-schedule-assistant" xml:space="preserve">
+    <value>Dowódcy widzą gotową krótką listę i szkic wiadomości z ofertą zamiast ręcznie przeglądać grafik.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureExample.ai-schedule-assistant" xml:space="preserve">
+    <value>Ratownik zgłasza chorobę na dzisiejszą noc: asystent porządkuje uprawnionych członków według godzin służby w ostatnich dwóch tygodniach i przygotowuje ofertę.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.ai-schedule-assistant" xml:space="preserve">
+    <value>Z dodatkiem Enhanced AI włącz Ai.ScheduleAssistant. Następnie użyj „Zapytaj asystenta” na stronie otwartego wezwania lub w Zmiany › Obsada. Model nie widzi nazwisk ani danych kontaktowych.</value>
+  </data>
+  <data name="Feature.hiring-assistant" xml:space="preserve">
+    <value>Listy rankingowe wezwań (Hiring Assistant)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.hiring-assistant" xml:space="preserve">
+    <value>Listy rankingowe (listy wezwań, nadgodzin lub zatrudnienia), które decydują, kogo pyta się najpierw o dobrowolne nadgodziny, a kto zostaje wezwany obowiązkowo lub zatrzymany na służbie, gdy nikt się nie zgłosi. Wezwanie według listy oferuje wakat kolejnym członkom po jednym, publikuje go do zgłoszeń lub obowiązkowo przydziela następnego członka z listy obowiązkowej, a każda oferta, odmowa i przepracowana zmiana jest naliczana w rejestrze, którego nie można edytować i który można odtworzyć. Resgrid układa kolejność według Twoich zasad; Twój departament zatwierdza.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.hiring-assistant" xml:space="preserve">
+    <value>Gdy Workforce Pro i Hiring Assistant są włączone dla departamentu, otwórz Zmiany, Wezwania, Listy wezwań i utwórz listę z szablonu: najmniej godzin, rotacja według stażu, kolejność zatrzymań, przydział obowiązkowy według odwrotnego stażu lub publikacja nadgodzin. Sprawdź, kogo obejmuje lista, jak naliczana jest każda odpowiedź, kiedy lista się zeruje i jaki ma łańcuch zastępczy, a potem rozpocznij wezwanie według listy z wakatu. Nadaj uprawnienie Zarządzanie listami wezwań rolom, które prowadzą listy; rozpoczynanie wezwań według listy wymaga uprawnienia Zarządzaj wakatami i wezwaniami, a przydziały obowiązkowe wymagają obu. Szablony są przykładami, a nie poradą prawną ani umowną: potwierdź je z umową i przepisami swojej jurysdykcji.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ManageCallbackLists" xml:space="preserve">
+    <value>Zarządzanie listami wezwań</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ManageCallbackLists" xml:space="preserve">
+    <value>Kto może tworzyć i edytować listy rankingowe Hiring Assistant, ustawiać poziomy i zwolnienia, przesuwać członków, zerować listę, korygować naliczenie (nigdy własne) oraz przeglądać kolejność, naliczenia, odtworzenia i wskaźniki każdej listy. Przydziały obowiązkowe wymagają tego uprawnienia razem z uprawnieniem Zarządzaj wakatami i wezwaniami dla wakatu; wezwania według listy i publikacje wymagają tylko uprawnienia Zarządzaj wakatami i wezwaniami, a każdy członek widzi swoje miejsce bez niego. Bez blokady grupy: listy obejmują cały departament. Bez ustawienia tylko administratorzy departamentu.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.callback-ledger-broken" xml:space="preserve">
+    <value>Rejestr naliczeń list wezwań nie przeszedł weryfikacji</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.callback-ledger-broken" xml:space="preserve">
+    <value>Łańcuch skrótów rejestru naliczeń list wezwań departamentu nie przechodzi weryfikacji, więc wiersz został zmieniony lub usunięty poza Resgrid. Zapis tego, komu naliczono którą ofertę, odmowę lub zmianę, a więc kolejność każdej listy, nie jest już wiarygodny.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.callback-ledger-broken" xml:space="preserve">
+    <value>Otwórz Zmiany, potem Wezwania, potem Listy wezwań, uruchom Weryfikuj, aby znaleźć pierwszy błędny wpis, i skontaktuj się z pomocą Resgrid. Nie edytuj bazy danych ręcznie.</value>
     <comment>machine-translated</comment>
   </data>
 </root>

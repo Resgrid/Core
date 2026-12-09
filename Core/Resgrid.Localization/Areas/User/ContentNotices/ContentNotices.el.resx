@@ -694,4 +694,28 @@
     <value>{0} σε {1}</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="ShiftBids.Turn.Title" xml:space="preserve">
+    <value>Η σειρά σας στην προσφορά</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftBids.Turn.Message" xml:space="preserve">
+    <value>Είναι η σειρά σας στο {0}. Η σειρά σας λήγει {1}. {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftBids.TimedOut.Message" xml:space="preserve">
+    <value>Ο χρόνος σας στο {0} έληξε, οπότε ξεκίνησε η σειρά του επόμενου μέλους. {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftBids.MovedToEnd.Message" xml:space="preserve">
+    <value>Ο χρόνος σας στο {0} έληξε. Μετακινηθήκατε στο τέλος της σειράς σας και θα έχετε άλλη μία σειρά. {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftBids.Opened.Title" xml:space="preserve">
+    <value>Ο γύρος προσφορών άνοιξε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftBids.Opened.Message" xml:space="preserve">
+    <value>Το {0} είναι ανοιχτό για προσφορές. Θα σας ειδοποιήσουμε όταν έρθει η σειρά σας. {1}</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

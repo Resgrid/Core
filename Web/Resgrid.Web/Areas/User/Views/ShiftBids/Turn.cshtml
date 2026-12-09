@@ -1,0 +1,188 @@
+@model Resgrid.Model.ShiftBids.BidTurnView
+@using Resgrid.Model.ShiftBids
+@using Resgrid.Web.Areas.User.Models.ShiftBids
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftBids.ShiftBids> L
+@*
+    A bidder's turn page (Workforce Pro SM8): their place, who is bidding, their picks, and on their turn the pick form (a vacation date range
+    or one of the options) and "finish my turn". A fresh request id rides each pick form so a resubmitted form records the pick once.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + L["Bids"];
+    var time = DepartmentTime.From(ViewData);
+    var culture = System.Globalization.CultureInfo.CurrentCulture;
+    var round = Model.Round;
+    var me = Model.Me;
+    var access = Model.Access ?? new ShiftBidModuleAccess();
+    var vacation = round.Kind == (int)ShiftBidRoundKinds.Vacation;
+    var canAct = Model.MyTurn && access.Writable && me.PicksRemaining > 0;
+    string D(DateTime? d) => d?.ToString("d", culture) ?? "";
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="row">
+        <div class="col-md-5">
+            <div class="ibox">
+                <div class="ibox-title"><h5>@round.Name</h5></div>
+                <div class="ibox-content" id="shift-bid-turn-summary">
+                    <dl class="dl-horizontal">
+                        <dt>@L["Kind"]</dt><dd>@ShiftBidLabels.Kind(L, round.Kind)</dd>
+                        <dt>@L["Status"]</dt><dd>@ShiftBidLabels.Status(L, round.Status)</dd>
+                        @if (!string.IsNullOrEmpty(me.LaneLabel))
+                        {
+                            <dt>@L["Order"]</dt><dd>@me.LaneLabel</dd>
+                        }
+                        <dt>@L["YourPlace"]</dt><dd id="shift-bid-turn-place">@me.Position</dd>
+                        <dt>@L["YourState"]</dt><dd>@ShiftBidLabels.State(L, (int)me.State)</dd>
+                        <dt>@L["PicksMade"]</dt><dd>@string.Format(culture, L["PicksOf"].Value, me.PicksMade, round.PicksPerMember)</dd>
+                        @if (!me.State.Equals(ShiftBidderStates.Done) && !me.State.Equals(ShiftBidderStates.Skipped) && !Model.MyTurn)
+                        {
+                            <dt>@L["AheadOfYou"]</dt><dd id="shift-bid-turn-ahead">@Model.AheadOfMe</dd>
+                        }
+                        @if (!string.IsNullOrEmpty(Model.NowBidding))
+                        {
+                            <dt>@L["NowBidding"]</dt><dd>@Model.NowBidding</dd>
+                        }
+                        @if (round.ClosesOn.HasValue)
+                        {
+                            <dt>@L["Deadline"]</dt><dd>@time?.Format(round.ClosesOn)</dd>
+                        }
+                        @if (vacation)
+                        {
+                            <dt>@L["Period"]</dt><dd>@D(round.PeriodStart) – @D(round.PeriodEnd)</dd>
+                            <dt>@L["TimeOffType"]</dt><dd>@Model.TimeOffTypeName</dd>
+                            <dt>@L["DaysPerPick"]</dt><dd>@string.Format(culture, L["DaysRange"].Value, round.MinDaysPerPick, round.MaxDaysPerPick)</dd>
+                            @if (round.MaxDaysPerMember.HasValue)
+                            {
+                                <dt>@L["DaysPicked"]</dt><dd>@string.Format(culture, L["PicksOf"].Value, Model.DaysPicked, round.MaxDaysPerMember.Value)</dd>
+                            }
+                        }
+                        else if (round.ApplyFrom.HasValue)
+                        {
+                            <dt>@L["ApplyFrom"]</dt><dd>@D(round.ApplyFrom)</dd>
+                        }
+                    </dl>
+                    @if (Model.MyTurn)
+                    {
+                        <div class="alert alert-warning" role="status" id="shift-bid-turn-now">
+                            <strong><i class="fa fa-hand-paper-o" aria-hidden="true"></i> @L["YourTurnNow"]</strong>
+                            @if (me.TurnDueOn.HasValue)
+                            {
+                                <br />@string.Format(culture, L["TurnEnds"].Value, time?.Format(me.TurnDueOn))
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+            @if (Model.MyPicks.Count > 0)
+            {
+                <div class="ibox">
+                    <div class="ibox-title"><h5>@L["YourPicks"]</h5></div>
+                    <div class="ibox-content">
+                        <ul class="list-unstyled" id="shift-bid-turn-picks">
+                            @foreach (var p in Model.MyPicks)
+                            {
+                                <li class="@(p.Voided ? "text-muted" : "")">
+                                    @ShiftBidLabels.PickKind(L, (int)p.Kind):
+                                    @if (p.StartDate.HasValue) { @(D(p.StartDate) + " – " + D(p.EndDate)) }
+                                    else { @ShiftBidLabels.Option(L, p.OptionLabel, Model.Options.FirstOrDefault(o => o.OptionId == p.OptionId)?.ReliefGroup) }
+                                    @if (p.Reason != ShiftBidReasons.None) { <small>(@ShiftBidLabels.Reason(L, (int)p.Reason))</small> }
+                                    @if (p.Voided) { <span class="label label-default">@L["Voided"]</span> }
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+            }
+        </div>
+        <div class="col-md-7">
+            @if (vacation)
+            {
+                <div class="ibox">
+                    <div class="ibox-title"><h5>@L["PickDays"]</h5></div>
+                    <div class="ibox-content" id="shift-bid-turn-vacation">
+                        @if (canAct)
+                        {
+                            <form asp-action="Pick" method="post" class="form-inline m-b-md" id="shift-bid-pick-form">
+                                <input type="hidden" name="roundId" value="@round.Id" />
+                                <input type="hidden" name="requestId" value="@Guid.NewGuid().ToString("N")" />
+                                <div class="form-group">
+                                    <label for="bid-start">@L["FirstDay"]</label>
+                                    <input type="date" class="form-control" id="bid-start" name="startDate" required min="@round.PeriodStart?.ToString("yyyy-MM-dd")" max="@round.PeriodEnd?.ToString("yyyy-MM-dd")" />
+                                </div>
+                                <div class="form-group">
+                                    <label for="bid-end">@L["LastDay"]</label>
+                                    <input type="date" class="form-control" id="bid-end" name="endDate" required min="@round.PeriodStart?.ToString("yyyy-MM-dd")" max="@round.PeriodEnd?.ToString("yyyy-MM-dd")" />
+                                </div>
+                                <button type="submit" class="btn btn-primary">@L["PickTheseDays"]</button>
+                            </form>
+                        }
+                        @if (Model.PlacesLeft.Count > 0)
+                        {
+                            <p class="text-muted small">@L["PlacesLeftHelp"]</p>
+                            <div class="table-responsive" style="max-height: 420px; overflow-y: auto;">
+                                <table class="table table-condensed" id="shift-bid-turn-places">
+                                    <thead><tr><th>@L["Day"]</th><th>@L["PlacesLeft"]</th></tr></thead>
+                                    <tbody>
+                                        @foreach (var day in Model.PlacesLeft.OrderBy(x => x.Key))
+                                        {
+                                            <tr class="@(day.Value == 0 ? "danger" : "")"><td>@day.Key.ToString("ddd d MMM yyyy", culture)</td><td>@(day.Value == 0 ? L["Full"].Value : day.Value.ToString(culture))</td></tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                        else if (!canAct)
+                        {
+                            <p class="text-muted">@L["WaitForTurn"]</p>
+                        }
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="ibox">
+                    <div class="ibox-title"><h5>@L["Choices"]</h5></div>
+                    <div class="ibox-content" id="shift-bid-turn-options">
+                        <table class="table table-striped">
+                            <thead><tr><th>@L["Choice"]</th><th>@L["PlacesLeft"]</th><th></th></tr></thead>
+                            <tbody>
+                                @foreach (var o in Model.Options)
+                                {
+                                    <tr>
+                                        <td>@ShiftBidLabels.Option(L, o.Label, o.ReliefGroup)</td>
+                                        <td>@(o.PlacesLeft.HasValue ? o.PlacesLeft.Value.ToString(culture) : L["NoLimit"].Value)</td>
+                                        <td>
+                                            @if (canAct && o.CanPick)
+                                            {
+                                                <form asp-action="Pick" method="post" class="shift-bid-option-form">
+                                                    <input type="hidden" name="roundId" value="@round.Id" />
+                                                    <input type="hidden" name="optionId" value="@o.OptionId" />
+                                                    <input type="hidden" name="requestId" value="@Guid.NewGuid().ToString("N")" />
+                                                    <button type="submit" class="btn btn-xs btn-primary">@L["PickThis"]</button>
+                                                </form>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                        @if (!canAct)
+                        {
+                            <p class="text-muted">@L["WaitForTurn"]</p>
+                        }
+                    </div>
+                </div>
+            }
+            @if (canAct)
+            {
+                <form asp-action="Finish" method="post" id="shift-bid-finish-form" onsubmit="return confirm(this.dataset.confirm);" data-confirm="@L["FinishConfirm"]">
+                    <input type="hidden" name="roundId" value="@round.Id" />
+                    <button type="submit" class="btn btn-default">@L["FinishMyTurn"]</button>
+                    <small class="text-muted">@L["FinishHelp"]</small>
+                </form>
+            }
+        </div>
+    </div>
+</div>

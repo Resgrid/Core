@@ -694,4 +694,28 @@
     <value>{0} bei {1}</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="ShiftBids.Turn.Title" xml:space="preserve">
+    <value>Sie sind mit Bieten dran</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftBids.Turn.Message" xml:space="preserve">
+    <value>Sie sind in {0} an der Reihe. Ihr Zug endet {1}. {2}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftBids.TimedOut.Message" xml:space="preserve">
+    <value>Ihre Zeit in {0} ist abgelaufen, daher ist jetzt das nächste Mitglied an der Reihe. {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftBids.MovedToEnd.Message" xml:space="preserve">
+    <value>Ihre Zeit in {0} ist abgelaufen. Sie wurden ans Ende Ihrer Reihenfolge gesetzt und kommen noch einmal dran. {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftBids.Opened.Title" xml:space="preserve">
+    <value>Bieterrunde geöffnet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShiftBids.Opened.Message" xml:space="preserve">
+    <value>{0} ist zum Bieten geöffnet. Wir benachrichtigen Sie, wenn Sie an der Reihe sind. {1}</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

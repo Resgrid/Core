@@ -36,6 +36,12 @@ namespace Resgrid.Model.Services
 		Task<bool> IsEnabledAsync(int departmentId);
 
 		/// <summary>
+		/// <see cref="IsEnabledAsync"/> with an unreadable state kept apart: true on, false confirmed off, null when the module setting or the
+		/// flag could not be read (<see cref="IsEnabledAsync"/> reads that as off). For callers that must not treat "unknown" as "no windows".
+		/// </summary>
+		Task<bool?> GetEnabledStateAsync(int departmentId);
+
+		/// <summary>
 		/// The department's (or one member's) windows overlapping [fromUtc, toUtc], weekly rows expanded in the department's time zone,
 		/// clipped to the range, ordered by start. Deleted, disabled and import-dormant members are left out.
 		/// </summary>
@@ -218,7 +224,16 @@ namespace Resgrid.Model.Services
 		/// <summary>A RequireReason (or Block) finding: going ahead needs a reason, recorded as an override.</summary>
 		public bool NeedsReason { get; set; }
 
+		/// <summary>
+		/// The check could not run (the module state or a read failed, or it was cancelled): no rule was evaluated, so "no findings" means
+		/// nothing. The gates in front of sign-up, assignment and trade still go ahead; an advisory reader (the schedule assistant) leaves the
+		/// proposal out rather than present it as clean.
+		/// </summary>
+		public bool CheckFailed { get; set; }
+
 		public static LaborRuleCheckResult None => new LaborRuleCheckResult();
+
+		public static LaborRuleCheckResult Failed => new LaborRuleCheckResult { CheckFailed = true };
 	}
 
 	/// <summary>Labor rules as data with the free safety packs (shifts plan §4.12; free).</summary>
@@ -228,9 +243,15 @@ namespace Resgrid.Model.Services
 		Task<bool> IsEnabledAsync(int departmentId);
 
 		/// <summary>
+		/// <see cref="IsEnabledAsync"/> with an unreadable state kept apart: true on, false confirmed off, null when the module setting or the
+		/// flag could not be read (<see cref="IsEnabledAsync"/> reads that as off).
+		/// </summary>
+		Task<bool?> GetEnabledStateAsync(int departmentId);
+
+		/// <summary>
 		/// Checks a proposal against the department's active rule sets that apply to the member's labor classes, at the given point, reading
-		/// the member's roster around it. No rule set, the flag off or a read failure: no findings (a failure is logged; scheduling is never
-		/// stopped by the checker being down).
+		/// the member's roster around it. No rule set or the flag off: no findings. A read failure (or an unreadable flag): no findings with
+		/// <see cref="LaborRuleCheckResult.CheckFailed"/> set (the failure is logged; scheduling is never stopped by the checker being down).
 		/// </summary>
 		Task<LaborRuleCheckResult> CheckAsync(LaborRuleCheckInput input, CancellationToken cancellationToken = default);
 

@@ -106,8 +106,8 @@
     <value>السماح برصيد سالب</value>
     <comment>machine-translated</comment>
   </data>
-  <data name="Amount" xml:space="preserve">
-    <value>المبلغ</value>
+  <data name="EstimatedCost" xml:space="preserve">
+    <value>التكلفة التقديرية</value>
     <comment>machine-translated</comment>
   </data>
   <data name="AmountOverride" xml:space="preserve">
@@ -219,7 +219,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="CalculatesConfirms" xml:space="preserve">
-    <value>يحسب Resgrid الساعات والأجور والملاحظات وفق قواعد إدارتك، وتراجع إدارتك كل رقم وتؤكده قبل صرف الرواتب.</value>
+    <value>يحسب Resgrid الساعات والأسعار والملاحظات وفق قواعد إدارتك، وتراجع إدارتك كل رقم وتؤكده، ويحسب نظام الرواتب لديك الأجر.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="CalendarHelp" xml:space="preserve">
@@ -536,10 +536,6 @@
   </data>
   <data name="EmployeeIdHelp" xml:space="preserve">
     <value>الرقم الذي يعرف به مزود الرواتب لديك هذا العضو؛ ويُكتب في ملف التصدير.</value>
-    <comment>machine-translated</comment>
-  </data>
-  <data name="EmployerCost" xml:space="preserve">
-    <value>تكلفة صاحب العمل</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Ends" xml:space="preserve">
@@ -919,7 +915,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="ExportPreset_earnings_per_period_csv" xml:space="preserve">
-    <value>CSV، صف واحد لكل عضو ورمز أجر، مع المعدل والمبلغ</value>
+    <value>CSV، صف واحد لكل عضو ورمز أجر، مع المعدل</value>
     <comment>machine-translated</comment>
   </data>
   <data name="ExportPreset_fixed_width_per_period" xml:space="preserve">
@@ -1136,8 +1132,12 @@
     <value>دفعة Workforce Pro متأخرة. يبقى الوقت والأجور متاحين حتى {0}.</value>
     <comment>machine-translated</comment>
   </data>
-  <data name="GrossPay" xml:space="preserve">
-    <value>الأجر الإجمالي</value>
+  <data name="EstimatedLaborCost" xml:space="preserve">
+    <value>تكلفة العمالة التقديرية</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EstimatedLaborCostNote" xml:space="preserve">
+    <value>الساعات × السعر، وهي تقدير لأغراض التخطيط. يحسب نظام الرواتب لديك الأجر.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Group" xml:space="preserve">
@@ -1217,11 +1217,11 @@
     <comment>machine-translated</comment>
   </data>
   <data name="IncludeAmounts" xml:space="preserve">
-    <value>تضمين المبالغ</value>
+    <value>تضمين الأسعار</value>
     <comment>machine-translated</comment>
   </data>
   <data name="IncludeAmountsHelp" xml:space="preserve">
-    <value>المبالغ بيانات أجر محمية: ضمّنها فقط إذا كان مزودك يستورد المبالغ بدل الساعات.</value>
+    <value>الأسعار بيانات أجر محمية: ضمّنها فقط إذا كان مزودك يستورد سعرًا مع الساعات. لا يتضمن الملف أي مبلغ أبدًا: يحسب نظام الرواتب لديك الأجر.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="IncludeHeader" xml:space="preserve">
@@ -1274,10 +1274,6 @@
   </data>
   <data name="LineSaved" xml:space="preserve">
     <value>تم حفظ السطر.</value>
-    <comment>machine-translated</comment>
-  </data>
-  <data name="LoadedCost" xml:space="preserve">
-    <value>التكلفة الكاملة</value>
     <comment>machine-translated</comment>
   </data>
   <data name="LockApproved" xml:space="preserve">
@@ -1349,11 +1345,11 @@
     <comment>machine-translated</comment>
   </data>
   <data name="MoneyNeedsReview" xml:space="preserve">
-    <value>راجع هذا الأجر قبل الاعتماد:</value>
+    <value>راجع هذه الأسعار قبل الاعتماد:</value>
     <comment>machine-translated</comment>
   </data>
   <data name="MoneyWithheld" xml:space="preserve">
-    <value>مبالغ الأجور محمية. تحقق لإظهارها.</value>
+    <value>الأسعار وتقديرات التكلفة محمية. تحقق لإظهارها.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Multiplier" xml:space="preserve">
@@ -1572,8 +1568,8 @@
     <value>الفترة التي تتضمن</value>
     <comment>machine-translated</comment>
   </data>
-  <data name="PremiumPay" xml:space="preserve">
-    <value>الأجر الإضافي</value>
+  <data name="EstimatedPremiumCost" xml:space="preserve">
+    <value>التكلفة التقديرية للعمل الإضافي والعلاوات</value>
     <comment>machine-translated</comment>
   </data>
   <data name="PresetDisclaimer" xml:space="preserve">
@@ -1757,7 +1753,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="ReportMixedCurrencies" xml:space="preserve">
-    <value>تم تسعير بطاقات الوقت المحددة بأكثر من عملة، لذلك لا تُعرض مبالغ الأجور. لا تزال الساعات معروضة.</value>
+    <value>تم تسعير بطاقات الوقت المحددة بأكثر من عملة، لذلك لا تُعرض التكاليف التقديرية. لا تزال الساعات معروضة.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Restore" xml:space="preserve">
@@ -2164,8 +2160,16 @@
     <value>أيام الانتظار</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Warning_amount_column_empty" xml:space="preserve">
+    <value>يحتوي هذا التخطيط على عمود مبلغ. لا تتضمن ملفات التصدير أي مبلغ أبدًا: يُكتب العمود فارغًا ويحسب نظام الرواتب لديك المبالغ من الساعات والوحدات والأسعار. احذف العمود من ملف التصدير.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Warning_amount_only_lines" xml:space="preserve">
+    <value>تحمل بعض السطور مبلغًا فقط، دون ساعات أو وحدات. تتضمن ملفات التصدير الساعات والوحدات والأسعار ولا تتضمن أي مبلغ أبدًا، لذا فهذه السطور غير موجودة في الملف: أدخلها في نظام الرواتب لديك.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="Warning_amounts_withheld" xml:space="preserve">
-    <value>تعذّرت قراءة المبالغ؛ تحقق من إعدادات البيانات المحمية.</value>
+    <value>تعذّرت قراءة الأسعار؛ تحقق من إعدادات البيانات المحمية.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Warning_cards_already_exported" xml:space="preserve">
@@ -2185,7 +2189,11 @@
     <comment>machine-translated</comment>
   </data>
   <data name="Warning_pay_codes_not_in_layout" xml:space="preserve">
-    <value>بعض رموز الأجر ليس لها عمود لساعاتها أو وحداتها أو مبلغها في هذا التخطيط، لذا فإن هذه القيم غير موجودة في الملف. أضف الرموز إلى PayCodes لأحد الأعمدة أو طابقها مع رمز يأخذه أحد الأعمدة.</value>
+    <value>بعض رموز الأجر ليس لها عمود لساعاتها أو وحداتها في هذا التخطيط، لذا فإن هذه القيم غير موجودة في الملف. أضف الرموز إلى PayCodes لأحد الأعمدة أو طابقها مع رمز يأخذه أحد الأعمدة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Warning_rates_merged" xml:space="preserve">
+    <value>تأخذ بعض صفوف هذا التخطيط بنودًا مدفوعة بأسعار مختلفة (صف واحد لكل عضو، أو عمود سعر يشمل عدة رموز أجر)، لذا يُترك سعرها فارغًا. تحقق من هذه الأسعار في نظام الرواتب، أو استخدم تجميعًا لكل فترة أو لكل يوم، وهو يُبقي كل سعر في صفه الخاص.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="When" xml:space="preserve">
@@ -2352,5 +2360,13 @@
   </data>
   <data name="OpenApproval" xml:space="preserve">
     <value>فتح الموافقة</value>
+  </data>
+  <data name="Preset_ca_federal" xml:space="preserve">
+    <value>قانون العمل الكندي (اتحادي)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset_ca_on_esa" xml:space="preserve">
+    <value>قانون معايير التوظيف في أونتاريو</value>
+    <comment>machine-translated</comment>
   </data>
 </root>

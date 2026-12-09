@@ -98,10 +98,10 @@ namespace Resgrid.Tests.Repositories
 			return new TimeOffRequestFilesRepository(p.Connections, p.Configuration, p.UnitOfWork, p.Queries);
 		}
 
-		// M0459 (SM3 leftovers) adds TimeOffRequests.Source, which the request entity writes.
+		// M0459 (SM3 leftovers) adds TimeOffRequests.Source and M0460 (SM8 bids) TimeOffRequests.SourceKey, which the request entity writes.
 		private IMigration[] Migrations() => IsPostgres
-			? new IMigration[] { new M0442_AddTimeOffPg(), new M0459_AddSeatOverridesAndReliefTimeOffPg() }
-			: new IMigration[] { new M0442_AddTimeOff(), new M0459_AddSeatOverridesAndReliefTimeOff() };
+			? new IMigration[] { new M0442_AddTimeOffPg(), new M0459_AddSeatOverridesAndReliefTimeOffPg(), new M0460_AddShiftBidsPg() }
+			: new IMigration[] { new M0442_AddTimeOff(), new M0459_AddSeatOverridesAndReliefTimeOff(), new M0460_AddShiftBids() };
 
 		[OneTimeSetUp]
 		public async Task Create_isolated_database()

@@ -1,0 +1,49 @@
+@model Resgrid.Web.Areas.User.Models.LaborAnalytics.LaborFundingSourcesView
+@using System.Globalization
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.LaborAnalytics.LaborAnalytics> L
+@*
+    Funding sources (Workforce Pro SM9): the grants, deployments and reimbursement claims hours are tagged to (names and references only).
+*@
+@{
+    ViewBag.Title = "Resgrid | " + L["FundingSources"];
+}
+@await Html.PartialAsync("_Shell")
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox">
+        <div class="ibox-content">
+            <p>
+                @if (Model.Access.CanManage) { <a class="btn btn-primary btn-sm" asp-action="FundingSource" asp-route-area="User" id="labor-new-source"><i class="fa fa-plus" aria-hidden="true"></i> @L["NewFundingSource"]</a> }
+                <a class="btn btn-default btn-sm" asp-action="Tagging" asp-route-area="User"><i class="fa fa-tag" aria-hidden="true"></i> @L["Tagging"]</a>
+                <a class="btn btn-default btn-sm" asp-action="Funding" asp-route-area="User">@L["View_funding"]</a>
+                @if (Model.IncludeArchived) { <a class="btn btn-default btn-sm" asp-action="FundingSources" asp-route-area="User">@L["HideArchived"]</a> }
+                else { <a class="btn btn-default btn-sm" asp-action="FundingSources" asp-route-area="User" asp-route-archived="true">@L["ShowArchived"]</a> }
+            </p>
+            @if (Model.Sources.Count == 0)
+            {
+                <p class="text-muted" id="labor-empty">@L["NoFundingSources"]</p>
+            }
+            else
+            {
+                <table class="table table-striped table-condensed" id="labor-funding-sources">
+                    <thead><tr><th>@L["Name"]</th><th>@L["Kind"]</th><th>@L["Reference"]</th><th>@L["Period"]</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var source in Model.Sources)
+                        {
+                            <tr>
+                                <td>@source.Name @if (source.IsArchived) { <span class="label label-default">@L["Archived"]</span> }</td>
+                                <td>@Resgrid.Services.LaborAnalyticsService.KindLabel(source.Kind, CultureInfo.CurrentUICulture)</td>
+                                <td>@source.Reference</td>
+                                <td>@source.StartDate?.ToString("d", CultureInfo.CurrentCulture)@(source.StartDate.HasValue || source.EndDate.HasValue ? " – " : "")@source.EndDate?.ToString("d", CultureInfo.CurrentCulture)</td>
+                                <td class="text-right">
+                                    <a class="btn btn-default btn-xs" asp-action="Tagging" asp-route-area="User" asp-route-source="@source.Id">@L["TaggedEntries"]</a>
+                                    @if (Model.Access.CanManage) { <a class="btn btn-default btn-xs" asp-action="FundingSource" asp-route-area="User" asp-route-id="@source.Id">@L["Edit"]</a> }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            <p class="text-muted small">@L["FundingSourcesHelp"]</p>
+        </div>
+    </div>
+</div>

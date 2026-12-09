@@ -1,0 +1,106 @@
+@using Resgrid.Web.Areas.User.Models
+@using Resgrid.Web.Areas.User.Models.ShiftPacks
+@using Resgrid.Web.Areas.User.Controllers
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftPacks.ShiftPacks> text
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Shifts.Shifts> shiftsLocalizer
+@*
+    Heading, section strip, flash messages and styles of the Shifts → Packs pages (SM9). ViewData["PacksSection"] the current section
+    (Index, Ecc, EmsDemand, Eoc, Deployments); ViewData["PacksTitle"] the page title (the module name when empty); ViewData["PacksSubtitle"] optional.
+*@
+@{
+    var moduleName = text["ModuleTitle"].Value;
+    var section = (string)ViewData["PacksSection"] ?? "Index";
+    var title = (string)ViewData["PacksTitle"] ?? moduleName;
+    var subtitle = (string)ViewData["PacksSubtitle"];
+    var shell = ViewData[ShiftPacksController.ShellKey] as ShiftPacksShellView ?? new ShiftPacksShellView();
+    var access = shell.Access;
+    var shiftsName = await departmentTerms.NameAsync(DepartmentTerms.Shifts, shiftsLocalizer["ShiftsHeader"].Value);
+    var tabs = new ModuleTabsView { Label = moduleName };
+    tabs.Tabs.Add(new ModuleTab(text["Tab.Hub"].Value, "fa-cubes", "ShiftPacks", "Index", section == "Index"));
+    if (access != null && access.CanConfigure)
+    {
+        if (access.Ecc) { tabs.Tabs.Add(new ModuleTab(text["Tab.Ecc"].Value, "fa-headphones", "ShiftPacks", "Ecc", section == "Ecc")); }
+        if (access.EmsDemand) { tabs.Tabs.Add(new ModuleTab(text["Tab.EmsDemand"].Value, "fa-ambulance", "ShiftPacks", "EmsDemand", section == "EmsDemand")); }
+        if (access.Eoc) { tabs.Tabs.Add(new ModuleTab(text["Tab.Eoc"].Value, "fa-sitemap", "ShiftPacks", "Eoc", section == "Eoc")); }
+        if (access.DeploymentAlerts) { tabs.Tabs.Add(new ModuleTab(text["Tab.Deployments"].Value, "fa-plane", "ShiftPacks", "Deployments", section == "Deployments")); }
+    }
+}
+<link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/module-workspace.css" asp-append-version="true" />
+<style>
+    .packs-num { text-align: right; white-space: nowrap; }
+    .packs-short { color: #ed5565; font-weight: bold; }
+    .packs-ok { color: #1ab394; }
+    .packs-cards { display: flex; flex-wrap: wrap; gap: 16px; }
+    .packs-card { flex: 1 1 280px; max-width: 420px; border: 1px solid #e7eaec; border-radius: 4px; padding: 16px; background: #fff; display: flex; flex-direction: column; }
+    .packs-card h3 { margin-top: 0; }
+    .packs-card .packs-card-note { font-size: 11px; color: #888; margin-top: 6px; }
+    .packs-card .packs-card-open { margin-top: auto; padding-top: 12px; }
+    .packs-filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; margin-bottom: 12px; }
+    .packs-filters .form-group { margin: 0; }
+    .packs-checks { columns: 2 220px; margin-bottom: 8px; }
+    .packs-checks label { display: block; font-weight: normal; break-inside: avoid; }
+    .packs-grid input { width: 46px; padding: 2px 4px; text-align: right; }
+    .packs-grid td, .packs-grid th { padding: 2px 4px !important; text-align: center; }
+    .packs-scroll { max-height: 520px; overflow-y: auto; }
+    .packs-chart { position: relative; height: 320px; }
+    .packs-level { border: 1px solid #e7eaec; border-radius: 4px; padding: 12px; margin-bottom: 12px; }
+    div.packs-inline { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; margin-bottom: 8px; }
+    div.packs-inline .form-group { margin: 0; }
+    .packs-inline input.form-control, .packs-inline select.form-control { min-width: 70px; }
+    .packs-inline input.packs-short-input { width: 80px; }
+    .packs-result dt { font-weight: normal; }
+    .packs-result dd { font-weight: bold; }
+    .packs-elsewhere { margin-top: 18px; }
+    .packs-actions { margin-top: 16px; }
+</style>
+<div class="row wrapper border-bottom white-bg page-heading rgw-page-heading">
+    <div class="col-sm-12">
+        <h2>@title</h2>
+        <ol class="breadcrumb">
+            <li><a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a></li>
+            <li><a asp-controller="Shifts" asp-action="Index" asp-route-area="User">@shiftsName</a></li>
+            @if (section == "Index")
+            {
+                <li class="active"><strong>@moduleName</strong></li>
+            }
+            else
+            {
+                <li><a asp-controller="ShiftPacks" asp-action="Index" asp-route-area="User">@moduleName</a></li>
+                <li class="active"><strong>@title</strong></li>
+            }
+        </ol>
+        @if (!string.IsNullOrEmpty(subtitle))
+        {
+            <small class="text-muted">@subtitle</small>
+        }
+    </div>
+    <div class="col-sm-12 rgw-module-navigation">
+        @* The Shifts workspace strip, then the packs' own sections as the lighter second strip. *@
+        @await Component.InvokeAsync("ShiftWorkspaceTabs", new { active = "Packs" })
+        @await Html.PartialAsync("~/Areas/User/Views/Shared/_ModuleTabs.cshtml", tabs)
+    </div>
+</div>
+@if (!string.IsNullOrEmpty(shell.Message))
+{
+    <div class="wrapper wrapper-content rgw-page packs-flash">
+        <div class="alert alert-success" role="status" id="packs-message"><i class="fa fa-check" aria-hidden="true"></i> @shell.Message</div>
+    </div>
+}
+@if (!string.IsNullOrEmpty(shell.Error))
+{
+    <div class="wrapper wrapper-content rgw-page packs-flash">
+        <div class="alert alert-danger" role="alert" id="packs-error">
+            <i class="fa fa-exclamation-circle" aria-hidden="true"></i> @shell.Error
+            @if (shell.ErrorDetails.Count > 0)
+            {
+                <ul>
+                    @foreach (var detail in shell.ErrorDetails)
+                    {
+                        <li>@detail</li>
+                    }
+                </ul>
+            }
+        </div>
+    </div>
+}

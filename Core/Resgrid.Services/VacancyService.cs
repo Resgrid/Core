@@ -51,6 +51,7 @@ namespace Resgrid.Services
 		private readonly Lazy<ICertificationService> _certifications;
 		private readonly Lazy<IShiftOutreachService> _outreach;
 		private readonly Lazy<ICommunicationService> _communication;
+		private readonly Lazy<ICallbackListService> _hiring;
 
 		public VacancyService(IStaffingVacanciesRepository vacancyRows, IVacancyCampaignsRepository campaignRows, IVacancyOffersRepository offerRows,
 			IVacancyOfferEventsRepository log, IVacancyOfferChainCheckpointsRepository checkpoints, ITimeOffRequestsRepository timeOff,
@@ -59,7 +60,7 @@ namespace Resgrid.Services
 			IMemberLeaveService leave, IUserProfileService profiles, IEventAggregator events, Lazy<IRosterService> roster,
 			Lazy<IShiftPositionsService> positions, Lazy<IMemberAvailabilityService> availability, Lazy<ILaborRulesService> labor,
 			Lazy<IShiftCoverageService> coverage, Lazy<ICertificationService> certifications, Lazy<IShiftOutreachService> outreach,
-			Lazy<ICommunicationService> communication)
+			Lazy<ICommunicationService> communication, Lazy<ICallbackListService> hiring)
 		{
 			_vacancyRows = vacancyRows;
 			_campaignRows = campaignRows;
@@ -86,6 +87,7 @@ namespace Resgrid.Services
 			_certifications = certifications;
 			_outreach = outreach;
 			_communication = communication;
+			_hiring = hiring;
 		}
 
 		#region Flag and access
@@ -294,12 +296,25 @@ namespace Resgrid.Services
 			var result = new List<MyVacancyOffer>();
 			if (string.IsNullOrWhiteSpace(userId) || !await IsEnabledAsync(departmentId))
 				return result;
-			var offers = await _offerRows.GetOpenForUserAsync(departmentId, userId, DateTime.UtcNow) ?? new List<VacancyOffer>();
-			foreach (var offer in offers.Where(o => o != null && o.DepartmentId == departmentId && Same(o.UserId, userId)))
+			// Offers waiting for an answer, and standing overtime-posting bids (SM6) until the award at close.
+			var offers = new List<VacancyOffer>(await _offerRows.GetOpenForUserAsync(departmentId, userId, DateTime.UtcNow) ?? new List<VacancyOffer>());
+			offers.AddRange(await _offerRows.GetBidsForUserAsync(departmentId, userId) ?? new List<VacancyOffer>());
+			var campaigns = new Dictionary<int, VacancyCampaign>();
+			var seen = new HashSet<int>();
+			foreach (var offer in offers.Where(o => o != null && o.DepartmentId == departmentId && Same(o.UserId, userId) && seen.Add(o.VacancyOfferId)))
 			{
 				var vacancy = await _vacancyRows.GetByIdForDepartmentAsync(departmentId, offer.StaffingVacancyId);
-				if (vacancy != null && vacancy.IsOpen)
-					result.Add(new MyVacancyOffer { Offer = offer, Vacancy = vacancy });
+				if (vacancy == null || !vacancy.IsOpen)
+					continue;
+				if (!campaigns.TryGetValue(offer.VacancyCampaignId, out var campaign))
+				{
+					campaign = await _campaignRows.GetByIdForDepartmentAsync(departmentId, offer.VacancyCampaignId);
+					campaigns[offer.VacancyCampaignId] = campaign = campaign != null && campaign.DepartmentId == departmentId ? campaign : null;
+				}
+				// A bid stands only while its posting campaign runs.
+				if (offer.Status == (int)VacancyOfferStatuses.Bid && campaign?.IsRunning != true)
+					continue;
+				result.Add(new MyVacancyOffer { Offer = offer, Vacancy = vacancy, Campaign = campaign });
 			}
 			return result.OrderBy(r => r.Vacancy.StartsOnUtc).ThenBy(r => r.Offer.VacancyOfferId).ToList();
 		}
@@ -351,7 +366,8 @@ namespace Resgrid.Services
 			var ids = new HashSet<int>(vacancies.Select(v => v.StaffingVacancyId));
 			var offers = (await _offerRows.GetSentSinceAsync(departmentId, since) ?? new List<VacancyOffer>())
 				.Where(o => o != null && o.DepartmentId == departmentId && ids.Contains(o.StaffingVacancyId)).ToList();
-			metrics.OffersSent = offers.Count;
+			// Deliveries only: a batch seat opened silently (the member already heard of the batch) and a bounce are not offers sent.
+			metrics.OffersSent = offers.Count(WasDelivered);
 			metrics.Accepted = offers.Count(o => o.Status == (int)VacancyOfferStatuses.Accepted);
 			metrics.Declined = offers.Count(o => o.Status == (int)VacancyOfferStatuses.Declined);
 			metrics.NoAnswer = offers.Count(o => o.Status == (int)VacancyOfferStatuses.NoAnswer);
@@ -360,6 +376,13 @@ namespace Resgrid.Services
 			metrics.OffersPerFill = metrics.FilledByOffer == 0 ? (decimal?)null : Math.Round((decimal)metrics.OffersSent / metrics.FilledByOffer, 2);
 			return metrics;
 		}
+
+		/// <summary>
+		/// The offer reached the member on at least one channel. A silent batch seat (marked sent with no channel so the member's availability
+		/// and expiry hold) and a bounce are not deliveries; neither is a send still in flight.
+		/// </summary>
+		internal static bool WasDelivered(VacancyOffer offer) =>
+			offer != null && offer.SentOn.HasValue && offer.ChannelsSent > 0 && offer.Status != (int)VacancyOfferStatuses.Bounced;
 
 		public async Task<VacancyDeliveryPolicy> GetDeliveryPolicyAsync(int departmentId)
 		{

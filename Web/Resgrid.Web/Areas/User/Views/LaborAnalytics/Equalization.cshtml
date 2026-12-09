@@ -1,0 +1,49 @@
+@model Resgrid.Web.Areas.User.Models.LaborAnalytics.LaborReportPage
+@using System.Globalization
+@using Resgrid.Model.LaborAnalytics
+@using Resgrid.Web.Areas.User.Models.TimePay
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.LaborAnalytics.LaborAnalytics> L
+@*
+    Overtime equalization by rank (Workforce Pro SM9): overtime hours worked per member, compared within their rank against the rank's mean;
+    members more than the threshold percent above the mean are flagged. Hours only. SM6 charged hours (offered or refused) are not in this view.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + L["View_equalization"];
+    var report = (LaborEqualizationReport)Model.Report;
+}
+@await Html.PartialAsync("_Shell")
+<div class="wrapper wrapper-content rgw-page">
+    <partial name="_ReportToolbar" model="Model" />
+    <div class="ibox">
+        <div class="ibox-content">
+            <div class="alert alert-info" role="status" id="labor-equalization-scope"><i class="fa fa-info-circle" aria-hidden="true"></i> @L["EqualizationScopeNote"]</div>
+            <p class="text-muted small">@string.Format(CultureInfo.CurrentCulture, L["EqualizationThreshold"].Value, report.ThresholdPercent.ToString("0.#", CultureInfo.CurrentCulture))</p>
+            @if (report.Ranks.Count == 0)
+            {
+                <p class="text-muted" id="labor-empty">@L["NoMembers"]</p>
+            }
+            @foreach (var rank in report.Ranks)
+            {
+                <h3>@rank.RankName <small>@string.Format(CultureInfo.CurrentCulture, L["RankSummary"].Value, TimePayForm.Hours(rank.MeanHours), TimePayForm.Hours(rank.MinHours), TimePayForm.Hours(rank.MaxHours), TimePayForm.Hours(rank.Spread))</small></h3>
+                <table class="table table-striped table-condensed labor-equalization-rank">
+                    <thead><tr><th>@L["Member"]</th><th class="text-right">@L["OvertimeHours"]</th><th class="text-right">@L["DeltaFromMean"]</th><th>@L["AboveThreshold"]</th></tr></thead>
+                    <tbody>
+                        @foreach (var member in rank.Members)
+                        {
+                            <tr class="@(member.AboveThreshold ? "warning" : null)">
+                                <td>@member.Name</td>
+                                <td class="text-right">@TimePayForm.Hours(member.OvertimeHours)</td>
+                                <td class="text-right">@(member.DeltaFromMean > 0 ? "+" : "")@TimePayForm.Hours(member.DeltaFromMean)</td>
+                                <td>@(member.AboveThreshold ? L["Yes"] : L["No"])</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            <p class="text-muted small">@L["RankNamesNote"]</p>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ReportScripts" model="Model" />
+}

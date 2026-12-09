@@ -11035,7 +11035,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="FeaturePurpose.workforce-time-pay" xml:space="preserve">
-    <value>Des feuilles de temps établies à partir du planning des gardes, des absences approuvées et de la pointeuse, calculées selon vos règles de paie et de conformité (périodes de travail pour les heures supplémentaires, limites de repos et règles conventionnelles ou syndicales), approuvées et verrouillées par période de paie, avec compteurs de congés, coût de main-d'œuvre et un fichier d'export que votre prestataire de paie importe. Resgrid calcule ; votre service confirme.</value>
+    <value>Des feuilles de temps établies à partir du planning des gardes, des absences approuvées et de la pointeuse, calculées selon vos règles de paie et de conformité (périodes de travail pour les heures supplémentaires, limites de repos et règles conventionnelles ou syndicales), approuvées et verrouillées par période de paie, avec compteurs de congés, un coût de main-d'œuvre estimé (heures × taux) et un fichier d'export d'heures, de codes de paie et de taux que votre prestataire de paie importe ; votre logiciel de paie calcule la paie, les impôts et les retenues. Resgrid calcule ; votre service confirme.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="FeatureSetup.workforce-time-pay" xml:space="preserve">
@@ -11580,6 +11580,165 @@
   </data>
   <data name="FeatureSetup.shift-sharing" xml:space="preserve">
     <value>Les membres ouvrent Quarts, puis Partage, et choisissent « S'abonner à mes quarts ». Donnez la permission « Partager les plannings de garde » aux rôles qui publient les tableaux ; ils créent sur la même page les flux du service, les liens en direct et les affichages de caserne. Chaque lien n'est affiché qu'une fois et peut être remplacé ou désactivé.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ManageShiftBids" xml:space="preserve">
+    <value>Gérer le choix des gardes et l'ancienneté</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ManageShiftBids" xml:space="preserve">
+    <value>Qui peut mener les tours de choix des gardes (configurer, ouvrir, suspendre, clôturer et annuler un tour, passer le tour d'un participant, prolonger le délai d'un participant, annuler un choix et enregistrer un choix pour le compte d'un membre) et modifier la liste d'ancienneté, les grades et les règles d'ancienneté. Le membre qui agit a aussi besoin d'une place Workforce Pro. Les membres choisissent à leur tour sans cette autorisation. Sans réglage, administrateurs du service uniquement.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.workforce-shift-bids" xml:space="preserve">
+    <value>Enchères et ancienneté</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.workforce-shift-bids" xml:space="preserve">
+    <value>Les membres enchérissent par ordre d’ancienneté pour des jours de congé, des affectations de garde, des jours de relève ou des postes. Chaque choix s’applique immédiatement, un tour écoulé passe au membre suivant et chaque saut est enregistré avec son motif.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.workforce-shift-bids" xml:space="preserve">
+    <value>Activez les enchères dans Workforce Pro et remplissez la liste d’ancienneté et les grades. Créez ensuite une ronde, vérifiez l’aperçu de l’ordre et ouvrez-la. Resgrid classe les membres selon les dates d’ancienneté et les grades que votre service saisit ; il ne décide pas de ce que l’ancienneté signifie au titre de votre convention.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.bid-round-stalled" xml:space="preserve">
+    <value>Une ronde d’enchères n’avance pas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.bid-round-stalled" xml:space="preserve">
+    <value>Une ronde d’enchères en cours a un tour ou une échéance dépassés de plus de 30 minutes, ou des membres en attente sans personne au tour, ou une ronde est en pause depuis plus de 3 jours. Les tours avancent normalement toutes les 5 minutes ; une ronde en cours qui reste bloquée signifie que la tâche des enchères ne s’exécute pas ou que le module Workforce Pro a expiré.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.bid-round-stalled" xml:space="preserve">
+    <value>Ouvrez Gardes, puis Enchères, puis Rondes et le tableau de la ronde. Reprenez ou clôturez une ronde en pause, ou prolongez ou sautez le tour en cours. Si des rondes en cours restent bloquées, demandez à votre administrateur de vérifier la tâche des enchères.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.bid-bidder-timed-out" xml:space="preserve">
+    <value>Des tours d’enchères expirent</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.bid-bidder-timed-out" xml:space="preserve">
+    <value>Au cours des 7 derniers jours, des tours de membres dans une ronde d’enchères active ont expiré avant leur choix ; ils ont été sautés ou déplacés en fin de file. Chaque saut est enregistré avec son motif, mais le membre a perdu sa place dans l’ordre d’ancienneté.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.bid-bidder-timed-out" xml:space="preserve">
+    <value>Ouvrez Gardes, puis Enchères, puis Rondes et le tableau de la ronde pour voir quels tours ont expiré. Envisagez une durée de tour plus longue, des avis pour que les membres sachent quand leur tour commence, ou l’enregistrement d’un choix au nom d’un membre.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ManageActivityPoints" xml:space="preserve">
+    <value>Gérer les points d'activité</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ManageActivityPoints" xml:space="preserve">
+    <value>Qui peut configurer le programme de points d'activité, créditer et annuler des points, statuer sur les demandes de correction et lire les points de tous ainsi que le rapport annuel des crédits de service. Les membres voient leurs propres points lorsque le programme le permet. Sans réglage, seuls les administrateurs du service.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ViewLaborAnalytics" xml:space="preserve">
+    <value>Voir les analyses du travail</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ViewLaborAnalytics" xml:space="preserve">
+    <value>Qui peut lire les analyses du travail de Workforce Pro avec les coûts estimés (dépenses et prévision d'heures supplémentaires, budgets, passif de congés, prévisions, équilibrage), saisir les budgets et sources de financement, affecter des heures, conserver des rapports partagés et exporter. Les gestionnaires de la paie, exportateurs de paie et approbateurs de feuilles de temps voient aussi les vues des membres dont ils voient la paie. Sans réglage, seuls les administrateurs du service. Coût estimé = heures × (taux de base × multiplicateur du code de paie) ; votre système de paie calcule la paie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-packs" xml:space="preserve">
+    <value>Modules de quarts</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-packs" xml:space="preserve">
+    <value>Outils facultatifs pour certains types de service : points d'activité des bénévoles, rapports d'objectifs d'intervention, module centre de communications d'urgence (ECC), courbes de demande SMU, module centre des opérations d'urgence (COU) et alertes de rotation des déploiements SAR/feux de forêt.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-packs" xml:space="preserve">
+    <value>Ouvrez Quarts › Modules. Désactivez l'indicateur d'un module pour le masquer. Les administrateurs du service configurent chaque module ; les valeurs prédéfinies sont des valeurs de départ à confirmer pour votre juridiction.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-activity-points" xml:space="preserve">
+    <value>Points d'activité</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-activity-points" xml:space="preserve">
+    <value>Crédite en points les interventions, formations, exercices, gardes et autres activités des bénévoles, avec des plafonds et un seuil annuels, et produit le rapport annuel des crédits de service (par exemple pour un programme de prime d'ancienneté).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-activity-points" xml:space="preserve">
+    <value>Ouvrez Quarts › Modules › Points d'activité, choisissez un préréglage ou un programme personnalisé, associez les catégories aux interventions, formations, types de calendrier et quarts, puis synchronisez. Accordez Gérer les points d'activité aux personnes qui gèrent le programme.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.shift-response-objectives" xml:space="preserve">
+    <value>Objectifs d'intervention</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.shift-response-objectives" xml:space="preserve">
+    <value>Mesure les délais de traitement d'alerte, de départ, de trajet et de rassemblement du personnel par rapport aux objectifs que vous fixez (avec des valeurs de départ inspirées de NFPA 1710 et 1720) et indique la fréquence à laquelle chacun a été atteint.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.shift-response-objectives" xml:space="preserve">
+    <value>Ouvrez Quarts › Modules › Objectifs d'intervention, partez d'un préréglage, adaptez délais, types d'appels et pourcentages à votre propre norme et lancez le rapport sur une période. Il indique la fréquence d'atteinte d'un objectif ; il ne certifie jamais la conformité.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.workforce-labor-analytics" xml:space="preserve">
+    <value>Analyses du travail</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.workforce-labor-analytics" xml:space="preserve">
+    <value>Heures supplémentaires et coût estimé par membre, grade, poste, cause et caserne, prévision par rapport à votre budget, passif de congés estimé, prévisions de congés et de postes vacants, équilibrage par grade et affectation aux sources de financement pour remboursement, avec rapports enregistrés et exports. Coût estimé = heures × (taux de base × multiplicateur du code de paie) ; votre système de paie calcule la paie.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.workforce-labor-analytics" xml:space="preserve">
+    <value>Activez Workforce.LaborAnalytics avec Temps et paie, ouvrez Quarts › Analyses du travail, saisissez un budget annuel et les subventions ou demandes de remboursement, puis affectez-y les heures supplémentaires. Accordez Voir les analyses du travail aux personnes qui gèrent ces dépenses.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Feature.ai-schedule-assistant" xml:space="preserve">
+    <value>Assistant de planification</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.ai-schedule-assistant" xml:space="preserve">
+    <value>Rédige un ordre de rappel et des propositions pour les manques de couverture (montées, échanges, remplacements), avec une raison pour chacune. Consultatif uniquement : une personne décide et rien ne change tant qu'elle ne l'a pas fait.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureValue.ai-schedule-assistant" xml:space="preserve">
+    <value>Les officiers voient une présélection prête et un brouillon de message d'offre au lieu de parcourir le tableau de service à la main.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureExample.ai-schedule-assistant" xml:space="preserve">
+    <value>Un ambulancier se déclare malade pour ce soir : l'assistant classe les membres éligibles selon leurs heures de service des deux dernières semaines et rédige l'offre.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.ai-schedule-assistant" xml:space="preserve">
+    <value>Avec le module Enhanced AI, activez Ai.ScheduleAssistant. Utilisez ensuite Demander à l'assistant sur la page d'un rappel ouvert ou dans Quarts › Couverture. Le modèle ne voit aucun nom ni coordonnée.</value>
+  </data>
+  <data name="Feature.hiring-assistant" xml:space="preserve">
+    <value>Listes de rappel par rang (Hiring Assistant)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeaturePurpose.hiring-assistant" xml:space="preserve">
+    <value>Des listes de classement (listes de rappel, d'heures supplémentaires ou d'embauche) qui décident qui est sollicité en premier pour les heures supplémentaires volontaires et qui est rappelé d'office ou maintenu en poste quand personne ne se porte volontaire. Un rappel par rang propose un poste vacant membre par membre en suivant la liste, le publie pour candidatures ou affecte d'office le membre suivant d'une liste obligatoire, et chaque offre, refus et garde effectuée est imputé dans un registre non modifiable qui peut être rejoué. Resgrid classe selon vos règles ; votre service confirme.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FeatureSetup.hiring-assistant" xml:space="preserve">
+    <value>Lorsque Workforce Pro et le Hiring Assistant sont actifs pour votre service, ouvrez Gardes, Rappels, Listes de rappel et créez une liste à partir d'un modèle : moins d'heures, rotation à l'ancienneté, ordre de maintien en poste, affectation d'office à l'ancienneté inverse ou publication d'heures supplémentaires. Vérifiez qui la liste couvre, comment chaque réponse est imputée, quand elle est remise à zéro et sa chaîne de repli, puis lancez un rappel par rang depuis un poste vacant. Donnez Gérer les listes de rappel aux rôles qui tiennent les listes ; lancer des rappels par rang nécessite Gérer les postes vacants et les rappels, et les affectations d'office nécessitent les deux. Les modèles sont des exemples, pas un conseil juridique ou contractuel : confirmez-les avec votre accord et votre juridiction.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Permission.ManageCallbackLists" xml:space="preserve">
+    <value>Gérer les listes de rappel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PermissionHelp.ManageCallbackLists" xml:space="preserve">
+    <value>Qui peut créer et modifier les listes de classement du Hiring Assistant, définir les niveaux et les exemptions, déplacer des membres, remettre une liste à zéro, corriger une imputation (jamais la sienne) et consulter le classement, les imputations, les relectures et les indicateurs de chaque liste. Les affectations d'office nécessitent cette autorisation avec Gérer les postes vacants et les rappels sur le poste vacant ; les rappels par rang et les publications ne nécessitent que Gérer les postes vacants et les rappels, et chaque membre voit sa propre place sans elle. Pas de verrouillage par groupe : les listes valent pour tout le service. Sans réglage, administrateurs du service uniquement.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rule.callback-ledger-broken" xml:space="preserve">
+    <value>Le registre des imputations des listes de rappel n'a pas passé la vérification</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleWhy.callback-ledger-broken" xml:space="preserve">
+    <value>La chaîne de hachage du registre des imputations des listes de rappel du service ne se vérifie pas : une ligne a donc été modifiée ou supprimée hors de Resgrid. L'enregistrement de qui a été imputé pour quelle offre, quel refus ou quelle garde, et donc l'ordre de chaque liste, n'est plus fiable.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RuleNext.callback-ledger-broken" xml:space="preserve">
+    <value>Ouvrez Gardes, puis Rappels, puis Listes de rappel, lancez Vérifier pour trouver la première entrée fautive et contactez le support Resgrid. Ne modifiez pas la base de données à la main.</value>
     <comment>machine-translated</comment>
   </data>
 </root>

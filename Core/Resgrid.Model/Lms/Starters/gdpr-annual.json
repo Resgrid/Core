@@ -1,0 +1,13 @@
+{
+  "key": "gdpr-annual",
+  "revision": 1,
+  "kind": "scorm",
+  "title": "GDPR annual refresher",
+  "code": "RG-GDPR",
+  "summary": "Apply core GDPR principles, route individual rights requests, and report suspected personal data breaches promptly.",
+  "tags": "annual, GDPR, privacy, data protection",
+  "hours": 0.42,
+  "license": "resgrid-starter",
+  "overview": "<p>Apply core GDPR principles, route individual rights requests, and report suspected personal data breaches promptly.</p><p>Use with the organization's data protection, individual rights and incident reporting procedures.</p>",
+  "category": "WC-DATA"
+}

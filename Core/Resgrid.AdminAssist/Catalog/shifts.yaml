@@ -2213,6 +2213,93 @@
       "DocsPath": "/web-app/shifts/#emergency-recall"
     },
     {
+      "Id": "shift-packs",
+      "AreaId": "shifts",
+      "LabelKey": "Feature.shift-packs",
+      "PurposeKey": "FeaturePurpose.shift-packs",
+      "ValueKey": "AreaValue.shifts",
+      "ExampleKey": "AreaExample.shifts",
+      "AdoptionKey": "FeatureSetup.shift-packs",
+      "ReleaseStatus": "available",
+      "Location": {
+        "Controller": "ShiftPacks",
+        "Action": "Index"
+      },
+      "Requirements": [
+        {
+          "Kind": "module",
+          "Id": "Shifts"
+        }
+      ],
+      "SettingIds": [
+        "module.ShiftsDisabled"
+      ],
+      "RuleIds": [],
+      "Prominence": "Detail",
+      "DocsPath": "/web-app/shift-packs/"
+    },
+    {
+      "Id": "shift-activity-points",
+      "AreaId": "shifts",
+      "LabelKey": "Feature.shift-activity-points",
+      "PurposeKey": "FeaturePurpose.shift-activity-points",
+      "ValueKey": "AreaValue.shifts",
+      "ExampleKey": "AreaExample.shifts",
+      "AdoptionKey": "FeatureSetup.shift-activity-points",
+      "ReleaseStatus": "available",
+      "Location": {
+        "Controller": "ActivityPoints",
+        "Action": "Index"
+      },
+      "Requirements": [
+        {
+          "Kind": "module",
+          "Id": "Shifts"
+        },
+        {
+          "Kind": "flag",
+          "Id": "Shifts.ActivityPoints"
+        }
+      ],
+      "SettingIds": [
+        "permission.ManageActivityPoints",
+        "module.ShiftsDisabled"
+      ],
+      "RuleIds": [],
+      "Prominence": "Detail",
+      "DocsPath": "/web-app/shift-packs/#activity-points"
+    },
+    {
+      "Id": "shift-response-objectives",
+      "AreaId": "shifts",
+      "LabelKey": "Feature.shift-response-objectives",
+      "PurposeKey": "FeaturePurpose.shift-response-objectives",
+      "ValueKey": "AreaValue.shifts",
+      "ExampleKey": "AreaExample.shifts",
+      "AdoptionKey": "FeatureSetup.shift-response-objectives",
+      "ReleaseStatus": "available",
+      "Location": {
+        "Controller": "ResponseObjectives",
+        "Action": "Index"
+      },
+      "Requirements": [
+        {
+          "Kind": "module",
+          "Id": "Shifts"
+        },
+        {
+          "Kind": "flag",
+          "Id": "Shifts.ResponseObjectives"
+        }
+      ],
+      "SettingIds": [
+        "module.ShiftsDisabled"
+      ],
+      "RuleIds": [],
+      "Prominence": "Detail",
+      "DocsPath": "/web-app/shift-packs/#response-objectives"
+    },
+    {
       "Id": "shift-workspace",
       "AreaId": "shifts",
       "LabelKey": "Feature.shift-workspace",

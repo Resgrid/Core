@@ -1162,4 +1162,13 @@
   <data name="Refusal.BlackoutOn" xml:space="preserve">
     <value>Time off cannot be requested on: {0} (blackout dates).</value>
   </data>
+  <data name="Outcome.GrantedByBid" xml:space="preserve">
+    <value>Granted by a bid round</value>
+  </data>
+  <data name="BidBadge" xml:space="preserve">
+    <value>Bid pick</value>
+  </data>
+  <data name="BidHelp" xml:space="preserve">
+    <value>A vacation pick in a bid round granted these days. Only the round can change it: a manager voids the pick from Shifts &gt; Bids.</value>
+  </data>
 </root>

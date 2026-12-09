@@ -306,15 +306,40 @@ namespace Resgrid.Model.DepartmentTasks
 			[typeof(Resgrid.Model.WorkforcePay.WorkforcePayrollExportProfile)] = "WorkforcePayrollExportProfiles",
 			[typeof(Resgrid.Model.WorkforcePay.WorkforcePayrollExportBatch)] = "WorkforcePayrollExportBatches",
 			// SM7 gap pass (M0458): time clock kiosks.
-			[typeof(Resgrid.Model.WorkforcePay.WorkforceTimeClockKiosk)] = "WorkforceTimeClockKiosks"
+			[typeof(Resgrid.Model.WorkforcePay.WorkforceTimeClockKiosk)] = "WorkforceTimeClockKiosks",
+			// SM8 bids and seniority: seniority list and policy, bid rounds, options, bidders, the append-only pick ledger and seat holders
+			// (ShiftBids/ShiftBidModels.cs).
+			[typeof(Resgrid.Model.ShiftBids.WorkforceMemberSeniority)] = "WorkforceMemberSeniorities",
+			[typeof(Resgrid.Model.ShiftBids.WorkforceSeniorityPolicy)] = "WorkforceSeniorityPolicies",
+			[typeof(Resgrid.Model.ShiftBids.WorkforceBidRound)] = "WorkforceBidRounds",
+			[typeof(Resgrid.Model.ShiftBids.WorkforceBidOption)] = "WorkforceBidOptions",
+			[typeof(Resgrid.Model.ShiftBids.WorkforceBidder)] = "WorkforceBidders",
+			[typeof(Resgrid.Model.ShiftBids.WorkforceBidPick)] = "WorkforceBidPicks",
+			[typeof(Resgrid.Model.ShiftBids.WorkforcePositionHolder)] = "WorkforcePositionHolders",
+			// SM9 segment packs (M0461, free; ShiftPacks/*.cs): pack settings, activity point credits and corrections, deployment rotation alerts.
+			[typeof(Resgrid.Model.ShiftPacks.ShiftPackSetting)] = "ShiftPackSettings",
+			[typeof(Resgrid.Model.ShiftPacks.ActivityCreditEntry)] = "ActivityCreditEntries",
+			[typeof(Resgrid.Model.ShiftPacks.ActivityCreditCorrection)] = "ActivityCreditCorrections",
+			[typeof(Resgrid.Model.ShiftPacks.DeploymentRotationAlert)] = "DeploymentRotationAlerts",
+			// SM9 labor analytics (M0462, Workforce Pro; LaborAnalytics/LaborAnalyticsModels.cs): budgets (private amounts), funding sources and
+			// tags, saved report definitions.
+			[typeof(Resgrid.Model.LaborAnalytics.WorkforceLaborBudget)] = "WorkforceLaborBudgets",
+			[typeof(Resgrid.Model.LaborAnalytics.WorkforceFundingSource)] = "WorkforceFundingSources",
+			[typeof(Resgrid.Model.LaborAnalytics.WorkforceFundingTag)] = "WorkforceFundingTags",
+			[typeof(Resgrid.Model.LaborAnalytics.WorkforceLaborSavedReport)] = "WorkforceLaborSavedReports"
 		};
 
 		/// <summary>The binary ADP field of a task file's bytes (departmenttaskfiles.data, catalog 40).</summary>
 		public const string FileDataFieldId = "departmenttaskfiles.data";
 
 		/// <summary>Rows written once and never changed. The repository refuses an update or delete of these.</summary>
-		public static readonly IReadOnlyCollection<Type> AppendOnly = new HashSet<Type>(new[] { typeof(DepartmentTaskEvent), typeof(ChecklistReviewAction) }
-			.Concat(Resgrid.Model.WorkforcePay.WorkforcePayTables.AppendOnly));
+		public static readonly IReadOnlyCollection<Type> AppendOnly = new HashSet<Type>(new[]
+			{
+				typeof(DepartmentTaskEvent), typeof(ChecklistReviewAction),
+				// SM9: a credit is corrected by a reversing entry, never edited. (A deployment rotation alert is updated: its claim records the handoff.)
+				typeof(Resgrid.Model.ShiftPacks.ActivityCreditEntry)
+			}
+			.Concat(Resgrid.Model.WorkforcePay.WorkforcePayTables.AppendOnly).Concat(Resgrid.Model.ShiftBids.ShiftBidTables.AppendOnly));
 
 		/// <summary>Tables whose Content is wholly private (ADP; sealed column "Content", marker "IsProtected").</summary>
 		public static readonly IReadOnlyCollection<string> ProtectedContent = new HashSet<string>(StringComparer.Ordinal)

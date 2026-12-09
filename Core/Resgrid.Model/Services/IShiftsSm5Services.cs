@@ -148,7 +148,10 @@ namespace Resgrid.Model.Services
 		/// <summary>A labor rule now blocks the member from this seat (checked again at accept).</summary>
 		Blocked = 6,
 		/// <summary>The member is now rostered over the window or on leave.</summary>
-		Conflict = 7
+		Conflict = 7,
+
+		/// <summary>Workforce Pro SM6 overtime posting: the bid is recorded; list order awards the seat when bidding closes.</summary>
+		BidRecorded = 8
 	}
 
 	public sealed class OfferResponseResult
@@ -298,6 +301,38 @@ namespace Resgrid.Model.Services
 		/// </summary>
 		Task<OfferResponseResult> RespondByTokenAsync(int departmentId, string token, string userId, bool accept, OutreachResponseChannels channel,
 			CancellationToken cancellationToken = default);
+
+		// ---- Workforce Pro SM6 hiring assistant (§4.11): ranked and posting callbacks, multi-vacancy batches and forced hire. Each needs the
+		// Workforce.HiringAssistant gate, the add-on in force and the acting member's seat (D33); campaigns need Manage Vacancies (150), forced
+		// hire Manage Callback Lists (156) too. After a lapse ranked starts are refused and first-come campaigns keep working (D34). ----
+
+		/// <summary>What a ranked or posting start would do (no writes): the list chain, the ordered candidates and skips, the posting close.</summary>
+		Task<Resgrid.Model.Hiring.HiringOutcome<Resgrid.Model.Hiring.RankedCampaignPreview>> PreviewRankedCampaignAsync(
+			Resgrid.Model.Hiring.RankedCampaignRequest request, string userId, CancellationToken cancellationToken = default);
+
+		/// <summary>
+		/// Starts a ranked (list order, wave by wave) or posting (members bid until the close; list order awards) campaign for one vacancy, or a
+		/// batch of linked campaigns sharing a batch key for several vacancies (each member hears once and picks a seat). Snapshots every list
+		/// in the fallback chain, records skips on the ledger, and sends wave 1 (audited CampaignStarted).
+		/// </summary>
+		Task<Resgrid.Model.Hiring.HiringOutcome<List<VacancyCampaign>>> StartRankedCampaignAsync(Resgrid.Model.Hiring.RankedCampaignRequest request,
+			Resgrid.Model.Vacancies.VacancyActor actor, CancellationToken cancellationToken = default);
+
+		/// <summary>What forced hire would pick now (no writes): the mandatory list's order with each member's skip reason.</summary>
+		Task<Resgrid.Model.Hiring.HiringOutcome<Resgrid.Model.Hiring.ForcedHireResult>> PreviewForcedHireAsync(Resgrid.Model.Hiring.ForcedHireRequest request,
+			string userId, CancellationToken cancellationToken = default);
+
+		/// <summary>
+		/// Forced hire (mandatory overtime, holdover order): the mandatory list's next member who can sit in the seat, or a chosen one with an
+		/// override reason (members above are recorded Bypassed). Fills the vacancy (FilledVia ForcedHire), assigns through the shift path,
+		/// charges the ledger per policy (default: no hours), snapshots the list and notifies the member. Audited ForcedHireAssigned (and
+		/// CallbackOrderOverridden); raises ForcedHireAssigned and VacancyFilled.
+		/// </summary>
+		Task<Resgrid.Model.Hiring.HiringOutcome<Resgrid.Model.Hiring.ForcedHireResult>> ForceHireAsync(Resgrid.Model.Hiring.ForcedHireRequest request,
+			Resgrid.Model.Vacancies.VacancyActor actor, CancellationToken cancellationToken = default);
+
+		/// <summary>The member's open offers in a multi-vacancy batch (the seats they can pick between).</summary>
+		Task<List<Resgrid.Model.Vacancies.MyVacancyOffer>> GetBatchOffersAsync(int departmentId, string batchKey, string userId);
 	}
 
 	public enum RecallResponseOutcomes

@@ -1,0 +1,12 @@
+{
+  "key": "responder-behavioral-health",
+  "revision": 1,
+  "kind": "scorm",
+  "title": "Responder behavioral health and peer support",
+  "code": "RG-PEER",
+  "summary": "Recognize critical-incident stress, start supportive conversations, and connect a peer with the right help.",
+  "tags": "behavioral health, peer support, wellness",
+  "hours": 0.42,
+  "license": "resgrid-starter",
+  "overview": "<p>Recognize critical-incident stress, start supportive conversations, and connect a peer with the right help.</p><p>Use with the department's peer team, employee assistance program and emergency contact information.</p>"
+}

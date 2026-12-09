@@ -106,8 +106,8 @@
     <value>Tillåt negativt saldo</value>
     <comment>machine-translated</comment>
   </data>
-  <data name="Amount" xml:space="preserve">
-    <value>Belopp</value>
+  <data name="EstimatedCost" xml:space="preserve">
+    <value>Ber. kostnad</value>
     <comment>machine-translated</comment>
   </data>
   <data name="AmountOverride" xml:space="preserve">
@@ -219,7 +219,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="CalculatesConfirms" xml:space="preserve">
-    <value>Resgrid beräknar timmar, lön och avvikelser utifrån din organisations regler; din organisation granskar och bekräftar varje uppgift före lönekörning.</value>
+    <value>Resgrid beräknar timmar, taxor och avvikelser utifrån din organisations regler; din organisation granskar och bekräftar varje uppgift, och ditt lönesystem beräknar lönen.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="CalendarHelp" xml:space="preserve">
@@ -536,10 +536,6 @@
   </data>
   <data name="EmployeeIdHelp" xml:space="preserve">
     <value>Det nummer som din löneleverantör känner medlemmen under; det skrivs in i exportfilen.</value>
-    <comment>machine-translated</comment>
-  </data>
-  <data name="EmployerCost" xml:space="preserve">
-    <value>Arbetsgivarkostnad</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Ends" xml:space="preserve">
@@ -919,7 +915,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="ExportPreset_earnings_per_period_csv" xml:space="preserve">
-    <value>CSV, en rad per medlem och lönekod, med sats och belopp</value>
+    <value>CSV, en rad per medlem och lönekod, med sats</value>
     <comment>machine-translated</comment>
   </data>
   <data name="ExportPreset_fixed_width_per_period" xml:space="preserve">
@@ -1136,8 +1132,12 @@
     <value>Betalningen för Workforce Pro är försenad. Tid och lön är tillgängligt till och med {0}.</value>
     <comment>machine-translated</comment>
   </data>
-  <data name="GrossPay" xml:space="preserve">
-    <value>Bruttolön</value>
+  <data name="EstimatedLaborCost" xml:space="preserve">
+    <value>Beräknad arbetskostnad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EstimatedLaborCostNote" xml:space="preserve">
+    <value>Timmar × taxa, en uppskattning för planering. Ditt lönesystem beräknar lönen.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Group" xml:space="preserve">
@@ -1217,11 +1217,11 @@
     <comment>machine-translated</comment>
   </data>
   <data name="IncludeAmounts" xml:space="preserve">
-    <value>Ta med belopp</value>
+    <value>Ta med taxor</value>
     <comment>machine-translated</comment>
   </data>
   <data name="IncludeAmountsHelp" xml:space="preserve">
-    <value>Belopp är skyddade löneuppgifter: ta bara med dem om din leverantör importerar belopp i stället för timmar.</value>
+    <value>Taxor är skyddade löneuppgifter: ta bara med dem om din leverantör importerar en taxa tillsammans med timmarna. Filen innehåller aldrig något belopp: ditt lönesystem beräknar lönen.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="IncludeHeader" xml:space="preserve">
@@ -1274,10 +1274,6 @@
   </data>
   <data name="LineSaved" xml:space="preserve">
     <value>Raden sparades.</value>
-    <comment>machine-translated</comment>
-  </data>
-  <data name="LoadedCost" xml:space="preserve">
-    <value>Fullständig kostnad</value>
     <comment>machine-translated</comment>
   </data>
   <data name="LockApproved" xml:space="preserve">
@@ -1349,11 +1345,11 @@
     <comment>machine-translated</comment>
   </data>
   <data name="MoneyNeedsReview" xml:space="preserve">
-    <value>Kontrollera den här lönen innan du godkänner:</value>
+    <value>Kontrollera de här taxorna innan du godkänner:</value>
     <comment>machine-translated</comment>
   </data>
   <data name="MoneyWithheld" xml:space="preserve">
-    <value>Löneuppgifter är skyddade. Verifiera dig för att visa dem.</value>
+    <value>Taxor och kostnadsuppskattningar är skyddade. Verifiera dig för att visa dem.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Multiplier" xml:space="preserve">
@@ -1572,8 +1568,8 @@
     <value>Period som innehåller</value>
     <comment>machine-translated</comment>
   </data>
-  <data name="PremiumPay" xml:space="preserve">
-    <value>Tilläggslön</value>
+  <data name="EstimatedPremiumCost" xml:space="preserve">
+    <value>Beräknad kostnad för övertid och tillägg</value>
     <comment>machine-translated</comment>
   </data>
   <data name="PresetDisclaimer" xml:space="preserve">
@@ -1757,7 +1753,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="ReportMixedCurrencies" xml:space="preserve">
-    <value>De valda tidrapporterna har prissatts i mer än en valuta, så lönebelopp visas inte. Timmarna redovisas fortfarande.</value>
+    <value>De valda tidrapporterna har prissatts i mer än en valuta, så beräknade kostnader visas inte. Timmarna redovisas fortfarande.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Restore" xml:space="preserve">
@@ -2164,8 +2160,16 @@
     <value>Karensdagar</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Warning_amount_column_empty" xml:space="preserve">
+    <value>Den här layouten har en beloppskolumn. Exportfiler innehåller aldrig något belopp: kolumnen skrivs tom och ditt lönesystem beräknar beloppen utifrån timmar, enheter och taxor. Ta bort kolumnen från profilen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Warning_amount_only_lines" xml:space="preserve">
+    <value>Vissa rader har bara ett belopp, utan timmar eller enheter. Exportfiler innehåller timmar, enheter och taxor, aldrig något belopp, så de här raderna finns inte i filen: för in dem i ditt lönesystem.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="Warning_amounts_withheld" xml:space="preserve">
-    <value>Belopp kunde inte läsas; kontrollera inställningarna för skyddade uppgifter.</value>
+    <value>Taxor kunde inte läsas; kontrollera inställningarna för skyddade uppgifter.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Warning_cards_already_exported" xml:space="preserve">
@@ -2185,7 +2189,11 @@
     <comment>machine-translated</comment>
   </data>
   <data name="Warning_pay_codes_not_in_layout" xml:space="preserve">
-    <value>Vissa lönekoder saknar kolumn för sina timmar, enheter eller belopp i den här layouten, så de värdena finns inte i filen. Lägg till koderna i en kolumns PayCodes eller koppla dem till en kod som en kolumn tar med.</value>
+    <value>Vissa lönekoder saknar kolumn för sina timmar eller enheter i den här layouten, så de värdena finns inte i filen. Lägg till koderna i en kolumns PayCodes eller koppla dem till en kod som en kolumn tar med.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Warning_rates_merged" xml:space="preserve">
+    <value>Vissa rader i den här layouten tar med poster med olika taxor (en rad per medlem, eller en taxekolumn över flera lönekoder), så deras taxa lämnas tom. Kontrollera de taxorna i ert lönesystem, eller använd gruppering per period eller per dag, som håller varje taxa på en egen rad.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="When" xml:space="preserve">
@@ -2352,5 +2360,13 @@
   </data>
   <data name="OpenApproval" xml:space="preserve">
     <value>Öppna godkännandet</value>
+  </data>
+  <data name="Preset_ca_federal" xml:space="preserve">
+    <value>Kanadas arbetslag (federal)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset_ca_on_esa" xml:space="preserve">
+    <value>Ontarios lag om anställningsvillkor</value>
+    <comment>machine-translated</comment>
   </data>
 </root>

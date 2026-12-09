@@ -9,6 +9,7 @@
   <ItemGroup>
     <!-- Built-in map pin artwork the styled status and priority pins are drawn from (MapIconPinRenderer). -->
     <EmbeddedResource Include="Resources\MapPins\*.png" LogicalName="Resgrid.Services.MapPins.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Resources\LmsStarterPackages\*.zip" LogicalName="Resgrid.Services.LmsStarterPackages.%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Autofac" Version="8.2.0" />

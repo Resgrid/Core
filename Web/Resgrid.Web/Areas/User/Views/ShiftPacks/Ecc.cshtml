@@ -1,0 +1,182 @@
+@using Resgrid.Web.Areas.User.Models.ShiftPacks
+@using Resgrid.Model.Services
+@model EccPageView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftPacks.ShiftPacks> text
+@*
+    ECC pack (SM9): console position presets added to a shift as SM3 positions (a name the shift already has is never added twice), the
+    CTO/trainee pairing settings with a link to the findings ahead, and the saved net-available-hours / FTE result with a link to the calculator.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["Ecc.Title"];
+    ViewData["PacksSection"] = "Ecc";
+    ViewData["PacksTitle"] = text["Ecc.Title"].Value;
+    ViewData["PacksSubtitle"] = text["Ecc.Intro"].Value;
+    var settings = Model.Pack.Settings;
+    var result = Model.Pack.Calculator;
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="row">
+        <div class="col-lg-6">
+            <div class="ibox" id="ecc-positions">
+                <div class="ibox-title"><h5>@text["Ecc.PositionsTitle"]</h5></div>
+                <div class="ibox-content">
+                    <p class="text-muted">@text["Ecc.PositionsIntro"]</p>
+                    @if (Model.LastPositions != null && Model.LastPositions.Positions.Count > 0)
+                    {
+                        <ul id="ecc-positions-result">
+                            @foreach (var outcome in Model.LastPositions.Positions)
+                            {
+                                <li>
+                                    @(outcome.Name ?? outcome.Key):
+                                    @switch (outcome.Outcome)
+                                    {
+                                        case EccPositionOutcomes.Added:
+                                            <span class="packs-ok">@text["Ecc.Outcome.Added"]</span>
+                                            break;
+                                        case EccPositionOutcomes.Exists:
+                                            <span class="text-muted">@text["Ecc.Outcome.Exists"]</span>
+                                            break;
+                                        case EccPositionOutcomes.Unknown:
+                                            <span class="text-muted">@text["Ecc.Outcome.Unknown"]</span>
+                                            break;
+                                        default:
+                                            <span class="packs-short">@text["Ecc.Outcome.Failed"] (@text["RotationError." + outcome.Error])</span>
+                                            break;
+                                    }
+                                </li>
+                            }
+                        </ul>
+                    }
+                    @if (Model.Shifts.Count == 0)
+                    {
+                        <div class="alert alert-info">@text["Ecc.NoShifts"]</div>
+                    }
+                    else
+                    {
+                        <form method="post" asp-controller="ShiftPacks" asp-action="EccPositions" asp-route-area="User" id="ecc-positions-form">
+                            @Html.AntiForgeryToken()
+                            <div class="form-group">
+                                <label for="ecc-shift">@text["Ecc.Shift"]</label>
+                                <select id="ecc-shift" name="shiftId" class="form-control">
+                                    @foreach (var shift in Model.Shifts)
+                                    {
+                                        <option value="@shift.Id">@shift.Name</option>
+                                    }
+                                </select>
+                            </div>
+                            <fieldset class="form-group">
+                                <legend class="control-label">@text["Ecc.Presets"]</legend>
+                                <div class="packs-checks">
+                                    @foreach (var preset in Model.Pack.ConsolePresets)
+                                    {
+                                        <label>
+                                            <input type="checkbox" name="presetKeys" value="@preset.Key" checked="@(preset.IsRequired ? "checked" : null)" />
+                                            @text["Ecc.Preset." + preset.Key]
+                                            @if (!preset.IsRequired)
+                                            {
+                                                <small class="text-muted">(@text["Ecc.Optional"])</small>
+                                            }
+                                        </label>
+                                    }
+                                </div>
+                                <small class="text-muted">@text["Ecc.PresetsHint"]</small>
+                            </fieldset>
+                            <button type="submit" class="btn btn-primary">@text["Ecc.AddPositions"]</button>
+                            <a class="btn btn-default" asp-controller="ShiftRotations" asp-action="Index" asp-route-area="User">@text["Ecc.OpenRotations"]</a>
+                        </form>
+                    }
+                </div>
+            </div>
+
+            <div class="ibox" id="ecc-calculator-summary">
+                <div class="ibox-title"><h5>@text["Calc.Title"]</h5></div>
+                <div class="ibox-content">
+                    @await Html.PartialAsync("_LegalNotice", "Source.Retains")
+                    @if (result != null)
+                    {
+                        <dl class="dl-horizontal packs-result">
+                            <dt>@text["Calc.NetAvailableHours"]</dt>
+                            <dd>@result.NetAvailableHours.ToString("N2")</dd>
+                            <dt>@text["Calc.CoverageHours"]</dt>
+                            <dd>@result.Positions.Sum(p => p.HoursPerYear).ToString("N2")</dd>
+                            <dt>@text["Calc.BaseFte"]</dt>
+                            <dd>@result.BaseFte.ToString("N2")</dd>
+                            <dt>@text["Calc.TotalFte"]</dt>
+                            <dd>@result.TotalFte.ToString("N2") (@string.Format(text["Calc.RoundedUp"].Value, result.TotalFteRoundedUp))</dd>
+                        </dl>
+                    }
+                    <a class="btn btn-primary" asp-controller="ShiftPacks" asp-action="EccCalculator" asp-route-area="User" id="ecc-open-calculator">@text["Calc.Open"]</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="ibox" id="ecc-pairing">
+                <div class="ibox-title"><h5>@text["Pairing.Title"]</h5></div>
+                <div class="ibox-content">
+                    <p class="text-muted">@text["Pairing.Intro"]</p>
+                    <form method="post" asp-controller="ShiftPacks" asp-action="EccPairing" asp-route-area="User" id="ecc-pairing-form">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="Revision" value="@Model.Pack.Revision" />
+                        <div class="checkbox">
+                            <label><input type="checkbox" name="PairingEnabled" value="true" checked="@(settings.PairingEnabled ? "checked" : null)" /> @text["Pairing.Enabled"]</label>
+                        </div>
+                        @if (Model.Roles.Count == 0)
+                        {
+                            <div class="alert alert-info">@text["Pairing.NoRoles"]</div>
+                        }
+                        else
+                        {
+                            <fieldset class="form-group">
+                                <legend class="control-label">@text["Pairing.TraineeRoles"]</legend>
+                                <div class="packs-checks">
+                                    @foreach (var role in Model.Roles)
+                                    {
+                                        <label><input type="checkbox" name="TraineeRoleIds" value="@role.Id" checked="@(settings.TraineeRoleIds.Contains(role.Id) ? "checked" : null)" /> @role.Name</label>
+                                    }
+                                </div>
+                            </fieldset>
+                            <fieldset class="form-group">
+                                <legend class="control-label">@text["Pairing.CtoRoles"]</legend>
+                                <div class="packs-checks">
+                                    @foreach (var role in Model.Roles)
+                                    {
+                                        <label><input type="checkbox" name="CtoRoleIds" value="@role.Id" checked="@(settings.CtoRoleIds.Contains(role.Id) ? "checked" : null)" /> @role.Name</label>
+                                    }
+                                </div>
+                            </fieldset>
+                        }
+                        <div class="checkbox">
+                            <label><input type="checkbox" name="SamePosition" value="true" checked="@(settings.SamePosition ? "checked" : null)" /> @text["Pairing.SamePosition"]</label>
+                            <div><small class="text-muted">@text["Pairing.SamePositionHint"]</small></div>
+                        </div>
+                        @if (Model.Shifts.Count > 0)
+                        {
+                            <fieldset class="form-group">
+                                <legend class="control-label">@text["Pairing.Shifts"]</legend>
+                                <div class="packs-checks">
+                                    @foreach (var shift in Model.Shifts)
+                                    {
+                                        <label><input type="checkbox" name="ShiftIds" value="@shift.Id" checked="@(settings.ShiftIds.Contains(shift.Id) ? "checked" : null)" /> @shift.Name</label>
+                                    }
+                                </div>
+                                <small class="text-muted">@text["Pairing.ShiftsHint"]</small>
+                            </fieldset>
+                        }
+                        <button type="submit" class="btn btn-primary">@text["Save"]</button>
+                        <a class="btn btn-default" asp-controller="ShiftPacks" asp-action="EccFindings" asp-route-area="User" id="ecc-open-findings">@text["Pairing.OpenFindings"]</a>
+                    </form>
+                </div>
+            </div>
+
+            <div class="ibox" id="ecc-holdover">
+                <div class="ibox-content">
+                    <i class="fa fa-info-circle" aria-hidden="true"></i> @text["Ecc.HoldoverNote"]
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

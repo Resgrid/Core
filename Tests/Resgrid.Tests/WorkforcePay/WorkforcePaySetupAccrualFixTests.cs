@@ -71,53 +71,41 @@ namespace Resgrid.Tests.WorkforcePay
 
 		private static PayrollExportColumn Col(string field, params string[] codes) => new PayrollExportColumn { Header = field, Field = field, PayCodes = codes.Length == 0 ? null : codes.ToList() };
 
-		private static List<PayrollExportRow> MoneyRows() => new List<PayrollExportRow>
+		private static List<PayrollExportRow> RateRows() => new List<PayrollExportRow>
 		{
-			new PayrollExportRow { EmployeeId = "1", PayCode = "REG", Hours = 8m, Amount = 200m },
-			new PayrollExportRow { EmployeeId = "1", PayCode = "OT", Hours = 2m, Amount = 75m }
+			new PayrollExportRow { EmployeeId = "1", PayCode = "REG", Hours = 8m, Rate = 25m },
+			new PayrollExportRow { EmployeeId = "1", PayCode = "OT", Hours = 2m, Rate = 37.5m }
 		};
 
 		[Test]
-		public void UncoveredPayCodes_AnAmountColumnDoesNotCarryTheHours()
+		public void UncoveredPayCodes_ARateColumnDoesNotCarryTheHours()
 		{
-			// Hours only for REG; an unfiltered amount column takes OT's amount but never its hours.
-			var layout = new PayrollExportLayout { IncludeAmounts = true, Columns = new List<PayrollExportColumn> { Col(PayrollExportFields.EmployeeId), Col(PayrollExportFields.Hours, "REG"), Col(PayrollExportFields.Amount) } };
+			// Hours only for REG; an unfiltered rate column takes OT's rate but never its hours.
+			var layout = new PayrollExportLayout { IncludeAmounts = true, Columns = new List<PayrollExportColumn> { Col(PayrollExportFields.EmployeeId), Col(PayrollExportFields.Hours, "REG"), Col(PayrollExportFields.Rate) } };
 
-			PayrollExportFormatter.UncoveredPayCodes(layout, MoneyRows()).Should().Equal("OT");
+			PayrollExportFormatter.UncoveredPayCodes(layout, RateRows()).Should().Equal("OT");
 		}
 
 		[Test]
-		public void UncoveredPayCodes_AnAmountNoAmountColumnTakesIsReported()
+		public void UncoveredPayCodes_AnUnfilteredHoursColumnTakesEveryCode()
 		{
-			var layout = new PayrollExportLayout { IncludeAmounts = true, Columns = new List<PayrollExportColumn> { Col(PayrollExportFields.Hours), Col(PayrollExportFields.Amount, "REG") } };
-			PayrollExportFormatter.UncoveredPayCodes(layout, MoneyRows()).Should().Equal("OT");
+			var layout = new PayrollExportLayout { IncludeAmounts = true, Columns = new List<PayrollExportColumn> { Col(PayrollExportFields.Hours), Col(PayrollExportFields.Rate, "REG") } };
+			PayrollExportFormatter.UncoveredPayCodes(layout, RateRows()).Should().BeEmpty();
 
-			// Without amounts in the file only the hours count, and an unfiltered hours column takes them all.
 			layout.IncludeAmounts = false;
-			PayrollExportFormatter.UncoveredPayCodes(layout, MoneyRows()).Should().BeEmpty();
+			PayrollExportFormatter.UncoveredPayCodes(layout, RateRows()).Should().BeEmpty();
 		}
 
 		[Test]
-		public void UncoveredPayCodes_AnAmountOnlyAdjustment_NeedsAnAmountColumn()
+		public void UncoveredPayCodes_ALegacyAmountColumnCarriesNothing()
 		{
-			var rows = new List<PayrollExportRow>
+			// A layout saved before amounts left the export may still have an amount column: it is written empty, so it never covers a code.
+			var layout = new PayrollExportLayout
 			{
-				new PayrollExportRow { EmployeeId = "1", PayCode = "REG", Hours = 8m, Amount = 200m },
-				new PayrollExportRow { EmployeeId = "1", PayCode = "BONUS", Hours = 0m, Amount = 50m }
+				IncludeAmounts = true,
+				Columns = new List<PayrollExportColumn> { Col(PayrollExportFields.EmployeeId), Col(PayrollExportFields.Hours, "REG"), Col(PayrollExportFields.LegacyAmount, "OT") }
 			};
-			// An unfiltered hours column but no amount column: the bonus would reach the file as zero hours with its amount dropped.
-			var layout = new PayrollExportLayout { IncludeAmounts = true, Columns = new List<PayrollExportColumn> { Col(PayrollExportFields.EmployeeId), Col(PayrollExportFields.Hours) } };
-			PayrollExportFormatter.UncoveredPayCodes(layout, rows).Should().Equal("BONUS");
-
-			layout.Columns.Add(Col(PayrollExportFields.Amount, "REG"));
-			PayrollExportFormatter.UncoveredPayCodes(layout, rows).Should().Equal(new[] { "BONUS" }, "an amount column that does not take the code does not carry it");
-
-			layout.Columns.Add(Col(PayrollExportFields.Amount, "BONUS"));
-			PayrollExportFormatter.UncoveredPayCodes(layout, rows).Should().BeEmpty();
-
-			layout.IncludeAmounts = false;
-			layout.Columns.RemoveAll(c => c.Field == PayrollExportFields.Amount);
-			PayrollExportFormatter.UncoveredPayCodes(layout, rows).Should().BeEmpty("without amounts in the file there is no amount to lose");
+			PayrollExportFormatter.UncoveredPayCodes(layout, RateRows()).Should().Equal("OT");
 		}
 
 		// ---------------------------------------------------------------- flat payout units (M5) and the quick start code check (O22)

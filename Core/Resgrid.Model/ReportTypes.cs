@@ -36,6 +36,12 @@ namespace Resgrid.Model
 		WorkforceLaborHours = 20,
 		/// <summary>Workforce Pro SM7 (registry 21): the average weekly working time (EU WTD / UK WTR) per member over the reference period of
 		/// the department's default rule set (else 17 weeks and 48 hours) ending on the delivery date. Same subscribers as 20.</summary>
-		WorkforceWorkingTimeAverage = 21
+		WorkforceWorkingTimeAverage = 21,
+		/// <summary>Shifts SM9 (registry 22, free): the annual service-credit report of the activity points program (R15) for the program year so
+		/// far; a delivery in the program's first month covers the year just ended. Points and counts only. Offered to Manage activity points holders.</summary>
+		VolunteerServiceCredit = 22,
+		/// <summary>Shifts SM9 (registry 23, free): the response-objective report (R19) of the department's objective set for the last 30 days:
+		/// samples, the share that met each objective and the time at the objective's percentile. Offered to department admins.</summary>
+		ResponseObjectives = 23
 	}
 }

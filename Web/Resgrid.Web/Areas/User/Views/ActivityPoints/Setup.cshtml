@@ -1,0 +1,168 @@
+@using Resgrid.Web.Areas.User.Models.ActivityPoints
+@using Resgrid.Model.ShiftPacks
+@model ActivityProgramEditView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ActivityPoints.ActivityPoints> text
+@*
+    The points program editor (managers): a preset picker (LOSAP-style, custom) that fills the form without saving, the program's name, year
+    start, threshold and member visibility, and one row per category (key, name, activity, unit, points, annual cap, per unit or percent of
+    calls with its tiers, the calendar types it credits, enabled, remove). Three blank rows add categories. No script: the form posts as is.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["ModuleTitle"];
+    ViewData["ActivityPointsSubtitle"] = text["SetupIntro"].Value;
+    var culture = System.Globalization.CultureInfo.CurrentUICulture;
+    var form = Model.Form;
+    var kinds = Enum.GetValues<ActivityKinds>();
+    var units = Enum.GetValues<ActivityCreditUnits>();
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox" id="ap-setup">
+        <div class="ibox-content">
+            @await Html.PartialAsync("_LegalNotice", form.PresetKey)
+
+            <form method="get" asp-controller="ActivityPoints" asp-action="Setup" asp-route-area="User" class="ap-filters" id="ap-preset-form">
+                <div class="form-group">
+                    <label for="ap-preset">@text["PresetLabel"]</label>
+                    <select id="ap-preset" name="preset" class="form-control input-sm">
+                        @foreach (var preset in ActivityPointsPresets.All)
+                        {
+                            <option value="@preset" selected="@(preset == form.PresetKey ? "selected" : null)">@text["Preset." + preset + ".Title"]</option>
+                        }
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-sm btn-default">@text["LoadPreset"]</button>
+                <span class="ap-small">@text["LoadPresetHelp"]</span>
+            </form>
+            @if (Model.FromPreset)
+            {
+                <div class="alert alert-info" id="ap-preset-loaded">@text["PresetLoaded"]</div>
+            }
+
+            <form method="post" asp-controller="ActivityPoints" asp-action="Setup" asp-route-area="User" id="ap-program-form">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <input type="hidden" name="PresetKey" value="@form.PresetKey" />
+                @if (form.Revision.HasValue)
+                {
+                    <input type="hidden" name="Revision" value="@form.Revision" />
+                }
+                <div class="row">
+                    <div class="col-sm-4 form-group">
+                        <label for="ap-name">@text["ProgramName"]</label>
+                        <input id="ap-name" name="Name" class="form-control" maxlength="100" required value="@form.Name" />
+                    </div>
+                    <div class="col-sm-3 form-group">
+                        <label for="ap-start">@text["YearStartMonth"]</label>
+                        <select id="ap-start" name="YearStartMonth" class="form-control">
+                            @for (var month = 1; month <= 12; month++)
+                            {
+                                <option value="@month" selected="@(month == form.YearStartMonth ? "selected" : null)">@culture.DateTimeFormat.GetMonthName(month)</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-sm-2 form-group">
+                        <label for="ap-threshold">@text["AnnualThreshold"]</label>
+                        <input id="ap-threshold" name="AnnualThreshold" class="form-control" inputmode="decimal" value="@form.AnnualThreshold" />
+                    </div>
+                    <div class="col-sm-3 form-group">
+                        <label>&nbsp;</label>
+                        <div class="checkbox">
+                            <label>
+                                <input type="checkbox" name="MembersSeeOwnPoints" value="true" checked="@(form.MembersSeeOwnPoints ? "checked" : null)" />
+                                <input type="hidden" name="MembersSeeOwnPoints" value="false" />
+                                @text["MembersSeeOwnPoints"]
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <h3>@text["Categories"]</h3>
+                <p class="ap-small">@text["CategoriesHelp"]</p>
+                <div class="table-responsive">
+                    <table class="table table-condensed ap-categories" id="ap-categories">
+                        <thead>
+                            <tr>
+                                <th>@text["CategoryKey"]</th>
+                                <th>@text["CategoryName"]</th>
+                                <th>@text["CategoryKind"]</th>
+                                <th>@text["CategoryUnit"]</th>
+                                <th>@text["PointsPerUnit"]</th>
+                                <th>@text["AnnualCap"]</th>
+                                <th>@text["CategoryMode"]</th>
+                                <th>@text["PercentTiers"]</th>
+                                <th>@text["CalendarTypes"]</th>
+                                <th>@text["Enabled"]</th>
+                                <th>@text["Remove"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (var i = 0; i < form.Categories.Count; i++)
+                            {
+                                var row = form.Categories[i];
+                                var prefix = "Categories[" + i + "].";
+                                <tr>
+                                    <td><input name="@(prefix)Key" class="form-control input-sm" maxlength="50" value="@row.Key" aria-label="@text["CategoryKey"]" /></td>
+                                    <td><input name="@(prefix)Name" class="form-control input-sm" maxlength="100" value="@row.Name" aria-label="@text["CategoryName"]" /></td>
+                                    <td>
+                                        <select name="@(prefix)Kind" class="form-control input-sm" aria-label="@text["CategoryKind"]">
+                                            @foreach (var kind in kinds)
+                                            {
+                                                <option value="@((int)kind)" selected="@((int)kind == row.Kind ? "selected" : null)">@Resgrid.Services.ShiftPackReportDocuments.KindName((int)kind, culture)</option>
+                                            }
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <select name="@(prefix)Unit" class="form-control input-sm" aria-label="@text["CategoryUnit"]">
+                                            @foreach (var unit in units)
+                                            {
+                                                <option value="@((int)unit)" selected="@((int)unit == row.Unit ? "selected" : null)">@Resgrid.Services.ShiftPackReportDocuments.UnitName((int)unit, culture)</option>
+                                            }
+                                        </select>
+                                    </td>
+                                    <td><input name="@(prefix)PointsPerUnit" class="form-control input-sm" inputmode="decimal" value="@row.PointsPerUnit" aria-label="@text["PointsPerUnit"]" /></td>
+                                    <td><input name="@(prefix)AnnualCap" class="form-control input-sm" inputmode="decimal" value="@row.AnnualCap" aria-label="@text["AnnualCap"]" /></td>
+                                    <td>
+                                        <select name="@(prefix)Mode" class="form-control input-sm" aria-label="@text["CategoryMode"]">
+                                            <option value="@((int)ActivityPointsModes.PerUnit)" selected="@(row.Mode == (int)ActivityPointsModes.PerUnit ? "selected" : null)">@text["Mode.PerUnit"]</option>
+                                            <option value="@((int)ActivityPointsModes.PercentOfCalls)" selected="@(row.Mode == (int)ActivityPointsModes.PercentOfCalls ? "selected" : null)">@text["Mode.PercentOfCalls"]</option>
+                                        </select>
+                                    </td>
+                                    <td><textarea name="@(prefix)Tiers" class="form-control input-sm" rows="3" aria-label="@text["PercentTiers"]" placeholder="@text["TiersPlaceholder"]">@row.Tiers</textarea></td>
+                                    <td>
+                                        <select name="@(prefix)CalendarTypeIds" class="form-control input-sm" multiple aria-label="@text["CalendarTypes"]">
+                                            @foreach (var type in Model.CalendarTypes)
+                                            {
+                                                <option value="@type.Key" selected="@(row.CalendarTypeIds.Contains(type.Key) ? "selected" : null)">@type.Value</option>
+                                            }
+                                        </select>
+                                    </td>
+                                    <td>
+                                        <input type="checkbox" name="@(prefix)Enabled" value="true" checked="@(row.Enabled ? "checked" : null)" aria-label="@text["Enabled"]" />
+                                        <input type="hidden" name="@(prefix)Enabled" value="false" />
+                                    </td>
+                                    <td>
+                                        @if (!string.IsNullOrWhiteSpace(row.Key))
+                                        {
+                                            <input type="checkbox" name="@(prefix)Remove" value="true" aria-label="@text["Remove"]" />
+                                            <input type="hidden" name="@(prefix)Remove" value="false" />
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <ul class="ap-small" id="ap-setup-help">
+                    <li>@text["HelpSyncedKinds"]</li>
+                    <li>@text["HelpManualKinds"]</li>
+                    <li>@text["HelpTiers"]</li>
+                    <li>@text["HelpRemove"]</li>
+                </ul>
+                <button type="submit" class="btn btn-primary">@text["SaveProgram"]</button>
+            </form>
+        </div>
+    </div>
+</div>

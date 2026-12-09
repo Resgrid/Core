@@ -2,14 +2,15 @@
 @using Resgrid.Web.Areas.User.Models.TimePay
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.TimePay.TimePay> L
 @*
-    Labor cost and overtime (Workforce Pro SM7, shifts plan §4.17): hours by kind, the overtime share, and (for pay setup managers) gross pay,
-    premium pay and loaded cost, by member, group, pay code or cost center, from the timecards of the range.
+    Labor cost and overtime (Workforce Pro SM7, shifts plan §4.17): hours by kind, the overtime share, and (for pay setup managers) the
+    estimated labor cost and its overtime and premium part (hours × rate, never pay: the payroll system calculates pay, and nothing is loaded
+    with pay components or employer costs), by member, group, pay code or cost center, from the timecards of the range.
 *@
 @{
     ViewBag.Title = "Resgrid | " + L["TimeAndPay"];
     var report = Model.Report;
     var currency = report.Currency;
-    // Pay amounts resolve under the reader's own grant: withheld until revealed (ReportRevealed), then replaced by the GET when the grant ends.
+    // Estimated costs resolve under the reader's own grant: withheld until revealed (ReportRevealed), then replaced by the GET when the grant ends.
     var protectedPage = report.CostsWithheld || Model.ProtectedGrant != null;
     var adpReveal = new Resgrid.Web.Areas.User.Models.AdpRevealView
     {
@@ -58,7 +59,7 @@
                     <tr>
                         <th>@L["GroupBy_" + Model.GroupBy]</th><th class="text-right">@L["Members"]</th><th class="text-right">@L["RegularHours"]</th><th class="text-right">@L["OvertimeHours"]</th>
                         <th class="text-right">@L["DoubleTimeHours"]</th><th class="text-right">@L["LeaveHours"]</th><th class="text-right">@L["OtherHours"]</th><th class="text-right">@L["CompEarnedHours"]</th><th class="text-right">@L["TotalHours"]</th><th class="text-right">@L["OvertimeShare"]</th>
-                        @if (report.CostsIncluded) { <th class="text-right">@L["GrossPay"]</th><th class="text-right">@L["PremiumPay"]</th><th class="text-right">@L["LoadedCost"]</th> }
+                        @if (report.CostsIncluded) { <th class="text-right">@L["EstimatedLaborCost"]</th><th class="text-right">@L["EstimatedPremiumCost"]</th> }
                     </tr>
                 </thead>
                 <tbody>
@@ -76,11 +77,15 @@
                             <td class="text-right">@TimePayForm.Hours(row.CompEarnedHours)</td>
                             <td class="text-right">@TimePayForm.Hours(row.TotalHours)</td>
                             <td class="text-right">@row.OvertimePercent.ToString("0.#", System.Globalization.CultureInfo.CurrentCulture)%</td>
-                            @if (report.CostsIncluded) { <td class="text-right">@TimePayForm.Money(row.GrossPay, currency)</td><td class="text-right">@TimePayForm.Money(row.PremiumPay, currency)</td><td class="text-right">@TimePayForm.Money(row.LoadedCost, currency)</td> }
+                            @if (report.CostsIncluded) { <td class="text-right">@TimePayForm.Money(row.EstimatedLaborCost, currency)</td><td class="text-right">@TimePayForm.Money(row.EstimatedPremiumCost, currency)</td> }
                         </tr>
                     }
                 </tbody>
             </table>
+            @if (report.CostsIncluded)
+            {
+                <p class="text-muted small" id="report-estimate-note">@L["EstimatedLaborCostNote"]</p>
+            }
         </div>
     </div>
 </div>
@@ -98,7 +103,7 @@
         }
         @if (Model.ProtectedGrant != null)
         {
-            @* ReportRevealed rendered the pay amounts in plain text: when the grant expires (or is concealed) the page content leaves the DOM
+            @* ReportRevealed rendered the estimated costs in plain text: when the grant expires (or is concealed) the page content leaves the DOM
                at once (held in the reveal module's memory only, never on screen) and the page is replaced by the withheld GET of the same
                range. A navigation alone would leave the amounts on screen until the next page arrived. *@
             <script type="text/javascript">

@@ -1,0 +1,813 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>نقاط النشاط</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PacksBreadcrumb" xml:space="preserve">
+    <value>الحزم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.Report" xml:space="preserve">
+    <value>تقرير رصيد الخدمة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.Credits" xml:space="preserve">
+    <value>الأرصدة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.Corrections" xml:space="preserve">
+    <value>التصحيحات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.Mine" xml:space="preserve">
+    <value>نقاطي</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.Setup" xml:space="preserve">
+    <value>البرنامج</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegalNoticeTitle" xml:space="preserve">
+    <value>ليست استشارة قانونية.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegalNotice" xml:space="preserve">
+    <value>هذه النقاط والحدود القصوى والعتبات هي إعدادات قسمك الخاصة. وهي ليست استشارة قانونية ولا بيانًا بما يتطلبه أي قانون أو خطة أو جهة راعية. تحقق من كل قيمة مقابل القانون الحالي ووثيقة خطتك.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PresetSourceFormat" xml:space="preserve">
+    <value>مصدر الإعداد المسبق: {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.losap-style.Source" xml:space="preserve">
+    <value>مصمم على غرار جدول النقاط في قانون البلديات العام لولاية نيويورك §217(c) (برامج مكافآت الخدمة، مراجعة 2023-01-20)؛ تحقق منه مقابل النص الحالي للقانون ووثيقة خطتك</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.losap-style.Title" xml:space="preserve">
+    <value>نظام نقاط على غرار LOSAP</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.custom.Title" xml:space="preserve">
+    <value>مخصص (ابدأ بالقليل)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.DefaultName" xml:space="preserve">
+    <value>نقاط رصيد الخدمة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.losap-style.training" xml:space="preserve">
+    <value>الدورات التدريبية</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.losap-style.drills" xml:space="preserve">
+    <value>التمارين</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.losap-style.standby" xml:space="preserve">
+    <value>المبيت أو الاستعداد</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.losap-style.office" xml:space="preserve">
+    <value>منصب منتخب أو معين</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.losap-style.meetings" xml:space="preserve">
+    <value>الاجتماعات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.losap-style.calls" xml:space="preserve">
+    <value>استجابات القسم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.losap-style.misc" xml:space="preserve">
+    <value>أنشطة متنوعة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.losap-style.fire-prevention" xml:space="preserve">
+    <value>دروس الوقاية من الحرائق</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.losap-style.disability" xml:space="preserve">
+    <value>عجز أثناء الخدمة (بالأشهر)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.custom.calls" xml:space="preserve">
+    <value>الاستجابة للنداءات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NothingForMember" xml:space="preserve">
+    <value>لا يوجد شيء لعرضه بعد: ليس لدى قسمك برنامج نقاط، أو أن نقاط الأعضاء لا تُعرض عليهم.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.CallResponse" xml:space="preserve">
+    <value>الاستجابة للنداءات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.OnScene" xml:space="preserve">
+    <value>في موقع النداءات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Training" xml:space="preserve">
+    <value>التدريب</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Drill" xml:space="preserve">
+    <value>التمارين (التقويم)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.DutyShift" xml:space="preserve">
+    <value>مناوبات العمل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Standby" xml:space="preserve">
+    <value>الاستعداد (التقويم)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Meeting" xml:space="preserve">
+    <value>الاجتماعات (التقويم)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Office" xml:space="preserve">
+    <value>منصب مشغول (يدوي)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Event" xml:space="preserve">
+    <value>الفعاليات (التقويم)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind.Other" xml:space="preserve">
+    <value>أخرى (يدوي)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Unit.Occurrence" xml:space="preserve">
+    <value>لكل مرة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Unit.Hour" xml:space="preserve">
+    <value>لكل ساعة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Unit.Flat" xml:space="preserve">
+    <value>ثابت (مرة في السنة)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.Manual" xml:space="preserve">
+    <value>يدوي</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.Call" xml:space="preserve">
+    <value>نداء</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.Training" xml:space="preserve">
+    <value>تدريب</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.Calendar" xml:space="preserve">
+    <value>التقويم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.ShiftDay" xml:space="preserve">
+    <value>يوم المناوبة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source.Correction" xml:space="preserve">
+    <value>تصحيح</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Pending" xml:space="preserve">
+    <value>قيد الانتظار</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Approved" xml:space="preserve">
+    <value>تمت الموافقة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Denied" xml:space="preserve">
+    <value>مرفوض</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State.Withdrawn" xml:space="preserve">
+    <value>مسحوب</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Mode.PerUnit" xml:space="preserve">
+    <value>لكل وحدة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Mode.PercentOfCalls" xml:space="preserve">
+    <value>نسبة النداءات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportIntro" xml:space="preserve">
+    <value>نقاط كل عضو لسنة البرنامج، بعد تطبيق الحد السنوي لكل فئة، مقارنة بعتبة السنة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProgramYear" xml:space="preserve">
+    <value>سنة البرنامج</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Show" xml:space="preserve">
+    <value>عرض</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DownloadCsv" xml:space="preserve">
+    <value>تنزيل CSV</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SyncNow" xml:space="preserve">
+    <value>مزامنة الأرصدة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SyncHelp" xml:space="preserve">
+    <value>حدّث الأرصدة التي يستخرجها Resgrid (النداءات، التدريب، تسجيلات الحضور في التقويم، أيام المناوبة) لهذه السنة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportTitle" xml:space="preserve">
+    <value>تقرير رصيد الخدمة السنوي</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportSummaryFormat" xml:space="preserve">
+    <value>سنة البرنامج من {0} إلى {1}: وصل {2} من {3} أعضاء إلى {4} نقطة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DepartmentCallsFormat" xml:space="preserve">
+    <value>سجل القسم {0} نداءً في سنة البرنامج حتى الآن.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="YearInProgress" xml:space="preserve">
+    <value>سنة البرنامج لا تزال جارية: ستتغير النقاط.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SyncDoneFormat" xml:space="preserve">
+    <value>تمت مزامنة {0} من الأرصدة الجديدة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SyncLimitReached" xml:space="preserve">
+    <value>تم بلوغ حد التشغيل؛ زامن مرة أخرى للمتابعة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SyncSourcesNotRead" xml:space="preserve">
+    <value>تعذرت قراءة بعض المصادر؛ ستُضاف أرصدتها في مزامنة لاحقة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SyncIncomplete" xml:space="preserve">
+    <value>تعذر تحديث كل الأرصدة: تعذرت قراءة بعض المصادر أو تم بلوغ حد التشغيل.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LedgerTruncated" xml:space="preserve">
+    <value>السجل أكبر مما يقرأه تقرير واحد؛ قد تكون المجاميع غير مكتملة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoMembers" xml:space="preserve">
+    <value>لا يوجد أعضاء لعرضهم في التقرير.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Member" xml:space="preserve">
+    <value>العضو</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Category" xml:space="preserve">
+    <value>الفئة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Quantity" xml:space="preserve">
+    <value>الكمية</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PercentOfCalls" xml:space="preserve">
+    <value>نسبة النداءات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RawPoints" xml:space="preserve">
+    <value>النقاط قبل الحد</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Points" xml:space="preserve">
+    <value>النقاط</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Capped" xml:space="preserve">
+    <value>بلغ الحد</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TotalPoints" xml:space="preserve">
+    <value>مجموع النقاط</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Threshold" xml:space="preserve">
+    <value>العتبة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Met" xml:space="preserve">
+    <value>تحقق</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointsShort" xml:space="preserve">
+    <value>النقاط الناقصة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>نعم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>لا</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CappedNote" xml:space="preserve">
+    <value>* تم بلوغ الحد السنوي للفئة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryCellTitleFormat" xml:space="preserve">
+    <value>الكمية {0}، النقاط قبل الحد {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CalculatesConfirms" xml:space="preserve">
+    <value>يحسب Resgrid؛ ويؤكد قسمك.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScheduleName" xml:space="preserve">
+    <value>رصيد الخدمة السنوي (نقاط النشاط)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScheduleUnavailable" xml:space="preserve">
+    <value>لا يمكن جدولة تقرير رصيد الخدمة السنوي: ميزة نقاط النشاط متوقفة أو لا يحق لك إدارة نقاط النشاط. اختر تقريرًا آخر، أو ارجع وأوقف هذا الجدول.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetupIntro" xml:space="preserve">
+    <value>برنامج النقاط: الفئات والنقاط والحدود وعتبة السنة. ابدأ من إعداد مسبق وغيّر أي قيمة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PresetLabel" xml:space="preserve">
+    <value>الإعداد المسبق</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LoadPreset" xml:space="preserve">
+    <value>تحميل الإعداد المسبق</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LoadPresetHelp" xml:space="preserve">
+    <value>يملأ تحميل الإعداد المسبق النموذج أدناه؛ ولا يُحفظ شيء حتى تحفظ البرنامج.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PresetLoaded" xml:space="preserve">
+    <value>تم تحميل الإعداد المسبق أدناه. راجع كل قيمة ثم احفظ.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProgramName" xml:space="preserve">
+    <value>اسم البرنامج</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="YearStartMonth" xml:space="preserve">
+    <value>تبدأ سنة البرنامج في</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AnnualThreshold" xml:space="preserve">
+    <value>النقاط اللازمة لسنة من رصيد الخدمة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MembersSeeOwnPoints" xml:space="preserve">
+    <value>يرى الأعضاء نقاطهم ويمكنهم طلب التصحيحات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Categories" xml:space="preserve">
+    <value>الفئات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoriesHelp" xml:space="preserve">
+    <value>المفاتيح قصيرة وثابتة (أحرف وأرقام وشرطات): تشير إليها الأرصدة. اترك الصف الفارغ فارغًا لتجاهله.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryKey" xml:space="preserve">
+    <value>المفتاح</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryName" xml:space="preserve">
+    <value>الاسم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryKind" xml:space="preserve">
+    <value>النشاط</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryUnit" xml:space="preserve">
+    <value>الوحدة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointsPerUnit" xml:space="preserve">
+    <value>النقاط</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AnnualCap" xml:space="preserve">
+    <value>الحد السنوي</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CategoryMode" xml:space="preserve">
+    <value>النقاط حسب</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PercentTiers" xml:space="preserve">
+    <value>مستويات نسبة النداءات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TiersPlaceholder" xml:space="preserve">
+    <value>النداءات من؛ النسبة؛ النقاط</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CalendarTypes" xml:space="preserve">
+    <value>أنواع التقويم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Enabled" xml:space="preserve">
+    <value>مفعّل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>إزالة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpSyncedKinds" xml:space="preserve">
+    <value>تُحتسب الاستجابة للنداءات والتواجد في الموقع والتدريب ومناوبات العمل، والتمارين والاستعداد والاجتماعات والفعاليات ذات أنواع التقويم، عبر المزامنة. تأتي الساعات من ساعات التدريب ومن تسجيل الحضور إلى تسجيل الانصراف في التقويم ومن ساعات المناوبة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpManualKinds" xml:space="preserve">
+    <value>تقبل فئات المنصب المشغول والأخرى والفئات الثابتة وفئات التقويم بلا أنواع الأرصدة اليدوية فقط.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpTiers" xml:space="preserve">
+    <value>مستويات نسبة النداءات، واحد في كل سطر: نداءات القسم من؛ نسبة النداءات؛ النقاط (مثلًا 500; 7.5; 25). تنطبق فقط مستويات الشريحة التي يقع فيها عدد نداءات السنة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpRemove" xml:space="preserve">
+    <value>تؤدي إزالة الفئة إلى إبقاء أرصدتها في السجل؛ ولا تُحتسب حتى توجد فئة بالمفتاح نفسه مجددًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveProgram" xml:space="preserve">
+    <value>حفظ البرنامج</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProgramSaved" xml:space="preserve">
+    <value>تم حفظ البرنامج.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreditsIntro" xml:space="preserve">
+    <value>كل الأرصدة لسنة البرنامج. لا تُعدَّل الأرصدة أبدًا: اعكس رصيدًا لإلغائه.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllMembers" xml:space="preserve">
+    <value>كل الأعضاء</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllCategories" xml:space="preserve">
+    <value>كل الفئات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreditsCountFormat" xml:space="preserve">
+    <value>{0} من الأرصدة من {1} إلى {2}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoCredits" xml:space="preserve">
+    <value>لا توجد أرصدة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Date" xml:space="preserve">
+    <value>التاريخ</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Source" xml:space="preserve">
+    <value>المصدر</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Label" xml:space="preserve">
+    <value>الوسم</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReversalBadge" xml:space="preserve">
+    <value>عكس</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReversedBadge" xml:space="preserve">
+    <value>معكوس</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CorrectionPendingBadge" xml:space="preserve">
+    <value>طُلب تصحيح</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reverse" xml:space="preserve">
+    <value>عكس</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ManualCredit" xml:space="preserve">
+    <value>إضافة رصيد</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ManualCreditHelp" xml:space="preserve">
+    <value>للأنشطة التي لا يسجلها Resgrid (منصب مشغول، أو درس أُعطي في مكان آخر). الوسم ملاحظة تشغيلية قصيرة، وليس ملاحظة عن الشخص أبدًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LabelPlaceholder" xml:space="preserve">
+    <value>مثلًا: أمين السر</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AddCredit" xml:space="preserve">
+    <value>إضافة الرصيد</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CreditAdded" xml:space="preserve">
+    <value>تمت إضافة الرصيد.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EntryReversed" xml:space="preserve">
+    <value>تم عكس الرصيد.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CorrectionsIntro" xml:space="preserve">
+    <value>طلبات الأعضاء لتصحيح أرصدتهم. تكتب الموافقة العكس والرصيد المصحح؛ ولا يُعدَّل شيء.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShowAllCorrections" xml:space="preserve">
+    <value>عرض كل الطلبات</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShowPendingCorrections" xml:space="preserve">
+    <value>عرض الطلبات المعلقة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoCorrections" xml:space="preserve">
+    <value>لا توجد طلبات تصحيح.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Requested" xml:space="preserve">
+    <value>المطلوب</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DisputedCredit" xml:space="preserve">
+    <value>الرصيد المعترض عليه</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MissingCredit" xml:space="preserve">
+    <value>رصيد مفقود</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reason" xml:space="preserve">
+    <value>السبب</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="State" xml:space="preserve">
+    <value>الحالة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Approve" xml:space="preserve">
+    <value>موافقة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deny" xml:space="preserve">
+    <value>رفض</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CorrectionApproved" xml:space="preserve">
+    <value>تمت الموافقة على التصحيح.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CorrectionDenied" xml:space="preserve">
+    <value>تم رفض التصحيح.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MineIntro" xml:space="preserve">
+    <value>نقاطك لسنة البرنامج والأرصدة التي تقف خلفها.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyTotalFormat" xml:space="preserve">
+    <value>{0} من {1} نقطة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ThresholdMet" xml:space="preserve">
+    <value>تم بلوغ سنة من رصيد الخدمة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PointsShortFormat" xml:space="preserve">
+    <value>ينقص {0} نقطة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyCredits" xml:space="preserve">
+    <value>أرصدتي</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dispute" xml:space="preserve">
+    <value>اطلب تصحيحًا</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequestMissingCredit" xml:space="preserve">
+    <value>اطلب رصيدًا مفقودًا</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequestCorrection" xml:space="preserve">
+    <value>اطلب تصحيحًا</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DisputingFormat" xml:space="preserve">
+    <value>تصحيح رصيد {0} بتاريخ {1} (الكمية {2}).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>إلغاء</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequestMissingHelp" xml:space="preserve">
+    <value>أخبر مديري النقاط بما هو مفقود: الفئة والتاريخ والكمية والسبب.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RequestDisputeHelp" xml:space="preserve">
+    <value>أدخل الكمية الصحيحة (0 لإزالة الرصيد) والسبب.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CorrectQuantity" xml:space="preserve">
+    <value>الكمية الصحيحة</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SendRequest" xml:space="preserve">
+    <value>إرسال الطلب</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MyRequests" xml:space="preserve">
+    <value>طلباتي</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Withdraw" xml:space="preserve">
+    <value>سحب</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CorrectionRequested" xml:space="preserve">
+    <value>تم إرسال طلبك.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CorrectionWithdrawn" xml:space="preserve">
+    <value>تم سحب طلبك.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.Generic" xml:space="preserve">
+    <value>تعذر إكمال الطلب.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.PackDisabled" xml:space="preserve">
+    <value>ميزة نقاط النشاط غير مفعّلة لهذا القسم.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.MembershipRequired" xml:space="preserve">
+    <value>يمكن لأعضاء القسم فقط استخدام نقاط النشاط.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.PermissionRequired" xml:space="preserve">
+    <value>ليس لديك صلاحية القيام بذلك.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NoProgram" xml:space="preserve">
+    <value>ليس لدى القسم برنامج نقاط بعد.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidYear" xml:space="preserve">
+    <value>سنة البرنامج هذه غير صالحة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidSettings" xml:space="preserve">
+    <value>بعض القيم غير صالحة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.Conflict" xml:space="preserve">
+    <value>قام شخص آخر بتغيير هذا أولًا. أعد التحميل وحاول مجددًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidInput" xml:space="preserve">
+    <value>الطلب غير مكتمل.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.CategoryNotFound" xml:space="preserve">
+    <value>هذه الفئة ليست في البرنامج.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidQuantity" xml:space="preserve">
+    <value>أدخل كمية لا تتجاوز 10,000 (أكبر من 0 للرصيد الجديد).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidDate" xml:space="preserve">
+    <value>أدخل تاريخًا صالحًا ليس في المستقبل.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.MemberNotFound" xml:space="preserve">
+    <value>هذا العضو ليس عضوًا حاليًا في القسم.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.EntryNotFound" xml:space="preserve">
+    <value>لم يتم العثور على هذا الرصيد.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.CannotReverseReversal" xml:space="preserve">
+    <value>لا يمكن عكس عملية العكس.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.AlreadyReversed" xml:space="preserve">
+    <value>تم عكس هذا الرصيد مسبقًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.ReasonRequired" xml:space="preserve">
+    <value>أدخل سببًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.ReasonTooLong" xml:space="preserve">
+    <value>يمكن أن يتكون السبب من 500 حرف كحد أقصى.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.TooManyPending" xml:space="preserve">
+    <value>لديك طلبات معلقة كثيرة. انتظر القرار أولًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.CannotCorrectReversal" xml:space="preserve">
+    <value>لا يمكن تصحيح عملية العكس.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.CorrectionPending" xml:space="preserve">
+    <value>يوجد تصحيح معلق لهذا الرصيد بالفعل.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.CorrectionNotFound" xml:space="preserve">
+    <value>لم يتم العثور على هذا الطلب.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NotPending" xml:space="preserve">
+    <value>تم البت في هذا الطلب أو سحبه مسبقًا.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Complete" xml:space="preserve">
+    <value>مكتمل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CompletenessNote" xml:space="preserve">
+    <value>ملاحظة الاكتمال</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SyncLocked" xml:space="preserve">
+    <value>القسم مقفل للصيانة، لذلك لم يتم تحديث الأرصدة.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

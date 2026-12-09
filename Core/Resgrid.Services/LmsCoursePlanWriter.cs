@@ -22,12 +22,13 @@ namespace Resgrid.Services
 		public const int MaxLessonsPerModule = 20;
 
 		public static async Task<LmsCoursePlanResult> WriteAsync(ILmsCourseService courses, ILmsQuestionBankService banks, LmsActor actor, LmsCoursePlan plan,
-			CancellationToken cancellationToken = default)
+			CancellationToken cancellationToken = default, int? scormPackageId = null, int? categoryId = null)
 		{
 			if (actor == null || !actor.MayManage)
 				return new LmsCoursePlanResult { Error = LmsErrors.NotAuthorized };
 			if (plan == null || string.IsNullOrWhiteSpace(plan.Title) || plan.Modules == null || plan.Modules.Count == 0 ||
-				plan.Modules.Any(m => m == null || string.IsNullOrWhiteSpace(m.Title) || m.Lessons == null || m.Lessons.Count == 0))
+				plan.Modules.Any(m => m == null || string.IsNullOrWhiteSpace(m.Title) || m.Lessons == null || m.Lessons.Count == 0) ||
+				(scormPackageId.HasValue && (plan.Modules.Count != 1 || plan.Modules[0].Lessons.Count != 1)))
 				return new LmsCoursePlanResult { Error = LmsErrors.InvalidInput };
 
 			var created = await courses.CreateAsync(actor, new LmsCourseInput { Title = plan.Title, Code = plan.Code, Summary = plan.Summary, Tags = plan.Tags }, cancellationToken);
@@ -38,14 +39,19 @@ namespace Resgrid.Services
 			int? bankId = null;
 			try
 			{
-				var error = await WriteContentAsync(courses, banks, actor, plan, result, b => bankId = b, cancellationToken);
+				var error = await WriteContentAsync(courses, banks, actor, plan, result, b => bankId = b, scormPackageId, categoryId, cancellationToken);
 				if (error != LmsErrors.None)
 				{
 					await RollBackAsync(courses, banks, actor, result.Version.LmsCourseVersionId, bankId);
 					return new LmsCoursePlanResult { Error = error };
 				}
 			}
-			catch (Exception ex) when (ex is not OperationCanceledException)
+			catch (OperationCanceledException)
+			{
+				await RollBackAsync(courses, banks, actor, result.Version.LmsCourseVersionId, bankId);
+				throw;
+			}
+			catch (Exception ex)
 			{
 				Logging.LogException(ex, $"A planned course could not be written for department {actor.DepartmentId}.");
 				await RollBackAsync(courses, banks, actor, result.Version.LmsCourseVersionId, bankId);
@@ -57,7 +63,7 @@ namespace Resgrid.Services
 		}
 
 		private static async Task<LmsErrors> WriteContentAsync(ILmsCourseService courses, ILmsQuestionBankService banks, LmsActor actor, LmsCoursePlan plan,
-			LmsCoursePlanResult result, Action<int> bankMade, CancellationToken cancellationToken)
+			LmsCoursePlanResult result, Action<int> bankMade, int? scormPackageId, int? categoryId, CancellationToken cancellationToken)
 		{
 			var versionId = result.Version.LmsCourseVersionId;
 
@@ -67,6 +73,7 @@ namespace Resgrid.Services
 				Title = plan.Title,
 				OverviewHtml = plan.OverviewHtml ?? string.Empty,
 				Hours = Math.Max(0, Math.Min(1000, plan.Hours)),
+				CategoryId = categoryId,
 				ExpectedRowVersion = result.Version.RowVersion
 			}, cancellationToken);
 			if (!settings.Succeeded)
@@ -91,9 +98,10 @@ namespace Resgrid.Services
 					{
 						LmsCourseVersionId = versionId,
 						LmsCourseModuleId = module.LmsCourseModuleId,
-						Kind = (int)LmsLessonKinds.Blocks,
+						Kind = (int)(scormPackageId.HasValue ? LmsLessonKinds.Scorm : LmsLessonKinds.Blocks),
 						Title = lesson.Title,
 						ContentHtml = lesson.Html ?? string.Empty,
+						LmsContentPackageId = scormPackageId,
 						IsRequired = true
 					}, cancellationToken);
 					if (!lessonResult.Succeeded || lessonResult.Value is not LmsLesson savedLesson)

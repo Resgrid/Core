@@ -195,6 +195,28 @@ namespace Resgrid.Web.Services.Models.v4.Security
 		public bool CanShareShiftRosters { get; set; }
 
 		/// <summary>
+		/// Workforce Pro SM6 Hiring Assistant is offered to the department (Workforce.Pro and Workforce.HiringAssistant on): members see their
+		/// own ranking list places (CallbackLists/GetMyLists). False when it could not be read.
+		/// </summary>
+		public bool HiringAssistantOffered { get; set; }
+
+		/// <summary>The Hiring Assistant add-on is in force (lists can change, ranked campaigns start); offered but not licensed: lists are read-only.</summary>
+		public bool HiringAssistantLicensed { get; set; }
+
+		/// <summary>
+		/// The user may read the ranking lists, their ledger, snapshots and metrics (Manage Callback Lists, permission 156, or a department
+		/// admin), also after a lapse. Navigation only; the server checks every call. False when it could not be read.
+		/// </summary>
+		public bool CanViewCallbackLists { get; set; }
+
+		/// <summary>
+		/// The user may manage ranking lists now: Manage Callback Lists (or a department admin), the add-on in force and the user's Workforce Pro
+		/// seat. Forced hire needs this and Manage Vacancies on the vacancy. Navigation only; the server checks every call. False when it could
+		/// not be read.
+		/// </summary>
+		public bool CanManageCallbackLists { get; set; }
+
+		/// <summary>
 		/// Groups in the department the user is a member of
 		/// </summary>
 		public List<GroupRightData> Groups { get; set; }

@@ -85,6 +85,7 @@ namespace Resgrid.Model
 		public const string EuWtd = "EU-WTD";
 		public const string UkWtr = "UK-WTR";
 		public const string CanadaFederal = "CA-Federal";
+		public const string OntarioEsa = "CA-ON-ESA";
 		public const string FatigueBasics = "Fatigue-Basics";
 		public const string Custom = "Custom";
 	}

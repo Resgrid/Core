@@ -436,6 +436,10 @@ namespace Resgrid.Tests.Services
 			// Shifts SM4 labor rules, catalog v43: an override's reason through the LaborRuleProtectedFields.Overrides accessor map in
 			// LaborRulesService.RevealAsync (rule set managers, override holders and the member; REDACTED otherwise).
 			covered = covered.Concat(Resgrid.Model.LaborRuleProtectedFields.All().Select(f => f.Table).Distinct()).ToArray();
+			// Workforce Pro SM9 labor analytics, catalog v44: a budget's wholly private Content through LaborAnalyticsTables.Fields<T>()
+			// in LaborAnalyticsService.RevealBudgetsAsync (money readers only; withheld otherwise). Funding sources, tags and saved
+			// report definitions are operational and unbound.
+			covered = covered.Concat(Resgrid.Model.LaborAnalytics.LaborAnalyticsTables.ProtectedContent).ToArray();
 
 			AdpTableBindings.V1.Select(b => b.TableName)
 				.Should().BeEquivalentTo(covered.Concat(withoutReadAccessors),

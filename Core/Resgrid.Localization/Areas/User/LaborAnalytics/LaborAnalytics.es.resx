@@ -1,0 +1,953 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AboveThreshold" xml:space="preserve">
+    <value>Por encima del umbral</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActiveBudget" xml:space="preserve">
+    <value>Presupuesto vigente hoy</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActualAmount" xml:space="preserve">
+    <value>Coste estimado hasta la fecha</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ActualHours" xml:space="preserve">
+    <value>Horas reales</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllGroups" xml:space="preserve">
+    <value>Todos los grupos</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AllSavedReports" xml:space="preserve">
+    <value>Todos los informes guardados</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Amount" xml:space="preserve">
+    <value>Coste estimado</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AmountsWithheldDashboard" xml:space="preserve">
+    <value>Los costes estimados están protegidos. Abra una vista y verifique para mostrarlos.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AnySource" xml:space="preserve">
+    <value>Cualquier fuente</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Apply" xml:space="preserve">
+    <value>Aplicar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Archived" xml:space="preserve">
+    <value>Archivado</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="AsOf" xml:space="preserve">
+    <value>A fecha de</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BalanceHours" xml:space="preserve">
+    <value>Horas de saldo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Bank" xml:space="preserve">
+    <value>Bolsa de permisos</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Budget" xml:space="preserve">
+    <value>Presupuesto</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BudgetAmount" xml:space="preserve">
+    <value>Presupuesto de horas extra</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BudgetDeleted" xml:space="preserve">
+    <value>Se eliminó el presupuesto.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BudgetFiguresHidden" xml:space="preserve">
+    <value>Las cifras del presupuesto se muestran a los miembros que pueden ver la remuneración.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BudgetHours" xml:space="preserve">
+    <value>Horas presupuestadas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BudgetKeepFigures" xml:space="preserve">
+    <value>Deje el importe en blanco para conservar las cifras actuales. Un importe nuevo sustituye a la vez el importe, las horas y la nota.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BudgetSaved" xml:space="preserve">
+    <value>Se guardó el presupuesto.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BudgetWithheld" xml:space="preserve">
+    <value>Las cifras del presupuesto están protegidas y no se comparan hasta que verifique y las muestre.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Budgets" xml:space="preserve">
+    <value>Presupuestos</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BudgetsAndFunding" xml:space="preserve">
+    <value>Presupuestos y financiación</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BudgetsAndFundingHelp" xml:space="preserve">
+    <value>Fije un presupuesto de horas extra para un período y etiquete las horas con las subvenciones, despliegues y reclamaciones que las pagan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ByBank" xml:space="preserve">
+    <value>Por bolsa de permisos</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ByMember" xml:space="preserve">
+    <value>Por miembro</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CalculatesConfirms" xml:space="preserve">
+    <value>Resgrid calcula estas cifras a partir de sus partes de horas, cuadrantes y registros de permisos; su organización las revisa y confirma.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancelar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CauseAbsence" xml:space="preserve">
+    <value>Ausencia</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CauseDeployment" xml:space="preserve">
+    <value>Despliegue</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CauseEvent" xml:space="preserve">
+    <value>Evento</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CauseNone" xml:space="preserve">
+    <value>No procede de una vacante</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CauseOther" xml:space="preserve">
+    <value>Otra vacante</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CauseUnderstaffed" xml:space="preserve">
+    <value>Falta de personal</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CauseUpstaff" xml:space="preserve">
+    <value>Refuerzo de plantilla</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CompHours" xml:space="preserve">
+    <value>Horas de compensación</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dashboard" xml:space="preserve">
+    <value>Panel</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Eliminar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeleteSourceHelp" xml:space="preserve">
+    <value>No se puede eliminar una fuente con horas etiquetadas; archívela.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeltaFromMean" xml:space="preserve">
+    <value>Diferencia con la media</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeploymentId" xml:space="preserve">
+    <value>Despliegue</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DeploymentIdHelp" xml:space="preserve">
+    <value>Opcional: el despliegue que paga esta fuente.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DimensionPartial" xml:space="preserve">
+    <value>No se pudieron consultar algunos días de turno, por lo que parte de las horas extra aparece como desconocida en esta agrupación. Acote el rango para ver todo el detalle.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DoubleTimeHours" xml:space="preserve">
+    <value>Horas dobles</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Editar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ElapsedDays" xml:space="preserve">
+    <value>Días transcurridos</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EqualizationScopeNote" xml:space="preserve">
+    <value>Esta vista compara las horas extra trabajadas. No incluye las horas ofrecidas o rechazadas (horas cargadas) de las listas de reparto de horas extra.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EqualizationThreshold" xml:space="preserve">
+    <value>Se marcan los miembros que superan en más de un {0} % la media de su rango.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ExportCsv" xml:space="preserve">
+    <value>Exportar CSV</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Forecast" xml:space="preserve">
+    <value>Previsión</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ForecastHelp" xml:space="preserve">
+    <value>Proyectado = coste estimado hasta ahora + (coste estimado hasta ahora ÷ días transcurridos) × días restantes. Una estimación lineal, no una predicción.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="From" xml:space="preserve">
+    <value>Desde</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FundingHelp" xml:space="preserve">
+    <value>Horas etiquetadas por fuente y horas extra aún sin etiquetar. Etiquete horas en la página de etiquetado.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FundingSource" xml:space="preserve">
+    <value>Fuente de financiación</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FundingSourceDeleted" xml:space="preserve">
+    <value>Se eliminó la fuente de financiación.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FundingSourceSaved" xml:space="preserve">
+    <value>Se guardó la fuente de financiación.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FundingSources" xml:space="preserve">
+    <value>Fuentes de financiación</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="FundingSourcesHelp" xml:space="preserve">
+    <value>Subvenciones, despliegues y reclamaciones de reembolso. Cada registro de horas puede etiquetarse con una fuente.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Group" xml:space="preserve">
+    <value>Grupo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupBy" xml:space="preserve">
+    <value>Agrupar por</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="GroupScopeNote" xml:space="preserve">
+    <value>Solo ve a los miembros de su propio grupo.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HideArchived" xml:space="preserve">
+    <value>Ocultar archivados</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HourlyRate" xml:space="preserve">
+    <value>Tarifa base por hora</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HoursOnlyNote" xml:space="preserve">
+    <value>Los costes estimados solo se muestran a los miembros que pueden ver las tarifas de pago. Usted ve horas.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Kind" xml:space="preserve">
+    <value>Tipo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindDeployment" xml:space="preserve">
+    <value>Despliegue</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindGrant" xml:space="preserve">
+    <value>Subvención</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindMutualAidClaim" xml:space="preserve">
+    <value>Reclamación de ayuda mutua o reembolso</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KindOther" xml:space="preserve">
+    <value>Otro</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Known" xml:space="preserve">
+    <value>Conocido</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="KnownUnavailable" xml:space="preserve">
+    <value>No se pudo leer parte de los datos conocidos; la previsión puede ser baja.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HistoryUnavailable" xml:space="preserve">
+    <value>No se pudo leer el historial; falta el patrón y la previsión puede ser baja.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LaborAnalytics" xml:space="preserve">
+    <value>Análisis laboral</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Last30Days" xml:space="preserve">
+    <value>Horas extra, últimos 30 días</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LastDays" xml:space="preserve">
+    <value>Últimos N días</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LeaveForecastHelp" xml:space="preserve">
+    <value>Conocido: permisos aprobados en cada semana. Patrón: la media de permisos aprobados en la misma semana de los tres últimos años. Previsión: el mayor de los dos.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LiabilityHelp" xml:space="preserve">
+    <value>Pasivo estimado = saldo positivo de permisos × tarifa base por hora. Las tarifas proceden de la compensación de Business Ops o, si no, de la tarifa de Workforce Pro. Un saldo negativo no es pasivo.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Lines" xml:space="preserve">
+    <value>Líneas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MeanHours" xml:space="preserve">
+    <value>Horas medias del rango</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Member" xml:space="preserve">
+    <value>Miembro</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Members" xml:space="preserve">
+    <value>Miembros</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MembersWithoutRate" xml:space="preserve">
+    <value>{0} miembro(s) con saldo no tienen tarifa por hora y no se valoran.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MixedCurrencies" xml:space="preserve">
+    <value>Las tarifas de pago están en más de una moneda, así que los costes estimados no se suman.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Month" xml:space="preserve">
+    <value>Mes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Nombre</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewBudget" xml:space="preserve">
+    <value>Nuevo presupuesto</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NewFundingSource" xml:space="preserve">
+    <value>Nueva fuente de financiación</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NextDays" xml:space="preserve">
+    <value>Próximos N días</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>No</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoBudget" xml:space="preserve">
+    <value>Ningún presupuesto cubre este período. La previsión solo muestra el ritmo de gasto.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoBudgets" xml:space="preserve">
+    <value>Aún no hay presupuestos.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoFundingRows" xml:space="preserve">
+    <value>No hay horas extra etiquetadas ni sin etiquetar en este rango.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoFundingSources" xml:space="preserve">
+    <value>Aún no hay fuentes de financiación.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoMembers" xml:space="preserve">
+    <value>No hay miembros con partes de horas en este rango.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoOvertime" xml:space="preserve">
+    <value>No hay horas extra en este rango.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoPayCode" xml:space="preserve">
+    <value>Sin código de pago</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoPosition" xml:space="preserve">
+    <value>Sin puesto</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoRank" xml:space="preserve">
+    <value>Sin rango</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoRate" xml:space="preserve">
+    <value>Sin tarifa</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoSavedReports" xml:space="preserve">
+    <value>Aún no hay informes guardados.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoStation" xml:space="preserve">
+    <value>Sin estación</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoTaggableEntries" xml:space="preserve">
+    <value>No hay registros de horas extra que coincidan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotTagged" xml:space="preserve">
+    <value>Sin etiquetar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Note" xml:space="preserve">
+    <value>Nota</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OvertimeHours" xml:space="preserve">
+    <value>Horas extra</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="OvertimeSpendHelp" xml:space="preserve">
+    <value>Las horas extra incluyen las horas dobles y el tiempo de compensación ganado en lugar del pago de horas extra. La causa, el puesto y la estación proceden de la vacante que cubrió el miembro o, si no, del puesto o grupo del cuadrante.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pattern" xml:space="preserve">
+    <value>Patrón</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PatternYears" xml:space="preserve">
+    <value>Años en el patrón</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Period" xml:space="preserve">
+    <value>Período</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PeriodEnd" xml:space="preserve">
+    <value>Fin</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PeriodStart" xml:space="preserve">
+    <value>Inicio</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PositionNumber" xml:space="preserve">
+    <value>Puesto {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Private" xml:space="preserve">
+    <value>Privado</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProjectedAmount" xml:space="preserve">
+    <value>Coste estimado proyectado</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProjectedHours" xml:space="preserve">
+    <value>Horas proyectadas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProjectedOfBudget" xml:space="preserve">
+    <value>Proporción proyectada del presupuesto</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProjectedOverBudget" xml:space="preserve">
+    <value>Se prevé superar el presupuesto</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ProtectedLaborData" xml:space="preserve">
+    <value>Datos de remuneración protegidos</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Rank" xml:space="preserve">
+    <value>Rango</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RankNamesNote" xml:space="preserve">
+    <value>Los rangos se muestran por número hasta que se configuren sus nombres.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RankNumber" xml:space="preserve">
+    <value>Rango {0}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RankSummary" xml:space="preserve">
+    <value>Media {0} h · mín. {1} h · máx. {2} h · diferencia {3} h</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RateSource" xml:space="preserve">
+    <value>Origen de la tarifa</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RateSourceBusinessOps" xml:space="preserve">
+    <value>Business Ops</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RateSourceWorkforcePro" xml:space="preserve">
+    <value>Workforce Pro</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RatesWithheld" xml:space="preserve">
+    <value>Algunas tarifas por hora están protegidas y no se pudieron mostrar; esos miembros no se valoran.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadOnly" xml:space="preserve">
+    <value>El complemento Workforce Pro ha caducado. Puede leer y exportar informes; los cambios están en pausa.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReadOnlyTitle" xml:space="preserve">
+    <value>Solo lectura.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Reference" xml:space="preserve">
+    <value>Referencia</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReferenceHelp" xml:space="preserve">
+    <value>Número de subvención, de reclamación o de orden del incidente.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="RemoveTag" xml:space="preserve">
+    <value>Quitar etiqueta</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportFrom" xml:space="preserve">
+    <value>De {0} parte(s) de horas.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportName" xml:space="preserve">
+    <value>Nombre del informe</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportRange" xml:space="preserve">
+    <value>{0} a {1}</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Guardar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveAsReport" xml:space="preserve">
+    <value>Guardar como informe</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SavedReportDeleted" xml:space="preserve">
+    <value>Se eliminó el informe guardado.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SavedReportHint" xml:space="preserve">
+    <value>Un informe guardado conserva la vista y sus filtros, no las cifras. Use «Últimos N días» para mantenerlo al día.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SavedReportSaved" xml:space="preserve">
+    <value>Se guardó el informe.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SavedReports" xml:space="preserve">
+    <value>Informes guardados</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SelectAll" xml:space="preserve">
+    <value>Seleccionar todo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShareWithReaders" xml:space="preserve">
+    <value>Compartir con todos los que pueden ver el análisis laboral</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Shared" xml:space="preserve">
+    <value>Compartido</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Show" xml:space="preserve">
+    <value>Mostrar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ShowArchived" xml:space="preserve">
+    <value>Mostrar archivados</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SpentAmount" xml:space="preserve">
+    <value>Coste estimado hasta la fecha</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SpentHours" xml:space="preserve">
+    <value>Horas gastadas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TagLimit" xml:space="preserve">
+    <value>Hasta {0} registros a la vez.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TagResult" xml:space="preserve">
+    <value>{0} etiquetados, {1} movidos, {2} sin etiqueta, {3} sin cambios.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TagSelectedTo" xml:space="preserve">
+    <value>Etiquetar los registros seleccionados con</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TagUntagged" xml:space="preserve">
+    <value>Etiquetar horas extra sin etiqueta</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TaggedEntries" xml:space="preserve">
+    <value>Registros etiquetados</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tagging" xml:space="preserve">
+    <value>Etiquetar horas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TaggingTruncated" xml:space="preserve">
+    <value>Solo se muestran los primeros {0} registros. Acote el rango.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ThresholdPercent" xml:space="preserve">
+    <value>Umbral %</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="To" xml:space="preserve">
+    <value>Hasta</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Total" xml:space="preserve">
+    <value>Total</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TotalHours" xml:space="preserve">
+    <value>Horas totales</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TotalTagged" xml:space="preserve">
+    <value>Total etiquetado</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitHours" xml:space="preserve">
+    <value>horas</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnitVacancies" xml:space="preserve">
+    <value>vacantes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UntaggedOnly" xml:space="preserve">
+    <value>Solo sin etiquetar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Updated" xml:space="preserve">
+    <value>Actualizado</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="VacancyForecastHelp" xml:space="preserve">
+    <value>Conocido: puestos del cuadrante cuyo miembro tiene un permiso aprobado. Patrón: la media de vacantes abiertas en la misma semana de los tres últimos años. Previsión: el mayor de los dos.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="View" xml:space="preserve">
+    <value>Vista</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ViewAddon" xml:space="preserve">
+    <value>Ver el complemento</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Visibility" xml:space="preserve">
+    <value>Visibilidad</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WeekStart" xml:space="preserve">
+    <value>Semana del</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WholeDepartment" xml:space="preserve">
+    <value>Toda la organización</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Withheld" xml:space="preserve">
+    <value>Protegido</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="WorkDate" xml:space="preserve">
+    <value>Fecha de trabajo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>Sí</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dim_member" xml:space="preserve">
+    <value>Miembro</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dim_rank" xml:space="preserve">
+    <value>Rango</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dim_position" xml:space="preserve">
+    <value>Puesto</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dim_cause" xml:space="preserve">
+    <value>Causa</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dim_station" xml:space="preserve">
+    <value>Estación</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dim_pay-code" xml:space="preserve">
+    <value>Código de pago</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dim_month" xml:space="preserve">
+    <value>Mes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Dim_funding-source" xml:space="preserve">
+    <value>Fuente de financiación</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="View_overtime-spend" xml:space="preserve">
+    <value>Horas extra</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="View_overtime-forecast" xml:space="preserve">
+    <value>Previsión de horas extra</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="View_leave-liability" xml:space="preserve">
+    <value>Pasivo estimado por permisos</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="View_leave-forecast" xml:space="preserve">
+    <value>Previsión de permisos</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="View_vacancy-forecast" xml:space="preserve">
+    <value>Previsión de vacantes</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="View_equalization" xml:space="preserve">
+    <value>Reparto equitativo de horas extra</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="View_funding" xml:space="preserve">
+    <value>Resumen de financiación</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="About_overtime-spend" xml:space="preserve">
+    <value>Horas extra y coste estimado por miembro, rango, puesto, estación, causa, código de pago, mes o fuente de financiación.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="About_overtime-forecast" xml:space="preserve">
+    <value>Las horas extra del período hasta ahora y una proyección al ritmo actual frente al presupuesto.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="About_leave-liability" xml:space="preserve">
+    <value>Saldos de permisos acumulados estimados a la tarifa base por hora de cada miembro.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="About_leave-forecast" xml:space="preserve">
+    <value>Permisos aprobados próximos, junto a las mismas semanas de años anteriores.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="About_vacancy-forecast" xml:space="preserve">
+    <value>Puestos que quedarán libres por permisos aprobados, junto a los patrones de vacantes anteriores.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="About_equalization" xml:space="preserve">
+    <value>Horas extra trabajadas comparadas dentro de cada rango.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="About_funding" xml:space="preserve">
+    <value>Horas y coste estimado por subvención, despliegue o reclamación de reembolso.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorGeneric" xml:space="preserve">
+    <value>No se pudo completar la solicitud.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorAmountRequired" xml:space="preserve">
+    <value>Introduzca el importe del presupuesto de horas extra.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorBudgetNotFound" xml:space="preserve">
+    <value>No se encontró ese presupuesto.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorConflict" xml:space="preserve">
+    <value>Otra persona lo cambió antes. Recargue e inténtelo de nuevo.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorFundingSourceArchived" xml:space="preserve">
+    <value>Esa fuente de financiación está archivada.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorFundingSourceExists" xml:space="preserve">
+    <value>Ya existe una fuente de financiación con ese nombre.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorFundingSourceInUse" xml:space="preserve">
+    <value>Hay horas etiquetadas con esta fuente. Archívela.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorFundingSourceNotFound" xml:space="preserve">
+    <value>No se encontró esa fuente de financiación.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorGroupNotFound" xml:space="preserve">
+    <value>No se encontró ese grupo.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInvalidAmount" xml:space="preserve">
+    <value>Introduzca un importe de cero o más.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInvalidFilter" xml:space="preserve">
+    <value>Revise los filtros.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInvalidInput" xml:space="preserve">
+    <value>Revise los datos.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInvalidKind" xml:space="preserve">
+    <value>Elija un tipo.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorInvalidRange" xml:space="preserve">
+    <value>Revise las fechas: el inicio debe ser igual o anterior al fin, dentro de diez años.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorLaborAnalyticsUnavailable" xml:space="preserve">
+    <value>El análisis laboral no está disponible para esta organización.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPayUnavailable" xml:space="preserve">
+    <value>El análisis laboral no está disponible para esta organización.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorMembershipRequired" xml:space="preserve">
+    <value>Debe ser miembro activo de esta organización.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorNameRequired" xml:space="preserve">
+    <value>Introduzca un nombre.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorPermissionRequired" xml:space="preserve">
+    <value>No tiene permiso para hacerlo.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorProtectedDataRequired" xml:space="preserve">
+    <value>No se pudieron proteger los datos. Verifique e inténtelo de nuevo.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorSavedReportInvalid" xml:space="preserve">
+    <value>Revise el nombre, la vista y los filtros del informe.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorSavedReportNotFound" xml:space="preserve">
+    <value>No se encontró ese informe guardado.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorSeatRequired" xml:space="preserve">
+    <value>Necesita una plaza de Workforce Pro para hacerlo.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTextTooLong" xml:space="preserve">
+    <value>Un texto es demasiado largo.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorTimeEntryNotFound" xml:space="preserve">
+    <value>No se encontraron uno o más registros de horas.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorUnknownView" xml:space="preserve">
+    <value>Vista de informe desconocida.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorWorkforceProRequired" xml:space="preserve">
+    <value>El complemento Workforce Pro ha caducado. Los cambios están en pausa.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EstimateNote" xml:space="preserve">
+    <value>Coste estimado = horas × (tarifa base por hora × multiplicador del código de pago). Es una estimación de planificación, no la nómina: su sistema de nóminas calcula el pago, los impuestos, las deducciones y los beneficios.</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

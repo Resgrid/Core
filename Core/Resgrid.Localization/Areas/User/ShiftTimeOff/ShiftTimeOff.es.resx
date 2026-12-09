@@ -1529,4 +1529,13 @@
     <value>No se puede pedir tiempo libre el: {0} (fechas bloqueadas).</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Outcome.GrantedByBid" xml:space="preserve">
+    <value>Concedido por una ronda de pujas</value>
+  </data>
+  <data name="BidBadge" xml:space="preserve">
+    <value>Elección de puja</value>
+  </data>
+  <data name="BidHelp" xml:space="preserve">
+    <value>Una elección de vacaciones en una ronda de pujas concedió estos días. Solo la ronda puede cambiarla: un responsable anula la elección desde Turnos &gt; Pujas.</value>
+  </data>
 </root>

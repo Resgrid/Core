@@ -1,0 +1,386 @@
+﻿@using Resgrid.Web.Areas.User.Models.CallbackLists
+@using Resgrid.Web.Areas.User.Models.ShiftCallbacks
+@model CallbackListEditView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.CallbackLists.CallbackLists> text
+@*
+    The ranking list policy editor (Workforce Pro SM6): a preset to start from (examples only, with the not-legal-advice notice), then who is
+    on the list, how it is ordered, what moves a member and what hours are charged, resets, the callback type, the fallback chain and
+    escalation. The service validates the policy; its refusals show above the form.
+*@
+@{
+    var form = Model.Form ?? new CallbackListForm();
+    var title = Model.IsNew ? text["NewListTitle"].Value : text["EditListTitle"].Value;
+    ViewBag.Title = "Resgrid | " + title;
+    ViewData["CallbacksTitle"] = title;
+    ViewData["CallbacksSubtitle"] = Model.IsNew ? text["EditSubtitle"].Value : form.Name;
+    ViewData["CallbacksSection"] = "Lists";
+    string Value(int value) => value.ToString(System.Globalization.CultureInfo.InvariantCulture);
+    bool Has(int[] values, string value) => values != null && values.Any(v => Value(v) == value);
+}
+
+@await Html.PartialAsync("~/Areas/User/Views/ShiftCallbacks/_Shell.cshtml")
+@await Html.PartialAsync("_Banners")
+
+<div class="wrapper wrapper-content rgw-page">
+    @if (Model.IsNew && Model.Presets.Count > 0)
+    {
+        <div class="ibox" id="callback-list-presets">
+            <div class="ibox-title"><h5>@text["PresetsHeader"]</h5></div>
+            <div class="ibox-content">
+                <div class="alert alert-warning" role="note" id="callback-list-presets-notice">
+                    <i class="fa fa-balance-scale" aria-hidden="true"></i> @text["LegalNotice"]
+                </div>
+                <form method="get" asp-controller="CallbackLists" asp-action="New" asp-route-area="User" id="callback-list-preset-form">
+                    @foreach (var preset in Model.Presets)
+                    {
+                        <div class="radio">
+                            <label>
+                                <input type="radio" name="preset" value="@preset.Value" checked="@preset.Selected" />
+                                <strong>@preset.Text</strong>
+                                @if (!string.IsNullOrEmpty(preset.Help))
+                                {
+                                    <span class="help-block m-b-none">@preset.Help</span>
+                                }
+                            </label>
+                        </div>
+                    }
+                    <button type="submit" class="btn btn-default btn-sm">@text["UsePreset"]</button>
+                    <a class="btn btn-link btn-sm" asp-controller="CallbackLists" asp-action="New" asp-route-area="User">@text["StartBlank"]</a>
+                </form>
+            </div>
+        </div>
+    }
+
+    @await Html.PartialAsync("~/Areas/User/Views/ShiftCallbacks/_Errors.cshtml", Model.Errors)
+
+    <form method="post" asp-controller="CallbackLists" asp-action="@(Model.IsNew ? "New" : "Edit")" asp-route-area="User" asp-route-id="@(Model.IsNew ? (int?)null : form.CallbackListId)" id="callback-list-form">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="CallbackListId" value="@form.CallbackListId" />
+        <input type="hidden" name="Version" value="@form.Version" />
+        <input type="hidden" name="PresetKey" value="@form.PresetKey" />
+
+        <div class="ibox" id="callback-list-general">
+            <div class="ibox-title"><h5>@text["Section.General"]</h5></div>
+            <div class="ibox-content">
+                <p class="text-muted small" id="callback-list-form-notice"><i class="fa fa-balance-scale" aria-hidden="true"></i> @text["LegalNotice"]</p>
+                <div class="row">
+                    <div class="col-sm-6 form-group">
+                        <label for="callback-list-name">@text["Field.Name"]</label>
+                        <input type="text" class="form-control" id="callback-list-name" name="Name" value="@form.Name" maxlength="100" required />
+                    </div>
+                    <div class="col-sm-2 form-group">
+                        <label for="callback-list-priority">@text["Field.Priority"]</label>
+                        <input type="number" class="form-control" id="callback-list-priority" name="Priority" value="@form.Priority" />
+                        <span class="help-block">@text["Help.Priority"]</span>
+                    </div>
+                    <div class="col-sm-4 form-group">
+                        <label for="callback-list-shift">@text["Field.Shift"]</label>
+                        <select class="form-control" id="callback-list-shift" name="ShiftId">
+                            <option value="">@text["AnyShift"]</option>
+                            @foreach (var shift in Model.Shifts)
+                            {
+                                <option value="@shift.Value" selected="@shift.Selected">@shift.Text</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="ibox" id="callback-list-members">
+            <div class="ibox-title"><h5>@text["Section.Members"]</h5></div>
+            <div class="ibox-content">
+                <fieldset class="callback-fieldset">
+                    <legend>@text["Field.FillKinds"]</legend>
+                    @foreach (var kind in Model.FillKinds)
+                    {
+                        <label class="checkbox-inline"><input type="checkbox" name="FillKinds" value="@kind.Value" checked="@kind.Selected" /> @kind.Text</label>
+                    }
+                    <p class="help-block">@text["Help.FillKinds"]</p>
+                </fieldset>
+                <fieldset class="callback-fieldset">
+                    <legend>@text["Field.RoleIds"]</legend>
+                    @if (Model.Roles.Count == 0)
+                    {
+                        <p class="text-muted">@text["NoRoles"]</p>
+                    }
+                    @foreach (var role in Model.Roles)
+                    {
+                        <label class="checkbox-inline"><input type="checkbox" name="RoleIds" value="@role.Value" checked="@role.Selected" /> @role.Text</label>
+                    }
+                    <p class="help-block">@text["Help.RoleIds"]</p>
+                </fieldset>
+                <fieldset class="callback-fieldset">
+                    <legend>@text["Field.GroupIds"]</legend>
+                    @if (Model.Groups.Count == 0)
+                    {
+                        <p class="text-muted">@text["NoGroups"]</p>
+                    }
+                    @foreach (var group in Model.Groups)
+                    {
+                        <label class="checkbox-inline"><input type="checkbox" name="GroupIds" value="@group.Value" checked="@group.Selected" /> @group.Text</label>
+                    }
+                    <p class="help-block">@text["Help.GroupIds"]</p>
+                </fieldset>
+                <fieldset class="callback-fieldset">
+                    <legend>@text["Field.LaborClassKinds"]</legend>
+                    @foreach (var kind in Model.LaborClasses)
+                    {
+                        <label class="checkbox-inline"><input type="checkbox" name="LaborClassKinds" value="@kind.Value" checked="@kind.Selected" /> @kind.Text</label>
+                    }
+                    <p class="help-block">@text["Help.LaborClassKinds"]</p>
+                </fieldset>
+                <div class="row">
+                    <div class="col-sm-4 form-group">
+                        <label for="callback-list-probation">@text["Field.ProbationDays"]</label>
+                        <input type="number" class="form-control" id="callback-list-probation" name="ProbationDays" min="0" max="@Model.MaxProbationDays" value="@form.ProbationDays" />
+                        <span class="help-block">@text["Help.ProbationDays"]</span>
+                    </div>
+                    <div class="col-sm-4 form-group">
+                        <label for="callback-list-placement">@text["Field.NewMemberPlacement"]</label>
+                        <select class="form-control" id="callback-list-placement" name="NewMemberPlacement">
+                            @foreach (var placement in Model.Placements)
+                            {
+                                <option value="@placement.Value" selected="@placement.Selected">@placement.Text</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="ibox" id="callback-list-order">
+            <div class="ibox-title"><h5>@text["Section.Order"]</h5></div>
+            <div class="ibox-content">
+                <fieldset class="callback-fieldset">
+                    <legend>@text["Field.Style"]</legend>
+                    @foreach (var style in Model.Styles)
+                    {
+                        <div class="radio">
+                            <label>
+                                <input type="radio" name="Style" value="@style.Value" checked="@style.Selected" /> <strong>@style.Text</strong>
+                                <span class="help-block m-b-none">@style.Help</span>
+                            </label>
+                        </div>
+                    }
+                </fieldset>
+                <div class="row">
+                    <div class="col-sm-4 form-group">
+                        <label for="callback-list-seed">@text["Field.SeedSource"]</label>
+                        <select class="form-control" id="callback-list-seed" name="SeedSource">
+                            @foreach (var seed in Model.Seeds)
+                            {
+                                <option value="@seed.Value" selected="@seed.Selected">@seed.Text</option>
+                            }
+                        </select>
+                        <div class="checkbox m-b-none">
+                            <label>
+                                <input type="checkbox" name="RankFirst" value="true" checked="@form.RankFirst" id="callback-list-rank-first" /> @text["Field.RankFirst"]
+                            </label>
+                            <input type="hidden" name="RankFirst" value="false" />
+                        </div>
+                        <span class="help-block">@text["Help.SeedSource"]</span>
+                    </div>
+                    <div class="col-sm-4 form-group">
+                        <label for="callback-list-basis">@text["Field.HoursBasis"]</label>
+                        <select class="form-control" id="callback-list-basis" name="HoursBasis">
+                            @foreach (var basis in Model.HoursBases)
+                            {
+                                <option value="@basis.Value" selected="@basis.Selected">@basis.Text</option>
+                            }
+                        </select>
+                        <span class="help-block">@text["Help.HoursBasis"]</span>
+                    </div>
+                    <div class="col-sm-4 form-group">
+                        <div class="checkbox">
+                            <label>
+                                <input type="checkbox" name="UseTiers" value="true" checked="@form.UseTiers" id="callback-list-tiers" /> @text["Field.UseTiers"]
+                            </label>
+                            <input type="hidden" name="UseTiers" value="false" />
+                        </div>
+                        <span class="help-block">@text["Help.UseTiers"]</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="ibox" id="callback-list-charges">
+            <div class="ibox-title"><h5>@text["Section.Charges"]</h5></div>
+            <div class="ibox-content">
+                <fieldset class="callback-fieldset">
+                    <legend>@text["Field.MoveIf"]</legend>
+                    @foreach (var outcome in Model.MoveIf)
+                    {
+                        <label class="checkbox-inline"><input type="checkbox" name="MoveIf" value="@outcome.Value" checked="@outcome.Selected" /> @outcome.Text</label>
+                    }
+                    <p class="help-block">@text["Help.MoveIf"]</p>
+                </fieldset>
+                <p class="text-muted">@text["Help.HoursCharges"]</p>
+                <div class="row">
+                    @foreach (var field in new[] { ("AcceptedHours", form.AcceptedHours), ("DeclinedHours", form.DeclinedHours), ("NoAnswerHours", form.NoAnswerHours), ("ContactErrorHours", form.ContactErrorHours), ("ForcedHireHours", form.ForcedHireHours) })
+                    {
+                        <div class="col-sm-4 col-md-2 form-group">
+                            <label for="callback-list-@field.Item1">@text["Field." + field.Item1]</label>
+                            <select class="form-control" id="callback-list-@field.Item1" name="@field.Item1">
+                                @foreach (var charge in Model.HoursCharges)
+                                {
+                                    <option value="@charge.Value" selected="@(charge.Value == Value(field.Item2))">@charge.Text</option>
+                                }
+                            </select>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="ibox" id="callback-list-reset">
+            <div class="ibox-title"><h5>@text["Section.Reset"]</h5></div>
+            <div class="ibox-content">
+                <div class="row">
+                    <div class="col-sm-4 form-group">
+                        <label for="callback-list-reset-schedule">@text["Field.ResetSchedule"]</label>
+                        <select class="form-control" id="callback-list-reset-schedule" name="ResetSchedule">
+                            @foreach (var reset in Model.Resets)
+                            {
+                                <option value="@reset.Value" selected="@reset.Selected">@reset.Text</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-sm-4 form-group">
+                        <label for="callback-list-reset-month">@text["Field.ResetMonth"]</label>
+                        <select class="form-control" id="callback-list-reset-month" name="ResetMonth">
+                            @foreach (var month in Model.Months)
+                            {
+                                <option value="@month.Value" selected="@month.Selected">@month.Text</option>
+                            }
+                        </select>
+                        <span class="help-block">@text["Help.ResetMonth"]</span>
+                    </div>
+                    <div class="col-sm-4 form-group">
+                        <div class="checkbox">
+                            <label>
+                                <input type="checkbox" name="ResetKeepsOrder" value="true" checked="@form.ResetKeepsOrder" id="callback-list-keeps-order" /> @text["Field.ResetKeepsOrder"]
+                            </label>
+                            <input type="hidden" name="ResetKeepsOrder" value="false" />
+                        </div>
+                        <span class="help-block">@text["Help.ResetKeepsOrder"]</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="ibox" id="callback-list-callback">
+            <div class="ibox-title"><h5>@text["Section.Callback"]</h5></div>
+            <div class="ibox-content">
+                <div class="row">
+                    <div class="col-sm-4 form-group">
+                        <label for="callback-list-mode">@text["Field.CampaignMode"]</label>
+                        <select class="form-control" id="callback-list-mode" name="CampaignMode">
+                            @foreach (var mode in Model.CampaignModes)
+                            {
+                                <option value="@mode.Value" selected="@mode.Selected">@mode.Text</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-sm-4 form-group">
+                        <label for="callback-list-posting">@text["Field.PostingMinutes"]</label>
+                        <input type="number" class="form-control" id="callback-list-posting" name="PostingMinutes" min="@Model.MinPostingMinutes" max="@Model.MaxPostingMinutes" value="@form.PostingMinutes" />
+                        <span class="help-block">@text["Help.PostingMinutes", Model.MinPostingMinutes, Model.MaxPostingMinutes]</span>
+                    </div>
+                </div>
+                <fieldset class="callback-fieldset">
+                    <legend>@text["Field.AutoStart"]</legend>
+                    @foreach (var source in Model.AutoStart)
+                    {
+                        <label class="checkbox-inline"><input type="checkbox" name="AutoStart" value="@source.Value" checked="@source.Selected" /> @source.Text</label>
+                    }
+                    <p class="help-block">@text["Help.AutoStart"]</p>
+                </fieldset>
+            </div>
+        </div>
+
+        <div class="ibox" id="callback-list-fallback">
+            <div class="ibox-title"><h5>@text["Section.Fallback"]</h5></div>
+            <div class="ibox-content">
+                <p class="text-muted">@text["Help.Fallback", Model.MaxFallbackSteps]</p>
+                <table class="table rgw-table" id="callback-list-fallback-steps">
+                    <thead>
+                        <tr>
+                            <th class="callback-num">#</th>
+                            <th>@text["Col.FallbackKind"]</th>
+                            <th>@text["Col.FallbackList"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (var i = 0; i < form.Fallback.Count; i++)
+                        {
+                            var step = form.Fallback[i] ?? new CallbackFallbackForm();
+                            <tr>
+                                <td class="callback-num">@(i + 1)</td>
+                                <td>
+                                    <select class="form-control input-sm" name="Fallback[@i].Kind" aria-label="@text["Col.FallbackKind"]">
+                                        <option value="">@text["NoStep"]</option>
+                                        @foreach (var kind in Model.FallbackKinds)
+                                        {
+                                            <option value="@kind.Value" selected="@(step.Kind.HasValue && kind.Value == Value(step.Kind.Value))">@kind.Text</option>
+                                        }
+                                    </select>
+                                </td>
+                                <td>
+                                    <select class="form-control input-sm" name="Fallback[@i].CallbackListId" aria-label="@text["Col.FallbackList"]">
+                                        <option value="">@text["NotApplicable"]</option>
+                                        @foreach (var list in Model.OtherLists)
+                                        {
+                                            <option value="@list.Value" selected="@(step.CallbackListId.HasValue && list.Value == Value(step.CallbackListId.Value))">@list.Text</option>
+                                        }
+                                    </select>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+                <div class="row">
+                    <div class="col-sm-4 form-group">
+                        <label for="callback-list-mandatory">@text["Field.MandatoryListId"]</label>
+                        <select class="form-control" id="callback-list-mandatory" name="MandatoryListId">
+                            <option value="">@text["ThisList"]</option>
+                            @foreach (var list in Model.OtherLists)
+                            {
+                                <option value="@list.Value" selected="@(form.MandatoryListId.HasValue && list.Value == Value(form.MandatoryListId.Value))">@list.Text</option>
+                            }
+                        </select>
+                        <span class="help-block">@text["Help.MandatoryListId"]</span>
+                    </div>
+                    <div class="col-sm-4 form-group">
+                        <label for="callback-list-escalation">@text["Field.EscalationMode"]</label>
+                        <select class="form-control" id="callback-list-escalation" name="EscalationMode">
+                            @foreach (var mode in Model.EscalationModes)
+                            {
+                                <option value="@mode.Value" selected="@mode.Selected">@mode.Text</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-sm-4 form-group">
+                        <label for="callback-list-lead">@text["Field.EscalationLeadHours"]</label>
+                        <input type="number" class="form-control" id="callback-list-lead" name="EscalationLeadHours" min="0" max="@Model.MaxEscalationLeadHours" value="@form.EscalationLeadHours" />
+                        <span class="help-block">@text["Help.EscalationLeadHours"]</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="ibox">
+            <div class="ibox-content">
+                <button type="submit" class="btn btn-primary" id="callback-list-save"><i class="fa fa-check" aria-hidden="true"></i> @(Model.IsNew ? text["CreateList"] : text["SaveList"])</button>
+                @if (Model.IsNew)
+                {
+                    <a class="btn btn-default" asp-controller="CallbackLists" asp-action="Index" asp-route-area="User">@text["Cancel"]</a>
+                }
+                else
+                {
+                    <a class="btn btn-default" asp-controller="CallbackLists" asp-action="Details" asp-route-area="User" asp-route-id="@form.CallbackListId">@text["Cancel"]</a>
+                }
+            </div>
+        </div>
+    </form>
+</div>

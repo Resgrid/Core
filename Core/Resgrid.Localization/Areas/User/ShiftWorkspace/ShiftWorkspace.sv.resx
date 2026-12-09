@@ -2830,4 +2830,16 @@
     <value>Anteckning: {0}</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Ws.Tab.Bids" xml:space="preserve">
+    <value>Bud</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.Packs" xml:space="preserve">
+    <value>Paket</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Ws.Tab.LaborAnalytics" xml:space="preserve">
+    <value>Arbetsanalys</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

@@ -1,0 +1,327 @@
+@model Resgrid.Web.Areas.User.Models.ShiftBids.ShiftBidRoundPageView
+@using Resgrid.Model.ShiftBids
+@using Resgrid.Web.Areas.User.Models.ShiftBids
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftBids.ShiftBids> L
+@*
+    The live board of one round (Workforce Pro SM8): its setup, the bidders in order (lane, place, state, turn), the pick ledger (every pass,
+    skip and void with its reason), and the manager's commands. While the round runs the page polls RoundState and reloads when anything
+    changed.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + L["Bids"];
+    var view = Model.View;
+    var round = view.Round;
+    var time = DepartmentTime.From(ViewData);
+    var culture = System.Globalization.CultureInfo.CurrentCulture;
+    var can = view.CanManage;
+    var status = (ShiftBidRoundStatuses)round.Status;
+    var live = status == ShiftBidRoundStatuses.Running || status == ShiftBidRoundStatuses.Paused;
+    var vacation = round.Kind == (int)ShiftBidRoundKinds.Vacation;
+    string D(DateTime? d) => d?.ToString("d", culture) ?? "";
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page" id="shift-bid-round" data-stamp="@Model.Stamp" data-state-url="@Url.Action("RoundState", "ShiftBids", new { area = "User", id = round.Id })" data-live="@(live ? "1" : "0")">
+    <div class="alert alert-warning" id="shift-bid-round-notice" role="status" style="display: none;" data-changed="@L["BoardChanged"]" data-unavailable="@L["BoardUnavailable"]" data-reload="@L["ReloadBoard"]"></div>
+    <div class="row">
+        <div class="col-md-4">
+            <div class="ibox">
+                <div class="ibox-title"><h5>@round.Name</h5></div>
+                <div class="ibox-content" id="shift-bid-round-setup">
+                    <dl class="dl-horizontal">
+                        <dt>@L["Kind"]</dt><dd>@ShiftBidLabels.Kind(L, round.Kind)</dd>
+                        <dt>@L["Status"]</dt><dd id="shift-bid-round-status">@ShiftBidLabels.Status(L, round.Status)</dd>
+                        <dt>@L["OrderBy"]</dt><dd>@L["Order" + (ShiftBidOrderModes)round.OrderMode]</dd>
+                        <dt>@L["Lanes"]</dt><dd>@L["Lane" + (ShiftBidLaneModes)round.LaneMode]</dd>
+                        <dt>@L["Opens"]</dt><dd>@(round.OpensOn.HasValue ? time?.Format(round.OpensOn) : L["WhenOpened"].Value)</dd>
+                        <dt>@L["Deadline"]</dt><dd>@(round.ClosesOn.HasValue ? time?.Format(round.ClosesOn) : L["NoDeadline"].Value)</dd>
+                        <dt>@L["TurnLength"]</dt><dd>@string.Format(culture, L["MinutesN"].Value, round.TurnMinutes)</dd>
+                        <dt>@L["OnTimeout"]</dt><dd>@L["Timeout" + (ShiftBidTimeoutBehaviors)round.TimeoutBehavior]</dd>
+                        <dt>@L["PicksPerMember"]</dt><dd>@round.PicksPerMember</dd>
+                        @if (vacation)
+                        {
+                            <dt>@L["Period"]</dt><dd>@D(round.PeriodStart) – @D(round.PeriodEnd)</dd>
+                            <dt>@L["TimeOffType"]</dt><dd>@view.TimeOffTypeName</dd>
+                            <dt>@L["DaysPerPick"]</dt><dd>@string.Format(culture, L["DaysRange"].Value, round.MinDaysPerPick, round.MaxDaysPerPick)</dd>
+                            @if (round.MaxDaysPerMember.HasValue) { <dt>@L["MaxDaysPerMember"]</dt><dd>@round.MaxDaysPerMember</dd> }
+                            @if (round.SlotLimitPerDay.HasValue)
+                            {
+                                <dt>@L["SlotLimit"]</dt><dd>@string.Format(culture, L["SlotLimitText"].Value, round.SlotLimitPerDay, L["Scope" + (ShiftBidSlotScopes)round.SlotScope].Value)</dd>
+                            }
+                        }
+                        else if (round.ApplyFrom.HasValue)
+                        {
+                            <dt>@L["ApplyFrom"]</dt><dd>@D(round.ApplyFrom)</dd>
+                        }
+                        @if (!string.IsNullOrEmpty(view.ReliefRuleName)) { <dt>@L["ReliefRule"]</dt><dd>@view.ReliefRuleName</dd> }
+                    </dl>
+                    @if (can)
+                    {
+                        <div class="btn-group-vertical btn-block" id="shift-bid-round-commands">
+                            @if (status == ShiftBidRoundStatuses.Draft || status == ShiftBidRoundStatuses.Scheduled || live)
+                            {
+                                <a asp-action="Edit" asp-route-id="@round.Id" class="btn btn-default btn-sm">@L["EditRound"]</a>
+                            }
+                            @if (status == ShiftBidRoundStatuses.Draft)
+                            {
+                                <form asp-action="Open" asp-route-id="@round.Id" method="post" onsubmit="return confirm(this.dataset.confirm);" data-confirm="@L["OpenConfirm"]">
+                                    <button type="submit" class="btn btn-primary btn-sm btn-block">@(round.OpensOn.HasValue ? L["ScheduleRound"] : L["OpenRound"])</button>
+                                </form>
+                                <form asp-action="Delete" asp-route-id="@round.Id" method="post" onsubmit="return confirm(this.dataset.confirm);" data-confirm="@L["DeleteConfirm"]">
+                                    <button type="submit" class="btn btn-danger btn-sm btn-block">@L["DeleteDraft"]</button>
+                                </form>
+                            }
+                            @if (status == ShiftBidRoundStatuses.Running)
+                            {
+                                <form asp-action="Pause" asp-route-id="@round.Id" method="post"><button type="submit" class="btn btn-warning btn-sm btn-block">@L["Pause"]</button></form>
+                            }
+                            @if (status == ShiftBidRoundStatuses.Paused)
+                            {
+                                <form asp-action="Resume" asp-route-id="@round.Id" method="post"><button type="submit" class="btn btn-primary btn-sm btn-block">@L["Resume"]</button></form>
+                            }
+                            @if (live || status == ShiftBidRoundStatuses.Scheduled)
+                            {
+                                @if (live)
+                                {
+                                    <form asp-action="Close" asp-route-id="@round.Id" method="post" onsubmit="return confirm(this.dataset.confirm);" data-confirm="@L["CloseConfirm"]">
+                                        <button type="submit" class="btn btn-default btn-sm btn-block">@L["CloseRound"]</button>
+                                    </form>
+                                }
+                                <form asp-action="Cancel" asp-route-id="@round.Id" method="post" onsubmit="return confirm(this.dataset.confirm);" data-confirm="@L["CancelConfirm"]">
+                                    <button type="submit" class="btn btn-danger btn-sm btn-block">@L["CancelRound"]</button>
+                                </form>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+            @if (!vacation && view.Options.Count > 0)
+            {
+                <div class="ibox">
+                    <div class="ibox-title"><h5>@L["Choices"]</h5></div>
+                    <div class="ibox-content">
+                        <table class="table table-condensed" id="shift-bid-round-options">
+                            <thead><tr><th>@L["Choice"]</th><th>@L["Taken"]</th><th>@L["PlacesLeft"]</th></tr></thead>
+                            <tbody>
+                                @foreach (var o in view.Options)
+                                {
+                                    <tr><td>@ShiftBidLabels.Option(L, o.Label, o.ReliefGroup)</td><td>@o.Taken</td><td>@(o.PlacesLeft.HasValue ? o.PlacesLeft.Value.ToString(culture) : L["NoLimit"].Value)</td></tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            }
+        </div>
+        <div class="col-md-8">
+            @if (can && status == ShiftBidRoundStatuses.Running && Model.OnTurn.Count > 0)
+            {
+                <div class="ibox">
+                    <div class="ibox-title"><h5>@L["PickForBidder"]</h5></div>
+                    <div class="ibox-content" id="shift-bid-round-pick-for">
+                        <p class="text-muted small">@L["PickForHelp"]</p>
+                        @foreach (var b in Model.OnTurn)
+                        {
+                            <form asp-action="Pick" method="post" class="form-inline m-b-sm">
+                                <input type="hidden" name="roundId" value="@round.Id" />
+                                <input type="hidden" name="onBehalfOf" value="@b.UserId" />
+                                <input type="hidden" name="requestId" value="@Guid.NewGuid().ToString("N")" />
+                                <strong>@b.Name</strong>
+                                @if (vacation)
+                                {
+                                    <input type="date" class="form-control input-sm" name="startDate" required aria-label="@L["FirstDay"]" />
+                                    <input type="date" class="form-control input-sm" name="endDate" required aria-label="@L["LastDay"]" />
+                                }
+                                else
+                                {
+                                    <select name="optionId" class="form-control input-sm" required aria-label="@L["Choice"]">
+                                        @foreach (var o in view.Options.Where(o => o.PlacesLeft != 0))
+                                        {
+                                            <option value="@o.OptionId">@ShiftBidLabels.Option(L, o.Label, o.ReliefGroup)</option>
+                                        }
+                                    </select>
+                                }
+                                <button type="submit" class="btn btn-primary btn-sm">@L["RecordPick"]</button>
+                            </form>
+                        }
+                    </div>
+                </div>
+            }
+            <div class="ibox">
+                <div class="ibox-title"><h5>@(view.OrderIsPreview ? L["OrderPreview"] : L["Bidders"])</h5></div>
+                <div class="ibox-content" id="shift-bid-round-bidders">
+                    @if (view.OrderIsPreview)
+                    {
+                        <p class="text-muted small">@L["OrderPreviewHelp"]</p>
+                    }
+                    @if (view.Bidders.Count == 0)
+                    {
+                        <p class="text-muted">@L["NoBidders"]</p>
+                    }
+                    else
+                    {
+                        <table class="table table-striped table-condensed">
+                            <thead>
+                                <tr>
+                                    <th>@L["Order"]</th>
+                                    <th>#</th>
+                                    <th>@L["Member"]</th>
+                                    <th>@L["SeniorityDate"]</th>
+                                    <th>@L["Status"]</th>
+                                    <th>@L["PicksMade"]</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var b in view.Bidders)
+                                {
+                                    <tr class="@(b.State == ShiftBidderStates.OnTurn ? "warning" : "")">
+                                        <td>@(b.LaneLabel ?? (b.Lane == ShiftBidRules.AllLane ? "" : L["NoLane"].Value))</td>
+                                        <td>@b.Position</td>
+                                        <td>@b.Name</td>
+                                        <td>@D(b.SeniorityDate)@(b.RankOrder.HasValue ? " · " + string.Format(culture, L["RankOrderN"].Value, b.RankOrder) : "")</td>
+                                        <td>
+                                            @ShiftBidLabels.State(L, (int)b.State)
+                                            @if (b.State == ShiftBidderStates.OnTurn && b.TurnDueOn.HasValue) { <br /><small>@string.Format(culture, L["TurnEnds"].Value, time?.Format(b.TurnDueOn))</small> }
+                                            @if (b.LastReason != ShiftBidReasons.None && b.State != ShiftBidderStates.OnTurn) { <br /><small class="text-muted">@ShiftBidLabels.Reason(L, (int)b.LastReason)</small> }
+                                        </td>
+                                        <td>@b.PicksMade</td>
+                                        <td class="text-nowrap">
+                                            @if (can && !view.OrderIsPreview && (live || status == ShiftBidRoundStatuses.Scheduled) && (b.State == ShiftBidderStates.Waiting || b.State == ShiftBidderStates.OnTurn))
+                                            {
+                                                <form asp-action="Skip" method="post" class="d-inline" onsubmit="return confirm(this.dataset.confirm);" data-confirm="@L["SkipConfirm"]">
+                                                    <input type="hidden" name="roundId" value="@round.Id" /><input type="hidden" name="bidderId" value="@b.BidderId" />
+                                                    <button type="submit" class="btn btn-xs btn-default">@L["Skip"]</button>
+                                                </form>
+                                            }
+                                            @if (can && live && b.State == ShiftBidderStates.OnTurn)
+                                            {
+                                                <form asp-action="Extend" method="post" class="d-inline">
+                                                    <input type="hidden" name="roundId" value="@round.Id" /><input type="hidden" name="bidderId" value="@b.BidderId" />
+                                                    <input type="hidden" name="minutes" value="60" />
+                                                    <button type="submit" class="btn btn-xs btn-default">@L["ExtendHour"]</button>
+                                                </form>
+                                                @if (status == ShiftBidRoundStatuses.Running)
+                                                {
+                                                    <form asp-action="Finish" method="post" class="d-inline" onsubmit="return confirm(this.dataset.confirm);" data-confirm="@L["FinishForConfirm"]">
+                                                        <input type="hidden" name="roundId" value="@round.Id" /><input type="hidden" name="onBehalfOf" value="@b.UserId" />
+                                                        <button type="submit" class="btn btn-xs btn-default">@L["FinishForBidder"]</button>
+                                                    </form>
+                                                }
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                </div>
+            </div>
+            @if (!view.OrderIsPreview)
+            {
+                <div class="ibox">
+                    <div class="ibox-title"><h5>@L["Ledger"]</h5></div>
+                    <div class="ibox-content" id="shift-bid-round-ledger">
+                        <p class="text-muted small">@L["LedgerHelp"]</p>
+                        @if (view.Picks.Count == 0)
+                        {
+                            <p class="text-muted">@L["NoPicksYet"]</p>
+                        }
+                        else
+                        {
+                            <table class="table table-condensed">
+                                <thead><tr><th>#</th><th>@L["When"]</th><th>@L["Member"]</th><th>@L["Entry"]</th><th>@L["Choice"]</th><th></th></tr></thead>
+                                <tbody>
+                                    @foreach (var p in view.Picks)
+                                    {
+                                        <tr class="@(p.Voided ? "text-muted" : "")">
+                                            <td>@p.Sequence</td>
+                                            <td>@time?.Format(p.CreatedOn)</td>
+                                            <td>@p.Name</td>
+                                            <td>
+                                                @ShiftBidLabels.PickKind(L, (int)p.Kind)
+                                                @if (p.Reason != ShiftBidReasons.None) { <small>(@ShiftBidLabels.Reason(L, (int)p.Reason))</small> }
+                                                @if (p.OnBehalf) { <span class="label label-info">@L["OnBehalf"]</span> }
+                                                @if (p.Voided) { <span class="label label-default">@L["Voided"]</span> }
+                                            </td>
+                                            <td>
+                                                @if (p.StartDate.HasValue) { @(D(p.StartDate) + " – " + D(p.EndDate)) }
+                                                else { @ShiftBidLabels.Option(L, p.OptionLabel, view.Options.FirstOrDefault(o => o.OptionId == p.OptionId)?.ReliefGroup) }
+                                            </td>
+                                            <td>
+                                                @if (can && p.Kind == ShiftBidPickKinds.Pick && !p.Voided && status != ShiftBidRoundStatuses.Draft && status != ShiftBidRoundStatuses.Scheduled)
+                                                {
+                                                    <form asp-action="Void" method="post" class="d-inline" onsubmit="return confirm(this.dataset.confirm);" data-confirm="@L["VoidConfirm"]">
+                                                        <input type="hidden" name="roundId" value="@round.Id" /><input type="hidden" name="pickId" value="@p.PickId" />
+                                                        <button type="submit" class="btn btn-xs btn-danger">@L["Void"]</button>
+                                                    </form>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script type="text/javascript">
+        (function () {
+            // The live board: while the round runs, poll its stamp and reload when a pick, skip, timeout or command changed it. A pick form the
+            // manager has started filling in holds the reload (a notice offers it instead), and a poll refused (access lost, round or bids gone)
+            // stops polling and says so rather than leaving a stale board that looks live.
+            var board = document.getElementById('shift-bid-round');
+            if (!board || board.getAttribute('data-live') !== '1' || !window.fetch) { return; }
+            var stamp = board.getAttribute('data-stamp');
+            var url = board.getAttribute('data-state-url');
+            var notice = document.getElementById('shift-bid-round-notice');
+            var controls = board.querySelectorAll('#shift-bid-round-pick-for input:not([type=hidden]), #shift-bid-round-pick-for select');
+            controls.forEach(function (c) { c.setAttribute('data-initial', c.value); });
+            function pending() {
+                for (var i = 0; i < controls.length; i++) {
+                    if (controls[i].value !== controls[i].getAttribute('data-initial')) { return true; }
+                }
+                return false;
+            }
+            function show(text, offerReload) {
+                notice.textContent = text + ' ';
+                if (offerReload) {
+                    var button = document.createElement('button');
+                    button.type = 'button';
+                    button.className = 'btn btn-xs btn-default';
+                    button.textContent = notice.getAttribute('data-reload');
+                    button.addEventListener('click', function () { window.location.reload(); });
+                    notice.appendChild(button);
+                }
+                notice.style.display = '';
+            }
+            var busy = false;
+            var timer = setInterval(function () {
+                if (busy || document.hidden) { return; }
+                busy = true;
+                fetch(url, { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
+                    .then(function (r) {
+                        if (!r.ok || r.redirected) {
+                            clearInterval(timer);
+                            show(notice.getAttribute('data-unavailable'), true);
+                            return null;
+                        }
+                        return r.json();
+                    })
+                    .then(function (data) {
+                        if (!data || !data.stamp || data.stamp === stamp) { return; }
+                        if (pending()) { show(notice.getAttribute('data-changed'), true); return; }
+                        window.location.reload();
+                    })
+                    .catch(function () { })
+                    .then(function () { busy = false; });
+            }, 20000);
+        })();
+    </script>
+}

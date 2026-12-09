@@ -173,6 +173,13 @@ namespace Resgrid.Repositories.DataRepository
 				$"SELECT * FROM {Tbl("TimeOffRequests")} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("ApprovalRequestId")} = {P}ApprovalRequestId",
 				new { DepartmentId = departmentId, ApprovalRequestId = approvalRequestId });
 
+		public async Task<TimeOffRequest> GetBySourceKeyAsync(int departmentId, string sourceKey) =>
+			string.IsNullOrWhiteSpace(sourceKey)
+				? null
+				: await QueryFirstOrDefaultAsync<TimeOffRequest>(
+					$"SELECT * FROM {Tbl("TimeOffRequests")} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("SourceKey")} = {P}SourceKey",
+					new { DepartmentId = departmentId, SourceKey = sourceKey });
+
 		public async Task<List<TimeOffRequest>> GetSweepCandidatesAsync(DateTime nowUtc, TimeSpan lookback, int take, int afterTimeOffRequestId = 0,
 			CancellationToken cancellationToken = default)
 		{

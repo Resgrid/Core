@@ -1,0 +1,1477 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ReadOnlyTitle" xml:space="preserve">
+    <value>Лише перегляд.</value>
+  </data>
+  <data name="ReadOnlyBanner" xml:space="preserve">
+    <value>Додаток Workforce Pro не активний, тому списки черговості можна переглядати, але не змінювати, а виклики за черговістю та примусове призначення вимкнено.</value>
+  </data>
+  <data name="ViewAddon" xml:space="preserve">
+    <value>Переглянути додаток</value>
+  </data>
+  <data name="SeatMissingBanner" xml:space="preserve">
+    <value>У вас немає місця Workforce Pro, тому ви можете переглядати списки черговості, але не змінювати їх і не запускати виклики за черговістю.</value>
+  </data>
+  <data name="ManageSeats" xml:space="preserve">
+    <value>Керувати місцями</value>
+  </data>
+  <data name="LegalNotice" xml:space="preserve">
+    <value>Це приклади, а не юридична чи договірна консультація; перевірте їх відповідно до вашої угоди та юрисдикції.</value>
+  </data>
+  <data name="ListsTitle" xml:space="preserve">
+    <value>Списки черговості</value>
+  </data>
+  <data name="ListsSubtitle" xml:space="preserve">
+    <value>Списки викликів і понаднормових, які визначають, кому першому пропонують зміну</value>
+  </data>
+  <data name="ListsHelp" xml:space="preserve">
+    <value>Кожен список упорядковує учасників, яких він охоплює. Виклики за черговістю пропонують у порядку списку, а примусове призначення бере наступного учасника з обов'язкового списку. Кожна зміна зберігається в реєстрі, захищеному від непомітних змін.</value>
+  </data>
+  <data name="ArchivedListsHeader" xml:space="preserve">
+    <value>Архівовані списки</value>
+  </data>
+  <data name="NewList" xml:space="preserve">
+    <value>Новий список</value>
+  </data>
+  <data name="MetricsLink" xml:space="preserve">
+    <value>Показники</value>
+  </data>
+  <data name="VerifyChain" xml:space="preserve">
+    <value>Перевірити реєстр</value>
+  </data>
+  <data name="ShowArchived" xml:space="preserve">
+    <value>Показати архівовані</value>
+  </data>
+  <data name="ShowActive" xml:space="preserve">
+    <value>Показати активні</value>
+  </data>
+  <data name="NoLists" xml:space="preserve">
+    <value>Списків черговості ще немає.</value>
+  </data>
+  <data name="NoArchivedLists" xml:space="preserve">
+    <value>Архівованих списків немає.</value>
+  </data>
+  <data name="Col.Name" xml:space="preserve">
+    <value>Назва</value>
+  </data>
+  <data name="Col.Priority" xml:space="preserve">
+    <value>Пріоритет</value>
+  </data>
+  <data name="Col.Style" xml:space="preserve">
+    <value>Тип</value>
+  </data>
+  <data name="Col.FillKinds" xml:space="preserve">
+    <value>Види заповнення</value>
+  </data>
+  <data name="Col.Mode" xml:space="preserve">
+    <value>Тип виклику</value>
+  </data>
+  <data name="Col.Shift" xml:space="preserve">
+    <value>Зміна</value>
+  </data>
+  <data name="Col.Members" xml:space="preserve">
+    <value>Учасники</value>
+  </data>
+  <data name="Col.LastCharged" xml:space="preserve">
+    <value>Останнє нарахування</value>
+  </data>
+  <data name="ExemptCount" xml:space="preserve">
+    <value>Звільнених: {0}</value>
+  </data>
+  <data name="Open" xml:space="preserve">
+    <value>Відкрити</value>
+  </data>
+  <data name="NewListTitle" xml:space="preserve">
+    <value>Новий список черговості</value>
+  </data>
+  <data name="EditListTitle" xml:space="preserve">
+    <value>Редагувати список черговості</value>
+  </data>
+  <data name="EditSubtitle" xml:space="preserve">
+    <value>Хто в списку, як його впорядковано і чого коштує кожна відповідь</value>
+  </data>
+  <data name="PresetsHeader" xml:space="preserve">
+    <value>Почати з шаблону</value>
+  </data>
+  <data name="UsePreset" xml:space="preserve">
+    <value>Використати цей шаблон</value>
+  </data>
+  <data name="StartBlank" xml:space="preserve">
+    <value>Почати з нуля</value>
+  </data>
+  <data name="Section.General" xml:space="preserve">
+    <value>Загальне</value>
+  </data>
+  <data name="Section.Members" xml:space="preserve">
+    <value>Хто в списку</value>
+  </data>
+  <data name="Section.Order" xml:space="preserve">
+    <value>Порядок</value>
+  </data>
+  <data name="Section.Charges" xml:space="preserve">
+    <value>Що переміщує учасника і що нараховується</value>
+  </data>
+  <data name="Section.Reset" xml:space="preserve">
+    <value>Скидання</value>
+  </data>
+  <data name="Section.Callback" xml:space="preserve">
+    <value>Виклик</value>
+  </data>
+  <data name="Section.Fallback" xml:space="preserve">
+    <value>Резервні кроки та ескалація</value>
+  </data>
+  <data name="Field.Name" xml:space="preserve">
+    <value>Назва</value>
+  </data>
+  <data name="Field.Priority" xml:space="preserve">
+    <value>Пріоритет</value>
+  </data>
+  <data name="Help.Priority" xml:space="preserve">
+    <value>Коли вакансії відповідають кілька списків, використовується список із найвищим пріоритетом.</value>
+  </data>
+  <data name="Field.Shift" xml:space="preserve">
+    <value>Зміна</value>
+  </data>
+  <data name="AnyShift" xml:space="preserve">
+    <value>Будь-яка зміна</value>
+  </data>
+  <data name="Field.FillKinds" xml:space="preserve">
+    <value>Види заповнення</value>
+  </data>
+  <data name="Help.FillKinds" xml:space="preserve">
+    <value>Добровільні списки пропонують по черзі; обов'язкові списки використовуються для примусового призначення.</value>
+  </data>
+  <data name="Field.RoleIds" xml:space="preserve">
+    <value>Ролі</value>
+  </data>
+  <data name="Help.RoleIds" xml:space="preserve">
+    <value>Лише учасники з однією з цих ролей (нічого не позначено: будь-яка роль).</value>
+  </data>
+  <data name="NoRoles" xml:space="preserve">
+    <value>У підрозділі немає ролей.</value>
+  </data>
+  <data name="Field.GroupIds" xml:space="preserve">
+    <value>Групи</value>
+  </data>
+  <data name="Help.GroupIds" xml:space="preserve">
+    <value>Лише учасники цих груп (нічого не позначено: будь-яка група).</value>
+  </data>
+  <data name="NoGroups" xml:space="preserve">
+    <value>У підрозділі немає груп.</value>
+  </data>
+  <data name="Field.LaborClassKinds" xml:space="preserve">
+    <value>Категорії зайнятості</value>
+  </data>
+  <data name="Help.LaborClassKinds" xml:space="preserve">
+    <value>Лише учасники цих категорій зайнятості (нічого не позначено: будь-яка).</value>
+  </data>
+  <data name="Field.ProbationDays" xml:space="preserve">
+    <value>Дні випробувального терміну</value>
+  </data>
+  <data name="Help.ProbationDays" xml:space="preserve">
+    <value>Учасники, які приєдналися менше ніж стільки днів тому, не потрапляють до списку (0: без випробувального терміну).</value>
+  </data>
+  <data name="Field.NewMemberPlacement" xml:space="preserve">
+    <value>Куди додаються нові учасники</value>
+  </data>
+  <data name="Field.Style" xml:space="preserve">
+    <value>Тип</value>
+  </data>
+  <data name="Field.SeedSource" xml:space="preserve">
+    <value>Початковий порядок</value>
+  </data>
+  <data name="Field.RankFirst" xml:space="preserve">
+    <value>Спершу за званням, потім за датою стажу</value>
+  </data>
+  <data name="Help.SeedSource" xml:space="preserve">
+    <value>Порядок, з якого починається новий або скинутий список.</value>
+  </data>
+  <data name="Field.HoursBasis" xml:space="preserve">
+    <value>Які години враховуються</value>
+  </data>
+  <data name="Help.HoursBasis" xml:space="preserve">
+    <value>Використовується списками за годинами.</value>
+  </data>
+  <data name="Field.UseTiers" xml:space="preserve">
+    <value>Використовувати рівні</value>
+  </data>
+  <data name="Help.UseTiers" xml:space="preserve">
+    <value>Учасникам рівня 1 пропонують раніше, ніж рівня 2, і так далі.</value>
+  </data>
+  <data name="Field.MoveIf" xml:space="preserve">
+    <value>Переміщувати учасника в кінець, якщо</value>
+  </data>
+  <data name="Help.MoveIf" xml:space="preserve">
+    <value>Ротаційні списки переміщують учасника в кінець після цих результатів.</value>
+  </data>
+  <data name="Help.HoursCharges" xml:space="preserve">
+    <value>Години, що нараховуються учаснику за кожну відповідь (списки за годинами).</value>
+  </data>
+  <data name="Field.AcceptedHours" xml:space="preserve">
+    <value>Години за прийняття</value>
+  </data>
+  <data name="Field.DeclinedHours" xml:space="preserve">
+    <value>Години за відмову</value>
+  </data>
+  <data name="Field.NoAnswerHours" xml:space="preserve">
+    <value>Години за відсутність відповіді</value>
+  </data>
+  <data name="Field.ContactErrorHours" xml:space="preserve">
+    <value>Години, якщо не вдалося зв'язатися</value>
+  </data>
+  <data name="Field.ForcedHireHours" xml:space="preserve">
+    <value>Години за примусове призначення</value>
+  </data>
+  <data name="Field.ResetSchedule" xml:space="preserve">
+    <value>Скидання</value>
+  </data>
+  <data name="Field.ResetMonth" xml:space="preserve">
+    <value>Місяць скидання</value>
+  </data>
+  <data name="Help.ResetMonth" xml:space="preserve">
+    <value>Для щорічного скидання.</value>
+  </data>
+  <data name="Field.ResetKeepsOrder" xml:space="preserve">
+    <value>Зберігати порядок під час скидання</value>
+  </data>
+  <data name="Help.ResetKeepsOrder" xml:space="preserve">
+    <value>Обнуляє години, але зберігає позиції.</value>
+  </data>
+  <data name="Field.CampaignMode" xml:space="preserve">
+    <value>Тип виклику</value>
+  </data>
+  <data name="Field.PostingMinutes" xml:space="preserve">
+    <value>Хвилини оголошення</value>
+  </data>
+  <data name="Help.PostingMinutes" xml:space="preserve">
+    <value>Скільки часу учасники можуть подавати заявки на оголошення (від {0} до {1} хв).</value>
+  </data>
+  <data name="Field.AutoStart" xml:space="preserve">
+    <value>Автоматично запускати виклик за черговістю для</value>
+  </data>
+  <data name="Help.AutoStart" xml:space="preserve">
+    <value>Вакансії, відкриті з цих джерел, запускаються за цим списком без участі керівника.</value>
+  </data>
+  <data name="Field.Fallback" xml:space="preserve">
+    <value>Резервні кроки</value>
+  </data>
+  <data name="Help.Fallback" xml:space="preserve">
+    <value>Коли список вичерпано, спробуйте ці кроки по черзі (до {0} кроків).</value>
+  </data>
+  <data name="Col.FallbackKind" xml:space="preserve">
+    <value>Далі</value>
+  </data>
+  <data name="Col.FallbackList" xml:space="preserve">
+    <value>Список</value>
+  </data>
+  <data name="NoStep" xml:space="preserve">
+    <value>(без кроку)</value>
+  </data>
+  <data name="NotApplicable" xml:space="preserve">
+    <value>н/д</value>
+  </data>
+  <data name="Field.MandatoryListId" xml:space="preserve">
+    <value>Обов'язковий список для примусового призначення</value>
+  </data>
+  <data name="ThisList" xml:space="preserve">
+    <value>Цей список</value>
+  </data>
+  <data name="Help.MandatoryListId" xml:space="preserve">
+    <value>Використовується резервним кроком примусового призначення та автоматичною ескалацією.</value>
+  </data>
+  <data name="Field.EscalationMode" xml:space="preserve">
+    <value>Ескалація</value>
+  </data>
+  <data name="Field.EscalationLeadHours" xml:space="preserve">
+    <value>Ескалація за стільки годин до початку</value>
+  </data>
+  <data name="Help.EscalationLeadHours" xml:space="preserve">
+    <value>Застосовується, коли вакансія досі відкрита за стільки годин до початку.</value>
+  </data>
+  <data name="CreateList" xml:space="preserve">
+    <value>Створити список</value>
+  </data>
+  <data name="SaveList" xml:space="preserve">
+    <value>Зберегти список</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Скасувати</value>
+  </data>
+  <data name="EditList" xml:space="preserve">
+    <value>Редагувати</value>
+  </data>
+  <data name="ConfirmReset" xml:space="preserve">
+    <value>Скинути цей список? Години буде обнулено, а також позиції, якщо політика їх не зберігає. Знімок буде збережено.</value>
+  </data>
+  <data name="ResetList" xml:space="preserve">
+    <value>Скинути</value>
+  </data>
+  <data name="ArchiveList" xml:space="preserve">
+    <value>Архівувати</value>
+  </data>
+  <data name="RestoreList" xml:space="preserve">
+    <value>Відновити</value>
+  </data>
+  <data name="AllCharges" xml:space="preserve">
+    <value>Реєстр</value>
+  </data>
+  <data name="Col.Status" xml:space="preserve">
+    <value>Статус</value>
+  </data>
+  <data name="Active" xml:space="preserve">
+    <value>Активний</value>
+  </data>
+  <data name="Archived" xml:space="preserve">
+    <value>Архівований</value>
+  </data>
+  <data name="VersionValue" xml:space="preserve">
+    <value>Версія {0}</value>
+  </data>
+  <data name="PeriodStarted" xml:space="preserve">
+    <value>Початок періоду</value>
+  </data>
+  <data name="NextReset" xml:space="preserve">
+    <value>Наступне скидання</value>
+  </data>
+  <data name="LastResetValue" xml:space="preserve">
+    <value>Останнє скидання {0}</value>
+  </data>
+  <data name="ChainNotVerified" xml:space="preserve">
+    <value>Реєстр ще не перевірено.</value>
+  </data>
+  <data name="ChainBrokenAt" xml:space="preserve">
+    <value>Реєстр не пройшов перевірку цілісності на записі {0}.</value>
+  </data>
+  <data name="ChainVerifiedOn" xml:space="preserve">
+    <value>Реєстр перевірено до запису {0} ({1}).</value>
+  </data>
+  <data name="ChainIntact" xml:space="preserve">
+    <value>Реєстр перевірено: усі записи цілісні ({0}).</value>
+  </data>
+  <data name="PolicyHeader" xml:space="preserve">
+    <value>Політика</value>
+  </data>
+  <data name="RankingHeader" xml:space="preserve">
+    <value>Черговість</value>
+  </data>
+  <data name="NoRanking" xml:space="preserve">
+    <value>У цьому списку нікого немає в черговості.</value>
+  </data>
+  <data name="Col.Position" xml:space="preserve">
+    <value>Позиція</value>
+  </data>
+  <data name="Col.Member" xml:space="preserve">
+    <value>Учасник</value>
+  </data>
+  <data name="Col.Tier" xml:space="preserve">
+    <value>Рівень</value>
+  </data>
+  <data name="Col.Hours" xml:space="preserve">
+    <value>Години</value>
+  </data>
+  <data name="Col.Charged" xml:space="preserve">
+    <value>Нараховано</value>
+  </data>
+  <data name="Col.Worked" xml:space="preserve">
+    <value>Відпрацьовано</value>
+  </data>
+  <data name="Col.SeniorityDate" xml:space="preserve">
+    <value>Дата стажу</value>
+  </data>
+  <data name="Col.SeniorityPosition" xml:space="preserve">
+    <value>Стаж</value>
+  </data>
+  <data name="Col.Rank" xml:space="preserve">
+    <value>Звання</value>
+  </data>
+  <data name="ManageMember" xml:space="preserve">
+    <value>Керувати</value>
+  </data>
+  <data name="ViewMember" xml:space="preserve">
+    <value>Переглянути</value>
+  </data>
+  <data name="OthersHeader" xml:space="preserve">
+    <value>Звільнені та без права участі</value>
+  </data>
+  <data name="NoOthers" xml:space="preserve">
+    <value>Немає звільнених учасників або учасників без права участі.</value>
+  </data>
+  <data name="ExemptBadge" xml:space="preserve">
+    <value>Звільнено</value>
+  </data>
+  <data name="IneligibleBadge" xml:space="preserve">
+    <value>Без права участі</value>
+  </data>
+  <data name="RecentChargesHeader" xml:space="preserve">
+    <value>Останні записи реєстру</value>
+  </data>
+  <data name="BackToLists" xml:space="preserve">
+    <value>Назад до списків</value>
+  </data>
+  <data name="NoCharges" xml:space="preserve">
+    <value>Записів у реєстрі немає.</value>
+  </data>
+  <data name="Col.When" xml:space="preserve">
+    <value>Коли</value>
+  </data>
+  <data name="Col.Kind" xml:space="preserve">
+    <value>Запис</value>
+  </data>
+  <data name="Col.Reason" xml:space="preserve">
+    <value>Підстава</value>
+  </data>
+  <data name="Col.Actor" xml:space="preserve">
+    <value>Ким</value>
+  </data>
+  <data name="Col.Vacancy" xml:space="preserve">
+    <value>Вакансія</value>
+  </data>
+  <data name="Col.Hash" xml:space="preserve">
+    <value>Хеш</value>
+  </data>
+  <data name="MovesBadge" xml:space="preserve">
+    <value>Переміщує</value>
+  </data>
+  <data name="VoidedBadge" xml:space="preserve">
+    <value>Анульовано</value>
+  </data>
+  <data name="CorrectedBadge" xml:space="preserve">
+    <value>Виправлено</value>
+  </data>
+  <data name="CorrectsCharge" xml:space="preserve">
+    <value>Виправляє запис {0}</value>
+  </data>
+  <data name="VacancyNumber" xml:space="preserve">
+    <value>Вакансія {0}</value>
+  </data>
+  <data name="Correct" xml:space="preserve">
+    <value>Виправити</value>
+  </data>
+  <data name="AdjustHours" xml:space="preserve">
+    <value>Додати або зняти години</value>
+  </data>
+  <data name="HoursDeltaPlaceholder" xml:space="preserve">
+    <value>напр. -2.5</value>
+  </data>
+  <data name="VoidCharge" xml:space="preserve">
+    <value>Анулювати запис</value>
+  </data>
+  <data name="ChooseReason" xml:space="preserve">
+    <value>Оберіть підставу</value>
+  </data>
+  <data name="SaveCorrection" xml:space="preserve">
+    <value>Зберегти виправлення</value>
+  </data>
+  <data name="PositionOf" xml:space="preserve">
+    <value>{0} з {1}</value>
+  </data>
+  <data name="ExemptNow" xml:space="preserve">
+    <value>Звільнено</value>
+  </data>
+  <data name="NotRankedNow" xml:space="preserve">
+    <value>Поза черговістю</value>
+  </data>
+  <data name="ChargedWorked" xml:space="preserve">
+    <value>(нараховано {0}, відпрацьовано {1})</value>
+  </data>
+  <data name="SeniorityPositionValue" xml:space="preserve">
+    <value>стаж {0}</value>
+  </data>
+  <data name="MemberCharges" xml:space="preserve">
+    <value>Реєстр цього учасника</value>
+  </data>
+  <data name="TierExemptHeader" xml:space="preserve">
+    <value>Рівень і звільнення</value>
+  </data>
+  <data name="Help.Tier" xml:space="preserve">
+    <value>Рівню 1 пропонують першим; до {0}.</value>
+  </data>
+  <data name="TiersOff" xml:space="preserve">
+    <value>Цей список не використовує рівні.</value>
+  </data>
+  <data name="Field.Exempt" xml:space="preserve">
+    <value>Звільнено</value>
+  </data>
+  <data name="Field.ExemptReason" xml:space="preserve">
+    <value>Підстава звільнення від списку</value>
+  </data>
+  <data name="Help.Exempt" xml:space="preserve">
+    <value>Звільненому учаснику нічого не пропонують і не нараховують, доки звільнення не скасують.</value>
+  </data>
+  <data name="SaveMember" xml:space="preserve">
+    <value>Зберегти</value>
+  </data>
+  <data name="MoveHeader" xml:space="preserve">
+    <value>Перемістити в списку</value>
+  </data>
+  <data name="MoveHelp" xml:space="preserve">
+    <value>Переміщує учасника на іншу позицію. Переміщення та його підставу фіксують у реєстрі.</value>
+  </data>
+  <data name="Field.NewPosition" xml:space="preserve">
+    <value>Нова позиція</value>
+  </data>
+  <data name="Field.OverrideReason" xml:space="preserve">
+    <value>Підстава відхилення від черги</value>
+  </data>
+  <data name="MoveMember" xml:space="preserve">
+    <value>Перемістити</value>
+  </data>
+  <data name="BackToList" xml:space="preserve">
+    <value>Назад до списку</value>
+  </data>
+  <data name="ChargesTitle" xml:space="preserve">
+    <value>Реєстр</value>
+  </data>
+  <data name="AllMembers" xml:space="preserve">
+    <value>Усі учасники</value>
+  </data>
+  <data name="FilterApply" xml:space="preserve">
+    <value>Застосувати</value>
+  </data>
+  <data name="Newer" xml:space="preserve">
+    <value>Новіші</value>
+  </data>
+  <data name="Older" xml:space="preserve">
+    <value>Старіші</value>
+  </data>
+  <data name="ReplayTitle" xml:space="preserve">
+    <value>Повторна перевірка пропозиції</value>
+  </data>
+  <data name="SnapshotsHeader" xml:space="preserve">
+    <value>Знімки списку</value>
+  </data>
+  <data name="BackToVacancy" xml:space="preserve">
+    <value>Назад до вакансії</value>
+  </data>
+  <data name="NoSnapshots" xml:space="preserve">
+    <value>Для цієї вакансії знімків списку не створено.</value>
+  </data>
+  <data name="Col.Taken" xml:space="preserve">
+    <value>Створено</value>
+  </data>
+  <data name="Col.Purpose" xml:space="preserve">
+    <value>Мета</value>
+  </data>
+  <data name="Col.List" xml:space="preserve">
+    <value>Список</value>
+  </data>
+  <data name="Col.Version" xml:space="preserve">
+    <value>Версія</value>
+  </data>
+  <data name="ReplayThis" xml:space="preserve">
+    <value>Перевірити повторно</value>
+  </data>
+  <data name="ReplayChecksHeader" xml:space="preserve">
+    <value>Перевірки</value>
+  </data>
+  <data name="ReplayIntact" xml:space="preserve">
+    <value>Знімок відповідає своєму хешу, а реєстр відтворює той самий порядок.</value>
+  </data>
+  <data name="ReplayNotIntact" xml:space="preserve">
+    <value>Повторна перевірка не збігається. Перегляньте перевірки нижче.</value>
+  </data>
+  <data name="Check.Hash" xml:space="preserve">
+    <value>Хеш знімка</value>
+  </data>
+  <data name="Check.Order" xml:space="preserve">
+    <value>Порядок</value>
+  </data>
+  <data name="Check.Ledger" xml:space="preserve">
+    <value>Реєстр</value>
+  </data>
+  <data name="CheckPassed" xml:space="preserve">
+    <value>Збігається</value>
+  </data>
+  <data name="CheckFailed" xml:space="preserve">
+    <value>Відрізняється</value>
+  </data>
+  <data name="CheckNotRun" xml:space="preserve">
+    <value>Не перевірено</value>
+  </data>
+  <data name="OrderDiffersFor" xml:space="preserve">
+    <value>Відрізняється для: {0}</value>
+  </data>
+  <data name="LedgerThrough" xml:space="preserve">
+    <value>до запису {0}</value>
+  </data>
+  <data name="PolicyUsed" xml:space="preserve">
+    <value>Використана політика</value>
+  </data>
+  <data name="FilledBy" xml:space="preserve">
+    <value>Заповнив</value>
+  </data>
+  <data name="GapsHeader" xml:space="preserve">
+    <value>Прогалини справедливості</value>
+  </data>
+  <data name="NoGaps" xml:space="preserve">
+    <value>Кожен учасник вище за того, хто отримав місце, має зафіксований результат.</value>
+  </data>
+  <data name="GapsHelp" xml:space="preserve">
+    <value>Ці учасники були вище за того, хто отримав місце, і не мають зафіксованого результату:</value>
+  </data>
+  <data name="GapLine" xml:space="preserve">
+    <value>Позиція {0}: {1}</value>
+  </data>
+  <data name="ReplayLinesHeader" xml:space="preserve">
+    <value>Список у тодішньому стані</value>
+  </data>
+  <data name="Col.Notes" xml:space="preserve">
+    <value>Примітки</value>
+  </data>
+  <data name="FilledSeatBadge" xml:space="preserve">
+    <value>Отримав місце</value>
+  </data>
+  <data name="GapBadge" xml:space="preserve">
+    <value>Без результату</value>
+  </data>
+  <data name="OrderDiffersBadge" xml:space="preserve">
+    <value>Порядок відрізняється</value>
+  </data>
+  <data name="RelatedChargesHeader" xml:space="preserve">
+    <value>Пов'язані записи реєстру</value>
+  </data>
+  <data name="MetricsTitle" xml:space="preserve">
+    <value>Показники помічника з призначень</value>
+  </data>
+  <data name="MetricsSubtitle" xml:space="preserve">
+    <value>Останні {0} днів</value>
+  </data>
+  <data name="Field.Window" xml:space="preserve">
+    <value>Період</value>
+  </data>
+  <data name="DaysValue" xml:space="preserve">
+    <value>{0} днів</value>
+  </data>
+  <data name="AllLists" xml:space="preserve">
+    <value>Усі списки</value>
+  </data>
+  <data name="Tile.Vacancies" xml:space="preserve">
+    <value>Вакансії</value>
+  </data>
+  <data name="Tile.Filled" xml:space="preserve">
+    <value>Заповнено</value>
+  </data>
+  <data name="FilledBreakdown" xml:space="preserve">
+    <value>{0} добровільно · {1} за оголошенням · {2} примусово</value>
+  </data>
+  <data name="Tile.Unfilled" xml:space="preserve">
+    <value>Незаповнено</value>
+  </data>
+  <data name="Tile.FillRate" xml:space="preserve">
+    <value>Рівень заповнення</value>
+  </data>
+  <data name="Tile.MedianToFill" xml:space="preserve">
+    <value>Медіанний час заповнення</value>
+  </data>
+  <data name="Tile.OffersPerFill" xml:space="preserve">
+    <value>Пропозицій на заповнення</value>
+  </data>
+  <data name="Tile.MedianResponse" xml:space="preserve">
+    <value>Медіанний час відповіді</value>
+  </data>
+  <data name="OutcomesHeader" xml:space="preserve">
+    <value>Результати пропозицій</value>
+  </data>
+  <data name="Outcome.Offers" xml:space="preserve">
+    <value>Пропозиції</value>
+  </data>
+  <data name="Outcome.Accepted" xml:space="preserve">
+    <value>Прийнято</value>
+  </data>
+  <data name="Outcome.Declined" xml:space="preserve">
+    <value>Відхилено</value>
+  </data>
+  <data name="Outcome.NoAnswer" xml:space="preserve">
+    <value>Без відповіді</value>
+  </data>
+  <data name="Outcome.ContactErrors" xml:space="preserve">
+    <value>Не вдалося зв'язатися</value>
+  </data>
+  <data name="Outcome.Skipped" xml:space="preserve">
+    <value>Пропущено</value>
+  </data>
+  <data name="Outcome.Bypassed" xml:space="preserve">
+    <value>Обійдено</value>
+  </data>
+  <data name="ByRankHeader" xml:space="preserve">
+    <value>Години за званнями</value>
+  </data>
+  <data name="NoData" xml:space="preserve">
+    <value>Немає даних за цей період.</value>
+  </data>
+  <data name="Col.HoursOffered" xml:space="preserve">
+    <value>Запропоновані години</value>
+  </data>
+  <data name="EqualizationHeader" xml:space="preserve">
+    <value>Вирівнювання</value>
+  </data>
+  <data name="EqualizationHelp" xml:space="preserve">
+    <value>Наскільки рівномірно розподілено години між учасниками кожного списку за цей період. Менший розкид означає рівномірніший розподіл.</value>
+  </data>
+  <data name="Col.Average" xml:space="preserve">
+    <value>Середнє</value>
+  </data>
+  <data name="Col.Spread" xml:space="preserve">
+    <value>Розкид</value>
+  </data>
+  <data name="Col.StandardDeviation" xml:space="preserve">
+    <value>Станд. відхилення</value>
+  </data>
+  <data name="ShowMembers" xml:space="preserve">
+    <value>Учасники</value>
+  </data>
+  <data name="HoursValue" xml:space="preserve">
+    <value>{0} год</value>
+  </data>
+  <data name="MinutesValue" xml:space="preserve">
+    <value>{0} хв</value>
+  </data>
+  <data name="NoRank" xml:space="preserve">
+    <value>Без звання</value>
+  </data>
+  <data name="MyListsTitle" xml:space="preserve">
+    <value>Мої списки</value>
+  </data>
+  <data name="MyListsSubtitle" xml:space="preserve">
+    <value>Ваша позиція в кожному списку черговості</value>
+  </data>
+  <data name="MyListsHelp" xml:space="preserve">
+    <value>Ваша позиція, години та статус у кожному списку, де ви є, і ваша власна історія пропозицій. Показано лише ваші записи.</value>
+  </data>
+  <data name="NoMyLists" xml:space="preserve">
+    <value>Вас немає в жодному списку черговості.</value>
+  </data>
+  <data name="SincePeriod" xml:space="preserve">
+    <value>з {0}</value>
+  </data>
+  <data name="MyChargesHeader" xml:space="preserve">
+    <value>Мої записи в реєстрі ({0})</value>
+  </data>
+  <data name="MyHistoryHeader" xml:space="preserve">
+    <value>Моя історія пропозицій</value>
+  </data>
+  <data name="NoHistory" xml:space="preserve">
+    <value>Ще немає пропозицій.</value>
+  </data>
+  <data name="Col.ListRank" xml:space="preserve">
+    <value>Позиція в списку</value>
+  </data>
+  <data name="Col.OfferStatus" xml:space="preserve">
+    <value>Пропозиція</value>
+  </data>
+  <data name="Col.Recorded" xml:space="preserve">
+    <value>Зафіксовано</value>
+  </data>
+  <data name="MyListsLink" xml:space="preserve">
+    <value>Мої списки</value>
+  </data>
+  <data name="UnknownMember" xml:space="preserve">
+    <value>Невідомий учасник</value>
+  </data>
+  <data name="SystemActor" xml:space="preserve">
+    <value>Система</value>
+  </data>
+  <data name="MovedTo" xml:space="preserve">
+    <value>Переміщено на позицію {0}</value>
+  </data>
+  <data name="ListSaved" xml:space="preserve">
+    <value>Список збережено.</value>
+  </data>
+  <data name="ListCreated" xml:space="preserve">
+    <value>Список створено.</value>
+  </data>
+  <data name="MemberSaved" xml:space="preserve">
+    <value>Учасника {0} збережено.</value>
+  </data>
+  <data name="MemberMoved" xml:space="preserve">
+    <value>Учасника {0} переміщено на позицію {1}.</value>
+  </data>
+  <data name="ListReset" xml:space="preserve">
+    <value>Список скинуто.</value>
+  </data>
+  <data name="ListRestored" xml:space="preserve">
+    <value>Список відновлено.</value>
+  </data>
+  <data name="ListArchived" xml:space="preserve">
+    <value>Список архівовано.</value>
+  </data>
+  <data name="HoursDeltaInvalid" xml:space="preserve">
+    <value>Вкажіть години, які треба додати або зняти, наприклад 2 або -1.5.</value>
+  </data>
+  <data name="ChargeVoided" xml:space="preserve">
+    <value>Запис анульовано.</value>
+  </data>
+  <data name="ChargeAdjusted" xml:space="preserve">
+    <value>Години виправлено.</value>
+  </data>
+  <data name="ListNumber" xml:space="preserve">
+    <value>Список {0}</value>
+  </data>
+  <data name="Any" xml:space="preserve">
+    <value>Будь-який</value>
+  </data>
+  <data name="None" xml:space="preserve">
+    <value>Немає</value>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>Так</value>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>Ні</value>
+  </data>
+  <data name="LeadHoursValue" xml:space="preserve">
+    <value>За {0} год до початку</value>
+  </data>
+  <data name="FallbackTo" xml:space="preserve">
+    <value>Список: {0}</value>
+  </data>
+  <data name="BatchTitle" xml:space="preserve">
+    <value>Виклик за черговістю для кількох вакансій</value>
+  </data>
+  <data name="BatchHelp" xml:space="preserve">
+    <value>Кожен учасник один раз дізнається про всі ці місця й обирає одне; прийняття одного відкликає решту.</value>
+  </data>
+  <data name="BatchSeats" xml:space="preserve">
+    <value>Вакансій: {0}</value>
+  </data>
+  <data name="BatchNoneSelected" xml:space="preserve">
+    <value>Виберіть відкриті вакансії, які пропонувати разом.</value>
+  </data>
+  <data name="BatchTooMany" xml:space="preserve">
+    <value>Виберіть не більше {0} вакансій.</value>
+  </data>
+  <data name="BatchStarted" xml:space="preserve">
+    <value>Запущено пов'язаних викликів: {0}.</value>
+  </data>
+  <data name="BatchPickHelp" xml:space="preserve">
+    <value>Виберіть до {0} відкритих майбутніх вакансій, щоб запропонувати їх разом у порядку списку.</value>
+  </data>
+  <data name="BatchStart" xml:space="preserve">
+    <value>Виклик за черговістю для вибраних</value>
+  </data>
+  <data name="BatchSelect" xml:space="preserve">
+    <value>Вибрати для пакетного виклику за черговістю</value>
+  </data>
+  <data name="BatchBadge" xml:space="preserve">
+    <value>Пакет</value>
+  </data>
+  <data name="Field.List" xml:space="preserve">
+    <value>Список черговості</value>
+  </data>
+  <data name="FirstMatchingList" xml:space="preserve">
+    <value>Перший відповідний список</value>
+  </data>
+  <data name="Field.FillKind" xml:space="preserve">
+    <value>Вид заповнення</value>
+  </data>
+  <data name="CampaignModeHelp" xml:space="preserve">
+    <value>«Хто перший» пропонує всім хвилями; «За черговістю» — у порядку списку; оголошення дає учасникам подати заявки, а місце надається за порядком списку.</value>
+  </data>
+  <data name="PostingMinutesHelp" xml:space="preserve">
+    <value>Лише для оголошення: скільки часу учасники можуть подавати заявки (порожньо: налаштування списку).</value>
+  </data>
+  <data name="TilePostingCloses" xml:space="preserve">
+    <value>Прийом заявок закривається</value>
+  </data>
+  <data name="ChainLabel" xml:space="preserve">
+    <value>Списки по черзі: {0}</value>
+  </data>
+  <data name="PostingHelp" xml:space="preserve">
+    <value>Пропозицію отримують усі відповідні учасники одразу; прийняття подає заявку, а місце надається за порядком списку, коли прийом заявок закривається.</value>
+  </data>
+  <data name="StartRankedButton" xml:space="preserve">
+    <value>Почати виклик за черговістю</value>
+  </data>
+  <data name="StartPostingButton" xml:space="preserve">
+    <value>Оголосити понаднормову зміну</value>
+  </data>
+  <data name="StartBatchButton" xml:space="preserve">
+    <value>Почати пакетний виклик</value>
+  </data>
+  <data name="RankedStarted" xml:space="preserve">
+    <value>Виклик за черговістю розпочато.</value>
+  </data>
+  <data name="PostingStarted" xml:space="preserve">
+    <value>Оголошення про понаднормову зміну опубліковано.</value>
+  </data>
+  <data name="StartRankedCampaign" xml:space="preserve">
+    <value>Виклик за черговістю</value>
+  </data>
+  <data name="ForceHire" xml:space="preserve">
+    <value>Примусово призначити</value>
+  </data>
+  <data name="ReplayLink" xml:space="preserve">
+    <value>Повторна перевірка</value>
+  </data>
+  <data name="PostingClosesAt" xml:space="preserve">
+    <value>Прийом заявок закривається {0}</value>
+  </data>
+  <data name="ListRankOn" xml:space="preserve">
+    <value>Позиція {0} у списку {1}</value>
+  </data>
+  <data name="BypassedLabel" xml:space="preserve">
+    <value>Обійдено через відхилення від черги</value>
+  </data>
+  <data name="Mode.FirstValidAccept" xml:space="preserve">
+    <value>Хто перший</value>
+  </data>
+  <data name="Mode.Ranked" xml:space="preserve">
+    <value>За черговістю (порядок списку)</value>
+  </data>
+  <data name="Mode.Posting" xml:space="preserve">
+    <value>Оголошення понаднормової зміни</value>
+  </data>
+  <data name="BatchOfferHeader" xml:space="preserve">
+    <value>Оберіть одне з {0} місць</value>
+  </data>
+  <data name="DeclineAll" xml:space="preserve">
+    <value>Відхилити всі</value>
+  </data>
+  <data name="DeclineUnbid" xml:space="preserve">
+    <value>Відхилити місця без заявки</value>
+  </data>
+  <data name="ForceHireNextChanged" xml:space="preserve">
+    <value>Наступний учасник списку змінився після показу підтвердження, тому нікого не призначено. Перевірте, хто показаний зараз, і підтвердьте ще раз.</value>
+  </data>
+  <data name="BatchOfferHelp" xml:space="preserve">
+    <value>Прийняття одного місця відкликає решту. Відмова відхиляє всі.</value>
+  </data>
+  <data name="BatchPostingHelp" xml:space="preserve">
+    <value>Подайте заявку на потрібне місце; місця надаються за порядком списку, коли прийом заявок закривається. Відмова відхиляє всі місця, на які ви не подали заявку; ваші заявки діють до закриття прийому.</value>
+  </data>
+  <data name="BidPlaced" xml:space="preserve">
+    <value>Заявку подано</value>
+  </data>
+  <data name="Bid" xml:space="preserve">
+    <value>Подати заявку</value>
+  </data>
+  <data name="NoOtherOffers" xml:space="preserve">
+    <value>Інших відкритих пропозицій немає.</value>
+  </data>
+  <data name="PostingMemberHelp" xml:space="preserve">
+    <value>В оголошенні понаднормової зміни прийняття подає заявку; місце надається за порядком списку, коли прийом заявок закривається.</value>
+  </data>
+  <data name="ForceHireTitle" xml:space="preserve">
+    <value>Примусове призначення</value>
+  </data>
+  <data name="ForceHireWarning" xml:space="preserve">
+    <value>Примусове призначення одразу призначає учасника на місце й повідомляє його. Використовуйте лише тоді, коли місце обов'язково треба заповнити.</value>
+  </data>
+  <data name="NextOnList" xml:space="preserve">
+    <value>Наступний в обов'язковому списку</value>
+  </data>
+  <data name="PositionValue" xml:space="preserve">
+    <value>позиція {0}</value>
+  </data>
+  <data name="PassedOverHeader" xml:space="preserve">
+    <value>Обійдені</value>
+  </data>
+  <data name="ForceHireOptions" xml:space="preserve">
+    <value>Параметри</value>
+  </data>
+  <data name="Field.MandatoryList" xml:space="preserve">
+    <value>Обов'язковий список</value>
+  </data>
+  <data name="FirstMandatoryList" xml:space="preserve">
+    <value>Перший відповідний обов'язковий список</value>
+  </data>
+  <data name="Field.ChosenMember" xml:space="preserve">
+    <value>Інший учасник</value>
+  </data>
+  <data name="NextOnListOption" xml:space="preserve">
+    <value>Наступний у списку</value>
+  </data>
+  <data name="ChosenMemberHelp" xml:space="preserve">
+    <value>Вибір когось іншого замість наступного учасника потребує підстави відхилення від черги; учасників вище за нього буде записано як обійдених.</value>
+  </data>
+  <data name="Field.Holdover" xml:space="preserve">
+    <value>Затримка після зміни</value>
+  </data>
+  <data name="HoldoverHelp" xml:space="preserve">
+    <value>Учасник залишається після зміни, яка зараз закінчується.</value>
+  </data>
+  <data name="ChosenHeader" xml:space="preserve">
+    <value>Обрано: {0}</value>
+  </data>
+  <data name="BypassWarning" xml:space="preserve">
+    <value>Цих учасників буде записано як обійдених:</value>
+  </data>
+  <data name="ConfirmForceHire" xml:space="preserve">
+    <value>Примусово призначити: {0}</value>
+  </data>
+  <data name="ForceHired" xml:space="preserve">
+    <value>Учасника {0} призначено примусово.</value>
+  </data>
+  <data name="Error.Unavailable" xml:space="preserve">
+    <value>Помічник із призначень недоступний для цього підрозділу.</value>
+  </data>
+  <data name="Error.WorkforceProRequired" xml:space="preserve">
+    <value>Виклики за черговістю, примусове призначення та зміни списків потребують активного додатка Workforce Pro.</value>
+  </data>
+  <data name="Error.SeatRequired" xml:space="preserve">
+    <value>Для цього потрібне місце Workforce Pro.</value>
+  </data>
+  <data name="Error.NotAllowed" xml:space="preserve">
+    <value>Вам це не дозволено.</value>
+  </data>
+  <data name="Error.NotFound" xml:space="preserve">
+    <value>Не знайдено.</value>
+  </data>
+  <data name="Error.InvalidPolicy" xml:space="preserve">
+    <value>Налаштування списку недійсні.</value>
+  </data>
+  <data name="Error.InvalidName" xml:space="preserve">
+    <value>Вкажіть назву списку.</value>
+  </data>
+  <data name="Error.Conflict" xml:space="preserve">
+    <value>Хтось інший змінив цей список. Перезавантажте його та спробуйте ще раз.</value>
+  </data>
+  <data name="Error.InvalidMember" xml:space="preserve">
+    <value>Цього учасника тут не можна вибрати.</value>
+  </data>
+  <data name="Error.InvalidReason" xml:space="preserve">
+    <value>Оберіть підставу.</value>
+  </data>
+  <data name="Error.OwnCharge" xml:space="preserve">
+    <value>Ви не можете виправити власний запис у реєстрі.</value>
+  </data>
+  <data name="Error.InvalidPosition" xml:space="preserve">
+    <value>Такої позиції немає в списку.</value>
+  </data>
+  <data name="Error.Vacancy" xml:space="preserve">
+    <value>Цю вакансію не можна для цього використати.</value>
+  </data>
+  <data name="Error.NoCandidates" xml:space="preserve">
+    <value>Нікому зі списку не можна надати це місце.</value>
+  </data>
+  <data name="Error.ListMismatch" xml:space="preserve">
+    <value>Цей список не охоплює цю вакансію.</value>
+  </data>
+  <data name="Error.Inactive" xml:space="preserve">
+    <value>Список архівовано.</value>
+  </data>
+  <data name="Error.InvalidValue" xml:space="preserve">
+    <value>{0}: введене значення недійсне.</value>
+  </data>
+  <data name="ArchivedListName" xml:space="preserve">
+    <value>{0} (архівовано)</value>
+  </data>
+  <data name="PolicyError.UnknownStyle" xml:space="preserve">
+    <value>Оберіть тип списку.</value>
+  </data>
+  <data name="PolicyError.UnknownSeed" xml:space="preserve">
+    <value>Оберіть початковий порядок.</value>
+  </data>
+  <data name="PolicyError.NoFillKind" xml:space="preserve">
+    <value>Оберіть принаймні один вид заповнення.</value>
+  </data>
+  <data name="PolicyError.UnknownHoursCharge" xml:space="preserve">
+    <value>Оберіть, як нараховуються години за кожну відповідь.</value>
+  </data>
+  <data name="PolicyError.UnknownReset" xml:space="preserve">
+    <value>Оберіть розклад скидання.</value>
+  </data>
+  <data name="PolicyError.ResetMonthOutOfRange" xml:space="preserve">
+    <value>Оберіть місяць для щорічного скидання.</value>
+  </data>
+  <data name="PolicyError.UnknownPlacement" xml:space="preserve">
+    <value>Оберіть, куди додаються нові учасники.</value>
+  </data>
+  <data name="PolicyError.AverageHoursNeedsHoursList" xml:space="preserve">
+    <value>Щоб додавати нових учасників на рівні середніх годин, потрібен список за годинами.</value>
+  </data>
+  <data name="PolicyError.UnknownFallback" xml:space="preserve">
+    <value>Резервний крок недійсний.</value>
+  </data>
+  <data name="PolicyError.FallbackListMissing" xml:space="preserve">
+    <value>Резервний крок до іншого списку потребує вибору цього списку.</value>
+  </data>
+  <data name="PolicyError.FallbackLoopsToItself" xml:space="preserve">
+    <value>Резервний крок не може вести назад до цього списку.</value>
+  </data>
+  <data name="PolicyError.ForcedHireNotLast" xml:space="preserve">
+    <value>Примусове призначення має бути останнім резервним кроком.</value>
+  </data>
+  <data name="PolicyError.UnknownEscalation" xml:space="preserve">
+    <value>Оберіть ескалацію.</value>
+  </data>
+  <data name="PolicyError.EscalationNeedsMandatoryList" xml:space="preserve">
+    <value>Ескалація потребує обов'язкового списку: зробіть цей список обов'язковим або оберіть інший.</value>
+  </data>
+  <data name="PolicyError.EscalationLeadOutOfRange" xml:space="preserve">
+    <value>Години ескалації поза допустимим діапазоном.</value>
+  </data>
+  <data name="PolicyError.UnknownCampaignMode" xml:space="preserve">
+    <value>Оберіть тип виклику.</value>
+  </data>
+  <data name="PolicyError.PostingMinutesOutOfRange" xml:space="preserve">
+    <value>Хвилини оголошення поза допустимим діапазоном.</value>
+  </data>
+  <data name="PolicyError.ProbationOutOfRange" xml:space="preserve">
+    <value>Дні випробувального терміну поза допустимим діапазоном.</value>
+  </data>
+  <data name="PolicyError.UnknownHoursBasis" xml:space="preserve">
+    <value>Оберіть, які години враховуються.</value>
+  </data>
+  <data name="PolicyError.TooManyFallbackSteps" xml:space="preserve">
+    <value>Забагато резервних кроків.</value>
+  </data>
+  <data name="PolicyError.UnknownList" xml:space="preserve">
+    <value>Вибраний список не існує.</value>
+  </data>
+  <data name="PolicyError.UnknownShift" xml:space="preserve">
+    <value>Вибрана зміна не існує.</value>
+  </data>
+  <data name="Style.Rotating" xml:space="preserve">
+    <value>Ротаційний</value>
+  </data>
+  <data name="Style.HoursBased" xml:space="preserve">
+    <value>За годинами</value>
+  </data>
+  <data name="Style.Seniority" xml:space="preserve">
+    <value>За стажем</value>
+  </data>
+  <data name="Style.Static" xml:space="preserve">
+    <value>Фіксований порядок</value>
+  </data>
+  <data name="StyleHelp.Rotating" xml:space="preserve">
+    <value>Пропонують по черзі; після вибраних нижче результатів учасник переміщується в кінець.</value>
+  </data>
+  <data name="StyleHelp.HoursBased" xml:space="preserve">
+    <value>Спершу ті, хто має найменше годин; кожна відповідь нараховує години, як задано нижче.</value>
+  </data>
+  <data name="StyleHelp.Seniority" xml:space="preserve">
+    <value>Завжди в порядку стажу; ніхто не переміщується.</value>
+  </data>
+  <data name="StyleHelp.Static" xml:space="preserve">
+    <value>Фіксований порядок, який змінює лише керівник.</value>
+  </data>
+  <data name="Seed.MostSeniorFirst" xml:space="preserve">
+    <value>Спершу з найбільшим стажем</value>
+  </data>
+  <data name="Seed.LeastSeniorFirst" xml:space="preserve">
+    <value>Спершу з найменшим стажем</value>
+  </data>
+  <data name="FillKind.Voluntary" xml:space="preserve">
+    <value>Добровільне</value>
+  </data>
+  <data name="FillKind.Mandatory" xml:space="preserve">
+    <value>Обов'язкове</value>
+  </data>
+  <data name="HoursBasis.Charged" xml:space="preserve">
+    <value>Нараховані години</value>
+  </data>
+  <data name="HoursBasis.ChargedPlusWorked" xml:space="preserve">
+    <value>Нараховані плюс відпрацьовані години</value>
+  </data>
+  <data name="MoveIf.Offered" xml:space="preserve">
+    <value>Запропоновано</value>
+  </data>
+  <data name="MoveIf.Accepted" xml:space="preserve">
+    <value>Прийнято</value>
+  </data>
+  <data name="MoveIf.Declined" xml:space="preserve">
+    <value>Відхилено</value>
+  </data>
+  <data name="MoveIf.NoAnswer" xml:space="preserve">
+    <value>Без відповіді</value>
+  </data>
+  <data name="MoveIf.ContactError" xml:space="preserve">
+    <value>Не вдалося зв'язатися</value>
+  </data>
+  <data name="MoveIf.ForcedHire" xml:space="preserve">
+    <value>Примусове призначення</value>
+  </data>
+  <data name="HoursCharge.None" xml:space="preserve">
+    <value>Без годин</value>
+  </data>
+  <data name="HoursCharge.Actual" xml:space="preserve">
+    <value>Години зміни</value>
+  </data>
+  <data name="HoursCharge.HighestOffered" xml:space="preserve">
+    <value>Найбільше запропонованих годин</value>
+  </data>
+  <data name="Reset.Never" xml:space="preserve">
+    <value>Ніколи</value>
+  </data>
+  <data name="Reset.Monthly" xml:space="preserve">
+    <value>Щомісяця</value>
+  </data>
+  <data name="Reset.Yearly" xml:space="preserve">
+    <value>Щороку</value>
+  </data>
+  <data name="Placement.Bottom" xml:space="preserve">
+    <value>У кінець</value>
+  </data>
+  <data name="Placement.Top" xml:space="preserve">
+    <value>На початок</value>
+  </data>
+  <data name="Placement.BySeniority" xml:space="preserve">
+    <value>За стажем</value>
+  </data>
+  <data name="Placement.AverageHours" xml:space="preserve">
+    <value>На рівні середніх годин</value>
+  </data>
+  <data name="Fallback.NextList" xml:space="preserve">
+    <value>Інший список</value>
+  </data>
+  <data name="Fallback.OncomingShiftList" xml:space="preserve">
+    <value>Список наступної зміни</value>
+  </data>
+  <data name="Fallback.ForcedHire" xml:space="preserve">
+    <value>Примусове призначення</value>
+  </data>
+  <data name="Escalation.None" xml:space="preserve">
+    <value>Немає</value>
+  </data>
+  <data name="Escalation.Notify" xml:space="preserve">
+    <value>Сповістити керівників</value>
+  </data>
+  <data name="Escalation.Automatic" xml:space="preserve">
+    <value>Автоматичне примусове призначення</value>
+  </data>
+  <data name="AutoStart.Analyzer" xml:space="preserve">
+    <value>Прогалини в укомплектованості, виявлені аналізатором</value>
+  </data>
+  <data name="AutoStart.TimeOff" xml:space="preserve">
+    <value>Погоджені відпустки</value>
+  </data>
+  <data name="CampaignMode.FirstValidAccept" xml:space="preserve">
+    <value>Хто перший</value>
+  </data>
+  <data name="CampaignMode.Ranked" xml:space="preserve">
+    <value>За черговістю (порядок списку)</value>
+  </data>
+  <data name="CampaignMode.Posting" xml:space="preserve">
+    <value>Оголошення понаднормової зміни</value>
+  </data>
+  <data name="LaborClass.Career" xml:space="preserve">
+    <value>Штатний</value>
+  </data>
+  <data name="LaborClass.PartTime" xml:space="preserve">
+    <value>Неповний день</value>
+  </data>
+  <data name="LaborClass.PerDiem" xml:space="preserve">
+    <value>Поденний</value>
+  </data>
+  <data name="LaborClass.Volunteer" xml:space="preserve">
+    <value>Доброволець</value>
+  </data>
+  <data name="LaborClass.PaidOnCall" xml:space="preserve">
+    <value>Оплата за виклик</value>
+  </data>
+  <data name="LaborClass.Dispatcher" xml:space="preserve">
+    <value>Диспетчер</value>
+  </data>
+  <data name="LaborClass.Contractor" xml:space="preserve">
+    <value>Підрядник</value>
+  </data>
+  <data name="LaborClass.Custom" xml:space="preserve">
+    <value>Власна</value>
+  </data>
+  <data name="ChargeKind.Placed" xml:space="preserve">
+    <value>Додано</value>
+  </data>
+  <data name="ChargeKind.Offered" xml:space="preserve">
+    <value>Запропоновано</value>
+  </data>
+  <data name="ChargeKind.Accepted" xml:space="preserve">
+    <value>Прийнято</value>
+  </data>
+  <data name="ChargeKind.Declined" xml:space="preserve">
+    <value>Відхилено</value>
+  </data>
+  <data name="ChargeKind.NoAnswer" xml:space="preserve">
+    <value>Без відповіді</value>
+  </data>
+  <data name="ChargeKind.ContactError" xml:space="preserve">
+    <value>Не вдалося зв'язатися</value>
+  </data>
+  <data name="ChargeKind.ForcedHire" xml:space="preserve">
+    <value>Примусове призначення</value>
+  </data>
+  <data name="ChargeKind.Skipped" xml:space="preserve">
+    <value>Пропущено</value>
+  </data>
+  <data name="ChargeKind.Bypassed" xml:space="preserve">
+    <value>Обійдено</value>
+  </data>
+  <data name="ChargeKind.Reset" xml:space="preserve">
+    <value>Скидання</value>
+  </data>
+  <data name="ChargeKind.ManualMove" xml:space="preserve">
+    <value>Переміщено керівником</value>
+  </data>
+  <data name="ChargeKind.Removed" xml:space="preserve">
+    <value>Вилучено</value>
+  </data>
+  <data name="ChargeKind.Correction" xml:space="preserve">
+    <value>Виправлення</value>
+  </data>
+  <data name="Flag.KeepOrder" xml:space="preserve">
+    <value>Порядок збережено</value>
+  </data>
+  <data name="Flag.Void" xml:space="preserve">
+    <value>Анульовано</value>
+  </data>
+  <data name="Flag.Reseed" xml:space="preserve">
+    <value>Початковий порядок задано заново</value>
+  </data>
+  <data name="Flag.Mandatory" xml:space="preserve">
+    <value>Обов'язкове</value>
+  </data>
+  <data name="Flag.Posting" xml:space="preserve">
+    <value>Оголошення</value>
+  </data>
+  <data name="OverrideReason.SupervisorChoice" xml:space="preserve">
+    <value>Вибір керівника</value>
+  </data>
+  <data name="OverrideReason.QualificationNeed" xml:space="preserve">
+    <value>Потрібна кваліфікація</value>
+  </data>
+  <data name="OverrideReason.ContinuityOfAssignment" xml:space="preserve">
+    <value>Безперервність призначення</value>
+  </data>
+  <data name="OverrideReason.MemberRequest" xml:space="preserve">
+    <value>Прохання учасника</value>
+  </data>
+  <data name="OverrideReason.ContractRequirement" xml:space="preserve">
+    <value>Вимога угоди</value>
+  </data>
+  <data name="OverrideReason.Other" xml:space="preserve">
+    <value>Інше</value>
+  </data>
+  <data name="CorrectionReason.RecordedInError" xml:space="preserve">
+    <value>Записано помилково</value>
+  </data>
+  <data name="CorrectionReason.WrongHours" xml:space="preserve">
+    <value>Неправильні години</value>
+  </data>
+  <data name="CorrectionReason.GrievanceSettlement" xml:space="preserve">
+    <value>Врегулювання скарги</value>
+  </data>
+  <data name="CorrectionReason.Other" xml:space="preserve">
+    <value>Інше</value>
+  </data>
+  <data name="ResetReason.Scheduled" xml:space="preserve">
+    <value>За розкладом</value>
+  </data>
+  <data name="ResetReason.Manual" xml:space="preserve">
+    <value>Вручну</value>
+  </data>
+  <data name="ResetReason.RulesChanged" xml:space="preserve">
+    <value>Правила змінено</value>
+  </data>
+  <data name="ExemptReason.Leave" xml:space="preserve">
+    <value>Відпустка</value>
+  </data>
+  <data name="ExemptReason.LightDuty" xml:space="preserve">
+    <value>Полегшені обов'язки</value>
+  </data>
+  <data name="ExemptReason.Training" xml:space="preserve">
+    <value>Навчання</value>
+  </data>
+  <data name="ExemptReason.MemberRequest" xml:space="preserve">
+    <value>Прохання учасника</value>
+  </data>
+  <data name="ExemptReason.Other" xml:space="preserve">
+    <value>Інше</value>
+  </data>
+  <data name="Purpose.CampaignStart" xml:space="preserve">
+    <value>Початок виклику</value>
+  </data>
+  <data name="Purpose.ForcedHire" xml:space="preserve">
+    <value>Примусове призначення</value>
+  </data>
+  <data name="Purpose.Reset" xml:space="preserve">
+    <value>Скидання</value>
+  </data>
+  <data name="Preset.lowest-hours.Name" xml:space="preserve">
+    <value>Спершу з найменшою кількістю годин</value>
+  </data>
+  <data name="Preset.lowest-hours.Help" xml:space="preserve">
+    <value>Добровільні понаднормові, вирівняні за годинами: прийняття нараховує години зміни, відмова — найбільшу кількість запропонованих годин. Скидається щороку.</value>
+  </data>
+  <data name="Preset.seniority-rotation.Name" xml:space="preserve">
+    <value>Ротація за стажем</value>
+  </data>
+  <data name="Preset.seniority-rotation.Help" xml:space="preserve">
+    <value>Починається в порядку стажу; хто приймає, відмовляється або не відповідає, переміщується в кінець.</value>
+  </data>
+  <data name="Preset.holdover-order.Name" xml:space="preserve">
+    <value>Черговість затримки після зміни</value>
+  </data>
+  <data name="Preset.holdover-order.Help" xml:space="preserve">
+    <value>Обов'язкова черговість затримки після зміни, спершу з найменшим стажем; затримка переміщує вас у кінець. Скидається щороку зі збереженням порядку.</value>
+  </data>
+  <data name="Preset.inverse-seniority-forced-hire.Name" xml:space="preserve">
+    <value>Примусове призначення за зворотним стажем</value>
+  </data>
+  <data name="Preset.inverse-seniority-forced-hire.Help" xml:space="preserve">
+    <value>Обов'язковий список, завжди спершу з найменшим стажем; ніхто не переміщується, години не нараховуються.</value>
+  </data>
+  <data name="Preset.overtime-posting.Name" xml:space="preserve">
+    <value>Оголошення понаднормової зміни</value>
+  </data>
+  <data name="Preset.overtime-posting.Help" xml:space="preserve">
+    <value>Оголошується на 24 години; учасники подають заявки, і місце надається заявникові з найменшою кількістю годин.</value>
+  </data>
+</root>

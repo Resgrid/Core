@@ -23,6 +23,7 @@ namespace Resgrid.Tests.AdminAssist
 		[TestCase("new-call-dispatch-lists-hidden", "newCallDispatchListsHidden", true, false)]
 		[TestCase("relay-dispatch-code", "dispatchEmailCodePresent", false, true)]
 		[TestCase("offer-log-broken", "offerLogBroken", true, false)]
+		[TestCase("callback-ledger-broken", "callbackLedgerBroken", true, false)]
 		public void Boolean_rules_distinguish_the_documented_failure_from_correct_configuration(string ruleId, string fact, bool failing, bool passing)
 		{
 			var rule = Rule(ruleId);
@@ -91,6 +92,8 @@ namespace Resgrid.Tests.AdminAssist
 		[TestCase("relay-voice-channel", "voiceChannelCount", 0, 1)]
 		[TestCase("tasks-overdue-unowned", "unownedOverdueTaskCount", 1, 0)]
 		[TestCase("tasks-corrective-verification", "correctiveCategoriesWithoutVerification", 1, 0)]
+		[TestCase("bid-round-stalled", "bidRoundsStalled", 1, 0)]
+		[TestCase("bid-bidder-timed-out", "bidTurnsTimedOutRecent", 1, 0)]
 		public void Numeric_rules_preserve_thresholds(string ruleId, string fact, double failing, double passing)
 		{
 			var rule = Rule(ruleId);

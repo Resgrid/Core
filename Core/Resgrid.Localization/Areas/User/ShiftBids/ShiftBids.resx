@@ -1,0 +1,859 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Bids" xml:space="preserve">
+    <value>Bids</value>
+  </data>
+  <data name="MyBids" xml:space="preserve">
+    <value>My bids</value>
+  </data>
+  <data name="MyTurn" xml:space="preserve">
+    <value>My turn</value>
+  </data>
+  <data name="Rounds" xml:space="preserve">
+    <value>Rounds</value>
+  </data>
+  <data name="Round" xml:space="preserve">
+    <value>Round</value>
+  </data>
+  <data name="NewRound" xml:space="preserve">
+    <value>New round</value>
+  </data>
+  <data name="EditRound" xml:space="preserve">
+    <value>Edit round</value>
+  </data>
+  <data name="SeniorityList" xml:space="preserve">
+    <value>Seniority list</value>
+  </data>
+  <data name="ReadOnlyTitle" xml:space="preserve">
+    <value>Read-only</value>
+  </data>
+  <data name="ReadOnly" xml:space="preserve">
+    <value>Workforce Pro is not active for this department, so bids and the seniority list can be viewed but not changed.</value>
+  </data>
+  <data name="ViewAddon" xml:space="preserve">
+    <value>View Workforce Pro</value>
+  </data>
+  <data name="Grace" xml:space="preserve">
+    <value>Workforce Pro has lapsed. Bids stay usable until {0}, then become read-only.</value>
+  </data>
+  <data name="SeatNeededToRun" xml:space="preserve">
+    <value>Running rounds and editing the seniority list needs a Workforce Pro seat. Ask an administrator to assign you one.</value>
+  </data>
+  <data name="ErrorGeneric" xml:space="preserve">
+    <value>Something went wrong. Please try again.</value>
+  </data>
+  <data name="ErrorBidsUnavailable" xml:space="preserve">
+    <value>Bids are not available for this department.</value>
+  </data>
+  <data name="ErrorWorkforceProRequired" xml:space="preserve">
+    <value>Workforce Pro is not active for this department, so bids cannot be changed.</value>
+  </data>
+  <data name="ErrorSeatRequired" xml:space="preserve">
+    <value>You need a Workforce Pro seat to do this.</value>
+  </data>
+  <data name="ErrorPermissionRequired" xml:space="preserve">
+    <value>You do not have permission to manage bids and seniority.</value>
+  </data>
+  <data name="ErrorMembershipRequired" xml:space="preserve">
+    <value>Only active members of the department can do this.</value>
+  </data>
+  <data name="ErrorNotFound" xml:space="preserve">
+    <value>That round could not be found.</value>
+  </data>
+  <data name="ErrorInvalidInput" xml:space="preserve">
+    <value>Some of the details are missing or not valid. Check the form and try again.</value>
+  </data>
+  <data name="ErrorConflict" xml:space="preserve">
+    <value>Someone else changed this at the same time. Reload the page and try again.</value>
+  </data>
+  <data name="ErrorNotDraft" xml:space="preserve">
+    <value>This can only be done while the round is a draft.</value>
+  </data>
+  <data name="ErrorNotRunning" xml:space="preserve">
+    <value>The round is not running.</value>
+  </data>
+  <data name="ErrorNotYourTurn" xml:space="preserve">
+    <value>It is not your turn.</value>
+  </data>
+  <data name="ErrorNoPicksLeft" xml:space="preserve">
+    <value>No picks are left for this turn.</value>
+  </data>
+  <data name="ErrorOutsidePeriod" xml:space="preserve">
+    <value>The days picked are outside the round's period.</value>
+  </data>
+  <data name="ErrorTooShort" xml:space="preserve">
+    <value>The pick is shorter than the round allows.</value>
+  </data>
+  <data name="ErrorTooLong" xml:space="preserve">
+    <value>The pick is longer than the round allows.</value>
+  </data>
+  <data name="ErrorMemberLimitReached" xml:space="preserve">
+    <value>This pick would go over the most days a member can pick in this round.</value>
+  </data>
+  <data name="ErrorSlotsFull" xml:space="preserve">
+    <value>One or more of the days picked is already full.</value>
+  </data>
+  <data name="ErrorOptionFull" xml:space="preserve">
+    <value>That choice has no places left.</value>
+  </data>
+  <data name="ErrorOptionNotFound" xml:space="preserve">
+    <value>That choice is not offered in this round.</value>
+  </data>
+  <data name="ErrorAlreadyPicked" xml:space="preserve">
+    <value>You have already picked that.</value>
+  </data>
+  <data name="ErrorOverlaps" xml:space="preserve">
+    <value>The days picked overlap time off already booked.</value>
+  </data>
+  <data name="ErrorInsufficientBalance" xml:space="preserve">
+    <value>There is not enough leave balance for these days.</value>
+  </data>
+  <data name="ErrorTimeOffRefused" xml:space="preserve">
+    <value>The time off could not be booked.</value>
+  </data>
+  <data name="ErrorNotEligible" xml:space="preserve">
+    <value>This member cannot take that choice.</value>
+  </data>
+  <data name="ErrorLaborRuleBlocked" xml:space="preserve">
+    <value>This pick breaks a labor rule, so it was not recorded.</value>
+  </data>
+  <data name="ErrorRosterRefused" xml:space="preserve">
+    <value>The roster change could not be made.</value>
+  </data>
+  <data name="ErrorReliefRefused" xml:space="preserve">
+    <value>The relief group change could not be made.</value>
+  </data>
+  <data name="ErrorNoBidders" xml:space="preserve">
+    <value>Nobody would bid in this round. Check who bids.</value>
+  </data>
+  <data name="ErrorNoOptions" xml:space="preserve">
+    <value>Add at least one choice before opening the round.</value>
+  </data>
+  <data name="ErrorSetupIncomplete" xml:space="preserve">
+    <value>The round setup is not complete. Check the details for this kind of round.</value>
+  </data>
+  <data name="ErrorApplyDateInPast" xml:space="preserve">
+    <value>The date picks apply from is in the past.</value>
+  </data>
+  <data name="ErrorCannotVoid" xml:space="preserve">
+    <value>That entry cannot be voided.</value>
+  </data>
+  <data name="Picked" xml:space="preserve">
+    <value>Your pick was recorded.</value>
+  </data>
+  <data name="PickedWithWarnings" xml:space="preserve">
+    <value>Your pick was recorded with {0} labor rule warning(s).</value>
+  </data>
+  <data name="TurnFinished" xml:space="preserve">
+    <value>The turn is finished.</value>
+  </data>
+  <data name="RoundSaved" xml:space="preserve">
+    <value>The round was saved.</value>
+  </data>
+  <data name="RoundDeleted" xml:space="preserve">
+    <value>The draft round was deleted.</value>
+  </data>
+  <data name="RoundScheduled" xml:space="preserve">
+    <value>The round is scheduled to open.</value>
+  </data>
+  <data name="RoundOpened" xml:space="preserve">
+    <value>The round is open.</value>
+  </data>
+  <data name="RoundPaused" xml:space="preserve">
+    <value>The round is paused.</value>
+  </data>
+  <data name="RoundResumed" xml:space="preserve">
+    <value>The round has resumed.</value>
+  </data>
+  <data name="RoundClosed" xml:space="preserve">
+    <value>The round is closed.</value>
+  </data>
+  <data name="RoundCancelled" xml:space="preserve">
+    <value>The round was cancelled.</value>
+  </data>
+  <data name="BidderSkipped" xml:space="preserve">
+    <value>The member was skipped.</value>
+  </data>
+  <data name="TurnExtended" xml:space="preserve">
+    <value>The turn was extended.</value>
+  </data>
+  <data name="PickVoided" xml:space="preserve">
+    <value>The pick was voided and its change undone.</value>
+  </data>
+  <data name="SenioritySaved" xml:space="preserve">
+    <value>The seniority entry was saved.</value>
+  </data>
+  <data name="PolicySaved" xml:space="preserve">
+    <value>The seniority rules were saved.</value>
+  </data>
+  <data name="RankSaved" xml:space="preserve">
+    <value>The rank was saved.</value>
+  </data>
+  <data name="RankDeleted" xml:space="preserve">
+    <value>The rank was deleted.</value>
+  </data>
+  <data name="KindVacation" xml:space="preserve">
+    <value>Vacation</value>
+  </data>
+  <data name="KindShiftAssignment" xml:space="preserve">
+    <value>Shift assignment</value>
+  </data>
+  <data name="KindReliefDay" xml:space="preserve">
+    <value>Relief day</value>
+  </data>
+  <data name="KindPosition" xml:space="preserve">
+    <value>Position</value>
+  </data>
+  <data name="StatusDraft" xml:space="preserve">
+    <value>Draft</value>
+  </data>
+  <data name="StatusScheduled" xml:space="preserve">
+    <value>Scheduled</value>
+  </data>
+  <data name="StatusRunning" xml:space="preserve">
+    <value>Running</value>
+  </data>
+  <data name="StatusPaused" xml:space="preserve">
+    <value>Paused</value>
+  </data>
+  <data name="StatusClosed" xml:space="preserve">
+    <value>Closed</value>
+  </data>
+  <data name="StatusCancelled" xml:space="preserve">
+    <value>Cancelled</value>
+  </data>
+  <data name="StateWaiting" xml:space="preserve">
+    <value>Waiting</value>
+  </data>
+  <data name="StateOnTurn" xml:space="preserve">
+    <value>On turn</value>
+  </data>
+  <data name="StateDone" xml:space="preserve">
+    <value>Done</value>
+  </data>
+  <data name="StateSkipped" xml:space="preserve">
+    <value>Skipped</value>
+  </data>
+  <data name="PickKindPick" xml:space="preserve">
+    <value>Pick</value>
+  </data>
+  <data name="PickKindPass" xml:space="preserve">
+    <value>Finished</value>
+  </data>
+  <data name="PickKindSkip" xml:space="preserve">
+    <value>Skipped</value>
+  </data>
+  <data name="PickKindVoid" xml:space="preserve">
+    <value>Void</value>
+  </data>
+  <data name="ReasonNone" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="ReasonMemberFinished" xml:space="preserve">
+    <value>member finished</value>
+  </data>
+  <data name="ReasonPicksUsed" xml:space="preserve">
+    <value>all picks used</value>
+  </data>
+  <data name="ReasonTimedOut" xml:space="preserve">
+    <value>turn timed out</value>
+  </data>
+  <data name="ReasonSkippedByManager" xml:space="preserve">
+    <value>skipped by a manager</value>
+  </data>
+  <data name="ReasonRoundClosed" xml:space="preserve">
+    <value>round closed</value>
+  </data>
+  <data name="ReasonNotAMember" xml:space="preserve">
+    <value>no longer an active member</value>
+  </data>
+  <data name="ReasonVoidedByManager" xml:space="preserve">
+    <value>voided by a manager</value>
+  </data>
+  <data name="ReasonMovedToEnd" xml:space="preserve">
+    <value>turn timed out, moved to the end</value>
+  </data>
+  <data name="ReasonRoundCancelled" xml:space="preserve">
+    <value>round cancelled</value>
+  </data>
+  <data name="ReasonFinishedByManager" xml:space="preserve">
+    <value>finished by a manager</value>
+  </data>
+  <data name="OrderSeniority" xml:space="preserve">
+    <value>Seniority</value>
+  </data>
+  <data name="OrderRankThenSeniority" xml:space="preserve">
+    <value>Rank, then seniority</value>
+  </data>
+  <data name="LaneNone" xml:space="preserve">
+    <value>One order for everyone</value>
+  </data>
+  <data name="LaneByShift" xml:space="preserve">
+    <value>Within each shift</value>
+  </data>
+  <data name="LaneByGroup" xml:space="preserve">
+    <value>Within each group</value>
+  </data>
+  <data name="TimeoutSkip" xml:space="preserve">
+    <value>Skip the member</value>
+  </data>
+  <data name="TimeoutMoveToEnd" xml:space="preserve">
+    <value>Move the member to the end</value>
+  </data>
+  <data name="ScopeDepartment" xml:space="preserve">
+    <value>the department</value>
+  </data>
+  <data name="ScopeGroup" xml:space="preserve">
+    <value>each group</value>
+  </data>
+  <data name="ScopeShift" xml:space="preserve">
+    <value>each shift</value>
+  </data>
+  <data name="AudienceDepartment" xml:space="preserve">
+    <value>Everyone in the department</value>
+  </data>
+  <data name="AudienceGroups" xml:space="preserve">
+    <value>Members of groups</value>
+  </data>
+  <data name="AudienceShifts" xml:space="preserve">
+    <value>Members of shifts</value>
+  </data>
+  <data name="AudienceRoles" xml:space="preserve">
+    <value>Members with roles</value>
+  </data>
+  <data name="ReliefGroupN" xml:space="preserve">
+    <value>Relief group {0}</value>
+  </data>
+  <data name="NoRoundsForYou" xml:space="preserve">
+    <value>You are not in any bid rounds right now.</value>
+  </data>
+  <data name="Kind" xml:space="preserve">
+    <value>Kind</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="YourPlace" xml:space="preserve">
+    <value>Your place</value>
+  </data>
+  <data name="YourState" xml:space="preserve">
+    <value>Your status</value>
+  </data>
+  <data name="YourTurnNow" xml:space="preserve">
+    <value>It is your turn to bid.</value>
+  </data>
+  <data name="TurnEnds" xml:space="preserve">
+    <value>Turn ends {0}</value>
+  </data>
+  <data name="BidNow" xml:space="preserve">
+    <value>Bid now</value>
+  </data>
+  <data name="Open" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="Order" xml:space="preserve">
+    <value>Order</value>
+  </data>
+  <data name="PicksMade" xml:space="preserve">
+    <value>Picks made</value>
+  </data>
+  <data name="PicksOf" xml:space="preserve">
+    <value>{0} of {1}</value>
+  </data>
+  <data name="AheadOfYou" xml:space="preserve">
+    <value>Ahead of you</value>
+  </data>
+  <data name="NowBidding" xml:space="preserve">
+    <value>Now bidding</value>
+  </data>
+  <data name="Deadline" xml:space="preserve">
+    <value>Deadline</value>
+  </data>
+  <data name="Period" xml:space="preserve">
+    <value>Period</value>
+  </data>
+  <data name="TimeOffType" xml:space="preserve">
+    <value>Time off type</value>
+  </data>
+  <data name="DaysPerPick" xml:space="preserve">
+    <value>Days per pick</value>
+  </data>
+  <data name="DaysRange" xml:space="preserve">
+    <value>{0} to {1} days</value>
+  </data>
+  <data name="DaysPicked" xml:space="preserve">
+    <value>Days picked</value>
+  </data>
+  <data name="ApplyFrom" xml:space="preserve">
+    <value>Applies from</value>
+  </data>
+  <data name="YourPicks" xml:space="preserve">
+    <value>Your picks</value>
+  </data>
+  <data name="Voided" xml:space="preserve">
+    <value>Voided</value>
+  </data>
+  <data name="PickDays" xml:space="preserve">
+    <value>Pick your days</value>
+  </data>
+  <data name="FirstDay" xml:space="preserve">
+    <value>First day</value>
+  </data>
+  <data name="LastDay" xml:space="preserve">
+    <value>Last day</value>
+  </data>
+  <data name="PickTheseDays" xml:space="preserve">
+    <value>Pick these days</value>
+  </data>
+  <data name="PlacesLeftHelp" xml:space="preserve">
+    <value>Places left each day. A full day cannot be picked.</value>
+  </data>
+  <data name="Day" xml:space="preserve">
+    <value>Day</value>
+  </data>
+  <data name="PlacesLeft" xml:space="preserve">
+    <value>Places left</value>
+  </data>
+  <data name="Full" xml:space="preserve">
+    <value>Full</value>
+  </data>
+  <data name="WaitForTurn" xml:space="preserve">
+    <value>You can pick when it is your turn.</value>
+  </data>
+  <data name="Choices" xml:space="preserve">
+    <value>Choices</value>
+  </data>
+  <data name="Choice" xml:space="preserve">
+    <value>Choice</value>
+  </data>
+  <data name="NoLimit" xml:space="preserve">
+    <value>No limit</value>
+  </data>
+  <data name="PickThis" xml:space="preserve">
+    <value>Pick this</value>
+  </data>
+  <data name="FinishConfirm" xml:space="preserve">
+    <value>Finish your turn? You cannot pick again in this round.</value>
+  </data>
+  <data name="FinishMyTurn" xml:space="preserve">
+    <value>Finish my turn</value>
+  </data>
+  <data name="FinishHelp" xml:space="preserve">
+    <value>Finish early if you do not want your remaining picks.</value>
+  </data>
+  <data name="HideFinished" xml:space="preserve">
+    <value>Hide finished</value>
+  </data>
+  <data name="ShowFinished" xml:space="preserve">
+    <value>Show finished</value>
+  </data>
+  <data name="NoRounds" xml:space="preserve">
+    <value>No rounds yet.</value>
+  </data>
+  <data name="Opens" xml:space="preserve">
+    <value>Opens</value>
+  </data>
+  <data name="Bidders" xml:space="preserve">
+    <value>Bidders</value>
+  </data>
+  <data name="Finished" xml:space="preserve">
+    <value>Finished</value>
+  </data>
+  <data name="Picks" xml:space="preserve">
+    <value>Picks</value>
+  </data>
+  <data name="OrderBy" xml:space="preserve">
+    <value>Order by</value>
+  </data>
+  <data name="Lanes" xml:space="preserve">
+    <value>Separate orders</value>
+  </data>
+  <data name="WhenOpened" xml:space="preserve">
+    <value>When opened</value>
+  </data>
+  <data name="NoDeadline" xml:space="preserve">
+    <value>No deadline</value>
+  </data>
+  <data name="TurnLength" xml:space="preserve">
+    <value>Turn length</value>
+  </data>
+  <data name="MinutesN" xml:space="preserve">
+    <value>{0} minutes</value>
+  </data>
+  <data name="OnTimeout" xml:space="preserve">
+    <value>When a turn runs out</value>
+  </data>
+  <data name="PicksPerMember" xml:space="preserve">
+    <value>Picks per member</value>
+  </data>
+  <data name="MaxDaysPerMember" xml:space="preserve">
+    <value>Most days per member</value>
+  </data>
+  <data name="SlotLimit" xml:space="preserve">
+    <value>Places per day</value>
+  </data>
+  <data name="SlotLimitText" xml:space="preserve">
+    <value>{0} per day in {1}</value>
+  </data>
+  <data name="ReliefRule" xml:space="preserve">
+    <value>Relief rule</value>
+  </data>
+  <data name="OpenConfirm" xml:space="preserve">
+    <value>Open this round? The bidding order is fixed when it opens.</value>
+  </data>
+  <data name="ScheduleRound" xml:space="preserve">
+    <value>Schedule round</value>
+  </data>
+  <data name="OpenRound" xml:space="preserve">
+    <value>Open round</value>
+  </data>
+  <data name="DeleteConfirm" xml:space="preserve">
+    <value>Delete this draft round?</value>
+  </data>
+  <data name="DeleteDraft" xml:space="preserve">
+    <value>Delete draft</value>
+  </data>
+  <data name="Pause" xml:space="preserve">
+    <value>Pause</value>
+  </data>
+  <data name="Resume" xml:space="preserve">
+    <value>Resume</value>
+  </data>
+  <data name="CloseConfirm" xml:space="preserve">
+    <value>Close this round now? Members who have not finished are skipped with the reason "round closed".</value>
+  </data>
+  <data name="CloseRound" xml:space="preserve">
+    <value>Close round</value>
+  </data>
+  <data name="CancelConfirm" xml:space="preserve">
+    <value>Cancel this round? Nobody else gets a turn. Picks already made stay in place unless you void them.</value>
+  </data>
+  <data name="CancelRound" xml:space="preserve">
+    <value>Cancel round</value>
+  </data>
+  <data name="Taken" xml:space="preserve">
+    <value>Taken</value>
+  </data>
+  <data name="PickForBidder" xml:space="preserve">
+    <value>Record a pick</value>
+  </data>
+  <data name="PickForHelp" xml:space="preserve">
+    <value>Record a pick for the member whose turn it is, for example one given by phone. It is marked as made on their behalf.</value>
+  </data>
+  <data name="RecordPick" xml:space="preserve">
+    <value>Record pick</value>
+  </data>
+  <data name="OrderPreview" xml:space="preserve">
+    <value>Order preview</value>
+  </data>
+  <data name="OrderPreviewHelp" xml:space="preserve">
+    <value>The order members would bid in if the round opened now. The order is fixed when the round opens.</value>
+  </data>
+  <data name="NoBidders" xml:space="preserve">
+    <value>Nobody would bid in this round.</value>
+  </data>
+  <data name="Member" xml:space="preserve">
+    <value>Member</value>
+  </data>
+  <data name="SeniorityDate" xml:space="preserve">
+    <value>Seniority date</value>
+  </data>
+  <data name="NoLane" xml:space="preserve">
+    <value>Not assigned</value>
+  </data>
+  <data name="RankOrderN" xml:space="preserve">
+    <value>rank {0}</value>
+  </data>
+  <data name="SkipConfirm" xml:space="preserve">
+    <value>Skip this member? The skip is recorded in the ledger.</value>
+  </data>
+  <data name="Skip" xml:space="preserve">
+    <value>Skip</value>
+  </data>
+  <data name="ExtendHour" xml:space="preserve">
+    <value>+1 hour</value>
+  </data>
+  <data name="FinishForConfirm" xml:space="preserve">
+    <value>Finish this member's turn? It is recorded as finished by a manager.</value>
+  </data>
+  <data name="FinishForBidder" xml:space="preserve">
+    <value>Finish turn</value>
+  </data>
+  <data name="Ledger" xml:space="preserve">
+    <value>Ledger</value>
+  </data>
+  <data name="LedgerHelp" xml:space="preserve">
+    <value>Every pick, finish, skip and void, in order. Entries are never changed; a void adds a new entry.</value>
+  </data>
+  <data name="NoPicksYet" xml:space="preserve">
+    <value>No entries yet.</value>
+  </data>
+  <data name="When" xml:space="preserve">
+    <value>When</value>
+  </data>
+  <data name="Entry" xml:space="preserve">
+    <value>Entry</value>
+  </data>
+  <data name="OnBehalf" xml:space="preserve">
+    <value>On behalf</value>
+  </data>
+  <data name="VoidConfirm" xml:space="preserve">
+    <value>Void this pick? The change it made is undone and a void entry is added to the ledger. While the round runs, the member gets another turn.</value>
+  </data>
+  <data name="Void" xml:space="preserve">
+    <value>Void</value>
+  </data>
+  <data name="RoundSetup" xml:space="preserve">
+    <value>Round setup</value>
+  </data>
+  <data name="LiveEditHelp" xml:space="preserve">
+    <value>This round is no longer a draft. Only the name, the deadline, the turn length for turns not yet started, and notices can change.</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="KindHelp" xml:space="preserve">
+    <value>What members bid for. The kind cannot change after the round is saved and opened.</value>
+  </data>
+  <data name="WhoBids" xml:space="preserve">
+    <value>Who bids</value>
+  </data>
+  <data name="WhoBidsHelp" xml:space="preserve">
+    <value>Only active members in this audience get a turn.</value>
+  </data>
+  <data name="OrderHelp" xml:space="preserve">
+    <value>Seniority uses the seniority list. Lanes give each shift or group its own order, running side by side.</value>
+  </data>
+  <data name="OpensHelp" xml:space="preserve">
+    <value>Leave blank to open the round by hand.</value>
+  </data>
+  <data name="DeadlineHelp" xml:space="preserve">
+    <value>When the round closes. Anyone who has not finished by then is skipped with a recorded reason. Leave blank for no deadline.</value>
+  </data>
+  <data name="TurnLengthHelp" xml:space="preserve">
+    <value>How long each member has for a turn, in minutes.</value>
+  </data>
+  <data name="NotifyBidders" xml:space="preserve">
+    <value>Notify members when the round opens and when it is their turn</value>
+  </data>
+  <data name="Choose" xml:space="preserve">
+    <value>Choose...</value>
+  </data>
+  <data name="TimeOffTypeHelp" xml:space="preserve">
+    <value>The time off type booked for each pick. Picks are checked against the member's leave balance.</value>
+  </data>
+  <data name="MinDays" xml:space="preserve">
+    <value>Fewest days</value>
+  </data>
+  <data name="MaxDays" xml:space="preserve">
+    <value>Most days</value>
+  </data>
+  <data name="MaxDaysPerMemberHelp" xml:space="preserve">
+    <value>The most days one member can pick across the whole round. Leave blank for no limit.</value>
+  </data>
+  <data name="SlotScope" xml:space="preserve">
+    <value>Count places across</value>
+  </data>
+  <data name="SlotLimitHelp" xml:space="preserve">
+    <value>How many members can be off on the same day. Leave blank for no limit.</value>
+  </data>
+  <data name="CountExistingTimeOff" xml:space="preserve">
+    <value>Count approved time off already booked against the places per day</value>
+  </data>
+  <data name="WhatIsOffered" xml:space="preserve">
+    <value>What is offered</value>
+  </data>
+  <data name="ApplyFromHelp" xml:space="preserve">
+    <value>The first day picks take effect. Picks made later than this apply from the day they are made.</value>
+  </data>
+  <data name="ShiftChoicesHelp" xml:space="preserve">
+    <value>Choose the shifts (and groups within them) members can bid for, and how many places each has.</value>
+  </data>
+  <data name="NoAssignedShifts" xml:space="preserve">
+    <value>There are no assigned shifts to offer.</value>
+  </data>
+  <data name="Places" xml:space="preserve">
+    <value>Places</value>
+  </data>
+  <data name="PositionChoicesHelp" xml:space="preserve">
+    <value>Choose the positions members can bid for. A member can take a seat when they are on that shift and hold a role the position accepts.</value>
+  </data>
+  <data name="NoPositions" xml:space="preserve">
+    <value>There are no shift positions to offer.</value>
+  </data>
+  <data name="SeatCount" xml:space="preserve">
+    <value>Seats</value>
+  </data>
+  <data name="ReliefRuleHelp" xml:space="preserve">
+    <value>Members bid for a relief group on this rule.</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="SeniorityListHelp" xml:space="preserve">
+    <value>Members most senior first, in the order a round with rank first would use. Every change is recorded in the audit log.</value>
+  </data>
+  <data name="NoMembers" xml:space="preserve">
+    <value>There are no active members.</value>
+  </data>
+  <data name="Rank" xml:space="preserve">
+    <value>Rank</value>
+  </data>
+  <data name="NoRank" xml:space="preserve">
+    <value>No rank</value>
+  </data>
+  <data name="ListNumber" xml:space="preserve">
+    <value>List number</value>
+  </data>
+  <data name="DefaultDate" xml:space="preserve">
+    <value>Default {0} ({1})</value>
+  </data>
+  <data name="SourceNone" xml:space="preserve">
+    <value>none</value>
+  </data>
+  <data name="SourceManual" xml:space="preserve">
+    <value>entered</value>
+  </data>
+  <data name="SourceEmployment" xml:space="preserve">
+    <value>employment start</value>
+  </data>
+  <data name="SourceServiceStart" xml:space="preserve">
+    <value>service start</value>
+  </data>
+  <data name="SeniorityRules" xml:space="preserve">
+    <value>Seniority rules</value>
+  </data>
+  <data name="DefaultFromEmployment" xml:space="preserve">
+    <value>Use the employment start date when no seniority date is entered</value>
+  </data>
+  <data name="DefaultFromEmploymentHelp" xml:space="preserve">
+    <value>Uses the service start date from Workforce Pro pay setup.</value>
+  </data>
+  <data name="DefaultFromEmploymentHelpBo" xml:space="preserve">
+    <value>Uses the employment start date from Business Ops workforce records, or the Workforce Pro service start when there is none.</value>
+  </data>
+  <data name="TieBreaks" xml:space="preserve">
+    <value>Tie-breaks</value>
+  </data>
+  <data name="TieBreaksHelp" xml:space="preserve">
+    <value>When two members have the same rank and seniority date, these decide the order, first to last.</value>
+  </data>
+  <data name="TieBreakN" xml:space="preserve">
+    <value>Tie-break {0}</value>
+  </data>
+  <data name="None" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="TieBreakListNumber" xml:space="preserve">
+    <value>List number</value>
+  </data>
+  <data name="TieBreakEmploymentStart" xml:space="preserve">
+    <value>Employment start</value>
+  </data>
+  <data name="TieBreakName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Ranks" xml:space="preserve">
+    <value>Ranks</value>
+  </data>
+  <data name="RanksHelp" xml:space="preserve">
+    <value>Rank order 1 is the highest. Rounds ordered by rank use this order before seniority.</value>
+  </data>
+  <data name="RankOrder" xml:space="preserve">
+    <value>Order</value>
+  </data>
+  <data name="Code" xml:space="preserve">
+    <value>Code</value>
+  </data>
+  <data name="Members" xml:space="preserve">
+    <value>Members</value>
+  </data>
+  <data name="DeleteRankConfirm" xml:space="preserve">
+    <value>Delete this rank? Members with this rank are left without one.</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="NewRank" xml:space="preserve">
+    <value>New rank</value>
+  </data>
+  <data name="AddRank" xml:space="preserve">
+    <value>Add rank</value>
+  </data>
+  <data name="ShiftBidsNav" xml:space="preserve">
+    <value>Shift bids</value>
+  </data>
+  <data name="BoardChanged" xml:space="preserve">
+    <value>This round changed while you were entering a pick. Record or clear the pick, or reload to see the latest board.</value>
+  </data>
+  <data name="BoardUnavailable" xml:space="preserve">
+    <value>This board has stopped updating: the round, bids or your access to them changed. Reload the page.</value>
+  </data>
+  <data name="ReloadBoard" xml:space="preserve">
+    <value>Reload</value>
+  </data>
+  <data name="ReliefOptionsKept" xml:space="preserve">
+    <value>The relief groups this draft offers. Choosing another relief rule offers every group of that rule instead.</value>
+  </data>
+</root>

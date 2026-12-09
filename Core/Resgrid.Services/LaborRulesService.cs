@@ -90,7 +90,9 @@ namespace Resgrid.Services
 
 		#region Flag and access
 
-		public async Task<bool> IsEnabledAsync(int departmentId)
+		public async Task<bool> IsEnabledAsync(int departmentId) => await GetEnabledStateAsync(departmentId) == true;
+
+		public async Task<bool?> GetEnabledStateAsync(int departmentId)
 		{
 			if (departmentId <= 0)
 				return false;
@@ -104,7 +106,7 @@ namespace Resgrid.Services
 			catch (Exception ex)
 			{
 				Logging.LogException(ex, "Shifts labor rules: the module setting or feature flag could not be read; labor rules stay off.");
-				return false;
+				return null;
 			}
 		}
 
@@ -772,7 +774,10 @@ namespace Resgrid.Services
 			{
 				if (input == null || input.DepartmentId <= 0 || string.IsNullOrWhiteSpace(input.UserId) || input.EndsOnUtc <= input.StartsOnUtc)
 					return LaborRuleCheckResult.None;
-				if (!await IsEnabledAsync(input.DepartmentId))
+				var enabled = await GetEnabledStateAsync(input.DepartmentId);
+				if (enabled == null)
+					return LaborRuleCheckResult.Failed;
+				if (enabled == false)
 					return LaborRuleCheckResult.None;
 
 				var department = await _departments.GetDepartmentByIdAsync(input.DepartmentId, false);
@@ -821,13 +826,13 @@ namespace Resgrid.Services
 			}
 			catch (OperationCanceledException)
 			{
-				return LaborRuleCheckResult.None;
+				return LaborRuleCheckResult.Failed;
 			}
 			catch (Exception ex)
 			{
-				// Scheduling is never stopped by the checker being down.
+				// Scheduling is never stopped by the checker being down; the result says the check did not run.
 				Logging.LogException(ex, "Shifts labor rules: a check failed; the action goes ahead without labor rule findings.");
-				return LaborRuleCheckResult.None;
+				return LaborRuleCheckResult.Failed;
 			}
 		}
 

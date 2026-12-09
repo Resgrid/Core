@@ -794,4 +794,12 @@
     <value>Non è una consulenza legale.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Pack.CA-ON-ESA.Name" xml:space="preserve">
+    <value>Legge sugli standard di impiego dell'Ontario</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.CA-ON-ESA.Description" xml:space="preserve">
+    <value>Legge sugli standard di impiego dell'Ontario, 2000: 11 ore di riposo al giorno, 24 ore libere a settimana e al massimo 48 ore di lavoro a settimana salvo accordo scritto del membro (avvisi), con note oltre una giornata di 8 ore e quando è dovuta una pausa pasto di 30 minuti dopo 5 ore. I vigili del fuoco soggetti al Fire Protection and Prevention Act sono esenti da queste regole; verificate quali si applicano ai vostri membri.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

@@ -1,0 +1,182 @@
+@using Resgrid.Web.Areas.User.Models.ShiftPacks
+@using System.Globalization
+@model EccCalculatorView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftPacks.ShiftPacks> text
+@*
+    ECC pack → net-available-hours / FTE calculator (SM9, R18; APCO Project RETAINS method): a full-time member's scheduled hours less the
+    department's own leave, training and break hours give the hours each member really covers; each position's yearly coverage hours divided
+    by that give the members it takes; a turnover allowance goes on top. Calculate shows the result without saving; Save keeps the figures.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["Calc.Title"];
+    ViewData["PacksSection"] = "Ecc";
+    ViewData["PacksTitle"] = text["Calc.Title"].Value;
+    ViewData["PacksSubtitle"] = text["Calc.Intro"].Value;
+    var input = Model.Input ?? new Resgrid.Model.ShiftPacks.NetAvailableHoursInput();
+    var result = Model.Result;
+    // Editable values keep every stored digit (a save that leaves a field alone posts it back unchanged).
+    string N(decimal value) => ShiftPackFormat.Exact(value);
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    @await Html.PartialAsync("_LegalNotice", "Source.Retains")
+    <div class="row">
+        <div class="col-lg-7">
+            <div class="ibox" id="calc-form-box">
+                <div class="ibox-content">
+                    <form method="post" asp-controller="ShiftPacks" asp-action="EccCalculator" asp-route-area="User" id="calc-form" data-sp-form>
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="Revision" value="@Model.Revision" />
+                        <div class="row">
+                            <div class="col-sm-4 form-group">
+                                <label for="calc-scheduled">@text["Calc.ScheduledHours"]</label>
+                                <input id="calc-scheduled" name="ScheduledHoursPerYear" type="number" step="any" min="0" max="8784" class="form-control" value="@N(input.ScheduledHoursPerYear)" required />
+                                <small class="text-muted">@text["Calc.ScheduledHoursHint"]</small>
+                            </div>
+                            <div class="col-sm-4 form-group">
+                                <label for="calc-weeks">@text["Calc.Weeks"]</label>
+                                <input id="calc-weeks" name="WeeksPerYear" type="number" step="any" min="0" max="53" class="form-control" value="@N(input.WeeksPerYear)" required />
+                                <small class="text-muted">@text["Calc.WeeksHint"]</small>
+                            </div>
+                            <div class="col-sm-4 form-group">
+                                <label for="calc-turnover">@text["Calc.Turnover"]</label>
+                                <input id="calc-turnover" name="TurnoverPercent" type="number" step="any" min="0" max="100" class="form-control" value="@N(input.TurnoverPercent)" />
+                                <small class="text-muted">@text["Calc.TurnoverHint"]</small>
+                            </div>
+                        </div>
+
+                        <h4>@text["Calc.Deductions"]</h4>
+                        <p class="text-muted">@text["Calc.DeductionsHint"]</p>
+                        <div data-sp-box>
+                            <table class="table table-condensed packs-inline">
+                                <thead><tr><th>@text["Calc.DeductionName"]</th><th class="packs-num">@text["Calc.Hours"]</th><th></th></tr></thead>
+                                <tbody data-sp-list id="calc-deductions">
+                                    @for (var i = 0; i < input.Deductions.Count; i++)
+                                    {
+                                        var d = input.Deductions[i];
+                                        <tr data-sp-item>
+                                            <td><input class="form-control input-sm" maxlength="100" aria-label="@text["Calc.DeductionName"]" name="Deductions[@i].Name" data-sp-name="Deductions[{0}].Name" value="@d.Name" /></td>
+                                            <td><input class="form-control input-sm packs-num" type="number" step="any" min="0" max="8784" aria-label="@text["Calc.Hours"]" name="Deductions[@i].Hours" data-sp-name="Deductions[{0}].Hours" value="@N(d.Hours)" /></td>
+                                            <td><button type="button" class="btn btn-xs btn-default" data-sp-remove title="@text["Remove"]"><i class="fa fa-times" aria-hidden="true"></i><span class="sr-only">@text["Remove"]</span></button></td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                            <button type="button" class="btn btn-xs btn-default" data-sp-add="tpl-calc-deduction"><i class="fa fa-plus" aria-hidden="true"></i> @text["Calc.AddDeduction"]</button>
+                        </div>
+
+                        <h4>@text["Calc.Positions"]</h4>
+                        <p class="text-muted">@text["Calc.PositionsHint"]</p>
+                        <div data-sp-box>
+                            <table class="table table-condensed packs-inline">
+                                <thead>
+                                    <tr>
+                                        <th>@text["Calc.PositionName"]</th>
+                                        <th class="packs-num">@text["Calc.HoursPerDay"]</th>
+                                        <th class="packs-num">@text["Calc.DaysPerWeek"]</th>
+                                        <th class="packs-num">@text["Calc.Staff"]</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody data-sp-list id="calc-positions">
+                                    @for (var i = 0; i < input.Positions.Count; i++)
+                                    {
+                                        var p = input.Positions[i];
+                                        <tr data-sp-item>
+                                            <td><input class="form-control input-sm" maxlength="100" aria-label="@text["Calc.PositionName"]" name="Positions[@i].Name" data-sp-name="Positions[{0}].Name" value="@p.Name" /></td>
+                                            <td><input class="form-control input-sm packs-num" type="number" step="any" min="0" max="24" aria-label="@text["Calc.HoursPerDay"]" name="Positions[@i].HoursPerDay" data-sp-name="Positions[{0}].HoursPerDay" value="@N(p.HoursPerDay)" /></td>
+                                            <td><input class="form-control input-sm packs-num" type="number" step="any" min="0" max="7" aria-label="@text["Calc.DaysPerWeek"]" name="Positions[@i].DaysPerWeek" data-sp-name="Positions[{0}].DaysPerWeek" value="@N(p.DaysPerWeek)" /></td>
+                                            <td><input class="form-control input-sm packs-num" type="number" step="1" min="1" max="100" aria-label="@text["Calc.Staff"]" name="Positions[@i].Staff" data-sp-name="Positions[{0}].Staff" value="@p.Staff" /></td>
+                                            <td><button type="button" class="btn btn-xs btn-default" data-sp-remove title="@text["Remove"]"><i class="fa fa-times" aria-hidden="true"></i><span class="sr-only">@text["Remove"]</span></button></td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                            <button type="button" class="btn btn-xs btn-default" data-sp-add="tpl-calc-position"><i class="fa fa-plus" aria-hidden="true"></i> @text["Calc.AddPosition"]</button>
+                        </div>
+
+                        <div class="form-group packs-actions">
+                            <button type="submit" name="Command" value="calculate" class="btn btn-default" id="calc-calculate">@text["Calc.Calculate"]</button>
+                            <button type="submit" name="Command" value="save" class="btn btn-primary" id="calc-save">@text["Save"]</button>
+                            <a class="btn btn-link" asp-controller="ShiftPacks" asp-action="Ecc" asp-route-area="User">@text["BackToEcc"]</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="ibox" id="calc-result">
+                <div class="ibox-title"><h5>@text["Calc.Result"]</h5></div>
+                <div class="ibox-content">
+                    @if (result == null)
+                    {
+                        <p class="text-muted">@text["Calc.NoResult"]</p>
+                    }
+                    else
+                    {
+                        @if (Model.Unsaved)
+                        {
+                            <div class="alert alert-info">@text["Calc.Unsaved"]</div>
+                        }
+                        <dl class="dl-horizontal packs-result">
+                            <dt>@text["Calc.ScheduledHours"]</dt>
+                            <dd>@result.ScheduledHoursPerYear.ToString("N2")</dd>
+                            <dt>@text["Calc.DeductedHours"]</dt>
+                            <dd>@result.DeductedHours.ToString("N2")</dd>
+                            <dt>@text["Calc.NetAvailableHours"]</dt>
+                            <dd id="calc-net">@result.NetAvailableHours.ToString("N2")</dd>
+                            <dt>@text["Calc.AvailabilityFactor"]</dt>
+                            <dd>@result.AvailabilityFactor.ToString("P1")</dd>
+                            <dt>@text["Calc.CoverageHours"]</dt>
+                            <dd>@result.Positions.Sum(p => p.HoursPerYear).ToString("N2")</dd>
+                            <dt>@text["Calc.BaseFte"]</dt>
+                            <dd id="calc-base-fte">@result.BaseFte.ToString("N2")</dd>
+                            <dt>@text["Calc.Turnover"]</dt>
+                            <dd>@result.TurnoverPercent.ToString("0.##")%</dd>
+                            <dt>@text["Calc.TotalFte"]</dt>
+                            <dd id="calc-total-fte">@result.TotalFte.ToString("N2")</dd>
+                            <dt>@text["Calc.ToHire"]</dt>
+                            <dd id="calc-rounded">@result.TotalFteRoundedUp</dd>
+                        </dl>
+                        @if (result.Positions.Count > 0)
+                        {
+                            <table class="table table-condensed">
+                                <thead><tr><th>@text["Calc.PositionName"]</th><th class="packs-num">@text["Calc.CoverageHours"]</th><th class="packs-num">@text["Calc.Fte"]</th></tr></thead>
+                                <tbody>
+                                    @foreach (var row in result.Positions)
+                                    {
+                                        <tr><td>@row.Name</td><td class="packs-num">@row.HoursPerYear.ToString("N2")</td><td class="packs-num">@row.Fte.ToString("N2")</td></tr>
+                                    }
+                                </tbody>
+                            </table>
+                        }
+                        <p class="text-muted"><small>@text["Calc.Method"]</small></p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<template id="tpl-calc-deduction">
+    <tr data-sp-item>
+        <td><input class="form-control input-sm" maxlength="100" aria-label="@text["Calc.DeductionName"]" data-sp-name="Deductions[{0}].Name" /></td>
+        <td><input class="form-control input-sm packs-num" type="number" step="any" min="0" max="8784" aria-label="@text["Calc.Hours"]" data-sp-name="Deductions[{0}].Hours" value="0" /></td>
+        <td><button type="button" class="btn btn-xs btn-default" data-sp-remove title="@text["Remove"]"><i class="fa fa-times" aria-hidden="true"></i><span class="sr-only">@text["Remove"]</span></button></td>
+    </tr>
+</template>
+<template id="tpl-calc-position">
+    <tr data-sp-item>
+        <td><input class="form-control input-sm" maxlength="100" aria-label="@text["Calc.PositionName"]" data-sp-name="Positions[{0}].Name" /></td>
+        <td><input class="form-control input-sm packs-num" type="number" step="any" min="0" max="24" aria-label="@text["Calc.HoursPerDay"]" data-sp-name="Positions[{0}].HoursPerDay" value="24" /></td>
+        <td><input class="form-control input-sm packs-num" type="number" step="any" min="0" max="7" aria-label="@text["Calc.DaysPerWeek"]" data-sp-name="Positions[{0}].DaysPerWeek" value="7" /></td>
+        <td><input class="form-control input-sm packs-num" type="number" step="1" min="1" max="100" aria-label="@text["Calc.Staff"]" data-sp-name="Positions[{0}].Staff" value="1" /></td>
+        <td><button type="button" class="btn btn-xs btn-default" data-sp-remove title="@text["Remove"]"><i class="fa fa-times" aria-hidden="true"></i><span class="sr-only">@text["Remove"]</span></button></td>
+    </tr>
+</template>
+
+@section Scripts {
+    <script src="~/js/app/internal/shiftpacks/resgrid.shiftpacks.rows.js" asp-append-version="true"></script>
+}

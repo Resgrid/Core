@@ -1,0 +1,93 @@
+@using Resgrid.Web.Areas.User.Models.ActivityPoints
+@using Resgrid.Model.ShiftPacks
+@model ActivityCorrectionsView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ActivityPoints.ActivityPoints> text
+@*
+    Members' correction requests (managers): pending first. Approving writes a reversal of the disputed credit (when there is one) and the
+    corrected credit (when the requested quantity is above zero); denying records the decision. Either way the ledger stays append-only.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["ModuleTitle"];
+    ViewData["ActivityPointsSubtitle"] = text["CorrectionsIntro"].Value;
+    var culture = System.Globalization.CultureInfo.CurrentUICulture;
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox" id="ap-corrections">
+        <div class="ibox-content">
+            <p>
+                @if (Model.PendingOnly)
+                {
+                    <a asp-controller="ActivityPoints" asp-action="Corrections" asp-route-area="User" asp-route-all="true" id="ap-corrections-all">@text["ShowAllCorrections"]</a>
+                }
+                else
+                {
+                    <a asp-controller="ActivityPoints" asp-action="Corrections" asp-route-area="User" id="ap-corrections-pending">@text["ShowPendingCorrections"]</a>
+                }
+            </p>
+            @if (Model.Items.Count == 0)
+            {
+                <p id="ap-corrections-empty">@text["NoCorrections"]</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-striped table-condensed" id="ap-corrections-table">
+                        <thead>
+                            <tr>
+                                <th>@text["Member"]</th>
+                                <th>@text["Requested"]</th>
+                                <th>@text["DisputedCredit"]</th>
+                                <th>@text["Reason"]</th>
+                                <th>@text["State"]</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.Items)
+                            {
+                                var correction = item.Correction;
+                                <tr>
+                                    <td>@item.MemberName</td>
+                                    <td>@item.CategoryName · @correction.OccurredOn.ToString("d", culture) · @correction.Quantity.ToString("0.##", culture)</td>
+                                    <td>
+                                        @if (item.Entry != null)
+                                        {
+                                            <span>@item.Entry.OccurredOn.ToString("d", culture) · @item.Entry.Quantity.ToString("0.##", culture) · @item.Entry.Label</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">@text["MissingCredit"]</span>
+                                        }
+                                    </td>
+                                    <td>@correction.Reason</td>
+                                    <td>
+                                        @Resgrid.Services.ShiftPackReportDocuments.CorrectionStateName(correction.State, culture)
+                                        @if (!string.IsNullOrEmpty(item.DecidedByName))
+                                        {
+                                            <div class="ap-small">@item.DecidedByName</div>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (correction.State == (int)ActivityCorrectionStates.Pending)
+                                        {
+                                            <form method="post" asp-controller="ActivityPoints" asp-action="Decide" asp-route-area="User" class="ap-inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="correctionId" value="@correction.Id" />
+                                                <input type="hidden" name="revision" value="@correction.Revision" />
+                                                <button type="submit" name="decision" value="approve" class="btn btn-xs btn-primary">@text["Approve"]</button>
+                                                <button type="submit" name="decision" value="deny" class="btn btn-xs btn-default">@text["Deny"]</button>
+                                            </form>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

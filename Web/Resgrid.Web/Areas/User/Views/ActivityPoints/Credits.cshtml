@@ -1,0 +1,171 @@
+@using Resgrid.Web.Areas.User.Models.ActivityPoints
+@using Resgrid.Model.ShiftPacks
+@model ActivityCreditsView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ActivityPoints.ActivityPoints> text
+@*
+    The credit ledger for a program year (managers): filters by member and category, each credit with its source and label, reversals and
+    reversed credits marked, a Reverse button per credit (append-only: a reversing credit is written), a manual credit form and an on-demand
+    sync of the credits Resgrid derives (calls, training, calendar check-ins, shift days).
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["ModuleTitle"];
+    ViewData["ActivityPointsSubtitle"] = text["CreditsIntro"].Value;
+    var culture = System.Globalization.CultureInfo.CurrentUICulture;
+    var manual = Model.Categories.Where(c => c != null && c.Enabled).ToList();
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox" id="ap-credits">
+        <div class="ibox-content">
+            <div class="ap-filters">
+                <form method="get" asp-controller="ActivityPoints" asp-action="Credits" asp-route-area="User" class="ap-filters" id="ap-credit-filters">
+                    <div class="form-group">
+                        <label for="ap-credits-year">@text["ProgramYear"]</label>
+                        <select id="ap-credits-year" name="year" class="form-control input-sm">
+                            @foreach (var year in Model.Years)
+                            {
+                                <option value="@year" selected="@(year == Model.Year ? "selected" : null)">@year</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="ap-credits-member">@text["Member"]</label>
+                        <select id="ap-credits-member" name="member" class="form-control input-sm">
+                            <option value="">@text["AllMembers"]</option>
+                            @foreach (var member in Model.Members)
+                            {
+                                <option value="@member.Key" selected="@(string.Equals(member.Key, Model.MemberUserId, StringComparison.OrdinalIgnoreCase) ? "selected" : null)">@member.Value</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="ap-credits-category">@text["Category"]</label>
+                        <select id="ap-credits-category" name="category" class="form-control input-sm">
+                            <option value="">@text["AllCategories"]</option>
+                            @foreach (var category in Model.Categories)
+                            {
+                                <option value="@category.Key" selected="@(string.Equals(category.Key, Model.CategoryKey, StringComparison.OrdinalIgnoreCase) ? "selected" : null)">@category.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-sm btn-primary">@text["Show"]</button>
+                </form>
+                <form method="post" asp-controller="ActivityPoints" asp-action="Sync" asp-route-area="User" class="ap-inline" id="ap-credits-sync">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="year" value="@Model.Year" />
+                    <input type="hidden" name="returnTo" value="Credits" />
+                    <button type="submit" class="btn btn-sm btn-default" title="@text["SyncHelp"]"><i class="fa fa-refresh" aria-hidden="true"></i> @text["SyncNow"]</button>
+                </form>
+            </div>
+
+            <p class="text-muted" id="ap-credits-count">@string.Format(culture, text["CreditsCountFormat"].Value, Model.Page.Total, Model.Page.Start.ToString("d", culture), Model.Page.End.AddDays(-1).ToString("d", culture))</p>
+
+            @if (Model.Page.Items.Count == 0)
+            {
+                <p id="ap-credits-empty">@text["NoCredits"]</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-striped table-condensed" id="ap-credits-table">
+                        <thead>
+                            <tr>
+                                <th>@text["Date"]</th>
+                                <th>@text["Member"]</th>
+                                <th>@text["Category"]</th>
+                                <th class="ap-num">@text["Quantity"]</th>
+                                <th>@text["Source"]</th>
+                                <th>@text["Label"]</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.Page.Items)
+                            {
+                                var entry = item.Entry;
+                                <tr class="@(item.IsReversed ? "ap-reversed" : null)">
+                                    <td>@entry.OccurredOn.ToString("d", culture)</td>
+                                    <td>@item.MemberName</td>
+                                    <td>@item.CategoryName</td>
+                                    <td class="ap-num">@entry.Quantity.ToString("0.##", culture)</td>
+                                    <td>@Resgrid.Services.ShiftPackReportDocuments.SourceName(entry.SourceKind, culture)</td>
+                                    <td>
+                                        @entry.Label
+                                        @if (item.IsReversal) { <span class="label label-default">@text["ReversalBadge"]</span> }
+                                        @if (item.IsReversed) { <span class="label label-default">@text["ReversedBadge"]</span> }
+                                        @if (item.HasPendingCorrection) { <span class="label label-warning">@text["CorrectionPendingBadge"]</span> }
+                                    </td>
+                                    <td>
+                                        @if (!item.IsReversal && !item.IsReversed)
+                                        {
+                                            <form method="post" asp-controller="ActivityPoints" asp-action="Reverse" asp-route-area="User" class="ap-inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="entryId" value="@entry.Id" />
+                                                <input type="hidden" name="year" value="@Model.Year" />
+                                                <input type="hidden" name="member" value="@Model.MemberUserId" />
+                                                <input type="hidden" name="category" value="@Model.CategoryKey" />
+                                                <button type="submit" class="btn btn-xs btn-default">@text["Reverse"]</button>
+                                            </form>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                @if (Model.PageCount > 1)
+                {
+                    <ul class="pagination" id="ap-credits-pages">
+                        @for (var number = 1; number <= Model.PageCount; number++)
+                        {
+                            <li class="@(number == Model.PageNumber ? "active" : null)">
+                                <a asp-controller="ActivityPoints" asp-action="Credits" asp-route-area="User" asp-route-year="@Model.Year" asp-route-member="@Model.MemberUserId" asp-route-category="@Model.CategoryKey" asp-route-page="@number">@number</a>
+                            </li>
+                        }
+                    </ul>
+                }
+            }
+
+            <h3>@text["ManualCredit"]</h3>
+            <p class="ap-small">@text["ManualCreditHelp"]</p>
+            <form method="post" asp-controller="ActivityPoints" asp-action="ManualCredit" asp-route-area="User" class="ap-filters" id="ap-manual-credit">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="year" value="@Model.Year" />
+                <div class="form-group">
+                    <label for="ap-manual-member">@text["Member"]</label>
+                    <select id="ap-manual-member" name="userId" class="form-control input-sm" required>
+                        <option value=""></option>
+                        @foreach (var member in Model.Members)
+                        {
+                            <option value="@member.Key">@member.Value</option>
+                        }
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="ap-manual-category">@text["Category"]</label>
+                    <select id="ap-manual-category" name="categoryKey" class="form-control input-sm" required>
+                        @foreach (var category in manual)
+                        {
+                            <option value="@category.Key">@category.Name (@Resgrid.Services.ShiftPackReportDocuments.UnitName(category.Unit, culture))</option>
+                        }
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="ap-manual-date">@text["Date"]</label>
+                    <input id="ap-manual-date" type="date" name="occurredOn" class="form-control input-sm" required max="@Model.TodayLocal.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)" value="@Model.TodayLocal.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)" />
+                </div>
+                <div class="form-group">
+                    <label for="ap-manual-quantity">@text["Quantity"]</label>
+                    <input id="ap-manual-quantity" name="quantity" class="form-control input-sm" inputmode="decimal" required value="1" size="6" />
+                </div>
+                <div class="form-group">
+                    <label for="ap-manual-label">@text["Label"]</label>
+                    <input id="ap-manual-label" name="label" class="form-control input-sm" maxlength="200" placeholder="@text["LabelPlaceholder"]" />
+                </div>
+                <button type="submit" class="btn btn-sm btn-primary">@text["AddCredit"]</button>
+            </form>
+        </div>
+    </div>
+</div>

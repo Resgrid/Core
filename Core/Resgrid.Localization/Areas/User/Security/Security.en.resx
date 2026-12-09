@@ -2360,6 +2360,99 @@
   <data name="PermRecordsShareShiftRostersNote" xml:space="preserve">
     <value>Create and turn off department calendar feeds, live roster links and station displays (names, groups and open positions; never contact details). With the group lock, only over the member's own groups. Every member can always subscribe to their own shifts.</value>
   </data>
+  <data name="PermShiftBidsSectionHeader" xml:space="preserve">
+    <value>Workforce Pro: bids and seniority</value>
+  </data>
+  <data name="PermShiftBidsSectionNote" xml:space="preserve">
+    <value>Shift bid rounds and the seniority list. Members bid on their own turn without this permission.</value>
+  </data>
+  <data name="PermRecordsManageShiftBidsLabel" xml:space="preserve">
+    <value>Manage bids and seniority</value>
+  </data>
+  <data name="PermRecordsManageShiftBidsNote" xml:space="preserve">
+    <value>Set up, open, pause, close and cancel bid rounds, skip a bidder, extend a turn, void a pick and record a pick on a member's behalf, and edit the seniority list, ranks and seniority rules. Each change is audited. The acting member also needs a Workforce Pro seat.</value>
+  </data>
+  <data name="AuditLogTypeWorkforceSeniorityChanged" xml:space="preserve">
+    <value>Workforce Seniority Changed</value>
+  </data>
+  <data name="AuditLogTypeWorkforceBidRoundChanged" xml:space="preserve">
+    <value>Workforce Bid Round Changed</value>
+  </data>
+  <data name="AuditLogTypeWorkforceBidRoundOpened" xml:space="preserve">
+    <value>Workforce Bid Round Opened</value>
+  </data>
+  <data name="AuditLogTypeWorkforceBidRoundClosed" xml:space="preserve">
+    <value>Workforce Bid Round Closed</value>
+  </data>
+  <data name="AuditLogTypeWorkforceBidPickOverridden" xml:space="preserve">
+    <value>Workforce Bid Pick Overridden</value>
+  </data>
+  <data name="PermActivityPointsSectionHeader" xml:space="preserve">
+    <value>Shifts: activity points</value>
+  </data>
+  <data name="PermRecordsManageActivityPointsLabel" xml:space="preserve">
+    <value>Manage activity points</value>
+  </data>
+  <data name="PermRecordsManageActivityPointsNote" xml:space="preserve">
+    <value>Set up the activity points program, credit points by hand, decide members' correction requests and see every member's points and the annual service-credit report. Members always see their own points when the program allows it.</value>
+  </data>
+  <data name="PermLaborAnalyticsSectionHeader" xml:space="preserve">
+    <value>Workforce Pro: labor analytics</value>
+  </data>
+  <data name="PermRecordsViewLaborAnalyticsLabel" xml:space="preserve">
+    <value>View labor analytics</value>
+  </data>
+  <data name="PermRecordsViewLaborAnalyticsNote" xml:space="preserve">
+    <value>See overtime spend, the overtime forecast and budgets, leave liability, leave and vacancy forecasts and equalization by rank, with amounts; enter budgets and funding sources, tag hours to them, keep shared saved reports and export. Pay setup managers, payroll exporters and timecard approvers (within their group lock) also read these views for the members whose pay they already see.</value>
+  </data>
+  <data name="AuditLogTypeActivityPointsProgramChanged" xml:space="preserve">
+    <value>Activity Points Program Changed</value>
+  </data>
+  <data name="AuditLogTypeActivityPointsManualCredit" xml:space="preserve">
+    <value>Activity Points Manual Credit</value>
+  </data>
+  <data name="AuditLogTypeActivityPointsCorrectionDecided" xml:space="preserve">
+    <value>Activity Points Correction Decided</value>
+  </data>
+  <data name="AuditLogTypeShiftPackSettingsChanged" xml:space="preserve">
+    <value>Shift Pack Settings Changed</value>
+  </data>
+  <data name="AuditLogTypeLaborBudgetChanged" xml:space="preserve">
+    <value>Labor Budget Changed</value>
+  </data>
+  <data name="AuditLogTypeLaborReportExported" xml:space="preserve">
+    <value>Labor Report Exported</value>
+  </data>
+  <data name="AuditLogTypeLaborFundingSourceChanged" xml:space="preserve">
+    <value>Labor Funding Source Changed</value>
+  </data>
+  <data name="AuditLogTypeLaborFundingTagsChanged" xml:space="preserve">
+    <value>Labor Funding Tags Changed</value>
+  </data>
+  <data name="AuditLogTypeLaborSavedReportChanged" xml:space="preserve">
+    <value>Labor Saved Report Changed</value>
+  </data>
+  <data name="AuditLogTypeCallbackListChanged" xml:space="preserve">
+    <value>Callback List Changed</value>
+  </data>
+  <data name="AuditLogTypeCallbackListReset" xml:space="preserve">
+    <value>Callback List Reset</value>
+  </data>
+  <data name="AuditLogTypeCallbackChargeCorrected" xml:space="preserve">
+    <value>Callback Charge Corrected</value>
+  </data>
+  <data name="AuditLogTypeForcedHireAssigned" xml:space="preserve">
+    <value>Forced Hire Assigned</value>
+  </data>
+  <data name="AuditLogTypeCallbackOrderOverridden" xml:space="preserve">
+    <value>Callback Order Overridden</value>
+  </data>
+  <data name="PermRecordsManageCallbackListsLabel" xml:space="preserve">
+    <value>Manage callback lists</value>
+  </data>
+  <data name="PermRecordsManageCallbackListsNote" xml:space="preserve">
+    <value>Create and edit ranking lists, set tiers and exemptions, move members, reset lists, correct charges (never your own) and use forced hire (Workforce Pro; the member also needs a Workforce Pro seat). Members see their own list position without it.</value>
+  </data>
 </root>
 
 

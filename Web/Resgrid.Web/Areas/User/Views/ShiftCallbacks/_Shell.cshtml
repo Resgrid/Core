@@ -4,7 +4,7 @@
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Shifts.Shifts> shiftsLocalizer
 @*
     Heading, section strip, banners and styles of the callback pages (Shifts SM5). ViewData["CallbacksTitle"] the heading (the module name
-    when absent), ViewData["CallbacksSubtitle"] optional, ViewData["CallbacksSection"] the current section (Index, MyOffers, Metrics, Delivery).
+    when absent), ViewData["CallbacksSubtitle"] optional, ViewData["CallbacksSection"] the current section (Index, MyOffers, Metrics, Delivery; Workforce Pro SM6: Lists, MyLists).
 *@
 @{
     var shell = ViewData["ShiftCallbacksShell"] as CallbacksShellView ?? new CallbacksShellView();
@@ -19,6 +19,15 @@
         tabs.Tabs.Add(new ModuleTab(text["TabOverview"].Value, "fa-phone", "ShiftCallbacks", "Index", section == "Index"));
     }
     tabs.Tabs.Add(new ModuleTab(text["TabMyOffers"].Value, "fa-inbox", "ShiftCallbacks", "MyOffers", section == "MyOffers"));
+    if (shell.ListsOffered)
+    {
+        // Workforce Pro SM6 hiring assistant: the member's own place on each ranking list, and the lists themselves for those who may see them.
+        tabs.Tabs.Add(new ModuleTab(text["TabMyLists"].Value, "fa-list-ol", "CallbackLists", "MyLists", section == "MyLists"));
+    }
+    if (shell.CanViewLists)
+    {
+        tabs.Tabs.Add(new ModuleTab(text["TabRankingLists"].Value, "fa-sort-amount-asc", "CallbackLists", "Index", section == "Lists"));
+    }
     if (shell.CanManage)
     {
         tabs.Tabs.Add(new ModuleTab(text["TabMetrics"].Value, "fa-bar-chart", "ShiftCallbacks", "Metrics", section == "Metrics"));
@@ -40,6 +49,10 @@
     .callback-badge { display: inline-block; margin-right: 4px; }
     .callback-fieldset { border: 0; margin: 0 0 12px 0; padding: 0; }
     .callback-fieldset legend { font-size: 13px; font-weight: 600; border: 0; margin-bottom: 4px; }
+    .callback-row-exempt { opacity: .75; }
+    .callback-row-gap { background: #fcf8e3; }
+    .callback-row-voided td { text-decoration: line-through; color: #888; }
+    .callback-hash { font-family: monospace; font-size: 11px; word-break: break-all; }
 </style>
 <div class="row wrapper border-bottom white-bg page-heading rgw-page-heading">
     <div class="col-sm-12">

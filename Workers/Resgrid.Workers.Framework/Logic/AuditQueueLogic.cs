@@ -885,6 +885,24 @@ namespace Resgrid.Workers.Framework.Logic
 				case AuditLogTypes.WorkforceOpeningBalancesImported:
 				case AuditLogTypes.WorkforcePayrollExportProfileChanged:
 				case AuditLogTypes.WorkforcePayrollExportDownloaded:
+				// Workforce Pro SM8 bids and seniority. ShiftBidService writes these rows itself (seniority, rank, tie-break and round setup
+				// edits as Before/After; pause, resume, openings, closings and manager overrides as ids, states, counts and action names; never
+				// free text); a sender that queues one instead keeps its Before/After here.
+				case AuditLogTypes.WorkforceSeniorityChanged:
+				case AuditLogTypes.WorkforceBidRoundChanged:
+				case AuditLogTypes.WorkforceBidRoundOpened:
+				case AuditLogTypes.WorkforceBidRoundClosed:
+				case AuditLogTypes.WorkforceBidPickOverridden:
+				// Shifts SM9 segment packs and Workforce Pro SM9 labor analytics: settings and ids only (never amounts, notes or reasons).
+				case AuditLogTypes.ActivityPointsProgramChanged:
+				case AuditLogTypes.ActivityPointsManualCredit:
+				case AuditLogTypes.ActivityPointsCorrectionDecided:
+				case AuditLogTypes.ShiftPackSettingsChanged:
+				case AuditLogTypes.LaborBudgetChanged:
+				case AuditLogTypes.LaborReportExported:
+				case AuditLogTypes.LaborFundingSourceChanged:
+				case AuditLogTypes.LaborFundingTagsChanged:
+				case AuditLogTypes.LaborSavedReportChanged:
 					auditLog.Data = GetSettingsChangedAuditData(auditEvent.Before, auditEvent.After);
 					break;
 
@@ -983,6 +1001,24 @@ namespace Resgrid.Workers.Framework.Logic
 					break;
 				case AuditLogTypes.VacancyDeliveryPolicyChanged:
 					auditLog.Data = GetSnapshotAuditData(auditEvent, "DepartmentId");
+					break;
+
+				// Workforce Pro SM6 (§12.3): list settings, ledger rows and forced hires carry ids, codes and hours only (no free text is stored).
+				// The member a ledger row or forced hire is about becomes the row's subject.
+				case AuditLogTypes.CallbackListChanged:
+				case AuditLogTypes.CallbackListReset:
+					auditLog.Data = GetSnapshotAuditData(auditEvent, "CallbackListId");
+					break;
+				case AuditLogTypes.CallbackChargeCorrected:
+					auditLog.Data = GetSnapshotAuditData(auditEvent, "CallbackListChargeId");
+					if (String.IsNullOrWhiteSpace(auditLog.ObjectId))
+						auditLog.ObjectId = SnapshotValue(auditEvent, "UserId");
+					break;
+				case AuditLogTypes.ForcedHireAssigned:
+				case AuditLogTypes.CallbackOrderOverridden:
+					auditLog.Data = GetSnapshotAuditData(auditEvent, "StaffingVacancyId");
+					if (String.IsNullOrWhiteSpace(auditLog.ObjectId))
+						auditLog.ObjectId = SnapshotValue(auditEvent, "UserId");
 					break;
 
 				// Shifts SM1/SM2 (§12.3): token, template and bulk-change snapshots carry ids, kinds, scopes and counts only; a token itself is

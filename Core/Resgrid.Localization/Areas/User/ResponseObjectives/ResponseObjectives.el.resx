@@ -1,0 +1,441 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ModuleTitle" xml:space="preserve">
+    <value>Στόχοι απόκρισης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PacksBreadcrumb" xml:space="preserve">
+    <value>Πακέτα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.Report" xml:space="preserve">
+    <value>Αναφορά</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Tab.Settings" xml:space="preserve">
+    <value>Στόχοι</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegalNoticeTitle" xml:space="preserve">
+    <value>Δεν αποτελεί νομική συμβουλή.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LegalNotice" xml:space="preserve">
+    <value>Αυτοί οι στόχοι είναι ρυθμίσεις του δικού σας οργανισμού. Δεν αποτελούν νομική συμβουλή. Η αναφορά δείχνει πόσο συχνά επιτεύχθηκε κάθε στόχος· δεν δηλώνει συμμόρφωση με κανένα πρότυπο. Επιβεβαιώστε τις τιμές με την έκδοση που υιοθέτησε η αρμόδια αρχή σας.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PresetSourceFormat" xml:space="preserve">
+    <value>Πηγή προεπιλογής: {0}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1710-style.Source" xml:space="preserve">
+    <value>Τιμές στο ύφος του NFPA 1710 (έκδοση 2020), §4.1.2: επεξεργασία συναγερμού 64 δ, έξοδος 60 δ (ΕΚΑΒ) / 80 δ (πυρκαγιά), μετάβαση 240 δ (πρώτο όχημα) και 480 δ (ALS), στο 90% των περιπτώσεων· το NFPA 1750 (2026) ενοποιεί τα 1710 και 1720. Επιβεβαιώστε με την έκδοση που υιοθέτησε η αρμόδια αρχή σας</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1720-style.Source" xml:space="preserve">
+    <value>Τιμές στο ύφος του NFPA 1720 (έκδοση 2020), Πίνακας 4.3.2: προσωπικό και χρόνος απόκρισης ανά ζώνη ζήτησης, από την ολοκλήρωση της ειδοποίησης αποστολής· το NFPA 1750 (2026) ενοποιεί τα 1710 και 1720. Επιβεβαιώστε με την έκδοση που υιοθέτησε η αρμόδια αρχή σας και αντιστοιχίστε κάθε ζώνη στους σταθμούς της</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1710-style.Title" xml:space="preserve">
+    <value>Ύφος NFPA 1710 (μόνιμοι)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1720-style.Title" xml:space="preserve">
+    <value>Ύφος NFPA 1720 (εθελοντές)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.custom.Title" xml:space="preserve">
+    <value>Προσαρμοσμένο</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1710-style.Name" xml:space="preserve">
+    <value>Στόχοι απόκρισης (ύφος NFPA 1710)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1720-style.Name" xml:space="preserve">
+    <value>Στόχοι απόκρισης (ύφος NFPA 1720)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.custom.Name" xml:space="preserve">
+    <value>Στόχοι απόκρισης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1710-style.alarm-processing" xml:space="preserve">
+    <value>Επεξεργασία συναγερμού</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1710-style.turnout-ems" xml:space="preserve">
+    <value>Έξοδος, ΕΚΑΒ</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1710-style.turnout-fire" xml:space="preserve">
+    <value>Έξοδος, πυρκαγιά και ειδικές επιχειρήσεις</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1710-style.travel-first" xml:space="preserve">
+    <value>Μετάβαση, πρώτη μονάδα που φτάνει</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1710-style.travel-als" xml:space="preserve">
+    <value>Μετάβαση, μονάδα ALS</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1720-style.urban" xml:space="preserve">
+    <value>Αστική ζώνη</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1720-style.suburban" xml:space="preserve">
+    <value>Προαστιακή ζώνη</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1720-style.rural" xml:space="preserve">
+    <value>Αγροτική ζώνη</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.nfpa-1720-style.remote" xml:space="preserve">
+    <value>Απομακρυσμένη ζώνη</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset.custom.turnout" xml:space="preserve">
+    <value>Έξοδος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric.AlarmHandling" xml:space="preserve">
+    <value>Χειρισμός συναγερμού (καταγραφή κλήσης έως πρώτη αποστολή)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric.Turnout" xml:space="preserve">
+    <value>Έξοδος (πρώτη αποστολή έως πρώτη μονάδα καθ' οδόν)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric.Travel" xml:space="preserve">
+    <value>Μετάβαση (πρώτη μονάδα καθ' οδόν έως πρώτη μονάδα επί τόπου)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric.DispatchToArrival" xml:space="preserve">
+    <value>Από αποστολή έως άφιξη (πρώτη αποστολή έως πρώτη μονάδα επί τόπου)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric.CallToArrival" xml:space="preserve">
+    <value>Από κλήση έως άφιξη (καταγραφή κλήσης έως πρώτη μονάδα επί τόπου)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric.StaffAssembled" xml:space="preserve">
+    <value>Συγκέντρωση προσωπικού (πρώτη αποστολή έως το ελάχιστο προσωπικό επί τόπου)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportIntro" xml:space="preserve">
+    <value>Πόσο συχνά επιτεύχθηκε κάθε στόχος για κλήσεις σε ένα εύρος ημερομηνιών. Οι χρόνοι προέρχονται από εγγραφές κλήσεων, αποστολών και καταστάσεων.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="From" xml:space="preserve">
+    <value>Από</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="To" xml:space="preserve">
+    <value>Έως</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Show" xml:space="preserve">
+    <value>Εμφάνιση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="DownloadCsv" xml:space="preserve">
+    <value>Λήψη CSV</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportTitle" xml:space="preserve">
+    <value>Στόχοι απόκρισης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReportSummaryFormat" xml:space="preserve">
+    <value>{0} έως {1}: {2} κλήσεις.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TruncatedFormat" xml:space="preserve">
+    <value>Διαβάστηκαν μόνο οι πρώτες {0} κλήσεις του εύρους. Επιλέξτε μικρότερο εύρος.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NotReadNotice" xml:space="preserve">
+    <value>Ορισμένες εγγραφές αποστολής δεν διαβάστηκαν· οι επηρεαζόμενοι χρόνοι εμφανίζονται ως χωρίς δεδομένα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoObjectives" xml:space="preserve">
+    <value>Δεν υπάρχουν ενεργοί στόχοι.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Objective" xml:space="preserve">
+    <value>Στόχος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Metric" xml:space="preserve">
+    <value>Μέτρηση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Target" xml:space="preserve">
+    <value>Στόχος</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TargetFormat" xml:space="preserve">
+    <value>{0} για το {1}% των κλήσεων</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MinimumStaffFormat" xml:space="preserve">
+    <value>{0} άτομα προσωπικού</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallsInScope" xml:space="preserve">
+    <value>Κλήσεις εντός πεδίου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Samples" xml:space="preserve">
+    <value>Κλήσεις που μετρήθηκαν</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoData" xml:space="preserve">
+    <value>Χωρίς δεδομένα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Result" xml:space="preserve">
+    <value>Αποτέλεσμα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeAtTargetShort" xml:space="preserve">
+    <value>Χρόνος στο εκατοστημόριο στόχου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MetSentenceFormat" xml:space="preserve">
+    <value>Ο στόχος επιτεύχθηκε στο {0}% των περιπτώσεων (στόχος {1}%).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoSamples" xml:space="preserve">
+    <value>Δεν μετρήθηκε καμία κλήση για αυτόν τον στόχο.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NeverAssembledFormat" xml:space="preserve">
+    <value>{0} κλήσεις δεν έφτασαν ποτέ το ελάχιστο προσωπικό (μετρούν ως μη επιτυχείς).</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MeasuredFrom" xml:space="preserve">
+    <value>Οι χρόνοι μετρώνται από την καταγραφή της κλήσης και τους χρόνους αποστολής και από τις αλλαγές κατάστασης των μονάδων (καθ' οδόν, επί τόπου)· η συγκέντρωση προσωπικού μετρά την πρώτη κατάσταση επί τόπου κάθε μέλους.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NoDataHelp" xml:space="preserve">
+    <value>Χωρίς δεδομένα σημαίνει ότι η κλήση δεν είχε χρόνο που χρειάζεται η μέτρηση (π.χ. καμία μονάδα δεν δηλώθηκε επί τόπου)· αυτές οι κλήσεις δεν μετρούν ούτε υπέρ ούτε κατά.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TargetTime" xml:space="preserve">
+    <value>Χρόνος στόχου (δευτερόλεπτα)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TargetPercent" xml:space="preserve">
+    <value>Ποσοστό στόχου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MinimumStaff" xml:space="preserve">
+    <value>Ελάχιστο προσωπικό</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="NeverAssembled" xml:space="preserve">
+    <value>Το προσωπικό δεν συγκεντρώθηκε</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MetCount" xml:space="preserve">
+    <value>Κλήσεις εντός στόχου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="MetPercent" xml:space="preserve">
+    <value>Ποσοστό εντός στόχου</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TimeAtTarget" xml:space="preserve">
+    <value>Χρόνος στο εκατοστημόριο στόχου (δευτερόλεπτα)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsIntro" xml:space="preserve">
+    <value>Οι στόχοι απόκρισης του οργανισμού: τι μετράται, ο χρόνος στόχου και πόσο συχνά πρέπει να επιτυγχάνεται. Ξεκινήστε από μια προεπιλογή και αλλάξτε οποιαδήποτε τιμή.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PresetLabel" xml:space="preserve">
+    <value>Προεπιλογή</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LoadPreset" xml:space="preserve">
+    <value>Φόρτωση προεπιλογής</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="LoadPresetHelp" xml:space="preserve">
+    <value>Η φόρτωση προεπιλογής συμπληρώνει την παρακάτω φόρμα· τίποτα δεν αποθηκεύεται μέχρι να αποθηκεύσετε τους στόχους.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="PresetLoaded" xml:space="preserve">
+    <value>Η προεπιλογή φορτώθηκε παρακάτω. Ελέγξτε κάθε τιμή και μετά αποθηκεύστε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SetName" xml:space="preserve">
+    <value>Όνομα</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Objectives" xml:space="preserve">
+    <value>Στόχοι</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ObjectiveKey" xml:space="preserve">
+    <value>Κλειδί</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="TargetSeconds" xml:space="preserve">
+    <value>Στόχος (δευτερόλεπτα)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CallTypes" xml:space="preserve">
+    <value>Τύποι κλήσεων</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Priorities" xml:space="preserve">
+    <value>Προτεραιότητες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Groups" xml:space="preserve">
+    <value>Ομάδες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Enabled" xml:space="preserve">
+    <value>Ενεργό</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Αφαίρεση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpMetrics" xml:space="preserve">
+    <value>Ο χειρισμός συναγερμού μετρά από την καταγραφή της κλήσης έως την πρώτη αποστολή· η έξοδος από την πρώτη αποστολή έως την πρώτη μονάδα καθ' οδόν· η μετάβαση από καθ' οδόν έως επί τόπου· η συγκέντρωση προσωπικού έως ότου το ελάχιστο πλήθος μελών βρίσκεται επί τόπου.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpScope" xml:space="preserve">
+    <value>Αφήστε κενούς τους τύπους κλήσεων, τις προτεραιότητες και τις ομάδες για να συμπεριληφθούν όλες οι κλήσεις. Μια ομάδα ταιριάζει όταν της έγινε αποστολή ή όταν μια μονάδα της ανταποκρίθηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpStaff" xml:space="preserve">
+    <value>Το ελάχιστο προσωπικό χρησιμοποιείται μόνο από στόχους συγκέντρωσης προσωπικού· τα μέλη μετρούν από τη δική τους κατάσταση επί τόπου.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="HelpPercentile" xml:space="preserve">
+    <value>Ένας στόχος επιτυγχάνεται για μια κλήση όταν ο χρόνος είναι ίσος ή μικρότερος από τον στόχο. Η αναφορά δείχνει το ποσοστό των μετρημένων κλήσεων που τον πέτυχαν και τον χρόνο στο εκατοστημόριο στόχου.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SaveSettings" xml:space="preserve">
+    <value>Αποθήκευση στόχων</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SettingsSaved" xml:space="preserve">
+    <value>Οι στόχοι αποθηκεύτηκαν.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScheduleName" xml:space="preserve">
+    <value>Στόχοι απόκρισης</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ScheduleUnavailable" xml:space="preserve">
+    <value>Η αναφορά στόχων απόκρισης δεν μπορεί να προγραμματιστεί: οι στόχοι απόκρισης είναι απενεργοποιημένοι ή δεν είστε διαχειριστής του οργανισμού. Επιλέξτε άλλη αναφορά ή επιστρέψτε και απενεργοποιήστε αυτό το πρόγραμμα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.Generic" xml:space="preserve">
+    <value>Το αίτημα δεν ολοκληρώθηκε.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.PackDisabled" xml:space="preserve">
+    <value>Οι στόχοι απόκρισης δεν είναι ενεργοποιημένοι για αυτόν τον οργανισμό.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.PermissionRequired" xml:space="preserve">
+    <value>Μόνο οι διαχειριστές του οργανισμού μπορούν να χρησιμοποιούν τους στόχους απόκρισης.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidSettings" xml:space="preserve">
+    <value>Ορισμένες τιμές δεν είναι έγκυρες.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.Conflict" xml:space="preserve">
+    <value>Κάποιος άλλος το άλλαξε πρώτος. Φορτώστε ξανά και δοκιμάστε πάλι.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.InvalidRange" xml:space="preserve">
+    <value>Επιλέξτε εύρος έως 366 ημερών, με το τέλος ίδιο ή μετά την αρχή.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Error.NoSettings" xml:space="preserve">
+    <value>Ο οργανισμός δεν έχει ακόμη στόχους απόκρισης.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="UnavailableOptionFormat" xml:space="preserve">
+    <value>{0} (δεν είναι πλέον διαθέσιμο)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Complete" xml:space="preserve">
+    <value>Πλήρες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CompletenessNote" xml:space="preserve">
+    <value>Σημείωση πληρότητας</value>
+    <comment>machine-translated</comment>
+  </data>
+</root>

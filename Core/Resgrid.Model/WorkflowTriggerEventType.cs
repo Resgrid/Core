@@ -555,7 +555,22 @@ RecordPermitExpiring = 163,
 		// Workforce Pro SM7 time and pay (§12.2 family F10 "timecard_event", continued): leave-bank entries were posted for a member (a card's
 		// leave, comp time and accruals when its period locked, or the sweep's grants and year-end expiry). Payload TimecardWorkflowEvent with
 		// AccrualBankId and PostedEntries: ids and a count; never the hours or the balance.
-		AccrualPosted = 357
+		AccrualPosted = 357,
+
+		// Workforce Pro SM8 bids and seniority (§12.2 family F11 "bid_event"): a bid round opened, a member's turn started, a pick was made
+		// (or voided, or a turn passed or skipped), or a round closed. Payload ShiftBidWorkflowEvent: ids, kind, counts and instants; never
+		// a name or a note.
+		BidRoundOpened = 358,
+		BidTurnStarted = 359,
+		BidPicked = 360,
+		BidRoundClosed = 361,
+
+		// Workforce Pro SM6 hiring assistant (§12.2 family F9 "callback_event"): a ranking list was created or changed, a list was reset, or a
+		// forced hire filled a vacancy. Payload CallbackWorkflowEvent: ids, the list version and ordering, counts and instants; never a reason,
+		// hours or a note. Raised only while the add-on is in force.
+		CallbackListChanged = 362,
+		CallbackListReset = 363,
+		ForcedHireAssigned = 364
 	}
 
 	public static class WorkflowTriggerEventTypes

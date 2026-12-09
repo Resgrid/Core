@@ -177,6 +177,10 @@ namespace Resgrid.Tests.Services
 				("StaffingVacancies", "Cause"), ("StaffingVacancies", "ReasonCode"), ("VacancyCampaigns", "Channels"), ("VacancyOffers", "SkipReason"),
 				("VacancyOfferEvents", "Action"), ("Recalls", "Message"), ("Recalls", "ReportTo"), ("RecallResponses", "Answer"),
 				("RecallResponses", "EtaMinutes"), ("ShiftDeploymentHolds", "StartsOnUtc"),
+				// Workforce Pro SM6 ranking lists, charges and snapshots (M0463): operational (§12.5 SM6 row); reasons are codes, positions and
+				// charges are shown to the member and list managers only by authorization.
+				("CallbackLists", "Policy"), ("CallbackListMembers", "ExemptReasonCode"), ("CallbackListCharges", "Hours"),
+				("CallbackListCharges", "ReasonCode"), ("CallbackListSnapshots", "Entries"),
 				// SM1/SM2 (M0454-M0455): notification policy choices, held notice text (as it would have been sent), share tokens (stored hashed,
 				// bearer secrets, not ADP), templates (ids only), view counts and effective-dated roster rows are operational (§12.5).
 				("ShiftNotificationPreferences", "OptOutCategories"), ("ShiftNotificationQueue", "Message"), ("RosterShareTokens", "TokenHash"),

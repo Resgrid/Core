@@ -362,12 +362,15 @@ namespace Resgrid.Services
 			return InferPersonnel(call.CallId, end, subjects, logsByUser, baseTypes, statusLookup, windowsByUser);
 		}
 
-		public async Task<Dictionary<int, List<ActionLog>>> GetActionLogsForCallsAsync(int departmentId, IReadOnlyCollection<Call> calls)
+		public async Task<Dictionary<int, List<ActionLog>>> GetActionLogsForCallsAsync(int departmentId, IReadOnlyCollection<Call> calls) =>
+			(await GetActionLogsForCallsWithStatusAsync(departmentId, calls)).Logs;
+
+		public async Task<(Dictionary<int, List<ActionLog>> Logs, bool Complete)> GetActionLogsForCallsWithStatusAsync(int departmentId, IReadOnlyCollection<Call> calls)
 		{
 			var result = new Dictionary<int, List<ActionLog>>();
 			var departmentCalls = calls?.Where(x => x != null && x.DepartmentId == departmentId).GroupBy(x => x.CallId).Select(g => g.First()).ToList() ?? new List<Call>();
 			if (departmentCalls.Count == 0)
-				return result;
+				return (result, true);
 
 			foreach (var call in departmentCalls)
 				result[call.CallId] = new List<ActionLog>();
@@ -397,7 +400,9 @@ namespace Resgrid.Services
 			var windowsByUser = await GetPersonnelDispatchWindowsAsync(departmentId, windowStart, windowEnd);
 			var logsFrom = Earliest(windowStart, EarliestDispatch(windowsByUser, windowsByUser.Keys));
 
-			var logs = ((await _actionLogsRepository.GetAllActionLogsInDateRangeAsync(departmentId, logsFrom, windowEnd)) ?? Enumerable.Empty<ActionLog>())
+			// The repository answers null when the read failed (a read that found nothing is an empty list): the logs are then unknown.
+			var read = await _actionLogsRepository.GetAllActionLogsInDateRangeAsync(departmentId, logsFrom, windowEnd);
+			var logs = (read ?? Enumerable.Empty<ActionLog>())
 				.Where(x => x != null && x.DepartmentId == departmentId).ToList();
 
 			foreach (var log in logs)
@@ -418,7 +423,7 @@ namespace Resgrid.Services
 				result[call.CallId].AddRange(InferPersonnel(call.CallId, CallEnd(call), subjects, logsByUser, baseTypes, statusLookup, windowsByUser));
 			}
 
-			return result;
+			return (result, read != null);
 		}
 
 		public async Task<Dictionary<int, List<CallDispatchUnit>>> GetUnitDispatchesForCallsAsync(int departmentId, IReadOnlyCollection<Call> calls)

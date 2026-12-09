@@ -1529,4 +1529,13 @@
     <value>Не можна запитати відгул на: {0} (заблоковані дати).</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Outcome.GrantedByBid" xml:space="preserve">
+    <value>Надано раундом вибору</value>
+  </data>
+  <data name="BidBadge" xml:space="preserve">
+    <value>Вибір у раунді</value>
+  </data>
+  <data name="BidHelp" xml:space="preserve">
+    <value>Ці дні надав вибір відпустки в раунді вибору. Змінити його може лише раунд: керівник анулює вибір у Зміни &gt; Раунди вибору.</value>
+  </data>
 </root>

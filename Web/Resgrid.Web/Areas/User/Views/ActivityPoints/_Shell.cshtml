@@ -1,0 +1,88 @@
+@using Resgrid.Web.Areas.User.Models
+@using Resgrid.Web.Areas.User.Models.ActivityPoints
+@using Resgrid.Web.Areas.User.Controllers
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ActivityPoints.ActivityPoints> text
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Shifts.Shifts> shiftsLocalizer
+@*
+    Heading, section strip, flash messages and styles of the Shifts → Packs → Activity points pages (SM9). The controller puts the shell in
+    ViewData[ActivityPointsController.ShellKey] (section, rights, flash); ViewData["ActivityPointsSubtitle"] optional.
+*@
+@{
+    var moduleName = text["ModuleTitle"].Value;
+    var shell = ViewData[ActivityPointsController.ShellKey] as ActivityPointsShellView ?? new ActivityPointsShellView();
+    var section = shell.Section ?? "Index";
+    var subtitle = (string)ViewData["ActivityPointsSubtitle"];
+    var shiftsName = await departmentTerms.NameAsync(DepartmentTerms.Shifts, shiftsLocalizer["ShiftsHeader"].Value);
+    var tabs = new ModuleTabsView { Label = moduleName };
+    if (shell.CanManage)
+    {
+        tabs.Tabs.Add(new ModuleTab(text["Tab.Report"].Value, "fa-trophy", "ActivityPoints", "Report", section == "Report"));
+        tabs.Tabs.Add(new ModuleTab(text["Tab.Credits"].Value, "fa-list", "ActivityPoints", "Credits", section == "Credits"));
+        tabs.Tabs.Add(new ModuleTab(text["Tab.Corrections"].Value, "fa-flag", "ActivityPoints", "Corrections", section == "Corrections"));
+    }
+    if (shell.CanSeeOwn && shell.HasProgram)
+    {
+        tabs.Tabs.Add(new ModuleTab(text["Tab.Mine"].Value, "fa-user", "ActivityPoints", "Mine", section == "Mine"));
+    }
+    if (shell.CanManage)
+    {
+        tabs.Tabs.Add(new ModuleTab(text["Tab.Setup"].Value, "fa-cog", "ActivityPoints", "Setup", section == "Setup"));
+    }
+}
+<link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/module-workspace.css" asp-append-version="true" />
+<style>
+    .ap-num { text-align: right; white-space: nowrap; }
+    .ap-short { color: #ed5565; font-weight: bold; }
+    .ap-met { color: #1ab394; font-weight: bold; }
+    .ap-reversed { text-decoration: line-through; color: #999; }
+    .ap-filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; margin-bottom: 12px; }
+    .ap-filters .form-group { margin: 0; }
+    .ap-inline { display: inline; }
+    .ap-categories td { vertical-align: top !important; }
+    .ap-categories input.form-control, .ap-categories select.form-control { min-width: 70px; }
+    .ap-categories textarea { min-width: 150px; font-family: monospace; font-size: 11px; }
+    .ap-categories select[multiple] { min-width: 150px; height: 84px; }
+    .ap-small { font-size: 11px; color: #888; }
+</style>
+<div class="row wrapper border-bottom white-bg page-heading rgw-page-heading">
+    <div class="col-sm-12">
+        <h2>@moduleName</h2>
+        <ol class="breadcrumb">
+            <li><a asp-controller="Home" asp-action="Dashboard" asp-route-area="User">@commonLocalizer["HomeModule"]</a></li>
+            <li><a asp-controller="Shifts" asp-action="Index" asp-route-area="User">@shiftsName</a></li>
+            <li><a asp-controller="ShiftPacks" asp-action="Index" asp-route-area="User">@text["PacksBreadcrumb"]</a></li>
+            <li class="active"><strong>@moduleName</strong></li>
+        </ol>
+        @if (!string.IsNullOrEmpty(subtitle))
+        {
+            <small class="text-muted">@subtitle</small>
+        }
+    </div>
+    <div class="col-sm-12 rgw-module-navigation">
+        @await Component.InvokeAsync("ShiftWorkspaceTabs", new { active = "Packs" })
+        @if (tabs.Tabs.Count > 1)
+        {
+            @await Html.PartialAsync("~/Areas/User/Views/Shared/_ModuleTabs.cshtml", tabs)
+        }
+    </div>
+</div>
+@if (!string.IsNullOrEmpty(shell.Message))
+{
+    <div class="alert alert-success" role="status" id="ap-message">@shell.Message</div>
+}
+@if (!string.IsNullOrEmpty(shell.Error))
+{
+    <div class="alert alert-danger" role="alert" id="ap-error">
+        @shell.Error
+        @if (shell.ErrorDetails.Count > 0)
+        {
+            <ul>
+                @foreach (var detail in shell.ErrorDetails)
+                {
+                    <li>@detail</li>
+                }
+            </ul>
+        }
+    </div>
+}

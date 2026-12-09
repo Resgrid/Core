@@ -610,4 +610,10 @@
   <data name="LegalNoticeTitle" xml:space="preserve">
     <value>Not legal advice.</value>
   </data>
+  <data name="Pack.CA-ON-ESA.Name" xml:space="preserve">
+    <value>Ontario Employment Standards Act</value>
+  </data>
+  <data name="Pack.CA-ON-ESA.Description" xml:space="preserve">
+    <value>Ontario Employment Standards Act, 2000: 11 hours of rest each day, 24 hours off each week and at most 48 hours of work a week unless the member agreed in writing (warnings), with notes past an 8-hour day and when a 30-minute eating period is due after 5 hours. Firefighters under the Fire Protection and Prevention Act are exempt from these rules; confirm which apply to your members.</value>
+  </data>
 </root>

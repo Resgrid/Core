@@ -1965,4 +1965,29 @@
     <value>День зміни починається</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Trigger.BidRoundOpened" xml:space="preserve">
+    <value>Раунд вибору відкрито</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.BidTurnStarted" xml:space="preserve">
+    <value>Почалася черга вибору</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.BidPicked" xml:space="preserve">
+    <value>Вибір зареєстровано</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.BidRoundClosed" xml:space="preserve">
+    <value>Раунд вибору закрито</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Trigger.CallbackListChanged" xml:space="preserve">
+    <value>Рейтинговий список змінено</value>
+  </data>
+  <data name="Trigger.CallbackListReset" xml:space="preserve">
+    <value>Рейтинговий список скинуто</value>
+  </data>
+  <data name="Trigger.ForcedHireAssigned" xml:space="preserve">
+    <value>Примусове призначення виконано</value>
+  </data>
 </root>

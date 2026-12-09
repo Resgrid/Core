@@ -63,16 +63,25 @@ namespace Resgrid.Model
 		Edited = 9,
 
 		/// <summary>Granted by a rotation's relief (Kelly) rule (SM3): approved on creation, no approval, notice, blackout or slot limits.</summary>
-		GrantedByRelief = 10
+		GrantedByRelief = 10,
+
+		/// <summary>Granted by a vacation pick in a bid round (Workforce Pro SM8): the round's order and caps were the approval.</summary>
+		GrantedByBid = 11
 	}
 
-	/// <summary>Where a request came from. A relief request is owned by its relief day: it changes only through Shifts → Rotations.</summary>
+	/// <summary>
+	/// Where a request came from. A relief request is owned by its relief day: it changes only through Shifts → Rotations. A bid request is
+	/// owned by its pick: it changes only through the bid round (a voided pick cancels it).
+	/// </summary>
 	public enum TimeOffRequestSources
 	{
 		Member = 0,
 
 		/// <summary>A relief (Kelly) day a rotation's relief rule granted (SM3, <c>ShiftReliefDays.TimeOffRequestId</c>).</summary>
-		Relief = 1
+		Relief = 1,
+
+		/// <summary>A vacation pick in a bid round (Workforce Pro SM8); <see cref="TimeOffRequest.SourceKey"/> names the pick.</summary>
+		Bid = 2
 	}
 
 	/// <summary>How a policy routes approval.</summary>
@@ -426,8 +435,11 @@ namespace Resgrid.Model
 		/// <summary><see cref="TimeOffRequestStates"/>.</summary>
 		public int State { get; set; } = (int)TimeOffRequestStates.Pending;
 
-		/// <summary><see cref="TimeOffRequestSources"/>: a member's request (or one a supervisor recorded), or a relief day the rotation granted.</summary>
+		/// <summary><see cref="TimeOffRequestSources"/>: a member's request (or one a supervisor recorded), a relief day the rotation granted, or a bid pick.</summary>
 		public int Source { get; set; }
+
+		/// <summary>The owning record's key when one wrote it ("bid:{pickId}" for a bid pick); unique per department, so a retried grant writes once.</summary>
+		public string SourceKey { get; set; }
 
 		/// <summary>Private (ADP catalog <c>TimeOffRequests.Reason</c>): plaintext, or an envelope in a protected department.</summary>
 		public string Reason { get; set; }
@@ -510,8 +522,18 @@ namespace Resgrid.Model
 		[JsonIgnore]
 		public bool IsRelief => Source == (int)TimeOffRequestSources.Relief;
 
+		/// <summary>Granted by a bid round's vacation pick (SM8): owned by the pick, so the time-off actions refuse it too.</summary>
 		[NotMapped]
-		public IEnumerable<string> IgnoredProperties => new string[] { "IdValue", "IdType", "TableName", "IdName", "IsPending", "IsApproved", "IsLive", "IsRelief" };
+		[JsonIgnore]
+		public bool IsBid => Source == (int)TimeOffRequestSources.Bid;
+
+		/// <summary>Owned by another record (a relief day or a bid pick): cancel, end early, decide and attach are refused here.</summary>
+		[NotMapped]
+		[JsonIgnore]
+		public bool IsOwned => IsRelief || IsBid;
+
+		[NotMapped]
+		public IEnumerable<string> IgnoredProperties => new string[] { "IdValue", "IdType", "TableName", "IdName", "IsPending", "IsApproved", "IsLive", "IsRelief", "IsBid", "IsOwned" };
 	}
 
 	/// <summary>One step in a request's history. Append only: rows are never edited or deleted (except with the department).</summary>

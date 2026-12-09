@@ -1,0 +1,322 @@
+@model Resgrid.Web.Areas.User.Models.ShiftBids.ShiftBidEditPageView
+@using Resgrid.Model.ShiftBids
+@using Resgrid.Web.Areas.User.Models.ShiftBids
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ShiftBids.ShiftBids> L
+@*
+    The round form (Workforce Pro SM8). A draft sets everything: kind, audience, order and lanes, window, turn length and timeout, picks,
+    and the kind's own rules (vacation period, time-off type, days and daily places; the shifts, seats or relief rule offered). Once a round
+    is scheduled or running only its name, deadline, turn length and notices change. Dates and times are the department's.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + L["Bids"];
+    var f = Model.Form;
+    var draft = Model.IsDraft;
+    string Sel(bool on) => on ? "selected" : null;
+}
+
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    <form asp-action="Edit" method="post" id="shift-bid-round-form" class="form-horizontal">
+        <input type="hidden" name="RoundId" value="@f.RoundId" />
+        <input type="hidden" name="Revision" value="@f.Revision" />
+        <div class="ibox">
+            <div class="ibox-title"><h5>@L["RoundSetup"]</h5></div>
+            <div class="ibox-content">
+                @if (!draft)
+                {
+                    <p class="alert alert-info" id="shift-bid-round-locked">@L["LiveEditHelp"]</p>
+                    <input type="hidden" name="Kind" value="@((int)f.Kind)" />
+                }
+                <div class="form-group">
+                    <label class="col-sm-3 control-label" for="bid-name">@L["Name"]</label>
+                    <div class="col-sm-9"><input type="text" id="bid-name" name="Name" value="@f.Name" class="form-control" maxlength="@WorkforceBidRound.MaxNameLength" required /></div>
+                </div>
+                @if (draft)
+                {
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" for="bid-kind">@L["Kind"]</label>
+                        <div class="col-sm-9">
+                            <select id="bid-kind" name="Kind" class="form-control">
+                                @foreach (ShiftBidRoundKinds k in Enum.GetValues(typeof(ShiftBidRoundKinds)))
+                                {
+                                    <option value="@((int)k)" selected="@Sel(f.Kind == k)">@ShiftBidLabels.Kind(L, (int)k)</option>
+                                }
+                            </select>
+                            <span class="help-block">@L["KindHelp"]</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" for="bid-audience">@L["WhoBids"]</label>
+                        <div class="col-sm-9">
+                            <select id="bid-audience" name="AudienceKind" class="form-control">
+                                @foreach (ShiftBidAudienceKinds a in Enum.GetValues(typeof(ShiftBidAudienceKinds)))
+                                {
+                                    <option value="@((int)a)" selected="@Sel(f.AudienceKind == a)">@L["Audience" + a]</option>
+                                }
+                            </select>
+                            <div class="m-t-xs" data-audience="1">
+                                <select name="AudienceGroupIds" multiple class="form-control" size="6" aria-label="@L["AudienceGroups"]">
+                                    @foreach (var g in Model.Groups) { <option value="@g.Value" selected="@Sel(g.Selected)">@g.Text</option> }
+                                </select>
+                            </div>
+                            <div class="m-t-xs" data-audience="2">
+                                <select name="AudienceShiftIds" multiple class="form-control" size="6" aria-label="@L["AudienceShifts"]">
+                                    @foreach (var s in Model.Shifts) { <option value="@s.Value" selected="@Sel(s.Selected)">@s.Text</option> }
+                                </select>
+                            </div>
+                            <div class="m-t-xs" data-audience="3">
+                                <select name="AudienceRoleIds" multiple class="form-control" size="6" aria-label="@L["AudienceRoles"]">
+                                    @foreach (var r in Model.Roles) { <option value="@r.Value" selected="@Sel(r.Selected)">@r.Text</option> }
+                                </select>
+                            </div>
+                            <span class="help-block">@L["WhoBidsHelp"]</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" for="bid-order">@L["OrderBy"]</label>
+                        <div class="col-sm-4">
+                            <select id="bid-order" name="OrderMode" class="form-control">
+                                @foreach (ShiftBidOrderModes o in Enum.GetValues(typeof(ShiftBidOrderModes)))
+                                {
+                                    <option value="@((int)o)" selected="@Sel(f.OrderMode == o)">@L["Order" + o]</option>
+                                }
+                            </select>
+                        </div>
+                        <label class="col-sm-2 control-label" for="bid-lanes">@L["Lanes"]</label>
+                        <div class="col-sm-3">
+                            <select id="bid-lanes" name="LaneMode" class="form-control">
+                                @foreach (ShiftBidLaneModes m in Enum.GetValues(typeof(ShiftBidLaneModes)))
+                                {
+                                    <option value="@((int)m)" selected="@Sel(f.LaneMode == m)">@L["Lane" + m]</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-sm-offset-3 col-sm-9"><span class="help-block">@L["OrderHelp"]</span></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" for="bid-opens">@L["Opens"]</label>
+                        <div class="col-sm-4"><input type="datetime-local" id="bid-opens" name="OpensOn" value="@f.OpensOn" class="form-control" /></div>
+                        <div class="col-sm-5"><span class="help-block">@L["OpensHelp"]</span></div>
+                    </div>
+                }
+                <div class="form-group">
+                    <label class="col-sm-3 control-label" for="bid-closes">@L["Deadline"]</label>
+                    <div class="col-sm-4"><input type="datetime-local" id="bid-closes" name="ClosesOn" value="@f.ClosesOn" class="form-control" /></div>
+                    <div class="col-sm-5"><span class="help-block">@L["DeadlineHelp"]</span></div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-3 control-label" for="bid-turn">@L["TurnLength"]</label>
+                    <div class="col-sm-4"><input type="number" id="bid-turn" name="TurnMinutes" value="@f.TurnMinutes" min="@WorkforceBidRound.MinTurnMinutes" max="@WorkforceBidRound.MaxTurnMinutes" class="form-control" required /></div>
+                    <div class="col-sm-5"><span class="help-block">@L["TurnLengthHelp"]</span></div>
+                </div>
+                @if (draft)
+                {
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" for="bid-timeout">@L["OnTimeout"]</label>
+                        <div class="col-sm-9">
+                            <select id="bid-timeout" name="TimeoutBehavior" class="form-control">
+                                @foreach (ShiftBidTimeoutBehaviors t in Enum.GetValues(typeof(ShiftBidTimeoutBehaviors)))
+                                {
+                                    <option value="@((int)t)" selected="@Sel(f.TimeoutBehavior == t)">@L["Timeout" + t]</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                }
+                <div class="form-group">
+                    <div class="col-sm-offset-3 col-sm-9">
+                        <label><input type="checkbox" name="Notify" value="true" @(f.Notify ? "checked" : "") /> @L["NotifyBidders"]</label>
+                        <input type="hidden" name="Notify" value="false" />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @if (draft)
+        {
+            <div class="ibox" data-kind="0">
+                <div class="ibox-title"><h5>@L["KindVacation"]</h5></div>
+                <div class="ibox-content">
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" for="bid-period-start">@L["Period"]</label>
+                        <div class="col-sm-4"><input type="date" id="bid-period-start" name="PeriodStart" value="@f.PeriodStart" class="form-control" aria-label="@L["FirstDay"]" /></div>
+                        <div class="col-sm-4"><input type="date" name="PeriodEnd" value="@f.PeriodEnd" class="form-control" aria-label="@L["LastDay"]" /></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" for="bid-type">@L["TimeOffType"]</label>
+                        <div class="col-sm-9">
+                            <select id="bid-type" name="TimeOffTypeId" class="form-control">
+                                <option value="">@L["Choose"]</option>
+                                @foreach (var t in Model.TimeOffTypes) { <option value="@t.Value" selected="@Sel(t.Selected)">@t.Text</option> }
+                            </select>
+                            <span class="help-block">@L["TimeOffTypeHelp"]</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" for="bid-picks">@L["PicksPerMember"]</label>
+                        <div class="col-sm-2"><input type="number" id="bid-picks" name="PicksPerMember" value="@f.PicksPerMember" min="1" max="@WorkforceBidRound.MaxPicksPerMember" class="form-control" /></div>
+                        <label class="col-sm-2 control-label" for="bid-min">@L["DaysPerPick"]</label>
+                        <div class="col-sm-2"><input type="number" id="bid-min" name="MinDaysPerPick" value="@f.MinDaysPerPick" min="1" class="form-control" aria-label="@L["MinDays"]" /></div>
+                        <div class="col-sm-2"><input type="number" name="MaxDaysPerPick" value="@f.MaxDaysPerPick" min="1" class="form-control" aria-label="@L["MaxDays"]" /></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" for="bid-maxmember">@L["MaxDaysPerMember"]</label>
+                        <div class="col-sm-2"><input type="number" id="bid-maxmember" name="MaxDaysPerMember" value="@f.MaxDaysPerMember" min="1" class="form-control" /></div>
+                        <div class="col-sm-7"><span class="help-block">@L["MaxDaysPerMemberHelp"]</span></div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" for="bid-slots">@L["SlotLimit"]</label>
+                        <div class="col-sm-2"><input type="number" id="bid-slots" name="SlotLimitPerDay" value="@f.SlotLimitPerDay" min="1" class="form-control" /></div>
+                        <div class="col-sm-4">
+                            <select name="SlotScope" class="form-control" aria-label="@L["SlotScope"]">
+                                @foreach (ShiftBidSlotScopes s in Enum.GetValues(typeof(ShiftBidSlotScopes)))
+                                {
+                                    <option value="@((int)s)" selected="@Sel(f.SlotScope == s)">@L["Scope" + s]</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-sm-offset-3 col-sm-9">
+                            <span class="help-block">@L["SlotLimitHelp"]</span>
+                            <label><input type="checkbox" name="CountExistingTimeOff" value="true" @(f.CountExistingTimeOff ? "checked" : "") /> @L["CountExistingTimeOff"]</label>
+                            <input type="hidden" name="CountExistingTimeOff" value="false" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ibox" data-kind="1 3">
+                <div class="ibox-title"><h5>@L["WhatIsOffered"]</h5></div>
+                <div class="ibox-content">
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" for="bid-apply">@L["ApplyFrom"]</label>
+                        <div class="col-sm-4"><input type="date" id="bid-apply" name="ApplyFrom" value="@f.ApplyFrom" class="form-control" /></div>
+                        <div class="col-sm-5"><span class="help-block">@L["ApplyFromHelp"]</span></div>
+                    </div>
+                    <div data-kind="1">
+                        <p class="text-muted small">@L["ShiftChoicesHelp"]</p>
+                        @if (Model.ShiftChoices.Count == 0) { <p class="text-muted">@L["NoAssignedShifts"]</p> }
+                        <table class="table table-condensed">
+                            @foreach (var c in Model.ShiftChoices)
+                            {
+                                <tr>
+                                    <td><label><input type="checkbox" name="OptionKeys" value="@c.Key" @(c.Selected ? "checked" : "") /> @c.Label</label></td>
+                                    <td style="width: 160px;"><input type="number" name="cap.@c.Key" value="@c.Capacity" min="1" class="form-control input-sm" placeholder="@L["NoLimit"]" aria-label="@L["Places"]" /></td>
+                                </tr>
+                            }
+                        </table>
+                    </div>
+                    <div data-kind="3">
+                        <p class="text-muted small">@L["PositionChoicesHelp"]</p>
+                        @if (Model.PositionChoices.Count == 0) { <p class="text-muted">@L["NoPositions"]</p> }
+                        <table class="table table-condensed">
+                            @foreach (var c in Model.PositionChoices)
+                            {
+                                <tr>
+                                    <td><label><input type="checkbox" name="OptionKeys" value="@c.Key" @(c.Selected ? "checked" : "") /> @c.Label</label></td>
+                                    <td style="width: 160px;"><input type="number" name="cap.@c.Key" value="@c.Capacity" min="1" class="form-control input-sm" placeholder="@L["SeatCount"]" aria-label="@L["Places"]" /></td>
+                                </tr>
+                            }
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ibox" data-kind="2">
+                <div class="ibox-title"><h5>@L["KindReliefDay"]</h5></div>
+                <div class="ibox-content">
+                    <div class="form-group">
+                        <label class="col-sm-3 control-label" for="bid-relief">@L["ReliefRule"]</label>
+                        <div class="col-sm-9">
+                            <select id="bid-relief" name="ReliefRuleId" class="form-control">
+                                <option value="">@L["Choose"]</option>
+                                @foreach (var r in Model.ReliefRules) { <option value="@r.Value" selected="@Sel(r.Selected)">@r.Text</option> }
+                            </select>
+                            <span class="help-block">@L["ReliefRuleHelp"]</span>
+                        </div>
+                    </div>
+                    @{
+                        // The relief groups this draft offers, keyed by their rule ("r:{rule}:{group}"): sent back unchanged while the rule stays.
+                        var reliefKeys = (f.OptionKeys ?? new List<string>()).Where(k => k != null && k.StartsWith("r:", StringComparison.Ordinal)).Distinct().ToList();
+                    }
+                    @foreach (var rule in reliefKeys.GroupBy(k => k.Split(':')[1]))
+                    {
+                        <div class="col-sm-offset-3 col-sm-9" data-relief-rule="@rule.Key">
+                            <p class="text-muted small">@L["ReliefOptionsKept"]</p>
+                            <table class="table table-condensed shift-bid-relief-options">
+                                <thead><tr><th>@L["Choice"]</th><th>@L["Places"]</th></tr></thead>
+                                <tbody>
+                                    @foreach (var key in rule)
+                                    {
+                                        var group = int.TryParse(key.Split(':').ElementAtOrDefault(2), out var g) ? g : (int?)null;
+                                        var places = ViewData["cap." + key] as int?;
+                                        <tr>
+                                            <td>
+                                                @ShiftBidLabels.Option(L, key, group)
+                                                <input type="hidden" name="OptionKeys" value="@key" />
+                                                <input type="hidden" name="cap.@key" value="@places" />
+                                            </td>
+                                            <td>@(places.HasValue ? places.Value.ToString(System.Globalization.CultureInfo.CurrentCulture) : L["NoLimit"].Value)</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    <div class="clearfix"></div>
+                </div>
+            </div>
+        }
+        <div class="m-b-lg">
+            <button type="submit" class="btn btn-primary">@L["Save"]</button>
+            @if (!string.IsNullOrEmpty(f.RoundId))
+            {
+                <a asp-action="Round" asp-route-id="@f.RoundId" class="btn btn-default">@L["Back"]</a>
+            }
+            else
+            {
+                <a asp-action="Rounds" class="btn btn-default">@L["Back"]</a>
+            }
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script type="text/javascript">
+        (function () {
+            // Shows the kind's own section and the audience picker the chosen audience needs. A control in a hidden section is also disabled
+            // (when any section around it is inactive), so its constraints do not block Save and its value is not sent; the relief groups a
+            // draft kept are shown and sent only while their relief rule is the one chosen.
+            var form = document.getElementById('shift-bid-round-form');
+            var kind = document.getElementById('bid-kind');
+            var audience = document.getElementById('bid-audience');
+            var relief = document.getElementById('bid-relief');
+            function active(el) {
+                if (kind && el.hasAttribute('data-kind') && el.getAttribute('data-kind').split(' ').indexOf(kind.value) < 0) { return false; }
+                if (el.hasAttribute('data-relief-rule') && (!relief || relief.value !== el.getAttribute('data-relief-rule'))) { return false; }
+                return true;
+            }
+            function sync() {
+                form.querySelectorAll('[data-kind], [data-relief-rule]').forEach(function (el) {
+                    el.style.display = active(el) ? '' : 'none';
+                });
+                form.querySelectorAll('[data-kind] input, [data-kind] select, [data-kind] textarea').forEach(function (control) {
+                    var on = true;
+                    for (var el = control.parentElement; el && el !== form; el = el.parentElement) {
+                        if ((el.hasAttribute('data-kind') || el.hasAttribute('data-relief-rule')) && !active(el)) { on = false; break; }
+                    }
+                    control.disabled = !on;
+                });
+                if (audience) {
+                    form.querySelectorAll('[data-audience]').forEach(function (el) {
+                        el.style.display = el.getAttribute('data-audience') === audience.value ? '' : 'none';
+                    });
+                }
+            }
+            if (kind) { kind.addEventListener('change', sync); }
+            if (relief) { relief.addEventListener('change', sync); }
+            if (audience) { audience.addEventListener('change', sync); }
+            sync();
+        })();
+    </script>
+}

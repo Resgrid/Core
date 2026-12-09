@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using Resgrid.Framework;
 using Resgrid.Localization.Areas.User.ShiftCallbacks;
 using Resgrid.Model;
+using Resgrid.Model.Hiring;
 using Resgrid.Model.Events;
 using Resgrid.Model.Helpers;
 using Resgrid.Model.Identity;
@@ -35,8 +36,10 @@ namespace Resgrid.Services
 			}
 
 			var changes = 0;
+			changes += await StepAsync("stalled start", () => RecoverStalledStartsAsync(nowUtc, cancellationToken), cancellationToken);
 			changes += await StepAsync("due wave", () => RunDueWavesAsync(nowUtc, On, cancellationToken), cancellationToken);
 			changes += await StepAsync("offer timeout", () => RunOfferTimeoutsAsync(nowUtc, On, cancellationToken), cancellationToken);
+			changes += await StepAsync("posting award", () => RunPostingAwardsAsync(nowUtc, On, cancellationToken), cancellationToken);
 			changes += await StepAsync("campaign sweep", () => RunCampaignSweepAsync(nowUtc, On, cancellationToken), cancellationToken);
 			changes += await StepAsync("vacancy sweep", () => RunVacancySweepAsync(nowUtc, On, cancellationToken), cancellationToken);
 			// Automatic opens every 10 minutes, the weekly offer log verify offset by 5 (a few departments per pass).
@@ -44,6 +47,13 @@ namespace Resgrid.Services
 				changes += await StepAsync("automatic open", () => RunAutomaticOpensAsync(nowUtc, On, cancellationToken), cancellationToken);
 			if (nowUtc.Minute % 10 == 5)
 				changes += await StepAsync("offer log verify", () => RunChainVerifyAsync(nowUtc, cancellationToken), cancellationToken);
+
+			// Workforce Pro SM6 Hiring Assistant (licensed departments only): escalation, auto-start, then the ranking lists' own pass.
+			if (nowUtc.Minute % 5 == EscalationMinute)
+				changes += await StepAsync("hiring escalation", () => RunEscalationsAsync(nowUtc, On, cancellationToken), cancellationToken);
+			if (nowUtc.Minute % 10 == AutoStartMinute)
+				changes += await StepAsync("hiring auto-start", () => RunAutoStartsAsync(nowUtc, On, cancellationToken), cancellationToken);
+			changes += await StepAsync("ranking lists", () => _hiring.Value.RunAsync(nowUtc, cancellationToken), cancellationToken);
 			return changes;
 		}
 
@@ -110,10 +120,22 @@ namespace Resgrid.Services
 			{
 				if (!await on(offer.DepartmentId))
 					return 0;
+				// A ranked or posting offer's charge needs its campaign and vacancy: both are read before the offer leaves Sent, so a failed
+				// read leaves the timeout (and its charge) to the next pass instead of committing NoAnswer with the charge lost.
+				VacancyCampaign campaign = null;
+				StaffingVacancy vacancy = null;
+				if (offer.CallbackListId.HasValue)
+				{
+					campaign = await _campaignRows.GetByIdForDepartmentAsync(offer.DepartmentId, offer.VacancyCampaignId);
+					vacancy = await _vacancyRows.GetByIdForDepartmentAsync(offer.DepartmentId, offer.StaffingVacancyId);
+				}
 				if (!await _offerRows.TryTransitionAsync(offer.DepartmentId, offer.VacancyOfferId, (int)VacancyOfferStatuses.Sent, (int)VacancyOfferStatuses.NoAnswer,
 					    nowUtc, null, cancellationToken))
 					return 0;
+				offer.Status = (int)VacancyOfferStatuses.NoAnswer;
 				await LogAsync(offer.DepartmentId, offer.StaffingVacancyId, VacancyOfferActions.NoAnswer, nowUtc, offer: offer, cancellationToken: cancellationToken);
+				if (offer.CallbackListId.HasValue)
+					await ChargeAsync(campaign, vacancy, offer, CallbackChargeKinds.NoAnswer, null, cancellationToken);
 				return 1;
 			}, cancellationToken);
 		}
@@ -150,9 +172,16 @@ namespace Resgrid.Services
 				}
 				if (offers.Any(o => o.Status == (int)VacancyOfferStatuses.Queued || o.Status == (int)VacancyOfferStatuses.Sent))
 					return changes;
+				// Workforce Pro SM6 posting: open until bidding closes; standing bids wait for the award pass.
+				if (campaign.Mode == (int)VacancyCampaignModes.Posting &&
+				    ((campaign.PostingClosesOnUtc.HasValue && campaign.PostingClosesOnUtc.Value > nowUtc) || offers.Any(o => o.Status == (int)VacancyOfferStatuses.Bid)))
+					return changes;
 
 				var end = await CapsBouncedAsync(campaign, offers, nowUtc) ? VacancyCampaignStatuses.CapReached : VacancyCampaignStatuses.Exhausted;
-				return changes + (await EndCampaignAsync(campaign, vacancy, end, null, null, nowUtc, cancellationToken) ? 1 : 0);
+				var ended = await EndCampaignAsync(campaign, vacancy, end, null, null, nowUtc, cancellationToken);
+				if (ended)
+					await AfterExhaustedAsync(campaign, vacancy, nowUtc, cancellationToken);
+				return changes + (ended ? 1 : 0);
 			}, cancellationToken);
 		}
 

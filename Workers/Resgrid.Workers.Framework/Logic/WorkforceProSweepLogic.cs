@@ -34,18 +34,26 @@ namespace Resgrid.Workers.Framework.Logic
 		public int TimecardsRefreshed { get; set; }
 		public int AccrualGrants { get; set; }
 		public int YearEndEntries { get; set; }
+		/// <summary>Departments the SM8 bid pass visited (every tick), and the rounds it opened, turns started, turns timed out and rounds closed.</summary>
+		public int BidDepartments { get; set; }
+		public int BidRoundsOpened { get; set; }
+		public int BidTurnsStarted { get; set; }
+		public int BidTimeouts { get; set; }
+		public int BidRoundsClosed { get; set; }
 		/// <summary>Departments (or page queries) that failed; each is logged and the run goes on.</summary>
 		public int Failures { get; set; }
 
 		public bool DidWork => RemindersSent > 0 || Escalations > 0 || OverdueRaised > 0 || OwnersInactive > 0 || Announcements > 0 || ReviewsOverdue > 0 || ShiftLogsOpened > 0 || TimecardsRefreshed > 0 ||
-			AccrualGrants > 0 || YearEndEntries > 0 || Deferred > 0 || Failures > 0;
+			AccrualGrants > 0 || YearEndEntries > 0 || BidRoundsOpened > 0 || BidTurnsStarted > 0 || BidTimeouts > 0 || BidRoundsClosed > 0 || Deferred > 0 || Failures > 0;
 
 		public override string ToString() =>
 			$"task departments {TaskDepartments}, reminders {RemindersSent}, escalations {Escalations}, overdue {OverdueRaised}, owners inactive {OwnersInactive}, " +
 			$"deferred {Deferred}, add-on departments {AddonDepartments}, announcements {Announcements}, " +
 			$"review departments {ReviewDepartments}, reviews overdue {ReviewsOverdue}, " +
 			$"shift-log departments {ShiftLogDepartments}, shift logs opened {ShiftLogsOpened}, " +
-			$"pay departments {PayDepartments}, timecards refreshed {TimecardsRefreshed}, accrual grants {AccrualGrants}, year-end entries {YearEndEntries}, failures {Failures}";
+			$"pay departments {PayDepartments}, timecards refreshed {TimecardsRefreshed}, accrual grants {AccrualGrants}, year-end entries {YearEndEntries}, " +
+			$"bid departments {BidDepartments}, bid rounds opened {BidRoundsOpened}, bid turns started {BidTurnsStarted}, bid timeouts {BidTimeouts}, " +
+			$"bid rounds closed {BidRoundsClosed}, failures {Failures}";
 	}
 
 	/// <summary>
@@ -70,6 +78,9 @@ namespace Resgrid.Workers.Framework.Logic
 	/// <see cref="IWorkforcePayService.SweepAsync"/> (open cards of the current and previous pay period rebuilt from the roster, time off
 	/// and punches; monthly and annual leave grants and fiscal-year expiry, idempotent by ledger key; licensed departments with
 	/// Workforce.Timecards on only). Deferred under a department lock.</item>
+	/// <item>Bids (SM8), every tick: the departments the add-on announcer names, each through <see cref="IShiftBidService.SweepAsync"/>
+	/// (scheduled rounds open, turns that ran out are skipped or moved to the end with their reason, the next turns start, rounds close at
+	/// the deadline or when every bidder finished; licensed departments with Workforce.Bids on only). Deferred under a department lock.</item>
 	/// </list>
 	/// One failing department is logged and never stops the run; the second pass runs even when the first failed.
 	/// </summary>
@@ -84,7 +95,7 @@ namespace Resgrid.Workers.Framework.Logic
 				using var scope = Bootstrapper.GetKernel().BeginLifetimeScope();
 				var result = await Process(scope.Resolve<IDepartmentTasksService>(), scope.Resolve<IWorkforceProStateAnnouncer>(),
 					DepartmentLockGuard.IsDepartmentLockedAsync, cancellationToken, PageSize, scope.Resolve<IChecklistReviewService>(),
-					scope.Resolve<IShiftLogService>(), scope.Resolve<IWorkforcePayService>(), DateTime.UtcNow);
+					scope.Resolve<IShiftLogService>(), scope.Resolve<IWorkforcePayService>(), DateTime.UtcNow, scope.Resolve<IShiftBidService>());
 				return new Tuple<bool, string>(result.Failures == 0, result.DidWork ? result.ToString() : "");
 			}
 			catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -101,7 +112,8 @@ namespace Resgrid.Workers.Framework.Logic
 		/// <summary>The run itself, with its services passed in (tests). <paramref name="isDepartmentLocked"/> null: no department is locked.</summary>
 		public static async Task<WorkforceProSweepRunResult> Process(IDepartmentTasksService tasks, IWorkforceProStateAnnouncer announcer,
 			Func<int, Task<bool>> isDepartmentLocked, CancellationToken cancellationToken = default, int pageSize = PageSize,
-			IChecklistReviewService reviews = null, IShiftLogService shiftLogs = null, IWorkforcePayService pay = null, DateTime? utcNow = null)
+			IChecklistReviewService reviews = null, IShiftLogService shiftLogs = null, IWorkforcePayService pay = null, DateTime? utcNow = null,
+			IShiftBidService bids = null)
 		{
 			var result = new WorkforceProSweepRunResult();
 			if (pageSize <= 0)
@@ -179,6 +191,30 @@ namespace Resgrid.Workers.Framework.Logic
 					result.TimecardsRefreshed += swept.TimecardsRefreshed;
 					result.AccrualGrants += swept.AccrualGrants;
 					result.YearEndEntries += swept.YearEndEntries;
+				}, cancellationToken);
+
+			// Turn timers need every tick (a turn is minutes to days long). The tick's timestamp is only a floor for the bid pass: the service reads
+			// its own clock again for each round's due check and under the round's lock, so a pass reached minutes into the run never starts a turn
+			// that is already late (the round's deadline still caps every turn).
+			if (bids != null)
+				await ForEachDepartmentAsync("bid sweep", after => announcer.DepartmentsAsync(after, pageSize), pageSize, result, async departmentId =>
+				{
+					if (isDepartmentLocked != null && await isDepartmentLocked(departmentId))
+					{
+						result.Deferred++;
+						return;
+					}
+
+					result.BidDepartments++;
+					var swept = await bids.SweepAsync(departmentId, now, cancellationToken);
+					if (swept == null)
+						return;
+					result.BidRoundsOpened += swept.RoundsOpened;
+					result.BidTurnsStarted += swept.TurnsStarted;
+					result.BidTimeouts += swept.TimedOut;
+					result.BidRoundsClosed += swept.RoundsClosed;
+					// Rounds the service could not move on (it went on with the others and kept their counts) fail the run.
+					result.Failures += swept.Failed;
 				}, cancellationToken);
 
 			return result;

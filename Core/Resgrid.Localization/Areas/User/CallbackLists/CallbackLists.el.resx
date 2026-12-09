@@ -1,0 +1,1477 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ReadOnlyTitle" xml:space="preserve">
+    <value>Μόνο ανάγνωση.</value>
+  </data>
+  <data name="ReadOnlyBanner" xml:space="preserve">
+    <value>Το πρόσθετο Workforce Pro δεν είναι ενεργό, επομένως οι λίστες κατάταξης μπορούν να προβληθούν αλλά όχι να αλλάξουν, και οι ανακλήσεις κατά κατάταξη και η υποχρεωτική ανάθεση είναι ανενεργές.</value>
+  </data>
+  <data name="ViewAddon" xml:space="preserve">
+    <value>Προβολή του πρόσθετου</value>
+  </data>
+  <data name="SeatMissingBanner" xml:space="preserve">
+    <value>Δεν έχετε θέση Workforce Pro, επομένως μπορείτε να βλέπετε τις λίστες κατάταξης αλλά όχι να τις αλλάζετε ή να εκτελείτε ανακλήσεις κατά κατάταξη.</value>
+  </data>
+  <data name="ManageSeats" xml:space="preserve">
+    <value>Διαχείριση θέσεων</value>
+  </data>
+  <data name="LegalNotice" xml:space="preserve">
+    <value>Αυτά είναι παραδείγματα, όχι νομική ή συμβατική συμβουλή· επιβεβαιώστε τα με τη σύμβασή σας και τη δικαιοδοσία σας.</value>
+  </data>
+  <data name="ListsTitle" xml:space="preserve">
+    <value>Λίστες κατάταξης</value>
+  </data>
+  <data name="ListsSubtitle" xml:space="preserve">
+    <value>Λίστες ανάκλησης και υπερωριών που καθορίζουν σε ποιον προσφέρεται πρώτα μια βάρδια</value>
+  </data>
+  <data name="ListsHelp" xml:space="preserve">
+    <value>Κάθε λίστα ταξινομεί τα μέλη που καλύπτει. Οι ανακλήσεις κατά κατάταξη προσφέρουν με τη σειρά της λίστας και η υποχρεωτική ανάθεση παίρνει το επόμενο μέλος μιας υποχρεωτικής λίστας. Κάθε αλλαγή καταγράφεται σε καθολικό που αποκαλύπτει κάθε αλλοίωση.</value>
+  </data>
+  <data name="ArchivedListsHeader" xml:space="preserve">
+    <value>Αρχειοθετημένες λίστες</value>
+  </data>
+  <data name="NewList" xml:space="preserve">
+    <value>Νέα λίστα</value>
+  </data>
+  <data name="MetricsLink" xml:space="preserve">
+    <value>Μετρήσεις</value>
+  </data>
+  <data name="VerifyChain" xml:space="preserve">
+    <value>Επαλήθευση καθολικού</value>
+  </data>
+  <data name="ShowArchived" xml:space="preserve">
+    <value>Εμφάνιση αρχειοθετημένων</value>
+  </data>
+  <data name="ShowActive" xml:space="preserve">
+    <value>Εμφάνιση ενεργών</value>
+  </data>
+  <data name="NoLists" xml:space="preserve">
+    <value>Δεν υπάρχουν ακόμη λίστες κατάταξης.</value>
+  </data>
+  <data name="NoArchivedLists" xml:space="preserve">
+    <value>Δεν υπάρχουν αρχειοθετημένες λίστες.</value>
+  </data>
+  <data name="Col.Name" xml:space="preserve">
+    <value>Όνομα</value>
+  </data>
+  <data name="Col.Priority" xml:space="preserve">
+    <value>Προτεραιότητα</value>
+  </data>
+  <data name="Col.Style" xml:space="preserve">
+    <value>Τύπος</value>
+  </data>
+  <data name="Col.FillKinds" xml:space="preserve">
+    <value>Είδη κάλυψης</value>
+  </data>
+  <data name="Col.Mode" xml:space="preserve">
+    <value>Τύπος ανάκλησης</value>
+  </data>
+  <data name="Col.Shift" xml:space="preserve">
+    <value>Βάρδια</value>
+  </data>
+  <data name="Col.Members" xml:space="preserve">
+    <value>Μέλη</value>
+  </data>
+  <data name="Col.LastCharged" xml:space="preserve">
+    <value>Τελευταία χρέωση</value>
+  </data>
+  <data name="ExemptCount" xml:space="preserve">
+    <value>{0} εξαιρούνται</value>
+  </data>
+  <data name="Open" xml:space="preserve">
+    <value>Άνοιγμα</value>
+  </data>
+  <data name="NewListTitle" xml:space="preserve">
+    <value>Νέα λίστα κατάταξης</value>
+  </data>
+  <data name="EditListTitle" xml:space="preserve">
+    <value>Επεξεργασία λίστας κατάταξης</value>
+  </data>
+  <data name="EditSubtitle" xml:space="preserve">
+    <value>Ποιοι είναι στη λίστα, πώς ταξινομείται και τι κοστίζει κάθε απάντηση</value>
+  </data>
+  <data name="PresetsHeader" xml:space="preserve">
+    <value>Ξεκινήστε από πρότυπο</value>
+  </data>
+  <data name="UsePreset" xml:space="preserve">
+    <value>Χρήση αυτού του προτύπου</value>
+  </data>
+  <data name="StartBlank" xml:space="preserve">
+    <value>Έναρξη από το μηδέν</value>
+  </data>
+  <data name="Section.General" xml:space="preserve">
+    <value>Γενικά</value>
+  </data>
+  <data name="Section.Members" xml:space="preserve">
+    <value>Ποιοι είναι στη λίστα</value>
+  </data>
+  <data name="Section.Order" xml:space="preserve">
+    <value>Σειρά</value>
+  </data>
+  <data name="Section.Charges" xml:space="preserve">
+    <value>Τι μετακινεί ένα μέλος και τι χρεώνεται</value>
+  </data>
+  <data name="Section.Reset" xml:space="preserve">
+    <value>Μηδενισμός</value>
+  </data>
+  <data name="Section.Callback" xml:space="preserve">
+    <value>Ανάκληση</value>
+  </data>
+  <data name="Section.Fallback" xml:space="preserve">
+    <value>Εναλλακτικές και κλιμάκωση</value>
+  </data>
+  <data name="Field.Name" xml:space="preserve">
+    <value>Όνομα</value>
+  </data>
+  <data name="Field.Priority" xml:space="preserve">
+    <value>Προτεραιότητα</value>
+  </data>
+  <data name="Help.Priority" xml:space="preserve">
+    <value>Όταν πολλές λίστες ταιριάζουν σε μια κενή θέση, χρησιμοποιείται αυτή με την υψηλότερη προτεραιότητα.</value>
+  </data>
+  <data name="Field.Shift" xml:space="preserve">
+    <value>Βάρδια</value>
+  </data>
+  <data name="AnyShift" xml:space="preserve">
+    <value>Οποιαδήποτε βάρδια</value>
+  </data>
+  <data name="Field.FillKinds" xml:space="preserve">
+    <value>Είδη κάλυψης</value>
+  </data>
+  <data name="Help.FillKinds" xml:space="preserve">
+    <value>Οι εθελοντικές λίστες προσφέρονται με τη σειρά· οι υποχρεωτικές λίστες χρησιμοποιούνται για υποχρεωτική ανάθεση.</value>
+  </data>
+  <data name="Field.RoleIds" xml:space="preserve">
+    <value>Ρόλοι</value>
+  </data>
+  <data name="Help.RoleIds" xml:space="preserve">
+    <value>Μόνο μέλη με έναν από αυτούς τους ρόλους (χωρίς επιλογή: οποιοσδήποτε ρόλος).</value>
+  </data>
+  <data name="NoRoles" xml:space="preserve">
+    <value>Το τμήμα δεν έχει ρόλους.</value>
+  </data>
+  <data name="Field.GroupIds" xml:space="preserve">
+    <value>Ομάδες</value>
+  </data>
+  <data name="Help.GroupIds" xml:space="preserve">
+    <value>Μόνο μέλη αυτών των ομάδων (χωρίς επιλογή: οποιαδήποτε ομάδα).</value>
+  </data>
+  <data name="NoGroups" xml:space="preserve">
+    <value>Το τμήμα δεν έχει ομάδες.</value>
+  </data>
+  <data name="Field.LaborClassKinds" xml:space="preserve">
+    <value>Κατηγορίες απασχόλησης</value>
+  </data>
+  <data name="Help.LaborClassKinds" xml:space="preserve">
+    <value>Μόνο μέλη αυτών των κατηγοριών απασχόλησης (χωρίς επιλογή: οποιαδήποτε).</value>
+  </data>
+  <data name="Field.ProbationDays" xml:space="preserve">
+    <value>Ημέρες δοκιμαστικής περιόδου</value>
+  </data>
+  <data name="Help.ProbationDays" xml:space="preserve">
+    <value>Τα μέλη που εντάχθηκαν πιο πρόσφατα από αυτές τις ημέρες μένουν εκτός λίστας (0: καμία).</value>
+  </data>
+  <data name="Field.NewMemberPlacement" xml:space="preserve">
+    <value>Θέση νέων μελών</value>
+  </data>
+  <data name="Field.Style" xml:space="preserve">
+    <value>Τύπος</value>
+  </data>
+  <data name="Field.SeedSource" xml:space="preserve">
+    <value>Αρχική σειρά</value>
+  </data>
+  <data name="Field.RankFirst" xml:space="preserve">
+    <value>Ταξινόμηση πρώτα κατά βαθμό, μετά κατά ημερομηνία αρχαιότητας</value>
+  </data>
+  <data name="Help.SeedSource" xml:space="preserve">
+    <value>Η σειρά από την οποία ξεκινά μια νέα ή μηδενισμένη λίστα.</value>
+  </data>
+  <data name="Field.HoursBasis" xml:space="preserve">
+    <value>Ώρες που μετρούν</value>
+  </data>
+  <data name="Help.HoursBasis" xml:space="preserve">
+    <value>Χρησιμοποιείται από λίστες βάσει ωρών.</value>
+  </data>
+  <data name="Field.UseTiers" xml:space="preserve">
+    <value>Χρήση βαθμίδων</value>
+  </data>
+  <data name="Help.UseTiers" xml:space="preserve">
+    <value>Στα μέλη της βαθμίδας 1 γίνεται προσφορά πριν από τη βαθμίδα 2 κ.ο.κ.</value>
+  </data>
+  <data name="Field.MoveIf" xml:space="preserve">
+    <value>Μετακίνηση μέλους στο τέλος μετά από</value>
+  </data>
+  <data name="Help.MoveIf" xml:space="preserve">
+    <value>Οι εναλλασσόμενες λίστες μετακινούν το μέλος στο τέλος μετά από αυτές τις εκβάσεις.</value>
+  </data>
+  <data name="Help.HoursCharges" xml:space="preserve">
+    <value>Ώρες που χρεώνονται στο μέλος για κάθε απάντηση (λίστες βάσει ωρών).</value>
+  </data>
+  <data name="Field.AcceptedHours" xml:space="preserve">
+    <value>Ώρες σε αποδοχή</value>
+  </data>
+  <data name="Field.DeclinedHours" xml:space="preserve">
+    <value>Ώρες σε απόρριψη</value>
+  </data>
+  <data name="Field.NoAnswerHours" xml:space="preserve">
+    <value>Ώρες σε μη απάντηση</value>
+  </data>
+  <data name="Field.ContactErrorHours" xml:space="preserve">
+    <value>Ώρες όταν δεν είναι προσβάσιμος</value>
+  </data>
+  <data name="Field.ForcedHireHours" xml:space="preserve">
+    <value>Ώρες σε υποχρεωτική ανάθεση</value>
+  </data>
+  <data name="Field.ResetSchedule" xml:space="preserve">
+    <value>Μηδενισμός</value>
+  </data>
+  <data name="Field.ResetMonth" xml:space="preserve">
+    <value>Μήνας μηδενισμού</value>
+  </data>
+  <data name="Help.ResetMonth" xml:space="preserve">
+    <value>Για ετήσιο μηδενισμό.</value>
+  </data>
+  <data name="Field.ResetKeepsOrder" xml:space="preserve">
+    <value>Διατήρηση σειράς κατά τον μηδενισμό</value>
+  </data>
+  <data name="Help.ResetKeepsOrder" xml:space="preserve">
+    <value>Μηδενίζει τις ώρες αλλά διατηρεί τις θέσεις στη λίστα.</value>
+  </data>
+  <data name="Field.CampaignMode" xml:space="preserve">
+    <value>Τύπος ανάκλησης</value>
+  </data>
+  <data name="Field.PostingMinutes" xml:space="preserve">
+    <value>Λεπτά ανάρτησης</value>
+  </data>
+  <data name="Help.PostingMinutes" xml:space="preserve">
+    <value>Πόσο χρόνο μπορούν τα μέλη να υποβάλλουν αίτηση σε μια ανάρτηση ({0} έως {1} λεπτά).</value>
+  </data>
+  <data name="Field.AutoStart" xml:space="preserve">
+    <value>Αυτόματη έναρξη ανάκλησης κατά κατάταξη για</value>
+  </data>
+  <data name="Help.AutoStart" xml:space="preserve">
+    <value>Οι κενές θέσεις που ανοίγουν από αυτές τις πηγές ξεκινούν σε αυτή τη λίστα χωρίς παρέμβαση υπευθύνου.</value>
+  </data>
+  <data name="Field.Fallback" xml:space="preserve">
+    <value>Εναλλακτική</value>
+  </data>
+  <data name="Help.Fallback" xml:space="preserve">
+    <value>Όταν εξαντληθεί η λίστα, δοκιμάστε αυτά με τη σειρά (έως {0} βήματα).</value>
+  </data>
+  <data name="Col.FallbackKind" xml:space="preserve">
+    <value>Έπειτα</value>
+  </data>
+  <data name="Col.FallbackList" xml:space="preserve">
+    <value>Λίστα</value>
+  </data>
+  <data name="NoStep" xml:space="preserve">
+    <value>(κανένα βήμα)</value>
+  </data>
+  <data name="NotApplicable" xml:space="preserve">
+    <value>δ/ε</value>
+  </data>
+  <data name="Field.MandatoryListId" xml:space="preserve">
+    <value>Υποχρεωτική λίστα για υποχρεωτική ανάθεση</value>
+  </data>
+  <data name="ThisList" xml:space="preserve">
+    <value>Αυτή η λίστα</value>
+  </data>
+  <data name="Help.MandatoryListId" xml:space="preserve">
+    <value>Χρησιμοποιείται από ένα εναλλακτικό βήμα υποχρεωτικής ανάθεσης και από την αυτόματη κλιμάκωση.</value>
+  </data>
+  <data name="Field.EscalationMode" xml:space="preserve">
+    <value>Κλιμάκωση</value>
+  </data>
+  <data name="Field.EscalationLeadHours" xml:space="preserve">
+    <value>Κλιμάκωση τόσες ώρες πριν από την έναρξη</value>
+  </data>
+  <data name="Help.EscalationLeadHours" xml:space="preserve">
+    <value>Ισχύει όταν η κενή θέση είναι ακόμη ανοιχτή τόσες ώρες πριν ξεκινήσει.</value>
+  </data>
+  <data name="CreateList" xml:space="preserve">
+    <value>Δημιουργία λίστας</value>
+  </data>
+  <data name="SaveList" xml:space="preserve">
+    <value>Αποθήκευση λίστας</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Ακύρωση</value>
+  </data>
+  <data name="EditList" xml:space="preserve">
+    <value>Επεξεργασία</value>
+  </data>
+  <data name="ConfirmReset" xml:space="preserve">
+    <value>Μηδενισμός αυτής της λίστας; Οι ώρες μηδενίζονται, όπως και οι θέσεις στη λίστα, εκτός αν η πολιτική τις διατηρεί. Κρατείται στιγμιότυπο.</value>
+  </data>
+  <data name="ResetList" xml:space="preserve">
+    <value>Μηδενισμός</value>
+  </data>
+  <data name="ArchiveList" xml:space="preserve">
+    <value>Αρχειοθέτηση</value>
+  </data>
+  <data name="RestoreList" xml:space="preserve">
+    <value>Επαναφορά</value>
+  </data>
+  <data name="AllCharges" xml:space="preserve">
+    <value>Καθολικό</value>
+  </data>
+  <data name="Col.Status" xml:space="preserve">
+    <value>Κατάσταση</value>
+  </data>
+  <data name="Active" xml:space="preserve">
+    <value>Ενεργή</value>
+  </data>
+  <data name="Archived" xml:space="preserve">
+    <value>Αρχειοθετημένη</value>
+  </data>
+  <data name="VersionValue" xml:space="preserve">
+    <value>Έκδοση {0}</value>
+  </data>
+  <data name="PeriodStarted" xml:space="preserve">
+    <value>Έναρξη περιόδου</value>
+  </data>
+  <data name="NextReset" xml:space="preserve">
+    <value>Επόμενος μηδενισμός</value>
+  </data>
+  <data name="LastResetValue" xml:space="preserve">
+    <value>Τελευταίος μηδενισμός {0}</value>
+  </data>
+  <data name="ChainNotVerified" xml:space="preserve">
+    <value>Το καθολικό δεν έχει επαληθευτεί ακόμη.</value>
+  </data>
+  <data name="ChainBrokenAt" xml:space="preserve">
+    <value>Το καθολικό απέτυχε στον έλεγχο ακεραιότητας στην εγγραφή {0}.</value>
+  </data>
+  <data name="ChainVerifiedOn" xml:space="preserve">
+    <value>Το καθολικό επαληθεύτηκε έως την εγγραφή {0} στις {1}.</value>
+  </data>
+  <data name="ChainIntact" xml:space="preserve">
+    <value>Το καθολικό επαληθεύτηκε: {0} εγγραφές ακέραιες.</value>
+  </data>
+  <data name="PolicyHeader" xml:space="preserve">
+    <value>Πολιτική</value>
+  </data>
+  <data name="RankingHeader" xml:space="preserve">
+    <value>Κατάταξη</value>
+  </data>
+  <data name="NoRanking" xml:space="preserve">
+    <value>Κανείς δεν έχει κατάταξη σε αυτή τη λίστα.</value>
+  </data>
+  <data name="Col.Position" xml:space="preserve">
+    <value>Θέση</value>
+  </data>
+  <data name="Col.Member" xml:space="preserve">
+    <value>Μέλος</value>
+  </data>
+  <data name="Col.Tier" xml:space="preserve">
+    <value>Βαθμίδα</value>
+  </data>
+  <data name="Col.Hours" xml:space="preserve">
+    <value>Ώρες</value>
+  </data>
+  <data name="Col.Charged" xml:space="preserve">
+    <value>Χρεωμένες</value>
+  </data>
+  <data name="Col.Worked" xml:space="preserve">
+    <value>Εργασίας</value>
+  </data>
+  <data name="Col.SeniorityDate" xml:space="preserve">
+    <value>Ημερομηνία αρχαιότητας</value>
+  </data>
+  <data name="Col.SeniorityPosition" xml:space="preserve">
+    <value>Αρχαιότητα</value>
+  </data>
+  <data name="Col.Rank" xml:space="preserve">
+    <value>Βαθμός</value>
+  </data>
+  <data name="ManageMember" xml:space="preserve">
+    <value>Διαχείριση</value>
+  </data>
+  <data name="ViewMember" xml:space="preserve">
+    <value>Προβολή</value>
+  </data>
+  <data name="OthersHeader" xml:space="preserve">
+    <value>Εξαιρούμενοι και μη επιλέξιμοι</value>
+  </data>
+  <data name="NoOthers" xml:space="preserve">
+    <value>Κανένα μέλος δεν εξαιρείται ούτε είναι μη επιλέξιμο.</value>
+  </data>
+  <data name="ExemptBadge" xml:space="preserve">
+    <value>Εξαιρείται</value>
+  </data>
+  <data name="IneligibleBadge" xml:space="preserve">
+    <value>Μη επιλέξιμος</value>
+  </data>
+  <data name="RecentChargesHeader" xml:space="preserve">
+    <value>Πρόσφατες εγγραφές καθολικού</value>
+  </data>
+  <data name="BackToLists" xml:space="preserve">
+    <value>Πίσω στις λίστες</value>
+  </data>
+  <data name="NoCharges" xml:space="preserve">
+    <value>Δεν υπάρχουν εγγραφές καθολικού.</value>
+  </data>
+  <data name="Col.When" xml:space="preserve">
+    <value>Πότε</value>
+  </data>
+  <data name="Col.Kind" xml:space="preserve">
+    <value>Εγγραφή</value>
+  </data>
+  <data name="Col.Reason" xml:space="preserve">
+    <value>Λόγος</value>
+  </data>
+  <data name="Col.Actor" xml:space="preserve">
+    <value>Από</value>
+  </data>
+  <data name="Col.Vacancy" xml:space="preserve">
+    <value>Κενή θέση</value>
+  </data>
+  <data name="Col.Hash" xml:space="preserve">
+    <value>Κατακερματισμός</value>
+  </data>
+  <data name="MovesBadge" xml:space="preserve">
+    <value>Μετακινεί</value>
+  </data>
+  <data name="VoidedBadge" xml:space="preserve">
+    <value>Ακυρώθηκε</value>
+  </data>
+  <data name="CorrectedBadge" xml:space="preserve">
+    <value>Διορθώθηκε</value>
+  </data>
+  <data name="CorrectsCharge" xml:space="preserve">
+    <value>Διορθώνει την εγγραφή {0}</value>
+  </data>
+  <data name="VacancyNumber" xml:space="preserve">
+    <value>Κενή θέση {0}</value>
+  </data>
+  <data name="Correct" xml:space="preserve">
+    <value>Διόρθωση</value>
+  </data>
+  <data name="AdjustHours" xml:space="preserve">
+    <value>Προσθήκη ή αφαίρεση ωρών</value>
+  </data>
+  <data name="HoursDeltaPlaceholder" xml:space="preserve">
+    <value>π.χ. -2.5</value>
+  </data>
+  <data name="VoidCharge" xml:space="preserve">
+    <value>Ακύρωση της εγγραφής</value>
+  </data>
+  <data name="ChooseReason" xml:space="preserve">
+    <value>Επιλέξτε λόγο</value>
+  </data>
+  <data name="SaveCorrection" xml:space="preserve">
+    <value>Αποθήκευση διόρθωσης</value>
+  </data>
+  <data name="PositionOf" xml:space="preserve">
+    <value>{0} από {1}</value>
+  </data>
+  <data name="ExemptNow" xml:space="preserve">
+    <value>Εξαιρείται</value>
+  </data>
+  <data name="NotRankedNow" xml:space="preserve">
+    <value>Χωρίς κατάταξη</value>
+  </data>
+  <data name="ChargedWorked" xml:space="preserve">
+    <value>(χρεωμένες {0}, εργασίας {1})</value>
+  </data>
+  <data name="SeniorityPositionValue" xml:space="preserve">
+    <value>αρχαιότητα {0}</value>
+  </data>
+  <data name="MemberCharges" xml:space="preserve">
+    <value>Καθολικό αυτού του μέλους</value>
+  </data>
+  <data name="TierExemptHeader" xml:space="preserve">
+    <value>Βαθμίδα και εξαίρεση</value>
+  </data>
+  <data name="Help.Tier" xml:space="preserve">
+    <value>Η βαθμίδα 1 λαμβάνει πρώτη προσφορά· έως {0}.</value>
+  </data>
+  <data name="TiersOff" xml:space="preserve">
+    <value>Αυτή η λίστα δεν χρησιμοποιεί βαθμίδες.</value>
+  </data>
+  <data name="Field.Exempt" xml:space="preserve">
+    <value>Εξαίρεση</value>
+  </data>
+  <data name="Field.ExemptReason" xml:space="preserve">
+    <value>Λόγος εξαίρεσης</value>
+  </data>
+  <data name="Help.Exempt" xml:space="preserve">
+    <value>Σε ένα εξαιρούμενο μέλος δεν γίνεται προσφορά ούτε χρέωση μέχρι να αρθεί η εξαίρεση.</value>
+  </data>
+  <data name="SaveMember" xml:space="preserve">
+    <value>Αποθήκευση</value>
+  </data>
+  <data name="MoveHeader" xml:space="preserve">
+    <value>Μετακίνηση στη λίστα</value>
+  </data>
+  <data name="MoveHelp" xml:space="preserve">
+    <value>Μετακινεί το μέλος σε άλλη θέση. Η μετακίνηση και ο λόγος της καταγράφονται στο καθολικό.</value>
+  </data>
+  <data name="Field.NewPosition" xml:space="preserve">
+    <value>Νέα θέση</value>
+  </data>
+  <data name="Field.OverrideReason" xml:space="preserve">
+    <value>Λόγος παράκαμψης</value>
+  </data>
+  <data name="MoveMember" xml:space="preserve">
+    <value>Μετακίνηση</value>
+  </data>
+  <data name="BackToList" xml:space="preserve">
+    <value>Πίσω στη λίστα</value>
+  </data>
+  <data name="ChargesTitle" xml:space="preserve">
+    <value>Καθολικό</value>
+  </data>
+  <data name="AllMembers" xml:space="preserve">
+    <value>Όλα τα μέλη</value>
+  </data>
+  <data name="FilterApply" xml:space="preserve">
+    <value>Εφαρμογή</value>
+  </data>
+  <data name="Newer" xml:space="preserve">
+    <value>Νεότερες</value>
+  </data>
+  <data name="Older" xml:space="preserve">
+    <value>Παλαιότερες</value>
+  </data>
+  <data name="ReplayTitle" xml:space="preserve">
+    <value>Επανέλεγχος προσφοράς</value>
+  </data>
+  <data name="SnapshotsHeader" xml:space="preserve">
+    <value>Στιγμιότυπα λίστας</value>
+  </data>
+  <data name="BackToVacancy" xml:space="preserve">
+    <value>Πίσω στην κενή θέση</value>
+  </data>
+  <data name="NoSnapshots" xml:space="preserve">
+    <value>Δεν δημιουργήθηκαν στιγμιότυπα λίστας για αυτή την κενή θέση.</value>
+  </data>
+  <data name="Col.Taken" xml:space="preserve">
+    <value>Λήψη</value>
+  </data>
+  <data name="Col.Purpose" xml:space="preserve">
+    <value>Σκοπός</value>
+  </data>
+  <data name="Col.List" xml:space="preserve">
+    <value>Λίστα</value>
+  </data>
+  <data name="Col.Version" xml:space="preserve">
+    <value>Έκδοση</value>
+  </data>
+  <data name="ReplayThis" xml:space="preserve">
+    <value>Επανέλεγχος</value>
+  </data>
+  <data name="ReplayChecksHeader" xml:space="preserve">
+    <value>Έλεγχοι</value>
+  </data>
+  <data name="ReplayIntact" xml:space="preserve">
+    <value>Το στιγμιότυπο ταιριάζει με τον κατακερματισμό του και το καθολικό αναπαράγει την ίδια σειρά κατάταξης.</value>
+  </data>
+  <data name="ReplayNotIntact" xml:space="preserve">
+    <value>Ο επανέλεγχος δεν ταιριάζει. Δείτε τους ελέγχους παρακάτω.</value>
+  </data>
+  <data name="Check.Hash" xml:space="preserve">
+    <value>Κατακερματισμός στιγμιότυπου</value>
+  </data>
+  <data name="Check.Order" xml:space="preserve">
+    <value>Σειρά</value>
+  </data>
+  <data name="Check.Ledger" xml:space="preserve">
+    <value>Καθολικό</value>
+  </data>
+  <data name="CheckPassed" xml:space="preserve">
+    <value>Ταιριάζει</value>
+  </data>
+  <data name="CheckFailed" xml:space="preserve">
+    <value>Διαφέρει</value>
+  </data>
+  <data name="CheckNotRun" xml:space="preserve">
+    <value>Δεν ελέγχθηκε</value>
+  </data>
+  <data name="OrderDiffersFor" xml:space="preserve">
+    <value>Διαφέρει για: {0}</value>
+  </data>
+  <data name="LedgerThrough" xml:space="preserve">
+    <value>έως την εγγραφή {0}</value>
+  </data>
+  <data name="PolicyUsed" xml:space="preserve">
+    <value>Πολιτική που χρησιμοποιήθηκε</value>
+  </data>
+  <data name="FilledBy" xml:space="preserve">
+    <value>Καλύφθηκε από</value>
+  </data>
+  <data name="GapsHeader" xml:space="preserve">
+    <value>Κενά δικαιοσύνης</value>
+  </data>
+  <data name="NoGaps" xml:space="preserve">
+    <value>Κάθε μέλος πάνω από αυτό που πήρε τη θέση έχει καταγεγραμμένη έκβαση.</value>
+  </data>
+  <data name="GapsHelp" xml:space="preserve">
+    <value>Αυτά τα μέλη ήταν πάνω από αυτό που πήρε τη θέση και δεν έχουν καταγεγραμμένη έκβαση:</value>
+  </data>
+  <data name="GapLine" xml:space="preserve">
+    <value>Θέση {0}: {1}</value>
+  </data>
+  <data name="ReplayLinesHeader" xml:space="preserve">
+    <value>Η λίστα όπως ήταν</value>
+  </data>
+  <data name="Col.Notes" xml:space="preserve">
+    <value>Σημειώσεις</value>
+  </data>
+  <data name="FilledSeatBadge" xml:space="preserve">
+    <value>Πήρε τη θέση</value>
+  </data>
+  <data name="GapBadge" xml:space="preserve">
+    <value>Χωρίς έκβαση</value>
+  </data>
+  <data name="OrderDiffersBadge" xml:space="preserve">
+    <value>Διαφορετική σειρά</value>
+  </data>
+  <data name="RelatedChargesHeader" xml:space="preserve">
+    <value>Σχετικές εγγραφές καθολικού</value>
+  </data>
+  <data name="MetricsTitle" xml:space="preserve">
+    <value>Μετρήσεις βοηθού ανάθεσης βαρδιών</value>
+  </data>
+  <data name="MetricsSubtitle" xml:space="preserve">
+    <value>Τελευταίες {0} ημέρες</value>
+  </data>
+  <data name="Field.Window" xml:space="preserve">
+    <value>Περίοδος</value>
+  </data>
+  <data name="DaysValue" xml:space="preserve">
+    <value>{0} ημέρες</value>
+  </data>
+  <data name="AllLists" xml:space="preserve">
+    <value>Όλες οι λίστες</value>
+  </data>
+  <data name="Tile.Vacancies" xml:space="preserve">
+    <value>Κενές θέσεις</value>
+  </data>
+  <data name="Tile.Filled" xml:space="preserve">
+    <value>Καλύφθηκαν</value>
+  </data>
+  <data name="FilledBreakdown" xml:space="preserve">
+    <value>{0} εθελοντικά · {1} με ανάρτηση · {2} υποχρεωτικά</value>
+  </data>
+  <data name="Tile.Unfilled" xml:space="preserve">
+    <value>Ακάλυπτες</value>
+  </data>
+  <data name="Tile.FillRate" xml:space="preserve">
+    <value>Ποσοστό κάλυψης</value>
+  </data>
+  <data name="Tile.MedianToFill" xml:space="preserve">
+    <value>Διάμεσος χρόνος κάλυψης</value>
+  </data>
+  <data name="Tile.OffersPerFill" xml:space="preserve">
+    <value>Προσφορές ανά κάλυψη</value>
+  </data>
+  <data name="Tile.MedianResponse" xml:space="preserve">
+    <value>Διάμεσος χρόνος απάντησης</value>
+  </data>
+  <data name="OutcomesHeader" xml:space="preserve">
+    <value>Εκβάσεις προσφορών</value>
+  </data>
+  <data name="Outcome.Offers" xml:space="preserve">
+    <value>Προσφορές</value>
+  </data>
+  <data name="Outcome.Accepted" xml:space="preserve">
+    <value>Αποδεκτές</value>
+  </data>
+  <data name="Outcome.Declined" xml:space="preserve">
+    <value>Απορρίφθηκαν</value>
+  </data>
+  <data name="Outcome.NoAnswer" xml:space="preserve">
+    <value>Χωρίς απάντηση</value>
+  </data>
+  <data name="Outcome.ContactErrors" xml:space="preserve">
+    <value>Μη προσβάσιμοι</value>
+  </data>
+  <data name="Outcome.Skipped" xml:space="preserve">
+    <value>Παραλείφθηκαν</value>
+  </data>
+  <data name="Outcome.Bypassed" xml:space="preserve">
+    <value>Παρακάμφθηκαν</value>
+  </data>
+  <data name="ByRankHeader" xml:space="preserve">
+    <value>Ώρες ανά βαθμό</value>
+  </data>
+  <data name="NoData" xml:space="preserve">
+    <value>Δεν υπάρχουν δεδομένα για αυτή την περίοδο.</value>
+  </data>
+  <data name="Col.HoursOffered" xml:space="preserve">
+    <value>Ώρες που προσφέρθηκαν</value>
+  </data>
+  <data name="EqualizationHeader" xml:space="preserve">
+    <value>Εξισορρόπηση</value>
+  </data>
+  <data name="EqualizationHelp" xml:space="preserve">
+    <value>Πόσο ομοιόμορφα κατανέμονται οι ώρες στα μέλη κάθε λίστας αυτή την περίοδο. Μικρότερη διασπορά σημαίνει πιο ομοιόμορφη κατανομή.</value>
+  </data>
+  <data name="Col.Average" xml:space="preserve">
+    <value>Μέσος όρος</value>
+  </data>
+  <data name="Col.Spread" xml:space="preserve">
+    <value>Διασπορά</value>
+  </data>
+  <data name="Col.StandardDeviation" xml:space="preserve">
+    <value>Τυπ. απόκλιση</value>
+  </data>
+  <data name="ShowMembers" xml:space="preserve">
+    <value>Μέλη</value>
+  </data>
+  <data name="HoursValue" xml:space="preserve">
+    <value>{0} ώ.</value>
+  </data>
+  <data name="MinutesValue" xml:space="preserve">
+    <value>{0} λεπ.</value>
+  </data>
+  <data name="NoRank" xml:space="preserve">
+    <value>Χωρίς βαθμό</value>
+  </data>
+  <data name="MyListsTitle" xml:space="preserve">
+    <value>Οι λίστες μου</value>
+  </data>
+  <data name="MyListsSubtitle" xml:space="preserve">
+    <value>Η θέση σας σε κάθε λίστα κατάταξης</value>
+  </data>
+  <data name="MyListsHelp" xml:space="preserve">
+    <value>Η θέση, οι ώρες και η κατάστασή σας σε κάθε λίστα όπου είστε, καθώς και το δικό σας ιστορικό προσφορών. Εμφανίζονται μόνο οι δικές σας εγγραφές.</value>
+  </data>
+  <data name="NoMyLists" xml:space="preserve">
+    <value>Δεν είστε σε καμία λίστα κατάταξης.</value>
+  </data>
+  <data name="SincePeriod" xml:space="preserve">
+    <value>από {0}</value>
+  </data>
+  <data name="MyChargesHeader" xml:space="preserve">
+    <value>Οι εγγραφές μου στο καθολικό ({0})</value>
+  </data>
+  <data name="MyHistoryHeader" xml:space="preserve">
+    <value>Το ιστορικό προσφορών μου</value>
+  </data>
+  <data name="NoHistory" xml:space="preserve">
+    <value>Δεν υπάρχουν ακόμη προσφορές.</value>
+  </data>
+  <data name="Col.ListRank" xml:space="preserve">
+    <value>Θέση στη λίστα</value>
+  </data>
+  <data name="Col.OfferStatus" xml:space="preserve">
+    <value>Προσφορά</value>
+  </data>
+  <data name="Col.Recorded" xml:space="preserve">
+    <value>Καταγράφηκε</value>
+  </data>
+  <data name="MyListsLink" xml:space="preserve">
+    <value>Οι λίστες μου</value>
+  </data>
+  <data name="UnknownMember" xml:space="preserve">
+    <value>Άγνωστο μέλος</value>
+  </data>
+  <data name="SystemActor" xml:space="preserve">
+    <value>Σύστημα</value>
+  </data>
+  <data name="MovedTo" xml:space="preserve">
+    <value>Μετακινήθηκε στη θέση {0}</value>
+  </data>
+  <data name="ListSaved" xml:space="preserve">
+    <value>Η λίστα αποθηκεύτηκε.</value>
+  </data>
+  <data name="ListCreated" xml:space="preserve">
+    <value>Η λίστα δημιουργήθηκε.</value>
+  </data>
+  <data name="MemberSaved" xml:space="preserve">
+    <value>Το μέλος {0} αποθηκεύτηκε.</value>
+  </data>
+  <data name="MemberMoved" xml:space="preserve">
+    <value>Το μέλος {0} μετακινήθηκε στη θέση {1}.</value>
+  </data>
+  <data name="ListReset" xml:space="preserve">
+    <value>Η λίστα μηδενίστηκε.</value>
+  </data>
+  <data name="ListRestored" xml:space="preserve">
+    <value>Η λίστα επαναφέρθηκε.</value>
+  </data>
+  <data name="ListArchived" xml:space="preserve">
+    <value>Η λίστα αρχειοθετήθηκε.</value>
+  </data>
+  <data name="HoursDeltaInvalid" xml:space="preserve">
+    <value>Εισαγάγετε τις ώρες προς προσθήκη ή αφαίρεση, για παράδειγμα 2 ή -1.5.</value>
+  </data>
+  <data name="ChargeVoided" xml:space="preserve">
+    <value>Η εγγραφή ακυρώθηκε.</value>
+  </data>
+  <data name="ChargeAdjusted" xml:space="preserve">
+    <value>Οι ώρες διορθώθηκαν.</value>
+  </data>
+  <data name="ListNumber" xml:space="preserve">
+    <value>Λίστα {0}</value>
+  </data>
+  <data name="Any" xml:space="preserve">
+    <value>Οποιοδήποτε</value>
+  </data>
+  <data name="None" xml:space="preserve">
+    <value>Κανένα</value>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>Ναι</value>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>Όχι</value>
+  </data>
+  <data name="LeadHoursValue" xml:space="preserve">
+    <value>{0} ώρες πριν από την έναρξη</value>
+  </data>
+  <data name="FallbackTo" xml:space="preserve">
+    <value>Λίστα: {0}</value>
+  </data>
+  <data name="BatchTitle" xml:space="preserve">
+    <value>Ανάκληση κατά κατάταξη για πολλές κενές θέσεις</value>
+  </data>
+  <data name="BatchHelp" xml:space="preserve">
+    <value>Κάθε μέλος ενημερώνεται μία φορά για όλες αυτές τις θέσεις και επιλέγει μία· η αποδοχή μίας αποσύρει τις υπόλοιπες.</value>
+  </data>
+  <data name="BatchSeats" xml:space="preserve">
+    <value>{0} κενές θέσεις</value>
+  </data>
+  <data name="BatchNoneSelected" xml:space="preserve">
+    <value>Επιλέξτε τις ανοιχτές κενές θέσεις που θα προσφερθούν μαζί.</value>
+  </data>
+  <data name="BatchTooMany" xml:space="preserve">
+    <value>Επιλέξτε έως {0} κενές θέσεις.</value>
+  </data>
+  <data name="BatchStarted" xml:space="preserve">
+    <value>Ξεκίνησαν {0} συνδεδεμένες ανακλήσεις.</value>
+  </data>
+  <data name="BatchPickHelp" xml:space="preserve">
+    <value>Επιλέξτε έως {0} ανοιχτές, επερχόμενες κενές θέσεις για να προσφερθούν μαζί με τη σειρά της λίστας.</value>
+  </data>
+  <data name="BatchStart" xml:space="preserve">
+    <value>Ανάκληση κατά κατάταξη για τις επιλεγμένες</value>
+  </data>
+  <data name="BatchSelect" xml:space="preserve">
+    <value>Επιλογή για ομαδική ανάκληση κατά κατάταξη</value>
+  </data>
+  <data name="BatchBadge" xml:space="preserve">
+    <value>Ομαδική</value>
+  </data>
+  <data name="Field.List" xml:space="preserve">
+    <value>Λίστα κατάταξης</value>
+  </data>
+  <data name="FirstMatchingList" xml:space="preserve">
+    <value>Πρώτη λίστα που ταιριάζει</value>
+  </data>
+  <data name="Field.FillKind" xml:space="preserve">
+    <value>Είδος κάλυψης</value>
+  </data>
+  <data name="CampaignModeHelp" xml:space="preserve">
+    <value>Το «Όποιος προλάβει» προσφέρει σε όλους σε κύματα· η κατάταξη προσφέρει με τη σειρά της λίστας· η ανάρτηση επιτρέπει στα μέλη να υποβάλουν αίτηση και η θέση κατακυρώνεται με τη σειρά της λίστας.</value>
+  </data>
+  <data name="PostingMinutesHelp" xml:space="preserve">
+    <value>Μόνο για ανάρτηση: πόσο χρόνο μπορούν τα μέλη να υποβάλλουν αίτηση (κενό: η ρύθμιση της λίστας).</value>
+  </data>
+  <data name="TilePostingCloses" xml:space="preserve">
+    <value>Λήξη αιτήσεων</value>
+  </data>
+  <data name="ChainLabel" xml:space="preserve">
+    <value>Λίστες με τη σειρά: {0}</value>
+  </data>
+  <data name="PostingHelp" xml:space="preserve">
+    <value>Η προσφορά πηγαίνει σε όλους τους επιλέξιμους ταυτόχρονα· η αποδοχή υποβάλλει αίτηση και η θέση κατακυρώνεται με τη σειρά της λίστας όταν λήξουν οι αιτήσεις.</value>
+  </data>
+  <data name="StartRankedButton" xml:space="preserve">
+    <value>Έναρξη ανάκλησης κατά κατάταξη</value>
+  </data>
+  <data name="StartPostingButton" xml:space="preserve">
+    <value>Ανάρτηση υπερωρίας</value>
+  </data>
+  <data name="StartBatchButton" xml:space="preserve">
+    <value>Έναρξη ομαδικής ανάκλησης</value>
+  </data>
+  <data name="RankedStarted" xml:space="preserve">
+    <value>Η ανάκληση κατά κατάταξη ξεκίνησε.</value>
+  </data>
+  <data name="PostingStarted" xml:space="preserve">
+    <value>Η ανάρτηση υπερωρίας ξεκίνησε.</value>
+  </data>
+  <data name="StartRankedCampaign" xml:space="preserve">
+    <value>Ανάκληση κατά κατάταξη</value>
+  </data>
+  <data name="ForceHire" xml:space="preserve">
+    <value>Υποχρεωτική ανάθεση</value>
+  </data>
+  <data name="ReplayLink" xml:space="preserve">
+    <value>Επανέλεγχος</value>
+  </data>
+  <data name="PostingClosesAt" xml:space="preserve">
+    <value>Οι αιτήσεις λήγουν {0}</value>
+  </data>
+  <data name="ListRankOn" xml:space="preserve">
+    <value>Θέση {0} στη λίστα {1}</value>
+  </data>
+  <data name="BypassedLabel" xml:space="preserve">
+    <value>Παρακάμφθηκε κατ' εξαίρεση</value>
+  </data>
+  <data name="Mode.FirstValidAccept" xml:space="preserve">
+    <value>Όποιος προλάβει</value>
+  </data>
+  <data name="Mode.Ranked" xml:space="preserve">
+    <value>Κατά κατάταξη (σειρά λίστας)</value>
+  </data>
+  <data name="Mode.Posting" xml:space="preserve">
+    <value>Ανάρτηση υπερωρίας</value>
+  </data>
+  <data name="BatchOfferHeader" xml:space="preserve">
+    <value>Επιλέξτε μία από {0} θέσεις</value>
+  </data>
+  <data name="DeclineAll" xml:space="preserve">
+    <value>Απόρριψη όλων</value>
+  </data>
+  <data name="DeclineUnbid" xml:space="preserve">
+    <value>Απόρριψη θέσεων χωρίς αίτηση</value>
+  </data>
+  <data name="ForceHireNextChanged" xml:space="preserve">
+    <value>Το επόμενο μέλος της λίστας άλλαξε από τότε που εμφανίστηκε η επιβεβαίωση, οπότε δεν ανατέθηκε κανείς. Ελέγξτε ποιος εμφανίζεται τώρα και επιβεβαιώστε ξανά.</value>
+  </data>
+  <data name="BatchOfferHelp" xml:space="preserve">
+    <value>Η αποδοχή μίας θέσης αποσύρει τις υπόλοιπες. Η απόρριψη τις απορρίπτει όλες.</value>
+  </data>
+  <data name="BatchPostingHelp" xml:space="preserve">
+    <value>Υποβάλετε αίτηση για τη θέση που θέλετε· οι θέσεις κατακυρώνονται με τη σειρά της λίστας όταν λήξουν οι αιτήσεις. Η απόρριψη απορρίπτει κάθε θέση για την οποία δεν έχετε κάνει αίτηση· οι αιτήσεις σας ισχύουν μέχρι να λήξουν οι αιτήσεις.</value>
+  </data>
+  <data name="BidPlaced" xml:space="preserve">
+    <value>Η αίτηση υποβλήθηκε</value>
+  </data>
+  <data name="Bid" xml:space="preserve">
+    <value>Αίτηση</value>
+  </data>
+  <data name="NoOtherOffers" xml:space="preserve">
+    <value>Δεν υπάρχουν άλλες ανοιχτές προσφορές.</value>
+  </data>
+  <data name="PostingMemberHelp" xml:space="preserve">
+    <value>Σε ανάρτηση υπερωρίας, η αποδοχή υποβάλλει αίτηση· η θέση κατακυρώνεται με τη σειρά της λίστας όταν λήξουν οι αιτήσεις.</value>
+  </data>
+  <data name="ForceHireTitle" xml:space="preserve">
+    <value>Υποχρεωτική ανάθεση</value>
+  </data>
+  <data name="ForceHireWarning" xml:space="preserve">
+    <value>Η υποχρεωτική ανάθεση τοποθετεί αμέσως το μέλος στη θέση και το ειδοποιεί. Χρησιμοποιήστε την μόνο όταν η θέση πρέπει οπωσδήποτε να καλυφθεί.</value>
+  </data>
+  <data name="NextOnList" xml:space="preserve">
+    <value>Επόμενος στην υποχρεωτική λίστα</value>
+  </data>
+  <data name="PositionValue" xml:space="preserve">
+    <value>θέση {0}</value>
+  </data>
+  <data name="PassedOverHeader" xml:space="preserve">
+    <value>Παρακάμφθηκαν</value>
+  </data>
+  <data name="ForceHireOptions" xml:space="preserve">
+    <value>Επιλογές</value>
+  </data>
+  <data name="Field.MandatoryList" xml:space="preserve">
+    <value>Υποχρεωτική λίστα</value>
+  </data>
+  <data name="FirstMandatoryList" xml:space="preserve">
+    <value>Πρώτη υποχρεωτική λίστα που ταιριάζει</value>
+  </data>
+  <data name="Field.ChosenMember" xml:space="preserve">
+    <value>Άλλο μέλος</value>
+  </data>
+  <data name="NextOnListOption" xml:space="preserve">
+    <value>Ο επόμενος στη λίστα</value>
+  </data>
+  <data name="ChosenMemberHelp" xml:space="preserve">
+    <value>Η επιλογή άλλου μέλους αντί του επόμενου απαιτεί λόγο παράκαμψης· τα μέλη πάνω από αυτό καταγράφονται ως παρακαμφθέντα.</value>
+  </data>
+  <data name="Field.Holdover" xml:space="preserve">
+    <value>Παράταση βάρδιας</value>
+  </data>
+  <data name="HoldoverHelp" xml:space="preserve">
+    <value>Το μέλος παραμένει μετά τη βάρδια που τελειώνει τώρα.</value>
+  </data>
+  <data name="ChosenHeader" xml:space="preserve">
+    <value>Επιλέχθηκε: {0}</value>
+  </data>
+  <data name="BypassWarning" xml:space="preserve">
+    <value>Αυτά τα μέλη θα καταγραφούν ως παρακαμφθέντα:</value>
+  </data>
+  <data name="ConfirmForceHire" xml:space="preserve">
+    <value>Υποχρεωτική ανάθεση σε {0}</value>
+  </data>
+  <data name="ForceHired" xml:space="preserve">
+    <value>Το μέλος {0} τοποθετήθηκε με υποχρεωτική ανάθεση.</value>
+  </data>
+  <data name="Error.Unavailable" xml:space="preserve">
+    <value>Ο βοηθός ανάθεσης βαρδιών δεν είναι διαθέσιμος για αυτό το τμήμα.</value>
+  </data>
+  <data name="Error.WorkforceProRequired" xml:space="preserve">
+    <value>Οι ανακλήσεις κατά κατάταξη, η υποχρεωτική ανάθεση και οι αλλαγές λιστών απαιτούν ενεργό το πρόσθετο Workforce Pro.</value>
+  </data>
+  <data name="Error.SeatRequired" xml:space="preserve">
+    <value>Χρειάζεστε θέση Workforce Pro για αυτό.</value>
+  </data>
+  <data name="Error.NotAllowed" xml:space="preserve">
+    <value>Δεν επιτρέπεται να το κάνετε αυτό.</value>
+  </data>
+  <data name="Error.NotFound" xml:space="preserve">
+    <value>Δεν βρέθηκε.</value>
+  </data>
+  <data name="Error.InvalidPolicy" xml:space="preserve">
+    <value>Οι ρυθμίσεις της λίστας δεν είναι έγκυρες.</value>
+  </data>
+  <data name="Error.InvalidName" xml:space="preserve">
+    <value>Εισαγάγετε όνομα για τη λίστα.</value>
+  </data>
+  <data name="Error.Conflict" xml:space="preserve">
+    <value>Κάποιος άλλος άλλαξε αυτή τη λίστα. Φορτώστε τη ξανά και δοκιμάστε πάλι.</value>
+  </data>
+  <data name="Error.InvalidMember" xml:space="preserve">
+    <value>Αυτό το μέλος δεν μπορεί να επιλεγεί εδώ.</value>
+  </data>
+  <data name="Error.InvalidReason" xml:space="preserve">
+    <value>Επιλέξτε λόγο.</value>
+  </data>
+  <data name="Error.OwnCharge" xml:space="preserve">
+    <value>Δεν μπορείτε να διορθώσετε τη δική σας εγγραφή στο καθολικό.</value>
+  </data>
+  <data name="Error.InvalidPosition" xml:space="preserve">
+    <value>Αυτή η θέση δεν υπάρχει στη λίστα.</value>
+  </data>
+  <data name="Error.Vacancy" xml:space="preserve">
+    <value>Η κενή θέση δεν μπορεί να χρησιμοποιηθεί για αυτό.</value>
+  </data>
+  <data name="Error.NoCandidates" xml:space="preserve">
+    <value>Κανείς στη λίστα δεν μπορεί να πάρει αυτή τη θέση.</value>
+  </data>
+  <data name="Error.ListMismatch" xml:space="preserve">
+    <value>Αυτή η λίστα δεν καλύπτει αυτή την κενή θέση.</value>
+  </data>
+  <data name="Error.Inactive" xml:space="preserve">
+    <value>Η λίστα είναι αρχειοθετημένη.</value>
+  </data>
+  <data name="Error.InvalidValue" xml:space="preserve">
+    <value>{0}: Η τιμή που εισαγάγατε δεν είναι έγκυρη.</value>
+  </data>
+  <data name="ArchivedListName" xml:space="preserve">
+    <value>{0} (αρχειοθετημένη)</value>
+  </data>
+  <data name="PolicyError.UnknownStyle" xml:space="preserve">
+    <value>Επιλέξτε τύπο λίστας.</value>
+  </data>
+  <data name="PolicyError.UnknownSeed" xml:space="preserve">
+    <value>Επιλέξτε αρχική σειρά.</value>
+  </data>
+  <data name="PolicyError.NoFillKind" xml:space="preserve">
+    <value>Επιλέξτε τουλάχιστον ένα είδος κάλυψης.</value>
+  </data>
+  <data name="PolicyError.UnknownHoursCharge" xml:space="preserve">
+    <value>Επιλέξτε πώς χρεώνονται οι ώρες για κάθε απάντηση.</value>
+  </data>
+  <data name="PolicyError.UnknownReset" xml:space="preserve">
+    <value>Επιλέξτε πρόγραμμα μηδενισμού.</value>
+  </data>
+  <data name="PolicyError.ResetMonthOutOfRange" xml:space="preserve">
+    <value>Επιλέξτε μήνα για τον ετήσιο μηδενισμό.</value>
+  </data>
+  <data name="PolicyError.UnknownPlacement" xml:space="preserve">
+    <value>Επιλέξτε πού μπαίνουν τα νέα μέλη.</value>
+  </data>
+  <data name="PolicyError.AverageHoursNeedsHoursList" xml:space="preserve">
+    <value>Η τοποθέτηση νέων μελών στις μέσες ώρες απαιτεί λίστα βάσει ωρών.</value>
+  </data>
+  <data name="PolicyError.UnknownFallback" xml:space="preserve">
+    <value>Ένα εναλλακτικό βήμα δεν είναι έγκυρο.</value>
+  </data>
+  <data name="PolicyError.FallbackListMissing" xml:space="preserve">
+    <value>Ένα εναλλακτικό βήμα προς άλλη λίστα χρειάζεται αυτή τη λίστα.</value>
+  </data>
+  <data name="PolicyError.FallbackLoopsToItself" xml:space="preserve">
+    <value>Ένα εναλλακτικό βήμα δεν μπορεί να οδηγεί πίσω σε αυτή τη λίστα.</value>
+  </data>
+  <data name="PolicyError.ForcedHireNotLast" xml:space="preserve">
+    <value>Η υποχρεωτική ανάθεση πρέπει να είναι το τελευταίο εναλλακτικό βήμα.</value>
+  </data>
+  <data name="PolicyError.UnknownEscalation" xml:space="preserve">
+    <value>Επιλέξτε κλιμάκωση.</value>
+  </data>
+  <data name="PolicyError.EscalationNeedsMandatoryList" xml:space="preserve">
+    <value>Η κλιμάκωση απαιτεί υποχρεωτική λίστα: κάντε αυτή τη λίστα υποχρεωτική ή επιλέξτε μία.</value>
+  </data>
+  <data name="PolicyError.EscalationLeadOutOfRange" xml:space="preserve">
+    <value>Οι ώρες κλιμάκωσης είναι εκτός ορίων.</value>
+  </data>
+  <data name="PolicyError.UnknownCampaignMode" xml:space="preserve">
+    <value>Επιλέξτε τύπο ανάκλησης.</value>
+  </data>
+  <data name="PolicyError.PostingMinutesOutOfRange" xml:space="preserve">
+    <value>Τα λεπτά ανάρτησης είναι εκτός ορίων.</value>
+  </data>
+  <data name="PolicyError.ProbationOutOfRange" xml:space="preserve">
+    <value>Οι ημέρες δοκιμαστικής περιόδου είναι εκτός ορίων.</value>
+  </data>
+  <data name="PolicyError.UnknownHoursBasis" xml:space="preserve">
+    <value>Επιλέξτε ποιες ώρες μετρούν.</value>
+  </data>
+  <data name="PolicyError.TooManyFallbackSteps" xml:space="preserve">
+    <value>Υπάρχουν πάρα πολλά εναλλακτικά βήματα.</value>
+  </data>
+  <data name="PolicyError.UnknownList" xml:space="preserve">
+    <value>Μια επιλεγμένη λίστα δεν υπάρχει.</value>
+  </data>
+  <data name="PolicyError.UnknownShift" xml:space="preserve">
+    <value>Η επιλεγμένη βάρδια δεν υπάρχει.</value>
+  </data>
+  <data name="Style.Rotating" xml:space="preserve">
+    <value>Εναλλασσόμενη</value>
+  </data>
+  <data name="Style.HoursBased" xml:space="preserve">
+    <value>Βάσει ωρών</value>
+  </data>
+  <data name="Style.Seniority" xml:space="preserve">
+    <value>Αρχαιότητα</value>
+  </data>
+  <data name="Style.Static" xml:space="preserve">
+    <value>Σταθερή σειρά</value>
+  </data>
+  <data name="StyleHelp.Rotating" xml:space="preserve">
+    <value>Προσφέρεται με τη σειρά· μετά τις εκβάσεις που επιλέγονται παρακάτω, το μέλος μετακινείται στο τέλος.</value>
+  </data>
+  <data name="StyleHelp.HoursBased" xml:space="preserve">
+    <value>Πρώτα όσοι έχουν τις λιγότερες ώρες· κάθε απάντηση χρεώνει ώρες όπως ορίζεται παρακάτω.</value>
+  </data>
+  <data name="StyleHelp.Seniority" xml:space="preserve">
+    <value>Πάντα με σειρά αρχαιότητας· κανείς δεν μετακινείται.</value>
+  </data>
+  <data name="StyleHelp.Static" xml:space="preserve">
+    <value>Σταθερή σειρά που αλλάζει μόνο ένας υπεύθυνος.</value>
+  </data>
+  <data name="Seed.MostSeniorFirst" xml:space="preserve">
+    <value>Πρώτα ο αρχαιότερος</value>
+  </data>
+  <data name="Seed.LeastSeniorFirst" xml:space="preserve">
+    <value>Πρώτα ο νεότερος σε αρχαιότητα</value>
+  </data>
+  <data name="FillKind.Voluntary" xml:space="preserve">
+    <value>Εθελοντική</value>
+  </data>
+  <data name="FillKind.Mandatory" xml:space="preserve">
+    <value>Υποχρεωτική</value>
+  </data>
+  <data name="HoursBasis.Charged" xml:space="preserve">
+    <value>Χρεωμένες ώρες</value>
+  </data>
+  <data name="HoursBasis.ChargedPlusWorked" xml:space="preserve">
+    <value>Χρεωμένες συν ώρες εργασίας</value>
+  </data>
+  <data name="MoveIf.Offered" xml:space="preserve">
+    <value>Προσφορά</value>
+  </data>
+  <data name="MoveIf.Accepted" xml:space="preserve">
+    <value>Αποδοχή</value>
+  </data>
+  <data name="MoveIf.Declined" xml:space="preserve">
+    <value>Απόρριψη</value>
+  </data>
+  <data name="MoveIf.NoAnswer" xml:space="preserve">
+    <value>Μη απάντηση</value>
+  </data>
+  <data name="MoveIf.ContactError" xml:space="preserve">
+    <value>Αδυναμία επικοινωνίας</value>
+  </data>
+  <data name="MoveIf.ForcedHire" xml:space="preserve">
+    <value>Υποχρεωτική ανάθεση</value>
+  </data>
+  <data name="HoursCharge.None" xml:space="preserve">
+    <value>Καμία ώρα</value>
+  </data>
+  <data name="HoursCharge.Actual" xml:space="preserve">
+    <value>Ώρες της βάρδιας</value>
+  </data>
+  <data name="HoursCharge.HighestOffered" xml:space="preserve">
+    <value>Οι περισσότερες ώρες που προσφέρθηκαν</value>
+  </data>
+  <data name="Reset.Never" xml:space="preserve">
+    <value>Ποτέ</value>
+  </data>
+  <data name="Reset.Monthly" xml:space="preserve">
+    <value>Μηνιαία</value>
+  </data>
+  <data name="Reset.Yearly" xml:space="preserve">
+    <value>Ετήσια</value>
+  </data>
+  <data name="Placement.Bottom" xml:space="preserve">
+    <value>Στο τέλος</value>
+  </data>
+  <data name="Placement.Top" xml:space="preserve">
+    <value>Στην αρχή</value>
+  </data>
+  <data name="Placement.BySeniority" xml:space="preserve">
+    <value>Κατά αρχαιότητα</value>
+  </data>
+  <data name="Placement.AverageHours" xml:space="preserve">
+    <value>Στις μέσες ώρες</value>
+  </data>
+  <data name="Fallback.NextList" xml:space="preserve">
+    <value>Άλλη λίστα</value>
+  </data>
+  <data name="Fallback.OncomingShiftList" xml:space="preserve">
+    <value>Η λίστα της επόμενης βάρδιας</value>
+  </data>
+  <data name="Fallback.ForcedHire" xml:space="preserve">
+    <value>Υποχρεωτική ανάθεση</value>
+  </data>
+  <data name="Escalation.None" xml:space="preserve">
+    <value>Καμία</value>
+  </data>
+  <data name="Escalation.Notify" xml:space="preserve">
+    <value>Ειδοποίηση υπευθύνων</value>
+  </data>
+  <data name="Escalation.Automatic" xml:space="preserve">
+    <value>Αυτόματη υποχρεωτική ανάθεση</value>
+  </data>
+  <data name="AutoStart.Analyzer" xml:space="preserve">
+    <value>Κενά στελέχωσης που εντοπίζει ο αναλυτής</value>
+  </data>
+  <data name="AutoStart.TimeOff" xml:space="preserve">
+    <value>Εγκεκριμένες άδειες</value>
+  </data>
+  <data name="CampaignMode.FirstValidAccept" xml:space="preserve">
+    <value>Όποιος προλάβει</value>
+  </data>
+  <data name="CampaignMode.Ranked" xml:space="preserve">
+    <value>Κατά κατάταξη (σειρά λίστας)</value>
+  </data>
+  <data name="CampaignMode.Posting" xml:space="preserve">
+    <value>Ανάρτηση υπερωρίας</value>
+  </data>
+  <data name="LaborClass.Career" xml:space="preserve">
+    <value>Μόνιμος</value>
+  </data>
+  <data name="LaborClass.PartTime" xml:space="preserve">
+    <value>Μερική απασχόληση</value>
+  </data>
+  <data name="LaborClass.PerDiem" xml:space="preserve">
+    <value>Ημερομίσθιος</value>
+  </data>
+  <data name="LaborClass.Volunteer" xml:space="preserve">
+    <value>Εθελοντής</value>
+  </data>
+  <data name="LaborClass.PaidOnCall" xml:space="preserve">
+    <value>Αμειβόμενος ανά κλήση</value>
+  </data>
+  <data name="LaborClass.Dispatcher" xml:space="preserve">
+    <value>Συντονιστής</value>
+  </data>
+  <data name="LaborClass.Contractor" xml:space="preserve">
+    <value>Εργολάβος</value>
+  </data>
+  <data name="LaborClass.Custom" xml:space="preserve">
+    <value>Προσαρμοσμένη</value>
+  </data>
+  <data name="ChargeKind.Placed" xml:space="preserve">
+    <value>Τοποθέτηση</value>
+  </data>
+  <data name="ChargeKind.Offered" xml:space="preserve">
+    <value>Προσφορά</value>
+  </data>
+  <data name="ChargeKind.Accepted" xml:space="preserve">
+    <value>Αποδοχή</value>
+  </data>
+  <data name="ChargeKind.Declined" xml:space="preserve">
+    <value>Απόρριψη</value>
+  </data>
+  <data name="ChargeKind.NoAnswer" xml:space="preserve">
+    <value>Χωρίς απάντηση</value>
+  </data>
+  <data name="ChargeKind.ContactError" xml:space="preserve">
+    <value>Μη προσβάσιμος</value>
+  </data>
+  <data name="ChargeKind.ForcedHire" xml:space="preserve">
+    <value>Υποχρεωτική ανάθεση</value>
+  </data>
+  <data name="ChargeKind.Skipped" xml:space="preserve">
+    <value>Παράλειψη</value>
+  </data>
+  <data name="ChargeKind.Bypassed" xml:space="preserve">
+    <value>Παράκαμψη</value>
+  </data>
+  <data name="ChargeKind.Reset" xml:space="preserve">
+    <value>Μηδενισμός</value>
+  </data>
+  <data name="ChargeKind.ManualMove" xml:space="preserve">
+    <value>Μετακίνηση από υπεύθυνο</value>
+  </data>
+  <data name="ChargeKind.Removed" xml:space="preserve">
+    <value>Αφαίρεση</value>
+  </data>
+  <data name="ChargeKind.Correction" xml:space="preserve">
+    <value>Διόρθωση</value>
+  </data>
+  <data name="Flag.KeepOrder" xml:space="preserve">
+    <value>Διατήρηση σειράς</value>
+  </data>
+  <data name="Flag.Void" xml:space="preserve">
+    <value>Άκυρη</value>
+  </data>
+  <data name="Flag.Reseed" xml:space="preserve">
+    <value>Νέα αρχική σειρά</value>
+  </data>
+  <data name="Flag.Mandatory" xml:space="preserve">
+    <value>Υποχρεωτική</value>
+  </data>
+  <data name="Flag.Posting" xml:space="preserve">
+    <value>Ανάρτηση</value>
+  </data>
+  <data name="OverrideReason.SupervisorChoice" xml:space="preserve">
+    <value>Επιλογή επόπτη</value>
+  </data>
+  <data name="OverrideReason.QualificationNeed" xml:space="preserve">
+    <value>Απαιτούμενο προσόν</value>
+  </data>
+  <data name="OverrideReason.ContinuityOfAssignment" xml:space="preserve">
+    <value>Συνέχεια ανάθεσης</value>
+  </data>
+  <data name="OverrideReason.MemberRequest" xml:space="preserve">
+    <value>Αίτημα του μέλους</value>
+  </data>
+  <data name="OverrideReason.ContractRequirement" xml:space="preserve">
+    <value>Απαίτηση σύμβασης</value>
+  </data>
+  <data name="OverrideReason.Other" xml:space="preserve">
+    <value>Άλλο</value>
+  </data>
+  <data name="CorrectionReason.RecordedInError" xml:space="preserve">
+    <value>Καταγράφηκε κατά λάθος</value>
+  </data>
+  <data name="CorrectionReason.WrongHours" xml:space="preserve">
+    <value>Λάθος ώρες</value>
+  </data>
+  <data name="CorrectionReason.GrievanceSettlement" xml:space="preserve">
+    <value>Διευθέτηση παραπόνου</value>
+  </data>
+  <data name="CorrectionReason.Other" xml:space="preserve">
+    <value>Άλλο</value>
+  </data>
+  <data name="ResetReason.Scheduled" xml:space="preserve">
+    <value>Προγραμματισμένος</value>
+  </data>
+  <data name="ResetReason.Manual" xml:space="preserve">
+    <value>Χειροκίνητος</value>
+  </data>
+  <data name="ResetReason.RulesChanged" xml:space="preserve">
+    <value>Αλλαγή κανόνων</value>
+  </data>
+  <data name="ExemptReason.Leave" xml:space="preserve">
+    <value>Άδεια</value>
+  </data>
+  <data name="ExemptReason.LightDuty" xml:space="preserve">
+    <value>Ελαφριά καθήκοντα</value>
+  </data>
+  <data name="ExemptReason.Training" xml:space="preserve">
+    <value>Εκπαίδευση</value>
+  </data>
+  <data name="ExemptReason.MemberRequest" xml:space="preserve">
+    <value>Αίτημα του μέλους</value>
+  </data>
+  <data name="ExemptReason.Other" xml:space="preserve">
+    <value>Άλλο</value>
+  </data>
+  <data name="Purpose.CampaignStart" xml:space="preserve">
+    <value>Έναρξη ανάκλησης</value>
+  </data>
+  <data name="Purpose.ForcedHire" xml:space="preserve">
+    <value>Υποχρεωτική ανάθεση</value>
+  </data>
+  <data name="Purpose.Reset" xml:space="preserve">
+    <value>Μηδενισμός</value>
+  </data>
+  <data name="Preset.lowest-hours.Name" xml:space="preserve">
+    <value>Πρώτα οι λιγότερες ώρες</value>
+  </data>
+  <data name="Preset.lowest-hours.Help" xml:space="preserve">
+    <value>Εθελοντικές υπερωρίες που εξισορροπούνται βάσει ωρών: η αποδοχή χρεώνει τις ώρες της βάρδιας, η απόρριψη τις περισσότερες ώρες που προσφέρθηκαν. Μηδενίζεται ετησίως.</value>
+  </data>
+  <data name="Preset.seniority-rotation.Name" xml:space="preserve">
+    <value>Εναλλαγή κατά αρχαιότητα</value>
+  </data>
+  <data name="Preset.seniority-rotation.Help" xml:space="preserve">
+    <value>Ξεκινά με σειρά αρχαιότητας· όποιος αποδέχεται, απορρίπτει ή δεν απαντά μετακινείται στο τέλος.</value>
+  </data>
+  <data name="Preset.holdover-order.Name" xml:space="preserve">
+    <value>Σειρά παράτασης βάρδιας</value>
+  </data>
+  <data name="Preset.holdover-order.Help" xml:space="preserve">
+    <value>Υποχρεωτική σειρά παράτασης βάρδιας, πρώτα ο νεότερος σε αρχαιότητα· η παράταση σας μετακινεί στο τέλος. Μηδενίζεται ετησίως και διατηρεί τη σειρά.</value>
+  </data>
+  <data name="Preset.inverse-seniority-forced-hire.Name" xml:space="preserve">
+    <value>Υποχρεωτική ανάθεση κατά αντίστροφη αρχαιότητα</value>
+  </data>
+  <data name="Preset.inverse-seniority-forced-hire.Help" xml:space="preserve">
+    <value>Υποχρεωτική λίστα, πάντα πρώτα ο νεότερος σε αρχαιότητα· κανείς δεν μετακινείται και δεν χρεώνονται ώρες.</value>
+  </data>
+  <data name="Preset.overtime-posting.Name" xml:space="preserve">
+    <value>Ανάρτηση υπερωρίας</value>
+  </data>
+  <data name="Preset.overtime-posting.Help" xml:space="preserve">
+    <value>Αναρτάται για 24 ώρες· τα μέλη υποβάλλουν αίτηση και η θέση κατακυρώνεται σε όποιον έχει τις λιγότερες ώρες.</value>
+  </data>
+</root>

@@ -1,0 +1,11 @@
+@model string
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.ResponseObjectives.ResponseObjectives> text
+@*
+    The not-legal-advice notice on every Response objectives page (the presets carry NFPA 1710- and 1720-style numbers). The model is the set's
+    preset key; a preset's source sentence follows the notice. The report never says "compliant".
+*@
+<div class="alert alert-warning" role="note" id="ro-legal-notice">
+    <i class="fa fa-exclamation-triangle" aria-hidden="true"></i>
+    <strong>@text["LegalNoticeTitle"]</strong>
+    @Resgrid.Services.ShiftPackReportDocuments.ResponseObjectivesLegalNotice(Model, System.Globalization.CultureInfo.CurrentUICulture)
+</div>

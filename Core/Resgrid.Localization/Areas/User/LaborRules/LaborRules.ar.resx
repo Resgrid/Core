@@ -794,4 +794,12 @@
     <value>هذه ليست استشارة قانونية.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Pack.CA-ON-ESA.Name" xml:space="preserve">
+    <value>قانون معايير التوظيف في أونتاريو</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Pack.CA-ON-ESA.Description" xml:space="preserve">
+    <value>قانون معايير التوظيف في أونتاريو لعام 2000: 11 ساعة راحة كل يوم، و24 ساعة إجازة كل أسبوع، و48 ساعة عمل كحد أقصى في الأسبوع ما لم يوافق العضو كتابيًا (تحذيرات)، مع ملاحظات بعد يوم من 8 ساعات وعند استحقاق فترة طعام مدتها 30 دقيقة بعد 5 ساعات. رجال الإطفاء بموجب قانون الحماية من الحرائق والوقاية منها معفون من هذه القواعد؛ تأكد مما ينطبق على أعضائك.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

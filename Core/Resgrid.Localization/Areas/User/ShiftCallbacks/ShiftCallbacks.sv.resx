@@ -1182,6 +1182,10 @@
     <value>Utgången</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="CampaignStatus.Starting" xml:space="preserve">
+    <value>Startar</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="Channel.None" xml:space="preserve">
     <value>Ingen</value>
     <comment>machine-translated</comment>
@@ -1353,5 +1357,56 @@
   <data name="Notice.ChainBroken.Message" xml:space="preserve">
     <value>Inkallningarnas erbjudandelogg klarade inte integritetskontrollen vid post {0}. Granska den under Skift, Inkallningar.</value>
     <comment>machine-translated</comment>
+  </data>
+  <data name="Notice.ForcedHire.Title" xml:space="preserve">
+    <value>Du har tilldelats ett pass</value>
+  </data>
+  <data name="Notice.ForcedHire.Message" xml:space="preserve">
+    <value>Du tilldelades {0} ({1} till {2}) från den obligatoriska listan.</value>
+  </data>
+  <data name="Notice.Escalation.Title" xml:space="preserve">
+    <value>En inkallning behöver en tvingande tilldelning</value>
+  </data>
+  <data name="Notice.Escalation.Message" xml:space="preserve">
+    <value>{0} ({1} till {2}) är fortfarande inte tillsatt och har nått sin eskaleringstid.</value>
+  </data>
+  <data name="OfferStatus.Bid" xml:space="preserve">
+    <value>Intresse anmält</value>
+  </data>
+  <data name="OfferStatus.NotAwarded" xml:space="preserve">
+    <value>Inte tilldelad</value>
+  </data>
+  <data name="Skip.Exempt" xml:space="preserve">
+    <value>Undantagen från listan</value>
+  </data>
+  <data name="Skip.OutrankedBid" xml:space="preserve">
+    <value>En annan anmälan låg högre</value>
+  </data>
+  <data name="Action.ForcedHire" xml:space="preserve">
+    <value>Tvångsbemanning</value>
+  </data>
+  <data name="Action.Bid" xml:space="preserve">
+    <value>Intresseanmälan</value>
+  </data>
+  <data name="Action.Awarded" xml:space="preserve">
+    <value>Tilldelad</value>
+  </data>
+  <data name="Action.NotAwarded" xml:space="preserve">
+    <value>Inte tilldelad</value>
+  </data>
+  <data name="Action.Escalated" xml:space="preserve">
+    <value>Eskalerad</value>
+  </data>
+  <data name="Reason.Escalated" xml:space="preserve">
+    <value>Eskalerad</value>
+  </data>
+  <data name="Outcome.BidRecorded" xml:space="preserve">
+    <value>Din intresseanmälan är registrerad; listordningen avgör vem som får platsen när anmälan stänger.</value>
+  </data>
+  <data name="TabRankingLists" xml:space="preserve">
+    <value>Turordningslistor</value>
+  </data>
+  <data name="TabMyLists" xml:space="preserve">
+    <value>Mina listor</value>
   </data>
 </root>

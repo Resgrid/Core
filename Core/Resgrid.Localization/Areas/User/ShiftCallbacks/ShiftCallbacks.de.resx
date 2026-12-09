@@ -1182,6 +1182,10 @@
     <value>Abgelaufen</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="CampaignStatus.Starting" xml:space="preserve">
+    <value>Wird gestartet</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="Channel.None" xml:space="preserve">
     <value>Keine</value>
     <comment>machine-translated</comment>
@@ -1353,5 +1357,56 @@
   <data name="Notice.ChainBroken.Message" xml:space="preserve">
     <value>Das Angebotsprotokoll der Rückrufe hat die Integritätsprüfung bei Eintrag {0} nicht bestanden. Prüfen Sie es unter Schichten, Rückrufe.</value>
     <comment>machine-translated</comment>
+  </data>
+  <data name="Notice.ForcedHire.Title" xml:space="preserve">
+    <value>Ihnen wurde eine Schicht zugewiesen</value>
+  </data>
+  <data name="Notice.ForcedHire.Message" xml:space="preserve">
+    <value>Sie wurden aus der Pflichtliste für {0} ({1} bis {2}) eingeteilt.</value>
+  </data>
+  <data name="Notice.Escalation.Title" xml:space="preserve">
+    <value>Ein Rückruf braucht eine Pflichtbesetzung</value>
+  </data>
+  <data name="Notice.Escalation.Message" xml:space="preserve">
+    <value>{0} ({1} bis {2}) ist noch nicht besetzt und hat den Eskalationszeitpunkt erreicht.</value>
+  </data>
+  <data name="OfferStatus.Bid" xml:space="preserve">
+    <value>Beworben</value>
+  </data>
+  <data name="OfferStatus.NotAwarded" xml:space="preserve">
+    <value>Nicht vergeben</value>
+  </data>
+  <data name="Skip.Exempt" xml:space="preserve">
+    <value>Von der Liste befreit</value>
+  </data>
+  <data name="Skip.OutrankedBid" xml:space="preserve">
+    <value>Eine andere Bewerbung stand höher</value>
+  </data>
+  <data name="Action.ForcedHire" xml:space="preserve">
+    <value>Pflichtbesetzung</value>
+  </data>
+  <data name="Action.Bid" xml:space="preserve">
+    <value>Bewerbung</value>
+  </data>
+  <data name="Action.Awarded" xml:space="preserve">
+    <value>Vergeben</value>
+  </data>
+  <data name="Action.NotAwarded" xml:space="preserve">
+    <value>Nicht vergeben</value>
+  </data>
+  <data name="Action.Escalated" xml:space="preserve">
+    <value>Eskaliert</value>
+  </data>
+  <data name="Reason.Escalated" xml:space="preserve">
+    <value>Eskaliert</value>
+  </data>
+  <data name="Outcome.BidRecorded" xml:space="preserve">
+    <value>Ihre Bewerbung ist eingegangen; bei Bewerbungsschluss vergibt die Listenreihenfolge den Platz.</value>
+  </data>
+  <data name="TabRankingLists" xml:space="preserve">
+    <value>Ranglisten</value>
+  </data>
+  <data name="TabMyLists" xml:space="preserve">
+    <value>Meine Listen</value>
   </data>
 </root>

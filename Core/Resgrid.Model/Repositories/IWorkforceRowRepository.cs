@@ -10,7 +10,8 @@ namespace Resgrid.Model.Repositories
 	/// <summary>
 	/// The Workforce Pro tables' store (SM10 on): one generic access path for the <see cref="WorkforceRow"/> tables, the twin of
 	/// <c>IReadinessRowRepository</c>. Filters are anonymous objects whose property names are columns of the row type (checked against the
-	/// type; nothing else reaches the SQL): a value matches by equality, a null value by IS NULL, and an array by IN. Append-only tables
+	/// type; nothing else reaches the SQL): a value matches by equality, a null value by IS NULL, an array by IN, and a
+	/// <see cref="WorkforceRowRange"/> (date columns) by the half-open range. Append-only tables
 	/// (<see cref="WorkforceTables.AppendOnly"/>) refuse update and delete.
 	/// </summary>
 	public interface IWorkforceRowRepository
@@ -25,11 +26,80 @@ namespace Resgrid.Model.Repositories
 			cancellationToken.ThrowIfCancellationRequested();
 			return ListAsync<T>(departmentId, filter, skip, take, newestFirst);
 		}
+		/// <summary>
+		/// <see cref="ListAsync{T}(int, object, int, int, bool)"/> (oldest created first) narrowed in the database to rows whose
+		/// <paramref name="dateColumn"/> (a DateTime column of the row type) is in [<paramref name="fromInclusive"/>, <paramref name="untilExclusive"/>)
+		/// before the page is taken, so rows outside the range never fill a capped read. The default body keeps test doubles compiling (it filters
+		/// the unranged pages in memory).
+		/// </summary>
+		async Task<List<T>> ListInRangeAsync<T>(int departmentId, object filter, string dateColumn, DateTime fromInclusive, DateTime untilExclusive, int skip, int take,
+			CancellationToken cancellationToken = default) where T : WorkforceRow
+		{
+			var property = typeof(T).GetProperty(dateColumn ?? string.Empty);
+			if (property == null || property.PropertyType != typeof(DateTime) && property.PropertyType != typeof(DateTime?))
+				throw new ArgumentException("Unknown workforce date column " + dateColumn + ".");
+			var rows = new List<T>();
+			for (var page = 0; ; page += 5000)
+			{
+				var chunk = await ListAsync<T>(departmentId, filter, page, 5000, false, cancellationToken) ?? new List<T>();
+				rows.AddRange(chunk.Where(r => property.GetValue(r) is DateTime value && value >= fromInclusive && value < untilExclusive));
+				if (chunk.Count < 5000) break;
+			}
+			return rows.Skip(Math.Max(0, skip)).Take(Math.Max(0, take)).ToList();
+		}
+
+		/// <summary>
+		/// <see cref="ListAsync{T}(int, object, int, int, bool)"/>'s order and paging over the rows whose span touches [<paramref name="from"/>,
+		/// <paramref name="until"/>): <paramref name="startColumn"/> before <paramref name="until"/> and <paramref name="endColumn"/> on or after
+		/// <paramref name="from"/> (two DateTime columns of the row type, checked against it). The range runs in the database, so a report over a
+		/// short range never reads the department's whole history (a pay period's timecards: PeriodStart and PeriodEnd). The default body keeps
+		/// test doubles compiling: it filters the department's rows in memory.
+		/// </summary>
+		async Task<List<T>> ListOverlappingAsync<T>(int departmentId, string startColumn, string endColumn, DateTime from, DateTime until, int skip = 0, int take = 500,
+			bool newestFirst = false, CancellationToken cancellationToken = default) where T : WorkforceRow
+		{
+			var start = typeof(T).GetProperty(startColumn ?? string.Empty);
+			var end = typeof(T).GetProperty(endColumn ?? string.Empty);
+			if (start?.PropertyType != typeof(DateTime) || end?.PropertyType != typeof(DateTime)) throw new ArgumentException("Unknown workforce date column.");
+			const int page = 5000;
+			var rows = new List<T>();
+			for (var offset = 0; ; offset += page)
+			{
+				var batch = await ListAsync<T>(departmentId, null, offset, page, newestFirst, cancellationToken) ?? new List<T>();
+				rows.AddRange(batch.Where(r => (DateTime)start.GetValue(r) < until && (DateTime)end.GetValue(r) >= from));
+				if (batch.Count < page) break;
+			}
+			return rows.Skip(skip).Take(take).ToList();
+		}
+
 		Task<int> CountAsync<T>(int departmentId, object filter = null) where T : WorkforceRow;
 		Task InsertAsync<T>(T row) where T : WorkforceRow;
 		/// <summary>Writes every column. With <paramref name="expectedRevision"/>, only when the stored Revision still equals it; the caller sets
 		/// the new Revision on the row. False when no row was written.</summary>
 		Task<bool> UpdateAsync<T>(T row, int? expectedRevision = null) where T : WorkforceRow;
+
+		/// <summary>
+		/// <see cref="UpdateAsync{T}(T, int?)"/> that leaves <paramref name="keepColumns"/> as stored: a metadata-only edit of a row whose sealed
+		/// columns an ADP sweep may rewrite without touching Revision (a full-row write would put back what the edit read). Revision cannot be kept.
+		/// The default body keeps test doubles compiling: it copies those columns from the stored row onto <paramref name="row"/>, then writes it.
+		/// </summary>
+		async Task<bool> UpdateKeepingColumnsAsync<T>(T row, int? expectedRevision, IReadOnlyCollection<string> keepColumns) where T : WorkforceRow
+		{
+			if (row == null) throw new ArgumentException("A workforce row needs an id and a department.");
+			if (keepColumns != null && keepColumns.Count > 0)
+			{
+				var stored = await GetAsync<T>(row.DepartmentId, row.Id);
+				if (stored == null) return false;
+				foreach (var name in keepColumns)
+				{
+					var property = typeof(T).GetProperty(name);
+					if (property == null || !property.CanWrite || name == "Revision") throw new ArgumentException("Unknown workforce column " + name + ".");
+					property.SetValue(row, property.GetValue(stored));
+				}
+			}
+			return await UpdateAsync(row, expectedRevision);
+		}
+
 		Task<int> DeleteAsync<T>(int departmentId, string id) where T : WorkforceRow;
 		/// <summary>Serializes a department's Workforce Pro writes inside the caller's transaction.</summary>
 		Task LockDepartmentAsync(int departmentId);

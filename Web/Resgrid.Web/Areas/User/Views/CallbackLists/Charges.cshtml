@@ -1,0 +1,53 @@
+﻿@using Resgrid.Web.Areas.User.Models.CallbackLists
+@model CallbackChargesView
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.CallbackLists.CallbackLists> text
+@*
+    A ranking list's ledger (Workforce Pro SM6), newest first, a page at a time, optionally for one member; managers correct rows inline.
+*@
+@{
+    ViewBag.Title = "Resgrid | " + text["ChargesTitle"];
+    ViewData["CallbacksTitle"] = text["ChargesTitle"].Value;
+    ViewData["CallbacksSubtitle"] = Model.ListName;
+    ViewData["CallbacksSection"] = "Lists";
+}
+
+@await Html.PartialAsync("~/Areas/User/Views/ShiftCallbacks/_Shell.cshtml")
+@await Html.PartialAsync("_Banners")
+
+<div class="wrapper wrapper-content rgw-page">
+    <div class="ibox" id="callback-charges">
+        <div class="ibox-title"><h5>@text["ChargesTitle"]</h5></div>
+        <div class="ibox-content">
+            <form method="get" asp-controller="CallbackLists" asp-action="Charges" asp-route-area="User" class="form-inline m-b-sm" id="callback-charges-filter">
+                <input type="hidden" name="id" value="@Model.ListId" />
+                <div class="form-group">
+                    <label for="callback-charges-member">@text["Col.Member"]</label>
+                    <select class="form-control input-sm" id="callback-charges-member" name="member">
+                        <option value="">@text["AllMembers"]</option>
+                        @foreach (var member in Model.Members)
+                        {
+                            <option value="@member.Value" selected="@member.Selected">@member.Text</option>
+                        }
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-default btn-sm">@text["FilterApply"]</button>
+            </form>
+
+            @await Html.PartialAsync("_Charges", Model.Table)
+
+            <nav aria-label="@text["ChargesTitle"]">
+                <ul class="pager">
+                    @if (Model.HasPrevious)
+                    {
+                        <li class="previous"><a asp-controller="CallbackLists" asp-action="Charges" asp-route-area="User" asp-route-id="@Model.ListId" asp-route-member="@Model.Member" asp-route-page="@(Model.Page - 1)">@text["Newer"]</a></li>
+                    }
+                    @if (Model.HasNext)
+                    {
+                        <li class="next"><a asp-controller="CallbackLists" asp-action="Charges" asp-route-area="User" asp-route-id="@Model.ListId" asp-route-member="@Model.Member" asp-route-page="@(Model.Page + 1)">@text["Older"]</a></li>
+                    }
+                </ul>
+            </nav>
+        </div>
+    </div>
+    <a class="btn btn-default" asp-controller="CallbackLists" asp-action="Details" asp-route-area="User" asp-route-id="@Model.ListId">@text["BackToList"]</a>
+</div>

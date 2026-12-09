@@ -1529,4 +1529,13 @@
     <value>Ledighet kan inte begäras: {0} (spärrade datum).</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Outcome.GrantedByBid" xml:space="preserve">
+    <value>Beviljad av en budrunda</value>
+  </data>
+  <data name="BidBadge" xml:space="preserve">
+    <value>Budval</value>
+  </data>
+  <data name="BidHelp" xml:space="preserve">
+    <value>Ett semesterval i en budrunda beviljade de här dagarna. Bara rundan kan ändra det: en chef ogiltigförklarar valet under Skift &gt; Budrundor.</value>
+  </data>
 </root>

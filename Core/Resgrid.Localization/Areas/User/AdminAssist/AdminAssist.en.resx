@@ -10417,7 +10417,7 @@
     <value>Time and pay</value>
   </data>
   <data name="FeaturePurpose.workforce-time-pay" xml:space="preserve">
-    <value>Timecards built from the shift roster, approved time off and the time clock, calculated against your pay and compliance rules (overtime work periods, rest limits and contract or union rules), approved and locked per pay period, with leave banks, labor cost and a payroll export file your payroll provider imports. Resgrid calculates; your department confirms.</value>
+    <value>Timecards built from the shift roster, approved time off and the time clock, calculated against your pay and compliance rules (overtime work periods, rest limits and contract or union rules), approved and locked per pay period, with leave banks, an estimated labor cost (hours × rate) and a payroll export file of hours, pay codes and rates that your payroll provider imports; your payroll system calculates pay, taxes and deductions. Resgrid calculates; your department confirms.</value>
   </data>
   <data name="FeatureSetup.workforce-time-pay" xml:space="preserve">
     <value>Turn on Time and pay in Workforce Pro, then open Time and Pay, Setup and choose a quick start preset to create pay codes, a pay calendar and a rule set. Set each member's rule set and rate on the Members tab, build the period's timecards on the Board and add an export profile that matches your payroll provider's import layout. Presets are suggestions, not legal advice: confirm each threshold with your jurisdiction and labor agreements before you pay from them.</value>
@@ -10826,5 +10826,125 @@
   </data>
   <data name="FeatureSetup.shift-sharing" xml:space="preserve">
     <value>Members open Shifts, then Sharing, and choose Subscribe to my shifts. Give the Share Shift Rosters permission to the roles that publish rosters; they create department feeds, live links and station displays on the same page. Each link is shown once and can be replaced or turned off.</value>
+  </data>
+  <data name="Permission.ManageShiftBids" xml:space="preserve">
+    <value>Manage bids and seniority</value>
+  </data>
+  <data name="PermissionHelp.ManageShiftBids" xml:space="preserve">
+    <value>Who can run shift bid rounds (set up, open, pause, close and cancel a round, skip a bidder, extend a turn, void a pick and record a pick on a member's behalf) and edit the seniority list, ranks and seniority rules. The acting member also needs a Workforce Pro seat. Members bid on their own turn without this permission. With no setting, department admins only.</value>
+  </data>
+  <data name="Feature.workforce-shift-bids" xml:space="preserve">
+    <value>Bids and seniority</value>
+  </data>
+  <data name="FeaturePurpose.workforce-shift-bids" xml:space="preserve">
+    <value>Members bid in seniority order for vacation days, shift assignments, relief days or positions. Each pick applies at once, a turn that runs out passes to the next member, and every skip is recorded with its reason.</value>
+  </data>
+  <data name="FeatureSetup.workforce-shift-bids" xml:space="preserve">
+    <value>Turn on Bids in Workforce Pro and fill in the seniority list and ranks. Then create a round, check its order preview and open it. Resgrid orders members from the seniority dates and ranks your department enters; it does not decide what seniority means under your contract.</value>
+  </data>
+  <data name="Rule.bid-round-stalled" xml:space="preserve">
+    <value>A bid round is not moving</value>
+  </data>
+  <data name="RuleWhy.bid-round-stalled" xml:space="preserve">
+    <value>A running bid round has a turn or its deadline more than 30 minutes past, or members waiting with nobody on turn, or a round has been paused for more than 3 days. Turns normally move every 5 minutes, so a running round that stays stuck means the bid worker is not running or the Workforce Pro add-on has lapsed.</value>
+  </data>
+  <data name="RuleNext.bid-round-stalled" xml:space="preserve">
+    <value>Open Shifts, then Bids, then Rounds and the round's board. Resume or close a paused round, or extend or skip the current turn. If running rounds stay stuck, ask your administrator to check the bid worker.</value>
+  </data>
+  <data name="Rule.bid-bidder-timed-out" xml:space="preserve">
+    <value>Bid turns are running out</value>
+  </data>
+  <data name="RuleWhy.bid-bidder-timed-out" xml:space="preserve">
+    <value>In the last 7 days, members' turns in a live bid round ran out before they picked, so they were skipped or moved to the end of their lane. Each skip is recorded with its reason, but the member gave up their place in the seniority order.</value>
+  </data>
+  <data name="RuleNext.bid-bidder-timed-out" xml:space="preserve">
+    <value>Open Shifts, then Bids, then Rounds and the round's board to see whose turns ran out. Consider a longer turn length, turning on notices so members know when their turn starts, or recording a pick on a member's behalf.</value>
+  </data>
+  <data name="Permission.ManageActivityPoints" xml:space="preserve">
+    <value>Manage activity points</value>
+  </data>
+  <data name="PermissionHelp.ManageActivityPoints" xml:space="preserve">
+    <value>Who can set up the activity points program, credit and reverse points, decide correction requests and read everyone's points and the annual service-credit report. Members read their own points when the program allows it. With no setting, department admins only.</value>
+  </data>
+  <data name="Permission.ViewLaborAnalytics" xml:space="preserve">
+    <value>View labor analytics</value>
+  </data>
+  <data name="PermissionHelp.ViewLaborAnalytics" xml:space="preserve">
+    <value>Who can read Workforce Pro labor analytics with estimated costs (overtime spend and forecast, budgets, leave liability, forecasts, equalization), enter budgets and funding sources, tag hours, keep shared reports and export. Pay setup managers, payroll exporters and timecard approvers also read the views for members whose pay they see. With no setting, department admins only. Estimated cost = hours × (base rate × pay-code multiplier); your payroll system calculates pay.</value>
+  </data>
+  <data name="Feature.shift-packs" xml:space="preserve">
+    <value>Shift packs</value>
+  </data>
+  <data name="FeaturePurpose.shift-packs" xml:space="preserve">
+    <value>Optional tools for specific kinds of service: volunteer activity points, response-objective reports, an emergency communications (ECC) pack, EMS demand curves, an EOC pack and SAR/wildland deployment rotation alerts.</value>
+  </data>
+  <data name="FeatureSetup.shift-packs" xml:space="preserve">
+    <value>Open Shifts › Packs. Turn a pack's feature flag off to hide it. Department admins set each pack up; preset numbers are starting values to confirm for your jurisdiction.</value>
+  </data>
+  <data name="Feature.shift-activity-points" xml:space="preserve">
+    <value>Activity points</value>
+  </data>
+  <data name="FeaturePurpose.shift-activity-points" xml:space="preserve">
+    <value>Credits volunteers' calls, training, drills, standby and other activities as points with yearly caps and a yearly threshold, and produces the annual service-credit report (for example for a length-of-service award program).</value>
+  </data>
+  <data name="FeatureSetup.shift-activity-points" xml:space="preserve">
+    <value>Open Shifts › Packs › Activity points, pick a preset or start a custom program, map categories to calls, training, calendar types and shifts, then sync. Give Manage activity points to the people who run the program.</value>
+  </data>
+  <data name="Feature.shift-response-objectives" xml:space="preserve">
+    <value>Response objectives</value>
+  </data>
+  <data name="FeaturePurpose.shift-response-objectives" xml:space="preserve">
+    <value>Measures alarm handling, turnout, travel and staff-assembly times against objectives you set (with NFPA 1710- and 1720-style starting values) and reports how often each was met.</value>
+  </data>
+  <data name="FeatureSetup.shift-response-objectives" xml:space="preserve">
+    <value>Open Shifts › Packs › Response objectives, start from a preset, edit the times, call types and percentages to your own standard, and run the report for a date range. It reports how often an objective was met; it never certifies compliance.</value>
+  </data>
+  <data name="Feature.workforce-labor-analytics" xml:space="preserve">
+    <value>Labor analytics</value>
+  </data>
+  <data name="FeaturePurpose.workforce-labor-analytics" xml:space="preserve">
+    <value>Overtime hours and estimated cost by member, rank, position, cause and station, an overtime forecast against your budget, estimated leave liability, leave and vacancy forecasts, equalization by rank and funding-source tagging for reimbursement, with saved reports and exports. Estimated cost = hours × (base rate × pay-code multiplier); your payroll system calculates pay.</value>
+  </data>
+  <data name="FeatureSetup.workforce-labor-analytics" xml:space="preserve">
+    <value>Turn on Workforce.LaborAnalytics with Time and pay, open Shifts › Labor analytics, enter a budget for the year and any grants or reimbursement claims, then tag overtime to them. Give View labor analytics to the people who manage overtime spend.</value>
+  </data>
+  <data name="Feature.ai-schedule-assistant" xml:space="preserve">
+    <value>Schedule assistant</value>
+  </data>
+  <data name="FeaturePurpose.ai-schedule-assistant" xml:space="preserve">
+    <value>Drafts an order for a callback and proposals for coverage gaps (move-ups, swaps, fills), with a reason for each. Advisory only: a person decides and nothing changes until they do.</value>
+  </data>
+  <data name="FeatureValue.ai-schedule-assistant" xml:space="preserve">
+    <value>Officers see a ready shortlist and a draft offer message instead of working through the roster by hand.</value>
+  </data>
+  <data name="FeatureExample.ai-schedule-assistant" xml:space="preserve">
+    <value>A medic calls in sick for tonight: the assistant orders the eligible members by hours on duty in the last two weeks and drafts the offer.</value>
+  </data>
+  <data name="FeatureSetup.ai-schedule-assistant" xml:space="preserve">
+    <value>With the Enhanced AI add-on, turn on Ai.ScheduleAssistant. Then use Ask the assistant on an open callback's page or on Shifts › Coverage. The model sees no names or contact details.</value>
+  </data>
+  <data name="Feature.hiring-assistant" xml:space="preserve">
+    <value>Hiring Assistant</value>
+  </data>
+  <data name="FeaturePurpose.hiring-assistant" xml:space="preserve">
+    <value>Ranking lists (callback, overtime or hiring lists) that decide who is asked first for voluntary overtime and who is ordered in or held over when nobody volunteers. A ranked callback offers a vacancy down a list one member at a time, posts it for bids or force-hires the next member of a mandatory list, and every offer, refusal and shift worked is charged on a ledger that cannot be edited and can be replayed. Resgrid ranks by your rules; your department confirms.</value>
+  </data>
+  <data name="FeatureSetup.hiring-assistant" xml:space="preserve">
+    <value>With Workforce Pro and the Hiring Assistant on for your department, open Shifts, Callbacks, Callback lists and create a list from a preset: lowest hours, seniority rotation, holdover order, inverse seniority forced hire or overtime posting. Check who the list covers, how each answer is charged, when it resets and its fallback chain, then start a ranked callback from a vacancy. Give Manage callback lists to the roles that keep the lists; starting ranked callbacks needs Manage vacancies, and forced hire needs both. Presets are examples, not legal or contract advice: confirm with your agreement and jurisdiction.</value>
+  </data>
+  <data name="Permission.ManageCallbackLists" xml:space="preserve">
+    <value>Manage callback lists</value>
+  </data>
+  <data name="PermissionHelp.ManageCallbackLists" xml:space="preserve">
+    <value>Who can create and edit the Hiring Assistant's ranking lists, set tiers and exemptions, move members, reset a list, correct a charge (never their own) and read every list's ranking, charges, replays and metrics. Forced hire needs this permission together with Manage vacancies on the vacancy; ranked callbacks and postings need only Manage vacancies, and every member sees their own place without it. No group lock: lists are department-wide. With no setting, department admins only.</value>
+  </data>
+  <data name="Rule.callback-ledger-broken" xml:space="preserve">
+    <value>The callback list ledger failed verification</value>
+  </data>
+  <data name="RuleWhy.callback-ledger-broken" xml:space="preserve">
+    <value>The hash chain of the department's callback list ledger does not verify, so a row was changed or removed outside Resgrid. The record of who was charged for which offer, refusal or shift, and so each list's order, can no longer be relied on.</value>
+  </data>
+  <data name="RuleNext.callback-ledger-broken" xml:space="preserve">
+    <value>Open Shifts, then Callbacks, then Callback lists, run Verify to find the first bad entry, and contact Resgrid support. Do not edit the database by hand.</value>
   </data>
 </root>

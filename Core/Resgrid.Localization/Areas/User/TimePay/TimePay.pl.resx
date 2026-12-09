@@ -106,8 +106,8 @@
     <value>Zezwalaj na saldo ujemne</value>
     <comment>machine-translated</comment>
   </data>
-  <data name="Amount" xml:space="preserve">
-    <value>Kwota</value>
+  <data name="EstimatedCost" xml:space="preserve">
+    <value>Szac. koszt</value>
     <comment>machine-translated</comment>
   </data>
   <data name="AmountOverride" xml:space="preserve">
@@ -219,7 +219,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="CalculatesConfirms" xml:space="preserve">
-    <value>Resgrid oblicza godziny, wynagrodzenie i ustalenia na podstawie zasad Twojej jednostki; jednostka sprawdza i zatwierdza każdą wartość przed wypłatą.</value>
+    <value>Resgrid oblicza godziny, stawki i ustalenia na podstawie zasad Twojej jednostki; jednostka sprawdza i zatwierdza każdą wartość, a wynagrodzenie oblicza Twój system płacowy.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="CalendarHelp" xml:space="preserve">
@@ -536,10 +536,6 @@
   </data>
   <data name="EmployeeIdHelp" xml:space="preserve">
     <value>Identyfikator, pod którym Twój dostawca usług płacowych zna tego członka; trafia do pliku eksportu.</value>
-    <comment>machine-translated</comment>
-  </data>
-  <data name="EmployerCost" xml:space="preserve">
-    <value>Koszt pracodawcy</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Ends" xml:space="preserve">
@@ -919,7 +915,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="ExportPreset_earnings_per_period_csv" xml:space="preserve">
-    <value>CSV, jeden wiersz na członka i kod płacowy, ze stawką i kwotą</value>
+    <value>CSV, jeden wiersz na członka i kod płacowy, ze stawką</value>
     <comment>machine-translated</comment>
   </data>
   <data name="ExportPreset_fixed_width_per_period" xml:space="preserve">
@@ -1136,8 +1132,12 @@
     <value>Płatność za Workforce Pro jest zaległa. Czas pracy i wynagrodzenia pozostaje dostępny do {0}.</value>
     <comment>machine-translated</comment>
   </data>
-  <data name="GrossPay" xml:space="preserve">
-    <value>Wynagrodzenie brutto</value>
+  <data name="EstimatedLaborCost" xml:space="preserve">
+    <value>Szacowany koszt pracy</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="EstimatedLaborCostNote" xml:space="preserve">
+    <value>Godziny × stawka, szacunek do planowania. Wynagrodzenie oblicza Twój system płacowy.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Group" xml:space="preserve">
@@ -1217,11 +1217,11 @@
     <comment>machine-translated</comment>
   </data>
   <data name="IncludeAmounts" xml:space="preserve">
-    <value>Uwzględnij kwoty</value>
+    <value>Uwzględnij stawki</value>
     <comment>machine-translated</comment>
   </data>
   <data name="IncludeAmountsHelp" xml:space="preserve">
-    <value>Kwoty to chronione dane o wynagrodzeniu: uwzględnij je tylko wtedy, gdy Twój dostawca importuje kwoty, a nie godziny.</value>
+    <value>Stawki to chronione dane o wynagrodzeniu: uwzględnij je tylko wtedy, gdy Twój dostawca importuje stawkę razem z godzinami. Plik nigdy nie zawiera kwoty: wynagrodzenie oblicza Twój system płacowy.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="IncludeHeader" xml:space="preserve">
@@ -1274,10 +1274,6 @@
   </data>
   <data name="LineSaved" xml:space="preserve">
     <value>Pozycję zapisano.</value>
-    <comment>machine-translated</comment>
-  </data>
-  <data name="LoadedCost" xml:space="preserve">
-    <value>Koszt pełny</value>
     <comment>machine-translated</comment>
   </data>
   <data name="LockApproved" xml:space="preserve">
@@ -1349,11 +1345,11 @@
     <comment>machine-translated</comment>
   </data>
   <data name="MoneyNeedsReview" xml:space="preserve">
-    <value>Sprawdź to wynagrodzenie przed zatwierdzeniem:</value>
+    <value>Sprawdź te stawki przed zatwierdzeniem:</value>
     <comment>machine-translated</comment>
   </data>
   <data name="MoneyWithheld" xml:space="preserve">
-    <value>Kwoty wynagrodzeń są chronione. Zweryfikuj się, aby je zobaczyć.</value>
+    <value>Stawki i szacunki kosztów są chronione. Zweryfikuj się, aby je zobaczyć.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Multiplier" xml:space="preserve">
@@ -1572,8 +1568,8 @@
     <value>Okres zawierający</value>
     <comment>machine-translated</comment>
   </data>
-  <data name="PremiumPay" xml:space="preserve">
-    <value>Dodatki płacowe</value>
+  <data name="EstimatedPremiumCost" xml:space="preserve">
+    <value>Szacowany koszt nadgodzin i dodatków</value>
     <comment>machine-translated</comment>
   </data>
   <data name="PresetDisclaimer" xml:space="preserve">
@@ -1757,7 +1753,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="ReportMixedCurrencies" xml:space="preserve">
-    <value>Wybrane karty czasu pracy wyceniono w więcej niż jednej walucie, dlatego kwoty wynagrodzeń nie są pokazywane. Godziny są nadal raportowane.</value>
+    <value>Wybrane karty czasu pracy wyceniono w więcej niż jednej walucie, dlatego szacowane koszty nie są pokazywane. Godziny są nadal raportowane.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Restore" xml:space="preserve">
@@ -2164,8 +2160,16 @@
     <value>Dni karencji</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Warning_amount_column_empty" xml:space="preserve">
+    <value>Ten układ ma kolumnę kwoty. Pliki eksportu nigdy nie zawierają kwoty: kolumna jest zapisywana pusta, a Twój system płacowy oblicza kwoty na podstawie godzin, jednostek i stawek. Usuń tę kolumnę z profilu.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Warning_amount_only_lines" xml:space="preserve">
+    <value>Niektóre wiersze zawierają tylko kwotę, bez godzin ani jednostek. Pliki eksportu zawierają godziny, jednostki i stawki, nigdy kwotę, więc tych wierszy nie ma w pliku: wprowadź je w swoim systemie płacowym.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="Warning_amounts_withheld" xml:space="preserve">
-    <value>Nie można odczytać kwot; sprawdź ustawienia chronionych danych.</value>
+    <value>Nie można odczytać stawek; sprawdź ustawienia chronionych danych.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Warning_cards_already_exported" xml:space="preserve">
@@ -2185,7 +2189,11 @@
     <comment>machine-translated</comment>
   </data>
   <data name="Warning_pay_codes_not_in_layout" xml:space="preserve">
-    <value>Niektóre kody płacowe nie mają w tym układzie kolumny na swoje godziny, jednostki lub kwotę, więc tych wartości nie ma w pliku. Dodaj te kody do PayCodes jednej z kolumn albo przypisz je do kodu, który obejmuje któraś kolumna.</value>
+    <value>Niektóre kody płacowe nie mają w tym układzie kolumny na swoje godziny lub jednostki, więc tych wartości nie ma w pliku. Dodaj te kody do PayCodes jednej z kolumn albo przypisz je do kodu, który obejmuje któraś kolumna.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Warning_rates_merged" xml:space="preserve">
+    <value>Niektóre wiersze tego układu łączą pozycje płatne według różnych stawek (jeden wiersz na członka lub kolumna stawki obejmująca kilka kodów płacowych), więc ich stawka pozostaje pusta. Sprawdź te stawki w systemie płacowym albo użyj grupowania według okresu lub dnia, które zachowuje każdą stawkę w osobnym wierszu.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="When" xml:space="preserve">
@@ -2352,5 +2360,13 @@
   </data>
   <data name="OpenApproval" xml:space="preserve">
     <value>Otwórz zatwierdzenie</value>
+  </data>
+  <data name="Preset_ca_federal" xml:space="preserve">
+    <value>Kanadyjski kodeks pracy (federalny)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Preset_ca_on_esa" xml:space="preserve">
+    <value>Ustawa o standardach zatrudnienia Ontario</value>
+    <comment>machine-translated</comment>
   </data>
 </root>

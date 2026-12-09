@@ -383,6 +383,7 @@ namespace Resgrid.Model
 	{
 		public const int MaxNameLength = 100;
 		public const int MaxMinimumCount = 50;
+		public const int MaxPresetKeyLength = 64;
 
 		[Key]
 		[Required]
@@ -418,6 +419,13 @@ namespace Resgrid.Model
 		public int? ActiveToMinute { get; set; }
 
 		public int SortOrder { get; set; }
+
+		/// <summary>
+		/// The pack preset the seat was added from (e.g. the ECC console preset "call-taker"), lowercase; null for a seat an admin or a template
+		/// made. Set on insert only and kept through edits and renames. M0464's filtered unique index allows one live seat per (DepartmentId,
+		/// ShiftId, PresetKey), so two requests adding the same preset at once cannot both insert it; seats without a key are not constrained.
+		/// </summary>
+		public string PresetKey { get; set; }
 
 		public bool IsDeleted { get; set; }
 

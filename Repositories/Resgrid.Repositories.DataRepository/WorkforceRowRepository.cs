@@ -44,7 +44,11 @@ namespace Resgrid.Repositories.DataRepository
 			// M0443 time and pay: the member a pay row, card, entry, punch or ledger line belongs to, and who submitted, approved and locked a card.
 			"UserId", "SubmittedByUserId", "ApprovedByUserId", "LockedByUserId",
 			// M0457 crew anchors: the SM3 crew label on a shift-log anchor and a task recurrence ("A" matches "a", as the rotations compare it).
-			"Crew"
+			"Crew",
+			// SM8 bids and seniority: who recorded a pick, opened and closed a round (the bidder and seniority member are UserId, above).
+			"ActorUserId", "OpenedBy", "ClosedBy",
+			// M0461 activity points: who decided a correction.
+			"DecidedByUserId"
 		};
 
 		private static readonly int[] OpenStates =
@@ -116,6 +120,13 @@ namespace Resgrid.Repositories.DataRepository
 				var value = property.GetValue(filter);
 				var name = "F" + index++;
 				if (value == null) conditions.Add($"{Col(column.Name)} IS NULL");
+				else if (value is WorkforceRowRange range)
+				{
+					if (column.PropertyType != typeof(DateTime) && column.PropertyType != typeof(DateTime?))
+						throw new ArgumentException("A range filters a date column only (" + property.Name + ").");
+					if (range.From.HasValue) { AddTimestamp(parameters, name + "From", range.From.Value); conditions.Add($"{Col(column.Name)} >= {P}{name}From"); }
+					if (range.Until.HasValue) { AddTimestamp(parameters, name + "Until", range.Until.Value); conditions.Add($"{Col(column.Name)} < {P}{name}Until"); }
+				}
 				else if (value is string || !(value is IEnumerable sequence))
 				{
 					if (value is DateTime date) AddTimestamp(parameters, name, date);
@@ -176,6 +187,40 @@ namespace Resgrid.Repositories.DataRepository
 				cancellationToken)).ToList();
 		}
 
+		public async Task<List<T>> ListInRangeAsync<T>(int departmentId, object filter, string dateColumn, DateTime fromInclusive, DateTime untilExclusive, int skip, int take,
+			CancellationToken cancellationToken = default) where T : WorkforceRow
+		{
+			if (skip < 0 || take <= 0 || take > MaxPage) throw new ArgumentException("Invalid workforce page.");
+			// The column name is checked against the row type's mapped DateTime columns; only parameters carry values.
+			var column = Properties(typeof(T)).FirstOrDefault(p => p.Name == dateColumn && (p.PropertyType == typeof(DateTime) || p.PropertyType == typeof(DateTime?)))
+				?? throw new ArgumentException("Unknown workforce date column " + dateColumn + ".");
+			var parameters = new DynamicParameters();
+			var where = Where<T>(departmentId, filter, parameters);
+			AddTimestamp(parameters, "RangeFrom", fromInclusive); AddTimestamp(parameters, "RangeUntil", untilExclusive);
+			parameters.Add("Skip", skip); parameters.Add("Take", take);
+			return (await QueryAsync<T>($"SELECT {Select<T>()} FROM {Tbl(Table<T>())} WHERE {where} AND {Col(column.Name)} >= {P}RangeFrom AND {Col(column.Name)} < {P}RangeUntil " +
+				$"ORDER BY {Col("CreatedOn")} ASC, {Col("Id")} ASC {Paging()}", parameters, cancellationToken)).ToList();
+		}
+
+		public async Task<List<T>> ListOverlappingAsync<T>(int departmentId, string startColumn, string endColumn, DateTime from, DateTime until, int skip = 0, int take = 500,
+			bool newestFirst = false, CancellationToken cancellationToken = default) where T : WorkforceRow
+		{
+			if (skip < 0 || take <= 0 || take > MaxPage) throw new ArgumentException("Invalid workforce page.");
+			// The column names are checked against the row type (only parameters carry caller values).
+			var columns = Properties(typeof(T)).ToDictionary(p => p.Name, p => p, StringComparer.Ordinal);
+			if (!columns.TryGetValue(startColumn ?? string.Empty, out var start) || start.PropertyType != typeof(DateTime)
+				|| !columns.TryGetValue(endColumn ?? string.Empty, out var end) || end.PropertyType != typeof(DateTime))
+				throw new ArgumentException("Unknown workforce date column.");
+			var parameters = new DynamicParameters();
+			var where = Where<T>(departmentId, null, parameters);
+			AddTimestamp(parameters, "RangeFrom", from);
+			AddTimestamp(parameters, "RangeUntil", until);
+			parameters.Add("Skip", skip); parameters.Add("Take", take);
+			var order = newestFirst ? "DESC" : "ASC";
+			return (await QueryAsync<T>($"SELECT {Select<T>()} FROM {Tbl(Table<T>())} WHERE {where} AND {Col(start.Name)} < {P}RangeUntil AND {Col(end.Name)} >= {P}RangeFrom " +
+				$"ORDER BY {Col("CreatedOn")} {order}, {Col("Id")} {order} {Paging()}", parameters, cancellationToken)).ToList();
+		}
+
 		public async Task<int> CountAsync<T>(int departmentId, object filter = null) where T : WorkforceRow
 		{
 			var parameters = new DynamicParameters();
@@ -190,11 +235,20 @@ namespace Resgrid.Repositories.DataRepository
 			await ExecuteAsync($"INSERT INTO {Tbl(Table<T>())} ({Cols(names)}) VALUES ({string.Join(", ", names.Select(n => P + n))})", Parameters(row));
 		}
 
-		public async Task<bool> UpdateAsync<T>(T row, int? expectedRevision = null) where T : WorkforceRow
+		public Task<bool> UpdateAsync<T>(T row, int? expectedRevision = null) where T : WorkforceRow => UpdateColumnsAsync(row, expectedRevision, null);
+
+		public Task<bool> UpdateKeepingColumnsAsync<T>(T row, int? expectedRevision, IReadOnlyCollection<string> keepColumns) where T : WorkforceRow =>
+			UpdateColumnsAsync(row, expectedRevision, keepColumns);
+
+		/// <summary>The UPDATE of every writable column but <paramref name="keepColumns"/> (left as stored; checked against the row type, never Revision).</summary>
+		private async Task<bool> UpdateColumnsAsync<T>(T row, int? expectedRevision, IReadOnlyCollection<string> keepColumns) where T : WorkforceRow
 		{
 			if (row == null || row.DepartmentId <= 0 || !ValidId(row.Id)) throw new ArgumentException("A workforce row needs an id and a department.");
 			if (WorkforceTables.AppendOnly.Contains(typeof(T))) throw new InvalidOperationException(Table<T>() + " rows are append-only.");
-			var names = Properties(typeof(T)).Select(p => p.Name).Where(n => n != "Id" && n != "DepartmentId" && n != "CreatedOn" && n != "CreatedBy").ToArray();
+			var keep = new HashSet<string>(keepColumns ?? Array.Empty<string>(), StringComparer.Ordinal);
+			var columns = Properties(typeof(T)).Select(p => p.Name).ToList();
+			if (keep.Any(k => !columns.Contains(k) || k == "Revision")) throw new ArgumentException("Unknown workforce column to keep.");
+			var names = columns.Where(n => n != "Id" && n != "DepartmentId" && n != "CreatedOn" && n != "CreatedBy" && !keep.Contains(n)).ToArray();
 			var parameters = Parameters(row);
 			var sql = $"UPDATE {Tbl(Table<T>())} SET {string.Join(", ", names.Select(n => $"{Col(n)} = {P}{n}"))} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("Id")} = {P}Id";
 			if (expectedRevision.HasValue)

@@ -43,6 +43,23 @@ namespace Resgrid.Tests.Services
 
 		private static ProtocolReader Manager() => ProtocolLibraryWorld.Manager();
 
+		[Test]
+		public async Task Failed_submission_rolls_back_the_edit_before_cache_or_notification_work()
+		{
+			var protocol = _world.AddProtocol(1);
+			var draft = _world.AddVersion(100, 1, ProtocolVersionStatuses.Draft, OldHtml);
+			_world.ProtocolsService.Setup(x => x.UpdateProtocolRowsAsync(protocol, null, ManagerId, It.IsAny<CancellationToken>())).ReturnsAsync(protocol);
+			var result = await _world.Service.EditAsync(Manager(), new ProtocolEditRequest
+			{
+				Protocol = protocol, ExpectedRowVersion = protocol.RowVersion, ExpectedDraftId = 100,
+				Draft = new ProtocolDraftInput { ContentHtml = "", ExpectedRowVersion = draft.RowVersion }, Submit = true
+			});
+			result.Error.Should().Be(ProtocolLifecycleErrors.EmptyContent);
+			_world.UnitOfWork.Verify(x => x.DiscardChanges(), Times.Once);
+			_world.UnitOfWork.Verify(x => x.CommitChanges(), Times.Never);
+			_world.ProtocolsService.Verify(x => x.InvalidateProtocolCachesAsync(DepartmentId), Times.Never);
+		}
+
 		#region Immutability
 
 		[TestCase(ProtocolVersionStatuses.InReview)]
@@ -746,7 +763,7 @@ namespace Resgrid.Tests.Services
 		/// <summary>T5: the publish hooks the service calls after a version goes into force (round 6F flashcards).</summary>
 		public readonly List<IContentVersionPublishedHook> PublishedHooks = new List<IContentVersionPublishedHook>();
 
-		public ProtocolLibraryWorld()
+		public ProtocolLibraryWorld(IUnitOfWork unit = null, IProtocolLibraryRepository library = null, IProtocolAudiencesRepository audiences = null)
 		{
 			AttributionsRepository.Setup(x => x.GetForSubjectAsync(It.IsAny<int>(), It.IsAny<ContentAttributionSubjects>(), It.IsAny<int>()))
 				.ReturnsAsync((int departmentId, ContentAttributionSubjects kind, int id) => Attributions.TryGetValue(((int)kind, id), out var a) && a.DepartmentId == departmentId ? a : null);
@@ -861,8 +878,8 @@ namespace Resgrid.Tests.Services
 			SignatureService = new SignatureService(SignatureRepository.Object, VersionsRepository.Object, Certifications.Object, Profiles.Object, Roles.Object, Events.Object,
 				Files.Object, Resgrid.Tests.Security.StepUpTestPolicies.Strict());
 			Service = new ProtocolLibraryService(ProtocolsService.Object, ProtocolRepository.Object, VersionsRepository.Object, ApprovalsRepository.Object,
-				Audiences.Object, Comments.Object, Categories.Object, Library.Object, SignatureService, SettingsRepository.Object, SettingsService.Object,
-				Pins.Object, Departments.Object, Roles.Object, Groups.Object, Events.Object, UnitOfWork.Object,
+				audiences ?? Audiences.Object, Comments.Object, Categories.Object, library ?? Library.Object, SignatureService, SettingsRepository.Object, SettingsService.Object,
+				Pins.Object, Departments.Object, Roles.Object, Groups.Object, Events.Object, unit ?? UnitOfWork.Object,
 				new Lazy<ICallsService>(() => Calls.Object), new Lazy<IShiftsService>(() => Shifts.Object),
 				new Lazy<ICommunicationService>(() => Communication.Object), new Lazy<IDocumentNumberingService>(() => Numbering.Object),
 				new Lazy<ISearchProjectionService>(() => SearchProjections.Object), KnowledgeQueue.Object, Files.Object, FileTexts.Object,

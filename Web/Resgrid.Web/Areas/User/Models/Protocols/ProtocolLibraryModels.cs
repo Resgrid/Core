@@ -11,6 +11,8 @@ namespace Resgrid.WebCore.Areas.User.Models.Protocols
 	/// <summary>The protocol library (Protocols/Index, P1 §18.2).</summary>
 	public class ProtocolLibraryModel
 	{
+		public int Page { get; set; }
+		public int Pages { get; set; }
 		public List<ProtocolLibraryRow> Rows { get; set; } = new List<ProtocolLibraryRow>();
 		public List<ProtocolLibraryRow> Favorites { get; set; } = new List<ProtocolLibraryRow>();
 		public List<ProtocolLibraryRow> Recent { get; set; } = new List<ProtocolLibraryRow>();
@@ -139,6 +141,7 @@ namespace Resgrid.WebCore.Areas.User.Models.Protocols
 
 	public class ProtocolCategoriesModel
 	{
+		public ProtocolCategory Editing { get; set; }
 		public List<ProtocolCategory> Categories { get; set; } = new List<ProtocolCategory>();
 		public Dictionary<int, int> Counts { get; set; } = new Dictionary<int, int>();
 		public Dictionary<int, string> Roles { get; set; } = new Dictionary<int, string>();
@@ -193,6 +196,7 @@ namespace Resgrid.WebCore.Areas.User.Models.Protocols
 		public bool RequiresAcknowledgment { get; set; }
 		public string ChangeSummary { get; set; }
 		/// <summary>Everyone, or the picked groups, roles, shifts, unit types and certification types.</summary>
+		[BindRequired]
 		public bool AudienceEveryone { get; set; } = true;
 		public List<int> AudienceGroups { get; set; } = new List<int>();
 		public List<int> AudienceRoles { get; set; } = new List<int>();

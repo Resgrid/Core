@@ -51,6 +51,9 @@
 	{
 		public T Item { get; set; }
 
+		public Services.LaborRuleGate LaborGate { get; set; }
+		public int RecordedOverrides { get; set; }
+
 		public ShiftActionErrors Error { get; set; }
 
 		public bool Success => Error == ShiftActionErrors.None;

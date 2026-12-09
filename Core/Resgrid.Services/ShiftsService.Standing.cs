@@ -130,12 +130,13 @@ namespace Resgrid.Services
 		/// ended before today and rows that start later stay as they are; a member and group no longer listed ends yesterday (or the row is
 		/// deleted when it starts today); a new one starts today. The past is never rewritten (VS9).
 		/// </summary>
-		private async Task<StandingRosterEdit> PlanStandingSaveAsync(Shift dbShift, List<ShiftPerson> newPersonnel)
+		private async Task<StandingRosterEdit> PlanStandingSaveAsync(Shift dbShift, List<ShiftPerson> newPersonnel, ShiftManagementScope scope)
 		{
 			var department = await DepartmentOfAsync(dbShift);
-			var wanted = (newPersonnel ?? new List<ShiftPerson>()).Where(x => x != null && !String.IsNullOrWhiteSpace(x.UserId))
+			bool Editable(int? group) => scope.CanManageShiftGroup(dbShift, group);
+			var wanted = (newPersonnel ?? new List<ShiftPerson>()).Where(x => x != null && !String.IsNullOrWhiteSpace(x.UserId) && Editable(x.GroupId))
 				.Select(x => new StandingRosterMember(x.UserId, x.GroupId));
-			return StandingRoster.PlanReplace(dbShift.ShiftId, dbShift.Personnel, StandingRoster.LocalToday(department), wanted);
+			return StandingRoster.PlanReplace(dbShift.ShiftId, dbShift.Personnel, StandingRoster.LocalToday(department), wanted, Editable);
 		}
 
 		public async Task<ShiftActionResult<bool>> RemoveUserFromShiftDayGroupAsync(int shiftDayId, string userId, int? groupId, string removedByUserId, string note,
@@ -151,10 +152,6 @@ namespace Resgrid.Services
 
 			if (!entries.Any())
 				return ShiftActionResult<bool>.Fail(ShiftActionErrors.NotOnShift);
-
-			// The member's only group: the whole-day removal says the same thing and keeps one code path for notices.
-			if (schedule.Roster.Count(x => SameUser(x.UserId, userId)) == entries.Count)
-				return await RemoveUserFromShiftDayAsync(shiftDayId, userId, removedByUserId, note, cancellationToken);
 
 			var now = DateTime.UtcNow;
 			ShiftSignup marker = null;
@@ -188,17 +185,21 @@ namespace Resgrid.Services
 				}
 			}
 
-			await PublishRosterChangeAsync(schedule.Shift.DepartmentId, ShiftQueueTypes.DayRemoved, schedule.Shift.ShiftId, marker?.ShiftSignupId ?? 0, 0, removedByUserId);
-			await PublishMemberRemovedAsync(schedule.Shift, schedule.Day, group, userId, WorkflowSource(entries[0].Source),
-				SameUser(removedByUserId, userId) ? RemovalWithdrawn : RemovalBySupervisor, removedByUserId, true);
-			await RosterDayUpdatedAsync(schedule, ShiftRosterChanges.Removed);
-			await PromoteFromWaitlistAsync(schedule.Day.ShiftDayId, new[] { group }, removedByUserId, cancellationToken);
+			if (marker == null) return ShiftActionResult<bool>.Fail(ShiftActionErrors.NotOnShift);
+			await _admission.AfterCommitAsync(async () =>
+			{
+				await PublishRosterChangeAsync(schedule.Shift.DepartmentId, ShiftQueueTypes.DayRemoved, schedule.Shift.ShiftId, marker.ShiftSignupId, 0, removedByUserId);
+				await PublishMemberRemovedAsync(schedule.Shift, schedule.Day, group, userId, WorkflowSource(entries[0].Source),
+					SameUser(removedByUserId, userId) ? RemovalWithdrawn : RemovalBySupervisor, removedByUserId, true);
+				await RosterDayUpdatedAsync(schedule, ShiftRosterChanges.Removed);
+				await PromoteFromWaitlistAsync(schedule.Day.ShiftDayId, new[] { group }, removedByUserId, CancellationToken.None);
+			});
 
 			return ShiftActionResult<bool>.Ok(true);
 		}
 
 		public async Task<ShiftActionResult<ShiftSignup>> MoveUserOnShiftDayAsync(int shiftDayId, string userId, int? fromGroupId, int? toGroupId, string byUserId, string note,
-			CancellationToken cancellationToken = default(CancellationToken))
+			CancellationToken cancellationToken = default(CancellationToken), string laborRuleReason = null)
 		{
 			var from = NormalizeGroupId(fromGroupId);
 			var to = NormalizeGroupId(toGroupId);
@@ -206,29 +207,14 @@ namespace Resgrid.Services
 			if (String.IsNullOrWhiteSpace(userId) || from == to)
 				return ShiftActionResult<ShiftSignup>.Fail(ShiftActionErrors.InvalidRequest);
 
-			var schedule = await GetShiftDayScheduleAsync(shiftDayId);
-			if (schedule == null)
-				return ShiftActionResult<ShiftSignup>.Fail(ShiftActionErrors.NotFound);
+			return await _admission.MoveAsync(shiftDayId, from, userId, byUserId, async () =>
+			{
+				var assigned = await AssignUserToShiftDayAsync(shiftDayId, userId, to, byUserId, cancellationToken, laborRuleReason);
+				if (!assigned.Success) return assigned;
 
-			if (IsOver(schedule))
-				return ShiftActionResult<ShiftSignup>.Fail(ShiftActionErrors.DayInPast);
-
-			if (ValidateGroup(schedule.Shift, to, requireGroupWhenShiftHasGroups: false) != ShiftActionErrors.None)
-				return ShiftActionResult<ShiftSignup>.Fail(ShiftActionErrors.InvalidGroup);
-
-			if (!schedule.Roster.Any(x => SameUser(x.UserId, userId) && x.DepartmentGroupId == from))
-				return ShiftActionResult<ShiftSignup>.Fail(ShiftActionErrors.NotOnShift);
-
-			if (schedule.Roster.Any(x => SameUser(x.UserId, userId) && x.DepartmentGroupId == to && x.IsOnDuty()))
-				return ShiftActionResult<ShiftSignup>.Fail(ShiftActionErrors.AlreadyOnRoster);
-
-			// Add first, then take the old slot: a failure part way leaves the member on the day (in both groups) rather than off it.
-			var assigned = await AssignUserToShiftDayAsync(shiftDayId, userId, to, byUserId, cancellationToken);
-			if (!assigned.Success)
-				return assigned;
-
-			var removed = await RemoveUserFromShiftDayGroupAsync(shiftDayId, userId, from, byUserId, note, cancellationToken);
-			return removed.Success ? assigned : ShiftActionResult<ShiftSignup>.Fail(removed.Error);
+				var removed = await RemoveUserFromShiftDayGroupAsync(shiftDayId, userId, from, byUserId, note, cancellationToken);
+				return removed.Success ? assigned : ShiftActionResult<ShiftSignup>.Fail(removed.Error);
+			}, cancellationToken);
 		}
 	}
 }

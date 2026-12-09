@@ -179,6 +179,10 @@ namespace Resgrid.Tests.Web
 
 			// The library's reads return empty lists, except the version headers and a protocol's own versions.
 			_library = new Mock<IProtocolLibraryService>();
+			_library.Setup(x => x.GetLibraryHeadersAsync(DepartmentId)).ReturnsAsync(() => _protocols.Where(p => p.DepartmentId == DepartmentId).ToList());
+			_library.Setup(x => x.GetLibraryLabelsAsync(DepartmentId, It.IsAny<bool>())).ReturnsAsync(() => _versions.ToList());
+			_library.Setup(x => x.GetLibraryPageAsync(DepartmentId, It.IsAny<int[]>(), It.IsAny<string>(), It.IsAny<int>(), 50))
+				.ReturnsAsync((int _, int[] ids, string query, int page, int size) => (ids.ToList(), 1, 1));
 			_library.Setup(x => x.GetDepartmentVersionHeadersAsync(DepartmentId)).ReturnsAsync(() => _versions.ToList());
 			_library.Setup(x => x.GetDepartmentAudiencesAsync(DepartmentId)).ReturnsAsync(() => _audiences.ToList());
 			_library.Setup(x => x.GetCategoriesAsync(DepartmentId)).ReturnsAsync(new List<ProtocolCategory>());
@@ -486,6 +490,37 @@ namespace Resgrid.Tests.Web
 		}
 
 		#endregion c. v4 Sync Reference
+
+		[Test]
+		public async Task Legacy_routes_enforce_the_same_audience_as_the_library()
+		{
+			var api = new V4.CallProtocolsController(_protocolsService.Object, access: _access)
+			{
+				ControllerContext = new ControllerContext { HttpContext = SignIn(Member) }
+			};
+			var list = (await api.GetAllCallProtocols()).Value;
+			list.Data.Select(p => p.Id).Should().BeEquivalentTo(new[] { P1.ToString(), P5.ToString() });
+			(await api.GetProtocol(P2)).Result.Should().BeOfType<NotFoundResult>();
+			_protocolsService.Setup(x => x.GetAttachmentForDepartmentAsync(DepartmentId, 123))
+				.ReturnsAsync(new DispatchProtocolAttachment { DispatchProtocolId = P2, Data = new byte[] { 1 } });
+			(await api.GetFile(123)).Should().BeOfType<NotFoundResult>();
+		}
+
+		[TestCase(Member)]
+		[TestCase(Admin)]
+		public async Task Deleted_protocols_are_hidden_on_direct_and_bulk_reads(string user)
+		{
+			ById(P1).IsDeleted = true;
+			(await _access.GetReadableAsync(DepartmentId, user, P1)).Should().BeNull();
+			(await ReadableIdsAsync(user)).Should().NotContain(P1);
+		}
+
+		[Test]
+		public async Task Approvers_can_open_categories_without_author_permission()
+		{
+			(await WebLibrary(Approver).Categories()).Should().BeOfType<ViewResult>();
+			(await WebLibrary(Member).Categories()).Should().BeOfType<ForbidResult>();
+		}
 
 		#region d. Web library and detail
 

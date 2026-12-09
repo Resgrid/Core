@@ -1292,4 +1292,8 @@
     <value>Recargar</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="PersonnelLoading" xml:space="preserve"><value>Cargando personal…</value></data>
+  <data name="PersonnelLoadFailed" xml:space="preserve"><value>No se pudo cargar el personal. Vuelva a intentarlo antes de guardar.</value></data>
+  <data name="RetryPersonnel" xml:space="preserve"><value>Volver a cargar el personal</value></data>
+  <data name="PersonnelNotSaved" xml:space="preserve"><value>Se guardaron los detalles del turno. Los cambios de personal se omitieron porque la lista no terminó de cargarse. Abra el turno y vuelva a intentarlo.</value></data>
 </root>

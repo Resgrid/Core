@@ -1253,4 +1253,8 @@
     <value>Ricarica</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="PersonnelLoading" xml:space="preserve"><value>Caricamento del personale…</value></data>
+  <data name="PersonnelLoadFailed" xml:space="preserve"><value>Impossibile caricare il personale. Riprova prima di salvare.</value></data>
+  <data name="RetryPersonnel" xml:space="preserve"><value>Ricarica personale</value></data>
+  <data name="PersonnelNotSaved" xml:space="preserve"><value>Dettagli del turno salvati. Le modifiche al personale sono state ignorate perché il caricamento era incompleto. Riapri il turno e riprova.</value></data>
 </root>

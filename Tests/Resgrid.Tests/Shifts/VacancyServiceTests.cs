@@ -171,7 +171,7 @@ namespace Resgrid.Tests.Shifts
 				ShiftId = ShiftId, DepartmentId = Dept, Name = "A Shift",
 				Groups = new List<ShiftGroup> { new ShiftGroup { DepartmentGroupId = Station1 }, new ShiftGroup { DepartmentGroupId = Station2 } }
 			});
-			_shifts.Setup(s => s.AssignUserToShiftDayAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+			_shifts.Setup(s => s.AssignUserToShiftDayAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<CancellationToken>(), It.IsAny<string>()))
 				.ReturnsAsync(ShiftActionResult<ShiftSignup>.Ok(new ShiftSignup()));
 
 			_leave = new Mock<IMemberLeaveService>();
@@ -230,13 +230,16 @@ namespace Resgrid.Tests.Shifts
 			_communication = new Mock<ICommunicationService>();
 
 			SetUpHiring();
+			var admission = new Mock<IShiftAdmissionService>();
+			admission.Setup(x => x.TryFillAsync(It.IsAny<StaffingVacancy>(), It.IsAny<string>(), It.IsAny<Func<Task<bool>>>(), It.IsAny<CancellationToken>()))
+				.Returns((StaffingVacancy _, string _, Func<Task<bool>> fill, CancellationToken _) => fill());
 			_service = new VacancyService(_vacancyRows, _campaignRows, _offerRows, _log, _checkpoints, _timeOff.Object, _alerts.Object, _departments.Object,
 				_groups.Object, _roles.Object, _permissions.Object, _flags.Object, _settings.Object, _shifts.Object, _leave.Object,
 				new Mock<IUserProfileService>().Object, _events.Object, new Lazy<IRosterService>(() => _roster.Object),
 				new Lazy<IShiftPositionsService>(() => _positions.Object), new Lazy<IMemberAvailabilityService>(() => _availability.Object),
 				new Lazy<ILaborRulesService>(() => _labor.Object), new Lazy<IShiftCoverageService>(() => _coverage.Object),
 				new Lazy<ICertificationService>(() => _certifications.Object), new Lazy<IShiftOutreachService>(() => _outreach.Object),
-				new Lazy<ICommunicationService>(() => _communication.Object), new Lazy<ICallbackListService>(() => _hiring));
+				new Lazy<ICommunicationService>(() => _communication.Object), new Lazy<ICallbackListService>(() => _hiring), admission.Object);
 		}
 
 		// ---------------------------------------------------------------- helpers
@@ -530,7 +533,7 @@ namespace Resgrid.Tests.Shifts
 			OfferOf("u2").Status.Should().Be((int)VacancyOfferStatuses.Accepted);
 			OfferOf("u2").ResponseChannel.Should().Be((int)OutreachResponseChannels.Push);
 			OfferOf("u3").Status.Should().Be((int)VacancyOfferStatuses.TooLate);
-			_shifts.Verify(s => s.AssignUserToShiftDayAsync(DayId, "u2", Station1, Admin, It.IsAny<CancellationToken>()), Times.Once);
+			_shifts.Verify(s => s.AssignUserToShiftDayAsync(DayId, "u2", Station1, Admin, It.IsAny<CancellationToken>(), It.IsAny<string>()), Times.Once);
 			_roster.Verify(r => r.InvalidateAsync(Dept), Times.Once);
 			_sent.Where(s => s.Kind == OutreachKinds.OfferOutcome).Select(s => (s.UserId, s.Won)).Should().BeEquivalentTo(new[] { ("u2", (bool?)true), ("u3", (bool?)false) });
 			_workflow.Select(w => w.Change).Should().Equal(VacancyWorkflowChanges.OfferAccepted, VacancyWorkflowChanges.VacancyFilled);
@@ -562,7 +565,7 @@ namespace Resgrid.Tests.Shifts
 			results.Select(r => r.Outcome).Should().BeEquivalentTo(new[] { OfferResponseOutcomes.Filled, OfferResponseOutcomes.TooLate });
 			var winner = results[0].Outcome == OfferResponseOutcomes.Filled ? "u1" : "u2";
 			_vacancyRows.Get(vacancy.StaffingVacancyId).FilledByUserId.Should().Be(winner);
-			_shifts.Verify(s => s.AssignUserToShiftDayAsync(DayId, It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Once);
+			_shifts.Verify(s => s.AssignUserToShiftDayAsync(DayId, It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<CancellationToken>(), It.IsAny<string>()), Times.Once);
 			_offerRows.All.Count(o => o.Status == (int)VacancyOfferStatuses.Accepted).Should().Be(1);
 		}
 
@@ -639,7 +642,7 @@ namespace Resgrid.Tests.Shifts
 			outcome.Error.Should().Be(VacancyErrors.None);
 			_vacancyRows.Get(vacancy.StaffingVacancyId).FilledVia.Should().Be((int)VacancyFillMethods.Manual);
 			_labor.Verify(l => l.CompleteGateAsync(proceeds, Admin, It.IsAny<CancellationToken>()), Times.Once);
-			_shifts.Verify(s => s.AssignUserToShiftDayAsync(DayId, "u1", Station1, Admin, It.IsAny<CancellationToken>()), Times.Once);
+			_shifts.Verify(s => s.AssignUserToShiftDayAsync(DayId, "u1", Station1, Admin, It.IsAny<CancellationToken>(), "covering"), Times.Once);
 			_campaignRows.Get(campaign.VacancyCampaignId).Status.Should().Be((int)VacancyCampaignStatuses.Filled);
 			OfferOf("u2").Status.Should().Be((int)VacancyOfferStatuses.Withdrawn);
 			_audits.Should().ContainSingle(a => a.Type == AuditLogTypes.VacancyFilledManually && a.TargetUserId == "u1" && a.IpAddress == "10.0.0.1"

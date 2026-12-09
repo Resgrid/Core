@@ -531,27 +531,13 @@ namespace Resgrid.Web.Services.Controllers.v4
 			else
 				address = c.Address;
 
-			// Every protocol the call cited, including one taken off the call or deleted from the library since: the store apps
-			// read this payload as it is, and a removed protocol stays part of the call's record (marked by RemovedOn / IsDeleted).
-			var protocols = new List<DispatchProtocol>();
-			var protocolRows = new List<CallProtocol>();
-			foreach (var callProtocol in CallProtocolRowsForRead(c.Protocols))
-			{
-				var protocol = await _protocolsService.GetProtocolByIdAsync(callProtocol.DispatchProtocolId);
-
-				// Only a protocol of the call's own department: a row pointing at another department's protocol is never read out.
-				if (protocol != null && protocol.DepartmentId == c.DepartmentId)
-				{
-					protocols.Add(protocol);
-					protocolRows.Add(callProtocol);
-				}
-			}
+			var history = await _protocolsService.GetCallProtocolHistoryAsync(c.DepartmentId, CallProtocolRowsForRead(c.Protocols));
 
 			var callLocationPoi = c.LocationPoiId.HasValue ? await _callRoutesService.GetLocationPoiAsync(effectiveDepartmentId, c.LocationPoiId.Value) : null;
 			var callRouteNames = await GetRoutePlanNamesAsync(effectiveDepartmentId, new[] { c });
-			result.Data = ConvertCall(c, protocols, address, TimeZone, destinationPoi, callTypes, callLocationPoi, RoutePlanName(callRouteNames, c));
-			for (var i = 0; i < protocolRows.Count && i < result.Data.Protocols.Count; i++)
-				result.Data.Protocols[i].RemovedOn = protocolRows[i].RemovedOn;
+			result.Data = ConvertCall(c, null, address, TimeZone, destinationPoi, callTypes, callLocationPoi, RoutePlanName(callRouteNames, c));
+			foreach (var citation in history.Where(x => x.Definition.DepartmentId == c.DepartmentId))
+				result.Data.Protocols.Add(CallProtocolsController.ConvertCitation(citation, false));
 			ApplyProtectedReadMetadata(result.Data, protectedRead);
 
 			// Linked contacts with pre-plan / alert / hazard indicators (Contacts plan Phase A, 3a).
@@ -1097,16 +1083,9 @@ namespace Resgrid.Web.Services.Controllers.v4
 				}
 			}
 
-			// Every protocol the call cited, including one taken off the call or deleted from the library since (see GetCall).
-			foreach (var callProtocol in CallProtocolRowsForRead(call.Protocols))
-			{
-				var protocol = await _protocolsService.GetProtocolByIdAsync(callProtocol.DispatchProtocolId);
-
-				// Only a protocol of the call's own department: a row pointing at another department's protocol is never read out.
-				// With the row: how it came onto the call, the answers recorded then, and when it was taken off.
-				if (protocol != null && protocol.DepartmentId == call.DepartmentId)
-					result.Data.Protocols.Add(CallProtocolsController.ConvertProtocolData(protocol, callProtocol));
-			}
+			var history = await _protocolsService.GetCallProtocolHistoryAsync(call.DepartmentId, CallProtocolRowsForRead(call.Protocols));
+			foreach (var citation in history.Where(x => x.Definition.DepartmentId == call.DepartmentId))
+				result.Data.Protocols.Add(CallProtocolsController.ConvertCitation(citation, true));
 
 			// Runs of the call's route (M0322): which unit is on it and how far it got. Linked by the call itself, so runs stay listed
 			// after the call's route is changed or cleared.

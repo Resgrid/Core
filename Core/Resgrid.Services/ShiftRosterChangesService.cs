@@ -597,11 +597,11 @@ namespace Resgrid.Services
 			if (plan.Scope == RosterChangeScopes.FromThisDayOn)
 				await WriteStandingAsync(ctx, plan, cancellationToken);
 			else
-				await WriteDaysAsync(ctx, plan, note, cancellationToken);
+				await WriteDaysAsync(ctx, plan, note, laborRuleReason, cancellationToken);
 
 			outcome.Applied = true;
 
-			if (gate != null && gate.Items.Any() && plan.Items.Any(x => x.State == RosterChangeItemStates.Applied))
+			if (plan.Scope == RosterChangeScopes.FromThisDayOn && gate != null && gate.Items.Any() && plan.Items.Any(x => x.State == RosterChangeItemStates.Applied))
 			{
 				try
 				{
@@ -704,7 +704,7 @@ namespace Resgrid.Services
 		}
 
 		/// <summary>Day-level writes one by one: additions, then moves, then removals (a removal promotes the waitlist into a seat nobody else is taking).</summary>
-		private async Task WriteDaysAsync(Context ctx, Plan plan, string note, CancellationToken cancellationToken)
+		private async Task WriteDaysAsync(Context ctx, Plan plan, string note, string laborRuleReason, CancellationToken cancellationToken)
 		{
 			var order = plan.Items.Where(x => x.State == RosterChangeItemStates.Apply && x.ShiftDayId.HasValue)
 				.OrderBy(x => x.Kind == RosterChangeKinds.Add ? 0 : x.Kind == RosterChangeKinds.Move ? 1 : 2).ThenBy(x => x.Date).ToList();
@@ -721,11 +721,11 @@ namespace Resgrid.Services
 					switch (item.Kind)
 					{
 						case RosterChangeKinds.Add:
-							error = (await _shiftsService.AssignUserToShiftDayAsync(shiftDayId, item.UserId, item.ToGroupId, ctx.Actor.UserId, cancellationToken)).Error;
+							error = (await _shiftsService.AssignUserToShiftDayAsync(shiftDayId, item.UserId, item.ToGroupId, ctx.Actor.UserId, cancellationToken, laborRuleReason)).Error;
 							break;
 						case RosterChangeKinds.Move:
 							error = (await _shiftsService.MoveUserOnShiftDayAsync(shiftDayId, item.UserId, item.FromGroupId, item.ToGroupId, ctx.Actor.UserId,
-								trimmedNote, cancellationToken)).Error;
+								trimmedNote, cancellationToken, laborRuleReason)).Error;
 							break;
 						default:
 							error = item.FromGroupId.HasValue

@@ -49,7 +49,6 @@ namespace Resgrid.Web.Services.Controllers.v4
 		private readonly IPersonnelRolesService _personnelRolesService;
 		private readonly IAuthorizationService _authorizationService;
 		private readonly IShiftPositionsService _positionsService;
-		private readonly ILaborRulesService _laborRulesService;
 		private readonly IUnitsService _unitsService;
 		private readonly IWorkShiftsService _workShiftsService;
 		private readonly IFeatureToggleService _featureToggleService;
@@ -57,7 +56,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 		public ShiftBoardController(IShiftsService shiftsService, IRosterService rosterService, IDepartmentsService departmentsService,
 			IDepartmentGroupsService departmentGroupsService, IPersonnelRolesService personnelRolesService, IAuthorizationService authorizationService,
-			IShiftPositionsService positionsService, ILaborRulesService laborRulesService, IUnitsService unitsService, IWorkShiftsService workShiftsService,
+			IShiftPositionsService positionsService, IUnitsService unitsService, IWorkShiftsService workShiftsService,
 			IFeatureToggleService featureToggleService, IShiftRosterChangesService rosterChangesService)
 		{
 			_rosterChangesService = rosterChangesService;
@@ -68,7 +67,6 @@ namespace Resgrid.Web.Services.Controllers.v4
 			_personnelRolesService = personnelRolesService;
 			_authorizationService = authorizationService;
 			_positionsService = positionsService;
-			_laborRulesService = laborRulesService;
 			_unitsService = unitsService;
 			_workShiftsService = workShiftsService;
 			_featureToggleService = featureToggleService;
@@ -179,15 +177,14 @@ namespace Resgrid.Web.Services.Controllers.v4
 			if (input.Scope == (int)BoardChangeScopes.FromThisDayOn)
 				return await FromThisDayOnAsync(target, RosterChange.Add(input.UserId, groupId), input.LaborRuleReason, null, cancellationToken);
 
-			var gate = await LaborRuleGateAsync(input.ShiftDayId, input.UserId, input.LaborRuleReason, cancellationToken);
+			var assigned = await _shiftsService.AssignUserToShiftDayAsync(input.ShiftDayId, input.UserId, groupId, UserId, cancellationToken, input.LaborRuleReason);
+			var gate = assigned.LaborGate ?? LaborRuleGate.Open;
 			if (!gate.Proceeds)
 				return await RefusalAsync(gate, input.ShiftDayId);
 
-			var assigned = await _shiftsService.AssignUserToShiftDayAsync(input.ShiftDayId, input.UserId, groupId, UserId, cancellationToken);
 			if (!assigned.Success)
 				return await ActionAsync(ShiftsApi.ToErrorCode(assigned.Error), input.ShiftDayId);
 
-			await _laborRulesService.CompleteGateAsync(gate, UserId, cancellationToken);
 			return await ActionAsync(null, input.ShiftDayId, assigned.Item?.ShiftSignupId.ToString(CultureInfo.InvariantCulture), gate);
 		}
 
@@ -228,15 +225,14 @@ namespace Resgrid.Web.Services.Controllers.v4
 				return await FromThisDayOnAsync(target, RosterChange.Move(input.UserId, fromGroupId, toGroupId), input.LaborRuleReason, input.Note,
 					cancellationToken);
 
-			var gate = await LaborRuleGateAsync(input.ShiftDayId, input.UserId, input.LaborRuleReason, cancellationToken);
+			var moved = await _shiftsService.MoveUserOnShiftDayAsync(input.ShiftDayId, input.UserId, fromGroupId, toGroupId, UserId, input.Note, cancellationToken, input.LaborRuleReason);
+			var gate = moved.LaborGate ?? LaborRuleGate.Open;
 			if (!gate.Proceeds)
 				return await RefusalAsync(gate, input.ShiftDayId);
 
-			var moved = await _shiftsService.MoveUserOnShiftDayAsync(input.ShiftDayId, input.UserId, fromGroupId, toGroupId, UserId, input.Note, cancellationToken);
 			if (!moved.Success)
 				return await ActionAsync(ShiftsApi.ToErrorCode(moved.Error), input.ShiftDayId);
 
-			await _laborRulesService.CompleteGateAsync(gate, UserId, cancellationToken);
 			return await ActionAsync(null, input.ShiftDayId, moved.Item?.ShiftSignupId.ToString(CultureInfo.InvariantCulture), gate);
 		}
 
@@ -310,15 +306,14 @@ namespace Resgrid.Web.Services.Controllers.v4
 			if (target.Schedule.Roster.Any(x => SameUser(x.UserId, input.UserId) && x.DepartmentGroupId == position.DepartmentGroupId && x.IsOnDuty()))
 				return await ActionAsync(null, input.ShiftDayId);
 
-			var gate = await LaborRuleGateAsync(input.ShiftDayId, input.UserId, input.LaborRuleReason, cancellationToken);
+			var assigned = await _shiftsService.AssignUserToShiftDayAsync(input.ShiftDayId, input.UserId, position.DepartmentGroupId, UserId, cancellationToken, input.LaborRuleReason);
+			var gate = assigned.LaborGate ?? LaborRuleGate.Open;
 			if (!gate.Proceeds)
 				return await RefusalAsync(gate, input.ShiftDayId);
 
-			var assigned = await _shiftsService.AssignUserToShiftDayAsync(input.ShiftDayId, input.UserId, position.DepartmentGroupId, UserId, cancellationToken);
 			if (!assigned.Success)
 				return await ActionAsync(ShiftsApi.ToErrorCode(assigned.Error), input.ShiftDayId);
 
-			await _laborRulesService.CompleteGateAsync(gate, UserId, cancellationToken);
 			return await ActionAsync(null, input.ShiftDayId, assigned.Item?.ShiftSignupId.ToString(CultureInfo.InvariantCulture), gate);
 		}
 
@@ -505,14 +500,6 @@ namespace Resgrid.Web.Services.Controllers.v4
 			if (outcome.LaborGate != null && (outcome.LaborGate.HasFindings || !String.IsNullOrEmpty(error)))
 				reply.Value.LaborRuleFindings = LaborRuleApi.FindingsData(outcome.LaborGate);
 			return reply;
-		}
-
-		private async Task<LaborRuleGate> LaborRuleGateAsync(int shiftDayId, string memberUserId, string reason, CancellationToken cancellationToken)
-		{
-			var input = await _laborRulesService.BuildShiftDayInputAsync(DepartmentId, shiftDayId, memberUserId, LaborRulePoints.Assign, cancellationToken);
-			return input == null
-				? LaborRuleGate.Open
-				: await _laborRulesService.GateAsync(new[] { input }, UserId, reason, cancellationToken) ?? LaborRuleGate.Open;
 		}
 
 		private async Task<ActionResult<ShiftBoardActionResult>> RefusalAsync(LaborRuleGate gate, int shiftDayId)

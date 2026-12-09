@@ -23,5 +23,8 @@ namespace Resgrid.Model.Repositories
 		/// <param name="shiftDayId">The shift day identifier.</param>
 		/// <returns>Task&lt;ShiftDay&gt;.</returns>
 		Task<ShiftDay> GetShiftDayByIdAsync(int shiftDayId);
+
+		/// <summary>Serialize admission until the current unit of work commits or rolls back.</summary>
+		Task LockForAdmissionAsync(int shiftDayId, System.Threading.CancellationToken cancellationToken);
 	}
 }

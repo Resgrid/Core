@@ -73,7 +73,18 @@ namespace Resgrid.Tests.WorkforcePro
 			_events.Setup(e => e.SendMessage(It.IsAny<WorkforceProAdminWorkflowEvent>())).Callback((WorkforceProAdminWorkflowEvent e) => _workflow.Add(e));
 		}
 
-		private WorkforceProSeatService Service() => new WorkforceProSeatService(_seats.Object, _access, _departments.Object, _events.Object);
+		private WorkforceProSeatService Service() => new WorkforceProSeatService(_seats.Object, _access, _departments.Object, _events.Object,
+			Mock.Of<Resgrid.Model.Repositories.Queries.IUnitOfWork>(), Mock.Of<IWorkforceRowRepository>());
+
+		[Test]
+		public async Task Failed_insert_does_not_report_or_audit_a_new_seat()
+		{
+			_seats.Setup(x => x.AddAsync(It.IsAny<WorkforceProSeat>(), It.IsAny<CancellationToken>())).ReturnsAsync(false);
+			Func<Task> change = () => Service().SetSeatAsync(DepartmentId, Member, true, Admin);
+			await change.Should().ThrowAsync<InvalidOperationException>();
+			_workflow.Should().BeEmpty();
+			_audits.Should().BeEmpty();
+		}
 
 		private void Fill(int count)
 		{

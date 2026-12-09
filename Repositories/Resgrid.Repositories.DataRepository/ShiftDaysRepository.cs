@@ -30,6 +30,16 @@ namespace Resgrid.Repositories.DataRepository
 			_unitOfWork = unitOfWork;
 		}
 
+		public async Task LockForAdmissionAsync(int shiftDayId, System.Threading.CancellationToken cancellationToken)
+		{
+			var transaction = _unitOfWork.Transaction ?? throw new InvalidOperationException("Admission requires a transaction.");
+			var table = $"{_sqlConfiguration.SchemaName}.{_sqlConfiguration.ShiftDaysTable}";
+			var sql = Config.DataConfig.DatabaseType == Config.DatabaseTypes.Postgres
+				? $"SELECT ShiftDayId FROM {table} WHERE ShiftDayId = @shiftDayId FOR UPDATE"
+				: $"SELECT ShiftDayId FROM {table} WITH (UPDLOCK, HOLDLOCK) WHERE ShiftDayId = @shiftDayId";
+			await transaction.Connection.ExecuteScalarAsync<int?>(new Dapper.CommandDefinition(sql, new { shiftDayId }, transaction, cancellationToken: cancellationToken));
+		}
+
 		public async Task<IEnumerable<ShiftDay>> GetAllShiftDaysByShiftIdAsync(int shiftId)
 		{
 			try

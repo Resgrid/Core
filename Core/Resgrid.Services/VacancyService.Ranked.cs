@@ -726,8 +726,10 @@ namespace Resgrid.Services
 				bool filled;
 				try
 				{
-					filled = await _vacancyRows.TryFillForCampaignAsync(departmentId, vacancy.StaffingVacancyId, campaign.VacancyCampaignId, bid.VacancyOfferId,
-						bid.UserId, (int)VacancyFillMethods.Offer, nowUtc, bid.UserId, cancellationToken);
+					var claim = await ClaimAsync(vacancy, bid.UserId, campaign.StartedByUserId, null, () =>
+						_vacancyRows.TryFillForCampaignAsync(departmentId, vacancy.StaffingVacancyId, campaign.VacancyCampaignId, bid.VacancyOfferId,
+							bid.UserId, (int)VacancyFillMethods.Offer, nowUtc, bid.UserId, cancellationToken), cancellationToken);
+					filled = claim.Error == VacancyErrors.None;
 				}
 				catch
 				{
@@ -777,7 +779,6 @@ namespace Resgrid.Services
 			await LogAsync(departmentId, vacancy.StaffingVacancyId, VacancyOfferActions.Awarded, nowUtc, offer: winner, cancellationToken: cancellationToken);
 			await ChargeAsync(campaign, vacancy, winner, CallbackChargeKinds.Accepted, winner.UserId, cancellationToken);
 			Publish(vacancy, VacancyWorkflowChanges.OfferAccepted, campaign, winner.UserId, nowUtc);
-			await AssignAsync(vacancy, winner.UserId, campaign.StartedByUserId, cancellationToken);
 			await LogAsync(departmentId, vacancy.StaffingVacancyId, VacancyOfferActions.Filled, nowUtc, offer: winner, actorUserId: winner.UserId,
 				cancellationToken: cancellationToken);
 			await CloseBatchSiblingsAsync(campaign, winner, VacancyOfferStatuses.Withdrawn, nowUtc, cancellationToken);
@@ -995,20 +996,19 @@ namespace Resgrid.Services
 				cancellationToken);
 			result.Snapshot = snapshot;
 			// A holdover of a seat the start-time sweep expired unfilled takes it from Expired (only while it has not ended); otherwise Open/Offering.
-			var filled = vacancy.Status == (int)VacancyStatuses.Expired
+			var claim = await ClaimAsync(vacancy, userId, actor?.UserId, request?.LaborRuleReason, async () => vacancy.Status == (int)VacancyStatuses.Expired
 				? request?.IsHoldover == true && await _vacancyRows.TryFillHoldoverAsync(departmentId, vacancy.StaffingVacancyId, userId,
 					(int)VacancyFillMethods.ForcedHire, nowUtc, actor?.UserId, cancellationToken)
 				: await _vacancyRows.TryFillAsync(departmentId, vacancy.StaffingVacancyId, userId, (int)VacancyFillMethods.ForcedHire, nowUtc, actor?.UserId,
-					cancellationToken);
-			if (!filled)
-				return HiringOutcome<ForcedHireResult>.FromVacancy(VacancyErrors.NotOpen);
+					cancellationToken), cancellationToken);
+			if (claim.Error != VacancyErrors.None)
+				return HiringOutcome<ForcedHireResult>.FromVacancy(claim.Error, claim.Gate);
 			vacancy.Status = (int)VacancyStatuses.Filled;
 			vacancy.FilledByUserId = userId;
 			vacancy.FilledVia = (int)VacancyFillMethods.ForcedHire;
 			vacancy.FilledOn = nowUtc;
 
-			// The seat is the member's from here: the follow-up work is not cut off by the caller's cancellation, the roster assignment comes
-			// first, and nothing after the fill (the override record, the ledger) can keep it from running.
+			// The vacancy and assignment have committed. Finish the audit and ledger even if the caller disconnects.
 			var committed = CancellationToken.None;
 			if (gate != null)
 			{
@@ -1021,7 +1021,6 @@ namespace Resgrid.Services
 					Logging.LogException(ex, "Hiring assistant: the labor rule override of a forced hire could not be recorded.");
 				}
 			}
-			await AssignAsync(vacancy, userId, actor?.UserId, committed);
 
 			// The ledger: every member passed over with the reason, then the forced hire (no hours by default). Evidence: a failed charge is
 			// logged and never undoes the hire.

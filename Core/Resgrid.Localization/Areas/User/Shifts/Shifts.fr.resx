@@ -1253,4 +1253,8 @@
     <value>Recharger</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="PersonnelLoading" xml:space="preserve"><value>Chargement du personnel…</value></data>
+  <data name="PersonnelLoadFailed" xml:space="preserve"><value>Impossible de charger le personnel. Réessayez avant d’enregistrer.</value></data>
+  <data name="RetryPersonnel" xml:space="preserve"><value>Recharger le personnel</value></data>
+  <data name="PersonnelNotSaved" xml:space="preserve"><value>Les détails de la garde ont été enregistrés. Le chargement incomplet a empêché la mise à jour du personnel. Rouvrez la garde et réessayez.</value></data>
 </root>

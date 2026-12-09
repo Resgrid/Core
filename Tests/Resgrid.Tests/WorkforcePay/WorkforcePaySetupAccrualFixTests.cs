@@ -241,6 +241,8 @@ namespace Resgrid.Tests.WorkforcePay
 		/// <summary>The in-memory row store, recording the size of every IN list a read sends (one SQL parameter per item on SQL Server).</summary>
 		private sealed class PayRows : IWorkforceRowRepository
 		{
+			public Task<List<WorkforceTimePunch>> EffectivePunchesAsync(int departmentId, string userId, DateTime? fromUtc, DateTime? untilUtc, bool single = false, bool newestFirst = false) =>
+				Inner.EffectivePunchesAsync(departmentId, userId, fromUtc, untilUtc, single, newestFirst);
 			public readonly ShiftLogRows Inner = new ShiftLogRows();
 			public int MaxInList;
 			public int InListReads;

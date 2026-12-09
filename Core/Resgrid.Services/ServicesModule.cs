@@ -294,6 +294,7 @@ namespace Resgrid.Services
 			builder.RegisterType<NumbersService>().As<INumbersService>().InstancePerLifetimeScope();
 			builder.RegisterType<TextCommandService>().As<ITextCommandService>().InstancePerLifetimeScope();
 			builder.RegisterType<NotificationService>().As<INotificationService>().InstancePerLifetimeScope();
+			builder.RegisterType<ShiftAdmissionService>().As<IShiftAdmissionService>().InstancePerLifetimeScope();
 			builder.RegisterType<ShiftsService>().As<IShiftsService>().InstancePerLifetimeScope();
 			builder.RegisterType<RosterService>().As<IRosterService>().InstancePerLifetimeScope();
 			builder.RegisterType<ShiftStaffingAutomationService>().As<IShiftStaffingAutomationService>().InstancePerLifetimeScope();

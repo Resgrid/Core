@@ -1,4 +1,5 @@
 using System;
+using Resgrid.Model.WorkforcePay;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -71,6 +72,11 @@ namespace Resgrid.Model.Repositories
 			}
 			return rows.Skip(skip).Take(take).ToList();
 		}
+
+		/// <summary>Effective punches in [fromUtc, untilUtc), accounting for replacements anywhere in history.
+		/// Request a single row for the nearest boundary punch or the current clock state.</summary>
+		Task<List<WorkforceTimePunch>> EffectivePunchesAsync(int departmentId, string userId, DateTime? fromUtc, DateTime? untilUtc, bool single = false, bool newestFirst = false) =>
+			throw new NotSupportedException("This store does not support time punches.");
 
 		Task<int> CountAsync<T>(int departmentId, object filter = null) where T : WorkforceRow;
 		Task InsertAsync<T>(T row) where T : WorkforceRow;

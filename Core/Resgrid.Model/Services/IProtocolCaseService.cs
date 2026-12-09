@@ -16,16 +16,16 @@ namespace Resgrid.Model.Services
 		/// The case flow of a published, enabled Dispatch protocol of the department: its version in force and the graph, when the graph is
 		/// valid. Null when the protocol is not the department's, has no version in force, or has no valid graph.
 		/// </summary>
-		Task<ProtocolCaseDefinition> GetDefinitionAsync(int departmentId, int protocolId);
+		Task<ProtocolCaseDefinition> GetDefinitionAsync(int departmentId, string userId, int protocolId);
 
 		/// <summary>The definitions of every published Dispatch protocol of the department that has a valid case flow.</summary>
-		Task<List<ProtocolCaseDefinition>> GetDefinitionsAsync(int departmentId);
+		Task<List<ProtocolCaseDefinition>> GetDefinitionsAsync(int departmentId, string userId);
 
 		/// <summary>The graph of a cited version, when it is the department's and valid; null otherwise.</summary>
 		Task<ProtocolDecisionGraph> GetGraphForVersionAsync(int departmentId, int protocolVersionId);
 
 		/// <summary>Walks the protocol's case flow with the answers (a preview for clients; nothing is saved).</summary>
-		Task<ProtocolCaseResult> EvaluateAsync(int departmentId, int protocolId, ProtocolCaseInput input);
+		Task<ProtocolCaseResult> EvaluateAsync(int departmentId, string userId, int protocolId, ProtocolCaseInput input);
 
 		/// <summary>
 		/// Overrides (or restores) the determinant of a call protocol's case after the call was saved. A determinant other than the computed one
@@ -47,7 +47,7 @@ namespace Resgrid.Model.Services
 		/// The audio of an instruction step marked "speak" (Piper TTS through the dispatch voice prompt path), as one or more URLs to play in
 		/// order. Empty when the step is not an instruction to speak or TTS is not available.
 		/// </summary>
-		Task<List<Uri>> GetInstructionAudioAsync(int departmentId, int protocolId, string nodeKey, CancellationToken cancellationToken = default);
+		Task<List<Uri>> GetInstructionAudioAsync(int departmentId, string userId, int protocolId, string nodeKey, CancellationToken cancellationToken = default);
 	}
 
 	/// <summary>A protocol's case flow as clients run it.</summary>

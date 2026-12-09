@@ -14,6 +14,7 @@ using Resgrid.Model.Repositories;
 using Resgrid.Model.Roster;
 using Resgrid.Model.Rotations;
 using Resgrid.Model.Services;
+using Resgrid.Model.ShiftBids;
 
 namespace Resgrid.Services
 {
@@ -226,18 +227,52 @@ namespace Resgrid.Services
 			if (schedule?.Shift == null || schedule.Shift.DepartmentId != departmentId)
 				return null;
 
-			var result = new ShiftDayPositions
-			{
-				ShiftId = schedule.Shift.ShiftId,
-				ShiftDayId = shiftDayId,
-				StartsOnUtc = schedule.StartsOnUtc,
-				EndsOnUtc = schedule.EndsOnUtc
-			};
 			var positions = await GetPositionsAsync(departmentId, schedule.Shift.ShiftId);
-			if (positions.Count == 0)
-				return result;
+			if (positions.Count == 0) return EmptyDay(schedule, shiftDayId);
+			return await EvaluateScheduleAsync(departmentId, schedule, shiftDayId, positions,
+				RoleIndex(await _roles.GetAllRolesForUsersInDepartmentAsync(departmentId)),
+				await _roster.Value.GetPolicyAsync(departmentId) ?? new ShiftRosterPolicy(), await GetCoveragesAsync(departmentId),
+				await _overrides.GetForDayAsync(departmentId, shiftDayId) ?? new List<ShiftSeatOverride>(),
+				await ReadHoldersAsync(departmentId, new[] { schedule.Shift.ShiftId }), atUtc, includeSuggestions);
+		}
 
-			var rolesByUser = RoleIndex(await _roles.GetAllRolesForUsersInDepartmentAsync(departmentId));
+		private static ShiftDayPositions EmptyDay(ShiftDaySchedule schedule, int dayId) => new ShiftDayPositions
+		{
+			ShiftId = schedule.Shift.ShiftId, ShiftDayId = dayId, StartsOnUtc = schedule.StartsOnUtc, EndsOnUtc = schedule.EndsOnUtc
+		};
+
+		public async Task<Dictionary<int, ShiftDayPositions>> EvaluateRangeAsync(int departmentId, IReadOnlyCollection<ShiftDaySchedule> schedules, ShiftRosterPolicy policy, CancellationToken cancellationToken = default)
+		{
+			if (departmentId <= 0 || schedules.Any(s => s?.Day == null || s.Shift?.DepartmentId != departmentId)
+				|| !await _rotations.IsEnabledAsync(departmentId)) return null;
+
+			var days = schedules.ToDictionary(s => s.Day.ShiftDayId, s => EmptyDay(s, s.Day.ShiftDayId));
+			var positions = (await _positions.GetForShiftsAsync(departmentId, schedules.Select(s => s.Shift.ShiftId).Distinct().ToArray()))
+				.ToLookup(p => p.ShiftId);
+			var staffed = schedules.Where(s => positions.Contains(s.Shift.ShiftId)).ToList();
+			if (staffed.Count == 0) return days;
+
+			var roles = RoleIndex(await _roles.GetAllRolesForUsersInDepartmentAsync(departmentId));
+			policy ??= await _roster.Value.GetPolicyAsync(departmentId) ?? new ShiftRosterPolicy();
+			var coverages = await GetCoveragesAsync(departmentId);
+			var overrides = (await _overrides.GetForDaysAsync(departmentId, staffed.Select(s => s.Day.ShiftDayId).ToArray())).ToLookup(o => o.ShiftDayId);
+			var holders = await ReadHoldersAsync(departmentId, positions.Select(g => g.Key).ToArray());
+			foreach (var schedule in staffed)
+			{
+				cancellationToken.ThrowIfCancellationRequested();
+				var id = schedule.Day.ShiftDayId;
+				days[id] = await EvaluateScheduleAsync(departmentId, schedule, id, positions[schedule.Shift.ShiftId].ToList(),
+					roles, policy, coverages, overrides[id].ToList(), holders, null, false);
+			}
+			return days;
+		}
+
+		private async Task<ShiftDayPositions> EvaluateScheduleAsync(int departmentId, ShiftDaySchedule schedule, int shiftDayId,
+			List<ShiftPosition> positions, Dictionary<string, List<int>> rolesByUser, ShiftRosterPolicy policy,
+			List<PersonnelRoleCoverage> coverages, List<ShiftSeatOverride> overrides, ILookup<int, WorkforcePositionHolder> holders,
+			DateTime? atUtc, bool includeSuggestions)
+		{
+			var result = EmptyDay(schedule, shiftDayId);
 			List<SeatCandidate> candidates;
 			if (atUtc.HasValue && schedule.StartsOnUtc != default && atUtc.Value >= schedule.StartsOnUtc && atUtc.Value < schedule.EndsOnUtc)
 			{
@@ -264,13 +299,10 @@ namespace Resgrid.Services
 
 			// The department's roster certification checks (Roster Settings, SM1) bound every seat: Off skips the reads (every member qualifies),
 			// Block makes every seat Block whatever the position says, Warn leaves each position's own mode.
-			var policy = await _roster.Value.GetPolicyAsync(departmentId) ?? new ShiftRosterPolicy();
 			if (policy.Qualification == RosterQualificationModes.Block)
 				positions = positions.Select(AsBlock).ToList();
 
 			var day = schedule.StartsOnUtc == default ? DateTime.UtcNow : schedule.StartsOnUtc;
-			var coverages = await GetCoveragesAsync(departmentId);
-			var overrides = await _overrides.GetForDayAsync(departmentId, shiftDayId) ?? new List<ShiftSeatOverride>();
 			var cache = new Dictionary<string, SeatQualification>(StringComparer.OrdinalIgnoreCase);
 			// Qualification is read once per member and role before the pure evaluator runs.
 			foreach (var position in positions.Where(p => p.RequiredRoleId.HasValue && policy.Qualification != RosterQualificationModes.Off))
@@ -287,9 +319,11 @@ namespace Resgrid.Services
 			if (schedule.StartsOnUtc != default && at >= schedule.StartsOnUtc)
 				minute = (int)((at - schedule.StartsOnUtc).TotalMinutes % 1440);
 
+			result.SeatHoldersUnavailable = holders == null;
+			var effective = holders == null || schedule.Day == null ? new List<(int, string)>()
+				: holders[schedule.Shift.ShiftId].Where(h => h.IsEffectiveOn(schedule.Day.Day.Date)).Select(h => (h.ShiftPositionId, h.UserId)).ToList();
 			result.Positions = ShiftPositionEvaluator.Evaluate(positions, candidates, coverages,
-				(userId, roleId) => cache.TryGetValue(userId + "|" + roleId, out var q) ? q : SeatQualification.Qualified, minute, overrides,
-				await SeatHoldersAsync(departmentId, schedule, result));
+				(userId, roleId) => cache.TryGetValue(userId + "|" + roleId, out var q) ? q : SeatQualification.Qualified, minute, overrides, effective);
 			result.RequiredShortfall = ShiftPositionEvaluator.RequiredShortfall(result.Positions);
 
 			if (includeSuggestions && result.Positions.Any(f => f.Active && f.Shortfall > 0))
@@ -297,43 +331,33 @@ namespace Resgrid.Services
 			return result;
 		}
 
-		/// <summary>The workforce store's largest page (it refuses a bigger one); <see cref="SeatHoldersAsync"/> reads past it.</summary>
 		internal const int SeatHolderPage = 5000;
 
-		/// <summary>
-		/// The standing seat holders on the day (Workforce Pro SM8 position bids): read from the bid store whenever rows exist, so a lapse or the
-		/// bids flag going off keeps the seats members won (the data is kept; nothing new is picked). A read that fails seats as if there were none
-		/// and says so on <paramref name="fill"/> (<see cref="ShiftDayPositions.SeatHoldersUnavailable"/>).
-		/// </summary>
-		private async Task<List<(int ShiftPositionId, string UserId)>> SeatHoldersAsync(int departmentId, ShiftDaySchedule schedule, ShiftDayPositions fill)
+		// Read each shift's standing holders once. Apply effective dates separately for each day.
+		private async Task<ILookup<int, WorkforcePositionHolder>> ReadHoldersAsync(int departmentId, int[] shiftIds)
 		{
-			var result = new List<(int, string)>();
-			if (_workforceRows == null || schedule?.Day == null || schedule.Shift == null)
-				return result;
+			var rows = new List<WorkforcePositionHolder>();
+			if (_workforceRows == null) return rows.ToLookup(h => h.ShiftId);
 			try
 			{
-				var day = schedule.Day.Day.Date;
-				// Every holder row of the shift, a repository page at a time: ended holds stay as history, so the effective ones can sit past
-				// any single page (oldest first), and stopping at one page would drop a standing seat holder.
 				var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-				for (var skip = 0; ; skip += SeatHolderPage)
+				foreach (var chunk in shiftIds.Chunk(1000))
 				{
-					var page = await _workforceRows.ListAsync<Resgrid.Model.ShiftBids.WorkforcePositionHolder>(departmentId, new { ShiftId = schedule.Shift.ShiftId },
-						skip, SeatHolderPage) ?? new List<Resgrid.Model.ShiftBids.WorkforcePositionHolder>();
-					foreach (var h in page)
-						if (h != null && (h.Id == null || seen.Add(h.Id)) && h.IsEffectiveOn(day))
-							result.Add((h.ShiftPositionId, h.UserId));
-					if (page.Count < SeatHolderPage)
-						break;
+					for (var skip = 0; ; skip += SeatHolderPage)
+					{
+						var page = await _workforceRows.ListAsync<WorkforcePositionHolder>(departmentId, new { ShiftId = chunk }, skip, SeatHolderPage)
+							?? new List<WorkforcePositionHolder>();
+						rows.AddRange(page.Where(h => h != null && (h.Id == null || seen.Add(h.Id))));
+						if (page.Count < SeatHolderPage) break;
+					}
 				}
+				return rows.ToLookup(h => h.ShiftId);
 			}
 			catch (Exception ex) when (!(ex is OperationCanceledException))
 			{
 				Logging.LogException(ex, "Shift positions: the standing seat holders could not be read; seats are filled without them.");
-				if (fill != null)
-					fill.SeatHoldersUnavailable = true;
+				return null;
 			}
-			return result;
 		}
 
 		/// <summary>

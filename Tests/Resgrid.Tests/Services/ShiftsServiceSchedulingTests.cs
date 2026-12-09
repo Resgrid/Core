@@ -136,7 +136,9 @@ namespace Resgrid.Tests.Services
 				_shiftSignupRepository.Object, _shiftSignupTradeRepository.Object, _personnelRolesService.Object, _shiftSignupTradeUserRepository.Object,
 				_shiftSignupTradeUserShiftsRepository.Object, new Mock<IShiftStaffingRepository>().Object, new Mock<IShiftStaffingPersonRepository>().Object,
 				_departmentsService.Object, _departmentGroupsService.Object, new Mock<IShiftGroupAssignmentsRepository>().Object, _shiftGroupRolesRepository.Object,
-				_eventAggregator.Object, _departmentSettingsService.Object, roster: new Lazy<IRosterService>(() => BuildRoster(null)));
+				_eventAggregator.Object, _departmentSettingsService.Object, roster: new Lazy<IRosterService>(() => BuildRoster(null)),
+				admission: Resgrid.Tests.Shifts.AdmissionFixture.Create(_shiftDaysRepository.Object, _shiftSignupRepository.Object, _departmentsService.Object, _departmentSettingsService.Object, _personnelRolesService.Object,
+					new Lazy<IRosterService>(() => BuildRoster(null))));
 		}
 
 		private List<ShiftGroup> _groups;
@@ -459,7 +461,9 @@ namespace Resgrid.Tests.Services
 				_shiftSignupRepository.Object, _shiftSignupTradeRepository.Object, _personnelRolesService.Object, _shiftSignupTradeUserRepository.Object,
 				_shiftSignupTradeUserShiftsRepository.Object, new Mock<IShiftStaffingRepository>().Object, new Mock<IShiftStaffingPersonRepository>().Object,
 				_departmentsService.Object, _departmentGroupsService.Object, new Mock<IShiftGroupAssignmentsRepository>().Object, _shiftGroupRolesRepository.Object,
-				_eventAggregator.Object, _departmentSettingsService.Object, memberLeaveService: leave.Object, roster: new Lazy<IRosterService>(() => BuildRoster(leave.Object)));
+				_eventAggregator.Object, _departmentSettingsService.Object, memberLeaveService: leave.Object, roster: new Lazy<IRosterService>(() => BuildRoster(leave.Object)),
+				admission: Resgrid.Tests.Shifts.AdmissionFixture.Create(_shiftDaysRepository.Object, _shiftSignupRepository.Object, _departmentsService.Object, _departmentSettingsService.Object, _personnelRolesService.Object,
+					new Lazy<IRosterService>(() => BuildRoster(leave.Object))));
 
 			// 72 hours from 08:00 on the 1st, to 08:00 on the 4th: a fixed two days (to the 3rd) missed leave that starts on the 3rd.
 			_shift.StartTime = "08:00";
@@ -498,7 +502,9 @@ namespace Resgrid.Tests.Services
 				_shiftSignupRepository.Object, _shiftSignupTradeRepository.Object, _personnelRolesService.Object, _shiftSignupTradeUserRepository.Object,
 				_shiftSignupTradeUserShiftsRepository.Object, new Mock<IShiftStaffingRepository>().Object, new Mock<IShiftStaffingPersonRepository>().Object,
 				_departmentsService.Object, _departmentGroupsService.Object, new Mock<IShiftGroupAssignmentsRepository>().Object, _shiftGroupRolesRepository.Object,
-				_eventAggregator.Object, _departmentSettingsService.Object, memberLeaveService: leave.Object, roster: new Lazy<IRosterService>(() => BuildRoster(leave.Object)));
+				_eventAggregator.Object, _departmentSettingsService.Object, memberLeaveService: leave.Object, roster: new Lazy<IRosterService>(() => BuildRoster(leave.Object)),
+				admission: Resgrid.Tests.Shifts.AdmissionFixture.Create(_shiftDaysRepository.Object, _shiftSignupRepository.Object, _departmentsService.Object, _departmentSettingsService.Object, _personnelRolesService.Object,
+					new Lazy<IRosterService>(() => BuildRoster(leave.Object))));
 
 		/// <summary>alice on the 07:00-19:00 day, with off-duty leave from 14:00 that day to the next.</summary>
 		private ShiftsService AliceLeavesAtTwoPm(DateTime day)
@@ -769,7 +775,7 @@ namespace Resgrid.Tests.Services
 				_shiftSignupRepository.Object, _shiftSignupTradeRepository.Object, _personnelRolesService.Object, _shiftSignupTradeUserRepository.Object,
 				_shiftSignupTradeUserShiftsRepository.Object, new Mock<IShiftStaffingRepository>().Object, new Mock<IShiftStaffingPersonRepository>().Object,
 				_departmentsService.Object, _departmentGroupsService.Object, new Mock<IShiftGroupAssignmentsRepository>().Object, _shiftGroupRolesRepository.Object,
-				_eventAggregator.Object, _departmentSettingsService.Object, tradeLedger: new Lazy<IShiftTradeLedgerService>(() => ledger.Object));
+				_eventAggregator.Object, _departmentSettingsService.Object, Mock.Of<IShiftAdmissionService>(), tradeLedger: new Lazy<IShiftTradeLedgerService>(() => ledger.Object));
 			_shift.RequireApproval = false;
 			_signups.Add(new ShiftSignup { ShiftSignupId = 5, ShiftId = ShiftId, UserId = "alice", ShiftDay = _day.Day, DepartmentGroupId = CrisisTeam });
 			var trade = new ShiftSignupTrade { ShiftSignupTradeId = 50, SourceShiftSignupId = 5, IsOpen = true };
@@ -940,6 +946,27 @@ namespace Resgrid.Tests.Services
 		}
 
 		[Test]
+		public async Task Scoped_standing_save_preserves_the_same_members_protected_group_and_rejects_outside_additions()
+		{
+			_groups.RemoveAll(x => x.DepartmentGroupId != CrisisTeam);
+			_personnel.Add(new ShiftPerson { ShiftPersonId = 12, ShiftId = ShiftId, UserId = "alice", GroupId = PeerTeam });
+			var scope = new ShiftManagementScope { GroupIds = new HashSet<int> { CrisisTeam } };
+			var posted = new List<ShiftPerson>
+			{
+				new ShiftPerson { UserId = "alice", GroupId = CrisisTeam },
+				new ShiftPerson { UserId = "bob", GroupId = PeerTeam }
+			};
+
+			(await _service.UpdateShiftPersonnel(_shift, posted, scope)).Should().BeTrue();
+
+			_shiftPersonRepository.Verify(x => x.SaveOrUpdateAsync(It.Is<ShiftPerson>(p => p.UserId == "alice" && p.GroupId == CrisisTeam),
+				It.IsAny<CancellationToken>(), It.IsAny<bool>()), Times.Once);
+			_shiftPersonRepository.Verify(x => x.SaveOrUpdateAsync(It.Is<ShiftPerson>(p => p.GroupId == PeerTeam),
+				It.IsAny<CancellationToken>(), It.IsAny<bool>()), Times.Never);
+			_shiftPersonRepository.Verify(x => x.DeleteAsync(It.IsAny<ShiftPerson>(), It.IsAny<CancellationToken>()), Times.Never);
+		}
+
+		[Test]
 		public async Task A_signup_that_needs_no_approval_moves_the_roster_on()
 		{
 			var roster = SpyRoster();
@@ -1043,7 +1070,9 @@ namespace Resgrid.Tests.Services
 				_shiftSignupRepository.Object, _shiftSignupTradeRepository.Object, _personnelRolesService.Object, _shiftSignupTradeUserRepository.Object,
 				_shiftSignupTradeUserShiftsRepository.Object, new Mock<IShiftStaffingRepository>().Object, new Mock<IShiftStaffingPersonRepository>().Object,
 				_departmentsService.Object, _departmentGroupsService.Object, new Mock<IShiftGroupAssignmentsRepository>().Object, _shiftGroupRolesRepository.Object,
-				_eventAggregator.Object, _departmentSettingsService.Object, unitOfWork: unitOfWork, roster: new Lazy<IRosterService>(() => roster.Object));
+				_eventAggregator.Object, _departmentSettingsService.Object, unitOfWork: unitOfWork, roster: new Lazy<IRosterService>(() => roster.Object),
+				admission: Resgrid.Tests.Shifts.AdmissionFixture.Create(_shiftDaysRepository.Object, _shiftSignupRepository.Object, _departmentsService.Object,
+					_departmentSettingsService.Object, _personnelRolesService.Object, new Lazy<IRosterService>(() => roster.Object), unitOfWork: unitOfWork));
 
 		private void SetupTimeChangeWrites(bool failDayWrite)
 		{

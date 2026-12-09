@@ -29,7 +29,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 		/// <summary>Most days one request can add, remove or create a shift with.</summary>
 		public const int MaxDaysPerRequest = 400;
 
-		/// <summary>Seats are evaluated per day (a schedule read each), so only for a short range.</summary>
+		/// <summary>Limit the range because certification checks depend on each shift date.</summary>
 		public const int MaxSeatRangeDays = 14;
 
 		/// <summary>Most of one role a group can need.</summary>
@@ -182,7 +182,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 					// People placed in a group the supervisor does not manage stay where they are.
 					foreach (var kept in standingToday.Where(x => x != null && x.GroupId.HasValue && !scope.GroupIds.Contains(x.GroupId.Value)))
 					{
-						if (!personnel.Any(x => SameUser(x.UserId, kept.UserId)))
+						if (!personnel.Any(x => SameUser(x.UserId, kept.UserId) && x.GroupId == kept.GroupId))
 							personnel.Add(new ShiftPerson { UserId = kept.UserId, GroupId = kept.GroupId });
 					}
 				}
@@ -228,7 +228,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 			}
 
 			if (personnelChanged)
-				await _shiftsService.UpdateShiftPersonnel(shift, personnel, cancellationToken);
+				await _shiftsService.UpdateShiftPersonnel(shift, personnel, scope, cancellationToken);
 
 			// SF-19: members hear about a change only when something changed.
 			if (detailsChanged || timesChanged || personnelChanged)
@@ -446,36 +446,17 @@ namespace Resgrid.Web.Services.Controllers.v4
 				.GroupBy(x => x.Day.ShiftDayId).Select(x => x.First())
 				.ToList();
 
-			// Seats read a schedule per day: only on request, for a short range, and only while rotations answer (null: off).
-			var seatsWanted = includeSeats && (endDate.Date - startDate.Date).TotalDays < MaxSeatRangeDays;
-			var seatsIncluded = seatsWanted;
+			var seatsWanted = includeSeats && schedules.Count > 0 && (endDate.Date - startDate.Date).TotalDays < MaxSeatRangeDays;
+			var seats = seatsWanted ? await _shiftPositionsService.EvaluateRangeAsync(DepartmentId, schedules, window.Policy, cancellationToken) : null;
+			result.Data.SeatsIncluded = seats != null && schedules.All(s => seats.TryGetValue(s.Day.ShiftDayId, out var fill) && fill != null);
 
 			foreach (var schedule in schedules.OrderBy(x => StartsUtc(x, lookups)).ThenBy(x => x.Shift.Name, StringComparer.OrdinalIgnoreCase))
 			{
 				var data = ToRangeShiftDay(schedule, lookups, segmentsByDay, showHidden);
-
-				if (seatsIncluded)
-				{
-					var positions = await _shiftPositionsService.EvaluateDayAsync(DepartmentId, schedule.Day.ShiftDayId);
-					if (positions == null)
-						seatsIncluded = false;
-					else
-						AddSeats(data, positions, lookups);
-				}
-
+				if (result.Data.SeatsIncluded)
+					AddSeats(data, seats[schedule.Day.ShiftDayId], lookups);
 				byDate[schedule.Day.Day.Date].ShiftDays.Add(data);
 			}
-
-			if (!seatsIncluded)
-			{
-				foreach (var shiftDay in result.Data.Days.SelectMany(x => x.ShiftDays))
-				{
-					shiftDay.Seats.Clear();
-					shiftDay.RequiredShortfall = 0;
-				}
-			}
-
-			result.Data.SeatsIncluded = seatsIncluded && schedules.Any();
 
 			if (!(shiftId > 0))
 			{
@@ -656,7 +637,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 			return null;
 		}
 
-		/// <summary>The posted standing roster (someone named twice keeps their first placement); invalid_user or invalid_group.</summary>
+		/// <summary>The posted standing roster (distinct member and group placements); invalid_user or invalid_group.</summary>
 		private static string TryReadPersonnel(IEnumerable<ShiftPersonInput> values, WriteReferences references, out List<ShiftPerson> personnel)
 		{
 			personnel = new List<ShiftPerson>();
@@ -671,7 +652,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 				if (groupId.HasValue && !references.GroupIds.Contains(groupId.Value))
 					return "invalid_group";
 
-				if (!personnel.Any(x => SameUser(x.UserId, userId)))
+				if (!personnel.Any(x => SameUser(x.UserId, userId) && x.GroupId == groupId))
 					personnel.Add(new ShiftPerson { UserId = userId, GroupId = groupId });
 			}
 

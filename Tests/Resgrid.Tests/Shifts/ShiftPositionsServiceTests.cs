@@ -115,6 +115,29 @@ namespace Resgrid.Tests.Shifts
 		};
 
 		[Test]
+		public async Task Range_reuses_schedules_and_batches_shared_reads_without_mixing_days()
+		{
+			var first = await _roster.Object.GetScheduleForDayAsync(ShiftDayId);
+			var second = await _roster.Object.GetScheduleForDayAsync(ShiftDayId);
+			second.Day.ShiftDayId++;
+			second.Roster.RemoveAt(0);
+			_roster.Invocations.Clear();
+			var positions = await _positions.Object.GetForShiftAsync(Dept, ShiftId);
+			_positions.Setup(p => p.GetForShiftsAsync(Dept, It.IsAny<IReadOnlyCollection<int>>())).ReturnsAsync(positions);
+			_overrides.Setup(o => o.GetForDaysAsync(Dept, It.IsAny<IReadOnlyCollection<int>>())).ReturnsAsync(new List<ShiftSeatOverride>());
+
+			var result = await _service.EvaluateRangeAsync(Dept, new[] { first, second }, new ShiftRosterPolicy());
+
+			result[ShiftDayId].RequiredShortfall.Should().Be(0);
+			result[ShiftDayId + 1].RequiredShortfall.Should().Be(1);
+			_roster.Invocations.Should().BeEmpty();
+			_positions.Verify(p => p.GetForShiftsAsync(Dept, It.IsAny<IReadOnlyCollection<int>>()), Times.Once);
+			_overrides.Verify(o => o.GetForDaysAsync(Dept, It.IsAny<IReadOnlyCollection<int>>()), Times.Once);
+			_roles.Verify(r => r.GetAllRolesForUsersInDepartmentAsync(Dept), Times.Once);
+			_coverages.Verify(c => c.GetForDepartmentAsync(Dept), Times.Once);
+		}
+
+		[Test]
 		public async Task The_days_start_seats_the_whole_day_roster_with_roles_matched_case_insensitively()
 		{
 			var day = await _service.EvaluateDayAsync(Dept, ShiftDayId);

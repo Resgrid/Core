@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Resgrid.Model.Rotations;
+using Resgrid.Model.Roster;
 
 namespace Resgrid.Model.Services
 {
@@ -34,6 +35,9 @@ namespace Resgrid.Model.Services
 		/// show suggestions ask for it.
 		/// </summary>
 		Task<ShiftDayPositions> EvaluateDayAsync(int departmentId, int shiftDayId, DateTime? atUtc = null, bool includeSuggestions = false);
+
+		/// <summary>Whole-day seats for an already resolved roster window. Null when rotations are off or the window is invalid.</summary>
+		Task<Dictionary<int, ShiftDayPositions>> EvaluateRangeAsync(int departmentId, IReadOnlyCollection<ShiftDaySchedule> schedules, ShiftRosterPolicy policy, CancellationToken cancellationToken = default);
 
 		/// <summary>
 		/// Seats a member the seat keeps out on one shift day (Block mode, qualification not current) with a warning (§12.3

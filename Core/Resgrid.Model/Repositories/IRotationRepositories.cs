@@ -84,6 +84,7 @@ namespace Resgrid.Model.Repositories
 	{
 		/// <summary>The shift day's seat qualification overrides.</summary>
 		Task<List<ShiftSeatOverride>> GetForDayAsync(int departmentId, int shiftDayId);
+		Task<List<ShiftSeatOverride>> GetForDaysAsync(int departmentId, IReadOnlyCollection<int> ids);
 
 		Task<ShiftSeatOverride> GetByIdForDepartmentAsync(int departmentId, int shiftSeatOverrideId);
 	}
@@ -92,6 +93,7 @@ namespace Resgrid.Model.Repositories
 	{
 		/// <summary>The shift's live positions in sort order.</summary>
 		Task<List<ShiftPosition>> GetForShiftAsync(int departmentId, int shiftId);
+		Task<List<ShiftPosition>> GetForShiftsAsync(int departmentId, IReadOnlyCollection<int> ids);
 
 		/// <summary>The department's live positions.</summary>
 		Task<List<ShiftPosition>> GetForDepartmentAsync(int departmentId);

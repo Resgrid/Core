@@ -115,9 +115,9 @@ namespace Resgrid.Tests.Shifts
 			};
 			_shifts.Setup(x => x.GetShiftByIdAsync(5)).ReturnsAsync(shift);
 			_shifts.Setup(x => x.GetShiftDayByIdAsync(70)).ReturnsAsync(new ShiftDay { ShiftDayId = 70, ShiftId = 5, Day = new DateTime(2030, 1, 10) });
-			_shifts.Setup(x => x.SignupUserForShiftDayAsync(70, 10, Me, It.IsAny<CancellationToken>()))
+			_shifts.Setup(x => x.SignupUserForShiftDayAsync(70, 10, Me, It.IsAny<CancellationToken>(), It.IsAny<string>()))
 				.ReturnsAsync(ShiftActionResult<ShiftSignup>.Ok(new ShiftSignup { ShiftSignupId = 300 }));
-			_shifts.Setup(x => x.AssignUserToShiftDayAsync(70, Colleague, 10, Me, It.IsAny<CancellationToken>()))
+			_shifts.Setup(x => x.AssignUserToShiftDayAsync(70, Colleague, 10, Me, It.IsAny<CancellationToken>(), It.IsAny<string>()))
 				.ReturnsAsync(ShiftActionResult<ShiftSignup>.Ok(new ShiftSignup { ShiftSignupId = 301 }));
 
 			var strings = new Mock<IStringLocalizer<Resgrid.Localization.Areas.User.Shifts.Shifts>>();
@@ -142,9 +142,17 @@ namespace Resgrid.Tests.Shifts
 		private LaborRuleCheckInput Expect(string userId, LaborRulePoints point, LaborRuleGate gate, string reason = null)
 		{
 			var input = LaborRuleGates.Input(userId, 70, point);
-			_labor.Setup(x => x.BuildShiftDayInputAsync(DepartmentId, 70, userId, point, It.IsAny<CancellationToken>())).ReturnsAsync(input);
-			_labor.Setup(x => x.GateAsync(It.Is<IEnumerable<LaborRuleCheckInput>>(i => i.Single() == input), Me, reason, It.IsAny<CancellationToken>()))
-				.ReturnsAsync(gate ?? LaborRuleGate.Open);
+			var decision = gate ?? LaborRuleGate.Open;
+			var result = new ShiftActionResult<ShiftSignup>
+			{
+				LaborGate = decision, RecordedOverrides = decision.RecordsOverride ? 1 : 0,
+				Error = decision.Proceeds ? ShiftActionErrors.None : ShiftActionErrors.NotAllowed,
+				Item = decision.Proceeds ? new ShiftSignup { ShiftSignupId = point == LaborRulePoints.SignUp ? 300 : 301 } : null
+			};
+			if (point == LaborRulePoints.SignUp)
+				_shifts.Setup(x => x.SignupUserForShiftDayAsync(70, 10, userId, It.IsAny<CancellationToken>(), reason)).ReturnsAsync(result);
+			else
+				_shifts.Setup(x => x.AssignUserToShiftDayAsync(70, userId, 10, Me, It.IsAny<CancellationToken>(), reason)).ReturnsAsync(result);
 			return input;
 		}
 
@@ -173,7 +181,7 @@ namespace Resgrid.Tests.Shifts
 			model.Outcome.Should().Be(LaborRuleGateOutcomes.ReasonRequired);
 			model.Fields.Should().Contain(new KeyValuePair<string, string>("shiftDayId", "70")).And.Contain(new KeyValuePair<string, string>("groupId", "10"));
 			model.Findings.Lines.Should().ContainSingle();
-			_shifts.Verify(x => x.SignupUserForShiftDayAsync(It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+			_shifts.Verify(x => x.SignupUserForShiftDayAsync(It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<CancellationToken>(), It.IsAny<string>()), Times.Once);
 			_labor.Verify(x => x.CompleteGateAsync(It.IsAny<LaborRuleGate>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
 		}
 
@@ -189,8 +197,8 @@ namespace Resgrid.Tests.Shifts
 			var result = await _controller.ShiftDaySignup(70, 10, CancellationToken.None);
 
 			result.Should().BeOfType<RedirectToActionResult>().Which.ActionName.Should().Be("SignupSuccess");
-			_shifts.Verify(x => x.SignupUserForShiftDayAsync(70, 10, Me, It.IsAny<CancellationToken>()), Times.Once);
-			_labor.Verify(x => x.CompleteGateAsync(gate, Me, It.IsAny<CancellationToken>()), Times.Once);
+			_shifts.Verify(x => x.SignupUserForShiftDayAsync(70, 10, Me, It.IsAny<CancellationToken>(), "Covering the storm"), Times.Once);
+			_labor.Verify(x => x.CompleteGateAsync(gate, Me, It.IsAny<CancellationToken>()), Times.Never);
 			Message.Should().StartWith(Resgrid.Localization.Areas.User.LaborRules.LaborRulesText.Get("FlashOverride"));
 			MessageType.Should().Be("warning");
 		}
@@ -208,7 +216,7 @@ namespace Resgrid.Tests.Shifts
 			model.Outcome.Should().Be(LaborRuleGateOutcomes.Blocked);
 			model.IsOverride.Should().BeFalse();
 			model.Fields.Should().Contain(new KeyValuePair<string, string>("userId", Colleague));
-			_shifts.Verify(x => x.AssignUserToShiftDayAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+			_shifts.Verify(x => x.AssignUserToShiftDayAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<CancellationToken>(), It.IsAny<string>()), Times.Once);
 		}
 
 		[Test]
@@ -221,7 +229,7 @@ namespace Resgrid.Tests.Shifts
 			var result = await _controller.AssignToShiftDay(70, Colleague, 10, CancellationToken.None);
 
 			result.Should().BeOfType<RedirectToActionResult>().Which.ActionName.Should().Be("ViewShift");
-			_shifts.Verify(x => x.AssignUserToShiftDayAsync(70, Colleague, 10, Me, It.IsAny<CancellationToken>()), Times.Once);
+			_shifts.Verify(x => x.AssignUserToShiftDayAsync(70, Colleague, 10, Me, It.IsAny<CancellationToken>(), It.IsAny<string>()), Times.Once);
 			Message.Should().StartWith("PersonAddedToDay").And.Contain(LaborRuleFormat.Explain(gate.Findings.Single()));
 			MessageType.Should().Be("warning");
 		}
@@ -291,9 +299,9 @@ namespace Resgrid.Tests.Shifts
 			{
 				ShiftId = 5, DepartmentId = DepartmentId, Name = "A", Groups = new List<ShiftGroup> { new ShiftGroup { DepartmentGroupId = 10 } }
 			});
-			_shifts.Setup(x => x.SignupUserForShiftDayAsync(70, It.IsAny<int?>(), Me, It.IsAny<CancellationToken>()))
+			_shifts.Setup(x => x.SignupUserForShiftDayAsync(70, It.IsAny<int?>(), Me, It.IsAny<CancellationToken>(), It.IsAny<string>()))
 				.ReturnsAsync(ShiftActionResult<ShiftSignup>.Ok(new ShiftSignup { ShiftSignupId = 300 }));
-			_shifts.Setup(x => x.AssignUserToShiftDayAsync(70, Colleague, 10, Me, It.IsAny<CancellationToken>()))
+			_shifts.Setup(x => x.AssignUserToShiftDayAsync(70, Colleague, 10, Me, It.IsAny<CancellationToken>(), It.IsAny<string>()))
 				.ReturnsAsync(ShiftActionResult<ShiftSignup>.Ok(new ShiftSignup { ShiftSignupId = 301 }));
 			var authorization = new Mock<IAuthorizationService>();
 			authorization.Setup(x => x.GetShiftManagementScopeAsync(Me, DepartmentId)).ReturnsAsync(new ShiftManagementScope { AllGroups = true });
@@ -327,8 +335,17 @@ namespace Resgrid.Tests.Shifts
 		private LaborRuleCheckInput Expect(string userId, LaborRulePoints point, Func<LaborRuleCheckInput, LaborRuleGate> gate, string reason = null)
 		{
 			var input = LaborRuleGates.Input(userId, 70, point);
-			_labor.Setup(x => x.BuildShiftDayInputAsync(DepartmentId, 70, userId, point, It.IsAny<CancellationToken>())).ReturnsAsync(input);
-			_labor.Setup(x => x.GateAsync(It.IsAny<IEnumerable<LaborRuleCheckInput>>(), Me, reason, It.IsAny<CancellationToken>())).ReturnsAsync(gate(input));
+			var decision = gate(input) ?? LaborRuleGate.Open;
+			var result = new ShiftActionResult<ShiftSignup>
+			{
+				LaborGate = decision, RecordedOverrides = decision.RecordsOverride ? 1 : 0,
+				Error = decision.Proceeds ? ShiftActionErrors.None : ShiftActionErrors.NotAllowed,
+				Item = decision.Proceeds ? new ShiftSignup { ShiftSignupId = point == LaborRulePoints.SignUp ? 300 : 301 } : null
+			};
+			if (point == LaborRulePoints.SignUp)
+				_shifts.Setup(x => x.SignupUserForShiftDayAsync(70, 10, userId, It.IsAny<CancellationToken>(), reason)).ReturnsAsync(result);
+			else
+				_shifts.Setup(x => x.AssignUserToShiftDayAsync(70, userId, 10, Me, It.IsAny<CancellationToken>(), reason)).ReturnsAsync(result);
 			return input;
 		}
 
@@ -343,7 +360,7 @@ namespace Resgrid.Tests.Shifts
 			reply.RequiresReason.Should().BeTrue();
 			reply.LaborRuleFindings.Should().ContainSingle().Which.Should().Match<Resgrid.Web.Services.Models.v4.LaborRules.LaborRuleFindingData>(f =>
 				f.UserId == Me && f.Kind == (int)LaborRuleKinds.MaxShiftLength && f.Measured == 17m && f.Limit == 16m && !string.IsNullOrEmpty(f.Message));
-			_shifts.Verify(x => x.SignupUserForShiftDayAsync(It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+			_shifts.Verify(x => x.SignupUserForShiftDayAsync(It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<CancellationToken>(), It.IsAny<string>()), Times.Once);
 		}
 
 		[Test]
@@ -356,7 +373,7 @@ namespace Resgrid.Tests.Shifts
 			reply.Id.Should().Be("300");
 			reply.ErrorCode.Should().BeNullOrEmpty();
 			reply.LaborRuleFindings.Should().ContainSingle();
-			_labor.Verify(x => x.CompleteGateAsync(It.Is<LaborRuleGate>(g => g.Reason == "Storm"), Me, It.IsAny<CancellationToken>()), Times.Once);
+			_shifts.Verify(x => x.SignupUserForShiftDayAsync(70, 10, Me, It.IsAny<CancellationToken>(), "Storm"), Times.Once);
 		}
 
 		[Test]
@@ -369,7 +386,7 @@ namespace Resgrid.Tests.Shifts
 			reply.ErrorCode.Should().Be("labor_rule_blocked");
 			reply.RequiresReason.Should().BeFalse();
 			reply.LaborRuleFindings.Should().ContainSingle().Which.Severity.Should().Be((int)LaborRuleSeverities.Block);
-			_shifts.Verify(x => x.AssignUserToShiftDayAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+			_shifts.Verify(x => x.AssignUserToShiftDayAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<CancellationToken>(), It.IsAny<string>()), Times.Once);
 		}
 
 		[Test]
@@ -382,7 +399,7 @@ namespace Resgrid.Tests.Shifts
 			reply.Id.Should().Be("301");
 			reply.ErrorCode.Should().BeNullOrEmpty();
 			reply.LaborRuleFindings.Should().ContainSingle().Which.Severity.Should().Be((int)LaborRuleSeverities.Warn);
-			_shifts.Verify(x => x.AssignUserToShiftDayAsync(70, Colleague, 10, Me, It.IsAny<CancellationToken>()), Times.Once);
+			_shifts.Verify(x => x.AssignUserToShiftDayAsync(70, Colleague, 10, Me, It.IsAny<CancellationToken>(), It.IsAny<string>()), Times.Once);
 		}
 
 		[Test]

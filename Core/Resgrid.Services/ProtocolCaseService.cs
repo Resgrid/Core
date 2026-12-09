@@ -48,21 +48,21 @@ namespace Resgrid.Services
 			_events = events;
 		}
 
-		public async Task<ProtocolCaseDefinition> GetDefinitionAsync(int departmentId, int protocolId)
+		public async Task<ProtocolCaseDefinition> GetDefinitionAsync(int departmentId, string userId, int protocolId)
 		{
 			if (departmentId <= 0 || protocolId <= 0)
 				return null;
 
-			var protocol = (await _protocols.GetMatchingSetAsync(departmentId)).FirstOrDefault(p => p.DispatchProtocolId == protocolId);
+			var protocol = (await _protocols.GetMatchingSetAsync(departmentId, userId)).FirstOrDefault(p => p.DispatchProtocolId == protocolId);
 			return protocol == null ? null : (await DefinitionsAsync(departmentId, new[] { protocol })).FirstOrDefault();
 		}
 
-		public async Task<List<ProtocolCaseDefinition>> GetDefinitionsAsync(int departmentId)
+		public async Task<List<ProtocolCaseDefinition>> GetDefinitionsAsync(int departmentId, string userId)
 		{
 			if (departmentId <= 0)
 				return new List<ProtocolCaseDefinition>();
 
-			return await DefinitionsAsync(departmentId, await _protocols.GetMatchingSetAsync(departmentId));
+			return await DefinitionsAsync(departmentId, await _protocols.GetMatchingSetAsync(departmentId, userId));
 		}
 
 		private async Task<List<ProtocolCaseDefinition>> DefinitionsAsync(int departmentId, IEnumerable<DispatchProtocol> protocols)
@@ -122,9 +122,9 @@ namespace Resgrid.Services
 			return graph != null && !graph.IsEmpty && ProtocolDecisionGraphs.Validate(graph).Count == 0 ? graph : null;
 		}
 
-		public async Task<ProtocolCaseResult> EvaluateAsync(int departmentId, int protocolId, ProtocolCaseInput input)
+		public async Task<ProtocolCaseResult> EvaluateAsync(int departmentId, string userId, int protocolId, ProtocolCaseInput input)
 		{
-			var definition = await GetDefinitionAsync(departmentId, protocolId);
+			var definition = await GetDefinitionAsync(departmentId, userId, protocolId);
 			if (definition == null)
 				return new ProtocolCaseResult { Status = ProtocolCaseStatuses.Invalid, Error = ProtocolCaseErrors.NoCaseFlow };
 
@@ -295,10 +295,10 @@ namespace Resgrid.Services
 			return text.Length > CallerTextMaxLength ? text.Substring(0, CallerTextMaxLength) : text;
 		}
 
-		public async Task<List<Uri>> GetInstructionAudioAsync(int departmentId, int protocolId, string nodeKey, CancellationToken cancellationToken = default)
+		public async Task<List<Uri>> GetInstructionAudioAsync(int departmentId, string userId, int protocolId, string nodeKey, CancellationToken cancellationToken = default)
 		{
 			var urls = new List<Uri>();
-			var definition = await GetDefinitionAsync(departmentId, protocolId);
+			var definition = await GetDefinitionAsync(departmentId, userId, protocolId);
 			var node = definition?.Graph?.Find(nodeKey);
 			if (node == null || !node.IsInstruction || !node.Speak)
 				return urls;

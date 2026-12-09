@@ -651,4 +651,8 @@
     <value>إعادة التحميل</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="PersonnelLoading" xml:space="preserve"><value>جارٍ تحميل الأفراد…</value></data>
+  <data name="PersonnelLoadFailed" xml:space="preserve"><value>تعذر تحميل الأفراد. أعد المحاولة قبل الحفظ.</value></data>
+  <data name="RetryPersonnel" xml:space="preserve"><value>إعادة تحميل الأفراد</value></data>
+  <data name="PersonnelNotSaved" xml:space="preserve"><value>تم حفظ تفاصيل المناوبة. تم تخطي تغييرات الأفراد لأن تحميل القائمة لم يكتمل. افتح المناوبة وأعد المحاولة.</value></data>
 </root>

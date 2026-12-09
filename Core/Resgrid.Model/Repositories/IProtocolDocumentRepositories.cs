@@ -109,6 +109,7 @@ namespace Resgrid.Model.Repositories
 		Task<int> SupersedeOpenAsync(int departmentId, int protocolId, int exceptVersionId, DateTime utcNow, CancellationToken cancellationToken = default);
 
 		/// <summary>Withdraws every open row of a protocol (retired, a bulletin withdrawn).</summary>
+		Task<int> WithdrawOpenForVersionAsync(int departmentId, int versionId, DateTime utcNow, CancellationToken cancellationToken = default);
 		Task<int> WithdrawOpenForProtocolAsync(int departmentId, int protocolId, DateTime utcNow, CancellationToken cancellationToken = default);
 
 		/// <summary>Open rows owing a reminder stage on <paramref name="utcNow"/>, across departments, oldest due first.</summary>

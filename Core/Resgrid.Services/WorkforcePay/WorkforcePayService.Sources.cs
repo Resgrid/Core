@@ -183,7 +183,7 @@ namespace Resgrid.Services
 					SourceRef = "segment:" + extension.Adjustment.ShiftSegmentAdjustmentId.ToString(CultureInfo.InvariantCulture), IsSystem = true,
 					ShiftId = extension.Adjustment.ShiftId, ShiftDayId = extension.Adjustment.ShiftDayId
 				});
-				cover.Add((extension.Start, extension.End));
+				cover.Add((startUtc, endUtc));
 			}
 			foreach (var fill in facts.Fills.OrderBy(f => f.Start))
 			{
@@ -198,7 +198,7 @@ namespace Resgrid.Services
 					SourceRef = "vacancy:" + fill.Vacancy.StaffingVacancyId.ToString(CultureInfo.InvariantCulture), IsSystem = true, ShiftId = fill.Vacancy.ShiftId,
 					ShiftDayId = fill.Vacancy.ShiftDayId
 				});
-				cover.Add((fill.Start, fill.End));
+				cover.Add((startUtc, endUtc));
 			}
 			return cover;
 		}
@@ -216,10 +216,11 @@ namespace Resgrid.Services
 			var minimum = rules.FirstOrDefault(r => r.Enabled && r.Kind == (int)PayRuleKinds.CallbackMinimum && r.Hours > 0);
 			foreach (var recall in facts.Recalls.OrderBy(r => r.RespondedOnUtc))
 			{
-				var at = book.ToLocal(Utc(recall.RespondedOnUtc));
+				var instant = Utc(recall.RespondedOnUtc);
+				var at = book.ToLocal(instant);
 				if (!period.Contains(at)) continue;
-				if (onDuty.Any(w => w.Start <= at && at < w.End)) continue;
-				if (punched.Any(p => Overlap(p.Start, p.End, at.AddHours(-1), at.AddHours(12)) > 0)) continue;
+				if (onDuty.Any(w => w.Start <= instant && instant < w.End)) continue;
+				if (punched.Any(p => Overlap(p.Start, p.End, instant.AddHours(-1), instant.AddHours(12)) > 0)) continue;
 				var reference = "recall:" + recall.RecallId.ToString(CultureInfo.InvariantCulture);
 				notes.Add(new PayFinding
 				{
@@ -227,7 +228,7 @@ namespace Resgrid.Services
 					Date = at.Date, RuleSetVersion = ruleSet?.Version ?? 0
 				});
 				if (minimum == null) continue;
-				var startUtc = Utc(recall.RespondedOnUtc);
+				var startUtc = instant;
 				desired.Add(new WorkforceTimeEntry
 				{
 					WorkDate = at.Date, StartsOnUtc = startUtc, EndsOnUtc = startUtc.AddHours((double)minimum.Hours.Value), Hours = Round(minimum.Hours.Value),
@@ -312,7 +313,7 @@ namespace Resgrid.Services
 		private static void GeofenceFindings(Book book, PayPeriod period, WorkforcePayRuleSet ruleSet, List<WorkforceTimePunch> punches, List<PayFinding> notes)
 		{
 			if ((ruleSet?.GeofenceMode ?? 0) == (int)TimeClockGeofenceModes.Off) return;
-			foreach (var punch in EffectivePunches(punches).Where(p => p.GeofenceResult == (int)PunchGeofenceResults.Outside))
+			foreach (var punch in punches.Where(p => p.GeofenceResult == (int)PunchGeofenceResults.Outside))
 			{
 				var local = book.ToLocal(punch.PunchedOn);
 				if (!period.Contains(local)) continue;

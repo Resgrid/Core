@@ -951,10 +951,9 @@ namespace Resgrid.Services
 						}
 						catch (Exception ex) when (!(ex is OperationCanceledException))
 						{
-							// Only this participant goes ahead without findings; the other participants' findings (a known Block included) stand.
-							Logging.LogException(ex, "Shifts labor rules: the override permission could not be read; this participant goes ahead without labor rule findings.");
-							gate.Items.Add(new LaborRuleGateItem { Input = input, Result = LaborRuleCheckResult.None, Outcome = LaborRuleGateOutcomes.Proceed });
-							continue;
+							// A known block still applies when override authority cannot be established.
+							Logging.LogException(ex, "Shifts labor rules override permission unavailable.");
+							item.CanOverride = false;
 						}
 					}
 

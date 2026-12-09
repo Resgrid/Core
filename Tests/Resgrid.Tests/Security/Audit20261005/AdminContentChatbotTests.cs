@@ -190,7 +190,7 @@ namespace Resgrid.Tests.Security.Audit20261005
 		public async Task Shift_signup_reports_the_scheduling_rule_that_refused_it(ShiftActionErrors error, string expected)
 		{
 			var shifts = ShiftDay(new Shift { ShiftId = 3, DepartmentId = DepartmentId });
-			shifts.Setup(s => s.SignupUserForShiftDayAsync(5, It.IsAny<int?>(), UserId, It.IsAny<CancellationToken>()))
+			shifts.Setup(s => s.SignupUserForShiftDayAsync(5, It.IsAny<int?>(), UserId, It.IsAny<CancellationToken>(), It.IsAny<string>()))
 				.ReturnsAsync(ShiftActionResult<ShiftSignup>.Fail(error));
 
 			var response = await new ShiftSignupHandler(shifts.Object, Mock.Of<IDepartmentGroupsService>())
@@ -205,7 +205,7 @@ namespace Resgrid.Tests.Security.Audit20261005
 		public async Task Shift_signup_uses_the_users_group_when_it_staffs_the_shift()
 		{
 			var shifts = ShiftDay(new Shift { ShiftId = 3, DepartmentId = DepartmentId, Groups = new List<ShiftGroup> { new ShiftGroup { DepartmentGroupId = 10 }, new ShiftGroup { DepartmentGroupId = 11 } } });
-			shifts.Setup(s => s.SignupUserForShiftDayAsync(5, 10, UserId, It.IsAny<CancellationToken>()))
+			shifts.Setup(s => s.SignupUserForShiftDayAsync(5, 10, UserId, It.IsAny<CancellationToken>(), It.IsAny<string>()))
 				.ReturnsAsync(ShiftActionResult<ShiftSignup>.Ok(new ShiftSignup { ShiftSignupId = 9, UserId = UserId }));
 			var groups = new Mock<IDepartmentGroupsService>();
 			groups.Setup(x => x.GetGroupForUserAsync(UserId, DepartmentId)).ReturnsAsync(new DepartmentGroup { DepartmentGroupId = 10, DepartmentId = DepartmentId });
@@ -214,14 +214,14 @@ namespace Resgrid.Tests.Security.Audit20261005
 				.HandleAsync(Msg("sign up shift 5"), Intent(ChatbotIntentType.ShiftSignup, ("shiftId", "5")), Session());
 
 			response.Text.Should().Contain("Signed up");
-			shifts.Verify(s => s.SignupUserForShiftDayAsync(5, 10, UserId, It.IsAny<CancellationToken>()), Times.Once);
+			shifts.Verify(s => s.SignupUserForShiftDayAsync(5, 10, UserId, It.IsAny<CancellationToken>(), It.IsAny<string>()), Times.Once);
 		}
 
 		[Test]
 		public async Task Shift_signup_says_when_the_signup_waits_for_approval()
 		{
 			var shifts = ShiftDay(new Shift { ShiftId = 3, DepartmentId = DepartmentId, RequireApproval = true });
-			shifts.Setup(s => s.SignupUserForShiftDayAsync(5, null, UserId, It.IsAny<CancellationToken>()))
+			shifts.Setup(s => s.SignupUserForShiftDayAsync(5, null, UserId, It.IsAny<CancellationToken>(), It.IsAny<string>()))
 				.ReturnsAsync(ShiftActionResult<ShiftSignup>.Ok(new ShiftSignup { ShiftSignupId = 9, UserId = UserId, ApprovalPending = true }));
 
 			var response = await new ShiftSignupHandler(shifts.Object, Mock.Of<IDepartmentGroupsService>())

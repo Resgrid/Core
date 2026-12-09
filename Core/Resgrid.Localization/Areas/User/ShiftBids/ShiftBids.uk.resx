@@ -1106,4 +1106,20 @@
     <value>Ставки на зміни</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="BoardChanged" xml:space="preserve">
+    <value>Цей раунд змінився, поки ви вводили вибір. Запишіть або очистьте вибір чи перезавантажте, щоб побачити актуальну дошку.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BoardUnavailable" xml:space="preserve">
+    <value>Ця дошка більше не оновлюється: змінився раунд, ставки або ваш доступ до них. Перезавантажте сторінку.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReloadBoard" xml:space="preserve">
+    <value>Перезавантажити</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefOptionsKept" xml:space="preserve">
+    <value>Групи підміни, які пропонує ця чернетка. Якщо вибрати інше правило підміни, натомість пропонуються всі групи цього правила.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

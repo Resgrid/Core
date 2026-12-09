@@ -1106,4 +1106,20 @@
     <value>Offerte turni</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="BoardChanged" xml:space="preserve">
+    <value>Questo giro è cambiato mentre inserivi una scelta. Registra o cancella la scelta, oppure ricarica per vedere il tabellone aggiornato.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BoardUnavailable" xml:space="preserve">
+    <value>Questo tabellone non si aggiorna più: il giro, le offerte o il tuo accesso sono cambiati. Ricarica la pagina.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReloadBoard" xml:space="preserve">
+    <value>Ricarica</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefOptionsKept" xml:space="preserve">
+    <value>I gruppi di sostituzione offerti da questa bozza. Scegliendo un'altra regola di sostituzione vengono offerti invece tutti i gruppi di quella regola.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

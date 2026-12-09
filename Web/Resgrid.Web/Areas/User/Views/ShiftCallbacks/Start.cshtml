@@ -325,7 +325,7 @@
                 <input type="hidden" name="WaveMinutes" value="@Model.WaveMinutes" />
                 <input type="hidden" name="OfferMinutes" value="@Model.OfferMinutes" />
                 <input type="hidden" name="RespectQuietHours" value="@(Model.RespectQuietHours ? "true" : "false")" />
-                <button type="submit" class="btn btn-primary" disabled="@(Model.Candidates.Count == 0)"><i class="fa fa-bullhorn" aria-hidden="true"></i> @(Model.IsBatch ? hiring["StartBatchButton"].Value : isPosting ? hiring["StartPostingButton"].Value : Model.IsRanked ? hiring["StartRankedButton"].Value : text["StartButton"].Value)</button>
+                <button type="submit" class="btn btn-primary" disabled="@(!Model.CanStart)"><i class="fa fa-bullhorn" aria-hidden="true"></i> @(Model.IsBatch ? hiring["StartBatchButton"].Value : isPosting ? hiring["StartPostingButton"].Value : Model.IsRanked ? hiring["StartRankedButton"].Value : text["StartButton"].Value)</button>
             </form>
             @if (Model.IsBatch)
             {

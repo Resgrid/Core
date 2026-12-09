@@ -34,6 +34,10 @@ namespace Resgrid.Services
 			var type = await GetTypeAsync(departmentId, timeOffTypeId);
 			if (type == null || type.IsArchived)
 				return TimeOffResult.Refused(TimeOffRefusals.TypeNotFound);
+			// Ordinary approval refuses a type that needs a document until a completed file exists; a bid's request is approved as it is made and
+			// never has one, so such a type is refused here too (round setup refuses it as well).
+			if (type.RequiresDocumentation)
+				return TimeOffResult.Refused(TimeOffRefusals.DocumentRequired);
 			var member = await _departments.GetDepartmentMemberAsync(userId, departmentId, false);
 			if (!DepartmentMemberStateHelper.IsActiveMember(member, departmentId))
 				return TimeOffResult.Refused(TimeOffRefusals.NotAMember);
@@ -46,7 +50,10 @@ namespace Resgrid.Services
 			if (live.Count > 0)
 				return TimeOffResult.Refused(TimeOffRefusals.Overlaps);
 
-			var rostered = await RosteredAsync(departmentId, userId, window, context.Department);
+			// The policy first: when the grant claims per-shift-day places the roster must be read (strict, as ordinary approval): a read that
+			// fails throws before anything is written, so the pick stays retryable instead of approving leave whose shift days nobody counts.
+			var policy = context.PolicyForGroup(context.GroupOf(userId));
+			var rostered = await RosteredAsync(departmentId, userId, window, context.Department, strict: ClaimsShiftDays(type, policy));
 			var (hours, shiftDays) = TimeOffRules.MeasureHours(window, rostered.Select(r => (r.StartUtc, r.EndUtc)));
 			var now = DateTime.UtcNow;
 			var request = new TimeOffRequest
@@ -84,7 +91,6 @@ namespace Resgrid.Services
 					return new TimeOffResult { Refusal = TimeOffRefusals.InsufficientBalance, ShortHours = balance.ShortHours };
 			}
 
-			var policy = context.PolicyForGroup(context.GroupOf(userId));
 			// The request, its places, its leave period and its history entry commit together (joining the pick's transaction).
 			return await InTransactionAsync(async () =>
 			{

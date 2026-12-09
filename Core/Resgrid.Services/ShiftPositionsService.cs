@@ -281,7 +281,7 @@ namespace Resgrid.Services
 
 			result.Positions = ShiftPositionEvaluator.Evaluate(positions, candidates, coverages,
 				(userId, roleId) => cache.TryGetValue(userId + "|" + roleId, out var q) ? q : SeatQualification.Qualified, minute, overrides,
-				await SeatHoldersAsync(departmentId, schedule));
+				await SeatHoldersAsync(departmentId, schedule, result));
 			result.RequiredShortfall = ShiftPositionEvaluator.RequiredShortfall(result.Positions);
 
 			if (includeSuggestions && result.Positions.Any(f => f.Active && f.Shortfall > 0))
@@ -289,11 +289,15 @@ namespace Resgrid.Services
 			return result;
 		}
 
+		/// <summary>The workforce store's largest page (it refuses a bigger one); <see cref="SeatHoldersAsync"/> reads past it.</summary>
+		internal const int SeatHolderPage = 5000;
+
 		/// <summary>
 		/// The standing seat holders on the day (Workforce Pro SM8 position bids): read from the bid store whenever rows exist, so a lapse or the
-		/// bids flag going off keeps the seats members won (the data is kept; nothing new is picked). A read that fails seats as if there were none.
+		/// bids flag going off keeps the seats members won (the data is kept; nothing new is picked). A read that fails seats as if there were none
+		/// and says so on <paramref name="fill"/> (<see cref="ShiftDayPositions.SeatHoldersUnavailable"/>).
 		/// </summary>
-		private async Task<List<(int ShiftPositionId, string UserId)>> SeatHoldersAsync(int departmentId, ShiftDaySchedule schedule)
+		private async Task<List<(int ShiftPositionId, string UserId)>> SeatHoldersAsync(int departmentId, ShiftDaySchedule schedule, ShiftDayPositions fill)
 		{
 			var result = new List<(int, string)>();
 			if (_workforceRows == null || schedule?.Day == null || schedule.Shift == null)
@@ -301,14 +305,25 @@ namespace Resgrid.Services
 			try
 			{
 				var day = schedule.Day.Day.Date;
-				foreach (var h in await _workforceRows.ListAsync<Resgrid.Model.ShiftBids.WorkforcePositionHolder>(departmentId, new { ShiftId = schedule.Shift.ShiftId }, 0, 1000)
-				                  ?? new List<Resgrid.Model.ShiftBids.WorkforcePositionHolder>())
-					if (h.IsEffectiveOn(day))
-						result.Add((h.ShiftPositionId, h.UserId));
+				// Every holder row of the shift, a repository page at a time: ended holds stay as history, so the effective ones can sit past
+				// any single page (oldest first), and stopping at one page would drop a standing seat holder.
+				var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+				for (var skip = 0; ; skip += SeatHolderPage)
+				{
+					var page = await _workforceRows.ListAsync<Resgrid.Model.ShiftBids.WorkforcePositionHolder>(departmentId, new { ShiftId = schedule.Shift.ShiftId },
+						skip, SeatHolderPage) ?? new List<Resgrid.Model.ShiftBids.WorkforcePositionHolder>();
+					foreach (var h in page)
+						if (h != null && (h.Id == null || seen.Add(h.Id)) && h.IsEffectiveOn(day))
+							result.Add((h.ShiftPositionId, h.UserId));
+					if (page.Count < SeatHolderPage)
+						break;
+				}
 			}
 			catch (Exception ex) when (!(ex is OperationCanceledException))
 			{
 				Logging.LogException(ex, "Shift positions: the standing seat holders could not be read; seats are filled without them.");
+				if (fill != null)
+					fill.SeatHoldersUnavailable = true;
 			}
 			return result;
 		}

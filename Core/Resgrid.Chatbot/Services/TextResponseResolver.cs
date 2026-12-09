@@ -232,6 +232,7 @@ namespace Resgrid.Chatbot.Services
 				case OfferResponseOutcomes.AlreadyAnswered: return "Outreach_OfferAlready";
 				case OfferResponseOutcomes.Blocked: return "Outreach_OfferBlocked";
 				case OfferResponseOutcomes.Conflict: return "Outreach_OfferConflict";
+				case OfferResponseOutcomes.BidRecorded: return "Outreach_OfferBidRecorded";
 				default: return "Outreach_NotFound";
 			}
 		}

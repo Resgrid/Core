@@ -88,6 +88,8 @@ namespace Resgrid.Web.Areas.User.Models.ActivityPoints
 		public List<int> Years { get; set; } = new List<int>();
 		public DateTime TodayLocal { get; set; }
 		public string CorrectEntryId { get; set; }
+		public int PageNumber { get; set; } = 1;
+		public int PageCount { get; set; } = 1;
 	}
 
 	public sealed class ActivityReportView

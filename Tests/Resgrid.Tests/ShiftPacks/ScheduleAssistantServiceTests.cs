@@ -29,7 +29,7 @@ namespace Resgrid.Tests.ShiftPacks
 	/// charged; and the assistant never writes: every dependency sees reads only.
 	/// </summary>
 	[TestFixture, NonParallelizable]
-	public class ScheduleAssistantServiceTests
+	public partial class ScheduleAssistantServiceTests
 	{
 		private const int Dept = 4242;
 		private const int VacancyId = 55;
@@ -204,7 +204,8 @@ namespace Resgrid.Tests.ShiftPacks
 				u => new List<PersonnelRole> { new PersonnelRole { PersonnelRoleId = u == NoRole ? 8 : 7, DepartmentId = Dept, Name = u == NoRole ? "Driver" : "Firefighter" } }));
 			_leave.Setup(l => l.GetOffDutyOverlappingAsync(Dept, It.IsAny<DateTime>(), It.IsAny<DateTime>()))
 				.ReturnsAsync(new List<MemberLeavePeriod> { new MemberLeavePeriod { DepartmentId = Dept, UserId = Leave } });
-			_labor.Setup(l => l.IsEnabledAsync(Dept)).ReturnsAsync(true);
+			_labor.Setup(l => l.GetEnabledStateAsync(Dept)).ReturnsAsync(true);
+			_availability.Setup(a => a.GetEnabledStateAsync(Dept)).ReturnsAsync(false);
 			_labor.Setup(l => l.CheckAsync(It.IsAny<LaborRuleCheckInput>(), It.IsAny<CancellationToken>())).ReturnsAsync((LaborRuleCheckInput input, CancellationToken _) =>
 				input.UserId == Other ? new LaborRuleCheckResult { IsBlocked = true, Findings = new List<LaborRuleFinding> { new LaborRuleFinding() } }
 				: input.UserId == Swap ? new LaborRuleCheckResult { Findings = new List<LaborRuleFinding> { new LaborRuleFinding() } }
@@ -313,8 +314,7 @@ namespace Resgrid.Tests.ShiftPacks
 					new { key = "Z1", reason = "Not a key." },
 					new { key = "C1", reason = "Available for the whole window and in the seat's group." },
 					new { key = "C3", reason = "Duplicate." }
-				},
-				message = "An open seat needs cover. Can you work it?"
+				}
 			});
 
 			var draft = await _service.DraftCallbackAsync(Dept, VacancyId, Manager, "en");
@@ -329,14 +329,13 @@ namespace Resgrid.Tests.ShiftPacks
 			draft.Shortlist[1].AiReason.Should().Be("Available for the whole window and in the seat's group.");
 			draft.Shortlist[2].AiReason.Should().BeNull();
 			draft.Shortlist.Select(c => c.RecentHours).Should().Equal(0d, 24d, 12d);
-			draft.DraftMessage.Should().Be("An open seat needs cover. Can you work it?");
 			draft.EligibleCount.Should().Be(3);
 			draft.SkippedCount.Should().Be(1);
 			draft.Shortlist.Should().NotContain(c => c.UserId == Delta);
 		}
 
 		[Test]
-		public async Task Callback_rejects_a_reason_with_an_unquoted_number_and_a_message_naming_a_key()
+		public async Task Callback_rejects_a_reason_with_an_unquoted_number_and_ignores_any_message_the_model_writes()
 		{
 			CallbackWorld();
 			ModelAnswers(AiScheduleAssistantPrompt.CallbackTool, new
@@ -350,7 +349,6 @@ namespace Resgrid.Tests.ShiftPacks
 			draft.AiState.Should().Be(ScheduleAssistantAiStates.Drafted);
 			draft.Shortlist[0].UserId.Should().Be(Bravo);
 			draft.Shortlist[0].AiReason.Should().BeNull();
-			draft.DraftMessage.Should().BeNull();
 		}
 
 		[Test]
@@ -366,7 +364,6 @@ namespace Resgrid.Tests.ShiftPacks
 			draft.AiUsed.Should().BeFalse();
 			draft.Shortlist.Select(c => c.UserId).Should().Equal(Alpha, Bravo, Charlie);
 			draft.Shortlist.Should().OnlyContain(c => c.AiReason == null);
-			draft.DraftMessage.Should().BeNull();
 			_usage.Verify(u => u.CompleteAsync(_reservation, 0, "Unavailable", It.IsAny<CancellationToken>()), Times.Once);
 		}
 
@@ -482,7 +479,7 @@ namespace Resgrid.Tests.ShiftPacks
 			_vacancies.Verify(v => v.GetAccessAsync(Dept, Manager));
 			_vacancies.Verify(v => v.GetVacanciesAsync(Dept, Manager, It.IsAny<VacancyFilter>()));
 			_vacancies.VerifyNoOtherCalls();
-			_labor.Verify(l => l.IsEnabledAsync(Dept));
+			_labor.Verify(l => l.GetEnabledStateAsync(Dept));
 			_labor.Verify(l => l.CheckAsync(It.IsAny<LaborRuleCheckInput>(), It.IsAny<CancellationToken>()), Times.AtLeastOnce);
 			_labor.VerifyNoOtherCalls();
 			_roster.Verify(r => r.ResolveAsync(Dept, It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<RosterResolveOptions>(), It.IsAny<CancellationToken>()), Times.Once);

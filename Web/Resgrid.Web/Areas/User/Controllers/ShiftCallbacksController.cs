@@ -596,7 +596,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 				CanCancel = vacancy.IsOpen,
 				CanVerify = _access.CanManageDepartment,
 				CanStartRanked = CanRunRanked && vacancy.Status == (int)VacancyStatuses.Open && vacancy.StartsOnUtc > now,
-				CanForceHire = CanForceHireAny && vacancy.IsOpen && vacancy.EndsOnUtc > now,
+				// An unfilled seat until it ends: open, or expired at its start by the sweep (then a holdover only).
+				CanForceHire = CanForceHireAny && (vacancy.IsOpen || vacancy.Status == (int)VacancyStatuses.Expired) && vacancy.EndsOnUtc > now,
 				TamperedCount = detail.TamperedSequences?.Count ?? 0,
 				ChainVerified = detail.Chain?.Verified == true,
 				ChainBroken = detail.Chain?.IsBroken == true,
@@ -876,8 +877,16 @@ namespace Resgrid.Web.Areas.User.Controllers
 			model.Mode = preview.Mode == (int)VacancyCampaignModes.Posting ? (int)VacancyCampaignModes.Posting : mode;
 			model.ListId = form?.ListId > 0 ? form.ListId : null;
 			model.PostingMinutes = form?.PostingMinutes ?? (preview.List == null ? (int?)null : CallbackListPolicy.FromJson(preview.List.Policy).PostingMinutes);
-			if (model.Candidates.Count == 0)
+			// A batch starts every seat that has a member to offer, so one empty seat (even the first) does not block the rest.
+			model.CanStart = preview.CanStart;
+			if (!preview.CanStart)
 				model.Error = ErrorText(VacancyErrors.NoCandidates);
+			if (model.IsBatch && preview.Seats != null && preview.Seats.Count == model.Seats.Count)
+				for (var index = 0; index < model.Seats.Count; index++)
+				{
+					var offered = preview.Seats[index]?.Candidates?.Count ?? 0;
+					model.Seats[index] += " · " + (offered > 0 ? L("TileCandidates") + ": " + offered.ToString(CultureInfo.CurrentCulture) : L("NoCandidatesText"));
+				}
 		}
 
 		/// <summary>The mode, list and fill kind pickers of the start page (ranked modes only when licensed and seated).</summary>
@@ -969,6 +978,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			}
 
 			FillDelivery(model, outcome.Value, department, true);
+			model.CanStart = model.Candidates.Count > 0;
 			if (model.Candidates.Count == 0)
 				model.Error = ErrorText(VacancyErrors.NoCandidates);
 			if (!string.IsNullOrEmpty(rankedError))
@@ -1168,7 +1178,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			ChosenUserId = string.IsNullOrWhiteSpace(form?.ChosenUserId) ? null : form.ChosenUserId.Trim(),
 			OverrideReason = form?.OverrideReason ?? 0,
 			LaborRuleReason = string.IsNullOrWhiteSpace(laborReason) ? null : laborReason.Trim(),
-			IsHoldover = form?.Holdover == true
+			IsHoldover = form?.Holdover == true,
+			ExpectedUserId = string.IsNullOrWhiteSpace(form?.ExpectedUserId) ? null : form.ExpectedUserId.Trim()
 		};
 
 		/// <summary>The forced hire confirmation: the mandatory list's next member, who is passed over and why, and an optional other member with a reason.</summary>
@@ -1189,19 +1200,28 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return NotFound();
 
 			form ??= new ForceHireForm();
+			// A seat the start-time sweep expired unfilled can still be held over until it ends: the page offers only that.
+			var holdoverOnly = detail.Vacancy.Status == (int)VacancyStatuses.Expired;
+			if (holdoverOnly)
+				form.Holdover = true;
 			var department = await DepartmentAsync();
 			await NamesAsync();
 			await ListNamesAsync();
 			var next = await _vacancies.PreviewForcedHireAsync(ForcedRequest(id, new ForceHireForm { ListId = form.ListId, Holdover = form.Holdover }), UserId, cancellationToken);
-			if (!next.Succeeded || next.Value == null)
+			// The chosen (or first) list has nobody to assign, or does not cover the seat: the page stays with the list picker so another list can
+			// be chosen, and confirmation is off. Access and seat-state refusals leave the page.
+			var listRefusal = !next.Succeeded && (next.Error == HiringErrors.NoCandidates || next.Error == HiringErrors.NotFound || next.Error == HiringErrors.ListMismatch ||
+			                                      (next.Error == HiringErrors.Vacancy && next.VacancyError == VacancyErrors.RosterUnavailable));
+			if ((!next.Succeeded || next.Value == null) && !listRefusal)
 			{
 				Flash(error: HiringErrorText(next));
 				return RedirectToAction(nameof(Details), new { id });
 			}
 
 			var (shift, seat) = await LabelAsync(detail.Vacancy);
-			var preview = next.Value;
-			var listId = preview.CallbackListId > 0 ? preview.CallbackListId : preview.PassedOver.Select(p => p.CallbackListId).FirstOrDefault(l => l.HasValue) ?? form.ListId;
+			var preview = next.Succeeded ? next.Value : null;
+			var listId = preview == null ? form.ListId
+				: preview.CallbackListId > 0 ? preview.CallbackListId : preview.PassedOver.Select(p => p.CallbackListId).FirstOrDefault(l => l.HasValue) ?? form.ListId;
 			var model = new ForceHireView
 			{
 				Id = id,
@@ -1210,12 +1230,14 @@ namespace Resgrid.Web.Areas.User.Controllers
 				When = FormatWindow(detail.Vacancy.StartsOnUtc, detail.Vacancy.EndsOnUtc, department),
 				Form = form,
 				ListName = listId.HasValue ? ListName(listId) : string.Empty,
-				NextUserId = preview.UserId,
-				NextName = string.IsNullOrWhiteSpace(preview.Name) ? NameFor(preview.UserId) : preview.Name,
-				NextPosition = preview.ListPosition,
-				PassedOver = preview.PassedOver.Select(CandidateRowFor).ToList(),
+				NextUserId = preview?.UserId,
+				NextName = preview == null ? string.Empty : string.IsNullOrWhiteSpace(preview.Name) ? NameFor(preview.UserId) : preview.Name,
+				NextPosition = preview?.ListPosition ?? 0,
+				PassedOver = (preview?.PassedOver ?? new List<CampaignCandidate>()).Select(CandidateRowFor).ToList(),
 				OverrideReasons = Enum.GetValues(typeof(CallbackOverrideReasons)).Cast<CallbackOverrideReasons>().Where(r => r != CallbackOverrideReasons.None)
-					.Select(r => new CallbackChoice(((int)r).ToString(CultureInfo.InvariantCulture), H("OverrideReason." + r), form.OverrideReason == (int)r)).ToList()
+					.Select(r => new CallbackChoice(((int)r).ToString(CultureInfo.InvariantCulture), H("OverrideReason." + r), form.OverrideReason == (int)r)).ToList(),
+				Error = preview == null ? HiringErrorText(next) : null,
+				HoldoverOnly = holdoverOnly
 			};
 			model.Lists.Add(new CallbackChoice(string.Empty, H("FirstMandatoryList"), !(form.ListId > 0)));
 			foreach (var list in _listNames.OrderBy(l => l.Value, StringComparer.CurrentCultureIgnoreCase))
@@ -1225,7 +1247,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 					model.Members.Add(new CallbackChoice(person.UserId, person.Name, string.Equals(person.UserId, form.ChosenUserId, StringComparison.OrdinalIgnoreCase)));
 
 			var chosen = string.IsNullOrWhiteSpace(form.ChosenUserId) ? null : form.ChosenUserId.Trim();
-			if (chosen != null && !string.Equals(chosen, preview.UserId, StringComparison.OrdinalIgnoreCase))
+			if (chosen != null && (preview == null || !string.Equals(chosen, preview.UserId, StringComparison.OrdinalIgnoreCase)))
 			{
 				// A preview only: a placeholder reason lets it show who would be bypassed; the reason is required when confirming.
 				var probe = new ForceHireForm { ListId = form.ListId, ChosenUserId = chosen, Holdover = form.Holdover,
@@ -1297,7 +1319,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 						new KeyValuePair<string, string>("ListId", form.ListId?.ToString(CultureInfo.InvariantCulture) ?? string.Empty),
 						new KeyValuePair<string, string>("ChosenUserId", form.ChosenUserId ?? string.Empty),
 						new KeyValuePair<string, string>("OverrideReason", form.OverrideReason.ToString(CultureInfo.InvariantCulture)),
-						new KeyValuePair<string, string>("Holdover", form.Holdover ? "true" : "false")
+						new KeyValuePair<string, string>("Holdover", form.Holdover ? "true" : "false"),
+						// The member this confirmation is for: the reposted hire still refuses if the list now picks someone else.
+						new KeyValuePair<string, string>("ExpectedUserId", form.ExpectedUserId ?? string.Empty)
 					},
 					Findings = LaborRuleFormat.Findings(gate, u => names.TryGetValue(u ?? string.Empty, out var n) ? n : u, clock),
 					Outcome = gate.Outcome,
@@ -1307,8 +1331,15 @@ namespace Resgrid.Web.Areas.User.Controllers
 				});
 			}
 
+			if (outcome.Error == HiringErrors.Conflict)
+			{
+				// The list now picks someone other than the member the confirmation showed: nobody was assigned; show the new pick to confirm.
+				Flash(error: H("ForceHireNextChanged"));
+				return RedirectToAction(nameof(ForceHire), new { id, form.ListId, form.ChosenUserId, form.OverrideReason, form.Holdover });
+			}
 			Flash(error: HiringErrorText(outcome));
-			return outcome.Error == HiringErrors.InvalidReason || outcome.Error == HiringErrors.InvalidMember || outcome.Error == HiringErrors.ListMismatch
+			return outcome.Error == HiringErrors.InvalidReason || outcome.Error == HiringErrors.InvalidMember || outcome.Error == HiringErrors.ListMismatch ||
+			       outcome.Error == HiringErrors.NoCandidates
 				? RedirectToAction(nameof(ForceHire), new { id, form.ListId, form.ChosenUserId, form.OverrideReason, form.Holdover })
 				: RedirectToAction(nameof(Details), new { id });
 		}
@@ -1507,7 +1538,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 				}
 				if (batch.Seats.All(s => s.OfferId != offer.Offer.VacancyOfferId))
 					batch.Seats.Insert(0, await OfferRowAsync(offer, campaign, department));
-				batch.DeclineOfferId = (batch.Seats.FirstOrDefault(s => !s.HasBid) ?? batch.Seats[0]).OfferId;
+				// A decline answers the seats still unanswered and never withdraws a standing bid: it targets an unbid seat, and there is none to
+				// decline when every seat holds a bid.
+				batch.DeclineOfferId = batch.Seats.FirstOrDefault(s => !s.HasBid)?.OfferId ?? 0;
+				batch.HasBid = batch.Seats.Any(s => s.HasBid);
 				if (batch.Seats.Count == 1)
 					model.Offers.Add(batch.Seats[0]);
 				else

@@ -32,6 +32,12 @@ namespace Resgrid.Services
 		/// <summary>Rows read per verify page.</summary>
 		public const int VerifyPageSize = 1000;
 
+		/// <summary>
+		/// Most times a write validated against the list's ledger (a move, a correction, a reset and its snapshot) or a verify's checkpoint is
+		/// decided again after another write reached the list (or the checkpoint) first.
+		/// </summary>
+		public const int WriteAttempts = 5;
+
 		private readonly ICallbackListsRepository _lists;
 		private readonly ICallbackListMembersRepository _members;
 		private readonly ICallbackListChargesRepository _ledger;
@@ -396,31 +402,64 @@ namespace Resgrid.Services
 			// Hours and seniority lists are ordered by their numbers; only fold-ordered lists take a manual place.
 			if (policy.Style != (int)CallbackListStyles.Rotating && policy.Style != (int)CallbackListStyles.Static)
 				return HiringOutcome<CallbackListCharge>.Fail(HiringErrors.InvalidPosition);
-			var fold = CallbackListLedger.Fold(await _ledger.GetForListAsync(departmentId, callbackListId, cancellationToken));
-			var at = fold.IndexOf(memberUserId);
-			if (at < 0)
-				return HiringOutcome<CallbackListCharge>.Fail(HiringErrors.InvalidMember);
-			if (position < 1 || position > fold.Order.Count)
-				return HiringOutcome<CallbackListCharge>.Fail(HiringErrors.InvalidPosition);
 
-			var row = await AppendAsync(new CallbackListCharge
+			// The position is the one the list page shows (exempt and ineligible members take no place there); the ManualMove row carries the
+			// fold place that puts the member there, decided against the list's rows and committed only while they are still the last ones.
+			for (var attempt = 0; attempt < WriteAttempts; attempt++)
 			{
-				DepartmentId = departmentId,
-				CallbackListId = callbackListId,
-				ListVersion = list.Version,
-				UserId = fold.Order[at],
-				Kind = (int)CallbackChargeKinds.ManualMove,
-				SortValue = position,
-				ReasonCode = reasonCode,
-				ActorUserId = actor?.UserId,
-				OccurredUtc = DateTime.UtcNow
-			}, cancellationToken);
-			if (row == null)
-				return HiringOutcome<CallbackListCharge>.Fail(HiringErrors.Conflict);
-			Audit(departmentId, actor, AuditLogTypes.CallbackListChanged, new { list.CallbackListId, UserId = row.UserId, Position = at + 1 },
-				new { list.CallbackListId, row.CallbackListChargeId, UserId = row.UserId, Position = position, ReasonCode = reasonCode }, row.UserId);
-			return HiringOutcome<CallbackListCharge>.Ok(row);
+				var now = DateTime.UtcNow;
+				var state = await StateAsync(list, now, true, actor?.UserId, cancellationToken);
+				var at = state.Fold.IndexOf(memberUserId);
+				if (at < 0 || !state.Eligible.Contains(memberUserId))
+					return HiringOutcome<CallbackListCharge>.Fail(HiringErrors.InvalidMember);
+				var userId = state.Fold.Order[at];
+				var shown = Shown(state, state.Ranked, userId);
+				if (position < 1 || position > shown.Count)
+					return HiringOutcome<CallbackListCharge>.Fail(HiringErrors.InvalidPosition);
+				var others = shown.Where(u => !Same(u, userId)).ToList();
+				var order = state.Fold.Order.Where(u => !Same(u, userId)).ToList();
+				// In the fold without the member: just before the member shown at that place, or just after the last one shown.
+				var target = others.Count == 0 ? Math.Min(at, order.Count)
+					: position <= others.Count ? order.FindIndex(u => Same(u, others[position - 1]))
+					: order.FindIndex(u => Same(u, others[others.Count - 1])) + 1;
+				if (target < 0)
+					return HiringOutcome<CallbackListCharge>.Fail(HiringErrors.InvalidPosition);
+
+				var row = new CallbackListCharge
+				{
+					DepartmentId = departmentId,
+					CallbackListId = callbackListId,
+					ListVersion = list.Version,
+					UserId = userId,
+					Kind = (int)CallbackChargeKinds.ManualMove,
+					SortValue = target + 1,
+					ReasonCode = reasonCode,
+					ActorUserId = actor?.UserId,
+					OccurredUtc = now,
+					Sequence = state.Fold.TailSequence + 1
+				};
+				// A place the ordering cannot give (tiers keep their own blocks) is refused, never reported as done.
+				var after = Shown(state, Rank(state, CallbackListLedger.Fold(state.Rows.Concat(new[] { row }))), userId);
+				if (after.FindIndex(u => Same(u, userId)) + 1 != position)
+					return HiringOutcome<CallbackListCharge>.Fail(HiringErrors.InvalidPosition);
+
+				var (written, moved) = await AppendAfterAsync(row, state.Fold.TailSequence, cancellationToken);
+				if (moved)
+					continue;
+				if (written == null)
+					return HiringOutcome<CallbackListCharge>.Fail(HiringErrors.Conflict);
+				Audit(departmentId, actor, AuditLogTypes.CallbackListChanged,
+					new { list.CallbackListId, UserId = written.UserId, Position = shown.FindIndex(u => Same(u, userId)) + 1 },
+					new { list.CallbackListId, written.CallbackListChargeId, UserId = written.UserId, Position = position, FoldPosition = target + 1, ReasonCode = reasonCode },
+					written.UserId);
+				return HiringOutcome<CallbackListCharge>.Ok(written);
+			}
+			return HiringOutcome<CallbackListCharge>.Fail(HiringErrors.Conflict);
 		}
+
+		/// <summary>The members the list page ranks in <paramref name="ranked"/> order (exempt ones take no place), with <paramref name="userId"/> kept.</summary>
+		private static List<string> Shown(ListState state, IEnumerable<CallbackRankedEntry> ranked, string userId) =>
+			ranked.Where(e => Same(e.UserId, userId) || !state.Exempt.Contains(e.UserId)).Select(e => e.UserId).ToList();
 
 		public async Task<HiringOutcome<CallbackListCharge>> ResetListAsync(int departmentId, int callbackListId, VacancyActor actor,
 			CancellationToken cancellationToken = default)
@@ -431,43 +470,77 @@ namespace Resgrid.Services
 			var list = await _lists.GetByIdForDepartmentAsync(departmentId, callbackListId);
 			if (list == null || list.DepartmentId != departmentId)
 				return HiringOutcome<CallbackListCharge>.Fail(HiringErrors.NotFound);
-			var row = await ResetAsync(list, CallbackResetReasons.Manual, actor?.UserId, DateTime.UtcNow, actor, cancellationToken);
+			var (row, _) = await ResetAsync(list, CallbackResetReasons.Manual, actor?.UserId, DateTime.UtcNow, actor, cancellationToken);
 			return row == null ? HiringOutcome<CallbackListCharge>.Fail(HiringErrors.Conflict) : HiringOutcome<CallbackListCharge>.Ok(row);
 		}
 
 		/// <summary>
 		/// The reset: a snapshot of the order before it (evidence), then one Reset row (hours zeroed; KeepOrder keeps the rotation, otherwise
-		/// the order is re-seeded). Audited CallbackListReset; raises CallbackListReset.
+		/// the order is re-seeded) that names the snapshot and commits only while the list's last row is still the one the snapshot read, so the
+		/// snapshot is the order just before the reset (another row first: snapshot again). Audited CallbackListReset; raises CallbackListReset.
+		/// A manual reset records LastResetOn here (the schedule stays); a scheduled one passes <paramref name="period"/> (the next reset's
+		/// ticks, on the row's SortValue) and finds the row it already wrote for that period instead of writing a second (Appended false).
 		/// </summary>
-		private async Task<CallbackListCharge> ResetAsync(CallbackList list, CallbackResetReasons reason, string actorUserId, DateTime nowUtc, VacancyActor actor,
-			CancellationToken cancellationToken)
+		private async Task<(CallbackListCharge Row, bool Appended)> ResetAsync(CallbackList list, CallbackResetReasons reason, string actorUserId, DateTime nowUtc,
+			VacancyActor actor, CancellationToken cancellationToken, long? period = null)
 		{
 			var policy = PolicyOf(list);
-			var state = await StateAsync(list, nowUtc, false, actorUserId, cancellationToken);
-			await SnapshotAsync(Ranking(state), CallbackSnapshotPurposes.Reset, null, null, actorUserId, cancellationToken);
-			var row = await AppendAsync(new CallbackListCharge
+			for (var attempt = 0; attempt < WriteAttempts; attempt++)
 			{
-				DepartmentId = list.DepartmentId,
-				CallbackListId = list.CallbackListId,
-				ListVersion = list.Version,
-				Kind = (int)CallbackChargeKinds.Reset,
-				Flags = policy.ResetKeepsOrder ? (int)CallbackChargeFlags.KeepOrder : 0,
-				ReasonCode = (int)reason,
-				ActorUserId = actorUserId,
-				OccurredUtc = nowUtc
-			}, cancellationToken);
-			if (row == null)
-				return null;
-			Audit(list.DepartmentId, actor ?? new VacancyActor(actorUserId), AuditLogTypes.CallbackListReset, null, new
-			{
-				list.CallbackListId,
-				row.CallbackListChargeId,
-				Members = state.Fold.Order.Count,
-				KeepOrder = policy.ResetKeepsOrder,
-				ReasonCode = (int)reason
-			});
-			Publish(list, CallbackWorkflowChanges.CallbackListReset, null, null, state.Fold.Order.Count, actorUserId, nowUtc);
-			return row;
+				var state = await StateAsync(list, nowUtc, false, actorUserId, cancellationToken);
+				if (period.HasValue)
+				{
+					var done = state.Rows.LastOrDefault(r => r.Kind == (int)CallbackChargeKinds.Reset && r.ReasonCode == (int)CallbackResetReasons.Scheduled &&
+					                                         r.SortValue == period.Value);
+					if (done != null)
+						return (done, false);
+				}
+				var snapshot = await SnapshotAsync(Ranking(state), CallbackSnapshotPurposes.Reset, null, null, actorUserId, cancellationToken);
+				var (row, moved) = await AppendAfterAsync(new CallbackListCharge
+				{
+					DepartmentId = list.DepartmentId,
+					CallbackListId = list.CallbackListId,
+					ListVersion = list.Version,
+					Kind = (int)CallbackChargeKinds.Reset,
+					SortValue = period,
+					Flags = policy.ResetKeepsOrder ? (int)CallbackChargeFlags.KeepOrder : 0,
+					CallbackListSnapshotId = snapshot?.CallbackListSnapshotId,
+					ReasonCode = (int)reason,
+					ActorUserId = actorUserId,
+					OccurredUtc = nowUtc
+				}, state.Fold.TailSequence, cancellationToken);
+				if (moved)
+					continue;
+				if (row == null)
+					return (null, false);
+				if (reason != CallbackResetReasons.Scheduled)
+				{
+					try
+					{
+						await _lists.SetLastResetAsync(list.DepartmentId, list.CallbackListId, row.OccurredUtc, cancellationToken);
+					}
+					catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+					{
+						throw;
+					}
+					catch (Exception ex)
+					{
+						// The reset stands (the ledger is the record); only the list page's "last reset" date lags.
+						Logging.LogException(ex, "Hiring assistant: a manual reset's date could not be recorded on the list.");
+					}
+				}
+				Audit(list.DepartmentId, actor ?? new VacancyActor(actorUserId), AuditLogTypes.CallbackListReset, null, new
+				{
+					list.CallbackListId,
+					row.CallbackListChargeId,
+					Members = state.Fold.Order.Count,
+					KeepOrder = policy.ResetKeepsOrder,
+					ReasonCode = (int)reason
+				});
+				Publish(list, CallbackWorkflowChanges.CallbackListReset, null, null, state.Fold.Order.Count, actorUserId, nowUtc);
+				return (row, true);
+			}
+			return (null, false);
 		}
 
 		public async Task<HiringOutcome<CallbackListCharge>> CorrectChargeAsync(int departmentId, int callbackListChargeId, bool voidCharge, decimal hoursDelta,
@@ -490,33 +563,47 @@ namespace Resgrid.Services
 			hoursDelta = Math.Round(hoursDelta, 2, MidpointRounding.AwayFromZero);
 			if (!voidCharge && (hoursDelta == 0m || Math.Abs(hoursDelta) > 9999m))
 				return HiringOutcome<CallbackListCharge>.Fail(HiringErrors.InvalidPosition);
+			// Hours count only on rows the fold charges (outcomes and first placements); a skip, bypass, move, removal or re-seed takes a void
+			// (it leaves the evidence) but never an hours adjustment, which would be saved and then ignored.
+			if (!voidCharge && !CarriesHours(charge))
+				return HiringOutcome<CallbackListCharge>.Fail(HiringErrors.InvalidPosition);
 			var list = await _lists.GetByIdForDepartmentAsync(departmentId, charge.CallbackListId);
 			if (list == null)
 				return HiringOutcome<CallbackListCharge>.Fail(HiringErrors.NotFound);
-			// Earlier corrections count: a voided charge takes no more corrections, and the corrected hours never go below zero.
-			var earlier = (await _ledger.GetForListAsync(departmentId, charge.CallbackListId, cancellationToken) ?? new List<CallbackListCharge>())
-				.Where(r => r != null && r.Kind == (int)CallbackChargeKinds.Correction && r.CorrectsChargeId == charge.CallbackListChargeId).ToList();
-			if (earlier.Any(r => (r.Flags & (int)CallbackChargeFlags.Void) != 0))
-				return HiringOutcome<CallbackListCharge>.Fail(HiringErrors.InvalidPosition);
-			if (!voidCharge && charge.Hours + earlier.Sum(r => r.Hours) + hoursDelta < 0m)
-				return HiringOutcome<CallbackListCharge>.Fail(HiringErrors.InvalidPosition);
 
-			var row = await AppendAsync(new CallbackListCharge
+			CallbackListCharge row = null;
+			for (var attempt = 0; attempt < WriteAttempts && row == null; attempt++)
 			{
-				DepartmentId = departmentId,
-				CallbackListId = charge.CallbackListId,
-				ListVersion = list.Version,
-				UserId = charge.UserId,
-				Kind = (int)CallbackChargeKinds.Correction,
-				Hours = voidCharge ? 0m : hoursDelta,
-				Flags = voidCharge ? (int)CallbackChargeFlags.Void : 0,
-				CorrectsChargeId = charge.CallbackListChargeId,
-				StaffingVacancyId = charge.StaffingVacancyId,
-				VacancyCampaignId = charge.VacancyCampaignId,
-				ReasonCode = reasonCode,
-				ActorUserId = actor?.UserId,
-				OccurredUtc = DateTime.UtcNow
-			}, cancellationToken);
+				// Earlier corrections count: a voided charge takes no more corrections, and the corrected hours never go below zero. The check is
+				// made against the list's rows and the correction commits only while they are still the last ones, so two managers correcting the
+				// same row at once are decided one after the other (the second against the first).
+				var rows = await _ledger.GetForListAsync(departmentId, charge.CallbackListId, cancellationToken) ?? new List<CallbackListCharge>();
+				var earlier = rows.Where(r => r != null && r.Kind == (int)CallbackChargeKinds.Correction && r.CorrectsChargeId == charge.CallbackListChargeId).ToList();
+				if (earlier.Any(r => (r.Flags & (int)CallbackChargeFlags.Void) != 0))
+					return HiringOutcome<CallbackListCharge>.Fail(HiringErrors.InvalidPosition);
+				if (!voidCharge && charge.Hours + earlier.Sum(r => r.Hours) + hoursDelta < 0m)
+					return HiringOutcome<CallbackListCharge>.Fail(HiringErrors.InvalidPosition);
+
+				var (written, moved) = await AppendAfterAsync(new CallbackListCharge
+				{
+					DepartmentId = departmentId,
+					CallbackListId = charge.CallbackListId,
+					ListVersion = list.Version,
+					UserId = charge.UserId,
+					Kind = (int)CallbackChargeKinds.Correction,
+					Hours = voidCharge ? 0m : hoursDelta,
+					Flags = voidCharge ? (int)CallbackChargeFlags.Void : 0,
+					CorrectsChargeId = charge.CallbackListChargeId,
+					StaffingVacancyId = charge.StaffingVacancyId,
+					VacancyCampaignId = charge.VacancyCampaignId,
+					ReasonCode = reasonCode,
+					ActorUserId = actor?.UserId,
+					OccurredUtc = DateTime.UtcNow
+				}, rows.Count == 0 ? 0 : rows.Max(r => r.Sequence), cancellationToken);
+				if (!moved && written == null)
+					return HiringOutcome<CallbackListCharge>.Fail(HiringErrors.Conflict);
+				row = written;
+			}
 			if (row == null)
 				return HiringOutcome<CallbackListCharge>.Fail(HiringErrors.Conflict);
 			Audit(departmentId, actor, AuditLogTypes.CallbackChargeCorrected, new { charge.CallbackListChargeId, charge.UserId, charge.Kind, charge.Hours }, new
@@ -542,8 +629,10 @@ namespace Resgrid.Services
 			if (list == null || list.DepartmentId != departmentId)
 				return HiringOutcome<List<CallbackChargeView>>.Fail(HiringErrors.NotFound);
 			var page = await _ledger.GetPageForListAsync(departmentId, callbackListId, memberUserId, skip, take) ?? new List<CallbackListCharge>();
-			var all = await _ledger.GetForListAsync(departmentId, callbackListId) ?? new List<CallbackListCharge>();
-			return HiringOutcome<List<CallbackChargeView>>.Ok(Views(page, all, await NamesAsync(departmentId)));
+			// Only the corrections of the page's rows (wherever they sit in the ledger), not the list's whole history.
+			var corrections = page.Count == 0 ? new List<CallbackListCharge>()
+				: await _ledger.GetCorrectionsForAsync(departmentId, page.Select(r => r.CallbackListChargeId).ToList()) ?? new List<CallbackListCharge>();
+			return HiringOutcome<List<CallbackChargeView>>.Ok(Views(page, corrections, await NamesAsync(departmentId)));
 		}
 
 		#endregion Lists
@@ -703,45 +792,55 @@ namespace Resgrid.Services
 
 		/// <summary>
 		/// Reads the department's whole charge ledger page by page and checks every link and hash against the checkpoint. Intact: the checkpoint
-		/// moves to the tail. Broken: the checkpoint keeps its last good mark and IsBroken is set (logged once).
+		/// moves to the tail. Broken: the checkpoint keeps its last good mark and IsBroken is set (logged once). The checkpoint is written only
+		/// while it is still the one this run read: when another verify committed first (perhaps to a later mark), this one verifies again from
+		/// that checkpoint, so a slower run never moves the mark back.
 		/// </summary>
 		public async Task<CallbackChainStatus> VerifyDepartmentChainAsync(int departmentId, DateTime nowUtc, CancellationToken cancellationToken = default)
 		{
-			var checkpoint = await _checkpoints.GetAsync(departmentId);
-			var verdict = new VacancyChainVerdict { TailSequence = 0, TailHash = CallbackChargeChain.Genesis };
-			long after = 0;
-			while (true)
+			for (var attempt = 1; ; attempt++)
 			{
-				cancellationToken.ThrowIfCancellationRequested();
-				var page = await _ledger.ReadAsync(departmentId, after, VerifyPageSize, cancellationToken) ?? new List<CallbackListCharge>();
-				if (page.Count == 0 || !CallbackChargeChain.VerifyPage(departmentId, page, checkpoint, verdict))
-					break;
-				after = page[page.Count - 1].Sequence;
-				if (page.Count < VerifyPageSize)
-					break;
-			}
-			CallbackChargeChain.FinishVerify(verdict, checkpoint);
-			var next = verdict.IsBroken
-				? new CallbackChargeChainCheckpoint
+				var checkpoint = await _checkpoints.GetAsync(departmentId);
+				var verdict = new VacancyChainVerdict { TailSequence = 0, TailHash = CallbackChargeChain.Genesis };
+				long after = 0;
+				while (true)
 				{
-					DepartmentId = departmentId,
-					Sequence = checkpoint?.Sequence ?? 0,
-					Hash = checkpoint?.Hash ?? CallbackChargeChain.Genesis,
-					VerifiedOn = nowUtc,
-					IsBroken = true
+					cancellationToken.ThrowIfCancellationRequested();
+					var page = await _ledger.ReadAsync(departmentId, after, VerifyPageSize, cancellationToken) ?? new List<CallbackListCharge>();
+					if (page.Count == 0 || !CallbackChargeChain.VerifyPage(departmentId, page, checkpoint, verdict))
+						break;
+					after = page[page.Count - 1].Sequence;
+					if (page.Count < VerifyPageSize)
+						break;
 				}
-				: new CallbackChargeChainCheckpoint
+				CallbackChargeChain.FinishVerify(verdict, checkpoint);
+				var next = verdict.IsBroken
+					? new CallbackChargeChainCheckpoint
+					{
+						DepartmentId = departmentId,
+						Sequence = checkpoint?.Sequence ?? 0,
+						Hash = checkpoint?.Hash ?? CallbackChargeChain.Genesis,
+						VerifiedOn = nowUtc,
+						IsBroken = true
+					}
+					: new CallbackChargeChainCheckpoint
+					{
+						DepartmentId = departmentId,
+						Sequence = verdict.TailSequence,
+						Hash = verdict.TailHash,
+						VerifiedOn = nowUtc,
+						IsBroken = false
+					};
+				if (await _checkpoints.TryUpsertAsync(next, checkpoint, cancellationToken))
 				{
-					DepartmentId = departmentId,
-					Sequence = verdict.TailSequence,
-					Hash = verdict.TailHash,
-					VerifiedOn = nowUtc,
-					IsBroken = false
-				};
-			await _checkpoints.UpsertAsync(next, cancellationToken);
-			if (verdict.IsBroken && checkpoint?.IsBroken != true)
-				Logging.LogError($"Hiring assistant: the charge ledger of department {departmentId} failed verification at sequence {verdict.BrokenAtSequence}.");
-			return ChainStatus(departmentId, next, verdict);
+					if (verdict.IsBroken && checkpoint?.IsBroken != true)
+						Logging.LogError($"Hiring assistant: the charge ledger of department {departmentId} failed verification at sequence {verdict.BrokenAtSequence}.");
+					return ChainStatus(departmentId, next, verdict);
+				}
+				// Another verify kept committing first: its checkpoint stands (this run's result is never written over it).
+				if (attempt >= WriteAttempts)
+					return ChainStatus(departmentId, await _checkpoints.GetAsync(departmentId), null);
+			}
 		}
 
 		private static CallbackChainStatus ChainStatus(int departmentId, CallbackChargeChainCheckpoint checkpoint, VacancyChainVerdict verdict) =>
@@ -860,6 +959,47 @@ namespace Resgrid.Services
 			{
 				Logging.LogException(ex, $"Hiring assistant: a ledger row ({(CallbackChargeKinds)row.Kind}) for list {row.CallbackListId} could not be appended.");
 				return null;
+			}
+		}
+
+		/// <summary>
+		/// <see cref="ICallbackListChargesRepository.AppendAfterAsync"/>: the written row; or Moved when another row reached the list after
+		/// <paramref name="expectedListTail"/> (decide again); or neither when the append failed (logged; the ledger never undoes the action).
+		/// </summary>
+		private async Task<(CallbackListCharge Row, bool Moved)> AppendAfterAsync(CallbackListCharge row, long expectedListTail, CancellationToken cancellationToken)
+		{
+			try
+			{
+				var written = await _ledger.AppendAfterAsync(row, expectedListTail, cancellationToken);
+				return (written, written == null);
+			}
+			catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+			{
+				throw;
+			}
+			catch (Exception ex)
+			{
+				Logging.LogException(ex, $"Hiring assistant: a ledger row ({(CallbackChargeKinds)row.Kind}) for list {row.CallbackListId} could not be appended.");
+				return (null, false);
+			}
+		}
+
+		/// <summary>Rows whose hours the fold counts: outcomes, and placements other than re-seeds (an average-hours start).</summary>
+		private static bool CarriesHours(CallbackListCharge row)
+		{
+			switch ((CallbackChargeKinds)row.Kind)
+			{
+				case CallbackChargeKinds.Offered:
+				case CallbackChargeKinds.Accepted:
+				case CallbackChargeKinds.Declined:
+				case CallbackChargeKinds.NoAnswer:
+				case CallbackChargeKinds.ContactError:
+				case CallbackChargeKinds.ForcedHire:
+					return true;
+				case CallbackChargeKinds.Placed:
+					return (row.Flags & (int)CallbackChargeFlags.Reseed) == 0;
+				default:
+					return false;
 			}
 		}
 

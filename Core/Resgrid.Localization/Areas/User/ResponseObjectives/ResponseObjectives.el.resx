@@ -426,4 +426,16 @@
     <value>Ο οργανισμός δεν έχει ακόμη στόχους απόκρισης.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="UnavailableOptionFormat" xml:space="preserve">
+    <value>{0} (δεν είναι πλέον διαθέσιμο)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Complete" xml:space="preserve">
+    <value>Πλήρες</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CompletenessNote" xml:space="preserve">
+    <value>Σημείωση πληρότητας</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

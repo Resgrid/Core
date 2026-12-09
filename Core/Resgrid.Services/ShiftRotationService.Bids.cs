@@ -16,8 +16,20 @@ namespace Resgrid.Services
 	/// </summary>
 	public partial class ShiftRotationService
 	{
-		public async Task<RotationOutcome<int?>> SetReliefGroupAsync(int departmentId, int reliefRuleId, string memberUserId, int? reliefGroup, string actingUserId,
-			CancellationToken cancellationToken = default)
+		public Task<RotationOutcome<int?>> SetReliefGroupAsync(int departmentId, int reliefRuleId, string memberUserId, int? reliefGroup, string actingUserId,
+			CancellationToken cancellationToken = default) =>
+			SetReliefGroupAsync(departmentId, reliefRuleId, memberUserId, reliefGroup, false, null, cancellationToken);
+
+		public Task<RotationOutcome<int?>> RestoreReliefGroupAsync(int departmentId, int reliefRuleId, string memberUserId, int? pickedGroup, int? previousGroup,
+			string actingUserId, CancellationToken cancellationToken = default) =>
+			SetReliefGroupAsync(departmentId, reliefRuleId, memberUserId, previousGroup, true, pickedGroup, cancellationToken);
+
+		/// <summary>
+		/// Sets the member's group; with <paramref name="onlyFrom"/>, only while their current group is <paramref name="expectedGroup"/> (read in the
+		/// write's transaction), else Superseded with nothing written.
+		/// </summary>
+		private async Task<RotationOutcome<int?>> SetReliefGroupAsync(int departmentId, int reliefRuleId, string memberUserId, int? reliefGroup, bool onlyFrom,
+			int? expectedGroup, CancellationToken cancellationToken)
 		{
 			if (departmentId <= 0 || reliefRuleId <= 0 || string.IsNullOrWhiteSpace(memberUserId))
 				return RotationOutcome<int?>.Fail(RotationErrors.NotFound);
@@ -45,6 +57,8 @@ namespace Resgrid.Services
 				var members = await _reliefMembers.GetForRuleAsync(departmentId, reliefRuleId) ?? new List<ReliefRuleMember>();
 				var current = members.Where(m => Same(m.UserId, memberUserId)).ToList();
 				int? previous = current.Count > 0 ? current[0].ReliefGroup : (int?)null;
+				if (onlyFrom && (current.Count != (expectedGroup.HasValue ? 1 : 0) || previous != expectedGroup))
+					return RotationOutcome<int?>.Fail(RotationErrors.Superseded);
 				if (current.Count == (reliefGroup.HasValue ? 1 : 0) && previous == reliefGroup)
 					return RotationOutcome<int?>.Ok(previous);
 
@@ -64,7 +78,18 @@ namespace Resgrid.Services
 			}, cancellationToken);
 		}
 
-		public async Task<int> ReapplyReliefAsync(int departmentId, int reliefRuleId, string actingUserId, CancellationToken cancellationToken = default)
+		public Task<int> ReapplyReliefAsync(int departmentId, int reliefRuleId, string actingUserId, CancellationToken cancellationToken = default) =>
+			ReapplyReliefAsync(departmentId, reliefRuleId, actingUserId, null, cancellationToken);
+
+		public Task<int> ReapplyReliefFromAsync(int departmentId, int reliefRuleId, string actingUserId, DateTime fromLocal, CancellationToken cancellationToken = default) =>
+			ReapplyReliefAsync(departmentId, reliefRuleId, actingUserId, fromLocal, cancellationToken);
+
+		/// <summary>
+		/// Rewrites the rule's relief days from <paramref name="fromLocal"/> (tomorrow when null; never before today). A group change takes effect
+		/// from tomorrow (ShiftBidRules: "the rule's relief days from tomorrow on follow it"): a grant for today could not be taken back by a void,
+		/// because cancellation leaves today as it is. One clock reading names the day and drives the rewrite.
+		/// </summary>
+		private async Task<int> ReapplyReliefAsync(int departmentId, int reliefRuleId, string actingUserId, DateTime? fromLocal, CancellationToken cancellationToken)
 		{
 			var rule = departmentId <= 0 || reliefRuleId <= 0 ? null : await _reliefRules.GetByIdForDepartmentAsync(departmentId, reliefRuleId);
 			if (rule == null || !rule.IsActive)
@@ -79,7 +104,9 @@ namespace Resgrid.Services
 			var grid = RotationGrid.Parse(await GetPatternAsync(departmentId, binding.RotationPatternId));
 			if (grid == null)
 				return 0;
-			var written = await ApplyReliefAsync(department, shift, binding, grid, null, actingUserId, DateTime.UtcNow, cancellationToken);
+			var utcNow = DateTime.UtcNow;
+			var from = fromLocal?.Date ?? LocalToday(department, utcNow).AddDays(1);
+			var written = await ApplyReliefAsync(department, shift, binding, grid, from, actingUserId, utcNow, cancellationToken);
 			await InvalidateRosterAsync(departmentId);
 			return written;
 		}

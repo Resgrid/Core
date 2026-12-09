@@ -66,5 +66,11 @@ namespace Resgrid.Model.Services
 
 		/// <summary>Suggestions were worked out (asked for, a seat is short, and the reads succeeded).</summary>
 		public bool HasSuggestions { get; set; }
+
+		/// <summary>
+		/// The standing seat holders (SM8 position bids) could not be read, so the seats were filled as if there were none: a member may sit in
+		/// another seat than the one they hold. Callers that need the real seat (the ECC same-position pairing check) treat the fill as unavailable.
+		/// </summary>
+		public bool SeatHoldersUnavailable { get; set; }
 	}
 }

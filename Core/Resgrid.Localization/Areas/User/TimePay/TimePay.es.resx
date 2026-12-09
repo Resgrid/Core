@@ -2192,6 +2192,10 @@
     <value>Algunos códigos de pago no tienen columna para sus horas o unidades en este formato, así que esos valores no están en el archivo. Añada los códigos a los PayCodes de una columna o asígnelos a un código que recoja una columna.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Warning_rates_merged" xml:space="preserve">
+    <value>Algunas filas de este formato reúnen líneas pagadas a tarifas distintas (una fila por miembro, o una columna de tarifa para varios códigos de pago), así que su tarifa queda en blanco. Compruebe esas tarifas en su sistema de nóminas o use una agrupación por período o por día, que mantiene cada tarifa en su propia fila.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="When" xml:space="preserve">
     <value>Cuándo</value>
     <comment>machine-translated</comment>

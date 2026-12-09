@@ -334,4 +334,13 @@
   <data name="Error.NoSettings" xml:space="preserve">
     <value>The department has no response objectives yet.</value>
   </data>
+  <data name="UnavailableOptionFormat" xml:space="preserve">
+    <value>{0} (no longer available)</value>
+  </data>
+  <data name="Complete" xml:space="preserve">
+    <value>Complete</value>
+  </data>
+  <data name="CompletenessNote" xml:space="preserve">
+    <value>Completeness note</value>
+  </data>
 </root>

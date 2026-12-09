@@ -85,10 +85,14 @@ namespace Resgrid.Providers.Migrations.Migrations
 					.WithColumn("ClosedBy").AsString(128).Nullable()
 					.WithColumn("CloseReason").AsInt32().NotNullable().WithDefaultValue(0)
 					.WithColumn("PausedOn").AsDateTime2().Nullable()
+					.WithColumn("ReliefRefreshFrom").AsDateTime2().Nullable()
 					.WithColumn("UpdatedOn").AsDateTime2().NotNullable()
 					.WithColumn("UpdatedBy").AsString(128).Nullable()
 					.WithColumn("Revision").AsInt32().NotNullable().WithDefaultValue(1);
 			}
+			// A relief round's pending relief-day rewrite (a pick's group change whose days are not rewritten yet; the bid sweep retries it).
+			if (Schema.Table("WorkforceBidRounds").Exists() && !Schema.Table("WorkforceBidRounds").Column("ReliefRefreshFrom").Exists())
+				Alter.Table("WorkforceBidRounds").AddColumn("ReliefRefreshFrom").AsDateTime2().Nullable();
 			Execute.Sql("IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_WorkforceBidRounds_Dept_Status' AND object_id = OBJECT_ID('dbo.WorkforceBidRounds')) CREATE INDEX [IX_WorkforceBidRounds_Dept_Status] ON [dbo].[WorkforceBidRounds] ([DepartmentId], [Status]);");
 
 			if (!Schema.Table("WorkforceBidOptions").Exists())
@@ -169,8 +173,12 @@ namespace Resgrid.Providers.Migrations.Migrations
 					.WithColumn("ActorUserId").AsString(128).Nullable()
 					.WithColumn("RequestId").AsString(64).Nullable()
 					.WithColumn("AppliedKind").AsInt32().NotNullable().WithDefaultValue(0)
-					.WithColumn("AppliedRef").AsString(64).Nullable();
+					.WithColumn("AppliedRef").AsString(64).Nullable()
+					.WithColumn("RosterUndo").AsString(int.MaxValue).Nullable();
 			}
+			// A shift pick's undo data (the roster rows it changed, with their dates), so a void restores exactly what the pick replaced.
+			if (Schema.Table("WorkforceBidPicks").Exists() && !Schema.Table("WorkforceBidPicks").Column("RosterUndo").Exists())
+				Alter.Table("WorkforceBidPicks").AddColumn("RosterUndo").AsString(int.MaxValue).Nullable();
 			Execute.Sql("IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_WorkforceBidPicks_Dept_RoundId_Sequence' AND object_id = OBJECT_ID('dbo.WorkforceBidPicks')) CREATE UNIQUE INDEX [UX_WorkforceBidPicks_Dept_RoundId_Sequence] ON [dbo].[WorkforceBidPicks] ([DepartmentId], [RoundId], [Sequence]);");
 			Execute.Sql("IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_WorkforceBidPicks_Dept_RoundId_RequestId' AND object_id = OBJECT_ID('dbo.WorkforceBidPicks')) CREATE UNIQUE INDEX [UX_WorkforceBidPicks_Dept_RoundId_RequestId] ON [dbo].[WorkforceBidPicks] ([DepartmentId], [RoundId], [RequestId]) WHERE [RequestId] IS NOT NULL;");
 			Execute.Sql("IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_WorkforceBidPicks_Dept_UserId' AND object_id = OBJECT_ID('dbo.WorkforceBidPicks')) CREATE INDEX [IX_WorkforceBidPicks_Dept_UserId] ON [dbo].[WorkforceBidPicks] ([DepartmentId], [UserId]);");

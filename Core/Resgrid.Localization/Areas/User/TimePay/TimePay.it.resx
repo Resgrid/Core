@@ -2192,6 +2192,10 @@
     <value>Alcuni codici paga non hanno una colonna per ore o unità in questo tracciato, quindi quei valori non sono nel file. Aggiungi i codici ai PayCodes di una colonna o associali a un codice che una colonna riporta.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Warning_rates_merged" xml:space="preserve">
+    <value>Alcune righe di questo tracciato riuniscono voci pagate a tariffe diverse (una riga per membro, o una colonna tariffa per più codici paga), quindi la loro tariffa resta vuota. Verifica quelle tariffe nel sistema paghe oppure usa un raggruppamento per periodo o per giorno, che tiene ogni tariffa su una riga propria.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="When" xml:space="preserve">
     <value>Quando</value>
     <comment>machine-translated</comment>

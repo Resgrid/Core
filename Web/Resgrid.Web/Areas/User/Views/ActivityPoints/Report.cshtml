@@ -52,7 +52,11 @@
             {
                 <p class="text-muted" id="ap-report-in-progress">@text["YearInProgress"]</p>
             }
-            @if (report.Sync != null && !report.Sync.Skipped)
+            @if (report.Sync != null && report.Sync.Locked)
+            {
+                <div class="alert alert-warning" id="ap-report-sync-locked">@text["SyncLocked"]</div>
+            }
+            else if (report.Sync != null && !report.Sync.Skipped)
             {
                 <p class="text-muted" id="ap-report-sync">
                     @string.Format(culture, text["SyncDoneFormat"].Value, report.Sync.Added)

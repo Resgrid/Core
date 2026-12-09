@@ -18,8 +18,7 @@
         colChecks = text["Col.Checks"].Value,
         colReason = text["Col.Reason"].Value,
         messageHeading = text["MessageHeading"].Value,
-        messageNote = text["MessageNote"].Value,
-        aiLabel = text["AiLabel"].Value
+        messageNote = text["MessageNote"].Value
     };
 }
 <div class="ibox rgw-schedule-assistant" id="@panelId" data-assistant-kind="@Model.Kind"
@@ -30,6 +29,10 @@
     </div>
     <div class="ibox-content">
         <p class="text-muted">@text[Model.IsCallback ? "CallbackIntro" : "ScheduleIntro"]</p>
+        @if (!Model.IsCallback && Model.SpanCapped)
+        {
+            <p class="small text-warning" data-role="assistant-span">@string.Format(System.Globalization.CultureInfo.CurrentCulture, text["SpanCapped"].Value, Model.Days)</p>
+        }
         <form data-role="assistant-form" class="hidden-print" novalidate>
             @Html.AntiForgeryToken()
             @if (Model.IsCallback)

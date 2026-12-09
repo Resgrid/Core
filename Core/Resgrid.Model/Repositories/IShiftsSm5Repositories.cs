@@ -44,6 +44,23 @@ namespace Resgrid.Model.Repositories
 
 		/// <summary>Stamps UnfilledNotifiedOn, only while it is empty: true for the one caller that raises VacancyUnfilled.</summary>
 		Task<bool> TryMarkUnfilledNotifiedAsync(int departmentId, int staffingVacancyId, DateTime nowUtc, CancellationToken cancellationToken = default);
+
+		// ---- Workforce Pro SM6 (PR #602 review) ----
+
+		/// <summary>
+		/// A posting award's fill, in one statement: Offering → Filled only while the vacancy is still held by <paramref name="vacancyCampaignId"/>,
+		/// that campaign is still running and <paramref name="vacancyOfferId"/> (of that campaign) is still a standing bid. False: the campaign was
+		/// stopped, the bid withdrawn or the seat filled another way meanwhile.
+		/// </summary>
+		Task<bool> TryFillForCampaignAsync(int departmentId, int staffingVacancyId, int vacancyCampaignId, int vacancyOfferId, string userId, int filledVia,
+			DateTime filledOnUtc, string actorUserId, CancellationToken cancellationToken = default);
+
+		/// <summary>
+		/// A holdover forced hire of a seat the start-time sweep expired unfilled: Expired → Filled, only while the seat has not ended at
+		/// <paramref name="filledOnUtc"/>. Ordinary fills never use it.
+		/// </summary>
+		Task<bool> TryFillHoldoverAsync(int departmentId, int staffingVacancyId, string userId, int filledVia, DateTime filledOnUtc, string actorUserId,
+			CancellationToken cancellationToken = default);
 	}
 
 	public interface IVacancyCampaignsRepository : IRepository<VacancyCampaign>
@@ -77,6 +94,22 @@ namespace Resgrid.Model.Repositories
 
 		/// <summary>SMS sent and voice calls placed by campaigns started since <paramref name="sinceUtc"/> (the monthly cap).</summary>
 		Task<(int Sms, int Voice)> GetUsageSinceAsync(int departmentId, DateTime sinceUtc);
+
+		// ---- Workforce Pro SM6 (PR #602 review) ----
+
+		/// <summary>
+		/// A ranked or posting start is ready: Starting → Running with the start's snapshot and the first wave time, only while starting. True:
+		/// this caller made it running (the worker reads it from here on).
+		/// </summary>
+		Task<bool> TryActivateAsync(int departmentId, int vacancyCampaignId, int? callbackListSnapshotId, DateTime nextWaveOnUtc,
+			CancellationToken cancellationToken = default);
+
+		/// <summary>A start that did not finish: Starting → Stopped with the reason, only while starting. True: this caller ended it.</summary>
+		Task<bool> TryAbandonStartAsync(int departmentId, int vacancyCampaignId, string actorUserId, int? reasonCode, DateTime nowUtc,
+			CancellationToken cancellationToken = default);
+
+		/// <summary>Campaigns still Starting that started before <paramref name="startedBeforeUtc"/>, every department (the worker's stalled-start pass).</summary>
+		Task<List<VacancyCampaign>> GetStartingBeforeAsync(DateTime startedBeforeUtc, CancellationToken cancellationToken = default);
 	}
 
 	public interface IVacancyOffersRepository : IRepository<VacancyOffer>
@@ -103,7 +136,7 @@ namespace Resgrid.Model.Repositories
 
 		/// <summary>
 		/// <paramref name="fromStatus"/> → <paramref name="toStatus"/>, only from that status; an answer (Accepted, Declined, TooLate) also sets
-		/// RespondedOn and the response channel.
+		/// RespondedOn and the response channel, except from Bid: an awarded bid keeps the time and channel the member bid with.
 		/// </summary>
 		Task<bool> TryTransitionAsync(int departmentId, int vacancyOfferId, int fromStatus, int toStatus, DateTime nowUtc, int? responseChannel,
 			CancellationToken cancellationToken = default);
@@ -118,6 +151,34 @@ namespace Resgrid.Model.Repositories
 
 		/// <summary>The department's offers sent since <paramref name="sinceUtc"/> (metrics).</summary>
 		Task<List<VacancyOffer>> GetSentSinceAsync(int departmentId, DateTime sinceUtc);
+
+		// ---- Workforce Pro SM6 (PR #602 review) ----
+
+		/// <summary>One member's offers across the campaigns of a multi-vacancy batch (user matched case-insensitively), by offer id.</summary>
+		Task<List<VacancyOffer>> GetForBatchUserAsync(int departmentId, string batchKey, string userId, CancellationToken cancellationToken = default);
+
+		/// <summary>
+		/// Stamps <see cref="VacancyOffer.RefusalChargedOn"/> on one offer, only while it is empty. The batch refusal names the member's first
+		/// offer of the batch, so the one caller that gets true charges the refusal.
+		/// </summary>
+		Task<bool> TryClaimBatchRefusalAsync(int departmentId, int vacancyOfferId, DateTime nowUtc, CancellationToken cancellationToken = default);
+		// ---- PR #602 review (fork BC2) ----
+
+		/// <summary>
+		/// A posting accept: Sent → Bid with RespondedOn and the response channel, only while the offer is unexpired and its campaign still
+		/// runs with bidding open at <paramref name="nowUtc"/> (so a request in flight cannot add a bid once the close has passed).
+		/// </summary>
+		Task<bool> TryBidAsync(int departmentId, int vacancyOfferId, int vacancyCampaignId, DateTime nowUtc, int? responseChannel,
+			CancellationToken cancellationToken = default);
+
+		/// <summary>
+		/// Claims the batch seat for the offer's member: stamps <paramref name="claimKey"/> (batch + member) on the offer. A unique index holds
+		/// one claim per key, so a second seat of the same batch for the same member is refused (false) instead of both filling.
+		/// </summary>
+		Task<bool> TryClaimBatchSeatAsync(int departmentId, int vacancyOfferId, string claimKey, CancellationToken cancellationToken = default);
+
+		/// <summary>Releases the offer's batch seat claim (its fill did not happen), so another seat of the batch stays open to the member.</summary>
+		Task<bool> ReleaseBatchSeatAsync(int departmentId, int vacancyOfferId, CancellationToken cancellationToken = default);
 	}
 
 	/// <summary>

@@ -346,6 +346,10 @@
     <value>تعذرت قراءة جزء من البيانات المعروفة؛ قد يكون التوقع منخفضًا.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="HistoryUnavailable" xml:space="preserve">
+    <value>تعذرت قراءة السجل السابق؛ النمط غير متوفر وقد يكون التوقع منخفضًا.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="LaborAnalytics" xml:space="preserve">
     <value>تحليلات العمل</value>
     <comment>machine-translated</comment>

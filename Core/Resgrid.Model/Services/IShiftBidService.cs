@@ -52,7 +52,8 @@ namespace Resgrid.Model.Services
 		Task<BidderView> SkipBidderAsync(ShiftBidActor actor, string roundId, string bidderId);
 		Task<BidderView> ExtendTurnAsync(ShiftBidActor actor, string roundId, string bidderId, int minutes);
 
-		/// <summary>Voids a pick: a compensating ledger row; what it applied is undone and the bidder gets a turn again at the end of their lane.</summary>
+		/// <summary>Voids a pick: a compensating ledger row; what it applied is undone. While the round is live (running or paused) a bidder who had
+		/// finished gets a turn again at the end of their lane; in a closed or cancelled round no further turn is given.</summary>
 		Task<BidPickView> VoidPickAsync(ShiftBidActor actor, string roundId, string pickId);
 
 		// Bidding (the bidder on their turn, or a manager on their behalf).

@@ -153,9 +153,49 @@ namespace Resgrid.Services
 				}
 				names.Add(preset.Name);
 				nextOrder++;
-				result.Positions.Add(new EccPositionOutcome { Key = preset.Key, Name = preset.Name, Outcome = EccPositionOutcomes.Added, ShiftPositionId = outcome.Value?.ShiftPositionId });
+				var addedId = outcome.Value?.ShiftPositionId;
+				var kept = await KeptPositionAsync(departmentId, shiftId, preset.Name, addedId, userId, cancellationToken);
+				result.Positions.Add(kept.HasValue
+					? new EccPositionOutcome { Key = preset.Key, Name = preset.Name, Outcome = EccPositionOutcomes.Exists, ShiftPositionId = kept.Value }
+					: new EccPositionOutcome { Key = preset.Key, Name = preset.Name, Outcome = EccPositionOutcomes.Added, ShiftPositionId = addedId });
 			}
 			return result;
+		}
+
+		/// <summary>
+		/// Positions have no unique name, so two admins adding the same preset at once can both insert it. After an insert the shift is read again:
+		/// the first row with the preset's name (lowest id) is the one kept, and a later row this request inserted is removed again. Returns the kept
+		/// position's id when this request's row lost (reported as <see cref="EccPositionOutcomes.Exists"/>, as for a repeat), else null.
+		/// </summary>
+		private async Task<int?> KeptPositionAsync(int departmentId, int shiftId, string name, int? addedId, string userId, CancellationToken cancellationToken)
+		{
+			if (!addedId.HasValue)
+				return null;
+			try
+			{
+				var first = (await _positions.GetPositionsAsync(departmentId, shiftId) ?? new List<ShiftPosition>())
+					.Where(p => p != null && !p.IsDeleted && string.Equals((p.Name ?? string.Empty).Trim(), name, StringComparison.CurrentCultureIgnoreCase))
+					.OrderBy(p => p.ShiftPositionId).FirstOrDefault();
+				if (first == null || first.ShiftPositionId == addedId.Value)
+					return null;
+				var removed = await _positions.DeletePositionAsync(departmentId, addedId.Value, userId, cancellationToken);
+				if (removed == null || !removed.Succeeded)
+				{
+					Logging.LogError($"ECC pack: shift {shiftId} got the console position \"{name}\" twice and the second could not be removed ({removed?.Error}).");
+					return null;
+				}
+				return first.ShiftPositionId;
+			}
+			catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+			{
+				throw;
+			}
+			catch (Exception ex)
+			{
+				// The insert stands; only the duplicate check failed.
+				Logging.LogException(ex, $"ECC pack: shift {shiftId}'s positions could not be read again after adding a console position.");
+				return null;
+			}
 		}
 
 		public async Task<EccPairingView> GetPairingFindingsAsync(int departmentId, string userId, int days, CancellationToken cancellationToken = default)
@@ -187,14 +227,19 @@ namespace Resgrid.Services
 				foreach (var day in pairingDays.Where(d => d.Members.Any(m => m.RoleIds.Overlaps(settings.TraineeRoleIds))))
 				{
 					cancellationToken.ThrowIfCancellationRequested();
-					if (evaluated++ >= MaxSeatEvaluations)
+					// Past the read limit, and on a day whose seats could not be read, the day is checked by day only (the page says so); the days
+					// whose seats were read keep same-position matching.
+					if (evaluated >= MaxSeatEvaluations)
 					{
+						day.PositionsUnavailable = true;
 						view.PositionsUnavailable = true;
-						break;
+						continue;
 					}
+					evaluated++;
 					var seats = await SeatsAsync(departmentId, day.ShiftDayId);
 					if (seats == null)
 					{
+						day.PositionsUnavailable = true;
 						view.PositionsUnavailable = true;
 						continue;
 					}
@@ -294,13 +339,16 @@ namespace Resgrid.Services
 			return result;
 		}
 
-		/// <summary>The day's seated members → position id; null when the seat fill could not be read.</summary>
+		/// <summary>
+		/// The day's seated members → position id; null when the seat fill could not be read, or was filled without the standing seat holders
+		/// (their read failed, so a trainee or CTO may show in another member's seat).
+		/// </summary>
 		private async Task<Dictionary<string, int>> SeatsAsync(int departmentId, int shiftDayId)
 		{
 			try
 			{
 				var fill = await _positions.EvaluateDayAsync(departmentId, shiftDayId);
-				if (fill == null)
+				if (fill == null || fill.SeatHoldersUnavailable)
 					return null;
 				var seats = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
 				foreach (var position in fill.Positions ?? new List<PositionFill>())

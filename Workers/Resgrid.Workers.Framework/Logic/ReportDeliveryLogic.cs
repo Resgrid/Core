@@ -194,7 +194,9 @@ namespace Resgrid.Workers.Framework.Logic
 					if (item.Department?.DepartmentId != item.ScheduledTask.DepartmentId || !ConfigHelper.CanTransmit(item.ScheduledTask.DepartmentId)) return Tuple.Create(false, "Shift pack report delivery is unavailable.");
 					using var scope = Bootstrapper.GetKernel().BeginLifetimeScope();
 					var notification = await scope.Resolve<IShiftPackScheduledReportService>().BuildScheduledAsync(item.ScheduledTask);
-					var page = item.ScheduledTask.Data == ((int)ReportTypes.VolunteerServiceCredit).ToString() ? "/User/ActivityPoints/Report" : "/User/ResponseObjectives/Report";
+					// The link follows the report that was built (the task as re-read then), not the queued copy's type.
+					var page = (notification as Resgrid.Services.ShiftPackReportNotification)?.LivePath ?? Resgrid.Services.ShiftPackScheduledReportService.LivePath(
+						item.ScheduledTask.Data == ((int)ReportTypes.VolunteerServiceCredit).ToString() ? ReportTypes.VolunteerServiceCredit : ReportTypes.ResponseObjectives);
 					// A refused send is a failed run, retried; only a delivered report logs the occurrence.
 					if (!await _emailService.SendReportDeliveryAsync(notification, item.ScheduledTask.DepartmentId, $"{SystemBehaviorConfig.ResgridBaseUrl}{page}", notification.Subject))
 						return Tuple.Create(false, "Shift pack report delivery failed.");

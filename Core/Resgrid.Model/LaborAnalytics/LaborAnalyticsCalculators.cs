@@ -277,11 +277,20 @@ namespace Resgrid.Model.LaborAnalytics
 			return d.AddDays(-offset);
 		}
 
+		/// <summary>The most weeks one forecast returns (a range with more is refused by the caller, never cut short).</summary>
+		public const int MaxWeeks = 160;
+
+		/// <summary>The weeks (Monday to Sunday) a forecast of [<paramref name="fromLocal"/>, <paramref name="toLocal"/>] has rows for.</summary>
+		public static int WeekCount(DateTime fromLocal, DateTime toLocal) =>
+			toLocal.Date < fromLocal.Date ? 1 : (WeekStart(toLocal) - WeekStart(fromLocal)).Days / 7 + 1;
+
 		/// <param name="known">Dated values already known in the forecast window.</param>
 		/// <param name="history">Dated values of past years (for example approved leave hours or vacancies opened).</param>
 		/// <param name="historyYears">How many past years to average over (each must have at least one value somewhere to count).</param>
+		/// <param name="observedBefore">The first day not yet observed (department-local today): a past year's week that ends on or after it is
+		/// not a sample (it has not happened, or not wholly), so leave or vacancies booked ahead never count as history.</param>
 		public static List<WeeklyForecastRow> Forecast(DateTime fromLocal, DateTime toLocal, IEnumerable<(DateTime Date, decimal Value)> known,
-			IEnumerable<(DateTime Date, decimal Value)> history, int historyYears = 3)
+			IEnumerable<(DateTime Date, decimal Value)> history, int historyYears = 3, DateTime? observedBefore = null)
 		{
 			var rows = new List<WeeklyForecastRow>();
 			var from = WeekStart(fromLocal);
@@ -290,7 +299,7 @@ namespace Resgrid.Model.LaborAnalytics
 			var historyList = (history ?? Enumerable.Empty<(DateTime Date, decimal Value)>()).ToList();
 			var years = Math.Max(1, Math.Min(10, historyYears));
 			var yearsWithData = new HashSet<int>(historyList.Select(h => h.Date.Year));
-			for (var week = from; week <= to && rows.Count < 160; week = week.AddDays(7))
+			for (var week = from; week <= to && rows.Count < MaxWeeks; week = week.AddDays(7))
 			{
 				var weekEnd = week.AddDays(6);
 				var row = new WeeklyForecastRow { WeekStart = week, Known = Math.Round(knownList.Where(k => k.Item1.Date >= week && k.Item1.Date <= weekEnd).Sum(k => k.Item2), 2) };
@@ -299,6 +308,7 @@ namespace Resgrid.Model.LaborAnalytics
 				{
 					var pastStart = week.AddDays(-364 * back);
 					var pastEnd = pastStart.AddDays(6);
+					if (observedBefore.HasValue && pastEnd >= observedBefore.Value.Date) continue;
 					if (!yearsWithData.Contains(pastStart.Year) && !yearsWithData.Contains(pastEnd.Year)) continue;
 					samples.Add(historyList.Where(h => h.Date.Date >= pastStart && h.Date.Date <= pastEnd).Sum(h => h.Value));
 				}

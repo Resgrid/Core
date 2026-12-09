@@ -150,7 +150,10 @@ namespace Resgrid.Services
 			var (department, set, _) = await GateAsync(departmentId, userId);
 			var from = fromLocal.Date;
 			var to = toLocal.Date;
-			if (from.Year < 2000 || to < from || (to - from).TotalDays + 1 > ResponseObjectivesLimits.MaxRangeDays) throw Fail(400, "InvalidRange");
+			// Both ends inside the supported years before any day arithmetic (the report reads to the day after the last one).
+			if (from.Year < ResponseObjectivesLimits.MinYear || to.Year > ResponseObjectivesLimits.MaxYear || to < from
+			    || (to - from).TotalDays + 1 > ResponseObjectivesLimits.MaxRangeDays)
+				throw Fail(400, "InvalidRange");
 			return await BuildReportAsync(departmentId, department, set, from, to, cancellationToken);
 		}
 
@@ -204,16 +207,23 @@ namespace Resgrid.Services
 				}
 			}
 
-			var personDispatches = (await Optional("personnel dispatches", () => _personDispatches.GetCallDispatchesForCallsInRangeAsync(departmentId, fromUtc, toUtc)))
+			// The dispatch reads cover only the calls kept (the repositories read by the call's logged time, both ends inclusive), not the whole range.
+			var readFrom = calls[0].LoggedOn;
+			var readUntil = calls[calls.Count - 1].LoggedOn;
+			var personDispatches = (await Optional("personnel dispatches", () => _personDispatches.GetCallDispatchesForCallsInRangeAsync(departmentId, readFrom, readUntil)))
 				.ToLookup(d => d.CallId);
-			var groupDispatches = (await Optional("group dispatches", () => _groupDispatches.GetCallDispatchGroupsForCallsInRangeAsync(departmentId, fromUtc, toUtc)))
+			var groupDispatches = (await Optional("group dispatches", () => _groupDispatches.GetCallDispatchGroupsForCallsInRangeAsync(departmentId, readFrom, readUntil)))
 				.ToLookup(d => d.CallId);
-			var roleDispatches = (await Optional("role dispatches", () => _roleDispatches.GetCallDispatchRolesForCallsInRangeAsync(departmentId, fromUtc, toUtc)))
+			var roleDispatches = (await Optional("role dispatches", () => _roleDispatches.GetCallDispatchRolesForCallsInRangeAsync(departmentId, readFrom, readUntil)))
 				.ToLookup(d => d.CallId);
 			var units = (await Optional("units", async () => (IEnumerable<Unit>)await _units.GetUnitsForDepartmentIncludingDeletedAsync(departmentId)))
 				.GroupBy(u => u.UnitId).ToDictionary(g => g.Key, g => g.First());
 			var unitBaseTypes = await _units.GetCustomUnitStateBaseTypesAsync(departmentId) ?? new Dictionary<int, int>();
 			var personnelBaseTypes = CallStatusLinkage.BuildBaseTypeMap(await _customStates.GetAllCustomStatesForDepartmentAsync(departmentId), CustomStateTypes.Personnel);
+
+			// A source that could not be read leaves what depends on it unknown on every call (the evaluator counts it as no data, never a result).
+			var dispatchUnknown = notRead.Contains("personnel dispatches") || notRead.Contains("group dispatches") || notRead.Contains("role dispatches");
+			var groupsUnknown = notRead.Contains("group dispatches") || notRead.Contains("units");
 
 			var samples = new List<ResponseCallSample>(calls.Count);
 			foreach (var batch in calls.Chunk(CallBatch))
@@ -222,15 +232,25 @@ namespace Resgrid.Services
 				var batchCalls = batch.ToList();
 				var timelines = await _attribution.GetUnitTimelinesForCallsAsync(departmentId, batchCalls) ?? new Dictionary<int, List<UnitState>>();
 				var unitDispatches = await _attribution.GetUnitDispatchesForCallsAsync(departmentId, batchCalls) ?? new Dictionary<int, List<CallDispatchUnit>>();
-				var logs = await _attribution.GetActionLogsForCallsAsync(departmentId, batchCalls) ?? new Dictionary<int, List<ActionLog>>();
+				var (logs, logsRead) = await _attribution.GetActionLogsForCallsWithStatusAsync(departmentId, batchCalls);
+				logs ??= new Dictionary<int, List<ActionLog>>();
+				if (!logsRead && !notRead.Contains("personnel statuses"))
+				{
+					Logging.LogError("Response objectives: the personnel statuses could not be read for department " + departmentId.ToString(CultureInfo.InvariantCulture) + ".");
+					notRead.Add("personnel statuses");
+				}
 				foreach (var call in batchCalls)
 				{
 					timelines.TryGetValue(call.CallId, out var timeline);
 					unitDispatches.TryGetValue(call.CallId, out var dispatches);
 					logs.TryGetValue(call.CallId, out var callLogs);
 					var rows = CallUnitTimesCalculator.Compute(dispatches, null, unitBaseTypes, timeline ?? new List<UnitState>()) ?? new List<CallUnitTimesRow>();
-					samples.Add(Sample(call, rows, units, personDispatches[call.CallId].Select(d => d.DispatchedOn),
-						groupDispatches[call.CallId].ToList(), roleDispatches[call.CallId].Select(d => d.DispatchedOn), callLogs, personnelBaseTypes));
+					var sample = Sample(call, rows, units, personDispatches[call.CallId].Select(d => d.DispatchedOn),
+						groupDispatches[call.CallId].ToList(), roleDispatches[call.CallId].Select(d => d.DispatchedOn), callLogs, personnelBaseTypes);
+					sample.DispatchUnknown = dispatchUnknown;
+					sample.GroupsUnknown = groupsUnknown;
+					sample.StaffUnknown = !logsRead;
+					samples.Add(sample);
 				}
 			}
 			return (samples, truncated, notRead);

@@ -46,12 +46,15 @@ namespace Resgrid.Model.ShiftPacks
 		}
 	}
 
-	/// <summary>A unit's commitment to a call: [start, end) in department-local time.</summary>
+	/// <summary>A unit's commitment to a call: [start, end) in department-local time, and as instants when known.</summary>
 	public sealed class UnitCommitment
 	{
 		public int UnitId { get; set; }
 		public DateTime StartLocal { get; set; }
 		public DateTime EndLocal { get; set; }
+		/// <summary>The commitment's instants (UTC). With them the curve counts elapsed time, so a daylight-saving change neither drops nor adds an hour.</summary>
+		public DateTime? StartUtc { get; set; }
+		public DateTime? EndUtc { get; set; }
 	}
 
 	public sealed class DemandHour
@@ -93,8 +96,20 @@ namespace Resgrid.Model.ShiftPacks
 	/// </summary>
 	public static class DemandCurveCalculator
 	{
+		private static readonly long QuarterHourTicks = TimeSpan.FromMinutes(15).Ticks;
+
 		public static DemandCurve Build(EmsDemandSettings settings, DateTime fromLocal, DateTime toLocal, IEnumerable<DateTime> callStartsLocal,
-			IEnumerable<UnitCommitment> commitments)
+			IEnumerable<UnitCommitment> commitments) =>
+			Build(settings, fromLocal, toLocal, callStartsLocal, commitments, default, default, null);
+
+		/// <summary>
+		/// The curve with commitments counted as elapsed time: a commitment with instants (<see cref="UnitCommitment.StartUtc"/>,
+		/// <see cref="UnitCommitment.EndUtc"/>) is clipped to [<paramref name="fromUtc"/>, <paramref name="toUtc"/>) and split at the local hours
+		/// <paramref name="utcToLocal"/> gives, so the hour a fall-back repeats is counted in full and the hour a spring-forward skips gets none.
+		/// Without <paramref name="utcToLocal"/> (or without instants) the local endpoints are used.
+		/// </summary>
+		public static DemandCurve Build(EmsDemandSettings settings, DateTime fromLocal, DateTime toLocal, IEnumerable<DateTime> callStartsLocal,
+			IEnumerable<UnitCommitment> commitments, DateTime fromUtc, DateTime toUtc, Func<DateTime, DateTime> utcToLocal)
 		{
 			settings ??= new EmsDemandSettings();
 			var weeks = Math.Max(1, (int)Math.Round((toLocal - fromLocal).TotalDays / 7d));
@@ -115,6 +130,11 @@ namespace Resgrid.Model.ShiftPacks
 			foreach (var commitment in commitments ?? Enumerable.Empty<UnitCommitment>())
 			{
 				if (commitment == null) continue;
+				if (utcToLocal != null && commitment.StartUtc.HasValue && commitment.EndUtc.HasValue)
+				{
+					AddElapsed(committed, commitment.StartUtc.Value, commitment.EndUtc.Value, fromUtc, toUtc, utcToLocal);
+					continue;
+				}
 				var start = commitment.StartLocal < fromLocal ? fromLocal : commitment.StartLocal;
 				var end = commitment.EndLocal > toLocal ? toLocal : commitment.EndLocal;
 				if (end <= start) continue;
@@ -157,6 +177,25 @@ namespace Resgrid.Model.ShiftPacks
 				curve.OverallUhu = planned > 0 ? ShiftPackMath.Round(curve.TotalCommittedUnitHours / planned, 3) : null;
 			}
 			return curve;
+		}
+
+		/// <summary>
+		/// Adds [start, end) (UTC, clipped to the window) to the local hours of the week it covers. Every zone's offset is a whole number of quarter
+		/// hours, so a local hour, and a daylight-saving change, begins on a UTC quarter hour: within one UTC quarter hour the local hour never
+		/// changes, and each slice is counted at its elapsed length in the local hour it falls in.
+		/// </summary>
+		private static void AddElapsed(double[] committed, DateTime startUtc, DateTime endUtc, DateTime fromUtc, DateTime toUtc, Func<DateTime, DateTime> utcToLocal)
+		{
+			var start = startUtc < fromUtc ? fromUtc : startUtc;
+			var end = endUtc > toUtc ? toUtc : endUtc;
+			var cursor = start;
+			while (cursor < end)
+			{
+				var next = new DateTime(cursor.Ticks - cursor.Ticks % QuarterHourTicks + QuarterHourTicks, cursor.Kind);
+				if (next > end) next = end;
+				committed[ShiftPackMath.HourOfWeek(utcToLocal(cursor))] += (next - cursor).TotalHours;
+				cursor = next;
+			}
 		}
 	}
 }

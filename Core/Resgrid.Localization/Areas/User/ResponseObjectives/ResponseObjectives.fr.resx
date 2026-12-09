@@ -426,4 +426,16 @@
     <value>Le service n'a pas encore d'objectifs d'intervention.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="UnavailableOptionFormat" xml:space="preserve">
+    <value>{0} (n'est plus disponible)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Complete" xml:space="preserve">
+    <value>Complet</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CompletenessNote" xml:space="preserve">
+    <value>Note d'exhaustivité</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

@@ -9,6 +9,8 @@ namespace Resgrid.Llm;
 public sealed class OpenAiToolClient(HttpClient client, Uri endpoint, string apiKey) : ILlmClient, IDisposable
 {
     private static readonly Regex CacheSaltPattern = new("\\A[A-Za-z0-9_-]{16,128}\\z", RegexOptions.CultureInvariant);
+    /// <summary>The longest tool-call arguments string accepted from the model; a longer answer is refused before any caller parses it.</summary>
+    public const int MaxToolArgumentsLength = 4096;
     public void Dispose() => client.Dispose();
 
     public async Task<LlmResult> CompleteAsync(LlmRequest request, CancellationToken ct)
@@ -45,7 +47,7 @@ public sealed class OpenAiToolClient(HttpClient client, Uri endpoint, string api
                 calls.Add(new(tool.GetProperty("id").GetString() ?? "", function.GetProperty("name").GetString() ?? "", function.GetProperty("arguments").GetString() ?? ""));
             }
             var usage = root.GetProperty("usage"); var input = usage.GetProperty("prompt_tokens").GetInt32(); var output = usage.GetProperty("completion_tokens").GetInt32();
-            if (input < 0 || input > 6144 || output < 0 || output > request.MaxOutputTokens || calls.Any(c => c.Id.Length is < 1 or > 128 || c.Arguments.Length > 4096 || c.Name.Length > 64) || calls.Select(c => c.Id).Distinct().Count() != calls.Count) throw new LlmUnavailableException();
+            if (input < 0 || input > 6144 || output < 0 || output > request.MaxOutputTokens || calls.Any(c => c.Id.Length is < 1 or > 128 || c.Arguments.Length > MaxToolArgumentsLength || c.Name.Length > 64) || calls.Select(c => c.Id).Distinct().Count() != calls.Count) throw new LlmUnavailableException();
             return new(message.TryGetProperty("content", out var content) && content.ValueKind == JsonValueKind.String ? content.GetString() : null, calls, input, output, finish!);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }

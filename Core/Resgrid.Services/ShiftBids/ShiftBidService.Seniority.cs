@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Resgrid.Model;
+using Resgrid.Model.DepartmentTasks;
 using Resgrid.Model.Helpers;
 using Resgrid.Model.ShiftBids;
 using Resgrid.Model.WorkforcePay;
@@ -16,6 +17,39 @@ namespace Resgrid.Services
 		public const int MaxRankNameLength = 50;
 		public const int MaxRankCodeLength = 10;
 		public const int MaxListNumber = 100000;
+
+		/// <summary>The rows one seniority read asks the Workforce Pro store for: the store refuses a page over 5,000.</summary>
+		private const int SeniorityReadPage = 5000;
+
+		/// <summary>The most pages one seniority read follows before it fails rather than loop on a store that never runs out.</summary>
+		private const int SeniorityReadMaxPages = 1000;
+
+		/// <summary>
+		/// Every <typeparamref name="T"/> row of the department, read in successive pages the store accepts (its CreatedOn, Id order), so a
+		/// department past one page is read whole instead of refused or cut short. A page that fails fails the read: the order is never built
+		/// from part of the rows.
+		/// </summary>
+		private async Task<List<T>> SeniorityRowsAsync<T>(int departmentId) where T : WorkforceRow
+		{
+			var rows = new List<T>();
+			for (var page = 0; page < SeniorityReadMaxPages; page++)
+			{
+				var read = await _rows.ListAsync<T>(departmentId, null, page * SeniorityReadPage, SeniorityReadPage) ?? new List<T>();
+				rows.AddRange(read);
+				if (read.Count < SeniorityReadPage)
+					return rows;
+			}
+			throw new InvalidOperationException("The seniority read passed its page bound.");
+		}
+
+		/// <summary>After a membership write commits: the member's cached row and the department's member lists (the save cleared them before
+		/// the commit, when a concurrent read could still cache the old row).</summary>
+		private async Task InvalidateMembershipCachesAsync(int departmentId, IEnumerable<string> userIds)
+		{
+			foreach (var userId in userIds.Where(u => !string.IsNullOrWhiteSpace(u)).Distinct(StringComparer.OrdinalIgnoreCase))
+				_departments.InvalidateDepartmentMemberInCache(userId, departmentId);
+			await _departments.InvalidateAllDepartmentsCache(departmentId);
+		}
 
 		/// <summary>Everything the seniority order is computed from, read once.</summary>
 		private sealed class SeniorityData
@@ -72,8 +106,8 @@ namespace Resgrid.Services
 			foreach (var r in await _ranks.GetAllByDepartmentIdAsync(departmentId) ?? Enumerable.Empty<Rank>())
 				if (r != null && r.DepartmentId == departmentId)
 					data.Ranks[r.RankId] = r;
-			foreach (var row in await _rows.ListAsync<WorkforceMemberSeniority>(departmentId, null, 0, 20000) ?? new List<WorkforceMemberSeniority>())
-				if (!string.IsNullOrWhiteSpace(row.UserId))
+			foreach (var row in await SeniorityRowsAsync<WorkforceMemberSeniority>(departmentId))
+				if (row != null && !string.IsNullOrWhiteSpace(row.UserId))
 					data.Rows[row.UserId] = row;
 			data.Policy = (await _rows.ListAsync<WorkforceSeniorityPolicy>(departmentId, null, 0, 1) ?? new List<WorkforceSeniorityPolicy>()).FirstOrDefault();
 			data.DefaultFromEmployment = data.Policy?.DefaultFromEmployment ?? true;
@@ -97,14 +131,12 @@ namespace Resgrid.Services
 				}
 				catch (Exception ex) { Framework.Logging.LogException(ex, "Shift bids: Business Ops employment starts could not be read."); }
 			}
+			// Every pay member's stored service start, read in pages. A read that fails fails the order: placing bidders (or seeding a callback
+			// list) as if those members had no service start would record the wrong order for good.
 			var serviceStarts = new Dictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase);
-			try
-			{
-				foreach (var p in await _rows.ListAsync<WorkforcePayMember>(departmentId, null, 0, 20000) ?? new List<WorkforcePayMember>())
-					if (p != null && !string.IsNullOrWhiteSpace(p.UserId) && p.ServiceStartDate.HasValue)
-						serviceStarts[p.UserId] = p.ServiceStartDate.Value.Date;
-			}
-			catch (Exception ex) { Framework.Logging.LogException(ex, "Shift bids: service starts could not be read."); }
+			foreach (var p in await SeniorityRowsAsync<WorkforcePayMember>(departmentId))
+				if (p != null && !string.IsNullOrWhiteSpace(p.UserId) && p.ServiceStartDate.HasValue)
+					serviceStarts[p.UserId] = p.ServiceStartDate.Value.Date;
 
 			IEnumerable<string> ids = wanted ?? (IEnumerable<string>)data.Members.Keys;
 			foreach (var userId in ids.Distinct(StringComparer.OrdinalIgnoreCase))
@@ -175,20 +207,26 @@ namespace Resgrid.Services
 
 			var userId = member.UserId;
 			var now = Now;
-			var before = (await _rows.ListAsync<WorkforceMemberSeniority>(ctx.DepartmentId, new { UserId = userId }, 0, 1) ?? new List<WorkforceMemberSeniority>()).FirstOrDefault();
-			var beforeData = new { UserId = userId, before?.SeniorityDate, before?.ListNumber, member.RankId };
-
-			// The member's rank lives on the membership row (SF-37): written first, outside the list's transaction.
 			var rankId = input.RankId;
-			if (member.RankId != rankId)
-			{
-				member.RankId = rankId;
-				await _departments.SaveDepartmentMemberAsync(member);
-			}
 
 			await WriteAsync(ctx.DepartmentId, async after =>
 			{
+				// The audit's before state comes from the rows this command updates, read under the department lock: two edits racing each
+				// other audit X → Y and Y → Z, never X → Z twice.
+				var current = await _departments.GetDepartmentMemberAsync(userId, ctx.DepartmentId, true);
+				if (!DepartmentMemberStateHelper.IsActiveMember(current, ctx.DepartmentId)) throw Fail(404, ShiftBidCodes.NotFound);
 				var row = (await _rows.ListAsync<WorkforceMemberSeniority>(ctx.DepartmentId, new { UserId = userId }, 0, 1) ?? new List<WorkforceMemberSeniority>()).FirstOrDefault();
+				var beforeData = new { UserId = userId, row?.SeniorityDate, row?.ListNumber, current.RankId };
+
+				// The member's rank lives on the membership row (SF-37): saved in this transaction, so a seniority write or audit that fails leaves
+				// the rank as it was. The member caches are cleared again once the transaction commits.
+				if (current.RankId != rankId)
+				{
+					current.RankId = rankId;
+					await _departments.SaveDepartmentMemberAsync(current);
+					after.Add(() => InvalidateMembershipCachesAsync(ctx.DepartmentId, new[] { userId }));
+				}
+
 				var date = input.SeniorityDate?.Date;
 				if (row == null)
 				{
@@ -261,22 +299,27 @@ namespace Resgrid.Services
 			if (string.IsNullOrEmpty(name) || name.Length > MaxRankNameLength || (code != null && code.Length > MaxRankCodeLength) || input.SortOrder < 0 || input.SortOrder > 10000)
 				throw Fail(400, ShiftBidCodes.InvalidInput);
 
-			Rank rank;
-			object before = null;
-			if (input.RankId.HasValue && input.RankId.Value > 0)
+			// The rank and its audit commit together: an audit that fails leaves no new rank for a retry to create a second time.
+			var rank = await WriteAsync(ctx.DepartmentId, async after =>
 			{
-				rank = await _ranks.GetByIdAsync(input.RankId.Value);
-				if (rank == null || rank.DepartmentId != ctx.DepartmentId) throw Fail(404, ShiftBidCodes.NotFound);
-				before = new { rank.RankId, rank.Name, rank.Code, rank.SortWeight };
-			}
-			else
-				rank = new Rank { DepartmentId = ctx.DepartmentId };
-			rank.Name = name;
-			rank.Code = code;
-			rank.SortWeight = input.SortOrder;
-			rank = await _ranks.SaveOrUpdateAsync(rank, CancellationToken.None, true);
-			await AuditAsync(actor, ctx.DepartmentId, AuditLogTypes.WorkforceSeniorityChanged, "rank:" + rank.RankId,
-				new { Before = before, After = new { rank.RankId, rank.Name, rank.Code, rank.SortWeight } });
+				Rank saved;
+				object before = null;
+				if (input.RankId.HasValue && input.RankId.Value > 0)
+				{
+					saved = await _ranks.GetByIdAsync(input.RankId.Value);
+					if (saved == null || saved.DepartmentId != ctx.DepartmentId) throw Fail(404, ShiftBidCodes.NotFound);
+					before = new { saved.RankId, saved.Name, saved.Code, saved.SortWeight };
+				}
+				else
+					saved = new Rank { DepartmentId = ctx.DepartmentId };
+				saved.Name = name;
+				saved.Code = code;
+				saved.SortWeight = input.SortOrder;
+				saved = await _ranks.SaveOrUpdateAsync(saved, CancellationToken.None, true);
+				await AuditAsync(actor, ctx.DepartmentId, AuditLogTypes.WorkforceSeniorityChanged, "rank:" + saved.RankId,
+					new { Before = before, After = new { saved.RankId, saved.Name, saved.Code, saved.SortWeight } });
+				return saved;
+			});
 			var members = (await _departments.GetAllMembersForDepartmentAsync(ctx.DepartmentId) ?? new List<DepartmentMember>()).Count(m => m.RankId == rank.RankId);
 			return new SeniorityRankView { RankId = rank.RankId, Name = rank.Name, Code = rank.Code, SortOrder = rank.SortWeight, Members = members };
 		}
@@ -288,15 +331,25 @@ namespace Resgrid.Services
 			var rank = rankId > 0 ? await _ranks.GetByIdAsync(rankId) : null;
 			if (rank == null || rank.DepartmentId != ctx.DepartmentId) throw Fail(404, ShiftBidCodes.NotFound);
 
-			// Members holding the rank lose it first (the membership rows reference the rank).
-			foreach (var member in (await _departments.GetAllMembersForDepartmentAsync(ctx.DepartmentId) ?? new List<DepartmentMember>()).Where(m => m.RankId == rankId))
+			await WriteAsync(ctx.DepartmentId, async after =>
 			{
-				member.RankId = null;
-				await _departments.SaveDepartmentMemberAsync(member);
-			}
-			await _ranks.DeleteAsync(rank, CancellationToken.None);
-			await AuditAsync(actor, ctx.DepartmentId, AuditLogTypes.WorkforceSeniorityChanged, "rank:" + rankId,
-				new { Before = new { rank.RankId, rank.Name, rank.Code, rank.SortWeight }, After = (object)null });
+				// Every membership row holding the rank loses it first (the rows reference the rank): deleted members and members past the plan's
+				// personnel limit too, read uncached. The member updates, the rank delete and the audit commit together or not at all, and the
+				// member caches are cleared again once they have.
+				var holders = (await _departments.GetAllMembersForDepartmentIncludingDeletedAsync(ctx.DepartmentId) ?? new List<DepartmentMember>())
+					.Where(m => m != null && m.DepartmentId == ctx.DepartmentId && m.RankId == rankId).ToList();
+				foreach (var member in holders)
+				{
+					member.RankId = null;
+					await _departments.SaveDepartmentMemberAsync(member);
+				}
+				if (!await _ranks.DeleteAsync(rank, CancellationToken.None)) throw Fail(404, ShiftBidCodes.NotFound);
+				await AuditAsync(actor, ctx.DepartmentId, AuditLogTypes.WorkforceSeniorityChanged, "rank:" + rankId,
+					new { Before = new { rank.RankId, rank.Name, rank.Code, rank.SortWeight }, After = (object)null });
+				if (holders.Count > 0)
+					after.Add(() => InvalidateMembershipCachesAsync(ctx.DepartmentId, holders.Select(m => m.UserId)));
+				return true;
+			});
 		}
 	}
 }

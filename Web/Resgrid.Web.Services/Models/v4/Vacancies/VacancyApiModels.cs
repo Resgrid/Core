@@ -97,10 +97,16 @@ namespace Resgrid.Web.Services.Models.v4.Vacancies
 	{
 		public int VacancyCampaignId { get; set; }
 
+		/// <summary>The vacancy (seat) the campaign fills: tells the campaigns of a multi-vacancy batch start apart.</summary>
+		public int StaffingVacancyId { get; set; }
+
 		/// <summary>VacancyCampaignModes: 0 FirstValidAccept, 1 Ranked (Workforce Pro list order), 2 Posting (bids, list order awards).</summary>
 		public int Mode { get; set; }
 
-		/// <summary>VacancyCampaignStatuses: 0 Running, 1 Filled, 2 Stopped, 3 Exhausted, 4 CapReached, 5 Expired.</summary>
+		/// <summary>
+		/// VacancyCampaignStatuses: 0 Running, 1 Filled, 2 Stopped, 3 Exhausted, 4 CapReached, 5 Expired, 6 Starting (a ranked or posting start
+		/// still writing its snapshots and offers; it becomes Running when they are written, or Stopped if the start does not finish).
+		/// </summary>
 		public int Status { get; set; }
 
 		public string StatusName { get; set; }
@@ -493,7 +499,9 @@ namespace Resgrid.Web.Services.Models.v4.Vacancies
 
 		/// <summary>
 		/// Workforce Pro SM6 multi-vacancy callbacks: the batch the offer belongs to (null when alone). The member holds one offer per seat of
-		/// the batch and picks one (Vacancies/GetBatchOffers); accepting one withdraws the rest, declining declines them all.
+		/// the batch and picks one (Vacancies/GetBatchOffers). Ranked: accepting one fills it and withdraws the rest. Posting: accepting records a
+		/// bid and the rest stay open; the first award withdraws the member's other offers and bids. Declining one declines the unanswered rest
+		/// and withdraws standing bids.
 		/// </summary>
 		public string BatchKey { get; set; }
 
@@ -605,6 +613,27 @@ namespace Resgrid.Web.Services.Models.v4.Vacancies
 
 		/// <summary>Waves, channels and SMS/voice counts against the caps for the first vacancy.</summary>
 		public CampaignPreviewData Delivery { get; set; }
+
+		/// <summary>
+		/// Some seat has a member to offer, so the start would go ahead (a batch starts every seat that has one). Candidates, Skipped and
+		/// Delivery describe the first seat with a member to offer (the first seat when none has).
+		/// </summary>
+		public bool CanStart { get; set; }
+
+		/// <summary>Every seat of the start in request order, each with its own offered and left-out members (one entry for a single vacancy).</summary>
+		public List<RankedSeatPreviewData> Seats { get; set; } = new List<RankedSeatPreviewData>();
+	}
+
+	/// <summary>One seat of a ranked or posting preview: who would be offered (Candidates.Count is the seat's candidate count) and who is left out.</summary>
+	public class RankedSeatPreviewData
+	{
+		public int StaffingVacancyId { get; set; }
+
+		/// <summary>Offered members in order with their list (CallbackListId, ListRank) and wave.</summary>
+		public List<CampaignCandidateData> Candidates { get; set; } = new List<CampaignCandidateData>();
+
+		/// <summary>List members left out, each with the reason (Exempt included).</summary>
+		public List<CampaignCandidateData> Skipped { get; set; } = new List<CampaignCandidateData>();
 	}
 
 	public class RankedPreviewResult : StandardApiResponseV4Base
@@ -663,6 +692,12 @@ namespace Resgrid.Web.Services.Models.v4.Vacancies
 
 		/// <summary>Holdover: keep the member from the shift ending now (the seat may already have started).</summary>
 		public bool IsHoldover { get; set; }
+
+		/// <summary>
+		/// A precondition, not a choice: the member the preview showed. When the list's pick is now someone else, nobody is assigned and the
+		/// forced hire answers 409 conflict, so the manager sees the new order first. Null or empty: no check.
+		/// </summary>
+		public string ExpectedUserId { get; set; }
 	}
 
 	public class ForcedHireData

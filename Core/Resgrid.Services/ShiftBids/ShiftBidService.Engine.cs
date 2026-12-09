@@ -4,10 +4,12 @@ using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Newtonsoft.Json;
 using Resgrid.Localization.Areas.User.ContentNotices;
 using Resgrid.Model;
 using Resgrid.Model.Events;
 using Resgrid.Model.Helpers;
+using Resgrid.Model.Services;
 using Resgrid.Model.ShiftBids;
 using Resgrid.Model.ShiftWorkspace;
 
@@ -126,16 +128,17 @@ namespace Resgrid.Services
 				return;
 			}
 
-			bool again;
-			do
+			// Each lane with nobody on turn starts its next waiting bidder (the order of ShiftBidRules.TurnsToStart). The lane's order is walked
+			// once: a bidder who is no longer an active member is skipped (a ledger row each) and the walk goes on to the next, so a long run of
+			// former members costs one pass, not one regrouping of the whole round per skip.
+			foreach (var lane in step.Bidders.Where(b => b != null).GroupBy(b => b.Lane ?? ShiftBidRules.AllLane, StringComparer.Ordinal).OrderBy(g => g.Key, StringComparer.Ordinal))
 			{
-				again = false;
-				foreach (var next in ShiftBidRules.TurnsToStart(step.Bidders))
+				if (lane.Any(b => b.IsOnTurn)) continue;
+				foreach (var next in lane.Where(b => b.IsWaiting).OrderBy(b => b.Position).ThenBy(b => b.CreatedOn).ThenBy(b => b.Id, StringComparer.Ordinal).ToList())
 				{
 					if (active != null && !active.Contains(next.UserId))
 					{
 						Skip(step, next, ShiftBidReasons.NotAMember);
-						again = true;
 						continue;
 					}
 					next.State = (int)ShiftBidderStates.OnTurn;
@@ -145,8 +148,9 @@ namespace Resgrid.Services
 					next.UpdatedOn = now;
 					step.Changed.Add(next);
 					step.Started.Add(next);
+					break;
 				}
-			} while (again);
+			}
 
 			if (ShiftBidRules.IsFinished(step.Bidders))
 				await CloseAsync(step, ShiftBidReasons.PicksUsed, false);
@@ -173,7 +177,8 @@ namespace Resgrid.Services
 
 		/// <summary>
 		/// A position round that closes re-awards its seats: holds from earlier rounds on the same shifts end the day before the apply date for the
-		/// seats this round offered and for the members who won a seat in it (a hold starting on or after that day is removed).
+		/// seats this round offered and for the members who won a seat in it (a hold starting on that day is removed). An award of another round
+		/// that takes effect after the apply date is a later award this round does not supersede: it is kept (see <see cref="CapForLaterAwardsAsync"/>).
 		/// </summary>
 		private async Task EndEarlierHoldsAsync(Step step)
 		{
@@ -187,9 +192,12 @@ namespace Resgrid.Services
 			if (shiftIds.Length == 0) return;
 			var thisRound = won.Select(p => p.AppliedRef).Where(r => r != null).ToHashSet(StringComparer.Ordinal);
 			var winners = won.Select(p => (p.ShiftId ?? 0, (p.UserId ?? string.Empty).ToUpperInvariant())).ToHashSet();
-			foreach (var hold in await _rows.ListAsync<WorkforcePositionHolder>(round.DepartmentId, new { ShiftId = shiftIds }, 0, 10000) ?? new List<WorkforcePositionHolder>())
+			var holds = await ListEveryPageAsync<WorkforcePositionHolder>(round.DepartmentId, new { ShiftId = shiftIds });
+			var later = holds.Where(h => !thisRound.Contains(h.Id) && !string.IsNullOrWhiteSpace(h.SourcePickId) && h.EffectiveFrom.Date > applyFrom).ToList();
+			await CapForLaterAwardsAsync(step, holds.Where(h => thisRound.Contains(h.Id)).ToList(), later);
+			foreach (var hold in holds)
 			{
-				if (thisRound.Contains(hold.Id) || (hold.EffectiveTo.HasValue && hold.EffectiveTo.Value.Date < applyFrom)) continue;
+				if (thisRound.Contains(hold.Id) || later.Contains(hold) || (hold.EffectiveTo.HasValue && hold.EffectiveTo.Value.Date < applyFrom)) continue;
 				if (!seats.Contains(hold.ShiftPositionId) && !winners.Contains((hold.ShiftId, (hold.UserId ?? string.Empty).ToUpperInvariant()))) continue;
 				if (hold.EffectiveFrom.Date >= applyFrom)
 					await _rows.DeleteAsync<WorkforcePositionHolder>(round.DepartmentId, hold.Id);
@@ -200,6 +208,43 @@ namespace Resgrid.Services
 					hold.UpdatedBy = step.ActorUserId ?? SystemUserId;
 					await UpdateAsync(hold);
 				}
+			}
+		}
+
+		/// <summary>
+		/// Later awards are kept when an earlier-effective round closes; where the later award's round has already closed (its own close ran
+		/// before this round's winner was seated), this round's winning hold on the same seat, or of the same member on the same shift, ends the
+		/// day before the later award starts, as that close would have ended it. A later award whose round is still open ends this round's holds
+		/// itself when it closes.
+		/// </summary>
+		private async Task CapForLaterAwardsAsync(Step step, List<WorkforcePositionHolder> own, List<WorkforcePositionHolder> later)
+		{
+			if (own.Count == 0 || later.Count == 0) return;
+			var departmentId = step.Round.DepartmentId;
+			var closed = new Dictionary<string, bool>(StringComparer.Ordinal);
+			async Task<bool> FromClosedRoundAsync(WorkforcePositionHolder award)
+			{
+				if (closed.TryGetValue(award.SourcePickId, out var known)) return known;
+				var pick = await _rows.GetAsync<WorkforceBidPick>(departmentId, award.SourcePickId);
+				var source = string.IsNullOrWhiteSpace(pick?.RoundId) ? null : await _rows.GetAsync<WorkforceBidRound>(departmentId, pick.RoundId);
+				return closed[award.SourcePickId] = source != null && source.Id != step.Round.Id && source.Status == (int)ShiftBidRoundStatuses.Closed;
+			}
+
+			foreach (var hold in own)
+			{
+				DateTime? cap = null;
+				foreach (var award in later.Where(l => l.EffectiveFrom.Date > hold.EffectiveFrom.Date
+				                                       && (l.ShiftPositionId == hold.ShiftPositionId || (l.ShiftId == hold.ShiftId && Same(l.UserId, hold.UserId)))))
+				{
+					var dayBefore = award.EffectiveFrom.Date.AddDays(-1);
+					if ((!cap.HasValue || dayBefore < cap.Value) && await FromClosedRoundAsync(award))
+						cap = dayBefore;
+				}
+				if (!cap.HasValue || (hold.EffectiveTo.HasValue && hold.EffectiveTo.Value.Date <= cap.Value)) continue;
+				hold.EffectiveTo = cap.Value;
+				hold.UpdatedOn = step.Now;
+				hold.UpdatedBy = step.ActorUserId ?? SystemUserId;
+				await UpdateAsync(hold);
 			}
 		}
 
@@ -350,6 +395,13 @@ namespace Resgrid.Services
 				case ShiftBidApplyKinds.StandingRoster:
 					var today = LocalToday(ctx.Department, Now);
 					var from = round.ApplyFrom.HasValue && round.ApplyFrom.Value.Date > today ? round.ApplyFrom.Value.Date : today;
+					var undo = string.IsNullOrWhiteSpace(pick.RosterUndo) ? null : JsonConvert.DeserializeObject<ShiftBidRosterUndo>(pick.RosterUndo);
+					if (undo != null)
+					{
+						await UndoRosterAsync(pick.UserId, undo, from, ctx.UserId);
+						break;
+					}
+					// A pick recorded before its undo data was kept: the shift and group it left.
 					if (pick.ShiftId.HasValue && pick.PreviousShiftId == pick.ShiftId)
 					{
 						// The pick moved the member between groups of one shift: move them back.
@@ -362,16 +414,56 @@ namespace Resgrid.Services
 						await RosterAsync(pick.PreviousShiftId.Value, from, RosterChange.Add(pick.UserId, pick.PreviousGroupId), ctx.UserId);
 					break;
 				case ShiftBidApplyKinds.PositionHolder:
+					// A closed round re-awarded its seats: its close ended or removed the holds it displaced, and those are not recorded, so the
+					// award is final (a manager reassigns the seat instead). Before the close only the new hold exists and the void removes it.
+					if (round.Status == (int)ShiftBidRoundStatuses.Closed) throw Fail(409, ShiftBidCodes.CannotVoid);
 					if (!string.IsNullOrWhiteSpace(pick.AppliedRef))
 						await _rows.DeleteAsync<WorkforcePositionHolder>(ctx.DepartmentId, pick.AppliedRef);
 					break;
 				case ShiftBidApplyKinds.ReliefGroup:
 					if (pick.ReliefRuleId.HasValue)
 					{
-						var outcome = await _rotations.Value.SetReliefGroupAsync(ctx.DepartmentId, pick.ReliefRuleId.Value, pick.UserId, pick.PreviousReliefGroup, ctx.UserId);
+						// Only while the member is still in the group the pick gave them: a later change of their group wins and the void is refused.
+						var outcome = await _rotations.Value.RestoreReliefGroupAsync(ctx.DepartmentId, pick.ReliefRuleId.Value, pick.UserId, pick.ReliefGroup, pick.PreviousReliefGroup,
+							ctx.UserId);
+						if (outcome?.Error == RotationErrors.Superseded) throw Fail(409, ShiftBidCodes.CannotVoid);
 						if (outcome == null || !outcome.Succeeded) throw Fail(409, ShiftBidCodes.ReliefRefused);
 					}
 					break;
+			}
+		}
+
+		/// <summary>The member's standing roster rows on <paramref name="shiftId"/> (every row, dated).</summary>
+		private async Task<List<ShiftBidRosterRow>> RosterRowsAsync(int shiftId, string userId)
+		{
+			var shift = await _shifts.Value.GetShiftByIdAsync(shiftId);
+			return (shift?.Personnel ?? new List<ShiftPerson>()).Where(p => p != null && Same(p.UserId, userId)).Select(ShiftBidRosterRow.Of).ToList();
+		}
+
+		/// <summary>
+		/// Voids a shift pick from <paramref name="fromLocalDay"/>: on each shift the pick changed, the member's rows must still be the ones the
+		/// pick left (otherwise a later roster edit wins: 409 CannotVoid, nothing changed); they are then replaced by the rows the pick replaced,
+		/// with their own start and end dates. A shift the pick did not change is never touched.
+		/// </summary>
+		private async Task UndoRosterAsync(string userId, ShiftBidRosterUndo undo, DateTime fromLocalDay, string actorUserId)
+		{
+			var day = fromLocalDay.Date < undo.FromLocalDay.Date ? undo.FromLocalDay.Date : fromLocalDay.Date;
+			var restore = new List<(int ShiftId, List<ShiftBidRosterRow> Before)>();
+			foreach (var shiftId in (undo.Shifts ?? new List<int>()).Distinct())
+			{
+				var now = ShiftBidRosterUndo.Segments(await RosterRowsAsync(shiftId, userId), shiftId, day);
+				if (!ShiftBidRosterUndo.SameSegments(now, ShiftBidRosterUndo.Segments(undo.After, shiftId, day))) throw Fail(409, ShiftBidCodes.CannotVoid);
+				restore.Add((shiftId, ShiftBidRosterUndo.Segments(undo.Before, shiftId, day)));
+			}
+			foreach (var (shiftId, before) in restore)
+			{
+				await RosterAsync(shiftId, day, RosterChange.Remove(userId, null), actorUserId);
+				foreach (var row in before.OrderBy(r => r.EffectiveFrom).ThenBy(r => r.GroupId ?? 0))
+				{
+					await RosterAsync(shiftId, row.EffectiveFrom.Value, RosterChange.Add(userId, row.GroupId), actorUserId);
+					if (row.EffectiveTo.HasValue)
+						await RosterAsync(shiftId, row.EffectiveTo.Value.AddDays(1), RosterChange.Remove(userId, row.GroupId), actorUserId);
+				}
 			}
 		}
 
@@ -382,10 +474,57 @@ namespace Resgrid.Services
 			if (result == null || !result.Success) throw Fail(409, ShiftBidCodes.RosterRefused);
 		}
 
-		private async Task ReapplyReliefSafeAsync(int departmentId, int reliefRuleId, string actorUserId)
+		// ---------------------------------------------------------------- relief days after a relief pick or void
+
+		/// <summary>
+		/// Records, with a relief pick's or void's group change (in its transaction), that the rule's relief days from <paramref name="fromLocalDay"/>
+		/// (tomorrow) must be rewritten; an earlier pending day is kept. Cleared only once a rewrite completes (<see cref="RefreshReliefAsync"/>).
+		/// </summary>
+		private static void MarkReliefRefresh(Step step, DateTime fromLocalDay)
 		{
-			try { await _rotations.Value.ReapplyReliefAsync(departmentId, reliefRuleId, actorUserId); }
-			catch (Exception ex) { Framework.Logging.LogException(ex, "Shift bids: the relief days ahead could not be rewritten; the rotation sweep will."); }
+			var round = step.Round;
+			if (!round.ReliefRefreshFrom.HasValue || round.ReliefRefreshFrom.Value.Date > fromLocalDay.Date)
+				round.ReliefRefreshFrom = fromLocalDay.Date;
+			step.RoundChanged = true;
+		}
+
+		/// <summary>
+		/// Rewrites the relief days of a round with a pending rewrite, from its pending day, and clears the mark if nobody changed the round since
+		/// <paramref name="round"/> was read (a newer pick's own rewrite, or the sweep, clears it then). False when the rewrite failed: the mark
+		/// stays and the bid sweep retries it.
+		/// </summary>
+		private async Task<bool> RefreshReliefAsync(WorkforceBidRound round, string actorUserId, CancellationToken cancellationToken = default)
+		{
+			if (round?.ReliefRuleId == null || !round.ReliefRefreshFrom.HasValue) return true;
+			try
+			{
+				await _rotations.Value.ReapplyReliefFromAsync(round.DepartmentId, round.ReliefRuleId.Value, actorUserId, round.ReliefRefreshFrom.Value, cancellationToken);
+			}
+			catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
+			catch (Exception ex)
+			{
+				Framework.Logging.LogException(ex, "Shift bids: the relief days ahead could not be rewritten; the bid sweep retries.");
+				return false;
+			}
+			try
+			{
+				await WriteAsync(round.DepartmentId, async after =>
+				{
+					var stored = await _rows.GetAsync<WorkforceBidRound>(round.DepartmentId, round.Id);
+					if (stored == null || !stored.ReliefRefreshFrom.HasValue || stored.Revision != round.Revision) return false;
+					stored.ReliefRefreshFrom = null;
+					stored.UpdatedOn = Now;
+					await UpdateAsync(stored);
+					return true;
+				}, cancellationToken);
+			}
+			catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
+			catch (Exception ex)
+			{
+				// The days are written; a mark left behind only makes the sweep rewrite them again (idempotent).
+				Framework.Logging.LogException(ex, "Shift bids: a completed relief-day rewrite could not be marked done.");
+			}
+			return true;
 		}
 	}
 }

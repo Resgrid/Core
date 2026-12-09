@@ -70,6 +70,10 @@
     <value>Rédige des propositions pour les manques de couverture à venir : déplacer un membre, échanger un jour ou pourvoir avec un membre nommé. Seuls les membres admis par les contrôles du planning, de la disponibilité, des congés, des rôles et des règles de travail sont proposés.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="SpanCapped" xml:space="preserve">
+    <value>L'assistant regarde {0} jours à l'avance ; les manques au-delà ne sont pas proposés.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="DraftButton" xml:space="preserve">
     <value>Rédiger avec l'assistant</value>
     <comment>machine-translated</comment>
@@ -119,7 +123,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="NoGaps" xml:space="preserve">
-    <value>Aucun manque de couverture à venir.</value>
+    <value>Aucun manque de couverture dans les {0} prochains jours.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="NoProposals" xml:space="preserve">
@@ -180,6 +184,10 @@
   </data>
   <data name="Fact.RecentHours" xml:space="preserve">
     <value>{0} h en service ces {1} derniers jours</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Fact.ExtraHours" xml:space="preserve">
+    <value>{0} h de plus que le service remplacé</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Fact.CampaignOrder" xml:space="preserve">

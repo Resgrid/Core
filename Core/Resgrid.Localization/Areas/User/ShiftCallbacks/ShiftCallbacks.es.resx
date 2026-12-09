@@ -1182,6 +1182,10 @@
     <value>Vencida</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="CampaignStatus.Starting" xml:space="preserve">
+    <value>Iniciándose</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="Channel.None" xml:space="preserve">
     <value>Ninguno</value>
     <comment>machine-translated</comment>

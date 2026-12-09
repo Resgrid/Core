@@ -19,9 +19,10 @@ namespace Resgrid.Tests.ShiftPacks
 {
 	/// <summary>
 	/// Shifts SM9 deployment rotation alerts, the daily sweep (worker 106): the latest due day is claimed with an insert (the unique index makes a
-	/// second claim fail) and only the claimant sends; earlier due days are recorded and never sent; a day already recorded is never sent again;
-	/// inactive members are not told themselves; the managers get one message without the member; nothing is sent while the pack is off, the
-	/// settings are unsaved, before the morning send hour, or twice in one department-local day.
+	/// second claim fail) and only the claimant sends; earlier due days are recorded and never sent; a day handed off is never sent again, and a
+	/// claimed day whose handoff failed is retried once its lease is stale; inactive members are not told themselves; the managers get one
+	/// message without the member; nothing is sent while the pack is off, the settings are unsaved, before the morning send hour, or twice in
+	/// one department-local day.
 	/// </summary>
 	[TestFixture, NonParallelizable]
 	public class DeploymentAlertsSweepTests
@@ -72,15 +73,25 @@ namespace Resgrid.Tests.ShiftPacks
 			_holds.Setup(h => h.GetDepartmentsToSyncAsync(It.IsAny<CancellationToken>())).ReturnsAsync(new List<int> { Dept });
 
 			_rows = new Mock<IWorkforceRowRepository>();
+			// A store: the service reads and writes copies, as with a database.
 			_rows.Setup(r => r.ListAsync<DeploymentRotationAlert>(Dept, It.IsAny<object>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
-				.ReturnsAsync(() => _stored.ToList());
+				.ReturnsAsync(() => _stored.Select(Copy).ToList());
 			// The unique index: one row per department, deployment, member and day.
 			_rows.Setup(r => r.InsertAsync(It.IsAny<DeploymentRotationAlert>())).Returns((DeploymentRotationAlert row) =>
 			{
 				if (_stored.Any(s => s.DeploymentId == row.DeploymentId && s.UserId == row.UserId && s.Day == row.Day))
 					throw new InvalidOperationException("Cannot insert duplicate key row (UX_DeploymentRotationAlerts_Dept_Deployment_UserId_Day).");
-				_stored.Add(row);
+				_stored.Add(Copy(row));
 				return Task.CompletedTask;
+			});
+			// The conditional update: only when the stored revision is the one the writer read.
+			_rows.Setup(r => r.UpdateAsync(It.IsAny<DeploymentRotationAlert>(), It.IsAny<int?>())).Returns((DeploymentRotationAlert row, int? expected) =>
+			{
+				var index = _stored.FindIndex(s => s.Id == row.Id);
+				if (index < 0 || (expected.HasValue && _stored[index].Revision != expected.Value))
+					return Task.FromResult(false);
+				_stored[index] = Copy(row);
+				return Task.FromResult(true);
 			});
 
 			_departments = new Mock<IDepartmentsService>();
@@ -97,6 +108,12 @@ namespace Resgrid.Tests.ShiftPacks
 		[TearDown]
 		public void TearDown() => DeploymentAlertsService.ResetPassState();
 
+		internal static DeploymentRotationAlert Copy(DeploymentRotationAlert row) => new DeploymentRotationAlert
+		{
+			Id = row.Id, DepartmentId = row.DepartmentId, CreatedOn = row.CreatedOn, DeploymentId = row.DeploymentId, UserId = row.UserId, Day = row.Day,
+			AlertedOn = row.AlertedOn, DeliveredOn = row.DeliveredOn, Revision = row.Revision
+		};
+
 		private DeploymentAlertsService Service() => new DeploymentAlertsService(_packs.Object, _deployments.Object, _holds.Object, _rows.Object, _departments.Object,
 			_notices.Object, Mock.Of<IUserProfileService>(), Mock.Of<IPermissionsService>(), Mock.Of<IPersonnelRolesService>(), Mock.Of<IDepartmentGroupsService>());
 
@@ -108,6 +125,8 @@ namespace Resgrid.Tests.ShiftPacks
 			_stored.Select(s => s.Day).Should().Equal(21, 14);
 			_stored.Should().OnlyContain(s => s.DepartmentId == Dept && s.DeploymentId == DeploymentId && s.UserId == Member);
 			_sent.Should().HaveCount(2);
+			_stored.Single(s => s.Day == 21).DeliveredOn.Should().Be(Now, "the sent day records its handoff");
+			_stored.Single(s => s.Day == 14).DeliveredOn.Should().Be(Now, "a skipped day is never sent, so it is settled at once");
 			var self = _sent.Single(n => n.RecipientUserIds.Contains(Member));
 			self.RecipientUserIds.Should().Equal(Member);
 			self.Title.Should().Contain("22");
@@ -216,13 +235,24 @@ namespace Resgrid.Tests.ShiftPacks
 		}
 
 		[Test]
-		public async Task A_send_failure_still_records_the_day()
+		public async Task A_send_failure_records_the_day_pending_and_a_later_pass_retries_it()
 		{
 			_notices.Setup(n => n.NotifyAsync(It.IsAny<ShiftNotice>(), It.IsAny<CancellationToken>())).ThrowsAsync(new InvalidOperationException("push down"));
 
-			(await Service().SweepDepartmentAsync(Dept, Now)).Should().Be(1);
-			_stored.Select(s => s.Day).Should().Contain(21);
-			(await Service().SweepDepartmentAsync(Dept, Now)).Should().Be(0);
+			var failed = await Service().SweepAsync(Dept, Now);
+			failed.Sent.Should().Be(0);
+			failed.Complete.Should().BeFalse("the handoff failed, so the department is visited again");
+			_stored.Single(s => s.Day == 21).DeliveredOn.Should().BeNull();
+			// Inside the claim's lease the day belongs to the pass that claimed it.
+			(await Service().SweepDepartmentAsync(Dept, Now.AddMinutes(5))).Should().Be(0);
+
+			_notices.Setup(n => n.NotifyAsync(It.IsAny<ShiftNotice>(), It.IsAny<CancellationToken>()))
+				.Callback<ShiftNotice, CancellationToken>((notice, _) => _sent.Add(notice)).ReturnsAsync(new ShiftNoticeResult());
+			(await Service().SweepDepartmentAsync(Dept, Now.AddMinutes(11))).Should().Be(1);
+			_sent.Should().HaveCount(2);
+			_stored.Single(s => s.Day == 21).DeliveredOn.Should().Be(Now.AddMinutes(11));
+			(await Service().SweepDepartmentAsync(Dept, Now.AddMinutes(30))).Should().Be(0);
+			_sent.Should().HaveCount(2);
 		}
 	}
 }

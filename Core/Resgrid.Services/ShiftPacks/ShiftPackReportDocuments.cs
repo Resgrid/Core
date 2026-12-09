@@ -107,7 +107,24 @@ namespace Resgrid.Services
 
 		// ---------------------------------------------------------------- activity points
 
-		/// <summary>One row per member and category (the member's total, threshold and outcome repeated on each row).</summary>
+		/// <summary>
+		/// Why the service-credit totals may be incomplete, in the reader's language (empty when they are not): the department lock kept the sync
+		/// from running, the sync could not bring every credit up to date, or the ledger read stopped at its cap. The page and the CSV say the same.
+		/// </summary>
+		public static List<string> ActivityPointsIncompleteNotes(ActivityPointsReport report, CultureInfo culture)
+		{
+			var notes = new List<string>();
+			if (report?.Sync != null && report.Sync.Locked)
+				notes.Add(A("SyncLocked", culture, "The department is locked for maintenance, so credits were not brought up to date."));
+			else if (report?.Sync != null && !report.Sync.Complete && !report.Sync.Skipped)
+				notes.Add(A("SyncIncomplete", culture, "Not every credit could be brought up to date: some sources could not be read or the run's limit was reached."));
+			if (report?.Truncated == true)
+				notes.Add(A("LedgerTruncated", culture, "The ledger is larger than one report reads; totals may be incomplete."));
+			return notes;
+		}
+
+		/// <summary>One row per member and category (the member's total, threshold and outcome repeated on each row). The last two columns say
+		/// whether the totals are complete and, when not, why (the numeric columns keep their meaning).</summary>
 		public static string ActivityPointsCsv(ActivityPointsReport report, CultureInfo culture)
 		{
 			report ??= new ActivityPointsReport();
@@ -116,8 +133,12 @@ namespace Resgrid.Services
 			{
 				A("Member", culture, "Member"), A("Category", culture, "Category"), A("Quantity", culture, "Quantity"), A("PercentOfCalls", culture, "Percent of calls"),
 				A("RawPoints", culture, "Points before cap"), A("Points", culture, "Points"), A("Capped", culture, "Capped"), A("TotalPoints", culture, "Total points"),
-				A("Threshold", culture, "Threshold"), A("Met", culture, "Met"), A("PointsShort", culture, "Points short"), A("ProgramYear", culture, "Program year")
+				A("Threshold", culture, "Threshold"), A("Met", culture, "Met"), A("PointsShort", culture, "Points short"), A("ProgramYear", culture, "Program year"),
+				A("Complete", culture, "Complete"), A("CompletenessNote", culture, "Completeness note")
 			})).Append("\r\n");
+			var notes = ActivityPointsIncompleteNotes(report, culture);
+			var complete = notes.Count == 0 ? A("Yes", culture, "Yes") : A("No", culture, "No");
+			var note = string.Join(" ", notes);
 			var year = Iso(report.Start) + "/" + Iso(report.End.AddDays(-1));
 			foreach (var member in report.Members ?? new List<ActivityPointsMemberResult>())
 			{
@@ -129,7 +150,7 @@ namespace Resgrid.Services
 						member.Name, category?.Name, category == null ? null : Number(category.Quantity), category?.Percent is decimal p ? Number(p) : null,
 						category == null ? null : Number(category.RawPoints), category == null ? null : Number(category.Points),
 						category == null ? null : category.Capped ? A("Yes", culture, "Yes") : A("No", culture, "No"), Number(member.TotalPoints), Number(member.Threshold),
-						member.MeetsThreshold ? A("Yes", culture, "Yes") : A("No", culture, "No"), Number(member.PointsShort), year
+						member.MeetsThreshold ? A("Yes", culture, "Yes") : A("No", culture, "No"), Number(member.PointsShort), year, complete, note
 					})).Append("\r\n");
 				}
 			}
@@ -150,10 +171,8 @@ namespace Resgrid.Services
 				html.Append("<p>").Append(E(string.Format(culture, A("DepartmentCallsFormat", culture, "The department had {0} calls in the program year so far."), report.DepartmentCalls))).Append("</p>");
 			if (report.YearInProgress)
 				html.Append("<p>").Append(E(A("YearInProgress", culture, "The program year is still in progress: points will change."))).Append("</p>");
-			if (report.Sync != null && !report.Sync.Complete && !report.Sync.Skipped)
-				html.Append("<p>").Append(E(A("SyncIncomplete", culture, "Not every credit could be brought up to date: some sources could not be read or the run's limit was reached."))).Append("</p>");
-			if (report.Truncated)
-				html.Append("<p>").Append(E(A("LedgerTruncated", culture, "The ledger is larger than one report reads; totals may be incomplete."))).Append("</p>");
+			foreach (var note in ActivityPointsIncompleteNotes(report, culture))
+				html.Append("<p>").Append(E(note)).Append("</p>");
 
 			if (report.Members.Count == 0)
 				html.Append("<p>").Append(E(A("NoMembers", culture, "No members to report."))).Append("</p>");
@@ -185,7 +204,20 @@ namespace Resgrid.Services
 
 		// ---------------------------------------------------------------- response objectives
 
-		/// <summary>One row per objective.</summary>
+		/// <summary>Why the response-objective results may be partial, in the reader's language (empty when they are not): only the first calls of
+		/// the range were measured, or a dispatch, unit or status source could not be read. The page and the CSV say the same.</summary>
+		public static List<string> ResponseObjectivesIncompleteNotes(ResponseObjectivesReport report, CultureInfo culture)
+		{
+			var notes = new List<string>();
+			if (report?.Truncated == true)
+				notes.Add(string.Format(culture, R("TruncatedFormat", culture, "Only the first {0} calls of the range were read."), ResponseObjectivesLimits.MaxCalls));
+			if (report?.NotRead != null && report.NotRead.Count > 0)
+				notes.Add(R("NotReadNotice", culture, "Some dispatch records could not be read; affected times show as no data."));
+			return notes;
+		}
+
+		/// <summary>One row per objective. The last two columns say whether every call in the range was measured from every source and, when not,
+		/// why (the numeric columns keep their meaning).</summary>
 		public static string ResponseObjectivesCsv(ResponseObjectivesReport report, CultureInfo culture)
 		{
 			report ??= new ResponseObjectivesReport();
@@ -196,8 +228,13 @@ namespace Resgrid.Services
 				R("TargetPercent", culture, "Target percent"), R("MinimumStaff", culture, "Minimum staff"), R("CallsInScope", culture, "Calls in scope"),
 				R("Samples", culture, "Calls measured"), R("NoData", culture, "No data"), R("NeverAssembled", culture, "Staff never assembled"),
 				R("MetCount", culture, "Calls within target"), R("MetPercent", culture, "Percent within target"),
-				R("TimeAtTarget", culture, "Time at target percentile (seconds)"), R("From", culture, "From"), R("To", culture, "To")
+				R("TimeAtTarget", culture, "Time at target percentile (seconds)"), R("From", culture, "From"), R("To", culture, "To"),
+				R("Complete", culture, "Complete"), R("CompletenessNote", culture, "Completeness note")
 			})).Append("\r\n");
+			var notes = ResponseObjectivesIncompleteNotes(report, culture);
+			// Yes/No as the service-credit CSV writes them (one translation of the two words for both packs' files).
+			var complete = notes.Count == 0 ? A("Yes", culture, "Yes") : A("No", culture, "No");
+			var note = string.Join(" ", notes);
 			foreach (var result in report.Results ?? new List<ResponseObjectiveResult>())
 			{
 				csv.Append(CsvCell.Line(new[]
@@ -206,7 +243,8 @@ namespace Resgrid.Services
 					result.MinimumStaff > 0 ? result.MinimumStaff.ToString(CultureInfo.InvariantCulture) : null, result.CallsInScope.ToString(CultureInfo.InvariantCulture),
 					result.Samples.ToString(CultureInfo.InvariantCulture), result.NoData.ToString(CultureInfo.InvariantCulture),
 					result.NeverAssembled.ToString(CultureInfo.InvariantCulture), result.MetCount.ToString(CultureInfo.InvariantCulture), Number(result.MetPercent),
-					result.TimeAtTargetSeconds.HasValue ? result.TimeAtTargetSeconds.Value.ToString("0", CultureInfo.InvariantCulture) : null, Iso(report.From), Iso(report.To)
+					result.TimeAtTargetSeconds.HasValue ? result.TimeAtTargetSeconds.Value.ToString("0", CultureInfo.InvariantCulture) : null, Iso(report.From), Iso(report.To),
+					complete, note
 				})).Append("\r\n");
 			}
 			return csv.ToString();
@@ -220,10 +258,8 @@ namespace Resgrid.Services
 			html.Append("<h1>").Append(E(R("ReportTitle", culture, "Response objectives"))).Append("</h1><p>").Append(E(department?.Name)).Append(" · ").Append(E(report.SetName))
 				.Append(" · ").Append(E(string.Format(culture, R("ReportSummaryFormat", culture, "{0} to {1}: {2} calls."), Day(report.From, culture), Day(report.To, culture), report.Calls)))
 				.Append("</p>");
-			if (report.Truncated)
-				html.Append("<p>").Append(E(string.Format(culture, R("TruncatedFormat", culture, "Only the first {0} calls of the range were read."), ResponseObjectivesLimits.MaxCalls))).Append("</p>");
-			if (report.NotRead.Count > 0)
-				html.Append("<p>").Append(E(R("NotReadNotice", culture, "Some dispatch records could not be read; affected times show as no data."))).Append("</p>");
+			foreach (var note in ResponseObjectivesIncompleteNotes(report, culture))
+				html.Append("<p>").Append(E(note)).Append("</p>");
 			if (report.Results.Count == 0)
 				html.Append("<p>").Append(E(R("NoObjectives", culture, "No objectives are enabled."))).Append("</p>");
 			else

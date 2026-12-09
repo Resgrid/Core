@@ -346,6 +346,10 @@
     <value>Parte dei dati noti non è stata letta; la previsione potrebbe essere bassa.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="HistoryUnavailable" xml:space="preserve">
+    <value>Non è stato possibile leggere lo storico; l'andamento manca e la previsione potrebbe essere bassa.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="LaborAnalytics" xml:space="preserve">
     <value>Analisi del lavoro</value>
     <comment>machine-translated</comment>

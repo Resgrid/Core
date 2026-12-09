@@ -985,11 +985,17 @@
   <data name="DeclineAll" xml:space="preserve">
     <value>Avböj alla</value>
   </data>
+  <data name="DeclineUnbid" xml:space="preserve">
+    <value>Avböj platser utan intresseanmälan</value>
+  </data>
+  <data name="ForceHireNextChanged" xml:space="preserve">
+    <value>Listans nästa medlem har ändrats sedan bekräftelsen visades, så ingen tilldelades. Kontrollera vem som visas nu och bekräfta igen.</value>
+  </data>
   <data name="BatchOfferHelp" xml:space="preserve">
     <value>Att acceptera en plats drar tillbaka de andra. Att avböja avböjer alla.</value>
   </data>
   <data name="BatchPostingHelp" xml:space="preserve">
-    <value>Anmäl intresse för den plats du vill ha; listordningen fördelar platserna när anmälan stänger. Att avböja avböjer alla.</value>
+    <value>Anmäl intresse för den plats du vill ha; listordningen fördelar platserna när anmälan stänger. Att avböja avböjer alla platser du inte har anmält intresse för; dina anmälningar gäller tills anmälan stänger.</value>
   </data>
   <data name="BidPlaced" xml:space="preserve">
     <value>Intresse anmält</value>
@@ -1101,6 +1107,12 @@
   </data>
   <data name="Error.Inactive" xml:space="preserve">
     <value>Listan är arkiverad.</value>
+  </data>
+  <data name="Error.InvalidValue" xml:space="preserve">
+    <value>{0}: det angivna värdet är ogiltigt.</value>
+  </data>
+  <data name="ArchivedListName" xml:space="preserve">
+    <value>{0} (arkiverad)</value>
   </data>
   <data name="PolicyError.UnknownStyle" xml:space="preserve">
     <value>Välj en listtyp.</value>

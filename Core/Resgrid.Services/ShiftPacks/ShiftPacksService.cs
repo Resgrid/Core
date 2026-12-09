@@ -8,6 +8,7 @@ using Resgrid.Framework;
 using Resgrid.Model;
 using Resgrid.Model.Helpers;
 using Resgrid.Model.Repositories;
+using Resgrid.Model.Repositories.Queries;
 using Resgrid.Model.Services;
 using Resgrid.Model.ShiftPacks;
 
@@ -24,11 +25,13 @@ namespace Resgrid.Services
 		private readonly IPermissionsService _permissions;
 		private readonly IAuditLogsRepository _audit;
 		private readonly IDepartmentGroupsService _groups;
+		private readonly IUnitOfWork _unitOfWork;
 
 		public ShiftPacksService(IWorkforceRowRepository rows, IDepartmentsService departments, IDepartmentSettingsService settings, IFeatureToggleService flags,
-			IPersonnelRolesService roles, IPermissionsService permissions, IAuditLogsRepository audit, IDepartmentGroupsService groups)
+			IPersonnelRolesService roles, IPermissionsService permissions, IAuditLogsRepository audit, IDepartmentGroupsService groups, IUnitOfWork unitOfWork)
 		{
 			_groups = groups;
+			_unitOfWork = unitOfWork;
 			_rows = rows;
 			_departments = departments;
 			_settings = settings;
@@ -128,7 +131,8 @@ namespace Resgrid.Services
 				throw new ShiftPackException(400, "InvalidSettings", new[] { "TooLarge" });
 			var now = DateTime.UtcNow;
 			var row = await RowAsync(departmentId, packKey);
-			if (row == null)
+			var first = row == null;
+			if (first)
 			{
 				if (expectedRevision.HasValue && expectedRevision.Value > 0)
 					throw new ShiftPackException(409, "Conflict");
@@ -137,35 +141,68 @@ namespace Resgrid.Services
 					Id = Guid.NewGuid().ToString(), DepartmentId = departmentId, CreatedOn = now, CreatedBy = userId, PackKey = packKey, Json = json, Revision = 1,
 					UpdatedOn = now, UpdatedBy = userId
 				};
-				try { await _rows.InsertAsync(row); }
-				catch (Exception ex)
-				{
-					// Two first saves at once: the unique (department, pack) index keeps one; the other is a conflict to retry.
-					Logging.LogException(ex, "Shift packs: a first settings save lost the race.");
-					throw new ShiftPackException(409, "Conflict");
-				}
 			}
 			else
 			{
 				var expected = expectedRevision ?? row.Revision;
 				if (expected != row.Revision)
 					throw new ShiftPackException(409, "Conflict");
-				row.Json = json;
-				row.Revision = expected + 1;
-				row.UpdatedOn = now;
-				row.UpdatedBy = userId;
-				if (!await _rows.UpdateAsync(row, expected))
-					throw new ShiftPackException(409, "Conflict");
 			}
 
+			// The settings write (its conditional revision check included) and its audit event commit together: a failed audit insert leaves the
+			// old revision in place, so a retry with the same revision succeeds instead of meeting a 409.
 			var type = packKey == ShiftPackKeys.ActivityPoints ? AuditLogTypes.ActivityPointsProgramChanged : AuditLogTypes.ShiftPackSettingsChanged;
-			await _audit.InsertAsync(new AuditLog
+			return await InTransactionAsync(async () =>
 			{
-				DepartmentId = departmentId, ObjectDepartmentId = departmentId, UserId = userId, ObjectId = row.Id, LogType = (int)type, LoggedOn = now,
-				Successful = true, Message = type.ToString(), Data = JsonConvert.SerializeObject(new { Pack = packKey, row.Revision }),
-				ServerName = Environment.MachineName, IpAddress = ipAddress, UserAgent = userAgent
-			}, CancellationToken.None);
-			return row.Revision;
+				if (first)
+				{
+					try { await _rows.InsertAsync(row); }
+					catch (Exception ex) when (ShiftPackStoreErrors.IsUniqueViolation(ex))
+					{
+						// Two first saves at once: the unique (department, pack) index keeps one; the other is a conflict to retry. Any other failure
+						// is the store's error, not a conflict a reload would resolve.
+						throw new ShiftPackException(409, "Conflict");
+					}
+				}
+				else
+				{
+					var expected = row.Revision;
+					row.Json = json;
+					row.Revision = expected + 1;
+					row.UpdatedOn = now;
+					row.UpdatedBy = userId;
+					if (!await _rows.UpdateAsync(row, expected))
+						throw new ShiftPackException(409, "Conflict");
+				}
+
+				await _audit.InsertAsync(new AuditLog
+				{
+					DepartmentId = departmentId, ObjectDepartmentId = departmentId, UserId = userId, ObjectId = row.Id, LogType = (int)type, LoggedOn = now,
+					Successful = true, Message = type.ToString(), Data = JsonConvert.SerializeObject(new { Pack = packKey, row.Revision }),
+					ServerName = Environment.MachineName, IpAddress = ipAddress, UserAgent = userAgent
+				}, CancellationToken.None);
+				return row.Revision;
+			});
+		}
+
+		/// <summary>Runs <paramref name="work"/> in the unit of work's transaction (joining one already open; committing only one it opened).</summary>
+		private async Task<int> InTransactionAsync(Func<Task<int>> work)
+		{
+			var owns = _unitOfWork.Transaction == null;
+			await _unitOfWork.CreateOrGetConnectionAsync(CancellationToken.None);
+			try
+			{
+				var result = await work();
+				if (owns)
+					_unitOfWork.CommitChanges();
+				return result;
+			}
+			catch
+			{
+				if (owns)
+					_unitOfWork.DiscardChanges();
+				throw;
+			}
 		}
 
 		/// <summary>The validation codes of a pack's settings (empty when valid).</summary>

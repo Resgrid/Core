@@ -382,6 +382,18 @@
     <value>Сплануйте від 1 до 60 періодів.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Invalid.LevelNumber" xml:space="preserve">
+    <value>Номери рівнів активації мають бути від 0 до 99.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.StartDay" xml:space="preserve">
+    <value>Виберіть день початку, після якого вмістяться всі періоди.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.Unreadable" xml:space="preserve">
+    <value>Не вдалося прочитати значення. Нічого не збережено; введіть числа ще раз.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="Invalid.AlertDays" xml:space="preserve">
     <value>Дні сповіщень мають бути цілими числами від 1 до 365, щонайбільше 10.</value>
     <comment>machine-translated</comment>
@@ -1248,6 +1260,10 @@
   </data>
   <data name="Deploy.Today" xml:space="preserve">
     <value>Сьогодні {0}. Відкритих відряджень: {1}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.Partial" xml:space="preserve">
+    <value>Показано учасників {0} найновіших із {1} відкритих відряджень. Сповіщення й надалі надходять учасникам усіх відкритих відряджень.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Deploy.NoMembers" xml:space="preserve">

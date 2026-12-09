@@ -985,11 +985,17 @@
   <data name="DeclineAll" xml:space="preserve">
     <value>Відхилити всі</value>
   </data>
+  <data name="DeclineUnbid" xml:space="preserve">
+    <value>Відхилити місця без заявки</value>
+  </data>
+  <data name="ForceHireNextChanged" xml:space="preserve">
+    <value>Наступний учасник списку змінився після показу підтвердження, тому нікого не призначено. Перевірте, хто показаний зараз, і підтвердьте ще раз.</value>
+  </data>
   <data name="BatchOfferHelp" xml:space="preserve">
     <value>Прийняття одного місця відкликає решту. Відмова відхиляє всі.</value>
   </data>
   <data name="BatchPostingHelp" xml:space="preserve">
-    <value>Подайте заявку на потрібне місце; місця надаються за порядком списку, коли прийом заявок закривається. Відмова відхиляє всі.</value>
+    <value>Подайте заявку на потрібне місце; місця надаються за порядком списку, коли прийом заявок закривається. Відмова відхиляє всі місця, на які ви не подали заявку; ваші заявки діють до закриття прийому.</value>
   </data>
   <data name="BidPlaced" xml:space="preserve">
     <value>Заявку подано</value>
@@ -1101,6 +1107,12 @@
   </data>
   <data name="Error.Inactive" xml:space="preserve">
     <value>Список архівовано.</value>
+  </data>
+  <data name="Error.InvalidValue" xml:space="preserve">
+    <value>{0}: введене значення недійсне.</value>
+  </data>
+  <data name="ArchivedListName" xml:space="preserve">
+    <value>{0} (архівовано)</value>
   </data>
   <data name="PolicyError.UnknownStyle" xml:space="preserve">
     <value>Оберіть тип списку.</value>

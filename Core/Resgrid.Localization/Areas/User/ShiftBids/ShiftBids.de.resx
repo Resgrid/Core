@@ -1106,4 +1106,20 @@
     <value>Schichtgebote</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="BoardChanged" xml:space="preserve">
+    <value>Diese Runde hat sich geändert, während Sie eine Wahl eingegeben haben. Erfassen oder leeren Sie die Wahl, oder laden Sie neu, um den aktuellen Stand zu sehen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BoardUnavailable" xml:space="preserve">
+    <value>Diese Übersicht wird nicht mehr aktualisiert: Die Runde, die Gebote oder Ihr Zugriff darauf haben sich geändert. Laden Sie die Seite neu.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReloadBoard" xml:space="preserve">
+    <value>Neu laden</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefOptionsKept" xml:space="preserve">
+    <value>Die Ablösegruppen, die dieser Entwurf anbietet. Eine andere Ablöseregel bietet stattdessen alle Gruppen dieser Regel an.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

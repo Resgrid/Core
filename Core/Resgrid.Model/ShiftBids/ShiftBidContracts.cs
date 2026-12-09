@@ -306,5 +306,12 @@ namespace Resgrid.Model.ShiftBids
 		public int TurnsStarted { get; set; }
 		public int TimedOut { get; set; }
 		public int RoundsClosed { get; set; }
+
+		/// <summary>Rounds (or pending relief-day rewrites) the pass could not move on: each is logged and retried by the next pass, and the rounds
+		/// it did move on keep their counts.</summary>
+		public int Failed { get; set; }
+
+		/// <summary>Relief rounds whose pending relief-day rewrite the pass completed.</summary>
+		public int ReliefRefreshed { get; set; }
 	}
 }

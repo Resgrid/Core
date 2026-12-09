@@ -382,6 +382,18 @@
     <value>Planen Sie 1 bis 60 Abschnitte.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Invalid.LevelNumber" xml:space="preserve">
+    <value>Die Nummer einer Aktivierungsstufe muss zwischen 0 und 99 liegen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.StartDay" xml:space="preserve">
+    <value>Wählen Sie einen Starttag, nach dem alle Abschnitte noch in den Kalender passen.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.Unreadable" xml:space="preserve">
+    <value>Ein Wert konnte nicht gelesen werden. Es wurde nichts gespeichert; geben Sie die Zahlen erneut ein.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="Invalid.AlertDays" xml:space="preserve">
     <value>Warntage müssen ganze Zahlen von 1 bis 365 sein, höchstens 10.</value>
     <comment>machine-translated</comment>
@@ -1248,6 +1260,10 @@
   </data>
   <data name="Deploy.Today" xml:space="preserve">
     <value>Heute ist {0}. Offene Einsätze: {1}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.Partial" xml:space="preserve">
+    <value>Angezeigt werden die Mitglieder der {0} neuesten von {1} offenen Einsätzen. Benachrichtigungen gehen weiterhin an die Mitglieder aller offenen Einsätze.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Deploy.NoMembers" xml:space="preserve">

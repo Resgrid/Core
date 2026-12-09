@@ -101,9 +101,6 @@ namespace Resgrid.Model.ShiftPacks
 		/// <summary>Members the campaign's checks left out (qualification, leave, roster, availability, channels, labor rules).</summary>
 		public int SkippedCount { get; set; }
 
-		/// <summary>The model's draft offer message (no names); null when not drafted or invalid (the page then shows its own template).</summary>
-		public string DraftMessage { get; set; }
-
 		/// <summary>Keys the model returned that it was never shown (dropped).</summary>
 		public int DroppedKeys { get; set; }
 
@@ -153,6 +150,12 @@ namespace Resgrid.Model.ShiftPacks
 		public DateTime? SourceStartsOnUtc { get; set; }
 
 		public DateTime? SourceEndsOnUtc { get; set; }
+
+		/// <summary>
+		/// Hours the member works beyond what they are rostered for: none for a move-up (on duty for the whole gap), the gap's length less the
+		/// source tour's for a swap (never below zero), the gap's length for a fill.
+		/// </summary>
+		public double ExtraHours { get; set; }
 
 		public bool AvailableWholeWindow { get; set; }
 
@@ -296,6 +299,60 @@ namespace Resgrid.Model.ShiftPacks
 		}
 
 		/// <summary>
+		/// <see cref="CanSpare"/> at every moment of [<paramref name="fromUtc"/>, <paramref name="toUtc"/>): the group's other members on duty
+		/// (<paramref name="groupSegments"/>, the source day's segments for the group) cover each required role throughout the window, not merely
+		/// at some point of it. A member who leaves before the window ends, or comes on after it starts, covers only the stretch they are on.
+		/// </summary>
+		public static bool CanSpareThroughout(ShiftDaySchedule schedule, int groupId, string userId, IEnumerable<RosterSegment> groupSegments,
+			IReadOnlyDictionary<string, HashSet<int>> rolesByUser, DateTime fromUtc, DateTime toUtc)
+		{
+			var others = (groupSegments ?? Enumerable.Empty<RosterSegment>())
+				.Where(s => s != null && s.IsOnDuty && !string.IsNullOrWhiteSpace(s.UserId) && !string.Equals(s.UserId, userId, StringComparison.OrdinalIgnoreCase) &&
+				            s.Overlaps(fromUtc, toUtc))
+				.ToList();
+			if (toUtc <= fromUtc)
+				return CanSpare(schedule, groupId, userId, others.Select(s => s.UserId), rolesByUser);
+
+			// Elementary stretches between every start and end inside the window: within one, who is on duty does not change.
+			var cuts = new SortedSet<DateTime> { fromUtc, toUtc };
+			foreach (var segment in others)
+			{
+				if (segment.StartsOnUtc > fromUtc && segment.StartsOnUtc < toUtc)
+					cuts.Add(segment.StartsOnUtc);
+				if (segment.EndsOnUtc > fromUtc && segment.EndsOnUtc < toUtc)
+					cuts.Add(segment.EndsOnUtc);
+			}
+
+			var points = cuts.ToList();
+			for (var i = 0; i < points.Count - 1; i++)
+			{
+				var (stretchStart, stretchEnd) = (points[i], points[i + 1]);
+				if (!CanSpare(schedule, groupId, userId, others.Where(s => s.StartsOnUtc <= stretchStart && s.EndsOnUtc >= stretchEnd).Select(s => s.UserId), rolesByUser))
+					return false;
+			}
+
+			return true;
+		}
+
+		/// <summary>True when the on-duty segments leave no moment of [<paramref name="fromUtc"/>, <paramref name="toUtc"/>) uncovered (back-to-back segments join).</summary>
+		public static bool OnDutyThroughout(IEnumerable<RosterSegment> segments, DateTime fromUtc, DateTime toUtc)
+		{
+			var coveredTo = fromUtc;
+			foreach (var segment in (segments ?? Enumerable.Empty<RosterSegment>())
+				         .Where(s => s != null && s.IsOnDuty && s.Overlaps(fromUtc, toUtc)).OrderBy(s => s.StartsOnUtc))
+			{
+				if (segment.StartsOnUtc > coveredTo)
+					return false;
+				if (segment.EndsOnUtc > coveredTo)
+					coveredTo = segment.EndsOnUtc;
+				if (coveredTo >= toUtc)
+					return true;
+			}
+
+			return coveredTo >= toUtc;
+		}
+
+		/// <summary>
 		/// The model's order applied to a deterministic list: the items the model named (known keys, first mention) in its order, then every
 		/// item it left out in the deterministic order. Unknown keys are ignored (the caller counts them as dropped).
 		/// </summary>
@@ -325,11 +382,12 @@ namespace Resgrid.Model.ShiftPacks
 			return result;
 		}
 
-		/// <summary>The deterministic order of one gap's proposals: move-ups, then swaps, then fills; within a kind the member available for the whole
-		/// window, without a labor or certification warning, with fewer recent hours first, then by name and id.</summary>
+		/// <summary>The deterministic order of one gap's proposals: move-ups, then swaps, then fills; within a kind fewer extra hours, then the member
+		/// available for the whole window, without a labor or certification warning, with fewer recent hours first, then by name and id.</summary>
 		public static List<ScheduleProposal> Order(IEnumerable<ScheduleProposal> proposals) =>
 			(proposals ?? Enumerable.Empty<ScheduleProposal>()).Where(p => p != null)
 				.OrderBy(p => (int)p.Kind)
+				.ThenBy(p => p.ExtraHours)
 				.ThenByDescending(p => p.AvailableWholeWindow)
 				.ThenBy(p => p.LaborWarning)
 				.ThenBy(p => p.CertificationWarning)

@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Resgrid.Model;
 using Resgrid.Model.Helpers;
+using Resgrid.Model.Repositories;
 using Resgrid.Model.Reporting;
 using Resgrid.Model.Services;
 using Resgrid.Model.ShiftPacks;
@@ -14,7 +15,10 @@ namespace Resgrid.Services
 	/// <summary>
 	/// Shifts SM9 EMS demand pack (see <see cref="IEmsDemandService"/>): call starts per hour of the week in department-local time, and each
 	/// dispatched unit's committed time worked out the way the Reports call unit times report does (<see cref="ICallStatusAttributionService"/>
-	/// unit timelines and dispatches → <see cref="CallUnitTimesCalculator"/>), into <see cref="DemandCurveCalculator"/>.
+	/// unit timelines and dispatches → <see cref="CallUnitTimesCalculator"/>), into <see cref="DemandCurveCalculator"/>. The calls are read without
+	/// their dispatch lists (the attribution service reads the unit dispatches of the whole range at once), from <see cref="MaxCommitment"/> before
+	/// the window so a commitment that crosses its start still counts its in-window time (its call start does not). Committed time is elapsed time,
+	/// split into local hours from its instants, so a daylight-saving change neither drops nor adds an hour.
 	/// </summary>
 	public class EmsDemandService : IEmsDemandService
 	{
@@ -28,15 +32,17 @@ namespace Resgrid.Services
 		private readonly ICallsService _calls;
 		private readonly IUnitsService _units;
 		private readonly ICallStatusAttributionService _attribution;
+		private readonly ICallsRepository _callRows;
 
 		public EmsDemandService(IShiftPacksService packs, IDepartmentsService departments, ICallsService calls, IUnitsService units,
-			ICallStatusAttributionService attribution)
+			ICallStatusAttributionService attribution, ICallsRepository callRows)
 		{
 			_packs = packs;
 			_departments = departments;
 			_calls = calls;
 			_units = units;
 			_attribution = attribution;
+			_callRows = callRows;
 		}
 
 		public async Task<EmsDemandView> GetAsync(int departmentId, string userId)
@@ -78,10 +84,14 @@ namespace Resgrid.Services
 			// Whole weeks ending at the start of today (department local), so every hour of the week is counted the same number of times.
 			var toLocal = nowUtc.TimeConverter(department).Date;
 			var fromLocal = toLocal.AddDays(-7 * settings.Weeks);
+			var fromUtc = fromLocal.DepartmentLocalToUtc(department);
+			var toUtc = toLocal.DepartmentLocalToUtc(department);
 
-			var calls = (await _calls.GetAllCallsByDepartmentDateRangeAsync(departmentId, fromLocal.DepartmentLocalToUtc(department), toLocal.DepartmentLocalToUtc(department))
-				?? new List<Call>()).Where(c => c != null && !c.IsDeleted && c.DepartmentId == departmentId && TypeMatches(c.Type, settings.CallTypes)).ToList();
-			var starts = calls.Select(c => c.LoggedOn.TimeConverter(department)).ToList();
+			// The call rows only (no per-call dispatch reads), from one commitment's length before the window: a unit committed across the window's
+			// start counts its in-window time, while only calls logged inside the window count as call starts.
+			var calls = ((await _callRows.GetAllCallsByDepartmentDateRangeAsync(departmentId, fromUtc - MaxCommitment, toUtc))?.ToList() ?? new List<Call>())
+				.Where(c => c != null && !c.IsDeleted && c.DepartmentId == departmentId && TypeMatches(c.Type, settings.CallTypes)).ToList();
+			var starts = calls.Where(c => c.LoggedOn >= fromUtc && c.LoggedOn < toUtc).Select(c => c.LoggedOn.TimeConverter(department)).ToList();
 			cancellationToken.ThrowIfCancellationRequested();
 
 			var commitments = new List<UnitCommitment>();
@@ -103,11 +113,13 @@ namespace Resgrid.Services
 						if (!TypeMatches(unit?.Type, settings.UnitTypes))
 							continue;
 						var span = Commitment(row, call, nowUtc);
-						if (span == null)
+						// A commitment of a call before the window that ended before it starts is not part of the curve.
+						if (span == null || span.Value.EndUtc <= fromUtc || span.Value.StartUtc >= toUtc)
 							continue;
 						commitments.Add(new UnitCommitment
 						{
-							UnitId = row.UnitId, StartLocal = span.Value.StartUtc.TimeConverter(department), EndLocal = span.Value.EndUtc.TimeConverter(department)
+							UnitId = row.UnitId, StartLocal = span.Value.StartUtc.TimeConverter(department), EndLocal = span.Value.EndUtc.TimeConverter(department),
+							StartUtc = span.Value.StartUtc, EndUtc = span.Value.EndUtc
 						});
 					}
 				}
@@ -115,7 +127,8 @@ namespace Resgrid.Services
 
 			return new EmsDemandCurveView
 			{
-				Settings = settings, Curve = DemandCurveCalculator.Build(settings, fromLocal, toLocal, starts, commitments), Commitments = commitments.Count,
+				Settings = settings, Curve = DemandCurveCalculator.Build(settings, fromLocal, toLocal, starts, commitments, fromUtc, toUtc, u => u.TimeConverter(department)),
+				Commitments = commitments.Count,
 				TimeZone = department?.TimeZone
 			};
 		}

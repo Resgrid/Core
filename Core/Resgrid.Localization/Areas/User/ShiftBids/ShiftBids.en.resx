@@ -844,4 +844,16 @@
   <data name="ShiftBidsNav" xml:space="preserve">
     <value>Shift bids</value>
   </data>
+  <data name="BoardChanged" xml:space="preserve">
+    <value>This round changed while you were entering a pick. Record or clear the pick, or reload to see the latest board.</value>
+  </data>
+  <data name="BoardUnavailable" xml:space="preserve">
+    <value>This board has stopped updating: the round, bids or your access to them changed. Reload the page.</value>
+  </data>
+  <data name="ReloadBoard" xml:space="preserve">
+    <value>Reload</value>
+  </data>
+  <data name="ReliefOptionsKept" xml:space="preserve">
+    <value>The relief groups this draft offers. Choosing another relief rule offers every group of that rule instead.</value>
+  </data>
 </root>

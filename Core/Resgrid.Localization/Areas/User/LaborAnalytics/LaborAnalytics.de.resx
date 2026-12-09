@@ -346,6 +346,10 @@
     <value>Ein Teil der bekannten Daten konnte nicht gelesen werden; die Prognose ist möglicherweise zu niedrig.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="HistoryUnavailable" xml:space="preserve">
+    <value>Der Verlauf konnte nicht gelesen werden; das Muster fehlt und die Prognose ist möglicherweise zu niedrig.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="LaborAnalytics" xml:space="preserve">
     <value>Personalanalysen</value>
     <comment>machine-translated</comment>

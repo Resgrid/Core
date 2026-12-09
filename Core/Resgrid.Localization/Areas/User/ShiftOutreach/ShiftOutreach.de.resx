@@ -206,6 +206,10 @@
     <value>Sie können diese Schicht nicht übernehmen, weil Sie zu dieser Zeit bereits eingeteilt oder abwesend sind. Auf Wiederhören.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="OfferBidRecorded" xml:space="preserve">
+    <value>Vielen Dank. Ihr Gebot ist eingegangen. Die Schicht gehört noch nicht Ihnen: Nach Ende der Gebotsfrist geht sie an den ersten Bieter in Listenreihenfolge. Auf Wiederhören.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="RecallComing" xml:space="preserve">
     <value>Vielen Dank. Sie sind als kommend gemeldet. Auf Wiederhören.</value>
     <comment>machine-translated</comment>

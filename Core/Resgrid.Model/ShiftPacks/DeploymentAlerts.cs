@@ -48,13 +48,30 @@ namespace Resgrid.Model.ShiftPacks
 			: new DeploymentAlertSettings { PresetKey = Custom, AlertDays = new List<int> { 14 } };
 	}
 
-	/// <summary>An alert sent for one member's day on one deployment (dedupe: unique per department, deployment, member and day).</summary>
+	/// <summary>
+	/// An alert claimed for one member's day on one deployment (dedupe: unique per department, deployment, member and day). The row is written
+	/// before the notice is handed to the notification service; <see cref="DeliveredOn"/> is set once that handoff succeeded (or when the day is
+	/// recorded as skipped), so a claim whose handoff never finished (the worker stopped, the service refused it) is retried by a later pass.
+	/// </summary>
 	public sealed class DeploymentRotationAlert : WorkforceRow
 	{
 		public string DeploymentId { get; set; }
 		public string UserId { get; set; }
 		public int Day { get; set; }
+		/// <summary>When the send was claimed, or its pending handoff last re-claimed: the start of the claim's lease.</summary>
 		public DateTime AlertedOn { get; set; }
+		/// <summary>When the notice was handed off, or the day recorded as skipped (never sent); null while the handoff is pending.</summary>
+		public DateTime? DeliveredOn { get; set; }
+		/// <summary>Bumped by every claim and completion (conditional update), so only one host at a time retries a pending handoff.</summary>
+		public int Revision { get; set; } = 1;
+	}
+
+	/// <summary>One department's alert pass: alerts handed off, and whether the department is done for its local day.</summary>
+	public sealed class DeploymentAlertSweep
+	{
+		public int Sent { get; set; }
+		/// <summary>Every deployed member was reached and no claimed alert is waiting for its handoff (false: the next pass comes back).</summary>
+		public bool Complete { get; set; }
 	}
 
 	/// <summary>A deployed member's day count.</summary>

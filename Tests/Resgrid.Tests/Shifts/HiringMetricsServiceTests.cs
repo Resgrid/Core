@@ -61,7 +61,8 @@ namespace Resgrid.Tests.Shifts
 				["FF-1"] = 4, ["ff-2"] = 4, ["capt"] = 2, ["chief"] = 1, ["batt"] = 3, ["gone"] = 99
 			});
 			var service = new HiringMetricsService(new Mock<ICallbackListsRepository>().Object, ledger, vacancies.Object,
-				new Mock<IVacancyCampaignsRepository>().Object, ranks.Object, new Mock<IDepartmentsService>().Object, new Mock<ICallbackHoursSource>().Object);
+				new Mock<IVacancyCampaignsRepository>().Object, ranks.Object, new Mock<IDepartmentsService>().Object, new Mock<ICallbackHoursSource>().Object,
+				new Mock<ICallbackListMembersRepository>().Object);
 
 			var metrics = await service.GetFillMetricsAsync(Dept, From, From.AddDays(30));
 

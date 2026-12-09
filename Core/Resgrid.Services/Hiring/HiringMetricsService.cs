@@ -25,9 +25,11 @@ namespace Resgrid.Services
 		private readonly IRankWeightsRepository _ranks;
 		private readonly IDepartmentsService _departments;
 		private readonly ICallbackHoursSource _worked;
+		private readonly ICallbackListMembersRepository _members;
 
 		public HiringMetricsService(ICallbackListsRepository lists, ICallbackListChargesRepository ledger, IStaffingVacanciesRepository vacancies,
-			IVacancyCampaignsRepository campaigns, IRankWeightsRepository ranks, IDepartmentsService departments, ICallbackHoursSource worked)
+			IVacancyCampaignsRepository campaigns, IRankWeightsRepository ranks, IDepartmentsService departments, ICallbackHoursSource worked,
+			ICallbackListMembersRepository members)
 		{
 			_lists = lists;
 			_ledger = ledger;
@@ -36,6 +38,7 @@ namespace Resgrid.Services
 			_ranks = ranks;
 			_departments = departments;
 			_worked = worked;
+			_members = members;
 		}
 
 		public async Task<HiringFillMetrics> GetFillMetricsAsync(int departmentId, DateTime fromUtc, DateTime toUtc, int? callbackListId = null,
@@ -49,6 +52,9 @@ namespace Resgrid.Services
 			var voided = new HashSet<int>(rows.Where(r => r.Kind == (int)CallbackChargeKinds.Correction && r.CorrectsChargeId.HasValue &&
 			                                              (r.Flags & (int)CallbackChargeFlags.Void) != 0).Select(r => r.CorrectsChargeId.Value));
 			var live = rows.Where(r => r.Kind != (int)CallbackChargeKinds.Correction && !voided.Contains(r.CallbackListChargeId)).ToList();
+			// An hours correction adjusts the row it corrects (as the ledger fold does); the hours stay with that row's vacancy and member.
+			var adjustments = rows.Where(r => r.Kind == (int)CallbackChargeKinds.Correction && r.CorrectsChargeId.HasValue && (r.Flags & (int)CallbackChargeFlags.Void) == 0)
+				.GroupBy(r => r.CorrectsChargeId.Value).ToDictionary(g => g.Key, g => g.Sum(r => r.Hours));
 
 			int Count(CallbackChargeKinds kind) => live.Count(r => r.Kind == (int)kind);
 			metrics.Offers = Count(CallbackChargeKinds.Offered);
@@ -130,7 +136,7 @@ namespace Resgrid.Services
 				members[key].Add(row.UserId);
 				if (row.Kind == (int)CallbackChargeKinds.Offered && row.StaffingVacancyId.HasValue && vacancies.TryGetValue(row.StaffingVacancyId.Value, out var vacancy))
 					line.HoursOffered += CallbackListEngine.HoursOf(vacancy.StartsOnUtc, vacancy.EndsOnUtc);
-				line.HoursCharged += row.Hours;
+				line.HoursCharged += row.Hours + (adjustments.TryGetValue(row.CallbackListChargeId, out var adjustment) ? adjustment : 0m);
 			}
 			foreach (var pair in byRank)
 				pair.Value.Members = members[pair.Key].Count;
@@ -163,7 +169,10 @@ namespace Resgrid.Services
 			{
 				var department = await _departments.GetDepartmentByIdAsync(departmentId, false);
 				DateTime Local(DateTime utc) => (department == null ? utc : DateTime.SpecifyKind(utc, DateTimeKind.Utc).TimeConverter(department)).Date;
-				foreach (var pair in await _worked.GetWorkedHoursAsync(departmentId, Local(fold.PeriodStartedOn ?? list.CreatedOn), Local(asOfUtc).AddDays(1),
+				// The exclusive end is the day after the as-of day; the last representable day has none, so it ends at its own end.
+				var asOfDay = Local(asOfUtc);
+				var untilDay = asOfDay < DateTime.MaxValue.Date ? asOfDay.AddDays(1) : DateTime.MaxValue;
+				foreach (var pair in await _worked.GetWorkedHoursAsync(departmentId, Local(fold.PeriodStartedOn ?? list.CreatedOn), untilDay,
 					         cancellationToken) ?? new Dictionary<string, decimal>())
 					worked[pair.Key] = pair.Value;
 			}
@@ -172,22 +181,46 @@ namespace Resgrid.Services
 				if (person != null)
 					names[person.UserId] = person.Name;
 
-			for (var i = 0; i < fold.Order.Count; i++)
+			// Positions follow the list's policy (tiers, hours, seniority or rotation) as the list detail ranks them, not the ledger's insertion
+			// order; the seed is the one the ledger placed the member with. Exempt members are listed after the ranking with no position.
+			var config = new Dictionary<string, CallbackListMember>(StringComparer.OrdinalIgnoreCase);
+			foreach (var row in await _members.GetForListAsync(departmentId, callbackListId) ?? new List<CallbackListMember>())
+				if (row != null && !string.IsNullOrWhiteSpace(row.UserId))
+					config[row.UserId] = row;
+			long SeedOf(string userId) => fold.SeedKeys.TryGetValue(userId, out var key) ? key
+				: (CallbackSeedSources)policy.SeedSource == CallbackSeedSources.LeastSeniorFirst ? long.MinValue + 1 : long.MaxValue - 1;
+			var ranked = CallbackListEngine.Rank(policy, fold, fold.Order.Select(userId => new CallbackRankInput
 			{
-				var userId = fold.Order[i];
-				var charged = fold.HoursOf(userId);
-				var hours = worked.TryGetValue(userId, out var w) ? w : 0m;
-				result.Members.Add(new CallbackListLine
+				UserId = userId,
+				Name = names.TryGetValue(userId, out var name) ? name : userId,
+				Tier = config.TryGetValue(userId, out var member) ? member.Tier : 1,
+				SeedKey = SeedOf(userId),
+				WorkedHours = worked.TryGetValue(userId, out var w) ? w : 0m
+			}));
+			var position = 0;
+			var exempt = new List<CallbackListLine>();
+			foreach (var entry in ranked)
+			{
+				var isExempt = config.TryGetValue(entry.UserId, out var member) && member.IsExempt;
+				var line = new CallbackListLine
 				{
-					Position = i + 1,
-					UserId = userId,
-					Name = names.TryGetValue(userId, out var name) ? name : userId,
-					ChargedHours = charged,
-					WorkedHours = hours,
-					Hours = countsWorked ? charged - fold.AcceptedHoursOf(userId) + hours : charged,
-					LastChargedOn = fold.LastChargedOn.TryGetValue(userId, out var on) ? on : (DateTime?)null
-				});
+					Position = isExempt ? 0 : ++position,
+					UserId = entry.UserId,
+					Name = entry.Name ?? entry.UserId,
+					Tier = entry.Tier,
+					ChargedHours = entry.ChargedHours,
+					WorkedHours = entry.WorkedHours,
+					Hours = entry.RankHours,
+					IsExempt = isExempt,
+					ExemptReasonCode = isExempt ? member.ExemptReasonCode : 0,
+					LastChargedOn = entry.LastChargedOn
+				};
+				if (isExempt)
+					exempt.Add(line);
+				else
+					result.Members.Add(line);
 			}
+			result.Members.AddRange(exempt);
 			var (spread, deviation) = CallbackListEngine.Equalization(result.Members.Select(m => m.Hours));
 			result.Spread = spread;
 			result.StandardDeviation = deviation;

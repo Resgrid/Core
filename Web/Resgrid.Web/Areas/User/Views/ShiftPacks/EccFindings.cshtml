@@ -38,6 +38,11 @@
             {
                 <div class="alert alert-info" id="ecc-findings-off">@text["Pairing.NotConfigured"]</div>
             }
+            else if (Model.RosterUnavailable)
+            {
+                @* Nothing was checked: no range and no "no findings". *@
+                <div class="alert alert-warning" id="ecc-findings-unavailable">@text["Ecc.RosterUnavailable"]</div>
+            }
             else
             {
                 <p class="text-muted">

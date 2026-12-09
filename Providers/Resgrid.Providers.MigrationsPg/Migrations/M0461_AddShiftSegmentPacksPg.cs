@@ -7,10 +7,10 @@ namespace Resgrid.Providers.MigrationsPg.Migrations
 	/// <list type="bullet">
 	/// <item>ShiftPackSettings: one JSON settings row per department and pack (activity-points, response-objectives, ecc, ems-demand, eoc,
 	/// deployment-alerts), revision-checked.</item>
-	/// <item>ActivityCreditEntries: the activity points ledger (append-only; a correction is a reversing entry). SourceRef dedupes credits synced
+	/// <item>ActivityCreditEntries: the activity points ledger (append-only; a correction is a reversing entry, at most one per credit). SourceRef dedupes credits synced
 	/// from calls, training, calendar events and shift days.</item>
 	/// <item>ActivityCreditCorrections: a member's request to correct their credits and its decision.</item>
-	/// <item>DeploymentRotationAlerts: one row per alert sent for a member's day on a deployment (dedupe).</item>
+	/// <item>DeploymentRotationAlerts: one row per alert claimed for a member's day on a deployment (dedupe), with its handoff (DeliveredOn, Revision).</item>
 	/// <item>Flags Shifts.ActivityPoints, Shifts.ResponseObjectives, Shifts.EccPack, Shifts.EmsDemand, Shifts.EocPack, Shifts.DeploymentAlerts, seeded on.</item>
 	/// </list>
 	/// Generic Workforce store rows (GUID text ids, no foreign keys; UnlinkedDepartmentCleanup removes them). Operational data only: no Advanced
@@ -62,6 +62,8 @@ namespace Resgrid.Providers.MigrationsPg.Migrations
 			Execute.Sql("CREATE INDEX IF NOT EXISTS ix_activitycreditentries_dept_userid_occurred ON activitycreditentries (departmentid, userid, occurredon);");
 			Execute.Sql("CREATE INDEX IF NOT EXISTS ix_activitycreditentries_dept_occurred ON activitycreditentries (departmentid, occurredon);");
 			Execute.Sql("CREATE UNIQUE INDEX IF NOT EXISTS ux_activitycreditentries_dept_userid_category_sourceref ON activitycreditentries (departmentid, userid, categorykey, sourceref) WHERE sourceref is not null;");
+			// One reversal per credit, whoever writes it (a manual reversal and an approved correction use different source references).
+			Execute.Sql("CREATE UNIQUE INDEX IF NOT EXISTS ux_activitycreditentries_dept_reversesentryid ON activitycreditentries (departmentid, reversesentryid) WHERE reversesentryid is not null;");
 
 			if (!Schema.Table("activitycreditcorrections").Exists())
 			{
@@ -97,7 +99,20 @@ namespace Resgrid.Providers.MigrationsPg.Migrations
 					.WithColumn("deploymentid").AsString(36).NotNullable()
 					.WithColumn("userid").AsCustom("citext").NotNullable()
 					.WithColumn("day").AsInt32().NotNullable()
-					.WithColumn("alertedon").AsDateTime2().NotNullable();
+					.WithColumn("alertedon").AsDateTime2().NotNullable()
+					.WithColumn("deliveredon").AsDateTime2().Nullable()
+					.WithColumn("revision").AsInt32().NotNullable().WithDefaultValue(1);
+			}
+			else
+			{
+				// The handoff columns (a claimed alert whose notice was never handed off is retried) on a table an earlier run created. Rows written
+				// before them were sent under the old at-most-once rule, so they count as handed off (never re-sent).
+				if (!Schema.Table("deploymentrotationalerts").Column("deliveredon").Exists())
+				{
+					Execute.Sql("ALTER TABLE deploymentrotationalerts ADD COLUMN IF NOT EXISTS deliveredon timestamp NULL;");
+					Execute.Sql("UPDATE deploymentrotationalerts SET deliveredon = alertedon WHERE deliveredon IS NULL;");
+				}
+				Execute.Sql("ALTER TABLE deploymentrotationalerts ADD COLUMN IF NOT EXISTS revision integer NOT NULL DEFAULT 1;");
 			}
 			Execute.Sql("CREATE UNIQUE INDEX IF NOT EXISTS ux_deploymentrotationalerts_dept_deployment_userid_day ON deploymentrotationalerts (departmentid, deploymentid, userid, day);");
 		}

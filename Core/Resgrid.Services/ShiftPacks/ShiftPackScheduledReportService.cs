@@ -47,11 +47,20 @@ namespace Resgrid.Services
 		/// <summary>Whether a scheduled task's report type is one of the free SM9 pack reports (22, 23).</summary>
 		public static bool IsPackReport(string data) => data == Type(ReportTypes.VolunteerServiceCredit) || data == Type(ReportTypes.ResponseObjectives);
 
+		/// <summary>
+		/// Whether the member may subscribe to the report: the rule every delivery checks again (an active member, not deleted, disabled or hidden,
+		/// with the right), so a schedule saved here is not one the worker then refuses with nothing changed.
+		/// </summary>
 		public async Task<bool> CanReceiveScheduledAsync(int departmentId, string userId, ReportTypes type)
 		{
 			if (departmentId <= 0 || string.IsNullOrWhiteSpace(userId)) return false;
+			var member = await _departments.GetDepartmentMemberAsync(userId, departmentId, true);
+			if (!DepartmentMemberStateHelper.IsActiveMember(member, departmentId)) return false;
 			return await RefusalAsync(departmentId, userId, type) == null;
 		}
+
+		/// <summary>The live report page a delivery links to, from the report type the delivery was built for.</summary>
+		public static string LivePath(ReportTypes type) => type == ReportTypes.VolunteerServiceCredit ? "/User/ActivityPoints/Report" : "/User/ResponseObjectives/Report";
 
 		/// <summary>Why the member may not receive the report (null when they may).</summary>
 		private async Task<ShiftPackException> RefusalAsync(int departmentId, string userId, ReportTypes type)
@@ -90,6 +99,12 @@ namespace Resgrid.Services
 				var context = await _points.GetContextAsync(task.DepartmentId, task.UserId);
 				if (context?.Program == null) throw new ShiftPackException(404, "NoProgram");
 				var report = await _points.GetReportForDeliveryAsync(task.DepartmentId, DeliveryYear(today, context.Program.YearStartMonth), cancellationToken);
+				// The report reloads the program: when its start month changed after the context was read, the year is worked out again from the
+				// program the report was built with, so the delivery covers that program's current (or just-ended) year.
+				var built = report == null || report.Start == default ? (int?)null : DeliveryYear(today, report.Start.Month);
+				if (built.HasValue && built.Value != report.Year)
+					report = await _points.GetReportForDeliveryAsync(task.DepartmentId, built.Value, cancellationToken);
+				if (report == null) throw new ShiftPackException(404, "NoProgram");
 				html = ShiftPackReportDocuments.ActivityPointsHtml(report, department, culture);
 				subject = ActivityPointsText.Get("ScheduleName", culture, "Annual service credit (activity points)");
 				file = "service-credit-" + report.Year.ToString(CultureInfo.InvariantCulture) + "-";
@@ -105,7 +120,11 @@ namespace Resgrid.Services
 
 			var bytes = _pdf.ConvertHtmlToPdf(html);
 			if (bytes == null || bytes.Length < 5 || Encoding.ASCII.GetString(bytes, 0, 5) != "%PDF-") throw new InvalidOperationException("Shift pack report PDF generation failed.");
-			return new EmailNotification { To = user.Email, Subject = subject, AttachmentName = file + today.ToString("yyyyMMdd", CultureInfo.InvariantCulture) + ".pdf", AttachmentData = bytes };
+			return new ShiftPackReportNotification
+			{
+				To = user.Email, Subject = subject, AttachmentName = file + today.ToString("yyyyMMdd", CultureInfo.InvariantCulture) + ".pdf", AttachmentData = bytes,
+				LivePath = LivePath(type)
+			};
 		}
 
 		/// <summary>The program year a delivery covers: the current one, or the one just ended during a program year's first month.</summary>
@@ -115,5 +134,12 @@ namespace Resgrid.Services
 			var (start, _) = ActivityPointsYears.Range(year, yearStartMonth);
 			return todayLocal < start.AddMonths(1) ? year - 1 : year;
 		}
+	}
+
+	/// <summary>A built pack report delivery, with the live page of the report type it was built from (the task re-read at build time).</summary>
+	public sealed class ShiftPackReportNotification : EmailNotification
+	{
+		/// <summary>Site-relative path of the live report ("/User/ActivityPoints/Report" or "/User/ResponseObjectives/Report").</summary>
+		public string LivePath { get; set; }
 	}
 }

@@ -93,7 +93,12 @@ namespace Resgrid.Model
 		/// <summary>The campaign's or the month's SMS or voice cap was reached before the next wave (push-only waves continue).</summary>
 		CapReached = 4,
 		/// <summary>The vacancy started, or the campaign's close time passed.</summary>
-		Expired = 5
+		Expired = 5,
+		/// <summary>
+		/// Workforce Pro SM6 ranked and posting starts: the snapshots and offers are still being written. The worker's due-wave and sweep passes
+		/// read Running only, so they leave it alone until the start makes it Running; a start that never finished is stopped by the worker.
+		/// </summary>
+		Starting = 6
 	}
 
 	/// <summary>Outreach channels (flags). Push and in-app first; SMS and voice only when the policy says so (§4.10 cost).</summary>
@@ -462,6 +467,12 @@ namespace Resgrid.Model
 
 		/// <summary>Workforce Pro SM6: the member's 1-based place on that list in the snapshot.</summary>
 		public int? ListRank { get; set; }
+
+		/// <summary>
+		/// Workforce Pro SM6 multi-vacancy batch: stamped on the member's first offer of the batch (lowest id) when their one refusal of the
+		/// batch is charged. The conditional stamp is the batch + member key, so two seats resolving at once charge the refusal once.
+		/// </summary>
+		public DateTime? RefusalChargedOn { get; set; }
 
 		[NotMapped]
 		public string PushCode => PushCodePrefix + Token;

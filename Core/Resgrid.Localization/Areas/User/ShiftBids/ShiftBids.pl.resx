@@ -1106,4 +1106,20 @@
     <value>Licytacje zmian</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="BoardChanged" xml:space="preserve">
+    <value>Ta runda zmieniła się podczas wprowadzania wyboru. Zapisz lub wyczyść wybór albo odśwież, aby zobaczyć aktualną tablicę.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BoardUnavailable" xml:space="preserve">
+    <value>Ta tablica nie jest już aktualizowana: zmieniła się runda, licytacje lub Twój dostęp do nich. Odśwież stronę.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReloadBoard" xml:space="preserve">
+    <value>Odśwież</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefOptionsKept" xml:space="preserve">
+    <value>Grupy zastępstw oferowane przez ten szkic. Wybranie innej zasady zastępstw oferuje zamiast tego wszystkie grupy tej zasady.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

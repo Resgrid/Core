@@ -985,11 +985,17 @@
   <data name="DeclineAll" xml:space="preserve">
     <value>Tout refuser</value>
   </data>
+  <data name="DeclineUnbid" xml:space="preserve">
+    <value>Refuser les postes sans candidature</value>
+  </data>
+  <data name="ForceHireNextChanged" xml:space="preserve">
+    <value>Le prochain membre de la liste a changé depuis l'affichage de la confirmation ; personne n'a été affecté. Vérifiez qui est affiché maintenant et confirmez de nouveau.</value>
+  </data>
   <data name="BatchOfferHelp" xml:space="preserve">
     <value>Accepter un poste retire les autres. Refuser les refuse tous.</value>
   </data>
   <data name="BatchPostingHelp" xml:space="preserve">
-    <value>Postulez au poste que vous voulez ; l'ordre de la liste attribue les postes à la clôture des candidatures. Refuser les refuse tous.</value>
+    <value>Postulez au poste que vous voulez ; l'ordre de la liste attribue les postes à la clôture des candidatures. Refuser refuse tous les postes auxquels vous n'avez pas postulé ; vos candidatures restent valables jusqu'à la clôture.</value>
   </data>
   <data name="BidPlaced" xml:space="preserve">
     <value>Candidature déposée</value>
@@ -1101,6 +1107,12 @@
   </data>
   <data name="Error.Inactive" xml:space="preserve">
     <value>La liste est archivée.</value>
+  </data>
+  <data name="Error.InvalidValue" xml:space="preserve">
+    <value>{0} : la valeur saisie n'est pas valide.</value>
+  </data>
+  <data name="ArchivedListName" xml:space="preserve">
+    <value>{0} (archivée)</value>
   </data>
   <data name="PolicyError.UnknownStyle" xml:space="preserve">
     <value>Choisissez un type de liste.</value>

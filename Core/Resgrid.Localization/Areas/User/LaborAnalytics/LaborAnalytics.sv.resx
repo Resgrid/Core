@@ -346,6 +346,10 @@
     <value>En del av kända data kunde inte läsas; prognosen kan vara för låg.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="HistoryUnavailable" xml:space="preserve">
+    <value>Historiken kunde inte läsas; mönstret saknas och prognosen kan vara för låg.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="LaborAnalytics" xml:space="preserve">
     <value>Personalanalys</value>
     <comment>machine-translated</comment>

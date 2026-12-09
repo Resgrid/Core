@@ -2,12 +2,12 @@
 @using Resgrid.Model.LaborAnalytics
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.LaborAnalytics.LaborAnalytics> L
 @*
-    The ADP reveal of a money view: a withheld page posts its filters to Revealed after the step-up; a revealed page (amounts in plain text)
-    hands its content to concealServerContent when the grant ends, and the page is replaced by the withheld GET of the same filters.
+    The ADP reveal of a money view: a withheld page (its pay amounts, or the overtime forecast's budget figures) posts its filters to Revealed
+    after the step-up; a revealed page (figures in plain text) hands its content to concealServerContent when the grant ends or Conceal is
+    pressed, and the page is replaced by the withheld GET of the same filters.
 *@
 @{
-    var money = LaborAnalyticsViews.CarriesMoney(Model.View);
-    var withheld = money && Model.Report.MoneyWithheld && !Model.Revealed;
+    var withheld = Model.Withheld;
     var adpReveal = new Resgrid.Web.Areas.User.Models.AdpRevealView
     {
         BannerTitle = L["ProtectedLaborData"].Value,
@@ -37,4 +37,8 @@
         </script>
     }
     <partial name="_AdpRevealScripts" model="adpReveal" />
+    @if (Model.Revealed)
+    {
+        <partial name="_RevealedBannerScript" />
+    }
 }

@@ -23,6 +23,7 @@
 @await Html.PartialAsync("_Shell")
 
 <div class="wrapper wrapper-content rgw-page" id="shift-bid-round" data-stamp="@Model.Stamp" data-state-url="@Url.Action("RoundState", "ShiftBids", new { area = "User", id = round.Id })" data-live="@(live ? "1" : "0")">
+    <div class="alert alert-warning" id="shift-bid-round-notice" role="status" style="display: none;" data-changed="@L["BoardChanged"]" data-unavailable="@L["BoardUnavailable"]" data-reload="@L["ReloadBoard"]"></div>
     <div class="row">
         <div class="col-md-4">
             <div class="ibox">
@@ -272,18 +273,52 @@
 @section Scripts {
     <script type="text/javascript">
         (function () {
-            // The live board: while the round runs, poll its stamp and reload when a pick, skip, timeout or command changed it.
+            // The live board: while the round runs, poll its stamp and reload when a pick, skip, timeout or command changed it. A pick form the
+            // manager has started filling in holds the reload (a notice offers it instead), and a poll refused (access lost, round or bids gone)
+            // stops polling and says so rather than leaving a stale board that looks live.
             var board = document.getElementById('shift-bid-round');
             if (!board || board.getAttribute('data-live') !== '1' || !window.fetch) { return; }
             var stamp = board.getAttribute('data-stamp');
             var url = board.getAttribute('data-state-url');
+            var notice = document.getElementById('shift-bid-round-notice');
+            var controls = board.querySelectorAll('#shift-bid-round-pick-for input:not([type=hidden]), #shift-bid-round-pick-for select');
+            controls.forEach(function (c) { c.setAttribute('data-initial', c.value); });
+            function pending() {
+                for (var i = 0; i < controls.length; i++) {
+                    if (controls[i].value !== controls[i].getAttribute('data-initial')) { return true; }
+                }
+                return false;
+            }
+            function show(text, offerReload) {
+                notice.textContent = text + ' ';
+                if (offerReload) {
+                    var button = document.createElement('button');
+                    button.type = 'button';
+                    button.className = 'btn btn-xs btn-default';
+                    button.textContent = notice.getAttribute('data-reload');
+                    button.addEventListener('click', function () { window.location.reload(); });
+                    notice.appendChild(button);
+                }
+                notice.style.display = '';
+            }
             var busy = false;
-            setInterval(function () {
+            var timer = setInterval(function () {
                 if (busy || document.hidden) { return; }
                 busy = true;
                 fetch(url, { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
-                    .then(function (r) { return r.ok ? r.json() : null; })
-                    .then(function (data) { if (data && data.stamp && data.stamp !== stamp) { window.location.reload(); } })
+                    .then(function (r) {
+                        if (!r.ok || r.redirected) {
+                            clearInterval(timer);
+                            show(notice.getAttribute('data-unavailable'), true);
+                            return null;
+                        }
+                        return r.json();
+                    })
+                    .then(function (data) {
+                        if (!data || !data.stamp || data.stamp === stamp) { return; }
+                        if (pending()) { show(notice.getAttribute('data-changed'), true); return; }
+                        window.location.reload();
+                    })
                     .catch(function () { })
                     .then(function () { busy = false; });
             }, 20000);

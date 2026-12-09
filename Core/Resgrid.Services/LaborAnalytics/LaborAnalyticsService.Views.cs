@@ -319,18 +319,28 @@ namespace Resgrid.Services
 		public async Task<LaborLeaveLiabilityReport> GetLeaveLiabilityAsync(WorkforcePayActor actor, LaborReportFilter filter) =>
 			await LeaveLiabilityAsync(await ReadGateAsync(actor), Checked(filter));
 
+		/// <summary>The facts of one day with the leave balances and (money readers) the rates: only leave liability reads the department's ledger.</summary>
+		private async Task<LaborFactsResult> BalanceFactsAsync(Gate gate, DateTime asOf)
+		{
+			try { return await _pay.Value.GetLaborAnalyticsFactsAsync(gate.Actor, asOf, asOf, gate.Money, true) ?? new LaborFactsResult { From = asOf, To = asOf }; }
+			catch (WorkforcePayException ex) { throw Fail(ex.StatusCode, ex.Code, ex.Errors); }
+		}
+
 		private async Task<LaborLeaveLiabilityReport> LeaveLiabilityAsync(Gate gate, LaborReportFilter filter)
 		{
 			var today = Today(gate);
 			var asOf = (filter.To ?? today).Date;
-			var facts = await FactsAsync(gate, asOf, asOf, true);
+			var facts = await BalanceFactsAsync(gate, asOf);
 			var book = await DimensionsAsync(gate, Array.Empty<LaborFact>(), filter, LaborDimensions.Member);
 			var members = book.Members ?? await MembersAsync(gate.DepartmentId);
-			// Rates in more than one currency are never added into one liability.
+			var balances = facts.Balances.Where(b => members.ContainsKey(b.UserId) && IncludesMember(book, filter, b.UserId)).ToList();
+			// Rates in more than one currency are never added into one liability: the currencies are those of the selected balances' rates (a
+			// rate of a member the filter leaves out never withholds the selected members' figures).
 			var rates = facts.Rates.GroupBy(r => r.UserId, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
-			var currencies = rates.Values.Select(r => r.Currency).Where(c => !string.IsNullOrWhiteSpace(c)).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+			var currencies = balances.Select(b => rates.TryGetValue(b.UserId, out var rate) ? rate.Currency : null).Where(c => !string.IsNullOrWhiteSpace(c))
+				.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 			var mixed = currencies.Count > 1;
-			var inputs = facts.Balances.Where(b => members.ContainsKey(b.UserId) && IncludesMember(book, filter, b.UserId)).Select(b =>
+			var inputs = balances.Select(b =>
 			{
 				var rate = !mixed && rates.TryGetValue(b.UserId, out var found) ? found : null;
 				return new LeaveLiabilityInput
@@ -357,8 +367,27 @@ namespace Resgrid.Services
 		private Func<string, bool> MemberScope(Gate gate, DimensionBook book, LaborReportFilter filter) => userId =>
 			!string.IsNullOrWhiteSpace(userId) && (gate.Wide || gate.GroupId.HasValue && book.Groups.GroupOf(userId) == gate.GroupId) && IncludesMember(book, filter, userId);
 
-		private (DateTime HistoryFrom, DateTime HistoryTo) HistoryWindow(DateTime from, DateTime to) =>
-			(WeeklyForecaster.WeekStart(from).AddDays(-364 * ForecastHistoryYears), to.AddDays(-364).AddDays(6));
+		/// <summary>
+		/// The past years a forecast's pattern reads: the same weeks one to <see cref="ForecastHistoryYears"/> years back, observed days only. A window
+		/// reaching today or later (a forecast more than a year ahead) stops yesterday, so leave booked ahead is its own week's known figure and
+		/// never also a past year's sample (the forecaster skips a past week that is not wholly observed). Empty (To before From) when no past
+		/// week is observed yet.
+		/// </summary>
+		private static (DateTime HistoryFrom, DateTime HistoryTo) HistoryWindow(DateTime from, DateTime to, DateTime today)
+		{
+			var historyTo = to.AddDays(-364).AddDays(6);
+			var yesterday = today.Date.AddDays(-1);
+			return (WeeklyForecaster.WeekStart(from).AddDays(-364 * ForecastHistoryYears), historyTo < yesterday ? historyTo : yesterday);
+		}
+
+		/// <summary>The forecast's range, refused (400 InvalidFilter Range) before anything is read when it has more weeks than the forecaster
+		/// returns, so the reported range is always the range the totals cover.</summary>
+		private static (DateTime From, DateTime To) ForecastRange(LaborReportFilter filter, DateTime today)
+		{
+			var (from, to) = filter.Resolve(today, true);
+			if (WeeklyForecaster.WeekCount(from, to) > WeeklyForecaster.MaxWeeks) throw Fail(400, "InvalidFilter", new[] { "Range" });
+			return (from, to);
+		}
 
 		/// <summary>An approved request's hours spread evenly over the department-local days it covers.</summary>
 		private IEnumerable<(DateTime Date, decimal Value)> DailyHours(Gate gate, TimeOffRequest request)
@@ -379,30 +408,42 @@ namespace Resgrid.Services
 		private async Task<LaborWeeklyForecastReport> LeaveForecastAsync(Gate gate, LaborReportFilter filter)
 		{
 			var today = Today(gate);
-			var (from, to) = filter.Resolve(today, true);
+			var (from, to) = ForecastRange(filter, today);
 			var book = await DimensionsAsync(gate, Array.Empty<LaborFact>(), filter, LaborDimensions.Member);
 			var include = MemberScope(gate, book, filter);
-			var (historyFrom, historyTo) = HistoryWindow(from, to);
+			var (historyFrom, historyTo) = HistoryWindow(from, to, today);
 			var report = Base(new LaborWeeklyForecastReport(), LaborAnalyticsViews.LeaveForecast, gate, filter, null, today, book.Groups);
 			report.From = from; report.To = to; report.Unit = LaborForecastUnits.Hours; report.HistoryYears = ForecastHistoryYears;
 
+			// The two series are read apart: a read that fails leaves the other series' figures and says which one is missing.
 			var known = new List<(DateTime, decimal)>();
-			var history = new List<(DateTime, decimal)>();
 			try
 			{
 				foreach (var request in (await _timeOff.Value.GetApprovedInRangeAsync(gate.DepartmentId, ToUtc(gate, from), ToUtc(gate, to.AddDays(1)))) ?? new List<TimeOffRequest>())
 					if (request != null && request.DepartmentId == gate.DepartmentId && include(request.UserId))
 						known.AddRange(DailyHours(gate, request).Where(d => d.Date >= from && d.Date <= to));
-				foreach (var request in (await _timeOff.Value.GetApprovedInRangeAsync(gate.DepartmentId, ToUtc(gate, historyFrom), ToUtc(gate, historyTo.AddDays(1)))) ?? new List<TimeOffRequest>())
-					if (request != null && request.DepartmentId == gate.DepartmentId && include(request.UserId))
-						history.AddRange(DailyHours(gate, request).Where(d => d.Date >= historyFrom && d.Date <= historyTo));
 			}
 			catch (Exception ex)
 			{
-				Framework.Logging.LogException(ex, "Labor analytics: approved time off could not be read for the leave forecast.");
+				Framework.Logging.LogException(ex, "Labor analytics: approved time off ahead could not be read for the leave forecast.");
 				report.KnownUnavailable = true;
+				known.Clear();
 			}
-			return Totals(report, WeeklyForecaster.Forecast(from, to, known, history, ForecastHistoryYears));
+			var history = new List<(DateTime, decimal)>();
+			if (historyTo >= historyFrom)
+				try
+				{
+					foreach (var request in (await _timeOff.Value.GetApprovedInRangeAsync(gate.DepartmentId, ToUtc(gate, historyFrom), ToUtc(gate, historyTo.AddDays(1)))) ?? new List<TimeOffRequest>())
+						if (request != null && request.DepartmentId == gate.DepartmentId && include(request.UserId))
+							history.AddRange(DailyHours(gate, request).Where(d => d.Date >= historyFrom && d.Date <= historyTo));
+				}
+				catch (Exception ex)
+				{
+					Framework.Logging.LogException(ex, "Labor analytics: past approved time off could not be read for the leave forecast.");
+					report.HistoryUnavailable = true;
+					history.Clear();
+				}
+			return Totals(report, WeeklyForecaster.Forecast(from, to, known, history, ForecastHistoryYears, today));
 		}
 
 		public async Task<LaborWeeklyForecastReport> GetVacancyForecastAsync(WorkforcePayActor actor, LaborReportFilter filter) =>
@@ -411,10 +452,10 @@ namespace Resgrid.Services
 		private async Task<LaborWeeklyForecastReport> VacancyForecastAsync(Gate gate, LaborReportFilter filter)
 		{
 			var today = Today(gate);
-			var (from, to) = filter.Resolve(today, true);
+			var (from, to) = ForecastRange(filter, today);
 			var book = await DimensionsAsync(gate, Array.Empty<LaborFact>(), filter, LaborDimensions.Member);
 			var include = MemberScope(gate, book, filter);
-			var (historyFrom, historyTo) = HistoryWindow(from, to);
+			var (historyFrom, historyTo) = HistoryWindow(from, to, today);
 			var report = Base(new LaborWeeklyForecastReport(), LaborAnalyticsViews.VacancyForecast, gate, filter, null, today, book.Groups);
 			report.From = from; report.To = to; report.Unit = LaborForecastUnits.Vacancies; report.HistoryYears = ForecastHistoryYears;
 
@@ -425,6 +466,9 @@ namespace Resgrid.Services
 				foreach (var schedule in (await _roster.Value.GetSchedulesForLocalDatesAsync(gate.DepartmentId, from, to)) ?? new List<ShiftDaySchedule>())
 				{
 					if (schedule?.Day == null || schedule.Shift != null && schedule.Shift.DepartmentId != gate.DepartmentId) continue;
+					// The roster could not read leave for this day: nobody is marked on leave, so its known vacancies are missing, not zero (the days
+					// whose leave was read still count).
+					if (schedule.LeaveUnavailable) { report.KnownUnavailable = true; continue; }
 					var date = schedule.Day.Day.Date;
 					var seats = (schedule.Roster ?? new List<ShiftDayRosterEntry>()).Count(e => e != null && e.OnLeave && !e.IsHiddenMember && include(e.UserId));
 					if (seats > 0) known.Add((date, seats));
@@ -436,22 +480,29 @@ namespace Resgrid.Services
 				report.KnownUnavailable = true;
 			}
 
-			// Pattern: the vacancies the department opened in the same weeks of past years (a vacancy opened in error is not history).
+			// Pattern: the vacancies the department opened in the same weeks of past years (a vacancy opened in error is not history). A read that
+			// fails says so (the pattern is missing, not zero).
 			var history = new List<(DateTime, decimal)>();
-			try
-			{
-				foreach (var vacancy in (await _vacancies.GetForDepartmentAsync(gate.DepartmentId, ToUtc(gate, historyFrom), ToUtc(gate, historyTo.AddDays(1)), false)) ?? new List<StaffingVacancy>())
+			if (historyTo >= historyFrom)
+				try
 				{
-					if (vacancy == null || vacancy.DepartmentId != gate.DepartmentId) continue;
-					if (vacancy.Status == (int)VacancyStatuses.Cancelled && vacancy.ReasonCode == (int)VacancyReasonCodes.CreatedInError) continue;
-					if (!gate.Wide && vacancy.DepartmentGroupId != gate.GroupId) continue;
-					if (filter.GroupId.HasValue && vacancy.DepartmentGroupId != filter.GroupId) continue;
-					var date = ToLocal(gate, vacancy.StartsOnUtc).Date;
-					if (date >= historyFrom && date <= historyTo) history.Add((date, 1m));
+					foreach (var vacancy in (await _vacancies.GetForDepartmentAsync(gate.DepartmentId, ToUtc(gate, historyFrom), ToUtc(gate, historyTo.AddDays(1)), false)) ?? new List<StaffingVacancy>())
+					{
+						if (vacancy == null || vacancy.DepartmentId != gate.DepartmentId) continue;
+						if (vacancy.Status == (int)VacancyStatuses.Cancelled && vacancy.ReasonCode == (int)VacancyReasonCodes.CreatedInError) continue;
+						if (!gate.Wide && vacancy.DepartmentGroupId != gate.GroupId) continue;
+						if (filter.GroupId.HasValue && vacancy.DepartmentGroupId != filter.GroupId) continue;
+						var date = ToLocal(gate, vacancy.StartsOnUtc).Date;
+						if (date >= historyFrom && date <= historyTo) history.Add((date, 1m));
+					}
 				}
-			}
-			catch (Exception ex) { Framework.Logging.LogException(ex, "Labor analytics: the vacancy history could not be read."); }
-			return Totals(report, WeeklyForecaster.Forecast(from, to, known, history, ForecastHistoryYears));
+				catch (Exception ex)
+				{
+					Framework.Logging.LogException(ex, "Labor analytics: the vacancy history could not be read.");
+					report.HistoryUnavailable = true;
+					history.Clear();
+				}
+			return Totals(report, WeeklyForecaster.Forecast(from, to, known, history, ForecastHistoryYears, today));
 		}
 
 		private static LaborWeeklyForecastReport Totals(LaborWeeklyForecastReport report, List<WeeklyForecastRow> rows)
@@ -536,10 +587,16 @@ namespace Resgrid.Services
 			var report = Base(new LaborFundingReport(), LaborAnalyticsViews.Funding, gate, filter, facts, today, book.Groups);
 			report.Rows = rows;
 			var tagged = rows.Where(r => !string.IsNullOrEmpty(r.Key)).ToList();
+			// The members of the sources the rows show (the selected source only, when one is), each counted once however many sources they are in.
+			bool InSelectedSource(LaborFact fact)
+			{
+				var source = book.SourceOf(fact);
+				return source != null && (string.IsNullOrWhiteSpace(filter.FundingSourceId) || string.Equals(source, filter.FundingSourceId, StringComparison.OrdinalIgnoreCase));
+			}
 			report.Totals = new LaborFundingRow
 			{
 				Key = "total", Label = LaborAnalyticsText.Get("TotalTagged", "Total tagged", culture), TaggedEntries = tagged.Sum(r => r.TaggedEntries),
-				Members = selected.Where(f => book.SourceOf(f) != null).Select(f => f.UserId).Distinct(StringComparer.OrdinalIgnoreCase).Count(),
+				Members = selected.Where(InSelectedSource).Select(f => f.UserId).Distinct(StringComparer.OrdinalIgnoreCase).Count(),
 				OvertimeHours = tagged.Sum(r => r.OvertimeHours), TotalHours = tagged.Sum(r => r.TotalHours), Amount = money ? tagged.Sum(r => r.Amount ?? 0m) : (decimal?)null
 			};
 			return report;
@@ -621,10 +678,17 @@ namespace Resgrid.Services
 				{
 					var report = view == LaborAnalyticsViews.LeaveForecast ? await LeaveForecastAsync(gate, filter) : await VacancyForecastAsync(gate, filter);
 					from = report.From; to = report.To;
+					// A series that could not be read is left blank (missing, not zero) and a note under the total says which, as the page does.
+					string Known(decimal value) => report.KnownUnavailable ? string.Empty : H(value);
+					string Pattern(decimal value) => report.HistoryUnavailable ? string.Empty : H(value);
 					rows.Add(new[] { T("WeekStart", "Week of"), T("Known", "Known"), T("Pattern", "Pattern"), T("PatternYears", "Years in pattern"), T("Forecast", "Forecast") });
 					foreach (var row in report.Rows)
-						rows.Add(new[] { D(row.WeekStart), H(row.Known), H(row.Pattern), row.PatternYears.ToString(Invariant), H(row.Forecast) });
-					rows.Add(new[] { T("Total", "Total"), H(report.TotalKnown), H(report.TotalPattern), string.Empty, H(report.TotalForecast) });
+						rows.Add(new[] { D(row.WeekStart), Known(row.Known), Pattern(row.Pattern), report.HistoryUnavailable ? string.Empty : row.PatternYears.ToString(Invariant), H(row.Forecast) });
+					rows.Add(new[] { T("Total", "Total"), Known(report.TotalKnown), Pattern(report.TotalPattern), string.Empty, H(report.TotalForecast) });
+					if (report.KnownUnavailable)
+						rows.Add(new[] { T("KnownUnavailable", "Part of the known data could not be read; the forecast may be low."), string.Empty, string.Empty, string.Empty, string.Empty });
+					if (report.HistoryUnavailable)
+						rows.Add(new[] { T("HistoryUnavailable", "The history could not be read; the pattern is missing and the forecast may be low."), string.Empty, string.Empty, string.Empty, string.Empty });
 					break;
 				}
 				case LaborAnalyticsViews.Equalization:

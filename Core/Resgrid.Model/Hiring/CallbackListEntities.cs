@@ -145,9 +145,15 @@ namespace Resgrid.Model
 		Skipped = 7,
 		/// <summary>Passed over by a manager's choice (ReasonCode: <see cref="CallbackOverrideReasons"/>); never moves.</summary>
 		Bypassed = 8,
-		/// <summary>The period ended (ReasonCode: <see cref="CallbackResetReasons"/>; Flags KeepOrder).</summary>
+		/// <summary>
+		/// The period ended (ReasonCode: <see cref="CallbackResetReasons"/>; Flags KeepOrder; CallbackListSnapshotId: the order just before it;
+		/// SortValue on a scheduled reset: the next reset's ticks, so a retried scheduled reset finds the row it already wrote).
+		/// </summary>
 		Reset = 9,
-		/// <summary>A manager moved a member (SortValue: the 1-based target place; ReasonCode: <see cref="CallbackOverrideReasons"/>).</summary>
+		/// <summary>
+		/// A manager moved a member (SortValue: the 1-based target place in the ledger fold, the place that puts them where the list page was
+		/// asked to; ReasonCode: <see cref="CallbackOverrideReasons"/>).
+		/// </summary>
 		ManualMove = 10,
 		/// <summary>A manager took the member off the list.</summary>
 		Removed = 11,

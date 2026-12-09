@@ -2192,6 +2192,10 @@
     <value>Vissa lönekoder saknar kolumn för sina timmar eller enheter i den här layouten, så de värdena finns inte i filen. Lägg till koderna i en kolumns PayCodes eller koppla dem till en kod som en kolumn tar med.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Warning_rates_merged" xml:space="preserve">
+    <value>Vissa rader i den här layouten tar med poster med olika taxor (en rad per medlem, eller en taxekolumn över flera lönekoder), så deras taxa lämnas tom. Kontrollera de taxorna i ert lönesystem, eller använd gruppering per period eller per dag, som håller varje taxa på en egen rad.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="When" xml:space="preserve">
     <value>När</value>
     <comment>machine-translated</comment>

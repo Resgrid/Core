@@ -63,6 +63,10 @@
                 <div class="ibox-title"><h5>@text["Deploy.MembersTitle"]</h5></div>
                 <div class="ibox-content">
                     <p class="text-muted">@string.Format(text["Deploy.Today"].Value, Model.TodayText, Model.Pack.Deployments)</p>
+                    @if (Model.Pack.Deployments > Model.Pack.DeploymentsShown)
+                    {
+                        <div class="alert alert-info" id="deploy-partial">@string.Format(text["Deploy.Partial"].Value, Model.Pack.DeploymentsShown, Model.Pack.Deployments)</div>
+                    }
                     @if (Model.Pack.Members.Count == 0)
                     {
                         <div class="alert alert-info" id="deploy-none">@text["Deploy.NoMembers"]</div>

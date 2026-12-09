@@ -70,6 +70,10 @@
     <value>Przygotowuje propozycje dla nadchodzących luk w obsadzie: przesunięcie członka, zamianę dnia lub obsadzenie wskazanym członkiem. Proponowani są tylko członkowie dopuszczeni przez kontrole grafiku, dostępności, nieobecności, ról i zasad pracy.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="SpanCapped" xml:space="preserve">
+    <value>Asystent sprawdza {0} dni naprzód; późniejsze luki nie są uwzględniane w szkicu.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="DraftButton" xml:space="preserve">
     <value>Przygotuj z asystentem</value>
     <comment>machine-translated</comment>
@@ -119,7 +123,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="NoGaps" xml:space="preserve">
-    <value>Brak nadchodzących luk w obsadzie.</value>
+    <value>Brak luk w obsadzie w ciągu najbliższych {0} dni.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="NoProposals" xml:space="preserve">
@@ -180,6 +184,10 @@
   </data>
   <data name="Fact.RecentHours" xml:space="preserve">
     <value>{0} godz. służby w ostatnich {1} dniach</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Fact.ExtraHours" xml:space="preserve">
+    <value>{0} godz. więcej niż zastępowana zmiana</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Fact.CampaignOrder" xml:space="preserve">

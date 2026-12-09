@@ -2112,6 +2112,17 @@ namespace Resgrid.Chatbot.Localization
 				"Ви не можете взяти {0}, бо в цей час уже маєте зміну або відпустку.",
 				"لا يمكنك أخذ {0} لأنك مجدول بالفعل أو في إجازة في ذلك الوقت."),
 
+			["Outreach_OfferBidRecorded"] = L(
+				"Your bid for {0} is in. The shift is not yours yet: when bidding closes it goes to the first eligible bidder in list order.",
+				"Tu oferta por {0} quedó registrada. El turno aún no es tuyo: al cerrar las ofertas se asigna al primer ofertante según el orden de la lista.",
+				"Ditt bud på {0} är registrerat. Passet är inte ditt än: när budgivningen stänger går det till den första budgivaren i listordning.",
+				"Ihr Gebot für {0} ist eingegangen. Die Schicht gehört noch nicht Ihnen: Nach Ende der Gebotsfrist geht sie an den ersten Bieter in Listenreihenfolge.",
+				"Votre candidature pour {0} est enregistrée. La garde ne vous est pas encore attribuée : à la clôture, elle revient au premier candidat dans l'ordre de la liste.",
+				"La tua candidatura per {0} è registrata. Il turno non è ancora tuo: alla chiusura va al primo candidato nell'ordine della lista.",
+				"Twoje zgłoszenie na {0} zostało zapisane. Zmiana nie jest jeszcze Twoja: po zamknięciu zgłoszeń trafi do pierwszej osoby według kolejności listy.",
+				"Вашу заявку на {0} прийнято. Зміна ще не ваша: після закриття заявок її отримає перший за порядком списку.",
+				"تم تسجيل طلبك لـ {0}. الوردية ليست لك بعد: عند إغلاق الطلبات تُمنح لأول متقدم حسب ترتيب القائمة."),
+
 			["Outreach_NotFound"] = L(
 				"That request no longer needs an answer.",
 				"Esa solicitud ya no necesita respuesta.",

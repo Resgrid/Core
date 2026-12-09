@@ -798,4 +798,16 @@
     <value>Щодо цього запиту вже ухвалено рішення або його відкликано.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Complete" xml:space="preserve">
+    <value>Повний</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CompletenessNote" xml:space="preserve">
+    <value>Примітка щодо повноти</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SyncLocked" xml:space="preserve">
+    <value>Підрозділ заблоковано на час обслуговування, тому нарахування не оновлено.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

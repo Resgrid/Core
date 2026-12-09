@@ -245,6 +245,7 @@ namespace Resgrid.Services
 				case OfferResponseOutcomes.AlreadyAnswered: return Text("OfferAlreadyAnswered", culture);
 				case OfferResponseOutcomes.Blocked: return Text("OfferBlocked", culture);
 				case OfferResponseOutcomes.Conflict: return Text("OfferConflict", culture);
+				case OfferResponseOutcomes.BidRecorded: return Text("OfferBidRecorded", culture);
 				default: return Text("VoiceNotOpen", culture);
 			}
 		}

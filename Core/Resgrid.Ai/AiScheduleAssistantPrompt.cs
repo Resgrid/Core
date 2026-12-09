@@ -11,8 +11,11 @@ public sealed record AiAssistantItem(string Key, string Facts, string? GroupKey 
 /// <summary>One item of the model's order, validated: a shown key and its reason (null when the reason failed validation).</summary>
 public sealed record AiRankedItem(string Key, string? Reason);
 
-/// <summary>The validated callback answer: the order, the draft offer message (null when invalid) and how many keys were dropped.</summary>
-public sealed record AiCallbackAnswer(IReadOnlyList<AiRankedItem> Order, string? Message, int Dropped);
+/// <summary>
+/// The validated callback answer: the order and how many keys were dropped. The model writes no offer message: free text cannot be checked
+/// for names, so the page builds the offer from its localized template and the seat's own fields.
+/// </summary>
+public sealed record AiCallbackAnswer(IReadOnlyList<AiRankedItem> Order, int Dropped);
 
 /// <summary>The validated schedule answer: the proposals' order and how many keys were dropped.</summary>
 public sealed record AiScheduleAnswer(IReadOnlyList<AiRankedItem> Order, int Dropped);
@@ -20,20 +23,32 @@ public sealed record AiScheduleAnswer(IReadOnlyList<AiRankedItem> Order, int Dro
 /// <summary>
 /// The Shifts SM9 callback and schedule assistant prompts (shifts plan SM9, VS29; Enhanced AI, advisory only). The model sees anonymous keys
 /// (C1.. members, P1.. proposals, G1.. gaps) with operational facts the deterministic services produced, never a name, user id, contact,
-/// health or protected field; it orders the items it is shown and writes one short reason each, and for a callback a short offer message.
-/// Everything it returns is validated, never trusted: a key it was not shown is dropped, a reason or message holding a number the facts do
-/// not hold (or a key that means nothing to the reader) is discarded. A person applies any draft on the existing pages.
+/// health or protected field; it orders the items it is shown and writes one short reason each (never an offer message: that is the page's
+/// localized template). Everything it returns is validated, never trusted: a key it was not shown is dropped, a reason holding a number the
+/// facts do not hold (or a key that means nothing to the reader) is discarded. A person applies any draft on the existing pages.
+/// The tool schema bounds the answer so the longest compliant one (<see cref="MaxAnswerLength"/>) fits the client's tool-argument limit
+/// (<see cref="OpenAiToolClient.MaxToolArgumentsLength"/>); a longer answer is refused before it is parsed.
 /// </summary>
 public static class AiScheduleAssistantPrompt
 {
-    public const string CallbackVersion = "schedule-assistant-callback-v1";
-    public const string ScheduleVersion = "schedule-assistant-schedule-v1";
+    public const string CallbackVersion = "schedule-assistant-callback-v2";
+    public const string ScheduleVersion = "schedule-assistant-schedule-v2";
     public const string CallbackTool = "draft_callback_shortlist";
     public const string ScheduleTool = "draft_schedule_proposals";
-    public const int MaxReasonLength = 200;
-    public const int MaxMessageLength = 320;
+    public const int MaxReasonLength = 120;
     public const int MaxCandidates = 25;
-    public const int MaxProposals = 64;
+
+    /// <summary>The most proposals one schedule answer ranks (the caller sends each gap's first ones).</summary>
+    public const int MaxProposals = 24;
+
+    /// <summary>Characters one answer item takes besides its reason, as the runtime serializes it: <c>{"key": "P999", "reason": ""}, </c>.</summary>
+    public const int ItemOverhead = 32;
+
+    /// <summary>The answer's wrapper, <c>{"order": []}</c>, with room to spare.</summary>
+    public const int AnswerOverhead = 16;
+
+    /// <summary>The longest answer the tool schema allows: every item it may hold, each with a reason of the greatest length.</summary>
+    public static int MaxAnswerLength(bool callback) => AnswerOverhead + (callback ? MaxCandidates : MaxProposals) * (ItemOverhead + MaxReasonLength);
 
     private const string SeatOpen = "<<<SEAT";
     private const string SeatClose = "SEAT>>>";
@@ -61,18 +76,20 @@ public static class AiScheduleAssistantPrompt
         ? "You help a scheduler choose whom to offer one open seat to first. " + Rules +
           " Order the members in the CANDIDATES block from most to least suitable using only their facts: prefer members available for the whole window, " +
           "without a labor rule warning, with fewer hours on duty recently, and in the seat's own group. Give each one short reason taken from its facts " +
-          "(do not mention keys in the reason). Then write a short offer message (at most two sentences) about the seat in the SEAT block, with no names " +
-          "and no links. Call the " + CallbackTool + " tool exactly once."
+          "(at most " + ReasonWords + "; do not mention keys in the reason). Call the " + CallbackTool + " tool exactly once."
         : "You help a scheduler review proposals to cover staffing gaps. " + Rules +
-          " Each proposal in the PROPOSALS block belongs to one gap in the GAPS block: a move-up (a member on duty at the same time whose group stays covered), " +
+          " Each proposal in the PROPOSALS block belongs to one gap in the GAPS block: a move-up (a member on duty for the whole gap whose group stays covered), " +
           "a swap (a member works the gap instead of another of their days, whose group stays covered) or a fill (an off-duty member works the gap). " +
           "For each gap, order its proposals from best to worst using only their facts (prefer no extra hours, no warnings, fewer hours on duty recently, " +
-          "and availability for the whole window), and give each one short reason from its facts (do not mention keys in the reason). " +
+          "and availability for the whole window), and give each one short reason from its facts (at most " + ReasonWords + "; do not mention keys in the reason). " +
           "Call the " + ScheduleTool + " tool exactly once with every proposal you rank.";
+
+    private static readonly string ReasonWords = MaxReasonLength.ToString(global::System.Globalization.CultureInfo.InvariantCulture) + " characters";
 
     public static LlmTool Tool(bool callback, int itemCount)
     {
-        var max = Math.Clamp(itemCount, 1, callback ? MaxCandidates : MaxProposals) + 4;
+        // No room for extra items: a key that was not shown is dropped anyway, and the bound keeps the answer under the client's limit.
+        var max = Math.Clamp(itemCount, 1, callback ? MaxCandidates : MaxProposals);
         var item = new
         {
             type = "object",
@@ -84,27 +101,15 @@ public static class AiScheduleAssistantPrompt
             required = new[] { "key", "reason" },
             additionalProperties = false
         };
-        object schema = callback
-            ? new
-            {
-                type = "object",
-                properties = new Dictionary<string, object>
-                {
-                    ["order"] = new { type = "array", maxItems = max, items = item },
-                    ["message"] = new { type = "string", maxLength = MaxMessageLength }
-                },
-                required = new[] { "order", "message" },
-                additionalProperties = false
-            }
-            : new
-            {
-                type = "object",
-                properties = new Dictionary<string, object> { ["order"] = new { type = "array", maxItems = max, items = item } },
-                required = new[] { "order" },
-                additionalProperties = false
-            };
+        var schema = new
+        {
+            type = "object",
+            properties = new Dictionary<string, object> { ["order"] = new { type = "array", maxItems = max, items = item } },
+            required = new[] { "order" },
+            additionalProperties = false
+        };
         return callback
-            ? new LlmTool(CallbackTool, "Order the candidates, give a reason each, and draft the offer message.", JsonSerializer.SerializeToElement(schema))
+            ? new LlmTool(CallbackTool, "Order the candidates and give a reason each.", JsonSerializer.SerializeToElement(schema))
             : new LlmTool(ScheduleTool, "Order each gap's proposals and give a reason each.", JsonSerializer.SerializeToElement(schema));
     }
 
@@ -161,20 +166,15 @@ public static class AiScheduleAssistantPrompt
     /// <summary>
     /// The callback policy: keys must be shown candidates (first mention wins; others are dropped and counted); a reason is kept only when it
     /// is short, names no proposal or gap key and no member key that was not shown, and holds no number its candidate's or the seat's facts do
-    /// not; the message is kept only when it is short, names no key, holds no link and no number the seat's facts do not. Throws
-    /// <see cref="ArgumentException"/> when no shown key came back.
+    /// not. Anything else in the answer (a message the model wrote anyway) is ignored. Throws <see cref="ArgumentException"/> when no shown key
+    /// came back.
     /// </summary>
     public static AiCallbackAnswer ValidateCallback(JsonDocument document, string seatFacts, IReadOnlyList<AiAssistantItem> candidates)
     {
         var shown = (candidates ?? Array.Empty<AiAssistantItem>()).GroupBy(c => c.Key, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
         var (order, dropped) = ValidateOrder(document.RootElement, shown, CandidateKey, key => new[] { shown[key].Facts, seatFacts }, shown.Keys);
         if (order.Count == 0) throw new ArgumentException("No shown key.");
-
-        var message = Clean(String(document.RootElement, "message"));
-        if (message != null && (message.Length > MaxMessageLength || AnyKey.IsMatch(message) || Link.IsMatch(message) ||
-                                !AiKnowledgePrompt.NumbersAreQuoted(message, new[] { seatFacts ?? string.Empty })))
-            message = null;
-        return new AiCallbackAnswer(order, message, dropped);
+        return new AiCallbackAnswer(order, dropped);
     }
 
     /// <summary>

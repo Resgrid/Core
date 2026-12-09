@@ -529,7 +529,9 @@ namespace Resgrid.Services
 					return notFound;
 			}
 
-			if (offer.ExpiresOn.HasValue && offer.ExpiresOn.Value <= now)
+			// Workforce Pro SM6 posting: answers stop at the campaign close even when a delayed send gave the offer a later expiry.
+			var deadline = AnswerDeadline(campaign, offer);
+			if (deadline.HasValue && deadline.Value <= now)
 			{
 				if (await _offerRows.TryTransitionAsync(departmentId, offer.VacancyOfferId, (int)VacancyOfferStatuses.Sent, (int)VacancyOfferStatuses.NoAnswer, now, null,
 					    cancellationToken))
@@ -581,18 +583,80 @@ namespace Resgrid.Services
 			// Workforce Pro SM6 posting: the accept is a bid; list order awards the seat when bidding closes.
 			if (campaign.Mode == (int)VacancyCampaignModes.Posting)
 			{
-				if (!await _offerRows.TryTransitionAsync(departmentId, offer.VacancyOfferId, (int)VacancyOfferStatuses.Sent, (int)VacancyOfferStatuses.Bid, now,
-					    channelValue, cancellationToken))
-					return Result(OfferResponseOutcomes.AlreadyAnswered);
+				// The close is enforced at the write itself (a fresh clock, the campaign still running and bidding open), so a request in flight
+				// cannot add a bid after the award pass has read the bids. The bid keeps its time and channel for the award and the metrics.
+				var bidOn = DateTime.UtcNow;
+				if (!await _offerRows.TryBidAsync(departmentId, offer.VacancyOfferId, offer.VacancyCampaignId, bidOn, channelValue, cancellationToken))
+				{
+					// Refused at the write: already a bid (a second request), or bidding closed or the offer ran out meanwhile.
+					var current = await _offerRows.GetByIdAsync(offer.VacancyOfferId);
+					switch ((VacancyOfferStatuses)(current?.Status ?? (int)VacancyOfferStatuses.Sent))
+					{
+						case VacancyOfferStatuses.Bid:
+							return Result(OfferResponseOutcomes.BidRecorded);
+						case VacancyOfferStatuses.Accepted:
+						case VacancyOfferStatuses.Declined:
+						case VacancyOfferStatuses.TooLate:
+							return Result(OfferResponseOutcomes.AlreadyAnswered);
+						default:
+							return Result(OfferResponseOutcomes.Expired);
+					}
+				}
 				offer.Status = (int)VacancyOfferStatuses.Bid;
-				await LogAsync(departmentId, vacancy.StaffingVacancyId, VacancyOfferActions.Bid, now, offer: offer, channel: channelValue, actorUserId: offer.UserId,
+				offer.RespondedOn = bidOn;
+				offer.ResponseChannel = channelValue;
+				await LogAsync(departmentId, vacancy.StaffingVacancyId, VacancyOfferActions.Bid, bidOn, offer: offer, channel: channelValue, actorUserId: offer.UserId,
 					cancellationToken: cancellationToken);
 				return Result(OfferResponseOutcomes.BidRecorded);
 			}
 
-			if (!await _vacancyRows.TryFillAsync(departmentId, vacancy.StaffingVacancyId, offer.UserId, (int)VacancyFillMethods.Offer, now, offer.UserId,
-				    cancellationToken))
+			// Workforce Pro SM6 batch: the member already holds another seat of the batch (the sibling cleanup after that accept did not run).
+			// A batch that cannot be read is logged and leaves the decision to the seat claim below.
+			bool holdsSeat;
+			try
+			{
+				holdsSeat = await HoldsBatchSeatAsync(campaign, offer, cancellationToken);
+			}
+			catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+			{
+				throw;
+			}
+			catch (Exception ex)
+			{
+				Logging.LogException(ex, "Hiring assistant: the member's batch seats could not be read before an accept; the seat claim decides.");
+				holdsSeat = false;
+			}
+			if (holdsSeat)
+			{
+				if (await _offerRows.TryTransitionAsync(departmentId, offer.VacancyOfferId, (int)VacancyOfferStatuses.Sent, (int)VacancyOfferStatuses.Withdrawn, now,
+					    null, cancellationToken))
+				{
+					offer.Status = (int)VacancyOfferStatuses.Withdrawn;
+					await LogAsync(departmentId, vacancy.StaffingVacancyId, VacancyOfferActions.Withdrawn, now, offer: offer, cancellationToken: cancellationToken);
+				}
+				return Result(OfferResponseOutcomes.Expired);
+			}
+
+			// Workforce Pro SM6 batch: one seat per member. The seat is claimed before the fill, so two accepts of two seats of the batch cannot
+			// both fill; a fill that does not happen releases the claim and the member's other seats stay open.
+			if (!await TryClaimBatchSeatAsync(campaign, offer, cancellationToken))
+				return Result(OfferResponseOutcomes.Conflict);
+			bool filled;
+			try
+			{
+				filled = await _vacancyRows.TryFillAsync(departmentId, vacancy.StaffingVacancyId, offer.UserId, (int)VacancyFillMethods.Offer, now, offer.UserId,
+					cancellationToken);
+			}
+			catch
+			{
+				await ReleaseBatchSeatAsync(campaign, offer);
+				throw;
+			}
+			if (!filled)
+			{
+				await ReleaseBatchSeatAsync(campaign, offer);
 				return await TooLateAsync(campaign, vacancy, offer, channelValue, names, now, cancellationToken, Result);
+			}
 
 			// The seat is the member's.
 			if (!await _offerRows.TryTransitionAsync(departmentId, offer.VacancyOfferId, (int)VacancyOfferStatuses.Sent, (int)VacancyOfferStatuses.Accepted, now,
@@ -615,10 +679,67 @@ namespace Resgrid.Services
 				cancellationToken: cancellationToken);
 			await EndCampaignAsync(campaign, vacancy, VacancyCampaignStatuses.Filled, offer.UserId, null, now, cancellationToken);
 
-			var offersSent = (await _offerRows.GetForCampaignAsync(departmentId, campaign.VacancyCampaignId) ?? new List<VacancyOffer>()).Count(o => o.SentOn.HasValue);
+			var offersSent = (await _offerRows.GetForCampaignAsync(departmentId, campaign.VacancyCampaignId) ?? new List<VacancyOffer>()).Count(WasDelivered);
 			Publish(vacancy, VacancyWorkflowChanges.VacancyFilled, campaign, offer.UserId, now, offersSent);
 			await SendOutcomeAsync(campaign, vacancy, offer, true, names, now, cancellationToken);
 			return Result(OfferResponseOutcomes.Filled);
+		}
+
+		/// <summary>
+		/// When an offer stops taking answers: its own expiry, or the posting's close when that comes first (Workforce Pro SM6: bidding ends at
+		/// the close for every offer, a late or silent send included).
+		/// </summary>
+		internal static DateTime? AnswerDeadline(VacancyCampaign campaign, VacancyOffer offer)
+		{
+			var deadline = offer?.ExpiresOn;
+			if (campaign?.Mode == (int)VacancyCampaignModes.Posting && campaign.PostingClosesOnUtc.HasValue &&
+			    (!deadline.HasValue || campaign.PostingClosesOnUtc.Value < deadline.Value))
+				deadline = campaign.PostingClosesOnUtc.Value;
+			return deadline;
+		}
+
+		/// <summary>The claim key of a member's seat in a batch: the batch key and the member (one claimed seat per member per batch).</summary>
+		internal static string BatchClaimKey(string batchKey, string userId) =>
+			string.IsNullOrWhiteSpace(batchKey) || string.IsNullOrWhiteSpace(userId) ? null : batchKey.Trim() + ":" + userId.Trim().ToLowerInvariant();
+
+		/// <summary>
+		/// Claims the member's one seat of the campaign's batch for this offer (true with no batch). False: the member already claimed another
+		/// seat of the batch. A claim store that cannot be read is logged and leaves the decision to the fill (as before the claim).
+		/// Workforce Pro SM6 posting awards take the same claim before their fill.
+		/// </summary>
+		internal async Task<bool> TryClaimBatchSeatAsync(VacancyCampaign campaign, VacancyOffer offer, CancellationToken cancellationToken)
+		{
+			var key = BatchClaimKey(campaign?.BatchKey, offer?.UserId);
+			if (key == null)
+				return true;
+			try
+			{
+				return await _offerRows.TryClaimBatchSeatAsync(offer.DepartmentId, offer.VacancyOfferId, key, cancellationToken);
+			}
+			catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+			{
+				throw;
+			}
+			catch (Exception ex)
+			{
+				Logging.LogException(ex, "Hiring assistant: a batch seat could not be claimed; the fill decides.");
+				return true;
+			}
+		}
+
+		/// <summary>Releases the offer's batch seat claim after a fill that did not happen (never cancelled: the claim must not be left behind).</summary>
+		internal async Task ReleaseBatchSeatAsync(VacancyCampaign campaign, VacancyOffer offer)
+		{
+			if (BatchClaimKey(campaign?.BatchKey, offer?.UserId) == null)
+				return;
+			try
+			{
+				await _offerRows.ReleaseBatchSeatAsync(offer.DepartmentId, offer.VacancyOfferId, CancellationToken.None);
+			}
+			catch (Exception ex)
+			{
+				Logging.LogException(ex, "Hiring assistant: a batch seat claim could not be released after a fill that did not happen.");
+			}
 		}
 
 		private async Task<OfferResponseResult> TooLateAsync(VacancyCampaign campaign, StaffingVacancy vacancy, VacancyOffer offer, int channel,

@@ -346,6 +346,10 @@
     <value>Une partie des données connues n'a pas pu être lue ; la prévision peut être sous-estimée.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="HistoryUnavailable" xml:space="preserve">
+    <value>L'historique n'a pas pu être lu ; la tendance manque et la prévision peut être sous-estimée.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="LaborAnalytics" xml:space="preserve">
     <value>Analyse de la main-d'œuvre</value>
     <comment>machine-translated</comment>

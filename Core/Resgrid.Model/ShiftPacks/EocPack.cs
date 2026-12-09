@@ -18,7 +18,11 @@ namespace Resgrid.Model.ShiftPacks
 
 	public sealed class EocActivationLevel
 	{
-		/// <summary>The level's number as the department uses it (for example 3 monitoring, 2 partial, 1 full).</summary>
+		/// <summary>Lowest and highest level number (every entry point, the editor's inputs included, uses this range).</summary>
+		public const int MinLevel = 0;
+		public const int MaxLevel = 99;
+
+		/// <summary>The level's number as the department uses it (for example 3 monitoring, 2 partial, 1 full), <see cref="MinLevel"/> to <see cref="MaxLevel"/>.</summary>
 		public int Level { get; set; }
 		public string Name { get; set; }
 		public List<EocPositionRequirement> Positions { get; set; } = new List<EocPositionRequirement>();
@@ -37,6 +41,11 @@ namespace Resgrid.Model.ShiftPacks
 	/// <summary>The EOC pack's settings (pack "eoc").</summary>
 	public sealed class EocPackSettings
 	{
+		/// <summary>Most activation levels, positions on one level, and period templates a pack holds.</summary>
+		public const int MaxLevels = 10;
+		public const int MaxPositionsPerLevel = 60;
+		public const int MaxPeriodTemplates = 10;
+
 		public List<EocActivationLevel> Levels { get; set; } = new List<EocActivationLevel>();
 		public List<EocPeriodTemplate> PeriodTemplates { get; set; } = new List<EocPeriodTemplate>();
 
@@ -44,18 +53,19 @@ namespace Resgrid.Model.ShiftPacks
 		{
 			var errors = new List<string>();
 			var levels = Levels ?? new List<EocActivationLevel>();
-			if (levels.Count == 0 || levels.Count > 10) errors.Add("Levels");
+			if (levels.Count == 0 || levels.Count > MaxLevels) errors.Add("Levels");
 			if (levels.Select(l => l?.Level).Distinct().Count() != levels.Count) errors.Add("LevelNumbers");
 			foreach (var level in levels.Where(l => l != null))
 			{
+				if (level.Level < EocActivationLevel.MinLevel || level.Level > EocActivationLevel.MaxLevel) errors.Add("LevelNumber:" + level.Level);
 				if (string.IsNullOrWhiteSpace(level.Name) || level.Name.Length > 100) errors.Add("LevelName:" + level.Level);
-				if ((level.Positions?.Count ?? 0) > 60) errors.Add("LevelPositions:" + level.Level);
+				if ((level.Positions?.Count ?? 0) > MaxPositionsPerLevel) errors.Add("LevelPositions:" + level.Level);
 				foreach (var p in level.Positions ?? new List<EocPositionRequirement>())
 					if (p == null || string.IsNullOrWhiteSpace(p.Name) || p.Name.Length > 100 || p.Count < 1 || p.Count > 50 || p.DepthTarget < 1 || p.DepthTarget > 10)
 						errors.Add("Position:" + level.Level);
 			}
 			var templates = PeriodTemplates ?? new List<EocPeriodTemplate>();
-			if (templates.Count > 10) errors.Add("PeriodTemplates");
+			if (templates.Count > MaxPeriodTemplates) errors.Add("PeriodTemplates");
 			foreach (var t in templates)
 				if (t == null || string.IsNullOrWhiteSpace(t.Key) || string.IsNullOrWhiteSpace(t.Name) || t.Hours < 1 || t.Hours > 48 || t.StartMinute < 0 || t.StartMinute >= 1440)
 					errors.Add("PeriodTemplate");
@@ -141,6 +151,18 @@ namespace Resgrid.Model.ShiftPacks
 	/// <summary>Activation level → required positions, depth and operational periods (R22; pure).</summary>
 	public static class EocPlanner
 	{
+		/// <summary>
+		/// The periods <see cref="Periods"/> would build from the start day all end on a representable date (a start day near the end of the
+		/// calendar cannot hold them). No template, or no periods, always fits.
+		/// </summary>
+		public static bool Fits(EocPeriodTemplate template, DateTime startDayLocal, int count)
+		{
+			if (template == null || template.Hours < 1 || count < 1) return true;
+			var end = (decimal)startDayLocal.Date.Ticks + (decimal)TimeSpan.TicksPerMinute * Math.Max(0, template.StartMinute)
+				+ (decimal)TimeSpan.TicksPerHour * template.Hours * Math.Min(count, 60);
+			return end <= DateTime.MaxValue.Ticks;
+		}
+
 		public static List<EocOperationalPeriod> Periods(EocPeriodTemplate template, DateTime startDayLocal, int count)
 		{
 			var periods = new List<EocOperationalPeriod>();

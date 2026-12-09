@@ -44,6 +44,9 @@ namespace Resgrid.Tests.ShiftPacks
 				if (entry.SourceRef != null && Rows.Of<ActivityCreditEntry>().Any(e => e.DepartmentId == entry.DepartmentId && Same(e.UserId, entry.UserId)
 					    && Same(e.CategoryKey, entry.CategoryKey) && e.SourceRef == entry.SourceRef))
 					throw new FakeUniqueViolation();
+				// M0461's filtered unique index: one reversal per credit, whoever writes it.
+				if (entry.ReversesEntryId != null && Rows.Of<ActivityCreditEntry>().Any(e => e.DepartmentId == entry.DepartmentId && e.ReversesEntryId == entry.ReversesEntryId))
+					throw new FakeUniqueViolation();
 				EntryInserts++;
 			}
 			await Rows.InsertAsync(row);

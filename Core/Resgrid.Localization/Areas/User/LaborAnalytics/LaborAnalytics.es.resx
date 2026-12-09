@@ -346,6 +346,10 @@
     <value>No se pudo leer parte de los datos conocidos; la previsión puede ser baja.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="HistoryUnavailable" xml:space="preserve">
+    <value>No se pudo leer el historial; falta el patrón y la previsión puede ser baja.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="LaborAnalytics" xml:space="preserve">
     <value>Análisis laboral</value>
     <comment>machine-translated</comment>

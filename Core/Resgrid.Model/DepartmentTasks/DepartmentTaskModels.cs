@@ -336,8 +336,8 @@ namespace Resgrid.Model.DepartmentTasks
 		public static readonly IReadOnlyCollection<Type> AppendOnly = new HashSet<Type>(new[]
 			{
 				typeof(DepartmentTaskEvent), typeof(ChecklistReviewAction),
-				// SM9: a credit is corrected by a reversing entry, never edited; an alert is sent once.
-				typeof(Resgrid.Model.ShiftPacks.ActivityCreditEntry), typeof(Resgrid.Model.ShiftPacks.DeploymentRotationAlert)
+				// SM9: a credit is corrected by a reversing entry, never edited. (A deployment rotation alert is updated: its claim records the handoff.)
+				typeof(Resgrid.Model.ShiftPacks.ActivityCreditEntry)
 			}
 			.Concat(Resgrid.Model.WorkforcePay.WorkforcePayTables.AppendOnly).Concat(Resgrid.Model.ShiftBids.ShiftBidTables.AppendOnly));
 

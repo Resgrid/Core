@@ -92,10 +92,11 @@ namespace Resgrid.Model.Services
 
 		/// <summary>
 		/// The ranked members of a list for a vacancy (ledger synced first): every list member in rank order, with their tier and the snapshot
-		/// entry the order used. Exempt members come back flagged (the campaign records them skipped with <c>Exempt</c>).
+		/// entry the order used. Exempt members come back flagged (the campaign records them skipped with <c>Exempt</c>). With
+		/// <paramref name="preview"/> nothing is written: the placements, removals and re-seeds a start would append are folded in memory only.
 		/// </summary>
 		Task<CallbackRanking> RankForVacancyAsync(int departmentId, int callbackListId, StaffingVacancy vacancy, string actorUserId,
-			CancellationToken cancellationToken = default);
+			CancellationToken cancellationToken = default, bool preview = false);
 
 		/// <summary>Seals and stores a snapshot of a ranking.</summary>
 		Task<CallbackListSnapshot> SnapshotAsync(CallbackRanking ranking, CallbackSnapshotPurposes purpose, int? staffingVacancyId, int? vacancyCampaignId,
@@ -112,9 +113,11 @@ namespace Resgrid.Model.Services
 
 		/// <summary>
 		/// The fallback chain of a list: the list then its NextList / OncomingShiftList steps resolved for the vacancy (active lists only, no
-		/// repeats); <paramref name="forcedHireLast"/> says the chain ends in a forced hire.
+		/// repeats); <paramref name="forcedHireLast"/> says the chain ends in a forced hire. The oncoming shift's list must support
+		/// <paramref name="fillKind"/> (the campaign's; None: any fill kind of <paramref name="list"/>).
 		/// </summary>
-		Task<(List<CallbackList> Lists, bool ForcedHireLast)> ResolveChainAsync(CallbackList list, StaffingVacancy vacancy);
+		Task<(List<CallbackList> Lists, bool ForcedHireLast)> ResolveChainAsync(CallbackList list, StaffingVacancy vacancy,
+			CallbackFillKinds fillKind = CallbackFillKinds.None);
 
 		/// <summary>
 		/// Worker pass (rides worker 106 every minute): scheduled resets, membership sync (every 10 minutes), escalation to forced hire by policy

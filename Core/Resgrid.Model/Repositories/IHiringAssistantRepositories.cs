@@ -23,9 +23,16 @@ namespace Resgrid.Model.Repositories
 		/// <summary>Active lists with a scheduled reset due at or before <paramref name="nowUtc"/>, every department (the worker).</summary>
 		Task<List<CallbackList>> GetResetDueAsync(DateTime nowUtc, CancellationToken cancellationToken = default);
 
-		/// <summary>Moves the next reset only while it is still <paramref name="expectedNextUtc"/> (one host resets a list once).</summary>
-		Task<bool> TryClaimResetAsync(int departmentId, int callbackListId, DateTime? expectedNextUtc, DateTime? nextUtc, DateTime resetOnUtc,
+		/// <summary>
+		/// Moves the next reset only while it is still <paramref name="expectedNextUtc"/> (one host resets a list once) and moves the list's
+		/// Version up by one, so an edit read before the move cannot write the old schedule back. <paramref name="resetOnUtc"/> becomes
+		/// LastResetOn; null keeps it (a claim made before the reset row commits).
+		/// </summary>
+		Task<bool> TryClaimResetAsync(int departmentId, int callbackListId, DateTime? expectedNextUtc, DateTime? nextUtc, DateTime? resetOnUtc,
 			CancellationToken cancellationToken = default);
+
+		/// <summary>Records a committed reset as LastResetOn (never moves it back, never touches the schedule or the version: a manual reset).</summary>
+		Task SetLastResetAsync(int departmentId, int callbackListId, DateTime resetOnUtc, CancellationToken cancellationToken = default);
 
 		/// <summary>Departments with any active list (the worker's sync and escalation passes).</summary>
 		Task<List<int>> GetDepartmentIdsWithActiveListsAsync(CancellationToken cancellationToken = default);
@@ -48,6 +55,17 @@ namespace Resgrid.Model.Repositories
 		/// department + sequence index re-reads the tail and retries. Commits on its own connection.
 		/// </summary>
 		Task<CallbackListCharge> AppendAsync(CallbackListCharge row, CancellationToken cancellationToken = default);
+
+		/// <summary>
+		/// <see cref="AppendAsync"/> only while the last row of the row's list is still <paramref name="expectedListTailSequence"/> (0: the list
+		/// has no rows): a write validated against a fold commits against that fold. Null when another row reached the list first (the caller
+		/// reads the list again and decides again). The unique department + sequence index makes the check and the insert one step.
+		/// </summary>
+		Task<CallbackListCharge> AppendAfterAsync(CallbackListCharge row, long expectedListTailSequence, CancellationToken cancellationToken = default);
+
+		/// <summary>The correction rows that correct any of <paramref name="callbackListChargeIds"/> (a page's corrected and voided flags).</summary>
+		Task<List<CallbackListCharge>> GetCorrectionsForAsync(int departmentId, IReadOnlyCollection<int> callbackListChargeIds,
+			CancellationToken cancellationToken = default);
 
 		/// <summary>Every row of one list in sequence order (the fold).</summary>
 		Task<List<CallbackListCharge>> GetForListAsync(int departmentId, int callbackListId, CancellationToken cancellationToken = default);
@@ -81,6 +99,15 @@ namespace Resgrid.Model.Repositories
 		Task<CallbackChargeChainCheckpoint> GetAsync(int departmentId);
 
 		Task UpsertAsync(CallbackChargeChainCheckpoint checkpoint, CancellationToken cancellationToken = default);
+
+		/// <summary>
+		/// Writes <paramref name="checkpoint"/> only while the stored one is still <paramref name="expected"/> (sequence, hash and broken flag;
+		/// null: none stored yet). False when another verify committed first.
+		/// </summary>
+		Task<bool> TryUpsertAsync(CallbackChargeChainCheckpoint checkpoint, CallbackChargeChainCheckpoint expected, CancellationToken cancellationToken = default);
+
+		/// <summary>Departments with a checkpoint (the weekly verify also checks a department whose ledger rows are all gone).</summary>
+		Task<List<int>> GetDepartmentIdsAsync(CancellationToken cancellationToken = default);
 	}
 
 	/// <summary>Snapshots are written once (sealed with their hash) and never changed.</summary>
@@ -100,7 +127,7 @@ namespace Resgrid.Model.Repositories
 	{
 		Task<List<RankWeight>> GetRanksAsync(int departmentId);
 
-		/// <summary>Member user id → rank id, for members with a rank.</summary>
+		/// <summary>Member user id → rank id, for members with a rank (a deleted membership's rank never counts).</summary>
 		Task<Dictionary<string, int>> GetMemberRanksAsync(int departmentId);
 	}
 }

@@ -426,4 +426,16 @@
     <value>У підрозділу ще немає цілей реагування.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="UnavailableOptionFormat" xml:space="preserve">
+    <value>{0} (більше не доступно)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Complete" xml:space="preserve">
+    <value>Повний</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CompletenessNote" xml:space="preserve">
+    <value>Примітка щодо повноти</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

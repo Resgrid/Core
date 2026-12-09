@@ -206,6 +206,10 @@
     <value>Ви не можете взяти цю зміну, бо в цей час уже маєте зміну або відпустку. До побачення.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="OfferBidRecorded" xml:space="preserve">
+    <value>Дякуємо. Вашу заявку прийнято. Зміна ще не ваша: після закриття заявок її отримає перший за порядком списку. До побачення.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="RecallComing" xml:space="preserve">
     <value>Дякуємо. Вас позначено як того, хто приїде. До побачення.</value>
     <comment>machine-translated</comment>

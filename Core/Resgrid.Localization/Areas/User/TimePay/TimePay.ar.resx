@@ -2192,6 +2192,10 @@
     <value>بعض رموز الأجر ليس لها عمود لساعاتها أو وحداتها في هذا التخطيط، لذا فإن هذه القيم غير موجودة في الملف. أضف الرموز إلى PayCodes لأحد الأعمدة أو طابقها مع رمز يأخذه أحد الأعمدة.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Warning_rates_merged" xml:space="preserve">
+    <value>تأخذ بعض صفوف هذا التخطيط بنودًا مدفوعة بأسعار مختلفة (صف واحد لكل عضو، أو عمود سعر يشمل عدة رموز أجر)، لذا يُترك سعرها فارغًا. تحقق من هذه الأسعار في نظام الرواتب، أو استخدم تجميعًا لكل فترة أو لكل يوم، وهو يُبقي كل سعر في صفه الخاص.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="When" xml:space="preserve">
     <value>الوقت</value>
     <comment>machine-translated</comment>

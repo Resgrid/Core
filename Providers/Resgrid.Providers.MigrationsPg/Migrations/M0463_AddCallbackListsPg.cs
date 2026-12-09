@@ -5,7 +5,8 @@ namespace Resgrid.Providers.MigrationsPg.Migrations
 	/// <summary>
 	/// PostgreSQL twin of M0463_AddCallbackLists: callbacklists, callbacklistmembers, callbacklistcharges (hash-chained, unique department +
 	/// sequence), callbackchargechaincheckpoints and callbacklistsnapshots, user ids citext; vacancycampaigns + callbacklistid,
-	/// callbacklistsnapshotid, batchkey, fillkind, postingclosesonutc; vacancyoffers + callbacklistid, callbacklistsnapshotid, listrank; and the
+	/// callbacklistsnapshotid, batchkey, fillkind, postingclosesonutc; vacancyoffers + callbacklistid, callbacklistsnapshotid, listrank,
+	/// refusalchargedon (the once-only batch refusal claim), batchclaimkey (unique where set); and the
 	/// Workforce.HiringAssistant flag seeded off. Guarded for safe retry.
 	/// </summary>
 	[Migration(463)]
@@ -87,6 +88,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS ux_callbacklistcharges_dept_sequence ON public
 CREATE INDEX IF NOT EXISTS ix_callbacklistcharges_dept_list ON public.callbacklistcharges (departmentid, callbacklistid, sequence);
 CREATE INDEX IF NOT EXISTS ix_callbacklistcharges_dept_user ON public.callbacklistcharges (departmentid, userid);
 CREATE INDEX IF NOT EXISTS ix_callbacklistcharges_dept_vacancy ON public.callbacklistcharges (departmentid, staffingvacancyid) WHERE staffingvacancyid IS NOT NULL;
+CREATE INDEX IF NOT EXISTS ix_callbacklistcharges_dept_corrects ON public.callbacklistcharges (departmentid, correctschargeid) WHERE correctschargeid IS NOT NULL;
 
 CREATE TABLE IF NOT EXISTS public.callbackchargechaincheckpoints (
 	departmentid integer NOT NULL PRIMARY KEY,
@@ -122,14 +124,22 @@ ALTER TABLE IF EXISTS public.vacancycampaigns ADD COLUMN IF NOT EXISTS postingcl
 ALTER TABLE IF EXISTS public.vacancyoffers ADD COLUMN IF NOT EXISTS callbacklistid integer NULL;
 ALTER TABLE IF EXISTS public.vacancyoffers ADD COLUMN IF NOT EXISTS callbacklistsnapshotid integer NULL;
 ALTER TABLE IF EXISTS public.vacancyoffers ADD COLUMN IF NOT EXISTS listrank integer NULL;
+ALTER TABLE IF EXISTS public.vacancyoffers ADD COLUMN IF NOT EXISTS refusalchargedon timestamp without time zone NULL;
+ALTER TABLE IF EXISTS public.vacancyoffers ADD COLUMN IF NOT EXISTS batchclaimkey varchar(200) NULL;
 ");
 			Execute.Sql("DO $$ BEGIN IF to_regclass('public.vacancycampaigns') IS NOT NULL THEN " +
 			            "CREATE INDEX IF NOT EXISTS ix_vacancycampaigns_dept_batch ON public.vacancycampaigns (departmentid, batchkey) WHERE batchkey IS NOT NULL; END IF; END $$;");
+			// A member fills at most one seat of a multi-vacancy batch: the claim key (batch + member) is unique where set.
+			Execute.Sql("DO $$ BEGIN IF to_regclass('public.vacancyoffers') IS NOT NULL THEN " +
+			            "CREATE UNIQUE INDEX IF NOT EXISTS ux_vacancyoffers_dept_batchclaim ON public.vacancyoffers (departmentid, batchclaimkey) WHERE batchclaimkey IS NOT NULL; END IF; END $$;");
 		}
 
 		public override void Down()
 		{
 			Execute.Sql("DROP INDEX IF EXISTS public.ix_vacancycampaigns_dept_batch;");
+			Execute.Sql("ALTER TABLE IF EXISTS public.vacancyoffers DROP COLUMN IF EXISTS refusalchargedon;");
+			Execute.Sql("DROP INDEX IF EXISTS public.ux_vacancyoffers_dept_batchclaim;");
+			Execute.Sql("ALTER TABLE IF EXISTS public.vacancyoffers DROP COLUMN IF EXISTS batchclaimkey;");
 			Execute.Sql("ALTER TABLE IF EXISTS public.vacancyoffers DROP COLUMN IF EXISTS listrank;");
 			Execute.Sql("ALTER TABLE IF EXISTS public.vacancyoffers DROP COLUMN IF EXISTS callbacklistsnapshotid;");
 			Execute.Sql("ALTER TABLE IF EXISTS public.vacancyoffers DROP COLUMN IF EXISTS callbacklistid;");

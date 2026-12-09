@@ -37,6 +37,10 @@ namespace Resgrid.Services
 		/// an amount, so those lines are not in the file and are entered in the payroll system.</summary>
 		public const string AmountOnlyLinesWarning = "amount_only_lines";
 
+		/// <summary>The preview warning of a layout whose rate cell takes lines at different rates (one row per member, or a rate column across
+		/// several pay codes): that cell is written blank, so the rates are checked in the payroll system. Other groupings keep each rate apart.</summary>
+		public const string RatesMergedWarning = "rates_merged";
+
 		/// <summary>Download and history need Lock and export payroll and the payroll export flag; a licensed department also needs the actor's seat
 		/// (after a lapse the batches stay downloadable, read-only).</summary>
 		private static void RequireExportRead(Ctx ctx)
@@ -105,10 +109,12 @@ namespace Resgrid.Services
 					var line = lines[index];
 					priced.TryGetValue(index, out var lineMoney);
 					codes.TryGetValue(line.PayCodeId ?? string.Empty, out var code);
-					// A line with no hours or units (an amount-only adjustment) has nothing the file carries: payroll enters its amount.
+					// A line with no hours or units (an amount-only adjustment, the only zero-quantity line the engine writes) has nothing the file
+					// carries: payroll enters its amount. Whatever its pay code: a fixed amount is priced before the code's paid flag is read, so an
+					// adjustment on an unpaid code carries its amount too, and the operator is told either way.
 					if (line.Hours == 0 && (line.Units ?? 0m) == 0)
 					{
-						if (code == null || code.IsPaid) amountOnly++;
+						amountOnly++;
 						continue;
 					}
 					// The profile's map is keyed by the Resgrid pay code (or its id); then the code's own payroll code; then the code itself.
@@ -126,7 +132,10 @@ namespace Resgrid.Services
 			if (missingIds > 0) data.Warnings.Add("employee_ids_missing");
 			if (amountOnly > 0) data.Warnings.Add(AmountOnlyLinesWarning);
 			// A layout whose hours columns each pick pay codes (regular, overtime ...) drops the hours of any other code: say so before the batch.
-			if (PayrollExportFormatter.UncoveredPayCodes(PayrollExportLayout.From(profile), data.Rows).Count > 0) data.Warnings.Add("pay_codes_not_in_layout");
+			var layout = PayrollExportLayout.From(profile);
+			if (PayrollExportFormatter.UncoveredPayCodes(layout, data.Rows).Count > 0) data.Warnings.Add("pay_codes_not_in_layout");
+			// A rate cell that takes lines at different rates is written blank (per member rows): say so before the batch.
+			if (PayrollExportFormatter.MergesRates(layout, data.Rows)) data.Warnings.Add(RatesMergedWarning);
 			return data;
 		}
 
@@ -146,7 +155,7 @@ namespace Resgrid.Services
 			var (profile, calendar, period) = await ExportTargetAsync(ctx, profileId, payCalendarId, periodDate);
 			var data = await ExportRowsAsync(ctx, profile, calendar, period);
 			var layout = PayrollExportLayout.From(profile);
-			var grouped = PayrollExportFormatter.Group(data.Rows, layout.Grouping);
+			var grouped = PayrollExportFormatter.Group(data.Rows, layout);
 			// A workbook previews as the same columns in CSV (the sample is text).
 			var sampleLayout = layout.Format == PayrollExportFormats.Xlsx ? PayrollExportLayout.From(profile, PayrollExportFormats.Csv) : layout;
 			var text = data.Rows.Count == 0 ? string.Empty : PayrollExportFormatter.Render(sampleLayout, data.Rows);
@@ -174,7 +183,7 @@ namespace Resgrid.Services
 				if (data.Cards.Count == 0) throw Fail(409, "NothingToExport");
 				if (profile.IncludeAmounts && !data.AmountsResolved) throw Fail(403, "ProtectedDataRequired");
 				var layout = PayrollExportLayout.From(profile);
-				var grouped = PayrollExportFormatter.Group(data.Rows, layout.Grouping);
+				var grouped = PayrollExportFormatter.Group(data.Rows, layout);
 				var file = PayrollExportFormatter.RenderFile(layout, data.Rows);
 				var previous = (await _rows.ListAsync<WorkforcePayrollExportBatch>(ctx.DepartmentId, new { PayCalendarId = calendar.Id, PeriodStart = period.Start }, 0, 50, true)).FirstOrDefault();
 				var row = new WorkforcePayrollExportBatch

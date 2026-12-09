@@ -3,7 +3,8 @@
  * (a ranked callback shortlist with a draft offer message) and the coverage look-ahead (proposals for the gaps ahead). The panel's form posts
  * its antiforgery token and fields; the JSON reply is written with text nodes only (never HTML from the server), and links are kept only when
  * they are site-relative. Nothing is saved: the fill form the callback panel reveals posts to the existing ShiftCallbacks/Fill action only
- * when the person submits it.
+ * when the person submits it. The fill form belongs to one draft: it is hidden and emptied when a new draft is asked for, and shown again
+ * only by a successful callback draft (a refused, failed or unreachable draft leaves it hidden, so stale candidates cannot be submitted).
  */
 (function () {
     'use strict';
@@ -113,11 +114,7 @@
         }
         if (reply.message) {
             result.appendChild(el('h4', null, text.messageHeading || ''));
-            var quote = el('blockquote', 'small', reply.message);
-            result.appendChild(quote);
-            if (reply.messageAi && text.aiLabel) {
-                quote.appendChild(el('footer', null, text.aiLabel));
-            }
+            result.appendChild(el('blockquote', 'small', reply.message));
             result.appendChild(el('p', 'small text-muted', text.messageNote || ''));
         }
 
@@ -139,6 +136,27 @@
                 select.appendChild(option);
             });
             fill.hidden = select.options.length === 0;
+        }
+    }
+
+    // Hides the callback fill form and empties its member list, so the previous draft's candidates cannot be submitted.
+    function resetFill(panel) {
+        var fill = panel.querySelector('[data-role="assistant-fill"]');
+        if (!fill) {
+            return;
+        }
+        fill.hidden = true;
+        var select = fill.querySelector('[data-role="assistant-fill-member"]');
+        if (select) {
+            while (select.firstChild) {
+                select.removeChild(select.firstChild);
+            }
+        }
+    }
+
+    function clear(node) {
+        while (node.firstChild) {
+            node.removeChild(node.firstChild);
         }
     }
 
@@ -196,6 +214,13 @@
         var button = form.querySelector('button[type="submit"]');
         var isCallback = panel.getAttribute('data-assistant-kind') === 'callback';
 
+        // A refused, failed or unreachable draft replaces the previous one with the reason (its fill form is already hidden).
+        function fail(message) {
+            clear(result);
+            result.appendChild(el('div', 'alert alert-warning small', message || text.failed || ''));
+            result.hidden = false;
+        }
+
         form.addEventListener('submit', function (event) {
             event.preventDefault();
             if (button) {
@@ -203,6 +228,10 @@
             }
             if (status) {
                 status.textContent = text.working || '';
+            }
+            // The fill form belongs to the draft being replaced: hide it until a new callback draft succeeds.
+            if (isCallback) {
+                resetFill(panel);
             }
             fetch(panel.getAttribute('data-url'), {
                 method: 'POST',
@@ -215,27 +244,28 @@
                 }
                 return response.json();
             }).then(function (reply) {
-                while (result.firstChild) {
-                    result.removeChild(result.firstChild);
-                }
                 if (status) {
                     status.textContent = '';
                 }
                 if (!reply || reply.ok !== true) {
-                    result.appendChild(el('div', 'alert alert-warning small', (reply && reply.error) || text.failed || ''));
-                } else if (isCallback) {
-                    renderCallback(panel, reply, text, result);
+                    fail(reply && reply.error);
                 } else {
-                    renderSchedule(panel, reply, text, result);
+                    clear(result);
+                    if (isCallback) {
+                        renderCallback(panel, reply, text, result);
+                    } else {
+                        renderSchedule(panel, reply, text, result);
+                    }
+                    result.hidden = false;
                 }
-                result.hidden = false;
                 if (button) {
                     button.disabled = false;
                 }
             }).catch(function () {
                 if (status) {
-                    status.textContent = text.failed || '';
+                    status.textContent = '';
                 }
+                fail(text.failed);
                 if (button) {
                     button.disabled = false;
                 }

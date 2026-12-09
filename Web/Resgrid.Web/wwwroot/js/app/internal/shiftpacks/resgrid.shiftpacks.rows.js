@@ -19,6 +19,19 @@
         return result;
     }
 
+    // The first control a keyboard user can type in: a hidden input (a template's key) or a disabled one cannot take focus.
+    var editable = 'input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled])';
+
+    function firstEditable(row) {
+        var controls = row.querySelectorAll(editable);
+        for (var i = 0; i < controls.length; i++) {
+            if (controls[i].getClientRects().length > 0) {
+                return controls[i];
+            }
+        }
+        return null;
+    }
+
     function renumber(form) {
         var inputs = form.querySelectorAll('[data-sp-name]');
         for (var i = 0; i < inputs.length; i++) {
@@ -48,7 +61,7 @@
             if (template && list && template.content && template.content.firstElementChild) {
                 var row = template.content.firstElementChild.cloneNode(true);
                 list.appendChild(row);
-                var first = row.querySelector('input, select');
+                var first = firstEditable(row);
                 if (first) {
                     first.focus();
                 }

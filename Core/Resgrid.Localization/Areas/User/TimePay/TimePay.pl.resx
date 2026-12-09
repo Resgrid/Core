@@ -2192,6 +2192,10 @@
     <value>Niektóre kody płacowe nie mają w tym układzie kolumny na swoje godziny lub jednostki, więc tych wartości nie ma w pliku. Dodaj te kody do PayCodes jednej z kolumn albo przypisz je do kodu, który obejmuje któraś kolumna.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Warning_rates_merged" xml:space="preserve">
+    <value>Niektóre wiersze tego układu łączą pozycje płatne według różnych stawek (jeden wiersz na członka lub kolumna stawki obejmująca kilka kodów płacowych), więc ich stawka pozostaje pusta. Sprawdź te stawki w systemie płacowym albo użyj grupowania według okresu lub dnia, które zachowuje każdą stawkę w osobnym wierszu.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="When" xml:space="preserve">
     <value>Kiedy</value>
     <comment>machine-translated</comment>

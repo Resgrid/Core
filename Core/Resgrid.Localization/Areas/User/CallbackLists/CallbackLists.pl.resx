@@ -985,11 +985,17 @@
   <data name="DeclineAll" xml:space="preserve">
     <value>Odrzuć wszystkie</value>
   </data>
+  <data name="DeclineUnbid" xml:space="preserve">
+    <value>Odrzuć miejsca bez zgłoszenia</value>
+  </data>
+  <data name="ForceHireNextChanged" xml:space="preserve">
+    <value>Następny członek listy zmienił się od wyświetlenia potwierdzenia, więc nikogo nie przydzielono. Sprawdź, kto jest teraz wyświetlany, i potwierdź ponownie.</value>
+  </data>
   <data name="BatchOfferHelp" xml:space="preserve">
     <value>Akceptacja jednego miejsca wycofuje pozostałe. Odrzucenie odrzuca wszystkie.</value>
   </data>
   <data name="BatchPostingHelp" xml:space="preserve">
-    <value>Zgłoś się na wybrane miejsce; po zamknięciu zgłoszeń miejsca przyznaje kolejność listy. Odrzucenie odrzuca wszystkie.</value>
+    <value>Zgłoś się na wybrane miejsce; po zamknięciu zgłoszeń miejsca przyznaje kolejność listy. Odrzucenie odrzuca wszystkie miejsca, na które się nie zgłoszono; Twoje zgłoszenia obowiązują do zamknięcia zgłoszeń.</value>
   </data>
   <data name="BidPlaced" xml:space="preserve">
     <value>Zgłoszenie złożone</value>
@@ -1101,6 +1107,12 @@
   </data>
   <data name="Error.Inactive" xml:space="preserve">
     <value>Lista jest zarchiwizowana.</value>
+  </data>
+  <data name="Error.InvalidValue" xml:space="preserve">
+    <value>{0}: wprowadzona wartość jest nieprawidłowa.</value>
+  </data>
+  <data name="ArchivedListName" xml:space="preserve">
+    <value>{0} (zarchiwizowana)</value>
   </data>
   <data name="PolicyError.UnknownStyle" xml:space="preserve">
     <value>Wybierz typ listy.</value>

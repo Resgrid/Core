@@ -60,6 +60,14 @@ namespace Resgrid.Model.Services
 		Task<Dictionary<int, List<ActionLog>>> GetActionLogsForCallsAsync(int departmentId, IReadOnlyCollection<Call> calls);
 
 		/// <summary>
+		/// <see cref="GetActionLogsForCallsAsync"/> that also says whether the department's statuses were read: Complete is false when the status
+		/// read failed, so an empty list is unknown rather than "nobody set a status" (a report marks those measurements unavailable). The default
+		/// body keeps test doubles compiling (it reports a complete read).
+		/// </summary>
+		async Task<(Dictionary<int, List<ActionLog>> Logs, bool Complete)> GetActionLogsForCallsWithStatusAsync(int departmentId, IReadOnlyCollection<Call> calls) =>
+			(await GetActionLogsForCallsAsync(departmentId, calls), true);
+
+		/// <summary>
 		/// The unit dispatches of the given calls (all logged in one department), keyed by call.
 		/// </summary>
 		Task<Dictionary<int, List<CallDispatchUnit>>> GetUnitDispatchesForCallsAsync(int departmentId, IReadOnlyCollection<Call> calls);

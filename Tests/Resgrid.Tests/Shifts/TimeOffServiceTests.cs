@@ -14,6 +14,7 @@ using Resgrid.Model.Repositories;
 using Resgrid.Model.Repositories.Queries;
 using Resgrid.Model.Services;
 using Resgrid.Services;
+using Resgrid.Tests.Helpers;
 
 namespace Resgrid.Tests.Shifts
 {
@@ -23,6 +24,7 @@ namespace Resgrid.Tests.Shifts
 	/// Approve Time Off holder (audited, the chain request withdrawn), self-approval is refused, and cancelling removes the leave and slots.
 	/// </summary>
 	[TestFixture]
+	[BroadcastEnabled] // asserts on sent notices; a TestBase fixture run first turns DoNotBroadcast on for the process
 	public class TimeOffServiceTests
 	{
 		private const int Dept = 7;

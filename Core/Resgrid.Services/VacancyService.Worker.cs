@@ -36,6 +36,7 @@ namespace Resgrid.Services
 			}
 
 			var changes = 0;
+			changes += await StepAsync("stalled start", () => RecoverStalledStartsAsync(nowUtc, cancellationToken), cancellationToken);
 			changes += await StepAsync("due wave", () => RunDueWavesAsync(nowUtc, On, cancellationToken), cancellationToken);
 			changes += await StepAsync("offer timeout", () => RunOfferTimeoutsAsync(nowUtc, On, cancellationToken), cancellationToken);
 			changes += await StepAsync("posting award", () => RunPostingAwardsAsync(nowUtc, On, cancellationToken), cancellationToken);
@@ -119,17 +120,22 @@ namespace Resgrid.Services
 			{
 				if (!await on(offer.DepartmentId))
 					return 0;
+				// A ranked or posting offer's charge needs its campaign and vacancy: both are read before the offer leaves Sent, so a failed
+				// read leaves the timeout (and its charge) to the next pass instead of committing NoAnswer with the charge lost.
+				VacancyCampaign campaign = null;
+				StaffingVacancy vacancy = null;
+				if (offer.CallbackListId.HasValue)
+				{
+					campaign = await _campaignRows.GetByIdForDepartmentAsync(offer.DepartmentId, offer.VacancyCampaignId);
+					vacancy = await _vacancyRows.GetByIdForDepartmentAsync(offer.DepartmentId, offer.StaffingVacancyId);
+				}
 				if (!await _offerRows.TryTransitionAsync(offer.DepartmentId, offer.VacancyOfferId, (int)VacancyOfferStatuses.Sent, (int)VacancyOfferStatuses.NoAnswer,
 					    nowUtc, null, cancellationToken))
 					return 0;
 				offer.Status = (int)VacancyOfferStatuses.NoAnswer;
 				await LogAsync(offer.DepartmentId, offer.StaffingVacancyId, VacancyOfferActions.NoAnswer, nowUtc, offer: offer, cancellationToken: cancellationToken);
 				if (offer.CallbackListId.HasValue)
-				{
-					var campaign = await _campaignRows.GetByIdForDepartmentAsync(offer.DepartmentId, offer.VacancyCampaignId);
-					var vacancy = await _vacancyRows.GetByIdForDepartmentAsync(offer.DepartmentId, offer.StaffingVacancyId);
 					await ChargeAsync(campaign, vacancy, offer, CallbackChargeKinds.NoAnswer, null, cancellationToken);
-				}
 				return 1;
 			}, cancellationToken);
 		}

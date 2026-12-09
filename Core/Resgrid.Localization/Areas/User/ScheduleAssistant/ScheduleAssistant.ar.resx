@@ -70,6 +70,10 @@
     <value>يُعدّ مقترحات لفجوات التغطية القادمة: نقل عضو، أو تبديل يوم، أو الملء من عضو محدد. لا يُقترح إلا الأعضاء الذين تسمح بهم فحوصات الجدول والتوفر والإجازات والأدوار وقواعد العمل.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="SpanCapped" xml:space="preserve">
+    <value>ينظر المساعد {0} يومًا إلى الأمام؛ لا تتم صياغة الفجوات بعد ذلك.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="DraftButton" xml:space="preserve">
     <value>صياغة مع المساعد</value>
     <comment>machine-translated</comment>
@@ -119,7 +123,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="NoGaps" xml:space="preserve">
-    <value>لا توجد فجوات تغطية قادمة.</value>
+    <value>لا توجد فجوات تغطية خلال الأيام الـ {0} القادمة.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="NoProposals" xml:space="preserve">
@@ -180,6 +184,10 @@
   </data>
   <data name="Fact.RecentHours" xml:space="preserve">
     <value>{0} ساعة في الخدمة خلال آخر {1} يومًا</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Fact.ExtraHours" xml:space="preserve">
+    <value>{0} ساعة أكثر من المناوبة التي تحل محلها</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Fact.CampaignOrder" xml:space="preserve">

@@ -73,7 +73,9 @@ namespace Resgrid.Services
 
 		#region Flag and access
 
-		public async Task<bool> IsEnabledAsync(int departmentId)
+		public async Task<bool> IsEnabledAsync(int departmentId) => await GetEnabledStateAsync(departmentId) == true;
+
+		public async Task<bool?> GetEnabledStateAsync(int departmentId)
 		{
 			if (departmentId <= 0)
 				return false;
@@ -87,7 +89,7 @@ namespace Resgrid.Services
 			catch (Exception ex)
 			{
 				Logging.LogException(ex, "Shifts availability: the module setting or feature flag could not be read; availability stays off.");
-				return false;
+				return null;
 			}
 		}
 

@@ -34,7 +34,7 @@
                             <div class="packs-inline">
                                 <div class="form-group">
                                     <label>@text["Eoc.LevelNumber"]</label>
-                                    <input class="form-control input-sm packs-short-input" type="number" min="0" max="99" step="1" name="Levels[@i].Level" data-sp-name="Levels[{0}].Level" value="@level.Level" required />
+                                    <input class="form-control input-sm packs-short-input" type="number" min="@Resgrid.Model.ShiftPacks.EocActivationLevel.MinLevel" max="@Resgrid.Model.ShiftPacks.EocActivationLevel.MaxLevel" step="1" name="Levels[@i].Level" data-sp-name="Levels[{0}].Level" value="@level.Level" required />
                                 </div>
                                 <div class="form-group">
                                     <label>@text["Eoc.LevelName"]</label>
@@ -72,8 +72,8 @@
                                                         }
                                                     </select>
                                                 </td>
-                                                <td><input class="form-control input-sm packs-num" type="number" min="1" max="50" step="1" aria-label="@text["Eoc.Seats"]" name="Levels[@i].Positions[@j].Count" data-sp-name="Levels[{0}].Positions[{1}].Count" value="@position.Count" /></td>
-                                                <td><input class="form-control input-sm packs-num" type="number" min="1" max="10" step="1" aria-label="@text["Eoc.DepthTarget"]" name="Levels[@i].Positions[@j].DepthTarget" data-sp-name="Levels[{0}].Positions[{1}].DepthTarget" value="@position.DepthTarget" /></td>
+                                                <td><input class="form-control input-sm packs-num" type="number" min="1" max="50" step="1" aria-label="@text["Eoc.Seats"]" name="Levels[@i].Positions[@j].Count" data-sp-name="Levels[{0}].Positions[{1}].Count" value="@position.Count" required /></td>
+                                                <td><input class="form-control input-sm packs-num" type="number" min="1" max="10" step="1" aria-label="@text["Eoc.DepthTarget"]" name="Levels[@i].Positions[@j].DepthTarget" data-sp-name="Levels[{0}].Positions[{1}].DepthTarget" value="@position.DepthTarget" required /></td>
                                                 <td><button type="button" class="btn btn-xs btn-default" data-sp-remove title="@text["Remove"]"><i class="fa fa-times" aria-hidden="true"></i><span class="sr-only">@text["Remove"]</span></button></td>
                                             </tr>
                                         }
@@ -110,7 +110,7 @@
                                     <input type="hidden" name="Templates[@i].Key" data-sp-name="Templates[{0}].Key" value="@template.Key" />
                                     <input class="form-control input-sm" maxlength="100" aria-label="@text["Eoc.TemplateName"]" name="Templates[@i].Name" data-sp-name="Templates[{0}].Name" value="@template.Name" />
                                 </td>
-                                <td><input class="form-control input-sm packs-num" type="number" min="1" max="48" step="1" aria-label="@text["Eoc.TemplateHours"]" name="Templates[@i].Hours" data-sp-name="Templates[{0}].Hours" value="@template.Hours" /></td>
+                                <td><input class="form-control input-sm packs-num" type="number" min="1" max="48" step="1" aria-label="@text["Eoc.TemplateHours"]" name="Templates[@i].Hours" data-sp-name="Templates[{0}].Hours" value="@template.Hours" required /></td>
                                 <td><input class="form-control input-sm" type="time" aria-label="@text["Eoc.TemplateStart"]" name="Templates[@i].Start" data-sp-name="Templates[{0}].Start" value="@template.Start" /></td>
                                 <td><button type="button" class="btn btn-xs btn-default" data-sp-remove title="@text["Remove"]"><i class="fa fa-times" aria-hidden="true"></i><span class="sr-only">@text["Remove"]</span></button></td>
                             </tr>
@@ -147,8 +147,8 @@
                 }
             </select>
         </td>
-        <td><input class="form-control input-sm packs-num" type="number" min="1" max="50" step="1" aria-label="@text["Eoc.Seats"]" data-sp-name="Levels[{0}].Positions[{1}].Count" value="1" /></td>
-        <td><input class="form-control input-sm packs-num" type="number" min="1" max="10" step="1" aria-label="@text["Eoc.DepthTarget"]" data-sp-name="Levels[{0}].Positions[{1}].DepthTarget" value="3" /></td>
+        <td><input class="form-control input-sm packs-num" type="number" min="1" max="50" step="1" aria-label="@text["Eoc.Seats"]" data-sp-name="Levels[{0}].Positions[{1}].Count" value="1" required /></td>
+        <td><input class="form-control input-sm packs-num" type="number" min="1" max="10" step="1" aria-label="@text["Eoc.DepthTarget"]" data-sp-name="Levels[{0}].Positions[{1}].DepthTarget" value="3" required /></td>
         <td><button type="button" class="btn btn-xs btn-default" data-sp-remove title="@text["Remove"]"><i class="fa fa-times" aria-hidden="true"></i><span class="sr-only">@text["Remove"]</span></button></td>
     </tr>
 </template>
@@ -158,7 +158,7 @@
         <div class="packs-inline">
             <div class="form-group">
                 <label>@text["Eoc.LevelNumber"]</label>
-                <input class="form-control input-sm packs-short-input" type="number" min="0" max="99" step="1" data-sp-name="Levels[{0}].Level" required />
+                <input class="form-control input-sm packs-short-input" type="number" min="@Resgrid.Model.ShiftPacks.EocActivationLevel.MinLevel" max="@Resgrid.Model.ShiftPacks.EocActivationLevel.MaxLevel" step="1" data-sp-name="Levels[{0}].Level" required />
             </div>
             <div class="form-group">
                 <label>@text["Eoc.LevelName"]</label>
@@ -190,7 +190,7 @@
             <input type="hidden" data-sp-name="Templates[{0}].Key" value="" />
             <input class="form-control input-sm" maxlength="100" aria-label="@text["Eoc.TemplateName"]" data-sp-name="Templates[{0}].Name" />
         </td>
-        <td><input class="form-control input-sm packs-num" type="number" min="1" max="48" step="1" aria-label="@text["Eoc.TemplateHours"]" data-sp-name="Templates[{0}].Hours" value="12" /></td>
+        <td><input class="form-control input-sm packs-num" type="number" min="1" max="48" step="1" aria-label="@text["Eoc.TemplateHours"]" data-sp-name="Templates[{0}].Hours" value="12" required /></td>
         <td><input class="form-control input-sm" type="time" aria-label="@text["Eoc.TemplateStart"]" data-sp-name="Templates[{0}].Start" value="07:00" /></td>
         <td><button type="button" class="btn btn-xs btn-default" data-sp-remove title="@text["Remove"]"><i class="fa fa-times" aria-hidden="true"></i><span class="sr-only">@text["Remove"]</span></button></td>
     </tr>

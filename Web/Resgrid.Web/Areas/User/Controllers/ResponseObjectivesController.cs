@@ -45,6 +45,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 		/// <summary>The report's default range: the last 30 days.</summary>
 		public const int DefaultRangeDays = 30;
 
+		/// <summary>The target time an unused objective row starts with (one minute).</summary>
+		public const int BlankObjectiveSeconds = 60;
+
 		private readonly IResponseObjectivesService _objectives;
 		private readonly ICallsService _calls;
 		private readonly IDepartmentGroupsService _groups;
@@ -128,13 +131,14 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 		// ---------------------------------------------------------------- report
 
-		/// <summary>The department-local range from the query ("yyyy-MM-dd"), defaulting to the last 30 days ending today.</summary>
+		/// <summary>The department-local range from the query ("yyyy-MM-dd"), defaulting to the last 30 days ending today. Never throws: a default start
+		/// that would fall before the first representable day is that day, and the service refuses the range (InvalidRange).</summary>
 		public static (DateTime From, DateTime To) Range(string from, string to, DateTime todayLocal)
 		{
 			var end = DateTime.TryParseExact(to, DateFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsedTo) ? parsedTo.Date : todayLocal.Date;
 			var start = DateTime.TryParseExact(from, DateFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsedFrom)
 				? parsedFrom.Date
-				: end.AddDays(1 - DefaultRangeDays);
+				: end >= DateTime.MinValue.AddDays(DefaultRangeDays - 1) ? end.AddDays(1 - DefaultRangeDays) : DateTime.MinValue.Date;
 			return (start, end);
 		}
 
@@ -215,8 +219,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 		private async Task<ObjectiveSetEditView> EditViewAsync(ObjectiveSetForm form, bool fromPreset)
 		{
 			form ??= new ObjectiveSetForm();
+			// Unused rows carry values the browser accepts (the time input has min="1"), so they never block Save; ToSet drops them.
 			while (form.Objectives.Count(o => string.IsNullOrWhiteSpace(o.Key)) < BlankObjectiveRows)
-				form.Objectives.Add(new ObjectiveForm { Enabled = true, TargetPercent = "90" });
+				form.Objectives.Add(BlankObjectiveRow());
 			var callTypes = ((await _calls.GetCallTypesForDepartmentAsync(DepartmentId)) ?? new List<CallType>())
 				.Where(t => t != null && !string.IsNullOrWhiteSpace(t.Type)).Select(t => t.Type.Trim())
 				.Concat(form.Objectives.SelectMany(o => o.CallTypes ?? new List<string>()))
@@ -226,10 +231,45 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var groups = ((await _groups.GetAllGroupsForDepartmentAsync(DepartmentId)) ?? new List<DepartmentGroup>())
 				.Where(g => g != null).OrderBy(g => g.Name, StringComparer.CurrentCultureIgnoreCase)
 				.Select(g => new KeyValuePair<int, string>(g.DepartmentGroupId, g.Name)).ToList();
+
+			// A saved priority or group that is no longer offered (a deleted priority, a removed group) stays as a selected option until the admin
+			// removes it: dropping it on an unrelated save would widen the objective to every priority or group (an empty list means all).
+			var savedPriorities = form.Objectives.SelectMany(o => o?.Priorities ?? new List<int>()).ToList();
+			if (savedPriorities.Any(id => priorities.All(p => p.Key != id)))
+			{
+				// Deleted priorities keep their name (the full list includes them).
+				var names = ((await _calls.GetCallPrioritiesForDepartmentAsync(DepartmentId)) ?? new List<DepartmentCallPriority>()).Where(p => p != null)
+					.GroupBy(p => p.DepartmentCallPriorityId).ToDictionary(g => g.Key, g => g.First().Name);
+				priorities = KeepSaved(priorities, savedPriorities,
+					id => UnavailableOption(names.TryGetValue(id, out var name) ? name : null, id, _text, CultureInfo.CurrentUICulture));
+			}
+			groups = KeepSaved(groups, form.Objectives.SelectMany(o => o?.GroupIds ?? new List<int>()), id => UnavailableOption(null, id, _text, CultureInfo.CurrentUICulture));
+
 			return new ObjectiveSetEditView
 			{
 				Form = form, IsNew = _context.Set == null, FromPreset = fromPreset, CallTypes = callTypes, Priorities = priorities, Groups = groups
 			};
+		}
+
+		/// <summary>An unused objective row: values the browser's checks accept, so it never blocks Save (<see cref="ToSet"/> drops it).</summary>
+		public static ObjectiveForm BlankObjectiveRow() => new ObjectiveForm { Enabled = true, TargetPercent = "90", Seconds = BlankObjectiveSeconds };
+
+		/// <summary>The offered options followed by every saved id they lack (in id order), labelled by <paramref name="label"/>.</summary>
+		public static List<KeyValuePair<int, string>> KeepSaved(List<KeyValuePair<int, string>> offered, IEnumerable<int> saved, Func<int, string> label)
+		{
+			var options = (offered ?? new List<KeyValuePair<int, string>>()).ToList();
+			var known = new HashSet<int>(options.Select(o => o.Key));
+			foreach (var id in (saved ?? Enumerable.Empty<int>()).Distinct().OrderBy(id => id))
+				if (known.Add(id)) options.Add(new KeyValuePair<int, string>(id, label(id)));
+			return options;
+		}
+
+		/// <summary>A saved choice the department no longer offers: its name (or "#id" when unknown) marked as no longer available.</summary>
+		public static string UnavailableOption(string name, int id, IStringLocalizer text, CultureInfo culture)
+		{
+			var label = string.IsNullOrWhiteSpace(name) ? "#" + id.ToString(CultureInfo.InvariantCulture) : name.Trim();
+			var format = text?["UnavailableOptionFormat"];
+			return string.Format(culture, format == null || format.ResourceNotFound ? "{0} (no longer available)" : format.Value, label);
 		}
 
 		public static ObjectiveSetForm ToForm(ResponseObjectiveSet set)
@@ -240,7 +280,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				Name = set.Name, PresetKey = set.PresetKey,
 				Objectives = (set.Objectives ?? new List<ResponseObjective>()).Where(o => o != null).Select(o => new ObjectiveForm
 				{
-					Key = o.Key, Name = o.Name, Metric = o.Metric, Seconds = o.Seconds, TargetPercent = o.TargetPercent.ToString("0.##", CultureInfo.InvariantCulture),
+					Key = o.Key, Name = o.Name, Metric = o.Metric, Seconds = o.Seconds, TargetPercent = ActivityPointsController.EditNumber(o.TargetPercent),
 					MinimumStaff = o.MinimumStaff, CallTypes = (o.CallTypes ?? new List<string>()).ToList(), Priorities = (o.Priorities ?? new List<int>()).ToList(),
 					GroupIds = (o.GroupIds ?? new List<int>()).ToList(), Enabled = o.Enabled
 				}).ToList()

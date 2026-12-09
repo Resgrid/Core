@@ -21,7 +21,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 	/// look-ahead (ShiftCoverage/Index) post here and get JSON back. Advisory only, never commits: <see cref="IScheduleAssistantService"/> reads
 	/// and drafts; every action a draft suggests is a link to (or, for a fill by hand, a form posting to) the existing page that applies it, which
 	/// runs its own checks. Every route 404s unless the Ai.ScheduleAssistant flag, Ai.Enhanced and the Enhanced AI add-on are on for the
-	/// department; the callback draft needs Manage Vacancies (150) as filling does, the schedule draft the coverage page's own scope.
+	/// department; the callback draft needs Manage Vacancies (150) as filling does, the schedule draft the coverage page's own scope. Both
+	/// drafts stop when the browser goes away (nothing is written; the department's AI usage is settled apart from the request).
 	/// </summary>
 	[Area("User")]
 	[Authorize(Policy = ResgridResources.Shift_View)]
@@ -59,6 +60,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		/// <summary>The ranked callback shortlist for one open vacancy, with a draft offer message (JSON; nothing is written).</summary>
 		[HttpPost]
 		[ValidateAntiForgeryToken]
+		[Resgrid.Web.Filters.CancelOnClientDisconnect]
 		public async Task<IActionResult> Callback(int id, CancellationToken cancellationToken)
 		{
 			var draft = await _assistant.DraftCallbackAsync(DepartmentId, id, UserId, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName, cancellationToken);
@@ -87,17 +89,16 @@ namespace Resgrid.Web.Areas.User.Controllers
 					facts = CandidateFacts(c, culture),
 					reason = c.AiReason
 				}).ToList(),
-				message = shown.Count == 0 ? null
-					: !string.IsNullOrWhiteSpace(draft.DraftMessage) ? draft.DraftMessage
-					: draft.Vacancy == null ? null
-					: Format(Text("MessageTemplate"), culture, Window(draft.Vacancy.StartsOnUtc, draft.Vacancy.EndsOnUtc, department, culture)),
-				messageAi = !string.IsNullOrWhiteSpace(draft.DraftMessage)
+				// The offer is the localized template with the seat's window, never text the model wrote (free text cannot be checked for names).
+				message = shown.Count == 0 || draft.Vacancy == null ? null
+					: Format(Text("MessageTemplate"), culture, Window(draft.Vacancy.StartsOnUtc, draft.Vacancy.EndsOnUtc, department, culture))
 			});
 		}
 
 		/// <summary>Proposals for the look-ahead's coverage gaps (JSON; nothing is written). <paramref name="days"/> and <paramref name="groupId"/> are the page's own filter.</summary>
 		[HttpPost]
 		[ValidateAntiForgeryToken]
+		[Resgrid.Web.Filters.CancelOnClientDisconnect]
 		public async Task<IActionResult> Schedule(int? days, int? groupId, CancellationToken cancellationToken)
 		{
 			var span = ScheduleAssistantRules.ClampDays(days);
@@ -120,7 +121,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 				note = Note(draft.AiState),
 				dropped = draft.DroppedKeys > 0 ? Format(Text("Dropped"), culture, draft.DroppedKeys) : null,
 				summary = gaps.Count == 0 ? null : Format(Text("Summary.Schedule"), culture, draft.GapsFound, gaps.Count),
-				empty = draft.GapsFound == 0 ? Text("NoGaps") : proposals == 0 ? Text("NoProposals") : null,
+				// The assistant's own span (at most ScheduleAssistantRules.MaxDays), which can be shorter than the page's.
+				empty = draft.GapsFound == 0 ? Format(Text("NoGaps"), culture, span) : proposals == 0 ? Text("NoProposals") : null,
 				gaps = gaps.Select(g => GapJson(g, draft, department, culture, canOpenVacancies)).ToList()
 			});
 		}
@@ -202,6 +204,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 		private List<string> ProposalFacts(ScheduleProposal p, CultureInfo culture)
 		{
 			var facts = new List<string>();
+			if (p.Kind == ScheduleProposalKinds.Swap && p.ExtraHours > 0)
+				facts.Add(Format(Text("Fact.ExtraHours"), culture, p.ExtraHours.ToString("0.#", culture)));
 			if (p.AvailableWholeWindow)
 				facts.Add(Text("Fact.AvailableWhole"));
 			if (p.LaborWarning)

@@ -1106,4 +1106,20 @@
     <value>Enchères de quarts</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="BoardChanged" xml:space="preserve">
+    <value>Cette ronde a changé pendant que vous saisissiez un choix. Enregistrez ou effacez le choix, ou rechargez pour voir le tableau à jour.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BoardUnavailable" xml:space="preserve">
+    <value>Ce tableau ne se met plus à jour : la ronde, les enchères ou votre accès à celles-ci ont changé. Rechargez la page.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReloadBoard" xml:space="preserve">
+    <value>Recharger</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefOptionsKept" xml:space="preserve">
+    <value>Les groupes de relève proposés par ce brouillon. Choisir une autre règle de relève propose à la place tous les groupes de cette règle.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

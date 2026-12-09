@@ -30,6 +30,7 @@ namespace Resgrid.Services
 		private async Task<List<BidRoundSummaryView>> SummariesAsync(Ctx ctx, IReadOnlyList<WorkforceBidRound> rounds, string viewerUserId)
 		{
 			var list = new List<BidRoundSummaryView>();
+			var now = Now;
 			foreach (var round in rounds)
 			{
 				var bidders = round.IsDraft ? new List<WorkforceBidder>() : await BiddersAsync(ctx.DepartmentId, round.Id);
@@ -39,7 +40,7 @@ namespace Resgrid.Services
 				{
 					RoundId = round.Id, Name = round.Name, Kind = (ShiftBidRoundKinds)round.Kind, Status = (ShiftBidRoundStatuses)round.Status, OpensOn = round.OpensOn,
 					ClosesOn = round.ClosesOn, Bidders = bidders.Count, Finished = bidders.Count(b => b.IsFinished), Picks = ShiftBidRules.LivePicks(ledger).Count,
-					IsBidder = me != null, MyTurn = me?.IsOnTurn == true && round.Status == (int)ShiftBidRoundStatuses.Running, MyTurnDueOn = me?.IsOnTurn == true ? me.TurnDueOn : null,
+					IsBidder = me != null, MyTurn = TurnOpen(round, me, now), MyTurnDueOn = me?.IsOnTurn == true ? me.TurnDueOn : null,
 					MyPosition = me?.Position, MyState = me == null ? null : (ShiftBidderStates?)me.State
 				});
 			}
@@ -98,7 +99,11 @@ namespace Resgrid.Services
 				return await WriteAsync(ctx.DepartmentId, async after =>
 				{
 					var round = await RoundAsync(ctx.DepartmentId, existing.Id);
+					// The stored round under the lock decides: one that finished since the read above is not edited (a revisionless save
+					// skips the revision check), and a new deadline must fall after the stored opening time (OpensOn is not editable here).
+					if (round.IsFinished) throw Fail(409, ShiftBidCodes.NotDraft);
 					if (round.Revision != input.Revision && input.Revision > 0) throw Fail(409, ShiftBidCodes.Conflict);
+					if (input.ClosesOn.HasValue && round.OpensOn.HasValue && Utc(input.ClosesOn).Value <= round.OpensOn.Value) throw Fail(400, ShiftBidCodes.InvalidInput);
 					var before = Snapshot(round, null);
 					round.Name = name;
 					round.ClosesOn = Utc(input.ClosesOn);
@@ -139,7 +144,8 @@ namespace Resgrid.Services
 					if (input.TimeOffTypeId.HasValue)
 					{
 						var type = await _timeOff.Value.GetTypeAsync(ctx.DepartmentId, input.TimeOffTypeId.Value);
-						if (type == null || type.DepartmentId != ctx.DepartmentId || type.IsArchived) throw Fail(400, ShiftBidCodes.InvalidInput);
+						// A type that needs a document is approved only with a completed file, which a bid pick never has.
+						if (type == null || type.DepartmentId != ctx.DepartmentId || type.IsArchived || type.RequiresDocumentation) throw Fail(400, ShiftBidCodes.InvalidInput);
 					}
 					draft.PeriodStart = input.PeriodStart?.Date;
 					draft.PeriodEnd = input.PeriodEnd?.Date;
@@ -436,7 +442,8 @@ namespace Resgrid.Services
 				round.UpdatedBy = ctx.UserId;
 				var scheduled = round.OpensOn.HasValue && round.OpensOn.Value > now;
 				round.Status = (int)(scheduled ? ShiftBidRoundStatuses.Scheduled : ShiftBidRoundStatuses.Running);
-				var step = new Step(round, placed, new List<WorkforceBidPick>(), now, ctx.UserId);
+				// The round row changes either way (Scheduled or Running, and who opened it); Opened only when turns begin now.
+				var step = new Step(round, placed, new List<WorkforceBidPick>(), now, ctx.UserId) { RoundChanged = true };
 				if (!scheduled)
 				{
 					step.Opened = true;
@@ -491,6 +498,8 @@ namespace Resgrid.Services
 				round.PausedOn = null;
 				round.UpdatedOn = now;
 				round.UpdatedBy = ctx.UserId;
+				// Saved even when no turn starts or ends (a bidder still on turn with time left).
+				step.RoundChanged = true;
 				await AdvanceAsync(step, active);
 				await SaveStepAsync(step);
 				await AuditAsync(actor, ctx.DepartmentId, AuditLogTypes.WorkforceBidRoundChanged, round.Id, new { round.Id, Status = ((ShiftBidRoundStatuses)round.Status).ToString() });
@@ -574,7 +583,7 @@ namespace Resgrid.Services
 			RequireManage(ctx);
 			var active = await ActiveMembersAsync(ctx.DepartmentId);
 			var names = await NamesAsync(ctx.DepartmentId);
-			var reliefRules = new List<int>();
+			WorkforceBidRound refresh = null;
 			var result = await WriteAsync(ctx.DepartmentId, async after =>
 			{
 				var round = await RoundAsync(ctx.DepartmentId, roundId);
@@ -582,7 +591,11 @@ namespace Resgrid.Services
 				var step = new Step(round, await BiddersAsync(ctx.DepartmentId, round.Id), await LedgerAsync(ctx.DepartmentId, round.Id), Now, ctx.UserId);
 				var pick = ShiftBidRules.LivePicks(step.Ledger).FirstOrDefault(p => p.Id == pickId) ?? throw Fail(409, ShiftBidCodes.CannotVoid);
 				await UndoAsync(ctx, round, pick);
-				if (pick.AppliedKind == (int)ShiftBidApplyKinds.ReliefGroup && pick.ReliefRuleId.HasValue) reliefRules.Add(pick.ReliefRuleId.Value);
+				if (pick.AppliedKind == (int)ShiftBidApplyKinds.ReliefGroup && pick.ReliefRuleId.HasValue && round.ReliefRuleId == pick.ReliefRuleId)
+				{
+					MarkReliefRefresh(step, LocalToday(ctx.Department, step.Now).AddDays(1));
+					refresh = round;
+				}
 
 				var voidRow = step.Add(new WorkforceBidPick
 				{
@@ -612,8 +625,8 @@ namespace Resgrid.Services
 				After(after, ctx.Access, step);
 				return PickViews(new[] { voidRow }, names, null, null).First();
 			});
-			foreach (var ruleId in reliefRules)
-				await ReapplyReliefSafeAsync(ctx.DepartmentId, ruleId, ctx.UserId);
+			if (refresh != null)
+				await RefreshReliefAsync(refresh, ctx.UserId);
 			return result;
 		}
 

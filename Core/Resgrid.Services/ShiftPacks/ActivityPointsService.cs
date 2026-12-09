@@ -14,6 +14,7 @@ using Resgrid.Model;
 using Resgrid.Model.Helpers;
 using Resgrid.Model.Providers;
 using Resgrid.Model.Repositories;
+using Resgrid.Model.Repositories.Queries;
 using Resgrid.Model.Services;
 using Resgrid.Model.ShiftPacks;
 
@@ -70,11 +71,20 @@ namespace Resgrid.Services
 		private readonly IRosterService _roster;
 		private readonly ICacheProvider _cache;
 		private readonly TimeProvider _clock;
+		private readonly IUnitOfWork _uow;
+		private readonly IDepartmentLockService _departmentLocks;
 
+		/// <param name="unitOfWork">The request's unit of work: manual reversals and correction decisions commit with their ledger rows in one
+		/// transaction. Autofac always supplies it; a test double without one writes without a transaction.</param>
+		/// <param name="departmentLocks">The department operation lock: the credit sync writes nothing while a maintenance operation has paused data
+		/// entry (reports stay read-only). Autofac always supplies it; without one the department reads as unlocked.</param>
 		public ActivityPointsService(IShiftPacksService packs, IWorkforceRowRepository rows, IDepartmentsService departments, IUserProfileService profiles,
 			IAuditLogsRepository audit, IWorkforcePaySources paySources, IActionLogsService actionLogs, ICustomStateService customStates, ICallsRepository calls,
-			ILearningRecordService learning, ICalendarService calendar, IRosterService roster, ICacheProvider cache, TimeProvider clock = null)
+			ILearningRecordService learning, ICalendarService calendar, IRosterService roster, ICacheProvider cache, TimeProvider clock = null,
+			IUnitOfWork unitOfWork = null, IDepartmentLockService departmentLocks = null)
 		{
+			_uow = unitOfWork;
+			_departmentLocks = departmentLocks;
 			_packs = packs;
 			_rows = rows;
 			_departments = departments;
@@ -254,6 +264,45 @@ namespace Resgrid.Services
 			return rows.Count > max ? rows.Take(max).ToList() : rows;
 		}
 
+		/// <summary>The credits dated in the program year [<paramref name="start"/>, <paramref name="end"/>) matching <paramref name="filter"/>, page by
+		/// page, up to <paramref name="max"/>: the year is applied in the database before the pages, so older years never fill the limit.</summary>
+		private async Task<List<ActivityCreditEntry>> ListYearAsync(int departmentId, object filter, DateTime start, DateTime end, int max,
+			CancellationToken cancellationToken = default)
+		{
+			var rows = new List<ActivityCreditEntry>();
+			for (var skip = 0; rows.Count < max; skip += Page)
+			{
+				var page = await _rows.ListInRangeAsync<ActivityCreditEntry>(departmentId, filter, nameof(ActivityCreditEntry.OccurredOn), start, end, skip, Page,
+					cancellationToken) ?? new List<ActivityCreditEntry>();
+				rows.AddRange(page);
+				if (page.Count < Page) break;
+			}
+			return rows.Count > max ? rows.Take(max).ToList() : rows;
+		}
+
+		/// <summary>
+		/// A ledger write as one transaction under the department's Workforce lock: manual reversals and correction decisions are serialized, and a
+		/// failure leaves nothing written (the request stays pending, the credit unreversed). Joins a transaction the caller already opened.
+		/// </summary>
+		private async Task<T> InTransactionAsync<T>(int departmentId, Func<Task<T>> write)
+		{
+			if (_uow == null) return await write();
+			var owns = _uow.Transaction == null;
+			try
+			{
+				if (owns) await _uow.CreateOrGetConnectionAsync(CancellationToken.None);
+				await _rows.LockDepartmentAsync(departmentId);
+				var result = await write();
+				if (owns) _uow.CommitChanges();
+				return result;
+			}
+			catch
+			{
+				if (owns) _uow.DiscardChanges();
+				throw;
+			}
+		}
+
 		private async Task<Dictionary<string, string>> NamesAsync(int departmentId)
 		{
 			var names = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -297,7 +346,7 @@ namespace Resgrid.Services
 			object filter = member != null && category != null ? new { UserId = member, CategoryKey = category }
 				: member != null ? new { UserId = member }
 				: category != null ? (object)new { CategoryKey = category } : null;
-			var entries = (await ListAllAsync<ActivityCreditEntry>(departmentId, filter, ActivityPointsLimits.MaxLedgerRows))
+			var entries = (await ListYearAsync(departmentId, filter, start, end, ActivityPointsLimits.MaxLedgerRows))
 				.Where(e => e.OccurredOn.Date >= start && e.OccurredOn.Date < end).ToList();
 			var reversed = new HashSet<string>(entries.Where(e => !string.IsNullOrWhiteSpace(e.ReversesEntryId)).Select(e => e.ReversesEntryId), StringComparer.OrdinalIgnoreCase);
 			var pending = new HashSet<string>((await ListAllAsync<ActivityCreditCorrection>(departmentId,
@@ -327,7 +376,9 @@ namespace Resgrid.Services
 			if (input == null) throw Fail(400, "InvalidInput");
 			var category = ctx.Program.Category(input.CategoryKey);
 			if (category == null) throw Fail(400, "CategoryNotFound");
-			if (input.Quantity <= 0m || input.Quantity > ActivityPointsLimits.MaxQuantity) throw Fail(400, "InvalidQuantity");
+			// The stored quantity (two places) must still be a credit: 0.001 would be written as 0.00.
+			var quantity = ShiftPackMath.Round(input.Quantity, 2);
+			if (quantity <= 0m || quantity > ActivityPointsLimits.MaxQuantity) throw Fail(400, "InvalidQuantity");
 			ValidateDate(ctx, input.OccurredOn);
 			var members = await MembersAsync(departmentId);
 			if (string.IsNullOrWhiteSpace(input.UserId) || !members.TryGetValue(input.UserId.Trim(), out var memberId)) throw Fail(400, "MemberNotFound");
@@ -336,7 +387,7 @@ namespace Resgrid.Services
 			var entry = new ActivityCreditEntry
 			{
 				Id = Guid.NewGuid().ToString(), DepartmentId = departmentId, CreatedOn = now, CreatedBy = userId, UserId = memberId, CategoryKey = category.Key,
-				OccurredOn = input.OccurredOn.Date, Quantity = ShiftPackMath.Round(input.Quantity, 2), SourceKind = (int)ActivityCreditSourceKinds.Manual,
+				OccurredOn = input.OccurredOn.Date, Quantity = quantity, SourceKind = (int)ActivityCreditSourceKinds.Manual,
 				Label = Trim(input.Label, ActivityPointsLimits.MaxLabelLength)
 			};
 			await _rows.InsertAsync(entry);
@@ -365,10 +416,24 @@ namespace Resgrid.Services
 			if (await IsReversedAsync(departmentId, entry.Id)) throw Fail(409, "AlreadyReversed");
 
 			var reversal = Reversal(entry, userId, Now, (int)ActivityCreditSourceKinds.Manual, "reversal:" + entry.Id);
-			try { await _rows.InsertAsync(reversal); }
+			try
+			{
+				// Under the department lock a correction approval cannot reverse the same credit meanwhile; check again inside it.
+				await InTransactionAsync(departmentId, async () =>
+				{
+					if (await IsReversedAsync(departmentId, entry.Id)) throw Fail(409, "AlreadyReversed");
+					await _rows.InsertAsync(reversal);
+					return reversal;
+				});
+			}
 			catch (DbException ex)
 			{
-				// A second reversal of the same entry at once: the unique (member, category, source reference) index keeps one.
+				// The unique (department, reversed entry) index keeps one reversal per credit. Only a reversal that is really there is a conflict; any
+				// other failure is the caller's error to see, not a reversal that happened.
+				bool reversed;
+				try { reversed = await IsReversedAsync(departmentId, entry.Id); }
+				catch (Exception readEx) { Logging.LogException(readEx, "Activity points: a failed reversal could not be checked."); reversed = false; }
+				if (!reversed) throw;
 				Logging.LogException(ex, "Activity points: a concurrent reversal lost the race.");
 				throw Fail(409, "AlreadyReversed");
 			}
@@ -396,6 +461,9 @@ namespace Resgrid.Services
 			if (string.IsNullOrWhiteSpace(reason)) throw Fail(400, "ReasonRequired");
 			if (reason.Length > ActivityCreditCorrection.MaxReasonLength) throw Fail(400, "ReasonTooLong");
 			if (input.Quantity < 0m || input.Quantity > ActivityPointsLimits.MaxQuantity) throw Fail(400, "InvalidQuantity");
+			// Stored to two places: only an explicit zero removes a disputed credit; a positive quantity that rounds to zero (0.001) is refused.
+			var quantity = ShiftPackMath.Round(input.Quantity, 2);
+			if (input.Quantity > 0m && quantity <= 0m) throw Fail(400, "InvalidQuantity");
 			if (await _rows.CountAsync<ActivityCreditCorrection>(departmentId, new { UserId = userId, State = (int)ActivityCorrectionStates.Pending })
 				>= ActivityPointsLimits.MaxPendingCorrectionsPerMember)
 				throw Fail(400, "TooManyPending");
@@ -413,14 +481,17 @@ namespace Resgrid.Services
 					throw Fail(409, "CorrectionPending");
 				var category = string.IsNullOrWhiteSpace(input.CategoryKey) ? null : ctx.Program.Category(input.CategoryKey);
 				if (!string.IsNullOrWhiteSpace(input.CategoryKey) && category == null) throw Fail(400, "CategoryNotFound");
+				// The disputed credit's own category may since have been disabled; moving the credit to another category needs an enabled one.
+				if (category != null && !category.Enabled && !Same(category.Key, entry.CategoryKey)) throw Fail(400, "CategoryNotFound");
 				categoryKey = category?.Key ?? entry.CategoryKey;
 				occurredOn = input.OccurredOn == default ? entry.OccurredOn.Date : input.OccurredOn.Date;
 			}
 			else
 			{
 				var category = ctx.Program.Category(input.CategoryKey);
-				if (category == null) throw Fail(400, "CategoryNotFound");
-				if (input.Quantity <= 0m) throw Fail(400, "InvalidQuantity");
+				// A missing credit is asked for in a category the program still credits.
+				if (category == null || !category.Enabled) throw Fail(400, "CategoryNotFound");
+				if (quantity <= 0m) throw Fail(400, "InvalidQuantity");
 				categoryKey = category.Key;
 				occurredOn = input.OccurredOn.Date;
 			}
@@ -430,7 +501,7 @@ namespace Resgrid.Services
 			var row = new ActivityCreditCorrection
 			{
 				Id = Guid.NewGuid().ToString(), DepartmentId = departmentId, CreatedOn = now, CreatedBy = userId, UserId = userId, EntryId = entry?.Id,
-				CategoryKey = categoryKey, OccurredOn = occurredOn, Quantity = ShiftPackMath.Round(input.Quantity, 2), Reason = reason,
+				CategoryKey = categoryKey, OccurredOn = occurredOn, Quantity = quantity, Reason = reason,
 				State = (int)ActivityCorrectionStates.Pending, Revision = 1, UpdatedOn = now, UpdatedBy = userId
 			};
 			await _rows.InsertAsync(row);
@@ -467,7 +538,9 @@ namespace Resgrid.Services
 				if (row.Quantity > 0m && ctx.Program.Category(row.CategoryKey) == null) throw Fail(400, "CategoryNotFound");
 			}
 
-			// Claim the request first (a concurrent decision loses here), then write the ledger with references that make a retry idempotent.
+			// The decision and its ledger rows commit together: if a ledger write fails nothing is kept, so the request stays pending and the disputed
+			// credit unreversed (a denial or withdrawal afterwards can never leave a stray reversal). The revision-checked update makes a concurrent
+			// decision or withdrawal lose.
 			var now = Now;
 			row.State = approve ? (int)ActivityCorrectionStates.Approved : (int)ActivityCorrectionStates.Denied;
 			row.DecidedByUserId = userId;
@@ -475,35 +548,19 @@ namespace Resgrid.Services
 			row.Revision = expectedRevision + 1;
 			row.UpdatedOn = now;
 			row.UpdatedBy = userId;
-			if (!await _rows.UpdateAsync(row, expectedRevision)) throw Fail(409, "Conflict");
-
-			if (approve)
+			try
 			{
-				try
+				await InTransactionAsync(departmentId, async () =>
 				{
-					row.ResultEntryId = await ApplyCorrectionAsync(row, userId, now);
-					var claimed = row.Revision;
-					row.Revision = claimed + 1;
-					if (!await _rows.UpdateAsync(row, claimed)) throw Fail(409, "Conflict");
-				}
-				catch (Exception ex) when (ex is not ShiftPackException)
-				{
-					// Put the request back so it can be decided again (the entries written so far are found by reference on the retry).
-					Logging.LogException(ex, "Activity points: an approved correction could not be written; the request is pending again.");
-					try
-					{
-						var current = await _rows.GetAsync<ActivityCreditCorrection>(departmentId, row.Id);
-						if (current != null)
-						{
-							var at = current.Revision;
-							current.State = (int)ActivityCorrectionStates.Pending; current.DecidedByUserId = null; current.DecidedOn = null; current.ResultEntryId = null;
-							current.Revision = at + 1; current.UpdatedOn = Now; current.UpdatedBy = userId;
-							await _rows.UpdateAsync(current, at);
-						}
-					}
-					catch (Exception revertEx) { Logging.LogException(revertEx, "Activity points: a failed correction could not be put back to pending."); }
-					throw;
-				}
+					if (approve) row.ResultEntryId = await ApplyCorrectionAsync(row, userId, now);
+					if (!await _rows.UpdateAsync(row, expectedRevision)) throw Fail(409, "Conflict");
+					return row;
+				});
+			}
+			catch (Exception ex) when (ex is not ShiftPackException)
+			{
+				Logging.LogException(ex, "Activity points: a correction decision could not be written; the request is still pending.");
+				throw;
 			}
 
 			await AuditAsync(ctx, AuditLogTypes.ActivityPointsCorrectionDecided, row.Id,
@@ -523,12 +580,9 @@ namespace Resgrid.Services
 				disputed = await _rows.GetAsync<ActivityCreditEntry>(row.DepartmentId, row.EntryId);
 				if (disputed != null && Same(disputed.UserId, row.UserId) && string.IsNullOrWhiteSpace(disputed.ReversesEntryId))
 				{
+					// A credit already reversed (by hand or by an earlier decision) is not reversed twice: InsertOnceAsync finds it by the reversed entry.
 					var reference = "correction:" + row.Id + ":r";
-					var existing = (await _rows.ListAsync<ActivityCreditEntry>(row.DepartmentId, new { ReversesEntryId = disputed.Id }, 0, 1))?.FirstOrDefault();
-					if (existing != null)
-						result = existing.Id;
-					else
-						result = await InsertOnceAsync(Reversal(disputed, userId, now, (int)ActivityCreditSourceKinds.Correction, reference));
+					result = await InsertOnceAsync(Reversal(disputed, userId, now, (int)ActivityCreditSourceKinds.Correction, reference));
 				}
 			}
 			if (row.Quantity > 0m)
@@ -543,17 +597,29 @@ namespace Resgrid.Services
 			return result;
 		}
 
-		/// <summary>Inserts a referenced entry, or returns the id of the one already written with that reference.</summary>
+		/// <summary>Inserts a referenced entry, or returns the id of the one already written with that reference (for a reversal: any reversal of the
+		/// same credit, whoever wrote it; the unique (department, reversed entry) index keeps one).</summary>
 		private async Task<string> InsertOnceAsync(ActivityCreditEntry entry)
 		{
-			var existing = (await _rows.ListAsync<ActivityCreditEntry>(entry.DepartmentId, new { UserId = entry.UserId, CategoryKey = entry.CategoryKey, SourceRef = entry.SourceRef }, 0, 1))
-				?.FirstOrDefault();
+			async Task<ActivityCreditEntry> ExistingAsync()
+			{
+				if (!string.IsNullOrWhiteSpace(entry.ReversesEntryId))
+				{
+					var reversal = (await _rows.ListAsync<ActivityCreditEntry>(entry.DepartmentId, new { ReversesEntryId = entry.ReversesEntryId }, 0, 1))?.FirstOrDefault();
+					if (reversal != null) return reversal;
+				}
+				return (await _rows.ListAsync<ActivityCreditEntry>(entry.DepartmentId, new { UserId = entry.UserId, CategoryKey = entry.CategoryKey, SourceRef = entry.SourceRef }, 0, 1))
+					?.FirstOrDefault();
+			}
+
+			var existing = await ExistingAsync();
 			if (existing != null) return existing.Id;
 			try { await _rows.InsertAsync(entry); }
 			catch (DbException)
 			{
-				existing = (await _rows.ListAsync<ActivityCreditEntry>(entry.DepartmentId, new { UserId = entry.UserId, CategoryKey = entry.CategoryKey, SourceRef = entry.SourceRef }, 0, 1))
-					?.FirstOrDefault();
+				// Outside a transaction a concurrent writer's row can be read back; inside one the failure rolls the whole decision back instead.
+				if (_uow?.Transaction != null) throw;
+				existing = await ExistingAsync();
 				if (existing != null) return existing.Id;
 				throw;
 			}
@@ -613,10 +679,16 @@ namespace Resgrid.Services
 			return report;
 		}
 
+		/// <summary>The marker of a complete sync for the year under one program revision: a saved program (a new derived category) syncs again at
+		/// once, and a run that started under an older revision never marks the new one done.</summary>
+		private static string SyncMarkerKey(Ctx ctx, int year) =>
+			SyncCooldownPrefix + ctx.DepartmentId.ToString(CultureInfo.InvariantCulture) + ":" + year.ToString(CultureInfo.InvariantCulture) + ":r"
+			+ ctx.Revision.ToString(CultureInfo.InvariantCulture);
+
 		/// <summary>The sync before a report, skipped when a complete one ran for the year in the last minutes (a page reload or CSV download).</summary>
 		private async Task<ActivityPointsSyncResult> AutoSyncAsync(Ctx ctx, int year, CancellationToken cancellationToken)
 		{
-			var key = SyncCooldownPrefix + ctx.DepartmentId.ToString(CultureInfo.InvariantCulture) + ":" + year.ToString(CultureInfo.InvariantCulture);
+			var key = SyncMarkerKey(ctx, year);
 			try
 			{
 				if (_cache != null && !string.IsNullOrEmpty(await _cache.GetStringAsync(key)))
@@ -649,10 +721,11 @@ namespace Resgrid.Services
 				report.DepartmentCalls = await DepartmentCallsAsync(ctx, start, end);
 			cancellationToken.ThrowIfCancellationRequested();
 
-			var entries = ownUserId != null
-				? await ListAllAsync<ActivityCreditEntry>(ctx.DepartmentId, new { UserId = ownUserId }, ActivityPointsLimits.MaxLedgerRows)
-				: await ListAllAsync<ActivityCreditEntry>(ctx.DepartmentId, null, ActivityPointsLimits.MaxLedgerRows);
-			report.Truncated = entries.Count >= ActivityPointsLimits.MaxLedgerRows;
+			// Only the program year's rows are read (older years never fill the limit); one row past the limit tells a full year from a cut one.
+			var entries = await ListYearAsync(ctx.DepartmentId, ownUserId != null ? new { UserId = ownUserId } : null, start, end, ActivityPointsLimits.MaxLedgerRows + 1,
+				cancellationToken);
+			report.Truncated = entries.Count > ActivityPointsLimits.MaxLedgerRows;
+			if (report.Truncated) entries = entries.Take(ActivityPointsLimits.MaxLedgerRows).ToList();
 			var byUser = entries.Where(e => e != null && !string.IsNullOrWhiteSpace(e.UserId) && e.OccurredOn.Date >= start && e.OccurredOn.Date < end)
 				.GroupBy(e => e.UserId, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.ToList(), StringComparer.OrdinalIgnoreCase);
 

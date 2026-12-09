@@ -985,11 +985,17 @@
   <data name="DeclineAll" xml:space="preserve">
     <value>Απόρριψη όλων</value>
   </data>
+  <data name="DeclineUnbid" xml:space="preserve">
+    <value>Απόρριψη θέσεων χωρίς αίτηση</value>
+  </data>
+  <data name="ForceHireNextChanged" xml:space="preserve">
+    <value>Το επόμενο μέλος της λίστας άλλαξε από τότε που εμφανίστηκε η επιβεβαίωση, οπότε δεν ανατέθηκε κανείς. Ελέγξτε ποιος εμφανίζεται τώρα και επιβεβαιώστε ξανά.</value>
+  </data>
   <data name="BatchOfferHelp" xml:space="preserve">
     <value>Η αποδοχή μίας θέσης αποσύρει τις υπόλοιπες. Η απόρριψη τις απορρίπτει όλες.</value>
   </data>
   <data name="BatchPostingHelp" xml:space="preserve">
-    <value>Υποβάλετε αίτηση για τη θέση που θέλετε· οι θέσεις κατακυρώνονται με τη σειρά της λίστας όταν λήξουν οι αιτήσεις. Η απόρριψη τις απορρίπτει όλες.</value>
+    <value>Υποβάλετε αίτηση για τη θέση που θέλετε· οι θέσεις κατακυρώνονται με τη σειρά της λίστας όταν λήξουν οι αιτήσεις. Η απόρριψη απορρίπτει κάθε θέση για την οποία δεν έχετε κάνει αίτηση· οι αιτήσεις σας ισχύουν μέχρι να λήξουν οι αιτήσεις.</value>
   </data>
   <data name="BidPlaced" xml:space="preserve">
     <value>Η αίτηση υποβλήθηκε</value>
@@ -1101,6 +1107,12 @@
   </data>
   <data name="Error.Inactive" xml:space="preserve">
     <value>Η λίστα είναι αρχειοθετημένη.</value>
+  </data>
+  <data name="Error.InvalidValue" xml:space="preserve">
+    <value>{0}: Η τιμή που εισαγάγατε δεν είναι έγκυρη.</value>
+  </data>
+  <data name="ArchivedListName" xml:space="preserve">
+    <value>{0} (αρχειοθετημένη)</value>
   </data>
   <data name="PolicyError.UnknownStyle" xml:space="preserve">
     <value>Επιλέξτε τύπο λίστας.</value>

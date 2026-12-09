@@ -1106,4 +1106,20 @@
     <value>Pujas de turnos</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="BoardChanged" xml:space="preserve">
+    <value>Esta ronda cambió mientras introducías una elección. Registra o borra la elección, o recarga para ver el tablero actual.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BoardUnavailable" xml:space="preserve">
+    <value>Este tablero ya no se actualiza: la ronda, las pujas o tu acceso a ellas cambiaron. Recarga la página.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReloadBoard" xml:space="preserve">
+    <value>Recargar</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefOptionsKept" xml:space="preserve">
+    <value>Los grupos de relevo que ofrece este borrador. Si eliges otra regla de relevo, se ofrecen en su lugar todos los grupos de esa regla.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

@@ -16,7 +16,8 @@ namespace Resgrid.Services
 	/// <summary>The credit sync of <see cref="ActivityPointsService"/>: derived credits for a program year, idempotent and bounded per run.</summary>
 	public sealed partial class ActivityPointsService
 	{
-		/// <summary>Calendar items looked up one by one when a check-in's item is outside the range read.</summary>
+		/// <summary>Calendar items looked up one by one when a check-in's item is not among the department's schedule items (an older item kind);
+		/// past it the run is incomplete.</summary>
 		private const int MaxCalendarLookups = 200;
 
 		/// <summary>Longest calendar attendance credited in hours (a check-out left open longer is not counted as hours).</summary>
@@ -72,7 +73,7 @@ namespace Resgrid.Services
 				try
 				{
 					if (_cache != null)
-						await _cache.SetStringAsync(SyncCooldownPrefix + departmentId.ToString(CultureInfo.InvariantCulture) + ":" + year.ToString(CultureInfo.InvariantCulture), "1", SyncCooldown);
+						await _cache.SetStringAsync(SyncMarkerKey(ctx, year), "1", SyncCooldown);
 				}
 				catch (Exception ex) { Logging.LogException(ex, "Activity points: the sync marker could not be written."); }
 			}
@@ -92,6 +93,14 @@ namespace Resgrid.Services
 			var untilUtc = ToUtc(ctx.Department, end);
 			if (untilUtc > now) untilUtc = now;
 			if (untilUtc <= fromUtc) return result;
+
+			// While a maintenance operation has paused data entry the sync writes nothing (a report stays read-only) and says so.
+			if (await IsDepartmentLockedAsync(ctx.DepartmentId))
+			{
+				result.Locked = true;
+				result.Complete = false;
+				return result;
+			}
 
 			var members = await MembersAsync(ctx.DepartmentId);
 			var candidates = new List<Candidate>();
@@ -113,7 +122,7 @@ namespace Resgrid.Services
 			var trainingCategories = categories.Where(c => c.Kind == (int)ActivityKinds.Training).ToList();
 			if (trainingCategories.Count > 0) await Read("training", () => TrainingCandidatesAsync(ctx, trainingCategories, fromUtc, untilUtc));
 			var calendarCategories = categories.Where(c => CalendarKinds.Contains(c.Kind)).ToList();
-			if (calendarCategories.Count > 0) await Read("calendar", () => CalendarCandidatesAsync(ctx, calendarCategories, fromUtc, untilUtc));
+			if (calendarCategories.Count > 0) await Read("calendar", () => CalendarCandidatesAsync(ctx, calendarCategories, fromUtc, untilUtc, result));
 			var dutyCategories = categories.Where(c => c.Kind == (int)ActivityKinds.DutyShift).ToList();
 			if (dutyCategories.Count > 0) await Read("roster", () => DutyCandidatesAsync(ctx, dutyCategories, fromUtc, untilUtc, cancellationToken));
 
@@ -134,11 +143,13 @@ namespace Resgrid.Services
 				if (!members.TryGetValue(candidate.UserId, out var memberId)) continue;
 				var day = candidate.OccurredOn.Date;
 				if (day < start || day >= end || day > todayLocal) continue;
-				if (candidate.Quantity <= 0m || candidate.Quantity > ActivityPointsLimits.MaxQuantity) continue;
+				// The stored (two-place) quantity decides: a credit that would be written as zero never takes the member's reference.
+				var quantity = ShiftPackMath.Round(candidate.Quantity, 2);
+				if (quantity <= 0m || quantity > ActivityPointsLimits.MaxQuantity) continue;
 				if (!seen.Add((memberId.ToLowerInvariant(), candidate.CategoryKey.ToLowerInvariant(), candidate.SourceRef))) continue;
 				list.Add(new Candidate
 				{
-					UserId = memberId, CategoryKey = candidate.CategoryKey, SourceRef = candidate.SourceRef, OccurredOn = day, Quantity = ShiftPackMath.Round(candidate.Quantity, 2),
+					UserId = memberId, CategoryKey = candidate.CategoryKey, SourceRef = candidate.SourceRef, OccurredOn = day, Quantity = quantity,
 					Label = Trim(candidate.Label, ActivityPointsLimits.MaxLabelLength), SourceKind = candidate.SourceKind
 				});
 			}
@@ -180,15 +191,22 @@ namespace Resgrid.Services
 							CategoryKey = candidate.CategoryKey, OccurredOn = candidate.OccurredOn, Quantity = candidate.Quantity, SourceKind = candidate.SourceKind,
 							SourceRef = candidate.SourceRef, Label = candidate.Label
 						};
+						Exception failure = null;
 						try { await _rows.InsertAsync(entry); }
-						catch (DbException)
+						catch (DbException ex)
 						{
-							// Another sync wrote the same credit first: the unique (member, category, reference) index keeps one.
-							continue;
+							// Another sync wrote the same credit first (the unique (member, category, reference) index keeps one): skipped only when that
+							// credit is really there. Any other failure stops the run incomplete, so the next one retries.
+							if (await CreditExistsAsync(entry)) continue;
+							failure = ex;
 						}
 						catch (Exception ex) when (ex is not OperationCanceledException)
 						{
-							Logging.LogException(ex, "Activity points: a synced credit could not be written; the sync stopped.");
+							failure = ex;
+						}
+						if (failure != null)
+						{
+							Logging.LogException(failure, "Activity points: a synced credit could not be written; the sync stopped.");
 							result.NotRead.Add("write");
 							result.Complete = false;
 							return;
@@ -197,6 +215,33 @@ namespace Resgrid.Services
 						result.AddedByCategory[candidate.CategoryKey] = (result.AddedByCategory.TryGetValue(candidate.CategoryKey, out var n) ? n : 0) + 1;
 					}
 				}
+			}
+		}
+
+		/// <summary>The credit with the entry's member, category and source reference is in the ledger (false when it cannot be read).</summary>
+		private async Task<bool> CreditExistsAsync(ActivityCreditEntry entry)
+		{
+			try
+			{
+				return ((await _rows.ListAsync<ActivityCreditEntry>(entry.DepartmentId, new { UserId = entry.UserId, CategoryKey = entry.CategoryKey, SourceRef = entry.SourceRef }, 0, 1))
+					?? new List<ActivityCreditEntry>()).Count > 0;
+			}
+			catch (Exception ex) when (ex is not OperationCanceledException)
+			{
+				Logging.LogException(ex, "Activity points: a failed credit write could not be checked.");
+				return false;
+			}
+		}
+
+		/// <summary>The department is under a maintenance lock (data entry paused). A lock that cannot be read counts as none, like the request filter.</summary>
+		private async Task<bool> IsDepartmentLockedAsync(int departmentId)
+		{
+			if (_departmentLocks == null) return false;
+			try { return await _departmentLocks.IsDepartmentLockedAsync(departmentId); }
+			catch (Exception ex)
+			{
+				Logging.LogException(ex, "Activity points: the department lock could not be read.");
+				return false;
 			}
 		}
 
@@ -331,22 +376,35 @@ namespace Resgrid.Services
 
 		// ---------------------------------------------------------------- calendar
 
-		/// <summary>Check-ins on calendar items of the category's types: one credit per member and item (hours from check-in to check-out).</summary>
-		private async Task<List<Candidate>> CalendarCandidatesAsync(Ctx ctx, List<ActivityPointsCategory> categories, DateTime fromUtc, DateTime untilUtc)
+		/// <summary>
+		/// Check-ins on calendar items of the category's types: one credit per member and item (hours from check-in to check-out). The check-in's
+		/// time decides the year, so every schedule item of the department is read (an edited check-in can sit far from its item's dates); an older
+		/// item kind is looked up by id, and past <see cref="MaxCalendarLookups"/> the run is marked incomplete rather than dropping attendance.
+		/// </summary>
+		private async Task<List<Candidate>> CalendarCandidatesAsync(Ctx ctx, List<ActivityPointsCategory> categories, DateTime fromUtc, DateTime untilUtc,
+			ActivityPointsSyncResult result)
 		{
 			var checkIns = ((await _calendar.GetCheckInsByDepartmentDateRangeAsync(ctx.DepartmentId, fromUtc, untilUtc)) ?? new List<CalendarItemCheckIn>())
 				.Where(c => c != null && c.DepartmentId == ctx.DepartmentId && !string.IsNullOrWhiteSpace(c.UserId) && c.CheckInTime >= fromUtc && c.CheckInTime < untilUtc)
 				.ToList();
 			if (checkIns.Count == 0) return new List<Candidate>();
 
+			// The same single read the range overload makes (it filters the department's items in memory), without the date filter.
 			var items = new Dictionary<int, CalendarItem>();
-			foreach (var item in (await _calendar.GetAllCalendarItemsForDepartmentInRangeAsync(ctx.DepartmentId, fromUtc.AddDays(-7), untilUtc.AddDays(1))) ?? new List<CalendarItem>())
+			foreach (var item in (await _calendar.GetAllCalendarItemsForDepartmentAsync(ctx.DepartmentId)) ?? new List<CalendarItem>())
 				if (item != null && item.DepartmentId == ctx.DepartmentId)
 					items[item.CalendarItemId] = item;
 			var lookups = 0;
-			foreach (var id in checkIns.Select(c => c.CalendarItemId).Distinct().Where(id => !items.ContainsKey(id)))
+			foreach (var id in checkIns.Select(c => c.CalendarItemId).Distinct().Where(id => !items.ContainsKey(id)).OrderBy(id => id))
 			{
-				if (++lookups > MaxCalendarLookups) break;
+				if (++lookups > MaxCalendarLookups)
+				{
+					Logging.LogError("Activity points: more than " + MaxCalendarLookups.ToString(CultureInfo.InvariantCulture) + " calendar items had to be looked up one by one for department "
+						+ ctx.DepartmentId.ToString(CultureInfo.InvariantCulture) + "; the sync is incomplete.");
+					if (!result.NotRead.Contains("calendar")) result.NotRead.Add("calendar");
+					result.Complete = false;
+					break;
+				}
 				var item = await _calendar.GetCalendarItemByIdAsync(id);
 				if (item != null && item.DepartmentId == ctx.DepartmentId) items[id] = item;
 			}
@@ -381,21 +439,24 @@ namespace Resgrid.Services
 
 		// ---------------------------------------------------------------- duty shifts
 
-		/// <summary>Shift days the roster resolver puts the member on duty for (confirmed, not on leave), finished before now: one credit per
-		/// member and shift day (hours: the day's on-duty segments).</summary>
+		/// <summary>
+		/// Shift days the roster resolver puts the member on duty for (confirmed, not on leave): one credit per member and shift day (hours: all the
+		/// day's on-duty segments), written only once every one of them has ended, so an early relief segment never credits the day short. The day
+		/// belongs to the window its first segment starts in; the roster is read a longest shift either side so no segment of such a day is missed.
+		/// </summary>
 		private async Task<List<Candidate>> DutyCandidatesAsync(Ctx ctx, List<ActivityPointsCategory> categories, DateTime fromUtc, DateTime untilUtc,
 			CancellationToken cancellationToken)
 		{
 			var now = Now;
+			var span = Math.Max(2, await _roster.GetLookBackDaysAsync(ctx.DepartmentId));
 			var segments = new Dictionary<(string User, int Day, DateTime Start, DateTime End), RosterSegment>();
-			foreach (var (from, until) in Months(fromUtc, untilUtc))
+			foreach (var (from, until) in Months(fromUtc.AddDays(-span), untilUtc.AddDays(span)))
 			{
 				cancellationToken.ThrowIfCancellationRequested();
 				var window = await _roster.ResolveAsync(ctx.DepartmentId, from, until, new RosterResolveOptions { IncludeStatic = false }, cancellationToken);
 				foreach (var segment in window?.Segments ?? new List<RosterSegment>())
 				{
 					if (segment == null || !segment.IsOnDuty || !segment.ShiftDayId.HasValue || string.IsNullOrWhiteSpace(segment.UserId)) continue;
-					if (segment.StartsOnUtc < fromUtc || segment.StartsOnUtc >= untilUtc || segment.EndsOnUtc > now) continue;
 					segments.TryAdd((segment.UserId.ToLowerInvariant(), segment.ShiftDayId.Value, segment.StartsOnUtc, segment.EndsOnUtc), segment);
 				}
 			}
@@ -403,7 +464,9 @@ namespace Resgrid.Services
 			var list = new List<Candidate>();
 			foreach (var day in segments.Values.GroupBy(s => (User: s.UserId.ToLowerInvariant(), Day: s.ShiftDayId.Value)))
 			{
+				if (day.Any(s => s.EndsOnUtc > now)) continue;
 				var first = day.OrderBy(s => s.StartsOnUtc).First();
+				if (first.StartsOnUtc < fromUtc || first.StartsOnUtc >= untilUtc) continue;
 				var hours = day.Sum(s => s.Hours);
 				foreach (var category in categories)
 				{

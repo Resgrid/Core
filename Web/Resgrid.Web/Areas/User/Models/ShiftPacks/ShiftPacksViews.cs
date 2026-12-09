@@ -1,10 +1,21 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using Resgrid.Model.Services;
 using Resgrid.Model.ShiftPacks;
 
 namespace Resgrid.Web.Areas.User.Models.ShiftPacks
 {
+	/// <summary>Numbers the pack forms post back.</summary>
+	public static class ShiftPackFormat
+	{
+		/// <summary>
+		/// An editable decimal as the invariant culture writes it, every stored digit kept (no exponent, no trailing zeros), so a save that does
+		/// not touch the field posts the stored value back unchanged.
+		/// </summary>
+		public static string Exact(decimal value) => value.ToString("0.############################", CultureInfo.InvariantCulture);
+	}
+
 	/// <summary>The flash message and error the pack pages show once after a redirect.</summary>
 	public sealed class ShiftPacksShellView
 	{
@@ -103,6 +114,8 @@ namespace Resgrid.Web.Areas.User.Models.ShiftPacks
 	public sealed class EccPairingPageView
 	{
 		public EccPairingView Pairing { get; set; }
+		/// <summary>The roster could not be read: no range was checked, and the page shows neither the range nor "no findings".</summary>
+		public bool RosterUnavailable { get; set; }
 		public List<int> DayOptions { get; set; } = new List<int>();
 		public Dictionary<int, string> Roles { get; set; } = new Dictionary<int, string>();
 		public EccPackSettings Settings { get; set; }

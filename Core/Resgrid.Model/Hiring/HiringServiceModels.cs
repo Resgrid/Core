@@ -314,6 +314,25 @@ namespace Resgrid.Model.Hiring
 		public DateTime? PostingClosesOnUtc { get; set; }
 
 		public CampaignPreview Delivery { get; set; }
+
+		/// <summary>
+		/// Some seat has a member to offer, so the start would go ahead (a batch starts every seat that has one). <see cref="Candidates"/>,
+		/// <see cref="Skipped"/> and <see cref="Delivery"/> describe the first seat with a member to offer (the first seat when none has).
+		/// </summary>
+		public bool CanStart { get; set; }
+
+		/// <summary>Every seat of the start in request order, each with its own members (one entry for a single vacancy).</summary>
+		public List<RankedSeatPreview> Seats { get; set; } = new List<RankedSeatPreview>();
+	}
+
+	/// <summary>One seat of a ranked or posting preview: who would be offered and who is left out.</summary>
+	public sealed class RankedSeatPreview
+	{
+		public int StaffingVacancyId { get; set; }
+
+		public List<CampaignCandidate> Candidates { get; set; } = new List<CampaignCandidate>();
+
+		public List<CampaignCandidate> Skipped { get; set; } = new List<CampaignCandidate>();
 	}
 
 	/// <summary>A forced hire (mandatory overtime, holdover): the mandatory list's next member, or a chosen one with an override reason.</summary>
@@ -335,8 +354,17 @@ namespace Resgrid.Model.Hiring
 		/// <summary>Goes ahead past a labor rule that needs a reason (recorded through the SM4 gate).</summary>
 		public string LaborRuleReason { get; set; }
 
-		/// <summary>Holdover: keep the member from the shift ending now (the list is a holdover order).</summary>
+		/// <summary>
+		/// Holdover: keep the member from the shift ending now (the list is a holdover order). A holdover may take a seat that has started and
+		/// that the start-time sweep marked Expired, until the seat ends.
+		/// </summary>
 		public bool IsHoldover { get; set; }
+
+		/// <summary>
+		/// A precondition, not a choice: the member the confirmation showed. When the list's pick is now someone else nobody is assigned and the
+		/// forced hire fails <see cref="HiringErrors.Conflict"/>, so the manager sees the new order first. Null: no check.
+		/// </summary>
+		public string ExpectedUserId { get; set; }
 	}
 
 	public sealed class ForcedHireResult

@@ -412,7 +412,10 @@ namespace Resgrid.Web.Services.Controllers.v4
 			if (refusal != null)
 				return refusal;
 			var to = toUtc ?? DateTime.UtcNow;
-			var from = fromUtc ?? to.AddDays(-90);
+			// A window end with no representable default start (90 days before it) is a bad window, not a server error.
+			if (!fromUtc.HasValue && to < DateTime.MinValue.AddDays(DefaultMetricsDays))
+				return Failure(StatusCodes.Status400BadRequest, "invalid_window");
+			var from = fromUtc ?? to.AddDays(-DefaultMetricsDays);
 			if (from >= to || (to - from).TotalDays > 366)
 				return Failure(StatusCodes.Status400BadRequest, "invalid_window");
 			var metrics = await _metrics.GetFillMetricsAsync(DepartmentId, from, to, callbackListId, cancellationToken);
@@ -452,9 +455,14 @@ namespace Resgrid.Web.Services.Controllers.v4
 			});
 		}
 
-		/// <summary>Equalization of one list as of a moment (default now): each member's hours this period, the spread and standard deviation. Managers only.</summary>
+		/// <summary>
+		/// Equalization of one list as of a moment (default now): each member's hours this period, the spread and standard deviation, members in
+		/// the list's ranked order (exempt members last, position 0). Managers only. An as-of moment within two days of the calendar's ends is a
+		/// 400 (invalid_date): the worked-hours window runs to the end of the as-of day in the department's time zone.
+		/// </summary>
 		[HttpGet("GetEqualization")]
 		[ProducesResponseType(StatusCodes.Status200OK)]
+		[ProducesResponseType(StatusCodes.Status400BadRequest)]
 		[ProducesResponseType(StatusCodes.Status403Forbidden)]
 		[ProducesResponseType(StatusCodes.Status404NotFound)]
 		public async Task<ActionResult<CallbackListsApiResult<CallbackEqualizationData>>> GetEqualization(int callbackListId, DateTime? asOfUtc = null,
@@ -463,6 +471,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 			var refusal = await ViewerRefusalAsync();
 			if (refusal != null)
 				return refusal;
+			if (asOfUtc.HasValue && !IsSupportedAsOf(asOfUtc.Value))
+				return Failure(StatusCodes.Status400BadRequest, "invalid_date");
 			var equalization = await _metrics.GetEqualizationAsync(DepartmentId, callbackListId, asOfUtc ?? DateTime.UtcNow, cancellationToken);
 			if (equalization == null)
 				return Refuse(HiringErrors.NotFound);
@@ -478,6 +488,16 @@ namespace Resgrid.Web.Services.Controllers.v4
 				Average = equalization.Average
 			});
 		}
+
+		/// <summary>The default fill-metrics window, in days before its end.</summary>
+		internal const int DefaultMetricsDays = 90;
+
+		/// <summary>
+		/// An as-of moment the equalization can read around: the department's local day and the day after it must exist, so the first and
+		/// last two days of the calendar are refused (a time zone can move the local day by up to one).
+		/// </summary>
+		internal static bool IsSupportedAsOf(DateTime asOfUtc) =>
+			asOfUtc >= DateTime.MinValue.AddDays(2) && asOfUtc <= DateTime.MaxValue.AddDays(-2);
 
 		#endregion Metrics
 

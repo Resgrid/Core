@@ -410,6 +410,9 @@ namespace Resgrid.Web.Areas.User.Models.ShiftCallbacks
 
 		public string Error { get; set; }
 
+		/// <summary>The start would go ahead: some seat has a member to offer (a batch whose first seat has none can still start the others).</summary>
+		public bool CanStart { get; set; }
+
 		// ---- Workforce Pro SM6 hiring assistant ----
 
 		/// <summary>The vacancies being started (more than one: a ranked batch).</summary>
@@ -494,6 +497,9 @@ namespace Resgrid.Web.Areas.User.Models.ShiftCallbacks
 
 		/// <summary>Holdover: keep a member from the shift ending now (the seat may have started).</summary>
 		public bool Holdover { get; set; }
+
+		/// <summary>The member the confirmation showed: a precondition (the hire refuses when the list now picks someone else), not a choice.</summary>
+		public string ExpectedUserId { get; set; }
 	}
 
 	/// <summary>Workforce Pro SM6 forced hire confirmation: the list's next member, who is passed over and why, and an optional chosen member.</summary>
@@ -536,6 +542,12 @@ namespace Resgrid.Web.Areas.User.Models.ShiftCallbacks
 		public List<CallbackChoice> Members { get; set; } = new List<CallbackChoice>();
 
 		public List<CallbackChoice> OverrideReasons { get; set; } = new List<CallbackChoice>();
+
+		/// <summary>Why the chosen list has nobody to assign (the list picker stays, so another list can be chosen); confirmation is off.</summary>
+		public string Error { get; set; }
+
+		/// <summary>The seat started and the start-time sweep expired it unfilled: only a holdover can still take it.</summary>
+		public bool HoldoverOnly { get; set; }
 	}
 
 	/// <summary>Stop a campaign or cancel a vacancy: a reason code.</summary>
@@ -577,7 +589,7 @@ namespace Resgrid.Web.Areas.User.Models.ShiftCallbacks
 	{
 		public List<MyOfferRow> Offers { get; set; } = new List<MyOfferRow>();
 
-		/// <summary>Workforce Pro SM6 multi-vacancy batches: the member picks one seat (accepting one withdraws the rest; declining declines all).</summary>
+		/// <summary>Workforce Pro SM6 multi-vacancy batches: the member picks one seat (accepting one withdraws the rest; declining declines every seat not yet answered, never a standing bid).</summary>
 		public List<MyOfferBatch> Batches { get; set; } = new List<MyOfferBatch>();
 
 		/// <summary>The member may open My lists (their place and offer history).</summary>
@@ -590,8 +602,14 @@ namespace Resgrid.Web.Areas.User.Models.ShiftCallbacks
 
 		public bool IsPosting { get; set; }
 
-		/// <summary>The offer whose decline declines the whole batch.</summary>
+		/// <summary>
+		/// An unanswered seat whose decline declines every seat not yet answered (0: every seat holds a bid, so there is nothing to decline; a
+		/// decline never withdraws a standing bid).
+		/// </summary>
 		public int DeclineOfferId { get; set; }
+
+		/// <summary>Some seat holds a bid: the decline covers only the seats without one.</summary>
+		public bool HasBid { get; set; }
 	}
 
 	public sealed class MyOfferRow

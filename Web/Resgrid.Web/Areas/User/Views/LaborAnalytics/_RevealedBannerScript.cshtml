@@ -1,0 +1,12 @@
+@*
+    A page a *Revealed action rendered in plain text keeps the ADP banner for its Conceal button, so the reader can take the figures off the
+    page at once instead of waiting for the grant to expire. The reveal module hides Conceal while it initializes (it revealed nothing itself),
+    so render this after _AdpRevealScripts: it runs after the module, shows Conceal and hides Verify and reveal (the page is already revealed).
+    Conceal runs the page's conceal hook (window.resgridAdpPageConcealed), which hands the content to concealServerContent.
+*@
+<script type="text/javascript">
+    $(function () {
+        $('#adpRevealButton').hide();
+        $('#adpConcealButton').show();
+    });
+</script>

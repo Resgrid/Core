@@ -1669,6 +1669,9 @@
   <data name="Warning_pay_codes_not_in_layout" xml:space="preserve">
     <value>Some pay codes have no column for their hours or units in this layout, so those values are not in the file. Add the codes to a column's PayCodes or map them to a code a column takes.</value>
   </data>
+  <data name="Warning_rates_merged" xml:space="preserve">
+    <value>Some rows of this layout take lines paid at different rates (one row per member, or a rate column across several pay codes), so their rate is left blank. Check those rates in your payroll system, or use a grouping per period or per day, which keeps each rate on its own row.</value>
+  </data>
   <data name="When" xml:space="preserve">
     <value>When</value>
   </data>

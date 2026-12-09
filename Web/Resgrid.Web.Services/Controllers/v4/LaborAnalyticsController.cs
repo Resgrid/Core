@@ -183,7 +183,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 		public async Task<ActionResult<LaborAnalyticsApiResult<LaborBudgetView>>> GetBudget(string id) => Reply(await _analytics.GetBudgetAsync(Actor, RequiredId(id)));
 
 		/// <summary>Adds (Id empty) or changes a budget. The figures are sealed (ADP) under the grant header; on a change a null OvertimeAmount keeps
-		/// the sealed amount, hours and note.</summary>
+		/// the sealed amount, hours and note, and the change sends the Revision it read (400 InvalidInput without it, 409 Conflict when stale).</summary>
 		[HttpPost("SaveBudget")]
 		[ProducesResponseType(StatusCodes.Status200OK)]
 		public async Task<ActionResult<LaborAnalyticsApiResult<LaborBudgetView>>> SaveBudget([FromBody] LaborBudgetInput input) =>
@@ -207,6 +207,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 			return Reply(sources, sources.Count);
 		}
 
+		/// <summary>Adds (Id empty, Revision 0) or changes a funding source; a change sends the Revision it read (400 InvalidInput without it, 409
+		/// Conflict when stale). A new source is always active.</summary>
 		[HttpPost("SaveFundingSource")]
 		[ProducesResponseType(StatusCodes.Status200OK)]
 		public async Task<ActionResult<LaborAnalyticsApiResult<WorkforceFundingSource>>> SaveFundingSource([FromBody] LaborFundingSourceApiInput input)
@@ -219,7 +221,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 			}));
 		}
 
-		/// <summary>Deletes a source nothing is tagged to (409 FundingSourceInUse otherwise: archive it instead).</summary>
+		/// <summary>Deletes a source no existing time entry is tagged to (409 FundingSourceInUse otherwise: archive it instead); tags left behind by
+		/// deleted time entries go with it.</summary>
 		[HttpDelete("DeleteFundingSource/{id}")]
 		[ProducesResponseType(StatusCodes.Status200OK)]
 		public async Task<ActionResult<LaborAnalyticsApiResult<bool>>> DeleteFundingSource(string id)
@@ -237,7 +240,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 			return Reply(page, page.Entries.Count);
 		}
 
-		/// <summary>Tags time entries to one source (an entry has one source; tagging to another moves it), or removes their tags (FundingSourceId empty).</summary>
+		/// <summary>Tags time entries to one source (an entry has one source; tagging to another moves it), or removes their tags (FundingSourceId
+		/// empty; an entry that no longer exists can still have its tag removed by id). At most 500 entries per request.</summary>
 		[HttpPost("TagEntries")]
 		[ProducesResponseType(StatusCodes.Status200OK)]
 		public async Task<ActionResult<LaborAnalyticsApiResult<LaborTagResult>>> TagEntries([FromBody] LaborTagInput input) =>
@@ -258,7 +262,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 		public async Task<ActionResult<LaborAnalyticsApiResult<LaborSavedReportView>>> GetSavedReport(string id) => Reply(await _analytics.GetSavedReportAsync(Actor, RequiredId(id)));
 
 		/// <summary>Adds (Id empty) or changes a saved report: a view and its filters. A shared one needs the seat and View labor analytics or
-		/// Manage pay setup; a private one is the member's own.</summary>
+		/// Manage pay setup; a private one is the member's own. A change sends the Revision it read (400 InvalidInput without it).</summary>
 		[HttpPost("SaveReport")]
 		[ProducesResponseType(StatusCodes.Status200OK)]
 		public async Task<ActionResult<LaborAnalyticsApiResult<LaborSavedReportView>>> SaveReport([FromBody] LaborSavedReportInput input) =>

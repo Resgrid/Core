@@ -30,7 +30,8 @@ namespace Resgrid.Model.LaborAnalytics
 
 	/// <summary>
 	/// The SM7 pay facts of a range (IWorkforcePayService.GetLaborAnalyticsFactsAsync): one fact per pay line dated in the range of every
-	/// timecard overlapping it, the leave balances per member and bank, and (money readers) the members' hourly rates.
+	/// timecard overlapping it and, when the caller asks for balances, the leave balances per member and bank and (money readers) the members'
+	/// hourly rates.
 	/// </summary>
 	public sealed class LaborFactsResult
 	{
@@ -171,8 +172,10 @@ namespace Resgrid.Model.LaborAnalytics
 		public decimal TotalKnown { get; set; }
 		public decimal TotalPattern { get; set; }
 		public decimal TotalForecast { get; set; }
-		/// <summary>The roster or time-off read failed: the known figures are missing, not zero.</summary>
+		/// <summary>The roster or time-off read failed, or the roster could not read leave: the known figures are missing, not zero.</summary>
 		public bool KnownUnavailable { get; set; }
+		/// <summary>The history read (past approved time off, past vacancies) failed: the pattern figures are missing, not zero.</summary>
+		public bool HistoryUnavailable { get; set; }
 	}
 
 	public sealed class LaborEqualizationReport : LaborReportBase
@@ -241,7 +244,7 @@ namespace Resgrid.Model.LaborAnalytics
 		public decimal? OvertimeHours { get; set; }
 		public string Note { get; set; }
 		public bool IsArchived { get; set; }
-		/// <summary>The Revision the caller read (0 for a new budget; a stale one is a 409 Conflict).</summary>
+		/// <summary>The Revision the caller read: 0 for a new budget; required on a change (400 InvalidInput without it, 409 Conflict when stale).</summary>
 		public int Revision { get; set; }
 	}
 
@@ -298,6 +301,7 @@ namespace Resgrid.Model.LaborAnalytics
 		public string ViewKey { get; set; }
 		public LaborReportFilter Filter { get; set; }
 		public bool IsShared { get; set; }
+		/// <summary>The Revision the caller read: 0 for a new report; required on a change (400 InvalidInput without it, 409 Conflict when stale).</summary>
 		public int Revision { get; set; }
 	}
 

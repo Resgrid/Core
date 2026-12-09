@@ -26,9 +26,10 @@ namespace Resgrid.Web.Services.Controllers.v4
 	/// offers with the answer (by offer id, or by the token a "VO:{token}" push carried). Every action is 404 while the department's
 	/// Shifts.Vacancies flag (or the Shifts module) is off; <see cref="IVacancyService"/> decides every right (Manage Shifts, group-scoped).
 	/// Workforce Pro SM6 (shifts plan §4.11) adds ranked and posting campaigns (one vacancy or a multi-vacancy batch), forced hire and the
-	/// member's batch offers; those also need Workforce.HiringAssistant, the add-on in force and the caller's seat (forced hire also Manage
-	/// Callback Lists), and answer a refusal in <c>Error</c> (snake_case HiringErrors, or VacancyErrors when the vacancy refused). The ranking
-	/// lists themselves are on the CallbackLists controller.
+	/// member's batch offers. Starting a ranked or posting campaign and forced hire also need Workforce.HiringAssistant, the add-on in force
+	/// and the caller's seat (forced hire also Manage Callback Lists), and answer a refusal in <c>Error</c> (snake_case HiringErrors, or
+	/// VacancyErrors when the vacancy refused). A member's batch offers (GetBatchOffers) and the answer to any offer need only the vacancy
+	/// gate above: an offer already sent stays answerable. The ranking lists themselves are on the CallbackLists controller.
 	/// </summary>
 	[Route("api/v{VersionId:apiVersion}/[controller]")]
 	[ApiVersion("4.0")]
@@ -301,7 +302,15 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 		/// <summary>
 		/// Workforce Pro SM6 multi-vacancy callbacks: the caller's own open offers of one batch (MyOfferData.BatchKey), soonest seat first: the
-		/// seats to pick between. Accepting one (RespondToOffer) withdraws the rest; declining declines them all.
+		/// seats to pick between. What an answer (RespondToOffer) does to the rest depends on the campaign mode:
+		/// <list type="bullet">
+		/// <item>ranked: accepting fills that seat and withdraws the caller's other seats of the batch (one seat per member);</item>
+		/// <item>posting: accepting records a bid (outcome BidRecorded) and the other seats stay open, so the caller can bid on several; when
+		/// bidding closes the first award to the caller withdraws the caller's other offers and bids of the batch;</item>
+		/// <item>either mode: declining one declines the caller's unanswered seats of the batch and withdraws the caller's standing bids in it
+		/// (one refusal, charged once).</item>
+		/// </list>
+		/// Only the vacancy gate applies (no Workforce.HiringAssistant, add-on or seat check), so offers already sent stay answerable.
 		/// </summary>
 		[HttpGet("GetBatchOffers")]
 		[ProducesResponseType(StatusCodes.Status200OK)]
@@ -394,7 +403,14 @@ namespace Resgrid.Web.Services.Controllers.v4
 						Candidates = (preview.Candidates ?? new List<CampaignCandidate>()).Select(CandidateData).ToList(),
 						Skipped = (preview.Skipped ?? new List<CampaignCandidate>()).Select(CandidateData).ToList(),
 						PostingClosesOnUtc = preview.PostingClosesOnUtc,
-						Delivery = preview.Delivery == null ? null : PreviewData(preview.Delivery)
+						Delivery = preview.Delivery == null ? null : PreviewData(preview.Delivery),
+						CanStart = preview.CanStart,
+						Seats = (preview.Seats ?? new List<RankedSeatPreview>()).Where(s => s != null).Select(s => new RankedSeatPreviewData
+						{
+							StaffingVacancyId = s.StaffingVacancyId,
+							Candidates = (s.Candidates ?? new List<CampaignCandidate>()).Select(CandidateData).ToList(),
+							Skipped = (s.Skipped ?? new List<CampaignCandidate>()).Select(CandidateData).ToList()
+						}).ToList()
 					}
 				},
 				PageSize = 1,
@@ -458,13 +474,15 @@ namespace Resgrid.Web.Services.Controllers.v4
 		/// Forced hire (mandatory overtime, holdover order): fills the vacancy with the mandatory list's next member, or a chosen one with an
 		/// override reason (members above are recorded Bypassed). Needs Manage Vacancies on the vacancy and Manage Callback Lists (not_allowed).
 		/// A labor rule that needs a reason answers labor_rule_reason_required with NeedsReason and the findings (send LaborRuleReason to go
-		/// ahead); a blocking rule answers labor_rule_blocked.
+		/// ahead); a blocking rule answers labor_rule_blocked. With ExpectedUserId set and the list's pick now someone else, nobody is assigned
+		/// and the answer is 409 with error conflict (preview again to see the new order).
 		/// </summary>
 		[HttpPost("ForceHire")]
 		[Consumes("application/json")]
 		[ProducesResponseType(StatusCodes.Status200OK)]
 		[ProducesResponseType(StatusCodes.Status400BadRequest)]
 		[ProducesResponseType(StatusCodes.Status404NotFound)]
+		[ProducesResponseType(StatusCodes.Status409Conflict)]
 		public async Task<ActionResult<ForcedHireActionResult>> ForceHire([FromBody] ForcedHireInput input, CancellationToken cancellationToken)
 		{
 			if (!await IsEnabledAsync())
@@ -535,6 +553,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 		private static VacancyCampaignData CampaignData(VacancyCampaign c) => new VacancyCampaignData
 		{
 			VacancyCampaignId = c.VacancyCampaignId,
+			StaffingVacancyId = c.StaffingVacancyId,
 			Mode = c.Mode,
 			Status = c.Status,
 			StatusName = Name<VacancyCampaignStatuses>(c.Status),
@@ -678,7 +697,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 			ChosenUserId = string.IsNullOrWhiteSpace(input.ChosenUserId) ? null : input.ChosenUserId,
 			OverrideReason = input.OverrideReason,
 			LaborRuleReason = string.IsNullOrWhiteSpace(input.LaborRuleReason) ? null : input.LaborRuleReason,
-			IsHoldover = input.IsHoldover
+			IsHoldover = input.IsHoldover,
+			ExpectedUserId = string.IsNullOrWhiteSpace(input.ExpectedUserId) ? null : input.ExpectedUserId
 		};
 
 		/// <summary>A Hiring Assistant refusal's code: the vacancy's own error when the SM5 action refused, else the HiringErrors.</summary>
@@ -731,6 +751,9 @@ namespace Resgrid.Web.Services.Controllers.v4
 				Status = success ? ResponseHelper.Success : ResponseHelper.Failure
 			};
 			ResponseHelper.PopulateV4ResponseData(result);
+			// The list's pick changed since the preview the manager confirmed (ExpectedUserId): the same body, with 409.
+			if (!success && outcome?.Error == HiringErrors.Conflict)
+				return StatusCode(StatusCodes.Status409Conflict, result);
 			return Ok(result);
 		}
 

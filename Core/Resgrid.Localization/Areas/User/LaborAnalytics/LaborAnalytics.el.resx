@@ -346,6 +346,10 @@
     <value>Μέρος των γνωστών δεδομένων δεν διαβάστηκε· η πρόβλεψη μπορεί να είναι χαμηλή.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="HistoryUnavailable" xml:space="preserve">
+    <value>Το ιστορικό δεν διαβάστηκε· το μοτίβο λείπει και η πρόβλεψη μπορεί να είναι χαμηλή.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="LaborAnalytics" xml:space="preserve">
     <value>Αναλύσεις εργασίας</value>
     <comment>machine-translated</comment>

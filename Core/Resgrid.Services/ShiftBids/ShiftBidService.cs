@@ -247,15 +247,15 @@ namespace Resgrid.Services
 		}
 
 		private async Task<List<WorkforceBidOption>> OptionsAsync(int departmentId, string roundId) =>
-			((await _rows.ListAsync<WorkforceBidOption>(departmentId, new { RoundId = roundId }, 0, 1000)) ?? new List<WorkforceBidOption>())
+			(await ListEveryPageAsync<WorkforceBidOption>(departmentId, new { RoundId = roundId }))
 			.OrderBy(o => o.SortOrder).ThenBy(o => o.CreatedOn).ToList();
 
 		private async Task<List<WorkforceBidder>> BiddersAsync(int departmentId, string roundId) =>
-			((await _rows.ListAsync<WorkforceBidder>(departmentId, new { RoundId = roundId }, 0, 10000)) ?? new List<WorkforceBidder>())
+			(await ListEveryPageAsync<WorkforceBidder>(departmentId, new { RoundId = roundId }))
 			.OrderBy(b => b.Lane, StringComparer.Ordinal).ThenBy(b => b.Position).ToList();
 
 		private async Task<List<WorkforceBidPick>> LedgerAsync(int departmentId, string roundId) =>
-			((await _rows.ListAsync<WorkforceBidPick>(departmentId, new { RoundId = roundId }, 0, 50000)) ?? new List<WorkforceBidPick>())
+			(await ListEveryPageAsync<WorkforceBidPick>(departmentId, new { RoundId = roundId }))
 			.OrderBy(p => p.Sequence).ToList();
 
 		private async Task<Dictionary<string, string>> NamesAsync(int departmentId)

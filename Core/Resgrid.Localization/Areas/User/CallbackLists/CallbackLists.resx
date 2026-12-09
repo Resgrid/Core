@@ -985,11 +985,17 @@
   <data name="DeclineAll" xml:space="preserve">
     <value>Decline all</value>
   </data>
+  <data name="DeclineUnbid" xml:space="preserve">
+    <value>Decline seats without a bid</value>
+  </data>
+  <data name="ForceHireNextChanged" xml:space="preserve">
+    <value>The list's next member changed since the confirmation was shown, so nobody was assigned. Check who is shown now and confirm again.</value>
+  </data>
   <data name="BatchOfferHelp" xml:space="preserve">
     <value>Accepting one seat withdraws the others. Declining declines them all.</value>
   </data>
   <data name="BatchPostingHelp" xml:space="preserve">
-    <value>Bid on the seat you want; list order awards the seats when bidding closes. Declining declines them all.</value>
+    <value>Bid on the seat you want; list order awards the seats when bidding closes. Declining declines every seat you have not bid on; your bids stand until bidding closes.</value>
   </data>
   <data name="BidPlaced" xml:space="preserve">
     <value>Bid placed</value>
@@ -1101,6 +1107,12 @@
   </data>
   <data name="Error.Inactive" xml:space="preserve">
     <value>The list is archived.</value>
+  </data>
+  <data name="Error.InvalidValue" xml:space="preserve">
+    <value>{0}: the value entered is not valid.</value>
+  </data>
+  <data name="ArchivedListName" xml:space="preserve">
+    <value>{0} (archived)</value>
   </data>
   <data name="PolicyError.UnknownStyle" xml:space="preserve">
     <value>Choose a list style.</value>

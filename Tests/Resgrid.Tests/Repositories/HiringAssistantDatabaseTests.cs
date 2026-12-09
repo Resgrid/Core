@@ -135,7 +135,7 @@ namespace Resgrid.Tests.Repositories
 				await setup.ExecuteAsync($"CREATE TABLE {Table("Ranks")} ({Table("RankId")} {identity}, {Table("DepartmentId")} int NOT NULL, {Table("Name")} {text} NULL, " +
 					$"{Table("SortWeight")} int NOT NULL)");
 				await setup.ExecuteAsync($"CREATE TABLE {Table("DepartmentMembers")} ({Table("DepartmentMemberId")} {identity}, {Table("DepartmentId")} int NOT NULL, " +
-					$"{Table("UserId")} {user} NOT NULL, {Table("RankId")} int NULL)");
+					$"{Table("UserId")} {user} NOT NULL, {Table("RankId")} int NULL, {Table("IsDeleted")} {flag} NOT NULL DEFAULT {(IsPostgres ? "false" : "0")})");
 			}
 
 			var source = new Mock<IMigrationSource>();
@@ -437,6 +437,138 @@ namespace Resgrid.Tests.Repositories
 			stored.Sequence.Should().Be(9);
 			stored.IsBroken.Should().BeTrue();
 			stored.VerifiedOn.Should().Be(Now.AddDays(1));
+		}
+
+		// ---------------------------------------------------------------- PR #602 review fixes (fork C1)
+
+		[Test]
+		public async Task Pr602C1_a_claim_moves_the_version_a_lease_keeps_the_last_reset_and_a_manual_reset_date_only_moves_forward()
+		{
+			var list = await AddList(nextReset: Now.AddMinutes(-5));
+			var lease = Now.AddMinutes(15);
+
+			(await Lists().TryClaimResetAsync(DepartmentId, list.CallbackListId, list.NextResetOnUtc, lease, null)).Should().BeTrue();
+			var leased = await Lists().GetByIdForDepartmentAsync(DepartmentId, list.CallbackListId);
+			leased.Version.Should().Be(2, "an edit read before the claim no longer matches");
+			leased.LastResetOn.Should().BeNull("a lease is not a reset");
+			leased.NextResetOnUtc.Should().Be(lease);
+			var stale = await Lists().GetByIdForDepartmentAsync(DepartmentId, list.CallbackListId);
+			stale.Version = 1;
+			stale.Name = "Stale edit";
+			(await Lists().TryUpdateAsync(stale, 1)).Should().BeFalse();
+
+			var next = new DateTime(2027, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+			(await Lists().TryClaimResetAsync(DepartmentId, list.CallbackListId, lease, next, Now.AddMinutes(1))).Should().BeTrue();
+			var done = await Lists().GetByIdForDepartmentAsync(DepartmentId, list.CallbackListId);
+			done.Version.Should().Be(3);
+			done.LastResetOn.Should().Be(Now.AddMinutes(1));
+
+			await Lists().SetLastResetAsync(DepartmentId, list.CallbackListId, Now.AddMinutes(30));
+			await Lists().SetLastResetAsync(DepartmentId, list.CallbackListId, Now);
+			await Lists().SetLastResetAsync(OtherDepartmentId, list.CallbackListId, Now.AddDays(1));
+			var manual = await Lists().GetByIdForDepartmentAsync(DepartmentId, list.CallbackListId);
+			manual.LastResetOn.Should().Be(Now.AddMinutes(30), "never moved back, and scoped to the department");
+			manual.Version.Should().Be(3, "the date alone moves no version");
+			manual.NextResetOnUtc.Should().Be(next);
+		}
+
+		[Test]
+		public async Task Pr602C1_an_append_after_the_list_tail_commits_only_while_that_tail_is_the_last_row()
+		{
+			var list = await AddList();
+			var other = await AddList(name: "Other");
+			var empty = await AddList(name: "Empty");
+			var first = await Ledger().AppendAsync(Charge(list.CallbackListId, "member1"));
+			await Ledger().AppendAsync(Charge(other.CallbackListId, "member2", second: 1));
+
+			var after = await Ledger().AppendAfterAsync(Charge(list.CallbackListId, "member3", second: 2), first.Sequence);
+			after.Should().NotBeNull("rows on another list do not move this list's tail");
+			after.Sequence.Should().Be(3);
+			(await Ledger().AppendAfterAsync(Charge(list.CallbackListId, "member4", second: 3), first.Sequence)).Should().BeNull("the list's tail moved");
+			(await Ledger().AppendAfterAsync(Charge(empty.CallbackListId, "member5", second: 4), 0)).Should().NotBeNull("an empty list's tail is zero");
+
+			var racers = await Task.WhenAll(Enumerable.Range(0, 6).Select(i => Task.Run(() =>
+				Ledger().AppendAfterAsync(Charge(list.CallbackListId, "racer" + i, second: 10 + i), after.Sequence))));
+			racers.Count(r => r != null).Should().Be(1, "one writer decided against the tail commits; the rest decide again");
+
+			var rows = await Ledger().ReadAsync(DepartmentId, 0, 100);
+			rows.Select(r => r.Sequence).Should().Equal(Enumerable.Range(1, 5).Select(i => (long)i));
+			CallbackChargeChain.VerifySegment(rows, DepartmentId, 0, CallbackChargeChain.Genesis, out _, out _).Should().BeNull();
+		}
+
+		[Test]
+		public async Task Pr602C1_corrections_for_a_page_read_only_the_corrections_of_its_rows()
+		{
+			var list = await AddList();
+			var a = await Ledger().AppendAsync(Charge(list.CallbackListId, "member1", CallbackChargeKinds.Accepted));
+			var b = await Ledger().AppendAsync(Charge(list.CallbackListId, "member2", CallbackChargeKinds.Accepted, second: 1));
+			CallbackListCharge Correct(CallbackListCharge charge, int departmentId = DepartmentId, CallbackChargeKinds kind = CallbackChargeKinds.Correction)
+			{
+				var row = Charge(list.CallbackListId, charge.UserId, kind, departmentId, 5);
+				row.CorrectsChargeId = charge.CallbackListChargeId;
+				return row;
+			}
+			var forA = await Ledger().AppendAsync(Correct(a));
+			var forB = await Ledger().AppendAsync(Correct(b));
+			await Ledger().AppendAsync(Correct(a, OtherDepartmentId));
+			await Ledger().AppendAsync(Correct(a, kind: CallbackChargeKinds.Declined));
+
+			(await Ledger().GetCorrectionsForAsync(DepartmentId, new[] { a.CallbackListChargeId })).Select(r => r.CallbackListChargeId)
+				.Should().Equal(new[] { forA.CallbackListChargeId }, "only corrections, only this department");
+			var many = Enumerable.Range(100000, 1500).Append(b.CallbackListChargeId).Append(a.CallbackListChargeId).ToList();
+			(await Ledger().GetCorrectionsForAsync(DepartmentId, many)).Select(r => r.CallbackListChargeId)
+				.Should().BeEquivalentTo(new[] { forA.CallbackListChargeId, forB.CallbackListChargeId }, "ids are read in chunks");
+			(await Ledger().GetCorrectionsForAsync(DepartmentId, Array.Empty<int>())).Should().BeEmpty();
+		}
+
+		[Test]
+		public async Task Pr602C1_a_checkpoint_is_written_only_over_the_one_its_verify_read()
+		{
+			var first = new CallbackChargeChainCheckpoint { DepartmentId = DepartmentId, Sequence = 4, Hash = new string('a', 64), VerifiedOn = Now };
+			(await Checkpoints().TryUpsertAsync(first, null)).Should().BeTrue();
+			(await Checkpoints().TryUpsertAsync(first, null)).Should().BeFalse("another verify wrote the first checkpoint");
+
+			var read = await Checkpoints().GetAsync(DepartmentId);
+			var next = new CallbackChargeChainCheckpoint { DepartmentId = DepartmentId, Sequence = 9, Hash = new string('b', 64), VerifiedOn = Now.AddDays(1) };
+			var writes = await Task.WhenAll(Enumerable.Range(0, 6).Select(_ => Task.Run(() => Checkpoints().TryUpsertAsync(next, read))));
+			writes.Count(w => w).Should().Be(1);
+			var stale = new CallbackChargeChainCheckpoint { DepartmentId = DepartmentId, Sequence = 5, Hash = new string('c', 64), VerifiedOn = Now.AddDays(2) };
+			(await Checkpoints().TryUpsertAsync(stale, read)).Should().BeFalse("a slower verify never moves the mark back");
+			var stored = await Checkpoints().GetAsync(DepartmentId);
+			stored.Sequence.Should().Be(9);
+			stored.VerifiedOn.Should().Be(Now.AddDays(1));
+
+			var broken = new CallbackChargeChainCheckpoint { DepartmentId = DepartmentId, Sequence = 9, Hash = new string('b', 64), VerifiedOn = Now.AddDays(3), IsBroken = true };
+			(await Checkpoints().TryUpsertAsync(broken, stored)).Should().BeTrue();
+			(await Checkpoints().TryUpsertAsync(next, stored)).Should().BeFalse("the stored one is broken now");
+			await Checkpoints().UpsertAsync(new CallbackChargeChainCheckpoint { DepartmentId = OtherDepartmentId, Sequence = 1, VerifiedOn = Now });
+			(await Checkpoints().GetDepartmentIdsAsync()).Should().Equal(DepartmentId, OtherDepartmentId);
+		}
+
+		[Test]
+		public async Task Pr602C1_member_ranks_read_only_live_memberships()
+		{
+			await using (var database = Connect(_connection))
+			{
+				foreach (var (name, weight) in new[] { ("Chief", 10), ("Captain", 50) })
+					await database.ExecuteAsync($"INSERT INTO {Table("Ranks")} ({Table("DepartmentId")}, {Table("Name")}, {Table("SortWeight")}) VALUES (@dept, @name, @weight)",
+						new { dept = DepartmentId, name, weight });
+			}
+			var ranks = await Ranks().GetRanksAsync(DepartmentId);
+			var chief = ranks.Single(r => r.Name == "Chief").RankId;
+			var captain = ranks.Single(r => r.Name == "Captain").RankId;
+			await using (var database = Connect(_connection))
+			{
+				// member-a left as chief and rejoined as captain (a new membership); member-b left and is gone.
+				foreach (var (userId, rankId, deleted) in new[] { ("Member-A", chief, true), ("member-a", captain, false), ("member-b", chief, true) })
+					await database.ExecuteAsync($"INSERT INTO {Table("DepartmentMembers")} ({Table("DepartmentId")}, {Table("UserId")}, {Table("RankId")}, {Table("IsDeleted")}) " +
+						"VALUES (@dept, @userId, @rankId, @deleted)", new { dept = DepartmentId, userId, rankId, deleted });
+			}
+
+			var members = await Ranks().GetMemberRanksAsync(DepartmentId);
+
+			members.Should().ContainSingle();
+			members["member-a"].Should().Be(captain, "a removed membership's rank never counts");
 		}
 
 		// ---------------------------------------------------------------- snapshots

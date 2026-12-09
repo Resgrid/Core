@@ -426,4 +426,16 @@
     <value>Il dipartimento non ha ancora obiettivi di risposta.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="UnavailableOptionFormat" xml:space="preserve">
+    <value>{0} (non più disponibile)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Complete" xml:space="preserve">
+    <value>Completo</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CompletenessNote" xml:space="preserve">
+    <value>Nota sulla completezza</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

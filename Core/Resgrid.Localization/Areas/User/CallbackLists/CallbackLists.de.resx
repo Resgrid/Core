@@ -985,11 +985,17 @@
   <data name="DeclineAll" xml:space="preserve">
     <value>Alle ablehnen</value>
   </data>
+  <data name="DeclineUnbid" xml:space="preserve">
+    <value>Plätze ohne Bewerbung ablehnen</value>
+  </data>
+  <data name="ForceHireNextChanged" xml:space="preserve">
+    <value>Das nächste Mitglied der Liste hat sich seit der Anzeige der Bestätigung geändert, daher wurde niemand zugewiesen. Prüfen Sie, wer jetzt angezeigt wird, und bestätigen Sie erneut.</value>
+  </data>
   <data name="BatchOfferHelp" xml:space="preserve">
     <value>Die Zusage für einen Platz zieht die anderen zurück. Eine Ablehnung gilt für alle.</value>
   </data>
   <data name="BatchPostingHelp" xml:space="preserve">
-    <value>Bewerben Sie sich auf den gewünschten Platz; bei Bewerbungsschluss vergibt die Listenreihenfolge die Plätze. Eine Ablehnung gilt für alle.</value>
+    <value>Bewerben Sie sich auf den gewünschten Platz; bei Bewerbungsschluss vergibt die Listenreihenfolge die Plätze. Eine Ablehnung gilt für alle Plätze ohne Ihre Bewerbung; Ihre Bewerbungen bleiben bis zum Bewerbungsschluss bestehen.</value>
   </data>
   <data name="BidPlaced" xml:space="preserve">
     <value>Bewerbung abgegeben</value>
@@ -1101,6 +1107,12 @@
   </data>
   <data name="Error.Inactive" xml:space="preserve">
     <value>Die Liste ist archiviert.</value>
+  </data>
+  <data name="Error.InvalidValue" xml:space="preserve">
+    <value>{0}: Der eingegebene Wert ist ungültig.</value>
+  </data>
+  <data name="ArchivedListName" xml:space="preserve">
+    <value>{0} (archiviert)</value>
   </data>
   <data name="PolicyError.UnknownStyle" xml:space="preserve">
     <value>Wählen Sie eine Listenart.</value>

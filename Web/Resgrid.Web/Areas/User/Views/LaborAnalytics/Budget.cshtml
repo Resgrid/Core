@@ -4,25 +4,32 @@
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.LaborAnalytics.LaborAnalytics> L
 @*
     A labor budget (Workforce Pro SM9). The amount, hours and note are sealed together: an edit that leaves the amount blank keeps the sealed
-    figures; a new amount replaces all three. Revealing shows the current figures in the form (under the reader's grant).
+    figures; a new amount replaces all three. Revealing shows the current figures in the form (under the reader's grant). Where the department
+    seals new writes, the form is bound to the reveal module (FiguresNeedGrant): a save without a live grant runs the step-up in place and then
+    posts what was typed with the new grant, so a new budget (nothing to reveal) can be saved too.
 *@
 @{
     var budget = Model.Budget ?? new Resgrid.Model.LaborAnalytics.LaborBudgetView();
     ViewBag.Title = "Resgrid | " + (Model.IsNew ? L["NewBudget"].Value : budget.Name);
     var revealed = Model.ProtectedGrant != null;
     var withheld = !Model.IsNew && budget.Withheld && !revealed;
+    var bindForm = revealed || Model.FiguresNeedGrant;
     var adpReveal = new Resgrid.Web.Areas.User.Models.AdpRevealView
     {
         BannerTitle = L["ProtectedLaborData"].Value, GrantExpiresOnUtc = Model.ProtectedGrantExpiresOnUtc, ServerRevealed = revealed,
-        BindForms = revealed ? new List<string> { "#labor-budget-form" } : new List<string>()
+        BindForms = bindForm ? new List<string> { "#labor-budget-form" } : new List<string>()
     };
     var canEdit = Model.Access.CanManage;
 }
 @await Html.PartialAsync("_Shell")
 <div class="wrapper wrapper-content rgw-page">
+    @if (withheld || revealed)
+    {
+        @* Revealed, the banner stays for its Conceal button (the figures leave the page at once instead of at expiry). *@
+        <partial name="_AdpRevealBanner" model="adpReveal" />
+    }
     @if (withheld)
     {
-        <partial name="_AdpRevealBanner" model="adpReveal" />
         <form id="labor-budget-reveal-form" method="post" action="@Url.Action("BudgetRevealed", "LaborAnalytics", new { area = "User" })">
             @Html.AntiForgeryToken()
             <input type="hidden" name="id" value="@budget.Id" />
@@ -105,7 +112,7 @@
     </div>
 </div>
 @section Scripts {
-    @if (withheld || revealed)
+    @if (withheld || revealed || bindForm)
     {
         @if (withheld)
         {
@@ -123,6 +130,24 @@
                 };
             </script>
         }
+        @if (Model.FiguresNeedGrant && !revealed && !Model.IsNew)
+        {
+            @* Registered before the module binds the form: a change that types no new amount seals nothing, so it saves without a step-up. *@
+            <script type="text/javascript">
+                (function () {
+                    var form = document.getElementById('labor-budget-form');
+                    var amount = form && form.querySelector('[name="OvertimeAmount"]');
+                    if (!form || !amount) return;
+                    form.addEventListener('submit', function (e) {
+                        if (!amount.value || !amount.value.trim()) e.stopImmediatePropagation();
+                    });
+                })();
+            </script>
+        }
         <partial name="_AdpRevealScripts" model="adpReveal" />
+        @if (revealed)
+        {
+            <partial name="_RevealedBannerScript" />
+        }
     }
 }

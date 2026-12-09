@@ -33,7 +33,8 @@ namespace Resgrid.Repositories.DataRepository
 		public Task<IEnumerable<Deployment>> GetForDepartmentAsync(int departmentId, bool openOnly, int skip, int take) =>
 			QueryAsync<Deployment>(
 				$"SELECT * FROM {Tbl("Deployments")} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("IsDeleted")} = {False}" + (openOnly ? $" AND {OpenStatuses}" : string.Empty) +
-				$" ORDER BY {Col("AddedOn")} DESC {Paging()}",
+				// The id breaks AddedOn ties, so consecutive pages neither repeat nor skip a deployment.
+				$" ORDER BY {Col("AddedOn")} DESC, {Col("DeploymentId")} {Paging()}",
 				new { DepartmentId = departmentId, Skip = Math.Max(0, skip), Take = Math.Clamp(take, 1, 500) });
 
 		public Task<IEnumerable<Deployment>> GetByIdsAsync(int departmentId, IEnumerable<string> deploymentIds) =>

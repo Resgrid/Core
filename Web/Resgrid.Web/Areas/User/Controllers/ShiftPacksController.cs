@@ -3,12 +3,14 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.Extensions.Localization;
 using Newtonsoft.Json;
 using Resgrid.Model;
@@ -336,8 +338,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 			}
 			catch (Resgrid.Model.Roster.RosterUnavailableException)
 			{
-				ViewData[ShellKey] = Shell(error: L("Ecc.RosterUnavailable"));
+				// Nothing was checked: the page shows its own roster notice in place of a checked range or "no findings".
 				model.Pairing = new EccPairingView { Days = span, Configured = true };
+				model.RosterUnavailable = true;
 			}
 			return View(model);
 		}
@@ -420,13 +423,14 @@ namespace Resgrid.Web.Areas.User.Controllers
 			return View(SettingsView(pack, null));
 		}
 
-		private static EmsDemandSettingsView SettingsView(EmsDemandView pack, List<int?> grid)
+		public static EmsDemandSettingsView SettingsView(EmsDemandView pack, List<int?> grid)
 		{
 			var settings = pack.Settings;
 			var view = new EmsDemandSettingsView
 			{
 				Pack = pack, DayNames = CultureInfo.CurrentCulture.DateTimeFormat.AbbreviatedDayNames.ToList(),
-				UhuHighWaterPercent = Math.Round(settings.UhuHighWater * 100m, 1)
+				// Unrounded: the field posts the stored threshold back unchanged when the admin leaves it alone.
+				UhuHighWaterPercent = settings.UhuHighWater * 100m
 			};
 			view.Grid = grid ?? (settings.PlannedUnits != null && settings.PlannedUnits.Count == ShiftPackMath.HoursPerWeek
 				? settings.PlannedUnits.Select(u => (int?)u).ToList()
@@ -442,10 +446,18 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return NotFound();
 			input ??= new EmsDemandSettingsInput();
 			var pack = await _ems.GetAsync(DepartmentId, UserId);
+			// A cell or number MVC could not read leaves the grid cut short (an emptied grid would save as "no plan"): nothing is saved, and the
+			// stored settings are shown again with the reason.
+			var unreadable = BindingErrorCodes(ModelState);
+			if (unreadable.Count > 0)
+			{
+				ShowNow(new ShiftPackException(400, "InvalidSettings", unreadable));
+				return View(SettingsView(pack, null));
+			}
 			var settings = new Resgrid.Model.ShiftPacks.EmsDemandSettings
 			{
 				Weeks = input.Weeks, CallTypes = input.CallTypes ?? new List<string>(), UnitTypes = input.UnitTypes ?? new List<string>(),
-				UhuHighWater = Math.Round(Number(input.UhuHighWaterPercent) / 100m, 4), PlannedUnits = ToPlan(input.PlannedUnits)
+				UhuHighWater = Number(input.UhuHighWaterPercent) / 100m, PlannedUnits = ToPlan(input.PlannedUnits)
 			};
 
 			if (string.Equals(input.Command, "fill", StringComparison.OrdinalIgnoreCase))
@@ -489,6 +501,34 @@ namespace Resgrid.Web.Areas.User.Controllers
 			return list.Select(c => c ?? 0).ToList();
 		}
 
+		/// <summary>The posted fields MVC could not bind, as the pack's validation codes ("Invalid.{code}"); empty when every field bound.</summary>
+		public static List<string> BindingErrorCodes(ModelStateDictionary modelState)
+		{
+			if (modelState == null || modelState.IsValid)
+				return new List<string>();
+			return modelState.Where(e => e.Value != null && e.Value.ValidationState == ModelValidationState.Invalid)
+				.Select(e => BindingErrorCode(e.Key)).Distinct().ToList();
+		}
+
+		/// <summary>A form field's validation code: "Levels[2].Positions[0].Count" → "Position", "PlannedUnits[5]" → "PlannedUnits".</summary>
+		public static string BindingErrorCode(string key)
+		{
+			var path = Regex.Replace(key ?? string.Empty, @"\[\d+\]", string.Empty);
+			if (path.StartsWith("input.", StringComparison.OrdinalIgnoreCase))
+				path = path.Substring("input.".Length);
+			if (path.StartsWith("PlannedUnits", StringComparison.OrdinalIgnoreCase) || path.StartsWith("Fill", StringComparison.OrdinalIgnoreCase))
+				return "PlannedUnits";
+			if (string.Equals(path, "Weeks", StringComparison.OrdinalIgnoreCase))
+				return "Weeks";
+			if (path.StartsWith("Levels.Positions", StringComparison.OrdinalIgnoreCase))
+				return "Position";
+			if (string.Equals(path, "Levels.Level", StringComparison.OrdinalIgnoreCase))
+				return "LevelNumber";
+			if (path.StartsWith("Templates", StringComparison.OrdinalIgnoreCase))
+				return "PeriodTemplate";
+			return "Unreadable";
+		}
+
 		// ---------------------------------------------------------------- EOC
 
 		[HttpGet]
@@ -530,13 +570,29 @@ namespace Resgrid.Web.Areas.User.Controllers
 			return View(new EocSettingsView { Pack = pack, Input = ToInput(pack.Settings, pack.Revision) });
 		}
 
+		/// <summary>
+		/// Form entries the EOC editor posts for the largest pack <see cref="EocPackSettings.Validate"/> accepts: per level its number and name and
+		/// four per position, four per period template, and the revision and antiforgery token (with room to spare). ASP.NET Core's default of 1,024
+		/// would refuse a valid pack before validation could.
+		/// </summary>
+		public const int EocSettingsFormValueLimit = EocPackSettings.MaxLevels * (2 + EocPackSettings.MaxPositionsPerLevel * 4) + EocPackSettings.MaxPeriodTemplates * 4 + 32;
+
 		[HttpPost]
 		[ValidateAntiForgeryToken]
+		[RequestFormLimits(ValueCountLimit = EocSettingsFormValueLimit)]
 		public async Task<IActionResult> EocSettings(EocSettingsInput input)
 		{
 			if (!Can(ShiftPackKeys.Eoc))
 				return NotFound();
 			input ??= new EocSettingsInput();
+			// A number MVC could not read (a cleared seat count binds as its default of 1) is refused, not saved: the stored settings are shown again.
+			var unreadable = BindingErrorCodes(ModelState);
+			if (unreadable.Count > 0)
+			{
+				ShowNow(new ShiftPackException(400, "InvalidSettings", unreadable));
+				var stored = await _eoc.GetAsync(DepartmentId, UserId);
+				return View(new EocSettingsView { Pack = stored, Input = ToInput(stored.Settings, stored.Revision) });
+			}
 			var settings = ToSettings(input);
 			if (await SaveAsync(() => _eoc.SaveSettingsAsync(DepartmentId, UserId, settings, input.Revision, IpAddress(), UserAgent)))
 			{

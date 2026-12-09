@@ -382,6 +382,18 @@
     <value>Planifiez entre 1 et 60 périodes.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Invalid.LevelNumber" xml:space="preserve">
+    <value>Les numéros des niveaux d'activation doivent être compris entre 0 et 99.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.StartDay" xml:space="preserve">
+    <value>Choisissez un jour de début qui laisse de la place pour toutes les périodes.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.Unreadable" xml:space="preserve">
+    <value>Une valeur n'a pas pu être lue. Rien n'a été enregistré ; saisissez à nouveau les nombres.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="Invalid.AlertDays" xml:space="preserve">
     <value>Les jours d'alerte doivent être des nombres entiers de 1 à 365, 10 au plus.</value>
     <comment>machine-translated</comment>
@@ -1248,6 +1260,10 @@
   </data>
   <data name="Deploy.Today" xml:space="preserve">
     <value>Nous sommes le {0}. Déploiements ouverts : {1}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.Partial" xml:space="preserve">
+    <value>Affichage des membres des {0} déploiements les plus récents sur {1} ouverts. Les alertes sont toujours envoyées aux membres de tous les déploiements ouverts.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Deploy.NoMembers" xml:space="preserve">

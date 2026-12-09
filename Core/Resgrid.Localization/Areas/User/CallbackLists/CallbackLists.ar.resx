@@ -985,11 +985,17 @@
   <data name="DeclineAll" xml:space="preserve">
     <value>رفض الكل</value>
   </data>
+  <data name="DeclineUnbid" xml:space="preserve">
+    <value>رفض المقاعد دون تقدّم</value>
+  </data>
+  <data name="ForceHireNextChanged" xml:space="preserve">
+    <value>تغيّر العضو التالي في القائمة منذ عرض التأكيد، لذا لم يُعيَّن أحد. تحقّق ممّن يظهر الآن ثم أكّد مرة أخرى.</value>
+  </data>
   <data name="BatchOfferHelp" xml:space="preserve">
     <value>قبول مقعد واحد يسحب البقية. والرفض يرفضها جميعًا.</value>
   </data>
   <data name="BatchPostingHelp" xml:space="preserve">
-    <value>تقدّم على المقعد الذي تريده؛ تُمنح المقاعد حسب ترتيب القائمة عند إغلاق باب التقدّم. والرفض يرفضها جميعًا.</value>
+    <value>تقدّم على المقعد الذي تريده؛ تُمنح المقاعد حسب ترتيب القائمة عند إغلاق باب التقدّم. والرفض يرفض كل مقعد لم تتقدّم عليه؛ وتبقى طلباتك قائمة حتى إغلاق باب التقدّم.</value>
   </data>
   <data name="BidPlaced" xml:space="preserve">
     <value>تم التقدّم</value>
@@ -1101,6 +1107,12 @@
   </data>
   <data name="Error.Inactive" xml:space="preserve">
     <value>القائمة مؤرشفة.</value>
+  </data>
+  <data name="Error.InvalidValue" xml:space="preserve">
+    <value>{0}: القيمة المدخلة غير صالحة.</value>
+  </data>
+  <data name="ArchivedListName" xml:space="preserve">
+    <value>{0} (مؤرشفة)</value>
   </data>
   <data name="PolicyError.UnknownStyle" xml:space="preserve">
     <value>اختر نمط القائمة.</value>

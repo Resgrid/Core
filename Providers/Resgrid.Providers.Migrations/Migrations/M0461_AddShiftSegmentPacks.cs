@@ -7,10 +7,10 @@ namespace Resgrid.Providers.Migrations.Migrations
 	/// <list type="bullet">
 	/// <item>ShiftPackSettings: one JSON settings row per department and pack (activity-points, response-objectives, ecc, ems-demand, eoc,
 	/// deployment-alerts), revision-checked.</item>
-	/// <item>ActivityCreditEntries: the activity points ledger (append-only; a correction is a reversing entry). SourceRef dedupes credits synced
+	/// <item>ActivityCreditEntries: the activity points ledger (append-only; a correction is a reversing entry, at most one per credit). SourceRef dedupes credits synced
 	/// from calls, training, calendar events and shift days.</item>
 	/// <item>ActivityCreditCorrections: a member's request to correct their credits and its decision.</item>
-	/// <item>DeploymentRotationAlerts: one row per alert sent for a member's day on a deployment (dedupe).</item>
+	/// <item>DeploymentRotationAlerts: one row per alert claimed for a member's day on a deployment (dedupe), with its handoff (DeliveredOn, Revision).</item>
 	/// <item>Flags Shifts.ActivityPoints, Shifts.ResponseObjectives, Shifts.EccPack, Shifts.EmsDemand, Shifts.EocPack, Shifts.DeploymentAlerts, seeded on.</item>
 	/// </list>
 	/// Generic Workforce store rows (GUID text ids, no foreign keys; UnlinkedDepartmentCleanup removes them). Operational data only: no Advanced
@@ -62,6 +62,8 @@ namespace Resgrid.Providers.Migrations.Migrations
 			Execute.Sql("IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_ActivityCreditEntries_Dept_UserId_Occurred' AND object_id = OBJECT_ID('dbo.ActivityCreditEntries')) CREATE INDEX [IX_ActivityCreditEntries_Dept_UserId_Occurred] ON [dbo].[ActivityCreditEntries] ([DepartmentId], [UserId], [OccurredOn]);");
 			Execute.Sql("IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_ActivityCreditEntries_Dept_Occurred' AND object_id = OBJECT_ID('dbo.ActivityCreditEntries')) CREATE INDEX [IX_ActivityCreditEntries_Dept_Occurred] ON [dbo].[ActivityCreditEntries] ([DepartmentId], [OccurredOn]);");
 			Execute.Sql("IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_ActivityCreditEntries_Dept_UserId_Category_SourceRef' AND object_id = OBJECT_ID('dbo.ActivityCreditEntries')) CREATE UNIQUE INDEX [UX_ActivityCreditEntries_Dept_UserId_Category_SourceRef] ON [dbo].[ActivityCreditEntries] ([DepartmentId], [UserId], [CategoryKey], [SourceRef]) WHERE SourceRef IS NOT NULL;");
+			// One reversal per credit, whoever writes it (a manual reversal and an approved correction use different source references).
+			Execute.Sql("IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_ActivityCreditEntries_Dept_ReversesEntryId' AND object_id = OBJECT_ID('dbo.ActivityCreditEntries')) CREATE UNIQUE INDEX [UX_ActivityCreditEntries_Dept_ReversesEntryId] ON [dbo].[ActivityCreditEntries] ([DepartmentId], [ReversesEntryId]) WHERE ReversesEntryId IS NOT NULL;");
 
 			if (!Schema.Table("ActivityCreditCorrections").Exists())
 			{
@@ -97,7 +99,21 @@ namespace Resgrid.Providers.Migrations.Migrations
 					.WithColumn("DeploymentId").AsString(36).NotNullable()
 					.WithColumn("UserId").AsString(128).NotNullable()
 					.WithColumn("Day").AsInt32().NotNullable()
-					.WithColumn("AlertedOn").AsDateTime2().NotNullable();
+					.WithColumn("AlertedOn").AsDateTime2().NotNullable()
+					.WithColumn("DeliveredOn").AsDateTime2().Nullable()
+					.WithColumn("Revision").AsInt32().NotNullable().WithDefaultValue(1);
+			}
+			else
+			{
+				// The handoff columns (a claimed alert whose notice was never handed off is retried) on a table an earlier run created. Rows written
+				// before them were sent under the old at-most-once rule, so they count as handed off (never re-sent).
+				if (!Schema.Table("DeploymentRotationAlerts").Column("DeliveredOn").Exists())
+				{
+					Alter.Table("DeploymentRotationAlerts").AddColumn("DeliveredOn").AsDateTime2().Nullable();
+					Execute.Sql("UPDATE [dbo].[DeploymentRotationAlerts] SET [DeliveredOn] = [AlertedOn] WHERE [DeliveredOn] IS NULL;");
+				}
+				if (!Schema.Table("DeploymentRotationAlerts").Column("Revision").Exists())
+					Alter.Table("DeploymentRotationAlerts").AddColumn("Revision").AsInt32().NotNullable().WithDefaultValue(1);
 			}
 			Execute.Sql("IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_DeploymentRotationAlerts_Dept_Deployment_UserId_Day' AND object_id = OBJECT_ID('dbo.DeploymentRotationAlerts')) CREATE UNIQUE INDEX [UX_DeploymentRotationAlerts_Dept_Deployment_UserId_Day] ON [dbo].[DeploymentRotationAlerts] ([DepartmentId], [DeploymentId], [UserId], [Day]);");
 		}

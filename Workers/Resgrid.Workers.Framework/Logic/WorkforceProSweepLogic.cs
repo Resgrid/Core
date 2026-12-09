@@ -193,7 +193,9 @@ namespace Resgrid.Workers.Framework.Logic
 					result.YearEndEntries += swept.YearEndEntries;
 				}, cancellationToken);
 
-			// Turn timers need every tick (a turn is minutes to days long).
+			// Turn timers need every tick (a turn is minutes to days long). The tick's timestamp is only a floor for the bid pass: the service reads
+			// its own clock again for each round's due check and under the round's lock, so a pass reached minutes into the run never starts a turn
+			// that is already late (the round's deadline still caps every turn).
 			if (bids != null)
 				await ForEachDepartmentAsync("bid sweep", after => announcer.DepartmentsAsync(after, pageSize), pageSize, result, async departmentId =>
 				{
@@ -211,6 +213,8 @@ namespace Resgrid.Workers.Framework.Logic
 					result.BidTurnsStarted += swept.TurnsStarted;
 					result.BidTimeouts += swept.TimedOut;
 					result.BidRoundsClosed += swept.RoundsClosed;
+					// Rounds the service could not move on (it went on with the others and kept their counts) fail the run.
+					result.Failures += swept.Failed;
 				}, cancellationToken);
 
 			return result;

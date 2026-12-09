@@ -2192,6 +2192,10 @@
     <value>Certains codes de paie n'ont pas de colonne pour leurs heures ou unités dans ce format : ces valeurs ne figurent pas dans le fichier. Ajoutez ces codes aux PayCodes d'une colonne ou associez-les à un code repris par une colonne.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Warning_rates_merged" xml:space="preserve">
+    <value>Certaines lignes de ce format regroupent des lignes payées à des taux différents (une ligne par membre, ou une colonne de taux couvrant plusieurs codes de paie) : leur taux reste vide. Vérifiez ces taux dans votre logiciel de paie, ou utilisez un regroupement par période ou par jour, qui garde chaque taux sur sa propre ligne.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="When" xml:space="preserve">
     <value>Quand</value>
     <comment>machine-translated</comment>

@@ -40,14 +40,22 @@ namespace Resgrid.Model.ShiftPacks
 		/// <summary>One result per enabled objective, in set order.</summary>
 		public List<ResponseObjectiveResult> Results { get; set; } = new List<ResponseObjectiveResult>();
 
-		/// <summary>Sources that could not be read ("units", "personnel", "dispatches"): their metrics count as no data.</summary>
+		/// <summary>Sources that could not be read ("personnel dispatches", "group dispatches", "role dispatches", "units", "personnel statuses"): the
+		/// metrics and group scopes that need them count as no data.</summary>
 		public List<string> NotRead { get; set; } = new List<string>();
+
+		/// <summary>Every call in the range was measured from every source: not truncated and nothing in <see cref="NotRead"/>.</summary>
+		public bool Complete => !Truncated && (NotRead == null || NotRead.Count == 0);
 	}
 
 	public static class ResponseObjectivesLimits
 	{
 		/// <summary>The longest range one report covers.</summary>
 		public const int MaxRangeDays = 366;
+
+		/// <summary>The earliest and latest years a report range may touch.</summary>
+		public const int MinYear = 2000;
+		public const int MaxYear = 2200;
 
 		/// <summary>The most calls one report measures.</summary>
 		public const int MaxCalls = 25_000;

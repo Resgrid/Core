@@ -2192,6 +2192,10 @@
     <value>Einige Lohnarten haben in diesem Layout keine Spalte für ihre Stunden oder Einheiten, daher fehlen diese Werte in der Datei. Nehmen Sie die Codes in die PayCodes einer Spalte auf oder ordnen Sie sie einem Code zu, den eine Spalte übernimmt.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Warning_rates_merged" xml:space="preserve">
+    <value>Einige Zeilen dieses Layouts fassen Positionen mit unterschiedlichen Sätzen zusammen (eine Zeile pro Mitglied oder eine Satzspalte über mehrere Lohnarten), daher bleibt ihr Satz leer. Prüfen Sie diese Sätze in Ihrem Lohnabrechnungssystem oder verwenden Sie eine Gruppierung pro Zeitraum oder pro Tag, die jeden Satz in einer eigenen Zeile hält.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="When" xml:space="preserve">
     <value>Zeitpunkt</value>
     <comment>machine-translated</comment>

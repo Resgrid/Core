@@ -143,6 +143,20 @@ namespace Resgrid.Web.Areas.User.Controllers
 				TempData[ErrorKey] = error;
 		}
 
+		/// <summary>
+		/// An error on the page being rendered now. <see cref="Flash"/> is for a redirect: the shell already took TempData before the action
+		/// ran, so a flash read by a view returned directly would only show on the next page.
+		/// </summary>
+		private void ShowError(string error)
+		{
+			if (string.IsNullOrWhiteSpace(error))
+				return;
+			if (ViewData[ShiftCallbacksController.ShellKey] is CallbacksShellView shell)
+				shell.Error = error;
+			else
+				ViewData[ShiftCallbacksController.ShellKey] = new CallbacksShellView { ListsOffered = true, Error = error };
+		}
+
 		/// <summary>The localization key of a refusal.</summary>
 		public static string ErrorKeyFor(HiringErrors error) => "Error." + error;
 
@@ -349,7 +363,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var model = new CallbackListsIndexView { Archived = archived, CanManage = _access.CanManage };
 			foreach (var summary in outcome.Value ?? new List<CallbackListSummary>())
 			{
-				if (summary?.List == null)
+				// The archived read carries the active lists too: each page shows only its own.
+				if (summary?.List == null || summary.List.IsActive == archived)
 					continue;
 				var policy = summary.Policy ?? CallbackListPolicy.FromJson(summary.List.Policy);
 				model.Lists.Add(new CallbackListRow
@@ -440,6 +455,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 		{
 			if (!_access.CanManage)
 				return RefuseWrite(form.CallbackListId);
+			// A value that did not bind (ShiftId=abc) leaves the field at its default: saving it would clear the stored value. "Any shift" posts
+			// an empty value, which binds to null without an error.
+			if (!ModelState.IsValid)
+				return View("Edit", await EditViewAsync(form, BindingErrorTexts()));
 
 			var input = new CallbackListInput
 			{
@@ -461,6 +480,28 @@ namespace Resgrid.Web.Areas.User.Controllers
 			}
 			Flash(form.CallbackListId > 0 ? L("ListSaved") : L("ListCreated"));
 			return RedirectToAction(nameof(Details), new { id = outcome.Value.CallbackListId });
+		}
+
+		/// <summary>One localized line per form field whose posted value did not bind.</summary>
+		private List<string> BindingErrorTexts() =>
+			ModelState.Where(e => e.Value?.Errors?.Count > 0).Select(e => FieldLabelKey(e.Key)).Distinct(StringComparer.Ordinal)
+				.Select(key => L("Error.InvalidValue", Lookup(key, key.StartsWith("Field.", StringComparison.Ordinal) ? key.Substring(6) : key))).ToList();
+
+		/// <summary>
+		/// The editor label key of a model-state key: the form property it names ("Fallback[0].Kind" is the fallback steps), ShiftId is
+		/// "Field.Shift", and a key naming no property is the list itself.
+		/// </summary>
+		public static string FieldLabelKey(string modelStateKey)
+		{
+			var key = modelStateKey ?? string.Empty;
+			if (key.StartsWith("form.", StringComparison.OrdinalIgnoreCase))
+				key = key.Substring(5);
+			var end = key.IndexOfAny(new[] { '.', '[' });
+			if (end >= 0)
+				key = key.Substring(0, end);
+			if (key.Length == 0)
+				return "Field.List";
+			return key == nameof(CallbackListForm.ShiftId) ? "Field.Shift" : "Field." + key;
 		}
 
 		/// <summary>The editor's fields from a policy.</summary>
@@ -613,10 +654,17 @@ namespace Resgrid.Web.Areas.User.Controllers
 			foreach (var shift in (await ShiftNamesAsync()).OrderBy(s => s.Value, StringComparer.CurrentCultureIgnoreCase))
 				model.Shifts.Add(new CallbackChoice(shift.Key.ToString(CultureInfo.InvariantCulture), shift.Value, form.ShiftId == shift.Key));
 
-			var lists = await _lists.GetListsAsync(DepartmentId, UserId, false);
+			// The active lists, plus an archived one the policy still names (the mandatory list or a fallback step): left out, its select would
+			// fall back to "none" and an unrelated save would clear the stored choice.
+			var referenced = new HashSet<int>((form.Fallback ?? new List<CallbackFallbackForm>()).Where(f => f?.CallbackListId > 0).Select(f => f.CallbackListId.Value));
+			if (form.MandatoryListId > 0)
+				referenced.Add(form.MandatoryListId.Value);
+			var lists = await _lists.GetListsAsync(DepartmentId, UserId, true);
 			if (lists.Succeeded)
-				foreach (var summary in (lists.Value ?? new List<CallbackListSummary>()).Where(s => s?.List != null && s.List.CallbackListId != form.CallbackListId))
-					model.OtherLists.Add(new CallbackChoice(summary.List.CallbackListId.ToString(CultureInfo.InvariantCulture), summary.List.Name));
+				foreach (var summary in (lists.Value ?? new List<CallbackListSummary>()).Where(s => s?.List != null && s.List.CallbackListId != form.CallbackListId &&
+					         (s.List.IsActive || referenced.Contains(s.List.CallbackListId))))
+					model.OtherLists.Add(new CallbackChoice(summary.List.CallbackListId.ToString(CultureInfo.InvariantCulture),
+						summary.List.IsActive ? summary.List.Name : L("ArchivedListName", summary.List.Name)));
 
 			// Always offer every fallback slot: posted steps first, then empty ones.
 			while (form.Fallback.Count < model.MaxFallbackSteps)
@@ -1015,7 +1063,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var outcome = await _lists.ReplayAsync(DepartmentId, chosen.CallbackListSnapshotId, UserId, cancellationToken);
 			if (!outcome.Succeeded || outcome.Value?.Result == null)
 			{
-				Flash(error: ErrorText(outcome));
+				// This page renders now (no redirect), so the error goes on its own shell, not into TempData.
+				ShowError(ErrorText(outcome));
 				return View(model);
 			}
 			var replay = outcome.Value;
@@ -1067,10 +1116,13 @@ namespace Resgrid.Web.Areas.User.Controllers
 			await DepartmentAsync();
 			var now = DateTime.UtcNow;
 
-			var lists = await _lists.GetListsAsync(DepartmentId, UserId, false);
+			// Archived lists too: an archived list's Metrics link names it, and a list that cannot be resolved is refused rather than widened to
+			// the whole department. The equalization table shows the active lists and the chosen one.
+			var lists = await _lists.GetListsAsync(DepartmentId, UserId, true);
 			var summaries = lists.Succeeded ? (lists.Value ?? new List<CallbackListSummary>()).Where(s => s?.List != null).ToList() : new List<CallbackListSummary>();
 			if (listId.HasValue && summaries.All(s => s.List.CallbackListId != listId.Value))
-				listId = null;
+				return NotFound();
+			summaries = summaries.Where(s => s.List.IsActive || s.List.CallbackListId == listId).ToList();
 
 			var fill = await _metrics.GetFillMetricsAsync(DepartmentId, now.AddDays(-days), now, listId, cancellationToken) ?? new HiringFillMetrics();
 			var model = new CallbackMetricsView
@@ -1108,7 +1160,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			foreach (var summary in summaries)
 			{
-				model.Lists.Add(new CallbackChoice(summary.List.CallbackListId.ToString(CultureInfo.InvariantCulture), summary.List.Name, listId == summary.List.CallbackListId));
+				model.Lists.Add(new CallbackChoice(summary.List.CallbackListId.ToString(CultureInfo.InvariantCulture),
+					summary.List.IsActive ? summary.List.Name : L("ArchivedListName", summary.List.Name), listId == summary.List.CallbackListId));
 				var equalization = await _metrics.GetEqualizationAsync(DepartmentId, summary.List.CallbackListId, now, cancellationToken);
 				if (equalization == null)
 					continue;
@@ -1128,10 +1181,27 @@ namespace Resgrid.Web.Areas.User.Controllers
 				{
 					model.SelectedListName = summary.List.Name;
 					await NamesAsync();
-					model.SelectedMembers = (equalization.Members ?? new List<CallbackListLine>()).OrderBy(m => m.Position).Select(LineRowFor).ToList();
+					// Ranked order (the service numbers members by the list's policy); exempt members, with no position, last.
+					model.SelectedMembers = (equalization.Members ?? new List<CallbackListLine>()).Where(m => m != null).OrderBy(m => m.Position > 0 ? 0 : 1)
+						.ThenBy(m => m.Position).Select(LineRowFor).ToList();
 				}
 			}
 			return View(model);
+		}
+
+		/// <summary>The member's own rows with their correction flags, read from the correction rows among them (a correction names the member).</summary>
+		public static List<CallbackChargeView> OwnChargeViews(IEnumerable<CallbackListCharge> charges)
+		{
+			var rows = (charges ?? Enumerable.Empty<CallbackListCharge>()).Where(c => c != null).ToList();
+			var corrections = rows.Where(r => r.Kind == (int)CallbackChargeKinds.Correction && r.CorrectsChargeId.HasValue).ToList();
+			var corrected = new HashSet<int>(corrections.Select(r => r.CorrectsChargeId.Value));
+			var voided = new HashSet<int>(corrections.Where(r => (r.Flags & (int)CallbackChargeFlags.Void) != 0).Select(r => r.CorrectsChargeId.Value));
+			return rows.Select(r => new CallbackChargeView
+			{
+				Charge = r,
+				IsCorrected = corrected.Contains(r.CallbackListChargeId),
+				IsVoided = voided.Contains(r.CallbackListChargeId)
+			}).ToList();
 		}
 
 		// ---------------------------------------------------------------- my lists (the member's picklist)
@@ -1161,9 +1231,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 					IsExempt = position.IsExempt,
 					PeriodStarted = FormatInstant(position.PeriodStartedOn)
 				};
-				foreach (var charge in position.Charges ?? new List<CallbackListCharge>())
-					if (charge != null)
-						row.Charges.Add(ChargeRowFor(new CallbackChargeView { Charge = charge }, false));
+				// The member's own correction rows mark the rows they correct (the void badge and strike-through), as the manager ledger does.
+				foreach (var view in OwnChargeViews(position.Charges))
+					row.Charges.Add(ChargeRowFor(view, false));
 				model.Lists.Add(row);
 			}
 

@@ -427,7 +427,12 @@ namespace Resgrid.Services
 			foreach (var row in existing.Where(e => e.IsSystem))
 			{
 				if (row.SourceRef != null && !current.ContainsKey(row.SourceRef)) current[row.SourceRef] = row;
-				else await _rows.DeleteAsync<WorkforceTimeEntry>(card.DepartmentId, row.Id);
+				else
+				{
+					// A deleted line takes its labor-analytics funding tags with it (same transaction), so no tag outlives its entry.
+					await LaborAnalyticsService.RemoveFundingTagsForEntryAsync(_rows, card.DepartmentId, row.Id);
+					await _rows.DeleteAsync<WorkforceTimeEntry>(card.DepartmentId, row.Id);
+				}
 			}
 			foreach (var want in desired.GroupBy(d => d.SourceRef, StringComparer.Ordinal).Select(g => g.First()))
 			{
@@ -452,7 +457,11 @@ namespace Resgrid.Services
 					await _rows.InsertAsync(want);
 				}
 			}
-			foreach (var stale in current.Values) await _rows.DeleteAsync<WorkforceTimeEntry>(card.DepartmentId, stale.Id);
+			foreach (var stale in current.Values)
+			{
+				await LaborAnalyticsService.RemoveFundingTagsForEntryAsync(_rows, card.DepartmentId, stale.Id);
+				await _rows.DeleteAsync<WorkforceTimeEntry>(card.DepartmentId, stale.Id);
+			}
 		}
 
 		/// <summary>The punch a system line was built from ("punch:{id}", "punch:{id}:trade:{slot}", "punch:{id}:{start}"); null for other lines.</summary>

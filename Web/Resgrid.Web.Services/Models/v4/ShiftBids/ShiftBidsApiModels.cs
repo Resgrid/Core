@@ -44,7 +44,8 @@ namespace Resgrid.Web.Services.Models.v4.ShiftBids
 		public int? Minutes { get; set; }
 	}
 
-	/// <summary>Voids one pick in a round (a compensating ledger row; the bidder gets a turn again at the end of their lane).</summary>
+	/// <summary>Voids one pick in a round (a compensating ledger row). While the round is live a bidder who had finished gets a turn again at the end
+	/// of their lane; in a closed or cancelled round the pick is undone without a further turn.</summary>
 	public sealed class BidVoidApiInput
 	{
 		public string RoundId { get; set; }

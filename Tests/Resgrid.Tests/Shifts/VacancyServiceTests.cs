@@ -94,6 +94,9 @@ namespace Resgrid.Tests.Shifts
 			_vacancyRows = new FakeVacancies();
 			_campaignRows = new FakeCampaigns();
 			_offerRows = new FakeOffers();
+			_offerRows.Campaigns = _campaignRows;
+			_vacancyRows.Campaigns = _campaignRows;
+			_vacancyRows.Offers = _offerRows;
 			_log = new FakeOfferLog();
 			_checkpoints = new FakeCheckpoints();
 			_policy = new VacancyDeliveryPolicy { AllowSms = true, AllowVoice = true, DefaultChannels = (int)(OutreachChannels.Push | OutreachChannels.Sms) }.Normalized();

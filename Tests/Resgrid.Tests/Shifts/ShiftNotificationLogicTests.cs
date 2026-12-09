@@ -12,6 +12,7 @@ using Resgrid.Model.Identity;
 using Resgrid.Model.Queue;
 using Resgrid.Model.Services;
 using Resgrid.Model.ShiftNotifications;
+using Resgrid.Tests.Helpers;
 using Resgrid.Workers.Framework.Logic;
 using Resgrid.Workers.Framework.Workers.ShiftNotifier;
 
@@ -24,6 +25,7 @@ namespace Resgrid.Tests.Shifts
 	/// Trades and the reminder Reminders.
 	/// </summary>
 	[TestFixture]
+	[BroadcastEnabled] // asserts on sent notices; a TestBase fixture run first turns DoNotBroadcast on for the process
 	public class ShiftNotificationLogicTests
 	{
 		private const int Dept = 41;

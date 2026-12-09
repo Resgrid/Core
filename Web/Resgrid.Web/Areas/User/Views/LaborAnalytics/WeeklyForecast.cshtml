@@ -22,6 +22,10 @@
             {
                 <div class="alert alert-warning" role="status" id="labor-known-unavailable">@L["KnownUnavailable"]</div>
             }
+            @if (report.HistoryUnavailable)
+            {
+                <div class="alert alert-warning" role="status" id="labor-history-unavailable">@L["HistoryUnavailable"]</div>
+            }
             <dl class="dl-horizontal" id="labor-weekly-totals">
                 <dt>@L["Known"]</dt><dd>@Value(report.TotalKnown) @(leave ? L["UnitHours"] : L["UnitVacancies"])</dd>
                 <dt>@L["Pattern"]</dt><dd>@Value(report.TotalPattern) @(leave ? L["UnitHours"] : L["UnitVacancies"])</dd>

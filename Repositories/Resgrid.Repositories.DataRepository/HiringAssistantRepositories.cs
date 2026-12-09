@@ -76,7 +76,7 @@ namespace Resgrid.Repositories.DataRepository
 				parameters, cancellationToken)).ToList();
 		}
 
-		public async Task<bool> TryClaimResetAsync(int departmentId, int callbackListId, DateTime? expectedNextUtc, DateTime? nextUtc, DateTime resetOnUtc,
+		public async Task<bool> TryClaimResetAsync(int departmentId, int callbackListId, DateTime? expectedNextUtc, DateTime? nextUtc, DateTime? resetOnUtc,
 			CancellationToken cancellationToken = default)
 		{
 			var parameters = new DynamicParameters();
@@ -84,13 +84,29 @@ namespace Resgrid.Repositories.DataRepository
 			parameters.Add("Id", callbackListId);
 			Sm5Sql.Ts(parameters, "Expected", expectedNextUtc);
 			Sm5Sql.Ts(parameters, "Next", nextUtc);
-			Sm5Sql.Ts(parameters, "ResetOn", resetOnUtc);
+			if (resetOnUtc.HasValue)
+				Sm5Sql.Ts(parameters, "ResetOn", resetOnUtc);
 			var expected = expectedNextUtc.HasValue ? $"{Col("NextResetOnUtc")} = {P}Expected" : $"{Col("NextResetOnUtc")} IS NULL";
+			// The version moves with the schedule: an edit that read the list before the claim fails its version check instead of writing the
+			// old next reset back (which would make the list due again).
 			var rows = await ExecuteAsync(
-				$"UPDATE {Tbl("CallbackLists")} SET {Col("NextResetOnUtc")} = {P}Next, {Col("LastResetOn")} = {P}ResetOn " +
-				$"WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("CallbackListId")} = {P}Id AND {expected}",
+				$"UPDATE {Tbl("CallbackLists")} SET {Col("NextResetOnUtc")} = {P}Next, {Col("Version")} = {Col("Version")} + 1" +
+				(resetOnUtc.HasValue ? $", {Col("LastResetOn")} = {P}ResetOn" : string.Empty) +
+				$" WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("CallbackListId")} = {P}Id AND {expected}",
 				parameters, cancellationToken);
 			return rows == 1;
+		}
+
+		public async Task SetLastResetAsync(int departmentId, int callbackListId, DateTime resetOnUtc, CancellationToken cancellationToken = default)
+		{
+			var parameters = new DynamicParameters();
+			parameters.Add("DepartmentId", departmentId);
+			parameters.Add("Id", callbackListId);
+			Sm5Sql.Ts(parameters, "ResetOn", resetOnUtc);
+			await ExecuteAsync(
+				$"UPDATE {Tbl("CallbackLists")} SET {Col("LastResetOn")} = {P}ResetOn WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("CallbackListId")} = {P}Id " +
+				$"AND ({Col("LastResetOn")} IS NULL OR {Col("LastResetOn")} < {P}ResetOn)",
+				parameters, cancellationToken);
 		}
 
 		public async Task<List<int>> GetDepartmentIdsWithActiveListsAsync(CancellationToken cancellationToken = default) =>
@@ -146,7 +162,13 @@ namespace Resgrid.Repositories.DataRepository
 			? $"SELECT * FROM {Tbl("CallbackListCharges")} WHERE {Col("DepartmentId")} = {P}DepartmentId ORDER BY {Col("Sequence")} DESC LIMIT 1"
 			: $"SELECT TOP 1 * FROM {Tbl("CallbackListCharges")} WHERE {Col("DepartmentId")} = {P}DepartmentId ORDER BY {Col("Sequence")} DESC";
 
-		public async Task<CallbackListCharge> AppendAsync(CallbackListCharge row, CancellationToken cancellationToken = default)
+		public Task<CallbackListCharge> AppendAsync(CallbackListCharge row, CancellationToken cancellationToken = default) =>
+			AppendCoreAsync(row, null, cancellationToken);
+
+		public Task<CallbackListCharge> AppendAfterAsync(CallbackListCharge row, long expectedListTailSequence, CancellationToken cancellationToken = default) =>
+			AppendCoreAsync(row, Math.Max(0, expectedListTailSequence), cancellationToken);
+
+		private async Task<CallbackListCharge> AppendCoreAsync(CallbackListCharge row, long? expectedListTail, CancellationToken cancellationToken)
 		{
 			ArgumentNullException.ThrowIfNull(row);
 			if (row.DepartmentId <= 0 || row.CallbackListId <= 0)
@@ -162,6 +184,16 @@ namespace Resgrid.Repositories.DataRepository
 			{
 				var tail = await connection.QuerySingleOrDefaultAsync<CallbackListCharge>(new Dapper.CommandDefinition(TailSql,
 					new { row.DepartmentId }, cancellationToken: cancellationToken));
+				if (expectedListTail.HasValue)
+				{
+					// Read after the department's tail: every row this misses comes later and takes the sequence this insert takes, so the insert
+					// loses on the unique index and the next attempt sees it here.
+					var listTail = await connection.ExecuteScalarAsync<long?>(new Dapper.CommandDefinition(
+						$"SELECT MAX({Col("Sequence")}) FROM {Tbl("CallbackListCharges")} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("CallbackListId")} = {P}Id",
+						new { row.DepartmentId, Id = row.CallbackListId }, cancellationToken: cancellationToken)) ?? 0L;
+					if (listTail != expectedListTail.Value)
+						return null;
+				}
 				CallbackChargeChain.Link(row, tail);
 				try
 				{
@@ -211,6 +243,26 @@ namespace Resgrid.Repositories.DataRepository
 				$"SELECT * FROM {Tbl("CallbackListCharges")} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("CallbackListId")} = {P}Id " +
 				$"ORDER BY {Col("Sequence")}",
 				new { DepartmentId = departmentId, Id = callbackListId }, cancellationToken)).ToList();
+
+		public async Task<List<CallbackListCharge>> GetCorrectionsForAsync(int departmentId, IReadOnlyCollection<int> callbackListChargeIds,
+			CancellationToken cancellationToken = default)
+		{
+			const int chunk = 1000;
+			var ids = (callbackListChargeIds ?? Array.Empty<int>()).Where(i => i > 0).Distinct().ToList();
+			var rows = new List<CallbackListCharge>();
+			for (var start = 0; start < ids.Count; start += chunk)
+			{
+				var parameters = new DynamicParameters();
+				parameters.Add("DepartmentId", departmentId);
+				parameters.Add("Kind", (int)CallbackChargeKinds.Correction);
+				parameters.Add("Ids", InListValue(ids.Skip(start).Take(chunk)));
+				rows.AddRange(await QueryAsync<CallbackListCharge>(
+					$"SELECT * FROM {Tbl("CallbackListCharges")} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("Kind")} = {P}Kind " +
+					$"AND {InList("CorrectsChargeId", "Ids")} ORDER BY {Col("Sequence")}",
+					parameters, cancellationToken));
+			}
+			return rows;
+		}
 
 		public async Task<List<CallbackListCharge>> GetPageForListAsync(int departmentId, int callbackListId, string userId, int skip, int take)
 		{
@@ -315,6 +367,45 @@ namespace Resgrid.Repositories.DataRepository
 				await ExecuteAsync(update, parameters, cancellationToken);
 			}
 		}
+
+		public async Task<bool> TryUpsertAsync(CallbackChargeChainCheckpoint checkpoint, CallbackChargeChainCheckpoint expected,
+			CancellationToken cancellationToken = default)
+		{
+			ArgumentNullException.ThrowIfNull(checkpoint);
+			var parameters = new DynamicParameters();
+			parameters.Add("DepartmentId", checkpoint.DepartmentId);
+			parameters.Add("Sequence", checkpoint.Sequence);
+			parameters.Add("Hash", checkpoint.Hash ?? CallbackChargeChain.Genesis);
+			parameters.Add("IsBroken", checkpoint.IsBroken);
+			Sm5Sql.Ts(parameters, "VerifiedOn", checkpoint.VerifiedOn == default ? DateTime.UtcNow : checkpoint.VerifiedOn);
+			if (expected == null)
+			{
+				try
+				{
+					await ExecuteAsync(
+						$"INSERT INTO {Tbl("CallbackChargeChainCheckpoints")} ({Cols("DepartmentId", "Sequence", "Hash", "VerifiedOn", "IsBroken")}) " +
+						$"VALUES ({P}DepartmentId, {P}Sequence, {P}Hash, {P}VerifiedOn, {P}IsBroken)",
+						parameters, cancellationToken);
+					return true;
+				}
+				catch (Exception ex) when (IsUniqueViolation(ex))
+				{
+					return false;
+				}
+			}
+			parameters.Add("ExpectedSequence", expected.Sequence);
+			parameters.Add("ExpectedHash", expected.Hash ?? CallbackChargeChain.Genesis);
+			parameters.Add("ExpectedBroken", expected.IsBroken);
+			return await ExecuteAsync(
+				$"UPDATE {Tbl("CallbackChargeChainCheckpoints")} SET {Col("Sequence")} = {P}Sequence, {Col("Hash")} = {P}Hash, {Col("VerifiedOn")} = {P}VerifiedOn, " +
+				$"{Col("IsBroken")} = {P}IsBroken WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("Sequence")} = {P}ExpectedSequence " +
+				$"AND {Col("Hash")} = {P}ExpectedHash AND {Col("IsBroken")} = {P}ExpectedBroken",
+				parameters, cancellationToken) == 1;
+		}
+
+		public async Task<List<int>> GetDepartmentIdsAsync(CancellationToken cancellationToken = default) =>
+			(await QueryAsync<int>($"SELECT {Col("DepartmentId")} FROM {Tbl("CallbackChargeChainCheckpoints")}", new { }, cancellationToken))
+				.OrderBy(x => x).ToList();
 	}
 
 	public class CallbackListSnapshotsRepository : RmsRepositoryBase<CallbackListSnapshot>, ICallbackListSnapshotsRepository
@@ -387,10 +478,12 @@ namespace Resgrid.Repositories.DataRepository
 
 		public async Task<Dictionary<string, int>> GetMemberRanksAsync(int departmentId)
 		{
+			// A removed membership keeps its rank and a rejoin can be a new membership: only live memberships say what rank a member holds.
 			var rows = await QueryAsync<MemberRankRow>(
 				$"SELECT {Col("UserId")} AS {Col("UserId")}, {Col("RankId")} AS {Col("RankId")} FROM {Tbl("DepartmentMembers")} " +
-				$"WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("RankId")} IS NOT NULL",
-				new { DepartmentId = departmentId });
+				$"WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("IsDeleted")} = {P}NotDeleted AND {Col("RankId")} IS NOT NULL " +
+				$"ORDER BY {Col("DepartmentMemberId")}",
+				new { DepartmentId = departmentId, NotDeleted = false });
 			var map = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
 			foreach (var row in rows)
 				if (!string.IsNullOrWhiteSpace(row.UserId) && row.RankId.HasValue)

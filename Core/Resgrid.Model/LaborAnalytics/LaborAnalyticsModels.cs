@@ -167,7 +167,8 @@ namespace Resgrid.Model.LaborAnalytics
 			var errors = new List<string>();
 			if (!string.IsNullOrEmpty(GroupBy) && !LaborDimensions.IsKnown(GroupBy)) errors.Add("GroupBy");
 			if (RelativeDays.HasValue && (RelativeDays < 1 || RelativeDays > 3660)) errors.Add("RelativeDays");
-			if (From.HasValue && To.HasValue && (To.Value - From.Value).TotalDays > 3660) errors.Add("Range");
+			// Resolve reads a reversed range the other way round, so its length is checked either way round.
+			if (From.HasValue && To.HasValue && Math.Abs((To.Value - From.Value).TotalDays) > 3660) errors.Add("Range");
 			if (ThresholdPercent.HasValue && (ThresholdPercent < 0 || ThresholdPercent > 1000)) errors.Add("ThresholdPercent");
 			return errors;
 		}

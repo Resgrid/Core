@@ -1106,4 +1106,20 @@
     <value>مزايدات المناوبات</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="BoardChanged" xml:space="preserve">
+    <value>تغيرت هذه الجولة أثناء إدخالك اختيارًا. سجّل الاختيار أو امسحه، أو أعد التحميل لرؤية أحدث لوحة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BoardUnavailable" xml:space="preserve">
+    <value>توقفت هذه اللوحة عن التحديث: تغيرت الجولة أو المزايدات أو وصولك إليها. أعد تحميل الصفحة.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReloadBoard" xml:space="preserve">
+    <value>إعادة التحميل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefOptionsKept" xml:space="preserve">
+    <value>مجموعات البدلاء التي تعرضها هذه المسودة. اختيار قاعدة بدلاء أخرى يعرض بدلاً من ذلك كل مجموعات تلك القاعدة.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

@@ -382,6 +382,18 @@
     <value>Σχεδιάστε από 1 έως 60 περιόδους.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Invalid.LevelNumber" xml:space="preserve">
+    <value>Οι αριθμοί των επιπέδων ενεργοποίησης πρέπει να είναι από 0 έως 99.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.StartDay" xml:space="preserve">
+    <value>Επιλέξτε ημέρα έναρξης που να χωρά όλες τις περιόδους.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.Unreadable" xml:space="preserve">
+    <value>Μια τιμή δεν ήταν δυνατό να διαβαστεί. Δεν αποθηκεύτηκε τίποτα· εισαγάγετε ξανά τους αριθμούς.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="Invalid.AlertDays" xml:space="preserve">
     <value>Οι ημέρες ειδοποίησης πρέπει να είναι ακέραιοι από 1 έως 365, έως 10 συνολικά.</value>
     <comment>machine-translated</comment>
@@ -1248,6 +1260,10 @@
   </data>
   <data name="Deploy.Today" xml:space="preserve">
     <value>Σήμερα είναι {0}. Ανοιχτές αποστολές: {1}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.Partial" xml:space="preserve">
+    <value>Εμφανίζονται τα μέλη των {0} πιο πρόσφατων από {1} ανοιχτές αποστολές. Οι ειδοποιήσεις εξακολουθούν να πηγαίνουν στα μέλη κάθε ανοιχτής αποστολής.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Deploy.NoMembers" xml:space="preserve">

@@ -901,6 +901,9 @@
   <data name="CampaignStatus.Expired" xml:space="preserve">
     <value>Expired</value>
   </data>
+  <data name="CampaignStatus.Starting" xml:space="preserve">
+    <value>Starting</value>
+  </data>
   <data name="Channel.None" xml:space="preserve">
     <value>None</value>
   </data>

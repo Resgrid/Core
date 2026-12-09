@@ -8,6 +8,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
+using Resgrid.Model;
+using Resgrid.Model.Helpers;
 using Resgrid.Model.Services;
 using Resgrid.Model.ShiftPacks;
 using Resgrid.Providers.Claims;
@@ -24,6 +26,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 	/// (Vacancies/FillVacancy, Vacancies/StartCampaign, the shift day), which run their own checks. Every route is 404 unless the
 	/// Ai.ScheduleAssistant flag, Ai.Enhanced and the Enhanced AI add-on are on; DraftCallback needs Manage Vacancies (150) as filling does,
 	/// DraftSchedule the coverage look-ahead's scope (403 otherwise). A vacancy no longer open, or with a callback running, answers 409.
+	/// Both drafts stop when the caller disconnects (nothing is written; the department's AI usage is settled apart from the request).
 	/// </summary>
 	[Route("api/v{VersionId:apiVersion}/[controller]")]
 	[ApiVersion("4.0")]
@@ -35,15 +38,17 @@ namespace Resgrid.Web.Services.Controllers.v4
 		private readonly IScheduleAssistantService _assistant;
 		private readonly IVacancyService _vacancies;
 		private readonly IShiftCoverageService _coverage;
+		private readonly IDepartmentsService _departments;
 		private readonly IStringLocalizer<Resgrid.Localization.Areas.User.ScheduleAssistant.ScheduleAssistant> _text;
 
 		/// <summary>The callback and schedule assistant for the apps.</summary>
 		public ScheduleAssistantController(IScheduleAssistantService assistant, IVacancyService vacancies, IShiftCoverageService coverage,
-			IStringLocalizer<Resgrid.Localization.Areas.User.ScheduleAssistant.ScheduleAssistant> text)
+			IDepartmentsService departments, IStringLocalizer<Resgrid.Localization.Areas.User.ScheduleAssistant.ScheduleAssistant> text)
 		{
 			_assistant = assistant;
 			_vacancies = vacancies;
 			_coverage = coverage;
+			_departments = departments;
 			_text = text;
 		}
 		#endregion Members and Constructors
@@ -72,6 +77,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 		/// <summary>A ranked callback shortlist with a draft offer message for an open, not yet started vacancy without a running callback. Nothing is written.</summary>
 		[HttpPost("DraftCallback")]
+		[Resgrid.Web.Services.Filters.CancelOnClientDisconnect]
 		[Consumes("application/json")]
 		[ProducesResponseType(StatusCodes.Status200OK)]
 		[ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -90,6 +96,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 			if (refused != null)
 				return refused;
 
+			var shortlist = draft.Shortlist ?? new List<CallbackAssistantCandidate>();
 			var data = new DraftCallbackResultData
 			{
 				StaffingVacancyId = draft.StaffingVacancyId,
@@ -99,9 +106,9 @@ namespace Resgrid.Web.Services.Controllers.v4
 				EligibleCount = draft.EligibleCount,
 				SkippedCount = draft.SkippedCount,
 				DroppedKeys = draft.DroppedKeys,
-				DraftMessage = draft.DraftMessage,
+				DraftMessage = shortlist.Count == 0 || draft.Vacancy == null ? null : await OfferMessageAsync(draft.Vacancy),
 				GeneratedOn = Utc(draft.GeneratedOnUtc),
-				Shortlist = (draft.Shortlist ?? new List<CallbackAssistantCandidate>()).Select(c => new CallbackAssistantCandidateResultData
+				Shortlist = shortlist.Select(c => new CallbackAssistantCandidateResultData
 				{
 					Rank = c.Rank,
 					UserId = c.UserId,
@@ -119,6 +126,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 		/// <summary>Move-up, swap and fill proposals for the coverage gaps of the next days (1–28, default 14), optionally for one group. Nothing is written.</summary>
 		[HttpPost("DraftSchedule")]
+		[Resgrid.Web.Services.Filters.CancelOnClientDisconnect]
 		[Consumes("application/json")]
 		[ProducesResponseType(StatusCodes.Status200OK)]
 		[ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -178,6 +186,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 						SourceGroupName = Name(draft.GroupNames, p.SourceGroupId),
 						SourceStartsOn = p.SourceStartsOnUtc.HasValue ? Utc(p.SourceStartsOnUtc.Value) : null,
 						SourceEndsOn = p.SourceEndsOnUtc.HasValue ? Utc(p.SourceEndsOnUtc.Value) : null,
+						ExtraHours = p.ExtraHours,
 						AvailableWholeWindow = p.AvailableWholeWindow,
 						LaborWarning = p.LaborWarning,
 						CertificationWarning = p.CertificationWarning,
@@ -207,6 +216,35 @@ namespace Resgrid.Web.Services.Controllers.v4
 			ScheduleAssistantAiStates.NothingToRank => null,
 			_ => _text["State." + state].Value
 		};
+
+		/// <summary>
+		/// The offer message: the localized template with the seat's window in department-local time. Never written by the model, so it names
+		/// nobody (free text cannot be checked for names).
+		/// </summary>
+		private async Task<string> OfferMessageAsync(StaffingVacancy vacancy)
+		{
+			var department = await _departments.GetDepartmentByIdAsync(DepartmentId, false);
+			var culture = CultureInfo.CurrentCulture;
+			var window = Moment(vacancy.StartsOnUtc, department, culture) + " – " + Moment(vacancy.EndsOnUtc, department, culture);
+			var template = _text["MessageTemplate"].Value ?? string.Empty;
+			try
+			{
+				return string.Format(culture, template, window);
+			}
+			catch (FormatException)
+			{
+				return template;
+			}
+		}
+
+		private static string Moment(DateTime utc, Department department, CultureInfo culture)
+		{
+			if (utc == default)
+				return string.Empty;
+			var local = department == null ? DateTime.SpecifyKind(utc, DateTimeKind.Utc) : DateTime.SpecifyKind(utc, DateTimeKind.Utc).TimeConverter(department);
+			return local.ToString("ddd", culture) + " " + local.ToString("d", culture) + " " +
+			       local.ToString(department?.Use24HourTime == true ? "HH:mm" : "h:mm tt", culture);
+		}
 
 		private static string Name(Dictionary<int, string> names, int? id) =>
 			id.HasValue && names != null && names.TryGetValue(id.Value, out var name) ? name : null;

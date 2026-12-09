@@ -1182,6 +1182,10 @@
     <value>Wygasło</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="CampaignStatus.Starting" xml:space="preserve">
+    <value>Uruchamianie</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="Channel.None" xml:space="preserve">
     <value>Brak</value>
     <comment>machine-translated</comment>

@@ -24,6 +24,9 @@ namespace Resgrid.Services
 	{
 		private const int Page = 5000;
 
+		/// <summary>The most pages one section follows before it is named in NotRead instead of looping on a store that never runs out.</summary>
+		private const int MaxPages = 1000;
+
 		private readonly IWorkforceRowRepository _rows;
 
 		public ShiftBidsGdprExportSection(IWorkforceRowRepository rows)
@@ -39,17 +42,27 @@ namespace Resgrid.Services
 				return new List<object>();
 
 			var notRead = new List<string>();
+			// Every matching row, page after page (the store refuses a page over 5,000): a page that fails names the section in NotRead and keeps
+			// the rows read before it, so a long ledger is never cut short without saying so.
 			async Task<List<T>> ReadAsync<T>(string name, object filter) where T : WorkforceRow
 			{
+				var rows = new List<T>();
 				try
 				{
-					return (await _rows.ListAsync<T>(departmentId, filter, 0, Page) ?? new List<T>()).Where(r => r != null && r.DepartmentId == departmentId).ToList();
+					for (var page = 0; page < MaxPages; page++)
+					{
+						var read = await _rows.ListAsync<T>(departmentId, filter, page * Page, Page) ?? new List<T>();
+						rows.AddRange(read.Where(r => r != null && r.DepartmentId == departmentId));
+						if (read.Count < Page)
+							return rows;
+					}
+					throw new InvalidOperationException("The export read passed its page bound.");
 				}
 				catch (Exception ex)
 				{
 					Logging.LogException(ex, $"GDPR export: bids and seniority {name} could not be read for department {departmentId}.");
 					notRead.Add(name);
-					return new List<T>();
+					return rows;
 				}
 			}
 
@@ -62,10 +75,22 @@ namespace Resgrid.Services
 				return new List<object>();
 
 			var roundIds = bidders.Select(b => b.RoundId).Concat(picks.Select(p => p.RoundId)).Where(id => !string.IsNullOrWhiteSpace(id)).Distinct(StringComparer.Ordinal).ToList();
+			// The rounds by id through the store's chunked lookup (department-scoped), never one IN list past SQL Server's parameter limit.
 			var rounds = new Dictionary<string, WorkforceBidRound>(StringComparer.Ordinal);
 			if (roundIds.Count > 0)
-				foreach (var round in await ReadAsync<WorkforceBidRound>("RoundDetails", new { Id = roundIds.ToArray() }))
-					rounds[round.Id] = round;
+			{
+				try
+				{
+					foreach (var round in await _rows.GetManyAsync<WorkforceBidRound>(departmentId, roundIds) ?? new List<WorkforceBidRound>())
+						if (round != null && round.DepartmentId == departmentId && !string.IsNullOrWhiteSpace(round.Id))
+							rounds[round.Id] = round;
+				}
+				catch (Exception ex)
+				{
+					Logging.LogException(ex, $"GDPR export: bids and seniority RoundDetails could not be read for department {departmentId}.");
+					notRead.Add("RoundDetails");
+				}
+			}
 
 			var entry = seniority.OrderByDescending(s => s.UpdatedOn).FirstOrDefault();
 			return new

@@ -382,6 +382,18 @@
     <value>Planera mellan 1 och 60 perioder.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Invalid.LevelNumber" xml:space="preserve">
+    <value>Aktiveringsnivåernas nummer måste vara 0 till 99.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.StartDay" xml:space="preserve">
+    <value>Välj en startdag som rymmer alla perioder.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Invalid.Unreadable" xml:space="preserve">
+    <value>Ett värde kunde inte läsas. Inget sparades; ange talen igen.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="Invalid.AlertDays" xml:space="preserve">
     <value>Varningsdagar måste vara heltal från 1 till 365, högst 10 stycken.</value>
     <comment>machine-translated</comment>
@@ -1248,6 +1260,10 @@
   </data>
   <data name="Deploy.Today" xml:space="preserve">
     <value>I dag är det {0}. Öppna insatser: {1}.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Deploy.Partial" xml:space="preserve">
+    <value>Visar medlemmarna i de {0} senaste av {1} öppna insatser. Aviseringar går fortfarande till medlemmarna i alla öppna insatser.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Deploy.NoMembers" xml:space="preserve">

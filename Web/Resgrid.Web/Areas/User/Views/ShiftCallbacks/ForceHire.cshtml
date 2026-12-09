@@ -14,6 +14,9 @@
     ViewData["CallbacksSection"] = "Index";
     var form = Model.Form ?? new ForceHireForm();
     var chosenOk = Model.HasChosen && string.IsNullOrEmpty(Model.ChosenError);
+    var hasNext = string.IsNullOrEmpty(Model.Error) && !string.IsNullOrEmpty(Model.NextUserId);
+    // The member the confirmation is for: the hire refuses (and this page shows the new pick) if the list now picks someone else.
+    var expected = chosenOk ? form.ChosenUserId : Model.NextUserId;
 }
 
 @await Html.PartialAsync("_Shell")
@@ -29,9 +32,16 @@
             <dl class="dl-horizontal">
                 <dt>@hiring["Col.List"]</dt>
                 <dd>@Model.ListName</dd>
-                <dt>@hiring["Col.Member"]</dt>
-                <dd><strong>@Model.NextName</strong> <span class="text-muted">@hiring["PositionValue", Model.NextPosition]</span></dd>
+                @if (hasNext)
+                {
+                    <dt>@hiring["Col.Member"]</dt>
+                    <dd><strong>@Model.NextName</strong> <span class="text-muted">@hiring["PositionValue", Model.NextPosition]</span></dd>
+                }
             </dl>
+            @if (!string.IsNullOrEmpty(Model.Error))
+            {
+                <div class="alert alert-danger" role="alert" id="callbacks-force-error">@Model.Error</div>
+            }
             @if (Model.PassedOver.Count > 0)
             {
                 <h4>@hiring["PassedOverHeader"]</h4>
@@ -87,9 +97,9 @@
                     <div class="col-sm-4 form-group">
                         <div class="checkbox">
                             <label>
-                                <input type="checkbox" name="Holdover" value="true" checked="@form.Holdover" /> @hiring["Field.Holdover"]
+                                <input type="checkbox" name="Holdover" value="true" checked="@form.Holdover" disabled="@Model.HoldoverOnly" /> @hiring["Field.Holdover"]
                             </label>
-                            <input type="hidden" name="Holdover" value="false" />
+                            <input type="hidden" name="Holdover" value="@(Model.HoldoverOnly ? "true" : "false")" />
                         </div>
                         <span class="help-block">@hiring["HoldoverHelp"]</span>
                     </div>
@@ -142,6 +152,7 @@
                 @Html.AntiForgeryToken()
                 <input type="hidden" name="ListId" value="@form.ListId" />
                 <input type="hidden" name="Holdover" value="@(form.Holdover ? "true" : "false")" />
+                <input type="hidden" name="ExpectedUserId" value="@expected" />
                 @if (chosenOk)
                 {
                     <input type="hidden" name="ChosenUserId" value="@form.ChosenUserId" />
@@ -156,7 +167,7 @@
                         </select>
                     </div>
                 }
-                <button type="submit" class="btn btn-danger" disabled="@(Model.HasChosen && !chosenOk)"><i class="fa fa-gavel" aria-hidden="true"></i> @hiring["ConfirmForceHire", chosenOk ? Model.ChosenName : Model.NextName]</button>
+                <button type="submit" class="btn btn-danger" disabled="@(Model.HasChosen ? !chosenOk : !hasNext)"><i class="fa fa-gavel" aria-hidden="true"></i> @hiring["ConfirmForceHire", chosenOk ? Model.ChosenName : Model.NextName]</button>
                 <a class="btn btn-default" asp-controller="ShiftCallbacks" asp-action="Details" asp-route-area="User" asp-route-id="@Model.Id">@text["Back"]</a>
             </form>
         </div>

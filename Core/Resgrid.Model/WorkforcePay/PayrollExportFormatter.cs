@@ -213,23 +213,54 @@ namespace Resgrid.Model.WorkforcePay
 		/// Groups rows per line (as given), per day or per period (employee and pay code), summing hours and units. Per member totals each
 		/// member's period across its pay codes (the file's own rows then come from <see cref="Render"/>, which splits the codes into their columns).
 		/// </summary>
-		public static List<PayrollExportRow> Group(IEnumerable<PayrollExportRow> rows, PayrollExportGroupings grouping)
+		public static List<PayrollExportRow> Group(IEnumerable<PayrollExportRow> rows, PayrollExportGroupings grouping) => Group(rows, grouping, false);
+
+		/// <summary>
+		/// The rows grouped as <paramref name="layout"/> writes them (the file's rows, so the preview's and the batch's counts follow the file): by
+		/// its grouping and, when it writes a rate (<see cref="WritesRates"/>), apart by rate, so lines at different rates are never added into one
+		/// row whose rate would be blank. Lines at the same rate still combine.
+		/// </summary>
+		public static List<PayrollExportRow> Group(IEnumerable<PayrollExportRow> rows, PayrollExportLayout layout) => Group(rows, layout.Grouping, WritesRates(layout));
+
+		private static List<PayrollExportRow> Group(IEnumerable<PayrollExportRow> rows, PayrollExportGroupings grouping, bool byRate)
 		{
 			var list = (rows ?? Enumerable.Empty<PayrollExportRow>()).ToList();
 			IEnumerable<PayrollExportRow> grouped = grouping switch
 			{
-				PayrollExportGroupings.PerDay => list.GroupBy(r => (r.TimecardId, r.EmployeeId, Date: r.WorkDate?.Date, r.PayCode)).Select(g => Sum(g, g.First().WorkDate?.Date)),
-				PayrollExportGroupings.PerPeriod => list.GroupBy(r => (r.TimecardId, r.EmployeeId, r.PayCode)).Select(g => Sum(g, null)),
+				PayrollExportGroupings.PerDay => list.GroupBy(r => (r.TimecardId, r.EmployeeId, Date: r.WorkDate?.Date, r.PayCode, Rate: byRate ? r.Rate : null))
+					.Select(g => Sum(g, g.First().WorkDate?.Date)),
+				PayrollExportGroupings.PerPeriod => list.GroupBy(r => (r.TimecardId, r.EmployeeId, r.PayCode, Rate: byRate ? r.Rate : null)).Select(g => Sum(g, null)),
 				PayrollExportGroupings.PerMember => list.GroupBy(r => (r.TimecardId, r.EmployeeId)).Select(g => Sum(g, null, keepCode: false)),
 				_ => list
 			};
 			return Sort(grouped);
 		}
 
+		/// <summary>The layout writes a rate: Include rates on and a rate column.</summary>
+		public static bool WritesRates(PayrollExportLayout layout) =>
+			layout != null && layout.IncludeAmounts && (layout.Columns ?? new List<PayrollExportColumn>()).Any(c => c.Field == PayrollExportFields.Rate);
+
+		/// <summary>
+		/// A rate cell of the file would take lines at different rates (and so be written blank): one row per member, or a rate column that takes
+		/// several pay codes. Rows of the other groupings keep each rate apart, so this is only those layouts; the preview warns.
+		/// </summary>
+		public static bool MergesRates(PayrollExportLayout layout, IEnumerable<PayrollExportRow> rows)
+		{
+			if (!WritesRates(layout)) return false;
+			var columns = layout.Columns.Where(c => c.Field == PayrollExportFields.Rate).ToList();
+			foreach (var record in Records(rows, layout))
+				foreach (var column in columns)
+				{
+					var feeding = column.Filtered ? record.Lines.Where(l => column.Matches(l.PayCode)) : record.Lines;
+					if (feeding.Where(l => l.Rate.HasValue).Select(l => l.Rate.Value).Distinct().Skip(1).Any()) return true;
+				}
+			return false;
+		}
+
 		private static List<PayrollExportRow> Sort(IEnumerable<PayrollExportRow> rows) =>
 			rows.OrderBy(r => r.LastName ?? string.Empty, StringComparer.OrdinalIgnoreCase).ThenBy(r => r.FirstName ?? string.Empty, StringComparer.OrdinalIgnoreCase)
 				.ThenBy(r => r.EmployeeId ?? string.Empty, StringComparer.Ordinal).ThenBy(r => r.TimecardId ?? string.Empty, StringComparer.Ordinal).ThenBy(r => r.WorkDate ?? DateTime.MinValue)
-				.ThenBy(r => r.PayCode ?? string.Empty, StringComparer.Ordinal).ThenBy(r => r.Hours).ToList();
+				.ThenBy(r => r.PayCode ?? string.Empty, StringComparer.Ordinal).ThenBy(r => r.Hours).ThenBy(r => r.Rate ?? 0m).ToList();
 
 		/// <summary>One record per file row: the row itself, or (per member) the member's per-code rows that the pay code columns pick from.</summary>
 		private sealed class Record
@@ -238,12 +269,13 @@ namespace Resgrid.Model.WorkforcePay
 			public List<PayrollExportRow> Lines { get; set; }
 		}
 
-		private static List<Record> Records(IEnumerable<PayrollExportRow> rows, PayrollExportGroupings grouping)
+		private static List<Record> Records(IEnumerable<PayrollExportRow> rows, PayrollExportLayout layout)
 		{
-			if (grouping == PayrollExportGroupings.PerMember)
-				return Group(rows, PayrollExportGroupings.PerPeriod).GroupBy(r => (r.TimecardId, r.EmployeeId))
+			var byRate = WritesRates(layout);
+			if (layout.Grouping == PayrollExportGroupings.PerMember)
+				return Group(rows, PayrollExportGroupings.PerPeriod, byRate).GroupBy(r => (r.TimecardId, r.EmployeeId))
 					.Select(g => new Record { Head = Sum(g, null, keepCode: false), Lines = g.ToList() }).ToList();
-			return Group(rows, grouping).Select(r => new Record { Head = r, Lines = new List<PayrollExportRow> { r } }).ToList();
+			return Group(rows, layout.Grouping, byRate).Select(r => new Record { Head = r, Lines = new List<PayrollExportRow> { r } }).ToList();
 		}
 
 		/// <summary>The row a column reads: the record's own row, or the total of its rows that match the column's pay codes (null: none match).</summary>
@@ -306,7 +338,7 @@ namespace Resgrid.Model.WorkforcePay
 		/// <summary>Renders grouped rows to the file text.</summary>
 		public static string Render(PayrollExportLayout layout, IEnumerable<PayrollExportRow> rows)
 		{
-			var records = Records(rows, layout.Grouping);
+			var records = Records(rows, layout);
 			var all = layout.Columns ?? new List<PayrollExportColumn>();
 			var lines = all.Where(c => c.Field == PayrollExportFields.FileLine).Select(c => (c.Constant ?? string.Empty).Replace("\r", " ").Replace("\n", " ")).ToList();
 			var columns = all.Where(c => c.Field != PayrollExportFields.FileLine && (layout.IncludeAmounts || !PayrollExportFields.Money.Contains(c.Field))).ToList();
@@ -361,7 +393,7 @@ namespace Resgrid.Model.WorkforcePay
 		public static byte[] RenderFile(PayrollExportLayout layout, IEnumerable<PayrollExportRow> rows)
 		{
 			if (layout.Format != PayrollExportFormats.Xlsx) return new UTF8Encoding(false).GetBytes(Render(layout, rows));
-			var records = Records(rows, layout.Grouping);
+			var records = Records(rows, layout);
 			var all = layout.Columns ?? new List<PayrollExportColumn>();
 			var columns = all.Where(c => c.Field != PayrollExportFields.FileLine && (layout.IncludeAmounts || !PayrollExportFields.Money.Contains(c.Field))).ToList();
 			records = Order(records, columns, layout);

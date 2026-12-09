@@ -60,13 +60,17 @@
         <div class="ibox callbacks-mybatch">
             <div class="ibox-title">
                 <h5>@hiring["BatchOfferHeader", batch.Seats.Count]</h5>
-                <div class="ibox-tools">
-                    <form method="post" asp-controller="ShiftCallbacks" asp-action="Respond" asp-route-area="User" asp-route-id="@batch.DeclineOfferId" class="callback-inline-form">
-                        @Html.AntiForgeryToken()
-                        <input type="hidden" name="accept" value="false" />
-                        <button type="submit" class="btn btn-default btn-xs"><i class="fa fa-times" aria-hidden="true"></i> @hiring["DeclineAll"]</button>
-                    </form>
-                </div>
+                @if (batch.DeclineOfferId > 0)
+                {
+                    @* A decline answers every unanswered seat of the batch; standing bids stay until bidding closes. *@
+                    <div class="ibox-tools">
+                        <form method="post" asp-controller="ShiftCallbacks" asp-action="Respond" asp-route-area="User" asp-route-id="@batch.DeclineOfferId" class="callback-inline-form">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="accept" value="false" />
+                            <button type="submit" class="btn btn-default btn-xs"><i class="fa fa-times" aria-hidden="true"></i> @(batch.HasBid ? hiring["DeclineUnbid"].Value : hiring["DeclineAll"].Value)</button>
+                        </form>
+                    </div>
+                }
             </div>
             <div class="ibox-content">
                 <p class="text-muted">@(batch.IsPosting ? hiring["BatchPostingHelp"].Value : hiring["BatchOfferHelp"].Value)</p>

@@ -74,6 +74,9 @@ namespace Resgrid.Services
 				throw new ShiftPackException(400, "InvalidSettings", new[] { "PeriodTemplate" });
 			if (periodCount < 1 || periodCount > MaxPeriods)
 				throw new ShiftPackException(400, "InvalidSettings", new[] { "Periods" });
+			// A start day so late that the last period would end past the calendar is refused, not thrown as a date overflow.
+			if (!EocPlanner.Fits(template, startDayLocal, periodCount))
+				throw new ShiftPackException(400, "InvalidSettings", new[] { "StartDay" });
 
 			var active = await _departments.GetActiveMemberUserIdsAsync(departmentId) ?? new HashSet<string>();
 			var byRole = QualifiedByRole(await _roles.GetAllRolesForUsersInDepartmentAsync(departmentId), active, departmentId);

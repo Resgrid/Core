@@ -274,6 +274,9 @@
   <data name="KnownUnavailable" xml:space="preserve">
     <value>Part of the known data could not be read; the forecast may be low.</value>
   </data>
+  <data name="HistoryUnavailable" xml:space="preserve">
+    <value>The history could not be read; the pattern is missing and the forecast may be low.</value>
+  </data>
   <data name="LaborAnalytics" xml:space="preserve">
     <value>Labor analytics</value>
   </data>

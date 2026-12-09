@@ -53,13 +53,19 @@ namespace Resgrid.Tests.Shifts
 			(await Where(l => l.IsActive && l.NextResetOnUtc.HasValue && l.NextResetOnUtc.Value <= nowUtc)).OrderBy(l => l.DepartmentId)
 			.ThenBy(l => l.CallbackListId).ToList();
 
-		public Task<bool> TryClaimResetAsync(int departmentId, int callbackListId, DateTime? expectedNextUtc, DateTime? nextUtc, DateTime resetOnUtc,
+		public Task<bool> TryClaimResetAsync(int departmentId, int callbackListId, DateTime? expectedNextUtc, DateTime? nextUtc, DateTime? resetOnUtc,
 			CancellationToken cancellationToken = default) =>
 			Conditional(callbackListId, l => l.DepartmentId == departmentId && l.NextResetOnUtc == expectedNextUtc, l =>
 			{
 				l.NextResetOnUtc = nextUtc;
-				l.LastResetOn = resetOnUtc;
+				l.Version++;
+				if (resetOnUtc.HasValue)
+					l.LastResetOn = resetOnUtc;
 			});
+
+		public Task SetLastResetAsync(int departmentId, int callbackListId, DateTime resetOnUtc, CancellationToken cancellationToken = default) =>
+			Conditional(callbackListId, l => l.DepartmentId == departmentId && (!l.LastResetOn.HasValue || l.LastResetOn.Value < resetOnUtc),
+				l => l.LastResetOn = resetOnUtc);
 
 		public async Task<List<int>> GetDepartmentIdsWithActiveListsAsync(CancellationToken cancellationToken = default) =>
 			(await Where(l => l.IsActive)).Select(l => l.DepartmentId).Distinct().ToList();
@@ -114,7 +120,26 @@ namespace Resgrid.Tests.Shifts
 
 		private static bool Same(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
 
-		public Task<CallbackListCharge> AppendAsync(CallbackListCharge row, CancellationToken cancellationToken = default)
+		public Task<CallbackListCharge> AppendAsync(CallbackListCharge row, CancellationToken cancellationToken = default) => Append(row, null);
+
+		/// <summary>Runs just before a conditional append decides (a write racing it lands here).</summary>
+		public Action<CallbackListCharge> BeforeConditionalAppend { get; set; }
+
+		public Task<CallbackListCharge> AppendAfterAsync(CallbackListCharge row, long expectedListTailSequence, CancellationToken cancellationToken = default)
+		{
+			BeforeConditionalAppend?.Invoke(row);
+			return Append(row, expectedListTailSequence);
+		}
+
+		public async Task<List<CallbackListCharge>> GetCorrectionsForAsync(int departmentId, IReadOnlyCollection<int> callbackListChargeIds,
+			CancellationToken cancellationToken = default)
+		{
+			var ids = new HashSet<int>(callbackListChargeIds ?? Array.Empty<int>());
+			return await Where(r => r.DepartmentId == departmentId && r.Kind == (int)CallbackChargeKinds.Correction && r.CorrectsChargeId.HasValue &&
+			                        ids.Contains(r.CorrectsChargeId.Value));
+		}
+
+		private Task<CallbackListCharge> Append(CallbackListCharge row, long? expectedListTail)
 		{
 			if (row == null)
 				throw new ArgumentNullException(nameof(row));
@@ -125,6 +150,10 @@ namespace Resgrid.Tests.Shifts
 				var fault = AppendFault?.Invoke(row);
 				if (fault != null)
 					throw fault;
+				if (expectedListTail.HasValue &&
+				    _rows.Where(r => r.DepartmentId == row.DepartmentId && r.CallbackListId == row.CallbackListId).Select(r => r.Sequence).DefaultIfEmpty(0L).Max() !=
+				    expectedListTail.Value)
+					return Task.FromResult<CallbackListCharge>(null);
 				if (row.OccurredUtc == default)
 					row.OccurredUtc = DateTime.UtcNow;
 				var tail = _rows.Where(r => r.DepartmentId == row.DepartmentId).OrderByDescending(r => r.Sequence).FirstOrDefault();
@@ -173,13 +202,45 @@ namespace Resgrid.Tests.Shifts
 	{
 		public Dictionary<int, CallbackChargeChainCheckpoint> Rows { get; } = new Dictionary<int, CallbackChargeChainCheckpoint>();
 
-		public Task<CallbackChargeChainCheckpoint> GetAsync(int departmentId) =>
-			Task.FromResult(Rows.TryGetValue(departmentId, out var row) ? FakeRows<CallbackChargeChainCheckpoint>.Copy(row) : null);
+		/// <summary>A read fault for a department (null: none).</summary>
+		public Func<int, Exception> GetFault { get; set; }
+
+		public Task<CallbackChargeChainCheckpoint> GetAsync(int departmentId)
+		{
+			var fault = GetFault?.Invoke(departmentId);
+			if (fault != null)
+				throw fault;
+			return Task.FromResult(Rows.TryGetValue(departmentId, out var row) ? FakeRows<CallbackChargeChainCheckpoint>.Copy(row) : null);
+		}
 
 		public Task UpsertAsync(CallbackChargeChainCheckpoint checkpoint, CancellationToken cancellationToken = default)
 		{
 			Rows[checkpoint.DepartmentId] = FakeRows<CallbackChargeChainCheckpoint>.Copy(checkpoint);
 			return Task.CompletedTask;
+		}
+
+		/// <summary>Runs just before a conditional write decides (another verify committing first lands here).</summary>
+		public Action<CallbackChargeChainCheckpoint> BeforeConditionalWrite { get; set; }
+
+		public Task<bool> TryUpsertAsync(CallbackChargeChainCheckpoint checkpoint, CallbackChargeChainCheckpoint expected, CancellationToken cancellationToken = default)
+		{
+			BeforeConditionalWrite?.Invoke(checkpoint);
+			lock (Rows)
+			{
+				Rows.TryGetValue(checkpoint.DepartmentId, out var stored);
+				var same = expected == null ? stored == null
+					: stored != null && stored.Sequence == expected.Sequence && stored.Hash == expected.Hash && stored.IsBroken == expected.IsBroken;
+				if (!same)
+					return Task.FromResult(false);
+				Rows[checkpoint.DepartmentId] = FakeRows<CallbackChargeChainCheckpoint>.Copy(checkpoint);
+				return Task.FromResult(true);
+			}
+		}
+
+		public Task<List<int>> GetDepartmentIdsAsync(CancellationToken cancellationToken = default)
+		{
+			lock (Rows)
+				return Task.FromResult(Rows.Keys.OrderBy(d => d).ToList());
 		}
 	}
 

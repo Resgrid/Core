@@ -3,8 +3,9 @@
 @using Resgrid.Web.Areas.User.Models.LaborAnalytics
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.LaborAnalytics.LaborAnalytics> L
 @*
-    The filters, CSV export, "Save as report" and money notices of one labor analytics view. A money view withheld on load carries the ADP
-    reveal form (posted by _ReportScripts after the step-up); a revealed page posts its grant with the export so the CSV carries the amounts.
+    The filters, CSV export, "Save as report" and money notices of one labor analytics view. A money view withheld on load (its pay amounts, or
+    the overtime forecast's budget figures) carries the ADP reveal form (posted by _ReportScripts after the step-up); a revealed page keeps the
+    banner for its Conceal button and posts its grant with the export so the CSV carries the amounts.
 *@
 @{
     var report = Model.Report;
@@ -15,9 +16,12 @@
     var forward = view == LaborAnalyticsViews.LeaveForecast || view == LaborAnalyticsViews.VacancyForecast;
     var adpBanner = new Resgrid.Web.Areas.User.Models.AdpRevealView { BannerTitle = L["ProtectedLaborData"].Value };
 }
-@if (money && report.MoneyWithheld && !Model.Revealed)
+@if (Model.Withheld || Model.Revealed)
 {
     <partial name="_AdpRevealBanner" model="adpBanner" />
+}
+@if (Model.Withheld)
+{
     <form id="labor-reveal-form" method="post" action="@Url.Action("Revealed", "LaborAnalytics", new { area = "User" })">
         @Html.AntiForgeryToken()
         <input type="hidden" name="view" value="@view" />

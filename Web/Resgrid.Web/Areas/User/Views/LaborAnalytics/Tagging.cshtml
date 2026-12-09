@@ -4,7 +4,9 @@
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.LaborAnalytics.LaborAnalytics> L
 @*
     Funding tags (Workforce Pro SM9): the overtime time entries of a range (hours only) with their current funding source; pick entries and tag
-    them to a source (one source per entry: tagging to another source moves the entry) or remove their tags.
+    them to a source (one source per entry: tagging to another source moves the entry) or remove their tags. One request carries at most
+    LaborTagInput.MaxEntries entries (the page can list more): "Select all" checks that many and highlights the limit, and a submit with more
+    checked is held with the limit highlighted, so the service never refuses the whole batch.
 *@
 @{
     ViewBag.Title = "Resgrid | " + L["Tagging"];
@@ -58,7 +60,7 @@
                                 <option value="">@L["RemoveTag"]</option>
                             </select>
                             <button type="submit" class="btn btn-primary btn-sm">@L["Apply"]</button>
-                            <span class="text-muted small">@string.Format(CultureInfo.CurrentCulture, L["TagLimit"].Value, Resgrid.Model.LaborAnalytics.LaborTagInput.MaxEntries)</span>
+                            <span class="text-muted small" id="labor-tag-limit" data-max="@Resgrid.Model.LaborAnalytics.LaborTagInput.MaxEntries">@string.Format(CultureInfo.CurrentCulture, L["TagLimit"].Value, Resgrid.Model.LaborAnalytics.LaborTagInput.MaxEntries)</span>
                         </div>
                     }
                     <table class="table table-striped table-condensed" id="labor-tagging">
@@ -92,9 +94,29 @@
         (function () {
             var all = document.getElementById('labor-tag-all');
             if (!all) return;
+            var limit = document.getElementById('labor-tag-limit');
+            var max = limit ? parseInt(limit.getAttribute('data-max'), 10) || 0 : 0;
+            function flagLimit(over) {
+                if (!limit) return;
+                limit.classList.toggle('text-muted', !over);
+                limit.classList.toggle('text-warning', over);
+                limit.classList.toggle('font-bold', over);
+                if (over) limit.setAttribute('role', 'alert'); else limit.removeAttribute('role');
+            }
             all.addEventListener('change', function () {
                 var boxes = document.querySelectorAll('.labor-tag-entry');
-                for (var i = 0; i < boxes.length; i++) boxes[i].checked = all.checked;
+                // One request carries at most max entries: select all checks the first max and says so; clearing clears every box.
+                for (var i = 0; i < boxes.length; i++) boxes[i].checked = all.checked && (max <= 0 || i < max);
+                flagLimit(all.checked && max > 0 && boxes.length > max);
+            });
+            var form = document.getElementById('labor-tag-form');
+            if (form) form.addEventListener('submit', function (e) {
+                var checked = form.querySelectorAll('.labor-tag-entry:checked').length;
+                if (max > 0 && checked > max) {
+                    e.preventDefault();
+                    flagLimit(true);
+                    if (limit && limit.scrollIntoView) limit.scrollIntoView({ block: 'center' });
+                }
             });
         })();
     </script>

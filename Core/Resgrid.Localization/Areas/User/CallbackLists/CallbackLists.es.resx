@@ -985,11 +985,17 @@
   <data name="DeclineAll" xml:space="preserve">
     <value>Rechazar todos</value>
   </data>
+  <data name="DeclineUnbid" xml:space="preserve">
+    <value>Rechazar los puestos sin candidatura</value>
+  </data>
+  <data name="ForceHireNextChanged" xml:space="preserve">
+    <value>El siguiente miembro de la lista cambió desde que se mostró la confirmación, así que no se asignó a nadie. Compruebe quién aparece ahora y vuelva a confirmar.</value>
+  </data>
   <data name="BatchOfferHelp" xml:space="preserve">
     <value>Aceptar un puesto retira los demás. Rechazar los rechaza todos.</value>
   </data>
   <data name="BatchPostingHelp" xml:space="preserve">
-    <value>Opte al puesto que quiera; el orden de la lista adjudica los puestos al cierre de candidaturas. Rechazar los rechaza todos.</value>
+    <value>Opte al puesto que quiera; el orden de la lista adjudica los puestos al cierre de candidaturas. Rechazar rechaza todos los puestos a los que no haya optado; sus candidaturas se mantienen hasta el cierre.</value>
   </data>
   <data name="BidPlaced" xml:space="preserve">
     <value>Candidatura presentada</value>
@@ -1101,6 +1107,12 @@
   </data>
   <data name="Error.Inactive" xml:space="preserve">
     <value>La lista está archivada.</value>
+  </data>
+  <data name="Error.InvalidValue" xml:space="preserve">
+    <value>{0}: el valor introducido no es válido.</value>
+  </data>
+  <data name="ArchivedListName" xml:space="preserve">
+    <value>{0} (archivada)</value>
   </data>
   <data name="PolicyError.UnknownStyle" xml:space="preserve">
     <value>Elija un tipo de lista.</value>

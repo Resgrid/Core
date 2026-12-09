@@ -70,6 +70,10 @@
     <value>Складає пропозиції для майбутніх прогалин у покритті: перемістити учасника, обміняти день або заповнити визначеним учасником. Пропонуються лише учасники, яких допускають перевірки графіка, доступності, відпусток, ролей і трудових правил.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="SpanCapped" xml:space="preserve">
+    <value>Помічник переглядає {0} днів наперед; пізніші прогалини не враховуються в чернетці.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="DraftButton" xml:space="preserve">
     <value>Скласти з асистентом</value>
     <comment>machine-translated</comment>
@@ -119,7 +123,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="NoGaps" xml:space="preserve">
-    <value>Немає майбутніх прогалин у покритті.</value>
+    <value>Немає прогалин у покритті протягом наступних {0} днів.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="NoProposals" xml:space="preserve">
@@ -180,6 +184,10 @@
   </data>
   <data name="Fact.RecentHours" xml:space="preserve">
     <value>{0} год на чергуванні за останні {1} днів</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Fact.ExtraHours" xml:space="preserve">
+    <value>На {0} год більше, ніж зміна, яку вона замінює</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Fact.CampaignOrder" xml:space="preserve">

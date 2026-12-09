@@ -171,5 +171,7 @@ namespace Resgrid.Model.Services
 		public List<DeploymentDayCount> Members { get; set; } = new List<DeploymentDayCount>();
 		/// <summary>Deployments Active or Demobilizing.</summary>
 		public int Deployments { get; set; }
+		/// <summary>Deployments whose members <see cref="Members"/> lists: the most recent, at most the page's limit (the sweep still reaches every one).</summary>
+		public int DeploymentsShown { get; set; }
 	}
 }

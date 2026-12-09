@@ -61,7 +61,11 @@ namespace Resgrid.Tests.ShiftPacks
 
 		private static ShiftPackScheduledReportService Scheduled(Mock<IShiftPacksService> packs) => new ShiftPackScheduledReportService(packs.Object,
 			Mock.Of<IActivityPointsService>(), Mock.Of<IResponseObjectivesService>(), Mock.Of<IScheduledTasksService>(), Mock.Of<IUsersService>(),
-			Mock.Of<IUserProfileService>(), Mock.Of<IDepartmentsService>(), Mock.Of<IPdfProvider>());
+			Mock.Of<IUserProfileService>(), ActiveMember(), Mock.Of<IPdfProvider>());
+
+		/// <summary>The subscriber is an active member (CanReceiveScheduledAsync applies the delivery's membership rule).</summary>
+		private static IDepartmentsService ActiveMember() => Mock.Of<IDepartmentsService>(d =>
+			d.GetDepartmentMemberAsync(User, Dept, true) == Task.FromResult(new DepartmentMember { DepartmentId = Dept, UserId = User }));
 
 		private static Mock<IShiftPacksService> Packs(bool activityOn, bool objectivesOn, ShiftPackAccess access)
 		{
@@ -170,7 +174,7 @@ namespace Resgrid.Tests.ShiftPacks
 
 			lines.Should().HaveCount(1 + program.Categories.Count);
 			lines[0].Should().StartWith("\"Mitglied\",");
-			lines.Should().Contain(l => l.Contains("\"2.5\",,\"2.5\",\"2.5\",") && l.EndsWith(",\"2026-01-01/2026-12-31\""));
+			lines.Should().Contain(l => l.Contains("\"2.5\",,\"2.5\",\"2.5\",") && l.EndsWith(",\"2026-01-01/2026-12-31\",\"Ja\","));
 			lines[1].Should().StartWith("\"'=Pat, \"\"Sam\"\"\",", "a name is quoted and cannot run as a formula");
 		}
 

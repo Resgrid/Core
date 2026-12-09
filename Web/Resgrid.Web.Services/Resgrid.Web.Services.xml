@@ -1430,7 +1430,20 @@
             </summary>
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.CallbackListsController.GetEqualization(System.Int32,System.Nullable{System.DateTime},System.Threading.CancellationToken)">
-            <summary>Equalization of one list as of a moment (default now): each member's hours this period, the spread and standard deviation. Managers only.</summary>
+            <summary>
+            Equalization of one list as of a moment (default now): each member's hours this period, the spread and standard deviation, members in
+            the list's ranked order (exempt members last, position 0). Managers only. An as-of moment within two days of the calendar's ends is a
+            400 (invalid_date): the worked-hours window runs to the end of the as-of day in the department's time zone.
+            </summary>
+        </member>
+        <member name="F:Resgrid.Web.Services.Controllers.v4.CallbackListsController.DefaultMetricsDays">
+            <summary>The default fill-metrics window, in days before its end.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.CallbackListsController.IsSupportedAsOf(System.DateTime)">
+            <summary>
+            An as-of moment the equalization can read around: the department's local day and the day after it must exist, so the first and
+            last two days of the calendar are refused (a time zone can move the local day by up to one).
+            </summary>
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.CallbackListsController.GetMyLists(System.Threading.CancellationToken)">
             <summary>
@@ -4999,20 +5012,26 @@
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.LaborAnalyticsController.SaveBudget(Resgrid.Model.LaborAnalytics.LaborBudgetInput)">
             <summary>Adds (Id empty) or changes a budget. The figures are sealed (ADP) under the grant header; on a change a null OvertimeAmount keeps
-            the sealed amount, hours and note.</summary>
+            the sealed amount, hours and note, and the change sends the Revision it read (400 InvalidInput without it, 409 Conflict when stale).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.LaborAnalyticsController.SaveFundingSource(Resgrid.Web.Services.Models.v4.LaborAnalytics.LaborFundingSourceApiInput)">
+            <summary>Adds (Id empty, Revision 0) or changes a funding source; a change sends the Revision it read (400 InvalidInput without it, 409
+            Conflict when stale). A new source is always active.</summary>
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.LaborAnalyticsController.DeleteFundingSource(System.String)">
-            <summary>Deletes a source nothing is tagged to (409 FundingSourceInUse otherwise: archive it instead).</summary>
+            <summary>Deletes a source no existing time entry is tagged to (409 FundingSourceInUse otherwise: archive it instead); tags left behind by
+            deleted time entries go with it.</summary>
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.LaborAnalyticsController.GetTagging(System.DateTime,System.DateTime,System.String,System.Boolean)">
             <summary>The overtime time entries of a range (hours only) with their current funding source.</summary>
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.LaborAnalyticsController.TagEntries(Resgrid.Model.LaborAnalytics.LaborTagInput)">
-            <summary>Tags time entries to one source (an entry has one source; tagging to another moves it), or removes their tags (FundingSourceId empty).</summary>
+            <summary>Tags time entries to one source (an entry has one source; tagging to another moves it), or removes their tags (FundingSourceId
+            empty; an entry that no longer exists can still have its tag removed by id). At most 500 entries per request.</summary>
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.LaborAnalyticsController.SaveReport(Resgrid.Model.LaborAnalytics.LaborSavedReportInput)">
             <summary>Adds (Id empty) or changes a saved report: a view and its filters. A shared one needs the seat and View labor analytics or
-            Manage pay setup; a private one is the member's own.</summary>
+            Manage pay setup; a private one is the member's own. A change sends the Revision it read (400 InvalidInput without it).</summary>
         </member>
         <member name="T:Resgrid.Web.Services.Controllers.v4.LaborRulesController">
             <summary>
@@ -7574,9 +7593,10 @@
             (Vacancies/FillVacancy, Vacancies/StartCampaign, the shift day), which run their own checks. Every route is 404 unless the
             Ai.ScheduleAssistant flag, Ai.Enhanced and the Enhanced AI add-on are on; DraftCallback needs Manage Vacancies (150) as filling does,
             DraftSchedule the coverage look-ahead's scope (403 otherwise). A vacancy no longer open, or with a callback running, answers 409.
+            Both drafts stop when the caller disconnects (nothing is written; the department's AI usage is settled apart from the request).
             </summary>
         </member>
-        <member name="M:Resgrid.Web.Services.Controllers.v4.ScheduleAssistantController.#ctor(Resgrid.Model.Services.IScheduleAssistantService,Resgrid.Model.Services.IVacancyService,Resgrid.Model.Services.IShiftCoverageService,Microsoft.Extensions.Localization.IStringLocalizer{Resgrid.Localization.Areas.User.ScheduleAssistant.ScheduleAssistant})">
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ScheduleAssistantController.#ctor(Resgrid.Model.Services.IScheduleAssistantService,Resgrid.Model.Services.IVacancyService,Resgrid.Model.Services.IShiftCoverageService,Resgrid.Model.Services.IDepartmentsService,Microsoft.Extensions.Localization.IStringLocalizer{Resgrid.Localization.Areas.User.ScheduleAssistant.ScheduleAssistant})">
             <summary>The callback and schedule assistant for the apps.</summary>
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.ScheduleAssistantController.GetAccess">
@@ -7590,6 +7610,12 @@
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.ScheduleAssistantController.Refusal(Resgrid.Model.ShiftPacks.ScheduleAssistantErrors)">
             <summary>404 when off or not found, 403 without the right, 409 when the vacancy or roster is not in a state to draft from; null to go on.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ScheduleAssistantController.OfferMessageAsync(Resgrid.Model.StaffingVacancy)">
+            <summary>
+            The offer message: the localized template with the seat's window in department-local time. Never written by the model, so it names
+            nobody (free text cannot be checked for names).
+            </summary>
         </member>
         <member name="T:Resgrid.Web.Services.Controllers.v4.ScimController">
             <summary>
@@ -7874,7 +7900,8 @@
             <summary>Extends a bidder's turn by Minutes (never past the round's close).</summary>
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftBidsController.VoidPick(Resgrid.Web.Services.Models.v4.ShiftBids.BidVoidApiInput)">
-            <summary>Voids a pick: what it applied is undone and the bidder gets a turn again at the end of their lane.</summary>
+            <summary>Voids a pick: what it applied is undone. While the round is live (running or paused) a bidder who had finished gets a turn again at the
+            end of their lane; a bidder still waiting or on turn keeps their place. Voiding a pick in a closed or cancelled round gives no further turn.</summary>
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftBidsController.GetSeniority">
             <summary>The seniority list: members most senior first, the ranks and their order, the default and the tie-breaks.</summary>
@@ -9111,9 +9138,13 @@
             in <c>code</c>. "Resgrid calculates; your department confirms": every figure is a calculation for the department to review.
             <para>
             Workforce Pro never calculates pay (no withholding, taxes, deductions, benefits, pay components or net pay). A timecard carries hours (or
-            units) per pay code and the rate for them (the member's base rate × the pay code's multiplier); the payroll export sends those to the
-            department's payroll system, which calculates pay, and never carries an amount. <c>EstimatedLaborCost</c> (timecard, board row, labor cost
-            report) and a pay line's <c>EstimatedCost</c> are hours × rate for planning, never pay.
+            units) per pay code and the rate for them (the member's base rate × the pay code's multiplier, or a per-unit code's amount per unit); a
+            payroll export batch written now sends those to the department's payroll system, which calculates pay, and carries no amount. A batch
+            written before amounts left the export downloads as it was written (its bytes are checksum-verified, never rewritten), so such a file
+            may still hold an amount column. <c>EstimatedLaborCost</c> (timecard, board row, labor cost report) and a pay line's <c>EstimatedCost</c>
+            are estimates for planning, never pay: a line's hours or units × the applicable rate, or, on a line a pay setup manager gave a fixed amount
+            (an amount-only adjustment, a leave payout), that amount as entered; unpaid and comp-time lines without one add nothing. (Labor analytics
+            estimates count rated lines only: hours or units × rate.)
             </para>
             </summary>
         </member>
@@ -9215,11 +9246,14 @@
             <summary>Writes an immutable export batch of the period's locked cards (marks them exported; a re-export supersedes the last batch).</summary>
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.TimePayController.DownloadExportBatch(System.String,System.Threading.CancellationToken)">
-            <summary>A batch's file, checked against its stored checksum (every download is audited).</summary>
+            <summary>A batch's file as it was written, checked against its stored checksum (every download is audited). A batch written before amounts
+            left the export is served unchanged, so it may still hold an amount column; batches written now carry hours, units, pay codes and rates
+            only.</summary>
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.TimePayController.GetLaborCost(System.DateTime,System.DateTime,System.String)">
             <summary>Labor cost and overtime from the timecards of a range (at most 400 days), by member, group, paycode or costcenter: hours by kind,
-            the overtime share and, for pay setup managers, the estimated labor cost (hours × rate) and its overtime and premium part. Never pay, never
+            the overtime share and, for pay setup managers, the estimated labor cost and its overtime and premium part: each line's estimate as the
+            card priced it (hours or units × the applicable rate, or a fixed amount a pay setup manager entered on the line). Never pay, never
             loaded with pay components or employer costs.</summary>
         </member>
         <member name="T:Resgrid.Web.Services.Controllers.v4.TimeReportsController">
@@ -9716,9 +9750,10 @@
             offers with the answer (by offer id, or by the token a "VO:{token}" push carried). Every action is 404 while the department's
             Shifts.Vacancies flag (or the Shifts module) is off; <see cref="T:Resgrid.Model.Services.IVacancyService"/> decides every right (Manage Shifts, group-scoped).
             Workforce Pro SM6 (shifts plan §4.11) adds ranked and posting campaigns (one vacancy or a multi-vacancy batch), forced hire and the
-            member's batch offers; those also need Workforce.HiringAssistant, the add-on in force and the caller's seat (forced hire also Manage
-            Callback Lists), and answer a refusal in <c>Error</c> (snake_case HiringErrors, or VacancyErrors when the vacancy refused). The ranking
-            lists themselves are on the CallbackLists controller.
+            member's batch offers. Starting a ranked or posting campaign and forced hire also need Workforce.HiringAssistant, the add-on in force
+            and the caller's seat (forced hire also Manage Callback Lists), and answer a refusal in <c>Error</c> (snake_case HiringErrors, or
+            VacancyErrors when the vacancy refused). A member's batch offers (GetBatchOffers) and the answer to any offer need only the vacancy
+            gate above: an offer already sent stays answerable. The ranking lists themselves are on the CallbackLists controller.
             </summary>
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.VacanciesController.#ctor(Resgrid.Model.Services.IVacancyService,Resgrid.Model.Services.IShiftsService,Resgrid.Model.Services.IPersonnelRolesService,Resgrid.Model.Services.IDepartmentGroupsService,Resgrid.Model.Services.IDepartmentsService)">
@@ -9760,7 +9795,15 @@
         <member name="M:Resgrid.Web.Services.Controllers.v4.VacanciesController.GetBatchOffers(System.String)">
             <summary>
             Workforce Pro SM6 multi-vacancy callbacks: the caller's own open offers of one batch (MyOfferData.BatchKey), soonest seat first: the
-            seats to pick between. Accepting one (RespondToOffer) withdraws the rest; declining declines them all.
+            seats to pick between. What an answer (RespondToOffer) does to the rest depends on the campaign mode:
+            <list type="bullet">
+            <item>ranked: accepting fills that seat and withdraws the caller's other seats of the batch (one seat per member);</item>
+            <item>posting: accepting records a bid (outcome BidRecorded) and the other seats stay open, so the caller can bid on several; when
+            bidding closes the first award to the caller withdraws the caller's other offers and bids of the batch;</item>
+            <item>either mode: declining one declines the caller's unanswered seats of the batch and withdraws the caller's standing bids in it
+            (one refusal, charged once).</item>
+            </list>
+            Only the vacancy gate applies (no Workforce.HiringAssistant, add-on or seat check), so offers already sent stay answerable.
             </summary>
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.VacanciesController.RespondToOffer(Resgrid.Web.Services.Models.v4.Vacancies.RespondToOfferInput,System.Threading.CancellationToken)">
@@ -9790,7 +9833,8 @@
             Forced hire (mandatory overtime, holdover order): fills the vacancy with the mandatory list's next member, or a chosen one with an
             override reason (members above are recorded Bypassed). Needs Manage Vacancies on the vacancy and Manage Callback Lists (not_allowed).
             A labor rule that needs a reason answers labor_rule_reason_required with NeedsReason and the findings (send LaborRuleReason to go
-            ahead); a blocking rule answers labor_rule_blocked.
+            ahead); a blocking rule answers labor_rule_blocked. With ExpectedUserId set and the list's pick now someone else, nobody is assigned
+            and the answer is 409 with error conflict (preview again to see the new order).
             </summary>
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.VacanciesController.MyOffersDataAsync(System.Collections.Generic.List{Resgrid.Model.Vacancies.MyVacancyOffer})">
@@ -20430,7 +20474,7 @@
             <summary>FundingSourceKinds: 1 grant, 2 deployment, 3 mutual-aid or reimbursement claim, 4 other.</summary>
         </member>
         <member name="P:Resgrid.Web.Services.Models.v4.LaborAnalytics.LaborFundingSourceApiInput.Revision">
-            <summary>The Revision the caller read (0 for a new source; a stale one is 409 Conflict).</summary>
+            <summary>The Revision the caller read: 0 for a new source; required on a change (400 InvalidInput without it, 409 Conflict when stale).</summary>
         </member>
         <member name="P:Resgrid.Web.Services.Models.v4.LaborRules.LaborRulesAccessResultData.CanManage">
             <summary>Manage Labor Rules (148): rule sets, rules, activation and opt-outs.</summary>
@@ -24754,7 +24798,10 @@
             <summary>Keys the model named that it was never shown (left out).</summary>
         </member>
         <member name="P:Resgrid.Web.Services.Models.v4.ScheduleAssistant.DraftCallbackResultData.DraftMessage">
-            <summary>The model's draft offer message (no names); null when not drafted.</summary>
+            <summary>
+            A draft offer message for the seat: the localized template with the seat's window (department-local time). Never written by the model
+            and never a name; null when there is no one to offer the seat to.
+            </summary>
         </member>
         <member name="P:Resgrid.Web.Services.Models.v4.ScheduleAssistant.CallbackAssistantCandidateResultData.CampaignPosition">
             <summary>1-based place in the campaign's own order.</summary>
@@ -24779,6 +24826,12 @@
         </member>
         <member name="P:Resgrid.Web.Services.Models.v4.ScheduleAssistant.ScheduleProposalResultData.SourceShiftDayId">
             <summary>Move-up and swap: the shift day the member would leave.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ScheduleAssistant.ScheduleProposalResultData.ExtraHours">
+            <summary>
+            Hours the member would work beyond their roster: 0 for a move-up (on duty for the whole gap), the gap's length less the source
+            tour's for a swap (never below 0), the gap's length for a fill.
+            </summary>
         </member>
         <member name="T:Resgrid.Web.Services.Models.v4.Search.SearchResult">
             <summary>Unified search response (plan R4 Phase 2). Shape follows Records/Search: availability and degradation are explicit, totals are null when they cannot be proven.</summary>
@@ -25135,7 +25188,8 @@
             <summary>Extends a bidder's turn by Minutes (required).</summary>
         </member>
         <member name="T:Resgrid.Web.Services.Models.v4.ShiftBids.BidVoidApiInput">
-            <summary>Voids one pick in a round (a compensating ledger row; the bidder gets a turn again at the end of their lane).</summary>
+            <summary>Voids one pick in a round (a compensating ledger row). While the round is live a bidder who had finished gets a turn again at the end
+            of their lane; in a closed or cancelled round the pick is undone without a further turn.</summary>
         </member>
         <member name="T:Resgrid.Web.Services.Models.v4.ShiftBoard.ShiftBoardResult">
             <summary>
@@ -29290,11 +29344,17 @@
         <member name="P:Resgrid.Web.Services.Models.v4.Vacancies.VacancyDetailData.Log">
             <summary>The vacancy's offer log rows in sequence order (read-only evidence).</summary>
         </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Vacancies.VacancyCampaignData.StaffingVacancyId">
+            <summary>The vacancy (seat) the campaign fills: tells the campaigns of a multi-vacancy batch start apart.</summary>
+        </member>
         <member name="P:Resgrid.Web.Services.Models.v4.Vacancies.VacancyCampaignData.Mode">
             <summary>VacancyCampaignModes: 0 FirstValidAccept, 1 Ranked (Workforce Pro list order), 2 Posting (bids, list order awards).</summary>
         </member>
         <member name="P:Resgrid.Web.Services.Models.v4.Vacancies.VacancyCampaignData.Status">
-            <summary>VacancyCampaignStatuses: 0 Running, 1 Filled, 2 Stopped, 3 Exhausted, 4 CapReached, 5 Expired.</summary>
+            <summary>
+            VacancyCampaignStatuses: 0 Running, 1 Filled, 2 Stopped, 3 Exhausted, 4 CapReached, 5 Expired, 6 Starting (a ranked or posting start
+            still writing its snapshots and offers; it becomes Running when they are written, or Stopped if the start does not finish).
+            </summary>
         </member>
         <member name="P:Resgrid.Web.Services.Models.v4.Vacancies.VacancyCampaignData.Channels">
             <summary>OutreachChannels flags: 1 Push, 2 Sms, 4 Voice, 8 Email.</summary>
@@ -29404,7 +29464,9 @@
         <member name="P:Resgrid.Web.Services.Models.v4.Vacancies.MyOfferData.BatchKey">
             <summary>
             Workforce Pro SM6 multi-vacancy callbacks: the batch the offer belongs to (null when alone). The member holds one offer per seat of
-            the batch and picks one (Vacancies/GetBatchOffers); accepting one withdraws the rest, declining declines them all.
+            the batch and picks one (Vacancies/GetBatchOffers). Ranked: accepting one fills it and withdraws the rest. Posting: accepting records a
+            bid and the rest stay open; the first award withdraws the member's other offers and bids. Declining one declines the unanswered rest
+            and withdraws standing bids.
             </summary>
         </member>
         <member name="P:Resgrid.Web.Services.Models.v4.Vacancies.MyOfferData.PostingClosesOnUtc">
@@ -29464,6 +29526,24 @@
         <member name="P:Resgrid.Web.Services.Models.v4.Vacancies.RankedCampaignPreviewData.Delivery">
             <summary>Waves, channels and SMS/voice counts against the caps for the first vacancy.</summary>
         </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Vacancies.RankedCampaignPreviewData.CanStart">
+            <summary>
+            Some seat has a member to offer, so the start would go ahead (a batch starts every seat that has one). Candidates, Skipped and
+            Delivery describe the first seat with a member to offer (the first seat when none has).
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Vacancies.RankedCampaignPreviewData.Seats">
+            <summary>Every seat of the start in request order, each with its own offered and left-out members (one entry for a single vacancy).</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.Vacancies.RankedSeatPreviewData">
+            <summary>One seat of a ranked or posting preview: who would be offered (Candidates.Count is the seat's candidate count) and who is left out.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Vacancies.RankedSeatPreviewData.Candidates">
+            <summary>Offered members in order with their list (CallbackListId, ListRank) and wave.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Vacancies.RankedSeatPreviewData.Skipped">
+            <summary>List members left out, each with the reason (Exempt included).</summary>
+        </member>
         <member name="P:Resgrid.Web.Services.Models.v4.Vacancies.RankedPreviewResultData.Error">
             <summary>
             snake_case HiringErrors when refused (unavailable, workforce_pro_required, seat_required, not_allowed, not_found, invalid_policy,
@@ -29496,6 +29576,12 @@
         </member>
         <member name="P:Resgrid.Web.Services.Models.v4.Vacancies.ForcedHireInput.IsHoldover">
             <summary>Holdover: keep the member from the shift ending now (the seat may already have started).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Vacancies.ForcedHireInput.ExpectedUserId">
+            <summary>
+            A precondition, not a choice: the member the preview showed. When the list's pick is now someone else, nobody is assigned and the
+            forced hire answers 409 conflict, so the manager sees the new order first. Null or empty: no check.
+            </summary>
         </member>
         <member name="P:Resgrid.Web.Services.Models.v4.Vacancies.ForcedHireData.Status">
             <summary>The vacancy's status after the action (preview: unchanged).</summary>

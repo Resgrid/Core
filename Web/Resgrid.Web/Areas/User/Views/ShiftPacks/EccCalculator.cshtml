@@ -14,7 +14,8 @@
     ViewData["PacksSubtitle"] = text["Calc.Intro"].Value;
     var input = Model.Input ?? new Resgrid.Model.ShiftPacks.NetAvailableHoursInput();
     var result = Model.Result;
-    string N(decimal value) => value.ToString("0.##", CultureInfo.InvariantCulture);
+    // Editable values keep every stored digit (a save that leaves a field alone posts it back unchanged).
+    string N(decimal value) => ShiftPackFormat.Exact(value);
 }
 
 @await Html.PartialAsync("_Shell")
@@ -31,17 +32,17 @@
                         <div class="row">
                             <div class="col-sm-4 form-group">
                                 <label for="calc-scheduled">@text["Calc.ScheduledHours"]</label>
-                                <input id="calc-scheduled" name="ScheduledHoursPerYear" type="number" step="0.01" min="1" max="8784" class="form-control" value="@N(input.ScheduledHoursPerYear)" required />
+                                <input id="calc-scheduled" name="ScheduledHoursPerYear" type="number" step="any" min="0" max="8784" class="form-control" value="@N(input.ScheduledHoursPerYear)" required />
                                 <small class="text-muted">@text["Calc.ScheduledHoursHint"]</small>
                             </div>
                             <div class="col-sm-4 form-group">
                                 <label for="calc-weeks">@text["Calc.Weeks"]</label>
-                                <input id="calc-weeks" name="WeeksPerYear" type="number" step="0.01" min="1" max="53" class="form-control" value="@N(input.WeeksPerYear)" required />
+                                <input id="calc-weeks" name="WeeksPerYear" type="number" step="any" min="0" max="53" class="form-control" value="@N(input.WeeksPerYear)" required />
                                 <small class="text-muted">@text["Calc.WeeksHint"]</small>
                             </div>
                             <div class="col-sm-4 form-group">
                                 <label for="calc-turnover">@text["Calc.Turnover"]</label>
-                                <input id="calc-turnover" name="TurnoverPercent" type="number" step="0.1" min="0" max="100" class="form-control" value="@N(input.TurnoverPercent)" />
+                                <input id="calc-turnover" name="TurnoverPercent" type="number" step="any" min="0" max="100" class="form-control" value="@N(input.TurnoverPercent)" />
                                 <small class="text-muted">@text["Calc.TurnoverHint"]</small>
                             </div>
                         </div>
@@ -57,7 +58,7 @@
                                         var d = input.Deductions[i];
                                         <tr data-sp-item>
                                             <td><input class="form-control input-sm" maxlength="100" aria-label="@text["Calc.DeductionName"]" name="Deductions[@i].Name" data-sp-name="Deductions[{0}].Name" value="@d.Name" /></td>
-                                            <td><input class="form-control input-sm packs-num" type="number" step="0.01" min="0" max="8784" aria-label="@text["Calc.Hours"]" name="Deductions[@i].Hours" data-sp-name="Deductions[{0}].Hours" value="@N(d.Hours)" /></td>
+                                            <td><input class="form-control input-sm packs-num" type="number" step="any" min="0" max="8784" aria-label="@text["Calc.Hours"]" name="Deductions[@i].Hours" data-sp-name="Deductions[{0}].Hours" value="@N(d.Hours)" /></td>
                                             <td><button type="button" class="btn btn-xs btn-default" data-sp-remove title="@text["Remove"]"><i class="fa fa-times" aria-hidden="true"></i><span class="sr-only">@text["Remove"]</span></button></td>
                                         </tr>
                                     }
@@ -85,8 +86,8 @@
                                         var p = input.Positions[i];
                                         <tr data-sp-item>
                                             <td><input class="form-control input-sm" maxlength="100" aria-label="@text["Calc.PositionName"]" name="Positions[@i].Name" data-sp-name="Positions[{0}].Name" value="@p.Name" /></td>
-                                            <td><input class="form-control input-sm packs-num" type="number" step="0.01" min="0.01" max="24" aria-label="@text["Calc.HoursPerDay"]" name="Positions[@i].HoursPerDay" data-sp-name="Positions[{0}].HoursPerDay" value="@N(p.HoursPerDay)" /></td>
-                                            <td><input class="form-control input-sm packs-num" type="number" step="0.01" min="0.01" max="7" aria-label="@text["Calc.DaysPerWeek"]" name="Positions[@i].DaysPerWeek" data-sp-name="Positions[{0}].DaysPerWeek" value="@N(p.DaysPerWeek)" /></td>
+                                            <td><input class="form-control input-sm packs-num" type="number" step="any" min="0" max="24" aria-label="@text["Calc.HoursPerDay"]" name="Positions[@i].HoursPerDay" data-sp-name="Positions[{0}].HoursPerDay" value="@N(p.HoursPerDay)" /></td>
+                                            <td><input class="form-control input-sm packs-num" type="number" step="any" min="0" max="7" aria-label="@text["Calc.DaysPerWeek"]" name="Positions[@i].DaysPerWeek" data-sp-name="Positions[{0}].DaysPerWeek" value="@N(p.DaysPerWeek)" /></td>
                                             <td><input class="form-control input-sm packs-num" type="number" step="1" min="1" max="100" aria-label="@text["Calc.Staff"]" name="Positions[@i].Staff" data-sp-name="Positions[{0}].Staff" value="@p.Staff" /></td>
                                             <td><button type="button" class="btn btn-xs btn-default" data-sp-remove title="@text["Remove"]"><i class="fa fa-times" aria-hidden="true"></i><span class="sr-only">@text["Remove"]</span></button></td>
                                         </tr>
@@ -162,15 +163,15 @@
 <template id="tpl-calc-deduction">
     <tr data-sp-item>
         <td><input class="form-control input-sm" maxlength="100" aria-label="@text["Calc.DeductionName"]" data-sp-name="Deductions[{0}].Name" /></td>
-        <td><input class="form-control input-sm packs-num" type="number" step="0.01" min="0" max="8784" aria-label="@text["Calc.Hours"]" data-sp-name="Deductions[{0}].Hours" value="0" /></td>
+        <td><input class="form-control input-sm packs-num" type="number" step="any" min="0" max="8784" aria-label="@text["Calc.Hours"]" data-sp-name="Deductions[{0}].Hours" value="0" /></td>
         <td><button type="button" class="btn btn-xs btn-default" data-sp-remove title="@text["Remove"]"><i class="fa fa-times" aria-hidden="true"></i><span class="sr-only">@text["Remove"]</span></button></td>
     </tr>
 </template>
 <template id="tpl-calc-position">
     <tr data-sp-item>
         <td><input class="form-control input-sm" maxlength="100" aria-label="@text["Calc.PositionName"]" data-sp-name="Positions[{0}].Name" /></td>
-        <td><input class="form-control input-sm packs-num" type="number" step="0.01" min="0.01" max="24" aria-label="@text["Calc.HoursPerDay"]" data-sp-name="Positions[{0}].HoursPerDay" value="24" /></td>
-        <td><input class="form-control input-sm packs-num" type="number" step="0.01" min="0.01" max="7" aria-label="@text["Calc.DaysPerWeek"]" data-sp-name="Positions[{0}].DaysPerWeek" value="7" /></td>
+        <td><input class="form-control input-sm packs-num" type="number" step="any" min="0" max="24" aria-label="@text["Calc.HoursPerDay"]" data-sp-name="Positions[{0}].HoursPerDay" value="24" /></td>
+        <td><input class="form-control input-sm packs-num" type="number" step="any" min="0" max="7" aria-label="@text["Calc.DaysPerWeek"]" data-sp-name="Positions[{0}].DaysPerWeek" value="7" /></td>
         <td><input class="form-control input-sm packs-num" type="number" step="1" min="1" max="100" aria-label="@text["Calc.Staff"]" data-sp-name="Positions[{0}].Staff" value="1" /></td>
         <td><button type="button" class="btn btn-xs btn-default" data-sp-remove title="@text["Remove"]"><i class="fa fa-times" aria-hidden="true"></i><span class="sr-only">@text["Remove"]</span></button></td>
     </tr>

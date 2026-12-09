@@ -182,6 +182,9 @@ namespace Resgrid.Model.ShiftPacks
 		public string ShiftName { get; set; }
 		public DateTime Day { get; set; }
 		public List<PairingDayMember> Members { get; set; } = new List<PairingDayMember>();
+		/// <summary>The day's seats could not be read (the read failed, was incomplete, or was past the read limit): same-position matching does not
+		/// apply, the day is checked by day only.</summary>
+		public bool PositionsUnavailable { get; set; }
 	}
 
 	public sealed class PairingFinding
@@ -217,7 +220,10 @@ namespace Resgrid.Model.ShiftPacks
 				{
 					// A member who holds both roles is not their own CTO.
 					var others = ctos.Where(c => !string.Equals(c.UserId, member.UserId, StringComparison.OrdinalIgnoreCase)).ToList();
-					var paired = settings.SamePosition ? others.Any(c => c.PositionId.HasValue && c.PositionId == member.PositionId) : others.Count > 0;
+					// Same position only where the day's seats were read; a day without seat data is checked by day.
+					var paired = settings.SamePosition && !day.PositionsUnavailable
+						? others.Any(c => c.PositionId.HasValue && c.PositionId == member.PositionId)
+						: others.Count > 0;
 					if (paired) continue;
 					findings.Add(new PairingFinding
 					{

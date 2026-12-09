@@ -45,13 +45,18 @@ namespace Resgrid.Services
 			public List<CallbackRankedEntry> Ranked { get; set; } = new List<CallbackRankedEntry>();
 
 			public HashSet<string> Exempt { get; set; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+			/// <summary>Callback and holdover hours worked this period (hours lists counting worked time; empty otherwise).</summary>
+			public Dictionary<string, decimal> Worked { get; set; } = new Dictionary<string, decimal>(StringComparer.OrdinalIgnoreCase);
 		}
 
 		/// <summary>
 		/// Reads a list's state. With <paramref name="sync"/> (licensed, active lists) the ledger is brought up to date first: eligible members
 		/// not on it are placed by the policy's new-member placement, members no longer eligible are removed, and changed seed keys re-seeded.
+		/// With <paramref name="preview"/> those rows are folded in memory only (nothing is written; the fold's tail stays the ledger's).
 		/// </summary>
-		internal async Task<ListState> StateAsync(CallbackList list, DateTime nowUtc, bool sync, string actorUserId, CancellationToken cancellationToken)
+		internal async Task<ListState> StateAsync(CallbackList list, DateTime nowUtc, bool sync, string actorUserId, CancellationToken cancellationToken,
+			bool preview = false)
 		{
 			var departmentId = list.DepartmentId;
 			var state = new ListState { List = list, Policy = PolicyOf(list) };
@@ -74,13 +79,27 @@ namespace Resgrid.Services
 			state.Rows = await _ledger.GetForListAsync(departmentId, list.CallbackListId, cancellationToken) ?? new List<CallbackListCharge>();
 			state.Fold = CallbackListLedger.Fold(state.Rows);
 
-			if (sync && list.IsActive && await SyncAsync(state, nowUtc, actorUserId, cancellationToken) > 0)
+			if (sync && list.IsActive)
 			{
-				state.Rows = await _ledger.GetForListAsync(departmentId, list.CallbackListId, cancellationToken) ?? new List<CallbackListCharge>();
-				state.Fold = CallbackListLedger.Fold(state.Rows);
+				var pending = SyncRows(state, nowUtc, actorUserId);
+				if (pending.Count > 0 && preview)
+				{
+					// What a start would append, folded in memory after the ledger's rows: the preview ranks the members a start ranks, and the
+					// ledger is left as it is (its tail, not these stand-in sequences, is what the ranking reports).
+					var tail = state.Fold.TailSequence;
+					var sequence = tail;
+					foreach (var row in pending)
+						row.Sequence = ++sequence;
+					state.Fold = CallbackListLedger.Fold(state.Rows.Concat(pending));
+					state.Fold.TailSequence = tail;
+				}
+				else if (pending.Count > 0 && await AppendAllAsync(pending, cancellationToken) > 0)
+				{
+					state.Rows = await _ledger.GetForListAsync(departmentId, list.CallbackListId, cancellationToken) ?? new List<CallbackListCharge>();
+					state.Fold = CallbackListLedger.Fold(state.Rows);
+				}
 			}
 
-			var worked = new Dictionary<string, decimal>(StringComparer.OrdinalIgnoreCase);
 			if (state.Policy.Style == (int)CallbackListStyles.HoursBased && state.Policy.HoursBasis == (int)CallbackHoursBases.ChargedPlusWorked)
 			{
 				var fromUtc = state.Fold.PeriodStartedOn ?? list.CreatedOn;
@@ -89,7 +108,12 @@ namespace Resgrid.Services
 				try
 				{
 					foreach (var pair in await _worked.GetWorkedHoursAsync(departmentId, fromLocal, toLocal, cancellationToken) ?? new Dictionary<string, decimal>())
-						worked[pair.Key] = pair.Value;
+						state.Worked[pair.Key] = pair.Value;
+				}
+				catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+				{
+					// The caller stopped: not an outage of the hours source, so no ranking (or sync count) is made without them.
+					throw;
 				}
 				catch (Exception ex)
 				{
@@ -98,32 +122,78 @@ namespace Resgrid.Services
 				}
 			}
 
-			var inputs = state.Eligible.Select(userId =>
-			{
-				return new CallbackRankInput
-				{
-					UserId = userId,
-					Name = Lookup(state.Names, userId),
-					Tier = Lookup(state.Config, userId)?.Tier ?? 1,
-					SeedKey = SeedOf(state, userId),
-					WorkedHours = Lookup(worked, userId)
-				};
-			});
-			state.Ranked = CallbackListEngine.Rank(state.Policy, state.Fold, inputs);
+			state.Ranked = Rank(state, state.Fold);
 			foreach (var pair in state.Config)
 				if (pair.Value.IsExempt)
 					state.Exempt.Add(pair.Key);
 			return state;
 		}
 
-		/// <summary>Appends the placements, removals and re-seeds that bring the ledger up to the eligible set. Returns the rows written.</summary>
-		private async Task<int> SyncAsync(ListState state, DateTime nowUtc, string actorUserId, CancellationToken cancellationToken)
+		/// <summary>The eligible members of <paramref name="state"/> ranked over <paramref name="fold"/> (the state's own, or one with a pending row).</summary>
+		private static List<CallbackRankedEntry> Rank(ListState state, CallbackFoldResult fold)
+		{
+			var inputs = state.Eligible.Select(userId => new CallbackRankInput
+			{
+				UserId = userId,
+				Name = Lookup(state.Names, userId),
+				Tier = Lookup(state.Config, userId)?.Tier ?? 1,
+				SeedKey = SeedOf(state, userId),
+				WorkedHours = Lookup(state.Worked, userId)
+			});
+			return CallbackListEngine.Rank(state.Policy, fold, inputs);
+		}
+
+		/// <summary>Appends <paramref name="rows"/> in order; returns how many were written (a failed append is logged and skipped).</summary>
+		private async Task<int> AppendAllAsync(IEnumerable<CallbackListCharge> rows, CancellationToken cancellationToken)
+		{
+			var written = 0;
+			foreach (var pending in rows)
+			{
+				cancellationToken.ThrowIfCancellationRequested();
+				if (await AppendAsync(pending, cancellationToken) != null)
+					written++;
+			}
+			return written;
+		}
+
+		/// <summary>
+		/// The re-seeds, removals and placements that bring the ledger up to the eligible set, in the order they are appended. Re-seeds come first:
+		/// a seniority placement compares the joiner's live key with the keys on the ledger, so those must already be live (a rank added to the
+		/// department shifts every later rank's place, and a stale key would put a more senior joiner behind a less senior member).
+		/// </summary>
+		private static List<CallbackListCharge> SyncRows(ListState state, DateTime nowUtc, string actorUserId)
 		{
 			var list = state.List;
 			var policy = state.Policy;
 			var fold = state.Fold;
-			var written = 0;
+			var rows = new List<CallbackListCharge>();
 			long SeedOf(string userId) => CallbackListService.SeedOf(state, userId);
+			CallbackListCharge Row(string userId, CallbackChargeKinds kind) => new CallbackListCharge
+			{
+				DepartmentId = list.DepartmentId,
+				CallbackListId = list.CallbackListId,
+				ListVersion = list.Version,
+				UserId = userId,
+				Kind = (int)kind,
+				ActorUserId = actorUserId,
+				OccurredUtc = nowUtc
+			};
+
+			// A changed seniority (corrected start date, new rank) re-seeds the member for the next reset that does not keep order.
+			foreach (var userId in fold.Order.Where(u => state.Eligible.Contains(u)).ToList())
+			{
+				var live = SeedOf(userId);
+				if (fold.SeedKeys.TryGetValue(userId, out var stored) && stored == live)
+					continue;
+				var row = Row(userId, CallbackChargeKinds.Placed);
+				row.SortValue = live;
+				row.Flags = (int)CallbackChargeFlags.Reseed;
+				rows.Add(row);
+			}
+
+			// Members no longer eligible leave the list (a return is a new placement). Exempt members are still eligible and keep their place.
+			foreach (var userId in fold.Order.Where(u => !state.Eligible.Contains(u)).ToList())
+				rows.Add(Row(userId, CallbackChargeKinds.Removed));
 
 			// New members: in seed order, so several joining at once keep their seniority among themselves.
 			var joining = state.Eligible.Where(u => !fold.IsPlaced(u)).OrderBy(SeedOf).ThenBy(u => u, StringComparer.OrdinalIgnoreCase).ToList();
@@ -135,64 +205,13 @@ namespace Resgrid.Services
 				joining.Reverse();
 			foreach (var userId in joining)
 			{
-				cancellationToken.ThrowIfCancellationRequested();
-				var row = await AppendAsync(new CallbackListCharge
-				{
-					DepartmentId = list.DepartmentId,
-					CallbackListId = list.CallbackListId,
-					ListVersion = list.Version,
-					UserId = userId,
-					Kind = (int)CallbackChargeKinds.Placed,
-					SortValue = SeedOf(userId),
-					Hours = placement == CallbackNewMemberPlacements.AverageHours && policy.Style == (int)CallbackListStyles.HoursBased ? average : 0m,
-					ReasonCode = (int)placement,
-					ActorUserId = actorUserId,
-					OccurredUtc = nowUtc
-				}, cancellationToken);
-				if (row != null)
-					written++;
+				var row = Row(userId, CallbackChargeKinds.Placed);
+				row.SortValue = SeedOf(userId);
+				row.Hours = placement == CallbackNewMemberPlacements.AverageHours && policy.Style == (int)CallbackListStyles.HoursBased ? average : 0m;
+				row.ReasonCode = (int)placement;
+				rows.Add(row);
 			}
-
-			// Members no longer eligible leave the list (a return is a new placement). Exempt members are still eligible and keep their place.
-			foreach (var userId in fold.Order.Where(u => !state.Eligible.Contains(u)).ToList())
-			{
-				cancellationToken.ThrowIfCancellationRequested();
-				var row = await AppendAsync(new CallbackListCharge
-				{
-					DepartmentId = list.DepartmentId,
-					CallbackListId = list.CallbackListId,
-					ListVersion = list.Version,
-					UserId = userId,
-					Kind = (int)CallbackChargeKinds.Removed,
-					ActorUserId = actorUserId,
-					OccurredUtc = nowUtc
-				}, cancellationToken);
-				if (row != null)
-					written++;
-			}
-
-			// A changed seniority (corrected start date, new rank) re-seeds the member for the next reset that does not keep order.
-			foreach (var userId in fold.Order.Where(u => state.Eligible.Contains(u)).ToList())
-			{
-				var live = SeedOf(userId);
-				if (fold.SeedKeys.TryGetValue(userId, out var stored) && stored == live)
-					continue;
-				var row = await AppendAsync(new CallbackListCharge
-				{
-					DepartmentId = list.DepartmentId,
-					CallbackListId = list.CallbackListId,
-					ListVersion = list.Version,
-					UserId = userId,
-					Kind = (int)CallbackChargeKinds.Placed,
-					SortValue = live,
-					Flags = (int)CallbackChargeFlags.Reseed,
-					ActorUserId = actorUserId,
-					OccurredUtc = nowUtc
-				}, cancellationToken);
-				if (row != null)
-					written++;
-			}
-			return written;
+			return rows;
 		}
 
 		/// <summary>
@@ -258,10 +277,12 @@ namespace Resgrid.Services
 			return result;
 		}
 
-		/// <summary>A member's live seed key; members the seniority source left out sort last.</summary>
+		/// <summary>
+		/// A member's live seed key; members the seniority source left out sort last whichever way the list seeds (least-senior-first keys are
+		/// already negated, and every ordering compares keys ascending).
+		/// </summary>
 		private static long SeedOf(ListState state, string userId) =>
-			state.SeedKeys.TryGetValue(userId, out var key) ? key :
-			(CallbackSeedSources)state.Policy.SeedSource == CallbackSeedSources.LeastSeniorFirst ? long.MinValue + 1 : long.MaxValue - 1;
+			state.SeedKeys.TryGetValue(userId, out var key) ? key : long.MaxValue - 1;
 
 		private static DateTime LocalDate(DateTime utc, Department department) =>
 			(department == null ? utc : DateTime.SpecifyKind(utc, DateTimeKind.Utc).TimeConverter(department)).Date;
@@ -284,7 +305,7 @@ namespace Resgrid.Services
 		}
 
 		public async Task<CallbackRanking> RankForVacancyAsync(int departmentId, int callbackListId, StaffingVacancy vacancy, string actorUserId,
-			CancellationToken cancellationToken = default)
+			CancellationToken cancellationToken = default, bool preview = false)
 		{
 			var list = await _lists.GetByIdForDepartmentAsync(departmentId, callbackListId);
 			if (list == null || list.DepartmentId != departmentId || !list.IsActive)
@@ -292,7 +313,7 @@ namespace Resgrid.Services
 			if (vacancy != null && vacancy.DepartmentId != departmentId)
 				return null;
 			var licensed = await IsLicensedAsync(departmentId);
-			return Ranking(await StateAsync(list, DateTime.UtcNow, licensed, actorUserId, cancellationToken));
+			return Ranking(await StateAsync(list, DateTime.UtcNow, licensed, actorUserId, cancellationToken, preview));
 		}
 
 		public async Task<CallbackListSnapshot> SnapshotAsync(CallbackRanking ranking, CallbackSnapshotPurposes purpose, int? staffingVacancyId, int? vacancyCampaignId,
@@ -393,7 +414,8 @@ namespace Resgrid.Services
 			return result.OrderBy(l => l.Priority).ThenBy(l => l.Name, StringComparer.OrdinalIgnoreCase).ThenBy(l => l.CallbackListId).ToList();
 		}
 
-		public async Task<(List<CallbackList> Lists, bool ForcedHireLast)> ResolveChainAsync(CallbackList list, StaffingVacancy vacancy)
+		public async Task<(List<CallbackList> Lists, bool ForcedHireLast)> ResolveChainAsync(CallbackList list, StaffingVacancy vacancy,
+			CallbackFillKinds fillKind = CallbackFillKinds.None)
 		{
 			var chain = new List<CallbackList>();
 			if (list == null)
@@ -415,7 +437,7 @@ namespace Resgrid.Services
 					}
 					case CallbackFallbackKinds.OncomingShiftList:
 					{
-						var next = await OncomingListAsync(list, vacancy, all);
+						var next = await OncomingListAsync(list, vacancy, all, fillKind);
 						if (next != null && chain.All(c => c.CallbackListId != next.CallbackListId))
 							chain.Add(next);
 						break;
@@ -428,19 +450,24 @@ namespace Resgrid.Services
 			return (chain, forcedHireLast);
 		}
 
-		/// <summary>The list bound to the shift whose next day starts first at or after the vacancy ends (the oncoming crew), same fill kinds.</summary>
-		private async Task<CallbackList> OncomingListAsync(CallbackList from, StaffingVacancy vacancy, List<CallbackList> all)
+		/// <summary>
+		/// The list bound to the shift whose next day starts first at or after the vacancy ends (the oncoming crew). It supports the campaign's
+		/// fill kind (<paramref name="fillKind"/>; lists supporting both kinds count), or with None any fill kind of <paramref name="from"/>.
+		/// </summary>
+		private async Task<CallbackList> OncomingListAsync(CallbackList from, StaffingVacancy vacancy, List<CallbackList> all, CallbackFillKinds fillKind)
 		{
 			if (vacancy == null)
 				return null;
-			var bound = all.Where(l => l.ShiftId.HasValue && l.CallbackListId != from.CallbackListId && (l.FillKinds & from.FillKinds) != 0).ToList();
+			var kinds = fillKind == CallbackFillKinds.None ? from.FillKinds : (int)fillKind;
+			var bound = all.Where(l => l.ShiftId.HasValue && l.CallbackListId != from.CallbackListId && (l.FillKinds & kinds) != 0).ToList();
 			if (bound.Count == 0)
 				return null;
 			try
 			{
 				var days = await _shifts.GetShiftDaySchedulesOverlappingAsync(vacancy.DepartmentId, vacancy.EndsOnUtc.AddMinutes(-30), vacancy.EndsOnUtc.AddHours(48)) ??
 				           new List<ShiftDaySchedule>();
-				foreach (var day in days.Where(d => d?.Day != null && d.StartsOnUtc >= vacancy.EndsOnUtc.AddMinutes(-30) &&
+				// A crew still on duty when the seat ends (its day started before the end) is not the oncoming crew.
+				foreach (var day in days.Where(d => d?.Day != null && d.StartsOnUtc >= vacancy.EndsOnUtc &&
 				                                    (!vacancy.ShiftId.HasValue || d.Day.ShiftId != vacancy.ShiftId.Value)).OrderBy(d => d.StartsOnUtc))
 				{
 					var list = bound.Where(l => l.ShiftId == day.Day.ShiftId).OrderBy(l => l.Priority).ThenBy(l => l.CallbackListId).FirstOrDefault();

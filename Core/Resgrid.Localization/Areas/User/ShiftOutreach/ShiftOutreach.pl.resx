@@ -206,6 +206,10 @@
     <value>Nie możesz przyjąć tej zmiany, ponieważ w tym czasie masz już służbę lub urlop. Do widzenia.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="OfferBidRecorded" xml:space="preserve">
+    <value>Dziękujemy. Twoje zgłoszenie zostało zapisane. Zmiana nie jest jeszcze Twoja: po zamknięciu zgłoszeń trafi do pierwszej osoby według kolejności listy. Do widzenia.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="RecallComing" xml:space="preserve">
     <value>Dziękujemy. Oznaczono, że przyjedziesz. Do widzenia.</value>
     <comment>machine-translated</comment>

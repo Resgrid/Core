@@ -239,6 +239,8 @@ namespace Resgrid.Services
 			}
 		}
 
+		/// <summary>An audit row. A write audits inside its <see cref="WriteAsync{T}"/> command, so the row commits (or rolls back) with the change:
+		/// a failed audit never leaves a committed create behind an error that a retry would repeat.</summary>
 		private async Task AuditAsync(Gate gate, AuditLogTypes type, string objectId, object data)
 		{
 			await _audit.InsertAsync(new AuditLog

@@ -426,4 +426,16 @@
     <value>ليس لدى القسم أهداف استجابة بعد.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="UnavailableOptionFormat" xml:space="preserve">
+    <value>{0} (لم يعد متاحًا)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Complete" xml:space="preserve">
+    <value>مكتمل</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CompletenessNote" xml:space="preserve">
+    <value>ملاحظة الاكتمال</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

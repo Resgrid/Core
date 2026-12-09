@@ -168,7 +168,7 @@
                         @foreach (var line in Model.SelectedMembers)
                         {
                             <tr>
-                                <td class="callback-num">@line.Position</td>
+                                <td class="callback-num">@if (line.IsExempt){<span class="label label-warning callback-badge">@text["ExemptBadge"]</span>}else{<text>@line.Position</text>}</td>
                                 <td>@line.Name</td>
                                 <td class="callback-num">@line.Hours</td>
                                 <td class="callback-num">@line.ChargedHours</td>

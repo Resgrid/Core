@@ -36,7 +36,7 @@ namespace Resgrid.Services.ShiftPacks
 	/// </summary>
 	public sealed class ScheduleAssistantService : IScheduleAssistantService
 	{
-		/// <summary>Tokens reserved per draft (the prompt holds at most 15 candidates or 64 proposals).</summary>
+		/// <summary>Tokens reserved per draft (the prompt holds at most 15 candidates or 24 ranked proposals).</summary>
 		public const int ReservedTokens = 8192;
 
 		public const int MaxOutputTokens = 2048;
@@ -44,8 +44,14 @@ namespace Resgrid.Services.ShiftPacks
 		/// <summary>How long a person waits for the model before the deterministic order is shown.</summary>
 		public static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(45);
 
-		/// <summary>How long the draft waits for an inference slot.</summary>
+		/// <summary>How long the draft waits for an inference slot (the budget read and the admission transaction included).</summary>
 		public const int AdmissionWaitSeconds = 8;
+
+		/// <summary>How long settling the ledger may take, apart from the request (a client that went away does not abandon it).</summary>
+		public static readonly TimeSpan SettleTimeout = TimeSpan.FromSeconds(5);
+
+		/// <summary>Attempts at the (idempotent) ledger completion before the reservation is left charged.</summary>
+		public const int SettleAttempts = 3;
 
 		private static readonly Regex MemberKeys = new Regex(@"\bC\d{1,3}\b", RegexOptions.CultureInvariant | RegexOptions.Compiled, TimeSpan.FromSeconds(1));
 
@@ -181,7 +187,6 @@ namespace Resgrid.Services.ShiftPacks
 				shortlist = ScheduleAssistantRules.ApplyOrder(shortlist, answer.Order.Select(o => o.Key), c => c.Key);
 				foreach (var candidate in shortlist)
 					candidate.AiReason = reasons.TryGetValue(candidate.Key, out var reason) ? MapKeys(reason, names) : null;
-				draft.DraftMessage = answer.Message;
 				draft.DroppedKeys = answer.Dropped;
 			}
 
@@ -307,7 +312,10 @@ namespace Resgrid.Services.ShiftPacks
 			foreach (var schedule in schedules.Values.Where(s => s.Shift != null && !string.IsNullOrWhiteSpace(s.Shift.Name)))
 				draft.ShiftNames.TryAdd(schedule.Shift.ShiftId, schedule.Shift.Name);
 			var hours = ScheduleAssistantRules.HoursOnDuty(segments, lookBack, now);
+			// Shift-day segments: the source of a move-up or swap (it names the day the member leaves).
 			var ahead = segments.Where(s => s.IsOnDuty && s.ShiftDayId.HasValue && s.EndsOnUtc > now).ToList();
+			// Everyone on duty ahead, static (unit) crews included: they carry a workshift day rather than a shift day, and still make a member busy.
+			var onDutyAhead = segments.Where(s => s.IsOnDuty && s.EndsOnUtc > now).ToList();
 
 			var active = await _departments.GetActiveMemberUserIdsAsync(departmentId) ?? new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 			var activeSet = new HashSet<string>(active.Where(u => !string.IsNullOrWhiteSpace(u)), StringComparer.OrdinalIgnoreCase);
@@ -321,8 +329,10 @@ namespace Resgrid.Services.ShiftPacks
 					rolesByUser[pair.Key] = new HashSet<int>((pair.Value ?? new List<PersonnelRole>()).Where(r => r != null).Select(r => r.PersonnelRoleId));
 			var coverages = needs.Any(n => n.RoleId.HasValue) ? await _positions.GetCoveragesAsync(departmentId) ?? new List<PersonnelRoleCoverage>() : new List<PersonnelRoleCoverage>();
 			var block = window?.Policy?.Qualification == RosterQualificationModes.Block;
-			var laborOn = await SafeAsync(() => _labor.IsEnabledAsync(departmentId), false);
-			var availabilityOn = await SafeAsync(() => _availability.IsEnabledAsync(departmentId), false);
+			// Module states read three ways: on, confirmed off, or unknown. Unknown labor rules are still checked (a check that cannot run leaves
+			// the member out); unknown availability proposes no fill or swap for any gap.
+			var laborOn = await StateAsync(() => _labor.GetEnabledStateAsync(departmentId)) != false;
+			var availabilityState = await StateAsync(() => _availability.GetEnabledStateAsync(departmentId));
 
 			// A source day and group that is itself short never gives anyone up (nor does a day short shift-wide).
 			var shortSources = new HashSet<(int, int)>(short_.Select(n => (n.ShiftDayId, n.GroupId ?? 0)));
@@ -342,8 +352,9 @@ namespace Resgrid.Services.ShiftPacks
 				draft.Gaps.Add(gap);
 
 				if (!windows.TryGetValue((need.StartsOnUtc, need.EndsOnUtc), out var facts))
-					windows[(need.StartsOnUtc, need.EndsOnUtc)] = facts = await WindowFactsAsync(departmentId, need.StartsOnUtc, need.EndsOnUtc, availabilityOn);
-				var onDutyOverlapping = new HashSet<string>(ahead.Where(s => s.Overlaps(need.StartsOnUtc, need.EndsOnUtc)).Select(s => s.UserId), StringComparer.OrdinalIgnoreCase);
+					windows[(need.StartsOnUtc, need.EndsOnUtc)] = facts = await WindowFactsAsync(departmentId, need.StartsOnUtc, need.EndsOnUtc, availabilityState);
+				var onDutyOverlapping = new HashSet<string>(onDutyAhead.Where(s => s.Overlaps(need.StartsOnUtc, need.EndsOnUtc)).Select(s => s.UserId), StringComparer.OrdinalIgnoreCase);
+				var gapHours = Math.Round((need.EndsOnUtc - need.StartsOnUtc).TotalHours, 1);
 
 				int? ViaRole(string member)
 				{
@@ -355,10 +366,14 @@ namespace Resgrid.Services.ShiftPacks
 					return via;
 				}
 
-				IEnumerable<string> OthersInGroup(int shiftDayId, int sourceGroupId, DateTime? fromUtc, DateTime? toUtc) =>
-					ahead.Where(s => s.ShiftDayId == shiftDayId && s.GroupId == sourceGroupId && (!fromUtc.HasValue || s.Overlaps(fromUtc.Value, toUtc.Value))).Select(s => s.UserId);
+				// The group's segments on a source day: who else stays on, and when.
+				List<RosterSegment> InGroup(int shiftDayId, int sourceGroupId) => ahead.Where(s => s.ShiftDayId == shiftDayId && s.GroupId == sourceGroupId).ToList();
 
-				ScheduleProposal Proposal(ScheduleProposalKinds kind, string member, RosterSegment source) => new ScheduleProposal
+				// The member's own segments on a source day in one group (a tour may be split, as by a partial trade).
+				List<RosterSegment> Own(RosterSegment source) => ahead.Where(s => s.ShiftDayId == source.ShiftDayId && s.GroupId == source.GroupId &&
+				                                                                 string.Equals(s.UserId, source.UserId, StringComparison.OrdinalIgnoreCase)).ToList();
+
+				ScheduleProposal Proposal(ScheduleProposalKinds kind, string member, RosterSegment source, double extraHours) => new ScheduleProposal
 				{
 					Kind = kind,
 					UserId = member,
@@ -369,40 +384,45 @@ namespace Resgrid.Services.ShiftPacks
 					SourceGroupId = source?.GroupId,
 					SourceStartsOnUtc = source?.StartsOnUtc,
 					SourceEndsOnUtc = source?.EndsOnUtc,
+					ExtraHours = Math.Max(0, Math.Round(extraHours, 1)),
 					AvailableWholeWindow = facts.AvailableWhole.Contains(member),
 					RecentHours = hours.TryGetValue(member, out var h) ? h : 0
 				};
 
-				// Move-ups: on duty at the same time on another day or (for a group role) another group, in a group that stays covered.
+				// Move-ups: on duty for the whole gap on another day or (for a group role) another group, in a group whose required roles stay
+				// covered without them for the whole gap. A tour covering only part of the gap is not a move-up: it would leave the rest uncovered.
 				var moveUps = ahead
 					.Where(s => s.GroupId.HasValue && activeSet.Contains(s.UserId) && s.Overlaps(need.StartsOnUtc, need.EndsOnUtc) &&
 					            (s.ShiftDayId != need.ShiftDayId || (need.Kind == (int)ShiftCoverageAlertKinds.GroupRole && need.GroupId.HasValue && s.GroupId != need.GroupId)) &&
 					            !IsShort(s.ShiftDayId.Value, s.GroupId.Value) && schedules.ContainsKey(s.ShiftDayId.Value))
-					.GroupBy(s => s.UserId, StringComparer.OrdinalIgnoreCase).Select(g => g.OrderBy(s => s.StartsOnUtc).First())
-					.Where(s => ViaRole(s.UserId).HasValue &&
-					            ScheduleAssistantRules.CanSpare(schedules[s.ShiftDayId.Value], s.GroupId.Value, s.UserId,
-						            OthersInGroup(s.ShiftDayId.Value, s.GroupId.Value, need.StartsOnUtc, need.EndsOnUtc), rolesByUser))
-					.Select(s => Proposal(ScheduleProposalKinds.MoveUp, s.UserId, s)).ToList();
+					.GroupBy(s => s.UserId, StringComparer.OrdinalIgnoreCase)
+					.Select(g => g.OrderBy(s => s.StartsOnUtc).FirstOrDefault(s => ScheduleAssistantRules.OnDutyThroughout(Own(s), need.StartsOnUtc, need.EndsOnUtc)))
+					.Where(s => s != null && ViaRole(s.UserId).HasValue &&
+					            ScheduleAssistantRules.CanSpareThroughout(schedules[s.ShiftDayId.Value], s.GroupId.Value, s.UserId,
+						            InGroup(s.ShiftDayId.Value, s.GroupId.Value), rolesByUser, need.StartsOnUtc, need.EndsOnUtc))
+					.Select(s => Proposal(ScheduleProposalKinds.MoveUp, s.UserId, s, 0)).ToList();
 				var taken = new HashSet<string>(moveUps.Select(p => p.UserId), StringComparer.OrdinalIgnoreCase);
 
-				// Swaps: free over the gap (not on duty, on leave or unavailable) and rostered on another day ahead whose group stays covered.
+				// Swaps: free over the gap (not on duty, on leave or unavailable) and rostered on another day ahead whose group's required roles stay
+				// covered without them for the whole of their tour there. Extra hours: the gap's length less the tour's.
 				var swaps = !facts.Read ? new List<ScheduleProposal>() : ahead
 					.Where(s => s.GroupId.HasValue && s.StartsOnUtc > now && s.ShiftDayId != need.ShiftDayId && !s.Overlaps(need.StartsOnUtc, need.EndsOnUtc) &&
 					            activeSet.Contains(s.UserId) && !taken.Contains(s.UserId) && !onDutyOverlapping.Contains(s.UserId) &&
 					            !facts.OnLeave.Contains(s.UserId) && !facts.Unavailable.Contains(s.UserId) &&
 					            !IsShort(s.ShiftDayId.Value, s.GroupId.Value) && schedules.ContainsKey(s.ShiftDayId.Value))
 					.GroupBy(s => s.UserId, StringComparer.OrdinalIgnoreCase).Select(g => g.OrderBy(s => s.StartsOnUtc).First())
-					.Where(s => ViaRole(s.UserId).HasValue &&
-					            ScheduleAssistantRules.CanSpare(schedules[s.ShiftDayId.Value], s.GroupId.Value, s.UserId,
-						            OthersInGroup(s.ShiftDayId.Value, s.GroupId.Value, null, null), rolesByUser))
-					.Select(s => Proposal(ScheduleProposalKinds.Swap, s.UserId, s)).ToList();
+					.Select(s => (Source: s, Tour: Own(s)))
+					.Where(x => ViaRole(x.Source.UserId).HasValue &&
+					            ScheduleAssistantRules.CanSpareThroughout(schedules[x.Source.ShiftDayId.Value], x.Source.GroupId.Value, x.Source.UserId,
+						            InGroup(x.Source.ShiftDayId.Value, x.Source.GroupId.Value), rolesByUser, x.Tour.Min(t => t.StartsOnUtc), x.Tour.Max(t => t.EndsOnUtc)))
+					.Select(x => Proposal(ScheduleProposalKinds.Swap, x.Source.UserId, x.Source, gapHours - TourHours(x.Tour))).ToList();
 				foreach (var p in swaps)
 					taken.Add(p.UserId);
 
-				// Fills: active, off duty over the gap, not on leave or unavailable, qualified for the seat's role.
+				// Fills: active, off duty over the gap (static crews included), not on leave or unavailable, qualified for the seat's role.
 				var fills = !facts.Read ? new List<ScheduleProposal>() : activeSet
 					.Where(u => !taken.Contains(u) && !onDutyOverlapping.Contains(u) && !facts.OnLeave.Contains(u) && !facts.Unavailable.Contains(u) && ViaRole(u).HasValue)
-					.Select(u => Proposal(ScheduleProposalKinds.Fill, u, null)).ToList();
+					.Select(u => Proposal(ScheduleProposalKinds.Fill, u, null, gapHours)).ToList();
 
 				var kept = new List<ScheduleProposal>();
 				kept.AddRange(await CheckedAsync(departmentId, need, ScheduleAssistantRules.Order(moveUps), ScheduleAssistantRules.MaxMoveUpsPerGap,
@@ -432,7 +452,11 @@ namespace Resgrid.Services.ShiftPacks
 			var department = await _departments.GetDepartmentByIdAsync(departmentId, false);
 			var roleNames = (lookAhead.RoleNames ?? new Dictionary<int, string>());
 			var gapItems = draft.Gaps.Where(g => g.Proposals.Count > 0).Select(g => new AiAssistantItem(g.Key, GapFacts(g.Need, roleNames, department))).ToList();
-			var proposalItems = draft.Gaps.SelectMany(g => g.Proposals.Select(p => new AiAssistantItem(p.Key, ProposalFacts(p, department), g.Key))).ToList();
+			// The model ranks at most AiScheduleAssistantPrompt.MaxProposals (its answer must fit the client's tool-argument limit), shared evenly by
+			// the gaps: each gap's first proposals in the deterministic order; the rest follow them unexplained.
+			var perGap = Math.Max(1, AiScheduleAssistantPrompt.MaxProposals / Math.Max(1, gapItems.Count));
+			var proposalItems = draft.Gaps.SelectMany(g => g.Proposals.Take(perGap)
+				.Select(p => new AiAssistantItem(p.Key, ProposalFacts(p, department), g.Key))).ToList();
 			var messages = AiScheduleAssistantPrompt.ScheduleMessages(gapItems, proposalItems, language);
 			var (answer, state) = await AskAsync(departmentId, messages, AiScheduleAssistantPrompt.Tool(false, proposalItems.Count), result =>
 			{
@@ -464,7 +488,8 @@ namespace Resgrid.Services.ShiftPacks
 		/// <summary>
 		/// The first <paramref name="keep"/> proposals the labor rule check (Assign point; a swap or move-up replaces the source day) and, for a
 		/// role seat, the certification evaluation allow, trying at most <paramref name="tries"/>. A Block or RequireReason finding leaves the
-		/// member out (a person may still override on the page that applies it); a warning is flagged. Reads only.
+		/// member out (a person may still override on the page that applies it); a warning is flagged. A check that could not run leaves the
+		/// member out too: an unchecked proposal is never presented as clean. Reads only.
 		/// </summary>
 		private async Task<List<ScheduleProposal>> CheckedAsync(int departmentId, ShiftCoverageNeed need, List<ScheduleProposal> ordered, int keep, int tries,
 			bool laborOn, bool block, Func<string, int?> viaRole, CancellationToken cancellationToken)
@@ -489,9 +514,9 @@ namespace Resgrid.Services.ShiftPacks
 						ShiftDayId = need.ShiftDayId,
 						ReplacesShiftDayId = proposal.SourceShiftDayId
 					}, cancellationToken);
-					if (check != null && (check.IsBlocked || check.NeedsReason))
+					if (check == null || check.CheckFailed || check.IsBlocked || check.NeedsReason)
 						continue;
-					proposal.LaborWarning = check?.Findings?.Count > 0;
+					proposal.LaborWarning = check.Findings?.Count > 0;
 				}
 
 				if (need.RoleId.HasValue)
@@ -557,22 +582,27 @@ namespace Resgrid.Services.ShiftPacks
 			}
 			catch (Exception ex)
 			{
-				// The page that applies the proposal checks again; a failed read only means no warning is shown here.
+				// A check that could not run is not a clean check: the caller leaves the member out of the draft.
 				Logging.LogException(ex, "Schedule assistant: a labor rule check could not run.");
-				return null;
+				return LaborRuleCheckResult.Failed;
 			}
 		}
 
-		/// <summary>Leave and availability over one gap. A failed read is not a reason to propose someone: fills and swaps are left out for it.</summary>
-		private async Task<WindowFacts> WindowFactsAsync(int departmentId, DateTime startsOnUtc, DateTime endsOnUtc, bool availabilityOn)
+		/// <summary>
+		/// Leave and availability over one gap. A failed read is not a reason to propose someone: fills and swaps are left out for it, as they are
+		/// when the availability module's state could not be read (<paramref name="availabilityState"/> null). Confirmed off: no windows to read.
+		/// </summary>
+		private async Task<WindowFacts> WindowFactsAsync(int departmentId, DateTime startsOnUtc, DateTime endsOnUtc, bool? availabilityState)
 		{
 			var facts = new WindowFacts();
+			if (availabilityState == null)
+				return facts;
 			try
 			{
 				foreach (var period in await _leave.GetOffDutyOverlappingAsync(departmentId, startsOnUtc, endsOnUtc) ?? new List<MemberLeavePeriod>())
 					if (period != null && !string.IsNullOrWhiteSpace(period.UserId))
 						facts.OnLeave.Add(period.UserId);
-				if (availabilityOn)
+				if (availabilityState == true)
 				{
 					foreach (var w in await _availability.GetWindowsAsync(departmentId, startsOnUtc, endsOnUtc) ?? new List<AvailabilityWindow>())
 						if (w != null && w.Kind == (int)MemberAvailabilityKinds.Unavailable && w.StartsOnUtc < endsOnUtc && w.EndsOnUtc > startsOnUtc && !string.IsNullOrWhiteSpace(w.UserId))
@@ -639,15 +669,19 @@ namespace Resgrid.Services.ShiftPacks
 			       "; required: " + need.Required.ToString(CultureInfo.InvariantCulture) + "; filled: " + need.Filled.ToString(CultureInfo.InvariantCulture);
 		}
 
-		/// <summary>One proposal's facts: its kind, the member's anonymous key, the checks' flags and hours. Never a name or id.</summary>
+		/// <summary>
+		/// One proposal's facts: its kind, the member's anonymous key, the extra hours it adds (<see cref="ScheduleProposal.ExtraHours"/>: none for a
+		/// move-up, the gap less the source tour for a swap, the gap for a fill), the checks' flags and hours. Never a name or id.
+		/// </summary>
 		public static string ProposalFacts(ScheduleProposal p, Department department)
 		{
+			var extra = "; extra hours: " + (p.ExtraHours > 0 ? Hours(p.ExtraHours) : "no");
 			var what = p.Kind switch
 			{
-				ScheduleProposalKinds.MoveUp => "move-up of member " + p.MemberKey + ": on duty at the same time on another shift or group whose required roles stay covered without them; extra hours: no",
+				ScheduleProposalKinds.MoveUp => "move-up of member " + p.MemberKey + ": on duty for the whole gap on another shift or group whose required roles stay covered without them" + extra,
 				ScheduleProposalKinds.Swap => "swap for member " + p.MemberKey + ": works this gap instead of their tour starting " + Local(p.SourceStartsOnUtc ?? default, department) +
-				                              ", whose group's required roles stay covered without them; extra hours: no",
-				_ => "fill by member " + p.MemberKey + ": off duty over the gap; extra hours: yes"
+				                              ", whose group's required roles stay covered without them" + extra,
+				_ => "fill by member " + p.MemberKey + ": off duty over the gap" + extra
 			};
 			return what + "; available for the whole window: " + YesNo(p.AvailableWholeWindow) + "; labor rule warning: " + YesNo(p.LaborWarning) +
 			       "; certification warning: " + YesNo(p.CertificationWarning) +
@@ -679,6 +713,8 @@ namespace Resgrid.Services.ShiftPacks
 			}
 			catch (Exception ex) when (!(ex is OperationCanceledException && cancellationToken.IsCancellationRequested))
 			{
+				// A client that went away mid-read is a cancellation, not a budget failure (a cancelled command may surface as a provider error).
+				cancellationToken.ThrowIfCancellationRequested();
 				Logging.LogException(ex, $"Schedule assistant: the Enhanced AI budget could not be read for department {departmentId}.");
 				return (null, ScheduleAssistantAiStates.Unavailable);
 			}
@@ -724,28 +760,83 @@ namespace Resgrid.Services.ShiftPacks
 			}
 			finally
 			{
-				try { await _usage.CompleteAsync(reservation, used, ledger, CancellationToken.None); }
-				catch (Exception ex) { Logging.LogException(ex); }
+				// Apart from the request: a client that went away does not abandon the ledger write.
+				await SettleAsync(reservation, used, ledger);
 			}
 		}
 
-		/// <summary>The department's budget must hold the reservation; then a shared inference slot, waited for briefly.</summary>
+		/// <summary>
+		/// Completes the reservation with the tokens the exchange used (the actual count for an answered or invalid answer, none when the model did
+		/// not answer). The completion only updates an open reservation, so it is retried a few times within <see cref="SettleTimeout"/>, on its
+		/// own deadline. When every attempt fails the reservation stays charged at its full size for the month, as for every other Enhanced AI
+		/// feature (its admission slot frees when it expires); the failure is logged.
+		/// </summary>
+		private async Task SettleAsync(AiUsageReservation reservation, int used, string ledger)
+		{
+			using var settle = new CancellationTokenSource(SettleTimeout, _clock);
+			for (var attempt = 1; ; attempt++)
+			{
+				try
+				{
+					await _usage.CompleteAsync(reservation, used, ledger, settle.Token);
+					return;
+				}
+				catch (Exception ex) when (attempt < SettleAttempts && !settle.IsCancellationRequested)
+				{
+					Logging.LogDebug($"Schedule assistant: usage completion attempt {attempt} failed ({ex.GetType().Name}); retrying.");
+				}
+				catch (Exception ex)
+				{
+					Logging.LogException(ex, $"Schedule assistant: usage could not be completed for reservation {reservation?.Id}; it stays charged at {reservation?.Tokens} tokens.");
+					return;
+				}
+
+				try { await Task.Delay(TimeSpan.FromMilliseconds(200 * attempt), _clock, settle.Token); }
+				catch (OperationCanceledException)
+				{
+					Logging.LogError($"Schedule assistant: usage completion for reservation {reservation?.Id} ran out of time; it stays charged at {reservation?.Tokens} tokens.");
+					return;
+				}
+			}
+		}
+
+		/// <summary>
+		/// The department's budget must hold the reservation; then a shared inference slot, waited for briefly. The whole admission (budget read,
+		/// admission transaction, waits) is bounded by <see cref="AdmissionWaitSeconds"/>: a reservation that commits after that is completed
+		/// unused and the draft answers Busy, rather than start the model's own window late. A slot free at once is taken at once.
+		/// </summary>
 		private async Task<(AiUsageReservation Reservation, ScheduleAssistantAiStates Refused)> ReserveAsync(int departmentId, CancellationToken cancellationToken)
 		{
 			var tier = AiOperatorSettings.IsListedDepartment(AiConfig.SelfHostedDepartmentIds, departmentId) ? AdminAssistAskTiers.SelfHosted : AdminAssistAskTiers.EnhancedAi;
 			var giveUp = UtcNow.AddSeconds(AdmissionWaitSeconds);
-			while (true)
+			using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(AdmissionWaitSeconds), _clock);
+			using var admission = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, deadline.Token);
+			try
 			{
-				var now = UtcNow;
-				if (await _usage.RemainingAsync(departmentId, now, AiConfig.MonthlyTokenLimit, cancellationToken) < ReservedTokens)
-					return (null, ScheduleAssistantAiStates.BudgetExhausted);
-				var reservation = await _admission.ReserveBackgroundAsync(departmentId, ScheduleAssistantRules.Feature, tier, now, ReservedTokens, AiConfig.MonthlyTokenLimit,
-					cancellationToken);
-				if (reservation != null)
-					return (reservation, ScheduleAssistantAiStates.Drafted);
-				if (now >= giveUp)
-					return (null, ScheduleAssistantAiStates.Busy);
-				await Task.Delay(TimeSpan.FromMilliseconds(500), _clock, cancellationToken);
+				while (true)
+				{
+					var now = UtcNow;
+					if (await _usage.RemainingAsync(departmentId, now, AiConfig.MonthlyTokenLimit, admission.Token) < ReservedTokens)
+						return (null, ScheduleAssistantAiStates.BudgetExhausted);
+					var reservation = await _admission.ReserveBackgroundAsync(departmentId, ScheduleAssistantRules.Feature, tier, now, ReservedTokens, AiConfig.MonthlyTokenLimit,
+						admission.Token);
+					if (reservation != null)
+					{
+						if (UtcNow <= giveUp)
+							return (reservation, ScheduleAssistantAiStates.Drafted);
+						// Admitted too late (a slow budget read or a contended admission lock): give the slot back unused.
+						await SettleAsync(reservation, 0, "Cancelled");
+						return (null, ScheduleAssistantAiStates.Busy);
+					}
+					if (UtcNow >= giveUp)
+						return (null, ScheduleAssistantAiStates.Busy);
+					await Task.Delay(TimeSpan.FromMilliseconds(500), _clock, admission.Token);
+				}
+			}
+			catch (Exception) when (deadline.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
+			{
+				// The admission deadline stopped a read or the admission transaction (a cancelled command may surface as a provider error).
+				return (null, ScheduleAssistantAiStates.Busy);
 			}
 		}
 
@@ -789,7 +880,8 @@ namespace Resgrid.Services.ShiftPacks
 			return ok ? mapped : null;
 		}
 
-		private static async Task<bool> SafeAsync(Func<Task<bool>> read, bool fallback)
+		/// <summary>A module's state: true on, false confirmed off, null when it could not be read (a read that throws is unknown too).</summary>
+		private static async Task<bool?> StateAsync(Func<Task<bool?>> read)
 		{
 			try
 			{
@@ -798,9 +890,14 @@ namespace Resgrid.Services.ShiftPacks
 			catch (Exception ex)
 			{
 				Logging.LogException(ex, "Schedule assistant: a module switch could not be read.");
-				return fallback;
+				return null;
 			}
 		}
+
+		/// <summary>The hours of one member's tour (its segments, overlaps counted once).</summary>
+		private static double TourHours(List<RosterSegment> tour) =>
+			tour == null || tour.Count == 0 ? 0
+				: ScheduleAssistantRules.HoursOnDuty(tour, tour.Min(t => t.StartsOnUtc), tour.Max(t => t.EndsOnUtc)).Values.FirstOrDefault();
 
 		private static string Local(DateTime utc, Department department)
 		{

@@ -426,4 +426,16 @@
     <value>Organisationen har inga insatsmål ännu.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="UnavailableOptionFormat" xml:space="preserve">
+    <value>{0} (inte längre tillgänglig)</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Complete" xml:space="preserve">
+    <value>Fullständig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CompletenessNote" xml:space="preserve">
+    <value>Anmärkning om fullständighet</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

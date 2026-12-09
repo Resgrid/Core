@@ -372,7 +372,7 @@ namespace Resgrid.Tests.ShiftPacks
 			_calls.Setup(c => c.GetAllCallsByDepartmentDateRangeAsync(Dept, It.IsAny<DateTime>(), It.IsAny<DateTime>())).ReturnsAsync(new[] { call, deleted });
 			_personDispatches.Setup(d => d.GetCallDispatchesForCallsInRangeAsync(Dept, It.IsAny<DateTime>(), It.IsAny<DateTime>()))
 				.ReturnsAsync(new[] { new CallDispatch { CallId = 30, UserId = "a", DispatchedOn = T0.AddMinutes(1) } });
-			_attribution.Setup(a => a.GetActionLogsForCallsAsync(Dept, It.IsAny<IReadOnlyCollection<Call>>())).ReturnsAsync(new Dictionary<int, List<ActionLog>>
+			_attribution.Setup(a => a.GetActionLogsForCallsWithStatusAsync(Dept, It.IsAny<IReadOnlyCollection<Call>>())).ReturnsAsync((new Dictionary<int, List<ActionLog>>
 			{
 				[30] = new List<ActionLog>
 				{
@@ -381,7 +381,7 @@ namespace Resgrid.Tests.ShiftPacks
 					new() { UserId = "c", ActionTypeId = (int)ActionTypes.OnScene, Timestamp = T0.AddMinutes(10) },
 					new() { UserId = "d", ActionTypeId = (int)ActionTypes.OnScene, Timestamp = T0.AddMinutes(12) }
 				}
-			});
+			}, true));
 
 			var report = await Service().GetReportAsync(Dept, Admin, new DateTime(2026, 3, 1), new DateTime(2026, 3, 19));
 

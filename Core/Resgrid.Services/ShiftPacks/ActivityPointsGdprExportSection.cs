@@ -17,7 +17,6 @@ namespace Resgrid.Services
 	public sealed class ActivityPointsGdprExportSection : IGdprExportSection
 	{
 		private const int Page = 5000;
-		private const int MaxRows = 100_000;
 
 		private readonly IWorkforceRowRepository _rows;
 
@@ -28,10 +27,11 @@ namespace Resgrid.Services
 
 		public string EntryName => "activity_points.json";
 
+		/// <summary>Every row of the member, page by page to the last (the archive is complete: no row cap).</summary>
 		private async Task<List<T>> AllAsync<T>(int departmentId, string userId) where T : WorkforceRow
 		{
 			var rows = new List<T>();
-			for (var skip = 0; rows.Count < MaxRows; skip += Page)
+			for (var skip = 0; ; skip += Page)
 			{
 				var page = await _rows.ListAsync<T>(departmentId, new { UserId = userId }, skip, Page) ?? new List<T>();
 				rows.AddRange(page);

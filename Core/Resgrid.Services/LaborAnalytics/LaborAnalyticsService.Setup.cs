@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Resgrid.Model;
 using Resgrid.Model.LaborAnalytics;
+using Resgrid.Model.Repositories;
 using Resgrid.Model.WorkforcePay;
 
 namespace Resgrid.Services
@@ -13,6 +14,13 @@ namespace Resgrid.Services
 	{
 		private const decimal MaxBudgetFigure = 1000000000000m;
 		private const int MaxDeploymentIdLength = 36;
+
+		/// <summary>A budget's sealed columns. A metadata-only edit (no new amount) never writes them: an ADP sweep may seal or unseal the row after the
+		/// edit read it without changing Revision, so writing the figures back would restore what the edit read (plaintext over an envelope).</summary>
+		private static readonly IReadOnlyCollection<string> BudgetSealedColumns = new[] { nameof(WorkforceLaborBudget.Content), nameof(WorkforceLaborBudget.IsProtected) };
+
+		/// <summary>The time entry ids read at once when looking for the live entries behind a funding source's tags.</summary>
+		private const int TagEntryChunk = 1000;
 
 		// ---------------------------------------------------------------- ADP seal / reveal (budget figures)
 
@@ -118,7 +126,9 @@ namespace Resgrid.Services
 			{
 				existing = await _rows.GetAsync<WorkforceLaborBudget>(gate.DepartmentId, input.Id);
 				if (existing == null || existing.DepartmentId != gate.DepartmentId) throw Fail(404, "BudgetNotFound");
-				if (input.Revision > 0 && input.Revision != existing.Revision) throw Fail(409, "Conflict");
+				// A change names the Revision it read (0 is a create's): without it a stale edit would overwrite someone else's change unseen.
+				if (input.Revision <= 0) throw Fail(400, "InvalidInput", new[] { "Revision" });
+				if (input.Revision != existing.Revision) throw Fail(409, "Conflict");
 			}
 
 			var budget = existing ?? new WorkforceLaborBudget { Id = NewId(), DepartmentId = gate.DepartmentId, CreatedOn = Now, CreatedBy = gate.UserId, Revision = 1 };
@@ -144,11 +154,15 @@ namespace Resgrid.Services
 				else
 				{
 					budget.Revision = expected.Value + 1;
-					if (!await _rows.UpdateAsync(budget, expected.Value)) throw Fail(409, "Conflict");
+					// Without a new amount the sealed columns stay as stored (whatever an ADP sweep made of them since the read).
+					var written = input.OvertimeAmount.HasValue
+						? await _rows.UpdateAsync(budget, expected.Value)
+						: await _rows.UpdateKeepingColumnsAsync(budget, expected.Value, BudgetSealedColumns);
+					if (!written) throw Fail(409, "Conflict");
 				}
+				await AuditAsync(gate, AuditLogTypes.LaborBudgetChanged, budget.Id, new { budget.Id, Action = creating ? "created" : "updated" });
 				return true;
 			});
-			await AuditAsync(gate, AuditLogTypes.LaborBudgetChanged, budget.Id, new { budget.Id, Action = creating ? "created" : "updated" });
 			return (await BudgetViewsAsync(gate, new List<WorkforceLaborBudget> { budget })).First();
 		}
 
@@ -157,8 +171,12 @@ namespace Resgrid.Services
 			var gate = await ManageGateAsync(actor);
 			var budget = string.IsNullOrWhiteSpace(budgetId) ? null : await _rows.GetAsync<WorkforceLaborBudget>(gate.DepartmentId, budgetId);
 			if (budget == null || budget.DepartmentId != gate.DepartmentId) throw Fail(404, "BudgetNotFound");
-			await WriteAsync(gate.DepartmentId, async () => await _rows.DeleteAsync<WorkforceLaborBudget>(gate.DepartmentId, budget.Id));
-			await AuditAsync(gate, AuditLogTypes.LaborBudgetChanged, budget.Id, new { budget.Id, Action = "deleted" });
+			await WriteAsync(gate.DepartmentId, async () =>
+			{
+				var deleted = await _rows.DeleteAsync<WorkforceLaborBudget>(gate.DepartmentId, budget.Id);
+				await AuditAsync(gate, AuditLogTypes.LaborBudgetChanged, budget.Id, new { budget.Id, Action = "deleted" });
+				return deleted;
+			});
 		}
 
 		// ---------------------------------------------------------------- funding sources
@@ -182,15 +200,19 @@ namespace Resgrid.Services
 				|| input.StartDate.HasValue && input.EndDate.HasValue && input.EndDate.Value.Date < input.StartDate.Value.Date)
 				throw Fail(400, "InvalidRange");
 			var creating = string.IsNullOrWhiteSpace(input.Id);
+			// A change names the Revision it read (0 is a create's): without it a stale edit would overwrite someone else's change unseen.
+			if (!creating && input.Revision <= 0) throw Fail(400, "InvalidInput", new[] { "Revision" });
+			// What the save persists: a new source is always active, so the active-name check applies to it whatever the request said.
+			var archived = !creating && input.IsArchived;
 
 			var saved = await WriteAsync(gate.DepartmentId, async () =>
 			{
 				var all = await ListAllAsync<WorkforceFundingSource>(gate.DepartmentId);
 				var existing = creating ? null : all.FirstOrDefault(s => Same(s.Id, input.Id));
 				if (!creating && existing == null) throw Fail(404, "FundingSourceNotFound");
-				if (!input.IsArchived && all.Any(s => !s.IsArchived && !Same(s.Id, input.Id) && string.Equals(s.Name?.Trim(), name, StringComparison.CurrentCultureIgnoreCase)))
+				if (!archived && all.Any(s => !s.IsArchived && !Same(s.Id, input.Id) && string.Equals(s.Name?.Trim(), name, StringComparison.CurrentCultureIgnoreCase)))
 					throw Fail(409, "FundingSourceExists");
-				if (existing != null && input.Revision > 0 && input.Revision != existing.Revision) throw Fail(409, "Conflict");
+				if (existing != null && input.Revision != existing.Revision) throw Fail(409, "Conflict");
 
 				var row = existing ?? new WorkforceFundingSource { Id = NewId(), DepartmentId = gate.DepartmentId, CreatedOn = Now, CreatedBy = gate.UserId, Revision = 1 };
 				row.Name = name;
@@ -199,7 +221,7 @@ namespace Resgrid.Services
 				row.DeploymentId = deployment;
 				row.StartDate = input.StartDate?.Date;
 				row.EndDate = input.EndDate?.Date;
-				row.IsArchived = !creating && input.IsArchived;
+				row.IsArchived = archived;
 				row.UpdatedOn = Now;
 				row.UpdatedBy = gate.UserId;
 				if (creating) await _rows.InsertAsync(row);
@@ -209,9 +231,9 @@ namespace Resgrid.Services
 					row.Revision = expected + 1;
 					if (!await _rows.UpdateAsync(row, expected)) throw Fail(409, "Conflict");
 				}
+				await AuditAsync(gate, AuditLogTypes.LaborFundingSourceChanged, row.Id, new { row.Id, Action = creating ? "created" : "updated" });
 				return row;
 			});
-			await AuditAsync(gate, AuditLogTypes.LaborFundingSourceChanged, saved.Id, new { saved.Id, Action = creating ? "created" : "updated" });
 			return saved;
 		}
 
@@ -222,10 +244,38 @@ namespace Resgrid.Services
 			if (source == null || source.DepartmentId != gate.DepartmentId) throw Fail(404, "FundingSourceNotFound");
 			await WriteAsync(gate.DepartmentId, async () =>
 			{
-				if (await _rows.CountAsync<WorkforceFundingTag>(gate.DepartmentId, new { FundingSourceId = source.Id }) > 0) throw Fail(409, "FundingSourceInUse");
-				return await _rows.DeleteAsync<WorkforceFundingSource>(gate.DepartmentId, source.Id);
+				// A tag whose time entry is gone (a timecard rebuild removed the line) funds nothing: it goes with the source. A live one keeps it.
+				var tags = await ListAllAsync<WorkforceFundingTag>(gate.DepartmentId, new { FundingSourceId = source.Id });
+				if (await AnyLiveEntryAsync(gate.DepartmentId, tags.Select(t => t.TimeEntryId))) throw Fail(409, "FundingSourceInUse");
+				foreach (var orphan in tags) await _rows.DeleteAsync<WorkforceFundingTag>(gate.DepartmentId, orphan.Id);
+				var deleted = await _rows.DeleteAsync<WorkforceFundingSource>(gate.DepartmentId, source.Id);
+				await AuditAsync(gate, AuditLogTypes.LaborFundingSourceChanged, source.Id, new { source.Id, Action = "deleted", OrphanTagsRemoved = tags.Count });
+				return deleted;
 			});
-			await AuditAsync(gate, AuditLogTypes.LaborFundingSourceChanged, source.Id, new { source.Id, Action = "deleted" });
+		}
+
+		/// <summary>Whether any of these time entries still exists (read in chunks; stops at the first chunk with one).</summary>
+		private async Task<bool> AnyLiveEntryAsync(int departmentId, IEnumerable<string> entryIds)
+		{
+			foreach (var chunk in entryIds.Where(i => !string.IsNullOrWhiteSpace(i)).Distinct(StringComparer.OrdinalIgnoreCase).Chunk(TagEntryChunk))
+			{
+				var entries = await _rows.GetManyAsync<WorkforceTimeEntry>(departmentId, chunk) ?? new List<WorkforceTimeEntry>();
+				if (entries.Any(e => e != null && e.DepartmentId == departmentId)) return true;
+			}
+			return false;
+		}
+
+		/// <summary>
+		/// Removes the funding tags of a time entry that is being deleted, in the caller's transaction (a timecard rebuild drops a system line): a
+		/// tag must not outlive its entry, or its source reads as in use with nothing the tagging page can list or untag.
+		/// </summary>
+		public static async Task<int> RemoveFundingTagsForEntryAsync(IWorkforceRowRepository rows, int departmentId, string timeEntryId)
+		{
+			if (rows == null || string.IsNullOrWhiteSpace(timeEntryId)) return 0;
+			var removed = 0;
+			foreach (var tag in (await rows.ListAsync<WorkforceFundingTag>(departmentId, new { TimeEntryId = timeEntryId }, 0, 500)) ?? new List<WorkforceFundingTag>())
+				removed += await rows.DeleteAsync<WorkforceFundingTag>(departmentId, tag.Id);
+			return removed;
 		}
 
 		// ---------------------------------------------------------------- funding tags
@@ -273,28 +323,30 @@ namespace Resgrid.Services
 			if (ids.Count == 0 || ids.Count > LaborTagInput.MaxEntries) throw Fail(400, "InvalidInput", new[] { "EntryIds" });
 			var gate = await ManageGateAsync(actor);
 			var sourceId = string.IsNullOrWhiteSpace(input.FundingSourceId) ? null : input.FundingSourceId.Trim();
-			WorkforceFundingSource source = null;
-			if (sourceId != null)
-			{
-				source = await _rows.GetAsync<WorkforceFundingSource>(gate.DepartmentId, sourceId);
-				if (source == null || source.DepartmentId != gate.DepartmentId) throw Fail(404, "FundingSourceNotFound");
-				if (source.IsArchived) throw Fail(409, "FundingSourceArchived");
-			}
 			var entries = ((await _rows.GetManyAsync<WorkforceTimeEntry>(gate.DepartmentId, ids)) ?? new List<WorkforceTimeEntry>())
 				.Where(e => e != null && e.DepartmentId == gate.DepartmentId).GroupBy(e => e.Id, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
 			foreach (var entry in entries.Values) entry.Content = null; // the entry's sealed note is never read here
-			if (ids.Any(i => !entries.ContainsKey(i))) throw Fail(404, "TimeEntryNotFound");
+			// Tagging or moving needs the entry; removing a tag does not, so a tag left behind by a deleted entry can still be cleared by its id.
+			if (sourceId != null && ids.Any(i => !entries.ContainsKey(i))) throw Fail(404, "TimeEntryNotFound");
 
+			WorkforceFundingSource source = null;
 			var result = await WriteAsync(gate.DepartmentId, async () =>
 			{
+				// The source is read and checked under the department lock, so a concurrent delete or archive cannot slip between check and tag.
+				if (sourceId != null)
+				{
+					source = await _rows.GetAsync<WorkforceFundingSource>(gate.DepartmentId, sourceId);
+					if (source == null || source.DepartmentId != gate.DepartmentId) throw Fail(404, "FundingSourceNotFound");
+					if (source.IsArchived) throw Fail(409, "FundingSourceArchived");
+				}
 				var outcome = new LaborTagResult();
 				// One source per entry, decided under the department lock (the unique index backs it up).
 				var existing = (await ListAllAsync<WorkforceFundingTag>(gate.DepartmentId, new { TimeEntryId = ids.ToArray() }))
 					.GroupBy(t => t.TimeEntryId, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.ToList(), StringComparer.OrdinalIgnoreCase);
 				foreach (var id in ids)
 				{
-					var entry = entries[id];
-					existing.TryGetValue(entry.Id, out var current);
+					entries.TryGetValue(id, out var entry); // null only when removing the tag of an entry that is gone
+					existing.TryGetValue(entry?.Id ?? id, out var current);
 					current ??= new List<WorkforceFundingTag>();
 					var keep = current.FirstOrDefault();
 					foreach (var duplicate in current.Skip(1)) await _rows.DeleteAsync<WorkforceFundingTag>(gate.DepartmentId, duplicate.Id);
@@ -324,9 +376,9 @@ namespace Resgrid.Services
 						outcome.Moved++;
 					}
 				}
+				await AuditAsync(gate, AuditLogTypes.LaborFundingTagsChanged, source?.Id, new { FundingSourceId = source?.Id, outcome.Tagged, outcome.Moved, outcome.Untagged });
 				return outcome;
 			});
-			await AuditAsync(gate, AuditLogTypes.LaborFundingTagsChanged, source?.Id, new { FundingSourceId = source?.Id, result.Tagged, result.Moved, result.Untagged });
 			return result;
 		}
 
@@ -390,7 +442,9 @@ namespace Resgrid.Services
 				if (existing.IsShared) RequireManager(gate);
 				else if (!Same(existing.CreatedBy, gate.UserId)) throw Fail(403, "PermissionRequired");
 				if (existing.IsShared && !input.IsShared && !Same(existing.CreatedBy, gate.UserId)) throw Fail(403, "PermissionRequired");
-				if (input.Revision > 0 && input.Revision != existing.Revision) throw Fail(409, "Conflict");
+				// A change names the Revision it read (0 is a create's): without it a stale edit would overwrite someone else's change unseen.
+				if (input.Revision <= 0) throw Fail(400, "InvalidInput", new[] { "Revision" });
+				if (input.Revision != existing.Revision) throw Fail(409, "Conflict");
 			}
 
 			var report = existing ?? new WorkforceLaborSavedReport { Id = NewId(), DepartmentId = gate.DepartmentId, CreatedOn = Now, CreatedBy = gate.UserId, Revision = 1 };
@@ -409,22 +463,29 @@ namespace Resgrid.Services
 					report.Revision = expected.Value + 1;
 					if (!await _rows.UpdateAsync(report, expected.Value)) throw Fail(409, "Conflict");
 				}
+				await AuditAsync(gate, AuditLogTypes.LaborSavedReportChanged, report.Id,
+					new { report.Id, View = report.ViewKey, Shared = report.IsShared, Action = creating ? "created" : "updated" });
 				return true;
 			});
-			await AuditAsync(gate, AuditLogTypes.LaborSavedReportChanged, report.Id,
-				new { report.Id, View = report.ViewKey, Shared = report.IsShared, Action = creating ? "created" : "updated" });
 			return ReportView(gate, report);
 		}
 
 		public async Task DeleteSavedReportAsync(WorkforcePayActor actor, string savedReportId)
 		{
 			var gate = await LicensedGateAsync(actor);
-			var report = string.IsNullOrWhiteSpace(savedReportId) ? null : await _rows.GetAsync<WorkforceLaborSavedReport>(gate.DepartmentId, savedReportId);
-			if (report == null || report.DepartmentId != gate.DepartmentId || !ReportVisible(gate, report)) throw Fail(404, "SavedReportNotFound");
-			if (report.IsShared) RequireManager(gate);
-			else if (!Same(report.CreatedBy, gate.UserId)) throw Fail(403, "PermissionRequired");
-			await WriteAsync(gate.DepartmentId, async () => await _rows.DeleteAsync<WorkforceLaborSavedReport>(gate.DepartmentId, report.Id));
-			await AuditAsync(gate, AuditLogTypes.LaborSavedReportChanged, report.Id, new { report.Id, View = report.ViewKey, Shared = report.IsShared, Action = "deleted" });
+			if (string.IsNullOrWhiteSpace(savedReportId)) throw Fail(404, "SavedReportNotFound");
+			await WriteAsync(gate.DepartmentId, async () =>
+			{
+				// Read and authorized under the department lock: a save that shares the report first is seen here, so the delete is judged (and
+				// audited) against the report as it now stands.
+				var report = await _rows.GetAsync<WorkforceLaborSavedReport>(gate.DepartmentId, savedReportId);
+				if (report == null || report.DepartmentId != gate.DepartmentId || !ReportVisible(gate, report)) throw Fail(404, "SavedReportNotFound");
+				if (report.IsShared) RequireManager(gate);
+				else if (!Same(report.CreatedBy, gate.UserId)) throw Fail(403, "PermissionRequired");
+				var deleted = await _rows.DeleteAsync<WorkforceLaborSavedReport>(gate.DepartmentId, report.Id);
+				await AuditAsync(gate, AuditLogTypes.LaborSavedReportChanged, report.Id, new { report.Id, View = report.ViewKey, Shared = report.IsShared, Action = "deleted" });
+				return deleted;
+			});
 		}
 	}
 }

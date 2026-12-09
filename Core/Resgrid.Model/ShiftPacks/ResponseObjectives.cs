@@ -152,6 +152,14 @@ namespace Resgrid.Model.ShiftPacks
 		public List<DateTime> StaffOnSceneUtc { get; set; } = new List<DateTime>();
 		/// <summary>Station groups of the units dispatched to the call.</summary>
 		public HashSet<int> GroupIds { get; set; } = new HashSet<int>();
+		/// <summary>A dispatch source (personnel, group or role dispatches) could not be read: the first dispatch is unknown, so no interval that
+		/// starts or ends at it is measured.</summary>
+		public bool DispatchUnknown { get; set; }
+		/// <summary>The units or the group dispatches could not be read: <see cref="GroupIds"/> may be missing groups, so a group-scoped objective
+		/// cannot leave the call out.</summary>
+		public bool GroupsUnknown { get; set; }
+		/// <summary>The members' statuses could not be read: <see cref="StaffOnSceneUtc"/> is unknown, not "nobody arrived".</summary>
+		public bool StaffUnknown { get; set; }
 	}
 
 	public sealed class ResponseObjectiveResult
@@ -182,21 +190,39 @@ namespace Resgrid.Model.ShiftPacks
 	/// <summary>Measures calls against objectives (pure).</summary>
 	public static class ResponseObjectiveEvaluator
 	{
-		public static bool InScope(ResponseObjective objective, ResponseCallSample call)
+		public static bool InScope(ResponseObjective objective, ResponseCallSample call) => InScope(objective, call, true);
+
+		private static bool InScope(ResponseObjective objective, ResponseCallSample call, bool checkGroups)
 		{
 			if (objective == null || call == null) return false;
 			if (objective.CallTypes != null && objective.CallTypes.Count > 0
 				&& !objective.CallTypes.Any(t => !string.IsNullOrWhiteSpace(t) && string.Equals(t.Trim(), call.Type?.Trim(), StringComparison.OrdinalIgnoreCase)))
 				return false;
 			if (objective.Priorities != null && objective.Priorities.Count > 0 && !objective.Priorities.Contains(call.Priority)) return false;
-			if (objective.GroupIds != null && objective.GroupIds.Count > 0 && (call.GroupIds == null || !objective.GroupIds.Any(call.GroupIds.Contains))) return false;
+			if (checkGroups && objective.GroupIds != null && objective.GroupIds.Count > 0 && (call.GroupIds == null || !objective.GroupIds.Any(call.GroupIds.Contains)))
+				return false;
 			return true;
 		}
 
-		/// <summary>The interval in seconds, or null when the call lacks the times (StaffAssembled: null also when the staff never assembled).</summary>
+		/// <summary>
+		/// A call <see cref="InScope(ResponseObjective, ResponseCallSample)"/> leaves out only by its station groups while those could not be read
+		/// (<see cref="ResponseCallSample.GroupsUnknown"/>): it may belong to the objective, so it is counted as no data, never as out of scope.
+		/// </summary>
+		public static bool ScopeUnknown(ResponseObjective objective, ResponseCallSample call) =>
+			call != null && call.GroupsUnknown && objective?.GroupIds != null && objective.GroupIds.Count > 0 && !InScope(objective, call, true) && InScope(objective, call, false);
+
+		/// <summary>The metric starts or ends at the first dispatch.</summary>
+		private static bool NeedsDispatch(int metric) =>
+			metric == (int)ResponseObjectiveMetrics.AlarmHandling || metric == (int)ResponseObjectiveMetrics.Turnout || metric == (int)ResponseObjectiveMetrics.DispatchToArrival ||
+			metric == (int)ResponseObjectiveMetrics.StaffAssembled;
+
+		/// <summary>The interval in seconds, or null when the call lacks the times (StaffAssembled: null also when the staff never assembled) or a
+		/// source the metric needs could not be read.</summary>
 		public static double? Measure(ResponseObjective objective, ResponseCallSample call)
 		{
 			static double? Between(DateTime? a, DateTime? b) => a.HasValue && b.HasValue && b.Value >= a.Value ? (b.Value - a.Value).TotalSeconds : null;
+			if (call.DispatchUnknown && NeedsDispatch(objective.Metric)) return null;
+			if (call.StaffUnknown && objective.Metric == (int)ResponseObjectiveMetrics.StaffAssembled) return null;
 			switch ((ResponseObjectiveMetrics)objective.Metric)
 			{
 				case ResponseObjectiveMetrics.AlarmHandling: return Between(call.LoggedOnUtc, call.FirstDispatchUtc);
@@ -222,12 +248,21 @@ namespace Resgrid.Model.ShiftPacks
 			var samples = new List<double>();
 			foreach (var call in calls ?? Enumerable.Empty<ResponseCallSample>())
 			{
-				if (!InScope(objective, call)) continue;
+				if (!InScope(objective, call))
+				{
+					// Left out only by station groups that could not be read: the call may belong here, so it is no data rather than dropped.
+					if (!ScopeUnknown(objective, call)) continue;
+					result.CallsInScope++;
+					result.NoData++;
+					continue;
+				}
 				result.CallsInScope++;
 				var value = Measure(objective, call);
 				if (value.HasValue) { samples.Add(value.Value); continue; }
 				// A dispatched call whose staff never reached the minimum did not meet the objective; it is a sample that failed, not missing data.
-				if (objective.Metric == (int)ResponseObjectiveMetrics.StaffAssembled && call.FirstDispatchUtc.HasValue && objective.MinimumStaff > 0)
+				// Only when the dispatches and the members' statuses were read: an unread source is no data, never a failure.
+				if (objective.Metric == (int)ResponseObjectiveMetrics.StaffAssembled && call.FirstDispatchUtc.HasValue && objective.MinimumStaff > 0
+				    && !call.DispatchUnknown && !call.StaffUnknown)
 				{
 					result.NeverAssembled++;
 					samples.Add(double.PositiveInfinity);

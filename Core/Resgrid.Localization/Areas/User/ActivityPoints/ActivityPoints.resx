@@ -613,4 +613,13 @@
   <data name="Error.NotPending" xml:space="preserve">
     <value>That request has already been decided or withdrawn.</value>
   </data>
+  <data name="Complete" xml:space="preserve">
+    <value>Complete</value>
+  </data>
+  <data name="CompletenessNote" xml:space="preserve">
+    <value>Completeness note</value>
+  </data>
+  <data name="SyncLocked" xml:space="preserve">
+    <value>The department is locked for maintenance, so credits were not brought up to date.</value>
+  </data>
 </root>

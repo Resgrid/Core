@@ -798,4 +798,16 @@
     <value>Über diesen Antrag wurde bereits entschieden oder er wurde zurückgezogen.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Complete" xml:space="preserve">
+    <value>Vollständig</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="CompletenessNote" xml:space="preserve">
+    <value>Hinweis zur Vollständigkeit</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="SyncLocked" xml:space="preserve">
+    <value>Die Organisation ist wegen Wartungsarbeiten gesperrt, daher wurden die Gutschriften nicht aktualisiert.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

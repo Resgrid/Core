@@ -1106,4 +1106,20 @@
     <value>Passbud</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="BoardChanged" xml:space="preserve">
+    <value>Den här rundan ändrades medan du angav ett val. Registrera eller rensa valet, eller ladda om för att se den senaste tavlan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BoardUnavailable" xml:space="preserve">
+    <value>Den här tavlan uppdateras inte längre: rundan, budgivningen eller din åtkomst till dem har ändrats. Ladda om sidan.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReloadBoard" xml:space="preserve">
+    <value>Ladda om</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefOptionsKept" xml:space="preserve">
+    <value>Avlösningsgrupperna som det här utkastet erbjuder. Om du väljer en annan avlösningsregel erbjuds i stället alla grupper i den regeln.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

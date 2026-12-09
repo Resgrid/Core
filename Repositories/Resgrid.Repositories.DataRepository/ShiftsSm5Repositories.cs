@@ -155,6 +155,59 @@ namespace Resgrid.Repositories.DataRepository
 				parameters, cancellationToken);
 			return rows == 1;
 		}
+
+		// ---- Workforce Pro SM6 (PR #602 review) ----
+
+		public async Task<bool> TryFillForCampaignAsync(int departmentId, int staffingVacancyId, int vacancyCampaignId, int vacancyOfferId, string userId,
+			int filledVia, DateTime filledOnUtc, string actorUserId, CancellationToken cancellationToken = default)
+		{
+			var parameters = new DynamicParameters();
+			parameters.Add("DepartmentId", departmentId);
+			parameters.Add("Id", staffingVacancyId);
+			parameters.Add("Campaign", vacancyCampaignId);
+			parameters.Add("Offer", vacancyOfferId);
+			parameters.Add("UserId", userId);
+			parameters.Add("Via", filledVia);
+			parameters.Add("Actor", actorUserId);
+			parameters.Add("Filled", (int)VacancyStatuses.Filled);
+			parameters.Add("Offering", (int)VacancyStatuses.Offering);
+			parameters.Add("Running", (int)VacancyCampaignStatuses.Running);
+			parameters.Add("Bid", (int)VacancyOfferStatuses.Bid);
+			Sm5Sql.Ts(parameters, "Now", filledOnUtc);
+			// One statement: the campaign still holds the seat and runs, and the winning bid still stands (a stop withdraws bids and reopens the seat).
+			var rows = await ExecuteAsync(
+				$"UPDATE {Tbl("StaffingVacancies")} SET {Col("Status")} = {P}Filled, {Col("FilledByUserId")} = {P}UserId, {Col("FilledVia")} = {P}Via, " +
+				$"{Col("FilledOn")} = {P}Now, {Col("UpdatedOn")} = {P}Now, {Col("UpdatedByUserId")} = {P}Actor " +
+				$"WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("StaffingVacancyId")} = {P}Id AND {Col("Status")} = {P}Offering " +
+				$"AND {Col("VacancyCampaignId")} = {P}Campaign " +
+				$"AND EXISTS (SELECT 1 FROM {Tbl("VacancyCampaigns")} c WHERE c.{Col("DepartmentId")} = {P}DepartmentId AND c.{Col("VacancyCampaignId")} = {P}Campaign " +
+				$"AND c.{Col("StaffingVacancyId")} = {P}Id AND c.{Col("Status")} = {P}Running) " +
+				$"AND EXISTS (SELECT 1 FROM {Tbl("VacancyOffers")} o WHERE o.{Col("DepartmentId")} = {P}DepartmentId AND o.{Col("VacancyOfferId")} = {P}Offer " +
+				$"AND o.{Col("VacancyCampaignId")} = {P}Campaign AND o.{Col("Status")} = {P}Bid)",
+				parameters, cancellationToken);
+			return rows == 1;
+		}
+
+		public async Task<bool> TryFillHoldoverAsync(int departmentId, int staffingVacancyId, string userId, int filledVia, DateTime filledOnUtc, string actorUserId,
+			CancellationToken cancellationToken = default)
+		{
+			var parameters = new DynamicParameters();
+			parameters.Add("DepartmentId", departmentId);
+			parameters.Add("Id", staffingVacancyId);
+			parameters.Add("UserId", userId);
+			parameters.Add("Via", filledVia);
+			parameters.Add("Actor", actorUserId);
+			parameters.Add("Filled", (int)VacancyStatuses.Filled);
+			parameters.Add("Expired", (int)VacancyStatuses.Expired);
+			Sm5Sql.Ts(parameters, "Now", filledOnUtc);
+			var rows = await ExecuteAsync(
+				$"UPDATE {Tbl("StaffingVacancies")} SET {Col("Status")} = {P}Filled, {Col("FilledByUserId")} = {P}UserId, {Col("FilledVia")} = {P}Via, " +
+				$"{Col("FilledOn")} = {P}Now, {Col("UpdatedOn")} = {P}Now, {Col("UpdatedByUserId")} = {P}Actor " +
+				$"WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("StaffingVacancyId")} = {P}Id AND {Col("Status")} = {P}Expired " +
+				$"AND {Col("EndsOnUtc")} > {P}Now",
+				parameters, cancellationToken);
+			return rows == 1;
+		}
 	}
 
 	public class VacancyCampaignsRepository : RmsRepositoryBase<VacancyCampaign>, IVacancyCampaignsRepository
@@ -255,6 +308,55 @@ namespace Resgrid.Repositories.DataRepository
 			return (row?.Sms ?? 0, row?.Voice ?? 0);
 		}
 
+		// ---- Workforce Pro SM6 (PR #602 review) ----
+
+		public async Task<bool> TryActivateAsync(int departmentId, int vacancyCampaignId, int? callbackListSnapshotId, DateTime nextWaveOnUtc,
+			CancellationToken cancellationToken = default)
+		{
+			var parameters = new DynamicParameters();
+			parameters.Add("DepartmentId", departmentId);
+			parameters.Add("Id", vacancyCampaignId);
+			parameters.Add("Snapshot", callbackListSnapshotId);
+			parameters.Add("Running", (int)VacancyCampaignStatuses.Running);
+			parameters.Add("Starting", (int)VacancyCampaignStatuses.Starting);
+			Sm5Sql.Ts(parameters, "Next", nextWaveOnUtc);
+			var rows = await ExecuteAsync(
+				$"UPDATE {Tbl("VacancyCampaigns")} SET {Col("Status")} = {P}Running, {Col("CallbackListSnapshotId")} = {P}Snapshot, {Col("NextWaveOnUtc")} = {P}Next " +
+				$"WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("VacancyCampaignId")} = {P}Id AND {Col("Status")} = {P}Starting",
+				parameters, cancellationToken);
+			return rows == 1;
+		}
+
+		public async Task<bool> TryAbandonStartAsync(int departmentId, int vacancyCampaignId, string actorUserId, int? reasonCode, DateTime nowUtc,
+			CancellationToken cancellationToken = default)
+		{
+			var parameters = new DynamicParameters();
+			parameters.Add("DepartmentId", departmentId);
+			parameters.Add("Id", vacancyCampaignId);
+			parameters.Add("Actor", actorUserId);
+			parameters.Add("Reason", reasonCode);
+			parameters.Add("Stopped", (int)VacancyCampaignStatuses.Stopped);
+			parameters.Add("Starting", (int)VacancyCampaignStatuses.Starting);
+			Sm5Sql.Ts(parameters, "Now", nowUtc);
+			var rows = await ExecuteAsync(
+				$"UPDATE {Tbl("VacancyCampaigns")} SET {Col("Status")} = {P}Stopped, {Col("EndedOn")} = {P}Now, {Col("EndedByUserId")} = {P}Actor, " +
+				$"{Col("ReasonCode")} = {P}Reason, {Col("NextWaveOnUtc")} = NULL " +
+				$"WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("VacancyCampaignId")} = {P}Id AND {Col("Status")} = {P}Starting",
+				parameters, cancellationToken);
+			return rows == 1;
+		}
+
+		public async Task<List<VacancyCampaign>> GetStartingBeforeAsync(DateTime startedBeforeUtc, CancellationToken cancellationToken = default)
+		{
+			var parameters = new DynamicParameters();
+			parameters.Add("Starting", (int)VacancyCampaignStatuses.Starting);
+			Sm5Sql.Ts(parameters, "Before", startedBeforeUtc);
+			return (await QueryAsync<VacancyCampaign>(
+				$"SELECT * FROM {Tbl("VacancyCampaigns")} WHERE {Col("Status")} = {P}Starting AND {Col("StartedOn")} < {P}Before " +
+				$"ORDER BY {Col("DepartmentId")}, {Col("VacancyCampaignId")}",
+				parameters, cancellationToken)).ToList();
+		}
+
 		internal sealed class UsageRow
 		{
 			public int Sms { get; set; }
@@ -340,11 +442,15 @@ namespace Resgrid.Repositories.DataRepository
 			parameters.Add("Id", vacancyOfferId);
 			parameters.Add("From", fromStatus);
 			parameters.Add("To", toStatus);
-			parameters.Add("Channel", responseChannel);
+			parameters.Add("Channel", responseChannel, DbType.Int32);
 			Sm5Sql.Ts(parameters, "Now", nowUtc);
 			var answered = toStatus == (int)VacancyOfferStatuses.Accepted || toStatus == (int)VacancyOfferStatuses.Declined ||
 				toStatus == (int)VacancyOfferStatuses.TooLate;
-			var answer = answered ? $", {Col("RespondedOn")} = {P}Now, {Col("ResponseChannel")} = {P}Channel" : string.Empty;
+			var answer = !answered ? string.Empty
+				// An awarded (or refused) bid keeps the time and channel the member bid with; the award pass has neither.
+				: fromStatus == (int)VacancyOfferStatuses.Bid
+					? $", {Col("RespondedOn")} = COALESCE({Col("RespondedOn")}, {P}Now), {Col("ResponseChannel")} = COALESCE({Col("ResponseChannel")}, {P}Channel)"
+					: $", {Col("RespondedOn")} = {P}Now, {Col("ResponseChannel")} = {P}Channel";
 			var rows = await ExecuteAsync(
 				$"UPDATE {Tbl("VacancyOffers")} SET {Col("Status")} = {P}To{answer} " +
 				$"WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("VacancyOfferId")} = {P}Id AND {Col("Status")} = {P}From",
@@ -376,6 +482,83 @@ namespace Resgrid.Repositories.DataRepository
 				$"ORDER BY {Col("SentOn")}, {Col("VacancyOfferId")}",
 				parameters)).ToList();
 		}
+
+		// ---- Workforce Pro SM6 (PR #602 review) ----
+
+		public async Task<List<VacancyOffer>> GetForBatchUserAsync(int departmentId, string batchKey, string userId, CancellationToken cancellationToken = default)
+		{
+			if (string.IsNullOrWhiteSpace(batchKey) || string.IsNullOrWhiteSpace(userId))
+				return new List<VacancyOffer>();
+			// The batch's campaigns (at most MaxBatchVacancies, IX_VacancyCampaigns_Dept_Batch), then the member's offer on each.
+			return (await QueryAsync<VacancyOffer>(
+				$"SELECT o.* FROM {Tbl("VacancyOffers")} o INNER JOIN {Tbl("VacancyCampaigns")} c ON c.{Col("DepartmentId")} = o.{Col("DepartmentId")} " +
+				$"AND c.{Col("VacancyCampaignId")} = o.{Col("VacancyCampaignId")} " +
+				$"WHERE c.{Col("DepartmentId")} = {P}DepartmentId AND c.{Col("BatchKey")} = {P}BatchKey AND o.{Col("UserId")} = {CaseInsensitive("UserId")} " +
+				$"ORDER BY o.{Col("VacancyOfferId")}",
+				new { DepartmentId = departmentId, BatchKey = batchKey, UserId = userId }, cancellationToken)).ToList();
+		}
+
+		public async Task<bool> TryClaimBatchRefusalAsync(int departmentId, int vacancyOfferId, DateTime nowUtc, CancellationToken cancellationToken = default)
+		{
+			var parameters = new DynamicParameters();
+			parameters.Add("DepartmentId", departmentId);
+			parameters.Add("Id", vacancyOfferId);
+			Sm5Sql.Ts(parameters, "Now", nowUtc);
+			var rows = await ExecuteAsync(
+				$"UPDATE {Tbl("VacancyOffers")} SET {Col("RefusalChargedOn")} = {P}Now " +
+				$"WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("VacancyOfferId")} = {P}Id AND {Col("RefusalChargedOn")} IS NULL",
+				parameters, cancellationToken);
+			return rows == 1;
+		}
+
+		// ---- PR #602 review (fork BC2) ----
+
+		public async Task<bool> TryBidAsync(int departmentId, int vacancyOfferId, int vacancyCampaignId, DateTime nowUtc, int? responseChannel,
+			CancellationToken cancellationToken = default)
+		{
+			var parameters = new DynamicParameters();
+			parameters.Add("DepartmentId", departmentId);
+			parameters.Add("Id", vacancyOfferId);
+			parameters.Add("CampaignId", vacancyCampaignId);
+			parameters.Add("Sent", (int)VacancyOfferStatuses.Sent);
+			parameters.Add("Bid", (int)VacancyOfferStatuses.Bid);
+			parameters.Add("Running", (int)VacancyCampaignStatuses.Running);
+			parameters.Add("Channel", responseChannel, DbType.Int32);
+			Sm5Sql.Ts(parameters, "Now", nowUtc);
+			// The campaign condition rides the same statement: once the close passes (or the award ends the campaign) no bid lands.
+			var rows = await ExecuteAsync(
+				$"UPDATE {Tbl("VacancyOffers")} SET {Col("Status")} = {P}Bid, {Col("RespondedOn")} = {P}Now, {Col("ResponseChannel")} = {P}Channel " +
+				$"WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("VacancyOfferId")} = {P}Id AND {Col("VacancyCampaignId")} = {P}CampaignId " +
+				$"AND {Col("Status")} = {P}Sent AND ({Col("ExpiresOn")} IS NULL OR {Col("ExpiresOn")} > {P}Now) " +
+				$"AND EXISTS (SELECT 1 FROM {Tbl("VacancyCampaigns")} c WHERE c.{Col("DepartmentId")} = {P}DepartmentId AND c.{Col("VacancyCampaignId")} = {P}CampaignId " +
+				$"AND c.{Col("Status")} = {P}Running AND (c.{Col("PostingClosesOnUtc")} IS NULL OR c.{Col("PostingClosesOnUtc")} > {P}Now))",
+				parameters, cancellationToken);
+			return rows == 1;
+		}
+
+		public async Task<bool> TryClaimBatchSeatAsync(int departmentId, int vacancyOfferId, string claimKey, CancellationToken cancellationToken = default)
+		{
+			if (string.IsNullOrWhiteSpace(claimKey))
+				return false;
+			try
+			{
+				// Re-claiming the same offer with its own key is a no-op success; the unique index refuses the key on a second offer.
+				return await ExecuteAsync(
+					$"UPDATE {Tbl("VacancyOffers")} SET {Col("BatchClaimKey")} = {P}ClaimKey WHERE {Col("DepartmentId")} = {P}DepartmentId " +
+					$"AND {Col("VacancyOfferId")} = {P}Id AND ({Col("BatchClaimKey")} IS NULL OR {Col("BatchClaimKey")} = {P}ClaimKey)",
+					new { DepartmentId = departmentId, Id = vacancyOfferId, ClaimKey = claimKey }, cancellationToken) == 1;
+			}
+			catch (Exception ex) when (IsUniqueViolation(ex))
+			{
+				return false;
+			}
+		}
+
+		public async Task<bool> ReleaseBatchSeatAsync(int departmentId, int vacancyOfferId, CancellationToken cancellationToken = default) =>
+			await ExecuteAsync(
+				$"UPDATE {Tbl("VacancyOffers")} SET {Col("BatchClaimKey")} = NULL WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("VacancyOfferId")} = {P}Id " +
+				$"AND {Col("BatchClaimKey")} IS NOT NULL",
+				new { DepartmentId = departmentId, Id = vacancyOfferId }, cancellationToken) == 1;
 	}
 
 	/// <summary>

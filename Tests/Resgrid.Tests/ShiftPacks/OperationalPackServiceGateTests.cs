@@ -61,7 +61,7 @@ namespace Resgrid.Tests.ShiftPacks
 			Mock.Of<IUserProfileService>());
 
 		private EmsDemandService Ems() => new EmsDemandService(_packs.Object, _departments.Object, Mock.Of<ICallsService>(), Mock.Of<IUnitsService>(),
-			Mock.Of<ICallStatusAttributionService>());
+			Mock.Of<ICallStatusAttributionService>(), Mock.Of<ICallsRepository>());
 
 		private EocPackService Eoc() => new EocPackService(_packs.Object, _roles.Object, _departments.Object);
 

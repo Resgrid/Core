@@ -1182,6 +1182,10 @@
     <value>Abgelaufen</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="CampaignStatus.Starting" xml:space="preserve">
+    <value>Wird gestartet</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="Channel.None" xml:space="preserve">
     <value>Keine</value>
     <comment>machine-translated</comment>

@@ -985,11 +985,17 @@
   <data name="DeclineAll" xml:space="preserve">
     <value>Rifiuta tutti</value>
   </data>
+  <data name="DeclineUnbid" xml:space="preserve">
+    <value>Rifiuta i posti senza candidatura</value>
+  </data>
+  <data name="ForceHireNextChanged" xml:space="preserve">
+    <value>Il prossimo membro dell'elenco è cambiato da quando è stata mostrata la conferma, quindi nessuno è stato assegnato. Controlla chi è mostrato ora e conferma di nuovo.</value>
+  </data>
   <data name="BatchOfferHelp" xml:space="preserve">
     <value>Accettare un posto ritira gli altri. Rifiutare li rifiuta tutti.</value>
   </data>
   <data name="BatchPostingHelp" xml:space="preserve">
-    <value>Candidati per il posto che vuoi; l'ordine dell'elenco assegna i posti alla chiusura delle candidature. Rifiutare li rifiuta tutti.</value>
+    <value>Candidati per il posto che vuoi; l'ordine dell'elenco assegna i posti alla chiusura delle candidature. Rifiutare rifiuta tutti i posti per cui non ti sei candidato; le tue candidature restano valide fino alla chiusura.</value>
   </data>
   <data name="BidPlaced" xml:space="preserve">
     <value>Candidatura inviata</value>
@@ -1101,6 +1107,12 @@
   </data>
   <data name="Error.Inactive" xml:space="preserve">
     <value>L'elenco è archiviato.</value>
+  </data>
+  <data name="Error.InvalidValue" xml:space="preserve">
+    <value>{0}: il valore inserito non è valido.</value>
+  </data>
+  <data name="ArchivedListName" xml:space="preserve">
+    <value>{0} (archiviato)</value>
   </data>
   <data name="PolicyError.UnknownStyle" xml:space="preserve">
     <value>Scegli un criterio per l'elenco.</value>

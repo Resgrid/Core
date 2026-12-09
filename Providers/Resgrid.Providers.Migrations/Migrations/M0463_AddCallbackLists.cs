@@ -11,7 +11,8 @@ namespace Resgrid.Providers.Migrations.Migrations
 	/// <item>CallbackChargeChainCheckpoints: the last verified point of each department's ledger chain;</item>
 	/// <item>CallbackListSnapshots: the ranked order an offer or forced hire was made from (sealed with a hash; replayable);</item>
 	/// <item>VacancyCampaigns: + CallbackListId, CallbackListSnapshotId, BatchKey, FillKind, PostingClosesOnUtc; VacancyOffers: + CallbackListId,
-	/// CallbackListSnapshotId, ListRank;</item>
+	/// CallbackListSnapshotId, ListRank, RefusalChargedOn (the once-only batch refusal claim), BatchClaimKey (one claimed seat per member
+	/// per batch: unique where set);</item>
 	/// <item>the Workforce.HiringAssistant flag (child of Workforce.Pro), seeded off.</item>
 	/// </list>
 	/// Codes, ids and hours only (no free text, no Advanced Data Protection). No foreign keys; UnlinkedDepartmentCleanup removes the rows.
@@ -99,6 +100,7 @@ namespace Resgrid.Providers.Migrations.Migrations
 			Execute.Sql("IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_CallbackListCharges_Dept_List' AND object_id = OBJECT_ID('dbo.CallbackListCharges')) CREATE INDEX [IX_CallbackListCharges_Dept_List] ON [dbo].[CallbackListCharges] ([DepartmentId], [CallbackListId], [Sequence]);");
 			Execute.Sql("IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_CallbackListCharges_Dept_User' AND object_id = OBJECT_ID('dbo.CallbackListCharges')) CREATE INDEX [IX_CallbackListCharges_Dept_User] ON [dbo].[CallbackListCharges] ([DepartmentId], [UserId]);");
 			Execute.Sql("IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_CallbackListCharges_Dept_Vacancy' AND object_id = OBJECT_ID('dbo.CallbackListCharges')) CREATE INDEX [IX_CallbackListCharges_Dept_Vacancy] ON [dbo].[CallbackListCharges] ([DepartmentId], [StaffingVacancyId]) WHERE [StaffingVacancyId] IS NOT NULL;");
+			Execute.Sql("IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_CallbackListCharges_Dept_Corrects' AND object_id = OBJECT_ID('dbo.CallbackListCharges')) CREATE INDEX [IX_CallbackListCharges_Dept_Corrects] ON [dbo].[CallbackListCharges] ([DepartmentId], [CorrectsChargeId]) WHERE [CorrectsChargeId] IS NOT NULL;");
 
 			if (!Schema.Table("CallbackChargeChainCheckpoints").Exists())
 			{
@@ -153,13 +155,20 @@ namespace Resgrid.Providers.Migrations.Migrations
 					Alter.Table("VacancyOffers").AddColumn("CallbackListSnapshotId").AsInt32().Nullable();
 				if (!Schema.Table("VacancyOffers").Column("ListRank").Exists())
 					Alter.Table("VacancyOffers").AddColumn("ListRank").AsInt32().Nullable();
+				if (!Schema.Table("VacancyOffers").Column("RefusalChargedOn").Exists())
+					Alter.Table("VacancyOffers").AddColumn("RefusalChargedOn").AsDateTime2().Nullable();
+				if (!Schema.Table("VacancyOffers").Column("BatchClaimKey").Exists())
+					Alter.Table("VacancyOffers").AddColumn("BatchClaimKey").AsString(200).Nullable();
 			}
+			// A member fills at most one seat of a multi-vacancy batch: the claim key (batch + member) is unique where set.
+			Execute.Sql("IF OBJECT_ID('dbo.VacancyOffers') IS NOT NULL AND NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_VacancyOffers_Dept_BatchClaim' AND object_id = OBJECT_ID('dbo.VacancyOffers')) CREATE UNIQUE INDEX [UX_VacancyOffers_Dept_BatchClaim] ON [dbo].[VacancyOffers] ([DepartmentId], [BatchClaimKey]) WHERE [BatchClaimKey] IS NOT NULL;");
 		}
 
 		public override void Down()
 		{
 			Execute.Sql("IF EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_VacancyCampaigns_Dept_Batch' AND object_id = OBJECT_ID('dbo.VacancyCampaigns')) DROP INDEX [IX_VacancyCampaigns_Dept_Batch] ON [dbo].[VacancyCampaigns];");
-			foreach (var column in new[] { "ListRank", "CallbackListSnapshotId", "CallbackListId" })
+			Execute.Sql("IF EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_VacancyOffers_Dept_BatchClaim' AND object_id = OBJECT_ID('dbo.VacancyOffers')) DROP INDEX [UX_VacancyOffers_Dept_BatchClaim] ON [dbo].[VacancyOffers];");
+			foreach (var column in new[] { "BatchClaimKey", "RefusalChargedOn", "ListRank", "CallbackListSnapshotId", "CallbackListId" })
 				if (Schema.Table("VacancyOffers").Exists() && Schema.Table("VacancyOffers").Column(column).Exists())
 					Delete.Column(column).FromTable("VacancyOffers");
 			if (Schema.Table("VacancyCampaigns").Exists() && Schema.Table("VacancyCampaigns").Column("FillKind").Exists())

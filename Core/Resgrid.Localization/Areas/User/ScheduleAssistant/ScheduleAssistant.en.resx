@@ -67,6 +67,9 @@
   <data name="ScheduleIntro" xml:space="preserve">
     <value>Drafts proposals for the coverage gaps ahead: move a member up, swap a day, or fill from a named member. Only members the roster, availability, leave, role and labor rule checks allow are proposed.</value>
   </data>
+  <data name="SpanCapped" xml:space="preserve">
+    <value>The assistant looks {0} days ahead; gaps after that are not drafted.</value>
+  </data>
   <data name="DraftButton" xml:space="preserve">
     <value>Draft with the assistant</value>
   </data>
@@ -104,7 +107,7 @@
     <value>No member can be offered this seat right now.</value>
   </data>
   <data name="NoGaps" xml:space="preserve">
-    <value>No coverage gaps ahead.</value>
+    <value>No coverage gaps in the next {0} days.</value>
   </data>
   <data name="NoProposals" xml:space="preserve">
     <value>No proposal can be made for the gaps ahead.</value>
@@ -150,6 +153,9 @@
   </data>
   <data name="Fact.RecentHours" xml:space="preserve">
     <value>{0} h on duty in the last {1} days</value>
+  </data>
+  <data name="Fact.ExtraHours" xml:space="preserve">
+    <value>{0} h more than the tour it replaces</value>
   </data>
   <data name="Fact.CampaignOrder" xml:space="preserve">
     <value>Callback order {0}</value>

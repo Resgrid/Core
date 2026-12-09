@@ -1182,6 +1182,10 @@
     <value>Utgången</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="CampaignStatus.Starting" xml:space="preserve">
+    <value>Startar</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="Channel.None" xml:space="preserve">
     <value>Ingen</value>
     <comment>machine-translated</comment>

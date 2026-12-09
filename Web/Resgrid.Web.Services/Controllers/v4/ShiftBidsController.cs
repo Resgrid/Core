@@ -219,7 +219,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 			Reply(await _bids.ExtendTurnAsync(Actor, RequiredId(Required(input).RoundId), RequiredId(input.BidderId),
 				input.Minutes ?? throw new ShiftBidException(400, ShiftBidCodes.InvalidInput)));
 
-		/// <summary>Voids a pick: what it applied is undone and the bidder gets a turn again at the end of their lane.</summary>
+		/// <summary>Voids a pick: what it applied is undone. While the round is live (running or paused) a bidder who had finished gets a turn again at the
+		/// end of their lane; a bidder still waiting or on turn keeps their place. Voiding a pick in a closed or cancelled round gives no further turn.</summary>
 		[HttpPost("VoidPick")]
 		[ProducesResponseType(StatusCodes.Status200OK)]
 		public async Task<ActionResult<ShiftBidsApiResult<BidPickView>>> VoidPick([FromBody] BidVoidApiInput input) =>

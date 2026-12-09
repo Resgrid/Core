@@ -101,6 +101,12 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			executed.ExceptionHandled = true;
 			var action = context.RouteData?.Values["action"]?.ToString();
+			if (string.Equals(action, nameof(RoundState), StringComparison.OrdinalIgnoreCase))
+			{
+				// The live board's poll reads JSON: a refusal is its status code (no flash, no redirect to a page), so the board stops and says why.
+				executed.Result = StatusCode(ex.StatusCode);
+				return;
+			}
 			if (IsGet && (ex.StatusCode == 404 || string.Equals(action, "Index", StringComparison.OrdinalIgnoreCase)))
 			{
 				executed.Result = ex.StatusCode == 404 ? NotFound() : StatusCode(ex.StatusCode);
@@ -160,13 +166,14 @@ namespace Resgrid.Web.Areas.User.Controllers
 		private static DateTime? ParseDate(string value) =>
 			DateTime.TryParseExact(value?.Trim(), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var d) && d.Year is >= 1900 and <= 2200 ? d.Date : null;
 
-		/// <summary>A local date-time input (the department's time) as UTC; null when blank or unreadable.</summary>
+		/// <summary>A local date-time input (the department's time) as UTC; null when blank or unreadable. DepartmentTime.Parse already converts
+		/// the department's time to UTC, so the value is converted exactly once.</summary>
 		private DateTime? ParseLocal(string value)
 		{
 			if (string.IsNullOrWhiteSpace(value)) return null;
-			var local = Time?.Parse(value);
-			if (local == null || local.Value.Year < 1900 || local.Value.Year > 2200) return null;
-			return DateTime.SpecifyKind(Time.ToUtc(DateTime.SpecifyKind(local.Value, DateTimeKind.Unspecified)), DateTimeKind.Utc);
+			var utc = Time?.Parse(value);
+			if (utc == null || utc.Value.Year < 1900 || utc.Value.Year > 2200) return null;
+			return DateTime.SpecifyKind(utc.Value, DateTimeKind.Utc);
 		}
 
 		// ---------------------------------------------------------------- my rounds and my turn
@@ -240,6 +247,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 		[HttpGet]
 		public async Task<IActionResult> Edit(string id = null)
 		{
+			// The form lists the department's roles, positions and relief rules: managers only, for a new round as for an existing one.
+			RequireManageRead();
 			Section("Rounds", string.IsNullOrWhiteSpace(id) ? L("NewRound") : L("EditRound"));
 			var page = new ShiftBidEditPageView();
 			if (!string.IsNullOrWhiteSpace(id))
@@ -256,11 +265,54 @@ namespace Resgrid.Web.Areas.User.Controllers
 		[HttpPost, ValidateAntiForgeryToken]
 		public async Task<IActionResult> Edit(BidRoundForm form)
 		{
-			var input = InputOf(form ?? new BidRoundForm());
-			var saved = await _bids.SaveRoundAsync(Actor, input);
-			Flash(message: L("RoundSaved"));
-			return RedirectToAction("Round", new { id = saved.Id });
+			form ??= new BidRoundForm();
+			var input = InputOf(form);
+			try
+			{
+				var saved = await _bids.SaveRoundAsync(Actor, input);
+				Flash(message: L("RoundSaved"));
+				return RedirectToAction("Round", new { id = saved.Id });
+			}
+			catch (ShiftBidException ex) when (ex.StatusCode == 400)
+			{
+				// A refused round keeps what the manager entered: the form comes back with the message, not a blank one.
+				return await RedisplayAsync(form, Message(ex));
+			}
 		}
+
+		/// <summary>Managers only (the round pages' read gate); a refusal is handled like the service's.</summary>
+		private void RequireManageRead()
+		{
+			if (!Access.HoldsManagePermission) throw new ShiftBidException(403, ShiftBidCodes.PermissionRequired);
+		}
+
+		/// <summary>The round form again with the submitted values, its choices rebuilt from them and <paramref name="error"/> shown.</summary>
+		private async Task<IActionResult> RedisplayAsync(BidRoundForm form, string error)
+		{
+			Section("Rounds", string.IsNullOrWhiteSpace(form.RoundId) ? L("NewRound") : L("EditRound"));
+			form.AudienceGroupIds ??= new List<int>();
+			form.AudienceShiftIds ??= new List<int>();
+			form.AudienceRoleIds ??= new List<int>();
+			form.OptionKeys ??= new List<string>();
+			var page = new ShiftBidEditPageView { Form = form };
+			if (!string.IsNullOrWhiteSpace(form.RoundId))
+			{
+				var view = await _bids.GetRoundAsync(Actor, form.RoundId);
+				page.IsDraft = view.Round.IsDraft;
+				page.Status = (ShiftBidRoundStatuses)view.Round.Status;
+			}
+			foreach (var key in form.OptionKeys.Where(k => !string.IsNullOrWhiteSpace(k)).Distinct())
+				if (Capacity(key) is int capacity)
+					ViewData["cap." + key] = capacity;
+			await FillChoicesAsync(page);
+			if (ViewData[ShellKey] is ShiftBidShellView shell)
+				shell.Error = error;
+			return View("Edit", page);
+		}
+
+		/// <summary>The places entered beside an offered choice ("cap.{key}"), when positive.</summary>
+		private int? Capacity(string key) =>
+			Request != null && Request.HasFormContentType && int.TryParse(Request.Form["cap." + key].ToString(), out var c) && c > 0 ? c : null;
 
 		private BidRoundForm FormOf(WorkforceBidRound r, IEnumerable<BidOptionView> options)
 		{
@@ -283,10 +335,14 @@ namespace Resgrid.Web.Areas.User.Controllers
 			}
 			foreach (var o in options ?? Enumerable.Empty<BidOptionView>())
 			{
-				if (o.ShiftPositionId.HasValue) form.OptionKeys.Add("p:" + o.ShiftId + ":" + o.ShiftPositionId);
-				else if (o.ShiftId.HasValue && !o.ReliefGroup.HasValue) form.OptionKeys.Add("s:" + o.ShiftId + ":" + (o.GroupId ?? 0));
-				if (o.Capacity.HasValue && !o.ReliefGroup.HasValue)
-					ViewData["cap." + (o.ShiftPositionId.HasValue ? "p:" + o.ShiftId + ":" + o.ShiftPositionId : "s:" + o.ShiftId + ":" + (o.GroupId ?? 0))] = o.Capacity;
+				// A relief group is keyed by its rule ("r:{rule}:{group}"), so the draft's groups and places survive an edit that keeps the rule.
+				var key = o.ShiftPositionId.HasValue ? "p:" + o.ShiftId + ":" + o.ShiftPositionId
+					: o.ReliefGroup.HasValue ? (r.ReliefRuleId.HasValue ? "r:" + r.ReliefRuleId + ":" + o.ReliefGroup : null)
+					: o.ShiftId.HasValue ? "s:" + o.ShiftId + ":" + (o.GroupId ?? 0) : null;
+				if (key == null) continue;
+				form.OptionKeys.Add(key);
+				if (o.Capacity.HasValue)
+					ViewData["cap." + key] = o.Capacity;
 			}
 			return form;
 		}
@@ -309,16 +365,18 @@ namespace Resgrid.Web.Areas.User.Controllers
 				ShiftBidAudienceKinds.Roles => form.AudienceRoleIds ?? new List<int>(),
 				_ => new List<int>()
 			};
-			var prefix = form.Kind == ShiftBidRoundKinds.Position ? "p:" : form.Kind == ShiftBidRoundKinds.ShiftAssignment ? "s:" : null;
+			// A relief round sends the groups it kept only while its rule is the one they belong to: another rule offers all of its groups.
+			var prefix = form.Kind == ShiftBidRoundKinds.Position ? "p:" : form.Kind == ShiftBidRoundKinds.ShiftAssignment ? "s:"
+				: form.Kind == ShiftBidRoundKinds.ReliefDay && form.ReliefRuleId.HasValue ? "r:" + form.ReliefRuleId.Value.ToString(CultureInfo.InvariantCulture) + ":" : null;
 			if (prefix != null)
 				foreach (var key in (form.OptionKeys ?? new List<string>()).Where(k => k != null && k.StartsWith(prefix, StringComparison.Ordinal)).Distinct())
 				{
 					var parts = key.Split(':');
 					if (parts.Length != 3 || !int.TryParse(parts[1], out var shiftId) || !int.TryParse(parts[2], out var second)) continue;
-					int? capacity = int.TryParse(Request.HasFormContentType ? Request.Form["cap." + key].ToString() : null, out var c) && c > 0 ? c : null;
-					input.Options.Add(prefix == "p:"
-						? new BidOptionInput { ShiftId = shiftId, ShiftPositionId = second, Capacity = capacity }
-						: new BidOptionInput { ShiftId = shiftId, GroupId = second > 0 ? second : null, Capacity = capacity });
+					var capacity = Capacity(key);
+					input.Options.Add(prefix == "p:" ? new BidOptionInput { ShiftId = shiftId, ShiftPositionId = second, Capacity = capacity }
+						: prefix == "s:" ? new BidOptionInput { ShiftId = shiftId, GroupId = second > 0 ? second : null, Capacity = capacity }
+						: new BidOptionInput { ReliefGroup = second, Capacity = capacity });
 				}
 			return input;
 		}

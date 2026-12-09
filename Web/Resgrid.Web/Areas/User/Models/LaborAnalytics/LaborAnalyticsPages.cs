@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using Resgrid.Model.LaborAnalytics;
 using Resgrid.Web.Areas.User.Models.TimePay;
 
@@ -33,7 +34,7 @@ namespace Resgrid.Web.Areas.User.Models.LaborAnalytics
 		{
 			From = Day(From), To = Day(To), RelativeDays = Days is > 0 ? Days : null, GroupId = GroupId is > 0 ? GroupId : null, RankId = RankId,
 			BudgetId = string.IsNullOrWhiteSpace(BudgetId) ? null : BudgetId.Trim(), FundingSourceId = string.IsNullOrWhiteSpace(FundingSourceId) ? null : FundingSourceId.Trim(),
-			GroupBy = LaborDimensions.IsKnown(GroupBy) ? GroupBy : LaborDimensions.Member, ThresholdPercent = TimePayForm.Decimal(Threshold)
+			GroupBy = LaborDimensions.IsKnown(GroupBy) ? GroupBy : LaborDimensions.Member, ThresholdPercent = LaborForm.Decimal(Threshold)
 		};
 
 		public static LaborFilterForm Of(LaborReportFilter filter) => filter == null ? new LaborFilterForm() : new LaborFilterForm
@@ -74,6 +75,68 @@ namespace Resgrid.Web.Areas.User.Models.LaborAnalytics
 		public string ProtectedGrant { get; set; }
 		public DateTime? ProtectedGrantExpiresOnUtc { get; set; }
 		public bool Revealed => ProtectedGrant != null;
+
+		/// <summary>A money view whose sealed figures a pay reader can reveal: the timecard amounts, or the overtime forecast's budget (a future
+		/// budget reads no timecards, so only its figures are withheld). Never for an hours-only reader.</summary>
+		public bool Withheld => !Revealed && Report != null && LaborAnalyticsViews.CarriesMoney(View)
+			&& (Report.MoneyWithheld || Access?.CanSeeMoney == true && Report is LaborOvertimeForecastReport forecast && forecast.Budget != null && forecast.BudgetWithheld);
+
+		/// <summary>The report shows protected figures in plain text: pay amounts, or the overtime forecast's revealed budget (its hours as well as its
+		/// amount). A page rendered with a grant keeps the grant's expiry and conceal hook whenever this holds.</summary>
+		public static bool ShowsProtectedFigures(LaborReportBase report, LaborAnalyticsAccess access) =>
+			report != null && (report.MoneyIncluded
+				|| access?.CanSeeMoney == true && report is LaborOvertimeForecastReport forecast && forecast.Budget != null && !forecast.BudgetWithheld);
+	}
+
+	/// <summary>
+	/// Numbers typed into the labor analytics forms. First strictly in the given culture (the request culture by default: its decimal
+	/// separator, and its group separator only between groups of three digits), then as a plain number with a "." point (the invariant values the
+	/// pages generate, such as "12.5"), then with a lone decimal comma ("12,5", what a phone's decimal keypad types in many locales). Anything else
+	/// is refused (null), never guessed: under en "12,5" is 12.5 rather than 125, "1,500" is 1500 and "1.234,5" is refused.
+	/// </summary>
+	public static class LaborForm
+	{
+		public static decimal? Decimal(string value, CultureInfo culture = null) => TryDecimal(value, culture, out var number) ? number : null;
+
+		public static bool TryDecimal(string value, CultureInfo culture, out decimal number)
+		{
+			number = 0m;
+			var text = value?.Trim();
+			if (string.IsNullOrEmpty(text)) return false;
+			var format = (culture ?? CultureInfo.CurrentCulture).NumberFormat;
+			return Strict(text, format.NumberDecimalSeparator, format.NumberGroupSeparator, out number)
+				|| Strict(text, ".", null, out number)
+				|| Strict(text, ",", null, out number);
+		}
+
+		private static bool Strict(string text, string point, string group, out decimal number)
+		{
+			number = 0m;
+			var negative = text.StartsWith("-", StringComparison.Ordinal);
+			if (negative) text = text.Substring(1);
+			// A culture that groups with a (no-break) space also takes a plain one.
+			if (!string.IsNullOrEmpty(group) && group.Trim().Length == 0)
+			{
+				text = text.Replace(' ', ' ').Replace(' ', ' ');
+				group = " ";
+			}
+			var at = string.IsNullOrEmpty(point) ? -1 : text.IndexOf(point, StringComparison.Ordinal);
+			var whole = at < 0 ? text : text.Substring(0, at);
+			var fraction = at < 0 ? string.Empty : text.Substring(at + point.Length);
+			if (!string.IsNullOrEmpty(group) && whole.Contains(group, StringComparison.Ordinal))
+			{
+				var groups = whole.Split(group);
+				if (groups[0].Length < 1 || groups[0].Length > 3 || groups.Skip(1).Any(g => g.Length != 3)) return false;
+				whole = string.Concat(groups);
+			}
+			if (whole.Length + fraction.Length == 0 || at >= 0 && fraction.Length == 0 || !whole.All(IsDigit) || !fraction.All(IsDigit)) return false;
+			if (!decimal.TryParse((whole.Length == 0 ? "0" : whole) + (fraction.Length == 0 ? string.Empty : "." + fraction), NumberStyles.AllowDecimalPoint,
+				CultureInfo.InvariantCulture, out number)) return false;
+			if (negative) number = -number;
+			return true;
+		}
+
+		private static bool IsDigit(char c) => c >= '0' && c <= '9';
 	}
 
 	public sealed class LaborDashboardView
@@ -91,6 +154,10 @@ namespace Resgrid.Web.Areas.User.Models.LaborAnalytics
 		public bool IncludeArchived { get; set; }
 		public string ProtectedGrant { get; set; }
 		public DateTime? ProtectedGrantExpiresOnUtc { get; set; }
+
+		/// <summary>The budget's sealed figures are on the page in plain text (revealed, and not left out for an hours-only reader).</summary>
+		public static bool ShowsFigures(LaborBudgetView budget) =>
+			budget != null && !budget.Withheld && !budget.FiguresHidden && (budget.OvertimeAmount.HasValue || budget.OvertimeHours.HasValue || !string.IsNullOrEmpty(budget.Note));
 	}
 
 	/// <summary>The budget form (text figures, read with the culture's decimal separator).</summary>
@@ -116,6 +183,8 @@ namespace Resgrid.Web.Areas.User.Models.LaborAnalytics
 		public string ProtectedGrant { get; set; }
 		public DateTime? ProtectedGrantExpiresOnUtc { get; set; }
 		public bool IsNew => Budget == null || string.IsNullOrEmpty(Budget.Id);
+		/// <summary>The department seals new writes and this reader may enter figures: the save needs a write grant, which the form acquires in place.</summary>
+		public bool FiguresNeedGrant { get; set; }
 	}
 
 	public sealed class LaborFundingSourcesView

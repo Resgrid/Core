@@ -135,6 +135,10 @@ namespace Resgrid.Model.ShiftBids
 		/// <summary>When a manager paused the round (UTC); null while it runs.</summary>
 		public DateTime? PausedOn { get; set; }
 
+		/// <summary>Relief rounds: the first local day whose relief days a pick or void changed and that are not rewritten yet (set with the group
+		/// change, cleared once the rewrite completes; the bid sweep retries it). Null when nothing is pending.</summary>
+		public DateTime? ReliefRefreshFrom { get; set; }
+
 		public DateTime UpdatedOn { get; set; }
 		public string UpdatedBy { get; set; }
 		public int Revision { get; set; } = 1;
@@ -264,6 +268,10 @@ namespace Resgrid.Model.ShiftBids
 
 		/// <summary>Undo data for a void: the member's group on <see cref="PreviousShiftId"/> (null when none or a shift without groups).</summary>
 		public int? PreviousGroupId { get; set; }
+
+		/// <summary>Undo data for a void of a shift pick: a <see cref="ShiftBidRosterUndo"/> as JSON (the member's rows on each shift the pick
+		/// changed, before and after, with their effective dates). Null on other picks and rows.</summary>
+		public string RosterUndo { get; set; }
 
 		/// <summary>Void rows: the pick they undo.</summary>
 		public string VoidsPickId { get; set; }

@@ -206,6 +206,10 @@
     <value>Non puoi accettare questo turno perché in quell'orario sei già in servizio o in congedo. Arrivederci.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="OfferBidRecorded" xml:space="preserve">
+    <value>Grazie. La tua candidatura è registrata. Il turno non è ancora tuo: alla chiusura va al primo candidato nell'ordine della lista. Arrivederci.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="RecallComing" xml:space="preserve">
     <value>Grazie. Sei segnato come in arrivo. Arrivederci.</value>
     <comment>machine-translated</comment>

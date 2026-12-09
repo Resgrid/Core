@@ -17,9 +17,13 @@
 }
 @await Html.PartialAsync("_Shell")
 <div class="wrapper wrapper-content rgw-page">
+    @if (withheld || revealed)
+    {
+        @* Revealed, the banner stays for its Conceal button (the figures leave the page at once instead of at expiry). *@
+        <partial name="_AdpRevealBanner" model="adpReveal" />
+    }
     @if (withheld)
     {
-        <partial name="_AdpRevealBanner" model="adpReveal" />
         <form id="labor-budgets-reveal-form" method="post" action="@Url.Action("BudgetsRevealed", "LaborAnalytics", new { area = "User" })">
             @Html.AntiForgeryToken()
             <input type="hidden" name="archived" value="@(Model.IncludeArchived ? "true" : "false")" />
@@ -94,5 +98,9 @@
             </script>
         }
         <partial name="_AdpRevealScripts" model="adpReveal" />
+        @if (revealed)
+        {
+            <partial name="_RevealedBannerScript" />
+        }
     }
 }

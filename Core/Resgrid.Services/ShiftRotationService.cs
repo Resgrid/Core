@@ -909,10 +909,12 @@ namespace Resgrid.Services
 				if (rule.TimeOffTypeId.HasValue && !timeOffOn.HasValue)
 					timeOffOn = await _timeOff.Value.IsEnabledAsync(shift.DepartmentId);
 				var asTimeOff = rule.TimeOffTypeId.HasValue && timeOffOn == true;
-				var members = await _reliefMembers.GetForRuleAsync(shift.DepartmentId, rule.ReliefRuleId) ?? new List<ReliefRuleMember>();
-				var wanted = ReliefCalculator.ReliefDays(grid, binding, rule, members, from, through, exceptions);
+				// The ledger is read before the groups, so the wanted set is at least as new as the ledger it cancels from: a run racing a newer
+				// group change (a bid pick, whose own run writes the new group's days) never cancels a day the current groups want.
 				var ledger = (await _reliefDays.GetForRuleAsync(shift.DepartmentId, rule.ReliefRuleId, today, through) ?? new List<ShiftReliefDay>())
 					.GroupBy(d => Key(d.UserId, d.Day)).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
+				var members = await _reliefMembers.GetForRuleAsync(shift.DepartmentId, rule.ReliefRuleId) ?? new List<ReliefRuleMember>();
+				var wanted = ReliefCalculator.ReliefDays(grid, binding, rule, members, from, through, exceptions);
 				var wantedKeys = new HashSet<string>(wanted.Select(w => Key(w.UserId, w.Day)), StringComparer.Ordinal);
 
 				foreach (var (memberId, day) in wanted)

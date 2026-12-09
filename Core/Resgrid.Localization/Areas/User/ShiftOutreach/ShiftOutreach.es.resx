@@ -206,6 +206,10 @@
     <value>No puedes tomar este turno porque ya estás programado o de permiso en ese horario. Adiós.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="OfferBidRecorded" xml:space="preserve">
+    <value>Gracias. Tu oferta quedó registrada. El turno aún no es tuyo: al cerrar las ofertas se asigna al primer ofertante según el orden de la lista. Adiós.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="RecallComing" xml:space="preserve">
     <value>Gracias. Quedas registrado como que vienes. Adiós.</value>
     <comment>machine-translated</comment>

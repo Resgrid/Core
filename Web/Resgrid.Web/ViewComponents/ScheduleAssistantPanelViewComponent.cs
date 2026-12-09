@@ -30,7 +30,9 @@ namespace Resgrid.Web.ViewComponents
 					: string.Equals(kind, ScheduleAssistantPanelModel.ScheduleKind, StringComparison.OrdinalIgnoreCase) ? ScheduleAssistantPanelModel.ScheduleKind
 					: null,
 				Id = id,
+				// The assistant's own span is capped (ScheduleAssistantRules.MaxDays); the panel says so when the page looks further ahead.
 				Days = ScheduleAssistantRules.ClampDays(days > 0 ? days : (int?)null),
+				PageDays = days > 0 ? days : 0,
 				GroupId = groupId
 			};
 			if (model.Kind == null || (model.IsCallback && (!ready || id <= 0)))

@@ -17,8 +17,14 @@ namespace Resgrid.Web.Areas.User.Models.ScheduleAssistant
 		/// <summary>The vacancy (callback panel).</summary>
 		public int Id { get; set; }
 
-		/// <summary>The look-ahead's day count and group (schedule panel; the page's own filter).</summary>
+		/// <summary>The days the assistant drafts for (schedule panel): the page's own filter, capped at ScheduleAssistantRules.MaxDays.</summary>
 		public int Days { get; set; }
+
+		/// <summary>The days the page itself shows (0 when it did not say); more than <see cref="Days"/> when the assistant's cap cut the span.</summary>
+		public int PageDays { get; set; }
+
+		/// <summary>The assistant looks fewer days ahead than the page shows.</summary>
+		public bool SpanCapped => PageDays > Days;
 
 		public int? GroupId { get; set; }
 

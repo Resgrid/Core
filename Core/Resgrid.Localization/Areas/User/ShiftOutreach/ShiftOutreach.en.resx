@@ -169,6 +169,9 @@
   <data name="OfferConflict" xml:space="preserve">
     <value>You cannot take this shift because you are already scheduled or on leave then. Goodbye.</value>
   </data>
+  <data name="OfferBidRecorded" xml:space="preserve">
+    <value>Thank you. Your bid is recorded. The shift is not yours yet: when bidding closes it goes to the first eligible bidder in list order. Goodbye.</value>
+  </data>
   <data name="RecallComing" xml:space="preserve">
     <value>Thank you. You are marked as coming. Goodbye.</value>
   </data>

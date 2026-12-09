@@ -85,10 +85,14 @@ namespace Resgrid.Providers.MigrationsPg.Migrations
 					.WithColumn("closedby").AsCustom("citext").Nullable()
 					.WithColumn("closereason").AsInt32().NotNullable().WithDefaultValue(0)
 					.WithColumn("pausedon").AsDateTime2().Nullable()
+					.WithColumn("reliefrefreshfrom").AsDateTime2().Nullable()
 					.WithColumn("updatedon").AsDateTime2().NotNullable()
 					.WithColumn("updatedby").AsCustom("citext").Nullable()
 					.WithColumn("revision").AsInt32().NotNullable().WithDefaultValue(1);
 			}
+			// A relief round's pending relief-day rewrite (a pick's group change whose days are not rewritten yet; the bid sweep retries it).
+			if (Schema.Table("workforcebidrounds").Exists() && !Schema.Table("workforcebidrounds").Column("reliefrefreshfrom").Exists())
+				Alter.Table("workforcebidrounds").AddColumn("reliefrefreshfrom").AsDateTime2().Nullable();
 			Execute.Sql("CREATE INDEX IF NOT EXISTS ix_workforcebidrounds_dept_status ON workforcebidrounds (departmentid, status);");
 
 			if (!Schema.Table("workforcebidoptions").Exists())
@@ -169,8 +173,12 @@ namespace Resgrid.Providers.MigrationsPg.Migrations
 					.WithColumn("actoruserid").AsCustom("citext").Nullable()
 					.WithColumn("requestid").AsString(64).Nullable()
 					.WithColumn("appliedkind").AsInt32().NotNullable().WithDefaultValue(0)
-					.WithColumn("appliedref").AsString(64).Nullable();
+					.WithColumn("appliedref").AsString(64).Nullable()
+					.WithColumn("rosterundo").AsString(int.MaxValue).Nullable();
 			}
+			// A shift pick's undo data (the roster rows it changed, with their dates), so a void restores exactly what the pick replaced.
+			if (Schema.Table("workforcebidpicks").Exists() && !Schema.Table("workforcebidpicks").Column("rosterundo").Exists())
+				Alter.Table("workforcebidpicks").AddColumn("rosterundo").AsString(int.MaxValue).Nullable();
 			Execute.Sql("CREATE UNIQUE INDEX IF NOT EXISTS ux_workforcebidpicks_dept_roundid_sequence ON workforcebidpicks (departmentid, roundid, sequence);");
 			Execute.Sql("CREATE UNIQUE INDEX IF NOT EXISTS ux_workforcebidpicks_dept_roundid_requestid ON workforcebidpicks (departmentid, roundid, requestid) WHERE requestid IS NOT NULL;");
 			Execute.Sql("CREATE INDEX IF NOT EXISTS ix_workforcebidpicks_dept_userid ON workforcebidpicks (departmentid, userid);");

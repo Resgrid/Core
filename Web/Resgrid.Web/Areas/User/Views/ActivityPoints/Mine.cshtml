@@ -13,6 +13,11 @@
     var me = Model.Me;
     var disputed = string.IsNullOrWhiteSpace(Model.CorrectEntryId) ? null : Model.Credits.Items.FirstOrDefault(i => i.Entry.Id == Model.CorrectEntryId && !i.IsReversal && !i.IsReversed);
     var invariant = System.Globalization.CultureInfo.InvariantCulture;
+    // A missing credit is asked for in an enabled category; a dispute also offers the credit's own category when it has since been disabled (and
+    // keeps it with an empty value, which the service reads as "unchanged", when the program no longer has it), so it is never silently moved.
+    bool IsDisputedCategory(ActivityPointsCategory c) => disputed != null && string.Equals(c.Key, disputed.Entry.CategoryKey, StringComparison.OrdinalIgnoreCase);
+    var requestCategories = Model.Categories.Where(c => c != null && (c.Enabled || IsDisputedCategory(c))).ToList();
+    var disputedCategoryGone = disputed != null && !requestCategories.Any(IsDisputedCategory);
 }
 
 @await Html.PartialAsync("_Shell")
@@ -116,7 +121,7 @@
                                     <td>
                                         @if (!item.IsReversal && !item.IsReversed && !item.HasPendingCorrection)
                                         {
-                                            <a asp-controller="ActivityPoints" asp-action="Mine" asp-route-area="User" asp-route-year="@Model.Year" asp-route-correct="@item.Entry.Id" asp-fragment="ap-request">@text["Dispute"]</a>
+                                            <a asp-controller="ActivityPoints" asp-action="Mine" asp-route-area="User" asp-route-year="@Model.Year" asp-route-page="@Model.PageNumber" asp-route-correct="@item.Entry.Id" asp-fragment="ap-request">@text["Dispute"]</a>
                                         }
                                     </td>
                                 </tr>
@@ -124,18 +129,30 @@
                         </tbody>
                     </table>
                 </div>
+                @if (Model.PageCount > 1)
+                {
+                    <ul class="pagination" id="ap-mine-pages">
+                        @for (var number = 1; number <= Model.PageCount; number++)
+                        {
+                            <li class="@(number == Model.PageNumber ? "active" : null)">
+                                <a asp-controller="ActivityPoints" asp-action="Mine" asp-route-area="User" asp-route-year="@Model.Year" asp-route-page="@number">@number</a>
+                            </li>
+                        }
+                    </ul>
+                }
             }
 
             <h3 id="ap-request">@(disputed == null ? text["RequestMissingCredit"] : text["RequestCorrection"])</h3>
             @if (disputed != null)
             {
                 <p>@string.Format(culture, text["DisputingFormat"].Value, disputed.CategoryName, disputed.Entry.OccurredOn.ToString("d", culture), disputed.Entry.Quantity.ToString("0.##", culture))
-                    <a asp-controller="ActivityPoints" asp-action="Mine" asp-route-area="User" asp-route-year="@Model.Year">@text["Cancel"]</a></p>
+                    <a asp-controller="ActivityPoints" asp-action="Mine" asp-route-area="User" asp-route-year="@Model.Year" asp-route-page="@Model.PageNumber">@text["Cancel"]</a></p>
             }
             <p class="ap-small">@(disputed == null ? text["RequestMissingHelp"] : text["RequestDisputeHelp"])</p>
             <form method="post" asp-controller="ActivityPoints" asp-action="RequestCorrection" asp-route-area="User" id="ap-request-form">
                 @Html.AntiForgeryToken()
                 <input type="hidden" name="year" value="@Model.Year" />
+                <input type="hidden" name="page" value="@Model.PageNumber" />
                 @if (disputed != null)
                 {
                     <input type="hidden" name="entryId" value="@disputed.Entry.Id" />
@@ -144,7 +161,11 @@
                     <div class="form-group">
                         <label for="ap-request-category">@text["Category"]</label>
                         <select id="ap-request-category" name="categoryKey" class="form-control input-sm">
-                            @foreach (var category in Model.Categories.Where(c => c != null && c.Enabled))
+                            @if (disputedCategoryGone)
+                            {
+                                <option value="" selected="selected">@disputed.CategoryName</option>
+                            }
+                            @foreach (var category in requestCategories)
                             {
                                 <option value="@category.Key" selected="@(disputed != null && string.Equals(disputed.Entry.CategoryKey, category.Key, StringComparison.OrdinalIgnoreCase) ? "selected" : null)">@category.Name</option>
                             }
@@ -201,6 +222,7 @@
                                                 <input type="hidden" name="correctionId" value="@correction.Id" />
                                                 <input type="hidden" name="revision" value="@correction.Revision" />
                                                 <input type="hidden" name="year" value="@Model.Year" />
+                                                <input type="hidden" name="page" value="@Model.PageNumber" />
                                                 <button type="submit" class="btn btn-xs btn-default">@text["Withdraw"]</button>
                                             </form>
                                         }

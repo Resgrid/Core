@@ -37,16 +37,33 @@ namespace Resgrid.Services
 		/// times the line's rate, which is the member's base rate times the pay code's multiplier (or the code's flat amount per unit). Nothing else
 		/// is added: no Business Ops pay or employer cost components, no load factor, no taxes, deductions or benefits; the payroll system
 		/// calculates pay. A line the timecard did not rate (unpaid or comp time, or an approver's fixed amount) adds nothing, and the card's
-		/// stored line amount is never read.
+		/// stored line amount is never read. The quantity is the one the line was priced on, kept with the line: a per-unit line (the engine's
+		/// Flat kind, the only lines that carry units) counts its units, every other line its hours. The pay code as it is today is never read,
+		/// so a setup edit (a flat code made hourly) never reinterprets a rate priced before it.
 		/// </summary>
-		private static decimal EstimatedLineCost(PayLine line, TimecardLineMoney money, IReadOnlyDictionary<string, WorkforcePayCode> codes)
+		private static decimal EstimatedLineCost(PayLine line, TimecardLineMoney money)
 		{
 			if (line == null || money?.Rate == null) return 0m;
-			var perUnit = codes != null && codes.TryGetValue(line.PayCodeId ?? string.Empty, out var code) && code?.Basis == (int)PayCodeBases.FlatPerUnit;
+			var perUnit = line.Kind == (int)PayLineKinds.Flat || line.Hours == 0m && line.Units.HasValue;
 			return Money2((perUnit ? line.Units ?? 0m : line.Hours) * money.Rate.Value);
 		}
 
-		public async Task<LaborFactsResult> GetLaborAnalyticsFactsAsync(WorkforcePayActor actor, DateTime from, DateTime to, bool includeMoney)
+		/// <summary>Every page of the rows whose [start, end] dates overlap [<paramref name="from"/>, <paramref name="to"/>] (the overlap runs in the
+		/// database, a page of the repository's limit at a time).</summary>
+		private async Task<List<T>> ListEveryOverlappingPageAsync<T>(int departmentId, string startColumn, string endColumn, DateTime from, DateTime to, bool newestFirst = false)
+			where T : Resgrid.Model.DepartmentTasks.WorkforceRow
+		{
+			const int page = 5000;
+			var rows = new List<T>();
+			for (var skip = 0; ; skip += page)
+			{
+				var batch = await _rows.ListOverlappingAsync<T>(departmentId, startColumn, endColumn, from.Date, to.Date.AddDays(1), skip, page, newestFirst) ?? new List<T>();
+				rows.AddRange(batch);
+				if (batch.Count < page) return rows;
+			}
+		}
+
+		public async Task<LaborFactsResult> GetLaborAnalyticsFactsAsync(WorkforcePayActor actor, DateTime from, DateTime to, bool includeMoney, bool includeBalances = false)
 		{
 			var ctx = await ReadGateAsync(actor);
 			if (!await FlagAsync(FeatureFlagKeys.WorkforceLaborAnalytics, ctx.DepartmentId)) throw Fail(404, "LaborAnalyticsUnavailable");
@@ -66,8 +83,8 @@ namespace Resgrid.Services
 				From = from, To = to, DepartmentWide = wide, ScopeGroupId = wide ? null : ctx.GroupId, MoneyRequested = includeMoney && moneyAllowed
 			};
 
-			// Every card of the department is read (page by page) before the range and scope filters, as the labor cost report does.
-			var cards = (await ListEveryPageAsync<WorkforceTimecard>(ctx.DepartmentId, null, true))
+			// The cards overlapping the range (the overlap runs in the database, every page of it), then the scope filter.
+			var cards = (await ListEveryOverlappingPageAsync<WorkforceTimecard>(ctx.DepartmentId, nameof(WorkforceTimecard.PeriodStart), nameof(WorkforceTimecard.PeriodEnd), from, to, true))
 				.Where(c => c.PeriodStart.Date <= to && c.PeriodEnd.Date >= from && InScope(c.UserId)).ToList();
 			result.TimecardCount = cards.Count;
 			result.MemberUserIds = cards.Select(c => c.UserId).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
@@ -110,8 +127,7 @@ namespace Resgrid.Services
 					entries[entry.Id] = entry;
 				}
 
-			// Per-unit pay codes are priced on units, every other paid code on hours (the shifts plan §8 "Hours and rate only" rule).
-			var codes = result.MoneyIncluded ? (await SetupAsync(ctx.DepartmentId)).CodesById : null;
+			// Per-unit lines are priced on units, every other line on hours (the shifts plan §8 "Hours and rate only" rule), as the line was priced.
 			foreach (var card in cards)
 			{
 				var money = moneyByCard.TryGetValue(card.Id, out var found) ? found : null;
@@ -126,14 +142,18 @@ namespace Resgrid.Services
 					{
 						UserId = card.UserId, TimecardId = card.Id, EntryId = line.EntryId, Date = line.Date.Date, Kind = line.Kind, Category = line.Category,
 						PayCodeId = line.PayCodeId, Hours = line.Hours,
-						Amount = result.MoneyIncluded ? EstimatedLineCost(line, priced.TryGetValue(index, out var lineMoney) ? lineMoney : null, codes) : (decimal?)null,
+						Amount = result.MoneyIncluded ? EstimatedLineCost(line, priced.TryGetValue(index, out var lineMoney) ? lineMoney : null) : (decimal?)null,
 						ShiftDayId = entry?.ShiftDayId?.ToString(CultureInfo.InvariantCulture)
 					});
 				}
 			}
 
-			// Leave balances in hours (operational) as of the range's end, per member and bank; the ledger's sealed reasons are never read.
-			var banks = (await _rows.ListAsync<WorkforceAccrualBank>(ctx.DepartmentId, null, 0, 200)).GroupBy(b => b.Id, StringComparer.OrdinalIgnoreCase)
+			// Balances and rates are leave liability's: a view that does not use them never reads the department's whole ledger or its rates.
+			if (!includeBalances) return result;
+
+			// Leave balances in hours (operational) as of the range's end, per member and bank; the ledger's sealed reasons are never read. Every
+			// bank (every page), so an archived bank's balance is never mistaken for an unknown bank's.
+			var banks = (await ListEveryPageAsync<WorkforceAccrualBank>(ctx.DepartmentId, null)).GroupBy(b => b.Id, StringComparer.OrdinalIgnoreCase)
 				.ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
 			var ledger = (await ListEveryPageAsync<WorkforceAccrualEntry>(ctx.DepartmentId, null)).Where(e => e.EffectiveOn.Date <= to && InScope(e.UserId)).ToList();
 			foreach (var entry in ledger) entry.Content = null;

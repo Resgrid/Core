@@ -21,8 +21,11 @@ namespace Resgrid.Services
 	/// Shifts SM9 SAR/WL deployment rotation alerts (see <see cref="IDeploymentAlertsService"/>). A member's assignment starts on the later of the
 	/// deployment's start and the day they were rostered on it (day 1), counted in the deployment's own time zone (else the department's). The
 	/// sweep claims each send by inserting its <see cref="DeploymentRotationAlert"/> row first (the unique index on department, deployment,
-	/// member and day lets only one host or pass win), records the earlier due days it skips, and only then sends, so an alert never goes twice
-	/// and a late start or an outage never sends a burst. Messages go through <see cref="IShiftNotificationService"/> (the member's quiet hours,
+	/// member and day lets only one host or pass win), records the earlier due days it skips, and only then hands the notice off, marking the
+	/// row delivered once the notification service took it. A claim whose handoff never finished (the worker stopped, the service refused it) is
+	/// re-claimed once its lease (<see cref="ClaimLease"/>) is stale and retried by a later pass, within <see cref="RetryWindow"/>; a delivered
+	/// alert never goes again, and a late start or an outage never sends a burst. A department is done for its local day only when the pass
+	/// reached every member and left no handoff pending. Messages go through <see cref="IShiftNotificationService"/> (the member's quiet hours,
 	/// digest and opt-outs apply) in each recipient's language; nothing is published as an event.
 	/// </summary>
 	public class DeploymentAlertsService : IDeploymentAlertsService
@@ -33,13 +36,22 @@ namespace Resgrid.Services
 		/// <summary>The sweep runs at most this often per process (worker 106 runs every minute).</summary>
 		public static readonly TimeSpan PassInterval = TimeSpan.FromMinutes(15);
 
-		/// <summary>Open deployments one department pass reads.</summary>
+		/// <summary>A claimed alert whose handoff is still pending this long after its claim belongs to a pass that stopped: a later pass retries it.</summary>
+		public static readonly TimeSpan ClaimLease = TimeSpan.FromMinutes(10);
+
+		/// <summary>A pending handoff is retried for this long after the alert was first claimed, then no longer (a notice the service keeps refusing
+		/// never loops; each failed try is in the log).</summary>
+		public static readonly TimeSpan RetryWindow = TimeSpan.FromHours(24);
+
+		/// <summary>Open deployments whose members the page lists (the most recent; the sweep reads every open deployment).</summary>
 		public const int MaxDeployments = 100;
 
-		/// <summary>Alerts one department pass sends.</summary>
+		/// <summary>Alerts one department pass sends; the rest go on the next pass.</summary>
 		public const int MaxAlertsPerPass = 500;
 
-		private const int DeploymentPageSize = 100;
+		private const int DeploymentPageSize = 500;
+		/// <summary>Deployment pages one read pages through (10,000 open deployments); a department past that is logged.</summary>
+		private const int DeploymentMaxPages = 20;
 		private const int AlertPageSize = 500;
 		private const int AlertMaxPages = 10;
 		private const int DeploymentNameLength = 40;
@@ -81,12 +93,13 @@ namespace Resgrid.Services
 			var settings = saved ?? DeploymentAlertPresets.Build(DeploymentAlertPresets.Nwcg);
 			var department = await _departments.GetDepartmentByIdAsync(departmentId, false);
 			var nowUtc = DateTime.UtcNow;
-			var deployments = await DeployedAsync(departmentId, cancellationToken);
+			var (deployments, total) = await DeployedAsync(departmentId, MaxDeployments, cancellationToken);
 			var members = DayCounts(deployments, department, saved, nowUtc);
 			return new DeploymentAlertsView
 			{
 				Settings = settings, Revision = revision, Source = DeploymentAlertPresets.NwcgSource, TodayLocal = nowUtc.TimeConverter(department).Date,
-				Members = members, Deployments = deployments.Count
+				// Past the page's limit the most recent deployments are listed and the page says so; the sweep still reaches every one.
+				Members = members, Deployments = total, DeploymentsShown = Math.Min(total, MaxDeployments)
 			};
 		}
 
@@ -136,8 +149,12 @@ namespace Resgrid.Services
 						continue;
 					if (SweptLocalDays.TryGetValue(departmentId, out var swept) && swept == nowLocal.Date)
 						continue;
-					sent += await SweepDepartmentAsync(departmentId, nowUtc, cancellationToken);
-					SweptLocalDays[departmentId] = nowLocal.Date;
+					var pass = await SweepAsync(departmentId, nowUtc, cancellationToken);
+					sent += pass.Sent;
+					// Done for the day only when the pass reached every member and left no handoff pending; otherwise the next pass comes back (the
+					// alert rows keep the alerts already handed off from going again).
+					if (pass.Complete)
+						SweptLocalDays[departmentId] = nowLocal.Date;
 				}
 				catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
 				{
@@ -152,93 +169,155 @@ namespace Resgrid.Services
 			return sent;
 		}
 
-		public async Task<int> SweepDepartmentAsync(int departmentId, DateTime nowUtc, CancellationToken cancellationToken = default)
+		public async Task<int> SweepDepartmentAsync(int departmentId, DateTime nowUtc, CancellationToken cancellationToken = default) =>
+			(await SweepAsync(departmentId, nowUtc, cancellationToken)).Sent;
+
+		/// <summary>
+		/// One department's pass (the testable core of <see cref="RunAsync"/>): the alerts handed off, and whether the department is done for its
+		/// local day. Not done when the pass stopped at <see cref="MaxAlertsPerPass"/>, a claim could not be written, another pass holds a claim
+		/// whose handoff is not finished yet, or a handoff failed: <see cref="RunAsync"/> then comes back on its next pass.
+		/// </summary>
+		public async Task<DeploymentAlertSweep> SweepAsync(int departmentId, DateTime nowUtc, CancellationToken cancellationToken = default)
 		{
+			var result = new DeploymentAlertSweep { Complete = true };
 			if (!await _packs.IsPackEnabledAsync(departmentId, ShiftPackKeys.DeploymentAlerts))
-				return 0;
+				return result;
 			var (settings, _) = await _packs.GetSettingsAsync<DeploymentAlertSettings>(departmentId, ShiftPackKeys.DeploymentAlerts);
 			// Nothing saved, no alert days or nobody to tell: nothing is sent or recorded.
 			if (settings == null || settings.Days().Count == 0 || (!settings.NotifyMember && !settings.NotifyManagers))
-				return 0;
+				return result;
 
 			var department = await _departments.GetDepartmentByIdAsync(departmentId, false);
 			if (nowUtc.TimeConverter(department).Hour < SendLocalHour)
-				return 0;
+				return result;
 
-			var deployments = await DeployedAsync(departmentId, cancellationToken);
+			// Every open deployment, not only the page's most recent ones: the oldest deployments' members are the ones reaching their alert days.
+			var (deployments, _) = await DeployedAsync(departmentId, int.MaxValue, cancellationToken);
 			var counts = DayCounts(deployments, department, settings, nowUtc).Where(c => c.Day >= 1).ToList();
 			if (counts.Count == 0)
-				return 0;
+				return result;
 
 			var active = await _departments.GetActiveMemberUserIdsAsync(departmentId) ?? new HashSet<string>();
 			var activeIds = new HashSet<string>(active, StringComparer.OrdinalIgnoreCase);
 			List<string> managers = null;
-			var sentAlerts = 0;
 			foreach (var deployment in counts.GroupBy(c => c.DeploymentId, StringComparer.OrdinalIgnoreCase))
 			{
 				cancellationToken.ThrowIfCancellationRequested();
-				var history = await SentDaysAsync(departmentId, deployment.Key, cancellationToken);
+				var history = await AlertRowsAsync(departmentId, deployment.Key, cancellationToken);
 				foreach (var member in deployment)
 				{
-					if (sentAlerts >= MaxAlertsPerPass)
-						return sentAlerts;
-					history.TryGetValue(member.UserId, out var already);
-					var (send, skip) = DeploymentDayMath.Due(settings, member.Day, already ?? new List<int>());
-					if (!send.HasValue)
-						continue;
-					// The claim: whoever writes the row sends; a duplicate (another host, an earlier pass) or a failed write sends nothing.
-					if (!await TryRecordAsync(departmentId, member.DeploymentId, member.UserId, send.Value, nowUtc))
-						continue;
-					foreach (var day in skip)
-						await TryRecordAsync(departmentId, member.DeploymentId, member.UserId, day, nowUtc);
+					history.TryGetValue(member.UserId, out var rows);
+					rows ??= new List<DeploymentRotationAlert>();
+					var (send, skip) = DeploymentDayMath.Due(settings, member.Day, rows.Select(r => r.Day).ToList());
+					DeploymentRotationAlert claim;
+					if (send.HasValue)
+					{
+						if (result.Sent >= MaxAlertsPerPass)
+						{
+							result.Complete = false;
+							return result;
+						}
+						// The claim: whoever writes the row sends. A duplicate (another host or pass holds the day; the next pass checks its handoff) or a
+						// failed write sends nothing now.
+						claim = NewRow(departmentId, member, send.Value, nowUtc, null);
+						if (await TryInsertAsync(claim) != ClaimOutcomes.Claimed)
+						{
+							result.Complete = false;
+							continue;
+						}
+						foreach (var day in skip)
+							await TryInsertAsync(NewRow(departmentId, member, day, nowUtc, nowUtc));
+					}
+					else
+					{
+						// A claimed day whose notice was never handed off (the pass that claimed it stopped, or the handoff failed): re-claimed once
+						// its lease is stale and sent again; one still inside its lease belongs to a pass in flight.
+						claim = PendingHandoff(rows, nowUtc);
+						if (claim == null)
+							continue;
+						if (claim.AlertedOn > nowUtc - ClaimLease)
+						{
+							result.Complete = false;
+							continue;
+						}
+						if (result.Sent >= MaxAlertsPerPass)
+						{
+							result.Complete = false;
+							return result;
+						}
+						if (!await TryReclaimAsync(claim, nowUtc))
+						{
+							result.Complete = false;
+							continue;
+						}
+					}
 
 					if (settings.NotifyManagers && managers == null)
 						managers = await ManagersAsync(departmentId);
-					await NotifyAsync(department, settings, member, send.Value, activeIds.Contains(member.UserId), managers, nowUtc, cancellationToken);
-					sentAlerts++;
+					if (await NotifyAsync(department, settings, member, claim.Day, activeIds.Contains(member.UserId), managers, nowUtc, cancellationToken))
+					{
+						await MarkDeliveredAsync(claim, nowUtc);
+						result.Sent++;
+					}
+					else
+					{
+						// Left pending: a later pass retries the handoff once the lease is stale.
+						result.Complete = false;
+					}
 				}
 			}
-			return sentAlerts;
+			return result;
 		}
 
 		// ---------------------------------------------------------------- reads
 
-		/// <summary>The department's Active and Demobilizing deployments with their roster (bounded by <see cref="MaxDeployments"/>).</summary>
-		private async Task<List<Deployment>> DeployedAsync(int departmentId, CancellationToken cancellationToken)
+		/// <summary>
+		/// The department's Active and Demobilizing deployments with their roster: every open deployment is paged through (most recent first, at
+		/// most <see cref="DeploymentMaxPages"/> pages), and the first <paramref name="limit"/> are loaded. Total is every one found.
+		/// </summary>
+		private async Task<(List<Deployment> Deployments, int Total)> DeployedAsync(int departmentId, int limit, CancellationToken cancellationToken)
 		{
 			var headers = new List<Deployment>();
-			for (var page = 0; headers.Count < MaxDeployments; page++)
+			var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+			var page = 0;
+			for (; page < DeploymentMaxPages; page++)
 			{
+				cancellationToken.ThrowIfCancellationRequested();
 				var rows = await _deployments.GetDeploymentsForDepartmentAsync(departmentId, true, page * DeploymentPageSize, DeploymentPageSize) ?? new List<Deployment>();
-				headers.AddRange(rows.Where(d => d != null && IsDeployed(d.Status)));
+				// A deployment opened between two page reads shifts the pages: the one seen twice is kept once.
+				foreach (var row in rows)
+					if (row != null && !row.IsDeleted && IsDeployed(row.Status) && !string.IsNullOrWhiteSpace(row.DeploymentId) && seen.Add(row.DeploymentId))
+						headers.Add(row);
 				if (rows.Count < DeploymentPageSize)
 					break;
 			}
+			if (page == DeploymentMaxPages)
+				Logging.LogError($"Deployment alerts: department {departmentId} has more than {DeploymentMaxPages * DeploymentPageSize} open deployments; the oldest were not read.");
 
 			var result = new List<Deployment>();
-			foreach (var header in headers.Take(MaxDeployments))
+			foreach (var header in headers.Take(limit))
 			{
 				cancellationToken.ThrowIfCancellationRequested();
 				var deployment = await _deployments.GetDeploymentByIdAsync(header.DeploymentId, departmentId);
 				if (deployment != null && deployment.DepartmentId == departmentId && IsDeployed(deployment.Status))
 					result.Add(deployment);
 			}
-			return result;
+			return (result, headers.Count);
 		}
 
-		/// <summary>Alert days already recorded per member on the deployment.</summary>
-		private async Task<Dictionary<string, List<int>>> SentDaysAsync(int departmentId, string deploymentId, CancellationToken cancellationToken)
+		/// <summary>The alert rows already recorded per member on the deployment.</summary>
+		private async Task<Dictionary<string, List<DeploymentRotationAlert>>> AlertRowsAsync(int departmentId, string deploymentId, CancellationToken cancellationToken)
 		{
-			var result = new Dictionary<string, List<int>>(StringComparer.OrdinalIgnoreCase);
+			var result = new Dictionary<string, List<DeploymentRotationAlert>>(StringComparer.OrdinalIgnoreCase);
 			for (var page = 0; page < AlertMaxPages; page++)
 			{
 				var rows = await _rows.ListAsync<DeploymentRotationAlert>(departmentId, new { DeploymentId = deploymentId }, page * AlertPageSize, AlertPageSize, false,
 					cancellationToken) ?? new List<DeploymentRotationAlert>();
 				foreach (var row in rows.Where(r => r != null && !string.IsNullOrWhiteSpace(r.UserId)))
 				{
-					if (!result.TryGetValue(row.UserId, out var days))
-						result[row.UserId] = days = new List<int>();
-					days.Add(row.Day);
+					if (!result.TryGetValue(row.UserId, out var list))
+						result[row.UserId] = list = new List<DeploymentRotationAlert>();
+					list.Add(row);
 				}
 				if (rows.Count < AlertPageSize)
 					break;
@@ -246,22 +325,80 @@ namespace Resgrid.Services
 			return result;
 		}
 
-		private async Task<bool> TryRecordAsync(int departmentId, string deploymentId, string userId, int day, DateTime nowUtc)
+		private enum ClaimOutcomes
+		{
+			Claimed,
+			/// <summary>The unique index: another host or pass recorded the day.</summary>
+			Duplicate,
+			Failed
+		}
+
+		private static DeploymentRotationAlert NewRow(int departmentId, DeploymentDayCount member, int day, DateTime nowUtc, DateTime? deliveredOn) => new DeploymentRotationAlert
+		{
+			Id = Guid.NewGuid().ToString(), DepartmentId = departmentId, CreatedOn = nowUtc, DeploymentId = member.DeploymentId, UserId = member.UserId, Day = day,
+			AlertedOn = nowUtc, DeliveredOn = deliveredOn, Revision = 1
+		};
+
+		private async Task<ClaimOutcomes> TryInsertAsync(DeploymentRotationAlert row)
 		{
 			try
 			{
-				await _rows.InsertAsync(new DeploymentRotationAlert
-				{
-					Id = Guid.NewGuid().ToString(), DepartmentId = departmentId, CreatedOn = nowUtc, DeploymentId = deploymentId, UserId = userId, Day = day,
-					AlertedOn = nowUtc
-				});
-				return true;
+				await _rows.InsertAsync(row);
+				return ClaimOutcomes.Claimed;
+			}
+			catch (Exception ex) when (ShiftPackStoreErrors.IsUniqueViolation(ex))
+			{
+				return ClaimOutcomes.Duplicate;
 			}
 			catch (Exception ex)
 			{
-				// Most often the unique index: the day is already recorded. Anything else is logged and the alert waits for the next day's pass.
-				Logging.LogDebug($"Deployment alerts: day {day} of a member on deployment {deploymentId} was not recorded ({ex.GetType().Name}).");
+				// Not written: nothing is sent for the day now, and the department is swept again on the next pass.
+				Logging.LogException(ex, $"Deployment alerts: day {row.Day} of a member on deployment {row.DeploymentId} could not be recorded.");
+				return ClaimOutcomes.Failed;
+			}
+		}
+
+		/// <summary>
+		/// The member's latest recorded day when its notice was never handed off and it was first claimed within <see cref="RetryWindow"/> (an older
+		/// pending day a later alert day superseded is never sent).
+		/// </summary>
+		public static DeploymentRotationAlert PendingHandoff(IEnumerable<DeploymentRotationAlert> rows, DateTime nowUtc)
+		{
+			var latest = (rows ?? Enumerable.Empty<DeploymentRotationAlert>()).Where(r => r != null).OrderByDescending(r => r.Day).FirstOrDefault();
+			return latest != null && !latest.DeliveredOn.HasValue && latest.CreatedOn > nowUtc - RetryWindow ? latest : null;
+		}
+
+		/// <summary>Takes over a pending claim (conditional on its revision): false when another pass took it first or the write failed.</summary>
+		private async Task<bool> TryReclaimAsync(DeploymentRotationAlert row, DateTime nowUtc)
+		{
+			var expected = row.Revision;
+			row.AlertedOn = nowUtc;
+			row.Revision = expected + 1;
+			try
+			{
+				return await _rows.UpdateAsync(row, expected);
+			}
+			catch (Exception ex)
+			{
+				Logging.LogException(ex, $"Deployment alerts: the pending alert for day {row.Day} on deployment {row.DeploymentId} could not be re-claimed.");
 				return false;
+			}
+		}
+
+		/// <summary>Records the handoff. A failure leaves the claim pending, so a later pass may send it again (logged).</summary>
+		private async Task MarkDeliveredAsync(DeploymentRotationAlert row, DateTime nowUtc)
+		{
+			var expected = row.Revision;
+			row.DeliveredOn = nowUtc;
+			row.Revision = expected + 1;
+			try
+			{
+				if (!await _rows.UpdateAsync(row, expected))
+					Logging.LogError($"Deployment alerts: the alert for day {row.Day} on deployment {row.DeploymentId} was handed off, but another pass had re-claimed it.");
+			}
+			catch (Exception ex)
+			{
+				Logging.LogException(ex, $"Deployment alerts: the alert for day {row.Day} on deployment {row.DeploymentId} was handed off but could not be marked delivered.");
 			}
 		}
 
@@ -310,20 +447,19 @@ namespace Resgrid.Services
 			return ids.ToList();
 		}
 
-		private async Task NotifyAsync(Department department, DeploymentAlertSettings settings, DeploymentDayCount member, int alertDay, bool memberActive,
+		/// <summary>
+		/// Hands the alert to the notification service: the member's own notice and the managers' notice, per language. True when every notice was
+		/// accepted (or there is nobody to tell); false when one failed, so the claim stays pending and a later pass retries it.
+		/// </summary>
+		private async Task<bool> NotifyAsync(Department department, DeploymentAlertSettings settings, DeploymentDayCount member, int alertDay, bool memberActive,
 			IReadOnlyCollection<string> managers, DateTime nowUtc, CancellationToken cancellationToken)
 		{
 			var deploymentName = Shorten(member.DeploymentName);
-			var recipients = new List<(string UserId, bool Self)>();
-			if (settings.NotifyMember && memberActive)
-				recipients.Add((member.UserId, true));
-			if (settings.NotifyManagers)
-				foreach (var manager in managers ?? Array.Empty<string>())
-					if (!string.Equals(manager, member.UserId, StringComparison.OrdinalIgnoreCase))
-						recipients.Add((manager, false));
+			var recipients = Recipients(settings, member.UserId, memberActive, managers);
 			if (recipients.Count == 0)
-				return;
+				return true;
 
+			var handedOff = true;
 			var languages = await LanguagesAsync(recipients.Select(r => r.UserId).ToList());
 			foreach (var group in recipients.GroupBy(r => (r.Self, Language: languages.TryGetValue(r.UserId, out var language) ? language : "en")))
 			{
@@ -345,10 +481,32 @@ namespace Resgrid.Services
 				}
 				catch (Exception ex)
 				{
-					// The day is recorded: it is not sent again (at most once), and the failure is in the log.
-					Logging.LogException(ex, $"Deployment alerts: an alert for deployment {member.DeploymentId} could not be sent.");
+					// The claim stays pending: a later pass retries the handoff once its lease is stale.
+					Logging.LogException(ex, $"Deployment alerts: an alert for deployment {member.DeploymentId} could not be handed off; it is retried.");
+					handedOff = false;
 				}
 			}
+			return handedOff;
+		}
+
+		/// <summary>
+		/// Who an alert goes to: the member (when told and active), and with <see cref="DeploymentAlertSettings.NotifyManagers"/> the managers. A
+		/// manager who is the deployed member is left out of the managers' notice only when they already get their own; otherwise they keep the
+		/// managers' notice, so the alert is never recorded without anyone told.
+		/// </summary>
+		public static List<(string UserId, bool Self)> Recipients(DeploymentAlertSettings settings, string memberUserId, bool memberActive, IEnumerable<string> managers)
+		{
+			var recipients = new List<(string UserId, bool Self)>();
+			if (settings == null)
+				return recipients;
+			var self = settings.NotifyMember && memberActive && !string.IsNullOrWhiteSpace(memberUserId);
+			if (self)
+				recipients.Add((memberUserId, true));
+			if (settings.NotifyManagers)
+				foreach (var manager in (managers ?? Enumerable.Empty<string>()).Where(m => !string.IsNullOrWhiteSpace(m)).Distinct(StringComparer.OrdinalIgnoreCase))
+					if (!self || !string.Equals(manager, memberUserId, StringComparison.OrdinalIgnoreCase))
+						recipients.Add((manager, false));
+			return recipients;
 		}
 
 		private async Task<Dictionary<string, string>> LanguagesAsync(List<string> userIds)

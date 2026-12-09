@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Newtonsoft.Json;
 using Resgrid.Model;
 using Resgrid.Model.Roster;
 using Resgrid.Model.Rotations;
@@ -56,7 +57,7 @@ namespace Resgrid.Services
 			var labels = await LabelsAsync(ctx.DepartmentId, round, options);
 			var names = await NamesAsync(ctx.DepartmentId);
 			var live = ShiftBidRules.LivePicks(ledger);
-			var myTurn = me.IsOnTurn && round.Status == (int)ShiftBidRoundStatuses.Running && !ShiftBidRules.IsOverdue(me, Now);
+			var myTurn = TurnOpen(round, me, Now);
 			var lane = bidders.Where(b => string.Equals(b.Lane, me.Lane, StringComparison.Ordinal)).ToList();
 			var now = lane.FirstOrDefault(b => b.IsOnTurn && b.Id != me.Id);
 
@@ -103,6 +104,17 @@ namespace Resgrid.Services
 			return (onBehalfOfUserId.Trim(), true);
 		}
 
+		/// <summary>The round's deadline has passed (the sweep closes it; nothing new is picked or passed meanwhile).</summary>
+		private static bool DeadlinePassed(WorkforceBidRound round, DateTime nowUtc) => round.ClosesOn.HasValue && round.ClosesOn.Value <= nowUtc;
+
+		/// <summary>
+		/// The bidder may act on their turn now: on turn in a running round, the turn not run out and the round's deadline not passed. The
+		/// summary, the turn page, a pick and finishing a turn all use it, so "Bid now" shows exactly when a pick would be taken.
+		/// </summary>
+		private static bool TurnOpen(WorkforceBidRound round, WorkforceBidder bidder, DateTime nowUtc) =>
+			bidder != null && bidder.IsOnTurn && round != null && round.Status == (int)ShiftBidRoundStatuses.Running && !ShiftBidRules.IsOverdue(bidder, nowUtc)
+			&& !DeadlinePassed(round, nowUtc);
+
 		public async Task<BidPickResult> PickAsync(ShiftBidActor actor, BidPickInput input)
 		{
 			var ctx = await WriteGateAsync(actor);
@@ -115,8 +127,12 @@ namespace Resgrid.Services
 			var round = await RoundAsync(ctx.DepartmentId, input.RoundId);
 			var options = await OptionsAsync(ctx.DepartmentId, round.Id);
 			var names = await NamesAsync(ctx.DepartmentId);
-			var replay = requestId == null ? null : (await LedgerAsync(ctx.DepartmentId, round.Id)).FirstOrDefault(p => p.RequestId == requestId);
-			if (replay != null) return await ReplayAsync(ctx, round, replay, userId, names);
+			var ledger = requestId == null ? null : await LedgerAsync(ctx.DepartmentId, round.Id);
+			var replay = ledger?.FirstOrDefault(p => p.RequestId == requestId);
+			if (replay != null) return await ReplayAsync(ctx, round, replay, userId, names, ledger);
+			// A new pick is checked against a running round's options: a draft's options can still be replaced before it opens, and the checks
+			// below (option, labor rules, seat) must be the ones of the round the pick lands in. Options never change once a round opens.
+			if (round.Status != (int)ShiftBidRoundStatuses.Running) throw Fail(409, ShiftBidCodes.NotRunning);
 			var active = await ActiveMembersAsync(ctx.DepartmentId);
 			var option = round.Kind == (int)ShiftBidRoundKinds.Vacation ? null
 				: options.FirstOrDefault(o => o.Id == input.OptionId) ?? throw Fail(400, ShiftBidCodes.OptionNotFound);
@@ -128,12 +144,14 @@ namespace Resgrid.Services
 				end = input.EndDate.Value.Date;
 			}
 			var laborWarnings = 0;
+			// One effective day for the labor check and the roster change (rechecked under the lock if the department's date moved on).
+			var applyDay = ApplyDay(ctx, round);
 			if (round.Kind == (int)ShiftBidRoundKinds.ShiftAssignment)
-				laborWarnings = await LaborCheckAsync(ctx.DepartmentId, option, round.ApplyFrom, userId);
+				laborWarnings = await LaborCheckAsync(ctx.DepartmentId, option, applyDay, userId);
 			if (round.Kind == (int)ShiftBidRoundKinds.Position && !(await EligibleSeatsAsync(ctx.DepartmentId, round, new[] { option }, userId)).Contains(option.Id))
 				throw Fail(409, ShiftBidCodes.NotEligible);
 
-			var reliefRules = new List<int>();
+			WorkforceBidRound refresh = null;
 			var result = await WriteAsync(ctx.DepartmentId, async after =>
 			{
 				var current = await RoundAsync(ctx.DepartmentId, round.Id);
@@ -142,10 +160,10 @@ namespace Resgrid.Services
 				// A retry that raced the first: the key is unique per round, so return the first.
 				var raced = requestId == null ? null : step.Ledger.FirstOrDefault(p => p.RequestId == requestId);
 				if (raced != null) return (Replay: raced, Bidder: (WorkforceBidder)null, Row: (WorkforceBidPick)null);
-				if (current.Status != (int)ShiftBidRoundStatuses.Running) throw Fail(409, ShiftBidCodes.NotRunning);
+				if (current.Status != (int)ShiftBidRoundStatuses.Running || DeadlinePassed(current, now)) throw Fail(409, ShiftBidCodes.NotRunning);
 				var bidder = step.Bidders.FirstOrDefault(b => Same(b.UserId, userId)) ?? throw Fail(404, ShiftBidCodes.NotFound);
 				// A turn that already ran out cannot pick (the sweep passes it on).
-				if (!bidder.IsOnTurn || ShiftBidRules.IsOverdue(bidder, now)) throw Fail(409, ShiftBidCodes.NotYourTurn);
+				if (!TurnOpen(current, bidder, now)) throw Fail(409, ShiftBidCodes.NotYourTurn);
 				if (ShiftBidRules.PicksRemaining(current, bidder) <= 0) throw Fail(409, ShiftBidCodes.NoPicksLeft);
 				var live = ShiftBidRules.LivePicks(step.Ledger);
 				var row = new WorkforceBidPick
@@ -161,16 +179,22 @@ namespace Resgrid.Services
 						break;
 					case ShiftBidRoundKinds.ShiftAssignment:
 						CheckPlaces(option, live);
-						await ApplyShiftAsync(ctx, current, options, option, bidder, row);
+						var day = ApplyDay(ctx, current);
+						if (day != applyDay)
+							laborWarnings = await LaborCheckAsync(ctx.DepartmentId, option, day, userId);
+						await ApplyShiftAsync(ctx, current, options, option, bidder, row, day);
 						break;
 					case ShiftBidRoundKinds.Position:
 						CheckPlaces(option, live);
+						// Eligibility again under the lock: a role, the seat or the standing roster can change after the check above.
+						if (!(await EligibleSeatsAsync(ctx.DepartmentId, current, new[] { option }, userId)).Contains(option.Id))
+							throw Fail(409, ShiftBidCodes.NotEligible);
 						await ApplySeatAsync(ctx, current, option, bidder, row, now);
 						break;
 					case ShiftBidRoundKinds.ReliefDay:
 						CheckPlaces(option, live);
 						await ApplyReliefAsync(ctx, current, option, bidder, row);
-						reliefRules.Add(current.ReliefRuleId.Value);
+						MarkReliefRefresh(step, LocalToday(ctx.Department, now).AddDays(1));
 						break;
 					default:
 						throw Fail(400, ShiftBidCodes.InvalidInput);
@@ -189,25 +213,32 @@ namespace Resgrid.Services
 					await AuditAsync(actor, ctx.DepartmentId, AuditLogTypes.WorkforceBidPickOverridden, current.Id,
 						new { current.Id, PickId = row.Id, row.UserId, Action = "PickOnBehalf", Kind = ((ShiftBidApplyKinds)row.AppliedKind).ToString(), row.AppliedRef });
 				After(after, ctx.Access, step);
+				if (current.Kind == (int)ShiftBidRoundKinds.ReliefDay) refresh = current;
 				return (Replay: (WorkforceBidPick)null, Bidder: bidder, Row: row);
 			});
 			if (result.Replay != null) return await ReplayAsync(ctx, round, result.Replay, userId, names);
-			foreach (var ruleId in reliefRules)
-				await ReapplyReliefSafeAsync(ctx.DepartmentId, ruleId, ctx.UserId);
+			if (refresh != null)
+				await RefreshReliefAsync(refresh, ctx.UserId);
 			return new BidPickResult
 			{
 				Pick = PickViews(new[] { result.Row }, names, options, null).First(), Bidder = BidderView(round, result.Bidder, names, null), LaborWarnings = laborWarnings
 			};
 		}
 
-		/// <summary>A resubmitted pick (same request id) answers with the first one; a key used for another bidder is a conflict.</summary>
-		private async Task<BidPickResult> ReplayAsync(Ctx ctx, WorkforceBidRound round, WorkforceBidPick prior, string userId, Dictionary<string, string> names)
+		/// <summary>
+		/// A resubmitted pick (same request id) answers with the first one, never applying it again, and shows whether a manager has voided it
+		/// since (from the round's ledger, read here when <paramref name="ledger"/> is null); a key used for another bidder is a conflict.
+		/// </summary>
+		private async Task<BidPickResult> ReplayAsync(Ctx ctx, WorkforceBidRound round, WorkforceBidPick prior, string userId, Dictionary<string, string> names,
+			IReadOnlyList<WorkforceBidPick> ledger = null)
 		{
 			if (!Same(prior.UserId, userId)) throw Fail(409, ShiftBidCodes.Conflict);
+			ledger ??= await LedgerAsync(ctx.DepartmentId, round.Id);
+			var voids = ledger.Where(p => p.Kind == (int)ShiftBidPickKinds.Void && p.VoidsPickId == prior.Id);
 			var bidder = (await BiddersAsync(ctx.DepartmentId, round.Id)).FirstOrDefault(b => b.Id == prior.BidderId);
 			return new BidPickResult
 			{
-				Pick = PickViews(new[] { prior }, names, await OptionsAsync(ctx.DepartmentId, round.Id), null).First(),
+				Pick = PickViews(new[] { prior }.Concat(voids), names, await OptionsAsync(ctx.DepartmentId, round.Id), null).First(p => p.PickId == prior.Id),
 				Bidder = bidder == null ? null : BidderView(round, bidder, names, null)
 			};
 		}
@@ -329,18 +360,23 @@ namespace Resgrid.Services
 		// ---------------------------------------------------------------- apply: a shift (crew)
 
 		/// <summary>
-		/// The member joins the picked shift (in the option's group) from the apply date, and leaves the round's other shifts; the shift (and group)
-		/// they leave is kept on the pick so a void can put them back.
+		/// The member joins the picked shift (in the option's group) from <paramref name="from"/> (the apply day), and leaves the round's other
+		/// shifts. The member's rows on every shift the pick changed, before and after it with their dates, are kept on the pick
+		/// (<see cref="ShiftBidRosterUndo"/>) so a void restores exactly those rows; a shift and group the member already held is left as it was and
+		/// is not listed, so a void never removes it. The first shift (and group) they leave is also kept for reading.
 		/// </summary>
 		private async Task ApplyShiftAsync(Ctx ctx, WorkforceBidRound round, IReadOnlyList<WorkforceBidOption> options, WorkforceBidOption option, WorkforceBidder bidder,
-			WorkforceBidPick row)
+			WorkforceBidPick row, DateTime from)
 		{
 			var shiftId = option.ShiftId ?? throw Fail(400, ShiftBidCodes.OptionNotFound);
-			var from = ApplyDay(ctx, round);
+			from = from.Date;
 			int? previousShift = null, previousGroup = null;
-			foreach (var other in options.Where(o => o.ShiftId.HasValue).Select(o => o.ShiftId.Value).Distinct().OrderBy(x => x))
+			var shiftIds = options.Where(o => o.ShiftId.HasValue).Select(o => o.ShiftId.Value).Append(shiftId).Distinct().OrderBy(x => x).ToList();
+			var before = new List<ShiftBidRosterRow>();
+			foreach (var other in shiftIds)
 			{
 				var shift = await _shifts.Value.GetShiftByIdAsync(other);
+				before.AddRange((shift?.Personnel ?? new List<ShiftPerson>()).Where(p => p != null && Same(p.UserId, bidder.UserId)).Select(ShiftBidRosterRow.Of));
 				var on = StandingRoster.On(shift?.Personnel ?? new List<ShiftPerson>(), from).Where(p => Same(p.UserId, bidder.UserId)).ToList();
 				if (on.Count == 0) continue;
 				if (other == shiftId)
@@ -361,9 +397,20 @@ namespace Resgrid.Services
 			var target = await _shifts.Value.GetShiftByIdAsync(shiftId);
 			if (!StandingRoster.On(target?.Personnel ?? new List<ShiftPerson>(), from).Any(p => Same(p.UserId, bidder.UserId) && p.GroupId == option.GroupId))
 				await RosterAsync(shiftId, from, RosterChange.Add(bidder.UserId, option.GroupId), ctx.UserId);
+			var undo = new ShiftBidRosterUndo { FromLocalDay = from };
+			foreach (var other in shiftIds)
+			{
+				var was = ShiftBidRosterUndo.Segments(before, other, from);
+				var now = ShiftBidRosterUndo.Segments(await RosterRowsAsync(other, bidder.UserId), other, from);
+				if (ShiftBidRosterUndo.SameSegments(was, now)) continue;
+				undo.Shifts.Add(other);
+				undo.Before.AddRange(was);
+				undo.After.AddRange(now);
+			}
 			row.ShiftId = shiftId;
 			row.PreviousShiftId = previousShift;
 			row.PreviousGroupId = previousGroup;
+			row.RosterUndo = JsonConvert.SerializeObject(undo);
 			row.AppliedKind = (int)ShiftBidApplyKinds.StandingRoster;
 			row.AppliedRef = shiftId.ToString();
 		}
@@ -376,11 +423,12 @@ namespace Resgrid.Services
 		}
 
 		/// <summary>
-		/// Labor rules on a shift pick (the first shift days of the picked shift from the apply date): a blocking finding, or one that needs an
+		/// Labor rules on a shift pick (the first shift days of the picked shift from the day the pick takes effect, <see cref="ApplyDay"/>, the
+		/// day the roster change starts): a blocking finding, or one that needs an
 		/// override reason, refuses the pick (a manager sets the roster by hand to override). Warnings are counted, never block. A check that
 		/// cannot run never blocks.
 		/// </summary>
-		private async Task<int> LaborCheckAsync(int departmentId, WorkforceBidOption option, DateTime? applyFrom, string userId)
+		private async Task<int> LaborCheckAsync(int departmentId, WorkforceBidOption option, DateTime applyDay, string userId)
 		{
 			if (option?.ShiftId == null) return 0;
 			var warnings = 0;
@@ -388,7 +436,7 @@ namespace Resgrid.Services
 			{
 				if (!await _labor.Value.IsEnabledAsync(departmentId)) return 0;
 				var shift = await _shifts.Value.GetShiftByIdAsync(option.ShiftId.Value);
-				var from = (applyFrom ?? DateTime.MinValue).Date;
+				var from = applyDay.Date;
 				foreach (var day in (shift?.Days ?? new List<ShiftDay>()).Where(d => d.Day.Date >= from).OrderBy(d => d.Day).Take(LaborCheckDays))
 				{
 					var input = await _labor.Value.BuildShiftDayInputAsync(departmentId, day.ShiftDayId, userId, LaborRulePoints.Assign);
@@ -479,10 +527,12 @@ namespace Resgrid.Services
 			return await WriteAsync(ctx.DepartmentId, async after =>
 			{
 				var round = await RoundAsync(ctx.DepartmentId, roundId);
-				if (round.Status != (int)ShiftBidRoundStatuses.Running) throw Fail(409, ShiftBidCodes.NotRunning);
-				var step = new Step(round, await BiddersAsync(ctx.DepartmentId, round.Id), await LedgerAsync(ctx.DepartmentId, round.Id), Now, ctx.UserId);
+				var now = Now;
+				if (round.Status != (int)ShiftBidRoundStatuses.Running || DeadlinePassed(round, now)) throw Fail(409, ShiftBidCodes.NotRunning);
+				var step = new Step(round, await BiddersAsync(ctx.DepartmentId, round.Id), await LedgerAsync(ctx.DepartmentId, round.Id), now, ctx.UserId);
 				var bidder = step.Bidders.FirstOrDefault(b => Same(b.UserId, userId)) ?? throw Fail(404, ShiftBidCodes.NotFound);
-				if (!bidder.IsOnTurn) throw Fail(409, ShiftBidCodes.NotYourTurn);
+				// A turn that ran out is the sweep's timeout (Skip, or MoveToEnd's second turn), never a voluntary pass.
+				if (!TurnOpen(round, bidder, now)) throw Fail(409, ShiftBidCodes.NotYourTurn);
 				Finish(step, bidder, onBehalf ? ShiftBidReasons.FinishedByManager : ShiftBidReasons.MemberFinished, ShiftBidPickKinds.Pass);
 				await AdvanceAsync(step, active);
 				await SaveStepAsync(step);
@@ -502,31 +552,36 @@ namespace Resgrid.Services
 			if (departmentId <= 0) return result;
 			var (offered, access) = await OfferedAsync(departmentId);
 			if (!offered || !access.Licensed) return result;
-			var rounds = await _rows.ListAsync<WorkforceBidRound>(departmentId,
-				new { Status = new[] { (int)ShiftBidRoundStatuses.Scheduled, (int)ShiftBidRoundStatuses.Running } }, 0, 1000) ?? new List<WorkforceBidRound>();
-			if (rounds.Count == 0) return result;
+			// The caller's time (the worker's tick) is a floor only: the pass reads the clock again for each round and again under the lock, so a
+			// round reached minutes after the tick never starts a turn that is already late, and the deadline still caps every turn.
+			DateTime At() { var clock = Now; return clock > nowUtc ? clock : nowUtc; }
+			var rounds = await ListEveryPageAsync<WorkforceBidRound>(departmentId,
+				new { Status = new[] { (int)ShiftBidRoundStatuses.Scheduled, (int)ShiftBidRoundStatuses.Running } });
 			HashSet<string> active = null;
 
 			foreach (var candidate in rounds.OrderBy(r => r.CreatedOn))
 			{
 				cancellationToken.ThrowIfCancellationRequested();
-				// Only rounds with something due take the lock: one that opens, a turn that ran out, the deadline, a lane with nobody on turn.
-				if (candidate.Status == (int)ShiftBidRoundStatuses.Scheduled ? !(candidate.OpensOn.HasValue && candidate.OpensOn.Value <= nowUtc)
-				    : !IsDue(candidate, await BiddersAsync(departmentId, candidate.Id), nowUtc))
-					continue;
-				active ??= await ActiveMembersAsync(departmentId);
 				try
 				{
+					// Only rounds with something due take the lock: one that opens, a turn that ran out, the deadline, a lane with nobody on turn.
+					// The due check and its reads are inside the round's error boundary, so one round that cannot be read never stops the others.
+					var due = At();
+					if (candidate.Status == (int)ShiftBidRoundStatuses.Scheduled ? !(candidate.OpensOn.HasValue && candidate.OpensOn.Value <= due)
+					    : !IsDue(candidate, await BiddersAsync(departmentId, candidate.Id), due))
+						continue;
+					active ??= await ActiveMembersAsync(departmentId);
 					var step = await WriteAsync(departmentId, async after =>
 					{
 						var round = await _rows.GetAsync<WorkforceBidRound>(departmentId, candidate.Id);
 						if (round == null) return null;
-						var s = new Step(round, await BiddersAsync(departmentId, round.Id), await LedgerAsync(departmentId, round.Id), nowUtc, SystemUserId);
+						var at = At();
+						var s = new Step(round, await BiddersAsync(departmentId, round.Id), await LedgerAsync(departmentId, round.Id), at, SystemUserId);
 						if (round.Status == (int)ShiftBidRoundStatuses.Scheduled)
 						{
-							if (!round.OpensOn.HasValue || round.OpensOn.Value > nowUtc) return s;
+							if (!round.OpensOn.HasValue || round.OpensOn.Value > at) return s;
 							round.Status = (int)ShiftBidRoundStatuses.Running;
-							round.UpdatedOn = nowUtc;
+							round.UpdatedOn = at;
 							round.UpdatedBy = SystemUserId;
 							s.Opened = true;
 							s.RoundChanged = true;
@@ -553,11 +608,42 @@ namespace Resgrid.Services
 				catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
 				catch (Exception ex)
 				{
-					// One round's failure never stops the department's others; the next pass tries again.
+					// One round's failure never stops the department's others (rounds already moved on keep their counts); the next pass tries again.
+					result.Failed++;
 					Framework.Logging.LogException(ex, "Shift bids: a round could not be moved on by the sweep.");
 				}
 			}
+
+			await RetryReliefRefreshAsync(departmentId, result, cancellationToken);
 			return result;
+		}
+
+		/// <summary>
+		/// Relief rounds whose relief days a pick or void changed and whose rewrite has not completed (it failed after the pick committed, or has
+		/// not run yet): rewritten again from the pending day (never before today), then cleared. A failure stays pending for the next pass.
+		/// </summary>
+		private async Task RetryReliefRefreshAsync(int departmentId, ShiftBidSweepResult result, CancellationToken cancellationToken)
+		{
+			List<WorkforceBidRound> pending;
+			try
+			{
+				pending = (await ListEveryPageAsync<WorkforceBidRound>(departmentId, new { Kind = (int)ShiftBidRoundKinds.ReliefDay }))
+					.Where(r => r.ReliefRefreshFrom.HasValue && r.ReliefRuleId.HasValue).OrderBy(r => r.CreatedOn).ToList();
+			}
+			catch (Exception ex) when (!(ex is OperationCanceledException))
+			{
+				result.Failed++;
+				Framework.Logging.LogException(ex, "Shift bids: the relief rounds with a pending relief-day rewrite could not be read.");
+				return;
+			}
+			foreach (var round in pending)
+			{
+				cancellationToken.ThrowIfCancellationRequested();
+				if (await RefreshReliefAsync(round, SystemUserId, cancellationToken))
+					result.ReliefRefreshed++;
+				else
+					result.Failed++;
+			}
 		}
 
 		/// <summary>A running round has something for the sweep: a turn ran out, the deadline passed, a lane can start a turn, or everyone finished.</summary>

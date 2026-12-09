@@ -104,14 +104,15 @@ namespace Resgrid.Services
 				DepartmentId = departmentId,
 				StaffingVacancyId = vacancy.StaffingVacancyId,
 				Mode = (int)VacancyCampaignModes.FirstValidAccept,
-				Status = (int)VacancyCampaignStatuses.Running,
+				// Starting until every offer is written (then Running and due now); a start that dies part way is stopped by the worker's
+				// stalled-start pass instead of running with half its members queued.
+				Status = (int)VacancyCampaignStatuses.Starting,
 				Channels = settings.Channels,
 				WaveSize = settings.WaveSize,
 				WaveMinutes = settings.WaveMinutes,
 				OfferMinutes = settings.OfferMinutes,
 				CurrentWave = 0,
-				// Due now: wave 1 goes below; if this request dies first, the worker sends it.
-				NextWaveOnUtc = now,
+				NextWaveOnUtc = null,
 				RespectQuietHours = settings.RespectQuietHours,
 				SmsCap = settings.SmsCap,
 				VoiceCap = settings.VoiceCap,
@@ -125,8 +126,7 @@ namespace Resgrid.Services
 				    campaign.VacancyCampaignId, null, actor?.UserId, now, cancellationToken))
 			{
 				// Another manager started one (or the vacancy was filled or cancelled) between the read and here.
-				await _campaignRows.TryEndAsync(departmentId, campaign.VacancyCampaignId, (int)VacancyCampaignStatuses.Stopped, actor?.UserId, null, now,
-					cancellationToken);
+				await _campaignRows.TryAbandonStartAsync(departmentId, campaign.VacancyCampaignId, actor?.UserId, null, now, CancellationToken.None);
 				return VacancyOutcome<VacancyCampaign>.Fail(VacancyErrors.NotOpen);
 			}
 			vacancy.Status = (int)VacancyStatuses.Offering;
@@ -134,21 +134,38 @@ namespace Resgrid.Services
 
 			// The candidates are a snapshot: offered members queued in order, skipped members recorded with their reason.
 			var offers = new List<VacancyOffer>();
-			foreach (var candidate in candidates)
+			try
 			{
-				offers.Add(await _offerRows.InsertAsync(new VacancyOffer
+				foreach (var candidate in candidates)
 				{
-					DepartmentId = departmentId,
-					VacancyCampaignId = campaign.VacancyCampaignId,
-					StaffingVacancyId = vacancy.StaffingVacancyId,
-					UserId = candidate.UserId,
-					Wave = candidate.Wave,
-					ListPosition = candidate.ListPosition,
-					Status = (int)(candidate.IsSkipped ? VacancyOfferStatuses.Skipped : VacancyOfferStatuses.Queued),
-					SkipReason = (int)candidate.SkipReason,
-					ChannelsSent = 0,
-					Token = VacancyCampaignRules.NewToken()
-				}, cancellationToken, true));
+					offers.Add(await _offerRows.InsertAsync(new VacancyOffer
+					{
+						DepartmentId = departmentId,
+						VacancyCampaignId = campaign.VacancyCampaignId,
+						StaffingVacancyId = vacancy.StaffingVacancyId,
+						UserId = candidate.UserId,
+						Wave = candidate.Wave,
+						ListPosition = candidate.ListPosition,
+						Status = (int)(candidate.IsSkipped ? VacancyOfferStatuses.Skipped : VacancyOfferStatuses.Queued),
+						SkipReason = (int)candidate.SkipReason,
+						ChannelsSent = 0,
+						Token = VacancyCampaignRules.NewToken()
+					}, cancellationToken, true));
+				}
+
+				// Ready: every offer is written, so the campaign becomes Running and due now (wave 1 goes below; if this request dies first, the
+				// worker sends it).
+				if (!await _campaignRows.TryActivateAsync(departmentId, campaign.VacancyCampaignId, null, now, cancellationToken))
+					throw new InvalidOperationException($"Campaign {campaign.VacancyCampaignId} was no longer starting when its offers were written.");
+				campaign.Status = (int)VacancyCampaignStatuses.Running;
+				campaign.NextWaveOnUtc = now;
+			}
+			catch (Exception ex)
+			{
+				if (!(ex is OperationCanceledException))
+					Logging.LogException(ex, $"Shifts callbacks: the start of campaign {campaign.VacancyCampaignId} failed; it is stopped and the seat reopened.");
+				await AbandonStartAsync(campaign, actor?.UserId, now);
+				throw;
 			}
 
 			await LogAsync(departmentId, vacancy.StaffingVacancyId, VacancyOfferActions.CampaignStarted, now, campaign.VacancyCampaignId,
@@ -490,6 +507,9 @@ namespace Resgrid.Services
 			var list = (offers ?? Enumerable.Empty<VacancyOffer>()).Where(o => o != null && o.Status == (int)VacancyOfferStatuses.Queued).ToList();
 			if (list.Count == 0)
 				return 0;
+			// Workforce Pro SM6 posting: nothing goes out once bidding has closed (the award pass ends the campaign and withdraws what is left).
+			if (campaign.Mode == (int)VacancyCampaignModes.Posting && campaign.PostingClosesOnUtc.HasValue && campaign.PostingClosesOnUtc.Value <= nowUtc)
+				return 0;
 
 			var departmentId = campaign.DepartmentId;
 			var budget = await GetBudgetAsync(departmentId, nowUtc);
@@ -505,7 +525,7 @@ namespace Resgrid.Services
 					// Workforce Pro SM6 batch: a member already told about a seat of the batch is not messaged again; the offer opens silently.
 					if (await HeardInBatchAsync(campaign, offer))
 					{
-						var silentExpires = VacancyCampaignRules.OfferExpiry(nowUtc, campaign.OfferMinutes, vacancy.StartsOnUtc);
+						var silentExpires = OfferExpiresOn(campaign, vacancy, nowUtc);
 						if (await _offerRows.TryMarkSentAsync(departmentId, offer.VacancyOfferId, 0, nowUtc, silentExpires, cancellationToken))
 						{
 							offer.Status = (int)VacancyOfferStatuses.Sent;
@@ -539,8 +559,10 @@ namespace Resgrid.Services
 					if (now == 0)
 						continue; // held for quiet hours: the campaign sweep sends it when they end
 
-					var expires = VacancyCampaignRules.OfferExpiry(nowUtc, campaign.OfferMinutes, vacancy.StartsOnUtc);
-					if (!await _offerRows.TryMarkSentAsync(departmentId, offer.VacancyOfferId, now, nowUtc, expires, cancellationToken))
+					var expires = OfferExpiresOn(campaign, vacancy, nowUtc);
+					// Claimed with no channel yet: only a confirmed delivery (SetChannelsSentAsync below) makes a batch sibling go out silently, so
+					// a delivery still in flight, or one that fails, never leaves the member's other seats unannounced.
+					if (!await _offerRows.TryMarkSentAsync(departmentId, offer.VacancyOfferId, 0, nowUtc, expires, cancellationToken))
 						continue;
 					offer.Status = (int)VacancyOfferStatuses.Sent;
 					offer.SentOn = nowUtc;
@@ -598,6 +620,15 @@ namespace Resgrid.Services
 				}
 			}
 			return sent;
+		}
+
+		/// <summary>An offer's expiry when sent now: the offer time (never past the seat's start), and never past a posting's close.</summary>
+		private static DateTime OfferExpiresOn(VacancyCampaign campaign, StaffingVacancy vacancy, DateTime nowUtc)
+		{
+			var expires = VacancyCampaignRules.OfferExpiry(nowUtc, campaign.OfferMinutes, vacancy.StartsOnUtc);
+			return campaign.Mode == (int)VacancyCampaignModes.Posting && campaign.PostingClosesOnUtc.HasValue && campaign.PostingClosesOnUtc.Value < expires
+				? campaign.PostingClosesOnUtc.Value
+				: expires;
 		}
 
 		private async Task<OutreachResult> DeliverAsync(OutreachRequest request, CancellationToken cancellationToken)

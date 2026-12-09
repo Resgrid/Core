@@ -235,6 +235,35 @@
                             <span class="help-block">@L["ReliefRuleHelp"]</span>
                         </div>
                     </div>
+                    @{
+                        // The relief groups this draft offers, keyed by their rule ("r:{rule}:{group}"): sent back unchanged while the rule stays.
+                        var reliefKeys = (f.OptionKeys ?? new List<string>()).Where(k => k != null && k.StartsWith("r:", StringComparison.Ordinal)).Distinct().ToList();
+                    }
+                    @foreach (var rule in reliefKeys.GroupBy(k => k.Split(':')[1]))
+                    {
+                        <div class="col-sm-offset-3 col-sm-9" data-relief-rule="@rule.Key">
+                            <p class="text-muted small">@L["ReliefOptionsKept"]</p>
+                            <table class="table table-condensed shift-bid-relief-options">
+                                <thead><tr><th>@L["Choice"]</th><th>@L["Places"]</th></tr></thead>
+                                <tbody>
+                                    @foreach (var key in rule)
+                                    {
+                                        var group = int.TryParse(key.Split(':').ElementAtOrDefault(2), out var g) ? g : (int?)null;
+                                        var places = ViewData["cap." + key] as int?;
+                                        <tr>
+                                            <td>
+                                                @ShiftBidLabels.Option(L, key, group)
+                                                <input type="hidden" name="OptionKeys" value="@key" />
+                                                <input type="hidden" name="cap.@key" value="@places" />
+                                            </td>
+                                            <td>@(places.HasValue ? places.Value.ToString(System.Globalization.CultureInfo.CurrentCulture) : L["NoLimit"].Value)</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    <div class="clearfix"></div>
                 </div>
             </div>
         }
@@ -255,16 +284,29 @@
 @section Scripts {
     <script type="text/javascript">
         (function () {
-            // Shows the kind's own section and the audience picker the chosen audience needs.
+            // Shows the kind's own section and the audience picker the chosen audience needs. A control in a hidden section is also disabled
+            // (when any section around it is inactive), so its constraints do not block Save and its value is not sent; the relief groups a
+            // draft kept are shown and sent only while their relief rule is the one chosen.
             var form = document.getElementById('shift-bid-round-form');
             var kind = document.getElementById('bid-kind');
             var audience = document.getElementById('bid-audience');
+            var relief = document.getElementById('bid-relief');
+            function active(el) {
+                if (kind && el.hasAttribute('data-kind') && el.getAttribute('data-kind').split(' ').indexOf(kind.value) < 0) { return false; }
+                if (el.hasAttribute('data-relief-rule') && (!relief || relief.value !== el.getAttribute('data-relief-rule'))) { return false; }
+                return true;
+            }
             function sync() {
-                if (kind) {
-                    form.querySelectorAll('[data-kind]').forEach(function (el) {
-                        el.style.display = el.getAttribute('data-kind').split(' ').indexOf(kind.value) >= 0 ? '' : 'none';
-                    });
-                }
+                form.querySelectorAll('[data-kind], [data-relief-rule]').forEach(function (el) {
+                    el.style.display = active(el) ? '' : 'none';
+                });
+                form.querySelectorAll('[data-kind] input, [data-kind] select, [data-kind] textarea').forEach(function (control) {
+                    var on = true;
+                    for (var el = control.parentElement; el && el !== form; el = el.parentElement) {
+                        if ((el.hasAttribute('data-kind') || el.hasAttribute('data-relief-rule')) && !active(el)) { on = false; break; }
+                    }
+                    control.disabled = !on;
+                });
                 if (audience) {
                     form.querySelectorAll('[data-audience]').forEach(function (el) {
                         el.style.display = el.getAttribute('data-audience') === audience.value ? '' : 'none';
@@ -272,6 +314,7 @@
                 }
             }
             if (kind) { kind.addEventListener('change', sync); }
+            if (relief) { relief.addEventListener('change', sync); }
             if (audience) { audience.addEventListener('change', sync); }
             sync();
         })();

@@ -262,11 +262,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 			program ??= new ActivityPointsProgram();
 			return new ActivityProgramForm
 			{
-				Name = program.Name, YearStartMonth = program.YearStartMonth, AnnualThreshold = Num(program.AnnualThreshold), MembersSeeOwnPoints = program.MembersSeeOwnPoints,
+				Name = program.Name, YearStartMonth = program.YearStartMonth, AnnualThreshold = EditNumber(program.AnnualThreshold), MembersSeeOwnPoints = program.MembersSeeOwnPoints,
 				PresetKey = program.PresetKey,
 				Categories = (program.Categories ?? new List<ActivityPointsCategory>()).Where(c => c != null).Select(c => new ActivityCategoryForm
 				{
-					Key = c.Key, Name = c.Name, Kind = c.Kind, Unit = c.Unit, PointsPerUnit = Num(c.PointsPerUnit), AnnualCap = c.AnnualCap.HasValue ? Num(c.AnnualCap.Value) : null,
+					Key = c.Key, Name = c.Name, Kind = c.Kind, Unit = c.Unit, PointsPerUnit = EditNumber(c.PointsPerUnit), AnnualCap = c.AnnualCap.HasValue ? EditNumber(c.AnnualCap.Value) : null,
 					Mode = c.Mode, Tiers = FormatTiers(c.PercentTiers), CalendarTypeIds = (c.CalendarTypeIds ?? new List<int>()).ToList(), Enabled = c.Enabled
 				}).ToList()
 			};
@@ -310,7 +310,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 			return (program, errors);
 		}
 
-		private static string Num(decimal value) => value.ToString("0.##", CultureInfo.InvariantCulture);
+		/// <summary>An editable number, invariant and lossless (every stored decimal place, no trailing zeros): reopening Setup and saving unchanged
+		/// never rounds a stored value. Only report display rounds.</summary>
+		public static string EditNumber(decimal value) => value.ToString("0." + new string('#', 28), CultureInfo.InvariantCulture);
 
 		/// <summary>An invariant number; a lone decimal comma ("7,5") is read as a decimal point.</summary>
 		public static bool TryNumber(string text, out decimal value)
@@ -325,7 +327,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		/// <summary>Tiers one per line: "department calls from; percent; points".</summary>
 		public static string FormatTiers(IEnumerable<ActivityPointsTier> tiers) =>
 			string.Join("\n", (tiers ?? Enumerable.Empty<ActivityPointsTier>()).Where(t => t != null)
-				.Select(t => t.MinDepartmentCalls.ToString(CultureInfo.InvariantCulture) + "; " + Num(t.MinPercent) + "; " + Num(t.Points)));
+				.Select(t => t.MinDepartmentCalls.ToString(CultureInfo.InvariantCulture) + "; " + EditNumber(t.MinPercent) + "; " + EditNumber(t.Points)));
 
 		public static (List<ActivityPointsTier> Tiers, bool Ok) ParseTiers(string text)
 		{
@@ -427,7 +429,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		}
 
 		[HttpGet]
-		public async Task<IActionResult> Mine(int? year, string correct)
+		public async Task<IActionResult> Mine(int? year, string correct, int? page)
 		{
 			if (!_context.CanSeeOwn) return NotFound();
 			if (!_context.HasProgram) return RedirectToAction(nameof(Index));
@@ -438,18 +440,21 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var me = report.Members.FirstOrDefault(m => string.Equals(m.UserId, UserId, StringComparison.OrdinalIgnoreCase));
 			if (report.OwnOnly == false)
 				report.Members = me == null ? new List<ActivityPointsMemberResult>() : new List<ActivityPointsMemberResult> { me };
-			var credits = await _points.GetCreditsAsync(DepartmentId, UserId, shown, UserId, null, 0, 500);
+			// The member's ledger a page at a time (newest first), like the managers' ledger; a dispute link keeps its page.
+			var number = Math.Max(1, page ?? 1);
+			var credits = await _points.GetCreditsAsync(DepartmentId, UserId, shown, UserId, null, (number - 1) * CreditsPageSize, CreditsPageSize);
 			var corrections = await _points.GetCorrectionsAsync(DepartmentId, UserId, false, UserId);
 			return View(new ActivityMineView
 			{
 				Report = report, Me = me, Credits = credits, Corrections = corrections, Categories = _context.Program?.Categories ?? new List<ActivityPointsCategory>(),
-				Year = shown, Years = YearOptions(_context.CurrentYear, shown), TodayLocal = _context.TodayLocal, CorrectEntryId = correct
+				Year = shown, Years = YearOptions(_context.CurrentYear, shown), TodayLocal = _context.TodayLocal, CorrectEntryId = correct, PageNumber = number,
+				PageCount = Math.Max(1, (credits.Total + CreditsPageSize - 1) / CreditsPageSize)
 			});
 		}
 
 		[HttpPost]
 		[ValidateAntiForgeryToken]
-		public async Task<IActionResult> RequestCorrection(string entryId, string categoryKey, string occurredOn, string quantity, string reason, int? year)
+		public async Task<IActionResult> RequestCorrection(string entryId, string categoryKey, string occurredOn, string quantity, string reason, int? year, int? page)
 		{
 			if (!_context.CanSeeOwn) return NotFound();
 			try
@@ -463,12 +468,12 @@ namespace Resgrid.Web.Areas.User.Controllers
 				Flash(message: L("CorrectionRequested"));
 			}
 			catch (ShiftPackException ex) when (ex.StatusCode != 404 || ex.Code != "PackDisabled") { Flash(error: ErrorText(ex)); }
-			return RedirectToAction(nameof(Mine), new { year });
+			return RedirectToAction(nameof(Mine), new { year, page });
 		}
 
 		[HttpPost]
 		[ValidateAntiForgeryToken]
-		public async Task<IActionResult> Withdraw(string correctionId, int revision, int? year)
+		public async Task<IActionResult> Withdraw(string correctionId, int revision, int? year, int? page)
 		{
 			if (!_context.CanSeeOwn) return NotFound();
 			try
@@ -477,7 +482,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				Flash(message: L("CorrectionWithdrawn"));
 			}
 			catch (ShiftPackException ex) when (ex.StatusCode != 404 || ex.Code != "PackDisabled") { Flash(error: ErrorText(ex)); }
-			return RedirectToAction(nameof(Mine), new { year });
+			return RedirectToAction(nameof(Mine), new { year, page });
 		}
 	}
 }

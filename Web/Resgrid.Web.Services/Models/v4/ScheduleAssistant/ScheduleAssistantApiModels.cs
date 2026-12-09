@@ -62,7 +62,10 @@ namespace Resgrid.Web.Services.Models.v4.ScheduleAssistant
 		/// <summary>Keys the model named that it was never shown (left out).</summary>
 		public int DroppedKeys { get; set; }
 
-		/// <summary>The model's draft offer message (no names); null when not drafted.</summary>
+		/// <summary>
+		/// A draft offer message for the seat: the localized template with the seat's window (department-local time). Never written by the model
+		/// and never a name; null when there is no one to offer the seat to.
+		/// </summary>
 		public string DraftMessage { get; set; }
 
 		public DateTime GeneratedOn { get; set; }
@@ -181,6 +184,12 @@ namespace Resgrid.Web.Services.Models.v4.ScheduleAssistant
 		public DateTime? SourceStartsOn { get; set; }
 
 		public DateTime? SourceEndsOn { get; set; }
+
+		/// <summary>
+		/// Hours the member would work beyond their roster: 0 for a move-up (on duty for the whole gap), the gap's length less the source
+		/// tour's for a swap (never below 0), the gap's length for a fill.
+		/// </summary>
+		public double ExtraHours { get; set; }
 
 		public bool AvailableWholeWindow { get; set; }
 

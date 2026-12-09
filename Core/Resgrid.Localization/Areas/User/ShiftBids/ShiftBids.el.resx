@@ -1106,4 +1106,20 @@
     <value>Προσφορές βαρδιών</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="BoardChanged" xml:space="preserve">
+    <value>Αυτός ο γύρος άλλαξε ενώ καταχωρούσατε μια επιλογή. Καταγράψτε ή καθαρίστε την επιλογή, ή φορτώστε ξανά για να δείτε τον τρέχοντα πίνακα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="BoardUnavailable" xml:space="preserve">
+    <value>Αυτός ο πίνακας δεν ενημερώνεται πλέον: ο γύρος, οι προσφορές ή η πρόσβασή σας σε αυτά άλλαξαν. Φορτώστε ξανά τη σελίδα.</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReloadBoard" xml:space="preserve">
+    <value>Επαναφόρτωση</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="ReliefOptionsKept" xml:space="preserve">
+    <value>Οι ομάδες αναπλήρωσης που προσφέρει αυτό το πρόχειρο. Αν επιλέξετε άλλον κανόνα αναπλήρωσης, προσφέρονται αντί γι' αυτό όλες οι ομάδες εκείνου του κανόνα.</value>
+    <comment>machine-translated</comment>
+  </data>
 </root>

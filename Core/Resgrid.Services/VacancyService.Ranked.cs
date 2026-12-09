@@ -33,6 +33,9 @@ namespace Resgrid.Services
 		/// <summary>The minute of each five the escalation pass runs on.</summary>
 		public const int EscalationMinute = 3;
 
+		/// <summary>A ranked or posting start still <see cref="VacancyCampaignStatuses.Starting"/> this long after it began never finished: the worker stops it.</summary>
+		public const int StalledStartMinutes = 10;
+
 		private static readonly int[] OpenOfferStatuses = { (int)VacancyOfferStatuses.Queued, (int)VacancyOfferStatuses.Sent, (int)VacancyOfferStatuses.Bid };
 
 		private sealed class RankedPick
@@ -73,13 +76,21 @@ namespace Resgrid.Services
 			var (error, vacancyError, vacancies) = await RankedVacanciesAsync(request, userId, now);
 			if (error != HiringErrors.None)
 				return error == HiringErrors.Vacancy ? HiringOutcome<RankedCampaignPreview>.FromVacancy(vacancyError) : HiringOutcome<RankedCampaignPreview>.Fail(error);
-			var (planError, plan) = await PlanAsync(request, vacancies, userId, now, cancellationToken);
+			var (planError, plan) = await PlanAsync(request, vacancies, userId, now, cancellationToken, preview: true);
 			if (planError != HiringErrors.None)
 				return planError == HiringErrors.Vacancy
 					? HiringOutcome<RankedCampaignPreview>.FromVacancy(VacancyErrors.RosterUnavailable)
 					: HiringOutcome<RankedCampaignPreview>.Fail(planError);
 
-			var seat = plan.Seats[0];
+			// Each seat keeps its own members; the start goes ahead when any seat has one (StartPlanAsync starts every seat that has), so an
+			// empty first seat never hides a viable later one. The summary shows the first seat with a member to offer.
+			var seats = plan.Seats.Select(s => new RankedSeatPreview
+			{
+				StaffingVacancyId = s.Vacancy.StaffingVacancyId,
+				Candidates = s.Ordered.Where(c => !c.IsSkipped).ToList(),
+				Skipped = s.Ordered.Where(c => c.IsSkipped).ToList()
+			}).ToList();
+			var seat = plan.Seats.FirstOrDefault(s => s.Ordered.Any(c => !c.IsSkipped)) ?? plan.Seats[0];
 			var delivery = BuildPreview(seat.Vacancy, plan.Settings, plan.Budget, seat.Ordered, now);
 			return HiringOutcome<RankedCampaignPreview>.Ok(new RankedCampaignPreview
 			{
@@ -89,7 +100,9 @@ namespace Resgrid.Services
 				Candidates = seat.Ordered.Where(c => !c.IsSkipped).ToList(),
 				Skipped = seat.Ordered.Where(c => c.IsSkipped).ToList(),
 				PostingClosesOnUtc = plan.PostingClosesOnUtc,
-				Delivery = delivery
+				Delivery = delivery,
+				CanStart = seats.Any(s => s.Candidates.Count > 0),
+				Seats = seats
 			});
 		}
 
@@ -145,29 +158,40 @@ namespace Resgrid.Services
 		}
 
 		/// <summary>
-		/// The plan of a ranked or posting start: the list (asked for, else the first matching), its fallback chain ranked for the first vacancy,
+		/// The plan of a ranked or posting start: the list (asked for, else the first matching; either way it must match every seat of a batch,
+		/// else ListMismatch), its fallback chain ranked for the first vacancy,
 		/// and for every vacancy the list members in chain order with SM5's checks (skips keep their reason; exempt members are skipped Exempt).
 		/// Ranked waves follow the list (one member per wave by default) and start again at each new list or tier; a posting offers everyone at once.
+		/// The chain's oncoming-shift step takes only a list that supports the request's fill kind. <paramref name="preview"/>: the rankings write
+		/// nothing (the membership sync a start would append is folded in memory).
 		/// </summary>
 		private async Task<(HiringErrors Error, RankedPlan Plan)> PlanAsync(RankedCampaignRequest request, List<StaffingVacancy> vacancies, string actorUserId,
-			DateTime nowUtc, CancellationToken cancellationToken)
+			DateTime nowUtc, CancellationToken cancellationToken, bool preview = false)
 		{
 			var primary = vacancies[0];
 			var fillKind = (CallbackFillKinds)request.FillKind;
-			var matches = await _hiring.Value.MatchListsAsync(primary, fillKind) ?? new List<CallbackList>();
+			var matches = (await _hiring.Value.MatchListsAsync(primary, fillKind) ?? new List<CallbackList>()).Where(l => l != null).ToList();
+			var primaryMatched = matches.Count > 0;
+			// A batch takes only a list that covers every seat (a list scoped to one shift never ranks another shift's seat), in the first seat's order.
+			for (var index = 1; index < vacancies.Count && matches.Count > 0; index++)
+			{
+				var covers = new HashSet<int>((await _hiring.Value.MatchListsAsync(vacancies[index], fillKind) ?? new List<CallbackList>())
+					.Where(l => l != null).Select(l => l.CallbackListId));
+				matches = matches.Where(l => covers.Contains(l.CallbackListId)).ToList();
+			}
 			var list = request.CallbackListId.HasValue ? matches.FirstOrDefault(l => l.CallbackListId == request.CallbackListId.Value) : matches.FirstOrDefault();
 			if (list == null)
-				return (request.CallbackListId.HasValue ? HiringErrors.ListMismatch : HiringErrors.NotFound, null);
+				return (request.CallbackListId.HasValue || primaryMatched ? HiringErrors.ListMismatch : HiringErrors.NotFound, null);
 
 			var plan = new RankedPlan { List = list, Policy = CallbackListPolicy.FromJson(list.Policy), FillKind = request.FillKind };
 			plan.Mode = request.Mode ?? plan.Policy.CampaignMode;
 			if (plan.Mode != (int)VacancyCampaignModes.Ranked && plan.Mode != (int)VacancyCampaignModes.Posting)
 				plan.Mode = (int)VacancyCampaignModes.Ranked;
-			var (chain, _) = await _hiring.Value.ResolveChainAsync(list, primary);
+			var (chain, _) = await _hiring.Value.ResolveChainAsync(list, primary, fillKind);
 			plan.Chain = chain ?? new List<CallbackList> { list };
 			foreach (var link in plan.Chain)
 			{
-				var ranking = await _hiring.Value.RankForVacancyAsync(primary.DepartmentId, link.CallbackListId, primary, actorUserId, cancellationToken);
+				var ranking = await _hiring.Value.RankForVacancyAsync(primary.DepartmentId, link.CallbackListId, primary, actorUserId, cancellationToken, preview);
 				if (ranking != null)
 					plan.Rankings.Add(ranking);
 			}
@@ -295,13 +319,14 @@ namespace Resgrid.Services
 					DepartmentId = departmentId,
 					StaffingVacancyId = vacancy.StaffingVacancyId,
 					Mode = plan.Mode,
-					Status = (int)VacancyCampaignStatuses.Running,
+					// Starting: the worker's wave, sweep and award passes read Running only, so none of them sees the campaign before its
+					// snapshots and offers are written; TryActivateAsync makes it Running (and due) after that.
+					Status = (int)VacancyCampaignStatuses.Starting,
 					Channels = plan.Settings.Channels,
 					WaveSize = plan.Settings.WaveSize,
 					WaveMinutes = plan.Settings.WaveMinutes,
 					OfferMinutes = plan.Settings.OfferMinutes,
 					CurrentWave = 0,
-					// Not due until the snapshots are sealed (below).
 					NextWaveOnUtc = null,
 					RespectQuietHours = plan.Settings.RespectQuietHours,
 					SmsCap = plan.Settings.SmsCap,
@@ -319,45 +344,60 @@ namespace Resgrid.Services
 				if (!await _vacancyRows.TryTransitionAsync(departmentId, vacancy.StaffingVacancyId, (int)VacancyStatuses.Open, (int)VacancyStatuses.Offering,
 					    campaign.VacancyCampaignId, null, actor?.UserId, nowUtc, cancellationToken))
 				{
-					await _campaignRows.TryEndAsync(departmentId, campaign.VacancyCampaignId, (int)VacancyCampaignStatuses.Stopped, actor?.UserId, null, nowUtc,
-						cancellationToken);
+					await _campaignRows.TryAbandonStartAsync(departmentId, campaign.VacancyCampaignId, actor?.UserId, null, nowUtc, CancellationToken.None);
 					continue;
 				}
 				vacancy.Status = (int)VacancyStatuses.Offering;
 				vacancy.VacancyCampaignId = campaign.VacancyCampaignId;
 
-				// The evidence first: each chain list's ranking as used, sealed.
-				var snapshots = new Dictionary<int, int?>();
-				foreach (var ranking in plan.Rankings)
-				{
-					var snapshot = await _hiring.Value.SnapshotAsync(ranking, CallbackSnapshotPurposes.CampaignStart, vacancy.StaffingVacancyId,
-						campaign.VacancyCampaignId, actor?.UserId, cancellationToken);
-					snapshots[ranking.List.CallbackListId] = snapshot?.CallbackListSnapshotId;
-				}
-				campaign.CallbackListSnapshotId = snapshots.TryGetValue(plan.List.CallbackListId, out var own) ? own : null;
-				campaign.NextWaveOnUtc = nowUtc;
-				campaign = await _campaignRows.UpdateAsync(campaign, cancellationToken, true) ?? campaign;
-
 				var offers = new List<VacancyOffer>();
-				foreach (var candidate in seat.Ordered)
+				try
 				{
-					var pick = seat.Picks[candidate.UserId];
-					offers.Add(await _offerRows.InsertAsync(new VacancyOffer
+					// The evidence first: each chain list's ranking as used, sealed.
+					var snapshots = new Dictionary<int, int?>();
+					foreach (var ranking in plan.Rankings)
 					{
-						DepartmentId = departmentId,
-						VacancyCampaignId = campaign.VacancyCampaignId,
-						StaffingVacancyId = vacancy.StaffingVacancyId,
-						UserId = candidate.UserId,
-						Wave = candidate.Wave,
-						ListPosition = candidate.ListPosition,
-						Status = (int)(candidate.IsSkipped ? VacancyOfferStatuses.Skipped : VacancyOfferStatuses.Queued),
-						SkipReason = (int)candidate.SkipReason,
-						ChannelsSent = 0,
-						Token = VacancyCampaignRules.NewToken(),
-						CallbackListId = pick.CallbackListId,
-						CallbackListSnapshotId = snapshots.TryGetValue(pick.CallbackListId, out var snapshotId) ? snapshotId : null,
-						ListRank = pick.ListRank
-					}, cancellationToken, true));
+						var snapshot = await _hiring.Value.SnapshotAsync(ranking, CallbackSnapshotPurposes.CampaignStart, vacancy.StaffingVacancyId,
+							campaign.VacancyCampaignId, actor?.UserId, cancellationToken);
+						snapshots[ranking.List.CallbackListId] = snapshot?.CallbackListSnapshotId;
+					}
+
+					foreach (var candidate in seat.Ordered)
+					{
+						var pick = seat.Picks[candidate.UserId];
+						offers.Add(await _offerRows.InsertAsync(new VacancyOffer
+						{
+							DepartmentId = departmentId,
+							VacancyCampaignId = campaign.VacancyCampaignId,
+							StaffingVacancyId = vacancy.StaffingVacancyId,
+							UserId = candidate.UserId,
+							Wave = candidate.Wave,
+							ListPosition = candidate.ListPosition,
+							Status = (int)(candidate.IsSkipped ? VacancyOfferStatuses.Skipped : VacancyOfferStatuses.Queued),
+							SkipReason = (int)candidate.SkipReason,
+							ChannelsSent = 0,
+							Token = VacancyCampaignRules.NewToken(),
+							CallbackListId = pick.CallbackListId,
+							CallbackListSnapshotId = snapshots.TryGetValue(pick.CallbackListId, out var snapshotId) ? snapshotId : null,
+							ListRank = pick.ListRank
+						}, cancellationToken, true));
+					}
+
+					// Ready: the snapshots and every offer are written, so the campaign becomes Running and due now (one conditional write).
+					var own = snapshots.TryGetValue(plan.List.CallbackListId, out var ownId) ? ownId : null;
+					if (!await _campaignRows.TryActivateAsync(departmentId, campaign.VacancyCampaignId, own, nowUtc, cancellationToken))
+						throw new InvalidOperationException($"Campaign {campaign.VacancyCampaignId} was no longer starting when its offers were written.");
+					campaign.Status = (int)VacancyCampaignStatuses.Running;
+					campaign.CallbackListSnapshotId = own;
+					campaign.NextWaveOnUtc = nowUtc;
+				}
+				catch (Exception ex)
+				{
+					// Undo what this seat's start wrote (best effort); a start that cannot even do that is stopped by the worker's stalled-start pass.
+					if (!(ex is OperationCanceledException))
+						Logging.LogException(ex, $"Hiring assistant: the start of campaign {campaign.VacancyCampaignId} failed; it is stopped and the seat reopened.");
+					await AbandonStartAsync(campaign, actor?.UserId, nowUtc);
+					throw;
 				}
 
 				await LogAsync(departmentId, vacancy.StaffingVacancyId, VacancyOfferActions.CampaignStarted, nowUtc, campaign.VacancyCampaignId,
@@ -395,20 +435,73 @@ namespace Resgrid.Services
 			return HiringOutcome<List<VacancyCampaign>>.Ok(result);
 		}
 
+		/// <summary>
+		/// The worker's stalled-start pass: starts (first-come, ranked and posting) still <see cref="VacancyCampaignStatuses.Starting"/>
+		/// <see cref="StalledStartMinutes"/> after they began (the starting process died between the campaign insert and its activation) are
+		/// stopped, their seats reopened and their queued offers withdrawn.
+		/// </summary>
+		public async Task<int> RecoverStalledStartsAsync(DateTime nowUtc, CancellationToken cancellationToken = default)
+		{
+			var stalled = await _campaignRows.GetStartingBeforeAsync(nowUtc.AddMinutes(-StalledStartMinutes), cancellationToken) ?? new List<VacancyCampaign>();
+			return await EachAsync(stalled.Where(c => c != null && c.Status == (int)VacancyCampaignStatuses.Starting), "stalled start",
+				async campaign => await AbandonStartAsync(campaign, null, nowUtc) ? 1 : 0, cancellationToken);
+		}
+
+		/// <summary>
+		/// Undoes a start that did not finish. The seat goes back to Open first (only while this campaign still holds it), so a failure part way
+		/// leaves the campaign Starting for the stalled-start pass to retry; then Starting → Stopped (conditional: a campaign that became Running is
+		/// never stopped here, and the campaign sweep ends one whose seat was reopened), its queued offers withdrawn, and the stop logged. Never throws,
+		/// and the writes are not cut off by the caller's cancellation.
+		/// </summary>
+		private async Task<bool> AbandonStartAsync(VacancyCampaign campaign, string actorUserId, DateTime nowUtc)
+		{
+			var none = CancellationToken.None;
+			try
+			{
+				var vacancy = await _vacancyRows.GetByIdForDepartmentAsync(campaign.DepartmentId, campaign.StaffingVacancyId);
+				if (vacancy != null && vacancy.Status == (int)VacancyStatuses.Offering && vacancy.VacancyCampaignId == campaign.VacancyCampaignId)
+					await _vacancyRows.TryTransitionAsync(campaign.DepartmentId, vacancy.StaffingVacancyId, (int)VacancyStatuses.Offering, (int)VacancyStatuses.Open,
+						null, null, actorUserId, nowUtc, none);
+				if (!await _campaignRows.TryAbandonStartAsync(campaign.DepartmentId, campaign.VacancyCampaignId, actorUserId, null, nowUtc, none))
+					return false;
+				campaign.Status = (int)VacancyCampaignStatuses.Stopped;
+				await _offerRows.WithdrawOpenAsync(campaign.DepartmentId, campaign.VacancyCampaignId, nowUtc, none);
+				await LogAsync(campaign.DepartmentId, campaign.StaffingVacancyId, VacancyOfferActions.CampaignStopped, nowUtc, campaign.VacancyCampaignId,
+					actorUserId: actorUserId, cancellationToken: none);
+				return true;
+			}
+			catch (Exception ex)
+			{
+				Logging.LogException(ex, $"Hiring assistant: the unfinished start of campaign {campaign.VacancyCampaignId} could not be undone; the stalled-start pass retries.");
+				return false;
+			}
+		}
+
 		public async Task<List<MyVacancyOffer>> GetBatchOffersAsync(int departmentId, string batchKey, string userId)
 		{
 			var result = new List<MyVacancyOffer>();
 			if (string.IsNullOrWhiteSpace(batchKey) || string.IsNullOrWhiteSpace(userId) || !await IsEnabledAsync(departmentId))
 				return result;
 			var now = DateTime.UtcNow;
+			var campaigns = new Dictionary<int, VacancyCampaign>();
 			foreach (var campaign in await _campaignRows.GetForBatchAsync(departmentId, batchKey) ?? new List<VacancyCampaign>())
+				if (campaign != null && campaign.DepartmentId == departmentId && campaign.IsRunning)
+					campaigns[campaign.VacancyCampaignId] = campaign;
+			if (campaigns.Count == 0)
+				return result;
+			var mine = (await _offerRows.GetForBatchUserAsync(departmentId, batchKey, userId) ?? new List<VacancyOffer>())
+				.Where(o => o != null && o.DepartmentId == departmentId && Same(o.UserId, userId)).ToList();
+			// A member holds one seat of a batch: once they hold one, the others are not theirs to answer (even if the sibling cleanup did not run).
+			if (mine.Any(o => o.Status == (int)VacancyOfferStatuses.Accepted))
+				return result;
+			foreach (var offer in mine.OrderBy(o => o.VacancyOfferId))
 			{
-				if (campaign == null || campaign.DepartmentId != departmentId || !campaign.IsRunning)
+				if (!campaigns.TryGetValue(offer.VacancyCampaignId, out var campaign) || result.Any(r => r.Campaign.VacancyCampaignId == campaign.VacancyCampaignId))
 					continue;
-				var offer = (await _offerRows.GetForCampaignAsync(departmentId, campaign.VacancyCampaignId) ?? new List<VacancyOffer>())
-					.FirstOrDefault(o => Same(o.UserId, userId) && (o.Status == (int)VacancyOfferStatuses.Sent || o.Status == (int)VacancyOfferStatuses.Bid) &&
-					                     (!o.ExpiresOn.HasValue || o.ExpiresOn.Value > now));
-				if (offer == null)
+				// A standing bid waits for the award however long that takes; only an unanswered offer runs out.
+				var standing = offer.Status == (int)VacancyOfferStatuses.Bid ||
+				               (offer.Status == (int)VacancyOfferStatuses.Sent && (!offer.ExpiresOn.HasValue || offer.ExpiresOn.Value > now));
+				if (!standing)
 					continue;
 				var vacancy = await _vacancyRows.GetByIdForDepartmentAsync(departmentId, offer.StaffingVacancyId);
 				if (vacancy != null && vacancy.IsOpen)
@@ -436,17 +529,27 @@ namespace Resgrid.Services
 				var refusal = kind == CallbackChargeKinds.Declined || kind == CallbackChargeKinds.NoAnswer || kind == CallbackChargeKinds.ContactError;
 				if (refusal && !string.IsNullOrWhiteSpace(campaign.BatchKey))
 				{
-					var (siblings, seats) = await BatchOffersAsync(campaign, offer.UserId);
+					var siblings = await MemberBatchOffersAsync(campaign, offer.UserId, cancellationToken);
 					if (siblings.Any(o => o.VacancyOfferId != offer.VacancyOfferId && OpenOfferStatuses.Contains(o.Status)))
 						return; // charged when the member's last open offer of the batch resolves
-					if (siblings.Any(o => o.Status == (int)VacancyOfferStatuses.Accepted))
+					// Took a seat, or bid on one (a bid that was outranked is still a yes): not a refusal of the batch.
+					if (siblings.Any(o => o.Status == (int)VacancyOfferStatuses.Accepted || o.Status == (int)VacancyOfferStatuses.NotAwarded))
+						return;
+					// One refusal per batch and member, however many seats resolve at once: the conditional stamp on the member's first offer of
+					// the batch picks the one hook that charges it (at most once: a failed append after the claim is logged, never charged twice).
+					var anchor = siblings.Select(o => o.VacancyOfferId).DefaultIfEmpty(offer.VacancyOfferId).Min();
+					if (!await _offerRows.TryClaimBatchRefusalAsync(campaign.DepartmentId, anchor, DateTime.UtcNow, cancellationToken))
 						return;
 					kind = siblings.Any(o => o.Status == (int)VacancyOfferStatuses.Declined) ? CallbackChargeKinds.Declined
 						: siblings.Any(o => o.Status == (int)VacancyOfferStatuses.Bounced) ? CallbackChargeKinds.ContactError
 						: kind;
-					foreach (var sibling in siblings.Where(o => o.Status != (int)VacancyOfferStatuses.Skipped))
-						if (seats.TryGetValue(sibling.StaffingVacancyId, out var seat))
+					foreach (var seatId in siblings.Where(o => o.Status != (int)VacancyOfferStatuses.Skipped && o.StaffingVacancyId != vacancy?.StaffingVacancyId)
+						         .Select(o => o.StaffingVacancyId).Distinct())
+					{
+						var seat = await _vacancyRows.GetByIdForDepartmentAsync(campaign.DepartmentId, seatId);
+						if (seat != null)
 							highest = Math.Max(highest, CallbackListEngine.HoursOf(seat.StartsOnUtc, seat.EndsOnUtc));
+					}
 				}
 				var flags = CallbackChargeFlags.None;
 				if (campaign.Mode == (int)VacancyCampaignModes.Posting)
@@ -467,26 +570,13 @@ namespace Resgrid.Services
 			}
 		}
 
-		/// <summary>The member's offers across a campaign's batch (fresh) and the batch's vacancies.</summary>
-		private async Task<(List<VacancyOffer> Offers, Dictionary<int, StaffingVacancy> Vacancies)> BatchOffersAsync(VacancyCampaign campaign, string userId)
+		/// <summary>The member's offers across a campaign's batch (fresh, one targeted read); empty for a campaign outside a batch.</summary>
+		private async Task<List<VacancyOffer>> MemberBatchOffersAsync(VacancyCampaign campaign, string userId, CancellationToken cancellationToken)
 		{
-			var offers = new List<VacancyOffer>();
-			var vacancies = new Dictionary<int, StaffingVacancy>();
-			var campaigns = string.IsNullOrWhiteSpace(campaign?.BatchKey)
-				? new List<VacancyCampaign> { campaign }
-				: await _campaignRows.GetForBatchAsync(campaign.DepartmentId, campaign.BatchKey) ?? new List<VacancyCampaign>();
-			foreach (var row in campaigns.Where(c => c != null && c.DepartmentId == campaign.DepartmentId))
-			{
-				offers.AddRange((await _offerRows.GetForCampaignAsync(row.DepartmentId, row.VacancyCampaignId) ?? new List<VacancyOffer>())
-					.Where(o => o != null && Same(o.UserId, userId)));
-				if (!vacancies.ContainsKey(row.StaffingVacancyId))
-				{
-					var vacancy = await _vacancyRows.GetByIdForDepartmentAsync(row.DepartmentId, row.StaffingVacancyId);
-					if (vacancy != null)
-						vacancies[row.StaffingVacancyId] = vacancy;
-				}
-			}
-			return (offers, vacancies);
+			if (string.IsNullOrWhiteSpace(campaign?.BatchKey) || string.IsNullOrWhiteSpace(userId))
+				return new List<VacancyOffer>();
+			return (await _offerRows.GetForBatchUserAsync(campaign.DepartmentId, campaign.BatchKey, userId, cancellationToken) ?? new List<VacancyOffer>())
+				.Where(o => o != null && o.DepartmentId == campaign.DepartmentId && Same(o.UserId, userId)).ToList();
 		}
 
 		/// <summary>True when the member already holds a delivered offer elsewhere in the batch (this one is marked sent without a message).</summary>
@@ -494,29 +584,64 @@ namespace Resgrid.Services
 		{
 			if (string.IsNullOrWhiteSpace(campaign?.BatchKey))
 				return false;
-			var (siblings, _) = await BatchOffersAsync(campaign, offer.UserId);
+			var siblings = await MemberBatchOffersAsync(campaign, offer.UserId, CancellationToken.None);
 			return siblings.Any(o => o.VacancyOfferId != offer.VacancyOfferId && o.ChannelsSent > 0 &&
 			                         (o.Status == (int)VacancyOfferStatuses.Sent || o.Status == (int)VacancyOfferStatuses.Bid));
 		}
 
-		/// <summary>Closes the member's other open offers of the batch with <paramref name="toStatus"/> (each logged). Returns how many.</summary>
+		/// <summary>
+		/// True when the member already holds a seat of the batch (an accepted offer other than <paramref name="offer"/>): an accept path refuses a
+		/// second seat with it, so a member holds one seat even when the sibling cleanup after their first accept did not run.
+		/// </summary>
+		private async Task<bool> HoldsBatchSeatAsync(VacancyCampaign campaign, VacancyOffer offer, CancellationToken cancellationToken)
+		{
+			if (string.IsNullOrWhiteSpace(campaign?.BatchKey) || offer == null)
+				return false;
+			return (await MemberBatchOffersAsync(campaign, offer.UserId, cancellationToken))
+				.Any(o => o.VacancyOfferId != offer.VacancyOfferId && o.Status == (int)VacancyOfferStatuses.Accepted);
+		}
+
+		/// <summary>
+		/// Closes the member's other open offers of the batch with <paramref name="toStatus"/> (each logged). Returns how many. A decline closes
+		/// the seats still waiting for an answer and leaves a standing bid alone (a bid is an answer already: it stands until the award). Runs after
+		/// the member's answer is committed, so it never throws into the caller (the roster assignment follows it) and is not cut off by the caller's
+		/// cancellation; an offer it could not close still resolves by itself (answered, timed out or withdrawn with its campaign).
+		/// </summary>
 		private async Task<int> CloseBatchSiblingsAsync(VacancyCampaign campaign, VacancyOffer offer, VacancyOfferStatuses toStatus, DateTime nowUtc,
 			CancellationToken cancellationToken)
 		{
 			if (string.IsNullOrWhiteSpace(campaign?.BatchKey))
 				return 0;
+			var none = CancellationToken.None;
 			var closed = 0;
-			var (siblings, _) = await BatchOffersAsync(campaign, offer.UserId);
-			foreach (var sibling in siblings.Where(o => o.VacancyOfferId != offer.VacancyOfferId && OpenOfferStatuses.Contains(o.Status)))
+			try
 			{
-				var to = toStatus == VacancyOfferStatuses.Declined && sibling.Status != (int)VacancyOfferStatuses.Sent ? VacancyOfferStatuses.Withdrawn : toStatus;
-				if (!await _offerRows.TryTransitionAsync(sibling.DepartmentId, sibling.VacancyOfferId, sibling.Status, (int)to, nowUtc, null, cancellationToken))
-					continue;
-				sibling.Status = (int)to;
-				closed++;
-				await LogAsync(sibling.DepartmentId, sibling.StaffingVacancyId,
-					to == VacancyOfferStatuses.Declined ? VacancyOfferActions.Declined : VacancyOfferActions.Withdrawn, nowUtc, offer: sibling,
-					actorUserId: to == VacancyOfferStatuses.Declined ? offer.UserId : null, cancellationToken: cancellationToken);
+				var siblings = await MemberBatchOffersAsync(campaign, offer.UserId, none);
+				foreach (var sibling in siblings.Where(o => o.VacancyOfferId != offer.VacancyOfferId && OpenOfferStatuses.Contains(o.Status)))
+				{
+					if (toStatus == VacancyOfferStatuses.Declined && sibling.Status == (int)VacancyOfferStatuses.Bid)
+						continue;
+					var to = toStatus == VacancyOfferStatuses.Declined && sibling.Status != (int)VacancyOfferStatuses.Sent ? VacancyOfferStatuses.Withdrawn : toStatus;
+					try
+					{
+						if (!await _offerRows.TryTransitionAsync(sibling.DepartmentId, sibling.VacancyOfferId, sibling.Status, (int)to, nowUtc, null, none))
+							continue;
+					}
+					catch (Exception ex)
+					{
+						Logging.LogException(ex, $"Hiring assistant: batch offer {sibling.VacancyOfferId} could not be closed after the member answered another seat.");
+						continue;
+					}
+					sibling.Status = (int)to;
+					closed++;
+					await LogAsync(sibling.DepartmentId, sibling.StaffingVacancyId,
+						to == VacancyOfferStatuses.Declined ? VacancyOfferActions.Declined : VacancyOfferActions.Withdrawn, nowUtc, offer: sibling,
+						actorUserId: to == VacancyOfferStatuses.Declined ? offer.UserId : null, cancellationToken: none);
+				}
+			}
+			catch (Exception ex)
+			{
+				Logging.LogException(ex, "Hiring assistant: the member's other batch offers could not be read after they answered a seat.");
 			}
 			return closed;
 		}
@@ -526,7 +651,7 @@ namespace Resgrid.Services
 		#region Posting awards
 
 		/// <summary>
-		/// Postings whose bidding closed: the bidders in list order, each checked again (rostered, on leave, a labor block); the first who
+		/// Postings whose bidding closed: the bidders in list order, each checked again (still an active member, rostered, on leave, a labor block); the first who
 		/// passes wins the seat. Bidders who fail the check are charged skipped with the reason; the others are not awarded (outranked).
 		/// </summary>
 		private async Task<int> RunPostingAwardsAsync(DateTime nowUtc, Func<int, Task<bool>> on, CancellationToken cancellationToken)
@@ -555,17 +680,24 @@ namespace Resgrid.Services
 			{
 				cancellationToken.ThrowIfCancellationRequested();
 				var reason = VacancySkipReasons.None;
-				try
+				// A bidder who left the department (or was disabled or hidden) since bidding is not awarded the seat.
+				var member = await _departments.GetDepartmentMemberAsync(bid.UserId, departmentId, false);
+				if (!DepartmentMemberStateHelper.IsActiveMember(member, departmentId))
+					reason = VacancySkipReasons.Excluded;
+				if (reason == VacancySkipReasons.None)
 				{
-					var conflict = await MemberConflictAsync(vacancy, bid.UserId, nowUtc, cancellationToken);
-					if (conflict == VacancyErrors.OnLeave)
-						reason = VacancySkipReasons.OnLeave;
-					else if (conflict == VacancyErrors.Conflict)
-						reason = VacancySkipReasons.Conflict;
-				}
-				catch (RosterUnavailableException ex)
-				{
-					Logging.LogException(ex, "Hiring assistant: the roster could not be read at a posting award; the award goes ahead.");
+					try
+					{
+						var conflict = await MemberConflictAsync(vacancy, bid.UserId, nowUtc, cancellationToken);
+						if (conflict == VacancyErrors.OnLeave)
+							reason = VacancySkipReasons.OnLeave;
+						else if (conflict == VacancyErrors.Conflict)
+							reason = VacancySkipReasons.Conflict;
+					}
+					catch (RosterUnavailableException ex)
+					{
+						Logging.LogException(ex, "Hiring assistant: the roster could not be read at a posting award; the award goes ahead.");
+					}
 				}
 				if (reason == VacancySkipReasons.None && laborOn)
 				{
@@ -585,9 +717,35 @@ namespace Resgrid.Services
 					}
 					continue;
 				}
-				if (!await _vacancyRows.TryFillAsync(departmentId, vacancy.StaffingVacancyId, bid.UserId, (int)VacancyFillMethods.Offer, nowUtc, bid.UserId,
-					    cancellationToken))
-					break; // filled another way meanwhile; the sweep ends the campaign
+				// Workforce Pro SM6 batch: one claimed seat per member, the same claim the accept path takes. A bidder who already holds another
+				// seat of the batch is passed over for the next bidder in list order.
+				if (!await TryClaimBatchSeatAsync(campaign, bid, cancellationToken))
+					continue;
+				// One statement: the seat is still this campaign's, the campaign still runs and this bid still stands. A stop (which withdraws
+				// the bids and reopens the seat), a withdrawn bid or a fill another way meanwhile all leave the seat alone.
+				bool filled;
+				try
+				{
+					filled = await _vacancyRows.TryFillForCampaignAsync(departmentId, vacancy.StaffingVacancyId, campaign.VacancyCampaignId, bid.VacancyOfferId,
+						bid.UserId, (int)VacancyFillMethods.Offer, nowUtc, bid.UserId, cancellationToken);
+				}
+				catch
+				{
+					await ReleaseBatchSeatAsync(campaign, bid);
+					throw;
+				}
+				if (!filled)
+				{
+					await ReleaseBatchSeatAsync(campaign, bid);
+					// Only this bid went (the member took another seat of the batch): the next bidder in list order. Otherwise the stop or the
+					// sweep ends the campaign, and nobody is told they won.
+					var current = await _campaignRows.GetByIdForDepartmentAsync(departmentId, campaign.VacancyCampaignId);
+					var seatNow = await _vacancyRows.GetByIdForDepartmentAsync(departmentId, vacancy.StaffingVacancyId);
+					if (current != null && current.IsRunning && seatNow != null && seatNow.Status == (int)VacancyStatuses.Offering &&
+					    seatNow.VacancyCampaignId == campaign.VacancyCampaignId)
+						continue;
+					return 0;
+				}
 				winner = bid;
 				break;
 			}
@@ -605,7 +763,10 @@ namespace Resgrid.Services
 				return 0;
 			}
 
+			// The fill committed with the bid standing; a stop that landed just after it withdrew the bid, and the seat is still the member's.
 			if (!await _offerRows.TryTransitionAsync(departmentId, winner.VacancyOfferId, (int)VacancyOfferStatuses.Bid, (int)VacancyOfferStatuses.Accepted, nowUtc,
+				    null, cancellationToken) &&
+			    !await _offerRows.TryTransitionAsync(departmentId, winner.VacancyOfferId, (int)VacancyOfferStatuses.Withdrawn, (int)VacancyOfferStatuses.Accepted, nowUtc,
 				    null, cancellationToken))
 				Logging.LogError($"Hiring assistant: posting offer {winner.VacancyOfferId} won the seat but could not be marked accepted.");
 			winner.Status = (int)VacancyOfferStatuses.Accepted;
@@ -632,7 +793,7 @@ namespace Resgrid.Services
 				await SendOutcomeAsync(campaign, vacancy, other, false, names, nowUtc, cancellationToken);
 			}
 			await EndCampaignAsync(campaign, vacancy, VacancyCampaignStatuses.Filled, winner.UserId, null, nowUtc, cancellationToken);
-			var offersSent = (await _offerRows.GetForCampaignAsync(departmentId, campaign.VacancyCampaignId) ?? new List<VacancyOffer>()).Count(o => o.SentOn.HasValue);
+			var offersSent = (await _offerRows.GetForCampaignAsync(departmentId, campaign.VacancyCampaignId) ?? new List<VacancyOffer>()).Count(WasDelivered);
 			Publish(vacancy, VacancyWorkflowChanges.VacancyFilled, campaign, winner.UserId, nowUtc, offersSent);
 			await SendOutcomeAsync(campaign, vacancy, winner, true, names, nowUtc, cancellationToken);
 			return 1;
@@ -647,7 +808,8 @@ namespace Resgrid.Services
 			var (error, outcome, vacancy, list) = await ForcedHireTargetAsync(request, userId);
 			if (error != HiringErrors.None)
 				return outcome;
-			return await ForceHireCoreAsync(vacancy, list, request, null, true, DateTime.UtcNow, cancellationToken);
+			// The manager's selection, exactly as ForceHireAsync makes it, so the member the confirmation shows is the member it assigns.
+			return await ForceHireCoreAsync(vacancy, list, request, null, true, false, DateTime.UtcNow, cancellationToken);
 		}
 
 		public async Task<HiringOutcome<ForcedHireResult>> ForceHireAsync(ForcedHireRequest request, VacancyActor actor, CancellationToken cancellationToken = default)
@@ -655,13 +817,14 @@ namespace Resgrid.Services
 			var (error, outcome, vacancy, list) = await ForcedHireTargetAsync(request, actor?.UserId);
 			if (error != HiringErrors.None)
 				return outcome;
-			return await ForceHireCoreAsync(vacancy, list, request, actor, false, DateTime.UtcNow, cancellationToken);
+			return await ForceHireCoreAsync(vacancy, list, request, actor, false, false, DateTime.UtcNow, cancellationToken);
 		}
 
 		/// <summary>
-		/// The vacancy (managed by the actor, open, not over) and the mandatory list (asked for, else the vacancy's first matching one). Forced
-		/// hire needs Manage Callback Lists (shifts plan §9: the permission covers forced hire) on top of Manage Vacancies on the vacancy, a
-		/// licensed add-on and the actor's seat.
+		/// The vacancy (managed by the actor, open, not over; a holdover may also take a started seat the start-time sweep expired unfilled) and
+		/// the mandatory list (asked for, else the vacancy's first matching one; either way one that matches the vacancy). Forced hire needs Manage
+		/// Callback Lists (shifts plan §9: the permission covers forced hire) on top of Manage Vacancies on the vacancy, a licensed add-on and the
+		/// actor's seat.
 		/// </summary>
 		private async Task<(HiringErrors Error, HiringOutcome<ForcedHireResult> Outcome, StaffingVacancy Vacancy, CallbackList List)> ForcedHireTargetAsync(
 			ForcedHireRequest request, string userId)
@@ -679,9 +842,10 @@ namespace Resgrid.Services
 			if (error != VacancyErrors.None)
 				return (HiringErrors.Vacancy, HiringOutcome<ForcedHireResult>.FromVacancy(error), null, null);
 			var now = DateTime.UtcNow;
-			if (!vacancy.IsOpen)
+			// A holdover keeps someone past the end of their shift: the seat may already have started (and the start-time sweep may have marked
+			// it Expired unfilled) until it ends; otherwise it must be open and not started. Cancelled and filled seats never qualify.
+			if (!vacancy.IsOpen && !(request.IsHoldover && vacancy.Status == (int)VacancyStatuses.Expired))
 				return (HiringErrors.Vacancy, HiringOutcome<ForcedHireResult>.FromVacancy(VacancyErrors.NotOpen), null, null);
-			// A holdover keeps someone past the end of their shift: the seat may already have started; otherwise it must not have.
 			if (vacancy.EndsOnUtc <= now || (!request.IsHoldover && vacancy.StartsOnUtc <= now))
 				return (HiringErrors.Vacancy, HiringOutcome<ForcedHireResult>.FromVacancy(VacancyErrors.AlreadyStarted), null, null);
 
@@ -692,26 +856,35 @@ namespace Resgrid.Services
 			return (HiringErrors.None, null, vacancy, list);
 		}
 
+		/// <summary>
+		/// The mandatory list for the vacancy: <paramref name="callbackListId"/> when it is one of the vacancy's matching mandatory lists (active,
+		/// mandatory, and its shift, role and group rules cover the seat), else none; with no id the first matching one.
+		/// </summary>
 		private async Task<CallbackList> MandatoryListAsync(StaffingVacancy vacancy, int? callbackListId)
 		{
-			if (callbackListId.HasValue)
-			{
-				var list = await _hiring.Value.FindListAsync(vacancy.DepartmentId, callbackListId.Value);
-				return list != null && list.IsActive && (list.FillKinds & (int)CallbackFillKinds.Mandatory) != 0 ? list : null;
-			}
-			return (await _hiring.Value.MatchListsAsync(vacancy, CallbackFillKinds.Mandatory) ?? new List<CallbackList>()).FirstOrDefault();
+			var matches = (await _hiring.Value.MatchListsAsync(vacancy, CallbackFillKinds.Mandatory) ?? new List<CallbackList>()).Where(l => l != null).ToList();
+			return callbackListId.HasValue ? matches.FirstOrDefault(l => l.CallbackListId == callbackListId.Value) : matches.FirstOrDefault();
 		}
 
 		/// <summary>
+		/// The mandatory list a voluntary list's forced hire (escalation, the chain's last step) uses: the policy's when it names one, else the list
+		/// itself when it ranks mandatory fills (<see cref="CallbackListPolicy.MandatoryListId"/>), else null (the vacancy's first matching one).
+		/// </summary>
+		private static int? ForcedHireListId(CallbackList source, CallbackListPolicy policy) =>
+			policy?.MandatoryListId ?? (source != null && (source.FillKinds & (int)CallbackFillKinds.Mandatory) != 0 ? source.CallbackListId : (int?)null);
+
+		/// <summary>
 		/// Forced hire from a mandatory list: the next member (in list order, passing over members who cannot take the seat, each with the reason),
-		/// or the chosen member with an override reason (eligible members above are bypassed). <paramref name="preview"/>: no writes. A system
-		/// forced hire (escalation, the chain's last step; null actor) takes no chosen member and passes over anyone a labor rule stops.
+		/// or the chosen member with an override reason (eligible members above are bypassed). <paramref name="preview"/>: no writes. A manager's
+		/// selection (preview and forced hire alike) keeps a member a labor rule stops at offer, since the assignment goes through the labor gate
+		/// with its reason; a <paramref name="systemSelection"/> (escalation, the chain's last step) takes no chosen member and passes over anyone a
+		/// labor rule stops. <see cref="ForcedHireRequest.ExpectedUserId"/> is checked before any write: a different pick fails Conflict.
 		/// </summary>
 		private async Task<HiringOutcome<ForcedHireResult>> ForceHireCoreAsync(StaffingVacancy vacancy, CallbackList list, ForcedHireRequest request,
-			VacancyActor actor, bool preview, DateTime nowUtc, CancellationToken cancellationToken)
+			VacancyActor actor, bool preview, bool systemSelection, DateTime nowUtc, CancellationToken cancellationToken)
 		{
 			var departmentId = vacancy.DepartmentId;
-			var ranking = await _hiring.Value.RankForVacancyAsync(departmentId, list.CallbackListId, vacancy, actor?.UserId, cancellationToken);
+			var ranking = await _hiring.Value.RankForVacancyAsync(departmentId, list.CallbackListId, vacancy, actor?.UserId, cancellationToken, preview);
 			if (ranking == null)
 				return HiringOutcome<ForcedHireResult>.Fail(HiringErrors.NotFound);
 			List<CampaignCandidate> evaluated;
@@ -727,7 +900,7 @@ namespace Resgrid.Services
 			foreach (var candidate in evaluated.Where(c => c != null && !string.IsNullOrWhiteSpace(c.UserId)))
 				byUser[candidate.UserId] = candidate;
 
-			var chosen = string.IsNullOrWhiteSpace(request?.ChosenUserId) ? null : request.ChosenUserId.Trim();
+			var chosen = systemSelection || string.IsNullOrWhiteSpace(request?.ChosenUserId) ? null : request.ChosenUserId.Trim();
 			var passed = new List<CampaignCandidate>();
 			CallbackRankedEntry pick = null;
 			foreach (var entry in ranking.Entries.OrderBy(e => e.Position))
@@ -739,7 +912,7 @@ namespace Resgrid.Services
 					: candidate.SkipReason == VacancySkipReasons.NoChannel ? VacancySkipReasons.None
 					: candidate.SkipReason;
 				// A manager's forced hire goes through the labor gate with its reason; only the system passes over a member a rule stops.
-				if (reason == VacancySkipReasons.NotRested && actor != null)
+				if (reason == VacancySkipReasons.NotRested && !systemSelection)
 					reason = VacancySkipReasons.None;
 				var line = new CampaignCandidate
 				{
@@ -787,6 +960,9 @@ namespace Resgrid.Services
 			};
 			if (preview)
 				return HiringOutcome<ForcedHireResult>.Ok(result);
+			// The confirmation showed one member: when the order now picks someone else, nobody is assigned and the manager sees the new pick.
+			if (!string.IsNullOrWhiteSpace(request?.ExpectedUserId) && !Same(pick.UserId, request.ExpectedUserId.Trim()))
+				return HiringOutcome<ForcedHireResult>.Fail(HiringErrors.Conflict);
 
 			var member = await _departments.GetDepartmentMemberAsync(pick.UserId, departmentId, false);
 			if (!DepartmentMemberStateHelper.IsCurrentMember(member, departmentId))
@@ -818,44 +994,71 @@ namespace Resgrid.Services
 			var snapshot = await _hiring.Value.SnapshotAsync(ranking, CallbackSnapshotPurposes.ForcedHire, vacancy.StaffingVacancyId, null, actor?.UserId,
 				cancellationToken);
 			result.Snapshot = snapshot;
-			if (!await _vacancyRows.TryFillAsync(departmentId, vacancy.StaffingVacancyId, userId, (int)VacancyFillMethods.ForcedHire, nowUtc, actor?.UserId,
-				    cancellationToken))
+			// A holdover of a seat the start-time sweep expired unfilled takes it from Expired (only while it has not ended); otherwise Open/Offering.
+			var filled = vacancy.Status == (int)VacancyStatuses.Expired
+				? request?.IsHoldover == true && await _vacancyRows.TryFillHoldoverAsync(departmentId, vacancy.StaffingVacancyId, userId,
+					(int)VacancyFillMethods.ForcedHire, nowUtc, actor?.UserId, cancellationToken)
+				: await _vacancyRows.TryFillAsync(departmentId, vacancy.StaffingVacancyId, userId, (int)VacancyFillMethods.ForcedHire, nowUtc, actor?.UserId,
+					cancellationToken);
+			if (!filled)
 				return HiringOutcome<ForcedHireResult>.FromVacancy(VacancyErrors.NotOpen);
 			vacancy.Status = (int)VacancyStatuses.Filled;
 			vacancy.FilledByUserId = userId;
 			vacancy.FilledVia = (int)VacancyFillMethods.ForcedHire;
 			vacancy.FilledOn = nowUtc;
+
+			// The seat is the member's from here: the follow-up work is not cut off by the caller's cancellation, the roster assignment comes
+			// first, and nothing after the fill (the override record, the ledger) can keep it from running.
+			var committed = CancellationToken.None;
 			if (gate != null)
 			{
 				try
 				{
-					await _labor.Value.CompleteGateAsync(gate, actor?.UserId, cancellationToken);
+					await _labor.Value.CompleteGateAsync(gate, actor?.UserId, committed);
 				}
 				catch (Exception ex)
 				{
 					Logging.LogException(ex, "Hiring assistant: the labor rule override of a forced hire could not be recorded.");
 				}
 			}
+			await AssignAsync(vacancy, userId, actor?.UserId, committed);
 
-			// The ledger: every member passed over with the reason, then the forced hire (no hours by default).
+			// The ledger: every member passed over with the reason, then the forced hire (no hours by default). Evidence: a failed charge is
+			// logged and never undoes the hire.
+			async Task Charge(string memberId, CallbackChargeKinds kind, int? reasonCode)
+			{
+				try
+				{
+					await _hiring.Value.RecordOutcomeAsync(departmentId, list.CallbackListId, memberId, kind, vacancy, null, null, snapshot?.CallbackListSnapshotId,
+						reasonCode, actor?.UserId, 0m, CallbackChargeFlags.Mandatory, committed);
+				}
+				catch (Exception ex)
+				{
+					Logging.LogException(ex, $"Hiring assistant: a forced hire charge ({kind}) for vacancy {vacancy.StaffingVacancyId} could not be recorded.");
+				}
+			}
 			foreach (var line in passed)
-				await _hiring.Value.RecordOutcomeAsync(departmentId, list.CallbackListId, line.UserId,
-					line.Bypassed ? CallbackChargeKinds.Bypassed : CallbackChargeKinds.Skipped, vacancy, null, null, snapshot?.CallbackListSnapshotId,
-					line.Bypassed ? overrideReason : (int)line.SkipReason, actor?.UserId, 0m, CallbackChargeFlags.Mandatory, cancellationToken);
-			await _hiring.Value.RecordOutcomeAsync(departmentId, list.CallbackListId, userId, CallbackChargeKinds.ForcedHire, vacancy, null, null,
-				snapshot?.CallbackListSnapshotId, passed.Any(p => p.Bypassed) ? overrideReason : (int?)null, actor?.UserId, 0m, CallbackChargeFlags.Mandatory,
-				cancellationToken);
+				await Charge(line.UserId, line.Bypassed ? CallbackChargeKinds.Bypassed : CallbackChargeKinds.Skipped,
+					line.Bypassed ? overrideReason : (int)line.SkipReason);
+			await Charge(userId, CallbackChargeKinds.ForcedHire, passed.Any(p => p.Bypassed) ? overrideReason : (int?)null);
 
-			await AssignAsync(vacancy, userId, actor?.UserId, cancellationToken);
 			await LogAsync(departmentId, vacancy.StaffingVacancyId, VacancyOfferActions.ForcedHire, nowUtc, runningCampaignId, userId: userId,
-				reasonCode: passed.Any(p => p.Bypassed) ? overrideReason : (int?)null, actorUserId: actor?.UserId, cancellationToken: cancellationToken);
+				reasonCode: passed.Any(p => p.Bypassed) ? overrideReason : (int?)null, actorUserId: actor?.UserId, cancellationToken: committed);
 
 			VacancyCampaign campaign = null;
 			if (runningCampaignId.HasValue)
 			{
-				campaign = await _campaignRows.GetByIdForDepartmentAsync(departmentId, runningCampaignId.Value);
-				if (campaign != null && campaign.IsRunning)
-					await EndCampaignAsync(campaign, vacancy, VacancyCampaignStatuses.Filled, actor?.UserId, null, nowUtc, cancellationToken);
+				try
+				{
+					campaign = await _campaignRows.GetByIdForDepartmentAsync(departmentId, runningCampaignId.Value);
+					if (campaign != null && campaign.IsRunning)
+						await EndCampaignAsync(campaign, vacancy, VacancyCampaignStatuses.Filled, actor?.UserId, null, nowUtc, committed);
+				}
+				catch (Exception ex)
+				{
+					// The campaign sweep ends a running campaign whose seat is filled.
+					Logging.LogException(ex, $"Hiring assistant: the campaign of force-hired vacancy {vacancy.StaffingVacancyId} could not be ended.");
+				}
 			}
 
 			Audit(departmentId, actor, AuditLogTypes.ForcedHireAssigned, before, new
@@ -887,7 +1090,7 @@ namespace Resgrid.Services
 				}, userId);
 			Publish(vacancy, VacancyWorkflowChanges.VacancyFilled, campaign, actor?.UserId, nowUtc);
 			_hiring.Value.PublishForcedHire(list, vacancy, userId, actor?.UserId, nowUtc);
-			await NotifyForcedHireAsync(vacancy, userId, cancellationToken);
+			await NotifyForcedHireAsync(vacancy, userId, committed);
 			return HiringOutcome<ForcedHireResult>.Ok(result);
 		}
 
@@ -925,18 +1128,18 @@ namespace Resgrid.Services
 				var list = await _hiring.Value.FindListAsync(campaign.DepartmentId, campaign.CallbackListId.Value);
 				if (list == null)
 					return;
-				var (_, forcedHireLast) = await _hiring.Value.ResolveChainAsync(list, vacancy);
+				var (_, forcedHireLast) = await _hiring.Value.ResolveChainAsync(list, vacancy, (CallbackFillKinds)campaign.FillKind);
 				if (!forcedHireLast)
 					return;
 				var fresh = await _vacancyRows.GetByIdForDepartmentAsync(vacancy.DepartmentId, vacancy.StaffingVacancyId);
 				if (fresh == null || fresh.Status != (int)VacancyStatuses.Open || fresh.StartsOnUtc <= nowUtc)
 					return;
 				var policy = CallbackListPolicy.FromJson(list.Policy);
-				var mandatory = await MandatoryListAsync(fresh, policy.MandatoryListId);
+				var mandatory = await MandatoryListAsync(fresh, ForcedHireListId(list, policy));
 				if (mandatory == null)
 					return;
 				var outcome = await ForceHireCoreAsync(fresh, mandatory, new ForcedHireRequest { DepartmentId = fresh.DepartmentId, StaffingVacancyId = fresh.StaffingVacancyId },
-					null, false, nowUtc, cancellationToken);
+					null, false, true, nowUtc, cancellationToken);
 				if (!outcome.Succeeded)
 					Logging.LogInfo($"Hiring assistant: the chain's forced hire for vacancy {fresh.StaffingVacancyId} did not go ahead ({outcome.Error}/{outcome.VacancyError}).");
 			}
@@ -955,8 +1158,9 @@ namespace Resgrid.Services
 		#region Escalation and auto-start
 
 		/// <summary>
-		/// Voluntary ranked callbacks still unfilled at their list's escalation lead: logged once per vacancy (Escalated), then managers are told
-		/// (Notify) or the running campaign stops and the seat is forced from the mandatory list (Automatic; managers are told if that fails).
+		/// Voluntary ranked callbacks still unfilled at their list's escalation lead: managers are told (Notify) or the running campaign stops and
+		/// the seat is forced from the mandatory list (Automatic; managers are told if that fails), then the vacancy is logged Escalated (once: a
+		/// vacancy with the record is done; one without it is still pending and the next pass resumes it).
 		/// </summary>
 		private async Task<int> RunEscalationsAsync(DateTime nowUtc, Func<int, Task<bool>> on, CancellationToken cancellationToken)
 		{
@@ -983,8 +1187,9 @@ namespace Resgrid.Services
 				if (log.Any(e => e != null && e.Action == (int)VacancyOfferActions.Escalated))
 					return 0;
 
-				await LogAsync(vacancy.DepartmentId, vacancy.StaffingVacancyId, VacancyOfferActions.Escalated, nowUtc, campaign.VacancyCampaignId,
-					reasonCode: policy.EscalationMode, cancellationToken: cancellationToken);
+				// Escalated is the completion record: it is written after the hire or the notice, so a pass cut off part way leaves the
+				// vacancy pending and the next pass resumes it (the stop and the forced hire are conditional writes, safe to repeat; the notice
+				// can go twice only if the pass dies between sending it and writing the record).
 				var forced = false;
 				if (policy.EscalationMode == (int)CallbackEscalationModes.Automatic)
 				{
@@ -992,16 +1197,19 @@ namespace Resgrid.Services
 						await EndCampaignAsync(campaign, vacancy, VacancyCampaignStatuses.Stopped, null, (int)VacancyReasonCodes.Escalated, nowUtc, cancellationToken,
 							VacancyOfferActions.CampaignStopped);
 					var fresh = await _vacancyRows.GetByIdForDepartmentAsync(vacancy.DepartmentId, vacancy.StaffingVacancyId) ?? vacancy;
-					var mandatory = fresh.Status == (int)VacancyStatuses.Open ? await MandatoryListAsync(fresh, policy.MandatoryListId) : null;
+					var mandatory = fresh.Status == (int)VacancyStatuses.Open ? await MandatoryListAsync(fresh, ForcedHireListId(list, policy)) : null;
 					if (mandatory != null)
 					{
 						var outcome = await ForceHireCoreAsync(fresh, mandatory,
-							new ForcedHireRequest { DepartmentId = fresh.DepartmentId, StaffingVacancyId = fresh.StaffingVacancyId }, null, false, nowUtc, cancellationToken);
+							new ForcedHireRequest { DepartmentId = fresh.DepartmentId, StaffingVacancyId = fresh.StaffingVacancyId }, null, false, true, nowUtc,
+							cancellationToken);
 						forced = outcome.Succeeded;
 					}
 				}
 				if (!forced)
 					await NotifyEscalationAsync(vacancy, cancellationToken);
+				await LogAsync(vacancy.DepartmentId, vacancy.StaffingVacancyId, VacancyOfferActions.Escalated, nowUtc, campaign.VacancyCampaignId,
+					reasonCode: policy.EscalationMode, cancellationToken: CancellationToken.None);
 				return 1;
 			}, cancellationToken);
 		}

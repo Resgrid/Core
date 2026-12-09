@@ -50,13 +50,15 @@ namespace Resgrid.Web.Areas.User.Controllers
 		private readonly IProtectedGrantContext _grant;
 		private readonly IDepartmentGroupsService _groups;
 		private readonly IStringLocalizer<Resgrid.Localization.Areas.User.LaborAnalytics.LaborAnalytics> _strings;
+		private readonly IDepartmentDataProtectionService _protection;
 
 		private LaborAnalyticsAccess _access;
 
 		public LaborAnalyticsController(ILaborAnalyticsService analytics, IWorkforceProAccessService workforcePro, IProtectedGrantContext grant,
-			IDepartmentGroupsService groups, IStringLocalizer<Resgrid.Localization.Areas.User.LaborAnalytics.LaborAnalytics> strings)
+			IDepartmentGroupsService groups, IStringLocalizer<Resgrid.Localization.Areas.User.LaborAnalytics.LaborAnalytics> strings,
+			IDepartmentDataProtectionService protection)
 		{
-			_analytics = analytics; _workforcePro = workforcePro; _grant = grant; _groups = groups; _strings = strings;
+			_analytics = analytics; _workforcePro = workforcePro; _grant = grant; _groups = groups; _strings = strings; _protection = protection;
 		}
 
 		// ---------------------------------------------------------------- request plumbing
@@ -224,7 +226,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 				default: return NotFound();
 			}
 			Section(ActionByView[view], L("View_" + view));
-			var revealed = grant != null && report.MoneyIncluded;
+			// Any protected figure on the page (pay amounts, or the forecast's revealed budget) keeps the grant's expiry and conceal hook.
+			var revealed = grant != null && LaborReportPage.ShowsProtectedFigures(report, Access);
 			return View(page, new LaborReportPage
 			{
 				View = view, Action = ActionByView[view], Report = report, Form = LaborFilterForm.Of(filter), Access = Access,
@@ -268,7 +271,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 		{
 			Section("Budgets", L("Budgets"));
 			var budgets = await _analytics.GetBudgetsAsync(Actor, archived);
-			var revealed = grant != null && Access.CanSeeMoney && budgets.All(b => !b.Withheld);
+			// A partial reveal (one envelope unreadable) still shows the others' figures, so they keep the grant's expiry and conceal hook.
+			var revealed = grant != null && Access.CanSeeMoney && budgets.Any(LaborBudgetsView.ShowsFigures);
 			return View("Budgets", new LaborBudgetsView
 			{
 				Access = Access, Budgets = budgets, IncludeArchived = archived, ProtectedGrant = revealed ? grant : null, ProtectedGrantExpiresOnUtc = revealed ? expires : null
@@ -287,7 +291,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 		private async Task<IActionResult> BudgetView(string id, string grant, DateTime? expires)
 		{
-			var budget = string.IsNullOrWhiteSpace(id) ? new LaborBudgetView { StartDate = new DateTime(DateTime.UtcNow.Year, 1, 1), EndDate = new DateTime(DateTime.UtcNow.Year, 12, 31) }
+			// A new budget defaults to the department's own calendar year (on 1 January UTC it can still be 31 December there).
+			var year = (DepartmentTime.From(ViewData)?.Now ?? DateTime.UtcNow).Year;
+			var budget = string.IsNullOrWhiteSpace(id) ? new LaborBudgetView { StartDate = new DateTime(year, 1, 1), EndDate = new DateTime(year, 12, 31) }
 				: await _analytics.GetBudgetAsync(Actor, id);
 			Section("Budgets", string.IsNullOrWhiteSpace(id) ? L("NewBudget") : budget.Name);
 			// A budget covers the department or one group (station); the picker is the department's groups (managers are department-wide).
@@ -296,19 +302,38 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var revealed = grant != null && !budget.Withheld && !budget.FiguresHidden && !string.IsNullOrWhiteSpace(id);
 			return View("Budget", new LaborBudgetEditView
 			{
-				Access = Access, Budget = budget, Groups = groups, ProtectedGrant = revealed ? grant : null, ProtectedGrantExpiresOnUtc = revealed ? expires : null
+				Access = Access, Budget = budget, Groups = groups, ProtectedGrant = revealed ? grant : null, ProtectedGrantExpiresOnUtc = revealed ? expires : null,
+				// Figures typed here are sealed on save, which needs a write grant where the department encrypts new writes (a new budget, or a new
+				// amount on a page that never revealed): the form then acquires one in place and posts it with what was typed.
+				FiguresNeedGrant = Access.CanManage && Access.CanSeeMoney && await SealsNewWritesAsync()
 			});
+		}
+
+		/// <summary>Whether the department envelope-encrypts new writes (a failed lookup reads as no: the save then refuses with ProtectedDataRequired).</summary>
+		private async Task<bool> SealsNewWritesAsync()
+		{
+			try { return await _protection.ShouldEncryptNewWritesAsync(DepartmentId); }
+			catch (Exception ex)
+			{
+				Resgrid.Framework.Logging.LogException(ex, "Labor analytics: the protection state could not be read for the budget form.");
+				return false;
+			}
 		}
 
 		[HttpPost, ValidateAntiForgeryToken]
 		public async Task<IActionResult> SaveBudget(LaborBudgetForm form)
 		{
 			form ??= new LaborBudgetForm();
-			var amount = TimePayForm.Decimal(form.OvertimeAmount);
+			// Typed figures: a decimal comma is read as the point, and text that is not a number is refused (never read as blank, which keeps the
+			// sealed figures on an edit).
+			var amount = LaborForm.Decimal(form.OvertimeAmount);
+			var hours = LaborForm.Decimal(form.OvertimeHours);
+			if (amount == null && !string.IsNullOrWhiteSpace(form.OvertimeAmount) || hours == null && !string.IsNullOrWhiteSpace(form.OvertimeHours))
+				throw new LaborAnalyticsException(400, "InvalidAmount");
 			var saved = await _analytics.SaveBudgetAsync(Actor, new LaborBudgetInput
 			{
 				Id = string.IsNullOrWhiteSpace(form.Id) ? null : form.Id, Name = form.Name, StartDate = ParseDate(form.StartDate) ?? default, EndDate = ParseDate(form.EndDate) ?? default,
-				GroupId = form.GroupId is > 0 ? form.GroupId : null, OvertimeAmount = amount, OvertimeHours = amount.HasValue ? TimePayForm.Decimal(form.OvertimeHours) : null,
+				GroupId = form.GroupId is > 0 ? form.GroupId : null, OvertimeAmount = amount, OvertimeHours = amount.HasValue ? hours : null,
 				Note = amount.HasValue ? form.Note : null, IsArchived = form.IsArchived, Revision = form.Revision
 			});
 			Flash(L("BudgetSaved"));

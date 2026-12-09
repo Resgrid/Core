@@ -21,7 +21,7 @@ namespace Resgrid.Web.Services.Models.v4.LaborAnalytics
 		public DateTime? StartDate { get; set; }
 		public DateTime? EndDate { get; set; }
 		public bool IsArchived { get; set; }
-		/// <summary>The Revision the caller read (0 for a new source; a stale one is 409 Conflict).</summary>
+		/// <summary>The Revision the caller read: 0 for a new source; required on a change (400 InvalidInput without it, 409 Conflict when stale).</summary>
 		public int Revision { get; set; }
 	}
 }

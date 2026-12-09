@@ -70,6 +70,10 @@
     <value>Redacta propuestas para los huecos de cobertura próximos: mover a un miembro, intercambiar un día o cubrir con un miembro concreto. Solo se proponen miembros que permiten las comprobaciones de cuadrante, disponibilidad, permisos, roles y reglas laborales.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="SpanCapped" xml:space="preserve">
+    <value>El asistente mira {0} días hacia adelante; los huecos posteriores no se incluyen en el borrador.</value>
+    <comment>machine-translated</comment>
+  </data>
   <data name="DraftButton" xml:space="preserve">
     <value>Redactar con el asistente</value>
     <comment>machine-translated</comment>
@@ -119,7 +123,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="NoGaps" xml:space="preserve">
-    <value>No hay huecos de cobertura próximos.</value>
+    <value>No hay huecos de cobertura en los próximos {0} días.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="NoProposals" xml:space="preserve">
@@ -180,6 +184,10 @@
   </data>
   <data name="Fact.RecentHours" xml:space="preserve">
     <value>{0} h de servicio en los últimos {1} días</value>
+    <comment>machine-translated</comment>
+  </data>
+  <data name="Fact.ExtraHours" xml:space="preserve">
+    <value>{0} h más que el turno que sustituye</value>
     <comment>machine-translated</comment>
   </data>
   <data name="Fact.CampaignOrder" xml:space="preserve">

@@ -49,6 +49,9 @@ namespace Resgrid.Model.ShiftPacks
 		/// <summary>The automatic sync before a report was skipped because one ran for the year moments ago.</summary>
 		public bool Skipped { get; set; }
 
+		/// <summary>The department is locked for a maintenance operation (data entry paused): nothing was written and the run is not complete.</summary>
+		public bool Locked { get; set; }
+
 		/// <summary>Sources that could not be read this run ("calls", "onscene", "training", "calendar", "roster").</summary>
 		public List<string> NotRead { get; set; } = new List<string>();
 	}
@@ -137,7 +140,7 @@ namespace Resgrid.Model.ShiftPacks
 		public bool OwnOnly { get; set; }
 		/// <summary>The sync that ran before the report (null when none ran).</summary>
 		public ActivityPointsSyncResult Sync { get; set; }
-		/// <summary>The ledger read stopped at <see cref="ActivityPointsLimits.MaxLedgerRows"/> rows: totals may be low.</summary>
+		/// <summary>The year's ledger has more than <see cref="ActivityPointsLimits.MaxLedgerRows"/> rows and the read stopped there: totals may be low.</summary>
 		public bool Truncated { get; set; }
 		/// <summary>The report covers a year that has not ended.</summary>
 		public bool YearInProgress { get; set; }

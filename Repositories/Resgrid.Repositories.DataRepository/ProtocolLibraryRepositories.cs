@@ -170,10 +170,18 @@ namespace Resgrid.Repositories.DataRepository
 			return changed == 1;
 		}
 
+		public Task CancelSchedulesAsync(int departmentId, int protocolId, CancellationToken cancellationToken) =>
+			ExecuteAsync($"UPDATE {Tbl("ProtocolVersions")} SET {Col("EffectiveOn")} = NULL, {Col("ExpiresOn")} = NULL, {Col("PublishedByUserId")} = NULL, " +
+				$"{Col("RowVersion")} = {Col("RowVersion")} + 1 WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("DispatchProtocolId")} = {P}ProtocolId " +
+				$"AND {Col("Status")} = {(int)ProtocolVersionStatuses.Approved} AND {Col("EffectiveOn")} IS NOT NULL",
+				new { DepartmentId = departmentId, ProtocolId = protocolId }, cancellationToken);
+
 		public async Task<List<ProtocolVersion>> GetDueActivationsAsync(DateTime utcNow, int take)
 		{
 			return (await QueryAsync<ProtocolVersion>(
-				$"SELECT {Select(false)} FROM {Tbl("ProtocolVersions")} WHERE {Col("Status")} = {(int)ProtocolVersionStatuses.Approved} AND {Col("EffectiveOn")} IS NOT NULL " +
+				$"SELECT {Select(false)} FROM {Tbl("ProtocolVersions")} v WHERE {Col("Status")} = {(int)ProtocolVersionStatuses.Approved} " +
+				$"AND EXISTS (SELECT 1 FROM {Tbl("DispatchProtocols")} p WHERE p.{Col("DepartmentId")} = v.{Col("DepartmentId")} " +
+				$"AND p.{Col("DispatchProtocolId")} = v.{Col("DispatchProtocolId")} AND p.{Col("IsDeleted")} = {(IsPostgres ? "false" : "0")}) " +
 				$"AND {Col("EffectiveOn")} <= {P}Now ORDER BY {Col("EffectiveOn")}, {Col("ProtocolVersionId")} {Take()}",
 				new { Now = DatabaseTimestamp(utcNow), Take = Math.Max(1, take) })).ToList();
 		}
@@ -390,10 +398,83 @@ namespace Resgrid.Repositories.DataRepository
 		public ProtocolLibraryRepository(IConnectionProvider connectionProvider, SqlConfiguration sqlConfiguration, IUnitOfWork unitOfWork, IQueryFactory queryFactory)
 			: base(connectionProvider, sqlConfiguration, unitOfWork, queryFactory) { }
 
+		// Department-wide counts, audience checks and pinned links need only these fields.
+		public async Task<List<DispatchProtocol>> GetLibraryHeadersAsync(int departmentId) =>
+			(await QueryAsync<DispatchProtocol>(
+				$"SELECT {Cols("DepartmentId", "DispatchProtocolId", "Name", "Code", "Number", "Kind", "CategoryId", "OwnerUserId", "Status", "CurrentVersionId", "IsDisabled", "NextReviewOn")} " +
+				$"FROM {Tbl("DispatchProtocols")} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("IsDeleted")} = {(IsPostgres ? "false" : "0")}",
+				new { DepartmentId = departmentId })).ToList();
+
+		public async Task<List<ProtocolVersion>> GetLibraryLabelsAsync(int departmentId, bool includeOpen)
+		{
+			var open = includeOpen ? $" OR v.{Col("Status")} IN ({(int)ProtocolVersionStatuses.Draft}, {(int)ProtocolVersionStatuses.InReview}, {(int)ProtocolVersionStatuses.Approved})" : "";
+			return (await QueryAsync<ProtocolVersion>(
+				$"SELECT v.{Col("ProtocolVersionId")}, v.{Col("DispatchProtocolId")}, v.{Col("Status")}, v.{Col("Major")}, v.{Col("Minor")}, v.{Col("EffectiveOn")} " +
+				$"FROM {Tbl("ProtocolVersions")} v JOIN {Tbl("DispatchProtocols")} p ON p.{Col("DispatchProtocolId")} = v.{Col("DispatchProtocolId")} AND p.{Col("DepartmentId")} = v.{Col("DepartmentId")} " +
+				$"WHERE p.{Col("DepartmentId")} = {P}DepartmentId AND p.{Col("IsDeleted")} = {(IsPostgres ? "false" : "0")} AND (v.{Col("ProtocolVersionId")} = p.{Col("CurrentVersionId")}{open})",
+				new { DepartmentId = departmentId })).ToList();
+		}
+
+		public async Task<(List<int> Ids, int Page, int Pages)> GetLibraryPageAsync(int departmentId, int[] eligible, string query, int page, int size)
+		{
+			if (eligible.Length == 0) return (new(), 1, 1);
+			size = Math.Clamp(size, 1, 100);
+			// Apply audience and facet eligibility before paging. One parameter avoids SQL Server's parameter limit.
+			var allowed = IsPostgres ? InList("DispatchProtocolId", "Ids")
+				: $"{Col("DispatchProtocolId")} IN (SELECT CONVERT(int, [value]) FROM OPENJSON(@Ids))";
+			var where = $"FROM {Tbl("DispatchProtocols")} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("IsDeleted")} = {(IsPostgres ? "false" : "0")} AND {allowed}";
+			if (!string.IsNullOrWhiteSpace(query))
+			{
+				var terms = new[] { "Name", "Code", "Number", "Tags" }.Select(c => IsPostgres
+					? $"strpos(lower({Col(c)}::text), lower(@Query)) > 0"
+					: $"CHARINDEX(LOWER(@Query), LOWER({Col(c)})) > 0");
+				where += " AND (" + string.Join(" OR ", terms) + ")";
+			}
+			var args = new DynamicParameters();
+			args.Add("DepartmentId", departmentId);
+			if (IsPostgres) args.Add("Ids", eligible);
+			else args.Add("Ids", Newtonsoft.Json.JsonConvert.SerializeObject(eligible));
+			args.Add("Query", query);
+			var count = await QueryFirstOrDefaultAsync<int>("SELECT COUNT(*) " + where, args);
+			var pages = Math.Max(1, (count + size - 1) / size);
+			page = Math.Clamp(page, 1, pages);
+			args.Add("Skip", (page - 1) * size);
+			args.Add("Take", size);
+			var ids = await QueryAsync<int>($"SELECT {Col("DispatchProtocolId")} {where} ORDER BY {Col("Name")}, {Col("DispatchProtocolId")} {Paging()}", args);
+			return (ids.ToList(), page, pages);
+		}
+
+		// Include deleted definitions for historical calls. The web view also compares the live text with the citation.
+		public async Task<List<DispatchProtocol>> GetCallDefinitionsAsync(int departmentId, int[] ids, bool includeCurrentText = false)
+		{
+			if (ids.Length == 0) return new();
+			var args = new { DepartmentId = departmentId, Ids = ids };
+			var owned = $"SELECT {Col("DispatchProtocolId")} FROM {Tbl("DispatchProtocols")} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {InList("DispatchProtocolId", "Ids")}";
+			var columns = Cols("DispatchProtocolId", "DepartmentId", "Name", "Code", "Description", "MinimumWeight", "IsDisabled", "IsDeleted",
+				"CreatedOn", "CreatedByUserId", "UpdatedOn", "UpdatedByUserId", "CurrentVersionId");
+			if (includeCurrentText) columns += ", " + Col("ProtocolText");
+			var protocols = (await QueryAsync<DispatchProtocol>($"SELECT {columns} FROM {Tbl("DispatchProtocols")} WHERE {Col("DispatchProtocolId")} IN ({owned})", args)).ToList();
+			var triggers = (await QueryAsync<DispatchProtocolTrigger>($"SELECT * FROM {Tbl("DispatchProtocolTriggers")} WHERE {Col("DispatchProtocolId")} IN ({owned}) ORDER BY {Col("DispatchProtocolTriggerId")}", args)).ToLookup(t => t.DispatchProtocolId);
+			var files = (await QueryAsync<DispatchProtocolAttachment>($"SELECT {DispatchProtocolAttachmentRepository.InfoColumns("a")} FROM {Tbl("DispatchProtocolAttachments")} a WHERE a.{Col("DispatchProtocolId")} IN ({owned}) ORDER BY a.{Col("DispatchProtocolAttachmentId")}", args)).ToLookup(a => a.DispatchProtocolId);
+			var questions = (await QueryAsync<DispatchProtocolQuestion>($"SELECT * FROM {Tbl("DispatchProtocolQuestions")} WHERE {Col("DispatchProtocolId")} IN ({owned}) ORDER BY {Col("DispatchProtocolQuestionId")}", args)).ToLookup(q => q.DispatchProtocolId);
+			var answers = (await QueryAsync<DispatchProtocolQuestionAnswer>(
+				$"SELECT a.* FROM {Tbl("DispatchProtocolQuestionAnswers")} a JOIN {Tbl("DispatchProtocolQuestions")} q ON q.{Col("DispatchProtocolQuestionId")} = a.{Col("DispatchProtocolQuestionId")} " +
+				$"WHERE q.{Col("DispatchProtocolId")} IN ({owned}) ORDER BY a.{Col("DispatchProtocolQuestionAnswerId")}", args)).ToLookup(a => a.DispatchProtocolQuestionId);
+			foreach (var p in protocols)
+			{
+				p.Triggers = triggers[p.DispatchProtocolId].ToList();
+				p.Attachments = files[p.DispatchProtocolId].ToList();
+				p.Questions = questions[p.DispatchProtocolId].ToList();
+				foreach (var question in p.Questions)
+					question.Answers = answers[question.DispatchProtocolQuestionId].ToList();
+			}
+			return protocols;
+		}
+
 		public async Task<bool> TryBumpRowVersionAsync(int departmentId, int protocolId, long expected, CancellationToken cancellationToken = default)
 		{
 			return await ExecuteAsync(
-				$"UPDATE {Tbl("DispatchProtocols")} SET {Col("RowVersion")} = {P}Next WHERE {Col("DispatchProtocolId")} = {P}Id AND {Col("DepartmentId")} = {P}DepartmentId AND {Col("RowVersion")} = {P}Expected",
+				$"UPDATE {Tbl("DispatchProtocols")} SET {Col("RowVersion")} = {P}Next WHERE {Col("DispatchProtocolId")} = {P}Id AND {Col("DepartmentId")} = {P}DepartmentId AND {Col("RowVersion")} = {P}Expected AND {Col("IsDeleted")} = {(IsPostgres ? "false" : "0")}",
 				new { Id = protocolId, DepartmentId = departmentId, Expected = expected, Next = expected + 1 }, cancellationToken) == 1;
 		}
 

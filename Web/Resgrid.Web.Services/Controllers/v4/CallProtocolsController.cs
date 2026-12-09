@@ -22,7 +22,7 @@ using IAuthorizationService = Resgrid.Model.Services.IAuthorizationService;
 namespace Resgrid.Web.Services.Controllers.v4
 {
 	/// <summary>
-	/// Call Priorities, for example Low, Medium, High. Call Priorities can be system provided ones or custom for a department
+	/// Compatibility endpoints for the protocol library and protocols attached to calls.
 	/// </summary>
 	[Route("api/v{VersionId:apiVersion}/[controller]")]
 	[ApiVersion("4.0")]
@@ -34,8 +34,11 @@ namespace Resgrid.Web.Services.Controllers.v4
 		private readonly IAuthorizationService _authorizationService;
 		private readonly IEventAggregator _eventAggregator;
 
-		public CallProtocolsController(IProtocolsService protocolsService, IAuthorizationService authorizationService = null, IEventAggregator eventAggregator = null)
+		private readonly IProtocolAccessService _access;
+
+		public CallProtocolsController(IProtocolsService protocolsService, IAuthorizationService authorizationService = null, IEventAggregator eventAggregator = null, IProtocolAccessService access = null)
 		{
+			_access = access;
 			_protocolsService = protocolsService;
 			_authorizationService = authorizationService;
 			_eventAggregator = eventAggregator;
@@ -54,11 +57,15 @@ namespace Resgrid.Web.Services.Controllers.v4
 			var result = new CallProtocolsResult();
 
 			// Enabled protocols only (D19); never an attachment's bytes.
-			var priorities = await _protocolsService.GetProtocolSummariesForDepartmentAsync(DepartmentId, true);
+			if (_access == null)
+				return NotFound();
 
-			if (priorities != null && priorities.Any())
+			var reader = await _access.GetReaderAsync(DepartmentId, UserId);
+			var protocols = await _access.FilterReadableAsync(reader, await _protocolsService.GetProtocolSummariesForDepartmentAsync(DepartmentId, true));
+
+			if (protocols != null && protocols.Any())
 			{
-				foreach (var p in priorities)
+				foreach (var p in protocols)
 				{
 					result.Data.Add(ConvertProtocolData(p));
 				}
@@ -91,11 +98,9 @@ namespace Resgrid.Web.Services.Controllers.v4
 			var result = new CallProtocolResult();
 			var protocol = await _protocolsService.GetProtocolByIdAsync(protocolId);
 
-			if (protocol == null)
+			if (protocol == null || protocol.DepartmentId != DepartmentId || _access == null ||
+				!await _access.CanReadAsync(await _access.GetReaderAsync(DepartmentId, UserId), protocol))
 				return NotFound();
-
-			if (protocol.DepartmentId != DepartmentId)
-				return Unauthorized();
 
 			result.Data = ConvertProtocolData(protocol);
 			result.PageSize = 1;
@@ -119,7 +124,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 			// The same department-checked download as Protocols/GetFile; unknown or another department's is a 404.
 			var attachment = await _protocolsService.GetAttachmentForDepartmentAsync(DepartmentId, protocolAttachmentId);
 
-			if (attachment == null || attachment.Data == null)
+			if (attachment?.Data == null || _access == null ||
+				await _access.GetReadableAsync(DepartmentId, UserId, attachment.DispatchProtocolId) == null)
 				return NotFound();
 
 			return File(attachment.Data, string.IsNullOrWhiteSpace(attachment.FileType) ? "application/octet-stream" : attachment.FileType, attachment.FileName);
@@ -170,22 +176,23 @@ namespace Resgrid.Web.Services.Controllers.v4
 		/// The protocol as a call's protocol: its definition and, from the call's row, how it came there and the answers
 		/// recorded when it was attached.
 		/// </summary>
-		public static CallProtocolResultData ConvertProtocolData(DispatchProtocol dp, CallProtocol row)
+		public static CallProtocolResultData ConvertCitation(CitedProtocol citation, bool includeAnswers)
 		{
-			var protocol = ConvertProtocolData(dp);
-			if (row == null)
-				return protocol;
-
+			var protocol = ConvertProtocolData(citation.Definition);
+			var row = citation.Row;
+			protocol.ProtocolText = citation.Text;
 			protocol.CallProtocolId = row.CallProtocolId.ToString();
-			protocol.Source = row.Source;
 			protocol.ProtocolVersionId = row.ProtocolVersionId?.ToString();
 			protocol.ContentHash = row.ContentHash;
+			protocol.RemovedOn = row.RemovedOn;
+			if (!includeAnswers)
+				return protocol;
+
+			protocol.Source = row.Source;
 			protocol.Score = row.Score;
 			protocol.Determinant = row.Determinant;
 			protocol.OverrideReason = row.OverrideReason;
 			protocol.Case = CallProtocolCase.Parse(row.CaseJson);
-			// The removal time only: the reason is free text about the call (ADP catalog 39) and stays off the read.
-			protocol.RemovedOn = row.RemovedOn;
 
 			if (!string.IsNullOrWhiteSpace(row.AnswersJson))
 			{
@@ -224,7 +231,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 			protocol.Attachments = new List<ProtocolTriggerAttachmentResultData>();
 			protocol.Questions = new List<ProtocolTriggerQuestionResultData>();
 
-			foreach (var t in dp.Triggers)
+			foreach (var t in dp.Triggers ?? [])
 			{
 				var trigger = new ProtocolTriggerResultData();
 				trigger.Id = t.DispatchProtocolTriggerId.ToString();
@@ -246,7 +253,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 				protocol.Triggers.Add(trigger);
 			}
 
-			foreach (var a in dp.Attachments)
+			foreach (var a in dp.Attachments ?? [])
 			{
 				var attachment = new ProtocolTriggerAttachmentResultData();
 				attachment.Id = a.DispatchProtocolAttachmentId.ToString();
@@ -257,14 +264,14 @@ namespace Resgrid.Web.Services.Controllers.v4
 				protocol.Attachments.Add(attachment);
 			}
 
-			foreach (var q in dp.Questions)
+			foreach (var q in dp.Questions ?? [])
 			{
 				var question = new ProtocolTriggerQuestionResultData();
 				question.Id = q.DispatchProtocolQuestionId.ToString();
 				question.Question = q.Question;
 				question.Answers = new List<ProtocolQuestionAnswerResultData>();
 
-				foreach (var a in q.Answers)
+				foreach (var a in q.Answers ?? [])
 				{
 					var answer = new ProtocolQuestionAnswerResultData();
 					answer.Id = a.DispatchProtocolQuestionAnswerId.ToString();

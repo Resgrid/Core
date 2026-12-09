@@ -29,6 +29,7 @@ namespace Resgrid.WebCore.Areas.User.Models.Protocols
 		/// <summary>Existing attachments to remove on save (Edit).</summary>
 		public List<int> RemoveAttachmentIds { get; set; } = new List<int>();
 		/// <summary>P1 library fields, audience and draft settings.</summary>
+		[BindRequired]
 		public ProtocolLibraryEditorFields Library { get; set; } = new ProtocolLibraryEditorFields();
 		/// <summary>The protocol's RowVersion as loaded; a save against an older one is refused (R-P8).</summary>
 		public long RowVersion { get; set; }

@@ -68,7 +68,7 @@ namespace Resgrid.Tests.Services
 
 			_shifts.Setup(x => x.GetShiftDaySchedulesForDateRangeAsync(DepartmentId, It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<int?>()))
 				.ReturnsAsync(new List<ShiftDaySchedule>());
-			_shifts.Setup(x => x.AssignUserToShiftDayAsync(ShiftDayId, It.IsAny<string>(), It.IsAny<int?>(), Supervisor, It.IsAny<CancellationToken>()))
+			_shifts.Setup(x => x.AssignUserToShiftDayAsync(ShiftDayId, It.IsAny<string>(), It.IsAny<int?>(), Supervisor, It.IsAny<CancellationToken>(), It.IsAny<string>()))
 				.ReturnsAsync(ShiftActionResult<ShiftSignup>.Ok(new ShiftSignup()));
 			_shifts.Setup(x => x.RemoveUserFromShiftDayAsync(ShiftDayId, It.IsAny<string>(), Supervisor, It.IsAny<string>(), It.IsAny<CancellationToken>()))
 				.ReturnsAsync(ShiftActionResult<bool>.Ok(true));
@@ -249,7 +249,7 @@ namespace Resgrid.Tests.Services
 			result.Success.Should().BeTrue();
 			result.Item.RosterAdded.Should().Be(1);
 			result.Item.RosterRemoved.Should().Be(1);
-			_shifts.Verify(x => x.AssignUserToShiftDayAsync(ShiftDayId, Supervisor, TeamA, Supervisor, It.IsAny<CancellationToken>()), Times.Once);
+			_shifts.Verify(x => x.AssignUserToShiftDayAsync(ShiftDayId, Supervisor, TeamA, Supervisor, It.IsAny<CancellationToken>(), It.IsAny<string>()), Times.Once);
 			_shifts.Verify(x => x.RemoveUserFromShiftDayAsync(ShiftDayId, Colleague, Supervisor, "Swap", It.IsAny<CancellationToken>()), Times.Once);
 			_shifts.Verify(x => x.RemoveUserFromShiftDayAsync(ShiftDayId, Other, It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
 
@@ -295,7 +295,7 @@ namespace Resgrid.Tests.Services
 				null, Supervisor, new ShiftManagementScope { AllGroups = true });
 
 			result.Success.Should().BeTrue();
-			_shifts.Verify(x => x.AssignUserToShiftDayAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+			_shifts.Verify(x => x.AssignUserToShiftDayAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<CancellationToken>(), It.IsAny<string>()), Times.Never);
 			_shifts.Verify(x => x.RemoveUserFromShiftDayAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
 			_savedPeople.Single(x => x.UserId == Colleague).Assigned.Should().BeTrue();
 			_savedPeople.Single(x => x.UserId == Other).Assigned.Should().BeFalse();
@@ -315,7 +315,7 @@ namespace Resgrid.Tests.Services
 
 			result.Success.Should().BeTrue();
 			_shifts.Verify(x => x.RemoveUserFromShiftDayAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
-			_shifts.Verify(x => x.AssignUserToShiftDayAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+			_shifts.Verify(x => x.AssignUserToShiftDayAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<CancellationToken>(), It.IsAny<string>()), Times.Never);
 		}
 
 		[Test]
@@ -323,7 +323,7 @@ namespace Resgrid.Tests.Services
 		{
 			var shift = NewShift(5, ShiftAssignmentTypes.Assigned);
 			SetupSchedule(shift, DateTime.UtcNow.Date.AddDays(10));
-			_shifts.Setup(x => x.AssignUserToShiftDayAsync(ShiftDayId, Other, null, Supervisor, It.IsAny<CancellationToken>()))
+			_shifts.Setup(x => x.AssignUserToShiftDayAsync(ShiftDayId, Other, null, Supervisor, It.IsAny<CancellationToken>(), It.IsAny<string>()))
 				.ReturnsAsync(ShiftActionResult<ShiftSignup>.Fail(ShiftActionErrors.NotAllowed));
 
 			var result = await _service.SetShiftDayStaffingAsync(DepartmentId, ShiftDayId,

@@ -122,7 +122,7 @@ namespace Resgrid.Tests.Shifts
 			_shiftsService.Setup(x => x.GetShiftByIdAsync(ShiftId)).ReturnsAsync(() => _shift);
 			_shiftsService.Setup(x => x.GetShiftByIdAsync(SignupShiftId)).ReturnsAsync(() => _signupShift);
 			_shiftsService.Setup(x => x.GetShiftByIdAsync(OtherDepartmentShiftId)).ReturnsAsync(new Shift { ShiftId = OtherDepartmentShiftId, DepartmentId = 2 });
-			_shiftsService.Setup(x => x.AssignUserToShiftDayAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+			_shiftsService.Setup(x => x.AssignUserToShiftDayAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<CancellationToken>(), It.IsAny<string>()))
 				.ReturnsAsync(ShiftActionResult<ShiftSignup>.Ok(new ShiftSignup()));
 			_shiftsService.Setup(x => x.RemoveUserFromShiftDayGroupAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<string>(),
 					It.IsAny<CancellationToken>()))
@@ -174,7 +174,7 @@ namespace Resgrid.Tests.Shifts
 
 		private void NothingWritten()
 		{
-			_shiftsService.Verify(x => x.AssignUserToShiftDayAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<CancellationToken>()),
+			_shiftsService.Verify(x => x.AssignUserToShiftDayAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<CancellationToken>(), It.IsAny<string>()),
 				Times.Never);
 			_shiftsService.Verify(x => x.ChangeStandingRosterAsync(It.IsAny<int>(), It.IsAny<DateTime>(), It.IsAny<IReadOnlyList<RosterChange>>(), It.IsAny<string>(),
 				It.IsAny<CancellationToken>()), Times.Never);
@@ -205,8 +205,8 @@ namespace Resgrid.Tests.Shifts
 			outcome.Items.Single(x => x.ShiftDayId == 501).State.Should().Be(RosterChangeItemStates.NoChange);
 			outcome.Items.Single(x => x.ShiftDayId == 501).Reason.Should().Be(RosterChangeReasons.AlreadyOn);
 			outcome.Items.Single(x => x.ShiftDayId == 502).State.Should().Be(RosterChangeItemStates.Applied);
-			_shiftsService.Verify(x => x.AssignUserToShiftDayAsync(502, "a", StationA, "admin", It.IsAny<CancellationToken>()), Times.Once);
-			_shiftsService.Verify(x => x.AssignUserToShiftDayAsync(501, It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+			_shiftsService.Verify(x => x.AssignUserToShiftDayAsync(502, "a", StationA, "admin", It.IsAny<CancellationToken>(), It.IsAny<string>()), Times.Once);
+			_shiftsService.Verify(x => x.AssignUserToShiftDayAsync(501, It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<CancellationToken>(), It.IsAny<string>()), Times.Never);
 			_eventAggregator.Verify(x => x.SendMessage(It.Is<AuditEvent>(e => e.Type == AuditLogTypes.ShiftBulkChangeApplied && e.DepartmentId == DepartmentId)),
 				Times.Once);
 		}
@@ -406,7 +406,7 @@ namespace Resgrid.Tests.Shifts
 		}
 
 		[Test]
-		public async Task Labor_findings_that_proceed_are_warnings_and_the_gate_is_completed()
+		public async Task Day_admissions_own_override_completion_and_bulk_keeps_warnings()
 		{
 			LaborGate(LaborRuleGateOutcomes.Proceed, findings: true);
 
@@ -415,7 +415,7 @@ namespace Resgrid.Tests.Shifts
 			apply.Success.Should().BeTrue();
 			apply.Items.Single(x => x.ShiftDayId == 502).Warnings.Should().Contain(RosterChangeReasons.LaborRuleWarning);
 			apply.Items.Should().OnlyContain(x => x.State == RosterChangeItemStates.Applied);
-			_laborRules.Verify(x => x.CompleteGateAsync(It.IsAny<LaborRuleGate>(), "admin", It.IsAny<CancellationToken>()), Times.Once);
+			_laborRules.Verify(x => x.CompleteGateAsync(It.IsAny<LaborRuleGate>(), "admin", It.IsAny<CancellationToken>()), Times.Never);
 		}
 
 		#endregion Labor rules
@@ -451,7 +451,7 @@ namespace Resgrid.Tests.Shifts
 			outcome.Items.Should().HaveCount(2);
 			outcome.Items.Single(x => x.Kind == RosterChangeKinds.Add).UserId.Should().Be("a");
 			outcome.Items.Single(x => x.Kind == RosterChangeKinds.Remove).UserId.Should().Be("c");
-			_shiftsService.Verify(x => x.AssignUserToShiftDayAsync(502, "a", StationA, "admin", It.IsAny<CancellationToken>()), Times.Once);
+			_shiftsService.Verify(x => x.AssignUserToShiftDayAsync(502, "a", StationA, "admin", It.IsAny<CancellationToken>(), It.IsAny<string>()), Times.Once);
 			_shiftsService.Verify(x => x.RemoveUserFromShiftDayGroupAsync(502, "c", StationA, "admin", It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Once);
 			_eventAggregator.Verify(x => x.SendMessage(It.Is<AuditEvent>(e => e.Type == AuditLogTypes.ShiftBulkChangeApplied && e.After.Contains("\"copy\""))),
 				Times.Once);

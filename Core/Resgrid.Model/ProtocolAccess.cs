@@ -51,7 +51,7 @@ namespace Resgrid.Model
 	{
 		public static bool CanRead(ProtocolReader reader, DispatchProtocol protocol, IEnumerable<IContentAudienceRule> audience)
 		{
-			if (reader == null || protocol == null || !reader.IsCurrentMember || protocol.DepartmentId != reader.DepartmentId || reader.DepartmentId <= 0)
+			if (reader == null || protocol == null || protocol.IsDeleted || !reader.IsCurrentMember || protocol.DepartmentId != reader.DepartmentId || reader.DepartmentId <= 0)
 				return false;
 
 			if (reader.IsManager)

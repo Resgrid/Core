@@ -300,7 +300,7 @@ namespace Resgrid.Services
 				if (record == null && !withheld)
 					continue;
 				if (record == null && !headers.ContainsKey(candidate.DispatchProtocolId))
-					headers[candidate.DispatchProtocolId] = await _cases.GetDefinitionAsync(departmentId, candidate.DispatchProtocolId);
+					headers[candidate.DispatchProtocolId] = await _cases.GetDefinitionAsync(departmentId, userId, candidate.DispatchProtocolId);
 				var header = record == null ? headers[candidate.DispatchProtocolId] : null;
 
 				var review = new DispatchCaseReview

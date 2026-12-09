@@ -355,8 +355,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 				// The assignment type comes from the database (the form never posts it). Only an Assigned shift has a
 				// standing roster, and only once the page has loaded it into the pickers: saving before they finished
 				// loading would otherwise take everyone off the shift.
-				if (shift.AssignmentType == (int)ShiftAssignmentTypes.Assigned &&
-				    String.Equals(form["PersonnelLoaded"], "true", StringComparison.OrdinalIgnoreCase))
+				var assigned = shift.AssignmentType == (int)ShiftAssignmentTypes.Assigned;
+				var loaded = String.Equals(form["PersonnelLoaded"], "true", StringComparison.OrdinalIgnoreCase);
+				if (assigned && loaded)
 				{
 					var personnel = ReadPersonnel(form);
 					// SM2 VS9: the pickers show (and the save diffs against) the standing roster in effect today; ended and future rows stay.
@@ -370,16 +371,23 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 						foreach (var kept in standingToday.Where(x => x != null && x.GroupId.HasValue && !scope.GroupIds.Contains(x.GroupId.Value)))
 						{
-							if (!personnel.Any(x => SameUser(x.UserId, kept.UserId)))
+							if (!personnel.Any(x => SameUser(x.UserId, kept.UserId) && x.GroupId == kept.GroupId))
 								personnel.Add(new ShiftPerson { UserId = kept.UserId, GroupId = kept.GroupId });
 						}
 					}
 
 					personnelChanged = !SamePersonnel(standingToday, personnel);
-					await _shiftsService.UpdateShiftPersonnel(shift, personnel, cancellationToken);
+					await _shiftsService.UpdateShiftPersonnel(shift, personnel, scope, cancellationToken);
 				}
 
 				await SaveDispatchSectionAsync(shift, model.Dispatch, form, cancellationToken);
+				if (assigned && !loaded)
+				{
+					var previous = TempData[MessageKey] as string;
+					var warning = _localizer["PersonnelNotSaved"].Value;
+					SetMessage(String.IsNullOrWhiteSpace(previous) ? warning : previous + " " + warning,
+						TempData[MessageTypeKey] as string == "danger" ? "danger" : "warning");
+				}
 				await SaveStaffingAutomationChoiceAsync(shift.ShiftId, model.ShowStaffingAutomation, model.StaffingAutomationCovered, cancellationToken);
 
 				if (detailsChanged || timesChanged || personnelChanged)
@@ -778,12 +786,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return Unauthorized();
 
 			// Labor rules (Shifts SM4): Warn/Info go ahead and show; RequireReason waits for a reason; Block stops (no self-override).
-			var laborGate = await LaborRuleGateAsync(shiftDayId, UserId, LaborRulePoints.SignUp, cancellationToken);
+			var result = await _shiftsService.SignupUserForShiftDayAsync(shiftDayId, groupId > 0 ? groupId : null, UserId, cancellationToken, LaborRuleReason());
+			var laborGate = result.LaborGate ?? LaborRuleGate.Open;
 			if (!laborGate.Proceeds)
 				return await LaborRuleConfirmAsync(laborGate, "ShiftDaySignup", Url.Action("ViewShift", new { shiftDayId }),
 					("shiftDayId", shiftDayId.ToString(CultureInfo.InvariantCulture)), ("groupId", groupId?.ToString(CultureInfo.InvariantCulture)));
-
-			var result = await _shiftsService.SignupUserForShiftDayAsync(shiftDayId, groupId > 0 ? groupId : null, UserId, cancellationToken);
 
 			if (!result.Success)
 			{
@@ -791,7 +798,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return RedirectToAction("ViewShift", new { shiftDayId });
 			}
 
-			await LaborRuleCompleteAsync(laborGate, cancellationToken);
+			await LaborRuleCompleteAsync(laborGate, cancellationToken, result.RecordedOverrides);
 
 			return RedirectToAction("SignupSuccess", new { shiftSignupId = result.Item.ShiftSignupId });
 		}
@@ -856,17 +863,16 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return RedirectToAction("ViewShift", new { shiftDayId });
 			}
 
-			var laborGate = await LaborRuleGateAsync(shiftDayId, userId, LaborRulePoints.Assign, cancellationToken);
+			var result = await _shiftsService.AssignUserToShiftDayAsync(shiftDayId, userId, group, UserId, cancellationToken, LaborRuleReason());
+			var laborGate = result.LaborGate ?? LaborRuleGate.Open;
 			if (!laborGate.Proceeds)
 				return await LaborRuleConfirmAsync(laborGate, "AssignToShiftDay", Url.Action("ViewShift", new { shiftDayId }),
 					("shiftDayId", shiftDayId.ToString(CultureInfo.InvariantCulture)), ("userId", userId), ("groupId", groupId?.ToString(CultureInfo.InvariantCulture)));
 
-			var result = await _shiftsService.AssignUserToShiftDayAsync(shiftDayId, userId, group, UserId, cancellationToken);
-
 			if (result.Success)
 			{
 				SetMessage(_localizer["PersonAddedToDay"]);
-				await LaborRuleCompleteAsync(laborGate, cancellationToken);
+				await LaborRuleCompleteAsync(laborGate, cancellationToken, result.RecordedOverrides);
 			}
 			else
 				SetError(result.Error);
@@ -3351,7 +3357,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 				foreach (var userId in SplitValues(form[key]))
 				{
-					if (!personnel.Any(x => SameUser(x.UserId, userId)))
+					if (!personnel.Any(x => SameUser(x.UserId, userId) && x.GroupId == groupId))
 						personnel.Add(new ShiftPerson { UserId = userId, GroupId = groupId });
 				}
 			}
@@ -3456,13 +3462,6 @@ namespace Resgrid.Web.Areas.User.Controllers
 		private string LaborRuleReason() =>
 			Request != null && Request.HasFormContentType ? Request.Form[LaborRuleFormat.ReasonField].ToString() : null;
 
-		/// <summary>The labor rule gate for <paramref name="memberUserId"/> working <paramref name="shiftDayId"/> (open when labor rules are off).</summary>
-		private async Task<LaborRuleGate> LaborRuleGateAsync(int shiftDayId, string memberUserId, LaborRulePoints point, CancellationToken cancellationToken)
-		{
-			var input = await _laborRulesService.BuildShiftDayInputAsync(DepartmentId, shiftDayId, memberUserId, point, cancellationToken);
-			return input == null ? LaborRuleGate.Open : await _laborRulesService.GateAsync(new[] { input }, UserId, LaborRuleReason(), cancellationToken) ?? LaborRuleGate.Open;
-		}
-
 		/// <summary>The labor rule gate of completing <paramref name="trade"/>: whoever receives a day, in place of the day they give.</summary>
 		private async Task<LaborRuleGate> LaborRuleTradeGateAsync(ShiftSignupTrade trade, string takerUserId, int? targetShiftSignupId, CancellationToken cancellationToken)
 		{
@@ -3493,11 +3492,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 		}
 
 		/// <summary>After the action succeeded: records the overrides and adds the findings to the page's message.</summary>
-		private async Task LaborRuleCompleteAsync(LaborRuleGate gate, CancellationToken cancellationToken)
+		private async Task LaborRuleCompleteAsync(LaborRuleGate gate, CancellationToken cancellationToken, int? recorded = null)
 		{
 			if (gate == null || !gate.HasFindings)
 				return;
-			var overrides = await _laborRulesService.CompleteGateAsync(gate, UserId, cancellationToken);
+			var overrides = recorded ?? await _laborRulesService.CompleteGateAsync(gate, UserId, cancellationToken);
 			var text = LaborRuleFormat.Flash(gate);
 			if (overrides > 0)
 				text = Resgrid.Localization.Areas.User.LaborRules.LaborRulesText.Get("FlashOverride") + " " + text;

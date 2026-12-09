@@ -48,7 +48,7 @@ namespace Resgrid.Model.Services
 		/// <param name="cancellationToken">The cancellation token that can be used by other objects or threads to receive notice of cancellation.</param>
 		/// <returns>Task&lt;System.Boolean&gt;.</returns>
 		Task<bool> UpdateShiftPersonnel(Shift shift, List<ShiftPerson> newPersonnel,
-			CancellationToken cancellationToken = default(CancellationToken));
+			ShiftManagementScope scope, CancellationToken cancellationToken = default(CancellationToken));
 
 
 		/// <summary>Updates the shift dates asynchronous.</summary>
@@ -384,14 +384,14 @@ namespace Resgrid.Model.Services
 		/// leaves the signup pending when the shift requires approval.
 		/// </summary>
 		Task<ShiftActionResult<ShiftSignup>> SignupUserForShiftDayAsync(int shiftDayId, int? departmentGroupId, string userId,
-			CancellationToken cancellationToken = default(CancellationToken));
+			CancellationToken cancellationToken = default(CancellationToken), string laborRuleReason = null);
 
 		/// <summary>
 		/// A supervisor puts a person on one shift day (single-day roster edit). Reactivates a day the person had been
 		/// taken off. Not subject to approval.
 		/// </summary>
 		Task<ShiftActionResult<ShiftSignup>> AssignUserToShiftDayAsync(int shiftDayId, string userId, int? departmentGroupId, string assignedByUserId,
-			CancellationToken cancellationToken = default(CancellationToken));
+			CancellationToken cancellationToken = default(CancellationToken), string laborRuleReason = null);
 
 		/// <summary>
 		/// A supervisor takes a person off one shift day. Signups are marked denied (kept for the record) and a
@@ -509,7 +509,7 @@ namespace Resgrid.Model.Services
 
 		/// <summary>"This day only": moves the member from one group to another on the day (assignment in the new group, removal in the old).</summary>
 		Task<ShiftActionResult<ShiftSignup>> MoveUserOnShiftDayAsync(int shiftDayId, string userId, int? fromGroupId, int? toGroupId, string byUserId, string note,
-			CancellationToken cancellationToken = default(CancellationToken));
+			CancellationToken cancellationToken = default(CancellationToken), string laborRuleReason = null);
 
 		/// <summary>
 		/// Puts the member on the day's waitlist for a full group (a <see cref="ShiftSignupKinds.Waitlist"/> row). SeatAvailable when they could

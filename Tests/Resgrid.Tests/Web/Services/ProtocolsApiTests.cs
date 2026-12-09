@@ -35,6 +35,7 @@ namespace Resgrid.Tests.Web.Services
 		private const int DepartmentId = 10;
 		private const string UserId = "api-user";
 
+		private Mock<IProtocolLibraryService> _library;
 		private Mock<IProtocolsService> _protocols;
 		private Mock<IAuthorizationService> _authorization;
 		private Mock<ICallsService> _calls;
@@ -43,6 +44,7 @@ namespace Resgrid.Tests.Web.Services
 		[SetUp]
 		public void SetUp()
 		{
+			_library = new Mock<IProtocolLibraryService>();
 			_protocols = new Mock<IProtocolsService>();
 			// These tests are about the endpoints, not the read rule (ProtocolAudienceGuardTests covers that): every protocol is readable.
 			_access = new Mock<IProtocolAccessService>();
@@ -73,7 +75,7 @@ namespace Resgrid.Tests.Web.Services
 			Resgrid.Web.Helpers.ClaimsAuthorizationHelper._httpContextAccessor = null;
 		}
 
-		private V4.ProtocolsController Protocols() => new V4.ProtocolsController(_protocols.Object, Resgrid.Tests.Security.StepUpTestPolicies.Capabilities(), _authorization.Object, _calls.Object, Mock.Of<IEventAggregator>(), _access.Object)
+		private V4.ProtocolsController Protocols() => new V4.ProtocolsController(_protocols.Object, Resgrid.Tests.Security.StepUpTestPolicies.Capabilities(), _authorization.Object, _calls.Object, Mock.Of<IEventAggregator>(), _access.Object, _library.Object)
 		{
 			ControllerContext = new ControllerContext { HttpContext = ApiClaims._httpContextAccessor.HttpContext }
 		};
@@ -132,7 +134,7 @@ namespace Resgrid.Tests.Web.Services
 			var context = new ProtocolCallContext { Priority = 2, CallTypeId = 70, AtUtc = DateTime.UtcNow };
 			// P4: the shared trigger engine's facts come along (none here: no nature, location or POI was sent).
 			_protocols.Setup(x => x.BuildCallContextWithFactsAsync(DepartmentId, 2, 70, null, It.Is<DispatchTriggerCallInput>(d => d.Nature == null && d.LocationPoiId == null && d.LoggedOnUtc == null))).ReturnsAsync(context);
-			_protocols.Setup(x => x.GetProtocolsForCallAsync(DepartmentId, context)).ReturnsAsync(new List<ProtocolMatch>
+			_protocols.Setup(x => x.GetProtocolsForCallAsync(DepartmentId, UserId, context)).ReturnsAsync(new List<ProtocolMatch>
 			{
 				new ProtocolMatch
 				{
@@ -185,9 +187,8 @@ namespace Resgrid.Tests.Web.Services
 				Attachments = new List<DispatchProtocolAttachment>()
 			});
 			DispatchProtocol edited = null;
-			_protocols.Setup(x => x.UpdateProtocolAsync(It.IsAny<DispatchProtocol>(), It.IsAny<IEnumerable<int>>(), UserId, It.IsAny<CancellationToken>()))
-				.Callback<DispatchProtocol, IEnumerable<int>, string, CancellationToken>((p, _, __, ___) => edited = p)
-				.ReturnsAsync((DispatchProtocol p, IEnumerable<int> _, string __, CancellationToken ___) => p);
+			_library.Setup(x => x.EditAsync(It.IsAny<ProtocolReader>(), It.IsAny<ProtocolEditRequest>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync((ProtocolReader _, ProtocolEditRequest edit, CancellationToken __) => new ProtocolLifecycleResult { Protocol = edited = edit.Protocol });
 
 			await Protocols().UpdateProtocol(new ProtocolInput
 			{

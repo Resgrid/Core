@@ -1,4 +1,5 @@
 using System;
+using Resgrid.Model.WorkforcePay;
 using System.Collections;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -185,6 +186,32 @@ namespace Resgrid.Repositories.DataRepository
 			var order = newestFirst ? "DESC" : "ASC";
 			return (await QueryAsync<T>($"SELECT {Select<T>()} FROM {Tbl(Table<T>())} WHERE {where} ORDER BY {Col("CreatedOn")} {order}, {Col("Id")} {order} {Paging()}", parameters,
 				cancellationToken)).ToList();
+		}
+
+		public async Task<List<WorkforceTimePunch>> EffectivePunchesAsync(int departmentId, string userId, DateTime? fromUtc, DateTime? untilUtc, bool single = false, bool newestFirst = false)
+		{
+			var table = Tbl(Table<WorkforceTimePunch>());
+			var args = new DynamicParameters(new { DepartmentId = departmentId, UserId = userId, Void = false });
+			var where = $"p.{Col("DepartmentId")} = {P}DepartmentId AND p.{Equal("UserId", "UserId")} AND p.{Col("IsVoid")} = {P}Void";
+			if (fromUtc.HasValue)
+			{
+				AddTimestamp(args, "FromUtc", fromUtc.Value);
+				where += $" AND p.{Col("PunchedOn")} >= {P}FromUtc";
+			}
+			if (untilUtc.HasValue)
+			{
+				AddTimestamp(args, "UntilUtc", untilUtc.Value);
+				where += $" AND p.{Col("PunchedOn")} < {P}UntilUtc";
+			}
+			// The replacement may be dated outside the requested window or itself have been voided.
+			// Spell out the filtered index predicate so the optimizer can estimate the correction count.
+			where += $" AND NOT EXISTS (SELECT 1 FROM {table} r WHERE r.{Col("DepartmentId")} = p.{Col("DepartmentId")} " +
+				$"AND r.{Col("ReplacesPunchId")} IS NOT NULL AND r.{Col("ReplacesPunchId")} = p.{Col("Id")})";
+			var order = newestFirst ? "DESC" : "ASC";
+			var top = single && !IsPostgres ? "TOP (1) " : "";
+			var limit = single && IsPostgres ? " LIMIT 1" : "";
+			return (await QueryAsync<WorkforceTimePunch>($"SELECT {top}{Select<WorkforceTimePunch>()} FROM {table} p WHERE {where} " +
+				$"ORDER BY {Col("PunchedOn")} {order}, {Col("CreatedOn")} {order}, {Col("Id")} {order}{limit}", args)).ToList();
 		}
 
 		public async Task<List<T>> ListInRangeAsync<T>(int departmentId, object filter, string dateColumn, DateTime fromInclusive, DateTime untilExclusive, int skip, int take,

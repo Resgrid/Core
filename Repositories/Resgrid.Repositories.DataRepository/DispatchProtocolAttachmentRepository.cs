@@ -30,7 +30,7 @@ namespace Resgrid.Repositories.DataRepository
 		}
 
 		/// <summary>Columns of an attachment without its bytes; the size is computed in the database.</summary>
-		private static string InfoColumns(string alias) =>
+		internal static string InfoColumns(string alias) =>
 			$"{alias}.{Col("DispatchProtocolAttachmentId")}, {alias}.{Col("DispatchProtocolId")}, {alias}.{Col("FileName")}, {alias}.{Col("FileType")}, " +
 			(IsPostgres ? $"octet_length({alias}.data) AS size" : $"CAST(DATALENGTH({alias}.[Data]) AS bigint) AS [Size]");
 

@@ -45,7 +45,6 @@ namespace Resgrid.Tests.Web.Services
 		private Mock<IAuthorizationService> _authorization;
 		private Mock<IFeatureToggleService> _flags;
 		private Mock<IShiftRosterChangesService> _rosterChanges;
-		private Mock<ILaborRulesService> _labor;
 		private Mock<IDepartmentsService> _departments;
 		private List<Claim> _claims;
 
@@ -79,7 +78,7 @@ namespace Resgrid.Tests.Web.Services
 			_shifts.Setup(x => x.GetShiftByIdAsync(ShiftId)).ReturnsAsync(_shift);
 			_shifts.Setup(x => x.GetShiftDayScheduleAsync(ShiftDayId)).ReturnsAsync(() => _schedule);
 			_shifts.Setup(x => x.GetAllShiftsByDepartmentAsync(DepartmentId)).ReturnsAsync(new List<Shift> { _shift });
-			_shifts.Setup(x => x.AssignUserToShiftDayAsync(ShiftDayId, It.IsAny<string>(), It.IsAny<int?>(), Me, It.IsAny<CancellationToken>()))
+			_shifts.Setup(x => x.AssignUserToShiftDayAsync(ShiftDayId, It.IsAny<string>(), It.IsAny<int?>(), Me, It.IsAny<CancellationToken>(), It.IsAny<string>()))
 				.ReturnsAsync(ShiftActionResult<ShiftSignup>.Ok(new ShiftSignup { ShiftSignupId = 77 }));
 			_shifts.Setup(x => x.RemoveUserFromShiftDayAsync(ShiftDayId, It.IsAny<string>(), Me, It.IsAny<string>(), It.IsAny<CancellationToken>()))
 				.ReturnsAsync(ShiftActionResult<bool>.Ok(true));
@@ -114,7 +113,6 @@ namespace Resgrid.Tests.Web.Services
 			_rosterChanges.Setup(x => x.ApplyBulkAsync(It.IsAny<RosterChangeActor>(), It.IsAny<RosterChangeRequest>(), It.IsAny<CancellationToken>()))
 				.ReturnsAsync(new RosterChangeOutcome { Applied = true, Items = new List<RosterChangeItem> { new RosterChangeItem { State = RosterChangeItemStates.Applied } } });
 
-			_labor = new Mock<ILaborRulesService>();
 			_claims = new List<Claim>
 			{
 				new Claim(ClaimTypes.PrimarySid, Me),
@@ -141,7 +139,7 @@ namespace Resgrid.Tests.Web.Services
 			});
 
 			return new ShiftBoardController(_shifts.Object, _roster.Object, _departments.Object, groups.Object, Mock.Of<IPersonnelRolesService>(),
-				_authorization.Object, Mock.Of<IShiftPositionsService>(), _labor.Object, Mock.Of<IUnitsService>(), Mock.Of<IWorkShiftsService>(),
+				_authorization.Object, Mock.Of<IShiftPositionsService>(), Mock.Of<IUnitsService>(), Mock.Of<IWorkShiftsService>(),
 				_flags.Object, _rosterChanges.Object)
 			{
 				ControllerContext = new ControllerContext { HttpContext = http }
@@ -246,7 +244,7 @@ namespace Resgrid.Tests.Web.Services
 			var result = (await Controller().AssignMember(new BoardAssignInput { ShiftDayId = ShiftDayId, UserId = "carol", GroupId = GroupA }, CancellationToken.None)).Value;
 
 			result.ErrorCode.Should().Be("not_allowed");
-			_shifts.Verify(x => x.AssignUserToShiftDayAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+			_shifts.Verify(x => x.AssignUserToShiftDayAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<CancellationToken>(), It.IsAny<string>()), Times.Never);
 		}
 
 		[Test]
@@ -272,7 +270,7 @@ namespace Resgrid.Tests.Web.Services
 			result.Id.Should().Be("77");
 			result.Data.Should().NotBeNull();
 			result.Data.ShiftDayId.Should().Be(ShiftDayId);
-			_shifts.Verify(x => x.AssignUserToShiftDayAsync(ShiftDayId, "carol", GroupA, Me, It.IsAny<CancellationToken>()), Times.Once);
+			_shifts.Verify(x => x.AssignUserToShiftDayAsync(ShiftDayId, "carol", GroupA, Me, It.IsAny<CancellationToken>(), It.IsAny<string>()), Times.Once);
 			_rosterChanges.Verify(x => x.ApplyBulkAsync(It.IsAny<RosterChangeActor>(), It.IsAny<RosterChangeRequest>(), It.IsAny<CancellationToken>()), Times.Never);
 		}
 
@@ -314,7 +312,7 @@ namespace Resgrid.Tests.Web.Services
 			change.Kind.Should().Be(RosterChangeKinds.Add);
 			change.UserId.Should().Be("carol");
 			change.ToGroupId.Should().Be(GroupA);
-			_shifts.Verify(x => x.AssignUserToShiftDayAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+			_shifts.Verify(x => x.AssignUserToShiftDayAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<CancellationToken>(), It.IsAny<string>()), Times.Never);
 		}
 
 		[Test]

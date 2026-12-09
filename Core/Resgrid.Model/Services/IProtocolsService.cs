@@ -5,8 +5,14 @@ using System.Threading.Tasks;
 
 namespace Resgrid.Model.Services
 {
+	public sealed record CitedProtocol(DispatchProtocol Definition, CallProtocol Row, string Text);
+
 	public interface IProtocolsService
 	{
+		Task<DispatchProtocol> UpdateProtocolRowsAsync(DispatchProtocol edited, IEnumerable<int> removeAttachmentIds, string userId, CancellationToken cancellationToken);
+		Task<List<DispatchProtocol>> GetDefinitionsForCallViewAsync(int departmentId, IEnumerable<int> protocolIds);
+		Task<List<CitedProtocol>> GetCallProtocolHistoryAsync(int departmentId, List<CallProtocol> rows);
+
 		/// <summary>
 		/// The department's current protocols (deleted ones left out, disabled ones kept), each with its triggers, questions and
 		/// answers, and its attachments' names and sizes but never their bytes. Loaded in a handful of queries for the whole
@@ -23,9 +29,9 @@ namespace Resgrid.Model.Services
 
 		/// <summary>
 		/// The department's enabled, not deleted protocols as the matcher needs them (triggers, questions and answers; no text,
-		/// no attachments). Cached per department and dropped whenever a protocol is saved, disabled or deleted.
+		/// no attachments). The department cache is filtered for the requesting member on every read.
 		/// </summary>
-		Task<List<DispatchProtocol>> GetMatchingSetAsync(int departmentId, bool bypassCache = false);
+		Task<List<DispatchProtocol>> GetMatchingSetAsync(int departmentId, string userId, bool bypassCache = false);
 
 		/// <summary>
 		/// Of the given protocol ids, returns the ones that can be attached to one of the department's calls: the department's own,
@@ -48,11 +54,11 @@ namespace Resgrid.Model.Services
 		Task<ProtocolCallContext> BuildCallContextWithFactsAsync(int departmentId, int priority, int? callTypeId, string callTypeName, DispatchTriggerCallInput details);
 
 		/// <summary>
-		/// Every enabled protocol of the department evaluated against the call: Active (a trigger matched, no questions), Pending (a
+		/// Every enabled protocol readable by this member evaluated against the call: Active (a trigger matched, no questions), Pending (a
 		/// trigger matched, questions to answer) or Inactive (nothing matched; it can still be picked by hand). The one matcher the
 		/// web forms and the v4 API share.
 		/// </summary>
-		Task<List<ProtocolMatch>> GetProtocolsForCallAsync(int departmentId, ProtocolCallContext call);
+		Task<List<ProtocolMatch>> GetProtocolsForCallAsync(int departmentId, string userId, ProtocolCallContext call);
 
 		/// <summary>
 		/// Builds the CallProtocol rows for the protocols a client asked to attach. The server decides: it refuses protocols that

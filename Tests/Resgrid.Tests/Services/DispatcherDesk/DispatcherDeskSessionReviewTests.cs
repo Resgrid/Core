@@ -758,7 +758,7 @@ namespace Resgrid.Tests.Services.DispatcherDesk
 				new Mock<IShiftSignupTradeUserRepository>().Object, new Mock<IShiftSignupTradeUserShiftsRepository>().Object, new Mock<IShiftStaffingRepository>().Object,
 				new Mock<IShiftStaffingPersonRepository>().Object, new Mock<IDepartmentsService>().Object, new Mock<IDepartmentGroupsService>().Object,
 				new Mock<IShiftGroupAssignmentsRepository>().Object, new Mock<IShiftGroupRolesRepository>().Object, new Mock<IEventAggregator>().Object,
-				new Mock<IDepartmentSettingsService>().Object, searchProjections: new Lazy<ISearchProjectionService>(() => search.Object),
+				new Mock<IDepartmentSettingsService>().Object, Mock.Of<IShiftAdmissionService>(), searchProjections: new Lazy<ISearchProjectionService>(() => search.Object),
 				shiftDispatchers: new Lazy<IShiftDispatchersService>(() => dispatchers.Object), unitOfWork: unitOfWork.Object);
 
 			return (service, shifts, dispatchers, unitOfWork, search);

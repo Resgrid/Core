@@ -103,6 +103,8 @@ namespace Resgrid.Tests.Repositories
 				await using var setup = Connect(_connection);
 				await setup.OpenAsync();
 				await setup.ExecuteAsync("CREATE EXTENSION IF NOT EXISTS citext;");
+				// The connection pool learned its types before the extension existed.
+				await ((NpgsqlConnection)setup).ReloadTypesAsync();
 			}
 
 			var source = new Mock<IMigrationSource>();

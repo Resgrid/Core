@@ -1,4 +1,5 @@
 using System;
+using Resgrid.Model.WorkforcePay;
 using System.Collections;
 using System.Collections.Generic;
 using System.Data.Common;
@@ -26,6 +27,17 @@ namespace Resgrid.Tests.Services
 	{
 		public readonly List<WorkforceRow> All = new List<WorkforceRow>();
 		public Func<ShiftLogLink, Task> BeforeLinkInsert;
+		public Task<List<WorkforceTimePunch>> EffectivePunchesAsync(int departmentId, string userId, DateTime? fromUtc, DateTime? untilUtc, bool single = false, bool newestFirst = false)
+		{
+			var rows = All.OfType<WorkforceTimePunch>().Where(p => p.DepartmentId == departmentId).ToList();
+			var replaced = rows.Select(p => p.ReplacesPunchId).ToHashSet(StringComparer.OrdinalIgnoreCase);
+			var ordered = rows.Where(p => string.Equals(userId, p.UserId, StringComparison.OrdinalIgnoreCase) && !p.IsVoid && !replaced.Contains(p.Id)
+				&& (!fromUtc.HasValue || p.PunchedOn >= fromUtc) && (!untilUtc.HasValue || p.PunchedOn < untilUtc))
+				.OrderBy(p => p.PunchedOn).ThenBy(p => p.CreatedOn).ThenBy(p => p.Id).AsEnumerable();
+			if (newestFirst) ordered = ordered.Reverse();
+			return Task.FromResult((single ? ordered.Take(1) : ordered).Select(Copy).ToList());
+		}
+
 		public int Locks;
 
 		private static T Copy<T>(T row) where T : WorkforceRow => (T)JsonConvert.DeserializeObject(JsonConvert.SerializeObject(row), row.GetType());

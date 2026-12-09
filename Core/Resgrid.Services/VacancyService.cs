@@ -40,6 +40,7 @@ namespace Resgrid.Services
 		private readonly IFeatureToggleService _flags;
 		private readonly IDepartmentSettingsService _settings;
 		private readonly IShiftsService _shifts;
+		private readonly IShiftAdmissionService _admission;
 		private readonly IMemberLeaveService _leave;
 		private readonly IUserProfileService _profiles;
 		private readonly IEventAggregator _events;
@@ -60,8 +61,9 @@ namespace Resgrid.Services
 			IMemberLeaveService leave, IUserProfileService profiles, IEventAggregator events, Lazy<IRosterService> roster,
 			Lazy<IShiftPositionsService> positions, Lazy<IMemberAvailabilityService> availability, Lazy<ILaborRulesService> labor,
 			Lazy<IShiftCoverageService> coverage, Lazy<ICertificationService> certifications, Lazy<IShiftOutreachService> outreach,
-			Lazy<ICommunicationService> communication, Lazy<ICallbackListService> hiring)
+			Lazy<ICommunicationService> communication, Lazy<ICallbackListService> hiring, IShiftAdmissionService admission)
 		{
+			_admission = admission;
 			_vacancyRows = vacancyRows;
 			_campaignRows = campaignRows;
 			_offerRows = offerRows;

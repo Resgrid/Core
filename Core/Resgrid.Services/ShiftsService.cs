@@ -18,6 +18,7 @@ namespace Resgrid.Services
 {
 	public partial class ShiftsService : IShiftsService
 	{
+		private readonly IShiftAdmissionService _admission;
 		private readonly IShiftsRepository _shiftsRepository;
 		private readonly IShiftPersonRepository _shiftPersonRepository;
 		private readonly IShiftDaysRepository _shiftDaysRepository;
@@ -54,11 +55,12 @@ namespace Resgrid.Services
 			IShiftSignupTradeUserRepository shiftSignupTradeUserRepository, IShiftSignupTradeUserShiftsRepository shiftSignupTradeUserShiftsRepository,
 			IShiftStaffingRepository shiftStaffingRepository, IShiftStaffingPersonRepository shiftStaffingPersonRepository, IDepartmentsService departmentsService,
 			IDepartmentGroupsService departmentGroupsService, IShiftGroupAssignmentsRepository shiftGroupAssignmentsRepository, IShiftGroupRolesRepository shiftGroupRolesRepositor,
-			IEventAggregator eventAggregator, IDepartmentSettingsService departmentSettingsService, Lazy<ISearchProjectionService> searchProjections = null,
+			IEventAggregator eventAggregator, IDepartmentSettingsService departmentSettingsService, IShiftAdmissionService admission, Lazy<ISearchProjectionService> searchProjections = null,
 			Lazy<IShiftStaffingService> shiftStaffingService = null, Lazy<IWorkShiftsService> workShiftsService = null,
 			Lazy<IShiftDispatchersService> shiftDispatchers = null, IUnitOfWork unitOfWork = null, IContentAudienceChangeQueue audienceChanges = null,
 			IMemberLeaveService memberLeaveService = null, Lazy<IShiftTradeLedgerService> tradeLedger = null, Lazy<IRosterService> roster = null)
 		{
+			_admission = admission;
 			_roster = roster;
 			_tradeLedger = tradeLedger;
 			_audienceChanges = audienceChanges;
@@ -352,18 +354,21 @@ namespace Resgrid.Services
 			return groups.ToList();
 		}
 
-		public async Task<bool> UpdateShiftPersonnel(Shift shift, List<ShiftPerson> newPersonnel, CancellationToken cancellationToken = default(CancellationToken))
+		public async Task<bool> UpdateShiftPersonnel(Shift shift, List<ShiftPerson> newPersonnel, ShiftManagementScope scope, CancellationToken cancellationToken = default(CancellationToken))
 		{
 			var dbShift = await GetShiftByIdAsync(shift.ShiftId);
 
 			if (dbShift == null)
 				return false;
 
+			if (scope?.CanManageShift(dbShift) != true)
+				return false;
+
 			newPersonnel = newPersonnel ?? new List<ShiftPerson>();
 
 			// SM2 (VS9, M0455): the standing roster is effective-dated, so the save is a diff from the department's today, never a delete and
 			// re-insert: ended and future rows stay, a member no longer listed ends yesterday, a new one starts today (ShiftsService.Standing).
-			var edit = await PlanStandingSaveAsync(dbShift, newPersonnel);
+			var edit = await PlanStandingSaveAsync(dbShift, newPersonnel, scope);
 			if (!edit.IsEmpty)
 				await WriteStandingEditAsync(edit, cancellationToken);
 
@@ -775,33 +780,10 @@ namespace Resgrid.Services
 
 		public async Task<ShiftSignup> SignupForShiftDayAsync(int shiftId, DateTime shiftDay, int departmentGroupId, string userId, CancellationToken cancellationToken = default(CancellationToken))
 		{
-			var shift = await _shiftsRepository.GetByIdAsync(shiftId);
-
-			var signup = new ShiftSignup();
-			signup.ShiftId = shiftId;
-			signup.ShiftDay = shiftDay;
-			signup.SignupTimestamp = DateTime.UtcNow;
-			signup.UserId = userId;
-			// 0 is how callers say "no group"; storing it breaks the DepartmentGroups foreign key.
-			signup.DepartmentGroupId = departmentGroupId > 0 ? departmentGroupId : (int?)null;
-			signup.Denied = false;
-			signup.Kind = (int)ShiftSignupKinds.Signup;
-			signup.ApprovalPending = shift?.RequireApproval == true;
-
-			var saved = await _shiftSignupRepository.SaveOrUpdateAsync(signup, cancellationToken, true);
-
-			if (saved != null && saved.ApprovalPending && shift != null)
-				await PublishRosterChangeAsync(shift.DepartmentId, ShiftQueueTypes.SignupPendingApproval, shift.ShiftId, saved.ShiftSignupId, 0, userId);
-			else if (saved != null && shift != null)
-			{
-				await InvalidateRosterAsync(shift.DepartmentId);
-				// F1 (SM1): a sign-up with no approval puts the member on the day.
-				await PublishMemberAddedAsync(shift, await WorkflowDayAsync(shift, shiftDay), saved.DepartmentGroupId, userId, WorkflowSource(saved), userId);
-			}
-			if (saved != null && shift != null)
-				await RosterSignupDayUpdatedAsync(shift.DepartmentId, saved, ShiftRosterChanges.Signup);
-
-			return saved;
+			var days = await _shiftDaysRepository.GetAllShiftDaysByShiftIdAsync(shiftId);
+			var day = days?.FirstOrDefault(x => x.Day.Date == shiftDay.Date);
+			if (day == null) return null;
+			return (await SignupUserForShiftDayAsync(day.ShiftDayId, departmentGroupId, userId, cancellationToken)).Item;
 		}
 
 		public async Task<ShiftSignup> GetShiftSignupByIdAsync(int shiftSignupId)

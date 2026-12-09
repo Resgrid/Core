@@ -73,6 +73,28 @@ namespace Resgrid.Tests.Services
 			return scheduled;
 		}
 
+		[Test]
+		public async Task A_missed_publication_window_preserves_the_current_revision()
+		{
+			ScheduledRevision().ExpiresOn = _now;
+			(await _world.Service.ActivateDueVersionsAsync(_now)).Should().Be(0);
+			_world.Protocols[1].CurrentVersionId.Should().Be(90);
+			_world.Versions[90].Status.Should().Be((int)ProtocolVersionStatuses.Published);
+			_world.Versions[100].EffectiveOn.Should().BeNull();
+			_world.Versions[100].Status.Should().Be((int)ProtocolVersionStatuses.Approved);
+		}
+
+		[Test]
+		public async Task A_conflict_superseding_the_current_revision_rolls_back_publication()
+		{
+			ScheduledRevision();
+			_world.VersionsRepository.Setup(x => x.TryUpdateAsync(It.Is<ProtocolVersion>(v => v.ProtocolVersionId == 90), It.IsAny<long>(), It.IsAny<CancellationToken>())).ReturnsAsync(false);
+			(await _world.Service.ActivateDueVersionsAsync(_now)).Should().Be(0);
+			_world.UnitOfWork.Verify(x => x.DiscardChanges(), Times.Once);
+			_world.UnitOfWork.Verify(x => x.CommitChanges(), Times.Never);
+			_world.Protocols[1].CurrentVersionId.Should().Be(90);
+		}
+
 		#region Activation
 
 		[Test]

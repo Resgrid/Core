@@ -8,6 +8,7 @@ using Resgrid.Framework;
 using Resgrid.Model;
 using Resgrid.Model.Providers;
 using Resgrid.Model.Repositories;
+using Resgrid.Model.Repositories.Queries;
 using Resgrid.Model.Search;
 using Resgrid.Model.Services;
 
@@ -18,6 +19,10 @@ namespace Resgrid.Services
 		private static readonly string MatchingSetCacheKey = "ProtocolMatchingSet_{0}";
 		private static readonly TimeSpan MatchingSetCacheLength = TimeSpan.FromDays(1);
 
+		private readonly Lazy<IProtocolAccessService> _access;
+		private readonly IUnitOfWork _unitOfWork;
+		private readonly IProtocolLibraryRepository _library;
+		private readonly IProtocolAcknowledgmentsRepository _ackRows;
 		private readonly IDispatchProtocolRepository _dispatchProtocolRepository;
 		private readonly IDispatchProtocolAttachmentRepository _dispatchProtocolAttachmentRepository;
 		private readonly IDispatchProtocolQuestionsRepository _dispatchProtocolQuestionsRepository;
@@ -39,8 +44,14 @@ namespace Resgrid.Services
 			IDispatchProtocolQuestionAnswersRepository dispatchProtocolQuestionAnswersRepository, Lazy<IDispatchTriggerFactsService> triggerFacts,
 			Lazy<IProtocolAiSuggestionService> aiSuggestions, Lazy<IProtectedWriteService> protectedWrite, Lazy<ISearchProjectionService> searchProjections = null,
 			ICacheProvider cacheProvider = null, ICallTypesRepository callTypesRepository = null, ICallProtocolsRepository callProtocolsRepository = null,
-			IDispatchProtocolSnapshotsRepository snapshotsRepository = null, IProtocolVersionsRepository versionsRepository = null)
+			IDispatchProtocolSnapshotsRepository snapshotsRepository = null, IProtocolVersionsRepository versionsRepository = null,
+			IUnitOfWork unitOfWork = null, IProtocolLibraryRepository library = null, IProtocolAcknowledgmentsRepository ackRows = null,
+			Lazy<IProtocolAccessService> access = null)
 		{
+			_access = access;
+			_unitOfWork = unitOfWork;
+			_library = library;
+			_ackRows = ackRows;
 			_protectedWrite = protectedWrite;
 			_versionsRepository = versionsRepository;
 			_triggerFacts = triggerFacts;
@@ -119,7 +130,18 @@ namespace Resgrid.Services
 			return question;
 		}
 
-		public async Task<List<DispatchProtocol>> GetMatchingSetAsync(int departmentId, bool bypassCache = false)
+		// Cache only the shared definitions. Membership and audience decisions belong to the current request.
+		public async Task<List<DispatchProtocol>> GetMatchingSetAsync(int departmentId, string userId, bool bypassCache = false) =>
+			await ReadableAsync(departmentId, userId, await LoadMatchingSetAsync(departmentId, bypassCache));
+
+		private async Task<List<DispatchProtocol>> ReadableAsync(int departmentId, string userId, IEnumerable<DispatchProtocol> protocols)
+		{
+			if (_access?.Value == null) return new();
+			var reader = await _access.Value.GetReaderAsync(departmentId, userId);
+			return await _access.Value.FilterReadableAsync(reader, protocols);
+		}
+
+		private async Task<List<DispatchProtocol>> LoadMatchingSetAsync(int departmentId, bool bypassCache)
 		{
 			async Task<List<DispatchProtocol>> build()
 			{
@@ -227,6 +249,43 @@ namespace Resgrid.Services
 			return attachment;
 		}
 
+		public async Task<List<DispatchProtocol>> GetDefinitionsForCallViewAsync(int departmentId, IEnumerable<int> protocolIds)
+		{
+			var result = new List<DispatchProtocol>();
+			if (departmentId <= 0 || protocolIds == null) return result;
+			foreach (var ids in protocolIds.Where(id => id > 0).Distinct().Chunk(500))
+				result.AddRange((await _library.GetCallDefinitionsAsync(departmentId, ids, true)).Where(p => p.DepartmentId == departmentId));
+			return result;
+		}
+
+		public async Task<List<CitedProtocol>> GetCallProtocolHistoryAsync(int departmentId, List<CallProtocol> rows)
+		{
+			var result = new List<CitedProtocol>();
+			if (departmentId <= 0 || rows == null) return result;
+
+			// Bound SQL Server parameter counts. Both readers pass one row per protocol in call order.
+			foreach (var batch in rows.Chunk(500))
+			{
+				var definitions = (await _library.GetCallDefinitionsAsync(departmentId, batch.Select(r => r.DispatchProtocolId).Distinct().ToArray()))
+					.Where(p => p.DepartmentId == departmentId).ToDictionary(p => p.DispatchProtocolId);
+				var versions = (await GetCitedVersionsAsync(departmentId, batch.Where(r => r.ProtocolVersionId.HasValue).Select(r => r.ProtocolVersionId.Value)))
+					.ToDictionary(v => v.ProtocolVersionId);
+				ProtocolVersion Cited(CallProtocol row) =>
+					versions.TryGetValue(row.ProtocolVersionId ?? 0, out var v) && v.DispatchProtocolId == row.DispatchProtocolId &&
+					(string.IsNullOrWhiteSpace(row.ContentHash) || string.Equals(v.ContentHash, row.ContentHash, StringComparison.OrdinalIgnoreCase)) ? v : null;
+
+				var snapshots = (await GetSnapshotsAsync(departmentId, batch.Where(r => Cited(r)?.ContentHtml == null).Select(r => r.ContentHash)))
+					.ToLookup(s => (s.DispatchProtocolId, s.ContentHash?.ToUpperInvariant()));
+				foreach (var row in batch)
+				{
+					if (!definitions.TryGetValue(row.DispatchProtocolId, out var definition)) continue;
+					var text = Cited(row)?.ContentHtml ?? snapshots[(row.DispatchProtocolId, row.ContentHash?.ToUpperInvariant())].FirstOrDefault()?.ProtocolText;
+					result.Add(new CitedProtocol(definition, row, text));
+				}
+			}
+			return result;
+		}
+
 		public async Task<List<ProtocolVersion>> GetCitedVersionsAsync(int departmentId, IEnumerable<int> protocolVersionIds)
 		{
 			var ids = (protocolVersionIds ?? Enumerable.Empty<int>()).Where(x => x > 0).Distinct().ToList();
@@ -307,13 +366,13 @@ namespace Resgrid.Services
 			return context;
 		}
 
-		public async Task<List<ProtocolMatch>> GetProtocolsForCallAsync(int departmentId, ProtocolCallContext call)
+		public async Task<List<ProtocolMatch>> GetProtocolsForCallAsync(int departmentId, string userId, ProtocolCallContext call)
 		{
 			var matches = new List<ProtocolMatch>();
 			if (call == null)
 				return matches;
 
-			foreach (var protocol in await GetMatchingSetAsync(departmentId))
+			foreach (var protocol in await GetMatchingSetAsync(departmentId, userId))
 			{
 				var triggers = ProtocolTriggerMatcher.Match(protocol, call);
 				var match = new ProtocolMatch { Protocol = protocol, MatchedTrigger = ProtocolTriggerMatcher.MostSpecific(triggers) };
@@ -397,10 +456,14 @@ namespace Resgrid.Services
 
 			var onCall = new HashSet<int>((alreadyOnCall ?? call.Protocols ?? Enumerable.Empty<CallProtocol>()).Select(x => x.DispatchProtocolId));
 			var protocols = (await LoadDepartmentProtocolsAsync(departmentId)).ToDictionary(x => x.DispatchProtocolId);
+			// A posted id must pass the same audience check as a suggestion, even on a preview.
+			var requestedIds = asked.Select(x => x.ProtocolId).ToHashSet();
+			var readable = (await ReadableAsync(departmentId, userId, protocols.Values.Where(p => requestedIds.Contains(p.DispatchProtocolId))))
+				.Select(p => p.DispatchProtocolId).ToHashSet();
 			var context = await BuildCallContextWithFactsAsync(departmentId, call.Priority, call.CallTypeId, call.Type, DispatchTriggerCallInput.FromCall(call));
 			var now = DateTime.UtcNow;
 			// P4: the decision graphs of the versions in force of the protocols asked for (one query; only valid graphs count).
-			var graphs = await LoadGraphsAsync(departmentId, asked.Select(x => protocols.TryGetValue(x.ProtocolId, out var p) ? p : null));
+			var graphs = await LoadGraphsAsync(departmentId, protocols.Values.Where(p => readable.Contains(p.DispatchProtocolId)));
 
 			foreach (var request in asked)
 			{
@@ -414,6 +477,8 @@ namespace Resgrid.Services
 					refusal = ProtocolAttachRefusals.Disabled;
 				else if (!protocol.IsPublished)
 					refusal = ProtocolAttachRefusals.NotPublished;
+				else if (!readable.Contains(protocol.DispatchProtocolId))
+					refusal = ProtocolAttachRefusals.NotFound;
 				else if (!onCall.Add(protocol.DispatchProtocolId))
 					refusal = ProtocolAttachRefusals.Duplicate;
 
@@ -810,6 +875,13 @@ namespace Resgrid.Services
 
 		public async Task<DispatchProtocol> UpdateProtocolAsync(DispatchProtocol edited, IEnumerable<int> removeAttachmentIds, string userId, CancellationToken cancellationToken = default(CancellationToken))
 		{
+			var saved = await UpdateProtocolRowsAsync(edited, removeAttachmentIds, userId, cancellationToken);
+			await AfterChangeAsync(saved, cancellationToken);
+			return saved;
+		}
+
+		public async Task<DispatchProtocol> UpdateProtocolRowsAsync(DispatchProtocol edited, IEnumerable<int> removeAttachmentIds, string userId, CancellationToken cancellationToken)
+		{
 			if (edited == null || edited.DispatchProtocolId <= 0)
 				throw new ArgumentException("An existing protocol is required.", nameof(edited));
 
@@ -947,7 +1019,6 @@ namespace Resgrid.Services
 			current.Questions = questions;
 			current.Attachments = attachments;
 
-			await AfterChangeAsync(current, cancellationToken);
 			return current;
 		}
 
@@ -984,9 +1055,30 @@ namespace Resgrid.Services
 
 			if (!protocol.IsDeleted)
 			{
-				protocol.IsDeleted = true;
-				protocol.DeletedOn = DateTime.UtcNow;
-				await _dispatchProtocolRepository.SaveOrUpdateAsync(protocol, cancellationToken, true);
+				var owns = _unitOfWork?.Transaction == null;
+				_unitOfWork?.CreateOrGetConnection();
+				try
+				{
+					if (_library != null && !await _library.TryBumpRowVersionAsync(protocol.DepartmentId, id, protocol.RowVersion, cancellationToken))
+					{
+						if (owns) _unitOfWork?.DiscardChanges();
+						return false;
+					}
+					protocol.RowVersion++;
+					protocol.IsDeleted = true;
+					protocol.DeletedOn = DateTime.UtcNow;
+					await _dispatchProtocolRepository.SaveOrUpdateAsync(protocol, cancellationToken, true);
+					if (_versionsRepository != null)
+						await _versionsRepository.CancelSchedulesAsync(protocol.DepartmentId, id, cancellationToken);
+					if (_ackRows != null)
+						await _ackRows.WithdrawOpenForProtocolAsync(protocol.DepartmentId, id, DateTime.UtcNow, cancellationToken);
+					if (owns) _unitOfWork?.CommitChanges();
+				}
+				catch
+				{
+					if (owns) _unitOfWork?.DiscardChanges();
+					throw;
+				}
 			}
 
 			await InvalidateProtocolCachesAsync(protocol.DepartmentId);

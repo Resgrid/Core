@@ -628,10 +628,8 @@ namespace Resgrid.Services
 
 			// P1 (R-P4): the protocol read rule (published, in its audience, or a Dispatch protocol for dispatchers; drafts and
 			// reviews for authors and approvers). Unified Search checks every protocol hit through here.
-			if (_protocolAccess?.Value != null)
-				return await _protocolAccess.Value.CanReadAsync(await _protocolAccess.Value.GetReaderAsync(department.DepartmentId, userId), protocol);
-
-			return true;
+			return _protocolAccess?.Value != null &&
+				await _protocolAccess.Value.CanReadAsync(await _protocolAccess.Value.GetReaderAsync(department.DepartmentId, userId), protocol);
 		}
 
 		public async Task<TrainingManagementScope> GetTrainingManagementScopeAsync(string userId, int departmentId)

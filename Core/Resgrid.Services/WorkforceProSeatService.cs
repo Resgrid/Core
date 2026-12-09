@@ -11,6 +11,7 @@ using Resgrid.Model.Helpers;
 using Resgrid.Model.Providers;
 using Resgrid.Model.Repositories;
 using Resgrid.Model.Services;
+using Resgrid.Model.Repositories.Queries;
 
 namespace Resgrid.Services
 {
@@ -20,18 +21,22 @@ namespace Resgrid.Services
 	/// disabled or hidden) hold a counted seat; switching one on beyond the purchased seats is refused with the packs to add; seats are per
 	/// department. Switching a seat off is always allowed while Workforce Pro is offered (even lapsed) and never deletes a record: the
 	/// member's wellness records stay readable, only no longer editable. Only department administrators switch seats (enforced here, not only
-	/// in the controller). Two admins enabling the last seat at the same moment can both succeed; the licensing order (enabled first) then
-	/// decides who is licensed until a pack is added.
+	/// in the controller). Changes serialize on the department row and publish only after commit.
 	/// </summary>
 	public class WorkforceProSeatService : IWorkforceProSeatService
 	{
 		private readonly IWorkforceProSeatsRepository _seats;
 		private readonly IWorkforceProAccessService _access;
 		private readonly IDepartmentsService _departments;
+		private readonly IUnitOfWork _work;
+		private readonly IWorkforceRowRepository _rows;
 		private readonly IEventAggregator _events;
 
-		public WorkforceProSeatService(IWorkforceProSeatsRepository seats, IWorkforceProAccessService access, IDepartmentsService departments, IEventAggregator events)
+		public WorkforceProSeatService(IWorkforceProSeatsRepository seats, IWorkforceProAccessService access, IDepartmentsService departments, IEventAggregator events,
+			IUnitOfWork work, IWorkforceRowRepository rows)
 		{
+			_work = work;
+			_rows = rows;
 			_seats = seats;
 			_access = access;
 			_departments = departments;
@@ -111,6 +116,35 @@ namespace Resgrid.Services
 			if (!await IsDepartmentAdminAsync(departmentId, actingUserId))
 				return new WorkforceProSeatChangeResult { Outcome = WorkforceProSeatOutcomes.NotAllowed };
 
+			// Resolve external billing before taking the lock. Recount active holders inside it.
+			if (_work.Transaction != null) throw new InvalidOperationException("Seat changes own their transaction.");
+			WorkforceProSeatChangeResult result;
+			try
+			{
+				await _work.CreateOrGetConnectionAsync(cancellationToken);
+				await _rows.LockDepartmentAsync(departmentId, cancellationToken);
+				result = await ChangeLockedAsync(departmentId, userId, enabled, actingUserId, access, cancellationToken);
+				cancellationToken.ThrowIfCancellationRequested();
+				_work.CommitChanges();
+			}
+			catch
+			{
+				_work.DiscardChanges();
+				throw;
+			}
+
+			if (result.Outcome == WorkforceProSeatOutcomes.Enabled || result.Outcome == WorkforceProSeatOutcomes.Disabled)
+			{
+				_access.Invalidate(departmentId);
+				Audit(departmentId, actingUserId, userId, new { enabled = !enabled, userId }, new { enabled, userId }, origin);
+				PublishSeatsChanged(departmentId, actingUserId, enabled ? 1 : 0, enabled ? 0 : 1, result.Summary);
+			}
+			return result;
+		}
+
+		private async Task<WorkforceProSeatChangeResult> ChangeLockedAsync(int departmentId, string userId, bool enabled,
+			string actingUserId, WorkforceProAccess access, CancellationToken cancellationToken)
+		{
 			var (rows, active) = await ReadAsync(departmentId);
 			var held = rows.Where(r => string.Equals(r.UserId, userId, StringComparison.OrdinalIgnoreCase)).ToList();
 
@@ -120,13 +154,10 @@ namespace Resgrid.Services
 					return new WorkforceProSeatChangeResult { Outcome = WorkforceProSeatOutcomes.Unchanged, Summary = Summarize(access, rows, active) };
 
 				// Only the seat row goes: the member's wellness records are untouched (read-only from now on).
-				await _seats.RemoveAsync(departmentId, new[] { userId }, cancellationToken);
-				_access.Invalidate(departmentId);
-				var heldBy = held[0].UserId ?? userId;
-				Audit(departmentId, actingUserId, heldBy, new { enabled = true, userId = heldBy }, new { enabled = false, userId = heldBy }, origin);
+				if (await _seats.RemoveAsync(departmentId, new[] { held[0].UserId }, cancellationToken) == 0)
+					throw new InvalidOperationException("The Workforce Pro seat could not be removed.");
 				var remaining = rows.Where(r => !string.Equals(r.UserId, userId, StringComparison.OrdinalIgnoreCase)).ToList();
 				var disabled = Summarize(access, remaining, active);
-				PublishSeatsChanged(departmentId, actingUserId, 0, 1, disabled);
 				return new WorkforceProSeatChangeResult { Outcome = WorkforceProSeatOutcomes.Disabled, Summary = disabled };
 			}
 
@@ -153,12 +184,10 @@ namespace Resgrid.Services
 				};
 
 			var seat = new WorkforceProSeat { DepartmentId = departmentId, UserId = member.UserId, EnabledOn = DateTime.UtcNow, EnabledByUserId = actingUserId };
-			await _seats.AddAsync(seat, cancellationToken);
-			_access.Invalidate(departmentId);
-			Audit(departmentId, actingUserId, member.UserId, new { enabled = false, userId = member.UserId }, new { enabled = true, userId = member.UserId }, origin);
+			if (!await _seats.AddAsync(seat, cancellationToken))
+				throw new InvalidOperationException("The Workforce Pro seat could not be added.");
 			rows.Add(seat);
 			var enabledSummary = Summarize(access, rows, active);
-			PublishSeatsChanged(departmentId, actingUserId, 1, 0, enabledSummary);
 			return new WorkforceProSeatChangeResult { Outcome = WorkforceProSeatOutcomes.Enabled, Summary = enabledSummary };
 		}
 

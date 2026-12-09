@@ -791,7 +791,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="ApprovalStepsHelp" xml:space="preserve">
-    <value>Scegli i ruoli o i membri che approvano, in ordine. Lascia vuoto per un unico passaggio su cui può decidere qualsiasi membro con il permesso di approvare i protocolli.</value>
+    <value>Aggiungi fino a 10 ruoli o membri in ordine di approvazione. Senza selezioni basta una sola approvazione da parte di una persona autorizzata.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="ApproveHeader" xml:space="preserve">
@@ -4089,5 +4089,11 @@
   <data name="LifecycleErrorManagedBySet" xml:space="preserve">
     <value>Questo protocollo è una copia gestita da una raccolta di protocolli a cui siete abbonati. Il suo contenuto cambia tramite la casella degli aggiornamenti e la pagina di personalizzazione della raccolta; annullate l'abbonamento per renderlo vostro.</value>
     <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorRestrictedAudience" xml:space="preserve">
+    <value>Seleziona almeno un destinatario oppure scegli esplicitamente tutti.</value>
+  </data>
+  <data name="ErrorPublicationDate" xml:space="preserve">
+    <value>Inserisci date di inizio e scadenza valide oppure lascia i campi vuoti.</value>
   </data>
 </root>

@@ -149,6 +149,12 @@ namespace Resgrid.Model.Services
 	/// </summary>
 	public interface IProtocolLibraryService
 	{
+		Task<List<DispatchProtocol>> GetLibraryHeadersAsync(int departmentId);
+		Task<List<ProtocolVersion>> GetLibraryLabelsAsync(int departmentId, bool includeOpen);
+		Task<(List<int> Ids, int Page, int Pages)> GetLibraryPageAsync(int departmentId, int[] eligible, string query, int page, int size);
+
+		Task<ProtocolLifecycleResult> EditAsync(ProtocolReader reader, ProtocolEditRequest edit, CancellationToken cancellationToken = default);
+
 		// ---- reading ---------------------------------------------------------------------------------------------------------
 
 		Task<List<ProtocolCategory>> GetCategoriesAsync(int departmentId);
@@ -311,5 +317,18 @@ namespace Resgrid.Model.Services
 
 		/// <summary>Purges superseded and retired versions past their kind's retention (never on hold, never cited). Returns how many.</summary>
 		Task<int> PurgeExpiredRetentionAsync(DateTime utcNow, CancellationToken cancellationToken = default);
+	}
+
+	/// <summary>One editor save. Older API clients omit library fields and audience, preserving both.</summary>
+	public sealed class ProtocolEditRequest
+	{
+		public DispatchProtocol Protocol { get; init; }
+		public IEnumerable<int> RemoveAttachmentIds { get; init; }
+		public long ExpectedRowVersion { get; init; }
+		public ProtocolLibraryFields Fields { get; init; }
+		public IEnumerable<IContentAudienceRule> Audience { get; init; }
+		public ProtocolDraftInput Draft { get; init; }
+		public int? ExpectedDraftId { get; init; }
+		public bool Submit { get; init; }
 	}
 }

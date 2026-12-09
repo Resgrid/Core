@@ -437,7 +437,7 @@ namespace Resgrid.Tests.Shifts
 			_log.Snapshot().Should().Contain(r => r.Action == (int)VacancyOfferActions.ForcedHire && r.UserId == "r2" && r.ActorUserId == Admin);
 			_audits.Should().ContainSingle(a => a.Type == AuditLogTypes.ForcedHireAssigned);
 			_audits.Should().NotContain(a => a.Type == AuditLogTypes.CallbackOrderOverridden);
-			_shifts.Verify(s => s.AssignUserToShiftDayAsync(It.IsAny<int>(), "r2", It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Once);
+			_shifts.Verify(s => s.AssignUserToShiftDayAsync(It.IsAny<int>(), "r2", It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<CancellationToken>(), It.IsAny<string>()), Times.Once);
 			_workflow.Should().Contain(w => w.Change == VacancyWorkflowChanges.VacancyFilled);
 
 			(await _service.ForceHireAsync(request, As(Admin))).VacancyError.Should().Be(VacancyErrors.NotOpen);

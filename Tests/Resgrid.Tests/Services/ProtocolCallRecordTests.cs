@@ -34,10 +34,38 @@ namespace Resgrid.Tests.Services
 		private Mock<ICallTypesRepository> _callTypes;
 		private Mock<ICallProtocolsRepository> _callProtocols;
 		private Mock<IDispatchProtocolSnapshotsRepository> _snapshots;
+		private Mock<IProtocolAccessService> _access;
 		private Mock<ICacheProvider> _cache;
 		private ProtocolsService _service;
 
 		private static readonly DateTime LoggedOn = new DateTime(2026, 11, 20, 15, 0, 0, DateTimeKind.Utc);
+
+		[Test]
+		public async Task History_uses_the_cited_version_then_the_matching_snapshot_and_never_substitutes_live_text()
+		{
+			var library = new Mock<IProtocolLibraryRepository>();
+			var versions = new Mock<IProtocolVersionsRepository>();
+			library.Setup(x => x.GetCallDefinitionsAsync(DepartmentId, It.IsAny<int[]>(), false)).ReturnsAsync(
+				Enumerable.Range(1, 3).Select(id => new DispatchProtocol { DepartmentId = DepartmentId, DispatchProtocolId = id, ProtocolText = "new" }).ToList());
+			versions.Setup(x => x.GetByIdsAsync(DepartmentId, It.IsAny<IEnumerable<int>>(), true)).ReturnsAsync(new List<ProtocolVersion>
+			{
+				new ProtocolVersion { DepartmentId = DepartmentId, DispatchProtocolId = 1, ProtocolVersionId = 7, ContentHtml = "old", ContentHash = "hash" }
+			});
+			_snapshots.Setup(x => x.GetByHashesAsync(DepartmentId, It.IsAny<IEnumerable<string>>())).ReturnsAsync(new[]
+			{
+				new DispatchProtocolSnapshot { DepartmentId = DepartmentId, DispatchProtocolId = 2, ContentHash = "hash", ProtocolText = "snapshot" }
+			});
+			var service = new ProtocolsService(_protocols.Object, _attachments.Object, _questions.Object, _triggers.Object, null, null, null, null,
+				snapshotsRepository: _snapshots.Object, versionsRepository: versions.Object, library: library.Object);
+			var history = await service.GetCallProtocolHistoryAsync(DepartmentId, new List<CallProtocol>
+			{
+				new CallProtocol { DispatchProtocolId = 1, ProtocolVersionId = 7, ContentHash = "hash" },
+				new CallProtocol { DispatchProtocolId = 2, ContentHash = "hash" },
+				new CallProtocol { DispatchProtocolId = 3, ProtocolVersionId = 7, ContentHash = "hash" }
+			});
+			history.Select(x => x.Text).Should().Equal("old", "snapshot", null);
+			library.Verify(x => x.GetCallDefinitionsAsync(DepartmentId, It.IsAny<int[]>(), false), Times.Once);
+		}
 
 		[SetUp]
 		public void SetUp()
@@ -49,6 +77,9 @@ namespace Resgrid.Tests.Services
 			_callTypes = new Mock<ICallTypesRepository>();
 			_callProtocols = new Mock<ICallProtocolsRepository>();
 			_snapshots = new Mock<IDispatchProtocolSnapshotsRepository>();
+			_access = new Mock<IProtocolAccessService>();
+			_access.Setup(x => x.FilterReadableAsync(It.IsAny<ProtocolReader>(), It.IsAny<IEnumerable<DispatchProtocol>>()))
+				.ReturnsAsync((ProtocolReader _, IEnumerable<DispatchProtocol> rows) => rows.ToList());
 			_cache = new Mock<ICacheProvider>();
 
 			_protocols.Setup(x => x.GetAllByDepartmentIdAsync(DepartmentId)).ReturnsAsync(new List<DispatchProtocol>
@@ -96,13 +127,26 @@ namespace Resgrid.Tests.Services
 
 			_service = new ProtocolsService(_protocols.Object, _attachments.Object, _questions.Object, _triggers.Object,
 				Mock.Of<IDispatchProtocolQuestionAnswersRepository>(), new Lazy<IDispatchTriggerFactsService>(() => Mock.Of<IDispatchTriggerFactsService>()),
-				new Lazy<IProtocolAiSuggestionService>(() => Mock.Of<IProtocolAiSuggestionService>()), new Lazy<IProtectedWriteService>(() => Mock.Of<IProtectedWriteService>()), null, _cache.Object, _callTypes.Object, _callProtocols.Object, _snapshots.Object);
+				new Lazy<IProtocolAiSuggestionService>(() => Mock.Of<IProtocolAiSuggestionService>()), new Lazy<IProtectedWriteService>(() => Mock.Of<IProtectedWriteService>()), null, _cache.Object, _callTypes.Object, _callProtocols.Object, _snapshots.Object, access: new Lazy<IProtocolAccessService>(() => _access.Object));
 		}
 
 		private static Call CallFor(int priority, string type) => new Call { CallId = 900, DepartmentId = DepartmentId, Priority = priority, Type = type, LoggedOn = LoggedOn };
 
 		private static ProtocolAttachRequest Ask(int id, bool answersRequired = true, params int[] answers) =>
 			new ProtocolAttachRequest { ProtocolId = id, AnswerIds = answers.ToList(), AnswersRequired = answersRequired };
+
+		[Test]
+		public async Task Restricted_protocols_are_absent_from_matching_and_refused_even_when_posted_by_id()
+		{
+			var reader = new ProtocolReader { DepartmentId = DepartmentId, UserId = "member", IsCurrentMember = true };
+			_access.Setup(x => x.GetReaderAsync(DepartmentId, "member")).ReturnsAsync(reader);
+			_access.Setup(x => x.FilterReadableAsync(reader, It.IsAny<IEnumerable<DispatchProtocol>>())).ReturnsAsync(new List<DispatchProtocol>());
+			var context = await _service.BuildCallContextAsync(DepartmentId, 3, null, null, LoggedOn);
+			(await _service.GetProtocolsForCallAsync(DepartmentId, "member", context)).Should().BeEmpty();
+			var result = await _service.PrepareCallProtocolsAsync(DepartmentId, CallFor(3, null), new[] { Ask(5) }, "member");
+			result.Attached.Should().BeEmpty();
+			result.Refused.Single().Reason.Should().Be(ProtocolAttachRefusals.NotFound);
+		}
 
 		#region Attach: the server decides
 
@@ -282,7 +326,7 @@ namespace Resgrid.Tests.Services
 		{
 			// The trigger stored "Old name"; the type is "Structure Fire" now. The id still matches.
 			var context = await _service.BuildCallContextAsync(DepartmentId, 1, null, "structure fire", LoggedOn);
-			var matches = await _service.GetProtocolsForCallAsync(DepartmentId, context);
+			var matches = await _service.GetProtocolsForCallAsync(DepartmentId, "u1", context);
 
 			context.CallTypeId.Should().Be(70);
 			var match = matches.Single(x => x.Protocol.DispatchProtocolId == 1);
@@ -301,7 +345,7 @@ namespace Resgrid.Tests.Services
 		[Test]
 		public async Task Disabled_protocols_are_never_suggested()
 		{
-			var matches = await _service.GetProtocolsForCallAsync(DepartmentId, await _service.BuildCallContextAsync(DepartmentId, 3, null, null, LoggedOn));
+			var matches = await _service.GetProtocolsForCallAsync(DepartmentId, "u1", await _service.BuildCallContextAsync(DepartmentId, 3, null, null, LoggedOn));
 
 			matches.Select(x => x.Protocol.DispatchProtocolId).Should().NotContain(new[] { 3, 4, 7 });
 			matches.Single(x => x.Protocol.DispatchProtocolId == 2).State.Should().Be(ProtocolStates.Pending);

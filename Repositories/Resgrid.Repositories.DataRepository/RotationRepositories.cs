@@ -205,6 +205,17 @@ namespace Resgrid.Repositories.DataRepository
 		public ShiftSeatOverridesRepository(IConnectionProvider connectionProvider, SqlConfiguration sqlConfiguration, IUnitOfWork unitOfWork, IQueryFactory queryFactory)
 			: base(connectionProvider, sqlConfiguration, unitOfWork, queryFactory) { }
 
+		public async Task<List<ShiftSeatOverride>> GetForDaysAsync(int departmentId, IReadOnlyCollection<int> ids)
+		{
+			var rows = new List<ShiftSeatOverride>();
+			foreach (var chunk in ids.Distinct().Chunk(1000))
+				rows.AddRange(await QueryAsync<ShiftSeatOverride>(
+					$"SELECT * FROM {Tbl("ShiftSeatOverrides")} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {InList("ShiftDayId", "Ids")} " +
+					$"ORDER BY {Col("ShiftPositionId")}, {Col("ShiftSeatOverrideId")}",
+					new { DepartmentId = departmentId, Ids = chunk }));
+			return rows;
+		}
+
 		public async Task<List<ShiftSeatOverride>> GetForDayAsync(int departmentId, int shiftDayId) =>
 			(await QueryAsync<ShiftSeatOverride>(
 				$"SELECT * FROM {Tbl("ShiftSeatOverrides")} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("ShiftDayId")} = {P}DayId " +
@@ -221,6 +232,17 @@ namespace Resgrid.Repositories.DataRepository
 	{
 		public ShiftPositionsRepository(IConnectionProvider connectionProvider, SqlConfiguration sqlConfiguration, IUnitOfWork unitOfWork, IQueryFactory queryFactory)
 			: base(connectionProvider, sqlConfiguration, unitOfWork, queryFactory) { }
+
+		public async Task<List<ShiftPosition>> GetForShiftsAsync(int departmentId, IReadOnlyCollection<int> ids)
+		{
+			var rows = new List<ShiftPosition>();
+			foreach (var chunk in ids.Distinct().Chunk(1000))
+				rows.AddRange(await QueryAsync<ShiftPosition>(
+					$"SELECT * FROM {Tbl("ShiftPositions")} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {InList("ShiftId", "Ids")} AND {Col("IsDeleted")} = {P}No " +
+					$"ORDER BY {Col("SortOrder")}, {Col("ShiftPositionId")}",
+					new { DepartmentId = departmentId, Ids = chunk, No = false }));
+			return rows;
+		}
 
 		public async Task<List<ShiftPosition>> GetForShiftAsync(int departmentId, int shiftId) =>
 			(await QueryAsync<ShiftPosition>(

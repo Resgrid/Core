@@ -1,0 +1,139 @@
+using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Data.Common;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using Dapper;
+using FluentAssertions;
+using Microsoft.Data.SqlClient;
+using Moq;
+using Npgsql;
+using NUnit.Framework;
+using Resgrid.Config;
+using Resgrid.Model;
+using Resgrid.Model.Repositories.Connection;
+using Resgrid.Model.Repositories.Queries;
+using Resgrid.Model.Repositories.Queries.Contracts;
+using Resgrid.Model.Roster;
+using Resgrid.Model.Services;
+using Resgrid.Repositories.DataRepository;
+using Resgrid.Repositories.DataRepository.Configs;
+using Resgrid.Repositories.DataRepository.Queries;
+using Resgrid.Repositories.DataRepository.Queries.Common;
+using Resgrid.Repositories.DataRepository.Queries.Shifts;
+using Resgrid.Repositories.DataRepository.Servers.SqlServer;
+using Resgrid.Repositories.DataRepository.Transactions;
+
+namespace Resgrid.Tests.Shifts
+{
+	[TestFixture(DatabaseTypes.SqlServer), TestFixture(DatabaseTypes.Postgres), NonParallelizable]
+	public class ShiftAdmissionDatabaseTests(DatabaseTypes type)
+	{
+		[Test]
+		public async Task Concurrent_requests_for_the_last_position_commit_one_signup()
+		{
+			var pg = type == DatabaseTypes.Postgres;
+			var connection = Environment.GetEnvironmentVariable(pg ? "RESGRID_ADP_POSTGRES_TEST_CONNECTION" : "RESGRID_ADP_SQLSERVER_TEST_CONNECTION");
+			if (string.IsNullOrEmpty(connection)) Assert.Ignore("Set a test database connection to exercise admission locking.");
+			DbConnection Connect() => pg ? new NpgsqlConnection(connection) : new SqlConnection(connection);
+			var schema = "admission_" + Guid.NewGuid().ToString("N");
+			var previous = DataConfig.DatabaseType;
+			await using var db = Connect();
+			await db.OpenAsync();
+			await db.ExecuteAsync($"CREATE SCHEMA {schema}");
+			try
+			{
+				DataConfig.DatabaseType = type;
+				var identity = pg ? "serial" : "int IDENTITY";
+				var flag = pg ? "boolean" : "bit";
+				var stamp = pg ? "timestamp" : "datetime2";
+				await db.ExecuteAsync($@"
+					CREATE TABLE {schema}.ShiftDays (ShiftDayId int PRIMARY KEY);
+					INSERT INTO {schema}.ShiftDays VALUES (1);
+					CREATE TABLE {schema}.Shifts (ShiftId int PRIMARY KEY, DepartmentId int);
+					INSERT INTO {schema}.Shifts VALUES (1,1);
+					CREATE TABLE {schema}.ShiftSignups (ShiftSignupId {identity} PRIMARY KEY, ShiftId int, UserId varchar(64),
+						SignupTimestamp {stamp}, ShiftDay {stamp}, Denied {flag}, DepartmentGroupId int, ApprovalPending {flag},
+						AssignedByUserId varchar(64), ReviewedByUserId varchar(64), ReviewedOn {stamp}, ReviewNote varchar(255), Kind int);");
+
+				SqlConfiguration config = pg ? new PostgreSqlConfiguration() : new SqlServerConfiguration();
+				config.SchemaName = schema;
+				var queries = new ConcurrentDictionary<Type, IQuery>();
+				queries[typeof(InsertQuery)] = new InsertQuery(config);
+				queries[typeof(SelectShiftSignupsByDepartmentIdAndDateRangeQuery)] = new SelectShiftSignupsByDepartmentIdAndDateRangeQuery(config);
+				var list = new Mock<IQueryList>();
+				list.Setup(x => x.RetrieveQueryList()).Returns(queries);
+				var provider = new Mock<IConnectionProvider>();
+				provider.Setup(x => x.Create()).Returns(Connect);
+				var date = DateTime.SpecifyKind(DateTime.UtcNow.Date.AddDays(2), DateTimeKind.Unspecified);
+				var firstRead = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+				var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+				async Task<ShiftActionErrors> Claim(string user)
+				{
+					using var work = new UnitOfWork(provider.Object);
+					var factory = new QueryFactory(list.Object);
+					var days = new ShiftDaysRepository(provider.Object, config, work, factory);
+					var signups = new ShiftSignupRepository(provider.Object, config, work, factory);
+					var roster = new Mock<IRosterService>();
+					roster.Setup(x => x.GetScheduleForDayAsync(1, RosterChecks.None, It.IsAny<CancellationToken>())).Returns(async () =>
+					{
+						var rows = (await signups.GetShiftSignupsByDepartmentIdAndDateRangeAsync(1, date, date.AddDays(1))).ToList();
+						if (user == "first")
+						{
+							firstRead.SetResult();
+							await release.Task.WaitAsync(TimeSpan.FromSeconds(15));
+						}
+						var group = new ShiftGroup { DepartmentGroupId = 1, Roles = new List<ShiftGroupRole> { new() { PersonnelRoleId = 1, Required = 1 } } };
+						return new ShiftDaySchedule
+						{
+							Shift = new Shift { ShiftId = 1, DepartmentId = 1, Groups = new List<ShiftGroup> { group } },
+							Day = new ShiftDay { ShiftDayId = 1, Day = date }, Signups = rows,
+							Roster = rows.Select(x => new ShiftDayRosterEntry { UserId = x.UserId, DepartmentGroupId = 1 }).ToList()
+						};
+					});
+					var members = new Mock<IDepartmentsService>();
+					members.Setup(x => x.GetDepartmentMemberAsync(user, 1, true)).ReturnsAsync(new DepartmentMember { DepartmentId = 1, UserId = user });
+					var roles = new Mock<IPersonnelRolesService>();
+					roles.Setup(x => x.GetAllRolesForUsersInDepartmentAsync(1)).ReturnsAsync(new[] { "first", "second" }
+						.ToDictionary(x => x, x => new List<PersonnelRole> { new() { PersonnelRoleId = 1 } }));
+					var service = AdmissionFixture.Create(days, signups, members.Object, Mock.Of<IDepartmentSettingsService>(), roles.Object,
+						new Lazy<IRosterService>(() => roster.Object), unitOfWork: work);
+					return (await service.AdmitAsync(1, 1, user, ShiftAdmissionKind.Signup, user, null, default)).Result.Error;
+				}
+
+				// A rejected nested assignment must roll back the vacancy claim and suppress its notifications.
+				using (var work = new UnitOfWork(provider.Object))
+				{
+					var admission = AdmissionFixture.Create(null, null, null, null, null, null, unitOfWork: work);
+					var notified = false;
+					var filled = await admission.TryFillAsync(new StaffingVacancy { DepartmentId = 1, ShiftDayId = 1 }, "first", async () =>
+					{
+						await work.Connection.ExecuteAsync($"INSERT INTO {schema}.ShiftDays VALUES (2)", transaction: work.Transaction);
+						await admission.AfterCommitAsync(() => { notified = true; return Task.CompletedTask; });
+						return false;
+					}, default);
+					filled.Should().BeFalse();
+					notified.Should().BeFalse();
+					(await db.ExecuteScalarAsync<int>($"SELECT COUNT(*) FROM {schema}.ShiftDays")).Should().Be(1);
+				}
+
+				var first = Claim("first");
+				await Task.WhenAny(first, firstRead.Task).WaitAsync(TimeSpan.FromSeconds(15));
+				if (first.IsCompleted) await first;
+				var second = Claim("second");
+				await Task.Delay(150);
+				release.SetResult();
+				(await Task.WhenAll(first, second)).Should().Equal(ShiftActionErrors.None, ShiftActionErrors.GroupFull);
+				(await db.ExecuteScalarAsync<int>($"SELECT COUNT(*) FROM {schema}.ShiftSignups")).Should().Be(1);
+			}
+			finally
+			{
+				DataConfig.DatabaseType = previous;
+				await db.ExecuteAsync($"DROP TABLE IF EXISTS {schema}.ShiftSignups, {schema}.ShiftDays, {schema}.Shifts; DROP SCHEMA {schema}");
+			}
+		}
+	}
+}

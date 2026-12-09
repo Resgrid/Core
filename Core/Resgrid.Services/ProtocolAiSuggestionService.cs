@@ -112,7 +112,7 @@ namespace Resgrid.Services
 			if (call == null || call.DepartmentId != departmentId || call.IsDeleted)
 				return ProtocolAiSuggestionResult.Of(ProtocolAiSuggestionOutcomes.NotFound);
 
-			var candidates = await CandidatesAsync(departmentId);
+			var candidates = await CandidatesAsync(departmentId, userId);
 			if (candidates.Count == 0)
 				return ProtocolAiSuggestionResult.Of(ProtocolAiSuggestionOutcomes.NoCandidates);
 
@@ -176,14 +176,14 @@ namespace Resgrid.Services
 		/// The protocols the model may see: published, enabled Dispatch protocols with a valid case flow that are allowed in AI (never licensed
 		/// content and never "do not use for AI"). Only codes, names and the case flow's questions go to the model, not the protocol text.
 		/// </summary>
-		private async Task<List<ProtocolAiCandidate>> CandidatesAsync(int departmentId)
+		private async Task<List<ProtocolAiCandidate>> CandidatesAsync(int departmentId, string userId)
 		{
 			var allowed = (await _protocols.GetProtocolSummariesForDepartmentAsync(departmentId, true) ?? new List<DispatchProtocol>())
 				.Where(ProtocolLicensing.CanUseForAi)
 				.Select(p => p.DispatchProtocolId)
 				.ToHashSet();
 
-			return (await _cases.GetDefinitionsAsync(departmentId))
+			return (await _cases.GetDefinitionsAsync(departmentId, userId))
 				.Where(d => allowed.Contains(d.ProtocolId))
 				.Select(d => new ProtocolAiCandidate { ProtocolId = d.ProtocolId, ProtocolVersionId = d.ProtocolVersionId, Code = d.Code, Name = d.Name, Graph = d.Graph })
 				.ToList();

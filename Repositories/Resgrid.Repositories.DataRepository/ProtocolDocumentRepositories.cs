@@ -392,6 +392,14 @@ namespace Resgrid.Repositories.DataRepository
 				new { DepartmentId = departmentId, ProtocolId = protocolId, VersionId = exceptVersionId, Now = DatabaseTimestamp(utcNow) }, cancellationToken);
 		}
 
+		public Task<int> WithdrawOpenForVersionAsync(int departmentId, int versionId, DateTime utcNow, CancellationToken cancellationToken = default)
+		{
+			return ExecuteAsync(
+				$"UPDATE {Tbl("ProtocolAcknowledgments")} SET {Col("Status")} = {(int)ProtocolAcknowledgmentStatuses.Withdrawn}, {Col("WithdrawnOn")} = {P}Now " +
+				$"WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("ProtocolVersionId")} = {P}VersionId AND {Col("Status")} = {(int)ProtocolAcknowledgmentStatuses.Open}",
+				new { DepartmentId = departmentId, VersionId = versionId, Now = DatabaseTimestamp(utcNow) }, cancellationToken);
+		}
+
 		public Task<int> WithdrawOpenForProtocolAsync(int departmentId, int protocolId, DateTime utcNow, CancellationToken cancellationToken = default)
 		{
 			return ExecuteAsync(

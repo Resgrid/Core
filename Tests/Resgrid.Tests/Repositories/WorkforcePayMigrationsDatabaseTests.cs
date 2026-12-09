@@ -59,8 +59,8 @@ namespace Resgrid.Tests.Repositories
 		private DbConnection Connect(string connection) => IsPostgres ? new NpgsqlConnection(connection) : new SqlConnection(connection);
 
 		private IMigration[] Migrations() => IsPostgres
-			? new IMigration[] { new M0443_AddWorkforcePayPg(), new M0458_AddWorkforcePayFactsPg() }
-			: new IMigration[] { new M0443_AddWorkforcePay(), new M0458_AddWorkforcePayFacts() };
+			? new IMigration[] { new M0443_AddWorkforcePayPg(), new M0458_AddWorkforcePayFactsPg(), new M0465_IndexPunchCorrectionsPg() }
+			: new IMigration[] { new M0443_AddWorkforcePay(), new M0458_AddWorkforcePayFacts(), new M0465_IndexPunchCorrections() };
 
 		[OneTimeSetUp]
 		public async Task Create_isolated_database()
@@ -173,6 +173,28 @@ namespace Resgrid.Tests.Repositories
 				? "SELECT column_default FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'workforcepayrulesets' AND column_name = 'geofencemode'"
 				: "SELECT COLUMN_DEFAULT FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = 'WorkforcePayRuleSets' AND COLUMN_NAME = 'GeofenceMode'");
 			geofenceDefault.Should().Contain("0", "a rule set from before the gap pass keeps the time clock geofence off");
+		}
+
+		[Test]
+		public async Task M0465_indexes_corrections_and_can_be_rolled_back_independently()
+		{
+			var runner = _runner.GetRequiredService<IMigrationRunner>();
+			await using var database = Connect(_connection);
+			Task<int> IndexCount() => database.ExecuteScalarAsync<int>(IsPostgres
+				? "SELECT COUNT(*) FROM pg_indexes WHERE tablename = 'workforcetimepunches' AND indexname = @Name"
+				: "SELECT COUNT(*) FROM sys.indexes WHERE object_id = OBJECT_ID('dbo.WorkforceTimePunches') AND name = @Name",
+				new { Name = Name("IX_WorkforceTimePunches_Dept_ReplacesPunchId") });
+			try
+			{
+				(await IndexCount()).Should().Be(1);
+				runner.MigrateDown(458);
+				(await IndexCount()).Should().Be(0);
+				(await TableExistsAsync(database, "WorkforceTimePunches")).Should().BeTrue();
+			}
+			finally
+			{
+				runner.MigrateUp();
+			}
 		}
 
 		[Test]

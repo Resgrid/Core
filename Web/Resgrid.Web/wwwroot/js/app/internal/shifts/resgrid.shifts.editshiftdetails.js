@@ -50,40 +50,59 @@ var resgrid;
                     return;
                 }
 
-                initPersonnelSelect2("#shiftPersonnel");
+                var pickers = $("#shiftPersonnel, .groupPersonnelSelect");
+                var form = pickers.closest('form');
+                var save = form.find('button[type=submit]');
+                var retry = $('#retryPersonnel');
+                var status = $('#personnelStatus');
+                pickers.each(function () { initPersonnelSelect2(this); });
 
-                var loads = [];
+                function loadPersonnel() {
+                    $('#PersonnelLoaded').val('false');
+                    save.prop('disabled', true);
+                    pickers.prop('disabled', true);
+                    retry.prop('hidden', true);
+                    status.text(status.data('loading'));
+                    // Stage each response. A late response from a failed attempt cannot change a retried roster.
+                    var selections = [];
+                    var loads = pickers.map(function () {
+                        var picker = this;
+                        var groupId = picker.id === 'shiftPersonnel' ? 0 : picker.name.replace('groupPersonnel_', '');
+                        return $.ajax({
+                            url: resgrid.absoluteBaseUrl + '/User/Shifts/GetPersonnelForShift',
+                            data: { shiftId: $('#Shift_ShiftId').val(), groupId: groupId },
+                            dataType: 'json', timeout: 30000
+                        }).then(function (data) {
+                            if (!Array.isArray(data) || data.some(function (u) { return !u || !u.UserId; })) {
+                                return $.Deferred().reject().promise();
+                            }
+                            selections.push({ picker: picker, users: data });
+                        });
+                    }).get();
 
-                $('.groupPersonnelSelect').each(function () {
-                    var that = this;
-                    initPersonnelSelect2(that);
-                    var groupId = $(that).attr("name").replace('groupPersonnel_', '');
-                    loads.push($.ajax({
-                        url: resgrid.absoluteBaseUrl + '/User/Shifts/GetPersonnelForShift?shiftId=' + $('#Shift_ShiftId').val() + '&groupId=' + groupId,
-                        contentType: 'application/json', type: 'GET'
-                    }).done(function (data) {
-                        if (data) {
-                            data.forEach(function (u) { $(that).append(new Option(u.Name, u.UserId, true, true)); });
-                            $(that).trigger('change');
-                        }
-                    }));
+                    $.when.apply($, loads).done(function () {
+                        selections.forEach(function (selection) {
+                            var picker = $(selection.picker).empty();
+                            selection.users.forEach(function (u) {
+                                picker.append(new Option(u.Name, u.UserId, true, true));
+                            });
+                            picker.trigger('change');
+                        });
+                        $('#PersonnelLoaded').val('true');
+                        pickers.prop('disabled', false);
+                        save.prop('disabled', false);
+                        status.text('');
+                    }).fail(function () {
+                        status.text(status.data('failed'));
+                        retry.prop('hidden', false);
+                    });
+                }
+
+                form.on('submit', function (event) {
+                    if ($('#PersonnelLoaded').val() !== 'true') event.preventDefault();
                 });
-
-                loads.push($.ajax({
-                    url: resgrid.absoluteBaseUrl + '/User/Shifts/GetPersonnelForShift?shiftId=' + $('#Shift_ShiftId').val() + '&groupId=0',
-                    contentType: 'application/json', type: 'GET'
-                }).done(function (data) {
-                    if (data) {
-                        data.forEach(function (u) { $("#shiftPersonnel").append(new Option(u.Name, u.UserId, true, true)); });
-                        $("#shiftPersonnel").trigger('change');
-                    }
-                }));
-
-                // Only once every picker holds the current roster may a save replace it; a save before that (or after
-                // a failed load) leaves the shift's personnel untouched.
-                $.when.apply($, loads).done(function () {
-                    $('#PersonnelLoaded').val('true');
-                });
+                retry.on('click', loadPersonnel);
+                loadPersonnel();
             });
         })(editshiftdetails = shifts.editshiftdetails || (shifts.editshiftdetails = {}));
     })(shifts = resgrid.shifts || (resgrid.shifts = {}));

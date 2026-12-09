@@ -237,6 +237,7 @@ namespace Resgrid.Model.Services
 	/// <summary>The learner side (T2 items 2, 2a, 5, 6): catalog, enrollments, the player, progress, completion and surveys.</summary>
 	public interface ILmsLearnerService : ILmsCourseResults
 	{
+		Task<int> RepairCompletionsAsync(CancellationToken cancellationToken = default);
 		Task<List<LmsMyCourse>> GetMyCoursesAsync(int departmentId, string userId);
 
 		Task<List<LmsCatalogEntry>> GetCatalogAsync(LmsActor actor);

@@ -174,6 +174,63 @@ namespace Resgrid.Tests.TrainingT2
 		#region Player, seat time and completion
 
 		[Test]
+		public async Task Locked_lessons_cannot_accrue_progress()
+		{
+			var (course, _, lessons) = await _world.PublishedCourseAsync("Prerequisites", LmsWorld.Reading("First"), LmsWorld.Reading("Second", 60));
+			var enrollment = await EnrollAsync(LmsWorld.Member, course.LmsCourseId);
+
+			var result = await _world.Learner.SaveProgressAsync(D, LmsWorld.Member, enrollment.LmsEnrollmentId, lessons[1].LmsLessonId, new LmsProgressInput { Seconds = 15 });
+
+			result.Error.Should().Be(LmsErrors.LessonLocked);
+			_world.Progress.Rows.Should().BeEmpty();
+		}
+
+		[Test]
+		public async Task Completion_recovery_closes_an_optional_only_course_and_links_the_transcript_once()
+		{
+			var reading = LmsWorld.Reading("Reading");
+			reading.IsRequired = false;
+			var (course, _, lessons) = await _world.PublishedCourseAsync("Optional lessons", reading);
+			var enrollment = await EnrollAsync(LmsWorld.Member, course.LmsCourseId);
+			await _world.Progress.InsertAsync(new LmsLessonProgress
+			{
+				DepartmentId = D, LmsEnrollmentId = enrollment.LmsEnrollmentId, LmsLessonId = lessons[0].LmsLessonId,
+				UserId = LmsWorld.Member, Status = (int)LmsLessonProgressStatuses.Completed, CompletedOn = DateTime.UtcNow
+			}, CancellationToken.None);
+
+			await _world.Learner.RepairCompletionsAsync();
+			var stored = _world.Enrollments.Rows.Single();
+			var recordId = stored.LearningRecordId;
+			stored.LearningRecordId = null; // The transcript write succeeded but the link did not.
+			await _world.Learner.RepairCompletionsAsync();
+
+			stored = _world.Enrollments.Rows.Single();
+			stored.Status.Should().Be((int)LmsEnrollmentStatuses.Completed);
+			stored.ProgressPercent.Should().Be(100);
+			recordId.Should().NotBeNull();
+			stored.LearningRecordId.Should().Be(recordId);
+			_world.Records.Rows.Should().ContainSingle();
+		}
+
+		[Test]
+		public async Task An_open_assessment_cannot_continue_after_withdrawal()
+		{
+			var bank = await _world.BankAsync(LmsWorld.Single("Seen?", "a", "a", "b"));
+			var (course, _, lessons) = await _world.PublishedCourseAsync("Test", LmsWorld.Quiz(bank.LmsQuestionBankId));
+			var enrollment = await EnrollAsync(LmsWorld.Member, course.LmsCourseId);
+			var attempt = await _world.Assessment.StartAttemptAsync(D, LmsWorld.Member, enrollment.LmsEnrollmentId, lessons[0].LmsLessonId, false, null, null, "en");
+			(await _world.Learner.WithdrawEnrollmentAsync(_world.AdminActor, enrollment.LmsEnrollmentId)).Succeeded.Should().BeTrue();
+
+			var opened = await _world.Assessment.GetAttemptAsync(D, LmsWorld.Member, attempt.Attempt.LmsAssessmentAttemptId);
+			var submitted = await _world.Assessment.SubmitAttemptAsync(D, LmsWorld.Member, attempt.Attempt.LmsAssessmentAttemptId, []);
+
+			opened.Error.Should().Be(LmsErrors.NotFound);
+			opened.Questions.Should().BeEmpty();
+			submitted.Error.Should().Be(LmsErrors.NotFound);
+			_world.Attempts.Rows.Single().Status.Should().Be((int)LmsAttemptStatuses.InProgress);
+		}
+
+		[Test]
 		public async Task Seat_time_is_capped_by_the_clock_and_the_player_resumes_where_the_learner_stopped()
 		{
 			var (course, _, lessons) = await _world.PublishedCourseAsync("Ladders", LmsWorld.Reading("Raise", 60), LmsWorld.Reading("Climb"));

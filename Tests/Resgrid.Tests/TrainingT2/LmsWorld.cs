@@ -191,7 +191,7 @@ namespace Resgrid.Tests.TrainingT2
 			Learner = new LmsLearnerService(Courses, Versions, Modules, Lessons, Audiences, Owners, Enrollments, Progress, Files, Attempts, Surveys, Media,
 				protocolVersions.Object, gate.Object, entitlements.Object, audience.Object, Departments.Object, settings.Object, profiles.Object, writer, recordService.Object,
 				CertificationService.Object, events.Object, new Lazy<ICommunicationService>(() => communication.Object), Xapi.Object, ExternalLearners.Object,
-				DispatchProtocols.Object, ProtocolAudiences.Object, CertificationIssuance);
+				DispatchProtocols.Object, ProtocolAudiences.Object, CertificationIssuance, recordRepository: Records);
 			Assessment = new LmsAssessmentService(Attempts, Enrollments, Lessons, Versions, Courses, Owners, Questions, gate.Object, Learner, events.Object, Xapi.Object);
 
 			SignatureService.Setup(s => s.SignAsync(It.IsAny<SignatureRequest>(), It.IsAny<SignatureProof>(), It.IsAny<CancellationToken>()))
@@ -230,7 +230,7 @@ namespace Resgrid.Tests.TrainingT2
 			Store.SetupGet(s => s.IsConfigured).Returns(true);
 			Store.Setup(s => s.KeyFor(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>()))
 				.Returns((int d, int a, string relative) => "lms/" + d + "/" + a + "/" + relative);
-			MediaService = new LmsMediaService(Store.Object, Transcoder.Object, Media, Lessons, Enrollments, Versions, Courses, Owners, States, gate.Object, events.Object);
+			MediaService = new LmsMediaService(Store.Object, Transcoder.Object, Media, Lessons, Enrollments, Versions, Courses, Owners, States, gate.Object, events.Object, Progress);
 			BankService = new LmsQuestionBankService(Banks, Questions, Owners, events.Object, KnowledgeQueue.Object);
 		}
 

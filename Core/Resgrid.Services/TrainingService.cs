@@ -12,6 +12,7 @@ using Resgrid.Model.Events;
 using Resgrid.Model.Helpers;
 using Resgrid.Model.Providers;
 using Resgrid.Model.Repositories;
+using Resgrid.Model.Repositories.Queries;
 using Resgrid.Model.Search;
 using Resgrid.Model.Services;
 
@@ -46,6 +47,7 @@ namespace Resgrid.Services
 		private readonly Lazy<ILearningRecordWriter> _learningRecords;
 		private readonly IKnowledgeIndexQueue _knowledgeQueue;
 		private readonly IUserProfileService _userProfiles;
+		private readonly IUnitOfWork _unitOfWork;
 
 		public TrainingService(ITrainingRepository trainingRepository, ITrainingAttachmentRepository trainingAttachmentRepository,
 			ITrainingUserRepository trainingUserRepository, ITrainingQuestionRepository trainingQuestionRepository, ICommunicationService communicationService, IDepartmentsService departmentService,
@@ -53,9 +55,10 @@ namespace Resgrid.Services
 			Lazy<ISearchProjectionService> searchProjections = null, ITrainingQuizAttemptsRepository attemptsRepository = null,
 			ITrainingAudiencesRepository audiencesRepository = null, ITrainingCompletionHistoriesRepository historiesRepository = null, ITrainingQuestionFlagsRepository flagsRepository = null,
 			IMemberLeaveService leaveService = null, IEventAggregator eventAggregator = null, IDepartmentGroupsService departmentGroupsService = null,
-			Lazy<ILearningRecordWriter> learningRecords = null)
+			Lazy<ILearningRecordWriter> learningRecords = null, IUnitOfWork unitOfWork = null)
 		{
 			_learningRecords = learningRecords;
+			_unitOfWork = unitOfWork;
 			_knowledgeQueue = knowledgeQueue;
 			_userProfiles = userProfiles;
 			_searchProjections = searchProjections;
@@ -79,7 +82,15 @@ namespace Resgrid.Services
 
 		public async Task<List<Training>> GetAllTrainingsForDepartmentAsync(int departmentId)
 		{
-			var list = (await _trainingRepository.GetTrainingsByDepartmentIdAsync(departmentId))?.ToList() ?? new List<Training>();
+			return await WithQuestionCountsAsync(departmentId, await _trainingRepository.GetTrainingsByDepartmentIdAsync(departmentId));
+		}
+
+		public async Task<List<Training>> GetOpenCatalogAsync(int departmentId) =>
+			await WithQuestionCountsAsync(departmentId, await _trainingRepository.GetOpenCatalogAsync(departmentId));
+
+		private async Task<List<Training>> WithQuestionCountsAsync(int departmentId, IEnumerable<Training> rows)
+		{
+			var list = rows?.ToList() ?? new List<Training>();
 
 			// One query for every training's question count, not one question read per training (T-D22).
 			var counts = await _trainingRepository.GetQuestionCountsForDepartmentAsync(departmentId) ?? new Dictionary<int, int>();
@@ -521,7 +532,7 @@ namespace Resgrid.Services
 
 			var questions = await _trainingQuestionRepository.GetTrainingQuestionsByTrainingIdAsync(trainingId);
 			// Round 9A: a read-and-confirm training waits for the member's confirmation (AcknowledgeTrainingAsync), not the first open.
-			var completeWithoutQuiz = (questions == null || !questions.Any()) && !training.RequiresAcknowledgment;
+			var completeWithoutQuiz = questions != null && !questions.Any() && !training.RequiresAcknowledgment;
 
 			await _trainingUserRepository.MarkViewedAsync(assignment.TrainingUserId, now, completeWithoutQuiz, cancellationToken);
 
@@ -550,7 +561,7 @@ namespace Resgrid.Services
 			if (assignment == null || training.IsArchived || !training.HasStarted(now))
 				return null;
 			var questions = await _trainingQuestionRepository.GetTrainingQuestionsByTrainingIdAsync(trainingId);
-			if (questions != null && questions.Any())
+			if (questions == null || questions.Any())
 				return null;
 			if (assignment.Complete)
 				return assignment;
@@ -595,28 +606,57 @@ namespace Resgrid.Services
 			var attemptCount = assignment.AttemptCount + 1;
 
 			TrainingQuizAttempt attempt = null;
-			if (_attemptsRepository != null)
+			var ownsTransaction = _unitOfWork != null && _unitOfWork.Transaction == null;
+			if (ownsTransaction)
+				await _unitOfWork.CreateOrGetConnectionAsync(cancellationToken);
+
+			try
 			{
-				attempt = new TrainingQuizAttempt
+				// Claim this cycle's attempt slot before allocating the history number.
+				var claimed = await _trainingUserRepository.RecordQuizResultAsync(assignment.TrainingUserId, result.Score, result.Passed,
+					attemptCount, assignment.Cycle, now, cancellationToken);
+				if (claimed != 1)
 				{
-					DepartmentId = departmentId,
-					TrainingId = trainingId,
-					UserId = assignment.UserId,
-					AttemptNumber = await _attemptsRepository.GetLastAttemptNumberAsync(departmentId, trainingId, assignment.UserId) + 1,
-					Cycle = assignment.Cycle,
-					SubmittedOn = now,
-					QuizRevisionHash = result.QuizRevisionHash,
-					Snapshot = JsonConvert.SerializeObject(result.Snapshot),
-					QuestionCount = result.QuestionCount,
-					CorrectCount = result.CorrectCount,
-					Score = result.Score,
-					MinimumScore = training.MinimumScore,
-					Passed = result.Passed
-				};
-				attempt = await _attemptsRepository.InsertAsync(attempt, cancellationToken, true);
+					if (ownsTransaction)
+						_unitOfWork.DiscardChanges();
+					var current = FindAssignment(await GetTrainingRowByIdAsync(trainingId), userId);
+					if (current?.Complete == true)
+						return new TrainingQuizSubmission { Status = TrainingQuizSubmissionStatuses.AlreadyPassed };
+					if (current != null && limit > 0 && current.AttemptCount >= limit)
+						return new TrainingQuizSubmission { Status = TrainingQuizSubmissionStatuses.AttemptLimitReached, AttemptsLeft = 0 };
+					return new TrainingQuizSubmission { Status = current == null ? TrainingQuizSubmissionStatuses.NotAssigned : TrainingQuizSubmissionStatuses.StaleCopy };
+				}
+
+				if (_attemptsRepository != null)
+				{
+					attempt = new TrainingQuizAttempt
+					{
+						DepartmentId = departmentId,
+						TrainingId = trainingId,
+						UserId = assignment.UserId,
+						AttemptNumber = await _attemptsRepository.GetLastAttemptNumberAsync(departmentId, trainingId, assignment.UserId) + 1,
+						Cycle = assignment.Cycle,
+						SubmittedOn = now,
+						QuizRevisionHash = result.QuizRevisionHash,
+						Snapshot = JsonConvert.SerializeObject(result.Snapshot),
+						QuestionCount = result.QuestionCount,
+						CorrectCount = result.CorrectCount,
+						Score = result.Score,
+						MinimumScore = training.MinimumScore,
+						Passed = result.Passed
+					};
+					attempt = await _attemptsRepository.InsertAsync(attempt, cancellationToken, true);
+				}
+				if (ownsTransaction)
+					_unitOfWork.CommitChanges();
+			}
+			catch
+			{
+				if (ownsTransaction && _unitOfWork.Transaction != null)
+					_unitOfWork.DiscardChanges();
+				throw;
 			}
 
-			await _trainingUserRepository.RecordQuizResultAsync(assignment.TrainingUserId, result.Score, result.Passed, attemptCount, now, cancellationToken);
 			if (result.Passed)
 				await WriteCompletionAsync(departmentId, trainingId, assignment.UserId, cancellationToken);
 
@@ -989,7 +1029,7 @@ namespace Resgrid.Services
 			if (departmentId <= 0 || string.IsNullOrWhiteSpace(userId))
 				return result;
 
-			var trainings = (await _trainingRepository.GetTrainingsByDepartmentIdAsync(departmentId) ?? Enumerable.Empty<Training>())
+			var trainings = (await _trainingRepository.GetAssignedTrainingsAsync(departmentId, userId) ?? Enumerable.Empty<Training>())
 				.Where(t => t != null && t.DepartmentId == departmentId && !t.IsArchived).ToList();
 			var mine = trainings.Select(t => new { Training = t, Assignment = FindAssignment(t, userId) }).Where(x => x.Assignment != null).ToList();
 			if (mine.Count == 0)

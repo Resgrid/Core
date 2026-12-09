@@ -85,6 +85,9 @@ namespace Resgrid.Model.Repositories
 	{
 		Task<List<LmsLesson>> GetForVersionAsync(int departmentId, int lmsCourseVersionId);
 
+		/// <summary>Lessons in player order with progress and offline-media fields only.</summary>
+		Task<List<LmsLesson>> GetProgressOutlineAsync(int departmentId, IEnumerable<int> versionIds);
+
 		Task<LmsLesson> GetVisibleByIdAsync(int departmentId, int lmsLessonId);
 	}
 
@@ -127,6 +130,8 @@ namespace Resgrid.Model.Repositories
 		/// <summary>Scored and graded attempts of a lesson (item analysis).</summary>
 		Task<List<LmsAssessmentAttempt>> GetFinishedForLessonAsync(int departmentId, int lmsLessonId);
 
+		Task<bool> TryStartAsync(LmsAssessmentAttempt attempt, int expectedAttempts, CancellationToken cancellationToken = default);
+
 		Task<bool> TryUpdateAsync(LmsAssessmentAttempt attempt, long expectedRowVersion, CancellationToken cancellationToken = default);
 	}
 
@@ -162,6 +167,8 @@ namespace Resgrid.Model.Repositories
 		/// In-progress enrollments idle since before <paramref name="idleBeforeUtc"/> and not reminded since then (worker 88), across
 		/// departments, oldest first.
 		/// </summary>
+		Task<List<LmsEnrollment>> GetCompletionRepairCandidatesAsync(int afterId, int take);
+
 		Task<List<LmsEnrollment>> GetReminderDueAsync(DateTime idleBeforeUtc, int take);
 
 		/// <summary>Claims the reminder (sets ReminderSentOn) only if no other run did; false when already claimed.</summary>
@@ -172,7 +179,11 @@ namespace Resgrid.Model.Repositories
 	{
 		Task<List<LmsLessonProgress>> GetForEnrollmentAsync(int departmentId, int lmsEnrollmentId);
 
+		Task<List<LmsLessonProgress>> GetForEnrollmentsAsync(int departmentId, IEnumerable<int> enrollmentIds);
+
 		Task<LmsLessonProgress> GetAsync(int departmentId, int lmsEnrollmentId, int lmsLessonId);
+
+		Task<bool> TrySaveHeartbeatAsync(LmsLessonProgress progress, DateTime? previousLastSeen, CancellationToken cancellationToken = default);
 	}
 
 	public interface ILmsLessonFilesRepository : IRepository<LmsLessonFile>
@@ -230,6 +241,8 @@ namespace Resgrid.Model.Repositories
 		Task<LmsMediaAsset> GetByIdForDepartmentAsync(int departmentId, int lmsMediaAssetId);
 
 		Task<List<LmsMediaAsset>> GetForDepartmentAsync(int departmentId);
+
+		Task<List<LmsMediaAsset>> GetByIdsAsync(int departmentId, IEnumerable<int> assetIds);
 
 		/// <summary>
 		/// Claims the oldest queued asset (or one whose Transcoding claim is older than <paramref name="staleClaimBeforeUtc"/>) for worker 87:

@@ -14,7 +14,6 @@
     var progress = player.LessonProgress;
     var completed = progress?.Status == (int)LmsLessonProgressStatuses.Completed;
     var kind = lesson == null ? LmsLessonKinds.Blocks : (LmsLessonKinds)lesson.Kind;
-    var seatLeft = lesson == null ? 0 : Math.Max(0, lesson.MinimumSeatSeconds - (progress?.SeatSeconds ?? 0));
     var enrollmentId = player.Enrollment?.LmsEnrollmentId ?? 0;
 }
 
@@ -65,8 +64,11 @@
 
             <section class="col-md-9" id="lms-player" aria-labelledby="lesson-title"
                      data-enrollment="@enrollmentId" data-lesson="@lesson.LmsLessonId" data-progress-url="@Url.Action("Progress", "Courses", new { area = "User" })"
-                     data-position="@(progress?.VideoPositionSeconds ?? 0)" data-seat-left="@seatLeft" data-running="@(player.Error == LmsErrors.None ? "true" : "false")">
+                     data-position="@(progress?.VideoPositionSeconds ?? 0)" data-watched="@(progress?.WatchedPercent ?? 0)"
+                     data-seat="@(progress?.SeatSeconds ?? 0)" data-seat-required="@lesson.MinimumSeatSeconds" data-watch-required="@lesson.RequiredWatchPercent"
+                     data-progress-error="@localizer["ProgressSaveError"]" data-requirements-error="@localizer[CourseLabels.Error(LmsErrors.SeatTimeNotMet)]" data-running="@(player.Error == LmsErrors.None ? "true" : "false")">
                 @Html.AntiForgeryToken()
+                <p id="lms-progress-status" class="text-danger" role="status" hidden></p>
                 <div class="ibox float-e-margins">
                     <div class="ibox-title">
                         <h5 id="lesson-title"><i class="fa @CourseLabels.LessonIcon(lesson.Kind)" aria-hidden="true"></i> @lesson.Title</h5>
@@ -123,7 +125,7 @@
                                             </select>
                                             @if (lesson.RequiredWatchPercent > 0)
                                             {
-                                                <span class="rgw-progress-honest">@string.Format(localizer["WatchRequirement"].Value, lesson.RequiredWatchPercent, progress?.WatchedPercent ?? 0)</span>
+                                                <span class="rgw-progress-honest" id="lms-watch-note" data-format="@localizer["WatchRequirement"]">@string.Format(localizer["WatchRequirement"].Value, lesson.RequiredWatchPercent, progress?.WatchedPercent ?? 0)</span>
                                             }
                                         </div>
                                     </div>
@@ -183,11 +185,12 @@
                                         {
                                             <fieldset class="form-group">
                                                 <legend class="h5">@question.Text</legend>
+                                                @{ Model.SurveyDraft.TryGetValue(question.Key, out var draft); }
                                                 @if (question.Kind == (int)LmsSurveyQuestionKinds.Rating)
                                                 {
                                                     for (var r = 1; r <= 5; r++)
                                                     {
-                                                        <label class="radio-inline"><input type="radio" name="q_@question.Key" value="@r" required /> @r</label>
+                                                        <label class="radio-inline"><input type="radio" name="q_@question.Key" value="@r" checked="@(draft == r.ToString(System.Globalization.CultureInfo.InvariantCulture))" required /> @r</label>
                                                     }
                                                     <span class="help-block">@localizer["RatingHelp"]</span>
                                                 }
@@ -195,12 +198,12 @@
                                                 {
                                                     for (var o = 0; o < question.Options.Count; o++)
                                                     {
-                                                        <div class="radio"><label><input type="radio" name="q_@question.Key" value="@o" required /> @question.Options[o]</label></div>
+                                                        <div class="radio"><label><input type="radio" name="q_@question.Key" value="@o" checked="@(draft == o.ToString(System.Globalization.CultureInfo.InvariantCulture))" required /> @question.Options[o]</label></div>
                                                     }
                                                 }
                                                 else
                                                 {
-                                                    <textarea name="q_@question.Key" class="form-control" rows="3" maxlength="2000" aria-label="@question.Text"></textarea>
+                                                    <textarea name="q_@question.Key" class="form-control" rows="3" maxlength="2000" aria-label="@question.Text">@draft</textarea>
                                                 }
                                             </fieldset>
                                         }
@@ -232,7 +235,7 @@
                                     {
                                         <div class="form-group">
                                             <label for="responseText">@lesson.FreeResponsePrompt</label>
-                                            <textarea id="responseText" name="responseText" class="form-control" rows="5" maxlength="8000" required></textarea>
+                                            <textarea id="responseText" name="responseText" class="form-control" rows="5" maxlength="8000" required>@Model.ResponseDraft</textarea>
                                         </div>
                                     }
                                     @if (!string.IsNullOrWhiteSpace(lesson.FileRequestPrompt))
@@ -245,7 +248,7 @@
                                     }
                                     @if (lesson.MinimumSeatSeconds > 0)
                                     {
-                                        <p class="rgw-progress-honest" id="lms-seat-note">@string.Format(localizer["SeatTimeRequirement"].Value, Math.Ceiling(lesson.MinimumSeatSeconds / 60.0), Math.Floor((progress?.SeatSeconds ?? 0) / 60.0))</p>
+                                        <p class="rgw-progress-honest" id="lms-seat-note" data-format="@localizer["SeatTimeRequirement"]">@string.Format(localizer["SeatTimeRequirement"].Value, Math.Ceiling(lesson.MinimumSeatSeconds / 60.0), Math.Floor((progress?.SeatSeconds ?? 0) / 60.0))</p>
                                     }
                                     <button type="submit" class="btn btn-primary" id="lms-complete"><i class="fa fa-check" aria-hidden="true"></i> @localizer["MarkCompleteButton"]</button>
                                 </form>

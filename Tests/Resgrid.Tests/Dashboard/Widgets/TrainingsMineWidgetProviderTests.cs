@@ -40,7 +40,7 @@ namespace Resgrid.Tests.Dashboard.Widgets
 			scheduled.StartsOn = utcNow.AddDays(3);
 
 			var trainings = new Mock<ITrainingRepository>(MockBehavior.Strict);
-			trainings.Setup(x => x.GetTrainingsByDepartmentIdAsync(DepartmentId)).ReturnsAsync(new List<Training>
+			trainings.Setup(x => x.GetAssignedTrainingsAsync(DepartmentId, It.IsAny<string>())).ReturnsAsync(new List<Training>
 			{
 				Training(1, Me()),                                                                 // not viewed: outstanding
 				Training(2, Me(viewed: true, complete: true)),                                      // done, no quiz

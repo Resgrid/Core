@@ -2398,4 +2398,5 @@
   <data name="Studio.Outcome.StarterPackageUnavailable" xml:space="preserve">
     <value>Не вдалося підготувати пакет готового курсу. Перевірте сховище медіафайлів LMS у розділі «Стандарти» та повторіть спробу.</value>
   </data>
+  <data name="ProgressSaveError" xml:space="preserve"><value>Не вдалося зберегти прогрес. Залиште цей урок відкритим для повторної спроби.</value></data>
 </root>

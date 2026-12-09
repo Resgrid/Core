@@ -1819,4 +1819,5 @@
   <data name="Studio.Outcome.StarterPackageUnavailable" xml:space="preserve">
     <value>The bundled course package could not be prepared. Check LMS media storage under Standards and try again.</value>
   </data>
+  <data name="ProgressSaveError" xml:space="preserve"><value>Progress could not be saved. Keep this lesson open to retry.</value></data>
 </root>

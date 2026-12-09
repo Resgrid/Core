@@ -301,10 +301,10 @@ namespace Resgrid.Model.Lms
 
 			if (lesson.RetakeCooldownHours > 0)
 			{
-				var last = list.Where(a => a.SubmittedOn.HasValue).OrderByDescending(a => a.SubmittedOn).FirstOrDefault();
-				if (last != null)
+				var last = list.Select(a => a.SubmittedOn ?? (a.DeadlineOn <= utcNow ? a.DeadlineOn : null)).Max();
+				if (last.HasValue)
 				{
-					var next = last.SubmittedOn.Value.AddHours(lesson.RetakeCooldownHours);
+					var next = last.Value.AddHours(lesson.RetakeCooldownHours);
 					if (next > utcNow)
 						return (LmsErrors.CooldownActive, next);
 				}
@@ -320,6 +320,13 @@ namespace Resgrid.Model.Lms
 		public static bool MayAnswerOffline(LmsLesson lesson, LmsCourseVersion version) =>
 			lesson != null && lesson.Kind == (int)LmsLessonKinds.Assessment && lesson.TimeLimitMinutes <= 0 && lesson.AttemptLimit <= 0 && !lesson.IsPreTest &&
 			(version == null || !version.IssuesCertificationTypeId.HasValue);
+	}
+
+	public static class LmsCrewViewingRules
+	{
+		public static bool CanCreditLesson(LmsLesson lesson) =>
+			(LmsLessonKinds)lesson.Kind is LmsLessonKinds.Video or LmsLessonKinds.Document or LmsLessonKinds.ProtocolVersion ||
+			lesson.Kind == (int)LmsLessonKinds.Blocks && string.IsNullOrWhiteSpace(lesson.FreeResponsePrompt) && string.IsNullOrWhiteSpace(lesson.FileRequestPrompt);
 	}
 
 	/// <summary>The hosted media state machine (worker 87, decision 9).</summary>

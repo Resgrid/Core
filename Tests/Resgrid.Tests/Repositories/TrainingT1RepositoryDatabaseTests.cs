@@ -247,6 +247,23 @@ namespace Resgrid.Tests.Repositories
 			work.Should().Contain(_training, "the assignment was never announced");
 		}
 
+		[Test, Order(3)]
+		public async Task Assignment_queries_scope_the_member_and_only_one_quiz_submission_claims_the_slot()
+		{
+			var trainings = Repository((c, s, u, q) => new TrainingRepository(c, s, u, q));
+			var first = Repository((c, s, u, q) => new TrainingUserRepository(c, s, u, q));
+			var second = Repository((c, s, u, q) => new TrainingUserRepository(c, s, u, q));
+			var assignments = await trainings.GetAssignedTrainingsAsync(_department, UserA.ToUpperInvariant());
+			var assignment = assignments.Single(t => t.TrainingId == _training).Users.Should().ContainSingle().Subject;
+			(await trainings.GetOpenCatalogAsync(_department)).Should().NotContain(t => t.TrainingId == _training);
+
+			var claims = await Task.WhenAll(
+				first.RecordQuizResultAsync(assignment.TrainingUserId, 25, false, assignment.AttemptCount + 1, assignment.Cycle, DateTime.UtcNow),
+				second.RecordQuizResultAsync(assignment.TrainingUserId, 50, false, assignment.AttemptCount + 1, assignment.Cycle, DateTime.UtcNow));
+
+			claims.Should().BeEquivalentTo(new[] { 0, 1 });
+		}
+
 		private LearningRecord Record(string userId, string sourceRef, string component = "", int status = (int)LearningRecordStatuses.Verified, decimal hours = 2m, int? category = null) => new LearningRecord
 		{
 			DepartmentId = _department, UserId = userId, SourceKind = (int)LearningRecordSourceKinds.TrainingRecord, SourceRefId = sourceRef, ComponentKey = component,

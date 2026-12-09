@@ -25,6 +25,10 @@ namespace Resgrid.Model.Repositories
 		/// <returns>Task&lt;IEnumerable&lt;Training&gt;&gt;.</returns>
 		Task<IEnumerable<Training>> GetTrainingsByDepartmentIdAsync(int departmentId);
 
+		Task<IEnumerable<Training>> GetAssignedTrainingsAsync(int departmentId, string userId);
+
+		Task<IEnumerable<Training>> GetOpenCatalogAsync(int departmentId);
+
 		/// <summary>
 		/// Gets the training by training identifier asynchronous.
 		/// </summary>

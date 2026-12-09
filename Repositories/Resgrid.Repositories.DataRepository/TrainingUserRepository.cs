@@ -143,7 +143,7 @@ namespace Resgrid.Repositories.DataRepository
 				$"WHERE {Col("TrainingUserId")} = {P}Id AND {Col("RemovedOn")} IS NULL", parameters, cancellationToken);
 		}
 
-		public Task<int> RecordQuizResultAsync(int trainingUserId, double score, bool passed, int attemptCount, DateTime utcNow, CancellationToken cancellationToken = default)
+		public Task<int> RecordQuizResultAsync(int trainingUserId, double score, bool passed, int attemptCount, int cycle, DateTime utcNow, CancellationToken cancellationToken = default)
 		{
 			var parameters = new DynamicParameters();
 			parameters.Add("Id", trainingUserId);
@@ -151,11 +151,14 @@ namespace Resgrid.Repositories.DataRepository
 			parameters.Add("Score", score, System.Data.DbType.Double);
 			parameters.Add("Passed", passed, System.Data.DbType.Boolean);
 			parameters.Add("AttemptCount", attemptCount);
+			parameters.Add("Cycle", cycle);
 
 			// The score is always written (T-D1); Passed is stored apart from Complete (T-D2): only a pass completes.
 			var complete = passed ? $", {Col("Complete")} = {True}, {Col("CompletedOn")} = COALESCE({Col("CompletedOn")}, {P}Now)" : string.Empty;
 			return ExecuteAsync($"UPDATE {Tbl("TrainingUsers")} SET {Col("Score")} = {P}Score, {Col("Passed")} = {P}Passed, {Col("AttemptCount")} = {P}AttemptCount, " +
-				$"{Col("Viewed")} = {True}, {Col("ViewedOn")} = COALESCE({Col("ViewedOn")}, {P}Now){complete} WHERE {Col("TrainingUserId")} = {P}Id", parameters, cancellationToken);
+				$"{Col("Viewed")} = {True}, {Col("ViewedOn")} = COALESCE({Col("ViewedOn")}, {P}Now){complete} WHERE {Col("TrainingUserId")} = {P}Id " +
+				$"AND {Col("RemovedOn")} IS NULL AND {Col("Complete")} <> {True} AND {Col("Cycle")} = {P}Cycle AND {Col("AttemptCount")} = {P}AttemptCount - 1",
+				parameters, cancellationToken);
 		}
 
 		public Task<int> DeleteAssignmentAsync(int trainingId, int trainingUserId, CancellationToken cancellationToken = default)

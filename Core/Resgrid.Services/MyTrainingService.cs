@@ -88,7 +88,7 @@ namespace Resgrid.Services
 			overview.RecentCompletions = overview.RecentCompletions.OrderByDescending(x => x.Assignment.CompletedOn).ToList();
 
 			var assignedIds = new HashSet<int>(assignments.Where(a => !a.Assignment.RemovedOn.HasValue).Select(a => a.Training.TrainingId));
-			overview.Catalog = (await _trainingService.GetAllTrainingsForDepartmentAsync(departmentId) ?? new List<Training>())
+			overview.Catalog = (await _trainingService.GetOpenCatalogAsync(departmentId) ?? new List<Training>())
 				.Where(t => t.OpenToAllMembers && !t.IsArchived && t.HasStarted(utcNow) && !assignedIds.Contains(t.TrainingId))
 				.OrderBy(t => t.Name, StringComparer.OrdinalIgnoreCase)
 				.ToList();

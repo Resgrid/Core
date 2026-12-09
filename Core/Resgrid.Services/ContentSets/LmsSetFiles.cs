@@ -87,6 +87,7 @@ namespace Resgrid.Services.ContentSets
 				SourceBytes = source.SourceBytes,
 				HlsPrefix = source.HlsPrefix,
 				Mp4Key = source.Mp4Key,
+				Mp4Bytes = source.Mp4Bytes,
 				OutputBytes = source.OutputBytes,
 				DurationSeconds = source.DurationSeconds,
 				Status = (int)LmsMediaStatuses.Ready,

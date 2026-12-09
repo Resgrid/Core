@@ -115,7 +115,10 @@ namespace Resgrid.Services
 
 			// Expire an attempt whose time ran out before it was submitted (it counts as used).
 			foreach (var stale in player.Attempts.Where(a => a.Status == (int)LmsAttemptStatuses.InProgress && a.DeadlineOn.HasValue && a.DeadlineOn.Value <= now))
-				await ExpireAsync(stale, cancellationToken);
+			{
+				if (!await ExpireAsync(stale, cancellationToken))
+					return new LmsAttemptView { Error = LmsErrors.StaleCopy, Lesson = lesson };
+			}
 
 			var pool = lesson.LmsQuestionBankId.HasValue ? await _questions.GetForBankAsync(departmentId, lesson.LmsQuestionBankId.Value) ?? new List<LmsQuestion>() : new List<LmsQuestion>();
 			var snapshot = LmsAssessmentEngine.Draw(pool, lesson.DrawCount, lesson.DrawTags, lesson.RandomizeAnswers, lesson.PassMark, RandomFactory(), locale);
@@ -141,8 +144,14 @@ namespace Resgrid.Services
 				IpAddress = LmsCourseService.Truncate(ipAddress, 64),
 				UserAgent = LmsCourseService.Truncate(userAgent, 512)
 			};
-			await _attempts.InsertAsync(attempt, cancellationToken, true);
-			return View(attempt, lesson, now);
+			if (await _attempts.TryStartAsync(attempt, player.Attempts.Count, cancellationToken))
+				return View(attempt, lesson, now);
+
+			var refreshed = await _learner.GetPlayerAsync(departmentId, userId, lmsEnrollmentId, lmsLessonId);
+			if (refreshed.Error != LmsErrors.None)
+				return new LmsAttemptView { Error = refreshed.Error };
+			open = LmsAttemptRules.OpenAttempt(refreshed.Attempts, DateTime.UtcNow);
+			return open == null ? new LmsAttemptView { Error = LmsErrors.StaleCopy, Lesson = lesson } : View(open, lesson, DateTime.UtcNow);
 		}
 
 		public async Task<LmsAttemptView> GetAttemptAsync(int departmentId, string userId, int lmsAssessmentAttemptId)
@@ -151,24 +160,23 @@ namespace Resgrid.Services
 			if (attempt == null || !string.Equals(attempt.UserId, userId, StringComparison.OrdinalIgnoreCase))
 				return new LmsAttemptView { Error = LmsErrors.NotFound };
 			var lesson = await _lessons.GetVisibleByIdAsync(departmentId, attempt.LmsLessonId);
-			// Round 10 A7: answering an open attempt of a department course is a learner action (the member's LMS seat); a finished one stays
-			// readable as the member's own record.
-			if (attempt.Status == (int)LmsAttemptStatuses.InProgress && !await SeatedForAsync(departmentId, userId, attempt))
-				return new LmsAttemptView { Error = LmsErrors.NotLicensed, Attempt = attempt, Lesson = lesson };
+			if (attempt.Status == (int)LmsAttemptStatuses.InProgress)
+			{
+				var error = await ActiveAttemptAccessAsync(attempt, userId);
+				if (error != LmsErrors.None)
+					return new LmsAttemptView { Error = error, Attempt = attempt, Lesson = lesson };
+			}
 			return View(attempt, lesson, DateTime.UtcNow);
 		}
 
-		/// <summary>
-		/// Round 10 A7 (owner decision 2026-11-26): whether the member may still act on this attempt as a learner: an attempt of a department
-		/// course (or one whose course cannot be read) needs their LMS seat; the Academy and external learners never ask.
-		/// </summary>
-		private async Task<bool> SeatedForAsync(int departmentId, string userId, LmsAssessmentAttempt attempt)
+		private async Task<LmsErrors> ActiveAttemptAccessAsync(LmsAssessmentAttempt attempt, string userId)
 		{
-			var version = await _versions.GetVisibleByIdAsync(departmentId, attempt.LmsCourseVersionId);
-			var course = version == null ? null : await _courses.GetVisibleByIdAsync(departmentId, version.LmsCourseId);
-			if (!LmsLearnerSeats.Needed(course?.IsSystem ?? false, userId))
-				return true;
-			return await _gate.HoldsLearnerSeatAsync(departmentId, userId);
+			var player = await _learner.GetPlayerAsync(attempt.DepartmentId, userId, attempt.LmsEnrollmentId, attempt.LmsLessonId);
+			if (player.Error != LmsErrors.None)
+				return player.Error;
+			if (player.Enrollment.LmsCourseVersionId != attempt.LmsCourseVersionId)
+				return LmsErrors.NotFound;
+			return player.Lesson?.LmsLessonId == attempt.LmsLessonId ? LmsErrors.None : LmsErrors.LessonLocked;
 		}
 
 		private static LmsAttemptView View(LmsAssessmentAttempt attempt, LmsLesson lesson, DateTime now)
@@ -199,9 +207,9 @@ namespace Resgrid.Services
 				return new LmsAttemptResultView { Error = LmsErrors.NotFound };
 			if (attempt.Status != (int)LmsAttemptStatuses.InProgress)
 				return new LmsAttemptResultView { Error = LmsErrors.AlreadySubmitted, Attempt = attempt };
-			// Round 10 A7: submitting is a learner action; without the LMS seat nothing is scored or changed (the attempt stays open).
-			if (!await SeatedForAsync(departmentId, userId, attempt))
-				return new LmsAttemptResultView { Error = LmsErrors.NotLicensed, Attempt = attempt };
+			var access = await ActiveAttemptAccessAsync(attempt, userId);
+			if (access != LmsErrors.None)
+				return new LmsAttemptResultView { Error = access, Attempt = attempt };
 
 			var lesson = await _lessons.GetVisibleByIdAsync(departmentId, attempt.LmsLessonId);
 			var now = DateTime.UtcNow;
@@ -285,13 +293,13 @@ namespace Resgrid.Services
 			ContentWorkflowContext.Publish(_eventAggregator, build(attempt, lesson, version));
 		}
 
-		private async Task ExpireAsync(LmsAssessmentAttempt attempt, CancellationToken cancellationToken)
+		private async Task<bool> ExpireAsync(LmsAssessmentAttempt attempt, CancellationToken cancellationToken)
 		{
 			var expected = attempt.RowVersion;
 			attempt.Status = (int)LmsAttemptStatuses.Expired;
 			attempt.Passed = false;
 			attempt.SubmittedOn ??= attempt.DeadlineOn;
-			await _attempts.TryUpdateAsync(attempt, expected, cancellationToken);
+			return await _attempts.TryUpdateAsync(attempt, expected, cancellationToken);
 		}
 
 		public async Task<LmsAttemptResultView> GetResultAsync(LmsActor actor, int lmsAssessmentAttemptId)

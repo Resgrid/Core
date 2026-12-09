@@ -496,6 +496,8 @@ namespace Resgrid.Model.Lms
 		/// <summary>The progressive MP4 rendition (the one Omni may cache offline, R-C9).</summary>
 		public string Mp4Key { get; set; }
 
+		public long? Mp4Bytes { get; set; }
+
 		public long OutputBytes { get; set; }
 
 		public int DurationSeconds { get; set; }

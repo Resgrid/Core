@@ -2398,4 +2398,5 @@
   <data name="Studio.Outcome.StarterPackageUnavailable" xml:space="preserve">
     <value>No se pudo preparar el paquete incluido. Comprueba el almacenamiento multimedia del LMS en Estándares y vuelve a intentarlo.</value>
   </data>
+  <data name="ProgressSaveError" xml:space="preserve"><value>No se pudo guardar el progreso. Deja abierta esta lección para volver a intentarlo.</value></data>
 </root>

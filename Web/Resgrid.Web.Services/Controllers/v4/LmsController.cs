@@ -149,12 +149,13 @@ namespace Resgrid.Web.Services.Controllers.v4
 			};
 			// Round 10 A7: a course that may not run now (NotLicensed, LapseWindowEnded, AddonRequired, ...) is read-only: titles, kinds and the
 			// member's own progress, never the lessons' content, links, prompts, survey questions or captions; Error says why.
-			var readOnly = player.Error != LmsErrors.None;
+			var courseReadOnly = player.Error != LmsErrors.None;
 			// Round 10: the member's own uploads (metadata only), by lesson.
 			var files = (await _learner.GetMyLessonFilesAsync(DepartmentId, UserId, enrollmentId) ?? new List<LmsLessonFile>()).ToLookup(f => f.LmsLessonId);
 			foreach (var module in player.Outline.Modules)
 				foreach (var lesson in module.Lessons)
 				{
+					var readOnly = courseReadOnly || player.LockedLessonIds.Contains(lesson.LmsLessonId);
 					player.Progress.TryGetValue(lesson.LmsLessonId, out var progress);
 					result.Lessons.Add(new LmsLessonData
 					{

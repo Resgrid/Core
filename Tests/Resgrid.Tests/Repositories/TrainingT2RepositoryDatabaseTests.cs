@@ -26,6 +26,7 @@ using Resgrid.Repositories.DataRepository.Configs;
 using Resgrid.Repositories.DataRepository.Queries;
 using Resgrid.Repositories.DataRepository.Servers.PostgreSql;
 using Resgrid.Repositories.DataRepository.Servers.SqlServer;
+using Resgrid.Repositories.DataRepository.Transactions;
 
 namespace Resgrid.Tests.Repositories
 {
@@ -58,7 +59,7 @@ namespace Resgrid.Tests.Repositories
 
 		private string T(string name) => IsPostgres ? name.ToLowerInvariant() : "[" + name + "]";
 
-		private TRepo Repository<TRepo>(Func<IConnectionProvider, SqlConfiguration, IUnitOfWork, IQueryFactory, TRepo> build)
+		private TRepo Repository<TRepo>(Func<IConnectionProvider, SqlConfiguration, IUnitOfWork, IQueryFactory, TRepo> build, bool transactions = false)
 		{
 			var connections = new Mock<IConnectionProvider>();
 			connections.Setup(c => c.Create()).Returns(() => Connect(_connection));
@@ -71,7 +72,7 @@ namespace Resgrid.Tests.Repositories
 				queries[query] = (IQuery)Activator.CreateInstance(query, configuration);
 			var list = new Mock<IQueryList>();
 			list.Setup(l => l.RetrieveQueryList()).Returns(queries);
-			return build(connections.Object, configuration, Mock.Of<IUnitOfWork>(), new QueryFactory(list.Object));
+			return build(connections.Object, configuration, transactions ? new UnitOfWork(connections.Object) : Mock.Of<IUnitOfWork>(), new QueryFactory(list.Object));
 		}
 
 		private ServiceProvider Runner() => new ServiceCollection().AddFluentMigratorCore().ConfigureRunner(r =>
@@ -384,6 +385,37 @@ namespace Resgrid.Tests.Repositories
 			// cleanup test below is not blocked by the lesson foreign key.
 			await using var database = Connect(_connection);
 			await database.ExecuteAsync($"DELETE FROM {T("LmsLessonFiles")} WHERE {T("LmsLessonFileId")} = @Id", new { Id = foreign.LmsLessonFileId });
+		}
+
+		[Test, Order(5)]
+		public async Task Concurrent_assessment_starts_claim_one_attempt_and_completion_candidates_are_batched()
+		{
+			var enrollments = Repository((c, s, u, q) => new LmsEnrollmentsRepository(c, s, u, q));
+			var outline = Repository((c, s, u, q) => new LmsLessonsRepository(c, s, u, q));
+			var first = Repository((c, s, u, q) => new LmsAssessmentAttemptsRepository(c, s, u, q), transactions: true);
+			var second = Repository((c, s, u, q) => new LmsAssessmentAttemptsRepository(c, s, u, q), transactions: true);
+			var (enrollment, _) = await enrollments.InsertOpenAsync(new LmsEnrollment
+			{
+				DepartmentId = _department, LmsCourseId = _course.LmsCourseId, LmsCourseVersionId = _version.LmsCourseVersionId,
+				UserId = UserB, AssignedOn = DateTime.UtcNow
+			});
+			LmsAssessmentAttempt NewAttempt() => new LmsAssessmentAttempt
+			{
+				DepartmentId = _department, LmsCourseVersionId = _version.LmsCourseVersionId, LmsLessonId = _quiz.LmsLessonId,
+				LmsEnrollmentId = enrollment.LmsEnrollmentId, UserId = UserB, AttemptNumber = 1,
+				Status = (int)LmsAttemptStatuses.InProgress, StartedOn = DateTime.UtcNow, RevisionHash = new string('a', 64), SnapshotJson = "{}"
+			};
+
+			var started = await Task.WhenAll(first.TryStartAsync(NewAttempt(), 0), second.TryStartAsync(NewAttempt(), 0));
+
+			started.Should().BeEquivalentTo(new[] { true, false });
+			var attempt = (await first.GetForEnrollmentLessonAsync(_department, enrollment.LmsEnrollmentId, _quiz.LmsLessonId)).Should().ContainSingle().Subject;
+			attempt.Passed = true;
+			attempt.Status = (int)LmsAttemptStatuses.Scored;
+			(await first.TryUpdateAsync(attempt, attempt.RowVersion)).Should().BeTrue();
+			(await enrollments.GetCompletionRepairCandidatesAsync(enrollment.LmsEnrollmentId - 1, 1)).Should().ContainSingle(e => e.LmsEnrollmentId == enrollment.LmsEnrollmentId);
+			(await outline.GetProgressOutlineAsync(_department, [_version.LmsCourseVersionId])).Select(l => l.LmsLessonId).Should().Contain(_quiz.LmsLessonId);
+			await first.DeleteAsync(attempt, CancellationToken.None);
 		}
 
 		[Test, Order(6)]

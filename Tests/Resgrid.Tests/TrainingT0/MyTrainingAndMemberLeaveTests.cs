@@ -43,7 +43,7 @@ namespace Resgrid.Tests.TrainingT0
 			_leave.Setup(x => x.GetForMemberAsync(DepartmentId, Member)).ReturnsAsync(new List<MemberLeavePeriod>());
 			_pins.Setup(x => x.GetForMemberAsync(DepartmentId, Member)).ReturnsAsync(new List<MemberPinnedItem>());
 			_certifications.Setup(x => x.GetCertificationsByUserIdAsync(Member)).ReturnsAsync(new List<PersonnelCertification>());
-			_trainings.Setup(x => x.GetAllTrainingsForDepartmentAsync(DepartmentId)).ReturnsAsync(new List<Training>());
+			_trainings.Setup(x => x.GetOpenCatalogAsync(DepartmentId)).ReturnsAsync(new List<Training>());
 			_service = new MyTrainingService(_trainings.Object, _assignments.Object, _certifications.Object, _pins.Object, _leave.Object);
 		}
 
@@ -84,7 +84,7 @@ namespace Resgrid.Tests.TrainingT0
 		public async Task The_catalog_lists_open_started_unarchived_trainings_the_member_is_not_assigned()
 		{
 			_trainings.Setup(x => x.GetAssignmentsForUserAsync(DepartmentId, Member, Now)).ReturnsAsync(new List<TrainingAssignmentStatus> { Status(1, TrainingAssignmentStates.NotStarted) });
-			_trainings.Setup(x => x.GetAllTrainingsForDepartmentAsync(DepartmentId)).ReturnsAsync(new List<Training>
+			_trainings.Setup(x => x.GetOpenCatalogAsync(DepartmentId)).ReturnsAsync(new List<Training>
 			{
 				new Training { TrainingId = 1, Name = "Assigned", OpenToAllMembers = true },
 				new Training { TrainingId = 2, Name = "Open", OpenToAllMembers = true, AllowSelfEnroll = true },

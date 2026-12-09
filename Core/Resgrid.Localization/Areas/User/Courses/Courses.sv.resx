@@ -2398,4 +2398,5 @@
   <data name="Studio.Outcome.StarterPackageUnavailable" xml:space="preserve">
     <value>Det medföljande kurspaketet kunde inte förberedas. Kontrollera LMS-medielagringen under Standarder och försök igen.</value>
   </data>
+  <data name="ProgressSaveError" xml:space="preserve"><value>Det gick inte att spara ditt förlopp. Låt lektionen vara öppen för att försöka igen.</value></data>
 </root>

@@ -191,6 +191,9 @@ namespace Resgrid.Services
 
 		private async Task<(string Text, ProtocolAiSuggestionInputs Kind)> InputAsync(int departmentId, Call call, string userId)
 		{
+			if (call.CallSource == (int)CallSources.Intake && call.SourceIdentifier?.StartsWith("RGR:", StringComparison.Ordinal) == true)
+				return (null, ProtocolAiSuggestionInputs.CallText);
+
 			var text = new StringBuilder();
 			Append(text, call.NatureOfCall);
 			Append(text, call.Notes);
@@ -199,6 +202,8 @@ namespace Resgrid.Services
 			try
 			{
 				var conversation = await _conversations.Value.GetForCallAsync(departmentId, call.CallId);
+				if (conversation?.FirstOfferLanguage != null)
+					return (null, kind);
 				if (conversation != null)
 				{
 					var view = await _conversations.Value.GetViewAsync(departmentId, conversation.IntakeConversationId, userId);

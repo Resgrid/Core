@@ -20,7 +20,7 @@ public sealed class M0480_AddHostedDispatchLanguageApprovals : Migration
 
 	public override void Down()
 	{
-		Execute.Sql("IF EXISTS (SELECT 1 FROM [HostedDispatchLanguageApprovals]) THROW 50001, 'Retain language processing decisions when rolling back.', 1;");
+		Execute.Sql("IF EXISTS (SELECT 1 FROM [HostedDispatchLanguageApprovals] WITH (TABLOCKX, HOLDLOCK)) THROW 50001, 'Retain language processing decisions when rolling back.', 1;");
 		Delete.Table(Table);
 	}
 }

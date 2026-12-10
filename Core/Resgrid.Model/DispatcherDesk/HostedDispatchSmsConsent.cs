@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace Resgrid.Model;
 
@@ -14,7 +15,22 @@ public enum HostedSmsLanguageStatus
 
 public sealed record HostedSmsLanguageState(HostedSmsLanguageStatus Status, string ReporterLanguage);
 public sealed record HostedSmsTranslation(string MessageId, string Original, string Translation, string From, string To);
+public sealed record HostedSmsReplyPreview(string Id, string Original, string Translation, string SmsText, string To, DateTimeOffset ExpiresOnUtc);
+public enum HostedSmsReplyStatus { Pending, CarrierAccepted, Refused, Unconfirmed, Delivered, DeliveryFailed }
+public sealed record HostedSmsReplyResult(HostedSmsReplyStatus Status);
+
 public sealed record HostedSmsTranslationRequest(string Text, string From, string To, string Region, string RequestId);
 
+public sealed record HostedSmsEvidenceEntry(string SubjectKey, int Revision, string Kind, DateTimeOffset RecordedOnUtc,
+	string Original, string Translation, string ApprovedWireText, string Language, string Target, string ProviderMessageId,
+	HostedSmsReplyStatus? Delivery, string ActorId, int ApprovalRevision, string OperatorReceiptId, string ReporterReceiptId);
+public sealed record HostedSmsEvidencePage(int CallId, string ThreadId, IReadOnlyList<HostedSmsEvidenceEntry> Entries, string AfterKey, int AfterRevision);
+
 /// <summary>An append-only, sealed entry. Subject keys distinguish member acknowledgments, threads and message evidence.</summary>
-public sealed record HostedDispatchLanguageEvidenceRow(int DepartmentId, string SubjectKey, int Revision, string Evidence);
+public sealed record HostedDispatchLanguageEvidenceRow(int DepartmentId, string SubjectKey, int Revision, string Evidence)
+{
+	public int? CallId { get; init; }
+	public string InteractionKey { get; init; }
+	public DateTime? RecordedOnUtc { get; init; }
+	public DateTime? ExpiresOnUtc { get; init; }
+}

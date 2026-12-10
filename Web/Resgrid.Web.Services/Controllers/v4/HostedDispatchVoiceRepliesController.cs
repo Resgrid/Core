@@ -42,6 +42,24 @@ public sealed class HostedDispatchVoiceRepliesController(HostedDispatchVoiceRepl
 			? NoContent() : Conflict();
 	}
 
+	[HttpGet("Playback")]
+	public async Task<IActionResult> Playback(string itemId, string id, CancellationToken token)
+	{
+		if (Actor == null)
+			return Forbid();
+		var status = await replies.PlaybackAsync(Actor, itemId, id, token);
+		return status == null ? NotFound() : Ok(status);
+	}
+
+	[HttpPost("Cancel")]
+	public async Task<IActionResult> Cancel(ReplyInput input, CancellationToken token)
+	{
+		if (Actor == null)
+			return Forbid();
+		var status = await replies.CancelAsync(Actor, input?.ItemId, input?.Id, token);
+		return status == null ? NotFound() : Ok(status);
+	}
+
 	[HttpPost("OriginalOnly")]
 	public async Task<IActionResult> OriginalOnly(ReplyInput input, CancellationToken token) =>
 		Actor == null ? Forbid() : await replies.OriginalOnlyAsync(Actor, input?.ItemId, token) ? NoContent() : Conflict();

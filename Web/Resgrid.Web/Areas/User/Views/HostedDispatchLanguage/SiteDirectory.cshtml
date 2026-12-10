@@ -1,0 +1,60 @@
+@model Resgrid.Model.Services.ReporterSiteDirectory
+@using Resgrid.Model.Services
+@using System.Globalization
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Department.DedicatedNumber> localizer
+@{
+	ViewBag.Title = "Resgrid | " + localizer["SiteDirectory.Title"];
+}
+<div class="row wrapper border-bottom white-bg page-heading"><div class="col-sm-8">
+	<h2>@localizer["SiteDirectory.Title"]</h2>
+	<a asp-action="Index">@localizer["LanguageApproval.Back"]</a>
+</div></div>
+<div class="wrapper wrapper-content"><div class="ibox"><div class="ibox-content">
+	@if (ViewBag.Feedback is string feedback)
+	{
+		<p role="status">@localizer["VoiceProfile.Feedback." + feedback]</p>
+	}
+	<form method="post" asp-action="SaveSiteDirectory">
+		<input type="hidden" name="revision" value="@Model.Revision" />
+		@for (var i = 0; i < Math.Min(200, Model.Sites.Length + 1); i++)
+		{
+			var site = Model.Sites.ElementAtOrDefault(i);
+			var name = $"input[{i}]";
+			<fieldset class="m-b-lg"><legend>@(site?.Code ?? localizer["SiteDirectory.New"].Value)</legend>
+				<div class="row">
+					<div class="col-sm-3"><label>@localizer["ReporterLocation.SiteCode"]
+						<input class="form-control" name="@(name).Code" maxlength="24" value="@site?.Code" />
+					</label></div>
+					<div class="col-sm-5"><label>@localizer["VoiceProfile.Label"]
+						<input class="form-control" name="@(name).Label" maxlength="160" value="@site?.Label" />
+					</label></div>
+					<div class="col-sm-2"><label>@localizer["SiteDirectory.Starts"]
+						<input class="form-control" name="@(name).StartsOnUtc" type="date" value="@site?.StartsOnUtc?.UtcDateTime.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" />
+					</label></div>
+					<div class="col-sm-2"><label>@localizer["SiteDirectory.Ends"]
+						<input class="form-control" name="@(name).EndsOnUtc" type="date" value="@site?.EndsOnUtc?.UtcDateTime.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" />
+					</label></div>
+				</div>
+				@if (site != null)
+				{
+					<label><input type="checkbox" name="@(name).Remove" value="true" /> @localizer["SiteDirectory.Remove"]</label>
+				}
+				@foreach (var (type, point) in new (string, ReporterSitePoint)[] { ("Incident", site?.Incident), ("Entrance", site?.Entrance), ("MeetingPoint", site?.MeetingPoint) })
+				{
+					<div class="row">
+						<div class="col-sm-5"><label>@localizer["SiteDirectory." + type]
+							<input class="form-control" name="@(name).@(type).Label" maxlength="160" value="@point?.Label" />
+						</label></div>
+						<div class="col-sm-3"><label>@localizer["ReporterLocation.Latitude"]
+							<input class="form-control" name="@(name).@(type).Latitude" value="@point?.Latitude.ToString(CultureInfo.CurrentCulture)" inputmode="decimal" />
+						</label></div>
+						<div class="col-sm-3"><label>@localizer["ReporterLocation.Longitude"]
+							<input class="form-control" name="@(name).@(type).Longitude" value="@point?.Longitude.ToString(CultureInfo.CurrentCulture)" inputmode="decimal" />
+						</label></div>
+					</div>
+				}
+			</fieldset>
+		}
+		<button class="btn btn-primary" type="submit">@localizer["VoiceProfile.Save"]</button>
+	</form>
+</div></div></div>

@@ -13,22 +13,26 @@ using Resgrid.Model;
 using Resgrid.Model.Providers;
 using Resgrid.Model.Repositories;
 using Resgrid.Model.Services;
+using Resgrid.Services;
 
 namespace Resgrid.Web.Services.Twilio;
 
-public sealed record HostedLiveCaption(int Index, double StartSeconds, string Original, string Translation, double Confidence);
-public sealed record HostedLiveCaptionStatus(string Notice, bool Active, bool Ended, IReadOnlyList<HostedLiveCaption> Captions);
+public sealed record HostedLiveCaptionStatus(string Notice, bool Active, bool Ended, IReadOnlyList<HostedLiveCaption> Captions,
+	string SessionId = null, int Revision = 0, bool HasMore = false, HostedLiveCaption Provisional = null, string RenderReceipt = null);
 
 public sealed class HostedDispatchVoiceCaptions(HostedDispatchVoiceReplies access, IHostedDispatchVoiceIntakeService intake,
 	IHostedDispatchLanguageEvidenceRepository ledger, IEncryptionService encryption, IDispatcherVoiceProvider carrier,
-	AzureDispatchSmsTranslator translator, TimeProvider clock)
+	AzureDispatchSmsTranslator translator, IHostedDispatchCaptionArchive archive, ICacheProvider cache, TimeProvider clock)
 {
 	internal const string MediaRoute = "PrivateVoiceCaptionsMedia";
 	internal static Uri MediaUrl => HostedDispatchVoiceCallFlow.WebSocketUrl(MediaRoute);
 	private const string Prefix = "resgrid-hosted-live-captions-v1|";
+	private const string RenderPrefix = Prefix + "rendered|";
 	private static readonly ResourceManager Resources = new(typeof(DedicatedNumber));
+	private static readonly TimeSpan PendingStreamLifetime = TimeSpan.FromSeconds(15);
 
-	public async Task<HostedLiveCaptionStatus> StatusAsync(HostedDispatchLanguageApprovalActor actor, string itemId, string locale, CancellationToken token)
+	public async Task<HostedLiveCaptionStatus> StatusAsync(HostedDispatchLanguageApprovalActor actor, string itemId, string locale,
+		string sessionId, int? afterRevision, CancellationToken token)
 	{
 		var allowed = await access.CurrentAsync(actor, itemId, token, captions: true);
 		if (allowed == null)
@@ -38,10 +42,54 @@ public sealed class HostedDispatchVoiceCaptions(HostedDispatchVoiceReplies acces
 		if (!Bound(session, allowed) || session.ActorId != actor.UserId)
 			return new(Notice(locale), false, false, []);
 
-		var rows = await ledger.ReadAsync(actor.DepartmentId, SegmentKey(session), 32, token);
-		var captions = rows.Reverse().Select(row => Decode<HostedLiveCaption>(row.Evidence)).Where(row => row != null).GroupBy(row => row.Index).Select(group => group.Last()).ToArray();
-		var ended = session.Ended || session.ExpiresOnUtc <= clock.GetUtcNow();
-		return new(Notice(locale), !ended, ended, captions);
+		const int pageSize = 32;
+		var cursor = session.Id == sessionId ? Math.Max(0, afterRevision.GetValueOrDefault()) : 0;
+		var rows = afterRevision.HasValue
+			? await ledger.ReadAfterAsync(actor.DepartmentId, SegmentKey(session), cursor, pageSize + 1, token)
+			: (await ledger.ReadAsync(actor.DepartmentId, SegmentKey(session), pageSize, token)).Reverse().ToArray();
+		var page = rows.Take(pageSize).ToArray();
+		var revision = page.LastOrDefault()?.Revision ?? cursor;
+		var captions = page.Select(row => Decode<HostedLiveCaption>(row.Evidence,
+			HostedDispatchCaptionArchive.MediaContext(row.DepartmentId, row.SubjectKey, row.Revision)))
+			.Where(row => row != null).GroupBy(row => row.Index).Select(group => group.Last()).ToArray();
+		var ended = !IsOpen(session);
+		var hasMore = rows.Count > pageSize;
+		var provisional = !ended && !hasMore && cache.IsConnected()
+			? Decode<HostedLiveCaption>(await cache.GetStringAsync(ProvisionalKey(session)), ProvisionalKey(session)) : null;
+		if (provisional != null && captions.Any(caption => caption.Index >= provisional.Index))
+			provisional = null;
+		if (await CurrentAsync(session, token) == null)
+			return new(Notice(locale), false, false, []);
+		var receipt = captions.Length == 0 ? null : Encode(new RenderReceipt(actor.DepartmentId, actor.UserId, itemId,
+			session.Id, page[0].Revision, revision, clock.GetUtcNow().AddSeconds(45)), RenderPrefix);
+		return new(Notice(locale), !ended && session.StreamSid != null, ended, captions, session.Id, revision, hasMore, provisional, receipt);
+	}
+
+	public async Task<bool> AcknowledgeRenderAsync(HostedDispatchLanguageApprovalActor actor, string itemId, string receipt, CancellationToken token)
+	{
+		if (receipt is not { Length: > 0 and <= 2048 } || !Guid.TryParse(itemId, out _))
+			return false;
+		RenderReceipt rendered;
+		try
+		{
+			rendered = Decode<RenderReceipt>(receipt, RenderPrefix);
+		}
+		catch (Exception ex) when (ex is FormatException or CryptographicException)
+		{
+			return false;
+		}
+		if (rendered == null || rendered.DepartmentId != actor.DepartmentId || rendered.ActorId != actor.UserId ||
+			rendered.ItemId != itemId || rendered.ExpiresOnUtc <= clock.GetUtcNow())
+			return false;
+		var session = await ReadAsync(actor.DepartmentId, itemId, token);
+		if (session?.Id != rendered.SessionId || session.ActorId != actor.UserId || await CurrentAsync(session, token) == null)
+			return false;
+
+		var key = $"captionDisplay/{session.Id}/{rendered.FirstRevision}/{rendered.LastRevision}";
+		var proof = Encode(rendered with { AcknowledgedOnUtc = clock.GetUtcNow() },
+			HostedDispatchCaptionArchive.MediaContext(actor.DepartmentId, key, 1));
+		return await ledger.TryAppendAsync(Evidence(session, key, 1, proof), session.ApprovalRevision, token)
+			|| await ledger.LatestAsync(actor.DepartmentId, key, token) != null;
 	}
 
 	public async Task<bool> StartAsync(HostedDispatchLanguageApprovalActor actor, string itemId, string locale, CancellationToken token)
@@ -52,18 +100,38 @@ public sealed class HostedDispatchVoiceCaptions(HostedDispatchVoiceReplies acces
 			return false;
 
 		var current = await ReadAsync(actor.DepartmentId, itemId, token);
-		if (Bound(current, allowed) && current is { Ended: false } && current.ExpiresOnUtc > clock.GetUtcNow())
+		if (Bound(current, allowed) && IsOpen(current))
 			return true;
+		var now = clock.GetUtcNow();
 		var next = new CaptionSession(actor.DepartmentId, itemId, actor.UserId, allowed.Item.ExternalReference,
 			allowed.Bridge.ConferenceSid, allowed.Bridge.OwnerLeg, allowed.Grant.Revision, allowed.Receipt.Revision,
-			(current?.Revision ?? 0) + 1, Guid.NewGuid().ToString("N"), Notice(locale), clock.GetUtcNow().AddMinutes(3));
+			(current?.Revision ?? 0) + 1, Guid.NewGuid().ToString("N"), Notice(locale), now.AddMinutes(3),
+			ConnectByUtc: now + PendingStreamLifetime);
 		if (!await StoreAsync(next, token, requireGrant: true))
 			return false;
-
-		var started = await carrier.StartInboundStreamAsync(next.CallerLeg, url.AbsoluteUri, next.DepartmentId, itemId, next.Id, token);
-		if (!started)
-			await EndAsync(next, CancellationToken.None);
-		return started;
+		var started = false;
+		try
+		{
+			if (await archive.RegisterAsync(next.DepartmentId, next.ApprovalRevision, new(next.Id, next.CallerLeg,
+				allowed.Receipt.Profile.Language, allowed.Receipt.Profile.DispatcherLanguage, now, next.OperatorNotice), token))
+				started = await carrier.StartInboundStreamAsync(next.CallerLeg, url.AbsoluteUri, next.DepartmentId, itemId, next.Id, token);
+			return started;
+		}
+		finally
+		{
+			if (!started)
+			{
+				try
+				{
+					using var cleanup = new CancellationTokenSource(TimeSpan.FromSeconds(3));
+					await EndAsync(next, cleanup.Token, pendingOnly: true);
+				}
+				catch (Exception error)
+				{
+					Resgrid.Framework.Logging.LogWarning("Pending caption session cleanup failed (" + error.GetType().Name + ").");
+				}
+			}
+		}
 	}
 
 	internal async Task<CaptionPermission> ClaimAsync(int department, string itemId, string challenge, string account, string caller,
@@ -73,7 +141,7 @@ public sealed class HostedDispatchVoiceCaptions(HostedDispatchVoiceReplies acces
 			!Resgrid.Services.HostedDispatchVoiceIntakeService.Sid(stream, "MZ"))
 			return null;
 		var session = await ReadAsync(department, itemId, token);
-		if (session is not { Ended: false, StreamSid: null } || session.ExpiresOnUtc <= clock.GetUtcNow() ||
+		if (session is not { StreamSid: null } || !IsOpen(session) ||
 			session.Id != challenge || session.CallerLeg != caller)
 			return null;
 		var current = await CurrentAsync(session, token);
@@ -101,21 +169,36 @@ public sealed class HostedDispatchVoiceCaptions(HostedDispatchVoiceReplies acces
 			return;
 
 		var key = SegmentKey(stream.Session);
-		var original = new HostedLiveCaption(index, segment.StartSeconds, segment.Text, null, segment.Confidence);
-		var revision = index * 2 - 1;
-		if (!await ledger.TryAppendAsync(new(stream.Session.DepartmentId, key, revision, Encode(original)), stream.Session.ApprovalRevision, token) ||
+		var original = new HostedLiveCaption(index, segment.StartSeconds, segment.Text, null, segment.Confidence, segment.StartSeconds + segment.DurationSeconds);
+		var revision = (await ledger.LatestAsync(stream.Session.DepartmentId, key, token))?.Revision + 1 ?? 1;
+		if (!await ledger.TryAppendAsync(Evidence(stream.Session, key, revision, Encode(original, HostedDispatchCaptionArchive.MediaContext(stream.Session.DepartmentId, key, revision))), stream.Session.ApprovalRevision, token) ||
 			!await IsCurrentAsync(stream.Session, token))
 			return;
 		var text = await translator.TranslateRegionalAsync(new(segment.Text, stream.Profile.Language, stream.Profile.DispatcherLanguage,
 			stream.TranslatorRegion, Guid.NewGuid().ToString("N")), token);
-		// Append both rows even on provider failure so that the next final segment can advance the same ordered ledger.
-		if (await IsCurrentAsync(stream.Session, token))
-			await ledger.TryAppendAsync(new(stream.Session.DepartmentId, key, revision + 1, Encode(original with { Translation = text })),
+		if (text is { Length: > 0 and <= 4096 } && !string.IsNullOrWhiteSpace(text) && await IsCurrentAsync(stream.Session, token))
+			await ledger.TryAppendAsync(Evidence(stream.Session, key, revision + 1, Encode(original with { Translation = text },
+				HostedDispatchCaptionArchive.MediaContext(stream.Session.DepartmentId, key, revision + 1))),
 				stream.Session.ApprovalRevision, token);
 	}
 
-	internal Task<bool> StoreAudioAsync(CaptionSession session, int sequence, byte[] audio, CancellationToken token) =>
-		ledger.TryAppendAsync(new(session.DepartmentId, "captionAudio/" + session.Id, sequence, Encode(audio)), null, token);
+	internal async Task StoreProvisionalAsync(CaptionPermission stream, int index, DispatchSpeechSegment segment, CancellationToken token)
+	{
+		if (segment.Text.Length > 4096 || !cache.IsConnected() || !await IsCurrentAsync(stream.Session, token))
+			return;
+
+		var key = ProvisionalKey(stream.Session);
+		var preview = new HostedLiveCaption(index, segment.StartSeconds, segment.Text, null, segment.Confidence,
+			segment.StartSeconds + segment.DurationSeconds);
+		await cache.SetStringAsync(key, Encode(preview, key), TimeSpan.FromSeconds(8));
+	}
+
+	internal Task<bool> StoreAudioAsync(CaptionSession session, int sequence, byte[] audio, CancellationToken token)
+	{
+		var key = HostedDispatchCaptionArchive.AudioKey(session.Id);
+		return ledger.TryAppendAsync(Evidence(session, key, sequence,
+			Encode(audio, HostedDispatchCaptionArchive.MediaContext(session.DepartmentId, key, sequence))), null, token);
+	}
 
 	public async Task<bool> StopAsync(HostedDispatchLanguageApprovalActor actor, string itemId, CancellationToken token)
 	{
@@ -128,12 +211,12 @@ public sealed class HostedDispatchVoiceCaptions(HostedDispatchVoiceReplies acces
 		return await intake.StopAsync(allowed.Receipt with { Choice = "DispatcherOriginalOnly" }, token);
 	}
 
-	internal async Task EndAsync(CaptionSession session, CancellationToken token)
+	internal async Task EndAsync(CaptionSession session, CancellationToken token, bool pendingOnly = false)
 	{
 		for (var attempt = 0; attempt < 3; attempt++)
 		{
 			var current = await ReadAsync(session.DepartmentId, session.ItemId, token);
-			if (current?.Id != session.Id || current.Ended)
+			if (current?.Id != session.Id || current.Ended || pendingOnly && current.StreamSid != null)
 				return;
 			if (await StoreAsync(current with { Revision = current.Revision + 1, Ended = true }, token, false))
 				return;
@@ -157,25 +240,35 @@ public sealed class HostedDispatchVoiceCaptions(HostedDispatchVoiceReplies acces
 	}
 
 	private Task<bool> StoreAsync(CaptionSession session, CancellationToken token, bool requireGrant) =>
-		ledger.TryAppendAsync(new(session.DepartmentId, "captions/" + session.ItemId, session.Revision, Encode(session)),
+		ledger.TryAppendAsync(Evidence(session, "captions/" + session.ItemId, session.Revision, Encode(session)),
 			requireGrant ? session.ApprovalRevision : null, token);
 
-	private static string SegmentKey(CaptionSession session) => "captionSegments/" + session.Id;
+	private HostedDispatchLanguageEvidenceRow Evidence(CaptionSession session, string key, int revision, string payload) =>
+		new(session.DepartmentId, key, revision, payload) { InteractionKey = "voice/" + session.CallerLeg, RecordedOnUtc = clock.GetUtcNow().UtcDateTime };
+
+	private static string SegmentKey(CaptionSession session) => HostedDispatchCaptionArchive.SegmentKey(session.Id);
+	private bool IsOpen(CaptionSession session)
+	{
+		var now = clock.GetUtcNow();
+		return session is { Ended: false } && session.ExpiresOnUtc > now &&
+			(session.StreamSid != null || (session.ConnectByUtc ?? session.ExpiresOnUtc.AddMinutes(-3) + PendingStreamLifetime) > now);
+	}
+	private static string ProvisionalKey(CaptionSession session) => $"private-caption-provisional:{session.DepartmentId}:{session.Id}";
 	private static bool Bound(CaptionSession state, HostedDispatchVoiceReplies.ReplyAccess current) => state != null && current != null &&
 		state.CallerLeg == current.Item.ExternalReference && state.ConferenceSid == current.Bridge.ConferenceSid &&
 		state.OwnerLeg == current.Bridge.OwnerLeg && state.ApprovalRevision == current.Grant.Revision && state.ConsentRevision == current.Receipt.Revision;
 
-	private string Encode<T>(T data)
+	private string Encode<T>(T data, string prefix = Prefix)
 	{
-		var encrypted = encryption.Encrypt(Prefix + JsonSerializer.Serialize(data));
+		var encrypted = encryption.Encrypt(prefix + JsonSerializer.Serialize(data));
 		return encrypted?.StartsWith("enc2:", StringComparison.Ordinal) == true ? encrypted :
 			throw new CryptographicException("Live caption evidence could not be sealed.");
 	}
 
-	private T Decode<T>(string value) where T : class
+	private T Decode<T>(string value, string prefix = Prefix) where T : class
 	{
 		var decoded = value?.StartsWith("enc2:", StringComparison.Ordinal) == true ? encryption.Decrypt(value) : null;
-		return decoded?.StartsWith(Prefix, StringComparison.Ordinal) == true ? JsonSerializer.Deserialize<T>(decoded[Prefix.Length..]) : null;
+		return decoded?.StartsWith(prefix, StringComparison.Ordinal) == true ? JsonSerializer.Deserialize<T>(decoded[prefix.Length..]) : null;
 	}
 
 	private static string Notice(string requested)
@@ -187,6 +280,8 @@ public sealed class HostedDispatchVoiceCaptions(HostedDispatchVoiceReplies acces
 
 	internal sealed record CaptionSession(int DepartmentId, string ItemId, string ActorId, string CallerLeg, string ConferenceSid,
 		string OwnerLeg, int ApprovalRevision, int ConsentRevision, int Revision, string Id, string OperatorNotice, DateTimeOffset ExpiresOnUtc,
-		string StreamSid = null, bool Ended = false);
+		string StreamSid = null, bool Ended = false, DateTimeOffset? ConnectByUtc = null);
 	internal sealed record CaptionPermission(CaptionSession Session, HostedVoiceProfile Profile, string DeepgramRegion, string TranslatorRegion, bool KeytermsAllowed);
+	private sealed record RenderReceipt(int DepartmentId, string ActorId, string ItemId, string SessionId, int FirstRevision, int LastRevision,
+		DateTimeOffset ExpiresOnUtc, DateTimeOffset? AcknowledgedOnUtc = null);
 }

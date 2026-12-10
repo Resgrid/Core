@@ -487,9 +487,7 @@ Deployment approval expires — {8}</value>
   <data name="VoiceProfile.Title" xml:space="preserve">
     <value>Guided voice profile</value>
   </data>
-  <data name="VoiceProfile.Help" xml:space="preserve">
-    <value>Set the order of up to four questions per language. Use reviewed HTTPS recordings. Pressing 0 routes the caller to a dispatcher.</value>
-  </data>
+  <data name="VoiceProfile.Help" xml:space="preserve"><value>Arrange up to eight questions per language. Use reviewed HTTPS recordings. Pressing 0 routes to dispatch.</value></data>
   <data name="VoiceProfile.IncludeLanguage" xml:space="preserve">
     <value>Include this language</value>
   </data>
@@ -556,4 +554,78 @@ Deployment approval expires — {8}</value>
   <data name="VoiceCaptions.OperatorNotice" xml:space="preserve">
     <value>Use live captions only when there is no immediate threat to life or property. Deepgram receives the reporter’s audio and Microsoft Azure Translator translates the transcript. Captions can be wrong, late or unavailable. Verify critical details with the reporter.</value>
   </data>
+  <data name="ReporterLocation.Title" xml:space="preserve"><value>Share your location</value></data>
+  <data name="ReporterLocation.Language" xml:space="preserve"><value>Page language</value></data>
+  <data name="ReporterLocation.Optional" xml:space="preserve"><value>Sharing is optional. The dispatcher handling your report can see the location you submit. You can also tell the dispatcher a landmark or sign code.</value></data>
+  <data name="ReporterLocation.Code" xml:space="preserve"><value>Link code (the part after #)</value></data>
+  <data name="ReporterLocation.Position" xml:space="preserve"><value>Get my position</value></data>
+  <data name="ReporterLocation.GpsUnavailable" xml:space="preserve"><value>Position unavailable. You can enter a landmark or sign code below.</value></data>
+  <data name="ReporterLocation.FixAge" xml:space="preserve"><value>Age</value></data>
+  <data name="ReporterLocation.Accuracy" xml:space="preserve"><value>Accuracy</value></data>
+  <data name="ReporterLocation.Landmark" xml:space="preserve"><value>Landmark, entrance, floor or sign code</value></data>
+  <data name="ReporterLocation.Relevance" xml:space="preserve"><value>Is this where help is needed?</value></data>
+  <data name="ReporterLocation.Unsure" xml:space="preserve"><value>Unsure</value></data>
+  <data name="ReporterLocation.Yes" xml:space="preserve"><value>Yes</value></data>
+  <data name="ReporterLocation.Elsewhere" xml:space="preserve"><value>Somewhere else</value></data>
+  <data name="ReporterLocation.IncidentCoordinates" xml:space="preserve"><value>Incident coordinates (optional)</value></data>
+  <data name="ReporterLocation.Latitude" xml:space="preserve"><value>Latitude</value></data>
+  <data name="ReporterLocation.Longitude" xml:space="preserve"><value>Longitude</value></data>
+  <data name="ReporterLocation.Confirm" xml:space="preserve"><value>I confirm I want to share this information.</value></data>
+  <data name="ReporterLocation.Share" xml:space="preserve"><value>Share location</value></data>
+  <data name="ReporterLocation.Decline" xml:space="preserve"><value>Decline</value></data>
+  <data name="ReporterLocation.Received" xml:space="preserve"><value>Your location information was received.</value></data>
+  <data name="ReporterLocation.Declined" xml:space="preserve"><value>You declined to share your location.</value></data>
+  <data name="ReporterLocation.Unavailable" xml:space="preserve"><value>This request could not be completed. Open the original link to try again or tell the dispatcher your location.</value></data>
+  <data name="CaptionArchive.Title" xml:space="preserve"><value>Archived captions</value></data>
+  <data name="CaptionArchive.Empty" xml:space="preserve"><value>No captions were saved for this session.</value></data>
+  <data name="CaptionArchive.Sessions" xml:space="preserve"><value>Caption sessions</value></data>
+  <data name="CaptionArchive.Time" xml:space="preserve"><value>Time in stream</value></data>
+  <data name="CaptionArchive.Confidence" xml:space="preserve"><value>Recognition confidence</value></data>
+  <data name="CaptionArchive.Unavailable" xml:space="preserve"><value>Translation unavailable</value></data>
+  <data name="CaptionArchive.Earlier" xml:space="preserve"><value>Earlier captions</value></data>
+  <data name="VoiceProfile.QuestionKey" xml:space="preserve"><value>Question key</value></data>
+  <data name="VoiceProfile.Destination" xml:space="preserve"><value>Next question or destination</value></data>
+  <data name="VoiceProfile.Keypad" xml:space="preserve"><value>Keypad choices</value></data>
+  <data name="VoiceProfile.BranchHelp" xml:space="preserve"><value>Use 1–9 for choices. Enter a later question key, finish, or dispatcher as the destination. Leave the question destination empty if it uses keypad choices.</value></data>
+  <data name="VoiceProfile.Digit" xml:space="preserve"><value>Digit</value></data>
+  <data name="VoiceProfile.PreviewDraft" xml:space="preserve"><value>Preview draft</value></data>
+  <data name="VoiceProfile.Restore" xml:space="preserve"><value>Restore a published version to the draft</value></data>
+  <data name="VoiceProfile.Feedback.Restored" xml:space="preserve"><value>Published version restored to the draft.</value></data>
+  <data name="SmsEvidence.Title" xml:space="preserve"><value>SMS evidence</value></data>
+  <data name="SmsEvidence.Empty" xml:space="preserve"><value>There is no saved translation evidence on this page.</value></data>
+  <data name="SmsEvidence.ExportPage" xml:space="preserve"><value>Export this page</value></data>
+  <data name="SmsEvidence.ApprovedText" xml:space="preserve"><value>Reviewed SMS text</value></data>
+  <data name="SmsEvidence.Next" xml:space="preserve"><value>More evidence</value></data>
+  <data name="SmsEvidence.Consent" xml:space="preserve"><value>Permission event</value></data>
+  <data name="SmsEvidence.Inbound" xml:space="preserve"><value>Original message</value></data>
+  <data name="SmsEvidence.Translation" xml:space="preserve"><value>Translation event</value></data>
+  <data name="SmsEvidence.Reply" xml:space="preserve"><value>Reply event</value></data>
+  <data name="ReporterLocation.SiteCode" xml:space="preserve"><value>Posted site code</value></data>
+  <data name="SiteDirectory.Title" xml:space="preserve"><value>Reporter site directory</value></data>
+  <data name="SiteDirectory.New" xml:space="preserve"><value>New site code</value></data>
+  <data name="SiteDirectory.Starts" xml:space="preserve"><value>Starts (UTC)</value></data>
+  <data name="SiteDirectory.Ends" xml:space="preserve"><value>Expires (UTC)</value></data>
+  <data name="SiteDirectory.Incident" xml:space="preserve"><value>Incident point</value></data>
+  <data name="SiteDirectory.Entrance" xml:space="preserve"><value>Responder entrance</value></data>
+  <data name="SiteDirectory.MeetingPoint" xml:space="preserve"><value>Meeting point</value></data>
+  <data name="SiteDirectory.Remove" xml:space="preserve"><value>Remove this site code</value></data>
+  <data name="EvidenceHold.Title" xml:space="preserve"><value>Evidence hold</value></data>
+  <data name="EvidenceHold.Released" xml:space="preserve"><value>No evidence hold is active.</value></data>
+  <data name="EvidenceHold.Held" xml:space="preserve"><value>An evidence hold is active.</value></data>
+  <data name="EvidenceHold.Expired" xml:space="preserve"><value>Indexed evidence expired under the retention policy.</value></data>
+  <data name="EvidenceHold.Reason" xml:space="preserve"><value>Reason for the change</value></data>
+  <data name="EvidenceHold.Release" xml:space="preserve"><value>Release hold</value></data>
+  <data name="EvidenceHold.Place" xml:space="preserve"><value>Place hold</value></data>
+  <data name="CaptionArchive.Corrections" xml:space="preserve"><value>Corrections</value></data>
+  <data name="CaptionArchive.ReviewCorrections" xml:space="preserve"><value>Review corrections</value></data>
+  <data name="CaptionArchive.EarlierCorrections" xml:space="preserve"><value>Earlier corrections</value></data>
+  <data name="CaptionArchive.CorrectedText" xml:space="preserve"><value>Corrected translation</value></data>
+  <data name="CaptionArchive.CorrectionReason" xml:space="preserve"><value>Reason for correction</value></data>
+  <data name="CaptionArchive.SaveCorrection" xml:space="preserve"><value>Save correction</value></data>
+  <data name="CaptionArchive.CorrectionFailed" xml:space="preserve"><value>The correction could not be saved. Review the current history and try again.</value></data>
+  <data name="VoiceProfile.Standalone" xml:space="preserve"><value>Continue to dispatch without guided questions</value></data>
+  <data name="VoiceProfile.StandaloneHelp" xml:space="preserve"><value>Provide at least one recording for live captions or spoken replies. Use the wording for calls without questions.</value></data>
+  <data name="VoiceProfile.StandaloneNotice" xml:space="preserve"><value>Notice wording without questions</value></data>
+  <data name="VoiceProfile.ConsentAudio" xml:space="preserve"><value>Consent notice recording</value></data>
+  <data name="CaseArchive.Export" xml:space="preserve"><value>Export hosted dispatch evidence</value></data>
 </root>

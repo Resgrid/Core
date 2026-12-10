@@ -91,9 +91,21 @@ namespace Resgrid.Tests.FitCheck
 			// int-Public develop's /fit-check/catalog.json; if the site's catalog changes shape, refresh the fixture.
 			var catalog = FitCheckCatalogs.Public();
 
-			catalog.Capabilities.Should().HaveCount(66);
-			catalog.Gaps.Select(g => g.Id).Should().Equal("epcr", "public-alerting");
+			catalog.Capabilities.Should().HaveCount(70);
+			catalog.Gaps.Select(g => g.Id).Should().Equal("epcr", "public-alerting", "payroll-processing", "course-content");
 			catalog.Capabilities.Select(c => c.Availability).Distinct().Should().Contain(new[] { "core", "paid-plan", "addon:ptt", "support:premiumSla" });
+		}
+
+		[Test]
+		public void Hosted_multilingual_fit_check_preserves_the_number_and_ai_prerequisites()
+		{
+			var catalog = FitCheckCatalogs.Public();
+			catalog.Find("private-inbound-dispatch-number")!.Availability.Should().Be("addon:privateNumber");
+			catalog.Find("multilingual-dispatch-intake")!.Requires.Should().Equal("enhancedAi");
+			var prompt = FitCheckPrompt.Build(catalog, new FitCheckRequest("Spanish and English call intake", "en", null, null, null));
+			prompt.Status.Should().Be(FitCheckPromptStatus.Ready);
+			prompt.Messages.Last().Content.Should().Contain("[addon:privateNumber+enhancedAi]\nmultilingual-dispatch-intake:")
+				.And.Contain("Needs Enhanced AI and Private Inbound Dispatch Number");
 		}
 
 		[TestCase(52)]
@@ -115,8 +127,8 @@ namespace Resgrid.Tests.FitCheck
 		[Test]
 		public void The_site_catalog_leaves_room_to_grow()
 		{
-			// About 30 estimated tokens per added capability, so this is roughly 45 more entries before the catalog is refused.
-			(FitCheckPrompt.CatalogRoom(FitCheckCatalogs.Public()) - FitCheckPrompt.MinDescriptionTokens).Should().BeGreaterThan(1200);
+			// The full 70-capability catalog retains room for about 30 more typical entries and a maximum-length English description.
+			(FitCheckPrompt.CatalogRoom(FitCheckCatalogs.Public()) - FitCheckPrompt.MinDescriptionTokens).Should().BeGreaterThan(1000);
 		}
 
 		[Test]

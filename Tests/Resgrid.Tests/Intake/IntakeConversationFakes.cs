@@ -48,8 +48,17 @@ namespace Resgrid.Tests.Intake
 				matches[0].IntakeConversationId == thread.IntakeConversationId);
 		}
 
+		public Task<List<IntakeConversation>> GetSmsReplyCandidatesAsync(string participantAddress, string replyFrom, DateTime activeSince, bool optOut) =>
+			Task.FromResult(Rows.Where(row => row.ChannelType == (int)IntakeChannelTypes.Sms &&
+				Same(row.ParticipantAddress, participantAddress) && Same(row.ReplyFromAddress, replyFrom) &&
+				(optOut ? row.IsOpen : row.LastActivityOn >= activeSince)).Select(Copy).ToList());
+
 		public Task<IntakeConversation> GetLatestForCallAsync(int departmentId, int callId) =>
 			Task.FromResult(Copy(Rows.Where(r => r.DepartmentId == departmentId && r.CallId == callId).OrderBy(r => r.State).ThenByDescending(r => r.StartedOn).FirstOrDefault()));
+
+		public Task<IReadOnlyList<IntakeConversation>> GetAllForCallAsync(int departmentId, int callId, int take, CancellationToken token) =>
+			Task.FromResult<IReadOnlyList<IntakeConversation>>(Rows.Where(row => row.DepartmentId == departmentId && row.CallId == callId)
+				.OrderBy(row => row.IntakeConversationId).Take(take).Select(Copy).ToList());
 
 		/// <summary>Runs right after the idle sweep's read, as a text arriving between the read and the close would.</summary>
 		public Action AfterIdleRead { get; set; }

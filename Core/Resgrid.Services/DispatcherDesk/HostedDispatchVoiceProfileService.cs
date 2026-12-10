@@ -30,7 +30,7 @@ public sealed class HostedDispatchVoiceProfileService(IHostedDispatchLanguageApp
 
 	public async Task<bool> SaveAsync(HostedDispatchLanguageApprovalActor actor, int revision, HostedVoiceProfile[] profiles, CancellationToken cancellationToken)
 	{
-		if (profiles is not { Length: > 0 and <= 2 } || profiles.Any(profile => profile?.ProcessingNotice == null || profile.RecordingNotice == null))
+		if (profiles is not { Length: > 0 and <= 2 } || profiles.Any(profile => profile == null))
 			return false;
 		var number = await EditableNumberAsync(actor, cancellationToken);
 		if (number == null)
@@ -40,10 +40,10 @@ public sealed class HostedDispatchVoiceProfileService(IHostedDispatchLanguageApp
 		{
 			DepartmentId = actor.DepartmentId,
 			NumberId = number.DepartmentPhoneNumberId,
-			ProcessingNotice = profile.ProcessingNotice with { Text = HostedVoiceConsentCopy.Processing(profile.Language) },
-			RecordingNotice = profile.RecordingNotice with { Text = HostedVoiceConsentCopy.Recording(profile.Language) },
-			SpokenReplyNotice = profile.SpokenReplyNotice == null ? null : profile.SpokenReplyNotice with { Text = HostedVoiceConsentCopy.SpokenReplies(profile.Language) },
-			CaptionsNotice = profile.CaptionsNotice == null ? null : profile.CaptionsNotice with { Text = HostedVoiceConsentCopy.Captions(profile.Language) }
+			ProcessingNotice = profile.ProcessingNotice == null ? null : profile.ProcessingNotice with { Text = HostedVoiceConsentCopy.Processing(profile.Language) },
+			RecordingNotice = profile.RecordingNotice == null ? null : profile.RecordingNotice with { Text = HostedVoiceConsentCopy.Recording(profile.Language) },
+			SpokenReplyNotice = profile.SpokenReplyNotice == null ? null : profile.SpokenReplyNotice with { Text = HostedVoiceConsentCopy.SpokenReplies(profile.Language, profile.HasGuidedQuestions) },
+			CaptionsNotice = profile.CaptionsNotice == null ? null : profile.CaptionsNotice with { Text = HostedVoiceConsentCopy.Captions(profile.Language, profile.HasGuidedQuestions) }
 		}).OrderBy(profile => profile.Language, StringComparer.Ordinal).ToArray();
 		if (!draft.All(HostedDispatchVoiceIntakeService.ValidProfile) ||
 			draft.Select(profile => profile.Language).Distinct(StringComparer.Ordinal).Count() != draft.Length)
@@ -69,14 +69,57 @@ public sealed class HostedDispatchVoiceProfileService(IHostedDispatchLanguageApp
 			return false;
 
 		var grant = await approvals.GetCurrentGrantAsync(actor.DepartmentId, number.DepartmentPhoneNumberId, cancellationToken);
-		if (grant?.Purposes.HasFlag(HostedDispatchLanguagePurposes.GuidedVoice) != true ||
-			grant.Qualification.PublishedProfileReference != Digest(profile.Draft))
+		if (grant == null || grant.Qualification.PublishedProfileReference != Digest(profile.Draft) ||
+			profile.Draft.Any(entry => !HasApprovedMode(entry, grant.Purposes)))
 			return false;
 
 		return await AppendAsync(profile with
 		{
 			Revision = revision + 1, ActorId = actor.UserId, RecordedOnUtc = clock.GetUtcNow(), Published = profile.Draft
 		}, grant.Revision, cancellationToken);
+	}
+
+	private static bool HasApprovedMode(HostedVoiceProfile profile, HostedDispatchLanguagePurposes purposes) =>
+		profile.HasGuidedQuestions ? purposes.HasFlag(HostedDispatchLanguagePurposes.GuidedVoice) :
+			profile.SpokenReplyNotice != null && purposes.HasFlag(HostedDispatchLanguagePurposes.SpokenReplies) ||
+			profile.CaptionsNotice != null && purposes.HasFlag(HostedDispatchLanguagePurposes.LiveCaptions);
+
+	public async Task<bool> RestoreAsync(HostedDispatchLanguageApprovalActor actor, int revision, CancellationToken cancellationToken)
+	{
+		var number = await EditableNumberAsync(actor, cancellationToken);
+		if (number == null)
+			return false;
+		var current = await LatestAsync(actor.DepartmentId, cancellationToken);
+		if (current?.Revision != revision || revision == int.MaxValue || current.NumberId != number.DepartmentPhoneNumberId)
+			return false;
+
+		var draftDigest = Digest(current.Draft);
+		// Keep publication separate from restore. A historic package needs the same current qualification check as a new draft.
+		var restore = current.Published;
+		if (Digest(restore) == draftDigest)
+		{
+			restore = null;
+			var cursor = revision;
+			while (cursor > 1)
+			{
+				var rows = await evidence.ReadBeforeAsync(actor.DepartmentId, Key, cursor, 32, cancellationToken);
+				if (rows.Count == 0)
+					break;
+				restore = rows.Select(row => Decode(actor.DepartmentId, row))
+					.FirstOrDefault(record => record.NumberId == current.NumberId && record.Published is { Length: > 0 } &&
+						Digest(record.Published) != draftDigest)?.Published;
+				if (restore != null)
+					break;
+				cursor = rows[^1].Revision;
+			}
+		}
+		if (restore is not { Length: > 0 } || !restore.All(HostedDispatchVoiceIntakeService.ValidProfile))
+			return false;
+
+		return await AppendAsync(current with
+		{
+			Revision = revision + 1, ActorId = actor.UserId, RecordedOnUtc = clock.GetUtcNow(), Draft = restore
+		}, null, cancellationToken);
 	}
 
 	public async Task<HostedVoiceProfile[]> ReadPublishedAsync(int departmentId, string numberId, CancellationToken cancellationToken)
@@ -100,8 +143,11 @@ public sealed class HostedDispatchVoiceProfileService(IHostedDispatchLanguageApp
 	private async Task<ProfileEvidence> LatestAsync(int department, CancellationToken token)
 	{
 		var row = await evidence.LatestAsync(department, Key, token);
-		if (row == null)
-			return null;
+		return row == null ? null : Decode(department, row);
+	}
+
+	private ProfileEvidence Decode(int department, HostedDispatchLanguageEvidenceRow row)
+	{
 		if (row.Evidence?.StartsWith("enc2:", StringComparison.Ordinal) != true)
 			throw new CryptographicException("Invalid voice profile evidence envelope.");
 		var plaintext = encryption.Decrypt(row.Evidence);

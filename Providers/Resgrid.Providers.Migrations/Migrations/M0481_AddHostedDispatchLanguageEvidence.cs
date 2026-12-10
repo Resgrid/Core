@@ -19,7 +19,7 @@ public sealed class M0481_AddHostedDispatchLanguageEvidence : Migration
 
 	public override void Down()
 	{
-		Execute.Sql("IF EXISTS (SELECT 1 FROM [HostedDispatchLanguageEvidence]) THROW 50001, 'Retain language evidence when rolling back.', 1;");
+		Execute.Sql("IF EXISTS (SELECT 1 FROM [HostedDispatchLanguageEvidence] WITH (TABLOCKX, HOLDLOCK)) THROW 50001, 'Retain language evidence when rolling back.', 1;");
 		Delete.Table(Table);
 	}
 }

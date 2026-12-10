@@ -21,6 +21,16 @@ public sealed class HostedDispatchSmsController(IHostedDispatchSmsConsentService
 	private HostedDispatchLanguageApprovalActor Actor =>
 		HostedDispatchLanguageApprovalActor.FromPrincipal(User, HostedDispatchLanguageApprovalSurface.Api);
 
+	[HttpGet("Evidence")]
+	[Authorize(Policy = ResgridResources.Department_Update)]
+	public async Task<IActionResult> Evidence(int callId, string threadId, string afterKey, int afterRevision, CancellationToken token)
+	{
+		if (Actor == null)
+			return Forbid();
+		var page = await consent.ReviewCallAsync(Actor, callId, threadId, afterKey, afterRevision, export: false, token);
+		return page == null ? NotFound() : Ok(page);
+	}
+
 	[HttpGet("Status")]
 	public async Task<ActionResult<HostedSmsLanguageState>> Status(string itemId, CancellationToken cancellationToken) =>
 		Actor == null ? Forbid() : Ok(await consent.GetAsync(Actor, itemId, cancellationToken));
@@ -51,11 +61,36 @@ public sealed class HostedDispatchSmsController(IHostedDispatchSmsConsentService
 		return ValueOrUnavailable(await consent.TranslateAsync(Actor, input.ItemId, input.MessageId, input.Target, translator.TranslateAsync, cancellationToken));
 	}
 
+	[HttpPost("PreviewReply")]
+	public async Task<ActionResult<HostedSmsReplyPreview>> PreviewReply(ReplyInput input, CancellationToken token)
+	{
+		if (Actor == null)
+			return Forbid();
+		if (input?.ConfirmedNoImmediateThreat != true)
+			return BadRequest();
+		return ValueOrUnavailable(await consent.PreviewReplyAsync(Actor, input.ItemId, input.Text, translator.TranslateAsync, token));
+	}
+
+	[HttpGet("ReplyStatus")]
+	public async Task<ActionResult<HostedSmsReplyResult>> ReplyStatus(string itemId, string id, CancellationToken token) =>
+		Actor == null ? Forbid() : ValueOrUnavailable(await consent.ReplyStatusAsync(Actor, itemId, id, token));
+
+	[HttpPost("SendReply")]
+	public async Task<ActionResult<HostedSmsReplyResult>> SendReply(ReplyInput input, CancellationToken token)
+	{
+		if (Actor == null)
+			return Forbid();
+		if (input?.ConfirmedNoImmediateThreat != true)
+			return BadRequest();
+		return ValueOrUnavailable(await consent.SendReplyAsync(Actor, input.ItemId, input.Id, token));
+	}
+
 	private ActionResult<T> ValueOrUnavailable<T>(T result) where T : class => result == null ? Conflict() : Ok(result);
 	private IActionResult Outcome(bool success) => success ? NoContent() : Conflict();
 
 	public sealed record ItemInput(string ItemId);
 	public sealed record ReviewInput(string ItemId, string Locale);
 	public sealed record AcknowledgeInput(string ItemId, string Challenge, IReadOnlyList<string> Keys);
+	public sealed record ReplyInput(string ItemId, string Text, string Id, bool ConfirmedNoImmediateThreat);
 	public sealed record TranslateInput(string ItemId, string MessageId, string Target, bool ConfirmedNoImmediateThreat);
 }

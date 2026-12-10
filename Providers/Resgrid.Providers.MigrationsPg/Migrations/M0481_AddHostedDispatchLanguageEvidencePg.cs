@@ -19,6 +19,7 @@ public sealed class M0481_AddHostedDispatchLanguageEvidencePg : Migration
 
 	public override void Down()
 	{
+		Execute.Sql("LOCK TABLE hosteddispatchlanguageevidence IN ACCESS EXCLUSIVE MODE;");
 		Execute.Sql("DO $$ BEGIN IF EXISTS (SELECT 1 FROM hosteddispatchlanguageevidence) THEN RAISE EXCEPTION 'Retain language evidence when rolling back.'; END IF; END $$;");
 		Delete.Table(Table);
 	}

@@ -8,7 +8,7 @@ namespace Resgrid.Tests.FitCheck
 {
 	/// <summary>
 	/// The capability catalog resgrid.com publishes at /fit-check/catalog.json, captured from the Public repo's develop branch
-	/// (Fixtures/public-catalog.json, 66 capabilities and 2 known gaps on 2026-12-06), so the prompt budget is tested against
+	/// (Fixtures/public-catalog.json, 70 capabilities and 4 known gaps with the multilingual offer enabled), so the prompt budget is tested against
 	/// the real shape without depending on that repo.
 	/// </summary>
 	public static class FitCheckCatalogs

@@ -7,6 +7,8 @@ namespace Resgrid.Model.Services;
 
 public interface IHostedDispatchSmsConsentService
 {
+	Task<HostedSmsEvidencePage> ReviewCallAsync(HostedDispatchLanguageApprovalActor actor, int callId, string threadId,
+		string afterKey, int afterRevision, bool export, CancellationToken token);
 	Task<HostedSmsLanguageState> GetAsync(HostedDispatchLanguageApprovalActor actor, string itemId, CancellationToken cancellationToken);
 	Task<HostedDispatchLanguageApprovalPreview> ReviewAsync(HostedDispatchLanguageApprovalActor actor, string itemId, string locale, CancellationToken cancellationToken);
 	Task<bool> AcknowledgeAsync(HostedDispatchLanguageApprovalActor actor, string itemId, string challenge, IReadOnlyList<string> keys, CancellationToken cancellationToken);
@@ -18,10 +20,15 @@ public interface IHostedDispatchSmsConsentService
 
 	Task<HostedSmsTranslation> TranslateAsync(HostedDispatchLanguageApprovalActor actor, string itemId, string messageId, string target,
 		Func<HostedSmsTranslationRequest, CancellationToken, Task<string>> translate, CancellationToken cancellationToken);
+	Task<HostedSmsReplyPreview> PreviewReplyAsync(HostedDispatchLanguageApprovalActor actor, string itemId, string text,
+		Func<HostedSmsTranslationRequest, CancellationToken, Task<string>> translate, CancellationToken cancellationToken);
+	Task<HostedSmsReplyResult> ReplyStatusAsync(HostedDispatchLanguageApprovalActor actor, string itemId, string id, CancellationToken cancellationToken);
+	Task<HostedSmsReplyResult> SendReplyAsync(HostedDispatchLanguageApprovalActor actor, string itemId, string id, CancellationToken cancellationToken);
 }
 
 /// <summary>Sends a reviewed notice through the same ownership, opt-out and delivery path as the existing intake thread.</summary>
 public interface IHostedDispatchSmsTransport
 {
-	Task<string> SendLanguageNoticeAsync(IntakeConversation thread, string operatorId, string text);
+	Task<IntakeConversationMessage> SendLanguageNoticeAsync(IntakeConversation thread, string operatorId, string text);
+	Task<IntakeConversationMessage> SendReviewedReplyAsync(IntakeConversation thread, string operatorId, string text, Uri statusCallback, Func<Task<bool>> permitted);
 }

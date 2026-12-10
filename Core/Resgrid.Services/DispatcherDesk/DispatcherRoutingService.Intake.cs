@@ -51,7 +51,8 @@ namespace Resgrid.Services
 				SourceName = conversation.ParticipantName,
 				TargetAddress = conversation.InboundAddress,
 				Subject = call.Name,
-				IntakeConversationId = conversation.IntakeConversationId
+				IntakeConversationId = conversation.IntakeConversationId,
+				ReporterLanguage = conversation.FirstOfferLanguage
 			}, cancellationToken);
 
 			if (result == null || result.Item == null || result.Outcome == DispatcherRouteOutcomes.NotRouted)
@@ -584,11 +585,16 @@ namespace Resgrid.Services
 				item.SourceAddress = Truncate(conversation.ParticipantAddress, 256);
 				item.SourceName = Truncate(conversation.ParticipantName, 200);
 				item.TargetAddress = Truncate(conversation.InboundAddress, 256);
+				var preference = item.ReporterLanguage == null && conversation.FirstOfferLanguage != null && await IsPrivateNumberReportAsync(item, conversation)
+					? DispatcherLanguageRules.Normalize(conversation.FirstOfferLanguage) : null;
+				item.ReporterLanguage ??= preference;
 				item.LastActivityOn = now;
 
 				if (await _itemsRepository.TryUpdateAsync(item, expected, CancellationToken.None))
 				{
 					await AddEventAsync(item, DispatcherQueueEventTypes.MessageReceived, null, LinkedDetail, now, CancellationToken.None);
+					if (preference != null)
+						await AddEventAsync(item, DispatcherQueueEventTypes.ReporterLanguageChanged, null, preference, now, CancellationToken.None);
 
 					// Already taken as the pending call: that dispatcher is the one the texter is now talking to.
 					if (item.State == (int)DispatcherQueueItemStates.Accepted && !string.IsNullOrWhiteSpace(item.AssignedUserId))

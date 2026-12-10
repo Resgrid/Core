@@ -487,9 +487,7 @@ Wygaśnięcie zatwierdzenia wdrożenia — {8}</value>
   <data name="VoiceProfile.Title" xml:space="preserve">
     <value>Profil głosowego przyjmowania zgłoszeń</value>
   </data>
-  <data name="VoiceProfile.Help" xml:space="preserve">
-    <value>Ustal kolejność maksymalnie czterech pytań na język. Używaj sprawdzonych nagrań dostępnych przez HTTPS. Naciśnięcie 0 kieruje połączenie do dyspozytora.</value>
-  </data>
+  <data name="VoiceProfile.Help" xml:space="preserve"><value>Ułóż do ośmiu pytań w każdym języku. Użyj zweryfikowanych nagrań HTTPS. Klawisz 0 przekierowuje do dyspozytora.</value></data>
   <data name="VoiceProfile.IncludeLanguage" xml:space="preserve">
     <value>Uwzględnij ten język</value>
   </data>
@@ -556,4 +554,78 @@ Wygaśnięcie zatwierdzenia wdrożenia — {8}</value>
   <data name="VoiceCaptions.OperatorNotice" xml:space="preserve">
     <value>Korzystaj z napisów na żywo tylko wtedy, gdy nie ma bezpośredniego zagrożenia życia lub mienia. Deepgram otrzymuje dźwięk osoby zgłaszającej, a Microsoft Azure Translator tłumaczy transkrypcję. Napisy mogą być błędne, opóźnione lub niedostępne. Potwierdź istotne szczegóły z osobą zgłaszającą.</value>
   </data>
+  <data name="ReporterLocation.Title" xml:space="preserve"><value>Udostępnij swoją lokalizację</value></data>
+  <data name="ReporterLocation.Language" xml:space="preserve"><value>Język strony</value></data>
+  <data name="ReporterLocation.Optional" xml:space="preserve"><value>Udostępnienie jest dobrowolne. Dyspozytor obsługujący zgłoszenie zobaczy przesłaną lokalizację. Możesz też podać punkt orientacyjny lub kod z tabliczki.</value></data>
+  <data name="ReporterLocation.Code" xml:space="preserve"><value>Kod linku (po #)</value></data>
+  <data name="ReporterLocation.Position" xml:space="preserve"><value>Pobierz moją pozycję</value></data>
+  <data name="ReporterLocation.GpsUnavailable" xml:space="preserve"><value>Nie można ustalić pozycji. Wpisz poniżej punkt orientacyjny lub kod z tabliczki.</value></data>
+  <data name="ReporterLocation.FixAge" xml:space="preserve"><value>Wiek pomiaru</value></data>
+  <data name="ReporterLocation.Accuracy" xml:space="preserve"><value>Dokładność</value></data>
+  <data name="ReporterLocation.Landmark" xml:space="preserve"><value>Punkt orientacyjny, wejście, piętro lub kod z tabliczki</value></data>
+  <data name="ReporterLocation.Relevance" xml:space="preserve"><value>Czy w tym miejscu potrzebna jest pomoc?</value></data>
+  <data name="ReporterLocation.Unsure" xml:space="preserve"><value>Nie wiem</value></data>
+  <data name="ReporterLocation.Yes" xml:space="preserve"><value>Tak</value></data>
+  <data name="ReporterLocation.Elsewhere" xml:space="preserve"><value>Gdzie indziej</value></data>
+  <data name="ReporterLocation.IncidentCoordinates" xml:space="preserve"><value>Współrzędne zdarzenia (opcjonalnie)</value></data>
+  <data name="ReporterLocation.Latitude" xml:space="preserve"><value>Szerokość geograficzna</value></data>
+  <data name="ReporterLocation.Longitude" xml:space="preserve"><value>Długość geograficzna</value></data>
+  <data name="ReporterLocation.Confirm" xml:space="preserve"><value>Potwierdzam, że chcę udostępnić te informacje.</value></data>
+  <data name="ReporterLocation.Share" xml:space="preserve"><value>Udostępnij lokalizację</value></data>
+  <data name="ReporterLocation.Decline" xml:space="preserve"><value>Odmów</value></data>
+  <data name="ReporterLocation.Received" xml:space="preserve"><value>Otrzymaliśmy informacje o lokalizacji.</value></data>
+  <data name="ReporterLocation.Declined" xml:space="preserve"><value>Odmówiono udostępnienia lokalizacji.</value></data>
+  <data name="ReporterLocation.Unavailable" xml:space="preserve"><value>Nie udało się ukończyć żądania. Otwórz ponownie pierwotny link lub podaj lokalizację dyspozytorowi.</value></data>
+  <data name="CaptionArchive.Title" xml:space="preserve"><value>Archiwalne napisy</value></data>
+  <data name="CaptionArchive.Empty" xml:space="preserve"><value>Nie zapisano napisów dla tej sesji.</value></data>
+  <data name="CaptionArchive.Sessions" xml:space="preserve"><value>Sesje napisów</value></data>
+  <data name="CaptionArchive.Time" xml:space="preserve"><value>Czas w strumieniu</value></data>
+  <data name="CaptionArchive.Confidence" xml:space="preserve"><value>Pewność rozpoznawania</value></data>
+  <data name="CaptionArchive.Unavailable" xml:space="preserve"><value>Tłumaczenie niedostępne</value></data>
+  <data name="CaptionArchive.Earlier" xml:space="preserve"><value>Wcześniejsze napisy</value></data>
+  <data name="VoiceProfile.QuestionKey" xml:space="preserve"><value>Klucz pytania</value></data>
+  <data name="VoiceProfile.Destination" xml:space="preserve"><value>Następne pytanie lub cel</value></data>
+  <data name="VoiceProfile.Keypad" xml:space="preserve"><value>Opcje klawiatury</value></data>
+  <data name="VoiceProfile.BranchHelp" xml:space="preserve"><value>Użyj cyfr 1–9. Jako cel wpisz klucz dalszego pytania, finish lub dispatcher. Zostaw cel pytania pusty, jeśli zawiera opcje klawiatury.</value></data>
+  <data name="VoiceProfile.Digit" xml:space="preserve"><value>Cyfra</value></data>
+  <data name="VoiceProfile.PreviewDraft" xml:space="preserve"><value>Podgląd wersji roboczej</value></data>
+  <data name="VoiceProfile.Restore" xml:space="preserve"><value>Przywróć opublikowaną wersję do szkicu</value></data>
+  <data name="VoiceProfile.Feedback.Restored" xml:space="preserve"><value>Opublikowana wersja została przywrócona do szkicu.</value></data>
+  <data name="SmsEvidence.Title" xml:space="preserve"><value>Dokumentacja SMS</value></data>
+  <data name="SmsEvidence.Empty" xml:space="preserve"><value>Na tej stronie nie ma zapisanych danych o tłumaczeniu.</value></data>
+  <data name="SmsEvidence.ExportPage" xml:space="preserve"><value>Eksportuj tę stronę</value></data>
+  <data name="SmsEvidence.ApprovedText" xml:space="preserve"><value>Sprawdzony tekst SMS</value></data>
+  <data name="SmsEvidence.Next" xml:space="preserve"><value>Więcej danych</value></data>
+  <data name="SmsEvidence.Consent" xml:space="preserve"><value>Zdarzenie dotyczące zgody</value></data>
+  <data name="SmsEvidence.Inbound" xml:space="preserve"><value>Oryginalna wiadomość</value></data>
+  <data name="SmsEvidence.Translation" xml:space="preserve"><value>Zdarzenie tłumaczenia</value></data>
+  <data name="SmsEvidence.Reply" xml:space="preserve"><value>Zdarzenie odpowiedzi</value></data>
+  <data name="ReporterLocation.SiteCode" xml:space="preserve"><value>Kod z oznaczenia obiektu</value></data>
+  <data name="SiteDirectory.Title" xml:space="preserve"><value>Katalog obiektów dla zgłoszeń</value></data>
+  <data name="SiteDirectory.New" xml:space="preserve"><value>Nowy kod obiektu</value></data>
+  <data name="SiteDirectory.Starts" xml:space="preserve"><value>Początek (UTC)</value></data>
+  <data name="SiteDirectory.Ends" xml:space="preserve"><value>Wygaśnięcie (UTC)</value></data>
+  <data name="SiteDirectory.Incident" xml:space="preserve"><value>Punkt zdarzenia</value></data>
+  <data name="SiteDirectory.Entrance" xml:space="preserve"><value>Wejście dla służb</value></data>
+  <data name="SiteDirectory.MeetingPoint" xml:space="preserve"><value>Punkt spotkania</value></data>
+  <data name="SiteDirectory.Remove" xml:space="preserve"><value>Usuń ten kod obiektu</value></data>
+  <data name="EvidenceHold.Title" xml:space="preserve"><value>Wstrzymanie usunięcia dowodów</value></data>
+  <data name="EvidenceHold.Released" xml:space="preserve"><value>Brak aktywnego wstrzymania usunięcia dowodów.</value></data>
+  <data name="EvidenceHold.Held" xml:space="preserve"><value>Wstrzymanie usunięcia dowodów jest aktywne.</value></data>
+  <data name="EvidenceHold.Expired" xml:space="preserve"><value>Okres przechowywania zindeksowanych danych upłynął zgodnie z zasadami.</value></data>
+  <data name="EvidenceHold.Reason" xml:space="preserve"><value>Powód zmiany</value></data>
+  <data name="EvidenceHold.Release" xml:space="preserve"><value>Zwolnij blokadę</value></data>
+  <data name="EvidenceHold.Place" xml:space="preserve"><value>Włącz blokadę</value></data>
+  <data name="CaptionArchive.Corrections" xml:space="preserve"><value>Korekty</value></data>
+  <data name="CaptionArchive.ReviewCorrections" xml:space="preserve"><value>Przejrzyj korekty</value></data>
+  <data name="CaptionArchive.EarlierCorrections" xml:space="preserve"><value>Wcześniejsze korekty</value></data>
+  <data name="CaptionArchive.CorrectedText" xml:space="preserve"><value>Poprawione tłumaczenie</value></data>
+  <data name="CaptionArchive.CorrectionReason" xml:space="preserve"><value>Powód korekty</value></data>
+  <data name="CaptionArchive.SaveCorrection" xml:space="preserve"><value>Zapisz korektę</value></data>
+  <data name="CaptionArchive.CorrectionFailed" xml:space="preserve"><value>Nie udało się zapisać korekty. Sprawdź aktualną historię i spróbuj ponownie.</value></data>
+  <data name="VoiceProfile.Standalone" xml:space="preserve"><value>Połącz z dyspozytorem bez pytań wstępnych</value></data>
+  <data name="VoiceProfile.StandaloneHelp" xml:space="preserve"><value>Dodaj co najmniej jedno nagranie dotyczące napisów na żywo lub odpowiedzi głosowych. Użyj tekstu dla połączeń bez pytań.</value></data>
+  <data name="VoiceProfile.StandaloneNotice" xml:space="preserve"><value>Tekst komunikatu bez pytań</value></data>
+  <data name="VoiceProfile.ConsentAudio" xml:space="preserve"><value>Nagranie komunikatu o zgodzie</value></data>
+  <data name="CaseArchive.Export" xml:space="preserve"><value>Eksportuj dowody ze zgłoszenia hostowanego</value></data>
 </root>

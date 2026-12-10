@@ -228,6 +228,7 @@ namespace Resgrid.Model.Repositories
 
 		/// <summary>Departments with any open item (worker).</summary>
 		Task<IEnumerable<int>> GetDepartmentsWithOpenItemsAsync();
+		Task<IEnumerable<DispatcherQueueItem>> GetConferenceRecoveryItemsAsync(CancellationToken cancellationToken);
 
 		/// <summary>Items created in [fromUtc, toUtc) (reports).</summary>
 		Task<IEnumerable<DispatcherQueueItem>> GetCreatedInRangeAsync(int departmentId, DateTime fromUtc, DateTime toUtc);

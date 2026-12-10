@@ -67,6 +67,8 @@ namespace Resgrid.Web.Services.Controllers
 		private readonly IDispatcherPresenceService _presence;
 		private readonly IDepartmentPhoneNumbersService _phoneNumbers;
 		private readonly IPrivateVoiceConferenceService _conferences;
+		private readonly IEncryptionService _callbackEncryption;
+		private readonly IVoiceIntakeService _privateVoiceIntake;
 
 		private Dictionary<string, string> _fields;
 		private CancellationTokenSource _ttsBudgetCts;
@@ -75,7 +77,7 @@ namespace Resgrid.Web.Services.Controllers
 			IDispatcherVoiceService dispatcherVoiceService, IDispatcherDeskConfigService dispatcherDeskConfigService, IDispatcherDeskPendingCalls pendingCalls,
 			ICallsService callsService, IDepartmentsService departmentsService, IDepartmentSettingsService departmentSettingsService,
 			ITwilioVoiceResponseService twilioVoiceResponseService, IDispatcherPresenceService presence, IDepartmentPhoneNumbersService phoneNumbers,
-			IPrivateVoiceConferenceService conferences)
+			IPrivateVoiceConferenceService conferences, IEncryptionService callbackEncryption = null, IVoiceIntakeService privateVoiceIntake = null)
 		{
 			_dispatcherQueueItemsRepository = dispatcherQueueItemsRepository;
 			_dispatcherRoutingService = dispatcherRoutingService;
@@ -89,6 +91,8 @@ namespace Resgrid.Web.Services.Controllers
 			_presence = presence;
 			_phoneNumbers = phoneNumbers;
 			_conferences = conferences;
+			_callbackEncryption = callbackEncryption;
+			_privateVoiceIntake = privateVoiceIntake;
 		}
 
 		#region The held caller
@@ -198,7 +202,7 @@ namespace Resgrid.Web.Services.Controllers
 
 		[HttpPost(DispatcherVoiceRoutes.PrivateFallbackComplete)]
 		[ValidateRequest]
-		public async Task<ActionResult> PrivateFallbackComplete([FromQuery] string itemId)
+		public async Task<ActionResult> PrivateFallbackComplete([FromQuery] string itemId, [FromQuery] string recovery = null)
 		{
 			await LoadFieldsAsync();
 			var status = Field("DialCallStatus")?.ToLowerInvariant();
@@ -213,13 +217,16 @@ namespace Resgrid.Web.Services.Controllers
 					answered ? "Alternate route answered and the call ended." : "Alternate route did not connect.");
 			}
 
-			if (!answered && status is ("busy" or "no-answer" or "failed" or "canceled") &&
+			if (status is ("busy" or "no-answer" or "failed" or "canceled") &&
 				PrivateDeskVoiceTwiml.ReviewedAudio(IntakeConfig.PrivateDeskRequestCallbackAudioUrl) is { } prompt &&
-				PrivateDeskVoiceTwiml.ReviewedAudio(IntakeConfig.PrivateDeskCallbackSavedAudioUrl) != null &&
-				await CanRequestPrivateCallbackAsync(item))
+				PrivateDeskVoiceTwiml.ReviewedAudio(IntakeConfig.PrivateDeskCallbackSavedAudioUrl) != null)
 			{
+				var choiceToken = item == null && string.IsNullOrEmpty(itemId) ? await IssueRecoveredCallbackChoiceAsync(recovery) : null;
+				if (choiceToken == null && !await CanRequestPrivateCallbackAsync(item))
+					return Twiml(PrivateDeskVoiceTwiml.Unavailable());
+
 				var choice = new Gather(input: new List<Gather.InputEnum> { Gather.InputEnum.Dtmf }, action:
-					new Uri(DispatcherVoiceRoutes.Url(DispatcherVoiceRoutes.PrivateFallbackCallback, itemId)), method: "POST", timeout: 6, numDigits: 1)
+					PrivateDeskVoiceTwiml.CallbackUrl(DispatcherVoiceRoutes.PrivateFallbackCallback, itemId, choiceToken), method: "POST", timeout: 6, numDigits: 1)
 				{ ActionOnEmptyResult = true };
 				choice.Play(prompt);
 				var response = new VoiceResponse();
@@ -240,7 +247,7 @@ namespace Resgrid.Web.Services.Controllers
 
 		[HttpPost(DispatcherVoiceRoutes.PrivateFallbackCallback)]
 		[ValidateRequest]
-		public async Task<ActionResult> PrivateFallbackCallback([FromQuery] string itemId)
+		public async Task<ActionResult> PrivateFallbackCallback([FromQuery] string itemId, [FromQuery] string recovery = null)
 		{
 			await LoadFieldsAsync();
 			if (Field("Digits") != "1")
@@ -251,6 +258,8 @@ namespace Resgrid.Web.Services.Controllers
 				var item = await CallerItemAsync(itemId);
 				if (await CanRequestPrivateCallbackAsync(item) && await _dispatcherRoutingService.QueuePrivateVoiceCallbackAsync(item, CancellationToken.None))
 					return Twiml(PrivateDeskVoiceTwiml.CallbackSaved());
+				if (item == null && string.IsNullOrEmpty(itemId) && await RecoverPrivateCallbackAsync(recovery))
+					return Twiml(PrivateDeskVoiceTwiml.CallbackSaved());
 			}
 			catch (Exception error)
 			{
@@ -258,6 +267,70 @@ namespace Resgrid.Web.Services.Controllers
 			}
 
 			return Twiml(PrivateDeskVoiceTwiml.Unavailable());
+		}
+
+		private async Task<string> IssueRecoveredCallbackChoiceAsync(string recovery)
+		{
+			try
+			{
+				var ticket = await VerifiedCallbackTicketAsync(recovery, confirmedDialFailure: false);
+				return ticket?.Seal(_callbackEncryption, confirmedDialFailure: true);
+			}
+			catch (Exception ex)
+			{
+				Logging.LogException(ex, "The alternate call could not offer a callback.");
+				return null;
+			}
+		}
+
+		private async Task<bool> RecoverPrivateCallbackAsync(string recovery)
+		{
+			var ticket = await VerifiedCallbackTicketAsync(recovery, confirmedDialFailure: true);
+			if (ticket == null)
+				return false;
+
+			DispatcherQueueItem item;
+			try
+			{
+				var result = await _dispatcherRoutingService.EnqueueAsync(new DispatcherEnqueueRequest
+				{
+					DepartmentId = ticket.DepartmentId, ExternalReference = ticket.CallSid, Kind = DispatcherQueueItemKinds.Voice,
+					SourceAddress = ticket.From, TargetAddress = ticket.To, ReporterLanguage = ticket.Language,
+					PrivateVoiceFallbackNumber = ticket.Fallback, PrivateVoiceCallbackRequested = true, Subject = "Phone callback requested",
+					Body = "The caller requested a callback after the staffed alternate did not connect."
+				}, CancellationToken.None);
+				item = result?.Item;
+			}
+			catch (Exception ex)
+			{
+				Logging.LogException(ex, "The private callback notification may have failed after saving.");
+				item = await _dispatcherRoutingService.GetItemByExternalReferenceAsync(ticket.CallSid);
+			}
+			if (item?.IsPrivateVoice != true || item.DepartmentId != ticket.DepartmentId || item.ExternalReference != ticket.CallSid ||
+				item.TargetAddress != ticket.To || item.SourceAddress != ticket.From)
+				return false;
+
+			return item.PrivateVoiceCallbackRequestedOn.HasValue ||
+				await CanRequestPrivateCallbackAsync(item) && await _dispatcherRoutingService.QueuePrivateVoiceCallbackAsync(item, CancellationToken.None);
+		}
+
+		private async Task<PrivateDeskCallbackTicket> VerifiedCallbackTicketAsync(string recovery, bool confirmedDialFailure)
+		{
+			if (!IntakeConfig.PrivateDeskVoiceEnabled || _privateVoiceIntake == null)
+				return null;
+			var ticket = PrivateDeskCallbackTicket.Read(recovery, _callbackEncryption, confirmedDialFailure,
+				Field("AccountSid"), Field("CallSid"), Field("From"), Field("To"), DateTimeOffset.UtcNow);
+			if (ticket == null)
+				return null;
+
+			var active = await _phoneNumbers.GetByNumberAsync(ticket.To);
+			if (active?.DepartmentId != ticket.DepartmentId || active.DepartmentPhoneNumberId != ticket.NumberId ||
+				active.Status != (int)DepartmentPhoneNumberStatuses.Active || !active.VoiceCapable)
+				return null;
+			var route = await _privateVoiceIntake.CheckVoiceEntryAsync(active, ticket.From, DateTime.UtcNow);
+			var config = await _dispatcherDeskConfigService.GetConfigAsync(ticket.DepartmentId, bypassCache: true);
+			return route?.Route == VoiceIntakeRoutes.PublicVoice && config?.RoutePrivateNumberVoice == true &&
+				config.Routes(DispatcherQueueItemKinds.Voice) && config.GetPrivateNumberVoiceFallback() == ticket.Fallback ? ticket : null;
 		}
 
 		private async Task<bool> CanRequestPrivateCallbackAsync(DispatcherQueueItem item)

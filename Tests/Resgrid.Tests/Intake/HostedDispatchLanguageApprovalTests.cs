@@ -36,13 +36,16 @@ public sealed class HostedDispatchLanguageApprovalTests
 	private TestClock _clock;
 	private HostedDispatchLanguageQualification _qualification;
 	private IHostedDispatchLanguageApprovalService _service;
-	private (bool Enabled, string Deployments, string Key) _previous;
+	private (bool Enabled, string Deployments, string Key, string TranslatorRegion, string TranslatorKey) _previous;
 
 	[SetUp]
 	public void SetUp()
 	{
-		_previous = (HostedDispatchLanguageConfig.Enabled, HostedDispatchLanguageConfig.ApprovedDeploymentsJson, HostedDispatchLanguageConfig.ChallengeSigningKey);
+		_previous = (HostedDispatchLanguageConfig.Enabled, HostedDispatchLanguageConfig.ApprovedDeploymentsJson, HostedDispatchLanguageConfig.ChallengeSigningKey,
+			HostedDispatchLanguageConfig.AzureTranslatorRegion, HostedDispatchLanguageConfig.AzureTranslatorKey);
 		HostedDispatchLanguageConfig.Enabled = true;
+		HostedDispatchLanguageConfig.AzureTranslatorRegion = "westeurope";
+		HostedDispatchLanguageConfig.AzureTranslatorKey = "synthetic-test-key";
 		HostedDispatchLanguageConfig.ChallengeSigningKey = Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32));
 		_clock = new TestClock();
 		_qualification = new HostedDispatchLanguageQualification
@@ -102,7 +105,17 @@ public sealed class HostedDispatchLanguageApprovalTests
 	[TearDown]
 	public void RestoreConfiguration() =>
 		(HostedDispatchLanguageConfig.Enabled, HostedDispatchLanguageConfig.ApprovedDeploymentsJson,
-			HostedDispatchLanguageConfig.ChallengeSigningKey) = _previous;
+			HostedDispatchLanguageConfig.ChallengeSigningKey, HostedDispatchLanguageConfig.AzureTranslatorRegion,
+			HostedDispatchLanguageConfig.AzureTranslatorKey) = _previous;
+
+	[Test]
+	public async Task An_unconfigured_translator_region_cannot_be_approved()
+	{
+		Publish(_qualification with { AzureTranslatorRegion = "japaneast" });
+		var preview = await _service.PreviewAsync(Owner, Scope.WrittenTranslation, "en", Stop);
+
+		preview.Error.Should().Be(HostedDispatchLanguageApprovalError.Unavailable);
+	}
 
 	[Test]
 	public async Task Spanish_approval_preserves_the_exact_notice_and_replay_does_not_duplicate_it()

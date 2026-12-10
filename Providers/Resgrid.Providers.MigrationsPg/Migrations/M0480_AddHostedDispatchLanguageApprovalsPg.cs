@@ -20,6 +20,7 @@ public sealed class M0480_AddHostedDispatchLanguageApprovalsPg : Migration
 
 	public override void Down()
 	{
+		Execute.Sql("LOCK TABLE hosteddispatchlanguageapprovals IN ACCESS EXCLUSIVE MODE;");
 		Execute.Sql("DO $$ BEGIN IF EXISTS (SELECT 1 FROM hosteddispatchlanguageapprovals) THEN RAISE EXCEPTION 'Retain language processing decisions when rolling back.'; END IF; END $$;");
 		Delete.Table(Table);
 	}

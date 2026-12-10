@@ -53,7 +53,7 @@ public sealed record FitCheckPromptBuild(FitCheckPromptStatus Status, IReadOnlyL
 /// </summary>
 public static class FitCheckPrompt
 {
-    public const string Version = "fit-check-v3";
+    public const string Version = "fit-check-v4";
     public const string ToolName = "record_fit";
     public const int MaxMatches = 14;
     public const int MaxGaps = 4;
@@ -238,9 +238,10 @@ public static class FitCheckPrompt
     private static string CatalogBlock(FitCheckCatalog catalog)
     {
         var block = new StringBuilder();
-        block.Append("Capability catalog (trusted), grouped by availability: core = every plan; paid-plan = paid plans only; ")
-            .Append("addon:<name> = needs that paid add-on; support:<tier> = a support subscription. Each line is id: what it is.\n");
-        foreach (var group in catalog.Capabilities.GroupBy(c => c.Availability, StringComparer.Ordinal))
+        block.Append("Trusted catalog by availability: core = every plan; paid-plan = paid plans only; ")
+            .Append("addon:<name> and +<name> require add-ons; support:<tier> requires a support subscription.\n");
+        foreach (var group in catalog.Capabilities.GroupBy(c => c.Requires is { Count: > 0 }
+            ? c.Availability + "+" + string.Join("+", c.Requires) : c.Availability, StringComparer.Ordinal))
         {
             block.Append('[').Append(group.Key).Append("]\n");
             foreach (var c in group)

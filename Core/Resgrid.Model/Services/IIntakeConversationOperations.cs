@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -12,6 +13,8 @@ namespace Resgrid.Model.Services
 	/// </summary>
 	public interface IIntakeConversationOperations
 	{
+		Task<IReadOnlyList<IntakeConversation>> GetSmsReplyCandidatesAsync(string sender, string destination, DateTime nowUtc, bool optOut);
+
 		/// <summary>The participant's open thread with the department (the dedicated-number paths: a second text joins it, STOP closes it).</summary>
 		Task<IntakeConversation> GetOpenForParticipantAsync(int departmentId, IntakeChannelTypes channelType, string participantAddress);
 

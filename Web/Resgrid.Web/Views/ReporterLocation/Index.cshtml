@@ -1,0 +1,73 @@
+@using System.Globalization
+@using Resgrid.Localization
+@using Resgrid.Model.Services
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Department.DedicatedNumber> Localizer
+@{
+	Layout = null;
+	var language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+	var outcome = ViewBag.Outcome as string;
+}
+<!doctype html>
+<html lang="@language" dir="@(CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft ? "rtl" : "ltr")">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>@Localizer["ReporterLocation.Title"]</title>
+	<link rel="stylesheet" href="~/css/reporter-location.css" />
+	<script src="~/js/reporter-location.js" defer></script>
+</head>
+<body>
+	<main>
+		<h1>@Localizer["ReporterLocation.Title"]</h1>
+		<nav aria-label="@Localizer["ReporterLocation.Language"]">
+			@foreach (var locale in SupportedLocales.SupportedLanguagesMap.Keys)
+			{
+				<a href="?language=@locale" hreflang="@locale" data-location-language>@CultureInfo.GetCultureInfo(locale).NativeName</a>
+			}
+		</nav>
+		@if (outcome != null)
+		{
+			<p role="status">@Localizer["ReporterLocation." + outcome]</p>
+		}
+		else
+		{
+			<p>@Localizer["ReporterLocation.Optional"]</p>
+			<form method="post" action="@Url.Action("Submit", "ReporterLocation")" autocomplete="off">
+				@Html.AntiForgeryToken()
+				<input type="hidden" name="Language" value="@language" />
+				<label id="location-code-label">@Localizer["ReporterLocation.Code"]
+					<input type="text" id="location-code" name="Code" maxlength="59" autocapitalize="off" spellcheck="false" />
+				</label>
+				<input type="hidden" name="Latitude" />
+				<input type="hidden" name="Longitude" />
+				<input type="hidden" name="Accuracy" />
+				<input type="hidden" name="Measured" />
+				<button type="button" id="location-position" hidden>@Localizer["ReporterLocation.Position"]</button>
+				<p id="location-fix" role="status" data-failure="@Localizer["ReporterLocation.GpsUnavailable"]"
+					data-age="@Localizer["ReporterLocation.FixAge"]" data-accuracy="@Localizer["ReporterLocation.Accuracy"]"></p>
+				<label>@Localizer["ReporterLocation.SiteCode"]
+					<input type="text" name="SiteCode" maxlength="24" autocomplete="off" />
+				</label>
+				<label>@Localizer["ReporterLocation.Landmark"]
+					<textarea name="Landmark" maxlength="400" rows="3"></textarea>
+				</label>
+				<label>@Localizer["ReporterLocation.Relevance"]
+					<select name="Relevance">
+						<option value="@ReporterLocationRelevance.Unknown">@Localizer["ReporterLocation.Unsure"]</option>
+						<option value="@ReporterLocationRelevance.AtIncident">@Localizer["ReporterLocation.Yes"]</option>
+						<option value="@ReporterLocationRelevance.Elsewhere">@Localizer["ReporterLocation.Elsewhere"]</option>
+					</select>
+				</label>
+				<details>
+					<summary>@Localizer["ReporterLocation.IncidentCoordinates"]</summary>
+					<label>@Localizer["ReporterLocation.Latitude"] <input type="text" inputmode="decimal" name="IncidentLatitude" maxlength="16" /></label>
+					<label>@Localizer["ReporterLocation.Longitude"] <input type="text" inputmode="decimal" name="IncidentLongitude" maxlength="16" /></label>
+				</details>
+				<label class="confirmation"><input type="checkbox" name="Confirmed" value="true" /> @Localizer["ReporterLocation.Confirm"]</label>
+				<button type="submit" name="Action" value="share">@Localizer["ReporterLocation.Share"]</button>
+				<button type="submit" name="Action" value="decline">@Localizer["ReporterLocation.Decline"]</button>
+			</form>
+		}
+	</main>
+</body>
+</html>

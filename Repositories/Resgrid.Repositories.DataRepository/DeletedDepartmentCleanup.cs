@@ -72,6 +72,8 @@ namespace Resgrid.Repositories.DataRepository
 			if (await DepartmentCleanupCommands.ExistsAsync(connection, transaction, type, "RmsRecordLegalHolds", ct) && await connection.ExecuteScalarAsync<int>(new CommandDefinition(
 				$"SELECT COUNT(*) FROM {Q("RmsRecordLegalHolds")} WHERE {Q("DepartmentId")}=@DepartmentId AND {Q("ReleasedOn")} IS NULL", parameters, transaction, cancellationToken: ct)) > 0)
 				return DeletedDepartmentPurgeOutcome.LegalHold;
+			if (await HostedDispatchLanguageEvidenceRepository.HasDepartmentHoldAsync(connection, transaction, departmentId, type, ct))
+				return DeletedDepartmentPurgeOutcome.LegalHold;
 			if (await DataProtectionDepartmentCleanup.HasLiveOperationLockAsync(connection, transaction, departmentId, type, ct))
 				return DeletedDepartmentPurgeOutcome.ProtectedDataMigration;
 

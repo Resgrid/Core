@@ -77,6 +77,7 @@ namespace Resgrid.Web.Services.Controllers
 	private readonly IVacancyService _vacancyService;
 	private readonly IRecallService _recallService;
 	private readonly HostedDispatchVoiceCallFlow _hostedVoice;
+	private readonly IHostedDispatchAmbiguousSmsService _ambiguousSms;
 
 	public TwilioController(IDepartmentSettingsService departmentSettingsService, INumbersService numbersService,
 		ILimitsService limitsService, ICallsService callsService, IQueueService queueService, IDepartmentsService departmentsService,
@@ -93,12 +94,13 @@ namespace Resgrid.Web.Services.Controllers
 		IIntakeScreeningService intakeScreening,
 		IDispatcherInboundTextHandler dispatcherInboundTextHandler, IDispatcherInboundVoiceHandler dispatcherInboundVoiceHandler,
 		IVoiceIntakeRecordingService voiceIntakeRecording,
-		IShiftOutreachService shiftOutreach, IVacancyService vacancyService, IRecallService recallService, HostedDispatchVoiceCallFlow hostedVoice)
+		IShiftOutreachService shiftOutreach, IVacancyService vacancyService, IRecallService recallService, HostedDispatchVoiceCallFlow hostedVoice, IHostedDispatchAmbiguousSmsService ambiguousSms = null)
 	{
 		_shiftOutreach = shiftOutreach;
 		_vacancyService = vacancyService;
 		_recallService = recallService;
 		_hostedVoice = hostedVoice;
+		_ambiguousSms = ambiguousSms;
 		_voiceIntakeRecording = voiceIntakeRecording;
 		_intakeScreening = intakeScreening;
 		_intakeConversations = intakeConversations;
@@ -202,10 +204,23 @@ namespace Resgrid.Web.Services.Controllers
 			if (Request.HasFormContentType)
 			{
 				var form = await Request.ReadFormAsync();
-				request = new TwilioMessage { To = form["To"], From = form["From"], Body = form["Body"], MessageSid = form["MessageSid"] };
+				request = new TwilioMessage { To = form["To"], From = form["From"], Body = form["Body"], MessageSid = form["MessageSid"],
+					AccountSid = form["AccountSid"], NumMedia = int.TryParse(form["NumMedia"], out var count) ? count : 0 };
 			}
-			if (request == null || string.IsNullOrWhiteSpace(request.To) || string.IsNullOrWhiteSpace(request.From) || string.IsNullOrWhiteSpace(request.Body))
+			if (request == null || string.IsNullOrWhiteSpace(request.To) || string.IsNullOrWhiteSpace(request.From))
 				return BadRequest();
+			if (!string.IsNullOrEmpty(request.AccountSid) && !string.IsNullOrEmpty(Config.NumberProviderConfig.TwilioAccountSid) &&
+				request.AccountSid != Config.NumberProviderConfig.TwilioAccountSid)
+				return BadRequest();
+			if (string.IsNullOrWhiteSpace(request.Body))
+			{
+				if (request.NumMedia <= 0)
+					return BadRequest();
+				var unsupported = new MessagingResponse();
+				unsupported.Message("Attachments are unavailable on this line. Please send the report as text or contact your dispatcher. " +
+					"Esta línea no admite archivos adjuntos. Envíe el aviso como texto o comuníquese con el operador.");
+				return Content(unsupported.ToString(), "application/xml");
+			}
 			// WhatsApp must use its separately authenticated native endpoint and explicit account link.
 			if (request.From.StartsWith("whatsapp:", StringComparison.OrdinalIgnoreCase))
 				return BadRequest("Configure the ChatbotPlatforms/WhatsApp webhook for this sender.");
@@ -248,18 +263,14 @@ namespace Resgrid.Web.Services.Controllers
 			if (!string.IsNullOrWhiteSpace(textMessage.Text) && textMessage.Text.Trim().StartsWith("CT-", StringComparison.OrdinalIgnoreCase))
 			{
 				var runCode = textMessage.Text.Trim().Split(' ')[0].ToUpperInvariant();
-				await _communicationTestService.RecordSmsResponseAsync(runCode, textMessage.Msisdn);
-				messageEvent.Processed = true;
-
-				response.Message("Resgrid received your communication test response. Thank you.");
-
-				await _numbersService.SaveInboundMessageEventAsync(messageEvent);
-				return new ContentResult
+				if (runCode.Length <= 32 && await _communicationTestService.RecordSmsResponseAsync(runCode, textMessage.Msisdn))
 				{
-					Content = response.ToString(),
-					ContentType = "application/xml",
-					StatusCode = 200
-				};
+					messageEvent.Processed = true;
+
+					response.Message("Resgrid received your communication test response. Thank you.");
+					await _numbersService.SaveInboundMessageEventAsync(messageEvent);
+					return Content(response.ToString(), "application/xml");
+				}
 			}
 
 			// A department's dedicated number (call-intake plan D5): every text to it is intake, a pending call, whoever sends it,
@@ -283,6 +294,18 @@ namespace Resgrid.Web.Services.Controllers
 			// TextToCallNumber numbers) goes after this check, never before it. The text stays out of the inbound message log (the
 			// thread's call notes hold it). STOP closes the thread and opts out, then the master number's own STOP handling below runs too.
 			var conversationReply = await TryHandleConversationReplyAsync(request);
+			if (conversationReply == ConversationReplies.Unassigned)
+			{
+				var text = "We could not identify the conversation. Text the site's private dispatch number. " +
+					"No pudimos identificar la conversación. Escriba al número privado de despacho del sitio.";
+				if (Config.IntakeConfig.AmbiguousSmsRecoveryEnabled)
+				{
+					var code = HostedDispatchAmbiguousSmsService.RecoveryCommand(request.AccountSid, IntakeChannelAddresses.PhoneNumber(request.To), request.MessageSid);
+					text += $" Send this code to that number to submit the original message. Envíe este código a ese número para enviar el mensaje original. {code}";
+				}
+				response.Message(text);
+				return Content(response.ToString(), "application/xml");
+			}
 			if (conversationReply == ConversationReplies.Handled)
 				return new ContentResult { Content = response.ToString(), ContentType = "application/xml", StatusCode = 200 };
 
@@ -515,6 +538,12 @@ namespace Resgrid.Web.Services.Controllers
 			IntakeResult result;
 			try
 			{
+				if (_ambiguousSms != null && HostedDispatchAmbiguousSmsService.ReadReference(request.Body) is { } recovery)
+				{
+					var recovered = await _ambiguousSms.RecoverAsync(number, request.AccountSid, phone, recovery,
+						HttpContext?.RequestAborted ?? CancellationToken.None);
+					return recovered == HostedDispatchSmsRecoveryResult.Retry ? DedicatedNumberTexts.Failed : DedicatedNumberTexts.Handled;
+				}
 				result = await _intakeService.ReceiveAsync(new IntakeEnvelope
 				{
 					ChannelType = IntakeChannelTypes.Sms,
@@ -525,7 +554,8 @@ namespace Resgrid.Web.Services.Controllers
 					ReceivedOnUtc = DateTime.UtcNow,
 					RefusalReason = isLapsed ? "NumberLapsed" : phone == null ? "SenderNotPhoneNumber" : null,
 					// Plan §8 D15: the text opens (or joins) a conversation continued from the master number; its welcome replaces the ack.
-					OpensConversation = !isLapsed && phone != null
+					OpensConversation = !isLapsed && phone != null,
+					PrivateSmsLanguage = !isLapsed && phone != null ? DispatcherLanguageRules.PrivateSmsPreference(request.Body) : null
 				}, HttpContext?.RequestAborted ?? CancellationToken.None);
 			}
 			catch (Exception ex)
@@ -573,33 +603,44 @@ namespace Resgrid.Web.Services.Controllers
 			OptedOut = 2,
 
 			/// <summary>The text is the open conversation's but could not be made durable: 503, nothing else runs.</summary>
-			Retry = 3
+			Retry = 3,
+			Unassigned = 4
 		}
 
 		/// <summary>
-		/// A text to the master number from someone with an open intake conversation (plan §8 D15; the most recently active one within
-		/// IntakeConfig.ConversationReplyWindowHours, any department) is that conversation's next message. Only a text to the number the
-		/// thread texts from (its ReplyFromAddress, the master number) is a reply: a text to any other number (a dedicated number with SMS
-		/// intake off, a legacy department number) keeps that number's own handling.
+		/// Verifies prior message ownership before routing a fresh reply to a unique thread. Ambiguous master-number replies
+		/// have no department until the reporter recontacts their intended private line.
 		/// </summary>
 		private async Task<ConversationReplies> TryHandleConversationReplyAsync(TwilioMessage request)
 		{
 			var sender = IntakeChannelAddresses.PhoneNumber(request.From) ?? request.From;
 			IntakeConversation thread;
+			IReadOnlyList<IntakeConversation> candidates = null;
+			var isMaster = IsMasterNumber(request.To);
+			var stop = Resgrid.Services.Intake.IntakeConversationTexts.IsOptOut(request.Body);
 			try
 			{
-				thread = await _intakeConversations.FindOpenForReplyAsync(IntakeChannelTypes.Sms, sender, DateTime.UtcNow);
+				if (isMaster)
+					candidates = await _intakeConversationOperations.GetSmsReplyCandidatesAsync(sender, request.To, DateTime.UtcNow, stop);
+				thread = candidates == null ? await _intakeConversations.FindOpenForReplyAsync(IntakeChannelTypes.Sms, sender, DateTime.UtcNow) :
+					candidates.Count == 1 && candidates[0].IsOpen && !candidates[0].OptedOut ? candidates[0] : null;
 			}
 			catch (Exception ex)
 			{
 				Framework.Logging.LogException(ex, $"[Twilio SMS] MessageSid={request.MessageSid} intake conversation reply lookup failed.");
-				return ConversationReplies.None;
+				return isMaster ? ConversationReplies.Retry : ConversationReplies.None;
 			}
 
 			if (thread != null && !IsConversationReplyNumber(request.To, thread))
 				thread = null;
 
-			var stop = Resgrid.Services.Intake.IntakeConversationTexts.IsOptOut(request.Body);
+			if (stop && candidates is { Count: > 0 })
+			{
+				var optedOut = true;
+				foreach (var candidate in candidates)
+					optedOut &= await _intakeConversations.HandleParticipantMessageAsync(candidate, request.MessageSid, request.Body, DateTime.UtcNow, CancellationToken.None);
+				return optedOut ? ConversationReplies.OptedOut : ConversationReplies.Retry;
+			}
 
 			// A redelivery (Twilio retrying a 503 or a lost answer) stays with the thread that recorded this MessageSid the first time: even when
 			// another department's thread of the same texter has become the most recently active since (the text is never moved to another
@@ -616,7 +657,7 @@ namespace Resgrid.Web.Services.Controllers
 				// With an open thread to reply to, a retryable answer (the redelivery reads the binding again); with none, the master number's
 				// usual handling, as for any text from someone with no open thread.
 				Framework.Logging.LogException(ex, $"[Twilio SMS] MessageSid={request.MessageSid} intake conversation redelivery lookup failed.");
-				return thread != null ? ConversationReplies.Retry : ConversationReplies.None;
+				return isMaster || thread != null ? ConversationReplies.Retry : ConversationReplies.None;
 			}
 
 			if (bound.Thread != null)
@@ -640,6 +681,27 @@ namespace Resgrid.Web.Services.Controllers
 				}
 
 				thread = bound.Thread;
+			}
+			else if (candidates is { Count: > 1 } && candidates.Any(candidate => candidate.IsOpen && !candidate.OptedOut))
+			{
+				if (_ambiguousSms == null)
+					return ConversationReplies.Retry;
+				try
+				{
+					var staged = await _ambiguousSms.StageAsync(request.AccountSid, request.MessageSid, sender,
+						IntakeChannelAddresses.PhoneNumber(request.To), request.Body, HttpContext?.RequestAborted ?? CancellationToken.None);
+					return staged switch
+					{
+						HostedDispatchSmsStagingResult.Staged => ConversationReplies.Unassigned,
+						HostedDispatchSmsStagingResult.Duplicate => ConversationReplies.Handled,
+						_ => ConversationReplies.Retry
+					};
+				}
+				catch (Exception ex)
+				{
+					Framework.Logging.LogException(ex, "Ambiguous master-number SMS could not be staged.");
+					return ConversationReplies.Retry;
+				}
 			}
 
 			if (thread == null)
@@ -2959,6 +3021,7 @@ namespace Resgrid.Web.Services.Controllers
 		public string To { get; set; }
 		public string MessageSid { get; set; }
 		public string SmsMessageSid { get; set; }
+		public int NumMedia { get; set; }
 		public string Body { get; set; }
 	}
 }

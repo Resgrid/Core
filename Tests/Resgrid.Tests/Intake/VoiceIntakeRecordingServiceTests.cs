@@ -119,6 +119,44 @@ namespace Resgrid.Tests.Intake
 		private static VoiceRecordingStatus Completed(int? seconds = 161) =>
 			new VoiceRecordingStatus { CallSid = CallSid, RecordingSid = RecordingSid, Status = "completed", DurationSeconds = seconds };
 
+		[TestCase(false)]
+		[TestCase(true)]
+		public async Task Restricted_recording_is_sealed_before_the_carrier_copy_is_removed_and_a_hold_keeps_that_copy(bool held)
+		{
+			var previous = IntakeConfig.RestrictedPrivateRecordingArchiveEnabled;
+			try
+			{
+				IntakeConfig.RestrictedPrivateRecordingArchiveEnabled = true;
+				var session = Session(VoiceIntakeSteps.Completed, callId: 900);
+				session.RecordingState = (int)VoiceIntakeRecordingStates.Requested;
+				var restricted = new Mock<IHostedDispatchLegacyRecordingArchive>();
+				var sealedRecording = false;
+				restricted.Setup(x => x.ListAsync(DepartmentId, 900, It.IsAny<CancellationToken>())).ReturnsAsync([]);
+				restricted.Setup(x => x.StoreAsync(It.Is<VoiceIntakeSession>(row => row.VoiceIntakeSessionId == session.VoiceIntakeSessionId),
+					It.IsAny<byte[]>(), "Captured", It.IsAny<CancellationToken>())).ReturnsAsync(() => sealedRecording = true);
+				restricted.Setup(x => x.IsHeldAsync(DepartmentId, 900, It.IsAny<CancellationToken>())).ReturnsAsync(held);
+				var deletedAfterSealing = false;
+				_provider.Setup(provider => provider.DeleteRecordingAsync(RecordingSid, It.IsAny<CancellationToken>()))
+					.ReturnsAsync(() => deletedAfterSealing = sealedRecording);
+				var service = new VoiceIntakeRecordingService(_sessions, _provider.Object, _calls.Object, _attachments.Object, _clock, restricted.Object);
+
+				var outcome = await service.HandleStatusAsync(Completed());
+
+				outcome.Should().Be(VoiceRecordingOutcomes.Attached);
+				restricted.Verify(x => x.StoreAsync(It.Is<VoiceIntakeSession>(row => row.VoiceIntakeSessionId == session.VoiceIntakeSessionId),
+					It.Is<byte[]>(value => value.SequenceEqual(new byte[] { 1, 2, 3, 4 })),
+					"Captured", It.IsAny<CancellationToken>()), Times.Once);
+				_saved.Should().BeEmpty();
+				restricted.Verify(x => x.IsHeldAsync(DepartmentId, 900, It.IsAny<CancellationToken>()), Times.Once);
+				_provider.Verify(x => x.DeleteRecordingAsync(RecordingSid, It.IsAny<CancellationToken>()), held ? Times.Never() : Times.Once());
+				deletedAfterSealing.Should().Be(!held);
+			}
+			finally
+			{
+				IntakeConfig.RestrictedPrivateRecordingArchiveEnabled = previous;
+			}
+		}
+
 		// ---- start ----
 
 		[Test]
@@ -839,6 +877,9 @@ namespace Resgrid.Tests.Intake
 		/// <summary>The recording half of the sessions repository, in memory, with the SQL's conditional semantics.</summary>
 		private sealed class FakeSessions : IVoiceIntakeSessionsRepository
 		{
+			public Task<bool> TryReserveHostedStartAsync(int departmentId, string providerCallId, DateTime startedOn,
+				int limit, CancellationToken cancellationToken) => throw new NotSupportedException();
+
 			public List<VoiceIntakeSession> Rows { get; } = new List<VoiceIntakeSession>();
 
 			/// <summary>The next write of Attached throws (the attempt died after the file was saved).</summary>
@@ -982,7 +1023,7 @@ namespace Resgrid.Tests.Intake
 			public Task<int> CountStartedAsync(int departmentId, DateTime from, DateTime before) => throw new NotSupportedException();
 			public Task<int> PurgeStartedBeforeAsync(DateTime before, bool keepCarrierCleanup, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 			public Task<IEnumerable<VoiceIntakeSession>> GetAllAsync() => throw new NotSupportedException();
-			public Task<VoiceIntakeSession> GetByIdAsync(object id) => throw new NotSupportedException();
+			public Task<VoiceIntakeSession> GetByIdAsync(object id) => Task.FromResult(Copy(ById(id as string)));
 			public Task<IEnumerable<VoiceIntakeSession>> GetAllByDepartmentIdAsync(int departmentId) => throw new NotSupportedException();
 			public Task<VoiceIntakeSession> InsertAsync(VoiceIntakeSession entity, CancellationToken cancellationToken, bool firstLevelOnly = false) => throw new NotSupportedException();
 			public Task<VoiceIntakeSession> UpdateAsync(VoiceIntakeSession entity, CancellationToken cancellationToken, bool firstLevelOnly = false) => throw new NotSupportedException();

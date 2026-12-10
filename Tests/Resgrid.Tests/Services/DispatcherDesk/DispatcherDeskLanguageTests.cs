@@ -38,6 +38,35 @@ namespace Resgrid.Tests.Services.DispatcherDesk
 		}
 
 		[Test]
+		public async Task An_explicit_private_sms_language_is_used_for_the_first_offer()
+		{
+			var h = new Harness();
+			h.OnDuty("ann", "bob", "carol");
+			h.SignedIn("ann", minutesSinceOffer: 100);
+			h.SignedIn("bob", minutesSinceOffer: 50);
+			h.SignedIn("carol", minutesSinceOffer: 2);
+			h.Languages["bob"] = new DispatcherLanguageProfile { SpokenLanguages = ["es"] };
+			h.Languages["carol"] = new DispatcherLanguageProfile { WrittenLanguages = ["es"] };
+
+			var (thread, call) = h.IntakeThread(101, Guid.NewGuid().ToString());
+			thread.FirstOfferLanguage = DispatcherLanguageRules.PrivateSmsPreference(" [es-MX] Necesito ayuda en la puerta 3");
+			var first = await h.Routing.RouteIntakeConversationAsync(thread, call);
+			first.UserId.Should().Be("carol");
+			first.Item.ReporterLanguage.Should().Be("es-MX");
+
+			var (secondThread, secondCall) = h.IntakeThread(102, Guid.NewGuid().ToString());
+			secondThread.FirstOfferLanguage = DispatcherLanguageRules.PrivateSmsPreference("Español: Torre B");
+			(await h.Routing.RouteIntakeConversationAsync(secondThread, secondCall)).UserId.Should().Be("ann");
+		}
+
+		[TestCase("En el pasillo", null)]
+		[TestCase("[not-a-language] East gate", null)]
+		[TestCase("Door marked ES: 10", null)]
+		[TestCase("English: Door 10", "en")]
+		public void Private_sms_language_requires_an_explicit_prefix(string text, string expected) =>
+			DispatcherLanguageRules.PrivateSmsPreference(text).Should().Be(expected);
+
+		[Test]
 		public async Task A_private_text_is_reoffered_by_written_language_without_moving_the_current_owner()
 		{
 			var h = new Harness();

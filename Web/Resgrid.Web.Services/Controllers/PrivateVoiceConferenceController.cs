@@ -17,7 +17,7 @@ namespace Resgrid.Web.Services.Controllers;
 [Route(DispatcherVoiceRoutes.RoutePrefix)]
 [ApiExplorerSettings(IgnoreApi = true)]
 public sealed class PrivateVoiceConferenceController(IPrivateVoiceConferenceService conferences, IDispatcherQueueItemsRepository items,
-	IDepartmentPhoneNumbersService numbers) : ControllerBase
+	IDepartmentPhoneNumbersService numbers, HostedDispatchVoiceReplies replies, IDispatcherRoutingService routing) : ControllerBase
 {
 	[HttpPost(DispatcherVoiceRoutes.ConferenceCaller), ValidateRequest]
 	public async Task<IActionResult> Caller(string itemId, string bridge)
@@ -47,7 +47,14 @@ public sealed class PrivateVoiceConferenceController(IPrivateVoiceConferenceServ
 			fallback == item.TargetAddress || fallback == NumberProviderConfig.TwilioResgridNumber || await numbers.GetByNumberAsync(fallback) != null)
 			return Twiml(PrivateDeskVoiceTwiml.Unavailable());
 
-		return Twiml(PrivateDeskVoiceTwiml.DialFallback(fallback, item.TargetAddress, itemId));
+		if (item.PrivateVoiceCallbackRequestedOn.HasValue)
+			return Twiml(PrivateDeskVoiceTwiml.CallbackSaved());
+
+		// A call already attached to the queue item remains assigned to its dispatcher.
+		if (item.IsOpen() && !item.CallId.HasValue)
+			await routing.TryMarkOverflowedAsync(item, "The caller left the private conference for the staffed fallback.", HttpContext.RequestAborted);
+		return Twiml(PrivateDeskVoiceTwiml.DialFallback(fallback, item.TargetAddress,
+			item.State == (int)DispatcherQueueItemStates.Overflowed ? itemId : null));
 	}
 
 	[HttpPost(DispatcherVoiceRoutes.ConferenceEvent), ValidateRequest]
@@ -56,7 +63,13 @@ public sealed class PrivateVoiceConferenceController(IPrivateVoiceConferenceServ
 		var form = await AuthenticatedFormAsync();
 		if (form != null && Guid.TryParse(itemId, out _) && bridge is { Length: 32 } &&
 			form["FriendlyName"].ToString() == "rgdesk-private-" + itemId)
-			await conferences.ObserveAsync(itemId, bridge, form["ConferenceSid"], form["CallSid"], form["StatusCallbackEvent"], HttpContext.RequestAborted);
+		{
+			var eventName = form["StatusCallbackEvent"].ToString();
+			await conferences.ObserveAsync(itemId, bridge, form["ConferenceSid"], form["CallSid"], eventName, HttpContext.RequestAborted);
+			var item = await items.GetItemAsync(itemId);
+			if (State(item)?.Token == bridge)
+				await replies.ObserveAsync(item, form["ConferenceSid"], form["CallSid"], eventName, form["AnnounceUrl"], HttpContext.RequestAborted);
+		}
 		return NoContent();
 	}
 
@@ -96,7 +109,8 @@ public sealed class PrivateVoiceConferenceController(IPrivateVoiceConferenceServ
 
 		var item = await items.GetItemAsync(itemId);
 		var state = State(item);
-		return state is { Ended: false } && state.InviteToken == invitation && state.ReplacementLeg == form["CallSid"].ToString()
+		return item?.State == (int)DispatcherQueueItemStates.Accepted && state is { Ended: false } &&
+			state.InviteToken == invitation && state.ReplacementLeg == form["CallSid"].ToString()
 			? Twiml(PrivateVoiceConferenceTwiml.Join(itemId, state.Token, caller: false))
 			: Twiml(PrivateDeskVoiceTwiml.Unavailable());
 	}

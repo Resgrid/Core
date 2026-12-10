@@ -487,9 +487,7 @@ Resgrid зберігає оригінали повідомлень, перекл
   <data name="VoiceProfile.Title" xml:space="preserve">
     <value>Профіль керованого голосового приймання</value>
   </data>
-  <data name="VoiceProfile.Help" xml:space="preserve">
-    <value>Визначте порядок до чотирьох запитань для кожної мови. Використовуйте перевірені записи через HTTPS. Натискання 0 з’єднує абонента з диспетчером.</value>
-  </data>
+  <data name="VoiceProfile.Help" xml:space="preserve"><value>Упорядкуйте до восьми запитань для кожної мови. Використовуйте перевірені записи з HTTPS. Клавіша 0 з’єднує з диспетчером.</value></data>
   <data name="VoiceProfile.IncludeLanguage" xml:space="preserve">
     <value>Додати цю мову</value>
   </data>
@@ -556,4 +554,78 @@ Resgrid зберігає оригінали повідомлень, перекл
   <data name="VoiceCaptions.OperatorNotice" xml:space="preserve">
     <value>Використовуйте субтитри лише за відсутності безпосередньої загрози життю чи майну. Deepgram отримує звук від абонента, а Microsoft Azure Translator перекладає транскрипцію. Субтитри можуть бути неточними, запізнілими або недоступними. Перевірте критичні подробиці з абонентом.</value>
   </data>
+  <data name="ReporterLocation.Title" xml:space="preserve"><value>Поділіться своїм місцеположенням</value></data>
+  <data name="ReporterLocation.Language" xml:space="preserve"><value>Мова сторінки</value></data>
+  <data name="ReporterLocation.Optional" xml:space="preserve"><value>Це добровільно. Диспетчер, який опрацьовує ваше повідомлення, побачить надіслані дані. Ви також можете назвати йому орієнтир або код із таблички.</value></data>
+  <data name="ReporterLocation.Code" xml:space="preserve"><value>Код посилання (після #)</value></data>
+  <data name="ReporterLocation.Position" xml:space="preserve"><value>Визначити моє місцеположення</value></data>
+  <data name="ReporterLocation.GpsUnavailable" xml:space="preserve"><value>Не вдалося визначити місцеположення. Нижче можна вказати орієнтир або код із таблички.</value></data>
+  <data name="ReporterLocation.FixAge" xml:space="preserve"><value>Давність вимірювання</value></data>
+  <data name="ReporterLocation.Accuracy" xml:space="preserve"><value>Точність</value></data>
+  <data name="ReporterLocation.Landmark" xml:space="preserve"><value>Орієнтир, вхід, поверх або код із таблички</value></data>
+  <data name="ReporterLocation.Relevance" xml:space="preserve"><value>Допомога потрібна саме тут?</value></data>
+  <data name="ReporterLocation.Unsure" xml:space="preserve"><value>Не знаю</value></data>
+  <data name="ReporterLocation.Yes" xml:space="preserve"><value>Так</value></data>
+  <data name="ReporterLocation.Elsewhere" xml:space="preserve"><value>В іншому місці</value></data>
+  <data name="ReporterLocation.IncidentCoordinates" xml:space="preserve"><value>Координати події (необов’язково)</value></data>
+  <data name="ReporterLocation.Latitude" xml:space="preserve"><value>Широта</value></data>
+  <data name="ReporterLocation.Longitude" xml:space="preserve"><value>Довгота</value></data>
+  <data name="ReporterLocation.Confirm" xml:space="preserve"><value>Підтверджую, що хочу поділитися цими даними.</value></data>
+  <data name="ReporterLocation.Share" xml:space="preserve"><value>Поділитися місцеположенням</value></data>
+  <data name="ReporterLocation.Decline" xml:space="preserve"><value>Відмовитися</value></data>
+  <data name="ReporterLocation.Received" xml:space="preserve"><value>Дані про місцеположення отримано.</value></data>
+  <data name="ReporterLocation.Declined" xml:space="preserve"><value>Ви відмовилися ділитися місцеположенням.</value></data>
+  <data name="ReporterLocation.Unavailable" xml:space="preserve"><value>Не вдалося завершити запит. Відкрийте початкове посилання знову або повідомте диспетчеру своє місцеположення.</value></data>
+  <data name="CaptionArchive.Title" xml:space="preserve"><value>Архівні субтитри</value></data>
+  <data name="CaptionArchive.Empty" xml:space="preserve"><value>У цьому сеансі субтитри не збережено.</value></data>
+  <data name="CaptionArchive.Sessions" xml:space="preserve"><value>Сеанси субтитрів</value></data>
+  <data name="CaptionArchive.Time" xml:space="preserve"><value>Час в аудіопотоці</value></data>
+  <data name="CaptionArchive.Confidence" xml:space="preserve"><value>Упевненість розпізнавання</value></data>
+  <data name="CaptionArchive.Unavailable" xml:space="preserve"><value>Переклад недоступний</value></data>
+  <data name="CaptionArchive.Earlier" xml:space="preserve"><value>Попередні субтитри</value></data>
+  <data name="VoiceProfile.QuestionKey" xml:space="preserve"><value>Ключ запитання</value></data>
+  <data name="VoiceProfile.Destination" xml:space="preserve"><value>Наступне запитання або призначення</value></data>
+  <data name="VoiceProfile.Keypad" xml:space="preserve"><value>Варіанти клавіатури</value></data>
+  <data name="VoiceProfile.BranchHelp" xml:space="preserve"><value>Використовуйте 1–9. Укажіть ключ наступного запитання, finish або dispatcher. Залиште призначення запитання порожнім, якщо воно має варіанти клавіатури.</value></data>
+  <data name="VoiceProfile.Digit" xml:space="preserve"><value>Цифра</value></data>
+  <data name="VoiceProfile.PreviewDraft" xml:space="preserve"><value>Переглянути чернетку</value></data>
+  <data name="VoiceProfile.Restore" xml:space="preserve"><value>Відновити опубліковану версію в чернетку</value></data>
+  <data name="VoiceProfile.Feedback.Restored" xml:space="preserve"><value>Опубліковану версію відновлено в чернетку.</value></data>
+  <data name="SmsEvidence.Title" xml:space="preserve"><value>Дані SMS</value></data>
+  <data name="SmsEvidence.Empty" xml:space="preserve"><value>На цій сторінці немає збережених даних про переклад.</value></data>
+  <data name="SmsEvidence.ExportPage" xml:space="preserve"><value>Експортувати цю сторінку</value></data>
+  <data name="SmsEvidence.ApprovedText" xml:space="preserve"><value>Перевірений текст SMS</value></data>
+  <data name="SmsEvidence.Next" xml:space="preserve"><value>Більше даних</value></data>
+  <data name="SmsEvidence.Consent" xml:space="preserve"><value>Подія щодо згоди</value></data>
+  <data name="SmsEvidence.Inbound" xml:space="preserve"><value>Оригінальне повідомлення</value></data>
+  <data name="SmsEvidence.Translation" xml:space="preserve"><value>Подія перекладу</value></data>
+  <data name="SmsEvidence.Reply" xml:space="preserve"><value>Подія відповіді</value></data>
+  <data name="ReporterLocation.SiteCode" xml:space="preserve"><value>Код об’єкта з таблички</value></data>
+  <data name="SiteDirectory.Title" xml:space="preserve"><value>Довідник об’єктів для повідомлень</value></data>
+  <data name="SiteDirectory.New" xml:space="preserve"><value>Новий код об’єкта</value></data>
+  <data name="SiteDirectory.Starts" xml:space="preserve"><value>Початок (UTC)</value></data>
+  <data name="SiteDirectory.Ends" xml:space="preserve"><value>Завершення (UTC)</value></data>
+  <data name="SiteDirectory.Incident" xml:space="preserve"><value>Місце події</value></data>
+  <data name="SiteDirectory.Entrance" xml:space="preserve"><value>Вхід для рятувальників</value></data>
+  <data name="SiteDirectory.MeetingPoint" xml:space="preserve"><value>Місце збору</value></data>
+  <data name="SiteDirectory.Remove" xml:space="preserve"><value>Видалити цей код об’єкта</value></data>
+  <data name="EvidenceHold.Title" xml:space="preserve"><value>Заборона видалення доказів</value></data>
+  <data name="EvidenceHold.Released" xml:space="preserve"><value>Заборона видалення доказів не активна.</value></data>
+  <data name="EvidenceHold.Held" xml:space="preserve"><value>Заборона видалення доказів активна.</value></data>
+  <data name="EvidenceHold.Expired" xml:space="preserve"><value>Термін зберігання індексованих доказів закінчився згідно з політикою.</value></data>
+  <data name="EvidenceHold.Reason" xml:space="preserve"><value>Причина зміни</value></data>
+  <data name="EvidenceHold.Release" xml:space="preserve"><value>Зняти заборону</value></data>
+  <data name="EvidenceHold.Place" xml:space="preserve"><value>Установити заборону</value></data>
+  <data name="CaptionArchive.Corrections" xml:space="preserve"><value>Виправлення</value></data>
+  <data name="CaptionArchive.ReviewCorrections" xml:space="preserve"><value>Переглянути виправлення</value></data>
+  <data name="CaptionArchive.EarlierCorrections" xml:space="preserve"><value>Попередні виправлення</value></data>
+  <data name="CaptionArchive.CorrectedText" xml:space="preserve"><value>Виправлений переклад</value></data>
+  <data name="CaptionArchive.CorrectionReason" xml:space="preserve"><value>Причина виправлення</value></data>
+  <data name="CaptionArchive.SaveCorrection" xml:space="preserve"><value>Зберегти виправлення</value></data>
+  <data name="CaptionArchive.CorrectionFailed" xml:space="preserve"><value>Не вдалося зберегти виправлення. Перегляньте поточну історію та повторіть спробу.</value></data>
+  <data name="VoiceProfile.Standalone" xml:space="preserve"><value>З’єднати з диспетчером без попередніх запитань</value></data>
+  <data name="VoiceProfile.StandaloneHelp" xml:space="preserve"><value>Додайте принаймні один запис для субтитрів наживо або голосових відповідей. Використайте текст для дзвінків без запитань.</value></data>
+  <data name="VoiceProfile.StandaloneNotice" xml:space="preserve"><value>Текст повідомлення без запитань</value></data>
+  <data name="VoiceProfile.ConsentAudio" xml:space="preserve"><value>Запис повідомлення про згоду</value></data>
+  <data name="CaseArchive.Export" xml:space="preserve"><value>Експортувати дані розміщеної диспетчерської служби</value></data>
 </root>

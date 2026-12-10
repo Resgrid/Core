@@ -412,14 +412,20 @@ namespace Resgrid.Services
 				: (await _userProfileService.GetAllProfilesForDepartmentAsync(departmentId) ?? new Dictionary<string, UserProfile>());
 
 			IReadOnlyDictionary<string, DispatcherLanguageProfile> languages = null;
+			IReadOnlyList<DispatcherShiftLanguageOverride> languageOverrides = [];
 			if (userIds.Count > 0 && _languageProfiles != null)
 			{
 				try
 				{
 					languages = await _languageProfiles.GetForDepartmentAsync(departmentId);
+					var shiftDays = duty.Select(window => window.ShiftDayId).Where(id => id > 0).Distinct().ToArray();
+					if (shiftDays.Length > 0)
+						languageOverrides = await _languageProfiles.GetShiftOverridesAsync(departmentId, shiftDays, CancellationToken.None) ?? [];
 				}
 				catch (Exception ex)
 				{
+					snapshot.LanguageCoverageKnown = false;
+					languages = null;
 					Logging.LogException(ex, "Dispatcher languages unavailable. The desk can continue with ordinary routing.");
 				}
 			}
@@ -427,7 +433,11 @@ namespace Resgrid.Services
 			foreach (var userId in userIds)
 			{
 				var member = BuildMember(userId, config, utcNow, presences, duty, items, breaks, profiles);
-				member.LanguageProfile = languages?.GetValueOrDefault(userId);
+				var shift = member.Presence?.DutyMode != (int)DispatcherDutyModes.Unscheduled && member.Duty is { } window
+					? languageOverrides.SingleOrDefault(entry => entry.ShiftDayId == window.ShiftDayId &&
+						string.Equals(entry.UserId, userId, StringComparison.OrdinalIgnoreCase)) : null;
+				member.LanguageCoverageKnown = snapshot.LanguageCoverageKnown;
+				member.LanguageProfile = DispatcherLanguageRules.ForDuty(languages?.GetValueOrDefault(userId), shift);
 				snapshot.Members.Add(member);
 			}
 
@@ -444,8 +454,30 @@ namespace Resgrid.Services
 			return snapshot;
 		}
 
-		public Task<DispatcherDeskMember> GetMemberAsync(int departmentId, string userId, DateTime utcNow) =>
-			GetMemberAsync(departmentId, userId, utcNow, excludeItemId: null);
+		public async Task<DispatcherDeskMember> GetMemberAsync(int departmentId, string userId, DateTime utcNow)
+		{
+			var member = await GetMemberAsync(departmentId, userId, utcNow, excludeItemId: null);
+			if (_languageProfiles == null)
+				return member;
+
+			try
+			{
+				var profiles = await _languageProfiles.GetForDepartmentAsync(departmentId);
+				DispatcherShiftLanguageOverride shift = null;
+				if (member.Presence?.DutyMode != (int)DispatcherDutyModes.Unscheduled && member.Duty is { ShiftDayId: > 0 } window)
+				{
+					var overrides = await _languageProfiles.GetShiftOverridesAsync(departmentId, [window.ShiftDayId], CancellationToken.None);
+					shift = overrides?.SingleOrDefault(entry => string.Equals(entry.UserId, userId, StringComparison.OrdinalIgnoreCase));
+				}
+				member.LanguageProfile = DispatcherLanguageRules.ForDuty(profiles?.GetValueOrDefault(userId), shift);
+			}
+			catch (Exception ex)
+			{
+				member.LanguageCoverageKnown = false;
+				Logging.LogException(ex, "Dispatcher languages unavailable. The desk can continue with ordinary routing.");
+			}
+			return member;
+		}
 
 		public async Task<bool> CanTakePrivateVoiceAsync(DispatcherQueueItem item, string userId, DateTime utcNow)
 		{

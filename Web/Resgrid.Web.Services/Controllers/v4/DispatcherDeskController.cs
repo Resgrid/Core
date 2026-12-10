@@ -109,6 +109,11 @@ namespace Resgrid.Web.Services.Controllers.v4
 				var snapshot = await _presenceService.GetDeskAsync(DepartmentId, now);
 				var canSupervise = await _presenceService.CanSuperviseAsync(DepartmentId, UserId);
 				data.CanManageLanguageProfiles = await _authorizationService.CanUserModifyDepartmentAsync(UserId, DepartmentId);
+				if (canSupervise)
+				{
+					data.LanguageCoverageKnown = snapshot.LanguageCoverageKnown;
+					data.LanguageCoverage = DispatcherLanguageRules.Coverage(snapshot, config, now);
+				}
 
 				data.GeneratedOn = Iso(snapshot.GeneratedOn == default ? now : snapshot.GeneratedOn);
 				data.Members = new List<DispatcherDeskMemberData>();
@@ -697,6 +702,9 @@ namespace Resgrid.Web.Services.Controllers.v4
 		{
 			if (!await IsDispatcherAsync())
 				return NotADispatcher();
+
+			if (!ModelState.IsValid)
+				return BadRequest(ModelState);
 
 			if (string.IsNullOrWhiteSpace(input?.ItemId) || input.ExpectedVersion is not int version || version < 0)
 				return await RefusedAsync(DispatcherDeskErrors.InvalidInput);

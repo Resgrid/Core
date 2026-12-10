@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
@@ -25,9 +26,11 @@ namespace Resgrid.Web.Services.Controllers.v4
 		private readonly IAuthorizationService _authorization;
 		private readonly IDispatcherDeskNotifier _notifier;
 		private readonly TimeProvider _clock;
+		private readonly IShiftDispatchersService _shifts;
 
 		public DispatcherLanguagesController(IDispatcherLanguageProfilesRepository profiles, IDepartmentsService departments,
-			IDispatchAccessService dispatchAccess, IAuthorizationService authorization, IDispatcherDeskNotifier notifier, TimeProvider clock)
+			IDispatchAccessService dispatchAccess, IAuthorizationService authorization, IDispatcherDeskNotifier notifier, TimeProvider clock,
+			IShiftDispatchersService shifts)
 		{
 			_profiles = profiles;
 			_departments = departments;
@@ -35,6 +38,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 			_authorization = authorization;
 			_notifier = notifier;
 			_clock = clock;
+			_shifts = shifts;
 		}
 
 		/// <summary>Reads your current profile, or a roster member's profile if you manage the department.</summary>
@@ -46,10 +50,21 @@ namespace Resgrid.Web.Services.Controllers.v4
 				return Forbid();
 
 			var profiles = await _profiles.GetForDepartmentAsync(DepartmentId, cancellationToken);
+			var now = _clock.GetUtcNow().UtcDateTime;
+			var duty = await _shifts.GetDutyForUserAsync(DepartmentId, member.UserId, now);
+			DispatcherShiftLanguageOverride shift = null;
+			if (duty?.Covers(now) == true && duty.ShiftDayId > 0)
+			{
+				shift = (await _profiles.GetShiftOverridesAsync(DepartmentId, [duty.ShiftDayId], cancellationToken))
+					.SingleOrDefault(entry => string.Equals(entry.UserId, member.UserId, StringComparison.OrdinalIgnoreCase)) ??
+					new(duty.ShiftDayId, member.UserId, 0, [], [], default, null);
+			}
 			return Ok(new DispatcherLanguageSettingsData
 			{
 				Profile = profiles.GetValueOrDefault(member.UserId) ?? new DispatcherLanguageProfile { UserId = member.UserId },
-				Languages = DispatcherLanguageRules.Options
+				Languages = DispatcherLanguageRules.Options,
+				ShiftOverride = shift,
+				ShiftEndsOnUtc = shift == null ? null : duty.EndUtc
 			});
 		}
 
@@ -79,6 +94,41 @@ namespace Resgrid.Web.Services.Controllers.v4
 			if (!await _profiles.TryAppendAsync(DepartmentId, member.DepartmentMemberId, revision, cancellationToken))
 				return Conflict();
 
+			await RefreshDeskAsync();
+			return Ok(revision);
+		}
+
+		/// <summary>Temporarily removes declared language skills for the current shift day only.</summary>
+		[HttpPost("SaveShiftOverride")]
+		public async Task<ActionResult<DispatcherShiftLanguageOverride>> SaveShiftOverride([FromBody] DispatcherShiftLanguageInput input, CancellationToken token)
+		{
+			if (input == null || input.ShiftDayId <= 0 || input.ExpectedRevision is < 0 or int.MaxValue ||
+				!DispatcherLanguageRules.TryNormalizeList(input.UnavailableSpoken, out var spoken) ||
+				!DispatcherLanguageRules.TryNormalizeList(input.UnavailableWritten, out var written))
+				return BadRequest();
+			var member = await AuthorizedMemberAsync(input.UserId);
+			if (member == null)
+				return Forbid();
+			var now = _clock.GetUtcNow().UtcDateTime;
+			var duty = await _shifts.GetDutyForUserAsync(DepartmentId, member.UserId, now);
+			if (duty?.ShiftDayId != input.ShiftDayId || !duty.Covers(now))
+				return Conflict();
+			var profiles = await _profiles.GetForDepartmentAsync(DepartmentId, token);
+			var profile = profiles.GetValueOrDefault(member.UserId);
+			if (spoken.Except(profile?.SpokenLanguages ?? [], StringComparer.OrdinalIgnoreCase).Any() ||
+				written.Except(profile?.WrittenLanguages ?? [], StringComparer.OrdinalIgnoreCase).Any())
+				return BadRequest();
+			var revision = new DispatcherShiftLanguageOverride(input.ShiftDayId, member.UserId, input.ExpectedRevision + 1,
+				spoken, written, now, UserId);
+			if (!await _profiles.TryAppendShiftOverrideAsync(DepartmentId, member.DepartmentMemberId, revision, token))
+				return Conflict();
+
+			await RefreshDeskAsync();
+			return Ok(revision);
+		}
+
+		private async Task RefreshDeskAsync()
+		{
 			try
 			{
 				// The board fetches authorized data over its usual authenticated read.
@@ -89,7 +139,6 @@ namespace Resgrid.Web.Services.Controllers.v4
 				Framework.Logging.LogException(ex, "Dispatcher language profile saved but the desk refresh could not be published.");
 			}
 
-			return Ok(revision);
 		}
 
 		private async Task<DepartmentMember> AuthorizedMemberAsync(string requestedUserId)
@@ -115,6 +164,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 	{
 		public DispatcherLanguageProfile Profile { get; init; }
 		public IReadOnlyList<DispatcherLanguageOption> Languages { get; init; }
+		public DispatcherShiftLanguageOverride ShiftOverride { get; init; }
+		public DateTime? ShiftEndsOnUtc { get; init; }
 	}
 
 	public sealed class DispatcherLanguageSettingsInput
@@ -124,4 +175,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 		public IReadOnlyList<string> SpokenLanguages { get; init; }
 		public IReadOnlyList<string> WrittenLanguages { get; init; }
 	}
+
+	public sealed record DispatcherShiftLanguageInput(string UserId, int ShiftDayId, int ExpectedRevision,
+		IReadOnlyList<string> UnavailableSpoken, IReadOnlyList<string> UnavailableWritten);
 }

@@ -127,6 +127,9 @@ namespace Resgrid.Model.Repositories
 		/// <summary>Atomically starts a session and records its usage. A duplicate call or exhausted monthly limit returns false.</summary>
 		Task<bool> TryInsertAsync(VoiceIntakeSession session, CancellationToken cancellationToken = default, int? monthlyLimit = null);
 
+		/// <summary>Uses the same monthly quota as legacy intake without creating a legacy recording session.</summary>
+		Task<bool> TryReserveHostedStartAsync(int departmentId, string providerCallId, DateTime startedOn, int limit, CancellationToken cancellationToken);
+
 		/// <summary>
 		/// Writes step, answers, retries, call and completion of the session, only while the stored row is still at <paramref name="expectedStep"/>
 		/// and <paramref name="expectedRetries"/> and not completed (the state the caller read). False when another write got there first.

@@ -35,15 +35,18 @@ namespace Resgrid.Web.Services.Twilio
 		private readonly IDispatcherRoutingService _dispatcherRoutingService;
 		private readonly IDispatcherVoiceService _dispatcherVoiceService;
 		private readonly ILimitsService _limitsService;
+		private readonly IEncryptionService _callbackEncryption;
 
 		public DispatcherInboundVoiceHandler(IDepartmentSettingsService departmentSettingsService, IDispatcherDeskConfigService dispatcherDeskConfigService,
-			IDispatcherRoutingService dispatcherRoutingService, IDispatcherVoiceService dispatcherVoiceService, ILimitsService limitsService)
+			IDispatcherRoutingService dispatcherRoutingService, IDispatcherVoiceService dispatcherVoiceService, ILimitsService limitsService,
+			IEncryptionService callbackEncryption = null)
 		{
 			_departmentSettingsService = departmentSettingsService;
 			_dispatcherDeskConfigService = dispatcherDeskConfigService;
 			_dispatcherRoutingService = dispatcherRoutingService;
 			_dispatcherVoiceService = dispatcherVoiceService;
 			_limitsService = limitsService;
+			_callbackEncryption = callbackEncryption;
 		}
 
 		public async Task<DispatcherDeskConfig> GetPrivateRouteAsync(DepartmentPhoneNumber number, bool existingMenu)
@@ -100,7 +103,19 @@ namespace Resgrid.Web.Services.Twilio
 			}
 
 			if (item == null)
-				return PrivateDeskVoiceTwiml.DialFallback(fallbackNumber, number.PhoneNumber).ToString();
+			{
+				string recovery = null;
+				try
+				{
+					recovery = PrivateDeskCallbackTicket.Create(number, from, callSid, fallbackNumber, reporterLanguage, DateTimeOffset.UtcNow)
+						?.Seal(_callbackEncryption, confirmedDialFailure: false);
+				}
+				catch (Exception ex)
+				{
+					Logging.LogException(ex, "The alternate dial can continue without a callback reservation.");
+				}
+				return PrivateDeskVoiceTwiml.DialFallback(fallbackNumber, number.PhoneNumber, recovery: recovery).ToString();
+			}
 
 			if (!item.IsPrivateVoice && callId.HasValue && item.CallId == callId && item.DepartmentId == number.DepartmentId)
 				return PrivateDeskVoiceTwiml.DialFallback(fallbackNumber, number.PhoneNumber).ToString();

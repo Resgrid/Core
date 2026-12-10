@@ -138,6 +138,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 				checkout = null;
 			}
 
+			if (checkout?.QuoteChanged == true)
+				return Conflict(new { refreshOffer = true });
 			if (checkout?.Provider == "Stripe" && Uri.TryCreate(checkout.Url, UriKind.Absolute, out var url) &&
 				url.Scheme == "https" && url.Host == "checkout.stripe.com" && string.IsNullOrEmpty(url.UserInfo))
 				return Json(new { url = checkout.Url });

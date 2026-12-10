@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Resgrid.Model;
 
 namespace Resgrid.Web.Services.Models.v4.DispatcherDesk
 {
@@ -287,6 +288,8 @@ namespace Resgrid.Web.Services.Models.v4.DispatcherDesk
 	public class DispatcherDeskResultData
 	{
 		public bool CanManageLanguageProfiles { get; set; }
+		public bool? LanguageCoverageKnown { get; set; }
+		public IReadOnlyList<DispatcherLanguageCoverage> LanguageCoverage { get; set; }
 		public bool Enabled { get; set; }
 		public string GeneratedOn { get; set; }
 		public DispatcherDeskConfigData Config { get; set; }

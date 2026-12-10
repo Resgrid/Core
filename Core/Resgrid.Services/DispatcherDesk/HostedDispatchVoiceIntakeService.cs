@@ -15,7 +15,8 @@ namespace Resgrid.Services;
 public sealed class HostedDispatchVoiceIntakeService(IHostedDispatchLanguageApprovalService approvals,
 	IHostedDispatchLanguageEvidenceRepository ledger, IEncryptionService encryption, IDispatcherPresenceService presence,
 	IDispatcherRoutingService routing, IVoiceIntakeService existingVoiceIntake, IDepartmentPhoneNumbersService numbers,
-	IHostedDispatchVoiceProfileService profileService, Lazy<ICallsService> calls, IIntakeChannelsRepository channels, TimeProvider clock)
+	IHostedDispatchVoiceProfileService profileService, Lazy<ICallsService> calls, IIntakeChannelsRepository channels, TimeProvider clock,
+	IDispatcherQueueItemsRepository items, IDispatchAccessService dispatchAccess, IVoiceIntakeSessionsRepository voiceStarts)
 	: IHostedDispatchVoiceIntakeService
 {
 	private const string EvidencePrefix = "resgrid-hosted-guided-voice-v1|";
@@ -23,24 +24,30 @@ public sealed class HostedDispatchVoiceIntakeService(IHostedDispatchLanguageAppr
 	private const string AccessPrefix = "resgrid-guided-voice-review-v1|";
 	private static readonly JsonSerializerOptions ProfileJson = new(JsonSerializerDefaults.Web);
 
-	public async Task<HostedVoiceIntakeReceipt> OfferAsync(HostedVoiceLeg leg, string language, CancellationToken cancellationToken)
+	public async Task<HostedVoiceIntakeReceipt> OfferAsync(HostedVoiceLeg leg, string language, CancellationToken cancellationToken,
+		bool guidedMediaAvailable = true)
 	{
 		if (!Enabled || !ValidLeg(leg) || !HostedDispatchAiLanguages.Allows(language))
 			return null;
 
 		if (await ReadAsync(leg, cancellationToken) is { } previous)
-			return previous.Step == HostedVoiceStep.ProcessingNotice && await MayProcessAsync(previous, cancellationToken) ? previous : null;
-
-		var grant = await GrantAsync(leg, cancellationToken);
-		if (grant == null)
-			return null;
+		{
+			var waiting = previous.Step is HostedVoiceStep.ProcessingNotice or HostedVoiceStep.RecordingNotice
+				or HostedVoiceStep.CaptionsNotice or HostedVoiceStep.SpokenReplyNotice;
+			return waiting && (!previous.Profile.HasGuidedQuestions || guidedMediaAvailable) &&
+				await MayProcessAsync(previous, cancellationToken) ? previous : null;
+		}
 
 		var profiles = await profileService.ReadPublishedAsync(leg.DepartmentId, leg.NumberId, cancellationToken) ??
 			JsonSerializer.Deserialize<HostedVoiceProfile[]>(HostedDispatchLanguageConfig.ApprovedVoiceProfilesJson, ProfileJson);
 		var package = profiles?.Where(candidate => candidate?.DepartmentId == leg.DepartmentId && candidate.NumberId == leg.NumberId)
 			.OrderBy(candidate => candidate.Language, StringComparer.Ordinal).ToArray() ?? [];
 		var profile = package.SingleOrDefault(candidate => candidate.Language == language);
-		if (!ValidProfile(profile))
+		if (!ValidProfile(profile) || profile.HasGuidedQuestions && !guidedMediaAvailable)
+			return null;
+
+		var grant = await GrantAsync(leg, profile, cancellationToken);
+		if (grant == null)
 			return null;
 
 		var digest = HostedDispatchLanguageApprovalChallenge.Digest(package);
@@ -52,8 +59,10 @@ public sealed class HostedDispatchVoiceIntakeService(IHostedDispatchLanguageAppr
 		var expires = now.AddMinutes(2);
 		if (expires > grant.Qualification.ExpiresOnUtc)
 			expires = grant.Qualification.ExpiresOnUtc;
+		var step = profile.HasGuidedQuestions ? HostedVoiceStep.ProcessingNotice :
+			LivePurposes(grant, profile).HasFlag(HostedDispatchLanguagePurposes.LiveCaptions) ? HostedVoiceStep.CaptionsNotice : HostedVoiceStep.SpokenReplyNotice;
 		var offer = new HostedVoiceIntakeReceipt(leg, 1, grant.Revision, digest, profile,
-			HostedVoiceStep.ProcessingNotice, Token(), 0, expires, now, Answers: []);
+			step, Token(), profile.HasGuidedQuestions ? 0 : -1, expires, now, Answers: []);
 		return await AppendAsync(offer, true, cancellationToken) ? offer : null;
 	}
 
@@ -80,44 +89,76 @@ public sealed class HostedDispatchVoiceIntakeService(IHostedDispatchLanguageAppr
 			return null;
 		}
 
-		var canOfferSpeech = HostedDispatchLanguageConfig.SpokenRepliesEnabled && IntakeConfig.PrivateDeskConferenceEnabled &&
-			grant.Purposes.HasFlag(HostedDispatchLanguagePurposes.SpokenReplies) && saved.Profile.SpokenReplyNotice != null;
-		var canOfferCaptions = HostedDispatchLanguageConfig.LiveCaptionsEnabled && IntakeConfig.PrivateDeskConferenceEnabled &&
-			grant.Purposes.HasFlag(HostedDispatchLanguagePurposes.LiveCaptions) && saved.Profile.CaptionsNotice != null;
+		var live = LivePurposes(grant, saved.Profile);
+		var canOfferSpeech = live.HasFlag(HostedDispatchLanguagePurposes.SpokenReplies);
+		var canOfferCaptions = live.HasFlag(HostedDispatchLanguagePurposes.LiveCaptions);
+		var speechAllowed = (saved.SpokenRepliesAllowed || saved.Step == HostedVoiceStep.SpokenReplyNotice && digit == "1") && canOfferSpeech;
+		var captionsAllowed = (saved.LiveCaptionsAllowed || saved.Step == HostedVoiceStep.CaptionsNotice && digit == "1") && canOfferCaptions;
 		var step = saved.Step switch
 		{
 			HostedVoiceStep.ProcessingNotice => HostedVoiceStep.RecordingNotice,
 			HostedVoiceStep.RecordingNotice when canOfferCaptions => HostedVoiceStep.CaptionsNotice,
 			HostedVoiceStep.RecordingNotice when canOfferSpeech => HostedVoiceStep.SpokenReplyNotice,
 			HostedVoiceStep.CaptionsNotice when canOfferSpeech => HostedVoiceStep.SpokenReplyNotice,
-			_ => HostedVoiceStep.Ready
+			_ when saved.Profile.HasGuidedQuestions => HostedVoiceStep.Ready,
+			_ when speechAllowed || captionsAllowed => HostedVoiceStep.LiveAssistanceReady,
+			_ => HostedVoiceStep.OriginalOnly
 		};
-		var next = Next(saved, step) with { Challenge = Token(), Choice = digit,
-			SpokenRepliesAllowed = saved.Step == HostedVoiceStep.SpokenReplyNotice && digit == "1" && canOfferSpeech,
-			LiveCaptionsAllowed = saved.LiveCaptionsAllowed || saved.Step == HostedVoiceStep.CaptionsNotice && digit == "1" && canOfferCaptions };
+		if (step == HostedVoiceStep.Ready && !await voiceStarts.TryReserveHostedStartAsync(leg.DepartmentId, leg.CallSid,
+			clock.GetUtcNow().UtcDateTime, DedicatedNumberAddonConfig.MonthlyVoiceIntakeLimit, cancellationToken))
+		{
+			await StopAsync(saved with { Choice = "VoiceAllowanceUnavailable" }, cancellationToken);
+			return null;
+		}
+		var next = Next(saved, step) with
+		{
+			Challenge = step is HostedVoiceStep.LiveAssistanceReady or HostedVoiceStep.OriginalOnly ? saved.Challenge : Token(),
+			Choice = digit, SpokenRepliesAllowed = speechAllowed, LiveCaptionsAllowed = captionsAllowed
+		};
 		return await AppendAsync(next, true, cancellationToken) ? next : null;
+	}
+
+	public async Task<HostedVoiceIntakeReceipt> ChooseAsync(HostedVoiceLeg leg, string challenge, string digit, CancellationToken cancellationToken)
+	{
+		var saved = await ReadAsync(leg, cancellationToken);
+		if (saved?.Challenge != challenge || saved?.Step != HostedVoiceStep.Ready || saved.Question?.UsesKeypad != true)
+			return null;
+
+		var choice = Array.Find(saved.Question.Choices, option => option.Digit == digit);
+		if (choice == null || !await MayProcessAsync(saved, cancellationToken))
+			return null;
+
+		var answer = new HostedVoiceAnswer(saved.Question.Key, saved.Question.Label, choice.Digit, null, choice.Label);
+		var answered = Next(saved, HostedVoiceStep.Answered) with { Answers = [.. saved.Answers, answer], Choice = "KeypadAnswer" };
+		return await AppendAsync(answered, true, cancellationToken) ? answered : null;
 	}
 
 	public async Task<HostedVoiceIntakeReceipt> AdvanceAsync(HostedVoiceLeg leg, string challenge, CancellationToken cancellationToken)
 	{
 		var saved = await ReadAsync(leg, cancellationToken);
-		if (saved?.Challenge != challenge || saved?.Step != HostedVoiceStep.Answered ||
-			saved.Turn + 1 >= saved.Profile.Questions.Length || !await MayProcessAsync(saved, cancellationToken))
+		if (saved?.Challenge != challenge || saved?.Step != HostedVoiceStep.Answered || !CanCompleteTurn(saved) ||
+			!await MayProcessAsync(saved, cancellationToken))
 			return null;
 
-		var next = Next(saved, HostedVoiceStep.Ready) with { Challenge = Token(), Turn = saved.Turn + 1, Original = null, Audio = null, StreamSid = null };
+		var destination = HostedVoiceBranches.Next(saved.Profile, saved.Turn, saved.Answers[^1].Original);
+		var turn = HostedVoiceBranches.Find(saved.Profile, destination);
+		if (turn <= saved.Turn)
+			return null;
+
+		var next = Next(saved, HostedVoiceStep.Ready) with { Challenge = Token(), Turn = turn, Original = null, Audio = null, StreamSid = null };
 		return await AppendAsync(next, true, cancellationToken) ? next : null;
 	}
 
 	public async Task<HostedVoiceStreamGrant> ClaimAsync(int departmentId, string accountSid, string callSid,
 		string streamSid, string challenge, CancellationToken cancellationToken)
 	{
-		if (!Enabled || departmentId <= 0 || !Sid(accountSid, "AC") || !Sid(callSid, "CA") ||
+		if (!HostedDispatchLanguageConfig.Enabled || !HostedDispatchLanguageConfig.GuidedVoiceAssistanceEnabled ||
+			departmentId <= 0 || !Sid(accountSid, "AC") || !Sid(callSid, "CA") ||
 			!Sid(streamSid, "MZ") || challenge is not { Length: 32 })
 			return null;
 
 		var saved = await ReadAsync(departmentId, callSid, cancellationToken);
-		if (saved?.Leg.AccountSid != accountSid || saved.Challenge != challenge || saved.Step != HostedVoiceStep.Ready)
+		if (saved?.Leg.AccountSid != accountSid || saved.Challenge != challenge || saved.Step != HostedVoiceStep.Ready || saved.Question?.UsesKeypad != false)
 			return null;
 
 		var grant = await CheckAsync(saved, cancellationToken);
@@ -143,7 +184,7 @@ public sealed class HostedDispatchVoiceIntakeService(IHostedDispatchLanguageAppr
 			original?.Length > 4096 || (await ReadAsync(receipt.Leg, cancellationToken))?.Revision != receipt.Revision)
 			return null;
 
-		var capture = Next(receipt, HostedVoiceStep.Captured) with { Original = original, Audio = audio };
+		var capture = Next(receipt, HostedVoiceStep.Captured) with { Original = original, Audio = audio, HasCapturedAudio = true };
 		// Retain audio already accepted under the separate recording consent. Further provider use still requires a fresh grant.
 		return await AppendAsync(capture, false, cancellationToken) ? capture : null;
 	}
@@ -167,6 +208,8 @@ public sealed class HostedDispatchVoiceIntakeService(IHostedDispatchLanguageAppr
 			var current = await ReadAsync(receipt.Leg, cancellationToken);
 			if (current == null || current.Step == HostedVoiceStep.OriginalOnly)
 				return true;
+			if (current.Challenge != receipt.Challenge)
+				return false;
 			var answers = current.Answers;
 			if (current.Step == HostedVoiceStep.Captured && !string.IsNullOrWhiteSpace(current.Original))
 				answers = [..current.Answers, new(current.Question.Key, current.Question.Label, current.Original, null)];
@@ -181,14 +224,22 @@ public sealed class HostedDispatchVoiceIntakeService(IHostedDispatchLanguageAppr
 	}
 
 	public async Task<bool> CompleteGuidedAsync(HostedVoiceIntakeReceipt receipt, CancellationToken cancellationToken) =>
-		receipt.Step == HostedVoiceStep.Answered && receipt.Turn == receipt.Profile.Questions.Length - 1 &&
-		receipt.Answers.All(answer => answer.Translation != null) && await MayProcessAsync(receipt, cancellationToken) &&
+		receipt.Step == HostedVoiceStep.Answered && CanCompleteTurn(receipt) &&
+		HostedVoiceBranches.Next(receipt.Profile, receipt.Turn, receipt.Answers[^1].Original) == HostedVoiceBranches.Finish &&
+		await MayProcessAsync(receipt, cancellationToken) &&
 		await AppendAsync(Next(receipt, HostedVoiceStep.GuidedCompleted) with { Choice = "GuidedCompleted" }, true, cancellationToken);
+
+	private static bool CanCompleteTurn(HostedVoiceIntakeReceipt receipt) =>
+		receipt.Question != null && receipt.Answers is { Length: > 0 } && receipt.Answers[^1].Key == receipt.Question.Key &&
+		receipt.Answers.All(answer => answer.Translation != null || answer.SelectedLabel != null);
 
 	public async Task LinkCallAsync(HostedVoiceIntakeReceipt receipt, int callId, CancellationToken cancellationToken)
 	{
 		var call = await calls.Value.GetCallByIdAsync(callId, bypassCache: true);
 		if (call?.DepartmentId != receipt.Leg.DepartmentId || call.IsDeleted)
+			return;
+
+		if (!await ledger.BindInteractionAsync(receipt.Leg.DepartmentId, Key(receipt.Leg.CallSid), callId, cancellationToken))
 			return;
 
 		var link = new VoiceCallLink(receipt.Leg.DepartmentId, callId, receipt.Leg.CallSid);
@@ -200,25 +251,40 @@ public sealed class HostedDispatchVoiceIntakeService(IHostedDispatchLanguageAppr
 				return;
 
 			var revision = (links.FirstOrDefault()?.Revision ?? 0) + 1;
-			if (await ledger.TryAppendAsync(new(link.DepartmentId, key, revision, Seal(LinkPrefix, link)), null, cancellationToken))
+			if (await ledger.TryAppendAsync(new(link.DepartmentId, key, revision, Seal(LinkPrefix, link))
+			{
+				CallId = callId, RecordedOnUtc = receipt.RecordedOnUtc.UtcDateTime
+			}, null, cancellationToken))
 				return;
 		}
+		throw new InvalidOperationException("The guided voice evidence changed before it could be indexed for review.");
+	}
+
+	public async Task LinkDeskCallAsync(DispatcherQueueItem item, CancellationToken cancellationToken)
+	{
+		if (item?.IsPrivateVoice != true || item.CallId is not > 0 || !Sid(item.ExternalReference, "CA") ||
+			string.IsNullOrEmpty(item.TargetAddress))
+			return;
+
+		var receipt = await ReadAsync(item.DepartmentId, item.ExternalReference, cancellationToken);
+		if (receipt == null || receipt.Leg.To != item.TargetAddress || receipt.Leg.From != item.SourceAddress)
+			return;
+
+		await LinkCallAsync(receipt, item.CallId.Value, cancellationToken);
 	}
 
 	public async Task<IReadOnlyList<HostedVoiceIntakeReceipt>> ReviewCallAsync(HostedDispatchLanguageApprovalActor actor, int callId,
 		CancellationToken cancellationToken)
 	{
-		if (!await MayReviewAsync(actor, callId, cancellationToken))
+		if (!await MayReviewAsync(actor, callId, cancellationToken) ||
+			(await ledger.ReadCaseControlAsync(actor.DepartmentId, callId, cancellationToken))?.State == HostedDispatchEvidenceCaseState.Expired)
 			return null;
 
 		var entries = await ledger.ReadAsync(actor.DepartmentId, $"voiceCall/{callId}", 64, cancellationToken);
 		if (entries.Count == 0)
 			return null;
 
-		var key = $"voiceRead/{callId}";
-		var latest = await ledger.LatestAsync(actor.DepartmentId, key, cancellationToken);
-		if (!await ledger.TryAppendAsync(new(actor.DepartmentId, key, (latest?.Revision ?? 0) + 1,
-			Seal(AccessPrefix, new { Actor = actor.UserId, RecordedOnUtc = clock.GetUtcNow(), CallId = callId })), null, cancellationToken))
+		if (!await AuditReadAsync(actor, callId, "ArchivedReview", cancellationToken))
 			return null;
 
 		var result = new List<HostedVoiceIntakeReceipt>();
@@ -227,11 +293,52 @@ public sealed class HostedDispatchVoiceIntakeService(IHostedDispatchLanguageAppr
 			var link = Unseal<VoiceCallLink>(LinkPrefix, row.Evidence);
 			if (link?.DepartmentId != actor.DepartmentId || link.CallId != callId || !Sid(link.CallSid, "CA"))
 				throw new CryptographicException("Invalid saved voice report link.");
-			var history = await ledger.ReadAsync(actor.DepartmentId, Key(link.CallSid), 32, cancellationToken);
+			var history = await ledger.ReadAsync(actor.DepartmentId, Key(link.CallSid), 64, cancellationToken);
 			result.AddRange(history.Reverse().Select(entry => ReadReceipt(entry, actor.DepartmentId, link.CallSid)));
 		}
 		return result;
 	}
+
+	public async Task<HostedDeskVoiceReport> ReadDeskReportAsync(HostedDispatchLanguageApprovalActor actor, string itemId, CancellationToken token)
+	{
+		if (actor?.DepartmentId <= 0 || string.IsNullOrWhiteSpace(actor?.UserId) || !Guid.TryParse(itemId, out _) ||
+			!await dispatchAccess.CanUseDispatchAsync(actor.DepartmentId, actor.UserId))
+			return null;
+		var item = await items.GetItemAsync(itemId);
+		if (!OwnsReport(actor, item))
+			return null;
+
+		var call = await calls.Value.GetCallByIdAsync(item.CallId.Value, bypassCache: true);
+		if (call?.DepartmentId != actor.DepartmentId || call.IsDeleted ||
+			(await ledger.ReadCaseControlAsync(actor.DepartmentId, call.CallId, token))?.State == HostedDispatchEvidenceCaseState.Expired)
+			return null;
+		var links = await ledger.ReadAsync(actor.DepartmentId, $"voiceCall/{call.CallId}", 2, token);
+		// A live case with more than one linked recording is reviewed through the archived case history.
+		if (links.Count != 1)
+			return null;
+
+		var link = Unseal<VoiceCallLink>(LinkPrefix, links[0].Evidence);
+		if (link?.DepartmentId != actor.DepartmentId || link.CallId != call.CallId || !Sid(link.CallSid, "CA"))
+			return null;
+		var receipt = await ReadAsync(actor.DepartmentId, link.CallSid, token);
+		if (receipt?.Profile.HasGuidedQuestions != true || !await AuditReadAsync(actor, call.CallId, "Dispatcher", token))
+			return null;
+
+		var current = await items.GetItemAsync(itemId);
+		if (!OwnsReport(actor, current) || current.CallId != item.CallId || current.AcceptedOn != item.AcceptedOn)
+			return null;
+		return new(call.CallId, receipt.Profile.Language, receipt.Profile.DispatcherLanguage, receipt.Answers ?? [],
+			receipt.Step != HostedVoiceStep.GuidedCompleted);
+	}
+
+	private static bool OwnsReport(HostedDispatchLanguageApprovalActor actor, DispatcherQueueItem item) =>
+		item?.DepartmentId == actor.DepartmentId && item.CallId is > 0 && item.State == (int)DispatcherQueueItemStates.Accepted &&
+		string.Equals(item.AssignedUserId, actor.UserId, StringComparison.OrdinalIgnoreCase);
+
+	private Task<bool> AuditReadAsync(HostedDispatchLanguageApprovalActor actor, int callId, string access, CancellationToken token) =>
+		ledger.TryAppendAuditAsync(new(actor.DepartmentId, $"voiceRead/{callId}", 0,
+			Seal(AccessPrefix, new { Actor = actor.UserId, RecordedOnUtc = clock.GetUtcNow(), CallId = callId, Access = access })),
+			token);
 
 	public async Task<bool> HasCallEvidenceAsync(HostedDispatchLanguageApprovalActor actor, int callId, CancellationToken cancellationToken) =>
 		await MayReviewAsync(actor, callId, cancellationToken) &&
@@ -254,7 +361,7 @@ public sealed class HostedDispatchVoiceIntakeService(IHostedDispatchLanguageAppr
 		if (!Enabled || receipt.Step == HostedVoiceStep.OriginalOnly || receipt.ExpiresOnUtc <= clock.GetUtcNow())
 			return null;
 
-		var grant = await GrantAsync(receipt.Leg, token);
+		var grant = await GrantAsync(receipt.Leg, receipt.Profile, token);
 		if (grant?.Revision != receipt.ApprovalRevision || grant.Qualification.PublishedProfileReference != receipt.ProfileDigest ||
 			await DispatcherCanTakeAsync(receipt.Leg, receipt.Profile.Language) ||
 			await routing.GetItemByExternalReferenceAsync(receipt.Leg.CallSid) != null)
@@ -262,10 +369,12 @@ public sealed class HostedDispatchVoiceIntakeService(IHostedDispatchLanguageAppr
 		return grant;
 	}
 
-	private async Task<HostedDispatchLanguageReceipt> GrantAsync(HostedVoiceLeg leg, CancellationToken cancellationToken)
+	private async Task<HostedDispatchLanguageReceipt> GrantAsync(HostedVoiceLeg leg, HostedVoiceProfile profile, CancellationToken cancellationToken)
 	{
 		var grant = await approvals.GetCurrentGrantAsync(leg.DepartmentId, leg.NumberId, cancellationToken);
-		if (grant?.Purposes.HasFlag(HostedDispatchLanguagePurposes.GuidedVoice) != true || grant.Number != leg.To)
+		if (grant?.Number != leg.To || (profile.HasGuidedQuestions
+			? !HostedDispatchLanguageConfig.GuidedVoiceAssistanceEnabled || !grant.Purposes.HasFlag(HostedDispatchLanguagePurposes.GuidedVoice)
+			: LivePurposes(grant, profile) == HostedDispatchLanguagePurposes.None))
 			return null;
 
 		var number = await numbers.GetByNumberAsync(leg.To);
@@ -276,6 +385,8 @@ public sealed class HostedDispatchVoiceIntakeService(IHostedDispatchLanguageAppr
 		var route = await existingVoiceIntake.CheckVoiceEntryAsync(number, leg.From, clock.GetUtcNow().UtcDateTime);
 		if (route?.Route != VoiceIntakeRoutes.PublicVoice || !IntakeConfig.Enabled)
 			return null;
+		if (!profile.HasGuidedQuestions)
+			return grant;
 		var channel = await channels.GetLiveByAddressAsync((int)IntakeChannelTypes.Voice, leg.To);
 		return channel?.DepartmentId == leg.DepartmentId && channel.IsEnabled ? grant : null;
 	}
@@ -283,7 +394,8 @@ public sealed class HostedDispatchVoiceIntakeService(IHostedDispatchLanguageAppr
 	private async Task<bool> DispatcherCanTakeAsync(HostedVoiceLeg leg, string language)
 	{
 		var members = await presence.GetRoutableAsync(leg.DepartmentId, clock.GetUtcNow().UtcDateTime);
-		return members == null || members.Any(member => member.HasVoiceEndpoint && !member.HasActiveVoiceItem &&
+		return members == null || members.Any(member => !member.LanguageCoverageKnown ||
+			member.HasVoiceEndpoint && !member.HasActiveVoiceItem &&
 			DispatcherLanguageRules.Weight(member.LanguageProfile, DispatcherQueueItemKinds.Voice, language) > 0);
 	}
 
@@ -305,8 +417,10 @@ public sealed class HostedDispatchVoiceIntakeService(IHostedDispatchLanguageAppr
 
 	private Task<bool> AppendAsync(HostedVoiceIntakeReceipt receipt, bool requireGrant, CancellationToken token)
 	{
-		return ledger.TryAppendAsync(new(receipt.Leg.DepartmentId, Key(receipt.Leg.CallSid), receipt.Revision, Seal(EvidencePrefix, receipt)),
-			requireGrant ? receipt.ApprovalRevision : null, token);
+		return ledger.TryAppendAsync(new(receipt.Leg.DepartmentId, Key(receipt.Leg.CallSid), receipt.Revision, Seal(EvidencePrefix, receipt))
+		{
+			InteractionKey = Key(receipt.Leg.CallSid), RecordedOnUtc = receipt.RecordedOnUtc.UtcDateTime
+		}, requireGrant ? receipt.ApprovalRevision : null, token);
 	}
 
 	private string Seal<T>(string prefix, T data)
@@ -330,7 +444,22 @@ public sealed class HostedDispatchVoiceIntakeService(IHostedDispatchLanguageAppr
 	private HostedVoiceIntakeReceipt Next(HostedVoiceIntakeReceipt current, HostedVoiceStep step) =>
 		current with { Revision = current.Revision + 1, Step = step, RecordedOnUtc = clock.GetUtcNow() };
 
-	private static bool Enabled => HostedDispatchLanguageConfig.Enabled && HostedDispatchLanguageConfig.GuidedVoiceAssistanceEnabled;
+	private static bool Enabled => HostedDispatchLanguageConfig.Enabled && (HostedDispatchLanguageConfig.GuidedVoiceAssistanceEnabled ||
+		IntakeConfig.PrivateDeskConferenceEnabled && (HostedDispatchLanguageConfig.LiveCaptionsEnabled || HostedDispatchLanguageConfig.SpokenRepliesEnabled));
+
+	private static HostedDispatchLanguagePurposes LivePurposes(HostedDispatchLanguageReceipt grant, HostedVoiceProfile profile)
+	{
+		var purposes = HostedDispatchLanguagePurposes.None;
+		if (!IntakeConfig.PrivateDeskConferenceEnabled)
+			return purposes;
+		if (HostedDispatchLanguageConfig.LiveCaptionsEnabled && profile.CaptionsNotice != null &&
+			grant.Purposes.HasFlag(HostedDispatchLanguagePurposes.LiveCaptions))
+			purposes |= HostedDispatchLanguagePurposes.LiveCaptions;
+		if (HostedDispatchLanguageConfig.SpokenRepliesEnabled && profile.SpokenReplyNotice != null &&
+			grant.Purposes.HasFlag(HostedDispatchLanguagePurposes.SpokenReplies))
+			purposes |= HostedDispatchLanguagePurposes.SpokenReplies;
+		return purposes;
+	}
 	private static string Key(string callSid) => "voice/" + callSid;
 	private static string Token() => Convert.ToHexString(RandomNumberGenerator.GetBytes(16));
 	public static bool Sid(string value, string prefix) => value is { Length: 34 } &&
@@ -343,14 +472,57 @@ public sealed class HostedDispatchVoiceIntakeService(IHostedDispatchLanguageAppr
 
 	internal static bool ValidProfile(HostedVoiceProfile profile) => profile != null &&
 		HostedDispatchAiLanguages.AllowsTranslation(profile.Language, profile.DispatcherLanguage) &&
-		Notice(profile.ProcessingNotice, HostedVoiceConsentCopy.Processing(profile.Language)) &&
-		Notice(profile.RecordingNotice, HostedVoiceConsentCopy.Recording(profile.Language)) && profile.Questions is { Length: > 0 and <= 4 } &&
-		(profile.SpokenReplyNotice == null || Notice(profile.SpokenReplyNotice, HostedVoiceConsentCopy.SpokenReplies(profile.Language))) &&
-		(profile.CaptionsNotice == null || Notice(profile.CaptionsNotice, HostedVoiceConsentCopy.Captions(profile.Language))) &&
+		profile.Questions is { Length: <= HostedVoiceBranches.MaximumQuestions } &&
+		(profile.HasGuidedQuestions
+			? Notice(profile.ProcessingNotice, HostedVoiceConsentCopy.Processing(profile.Language)) &&
+				Notice(profile.RecordingNotice, HostedVoiceConsentCopy.Recording(profile.Language))
+			: profile.ProcessingNotice == null && profile.RecordingNotice == null &&
+				(profile.CaptionsNotice != null || profile.SpokenReplyNotice != null)) &&
+		(profile.SpokenReplyNotice == null || Notice(profile.SpokenReplyNotice, HostedVoiceConsentCopy.SpokenReplies(profile.Language, profile.HasGuidedQuestions))) &&
+		(profile.CaptionsNotice == null || Notice(profile.CaptionsNotice, HostedVoiceConsentCopy.Captions(profile.Language, profile.HasGuidedQuestions))) &&
 		profile.Questions.All(q => q?.Key is { Length: > 0 and <= 32 } && q.Key.All(char.IsAsciiLetterOrDigit) &&
-			q.Label is { Length: > 0 and <= 120 } && !q.Label.Any(char.IsControl) && Audio(q.AudioUrl)) &&
+			!q.Key.Equals(HostedVoiceBranches.Finish, StringComparison.OrdinalIgnoreCase) &&
+			!q.Key.Equals(HostedVoiceBranches.Dispatcher, StringComparison.OrdinalIgnoreCase) && ValidLabel(q.Label) && Audio(q.AudioUrl)) &&
 		profile.Questions.Select(q => q.Key).Distinct(StringComparer.OrdinalIgnoreCase).Count() == profile.Questions.Length &&
-		HostedDispatchAiLanguages.AllowsKeyterms(profile.Keyterms);
+		ValidBranches(profile) && HostedDispatchAiLanguages.AllowsKeyterms(profile.Keyterms);
+
+	private static bool ValidBranches(HostedVoiceProfile profile)
+	{
+		var reachable = new HashSet<int> { 0 };
+		for (var index = 0; index < profile.Questions.Length; index++)
+		{
+			var question = profile.Questions[index];
+			if (!reachable.Contains(index))
+				return false;
+			if (!question.UsesKeypad)
+			{
+				if (!ValidDestination(HostedVoiceBranches.Next(profile, index, null), index))
+					return false;
+				continue;
+			}
+
+			if (question.Destination != null || question.Choices.Length > HostedVoiceBranches.MaximumChoices ||
+				question.Choices.Any(choice => choice?.Digit is not { Length: 1 } || choice.Digit[0] is < '1' or > '9' ||
+					!ValidLabel(choice.Label) || !ValidDestination(choice.Destination, index)) ||
+				question.Choices.Select(choice => choice.Digit).Distinct().Count() != question.Choices.Length)
+				return false;
+		}
+		return true;
+
+		bool ValidDestination(string key, int from)
+		{
+			if (key is HostedVoiceBranches.Finish or HostedVoiceBranches.Dispatcher)
+				return true;
+			var next = HostedVoiceBranches.Find(profile, key);
+			if (next <= from)
+				return false;
+			reachable.Add(next);
+			return true;
+		}
+	}
+
+	private static bool ValidLabel(string label) => label is { Length: > 0 and <= 120 } &&
+		!string.IsNullOrWhiteSpace(label) && !label.Any(char.IsControl);
 
 	private static bool Notice(HostedVoiceNotice notice, string requiredText) =>
 		requiredText != null && notice?.Text == requiredText && Audio(notice.AudioUrl);

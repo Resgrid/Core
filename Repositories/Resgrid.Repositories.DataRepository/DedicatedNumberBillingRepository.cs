@@ -62,7 +62,7 @@ namespace Resgrid.Repositories.DataRepository
 		}
 
 		public Task<DedicatedNumberBillingAccount> FindRetiredSubscriptionAsync(string provider, bool testMode, string subscriptionId) =>
-			string.IsNullOrWhiteSpace(subscriptionId) ? Task.FromResult<DedicatedNumberBillingAccount>(null) :
+			string.IsNullOrWhiteSpace(provider) || string.IsNullOrWhiteSpace(subscriptionId) ? Task.FromResult<DedicatedNumberBillingAccount>(null) :
 				QueryFirstOrDefaultAsync<DedicatedNumberBillingAccount>(
 					$"SELECT {Cols("Provider", "SubscriptionId", "DepartmentId", "CustomerId", "PlanAddonId", "PriceId")} FROM {Tbl(RetiredTable)} " +
 					$"WHERE {Col("Provider")} = {P}Provider AND {Col("IsTestMode")} = {P}IsTestMode AND {Col("SubscriptionId")} = {P}SubscriptionId",

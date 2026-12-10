@@ -55,6 +55,24 @@ namespace Resgrid.Services
 					PushSoundTypes.ModernDeskQueueAlert, honourBreak: true, cancellationToken);
 		}
 
+		public async Task NotifyLanguageMatchAsync(DispatcherQueueItem item, string userId, CancellationToken cancellationToken = default)
+		{
+			if (!string.Equals(item?.AssignedUserId, userId, StringComparison.OrdinalIgnoreCase) ||
+				string.IsNullOrWhiteSpace(userId) || item.State != (int)DispatcherQueueItemStates.Accepted)
+				return;
+			try
+			{
+				if (!await _dispatchAccessService.CanUseDispatchAsync(item.DepartmentId, userId))
+					return;
+				await SendAsync(item.DepartmentId, userId, "Language match available", "Open the Desk to check handoff options.",
+					ItemCode(item), PushSoundTypes.ModernDeskMessage, honourBreak: true, cancellationToken);
+			}
+			catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
+			{
+				Logging.LogException(ex, "Dispatcher language availability notification failed.");
+			}
+		}
+
 		public async Task NotifyMessageAsync(DispatcherQueueItem item, string userId, string preview, CancellationToken cancellationToken = default)
 		{
 			if (item == null || string.IsNullOrWhiteSpace(userId))

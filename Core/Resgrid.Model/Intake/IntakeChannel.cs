@@ -284,6 +284,9 @@ namespace Resgrid.Model
 	/// <summary>A message handed to <c>IIntakeService</c> by a transport (SMS, email, chat, webhook, voice).</summary>
 	public class IntakeEnvelope
 	{
+		/// <summary>Explicit language preference supplied by the authorized private SMS ingress.</summary>
+		public string PrivateSmsLanguage { get; set; }
+
 		/// <summary>The transport (<see cref="IntakeChannelTypes"/>).</summary>
 		public IntakeChannelTypes ChannelType { get; set; }
 
@@ -337,6 +340,8 @@ namespace Resgrid.Model
 
 		/// <summary>Verified hosted voice submissions have their own department and original evidence.</summary>
 		public int? HostedVoiceDepartmentId { get; set; }
+		/// <summary>An ambiguous master-number message explicitly confirmed on a verified private number.</summary>
+		public int? RecoveredSmsDepartmentId { get; set; }
 	}
 
 	/// <summary>The outcome of one intake message.</summary>

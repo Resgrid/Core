@@ -2,12 +2,15 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
+using System.Xml.Linq;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Primitives;
 using Moq;
 using NUnit.Framework;
+using Resgrid.Config;
 using Resgrid.Model;
 using Resgrid.Model.Repositories;
 using Resgrid.Model.Services;
@@ -36,6 +39,8 @@ namespace Resgrid.Tests.Web.Services
 		private Mock<IDispatcherDeskPendingCalls> _pendingCalls;
 		private Mock<ICallsService> _calls;
 		private Mock<IDepartmentsService> _departments;
+		private Mock<IVoiceIntakeService> _privateVoice;
+		private IEncryptionService _callbackEncryption;
 		private Mock<IDepartmentSettingsService> _settings;
 		private Mock<ITwilioVoiceResponseService> _tts;
 		private Mock<IDepartmentPhoneNumbersService> _phoneNumbers;
@@ -94,6 +99,8 @@ namespace Resgrid.Tests.Web.Services
 			_departments.Setup(x => x.GetDepartmentByIdAsync(DepartmentId, It.IsAny<bool>()))
 				.ReturnsAsync(new Department { DepartmentId = DepartmentId, ManagingUserId = "admin-1" });
 			_settings = new Mock<IDepartmentSettingsService>();
+			_privateVoice = new Mock<IVoiceIntakeService>();
+			_callbackEncryption = new EncryptionService();
 
 			_tts = new Mock<ITwilioVoiceResponseService>();
 			_tts.Setup(x => x.AppendPromptAsync(It.IsAny<VoiceResponse>(), It.IsAny<string>(), It.IsAny<CancellationToken>(), It.IsAny<string>()))
@@ -122,13 +129,73 @@ namespace Resgrid.Tests.Web.Services
 			context.Request.Form = new FormCollection(form.ToDictionary(x => x.Name, x => new StringValues(x.Value)));
 
 			return new DispatcherVoiceController(_items.Object, _routing.Object, _voice.Object, _config.Object, _pendingCalls.Object, _calls.Object,
-				_departments.Object, _settings.Object, _tts.Object, Mock.Of<IDispatcherPresenceService>(), _phoneNumbers.Object, Mock.Of<IPrivateVoiceConferenceService>())
+				_departments.Object, _settings.Object, _tts.Object, Mock.Of<IDispatcherPresenceService>(), _phoneNumbers.Object, Mock.Of<IPrivateVoiceConferenceService>(),
+				_callbackEncryption, _privateVoice.Object)
 			{
 				ControllerContext = new ControllerContext { HttpContext = context }
 			};
 		}
 
 		private static string Content(ActionResult result) => ((ContentResult)result).Content;
+
+		[Test, NonParallelizable]
+		public async System.Threading.Tasks.Task Failed_alternate_with_no_desk_item_accepts_only_the_confirmed_callers_callback()
+		{
+			const string callSid = "CA11111111111111111111111111111111";
+			const string account = "AC11111111111111111111111111111111";
+			const string from = "+15555550101", number = "+15555550102", fallback = "+15555550103";
+			var previous = (IntakeConfig.PrivateDeskVoiceEnabled, IntakeConfig.PrivateDeskConnectAudioUrl, IntakeConfig.PrivateDeskRequestCallbackAudioUrl,
+				IntakeConfig.PrivateDeskCallbackSavedAudioUrl, NumberProviderConfig.TwilioAccountSid);
+			try
+			{
+				IntakeConfig.PrivateDeskVoiceEnabled = true;
+				IntakeConfig.PrivateDeskConnectAudioUrl = null;
+				IntakeConfig.PrivateDeskRequestCallbackAudioUrl = "https://audio.example/request.wav";
+				IntakeConfig.PrivateDeskCallbackSavedAudioUrl = "https://audio.example/saved.wav";
+				NumberProviderConfig.TwilioAccountSid = account;
+				var active = new DepartmentPhoneNumber { DepartmentId = DepartmentId, DepartmentPhoneNumberId = "private-42", PhoneNumber = number,
+					Status = (int)DepartmentPhoneNumberStatuses.Active, VoiceCapable = true };
+				_phoneNumbers.Setup(x => x.GetByNumberAsync(number)).ReturnsAsync(active);
+				_privateVoice.Setup(x => x.CheckVoiceEntryAsync(active, from, It.IsAny<DateTime>()))
+					.ReturnsAsync(new VoiceIntakeRouting { Route = VoiceIntakeRoutes.PublicVoice });
+				_config.Setup(x => x.GetConfigAsync(DepartmentId, true)).ReturnsAsync(new DispatcherDeskConfig
+				{
+					Enabled = true, RoutePrivateNumberVoice = true, RouteVoice = true, PrivateNumberVoiceFallback = fallback
+				});
+				_routing.Setup(x => x.EnqueueAsync(It.Is<DispatcherEnqueueRequest>(item => item.PrivateVoiceCallbackRequested),
+						It.IsAny<CancellationToken>()))
+					.ReturnsAsync(new DispatcherRouteResult { Item = new DispatcherQueueItem
+					{
+						Kind = (int)DispatcherQueueItemKinds.Voice, DepartmentId = DepartmentId, ExternalReference = callSid, SourceAddress = from,
+						TargetAddress = number, PrivateVoiceFallbackNumber = fallback, PrivateVoiceCallbackRequestedOn = DateTime.UtcNow
+					} });
+
+				var handler = new DispatcherInboundVoiceHandler(_settings.Object, _config.Object, _routing.Object, _voice.Object,
+					Mock.Of<ILimitsService>(), _callbackEncryption);
+				var dial = await handler.HandlePrivateAsync(active, from, callSid, fallback, "es");
+				var dialTicket = Ticket(dial, "Dial");
+				var failedDial = await Controller(("AccountSid", account), ("CallSid", callSid), ("From", from), ("To", number),
+					("DialCallStatus", "no-answer")).PrivateFallbackComplete(null, dialTicket);
+				var choiceTicket = Ticket(Content(failedDial), "Gather");
+				var pressedOne = Controller(("AccountSid", account), ("CallSid", callSid), ("From", from), ("To", number), ("Digits", "1"));
+
+				Content(await pressedOne.PrivateFallbackCallback(null, dialTicket)).Should().NotContain("saved.wav");
+				Content(await pressedOne.PrivateFallbackCallback(null, choiceTicket)).Should().Contain("saved.wav");
+				_routing.Verify(x => x.EnqueueAsync(It.Is<DispatcherEnqueueRequest>(item => item.PrivateVoiceCallbackRequested &&
+					item.ReporterLanguage == "es" && item.ExternalReference == callSid), It.IsAny<CancellationToken>()), Times.Once);
+			}
+			finally
+			{
+				(IntakeConfig.PrivateDeskVoiceEnabled, IntakeConfig.PrivateDeskConnectAudioUrl, IntakeConfig.PrivateDeskRequestCallbackAudioUrl,
+					IntakeConfig.PrivateDeskCallbackSavedAudioUrl, NumberProviderConfig.TwilioAccountSid) = previous;
+			}
+
+			static string Ticket(string xml, string verb)
+			{
+				var action = XDocument.Parse(xml).Root.Element(verb).Attribute("action").Value;
+				return QueryHelpers.ParseQuery(new Uri(action).Query)["recovery"];
+			}
+		}
 
 		[Test]
 		public async System.Threading.Tasks.Task Private_voice_overflow_dials_staff_without_recording_or_transcribing()

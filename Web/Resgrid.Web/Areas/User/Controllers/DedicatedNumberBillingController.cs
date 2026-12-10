@@ -51,8 +51,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var returnTo = Request.HasFormContentType && string.Equals(Request.Form["returnTo"], ReturnToNumberPage, StringComparison.Ordinal)
 				? DedicatedNumberCheckoutReturns.NumberPage
 				: DedicatedNumberCheckoutReturns.BillingPage;
-			var checkout = await _billing.BeginCheckoutAsync(DepartmentId, returnTo);
-			return checkout == null ? null : new AddonCheckoutStart(checkout.Provider, checkout.Url, checkout.TransactionId);
+			var quoteRevision = Request.HasFormContentType ? Request.Form["quoteRevision"].ToString() : null;
+			var checkout = await _billing.BeginCheckoutAsync(DepartmentId, returnTo, string.IsNullOrWhiteSpace(quoteRevision) ? null : quoteRevision);
+			return checkout == null ? null : new AddonCheckoutStart(checkout.Provider, checkout.Url, checkout.TransactionId, checkout.QuoteChanged);
 		}
 
 		/// <summary>

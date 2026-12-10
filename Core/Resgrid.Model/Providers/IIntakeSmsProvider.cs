@@ -24,6 +24,7 @@ namespace Resgrid.Model.Providers
 	/// </summary>
 	public interface IIntakeSmsProvider
 	{
+		Task<IntakeSmsSendResult> SendReviewedAsync(string toNumber, string expectedText, int departmentId, int maxLength, System.Uri statusCallback, CancellationToken cancellationToken = default);
 		Task<IntakeSmsSendResult> SendAsync(string toNumber, string text, int departmentId, int maxLength, CancellationToken cancellationToken = default);
 	}
 }

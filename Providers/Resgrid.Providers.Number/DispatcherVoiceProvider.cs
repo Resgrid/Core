@@ -95,6 +95,27 @@ namespace Resgrid.Providers.NumberProvider
 			}
 		}
 
+		public async Task<bool> IsCallTerminalAsync(string callSid, CancellationToken cancellationToken = default)
+		{
+			if (string.IsNullOrWhiteSpace(callSid))
+				return true;
+
+			try
+			{
+				TwilioClient.Init(Config.NumberProviderConfig.TwilioAccountSid, Config.NumberProviderConfig.TwilioAuthToken);
+				var call = await CallResource.FetchAsync(callSid).WaitAsync(TimeSpan.FromSeconds(3), cancellationToken);
+				return call?.Status?.ToString() is "completed" or "busy" or "failed" or "no-answer" or "canceled";
+			}
+			catch (Twilio.Exceptions.ApiException error) when (error.Code == 20404)
+			{
+				return true;
+			}
+			catch (Exception error) when (error is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
+			{
+				return false;
+			}
+		}
+
 		public async Task<bool> IsConferenceParticipantAsync(string conferenceSid, string callSid, CancellationToken cancellationToken = default)
 		{
 			if (string.IsNullOrWhiteSpace(conferenceSid) || string.IsNullOrWhiteSpace(callSid) || cancellationToken.IsCancellationRequested)

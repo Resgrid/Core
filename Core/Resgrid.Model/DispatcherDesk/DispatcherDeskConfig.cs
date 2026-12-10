@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
-using System.Text.RegularExpressions;
 using ProtoBuf;
 
 namespace Resgrid.Model
@@ -188,7 +187,8 @@ namespace Resgrid.Model
 		public string GetPrivateNumberVoiceFallback()
 		{
 			var phone = PrivateNumberVoiceFallback?.Trim();
-			return phone is { Length: >= 9 and <= 16 } && Regex.IsMatch(phone, @"\A\+[1-9][0-9]{7,14}\z") ? phone : null;
+			return phone is { Length: >= 9 and <= 16 } && phone[0] == '+' &&
+				phone[1] is >= '1' and <= '9' && phone.AsSpan(2).IndexOfAnyExceptInRange('0', '9') < 0 ? phone : null;
 		}
 
 		public int EffectiveMaxActiveItems() => Clamp(MaxActiveItemsPerDispatcher, 1, 10, DefaultMaxActiveItems);

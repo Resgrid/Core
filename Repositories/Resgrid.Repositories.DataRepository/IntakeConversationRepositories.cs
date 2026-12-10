@@ -96,6 +96,20 @@ namespace Resgrid.Repositories.DataRepository
 				new { ChannelType = channelType, Participant = participantAddress, Since = DatabaseTimestamp(activeSince) });
 		}
 
+		public async Task<List<IntakeConversation>> GetSmsReplyCandidatesAsync(string participantAddress, string replyFrom, DateTime activeSince, bool optOut)
+		{
+			var activity = optOut ? $"{Col("State")} = {Open}" : $"{Col("LastActivityOn")} >= {P}Since";
+			var sql = $"""
+				SELECT * FROM {Tbl(Table)}
+				WHERE {Col("ChannelType")} = {P}Sms AND {Col("ParticipantAddress")} = {CaseInsensitive("Participant")}
+					AND {Col("ReplyFromAddress")} = {P}ReplyFrom AND {activity}
+				""";
+			return (await QueryAsync<IntakeConversation>(sql, new
+			{
+				Sms = (int)IntakeChannelTypes.Sms, Participant = participantAddress, ReplyFrom = replyFrom, Since = DatabaseTimestamp(activeSince)
+			})).ToList();
+		}
+
 		public Task<IntakeConversation> GetLatestForCallAsync(int departmentId, int callId)
 		{
 			var where = $"WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("CallId")} = {P}CallId ORDER BY {Col("State")} ASC, {Col("StartedOn")} DESC";
@@ -106,16 +120,26 @@ namespace Resgrid.Repositories.DataRepository
 			return QueryFirstOrDefaultAsync<IntakeConversation>(sql, new { DepartmentId = departmentId, CallId = callId });
 		}
 
+		public async Task<IReadOnlyList<IntakeConversation>> GetAllForCallAsync(int departmentId, int callId, int take, CancellationToken token)
+		{
+			var paging = IsPostgres ? $"LIMIT {P}Take" : $"OFFSET 0 ROWS FETCH NEXT {P}Take ROWS ONLY";
+			return (await QueryAsync<IntakeConversation>($"""
+				SELECT * FROM {Tbl(Table)} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("CallId")} = {P}CallId
+				ORDER BY {Col("IntakeConversationId")} {paging}
+				""", new { DepartmentId = departmentId, CallId = callId, Take = Math.Clamp(take, 1, 128) }, token)).ToList();
+		}
+
 		public async Task<bool> HasUniqueSmsReplyRouteAsync(IntakeConversation thread, DateTime activeSince, CancellationToken cancellationToken)
 		{
 			var sql = $"""
 				SELECT CASE WHEN COUNT(*) = 1 AND MAX(CASE WHEN {Col("IntakeConversationId")} = {P}ThreadId AND {Col("DepartmentId")} = {P}DepartmentId
+					AND {Col("State")} = {Open} AND {Col("OptedOut")} = {P}OptedOut
 					THEN 1 ELSE 0 END) = 1 THEN 1 ELSE 0 END FROM {Tbl(Table)}
 				WHERE {Col("ChannelType")} = {P}Sms AND {Col("ParticipantAddress")} = {CaseInsensitive("Participant")}
-					AND {Col("ReplyFromAddress")} = {P}ReplyFrom AND {Col("State")} = {Open} AND {Col("LastActivityOn")} >= {P}Since
+					AND {Col("ReplyFromAddress")} = {P}ReplyFrom AND {Col("LastActivityOn")} >= {P}Since
 				""";
 			return await ScalarAsync<int>(sql, new { ThreadId = thread.IntakeConversationId, thread.DepartmentId,
-				Sms = (int)IntakeChannelTypes.Sms, Participant = thread.ParticipantAddress, ReplyFrom = thread.ReplyFromAddress,
+				Sms = (int)IntakeChannelTypes.Sms, Participant = thread.ParticipantAddress, ReplyFrom = thread.ReplyFromAddress, OptedOut = false,
 				Since = DatabaseTimestamp(activeSince) }, cancellationToken) == 1;
 		}
 

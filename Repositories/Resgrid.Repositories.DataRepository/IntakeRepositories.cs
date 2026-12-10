@@ -10,6 +10,7 @@ using Resgrid.Model;
 using Resgrid.Model.Repositories;
 using Resgrid.Model.Repositories.Connection;
 using Resgrid.Model.Repositories.Queries;
+using Resgrid.Model.Services;
 using Resgrid.Repositories.DataRepository.Configs;
 
 namespace Resgrid.Repositories.DataRepository
@@ -441,15 +442,23 @@ namespace Resgrid.Repositories.DataRepository
 				new { CallSid = providerCallId });
 		}
 
-		public async Task<bool> TryInsertAsync(VoiceIntakeSession session, CancellationToken cancellationToken = default, int? monthlyLimit = null)
+		public Task<bool> TryInsertAsync(VoiceIntakeSession session, CancellationToken cancellationToken = default, int? monthlyLimit = null)
 		{
-			if (session == null)
-				throw new ArgumentNullException(nameof(session));
+			ArgumentNullException.ThrowIfNull(session);
+			Utf8WriteGuard.Sanitize(session);
+			return TryAdmitAsync(session.DepartmentId, session.ProviderCallId, session.StartedOn, monthlyLimit, session, cancellationToken);
+		}
+
+		public Task<bool> TryReserveHostedStartAsync(int departmentId, string providerCallId, DateTime startedOn, int limit, CancellationToken cancellationToken) =>
+			TryAdmitAsync(departmentId, providerCallId, startedOn, limit, null, cancellationToken);
+
+		private async Task<bool> TryAdmitAsync(int departmentId, string providerCallId, DateTime startedOn, int? monthlyLimit,
+			VoiceIntakeSession session, CancellationToken cancellationToken)
+		{
 			if (UnitOfWork.Transaction != null)
 				throw new InvalidOperationException("Voice intake admission requires its own transaction.");
 
-			Utf8WriteGuard.Sanitize(session);
-			var callKey = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(session.ProviderCallId.ToUpperInvariant())));
+			var callKey = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(providerCallId.ToUpperInvariant())));
 			await using var connection = ConnectionProvider.Create();
 			await connection.OpenAsync(cancellationToken);
 			await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
@@ -459,7 +468,7 @@ namespace Resgrid.Repositories.DataRepository
 			// Serialize the count and the insert for the department across application instances.
 			if (IsPostgres)
 			{
-				await connection.ExecuteAsync(Command("SELECT pg_advisory_xact_lock(475, @DepartmentId)", new { session.DepartmentId }));
+				await connection.ExecuteAsync(Command("SELECT pg_advisory_xact_lock(475, @DepartmentId)", new { DepartmentId = departmentId }));
 			}
 			else
 			{
@@ -468,13 +477,21 @@ namespace Resgrid.Repositories.DataRepository
 					EXEC @Result = sp_getapplock @Resource = @Resource, @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = 3000;
 					SELECT @Result;
 					""";
-				if (await connection.ExecuteScalarAsync<int>(Command(lockSql, new { Resource = $"VoiceIntakeStarts:{session.DepartmentId}" })) < 0)
+				if (await connection.ExecuteScalarAsync<int>(Command(lockSql, new { Resource = $"VoiceIntakeStarts:{departmentId}" })) < 0)
 					throw new TimeoutException("Could not reserve a voice intake start.");
 			}
 
-			var monthStart = new DateTime(session.StartedOn.Year, session.StartedOn.Month, 1, 0, 0, 0, DateTimeKind.Utc);
+			if (session == null)
+			{
+				var priorDepartment = await connection.QueryFirstOrDefaultAsync<int?>(Command(
+					$"SELECT {Col("DepartmentId")} FROM {Tbl(StartsTable)} WHERE {Col("CallKey")} = {P}CallKey", new { CallKey = callKey }));
+				if (priorDepartment.HasValue)
+					return priorDepartment.Value == departmentId;
+			}
+
+			var monthStart = new DateTime(startedOn.Year, startedOn.Month, 1, 0, 0, 0, DateTimeKind.Utc);
 			if (monthlyLimit is int limit && (limit <= 0 || await connection.ExecuteScalarAsync<int>(
-				Command(CountStartsSql(), CountParameters(session.DepartmentId, monthStart, monthStart.AddMonths(1)))) >= limit))
+				Command(CountStartsSql(), CountParameters(departmentId, monthStart, monthStart.AddMonths(1)))) >= limit))
 				return false;
 
 			var recordStart = IsPostgres
@@ -485,8 +502,14 @@ namespace Resgrid.Repositories.DataRepository
 				  $"(SELECT 1 FROM {Tbl(StartsTable)} WITH (UPDLOCK, HOLDLOCK) WHERE {Col("CallKey")} = {P}CallKey)";
 
 			if (await connection.ExecuteAsync(Command(recordStart, new
-				{ CallKey = callKey, session.DepartmentId, StartedOn = DatabaseTimestamp(session.StartedOn) })) != 1)
+				{ CallKey = callKey, DepartmentId = departmentId, StartedOn = DatabaseTimestamp(startedOn) })) != 1)
 				return false;
+
+			if (session == null)
+			{
+				await transaction.CommitAsync(cancellationToken);
+				return true;
+			}
 
 			var values = string.Join(", ", Array.ConvertAll(InsertColumns, c => P + c));
 			var sql = IsPostgres
@@ -557,15 +580,28 @@ namespace Resgrid.Repositories.DataRepository
 		public async Task<int> PurgeStartedBeforeAsync(DateTime before, bool keepCarrierCleanup, CancellationToken cancellationToken = default)
 		{
 			var parameters = new { Before = DatabaseTimestamp(before) };
+			const string controls = "HostedDispatchEvidenceControls";
+			var controlsInstalled = await ScalarAsync<int>(IsPostgres
+				? "SELECT CASE WHEN to_regclass('public.hosteddispatchevidencecontrols') IS NULL THEN 0 ELSE 1 END"
+				: "SELECT CASE WHEN OBJECT_ID('dbo.HostedDispatchEvidenceControls','U') IS NULL THEN 0 ELSE 1 END",
+				null, cancellationToken) == 1;
+			var oldUnheld = $"{Col("StartedOn")} < {P}Before";
+			if (controlsInstalled)
+				oldUnheld += " " + $"""
+					AND NOT EXISTS (SELECT 1 FROM {Tbl(controls)} h WHERE h.{Col("DepartmentId")} = {Col(Table)}.{Col("DepartmentId")}
+						AND h.{Col("CallId")} = {Col(Table)}.{Col("CallId")} AND h.{Col("State")} = {(int)HostedDispatchEvidenceCaseState.Held}
+						AND h.{Col("Revision")} = (SELECT MAX(r.{Col("Revision")}) FROM {Tbl(controls)} r
+							WHERE r.{Col("DepartmentId")} = h.{Col("DepartmentId")} AND r.{Col("CallId")} = h.{Col("CallId")}))
+					""";
 			if (!keepCarrierCleanup)
-				return await ExecuteAsync($"DELETE FROM {Tbl(Table)} WHERE {Col("StartedOn")} < {P}Before", parameters, cancellationToken);
+				return await ExecuteAsync($"DELETE FROM {Tbl(Table)} WHERE {oldUnheld}", parameters, cancellationToken);
 
 			// A recording still at the carrier keeps its session (the sid worker 80 deletes it by); its transcript expires all the same.
 			var carrierCopyLeft = $"({Col("RecordingSid")} IS NOT NULL AND {Col("RecordingCarrierDeletedOn")} IS NULL)";
 			await ExecuteAsync(
-				$"UPDATE {Tbl(Table)} SET {Col("AnswersJson")} = NULL WHERE {Col("StartedOn")} < {P}Before AND {carrierCopyLeft} AND {Col("AnswersJson")} IS NOT NULL",
+				$"UPDATE {Tbl(Table)} SET {Col("AnswersJson")} = NULL WHERE {oldUnheld} AND {carrierCopyLeft} AND {Col("AnswersJson")} IS NOT NULL",
 				parameters, cancellationToken);
-			return await ExecuteAsync($"DELETE FROM {Tbl(Table)} WHERE {Col("StartedOn")} < {P}Before AND NOT {carrierCopyLeft}", parameters, cancellationToken);
+			return await ExecuteAsync($"DELETE FROM {Tbl(Table)} WHERE {oldUnheld} AND NOT {carrierCopyLeft}", parameters, cancellationToken);
 		}
 
 		/// <summary>

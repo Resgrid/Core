@@ -26,7 +26,10 @@ namespace Resgrid.Model.Repositories
 		Task<bool> HasUniqueSmsReplyRouteAsync(IntakeConversation thread, DateTime activeSince, CancellationToken cancellationToken);
 
 		/// <summary>The newest thread (open or closed) feeding the call.</summary>
+		Task<List<IntakeConversation>> GetSmsReplyCandidatesAsync(string participantAddress, string replyFrom, DateTime activeSince, bool optOut);
+
 		Task<IntakeConversation> GetLatestForCallAsync(int departmentId, int callId);
+		Task<IReadOnlyList<IntakeConversation>> GetAllForCallAsync(int departmentId, int callId, int take, CancellationToken token);
 
 		/// <summary>Open threads with no activity since <paramref name="idleBefore"/>, oldest first.</summary>
 		Task<List<IntakeConversation>> GetOpenIdleAsync(DateTime idleBefore, int take);

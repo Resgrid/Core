@@ -544,7 +544,7 @@ namespace Resgrid.Tests.Repositories
 			account.PriceId = "price_current";
 			account.SubscriptionId = "sub_current";
 			await billing.SaveAsync(account);
-			unitOfWork.CommitChanges();
+			await unitOfWork.CommitChangesAsync();
 
 			var retired = await billing.FindRetiredSubscriptionAsync("Stripe", false, "sub_previous");
 			retired.DepartmentId.Should().Be(55);

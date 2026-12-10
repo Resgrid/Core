@@ -193,6 +193,9 @@ namespace Resgrid.Tests.Services.DispatcherDesk
 			public Task<IEnumerable<int>> GetDepartmentsWithOpenItemsAsync() =>
 				Task.FromResult<IEnumerable<int>>(List.Where(x => x.State < (int)DispatcherQueueItemStates.Completed).Select(x => x.DepartmentId).Distinct().ToList());
 
+			public Task<IEnumerable<DispatcherQueueItem>> GetConferenceRecoveryItemsAsync(CancellationToken cancellationToken) =>
+				Task.FromResult<IEnumerable<DispatcherQueueItem>>(List.Where(x => x.PrivateVoiceConferenceState != null).Select(Clone).ToList());
+
 			public Task<IEnumerable<DispatcherQueueItem>> GetCreatedInRangeAsync(int departmentId, DateTime fromUtc, DateTime toUtc) =>
 				Task.FromResult<IEnumerable<DispatcherQueueItem>>(List.Where(x => x.DepartmentId == departmentId && x.CreatedOn >= fromUtc && x.CreatedOn < toUtc).Select(Clone).ToList());
 

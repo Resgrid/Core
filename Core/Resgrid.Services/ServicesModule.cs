@@ -847,7 +847,16 @@ namespace Resgrid.Services
 			// Dispatcher desk (M0324): presence, breaks and the conversation service reach routing through Lazy<> (it calls back
 			// into them), routing reaches calls through Lazy<> (call services notify the desk).
 			builder.RegisterType<DispatcherDeskConfigService>().As<IDispatcherDeskConfigService>().InstancePerLifetimeScope();
+			builder.RegisterType<DispatcherLanguageAvailabilityService>().As<IDispatcherLanguageAvailabilityService>().InstancePerLifetimeScope();
 			builder.RegisterType<HostedDispatchLanguageApprovalService>().As<IHostedDispatchLanguageApprovalService>().InstancePerLifetimeScope();
+			builder.RegisterType<HostedDispatchAmbiguousSmsService>().As<IHostedDispatchAmbiguousSmsService>().InstancePerLifetimeScope();
+			builder.RegisterType<HostedDispatchEvidenceRetentionService>().As<IHostedDispatchEvidenceRetentionService>().InstancePerLifetimeScope();
+			builder.RegisterType<HostedDispatchCaptionArchive>().As<IHostedDispatchCaptionArchive>().InstancePerLifetimeScope();
+			builder.RegisterType<HostedDispatchCaseArchive>().As<IHostedDispatchCaseArchive>().InstancePerLifetimeScope();
+			builder.RegisterType<HostedDispatchLegacyRecordingArchive>().As<IHostedDispatchLegacyRecordingArchive>().InstancePerLifetimeScope();
+			builder.RegisterType<ReviewedSmsDeliveryService>().As<IReviewedSmsDeliveryService>().InstancePerLifetimeScope();
+			builder.RegisterType<ReporterSiteDirectoryService>().As<IReporterSiteDirectoryService>().InstancePerLifetimeScope();
+			builder.RegisterType<ReporterLocationService>().As<IReporterLocationService>().InstancePerLifetimeScope();
 			builder.RegisterType<HostedDispatchSmsConsentService>().As<IHostedDispatchSmsConsentService>().InstancePerLifetimeScope();
 			builder.RegisterType<HostedDispatchVoiceProfileService>().As<IHostedDispatchVoiceProfileService>().InstancePerLifetimeScope();
 			builder.RegisterType<HostedDispatchVoiceIntakeService>().As<IHostedDispatchVoiceIntakeService>().InstancePerLifetimeScope();

@@ -1151,6 +1151,7 @@ namespace Resgrid.Tests.Intake
 		public async Task pin_and_communication_test_replies_are_answered_before_the_thread()
 		{
 			OpenThread();
+			_communicationTests.Setup(c => c.RecordSmsResponseAsync("CT-ABC123", "15305550199")).ReturnsAsync(true);
 
 			await Controller().IncomingMessage(Text(to: Master, body: "OPEN 123456"));
 			await Controller().IncomingMessage(Text(to: Master, body: "CT-ABC123"));

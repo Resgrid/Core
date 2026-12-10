@@ -2,26 +2,33 @@ using FluentMigrator;
 
 namespace Resgrid.Providers.Migrations.Migrations;
 
-[Migration(483)]
+[Migration(483, TransactionBehavior.None)]
 public sealed class M0483_AddPrivateDeskConference : Migration
 {
 	public override void Up()
 	{
-		Alter.Table("DispatcherQueueItems")
-			.AddColumn("PrivateVoiceConferenceState").AsString(4000).Nullable()
-			.AddColumn("PrivateVoiceHandoffUserId").AsString(128).Nullable()
-			.AddColumn("PrivateVoiceHandoffExpiresOn").AsDateTime2().Nullable();
-		Execute.Sql("""
-			CREATE UNIQUE INDEX UX_DispatcherQueueItems_PrivateVoiceHandoff ON DispatcherQueueItems (DepartmentId, PrivateVoiceHandoffUserId)
-			WHERE PrivateVoiceHandoffUserId IS NOT NULL AND State < 3;
-			""");
+		var table = Schema.Table("DispatcherQueueItems");
+		if (!table.Column("PrivateVoiceConferenceState").Exists())
+			Alter.Table("DispatcherQueueItems").AddColumn("PrivateVoiceConferenceState").AsString(4000).Nullable();
+		if (!table.Column("PrivateVoiceHandoffUserId").Exists())
+			Alter.Table("DispatcherQueueItems").AddColumn("PrivateVoiceHandoffUserId").AsString(128).Nullable();
+		if (!table.Column("PrivateVoiceHandoffExpiresOn").Exists())
+			Alter.Table("DispatcherQueueItems").AddColumn("PrivateVoiceHandoffExpiresOn").AsDateTime2().Nullable();
+
+		// The shared helper builds offline only on editions that lack online index support.
+		Execute.Sql(SqlServerOnlineIndex.Create("UX_DispatcherQueueItems_PrivateVoiceHandoff", "DispatcherQueueItems",
+			["[DepartmentId]", "[PrivateVoiceHandoffUserId]"], unique: true, filter: "[PrivateVoiceHandoffUserId] IS NOT NULL AND [State] < 3"));
 	}
 
 	public override void Down()
 	{
-		Execute.Sql("DROP INDEX UX_DispatcherQueueItems_PrivateVoiceHandoff ON DispatcherQueueItems;");
-		Delete.Column("PrivateVoiceHandoffExpiresOn").FromTable("DispatcherQueueItems");
-		Delete.Column("PrivateVoiceHandoffUserId").FromTable("DispatcherQueueItems");
-		Delete.Column("PrivateVoiceConferenceState").FromTable("DispatcherQueueItems");
+		Execute.Sql("DROP INDEX IF EXISTS UX_DispatcherQueueItems_PrivateVoiceHandoff ON DispatcherQueueItems;");
+		var table = Schema.Table("DispatcherQueueItems");
+		if (table.Column("PrivateVoiceHandoffExpiresOn").Exists())
+			Delete.Column("PrivateVoiceHandoffExpiresOn").FromTable("DispatcherQueueItems");
+		if (table.Column("PrivateVoiceHandoffUserId").Exists())
+			Delete.Column("PrivateVoiceHandoffUserId").FromTable("DispatcherQueueItems");
+		if (table.Column("PrivateVoiceConferenceState").Exists())
+			Delete.Column("PrivateVoiceConferenceState").FromTable("DispatcherQueueItems");
 	}
 }

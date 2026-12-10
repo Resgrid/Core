@@ -35,6 +35,9 @@ namespace Resgrid.Model.Providers
 
 		Task<bool> EndCallAsync(string callSid, CancellationToken cancellationToken = default);
 
+		/// <summary>Returns true only when the carrier confirms that the leg is no longer live.</summary>
+		Task<bool> IsCallTerminalAsync(string callSid, CancellationToken cancellationToken = default);
+
 		Task<bool> IsConferenceParticipantAsync(string conferenceSid, string callSid, CancellationToken cancellationToken = default);
 		Task<bool> AnnounceToParticipantAsync(string conferenceSid, string callSid, string audioUrl, CancellationToken cancellationToken = default);
 

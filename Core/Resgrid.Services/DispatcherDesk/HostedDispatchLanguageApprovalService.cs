@@ -27,7 +27,7 @@ public sealed class HostedDispatchLanguageApprovalService(IDepartmentsService de
 		string locale, CancellationToken cancellationToken) => ForOwnerAsync(actor, async department =>
 	{
 		var latest = await LatestAsync(actor.DepartmentId, cancellationToken);
-		var deployment = await EligibleDeploymentAsync(actor.DepartmentId);
+		var deployment = await EligibleDeploymentAsync(actor.DepartmentId, cancellationToken);
 		var current = IsCurrent(latest, department, deployment) ? latest.Purposes : Scope.None;
 
 		return HostedDispatchLanguageApprovalResult<HostedDispatchLanguageApprovalState>.Ok(new(latest?.Revision ?? 0,
@@ -47,8 +47,11 @@ public sealed class HostedDispatchLanguageApprovalService(IDepartmentsService de
 				return null;
 
 			var department = await departments.GetDepartmentByIdAsync(departmentId, bypassCache: true);
-			var deployment = await EligibleDeploymentAsync(departmentId);
-			return department?.DepartmentId == departmentId && IsCurrent(latest, department, deployment) ? latest : null;
+			var deployment = await EligibleDeploymentAsync(departmentId, cancellationToken);
+			if (department?.DepartmentId != departmentId || !IsCurrent(latest, department, deployment))
+				return null;
+			var current = await LatestAsync(departmentId, cancellationToken);
+			return current?.Revision == latest.Revision && deployment.Qualification.ExpiresOnUtc > clock.GetUtcNow() ? latest : null;
 		}
 		catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
 		{
@@ -69,7 +72,7 @@ public sealed class HostedDispatchLanguageApprovalService(IDepartmentsService de
 		if (!HostedDispatchLanguageScope.IsValid(purposes))
 			return HostedDispatchLanguageApprovalResult<HostedDispatchLanguageApprovalPreview>.Refused(ApprovalError.InvalidScope);
 
-		var deployment = await EligibleDeploymentAsync(actor.DepartmentId);
+		var deployment = await EligibleDeploymentAsync(actor.DepartmentId, cancellationToken);
 		if (deployment == null)
 			return HostedDispatchLanguageApprovalResult<HostedDispatchLanguageApprovalPreview>.Refused(ApprovalError.Unavailable);
 		if ((purposes & deployment.Purposes) != purposes)
@@ -77,7 +80,10 @@ public sealed class HostedDispatchLanguageApprovalService(IDepartmentsService de
 
 		var latest = await LatestAsync(actor.DepartmentId, cancellationToken);
 		var notice = Notice(department, deployment, purposes, HostedDispatchLanguageDisclosure.Locale(locale));
-		var expires = clock.GetUtcNow().AddMinutes(10);
+		var now = clock.GetUtcNow();
+		if (deployment.Qualification.ExpiresOnUtc <= now)
+			return HostedDispatchLanguageApprovalResult<HostedDispatchLanguageApprovalPreview>.Refused(ApprovalError.Unavailable);
+		var expires = now.AddMinutes(10);
 		if (expires > deployment.Qualification.ExpiresOnUtc)
 			expires = deployment.Qualification.ExpiresOnUtc;
 
@@ -95,7 +101,7 @@ public sealed class HostedDispatchLanguageApprovalService(IDepartmentsService de
 		if (proof == null || proof.Actor != actor || proof.ExpiresOnUtc <= now || !HostedDispatchLanguageScope.IsValid(proof.Purposes))
 			return HostedDispatchLanguageApprovalResult<HostedDispatchLanguageReceipt>.Refused(ApprovalError.InvalidChallenge);
 
-		var deployment = await EligibleDeploymentAsync(actor.DepartmentId);
+		var deployment = await EligibleDeploymentAsync(actor.DepartmentId, cancellationToken);
 		if (deployment == null)
 			return HostedDispatchLanguageApprovalResult<HostedDispatchLanguageReceipt>.Refused(ApprovalError.Unavailable);
 		if (proof.NumberId != deployment.Number.DepartmentPhoneNumberId || proof.QualificationDigest != deployment.Digest ||
@@ -232,13 +238,13 @@ public sealed class HostedDispatchLanguageApprovalService(IDepartmentsService de
 		}
 	}
 
-	private async Task<EligibleDeployment> EligibleDeploymentAsync(int departmentId)
+	private async Task<EligibleDeployment> EligibleDeploymentAsync(int departmentId, CancellationToken token)
 	{
 		try
 		{
-			return await ReadEligibleDeploymentAsync(departmentId);
+			return await ReadEligibleDeploymentAsync(departmentId, token);
 		}
-		catch (Exception ex)
+		catch (Exception ex) when (ex is not OperationCanceledException || !token.IsCancellationRequested)
 		{
 			// A failure to prove eligibility suspends the approval. The receipt and withdrawal remain accessible.
 			Framework.Logging.LogException(ex, "Hosted dispatch language eligibility could not be verified.");
@@ -246,8 +252,9 @@ public sealed class HostedDispatchLanguageApprovalService(IDepartmentsService de
 		}
 	}
 
-	private async Task<EligibleDeployment> ReadEligibleDeploymentAsync(int departmentId)
+	private async Task<EligibleDeployment> ReadEligibleDeploymentAsync(int departmentId, CancellationToken token)
 	{
+		token.ThrowIfCancellationRequested();
 		if (!HostedDispatchLanguageConfig.Enabled || !HostedDispatchLanguageApprovalChallenge.Available ||
 			HostedDispatchLanguageConfig.ApprovedDeploymentsJson is not { Length: > 2 } deploymentJson)
 			return null;
@@ -258,13 +265,21 @@ public sealed class HostedDispatchLanguageApprovalService(IDepartmentsService de
 			return null;
 
 		var policy = await dataProtection.GetPolicyByDepartmentIdAsync(departmentId, bypassCache: true);
+		token.ThrowIfCancellationRequested();
 		if (policy != null && policy.State != (int)DepartmentDataProtectionState.Disabled)
 			return null;
-		if (!await numberAccess.HasActiveAddonAsync(departmentId) || !await enhancedAi.IsEnabledAsync(departmentId) ||
-			!await enhancedAi.HasActiveAddonAsync(departmentId))
+		if (!await numberAccess.HasActiveAddonAsync(departmentId))
+			return null;
+		token.ThrowIfCancellationRequested();
+		if (!await enhancedAi.IsEnabledAsync(departmentId))
+			return null;
+		token.ThrowIfCancellationRequested();
+		if (!await enhancedAi.HasActiveAddonAsync(departmentId))
 			return null;
 
+		token.ThrowIfCancellationRequested();
 		var number = await numbers.GetActiveForDepartmentAsync(departmentId);
+		token.ThrowIfCancellationRequested();
 		if (number?.DepartmentId != departmentId || number.Status != (int)DepartmentPhoneNumberStatuses.Active ||
 			number.DepartmentPhoneNumberId != qualified.NumberId || string.IsNullOrWhiteSpace(number.PhoneNumber))
 			return null;
@@ -272,6 +287,8 @@ public sealed class HostedDispatchLanguageApprovalService(IDepartmentsService de
 		var available = qualified.Purposes;
 		if (!number.SmsCapable || !number.SmsIntakeEnabled)
 			available &= ~Scope.WrittenTranslation;
+		if (HostedDispatchLanguageConfig.GetAzureTranslatorHost(qualified.AzureTranslatorRegion) == null)
+			available &= ~(Scope.WrittenTranslation | Scope.GuidedVoice | Scope.LiveCaptions | Scope.SpokenReplies);
 
 		if ((available & HostedDispatchLanguageScope.Voice) != 0)
 		{
@@ -281,7 +298,8 @@ public sealed class HostedDispatchLanguageApprovalService(IDepartmentsService de
 				available &= ~HostedDispatchLanguageScope.Voice;
 		}
 
-		return available == Scope.None ? null : new EligibleDeployment(number, qualified, available,
+		token.ThrowIfCancellationRequested();
+		return available == Scope.None || qualified.ExpiresOnUtc <= clock.GetUtcNow() ? null : new EligibleDeployment(number, qualified, available,
 			HostedDispatchLanguageApprovalChallenge.Digest(new { Qualified = qualified, ProtectionEpoch = policy?.PolicyEpoch ?? 0 }));
 	}
 
@@ -325,7 +343,17 @@ public sealed class HostedDispatchLanguageApprovalService(IDepartmentsService de
 		if (row.DepartmentId != departmentId || row.Evidence?.StartsWith("enc2:", StringComparison.Ordinal) != true)
 			throw new CryptographicException("Hosted dispatch language approval has an invalid envelope.");
 
-		var plaintext = encryption.Decrypt(row.Evidence);
+		string plaintext;
+		try
+		{
+			plaintext = encryption.Decrypt(row.Evidence);
+		}
+		catch (CryptographicException) when (!string.IsNullOrEmpty(HostedDispatchLanguageConfig.PreviousApprovalEncryptionKey) &&
+			!string.IsNullOrEmpty(HostedDispatchLanguageConfig.PreviousApprovalEncryptionSalt))
+		{
+			plaintext = EncryptionService.DecryptAesGcm(row.Evidence, HostedDispatchLanguageConfig.PreviousApprovalEncryptionKey,
+				HostedDispatchLanguageConfig.PreviousApprovalEncryptionSalt);
+		}
 		if (plaintext?.StartsWith(EvidencePrefix, StringComparison.Ordinal) != true)
 			throw new CryptographicException("Hosted dispatch language approval has an invalid purpose.");
 

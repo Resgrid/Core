@@ -46,6 +46,14 @@ namespace Resgrid.Services
 			return DecryptWithKey(cipherText, key);
 		}
 
+		internal static string DecryptAesGcm(string cipherText, string password, string salt)
+		{
+			if (!cipherText.StartsWith(GcmPrefix, StringComparison.Ordinal))
+				throw new CryptographicException("An authenticated encryption envelope is required.");
+
+			return DecryptGcm(cipherText[GcmPrefix.Length..], DeriveKey(password, salt));
+		}
+
 		public string EncryptForDepartment(string plainText, int departmentId, string departmentCode)
 		{
 			if (plainText == null) throw new ArgumentNullException(nameof(plainText));

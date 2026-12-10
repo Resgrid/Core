@@ -117,6 +117,10 @@ namespace Resgrid.Model
 		/// <summary>The dispatcher desk's queue item for this conversation, when a desk router took it (desk writes it).</summary>
 		public string DeskItemId { get; set; }
 
+		/// <summary>First-offer input. The desk persists the preference on the linked queue item.</summary>
+		[NotMapped]
+		public string FirstOfferLanguage { get; set; }
+
 		public DateTime StartedOn { get; set; }
 
 		public DateTime? LastInboundOn { get; set; }

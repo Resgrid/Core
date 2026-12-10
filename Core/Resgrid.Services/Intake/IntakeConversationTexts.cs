@@ -7,8 +7,7 @@ namespace Resgrid.Services.Intake
 {
 	/// <summary>
 	/// The fixed texts Resgrid sends on an intake SMS conversation (plan §8 D15/D16) and the call note prefixes that make each message
-	/// read well on any call screen. English only, like the rest of the outbound SMS text (outbound localization gap): the texter is a
-	/// member of the public with no profile language. Em dashes are kept here and in the notes; the SMS path normalizes them to GSM.
+	/// read well on any call screen. An explicit Spanish preference can select the reviewed Spanish welcome. Em dashes are kept here and in the notes; the SMS path normalizes them to GSM.
 	/// </summary>
 	public static class IntakeConversationTexts
 	{
@@ -20,9 +19,12 @@ namespace Resgrid.Services.Intake
 		public const string FallbackFirstName = "a dispatcher";
 
 		/// <summary>D15 hand-off welcome, from the master number; Unassisted adds that a dispatcher will reply.</summary>
-		public static string Welcome(string departmentName, bool unassisted)
+		public static string Welcome(string departmentName, bool unassisted, string language = null)
 		{
 			var name = Department(departmentName);
+			if (language == "es" || language?.StartsWith("es-", StringComparison.Ordinal) == true)
+				return $"{name}: Recibimos su mensaje. Para continuar, responda a este número. " +
+					$"Si hay peligro inmediato, llame al {EmergencyNumber()}. Un operador responderá aquí.";
 			var text = $"{name}: You texted the dispatch number for {name}. We'll continue on this number — reply here. " +
 				$"If this is a life-threatening emergency, call {EmergencyNumber()}.";
 			return unassisted ? text + " A dispatcher will reply here." : text;

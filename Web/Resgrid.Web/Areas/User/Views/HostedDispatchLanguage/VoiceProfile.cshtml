@@ -32,36 +32,51 @@
 						<div class="checkbox">
 							<label><input type="checkbox" name="@(name).Enabled" value="true" checked="@(profile != null)" /> @localizer["VoiceProfile.IncludeLanguage"]</label>
 						</div>
+						<div class="checkbox">
+							<label><input type="checkbox" name="@(name).Standalone" value="true" checked="@(profile?.HasGuidedQuestions == false)" /> @localizer["VoiceProfile.Standalone"]</label>
+							<p>@localizer["VoiceProfile.StandaloneHelp"]</p>
+						</div>
 						<div class="form-group">
 							<label for="@($"processing-{i}")">@localizer["VoiceProfile.ProcessingAudio"]</label>
 							<p id="@($"processing-copy-{i}")" lang="@language">@HostedVoiceConsentCopy.Processing(language)</p>
 							<input class="form-control" type="url" id="@($"processing-{i}")" name="@(name).ProcessingAudioUrl"
-								aria-describedby="@($"processing-copy-{i}")" value="@profile?.ProcessingNotice.AudioUrl" />
+								aria-describedby="@($"processing-copy-{i}")" value="@profile?.ProcessingNotice?.AudioUrl" />
 						</div>
 						<div class="form-group">
 							<label for="@($"recording-{i}")">@localizer["VoiceProfile.RecordingAudio"]</label>
 							<p id="@($"recording-copy-{i}")" lang="@language">@HostedVoiceConsentCopy.Recording(language)</p>
 							<input class="form-control" type="url" id="@($"recording-{i}")" name="@(name).RecordingAudioUrl"
-								aria-describedby="@($"recording-copy-{i}")" value="@profile?.RecordingNotice.AudioUrl" />
+								aria-describedby="@($"recording-copy-{i}")" value="@profile?.RecordingNotice?.AudioUrl" />
 						</div>
 						<div class="form-group">
 							<label for="@($"replies-{i}")">@localizer["VoiceProfile.ReplyAudio"]</label>
 							<p id="@($"replies-copy-{i}")" lang="@language">@HostedVoiceConsentCopy.SpokenReplies(language)</p>
+							<details><summary>@localizer["VoiceProfile.StandaloneNotice"]</summary>
+								<p lang="@language">@HostedVoiceConsentCopy.SpokenReplies(language, guided: false)</p>
+							</details>
 							<input class="form-control" type="url" id="@($"replies-{i}")" name="@(name).ReplyAudioUrl"
 								aria-describedby="@($"replies-copy-{i}")" value="@profile?.SpokenReplyNotice?.AudioUrl" />
 						</div>
 						<div class="form-group">
 							<label for="@($"captions-{i}")">@localizer["VoiceProfile.CaptionsAudio"]</label>
 							<p id="@($"captions-copy-{i}")" lang="@language">@HostedVoiceConsentCopy.Captions(language)</p>
+							<details><summary>@localizer["VoiceProfile.StandaloneNotice"]</summary>
+								<p lang="@language">@HostedVoiceConsentCopy.Captions(language, guided: false)</p>
+							</details>
 							<input class="form-control" type="url" id="@($"captions-{i}")" name="@(name).CaptionAudioUrl"
 								aria-describedby="@($"captions-copy-{i}")" value="@profile?.CaptionsNotice?.AudioUrl" />
 						</div>
-						@for (var j = 0; j < 4; j++)
+						@for (var j = 0; j < HostedVoiceBranches.MaximumQuestions; j++)
 						{
 							var question = profile?.Questions.ElementAtOrDefault(j);
 							var field = $"{name}.Questions[{j}]";
 							<fieldset class="m-b-sm">
 								<legend class="h4">@localizer["VoiceProfile.Question", j + 1]</legend>
+								<div class="form-group">
+									<label for="@($"key-{i}-{j}")">@localizer["VoiceProfile.QuestionKey"]</label>
+									<input class="form-control" maxlength="32" id="@($"key-{i}-{j}")" name="@(field).Key"
+										placeholder="@($"question{j + 1}")" value="@question?.Key" />
+								</div>
 								<div class="form-group">
 									<label for="@($"label-{i}-{j}")">@localizer["VoiceProfile.Label"]</label>
 									<input class="form-control" maxlength="120" id="@($"label-{i}-{j}")" name="@(field).Label" value="@question?.Label" />
@@ -70,6 +85,30 @@
 									<label for="@($"audio-{i}-{j}")">@localizer["VoiceProfile.QuestionAudio"]</label>
 									<input class="form-control" type="url" id="@($"audio-{i}-{j}")" name="@(field).AudioUrl" value="@question?.AudioUrl" />
 								</div>
+								<div class="form-group">
+									<label for="@($"destination-{i}-{j}")">@localizer["VoiceProfile.Destination"]</label>
+									<input class="form-control" maxlength="32" id="@($"destination-{i}-{j}")" name="@(field).Destination" value="@question?.Destination" />
+								</div>
+								<details>
+									<summary>@localizer["VoiceProfile.Keypad"]</summary>
+									<p>@localizer["VoiceProfile.BranchHelp"]</p>
+									@for (var option = 0; option < HostedVoiceBranches.MaximumChoices; option++)
+									{
+										var choice = question?.Choices?.ElementAtOrDefault(option);
+										var choiceField = $"{field}.Choices[{option}]";
+										<div class="row m-b-sm">
+											<div class="col-sm-2"><label>@localizer["VoiceProfile.Digit"]
+												<input class="form-control" inputmode="numeric" maxlength="1" name="@(choiceField).Digit" value="@choice?.Digit" />
+											</label></div>
+											<div class="col-sm-5"><label>@localizer["VoiceProfile.Label"]
+												<input class="form-control" maxlength="120" name="@(choiceField).Label" value="@choice?.Label" />
+											</label></div>
+											<div class="col-sm-5"><label>@localizer["VoiceProfile.Destination"]
+												<input class="form-control" maxlength="32" name="@(choiceField).Destination" value="@choice?.Destination" />
+											</label></div>
+										</div>
+									}
+								</details>
 							</fieldset>
 						}
 						<div class="form-group">
@@ -83,6 +122,14 @@
 			@if (Model.ReviewDigest != null)
 			{
 				<p class="m-t-md">@localizer["VoiceProfile.Review"] <code>@Model.ReviewDigest</code></p>
+				<p><a asp-action="PreviewVoiceProfile">@localizer["VoiceProfile.PreviewDraft"]</a></p>
+				@if (Model.PublishedDigest != null)
+				{
+					<form method="post" asp-action="RestoreVoiceProfile">
+						<input type="hidden" name="revision" value="@Model.Revision" />
+						<button class="btn btn-default" type="submit">@localizer["VoiceProfile.Restore"]</button>
+					</form>
+				}
 				@if (Model.PublishedDigest == Model.ReviewDigest)
 				{
 					<p>@localizer["VoiceProfile.Feedback.Published"]</p>

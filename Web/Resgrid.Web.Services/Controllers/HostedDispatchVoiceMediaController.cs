@@ -70,7 +70,7 @@ public sealed class HostedDispatchVoiceMediaController(IHostedDispatchVoiceIntak
 						if (segment.IsSpeechFinal)
 							frame.SpeechFinished = true;
 						return ValueTask.CompletedTask;
-					}, turn.Token);
+					}, turn.Token, guidedTurn: true);
 			}
 			catch (OperationCanceledException) when (frame.HumanRequested || frame.CarrierEnded)
 			{
@@ -95,7 +95,8 @@ public sealed class HostedDispatchVoiceMediaController(IHostedDispatchVoiceIntak
 				? await translator.TranslateRegionalAsync(new(original, receipt.Profile.Language, receipt.Profile.DispatcherLanguage,
 					stream.AzureTranslatorRegion, Guid.NewGuid().ToString("N")), deadline.Token)
 				: null;
-			if (await voice.SaveTranslationAsync(captured, translated, save.Token))
+			using var saveTranslation = new CancellationTokenSource(TimeSpan.FromSeconds(4));
+			if (await voice.SaveTranslationAsync(captured, translated, saveTranslation.Token))
 				frame.Advance = translated != null;
 		}
 		catch (Exception error)

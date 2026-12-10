@@ -17,6 +17,9 @@ namespace Resgrid.Model
 	}
 
 	public sealed record DispatcherLanguageOption(string Tag, string Name, string NativeName);
+	public sealed record DispatcherShiftLanguageOverride(int ShiftDayId, string UserId, int Revision,
+		IReadOnlyList<string> UnavailableSpoken, IReadOnlyList<string> UnavailableWritten, DateTime ConfirmedOnUtc, string ConfirmedByUserId);
+	public sealed record DispatcherLanguageCoverage(string Language, int AvailableSpoken, int AvailableWritten, int ScheduledSpoken, int ScheduledWritten);
 
 	public static class DispatcherLanguageRules
 	{
@@ -36,6 +39,25 @@ namespace Resgrid.Model
 
 		public static IReadOnlyList<DispatcherLanguageOption> Options { get; } = Array.AsReadOnly(Languages.Values
 			.OrderBy(language => language.Name, StringComparer.OrdinalIgnoreCase).ThenBy(language => language.Tag, StringComparer.Ordinal).ToArray());
+
+		/// <summary>Read only an explicit prefix on a new private SMS, without inspecting the report for language.</summary>
+		public static string PrivateSmsPreference(string body)
+		{
+			var text = body?.TrimStart();
+			if (string.IsNullOrEmpty(text))
+				return null;
+			if (text.StartsWith("Español:", StringComparison.OrdinalIgnoreCase) || text.TrimEnd().Equals("Español", StringComparison.OrdinalIgnoreCase))
+				return "es";
+			if (text.StartsWith("English:", StringComparison.OrdinalIgnoreCase) || text.TrimEnd().Equals("English", StringComparison.OrdinalIgnoreCase))
+				return "en";
+			if (text.StartsWith("ES:", StringComparison.OrdinalIgnoreCase))
+				return "es";
+			if (text.StartsWith("EN:", StringComparison.OrdinalIgnoreCase))
+				return "en";
+
+			var closingBracket = text[0] == '[' ? text.IndexOf(']') : -1;
+			return closingBracket is > 1 and <= MaxTagLength + 1 ? Normalize(text[1..closingBracket]) : null;
+		}
 
 		public static string Normalize(string tag)
 		{
@@ -85,6 +107,38 @@ namespace Resgrid.Model
 				string.Equals(StandardPilotLanguage(tag), standard, StringComparison.OrdinalIgnoreCase) &&
 				(string.Equals(tag, standard, StringComparison.OrdinalIgnoreCase) ||
 				 string.Equals(requested, standard, StringComparison.OrdinalIgnoreCase))) ? 1 : 0;
+		}
+
+		public static DispatcherLanguageProfile ForDuty(DispatcherLanguageProfile profile, DispatcherShiftLanguageOverride shift)
+		{
+			if (profile == null || shift == null || !string.Equals(profile.UserId, shift.UserId, StringComparison.OrdinalIgnoreCase))
+				return profile;
+
+			return new DispatcherLanguageProfile
+			{
+				UserId = profile.UserId, Revision = profile.Revision, ConfirmedOnUtc = profile.ConfirmedOnUtc,
+				ConfirmedByUserId = profile.ConfirmedByUserId,
+				SpokenLanguages = profile.SpokenLanguages.Except(shift.UnavailableSpoken, StringComparer.OrdinalIgnoreCase).ToArray(),
+				WrittenLanguages = profile.WrittenLanguages.Except(shift.UnavailableWritten, StringComparer.OrdinalIgnoreCase).ToArray()
+			};
+		}
+
+		public static IReadOnlyList<DispatcherLanguageCoverage> Coverage(DispatcherDeskSnapshot snapshot, DispatcherDeskConfig config, DateTime now)
+		{
+			if (!snapshot.LanguageCoverageKnown)
+				return [];
+
+			var members = snapshot.Members.Where(member => member.LanguageProfile != null && member.IsOnDuty).ToList();
+			var available = members.Where(member => DispatcherRoutingPolicy.IsRoutable(member, now, config.EffectiveHeartbeatTimeoutMinutes())).ToList();
+			var languages = members.SelectMany(member => member.LanguageProfile.SpokenLanguages.Concat(member.LanguageProfile.WrittenLanguages))
+				.Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(tag => tag, StringComparer.OrdinalIgnoreCase);
+			return languages.Select(tag => new DispatcherLanguageCoverage(tag,
+				config.Routes(DispatcherQueueItemKinds.Voice) ? available.Count(member => member.HasVoiceEndpoint && !member.HasActiveVoiceItem &&
+					Weight(member.LanguageProfile, DispatcherQueueItemKinds.Voice, tag) > 0) : 0,
+				config.Routes(DispatcherQueueItemKinds.Text) ? available.Count(member =>
+					Weight(member.LanguageProfile, DispatcherQueueItemKinds.Text, tag) > 0) : 0,
+				members.Count(member => member.Duty != null && Weight(member.LanguageProfile, DispatcherQueueItemKinds.Voice, tag) > 0),
+				members.Count(member => member.Duty != null && Weight(member.LanguageProfile, DispatcherQueueItemKinds.Text, tag) > 0))).ToArray();
 		}
 
 		private static string StandardPilotLanguage(string tag)

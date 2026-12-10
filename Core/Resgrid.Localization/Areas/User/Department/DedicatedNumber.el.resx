@@ -487,9 +487,7 @@
   <data name="VoiceProfile.Title" xml:space="preserve">
     <value>Προφίλ καθοδηγούμενης φωνητικής λήψης</value>
   </data>
-  <data name="VoiceProfile.Help" xml:space="preserve">
-    <value>Ορίστε τη σειρά έως τεσσάρων ερωτήσεων ανά γλώσσα. Χρησιμοποιήστε ελεγμένες ηχογραφήσεις μέσω HTTPS. Με το 0 ο καλών δρομολογείται σε χειριστή.</value>
-  </data>
+  <data name="VoiceProfile.Help" xml:space="preserve"><value>Ταξινομήστε έως οκτώ ερωτήσεις ανά γλώσσα. Χρησιμοποιήστε ελεγμένες ηχογραφήσεις μέσω HTTPS. Το πλήκτρο 0 συνδέει με χειριστή.</value></data>
   <data name="VoiceProfile.IncludeLanguage" xml:space="preserve">
     <value>Συμπερίληψη αυτής της γλώσσας</value>
   </data>
@@ -556,4 +554,78 @@
   <data name="VoiceCaptions.OperatorNotice" xml:space="preserve">
     <value>Χρησιμοποιήστε ζωντανούς υπότιτλους μόνο χωρίς άμεση απειλή για τη ζωή ή την περιουσία. Η Deepgram λαμβάνει τον ήχο του καλούντος και το Microsoft Azure Translator μεταφράζει την απομαγνητοφώνηση. Οι υπότιτλοι μπορεί να είναι εσφαλμένοι, καθυστερημένοι ή μη διαθέσιμοι. Επαληθεύστε τα κρίσιμα στοιχεία με τον καλούντα.</value>
   </data>
+  <data name="ReporterLocation.Title" xml:space="preserve"><value>Κοινοποιήστε την τοποθεσία σας</value></data>
+  <data name="ReporterLocation.Language" xml:space="preserve"><value>Γλώσσα σελίδας</value></data>
+  <data name="ReporterLocation.Optional" xml:space="preserve"><value>Η κοινοποίηση είναι προαιρετική. Ο χειριστής που διαχειρίζεται την αναφορά σας μπορεί να δει την τοποθεσία που θα στείλετε. Μπορείτε επίσης να του αναφέρετε ένα σημείο αναφοράς ή έναν κωδικό πινακίδας.</value></data>
+  <data name="ReporterLocation.Code" xml:space="preserve"><value>Κωδικός συνδέσμου (μετά το #)</value></data>
+  <data name="ReporterLocation.Position" xml:space="preserve"><value>Εύρεση θέσης</value></data>
+  <data name="ReporterLocation.GpsUnavailable" xml:space="preserve"><value>Η θέση δεν είναι διαθέσιμη. Εισαγάγετε παρακάτω ένα σημείο αναφοράς ή έναν κωδικό πινακίδας.</value></data>
+  <data name="ReporterLocation.FixAge" xml:space="preserve"><value>Χρόνος από τη μέτρηση</value></data>
+  <data name="ReporterLocation.Accuracy" xml:space="preserve"><value>Ακρίβεια</value></data>
+  <data name="ReporterLocation.Landmark" xml:space="preserve"><value>Σημείο αναφοράς, είσοδος, όροφος ή κωδικός πινακίδας</value></data>
+  <data name="ReporterLocation.Relevance" xml:space="preserve"><value>Εδώ χρειάζεται βοήθεια;</value></data>
+  <data name="ReporterLocation.Unsure" xml:space="preserve"><value>Δεν γνωρίζω</value></data>
+  <data name="ReporterLocation.Yes" xml:space="preserve"><value>Ναι</value></data>
+  <data name="ReporterLocation.Elsewhere" xml:space="preserve"><value>Αλλού</value></data>
+  <data name="ReporterLocation.IncidentCoordinates" xml:space="preserve"><value>Συντεταγμένες συμβάντος (προαιρετικά)</value></data>
+  <data name="ReporterLocation.Latitude" xml:space="preserve"><value>Γεωγραφικό πλάτος</value></data>
+  <data name="ReporterLocation.Longitude" xml:space="preserve"><value>Γεωγραφικό μήκος</value></data>
+  <data name="ReporterLocation.Confirm" xml:space="preserve"><value>Επιβεβαιώνω ότι θέλω να κοινοποιήσω αυτά τα στοιχεία.</value></data>
+  <data name="ReporterLocation.Share" xml:space="preserve"><value>Κοινοποίηση τοποθεσίας</value></data>
+  <data name="ReporterLocation.Decline" xml:space="preserve"><value>Άρνηση</value></data>
+  <data name="ReporterLocation.Received" xml:space="preserve"><value>Τα στοιχεία τοποθεσίας σας ελήφθησαν.</value></data>
+  <data name="ReporterLocation.Declined" xml:space="preserve"><value>Δεν κοινοποιήσατε την τοποθεσία σας.</value></data>
+  <data name="ReporterLocation.Unavailable" xml:space="preserve"><value>Το αίτημα δεν ολοκληρώθηκε. Ανοίξτε ξανά τον αρχικό σύνδεσμο ή πείτε στον χειριστή πού βρίσκεστε.</value></data>
+  <data name="CaptionArchive.Title" xml:space="preserve"><value>Αρχειοθετημένοι υπότιτλοι</value></data>
+  <data name="CaptionArchive.Empty" xml:space="preserve"><value>Δεν αποθηκεύτηκαν υπότιτλοι για αυτή τη συνεδρία.</value></data>
+  <data name="CaptionArchive.Sessions" xml:space="preserve"><value>Συνεδρίες υποτίτλων</value></data>
+  <data name="CaptionArchive.Time" xml:space="preserve"><value>Χρόνος στη ροή</value></data>
+  <data name="CaptionArchive.Confidence" xml:space="preserve"><value>Βεβαιότητα αναγνώρισης</value></data>
+  <data name="CaptionArchive.Unavailable" xml:space="preserve"><value>Η μετάφραση δεν είναι διαθέσιμη</value></data>
+  <data name="CaptionArchive.Earlier" xml:space="preserve"><value>Προηγούμενοι υπότιτλοι</value></data>
+  <data name="VoiceProfile.QuestionKey" xml:space="preserve"><value>Κλειδί ερώτησης</value></data>
+  <data name="VoiceProfile.Destination" xml:space="preserve"><value>Επόμενη ερώτηση ή προορισμός</value></data>
+  <data name="VoiceProfile.Keypad" xml:space="preserve"><value>Επιλογές πληκτρολογίου</value></data>
+  <data name="VoiceProfile.BranchHelp" xml:space="preserve"><value>Χρησιμοποιήστε 1–9. Ως προορισμό ορίστε το κλειδί μιας επόμενης ερώτησης, finish ή dispatcher. Αφήστε κενό τον προορισμό αν υπάρχουν επιλογές πληκτρολογίου.</value></data>
+  <data name="VoiceProfile.Digit" xml:space="preserve"><value>Ψηφίο</value></data>
+  <data name="VoiceProfile.PreviewDraft" xml:space="preserve"><value>Προεπισκόπηση προχείρου</value></data>
+  <data name="VoiceProfile.Restore" xml:space="preserve"><value>Επαναφορά δημοσιευμένης έκδοσης στο πρόχειρο</value></data>
+  <data name="VoiceProfile.Feedback.Restored" xml:space="preserve"><value>Η δημοσιευμένη έκδοση επανήλθε στο πρόχειρο.</value></data>
+  <data name="SmsEvidence.Title" xml:space="preserve"><value>Τεκμήρια SMS</value></data>
+  <data name="SmsEvidence.Empty" xml:space="preserve"><value>Δεν υπάρχουν αποθηκευμένα τεκμήρια μετάφρασης σε αυτήν τη σελίδα.</value></data>
+  <data name="SmsEvidence.ExportPage" xml:space="preserve"><value>Εξαγωγή σελίδας</value></data>
+  <data name="SmsEvidence.ApprovedText" xml:space="preserve"><value>Ελεγμένο κείμενο SMS</value></data>
+  <data name="SmsEvidence.Next" xml:space="preserve"><value>Περισσότερα τεκμήρια</value></data>
+  <data name="SmsEvidence.Consent" xml:space="preserve"><value>Συμβάν συγκατάθεσης</value></data>
+  <data name="SmsEvidence.Inbound" xml:space="preserve"><value>Αρχικό μήνυμα</value></data>
+  <data name="SmsEvidence.Translation" xml:space="preserve"><value>Συμβάν μετάφρασης</value></data>
+  <data name="SmsEvidence.Reply" xml:space="preserve"><value>Συμβάν απάντησης</value></data>
+  <data name="ReporterLocation.SiteCode" xml:space="preserve"><value>Αναρτημένος κωδικός χώρου</value></data>
+  <data name="SiteDirectory.Title" xml:space="preserve"><value>Κατάλογος χώρων για αναφορές</value></data>
+  <data name="SiteDirectory.New" xml:space="preserve"><value>Νέος κωδικός χώρου</value></data>
+  <data name="SiteDirectory.Starts" xml:space="preserve"><value>Έναρξη (UTC)</value></data>
+  <data name="SiteDirectory.Ends" xml:space="preserve"><value>Λήξη (UTC)</value></data>
+  <data name="SiteDirectory.Incident" xml:space="preserve"><value>Σημείο συμβάντος</value></data>
+  <data name="SiteDirectory.Entrance" xml:space="preserve"><value>Είσοδος διασωστών</value></data>
+  <data name="SiteDirectory.MeetingPoint" xml:space="preserve"><value>Σημείο συνάντησης</value></data>
+  <data name="SiteDirectory.Remove" xml:space="preserve"><value>Κατάργηση του κωδικού χώρου</value></data>
+  <data name="EvidenceHold.Title" xml:space="preserve"><value>Δέσμευση τεκμηρίων</value></data>
+  <data name="EvidenceHold.Released" xml:space="preserve"><value>Δεν υπάρχει ενεργή δέσμευση τεκμηρίων.</value></data>
+  <data name="EvidenceHold.Held" xml:space="preserve"><value>Υπάρχει ενεργή δέσμευση τεκμηρίων.</value></data>
+  <data name="EvidenceHold.Expired" xml:space="preserve"><value>Τα ευρετηριασμένα τεκμήρια έληξαν σύμφωνα με την πολιτική διατήρησης.</value></data>
+  <data name="EvidenceHold.Reason" xml:space="preserve"><value>Αιτία αλλαγής</value></data>
+  <data name="EvidenceHold.Release" xml:space="preserve"><value>Άρση δέσμευσης</value></data>
+  <data name="EvidenceHold.Place" xml:space="preserve"><value>Ενεργοποίηση δέσμευσης</value></data>
+  <data name="CaptionArchive.Corrections" xml:space="preserve"><value>Διορθώσεις</value></data>
+  <data name="CaptionArchive.ReviewCorrections" xml:space="preserve"><value>Έλεγχος διορθώσεων</value></data>
+  <data name="CaptionArchive.EarlierCorrections" xml:space="preserve"><value>Προηγούμενες διορθώσεις</value></data>
+  <data name="CaptionArchive.CorrectedText" xml:space="preserve"><value>Διορθωμένη μετάφραση</value></data>
+  <data name="CaptionArchive.CorrectionReason" xml:space="preserve"><value>Αιτιολόγηση διόρθωσης</value></data>
+  <data name="CaptionArchive.SaveCorrection" xml:space="preserve"><value>Αποθήκευση διόρθωσης</value></data>
+  <data name="CaptionArchive.CorrectionFailed" xml:space="preserve"><value>Η διόρθωση δεν αποθηκεύτηκε. Ελέγξτε το τρέχον ιστορικό και δοκιμάστε ξανά.</value></data>
+  <data name="VoiceProfile.Standalone" xml:space="preserve"><value>Σύνδεση με χειριστή χωρίς καθοδηγούμενες ερωτήσεις</value></data>
+  <data name="VoiceProfile.StandaloneHelp" xml:space="preserve"><value>Προσθέστε τουλάχιστον μία ηχογράφηση για ζωντανούς υπότιτλους ή φωνητικές απαντήσεις, με το κείμενο για κλήσεις χωρίς ερωτήσεις.</value></data>
+  <data name="VoiceProfile.StandaloneNotice" xml:space="preserve"><value>Κείμενο ειδοποίησης χωρίς ερωτήσεις</value></data>
+  <data name="VoiceProfile.ConsentAudio" xml:space="preserve"><value>Ηχογράφηση ειδοποίησης συναίνεσης</value></data>
+  <data name="CaseArchive.Export" xml:space="preserve"><value>Εξαγωγή φιλοξενούμενων αποδεικτικών κλήσης</value></data>
 </root>

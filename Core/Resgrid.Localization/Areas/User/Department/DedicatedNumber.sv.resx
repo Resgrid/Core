@@ -487,9 +487,7 @@ Godkännandet för driftsättningen upphör — {8}</value>
   <data name="VoiceProfile.Title" xml:space="preserve">
     <value>Profil för guidad röstbaserad mottagning</value>
   </data>
-  <data name="VoiceProfile.Help" xml:space="preserve">
-    <value>Välj ordning för högst fyra frågor per språk. Använd granskade inspelningar via HTTPS. Knapp 0 kopplar den som ringer till en operatör.</value>
-  </data>
+  <data name="VoiceProfile.Help" xml:space="preserve"><value>Ordna upp till åtta frågor per språk. Använd granskade HTTPS-inspelningar. Knapp 0 kopplar till en operatör.</value></data>
   <data name="VoiceProfile.IncludeLanguage" xml:space="preserve">
     <value>Ta med det här språket</value>
   </data>
@@ -556,4 +554,78 @@ Godkännandet för driftsättningen upphör — {8}</value>
   <data name="VoiceCaptions.OperatorNotice" xml:space="preserve">
     <value>Använd liveundertexter bara när det inte finns någon omedelbar fara för liv eller egendom. Deepgram tar emot rapportörens ljud och Microsoft Azure Translator översätter transkriptionen. Undertexterna kan vara felaktiga, sena eller otillgängliga. Kontrollera kritiska uppgifter med rapportören.</value>
   </data>
+  <data name="ReporterLocation.Title" xml:space="preserve"><value>Dela din plats</value></data>
+  <data name="ReporterLocation.Language" xml:space="preserve"><value>Sidans språk</value></data>
+  <data name="ReporterLocation.Optional" xml:space="preserve"><value>Det är frivilligt att dela platsen. Operatören som hanterar din rapport kan se platsen du skickar in. Du kan också ange ett landmärke eller en skyltkod för operatören.</value></data>
+  <data name="ReporterLocation.Code" xml:space="preserve"><value>Länkkod (efter #)</value></data>
+  <data name="ReporterLocation.Position" xml:space="preserve"><value>Hämta min position</value></data>
+  <data name="ReporterLocation.GpsUnavailable" xml:space="preserve"><value>Positionen är inte tillgänglig. Ange ett landmärke eller en skyltkod nedan.</value></data>
+  <data name="ReporterLocation.FixAge" xml:space="preserve"><value>Ålder</value></data>
+  <data name="ReporterLocation.Accuracy" xml:space="preserve"><value>Noggrannhet</value></data>
+  <data name="ReporterLocation.Landmark" xml:space="preserve"><value>Landmärke, ingång, våning eller skyltkod</value></data>
+  <data name="ReporterLocation.Relevance" xml:space="preserve"><value>Är det här hjälpen behövs?</value></data>
+  <data name="ReporterLocation.Unsure" xml:space="preserve"><value>Osäker</value></data>
+  <data name="ReporterLocation.Yes" xml:space="preserve"><value>Ja</value></data>
+  <data name="ReporterLocation.Elsewhere" xml:space="preserve"><value>Någon annanstans</value></data>
+  <data name="ReporterLocation.IncidentCoordinates" xml:space="preserve"><value>Händelsens koordinater (valfritt)</value></data>
+  <data name="ReporterLocation.Latitude" xml:space="preserve"><value>Latitud</value></data>
+  <data name="ReporterLocation.Longitude" xml:space="preserve"><value>Longitud</value></data>
+  <data name="ReporterLocation.Confirm" xml:space="preserve"><value>Jag bekräftar att jag vill dela uppgifterna.</value></data>
+  <data name="ReporterLocation.Share" xml:space="preserve"><value>Dela plats</value></data>
+  <data name="ReporterLocation.Decline" xml:space="preserve"><value>Avstå</value></data>
+  <data name="ReporterLocation.Received" xml:space="preserve"><value>Dina platsuppgifter har tagits emot.</value></data>
+  <data name="ReporterLocation.Declined" xml:space="preserve"><value>Du avstod från att dela din plats.</value></data>
+  <data name="ReporterLocation.Unavailable" xml:space="preserve"><value>Begäran kunde inte slutföras. Öppna ursprungslänken igen eller berätta var du befinner dig för operatören.</value></data>
+  <data name="CaptionArchive.Title" xml:space="preserve"><value>Arkiverade undertexter</value></data>
+  <data name="CaptionArchive.Empty" xml:space="preserve"><value>Inga undertexter sparades för den här sessionen.</value></data>
+  <data name="CaptionArchive.Sessions" xml:space="preserve"><value>Undertextsessioner</value></data>
+  <data name="CaptionArchive.Time" xml:space="preserve"><value>Tid i ljudströmmen</value></data>
+  <data name="CaptionArchive.Confidence" xml:space="preserve"><value>Säkerhet i igenkänningen</value></data>
+  <data name="CaptionArchive.Unavailable" xml:space="preserve"><value>Översättning saknas</value></data>
+  <data name="CaptionArchive.Earlier" xml:space="preserve"><value>Tidigare undertexter</value></data>
+  <data name="VoiceProfile.QuestionKey" xml:space="preserve"><value>Frågenyckel</value></data>
+  <data name="VoiceProfile.Destination" xml:space="preserve"><value>Nästa fråga eller destination</value></data>
+  <data name="VoiceProfile.Keypad" xml:space="preserve"><value>Knappval</value></data>
+  <data name="VoiceProfile.BranchHelp" xml:space="preserve"><value>Använd 1–9. Ange nyckeln till en senare fråga, finish eller dispatcher som destination. Lämna frågans destination tom om frågan har knappval.</value></data>
+  <data name="VoiceProfile.Digit" xml:space="preserve"><value>Siffra</value></data>
+  <data name="VoiceProfile.PreviewDraft" xml:space="preserve"><value>Förhandsgranska utkast</value></data>
+  <data name="VoiceProfile.Restore" xml:space="preserve"><value>Återställ en publicerad version till utkastet</value></data>
+  <data name="VoiceProfile.Feedback.Restored" xml:space="preserve"><value>Den publicerade versionen återställdes till utkastet.</value></data>
+  <data name="SmsEvidence.Title" xml:space="preserve"><value>SMS-underlag</value></data>
+  <data name="SmsEvidence.Empty" xml:space="preserve"><value>Det finns inget sparat översättningsunderlag på den här sidan.</value></data>
+  <data name="SmsEvidence.ExportPage" xml:space="preserve"><value>Exportera sidan</value></data>
+  <data name="SmsEvidence.ApprovedText" xml:space="preserve"><value>Granskad SMS-text</value></data>
+  <data name="SmsEvidence.Next" xml:space="preserve"><value>Mer underlag</value></data>
+  <data name="SmsEvidence.Consent" xml:space="preserve"><value>Samtyckeshändelse</value></data>
+  <data name="SmsEvidence.Inbound" xml:space="preserve"><value>Ursprungligt meddelande</value></data>
+  <data name="SmsEvidence.Translation" xml:space="preserve"><value>Översättningshändelse</value></data>
+  <data name="SmsEvidence.Reply" xml:space="preserve"><value>Svarshändelse</value></data>
+  <data name="ReporterLocation.SiteCode" xml:space="preserve"><value>Skyltad platskod</value></data>
+  <data name="SiteDirectory.Title" xml:space="preserve"><value>Platsregister för rapporter</value></data>
+  <data name="SiteDirectory.New" xml:space="preserve"><value>Ny platskod</value></data>
+  <data name="SiteDirectory.Starts" xml:space="preserve"><value>Start (UTC)</value></data>
+  <data name="SiteDirectory.Ends" xml:space="preserve"><value>Upphör (UTC)</value></data>
+  <data name="SiteDirectory.Incident" xml:space="preserve"><value>Händelsepunkt</value></data>
+  <data name="SiteDirectory.Entrance" xml:space="preserve"><value>Ingång för insatspersonal</value></data>
+  <data name="SiteDirectory.MeetingPoint" xml:space="preserve"><value>Mötesplats</value></data>
+  <data name="SiteDirectory.Remove" xml:space="preserve"><value>Ta bort platskoden</value></data>
+  <data name="EvidenceHold.Title" xml:space="preserve"><value>Bevisbevarande</value></data>
+  <data name="EvidenceHold.Released" xml:space="preserve"><value>Inget bevisbevarande är aktivt.</value></data>
+  <data name="EvidenceHold.Held" xml:space="preserve"><value>Bevisbevarande är aktivt.</value></data>
+  <data name="EvidenceHold.Expired" xml:space="preserve"><value>Indexerat underlag gallrades enligt bevarandepolicyn.</value></data>
+  <data name="EvidenceHold.Reason" xml:space="preserve"><value>Skäl för ändringen</value></data>
+  <data name="EvidenceHold.Release" xml:space="preserve"><value>Avsluta bevisbevarande</value></data>
+  <data name="EvidenceHold.Place" xml:space="preserve"><value>Aktivera bevisbevarande</value></data>
+  <data name="CaptionArchive.Corrections" xml:space="preserve"><value>Rättelser</value></data>
+  <data name="CaptionArchive.ReviewCorrections" xml:space="preserve"><value>Granska rättelser</value></data>
+  <data name="CaptionArchive.EarlierCorrections" xml:space="preserve"><value>Tidigare rättelser</value></data>
+  <data name="CaptionArchive.CorrectedText" xml:space="preserve"><value>Korrigerad översättning</value></data>
+  <data name="CaptionArchive.CorrectionReason" xml:space="preserve"><value>Anledning till rättelsen</value></data>
+  <data name="CaptionArchive.SaveCorrection" xml:space="preserve"><value>Spara rättelse</value></data>
+  <data name="CaptionArchive.CorrectionFailed" xml:space="preserve"><value>Rättelsen kunde inte sparas. Kontrollera den aktuella historiken och försök igen.</value></data>
+  <data name="VoiceProfile.Standalone" xml:space="preserve"><value>Koppla till larmoperatören utan guidade frågor</value></data>
+  <data name="VoiceProfile.StandaloneHelp" xml:space="preserve"><value>Lägg till minst en inspelning för direktextning eller upplästa svar. Använd texten för samtal utan frågor.</value></data>
+  <data name="VoiceProfile.StandaloneNotice" xml:space="preserve"><value>Meddelandetext utan frågor</value></data>
+  <data name="VoiceProfile.ConsentAudio" xml:space="preserve"><value>Inspelning av samtyckesmeddelandet</value></data>
+  <data name="CaseArchive.Export" xml:space="preserve"><value>Exportera värdbaserat larmunderlag</value></data>
 </root>

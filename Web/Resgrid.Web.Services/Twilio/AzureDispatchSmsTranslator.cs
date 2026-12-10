@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using System.Net.Http;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -21,16 +20,11 @@ public sealed class AzureDispatchSmsTranslator(HttpClient client)
 
 	internal async Task<string> TranslateRegionalAsync(HostedSmsTranslationRequest input, CancellationToken cancellationToken)
 	{
-		var region = Code(HostedDispatchLanguageConfig.AzureTranslatorRegion);
-		var host = region switch
-		{
-			"eastus2" or "westus2" => "api-nam.cognitive.microsofttranslator.com",
-			"westeurope" or "francecentral" => "api-eur.cognitive.microsofttranslator.com",
-			_ => null
-		};
+		var region = HostedDispatchLanguageConfig.NormalizeAzureTranslatorRegion(input.Region);
+		var host = HostedDispatchLanguageConfig.GetAzureTranslatorHost(input.Region);
 		var key = HostedDispatchLanguageConfig.AzureTranslatorKey;
 		if (!HostedDispatchLanguageConfig.Enabled ||
-			host == null || region != Code(input.Region) || string.IsNullOrWhiteSpace(key) ||
+			host == null || string.IsNullOrWhiteSpace(key) ||
 			!HostedDispatchAiLanguages.AllowsTranslation(input.From, input.To))
 			return null;
 
@@ -59,5 +53,4 @@ public sealed class AzureDispatchSmsTranslator(HttpClient client)
 		}
 	}
 
-	private static string Code(string region) => region == null ? null : new string(region.Where(char.IsAsciiLetterOrDigit).ToArray()).ToLowerInvariant();
 }

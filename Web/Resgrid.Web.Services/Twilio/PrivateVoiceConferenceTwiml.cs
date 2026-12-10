@@ -16,7 +16,7 @@ internal static class PrivateVoiceConferenceTwiml
 		dial.Append(new Conference("rgdesk-private-" + itemId, beep: Conference.BeepEnum.Onenter, startConferenceOnEnter: !caller,
 			endConferenceOnExit: caller, maxParticipants: 3, waitUrl: PrivateDeskVoiceTwiml.ReviewedAudio(IntakeConfig.PrivateDeskHoldAudioUrl),
 			waitMethod: global::Twilio.Http.HttpMethod.Get, statusCallback: new Uri(DispatcherVoiceRoutes.Url(DispatcherVoiceRoutes.ConferenceEvent, itemId) + "&bridge=" + bridge),
-			statusCallbackMethod: global::Twilio.Http.HttpMethod.Post, statusCallbackEvent: [Conference.EventEnum.Join, Conference.EventEnum.Leave, Conference.EventEnum.End]));
+			statusCallbackMethod: global::Twilio.Http.HttpMethod.Post, statusCallbackEvent: [Conference.EventEnum.Join, Conference.EventEnum.Leave, Conference.EventEnum.End, Conference.EventEnum.Announcement]));
 		response.Append(dial);
 		response.Hangup();
 		return response;

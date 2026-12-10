@@ -194,6 +194,10 @@
                         {
                             <form method="post" asp-action="Checkout" id="addon-checkout">
                                 @Html.AntiForgeryToken()
+                                @if (status.QuoteRevision != null)
+                                {
+                                    <input type="hidden" name="quoteRevision" value="@status.QuoteRevision" />
+                                }
                                 @if (packs?.Pricing != null)
                                 {
                                     var proposed = packs.ProposedQuote;

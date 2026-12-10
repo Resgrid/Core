@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Resgrid.Config;
@@ -35,13 +34,13 @@ public sealed class HostedDispatchVoiceCallFlow(IHostedDispatchVoiceIntakeServic
 	public async Task<VoiceResponse> OfferAsync(DepartmentPhoneNumber number, string account, string callSid, string from,
 		string language, CancellationToken token)
 	{
-		if (!HostedDispatchLanguageConfig.GuidedVoiceAssistanceEnabled || !HostedDispatchAiLanguages.Allows(language) ||
-			string.IsNullOrWhiteSpace(HostedDispatchLanguageConfig.DeepgramKey) || MediaUrl == null)
+		if (!HostedDispatchLanguageConfig.Enabled || !HostedDispatchAiLanguages.Allows(language) || MediaUrl == null)
 			return null;
 
 		try
 		{
-			var offer = await voice.OfferAsync(Leg(number, account, callSid, from), language, token);
+			var offer = await voice.OfferAsync(Leg(number, account, callSid, from), language, token,
+				guidedMediaAvailable: !string.IsNullOrWhiteSpace(HostedDispatchLanguageConfig.DeepgramKey));
 			return offer == null ? null : Render(offer);
 		}
 		catch (Exception error) when (error is not OperationCanceledException || !token.IsCancellationRequested)
@@ -66,11 +65,38 @@ public sealed class HostedDispatchVoiceCallFlow(IHostedDispatchVoiceIntakeServic
 			saved = await voice.ReadAsync(leg, token);
 			if (saved != null && saved.Challenge == challenge)
 			{
-				var next = consent
-					? await voice.ConfirmAsync(leg, challenge, digit, token)
-					: await voice.AdvanceAsync(leg, challenge, token);
-				if (next != null)
-					return Render(next).ToString();
+				if (consent)
+				{
+					var next = await voice.ConfirmAsync(leg, challenge, digit, token);
+					if (next == null && (await voice.ReadAsync(leg, token)) is { } current && current.Challenge != challenge)
+						return new VoiceResponse().ToString();
+					if (next != null)
+					{
+						if (next.Step is HostedVoiceStep.LiveAssistanceReady or HostedVoiceStep.OriginalOnly)
+							saved = next;
+						else
+							return Render(next).ToString();
+					}
+				}
+				else
+				{
+					if (saved.Step == HostedVoiceStep.Ready && saved.Question?.UsesKeypad == true && digit != "0")
+					{
+						var answered = await voice.ChooseAsync(leg, challenge, digit, token);
+						if (answered != null)
+							saved = answered;
+					}
+					var next = digit == "0" ? null : await voice.AdvanceAsync(leg, challenge, token);
+					if (next != null)
+						return Render(next).ToString();
+					if ((await voice.ReadAsync(leg, token)) is { } current && current.Challenge != challenge)
+						return new VoiceResponse().ToString();
+					if (digit == "0")
+					{
+						await voice.StopAsync(saved with { Choice = "OriginalOnly" }, token);
+						saved = await voice.ReadAsync(leg, token) ?? saved;
+					}
+				}
 			}
 			else if (saved != null)
 			{
@@ -93,10 +119,13 @@ public sealed class HostedDispatchVoiceCallFlow(IHostedDispatchVoiceIntakeServic
 		{
 			if (saved != null)
 			{
-				if (saved.Step != HostedVoiceStep.GuidedCompleted && !await voice.CompleteGuidedAsync(saved, CancellationToken.None))
-					await voice.StopAsync(saved, CancellationToken.None);
-				var stopped = await voice.ReadAsync(leg, CancellationToken.None) ?? saved;
-				callId = await SubmitAsync(stopped, CancellationToken.None);
+				using var reconcile = new CancellationTokenSource(TimeSpan.FromSeconds(4));
+				if (!saved.IsLiveAssistanceReady && !await voice.CompleteGuidedAsync(saved, reconcile.Token) &&
+					!await voice.StopAsync(saved, reconcile.Token) &&
+					(await voice.ReadAsync(leg, reconcile.Token)) is { } current && current.Challenge != saved.Challenge)
+					return new VoiceResponse().ToString();
+				var stopped = await voice.ReadAsync(leg, reconcile.Token) ?? saved;
+				callId = await SubmitAsync(stopped, reconcile.Token);
 			}
 		}
 		catch (Exception error)
@@ -121,7 +150,7 @@ public sealed class HostedDispatchVoiceCallFlow(IHostedDispatchVoiceIntakeServic
 
 	internal async Task<int?> SubmitAsync(HostedVoiceIntakeReceipt saved, CancellationToken token)
 	{
-		if (saved.Answers is not { Length: > 0 })
+		if (saved.Answers is not { Length: > 0 } && !saved.HasCapturedAudio)
 			return null;
 
 		var report = await intake.ReceiveAsync(new IntakeEnvelope
@@ -132,14 +161,19 @@ public sealed class HostedDispatchVoiceCallFlow(IHostedDispatchVoiceIntakeServic
 			Sender = saved.Leg.From,
 			ProviderMessageId = saved.Leg.CallSid,
 			Subject = "Private voice report",
-			Body = string.Join("\n\n", saved.Answers.Select(answer => answer.Translation == null
-				? $"{answer.Label}\n[{saved.Profile.Language}] {answer.Original}"
-				: $"{answer.Label}\n[{saved.Profile.Language}] {answer.Original}\n[{saved.Profile.DispatcherLanguage}, machine translation] {answer.Translation}")),
+			Body = "Private guided intake evidence is available to the assigned dispatcher.",
 			ReceivedOnUtc = DateTime.UtcNow
 		}, token);
 		if (report?.DepartmentId != saved.Leg.DepartmentId || !report.CallId.HasValue)
 			return null;
-		await voice.LinkCallAsync(saved, report.CallId.Value, token);
+		try
+		{
+			await voice.LinkCallAsync(saved, report.CallId.Value, token);
+		}
+		catch (Exception error)
+		{
+			Logging.LogError(error, $"Guided evidence could not be linked to the saved call {report.CallId.Value}.");
+		}
 		return report.CallId;
 	}
 
@@ -159,7 +193,17 @@ public sealed class HostedDispatchVoiceCallFlow(IHostedDispatchVoiceIntakeServic
 			};
 			var gather = new Gather(input: new List<Gather.InputEnum> { Gather.InputEnum.Dtmf }, action: action, method: "POST",
 				timeout: 5, numDigits: 1) { ActionOnEmptyResult = true };
-			gather.Play(new Uri(notice.AudioUrl));
+			var language = receipt.Profile.Language == "es" ? Say.LanguageEnum.EsUs : Say.LanguageEnum.EnUs;
+			response.Say(notice.Text, language: language);
+			gather.Say(receipt.Profile.Language == "es" ? "Marque su opción ahora." : "Make your selection now.",
+				language: language);
+			response.Append(gather);
+		}
+		else if (receipt.Question?.UsesKeypad == true)
+		{
+			var gather = new Gather(input: new List<Gather.InputEnum> { Gather.InputEnum.Dtmf }, action: action, method: "POST",
+				timeout: 7, numDigits: 1) { ActionOnEmptyResult = true };
+			gather.Play(new Uri(receipt.Question.AudioUrl));
 			response.Append(gather);
 		}
 		else if (MediaUrl is { } media && receipt.Question != null)

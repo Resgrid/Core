@@ -152,12 +152,17 @@ namespace Resgrid.Services.Intake
 				StartedOn = _clock.GetUtcNow().UtcDateTime
 			};
 
-			if (!await _sessions.TryInsertAsync(session, cancellationToken, DedicatedNumberAddonConfig.MonthlyVoiceIntakeLimit))
+			var limit = DedicatedNumberAddonConfig.MonthlyVoiceIntakeLimit;
+			if (!await _sessions.TryInsertAsync(session, cancellationToken, limit))
 			{
 				// Twilio retried the webhook while the first attempt was inserting: continue that session.
 				existing = await _sessions.GetByProviderCallIdAsync(providerCallId);
-				return existing?.DepartmentId == number.DepartmentId ? Resume(existing)
-					: Closing(VoiceIntakeSteps.Abandoned, TwilioVoicePromptCatalog.VoiceIntakeFailed, null);
+				if (existing?.DepartmentId == number.DepartmentId)
+					return Resume(existing);
+				var overLimit = existing == null && (limit <= 0 ||
+					await _intake.GetMonthlyCountAsync(number.DepartmentId, IntakeChannelTypes.Voice, session.StartedOn) >= limit);
+				return Closing(VoiceIntakeSteps.Abandoned,
+					overLimit ? TwilioVoicePromptCatalog.VoiceIntakeTextOnly : TwilioVoicePromptCatalog.VoiceIntakeFailed, null);
 			}
 
 			return Ask(VoiceIntakeSteps.Nature, TwilioVoicePromptCatalog.VoiceIntakeGreeting);

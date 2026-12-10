@@ -29,6 +29,7 @@ public sealed class HostedDispatchVoiceIntakeTests
 	private HostedDispatchVoiceIntakeService _service;
 	private List<HostedDispatchLanguageEvidenceRow> _evidence;
 	private List<DispatcherDeskMember> _available;
+	private Mock<IVoiceIntakeSessionsRepository> _starts;
 	private (bool Enabled, bool Guided, string Profiles, string AccountSid, bool Intake) _previous;
 	private (bool Captions, bool Speak, bool Conference) _previousLive;
 	private HostedVoiceProfile _profile;
@@ -89,9 +90,12 @@ public sealed class HostedDispatchVoiceIntakeTests
 		channels.Setup(x => x.GetLiveByAddressAsync((int)IntakeChannelTypes.Voice, Leg.To)).ReturnsAsync(new IntakeChannel { DepartmentId = 41, IsEnabled = true });
 		var profiles = new Mock<IHostedDispatchVoiceProfileService>();
 		profiles.Setup(x => x.ReadPublishedAsync(41, Leg.NumberId, It.IsAny<CancellationToken>())).ReturnsAsync((HostedVoiceProfile[])null);
+		_starts = new Mock<IVoiceIntakeSessionsRepository>();
+		_starts.Setup(x => x.TryReserveHostedStartAsync(Leg.DepartmentId, Leg.CallSid, It.IsAny<DateTime>(), It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
 		_service = new HostedDispatchVoiceIntakeService(approvals.Object, ledger.Object, new EncryptionService(), presence.Object,
 			Mock.Of<IDispatcherRoutingService>(), entry.Object, numbers.Object, profiles.Object,
-			new Lazy<ICallsService>(() => Mock.Of<ICallsService>()), channels.Object, TimeProvider.System);
+			new Lazy<ICallsService>(() => Mock.Of<ICallsService>()), channels.Object, TimeProvider.System,
+			Mock.Of<IDispatcherQueueItemsRepository>(), Mock.Of<IDispatchAccessService>(), _starts.Object);
 	}
 
 	[TearDown]
@@ -100,6 +104,35 @@ public sealed class HostedDispatchVoiceIntakeTests
 		(HostedDispatchLanguageConfig.Enabled, HostedDispatchLanguageConfig.GuidedVoiceAssistanceEnabled,
 			HostedDispatchLanguageConfig.ApprovedVoiceProfilesJson, NumberProviderConfig.TwilioAccountSid, IntakeConfig.Enabled) = _previous;
 		(HostedDispatchLanguageConfig.LiveCaptionsEnabled, HostedDispatchLanguageConfig.SpokenRepliesEnabled, IntakeConfig.PrivateDeskConferenceEnabled) = _previousLive;
+	}
+
+	[Test]
+	public async Task Reviewed_keypad_choices_follow_the_published_branch_without_starting_recognition()
+	{
+		_profile = _profile with
+		{
+			Questions =
+			[
+				new("location", "Ubicación", "https://audio.example/location.wav", Choices:
+					[new("1", "Entrada norte", HostedVoiceBranches.Finish), new("2", "Otra entrada", "details")]),
+				new("details", "Más información", "https://audio.example/details.wav")
+			]
+		};
+		HostedDispatchLanguageConfig.ApprovedVoiceProfilesJson = JsonSerializer.Serialize(new[] { _profile });
+		_approval = _approval with { Qualification = _approval.Qualification with
+		{
+			PublishedProfileReference = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(new[] { _profile })))
+		} };
+		var offered = await _service.OfferAsync(Leg, "es", Ct);
+		var recording = await _service.ConfirmAsync(Leg, offered.Challenge, "1", Ct);
+		var ready = await _service.ConfirmAsync(Leg, recording.Challenge, "1", Ct);
+
+		(await _service.ClaimAsync(Leg.DepartmentId, Account, Call, Stream, ready.Challenge, Ct)).Should().BeNull();
+		var answer = await _service.ChooseAsync(Leg, ready.Challenge, "1", Ct);
+
+		answer.Answers.Should().ContainSingle().Which.SelectedLabel.Should().Be("Entrada norte");
+		(await _service.AdvanceAsync(Leg, ready.Challenge, Ct)).Should().BeNull();
+		(await _service.CompleteGuidedAsync(answer, Ct)).Should().BeTrue();
 	}
 
 	[Test]
@@ -194,5 +227,68 @@ public sealed class HostedDispatchVoiceIntakeTests
 		ready.Step.Should().Be(HostedVoiceStep.Ready);
 		ready.LiveCaptionsAllowed.Should().BeFalse();
 		ready.SpokenRepliesAllowed.Should().BeTrue();
+	}
+
+	[TestCase("1", "1", true, true, HostedVoiceStep.LiveAssistanceReady)]
+	[TestCase("1", "2", true, false, HostedVoiceStep.LiveAssistanceReady)]
+	[TestCase("2", "1", false, true, HostedVoiceStep.LiveAssistanceReady)]
+	[TestCase("2", "2", false, false, HostedVoiceStep.OriginalOnly)]
+	[TestCase("1", "0", false, false, HostedVoiceStep.OriginalOnly)]
+	public async Task Standalone_choices_route_without_starting_guided_intake(string captions, string speech,
+		bool allowCaptions, bool allowSpeech, HostedVoiceStep expected)
+	{
+		UseStandalone(HostedDispatchLanguagePurposes.LiveCaptions | HostedDispatchLanguagePurposes.SpokenReplies);
+		var offer = await _service.OfferAsync(Leg, "es", Ct, guidedMediaAvailable: false);
+		offer.Step.Should().Be(HostedVoiceStep.CaptionsNotice);
+		var secondNotice = await _service.ConfirmAsync(Leg, offer.Challenge, captions, Ct);
+		secondNotice.Step.Should().Be(HostedVoiceStep.SpokenReplyNotice);
+		(await _service.ConfirmAsync(Leg, offer.Challenge, "1", Ct)).Should().BeNull();
+
+		await _service.ConfirmAsync(Leg, secondNotice.Challenge, speech, Ct);
+		var final = await _service.ReadAsync(Leg, Ct);
+
+		final.Step.Should().Be(expected);
+		final.IsLiveAssistanceReady.Should().Be(expected == HostedVoiceStep.LiveAssistanceReady);
+		if (expected == HostedVoiceStep.LiveAssistanceReady)
+		{
+			final.LiveCaptionsAllowed.Should().Be(allowCaptions);
+			final.SpokenRepliesAllowed.Should().Be(allowSpeech);
+		}
+		final.Answers.Should().BeEmpty();
+		(await ClaimAsync(final)).Should().BeNull();
+		_starts.Verify(x => x.TryReserveHostedStartAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<DateTime>(), It.IsAny<int>(),
+			It.IsAny<CancellationToken>()), Times.Never);
+	}
+
+	[Test]
+	public async Task Standalone_spoken_replies_skip_the_caption_notice_and_stop_after_department_withdrawal()
+	{
+		UseStandalone(HostedDispatchLanguagePurposes.SpokenReplies);
+		var offer = await _service.OfferAsync(Leg, "es", Ct, guidedMediaAvailable: false);
+		offer.Step.Should().Be(HostedVoiceStep.SpokenReplyNotice);
+		_approval = null;
+
+		(await _service.ConfirmAsync(Leg, offer.Challenge, "1", Ct)).Should().BeNull();
+		(await _service.ReadAsync(Leg, Ct)).IsLiveAssistanceReady.Should().BeFalse();
+	}
+
+	private void UseStandalone(HostedDispatchLanguagePurposes purposes)
+	{
+		HostedDispatchLanguageConfig.GuidedVoiceAssistanceEnabled = false;
+		HostedDispatchLanguageConfig.LiveCaptionsEnabled = true;
+		HostedDispatchLanguageConfig.SpokenRepliesEnabled = true;
+		IntakeConfig.PrivateDeskConferenceEnabled = true;
+		HostedVoiceProfile[] package = [_profile with
+		{
+			Questions = [], ProcessingNotice = null, RecordingNotice = null,
+			CaptionsNotice = new(HostedVoiceConsentCopy.Captions("es", guided: false), "https://audio.example/live-captions-es.wav"),
+			SpokenReplyNotice = new(HostedVoiceConsentCopy.SpokenReplies("es", guided: false), "https://audio.example/live-replies-es.wav")
+		}];
+		HostedDispatchLanguageConfig.ApprovedVoiceProfilesJson = JsonSerializer.Serialize(package);
+		_approval = _approval with
+		{
+			Purposes = purposes,
+			Qualification = _approval.Qualification with { PublishedProfileReference = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(package))) }
+		};
 	}
 }

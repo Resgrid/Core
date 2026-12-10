@@ -4,7 +4,8 @@ using System.Text.RegularExpressions;
 namespace Resgrid.Ai.FitCheck;
 
 /// <summary>One capability the public fit check may cite, as published by resgrid.com at /fit-check/catalog.json.</summary>
-public sealed record FitCheckCapability(string Id, string Name, string Category, string Availability, string Summary, string? Note);
+public sealed record FitCheckCapability(string Id, string Name, string Category, string Availability, string Summary, string? Note,
+    IReadOnlyList<string>? Requires = null);
 
 /// <summary>A need Resgrid is known not to cover.</summary>
 public sealed record FitCheckKnownGap(string Id, string Name, string Note);
@@ -19,6 +20,7 @@ public sealed class FitCheckCatalog
     public const int MaxCapabilities = 120;
     public const int MaxGaps = 20;
     private static readonly Regex IdPattern = new("^[a-z0-9][a-z0-9-]{0,63}$", RegexOptions.CultureInvariant);
+    private static readonly Regex AddonPattern = new("^[a-zA-Z][a-zA-Z0-9]{0,39}$", RegexOptions.CultureInvariant);
 
     public FitCheckCatalog(IReadOnlyList<FitCheckCapability> capabilities, IReadOnlyList<FitCheckKnownGap> gaps)
     {
@@ -69,7 +71,7 @@ public sealed class FitCheckCatalog
                 if (id == null || name == null || summary == null || !IdPattern.IsMatch(id) || !seen.Add(id))
                     continue;
                 capabilities.Add(new FitCheckCapability(id, name, Str(item, "category", 80) ?? "", Str(item, "availability", 40) ?? "core",
-                    summary, Str(item, "note", 300)));
+                    summary, Str(item, "note", 300), Requires(item)));
             }
 
             if (capabilities.Count == 0)
@@ -91,6 +93,19 @@ public sealed class FitCheckCatalog
 
             return new FitCheckCatalog(capabilities, gaps);
         }
+    }
+
+    private static IReadOnlyList<string> Requires(JsonElement capability)
+    {
+        if (!capability.TryGetProperty("requires", out var list) || list.ValueKind != JsonValueKind.Array)
+            return [];
+
+        return list.EnumerateArray().Where(value => value.ValueKind == JsonValueKind.String)
+            .Select(value => value.GetString()!)
+            .Where(id => AddonPattern.IsMatch(id))
+            .Distinct(StringComparer.Ordinal)
+            .Take(4)
+            .ToArray();
     }
 
     private static string? Str(JsonElement element, string name, int max)

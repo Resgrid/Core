@@ -27,7 +27,7 @@ public sealed class DeepgramDispatchRecognizer
 		ConnectTimeout = IoTimeout
 	});
 
-	public static Uri Endpoint(string region, string language, IReadOnlyList<string> approvedKeyterms)
+	public static Uri Endpoint(string region, string language, IReadOnlyList<string> approvedKeyterms, bool guidedTurn = false)
 	{
 		var host = region?.ToLowerInvariant() switch
 		{
@@ -40,6 +40,8 @@ public sealed class DeepgramDispatchRecognizer
 
 		var endpoint = $"wss://{host}/v1/listen?model={HostedDispatchAiLanguages.RecognitionModel}&language={language}&encoding=mulaw&sample_rate=8000" +
 			"&channels=1&interim_results=true&punctuate=true&mip_opt_out=true&redact_usage=true";
+		if (guidedTurn)
+			endpoint += "&endpointing=750";
 		if (approvedKeyterms == null)
 			return new Uri(endpoint);
 
@@ -50,12 +52,12 @@ public sealed class DeepgramDispatchRecognizer
 
 	public async Task RecognizeAsync(string region, string language, IReadOnlyList<string> approvedKeyterms, string apiKey,
 		IAsyncEnumerable<ReadOnlyMemory<byte>> callerAudio, Func<DispatchSpeechSegment, CancellationToken, ValueTask> onSegment,
-		CancellationToken cancellationToken)
+		CancellationToken cancellationToken, bool guidedTurn = false)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(apiKey);
 		ArgumentNullException.ThrowIfNull(callerAudio);
 		ArgumentNullException.ThrowIfNull(onSegment);
-		var endpoint = Endpoint(region, language, approvedKeyterms);
+		var endpoint = Endpoint(region, language, approvedKeyterms, guidedTurn);
 
 		using var session = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
 		session.CancelAfter(TimeSpan.FromMinutes(10));

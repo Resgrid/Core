@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 using Resgrid.Framework;
 using Resgrid.Model;
 using Resgrid.Model.Providers;
-using Twilio;
+using Twilio.Clients;
 using Twilio.Rest.Api.V2010.Account;
 using Twilio.Types;
 
@@ -19,7 +19,13 @@ namespace Resgrid.Providers.NumberProvider
 	/// </summary>
 	public class IntakeSmsProvider : IIntakeSmsProvider
 	{
-		public async Task<IntakeSmsSendResult> SendAsync(string toNumber, string text, int departmentId, int maxLength, CancellationToken cancellationToken = default)
+		public Task<IntakeSmsSendResult> SendAsync(string toNumber, string text, int departmentId, int maxLength, CancellationToken cancellationToken = default) =>
+			SendCoreAsync(toNumber, text, departmentId, maxLength, false, null, cancellationToken);
+
+		public Task<IntakeSmsSendResult> SendReviewedAsync(string toNumber, string expectedText, int departmentId, int maxLength, Uri statusCallback, CancellationToken cancellationToken = default) =>
+			SendCoreAsync(toNumber, expectedText, departmentId, maxLength, true, statusCallback, cancellationToken);
+
+		private static async Task<IntakeSmsSendResult> SendCoreAsync(string toNumber, string text, int departmentId, int maxLength, bool reviewed, Uri statusCallback, CancellationToken cancellationToken)
 		{
 			if (string.IsNullOrWhiteSpace(toNumber) || string.IsNullOrWhiteSpace(text))
 				return new IntakeSmsSendResult { Error = "NothingToSend" };
@@ -28,6 +34,8 @@ namespace Resgrid.Providers.NumberProvider
 
 			try
 			{
+				cancellationToken.ThrowIfCancellationRequested();
+				var expected = text;
 				if (ProtectedOutboundGuard.MightContainEnvelope(text))
 				{
 					text = ProtectedOutboundGuard.Scrub(text, out var scrubbed);
@@ -37,14 +45,16 @@ namespace Resgrid.Providers.NumberProvider
 
 				text = SmsContentHelper.PrepareForSms(text, maxLength > 0 ? maxLength : Config.SystemBehaviorConfig.SmsMaxLength,
 					(Config.SystemBehaviorConfig.SmsAllowedUrlDomains ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries));
+				if (reviewed && !string.Equals(expected, text, StringComparison.Ordinal))
+					return new IntakeSmsSendResult { Error = "ReviewedTextChanged" };
 				if (string.IsNullOrWhiteSpace(text))
 					return new IntakeSmsSendResult { Error = "NothingToSend" };
 
-				TwilioClient.Init(Config.NumberProviderConfig.TwilioAccountSid, Config.NumberProviderConfig.TwilioAuthToken);
+				var client = new TwilioRestClient(Config.NumberProviderConfig.TwilioAccountSid, Config.NumberProviderConfig.TwilioAuthToken);
 				var message = await MessageResource.CreateAsync(
 					from: new PhoneNumber(Config.NumberProviderConfig.TwilioResgridNumber),
 					to: new PhoneNumber(toNumber),
-					body: text);
+					body: text, statusCallback: statusCallback, client: client);
 
 				if (message == null)
 					return new IntakeSmsSendResult { Error = "NoResponse" };
@@ -56,7 +66,7 @@ namespace Resgrid.Providers.NumberProvider
 					Success = !failed,
 					WireText = text,
 					ProviderMessageId = message.Sid,
-					Error = failed ? $"Twilio {message.ErrorCode}: {message.ErrorMessage}" : null
+					Error = failed ? $"Twilio {message.ErrorCode}" : null
 				};
 			}
 			catch (Twilio.Exceptions.ApiException ex)
@@ -64,12 +74,15 @@ namespace Resgrid.Providers.NumberProvider
 				// 21610 = the texter replied STOP to the master number (carrier-level opt-out); 21211/21614 = not a textable number.
 				// Input, not a system fault: logged quietly, recorded on the message row.
 				Logging.LogInfo($"Twilio refused an intake conversation text for department {departmentId} (code {ex.Code}).");
-				return new IntakeSmsSendResult { Error = $"Twilio {ex.Code}: {ex.Message}" };
+				return new IntakeSmsSendResult { Error = $"Twilio {ex.Code}" };
 			}
 			catch (Exception ex)
 			{
-				Logging.LogException(ex, $"Intake conversation text for department {departmentId} failed.");
-				return new IntakeSmsSendResult { Error = ex.GetType().Name + ": " + ex.Message };
+				if (reviewed)
+					Logging.LogError($"Reviewed SMS submission for department {departmentId} could not be confirmed ({ex.GetType().Name}).");
+				else
+					Logging.LogException(ex, $"Intake conversation text for department {departmentId} failed.");
+				return new IntakeSmsSendResult { Error = ex.GetType().Name };
 			}
 		}
 	}

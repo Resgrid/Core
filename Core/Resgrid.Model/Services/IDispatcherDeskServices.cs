@@ -386,6 +386,7 @@ namespace Resgrid.Model.Services
 		Task NotifyQueueEscalationAsync(DispatcherQueueItem item, IEnumerable<string> userIds, CancellationToken cancellationToken = default);
 
 		/// <summary>A new message on an item the user holds; sent only while the user may still use Dispatch (checked at send time).</summary>
+		Task NotifyLanguageMatchAsync(DispatcherQueueItem item, string userId, CancellationToken cancellationToken = default);
 		Task NotifyMessageAsync(DispatcherQueueItem item, string userId, string preview, CancellationToken cancellationToken = default);
 
 		/// <summary>

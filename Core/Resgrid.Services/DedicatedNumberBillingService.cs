@@ -41,6 +41,8 @@ namespace Resgrid.Services
 				var response = await _client().ExecuteAsync<T>(request);
 				if (response.IsSuccessful && response.StatusCode == HttpStatusCode.OK)
 					return response.Data;
+				if (action == "Checkout" && response.StatusCode == HttpStatusCode.Conflict && typeof(T) == typeof(DedicatedNumberCheckout))
+					return (T)(object)new DedicatedNumberCheckout { QuoteChanged = true };
 
 				Framework.Logging.LogError($"Dedicated Number billing '{action}' failed for department {departmentId}: HTTP {(int)response.StatusCode}, transport {response.ResponseStatus}, exception {response.ErrorException?.GetType().FullName}.");
 				return default;
@@ -53,8 +55,9 @@ namespace Resgrid.Services
 		}
 
 		public Task<DedicatedNumberBillingStatus> GetAsync(int departmentId) => CallAsync<DedicatedNumberBillingStatus>("Status", departmentId, false);
-		public Task<DedicatedNumberCheckout> BeginCheckoutAsync(int departmentId, DedicatedNumberCheckoutReturns returnTo = DedicatedNumberCheckoutReturns.BillingPage) =>
-			CallAsync<DedicatedNumberCheckout>("Checkout", departmentId, true, new { DepartmentId = departmentId, ReturnTo = (int)returnTo });
+		public Task<DedicatedNumberCheckout> BeginCheckoutAsync(int departmentId, DedicatedNumberCheckoutReturns returnTo = DedicatedNumberCheckoutReturns.BillingPage,
+			string quoteRevision = null) => CallAsync<DedicatedNumberCheckout>("Checkout", departmentId, true,
+				new { DepartmentId = departmentId, ReturnTo = (int)returnTo, QuoteRevision = quoteRevision });
 		public Task<bool> CancelRenewalAsync(int departmentId) => CallAsync<bool>("CancelRenewal", departmentId, true);
 	}
 }

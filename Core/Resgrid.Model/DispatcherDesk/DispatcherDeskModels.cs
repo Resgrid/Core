@@ -142,6 +142,7 @@ namespace Resgrid.Model
 		public int Capacity { get; set; }
 
 		public DispatcherLanguageProfile LanguageProfile { get; set; }
+		public bool LanguageCoverageKnown { get; set; } = true;
 
 		public bool HasVoiceEndpoint { get; set; }
 
@@ -170,6 +171,7 @@ namespace Resgrid.Model
 		public int OnBreakCount { get; set; }
 
 		public int OnDutyCount { get; set; }
+		public bool LanguageCoverageKnown { get; set; } = true;
 
 		public bool BelowMinimum => MinimumAvailable > 0 && AvailableCount < MinimumAvailable;
 	}
@@ -249,6 +251,9 @@ namespace Resgrid.Model
 
 		/// <summary>The verified staffed fallback from private-number voice entry. Null for ordinary desk channels.</summary>
 		public string PrivateVoiceFallbackNumber { get; set; }
+
+		/// <summary>The reporter explicitly requested a callback after a verified alternate dial did not connect.</summary>
+		public bool PrivateVoiceCallbackRequested { get; set; }
 
 		/// <summary>Explicit keypad selection on the current private-number call.</summary>
 		public string ReporterLanguage { get; set; }

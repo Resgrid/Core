@@ -774,15 +774,53 @@ namespace Resgrid.Repositories.DataRepository
 			var sql = $"UPDATE {Tbl("DispatcherQueueItems")} SET " + string.Join(", ", sets.Select(x => $"{Col(x)} = {P}{x}")) +
 					  $", {Col("Version")} = {P}NewVersion WHERE {Col("DispatcherQueueItemId")} = {CaseInsensitive("Id")} AND {Col("Version")} = {P}Expected";
 
+			var reservesPrivateVoice = item.IsPrivateVoice &&
+				(item.State == (int)DispatcherQueueItemStates.Offered || item.State == (int)DispatcherQueueItemStates.Accepted);
+			var ownsTransaction = reservesPrivateVoice && UnitOfWork.Transaction == null;
 			try
 			{
+				if (reservesPrivateVoice)
+				{
+					if (ownsTransaction)
+						await UnitOfWork.CreateOrGetConnectionAsync(cancellationToken);
+					await LockRecordsDepartmentAsync(item.DepartmentId, cancellationToken);
+					var now = IsPostgres ? "(clock_timestamp() AT TIME ZONE 'UTC')" : "SYSUTCDATETIME()";
+					var table = Tbl("DispatcherQueueItems");
+					var state = Col("State");
+					var assigned = Col("AssignedUserId");
+					var handoff = Col("PrivateVoiceHandoffUserId");
+					var expiry = Col("PrivateVoiceHandoffExpiresOn");
+					var id = Col("DispatcherQueueItemId");
+					var offered = (int)DispatcherQueueItemStates.Offered;
+					var accepted = (int)DispatcherQueueItemStates.Accepted;
+					// Under the same department lock, cross-check the two kinds of reservation before publishing either one.
+					sql += "\n" + $"""
+						AND ({P}State <> {accepted} OR {table}.{state} <> {offered} OR {table}.{Col("OfferExpiresOn")} > {now})
+						AND ({table}.{assigned} = {P}AssignedUserId OR NOT EXISTS (
+							SELECT 1 FROM {table} other WHERE other.{Col("DepartmentId")} = {table}.{Col("DepartmentId")}
+							AND other.{id} <> {table}.{id} AND other.{state} = {accepted} AND other.{expiry} > {now}
+							AND LOWER(other.{handoff}) = LOWER({P}AssignedUserId)))
+						AND ({P}PrivateVoiceHandoffUserId IS NULL OR {table}.{handoff} = {P}PrivateVoiceHandoffUserId OR NOT EXISTS (
+							SELECT 1 FROM {table} other WHERE other.{Col("DepartmentId")} = {table}.{Col("DepartmentId")}
+							AND other.{id} <> {table}.{id} AND other.{state} IN ({offered}, {accepted})
+							AND other.{Col("Kind")} = {(int)DispatcherQueueItemKinds.Voice} AND other.{Col("PrivateVoiceFallbackNumber")} IS NOT NULL
+							AND LOWER(other.{assigned}) = LOWER({P}PrivateVoiceHandoffUserId)))
+						""";
+				}
 				if (await ExecuteAsync(sql, parameters, cancellationToken) != 1)
 					return false;
+				if (ownsTransaction)
+					await UnitOfWork.CommitChangesAsync(cancellationToken);
 			}
 			catch (Exception ex) when (IsUniqueViolation(ex))
 			{
 				// The write would give a second open item the department's call or reference: it loses like a stale version.
 				return false;
+			}
+			finally
+			{
+				if (ownsTransaction && UnitOfWork.Transaction != null)
+					UnitOfWork.DiscardChanges();
 			}
 
 			item.Version = expectedVersion + 1;
@@ -794,6 +832,17 @@ namespace Resgrid.Repositories.DataRepository
 			return QueryAsync<int>(
 				$"SELECT DISTINCT {Col("DepartmentId")} FROM {Tbl("DispatcherQueueItems")} WHERE {Col("State")} < {P}Completed",
 				new { Completed = (int)DispatcherQueueItemStates.Completed });
+		}
+
+		public Task<IEnumerable<DispatcherQueueItem>> GetConferenceRecoveryItemsAsync(CancellationToken cancellationToken)
+		{
+			var conference = Col("PrivateVoiceConferenceState");
+			return QueryAsync<DispatcherQueueItem>($"""
+				SELECT * FROM {Tbl("DispatcherQueueItems")} WHERE {conference} IS NOT NULL AND
+					(({Col("State")} < {P}Completed AND {conference} LIKE '%"Ended":false%') OR
+					{conference} LIKE '%"ReporterRedirectPending":true%' OR {conference} LIKE '%"OwnerReleasePending":true%' OR
+					{conference} LIKE '%"CancelledReplacementLeg":"%' OR {conference} LIKE '%"PreviousLeg":"%')
+				""", new { Completed = (int)DispatcherQueueItemStates.Completed }, cancellationToken);
 		}
 
 		public Task<IEnumerable<DispatcherQueueItem>> GetCreatedInRangeAsync(int departmentId, DateTime fromUtc, DateTime toUtc)

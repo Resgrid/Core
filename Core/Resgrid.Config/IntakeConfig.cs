@@ -6,6 +6,12 @@ namespace Resgrid.Config
 	/// </summary>
 	public static class IntakeConfig
 	{
+		/// <summary>Offer neutral, same-sender recovery codes for ambiguous regional master-number replies.</summary>
+		public static bool AmbiguousSmsRecoveryEnabled = false;
+
+		/// <summary>Store newly accepted private-number caller recordings in the restricted hosted evidence ledger.</summary>
+		public static bool RestrictedPrivateRecordingArchiveEnabled = false;
+
 		/// <summary>Host switch for every intake path (the Intake.Channels flag is the per-department rollout).</summary>
 		public static bool Enabled = true;
 
@@ -80,6 +86,8 @@ namespace Resgrid.Config
 
 		/// <summary>Hosted rollout switch for the private-number human-first route.</summary>
 		public static bool PrivateDeskVoiceEnabled = false;
+		/// <summary>Enables hosted reporter location links independently of translation.</summary>
+		public static bool ReporterLocationEnabled = false;
 
 		/// <summary>Reviewed recording: 1 for English, 2 for Spanish, or 0 for a dispatcher. No recording or processing consent.</summary>
 		public static string PrivateDeskLanguageMenuAudioUrl = "";

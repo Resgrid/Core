@@ -1,0 +1,43 @@
+(() => {
+  const code = document.getElementById('location-code');
+  const capability = window.location.hash.slice(1);
+  if (code && /^[1-9]\d{0,9}\.[\dA-F]{48}$/.test(capability)) {
+    code.value = capability;
+    code.type = 'hidden';
+    document.getElementById('location-code-label').hidden = true;
+    for (const choice of document.querySelectorAll('[data-location-language]')) {
+      choice.href += '#' + capability;
+    }
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+
+  const position = document.getElementById('location-position');
+  if (!position || !navigator.geolocation) return;
+  const fix = document.getElementById('location-fix');
+  const fields = position.form.elements;
+  const formatter = new Intl.NumberFormat(document.documentElement.lang);
+  position.hidden = false;
+  let ageTimer;
+  position.addEventListener('click', () => {
+    clearInterval(ageTimer);
+    for (const field of ['Latitude', 'Longitude', 'Accuracy', 'Measured']) fields.namedItem(field).value = '';
+    position.disabled = true;
+    fix.textContent = '';
+    navigator.geolocation.getCurrentPosition(({ coords, timestamp }) => {
+      fields.namedItem('Latitude').value = coords.latitude.toFixed(7);
+      fields.namedItem('Longitude').value = coords.longitude.toFixed(7);
+      fields.namedItem('Accuracy').value = coords.accuracy.toFixed(1);
+      fields.namedItem('Measured').value = new Date(timestamp).toISOString();
+      const show = () => {
+        const age = formatter.format(Math.max(0, Math.round((Date.now() - timestamp) / 1000)));
+        fix.textContent = `${coords.latitude.toFixed(5)}, ${coords.longitude.toFixed(5)} · ${fix.dataset.accuracy} ±${formatter.format(Math.round(coords.accuracy))} m · ${fix.dataset.age} ${age} s`;
+      };
+      show();
+      ageTimer = setInterval(show, 1000);
+      position.disabled = false;
+    }, () => {
+      fix.textContent = fix.dataset.failure;
+      position.disabled = false;
+    }, { enableHighAccuracy: false, maximumAge: 0, timeout: 12000 });
+  });
+})();

@@ -8,15 +8,17 @@ using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Resgrid.Config;
-using Resgrid.Framework;
 using Resgrid.Web.Services.Twilio;
 
 namespace Resgrid.Web.Services.Controllers;
 
 [Route("api/Twilio")]
 [ApiExplorerSettings(IgnoreApi = true)]
-public sealed class HostedVoiceCaptionMediaController(HostedDispatchVoiceCaptions captions, DeepgramDispatchRecognizer recognition) : ControllerBase
+public sealed class HostedVoiceCaptionMediaController(HostedDispatchVoiceCaptions captions, DeepgramDispatchRecognizer recognition,
+	IServiceScopeFactory scopeFactory, ILogger<HostedVoiceCaptionMediaController> logger) : ControllerBase
 {
 	[HttpGet(HostedDispatchVoiceCaptions.MediaRoute)]
 	public async Task<IActionResult> Connect()
@@ -41,17 +43,27 @@ public sealed class HostedVoiceCaptionMediaController(HostedDispatchVoiceCaption
 				return new EmptyResult();
 
 			var index = 0;
+			var nextProvisionalOn = DateTimeOffset.MinValue;
+			// Deepgram sends audio and receives transcripts concurrently. Each loop needs its own scoped unit of work.
+			await using var audioScope = scopeFactory.CreateAsyncScope();
+			var audioCaptions = audioScope.ServiceProvider.GetRequiredService<HostedDispatchVoiceCaptions>();
 			await recognition.RecognizeAsync(permission.DeepgramRegion, permission.Profile.Language,
 				permission.KeytermsAllowed ? permission.Profile.Keyterms : null, HostedDispatchLanguageConfig.DeepgramKey,
-				AudioAsync(socket, permission.Session, session.Token), async (segment, token) =>
+				AudioAsync(audioCaptions, socket, permission.Session, session.Token), async (segment, token) =>
 				{
 					if (segment.IsFinal)
 						await captions.StoreSegmentAsync(permission, ++index, segment, token);
+					else if (DateTimeOffset.UtcNow >= nextProvisionalOn)
+					{
+						nextProvisionalOn = DateTimeOffset.UtcNow.AddMilliseconds(750);
+						await captions.StoreProvisionalAsync(permission, index + 1, segment, token);
+					}
 				}, session.Token);
 		}
 		catch (Exception ex)
 		{
-			Logging.LogWarning("The private caption stream ended (" + ex.GetType().Name + "). The call can continue.");
+			logger.LogWarning("Caption operation {Operation} ended with {ErrorType} for session {SessionId}. The call can continue.",
+				"Recognize", ex.GetType().Name, permission?.Session.Id);
 		}
 		finally
 		{
@@ -60,12 +72,24 @@ public sealed class HostedVoiceCaptionMediaController(HostedDispatchVoiceCaption
 				using var close = new CancellationTokenSource(TimeSpan.FromSeconds(2));
 				if (socket.State is WebSocketState.Open or WebSocketState.CloseReceived)
 					await socket.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, null, close.Token);
-				if (permission != null)
-					await captions.EndAsync(permission.Session, close.Token);
 			}
 			catch (Exception ex)
 			{
-				Logging.LogWarning("Could not confirm the caption stream closure (" + ex.GetType().Name + ").");
+				logger.LogWarning("Caption operation {Operation} failed with {ErrorType} for session {SessionId}.",
+					"CloseSocket", ex.GetType().Name, permission?.Session.Id);
+			}
+			if (permission != null)
+			{
+				try
+				{
+					using var retire = new CancellationTokenSource(TimeSpan.FromSeconds(2));
+					await captions.EndAsync(permission.Session, retire.Token);
+				}
+				catch (Exception ex)
+				{
+					logger.LogWarning("Caption operation {Operation} failed with {ErrorType} for session {SessionId}.",
+						"RetireSession", ex.GetType().Name, permission.Session.Id);
+				}
 			}
 		}
 		return new EmptyResult();
@@ -95,7 +119,8 @@ public sealed class HostedVoiceCaptionMediaController(HostedDispatchVoiceCaption
 			HostedDispatchVoiceMediaController.ReadString(details, "callSid"), sid, token);
 	}
 
-	private async IAsyncEnumerable<ReadOnlyMemory<byte>> AudioAsync(WebSocket socket, HostedDispatchVoiceCaptions.CaptionSession session,
+	private static async IAsyncEnumerable<ReadOnlyMemory<byte>> AudioAsync(HostedDispatchVoiceCaptions captions, WebSocket socket,
+		HostedDispatchVoiceCaptions.CaptionSession session,
 		[EnumeratorCancellation] CancellationToken token)
 	{
 		long chunk = 0;

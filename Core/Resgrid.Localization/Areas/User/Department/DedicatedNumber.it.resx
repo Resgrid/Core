@@ -487,9 +487,7 @@ Scadenza dell’approvazione per l’attivazione — {8}</value>
   <data name="VoiceProfile.Title" xml:space="preserve">
     <value>Profilo di ricezione vocale guidata</value>
   </data>
-  <data name="VoiceProfile.Help" xml:space="preserve">
-    <value>Ordina fino a quattro domande per lingua. Usa registrazioni verificate tramite HTTPS. Il tasto 0 inoltra la chiamata a un operatore.</value>
-  </data>
+  <data name="VoiceProfile.Help" xml:space="preserve"><value>Ordina fino a otto domande per lingua. Usa registrazioni verificate via HTTPS. Il tasto 0 collega alla centrale.</value></data>
   <data name="VoiceProfile.IncludeLanguage" xml:space="preserve">
     <value>Includi questa lingua</value>
   </data>
@@ -556,4 +554,78 @@ Scadenza dell’approvazione per l’attivazione — {8}</value>
   <data name="VoiceCaptions.OperatorNotice" xml:space="preserve">
     <value>Usa i sottotitoli in diretta solo in assenza di una minaccia immediata per la vita o i beni. Deepgram riceve l’audio di chi chiama e Microsoft Azure Translator traduce la trascrizione. I sottotitoli possono essere errati, in ritardo o non disponibili. Verifica i dettagli critici con chi segnala.</value>
   </data>
+  <data name="ReporterLocation.Title" xml:space="preserve"><value>Condividi la tua posizione</value></data>
+  <data name="ReporterLocation.Language" xml:space="preserve"><value>Lingua della pagina</value></data>
+  <data name="ReporterLocation.Optional" xml:space="preserve"><value>La condivisione è facoltativa. L’operatore che gestisce la segnalazione può vedere la posizione inviata. Puoi anche indicargli un punto di riferimento o il codice di un cartello.</value></data>
+  <data name="ReporterLocation.Code" xml:space="preserve"><value>Codice del link (dopo #)</value></data>
+  <data name="ReporterLocation.Position" xml:space="preserve"><value>Rileva la mia posizione</value></data>
+  <data name="ReporterLocation.GpsUnavailable" xml:space="preserve"><value>Posizione non disponibile. Inserisci qui sotto un punto di riferimento o un codice.</value></data>
+  <data name="ReporterLocation.FixAge" xml:space="preserve"><value>Età del rilevamento</value></data>
+  <data name="ReporterLocation.Accuracy" xml:space="preserve"><value>Precisione</value></data>
+  <data name="ReporterLocation.Landmark" xml:space="preserve"><value>Punto di riferimento, ingresso, piano o codice del cartello</value></data>
+  <data name="ReporterLocation.Relevance" xml:space="preserve"><value>È qui che serve aiuto?</value></data>
+  <data name="ReporterLocation.Unsure" xml:space="preserve"><value>Non so</value></data>
+  <data name="ReporterLocation.Yes" xml:space="preserve"><value>Sì</value></data>
+  <data name="ReporterLocation.Elsewhere" xml:space="preserve"><value>Altrove</value></data>
+  <data name="ReporterLocation.IncidentCoordinates" xml:space="preserve"><value>Coordinate dell’intervento (facoltative)</value></data>
+  <data name="ReporterLocation.Latitude" xml:space="preserve"><value>Latitudine</value></data>
+  <data name="ReporterLocation.Longitude" xml:space="preserve"><value>Longitudine</value></data>
+  <data name="ReporterLocation.Confirm" xml:space="preserve"><value>Confermo di voler condividere queste informazioni.</value></data>
+  <data name="ReporterLocation.Share" xml:space="preserve"><value>Condividi posizione</value></data>
+  <data name="ReporterLocation.Decline" xml:space="preserve"><value>Rifiuta</value></data>
+  <data name="ReporterLocation.Received" xml:space="preserve"><value>Le informazioni sulla posizione sono state ricevute.</value></data>
+  <data name="ReporterLocation.Declined" xml:space="preserve"><value>Hai rifiutato di condividere la posizione.</value></data>
+  <data name="ReporterLocation.Unavailable" xml:space="preserve"><value>Non è stato possibile completare la richiesta. Riapri il link originale o comunica la posizione all’operatore.</value></data>
+  <data name="CaptionArchive.Title" xml:space="preserve"><value>Sottotitoli archiviati</value></data>
+  <data name="CaptionArchive.Empty" xml:space="preserve"><value>Non sono stati salvati sottotitoli per questa sessione.</value></data>
+  <data name="CaptionArchive.Sessions" xml:space="preserve"><value>Sessioni di sottotitolazione</value></data>
+  <data name="CaptionArchive.Time" xml:space="preserve"><value>Tempo nel flusso</value></data>
+  <data name="CaptionArchive.Confidence" xml:space="preserve"><value>Affidabilità del riconoscimento</value></data>
+  <data name="CaptionArchive.Unavailable" xml:space="preserve"><value>Traduzione non disponibile</value></data>
+  <data name="CaptionArchive.Earlier" xml:space="preserve"><value>Sottotitoli precedenti</value></data>
+  <data name="VoiceProfile.QuestionKey" xml:space="preserve"><value>Chiave della domanda</value></data>
+  <data name="VoiceProfile.Destination" xml:space="preserve"><value>Domanda successiva o destinazione</value></data>
+  <data name="VoiceProfile.Keypad" xml:space="preserve"><value>Scelte da tastiera</value></data>
+  <data name="VoiceProfile.BranchHelp" xml:space="preserve"><value>Usa da 1 a 9. Indica la chiave di una domanda successiva, finish o dispatcher come destinazione. Lascia vuota la destinazione della domanda se prevede scelte da tastiera.</value></data>
+  <data name="VoiceProfile.Digit" xml:space="preserve"><value>Cifra</value></data>
+  <data name="VoiceProfile.PreviewDraft" xml:space="preserve"><value>Anteprima della bozza</value></data>
+  <data name="VoiceProfile.Restore" xml:space="preserve"><value>Ripristina una versione pubblicata nella bozza</value></data>
+  <data name="VoiceProfile.Feedback.Restored" xml:space="preserve"><value>Versione pubblicata ripristinata nella bozza.</value></data>
+  <data name="SmsEvidence.Title" xml:space="preserve"><value>Evidenze SMS</value></data>
+  <data name="SmsEvidence.Empty" xml:space="preserve"><value>In questa pagina non sono presenti evidenze di traduzione salvate.</value></data>
+  <data name="SmsEvidence.ExportPage" xml:space="preserve"><value>Esporta questa pagina</value></data>
+  <data name="SmsEvidence.ApprovedText" xml:space="preserve"><value>Testo SMS verificato</value></data>
+  <data name="SmsEvidence.Next" xml:space="preserve"><value>Altre evidenze</value></data>
+  <data name="SmsEvidence.Consent" xml:space="preserve"><value>Evento di consenso</value></data>
+  <data name="SmsEvidence.Inbound" xml:space="preserve"><value>Messaggio originale</value></data>
+  <data name="SmsEvidence.Translation" xml:space="preserve"><value>Evento di traduzione</value></data>
+  <data name="SmsEvidence.Reply" xml:space="preserve"><value>Evento di risposta</value></data>
+  <data name="ReporterLocation.SiteCode" xml:space="preserve"><value>Codice del sito esposto</value></data>
+  <data name="SiteDirectory.Title" xml:space="preserve"><value>Elenco dei siti per le segnalazioni</value></data>
+  <data name="SiteDirectory.New" xml:space="preserve"><value>Nuovo codice del sito</value></data>
+  <data name="SiteDirectory.Starts" xml:space="preserve"><value>Inizio (UTC)</value></data>
+  <data name="SiteDirectory.Ends" xml:space="preserve"><value>Scadenza (UTC)</value></data>
+  <data name="SiteDirectory.Incident" xml:space="preserve"><value>Punto dell’intervento</value></data>
+  <data name="SiteDirectory.Entrance" xml:space="preserve"><value>Ingresso dei soccorritori</value></data>
+  <data name="SiteDirectory.MeetingPoint" xml:space="preserve"><value>Punto d’incontro</value></data>
+  <data name="SiteDirectory.Remove" xml:space="preserve"><value>Rimuovi questo codice di sito</value></data>
+  <data name="EvidenceHold.Title" xml:space="preserve"><value>Blocco di conservazione</value></data>
+  <data name="EvidenceHold.Released" xml:space="preserve"><value>Non è attivo alcun blocco di conservazione.</value></data>
+  <data name="EvidenceHold.Held" xml:space="preserve"><value>È attivo un blocco di conservazione.</value></data>
+  <data name="EvidenceHold.Expired" xml:space="preserve"><value>Le evidenze indicizzate sono scadute secondo la politica di conservazione.</value></data>
+  <data name="EvidenceHold.Reason" xml:space="preserve"><value>Motivo della modifica</value></data>
+  <data name="EvidenceHold.Release" xml:space="preserve"><value>Revoca il blocco</value></data>
+  <data name="EvidenceHold.Place" xml:space="preserve"><value>Attiva il blocco</value></data>
+  <data name="CaptionArchive.Corrections" xml:space="preserve"><value>Correzioni</value></data>
+  <data name="CaptionArchive.ReviewCorrections" xml:space="preserve"><value>Esamina le correzioni</value></data>
+  <data name="CaptionArchive.EarlierCorrections" xml:space="preserve"><value>Correzioni precedenti</value></data>
+  <data name="CaptionArchive.CorrectedText" xml:space="preserve"><value>Traduzione corretta</value></data>
+  <data name="CaptionArchive.CorrectionReason" xml:space="preserve"><value>Motivo della correzione</value></data>
+  <data name="CaptionArchive.SaveCorrection" xml:space="preserve"><value>Salva correzione</value></data>
+  <data name="CaptionArchive.CorrectionFailed" xml:space="preserve"><value>Impossibile salvare la correzione. Controlla la cronologia attuale e riprova.</value></data>
+  <data name="VoiceProfile.Standalone" xml:space="preserve"><value>Passa all’operatore senza domande guidate</value></data>
+  <data name="VoiceProfile.StandaloneHelp" xml:space="preserve"><value>Aggiungi almeno una registrazione per i sottotitoli in tempo reale o le risposte vocali. Usa il testo per le chiamate senza domande.</value></data>
+  <data name="VoiceProfile.StandaloneNotice" xml:space="preserve"><value>Testo dell’avviso senza domande</value></data>
+  <data name="VoiceProfile.ConsentAudio" xml:space="preserve"><value>Registrazione dell’avviso sul consenso</value></data>
+  <data name="CaseArchive.Export" xml:space="preserve"><value>Esporta le prove di dispatch ospitate</value></data>
 </root>

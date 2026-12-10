@@ -133,6 +133,10 @@
 								<form method="post" asp-controller="DedicatedNumberBilling" asp-action="Checkout" asp-route-area="User" id="addon-checkout">
 									@Html.AntiForgeryToken()
 									<input type="hidden" name="returnTo" value="@Resgrid.Web.Areas.User.Controllers.DedicatedNumberBillingController.ReturnToNumberPage" />
+									@if (billing.QuoteRevision != null)
+									{
+										<input type="hidden" name="quoteRevision" value="@billing.QuoteRevision" />
+									}
 									<button type="submit" class="btn btn-primary btn-sm">
 										<i class="fa fa-lock" aria-hidden="true"></i> @string.Format(addonLocalizer["BillingBuy"].Value, addonLocalizer["DedicatedNumberTitle"].Value)
 									</button>

@@ -93,12 +93,18 @@ namespace Resgrid.Tests.Web.Services
 			return mock;
 		}
 
+		private T Mocks<T>() where T : class => _mocks.TryGetValue(typeof(T), out var mock) ? (T)mock.Object : Register<T>().Object;
+
 		/// <summary>Builds the controller with the registered mocks and a loose mock for every other constructor parameter.</summary>
 		private T Build<T>(HttpContext context) where T : ControllerBase
 		{
 			var constructor = typeof(T).GetConstructors().OrderByDescending(c => c.GetParameters().Length).First();
 			var arguments = constructor.GetParameters().Select(p =>
 			{
+				if (p.ParameterType == typeof(HostedDispatchVoiceCallFlow))
+					return new HostedDispatchVoiceCallFlow(Mocks<IHostedDispatchVoiceIntakeService>(), Mocks<IDepartmentPhoneNumbersService>(), _voiceHandler.Object,
+						Mocks<IVoiceIntakeService>(), Mocks<IIntakeService>());
+
 				if (!_mocks.TryGetValue(p.ParameterType, out var mock))
 				{
 					mock = (Mock)Activator.CreateInstance(typeof(Mock<>).MakeGenericType(p.ParameterType));

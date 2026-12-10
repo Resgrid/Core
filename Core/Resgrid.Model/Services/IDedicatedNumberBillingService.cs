@@ -54,7 +54,11 @@ namespace Resgrid.Model
 	{
 		public string Provider { get; set; }
 		public string Currency { get; set; }
+		/// <summary>The current offer for new purchases. Zero if there is no configured offer.</summary>
 		public decimal MonthlyAmount { get; set; }
+		/// <summary>The reconciled amount paid for the current interval, which can include discounts and taxes.</summary>
+		public decimal? CurrentPeriodPaidAmount { get; set; }
+		public string CurrentPeriodPaidCurrency { get; set; }
 		public bool CheckoutAvailable { get; set; }
 		public bool Active { get; set; }
 		public bool CanCancel { get; set; }

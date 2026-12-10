@@ -334,6 +334,9 @@ namespace Resgrid.Model
 		/// (or joins the sender's open one with the department) instead of getting the one-off acknowledgement.
 		/// </summary>
 		public bool OpensConversation { get; set; }
+
+		/// <summary>Verified hosted voice submissions have their own department and original evidence.</summary>
+		public int? HostedVoiceDepartmentId { get; set; }
 	}
 
 	/// <summary>The outcome of one intake message.</summary>

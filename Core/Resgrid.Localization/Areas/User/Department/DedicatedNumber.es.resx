@@ -343,4 +343,217 @@
   <data name="Error.PlanRequired" xml:space="preserve">
     <value>El complemento Private Inbound Dispatch Number necesita un plan de pago activo. Renueve primero el plan del departamento.</value>
   </data>
+  <data name="LanguagesAndIntake" xml:space="preserve">
+    <value>Idiomas y recepción</value>
+  </data>
+  <data name="LanguageApproval.Status.Unavailable" xml:space="preserve">
+    <value>Estado de aprobación no disponible</value>
+  </data>
+  <data name="LanguageApproval.Status.Off" xml:space="preserve">
+    <value>Aprobación del departamento desactivada</value>
+  </data>
+  <data name="LanguageApproval.Status.Current" xml:space="preserve">
+    <value>Aprobación del departamento vigente</value>
+  </data>
+  <data name="LanguageApproval.Status.Suspended" xml:space="preserve">
+    <value>Aprobación del departamento suspendida</value>
+  </data>
+  <data name="LanguageApproval.Intro" xml:space="preserve">
+    <value>Revisa y registra la aprobación del departamento para el procesamiento lingüístico alojado. El personal de despacho y la persona que informa dan permisos por separado para cada interacción asistida.</value>
+  </data>
+  <data name="LanguageApproval.Purposes" xml:space="preserve">
+    <value>Fines del procesamiento</value>
+  </data>
+  <data name="LanguageApproval.Review" xml:space="preserve">
+    <value>Revisar la aprobación</value>
+  </data>
+  <data name="LanguageApproval.Prerequisites" xml:space="preserve">
+    <value>La aprobación requiere un número privado habilitado, complementos vigentes y un despliegue aprobado con una vía alternativa probada.</value>
+  </data>
+  <data name="LanguageApproval.Withdraw" xml:space="preserve">
+    <value>Retirar la aprobación del departamento</value>
+  </data>
+  <data name="LanguageApproval.History" xml:space="preserve">
+    <value>Historial de procesamiento lingüístico</value>
+  </data>
+  <data name="LanguageApproval.Subprocessors" xml:space="preserve">
+    <value>Subencargados de Resgrid</value>
+  </data>
+  <data name="LanguageApproval.Acknowledgments" xml:space="preserve">
+    <value>Confirmaciones obligatorias</value>
+  </data>
+  <data name="LanguageApproval.Approve" xml:space="preserve">
+    <value>Registrar la aprobación del departamento</value>
+  </data>
+  <data name="LanguageApproval.Back" xml:space="preserve">
+    <value>Volver a la configuración</value>
+  </data>
+  <data name="LanguageApproval.NoHistory" xml:space="preserve">
+    <value>Aún no hay decisiones de aprobación.</value>
+  </data>
+  <data name="LanguageApproval.Export" xml:space="preserve">
+    <value>Descargar estas decisiones</value>
+  </data>
+  <data name="LanguageApproval.WithdrawnReceipt" xml:space="preserve">
+    <value>Aprobación retirada</value>
+  </data>
+  <data name="LanguageApproval.AcceptedReceipt" xml:space="preserve">
+    <value>Aprobación aceptada</value>
+  </data>
+  <data name="LanguageApproval.Actor" xml:space="preserve">
+    <value>ID del miembro responsable</value>
+  </data>
+  <data name="LanguageApproval.ReceiptId" xml:space="preserve">
+    <value>ID del comprobante</value>
+  </data>
+  <data name="LanguageApproval.Older" xml:space="preserve">
+    <value>Decisiones anteriores</value>
+  </data>
+  <data name="LanguageApproval.Feedback.Approved" xml:space="preserve">
+    <value>Se registró la aprobación del departamento.</value>
+  </data>
+  <data name="LanguageApproval.Feedback.Withdrawn" xml:space="preserve">
+    <value>Se retiró la aprobación del departamento.</value>
+  </data>
+  <data name="LanguageApproval.Feedback.Unavailable" xml:space="preserve">
+    <value>No se pudo verificar la aprobación. Inténtalo cuando el servicio esté disponible.</value>
+  </data>
+  <data name="LanguageApproval.Feedback.InvalidScope" xml:space="preserve">
+    <value>Elige fines de procesamiento habilitados. Los términos del sitio requieren un fin de reconocimiento de voz.</value>
+  </data>
+  <data name="LanguageApproval.Feedback.InvalidChallenge" xml:space="preserve">
+    <value>La revisión de aprobación venció o cambió. Revisa el aviso de nuevo.</value>
+  </data>
+  <data name="LanguageApproval.Feedback.AcknowledgmentRequired" xml:space="preserve">
+    <value>Revisa el aviso y marca las tres confirmaciones.</value>
+  </data>
+  <data name="LanguageApproval.Feedback.Conflict" xml:space="preserve">
+    <value>Cambió la configuración de aprobación. Revisa el estado actual y vuelve a intentarlo.</value>
+  </data>
+  <data name="LanguageApproval.LeaveOff" xml:space="preserve">
+    <value>Dejar desactivado</value>
+  </data>
+  <data name="LanguageDisclosure.WrittenTranslation" xml:space="preserve">
+    <value>Traducción de mensajes de texto</value>
+  </data>
+  <data name="LanguageDisclosure.GuidedVoice" xml:space="preserve">
+    <value>Recepción guiada por voz</value>
+  </data>
+  <data name="LanguageDisclosure.LiveCaptions" xml:space="preserve">
+    <value>Subtítulos traducidos en directo</value>
+  </data>
+  <data name="LanguageDisclosure.RecognitionKeywords" xml:space="preserve">
+    <value>Términos del sitio para el reconocimiento</value>
+  </data>
+  <data name="LanguageDisclosure.SpokenReplies" xml:space="preserve">
+    <value>Respuestas escritas reproducidas por voz</value>
+  </data>
+  <data name="LanguageDisclosure.ImmediateThreat" xml:space="preserve">
+    <value>Usaré la asistencia solo cuando no exista una amenaza inmediata para la vida o los bienes y mantendré una vía de emergencia independiente.</value>
+  </data>
+  <data name="LanguageDisclosure.ProviderAvailability" xml:space="preserve">
+    <value>Entiendo que el procesamiento puede fallar y que Resgrid no controla ni garantiza la disponibilidad de los proveedores.</value>
+  </data>
+  <data name="LanguageDisclosure.ProcessorAuthority" xml:space="preserve">
+    <value>Tengo autoridad para aprobar los procesadores indicados para los fines seleccionados y daré los avisos requeridos.</value>
+  </data>
+  <data name="LanguageDisclosure.SmsNotice" xml:space="preserve">
+    <value>Usa la traduccion solo cuando no haya una amenaza inmediata para la vida o los bienes. Microsoft Azure Translator recibe el texto. La traduccion puede ser incorrecta o fallar. Verifica los detalles con la persona que informa.</value>
+  </data>
+  <data name="LanguageDisclosure.SmsSafeUse" xml:space="preserve">
+    <value>Seguire el procedimiento del sitio y verificare los detalles criticos.</value>
+  </data>
+  <data name="LanguageDisclosure.SmsCloudUse" xml:space="preserve">
+    <value>Entiendo que se usa Microsoft Azure y que la traduccion puede fallar.</value>
+  </data>
+  <data name="LanguageDisclosure.Body" xml:space="preserve">
+    <value>Usa la asistencia multilingüe solo en situaciones sin amenaza inmediata para la vida o los bienes. Ante un peligro inmediato, sigue el procedimiento de emergencias del sitio y contacta de inmediato con el servicio adecuado o la línea de emergencia atendida.
+
+El reconocimiento, la traducción y la voz sintetizada pueden dar resultados incorrectos, incompletos o tardíos, o dejar de estar disponibles. Verifica los datos críticos con la persona que informa o con un intérprete cualificado. Resgrid depende de servicios de terceros que no controla y cuya disponibilidad no puede garantizar.
+
+Twilio transporta las llamadas y los mensajes, transmite el audio autorizado, reproduce clips y gestiona las grabaciones cuando están habilitadas. Para los fines aprobados, Deepgram recibe audio y términos de reconocimiento autorizados, Microsoft Azure Translator recibe texto y transcripciones, y Microsoft Azure Speech recibe texto para producir respuestas habladas. Estos datos pueden incluir nombres, ubicaciones, lesiones y detalles confidenciales del sitio.
+
+Resgrid conserva los informes originales, las traducciones, las grabaciones autorizadas y el historial de respuestas según la política de evidencias del departamento. La retirada detiene el uso futuro cuando surte efecto. Los proveedores conservan los datos enviados según los términos aplicables. Mantén una vía de emergencia independiente y una vía para recibir informes en su idioma original.
+
+Departamento y sitio — {0} · {1}
+Número privado — {2}
+Fines seleccionados — {3}
+Procesadores y regiones — {4}
+Política de retención — {5}
+Prueba de la vía alternativa — {6}
+Perfil de recepción publicado — {7}
+Vigencia de la aprobación del despliegue — {8}</value>
+  </data>
+  <data name="VoiceProfile.Title" xml:space="preserve">
+    <value>Perfil de recepción por voz</value>
+  </data>
+  <data name="VoiceProfile.Help" xml:space="preserve">
+    <value>Ordena hasta cuatro preguntas por idioma. Usa grabaciones revisadas mediante HTTPS. Al marcar 0, la llamada se dirige a un operador.</value>
+  </data>
+  <data name="VoiceProfile.IncludeLanguage" xml:space="preserve">
+    <value>Incluir este idioma</value>
+  </data>
+  <data name="VoiceProfile.ProcessingAudio" xml:space="preserve">
+    <value>URL del audio sobre el procesamiento</value>
+  </data>
+  <data name="VoiceProfile.RecordingAudio" xml:space="preserve">
+    <value>URL del audio sobre la grabación</value>
+  </data>
+  <data name="VoiceProfile.Question" xml:space="preserve">
+    <value>Pregunta {0}</value>
+  </data>
+  <data name="VoiceProfile.Label" xml:space="preserve">
+    <value>Etiqueta que ve el operador</value>
+  </data>
+  <data name="VoiceProfile.QuestionAudio" xml:space="preserve">
+    <value>URL del audio de la pregunta</value>
+  </data>
+  <data name="VoiceProfile.Keyterms" xml:space="preserve">
+    <value>Términos de reconocimiento, uno por línea</value>
+  </data>
+  <data name="VoiceProfile.Save" xml:space="preserve">
+    <value>Guardar borrador</value>
+  </data>
+  <data name="VoiceProfile.Review" xml:space="preserve">
+    <value>Huella del borrador para revisar el despliegue</value>
+  </data>
+  <data name="VoiceProfile.Publish" xml:space="preserve">
+    <value>Publicar el borrador aprobado</value>
+  </data>
+  <data name="VoiceProfile.Feedback.Saved" xml:space="preserve">
+    <value>Se guardó el borrador del perfil de voz.</value>
+  </data>
+  <data name="VoiceProfile.Feedback.Published" xml:space="preserve">
+    <value>Este perfil de voz está publicado.</value>
+  </data>
+  <data name="VoiceProfile.Feedback.Rejected" xml:space="preserve">
+    <value>No se pudo guardar o publicar el perfil. Revisa los campos, la versión actual y el despliegue aprobado.</value>
+  </data>
+  <data name="VoiceEvidence.Title" xml:space="preserve">
+    <value>Evidencias de la recepción guiada por voz</value>
+  </data>
+  <data name="VoiceEvidence.Notices" xml:space="preserve">
+    <value>Avisos para la persona que llamó</value>
+  </data>
+  <data name="VoiceEvidence.Original" xml:space="preserve">
+    <value>Transcripción en el idioma original</value>
+  </data>
+  <data name="VoiceEvidence.MachineTranslation" xml:space="preserve">
+    <value>Traducción automática</value>
+  </data>
+  <data name="VoiceEvidence.Download" xml:space="preserve">
+    <value>Descargar el audio original de la respuesta</value>
+  </data>
+  <data name="VoiceProfile.ReplyAudio" xml:space="preserve">
+    <value>URL opcional del audio del aviso sobre respuestas habladas</value>
+  </data>
+  <data name="VoiceReply.OperatorNotice" xml:space="preserve">
+    <value>Usa las respuestas habladas solo cuando no exista una amenaza inmediata para la vida o los bienes. Microsoft Azure Translator traduce la respuesta escrita y Microsoft Azure Speech crea el audio. Estos servicios pueden equivocarse o no estar disponibles. Verifica los detalles críticos con la persona que informa antes de actuar.</value>
+  </data>
+  <data name="VoiceProfile.CaptionsAudio" xml:space="preserve">
+    <value>URL opcional de audio del aviso sobre subtítulos en directo</value>
+  </data>
+  <data name="VoiceCaptions.OperatorNotice" xml:space="preserve">
+    <value>Usa los subtítulos en directo solo cuando no exista una amenaza inmediata para la vida o los bienes. Deepgram recibe el audio de la persona que llama y Microsoft Azure Translator traduce la transcripción. Los subtítulos pueden ser incorrectos, tardíos o no estar disponibles. Verifica los detalles críticos con la persona que hace el aviso.</value>
+  </data>
 </root>

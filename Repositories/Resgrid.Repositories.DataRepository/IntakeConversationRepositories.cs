@@ -106,6 +106,19 @@ namespace Resgrid.Repositories.DataRepository
 			return QueryFirstOrDefaultAsync<IntakeConversation>(sql, new { DepartmentId = departmentId, CallId = callId });
 		}
 
+		public async Task<bool> HasUniqueSmsReplyRouteAsync(IntakeConversation thread, DateTime activeSince, CancellationToken cancellationToken)
+		{
+			var sql = $"""
+				SELECT CASE WHEN COUNT(*) = 1 AND MAX(CASE WHEN {Col("IntakeConversationId")} = {P}ThreadId AND {Col("DepartmentId")} = {P}DepartmentId
+					THEN 1 ELSE 0 END) = 1 THEN 1 ELSE 0 END FROM {Tbl(Table)}
+				WHERE {Col("ChannelType")} = {P}Sms AND {Col("ParticipantAddress")} = {CaseInsensitive("Participant")}
+					AND {Col("ReplyFromAddress")} = {P}ReplyFrom AND {Col("State")} = {Open} AND {Col("LastActivityOn")} >= {P}Since
+				""";
+			return await ScalarAsync<int>(sql, new { ThreadId = thread.IntakeConversationId, thread.DepartmentId,
+				Sms = (int)IntakeChannelTypes.Sms, Participant = thread.ParticipantAddress, ReplyFrom = thread.ReplyFromAddress,
+				Since = DatabaseTimestamp(activeSince) }, cancellationToken) == 1;
+		}
+
 		public async Task<List<IntakeConversation>> GetOpenIdleAsync(DateTime idleBefore, int take)
 		{
 			take = Math.Clamp(take, 1, 1000);

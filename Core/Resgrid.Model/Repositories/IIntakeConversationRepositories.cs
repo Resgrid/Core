@@ -23,6 +23,8 @@ namespace Resgrid.Model.Repositories
 		/// <summary>The participant's most recently active open thread (any department) active at or after <paramref name="activeSince"/>.</summary>
 		Task<IntakeConversation> GetOpenForReplyAsync(int channelType, string participantAddress, DateTime activeSince);
 
+		Task<bool> HasUniqueSmsReplyRouteAsync(IntakeConversation thread, DateTime activeSince, CancellationToken cancellationToken);
+
 		/// <summary>The newest thread (open or closed) feeding the call.</summary>
 		Task<IntakeConversation> GetLatestForCallAsync(int departmentId, int callId);
 

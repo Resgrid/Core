@@ -1,0 +1,236 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net;
+using System.Net.Http;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Threading.Tasks;
+using FluentAssertions;
+using Moq;
+using NUnit.Framework;
+using Resgrid.Config;
+using Resgrid.Model;
+using Resgrid.Model.Repositories;
+using Resgrid.Model.Services;
+using Resgrid.Services;
+using Resgrid.Web.Services.Twilio;
+
+namespace Resgrid.Tests.Intake;
+
+[TestFixture, NonParallelizable]
+public class HostedDispatchSmsConsentTests
+{
+	private const int Dept = 17;
+	private const string Operator = "dispatcher";
+	private const string ItemId = "work-item";
+	private const string Master = "+15555550100";
+	private const string PrivateNumber = "+15555550101";
+	private static readonly HostedDispatchLanguageApprovalActor Actor = new(Dept, Operator, HostedDispatchLanguageApprovalSurface.Api);
+	private static readonly CancellationToken Ct = CancellationToken.None;
+	private HostedDispatchSmsConsentService _service;
+	private IntakeConversation _thread;
+	private DispatcherQueueItem _item;
+	private HostedDispatchLanguageReceipt _grant;
+	private bool _unique;
+	private string _notice;
+	private int _outboundCount;
+	private DispatcherLanguageProfile _profile;
+	private (bool Host, bool Sms, string Signing, string Master, string TranslatorRegion, string TranslatorKey) _previous;
+
+	[SetUp]
+	public void SetUp()
+	{
+		_previous = (HostedDispatchLanguageConfig.Enabled, HostedDispatchLanguageConfig.WrittenAssistanceEnabled, HostedDispatchLanguageConfig.ChallengeSigningKey,
+			NumberProviderConfig.TwilioResgridNumber, HostedDispatchLanguageConfig.AzureTranslatorRegion, HostedDispatchLanguageConfig.AzureTranslatorKey);
+		HostedDispatchLanguageConfig.Enabled = true;
+		HostedDispatchLanguageConfig.WrittenAssistanceEnabled = true;
+		HostedDispatchLanguageConfig.ChallengeSigningKey = Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32));
+		NumberProviderConfig.TwilioResgridNumber = Master;
+		HostedDispatchLanguageConfig.AzureTranslatorRegion = "westeurope";
+		HostedDispatchLanguageConfig.AzureTranslatorKey = "synthetic-test-key";
+		_unique = true;
+		_notice = null;
+		_outboundCount = 0;
+		_profile = new DispatcherLanguageProfile { SpokenLanguages = ["es"], WrittenLanguages = ["en"] };
+		_grant = new HostedDispatchLanguageReceipt
+		{
+			DepartmentId = Dept, NumberId = "n-1", Revision = 3, Purposes = HostedDispatchLanguagePurposes.WrittenTranslation,
+			Qualification = new HostedDispatchLanguageQualification { AzureTranslatorRegion = "West Europe" }, QualificationDigest = "qualification"
+		};
+		_thread = new IntakeConversation
+		{
+			IntakeConversationId = Guid.NewGuid().ToString("D"), DepartmentId = Dept, CallId = 33, DeskItemId = ItemId,
+			ChannelType = (int)IntakeChannelTypes.Sms, Handler = (int)IntakeConversationHandlers.Dispatcher,
+			ParticipantAddress = "+15555550102", InboundAddress = PrivateNumber, ReplyFromAddress = Master, AssignedUserId = Operator
+		};
+		_item = new DispatcherQueueItem
+		{
+			DispatcherQueueItemId = ItemId, DepartmentId = Dept, CallId = 33, Kind = (int)DispatcherQueueItemKinds.Text,
+			State = (int)DispatcherQueueItemStates.Accepted, AssignedUserId = Operator,
+			ExternalReference = DispatcherRoutingPolicy.IntakeReference(_thread.IntakeConversationId)
+		};
+		var approvals = new Mock<IHostedDispatchLanguageApprovalService>();
+		approvals.Setup(a => a.GetCurrentGrantAsync(Dept, "n-1", It.IsAny<CancellationToken>())).ReturnsAsync(() => _grant);
+		var departments = new Mock<IDepartmentsService>();
+		departments.Setup(d => d.GetDepartmentMemberAsync(Operator, Dept, true)).ReturnsAsync(new DepartmentMember
+			{ DepartmentId = Dept, DepartmentMemberId = 123, UserId = Operator });
+		var access = new Mock<IDispatchAccessService>();
+		access.Setup(a => a.CanUseDispatchAsync(Dept, Operator)).ReturnsAsync(true);
+		var numbers = new Mock<IDepartmentPhoneNumbersService>();
+		numbers.Setup(n => n.GetByNumberAsync(PrivateNumber)).ReturnsAsync(new DepartmentPhoneNumber
+			{ DepartmentId = Dept, DepartmentPhoneNumberId = "n-1", Status = (int)DepartmentPhoneNumberStatuses.Active });
+		var items = new Mock<IDispatcherQueueItemsRepository>();
+		items.Setup(i => i.GetItemAsync(ItemId)).ReturnsAsync(_item);
+		var calls = new Mock<ICallsService>();
+		calls.Setup(c => c.GetCallByIdAsync(33, true)).ReturnsAsync(new Call { DepartmentId = Dept, CallId = 33, State = (int)CallStates.Pending });
+		var profiles = new Mock<IDispatcherLanguageProfilesRepository>();
+		profiles.Setup(p => p.GetForDepartmentAsync(Dept, It.IsAny<CancellationToken>())).ReturnsAsync(() =>
+			new Dictionary<string, DispatcherLanguageProfile> { [Operator] = _profile });
+		var threads = new Mock<IIntakeConversationsRepository>();
+		threads.Setup(t => t.GetByIdAsync(_thread.IntakeConversationId)).ReturnsAsync(_thread);
+		threads.Setup(t => t.HasUniqueSmsReplyRouteAsync(_thread, It.IsAny<DateTime>(), It.IsAny<CancellationToken>())).ReturnsAsync(() => _unique);
+		var transport = new Mock<IHostedDispatchSmsTransport>();
+		transport.Setup(t => t.SendLanguageNoticeAsync(_thread, Operator, It.IsAny<string>())).ReturnsAsync((IntakeConversation _, string _, string notice) =>
+		{
+			_notice = notice;
+			_outboundCount++;
+			return "SM-notice";
+		});
+		var rows = new Dictionary<(int, string), HostedDispatchLanguageEvidenceRow>();
+		var evidence = new Mock<IHostedDispatchLanguageEvidenceRepository>();
+		evidence.Setup(r => r.LatestAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+			.ReturnsAsync((int dept, string key, CancellationToken _) => rows.GetValueOrDefault((dept, key)));
+		evidence.Setup(r => r.TryAppendAsync(It.IsAny<HostedDispatchLanguageEvidenceRow>(), It.IsAny<int?>(), It.IsAny<CancellationToken>()))
+			.ReturnsAsync((HostedDispatchLanguageEvidenceRow row, int? grant, CancellationToken _) =>
+			{
+				var key = (row.DepartmentId, row.SubjectKey);
+				if (grant.HasValue && grant != _grant?.Revision || row.Revision != (rows.GetValueOrDefault(key)?.Revision ?? 0) + 1)
+					return false;
+				row.Evidence.Should().StartWith("enc2:");
+				rows[key] = row;
+				return true;
+			});
+		_service = new HostedDispatchSmsConsentService(approvals.Object, departments.Object, access.Object, numbers.Object, items.Object,
+			new Lazy<ICallsService>(() => calls.Object), profiles.Object, threads.Object, Mock.Of<IIntakeBlockedSendersRepository>(),
+			new Lazy<IHostedDispatchSmsTransport>(() => transport.Object), evidence.Object, new EncryptionService(), TimeProvider.System);
+	}
+
+	[TearDown]
+	public void Restore() => (HostedDispatchLanguageConfig.Enabled, HostedDispatchLanguageConfig.WrittenAssistanceEnabled,
+		HostedDispatchLanguageConfig.ChallengeSigningKey, NumberProviderConfig.TwilioResgridNumber,
+		HostedDispatchLanguageConfig.AzureTranslatorRegion, HostedDispatchLanguageConfig.AzureTranslatorKey) = _previous;
+
+	[Test]
+	public async Task Regional_translation_requires_all_permissions_and_preserves_the_exact_original()
+	{
+		var message = Message();
+		const string original = "  Pasillo B, nivel 15.\nCaja azul.  ";
+		await _service.RecordInboundAsync(_thread, message, original, Ct);
+		var requests = 0;
+		Task<string> Translate(HostedSmsTranslationRequest input, CancellationToken _)
+		{
+			requests++;
+			input.Text.Should().Be(original);
+			input.From.Should().Be("es");
+			input.To.Should().Be("en");
+			input.Region.Should().Be("West Europe");
+			return Task.FromResult("Hallway B, level 15. Blue box.");
+		}
+		(await _service.TranslateAsync(Actor, ItemId, message.IntakeConversationMessageId, "en", Translate, Ct)).Should().BeNull();
+		await OperatorReviewAsync();
+		_unique = false;
+		(await _service.RequestReporterAsync(Actor, ItemId, Ct)).Should().BeFalse();
+		_outboundCount.Should().Be(0);
+		_unique = true;
+		(await _service.RequestReporterAsync(Actor, ItemId, Ct)).Should().BeTrue();
+		(await _service.RequestReporterAsync(Actor, ItemId, Ct)).Should().BeTrue();
+		_outboundCount.Should().Be(1);
+		(await _service.TranslateAsync(Actor, ItemId, message.IntakeConversationMessageId, "en", Translate, Ct)).Should().BeNull();
+
+		_unique = false;
+		await ReporterAsync();
+		(await _service.GetAsync(Actor, ItemId, Ct)).Status.Should().Be(HostedSmsLanguageStatus.AwaitingReporter);
+		_unique = true;
+		await ReporterAsync();
+		var result = await _service.TranslateAsync(Actor, ItemId, message.IntakeConversationMessageId, "en", Translate, Ct);
+		result.Original.Should().Be(original);
+		result.Translation.Should().Be("Hallway B, level 15. Blue box.");
+		(await _service.TranslateAsync(Actor, ItemId, message.IntakeConversationMessageId, "en", Translate, Ct)).Should().BeEquivalentTo(result);
+		requests.Should().Be(1);
+	}
+
+	[Test]
+	public async Task A_written_match_or_withdrawal_blocks_provider_traffic_and_discards_an_in_flight_result()
+	{
+		var message = Message();
+		await _service.RecordInboundAsync(_thread, message, "Original en español.", Ct);
+		await OperatorReviewAsync();
+		(await _service.RequestReporterAsync(Actor, ItemId, Ct)).Should().BeTrue();
+		await ReporterAsync();
+
+		var outbound = 0;
+		_profile = new DispatcherLanguageProfile { WrittenLanguages = ["en", "es"] };
+		(await _service.TranslateAsync(Actor, ItemId, message.IntakeConversationMessageId, "en", (_, _) =>
+		{
+			outbound++;
+			return Task.FromResult("Unexpected translation");
+		}, Ct)).Should().BeNull();
+		outbound.Should().Be(0);
+		_profile = new DispatcherLanguageProfile { WrittenLanguages = ["en"] };
+		(await _service.TranslateAsync(Actor, ItemId, message.IntakeConversationMessageId, "en", async (_, _) =>
+		{
+			outbound++;
+			await _service.RecordInboundAsync(_thread, Message(), "ORIGINAL " + Code(), Ct);
+			return "Late translation";
+		}, Ct)).Should().BeNull();
+		outbound.Should().Be(1);
+		await ReporterAsync();
+		(await _service.GetAsync(Actor, ItemId, Ct)).Status.Should().Be(HostedSmsLanguageStatus.OriginalOnly);
+	}
+
+	[Test]
+	public async Task Azure_adapter_pins_the_approved_geography_and_preserves_explicit_source_and_target()
+	{
+		var handler = new TranslatorStub();
+		using var client = new HttpClient(handler);
+		var translator = new AzureDispatchSmsTranslator(client);
+		var input = new HostedSmsTranslationRequest("Prueba", "es", "en", "West Europe", "trace-1");
+		(await translator.TranslateAsync(input with { Region = "East US 2" }, Ct)).Should().BeNull();
+		handler.Count.Should().Be(0);
+		(await translator.TranslateAsync(input, Ct)).Should().Be("Test");
+		handler.Count.Should().Be(1);
+		handler.Address.Should().Be("https://api-eur.cognitive.microsofttranslator.com/translate?api-version=3.0&from=es&to=en");
+		handler.Body.Should().Contain("Prueba");
+	}
+
+	private async Task OperatorReviewAsync()
+	{
+		var review = await _service.ReviewAsync(Actor, ItemId, "es", Ct);
+		var keys = review.Notice.Acknowledgments.Select(ack => ack.Key).ToArray();
+		(await _service.AcknowledgeAsync(Actor, ItemId, review.Challenge, [keys[0]], Ct)).Should().BeFalse();
+		(await _service.AcknowledgeAsync(Actor, ItemId, review.Challenge, keys, Ct)).Should().BeTrue();
+	}
+
+	private string Code() => Regex.Match(_notice, @"ES ([A-F0-9]{10})").Groups[1].Value;
+	private Task ReporterAsync() => _service.RecordInboundAsync(_thread, Message(), "ES " + Code(), Ct);
+	private static IntakeConversationMessage Message() => new()
+	{
+		IntakeConversationMessageId = Guid.NewGuid().ToString("D"), ProviderMessageId = Guid.NewGuid().ToString("N"), CallNoteId = 18
+	};
+
+	private sealed class TranslatorStub : HttpMessageHandler
+	{
+		public int Count { get; private set; }
+		public string Address { get; private set; }
+		public string Body { get; private set; }
+		protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+		{
+			Count++;
+			Address = request.RequestUri.ToString();
+			Body = await request.Content.ReadAsStringAsync(cancellationToken);
+			request.Headers.GetValues("Ocp-Apim-Subscription-Region").Should().Equal("westeurope");
+			return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("""[{"translations":[{"to":"en","text":"Test"}]}]""") };
+		}
+	}
+}

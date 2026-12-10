@@ -343,4 +343,217 @@
   <data name="Error.PlanRequired" xml:space="preserve">
     <value>Το πρόσθετο Private Inbound Dispatch Number απαιτεί ενεργό επί πληρωμή πρόγραμμα. Ανανεώστε πρώτα το πρόγραμμα του τμήματος.</value>
   </data>
+  <data name="LanguagesAndIntake" xml:space="preserve">
+    <value>Γλώσσες και λήψη αναφορών</value>
+  </data>
+  <data name="LanguageApproval.Status.Unavailable" xml:space="preserve">
+    <value>Η κατάσταση έγκρισης δεν είναι διαθέσιμη</value>
+  </data>
+  <data name="LanguageApproval.Status.Off" xml:space="preserve">
+    <value>Η έγκριση του τμήματος είναι απενεργοποιημένη</value>
+  </data>
+  <data name="LanguageApproval.Status.Current" xml:space="preserve">
+    <value>Η έγκριση του τμήματος είναι σε ισχύ</value>
+  </data>
+  <data name="LanguageApproval.Status.Suspended" xml:space="preserve">
+    <value>Η έγκριση του τμήματος έχει ανασταλεί</value>
+  </data>
+  <data name="LanguageApproval.Intro" xml:space="preserve">
+    <value>Ελέγξτε και καταχωρίστε την έγκριση του τμήματος για επεξεργασία γλώσσας μέσω φιλοξενούμενων υπηρεσιών. Οι χειριστές και τα άτομα που υποβάλλουν αναφορές δίνουν ξεχωριστές άδειες για τις υποβοηθούμενες επικοινωνίες.</value>
+  </data>
+  <data name="LanguageApproval.Purposes" xml:space="preserve">
+    <value>Σκοποί επεξεργασίας</value>
+  </data>
+  <data name="LanguageApproval.Review" xml:space="preserve">
+    <value>Έλεγχος έγκρισης</value>
+  </data>
+  <data name="LanguageApproval.Prerequisites" xml:space="preserve">
+    <value>Η έγκριση απαιτεί επιλέξιμο ιδιωτικό αριθμό, ενεργά πρόσθετα και εγκεκριμένη εγκατάσταση με δοκιμασμένη εφεδρική διαδρομή.</value>
+  </data>
+  <data name="LanguageApproval.Withdraw" xml:space="preserve">
+    <value>Ανάκληση έγκρισης του τμήματος</value>
+  </data>
+  <data name="LanguageApproval.History" xml:space="preserve">
+    <value>Ιστορικό επεξεργασίας γλώσσας</value>
+  </data>
+  <data name="LanguageApproval.Subprocessors" xml:space="preserve">
+    <value>Υπεργολάβοι επεξεργασίας της Resgrid</value>
+  </data>
+  <data name="LanguageApproval.Acknowledgments" xml:space="preserve">
+    <value>Απαιτούμενες επιβεβαιώσεις</value>
+  </data>
+  <data name="LanguageApproval.Approve" xml:space="preserve">
+    <value>Καταχώριση έγκρισης του τμήματος</value>
+  </data>
+  <data name="LanguageApproval.Back" xml:space="preserve">
+    <value>Επιστροφή στις ρυθμίσεις</value>
+  </data>
+  <data name="LanguageApproval.NoHistory" xml:space="preserve">
+    <value>Δεν υπάρχουν ακόμα αποφάσεις έγκρισης.</value>
+  </data>
+  <data name="LanguageApproval.Export" xml:space="preserve">
+    <value>Λήψη αυτών των αποφάσεων</value>
+  </data>
+  <data name="LanguageApproval.WithdrawnReceipt" xml:space="preserve">
+    <value>Η έγκριση ανακλήθηκε</value>
+  </data>
+  <data name="LanguageApproval.AcceptedReceipt" xml:space="preserve">
+    <value>Η έγκριση δόθηκε</value>
+  </data>
+  <data name="LanguageApproval.Actor" xml:space="preserve">
+    <value>Αναγνωριστικό υπεύθυνου μέλους</value>
+  </data>
+  <data name="LanguageApproval.ReceiptId" xml:space="preserve">
+    <value>Αναγνωριστικό καταχώρισης</value>
+  </data>
+  <data name="LanguageApproval.Older" xml:space="preserve">
+    <value>Παλαιότερες αποφάσεις</value>
+  </data>
+  <data name="LanguageApproval.Feedback.Approved" xml:space="preserve">
+    <value>Η έγκριση του τμήματος καταχωρίστηκε.</value>
+  </data>
+  <data name="LanguageApproval.Feedback.Withdrawn" xml:space="preserve">
+    <value>Η έγκριση του τμήματος ανακλήθηκε.</value>
+  </data>
+  <data name="LanguageApproval.Feedback.Unavailable" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η επαλήθευση της έγκρισης. Δοκιμάστε ξανά όταν η υπηρεσία είναι διαθέσιμη.</value>
+  </data>
+  <data name="LanguageApproval.Feedback.InvalidScope" xml:space="preserve">
+    <value>Επιλέξτε επιλέξιμους σκοπούς επεξεργασίας. Οι λέξεις-κλειδιά απαιτούν σκοπό που περιλαμβάνει αναγνώριση ομιλίας.</value>
+  </data>
+  <data name="LanguageApproval.Feedback.InvalidChallenge" xml:space="preserve">
+    <value>Ο έλεγχος της έγκρισης έληξε ή άλλαξε. Ελέγξτε ξανά την ειδοποίηση.</value>
+  </data>
+  <data name="LanguageApproval.Feedback.AcknowledgmentRequired" xml:space="preserve">
+    <value>Ελέγξτε ξανά την ειδοποίηση και ολοκληρώστε και τις τρεις επιβεβαιώσεις.</value>
+  </data>
+  <data name="LanguageApproval.Feedback.Conflict" xml:space="preserve">
+    <value>Οι ρυθμίσεις έγκρισης άλλαξαν. Ελέγξτε την τρέχουσα κατάσταση και δοκιμάστε ξανά.</value>
+  </data>
+  <data name="LanguageApproval.LeaveOff" xml:space="preserve">
+    <value>Διατήρηση απενεργοποίησης</value>
+  </data>
+  <data name="LanguageDisclosure.WrittenTranslation" xml:space="preserve">
+    <value>Μετάφραση γραπτών μηνυμάτων</value>
+  </data>
+  <data name="LanguageDisclosure.GuidedVoice" xml:space="preserve">
+    <value>Καθοδηγούμενη φωνητική λήψη αναφορών</value>
+  </data>
+  <data name="LanguageDisclosure.LiveCaptions" xml:space="preserve">
+    <value>Ζωντανοί μεταφρασμένοι υπότιτλοι</value>
+  </data>
+  <data name="LanguageDisclosure.RecognitionKeywords" xml:space="preserve">
+    <value>Λέξεις-κλειδιά του χώρου για αναγνώριση ομιλίας</value>
+  </data>
+  <data name="LanguageDisclosure.SpokenReplies" xml:space="preserve">
+    <value>Εκφώνηση γραπτών απαντήσεων</value>
+  </data>
+  <data name="LanguageDisclosure.ImmediateThreat" xml:space="preserve">
+    <value>Θα χρησιμοποιώ τη βοήθεια μόνο χωρίς άμεση απειλή για τη ζωή ή την περιουσία και θα διατηρώ ανεξάρτητη διαδρομή έκτακτης ανάγκης.</value>
+  </data>
+  <data name="LanguageDisclosure.ProviderAvailability" xml:space="preserve">
+    <value>Κατανοώ ότι η επεξεργασία μπορεί να αποτύχει και ότι η Resgrid δεν ελέγχει ούτε εγγυάται τη διαθεσιμότητα των παρόχων.</value>
+  </data>
+  <data name="LanguageDisclosure.ProcessorAuthority" xml:space="preserve">
+    <value>Έχω την αρμοδιότητα να εγκρίνω τους αναφερόμενους εκτελούντες την επεξεργασία για τους επιλεγμένους σκοπούς και θα παρέχω τις απαιτούμενες ενημερώσεις.</value>
+  </data>
+  <data name="LanguageDisclosure.SmsNotice" xml:space="preserve">
+    <value>Χρησιμοποιήστε τη μετάφραση μόνο χωρίς άμεση απειλή για τη ζωή ή την περιουσία. Το Microsoft Azure Translator λαμβάνει το κείμενο. Η μετάφραση μπορεί να είναι εσφαλμένη ή μη διαθέσιμη. Επαληθεύστε τα κρίσιμα στοιχεία με το άτομο που υποβάλλει την αναφορά.</value>
+  </data>
+  <data name="LanguageDisclosure.SmsSafeUse" xml:space="preserve">
+    <value>Θα ακολουθώ τις διαδικασίες του χώρου και θα επαληθεύω τα κρίσιμα στοιχεία.</value>
+  </data>
+  <data name="LanguageDisclosure.SmsCloudUse" xml:space="preserve">
+    <value>Κατανοώ ότι το Microsoft Azure επεξεργάζεται το κείμενο και ενδέχεται να μην είναι διαθέσιμο.</value>
+  </data>
+  <data name="LanguageDisclosure.Body" xml:space="preserve">
+    <value>Χρησιμοποιήστε την πολυγλωσσική βοήθεια μόνο όταν δεν υπάρχει άμεση απειλή για τη ζωή ή την περιουσία. Σε άμεσο κίνδυνο, ακολουθήστε τη διαδικασία έκτακτης ανάγκης του χώρου και επικοινωνήστε αμέσως με την κατάλληλη υπηρεσία ή στελεχωμένη γραμμή έκτακτης ανάγκης.
+
+Η αναγνώριση ομιλίας, η μετάφραση και η συνθετική φωνή μπορεί να είναι εσφαλμένες, ελλιπείς, καθυστερημένες ή μη διαθέσιμες. Επαληθεύστε τα κρίσιμα στοιχεία με το άτομο που υποβάλλει την αναφορά ή με ειδικευμένο διερμηνέα. Η Resgrid εξαρτάται από υπηρεσίες τρίτων που δεν ελέγχει και των οποίων τη διαθεσιμότητα δεν εγγυάται.
+
+Η Twilio μεταφέρει κλήσεις και μηνύματα, μεταδίδει επιτρεπόμενο ήχο, αναπαράγει αποσπάσματα και διαχειρίζεται εγγραφές όταν είναι ενεργοποιημένες. Για τους εγκεκριμένους σκοπούς, η Deepgram λαμβάνει ήχο και εγκεκριμένους όρους αναγνώρισης, το Microsoft Azure Translator λαμβάνει κείμενο και απομαγνητοφωνήσεις και το Microsoft Azure Speech λαμβάνει κείμενο για φωνητικές απαντήσεις. Οι πληροφορίες μπορεί να περιλαμβάνουν ονόματα, τοποθεσίες, τραυματισμούς και εμπιστευτικά στοιχεία του χώρου.
+
+Η Resgrid διατηρεί τις πρωτότυπες αναφορές, τις μεταφράσεις, τις εξουσιοδοτημένες εγγραφές και το ιστορικό απαντήσεων σύμφωνα με την πολιτική τεκμηρίωσης του τμήματος. Η ανάκληση σταματά τη μελλοντική επεξεργασία όταν τεθεί σε ισχύ. Οι πάροχοι διατηρούν τα ήδη αποσταλμένα δεδομένα σύμφωνα με τους ισχύοντες όρους. Διατηρήστε ανεξάρτητη διαδρομή έκτακτης ανάγκης και τρόπο λήψης αναφορών στην αρχική γλώσσα.
+
+Τμήμα και χώρος — {0} · {1}
+Ιδιωτικός αριθμός — {2}
+Επιλεγμένοι σκοποί — {3}
+Εκτελούντες την επεξεργασία και περιοχές — {4}
+Πολιτική διατήρησης — {5}
+Δοκιμή εφεδρικής διαδρομής — {6}
+Δημοσιευμένο προφίλ λήψης αναφορών — {7}
+Λήξη έγκρισης εγκατάστασης — {8}</value>
+  </data>
+  <data name="VoiceProfile.Title" xml:space="preserve">
+    <value>Προφίλ καθοδηγούμενης φωνητικής λήψης</value>
+  </data>
+  <data name="VoiceProfile.Help" xml:space="preserve">
+    <value>Ορίστε τη σειρά έως τεσσάρων ερωτήσεων ανά γλώσσα. Χρησιμοποιήστε ελεγμένες ηχογραφήσεις μέσω HTTPS. Με το 0 ο καλών δρομολογείται σε χειριστή.</value>
+  </data>
+  <data name="VoiceProfile.IncludeLanguage" xml:space="preserve">
+    <value>Συμπερίληψη αυτής της γλώσσας</value>
+  </data>
+  <data name="VoiceProfile.ProcessingAudio" xml:space="preserve">
+    <value>URL ήχου για την ενημέρωση επεξεργασίας</value>
+  </data>
+  <data name="VoiceProfile.RecordingAudio" xml:space="preserve">
+    <value>URL ήχου για την ενημέρωση εγγραφής</value>
+  </data>
+  <data name="VoiceProfile.Question" xml:space="preserve">
+    <value>Ερώτηση {0}</value>
+  </data>
+  <data name="VoiceProfile.Label" xml:space="preserve">
+    <value>Ετικέτα που βλέπει ο χειριστής</value>
+  </data>
+  <data name="VoiceProfile.QuestionAudio" xml:space="preserve">
+    <value>URL ήχου της ερώτησης</value>
+  </data>
+  <data name="VoiceProfile.Keyterms" xml:space="preserve">
+    <value>Λέξεις-κλειδιά αναγνώρισης, μία ανά γραμμή</value>
+  </data>
+  <data name="VoiceProfile.Save" xml:space="preserve">
+    <value>Αποθήκευση προσχεδίου</value>
+  </data>
+  <data name="VoiceProfile.Review" xml:space="preserve">
+    <value>Αποτύπωμα προσχεδίου για τον έλεγχο εγκατάστασης</value>
+  </data>
+  <data name="VoiceProfile.Publish" xml:space="preserve">
+    <value>Δημοσίευση εγκεκριμένου προσχεδίου</value>
+  </data>
+  <data name="VoiceProfile.Feedback.Saved" xml:space="preserve">
+    <value>Το προσχέδιο του φωνητικού προφίλ αποθηκεύτηκε.</value>
+  </data>
+  <data name="VoiceProfile.Feedback.Published" xml:space="preserve">
+    <value>Το φωνητικό προφίλ δημοσιεύτηκε.</value>
+  </data>
+  <data name="VoiceProfile.Feedback.Rejected" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η αποθήκευση ή η δημοσίευση. Ελέγξτε τα πεδία, την τρέχουσα έκδοση και την εγκεκριμένη εγκατάσταση.</value>
+  </data>
+  <data name="VoiceEvidence.Title" xml:space="preserve">
+    <value>Τεκμήρια καθοδηγούμενης φωνητικής λήψης</value>
+  </data>
+  <data name="VoiceEvidence.Notices" xml:space="preserve">
+    <value>Ενημερώσεις καλούντος</value>
+  </data>
+  <data name="VoiceEvidence.Original" xml:space="preserve">
+    <value>Απομαγνητοφώνηση στην αρχική γλώσσα</value>
+  </data>
+  <data name="VoiceEvidence.MachineTranslation" xml:space="preserve">
+    <value>Μηχανική μετάφραση</value>
+  </data>
+  <data name="VoiceEvidence.Download" xml:space="preserve">
+    <value>Λήψη πρωτότυπου ήχου απάντησης</value>
+  </data>
+  <data name="VoiceProfile.ReplyAudio" xml:space="preserve">
+    <value>Προαιρετικό URL ήχου για την ενημέρωση φωνητικών απαντήσεων</value>
+  </data>
+  <data name="VoiceReply.OperatorNotice" xml:space="preserve">
+    <value>Χρησιμοποιήστε φωνητικές απαντήσεις μόνο χωρίς άμεση απειλή για τη ζωή ή την περιουσία. Το Microsoft Azure Translator μεταφράζει την πληκτρολογημένη απάντηση και το Microsoft Azure Speech δημιουργεί τον ήχο. Οι υπηρεσίες μπορεί να κάνουν λάθη ή να μην είναι διαθέσιμες. Επαληθεύστε τα κρίσιμα στοιχεία με το άτομο που υποβάλλει την αναφορά πριν ενεργήσετε.</value>
+  </data>
+  <data name="VoiceProfile.CaptionsAudio" xml:space="preserve">
+    <value>Προαιρετικό URL ήχου για την ενημέρωση ζωντανών υποτίτλων</value>
+  </data>
+  <data name="VoiceCaptions.OperatorNotice" xml:space="preserve">
+    <value>Χρησιμοποιήστε ζωντανούς υπότιτλους μόνο χωρίς άμεση απειλή για τη ζωή ή την περιουσία. Η Deepgram λαμβάνει τον ήχο του καλούντος και το Microsoft Azure Translator μεταφράζει την απομαγνητοφώνηση. Οι υπότιτλοι μπορεί να είναι εσφαλμένοι, καθυστερημένοι ή μη διαθέσιμοι. Επαληθεύστε τα κρίσιμα στοιχεία με τον καλούντα.</value>
+  </data>
 </root>

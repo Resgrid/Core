@@ -343,4 +343,217 @@
   <data name="Error.PlanRequired" xml:space="preserve">
     <value>Tillägget Private Inbound Dispatch Number kräver en aktiv betald plan. Förnya avdelningens plan först.</value>
   </data>
+  <data name="LanguagesAndIntake" xml:space="preserve">
+    <value>Språk och mottagning av rapporter</value>
+  </data>
+  <data name="LanguageApproval.Status.Unavailable" xml:space="preserve">
+    <value>Godkännandestatusen är inte tillgänglig</value>
+  </data>
+  <data name="LanguageApproval.Status.Off" xml:space="preserve">
+    <value>Avdelningens godkännande är avstängt</value>
+  </data>
+  <data name="LanguageApproval.Status.Current" xml:space="preserve">
+    <value>Avdelningens godkännande gäller</value>
+  </data>
+  <data name="LanguageApproval.Status.Suspended" xml:space="preserve">
+    <value>Avdelningens godkännande är pausat</value>
+  </data>
+  <data name="LanguageApproval.Intro" xml:space="preserve">
+    <value>Granska och registrera avdelningens godkännande av språkbehandling i värdtjänster. Operatörer och rapportörer ger separata godkännanden för assisterad kontakt.</value>
+  </data>
+  <data name="LanguageApproval.Purposes" xml:space="preserve">
+    <value>Behandlingsändamål</value>
+  </data>
+  <data name="LanguageApproval.Review" xml:space="preserve">
+    <value>Granska godkännande</value>
+  </data>
+  <data name="LanguageApproval.Prerequisites" xml:space="preserve">
+    <value>Godkännandet kräver ett behörigt privat nummer, aktiva tillägg och en godkänd driftsättning med testad reservväg.</value>
+  </data>
+  <data name="LanguageApproval.Withdraw" xml:space="preserve">
+    <value>Återkalla avdelningens godkännande</value>
+  </data>
+  <data name="LanguageApproval.History" xml:space="preserve">
+    <value>Historik för språkbehandling</value>
+  </data>
+  <data name="LanguageApproval.Subprocessors" xml:space="preserve">
+    <value>Resgrids underbiträden</value>
+  </data>
+  <data name="LanguageApproval.Acknowledgments" xml:space="preserve">
+    <value>Obligatoriska bekräftelser</value>
+  </data>
+  <data name="LanguageApproval.Approve" xml:space="preserve">
+    <value>Registrera avdelningens godkännande</value>
+  </data>
+  <data name="LanguageApproval.Back" xml:space="preserve">
+    <value>Tillbaka till inställningarna</value>
+  </data>
+  <data name="LanguageApproval.NoHistory" xml:space="preserve">
+    <value>Det finns ännu inga beslut om godkännande.</value>
+  </data>
+  <data name="LanguageApproval.Export" xml:space="preserve">
+    <value>Ladda ned dessa beslut</value>
+  </data>
+  <data name="LanguageApproval.WithdrawnReceipt" xml:space="preserve">
+    <value>Godkännandet återkallades</value>
+  </data>
+  <data name="LanguageApproval.AcceptedReceipt" xml:space="preserve">
+    <value>Godkännandet beviljades</value>
+  </data>
+  <data name="LanguageApproval.Actor" xml:space="preserve">
+    <value>Ansvarig medlems ID</value>
+  </data>
+  <data name="LanguageApproval.ReceiptId" xml:space="preserve">
+    <value>Kvitto-ID</value>
+  </data>
+  <data name="LanguageApproval.Older" xml:space="preserve">
+    <value>Äldre beslut</value>
+  </data>
+  <data name="LanguageApproval.Feedback.Approved" xml:space="preserve">
+    <value>Avdelningens godkännande har registrerats.</value>
+  </data>
+  <data name="LanguageApproval.Feedback.Withdrawn" xml:space="preserve">
+    <value>Avdelningens godkännande har återkallats.</value>
+  </data>
+  <data name="LanguageApproval.Feedback.Unavailable" xml:space="preserve">
+    <value>Godkännandet kunde inte verifieras. Försök igen när tjänsten är tillgänglig.</value>
+  </data>
+  <data name="LanguageApproval.Feedback.InvalidScope" xml:space="preserve">
+    <value>Välj tillåtna behandlingsändamål. Nyckelord kräver ett ändamål som omfattar taligenkänning.</value>
+  </data>
+  <data name="LanguageApproval.Feedback.InvalidChallenge" xml:space="preserve">
+    <value>Granskningen av godkännandet har löpt ut eller ändrats. Läs meddelandet igen.</value>
+  </data>
+  <data name="LanguageApproval.Feedback.AcknowledgmentRequired" xml:space="preserve">
+    <value>Läs meddelandet igen och bekräfta alla tre punkterna.</value>
+  </data>
+  <data name="LanguageApproval.Feedback.Conflict" xml:space="preserve">
+    <value>Inställningarna för godkännande har ändrats. Kontrollera aktuell status och försök igen.</value>
+  </data>
+  <data name="LanguageApproval.LeaveOff" xml:space="preserve">
+    <value>Låt vara avstängt</value>
+  </data>
+  <data name="LanguageDisclosure.WrittenTranslation" xml:space="preserve">
+    <value>Översättning av skriftliga meddelanden</value>
+  </data>
+  <data name="LanguageDisclosure.GuidedVoice" xml:space="preserve">
+    <value>Guidad röstbaserad rapportmottagning</value>
+  </data>
+  <data name="LanguageDisclosure.LiveCaptions" xml:space="preserve">
+    <value>Direktöversatta undertexter</value>
+  </data>
+  <data name="LanguageDisclosure.RecognitionKeywords" xml:space="preserve">
+    <value>Nyckelord för taligenkänning på arbetsplatsen</value>
+  </data>
+  <data name="LanguageDisclosure.SpokenReplies" xml:space="preserve">
+    <value>Uppläsning av skrivna svar</value>
+  </data>
+  <data name="LanguageDisclosure.ImmediateThreat" xml:space="preserve">
+    <value>Jag kommer bara att använda hjälpen när det inte finns någon omedelbar fara för liv eller egendom och kommer att upprätthålla en oberoende nödväg.</value>
+  </data>
+  <data name="LanguageDisclosure.ProviderAvailability" xml:space="preserve">
+    <value>Jag förstår att behandlingen kan misslyckas och att Resgrid varken styr eller garanterar leverantörernas tillgänglighet.</value>
+  </data>
+  <data name="LanguageDisclosure.ProcessorAuthority" xml:space="preserve">
+    <value>Jag har behörighet att godkänna de angivna personuppgiftsbiträdena för de valda ändamålen och lämnar den information som krävs.</value>
+  </data>
+  <data name="LanguageDisclosure.SmsNotice" xml:space="preserve">
+    <value>Använd översättning bara när det inte finns någon omedelbar fara för liv eller egendom. Microsoft Azure Translator tar emot texten. Översättningen kan vara felaktig eller otillgänglig. Kontrollera kritiska uppgifter med rapportören.</value>
+  </data>
+  <data name="LanguageDisclosure.SmsSafeUse" xml:space="preserve">
+    <value>Jag ska följa arbetsplatsens rutiner och kontrollera kritiska uppgifter.</value>
+  </data>
+  <data name="LanguageDisclosure.SmsCloudUse" xml:space="preserve">
+    <value>Jag förstår att Microsoft Azure behandlar texten och att tjänsten kan vara otillgänglig.</value>
+  </data>
+  <data name="LanguageDisclosure.Body" xml:space="preserve">
+    <value>Använd flerspråkig hjälp bara när det inte finns någon omedelbar fara för liv eller egendom. Vid omedelbar fara, följ arbetsplatsens nödrutin och kontakta genast rätt räddningstjänst eller den bemannade nödlinjen.
+
+Taligenkänning, översättning och syntetiskt tal kan vara felaktiga, ofullständiga, fördröjda eller otillgängliga. Kontrollera kritiska uppgifter med rapportören eller en kvalificerad tolk. Resgrid är beroende av tredjepartstjänster som företaget inte styr och vars tillgänglighet det inte kan garantera.
+
+Twilio förmedlar samtal och sms, strömmar tillåtet ljud, spelar upp klipp och hanterar inspelning när den är aktiverad. För godkända ändamål tar Deepgram emot ljud och godkända igenkänningstermer, Microsoft Azure Translator tar emot text och transkriptioner och Microsoft Azure Speech tar emot text för att skapa talade svar. Informationen kan innehålla namn, platser, skador och konfidentiella uppgifter om arbetsplatsen.
+
+Resgrid bevarar originalrapporter, översättningar, tillåtna inspelningar och svarshistorik enligt avdelningens regler för dokumentation. När ett återkallande träder i kraft upphör fortsatt behandling. Leverantörerna bevarar redan överförda uppgifter enligt gällande villkor. Upprätthåll en oberoende nödväg och en möjlighet att ta emot rapporter på originalspråket.
+
+Avdelning och arbetsplats — {0} · {1}
+Privat nummer — {2}
+Valda ändamål — {3}
+Personuppgiftsbiträden och regioner — {4}
+Lagringspolicy — {5}
+Test av reservväg — {6}
+Publicerad mottagningsprofil — {7}
+Godkännandet för driftsättningen upphör — {8}</value>
+  </data>
+  <data name="VoiceProfile.Title" xml:space="preserve">
+    <value>Profil för guidad röstbaserad mottagning</value>
+  </data>
+  <data name="VoiceProfile.Help" xml:space="preserve">
+    <value>Välj ordning för högst fyra frågor per språk. Använd granskade inspelningar via HTTPS. Knapp 0 kopplar den som ringer till en operatör.</value>
+  </data>
+  <data name="VoiceProfile.IncludeLanguage" xml:space="preserve">
+    <value>Ta med det här språket</value>
+  </data>
+  <data name="VoiceProfile.ProcessingAudio" xml:space="preserve">
+    <value>Ljudadress för informationen om behandling</value>
+  </data>
+  <data name="VoiceProfile.RecordingAudio" xml:space="preserve">
+    <value>Ljudadress för informationen om inspelning</value>
+  </data>
+  <data name="VoiceProfile.Question" xml:space="preserve">
+    <value>Fråga {0}</value>
+  </data>
+  <data name="VoiceProfile.Label" xml:space="preserve">
+    <value>Etikett som visas för operatören</value>
+  </data>
+  <data name="VoiceProfile.QuestionAudio" xml:space="preserve">
+    <value>Ljudadress för frågan</value>
+  </data>
+  <data name="VoiceProfile.Keyterms" xml:space="preserve">
+    <value>Nyckelord för taligenkänning, ett per rad</value>
+  </data>
+  <data name="VoiceProfile.Save" xml:space="preserve">
+    <value>Spara utkast</value>
+  </data>
+  <data name="VoiceProfile.Review" xml:space="preserve">
+    <value>Utkastets fingeravtryck för granskning före driftsättning</value>
+  </data>
+  <data name="VoiceProfile.Publish" xml:space="preserve">
+    <value>Publicera godkänt utkast</value>
+  </data>
+  <data name="VoiceProfile.Feedback.Saved" xml:space="preserve">
+    <value>Utkastet till röstprofilen har sparats.</value>
+  </data>
+  <data name="VoiceProfile.Feedback.Published" xml:space="preserve">
+    <value>Röstprofilen är publicerad.</value>
+  </data>
+  <data name="VoiceProfile.Feedback.Rejected" xml:space="preserve">
+    <value>Det gick inte att spara eller publicera profilen. Kontrollera fälten, den aktuella versionen och den godkända driftsättningen.</value>
+  </data>
+  <data name="VoiceEvidence.Title" xml:space="preserve">
+    <value>Underlag från guidad röstbaserad mottagning</value>
+  </data>
+  <data name="VoiceEvidence.Notices" xml:space="preserve">
+    <value>Meddelanden till den som ringer</value>
+  </data>
+  <data name="VoiceEvidence.Original" xml:space="preserve">
+    <value>Transkription på originalspråket</value>
+  </data>
+  <data name="VoiceEvidence.MachineTranslation" xml:space="preserve">
+    <value>Maskinöversättning</value>
+  </data>
+  <data name="VoiceEvidence.Download" xml:space="preserve">
+    <value>Ladda ned svarsljudet på originalspråket</value>
+  </data>
+  <data name="VoiceProfile.ReplyAudio" xml:space="preserve">
+    <value>Valfri ljudadress för information om talade svar</value>
+  </data>
+  <data name="VoiceReply.OperatorNotice" xml:space="preserve">
+    <value>Använd talade svar bara när det inte finns någon omedelbar fara för liv eller egendom. Microsoft Azure Translator översätter det skrivna svaret och Microsoft Azure Speech skapar ljudet. Tjänsterna kan ge felaktiga resultat eller vara otillgängliga. Bekräfta viktiga uppgifter med rapportören innan du agerar.</value>
+  </data>
+  <data name="VoiceProfile.CaptionsAudio" xml:space="preserve">
+    <value>Valfri ljudadress för information om liveundertexter</value>
+  </data>
+  <data name="VoiceCaptions.OperatorNotice" xml:space="preserve">
+    <value>Använd liveundertexter bara när det inte finns någon omedelbar fara för liv eller egendom. Deepgram tar emot rapportörens ljud och Microsoft Azure Translator översätter transkriptionen. Undertexterna kan vara felaktiga, sena eller otillgängliga. Kontrollera kritiska uppgifter med rapportören.</value>
+  </data>
 </root>

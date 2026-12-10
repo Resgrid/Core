@@ -26,7 +26,7 @@ namespace Resgrid.Services.Intake
 	/// are conditional statements that write only the columns they change (never a whole in-memory copy, which would wipe the desk's
 	/// DeskItemId), so racing webhooks, dispatchers, the desk and worker 80 never both win.
 	/// </summary>
-	public class IntakeConversationService : IIntakeConversationService, IIntakeConversationOperations
+	public class IntakeConversationService : IIntakeConversationService, IIntakeConversationOperations, IHostedDispatchSmsTransport
 	{
 		/// <summary>A router call slower than this is logged; the desk must queue work, not do it inline (it runs inside the Twilio webhook).</summary>
 		private static readonly TimeSpan RouterSlowWarning = TimeSpan.FromSeconds(3);
@@ -60,12 +60,13 @@ namespace Resgrid.Services.Intake
 		private readonly Lazy<IEnumerable<IIntakeConversationRouter>> _routers;
 		private readonly IIntakeBlockedSendersRepository _blocked;
 		private readonly TimeProvider _clock;
+		private readonly Lazy<IHostedDispatchSmsConsentService> _hostedSms;
 		private DateTime _lastStamp = DateTime.MinValue;
 
 		public IntakeConversationService(IIntakeConversationsRepository conversations, IIntakeConversationMessagesRepository messages, IIntakeChannelsRepository channels,
 			ICallsService calls, IDepartmentsService departments, IUserProfileService profiles, IIntakeSmsProvider sms, IIntakeConversationAssistant assistant,
 			IProtectedReadService protectedRead, IQueueService queue, IEventAggregator events, Lazy<IEnumerable<IIntakeConversationRouter>> routers,
-			IIntakeBlockedSendersRepository blocked, TimeProvider clock)
+			IIntakeBlockedSendersRepository blocked, TimeProvider clock, Lazy<IHostedDispatchSmsConsentService> hostedSms = null)
 		{
 			_blocked = blocked;
 			_conversations = conversations;
@@ -81,6 +82,7 @@ namespace Resgrid.Services.Intake
 			_events = events;
 			_routers = routers;
 			_clock = clock;
+			_hostedSms = hostedSms;
 		}
 
 		#region Start and inbound
@@ -191,6 +193,9 @@ namespace Resgrid.Services.Intake
 
 			if (conversation.Handler == (int)IntakeConversationHandlers.Assistant)
 				await QueueTurnAsync(conversation, first?.IntakeConversationMessageId);
+
+			if (first?.CallNoteId != null)
+				await HostedOriginalAsync(conversation, first, envelope.Body);
 
 			return conversation;
 		}
@@ -313,6 +318,8 @@ namespace Resgrid.Services.Intake
 					known = await _messages.GetForConversationAsync(current.DepartmentId, current.IntakeConversationId) ?? new List<IntakeConversationMessage>();
 					var stored = known.LastOrDefault(m => m.Direction == (int)IntakeConversationMessageDirections.Inbound && !string.IsNullOrWhiteSpace(m.ProviderMessageId) &&
 						string.Equals(m.ProviderMessageId, message.ProviderMessageId, StringComparison.OrdinalIgnoreCase));
+					if (stored?.CallNoteId != null)
+						await HostedOriginalAsync(current, stored, text);
 					if (stored == null || stored.CallNoteId.HasValue)
 						return true;
 					message = stored;
@@ -348,6 +355,9 @@ namespace Resgrid.Services.Intake
 				}
 
 				recorded = true;
+				var originalOnly = IsHostedOriginalChoice(text);
+				if (originalOnly)
+					await HostedOriginalAsync(current, message, text);
 				await _conversations.TouchAsync(current.IntakeConversationId, current.DepartmentId, message.CreatedOn, message.CreatedOn, CancellationToken.None);
 				current.LastActivityOn = message.CreatedOn;
 				current.LastInboundOn = message.CreatedOn;
@@ -359,6 +369,9 @@ namespace Resgrid.Services.Intake
 
 				if (current.Handler == (int)IntakeConversationHandlers.Assistant)
 					await QueueTurnAsync(current, message.IntakeConversationMessageId);
+
+				if (!originalOnly)
+					await HostedOriginalAsync(current, message, text);
 
 				return true;
 			}
@@ -372,6 +385,24 @@ namespace Resgrid.Services.Intake
 		}
 
 		#endregion Start and inbound
+
+		private async Task HostedOriginalAsync(IntakeConversation conversation, IntakeConversationMessage message, string original)
+		{
+			if (_hostedSms == null || (!IsHostedOriginalChoice(original) && (!HostedDispatchLanguageConfig.Enabled || !HostedDispatchLanguageConfig.WrittenAssistanceEnabled)))
+				return;
+
+			try
+			{
+				await _hostedSms.Value.RecordInboundAsync(conversation, message, original, CancellationToken.None);
+			}
+			catch (Exception ex)
+			{
+				Framework.Logging.LogException(ex, "Hosted language evidence could not be recorded. Original intake remains available.");
+			}
+		}
+
+		private static bool IsHostedOriginalChoice(string text) =>
+			text?.TrimStart().StartsWith("ORIGINAL ", StringComparison.OrdinalIgnoreCase) == true;
 
 		#region Reads
 
@@ -1028,17 +1059,29 @@ namespace Resgrid.Services.Intake
 			return await DeliverAsync(conversation, message, text, notePrefix, department, closingNotice);
 		}
 
+		public async Task<string> SendLanguageNoticeAsync(IntakeConversation thread, string operatorId, string text)
+		{
+			var message = NewMessage(thread, IntakeConversationMessageDirections.Outbound, IntakeConversationAuthors.System, operatorId,
+				IntakeConversationMessageStatuses.Queued, null);
+			await _messages.InsertMessageAsync(message, CancellationToken.None);
+			await DeliverAsync(thread, message, text, IntakeConversationTexts.ResgridNotePrefix, await SafeDepartmentAsync(thread.DepartmentId),
+				languageNotice: true);
+			return message.Status == (int)IntakeConversationMessageStatuses.Sent ? message.ProviderMessageId : null;
+		}
+
 		/// <summary>
 		/// Notes and texts an outbound message whose Queued delivery row is already recorded (<see cref="SendAsync"/>, or an Enhanced AI turn's reply).
 		/// <paramref name="answersInboundMessageId"/>: the texter's message an Enhanced AI reply answers; a newer one recorded meanwhile stops it at
 		/// the carrier boundary (<see cref="SendRefusals.NewerMessage"/>).
 		/// </summary>
 		private async Task<IntakeConversationMessage> DeliverAsync(IntakeConversation conversation, IntakeConversationMessage message, string text, string notePrefix,
-			Department department, bool closingNotice = false, string answersInboundMessageId = null)
+			Department department, bool closingNotice = false, string answersInboundMessageId = null, bool languageNotice = false)
 		{
 			await LinkNoteAsync(message, await NoteAsync(conversation.CallId, notePrefix + text, CallNoteSources.System, message.AuthorUserId ?? department?.ManagingUserId));
 
-			var refusal = await SendRefusalAsync(conversation, message, closingNotice, answersInboundMessageId);
+			var distinctRoute = !languageNotice || await _conversations.HasUniqueSmsReplyRouteAsync(conversation,
+				_clock.GetUtcNow().UtcDateTime.AddHours(-Math.Max(1, IntakeConfig.ConversationReplyWindowHours)), CancellationToken.None);
+			var refusal = distinctRoute ? await SendRefusalAsync(conversation, message, closingNotice, answersInboundMessageId) : "AmbiguousLanguageNotice";
 			if (refusal != null)
 			{
 				message.Status = (int)IntakeConversationMessageStatuses.Failed;
@@ -1057,6 +1100,8 @@ namespace Resgrid.Services.Intake
 				{
 					result = await _sms.SendAsync(conversation.ParticipantAddress, text, conversation.DepartmentId, maxLength,
 						CancellationToken.None) ?? new IntakeSmsSendResult { Error = "NoResult" };
+					if (languageNotice && result.Success && !string.Equals(result.WireText, text, StringComparison.Ordinal))
+						result = new IntakeSmsSendResult { Error = "LanguageNoticeChanged", ProviderMessageId = result.ProviderMessageId };
 				}
 				catch (Exception ex)
 				{

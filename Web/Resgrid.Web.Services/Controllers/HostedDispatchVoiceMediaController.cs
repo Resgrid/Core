@@ -1,0 +1,257 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Net.WebSockets;
+using System.Runtime.CompilerServices;
+using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Resgrid.Config;
+using Resgrid.Framework;
+using Resgrid.Model;
+using Resgrid.Model.Services;
+using Resgrid.Web.Services.Twilio;
+using Twilio.Security;
+
+namespace Resgrid.Web.Services.Controllers;
+
+[Route("api/Twilio")]
+[ApiExplorerSettings(IgnoreApi = true)]
+public sealed class HostedDispatchVoiceMediaController(IHostedDispatchVoiceIntakeService voice, HostedDispatchVoiceCallFlow flow,
+	AzureDispatchSmsTranslator translator, DeepgramDispatchRecognizer recognizer) : ControllerBase
+{
+	private const int MaxAudio = 128000;
+	private const int MaxFrame = 8192;
+
+	[HttpGet(HostedDispatchVoiceCallFlow.MediaRoute)]
+	public async Task<IActionResult> Connect()
+	{
+		if (!HostedDispatchLanguageConfig.Enabled || !HostedDispatchLanguageConfig.GuidedVoiceAssistanceEnabled ||
+			!HttpContext.WebSockets.IsWebSocketRequest || !ValidHandshake(Request, HostedDispatchVoiceCallFlow.MediaUrl))
+			return Unauthorized();
+
+		using var socket = await HttpContext.WebSockets.AcceptWebSocketAsync();
+		using var deadline = CancellationTokenSource.CreateLinkedTokenSource(HttpContext.RequestAborted);
+		deadline.CancelAfter(TimeSpan.FromSeconds(22));
+
+		HostedVoiceStreamGrant stream = null;
+		var frame = new MediaState();
+		using var raw = new MemoryStream();
+		var segments = new List<string>();
+		try
+		{
+			using (var setup = CancellationTokenSource.CreateLinkedTokenSource(deadline.Token))
+			{
+				setup.CancelAfter(TimeSpan.FromSeconds(3));
+				stream = await BindAsync(socket, setup.Token);
+			}
+			if (stream == null)
+				return new EmptyResult();
+
+			var receipt = stream.Receipt;
+			var key = HostedDispatchLanguageConfig.DeepgramKey;
+			if (string.IsNullOrWhiteSpace(key) ||
+				!string.Equals(HostedDispatchLanguageConfig.DeepgramRegion, stream.DeepgramRegion, StringComparison.OrdinalIgnoreCase) ||
+				!await voice.MayProcessAsync(receipt, deadline.Token))
+				return new EmptyResult();
+
+			using var turn = CancellationTokenSource.CreateLinkedTokenSource(deadline.Token);
+			try
+			{
+				await recognizer.RecognizeAsync(stream.DeepgramRegion, receipt.Profile.Language, stream.SendKeyterms ? receipt.Profile.Keyterms : null,
+					key, ReadAudioAsync(socket, receipt, raw, frame, turn, turn.Token), (segment, _) =>
+					{
+						if (segment.IsFinal && segments.Count < 60)
+							segments.Add(segment.Text);
+						if (segment.IsSpeechFinal)
+							frame.SpeechFinished = true;
+						return ValueTask.CompletedTask;
+					}, turn.Token);
+			}
+			catch (OperationCanceledException) when (frame.HumanRequested || frame.CarrierEnded)
+			{
+				// Already accepted audio is still eligible to be preserved before returning to ordinary routing.
+			}
+			catch (Exception error)
+			{
+				Logging.LogWarning("Private guided recognition ended before confirmation (" + error.GetType().Name + ").");
+				frame.Failed = true;
+			}
+
+			if (raw.Length == 0)
+				return new EmptyResult();
+
+			var original = string.Join(' ', segments);
+			using var save = new CancellationTokenSource(TimeSpan.FromSeconds(4));
+			var captured = await voice.CaptureAsync(receipt, original, raw.ToArray(), save.Token);
+			if (captured == null || frame.HumanRequested || frame.CarrierEnded || frame.Failed || string.IsNullOrWhiteSpace(original))
+				return new EmptyResult();
+
+			var translated = await voice.MayProcessAsync(captured, deadline.Token)
+				? await translator.TranslateRegionalAsync(new(original, receipt.Profile.Language, receipt.Profile.DispatcherLanguage,
+					stream.AzureTranslatorRegion, Guid.NewGuid().ToString("N")), deadline.Token)
+				: null;
+			if (await voice.SaveTranslationAsync(captured, translated, save.Token))
+				frame.Advance = translated != null;
+		}
+		catch (Exception error)
+		{
+			Logging.LogWarning("Private guided intake media ended (" + error.GetType().Name + ").");
+		}
+		finally
+		{
+			if (stream != null && !frame.Advance)
+			{
+				try
+				{
+					using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(3));
+					await voice.StopAsync(stream.Receipt with { Choice = frame.HumanRequested ? "OriginalOnly" : "HumanRoute" }, stop.Token);
+					if (frame.CarrierEnded || HttpContext.RequestAborted.IsCancellationRequested)
+					{
+						var stopped = await voice.ReadAsync(stream.Receipt.Leg, stop.Token);
+						if (stopped != null)
+							await flow.SubmitAsync(stopped, stop.Token);
+					}
+				}
+				catch (Exception error)
+				{
+					Logging.LogWarning("Private guided intake could not confirm its stop (" + error.GetType().Name + ").");
+				}
+			}
+
+			try
+			{
+				using var close = new CancellationTokenSource(TimeSpan.FromSeconds(1));
+				if (socket.State is WebSocketState.Open or WebSocketState.CloseReceived)
+					await socket.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, null, close.Token);
+			}
+			catch (Exception error) when (error is WebSocketException or OperationCanceledException)
+			{
+				socket.Abort();
+			}
+		}
+
+		return new EmptyResult();
+	}
+
+	internal static bool ValidHandshake(HttpRequest request, Uri url)
+	{
+		var signatures = request.Headers["X-Twilio-Signature"];
+		var secret = NumberProviderConfig.TwilioAuthToken;
+		if (url == null || signatures.Count != 1 || string.IsNullOrWhiteSpace(secret) || request.QueryString.HasValue ||
+			!string.Equals(request.Host.Host, url.Host, StringComparison.OrdinalIgnoreCase) ||
+			(request.PathBase + request.Path).Value != url.AbsolutePath)
+			return false;
+
+		var validator = new RequestValidator(secret);
+		var values = new Dictionary<string, string>();
+		var https = new UriBuilder(url) { Scheme = "https" }.Uri;
+		var signature = signatures[0];
+		return validator.Validate(url.AbsoluteUri, values, signature) || validator.Validate(https.AbsoluteUri, values, signature);
+	}
+
+	private async Task<HostedVoiceStreamGrant> BindAsync(WebSocket socket, CancellationToken token)
+	{
+		using var connected = await ReadAsync(socket, token);
+		if (ReadString(connected?.RootElement, "event") != "connected")
+			return null;
+
+		using var start = await ReadAsync(socket, token);
+		if (ReadString(start?.RootElement, "event") != "start")
+			return null;
+		var details = start.RootElement.GetProperty("start");
+		var custom = details.GetProperty("customParameters");
+		var format = details.GetProperty("mediaFormat");
+		var streamSid = ReadString(details, "streamSid");
+		if (streamSid != ReadString(start.RootElement, "streamSid") ||
+			ReadString(format, "encoding") != "audio/x-mulaw" || format.GetProperty("sampleRate").GetInt32() != 8000 ||
+			format.GetProperty("channels").GetInt32() != 1 ||
+			!details.GetProperty("tracks").EnumerateArray().Select(track => track.GetString()).SequenceEqual(["inbound"]) ||
+			!int.TryParse(ReadString(custom, "department"), NumberStyles.None, CultureInfo.InvariantCulture, out var department))
+			return null;
+
+		return await voice.ClaimAsync(department, ReadString(details, "accountSid"), ReadString(details, "callSid"), streamSid,
+			ReadString(custom, "challenge"), token);
+	}
+
+	private async IAsyncEnumerable<ReadOnlyMemory<byte>> ReadAudioAsync(WebSocket socket, HostedVoiceIntakeReceipt receipt, MemoryStream raw,
+		MediaState state, CancellationTokenSource turn, [EnumeratorCancellation] CancellationToken token)
+	{
+		long lastChunk = 0;
+		var checkAfter = DateTime.UtcNow.AddSeconds(1);
+		while (raw.Length < MaxAudio && !state.SpeechFinished)
+		{
+			using var message = await ReadAsync(socket, token);
+			var kind = ReadString(message?.RootElement, "event");
+			if (message == null || kind == "stop")
+			{
+				state.CarrierEnded = true;
+				turn.Cancel();
+				yield break;
+			}
+			if (ReadString(message.RootElement, "streamSid") != receipt.StreamSid)
+				throw new InvalidDataException("The audio stream changed its identity.");
+			if (kind == "dtmf" && ReadString(message.RootElement.GetProperty("dtmf"), "digit") == "0")
+			{
+				state.HumanRequested = true;
+				turn.Cancel();
+				yield break;
+			}
+			if (kind != "media")
+				continue;
+			if (DateTime.UtcNow >= checkAfter)
+			{
+				if (!await voice.MayProcessAsync(receipt, token))
+					throw new InvalidOperationException("The caller's stream is no longer eligible.");
+				checkAfter = DateTime.UtcNow.AddSeconds(1);
+			}
+
+			var media = message.RootElement.GetProperty("media");
+			if (ReadString(media, "track") != "inbound" ||
+				!long.TryParse(ReadString(media, "chunk"), NumberStyles.None, CultureInfo.InvariantCulture, out var chunk) || chunk != lastChunk + 1)
+				throw new InvalidDataException("Invalid ordered caller audio.");
+			var payload = Convert.FromBase64String(ReadString(media, "payload") ?? "");
+			if (payload is not { Length: > 0 and <= 1600 } || raw.Length + payload.Length > MaxAudio)
+				yield break;
+
+			raw.Write(payload);
+			lastChunk = chunk;
+			yield return payload;
+		}
+	}
+
+	internal static async Task<JsonDocument> ReadAsync(WebSocket socket, CancellationToken token)
+	{
+		var buffer = new byte[MaxFrame];
+		var count = 0;
+		while (count < buffer.Length)
+		{
+			var part = await socket.ReceiveAsync(buffer.AsMemory(count), token);
+			if (part.MessageType == WebSocketMessageType.Close)
+				return null;
+			if (part.MessageType != WebSocketMessageType.Text)
+				throw new InvalidDataException("Unexpected Twilio media frame.");
+			count += part.Count;
+			if (part.EndOfMessage)
+				return JsonDocument.Parse(buffer.AsMemory(0, count));
+		}
+		throw new InvalidDataException("Twilio media frame exceeded the size bound.");
+	}
+
+	internal static string ReadString(JsonElement? value, string name) =>
+		value?.ValueKind == JsonValueKind.Object && value.Value.TryGetProperty(name, out var field) &&
+		field.ValueKind == JsonValueKind.String ? field.GetString() : null;
+
+	private sealed class MediaState
+	{
+		public volatile bool SpeechFinished;
+		public bool HumanRequested;
+		public bool CarrierEnded;
+		public bool Failed;
+		public bool Advance;
+	}
+}

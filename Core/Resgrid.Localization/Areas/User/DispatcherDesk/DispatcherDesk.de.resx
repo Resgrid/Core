@@ -968,4 +968,22 @@
     <value>Frei</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="PrivateVoiceLabel" xml:space="preserve">
+    <value>Anrufe über die private Rufnummer</value>
+  </data>
+  <data name="RoutePrivateVoiceLabel" xml:space="preserve">
+    <value>Anrufe aus der Öffentlichkeit an die Leitstelle weiterleiten</value>
+  </data>
+  <data name="MatchPrivateVoiceLanguageLabel" xml:space="preserve">
+    <value>Vor der Weiterleitung Englisch oder Spanisch per Tastendruck zur Auswahl anbieten</value>
+  </data>
+  <data name="PrivateVoiceFallbackLabel" xml:space="preserve">
+    <value>Besetzte Ausweichrufnummer</value>
+  </data>
+  <data name="PrivateVoiceFallbackHelp" xml:space="preserve">
+    <value>Geben Sie eine besetzte Rufnummer einschließlich Landesvorwahl an. Die private Rufnummer nutzt sie, wenn die Leitstelle nicht antworten kann.</value>
+  </data>
+  <data name="PrivateVoiceFallbackInvalid" xml:space="preserve">
+    <value>Geben Sie eine besetzte Ausweichrufnummer im internationalen Format außerhalb der Resgrid-Anschlüsse ein.</value>
+  </data>
 </root>

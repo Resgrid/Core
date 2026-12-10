@@ -968,4 +968,22 @@
     <value>Ledig</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="PrivateVoiceLabel" xml:space="preserve">
+    <value>Samtal till det privata numret</value>
+  </data>
+  <data name="RoutePrivateVoiceLabel" xml:space="preserve">
+    <value>Koppla samtal från allmänheten till en operatör</value>
+  </data>
+  <data name="MatchPrivateVoiceLanguageLabel" xml:space="preserve">
+    <value>Erbjud engelska eller spanska via knappsatsen innan samtalet kopplas</value>
+  </data>
+  <data name="PrivateVoiceFallbackLabel" xml:space="preserve">
+    <value>Bemannat reservnummer</value>
+  </data>
+  <data name="PrivateVoiceFallbackHelp" xml:space="preserve">
+    <value>Använd ett bemannat telefonnummer med landskod. Den privata linjen använder det om centralen inte kan svara.</value>
+  </data>
+  <data name="PrivateVoiceFallbackInvalid" xml:space="preserve">
+    <value>Ange ett bemannat reservnummer i internationellt format utanför Resgrids telefonlinjer.</value>
+  </data>
 </root>

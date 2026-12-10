@@ -54,6 +54,7 @@ namespace Resgrid.Providers.NumberProvider
 				return new IntakeSmsSendResult
 				{
 					Success = !failed,
+					WireText = text,
 					ProviderMessageId = message.Sid,
 					Error = failed ? $"Twilio {message.ErrorCode}: {message.ErrorMessage}" : null
 				};

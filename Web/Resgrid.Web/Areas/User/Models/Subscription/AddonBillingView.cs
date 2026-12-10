@@ -170,6 +170,8 @@ namespace Resgrid.Web.Areas.User.Models.Subscription
 		public string Provider { get; init; }
 		public string Currency { get; init; }
 		public decimal Amount { get; init; }
+		public decimal? CurrentPeriodPaidAmount { get; init; }
+		public string CurrentPeriodPaidCurrency { get; init; }
 		public bool CheckoutAvailable { get; init; }
 		public bool Active { get; init; }
 		public bool CanCancel { get; init; }
@@ -203,6 +205,7 @@ namespace Resgrid.Web.Areas.User.Models.Subscription
 		public static AddonBillingStatusView From(DedicatedNumberBillingStatus s) => s == null ? null : new AddonBillingStatusView
 		{
 			Provider = s.Provider, Currency = s.Currency, Amount = s.MonthlyAmount, CheckoutAvailable = s.CheckoutAvailable, Active = s.Active,
+			CurrentPeriodPaidAmount = s.CurrentPeriodPaidAmount, CurrentPeriodPaidCurrency = s.CurrentPeriodPaidCurrency,
 			CanCancel = s.CanCancel, Cancelled = s.Cancelled, PaidThroughUtc = s.PaidThroughUtc
 		};
 

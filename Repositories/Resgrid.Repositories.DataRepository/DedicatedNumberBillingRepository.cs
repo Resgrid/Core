@@ -13,6 +13,7 @@ namespace Resgrid.Repositories.DataRepository
 	/// <summary>Dedicated Number add-on billing accounts (M0323). Same shape and transaction rules as DedicatedNumberBillingRepository.</summary>
 	public sealed class DedicatedNumberBillingRepository : RmsRepositoryBase<PaymentAddon>, IDedicatedNumberBillingRepository
 	{
+		private const string RetiredTable = "DedicatedNumberRetiredSubscriptions";
 		public DedicatedNumberBillingRepository(IConnectionProvider connection, SqlConfiguration config, IUnitOfWork uow, IQueryFactory queries) : base(connection, config, uow, queries) { }
 
 		public Task LockDepartmentAsync(int departmentId) => LockRecordsDepartmentAsync(departmentId, default);
@@ -44,6 +45,28 @@ namespace Resgrid.Repositories.DataRepository
 				Stamped(account), default) != 1)
 				throw new InvalidOperationException("Dedicated Number billing account could not be saved.");
 		}
+
+		public async Task RetireSubscriptionAsync(DedicatedNumberBillingAccount account, bool testMode, DateTime endedOnUtc)
+		{
+			if (UnitOfWork.Transaction == null || string.IsNullOrWhiteSpace(account?.SubscriptionId) ||
+				string.IsNullOrWhiteSpace(account.CustomerId) || string.IsNullOrWhiteSpace(account.PriceId))
+				throw new InvalidOperationException("Retiring a Dedicated Number subscription requires a bound subscription and a billing transaction.");
+
+			var columns = new[] { "Provider", "IsTestMode", "SubscriptionId", "DepartmentId", "CustomerId", "PlanAddonId", "PriceId", "EndedOn" };
+			var values = string.Join(", ", columns.Select(c => P + c));
+			await ExecuteAsync($"INSERT INTO {Tbl(RetiredTable)} ({Cols(columns)}) VALUES ({values})", new
+			{
+				account.Provider, IsTestMode = testMode, account.SubscriptionId, account.DepartmentId, account.CustomerId, account.PlanAddonId,
+				account.PriceId, EndedOn = DatabaseTimestamp(endedOnUtc)
+			}, default);
+		}
+
+		public Task<DedicatedNumberBillingAccount> FindRetiredSubscriptionAsync(string provider, bool testMode, string subscriptionId) =>
+			string.IsNullOrWhiteSpace(subscriptionId) ? Task.FromResult<DedicatedNumberBillingAccount>(null) :
+				QueryFirstOrDefaultAsync<DedicatedNumberBillingAccount>(
+					$"SELECT {Cols("Provider", "SubscriptionId", "DepartmentId", "CustomerId", "PlanAddonId", "PriceId")} FROM {Tbl(RetiredTable)} " +
+					$"WHERE {Col("Provider")} = {P}Provider AND {Col("IsTestMode")} = {P}IsTestMode AND {Col("SubscriptionId")} = {P}SubscriptionId",
+					new { Provider = provider, IsTestMode = testMode, SubscriptionId = subscriptionId }, default);
 
 		public async Task<List<PaymentAddon>> PaymentsAsync(int departmentId, string planAddonId) =>
 			(await QueryAsync<PaymentAddon>($"SELECT * FROM {Tbl("PaymentAddons")} WHERE {Col("DepartmentId")}={P}DepartmentId AND {Col("PlanAddonId")}={P}PlanAddonId", new { DepartmentId = departmentId, PlanAddonId = planAddonId }, default)).ToList();

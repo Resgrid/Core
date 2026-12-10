@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -10,6 +11,8 @@ namespace Resgrid.Model.Repositories
 		Task<DedicatedNumberBillingAccount> GetAsync(int departmentId);
 		Task<DedicatedNumberBillingAccount> FindAsync(string provider, string customerId, string subscriptionId, string checkoutId);
 		Task SaveAsync(DedicatedNumberBillingAccount account);
+		Task RetireSubscriptionAsync(DedicatedNumberBillingAccount account, bool testMode, DateTime endedOnUtc);
+		Task<DedicatedNumberBillingAccount> FindRetiredSubscriptionAsync(string provider, bool testMode, string subscriptionId);
 		Task<List<PaymentAddon>> PaymentsAsync(int departmentId, string planAddonId);
 		Task SavePaymentAsync(PaymentAddon payment, bool insert);
 	}

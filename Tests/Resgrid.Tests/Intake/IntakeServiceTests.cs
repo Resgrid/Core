@@ -695,7 +695,10 @@ namespace Resgrid.Tests.Intake
 		{
 			DedicatedNumberAddonConfig.MonthlySmsIntakeLimit = 10;
 			_messages.Setup(m => m.CountAsync(DepartmentId, (int)IntakeChannelTypes.Sms, new DateTime(2026, 11, 1, 0, 0, 0, DateTimeKind.Utc),
-				new DateTime(2026, 12, 1, 0, 0, 0, DateTimeKind.Utc), It.IsAny<int[]>())).ReturnsAsync(11);
+				new DateTime(2026, 12, 1, 0, 0, 0, DateTimeKind.Utc), It.Is<int[]>(states =>
+					!states.Contains((int)IntakeMessageStates.CallCreated) &&
+					states.Contains((int)IntakeMessageStates.AddedToConversation) &&
+					states.Contains((int)IntakeMessageStates.AddedToCall)))).ReturnsAsync(11);
 			var markers = UseMarkerCache();
 			_communication.Setup(c => c.SendNotificationDeliveredAsync(It.IsAny<string>(), DepartmentId, It.IsAny<string>(), It.IsAny<string>(), It.IsAny<Department>(),
 				It.IsAny<string>(), It.IsAny<UserProfile>(), It.IsAny<bool>(), It.IsAny<string>())).ReturnsAsync(true);

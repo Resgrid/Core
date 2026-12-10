@@ -147,8 +147,8 @@ namespace Resgrid.Tests.Repositories
 			var source = new Mock<IMigrationSource>();
 			// M0325 adds the release warning columns (plan §8 D12) to the M0323 table.
 			source.Setup(s => s.GetMigrations()).Returns(IsPostgres
-				? new IMigration[] { new M0323_AddIntakeChannelsAndDedicatedNumbersPg(), new M0325_AddIntakeConversationsPg(), new M0332_AddVoiceIntakeRecordingPg() }
-				: new IMigration[] { new M0323_AddIntakeChannelsAndDedicatedNumbers(), new M0325_AddIntakeConversations(), new M0332_AddVoiceIntakeRecording() });
+				? new IMigration[] { new M0323_AddIntakeChannelsAndDedicatedNumbersPg(), new M0325_AddIntakeConversationsPg(), new M0332_AddVoiceIntakeRecordingPg(), new M0476_AddDedicatedNumberRetiredSubscriptionsPg() }
+				: new IMigration[] { new M0323_AddIntakeChannelsAndDedicatedNumbers(), new M0325_AddIntakeConversations(), new M0332_AddVoiceIntakeRecording(), new M0476_AddDedicatedNumberRetiredSubscriptions() });
 			_runner = new ServiceCollection().AddFluentMigratorCore().ConfigureRunner(r =>
 			{
 				if (IsPostgres) r.AddPostgres(); else r.AddSqlServer();
@@ -175,7 +175,7 @@ namespace Resgrid.Tests.Repositories
 		public async Task Empty_the_tables()
 		{
 			await using var database = Connect(_connection);
-			foreach (var table in new[] { "DepartmentPhoneNumbers", "DedicatedNumberBillingAccounts", "PaymentAddons" })
+			foreach (var table in new[] { "DepartmentPhoneNumbers", "DedicatedNumberRetiredSubscriptions", "DedicatedNumberBillingAccounts", "PaymentAddons" })
 				await database.ExecuteAsync("DELETE FROM " + Table(table));
 		}
 
@@ -529,6 +529,31 @@ namespace Resgrid.Tests.Repositories
 			CheckoutAttempt = Guid.NewGuid().ToString(),
 			UpdatedOn = Base
 		};
+
+		[Test]
+		public async Task A_retired_subscription_keeps_its_original_price_and_is_environment_scoped()
+		{
+			using var unitOfWork = new UnitOfWork(Connections());
+			var billing = Billing(unitOfWork);
+			var account = Account(55);
+			account.SubscriptionId = "sub_previous";
+
+			await unitOfWork.CreateOrGetConnectionAsync();
+			await billing.LockDepartmentAsync(55);
+			await billing.RetireSubscriptionAsync(account, false, Base);
+			account.PriceId = "price_current";
+			account.SubscriptionId = "sub_current";
+			await billing.SaveAsync(account);
+			unitOfWork.CommitChanges();
+
+			var retired = await billing.FindRetiredSubscriptionAsync("Stripe", false, "sub_previous");
+			retired.DepartmentId.Should().Be(55);
+			retired.PriceId.Should().Be("price_synthetic");
+			retired.CustomerId.Should().Be(account.CustomerId);
+			(await billing.FindRetiredSubscriptionAsync("Stripe", true, "sub_previous")).Should().BeNull();
+			(await billing.FindRetiredSubscriptionAsync("Paddle", false, "sub_previous")).Should().BeNull();
+			(await billing.GetAsync(55)).PriceId.Should().Be("price_current");
+		}
 
 		[Test]
 		public async Task The_billing_account_round_trips_only_inside_the_department_transaction()

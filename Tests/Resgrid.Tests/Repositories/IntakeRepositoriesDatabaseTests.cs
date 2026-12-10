@@ -118,8 +118,8 @@ namespace Resgrid.Tests.Repositories
 
 			var source = new Mock<IMigrationSource>();
 			source.Setup(s => s.GetMigrations()).Returns(IsPostgres
-				? new IMigration[] { new M0323_AddIntakeChannelsAndDedicatedNumbersPg(), new M0326_AddIntakeSpamScreeningPg(), new M0330_AddCallEmailUpdatesPg(), new M0332_AddVoiceIntakeRecordingPg() }
-				: new IMigration[] { new M0323_AddIntakeChannelsAndDedicatedNumbers(), new M0326_AddIntakeSpamScreening(), new M0330_AddCallEmailUpdates(), new M0332_AddVoiceIntakeRecording() });
+				? new IMigration[] { new M0323_AddIntakeChannelsAndDedicatedNumbersPg(), new M0326_AddIntakeSpamScreeningPg(), new M0330_AddCallEmailUpdatesPg(), new M0332_AddVoiceIntakeRecordingPg(), new M0475_AddVoiceIntakeStartsPg() }
+				: new IMigration[] { new M0323_AddIntakeChannelsAndDedicatedNumbers(), new M0326_AddIntakeSpamScreening(), new M0330_AddCallEmailUpdates(), new M0332_AddVoiceIntakeRecording(), new M0475_AddVoiceIntakeStarts() });
 			_runner = new ServiceCollection().AddFluentMigratorCore().ConfigureRunner(r =>
 			{
 				if (IsPostgres) r.AddPostgres(); else r.AddSqlServer();
@@ -146,7 +146,7 @@ namespace Resgrid.Tests.Repositories
 		public async Task Empty_the_tables()
 		{
 			await using var database = Connect(_connection);
-			foreach (var table in new[] { "IntakeMessages", "IntakeChannels", "VoiceIntakeSessions", "Calls", "IntakeBlockedSenders" })
+			foreach (var table in new[] { "IntakeMessages", "IntakeChannels", "VoiceIntakeSessions", "VoiceIntakeStarts", "Calls", "IntakeBlockedSenders" })
 				await database.ExecuteAsync("DELETE FROM " + (IsPostgres ? table.ToLowerInvariant() : "[" + table + "]"));
 		}
 
@@ -535,6 +535,31 @@ namespace Resgrid.Tests.Repositories
 			(await repository.CountStartedAsync(55, Base.AddHours(-1), Base.AddHours(1))).Should().Be(1);
 			(await repository.PurgeStartedBeforeAsync(Base.AddDays(-2), true)).Should().Be(1);
 			(await repository.GetByProviderCallIdAsync("CA2")).Should().BeNull();
+		}
+
+		[Test]
+		public async Task the_monthly_voice_limit_is_atomic_and_survives_session_cleanup()
+		{
+			VoiceIntakeSession Session(string callSid, DateTime startedOn) => new()
+			{
+				VoiceIntakeSessionId = Guid.NewGuid().ToString("D"), DepartmentId = 55, ProviderCallId = callSid,
+				Step = (int)VoiceIntakeSteps.Nature, AnswersJson = "{}", StartedOn = startedOn
+			};
+
+			var first = Session("CAQuota1", Base);
+			var second = Session("CAQuota2", Base);
+			var starts = await Task.WhenAll(Sessions().TryInsertAsync(first, monthlyLimit: 1),
+				Sessions().TryInsertAsync(second, monthlyLimit: 1));
+			starts.Count(started => started).Should().Be(1);
+			var winner = starts[0] ? first : second;
+			var repository = Sessions();
+
+			(await repository.PurgeStartedBeforeAsync(Base.AddHours(49), false)).Should().Be(1);
+			(await repository.GetByProviderCallIdAsync(winner.ProviderCallId)).Should().BeNull();
+			(await repository.CountStartedAsync(55, Base.Date, Base.AddDays(3))).Should().Be(1);
+			(await repository.TryInsertAsync(Session(winner.ProviderCallId.ToLowerInvariant(), Base.AddHours(50)))).Should().BeFalse();
+			(await repository.TryInsertAsync(Session("CAQuota3", Base.AddHours(50)), monthlyLimit: 1)).Should().BeFalse();
+			(await repository.TryInsertAsync(Session("CAQuota4", Base.AddMonths(1)), monthlyLimit: 1)).Should().BeTrue();
 		}
 
 		[Test]

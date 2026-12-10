@@ -261,7 +261,10 @@ namespace Resgrid.Model
 		NumberInactive = 4,
 
 		/// <summary>The caller is on the department's blocked list (M0326): told the line cannot take the call, nothing recorded.</summary>
-		Blocked = 5
+		Blocked = 5,
+
+		/// <summary>An active voice-capable number and a caller eligible for the department's public voice route.</summary>
+		PublicVoice = 6
 	}
 
 	/// <summary>The routing decision for one inbound call to a dedicated number.</summary>

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
+using System.Text.RegularExpressions;
 using ProtoBuf;
 
 namespace Resgrid.Model
@@ -174,6 +175,22 @@ namespace Resgrid.Model
 		[DefaultValue(true)]
 		public bool AcknowledgeTexts { get; set; } = true;
 
+		[ProtoMember(30)]
+		public bool RoutePrivateNumberVoice { get; set; }
+
+		[ProtoMember(31)]
+		public bool MatchPrivateNumberVoiceLanguage { get; set; }
+
+		/// <summary>Staffed alternate destination for the department's private number, independent of assisted intake.</summary>
+		[ProtoMember(32)]
+		public string PrivateNumberVoiceFallback { get; set; }
+
+		public string GetPrivateNumberVoiceFallback()
+		{
+			var phone = PrivateNumberVoiceFallback?.Trim();
+			return phone is { Length: >= 9 and <= 16 } && Regex.IsMatch(phone, @"\A\+[1-9][0-9]{7,14}\z") ? phone : null;
+		}
+
 		public int EffectiveMaxActiveItems() => Clamp(MaxActiveItemsPerDispatcher, 1, 10, DefaultMaxActiveItems);
 		public int EffectiveOfferTimeoutSeconds() => Clamp(OfferTimeoutSeconds, 15, 600, DefaultOfferTimeoutSeconds);
 		public int EffectiveMissedOffersBeforeAway() => MissedOffersBeforeAway <= 0 ? 0 : Math.Min(MissedOffersBeforeAway, 20);
@@ -241,6 +258,7 @@ namespace Resgrid.Model
 			EmailCallMode = (int)GetEmailCallMode();
 			TextOverflowMode = (int)GetTextOverflowMode();
 			VoiceOverflowMode = (int)GetVoiceOverflowMode();
+			PrivateNumberVoiceFallback = GetPrivateNumberVoiceFallback();
 			DefaultBreakPlan = GetDefaultBreakPlan().Take(10).Select(x => new DispatcherDeskBreakPlanEntry
 			{
 				BreakType = x.BreakType,

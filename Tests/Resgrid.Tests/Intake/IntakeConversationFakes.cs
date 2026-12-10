@@ -39,6 +39,15 @@ namespace Resgrid.Tests.Intake
 			Task.FromResult(Copy(Rows.Where(r => r.ChannelType == channelType && Same(r.ParticipantAddress, participantAddress) && r.IsOpen && r.LastActivityOn >= activeSince)
 				.OrderByDescending(r => r.LastActivityOn).FirstOrDefault()));
 
+		public Task<bool> HasUniqueSmsReplyRouteAsync(IntakeConversation thread, DateTime activeSince, CancellationToken cancellationToken)
+		{
+			var matches = Rows.Where(row => row.ChannelType == (int)IntakeChannelTypes.Sms && row.IsOpen &&
+				Same(row.ParticipantAddress, thread.ParticipantAddress) && Same(row.ReplyFromAddress, thread.ReplyFromAddress) &&
+				row.LastActivityOn >= activeSince).ToList();
+			return Task.FromResult(matches.Count == 1 && matches[0].DepartmentId == thread.DepartmentId &&
+				matches[0].IntakeConversationId == thread.IntakeConversationId);
+		}
+
 		public Task<IntakeConversation> GetLatestForCallAsync(int departmentId, int callId) =>
 			Task.FromResult(Copy(Rows.Where(r => r.DepartmentId == departmentId && r.CallId == callId).OrderBy(r => r.State).ThenByDescending(r => r.StartedOn).FirstOrDefault()));
 

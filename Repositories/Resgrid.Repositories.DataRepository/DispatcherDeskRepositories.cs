@@ -738,6 +738,7 @@ namespace Resgrid.Repositories.DataRepository
 				item.SourceAddress,
 				item.SourceName,
 				item.TargetAddress,
+				item.ReporterLanguage,
 				item.Subject,
 				item.Preview,
 				item.ExternalReference,
@@ -747,6 +748,8 @@ namespace Resgrid.Repositories.DataRepository
 				item.DeclinedUserIds,
 				item.CompletedByUserId,
 				item.OverflowNote,
+				item.PrivateVoiceConferenceState,
+				item.PrivateVoiceHandoffUserId,
 				item.Note
 			});
 			DispatcherDeskSql.AddTimestamp(parameters, "OfferedOn", item.OfferedOn);
@@ -757,12 +760,15 @@ namespace Resgrid.Repositories.DataRepository
 			DispatcherDeskSql.AddTimestamp(parameters, "LastActivityOn", item.LastActivityOn);
 			DispatcherDeskSql.AddTimestamp(parameters, "OverflowedOn", item.OverflowedOn);
 			DispatcherDeskSql.AddTimestamp(parameters, "EscalatedOn", item.EscalatedOn);
+			DispatcherDeskSql.AddTimestamp(parameters, "PrivateVoiceCallbackRequestedOn", item.PrivateVoiceCallbackRequestedOn);
+			DispatcherDeskSql.AddTimestamp(parameters, "PrivateVoiceHandoffExpiresOn", item.PrivateVoiceHandoffExpiresOn);
 
 			var sets = new[]
 			{
-				"Kind", "State", "Outcome", "CallId", "Priority", "SourceAddress", "SourceName", "TargetAddress", "Subject", "Preview",
+				"Kind", "State", "Outcome", "CallId", "Priority", "SourceAddress", "SourceName", "TargetAddress", "ReporterLanguage", "Subject", "Preview",
 				"ExternalReference", "ConversationKey", "AssignedUserId", "OfferedOn", "OfferExpiresOn", "OfferAttempts", "DeclinedUserIds",
-				"AcceptedOn", "CompletedOn", "CompletedByUserId", "DueOn", "LastActivityOn", "OverflowedOn", "OverflowNote", "EscalatedOn", "Note"
+				"AcceptedOn", "CompletedOn", "CompletedByUserId", "DueOn", "LastActivityOn", "OverflowedOn", "OverflowNote", "EscalatedOn", "Note",
+				"PrivateVoiceCallbackRequestedOn", "PrivateVoiceConferenceState", "PrivateVoiceHandoffUserId", "PrivateVoiceHandoffExpiresOn"
 			};
 
 			var sql = $"UPDATE {Tbl("DispatcherQueueItems")} SET " + string.Join(", ", sets.Select(x => $"{Col(x)} = {P}{x}")) +

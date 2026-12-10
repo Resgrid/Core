@@ -968,4 +968,22 @@
     <value>Wolne</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="PrivateVoiceLabel" xml:space="preserve">
+    <value>Połączenia na numer prywatny</value>
+  </data>
+  <data name="RoutePrivateVoiceLabel" xml:space="preserve">
+    <value>Kieruj połączenia od osób z zewnątrz do dyspozytora</value>
+  </data>
+  <data name="MatchPrivateVoiceLanguageLabel" xml:space="preserve">
+    <value>Zaproponuj wybór angielskiego lub hiszpańskiego klawiaturą przed przekierowaniem</value>
+  </data>
+  <data name="PrivateVoiceFallbackLabel" xml:space="preserve">
+    <value>Obsadzony numer zapasowy</value>
+  </data>
+  <data name="PrivateVoiceFallbackHelp" xml:space="preserve">
+    <value>Podaj obsadzony numer telefonu z numerem kierunkowym kraju. Linia prywatna użyje go, jeśli dyspozytornia nie może odebrać.</value>
+  </data>
+  <data name="PrivateVoiceFallbackInvalid" xml:space="preserve">
+    <value>Podaj obsadzony numer zapasowy w formacie międzynarodowym, spoza linii telefonicznych Resgrid.</value>
+  </data>
 </root>

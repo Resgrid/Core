@@ -968,4 +968,22 @@
     <value>Libre</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="PrivateVoiceLabel" xml:space="preserve">
+    <value>Llamadas al número privado</value>
+  </data>
+  <data name="RoutePrivateVoiceLabel" xml:space="preserve">
+    <value>Enviar las llamadas del público a despacho</value>
+  </data>
+  <data name="MatchPrivateVoiceLanguageLabel" xml:space="preserve">
+    <value>Ofrecer inglés o español por teclado antes de conectar</value>
+  </data>
+  <data name="PrivateVoiceFallbackLabel" xml:space="preserve">
+    <value>Número alternativo con personal</value>
+  </data>
+  <data name="PrivateVoiceFallbackHelp" xml:space="preserve">
+    <value>Usa un número atendido por personal e incluye el código de país. La línea privada lo usa si despacho no puede contestar.</value>
+  </data>
+  <data name="PrivateVoiceFallbackInvalid" xml:space="preserve">
+    <value>Introduce un número alternativo con personal en formato internacional y ajeno a las líneas de Resgrid.</value>
+  </data>
 </root>

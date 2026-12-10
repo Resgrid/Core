@@ -838,7 +838,7 @@ namespace Resgrid.Services
 			// Intake spam handling (plan §9, M0326): blocked senders, dismiss as spam, screening labels.
 			builder.RegisterType<Intake.IntakeScreeningService>().As<IIntakeScreeningService>().InstancePerLifetimeScope();
 			// Intake SMS conversations (plan §8): one instance serves the desk contract and the intake/worker operations.
-			builder.RegisterType<Intake.IntakeConversationService>().As<IIntakeConversationService>().As<IIntakeConversationOperations>().InstancePerLifetimeScope();
+			builder.RegisterType<Intake.IntakeConversationService>().As<IIntakeConversationService>().As<IIntakeConversationOperations>().As<IHostedDispatchSmsTransport>().InstancePerLifetimeScope();
 			builder.RegisterType<Intake.IntakeConversationAssistant>().As<IIntakeConversationAssistant>().InstancePerLifetimeScope();
 			builder.RegisterType<Intake.TwilioSpeechTranscriber>().As<IVoiceIntakeTranscriber>().InstancePerLifetimeScope();
 			// Plan D8: CallsService takes it as a Lazy (it reaches the rules service, which reaches back to calls).
@@ -847,6 +847,11 @@ namespace Resgrid.Services
 			// Dispatcher desk (M0324): presence, breaks and the conversation service reach routing through Lazy<> (it calls back
 			// into them), routing reaches calls through Lazy<> (call services notify the desk).
 			builder.RegisterType<DispatcherDeskConfigService>().As<IDispatcherDeskConfigService>().InstancePerLifetimeScope();
+			builder.RegisterType<HostedDispatchLanguageApprovalService>().As<IHostedDispatchLanguageApprovalService>().InstancePerLifetimeScope();
+			builder.RegisterType<HostedDispatchSmsConsentService>().As<IHostedDispatchSmsConsentService>().InstancePerLifetimeScope();
+			builder.RegisterType<HostedDispatchVoiceProfileService>().As<IHostedDispatchVoiceProfileService>().InstancePerLifetimeScope();
+			builder.RegisterType<HostedDispatchVoiceIntakeService>().As<IHostedDispatchVoiceIntakeService>().InstancePerLifetimeScope();
+			builder.RegisterType<PrivateVoiceConferenceService>().As<IPrivateVoiceConferenceService>().InstancePerLifetimeScope();
 			builder.RegisterType<ShiftDispatchersService>().As<IShiftDispatchersService>().InstancePerLifetimeScope();
 			builder.RegisterType<DispatcherDeskNotifier>().As<IDispatcherDeskNotifier>().InstancePerLifetimeScope();
 			builder.RegisterType<DispatcherPresenceService>().As<IDispatcherPresenceService>().InstancePerLifetimeScope();

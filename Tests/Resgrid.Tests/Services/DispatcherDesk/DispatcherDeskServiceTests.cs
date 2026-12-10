@@ -10,6 +10,7 @@ using Resgrid.Model;
 using Resgrid.Model.AiDispatch;
 using Resgrid.Model.Providers;
 using Resgrid.Model.Queue;
+using Resgrid.Model.Repositories;
 using Resgrid.Model.Repositories.Queries;
 using Resgrid.Model.Services;
 using Resgrid.Services;
@@ -42,6 +43,8 @@ namespace Resgrid.Tests.Services.DispatcherDesk
 			public readonly Dictionary<int, IntakeCallSource> IntakeSources = new Dictionary<int, IntakeCallSource>();
 			/// <summary>Intake call screenings (M0326) by call id; a call not listed is unscreened.</summary>
 			public readonly Dictionary<int, IntakeScreenings> Screenings = new Dictionary<int, IntakeScreenings>();
+			public readonly Dictionary<string, DispatcherLanguageProfile> Languages = new();
+			public readonly Mock<IDepartmentPhoneNumbersService> PrivateNumbers = new();
 			public readonly HashSet<string> Supervisors = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 			/// <summary>How many of the next call saves throw.</summary>
 			public int FailCallSaves;
@@ -134,8 +137,13 @@ namespace Resgrid.Tests.Services.DispatcherDesk
 				DispatcherRoutingService routing = null;
 				DispatcherConversationService conversations = null;
 
+				var languageProfiles = new Mock<IDispatcherLanguageProfilesRepository>();
+				languageProfiles.Setup(x => x.GetForDepartmentAsync(Dept, It.IsAny<CancellationToken>())).ReturnsAsync(Languages);
+				PrivateNumbers.Setup(x => x.GetByNumberAsync("+15555550999")).ReturnsAsync(new DepartmentPhoneNumber
+					{ DepartmentId = Dept, Status = (int)DepartmentPhoneNumberStatuses.Active, PhoneNumber = "+15555550999" });
+
 				Presence = new DispatcherPresenceService(Store.PresencesRepository, Store.BreaksRepository, Store.ItemsRepository, shiftDispatchers.Object,
-					configService.Object, departments.Object, profiles.Object, authorization.Object, notifier.Object, new Lazy<IDispatcherRoutingService>(() => routing))
+					configService.Object, departments.Object, profiles.Object, authorization.Object, notifier.Object, new Lazy<IDispatcherRoutingService>(() => routing), languageProfiles.Object)
 				{ UtcNow = () => Now };
 
 				Intake.Setup(x => x.ConnectDispatcherAsync(Dept, It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
@@ -165,7 +173,7 @@ namespace Resgrid.Tests.Services.DispatcherDesk
 					Store.BreaksRepository, Presence, configService.Object, notifier.Object, Voice.Object, departments.Object, profiles.Object, Queue.Object,
 					new Lazy<ICallsService>(() => calls.Object), new Lazy<IDispatcherConversationService>(() => conversations),
 					new Lazy<IAiDispatchEnrichmentService>(() => Ai.Object), intake, new Lazy<IIntakeScreeningService>(() => screening.Object),
-					new Lazy<IIntakeService>(() => intakeCalls.Object), UnitOfWork.Object)
+					new Lazy<IIntakeService>(() => intakeCalls.Object), UnitOfWork.Object, new Lazy<IDepartmentPhoneNumbersService>(() => PrivateNumbers.Object))
 				{ UtcNow = () => Now };
 
 				Routing = routing;
@@ -229,6 +237,29 @@ namespace Resgrid.Tests.Services.DispatcherDesk
 			result.UserId.Should().Be("bob");
 			h.Pushes.Should().ContainSingle(x => x.Kind == "offer" && x.UserId == "bob" && x.Code == "DQ:" + result.Item.DispatcherQueueItemId);
 			h.Item(result.Item.DispatcherQueueItemId).OfferExpiresOn.Should().Be(h.Now.AddSeconds(DispatcherDeskConfig.DefaultOfferTimeoutSeconds));
+		}
+
+		[Test]
+		public async Task A_private_callback_reuses_the_overflowed_item_and_survives_late_voice_events()
+		{
+			var h = new Harness();
+			var item = new DispatcherQueueItem
+			{
+				DispatcherQueueItemId = Guid.NewGuid().ToString(), DepartmentId = Dept, Kind = (int)DispatcherQueueItemKinds.Voice,
+				State = (int)DispatcherQueueItemStates.Overflowed, PrivateVoiceFallbackNumber = "+15551230099", SourceAddress = "+15551230001",
+				TargetAddress = "+15555550999", ExternalReference = "CA-missed-private-call", ReporterLanguage = "es", OverflowedOn = h.Now,
+				CreatedOn = h.Now.AddMinutes(-1), LastActivityOn = h.Now
+			};
+			(await h.Store.ItemsRepository.TryInsertAsync(item)).Should().BeTrue();
+
+			(await h.Routing.QueuePrivateVoiceCallbackAsync(item)).Should().BeTrue();
+			(await h.Routing.QueuePrivateVoiceCallbackAsync(item)).Should().BeTrue();
+			var saved = h.Item(item.DispatcherQueueItemId);
+			saved.State.Should().Be((int)DispatcherQueueItemStates.Queued);
+			saved.PrivateVoiceCallbackRequestedOn.Should().Be(h.Now);
+			saved.ReporterLanguage.Should().Be("es");
+			(await h.Routing.TryMarkOverflowedAsync(saved, "Earlier carrier event")).Should().BeFalse();
+			h.Store.Items.Should().ContainSingle();
 		}
 
 		[Test]

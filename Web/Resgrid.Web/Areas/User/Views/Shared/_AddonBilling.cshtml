@@ -13,6 +13,9 @@
     // A pack add-on's headline price is the first pack's, as the Billing API's status sent it (the graduated tiers are listed below
     // it); without that status no price is shown. A flat add-on's is its price.
     decimal? amount = addon.IsPackAddon ? pricing?.FirstPackAmount : status?.Amount ?? addon.Price;
+    var isDedicatedNumber = addon.Type == Resgrid.Model.PlanAddonTypes.DedicatedNumber;
+    if (isDedicatedNumber && (status?.Active == true || !amount.HasValue || amount <= 0))
+        amount = null;
     var symbol = addon.IsPackAddon ? pricing?.CurrencySymbol ?? string.Empty
         : status == null ? AddonCatalog.CurrencySymbol : string.Equals(status.Currency, "EUR", StringComparison.OrdinalIgnoreCase) ? "€" : "$";
     var period = addon.Period == AddonBillingPeriod.Yearly ? addonLocalizer["PerYear"] : addonLocalizer["PerMonth"];
@@ -167,6 +170,11 @@
                         @if (status.Active)
                         {
                             <p class="rg-addon-state rg-addon-state-active"><i class="fa fa-check-circle" aria-hidden="true"></i> @addonLocalizer["BillingStatusActive"]</p>
+                            @if (isDedicatedNumber && status.CurrentPeriodPaidAmount.HasValue && !string.IsNullOrEmpty(status.CurrentPeriodPaidCurrency))
+                            {
+                                var paid = $"{status.CurrentPeriodPaidAmount.Value:N2} {status.CurrentPeriodPaidCurrency}";
+                                <p class="text-muted">@string.Format(addonLocalizer["BillingCurrentPeriodPaid"].Value, paid)</p>
+                            }
                             @if (status.Cancelled && status.PaidThroughUtc.HasValue)
                             {
                                 <p class="text-warning">@string.Format(addonLocalizer["BillingStatusCancelled"].Value, status.PaidThroughUtc.Value.ToString("D"))</p>

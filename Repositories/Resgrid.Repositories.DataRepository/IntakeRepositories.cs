@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Dapper;
@@ -424,6 +426,7 @@ namespace Resgrid.Repositories.DataRepository
 	public class VoiceIntakeSessionsRepository : RmsRepositoryBase<VoiceIntakeSession>, IVoiceIntakeSessionsRepository
 	{
 		private const string Table = "VoiceIntakeSessions";
+		private const string StartsTable = "VoiceIntakeStarts";
 
 		private static readonly string[] InsertColumns =
 			{ "VoiceIntakeSessionId", "DepartmentId", "ProviderCallId", "FromNumber", "ToNumber", "Step", "AnswersJson", "Retries", "CallId", "StartedOn", "CompletedOn" };
@@ -438,19 +441,60 @@ namespace Resgrid.Repositories.DataRepository
 				new { CallSid = providerCallId });
 		}
 
-		public async Task<bool> TryInsertAsync(VoiceIntakeSession session, CancellationToken cancellationToken = default)
+		public async Task<bool> TryInsertAsync(VoiceIntakeSession session, CancellationToken cancellationToken = default, int? monthlyLimit = null)
 		{
 			if (session == null)
 				throw new ArgumentNullException(nameof(session));
+			if (UnitOfWork.Transaction != null)
+				throw new InvalidOperationException("Voice intake admission requires its own transaction.");
 
 			Utf8WriteGuard.Sanitize(session);
+			var callKey = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(session.ProviderCallId.ToUpperInvariant())));
+			await using var connection = ConnectionProvider.Create();
+			await connection.OpenAsync(cancellationToken);
+			await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+			Dapper.CommandDefinition Command(string statement, object parameters) =>
+				new Dapper.CommandDefinition(statement, parameters, transaction, cancellationToken: cancellationToken);
+
+			// Serialize the count and the insert for the department across application instances.
+			if (IsPostgres)
+			{
+				await connection.ExecuteAsync(Command("SELECT pg_advisory_xact_lock(475, @DepartmentId)", new { session.DepartmentId }));
+			}
+			else
+			{
+				const string lockSql = """
+					DECLARE @Result int;
+					EXEC @Result = sp_getapplock @Resource = @Resource, @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = 3000;
+					SELECT @Result;
+					""";
+				if (await connection.ExecuteScalarAsync<int>(Command(lockSql, new { Resource = $"VoiceIntakeStarts:{session.DepartmentId}" })) < 0)
+					throw new TimeoutException("Could not reserve a voice intake start.");
+			}
+
+			var monthStart = new DateTime(session.StartedOn.Year, session.StartedOn.Month, 1, 0, 0, 0, DateTimeKind.Utc);
+			if (monthlyLimit is int limit && (limit <= 0 || await connection.ExecuteScalarAsync<int>(
+				Command(CountStartsSql(), CountParameters(session.DepartmentId, monthStart, monthStart.AddMonths(1)))) >= limit))
+				return false;
+
+			var recordStart = IsPostgres
+				? $"INSERT INTO {Tbl(StartsTable)} ({Cols("CallKey", "DepartmentId", "StartedOn")}) " +
+				  $"VALUES ({P}CallKey, {P}DepartmentId, {P}StartedOn) ON CONFLICT ({Col("CallKey")}) DO NOTHING"
+				: $"INSERT INTO {Tbl(StartsTable)} ({Cols("CallKey", "DepartmentId", "StartedOn")}) " +
+				  $"SELECT {P}CallKey, {P}DepartmentId, {P}StartedOn WHERE NOT EXISTS " +
+				  $"(SELECT 1 FROM {Tbl(StartsTable)} WITH (UPDLOCK, HOLDLOCK) WHERE {Col("CallKey")} = {P}CallKey)";
+
+			if (await connection.ExecuteAsync(Command(recordStart, new
+				{ CallKey = callKey, session.DepartmentId, StartedOn = DatabaseTimestamp(session.StartedOn) })) != 1)
+				return false;
+
 			var values = string.Join(", ", Array.ConvertAll(InsertColumns, c => P + c));
 			var sql = IsPostgres
 				? $"INSERT INTO {Tbl(Table)} ({Cols(InsertColumns)}) VALUES ({values}) ON CONFLICT ({Col("ProviderCallId")}) DO NOTHING"
 				: $"INSERT INTO {Tbl(Table)} ({Cols(InsertColumns)}) SELECT {values} " +
 				  $"WHERE NOT EXISTS (SELECT 1 FROM {Tbl(Table)} WITH (UPDLOCK, HOLDLOCK) WHERE {Col("ProviderCallId")} = {P}ProviderCallId)";
 
-			var inserted = await ExecuteAsync(sql, new
+			var inserted = await connection.ExecuteAsync(Command(sql, new
 			{
 				session.VoiceIntakeSessionId,
 				session.DepartmentId,
@@ -463,9 +507,13 @@ namespace Resgrid.Repositories.DataRepository
 				session.CallId,
 				StartedOn = DatabaseTimestamp(session.StartedOn),
 				CompletedOn = session.CompletedOn.HasValue ? DatabaseTimestamp(session.CompletedOn.Value) : (DateTime?)null
-			}, cancellationToken);
+			}));
 
-			return inserted == 1;
+			if (inserted != 1)
+				return false;
+
+			await transaction.CommitAsync(cancellationToken);
+			return true;
 		}
 
 		public async Task<bool> UpdateProgressAsync(VoiceIntakeSession session, int expectedStep, int expectedRetries, CancellationToken cancellationToken = default)
@@ -496,12 +544,15 @@ namespace Resgrid.Repositories.DataRepository
 			return updated == 1;
 		}
 
-		public async Task<int> CountStartedAsync(int departmentId, DateTime from, DateTime before)
-		{
-			return await ScalarAsync<int>(
-				$"SELECT COUNT(*) FROM {Tbl(Table)} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("StartedOn")} >= {P}FromOn AND {Col("StartedOn")} < {P}BeforeOn",
-				new { DepartmentId = departmentId, FromOn = DatabaseTimestamp(from), BeforeOn = DatabaseTimestamp(before) });
-		}
+		public Task<int> CountStartedAsync(int departmentId, DateTime from, DateTime before) =>
+			ScalarAsync<int>(CountStartsSql(), CountParameters(departmentId, from, before));
+
+		private string CountStartsSql() =>
+			$"SELECT COUNT(*) FROM {Tbl(StartsTable)} WHERE {Col("DepartmentId")} = {P}DepartmentId " +
+			$"AND {Col("StartedOn")} >= {P}FromOn AND {Col("StartedOn")} < {P}BeforeOn";
+
+		private static object CountParameters(int departmentId, DateTime from, DateTime before) =>
+			new { DepartmentId = departmentId, FromOn = DatabaseTimestamp(from), BeforeOn = DatabaseTimestamp(before) };
 
 		public async Task<int> PurgeStartedBeforeAsync(DateTime before, bool keepCarrierCleanup, CancellationToken cancellationToken = default)
 		{

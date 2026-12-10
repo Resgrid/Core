@@ -27,6 +27,18 @@ namespace Resgrid.Config
 		/// <summary>EUR per month through Paddle (EU cluster; a number in the department's country). Decided 2026-11-19.</summary>
 		public static decimal PaddleMonthlyAmount = 20m;
 
+		/// <summary>Switch checkout to the revised offer after provisioning and verifying the new provider prices.</summary>
+		public static bool RevisedPricesEnabled = false;
+		public static string RevisedStripePriceId = "";
+		public static string RevisedStripeTestPriceId = "";
+		public static string RevisedPaddlePriceId = "";
+		public static string RevisedPaddleTestPriceId = "";
+		public const decimal RevisedStripeMonthlyAmount = 45m;
+		public const decimal RevisedPaddleMonthlyAmount = 60m;
+
+		public static decimal CurrentStripeMonthlyAmount => RevisedPricesEnabled ? RevisedStripeMonthlyAmount : StripeMonthlyAmount;
+		public static decimal CurrentPaddleMonthlyAmount => RevisedPricesEnabled ? RevisedPaddleMonthlyAmount : PaddleMonthlyAmount;
+
 		/// <summary>Countries numbers may be bought in for Stripe (US cluster) departments, comma-separated ISO codes.</summary>
 		public static string StripeCountries = "US,CA";
 

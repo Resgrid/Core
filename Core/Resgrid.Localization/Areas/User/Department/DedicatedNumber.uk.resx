@@ -343,4 +343,217 @@
   <data name="Error.PlanRequired" xml:space="preserve">
     <value>Доповнення «Private Inbound Dispatch Number» потребує активного платного тарифу. Спершу поновіть тариф підрозділу.</value>
   </data>
+  <data name="LanguagesAndIntake" xml:space="preserve">
+    <value>Мови та приймання повідомлень</value>
+  </data>
+  <data name="LanguageApproval.Status.Unavailable" xml:space="preserve">
+    <value>Стан дозволу недоступний</value>
+  </data>
+  <data name="LanguageApproval.Status.Off" xml:space="preserve">
+    <value>Дозвіл підрозділу вимкнено</value>
+  </data>
+  <data name="LanguageApproval.Status.Current" xml:space="preserve">
+    <value>Дозвіл підрозділу чинний</value>
+  </data>
+  <data name="LanguageApproval.Status.Suspended" xml:space="preserve">
+    <value>Дію дозволу підрозділу призупинено</value>
+  </data>
+  <data name="LanguageApproval.Intro" xml:space="preserve">
+    <value>Перевірте та зареєструйте дозвіл підрозділу на мовну обробку в хмарних сервісах. Диспетчери й особи, які повідомляють про події, надають окремі дозволи на використання допоміжних функцій.</value>
+  </data>
+  <data name="LanguageApproval.Purposes" xml:space="preserve">
+    <value>Цілі обробки</value>
+  </data>
+  <data name="LanguageApproval.Review" xml:space="preserve">
+    <value>Перевірити дозвіл</value>
+  </data>
+  <data name="LanguageApproval.Prerequisites" xml:space="preserve">
+    <value>Для надання дозволу потрібні відповідний приватний номер, чинні доповнення та схвалене розгортання з перевіреним резервним маршрутом.</value>
+  </data>
+  <data name="LanguageApproval.Withdraw" xml:space="preserve">
+    <value>Відкликати дозвіл підрозділу</value>
+  </data>
+  <data name="LanguageApproval.History" xml:space="preserve">
+    <value>Історія мовної обробки</value>
+  </data>
+  <data name="LanguageApproval.Subprocessors" xml:space="preserve">
+    <value>Субпідрядники Resgrid з обробки даних</value>
+  </data>
+  <data name="LanguageApproval.Acknowledgments" xml:space="preserve">
+    <value>Обов’язкові підтвердження</value>
+  </data>
+  <data name="LanguageApproval.Approve" xml:space="preserve">
+    <value>Зареєструвати дозвіл підрозділу</value>
+  </data>
+  <data name="LanguageApproval.Back" xml:space="preserve">
+    <value>Повернутися до налаштувань</value>
+  </data>
+  <data name="LanguageApproval.NoHistory" xml:space="preserve">
+    <value>Рішень щодо дозволу ще немає.</value>
+  </data>
+  <data name="LanguageApproval.Export" xml:space="preserve">
+    <value>Завантажити ці рішення</value>
+  </data>
+  <data name="LanguageApproval.WithdrawnReceipt" xml:space="preserve">
+    <value>Дозвіл відкликано</value>
+  </data>
+  <data name="LanguageApproval.AcceptedReceipt" xml:space="preserve">
+    <value>Дозвіл надано</value>
+  </data>
+  <data name="LanguageApproval.Actor" xml:space="preserve">
+    <value>Ідентифікатор відповідального учасника</value>
+  </data>
+  <data name="LanguageApproval.ReceiptId" xml:space="preserve">
+    <value>Ідентифікатор підтвердження</value>
+  </data>
+  <data name="LanguageApproval.Older" xml:space="preserve">
+    <value>Попередні рішення</value>
+  </data>
+  <data name="LanguageApproval.Feedback.Approved" xml:space="preserve">
+    <value>Дозвіл підрозділу зареєстровано.</value>
+  </data>
+  <data name="LanguageApproval.Feedback.Withdrawn" xml:space="preserve">
+    <value>Дозвіл підрозділу відкликано.</value>
+  </data>
+  <data name="LanguageApproval.Feedback.Unavailable" xml:space="preserve">
+    <value>Не вдалося перевірити дозвіл. Спробуйте ще раз, коли сервіс буде доступний.</value>
+  </data>
+  <data name="LanguageApproval.Feedback.InvalidScope" xml:space="preserve">
+    <value>Виберіть дозволені цілі обробки. Для ключових слів потрібна ціль, що передбачає розпізнавання мовлення.</value>
+  </data>
+  <data name="LanguageApproval.Feedback.InvalidChallenge" xml:space="preserve">
+    <value>Термін перегляду дозволу минув або дані змінилися. Повторно перегляньте повідомлення.</value>
+  </data>
+  <data name="LanguageApproval.Feedback.AcknowledgmentRequired" xml:space="preserve">
+    <value>Повторно перегляньте повідомлення й надайте всі три підтвердження.</value>
+  </data>
+  <data name="LanguageApproval.Feedback.Conflict" xml:space="preserve">
+    <value>Налаштування дозволу змінилися. Перевірте поточний стан і спробуйте ще раз.</value>
+  </data>
+  <data name="LanguageApproval.LeaveOff" xml:space="preserve">
+    <value>Залишити вимкненим</value>
+  </data>
+  <data name="LanguageDisclosure.WrittenTranslation" xml:space="preserve">
+    <value>Переклад текстових повідомлень</value>
+  </data>
+  <data name="LanguageDisclosure.GuidedVoice" xml:space="preserve">
+    <value>Кероване приймання голосових повідомлень</value>
+  </data>
+  <data name="LanguageDisclosure.LiveCaptions" xml:space="preserve">
+    <value>Перекладені субтитри в реальному часі</value>
+  </data>
+  <data name="LanguageDisclosure.RecognitionKeywords" xml:space="preserve">
+    <value>Ключові слова об’єкта для розпізнавання мовлення</value>
+  </data>
+  <data name="LanguageDisclosure.SpokenReplies" xml:space="preserve">
+    <value>Озвучення введених відповідей</value>
+  </data>
+  <data name="LanguageDisclosure.ImmediateThreat" xml:space="preserve">
+    <value>Я використовуватиму допомогу лише за відсутності безпосередньої загрози життю чи майну й забезпечу незалежний канал екстреного зв’язку.</value>
+  </data>
+  <data name="LanguageDisclosure.ProviderAvailability" xml:space="preserve">
+    <value>Я розумію, що обробка може завершитися помилкою, а Resgrid не контролює і не гарантує доступність постачальників.</value>
+  </data>
+  <data name="LanguageDisclosure.ProcessorAuthority" xml:space="preserve">
+    <value>Я маю повноваження схвалити зазначених обробників для вибраних цілей і надам обов’язкові повідомлення.</value>
+  </data>
+  <data name="LanguageDisclosure.SmsNotice" xml:space="preserve">
+    <value>Використовуйте переклад лише за відсутності безпосередньої загрози життю чи майну. Microsoft Azure Translator отримує текст. Переклад може бути неточним або недоступним. Перевірте важливі подробиці з особою, яка повідомляє про подію.</value>
+  </data>
+  <data name="LanguageDisclosure.SmsSafeUse" xml:space="preserve">
+    <value>Я дотримуватимуся процедур об’єкта й перевірятиму важливі подробиці.</value>
+  </data>
+  <data name="LanguageDisclosure.SmsCloudUse" xml:space="preserve">
+    <value>Я розумію, що Microsoft Azure обробляє текст і сервіс може бути недоступний.</value>
+  </data>
+  <data name="LanguageDisclosure.Body" xml:space="preserve">
+    <value>Користуйтеся багатомовною допомогою лише за відсутності безпосередньої загрози життю чи майну. У разі безпосередньої небезпеки дотримуйтеся аварійної процедури об’єкта й негайно зверніться до відповідної екстреної служби або на екстрену лінію з черговим оператором.
+
+Розпізнавання мовлення, переклад і синтез голосу можуть бути неточними, неповними, запізнілими або недоступними. Перевірте важливі подробиці з особою, яка повідомляє про подію, або з кваліфікованим усним перекладачем. Resgrid залежить від сторонніх сервісів, яких не контролює і доступність яких не гарантує.
+
+Twilio передає дзвінки й SMS, транслює дозволене аудіо, відтворює фрагменти та керує записом, коли його увімкнено. Для схвалених цілей Deepgram отримує аудіо й дозволені терміни для розпізнавання, Microsoft Azure Translator отримує текст і транскрипції, а Microsoft Azure Speech отримує текст для створення голосових відповідей. Серед цих даних можуть бути імена, місця, відомості про травми та конфіденційні подробиці про об’єкт.
+
+Resgrid зберігає оригінали повідомлень, переклади, дозволені записи й історію відповідей відповідно до правил зберігання доказів підрозділу. Після набуття чинності відкликанням дозволу подальша обробка припиняється. Постачальники зберігають уже надіслані дані згідно з чинними умовами. Забезпечте незалежний канал екстреного зв’язку й можливість приймати повідомлення мовою оригіналу.
+
+Підрозділ і об’єкт — {0} · {1}
+Приватний номер — {2}
+Вибрані цілі — {3}
+Обробники та регіони — {4}
+Політика зберігання — {5}
+Перевірка резервного маршруту — {6}
+Опублікований профіль приймання — {7}
+Закінчення дії дозволу на розгортання — {8}</value>
+  </data>
+  <data name="VoiceProfile.Title" xml:space="preserve">
+    <value>Профіль керованого голосового приймання</value>
+  </data>
+  <data name="VoiceProfile.Help" xml:space="preserve">
+    <value>Визначте порядок до чотирьох запитань для кожної мови. Використовуйте перевірені записи через HTTPS. Натискання 0 з’єднує абонента з диспетчером.</value>
+  </data>
+  <data name="VoiceProfile.IncludeLanguage" xml:space="preserve">
+    <value>Додати цю мову</value>
+  </data>
+  <data name="VoiceProfile.ProcessingAudio" xml:space="preserve">
+    <value>URL аудіоповідомлення про обробку</value>
+  </data>
+  <data name="VoiceProfile.RecordingAudio" xml:space="preserve">
+    <value>URL аудіоповідомлення про запис</value>
+  </data>
+  <data name="VoiceProfile.Question" xml:space="preserve">
+    <value>Запитання {0}</value>
+  </data>
+  <data name="VoiceProfile.Label" xml:space="preserve">
+    <value>Підпис, який бачить диспетчер</value>
+  </data>
+  <data name="VoiceProfile.QuestionAudio" xml:space="preserve">
+    <value>URL аудіозапису запитання</value>
+  </data>
+  <data name="VoiceProfile.Keyterms" xml:space="preserve">
+    <value>Ключові слова для розпізнавання, по одному на рядок</value>
+  </data>
+  <data name="VoiceProfile.Save" xml:space="preserve">
+    <value>Зберегти чернетку</value>
+  </data>
+  <data name="VoiceProfile.Review" xml:space="preserve">
+    <value>Відбиток чернетки для перевірки розгортання</value>
+  </data>
+  <data name="VoiceProfile.Publish" xml:space="preserve">
+    <value>Опублікувати схвалену чернетку</value>
+  </data>
+  <data name="VoiceProfile.Feedback.Saved" xml:space="preserve">
+    <value>Чернетку голосового профілю збережено.</value>
+  </data>
+  <data name="VoiceProfile.Feedback.Published" xml:space="preserve">
+    <value>Цей голосовий профіль опубліковано.</value>
+  </data>
+  <data name="VoiceProfile.Feedback.Rejected" xml:space="preserve">
+    <value>Не вдалося зберегти або опублікувати профіль. Перевірте поля, поточну версію та схвалене розгортання.</value>
+  </data>
+  <data name="VoiceEvidence.Title" xml:space="preserve">
+    <value>Докази керованого голосового приймання</value>
+  </data>
+  <data name="VoiceEvidence.Notices" xml:space="preserve">
+    <value>Повідомлення для абонента</value>
+  </data>
+  <data name="VoiceEvidence.Original" xml:space="preserve">
+    <value>Транскрипція мовою оригіналу</value>
+  </data>
+  <data name="VoiceEvidence.MachineTranslation" xml:space="preserve">
+    <value>Машинний переклад</value>
+  </data>
+  <data name="VoiceEvidence.Download" xml:space="preserve">
+    <value>Завантажити оригінальний аудіозапис відповіді</value>
+  </data>
+  <data name="VoiceProfile.ReplyAudio" xml:space="preserve">
+    <value>Необов’язковий URL аудіоповідомлення про голосові відповіді</value>
+  </data>
+  <data name="VoiceReply.OperatorNotice" xml:space="preserve">
+    <value>Використовуйте голосові відповіді лише за відсутності безпосередньої загрози життю чи майну. Microsoft Azure Translator перекладає введену відповідь, а Microsoft Azure Speech створює аудіо. Сервіси можуть помилятися або бути недоступними. Перш ніж діяти, перевірте критичні подробиці з особою, яка повідомила про подію.</value>
+  </data>
+  <data name="VoiceProfile.CaptionsAudio" xml:space="preserve">
+    <value>Необов’язковий URL аудіоповідомлення про субтитри в реальному часі</value>
+  </data>
+  <data name="VoiceCaptions.OperatorNotice" xml:space="preserve">
+    <value>Використовуйте субтитри лише за відсутності безпосередньої загрози життю чи майну. Deepgram отримує звук від абонента, а Microsoft Azure Translator перекладає транскрипцію. Субтитри можуть бути неточними, запізнілими або недоступними. Перевірте критичні подробиці з абонентом.</value>
+  </data>
 </root>

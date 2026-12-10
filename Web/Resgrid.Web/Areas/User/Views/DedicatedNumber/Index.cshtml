@@ -76,6 +76,10 @@
 			<div class="ibox float-e-margins">
 				<div class="ibox-content" id="dedicatedNumberPage">
 					<p>@localizer["Intro"]</p>
+					@if (Model.Department?.ManagingUserId == Resgrid.Web.Helpers.ClaimsAuthorizationHelper.GetUserId())
+					{
+						<p><a asp-controller="HostedDispatchLanguage" asp-action="Index">@localizer["LanguagesAndIntake"]</a></p>
+					}
 
 					@if (!String.IsNullOrEmpty(Model.Message))
 					{

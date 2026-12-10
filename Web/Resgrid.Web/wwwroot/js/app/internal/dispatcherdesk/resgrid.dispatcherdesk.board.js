@@ -113,7 +113,7 @@ var resgrid;
                 if (mayMove) {
                     actions += '<button type="button" class="btn btn-xs btn-white desk-release" data-item="' + esc(q.ItemId) + '">' + esc(t('ReleaseButton')) + '</button>';
                 }
-                if (data.CanSupervise || q.AssignedToMe) {
+                if (q.CanReassign !== false && (data.CanSupervise || q.AssignedToMe)) {
                     actions += '<button type="button" class="btn btn-xs btn-white desk-transfer" data-item="' + esc(q.ItemId) + '" data-assigned="' + esc(q.AssignedUserId || '') + '">' + esc(t('TransferButton')) + '</button>';
                 }
                 if (q.CallId) {

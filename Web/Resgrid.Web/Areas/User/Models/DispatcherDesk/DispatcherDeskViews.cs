@@ -40,6 +40,9 @@ namespace Resgrid.Web.Areas.User.Models.DispatcherDesk
 		public int ScheduledCallLeadMinutes { get; set; } = DispatcherDeskConfig.DefaultScheduledCallLeadMinutes;
 		public bool RouteText { get; set; } = true;
 		public bool RouteVoice { get; set; } = true;
+		public bool RoutePrivateNumberVoice { get; set; }
+		public bool MatchPrivateNumberVoiceLanguage { get; set; }
+		public string PrivateNumberVoiceFallback { get; set; }
 		public bool RouteEmail { get; set; } = true;
 		public bool RouteChat { get; set; } = true;
 		public int TextOverflowMode { get; set; }
@@ -89,6 +92,9 @@ namespace Resgrid.Web.Areas.User.Models.DispatcherDesk
 				ScheduledCallLeadMinutes = config.EffectiveScheduledCallLeadMinutes(),
 				RouteText = config.RouteText,
 				RouteVoice = config.RouteVoice,
+				RoutePrivateNumberVoice = config.RoutePrivateNumberVoice,
+				MatchPrivateNumberVoiceLanguage = config.MatchPrivateNumberVoiceLanguage,
+				PrivateNumberVoiceFallback = config.PrivateNumberVoiceFallback,
 				RouteEmail = config.RouteEmail,
 				RouteChat = config.RouteChat,
 				TextOverflowMode = (int)config.GetTextOverflowMode(),
@@ -126,6 +132,9 @@ namespace Resgrid.Web.Areas.User.Models.DispatcherDesk
 				ScheduledCallLeadMinutes = ScheduledCallLeadMinutes,
 				RouteText = RouteText,
 				RouteVoice = RouteVoice,
+				RoutePrivateNumberVoice = RoutePrivateNumberVoice,
+				MatchPrivateNumberVoiceLanguage = MatchPrivateNumberVoiceLanguage,
+				PrivateNumberVoiceFallback = PrivateNumberVoiceFallback,
 				RouteEmail = RouteEmail,
 				RouteChat = RouteChat,
 				TextOverflowMode = TextOverflowMode,
@@ -248,6 +257,7 @@ namespace Resgrid.Web.Areas.User.Models.DispatcherDesk
 		public string Created { get; set; }
 		public string Due { get; set; }
 		public string AssignedUserId { get; set; }
+		public bool CanReassign { get; set; }
 		public string AssignedName { get; set; }
 		public bool AssignedToMe { get; set; }
 		public int? CallId { get; set; }

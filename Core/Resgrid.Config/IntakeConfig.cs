@@ -78,6 +78,25 @@ namespace Resgrid.Config
 		/// </summary>
 		public static bool VoiceGateEnabled = true;
 
+		/// <summary>Hosted rollout switch for the private-number human-first route.</summary>
+		public static bool PrivateDeskVoiceEnabled = false;
+
+		/// <summary>Reviewed recording: 1 for English, 2 for Spanish, or 0 for a dispatcher. No recording or processing consent.</summary>
+		public static string PrivateDeskLanguageMenuAudioUrl = "";
+
+		/// <summary>Reviewed recording asking the dispatcher to press 1 to connect.</summary>
+		public static string PrivateDeskConnectAudioUrl = "";
+
+		/// <summary>Reviewed bilingual recording for the hold queue and for the final unavailable message.</summary>
+		public static string PrivateDeskHoldAudioUrl = "";
+		public static string PrivateDeskUnavailableAudioUrl = "";
+		public static string PrivateDeskRequestCallbackAudioUrl = "";
+		public static string PrivateDeskCallbackSavedAudioUrl = "";
+
+		/// <summary>Use the carrier conference route on new private Desk calls when the hosted bridge has been qualified.</summary>
+		public static bool PrivateDeskConferenceEnabled = false;
+		public static string PrivateDeskTransferInviteAudioUrl = "";
+
 		/// <summary>Seconds the voice gate waits for the caller to press 1.</summary>
 		public static int VoiceGateTimeoutSeconds = 8;
 

@@ -209,7 +209,8 @@ namespace Resgrid.Model
 		/// The item's intake call was screened (Enhanced AI "likely not an incident", a repeat sender; M0326): it waits in the queue for a
 		/// dispatcher to take and is no longer offered, and an offer out for it was withdrawn.
 		/// </summary>
-		HeldForReview = 19
+		HeldForReview = 19,
+		ReporterLanguageChanged = 20
 	}
 
 	/// <summary>Which way a conversation message went (<see cref="DispatcherConversationMessage.Direction"/>).</summary>

@@ -968,4 +968,22 @@
     <value>Εκτός</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="PrivateVoiceLabel" xml:space="preserve">
+    <value>Κλήσεις στον ιδιωτικό αριθμό</value>
+  </data>
+  <data name="RoutePrivateVoiceLabel" xml:space="preserve">
+    <value>Δρομολόγηση κλήσεων από το κοινό σε χειριστή</value>
+  </data>
+  <data name="MatchPrivateVoiceLanguageLabel" xml:space="preserve">
+    <value>Επιλογή Αγγλικών ή Ισπανικών με το πληκτρολόγιο πριν από τη δρομολόγηση</value>
+  </data>
+  <data name="PrivateVoiceFallbackLabel" xml:space="preserve">
+    <value>Εφεδρικός αριθμός με προσωπικό</value>
+  </data>
+  <data name="PrivateVoiceFallbackHelp" xml:space="preserve">
+    <value>Χρησιμοποιήστε τηλεφωνικό αριθμό με προσωπικό και κωδικό χώρας. Η ιδιωτική γραμμή τον χρησιμοποιεί όταν το κέντρο δεν μπορεί να απαντήσει.</value>
+  </data>
+  <data name="PrivateVoiceFallbackInvalid" xml:space="preserve">
+    <value>Εισαγάγετε εφεδρικό αριθμό με προσωπικό σε διεθνή μορφή, εκτός των γραμμών της Resgrid.</value>
+  </data>
 </root>

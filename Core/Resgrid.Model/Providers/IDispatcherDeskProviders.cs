@@ -35,6 +35,12 @@ namespace Resgrid.Model.Providers
 
 		Task<bool> EndCallAsync(string callSid, CancellationToken cancellationToken = default);
 
+		Task<bool> IsConferenceParticipantAsync(string conferenceSid, string callSid, CancellationToken cancellationToken = default);
+		Task<bool> AnnounceToParticipantAsync(string conferenceSid, string callSid, string audioUrl, CancellationToken cancellationToken = default);
+
+		Task<bool> StartInboundStreamAsync(string callSid, string url, int departmentId, string itemId, string challenge,
+			CancellationToken cancellationToken = default);
+
 		/// <summary>
 		/// Deletes an emptied hold queue (each held caller gets its own queue; Twilio keeps queues until they are deleted). Only an
 		/// empty queue can be deleted, so it is called once the caller has left it.

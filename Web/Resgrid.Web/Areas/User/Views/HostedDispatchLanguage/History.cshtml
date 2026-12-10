@@ -1,0 +1,57 @@
+@model IReadOnlyList<Resgrid.Model.HostedDispatchLanguageReceipt>
+@using Resgrid.Model
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Department.DedicatedNumber> localizer
+@{
+	ViewBag.Title = "Resgrid | " + localizer["LanguageApproval.History"];
+}
+<div class="row wrapper border-bottom white-bg page-heading">
+	<div class="col-sm-8">
+		<h2>@localizer["LanguageApproval.History"]</h2>
+		<a asp-action="Index">@localizer["LanguagesAndIntake"]</a>
+	</div>
+</div>
+<div class="wrapper wrapper-content">
+	<div class="ibox">
+		<div class="ibox-content">
+			@if (Model.Count == 0)
+			{
+				<p>@localizer["LanguageApproval.NoHistory"]</p>
+			}
+			else
+			{
+				<p><a asp-action="Export" asp-route-beforeRevision="@ViewBag.BeforeRevision">@localizer["LanguageApproval.Export"]</a></p>
+				@foreach (var receipt in Model)
+				{
+					<details class="m-b-md">
+						<summary>
+							@localizer[receipt.Purposes == HostedDispatchLanguagePurposes.None ? "LanguageApproval.WithdrawnReceipt" : "LanguageApproval.AcceptedReceipt"]
+							<time datetime="@receipt.RecordedOnUtc.ToString("O")">@receipt.RecordedOnUtc.UtcDateTime.ToString("yyyy-MM-dd HH:mm") UTC</time>
+						</summary>
+						<dl>
+							<dt>@localizer["LanguageApproval.Actor"]</dt>
+							<dd>@receipt.ActorUserId</dd>
+							<dt>@localizer["LanguageApproval.ReceiptId"]</dt>
+							<dd>@receipt.DecisionId</dd>
+						</dl>
+						@if (receipt.Notice != null)
+						{
+							<div lang="@receipt.Notice.Locale">
+								<p style="white-space: pre-wrap">@receipt.Notice.Text</p>
+								<ul>
+									@foreach (var acknowledgment in receipt.Notice.Acknowledgments.Where(ack => receipt.AcknowledgedKeys.Contains(ack.Key)))
+									{
+										<li>@acknowledgment.Text</li>
+									}
+								</ul>
+							</div>
+						}
+					</details>
+				}
+				@if (Model.Count == 20)
+				{
+					<a asp-action="History" asp-route-beforeRevision="@Model[^1].Revision">@localizer["LanguageApproval.Older"]</a>
+				}
+			}
+		</div>
+	</div>
+</div>

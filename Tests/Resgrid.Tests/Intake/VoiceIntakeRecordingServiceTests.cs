@@ -977,7 +977,7 @@ namespace Resgrid.Tests.Intake
 			/// <summary>Runs right after worker 80 read its work (a callback landing between that read and the worker's writes).</summary>
 			public Action OnWorkRead { get; set; }
 
-			public Task<bool> TryInsertAsync(VoiceIntakeSession session, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+			public Task<bool> TryInsertAsync(VoiceIntakeSession session, CancellationToken cancellationToken = default, int? monthlyLimit = null) => throw new NotSupportedException();
 			public Task<bool> UpdateProgressAsync(VoiceIntakeSession session, int expectedStep, int expectedRetries, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 			public Task<int> CountStartedAsync(int departmentId, DateTime from, DateTime before) => throw new NotSupportedException();
 			public Task<int> PurgeStartedBeforeAsync(DateTime before, bool keepCarrierCleanup, CancellationToken cancellationToken = default) => throw new NotSupportedException();

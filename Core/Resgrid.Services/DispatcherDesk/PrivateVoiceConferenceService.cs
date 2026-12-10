@@ -1,0 +1,332 @@
+using System;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
+using Resgrid.Config;
+using Resgrid.Framework;
+using Resgrid.Model;
+using Resgrid.Model.Providers;
+using Resgrid.Model.Repositories;
+using Resgrid.Model.Services;
+
+namespace Resgrid.Services;
+
+public sealed class PrivateVoiceConferenceService(IDispatcherQueueItemsRepository items, IDispatcherRoutingService routing,
+	IDispatcherVoiceProvider carrier, IDispatcherVoiceService voice, IDispatcherPresenceService presence, IDispatchAccessService access,
+	TimeProvider clock) : IPrivateVoiceConferenceService
+{
+	private static readonly PrivateVoiceHandoffStatus Unavailable = new(false, false, false);
+
+	public async Task<PrivateVoiceConference> StartAsync(DispatcherQueueItem item, string dispatcherId, string dispatcherLeg, CancellationToken token)
+	{
+		if (!IntakeConfig.PrivateDeskConferenceEnabled || item?.IsPrivateVoice != true || item.PrivateVoiceCallbackRequestedOn.HasValue ||
+			!HostedDispatchVoiceIntakeService.Sid(dispatcherLeg, "CA") || !HostedDispatchVoiceIntakeService.Sid(item.ExternalReference, "CA"))
+			return null;
+
+		var current = await items.GetItemAsync(item.DispatcherQueueItemId);
+		if (!Held(current, item.DepartmentId, dispatcherId) || current.ExternalReference != item.ExternalReference ||
+			!await presence.CanTakePrivateVoiceAsync(current, dispatcherId, Now))
+			return null;
+
+		var state = Read(current);
+		if (state != null)
+			return !state.Ended && state.OwnerLeg == dispatcherLeg ? state : null;
+
+		var detail = await routing.GetItemDetailAsync(current.DepartmentId, current.DispatcherQueueItemId);
+		if (detail?.Events?.Any(e => e.EventType == (int)DispatcherQueueEventTypes.VoiceConnected) == true)
+			return null;
+
+		state = new PrivateVoiceConference(NewToken(), dispatcherLeg, StartedOn: Now);
+		if (!await SaveAsync(current, state, token))
+			return null;
+
+		var url = Url(DispatcherVoiceRoutes.ConferenceCaller, current.DispatcherQueueItemId, "bridge", state.Token);
+		if (await carrier.RedirectCallAsync(current.ExternalReference, url, token))
+			return state;
+
+		// An uncertain redirect can still be followed by a signed caller request. That request also checks Desk ownership.
+		await routing.RecordVoiceEventAsync(current, DispatcherQueueEventTypes.VoiceConnecting, dispatcherId,
+			"Waiting for the carrier to confirm the conference route.", CancellationToken.None);
+		return state;
+	}
+
+	public async Task<bool> CanJoinCallerAsync(string itemId, string callSid, string challenge, CancellationToken token)
+	{
+		var item = await items.GetItemAsync(itemId);
+		var state = Read(item);
+		return state is { Ended: false } && item.IsOpen() && item.ExternalReference == callSid && state.Token == challenge;
+	}
+
+	public async Task ObserveAsync(string itemId, string challenge, string conferenceSid, string leg, string kind, CancellationToken token)
+	{
+		if (!HostedDispatchVoiceIntakeService.Sid(conferenceSid, "CF"))
+			return;
+
+		for (var attempt = 0; attempt < 3; attempt++)
+		{
+			var item = await items.GetItemAsync(itemId);
+			var current = Read(item);
+			if (current == null || current.Token != challenge || current.Ended || (current.ConferenceSid != null && current.ConferenceSid != conferenceSid))
+				return;
+
+			var caller = leg == item.ExternalReference;
+			var owner = leg == current.OwnerLeg;
+			var replacement = leg == current.ReplacementLeg && leg != null;
+			var next = current with { ConferenceSid = conferenceSid };
+			if (kind == "participant-join" && caller)
+				next = next with { CallerJoined = true };
+			else if (kind == "participant-join" && owner)
+				next = next with { OwnerJoined = true };
+			else if (kind == "participant-join" && replacement && item.PrivateVoiceHandoffExpiresOn > Now)
+				next = next with { ReplacementJoined = true };
+			else if (kind == "participant-leave" && replacement)
+				ClearInvitation(item, ref next);
+			else if (kind == "conference-end" || kind == "participant-leave" && (caller || owner))
+			{
+				next = next with { Ended = true };
+				ClearInvitation(item, ref next);
+			}
+			else
+				return;
+
+			if (next == current)
+				return;
+			if (!await SaveAsync(item, next, token))
+				continue;
+
+			if (!current.OwnerJoined && next.OwnerJoined || !current.CallerJoined && next.CallerJoined)
+			{
+				if (next.CallerJoined && next.OwnerJoined)
+					await NoteAsync(item, DispatcherQueueEventTypes.VoiceConnected, item.AssignedUserId, "The carrier connected the reporter and dispatcher.");
+			}
+			if (next.Ended)
+			{
+				await NoteAsync(item, DispatcherQueueEventTypes.VoiceEnded, null, "The private conference ended.");
+				if (kind == "participant-leave" && owner && next.CallerJoined)
+					await carrier.RedirectCallAsync(item.ExternalReference, DispatcherVoiceRoutes.OverflowUrl(itemId), token);
+			}
+			else if (replacement && next.ReplacementJoined)
+				await NoteAsync(item, DispatcherQueueEventTypes.VoiceConnecting, item.AssignedUserId, "The invited dispatcher joined. The current dispatcher can confirm the handoff.");
+			return;
+		}
+	}
+
+	public async Task<PrivateVoiceHandoffStatus> StatusAsync(HostedDispatchLanguageApprovalActor actor, string itemId, CancellationToken token)
+	{
+		var item = await OwnedAsync(actor, itemId);
+		var state = Read(item);
+		if (!Connected(state))
+			return Unavailable;
+		if (item.PrivateVoiceHandoffExpiresOn > Now)
+			return new(true, true, state.ReplacementJoined);
+		return new(await MatchAsync(item) != null, false, false);
+	}
+
+	public async Task<bool> InviteAsync(HostedDispatchLanguageApprovalActor actor, string itemId, CancellationToken token)
+	{
+		var item = await OwnedAsync(actor, itemId);
+		var state = Read(item);
+		if (!Connected(state) || item.PrivateVoiceHandoffExpiresOn > Now || !ReviewedInviteAvailable())
+			return false;
+
+		var candidate = await MatchAsync(item);
+		if (candidate == null || !await presence.CanTakePrivateVoiceAsync(item, candidate.UserId, Now))
+			return false;
+		var destination = await voice.ResolveCallbackNumberAsync(item.DepartmentId, candidate.UserId, null);
+		if (string.IsNullOrWhiteSpace(destination))
+			return false;
+
+		var invitation = NewToken();
+		var next = state with { InviteToken = invitation, ReplacementLeg = null, ReplacementJoined = false };
+		item.PrivateVoiceHandoffUserId = candidate.UserId;
+		item.PrivateVoiceHandoffExpiresOn = Now.AddSeconds(45);
+		if (!await SaveAsync(item, next, token))
+			return false;
+
+		if (state.ReplacementLeg != null)
+			await carrier.EndCallAsync(state.ReplacementLeg, CancellationToken.None);
+
+		var dialed = await carrier.PlaceCallAsync(destination, item.TargetAddress,
+			Url(DispatcherVoiceRoutes.HandoffInvite, itemId, "invitation", invitation),
+			Url(DispatcherVoiceRoutes.HandoffEnded, itemId, "invitation", invitation), 18, token);
+		if (!HostedDispatchVoiceIntakeService.Sid(dialed, "CA"))
+		{
+			await ClearAsync(itemId, invitation, null, CancellationToken.None);
+			return false;
+		}
+
+		// The carrier can deliver the pickup before its call-create response arrives. Both observations must identify the same leg.
+		var bound = await BindReplacementAsync(itemId, invitation, dialed, requireEligibility: false, CancellationToken.None);
+		if (!bound)
+			await carrier.EndCallAsync(dialed, CancellationToken.None);
+		else
+			await NoteAsync(item, DispatcherQueueEventTypes.VoiceConnecting, actor.UserId, "A matching dispatcher was invited to the conference.");
+		return bound;
+	}
+
+	public async Task<bool> CanJoinReplacementAsync(string itemId, string invitation, string leg, bool accepted, CancellationToken token)
+	{
+		var item = await items.GetItemAsync(itemId);
+		var state = Read(item);
+		if (!Connected(state) || state.InviteToken != invitation || item.PrivateVoiceHandoffExpiresOn <= Now ||
+			!HostedDispatchVoiceIntakeService.Sid(leg, "CA") || (state.ReplacementLeg != null && state.ReplacementLeg != leg) ||
+			!await presence.CanTakePrivateVoiceAsync(item, item.PrivateVoiceHandoffUserId, Now))
+			return false;
+		return !accepted || await BindReplacementAsync(itemId, invitation, leg, requireEligibility: true, token);
+	}
+
+	public Task CancelLegAsync(string itemId, string invitation, string leg, CancellationToken token) => ClearAsync(itemId, invitation, leg, token);
+
+	public async Task<bool> ConfirmAsync(HostedDispatchLanguageApprovalActor actor, string itemId, CancellationToken token)
+	{
+		var item = await OwnedAsync(actor, itemId);
+		var state = Read(item);
+		if (!Connected(state) || !state.ReplacementJoined || item.PrivateVoiceHandoffExpiresOn <= Now ||
+			!await presence.CanTakePrivateVoiceAsync(item, item.PrivateVoiceHandoffUserId, Now))
+			return false;
+
+		var participants = await Task.WhenAll(
+			carrier.IsConferenceParticipantAsync(state.ConferenceSid, item.ExternalReference, token),
+			carrier.IsConferenceParticipantAsync(state.ConferenceSid, state.OwnerLeg, token),
+			carrier.IsConferenceParticipantAsync(state.ConferenceSid, state.ReplacementLeg, token));
+		if (participants.Any(joined => !joined) || item.PrivateVoiceHandoffExpiresOn <= Now)
+			return false;
+
+		item.AssignedUserId = item.PrivateVoiceHandoffUserId;
+		item.AcceptedOn = Now;
+		var next = state with { PreviousLeg = state.OwnerLeg, OwnerLeg = state.ReplacementLeg };
+		ClearInvitation(item, ref next);
+		if (!await SaveAsync(item, next, token))
+			return false;
+
+		// Ownership is durable before the former leg is released. A late leave event for it cannot close the replacement's call.
+		await carrier.EndCallAsync(state.OwnerLeg, CancellationToken.None);
+		await NoteAsync(item, DispatcherQueueEventTypes.Transferred, actor.UserId, "The dispatcher confirmed the live language handoff.");
+		return true;
+	}
+
+	public async Task<bool> CancelAsync(HostedDispatchLanguageApprovalActor actor, string itemId, CancellationToken token)
+	{
+		var item = await OwnedAsync(actor, itemId);
+		var state = Read(item);
+		return state?.InviteToken != null && await ClearAsync(itemId, state.InviteToken, null, token);
+	}
+
+	public async Task<int> ReconcileAsync(CancellationToken token)
+	{
+		var changes = 0;
+		var departments = await items.GetDepartmentsWithOpenItemsAsync();
+		foreach (var department in departments)
+		{
+			foreach (var item in (await items.GetOpenForDepartmentAsync(department)).Where(item => item.PrivateVoiceConferenceState != null))
+			{
+				token.ThrowIfCancellationRequested();
+				var state = Read(item);
+				if (state.InviteToken != null && item.PrivateVoiceHandoffExpiresOn <= Now)
+				{
+					if (await ClearAsync(item.DispatcherQueueItemId, state.InviteToken, null, token))
+						changes++;
+					continue;
+				}
+				if (state.PreviousLeg != null && await carrier.EndCallAsync(state.PreviousLeg, token) &&
+					await SaveAsync(item, state with { PreviousLeg = null }, token))
+				{
+					changes++;
+					continue;
+				}
+				if (!state.Ended && !Connected(state) && state.StartedOn < Now.AddSeconds(-30) &&
+					await SaveAsync(item, state with { Ended = true }, token))
+				{
+					await carrier.RedirectCallAsync(item.ExternalReference, DispatcherVoiceRoutes.OverflowUrl(item.DispatcherQueueItemId), token);
+					await carrier.EndCallAsync(state.OwnerLeg, token);
+					changes++;
+				}
+			}
+		}
+		return changes;
+	}
+
+	private async Task<bool> ClearAsync(string itemId, string invitation, string leg, CancellationToken token)
+	{
+		var item = await items.GetItemAsync(itemId);
+		var state = Read(item);
+		if (state?.InviteToken == null || state.InviteToken != invitation || (state.ReplacementLeg != null && leg != null && state.ReplacementLeg != leg))
+			return false;
+		var next = state;
+		ClearInvitation(item, ref next);
+		if (!await SaveAsync(item, next, token))
+			return false;
+		if (state.ReplacementLeg != null && leg == null)
+			await carrier.EndCallAsync(state.ReplacementLeg, CancellationToken.None);
+		await NoteAsync(item, DispatcherQueueEventTypes.VoiceEnded, item.AssignedUserId, "The handoff invitation ended. The dispatcher remains connected.");
+		return true;
+	}
+
+	private async Task<bool> BindReplacementAsync(string itemId, string invitation, string leg, bool requireEligibility, CancellationToken token)
+	{
+		for (var attempt = 0; attempt < 3; attempt++)
+		{
+			var item = await items.GetItemAsync(itemId);
+			var state = Read(item);
+			if (!Connected(state) || state.InviteToken != invitation || item.PrivateVoiceHandoffExpiresOn <= Now ||
+				(requireEligibility && !await presence.CanTakePrivateVoiceAsync(item, item.PrivateVoiceHandoffUserId, Now)))
+				return false;
+			if (state.ReplacementLeg != null)
+				return state.ReplacementLeg == leg;
+			if (await SaveAsync(item, state with { ReplacementLeg = leg }, token))
+				return true;
+		}
+		return false;
+	}
+
+	private async Task<DispatcherDeskMember> MatchAsync(DispatcherQueueItem item) =>
+		item.ReporterLanguage == null ? null : (await presence.GetRoutableAsync(item.DepartmentId, Now, [item.AssignedUserId]))
+			.Where(member => member.HasVoiceEndpoint && !member.HasActiveVoiceItem)
+			.Where(member => DispatcherLanguageRules.Weight(member.LanguageProfile, DispatcherQueueItemKinds.Voice, item.ReporterLanguage) > 0)
+			.OrderByDescending(member => DispatcherLanguageRules.Weight(member.LanguageProfile, DispatcherQueueItemKinds.Voice, item.ReporterLanguage)).FirstOrDefault();
+
+	private async Task<DispatcherQueueItem> OwnedAsync(HostedDispatchLanguageApprovalActor actor, string itemId)
+	{
+		if (actor?.DepartmentId <= 0 || string.IsNullOrWhiteSpace(actor?.UserId) || !Guid.TryParse(itemId, out _) ||
+			!await access.CanUseDispatchAsync(actor.DepartmentId, actor.UserId))
+			return null;
+		var item = await items.GetItemAsync(itemId);
+		return Held(item, actor.DepartmentId, actor.UserId) ? item : null;
+	}
+
+	private async Task<bool> SaveAsync(DispatcherQueueItem item, PrivateVoiceConference state, CancellationToken token)
+	{
+		item.LastActivityOn = Now;
+		item.PrivateVoiceConferenceState = JsonSerializer.Serialize(state);
+		return await items.TryUpdateAsync(item, item.Version, token);
+	}
+
+	private async Task NoteAsync(DispatcherQueueItem item, DispatcherQueueEventTypes type, string user, string text)
+	{
+		try { await routing.RecordVoiceEventAsync(item, type, user, text, CancellationToken.None); }
+		catch (Exception error) { Logging.LogException(error, "The Desk could not publish a private conference update."); }
+	}
+
+	private static void ClearInvitation(DispatcherQueueItem item, ref PrivateVoiceConference state)
+	{
+		item.PrivateVoiceHandoffUserId = null;
+		item.PrivateVoiceHandoffExpiresOn = null;
+		state = state with { InviteToken = null, ReplacementLeg = null, ReplacementJoined = false };
+	}
+
+	private DateTime Now => clock.GetUtcNow().UtcDateTime;
+	private static bool Held(DispatcherQueueItem item, int departmentId, string userId) =>
+		item?.IsPrivateVoice == true && item.DepartmentId == departmentId && item.State == (int)DispatcherQueueItemStates.Accepted &&
+		string.Equals(item.AssignedUserId, userId, StringComparison.OrdinalIgnoreCase);
+	private static bool Connected(PrivateVoiceConference state) => state is { Ended: false, CallerJoined: true, OwnerJoined: true, ConferenceSid: not null };
+	private static string NewToken() => Convert.ToHexString(RandomNumberGenerator.GetBytes(16));
+	private static string Url(string route, string id, string field, string value) => DispatcherVoiceRoutes.Url(route, id) + "&" + field + "=" + value;
+	private static bool ReviewedInviteAvailable() =>
+		Uri.TryCreate(IntakeConfig.PrivateDeskTransferInviteAudioUrl, UriKind.Absolute, out var url) && url.Scheme == Uri.UriSchemeHttps &&
+		string.IsNullOrEmpty(url.UserInfo);
+
+	private static PrivateVoiceConference Read(DispatcherQueueItem item) =>
+		item?.PrivateVoiceConferenceState == null ? null : JsonSerializer.Deserialize<PrivateVoiceConference>(item.PrivateVoiceConferenceState);
+}

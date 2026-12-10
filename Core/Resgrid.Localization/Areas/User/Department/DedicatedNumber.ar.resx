@@ -343,4 +343,217 @@
   <data name="Error.PlanRequired" xml:space="preserve">
     <value>تحتاج إضافة Private Inbound Dispatch Number إلى خطة مدفوعة نشطة. جدّد خطة القسم أولًا.</value>
   </data>
+  <data name="LanguagesAndIntake" xml:space="preserve">
+    <value>اللغات واستقبال البلاغات</value>
+  </data>
+  <data name="LanguageApproval.Status.Unavailable" xml:space="preserve">
+    <value>حالة الموافقة غير متاحة</value>
+  </data>
+  <data name="LanguageApproval.Status.Off" xml:space="preserve">
+    <value>موافقة القسم غير مفعّلة</value>
+  </data>
+  <data name="LanguageApproval.Status.Current" xml:space="preserve">
+    <value>موافقة القسم سارية</value>
+  </data>
+  <data name="LanguageApproval.Status.Suspended" xml:space="preserve">
+    <value>موافقة القسم معلّقة</value>
+  </data>
+  <data name="LanguageApproval.Intro" xml:space="preserve">
+    <value>راجع موافقة القسم على معالجة اللغات عبر الخدمات المستضافة وسجّلها. يمنح موظفو الإرسال والمبلّغون أذونات منفصلة للتفاعلات المدعومة.</value>
+  </data>
+  <data name="LanguageApproval.Purposes" xml:space="preserve">
+    <value>أغراض المعالجة</value>
+  </data>
+  <data name="LanguageApproval.Review" xml:space="preserve">
+    <value>مراجعة الموافقة</value>
+  </data>
+  <data name="LanguageApproval.Prerequisites" xml:space="preserve">
+    <value>تتطلب الموافقة رقمًا خاصًا مؤهلًا وإضافات سارية ونشرًا معتمدًا اختُبر فيه المسار البديل.</value>
+  </data>
+  <data name="LanguageApproval.Withdraw" xml:space="preserve">
+    <value>سحب موافقة القسم</value>
+  </data>
+  <data name="LanguageApproval.History" xml:space="preserve">
+    <value>سجل معالجة اللغات</value>
+  </data>
+  <data name="LanguageApproval.Subprocessors" xml:space="preserve">
+    <value>جهات معالجة البيانات الفرعية لدى Resgrid</value>
+  </data>
+  <data name="LanguageApproval.Acknowledgments" xml:space="preserve">
+    <value>الإقرارات المطلوبة</value>
+  </data>
+  <data name="LanguageApproval.Approve" xml:space="preserve">
+    <value>تسجيل موافقة القسم</value>
+  </data>
+  <data name="LanguageApproval.Back" xml:space="preserve">
+    <value>العودة إلى الإعدادات</value>
+  </data>
+  <data name="LanguageApproval.NoHistory" xml:space="preserve">
+    <value>لا توجد قرارات موافقة بعد.</value>
+  </data>
+  <data name="LanguageApproval.Export" xml:space="preserve">
+    <value>تنزيل هذه القرارات</value>
+  </data>
+  <data name="LanguageApproval.WithdrawnReceipt" xml:space="preserve">
+    <value>سُحبت الموافقة</value>
+  </data>
+  <data name="LanguageApproval.AcceptedReceipt" xml:space="preserve">
+    <value>قُبلت الموافقة</value>
+  </data>
+  <data name="LanguageApproval.Actor" xml:space="preserve">
+    <value>معرّف العضو المسؤول</value>
+  </data>
+  <data name="LanguageApproval.ReceiptId" xml:space="preserve">
+    <value>معرّف الإيصال</value>
+  </data>
+  <data name="LanguageApproval.Older" xml:space="preserve">
+    <value>القرارات الأقدم</value>
+  </data>
+  <data name="LanguageApproval.Feedback.Approved" xml:space="preserve">
+    <value>تم تسجيل موافقة القسم.</value>
+  </data>
+  <data name="LanguageApproval.Feedback.Withdrawn" xml:space="preserve">
+    <value>تم سحب موافقة القسم.</value>
+  </data>
+  <data name="LanguageApproval.Feedback.Unavailable" xml:space="preserve">
+    <value>تعذر التحقق من الموافقة. حاول مرة أخرى عندما تتوفر الخدمة.</value>
+  </data>
+  <data name="LanguageApproval.Feedback.InvalidScope" xml:space="preserve">
+    <value>اختر أغراض المعالجة المؤهلة. تتطلب كلمات التعرّف غرضًا يشمل التعرّف على الكلام.</value>
+  </data>
+  <data name="LanguageApproval.Feedback.InvalidChallenge" xml:space="preserve">
+    <value>انتهت صلاحية مراجعة الموافقة أو تغيّرت. راجع الإشعار مرة أخرى.</value>
+  </data>
+  <data name="LanguageApproval.Feedback.AcknowledgmentRequired" xml:space="preserve">
+    <value>راجع الإشعار مرة أخرى وأكّد الإقرارات الثلاثة.</value>
+  </data>
+  <data name="LanguageApproval.Feedback.Conflict" xml:space="preserve">
+    <value>تغيّرت إعدادات الموافقة. راجع الحالة الحالية وحاول مرة أخرى.</value>
+  </data>
+  <data name="LanguageApproval.LeaveOff" xml:space="preserve">
+    <value>الإبقاء على التعطيل</value>
+  </data>
+  <data name="LanguageDisclosure.WrittenTranslation" xml:space="preserve">
+    <value>ترجمة الرسائل النصية</value>
+  </data>
+  <data name="LanguageDisclosure.GuidedVoice" xml:space="preserve">
+    <value>استقبال البلاغات الصوتية الموجّه</value>
+  </data>
+  <data name="LanguageDisclosure.LiveCaptions" xml:space="preserve">
+    <value>ترجمة الكلام نصيًا في الوقت الفعلي</value>
+  </data>
+  <data name="LanguageDisclosure.RecognitionKeywords" xml:space="preserve">
+    <value>كلمات التعرّف الخاصة بالموقع</value>
+  </data>
+  <data name="LanguageDisclosure.SpokenReplies" xml:space="preserve">
+    <value>قراءة الردود المكتوبة بصوت اصطناعي</value>
+  </data>
+  <data name="LanguageDisclosure.ImmediateThreat" xml:space="preserve">
+    <value>سأستخدم المساعدة فقط في غياب تهديد فوري للحياة أو الممتلكات وسأحافظ على مسار طوارئ مستقل.</value>
+  </data>
+  <data name="LanguageDisclosure.ProviderAvailability" xml:space="preserve">
+    <value>أفهم أن المعالجة قد تفشل وأن Resgrid لا تتحكم في توفر المزودين ولا تضمنه.</value>
+  </data>
+  <data name="LanguageDisclosure.ProcessorAuthority" xml:space="preserve">
+    <value>لدي صلاحية الموافقة على الجهات المذكورة للأغراض المختارة وسأقدّم الإشعارات المطلوبة.</value>
+  </data>
+  <data name="LanguageDisclosure.SmsNotice" xml:space="preserve">
+    <value>استخدم الترجمة فقط عندما لا يكون هناك تهديد فوري للحياة أو الممتلكات. تتلقى Microsoft Azure Translator النص. قد تكون الترجمة خاطئة أو غير متاحة. تحقّق من التفاصيل المهمة مع المبلّغ.</value>
+  </data>
+  <data name="LanguageDisclosure.SmsSafeUse" xml:space="preserve">
+    <value>سأتبع إجراءات الموقع وأتحقّق من التفاصيل المهمة.</value>
+  </data>
+  <data name="LanguageDisclosure.SmsCloudUse" xml:space="preserve">
+    <value>أفهم أن Microsoft Azure تعالج النص وقد تكون الخدمة غير متاحة.</value>
+  </data>
+  <data name="LanguageDisclosure.Body" xml:space="preserve">
+    <value>استخدم المساعدة متعددة اللغات فقط عندما لا يكون هناك تهديد فوري للحياة أو الممتلكات. في حال وجود خطر فوري، اتبع إجراءات الطوارئ في موقعك واتصل فورًا بخدمة الطوارئ المناسبة أو بخط الطوارئ المأهول.
+
+قد يكون التعرّف على الكلام والترجمة والصوت الاصطناعي غير صحيح أو ناقص أو متأخر أو غير متاح. تحقّق من التفاصيل المهمة مع المبلّغ أو مترجم شفهي مؤهل. تعتمد Resgrid على خدمات جهات خارجية لا تتحكم فيها ولا تضمن توفرها.
+
+تنقل Twilio المكالمات والرسائل وتبث الصوت المصرّح به وتشغّل المقاطع وتدير التسجيل عند تفعيله. للأغراض المعتمدة، تتلقى Deepgram الصوت وكلمات التعرّف المعتمدة، وتتلقى Microsoft Azure Translator النصوص والنصوص المفرّغة، وتتلقى Microsoft Azure Speech النص لإنتاج ردود منطوقة. قد تتضمن هذه المعلومات أسماء ومواقع وإصابات وتفاصيل سرية عن الموقع.
+
+تحتفظ Resgrid بالبلاغات الأصلية والترجمات والتسجيلات المصرّح بها وسجل الردود وفق سياسة الأدلة لدى القسم. يوقف سحب الموافقة المعالجة المستقبلية عند دخوله حيز التنفيذ. يحتفظ المزودون بالبيانات المرسلة وفق الشروط المعمول بها. حافظ على مسار طوارئ مستقل ووسيلة لتلقي البلاغات بلغتها الأصلية.
+
+القسم والموقع — {0} · {1}
+الرقم الخاص — {2}
+الأغراض المختارة — {3}
+جهات المعالجة والمناطق — {4}
+سياسة الاحتفاظ — {5}
+اختبار المسار البديل — {6}
+ملف استقبال البلاغات المنشور — {7}
+انتهاء صلاحية الموافقة على النشر — {8}</value>
+  </data>
+  <data name="VoiceProfile.Title" xml:space="preserve">
+    <value>ملف استقبال البلاغات الصوتية الموجّه</value>
+  </data>
+  <data name="VoiceProfile.Help" xml:space="preserve">
+    <value>رتّب ما يصل إلى أربعة أسئلة لكل لغة. استخدم تسجيلات مراجعة عبر HTTPS. يؤدي الضغط على 0 إلى توجيه المتصل إلى موظف الإرسال.</value>
+  </data>
+  <data name="VoiceProfile.IncludeLanguage" xml:space="preserve">
+    <value>تضمين هذه اللغة</value>
+  </data>
+  <data name="VoiceProfile.ProcessingAudio" xml:space="preserve">
+    <value>رابط تسجيل إشعار المعالجة</value>
+  </data>
+  <data name="VoiceProfile.RecordingAudio" xml:space="preserve">
+    <value>رابط تسجيل إشعار التسجيل</value>
+  </data>
+  <data name="VoiceProfile.Question" xml:space="preserve">
+    <value>السؤال {0}</value>
+  </data>
+  <data name="VoiceProfile.Label" xml:space="preserve">
+    <value>التسمية التي يراها موظف الإرسال</value>
+  </data>
+  <data name="VoiceProfile.QuestionAudio" xml:space="preserve">
+    <value>رابط تسجيل السؤال</value>
+  </data>
+  <data name="VoiceProfile.Keyterms" xml:space="preserve">
+    <value>كلمات التعرّف، كلمة أو عبارة في كل سطر</value>
+  </data>
+  <data name="VoiceProfile.Save" xml:space="preserve">
+    <value>حفظ المسودة</value>
+  </data>
+  <data name="VoiceProfile.Review" xml:space="preserve">
+    <value>بصمة المسودة لمراجعة النشر</value>
+  </data>
+  <data name="VoiceProfile.Publish" xml:space="preserve">
+    <value>نشر المسودة المعتمدة</value>
+  </data>
+  <data name="VoiceProfile.Feedback.Saved" xml:space="preserve">
+    <value>تم حفظ مسودة الملف الصوتي.</value>
+  </data>
+  <data name="VoiceProfile.Feedback.Published" xml:space="preserve">
+    <value>تم نشر هذا الملف الصوتي.</value>
+  </data>
+  <data name="VoiceProfile.Feedback.Rejected" xml:space="preserve">
+    <value>تعذّر حفظ الملف أو نشره. تحقّق من الحقول والإصدار الحالي والنشر المعتمد.</value>
+  </data>
+  <data name="VoiceEvidence.Title" xml:space="preserve">
+    <value>أدلة استقبال البلاغ الصوتي الموجّه</value>
+  </data>
+  <data name="VoiceEvidence.Notices" xml:space="preserve">
+    <value>إشعارات المتصل</value>
+  </data>
+  <data name="VoiceEvidence.Original" xml:space="preserve">
+    <value>النص المفرّغ باللغة الأصلية</value>
+  </data>
+  <data name="VoiceEvidence.MachineTranslation" xml:space="preserve">
+    <value>ترجمة آلية</value>
+  </data>
+  <data name="VoiceEvidence.Download" xml:space="preserve">
+    <value>تنزيل الصوت الأصلي للإجابة</value>
+  </data>
+  <data name="VoiceProfile.ReplyAudio" xml:space="preserve">
+    <value>رابط صوت اختياري لإشعار الردود المنطوقة</value>
+  </data>
+  <data name="VoiceReply.OperatorNotice" xml:space="preserve">
+    <value>استخدم الردود المنطوقة فقط عندما لا توجد تهديدات فورية للحياة أو الممتلكات. تترجم Microsoft Azure Translator الرد المكتوب وتنشئ Microsoft Azure Speech الصوت. قد تخطئ هذه الخدمات أو لا تتوفر. تحقّق من التفاصيل المهمة مع المبلّغ قبل التصرف.</value>
+  </data>
+  <data name="VoiceProfile.CaptionsAudio" xml:space="preserve">
+    <value>رابط صوت اختياري لإشعار الترجمة النصية المباشرة</value>
+  </data>
+  <data name="VoiceCaptions.OperatorNotice" xml:space="preserve">
+    <value>استخدم الترجمة النصية المباشرة فقط في غياب تهديد فوري للحياة أو الممتلكات. تتلقى Deepgram صوت المبلّغ وتترجم Microsoft Azure Translator النص المفرّغ. قد تكون الترجمة خاطئة أو متأخرة أو غير متاحة. تحقّق من التفاصيل المهمة مع المبلّغ.</value>
+  </data>
 </root>

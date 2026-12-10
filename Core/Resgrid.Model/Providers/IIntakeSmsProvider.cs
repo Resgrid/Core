@@ -6,6 +6,7 @@ namespace Resgrid.Model.Providers
 	/// <summary>The carrier's answer to one intake conversation text.</summary>
 	public sealed class IntakeSmsSendResult
 	{
+		public string WireText { get; set; }
 		public bool Success { get; set; }
 
 		/// <summary>The carrier's message id (Twilio MessageSid) when it accepted the text.</summary>

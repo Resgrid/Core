@@ -1,4 +1,5 @@
 using System;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Resgrid.Framework;
@@ -103,13 +104,16 @@ namespace Resgrid.Services
 			var item = detail.Item;
 			if (!item.IsOpen())
 				return DispatcherDeskResult<DispatcherQueueItem>.Fail(DispatcherDeskErrors.ItemNotAvailable);
+			if (item.PrivateVoiceConferenceState != null &&
+				JsonSerializer.Deserialize<PrivateVoiceConference>(item.PrivateVoiceConferenceState) is { Ended: false })
+				return DispatcherDeskResult<DispatcherQueueItem>.Fail(DispatcherDeskErrors.ChannelUnavailable);
 
 			if (callBack
 					? !DispatcherRoutingPolicy.CanCallBack((DispatcherQueueItemKinds)item.Kind) || DispatcherPresenceService.NormalizePhone(item.SourceAddress) == null
 					: item.Kind != (int)DispatcherQueueItemKinds.Voice)
 				return DispatcherDeskResult<DispatcherQueueItem>.Fail(DispatcherDeskErrors.ChannelUnavailable);
 
-			var number = await ResolveCallbackNumberAsync(departmentId, userId, callbackNumber);
+			var number = await ResolveCallbackNumberAsync(departmentId, userId, item.IsPrivateVoice ? null : callbackNumber);
 			if (number == null)
 				return DispatcherDeskResult<DispatcherQueueItem>.Fail(DispatcherDeskErrors.NoCallbackNumber);
 

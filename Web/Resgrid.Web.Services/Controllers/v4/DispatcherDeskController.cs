@@ -108,6 +108,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 			{
 				var snapshot = await _presenceService.GetDeskAsync(DepartmentId, now);
 				var canSupervise = await _presenceService.CanSuperviseAsync(DepartmentId, UserId);
+				data.CanManageLanguageProfiles = await _authorizationService.CanUserModifyDepartmentAsync(UserId, DepartmentId);
 
 				data.GeneratedOn = Iso(snapshot.GeneratedOn == default ? now : snapshot.GeneratedOn);
 				data.Members = new List<DispatcherDeskMemberData>();
@@ -175,6 +176,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 				Item = await ToItemDataAsync(item, detail.Call, detail.Events, detail.Messages),
 				CanReply = DispatcherRoutingPolicy.IntakeConversationIdOf(item) != null ? CanReplyOnIntakeThread(item, detail.IntakeConversation) : CanReply(item),
 				CanConnectVoice = CanConnectVoice(item, detail.Events),
+				CanSetReporterLanguage = detail.CanSetReporterLanguage,
+				AvailableLanguageDispatcherName = detail.AvailableLanguageDispatcherName,
 				IntakeConversation = await ToIntakeThreadDataAsync(detail.IntakeConversation)
 			};
 
@@ -686,6 +689,22 @@ namespace Resgrid.Web.Services.Controllers.v4
 			return Ok(await ItemActionResultAsync(await _routingService.LinkCallAsync(DepartmentId, input.ItemId, UserId, input.CallId, cancellationToken)));
 		}
 
+		/// <summary>Records a confirmed reporter language on an assigned private-number report.</summary>
+		[HttpPost("SetReporterLanguage")]
+		[Consumes(MediaTypeNames.Application.Json)]
+		[Authorize(Policy = ResgridResources.Call_View)]
+		public async Task<ActionResult<DispatcherDeskActionResult>> SetReporterLanguage(DispatcherReporterLanguageInput input, CancellationToken cancellationToken)
+		{
+			if (!await IsDispatcherAsync())
+				return NotADispatcher();
+
+			if (string.IsNullOrWhiteSpace(input?.ItemId) || input.ExpectedVersion is not int version || version < 0)
+				return await RefusedAsync(DispatcherDeskErrors.InvalidInput);
+
+			return Ok(await ItemActionResultAsync(await _routingService.SetReporterLanguageAsync(DepartmentId, input.ItemId, UserId,
+				input.Language, version, cancellationToken)));
+		}
+
 		/// <summary>Replies on the item's channel (SMS from the department number, email, chat where supported).</summary>
 		[HttpPost("SendMessage")]
 		[Consumes(MediaTypeNames.Application.Json)]
@@ -1087,7 +1106,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 		/// <summary>A held phone caller is still on the line: an open voice item with a live leg and no VoiceEnded on the caller's own leg.</summary>
 		public static bool IsCallerWaiting(DispatcherQueueItem item, IEnumerable<DispatcherQueueEvent> events) =>
-			item != null && item.Kind == (int)DispatcherQueueItemKinds.Voice && item.IsOpen() && !string.IsNullOrWhiteSpace(item.ExternalReference) &&
+			item != null && item.Kind == (int)DispatcherQueueItemKinds.Voice && item.IsOpen() && !item.PrivateVoiceCallbackRequestedOn.HasValue &&
+			!string.IsNullOrWhiteSpace(item.ExternalReference) &&
 			DispatcherVoiceController.CallerWaiting(events);
 
 		private static bool IsConversation(DispatcherQueueItem item) =>
@@ -1241,6 +1261,9 @@ namespace Resgrid.Web.Services.Controllers.v4
 				SourceAddress = item.SourceAddress,
 				SourceName = item.SourceName,
 				TargetAddress = item.TargetAddress,
+				Version = item.Version,
+				ReporterLanguage = item.ReporterLanguage,
+				CanReassign = item.CanReassign,
 				Subject = item.Subject,
 				Preview = item.Preview,
 				AssignedUserId = item.AssignedUserId,
@@ -1313,6 +1336,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 				OfferedItemCount = member.OfferedItemCount,
 				Capacity = member.Capacity,
 				OverdueMinutes = member.OverdueMinutes,
+				SpokenLanguages = member.LanguageProfile?.SpokenLanguages ?? Array.Empty<string>(),
+				WrittenLanguages = member.LanguageProfile?.WrittenLanguages ?? Array.Empty<string>(),
 				CanSupervise = canSupervise
 			};
 		}

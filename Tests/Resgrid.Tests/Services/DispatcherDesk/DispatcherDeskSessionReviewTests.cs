@@ -689,7 +689,7 @@ namespace Resgrid.Tests.Services.DispatcherDesk
 			presences.Setup(x => x.GetSignedInAsync(It.IsAny<CancellationToken>())).ThrowsAsync(new InvalidOperationException("database down"));
 			var routing = new Mock<IDispatcherRoutingService>();
 			var worker = new DispatcherDeskWorkerService(new Mock<IDispatcherBreaksService>().Object, new Mock<IDispatcherPresenceService>().Object, routing.Object,
-				presences.Object, new Mock<IDispatcherDeskPendingCalls>().Object);
+				presences.Object, new Mock<IDispatcherDeskPendingCalls>().Object, Mock.Of<IPrivateVoiceConferenceService>());
 
 			await worker.TickAsync(NextWorkerTime());
 
@@ -709,7 +709,7 @@ namespace Resgrid.Tests.Services.DispatcherDesk
 				.ReturnsAsync(0)
 				.ReturnsAsync(0);
 			var worker = new DispatcherDeskWorkerService(new Mock<IDispatcherBreaksService>().Object, new Mock<IDispatcherPresenceService>().Object, routing.Object,
-				presences.Object, new Mock<IDispatcherDeskPendingCalls>().Object);
+				presences.Object, new Mock<IDispatcherDeskPendingCalls>().Object, Mock.Of<IPrivateVoiceConferenceService>());
 
 			var start = NextWorkerTime();
 			await worker.TickAsync(start);
@@ -730,7 +730,7 @@ namespace Resgrid.Tests.Services.DispatcherDesk
 			pendingCalls.Setup(x => x.RecoverExpiredVoicemailClaimsAsync(It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<CancellationToken>()))
 				.ThrowsAsync(new InvalidOperationException("database down"));
 			var worker = new DispatcherDeskWorkerService(new Mock<IDispatcherBreaksService>().Object, new Mock<IDispatcherPresenceService>().Object, routing.Object,
-				presences.Object, pendingCalls.Object);
+				presences.Object, pendingCalls.Object, Mock.Of<IPrivateVoiceConferenceService>());
 
 			var now = NextWorkerTime();
 			await worker.TickAsync(now);

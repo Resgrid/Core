@@ -97,6 +97,21 @@
 					</div>
 				</div>
 				<div class="form-group">
+					<label class="col-sm-3 control-label">@desk["PrivateVoiceLabel"]</label>
+					<div class="col-sm-9">
+						<div class="checkbox"><label><input type="checkbox" asp-for="RoutePrivateNumberVoice" /> @desk["RoutePrivateVoiceLabel"]</label></div>
+						<div class="checkbox"><label><input type="checkbox" asp-for="MatchPrivateNumberVoiceLanguage" /> @desk["MatchPrivateVoiceLanguageLabel"]</label></div>
+					</div>
+				</div>
+				<div class="form-group">
+					<label class="col-sm-3 control-label" asp-for="PrivateNumberVoiceFallback">@desk["PrivateVoiceFallbackLabel"]</label>
+					<div class="col-sm-9">
+						<input type="tel" maxlength="16" class="form-control" asp-for="PrivateNumberVoiceFallback" autocomplete="off" />
+						<span asp-validation-for="PrivateNumberVoiceFallback" class="text-danger"></span>
+						<span class="help-block m-b-none">@desk["PrivateVoiceFallbackHelp"]</span>
+					</div>
+				</div>
+				<div class="form-group">
 					<label class="col-sm-3 control-label" asp-for="ScheduledCallLeadMinutes">@desk["ScheduledCallLeadLabel"]</label>
 					<div class="col-sm-2"><input type="number" min="1" max="1440" class="form-control" asp-for="ScheduledCallLeadMinutes" /></div>
 					<div class="col-sm-7"><span class="help-block m-b-none">@desk["ScheduledCallLeadHelp"]</span></div>

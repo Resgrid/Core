@@ -181,6 +181,8 @@ namespace Resgrid.Model.Services
 
 		Task<DispatcherDeskMember> GetMemberAsync(int departmentId, string userId, DateTime utcNow);
 
+		Task<bool> CanTakePrivateVoiceAsync(DispatcherQueueItem item, string userId, DateTime utcNow);
+
 		/// <summary>Dispatchers who can be offered work now, best first (least loaded, then longest since their last offer).</summary>
 		Task<List<DispatcherDeskMember>> GetRoutableAsync(int departmentId, DateTime utcNow, IEnumerable<string> excludeUserIds = null);
 
@@ -255,6 +257,10 @@ namespace Resgrid.Model.Services
 
 		Task<List<DispatcherQueueItem>> GetOpenItemsAsync(int departmentId);
 
+		/// <summary>Sets the requested language on a private-number item held by this dispatcher.</summary>
+		Task<DispatcherDeskResult<DispatcherQueueItem>> SetReporterLanguageAsync(int departmentId, string itemId, string userId,
+			string language, int expectedVersion, CancellationToken cancellationToken = default);
+
 		/// <summary>The item with its history, messages, call and (read for <paramref name="viewerUserId"/>) its intake text thread.</summary>
 		Task<DispatcherQueueItemDetail> GetItemDetailAsync(int departmentId, string dispatcherQueueItemId, string viewerUserId = null);
 
@@ -308,6 +314,8 @@ namespace Resgrid.Model.Services
 		/// from the stored row when it was overflowed or found changed.
 		/// </summary>
 		Task<bool> TryMarkOverflowedAsync(DispatcherQueueItem item, string note, CancellationToken cancellationToken = default);
+
+		Task<bool> QueuePrivateVoiceCallbackAsync(DispatcherQueueItem item, CancellationToken cancellationToken = default);
 
 		/// <summary>
 		/// Voice webhooks (DispatcherVoiceController): records VoiceConnecting / VoiceConnected / VoiceEnded on the item, touches

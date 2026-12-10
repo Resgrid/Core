@@ -285,4 +285,7 @@
   <data name="WorkforceProFeature6" xml:space="preserve">
     <value>Seats only for the members you switch on; records stay readable if you stop</value>
   </data>
+  <data name="BillingCurrentPeriodPaid" xml:space="preserve">
+    <value>Paid for this billing period: {0}</value>
+  </data>
 </root>

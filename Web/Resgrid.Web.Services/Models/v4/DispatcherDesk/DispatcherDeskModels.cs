@@ -147,6 +147,8 @@ namespace Resgrid.Web.Services.Models.v4.DispatcherDesk
 		public int OfferedItemCount { get; set; }
 		public int Capacity { get; set; }
 		public int OverdueMinutes { get; set; }
+		public IReadOnlyList<string> SpokenLanguages { get; set; }
+		public IReadOnlyList<string> WrittenLanguages { get; set; }
 		/// <summary>The caller may supervise other dispatchers (end their breaks, reassign their work).</summary>
 		public bool CanSupervise { get; set; }
 	}
@@ -169,6 +171,10 @@ namespace Resgrid.Web.Services.Models.v4.DispatcherDesk
 		public string SourceAddress { get; set; }
 		public string SourceName { get; set; }
 		public string TargetAddress { get; set; }
+		public int Version { get; set; }
+		public string ReporterLanguage { get; set; }
+
+		public bool CanReassign { get; set; }
 		public string Subject { get; set; }
 		public string Preview { get; set; }
 		public string AssignedUserId { get; set; }
@@ -226,6 +232,8 @@ namespace Resgrid.Web.Services.Models.v4.DispatcherDesk
 
 	public class DispatcherQueueItemDetailData
 	{
+		public bool CanSetReporterLanguage { get; set; }
+		public string AvailableLanguageDispatcherName { get; set; }
 		public DispatcherQueueItemData Item { get; set; }
 		public List<DispatcherQueueEventData> Events { get; set; } = new List<DispatcherQueueEventData>();
 		public List<DispatcherConversationMessageData> Messages { get; set; } = new List<DispatcherConversationMessageData>();
@@ -278,6 +286,7 @@ namespace Resgrid.Web.Services.Models.v4.DispatcherDesk
 	/// <summary>GET DispatcherDesk/GetDesk: the whole board.</summary>
 	public class DispatcherDeskResultData
 	{
+		public bool CanManageLanguageProfiles { get; set; }
 		public bool Enabled { get; set; }
 		public string GeneratedOn { get; set; }
 		public DispatcherDeskConfigData Config { get; set; }
@@ -446,6 +455,12 @@ namespace Resgrid.Web.Services.Models.v4.DispatcherDesk
 	public class DispatcherItemInput
 	{
 		public string ItemId { get; set; }
+	}
+
+	public class DispatcherReporterLanguageInput : DispatcherItemInput
+	{
+		public int? ExpectedVersion { get; set; }
+		public string Language { get; set; }
 	}
 
 	public class DispatcherDeclineInput

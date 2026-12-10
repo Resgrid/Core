@@ -320,4 +320,7 @@
   <data name="WorkforceProFeature6" xml:space="preserve">
     <value>Des places uniquement pour les membres que vous activez ; les dossiers restent consultables si vous arrêtez</value>
   </data>
+  <data name="BillingCurrentPeriodPaid" xml:space="preserve">
+    <value>Montant payé pour cette période de facturation : {0}</value>
+  </data>
 </root>

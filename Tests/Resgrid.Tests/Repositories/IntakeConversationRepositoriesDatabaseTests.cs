@@ -235,11 +235,13 @@ namespace Resgrid.Tests.Repositories
 			await repository.TryInsertOpenAsync(newer);
 
 			(await repository.GetOpenForReplyAsync((int)IntakeChannelTypes.Sms, Texter, Base.AddHours(-24))).IntakeConversationId.Should().Be(newer.IntakeConversationId);
+			(await repository.HasUniqueSmsReplyRouteAsync(newer, Base.AddHours(-24), CancellationToken.None)).Should().BeFalse();
 			(await repository.GetOpenForReplyAsync((int)IntakeChannelTypes.Sms, Texter, Base.AddHours(1))).Should().BeNull("outside the reply window");
 			(await repository.GetOpenForReplyAsync((int)IntakeChannelTypes.Sms, "+15305550100", Base.AddHours(-24))).Should().BeNull();
 
 			await repository.TryCloseAsync(newer.IntakeConversationId, DepartmentId, "Idle", false, Base.AddHours(1));
 			(await repository.GetOpenForReplyAsync((int)IntakeChannelTypes.Sms, Texter, Base.AddHours(-24))).IntakeConversationId.Should().Be(older.IntakeConversationId);
+			(await repository.HasUniqueSmsReplyRouteAsync(older, Base.AddHours(-24), CancellationToken.None)).Should().BeTrue();
 			(await repository.GetLatestForCallAsync(DepartmentId, 900)).IntakeConversationId.Should().Be(newer.IntakeConversationId, "closed threads still belong to their call");
 		}
 

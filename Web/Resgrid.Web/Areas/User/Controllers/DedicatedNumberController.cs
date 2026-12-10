@@ -96,9 +96,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			// Dates on the page are the department's local dates.
 			var activeSchedule = DedicatedNumberReleaseSchedule.For(active);
 			var lapsedSchedule = DedicatedNumberReleaseSchedule.For(lapsed);
-			var department = activeSchedule != null || lapsedSchedule != null || active != null || lapsed != null
-				? await _departments.GetDepartmentByIdAsync(DepartmentId, false)
-				: null;
+			var department = await _departments.GetDepartmentByIdAsync(DepartmentId, false);
 
 			return View(new DedicatedNumberView
 			{

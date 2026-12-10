@@ -36,6 +36,8 @@ namespace Resgrid.Services.Intake
 
 		// A blocked sender's messages are refused before anything is built, so they never count toward the monthly volume (M0326).
 		private static readonly int[] NotCounted = { (int)IntakeMessageStates.Duplicate, (int)IntakeMessageStates.SenderBlocked };
+		private static readonly int[] NotNewCalls = Enum.GetValues<IntakeMessageStates>()
+			.Where(state => state != IntakeMessageStates.CallCreated).Select(state => (int)state).ToArray();
 
 		private static readonly int[] IntakeCallSources = { (int)CallSources.Intake, (int)CallSources.VoiceIntake };
 
@@ -101,7 +103,8 @@ namespace Resgrid.Services.Intake
 				return new IntakeResult { State = IntakeMessageStates.Refused, Reason = "IntakeDisabled" };
 
 			var channel = await ResolveAsync(envelope);
-			if (channel == null)
+			if (channel == null || envelope.HostedVoiceDepartmentId.HasValue &&
+				(envelope.ChannelType != IntakeChannelTypes.Voice || channel.DepartmentId != envelope.HostedVoiceDepartmentId))
 				return new IntakeResult { State = IntakeMessageStates.Refused, Reason = "NoChannel" };
 
 			var result = new IntakeResult { DepartmentId = channel.DepartmentId, IntakeChannelId = channel.IntakeChannelId };
@@ -311,7 +314,8 @@ namespace Resgrid.Services.Intake
 					conversation = await _conversations.StartFromIntakeAsync(channel, envelope, saved, cancellationToken);
 				result.IntakeConversationId = conversation?.IntakeConversationId;
 
-				if (channel.ProcessingMode == (int)IntakeProcessingModes.EnhancedAi || envelope.ChannelType == IntakeChannelTypes.Voice)
+				if (!envelope.HostedVoiceDepartmentId.HasValue &&
+					(channel.ProcessingMode == (int)IntakeProcessingModes.EnhancedAi || envelope.ChannelType == IntakeChannelTypes.Voice))
 					await QueueEnrichmentAsync(saved, envelope.ChannelType, built.NameIsPlaceholder, cancellationToken);
 
 				if (envelope.ChannelType == IntakeChannelTypes.Sms)
@@ -1041,7 +1045,8 @@ namespace Resgrid.Services.Intake
 				if (limit <= 0)
 					return;
 
-				var count = await GetMonthlyCountAsync(department.DepartmentId, IntakeChannelTypes.Sms, now);
+				var (from, before) = Month(now);
+				var count = await _messages.CountAsync(department.DepartmentId, (int)IntakeChannelTypes.Sms, from, before, NotNewCalls);
 				if (count <= limit)
 					return;
 
@@ -1068,7 +1073,7 @@ namespace Resgrid.Services.Intake
 				var missed = 0;
 				try
 				{
-					var text = $"Resgrid: {department.Name} has received {count} texts on its private inbound dispatch number this month, over the fair-use limit of {limit}. " +
+					var text = $"Resgrid: Texts to {department.Name}'s private inbound dispatch number created {count} pending calls this month, over the fair-use limit of {limit}. " +
 						"Texts still create pending calls. Contact Resgrid support if this volume is expected.";
 					var number = await _departmentSettings.GetTextToCallNumberForDepartmentAsync(department.DepartmentId);
 					foreach (var admin in await _departments.GetActiveAdminsForDepartmentAsync(department.DepartmentId) ?? new List<IdentityUser>())

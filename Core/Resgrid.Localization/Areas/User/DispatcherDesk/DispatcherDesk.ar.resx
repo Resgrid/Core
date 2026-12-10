@@ -968,4 +968,22 @@
     <value>إجازة</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="PrivateVoiceLabel" xml:space="preserve">
+    <value>المكالمات الواردة إلى الرقم الخاص</value>
+  </data>
+  <data name="RoutePrivateVoiceLabel" xml:space="preserve">
+    <value>توجيه المتصلين من الجمهور إلى موظف الإرسال</value>
+  </data>
+  <data name="MatchPrivateVoiceLanguageLabel" xml:space="preserve">
+    <value>إتاحة اختيار الإنجليزية أو الإسبانية بلوحة المفاتيح قبل التوجيه</value>
+  </data>
+  <data name="PrivateVoiceFallbackLabel" xml:space="preserve">
+    <value>رقم بديل مأهول</value>
+  </data>
+  <data name="PrivateVoiceFallbackHelp" xml:space="preserve">
+    <value>أدخل رقم هاتف يجيب عليه موظفون، مع رمز البلد. يستخدمه الخط الخاص إذا تعذّر على مكتب الإرسال الرد.</value>
+  </data>
+  <data name="PrivateVoiceFallbackInvalid" xml:space="preserve">
+    <value>أدخل رقمًا بديلًا مأهولًا بالصيغة الدولية ومن خارج خطوط Resgrid.</value>
+  </data>
 </root>

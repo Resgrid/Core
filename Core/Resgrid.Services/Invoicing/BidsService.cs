@@ -161,7 +161,6 @@ namespace Resgrid.Services.Invoicing
 				var bid = new Bid
 				{
 					DepartmentId = departmentId,
-					BidNumber = await _sequence.GetNextNumberAsync(departmentId, cancellationToken),
 					ContactId = contactId,
 					CustomerBillingProfileId = profile?.CustomerBillingProfileId,
 					ServiceContractId = contract?.ServiceContractId,
@@ -179,22 +178,13 @@ namespace Resgrid.Services.Invoicing
 					: await _documentNumbering.TakeCustomNumberAsync(departmentId, DocumentNumberKinds.Bid, now, cancellationToken);
 				if (bid.DisplayNumber == null)
 				{
-					var floor = _documentNumbering == null ? 0 : await _documentNumbering.GetBuiltInFloorAsync(departmentId, DocumentNumberKinds.Bid, now);
-					if (floor > bid.BidNumber)
-						bid.BidNumber = await _sequence.TakeNextAtLeastAsync(departmentId, floor, cancellationToken);
-					for (var attempt = 0; attempt < DepartmentNumberAllocation.MaximumAttempts; attempt++)
-					{
-						var number = bid.BidNumber.ToString(System.Globalization.CultureInfo.InvariantCulture);
-						if (_documentNumbering == null || await _documentNumbering.TryReserveAsync(departmentId, DocumentNumberKinds.Bid, number, cancellationToken))
-						{
-							bid.DisplayNumber = number;
-							break;
-						}
-						bid.BidNumber = await _sequence.GetNextNumberAsync(departmentId, cancellationToken);
-					}
-					if (bid.DisplayNumber == null)
-						throw new InvalidOperationException("The numbering scope has too many occupied values.");
+					bid.BidNumber = await DepartmentNumberAllocation.TakeBuiltInAsync(_documentNumbering, departmentId, DocumentNumberKinds.Bid, now,
+						() => _sequence.GetNextNumberAsync(departmentId, cancellationToken),
+						minimum => _sequence.TakeNextAtLeastAsync(departmentId, minimum, cancellationToken), cancellationToken);
+					bid.DisplayNumber = bid.BidNumber.ToString(System.Globalization.CultureInfo.InvariantCulture);
 				}
+				else
+					bid.BidNumber = await _sequence.GetNextNumberAsync(departmentId, cancellationToken);
 				return await _bids.SaveOrUpdateAsync(bid, cancellationToken);
 			}, cancellationToken);
 			if (_searchProjections?.Value != null) await _searchProjections.Value.ProjectBidAsync(saved, cancellationToken);

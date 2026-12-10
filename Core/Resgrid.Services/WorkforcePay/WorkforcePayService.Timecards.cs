@@ -488,9 +488,8 @@ namespace Resgrid.Services
 			Dictionary<string, WorkforceTimeEntry> desired)
 		{
 			var aliases = new Dictionary<string, string>(StringComparer.Ordinal);
-			var candidates = desired.Values
-				.Where(entry => !current.ContainsKey(entry.SourceRef))
-				.Select(entry => (Entry: entry, Legacy: LegacyRosterReference(entry.SourceRef)))
+			var newEntries = desired.Values.Where(entry => !current.ContainsKey(entry.SourceRef));
+			var candidates = newEntries.Select(entry => (Entry: entry, Legacy: LegacyRosterReference(entry.SourceRef)))
 				.Where(candidate => candidate.Legacy != null && !desired.ContainsKey(candidate.Legacy))
 				.GroupBy(candidate => candidate.Legacy, candidate => candidate.Entry, StringComparer.Ordinal)
 				.OrderBy(group => group.Key, StringComparer.Ordinal); // Roster keys precede time-off keys that depend on them.

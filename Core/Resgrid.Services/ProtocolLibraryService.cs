@@ -631,7 +631,21 @@ namespace Resgrid.Services
 		public async Task<ProtocolLifecycleResult> UpdateLibraryFieldsAsync(ProtocolReader reader, int protocolId, ProtocolLibraryFields fields, long expectedRowVersion,
 			CancellationToken cancellationToken = default)
 		{
-			var result = await SaveFieldsAsync(reader, protocolId, fields, expectedRowVersion, cancellationToken);
+			var ownsTransaction = _unitOfWork != null && _unitOfWork.Transaction == null;
+			if (ownsTransaction)
+				await _unitOfWork.CreateOrGetConnectionAsync(cancellationToken);
+			ProtocolLifecycleResult result;
+			try
+			{
+				result = await SaveFieldsAsync(reader, protocolId, fields, expectedRowVersion, cancellationToken);
+				if (ownsTransaction && result.Succeeded)
+					_unitOfWork.CommitChanges();
+			}
+			finally
+			{
+				if (ownsTransaction && _unitOfWork.Transaction != null)
+					_unitOfWork.DiscardChanges();
+			}
 			if (result.Succeeded) await AfterLibraryChangeAsync(result.Protocol, cancellationToken);
 			return result;
 		}
@@ -1809,6 +1823,7 @@ namespace Resgrid.Services
 			var shifts = await _shiftsService.Value.GetAllShiftsByDepartmentAsync(reader.DepartmentId) ?? new List<Shift>();
 			bool Same(string a, string b) => string.Equals(a?.Trim(), b?.Trim(), StringComparison.CurrentCultureIgnoreCase);
 
+			HashSet<string> occupiedNumbers = null;
 			foreach (var item in items)
 			{
 				var label = string.IsNullOrWhiteSpace(item.Code) ? item.Name : item.Code;
@@ -1892,7 +1907,17 @@ namespace Resgrid.Services
 
 				if (dryRun)
 				{
-					// The preview stops here: everything above (format, matching, validation) ran exactly as the import will.
+					if (!string.IsNullOrWhiteSpace(protocol.Number))
+					{
+						var number = protocol.Number.Trim();
+						occupiedNumbers ??= DepartmentNumberAllocation.CanonicalSet(_numbering == null ? null :
+							await _numbering.Value.ReadOccupiedNumbersAsync(reader.DepartmentId, DocumentNumberKinds.Protocol, cancellationToken));
+						if (number.Length > DispatchProtocol.NumberMaxLength || !occupiedNumbers.Add(DepartmentNumberKey.Normalize(number)))
+						{
+							result.Skipped.Add(label + ": " + ProtocolLifecycleErrors.InvalidInput);
+							continue;
+						}
+					}
 					result.Created++;
 					result.Names.Add(label);
 					continue;

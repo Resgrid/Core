@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace Resgrid.Model.Repositories
@@ -11,6 +12,10 @@ namespace Resgrid.Model.Repositories
 	/// <seealso cref="Call" />
 	public interface ICallsRepository: IRepository<Call>
 	{
+		Task<List<Call>> GetCallRowsByIdsAsync(int departmentId, int[] callIds, CancellationToken cancellationToken);
+
+		Task<Call> GetCallForProjectionAsync(int departmentId, int callId, CancellationToken cancellationToken);
+
 		Task<IEnumerable<Call>> SearchCallCandidatesAsync(int departmentId, CallSearchQuery query);
 
 		/// <summary>

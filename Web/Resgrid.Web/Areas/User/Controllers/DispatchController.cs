@@ -2521,7 +2521,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		{
 			if (!await _authorizationService.CanUserCreateCallAsync(UserId, DepartmentId))
 				return Unauthorized();
-			if (model.ReCalcuateCallNumbers)
+			if (ModelState.IsValid && model.ReCalcuateCallNumbers)
 				return StatusCode(403, "Historical call renumbering is managed through Department Call Settings.");
 
 			if (model.Call?.CallId > 0 || !string.IsNullOrWhiteSpace(model.Call?.Number)
@@ -2543,9 +2543,15 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			// The timestamp is the point of an archived call: it is entered in the department's time. Only a form that
 			// posted none falls back to now (this used to overwrite every entered time with now).
-			if (model.Call.LoggedOn == default(DateTime))
-				model.Call.LoggedOn = DateTime.UtcNow.TimeConverter(model.Department);
-			if (model.Call.LoggedOn.Year < 1754 || model.Call.LoggedOn > DateTime.UtcNow.AddDays(1))
+			var now = DateTime.UtcNow;
+			var localLoggedOn = DateTime.SpecifyKind(model.Call.LoggedOn, DateTimeKind.Unspecified);
+			if (localLoggedOn != default && (localLoggedOn.Year < 1753 || localLoggedOn.Year > now.Year + 1))
+				return BadRequest("Choose a valid historical call date.");
+			var timeZone = model.Department.TimeZone;
+			var loggedOnUtc = localLoggedOn == default ? now : DateTimeHelpers.IsKnownTimeZone(timeZone)
+				? DateTimeHelpers.ConvertToUtc(localLoggedOn, timeZone, lenient: true)
+				: DateTime.SpecifyKind(localLoggedOn, DateTimeKind.Utc);
+			if (loggedOnUtc.Year < 1754 || loggedOnUtc > now.AddDays(1))
 				return BadRequest("Choose a valid historical call date.");
 
 			var destinationPoi = await GetValidatedDestinationPoiAsync(model.Call?.DestinationPoiId);
@@ -2579,7 +2585,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				model.Call.DepartmentId = DepartmentId;
 				model.Call.Priority = (int)model.CallPriority;
 				model.Call.State = 0;
-				model.Call.LoggedOn = DateTimeHelpers.ConvertToUtc(DateTime.SpecifyKind(model.Call.LoggedOn, DateTimeKind.Unspecified), model.Department.TimeZone);
+				model.Call.LoggedOn = loggedOnUtc;
 				model.Call.CallFormData = null;
 				model.Call.NatureOfCall = System.Net.WebUtility.HtmlDecode(model.Call.NatureOfCall);
 				model.Call.Notes = System.Net.WebUtility.HtmlDecode(model.Call.Notes);

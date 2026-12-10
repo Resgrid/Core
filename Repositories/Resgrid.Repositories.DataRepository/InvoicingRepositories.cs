@@ -319,7 +319,7 @@ namespace Resgrid.Repositories.DataRepository
 		public Task<int> GetNextNumberAsync(int departmentId, CancellationToken cancellationToken = default)
 			=> TakeNextAtLeastAsync(departmentId, 1, cancellationToken);
 
-		public Task<int> TakeNextAtLeastAsync(int departmentId, int minimum, CancellationToken cancellationToken = default)
+		public async Task<int> TakeNextAtLeastAsync(int departmentId, int minimum, CancellationToken cancellationToken = default)
 		{
 			// The row stores the NEXT number to hand out. Both statements insert the row on first use (handing out 1)
 			// and otherwise advance it, returning the number that was handed out, in a single atomic statement.
@@ -338,7 +338,15 @@ namespace Resgrid.Repositories.DataRepository
 					  "OUTPUT inserted.[NextInvoiceNumber] - 1;";
 			}
 
-			return ScalarAsync<int>(sql, new { DepartmentId = departmentId, Minimum = Math.Clamp(minimum, 1, int.MaxValue - 1) }, cancellationToken);
+			try
+			{
+				return await ScalarAsync<int>(sql, new { DepartmentId = departmentId, Minimum = Math.Clamp(minimum, 1, int.MaxValue - 1) }, cancellationToken);
+			}
+			catch (System.Data.Common.DbException ex)
+			{
+				Resgrid.Framework.Logging.LogError(ex, $"Could not allocate the next invoice number for department {departmentId}.");
+				throw;
+			}
 		}
 	}
 

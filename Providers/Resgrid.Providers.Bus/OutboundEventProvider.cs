@@ -4,6 +4,8 @@ using Resgrid.Model.Providers;
 using Resgrid.Model.Queue;
 using Resgrid.Providers.Bus.Rabbit;
 using System;
+using System.Security.Cryptography;
+using System.Text;
 using System.Threading.Tasks;
 
 namespace Resgrid.Providers.Bus
@@ -63,12 +65,7 @@ namespace Resgrid.Providers.Bus
 			_eventAggregator.AddListener(unitStatusTopicHandler);
 			_eventAggregator.AddListener(callAddedTopicHandler);
 			_eventAggregator.AddListener(callUpdatedTopicHandler);
-			_eventAggregator.AddAsyncListener<CallNumberChangedEvent>(async message =>
-			{
-				_rabbitTopicProvider ??= new RabbitTopicProvider();
-				if (!await _rabbitTopicProvider.CallUpdated(message.DepartmentId, message.CallId))
-					throw new InvalidOperationException("Call number update delivery failed.");
-			});
+			_eventAggregator.AddAsyncListener<CallNumberChangedEvent>(CallNumberChangedHandlerAsync);
 			_eventAggregator.AddListener(callClosedTopicHandler);
 			_eventAggregator.AddListener(incidentCommandUpdatedTopicHandler);
 			_eventAggregator.AddAsyncListener(personnelLocationUpdatedTopicHandler);
@@ -630,6 +627,15 @@ namespace Resgrid.Providers.Bus
 
 			await _outboundQueueProvider.EnqueueShiftNotification(item);
 		};
+
+		private static async Task CallNumberChangedHandlerAsync(CallNumberChangedEvent message)
+		{
+			_rabbitTopicProvider ??= new RabbitTopicProvider();
+			var identity = FormattableString.Invariant($"{message.JobId:N}:{message.CallId}");
+			var eventId = new Guid(SHA256.HashData(Encoding.UTF8.GetBytes(identity)).AsSpan(0, 16));
+			if (!await _rabbitTopicProvider.CallUpdated(message.DepartmentId, message.CallId, eventId))
+				throw new InvalidOperationException($"Call number update delivery failed for department {message.DepartmentId}, call {message.CallId}.");
+		}
 
 		private Action<AuditEvent> auditEventHandler = async delegate (AuditEvent message)
 		{

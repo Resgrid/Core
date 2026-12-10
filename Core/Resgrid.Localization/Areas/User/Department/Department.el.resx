@@ -2857,6 +2857,12 @@
   <data name="CallRenumberStateDenied" xml:space="preserve">
     <value>Η εξουσιοδότηση έληξε</value>
   </data>
+  <data name="CallRenumberStateRefreshFailed" xml:space="preserve">
+    <value>Η ενημέρωση απέτυχε</value>
+  </data>
+  <data name="CallRenumberResumeRefresh" xml:space="preserve">
+    <value>Συνέχιση ενημέρωσης</value>
+  </data>
   <data name="CallRenumberStateFailed" xml:space="preserve">
     <value>Απέτυχε</value>
   </data>

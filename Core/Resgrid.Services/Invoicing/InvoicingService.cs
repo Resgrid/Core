@@ -364,7 +364,6 @@ namespace Resgrid.Services.Invoicing
 				{
 					InvoiceId = null,
 					DepartmentId = departmentId,
-					InvoiceNumber = await _sequence.GetNextNumberAsync(departmentId, cancellationToken),
 					CustomerBillingProfileId = profile.CustomerBillingProfileId,
 					ContactId = profile.ContactId,
 					Status = (int)InvoiceStatus.Draft,
@@ -379,22 +378,13 @@ namespace Resgrid.Services.Invoicing
 					: await _documentNumbering.TakeCustomNumberAsync(departmentId, DocumentNumberKinds.Invoice, now, cancellationToken);
 				if (invoice.DisplayNumber == null)
 				{
-					var floor = _documentNumbering == null ? 0 : await _documentNumbering.GetBuiltInFloorAsync(departmentId, DocumentNumberKinds.Invoice, now);
-					if (floor > invoice.InvoiceNumber)
-						invoice.InvoiceNumber = await _sequence.TakeNextAtLeastAsync(departmentId, floor, cancellationToken);
-					for (var attempt = 0; attempt < DepartmentNumberAllocation.MaximumAttempts; attempt++)
-					{
-						var number = invoice.InvoiceNumber.ToString(System.Globalization.CultureInfo.InvariantCulture);
-						if (_documentNumbering == null || await _documentNumbering.TryReserveAsync(departmentId, DocumentNumberKinds.Invoice, number, cancellationToken))
-						{
-							invoice.DisplayNumber = number;
-							break;
-						}
-						invoice.InvoiceNumber = await _sequence.GetNextNumberAsync(departmentId, cancellationToken);
-					}
-					if (invoice.DisplayNumber == null)
-						throw new InvalidOperationException("The numbering scope has too many occupied values.");
+					invoice.InvoiceNumber = await DepartmentNumberAllocation.TakeBuiltInAsync(_documentNumbering, departmentId, DocumentNumberKinds.Invoice, now,
+						() => _sequence.GetNextNumberAsync(departmentId, cancellationToken),
+						minimum => _sequence.TakeNextAtLeastAsync(departmentId, minimum, cancellationToken), cancellationToken);
+					invoice.DisplayNumber = invoice.InvoiceNumber.ToString(System.Globalization.CultureInfo.InvariantCulture);
 				}
+				else
+					invoice.InvoiceNumber = await _sequence.GetNextNumberAsync(departmentId, cancellationToken);
 
 				return await _invoices.SaveOrUpdateAsync(invoice, cancellationToken);
 			}, cancellationToken);

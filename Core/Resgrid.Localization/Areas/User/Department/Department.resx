@@ -2394,6 +2394,8 @@
   <data name="CallRenumberStateCanceled" xml:space="preserve"><value>Canceled</value></data>
   <data name="CallRenumberStateStale" xml:space="preserve"><value>Stale. Generate a new preview.</value></data>
   <data name="CallRenumberStateDenied" xml:space="preserve"><value>Authorization expired</value></data>
+  <data name="CallRenumberStateRefreshFailed" xml:space="preserve"><value>Refresh failed</value></data>
+  <data name="CallRenumberResumeRefresh" xml:space="preserve"><value>Resume refresh</value></data>
   <data name="CallRenumberStateFailed" xml:space="preserve"><value>Failed</value></data>
   <data name="CallRenumberCancel" xml:space="preserve"><value>Cancel queued operation</value></data>
   <data name="CallRenumberRecover" xml:space="preserve"><value>Review recovery</value></data>

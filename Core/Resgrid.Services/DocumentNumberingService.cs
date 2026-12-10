@@ -69,6 +69,16 @@ namespace Resgrid.Services
 			return (await _sequences.GetSequenceAsync(departmentId, kind, BuiltInKey(scope)))?.FloorSequence ?? 0;
 		}
 
+		public async Task<int> GetBuiltInStartingSequenceAsync(int departmentId, string kind, DateTime utcDate)
+			=> Math.Max(await GetBuiltInFloorAsync(departmentId, kind, utcDate), await _sequences.GetBuiltInNextSequenceAsync(departmentId, kind));
+
+		public Task<IReadOnlyList<string>> ReadOccupiedNumbersAsync(int departmentId, string kind, CancellationToken cancellationToken)
+			=> _claims?.ReadOccupiedNumbersAsync(departmentId, kind, cancellationToken)
+				?? Task.FromResult<IReadOnlyList<string>>(Array.Empty<string>());
+
+		private static bool HasIntegerCounter(string kind)
+			=> kind is DocumentNumberKinds.Invoice or DocumentNumberKinds.Bid or DocumentNumberKinds.TimeReport;
+
 		private static string BuiltInKey(CallNumberScope scope) => "builtin:" + scope.Key;
 
 		public Task<bool> TryReserveAsync(int departmentId, string kind, string number, CancellationToken cancellationToken = default)
@@ -87,15 +97,19 @@ namespace Resgrid.Services
 				await _sequences.RaiseFloorAsync(departmentId, kind, scopeKey, floor, null, DateTime.UtcNow, cancellationToken);
 			}
 
-			return await DepartmentNumberAllocation.TakeAsync(_claims, departmentId, kind, async () =>
+			var kindLimit = DocumentNumberKinds.Find(kind)?.MaxLength ?? 50;
+			string Format(int sequence)
 			{
-				var sequence = await _sequences.TakeNextAsync(departmentId, kind, scopeKey, seed, cancellationToken);
 				var number = format(sequence);
-				var kindLimit = DocumentNumberKinds.Find(kind)?.MaxLength ?? 50;
 				if (sequence < 1 || number.Length > kindLimit)
 					throw new InvalidOperationException("The document numbering scope is exhausted.");
 				return number;
-			}, cancellationToken);
+			}
+
+			var first = await _sequences.TakeNextAsync(departmentId, kind, scopeKey, seed, cancellationToken);
+			var sequence = await DepartmentNumberAllocation.TakeAsync(_claims, departmentId, kind, first, Format,
+				minimum => _sequences.TakeNextAtLeastAsync(departmentId, kind, scopeKey, minimum, cancellationToken), cancellationToken);
+			return Format(sequence);
 		}
 
 		private async Task<(DocumentNumberPattern Pattern, NumberingYearStart YearStart)> GetConfigurationAsync(int departmentId, string kind)
@@ -246,8 +260,18 @@ namespace Resgrid.Services
 				var legacy = CallNumberFormat.Resolve(kind.LegacyPattern, kind.LegacyWidth, local, yearStart);
 				var key = kind.Key == DocumentNumberKinds.Protocol ? null : BuiltInKey(legacy);
 				var floor = key == null ? 0 : (await _sequences.GetSequenceAsync(departmentId, kind.Key, key))?.FloorSequence ?? 0;
-				var lastIssued = key == null ? 0 : await _sequences.GetHighestIssuedAsync(departmentId, kind.Key, legacy.Prefix, legacy.Suffix);
-				var nextNumber = Math.Max(checked(lastIssued + 1), floor);
+				var nextNumber = 1;
+				if (HasIntegerCounter(kind.Key))
+				{
+					nextNumber = Math.Max(await _sequences.GetBuiltInNextSequenceAsync(departmentId, kind.Key), Math.Max(1, floor));
+					var occupied = DepartmentNumberAllocation.CanonicalSet(await ReadOccupiedNumbersAsync(departmentId, kind.Key, CancellationToken.None));
+					nextNumber = DepartmentNumberAllocation.FirstUnoccupied(nextNumber, legacy.Format, occupied, CancellationToken.None);
+				}
+				else if (key != null)
+				{
+					var lastIssued = await _sequences.GetHighestIssuedAsync(departmentId, kind.Key, legacy.Prefix, legacy.Suffix);
+					nextNumber = Math.Max(checked(lastIssued + 1), floor);
+				}
 				return new DocumentNumberStatus
 				{
 					Kind = kind.Key,

@@ -2857,6 +2857,12 @@
   <data name="CallRenumberStateDenied" xml:space="preserve">
     <value>انتهت صلاحية التفويض</value>
   </data>
+  <data name="CallRenumberStateRefreshFailed" xml:space="preserve">
+    <value>فشل التحديث</value>
+  </data>
+  <data name="CallRenumberResumeRefresh" xml:space="preserve">
+    <value>استئناف التحديث</value>
+  </data>
   <data name="CallRenumberStateFailed" xml:space="preserve">
     <value>فشلت</value>
   </data>

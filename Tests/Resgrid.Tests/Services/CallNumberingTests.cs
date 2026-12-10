@@ -361,12 +361,29 @@ namespace Resgrid.Tests.Services
 			claims.Setup(c => c.TryReserveAsync(Dept, "call", It.IsAny<string>(), It.IsAny<CancellationToken>()))
 				.ReturnsAsync((int _, string _, string number, CancellationToken _) =>
 					!_calls.Any(c => string.Equals(c.Number, number, StringComparison.OrdinalIgnoreCase)) && _sequences.Claims.Add(number));
+			claims.Setup(c => c.ReadOccupiedNumbersAsync(Dept, "call", It.IsAny<CancellationToken>()))
+				.ReturnsAsync(() => _calls.Select(call => call.Number).Concat(_sequences.Claims).ToList());
 			claims.Setup(c => c.ReserveCallChangesAsync(Dept, It.IsAny<IReadOnlyList<CallNumberChange>>(), It.IsAny<CancellationToken>()))
 				.ReturnsAsync((int _, IReadOnlyList<CallNumberChange> changes, CancellationToken _) => changes.Count(c => _sequences.Claims.Add(c.Number)));
 			_unitOfWork = new Mock<Resgrid.Model.Repositories.Queries.IUnitOfWork>();
 			_protection = new Mock<IDepartmentDataProtectionService>();
 			_service = new CallNumberingService(settings.Object, departments.Object, _sequences, claims.Object, _unitOfWork.Object,
 				protection: new Lazy<IDepartmentDataProtectionService>(() => _protection.Object));
+		}
+
+		[Test]
+		public async Task Existing_number_range_is_skipped_by_status_and_allocation()
+		{
+			var date = new DateTime(2026, 1, 10, 0, 0, 0, DateTimeKind.Utc);
+			_saved = new CallNumberingConfig { Pattern = "A{SEQ}", SequenceWidth = 1 };
+			(await _service.AllocateCallNumberAsync(Dept, date)).Should().Be("A1");
+			_saved.SequenceWidth = 5;
+			foreach (var sequence in Enumerable.Range(2, 1024))
+				_sequences.Claims.Add($"A{sequence:D5}");
+
+			var status = await _service.GetNextAsync(Dept, _saved, date);
+			status.NextNumber.Should().Be("A01026");
+			(await _service.AllocateCallNumberAsync(Dept, date)).Should().Be("A01026");
 		}
 
 		[Test, NonParallelizable]

@@ -12,6 +12,7 @@ namespace Resgrid.Model.Services
 		Task<CallRenumberJob> ApproveAsync(int departmentId, string userId, Guid jobId, string reason,
 			bool approveReassignment, CancellationToken cancellationToken);
 		Task CancelAsync(int departmentId, string userId, Guid jobId, CancellationToken cancellationToken);
+		Task ResumeRefreshAsync(int departmentId, string userId, Guid jobId, CancellationToken cancellationToken);
 		Task<bool> ProcessNextAsync(CancellationToken cancellationToken);
 	}
 }

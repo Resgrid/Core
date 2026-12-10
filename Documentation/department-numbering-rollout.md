@@ -10,6 +10,7 @@
 | M0471 | Adds per-family activation and recorded owners. Installs guards on the numbered source tables |
 | M0472 | Adds the reassignment job mode and transfer audit. Existing jobs default to preserve-ownership mode |
 | M0473 | Adds expiring server-side reviews, operation audit, normalized history lookups and call-date snapshots for recovery |
+| M0474 | Tracks acknowledgement progress for call-number notifications |
 
 The migrations preserve source data, keys, existing counters, manual protocol numbers and existing explicit display numbers. A department and family start unfenced. The upgraded service still checks reservations and existing source values while the family is unfenced. On activation, reservations are seeded from existing active, archived and deleted rows. Call history is also seeded. New writes then reserve a value in the same transaction as the entity write. The database guards enforce that contract.
 
@@ -18,7 +19,7 @@ SQL Server needs JSON support for the existing `OPENJSON` paths and transaction 
 ## Upgrade order
 
 1. Back up the database and rehearse restore in an isolated environment. List API, MVC and worker instances, imports, integrations, bulk tools, and any other process that can write a number.
-2. Pause the renumbering worker and apply M0468 through M0473. Confirm the upgraded worker host runs the Call Renumbering Jobs command. Retain the existing number sequence tables and their counters.
+2. Pause the renumbering worker and apply M0468 through M0474. Confirm the upgraded worker host runs the Call Renumbering Jobs command. Retain the existing number sequence tables and their counters.
 3. Deploy the upgraded MVC, API, worker and console binaries. Drain older writers and old archived request processing before activation. Confirm ordinary dispatch create, archived retries, RMS finalization and document creation against the upgraded build.
 4. Dry-run each department and family. The result includes source rows, unassigned numbers, duplicate assignments and reservations. Use `--Apply` for a resumable reservation and ownership inventory ahead of cutover. Use `--ListDisputes` to identify the source table and permanent IDs associated with a duplicate from that inventory. Existing duplicate rows remain readable with their published numbers and share a reserved key. Review historical documents using stable IDs.
 5. During the department's maintenance window, activate one family at a time. The final inventory runs under database locks and commits together with its activation row. Activation checks the required guards are enabled. Run it with the application stopped or drained for the affected family. Shared source table locks can delay writes from other departments during that operation.
@@ -49,7 +50,9 @@ Queued work is durable. The worker locks a job row while applying the approved r
 
 Reviews expire after 15 minutes. Each is stored on the server with its department, administrator, policy, reference date and mapping digest. A changed template, window, eligible call set or proposed mapping requires a fresh review. The worker rechecks administrator authority and defers when a dispatch write holds the department lock. The default policy preserves matching numbers, assigns free numbers to eligible mismatched or disputed calls, and keeps historical values reserved. The review is paged in sets of 100 and its downloadable mapping is logged.
 
-The projection phase checkpoints completed batches. It advances the per-call cache version, refreshes search and publishes a call-ID refresh to connected clients. A cache, search or delivery failure retries the uncheckpointed batch with backoff. Use the operation audit to distinguish an unapplied rewrite from a committed rewrite awaiting refresh. Setting `RESGRID:WorkerConfig:CallRenumberingEnabled` to false stops new and queued rewrites while leaving dispatch and committed projection work available.
+The refresh phase advances the per-call cache version and checkpoints completed search projection batches. After each batch commits, the worker uses the committed call-number history to notify connected clients. It checkpoints each accepted notification and reuses its job-and-call event ID on retry. Delivery is at least once if the worker loses the acknowledgement or stops before saving it.
+
+A cache, search or delivery failure retries with backoff. After five consecutive failures the operation enters **Refresh failed**. Once the dependency is available, use **Resume refresh** on the jobs page to continue from the saved progress. The operation audit distinguishes an unapplied rewrite from a committed rewrite awaiting refresh. Setting `RESGRID:WorkerConfig:CallRenumberingEnabled` to false stops new and queued rewrites while leaving dispatch and committed projection work available.
 
 Use **Review recovery** after the original job completes. The inverse checks current numbers, the saved window, later history and ongoing eligibility. History written under M0473 carries the exact logged date. Earlier history can be checked against the original job's year and the currently stored date. A moved call, new hold, intervening assignment, occupied original number or an originally blank number can block the entire inverse. Review and confirm the inverse as its own operation. Use permanent call IDs and the original operation record when investigating a blocked correction.
 

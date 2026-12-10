@@ -115,11 +115,29 @@ namespace Resgrid.Services
 			{
 				// iCal all-day events use DATE (not DATE-TIME).
 				// DTEND is exclusive per RFC 5545 §3.6.1, so add one day.
-				var localStart = item.Start.TimeConverter(department);
+				// Older generated occurrences were truncated to UTC day boundaries.
+				var legacyOccurrence = !string.IsNullOrEmpty(item.RecurrenceId) && item.LockEditing
+					&& item.Start.TimeOfDay == TimeSpan.Zero
+					&& (item.End.TimeOfDay >= TimeSpan.FromDays(1) - TimeSpan.FromMilliseconds(1) || item.End.TimeOfDay == TimeSpan.Zero);
+				// Recover the local dates containing the midnight and end-of-day instants that were
+				// truncated. Local midnight is in the last local date touched by its UTC day, and
+				// local end of day is in the first local date touched by its UTC day.
+				var localStart = legacyOccurrence
+					? item.Start.Date.AddDays(1).AddSeconds(-1).TimeConverter(department).Date
+					: item.Start.TimeConverter(department).Date;
+				var localEnd = item.End.TimeConverter(department).Date;
+				if (legacyOccurrence)
+				{
+					// Some database types round the previous day's final tick to midnight.
+					var utcEndDay = item.End.TimeOfDay == TimeSpan.Zero ? item.End.Date.AddDays(-1) : item.End.Date;
+					localEnd = utcEndDay.TimeConverter(department).Date;
+					if (localEnd < localStart)
+						localEnd = localStart;
+				}
 				ev.DtStart = new CalDateTime(localStart.Year, localStart.Month, localStart.Day);
 				ev.DtStart.HasTime = false;
 
-				var exclusiveEnd = item.End.TimeConverter(department).Date.AddDays(1);
+				var exclusiveEnd = localEnd.AddDays(1);
 				ev.DtEnd = new CalDateTime(exclusiveEnd.Year, exclusiveEnd.Month, exclusiveEnd.Day);
 				ev.DtEnd.HasTime = false;
 			}

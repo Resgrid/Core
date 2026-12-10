@@ -122,7 +122,7 @@ namespace Resgrid.Model
 
 		public int FloorFor(string scopeKey)
 		{
-			return (Floors ?? new List<RecordsNumberingFloor>()).Where(f => f != null && string.Equals(f.ScopeKey, scopeKey, StringComparison.Ordinal))
+			return (Floors ?? new List<RecordsNumberingFloor>()).Where(f => f != null && string.Equals(f.ScopeKey, scopeKey, StringComparison.OrdinalIgnoreCase))
 				.Select(f => f.NextSequence).DefaultIfEmpty(1).Max();
 		}
 
@@ -133,7 +133,7 @@ namespace Resgrid.Model
 				return;
 
 			Floors ??= new List<RecordsNumberingFloor>();
-			Floors.RemoveAll(f => f == null || string.Equals(f.ScopeKey, scopeKey, StringComparison.Ordinal));
+			Floors.RemoveAll(f => f == null || string.Equals(f.ScopeKey, scopeKey, StringComparison.OrdinalIgnoreCase));
 			Floors.Add(new RecordsNumberingFloor { ScopeKey = scopeKey, NextSequence = nextSequence, SetOn = now, SetByUserId = userId });
 		}
 	}

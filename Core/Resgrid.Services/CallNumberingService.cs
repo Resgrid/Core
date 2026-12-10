@@ -47,11 +47,13 @@ namespace Resgrid.Services
 			// Only the first call of a scope pays for the seed scan; two first calls racing both seed the same value and the
 			// atomic upsert still hands them consecutive sequences.
 			var seed = await _sequences.GetSequenceAsync(departmentId, scope.Key) == null ? await HighestIssuedAsync(departmentId, scope, timeZone) : 0;
-			return await DepartmentNumberAllocation.TakeAsync(_claims, departmentId, "call", async () =>
+			var first = await _sequences.TakeNextAsync(departmentId, scope.Key, seed, cancellationToken);
+			var sequence = await DepartmentNumberAllocation.TakeAsync(_claims, departmentId, "call", first, scope.Format, async minimum =>
 			{
-				var sequence = await _sequences.TakeNextAsync(departmentId, scope.Key, seed, cancellationToken);
-				return scope.Format(sequence);
+				await _sequences.RaiseLastSequenceAsync(departmentId, scope.Key, minimum - 1, cancellationToken);
+				return await _sequences.TakeNextAsync(departmentId, scope.Key, seed, cancellationToken);
 			}, cancellationToken);
+			return scope.Format(sequence);
 		}
 
 		public async Task<CallNumberSequenceStatus> GetNextAsync(int departmentId, CallNumberingConfig config, DateTime utcDate)
@@ -63,6 +65,11 @@ namespace Resgrid.Services
 			var existing = await _sequences.GetSequenceAsync(departmentId, scope.Key);
 			var last = existing?.LastSequence ?? await HighestIssuedAsync(departmentId, scope, timeZone);
 			var next = Math.Max(checked(last + 1), existing?.FloorSequence ?? 0);
+			if (_claims != null)
+			{
+				var occupied = DepartmentNumberAllocation.CanonicalSet(await _claims.ReadOccupiedNumbersAsync(departmentId, "call", CancellationToken.None));
+				next = DepartmentNumberAllocation.FirstUnoccupied(next, scope.Format, occupied, CancellationToken.None);
+			}
 
 			return new CallNumberSequenceStatus
 			{
@@ -85,7 +92,7 @@ namespace Resgrid.Services
 				await _sequences.LockDepartmentAsync(departmentId, cancellationToken);
 				var saved = await SaveSettingsAsync(departmentId, userId, update, cancellationToken);
 				if (!saved.PatternRejected && !saved.YearStartRejected && !saved.Stale && !saved.NextNotApplied && saved.BelowCurrent == null)
-					_unitOfWork.CommitChanges();
+					await _unitOfWork.CommitChangesAsync(cancellationToken);
 				return saved;
 			}
 			finally

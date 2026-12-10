@@ -243,7 +243,7 @@ namespace Resgrid.Services
 
 				var saved = await PersistCallContentAsync(call, cancellationToken);
 				if (ownsTransaction)
-					_numberingUnitOfWork.CommitChanges();
+					await _numberingUnitOfWork.CommitChangesAsync(cancellationToken);
 				return saved;
 			}
 			catch
@@ -522,6 +522,9 @@ namespace Resgrid.Services
 			await RollOpenCallCountsAsync(call.DepartmentId);
 			return softDeleted;
 		}
+
+		public Task<List<Call>> GetCallRowsByIdsAsync(int departmentId, int[] callIds, CancellationToken cancellationToken)
+			=> _callsRepository.GetCallRowsByIdsAsync(departmentId, callIds, cancellationToken);
 
 		public async Task<Call> GetCallByIdAsync(int callId, bool bypassCache = true)
 		{

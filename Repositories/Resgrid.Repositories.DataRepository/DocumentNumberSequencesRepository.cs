@@ -46,6 +46,30 @@ namespace Resgrid.Repositories.DataRepository
 		}
 
 		public Task<int> TakeNextAsync(int departmentId, string kind, string scopeKey, int seed, CancellationToken cancellationToken = default)
+			=> TakeAsync(departmentId, kind, scopeKey, seed, 1, cancellationToken);
+
+		public async Task<int> GetBuiltInNextSequenceAsync(int departmentId, string kind)
+		{
+			var (counter, next, table, number) = kind switch
+			{
+				DocumentNumberKinds.Invoice => ("InvoiceNumberSequences", "NextInvoiceNumber", "Invoices", "InvoiceNumber"),
+				DocumentNumberKinds.Bid => ("BidNumberSequences", "NextBidNumber", "Bids", "BidNumber"),
+				DocumentNumberKinds.TimeReport => ("TimeReportNumberSequences", "NextReportNumber", "DeploymentTimeReports", "ReportNumber"),
+				_ => throw new ArgumentOutOfRangeException(nameof(kind))
+			};
+			var value = await ScalarAsync<long?>($"""
+				SELECT COALESCE(
+					(SELECT CAST({Col(next)} AS bigint) FROM {Tbl(counter)} WHERE {Col("DepartmentId")} = @DepartmentId),
+					(SELECT MAX(CAST({Col(number)} AS bigint)) + 1 FROM {Tbl(table)} WHERE {Col("DepartmentId")} = @DepartmentId),
+					1)
+				""", new { DepartmentId = departmentId });
+			return checked((int)(value ?? 1));
+		}
+
+		public Task<int> TakeNextAtLeastAsync(int departmentId, string kind, string scopeKey, int minimum, CancellationToken cancellationToken = default)
+			=> TakeAsync(departmentId, kind, scopeKey, minimum - 1, minimum, cancellationToken);
+
+		private Task<int> TakeAsync(int departmentId, string kind, string scopeKey, int seed, int minimum, CancellationToken cancellationToken)
 		{
 			// The row stores the LAST sequence issued. Both statements insert it on first use (issuing seed + 1) and otherwise
 			// advance it, returning the sequence issued, in a single atomic statement.
@@ -55,7 +79,7 @@ namespace Resgrid.Repositories.DataRepository
 			{
 				sql = $@"INSERT INTO {table} AS t (departmentid, kind, scopekey, lastsequence, floorsequence, modifiedon)
 					VALUES ({P}DepartmentId, {P}Kind, {P}ScopeKey, {P}Seed + 1, 0, {P}Now)
-					ON CONFLICT (departmentid, kind, scopekey) DO UPDATE SET lastsequence = t.lastsequence + 1, modifiedon = EXCLUDED.modifiedon
+					ON CONFLICT (departmentid, kind, scopekey) DO UPDATE SET lastsequence = GREATEST(t.lastsequence + 1, @Minimum), modifiedon = EXCLUDED.modifiedon
 					RETURNING lastsequence";
 			}
 			else
@@ -63,12 +87,12 @@ namespace Resgrid.Repositories.DataRepository
 				sql = $@"MERGE {table} WITH (HOLDLOCK) AS t
 					USING (SELECT {P}DepartmentId AS DepartmentId, {P}Kind AS Kind, {P}ScopeKey AS ScopeKey) AS s
 						ON t.[DepartmentId] = s.DepartmentId AND t.[Kind] = s.Kind AND t.[ScopeKey] = s.ScopeKey
-					WHEN MATCHED THEN UPDATE SET [LastSequence] = t.[LastSequence] + 1, [ModifiedOn] = {P}Now
+					WHEN MATCHED THEN UPDATE SET [LastSequence] = CASE WHEN t.[LastSequence] >= @Minimum THEN t.[LastSequence] + 1 ELSE @Minimum END, [ModifiedOn] = {P}Now
 					WHEN NOT MATCHED THEN INSERT ([DepartmentId], [Kind], [ScopeKey], [LastSequence], [FloorSequence], [ModifiedOn]) VALUES (s.DepartmentId, s.Kind, s.ScopeKey, {P}Seed + 1, 0, {P}Now)
 					OUTPUT inserted.[LastSequence];";
 			}
 
-			return ScalarAsync<int>(sql, new { DepartmentId = departmentId, Kind = kind, ScopeKey = scopeKey, Seed = Math.Max(0, seed), Now = DatabaseTimestamp(DateTime.UtcNow) }, cancellationToken);
+			return ScalarAsync<int>(sql, new { DepartmentId = departmentId, Kind = kind, ScopeKey = scopeKey, Seed = Math.Max(0, seed), Minimum = minimum, Now = DatabaseTimestamp(DateTime.UtcNow) }, cancellationToken);
 		}
 
 		public Task RaiseFloorAsync(int departmentId, string kind, string scopeKey, int nextSequence, string userId, DateTime now, CancellationToken cancellationToken = default)

@@ -1,10 +1,12 @@
 using System;
+using System.ComponentModel.DataAnnotations;
 using Resgrid.Model;
 
 namespace Resgrid.Web.Areas.User.Models.Calls
 {
 	public sealed class NewCallFields
 	{
+		[Required]
 		public string Name { get; set; }
 		public string Type { get; set; }
 		public string ContactName { get; set; }
@@ -12,6 +14,7 @@ namespace Resgrid.Web.Areas.User.Models.Calls
 		public string ExternalIdentifier { get; set; }
 		public string IncidentNumber { get; set; }
 		public string ReferenceNumber { get; set; }
+		[Required]
 		public string NatureOfCall { get; set; }
 		public string Notes { get; set; }
 		public string MapPage { get; set; }

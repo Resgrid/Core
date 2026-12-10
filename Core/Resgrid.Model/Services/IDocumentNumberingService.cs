@@ -28,6 +28,11 @@ namespace Resgrid.Model.Services
 		/// </summary>
 		Task<string> TakeCustomNumberAsync(int departmentId, string kind, DateTime utcDate, CancellationToken cancellationToken = default);
 
+		Task<int> GetBuiltInStartingSequenceAsync(int departmentId, string kind, DateTime utcDate) => GetBuiltInFloorAsync(departmentId, kind, utcDate);
+
+		Task<IReadOnlyList<string>> ReadOccupiedNumbersAsync(int departmentId, string kind, CancellationToken cancellationToken)
+			=> Task.FromResult<IReadOnlyList<string>>(Array.Empty<string>());
+
 		Task<int> GetBuiltInFloorAsync(int departmentId, string kind, DateTime utcDate) => Task.FromResult(0);
 
 		Task<bool> TryReserveAsync(int departmentId, string kind, string number, CancellationToken cancellationToken = default) => Task.FromResult(true);

@@ -205,7 +205,7 @@ namespace Resgrid.Repositories.DataRepository
 		public Task<int> GetNextNumberAsync(int departmentId, CancellationToken cancellationToken = default)
 			=> TakeNextAtLeastAsync(departmentId, 1, cancellationToken);
 
-		public Task<int> TakeNextAtLeastAsync(int departmentId, int minimum, CancellationToken cancellationToken = default)
+		public async Task<int> TakeNextAtLeastAsync(int departmentId, int minimum, CancellationToken cancellationToken = default)
 		{
 			// The invoice/time-report sequence precedent: one atomic statement that inserts the row on first use (handing out 1) or advances it.
 			string sql;
@@ -218,7 +218,15 @@ namespace Resgrid.Repositories.DataRepository
 					  "WHEN MATCHED THEN UPDATE SET [NextBidNumber] = CASE WHEN t.[NextBidNumber] < @Minimum THEN @Minimum ELSE t.[NextBidNumber] END + 1 " +
 					  "WHEN NOT MATCHED THEN INSERT ([DepartmentId], [NextBidNumber]) VALUES (s.DepartmentId, @Minimum + 1) " +
 					  "OUTPUT inserted.[NextBidNumber] - 1;";
-			return ScalarAsync<int>(sql, new { DepartmentId = departmentId, Minimum = Math.Clamp(minimum, 1, int.MaxValue - 1) }, cancellationToken);
+			try
+			{
+				return await ScalarAsync<int>(sql, new { DepartmentId = departmentId, Minimum = Math.Clamp(minimum, 1, int.MaxValue - 1) }, cancellationToken);
+			}
+			catch (System.Data.Common.DbException ex)
+			{
+				Resgrid.Framework.Logging.LogError(ex, $"Could not allocate the next bid number for department {departmentId}.");
+				throw;
+			}
 		}
 	}
 }

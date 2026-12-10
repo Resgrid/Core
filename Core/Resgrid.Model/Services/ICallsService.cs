@@ -108,6 +108,8 @@ namespace Resgrid.Model.Services
 		/// <param name="callId">The call identifier.</param>
 		/// <param name="bypassCache">if set to <c>true</c> [bypass cache].</param>
 		/// <returns>Task&lt;Call&gt;.</returns>
+		Task<List<Call>> GetCallRowsByIdsAsync(int departmentId, int[] callIds, CancellationToken cancellationToken);
+
 		Task<Call> GetCallByIdAsync(int callId, bool bypassCache = true);
 
 		/// <summary>

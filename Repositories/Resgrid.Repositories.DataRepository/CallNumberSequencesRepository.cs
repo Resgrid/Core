@@ -151,7 +151,7 @@ namespace Resgrid.Repositories.DataRepository
 			var select = IsPostgres ? "SELECT" : "SELECT TOP (1)";
 			var limit = IsPostgres ? " LIMIT 1" : "";
 			return ScalarAsync<string>($"{select} {number} FROM {Tbl("Calls")} WHERE {Col("DepartmentId")} = @DepartmentId " +
-				$"AND {Col("LoggedOn")} >= @FromUtc AND {Col("LoggedOn")} < @ToUtc AND {number} LIKE @Pattern ESCAPE '!' AND {valid} " +
+				$"AND {Col("LoggedOn")} >= @FromUtc AND {Col("LoggedOn")} < @ToUtc AND {number} LIKE @Pattern ESCAPE '!' AND {valid} AND {sequence} > 0 " +
 				$"ORDER BY {sequence} DESC, {Col("CallId")}{limit}", new
 				{
 					DepartmentId = departmentId, PrefixLength = numberPrefix.Length, SuffixLength = numberSuffix.Length,
@@ -263,14 +263,18 @@ namespace Resgrid.Repositories.DataRepository
 
 		public Task<int> CountCallsOutsideFormatAsync(int departmentId, string prefix, string suffix, int width, DateTime fromUtc, DateTime beforeUtc)
 		{
-			var number = Col("Number");
-			var length = IsPostgres ? $"CHAR_LENGTH({number})" : $"LEN({number})";
+			var number = IsPostgres ? $"""c.{Col("Number")}::text COLLATE "C" """ : $"c.{Col("Number")} COLLATE Latin1_General_100_BIN2";
+			// LEN ordinarily ignores trailing spaces. A sentinel makes the middle length match the C# format check.
+			var length = IsPostgres ? $"CHAR_LENGTH({number})" : $"LEN(CONCAT({number}, '#')) - 1";
 			var middleLength = $"{length} - @PrefixLength - @SuffixLength";
 			var middle = $"SUBSTRING({number}, @PrefixLength + 1, CASE WHEN {middleLength} > 0 THEN {middleLength} ELSE 0 END)";
-			var digits = IsPostgres ? $"{middle} ~ '^[0-9]+$'" : $"{middle} NOT LIKE '%[^0-9]%'";
-			var matches = $"({number} LIKE @Pattern ESCAPE '!' AND {middleLength} >= @Width AND {digits} AND ({middleLength} = @Width OR LEFT({middle}, 1) <> '0'))";
-			return ScalarAsync<int>($"SELECT COUNT(*) FROM {Tbl("Calls")} WHERE {Col("DepartmentId")} = @DepartmentId AND {Col("IsDeleted")} = @Deleted " +
-				$"AND {Col("LoggedOn")} >= @FromUtc AND {Col("LoggedOn")} < @BeforeUtc AND ({number} IS NULL OR NOT {matches})",
+			var sequence = IsPostgres
+				? $"CASE WHEN {middle} ~ '^[0-9]{{1,10}}$' THEN CAST({middle} AS bigint) ELSE 0 END"
+				: $"CASE WHEN CONCAT({middle}, '#') LIKE '%[^0-9]%#' THEN 0 ELSE COALESCE(TRY_CAST({middle} AS bigint), 0) END";
+			var matches = $"({number} LIKE @Pattern ESCAPE '!' AND {middleLength} >= @Width AND {sequence} BETWEEN 1 AND 2147483647 " +
+				$"AND ({middleLength} = @Width OR LEFT({middle}, 1) <> '0'))";
+			return ScalarAsync<int>($"SELECT COUNT(*) FROM {Tbl("Calls")} c WHERE c.{Col("DepartmentId")} = @DepartmentId AND c.{Col("IsDeleted")} = @Deleted " +
+				$"AND c.{Col("LoggedOn")} >= @FromUtc AND c.{Col("LoggedOn")} < @BeforeUtc AND {UnprotectedCall("c")} AND ({number} IS NULL OR NOT {matches})",
 				new { DepartmentId = departmentId, Deleted = false, Pattern = Like(prefix) + "%" + Like(suffix), PrefixLength = prefix.Length,
 					SuffixLength = suffix.Length, Width = width, FromUtc = DatabaseTimestamp(fromUtc), BeforeUtc = DatabaseTimestamp(beforeUtc) });
 		}
@@ -327,37 +331,34 @@ namespace Resgrid.Repositories.DataRepository
 		{
 			var canonical = DepartmentNumberKey.Normalize(number);
 			var key = DepartmentNumberKey.FromCanonical(canonical);
-			var filter = new { DepartmentId = departmentId, Key = key, Deleted = false, Source = IsPostgres ? "calls" : "Calls" };
+			var filter = new { DepartmentId = departmentId, Key = key, Deleted = false, Current = true, Source = IsPostgres ? "calls" : "Calls" };
 			var history = Tbl("CallNumberHistory");
 			var calls = Tbl("Calls");
+			// PostgreSQL provides a statement snapshot. On SQL Server hold the read locks for this
+			// statement so a reassignment cannot move a number between the two sides of the union.
+			var hold = IsPostgres ? "" : " WITH (HOLDLOCK)";
+			var activations = Tbl("DepartmentNumberingActivations");
+			var owners = Tbl("DepartmentNumberOwners");
 			var entries = await QueryAsync<CallNumberHistoryEntry>($"""
-				SELECT h.{Col("CallId")}, h.{Col("PreviousNumber")}, h.{Col("Number")}, h.{Col("ChangedOn")}, h.{Col("OperationId")}, h.{Col("UserId")}, h.{Col("Reason")}
-				FROM {history} h JOIN {calls} c ON c.{Col("DepartmentId")} = h.{Col("DepartmentId")} AND c.{Col("CallId")} = h.{Col("CallId")}
+				SELECT h.{Col("CallId")}, h.{Col("PreviousNumber")}, h.{Col("Number")}, h.{Col("ChangedOn")},
+					h.{Col("OperationId")}, h.{Col("UserId")}, h.{Col("Reason")}, @Deleted AS {Col("IsCurrent")}, h.{Col("HistoryId")}
+				FROM {history} h{hold} JOIN {calls} c{hold} ON c.{Col("DepartmentId")} = h.{Col("DepartmentId")} AND c.{Col("CallId")} = h.{Col("CallId")}
 				WHERE h.{Col("DepartmentId")} = @DepartmentId AND c.{Col("IsDeleted")} = @Deleted AND {UnprotectedCall("c")}
 					AND (h.{Col("PreviousNumberKey")} = @Key OR h.{Col("NumberKey")} = @Key
 						OR (h.{Col("PreviousNumberKey")} IS NULL AND h.{Col("LoggedOn")} IS NULL) OR h.{Col("NumberKey")} IS NULL)
-				ORDER BY h.{Col("ChangedOn")} DESC, h.{Col("HistoryId")} DESC
-				""", filter, cancellationToken);
-			var matches = entries.Where(e => DepartmentNumberKey.Normalize(e.PreviousNumber) == canonical ||
-				DepartmentNumberKey.Normalize(e.Number) == canonical).ToList();
-
-			var lookup = await IsReassignmentAvailableAsync(departmentId, cancellationToken)
-				? $"JOIN {Tbl("DepartmentNumberOwners")} o ON o.{Col("DepartmentId")} = c.{Col("DepartmentId")} AND o.{Col("Family")} = 'call' " +
-					$"AND o.{Col("NumberKey")} = @Key AND o.{Col("OwnerId")} = CAST(c.{Col("CallId")} AS varchar(128)) AND o.{Col("SourceTable")} = @Source"
-				: "";
-			var current = await QueryAsync<CallNumberHistoryEntry>($"""
-				SELECT c.{Col("CallId")}, c.{Col("Number")} FROM {calls} c {lookup}
+				UNION ALL
+				SELECT c.{Col("CallId")}, NULL, c.{Col("Number")}, NULL, NULL, NULL, NULL, @Current, NULL
+				FROM {calls} c{hold}
 				WHERE c.{Col("DepartmentId")} = @DepartmentId AND c.{Col("IsDeleted")} = @Deleted AND c.{Col("Number")} IS NOT NULL
 					AND {UnprotectedCall("c")}
+					AND (NOT EXISTS (SELECT 1 FROM {activations}{hold} WHERE {Col("DepartmentId")} = @DepartmentId AND {Col("Family")} = 'call')
+						OR EXISTS (SELECT 1 FROM {owners} o{hold} WHERE o.{Col("DepartmentId")} = @DepartmentId
+							AND o.{Col("Family")} = 'call' AND o.{Col("NumberKey")} = @Key
+							AND o.{Col("OwnerId")} = CAST(c.{Col("CallId")} AS varchar(128)) AND o.{Col("SourceTable")} = @Source))
+				ORDER BY {Col("IsCurrent")}, {Col("ChangedOn")} DESC, {Col("HistoryId")} DESC
 				""", filter, cancellationToken);
-			foreach (var entry in current)
-			{
-				if (DepartmentNumberKey.Normalize(entry.Number) != canonical)
-					continue;
-				entry.IsCurrent = true;
-				matches.Add(entry);
-			}
-			return matches;
+			return entries.Where(entry => DepartmentNumberKey.Normalize(entry.Number) == canonical ||
+				(!entry.IsCurrent && DepartmentNumberKey.Normalize(entry.PreviousNumber) == canonical)).ToList();
 		}
 
 		private static string Like(string text) => Queries.Calls.SearchCallsQuery.EscapeLike(text).Replace("?", "_");

@@ -2857,6 +2857,12 @@
   <data name="CallRenumberStateDenied" xml:space="preserve">
     <value>Autorización caducada</value>
   </data>
+  <data name="CallRenumberStateRefreshFailed" xml:space="preserve">
+    <value>Error al actualizar</value>
+  </data>
+  <data name="CallRenumberResumeRefresh" xml:space="preserve">
+    <value>Reanudar la actualización</value>
+  </data>
   <data name="CallRenumberStateFailed" xml:space="preserve">
     <value>Error</value>
   </data>

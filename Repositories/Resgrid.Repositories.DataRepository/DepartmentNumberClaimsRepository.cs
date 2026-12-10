@@ -64,6 +64,26 @@ namespace Resgrid.Repositories.DataRepository
 				$"WHERE {Col("DepartmentId")} = @DepartmentId AND {Col("Family")} = @Family",
 				new { DepartmentId = departmentId, Family = family }, cancellationToken) != 0;
 
+		public async Task<IReadOnlyList<string>> ReadOccupiedNumbersAsync(int departmentId, string family, CancellationToken cancellationToken)
+		{
+			if (!Sources.TryGetValue(family, out var sources))
+				throw new ArgumentException("Choose a supported numbering family.", nameof(family));
+
+			var selects = new List<string>
+			{
+				$"SELECT {Col("CanonicalNumber")} FROM {Tbl("DepartmentNumberClaims")} WHERE {Col("DepartmentId")} = @DepartmentId AND {Col("Family")} = @Family"
+			};
+			if (!await IsActiveAsync(departmentId, family, cancellationToken))
+			{
+				foreach (var (source, column, fallback) in sources)
+				{
+					var number = NumberColumn(family, column, fallback);
+					selects.Add($"SELECT {number} FROM {Tbl(source)} WHERE {Col("DepartmentId")} = @DepartmentId AND {number} IS NOT NULL");
+				}
+			}
+			return (await QueryAsync<string>(string.Join(" UNION ALL ", selects), new { DepartmentId = departmentId, Family = family }, cancellationToken)).ToList();
+		}
+
 		public async Task<bool> TryReserveAsync(int departmentId, string family, string number, CancellationToken cancellationToken = default)
 		{
 			if (!Sources.TryGetValue(family, out var sources) || string.IsNullOrWhiteSpace(number))

@@ -736,7 +736,7 @@ namespace Resgrid.Services.Onboarding
 				? Proposed("records." + ImportConfigurationCatalog.RecordTypeSlug(type) + ".prefix")
 				: string.Empty;
 			var sharedNext = accepted.Keys.Select(ImportConfigurationCatalog.Find)
-				.Where(item => item?.Group == ImportConfigurationGroups.Records && item.Kind == ImportConfigurationValueKind.Integer
+				.Where(item => item is { Group: ImportConfigurationGroups.Records, Kind: ImportConfigurationValueKind.Integer }
 					&& ImportConfigurationCatalog.NumberedRecordTypes.Contains(item.Target) && Changes(item.Key))
 				.GroupBy(item => (item.StationGroupId, Prefix: SequenceOf(item.Target).ToUpperInvariant()))
 				.Where(group => group.Select(item => accepted[item.Key]).Distinct(StringComparer.Ordinal).Count() > 1)

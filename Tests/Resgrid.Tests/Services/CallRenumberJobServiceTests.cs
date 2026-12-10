@@ -107,7 +107,7 @@ namespace Resgrid.Tests.Services
 		}
 
 		[Test, NonParallelizable]
-		public async Task Failed_client_delivery_retries_projection_work_without_reapplying_numbers()
+		public async Task Failed_client_delivery_resumes_after_committed_projection_and_previous_delivery()
 		{
 			var enabled = SystemBehaviorConfig.CacheEnabled;
 			try
@@ -122,19 +122,41 @@ namespace Resgrid.Tests.Services
 				cache.Setup(c => c.SetStringAsync("CallNumberVersion_26", job.JobId.ToString("N"), It.IsAny<TimeSpan>())).ReturnsAsync(true);
 				var search = new Mock<ISearchProjectionService>();
 				var events = new Mock<IEventAggregator>();
-				events.Setup(e => e.SendMessageAsync(new CallNumberChangedEvent(17, 26)))
+				var nextCall = new Call { DepartmentId = 17, CallId = 27 };
+				calls.Setup(c => c.GetByIdAsync(27)).ReturnsAsync(nextCall);
+				cache.Setup(c => c.SetStringAsync("CallNumberVersion_27", job.JobId.ToString("N"), It.IsAny<TimeSpan>())).ReturnsAsync(true);
+				events.Setup(e => e.SendMessageAsync(new CallNumberChangedEvent(17, 27, job.JobId)))
 					.ThrowsAsync(new InvalidOperationException("Client delivery temporarily unavailable."));
-				_jobs.Setup(j => j.LockNextAsync(It.IsAny<DateTime>(), default)).ReturnsAsync(job);
-				_jobs.Setup(j => j.GetChangesAsync(17, job.JobId, 0, 50, default)).ReturnsAsync([new CallNumberChange { CallId = 26 }]);
+				var persisted = job;
+				_jobs.Setup(j => j.LockNextAsync(It.IsAny<DateTime>(), default)).ReturnsAsync(() => persisted);
+				_jobs.Setup(j => j.SaveProgressAsync(It.IsAny<CallRenumberJob>(), default))
+					.Callback((CallRenumberJob progress, CancellationToken _) => persisted = progress)
+					.Returns(Task.CompletedTask);
+				_jobs.Setup(j => j.GetChangesAsync(17, job.JobId, 0, 50, default))
+					.ReturnsAsync([new CallNumberChange { CallId = 26 }, new CallNumberChange { CallId = 27 }]);
+				_jobs.Setup(j => j.GetChangesAsync(17, job.JobId, 0, 1, default)).ReturnsAsync([new CallNumberChange { CallId = 26 }]);
+				_jobs.Setup(j => j.GetChangesAsync(17, job.JobId, 26, 1, default)).ReturnsAsync([new CallNumberChange { CallId = 27 }]);
 				var worker = new CallRenumberJobService(_jobs.Object, _numbering.Object, _unit.Object, _authorization.Object,
 					calls.Object, cache.Object, search.Object, events: events.Object);
 
 				(await worker.ProcessNextAsync(default)).Should().BeTrue();
+				persisted.LastProjectedCallId.Should().Be(27);
+				persisted.LastNotifiedCallId.Should().Be(0);
+				events.Verify(e => e.SendMessageAsync(It.IsAny<CallNumberChangedEvent>()), Times.Never);
+
+				(await worker.ProcessNextAsync(default)).Should().BeTrue();
+				persisted.LastNotifiedCallId.Should().Be(26);
+				(await worker.ProcessNextAsync(default)).Should().BeTrue();
+				(await worker.ProcessNextAsync(default)).Should().BeTrue();
+				persisted.LastNotifiedCallId.Should().Be(26);
+
+				events.Verify(e => e.SendMessageAsync(new CallNumberChangedEvent(17, 26, job.JobId)), Times.Once);
+				events.Verify(e => e.SendMessageAsync(new CallNumberChangedEvent(17, 27, job.JobId)), Times.Exactly(2));
 				search.Verify(s => s.ProjectCallForMaintenanceAsync(call, default), Times.Once);
 				cache.Verify(c => c.SetStringAsync("CallNumberVersion_26", job.JobId.ToString("N"), It.IsAny<TimeSpan>()), Times.Once);
 				_numbering.Verify(n => n.ApplyQueuedRenumberAsync(It.IsAny<CallRenumberJob>(), default), Times.Never);
-				_jobs.Verify(j => j.SaveProgressAsync(It.IsAny<CallRenumberJob>(), default), Times.Never);
-				_jobs.Verify(j => j.RecordFailureAsync(job, It.IsAny<DateTime>(), default), Times.Once);
+				_jobs.Verify(j => j.SaveProgressAsync(It.IsAny<CallRenumberJob>(), default), Times.Exactly(2));
+				_jobs.Verify(j => j.RecordFailureAsync(persisted, It.IsAny<DateTime>(), default), Times.Exactly(2));
 			}
 			finally { SystemBehaviorConfig.CacheEnabled = enabled; }
 		}

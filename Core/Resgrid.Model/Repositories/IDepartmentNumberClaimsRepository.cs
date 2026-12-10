@@ -20,6 +20,8 @@ namespace Resgrid.Model.Repositories
 
 		Task<int> ReserveCallChangesAsync(int departmentId, IReadOnlyList<CallNumberChange> changes, CancellationToken cancellationToken);
 
+		Task<IReadOnlyList<string>> ReadOccupiedNumbersAsync(int departmentId, string family, CancellationToken cancellationToken);
+
 		Task<bool> TryReserveAsync(int departmentId, string family, string number, CancellationToken cancellationToken = default);
 	}
 }

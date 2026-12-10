@@ -2,6 +2,7 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.VisualBasic;
 using MongoDB.Driver;
@@ -152,6 +153,21 @@ namespace Resgrid.Services
 				return false;
 
 			return true;
+		}
+
+		public async Task<HashSet<int>> GetViewableCallIdsAsync(string userId, IEnumerable<int> callIds, CancellationToken cancellationToken)
+		{
+			var ids = callIds.Distinct().ToArray();
+			if (ids.Length == 0)
+				return [];
+
+			var department = await _departmentsService.GetDepartmentByUserIdAsync(userId);
+			if (department == null)
+				return [];
+
+			var calls = await _callsService.GetCallRowsByIdsAsync(department.DepartmentId, ids, cancellationToken);
+			var visible = await _dispatchScopeService.FilterCallsForUserAsync(department.DepartmentId, userId, calls);
+			return visible.Select(call => call.CallId).ToHashSet();
 		}
 
 		public async Task<bool> CanUserEditCallAsync(string userId, int callId)

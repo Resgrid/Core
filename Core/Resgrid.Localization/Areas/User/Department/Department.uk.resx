@@ -2799,6 +2799,12 @@
   <data name="CallRenumberStateDenied" xml:space="preserve">
     <value>Строк дії дозволу минув</value>
   </data>
+  <data name="CallRenumberStateRefreshFailed" xml:space="preserve">
+    <value>Не вдалося оновити</value>
+  </data>
+  <data name="CallRenumberResumeRefresh" xml:space="preserve">
+    <value>Продовжити оновлення</value>
+  </data>
   <data name="CallRenumberStateFailed" xml:space="preserve">
     <value>Помилка</value>
   </data>

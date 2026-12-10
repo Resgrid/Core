@@ -2799,6 +2799,12 @@
   <data name="CallRenumberStateDenied" xml:space="preserve">
     <value>Autorisation expirée</value>
   </data>
+  <data name="CallRenumberStateRefreshFailed" xml:space="preserve">
+    <value>Échec de l’actualisation</value>
+  </data>
+  <data name="CallRenumberResumeRefresh" xml:space="preserve">
+    <value>Reprendre l’actualisation</value>
+  </data>
   <data name="CallRenumberStateFailed" xml:space="preserve">
     <value>Échec</value>
   </data>

@@ -59,10 +59,11 @@ namespace Resgrid.Repositories.DataRepository
 				"NextAttemptOn", "ReverseJobId", "Calls", "Changed", "LastProjectedCallId", "Failures", "State");
 			var admissionLock = IsPostgres ? "" : " WITH (UPDLOCK, HOLDLOCK)";
 			var sql = $"INSERT INTO {Jobs} ({columns}) SELECT {fields} WHERE NOT EXISTS " +
-				$"(SELECT 1 FROM {Jobs}{admissionLock} WHERE {Col("JobId")} = @JobId OR ({Col("DepartmentId")} = @DepartmentId AND {Col("State")} IN (0, 1)))";
+				$"(SELECT 1 FROM {Jobs}{admissionLock} WHERE {Col("JobId")} = @JobId OR ({Col("DepartmentId")} = @DepartmentId AND {Col("State")} IN (0, 1, @RefreshFailed)))";
 			return await ExecuteAsync(sql, new
 			{
 				job.JobId, job.DepartmentId, job.UserId, job.Reason, job.Fingerprint, job.ReverseJobId, job.ReferenceIsCurrent, job.IsReassignment,
+				RefreshFailed = CallRenumberJobState.RefreshFailed,
 				ReferenceUtc = DatabaseTimestamp(job.ReferenceUtc), CreatedOn = DatabaseTimestamp(job.CreatedOn),
 				ApprovedOn = job.ApprovedOn.HasValue ? DatabaseTimestamp(job.ApprovedOn.Value) : (DateTime?)null,
 				ExpiresOn = DatabaseTimestamp(job.ExpiresOn), NextAttemptOn = DatabaseTimestamp(job.NextAttemptOn)
@@ -92,9 +93,9 @@ namespace Resgrid.Repositories.DataRepository
 		public async Task SaveProgressAsync(CallRenumberJob job, CancellationToken cancellationToken)
 		{
 			await ExecuteAsync($"UPDATE {Jobs} SET {Col("State")} = @State, {Col("FinishedOn")} = @FinishedOn, {Col("FromDate")} = @FromDate, " +
-				$"{Col("Calls")} = @Calls, {Col("Changed")} = @Changed, {Col("LastProjectedCallId")} = @LastProjectedCallId, {Col("Failures")} = 0, {Col("NextAttemptOn")} = @NextAttemptOn " +
+				$"{Col("Calls")} = @Calls, {Col("Changed")} = @Changed, {Col("LastProjectedCallId")} = @LastProjectedCallId, {Col("LastNotifiedCallId")} = @LastNotifiedCallId, {Col("Failures")} = 0, {Col("NextAttemptOn")} = @NextAttemptOn " +
 				$"WHERE {Col("JobId")} = @JobId AND {Col("DepartmentId")} = @DepartmentId",
-				new { job.DepartmentId, job.JobId, job.State, job.Calls, job.Changed, job.LastProjectedCallId,
+				new { job.DepartmentId, job.JobId, job.State, job.Calls, job.Changed, job.LastProjectedCallId, job.LastNotifiedCallId,
 					FinishedOn = job.FinishedOn.HasValue ? DatabaseTimestamp(job.FinishedOn.Value) : (DateTime?)null,
 					FromDate = job.FromDate.HasValue ? DatabaseTimestamp(job.FromDate.Value) : (DateTime?)null,
 					NextAttemptOn = DatabaseTimestamp(job.NextAttemptOn) }, cancellationToken);
@@ -106,18 +107,27 @@ namespace Resgrid.Repositories.DataRepository
 				new { JobId = jobId, DepartmentId = departmentId, Now = DatabaseTimestamp(utcNow),
 					Canceled = CallRenumberJobState.Canceled, Queued = CallRenumberJobState.Queued }, cancellationToken) == 1;
 
+		public async Task<bool> ResumeRefreshAsync(int departmentId, Guid jobId, DateTime utcNow, CancellationToken cancellationToken)
+			=> await ExecuteAsync($"UPDATE {Jobs} SET {Col("State")} = @Refreshing, {Col("Failures")} = 0, " +
+				$"{Col("NextAttemptOn")} = @Now, {Col("FinishedOn")} = NULL WHERE {Col("JobId")} = @JobId " +
+				$"AND {Col("DepartmentId")} = @DepartmentId AND {Col("State")} = @RefreshFailed",
+				new { JobId = jobId, DepartmentId = departmentId, Now = DatabaseTimestamp(utcNow),
+					Refreshing = CallRenumberJobState.Refreshing, RefreshFailed = CallRenumberJobState.RefreshFailed }, cancellationToken) == 1;
+
 		public async Task RecordFailureAsync(CallRenumberJob job, DateTime utcNow, CancellationToken cancellationToken)
 		{
 			var count = job.Failures + 1;
-			var failed = job.State == CallRenumberJobState.Queued && count >= 5;
+			var failed = count >= 5;
+			var state = !failed ? job.State : job.State == CallRenumberJobState.Refreshing
+				? CallRenumberJobState.RefreshFailed : CallRenumberJobState.Failed;
 			var affected = await ExecuteAsync($"UPDATE {Jobs} SET {Col("Failures")} = @Count, {Col("NextAttemptOn")} = @RetryAt, " +
 				$"{Col("State")} = @State, {Col("FinishedOn")} = @Finished WHERE {Col("JobId")} = @JobId AND {Col("DepartmentId")} = @DepartmentId " +
-				$"AND {Col("State")} = @Previous AND {Col("Failures")} = @Expected AND {Col("LastProjectedCallId")} = @LastProjectedCallId",
+				$"AND {Col("State")} = @Previous AND {Col("Failures")} = @Expected AND {Col("LastProjectedCallId")} = @LastProjectedCallId AND {Col("LastNotifiedCallId")} = @LastNotifiedCallId",
 				new { job.JobId, job.DepartmentId, Count = count, RetryAt = DatabaseTimestamp(utcNow.AddMinutes(Math.Min(30, count))),
-					State = failed ? CallRenumberJobState.Failed : job.State, Finished = failed ? DatabaseTimestamp(utcNow) : (DateTime?)null,
-					Previous = job.State, Expected = job.Failures, job.LastProjectedCallId }, cancellationToken);
+					State = state, Finished = failed ? DatabaseTimestamp(utcNow) : (DateTime?)null,
+					Previous = job.State, Expected = job.Failures, job.LastProjectedCallId, job.LastNotifiedCallId }, cancellationToken);
 			if (affected == 1)
-				await AppendAuditAsync(job.DepartmentId, job.JobId, job.UserId, failed ? "Failed" : "Retry", job.Reason, cancellationToken);
+				await AppendAuditAsync(job.DepartmentId, job.JobId, job.UserId, failed ? state.ToString() : "Retry", job.Reason, cancellationToken);
 		}
 
 		public async Task<List<CallNumberChange>> GetChangesAsync(int departmentId, Guid jobId, int afterCallId, int take, CancellationToken cancellationToken)

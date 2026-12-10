@@ -219,10 +219,10 @@
                             <div class="form-group">
                                 <label class="col-sm-2 control-label">@localizer["CallNumberRenumber"]</label>
                                 <div class="col-sm-10">
-                                    <button type="submit" class="btn btn-white" form="call-number-renumber-form" id="call-number-renumber" data-save-first="@localizer["CallRenumberSaveFirst"]">@localizer["CallRenumberPreview"]</button>
+                                    <button type="submit" class="btn btn-white" form="call-number-renumber-form" id="call-number-renumber" disabled="@(ViewData["CallNumberPreviewDisabled"] is true)" data-save-first="@localizer["CallRenumberSaveFirst"]">@localizer[ViewData["CallNumberPreviewDisabled"] is true ? "CallRenumberSaveFirst" : "CallRenumberPreview"]</button>
                                     @if (Resgrid.Config.WorkerConfig.CallRenumberingEnabled && Resgrid.Config.WorkerConfig.CallNumberReassignmentEnabled)
                                     {
-                                        <button type="submit" class="btn btn-white" form="call-number-renumber-form" id="call-number-reassign" name="reassign" value="true">@localizer["CallNumberReassignmentPreview"]</button>
+                                        <button type="submit" class="btn btn-white" form="call-number-renumber-form" id="call-number-reassign" disabled="@(ViewData["CallNumberPreviewDisabled"] is true)" name="reassign" value="true">@localizer["CallNumberReassignmentPreview"]</button>
                                     }
                                     <label for="call-renumber-date">@localizer["CallRenumberDate"]</label>
                                     <input type="date" id="call-renumber-date" name="referenceUtc" form="call-number-renumber-form" />

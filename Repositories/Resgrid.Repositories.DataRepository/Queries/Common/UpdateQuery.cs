@@ -39,7 +39,16 @@ namespace Resgrid.Repositories.DataRepository.Queries.Common
 	                                         $"{_sqlConfiguration.ParameterNotation}{idName}");
 
 			if (entity is Call)
-				query += $" AND {(_sqlConfiguration is Servers.SqlServer.SqlServerConfiguration ? "[DepartmentId]" : "DepartmentId")} = {_sqlConfiguration.ParameterNotation}DepartmentId";
+			{
+				var sqlServer = _sqlConfiguration is Servers.SqlServer.SqlServerConfiguration;
+				query += $" AND {(sqlServer ? "[DepartmentId]" : "DepartmentId")} = {_sqlConfiguration.ParameterNotation}DepartmentId";
+				if (sqlServer)
+					query = "DECLARE @UpdatedCall TABLE (Number nvarchar(max)); "
+						+ query.Insert(query.LastIndexOf(" WHERE ", System.StringComparison.Ordinal), " OUTPUT inserted.[Number] INTO @UpdatedCall")
+						+ "; SELECT Number FROM @UpdatedCall;";
+				else
+					query += " RETURNING number AS \"Number\"";
+			}
 
             return query;
         }

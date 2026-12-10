@@ -1301,11 +1301,14 @@ namespace Resgrid.Web.Areas.User.Controllers
 			// left in its box would be resubmitted against whichever row lands there. A refused pattern, year start or prefix
 			// stays for correcting (either refusal saves nothing in setting 72, so both keep what was typed).
 			var numberingRefused = !numbering.Accepted || !otherNumbers.Accepted;
+			if (numberingRefused && !numbering.Stale && !otherNumbers.Stale && !string.IsNullOrEmpty(model.NumberingSettingsRevision))
+				after.NumberingSettingsRevision = model.NumberingSettingsRevision;
 			foreach (var key in ModelState.Keys.Where(k => k.StartsWith(nameof(RecordsSettingsView.NextNumbers), StringComparison.Ordinal)
 				|| k.StartsWith(nameof(RecordsSettingsView.NumberPrefixes), StringComparison.Ordinal)
 				|| k.StartsWith(nameof(RecordsSettingsView.OtherNumbers), StringComparison.Ordinal)
 				|| k == nameof(RecordsSettingsView.SequenceWidth) || k == nameof(RecordsSettingsView.NumberingYear)
-				|| (!numberingRefused && (k == nameof(RecordsSettingsView.NumberPattern) || k == nameof(RecordsSettingsView.NumberingYearStartMonth)
+				|| k == nameof(RecordsSettingsView.NumberingSettingsRevision)
+				|| ((!numberingRefused || numbering.Stale || otherNumbers.Stale) && (k == nameof(RecordsSettingsView.NumberPattern) || k == nameof(RecordsSettingsView.NumberingYearStartMonth)
 					|| k == nameof(RecordsSettingsView.NumberingYearStartDay) || k == nameof(RecordsSettingsView.NumberingYearLabel)))).ToList())
 				ModelState.Remove(key);
 			foreach (var row in after.NumberPrefixes.Where(r => numbering.PrefixesRejected.Contains(r.DefinitionKey)))
@@ -1314,7 +1317,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			foreach (var row in after.OtherNumbers)
 			{
 				var typed = model.OtherNumbers?.FirstOrDefault(p => p != null && p.Kind == row.Kind);
-				if (typed != null && (numberingRefused || otherNumbers.PatternsRejected.Contains(row.Kind)))
+				if (typed != null && !numbering.Stale && !otherNumbers.Stale && (numberingRefused || otherNumbers.PatternsRejected.Contains(row.Kind)))
 				{
 					row.Pattern = typed.Pattern;
 					row.SequenceWidth = typed.SequenceWidth;

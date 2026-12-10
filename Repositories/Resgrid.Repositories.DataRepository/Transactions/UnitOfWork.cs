@@ -1,5 +1,6 @@
 ﻿using Resgrid.Model.Repositories.Connection;
 using Resgrid.Model.Repositories.Queries;
+using System;
 using System.Data.Common;
 using System.Threading;
 using System.Threading.Tasks;
@@ -11,6 +12,7 @@ namespace Resgrid.Repositories.DataRepository.Transactions
 	{
 		private readonly IConnectionProvider _connectionProvider;
 		private readonly SemaphoreSlim _semaphore;
+		private Action _afterCommit;
 		public UnitOfWork(IConnectionProvider connProvider)
 		{
 			_connectionProvider = connProvider;
@@ -22,6 +24,38 @@ namespace Resgrid.Repositories.DataRepository.Transactions
 		public DbConnection Connection { get; private set; }
 
 		public void CommitChanges() => Complete(true);
+
+		public async Task CommitChangesAsync(CancellationToken cancellationToken = default)
+		{
+			Action afterCommit;
+			await _semaphore.WaitAsync(cancellationToken);
+			try
+			{
+				try
+				{
+					if (Transaction != null)
+						await Transaction.CommitAsync(cancellationToken);
+					afterCommit = _afterCommit;
+				}
+				finally { Reset(); }
+			}
+			finally { _semaphore.Release(); }
+			afterCommit?.Invoke();
+		}
+
+		public bool TryDeferUntilCommit(Action action)
+		{
+			ArgumentNullException.ThrowIfNull(action);
+			_semaphore.Wait();
+			try
+			{
+				if (Transaction == null)
+					return false;
+				_afterCommit += action;
+				return true;
+			}
+			finally { _semaphore.Release(); }
+		}
 
 		public DbConnection CreateOrGetConnection()
 		{
@@ -68,13 +102,24 @@ namespace Resgrid.Repositories.DataRepository.Transactions
 
 		private void Complete(bool commit)
 		{
+			Action afterCommit = null;
 			_semaphore.Wait();
 			try
 			{
-				try { if (commit) Transaction?.Commit(); else Transaction?.Rollback(); }
+				try
+				{
+					if (commit)
+					{
+						Transaction?.Commit();
+						afterCommit = _afterCommit;
+					}
+					else
+						Transaction?.Rollback();
+				}
 				finally { Reset(); }
 			}
 			finally { _semaphore.Release(); }
+			afterCommit?.Invoke();
 		}
 
 		private void Reset()
@@ -83,6 +128,7 @@ namespace Resgrid.Repositories.DataRepository.Transactions
 			var connection = Connection;
 			Transaction = null;
 			Connection = null;
+			_afterCommit = null;
 			try { transaction?.Dispose(); }
 			finally { connection?.Dispose(); }
 		}

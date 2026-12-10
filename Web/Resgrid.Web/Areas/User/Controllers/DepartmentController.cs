@@ -1362,7 +1362,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			}
 			catch (InvalidOperationException ex)
 			{
-				Logging.LogException(ex);
+				Logging.LogError(ex, $"Could not preview call renumbering for department {DepartmentId}, user {UserId}.");
 				TempData[CallNumberRenumberErrorKey] = _departmentLocalizer["CallRenumberPreviewFailed"].Value;
 				return RedirectToAction(nameof(CallSettings));
 			}
@@ -1399,7 +1399,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		{
 			if (!await _callRenumberJobService.CanManageAsync(UserId, DepartmentId))
 				return Unauthorized();
-			return View();
+			return View(await _featureToggleService.IsEnabledAsync(FeatureFlagKeys.RecordsSystem, DepartmentId));
 		}
 
 		[HttpGet]
@@ -1420,6 +1420,17 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (!await _callRenumberJobService.CanManageAsync(UserId, DepartmentId))
 				return Unauthorized();
 			await _callRenumberJobService.CancelAsync(DepartmentId, UserId, jobId, cancellationToken);
+			return RedirectToAction(nameof(CallRenumberJobs));
+		}
+
+		[HttpPost]
+		[ValidateAntiForgeryToken]
+		[Authorize(Policy = ResgridResources.Department_Update)]
+		public async Task<IActionResult> ResumeCallRenumberRefresh(Guid jobId, CancellationToken cancellationToken)
+		{
+			if (!await _callRenumberJobService.CanManageAsync(UserId, DepartmentId))
+				return Unauthorized();
+			await _callRenumberJobService.ResumeRefreshAsync(DepartmentId, UserId, jobId, cancellationToken);
 			return RedirectToAction(nameof(CallRenumberJobs));
 		}
 
@@ -1538,15 +1549,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return Unauthorized();
 
 			var history = await _callNumberingService.FindCallNumberHistoryAsync(DepartmentId, number, cancellationToken);
-			var visible = new List<CallNumberHistoryEntry>();
-			foreach (var group in history.GroupBy(entry => entry.CallId))
-			{
-				if (await _authorizationService.CanUserViewCallAsync(UserId, group.Key))
-					visible.AddRange(group);
-			}
+			var authorizedIds = await _authorizationService.GetViewableCallIdsAsync(UserId, history.Select(entry => entry.CallId), cancellationToken);
 
 			ViewData["Number"] = number;
-			return View(visible.OrderByDescending(entry => entry.IsCurrent).ThenByDescending(entry => entry.ChangedOn).ToList());
+			return View(history.Where(entry => authorizedIds.Contains(entry.CallId))
+				.OrderByDescending(entry => entry.IsCurrent).ThenByDescending(entry => entry.ChangedOn).ToList());
 		}
 
 		private const string CallNumberRenumberMessageKey = "CallNumberRenumberMessage";
@@ -1676,6 +1683,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return View(model);
 			}
 
+			ViewData["CallNumberPreviewDisabled"] = true;
 			await FillCallNumberingAsync(model);
 			return View(model);
 		}
@@ -1702,8 +1710,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 			}, cancellationToken);
 
 			var rejected = result.PatternRejected || result.YearStartRejected || result.Stale || result.NextNotApplied || result.BelowCurrent != null;
-			var rejectedPattern = rejected ? model.CallNumberPattern : null;
-			var rejectedYearStart = rejected ? new[] { model.CallNumberYearStartMonth, model.CallNumberYearStartDay, model.CallNumberYearLabel } : null;
+			ViewData["CallNumberPreviewDisabled"] = rejected;
+			var keepSubmitted = rejected && !result.Stale;
+			var submittedRevision = model.CallNumberSettingsRevision;
+			var rejectedPattern = keepSubmitted ? model.CallNumberPattern : null;
+			var rejectedYearStart = keepSubmitted ? new[] { model.CallNumberYearStartMonth, model.CallNumberYearStartDay, model.CallNumberYearLabel } : null;
 			await FillCallNumberingAsync(model);
 
 			if (!rejected)
@@ -1728,8 +1739,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 				model.ErrorMessage = string.Join(" ", errors);
 
 			// A refused save keeps what was typed (pattern and year start) for correcting.
-			foreach (var key in ModelState.Keys.Where(k => k.StartsWith("CallNumber", StringComparison.Ordinal) && (!rejected || !RejectedCallNumberFields.Contains(k))).ToList())
+			foreach (var key in ModelState.Keys.Where(k => k.StartsWith("CallNumber", StringComparison.Ordinal) && (!keepSubmitted || !RejectedCallNumberFields.Contains(k))).ToList())
 				ModelState.Remove(key);
+			if (keepSubmitted && !string.IsNullOrEmpty(submittedRevision))
+				model.CallNumberSettingsRevision = submittedRevision;
 			if (rejectedPattern != null)
 				model.CallNumberPattern = rejectedPattern;
 			if (rejectedYearStart != null)
@@ -1784,6 +1797,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			}, cancellationToken);
 
 			var posted = model.Rows ?? new List<DocumentNumberRow>();
+			var submittedRevision = model.SettingsRevision;
 			var postedYearStart = new[] { model.YearStartMonth, model.YearStartDay, model.YearLabel };
 			// Show what was saved, not what was posted: a raised number left in its box would be resubmitted. A refused year start
 			// or pattern stays in its box for correcting.
@@ -1791,8 +1805,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 			model = new DocumentNumberingView();
 			await FillDocumentNumberingAsync(model);
 
-			if (!result.Accepted)
+			if (!result.Accepted && !result.Stale)
 			{
+				if (!string.IsNullOrEmpty(submittedRevision))
+					model.SettingsRevision = submittedRevision;
 				model.YearStartMonth = postedYearStart[0];
 				model.YearStartDay = postedYearStart[1];
 				model.YearLabel = postedYearStart[2];
@@ -1800,7 +1816,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			foreach (var row in model.Rows)
 			{
 				var typed = posted.FirstOrDefault(p => p != null && p.Kind == row.Kind);
-				if (typed != null && !result.Accepted)
+				if (typed != null && !result.Accepted && !result.Stale)
 				{
 					row.Pattern = typed.Pattern;
 					row.SequenceWidth = typed.SequenceWidth;

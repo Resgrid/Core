@@ -2799,6 +2799,12 @@
   <data name="CallRenumberStateDenied" xml:space="preserve">
     <value>Uprawnienia wygasły</value>
   </data>
+  <data name="CallRenumberStateRefreshFailed" xml:space="preserve">
+    <value>Odświeżanie nie powiodło się</value>
+  </data>
+  <data name="CallRenumberResumeRefresh" xml:space="preserve">
+    <value>Wznów odświeżanie</value>
+  </data>
   <data name="CallRenumberStateFailed" xml:space="preserve">
     <value>Niepowodzenie</value>
   </data>

@@ -113,6 +113,20 @@ namespace Resgrid.Services
 			}, cancellationToken);
 		}
 
+		public async Task ResumeRefreshAsync(int departmentId, string userId, Guid jobId, CancellationToken cancellationToken)
+		{
+			if (!await CanManageAsync(userId, departmentId))
+				return;
+
+			await InTransactionAsync(async () =>
+			{
+				var resumed = await jobs.ResumeRefreshAsync(departmentId, jobId, DateTime.UtcNow, cancellationToken);
+				if (resumed)
+					await jobs.AppendAuditAsync(departmentId, jobId, userId, "RefreshResumed", null, cancellationToken);
+				return resumed;
+			}, cancellationToken);
+		}
+
 		private async Task<T> InTransactionAsync<T>(Func<Task<T>> operation, CancellationToken cancellationToken)
 		{
 			await unit.CreateOrGetConnectionAsync(cancellationToken);
@@ -200,6 +214,19 @@ namespace Resgrid.Services
 		{
 			const int batchSize = 50;
 			var progress = Copy(job);
+			if (job.LastNotifiedCallId < job.LastProjectedCallId)
+			{
+				// Committed history supplies the durable notification records. A delivery has its own progress
+				// transaction so a failure for a later call cannot roll back this acknowledgement.
+				var pending = await jobs.GetChangesAsync(job.DepartmentId, job.JobId, job.LastNotifiedCallId, 1, cancellationToken);
+				var change = pending.Single();
+				var call = await calls.GetByIdAsync(change.CallId);
+				if (events != null && call?.DepartmentId == job.DepartmentId)
+					await events.SendMessageAsync(new CallNumberChangedEvent(job.DepartmentId, call.CallId, job.JobId));
+				progress.LastNotifiedCallId = change.CallId;
+				return progress;
+			}
+
 			var page = await jobs.GetChangesAsync(job.DepartmentId, job.JobId, job.LastProjectedCallId, batchSize, cancellationToken);
 			foreach (var change in page)
 			{
@@ -208,14 +235,12 @@ namespace Resgrid.Services
 					throw new InvalidOperationException("Call number cache invalidation failed.");
 				var call = await calls.GetByIdAsync(change.CallId);
 				if (call?.DepartmentId == job.DepartmentId)
-				{
 					await search.ProjectCallForMaintenanceAsync(call, cancellationToken);
-					if (events != null)
-						await events.SendMessageAsync(new CallNumberChangedEvent(job.DepartmentId, call.CallId));
-				}
 				progress.LastProjectedCallId = change.CallId;
 			}
-			if (page.Count < batchSize)
+			if (events == null)
+				progress.LastNotifiedCallId = progress.LastProjectedCallId;
+			if (page.Count < batchSize && progress.LastNotifiedCallId == progress.LastProjectedCallId)
 			{
 				progress.State = CallRenumberJobState.Completed;
 				progress.FinishedOn = DateTime.UtcNow;
@@ -226,7 +251,8 @@ namespace Resgrid.Services
 		private static CallRenumberJob Copy(CallRenumberJob job) => new()
 		{
 			JobId = job.JobId, DepartmentId = job.DepartmentId, State = job.State, FromDate = job.FromDate,
-			Calls = job.Calls, Changed = job.Changed, NextAttemptOn = DateTime.UtcNow, LastProjectedCallId = job.LastProjectedCallId
+			Calls = job.Calls, Changed = job.Changed, NextAttemptOn = DateTime.UtcNow, LastProjectedCallId = job.LastProjectedCallId,
+			LastNotifiedCallId = job.LastNotifiedCallId
 		};
 	}
 }

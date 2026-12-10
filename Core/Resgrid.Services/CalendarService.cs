@@ -399,7 +399,9 @@ namespace Resgrid.Services
 				/* We need to convert the start time to the departments time zone so we can properly calculate the recurrences */
 				DateTime startTimeConverted = item.Start.TimeConverter(department);
 
-				var length = item.GetDifferenceBetweenStartAndEnd();
+				var length = item.IsAllDay
+					? item.End.TimeConverter(department).Date - startTimeConverted.Date
+					: item.GetDifferenceBetweenStartAndEnd();
 
 				if (item.RecurrenceType == (int)RecurrenceTypes.Weekly)
 				{ // Day of week (i.e. every Tuesday and Thursday)
@@ -413,7 +415,7 @@ namespace Resgrid.Services
 						{
 							if (day != null)
 							{
-								if (calendarItems.All(x => x.Start.Date != day.Value.Date))
+								if (calendarItems.All(x => x.Start.TimeConverter(department).Date != day.Value.Date))
 								{
 									/* Yea seems strange, but we need to try and retain the original time zone of the start time
 									 * so the time is correct when we convert it back to UTC */

@@ -164,7 +164,7 @@ namespace Resgrid.Services.Invoicing
 			{
 				var report = new DeploymentTimeReport
 				{
-					DeploymentId = deploymentId, DepartmentId = departmentId, ReportNumber = await _sequence.GetNextNumberAsync(departmentId, cancellationToken), ReportDate = day,
+					DeploymentId = deploymentId, DepartmentId = departmentId, ReportDate = day,
 					DeploymentUnitId = deploymentUnitId, DeploymentPersonnelId = deploymentPersonnelId,
 					Status = (int)DeploymentTimeReportStatuses.Draft, IncidentNumber = deployment.IncidentNumber, ResourceOrderNumber = deployment.ResourceOrderNumber,
 					RequestNumber = deployment.RequestNumber, CostCode = deployment.CostCode, PointOfHire = deployment.PointOfHire,
@@ -175,22 +175,13 @@ namespace Resgrid.Services.Invoicing
 					: await _documentNumbering.TakeCustomNumberAsync(departmentId, DocumentNumberKinds.TimeReport, report.AddedOn, cancellationToken);
 				if (report.DisplayNumber == null)
 				{
-					var floor = _documentNumbering == null ? 0 : await _documentNumbering.GetBuiltInFloorAsync(departmentId, DocumentNumberKinds.TimeReport, report.AddedOn);
-					if (floor > report.ReportNumber)
-						report.ReportNumber = await _sequence.TakeNextAtLeastAsync(departmentId, floor, cancellationToken);
-					for (var attempt = 0; attempt < DepartmentNumberAllocation.MaximumAttempts; attempt++)
-					{
-						var number = report.ReportNumber.ToString(System.Globalization.CultureInfo.InvariantCulture);
-						if (_documentNumbering == null || await _documentNumbering.TryReserveAsync(departmentId, DocumentNumberKinds.TimeReport, number, cancellationToken))
-						{
-							report.DisplayNumber = number;
-							break;
-						}
-						report.ReportNumber = await _sequence.GetNextNumberAsync(departmentId, cancellationToken);
-					}
-					if (report.DisplayNumber == null)
-						throw new InvalidOperationException("The numbering scope has too many occupied values.");
+					report.ReportNumber = await DepartmentNumberAllocation.TakeBuiltInAsync(_documentNumbering, departmentId, DocumentNumberKinds.TimeReport, report.AddedOn,
+						() => _sequence.GetNextNumberAsync(departmentId, cancellationToken),
+						minimum => _sequence.TakeNextAtLeastAsync(departmentId, minimum, cancellationToken), cancellationToken);
+					report.DisplayNumber = report.ReportNumber.ToString(System.Globalization.CultureInfo.InvariantCulture);
 				}
+				else
+					report.ReportNumber = await _sequence.GetNextNumberAsync(departmentId, cancellationToken);
 				var saved = await _reports.SaveOrUpdateAsync(report, cancellationToken);
 
 				// Prefill: one Deployment entry per active subject in the report's scope, copying the most recent earlier span for the same subject when there is one.

@@ -229,9 +229,16 @@ namespace Resgrid.Repositories.DataRepository
 
 					var query = _queryFactory.GetUpdateQuery<UpdateQuery, T>(entity);
 
-					var result = await x.ExecuteAsync(query, dynamicParameters, _unitOfWork.Transaction);
-					if (entity is Call && result == 0)
-						throw new InvalidOperationException("The call does not exist in this department.");
+					var command = new Dapper.CommandDefinition(query, dynamicParameters, _unitOfWork.Transaction, cancellationToken: cancellationToken);
+					if (entity is Call call)
+					{
+						var stored = await x.QuerySingleOrDefaultAsync<Call>(command);
+						if (stored == null)
+							throw new InvalidOperationException("The call does not exist in this department.");
+						call.Number = stored.Number;
+					}
+					else
+						await x.ExecuteAsync(command);
 
 
 					if (!firstLevelOnly)

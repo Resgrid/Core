@@ -2799,6 +2799,12 @@
   <data name="CallRenumberStateDenied" xml:space="preserve">
     <value>Behörigheten har upphört</value>
   </data>
+  <data name="CallRenumberStateRefreshFailed" xml:space="preserve">
+    <value>Uppdateringen misslyckades</value>
+  </data>
+  <data name="CallRenumberResumeRefresh" xml:space="preserve">
+    <value>Återuppta uppdateringen</value>
+  </data>
   <data name="CallRenumberStateFailed" xml:space="preserve">
     <value>Misslyckades</value>
   </data>

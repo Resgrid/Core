@@ -834,13 +834,14 @@ namespace Resgrid.Repositories.DataRepository
 			if (ids.Length == 0)
 				return [];
 
-			// PostgreSQL binds one array. SQL Server also binds the department and expands the IDs to individual parameters.
-			var assets = new List<LmsMediaAsset>();
-			foreach (var batch in ids.Chunk(IsPostgres ? ids.Length : 2000))
-				assets.AddRange(await QueryAsync<LmsMediaAsset>(
-					$"SELECT * FROM {Tbl("LmsMediaAssets")} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {InList("LmsMediaAssetId", "Ids")}",
-					new { DepartmentId = departmentId, Ids = batch }));
-			return assets;
+			// One parameter on both engines, including SQL Server's 2,100-parameter limit.
+			var filter = IsPostgres ? InList("LmsMediaAssetId", "Ids")
+				: $"{Col("LmsMediaAssetId")} IN (SELECT Id FROM OPENJSON(@Ids) WITH (Id int '$'))";
+			var parameters = IsPostgres
+				? (object)new { DepartmentId = departmentId, Ids = ids }
+				: new { DepartmentId = departmentId, Ids = System.Text.Json.JsonSerializer.Serialize(ids) };
+			return (await QueryAsync<LmsMediaAsset>(
+				$"SELECT * FROM {Tbl("LmsMediaAssets")} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {filter}", parameters)).ToList();
 		}
 
 		public async Task<List<LmsMediaAsset>> GetForDepartmentAsync(int departmentId)

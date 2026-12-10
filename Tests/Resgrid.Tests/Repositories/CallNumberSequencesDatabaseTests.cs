@@ -105,8 +105,8 @@ namespace Resgrid.Tests.Repositories
 
 			var source = new Mock<IMigrationSource>();
 			source.Setup(s => s.GetMigrations()).Returns(IsPostgres
-				? new IMigration[] { new M0264_AddCallNumberSequencesPg(), new M0269_ConvertNumberTextToCitextPg(), new M0468_AddDepartmentNumberClaimsPg(), new M0469_AddCallNumberHistoryPg(), new M0470_AddCallRenumberJobsPg(), new M0471_EnforceDepartmentNumberOwnershipPg(), new M0472_AddCallNumberTransfersPg(), new M0473_AddCallNumberReviewAuditPg() }
-				: new IMigration[] { new M0264_AddCallNumberSequences(), new M0269_ConvertNumberTextToCitext(), new M0468_AddDepartmentNumberClaims(), new M0469_AddCallNumberHistory(), new M0470_AddCallRenumberJobs(), new M0471_EnforceDepartmentNumberOwnership(), new M0472_AddCallNumberTransfers(), new M0473_AddCallNumberReviewAudit() });
+				? new IMigration[] { new M0264_AddCallNumberSequencesPg(), new M0269_ConvertNumberTextToCitextPg(), new M0468_AddDepartmentNumberClaimsPg(), new M0469_AddCallNumberHistoryPg(), new M0470_AddCallRenumberJobsPg(), new M0471_EnforceDepartmentNumberOwnershipPg(), new M0472_AddCallNumberTransfersPg(), new M0473_AddCallNumberReviewAuditPg(), new M0474_TrackCallRenumberNotificationsPg() }
+				: new IMigration[] { new M0264_AddCallNumberSequences(), new M0269_ConvertNumberTextToCitext(), new M0468_AddDepartmentNumberClaims(), new M0469_AddCallNumberHistory(), new M0470_AddCallRenumberJobs(), new M0471_EnforceDepartmentNumberOwnership(), new M0472_AddCallNumberTransfers(), new M0473_AddCallNumberReviewAudit(), new M0474_TrackCallRenumberNotifications() });
 			_runner = new ServiceCollection().AddFluentMigratorCore().ConfigureRunner(r =>
 			{
 				if (IsPostgres) r.AddPostgres(); else r.AddSqlServer();
@@ -199,6 +199,54 @@ namespace Resgrid.Tests.Repositories
 			preview.Should().HaveCount(100000);
 			preview[0].PreviousNumber.Should().Be("26-1");
 			TestContext.Progress.WriteLine($"{type} 100000 calls inserted in {inserted} ms, settings count in {counted - inserted} ms, preview read in {started.ElapsedMilliseconds - counted} ms");
+		}
+
+		[Test]
+		public async Task Settings_count_uses_the_exact_sequence_format()
+		{
+			var day = new DateTime(2026, 8, 1);
+			foreach (var number in new[] { "a_001", "A_001", "a_000", "a_2147483647", "a_2147483648", "aX001", "a_001 ", "a_0001" })
+				await SeedCallAsync(724, number, day);
+			await SeedCallAsync(724, "a_000", day.AddDays(-1));
+
+			var repository = Repository();
+
+			(await repository.CountCallsOutsideFormatAsync(724, "a_", "", 3, day, day.AddDays(1))).Should().Be(6);
+			(await repository.GetHighestIssuedTextAsync(724, "a_", "", day.AddDays(-1), day)).Should().BeNull();
+		}
+
+		[Test]
+		public async Task Refresh_failure_preserves_committed_progress_and_allows_resume()
+		{
+			var connections = Connections();
+			using var unit = new Resgrid.Repositories.DataRepository.Transactions.UnitOfWork(connections);
+			var jobs = new CallRenumberJobsRepository(connections, IsPostgres ? new PostgreSqlConfiguration() : new SqlServerConfiguration(),
+				unit, Mock.Of<IQueryFactory>());
+			var now = DateTime.UtcNow;
+			var job = new CallRenumberJob { JobId = Guid.NewGuid(), DepartmentId = 725, UserId = "admin", Reason = "Number correction",
+				Fingerprint = new string('A', 64), ReferenceUtc = now, CreatedOn = now, ExpiresOn = now.AddHours(1), NextAttemptOn = now };
+			await unit.CreateOrGetConnectionAsync();
+			(await jobs.EnqueueAsync(job, default)).Should().BeTrue();
+			unit.CommitChanges();
+
+			job.State = CallRenumberJobState.Refreshing;
+			job.LastProjectedCallId = 27;
+			job.LastNotifiedCallId = 26;
+			await jobs.SaveProgressAsync(job, default);
+			for (var attempt = 0; attempt < 5; attempt++)
+			{
+				await jobs.RecordFailureAsync(job, now, default);
+				job = await jobs.GetAsync(job.DepartmentId, job.JobId, default);
+			}
+
+			job.State.Should().Be(CallRenumberJobState.RefreshFailed);
+			(await jobs.ResumeRefreshAsync(job.DepartmentId, job.JobId, now, default)).Should().BeTrue();
+
+			var resumed = await jobs.GetAsync(job.DepartmentId, job.JobId, default);
+			resumed.State.Should().Be(CallRenumberJobState.Refreshing);
+			resumed.Failures.Should().Be(0);
+			resumed.LastProjectedCallId.Should().Be(27);
+			resumed.LastNotifiedCallId.Should().Be(26);
 		}
 
 		[Test]

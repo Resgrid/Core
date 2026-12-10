@@ -1,6 +1,7 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using Resgrid.Framework;
 using Resgrid.Model.Repositories;
 using Resgrid.Model.Repositories.Queries;
 using Resgrid.Model.Services;
@@ -14,14 +15,19 @@ namespace Resgrid.Services
 			if (unitOfWork.Transaction != null)
 				return await write();
 
-			await unitOfWork.CreateOrGetConnectionAsync(cancellationToken);
 			try
 			{
+				await unitOfWork.CreateOrGetConnectionAsync(cancellationToken);
 				await numbers.LockDepartmentAsync(departmentId, cancellationToken);
 				var result = await write();
 				if (accepted(result))
-					unitOfWork.CommitChanges();
+					await unitOfWork.CommitChangesAsync(cancellationToken);
 				return result;
+			}
+			catch (Exception ex) when (ex is not OperationCanceledException)
+			{
+				Logging.LogError(ex, $"Could not save numbering settings for department {departmentId}.");
+				throw;
 			}
 			finally
 			{

@@ -18,7 +18,7 @@ namespace Resgrid.Services
 		public const string Path = "public/calendar/rsvp";
 		public const string TokenParameter = "t";
 		public const string ChoiceParameter = "r";
-		private const string DockerSamplePassphrase = "NvM28Q8EJejQSdxS";
+		private const string DockerSamplePassphraseSha256 = "C91A1EDAE9A9F7403BE393FA4DA9775CC5E55164D93BAAD25E492994B5E41E20";
 
 		/// <summary>
 		/// The suffix the reminder and notice texts carry for an RSVP event. Only a text message can be answered by
@@ -113,7 +113,7 @@ namespace Resgrid.Services
 		private static byte[] SigningKey()
 		{
 			var passphrase = Config.SystemBehaviorConfig.ExternalLinkUrlParamPassphrase;
-			if (string.IsNullOrWhiteSpace(passphrase) || string.Equals(passphrase.Trim(), DockerSamplePassphrase, StringComparison.Ordinal))
+			if (string.IsNullOrWhiteSpace(passphrase) || Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(passphrase.Trim()))) == DockerSamplePassphraseSha256)
 				return null;
 
 			// Derived, so an RSVP signature can never be replayed as any other signed value made with the passphrase.

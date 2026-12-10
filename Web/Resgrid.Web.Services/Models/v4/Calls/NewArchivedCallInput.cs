@@ -178,7 +178,9 @@ namespace Resgrid.Web.Services.Models.v4.Calls
 		public string ClosedNotes { get; set; }
 
 		/// <summary>
-		/// Deprecated. Omit this flag or send false. Historical renumbering requires a separate preview in Department Call Settings.
+		/// Deprecated. Omit this flag or send false. To restore logged order, use Preview Reassignment in Department Call Settings.
+		/// Reassignment requires a date-based call number pattern, active call number ownership, enabled renumbering
+		/// and reassignment, and a department without Protected Data. Only eligible calls in the selected year can be reassigned.
 		/// </summary>
 		public bool RecalculateCallNumbers { get; set; }
 

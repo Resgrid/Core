@@ -184,6 +184,36 @@ namespace Resgrid.Tests.Web.User
 			view.ErrorMessage.Should().BeNull();
 		}
 
+		[TestCase(false)]
+		[TestCase(true)]
+		public async Task Refused_numbering_save_preserves_a_matching_pattern_and_revision(bool stale)
+		{
+			Post(new Dictionary<string, StringValues>());
+			var model = Model();
+			model.CallNumberSettingsRevision = "submitted-revision";
+			var submittedPattern = model.CallNumberPattern;
+			_controller.ModelState.SetModelValue(nameof(CallSettingsView.CallNumberPattern), submittedPattern, submittedPattern);
+			_controller.ModelState.MarkFieldValid(nameof(CallSettingsView.CallNumberPattern));
+			_numbering.Setup(n => n.SaveAsync(DepartmentId, UserId, It.IsAny<CallNumberingUpdate>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync(new CallNumberingSaveResult { Stale = stale, PatternRejected = !stale });
+
+			var result = (ViewResult)await _controller.CallSettings(model, CancellationToken.None);
+			var view = (CallSettingsView)result.Model;
+
+			result.ViewData["CallNumberPreviewDisabled"].Should().Be(true);
+			if (stale)
+			{
+				view.CallNumberPattern.Should().Be(CallNumberFormat.EffectivePattern(new CallNumberingConfig()));
+				view.CallNumberSettingsRevision.Should().Be(CallNumberFormat.Revision(new CallNumberingConfig()));
+				_controller.ModelState.Keys.Should().NotContain(nameof(CallSettingsView.CallNumberPattern));
+			}
+			else
+			{
+				view.CallNumberPattern.Should().Be(submittedPattern);
+				view.CallNumberSettingsRevision.Should().Be("submitted-revision");
+			}
+		}
+
 		[Test]
 		public async Task Saving_selected_email_call_units_keeps_only_the_departments_current_units()
 		{
@@ -292,8 +322,8 @@ namespace Resgrid.Tests.Web.User
 					new CallNumberHistoryEntry { CallId = 43, PreviousNumber = "2025-001", Number = "2025-002", OperationId = operationId },
 					new CallNumberHistoryEntry { CallId = 44, PreviousNumber = "2025-002", Number = "2025-001", OperationId = operationId }
 				});
-			_authorization.Setup(a => a.CanUserViewCallAsync(UserId, 43)).ReturnsAsync(true);
-			_authorization.Setup(a => a.CanUserViewCallAsync(UserId, 44)).ReturnsAsync(false);
+			_authorization.Setup(a => a.GetViewableCallIdsAsync(UserId, It.IsAny<System.Collections.Generic.IEnumerable<int>>(), default))
+				.ReturnsAsync(new System.Collections.Generic.HashSet<int> { 43 });
 
 			var result = await _controller.CallNumberHistory("2025-001", default);
 

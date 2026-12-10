@@ -17,6 +17,7 @@ namespace Resgrid.Model.Repositories
 		Task<CallRenumberJob> LockNextAsync(DateTime utcNow, CancellationToken cancellationToken);
 		Task SaveProgressAsync(CallRenumberJob job, CancellationToken cancellationToken);
 		Task<bool> CancelAsync(int departmentId, Guid jobId, DateTime utcNow, CancellationToken cancellationToken);
+		Task<bool> ResumeRefreshAsync(int departmentId, Guid jobId, DateTime utcNow, CancellationToken cancellationToken);
 		Task RecordFailureAsync(CallRenumberJob job, DateTime utcNow, CancellationToken cancellationToken);
 		Task<List<CallNumberChange>> GetChangesAsync(int departmentId, Guid jobId, int afterCallId, int take, CancellationToken cancellationToken);
 	}

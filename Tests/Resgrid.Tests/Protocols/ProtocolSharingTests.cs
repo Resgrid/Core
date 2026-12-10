@@ -530,6 +530,40 @@ namespace Resgrid.Tests.Protocols
 		}
 
 		[Test]
+		public async Task Failed_attribution_skips_only_its_item_and_returns_the_committed_import_results()
+		{
+			var world = ImportWorld();
+			System.Data.Common.DbTransaction transaction = null;
+			world.UnitOfWork.SetupGet(s => s.Transaction).Returns(() => transaction);
+			world.UnitOfWork.Setup(s => s.CreateOrGetConnectionAsync(default))
+				.Callback(() => transaction = Mock.Of<System.Data.Common.DbTransaction>())
+				.ReturnsAsync((System.Data.Common.DbConnection)null);
+			world.UnitOfWork.Setup(s => s.CommitChanges()).Callback(() => transaction = null);
+			world.UnitOfWork.Setup(s => s.DiscardChanges()).Callback(() => transaction = null);
+			world.AttributionsRepository.Setup(s => s.SaveForSubjectAsync(It.Is<ContentAttribution>(a => a.SourceName == "Unavailable"), default))
+				.ThrowsAsync(new InvalidOperationException("Attribution storage failed."));
+			var document = new ProtocolExchangeDocument
+			{
+				Protocols =
+				[
+					new ProtocolExchangeItem { Code = "FIRST", Name = "First" },
+					new ProtocolExchangeItem { Code = "SECOND", Name = "Second", Attribution = new ProtocolExchangeAttribution { Source = "Unavailable" } },
+					new ProtocolExchangeItem { Code = "THIRD", Name = "Third" }
+				]
+			};
+
+			var result = await world.Service.ImportAsync(ProtocolLibraryWorld.Manager(), document);
+
+			result.Error.Should().BeNull();
+			result.Created.Should().Be(2);
+			result.Names.Should().Equal("FIRST", "THIRD");
+			result.CreatedProtocolIds.Should().Equal(700, 702);
+			result.Skipped.Should().Equal("SECOND: AttributionUnavailable");
+			world.UnitOfWork.Verify(s => s.CommitChanges(), Times.Exactly(2));
+			world.UnitOfWork.Verify(s => s.DiscardChanges(), Times.Once);
+		}
+
+		[Test]
 		public async Task An_unknown_format_version_is_refused()
 		{
 			var world = ImportWorld();

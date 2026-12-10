@@ -11741,4 +11741,10 @@
     <value>Öppna Pass, sedan Inkallningar och sedan Inkallningslistor, kör Verifiera för att hitta den första felaktiga posten och kontakta Resgrids support. Redigera inte databasen för hand.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Field.DocumentNumberPattern.AutomaticProtocol" xml:space="preserve">
+    <value>Automatisk protokollnumrering</value>
+  </data>
+  <data name="FieldHelp.DocumentNumberPattern.AutomaticProtocol" xml:space="preserve">
+    <value>Anger att avdelningen uttryckligen har valt automatisk protokollnumrering.</value>
+  </data>
 </root>

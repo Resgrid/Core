@@ -492,7 +492,7 @@ namespace Resgrid.Services
 					LastCheckIn = latestCheckIn?.Timestamp,
 					DurationMinutes = timer.DurationMinutes,
 					WarningThresholdMinutes = timer.WarningThresholdMinutes,
-					ElapsedMinutes = Math.Round(elapsed, 1),
+					ElapsedMinutes = elapsed,
 					Status = status
 				});
 			}

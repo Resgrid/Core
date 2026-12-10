@@ -1,0 +1,45 @@
+@model IReadOnlyList<Resgrid.Model.CallNumberHistoryEntry>
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Department.Department> localizer
+@{
+    ViewBag.Title = localizer["CallRenumberHistory"].Value;
+    var number = ViewData["Number"] as string;
+}
+
+<div class="wrapper wrapper-content">
+    <h2>@localizer["CallRenumberHistory"]</h2>
+    <form asp-action="CallNumberHistory" method="get">
+        <label for="historical-number">@localizer["CallRenumberNumber"]</label>
+        <input type="search" id="historical-number" name="number" value="@number" maxlength="256" required />
+        <button type="submit" class="btn btn-primary">@localizer["CallRenumberSearch"]</button>
+    </form>
+    @if (Model.Count > 0)
+    {
+        <table class="table table-striped">
+            <thead><tr><th scope="col">@localizer["CallRenumberCallId"]</th><th scope="col">@localizer["CallRenumberPrior"]</th><th scope="col">@localizer["CallRenumberNew"]</th><th scope="col">@localizer["CallRenumberChangedOn"]</th><th scope="col">@localizer["CallRenumberAudit"]</th></tr></thead>
+            <tbody>
+            @foreach (var entry in Model)
+            {
+                <tr>
+                    <td><a asp-controller="Dispatch" asp-action="ViewCall" asp-route-callId="@entry.CallId">@entry.CallId</a></td>
+                    <td>@entry.PreviousNumber</td>
+                    <td>@entry.Number</td>
+                    <td>@(entry.IsCurrent ? localizer["CallRenumberCurrent"].Value : entry.ChangedOn.ToString("u"))</td>
+                    <td>
+                        @if (!entry.IsCurrent)
+                        {
+                            <div>@entry.UserId</div>
+                            <div>@entry.Reason</div>
+                            <a asp-action="CallRenumberAudit" asp-route-jobId="@entry.OperationId">@entry.OperationId</a>
+                        }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    }
+    else if (!string.IsNullOrWhiteSpace(number))
+    {
+        <p>@localizer["CallRenumberNoHistory"]</p>
+    }
+    <a asp-action="CallSettings">@localizer["CallRenumberReturn"]</a>
+</div>

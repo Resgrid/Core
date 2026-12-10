@@ -178,8 +178,11 @@ namespace Resgrid.Web.Services.Models.v4.Calls
 		public string ClosedNotes { get; set; }
 
 		/// <summary>
-		/// Renumber the department's calls in the archived call's numbering year after saving it, so the call numbers run in
-		/// logged order again.
+		/// Deprecated. Omit this flag or send false. A new archived-call request with true receives HTTP 403 before a call is saved.
+		/// Use Preview historical number reassignment in Department Call Settings to restore logged order within each
+		/// rendered scope. Numbers are never exchanged across scopes.
+		/// Reassignment requires a date-based call number pattern, active call number ownership, enabled renumbering
+		/// and reassignment, and a department without Protected Data. Only eligible calls in the selected year can be reassigned.
 		/// </summary>
 		public bool RecalculateCallNumbers { get; set; }
 

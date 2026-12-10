@@ -7,7 +7,9 @@ using Moq;
 using NUnit.Framework;
 using Resgrid.Config;
 using Resgrid.Model;
+using Resgrid.Model.Providers;
 using Resgrid.Model.Services;
+using Resgrid.Providers.EmailProvider;
 using Resgrid.Services;
 using Resgrid.Tests.Services.CommunicationServiceTests;
 
@@ -58,6 +60,53 @@ namespace Resgrid.Tests.Services
 		}
 
 		// ── Links ────────────────────────────────────────────────────────────────────
+
+		[Test]
+		public void the_shipped_sample_passphrase_disables_rsvp_links()
+		{
+			var item = Event();
+			var token = CalendarRsvpLinks.CreateToken(item, UserId);
+			SystemBehaviorConfig.ExternalLinkUrlParamPassphrase = "NvM28Q8EJejQSdxS";
+
+			CalendarRsvpLinks.CreateToken(item, UserId).Should().BeNull();
+			CalendarRsvpLinks.TryRead(token, out _, out _).Should().BeFalse();
+		}
+
+		[Test]
+		public void an_all_day_rsvp_attachment_keeps_the_departments_calendar_dates()
+		{
+			var item = Event();
+			item.IsAllDay = true;
+			item.Start = new DateTime(2026, 12, 10, 5, 0, 0, DateTimeKind.Utc);
+			item.End = new DateTime(2026, 12, 11, 4, 59, 59, DateTimeKind.Utc);
+			var export = new CalendarExportService(Mock.Of<ICalendarService>(), Mock.Of<IDepartmentsService>());
+
+			var ics = export.GenerateICalForMember(item, new Department { TimeZone = "Eastern Standard Time" });
+
+			ics.Should().Contain("DTSTART;VALUE=DATE:20261210").And.Contain("DTEND;VALUE=DATE:20261211");
+		}
+
+		[Test]
+		public async Task Invitation_and_confirmation_subjects_normalize_newlines_without_changing_email_content()
+		{
+			const string title = "Training\r\nStation 1\nEngine 5";
+			const string address = "member@example.test";
+			var sent = new List<Email>();
+			var sender = new Mock<IEmailSender>();
+			sender.Setup(s => s.Send(It.IsAny<Email>())).Callback<Email>(sent.Add).ReturnsAsync(true);
+			var provider = new PostmarkTemplateProvider(sender.Object);
+
+			(await provider.SendCalendarRsvpMail(address, new CalendarRsvpEmailContent
+			{
+				Subject = title, TextBody = title, YesUrl = "https://example.test/yes", NoUrl = "https://example.test/no", MaybeUrl = "https://example.test/maybe"
+			})).Should().BeTrue();
+			(await provider.SendCalendarRsvpConfirmationMail(address, new CalendarRsvpConfirmationEmailContent
+			{
+				Subject = title, TextBody = title
+			})).Should().BeTrue();
+
+			sent.Should().HaveCount(2).And.OnlyContain(email => email.Subject == "Training Station 1 Engine 5" && email.TextBody == title);
+		}
 
 		[Test]
 		public void a_token_reads_back_as_the_item_and_member_it_was_made_for()
@@ -181,7 +230,7 @@ namespace Resgrid.Tests.Services
 		{
 			var item = Event();
 			item.Attendees = new List<CalendarItemAttendee> { new CalendarItemAttendee { UserId = "someone-else" } };
-			var export = new CalendarExportService(Mock.Of<ICalendarService>());
+			var export = new CalendarExportService(Mock.Of<ICalendarService>(), Mock.Of<IDepartmentsService>());
 
 			var ics = export.GenerateICalForMember(item);
 
@@ -208,7 +257,7 @@ namespace Resgrid.Tests.Services
 			_departments.Setup(x => x.GetActiveMemberUserIdsAsync(item.DepartmentId)).ReturnsAsync(
 				new HashSet<string>(member ? new[] { UserId } : Array.Empty<string>(), StringComparer.OrdinalIgnoreCase));
 			_departments.Setup(x => x.GetDepartmentByIdAsync(item.DepartmentId, false)).ReturnsAsync(new Department { DepartmentId = item.DepartmentId, Name = "Springfield Fire" });
-			_export.Setup(x => x.GenerateICalForMember(item)).Returns("BEGIN:VCALENDAR");
+			_export.Setup(x => x.GenerateICalForMember(item, It.IsAny<Department>())).Returns("BEGIN:VCALENDAR");
 			_email.Setup(x => x.SendCalendarRsvpConfirmationEmailAsync(UserId, item, It.IsAny<CalendarRsvpChoices>(), It.IsAny<string>(), null)).ReturnsAsync(true);
 
 			return new CalendarRsvpLinkService(_calendar.Object, _departments.Object, _email.Object, _export.Object);
@@ -254,7 +303,7 @@ namespace Resgrid.Tests.Services
 
 			_calendar.Verify(x => x.SignupForEvent(42, UserId, "No", (int)CalendarItemAttendeeTypes.NotAttending, It.IsAny<CancellationToken>()), Times.Once);
 			_email.Verify(x => x.SendCalendarRsvpConfirmationEmailAsync(UserId, item, CalendarRsvpChoices.No, null, null), Times.Once);
-			_export.Verify(x => x.GenerateICalForMember(It.IsAny<CalendarItem>()), Times.Never);
+			_export.Verify(x => x.GenerateICalForMember(It.IsAny<CalendarItem>(), It.IsAny<Department>()), Times.Never);
 		}
 
 		[Test]

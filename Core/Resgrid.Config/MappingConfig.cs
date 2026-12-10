@@ -452,55 +452,23 @@ namespace Resgrid.Config
 
 		private static string GetLegacyLeafletUrl(string key)
 		{
-			if (key == InfoConfig.WebsiteKey)
+			var tileKey = key switch
 			{
-				if (!string.IsNullOrWhiteSpace(WebsiteOSMKey))
-					return ReplaceTileKey(LeafletTileUrl, WebsiteOSMKey);
+				var surface when surface == InfoConfig.WebsiteKey => WebsiteOSMKey,
+				var surface when surface == InfoConfig.ApiKey => ApiOSMKey,
+				var surface when surface == InfoConfig.ResponderAppKey => ResponderAppOSMKey,
+				var surface when surface == InfoConfig.UnitAppKey => UnitAppOSMKey,
+				var surface when surface == InfoConfig.BigBoardKey => BigBoardOSMKey,
+				var surface when surface == InfoConfig.DispatchAppKey => DispatchAppOSMKey,
+				_ => null
+			};
 
-				return LeafletTileUrl;
-			}
+			var tileUrl = ReplaceTileKey(LeafletTileUrl, tileKey);
+			if ((string.IsNullOrWhiteSpace(tileUrl) || tileUrl.Contains("{0}", StringComparison.Ordinal))
+				&& !string.IsNullOrWhiteSpace(SelfHostedRasterTileUrl))
+				tileUrl = ReplaceTileKey(SelfHostedRasterTileUrl, tileKey);
 
-			if (key == InfoConfig.ApiKey)
-			{
-				if (!string.IsNullOrWhiteSpace(ApiOSMKey))
-					return ReplaceTileKey(LeafletTileUrl, ApiOSMKey);
-
-				return LeafletTileUrl;
-			}
-
-			if (key == InfoConfig.ResponderAppKey)
-			{
-				if (!string.IsNullOrWhiteSpace(ResponderAppOSMKey))
-					return ReplaceTileKey(LeafletTileUrl, ResponderAppOSMKey);
-
-				return LeafletTileUrl;
-			}
-
-			if (key == InfoConfig.UnitAppKey)
-			{
-				if (!string.IsNullOrWhiteSpace(UnitAppOSMKey))
-					return ReplaceTileKey(LeafletTileUrl, UnitAppOSMKey);
-
-				return LeafletTileUrl;
-			}
-
-			if (key == InfoConfig.BigBoardKey)
-			{
-				if (!string.IsNullOrWhiteSpace(BigBoardOSMKey))
-					return ReplaceTileKey(LeafletTileUrl, BigBoardOSMKey);
-
-				return LeafletTileUrl;
-			}
-
-			if (key == InfoConfig.DispatchAppKey)
-			{
-				if (!string.IsNullOrWhiteSpace(DispatchAppOSMKey))
-					return ReplaceTileKey(LeafletTileUrl, DispatchAppOSMKey);
-
-				return LeafletTileUrl;
-			}
-
-			return LeafletTileUrl;
+			return tileUrl?.Replace("{0}", string.Empty, StringComparison.Ordinal);
 		}
 
 		private static string GetPreferredMapProvider(string key)

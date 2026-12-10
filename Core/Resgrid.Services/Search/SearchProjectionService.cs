@@ -10,6 +10,7 @@ using Resgrid.Model;
 using Resgrid.Model.Helpers;
 using Resgrid.Model.Invoicing;
 using Resgrid.Model.Repositories;
+using Resgrid.Model.Repositories.Queries;
 using Resgrid.Model.Search;
 using Resgrid.Model.Services;
 
@@ -49,6 +50,7 @@ namespace Resgrid.Services.Search
 		private readonly IUdfFieldRepository _udfFields;
 		private readonly IUdfFieldValueRepository _udfValues;
 		private readonly ICallsRepository _calls;
+		private readonly IUnitOfWork _unitOfWork;
 		private readonly IUnitsRepository _units;
 		private readonly IContactsRepository _contacts;
 		private readonly IUserProfilesRepository _profiles;
@@ -86,7 +88,7 @@ namespace Resgrid.Services.Search
 			IUnitsRepository units = null, IContactsRepository contacts = null, IUserProfilesRepository profiles = null,
 			IDepartmentMembersRepository members = null, IPoiTypesRepository poiTypes = null,
 			IRmsOccupanciesRepository occupancies = null, IRmsOccupancyHazardsRepository occupancyHazards = null, IDepartmentsRepository departmentRows = null,
-			IProtocolAudiencesRepository protocolAudiences = null, IProtocolFileTextsRepository protocolFileTexts = null)
+			IProtocolAudiencesRepository protocolAudiences = null, IProtocolFileTextsRepository protocolFileTexts = null, IUnitOfWork unitOfWork = null)
 		{
 			_protocolTranslations = protocolTranslations;
 			_departmentRows = departmentRows;
@@ -109,6 +111,7 @@ namespace Resgrid.Services.Search
 			_udfFields = udfFields;
 			_udfValues = udfValues;
 			_calls = calls;
+			_unitOfWork = unitOfWork;
 			_units = units;
 			_contacts = contacts;
 			_profiles = profiles;
@@ -118,8 +121,51 @@ namespace Resgrid.Services.Search
 
 		// ---- hooks -----------------------------------------------------------------------------------------------
 
-		public Task ProjectCallAsync(Call call, CancellationToken cancellationToken = default)
-			=> Guarded(SearchEntityTypes.Call, call?.DepartmentId ?? 0, call?.CallId.ToString(), call != null && call.IsDeleted, () => BuildCallAsync(call), cancellationToken);
+		public async Task ProjectCallAsync(Call call, CancellationToken cancellationToken = default)
+		{
+			if (call == null || call.DepartmentId <= 0 || call.CallId <= 0)
+				return;
+
+			try
+			{
+				await ProjectCallForMaintenanceAsync(call, cancellationToken);
+			}
+			catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
+			catch (Exception ex)
+			{
+				using var departmentIdContext = Serilog.Context.LogContext.PushProperty("DepartmentId", call.DepartmentId);
+				using var callIdContext = Serilog.Context.LogContext.PushProperty("CallId", call.CallId);
+				using var operationContext = Serilog.Context.LogContext.PushProperty("Operation", "CallSearchProjection");
+				Logging.LogException(ex, "Call search projection failed.");
+			}
+		}
+
+		public async Task ProjectCallForMaintenanceAsync(Call call, CancellationToken cancellationToken)
+		{
+			var canReadSource = _unitOfWork != null && _calls != null;
+			var ownsTransaction = canReadSource && _unitOfWork.Transaction == null;
+			if (ownsTransaction)
+				await _unitOfWork.CreateOrGetConnectionAsync(cancellationToken);
+
+			try
+			{
+				// An edit and a refresh use the same row lock and always project the committed
+				// version they read under it. A caller's older snapshot cannot win a later write.
+				var current = canReadSource ? await _calls.GetCallForProjectionAsync(call.DepartmentId, call.CallId, cancellationToken) : call;
+				var projection = await BuildCallAsync(current);
+				if (projection == null)
+					await _projections.SoftDeleteAsync(call.DepartmentId, SearchEntityTypes.Call, call.CallId.ToString(), cancellationToken);
+				else
+					await _projections.UpsertAsync(projection, cancellationToken);
+				if (ownsTransaction)
+					await _unitOfWork.CommitChangesAsync(cancellationToken);
+			}
+			finally
+			{
+				if (ownsTransaction && _unitOfWork.Transaction != null)
+					_unitOfWork.DiscardChanges();
+			}
+		}
 
 		public Task ProjectUnitAsync(Unit unit, CancellationToken cancellationToken = default)
 			=> Guarded(SearchEntityTypes.Unit, unit?.DepartmentId ?? 0, unit?.UnitId.ToString(), unit != null && unit.IsDeleted, () => BuildUnitAsync(unit), cancellationToken);

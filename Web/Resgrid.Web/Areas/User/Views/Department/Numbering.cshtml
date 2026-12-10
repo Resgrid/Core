@@ -1,0 +1,19 @@
+@model bool
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Department.Department> localizer
+@{
+    ViewBag.Title = localizer["DepartmentNumberingOverview"].Value;
+}
+
+<div class="wrapper wrapper-content">
+    <h2>@ViewBag.Title</h2>
+    <ul>
+        <li><a asp-action="CallSettings">@localizer["DepartmentNumberingCalls"]</a></li>
+        <li><a asp-action="DocumentNumbering">@localizer["DepartmentNumberingDocuments"]</a></li>
+        @if (Model)
+        {
+            <li><a asp-controller="Records" asp-action="Settings">@localizer["DepartmentNumberingRecords"]</a></li>
+        }
+        <li><a asp-action="CallRenumberJobs">@localizer["CallRenumberJobs"]</a></li>
+        <li><a asp-action="CallNumberHistory">@localizer["CallRenumberHistory"]</a></li>
+    </ul>
+</div>

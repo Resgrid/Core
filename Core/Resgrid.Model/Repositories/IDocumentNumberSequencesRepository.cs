@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
@@ -9,10 +10,17 @@ namespace Resgrid.Model.Repositories
 	{
 		Task<DocumentNumberSequence> GetSequenceAsync(int departmentId, string kind, string scopeKey);
 
+		Task<IReadOnlyList<DocumentNumberSequence>> ListByKindAsync(int departmentId, string kind)
+			=> Task.FromResult<IReadOnlyList<DocumentNumberSequence>>(Array.Empty<DocumentNumberSequence>());
+
 		/// <summary>
 		/// Takes the next sequence in a scope and returns it. A scope with no row yet starts at <paramref name="seed"/> + 1, so the
 		/// caller seeds it with the highest sequence already written into a number of that scope.
 		/// </summary>
+		Task<int> GetBuiltInNextSequenceAsync(int departmentId, string kind) => Task.FromResult(1);
+
+		Task<int> TakeNextAtLeastAsync(int departmentId, string kind, string scopeKey, int minimum, CancellationToken cancellationToken = default);
+
 		Task<int> TakeNextAsync(int departmentId, string kind, string scopeKey, int seed, CancellationToken cancellationToken = default);
 
 		/// <summary>Makes the scope issue at least <paramref name="nextSequence"/> next and records it as the raised starting point. Never lowers either.</summary>

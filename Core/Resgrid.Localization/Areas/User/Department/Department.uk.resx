@@ -2688,4 +2688,238 @@
   <data name="CallNumberEarlierNumbers" xml:space="preserve">
     <value>{0} викликів, зареєстрованих з {1}, досі мають номери з часу до зміни року нумерації, назви року або шаблону. Перенумеруйте виклики цього року, щоб вони отримали номери цього року.</value>
   </data>
+  <data name="CallRenumberPreview" xml:space="preserve">
+    <value>Попередній перегляд перенумерації викликів</value>
+  </data>
+  <data name="CallRenumberDate" xml:space="preserve">
+    <value>Дата в межах року нумерації (UTC)</value>
+  </data>
+  <data name="CallRenumberDateHelp" xml:space="preserve">
+    <value>Залиште дату порожньою, щоб використати поточний рік нумерації. Для попереднього перегляду використовується збережений шаблон.</value>
+  </data>
+  <data name="CallRenumberSaveFirst" xml:space="preserve">
+    <value>Збережіть зміни перед попереднім переглядом</value>
+  </data>
+  <data name="CallRenumberReview" xml:space="preserve">
+    <value>Перевірка перенумерації викликів</value>
+  </data>
+  <data name="CallRenumberReason" xml:space="preserve">
+    <value>Причина зміни номерів цих викликів</value>
+  </data>
+  <data name="CallRenumberApply" xml:space="preserve">
+    <value>Застосувати ці зміни номерів</value>
+  </data>
+  <data name="CallRenumberHistoryLink" xml:space="preserve">
+    <value>Пошук в історії номерів викликів</value>
+  </data>
+  <data name="CallRenumberHistory" xml:space="preserve">
+    <value>Історія номерів викликів</value>
+  </data>
+  <data name="CallRenumberNoHistory" xml:space="preserve">
+    <value>Відповідних змін номерів викликів не знайдено.</value>
+  </data>
+  <data name="CallRenumberReturn" xml:space="preserve">
+    <value>Повернутися до налаштувань викликів</value>
+  </data>
+  <data name="CallRenumberReasonRequired" xml:space="preserve">
+    <value>Створіть новий попередній перегляд і вкажіть причину перед підтвердженням.</value>
+  </data>
+  <data name="CallRenumberStale" xml:space="preserve">
+    <value>Збережені налаштування або виклики змінилися. Створіть новий попередній перегляд.</value>
+  </data>
+  <data name="CallRenumberFailed" xml:space="preserve">
+    <value>Не вдалося завершити перенумерацію. Створіть новий попередній перегляд.</value>
+  </data>
+  <data name="CallRenumberPreviewFailed" xml:space="preserve">
+    <value>Не вдалося підготувати попередній перегляд номерів викликів.</value>
+  </data>
+  <data name="CallRenumberInvalidDate" xml:space="preserve">
+    <value>Виберіть дату в межах року нумерації, який потрібно перевірити.</value>
+  </data>
+  <data name="CallRenumberRange" xml:space="preserve">
+    <value>За місцевим часом підрозділу від {0} до {1}, не включно.</value>
+  </data>
+  <data name="CallRenumberImpact" xml:space="preserve">
+    <value>Збережений шаблон: {0}. Операція змінює номери {1} з {2} викликів. Попередні номери залишаються зарезервованими.</value>
+  </data>
+  <data name="CallRenumberPrior" xml:space="preserve">
+    <value>Попередній номер</value>
+  </data>
+  <data name="CallRenumberNew" xml:space="preserve">
+    <value>Новий номер</value>
+  </data>
+  <data name="CallRenumberChangedOn" xml:space="preserve">
+    <value>Час зміни (UTC)</value>
+  </data>
+  <data name="CallRenumberNumber" xml:space="preserve">
+    <value>Номер виклику</value>
+  </data>
+  <data name="CallRenumberCallId" xml:space="preserve">
+    <value>Ідентифікатор виклику</value>
+  </data>
+  <data name="CallRenumberSearch" xml:space="preserve">
+    <value>Пошук</value>
+  </data>
+  <data name="CallRenumberSettingsStale" xml:space="preserve">
+    <value>Під час іншого збереження налаштування нумерації викликів змінилися. Перевірте поточні налаштування перед повторним збереженням.</value>
+  </data>
+  <data name="CallRenumberJobs" xml:space="preserve">
+    <value>Завдання перенумерації викликів</value>
+  </data>
+  <data name="CallRenumberJobSubmitted" xml:space="preserve">
+    <value>Подано (UTC)</value>
+  </data>
+  <data name="CallRenumberJobState" xml:space="preserve">
+    <value>Стан</value>
+  </data>
+  <data name="CallRenumberJobChanged" xml:space="preserve">
+    <value>Виклики зі зміненими номерами</value>
+  </data>
+  <data name="CallRenumberJobActions" xml:space="preserve">
+    <value>Дії</value>
+  </data>
+  <data name="CallRenumberBusy" xml:space="preserve">
+    <value>Інше завдання перенумерації викликів ще активне. Перевірте його стан, перш ніж подавати новий попередній перегляд.</value>
+  </data>
+  <data name="CallRenumberStateQueued" xml:space="preserve">
+    <value>У черзі</value>
+  </data>
+  <data name="CallRenumberStateRefreshing" xml:space="preserve">
+    <value>Застосовано. Оновлюються пошук і кеш.</value>
+  </data>
+  <data name="CallRenumberStateCompleted" xml:space="preserve">
+    <value>Завершено</value>
+  </data>
+  <data name="CallRenumberStateCanceled" xml:space="preserve">
+    <value>Скасовано</value>
+  </data>
+  <data name="CallRenumberStateStale" xml:space="preserve">
+    <value>Попередній перегляд застарів. Створіть новий попередній перегляд.</value>
+  </data>
+  <data name="CallRenumberStateDenied" xml:space="preserve">
+    <value>Строк дії дозволу минув</value>
+  </data>
+  <data name="CallRenumberStateRefreshFailed" xml:space="preserve">
+    <value>Не вдалося оновити</value>
+  </data>
+  <data name="CallRenumberResumeRefresh" xml:space="preserve">
+    <value>Продовжити оновлення</value>
+  </data>
+  <data name="CallRenumberStateFailed" xml:space="preserve">
+    <value>Помилка</value>
+  </data>
+  <data name="CallRenumberCancel" xml:space="preserve">
+    <value>Скасувати операцію в черзі</value>
+  </data>
+  <data name="CallRenumberRecover" xml:space="preserve">
+    <value>Перевірити відновлення</value>
+  </data>
+  <data name="CallRenumberRecoverImpact" xml:space="preserve">
+    <value>Відновити попередні номери для {0} викликів. Конфлікт призначення блокує відновлення.</value>
+  </data>
+  <data name="CallRenumberRecoveryUnavailable" xml:space="preserve">
+    <value>Попередні номери неможливо відновити разом, бо виклик або номер змінився.</value>
+  </data>
+  <data name="CallRenumberDownload" xml:space="preserve">
+    <value>Завантажити повний список запропонованих відповідностей</value>
+  </data>
+  <data name="DepartmentNumberingOverview" xml:space="preserve">
+    <value>Нумерація підрозділу</value>
+  </data>
+  <data name="DepartmentNumberingCalls" xml:space="preserve">
+    <value>Номери викликів</value>
+  </data>
+  <data name="DepartmentNumberingRecords" xml:space="preserve">
+    <value>Номери записів RMS, розкриття інформації та профілактики</value>
+  </data>
+  <data name="DepartmentNumberingDocuments" xml:space="preserve">
+    <value>Наряди на роботи, рахунки, тендерні пропозиції, звіти про час і протоколи</value>
+  </data>
+  <data name="CallNumberApplyFloorToProposedScope" xml:space="preserve">
+    <value>Застосувати початковий номер до шаблону в цій формі</value>
+  </data>
+  <data name="CallNumberReassignmentPreview" xml:space="preserve">
+    <value>Попередній перегляд перепризначення попередніх номерів</value>
+  </data>
+  <data name="CallNumberReassignmentUnavailable" xml:space="preserve">
+    <value>Для перепризначення потрібні активована група нумерації викликів, шаблон із перезапуском послідовності та підрозділ без увімкненого розширеного захисту даних.</value>
+  </data>
+  <data name="CallNumberReassignmentApprovalRequired" xml:space="preserve">
+    <value>Перевірте запропоноване перепризначення та явно схваліть передавання наявних номерів викликів.</value>
+  </data>
+  <data name="CallNumberReassignmentImpact" xml:space="preserve">
+    <value>Наявні номери буде перенесено між закритими викликами. Номери, які вже експортували або поширили, можуть тепер відповідати іншим викликам. Використовуйте постійні ідентифікатори викликів і перевіряйте історію номерів.</value>
+  </data>
+  <data name="CallNumberReassignmentIneligible" xml:space="preserve">
+    <value>Кількість викликів за цей період, виключених з операції: {0}.</value>
+  </data>
+  <data name="CallNumberReassignmentDonor" xml:space="preserve">
+    <value>Ідентифікатор виклику, з якого береться номер</value>
+  </data>
+  <data name="CallNumberReassignmentApproval" xml:space="preserve">
+    <value>Я перевірив(-ла) відповідності та схвалюю передавання цих наявних номерів між зазначеними викликами.</value>
+  </data>
+  <data name="CallNumberReassignmentMode" xml:space="preserve">
+    <value>Перепризначення попередніх номерів</value>
+  </data>
+  <data name="CallRenumberAudit" xml:space="preserve">
+    <value>Адміністратор, причина та ідентифікатор операції</value>
+  </data>
+  <data name="CallRenumberAuditTitle" xml:space="preserve">
+    <value>Журнал аудиту операції</value>
+  </data>
+  <data name="CallRenumberAuditActor" xml:space="preserve">
+    <value>Адміністратор</value>
+  </data>
+  <data name="CallRenumberAuditLegacy" xml:space="preserve">
+    <value>Цю операцію виконано до впровадження аудиту операцій. Зміни номерів доступні в історії номерів викликів.</value>
+  </data>
+  <data name="CallRenumberAudit_Reviewed" xml:space="preserve">
+    <value>Попередній перегляд відкрито</value>
+  </data>
+  <data name="CallRenumberAudit_Downloaded" xml:space="preserve">
+    <value>Список відповідностей завантажено</value>
+  </data>
+  <data name="CallRenumberAudit_ApprovalDenied" xml:space="preserve">
+    <value>У схваленні відмовлено</value>
+  </data>
+  <data name="CallRenumberAudit_ApprovalUnavailable" xml:space="preserve">
+    <value>Схвалення недоступне</value>
+  </data>
+  <data name="CallRenumberAudit_Approved" xml:space="preserve">
+    <value>Схвалено</value>
+  </data>
+  <data name="CallRenumberAudit_Committed" xml:space="preserve">
+    <value>Номери зафіксовано</value>
+  </data>
+  <data name="CallRenumberAudit_Completed" xml:space="preserve">
+    <value>Завершено</value>
+  </data>
+  <data name="CallRenumberAudit_Stale" xml:space="preserve">
+    <value>Строк дії попереднього перегляду минув або його змінено</value>
+  </data>
+  <data name="CallRenumberAudit_Denied" xml:space="preserve">
+    <value>Доступ адміністратора відкликано</value>
+  </data>
+  <data name="CallRenumberAudit_Canceled" xml:space="preserve">
+    <value>Скасовано</value>
+  </data>
+  <data name="CallRenumberAudit_Failed" xml:space="preserve">
+    <value>Помилка</value>
+  </data>
+  <data name="CallRenumberAudit_Retry" xml:space="preserve">
+    <value>Заплановано повторну спробу у фоновій службі</value>
+  </data>
+  <data name="CallRenumberCurrent" xml:space="preserve">
+    <value>Поточне призначення</value>
+  </data>
+  <data name="CallRenumberReviewExpired" xml:space="preserve">
+    <value>Строк дії цієї перевірки минув або запропоновані зміни оновлено. Створіть новий попередній перегляд.</value>
+  </data>
+  <data name="CallRenumberReviewPrevious" xml:space="preserve">
+    <value>Попередні 100 змін</value>
+  </data>
+  <data name="CallRenumberReviewNext" xml:space="preserve">
+    <value>Наступні 100 змін</value>
+  </data>
 </root>

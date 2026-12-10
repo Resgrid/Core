@@ -31,6 +31,12 @@ namespace Resgrid.Tests.Services
 			return Task.FromResult(row.LastSequence);
 		}
 
+		public async Task<int> TakeNextAtLeastAsync(int departmentId, string kind, string scopeKey, int minimum, CancellationToken cancellationToken = default)
+		{
+			var next = await TakeNextAsync(departmentId, kind, scopeKey, minimum - 1, cancellationToken);
+			return Rows[(kind, scopeKey)].LastSequence = Math.Max(next, minimum);
+		}
+
 		public Task RaiseFloorAsync(int departmentId, string kind, string scopeKey, int nextSequence, string userId, DateTime now, CancellationToken cancellationToken = default)
 		{
 			if (!Rows.TryGetValue((kind, scopeKey), out var row))

@@ -81,5 +81,9 @@ namespace Resgrid.Model.Repositories
 	{
 		/// <summary>Atomically returns the next bid number for the department and advances the sequence (dialect-specific SQL).</summary>
 		Task<int> GetNextNumberAsync(int departmentId, CancellationToken cancellationToken = default);
+		Task<int> TakeNextAtLeastAsync(int departmentId, int minimum, CancellationToken cancellationToken = default)
+			=> minimum <= 1 ? GetNextNumberAsync(departmentId, cancellationToken)
+				: throw new System.NotSupportedException("This repository does not support minimum sequence values.");
+
 	}
 }

@@ -10947,4 +10947,10 @@
   <data name="RuleNext.callback-ledger-broken" xml:space="preserve">
     <value>Open Shifts, then Callbacks, then Callback lists, run Verify to find the first bad entry, and contact Resgrid support. Do not edit the database by hand.</value>
   </data>
+  <data name="Field.DocumentNumberPattern.AutomaticProtocol" xml:space="preserve">
+    <value>Automatic protocol numbering</value>
+  </data>
+  <data name="FieldHelp.DocumentNumberPattern.AutomaticProtocol" xml:space="preserve">
+    <value>Records that the department explicitly selected automatic protocol numbering.</value>
+  </data>
 </root>

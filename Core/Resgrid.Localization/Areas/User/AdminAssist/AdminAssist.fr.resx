@@ -11741,4 +11741,10 @@
     <value>Ouvrez Gardes, puis Rappels, puis Listes de rappel, lancez Vérifier pour trouver la première entrée fautive et contactez le support Resgrid. Ne modifiez pas la base de données à la main.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Field.DocumentNumberPattern.AutomaticProtocol" xml:space="preserve">
+    <value>Numérotation automatique des protocoles</value>
+  </data>
+  <data name="FieldHelp.DocumentNumberPattern.AutomaticProtocol" xml:space="preserve">
+    <value>Indique que le service a choisi explicitement la numérotation automatique des protocoles.</value>
+  </data>
 </root>

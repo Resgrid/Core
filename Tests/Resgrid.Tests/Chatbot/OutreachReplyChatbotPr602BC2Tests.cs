@@ -40,7 +40,7 @@ namespace Resgrid.Tests.Chatbot
 			var messages = new Mock<IMessageService>();
 			messages.Setup(m => m.GetInboxMessagesByUserIdAsync(UserId)).ReturnsAsync(new List<Message>());
 			var resolver = new TextResponseResolver(messages.Object, Mock.Of<ICalendarService>(), Mock.Of<IAuthorizationService>(), outreach.Object,
-				vacancies.Object, Mock.Of<IRecallService>());
+				vacancies.Object, Mock.Of<IRecallService>(), Mock.Of<Resgrid.Model.Repositories.Queries.IUnitOfWork>());
 			var session = new ChatbotSession
 			{
 				UserId = UserId, DepartmentId = DepartmentId, Culture = "en", Platform = ChatbotPlatform.SmsTwilio, State = ChatbotDialogState.Idle

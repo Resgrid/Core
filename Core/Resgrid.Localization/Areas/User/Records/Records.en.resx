@@ -2763,4 +2763,5 @@
   <data name="BeachSeconds" xml:space="preserve">
     <value>seconds</value>
   </data>
+  <data name="NumberingSettingsStale" xml:space="preserve"><value>Another save changed the numbering settings. Review the current settings before saving again.</value></data>
 </root>

@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+﻿using System.Collections.Generic;
+using System.Threading.Tasks;
 using FluentAssertions;
 using Moq;
 using NUnit.Framework;
@@ -332,6 +333,31 @@ namespace Resgrid.Tests.Services
 				var valid = await _authorizationService.CanUserViewCallAsync(TestData.Users.TestUser5Id, 1);
 
 				valid.Should().BeFalse();
+			}
+
+			[TestCase(false)]
+			[TestCase(true)]
+			public async Task History_uses_the_requested_department_and_checks_current_membership(bool disabled)
+			{
+				var userId = TestData.Users.TestUser1Id;
+				const int departmentId = 2; // The default department in this fixture is 1.
+				var calls = new List<Call> { new Call { CallId = 24, DepartmentId = departmentId } };
+				_departmentsServiceMock.Setup(s => s.GetDepartmentMemberAsync(userId, departmentId, true))
+					.ReturnsAsync(new DepartmentMember { UserId = userId, DepartmentId = departmentId, IsDisabled = disabled });
+				_callsServiceMock.Setup(s => s.GetCallRowsByIdsAsync(departmentId, It.IsAny<int[]>(), default)).ReturnsAsync(calls);
+				_dispatchScopeServiceMock.Setup(s => s.FilterCallsForUserAsync(departmentId, userId, calls)).ReturnsAsync(calls);
+
+				_callsServiceMock.Invocations.Clear();
+
+				var visible = await _authorizationService.GetViewableCallIdsAsync(userId, departmentId, [24], default);
+
+				if (disabled)
+				{
+					visible.Should().BeEmpty();
+					_callsServiceMock.Verify(s => s.GetCallRowsByIdsAsync(It.IsAny<int>(), It.IsAny<int[]>(), default), Times.Never);
+				}
+				else
+					visible.Should().ContainSingle().Which.Should().Be(24);
 			}
 
 			[Test]

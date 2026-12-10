@@ -250,6 +250,10 @@ namespace Resgrid.Model.Repositories
 	{
 		/// <summary>Atomically allocates the next number for a department/kind/year; safe under concurrent callers in either dialect.</summary>
 		Task<int> NextAsync(int departmentId, string kind, int year, CancellationToken cancellationToken = default);
+		Task<int> TakeNextAtLeastAsync(int departmentId, string kind, int year, int minimum, CancellationToken cancellationToken = default)
+			=> minimum <= 1 ? NextAsync(departmentId, kind, year, cancellationToken)
+				: throw new System.NotSupportedException("This repository does not support minimum sequence values.");
+
 	}
 
 	public interface IRmsInvestigationCasesRepository : IRepository<RmsInvestigationCase>

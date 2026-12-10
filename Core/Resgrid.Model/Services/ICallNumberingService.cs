@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -40,5 +41,18 @@ namespace Resgrid.Model.Services
 		/// already used before it started (so it carries on instead of starting at 1). Reads only.
 		/// </summary>
 		Task<CallNumberYearStatus> GetYearStatusAsync(int departmentId, DateTime utcDate);
+
+		Task<CallNumberRenumberPreview> PreviewRenumberAsync(int departmentId, DateTime referenceUtc, CancellationToken cancellationToken = default);
+
+		Task<CallNumberRenumberPreview> PreviewReassignmentAsync(int departmentId, DateTime referenceUtc, CancellationToken cancellationToken);
+		Task<CallNumberRenumberResult> ConfirmRenumberAsync(int departmentId, DateTime referenceUtc, string fingerprint,
+			string userId, string reason, CancellationToken cancellationToken = default);
+
+		Task<CallNumberRenumberPreview> PreviewRecoveryAsync(int departmentId, Guid jobId, CancellationToken cancellationToken);
+
+		Task<CallNumberRenumberResult> ApplyQueuedRenumberAsync(CallRenumberJob job, CancellationToken cancellationToken);
+
+		Task<IReadOnlyList<CallNumberHistoryEntry>> FindCallNumberHistoryAsync(int departmentId, string number, CancellationToken cancellationToken);
+
 	}
 }

@@ -5003,6 +5003,13 @@ Document Number Pattern / Sequence Width. Digits the sequence is padded to with 
 
 Default: the kind's built-in width. Source: DocumentNumberPattern.SequenceWidth.
 
+<a id="field-documentnumberpattern-automaticprotocol"></a>
+## Automatic protocol numbering
+
+Records that the department explicitly selected an automatic sequence for protocol numbers. An older configuration that uses the built-in numeric pattern and leaves this field off still uses manual numbering.
+
+Default is false. Source is `DocumentNumberPattern.AutomaticProtocol`.
+
 <a id="setting-departmentterminology"></a>
 ## Department Terminology
 

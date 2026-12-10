@@ -88,6 +88,8 @@ namespace Resgrid.Tests.Repositories
 						CREATE TABLE invoices (id serial PRIMARY KEY, departmentid int NOT NULL, invoicenumber int NOT NULL);
 						CREATE TABLE bids (id serial PRIMARY KEY, departmentid int NOT NULL, bidnumber int NOT NULL);
 						CREATE TABLE deploymenttimereports (id serial PRIMARY KEY, departmentid int NOT NULL, reportnumber int NOT NULL);
+						CREATE TABLE departments (departmentid int PRIMARY KEY);
+						CREATE TABLE dispatchprotocols (dispatchprotocolid int PRIMARY KEY, departmentid int NOT NULL, number citext NULL);
 						CREATE TABLE rmsdisclosurerequests (id serial PRIMARY KEY, departmentid int NOT NULL, requestnumber citext NULL);
 						INSERT INTO workorders (departmentid, numberyear, numbersequence) VALUES (1, 2026, 19), (1, 2026, 1234567);
 						INSERT INTO invoices (departmentid, invoicenumber) VALUES (1, 1042);
@@ -97,6 +99,8 @@ namespace Resgrid.Tests.Repositories
 						CREATE TABLE Invoices (Id int IDENTITY PRIMARY KEY, DepartmentId int NOT NULL, InvoiceNumber int NOT NULL);
 						CREATE TABLE Bids (Id int IDENTITY PRIMARY KEY, DepartmentId int NOT NULL, BidNumber int NOT NULL);
 						CREATE TABLE DeploymentTimeReports (Id int IDENTITY PRIMARY KEY, DepartmentId int NOT NULL, ReportNumber int NOT NULL);
+						CREATE TABLE Departments (DepartmentId int PRIMARY KEY);
+						CREATE TABLE DispatchProtocols (DispatchProtocolId int PRIMARY KEY, DepartmentId int NOT NULL, Number nvarchar(50) NULL);
 						CREATE TABLE RmsDisclosureRequests (Id int IDENTITY PRIMARY KEY, DepartmentId int NOT NULL, RequestNumber nvarchar(50) NULL);
 						INSERT INTO WorkOrders (DepartmentId, NumberYear, NumberSequence) VALUES (1, 2026, 19), (1, 2026, 1234567);
 						INSERT INTO Invoices (DepartmentId, InvoiceNumber) VALUES (1, 1042);
@@ -109,8 +113,8 @@ namespace Resgrid.Tests.Repositories
 
 			var source = new Mock<IMigrationSource>();
 			source.Setup(s => s.GetMigrations()).Returns(IsPostgres
-				? new IMigration[] { new M0268_AddDocumentNumberingPg() }
-				: new IMigration[] { new M0268_AddDocumentNumbering() });
+				? new IMigration[] { new M0268_AddDocumentNumberingPg(), new M0468_AddDepartmentNumberClaimsPg(), new M0471_EnforceDepartmentNumberOwnershipPg() }
+				: new IMigration[] { new M0268_AddDocumentNumbering(), new M0468_AddDepartmentNumberClaims(), new M0471_EnforceDepartmentNumberOwnership() });
 			_runner = new ServiceCollection().AddFluentMigratorCore().ConfigureRunner(r =>
 			{
 				if (IsPostgres) r.AddPostgres(); else r.AddSqlServer();
@@ -133,10 +137,60 @@ namespace Resgrid.Tests.Repositories
 				: "ALTER DATABASE " + _database + " SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE " + _database);
 		}
 
+		[Test]
+		public async Task Claims_block_the_numbers_of_legacy_documents_with_null_display_text()
+		{
+			await using var database = Connect(_connection);
+			await database.ExecuteAsync(IsPostgres
+				? "INSERT INTO invoices (departmentid, invoicenumber) VALUES (502, 11); INSERT INTO workorders (departmentid, numberyear, numbersequence) VALUES (502, 2026, 19);"
+				: "INSERT INTO Invoices (DepartmentId, InvoiceNumber) VALUES (502, 11); INSERT INTO WorkOrders (DepartmentId, NumberYear, NumberSequence) VALUES (502, 2026, 19);");
+			var factory = new Mock<IConnectionProvider>();
+			factory.Setup(x => x.Create()).Returns(() => Connect(_connection));
+			var claims = new DepartmentNumberClaimsRepository(factory.Object, IsPostgres ? new PostgreSqlConfiguration() : new SqlServerConfiguration(),
+				Mock.Of<IUnitOfWork>(), Mock.Of<IQueryFactory>());
+			(await claims.TryReserveAsync(502, DocumentNumberKinds.Invoice, "11")).Should().BeFalse();
+			(await claims.TryReserveAsync(502, DocumentNumberKinds.WorkOrder, "WO-2026-000019")).Should().BeFalse();
+			(await claims.TryReserveAsync(502, DocumentNumberKinds.Bid, "11")).Should().BeTrue();
+			(await claims.TryReserveAsync(503, DocumentNumberKinds.Invoice, "11")).Should().BeTrue();
+		}
+
+		[Test]
+		public async Task An_activated_protocol_can_change_case_using_only_its_own_claim()
+		{
+			const int departmentId = 507;
+			const int protocolId = 31;
+			const int otherProtocolId = 32;
+			await using var database = Connect(_connection);
+			await database.ExecuteAsync("INSERT INTO Departments (DepartmentId) VALUES (507); " +
+				"INSERT INTO DispatchProtocols (DispatchProtocolId, DepartmentId, Number) VALUES (31, 507, 'P-1'), (32, 507, 'P-2');");
+
+			var factory = new Mock<IConnectionProvider>();
+			factory.Setup(x => x.Create()).Returns(() => Connect(_connection));
+			var config = IsPostgres ? (SqlConfiguration)new PostgreSqlConfiguration() : new SqlServerConfiguration();
+			using var unit = new Resgrid.Repositories.DataRepository.Transactions.UnitOfWork(factory.Object);
+			var claims = new DepartmentNumberClaimsRepository(factory.Object, config, unit, Mock.Of<IQueryFactory>());
+			var activation = await claims.ActivateAsync(departmentId, DocumentNumberKinds.Protocol, default);
+			activation.Rows.Should().Be(2);
+
+			await unit.CreateOrGetConnectionAsync();
+			(await claims.TryAuthorizeProtocolNumberCasingAsync(departmentId, otherProtocolId, "p-1", default)).Should().BeFalse();
+			(await claims.TryAuthorizeProtocolNumberCasingAsync(departmentId, protocolId, "p-1", default)).Should().BeTrue();
+			var updated = await unit.Connection.ExecuteAsync(
+				"UPDATE DispatchProtocols SET Number = @Number WHERE DepartmentId = @Dept AND DispatchProtocolId = @Id",
+				new { Number = "p-1", Dept = departmentId, Id = protocolId }, unit.Transaction);
+			updated.Should().Be(1);
+			await unit.CommitChangesAsync();
+
+			var stored = await database.ExecuteScalarAsync<string>("SELECT Number FROM DispatchProtocols WHERE DispatchProtocolId = 31");
+			stored.Should().Be("p-1");
+			var count = await database.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM DepartmentNumberClaims WHERE DepartmentId = 507");
+			count.Should().Be(2);
+		}
+
 		private async Task<string[]> NumbersAsync(string table)
 		{
 			await using var database = Connect(_connection);
-			return (await database.QueryAsync<string>(IsPostgres ? $"SELECT displaynumber FROM {table.ToLowerInvariant()} ORDER BY id" : $"SELECT DisplayNumber FROM {table} ORDER BY Id")).ToArray();
+			return (await database.QueryAsync<string>(IsPostgres ? $"SELECT displaynumber FROM {table.ToLowerInvariant()} WHERE departmentid = 1 ORDER BY id" : $"SELECT DisplayNumber FROM {table} WHERE DepartmentId = 1 ORDER BY Id")).ToArray();
 		}
 
 		[Test]

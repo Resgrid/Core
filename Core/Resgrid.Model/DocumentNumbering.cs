@@ -60,6 +60,11 @@ namespace Resgrid.Model
 		/// <summary>Zero-padded width of the sequence, 1 to 8.</summary>
 		[ProtoMember(3)]
 		public int SequenceWidth { get; set; }
+
+		/// <summary>Distinguishes an explicitly selected numeric protocol sequence from the old manual fallback.</summary>
+		[ProtoMember(4)]
+		public bool AutomaticProtocol { get; set; }
+
 	}
 
 	/// <summary>A numbered document kind: its key, the numbers Resgrid always issued for it and the room its column has.</summary>
@@ -101,6 +106,7 @@ namespace Resgrid.Model
 		public const string Permit = "permit";
 		public const string Investigation = "investigation";
 		public const string Evidence = "evidence";
+		public const string AlarmRequest = "alarm-request";
 		/// <summary>Protocols P1: a new protocol's Number when the department sets a pattern (none = typed by the author).</summary>
 		public const string Protocol = "protocol";
 
@@ -116,6 +122,7 @@ namespace Resgrid.Model
 			new DocumentNumberKind(Permit, "PRM-{YYYY}-{SEQ}", 4, 32, true),
 			new DocumentNumberKind(Investigation, "INV-{YYYY}-{SEQ}", 4, 32, true),
 			new DocumentNumberKind(Evidence, "EV-{YYYY}-{SEQ}", 4, 32, true),
+			new DocumentNumberKind(AlarmRequest, "ALM-{YYYY}-{SEQ}", 4, 50, true),
 			new DocumentNumberKind(Protocol, "{SEQ}", 1, DispatchProtocol.NumberMaxLength, false)
 		};
 
@@ -134,6 +141,7 @@ namespace Resgrid.Model
 				case RmsPreventionNumberKinds.Permit: return Permit;
 				case RmsPreventionNumberKinds.Investigation: return Investigation;
 				case RmsPreventionNumberKinds.Evidence: return Evidence;
+				case RmsPreventionNumberKinds.AlarmRequest: return AlarmRequest;
 				default: return null;
 			}
 		}
@@ -180,7 +188,7 @@ namespace Resgrid.Model
 
 			var pattern = CallNumberFormat.Normalize(saved.Pattern);
 			var width = CallNumberFormat.EffectiveWidth(saved.SequenceWidth);
-			if (string.Equals(pattern, info.LegacyPattern, StringComparison.Ordinal) && width == info.LegacyWidth)
+			if (!saved.AutomaticProtocol && string.Equals(pattern, info.LegacyPattern, StringComparison.Ordinal) && width == info.LegacyWidth)
 				return null;
 
 			return new DocumentNumberPattern { Kind = kind, Pattern = pattern, SequenceWidth = width };
@@ -191,7 +199,7 @@ namespace Resgrid.Model
 		{
 			patterns.RemoveAll(p => p == null || string.Equals(p.Kind, kind, StringComparison.Ordinal));
 			if (!string.IsNullOrWhiteSpace(pattern))
-				patterns.Add(new DocumentNumberPattern { Kind = kind, Pattern = CallNumberFormat.Normalize(pattern), SequenceWidth = CallNumberFormat.EffectiveWidth(width) });
+				patterns.Add(new DocumentNumberPattern { Kind = kind, Pattern = CallNumberFormat.Normalize(pattern), SequenceWidth = CallNumberFormat.EffectiveWidth(width), AutomaticProtocol = kind == DocumentNumberKinds.Protocol });
 		}
 
 		/// <summary>
@@ -294,6 +302,8 @@ namespace Resgrid.Model
 
 	public class DocumentNumberingUpdate
 	{
+		public string ExpectedRevision { get; set; }
+
 		/// <summary>Null leaves the saved year start as it is (Records kinds take theirs from setting 72 and ignore these).</summary>
 		public int? YearStartMonth { get; set; }
 
@@ -307,6 +317,9 @@ namespace Resgrid.Model
 	public class DocumentNumberingSaveResult
 	{
 		/// <summary>The year start is not a day every year has; nothing was saved.</summary>
+		public bool Stale { get; set; }
+		public bool Accepted => !Stale && !YearStartRejected && PatternsRejected.Count == 0 && BelowCurrent.Count == 0 && NotApplied == 0;
+
 		public bool YearStartRejected { get; set; }
 
 		/// <summary>Kinds whose pattern did not validate or does not fit the kind's column; those kinds kept what they had.</summary>

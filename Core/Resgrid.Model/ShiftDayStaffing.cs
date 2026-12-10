@@ -85,12 +85,11 @@ namespace Resgrid.Model
 		public DateTime End { get; set; }
 
 		/// <summary>
-		/// The occurrence's start as stored (UTC), for a static shift day (whose window is kept in UTC); null for a shift day, whose window is
-		/// local. Elapsed hours come from these: two local times an hour apart can name one instant on the night clocks go back.
+		/// The occurrence's stored start instant (UTC), when available. Two local times an hour apart can name one instant when clocks go back.
 		/// </summary>
 		public DateTime? StartUtc { get; set; }
 
-		/// <summary>The occurrence's end as stored (UTC), for a static shift day; null for a shift day.</summary>
+		/// <summary>The occurrence's stored end instant (UTC), when available.</summary>
 		public DateTime? EndUtc { get; set; }
 
 		public ShiftStaffingSources Source { get; set; }

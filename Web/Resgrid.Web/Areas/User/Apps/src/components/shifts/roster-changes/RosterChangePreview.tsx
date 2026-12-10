@@ -146,7 +146,8 @@ export function RosterChangePreview({
             <tbody>
               {summary.rows.map((row) => {
                 const date = row.date ? formatLocalDate(row.date, culture) : '';
-                const notes = [row.reason ? reasonText(strings, row.reason) : '', ...row.warnings.map((w) => reasonText(strings, w))].filter(Boolean);
+                const notes = [row.reason && !row.reasonRequired ? reasonText(strings, row.reason) : '', ...row.warnings.map((w) => reasonText(strings, w))].filter(Boolean);
+                const badgeState = row.reasonRequired ? ItemStates.Skipped : row.state;
                 return (
                   <tr key={row.key} className={row.conflict ? 'rg-rc-conflict' : undefined}>
                     <th scope="row">{row.name}</th>
@@ -156,8 +157,8 @@ export function RosterChangePreview({
                     </td>
                     <td>{changeText(row, data, strings)}</td>
                     <td>
-                      <span className={`rg-rc-state rg-rc-state-${stateTone(row.state)}`}>
-                        <i className={`fa ${stateIcon(row.state)}`} aria-hidden="true" /> {t(strings, stateKey(row.state))}
+                      <span className={`rg-rc-state rg-rc-state-${stateTone(badgeState)}`}>
+                        <i className={`fa ${stateIcon(badgeState)}`} aria-hidden="true" /> {t(strings, stateKey(row.state, row.reasonRequired))}
                       </span>
                     </td>
                     <td>
@@ -165,7 +166,7 @@ export function RosterChangePreview({
                         <ul className="rg-rc-notes">
                           {notes.map((note, index) => (
                             <li key={index}>
-                              {index === 0 && row.reason ? null : <i className="fa fa-exclamation-triangle" aria-hidden="true" />} {note}
+                              {index === 0 && row.reason && !row.reasonRequired ? null : <i className="fa fa-exclamation-triangle" aria-hidden="true" />} {note}
                             </li>
                           ))}
                         </ul>

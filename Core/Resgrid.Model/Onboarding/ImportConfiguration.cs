@@ -159,6 +159,8 @@ namespace Resgrid.Model.Onboarding
 		public IReadOnlyList<string> Choices { get; }
 		/// <summary>The item's subject: the term key, module name, document kind or permission type.</summary>
 		public string Target { get; }
+		public int? StationGroupId { get; init; }
+		public int? DefinitionVersion { get; init; }
 	}
 
 	/// <summary>The outcome groups of the Configure step, in the order the plan's step 9 lists them.</summary>
@@ -207,7 +209,7 @@ namespace Resgrid.Model.Onboarding
 		public static readonly IReadOnlyList<string> RecordsDocumentKinds = new[]
 		{
 			DocumentNumberKinds.RecordsRequest, DocumentNumberKinds.Occupancy, DocumentNumberKinds.Inspection, DocumentNumberKinds.Permit,
-			DocumentNumberKinds.Investigation, DocumentNumberKinds.Evidence
+			DocumentNumberKinds.Investigation, DocumentNumberKinds.Evidence, DocumentNumberKinds.AlarmRequest
 		};
 
 		/// <summary>The system record types the department pattern numbers (each with its own {PREFIX}); department definitions number themselves.</summary>
@@ -341,8 +343,51 @@ namespace Resgrid.Model.Onboarding
 			return items.OrderBy(i => i.Order).ToList();
 		}
 
-		public static ImportConfigurationItem Find(string key) =>
-			key != null && ByKey.TryGetValue(key, out var item) ? item : null;
+		public static string GroupSequenceKey(string definitionKey, int groupId)
+			=> FormattableString.Invariant($"records.{RecordTypeSlug(definitionKey)}.group.{groupId}.next");
+
+		public static string DefinitionSequenceKey(string definitionKey, int version, int? groupId)
+			=> groupId.HasValue ? FormattableString.Invariant($"records.definition.group.{groupId}.{definitionKey}.{version}.next")
+				: FormattableString.Invariant($"records.definition.department.{definitionKey}.{version}.next");
+
+		public static ImportConfigurationItem Find(string key)
+		{
+			if (key == null)
+				return null;
+			if (ByKey.TryGetValue(key, out var item))
+				return item;
+			var parts = key.Split('.');
+			if (parts.Length >= 6 && parts[0] == "records" && parts[1] == "definition" && parts[^1] == "next")
+			{
+				int? definitionGroup = null;
+				var first = 3;
+				if (parts[2] == "group" && parts.Length >= 7 && int.TryParse(parts[3], NumberStyles.None, CultureInfo.InvariantCulture, out var group)
+					&& group > 0)
+				{
+					definitionGroup = group;
+					first = 4;
+				}
+				else if (parts[2] != "department")
+					return null;
+
+				var definitionKey = string.Join(".", parts[first..^2]);
+				if (!int.TryParse(parts[^2], NumberStyles.None, CultureInfo.InvariantCulture, out var version) || version <= 0
+					|| !RecordDefinitionKeys.IsValidDefinitionKey(definitionKey) || DefinitionSequenceKey(definitionKey, version, definitionGroup) != key)
+					return null;
+				return new ImportConfigurationItem(key, ImportConfigurationGroups.Records, ImportConfigurationValueKind.Integer, 640,
+					adminAssistId: "setting.RecordsNumberingConfig", min: 1, max: RecordNumberFormat.MaxSequence, target: definitionKey)
+					{ StationGroupId = definitionGroup, DefinitionVersion = version };
+			}
+			if (parts.Length != 5 || parts[0] != "records" || parts[2] != "group" || parts[4] != "next"
+				|| !int.TryParse(parts[3], NumberStyles.None, CultureInfo.InvariantCulture, out var groupId) || groupId <= 0)
+				return null;
+			var definition = NumberedRecordTypes.FirstOrDefault(type => RecordTypeSlug(type) == parts[1]);
+			if (definition == null || GroupSequenceKey(definition, groupId) != key)
+				return null;
+			return new ImportConfigurationItem(key, ImportConfigurationGroups.Records, ImportConfigurationValueKind.Integer, 639,
+				adminAssistId: "setting.RecordsNumberingConfig", min: 1, max: RecordNumberFormat.MaxSequence, target: definition)
+				{ StationGroupId = groupId };
+		}
 
 		/// <summary>
 		/// The canonical form of a value for <paramref name="item"/>, or null with an issue code when it is not acceptable.

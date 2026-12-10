@@ -42,7 +42,12 @@
                 <i class="fa fa-clock-o"></i>
                 @if (Model.IsAllDay)
                 {
-                    @Model.StartLocal.ToString("D") <text>(@localizer["RsvpAllDay"])</text>
+                    @Model.StartLocal.ToString("D")
+                    @if (Model.EndLocal.Date > Model.StartLocal.Date)
+                    {
+                        <text> - @Model.EndLocal.ToString("D")</text>
+                    }
+                    <text>(@localizer["RsvpAllDay"])</text>
                 }
                 else
                 {

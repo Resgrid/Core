@@ -2780,4 +2780,7 @@
   <data name="BeachSeconds" xml:space="preserve">
     <value>بالثواني</value>
   </data>
+  <data name="NumberingSettingsStale" xml:space="preserve">
+    <value>تغيّرت إعدادات الترقيم نتيجة عملية حفظ أخرى. راجع الإعدادات الحالية قبل الحفظ مجددًا.</value>
+  </data>
 </root>

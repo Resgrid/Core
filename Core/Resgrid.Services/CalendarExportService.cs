@@ -5,6 +5,7 @@ using Ical.Net.Serialization;
 using Resgrid.Config;
 using Resgrid.Localization.Areas.User.SystemMessages;
 using Resgrid.Model;
+using Resgrid.Model.Helpers;
 using Resgrid.Model.Services;
 using System;
 using System.Linq;
@@ -20,10 +21,12 @@ namespace Resgrid.Services
 	public class CalendarExportService : ICalendarExportService
 	{
 		private readonly ICalendarService _calendarService;
+		private readonly IDepartmentsService _departments;
 
-		public CalendarExportService(ICalendarService calendarService)
+		public CalendarExportService(ICalendarService calendarService, IDepartmentsService departments)
 		{
 			_calendarService = calendarService;
+			_departments = departments;
 		}
 
 		/// <inheritdoc/>
@@ -34,7 +37,8 @@ namespace Resgrid.Services
 				return null;
 
 			var calendar = CreateBaseCalendar();
-			calendar.Events.Add(MapToCalendarEvent(item));
+			var department = item.IsAllDay ? await _departments.GetDepartmentByIdAsync(item.DepartmentId, false) : null;
+			calendar.Events.Add(MapToCalendarEvent(item, department));
 
 			return SerializeCalendar(calendar);
 		}
@@ -48,21 +52,22 @@ namespace Resgrid.Services
 
 			if (items != null)
 			{
+				var department = items.Any(item => item.IsAllDay) ? await _departments.GetDepartmentByIdAsync(departmentId, false) : null;
 				foreach (var item in items.OrderBy(x => x.Start))
-					calendar.Events.Add(MapToCalendarEvent(item));
+					calendar.Events.Add(MapToCalendarEvent(item, department));
 			}
 
 			return SerializeCalendar(calendar);
 		}
 
 		/// <inheritdoc/>
-		public string GenerateICalForMember(CalendarItem calendarItem)
+		public string GenerateICalForMember(CalendarItem calendarItem, Department department = null)
 		{
 			if (calendarItem == null)
 				return null;
 
 			var calendar = CreateBaseCalendar();
-			calendar.Events.Add(MapToCalendarEvent(calendarItem, includeAttendees: false));
+			calendar.Events.Add(MapToCalendarEvent(calendarItem, department, includeAttendees: false));
 
 			return SerializeCalendar(calendar);
 		}
@@ -92,7 +97,7 @@ namespace Resgrid.Services
 				? generic
 				: value;
 
-		private static CalendarEvent MapToCalendarEvent(CalendarItem item, bool includeAttendees = true)
+		private static CalendarEvent MapToCalendarEvent(CalendarItem item, Department department, bool includeAttendees = true)
 		{
 			var summary = SafeFeedText(item.Title,
 				SystemMessagesResources.Get("AdpProtectedCalendarTitle", null));
@@ -110,10 +115,29 @@ namespace Resgrid.Services
 			{
 				// iCal all-day events use DATE (not DATE-TIME).
 				// DTEND is exclusive per RFC 5545 §3.6.1, so add one day.
-				ev.DtStart = new CalDateTime(item.Start.Year, item.Start.Month, item.Start.Day);
+				// Older generated occurrences were truncated to UTC day boundaries.
+				var legacyOccurrence = !string.IsNullOrEmpty(item.RecurrenceId) && item.LockEditing
+					&& item.Start.TimeOfDay == TimeSpan.Zero
+					&& (item.End.TimeOfDay >= TimeSpan.FromDays(1) - TimeSpan.FromMilliseconds(1) || item.End.TimeOfDay == TimeSpan.Zero);
+				// Recover the local dates containing the midnight and end-of-day instants that were
+				// truncated. Local midnight is in the last local date touched by its UTC day, and
+				// local end of day is in the first local date touched by its UTC day.
+				var localStart = legacyOccurrence
+					? item.Start.Date.AddDays(1).AddSeconds(-1).TimeConverter(department).Date
+					: item.Start.TimeConverter(department).Date;
+				var localEnd = item.End.TimeConverter(department).Date;
+				if (legacyOccurrence)
+				{
+					// Some database types round the previous day's final tick to midnight.
+					var utcEndDay = item.End.TimeOfDay == TimeSpan.Zero ? item.End.Date.AddDays(-1) : item.End.Date;
+					localEnd = utcEndDay.TimeConverter(department).Date;
+					if (localEnd < localStart)
+						localEnd = localStart;
+				}
+				ev.DtStart = new CalDateTime(localStart.Year, localStart.Month, localStart.Day);
 				ev.DtStart.HasTime = false;
 
-				var exclusiveEnd = item.End.Date.AddDays(1);
+				var exclusiveEnd = localEnd.AddDays(1);
 				ev.DtEnd = new CalDateTime(exclusiveEnd.Year, exclusiveEnd.Month, exclusiveEnd.Day);
 				ev.DtEnd.HasTime = false;
 			}

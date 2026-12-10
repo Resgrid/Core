@@ -329,6 +329,8 @@ namespace Resgrid.Workers.Console
 				//	Cron.MinuteIntervals(5),
 				//	cancellationToken);
 
+				await Client.ScheduleAsync("Call Renumbering Jobs", new CallRenumberJobsCommand(108), Cron.MinuteIntervals(1), stoppingToken);
+
 				_logger.Log(LogLevel.Information, "Scheduling Call Pruning");
 				await Client.ScheduleAsync("Call Pruning",
 					new CallPruneCommand(3),

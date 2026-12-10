@@ -31,7 +31,7 @@ namespace Resgrid.Model.Services
 		/// sent to one person and other members' identities have no place in it.
 		/// </summary>
 		/// <returns>RFC 5545 iCal string, or null when the item is null.</returns>
-		string GenerateICalForMember(CalendarItem calendarItem);
+		string GenerateICalForMember(CalendarItem calendarItem, Department department = null);
 	}
 }
 

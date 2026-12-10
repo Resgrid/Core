@@ -97,6 +97,13 @@ namespace Resgrid.Tests.Services
 			public DbConnection Connection => null;
 			public DbConnection CreateOrGetConnection() { if (Transaction == null) { Opened++; Transaction = new Mock<DbTransaction>().Object; } return null; }
 			public Task<DbConnection> CreateOrGetConnectionAsync(CancellationToken cancellationToken = default) => Task.FromResult(CreateOrGetConnection());
+			public Task CommitChangesAsync(CancellationToken cancellationToken = default)
+			{
+				cancellationToken.ThrowIfCancellationRequested();
+				CommitChanges();
+				return Task.CompletedTask;
+			}
+
 			public void CommitChanges() { Commits++; Transaction = null; }
 			public void DiscardChanges() { Discards++; Transaction = null; }
 			public void Dispose() { }

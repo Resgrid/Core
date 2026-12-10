@@ -11741,4 +11741,10 @@
     <value>Відкрийте Зміни, потім Виклики, потім Списки виклику, запустіть Перевірити, щоб знайти перший хибний запис, і зверніться до підтримки Resgrid. Не редагуйте базу даних вручну.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Field.DocumentNumberPattern.AutomaticProtocol" xml:space="preserve">
+    <value>Автоматична нумерація протоколів</value>
+  </data>
+  <data name="FieldHelp.DocumentNumberPattern.AutomaticProtocol" xml:space="preserve">
+    <value>Вказує, що підрозділ явно вибрав автоматичну нумерацію протоколів.</value>
+  </data>
 </root>

@@ -15,6 +15,13 @@ namespace Resgrid.Tests.Mocks
 
 		public DbConnection CreateOrGetConnection() => null;
 		public Task<DbConnection> CreateOrGetConnectionAsync(CancellationToken cancellationToken = default(CancellationToken)) => Task.FromResult<DbConnection>(null);
+		public Task CommitChangesAsync(CancellationToken cancellationToken = default)
+		{
+			cancellationToken.ThrowIfCancellationRequested();
+			CommitChanges();
+			return Task.CompletedTask;
+		}
+
 		public void CommitChanges() { }
 		public void DiscardChanges() { }
 		public void Dispose() { }

@@ -154,7 +154,10 @@ namespace Resgrid.Services.Onboarding
 					continue;
 
 				var groupView = new ImportConfigurationGroupView { Key = group };
-				foreach (var item in ImportConfigurationCatalog.All.Where(i => i.Group == group))
+				foreach (var item in ImportConfigurationCatalog.All
+					.Concat(current.Keys.Concat(changes.Keys).Distinct(StringComparer.Ordinal)
+						.Select(ImportConfigurationCatalog.Find).Where(i => i?.StationGroupId != null || i?.DefinitionVersion != null))
+					.Where(i => i.Group == group).OrderBy(i => i.Order).ThenBy(i => i.Key, StringComparer.Ordinal))
 				{
 					changes.TryGetValue(item.Key, out var change);
 					suggestions.TryGetValue(item.Key, out var suggestion);
@@ -732,11 +735,23 @@ namespace Resgrid.Services.Onboarding
 			string SequenceOf(string type) => RecordNumberFormat.UsesToken(recordsPattern, RecordNumberFormat.PrefixToken)
 				? Proposed("records." + ImportConfigurationCatalog.RecordTypeSlug(type) + ".prefix")
 				: string.Empty;
-			var sharedNext = ImportConfigurationCatalog.NumberedRecordTypes
-				.Select(t => (Key: "records." + ImportConfigurationCatalog.RecordTypeSlug(t) + ".next", Sequence: SequenceOf(t)))
-				.Where(x => Changes(x.Key)).GroupBy(x => x.Sequence, StringComparer.Ordinal)
-				.Where(g => g.Select(x => accepted[x.Key]).Distinct(StringComparer.Ordinal).Count() > 1)
-				.SelectMany(g => g.Select(x => x.Key)).ToHashSet(StringComparer.Ordinal);
+			var sharedNext = accepted.Keys.Select(ImportConfigurationCatalog.Find)
+				.Where(item => item is { Group: ImportConfigurationGroups.Records, Kind: ImportConfigurationValueKind.Integer }
+					&& ImportConfigurationCatalog.NumberedRecordTypes.Contains(item.Target) && Changes(item.Key))
+				.GroupBy(item => (item.StationGroupId, Prefix: SequenceOf(item.Target).ToUpperInvariant()))
+				.Where(group => group.Select(item => accepted[item.Key]).Distinct(StringComparer.Ordinal).Count() > 1)
+				.SelectMany(group => group.Select(item => item.Key)).ToHashSet(StringComparer.Ordinal);
+
+			Dictionary<string, string> definitionScopes = null;
+			if (recordsAvailable && accepted.Keys.Any(key => ImportConfigurationCatalog.Find(key)?.DefinitionVersion != null))
+			{
+				definitionScopes = await _targets.RecordFloorScopesAsync(departmentId, accepted);
+				var conflicts = accepted.Keys.Where(key => Changes(key) && definitionScopes.ContainsKey(key))
+					.GroupBy(key => definitionScopes[key], StringComparer.OrdinalIgnoreCase)
+					.Where(group => group.Select(key => accepted[key]).Distinct(StringComparer.Ordinal).Count() > 1)
+					.SelectMany(group => group);
+				sharedNext.UnionWith(conflicts);
+			}
 
 			foreach (var (key, value) in accepted)
 			{
@@ -766,10 +781,19 @@ namespace Resgrid.Services.Onboarding
 							issues[key] = "IMP-CONFIG-LOGO-MISSING";
 						break;
 
+					case ImportConfigurationValueKind.Integer when item.DefinitionVersion.HasValue:
+						if (definitionScopes == null || !definitionScopes.ContainsKey(key))
+							issues[key] = "IMP-CONFIG-NOT-APPLIED";
+						else if (sharedNext.Contains(key))
+							issues[key] = "IMP-CONFIG-RECORDS-SHARED";
+						else if (!Changes("records.year_start") && ImportCanonical.ToInt(value) < ImportCanonical.ToInt(Current(key)))
+							issues[key] = "IMP-CONFIG-BELOW-CURRENT";
+						break;
+
 					case ImportConfigurationValueKind.Integer when item.Group == ImportConfigurationGroups.Records && ImportConfigurationCatalog.NumberedRecordTypes.Contains(item.Target):
 					{
 						var prefixKey = "records." + ImportConfigurationCatalog.RecordTypeSlug(item.Target) + ".prefix";
-						if (RecordNumberFormat.UsesToken(recordsPattern, RecordNumberFormat.GroupToken))
+						if (RecordNumberFormat.UsesToken(recordsPattern, RecordNumberFormat.GroupToken) != item.StationGroupId.HasValue)
 							issues[key] = "IMP-CONFIG-RECORDS-PER-GROUP";
 						else if (sharedNext.Contains(key))
 							issues[key] = "IMP-CONFIG-RECORDS-SHARED";
@@ -785,7 +809,7 @@ namespace Resgrid.Services.Onboarding
 						// A document kind's width and next number belong to its own pattern; built-in numbers take neither.
 						var patternKey = key.Substring(0, key.LastIndexOf('.')) + ".pattern";
 						var pattern = accepted.TryGetValue(patternKey, out var p) ? p : Current(patternKey);
-						if (pattern.Length == 0)
+						if (pattern.Length == 0 && (!key.EndsWith(".next", StringComparison.Ordinal) || item.Target == DocumentNumberKinds.Protocol))
 							issues[key] = "IMP-CONFIG-NEEDS-PATTERN";
 						else if (key.EndsWith(".next", StringComparison.Ordinal) && !accepted.ContainsKey(patternKey) &&
 							ImportCanonical.ToInt(value) < ImportCanonical.ToInt(Current(key)))

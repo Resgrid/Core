@@ -11741,4 +11741,10 @@
     <value>Apri Turni, poi Richiamate, poi Liste di richiamo, esegui Verifica per trovare la prima voce errata e contatta il supporto Resgrid. Non modificare il database a mano.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Field.DocumentNumberPattern.AutomaticProtocol" xml:space="preserve">
+    <value>Numerazione automatica dei protocolli</value>
+  </data>
+  <data name="FieldHelp.DocumentNumberPattern.AutomaticProtocol" xml:space="preserve">
+    <value>Indica che il dipartimento ha scelto esplicitamente la numerazione automatica dei protocolli.</value>
+  </data>
 </root>

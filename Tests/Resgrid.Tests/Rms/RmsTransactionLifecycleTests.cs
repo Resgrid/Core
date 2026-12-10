@@ -48,6 +48,67 @@ namespace Resgrid.Tests.Rms
 
 		[TestCase(false)]
 		[TestCase(true)]
+		public async Task Invalidation_runs_after_successful_commit_only(bool asyncCommit)
+		{
+			var transaction = new Mock<DbTransaction>();
+			var committed = false;
+			transaction.Setup(t => t.Commit()).Callback(() => committed = true);
+			transaction.Setup(t => t.CommitAsync(default)).Callback(() => committed = true).Returns(Task.CompletedTask);
+			var connection = new Mock<DbConnection>();
+			connection.Protected().Setup<DbTransaction>("BeginDbTransaction", ItExpr.IsAny<IsolationLevel>()).Returns(transaction.Object);
+			var provider = new Mock<IConnectionProvider>();
+			provider.Setup(p => p.Create()).Returns(connection.Object);
+			using var work = new UnitOfWork(provider.Object);
+			work.CreateOrGetConnection();
+			var invalidatedAfterRollback = false;
+			(await work.TryDeferUntilCommitAsync(() => invalidatedAfterRollback = true)).Should().BeTrue();
+			work.DiscardChanges();
+
+			work.CreateOrGetConnection();
+			(await work.TryDeferUntilCommitAsync(() => throw new InvalidOperationException("Cache unavailable."))).Should().BeTrue();
+			var invalidated = false;
+			(await work.TryDeferUntilCommitAsync(() =>
+			{
+				committed.Should().BeTrue();
+				work.Transaction.Should().BeNull();
+				invalidated = true;
+			})).Should().BeTrue();
+			invalidated.Should().BeFalse();
+			if (asyncCommit)
+				await work.CommitChangesAsync();
+			else
+				work.CommitChanges();
+
+			invalidated.Should().BeTrue();
+			invalidatedAfterRollback.Should().BeFalse();
+		}
+
+		[Test]
+		public async Task Failed_async_commit_preserves_the_original_error_when_rollback_also_fails()
+		{
+			var failure = new InvalidOperationException("Commit rejected.");
+			var transaction = new Mock<DbTransaction>();
+			transaction.Setup(t => t.CommitAsync(default)).ThrowsAsync(failure);
+			transaction.Setup(t => t.RollbackAsync(default)).ThrowsAsync(new InvalidOperationException("Connection lost."));
+			var connection = new Mock<DbConnection>();
+			connection.Protected().Setup<DbTransaction>("BeginDbTransaction", ItExpr.IsAny<IsolationLevel>()).Returns(transaction.Object);
+			var provider = new Mock<IConnectionProvider>();
+			provider.Setup(p => p.Create()).Returns(connection.Object);
+			using var work = new UnitOfWork(provider.Object);
+			work.CreateOrGetConnection();
+			var invalidated = false;
+			await work.TryDeferUntilCommitAsync(() => invalidated = true);
+
+			await work.Awaiting(x => x.CommitChangesAsync()).Should().ThrowAsync<InvalidOperationException>().Where(ex => ex == failure);
+
+			transaction.Verify(t => t.RollbackAsync(default), Times.Once);
+			work.Transaction.Should().BeNull();
+			work.Connection.Should().BeNull();
+			invalidated.Should().BeFalse();
+		}
+
+		[TestCase(false)]
+		[TestCase(true)]
 		public void Failed_commit_or_rollback_cannot_poison_the_next_transaction(bool commit)
 		{
 			var transaction = new Mock<DbTransaction>();

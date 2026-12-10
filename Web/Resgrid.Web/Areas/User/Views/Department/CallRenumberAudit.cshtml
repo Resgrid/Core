@@ -1,0 +1,34 @@
+@model IReadOnlyList<Resgrid.Model.CallRenumberAuditEntry>
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Department.Department> localizer
+@{
+    ViewBag.Title = localizer["CallRenumberAuditTitle"].Value;
+}
+
+<div class="wrapper wrapper-content">
+    <h2>@ViewBag.Title</h2>
+    <p>@ViewData["OperationId"]</p>
+    @if (Model.Count == 0)
+    {
+        <p>@localizer["CallRenumberAuditLegacy"]</p>
+    }
+    else
+    {
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th scope="col">@localizer["CallRenumberChangedOn"]</th>
+                    <th scope="col">@localizer["CallRenumberAuditActor"]</th>
+                    <th scope="col">@localizer["CallRenumberJobState"]</th>
+                    <th scope="col">@localizer["CallRenumberReason"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var entry in Model)
+                {
+                    <tr><td>@entry.OccurredOn.ToString("u")</td><td>@entry.UserId</td><td>@localizer["CallRenumberAudit_" + entry.Action]</td><td>@entry.Reason</td></tr>
+                }
+            </tbody>
+        </table>
+    }
+    <a asp-action="CallRenumberJobs">@localizer["CallRenumberJobs"]</a>
+</div>

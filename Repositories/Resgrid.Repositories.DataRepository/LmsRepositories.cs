@@ -830,12 +830,18 @@ namespace Resgrid.Repositories.DataRepository
 
 		public async Task<List<LmsMediaAsset>> GetByIdsAsync(int departmentId, IEnumerable<int> assetIds)
 		{
-			var ids = InListValue(assetIds.Distinct());
+			var ids = assetIds.Distinct().ToArray();
 			if (ids.Length == 0)
 				return [];
+
+			// One parameter on both engines, including SQL Server's 2,100-parameter limit.
+			var filter = IsPostgres ? InList("LmsMediaAssetId", "Ids")
+				: $"{Col("LmsMediaAssetId")} IN (SELECT Id FROM OPENJSON(@Ids) WITH (Id int '$'))";
+			var parameters = IsPostgres
+				? (object)new { DepartmentId = departmentId, Ids = ids }
+				: new { DepartmentId = departmentId, Ids = System.Text.Json.JsonSerializer.Serialize(ids) };
 			return (await QueryAsync<LmsMediaAsset>(
-				$"SELECT * FROM {Tbl("LmsMediaAssets")} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {InList("LmsMediaAssetId", "Ids")}",
-				new { DepartmentId = departmentId, Ids = ids })).ToList();
+				$"SELECT * FROM {Tbl("LmsMediaAssets")} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {filter}", parameters)).ToList();
 		}
 
 		public async Task<List<LmsMediaAsset>> GetForDepartmentAsync(int departmentId)

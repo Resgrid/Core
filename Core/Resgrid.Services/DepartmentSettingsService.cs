@@ -1273,7 +1273,7 @@ namespace Resgrid.Services
 			}
 
 			string value;
-			if (Config.SystemBehaviorConfig.CacheEnabled && !bypassCache)
+			if (Config.SystemBehaviorConfig.CacheEnabled && !bypassCache && _moduleUnit?.Transaction == null)
 				value = await _cacheProvider.RetrieveAsync<string>(string.Format(CallNumberingConfigCacheKey, departmentId), getSetting, LongCacheLength);
 			else
 				value = await getSetting();
@@ -1438,7 +1438,7 @@ namespace Resgrid.Services
 			}
 
 			string value;
-			if (Config.SystemBehaviorConfig.CacheEnabled && !bypassCache)
+			if (Config.SystemBehaviorConfig.CacheEnabled && !bypassCache && _moduleUnit?.Transaction == null)
 				value = await _cacheProvider.RetrieveAsync<string>(string.Format(DocumentNumberingConfigCacheKey, departmentId), getSetting, LongCacheLength);
 			else
 				value = await getSetting();
@@ -2558,8 +2558,14 @@ namespace Resgrid.Services
 					break;
 			}
 
-			if (!string.IsNullOrWhiteSpace(cacheKey))
-				await _cacheProvider.RemoveAsync(cacheKey);
+			if (string.IsNullOrWhiteSpace(cacheKey))
+				return;
+
+			if ((type is DepartmentSettingTypes.CallNumberingConfig or DepartmentSettingTypes.DocumentNumberingConfig or DepartmentSettingTypes.RecordsNumberingConfig)
+				&& _moduleUnit != null && await _moduleUnit.TryDeferUntilCommitAsync(() => _cacheProvider.Remove(cacheKey)))
+				return;
+
+			await _cacheProvider.RemoveAsync(cacheKey);
 		}
 
 		private static string GetDefaultTtsLanguage()

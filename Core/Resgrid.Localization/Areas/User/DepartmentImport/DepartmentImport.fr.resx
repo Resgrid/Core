@@ -4727,4 +4727,7 @@
   <data name="Choice.aquatic" xml:space="preserve">
     <value>Sauvetage aquatique</value>
   </data>
+  <data name="ConfigKind.alarm-request" xml:space="preserve">
+    <value>Demande de détecteur</value>
+  </data>
 </root>

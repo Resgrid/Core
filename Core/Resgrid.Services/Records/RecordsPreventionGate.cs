@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Newtonsoft.Json;
 using Resgrid.Model;
 using Resgrid.Model.Repositories;
+using Resgrid.Model.Repositories.Queries;
 using Resgrid.Model.Services;
 
 namespace Resgrid.Services.Records
@@ -23,11 +24,13 @@ namespace Resgrid.Services.Records
 		private readonly IRmsPreventionSequencesRepository _sequences;
 		private readonly IRmsAccessAuditsRepository _audits;
 		private readonly IDocumentNumberingService _numbering;
+		private readonly IUnitOfWork _unitOfWork;
 
 		public RecordsPreventionGate(IRecordsCutoverService cutover, IFeatureToggleService flags, IRecordsAuthorizationService authorization,
-			IRmsPreventionSequencesRepository sequences, IRmsAccessAuditsRepository audits, IDocumentNumberingService numbering)
+			IRmsPreventionSequencesRepository sequences, IRmsAccessAuditsRepository audits, IDocumentNumberingService numbering, IUnitOfWork unitOfWork = null)
 		{
 			_numbering = numbering;
+			_unitOfWork = unitOfWork;
 			_cutover = cutover;
 			_flags = flags;
 			_authorization = authorization;
@@ -89,6 +92,24 @@ namespace Resgrid.Services.Records
 		/// (department-local, a fiscal year when setting 72 starts one); the counter is keyed by that name, so a year start change
 		/// whose name matches a year already counted carries on rather than issuing its numbers again.
 		/// </summary>
+		internal async Task WriteNumberedAsync(Func<Task> write, CancellationToken cancellationToken)
+		{
+			var owns = _unitOfWork != null && _unitOfWork.Transaction == null;
+			if (owns)
+				await _unitOfWork.CreateOrGetConnectionAsync(cancellationToken);
+			try
+			{
+				await write();
+				if (owns)
+					_unitOfWork.CommitChanges();
+			}
+			finally
+			{
+				if (owns && _unitOfWork.Transaction != null)
+					_unitOfWork.DiscardChanges();
+			}
+		}
+
 		public async Task<string> NextNumberAsync(int departmentId, string kind, DateTime utcNow, CancellationToken cancellationToken = default)
 		{
 			var documentKind = DocumentNumberKinds.ForPreventionKind(kind);
@@ -97,8 +118,17 @@ namespace Resgrid.Services.Records
 				return custom;
 
 			var year = await _numbering.GetNumberingYearAsync(departmentId, documentKind ?? DocumentNumberKinds.Occupancy, utcNow);
-			var next = await _sequences.NextAsync(departmentId, kind, year, cancellationToken);
-			return $"{kind}-{year}-{next:0000}";
+			var floor = documentKind == null ? 0 : await _numbering.GetBuiltInFloorAsync(departmentId, documentKind, utcNow);
+			for (var attempt = 0; attempt < DepartmentNumberAllocation.MaximumAttempts; attempt++)
+			{
+				var next = floor > 1 ? await _sequences.TakeNextAtLeastAsync(departmentId, kind, year, floor, cancellationToken)
+					: await _sequences.NextAsync(departmentId, kind, year, cancellationToken);
+				var number = FormattableString.Invariant($"{kind}-{year}-{next:0000}");
+				if (documentKind == null || await _numbering.TryReserveAsync(departmentId, documentKind, number, cancellationToken))
+					return number;
+			}
+
+			throw new InvalidOperationException("The prevention numbering scope has too many occupied values.");
 		}
 
 		/// <summary>

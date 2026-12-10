@@ -462,6 +462,7 @@ export interface SummaryRow {
   toGroupId: number | null;
   state: number;
   reason: string;
+  reasonRequired: boolean;
   warnings: string[];
   /** Not changed: Blocked, Skipped or Failed. */
   conflict: boolean;
@@ -527,6 +528,7 @@ export function summarizeOutcome(result: RosterChangeResult | null | undefined, 
       toGroupId: item.ToGroupId ?? null,
       state: item.State,
       reason: item.Reason ?? '',
+      reasonRequired: item.State === ItemStates.Blocked && item.Reason === 'requires_reason',
       warnings: (item.Warnings ?? []).filter(Boolean),
       conflict: isConflictState(item.State),
     }))
@@ -535,7 +537,10 @@ export function summarizeOutcome(result: RosterChangeResult | null | undefined, 
   const needsReason = !blocked && (errorCode === 'requires_reason' || !!data?.RequiresReason || !!result?.RequiresReason);
   const gateOnly = errorCode === '' || errorCode === 'requires_reason';
   const applied = phase === 'apply' && errorCode === '' && !!data?.Applied;
-  const hasChanges = counts.Apply > 0 || (needsReason && rows.some((row) => row.reason === 'requires_reason'));
+  const reasonRequiredCount = rows.filter((row) => row.reasonRequired).length;
+  counts.Apply += reasonRequiredCount;
+  counts.Blocked = Math.max(0, counts.Blocked - reasonRequiredCount);
+  const hasChanges = counts.Apply > 0;
   return {
     phase,
     errorCode,
@@ -582,7 +587,10 @@ export function appliedAnnouncement(summary: OutcomeSummary): TextRef {
     : text('Board.Rc.AnnounceApplied', c.Added, c.Removed, c.Moved);
 }
 
-export function stateKey(state: number): string {
+export function stateKey(state: number, reasonRequired = false): string {
+  if (reasonRequired) {
+    return 'Board.Error.requires_reason';
+  }
   switch (state) {
     case ItemStates.Apply:
       return 'Board.Rc.State.Apply';

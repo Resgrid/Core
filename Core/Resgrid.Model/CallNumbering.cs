@@ -152,6 +152,17 @@ namespace Resgrid.Model
 			return true;
 		}
 
+		public bool TryReadExactSequence(string number, out int sequence)
+		{
+			sequence = 0;
+			if (number == null || number.Length <= Prefix.Length + Suffix.Length ||
+				!number.StartsWith(Prefix, StringComparison.Ordinal) || !number.EndsWith(Suffix, StringComparison.Ordinal))
+				return false;
+
+			return int.TryParse(number.AsSpan(Prefix.Length, number.Length - Prefix.Length - Suffix.Length),
+				NumberStyles.None, CultureInfo.InvariantCulture, out sequence) && sequence > 0 && Format(sequence) == number;
+		}
+
 		private static string AsSearch(string keyText) => keyText.Replace(CallNumberFormat.HourToken, "??").Replace(CallNumberFormat.MinuteToken, "??");
 	}
 
@@ -191,6 +202,12 @@ namespace Resgrid.Model
 		private static readonly string[] Tokens = { YearToken, ShortYearToken, MonthToken, DayToken, HourToken, MinuteToken, SequenceToken };
 
 		/// <summary>The saved pattern, or the legacy one when none is saved (or a saved one no longer validates).</summary>
+		public static string Revision(CallNumberingConfig config)
+		{
+			config ??= new CallNumberingConfig();
+			return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(config)));
+		}
+
 		public static string EffectivePattern(CallNumberingConfig config)
 		{
 			return IsValid(config?.Pattern) ? Normalize(config.Pattern) : LegacyPattern;
@@ -511,6 +528,43 @@ namespace Resgrid.Model
 		public string CarriedOverNumber { get; set; }
 	}
 
+	public sealed class CallNumberHistoryEntry
+	{
+		public int CallId { get; set; }
+		public bool IsCurrent { get; set; }
+		public Guid OperationId { get; set; }
+		public string UserId { get; set; }
+		public string Reason { get; set; }
+		public string PreviousNumber { get; set; }
+		public string Number { get; set; }
+		public DateTime ChangedOn { get; set; }
+	}
+
+	public sealed class CallNumberChange
+	{
+		public int CallId { get; set; }
+		[System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+		public bool IsNumberProtected { get; set; }
+		[System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+		public int? FromCallId { get; set; }
+		public DateTime LoggedOn { get; set; }
+		public string PreviousNumber { get; set; }
+		public string Number { get; set; }
+	}
+
+	public sealed class CallNumberRenumberPreview
+	{
+		public bool IsRecovery { get; set; }
+		public bool IsReassignment { get; set; }
+		public int IneligibleCalls { get; set; }
+		public DateTime From { get; set; }
+		public DateTime Before { get; set; }
+		public string Pattern { get; set; }
+		public string Fingerprint { get; set; }
+		public int Calls { get; set; }
+		public List<CallNumberChange> Changes { get; set; } = new();
+	}
+
 	public class CallNumberRenumberResult
 	{
 		/// <summary>False, and nothing renumbered, when the pattern never restarts.</summary>
@@ -528,6 +582,9 @@ namespace Resgrid.Model
 
 	public class CallNumberingUpdate
 	{
+		public string ExpectedRevision { get; set; }
+		public bool ApplyFloorToProposedScope { get; set; }
+
 		public string Pattern { get; set; }
 
 		public int SequenceWidth { get; set; }
@@ -551,6 +608,8 @@ namespace Resgrid.Model
 	public class CallNumberingSaveResult
 	{
 		/// <summary>The pattern did not validate; nothing was saved.</summary>
+		public bool Stale { get; set; }
+
 		public bool PatternRejected { get; set; }
 
 		/// <summary>The year start is not a month and day every year has (February 29 included); nothing was saved.</summary>

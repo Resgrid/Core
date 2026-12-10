@@ -54,7 +54,7 @@ namespace Resgrid.Services
 			// failed RSVP.
 			try
 			{
-				var iCal = choice == CalendarRsvpChoices.No ? null : _calendarExportService.GenerateICalForMember(resolved.Item);
+				var iCal = choice == CalendarRsvpChoices.No ? null : _calendarExportService.GenerateICalForMember(resolved.Item, resolved.Department);
 				page.ConfirmationEmailSent = await _emailService.SendCalendarRsvpConfirmationEmailAsync(resolved.UserId, resolved.Item, choice, iCal);
 			}
 			catch (Exception ex)
@@ -65,28 +65,28 @@ namespace Resgrid.Services
 			return page;
 		}
 
-		private async Task<(CalendarRsvpPageModel Page, CalendarItem Item, string UserId)> ResolveAsync(string token, CalendarRsvpChoices choice)
+		private async Task<(CalendarRsvpPageModel Page, CalendarItem Item, string UserId, Department Department)> ResolveAsync(string token, CalendarRsvpChoices choice)
 		{
 			var page = new CalendarRsvpPageModel { Token = token, Choice = choice };
 
 			if (!CalendarRsvpLinks.TryRead(token, out var calendarItemId, out var userId))
-				return (Unavailable(page, CalendarRsvpPageModel.ReasonInvalid), null, null);
+				return (Unavailable(page, CalendarRsvpPageModel.ReasonInvalid), null, null, null);
 
 			var item = await _calendarService.GetCalendarItemByIdAsync(calendarItemId);
 			if (item == null)
-				return (Unavailable(page, CalendarRsvpPageModel.ReasonInvalid), null, null);
+				return (Unavailable(page, CalendarRsvpPageModel.ReasonInvalid), null, null, null);
 
 			if (item.SignupType != (int)CalendarItemSignupTypes.RSVP)
-				return (Unavailable(page, CalendarRsvpPageModel.ReasonNotRsvp), null, null);
+				return (Unavailable(page, CalendarRsvpPageModel.ReasonNotRsvp), null, null, null);
 
 			// The token lives until the event ended when it was signed; an event moved earlier since then ends sooner.
 			if (CalendarRsvpLinks.ExpiresOn(item) <= DateTime.UtcNow)
-				return (Unavailable(page, CalendarRsvpPageModel.ReasonEnded), null, null);
+				return (Unavailable(page, CalendarRsvpPageModel.ReasonEnded), null, null, null);
 
 			// Removed, disabled and hidden members are not notified, and cannot answer from an old email either.
 			var activeMembers = await _departmentsService.GetActiveMemberUserIdsAsync(item.DepartmentId);
 			if (activeMembers == null || !activeMembers.Contains(userId))
-				return (Unavailable(page, CalendarRsvpPageModel.ReasonNotMember), null, null);
+				return (Unavailable(page, CalendarRsvpPageModel.ReasonNotMember), null, null, null);
 
 			var department = await _departmentsService.GetDepartmentByIdAsync(item.DepartmentId, false);
 
@@ -101,7 +101,7 @@ namespace Resgrid.Services
 			var attendee = await _calendarService.GetCalendarItemAttendeeByUserAsync(item.CalendarItemId, userId);
 			page.CurrentChoice = attendee != null ? CalendarRsvpChoiceMapping.FromAttendeeType(attendee.AttendeeType) : null;
 
-			return (page, item, userId);
+			return (page, item, userId, department);
 		}
 
 		private static CalendarRsvpPageModel Unavailable(CalendarRsvpPageModel page, string reason)

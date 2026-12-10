@@ -113,6 +113,21 @@ namespace Resgrid.Tests.Models
 		}
 
 		[Test]
+		public void A_shortened_occurrence_limits_assignment_hours_consistently_across_report_ranges()
+		{
+			var day = new DateTime(2026, 12, 10);
+			var assigned = Person("a", 1);
+			assigned.AssignedStartsOnUtc = DateTime.SpecifyKind(day.AddHours(8), DateTimeKind.Utc);
+			assigned.AssignedEndsOnUtc = assigned.AssignedStartsOnUtc.Value.AddHours(8);
+			var occurrence = Occurrence(StaffedShiftTypes.Assigned, ShiftStaffingSources.Automatic, day.AddHours(8), 4, assigned);
+			var department = new Department { TimeZone = "UTC" };
+
+			OnShiftHoursCalculator.Calculate(new[] { occurrence }, day, day.AddDays(1), department: department).Single().TotalHours.Should().Be(4);
+			OnShiftHoursCalculator.Calculate(new[] { occurrence }, day, day.AddHours(12), department: department).Single().TotalHours.Should().Be(4);
+			OnShiftHoursCalculator.Calculate(new[] { occurrence }, day.AddHours(12), day.AddDays(1), department: department).Should().BeEmpty();
+		}
+
+		[Test]
 		public void The_group_filter_uses_the_slot_group_then_membership_for_slots_without_one()
 		{
 			var day = new DateTime(2026, 10, 1);

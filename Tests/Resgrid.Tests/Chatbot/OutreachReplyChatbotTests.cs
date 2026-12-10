@@ -51,7 +51,7 @@ namespace Resgrid.Tests.Chatbot
 			_messages = new Mock<IMessageService>();
 			_messages.Setup(m => m.GetInboxMessagesByUserIdAsync(UserId)).ReturnsAsync(new List<Message>());
 			_resolver = new TextResponseResolver(_messages.Object, Mock.Of<ICalendarService>(), Mock.Of<IAuthorizationService>(), _outreach.Object,
-				_vacancies.Object, _recalls.Object);
+				_vacancies.Object, _recalls.Object, Mock.Of<Resgrid.Model.Repositories.Queries.IUnitOfWork>());
 		}
 
 		private void OpenOffer(int id = 11, string token = "offer-token") =>

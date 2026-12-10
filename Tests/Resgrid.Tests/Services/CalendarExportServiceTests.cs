@@ -5,6 +5,7 @@ using FluentAssertions;
 using Moq;
 using NUnit.Framework;
 using Resgrid.Config;
+using Resgrid.Framework;
 using Resgrid.Framework.Testing;
 using Resgrid.Model;
 using Resgrid.Model.Services;
@@ -22,7 +23,7 @@ namespace Resgrid.Tests.Services
 			protected with_the_calendar_export_service()
 			{
 				_calendarServiceMock = new Mock<ICalendarService>();
-				_calendarExportService = new CalendarExportService(_calendarServiceMock.Object);
+				_calendarExportService = new CalendarExportService(_calendarServiceMock.Object, Mock.Of<IDepartmentsService>());
 
 				// Ensure config uses a known value for assertions.
 				CalendarConfig.ICalProductId = "-//Resgrid//Calendar//EN";
@@ -128,6 +129,28 @@ namespace Resgrid.Tests.Services
 				// DTEND for multi-day all-day must be the day AFTER the last day (exclusive per RFC 5545).
 				// End is June 12, so DTEND should be June 13.
 				result.Should().Contain("DTEND;VALUE=DATE:20240613");
+			}
+
+			[TestCase("Pacific Standard Time", false)]
+			[TestCase("Pacific Standard Time", true)]
+			[TestCase("India Standard Time", false)]
+			[TestCase("India Standard Time", true)]
+			public void recurring_all_day_occurrences_export_the_department_date(string timeZone, bool legacy)
+			{
+				var day = new DateTime(2026, 1, 10);
+				var parent = MakeSingleDayItem(1, allDay: true);
+				var child = parent.CreateRecurranceItem(day, day, timeZone);
+				child.Start.Should().Be(DateTimeHelpers.ConvertToUtc(day, timeZone));
+				if (legacy)
+				{
+					child.Start = child.Start.Date;
+					child.End = child.End.Date.AddDays(1).AddTicks(-1);
+				}
+
+				var result = _calendarExportService.GenerateICalForMember(child, new Department { TimeZone = timeZone });
+
+				result.Should().Contain("DTSTART;VALUE=DATE:20260110");
+				result.Should().Contain("DTEND;VALUE=DATE:20260111");
 			}
 
 			[Test]

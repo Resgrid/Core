@@ -607,6 +607,8 @@ namespace Resgrid.Repositories.DataRepository
 			builder.RegisterType<DispatchRenotificationsRepository>().As<IDispatchRenotificationsRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<CallNumberSequencesRepository>().As<ICallNumberSequencesRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<DocumentNumberSequencesRepository>().As<IDocumentNumberSequencesRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<DepartmentNumberClaimsRepository>().As<IDepartmentNumberClaimsRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<CallRenumberJobsRepository>().As<ICallRenumberJobsRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<DepartmentApiKeysRepository>().As<IDepartmentApiKeysRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<TypeIconsRepository>().As<ITypeIconsRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<OfflineMapPacksRepository>().As<IOfflineMapPacksRepository>().InstancePerLifetimeScope();

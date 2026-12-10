@@ -13,5 +13,10 @@ namespace Resgrid.Model.Repositories.Queries
 		Task<DbConnection> CreateOrGetConnectionAsync(CancellationToken cancellationToken = default(CancellationToken));
 		void DiscardChanges();
 		void CommitChanges();
+
+		Task CommitChangesAsync(CancellationToken cancellationToken = default);
+
+		/// <summary>Registers work to run after the active transaction successfully commits.</summary>
+		Task<bool> TryDeferUntilCommitAsync(Action action) => Task.FromResult(false);
 	}
 }

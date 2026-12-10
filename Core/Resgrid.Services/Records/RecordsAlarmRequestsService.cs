@@ -128,8 +128,11 @@ namespace Resgrid.Services.Records
 
 			if (isNew)
 			{
-				entity.RequestNumber = await _gate.NextNumberAsync(departmentId, RmsPreventionNumberKinds.AlarmRequest, now, cancellationToken);
-				await _requests.InsertAsync(entity, cancellationToken, true);
+				await InTransactionAsync(async () =>
+				{
+					entity.RequestNumber = await _gate.NextNumberAsync(departmentId, RmsPreventionNumberKinds.AlarmRequest, now, cancellationToken);
+					await _requests.InsertAsync(entity, cancellationToken, true);
+				});
 			}
 			else
 			{

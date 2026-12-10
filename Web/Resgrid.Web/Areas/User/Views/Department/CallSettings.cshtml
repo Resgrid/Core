@@ -203,7 +203,12 @@
                             <label class="col-sm-2 control-label" for="CallNumberNextSequence">@localizer["CallNumberRaiseTo"]</label>
                             <div class="col-sm-2">
                                 <input type="hidden" asp-for="CallNumberScopeKey" />
-                                <input type="number" class="form-control" asp-for="CallNumberNextSequence" min="@Model.CallNumberCurrentNextSequence" max="@CallNumberFormat.MaxSequence" placeholder="@Model.CallNumberCurrentNextSequence" />
+                                <input type="hidden" asp-for="CallNumberSettingsRevision" />
+                                <label class="checkbox-inline">
+                                    <input asp-for="CallNumberApplyFloorToProposedScope" />
+                                    @localizer["CallNumberApplyFloorToProposedScope"]
+                                </label>
+                                <input type="number" class="form-control" asp-for="CallNumberNextSequence" min="@(Model.CallNumberApplyFloorToProposedScope ? 1 : Model.CallNumberCurrentNextSequence)" data-current-min="@Model.CallNumberCurrentNextSequence" max="@CallNumberFormat.MaxSequence" placeholder="@Model.CallNumberCurrentNextSequence" />
                             </div>
                             <div class="col-sm-8">
                                 <span class="help-block m-b-none">@localizer["CallNumberRaiseToHelp"]</span>
@@ -211,13 +216,17 @@
                         </div>
                         @if (Model.CallNumberYear.CanRenumber && Model.CallNumberYear.RenumberFrom.HasValue)
                         {
-                            var renumberFrom = Model.CallNumberYear.RenumberFrom.Value.ToString("D", System.Globalization.CultureInfo.CurrentUICulture);
-                            @* Submits the separate form below this one (forms cannot nest), so nothing typed above is saved or lost by it. *@
                             <div class="form-group">
                                 <label class="col-sm-2 control-label">@localizer["CallNumberRenumber"]</label>
                                 <div class="col-sm-10">
-                                    <button type="submit" class="btn btn-white" form="call-number-renumber-form" id="call-number-renumber" data-confirm="@localizer["CallNumberRenumberConfirm", renumberFrom]">@localizer["CallNumberRenumberButton", renumberFrom]</button>
-                                    <span class="help-block m-b-none">@localizer["CallNumberRenumberHelp"]</span>
+                                    <button type="submit" class="btn btn-white" form="call-number-renumber-form" id="call-number-renumber" disabled="@(ViewData["CallNumberPreviewDisabled"] is true)" data-save-first="@localizer["CallRenumberSaveFirst"]">@localizer[ViewData["CallNumberPreviewDisabled"] is true ? "CallRenumberSaveFirst" : "CallRenumberPreview"]</button>
+                                    @if (Resgrid.Config.WorkerConfig.CallRenumberingEnabled && Resgrid.Config.WorkerConfig.CallNumberReassignmentEnabled)
+                                    {
+                                        <button type="submit" class="btn btn-white" form="call-number-renumber-form" id="call-number-reassign" disabled="@(ViewData["CallNumberPreviewDisabled"] is true)" name="reassign" value="true">@localizer["CallNumberReassignmentPreview"]</button>
+                                    }
+                                    <label for="call-renumber-date">@localizer["CallRenumberDate"]</label>
+                                    <input type="date" id="call-renumber-date" name="referenceUtc" form="call-number-renumber-form" />
+                                    <span class="help-block m-b-none">@localizer["CallRenumberDateHelp"]</span>
                                 </div>
                             </div>
                         }
@@ -229,7 +238,10 @@
                             </div>
                         </div>
                     </form>
-                    <form id="call-number-renumber-form" method="post" action="@Url.Action("RenumberCallNumbers", "Department", new { area = "User" })">@Html.AntiForgeryToken()</form>
+                    <a asp-action="Numbering">@localizer["DepartmentNumberingOverview"]</a>
+                    <a asp-action="CallRenumberJobs">@localizer["CallRenumberJobs"]</a>
+                    <a asp-action="CallNumberHistory">@localizer["CallRenumberHistoryLink"]</a>
+                    <form id="call-number-renumber-form" method="post" action="@Url.Action("PreviewCallRenumbering", "Department", new { area = "User" })">@Html.AntiForgeryToken()</form>
                 </div>
             </div>
         </div>
@@ -352,6 +364,19 @@
     <script type="text/javascript">
         (function () {
             var pattern = $('#CallNumberPattern'), width = $('#CallNumberSequenceWidth'), preview = $('#call-number-preview');
+            var floor = $('#CallNumberNextSequence'), applyToProposedScope = $('#CallNumberApplyFloorToProposedScope');
+            function updateFloorMinimum() {
+                var useProposedScope = applyToProposedScope.prop('checked');
+                floor.attr('min', useProposedScope ? 1 : floor.data('current-min'));
+                floor.attr('placeholder', useProposedScope ? '' : floor.data('current-min'));
+            }
+            applyToProposedScope.on('change', updateFloorMinimum);
+            updateFloorMinimum();
+            $('#CallNumberPattern, #CallNumberSequenceWidth, #CallNumberYearStartMonth, #CallNumberYearStartDay, #CallNumberYearLabel, #CallNumberNextSequence, #CallNumberApplyFloorToProposedScope')
+                .on('change input', function () {
+                    $('#call-number-renumber').prop('disabled', true).text($('#call-number-renumber').data('save-first'));
+                    $('#call-number-reassign').prop('disabled', true);
+                });
             var startMonth = $('#CallNumberYearStartMonth'), startDay = $('#CallNumberYearStartDay'), yearLabel = $('#CallNumberYearLabel');
             var year = '@Model.CallNumberPreviewDate.ToString("yyyy", System.Globalization.CultureInfo.InvariantCulture)';
             var month = '@Model.CallNumberPreviewDate.ToString("MM", System.Globalization.CultureInfo.InvariantCulture)';

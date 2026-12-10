@@ -289,7 +289,10 @@ namespace Resgrid.Services
 
 		#region Authoring
 
-		public async Task<ProtocolLifecycleResult> CreateAsync(ProtocolCreateRequest request, CancellationToken cancellationToken = default)
+		public Task<ProtocolLifecycleResult> CreateAsync(ProtocolCreateRequest request, CancellationToken cancellationToken = default)
+			=> CreateCoreAsync(request, reportAttributionFailure: false, cancellationToken);
+
+		private async Task<ProtocolLifecycleResult> CreateCoreAsync(ProtocolCreateRequest request, bool reportAttributionFailure, CancellationToken cancellationToken)
 		{
 			var protocol = request?.Protocol;
 			if (protocol == null || request.DepartmentId <= 0 || string.IsNullOrWhiteSpace(request.UserId))
@@ -335,55 +338,81 @@ namespace Resgrid.Services
 				protocol.Questions = new List<DispatchProtocolQuestion>();
 			}
 
-			if (string.IsNullOrWhiteSpace(protocol.Number))
+			DispatchProtocol saved;
+			ProtocolVersion draft;
+			var ownsTransaction = _unitOfWork != null && _unitOfWork.Transaction == null;
+			if (ownsTransaction)
+				await _unitOfWork.CreateOrGetConnectionAsync(cancellationToken);
+
+			try
 			{
-				try
+				if (string.IsNullOrWhiteSpace(protocol.Number))
 				{
-					protocol.Number = await _numbering.Value.TakeCustomNumberAsync(request.DepartmentId, DocumentNumberKinds.Protocol, now, cancellationToken);
+					protocol.Number = _numbering == null ? null
+						: await _numbering.Value.TakeCustomNumberAsync(request.DepartmentId, DocumentNumberKinds.Protocol, now, cancellationToken);
 				}
-				catch (Exception ex)
+				else
 				{
-					// A number pattern problem never stops a protocol being written; the author can type one.
-					Logging.LogException(ex, "Protocol number could not be issued.");
+					protocol.Number = protocol.Number.Trim();
+					if (protocol.Number.Length > DispatchProtocol.NumberMaxLength || (_numbering != null
+						&& !await _numbering.Value.TryReserveAsync(request.DepartmentId, DocumentNumberKinds.Protocol, protocol.Number, cancellationToken)))
+						return ProtocolLifecycleResult.Fail(ProtocolLifecycleErrors.InvalidInput);
 				}
+
+				saved = await _protocolsService.SaveProtocolAsync(protocol, cancellationToken);
+
+				// P3: a block document from the block editor, or the creation text converted to blocks; v4, import and copy keep html.
+				var document = !string.IsNullOrWhiteSpace(request.ContentJson)
+					? ProtocolBlocks.Normalize(ProtocolContentDocument.Parse(request.ContentJson, null))
+					: request.AsBlocks ? ProtocolBlocks.ConvertFromHtml(StringHelpers.SanitizeHtmlForStorage(request.ContentHtml ?? string.Empty)) : ProtocolContentDocument.FromHtml(request.ContentHtml);
+				// P4: a copied or imported graph is kept only on a Dispatch protocol, normalized.
+				document.Graph = saved.Kind == (int)ProtocolKinds.Dispatch ? ProtocolDecisionGraphs.Normalize(document.Graph) : null;
+				var html = RenderContent(document, settings.ContentLocaleFor(new ProtocolVersion { Locale = NormalizeLocale(request.Locale) }));
+				draft = await _versions.InsertAsync(new ProtocolVersion
+				{
+					DepartmentId = request.DepartmentId,
+					DispatchProtocolId = saved.DispatchProtocolId,
+					Status = (int)ProtocolVersionStatuses.Draft,
+					ContentJson = document.ToJson(),
+					ContentHtml = html,
+					ContentHash = ProtocolContentHash.Compute(html),
+					RequiresAcknowledgment = request.RequiresAcknowledgment ?? ProtocolKindRules.AcknowledgmentByDefault(saved.Kind),
+					Locale = NormalizeLocale(request.Locale),
+					CreatedOn = now,
+					CreatedByUserId = request.UserId,
+					UpdatedOn = now,
+					UpdatedByUserId = request.UserId
+				}, cancellationToken, true);
+
+				// P5: content from the template library, the community exchange or an attributed file keeps its attribution on the version.
+				if (request.Attribution != null)
+				{
+					try
+					{
+						await KeepAttributionAsync(request.Attribution, draft, request.UserId, now, cancellationToken);
+					}
+					catch (Exception ex) when (reportAttributionFailure && ownsTransaction
+						&& ex is not OperationCanceledException && !cancellationToken.IsCancellationRequested)
+					{
+						using var departmentContext = Serilog.Context.LogContext.PushProperty("DepartmentId", request.DepartmentId);
+						Logging.LogError(ex, "Protocol import could not save attribution.");
+						// The owning transaction is rolled back before the import continues.
+						return ProtocolLifecycleResult.Fail(ProtocolLifecycleErrors.AttributionUnavailable);
+					}
+				}
+
+				var rules = ContentAudienceMatcher.Normalize(request.Audience);
+				if (rules.Count > 0 && rules.All(r => r.Kind != (int)ContentAudienceKinds.Everyone))
+					await _audiences.ReplaceForProtocolAsync(request.DepartmentId, saved.DispatchProtocolId, rules.Select(r => Audience(request.DepartmentId, saved.DispatchProtocolId, r)).ToList(), cancellationToken);
+
+				if (ownsTransaction)
+					_unitOfWork.CommitChanges();
 			}
-			else
+			finally
 			{
-				protocol.Number = Truncate(protocol.Number.Trim(), DispatchProtocol.NumberMaxLength);
+				if (ownsTransaction && _unitOfWork.Transaction != null)
+					_unitOfWork.DiscardChanges();
 			}
-
-			var saved = await _protocolsService.SaveProtocolAsync(protocol, cancellationToken);
-
-			// P3: a block document from the block editor, or the creation text converted to blocks; v4, import and copy keep html.
-			var document = !string.IsNullOrWhiteSpace(request.ContentJson)
-				? ProtocolBlocks.Normalize(ProtocolContentDocument.Parse(request.ContentJson, null))
-				: request.AsBlocks ? ProtocolBlocks.ConvertFromHtml(StringHelpers.SanitizeHtmlForStorage(request.ContentHtml ?? string.Empty)) : ProtocolContentDocument.FromHtml(request.ContentHtml);
-			// P4: a copied or imported graph is kept only on a Dispatch protocol, normalized.
-			document.Graph = saved.Kind == (int)ProtocolKinds.Dispatch ? ProtocolDecisionGraphs.Normalize(document.Graph) : null;
-			var html = RenderContent(document, settings.ContentLocaleFor(new ProtocolVersion { Locale = NormalizeLocale(request.Locale) }));
-			var draft = await _versions.InsertAsync(new ProtocolVersion
-			{
-				DepartmentId = request.DepartmentId,
-				DispatchProtocolId = saved.DispatchProtocolId,
-				Status = (int)ProtocolVersionStatuses.Draft,
-				ContentJson = document.ToJson(),
-				ContentHtml = html,
-				ContentHash = ProtocolContentHash.Compute(html),
-				RequiresAcknowledgment = request.RequiresAcknowledgment ?? ProtocolKindRules.AcknowledgmentByDefault(saved.Kind),
-				Locale = NormalizeLocale(request.Locale),
-				CreatedOn = now,
-				CreatedByUserId = request.UserId,
-				UpdatedOn = now,
-				UpdatedByUserId = request.UserId
-			}, cancellationToken, true);
-
-			// P5: content from the template library, the community exchange or an attributed file keeps its attribution on the version.
-			if (request.Attribution != null)
-				await KeepAttributionAsync(request.Attribution, draft, request.UserId, now, cancellationToken);
-
-			var rules = ContentAudienceMatcher.Normalize(request.Audience);
-			if (rules.Count > 0 && rules.All(r => r.Kind != (int)ContentAudienceKinds.Everyone))
-				await _audiences.ReplaceForProtocolAsync(request.DepartmentId, saved.DispatchProtocolId, rules.Select(r => Audience(request.DepartmentId, saved.DispatchProtocolId, r)).ToList(), cancellationToken);
 
 			Audit(request.DepartmentId, request.UserId, AuditLogTypes.ProtocolCreated, null, Snapshot(saved, draft));
 			return new ProtocolLifecycleResult { Protocol = saved, Version = draft };
@@ -618,7 +647,21 @@ namespace Resgrid.Services
 		public async Task<ProtocolLifecycleResult> UpdateLibraryFieldsAsync(ProtocolReader reader, int protocolId, ProtocolLibraryFields fields, long expectedRowVersion,
 			CancellationToken cancellationToken = default)
 		{
-			var result = await SaveFieldsAsync(reader, protocolId, fields, expectedRowVersion, cancellationToken);
+			var ownsTransaction = _unitOfWork != null && _unitOfWork.Transaction == null;
+			if (ownsTransaction)
+				await _unitOfWork.CreateOrGetConnectionAsync(cancellationToken);
+			ProtocolLifecycleResult result;
+			try
+			{
+				result = await SaveFieldsAsync(reader, protocolId, fields, expectedRowVersion, cancellationToken);
+				if (ownsTransaction && result.Succeeded)
+					_unitOfWork.CommitChanges();
+			}
+			finally
+			{
+				if (ownsTransaction && _unitOfWork.Transaction != null)
+					_unitOfWork.DiscardChanges();
+			}
 			if (result.Succeeded) await AfterLibraryChangeAsync(result.Protocol, cancellationToken);
 			return result;
 		}
@@ -649,7 +692,27 @@ namespace Resgrid.Services
 				protocol.Kind = fields.Kind;
 
 			protocol.CategoryId = fields.CategoryId.HasValue && await _categories.GetByIdForDepartmentAsync(reader.DepartmentId, fields.CategoryId.Value) != null ? fields.CategoryId : null;
-			protocol.Number = string.IsNullOrWhiteSpace(fields.Number) ? protocol.Number : Truncate(fields.Number.Trim(), DispatchProtocol.NumberMaxLength);
+			var requestedNumber = fields.Number?.Trim();
+			if (!string.IsNullOrEmpty(requestedNumber) && !string.Equals(protocol.Number, requestedNumber, StringComparison.Ordinal))
+			{
+				var changesIdentity = DepartmentNumberKey.Normalize(protocol.Number) != DepartmentNumberKey.Normalize(requestedNumber);
+				var changesCasing = string.Equals(protocol.Number, requestedNumber, StringComparison.OrdinalIgnoreCase);
+				if (changesIdentity || changesCasing)
+				{
+					if (requestedNumber.Length > DispatchProtocol.NumberMaxLength)
+						return ProtocolLifecycleResult.Fail(ProtocolLifecycleErrors.InvalidInput);
+
+					if (_numbering != null)
+					{
+						var allowed = changesIdentity
+							? await _numbering.Value.TryReserveAsync(reader.DepartmentId, DocumentNumberKinds.Protocol, requestedNumber, cancellationToken)
+							: await _numbering.Value.TryAuthorizeProtocolNumberCasingAsync(reader.DepartmentId, protocolId, requestedNumber, cancellationToken);
+						if (!allowed)
+							return ProtocolLifecycleResult.Fail(ProtocolLifecycleErrors.InvalidInput);
+					}
+					protocol.Number = requestedNumber;
+				}
+			}
 			protocol.Tags = NormalizeTags(fields.Tags);
 			protocol.ExcludeFromAi = fields.ExcludeFromAi;
 			protocol.IsLicensedContent = fields.IsLicensedContent;
@@ -1789,6 +1852,7 @@ namespace Resgrid.Services
 			var shifts = await _shiftsService.Value.GetAllShiftsByDepartmentAsync(reader.DepartmentId) ?? new List<Shift>();
 			bool Same(string a, string b) => string.Equals(a?.Trim(), b?.Trim(), StringComparison.CurrentCultureIgnoreCase);
 
+			HashSet<string> occupiedNumbers = null;
 			foreach (var item in items)
 			{
 				var label = string.IsNullOrWhiteSpace(item.Code) ? item.Name : item.Code;
@@ -1872,13 +1936,23 @@ namespace Resgrid.Services
 
 				if (dryRun)
 				{
-					// The preview stops here: everything above (format, matching, validation) ran exactly as the import will.
+					if (!string.IsNullOrWhiteSpace(protocol.Number))
+					{
+						var number = protocol.Number.Trim();
+						occupiedNumbers ??= DepartmentNumberAllocation.CanonicalSet(_numbering == null ? null :
+							await _numbering.Value.ReadOccupiedNumbersAsync(reader.DepartmentId, DocumentNumberKinds.Protocol, cancellationToken));
+						if (number.Length > DispatchProtocol.NumberMaxLength || !occupiedNumbers.Add(DepartmentNumberKey.Normalize(number)))
+						{
+							result.Skipped.Add(label + ": " + ProtocolLifecycleErrors.InvalidInput);
+							continue;
+						}
+					}
 					result.Created++;
 					result.Names.Add(label);
 					continue;
 				}
 
-				var created = await CreateAsync(new ProtocolCreateRequest
+				var created = await CreateCoreAsync(new ProtocolCreateRequest
 				{
 					DepartmentId = reader.DepartmentId,
 					Protocol = protocol,
@@ -1891,7 +1965,7 @@ namespace Resgrid.Services
 					Locale = item.Locale,
 					// Version 2 (P5): the file's attribution is kept on the imported version.
 					Attribution = AttributionFrom(item.Attribution, document, reader.DepartmentId)
-				}, cancellationToken);
+				}, reportAttributionFailure: true, cancellationToken);
 
 				if (created.Succeeded)
 				{
@@ -1947,7 +2021,7 @@ namespace Resgrid.Services
 			};
 		}
 
-		/// <summary>Writes a copy of <paramref name="attribution"/> for <paramref name="version"/>; never fails the step that called it.</summary>
+		/// <summary>Writes a copy of the attribution for the version, joining the caller's transaction if there is one.</summary>
 		private async Task KeepAttributionAsync(ContentAttribution attribution, ProtocolVersion version, string userId, DateTime now, CancellationToken cancellationToken)
 		{
 			if (attribution == null || version == null || version.ProtocolVersionId <= 0)
@@ -1958,9 +2032,10 @@ namespace Resgrid.Services
 				copy.DepartmentId = version.DepartmentId;
 				await _attributions.SaveForSubjectAsync(copy, cancellationToken);
 			}
-			catch (Exception ex)
+			catch (Exception ex) when (_unitOfWork?.Transaction == null && ex is not OperationCanceledException)
 			{
-				Logging.LogException(ex, "Protocol attribution could not be kept on the version.");
+				// Outside a transaction the version already exists and attribution can fail independently.
+				Logging.LogError(ex, "Protocol attribution could not be kept on the version.");
 			}
 		}
 

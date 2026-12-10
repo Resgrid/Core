@@ -321,6 +321,7 @@ namespace Resgrid.Web.Areas.User.Models.Records
 	/// <summary>Records Settings screen (RMS plan section 4.9, settings 70-77).</summary>
 	public class RecordsSettingsView : RecordsBaseView
 	{
+		public string NumberingSettingsRevision { get; set; }
 		public RecordsModuleState ModuleState { get; set; }
 		public Department Department { get; set; }
 		public RmsLifecyclePreset DefaultLifecyclePreset { get; set; }

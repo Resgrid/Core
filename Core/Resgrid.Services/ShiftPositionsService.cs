@@ -405,11 +405,11 @@ namespace Resgrid.Services
 				if (policy.Qualification != RosterQualificationModes.Off)
 				{
 					var shortSeats = result.Positions.Where(f => f.Active && f.Shortfall > 0).Select(f => f.Position).ToList();
-					var byUser = candidates.ToDictionary(c => c.UserId, StringComparer.OrdinalIgnoreCase);
+					var byUser = candidates.ToLookup(c => c.UserId, StringComparer.OrdinalIgnoreCase);
 					var relevant = new List<ShiftPosition>(shortSeats);
 					foreach (var fill in result.Positions.Where(f => f.Active && !shortSeats.Contains(f.Position)))
-						if (fill.Seats.Any(seat => byUser.TryGetValue(seat.UserId, out var person) &&
-						                           shortSeats.Any(p => ShiftPositionEvaluator.ViaRole(p, person, coverages).HasValue)))
+						if (fill.Seats.Any(seat => byUser[seat.UserId].Any(person =>
+						                           shortSeats.Any(p => ShiftPositionEvaluator.ViaRole(p, person, coverages).HasValue))))
 							relevant.Add(fill.Position);
 					foreach (var position in relevant.Where(p => p.RequiredRoleId.HasValue))
 						foreach (var userId in ShiftPositionEvaluator.Eligible(position, offDuty, coverages).Take(SuggestionQualificationReads))

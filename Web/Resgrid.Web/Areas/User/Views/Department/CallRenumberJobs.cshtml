@@ -1,0 +1,66 @@
+@model IReadOnlyList<Resgrid.Model.CallRenumberJob>
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Department.Department> localizer
+@using Resgrid.Model
+@{
+    ViewBag.Title = localizer["CallRenumberJobs"].Value;
+}
+
+<div class="wrapper wrapper-content">
+    <h2>@ViewBag.Title</h2>
+    @if (ViewData["JobError"] is string error)
+    {
+        <div class="alert alert-warning" role="alert">@error</div>
+    }
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th scope="col">@localizer["CallRenumberJobSubmitted"]</th>
+                <th scope="col">@localizer["CallRenumberJobState"]</th>
+                <th scope="col">@localizer["CallRenumberJobChanged"]</th>
+                <th scope="col">@localizer["CallRenumberJobActions"]</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var job in Model)
+        {
+            <tr>
+                <td>@job.CreatedOn.ToString("u")</td>
+                <td>
+                    @localizer["CallRenumberState" + job.State]
+                    @if (job.IsReassignment)
+                    {
+                        <div>@localizer["CallNumberReassignmentMode"]</div>
+                        <small>@job.JobId</small>
+                    }
+                </td>
+                <td>@job.Changed</td>
+                <td>
+                    <a asp-action="CallRenumberAudit" asp-route-jobId="@job.JobId">@localizer["CallRenumberAuditTitle"]</a>
+                    @if (job.State == CallRenumberJobState.Queued)
+                    {
+                        <form asp-action="CancelCallRenumbering" method="post">
+                            <input type="hidden" name="jobId" value="@job.JobId" />
+                            <button type="submit" class="btn btn-default btn-sm">@localizer["CallRenumberCancel"]</button>
+                        </form>
+                    }
+                    @if (job.State == CallRenumberJobState.RefreshFailed)
+                    {
+                        <form asp-action="ResumeCallRenumberRefresh" method="post">
+                            <input type="hidden" name="jobId" value="@job.JobId" />
+                            <button type="submit" class="btn btn-default btn-sm">@localizer["CallRenumberResumeRefresh"]</button>
+                        </form>
+                    }
+                    @if (job.State == CallRenumberJobState.Completed && job.Changed > 0 && (!job.IsReassignment || Resgrid.Config.WorkerConfig.CallNumberReassignmentEnabled))
+                    {
+                        <form asp-action="PreviewCallNumberRecovery" method="post">
+                            <input type="hidden" name="jobId" value="@job.JobId" />
+                            <button type="submit" class="btn btn-default btn-sm">@localizer["CallRenumberRecover"]</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+    <a asp-action="CallSettings">@localizer["CallRenumberReturn"]</a>
+</div>

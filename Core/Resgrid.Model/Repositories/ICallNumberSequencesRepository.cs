@@ -26,11 +26,29 @@ namespace Resgrid.Model.Repositories
 		/// </summary>
 		Task<int> RaiseLastSequenceAsync(int departmentId, string scopeKey, int lastSequence, CancellationToken cancellationToken = default);
 
-		/// <summary>
-		/// Sets the scope's last sequence only while it still holds <paramref name="expectedLastSequence"/>, so a sequence taken
-		/// by a concurrent call is never handed out again. True when the row was updated.
-		/// </summary>
-		Task<bool> TrySetLastSequenceAsync(int departmentId, string scopeKey, int lastSequence, int expectedLastSequence, CancellationToken cancellationToken = default);
+		Task<List<CallNumberChange>> ReadCallsForRenumberAsync(int departmentId, DateTime fromUtc, DateTime beforeUtc, CancellationToken cancellationToken);
+
+		Task<List<CallNumberChange>> ReadRecoveryChangesAsync(int departmentId, Guid operationId, CancellationToken cancellationToken);
+
+		Task<bool> IsReassignmentAvailableAsync(int departmentId, CancellationToken cancellationToken);
+
+		Task<List<CallNumberChange>> ReadReassignmentChangesAsync(int departmentId, DateTime fromUtc, DateTime beforeUtc, Guid? reverseJobId, CancellationToken cancellationToken);
+
+		Task PrepareReassignmentAsync(CallRenumberJob job, IReadOnlyList<CallNumberChange> changes, CancellationToken cancellationToken);
+
+		Task<List<string>> ReadDuplicateCallNumbersAsync(int departmentId, CancellationToken cancellationToken);
+
+		Task<List<string>> ReadReservedCallNumbersAsync(int departmentId, CancellationToken cancellationToken);
+
+		Task LockDepartmentAsync(int departmentId, CancellationToken cancellationToken);
+
+		Task LockDepartmentForRenumberingAsync(int departmentId, CancellationToken cancellationToken);
+
+		Task<string> GetHighestIssuedTextAsync(int departmentId, string numberPrefix, string numberSuffix, DateTime fromUtc, DateTime toUtc);
+
+		Task<int> CountCallsOutsideFormatAsync(int departmentId, string prefix, string suffix, int width, DateTime fromUtc, DateTime beforeUtc);
+
+		Task ApplyChangesAsync(int departmentId, string userId, string reason, IReadOnlyList<CallNumberChange> changes, CancellationToken cancellationToken, Guid? operationId = null);
 
 		/// <summary>Numbers of the department's deleted calls logged in [fromUtc, toUtc). Deleted calls keep their numbers, so renumbering never reuses them.</summary>
 		Task<List<string>> GetDeletedCallNumbersAsync(int departmentId, DateTime fromUtc, DateTime toUtc);
@@ -47,5 +65,7 @@ namespace Resgrid.Model.Repositories
 		/// A '?' in the prefix or suffix matches any one character (a time-of-day digit, <see cref="CallNumberScope.SearchPrefix"/>).
 		/// </summary>
 		Task<int> GetHighestIssuedAsync(int departmentId, string numberPrefix, string numberSuffix, DateTime? fromUtc, DateTime? toUtc);
+		Task<IReadOnlyList<CallNumberHistoryEntry>> FindCallNumberHistoryAsync(int departmentId, string number, CancellationToken cancellationToken);
+
 	}
 }

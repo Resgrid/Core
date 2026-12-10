@@ -2746,4 +2746,238 @@
   <data name="CallNumberEarlierNumbers" xml:space="preserve">
     <value>{0} من البلاغات المسجلة منذ {1} ما زالت تحمل أرقامًا من قبل تغيير سنة الترقيم أو اسم السنة أو النمط. أعد ترقيم بلاغات هذه السنة لتحصل على أرقام هذه السنة.</value>
   </data>
+  <data name="CallRenumberPreview" xml:space="preserve">
+    <value>معاينة إعادة ترقيم البلاغات</value>
+  </data>
+  <data name="CallRenumberDate" xml:space="preserve">
+    <value>تاريخ ضمن سنة الترقيم (UTC)</value>
+  </data>
+  <data name="CallRenumberDateHelp" xml:space="preserve">
+    <value>اترك التاريخ فارغًا لاستخدام سنة الترقيم الحالية. تعتمد المعاينة على القالب المحفوظ.</value>
+  </data>
+  <data name="CallRenumberSaveFirst" xml:space="preserve">
+    <value>احفظ التغييرات قبل المعاينة</value>
+  </data>
+  <data name="CallRenumberReview" xml:space="preserve">
+    <value>مراجعة إعادة ترقيم البلاغات</value>
+  </data>
+  <data name="CallRenumberReason" xml:space="preserve">
+    <value>سبب تغيير أرقام هذه البلاغات</value>
+  </data>
+  <data name="CallRenumberApply" xml:space="preserve">
+    <value>تطبيق تغييرات الأرقام هذه</value>
+  </data>
+  <data name="CallRenumberHistoryLink" xml:space="preserve">
+    <value>البحث في سجل أرقام البلاغات</value>
+  </data>
+  <data name="CallRenumberHistory" xml:space="preserve">
+    <value>سجل أرقام البلاغات</value>
+  </data>
+  <data name="CallRenumberNoHistory" xml:space="preserve">
+    <value>لم يُعثر على تغييرات مطابقة في أرقام البلاغات.</value>
+  </data>
+  <data name="CallRenumberReturn" xml:space="preserve">
+    <value>العودة إلى إعدادات البلاغات</value>
+  </data>
+  <data name="CallRenumberReasonRequired" xml:space="preserve">
+    <value>أنشئ معاينة جديدة وأدخل سببًا قبل التأكيد.</value>
+  </data>
+  <data name="CallRenumberStale" xml:space="preserve">
+    <value>تغيّرت الإعدادات المحفوظة أو البلاغات. أنشئ معاينة جديدة.</value>
+  </data>
+  <data name="CallRenumberFailed" xml:space="preserve">
+    <value>تعذّر إكمال إعادة الترقيم. أنشئ معاينة جديدة.</value>
+  </data>
+  <data name="CallRenumberPreviewFailed" xml:space="preserve">
+    <value>تعذّر إعداد معاينة أرقام البلاغات.</value>
+  </data>
+  <data name="CallRenumberInvalidDate" xml:space="preserve">
+    <value>اختر تاريخًا ضمن سنة الترقيم التي تريد مراجعتها.</value>
+  </data>
+  <data name="CallRenumberRange" xml:space="preserve">
+    <value>التواريخ بالتوقيت المحلي للقسم من {0} حتى ما قبل {1}.</value>
+  </data>
+  <data name="CallRenumberImpact" xml:space="preserve">
+    <value>القالب المحفوظ: {0}. تغيّر العملية أرقام {1} من أصل {2} بلاغًا. تظل الأرقام السابقة محجوزة.</value>
+  </data>
+  <data name="CallRenumberPrior" xml:space="preserve">
+    <value>الرقم السابق</value>
+  </data>
+  <data name="CallRenumberNew" xml:space="preserve">
+    <value>الرقم البديل</value>
+  </data>
+  <data name="CallRenumberChangedOn" xml:space="preserve">
+    <value>وقت التغيير (UTC)</value>
+  </data>
+  <data name="CallRenumberNumber" xml:space="preserve">
+    <value>رقم البلاغ</value>
+  </data>
+  <data name="CallRenumberCallId" xml:space="preserve">
+    <value>معرّف البلاغ</value>
+  </data>
+  <data name="CallRenumberSearch" xml:space="preserve">
+    <value>بحث</value>
+  </data>
+  <data name="CallRenumberSettingsStale" xml:space="preserve">
+    <value>تغيّرت إعدادات ترقيم البلاغات نتيجة عملية حفظ أخرى. راجع الإعدادات الحالية قبل الحفظ مجددًا.</value>
+  </data>
+  <data name="CallRenumberJobs" xml:space="preserve">
+    <value>مهام إعادة ترقيم البلاغات</value>
+  </data>
+  <data name="CallRenumberJobSubmitted" xml:space="preserve">
+    <value>وقت الإرسال (UTC)</value>
+  </data>
+  <data name="CallRenumberJobState" xml:space="preserve">
+    <value>الحالة</value>
+  </data>
+  <data name="CallRenumberJobChanged" xml:space="preserve">
+    <value>البلاغات التي تغيّرت أرقامها</value>
+  </data>
+  <data name="CallRenumberJobActions" xml:space="preserve">
+    <value>الإجراءات</value>
+  </data>
+  <data name="CallRenumberBusy" xml:space="preserve">
+    <value>لا تزال مهمة أخرى لإعادة ترقيم البلاغات قيد التنفيذ. تحقّق من حالتها قبل إرسال معاينة جديدة.</value>
+  </data>
+  <data name="CallRenumberStateQueued" xml:space="preserve">
+    <value>في قائمة الانتظار</value>
+  </data>
+  <data name="CallRenumberStateRefreshing" xml:space="preserve">
+    <value>تم التطبيق. يجري تحديث البحث وذاكرة التخزين المؤقت.</value>
+  </data>
+  <data name="CallRenumberStateCompleted" xml:space="preserve">
+    <value>مكتملة</value>
+  </data>
+  <data name="CallRenumberStateCanceled" xml:space="preserve">
+    <value>ملغاة</value>
+  </data>
+  <data name="CallRenumberStateStale" xml:space="preserve">
+    <value>لم تعد المعاينة صالحة. أنشئ معاينة جديدة.</value>
+  </data>
+  <data name="CallRenumberStateDenied" xml:space="preserve">
+    <value>انتهت صلاحية التفويض</value>
+  </data>
+  <data name="CallRenumberStateRefreshFailed" xml:space="preserve">
+    <value>فشل التحديث</value>
+  </data>
+  <data name="CallRenumberResumeRefresh" xml:space="preserve">
+    <value>استئناف التحديث</value>
+  </data>
+  <data name="CallRenumberStateFailed" xml:space="preserve">
+    <value>فشلت</value>
+  </data>
+  <data name="CallRenumberCancel" xml:space="preserve">
+    <value>إلغاء العملية المنتظرة</value>
+  </data>
+  <data name="CallRenumberRecover" xml:space="preserve">
+    <value>مراجعة الاستعادة</value>
+  </data>
+  <data name="CallRenumberRecoverImpact" xml:space="preserve">
+    <value>استعادة الأرقام السابقة لعدد {0} من البلاغات. يمنع تعارض الإسناد الاستعادة.</value>
+  </data>
+  <data name="CallRenumberRecoveryUnavailable" xml:space="preserve">
+    <value>لا يمكن استعادة الأرقام السابقة معًا بسبب تغيير بلاغ أو رقم.</value>
+  </data>
+  <data name="CallRenumberDownload" xml:space="preserve">
+    <value>تنزيل القائمة الكاملة للأرقام المقترحة</value>
+  </data>
+  <data name="DepartmentNumberingOverview" xml:space="preserve">
+    <value>الترقيم في القسم</value>
+  </data>
+  <data name="DepartmentNumberingCalls" xml:space="preserve">
+    <value>أرقام البلاغات</value>
+  </data>
+  <data name="DepartmentNumberingRecords" xml:space="preserve">
+    <value>أرقام سجلات نظام إدارة السجلات (RMS) والإفصاح والوقاية</value>
+  </data>
+  <data name="DepartmentNumberingDocuments" xml:space="preserve">
+    <value>أوامر العمل والفواتير والعطاءات وتقارير الوقت والبروتوكولات</value>
+  </data>
+  <data name="CallNumberApplyFloorToProposedScope" xml:space="preserve">
+    <value>تطبيق رقم البداية على القالب في هذا النموذج</value>
+  </data>
+  <data name="CallNumberReassignmentPreview" xml:space="preserve">
+    <value>معاينة إعادة إسناد الأرقام السابقة</value>
+  </data>
+  <data name="CallNumberReassignmentUnavailable" xml:space="preserve">
+    <value>تتطلب إعادة الإسناد تفعيل مجموعة ترقيم البلاغات، واستخدام نمط يُعيد بدء التسلسل، وألا تكون حماية البيانات المتقدمة مفعّلة في القسم.</value>
+  </data>
+  <data name="CallNumberReassignmentApprovalRequired" xml:space="preserve">
+    <value>راجع معاينة إعادة الإسناد ووافق صراحةً على نقل أرقام البلاغات الحالية.</value>
+  </data>
+  <data name="CallNumberReassignmentImpact" xml:space="preserve">
+    <value>ستُنقل الأرقام الحالية بين البلاغات المغلقة. قد تشير الأرقام التي سبق تصديرها أو مشاركتها إلى بلاغ مختلف. استخدم معرّفات البلاغات الدائمة وراجع سجل الأرقام.</value>
+  </data>
+  <data name="CallNumberReassignmentIneligible" xml:space="preserve">
+    <value>عدد البلاغات المستبعدة من هذه العملية في الفترة المحددة: {0}.</value>
+  </data>
+  <data name="CallNumberReassignmentDonor" xml:space="preserve">
+    <value>مصدر الرقم (معرّف البلاغ)</value>
+  </data>
+  <data name="CallNumberReassignmentApproval" xml:space="preserve">
+    <value>راجعت قائمة الأرقام وأوافق على نقل هذه الأرقام الحالية بين البلاغات المدرجة.</value>
+  </data>
+  <data name="CallNumberReassignmentMode" xml:space="preserve">
+    <value>إعادة إسناد الأرقام السابقة</value>
+  </data>
+  <data name="CallRenumberAudit" xml:space="preserve">
+    <value>المسؤول والسبب ومعرّف العملية</value>
+  </data>
+  <data name="CallRenumberAuditTitle" xml:space="preserve">
+    <value>سجل تدقيق العملية</value>
+  </data>
+  <data name="CallRenumberAuditActor" xml:space="preserve">
+    <value>المسؤول</value>
+  </data>
+  <data name="CallRenumberAuditLegacy" xml:space="preserve">
+    <value>أُجريت هذه العملية قبل بدء تسجيل تدقيق العمليات. تتوفر تغييرات البلاغات في سجل أرقام البلاغات.</value>
+  </data>
+  <data name="CallRenumberAudit_Reviewed" xml:space="preserve">
+    <value>فُتحت المعاينة</value>
+  </data>
+  <data name="CallRenumberAudit_Downloaded" xml:space="preserve">
+    <value>نُزّلت قائمة الأرقام</value>
+  </data>
+  <data name="CallRenumberAudit_ApprovalDenied" xml:space="preserve">
+    <value>رُفضت الموافقة</value>
+  </data>
+  <data name="CallRenumberAudit_ApprovalUnavailable" xml:space="preserve">
+    <value>الموافقة غير متاحة</value>
+  </data>
+  <data name="CallRenumberAudit_Approved" xml:space="preserve">
+    <value>تمت الموافقة</value>
+  </data>
+  <data name="CallRenumberAudit_Committed" xml:space="preserve">
+    <value>ثُبّتت الأرقام</value>
+  </data>
+  <data name="CallRenumberAudit_Completed" xml:space="preserve">
+    <value>اكتملت</value>
+  </data>
+  <data name="CallRenumberAudit_Stale" xml:space="preserve">
+    <value>انتهت صلاحية المعاينة أو تغيّرت</value>
+  </data>
+  <data name="CallRenumberAudit_Denied" xml:space="preserve">
+    <value>أُلغيت صلاحية المسؤول</value>
+  </data>
+  <data name="CallRenumberAudit_Canceled" xml:space="preserve">
+    <value>أُلغيت</value>
+  </data>
+  <data name="CallRenumberAudit_Failed" xml:space="preserve">
+    <value>فشلت</value>
+  </data>
+  <data name="CallRenumberAudit_Retry" xml:space="preserve">
+    <value>جُدولت إعادة المحاولة بواسطة خدمة المعالجة</value>
+  </data>
+  <data name="CallRenumberCurrent" xml:space="preserve">
+    <value>الإسناد الحالي</value>
+  </data>
+  <data name="CallRenumberReviewExpired" xml:space="preserve">
+    <value>انتهت صلاحية هذه المراجعة أو تغيّرت التغييرات المقترحة. أنشئ معاينة جديدة.</value>
+  </data>
+  <data name="CallRenumberReviewPrevious" xml:space="preserve">
+    <value>التغييرات الـ100 السابقة</value>
+  </data>
+  <data name="CallRenumberReviewNext" xml:space="preserve">
+    <value>التغييرات الـ100 التالية</value>
+  </data>
 </root>

@@ -128,7 +128,6 @@ namespace Resgrid.Services.Records
 			var investigation = new RmsInvestigationCase
 			{
 				RmsInvestigationCaseId = Guid.NewGuid().ToString(), DepartmentId = departmentId, ProtectionId = Guid.NewGuid().ToString(),
-				CaseNumber = await _gate.NextNumberAsync(departmentId, RmsPreventionNumberKinds.Investigation, now, cancellationToken),
 				Title = RecordsPreventionGate.Require(title, 250, "A case needs a title."), State = (int)RmsInvestigationCaseState.Open, OpenedOn = now, OpenedByUserId = userId, LeadInvestigatorUserId = userId,
 				RmsOccupancyId = RecordsPreventionGate.Trim(occupancyId, 36), CallId = callId, IncidentSummary = RecordsPreventionGate.Trim(incidentSummary, 8000),
 				CauseClassification = (int)RmsFireCauseClassification.UnderInvestigation, CreatedOn = now, ModifiedOn = now, RowVersion = 1
@@ -137,6 +136,7 @@ namespace Resgrid.Services.Records
 			_unitOfWork.CreateOrGetConnection();
 			try
 			{
+				investigation.CaseNumber = await _gate.NextNumberAsync(departmentId, RmsPreventionNumberKinds.Investigation, now, cancellationToken);
 				await _protection.ProtectInvestigationCaseAsync(departmentId, investigation, null, userId, cancellationToken);
 				await _cases.InsertAsync(investigation, cancellationToken, true);
 				await _members.InsertAsync(new RmsInvestigationCaseMember { RmsInvestigationCaseMemberId = Guid.NewGuid().ToString(), DepartmentId = departmentId, ProtectionId = Guid.NewGuid().ToString(), RmsInvestigationCaseId = investigation.RmsInvestigationCaseId, UserId = userId, Role = (int)RmsInvestigationRole.Lead, AddedOn = now, AddedByUserId = userId }, cancellationToken, true);
@@ -306,7 +306,7 @@ namespace Resgrid.Services.Records
 			var item = new RmsInvestigationEvidence
 			{
 				RmsInvestigationEvidenceId = Guid.NewGuid().ToString(), DepartmentId = departmentId, ProtectionId = Guid.NewGuid().ToString(), RmsInvestigationCaseId = caseId,
-				EvidenceNumber = await _gate.NextNumberAsync(departmentId, RmsPreventionNumberKinds.Evidence, now, cancellationToken), Kind = input.Kind == 0 ? (int)RmsInvestigationEvidenceKind.Physical : input.Kind,
+				Kind = input.Kind == 0 ? (int)RmsInvestigationEvidenceKind.Physical : input.Kind,
 				Description = RecordsPreventionGate.Require(input.Description, 4000, "Evidence needs a description."), CollectedOn = collectedOn,
 				CollectedByUserId = string.IsNullOrWhiteSpace(input.CollectedByUserId) ? userId : input.CollectedByUserId.Trim(), CollectedFrom = RecordsPreventionGate.Trim(input.CollectedFrom, 1000),
 				State = (int)RmsEvidenceState.Collected, StorageLocation = RecordsPreventionGate.Trim(input.StorageLocation, 250), CreatedOn = now, ModifiedOn = now, RowVersion = 1
@@ -318,6 +318,7 @@ namespace Resgrid.Services.Records
 			_unitOfWork.CreateOrGetConnection();
 			try
 			{
+				item.EvidenceNumber = await _gate.NextNumberAsync(departmentId, RmsPreventionNumberKinds.Evidence, now, cancellationToken);
 				await _protection.ProtectInvestigationEvidenceAsync(departmentId, item, null, userId, cancellationToken);
 				await _evidence.InsertAsync(item, cancellationToken, true);
 				await _protection.ProtectInvestigationCustodyAsync(departmentId, custody, userId, cancellationToken);

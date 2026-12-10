@@ -155,15 +155,8 @@ namespace Resgrid.Model
 			 * and time of year. NodaTime doesn't have the issue or handles it correctly so made
 			 * this change. Will need to start utilizing NodaTime in the system for all Tz converisons. -SJ
 			 */
-			item.Start = DateTimeHelpers.ConvertToUtc(start, timeZone);
-			item.End = DateTimeHelpers.ConvertToUtc(end, timeZone);
-
-			// For all-day events, normalise to midnight → end-of-day so time components are irrelevant.
-			if (IsAllDay)
-			{
-				item.Start = item.Start.Date;
-				item.End = item.End.Date.AddDays(1).AddTicks(-1);
-			}
+			item.Start = DateTimeHelpers.ConvertToUtc(IsAllDay ? start.Date : start, timeZone, lenient: IsAllDay);
+			item.End = DateTimeHelpers.ConvertToUtc(IsAllDay ? end.Date.AddDays(1).AddSeconds(-1) : end, timeZone, lenient: IsAllDay);
 
 			item.IsV2Schedule = true;
 			item.Reminder = Reminder;

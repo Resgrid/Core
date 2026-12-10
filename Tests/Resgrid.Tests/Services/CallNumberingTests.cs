@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using Moq;
 using NUnit.Framework;
+using Resgrid.Config;
 using Resgrid.Framework;
 using Resgrid.Model;
 using Resgrid.Model.Repositories;
@@ -336,7 +337,8 @@ namespace Resgrid.Tests.Services
 		private List<Call> _calls;
 		private Department _department;
 		private CallNumberingService _service;
-		private Func<Task> _duringRewrite;
+		private Mock<IDepartmentDataProtectionService> _protection;
+		private Mock<Resgrid.Model.Repositories.Queries.IUnitOfWork> _unitOfWork;
 
 		[SetUp]
 		public void SetUp()
@@ -354,22 +356,92 @@ namespace Resgrid.Tests.Services
 				.ReturnsAsync(new DepartmentSetting());
 			var departments = new Mock<IDepartmentsService>();
 			departments.Setup(d => d.GetDepartmentByIdAsync(Dept, It.IsAny<bool>())).ReturnsAsync(() => _department);
-			var calls = new Mock<ICallsRepository>();
-			calls.Setup(c => c.GetAllCallsByDepartmentDateRangeAsync(Dept, It.IsAny<DateTime>(), It.IsAny<DateTime>()))
-				.ReturnsAsync((int d, DateTime start, DateTime end) => _calls.Where(c => !c.IsDeleted && c.LoggedOn >= start && c.LoggedOn <= end).ToList());
-			calls.Setup(c => c.SaveOrUpdateAsync(It.IsAny<Call>(), It.IsAny<CancellationToken>(), It.IsAny<bool>()))
-				.Returns(async (Call c, CancellationToken t, bool f) =>
-				{
-					// Something another request does while a renumbering is rewriting the year, once.
-					var during = _duringRewrite;
-					_duringRewrite = null;
-					if (during != null)
-						await during();
-					return c;
-				});
 			_sequences.Calls = _calls;
+			var claims = new Mock<IDepartmentNumberClaimsRepository>();
+			claims.Setup(c => c.TryReserveAsync(Dept, "call", It.IsAny<string>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync((int _, string _, string number, CancellationToken _) =>
+					!_calls.Any(c => string.Equals(c.Number, number, StringComparison.OrdinalIgnoreCase)) && _sequences.Claims.Add(number));
+			claims.Setup(c => c.ReadOccupiedNumbersAsync(Dept, "call", It.IsAny<CancellationToken>()))
+				.ReturnsAsync(() => _calls.Select(call => call.Number).Concat(_sequences.Claims).ToList());
+			claims.Setup(c => c.ReserveCallChangesAsync(Dept, It.IsAny<IReadOnlyList<CallNumberChange>>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync((int _, IReadOnlyList<CallNumberChange> changes, CancellationToken _) => changes.Count(c => _sequences.Claims.Add(c.Number)));
+			_unitOfWork = new Mock<Resgrid.Model.Repositories.Queries.IUnitOfWork>();
+			_protection = new Mock<IDepartmentDataProtectionService>();
+			_service = new CallNumberingService(settings.Object, departments.Object, _sequences, claims.Object, _unitOfWork.Object,
+				protection: new Lazy<IDepartmentDataProtectionService>(() => _protection.Object));
+		}
 
-			_service = new CallNumberingService(settings.Object, departments.Object, _sequences, calls.Object);
+		[Test]
+		public async Task Existing_number_range_is_skipped_by_status_and_allocation()
+		{
+			var date = new DateTime(2026, 1, 10, 0, 0, 0, DateTimeKind.Utc);
+			_saved = new CallNumberingConfig { Pattern = "A{SEQ}", SequenceWidth = 1 };
+			(await _service.AllocateCallNumberAsync(Dept, date)).Should().Be("A1");
+			_saved.SequenceWidth = 5;
+			foreach (var sequence in Enumerable.Range(2, 1024))
+				_sequences.Claims.Add($"A{sequence:D5}");
+
+			var status = await _service.GetNextAsync(Dept, _saved, date);
+			status.NextNumber.Should().Be("A01026");
+			(await _service.AllocateCallNumberAsync(Dept, date)).Should().Be("A01026");
+		}
+
+		[Test, NonParallelizable]
+		public async Task Reassignment_is_opt_in_and_orders_numbers_only_within_their_exact_rendered_scope()
+		{
+			var enabled = WorkerConfig.CallNumberReassignmentEnabled;
+			var day = new DateTime(2026, 7, 3, 12, 0, 0);
+			_saved = new CallNumberingConfig { Pattern = "{YYYY}{MM}{DD}-{HH}{MIN}-{SEQ}", SequenceWidth = 3 };
+			Issued("20260703-1200-019", day);
+			Issued("20260703-1200-003", day.AddSeconds(10));
+			Issued("20260703-1201-002", day.AddMinutes(1));
+			Issued("20260703-1201-001", day.AddMinutes(1), deleted: true);
+			Issued("not-in-format", day.AddHours(1));
+			Issued("20250703-1200-001", day.AddYears(-1));
+			try
+			{
+				WorkerConfig.CallNumberReassignmentEnabled = false;
+				(await _service.PreviewReassignmentAsync(Dept, day, default)).Should().BeNull();
+				_protection.Verify(p => p.GetStateAsync(It.IsAny<int>(), It.IsAny<bool>()), Times.Never);
+
+				WorkerConfig.CallNumberReassignmentEnabled = true;
+				var preview = await _service.PreviewReassignmentAsync(Dept, day, default);
+				preview.IsReassignment.Should().BeTrue();
+				preview.IneligibleCalls.Should().Be(1);
+				preview.Changes.Select(c => (c.CallId, c.FromCallId, c.Number)).Should().Equal(
+					(1, (int?)2, "20260703-1200-003"), (2, (int?)1, "20260703-1200-019"));
+				(await _service.PreviewRenumberAsync(Dept, day, default)).IsReassignment.Should().BeFalse();
+
+				_calls[1].LoggedOn = day.AddMinutes(1);
+				var stale = await _service.PreviewReassignmentAsync(Dept, day, default);
+				stale.Fingerprint.Should().NotBe(preview.Fingerprint);
+				stale.Changes.Should().BeEmpty();
+
+				_protection.Setup(p => p.GetStateAsync(Dept, true)).ReturnsAsync(DepartmentDataProtectionState.EnrollmentQueued);
+				(await _service.PreviewReassignmentAsync(Dept, day, default)).Should().BeNull();
+			}
+			finally { WorkerConfig.CallNumberReassignmentEnabled = enabled; }
+		}
+
+		private async Task<CallNumberRenumberResult> ConfirmAsync(int departmentId, DateTime date)
+		{
+			var preview = await _service.PreviewRenumberAsync(departmentId, date);
+			return preview == null ? new CallNumberRenumberResult() :
+				await ApplyReviewedAsync(departmentId, date, preview.Fingerprint);
+		}
+
+		private async Task<CallNumberRenumberResult> ApplyReviewedAsync(int departmentId, DateTime date, string fingerprint)
+		{
+			_unitOfWork.Setup(u => u.Transaction).Returns(Mock.Of<System.Data.Common.DbTransaction>());
+			try
+			{
+				return await _service.ApplyQueuedRenumberAsync(new CallRenumberJob
+				{
+					DepartmentId = departmentId, ReferenceUtc = date, Fingerprint = fingerprint, UserId = "admin",
+					Reason = "Test numbering", ExpiresOn = DateTime.UtcNow.AddMinutes(15)
+				}, default);
+			}
+			finally { _unitOfWork.Setup(u => u.Transaction).Returns((System.Data.Common.DbTransaction)null); }
 		}
 
 		private void Issued(string number, DateTime loggedOnUtc, bool deleted = false)
@@ -474,7 +546,7 @@ namespace Resgrid.Tests.Services
 			Issued("b", new DateTime(2026, 3, 1, 7, 5, 0));
 			Issued("c", new DateTime(2026, 3, 2, 23, 59, 0));
 
-			(await _service.RenumberCallsForYearAsync(Dept, new DateTime(2026, 6, 1))).Renumbered.Should().BeTrue();
+			(await ConfirmAsync(Dept, new DateTime(2026, 6, 1))).Renumbered.Should().BeTrue();
 
 			_calls.Single(c => c.CallId == 2).Number.Should().Be("20260301-0705-01");
 			_calls.Single(c => c.CallId == 1).Number.Should().Be("20260301-0915-02");
@@ -534,6 +606,19 @@ namespace Resgrid.Tests.Services
 		}
 
 		[Test]
+		public async Task A_stale_settings_revision_cannot_replace_a_newer_pattern()
+		{
+			var original = CallNumberFormat.Revision(_saved);
+			_saved.Pattern = "NEW-{SEQ}";
+			var result = await _service.SaveAsync(Dept, "admin", new CallNumberingUpdate
+			{
+				Pattern = "OLD-{SEQ}", ExpectedRevision = original, SequenceWidth = 3
+			});
+			result.Stale.Should().BeTrue();
+			_saved.Pattern.Should().Be("NEW-{SEQ}");
+		}
+
+		[Test]
 		public async Task A_refused_pattern_saves_nothing()
 		{
 			var result = await _service.SaveAsync(Dept, "admin", new CallNumberingUpdate { Pattern = "{MM}-{SEQ}", SequenceWidth = 4, NextSequence = 90 });
@@ -552,7 +637,7 @@ namespace Resgrid.Tests.Services
 			Issued("z", new DateTime(2025, 12, 30));
 			await _sequences.RaiseFloorAsync(Dept, "2026-#", 40, "admin", DateTime.UtcNow);
 
-			(await _service.RenumberCallsForYearAsync(Dept, new DateTime(2026, 6, 1))).Renumbered.Should().BeTrue();
+			(await ConfirmAsync(Dept, new DateTime(2026, 6, 1))).Renumbered.Should().BeTrue();
 
 			_calls.Single(c => c.CallId == 2).Number.Should().Be("2026-040");
 			_calls.Single(c => c.CallId == 1).Number.Should().Be("2026-041");
@@ -561,44 +646,77 @@ namespace Resgrid.Tests.Services
 		}
 
 		[Test]
-		public async Task Renumbering_skips_numbers_deleted_calls_hold_and_never_shares_one_with_a_call_created_meanwhile()
+		public async Task Renumbering_preserves_deleted_case_variants_and_in_flight_allocations()
 		{
-			_saved = new CallNumberingConfig { Pattern = "{YYYY}-{SEQ}", SequenceWidth = 3 };
-			Issued("2026-001", new DateTime(2026, 1, 1));
-			Issued("2026-002", new DateTime(2026, 1, 3), deleted: true);
-			Issued("2026-005", new DateTime(2026, 1, 5)); // an archived call, entered last
-			Issued("2026-003", new DateTime(2026, 1, 10));
-			Issued("2026-004", new DateTime(2026, 2, 1));
-			(await _sequences.TakeNextAsync(Dept, "2026-#", 4)).Should().Be(5);
-
-			string created = null;
-			_duringRewrite = async () =>
-			{
-				created = await _service.AllocateCallNumberAsync(Dept, new DateTime(2026, 10, 6));
-				Issued(created, new DateTime(2026, 10, 6));
-			};
-
-			(await _service.RenumberCallsForYearAsync(Dept, new DateTime(2026, 6, 1))).Renumbered.Should().BeTrue();
-
-			_calls.Where(c => !c.IsDeleted && c.LoggedOn < new DateTime(2026, 3, 1)).OrderBy(c => c.LoggedOn).Select(c => c.Number)
-				.Should().Equal(new[] { "2026-001", "2026-003", "2026-004", "2026-005" }, "2026-002 still belongs to the deleted call");
-			created.Should().Be("2026-006", "the counter was moved past the renumbered year before any call was rewritten");
-			_calls.Select(c => c.Number).Should().OnlyHaveUniqueItems();
-			(await _service.AllocateCallNumberAsync(Dept, new DateTime(2026, 10, 7))).Should().Be("2026-007", "the counter the new call moved is not set back");
+			_saved = new CallNumberingConfig { Pattern = "FD-{YY}-{SEQ}" };
+			var date = new DateTime(2026, 6, 1);
+			Issued("fd-26-1", date, deleted: true);
+			Issued("old", date);
+			var pending = await _service.AllocateCallNumberAsync(Dept, date);
+			pending.Should().Be("FD-26-2");
+			var result = await ConfirmAsync(Dept, date);
+			result.Changed.Should().Be(1);
+			_calls[1].Number.Should().Be("FD-26-3");
+			Issued(pending, date);
+			(await _service.AllocateCallNumberAsync(Dept, date)).Should().Be("FD-26-4");
 		}
 
 		[Test]
-		public async Task With_no_call_created_meanwhile_the_counter_comes_back_down_to_the_renumbered_year()
+		public async Task Restoring_an_earlier_pattern_skips_numbers_issued_by_another_scope()
+		{
+			var date = new DateTime(2026, 6, 1);
+			Issued(await _service.AllocateCallNumberAsync(Dept, date), date);
+			_saved.Pattern = "26-{SEQ}0";
+			Issued(await _service.AllocateCallNumberAsync(Dept, date), date);
+			_saved.Pattern = "{YY}-{SEQ}";
+			for (var i = 0; i < 9; i++)
+				Issued(await _service.AllocateCallNumberAsync(Dept, date), date);
+			_calls.Select(c => c.Number).Should().OnlyHaveUniqueItems();
+			_calls.Last().Number.Should().Be("26-11");
+		}
+
+		[Test]
+		public async Task Changed_calls_invalidate_the_reviewed_mapping()
+		{
+			var date = new DateTime(2026, 6, 1);
+			Issued("old", date);
+			var preview = await _service.PreviewRenumberAsync(Dept, date);
+			Issued("another", date);
+			(await ApplyReviewedAsync(Dept, date, preview.Fingerprint)).Renumbered.Should().BeFalse();
+			_calls.Select(c => c.Number).Should().Equal("old", "another");
+		}
+
+		[Test]
+		public async Task Preserve_ownership_excludes_protected_calls_and_detects_new_protection()
+		{
+			var date = new DateTime(2026, 6, 1);
+			Issued("old", date);
+			Issued("protected", date);
+			_calls[1].Part2ConsentOnFile = true;
+
+			var preview = await _service.PreviewRenumberAsync(Dept, date);
+			preview.Changes.Should().ContainSingle().Which.CallId.Should().Be(1);
+			preview.IneligibleCalls.Should().Be(1);
+			_calls[0].Part2ConsentOnFile = true;
+
+			(await ApplyReviewedAsync(Dept, date, preview.Fingerprint)).Renumbered.Should().BeFalse();
+			_calls.Select(c => c.Number).Should().Equal("old", "protected");
+			_protection.Setup(p => p.GetStateAsync(Dept, true)).ReturnsAsync(DepartmentDataProtectionState.EnrollmentQueued);
+			(await _service.PreviewRenumberAsync(Dept, date)).Should().BeNull();
+		}
+
+		[Test]
+		public async Task Existing_assignments_are_preserved_and_the_counter_never_goes_back()
 		{
 			_saved = new CallNumberingConfig { Pattern = "{YYYY}-{SEQ}", SequenceWidth = 3 };
 			Issued("2026-001", new DateTime(2026, 1, 1));
 			Issued("2026-009", new DateTime(2026, 1, 5));
 			(await _sequences.TakeNextAsync(Dept, "2026-#", 9)).Should().Be(10);
 
-			(await _service.RenumberCallsForYearAsync(Dept, new DateTime(2026, 6, 1))).Renumbered.Should().BeTrue();
+			(await ConfirmAsync(Dept, new DateTime(2026, 6, 1))).Renumbered.Should().BeTrue();
 
-			_calls.Select(c => c.Number).Should().Equal(new[] { "2026-001", "2026-002" });
-			(await _service.AllocateCallNumberAsync(Dept, new DateTime(2026, 6, 1))).Should().Be("2026-003");
+			_calls.Select(c => c.Number).Should().Equal(new[] { "2026-001", "2026-009" });
+			(await _service.AllocateCallNumberAsync(Dept, new DateTime(2026, 6, 1))).Should().Be("2026-011");
 		}
 
 		[Test]
@@ -607,7 +725,7 @@ namespace Resgrid.Tests.Services
 			_saved = new CallNumberingConfig { Pattern = "{SEQ}", SequenceWidth = 6 };
 			Issued("000005", new DateTime(2026, 3, 1));
 
-			(await _service.RenumberCallsForYearAsync(Dept, new DateTime(2026, 6, 1))).Renumbered.Should().BeFalse();
+			(await ConfirmAsync(Dept, new DateTime(2026, 6, 1))).Renumbered.Should().BeFalse();
 			_calls.Single().Number.Should().Be("000005");
 		}
 
@@ -690,7 +808,7 @@ namespace Resgrid.Tests.Services
 			endYearStatus.CarriedOverNumber.Should().BeNull();
 			endYearStatus.CallsWithEarlierNumbers.Should().Be(3, "the deleted call keeps its number and is not counted");
 
-			var renumbered = await _service.RenumberCallsForYearAsync(Dept, december);
+			var renumbered = await ConfirmAsync(Dept, december);
 			renumbered.Renumbered.Should().BeTrue();
 			renumbered.From.Should().Be(new DateTime(2026, 11, 1));
 			renumbered.Calls.Should().Be(3);
@@ -700,7 +818,7 @@ namespace Resgrid.Tests.Services
 			(await _service.GetYearStatusAsync(Dept, december)).CallsWithEarlierNumbers.Should().Be(0);
 			(await _service.AllocateCallNumberAsync(Dept, december)).Should().Be("27-04");
 
-			var again = await _service.RenumberCallsForYearAsync(Dept, december);
+			var again = await ConfirmAsync(Dept, december);
 			again.Changed.Should().Be(0, "a renumbered year already holds its own numbers");
 		}
 
@@ -760,7 +878,7 @@ namespace Resgrid.Tests.Services
 			Issued("b", new DateTime(2026, 11, 2));       // FY2026
 			Issued("c", new DateTime(2027, 1, 5));        // FY2026
 
-			(await _service.RenumberCallsForYearAsync(Dept, new DateTime(2026, 12, 1))).Renumbered.Should().BeTrue();
+			(await ConfirmAsync(Dept, new DateTime(2026, 12, 1))).Renumbered.Should().BeTrue();
 
 			_calls.Single(c => c.Number == "a").Should().NotBeNull("October is the previous fiscal year");
 			_calls.Single(c => c.CallId == 3).Number.Should().Be("2026-002", "2026-001 already belongs to a calendar-2026 call");
@@ -776,6 +894,62 @@ namespace Resgrid.Tests.Services
 			public Dictionary<string, CallNumberSequence> Rows { get; } = new Dictionary<string, CallNumberSequence>(StringComparer.Ordinal);
 			public List<Call> Calls { get; set; }
 			public int SeedScans { get; private set; }
+
+			public HashSet<string> Claims { get; } = new(StringComparer.OrdinalIgnoreCase);
+			private readonly List<string> _history = new();
+
+			public Task<IReadOnlyList<CallNumberHistoryEntry>> FindCallNumberHistoryAsync(int departmentId, string number, CancellationToken cancellationToken)
+				=> Task.FromResult<IReadOnlyList<CallNumberHistoryEntry>>(Array.Empty<CallNumberHistoryEntry>());
+
+			public Task LockDepartmentAsync(int departmentId, CancellationToken cancellationToken) => Task.CompletedTask;
+
+			public Task LockDepartmentForRenumberingAsync(int departmentId, CancellationToken cancellationToken) => Task.CompletedTask;
+
+			public Task<List<CallNumberChange>> ReadCallsForRenumberAsync(int departmentId, DateTime fromUtc, DateTime beforeUtc, CancellationToken cancellationToken)
+				=> Task.FromResult(Calls.Where(c => !c.IsDeleted && c.LoggedOn >= fromUtc && c.LoggedOn < beforeUtc)
+					.OrderBy(c => c.LoggedOn).ThenBy(c => c.CallId)
+					.Select(c => new CallNumberChange { CallId = c.CallId, LoggedOn = c.LoggedOn, PreviousNumber = c.Number, IsNumberProtected = c.Part2ConsentOnFile }).ToList());
+
+			public Task<List<CallNumberChange>> ReadRecoveryChangesAsync(int departmentId, Guid operationId, CancellationToken cancellationToken)
+				=> Task.FromResult(new List<CallNumberChange>());
+
+			public Task<bool> IsReassignmentAvailableAsync(int departmentId, CancellationToken cancellationToken)
+				=> Task.FromResult(true);
+
+			public Task<List<CallNumberChange>> ReadReassignmentChangesAsync(int departmentId, DateTime fromUtc, DateTime beforeUtc, Guid? reverseJobId, CancellationToken cancellationToken)
+				=> ReadCallsForRenumberAsync(departmentId, fromUtc, beforeUtc, cancellationToken);
+
+			public Task PrepareReassignmentAsync(CallRenumberJob job, IReadOnlyList<CallNumberChange> changes, CancellationToken cancellationToken)
+				=> throw new NotSupportedException();
+
+			public Task<List<string>> ReadDuplicateCallNumbersAsync(int departmentId, CancellationToken cancellationToken)
+				=> Task.FromResult(Calls.Where(c => !string.IsNullOrWhiteSpace(c.Number)).GroupBy(c => c.Number, StringComparer.OrdinalIgnoreCase)
+					.Where(group => group.Count() > 1).Select(group => group.Key).ToList());
+
+			public Task<List<string>> ReadReservedCallNumbersAsync(int departmentId, CancellationToken cancellationToken)
+				=> Task.FromResult(Calls.Select(c => c.Number).Where(n => n != null).Concat(Claims).Concat(_history).ToList());
+
+			public async Task<string> GetHighestIssuedTextAsync(int departmentId, string prefix, string suffix, DateTime fromUtc, DateTime toUtc)
+			{
+				var highest = await GetHighestIssuedAsync(departmentId, prefix, suffix, fromUtc, toUtc);
+				return highest == 0 ? null : Calls.FirstOrDefault(c => c.LoggedOn >= fromUtc && c.LoggedOn < toUtc
+					&& c.Number == prefix + highest + suffix)?.Number;
+			}
+
+			public Task<int> CountCallsOutsideFormatAsync(int departmentId, string prefix, string suffix, int width, DateTime fromUtc, DateTime beforeUtc)
+				=> Task.FromResult(Calls.Count(c => !c.IsDeleted && c.LoggedOn >= fromUtc && c.LoggedOn < beforeUtc
+					&& (c.Number == null || !c.Number.StartsWith(prefix) || !c.Number.EndsWith(suffix) || c.Number.Length < prefix.Length + suffix.Length + width)));
+
+			public Task ApplyChangesAsync(int departmentId, string userId, string reason, IReadOnlyList<CallNumberChange> changes, CancellationToken cancellationToken, Guid? operationId = null)
+			{
+				foreach (var change in changes)
+				{
+					if (change.PreviousNumber != null)
+						_history.Add(change.PreviousNumber);
+					Calls.Single(c => c.CallId == change.CallId).Number = change.Number;
+				}
+				return Task.CompletedTask;
+			}
 
 			public Task<CallNumberSequence> GetSequenceAsync(int departmentId, string scopeKey) =>
 				Task.FromResult(Rows.TryGetValue(scopeKey, out var row) ? row : null);
@@ -807,14 +981,6 @@ namespace Resgrid.Tests.Services
 					Rows[scopeKey] = row = new CallNumberSequence { DepartmentId = departmentId, ScopeKey = scopeKey, ModifiedOn = DateTime.UtcNow };
 				row.LastSequence = Math.Max(row.LastSequence, lastSequence);
 				return Task.FromResult(row.LastSequence);
-			}
-
-			public Task<bool> TrySetLastSequenceAsync(int departmentId, string scopeKey, int lastSequence, int expectedLastSequence, CancellationToken cancellationToken = default)
-			{
-				if (!Rows.TryGetValue(scopeKey, out var row) || row.LastSequence != expectedLastSequence)
-					return Task.FromResult(false);
-				row.LastSequence = lastSequence;
-				return Task.FromResult(true);
 			}
 
 			public Task<List<string>> GetDeletedCallNumbersAsync(int departmentId, DateTime fromUtc, DateTime toUtc) =>

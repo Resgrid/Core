@@ -80,6 +80,7 @@ namespace Resgrid.Model.Repositories
 		/// Reads Records and incident reports together, so a pattern two tables share never issues one number twice.
 		/// </summary>
 		Task<int> GetMaxRecordNumberSequenceAsync(int departmentId, string numberPrefix, string numberSuffix);
+		Task<Dictionary<string, int>> GetMaxRecordNumberSequencesAsync(int departmentId, IReadOnlyCollection<RecordNumberScope> scopes);
 		/// <summary>
 		/// Optimistic-concurrency guard: bumps RowVersion only if it still equals <paramref name="expectedRowVersion"/>.
 		/// Returns false on a stale ETag. Run inside the caller's unit of work so the row lock serializes writers.

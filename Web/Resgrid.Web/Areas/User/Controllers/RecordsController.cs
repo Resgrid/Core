@@ -110,6 +110,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		/// <summary>Workforce Pro SM10b: TaskReference cells render the live task through the Tasks gate.</summary>
 		private readonly IDepartmentTasksService _departmentTasks;
 		private readonly IMarineConditionsService _marineConditions;
+		private readonly INumberingSettingsTransaction _numberingTransaction;
 
 		public RecordsController(IRecordsService recordsService, IRecordsCutoverService cutoverService, IRecordsAuthorizationService recordsAuthorizationService,
 			IDepartmentsService departmentsService, IDepartmentGroupsService departmentGroupsService, IUnitsService unitsService, ICallsService callsService,
@@ -120,10 +121,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 			IRecordsProtectionService protection, IProtectedGrantContext grantContext, IRecordsRevealService reveal, IRecordDefinitionsService definitions, IRecordTypedValuesService typedValues, IContactsService contacts,
 			IRecordsBulkPacketService bulk, IRecordsFieldRolloutService fieldRollout, IFeatureToggleService featureToggles, IRecordsNumberingService numbering,
 			IDocumentNumberingService documentNumbering, IDepartmentTerminology terms, IDepartmentTasksService departmentTasks = null,
-			IMarineConditionsService marineConditions = null)
+			IMarineConditionsService marineConditions = null, INumberingSettingsTransaction numberingTransaction = null)
 		{
 			_departmentTasks = departmentTasks;
 			_marineConditions = marineConditions;
+			_numberingTransaction = numberingTransaction;
 			_documentNumbering = documentNumbering;
 			_terms = terms;
 			_numbering = numbering;
@@ -1168,24 +1170,33 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			await _departmentSettingsService.SetRecordsDefaultLifecyclePresetAsync(DepartmentId, model.DefaultLifecyclePreset, cancellationToken);
 			await _departmentSettingsService.SetRecordsReviewDueHoursAsync(DepartmentId, model.ReviewDueHours, cancellationToken);
-			// Setting 72: a next number is checked against the pattern being saved and may only rise, so no number is issued twice.
-			var numbering = await _numbering.SaveAsync(DepartmentId, UserId, new RecordsNumberingUpdate
+			async Task<(RecordsNumberingSaveResult Numbering, DocumentNumberingSaveResult OtherNumbers)> SaveNumberingAsync()
 			{
-				Pattern = model.NumberPattern,
-				SequenceWidth = model.SequenceWidth,
-				Year = model.NumberingYear > 0 ? model.NumberingYear : before.NumberingYear,
-				NextNumbers = (model.NextNumbers ?? new List<RecordsNextNumberRow>()).Where(r => r?.NextSequence != null)
-					.Select(r => new RecordNextNumberRequest { ScopeKey = r.ScopeKey, NextSequence = r.NextSequence.Value }).ToList(),
-				Prefixes = (model.NumberPrefixes ?? new List<RecordsNumberPrefixRow>()).Where(r => r != null)
-					.Select(r => new RecordNumberPrefixRequest { DefinitionKey = r.DefinitionKey, Prefix = r.Prefix }).ToList(),
-				YearStartMonth = model.NumberingYearStartMonth,
-				YearStartDay = model.NumberingYearStartDay,
-				YearLabel = model.NumberingYearLabel
-			}, cancellationToken);
-			// The other Records numbers (records requests, prevention, investigations) live in setting 72 too and follow its year
-			// start, so they save after it and not at all when it was refused.
-			var otherNumbers = numbering.PatternRejected || numbering.YearStartRejected ? new DocumentNumberingSaveResult()
-				: await _documentNumbering.SaveRecordsPatternsAsync(DepartmentId, UserId, (model.OtherNumbers ?? new List<DocumentNumberRow>()).Where(r => r != null).Select(r => r.ToUpdate()).ToList(), cancellationToken);
+				// Setting 72: a next number is checked against the pattern being saved and may only rise, so no number is issued twice.
+				var numbering = await _numbering.SaveAsync(DepartmentId, UserId, new RecordsNumberingUpdate
+				{
+					Pattern = model.NumberPattern,
+					ExpectedRevision = model.NumberingSettingsRevision,
+					SequenceWidth = model.SequenceWidth,
+					Year = model.NumberingYear > 0 ? model.NumberingYear : before.NumberingYear,
+					NextNumbers = (model.NextNumbers ?? new List<RecordsNextNumberRow>()).Where(r => r?.NextSequence != null)
+						.Select(r => new RecordNextNumberRequest { ScopeKey = r.ScopeKey, NextSequence = r.NextSequence.Value }).ToList(),
+					Prefixes = (model.NumberPrefixes ?? new List<RecordsNumberPrefixRow>()).Where(r => r != null)
+						.Select(r => new RecordNumberPrefixRequest { DefinitionKey = r.DefinitionKey, Prefix = r.Prefix }).ToList(),
+					YearStartMonth = model.NumberingYearStartMonth,
+					YearStartDay = model.NumberingYearStartDay,
+					YearLabel = model.NumberingYearLabel
+				}, cancellationToken);
+				// The other Records numbers (records requests, prevention, investigations) live in setting 72 too and follow its year
+				// start, so they save after it and not at all when it was refused.
+				var otherNumbers = !numbering.Accepted ? new DocumentNumberingSaveResult()
+					: await _documentNumbering.SaveRecordsPatternsAsync(DepartmentId, UserId, (model.OtherNumbers ?? new List<DocumentNumberRow>()).Where(r => r != null).Select(r => r.ToUpdate()).ToList(), cancellationToken);
+				return (numbering, otherNumbers);
+			}
+
+			var (numbering, otherNumbers) = _numberingTransaction == null ? await SaveNumberingAsync()
+				: await _numberingTransaction.SaveAsync(DepartmentId, SaveNumberingAsync,
+					x => x.Numbering.Accepted && x.OtherNumbers.Accepted, cancellationToken);
 			// Turning group scoping on is a deliberate action with a preview (plan 5.7.1): the switch needs the
 			// explicit confirmation; every other change on the form still saves.
 			var groupScopingBlocked = model.GroupVisibilityMode == RecordsGroupVisibilityMode.GroupScoped
@@ -1262,6 +1273,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 				errors.Add(_localizer["RestrictedOverrideConfirm"] + " (" + string.Join(", ", skippedRestricted) + ")");
 			if (groupScopingBlocked)
 				errors.Add(_localizer["GroupScopeConfirmRequired"]);
+			if (numbering.Stale)
+				errors.Add(_localizer["NumberingSettingsStale"]);
 			if (numbering.PatternRejected)
 				errors.Add(_localizer["NumberPatternInvalid"]);
 			if (numbering.YearStartRejected)
@@ -1287,12 +1300,15 @@ namespace Resgrid.Web.Areas.User.Controllers
 			// Show what was saved, not what was posted: the sequences can change with the pattern, and a raised number
 			// left in its box would be resubmitted against whichever row lands there. A refused pattern, year start or prefix
 			// stays for correcting (either refusal saves nothing in setting 72, so both keep what was typed).
-			var numberingRefused = numbering.PatternRejected || numbering.YearStartRejected;
+			var numberingRefused = !numbering.Accepted || !otherNumbers.Accepted;
+			if (numberingRefused && !numbering.Stale && !otherNumbers.Stale && !string.IsNullOrEmpty(model.NumberingSettingsRevision))
+				after.NumberingSettingsRevision = model.NumberingSettingsRevision;
 			foreach (var key in ModelState.Keys.Where(k => k.StartsWith(nameof(RecordsSettingsView.NextNumbers), StringComparison.Ordinal)
 				|| k.StartsWith(nameof(RecordsSettingsView.NumberPrefixes), StringComparison.Ordinal)
 				|| k.StartsWith(nameof(RecordsSettingsView.OtherNumbers), StringComparison.Ordinal)
 				|| k == nameof(RecordsSettingsView.SequenceWidth) || k == nameof(RecordsSettingsView.NumberingYear)
-				|| (!numberingRefused && (k == nameof(RecordsSettingsView.NumberPattern) || k == nameof(RecordsSettingsView.NumberingYearStartMonth)
+				|| k == nameof(RecordsSettingsView.NumberingSettingsRevision)
+				|| ((!numberingRefused || numbering.Stale || otherNumbers.Stale) && (k == nameof(RecordsSettingsView.NumberPattern) || k == nameof(RecordsSettingsView.NumberingYearStartMonth)
 					|| k == nameof(RecordsSettingsView.NumberingYearStartDay) || k == nameof(RecordsSettingsView.NumberingYearLabel)))).ToList())
 				ModelState.Remove(key);
 			foreach (var row in after.NumberPrefixes.Where(r => numbering.PrefixesRejected.Contains(r.DefinitionKey)))
@@ -1301,7 +1317,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			foreach (var row in after.OtherNumbers)
 			{
 				var typed = model.OtherNumbers?.FirstOrDefault(p => p != null && p.Kind == row.Kind);
-				if (typed != null && (numberingRefused || otherNumbers.PatternsRejected.Contains(row.Kind)))
+				if (typed != null && !numbering.Stale && !otherNumbers.Stale && (numberingRefused || otherNumbers.PatternsRejected.Contains(row.Kind)))
 				{
 					row.Pattern = typed.Pattern;
 					row.SequenceWidth = typed.SequenceWidth;
@@ -1331,6 +1347,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				DefaultLifecyclePreset = await _departmentSettingsService.GetRecordsDefaultLifecyclePresetAsync(DepartmentId, true),
 				ReviewDueHours = await _departmentSettingsService.GetRecordsReviewDueHoursAsync(DepartmentId, true),
 				NumberPattern = RecordNumberFormat.EffectivePattern(numbering),
+				NumberingSettingsRevision = NumberingSettingsRevision.For(numbering),
 				SequenceWidth = RecordNumberFormat.EffectiveWidth(numbering.SequenceWidth),
 				// The department-local numbering year a record started now falls in, so the sequences listed are the ones in use.
 				NumberingYear = RecordsNumberingService.NumberingYear(numbering, now, department?.TimeZone),
@@ -1434,6 +1451,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				case DocumentNumberKinds.Inspection: return _localizer["Inspections"].Value;
 				case DocumentNumberKinds.Permit: return _localizer["Permits"].Value;
 				case DocumentNumberKinds.Investigation: return _localizer["Investigations"].Value;
+				case DocumentNumberKinds.AlarmRequest: return _localizer["AlarmRequests"].Value;
 				case DocumentNumberKinds.Evidence: return _localizer["Evidence"].Value;
 				default: return kind;
 			}

@@ -275,11 +275,15 @@ namespace Resgrid.Services.Records
 			var inspection = new RmsInspection
 			{
 				RmsInspectionId = Guid.NewGuid().ToString(), DepartmentId = departmentId, ProtectionId = Guid.NewGuid().ToString(), RmsOccupancyId = occupancy.RmsOccupancyId, RmsInspectionProgramId = program?.RmsInspectionProgramId,
-				InspectionNumber = await _gate.NextNumberAsync(departmentId, RmsPreventionNumberKinds.Inspection, now, cancellationToken), State = (int)RmsInspectionState.Scheduled, Result = (int)RmsInspectionResult.NotRecorded,
+				State = (int)RmsInspectionState.Scheduled, Result = (int)RmsInspectionResult.NotRecorded,
 				ScheduledOn = scheduledOn, InspectorUserId = RecordsPreventionGate.Trim(inspectorUserId, 128), ParentInspectionId = parentInspectionId,
 				CreatedOn = now, CreatedByUserId = userId, ModifiedOn = now, RowVersion = 1
 			};
-			await _inspections.InsertAsync(inspection, cancellationToken, true);
+			await _gate.WriteNumberedAsync(async () =>
+			{
+				inspection.InspectionNumber = await _gate.NextNumberAsync(departmentId, RmsPreventionNumberKinds.Inspection, now, cancellationToken);
+				await _inspections.InsertAsync(inspection, cancellationToken, true);
+			}, cancellationToken);
 			return inspection;
 		}
 

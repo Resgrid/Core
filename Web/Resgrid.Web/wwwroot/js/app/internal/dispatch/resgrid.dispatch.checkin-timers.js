@@ -3,6 +3,7 @@
 
 	var timerStatuses = [];
 	var timerInterval = null;
+	var lastTick = 0;
 	function getText(key, fallback) {
 		return (window.resgrid && resgrid.dispatch && typeof resgrid.dispatch.getText === 'function')
 			? resgrid.dispatch.getText(key, fallback)
@@ -26,6 +27,7 @@
 		}).done(function (result) {
 			if (result) {
 				timerStatuses = result;
+				lastTick = performance.now();
 				renderTimerStatuses();
 			}
 		});
@@ -97,8 +99,11 @@
 	}
 
 	function updateCountdowns() {
+		var now = performance.now();
+		var elapsedMinutes = (now - lastTick) / 60000;
+		lastTick = now;
 		for (var i = 0; i < timerStatuses.length; i++) {
-			timerStatuses[i].ElapsedMinutes += (1.0 / 60.0);
+			timerStatuses[i].ElapsedMinutes += elapsedMinutes;
 
 			// Same rule as CheckInTimerService on the server: warn within the threshold before the
 			// deadline, overdue once the check-in is due.

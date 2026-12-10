@@ -2,6 +2,7 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.VisualBasic;
 using MongoDB.Driver;
@@ -152,6 +153,27 @@ namespace Resgrid.Services
 				return false;
 
 			return true;
+		}
+
+		public async Task<HashSet<int>> GetViewableCallIdsAsync(string userId, int departmentId, IEnumerable<int> callIds, CancellationToken cancellationToken)
+		{
+			var ids = callIds.Distinct().ToArray();
+			if (ids.Length == 0 || departmentId <= 0 || string.IsNullOrWhiteSpace(userId))
+				return [];
+
+			var member = await _departmentsService.GetDepartmentMemberAsync(userId, departmentId, bypassCache: true);
+			if (member == null)
+			{
+				var department = await _departmentsService.GetDepartmentByIdAsync(departmentId, bypassCache: true);
+				if (!string.Equals(department?.ManagingUserId, userId, StringComparison.OrdinalIgnoreCase))
+					return [];
+			}
+			else if (!DepartmentMemberStateHelper.IsCurrentMember(member, departmentId))
+				return [];
+
+			var calls = await _callsService.GetCallRowsByIdsAsync(departmentId, ids, cancellationToken);
+			var visible = await _dispatchScopeService.FilterCallsForUserAsync(departmentId, userId, calls);
+			return visible.Select(call => call.CallId).ToHashSet();
 		}
 
 		public async Task<bool> CanUserEditCallAsync(string userId, int callId)

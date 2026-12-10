@@ -358,26 +358,37 @@ namespace Resgrid.Services.Invoicing
 			if (profile == null || !profile.Active) throw new InvalidOperationException("invoicing_profile_required");
 
 			var now = DateTime.UtcNow;
-			var invoice = new Invoice
+			var saved = await TransactionAsync(async () =>
 			{
-				InvoiceId = null,
-				DepartmentId = departmentId,
-				InvoiceNumber = await _sequence.GetNextNumberAsync(departmentId, cancellationToken),
-				CustomerBillingProfileId = profile.CustomerBillingProfileId,
-				ContactId = profile.ContactId,
-				Status = (int)InvoiceStatus.Draft,
-				Currency = NormalizeCurrency(currency),
-				DiscountPercent = profile.DefaultDiscountPercent,
-				TaxComponentsJson = null,
-				AddedOn = now,
-				AddedByUserId = userId
-			};
-			// The int stays the unique, ordered invoice id; the number people see is the department's pattern (setting 117) or that int.
-			invoice.DisplayNumber = (_documentNumbering == null ? null : await _documentNumbering.TakeCustomNumberAsync(departmentId, DocumentNumberKinds.Invoice, now, cancellationToken))
-				?? invoice.InvoiceNumber.ToString(System.Globalization.CultureInfo.InvariantCulture);
+				var invoice = new Invoice
+				{
+					InvoiceId = null,
+					DepartmentId = departmentId,
+					CustomerBillingProfileId = profile.CustomerBillingProfileId,
+					ContactId = profile.ContactId,
+					Status = (int)InvoiceStatus.Draft,
+					Currency = NormalizeCurrency(currency),
+					DiscountPercent = profile.DefaultDiscountPercent,
+					TaxComponentsJson = null,
+					AddedOn = now,
+					AddedByUserId = userId
+				};
+				// The int stays the unique, ordered invoice id; the number people see is the department's pattern (setting 117) or that int.
+				invoice.DisplayNumber = _documentNumbering == null ? null
+					: await _documentNumbering.TakeCustomNumberAsync(departmentId, DocumentNumberKinds.Invoice, now, cancellationToken);
+				if (invoice.DisplayNumber == null)
+				{
+					invoice.InvoiceNumber = await DepartmentNumberAllocation.TakeBuiltInAsync(_documentNumbering, departmentId, DocumentNumberKinds.Invoice, now,
+						() => _sequence.GetNextNumberAsync(departmentId, cancellationToken),
+						minimum => _sequence.TakeNextAtLeastAsync(departmentId, minimum, cancellationToken), cancellationToken);
+					invoice.DisplayNumber = invoice.InvoiceNumber.ToString(System.Globalization.CultureInfo.InvariantCulture);
+				}
+				else
+					invoice.InvoiceNumber = await _sequence.GetNextNumberAsync(departmentId, cancellationToken);
 
-			var saved = await _invoices.SaveOrUpdateAsync(invoice, cancellationToken);
-			if (_searchProjections?.Value != null) await _searchProjections.Value.ProjectInvoiceAsync(invoice, cancellationToken);
+				return await _invoices.SaveOrUpdateAsync(invoice, cancellationToken);
+			}, cancellationToken);
+			if (_searchProjections?.Value != null) await _searchProjections.Value.ProjectInvoiceAsync(saved, cancellationToken);
 			var audit = NewAuditEvent(departmentId, userId, AuditLogTypes.InvoiceCreated, ipAddress, userAgent);
 			audit.After = Snapshot(saved);
 			_eventAggregator.SendMessage<AuditEvent>(audit);

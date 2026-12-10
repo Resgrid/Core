@@ -164,15 +164,24 @@ namespace Resgrid.Services.Invoicing
 			{
 				var report = new DeploymentTimeReport
 				{
-					DeploymentId = deploymentId, DepartmentId = departmentId, ReportNumber = await _sequence.GetNextNumberAsync(departmentId, cancellationToken), ReportDate = day,
+					DeploymentId = deploymentId, DepartmentId = departmentId, ReportDate = day,
 					DeploymentUnitId = deploymentUnitId, DeploymentPersonnelId = deploymentPersonnelId,
 					Status = (int)DeploymentTimeReportStatuses.Draft, IncidentNumber = deployment.IncidentNumber, ResourceOrderNumber = deployment.ResourceOrderNumber,
 					RequestNumber = deployment.RequestNumber, CostCode = deployment.CostCode, PointOfHire = deployment.PointOfHire,
 					AddedOn = DateTime.UtcNow, AddedByUserId = userId
 				};
 				// The int stays the unique, ordered report id; the number people see is the department's pattern (setting 117) or that int.
-				report.DisplayNumber = (_documentNumbering == null ? null : await _documentNumbering.TakeCustomNumberAsync(departmentId, DocumentNumberKinds.TimeReport, report.AddedOn, cancellationToken))
-					?? report.ReportNumber.ToString(System.Globalization.CultureInfo.InvariantCulture);
+				report.DisplayNumber = _documentNumbering == null ? null
+					: await _documentNumbering.TakeCustomNumberAsync(departmentId, DocumentNumberKinds.TimeReport, report.AddedOn, cancellationToken);
+				if (report.DisplayNumber == null)
+				{
+					report.ReportNumber = await DepartmentNumberAllocation.TakeBuiltInAsync(_documentNumbering, departmentId, DocumentNumberKinds.TimeReport, report.AddedOn,
+						() => _sequence.GetNextNumberAsync(departmentId, cancellationToken),
+						minimum => _sequence.TakeNextAtLeastAsync(departmentId, minimum, cancellationToken), cancellationToken);
+					report.DisplayNumber = report.ReportNumber.ToString(System.Globalization.CultureInfo.InvariantCulture);
+				}
+				else
+					report.ReportNumber = await _sequence.GetNextNumberAsync(departmentId, cancellationToken);
 				var saved = await _reports.SaveOrUpdateAsync(report, cancellationToken);
 
 				// Prefill: one Deployment entry per active subject in the report's scope, copying the most recent earlier span for the same subject when there is one.

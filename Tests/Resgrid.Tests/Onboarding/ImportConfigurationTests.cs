@@ -606,9 +606,8 @@ namespace Resgrid.Tests.Onboarding
 			pending.Changes.Select(c => c.ItemKey).Should().BeEquivalentTo("numbering.invoice.next", "numbering.calls.next", "numbering.bid.pattern", "numbering.bid.next");
 			pending.Issues.Should().BeEquivalentTo(new Dictionary<string, string>
 			{
-				["numbering.invoice.next"] = "IMP-CONFIG-NEEDS-PATTERN",
 				["numbering.calls.next"] = "IMP-CONFIG-BELOW-CURRENT"
-			}, "a next number needs its own pattern, and calls already issue 42 next");
+			}, "built-in invoice floors are allowed, and calls already issue 42 next");
 			pending.Decided.Should().Be(5);
 		}
 
@@ -913,9 +912,41 @@ namespace Resgrid.Tests.Onboarding
 			await AcceptAsync(fixture, service, "records.pattern", "{PREFIX}-{GROUP}-{SEQ}");
 			Fixture.Row(await service.GetAsync(DepartmentId, AdminId, WorkspaceId), "records.run.next").IssueCode.Should().Be("IMP-CONFIG-RECORDS-PER-GROUP");
 
-			// A Records kind's next number belongs to its own pattern.
+			// Built-in document sequences accept floors as well.
 			await AcceptAsync(fixture, service, "records.permit.next", "40");
-			Fixture.Row(await service.GetAsync(DepartmentId, AdminId, WorkspaceId), "records.permit.next").IssueCode.Should().Be("IMP-CONFIG-NEEDS-PATTERN");
+			Fixture.Row(await service.GetAsync(DepartmentId, AdminId, WorkspaceId), "records.permit.next").IssueCode.Should().BeNull();
+		}
+
+		[Test]
+		public void A_group_specific_import_key_is_canonical_and_keeps_its_target()
+		{
+			var key = ImportConfigurationCatalog.GroupSequenceKey(RmsDefinitionKeys.Run, 24);
+			key.Should().Be("records.run.group.24.next");
+			var item = ImportConfigurationCatalog.Find(key);
+			item.Target.Should().Be(RmsDefinitionKeys.Run);
+			item.StationGroupId.Should().Be(24);
+			ImportConfigurationCatalog.Canonicalize(item, "120").Value.Should().Be("120");
+			ImportConfigurationCatalog.Find("records.run.group.024.next").Should().BeNull();
+			ImportConfigurationCatalog.Find("records.run.group.0.next").Should().BeNull();
+			ImportConfigurationCatalog.Find("records.run.next").StationGroupId.Should().BeNull();
+		}
+
+		[Test]
+		public void A_definition_floor_key_round_trips_the_published_version_and_explicit_scope()
+		{
+			const string definitionKey = "incident.logs";
+			var grouped = ImportConfigurationCatalog.DefinitionSequenceKey(definitionKey, 2, 24);
+			grouped.Should().Be("records.definition.group.24.incident.logs.2.next");
+			var item = ImportConfigurationCatalog.Find(grouped);
+			item.Target.Should().Be(definitionKey);
+			item.DefinitionVersion.Should().Be(2);
+			item.StationGroupId.Should().Be(24);
+
+			var ungrouped = ImportConfigurationCatalog.Find(ImportConfigurationCatalog.DefinitionSequenceKey(definitionKey, 2, null));
+			ungrouped.StationGroupId.Should().BeNull();
+			ImportConfigurationCatalog.Find("records.definition.department.system.run.2.next").Should().BeNull();
+			ImportConfigurationCatalog.Find("records.definition.group.0.incident.logs.2.next").Should().BeNull();
+			ImportConfigurationCatalog.Find("records.definition.department.incident.logs.next").Should().BeNull();
 		}
 
 		[Test]
@@ -927,7 +958,7 @@ namespace Resgrid.Tests.Onboarding
 			ImportConfigurationCatalog.Canonicalize(ImportConfigurationCatalog.Find("records.neris-incident.prefix"), "nfirs").Should().Be(("NFIRS", (string)null));
 			ImportConfigurationCatalog.Canonicalize(ImportConfigurationCatalog.Find("records.run.prefix"), "F").Code.Should().Be("IMP-CONFIG-PREFIX");
 			ImportConfigurationCatalog.Canonicalize(ImportConfigurationCatalog.Find("records.width"), "2").Code.Should().Be("IMP-CONFIG-OUT-OF-RANGE");
-			ImportConfigurationCatalog.All.Count(i => i.Group == ImportConfigurationGroups.Records).Should().Be(3 + 2 * 8 + 3 * 6);
+			ImportConfigurationCatalog.All.Count(i => i.Group == ImportConfigurationGroups.Records).Should().Be(3 + 2 * 8 + 3 * 7);
 			ImportConfigurationCatalog.All.Where(i => i.Group == ImportConfigurationGroups.Records).Should().OnlyContain(i => i.Order < ImportConfigurationCatalog.Find("permission.CreateCall").Order);
 
 			var display = ImportConfigurationDisplay.English(null, null, ImportCatalog.Current);

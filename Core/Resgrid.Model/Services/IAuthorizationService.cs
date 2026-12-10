@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace Resgrid.Model.Services
@@ -23,6 +24,8 @@ namespace Resgrid.Model.Services
 		/// <param name="callId">The call identifier.</param>
 		/// <returns>Task&lt;System.Boolean&gt;.</returns>
 		Task<bool> CanUserViewCallAsync(string userId, int callId);
+
+		Task<HashSet<int>> GetViewableCallIdsAsync(string userId, int departmentId, IEnumerable<int> callIds, CancellationToken cancellationToken);
 
 		/// <summary>
 		/// Determines whether this instance [can user edit call asynchronous] the specified user identifier.

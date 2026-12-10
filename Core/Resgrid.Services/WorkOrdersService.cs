@@ -51,10 +51,28 @@ namespace Resgrid.Services
 		/// </summary>
 		private async Task NumberAsync(WorkOrder order, int departmentId)
 		{
-			order.NumberYear = _documentNumbering == null ? Now.Year : await _documentNumbering.GetNumberingYearAsync(departmentId, DocumentNumberKinds.WorkOrder, Now);
+			var now = Now;
+			order.NumberYear = _documentNumbering == null ? now.Year : await _documentNumbering.GetNumberingYearAsync(departmentId, DocumentNumberKinds.WorkOrder, now);
 			order.NumberSequence = await _store.NextNumberAsync(departmentId, order.NumberYear);
-			order.DisplayNumber = (_documentNumbering == null ? null : await _documentNumbering.TakeCustomNumberAsync(departmentId, DocumentNumberKinds.WorkOrder, Now))
-				?? DocumentNumbering.LegacyWorkOrderNumber(order.NumberYear, order.NumberSequence);
+			order.DisplayNumber = _documentNumbering == null ? null
+				: await _documentNumbering.TakeCustomNumberAsync(departmentId, DocumentNumberKinds.WorkOrder, now);
+			if (order.DisplayNumber != null)
+				return;
+			if (_documentNumbering != null)
+				order.NumberSequence = Math.Max(order.NumberSequence, await _documentNumbering.GetBuiltInFloorAsync(departmentId, DocumentNumberKinds.WorkOrder, now));
+
+
+			for (var attempt = 0; attempt < DepartmentNumberAllocation.MaximumAttempts; attempt++)
+			{
+				var number = DocumentNumbering.LegacyWorkOrderNumber(order.NumberYear, order.NumberSequence);
+				if (_documentNumbering == null || await _documentNumbering.TryReserveAsync(departmentId, DocumentNumberKinds.WorkOrder, number))
+				{
+					order.DisplayNumber = number;
+					return;
+				}
+				order.NumberSequence = checked(order.NumberSequence + 1);
+			}
+			throw new InvalidOperationException("The work order numbering scope has too many occupied values.");
 		}
 		private sealed class StoredContent { public WorkOrderContent Fields { get; set; } public string RequestHash { get; set; } }
 		private static T Decode<T>(string value) => JsonConvert.DeserializeObject<T>(value ?? "{}");

@@ -289,7 +289,10 @@ namespace Resgrid.Services
 
 		#region Authoring
 
-		public async Task<ProtocolLifecycleResult> CreateAsync(ProtocolCreateRequest request, CancellationToken cancellationToken = default)
+		public Task<ProtocolLifecycleResult> CreateAsync(ProtocolCreateRequest request, CancellationToken cancellationToken = default)
+			=> CreateCoreAsync(request, reportAttributionFailure: false, cancellationToken);
+
+		private async Task<ProtocolLifecycleResult> CreateCoreAsync(ProtocolCreateRequest request, bool reportAttributionFailure, CancellationToken cancellationToken)
 		{
 			var protocol = request?.Protocol;
 			if (protocol == null || request.DepartmentId <= 0 || string.IsNullOrWhiteSpace(request.UserId))
@@ -383,7 +386,20 @@ namespace Resgrid.Services
 
 				// P5: content from the template library, the community exchange or an attributed file keeps its attribution on the version.
 				if (request.Attribution != null)
-					await KeepAttributionAsync(request.Attribution, draft, request.UserId, now, cancellationToken);
+				{
+					try
+					{
+						await KeepAttributionAsync(request.Attribution, draft, request.UserId, now, cancellationToken);
+					}
+					catch (Exception ex) when (reportAttributionFailure && ownsTransaction
+						&& ex is not OperationCanceledException && !cancellationToken.IsCancellationRequested)
+					{
+						using var departmentContext = Serilog.Context.LogContext.PushProperty("DepartmentId", request.DepartmentId);
+						Logging.LogError(ex, "Protocol import could not save attribution.");
+						// The owning transaction is rolled back before the import continues.
+						return ProtocolLifecycleResult.Fail(ProtocolLifecycleErrors.AttributionUnavailable);
+					}
+				}
 
 				var rules = ContentAudienceMatcher.Normalize(request.Audience);
 				if (rules.Count > 0 && rules.All(r => r.Kind != (int)ContentAudienceKinds.Everyone))
@@ -677,12 +693,25 @@ namespace Resgrid.Services
 
 			protocol.CategoryId = fields.CategoryId.HasValue && await _categories.GetByIdForDepartmentAsync(reader.DepartmentId, fields.CategoryId.Value) != null ? fields.CategoryId : null;
 			var requestedNumber = fields.Number?.Trim();
-			if (!string.IsNullOrEmpty(requestedNumber) && DepartmentNumberKey.Normalize(protocol.Number) != DepartmentNumberKey.Normalize(requestedNumber))
+			if (!string.IsNullOrEmpty(requestedNumber) && !string.Equals(protocol.Number, requestedNumber, StringComparison.Ordinal))
 			{
-				if (requestedNumber.Length > DispatchProtocol.NumberMaxLength ||
-					(_numbering != null && !await _numbering.Value.TryReserveAsync(reader.DepartmentId, DocumentNumberKinds.Protocol, requestedNumber, cancellationToken)))
-					return ProtocolLifecycleResult.Fail(ProtocolLifecycleErrors.InvalidInput);
-				protocol.Number = requestedNumber;
+				var changesIdentity = DepartmentNumberKey.Normalize(protocol.Number) != DepartmentNumberKey.Normalize(requestedNumber);
+				var changesCasing = string.Equals(protocol.Number, requestedNumber, StringComparison.OrdinalIgnoreCase);
+				if (changesIdentity || changesCasing)
+				{
+					if (requestedNumber.Length > DispatchProtocol.NumberMaxLength)
+						return ProtocolLifecycleResult.Fail(ProtocolLifecycleErrors.InvalidInput);
+
+					if (_numbering != null)
+					{
+						var allowed = changesIdentity
+							? await _numbering.Value.TryReserveAsync(reader.DepartmentId, DocumentNumberKinds.Protocol, requestedNumber, cancellationToken)
+							: await _numbering.Value.TryAuthorizeProtocolNumberCasingAsync(reader.DepartmentId, protocolId, requestedNumber, cancellationToken);
+						if (!allowed)
+							return ProtocolLifecycleResult.Fail(ProtocolLifecycleErrors.InvalidInput);
+					}
+					protocol.Number = requestedNumber;
+				}
 			}
 			protocol.Tags = NormalizeTags(fields.Tags);
 			protocol.ExcludeFromAi = fields.ExcludeFromAi;
@@ -1923,7 +1952,7 @@ namespace Resgrid.Services
 					continue;
 				}
 
-				var created = await CreateAsync(new ProtocolCreateRequest
+				var created = await CreateCoreAsync(new ProtocolCreateRequest
 				{
 					DepartmentId = reader.DepartmentId,
 					Protocol = protocol,
@@ -1936,7 +1965,7 @@ namespace Resgrid.Services
 					Locale = item.Locale,
 					// Version 2 (P5): the file's attribution is kept on the imported version.
 					Attribution = AttributionFrom(item.Attribution, document, reader.DepartmentId)
-				}, cancellationToken);
+				}, reportAttributionFailure: true, cancellationToken);
 
 				if (created.Succeeded)
 				{

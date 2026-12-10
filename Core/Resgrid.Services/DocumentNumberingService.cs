@@ -81,6 +81,9 @@ namespace Resgrid.Services
 
 		private static string BuiltInKey(CallNumberScope scope) => "builtin:" + scope.Key;
 
+		public Task<bool> TryAuthorizeProtocolNumberCasingAsync(int departmentId, int protocolId, string number, CancellationToken cancellationToken)
+			=> _claims?.TryAuthorizeProtocolNumberCasingAsync(departmentId, protocolId, number, cancellationToken) ?? Task.FromResult(true);
+
 		public Task<bool> TryReserveAsync(int departmentId, string kind, string number, CancellationToken cancellationToken = default)
 			=> _claims?.TryReserveAsync(departmentId, kind, number, cancellationToken) ?? Task.FromResult(true);
 

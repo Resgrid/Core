@@ -135,6 +135,7 @@ namespace Resgrid.Services.Search
 			{
 				using var departmentIdContext = Serilog.Context.LogContext.PushProperty("DepartmentId", call.DepartmentId);
 				using var callIdContext = Serilog.Context.LogContext.PushProperty("CallId", call.CallId);
+				using var operationContext = Serilog.Context.LogContext.PushProperty("Operation", "CallSearchProjection");
 				Logging.LogException(ex, "Call search projection failed.");
 			}
 		}

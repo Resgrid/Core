@@ -134,6 +134,48 @@ namespace Resgrid.Repositories.DataRepository
 
 			return false;
 		}
+		public async Task<bool> TryAuthorizeProtocolNumberCasingAsync(int departmentId, int protocolId, string number, CancellationToken cancellationToken)
+		{
+			const string family = DocumentNumberKinds.Protocol;
+			if (UnitOfWork.Transaction == null)
+				throw new InvalidOperationException("Protocol number edits require a transaction.");
+
+			var protocols = Tbl("DispatchProtocols");
+			var lockedProtocols = IsPostgres ? protocols : protocols + " WITH (UPDLOCK, HOLDLOCK)";
+			var current = await ScalarAsync<string>(
+				$"SELECT {Col("Number")} FROM {lockedProtocols} WHERE {Col("DepartmentId")} = @DepartmentId AND {Col("DispatchProtocolId")} = @ProtocolId" +
+				(IsPostgres ? " FOR UPDATE" : ""), new { DepartmentId = departmentId, ProtocolId = protocolId }, cancellationToken);
+			var canonical = Canonical(number);
+			if (string.IsNullOrWhiteSpace(current) || !string.Equals(current, number, StringComparison.OrdinalIgnoreCase) ||
+				Canonical(current) != canonical)
+				return false;
+
+			if (!await IsActiveAsync(departmentId, family, cancellationToken))
+				return true;
+
+			// Authorize the exact text for the existing owner in this transaction. The number guard
+			// still checks the written text and owner, and no new claim or owner row is created.
+			var owners = Tbl("DepartmentNumberOwners");
+			var identity = $"{Col("DepartmentId")} = @DepartmentId AND {Col("Family")} = @Family AND {Col("NumberKey")} = @Key";
+			var owner = $"{Col("SourceTable")} = @SourceTable AND {Col("OwnerId")} = @OwnerId";
+			var canonicalMatch = IsPostgres
+				? $"""{Col("CanonicalNumber")} COLLATE "C" = @Canonical"""
+				: $"{Col("CanonicalNumber")} COLLATE Latin1_General_100_BIN2 = @Canonical AND DATALENGTH({Col("CanonicalNumber")}) = DATALENGTH(@Canonical)";
+			var sql = $"""
+				UPDATE {Tbl("DepartmentNumberClaims")}
+				SET {Col("IssuedText")} = @Number, {Col("WriterTransaction")} = {TransactionId}
+				WHERE {identity} AND {canonicalMatch}
+					AND EXISTS (SELECT 1 FROM {owners} WHERE {identity} AND {owner})
+					AND NOT EXISTS (SELECT 1 FROM {owners} WHERE {identity} AND NOT ({owner}))
+				""";
+			return await ExecuteAsync(sql, new
+			{
+				DepartmentId = departmentId, Family = family, Key = Key(canonical), Number = number, Canonical = canonical,
+				SourceTable = IsPostgres ? "dispatchprotocols" : "DispatchProtocols",
+				OwnerId = protocolId.ToString(System.Globalization.CultureInfo.InvariantCulture)
+			}, cancellationToken) == 1;
+		}
+
 		public Task<int> ReserveCallChangesAsync(int departmentId, IReadOnlyList<CallNumberChange> changes, CancellationToken cancellationToken)
 		{
 			if (UnitOfWork.Transaction == null)

@@ -170,7 +170,11 @@ namespace Resgrid.Services
 			catch (Exception ex) when (!cancellationToken.IsCancellationRequested && job != null)
 			{
 				unit.DiscardChanges();
-				Logging.LogException(ex, $"Call renumbering job {job.JobId} failed.");
+				using var departmentContext = Serilog.Context.LogContext.PushProperty("DepartmentId", job.DepartmentId);
+				using var jobContext = Serilog.Context.LogContext.PushProperty("JobId", job.JobId);
+				using var operationContext = Serilog.Context.LogContext.PushProperty("Operation",
+					job.State == CallRenumberJobState.Queued ? "ApplyCallRenumbering" : "RefreshCallNumbering");
+				Logging.LogError(ex, "Call renumbering job failed.");
 				await InTransactionAsync(async () =>
 				{
 					await jobs.RecordFailureAsync(job, DateTime.UtcNow, cancellationToken);

@@ -35,6 +35,8 @@ namespace Resgrid.Model.Services
 
 		Task<int> GetBuiltInFloorAsync(int departmentId, string kind, DateTime utcDate) => Task.FromResult(0);
 
+		Task<bool> TryAuthorizeProtocolNumberCasingAsync(int departmentId, int protocolId, string number, CancellationToken cancellationToken);
+
 		Task<bool> TryReserveAsync(int departmentId, string kind, string number, CancellationToken cancellationToken = default) => Task.FromResult(true);
 
 		Task<string> TakeRecordNumberAsync(int departmentId, RecordNumberScope scope, int floor, Func<Task<int>> seed, CancellationToken cancellationToken);

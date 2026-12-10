@@ -22,6 +22,8 @@ namespace Resgrid.Model.Repositories
 
 		Task<IReadOnlyList<string>> ReadOccupiedNumbersAsync(int departmentId, string family, CancellationToken cancellationToken);
 
+		Task<bool> TryAuthorizeProtocolNumberCasingAsync(int departmentId, int protocolId, string number, CancellationToken cancellationToken);
+
 		Task<bool> TryReserveAsync(int departmentId, string family, string number, CancellationToken cancellationToken = default);
 	}
 }

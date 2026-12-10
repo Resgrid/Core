@@ -535,7 +535,9 @@ namespace Resgrid.Model
 		/// Round 10 A3: the protocol is a copy managed by a subscribed protocol set; its content changes only through the set's update inbox and
 		/// customize page (unsubscribing makes it the department's own).
 		/// </summary>
-		ManagedBySet
+		ManagedBySet,
+		/// <summary>An imported draft was rolled back because its attribution could not be saved.</summary>
+		AttributionUnavailable
 	}
 
 	/// <summary>The lifecycle rules (P1 §5): which status may move to which, and when content may change.</summary>

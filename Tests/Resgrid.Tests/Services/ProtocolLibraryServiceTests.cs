@@ -199,6 +199,21 @@ namespace Resgrid.Tests.Services
 		}
 
 		[Test]
+		public async Task A_case_only_number_edit_authorizes_the_existing_protocol_without_claiming_a_new_number()
+		{
+			var protocol = _world.AddProtocol(1);
+			protocol.Number = "P-1";
+			_world.Numbering.Setup(s => s.TryAuthorizeProtocolNumberCasingAsync(DepartmentId, 1, "p-1", default)).ReturnsAsync(true);
+
+			var result = await _world.Service.UpdateLibraryFieldsAsync(Manager(), 1,
+				new ProtocolLibraryFields { Number = "p-1" }, protocol.RowVersion);
+
+			result.Succeeded.Should().BeTrue();
+			_world.Protocols[1].Number.Should().Be("p-1");
+			_world.Numbering.Verify(s => s.TryReserveAsync(DepartmentId, DocumentNumberKinds.Protocol, It.IsAny<string>(), default), Times.Never);
+		}
+
+		[Test]
 		public async Task Attribution_failure_in_creation_rolls_back_and_propagates()
 		{
 			System.Data.Common.DbTransaction transaction = null;

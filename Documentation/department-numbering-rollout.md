@@ -38,11 +38,14 @@ Family values are `call`, `rms-record`, `work-order`, `invoice`, `bid`, `time-re
 ## Compatibility
 
 - Existing templates, identifiers, API property names and integer types retain their contracts. Built-in number floors advance numeric and display values together for restored built-in financial formats. New floors accept gaps and surrounding history stays reserved.
-- Existing archived-call clients can omit the recalculation field or continue sending false. True on a new request returns HTTP 403 before a call is created. Completed receipts replay the original result, and an already saved request can finish its outstanding creation steps. Historical numbering uses the new administrator workflow.
 - Protocols preserve manual entry, including blank when appropriate. Saving an explicit automatic numeric-only template selects automatic issuance. A stored legacy-equivalent template from before this distinction retains its manual interpretation until saved explicitly.
 - Existing unqualified RMS configuration import keys keep their prior interpretation. Grouped formats accept a key such as `records.run.group.24.next` for a group ID belonging to the department. Review the proposed pattern, shared scope, and floor together in the import workspace. A missing group or an invalid lower floor refuses the write.
 - Published department definitions have versioned floor keys. For definition `incident.logs` version 2, use `records.definition.department.incident.logs.2.next` for the department fallback scope or `records.definition.group.24.incident.logs.2.next` for group 24. These keys select the same fallback counters as issuance and leave per-incident counters scoped to their calls. Export the configuration again after a new definition version is published.
 - Existing links, signed RMS snapshots, external exports and printed numbers retain their original references. Call number history resolves prior assignments for authorized administrators. Use the permanent call ID when one old number was historically assigned to several calls.
+
+### Archived-call API client migration
+
+V4 clients that send `RecalculateCallNumbers: true` to `Calls/SaveArchivedCall` receive HTTP 403 for new archived calls, before any call is saved. Omit `RecalculateCallNumbers` or send `false`. Completed receipts still replay the original result, and a previously saved request can finish its outstanding steps. To change historical numbering, use the administrator review workflow in Department Call Settings.
 
 ## Job handling and recovery
 
@@ -70,7 +73,7 @@ M0473 requires an approval record at the database write boundary. Pending reassi
 
 ## Rollback and monitoring
 
-- Pause and drain all renumbering workers before rolling back M0474. Downgrade rewinds unfinished jobs with pending notifications to their last acknowledged call, so the older worker can reproject and send the remaining updates. Completed jobs are left intact.
+- Pause and drain all renumbering workers before rolling back M0474. Downgrade rewinds unfinished jobs with pending notifications to their last acknowledged call, so the older worker can reproject and send the remaining updates. The update is scoped to the pending and failed states using the job-state index, with at most one unfinished job per department. The column removal takes a schema lock, so run the downgrade in a maintenance window.
 - Before activation, stop reconciliation and retain whatever was inventoried. Preserve M0468–M0473 after recorded history, ownership or jobs exist. Down migrations protect recorded history and approvals.
 - After activation, disable new maintenance if needed and inspect committed job IDs. Keep claims, owners, guards, counters and history authoritative. Roll back to a compatible application build that can reserve numbers in its write transaction. Earlier writers cannot publish changes into an activated family. Restore from a backup only through the deployment's incident procedure.
 - Monitor creation latency, rejected source writes, duplicate totals, deadlocks, worker failures, stale previews and projection lag. A guard error means a writer tried to change a numbered row without a usable reservation. Inspect the writer and the committed source row before retrying.

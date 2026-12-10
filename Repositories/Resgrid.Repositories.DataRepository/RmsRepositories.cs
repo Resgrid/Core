@@ -576,6 +576,45 @@ AND NOT EXISTS (SELECT 1 FROM {Tbl("RmsRecordLegalHoldMembers")} m WHERE m.{Col(
 				new { DepartmentId = departmentId });
 		}
 
+		public async Task<Dictionary<string, int>> GetMaxRecordNumberSequencesAsync(int departmentId, IReadOnlyCollection<RecordNumberScope> scopes)
+		{
+			var result = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+			if (scopes.Count == 0)
+				return result;
+
+			var numbered = scopes.Select((scope, index) => new
+			{
+				Index = index, PrefixLength = scope.Prefix.Length, SuffixLength = scope.Suffix.Length,
+				Pattern = Queries.Calls.SearchCallsQuery.EscapeLike(scope.Prefix) + "%" + Queries.Calls.SearchCallsQuery.EscapeLike(scope.Suffix)
+			}).ToArray();
+			var keys = scopes.Select(scope => scope.Key).ToArray();
+			var rows = IsPostgres
+				? """jsonb_to_recordset(CAST(@Scopes AS jsonb)) AS s("Index" int, "PrefixLength" int, "SuffixLength" int, "Pattern" text)"""
+				: """OPENJSON(@Scopes) WITH ([Index] int, PrefixLength int, SuffixLength int, Pattern nvarchar(128)) s""";
+			var index = IsPostgres ? """ s."Index" """ : "s.[Index]";
+			var prefix = IsPostgres ? """ s."PrefixLength" """ : "s.PrefixLength";
+			var suffix = IsPostgres ? """ s."SuffixLength" """ : "s.SuffixLength";
+			var pattern = IsPostgres ? """ s."Pattern" """ : "s.Pattern";
+			var length = IsPostgres ? "CHAR_LENGTH(n.number)" : "LEN(n.number)";
+			var requested = $"{length} - {prefix} - {suffix}";
+			var mid = $"SUBSTRING(n.number, {prefix} + 1, CASE WHEN {requested} > 0 THEN {requested} ELSE 0 END)";
+			var value = IsPostgres ? $"CASE WHEN {mid} ~ '^[0-9]{{1,18}}$' THEN CAST({mid} AS bigint) END"
+				: $"CASE WHEN LEN({mid}) BETWEEN 1 AND 18 AND {mid} NOT LIKE '%[^0-9]%' THEN TRY_CAST({mid} AS bigint) END";
+			string Source(string table) => $"SELECT {Col("RecordNumber")} AS number FROM {Tbl(table)} WHERE {Col("DepartmentId")} = @DepartmentId";
+			var results = await QueryAsync<RecordScopeMaximum>($"SELECT {index} AS ScopeIndex, MAX({value}) AS Maximum FROM {rows} " +
+				$"INNER JOIN ({Source("RmsOperationalRecords")} UNION ALL {Source("RmsIncidentReports")}) n ON n.number LIKE {pattern} ESCAPE '!' GROUP BY {index}",
+				new { DepartmentId = departmentId, Scopes = System.Text.Json.JsonSerializer.Serialize(numbered) });
+			foreach (var row in results)
+				result[keys[row.ScopeIndex]] = (int)Math.Min(row.Maximum ?? 0, int.MaxValue - 1L);
+			return result;
+		}
+
+		private sealed class RecordScopeMaximum
+		{
+			public int ScopeIndex { get; set; }
+			public long? Maximum { get; set; }
+		}
+
 		public Task<int> GetMaxRecordNumberSequenceAsync(int departmentId, string numberPrefix, string numberSuffix)
 		{
 			return GetMaxRecordNumberSequenceAcrossRecordsAsync(departmentId, numberPrefix, numberSuffix);

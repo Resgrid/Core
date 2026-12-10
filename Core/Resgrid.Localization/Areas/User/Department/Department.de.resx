@@ -2688,4 +2688,232 @@
   <data name="CallNumberEarlierNumbers" xml:space="preserve">
     <value>{0} seit {1} erfasste Einsätze haben noch Nummern aus der Zeit vor der Änderung von Nummerierungsjahr, Jahresbezeichnung oder Muster. Nummerieren Sie die Einsätze dieses Jahres neu, damit sie die Nummern dieses Jahres erhalten.</value>
   </data>
+  <data name="CallRenumberPreview" xml:space="preserve">
+    <value>Vorschau der Einsatz-Neunummerierung</value>
+  </data>
+  <data name="CallRenumberDate" xml:space="preserve">
+    <value>Datum im Nummerierungsjahr (UTC)</value>
+  </data>
+  <data name="CallRenumberDateHelp" xml:space="preserve">
+    <value>Lassen Sie das Datum für das aktuelle Nummerierungsjahr leer. Die Vorschau verwendet das gespeicherte Muster.</value>
+  </data>
+  <data name="CallRenumberSaveFirst" xml:space="preserve">
+    <value>Änderungen vor der Vorschau speichern</value>
+  </data>
+  <data name="CallRenumberReview" xml:space="preserve">
+    <value>Neunummerierung der Einsätze prüfen</value>
+  </data>
+  <data name="CallRenumberReason" xml:space="preserve">
+    <value>Grund für die Änderung dieser Einsatznummern</value>
+  </data>
+  <data name="CallRenumberApply" xml:space="preserve">
+    <value>Diese Nummernänderungen anwenden</value>
+  </data>
+  <data name="CallRenumberHistoryLink" xml:space="preserve">
+    <value>Verlauf der Einsatznummern durchsuchen</value>
+  </data>
+  <data name="CallRenumberHistory" xml:space="preserve">
+    <value>Verlauf der Einsatznummern</value>
+  </data>
+  <data name="CallRenumberNoHistory" xml:space="preserve">
+    <value>Es wurden keine passenden Änderungen an Einsatznummern gefunden.</value>
+  </data>
+  <data name="CallRenumberReturn" xml:space="preserve">
+    <value>Zurück zu den Einsatzeinstellungen</value>
+  </data>
+  <data name="CallRenumberReasonRequired" xml:space="preserve">
+    <value>Erstellen Sie eine neue Vorschau und geben Sie vor der Bestätigung einen Grund an.</value>
+  </data>
+  <data name="CallRenumberStale" xml:space="preserve">
+    <value>Die gespeicherten Einstellungen oder die Einsätze wurden geändert. Erstellen Sie eine neue Vorschau.</value>
+  </data>
+  <data name="CallRenumberFailed" xml:space="preserve">
+    <value>Die Neunummerierung konnte nicht abgeschlossen werden. Erstellen Sie eine neue Vorschau.</value>
+  </data>
+  <data name="CallRenumberPreviewFailed" xml:space="preserve">
+    <value>Die Vorschau der Einsatznummern konnte nicht erstellt werden.</value>
+  </data>
+  <data name="CallRenumberInvalidDate" xml:space="preserve">
+    <value>Wählen Sie ein Datum im zu prüfenden Nummerierungsjahr aus.</value>
+  </data>
+  <data name="CallRenumberRange" xml:space="preserve">
+    <value>Datumsbereich in der Ortszeit der Abteilung: von {0} bis vor {1}.</value>
+  </data>
+  <data name="CallRenumberImpact" xml:space="preserve">
+    <value>Gespeichertes Muster: {0}. Der Vorgang ändert {1} von {2} Einsätzen. Bisherige Nummern bleiben reserviert.</value>
+  </data>
+  <data name="CallRenumberPrior" xml:space="preserve">
+    <value>Bisherige Nummer</value>
+  </data>
+  <data name="CallRenumberNew" xml:space="preserve">
+    <value>Neue Nummer</value>
+  </data>
+  <data name="CallRenumberChangedOn" xml:space="preserve">
+    <value>Geändert am (UTC)</value>
+  </data>
+  <data name="CallRenumberNumber" xml:space="preserve">
+    <value>Einsatznummer</value>
+  </data>
+  <data name="CallRenumberCallId" xml:space="preserve">
+    <value>Einsatz-ID</value>
+  </data>
+  <data name="CallRenumberSearch" xml:space="preserve">
+    <value>Suchen</value>
+  </data>
+  <data name="CallRenumberSettingsStale" xml:space="preserve">
+    <value>Die Einstellungen zur Einsatznummerierung wurden zwischenzeitlich geändert. Prüfen Sie die aktuellen Einstellungen vor dem erneuten Speichern.</value>
+  </data>
+  <data name="CallRenumberJobs" xml:space="preserve">
+    <value>Aufträge zur Neunummerierung von Einsätzen</value>
+  </data>
+  <data name="CallRenumberJobSubmitted" xml:space="preserve">
+    <value>Eingereicht am (UTC)</value>
+  </data>
+  <data name="CallRenumberJobState" xml:space="preserve">
+    <value>Bearbeitungsstand</value>
+  </data>
+  <data name="CallRenumberJobChanged" xml:space="preserve">
+    <value>Geänderte Einsätze</value>
+  </data>
+  <data name="CallRenumberJobActions" xml:space="preserve">
+    <value>Aktionen</value>
+  </data>
+  <data name="CallRenumberBusy" xml:space="preserve">
+    <value>Ein anderer Auftrag zur Neunummerierung von Einsätzen ist noch aktiv. Prüfen Sie seinen Bearbeitungsstand, bevor Sie eine neue Vorschau einreichen.</value>
+  </data>
+  <data name="CallRenumberStateQueued" xml:space="preserve">
+    <value>In der Warteschlange</value>
+  </data>
+  <data name="CallRenumberStateRefreshing" xml:space="preserve">
+    <value>Angewendet. Suche und Zwischenspeicher werden aktualisiert.</value>
+  </data>
+  <data name="CallRenumberStateCompleted" xml:space="preserve">
+    <value>Abgeschlossen</value>
+  </data>
+  <data name="CallRenumberStateCanceled" xml:space="preserve">
+    <value>Abgebrochen</value>
+  </data>
+  <data name="CallRenumberStateStale" xml:space="preserve">
+    <value>Nicht mehr aktuell. Erstellen Sie eine neue Vorschau.</value>
+  </data>
+  <data name="CallRenumberStateDenied" xml:space="preserve">
+    <value>Berechtigung abgelaufen</value>
+  </data>
+  <data name="CallRenumberStateFailed" xml:space="preserve">
+    <value>Fehlgeschlagen</value>
+  </data>
+  <data name="CallRenumberCancel" xml:space="preserve">
+    <value>Vorgang in der Warteschlange abbrechen</value>
+  </data>
+  <data name="CallRenumberRecover" xml:space="preserve">
+    <value>Wiederherstellung prüfen</value>
+  </data>
+  <data name="CallRenumberRecoverImpact" xml:space="preserve">
+    <value>Die bisherigen Nummern für {0} Einsätze werden wiederhergestellt. Eine kollidierende Zuordnung verhindert die Wiederherstellung.</value>
+  </data>
+  <data name="CallRenumberRecoveryUnavailable" xml:space="preserve">
+    <value>Die bisherigen Nummern können nicht gemeinsam wiederhergestellt werden, da sich ein Einsatz oder eine Nummer geändert hat.</value>
+  </data>
+  <data name="CallRenumberDownload" xml:space="preserve">
+    <value>Vollständige vorgeschlagene Zuordnung herunterladen</value>
+  </data>
+  <data name="DepartmentNumberingOverview" xml:space="preserve">
+    <value>Nummerierung der Abteilung</value>
+  </data>
+  <data name="DepartmentNumberingCalls" xml:space="preserve">
+    <value>Einsatznummern</value>
+  </data>
+  <data name="DepartmentNumberingRecords" xml:space="preserve">
+    <value>Nummern für RMS-Datensätze, Offenlegungen und Prävention</value>
+  </data>
+  <data name="DepartmentNumberingDocuments" xml:space="preserve">
+    <value>Arbeitsaufträge, Rechnungen, Angebote, Zeitberichte und Protokolle</value>
+  </data>
+  <data name="CallNumberApplyFloorToProposedScope" xml:space="preserve">
+    <value>Startnummer auf das Muster in diesem Formular anwenden</value>
+  </data>
+  <data name="CallNumberReassignmentPreview" xml:space="preserve">
+    <value>Vorschau der Neuzuordnung früherer Nummern</value>
+  </data>
+  <data name="CallNumberReassignmentUnavailable" xml:space="preserve">
+    <value>Für die Neuzuordnung müssen die Einsatznummerierung aktiviert und ein Muster mit periodischem Neustart festgelegt sein. Der erweiterte Datenschutz darf für die Abteilung nicht aktiv sein.</value>
+  </data>
+  <data name="CallNumberReassignmentApprovalRequired" xml:space="preserve">
+    <value>Prüfen Sie die Vorschau der Neuzuordnung und stimmen Sie der Übertragung bestehender Einsatznummern ausdrücklich zu.</value>
+  </data>
+  <data name="CallNumberReassignmentImpact" xml:space="preserve">
+    <value>Bestehende Nummern werden zwischen abgeschlossenen Einsätzen übertragen. Bereits exportierte oder weitergegebene Nummern können danach auf einen anderen Einsatz verweisen. Verwenden Sie die dauerhaften Einsatz-IDs und prüfen Sie den Nummernverlauf.</value>
+  </data>
+  <data name="CallNumberReassignmentIneligible" xml:space="preserve">
+    <value>{0} Einsätze in diesem Zeitraum sind von diesem Vorgang ausgeschlossen.</value>
+  </data>
+  <data name="CallNumberReassignmentDonor" xml:space="preserve">
+    <value>Nummer aus Einsatz mit ID</value>
+  </data>
+  <data name="CallNumberReassignmentApproval" xml:space="preserve">
+    <value>Ich habe die Zuordnung geprüft und stimme der Übertragung dieser bestehenden Nummern zwischen den aufgeführten Einsätzen zu.</value>
+  </data>
+  <data name="CallNumberReassignmentMode" xml:space="preserve">
+    <value>Neuzuordnung früherer Nummern</value>
+  </data>
+  <data name="CallRenumberAudit" xml:space="preserve">
+    <value>Administrator, Grund und Vorgangs-ID</value>
+  </data>
+  <data name="CallRenumberAuditTitle" xml:space="preserve">
+    <value>Prüfprotokoll des Vorgangs</value>
+  </data>
+  <data name="CallRenumberAuditActor" xml:space="preserve">
+    <value>Verantwortlicher Administrator</value>
+  </data>
+  <data name="CallRenumberAuditLegacy" xml:space="preserve">
+    <value>Dieser Vorgang wurde vor Einführung des Prüfprotokolls ausgeführt. Seine Änderungen finden Sie im Verlauf der Einsatznummern.</value>
+  </data>
+  <data name="CallRenumberAudit_Reviewed" xml:space="preserve">
+    <value>Vorschau geöffnet</value>
+  </data>
+  <data name="CallRenumberAudit_Downloaded" xml:space="preserve">
+    <value>Zuordnung heruntergeladen</value>
+  </data>
+  <data name="CallRenumberAudit_ApprovalDenied" xml:space="preserve">
+    <value>Genehmigung verweigert</value>
+  </data>
+  <data name="CallRenumberAudit_ApprovalUnavailable" xml:space="preserve">
+    <value>Genehmigung nicht verfügbar</value>
+  </data>
+  <data name="CallRenumberAudit_Approved" xml:space="preserve">
+    <value>Genehmigt</value>
+  </data>
+  <data name="CallRenumberAudit_Committed" xml:space="preserve">
+    <value>Nummern gespeichert</value>
+  </data>
+  <data name="CallRenumberAudit_Completed" xml:space="preserve">
+    <value>Abgeschlossen</value>
+  </data>
+  <data name="CallRenumberAudit_Stale" xml:space="preserve">
+    <value>Vorschau abgelaufen oder geändert</value>
+  </data>
+  <data name="CallRenumberAudit_Denied" xml:space="preserve">
+    <value>Administratorzugriff entzogen</value>
+  </data>
+  <data name="CallRenumberAudit_Canceled" xml:space="preserve">
+    <value>Abgebrochen</value>
+  </data>
+  <data name="CallRenumberAudit_Failed" xml:space="preserve">
+    <value>Fehlgeschlagen</value>
+  </data>
+  <data name="CallRenumberAudit_Retry" xml:space="preserve">
+    <value>Erneuter Ausführungsversuch eingeplant</value>
+  </data>
+  <data name="CallRenumberCurrent" xml:space="preserve">
+    <value>Aktuelle Zuordnung</value>
+  </data>
+  <data name="CallRenumberReviewExpired" xml:space="preserve">
+    <value>Diese Prüfung ist abgelaufen oder die vorgeschlagenen Änderungen wurden geändert. Erstellen Sie eine neue Vorschau.</value>
+  </data>
+  <data name="CallRenumberReviewPrevious" xml:space="preserve">
+    <value>Vorherige 100 Änderungen</value>
+  </data>
+  <data name="CallRenumberReviewNext" xml:space="preserve">
+    <value>Nächste 100 Änderungen</value>
+  </data>
 </root>

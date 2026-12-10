@@ -3,6 +3,12 @@ using System;
 namespace Resgrid.Model
 {
 	/// <summary>Which calendar year names a numbering year that does not start on January 1.</summary>
+	public static class NumberingSettingsRevision
+	{
+		public static string For<T>(T config) => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
+			System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(config)));
+	}
+
 	public enum NumberingYearLabel
 	{
 		/// <summary>The year it ends in, the usual fiscal-year convention: a year starting 1 November 2026 is 2027.</summary>

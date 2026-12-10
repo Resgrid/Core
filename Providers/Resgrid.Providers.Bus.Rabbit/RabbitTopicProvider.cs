@@ -69,15 +69,17 @@ namespace Resgrid.Providers.Bus.Rabbit
 			}.SerializeJson());
 		}
 
-		public async Task<bool> CallUpdated(CallUpdatedEvent message)
+		public Task<bool> CallUpdated(CallUpdatedEvent message) => CallUpdated(message.DepartmentId, message.Call.CallId);
+
+		public async Task<bool> CallUpdated(int departmentId, int callId)
 		{
 			return await SendMessage(Topics.EventingTopic, new EventingMessage
 			{
 				Id = Guid.NewGuid(),
 				Type = (int)EventingTypes.CallsUpdated,
 				TimeStamp = DateTime.UtcNow,
-				DepartmentId = message.DepartmentId,
-				ItemId = message.Call.CallId.ToString()
+				DepartmentId = departmentId,
+				ItemId = callId.ToString()
 			}.SerializeJson());
 		}
 

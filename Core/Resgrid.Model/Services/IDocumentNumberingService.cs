@@ -28,6 +28,13 @@ namespace Resgrid.Model.Services
 		/// </summary>
 		Task<string> TakeCustomNumberAsync(int departmentId, string kind, DateTime utcDate, CancellationToken cancellationToken = default);
 
+		Task<int> GetBuiltInFloorAsync(int departmentId, string kind, DateTime utcDate) => Task.FromResult(0);
+
+		Task<bool> TryReserveAsync(int departmentId, string kind, string number, CancellationToken cancellationToken = default) => Task.FromResult(true);
+
+		Task<string> TakeRecordNumberAsync(int departmentId, RecordNumberScope scope, int floor, Func<Task<int>> seed, CancellationToken cancellationToken);
+
+
 		/// <summary>Every kind on one screen (Records kinds or the rest), with its pattern, sample and next number, without taking any.</summary>
 		Task<List<DocumentNumberStatus>> GetStatusesAsync(int departmentId, bool records, DateTime utcDate);
 

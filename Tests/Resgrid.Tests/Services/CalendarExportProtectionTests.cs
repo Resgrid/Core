@@ -24,7 +24,7 @@ namespace Resgrid.Tests.Services
 			var calendarService = new Mock<ICalendarService>();
 			calendarService.Setup(x => x.GetCalendarItemByIdAsync(item.CalendarItemId)).ReturnsAsync(item);
 
-			var service = new CalendarExportService(calendarService.Object);
+			var service = new CalendarExportService(calendarService.Object, Mock.Of<IDepartmentsService>());
 			return service.GenerateICalForItemAsync(item.CalendarItemId).GetAwaiter().GetResult();
 		}
 

@@ -11741,4 +11741,10 @@
     <value>Öffnen Sie Schichten, dann Rückrufe, dann Rückruflisten, führen Sie „Prüfen“ aus, um den ersten fehlerhaften Eintrag zu finden, und wenden Sie sich an den Resgrid-Support. Bearbeiten Sie die Datenbank nicht von Hand.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Field.DocumentNumberPattern.AutomaticProtocol" xml:space="preserve">
+    <value>Automatische Protokollnummerierung</value>
+  </data>
+  <data name="FieldHelp.DocumentNumberPattern.AutomaticProtocol" xml:space="preserve">
+    <value>Gibt an, dass die Abteilung die automatische Protokollnummerierung ausdrücklich gewählt hat.</value>
+  </data>
 </root>

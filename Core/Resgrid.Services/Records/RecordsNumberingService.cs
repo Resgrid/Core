@@ -19,12 +19,21 @@ namespace Resgrid.Services.Records
 		private readonly IDepartmentSettingsService _settings;
 		private readonly IRmsOperationalRecordsRepository _records;
 		private readonly IDepartmentGroupsService _groups;
+		private readonly IDocumentNumberSequencesRepository _counters;
+		private readonly INumberingSettingsTransaction _transaction;
+		private readonly IRmsRecordDefinitionsRepository _definitions;
+		private readonly IRmsRecordDefinitionVersionsRepository _versions;
 
-		public RecordsNumberingService(IDepartmentSettingsService settings, IRmsOperationalRecordsRepository records, IDepartmentGroupsService groups)
+		public RecordsNumberingService(IDepartmentSettingsService settings, IRmsOperationalRecordsRepository records, IDepartmentGroupsService groups, IDocumentNumberSequencesRepository counters = null, INumberingSettingsTransaction transaction = null,
+			IRmsRecordDefinitionsRepository definitions = null, IRmsRecordDefinitionVersionsRepository versions = null)
 		{
 			_settings = settings;
 			_records = records;
 			_groups = groups;
+			_counters = counters;
+			_transaction = transaction;
+			_definitions = definitions;
+			_versions = versions;
 		}
 
 		/// <summary>
@@ -100,46 +109,97 @@ namespace Resgrid.Services.Records
 			return string.IsNullOrWhiteSpace(timeZone) ? DateTime.SpecifyKind(local, DateTimeKind.Utc) : DateTimeHelpers.ConvertToUtc(local, timeZone, true);
 		}
 
+		internal static RecordNumberScope ResolveDefinitionScope(RecordsNumberingConfig config, RecordDefinitionNumbering numbering,
+			string definitionKey, int year, int? groupId, int? callId = null)
+		{
+			var prefixBase = config.PrefixFor(definitionKey);
+			var prefix = (string.IsNullOrWhiteSpace(numbering.Prefix) ? prefixBase : numbering.Prefix) + "-";
+			var incidentScoped = numbering.PerIncidentSequence && callId.HasValue;
+			if (incidentScoped)
+				prefix += "C" + callId.Value + "-";
+			if (numbering.PerGroupSequence && groupId.HasValue)
+				prefix += "G" + groupId.Value + "-";
+			if (numbering.ResetYearly && !incidentScoped)
+				prefix += year + "-";
+			return new RecordNumberScope(prefix, string.Empty, RecordNumberFormat.EffectiveWidth(numbering.SequenceWidth));
+		}
+
+		private async Task<List<RmsRecordDefinitionVersion>> CurrentDefinitionsAsync(int departmentId)
+		{
+			if (_definitions == null || _versions == null)
+				return [];
+			var definitions = (await _definitions.GetForDepartmentAsync(departmentId, false))
+				.Where(d => d.DepartmentId == departmentId && d.CurrentPublishedVersion.HasValue && RecordDefinitionKeys.IsValidDefinitionKey(d.DefinitionKey))
+				.ToDictionary(d => d.DefinitionKey, d => d.CurrentPublishedVersion.Value, StringComparer.Ordinal);
+			if (definitions.Count == 0)
+				return [];
+			return (await _versions.GetPublishedForDepartmentAsync(departmentId))
+				.Where(v => v.DepartmentId == departmentId && definitions.TryGetValue(v.DefinitionKey, out var current) && current == v.Version).ToList();
+		}
+
 		public async Task<List<RecordNumberSequenceStatus>> GetSequencesAsync(int departmentId, RecordsNumberingConfig config, int year)
 		{
 			config ??= new RecordsNumberingConfig();
 			var pattern = RecordNumberFormat.EffectivePattern(config);
+			var customTypes = (await CurrentDefinitionsAsync(departmentId)).Select(definition => (definition.DefinitionKey, definition.Version, definition.Numbering)).ToList();
+			var hasGroups = RecordNumberFormat.UsesToken(pattern, RecordNumberFormat.GroupToken);
 			var groups = new List<int?> { null };
-			if (RecordNumberFormat.UsesToken(pattern, RecordNumberFormat.GroupToken))
+			if (hasGroups || customTypes.Any(definition => definition.Numbering.PerGroupSequence))
 				groups.AddRange((await _groups.GetAllGroupsForDepartmentAsync(departmentId) ?? new List<DepartmentGroup>())
 					.OrderBy(g => g.Name, StringComparer.CurrentCultureIgnoreCase).Select(g => (int?)g.DepartmentGroupId));
 
-			var sequences = new List<RecordNumberSequenceStatus>();
+			var sequences = new Dictionary<(string ScopeKey, int? GroupId), RecordNumberSequenceStatus>();
+			var counters = _counters == null ? null : (await _counters.ListByKindAsync(departmentId, "rms-record"))
+				.GroupBy(row => row.ScopeKey, StringComparer.OrdinalIgnoreCase)
+				.ToDictionary(group => group.Key, group => group.Max(row => row.LastSequence), StringComparer.OrdinalIgnoreCase);
+			var scopes = new Dictionary<string, RecordNumberScope>(StringComparer.OrdinalIgnoreCase);
 			foreach (var group in groups)
 			{
-				foreach (var type in NumberedTypes(config))
-				{
-					var scope = RecordNumberFormat.Resolve(pattern, config.SequenceWidth, type.Value, year, group);
-					var shared = sequences.FirstOrDefault(s => s.ScopeKey == scope.Key);
-					if (shared != null)
-					{
-						shared.DefinitionKeys.Add(type.Key);
-						continue;
-					}
+				if (!group.HasValue || hasGroups)
+					foreach (var type in NumberedTypes(config))
+						AddScope(type.Key, group, RecordNumberFormat.Resolve(pattern, config.SequenceWidth, type.Value, year, group));
 
-					var highest = await _records.GetMaxRecordNumberSequenceAsync(departmentId, scope.Prefix, scope.Suffix);
-					var next = config.NextSequence(scope.Key, highest);
-					sequences.Add(new RecordNumberSequenceStatus
-					{
-						ScopeKey = scope.Key,
-						DefinitionKeys = new List<string> { type.Key },
-						GroupId = group,
-						HighestIssued = highest,
-						NextSequence = next,
-						NextNumber = scope.Format(next)
-					});
-				}
+				foreach (var (definitionKey, version, numbering) in customTypes)
+					if (!group.HasValue || numbering.PerGroupSequence)
+						AddScope(definitionKey, group, ResolveDefinitionScope(config, numbering, definitionKey, year, group), version);
 			}
 
-			return sequences;
+			void AddScope(string definitionKey, int? group, RecordNumberScope scope, int? version = null)
+			{
+				scopes.TryAdd(scope.Key, scope);
+				var key = (scope.Key.ToUpperInvariant(), group);
+				if (!sequences.TryGetValue(key, out var status))
+				{
+					status = new RecordNumberSequenceStatus { ScopeKey = scope.Key, GroupId = group };
+					sequences.Add(key, status);
+				}
+				status.DefinitionKeys.Add(definitionKey);
+				if (version.HasValue)
+					status.DefinitionVersions[definitionKey] = version.Value;
+			}
+
+			var seeded = counters == null ? null : await _records.GetMaxRecordNumberSequencesAsync(departmentId,
+				scopes.Values.Where(scope => !counters.ContainsKey(scope.Key)).ToList());
+			foreach (var status in sequences.Values)
+			{
+				var key = status.ScopeKey;
+				var scope = scopes[key];
+				var highest = counters == null
+					? await _records.GetMaxRecordNumberSequenceAsync(departmentId, scope.Prefix, scope.Suffix)
+					: counters.TryGetValue(key, out var last) ? last : seeded?.GetValueOrDefault(key) ?? 0;
+				status.HighestIssued = highest;
+				status.NextSequence = config.NextSequence(key, highest);
+				status.NextNumber = scope.Format(status.NextSequence);
+			}
+
+			return sequences.Values.ToList();
 		}
 
-		public async Task<RecordsNumberingSaveResult> SaveAsync(int departmentId, string userId, RecordsNumberingUpdate update, CancellationToken cancellationToken = default(CancellationToken))
+		public Task<RecordsNumberingSaveResult> SaveAsync(int departmentId, string userId, RecordsNumberingUpdate update, CancellationToken cancellationToken = default)
+			=> _transaction == null ? SaveCoreAsync(departmentId, userId, update, cancellationToken)
+				: _transaction.SaveAsync(departmentId, () => SaveCoreAsync(departmentId, userId, update, cancellationToken), result => result.Accepted, cancellationToken);
+
+		private async Task<RecordsNumberingSaveResult> SaveCoreAsync(int departmentId, string userId, RecordsNumberingUpdate update, CancellationToken cancellationToken)
 		{
 			var result = new RecordsNumberingSaveResult();
 			var pattern = RecordNumberFormat.Normalize(update?.Pattern);
@@ -150,6 +210,11 @@ namespace Resgrid.Services.Records
 			}
 
 			var config = await _settings.GetRecordsNumberingConfigAsync(departmentId, true) ?? new RecordsNumberingConfig();
+			if (!string.IsNullOrEmpty(update.ExpectedRevision) && update.ExpectedRevision != NumberingSettingsRevision.For(config))
+			{
+				result.Stale = true;
+				return result;
+			}
 			var savedYearStart = config.YearStart();
 			var month = update.YearStartMonth ?? savedYearStart.Month;
 			var day = update.YearStartDay ?? savedYearStart.Day;
@@ -201,7 +266,7 @@ namespace Resgrid.Services.Records
 				foreach (var request in requests)
 				{
 					var sequence = sequences.FirstOrDefault(s => s.ScopeKey == request.ScopeKey);
-					if (sequence == null)
+					if (sequence == null || request.NextSequence > RecordNumberFormat.MaxSequence)
 					{
 						result.NotApplied++;
 						continue;

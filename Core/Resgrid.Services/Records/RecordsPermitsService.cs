@@ -138,7 +138,6 @@ namespace Resgrid.Services.Records
 			var permit = new RmsPermit
 			{
 				RmsPermitId = Guid.NewGuid().ToString(), DepartmentId = departmentId, ProtectionId = Guid.NewGuid().ToString(), RmsPermitTypeId = type.RmsPermitTypeId, RmsOccupancyId = RecordsPreventionGate.Trim(input.RmsOccupancyId, 36),
-				PermitNumber = await _gate.NextNumberAsync(departmentId, RmsPreventionNumberKinds.Permit, now, cancellationToken),
 				ApplicantContactId = RecordsPreventionGate.Trim(input.ApplicantContactId, 128), ApplicantName = RecordsPreventionGate.Trim(input.ApplicantName, 250), ApplicantPhone = RecordsPreventionGate.Trim(input.ApplicantPhone, 50), ApplicantEmail = RecordsPreventionGate.Trim(input.ApplicantEmail, 250),
 				WorkArea = RecordsPreventionGate.Trim(input.WorkArea, 500), OperatorUserId = RecordsPreventionGate.Trim(input.OperatorUserId, 128), AuthorizedByUserId = RecordsPreventionGate.Trim(input.AuthorizedByUserId, 128),
 				Description = RecordsPreventionGate.Trim(input.Description, 4000), State = type.RequiresPlanReview ? (int)RmsPermitState.UnderReview : (int)RmsPermitState.Applied, AppliedOn = input.AppliedOn == default ? now : input.AppliedOn,
@@ -146,8 +145,12 @@ namespace Resgrid.Services.Records
 				CreatedOn = now, CreatedByUserId = userId, ModifiedOn = now, RowVersion = 1
 			};
 			var plaintext = PlaintextSnapshot<RmsPermit>.Take(permit, RmsProtectedFields.Permits);
-			await _protection.ProtectPermitAsync(departmentId, permit, null, userId, cancellationToken);
-			await _permits.InsertAsync(permit, cancellationToken, true);
+			await _gate.WriteNumberedAsync(async () =>
+			{
+				permit.PermitNumber = await _gate.NextNumberAsync(departmentId, RmsPreventionNumberKinds.Permit, now, cancellationToken);
+				await _protection.ProtectPermitAsync(departmentId, permit, null, userId, cancellationToken);
+				await _permits.InsertAsync(permit, cancellationToken, true);
+			}, cancellationToken);
 			plaintext.Restore();
 			await _gate.AuditAsync(departmentId, userId, RmsAccessAuditAction.Change, "Permit application recorded", permit.RmsPermitId, new { permit.PermitNumber, type = type.Name }, cancellationToken: cancellationToken);
 			return permit;

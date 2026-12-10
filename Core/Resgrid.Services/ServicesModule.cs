@@ -245,6 +245,8 @@ namespace Resgrid.Services
 			builder.RegisterType<EmailMarketingService>().As<IEmailMarketingService>().InstancePerLifetimeScope();
 			builder.RegisterType<CallsService>().As<ICallsService>().InstancePerLifetimeScope();
 			builder.RegisterType<CallNumberingService>().As<ICallNumberingService>().InstancePerLifetimeScope();
+			builder.RegisterType<CallRenumberJobService>().As<ICallRenumberJobService>().InstancePerLifetimeScope();
+			builder.RegisterType<NumberingSettingsTransaction>().As<INumberingSettingsTransaction>().InstancePerLifetimeScope();
 			builder.RegisterType<DocumentNumberingService>().As<IDocumentNumberingService>().InstancePerLifetimeScope();
 			builder.RegisterType<PlatformReportingService>().As<IPlatformReportingService>().InstancePerLifetimeScope();
 			builder.RegisterType<ReportingRollupProcessor>().As<IReportingRollupProcessor>().InstancePerLifetimeScope();

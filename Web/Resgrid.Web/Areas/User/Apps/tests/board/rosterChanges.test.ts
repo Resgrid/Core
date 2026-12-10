@@ -314,6 +314,9 @@ test('outcome: requires_reason asks for a reason before apply is enabled', () =>
   assert.equal(refused.needsReason, true);
   assert.equal(refused.canApply, true);
   assert.equal(refused.counts.Applied, 1);
+  assert.deepEqual(previewCounts(refused), { key: 'Board.Rc.Counts', args: [1, 0, 0, 0] });
+  const waiting = refused.rows.find((row) => row.reasonRequired)!;
+  assert.equal(stateKey(waiting.state, waiting.reasonRequired), 'Board.Error.requires_reason');
   assert.equal(applyEnabled(refused, ''), false);
   assert.equal(applyEnabled(refused, 'Approved by the chief'), true);
   assert.equal(outcomeError(refused), '', 'the gate shows the reason field, not an error banner');

@@ -109,8 +109,8 @@ namespace Resgrid.Tests.Repositories
 
 			var source = new Mock<IMigrationSource>();
 			source.Setup(s => s.GetMigrations()).Returns(IsPostgres
-				? new IMigration[] { new M0268_AddDocumentNumberingPg() }
-				: new IMigration[] { new M0268_AddDocumentNumbering() });
+				? new IMigration[] { new M0268_AddDocumentNumberingPg(), new M0468_AddDepartmentNumberClaimsPg(), new M0471_EnforceDepartmentNumberOwnershipPg() }
+				: new IMigration[] { new M0268_AddDocumentNumbering(), new M0468_AddDepartmentNumberClaims(), new M0471_EnforceDepartmentNumberOwnership() });
 			_runner = new ServiceCollection().AddFluentMigratorCore().ConfigureRunner(r =>
 			{
 				if (IsPostgres) r.AddPostgres(); else r.AddSqlServer();
@@ -133,10 +133,27 @@ namespace Resgrid.Tests.Repositories
 				: "ALTER DATABASE " + _database + " SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE " + _database);
 		}
 
+		[Test]
+		public async Task Claims_block_the_numbers_of_legacy_documents_with_null_display_text()
+		{
+			await using var database = Connect(_connection);
+			await database.ExecuteAsync(IsPostgres
+				? "INSERT INTO invoices (departmentid, invoicenumber) VALUES (502, 11); INSERT INTO workorders (departmentid, numberyear, numbersequence) VALUES (502, 2026, 19);"
+				: "INSERT INTO Invoices (DepartmentId, InvoiceNumber) VALUES (502, 11); INSERT INTO WorkOrders (DepartmentId, NumberYear, NumberSequence) VALUES (502, 2026, 19);");
+			var factory = new Mock<IConnectionProvider>();
+			factory.Setup(x => x.Create()).Returns(() => Connect(_connection));
+			var claims = new DepartmentNumberClaimsRepository(factory.Object, IsPostgres ? new PostgreSqlConfiguration() : new SqlServerConfiguration(),
+				Mock.Of<IUnitOfWork>(), Mock.Of<IQueryFactory>());
+			(await claims.TryReserveAsync(502, DocumentNumberKinds.Invoice, "11")).Should().BeFalse();
+			(await claims.TryReserveAsync(502, DocumentNumberKinds.WorkOrder, "WO-2026-000019")).Should().BeFalse();
+			(await claims.TryReserveAsync(502, DocumentNumberKinds.Bid, "11")).Should().BeTrue();
+			(await claims.TryReserveAsync(503, DocumentNumberKinds.Invoice, "11")).Should().BeTrue();
+		}
+
 		private async Task<string[]> NumbersAsync(string table)
 		{
 			await using var database = Connect(_connection);
-			return (await database.QueryAsync<string>(IsPostgres ? $"SELECT displaynumber FROM {table.ToLowerInvariant()} ORDER BY id" : $"SELECT DisplayNumber FROM {table} ORDER BY Id")).ToArray();
+			return (await database.QueryAsync<string>(IsPostgres ? $"SELECT displaynumber FROM {table.ToLowerInvariant()} WHERE departmentid = 1 ORDER BY id" : $"SELECT DisplayNumber FROM {table} WHERE DepartmentId = 1 ORDER BY Id")).ToArray();
 		}
 
 		[Test]

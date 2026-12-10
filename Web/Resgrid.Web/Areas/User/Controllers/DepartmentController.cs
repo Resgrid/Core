@@ -12,6 +12,7 @@ using Newtonsoft.Json;
 using Resgrid.Config;
 using Resgrid.Framework;
 using Resgrid.Model;
+using Resgrid.Model.Repositories;
 using Resgrid.Model.Events;
 using Resgrid.Model.Services;
 using Resgrid.Providers.Claims;
@@ -76,6 +77,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 		private readonly IStringLocalizer<Resgrid.Localization.Areas.User.CustomStatuses.CustomStatuses> _statusLocalizer;
 		private readonly IProtectedReadService _protectedReadService;
 		private readonly ICallNumberingService _callNumberingService;
+		private readonly ICallRenumberJobService _callRenumberJobService;
+		private readonly ICallRenumberJobsRepository _callRenumberJobs;
 		private readonly IDocumentNumberingService _documentNumberingService;
 		private readonly IOfflineMapPackService _offlineMapPackService;
 		private readonly IStaticMapService _staticMapService;
@@ -96,7 +99,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			ICallNumberingService callNumberingService, IDocumentNumberingService documentNumberingService, IOfflineMapPackService offlineMapPackService,
 			IStaticMapService staticMapService, IMapStyleService mapStyleService, IRoutingService routingService,
 			IDepartmentMapProvidersService departmentMapProvidersService,
-			IStringLocalizer<Resgrid.Localization.Areas.User.CustomStatuses.CustomStatuses> statusLocalizer = null)
+			IStringLocalizer<Resgrid.Localization.Areas.User.CustomStatuses.CustomStatuses> statusLocalizer = null, ICallRenumberJobService callRenumberJobService = null, ICallRenumberJobsRepository callRenumberJobs = null)
 		{
 			_departmentsService = departmentsService;
 			_usersService = usersService;
@@ -135,6 +138,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			_aiDispatchService = aiDispatchService;
 			_protectedReadService = protectedReadService;
 			_callNumberingService = callNumberingService;
+			_callRenumberJobService = callRenumberJobService;
+			_callRenumberJobs = callRenumberJobs;
 			_documentNumberingService = documentNumberingService;
 			_offlineMapPackService = offlineMapPackService;
 			_staticMapService = staticMapService;
@@ -1310,45 +1315,238 @@ namespace Resgrid.Web.Areas.User.Controllers
 			model.CallNumberYearStartDay = yearStart.Day;
 			model.CallNumberYearLabel = (int)yearStart.Label;
 			model.CallNumberScopeKey = next.ScopeKey;
+			model.CallNumberSettingsRevision = CallNumberFormat.Revision(config);
 			model.CallNumberNextNumber = next.NextNumber;
 			model.CallNumberCurrentNextSequence = next.NextSequence;
 			model.CallNumberResetPeriod = next.Period;
 			model.CallNumberNextSequence = null;
+			model.CallNumberApplyFloorToProposedScope = false;
 			model.CallNumberPreviewDate = string.IsNullOrWhiteSpace(department?.TimeZone) ? now : DateTimeHelpers.GetLocalDateTime(now, department.TimeZone);
 			model.CallNumberYear = await _callNumberingService.GetYearStatusAsync(DepartmentId, now) ?? new CallNumberYearStatus();
 		}
 
-		/// <summary>
-		/// Renumbers the calls logged in the current numbering year (a fiscal year when the department set its start), so calls
-		/// numbered before a year start, year name or pattern change take this year's numbers. Deleted calls keep theirs.
-		/// </summary>
 		[HttpPost]
 		[ValidateAntiForgeryToken]
 		[Authorize(Policy = ResgridResources.Department_Update)]
-		public async Task<IActionResult> RenumberCallNumbers(CancellationToken cancellationToken)
+		public async Task<IActionResult> PreviewCallRenumbering(DateTime? referenceUtc, CancellationToken cancellationToken, bool reassign = false)
 		{
-			if (!await _authorizationService.CanUserModifyDepartmentAsync(UserId, DepartmentId))
+			if (!await _callRenumberJobService.CanManageAsync(UserId, DepartmentId))
 				return Unauthorized();
 
 			var now = DateTime.UtcNow;
-			var before = await _callNumberingService.GetNextAsync(DepartmentId, null, now);
-			var result = await _callNumberingService.RenumberCallsForYearAsync(DepartmentId, now, cancellationToken);
-
-			if (result?.Renumbered == true)
+			if (!ModelState.IsValid || (referenceUtc.HasValue && referenceUtc.Value.Year < 1754))
+				return BadRequest(_departmentLocalizer["CallRenumberInvalidDate"].Value);
+			try
 			{
-				var after = await _callNumberingService.GetNextAsync(DepartmentId, null, now);
-				var from = result.From?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-				SendProfileAudit(JsonConvert.SerializeObject(new { CallNumberRenumberYearFrom = from, before.NextNumber }),
-					JsonConvert.SerializeObject(new { CallNumberRenumberYearFrom = from, result.Calls, CallNumbersChanged = result.Changed, after.NextNumber }));
-				TempData[CallNumberRenumberMessageKey] = _departmentLocalizer["CallNumberRenumbered", result.Changed, result.Calls,
-					result.From?.ToString("D", CultureInfo.CurrentUICulture) ?? string.Empty].Value;
+				if (referenceUtc.HasValue)
+				{
+					var department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId);
+					var timeZone = DateTimeHelpers.IsKnownTimeZone(department?.TimeZone) ? department.TimeZone : null;
+					var localToday = string.IsNullOrWhiteSpace(timeZone) ? now.Date : DateTimeHelpers.GetLocalDateTime(now, timeZone).Date;
+					if (referenceUtc.Value.Date > localToday)
+						return BadRequest(_departmentLocalizer["CallRenumberInvalidDate"].Value);
+					referenceUtc = timeZone == null ? DateTime.SpecifyKind(referenceUtc.Value.Date, DateTimeKind.Utc)
+						: DateTimeHelpers.ConvertToUtc(referenceUtc.Value.Date, timeZone, lenient: true);
+				}
+
+				var preview = reassign
+					? await _callNumberingService.PreviewReassignmentAsync(DepartmentId, referenceUtc ?? now, cancellationToken)
+					: await _callNumberingService.PreviewRenumberAsync(DepartmentId, referenceUtc ?? now, cancellationToken);
+				if (preview == null)
+				{
+					TempData[CallNumberRenumberErrorKey] = _departmentLocalizer[reassign ? "CallNumberReassignmentUnavailable" : "CallNumberRenumberNoYear"].Value;
+					return RedirectToAction(nameof(CallSettings));
+				}
+
+				return await SaveRenumberReviewAsync(preview, referenceUtc, null, cancellationToken);
 			}
-			else
+			catch (InvalidOperationException ex)
 			{
-				TempData[CallNumberRenumberErrorKey] = _departmentLocalizer["CallNumberRenumberNoYear"].Value;
+				Logging.LogException(ex);
+				TempData[CallNumberRenumberErrorKey] = _departmentLocalizer["CallRenumberPreviewFailed"].Value;
+				return RedirectToAction(nameof(CallSettings));
+			}
+		}
+
+		[HttpPost]
+		[ValidateAntiForgeryToken]
+		[Authorize(Policy = ResgridResources.Department_Update)]
+		public async Task<IActionResult> RenumberCallNumbers(Guid jobId, CancellationToken cancellationToken, string reason = null,
+			bool approveReassignment = false)
+		{
+			if (!await _callRenumberJobService.CanManageAsync(UserId, DepartmentId))
+				return Unauthorized();
+
+			if (!ModelState.IsValid || jobId == Guid.Empty || string.IsNullOrWhiteSpace(reason) || reason.Length > 400)
+			{
+				TempData[CallNumberRenumberErrorKey] = _departmentLocalizer["CallRenumberReasonRequired"].Value;
+				return RedirectToAction(nameof(CallSettings));
+			}
+			var review = await _callRenumberJobs.GetReviewAsync(DepartmentId, UserId, jobId, cancellationToken);
+			var job = await _callRenumberJobService.ApproveAsync(DepartmentId, UserId, jobId, reason, approveReassignment, cancellationToken);
+			if (job != null)
+				return RedirectToAction(nameof(CallRenumberJobs));
+
+			var error = review?.IsReassignment == true && !approveReassignment ? "CallNumberReassignmentApprovalRequired"
+				: review == null || review.ExpiresOn <= DateTime.UtcNow ? "CallRenumberReviewExpired" : "CallRenumberBusy";
+			TempData[CallNumberRenumberErrorKey] = _departmentLocalizer[error].Value;
+			return RedirectToAction(nameof(CallSettings));
+		}
+
+		[HttpGet]
+		[Authorize(Policy = ResgridResources.Department_Update)]
+		public async Task<IActionResult> Numbering()
+		{
+			if (!await _callRenumberJobService.CanManageAsync(UserId, DepartmentId))
+				return Unauthorized();
+			return View();
+		}
+
+		[HttpGet]
+		[Authorize(Policy = ResgridResources.Department_Update)]
+		public async Task<IActionResult> CallRenumberJobs(CancellationToken cancellationToken)
+		{
+			if (!await _callRenumberJobService.CanManageAsync(UserId, DepartmentId))
+				return Unauthorized();
+			ViewData["JobError"] = TempData[CallNumberRenumberErrorKey];
+			return View(await _callRenumberJobs.ListAsync(DepartmentId, cancellationToken));
+		}
+
+		[HttpPost]
+		[ValidateAntiForgeryToken]
+		[Authorize(Policy = ResgridResources.Department_Update)]
+		public async Task<IActionResult> CancelCallRenumbering(Guid jobId, CancellationToken cancellationToken)
+		{
+			if (!await _callRenumberJobService.CanManageAsync(UserId, DepartmentId))
+				return Unauthorized();
+			await _callRenumberJobService.CancelAsync(DepartmentId, UserId, jobId, cancellationToken);
+			return RedirectToAction(nameof(CallRenumberJobs));
+		}
+
+		[HttpPost]
+		[ValidateAntiForgeryToken]
+		[Authorize(Policy = ResgridResources.Department_Update)]
+		public async Task<IActionResult> PreviewCallNumberRecovery(Guid jobId, CancellationToken cancellationToken)
+		{
+			if (!await _callRenumberJobService.CanManageAsync(UserId, DepartmentId))
+				return Unauthorized();
+			var preview = await _callNumberingService.PreviewRecoveryAsync(DepartmentId, jobId, cancellationToken);
+			if (preview == null)
+			{
+				TempData[CallNumberRenumberErrorKey] = _departmentLocalizer["CallRenumberRecoveryUnavailable"].Value;
+				return RedirectToAction(nameof(CallRenumberJobs));
+			}
+			return await SaveRenumberReviewAsync(preview, null, jobId, cancellationToken);
+		}
+
+		[HttpGet]
+		[Authorize(Policy = ResgridResources.Department_Update)]
+		[ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+		public async Task<IActionResult> ReviewCallRenumbering(Guid jobId, CancellationToken cancellationToken, int page = 1)
+		{
+			if (!await _callRenumberJobService.CanManageAsync(UserId, DepartmentId))
+				return Unauthorized();
+			var preview = await LoadRenumberReviewAsync(jobId, cancellationToken);
+			if (preview == null)
+				return Conflict(_departmentLocalizer["CallRenumberReviewExpired"].Value);
+			return ShowRenumberReview(preview, jobId, page);
+		}
+
+		[HttpGet]
+		[Authorize(Policy = ResgridResources.Department_Update)]
+		[ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+		public async Task<IActionResult> DownloadCallRenumberPreview(Guid jobId, CancellationToken cancellationToken)
+		{
+			if (!await _callRenumberJobService.CanManageAsync(UserId, DepartmentId))
+				return Unauthorized();
+			var preview = await LoadRenumberReviewAsync(jobId, cancellationToken);
+			if (preview == null)
+				return Conflict(_departmentLocalizer["CallRenumberReviewExpired"].Value);
+			await _callRenumberJobs.AppendAuditAsync(DepartmentId, jobId, UserId, "Downloaded", null, cancellationToken);
+
+			var csv = new System.Text.StringBuilder("Call ID,Previous number,Proposed number");
+			if (preview.IsReassignment)
+				csv.Append(",Number from call ID");
+			csv.Append("\r\n");
+			foreach (var change in preview.Changes)
+			{
+				csv.Append(change.CallId).Append(',').Append(NumberCsvField(change.PreviousNumber)).Append(',').Append(NumberCsvField(change.Number));
+				if (preview.IsReassignment)
+					csv.Append(',').Append(change.FromCallId);
+				csv.Append("\r\n");
+			}
+			return File(System.Text.Encoding.UTF8.GetBytes(csv.ToString()), "text/csv", "call-number-preview.csv");
+		}
+
+		private static string NumberCsvField(string value)
+		{
+			value ??= "";
+			var trimmed = value.TrimStart();
+			if (trimmed.Length > 0 && "=+-@".Contains(trimmed[0]))
+				value = "'" + value;
+			return "\"" + value.Replace("\"", "\"\"") + "\"";
+		}
+
+		private async Task<IActionResult> SaveRenumberReviewAsync(CallNumberRenumberPreview preview, DateTime? referenceUtc,
+			Guid? reverseJobId, CancellationToken cancellationToken)
+		{
+			var jobId = await _callRenumberJobService.SaveReviewAsync(DepartmentId, UserId, preview, referenceUtc, reverseJobId, cancellationToken);
+			return jobId == Guid.Empty ? Unauthorized() : ShowRenumberReview(preview, jobId, 1);
+		}
+
+		private IActionResult ShowRenumberReview(CallNumberRenumberPreview preview, Guid jobId, int page)
+		{
+			ViewData["ReviewId"] = jobId;
+			ViewData["ReviewPage"] = Math.Clamp(page, 1, Math.Max(1, (preview.Changes.Count + 99) / 100));
+			return View("CallRenumberPreview", preview);
+		}
+
+		private async Task<CallNumberRenumberPreview> LoadRenumberReviewAsync(Guid jobId, CancellationToken cancellationToken)
+		{
+			var pending = await _callRenumberJobs.GetReviewAsync(DepartmentId, UserId, jobId, cancellationToken);
+			if (pending == null || pending.ExpiresOn <= DateTime.UtcNow)
+				return null;
+
+			var reference = pending.ReferenceUtc ?? DateTime.UtcNow;
+			var preview = pending.ReverseJobId.HasValue
+				? await _callNumberingService.PreviewRecoveryAsync(DepartmentId, pending.ReverseJobId.Value, cancellationToken)
+				: pending.IsReassignment
+					? await _callNumberingService.PreviewReassignmentAsync(DepartmentId, reference, cancellationToken)
+					: await _callNumberingService.PreviewRenumberAsync(DepartmentId, reference, cancellationToken);
+			return preview?.IsReassignment == pending.IsReassignment && preview.Fingerprint == pending.Fingerprint ? preview : null;
+		}
+
+		[HttpGet]
+		[Authorize(Policy = ResgridResources.Department_Update)]
+		[ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+		public async Task<IActionResult> CallRenumberAudit(Guid jobId, CancellationToken cancellationToken)
+		{
+			if (!await _callRenumberJobService.CanManageAsync(UserId, DepartmentId))
+				return Unauthorized();
+			var entries = await _callRenumberJobs.ReadAuditAsync(DepartmentId, jobId, cancellationToken);
+			if (entries.Count == 0 && await _callRenumberJobs.GetAsync(DepartmentId, jobId, cancellationToken) == null)
+				return NotFound();
+			ViewData["OperationId"] = jobId;
+			return View(entries);
+		}
+
+		[HttpGet]
+		[Authorize(Policy = ResgridResources.Department_Update)]
+		public async Task<IActionResult> CallNumberHistory(string number, CancellationToken cancellationToken)
+		{
+			if (!await _callRenumberJobService.CanManageAsync(UserId, DepartmentId))
+				return Unauthorized();
+
+			var history = await _callNumberingService.FindCallNumberHistoryAsync(DepartmentId, number, cancellationToken);
+			var visible = new List<CallNumberHistoryEntry>();
+			foreach (var group in history.GroupBy(entry => entry.CallId))
+			{
+				if (await _authorizationService.CanUserViewCallAsync(UserId, group.Key))
+					visible.AddRange(group);
 			}
 
-			return RedirectToAction("CallSettings", "Department", new { Area = "User" });
+			ViewData["Number"] = number;
+			return View(visible.OrderByDescending(entry => entry.IsCurrent).ThenByDescending(entry => entry.ChangedOn).ToList());
 		}
 
 		private const string CallNumberRenumberMessageKey = "CallNumberRenumberMessage";
@@ -1495,13 +1693,15 @@ namespace Resgrid.Web.Areas.User.Controllers
 				Pattern = model.CallNumberPattern,
 				SequenceWidth = model.CallNumberSequenceWidth,
 				ScopeKey = model.CallNumberScopeKey,
+				ExpectedRevision = model.CallNumberSettingsRevision,
+				ApplyFloorToProposedScope = model.CallNumberApplyFloorToProposedScope,
 				NextSequence = model.CallNumberNextSequence,
 				YearStartMonth = model.CallNumberYearStartMonth,
 				YearStartDay = model.CallNumberYearStartDay,
 				YearLabel = model.CallNumberYearLabel
 			}, cancellationToken);
 
-			var rejected = result.PatternRejected || result.YearStartRejected;
+			var rejected = result.PatternRejected || result.YearStartRejected || result.Stale || result.NextNotApplied || result.BelowCurrent != null;
 			var rejectedPattern = rejected ? model.CallNumberPattern : null;
 			var rejectedYearStart = rejected ? new[] { model.CallNumberYearStartMonth, model.CallNumberYearStartDay, model.CallNumberYearLabel } : null;
 			await FillCallNumberingAsync(model);
@@ -1514,6 +1714,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			}
 
 			var errors = new List<string>();
+			if (result.Stale)
+				errors.Add(_departmentLocalizer["CallRenumberSettingsStale"]);
 			if (result.PatternRejected)
 				errors.Add(_departmentLocalizer["CallNumberPatternInvalid"]);
 			if (result.YearStartRejected)
@@ -1574,6 +1776,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var before = await _departmentSettingsService.GetDocumentNumberingConfigAsync(DepartmentId, true);
 			var result = await _documentNumberingService.SaveAsync(DepartmentId, UserId, new DocumentNumberingUpdate
 			{
+				ExpectedRevision = model.SettingsRevision,
 				YearStartMonth = model.YearStartMonth,
 				YearStartDay = model.YearStartDay,
 				YearLabel = model.YearLabel,
@@ -1588,7 +1791,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			model = new DocumentNumberingView();
 			await FillDocumentNumberingAsync(model);
 
-			if (result.YearStartRejected)
+			if (!result.Accepted)
 			{
 				model.YearStartMonth = postedYearStart[0];
 				model.YearStartDay = postedYearStart[1];
@@ -1597,20 +1800,22 @@ namespace Resgrid.Web.Areas.User.Controllers
 			foreach (var row in model.Rows)
 			{
 				var typed = posted.FirstOrDefault(p => p != null && p.Kind == row.Kind);
-				if (typed != null && (result.YearStartRejected || result.PatternsRejected.Contains(row.Kind)))
+				if (typed != null && !result.Accepted)
 				{
 					row.Pattern = typed.Pattern;
 					row.SequenceWidth = typed.SequenceWidth;
 				}
 			}
 
-			if (!result.YearStartRejected)
+			if (result.Accepted)
 			{
 				var after = await _departmentSettingsService.GetDocumentNumberingConfigAsync(DepartmentId, true);
 				SendProfileAudit(JsonConvert.SerializeObject(DocumentNumberingAudit(before)), JsonConvert.SerializeObject(DocumentNumberingAudit(after)));
 			}
 
 			var errors = new List<string>();
+			if (result.Stale)
+				errors.Add(_departmentLocalizer["CallRenumberSettingsStale"]);
 			if (result.YearStartRejected)
 				errors.Add(_departmentLocalizer["DocumentNumberingYearStartInvalid"]);
 			if (result.PatternsRejected.Count > 0)
@@ -1622,8 +1827,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (errors.Count > 0)
 				model.ErrorMessage = string.Join(" ", errors);
 			// A refused year start saves nothing; otherwise anything listed above was held back from a save that went through.
-			if (!result.YearStartRejected)
-				model.Message = _departmentLocalizer[errors.Count == 0 ? "DocumentNumberingSaved" : "DocumentNumberingPartlySaved"];
+			if (result.Accepted)
+				model.Message = _departmentLocalizer["DocumentNumberingSaved"];
 
 			return View(model);
 		}
@@ -1633,6 +1838,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		{
 			var config = await _departmentSettingsService.GetDocumentNumberingConfigAsync(DepartmentId, true);
 			var yearStart = config.YearStart();
+			model.SettingsRevision = NumberingSettingsRevision.For(config);
 			var now = DateTime.UtcNow;
 			var department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId, false);
 

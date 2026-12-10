@@ -448,6 +448,60 @@ namespace Resgrid.Tests.WorkforcePay
 		}
 
 		[Test]
+		public async Task A_legacy_roster_reference_and_its_leave_line_keep_their_ids_when_the_keys_gain_a_utc_suffix()
+		{
+			Seed(TimeClockModes.RosterOnly);
+			var local = Mon.AddDays(1).AddHours(8).AddSeconds(30);
+			var starts = DateTime.SpecifyKind(local, DateTimeKind.Utc);
+			var ends = starts.AddHours(2);
+			_roster.Add(new OnShiftHoursEntry
+			{
+				UserId = Member, Staffing = new ShiftDayStaffing { ShiftId = 1, ShiftDayId = 15, Start = local },
+				Start = local, End = local.AddHours(2), StartUtc = starts, EndUtc = ends, Hours = 2,
+				RosterSource = ShiftRosterSources.SupervisorAssigned
+			});
+			var sources = new Mock<IWorkforcePaySources>();
+			sources.Setup(x => x.GetFilledVacanciesAsync(Dept, It.IsAny<DateTime>(), It.IsAny<DateTime>()))
+				.ReturnsAsync(new List<StaffingVacancy>
+				{
+					new() { StaffingVacancyId = 21, ShiftDayId = 15, FilledByUserId = Member, StartsOnUtc = starts, EndsOnUtc = ends }
+				});
+			_timeOff.Setup(x => x.GetTypesAsync(Dept, It.IsAny<bool>()))
+				.ReturnsAsync(new List<TimeOffType> { new() { TimeOffTypeId = 4, PayCodeId = Reg } });
+			_timeOff.Setup(x => x.GetApprovedInRangeAsync(Dept, It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<string>()))
+				.ReturnsAsync(new List<TimeOffRequest>
+				{
+					new() { TimeOffRequestId = 9, UserId = Member, TimeOffTypeId = 4, StartsOnUtc = starts, EndsOnUtc = starts.AddMinutes(30) }
+				});
+			var service = Service(sources.Object);
+			await service.GetMyTimecardAsync(As(Member), local.Date);
+
+			var card = CardOf(Member);
+			var entries = EntriesOf(card).ToList();
+			entries.Select(e => e.Source).Should().BeEquivalentTo(new[] { (int)TimeEntrySources.Callback, (int)TimeEntrySources.TimeOff });
+			var originalKeys = new Dictionary<string, string>();
+			const string content = """{"Note":"Reviewed adjustment"}""";
+			foreach (var entry in entries)
+			{
+				originalKeys.Add(entry.Id, entry.SourceRef);
+				entry.SourceRef.Should().Contain(":utc");
+				entry.SourceRef = entry.SourceRef[..entry.SourceRef.LastIndexOf(":utc", StringComparison.Ordinal)];
+				entry.IsExcluded = true;
+				entry.SleepInterrupted = true;
+				entry.Content = content;
+				Add(new Resgrid.Model.LaborAnalytics.WorkforceFundingTag { Id = "tag-" + entry.Id, TimecardId = card.Id, TimeEntryId = entry.Id });
+			}
+
+			_clock.Now = _clock.Now.AddMinutes(10);
+			await service.GetMyTimecardAsync(As(Member), local.Date);
+
+			var refreshed = EntriesOf(card).ToList();
+			refreshed.ToDictionary(e => e.Id, e => e.SourceRef).Should().BeEquivalentTo(originalKeys);
+			refreshed.Should().OnlyContain(e => e.IsExcluded && e.SleepInterrupted && e.Content == content);
+			_rows.Of<Resgrid.Model.LaborAnalytics.WorkforceFundingTag>().Select(t => t.TimeEntryId).Should().BeEquivalentTo(originalKeys.Keys);
+		}
+
+		[Test]
 		public async Task Repeated_hour_gaps_keep_distinct_entries_and_preserve_the_legacy_row_flags()
 		{
 			Seed(TimeClockModes.RosterWithPunchExtensions);

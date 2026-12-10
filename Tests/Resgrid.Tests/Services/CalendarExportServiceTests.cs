@@ -22,7 +22,7 @@ namespace Resgrid.Tests.Services
 			protected with_the_calendar_export_service()
 			{
 				_calendarServiceMock = new Mock<ICalendarService>();
-				_calendarExportService = new CalendarExportService(_calendarServiceMock.Object);
+				_calendarExportService = new CalendarExportService(_calendarServiceMock.Object, Mock.Of<IDepartmentsService>());
 
 				// Ensure config uses a known value for assertions.
 				CalendarConfig.ICalProductId = "-//Resgrid//Calendar//EN";

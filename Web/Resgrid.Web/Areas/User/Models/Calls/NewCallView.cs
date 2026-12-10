@@ -18,6 +18,7 @@ namespace Resgrid.Web.Areas.User.Models.Calls
 		public string UdfFormHtml { get; set; }
 		public Department Department { get; set; }
 		public IdentityUser User { get; set; }
+		[Microsoft.AspNetCore.Mvc.ModelBinding.BindNever]
 		public Call Call { get; set; }
 		public string Message { get; set; }
 		public List<DepartmentGroup> Groups { get; set; }

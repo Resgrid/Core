@@ -147,20 +147,23 @@ namespace Resgrid.Tests.Repositories
 		[Test, Order(1)]
 		public async Task T2_migrations_rerun_as_no_ops_roll_back_and_apply_again()
 		{
+			const int beforeLms = 348;
+			const int lastT2 = 352;
 			(await CountLmsTablesAsync()).Should().Be(LmsTables.Length);
 			var version = IsPostgres ? "\"VersionInfo\"" : "[VersionInfo]";
 			var versionColumn = IsPostgres ? "\"Version\"" : "[Version]";
 			await using (var database = Connect(_connection))
-				await database.ExecuteAsync($"DELETE FROM {version} WHERE {versionColumn} >= 349");
+				await database.ExecuteAsync($"DELETE FROM {version} WHERE {versionColumn} > @beforeLms AND {versionColumn} <= @lastT2",
+					new { beforeLms, lastT2 });
 
 			using (var runner = Runner())
 			using (var scope = runner.CreateScope())
 			{
 				var migrations = scope.ServiceProvider.GetRequiredService<IMigrationRunner>();
-				migrations.MigrateUp();
-				(await CountLmsTablesAsync()).Should().Be(LmsTables.Length, "Up over the existing schema is a no-op");
+				migrations.MigrateUp(lastT2);
+				(await CountLmsTablesAsync()).Should().Be(LmsTables.Length, "replaying the T2 migrations over the existing schema is a no-op");
 
-				migrations.MigrateDown(348);
+				migrations.MigrateDown(beforeLms);
 				(await CountLmsTablesAsync()).Should().Be(0, "Down removes every T2 table");
 
 				migrations.MigrateUp();
@@ -437,6 +440,10 @@ namespace Resgrid.Tests.Repositories
 			{
 				DepartmentId = _department, FileName = "drill.mp4", ContentType = "video/mp4", SourceKey = "lms/x/source.mp4", SourceBytes = 1000, Status = (int)LmsMediaStatuses.Queued, CreatedOn = now
 			}, default, true);
+			var manifestIds = Enumerable.Range(asset.LmsMediaAssetId + 10_000, 2100).Append(asset.LmsMediaAssetId).Append(asset.LmsMediaAssetId);
+			(await media.GetByIdsAsync(_department, manifestIds)).Should().ContainSingle(a => a.LmsMediaAssetId == asset.LmsMediaAssetId);
+			(await media.GetByIdsAsync(_department + 1, manifestIds)).Should().BeEmpty();
+
 			var claimed = await media.ClaimNextAsync(now, now.AddHours(-2));
 			claimed.LmsMediaAssetId.Should().Be(asset.LmsMediaAssetId);
 			claimed.Status.Should().Be((int)LmsMediaStatuses.Transcoding);

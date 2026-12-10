@@ -128,6 +128,7 @@ namespace Resgrid.Providers.EmailProvider
 								}
 
 								smtpClient.Send(mail);
+								return true;
 							}
 						}
 						catch (Exception ex)
@@ -152,6 +153,7 @@ namespace Resgrid.Providers.EmailProvider
 							}
 
 							smtpClient.Send(mail);
+							return true;
 						}
 					}
 					catch (Exception ex)
@@ -173,6 +175,7 @@ namespace Resgrid.Providers.EmailProvider
 					{
 						smtpClient.Credentials = new System.Net.NetworkCredential(Config.OutboundEmailServerConfig.UserName, Config.OutboundEmailServerConfig.Password);
 						smtpClient.Send(mail);
+						return true;
 					}
 				}
 				catch (Exception ex)

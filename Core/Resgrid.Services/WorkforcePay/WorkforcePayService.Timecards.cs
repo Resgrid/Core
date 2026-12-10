@@ -439,16 +439,20 @@ namespace Resgrid.Services
 					await _rows.DeleteAsync<WorkforceTimeEntry>(card.DepartmentId, row.Id);
 				}
 			}
-			foreach (var want in desired.GroupBy(d => d.SourceRef, StringComparer.Ordinal).Select(g => g.First()))
+			var desiredByRef = desired.GroupBy(d => d.SourceRef, StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
+			var rosterAliases = LegacyRosterAliases(book, current, desiredByRef);
+			foreach (var want in desiredByRef.Values)
 			{
 				if (!current.Remove(want.SourceRef, out var have))
 				{
-					var legacyRef = LegacyPunchGapReference(book, want);
-					// During the repeated hour the old key can name two gaps. The stored instant identifies which row kept the flags.
-					if (legacyRef != null && current.TryGetValue(legacyRef, out var old) && old.StartsOnUtc == want.StartsOnUtc)
+					if (rosterAliases.TryGetValue(want.SourceRef, out var legacyRoster))
+						current.Remove(legacyRoster, out have);
+					else
 					{
-						current.Remove(legacyRef);
-						have = old;
+						var legacyRef = LegacyPunchGapReference(book, want);
+						// During the repeated hour the old key can name two gaps. The stored instant identifies which row kept the flags.
+						if (legacyRef != null && current.TryGetValue(legacyRef, out var old) && old.StartsOnUtc == want.StartsOnUtc)
+							current.Remove(legacyRef, out have);
 					}
 				}
 				if (have != null)
@@ -478,6 +482,56 @@ namespace Resgrid.Services
 				await LaborAnalyticsService.RemoveFundingTagsForEntryAsync(_rows, card.DepartmentId, stale.Id);
 				await _rows.DeleteAsync<WorkforceTimeEntry>(card.DepartmentId, stale.Id);
 			}
+		}
+
+		private static Dictionary<string, string> LegacyRosterAliases(Book book, Dictionary<string, WorkforceTimeEntry> current,
+			Dictionary<string, WorkforceTimeEntry> desired)
+		{
+			var aliases = new Dictionary<string, string>(StringComparer.Ordinal);
+			var candidates = desired.Values
+				.Where(entry => !current.ContainsKey(entry.SourceRef))
+				.Select(entry => (Entry: entry, Legacy: LegacyRosterReference(entry.SourceRef)))
+				.Where(candidate => candidate.Legacy != null && !desired.ContainsKey(candidate.Legacy))
+				.GroupBy(candidate => candidate.Legacy, candidate => candidate.Entry, StringComparer.Ordinal)
+				.OrderBy(group => group.Key, StringComparer.Ordinal); // Roster keys precede time-off keys that depend on them.
+
+			foreach (var group in candidates)
+			{
+				if (!current.TryGetValue(group.Key, out var old))
+					continue;
+
+				var options = group.ToList();
+				WorkforceTimeEntry match;
+				if (group.Key.StartsWith("roster:", StringComparison.Ordinal))
+				{
+					match = options.FirstOrDefault(entry => entry.StartsOnUtc == old.StartsOnUtc);
+					// An older card may have converted the wall-clock start to the first instant of a repeated hour.
+					if (match == null && options.Count == 1 && options[0].StartsOnUtc is DateTime start
+						&& book.ToUtc(book.ToLocal(start)) == old.StartsOnUtc)
+						match = options[0];
+				}
+				else
+				{
+					match = options.Count == 1 ? options[0] : options.FirstOrDefault(entry =>
+						aliases.ContainsKey(entry.SourceRef[(entry.SourceRef.IndexOf(":roster:", StringComparison.Ordinal) + 1)..]));
+				}
+
+				if (match != null)
+					aliases.Add(match.SourceRef, group.Key);
+			}
+			return aliases;
+		}
+
+		private static string LegacyRosterReference(string reference)
+		{
+			var isRoster = reference.StartsWith("roster:", StringComparison.Ordinal);
+			var isRosterTimeOff = reference.StartsWith("timeoff:", StringComparison.Ordinal)
+				&& reference.Contains(":roster:", StringComparison.Ordinal);
+			if (!isRoster && !isRosterTimeOff)
+				return null;
+			var suffix = reference.LastIndexOf(':');
+			return suffix >= 0 && reference.AsSpan(suffix + 1).StartsWith("utc", StringComparison.Ordinal)
+				? reference[..suffix] : null;
 		}
 
 		private static string LegacyPunchGapReference(Book book, WorkforceTimeEntry entry)

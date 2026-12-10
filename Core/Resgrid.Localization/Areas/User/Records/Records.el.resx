@@ -2780,4 +2780,7 @@
   <data name="BeachSeconds" xml:space="preserve">
     <value>δευτερόλεπτα</value>
   </data>
+  <data name="NumberingSettingsStale" xml:space="preserve">
+    <value>Μια άλλη αποθήκευση άλλαξε τις ρυθμίσεις αρίθμησης. Ελέγξτε τις τρέχουσες ρυθμίσεις πριν αποθηκεύσετε ξανά.</value>
+  </data>
 </root>

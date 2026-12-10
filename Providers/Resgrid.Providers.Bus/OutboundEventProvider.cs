@@ -63,6 +63,12 @@ namespace Resgrid.Providers.Bus
 			_eventAggregator.AddListener(unitStatusTopicHandler);
 			_eventAggregator.AddListener(callAddedTopicHandler);
 			_eventAggregator.AddListener(callUpdatedTopicHandler);
+			_eventAggregator.AddAsyncListener<CallNumberChangedEvent>(async message =>
+			{
+				_rabbitTopicProvider ??= new RabbitTopicProvider();
+				if (!await _rabbitTopicProvider.CallUpdated(message.DepartmentId, message.CallId))
+					throw new InvalidOperationException("Call number update delivery failed.");
+			});
 			_eventAggregator.AddListener(callClosedTopicHandler);
 			_eventAggregator.AddListener(incidentCommandUpdatedTopicHandler);
 			_eventAggregator.AddAsyncListener(personnelLocationUpdatedTopicHandler);

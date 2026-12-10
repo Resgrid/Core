@@ -11741,4 +11741,10 @@
     <value>Abra Turnos, luego Llamadas y luego Listas de llamada, ejecute Verificar para encontrar la primera entrada errónea y contacte con el soporte de Resgrid. No edite la base de datos a mano.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Field.DocumentNumberPattern.AutomaticProtocol" xml:space="preserve">
+    <value>Numeración automática de protocolos</value>
+  </data>
+  <data name="FieldHelp.DocumentNumberPattern.AutomaticProtocol" xml:space="preserve">
+    <value>Indica que el departamento seleccionó explícitamente la numeración automática de protocolos.</value>
+  </data>
 </root>

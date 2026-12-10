@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
@@ -8,6 +9,9 @@ namespace Resgrid.Model.Repositories
 	public interface IDocumentNumberSequencesRepository
 	{
 		Task<DocumentNumberSequence> GetSequenceAsync(int departmentId, string kind, string scopeKey);
+
+		Task<IReadOnlyList<DocumentNumberSequence>> ListByKindAsync(int departmentId, string kind)
+			=> Task.FromResult<IReadOnlyList<DocumentNumberSequence>>(Array.Empty<DocumentNumberSequence>());
 
 		/// <summary>
 		/// Takes the next sequence in a scope and returns it. A scope with no row yet starts at <paramref name="seed"/> + 1, so the

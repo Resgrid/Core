@@ -30,6 +30,7 @@
             <div class="ibox float-e-margins">
                 <div class="ibox-content">
                     <form id="document-numbering-form" class="form-horizontal" role="form" asp-controller="Department" asp-action="DocumentNumbering" asp-route-area="User" method="post" data-next-number-confirm="@localizer["CallNumberRaiseConfirm"]">
+                        <input type="hidden" asp-for="SettingsRevision" />
                         @Html.AntiForgeryToken()
                         @if (!String.IsNullOrEmpty(Model.Message))
                         {
@@ -41,6 +42,7 @@
                         }
 
                         <p class="text-muted">@localizer["DocumentNumberingIntro"]</p>
+                        <a asp-action="Numbering">@localizer["DepartmentNumberingOverview"]</a>
                         <p>
                             <a asp-controller="Department" asp-action="CallSettings" asp-route-area="User"><i class="fa fa-phone"></i> @commonLocalizer["CallSettings"]</a>
                             &nbsp;&middot;&nbsp;
@@ -108,11 +110,11 @@
                                                 }
                                                 else
                                                 {
-                                                    <span class="text-muted">@localizer["DocumentNumberBuiltIn"]</span> <code>@row.Example</code>
+                                                    <span class="text-muted">@localizer["DocumentNumberBuiltIn"]</span> <code>@(row.NextNumber ?? row.Example)</code>
                                                 }
                                             </td>
                                             <td>
-                                                @if (row.Custom)
+                                                @if (row.ScopeKey != null)
                                                 {
                                                     <input type="number" class="form-control input-sm document-number-raise" asp-for="Rows[i].RaiseTo" min="@row.CurrentNextSequence" max="@CallNumberFormat.MaxSequence" placeholder="@row.CurrentNextSequence" aria-label="@localizer["DocumentNumberRaiseColumn"] @row.Label" />
                                                 }

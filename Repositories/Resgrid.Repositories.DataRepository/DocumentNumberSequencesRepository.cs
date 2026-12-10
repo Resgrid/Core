@@ -26,11 +26,17 @@ namespace Resgrid.Repositories.DataRepository
 			[DocumentNumberKinds.Permit] = ("RmsPermits", "PermitNumber"),
 			[DocumentNumberKinds.Investigation] = ("RmsInvestigationCases", "CaseNumber"),
 			[DocumentNumberKinds.Evidence] = ("RmsInvestigationEvidence", "EvidenceNumber"),
+			[DocumentNumberKinds.AlarmRequest] = ("RmsCrrAlarmRequests", "RequestNumber"),
 			[DocumentNumberKinds.Protocol] = ("DispatchProtocols", "Number")
 		};
 
 		public DocumentNumberSequencesRepository(IConnectionProvider connectionProvider, SqlConfiguration sqlConfiguration, IUnitOfWork unitOfWork, IQueryFactory queryFactory)
 			: base(connectionProvider, sqlConfiguration, unitOfWork, queryFactory) { }
+
+		public async Task<IReadOnlyList<DocumentNumberSequence>> ListByKindAsync(int departmentId, string kind)
+			=> new List<DocumentNumberSequence>(await QueryAsync<DocumentNumberSequence>(
+				$"SELECT * FROM {Tbl("DocumentNumberSequences")} WHERE {Col("DepartmentId")} = @DepartmentId AND {Col("Kind")} = @Kind",
+				new { DepartmentId = departmentId, Kind = kind }));
 
 		public Task<DocumentNumberSequence> GetSequenceAsync(int departmentId, string kind, string scopeKey)
 		{

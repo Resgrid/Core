@@ -11741,4 +11741,10 @@
     <value>Otwórz Zmiany, potem Wezwania, potem Listy wezwań, uruchom Weryfikuj, aby znaleźć pierwszy błędny wpis, i skontaktuj się z pomocą Resgrid. Nie edytuj bazy danych ręcznie.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Field.DocumentNumberPattern.AutomaticProtocol" xml:space="preserve">
+    <value>Automatyczne numerowanie protokołów</value>
+  </data>
+  <data name="FieldHelp.DocumentNumberPattern.AutomaticProtocol" xml:space="preserve">
+    <value>Wskazuje, że jednostka wybrała automatyczne numerowanie protokołów.</value>
+  </data>
 </root>

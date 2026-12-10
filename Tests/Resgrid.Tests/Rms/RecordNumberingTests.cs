@@ -276,6 +276,8 @@ namespace Resgrid.Tests.Rms
 		private RecordsNumberingConfig _saved;
 		private List<string> _issued;
 		private RecordsNumberingService _service;
+		private Mock<IRmsRecordDefinitionsRepository> _definitions;
+		private Mock<IRmsRecordDefinitionVersionsRepository> _versions;
 
 		[SetUp]
 		public void SetUp()
@@ -297,7 +299,9 @@ namespace Resgrid.Tests.Rms
 				new DepartmentGroup { DepartmentGroupId = 12, Name = "Station 2" },
 				new DepartmentGroup { DepartmentGroupId = 11, Name = "Station 1" }
 			});
-			_service = new RecordsNumberingService(settings.Object, records.Object, groups.Object);
+			_definitions = new Mock<IRmsRecordDefinitionsRepository>();
+			_versions = new Mock<IRmsRecordDefinitionVersionsRepository>();
+			_service = new RecordsNumberingService(settings.Object, records.Object, groups.Object, definitions: _definitions.Object, versions: _versions.Object);
 		}
 
 		[Test]
@@ -331,6 +335,36 @@ namespace Resgrid.Tests.Rms
 
 			sequences.Select(s => s.GroupId).Should().Equal(null, 11, 12);
 			sequences.Select(s => s.NextNumber).Should().Equal("2026-0001", "G11-2026-0001", "G12-2026-0001");
+		}
+
+		[Test]
+		public async Task Published_definition_floors_use_the_same_fallback_scope_as_issuance()
+		{
+			const string key = "incident.logs";
+			var numbering = new RecordDefinitionNumbering { Prefix = "OPS", PerGroupSequence = true, PerIncidentSequence = true, SequenceWidth = 5 };
+			_definitions.Setup(r => r.GetForDepartmentAsync(Dept, false)).ReturnsAsync(
+				new[] { new RmsRecordDefinition { DepartmentId = Dept, DefinitionKey = key, CurrentPublishedVersion = 2 } });
+			_versions.Setup(r => r.GetPublishedForDepartmentAsync(Dept)).ReturnsAsync(new[]
+			{
+				new RmsRecordDefinitionVersion { DepartmentId = Dept, DefinitionKey = key, Version = 1, Numbering = new RecordDefinitionNumbering { Prefix = "OLD" } },
+				new RmsRecordDefinitionVersion { DepartmentId = Dept, DefinitionKey = key, Version = 2, Numbering = numbering },
+				new RmsRecordDefinitionVersion { DepartmentId = Dept + 1, DefinitionKey = key, Version = 2, Numbering = new RecordDefinitionNumbering { Prefix = "OTHER" } }
+			});
+			_issued.Add("OPS-G11-2026-00009");
+			var sequences = await _service.GetSequencesAsync(Dept, _saved, 2026);
+			var custom = sequences.Where(s => s.DefinitionKeys.Contains(key)).ToList();
+			custom.Select(s => s.GroupId).Should().Equal(null, 11, 12);
+			custom.Select(s => s.NextNumber).Should().Equal("OPS-2026-00001", "OPS-G11-2026-00010", "OPS-G12-2026-00001");
+			custom.Should().OnlyContain(s => s.DefinitionVersions[key] == 2);
+
+			var group = custom.Single(s => s.GroupId == 11);
+			var result = await _service.SaveAsync(Dept, "admin", new RecordsNumberingUpdate
+			{
+				Pattern = RecordNumberFormat.EffectivePattern(_saved), SequenceWidth = 4, Year = 2026,
+				NextNumbers = [new RecordNextNumberRequest { ScopeKey = group.ScopeKey, NextSequence = 15 }]
+			});
+			result.Accepted.Should().BeTrue();
+			_saved.FloorFor(group.ScopeKey).Should().Be(15);
 		}
 
 		[Test]

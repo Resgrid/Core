@@ -97,7 +97,7 @@ namespace Resgrid.Services.Records
 			var outboxIds = new List<long>();
 			await InTransactionAsync(async () =>
 			{
-				request.RequestNumber = await AllocateNumberAsync(departmentId, receivedOn);
+				request.RequestNumber = await AllocateNumberAsync(departmentId, receivedOn, cancellationToken);
 				await _protection.ProtectDisclosureRequestAsync(departmentId, request, null, userId, cancellationToken);
 				await _requests.InsertAsync(request, cancellationToken, true);
 				outboxIds.Add(await EnqueueDisclosureAsync(request, null, WorkflowTriggerEventType.RecordDisclosureRequested, cancellationToken));
@@ -428,15 +428,22 @@ namespace Resgrid.Services.Records
 		/// records numbering year the request was received in (department-local, a fiscal year when setting 72 starts one), so
 		/// request numbers restart with the department's report numbers.
 		/// </summary>
-		private async Task<string> AllocateNumberAsync(int departmentId, DateTime receivedOn)
+		private async Task<string> AllocateNumberAsync(int departmentId, DateTime receivedOn, CancellationToken cancellationToken)
 		{
-			var custom = await _numbering.TakeCustomNumberAsync(departmentId, DocumentNumberKinds.RecordsRequest, receivedOn);
+			var custom = await _numbering.TakeCustomNumberAsync(departmentId, DocumentNumberKinds.RecordsRequest, receivedOn, cancellationToken);
 			if (custom != null)
 				return custom;
 
 			var prefix = NumberPrefix + await _numbering.GetNumberingYearAsync(departmentId, DocumentNumberKinds.RecordsRequest, receivedOn) + "-";
-			var sequence = await _requests.GetMaxRequestNumberSequenceAsync(departmentId, prefix) + 1;
-			return prefix + sequence.ToString("D4");
+			var floor = await _numbering.GetBuiltInFloorAsync(departmentId, DocumentNumberKinds.RecordsRequest, receivedOn);
+			var sequence = Math.Max(await _requests.GetMaxRequestNumberSequenceAsync(departmentId, prefix), floor - 1);
+			for (var attempt = 0; attempt < DepartmentNumberAllocation.MaximumAttempts; attempt++)
+			{
+				var number = prefix + checked(++sequence).ToString("D4", System.Globalization.CultureInfo.InvariantCulture);
+				if (await _numbering.TryReserveAsync(departmentId, DocumentNumberKinds.RecordsRequest, number, cancellationToken))
+					return number;
+			}
+			throw new InvalidOperationException("The disclosure numbering scope has too many occupied values.");
 		}
 
 		private async Task<RecordsDisclosureConfig> SafeConfigAsync(int departmentId)

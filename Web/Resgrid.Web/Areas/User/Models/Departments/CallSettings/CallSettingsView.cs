@@ -33,6 +33,8 @@ namespace Resgrid.Web.Areas.User.Models.Departments.CallSettings
 		// Call numbering (setting 115). The next-number row is the sequence a call logged now falls in.
 		public string CallNumberPattern { get; set; }
 		public int CallNumberSequenceWidth { get; set; }
+		public bool CallNumberApplyFloorToProposedScope { get; set; }
+		public string CallNumberSettingsRevision { get; set; }
 		public string CallNumberScopeKey { get; set; }
 		public string CallNumberNextNumber { get; set; }
 		public int CallNumberCurrentNextSequence { get; set; }

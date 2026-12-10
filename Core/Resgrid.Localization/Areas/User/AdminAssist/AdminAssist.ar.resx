@@ -11741,4 +11741,10 @@
     <value>افتح المناوبات ثم الاستدعاءات ثم قوائم الاستدعاء، وشغّل التحقق لإيجاد أول إدخال تالف، وتواصل مع دعم Resgrid. لا تعدّل قاعدة البيانات يدويًا.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Field.DocumentNumberPattern.AutomaticProtocol" xml:space="preserve">
+    <value>ترقيم البروتوكولات تلقائيًا</value>
+  </data>
+  <data name="FieldHelp.DocumentNumberPattern.AutomaticProtocol" xml:space="preserve">
+    <value>يشير إلى أن القسم اختار صراحةً ترقيم البروتوكولات تلقائيًا.</value>
+  </data>
 </root>

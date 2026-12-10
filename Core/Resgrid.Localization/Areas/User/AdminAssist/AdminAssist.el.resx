@@ -11741,4 +11741,10 @@
     <value>Ανοίξτε Βάρδιες, μετά Κλήσεις και μετά Λίστες ανάκλησης, εκτελέστε Επαλήθευση για να βρείτε την πρώτη λανθασμένη εγγραφή και επικοινωνήστε με την υποστήριξη Resgrid. Μην επεξεργάζεστε τη βάση δεδομένων χειροκίνητα.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="Field.DocumentNumberPattern.AutomaticProtocol" xml:space="preserve">
+    <value>Αυτόματη αρίθμηση πρωτοκόλλων</value>
+  </data>
+  <data name="FieldHelp.DocumentNumberPattern.AutomaticProtocol" xml:space="preserve">
+    <value>Δηλώνει ότι η υπηρεσία επέλεξε ρητά την αυτόματη αρίθμηση πρωτοκόλλων.</value>
+  </data>
 </root>

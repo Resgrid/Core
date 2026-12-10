@@ -204,6 +204,22 @@ namespace Resgrid.Tests.Web.User
 		#region Check before saving
 
 		[Test]
+		public async Task Creation_rejects_a_posted_call_number_before_saving()
+		{
+			var result = await Build().NewCall(NewCallForm(), Form(("Call.Number", "26-142")), CancellationToken.None);
+			result.Should().BeOfType<BadRequestResult>();
+		}
+
+		[Test]
+		public async Task Archived_creation_rejects_the_retired_recalculation_flag()
+		{
+			var model = NewCallForm();
+			model.ReCalcuateCallNumbers = true;
+			var result = await Build().AddArchivedCall(model, Form(), CancellationToken.None);
+			result.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(403);
+		}
+
+		[Test]
 		public async Task A_new_call_posting_fields_an_administrator_has_since_republished_is_refused_before_it_is_saved()
 		{
 			// The form was drawn from the previous definition: its field id is not one of the current definition's.

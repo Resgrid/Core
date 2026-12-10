@@ -2746,4 +2746,232 @@
   <data name="CallNumberEarlierNumbers" xml:space="preserve">
     <value>{0} llamadas registradas desde el {1} aún tienen números de antes de que cambiara el año de numeración, el nombre del año o el patrón. Renumere las llamadas de este año para darles los números de este año.</value>
   </data>
+  <data name="CallRenumberPreview" xml:space="preserve">
+    <value>Vista previa de la renumeración de llamadas</value>
+  </data>
+  <data name="CallRenumberDate" xml:space="preserve">
+    <value>Fecha dentro del año de numeración (UTC)</value>
+  </data>
+  <data name="CallRenumberDateHelp" xml:space="preserve">
+    <value>Deje la fecha en blanco para usar el año de numeración actual. La vista previa utiliza la plantilla guardada.</value>
+  </data>
+  <data name="CallRenumberSaveFirst" xml:space="preserve">
+    <value>Guarde los cambios antes de abrir la vista previa</value>
+  </data>
+  <data name="CallRenumberReview" xml:space="preserve">
+    <value>Revisar la renumeración de llamadas</value>
+  </data>
+  <data name="CallRenumberReason" xml:space="preserve">
+    <value>Motivo del cambio de estos números de llamada</value>
+  </data>
+  <data name="CallRenumberApply" xml:space="preserve">
+    <value>Aplicar estos cambios de numeración</value>
+  </data>
+  <data name="CallRenumberHistoryLink" xml:space="preserve">
+    <value>Consultar el historial de números de llamada</value>
+  </data>
+  <data name="CallRenumberHistory" xml:space="preserve">
+    <value>Historial de números de llamada</value>
+  </data>
+  <data name="CallRenumberNoHistory" xml:space="preserve">
+    <value>No se encontraron cambios de numeración que coincidan con la búsqueda.</value>
+  </data>
+  <data name="CallRenumberReturn" xml:space="preserve">
+    <value>Volver a Configuración de llamadas</value>
+  </data>
+  <data name="CallRenumberReasonRequired" xml:space="preserve">
+    <value>Genere una nueva vista previa e indique el motivo antes de confirmar.</value>
+  </data>
+  <data name="CallRenumberStale" xml:space="preserve">
+    <value>La configuración guardada o las llamadas han cambiado. Genere una nueva vista previa.</value>
+  </data>
+  <data name="CallRenumberFailed" xml:space="preserve">
+    <value>No se pudo completar la renumeración. Genere una nueva vista previa.</value>
+  </data>
+  <data name="CallRenumberPreviewFailed" xml:space="preserve">
+    <value>No se pudo preparar la vista previa de la numeración de llamadas.</value>
+  </data>
+  <data name="CallRenumberInvalidDate" xml:space="preserve">
+    <value>Seleccione una fecha dentro del año de numeración que desea revisar.</value>
+  </data>
+  <data name="CallRenumberRange" xml:space="preserve">
+    <value>Fechas en la zona horaria del departamento desde {0} hasta antes de {1}.</value>
+  </data>
+  <data name="CallRenumberImpact" xml:space="preserve">
+    <value>Plantilla guardada {0}. La operación cambia {1} de {2} llamadas. Los números anteriores siguen reservados.</value>
+  </data>
+  <data name="CallRenumberPrior" xml:space="preserve">
+    <value>Número anterior</value>
+  </data>
+  <data name="CallRenumberNew" xml:space="preserve">
+    <value>Número nuevo</value>
+  </data>
+  <data name="CallRenumberChangedOn" xml:space="preserve">
+    <value>Fecha y hora del cambio (UTC)</value>
+  </data>
+  <data name="CallRenumberNumber" xml:space="preserve">
+    <value>Número de llamada</value>
+  </data>
+  <data name="CallRenumberCallId" xml:space="preserve">
+    <value>ID de llamada</value>
+  </data>
+  <data name="CallRenumberSearch" xml:space="preserve">
+    <value>Buscar</value>
+  </data>
+  <data name="CallRenumberSettingsStale" xml:space="preserve">
+    <value>Otra operación de guardado cambió la configuración de numeración de llamadas. Revise la configuración actual antes de volver a guardar.</value>
+  </data>
+  <data name="CallRenumberJobs" xml:space="preserve">
+    <value>Tareas de renumeración de llamadas</value>
+  </data>
+  <data name="CallRenumberJobSubmitted" xml:space="preserve">
+    <value>Fecha y hora de envío (UTC)</value>
+  </data>
+  <data name="CallRenumberJobState" xml:space="preserve">
+    <value>Estado</value>
+  </data>
+  <data name="CallRenumberJobChanged" xml:space="preserve">
+    <value>Llamadas modificadas</value>
+  </data>
+  <data name="CallRenumberJobActions" xml:space="preserve">
+    <value>Acciones</value>
+  </data>
+  <data name="CallRenumberBusy" xml:space="preserve">
+    <value>Todavía hay una tarea de renumeración de llamadas activa. Compruebe su estado antes de enviar una nueva vista previa.</value>
+  </data>
+  <data name="CallRenumberStateQueued" xml:space="preserve">
+    <value>En cola</value>
+  </data>
+  <data name="CallRenumberStateRefreshing" xml:space="preserve">
+    <value>Cambios aplicados. Se están actualizando la búsqueda y las cachés.</value>
+  </data>
+  <data name="CallRenumberStateCompleted" xml:space="preserve">
+    <value>Completada</value>
+  </data>
+  <data name="CallRenumberStateCanceled" xml:space="preserve">
+    <value>Cancelada</value>
+  </data>
+  <data name="CallRenumberStateStale" xml:space="preserve">
+    <value>Vista previa desactualizada. Genere una nueva vista previa.</value>
+  </data>
+  <data name="CallRenumberStateDenied" xml:space="preserve">
+    <value>Autorización caducada</value>
+  </data>
+  <data name="CallRenumberStateFailed" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="CallRenumberCancel" xml:space="preserve">
+    <value>Cancelar la operación en cola</value>
+  </data>
+  <data name="CallRenumberRecover" xml:space="preserve">
+    <value>Revisar la restauración</value>
+  </data>
+  <data name="CallRenumberRecoverImpact" xml:space="preserve">
+    <value>Restaurar los números anteriores de {0} llamadas. Una asignación en conflicto impide la restauración.</value>
+  </data>
+  <data name="CallRenumberRecoveryUnavailable" xml:space="preserve">
+    <value>No se pueden restaurar todos los números anteriores a la vez porque ha cambiado una llamada o un número.</value>
+  </data>
+  <data name="CallRenumberDownload" xml:space="preserve">
+    <value>Descargar la lista completa de reasignaciones propuestas</value>
+  </data>
+  <data name="DepartmentNumberingOverview" xml:space="preserve">
+    <value>Numeración del departamento</value>
+  </data>
+  <data name="DepartmentNumberingCalls" xml:space="preserve">
+    <value>Números de llamada</value>
+  </data>
+  <data name="DepartmentNumberingRecords" xml:space="preserve">
+    <value>Numeración de registros, divulgaciones y prevención en RMS</value>
+  </data>
+  <data name="DepartmentNumberingDocuments" xml:space="preserve">
+    <value>Órdenes de trabajo, facturas, ofertas, partes de horas y protocolos</value>
+  </data>
+  <data name="CallNumberApplyFloorToProposedScope" xml:space="preserve">
+    <value>Aplicar el número inicial a la plantilla de este formulario</value>
+  </data>
+  <data name="CallNumberReassignmentPreview" xml:space="preserve">
+    <value>Vista previa de la reasignación de números históricos</value>
+  </data>
+  <data name="CallNumberReassignmentUnavailable" xml:space="preserve">
+    <value>Para reasignar números, la numeración de llamadas debe estar activada, el patrón debe reiniciar la secuencia y la Protección avanzada de datos debe estar desactivada en el departamento.</value>
+  </data>
+  <data name="CallNumberReassignmentApprovalRequired" xml:space="preserve">
+    <value>Revise la vista previa de la reasignación y apruebe expresamente la transferencia de los números de llamada existentes.</value>
+  </data>
+  <data name="CallNumberReassignmentImpact" xml:space="preserve">
+    <value>Los números existentes pasarán de unas llamadas cerradas a otras. Los números exportados o compartidos anteriormente podrían hacer referencia a una llamada distinta. Utilice los ID permanentes de las llamadas y consulte el historial de numeración.</value>
+  </data>
+  <data name="CallNumberReassignmentIneligible" xml:space="preserve">
+    <value>La operación excluye {0} llamadas de este período.</value>
+  </data>
+  <data name="CallNumberReassignmentDonor" xml:space="preserve">
+    <value>ID de la llamada de origen del número</value>
+  </data>
+  <data name="CallNumberReassignmentApproval" xml:space="preserve">
+    <value>He revisado la lista y apruebo la transferencia de estos números entre las llamadas indicadas.</value>
+  </data>
+  <data name="CallNumberReassignmentMode" xml:space="preserve">
+    <value>Reasignación de números históricos</value>
+  </data>
+  <data name="CallRenumberAudit" xml:space="preserve">
+    <value>Administrador, motivo e ID de la operación</value>
+  </data>
+  <data name="CallRenumberAuditTitle" xml:space="preserve">
+    <value>Registro de auditoría de la operación</value>
+  </data>
+  <data name="CallRenumberAuditActor" xml:space="preserve">
+    <value>Administrador</value>
+  </data>
+  <data name="CallRenumberAuditLegacy" xml:space="preserve">
+    <value>La operación se realizó antes de que existiera el registro de auditoría. Los cambios se pueden consultar en el historial de números de llamada.</value>
+  </data>
+  <data name="CallRenumberAudit_Reviewed" xml:space="preserve">
+    <value>Vista previa abierta</value>
+  </data>
+  <data name="CallRenumberAudit_Downloaded" xml:space="preserve">
+    <value>Lista de reasignaciones descargada</value>
+  </data>
+  <data name="CallRenumberAudit_ApprovalDenied" xml:space="preserve">
+    <value>Aprobación denegada</value>
+  </data>
+  <data name="CallRenumberAudit_ApprovalUnavailable" xml:space="preserve">
+    <value>Aprobación no disponible</value>
+  </data>
+  <data name="CallRenumberAudit_Approved" xml:space="preserve">
+    <value>Aprobada</value>
+  </data>
+  <data name="CallRenumberAudit_Committed" xml:space="preserve">
+    <value>Números guardados</value>
+  </data>
+  <data name="CallRenumberAudit_Completed" xml:space="preserve">
+    <value>Completada</value>
+  </data>
+  <data name="CallRenumberAudit_Stale" xml:space="preserve">
+    <value>La vista previa ha caducado o ha cambiado</value>
+  </data>
+  <data name="CallRenumberAudit_Denied" xml:space="preserve">
+    <value>Se ha revocado el acceso de administrador</value>
+  </data>
+  <data name="CallRenumberAudit_Canceled" xml:space="preserve">
+    <value>Cancelada</value>
+  </data>
+  <data name="CallRenumberAudit_Failed" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="CallRenumberAudit_Retry" xml:space="preserve">
+    <value>Se ha programado un nuevo intento de procesamiento</value>
+  </data>
+  <data name="CallRenumberCurrent" xml:space="preserve">
+    <value>Asignación actual</value>
+  </data>
+  <data name="CallRenumberReviewExpired" xml:space="preserve">
+    <value>Esta revisión ha caducado o los cambios propuestos han cambiado. Genere una nueva vista previa.</value>
+  </data>
+  <data name="CallRenumberReviewPrevious" xml:space="preserve">
+    <value>100 cambios anteriores</value>
+  </data>
+  <data name="CallRenumberReviewNext" xml:space="preserve">
+    <value>100 cambios siguientes</value>
+  </data>
 </root>

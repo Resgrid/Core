@@ -16,6 +16,8 @@ namespace Resgrid.Model.Services
 	{
 		Task ProjectCallAsync(Call call, CancellationToken cancellationToken = default);
 
+		Task ProjectCallForMaintenanceAsync(Call call, CancellationToken cancellationToken);
+
 		Task ProjectUnitAsync(Unit unit, CancellationToken cancellationToken = default);
 
 		/// <summary>Null groupId / isActive keep the values already on the projection row (the profile save path knows neither).</summary>

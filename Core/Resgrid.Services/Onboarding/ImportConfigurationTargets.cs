@@ -154,7 +154,7 @@ namespace Resgrid.Services.Onboarding
 					var custom = status?.Custom == true;
 					values["numbering." + kind + ".pattern"] = custom ? status.Pattern : string.Empty;
 					values["numbering." + kind + ".width"] = custom ? ImportCanonical.Int(status.SequenceWidth) : string.Empty;
-					values["numbering." + kind + ".next"] = custom ? ImportCanonical.Int(status.NextSequence) : string.Empty;
+					values["numbering." + kind + ".next"] = status?.ScopeKey != null ? ImportCanonical.Int(status.NextSequence) : string.Empty;
 				}
 			}
 
@@ -173,6 +173,10 @@ namespace Resgrid.Services.Onboarding
 					values["records." + slug + ".next"] = ImportCanonical.Int(RecordSequence(sequences, type)?.NextSequence ?? 1);
 				}
 
+				foreach (var sequence in sequences)
+					foreach (var key in RecordFloorKeys(sequence))
+						values[key] = ImportCanonical.Int(sequence.NextSequence);
+
 				var statuses = await _documentNumbering.GetStatusesAsync(departmentId, true, now) ?? new List<DocumentNumberStatus>();
 				foreach (var kind in ImportConfigurationCatalog.RecordsDocumentKinds)
 				{
@@ -180,7 +184,7 @@ namespace Resgrid.Services.Onboarding
 					var custom = status?.Custom == true;
 					values["records." + kind + ".pattern"] = custom ? status.Pattern : string.Empty;
 					values["records." + kind + ".width"] = custom ? ImportCanonical.Int(status.SequenceWidth) : string.Empty;
-					values["records." + kind + ".next"] = custom ? ImportCanonical.Int(status.NextSequence) : string.Empty;
+					values["records." + kind + ".next"] = status?.ScopeKey != null ? ImportCanonical.Int(status.NextSequence) : string.Empty;
 				}
 			}
 
@@ -193,7 +197,10 @@ namespace Resgrid.Services.Onboarding
 				}
 			}
 
-			return values.Where(v => wanted.Any(i => i.Key == v.Key)).ToDictionary(v => v.Key, v => v.Value, StringComparer.Ordinal);
+			var requested = wanted.Select(item => item.Key).ToHashSet(StringComparer.Ordinal);
+			var includesRecords = wanted.Any(item => item.Key == "records.pattern");
+			return values.Where(v => requested.Contains(v.Key) || (includesRecords && ImportConfigurationCatalog.Find(v.Key) is { } item
+				&& (item.StationGroupId.HasValue || item.DefinitionVersion.HasValue))).ToDictionary(v => v.Key, v => v.Value, StringComparer.Ordinal);
 		}
 
 		/// <summary>The canonical value of a permission row; no row is the Security screen's "Everyone" for every item.</summary>
@@ -226,9 +233,43 @@ namespace Resgrid.Services.Onboarding
 			return await _recordsNumbering.GetSequencesAsync(departmentId, config, year) ?? new List<RecordNumberSequenceStatus>();
 		}
 
+		private static IEnumerable<string> RecordFloorKeys(RecordNumberSequenceStatus sequence)
+		{
+			foreach (var definition in sequence.DefinitionKeys)
+			{
+				if (sequence.DefinitionVersions.TryGetValue(definition, out var version))
+					yield return ImportConfigurationCatalog.DefinitionSequenceKey(definition, version, sequence.GroupId);
+				else if (sequence.GroupId.HasValue && ImportConfigurationCatalog.NumberedRecordTypes.Contains(definition))
+					yield return ImportConfigurationCatalog.GroupSequenceKey(definition, sequence.GroupId.Value);
+				else if (!sequence.GroupId.HasValue && ImportConfigurationCatalog.NumberedRecordTypes.Contains(definition))
+					yield return "records." + ImportConfigurationCatalog.RecordTypeSlug(definition) + ".next";
+			}
+		}
+
+		public async Task<Dictionary<string, string>> RecordFloorScopesAsync(int departmentId, IReadOnlyDictionary<string, string> proposed)
+		{
+			var config = await _settings.GetRecordsNumberingConfigAsync(departmentId, true) ?? new RecordsNumberingConfig();
+			if (proposed.TryGetValue("records.pattern", out var pattern))
+				config.Pattern = pattern;
+			if (proposed.TryGetValue("records.year_start", out var start))
+			{
+				var parts = start.Split('-');
+				config.YearStartMonth = ImportCanonical.ToInt(parts[0]);
+				config.YearStartDay = ImportCanonical.ToInt(parts.Length > 1 ? parts[1] : null);
+			}
+			foreach (var type in ImportConfigurationCatalog.NumberedRecordTypes)
+				if (proposed.TryGetValue("records." + ImportConfigurationCatalog.RecordTypeSlug(type) + ".prefix", out var prefix))
+					config.SetPrefix(type, prefix);
+			var scopes = new Dictionary<string, string>(StringComparer.Ordinal);
+			foreach (var sequence in await RecordSequencesAsync(departmentId, config, DateTime.UtcNow))
+				foreach (var key in RecordFloorKeys(sequence))
+					scopes[key] = sequence.ScopeKey;
+			return scopes;
+		}
+
 		/// <summary>A record type's sequence for records with no station or group (the one a department-wide pattern has).</summary>
-		private static RecordNumberSequenceStatus RecordSequence(IEnumerable<RecordNumberSequenceStatus> sequences, string definitionKey) =>
-			sequences.FirstOrDefault(s => s.GroupId == null && s.DefinitionKeys.Contains(definitionKey, StringComparer.Ordinal));
+		private static RecordNumberSequenceStatus RecordSequence(IEnumerable<RecordNumberSequenceStatus> sequences, string definitionKey, int? groupId = null) =>
+			sequences.FirstOrDefault(s => s.GroupId == groupId && s.DefinitionKeys.Contains(definitionKey, StringComparer.Ordinal));
 
 		private static string YearStartValue(NumberingYearStart start) =>
 			start == null ? ImportConfigurationCatalog.MonthDay(1, 1) : ImportConfigurationCatalog.MonthDay(start.Month, start.Day);
@@ -557,7 +598,7 @@ namespace Resgrid.Services.Onboarding
 						pattern.SequenceWidth = number ?? pattern.SequenceWidth;
 						break;
 					case "next":
-						if (saved == null || status?.Custom != true)
+						if (status?.ScopeKey == null)
 							return ImportConfigurationWriteResult.Refused("IMP-CONFIG-NEEDS-PATTERN");
 						pattern.ScopeKey = status.ScopeKey;
 						pattern.NextSequence = number;
@@ -610,9 +651,9 @@ namespace Resgrid.Services.Onboarding
 						update.SequenceWidth = number ?? update.SequenceWidth;
 						break;
 					case "next":
-						if (saved == null)
+						if (status?.ScopeKey == null)
 							return ImportConfigurationWriteResult.Refused("IMP-CONFIG-NEEDS-PATTERN");
-						update.ScopeKey = saved.ScopeKey;
+						update.ScopeKey = status.ScopeKey;
 						update.NextSequence = number;
 						break;
 				}
@@ -630,6 +671,7 @@ namespace Resgrid.Services.Onboarding
 			var config = await _settings.GetRecordsNumberingConfigAsync(departmentId, true) ?? new RecordsNumberingConfig();
 			var numbering = new RecordsNumberingUpdate
 			{
+				ExpectedRevision = NumberingSettingsRevision.For(config),
 				Pattern = RecordNumberFormat.EffectivePattern(config),
 				SequenceWidth = RecordNumberFormat.EffectiveWidth(config.SequenceWidth)
 			};
@@ -657,13 +699,15 @@ namespace Resgrid.Services.Onboarding
 					// A pattern with {GROUP} numbers each station separately: those sequences are raised on the Records Settings screen.
 					if (number == null)
 						return ImportConfigurationWriteResult.Refused("IMP-CONFIG-INVALID");
-					if (RecordNumberFormat.UsesToken(numbering.Pattern, RecordNumberFormat.GroupToken))
+					if (!item.DefinitionVersion.HasValue
+						&& RecordNumberFormat.UsesToken(numbering.Pattern, RecordNumberFormat.GroupToken) != item.StationGroupId.HasValue)
 						return ImportConfigurationWriteResult.Refused("IMP-CONFIG-RECORDS-PER-GROUP");
 					var now = DateTime.UtcNow;
 					var department = await _departments.GetDepartmentByIdAsync(departmentId, true);
 					numbering.Year = RecordsNumberingService.NumberingYear(config, now, department?.TimeZone);
-					var sequence = RecordSequence(await _recordsNumbering.GetSequencesAsync(departmentId, config, numbering.Year) ?? new List<RecordNumberSequenceStatus>(), item.Target);
-					if (sequence == null)
+					var sequence = RecordSequence(await _recordsNumbering.GetSequencesAsync(departmentId, config, numbering.Year) ?? new List<RecordNumberSequenceStatus>(), item.Target, item.StationGroupId);
+					if (sequence == null || (item.DefinitionVersion.HasValue &&
+						sequence.DefinitionVersions.GetValueOrDefault(item.Target) != item.DefinitionVersion.Value))
 						return ImportConfigurationWriteResult.Refused("IMP-CONFIG-NOT-APPLIED");
 					numbering.NextNumbers.Add(new RecordNextNumberRequest { ScopeKey = sequence.ScopeKey, NextSequence = number.Value });
 					break;
@@ -671,6 +715,8 @@ namespace Resgrid.Services.Onboarding
 			}
 
 			var result = await _recordsNumbering.SaveAsync(departmentId, actingUserId, numbering, cancellationToken);
+			if (result.Stale)
+				return ImportConfigurationWriteResult.Refused("IMP-CONFIG-NOT-APPLIED");
 			if (result.PatternRejected)
 				return ImportConfigurationWriteResult.Refused("IMP-CONFIG-PATTERN");
 			if (result.YearStartRejected)

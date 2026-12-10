@@ -604,10 +604,16 @@ namespace Resgrid.Web.Areas.User.Controllers
 		[HttpPost]
 		[ValidateAntiForgeryToken]
 		[Authorize(Policy = ResgridResources.Call_Create)]
-		public async Task<IActionResult> NewCall(NewCallView model, IFormCollection collection, CancellationToken cancellationToken)
+		public async Task<IActionResult> NewCall(NewCallView model, IFormCollection collection, CancellationToken cancellationToken, [Bind(Prefix = "Call")] NewCallFields fields = null)
 		{
 			if (!await _authorizationService.CanUserCreateCallAsync(UserId, DepartmentId))
 				return Unauthorized();
+
+			if (model.Call?.CallId > 0 || !string.IsNullOrWhiteSpace(model.Call?.Number)
+				|| collection.ContainsKey("Call.CallId") || collection.ContainsKey("Call.IdValue") || collection.ContainsKey("Call.Number"))
+				return BadRequest();
+
+			model.Call = fields?.CreateCall() ?? model.Call ?? new Resgrid.Model.Call();
 
 			model = await FillNewCallView(model);
 			var destinationPoi = await GetValidatedDestinationPoiAsync(model.Call?.DestinationPoiId);
@@ -2511,8 +2517,19 @@ namespace Resgrid.Web.Areas.User.Controllers
 		[HttpPost]
 		[ValidateAntiForgeryToken]
 		[Authorize(Policy = ResgridResources.Call_Create)]
-		public async Task<IActionResult> AddArchivedCall(NewCallView model, IFormCollection collection, CancellationToken cancellationToken)
+		public async Task<IActionResult> AddArchivedCall(NewCallView model, IFormCollection collection, CancellationToken cancellationToken, [Bind(Prefix = "Call")] NewCallFields fields = null)
 		{
+			if (!await _authorizationService.CanUserCreateCallAsync(UserId, DepartmentId))
+				return Unauthorized();
+			if (model.ReCalcuateCallNumbers)
+				return StatusCode(403, "Historical call renumbering is managed through Department Call Settings.");
+
+			if (model.Call?.CallId > 0 || !string.IsNullOrWhiteSpace(model.Call?.Number)
+				|| collection.ContainsKey("Call.CallId") || collection.ContainsKey("Call.IdValue") || collection.ContainsKey("Call.Number"))
+				return BadRequest();
+
+			model.Call = fields?.CreateCall() ?? model.Call ?? new Resgrid.Model.Call();
+
 			model = await FillNewCallView(model);
 			model.CallStates = model.CallState.ToSelectList();
 			model.Call.ReportingUserId = UserId;
@@ -2528,6 +2545,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			// posted none falls back to now (this used to overwrite every entered time with now).
 			if (model.Call.LoggedOn == default(DateTime))
 				model.Call.LoggedOn = DateTime.UtcNow.TimeConverter(model.Department);
+			if (model.Call.LoggedOn.Year < 1754 || model.Call.LoggedOn > DateTime.UtcNow.AddDays(1))
+				return BadRequest("Choose a valid historical call date.");
 
 			var destinationPoi = await GetValidatedDestinationPoiAsync(model.Call?.DestinationPoiId);
 
@@ -2733,12 +2752,6 @@ namespace Resgrid.Web.Areas.User.Controllers
 				var customFieldsSaved = await SaveCallCustomFieldsAsync(call.CallId, udfValues, cancellationToken);
 
 				_eventAggregator.SendMessage<CallAddedEvent>(new CallAddedEvent() { DepartmentId = DepartmentId, Call = call });
-
-				if (model.ReCalcuateCallNumbers)
-				{
-					// The numbering year the archived call falls in, which is a fiscal year when the department numbers by one.
-					await _callsService.RegenerateCallNumbersAsync(DepartmentId, call.LoggedOn, cancellationToken);
-				}
 
 				if (!customFieldsSaved)
 					return RedirectToEnterCallCustomFields(call.CallId);

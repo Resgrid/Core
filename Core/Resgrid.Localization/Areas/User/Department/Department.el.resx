@@ -2746,4 +2746,232 @@
   <data name="CallNumberEarlierNumbers" xml:space="preserve">
     <value>{0} κλήσεις που καταγράφηκαν από {1} έχουν ακόμη αριθμούς από πριν αλλάξει το έτος αρίθμησης, το όνομα του έτους ή το μοτίβο. Επαναριθμήστε τις κλήσεις του έτους για να πάρουν τους αριθμούς αυτού του έτους.</value>
   </data>
+  <data name="CallRenumberPreview" xml:space="preserve">
+    <value>Προεπισκόπηση επαναρίθμησης κλήσεων</value>
+  </data>
+  <data name="CallRenumberDate" xml:space="preserve">
+    <value>Ημερομηνία στο έτος αρίθμησης (UTC)</value>
+  </data>
+  <data name="CallRenumberDateHelp" xml:space="preserve">
+    <value>Αφήστε κενή την ημερομηνία για το τρέχον έτος αρίθμησης. Η προεπισκόπηση χρησιμοποιεί το αποθηκευμένο πρότυπο.</value>
+  </data>
+  <data name="CallRenumberSaveFirst" xml:space="preserve">
+    <value>Αποθηκεύστε τις αλλαγές πριν από την προεπισκόπηση</value>
+  </data>
+  <data name="CallRenumberReview" xml:space="preserve">
+    <value>Έλεγχος επαναρίθμησης κλήσεων</value>
+  </data>
+  <data name="CallRenumberReason" xml:space="preserve">
+    <value>Λόγος αλλαγής των αριθμών αυτών των κλήσεων</value>
+  </data>
+  <data name="CallRenumberApply" xml:space="preserve">
+    <value>Εφαρμογή αυτών των αλλαγών αριθμών</value>
+  </data>
+  <data name="CallRenumberHistoryLink" xml:space="preserve">
+    <value>Αναζήτηση στο ιστορικό αριθμών κλήσεων</value>
+  </data>
+  <data name="CallRenumberHistory" xml:space="preserve">
+    <value>Ιστορικό αριθμών κλήσεων</value>
+  </data>
+  <data name="CallRenumberNoHistory" xml:space="preserve">
+    <value>Δεν βρέθηκαν αλλαγές αριθμών κλήσεων που να ταιριάζουν.</value>
+  </data>
+  <data name="CallRenumberReturn" xml:space="preserve">
+    <value>Επιστροφή στις ρυθμίσεις κλήσεων</value>
+  </data>
+  <data name="CallRenumberReasonRequired" xml:space="preserve">
+    <value>Δημιουργήστε νέα προεπισκόπηση και εισαγάγετε έναν λόγο πριν από την επιβεβαίωση.</value>
+  </data>
+  <data name="CallRenumberStale" xml:space="preserve">
+    <value>Οι αποθηκευμένες ρυθμίσεις ή οι κλήσεις άλλαξαν. Δημιουργήστε νέα προεπισκόπηση.</value>
+  </data>
+  <data name="CallRenumberFailed" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η ολοκλήρωση της επαναρίθμησης. Δημιουργήστε νέα προεπισκόπηση.</value>
+  </data>
+  <data name="CallRenumberPreviewFailed" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η προετοιμασία της προεπισκόπησης των αριθμών κλήσεων.</value>
+  </data>
+  <data name="CallRenumberInvalidDate" xml:space="preserve">
+    <value>Επιλέξτε μια ημερομηνία μέσα στο έτος αρίθμησης που θέλετε να ελέγξετε.</value>
+  </data>
+  <data name="CallRenumberRange" xml:space="preserve">
+    <value>Ημερομηνίες τοπικής ώρας του τμήματος από {0} έως πριν από {1}.</value>
+  </data>
+  <data name="CallRenumberImpact" xml:space="preserve">
+    <value>Αποθηκευμένο πρότυπο {0}. Η ενέργεια αλλάζει τους αριθμούς {1} από τις {2} κλήσεις. Οι προηγούμενοι αριθμοί παραμένουν δεσμευμένοι.</value>
+  </data>
+  <data name="CallRenumberPrior" xml:space="preserve">
+    <value>Προηγούμενος αριθμός</value>
+  </data>
+  <data name="CallRenumberNew" xml:space="preserve">
+    <value>Νέος αριθμός</value>
+  </data>
+  <data name="CallRenumberChangedOn" xml:space="preserve">
+    <value>Χρόνος αλλαγής (UTC)</value>
+  </data>
+  <data name="CallRenumberNumber" xml:space="preserve">
+    <value>Αριθμός κλήσης</value>
+  </data>
+  <data name="CallRenumberCallId" xml:space="preserve">
+    <value>Αναγνωριστικό κλήσης</value>
+  </data>
+  <data name="CallRenumberSearch" xml:space="preserve">
+    <value>Αναζήτηση</value>
+  </data>
+  <data name="CallRenumberSettingsStale" xml:space="preserve">
+    <value>Μια άλλη αποθήκευση άλλαξε τις ρυθμίσεις αρίθμησης κλήσεων. Ελέγξτε τις τρέχουσες ρυθμίσεις πριν αποθηκεύσετε ξανά.</value>
+  </data>
+  <data name="CallRenumberJobs" xml:space="preserve">
+    <value>Εργασίες επαναρίθμησης κλήσεων</value>
+  </data>
+  <data name="CallRenumberJobSubmitted" xml:space="preserve">
+    <value>Υποβλήθηκε (UTC)</value>
+  </data>
+  <data name="CallRenumberJobState" xml:space="preserve">
+    <value>Κατάσταση</value>
+  </data>
+  <data name="CallRenumberJobChanged" xml:space="preserve">
+    <value>Κλήσεις με αλλαγμένο αριθμό</value>
+  </data>
+  <data name="CallRenumberJobActions" xml:space="preserve">
+    <value>Ενέργειες</value>
+  </data>
+  <data name="CallRenumberBusy" xml:space="preserve">
+    <value>Μια άλλη εργασία επαναρίθμησης κλήσεων είναι ακόμη ενεργή. Ελέγξτε την κατάστασή της πριν υποβάλετε νέα προεπισκόπηση.</value>
+  </data>
+  <data name="CallRenumberStateQueued" xml:space="preserve">
+    <value>Σε ουρά</value>
+  </data>
+  <data name="CallRenumberStateRefreshing" xml:space="preserve">
+    <value>Εφαρμόστηκε. Γίνεται ενημέρωση της αναζήτησης και της προσωρινής μνήμης.</value>
+  </data>
+  <data name="CallRenumberStateCompleted" xml:space="preserve">
+    <value>Ολοκληρώθηκε</value>
+  </data>
+  <data name="CallRenumberStateCanceled" xml:space="preserve">
+    <value>Ακυρώθηκε</value>
+  </data>
+  <data name="CallRenumberStateStale" xml:space="preserve">
+    <value>Η προεπισκόπηση δεν ισχύει πλέον. Δημιουργήστε νέα προεπισκόπηση.</value>
+  </data>
+  <data name="CallRenumberStateDenied" xml:space="preserve">
+    <value>Η εξουσιοδότηση έληξε</value>
+  </data>
+  <data name="CallRenumberStateFailed" xml:space="preserve">
+    <value>Απέτυχε</value>
+  </data>
+  <data name="CallRenumberCancel" xml:space="preserve">
+    <value>Ακύρωση εργασίας σε ουρά</value>
+  </data>
+  <data name="CallRenumberRecover" xml:space="preserve">
+    <value>Έλεγχος επαναφοράς</value>
+  </data>
+  <data name="CallRenumberRecoverImpact" xml:space="preserve">
+    <value>Επαναφορά των προηγούμενων αριθμών για {0} κλήσεις. Τυχόν σύγκρουση εκχώρησης εμποδίζει την επαναφορά.</value>
+  </data>
+  <data name="CallRenumberRecoveryUnavailable" xml:space="preserve">
+    <value>Δεν είναι δυνατή η επαναφορά όλων των προηγούμενων αριθμών μαζί, επειδή έχει αλλάξει κάποια κλήση ή κάποιος αριθμός.</value>
+  </data>
+  <data name="CallRenumberDownload" xml:space="preserve">
+    <value>Λήψη πλήρους αντιστοίχισης των προτεινόμενων αριθμών</value>
+  </data>
+  <data name="DepartmentNumberingOverview" xml:space="preserve">
+    <value>Αρίθμηση τμήματος</value>
+  </data>
+  <data name="DepartmentNumberingCalls" xml:space="preserve">
+    <value>Αριθμοί κλήσεων</value>
+  </data>
+  <data name="DepartmentNumberingRecords" xml:space="preserve">
+    <value>Αριθμοί αρχείων RMS, γνωστοποιήσεων και πρόληψης</value>
+  </data>
+  <data name="DepartmentNumberingDocuments" xml:space="preserve">
+    <value>Εντολές εργασίας, τιμολόγια, προσφορές, αναφορές χρόνου και πρωτόκολλα</value>
+  </data>
+  <data name="CallNumberApplyFloorToProposedScope" xml:space="preserve">
+    <value>Εφαρμογή του αρχικού αριθμού στο πρότυπο αυτής της φόρμας</value>
+  </data>
+  <data name="CallNumberReassignmentPreview" xml:space="preserve">
+    <value>Προεπισκόπηση εκ νέου εκχώρησης παλαιών αριθμών</value>
+  </data>
+  <data name="CallNumberReassignmentUnavailable" xml:space="preserve">
+    <value>Η εκ νέου εκχώρηση απαιτεί ενεργή οικογένεια αρίθμησης κλήσεων, μοτίβο που επανεκκινεί την ακολουθία και τμήμα χωρίς ενεργή Προηγμένη Προστασία Δεδομένων.</value>
+  </data>
+  <data name="CallNumberReassignmentApprovalRequired" xml:space="preserve">
+    <value>Ελέγξτε την προεπισκόπηση και εγκρίνετε ρητά τη μεταφορά των υφιστάμενων αριθμών κλήσεων.</value>
+  </data>
+  <data name="CallNumberReassignmentImpact" xml:space="preserve">
+    <value>Οι υφιστάμενοι αριθμοί θα μεταφερθούν μεταξύ κλεισμένων κλήσεων. Αριθμοί που έχουν ήδη εξαχθεί ή κοινοποιηθεί μπορεί να αντιστοιχούν σε άλλη κλήση. Χρησιμοποιήστε τα μόνιμα αναγνωριστικά κλήσεων και ανατρέξτε στο ιστορικό αριθμών.</value>
+  </data>
+  <data name="CallNumberReassignmentIneligible" xml:space="preserve">
+    <value>Από αυτή την ενέργεια εξαιρούνται {0} κλήσεις της περιόδου.</value>
+  </data>
+  <data name="CallNumberReassignmentDonor" xml:space="preserve">
+    <value>Αναγνωριστικό κλήσης προέλευσης του αριθμού</value>
+  </data>
+  <data name="CallNumberReassignmentApproval" xml:space="preserve">
+    <value>Έλεγξα την αντιστοίχιση και εγκρίνω τη μεταφορά αυτών των υφιστάμενων αριθμών μεταξύ των αναφερόμενων κλήσεων.</value>
+  </data>
+  <data name="CallNumberReassignmentMode" xml:space="preserve">
+    <value>Εκ νέου εκχώρηση παλαιών αριθμών</value>
+  </data>
+  <data name="CallRenumberAudit" xml:space="preserve">
+    <value>Διαχειριστής, λόγος και αναγνωριστικό ενέργειας</value>
+  </data>
+  <data name="CallRenumberAuditTitle" xml:space="preserve">
+    <value>Αρχείο ελέγχου ενέργειας</value>
+  </data>
+  <data name="CallRenumberAuditActor" xml:space="preserve">
+    <value>Διαχειριστής</value>
+  </data>
+  <data name="CallRenumberAuditLegacy" xml:space="preserve">
+    <value>Η ενέργεια έγινε πριν αρχίσει η καταγραφή ελέγχου ενεργειών. Οι αλλαγές των κλήσεων είναι διαθέσιμες στο ιστορικό αριθμών κλήσεων.</value>
+  </data>
+  <data name="CallRenumberAudit_Reviewed" xml:space="preserve">
+    <value>Άνοιξε η προεπισκόπηση</value>
+  </data>
+  <data name="CallRenumberAudit_Downloaded" xml:space="preserve">
+    <value>Έγινε λήψη της αντιστοίχισης</value>
+  </data>
+  <data name="CallRenumberAudit_ApprovalDenied" xml:space="preserve">
+    <value>Η έγκριση απορρίφθηκε</value>
+  </data>
+  <data name="CallRenumberAudit_ApprovalUnavailable" xml:space="preserve">
+    <value>Η έγκριση δεν είναι διαθέσιμη</value>
+  </data>
+  <data name="CallRenumberAudit_Approved" xml:space="preserve">
+    <value>Εγκρίθηκε</value>
+  </data>
+  <data name="CallRenumberAudit_Committed" xml:space="preserve">
+    <value>Οι αριθμοί οριστικοποιήθηκαν</value>
+  </data>
+  <data name="CallRenumberAudit_Completed" xml:space="preserve">
+    <value>Ολοκληρώθηκε</value>
+  </data>
+  <data name="CallRenumberAudit_Stale" xml:space="preserve">
+    <value>Η προεπισκόπηση έληξε ή άλλαξε</value>
+  </data>
+  <data name="CallRenumberAudit_Denied" xml:space="preserve">
+    <value>Η πρόσβαση του διαχειριστή ανακλήθηκε</value>
+  </data>
+  <data name="CallRenumberAudit_Canceled" xml:space="preserve">
+    <value>Ακυρώθηκε</value>
+  </data>
+  <data name="CallRenumberAudit_Failed" xml:space="preserve">
+    <value>Απέτυχε</value>
+  </data>
+  <data name="CallRenumberAudit_Retry" xml:space="preserve">
+    <value>Προγραμματίστηκε νέα προσπάθεια από την υπηρεσία επεξεργασίας</value>
+  </data>
+  <data name="CallRenumberCurrent" xml:space="preserve">
+    <value>Τρέχουσα εκχώρηση</value>
+  </data>
+  <data name="CallRenumberReviewExpired" xml:space="preserve">
+    <value>Η προθεσμία ελέγχου έληξε ή οι προτεινόμενες αλλαγές έχουν αλλάξει. Δημιουργήστε νέα προεπισκόπηση.</value>
+  </data>
+  <data name="CallRenumberReviewPrevious" xml:space="preserve">
+    <value>Προηγούμενες 100 αλλαγές</value>
+  </data>
+  <data name="CallRenumberReviewNext" xml:space="preserve">
+    <value>Επόμενες 100 αλλαγές</value>
+  </data>
 </root>

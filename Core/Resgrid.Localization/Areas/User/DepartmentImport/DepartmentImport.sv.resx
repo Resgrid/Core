@@ -4727,4 +4727,7 @@
   <data name="Choice.aquatic" xml:space="preserve">
     <value>Livräddning och vatten</value>
   </data>
+  <data name="ConfigKind.alarm-request" xml:space="preserve">
+    <value>Varnarförfrågan</value>
+  </data>
 </root>

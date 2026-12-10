@@ -11,6 +11,9 @@ namespace Resgrid.Model
 		/// <summary>The record types drawing on this sequence: every type at once when the pattern leaves out {PREFIX}, or several that share a prefix.</summary>
 		public List<string> DefinitionKeys { get; set; } = new List<string>();
 
+		/// <summary>Current published versions of department definitions sharing this sequence.</summary>
+		public Dictionary<string, int> DefinitionVersions { get; set; } = new();
+
 		/// <summary>Set when the pattern includes {GROUP}; null is the sequence for records with no group.</summary>
 		public int? GroupId { get; set; }
 
@@ -33,6 +36,8 @@ namespace Resgrid.Model
 
 	public class RecordsNumberingUpdate
 	{
+		public string ExpectedRevision { get; set; }
+
 		public string Pattern { get; set; }
 
 		public int SequenceWidth { get; set; }
@@ -66,6 +71,9 @@ namespace Resgrid.Model
 	public class RecordsNumberingSaveResult
 	{
 		/// <summary>The pattern did not validate; nothing in the numbering setting was saved.</summary>
+		public bool Stale { get; set; }
+		public bool Accepted => !Stale && !PatternRejected && !YearStartRejected && PrefixesRejected.Count == 0 && BelowCurrent.Count == 0 && NotApplied == 0;
+
 		public bool PatternRejected { get; set; }
 
 		/// <summary>The year start is not a month and day every year has (February 29 included); nothing in the numbering setting was saved.</summary>

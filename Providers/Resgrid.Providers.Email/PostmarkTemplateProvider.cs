@@ -814,7 +814,7 @@ namespace Resgrid.Providers.EmailProvider
 				newEmail.Sender = DONOTREPLY_EMAIL;
 				newEmail.To.Add(email);
 				newEmail.From = DONOTREPLY_EMAIL;
-				newEmail.Subject = content.Subject;
+				newEmail.Subject = CalendarRsvpSubject(content.Subject);
 
 				return await _emailSender.Send(newEmail);
 			}
@@ -825,6 +825,9 @@ namespace Resgrid.Providers.EmailProvider
 
 			return false;
 		}
+
+		private static string CalendarRsvpSubject(string subject) =>
+			subject?.Replace("\r\n", " ").Replace('\r', ' ').Replace('\n', ' ');
 
 		public async Task<bool> SendCalendarRsvpConfirmationMail(string email, CalendarRsvpConfirmationEmailContent content)
 		{
@@ -852,7 +855,7 @@ namespace Resgrid.Providers.EmailProvider
 				newEmail.Sender = DONOTREPLY_EMAIL;
 				newEmail.To.Add(email);
 				newEmail.From = DONOTREPLY_EMAIL;
-				newEmail.Subject = content.Subject;
+				newEmail.Subject = CalendarRsvpSubject(content.Subject);
 
 				if (!String.IsNullOrWhiteSpace(content.ICal))
 				{

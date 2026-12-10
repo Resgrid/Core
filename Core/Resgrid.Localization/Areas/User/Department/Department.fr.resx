@@ -2688,4 +2688,232 @@
   <data name="CallNumberEarlierNumbers" xml:space="preserve">
     <value>{0} appels enregistrés depuis le {1} ont encore des numéros antérieurs au changement d'année de numérotation, de nom d'année ou de modèle. Renumérotez les appels de cette année pour leur donner les numéros de cette année.</value>
   </data>
+  <data name="CallRenumberPreview" xml:space="preserve">
+    <value>Aperçu de la renumérotation des appels</value>
+  </data>
+  <data name="CallRenumberDate" xml:space="preserve">
+    <value>Date dans l’année de numérotation (UTC)</value>
+  </data>
+  <data name="CallRenumberDateHelp" xml:space="preserve">
+    <value>Laissez la date vide pour utiliser l’année de numérotation en cours. L’aperçu utilise le modèle enregistré.</value>
+  </data>
+  <data name="CallRenumberSaveFirst" xml:space="preserve">
+    <value>Enregistrer les modifications avant l’aperçu</value>
+  </data>
+  <data name="CallRenumberReview" xml:space="preserve">
+    <value>Vérifier la renumérotation des appels</value>
+  </data>
+  <data name="CallRenumberReason" xml:space="preserve">
+    <value>Motif de la modification de ces numéros d’appel</value>
+  </data>
+  <data name="CallRenumberApply" xml:space="preserve">
+    <value>Appliquer ces changements de numéros</value>
+  </data>
+  <data name="CallRenumberHistoryLink" xml:space="preserve">
+    <value>Consulter l’historique des numéros d’appel</value>
+  </data>
+  <data name="CallRenumberHistory" xml:space="preserve">
+    <value>Historique des numéros d’appel</value>
+  </data>
+  <data name="CallRenumberNoHistory" xml:space="preserve">
+    <value>Aucune modification de numéro d’appel correspondante n’a été trouvée.</value>
+  </data>
+  <data name="CallRenumberReturn" xml:space="preserve">
+    <value>Retour aux paramètres des appels</value>
+  </data>
+  <data name="CallRenumberReasonRequired" xml:space="preserve">
+    <value>Générez un nouvel aperçu et saisissez un motif avant de confirmer.</value>
+  </data>
+  <data name="CallRenumberStale" xml:space="preserve">
+    <value>La configuration enregistrée ou les appels ont changé. Générez un nouvel aperçu.</value>
+  </data>
+  <data name="CallRenumberFailed" xml:space="preserve">
+    <value>La renumérotation n’a pas pu être menée à terme. Générez un nouvel aperçu.</value>
+  </data>
+  <data name="CallRenumberPreviewFailed" xml:space="preserve">
+    <value>Impossible de préparer l’aperçu des numéros d’appel.</value>
+  </data>
+  <data name="CallRenumberInvalidDate" xml:space="preserve">
+    <value>Choisissez une date dans l’année de numérotation à vérifier.</value>
+  </data>
+  <data name="CallRenumberRange" xml:space="preserve">
+    <value>Dates locales du département à partir du {0} et jusqu’au {1} exclu.</value>
+  </data>
+  <data name="CallRenumberImpact" xml:space="preserve">
+    <value>Modèle enregistré : {0}. L’opération modifie {1} appels sur {2}. Les anciens numéros restent réservés.</value>
+  </data>
+  <data name="CallRenumberPrior" xml:space="preserve">
+    <value>Numéro précédent</value>
+  </data>
+  <data name="CallRenumberNew" xml:space="preserve">
+    <value>Nouveau numéro</value>
+  </data>
+  <data name="CallRenumberChangedOn" xml:space="preserve">
+    <value>Modifié le (UTC)</value>
+  </data>
+  <data name="CallRenumberNumber" xml:space="preserve">
+    <value>Numéro d’appel</value>
+  </data>
+  <data name="CallRenumberCallId" xml:space="preserve">
+    <value>Identifiant de l’appel</value>
+  </data>
+  <data name="CallRenumberSearch" xml:space="preserve">
+    <value>Rechercher</value>
+  </data>
+  <data name="CallRenumberSettingsStale" xml:space="preserve">
+    <value>Un autre enregistrement a modifié les paramètres de numérotation des appels. Vérifiez les paramètres actuels avant d’enregistrer à nouveau.</value>
+  </data>
+  <data name="CallRenumberJobs" xml:space="preserve">
+    <value>Tâches de renumérotation des appels</value>
+  </data>
+  <data name="CallRenumberJobSubmitted" xml:space="preserve">
+    <value>Soumis le (UTC)</value>
+  </data>
+  <data name="CallRenumberJobState" xml:space="preserve">
+    <value>État</value>
+  </data>
+  <data name="CallRenumberJobChanged" xml:space="preserve">
+    <value>Appels modifiés</value>
+  </data>
+  <data name="CallRenumberJobActions" xml:space="preserve">
+    <value>Actions disponibles</value>
+  </data>
+  <data name="CallRenumberBusy" xml:space="preserve">
+    <value>Une autre tâche de renumérotation des appels est encore active. Vérifiez son état avant de soumettre un nouvel aperçu.</value>
+  </data>
+  <data name="CallRenumberStateQueued" xml:space="preserve">
+    <value>En file d’attente</value>
+  </data>
+  <data name="CallRenumberStateRefreshing" xml:space="preserve">
+    <value>Appliqué. Actualisation de la recherche et des caches.</value>
+  </data>
+  <data name="CallRenumberStateCompleted" xml:space="preserve">
+    <value>Terminé</value>
+  </data>
+  <data name="CallRenumberStateCanceled" xml:space="preserve">
+    <value>Annulé</value>
+  </data>
+  <data name="CallRenumberStateStale" xml:space="preserve">
+    <value>Aperçu obsolète. Générez un nouvel aperçu.</value>
+  </data>
+  <data name="CallRenumberStateDenied" xml:space="preserve">
+    <value>Autorisation expirée</value>
+  </data>
+  <data name="CallRenumberStateFailed" xml:space="preserve">
+    <value>Échec</value>
+  </data>
+  <data name="CallRenumberCancel" xml:space="preserve">
+    <value>Annuler l’opération en attente</value>
+  </data>
+  <data name="CallRenumberRecover" xml:space="preserve">
+    <value>Vérifier le rétablissement</value>
+  </data>
+  <data name="CallRenumberRecoverImpact" xml:space="preserve">
+    <value>Rétablir les anciens numéros de {0} appels. Une attribution conflictuelle empêche le rétablissement.</value>
+  </data>
+  <data name="CallRenumberRecoveryUnavailable" xml:space="preserve">
+    <value>Les anciens numéros ne peuvent pas être rétablis ensemble, car un appel ou un numéro a changé.</value>
+  </data>
+  <data name="CallRenumberDownload" xml:space="preserve">
+    <value>Télécharger toutes les correspondances proposées</value>
+  </data>
+  <data name="DepartmentNumberingOverview" xml:space="preserve">
+    <value>Numérotation du département</value>
+  </data>
+  <data name="DepartmentNumberingCalls" xml:space="preserve">
+    <value>Numéros d’appel</value>
+  </data>
+  <data name="DepartmentNumberingRecords" xml:space="preserve">
+    <value>Numéros des dossiers RMS, des divulgations et de la prévention</value>
+  </data>
+  <data name="DepartmentNumberingDocuments" xml:space="preserve">
+    <value>Bons de travail, factures, offres, relevés d’heures et protocoles</value>
+  </data>
+  <data name="CallNumberApplyFloorToProposedScope" xml:space="preserve">
+    <value>Appliquer le numéro de départ au modèle de ce formulaire</value>
+  </data>
+  <data name="CallNumberReassignmentPreview" xml:space="preserve">
+    <value>Aperçu de la réattribution des anciens numéros</value>
+  </data>
+  <data name="CallNumberReassignmentUnavailable" xml:space="preserve">
+    <value>La réattribution requiert l’activation de la numérotation des appels et un modèle avec remise à zéro périodique. La protection avancée des données doit être désactivée pour le département.</value>
+  </data>
+  <data name="CallNumberReassignmentApprovalRequired" xml:space="preserve">
+    <value>Vérifiez l’aperçu de la réattribution et approuvez explicitement le transfert des numéros d’appel existants.</value>
+  </data>
+  <data name="CallNumberReassignmentImpact" xml:space="preserve">
+    <value>Les numéros existants seront transférés entre des appels clôturés. Un numéro déjà exporté ou partagé peut alors désigner un autre appel. Utilisez les identifiants permanents des appels et consultez l’historique des numéros.</value>
+  </data>
+  <data name="CallNumberReassignmentIneligible" xml:space="preserve">
+    <value>{0} appels de cette période sont exclus de l’opération.</value>
+  </data>
+  <data name="CallNumberReassignmentDonor" xml:space="preserve">
+    <value>Identifiant de l’appel d’origine du numéro</value>
+  </data>
+  <data name="CallNumberReassignmentApproval" xml:space="preserve">
+    <value>J’ai vérifié les correspondances et j’approuve le transfert de ces numéros existants entre les appels affichés.</value>
+  </data>
+  <data name="CallNumberReassignmentMode" xml:space="preserve">
+    <value>Réattribution des anciens numéros</value>
+  </data>
+  <data name="CallRenumberAudit" xml:space="preserve">
+    <value>Administrateur, motif et identifiant de l’opération</value>
+  </data>
+  <data name="CallRenumberAuditTitle" xml:space="preserve">
+    <value>Journal d’audit de l’opération</value>
+  </data>
+  <data name="CallRenumberAuditActor" xml:space="preserve">
+    <value>Administrateur</value>
+  </data>
+  <data name="CallRenumberAuditLegacy" xml:space="preserve">
+    <value>Cette opération est antérieure au journal d’audit. Ses modifications sont consultables dans l’historique des numéros d’appel.</value>
+  </data>
+  <data name="CallRenumberAudit_Reviewed" xml:space="preserve">
+    <value>Aperçu ouvert</value>
+  </data>
+  <data name="CallRenumberAudit_Downloaded" xml:space="preserve">
+    <value>Correspondances téléchargées</value>
+  </data>
+  <data name="CallRenumberAudit_ApprovalDenied" xml:space="preserve">
+    <value>Approbation refusée</value>
+  </data>
+  <data name="CallRenumberAudit_ApprovalUnavailable" xml:space="preserve">
+    <value>Approbation indisponible</value>
+  </data>
+  <data name="CallRenumberAudit_Approved" xml:space="preserve">
+    <value>Approuvé</value>
+  </data>
+  <data name="CallRenumberAudit_Committed" xml:space="preserve">
+    <value>Numéros enregistrés</value>
+  </data>
+  <data name="CallRenumberAudit_Completed" xml:space="preserve">
+    <value>Terminé</value>
+  </data>
+  <data name="CallRenumberAudit_Stale" xml:space="preserve">
+    <value>Aperçu expiré ou modifié</value>
+  </data>
+  <data name="CallRenumberAudit_Denied" xml:space="preserve">
+    <value>Accès administrateur révoqué</value>
+  </data>
+  <data name="CallRenumberAudit_Canceled" xml:space="preserve">
+    <value>Annulé</value>
+  </data>
+  <data name="CallRenumberAudit_Failed" xml:space="preserve">
+    <value>Échec</value>
+  </data>
+  <data name="CallRenumberAudit_Retry" xml:space="preserve">
+    <value>Nouvelle tentative planifiée</value>
+  </data>
+  <data name="CallRenumberCurrent" xml:space="preserve">
+    <value>Attribution actuelle</value>
+  </data>
+  <data name="CallRenumberReviewExpired" xml:space="preserve">
+    <value>Cette vérification a expiré ou les changements proposés ont été modifiés. Générez un nouvel aperçu.</value>
+  </data>
+  <data name="CallRenumberReviewPrevious" xml:space="preserve">
+    <value>100 modifications précédentes</value>
+  </data>
+  <data name="CallRenumberReviewNext" xml:space="preserve">
+    <value>100 modifications suivantes</value>
+  </data>
 </root>

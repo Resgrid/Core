@@ -178,8 +178,7 @@ namespace Resgrid.Web.Services.Models.v4.Calls
 		public string ClosedNotes { get; set; }
 
 		/// <summary>
-		/// Renumber the department's calls in the archived call's numbering year after saving it, so the call numbers run in
-		/// logged order again.
+		/// Deprecated. Omit this flag or send false. Historical renumbering requires a separate preview in Department Call Settings.
 		/// </summary>
 		public bool RecalculateCallNumbers { get; set; }
 

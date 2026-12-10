@@ -1887,6 +1887,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 		[Consumes(MediaTypeNames.Application.Json)]
 		[ProducesResponseType(StatusCodes.Status200OK)]
 		[ProducesResponseType(StatusCodes.Status400BadRequest)]
+		[ProducesResponseType(StatusCodes.Status403Forbidden)]
 		[ProducesResponseType(StatusCodes.Status409Conflict)]
 		[Authorize(Policy = ResgridResources.Call_Create)]
 		[DepartmentApiKeyScope(DepartmentApiKeyScopes.CallsCreate)]
@@ -1917,6 +1918,9 @@ namespace Resgrid.Web.Services.Controllers.v4
 			// settings (field policy, custom fields, POIs, linked call, contacts) are not held against it again. The request's own
 			// shape (state, times, subject identifiers) still is: it has not changed since the save.
 			var resumable = earlier?.State == (int)InboundEmailReceiptStates.Saved;
+			if (input.RecalculateCallNumbers && !resumable)
+				return StatusCode(StatusCodes.Status403Forbidden, "Historical call renumbering is managed through Department Call Settings.");
+
 
 			// Only a closing state: an archived call is over, so 0 (Active) would put it in front of the crews and 8 (Pending)
 			// in the dispatch queue.
@@ -2347,11 +2351,6 @@ namespace Resgrid.Web.Services.Controllers.v4
 					if (customFieldErrors == null || customFieldErrors.Count == 0)
 						await _inboundEmailReceiptsService.CompleteStepAsync(receipt, InboundEmailPendingSteps.CustomFieldValues);
 				}
-
-				// The numbering year the archived call falls in, which is a fiscal year when the department numbers by one.
-				// Renumbering is repeatable, so a retry finishing the call runs it again safely.
-				if (input.RecalculateCallNumbers)
-					await _callsService.RegenerateCallNumbersAsync(departmentId, savedCall.LoggedOn, cancellationToken);
 
 				// Refused custom fields leave their step pending: the claim goes back and the answer names the saved call, so a retry with
 				// the same key and corrected values finishes it instead of adding a second call.

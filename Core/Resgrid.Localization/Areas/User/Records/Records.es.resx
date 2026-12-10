@@ -2780,4 +2780,7 @@
   <data name="BeachSeconds" xml:space="preserve">
     <value>segundos</value>
   </data>
+  <data name="NumberingSettingsStale" xml:space="preserve">
+    <value>Otra operación de guardado cambió la configuración de numeración. Revise la configuración actual antes de volver a guardar.</value>
+  </data>
 </root>

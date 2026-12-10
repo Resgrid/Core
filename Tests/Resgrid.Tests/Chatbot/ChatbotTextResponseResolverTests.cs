@@ -14,6 +14,7 @@ using Resgrid.Model.Identity;
 using Resgrid.Model.Messages;
 using Resgrid.Model.Services;
 using Resgrid.Services;
+using Resgrid.Model.Repositories.Queries;
 
 namespace Resgrid.Tests.Chatbot
 {
@@ -23,6 +24,7 @@ namespace Resgrid.Tests.Chatbot
 		private Mock<IMessageService> _messages;
 		private Mock<ICalendarService> _calendar;
 		private Mock<IAuthorizationService> _authorization;
+		private Mock<IUnitOfWork> _unitOfWork;
 		private TextResponseResolver _resolver;
 
 		[SetUp]
@@ -31,8 +33,9 @@ namespace Resgrid.Tests.Chatbot
 			_messages = new Mock<IMessageService>();
 			_calendar = new Mock<ICalendarService>();
 			_authorization = new Mock<IAuthorizationService>();
+			_unitOfWork = new Mock<IUnitOfWork>();
 			_resolver = new TextResponseResolver(_messages.Object, _calendar.Object, _authorization.Object, Mock.Of<IShiftOutreachService>(),
-				Mock.Of<IVacancyService>(), Mock.Of<IRecallService>());
+				Mock.Of<IVacancyService>(), Mock.Of<IRecallService>(), _unitOfWork.Object);
 		}
 
 		[Test]
@@ -149,12 +152,17 @@ namespace Resgrid.Tests.Chatbot
 			pending.Should().BeEmpty();
 		}
 
-		[Test]
-		public async Task RecordResponse_NoForCalendar_RecordsNotAttendingAndRecipientResponse()
+		[TestCase(false)]
+		[TestCase(true)]
+		public async Task RecordResponse_NoForCalendar_SavesAttendeeAndRecipientTogether(bool failFirstSave)
 		{
 			var recipient = new MessageRecipient { MessageId = 5, UserId = "user-1" };
 			_messages.Setup(m => m.GetMessageRecipientByMessageAndUserAsync(5, "user-1")).ReturnsAsync(recipient);
-			_messages.Setup(m => m.SaveMessageRecipientAsync(recipient, It.IsAny<CancellationToken>())).ReturnsAsync(recipient);
+			if (failFirstSave)
+				_messages.SetupSequence(m => m.SaveMessageRecipientAsync(recipient, It.IsAny<CancellationToken>()))
+					.ThrowsAsync(new InvalidOperationException("Recipient write failed.")).ReturnsAsync(recipient);
+			else
+				_messages.Setup(m => m.SaveMessageRecipientAsync(recipient, It.IsAny<CancellationToken>())).ReturnsAsync(recipient);
 			_calendar.Setup(c => c.GetCalendarItemByIdAsync(77)).ReturnsAsync(new CalendarItem
 			{
 				CalendarItemId = 77,
@@ -169,19 +177,31 @@ namespace Resgrid.Tests.Chatbot
 				.ReturnsAsync(new CalendarItemAttendee());
 			_authorization.Setup(a => a.CanUserRsvpToCalendarEventAsync("user-1", 77)).ReturnsAsync(true);
 
-			var response = await _resolver.RecordResponseAsync(new PendingTextResponse
+			var target = new PendingTextResponse
 			{
 				Type = PendingTextResponseType.CalendarRsvp,
 				SourceId = 77,
 				MessageId = 5,
 				Label = "Drill"
-			}, "No", new ChatbotSession { UserId = "user-1", DepartmentId = 10, Culture = "en" });
+			};
+			var session = new ChatbotSession { UserId = "user-1", DepartmentId = 10, Culture = "en" };
+			if (failFirstSave)
+			{
+				Assert.ThrowsAsync<InvalidOperationException>(() => _resolver.RecordResponseAsync(target, "No", session));
+				_unitOfWork.Verify(x => x.DiscardChanges(), Times.Once);
+				_unitOfWork.Verify(x => x.CommitChanges(), Times.Never);
+				recipient.Response.Should().BeNull();
+				recipient.ReadOn.Should().BeNull();
+			}
+
+			var response = await _resolver.RecordResponseAsync(target, "No", session);
 
 			response.Processed.Should().BeTrue();
 			recipient.Response.Should().Be("No");
 			recipient.ReadOn.Should().NotBeNull();
 			_calendar.Verify(c => c.SignupForEvent(77, "user-1", "No",
-				(int)CalendarItemAttendeeTypes.NotAttending, It.IsAny<CancellationToken>()), Times.Once);
+				(int)CalendarItemAttendeeTypes.NotAttending, It.IsAny<CancellationToken>()), Times.Exactly(failFirstSave ? 2 : 1));
+			_unitOfWork.Verify(x => x.CommitChanges(), Times.Once);
 		}
 
 		[Test]

@@ -2688,4 +2688,232 @@
   <data name="CallNumberEarlierNumbers" xml:space="preserve">
     <value>{0} larm registrerade sedan {1} har fortfarande nummer från innan numreringsåret, årets namn eller mönstret ändrades. Numrera om årets larm för att ge dem det här årets nummer.</value>
   </data>
+  <data name="CallRenumberPreview" xml:space="preserve">
+    <value>Förhandsvisa omnumrering av larm</value>
+  </data>
+  <data name="CallRenumberDate" xml:space="preserve">
+    <value>Datum inom numreringsåret (UTC)</value>
+  </data>
+  <data name="CallRenumberDateHelp" xml:space="preserve">
+    <value>Lämna datumfältet tomt för att välja det aktuella numreringsåret. Förhandsvisningen använder det sparade mönstret.</value>
+  </data>
+  <data name="CallRenumberSaveFirst" xml:space="preserve">
+    <value>Spara ändringarna före förhandsvisning</value>
+  </data>
+  <data name="CallRenumberReview" xml:space="preserve">
+    <value>Granska omnumreringen av larm</value>
+  </data>
+  <data name="CallRenumberReason" xml:space="preserve">
+    <value>Anledning till att ändra dessa larmnummer</value>
+  </data>
+  <data name="CallRenumberApply" xml:space="preserve">
+    <value>Tillämpa nummerändringarna</value>
+  </data>
+  <data name="CallRenumberHistoryLink" xml:space="preserve">
+    <value>Sök i larmnummerhistoriken</value>
+  </data>
+  <data name="CallRenumberHistory" xml:space="preserve">
+    <value>Historik för larmnummer</value>
+  </data>
+  <data name="CallRenumberNoHistory" xml:space="preserve">
+    <value>Inga matchande ändringar av larmnummer hittades.</value>
+  </data>
+  <data name="CallRenumberReturn" xml:space="preserve">
+    <value>Tillbaka till larminställningarna</value>
+  </data>
+  <data name="CallRenumberReasonRequired" xml:space="preserve">
+    <value>Skapa en ny förhandsvisning och ange en anledning innan du bekräftar.</value>
+  </data>
+  <data name="CallRenumberStale" xml:space="preserve">
+    <value>De sparade inställningarna eller larmen har ändrats. Skapa en ny förhandsvisning.</value>
+  </data>
+  <data name="CallRenumberFailed" xml:space="preserve">
+    <value>Omnumreringen kunde inte slutföras. Skapa en ny förhandsvisning.</value>
+  </data>
+  <data name="CallRenumberPreviewFailed" xml:space="preserve">
+    <value>Det gick inte att skapa förhandsvisningen av larmnumren.</value>
+  </data>
+  <data name="CallRenumberInvalidDate" xml:space="preserve">
+    <value>Välj ett datum inom det numreringsår som ska granskas.</value>
+  </data>
+  <data name="CallRenumberRange" xml:space="preserve">
+    <value>Datum i avdelningens tidszon från {0} fram till {1} (slutdatumet ingår inte).</value>
+  </data>
+  <data name="CallRenumberImpact" xml:space="preserve">
+    <value>Sparat mönster {0}. Åtgärden ändrar numren för {1} av {2} larm. Tidigare nummer förblir reserverade.</value>
+  </data>
+  <data name="CallRenumberPrior" xml:space="preserve">
+    <value>Tidigare nummer</value>
+  </data>
+  <data name="CallRenumberNew" xml:space="preserve">
+    <value>Ersättningsnummer</value>
+  </data>
+  <data name="CallRenumberChangedOn" xml:space="preserve">
+    <value>Ändrat (UTC)</value>
+  </data>
+  <data name="CallRenumberNumber" xml:space="preserve">
+    <value>Larmnummer</value>
+  </data>
+  <data name="CallRenumberCallId" xml:space="preserve">
+    <value>Larm-ID</value>
+  </data>
+  <data name="CallRenumberSearch" xml:space="preserve">
+    <value>Sök</value>
+  </data>
+  <data name="CallRenumberSettingsStale" xml:space="preserve">
+    <value>En annan sparning ändrade inställningarna för larmnumrering. Granska de aktuella inställningarna innan du sparar igen.</value>
+  </data>
+  <data name="CallRenumberJobs" xml:space="preserve">
+    <value>Jobb för omnumrering av larm</value>
+  </data>
+  <data name="CallRenumberJobSubmitted" xml:space="preserve">
+    <value>Inskickat (UTC)</value>
+  </data>
+  <data name="CallRenumberJobState" xml:space="preserve">
+    <value>Jobbstatus</value>
+  </data>
+  <data name="CallRenumberJobChanged" xml:space="preserve">
+    <value>Ändrade larm</value>
+  </data>
+  <data name="CallRenumberJobActions" xml:space="preserve">
+    <value>Åtgärder</value>
+  </data>
+  <data name="CallRenumberBusy" xml:space="preserve">
+    <value>Ett annat jobb för omnumrering av larm är fortfarande aktivt. Kontrollera dess status innan du skickar in en ny förhandsvisning.</value>
+  </data>
+  <data name="CallRenumberStateQueued" xml:space="preserve">
+    <value>Köad</value>
+  </data>
+  <data name="CallRenumberStateRefreshing" xml:space="preserve">
+    <value>Ändringarna är tillämpade. Sökindex och cacheminnen uppdateras.</value>
+  </data>
+  <data name="CallRenumberStateCompleted" xml:space="preserve">
+    <value>Slutfört</value>
+  </data>
+  <data name="CallRenumberStateCanceled" xml:space="preserve">
+    <value>Avbrutet</value>
+  </data>
+  <data name="CallRenumberStateStale" xml:space="preserve">
+    <value>Förhandsvisningen är inaktuell. Skapa en ny förhandsvisning.</value>
+  </data>
+  <data name="CallRenumberStateDenied" xml:space="preserve">
+    <value>Behörigheten har upphört</value>
+  </data>
+  <data name="CallRenumberStateFailed" xml:space="preserve">
+    <value>Misslyckades</value>
+  </data>
+  <data name="CallRenumberCancel" xml:space="preserve">
+    <value>Avbryt köad åtgärd</value>
+  </data>
+  <data name="CallRenumberRecover" xml:space="preserve">
+    <value>Granska återställning</value>
+  </data>
+  <data name="CallRenumberRecoverImpact" xml:space="preserve">
+    <value>Återställ tidigare nummer för {0} larm. En motstridig tilldelning hindrar återställningen.</value>
+  </data>
+  <data name="CallRenumberRecoveryUnavailable" xml:space="preserve">
+    <value>De tidigare numren kan inte återställas samtidigt eftersom ett larm eller nummer har ändrats.</value>
+  </data>
+  <data name="CallRenumberDownload" xml:space="preserve">
+    <value>Ladda ner hela listan med föreslagna tilldelningar</value>
+  </data>
+  <data name="DepartmentNumberingOverview" xml:space="preserve">
+    <value>Numrering inom avdelningen</value>
+  </data>
+  <data name="DepartmentNumberingCalls" xml:space="preserve">
+    <value>Larmnummer</value>
+  </data>
+  <data name="DepartmentNumberingRecords" xml:space="preserve">
+    <value>Numrering av RMS-journaler, utlämnanden och förebyggande ärenden</value>
+  </data>
+  <data name="DepartmentNumberingDocuments" xml:space="preserve">
+    <value>Arbetsorder, fakturor, anbud, tidrapporter och protokoll</value>
+  </data>
+  <data name="CallNumberApplyFloorToProposedScope" xml:space="preserve">
+    <value>Tillämpa startnumret på mönstret i det här formuläret</value>
+  </data>
+  <data name="CallNumberReassignmentPreview" xml:space="preserve">
+    <value>Förhandsvisa omtilldelning av tidigare nummer</value>
+  </data>
+  <data name="CallNumberReassignmentUnavailable" xml:space="preserve">
+    <value>Omtilldelning kräver att larmnumreringen är aktiverad, att mönstret återställer nummerserien och att avdelningens avancerade dataskydd är avstängt.</value>
+  </data>
+  <data name="CallNumberReassignmentApprovalRequired" xml:space="preserve">
+    <value>Granska förhandsvisningen och godkänn uttryckligen att befintliga larmnummer flyttas.</value>
+  </data>
+  <data name="CallNumberReassignmentImpact" xml:space="preserve">
+    <value>Befintliga nummer flyttas mellan avslutade larm. Nummer som tidigare exporterats eller delats kan komma att avse ett annat larm. Använd permanenta larm-ID:n och kontrollera nummerhistoriken.</value>
+  </data>
+  <data name="CallNumberReassignmentIneligible" xml:space="preserve">
+    <value>Åtgärden omfattar inte {0} larm under perioden.</value>
+  </data>
+  <data name="CallNumberReassignmentDonor" xml:space="preserve">
+    <value>Larm-ID som numret hämtas från</value>
+  </data>
+  <data name="CallNumberReassignmentApproval" xml:space="preserve">
+    <value>Jag har granskat listan och godkänner att befintliga nummer flyttas mellan de listade larmen.</value>
+  </data>
+  <data name="CallNumberReassignmentMode" xml:space="preserve">
+    <value>Omtilldelning av tidigare nummer</value>
+  </data>
+  <data name="CallRenumberAudit" xml:space="preserve">
+    <value>Administratör, anledning och åtgärds-ID</value>
+  </data>
+  <data name="CallRenumberAuditTitle" xml:space="preserve">
+    <value>Granskningslogg för åtgärden</value>
+  </data>
+  <data name="CallRenumberAuditActor" xml:space="preserve">
+    <value>Administratör</value>
+  </data>
+  <data name="CallRenumberAuditLegacy" xml:space="preserve">
+    <value>Åtgärden genomfördes innan granskningsloggen infördes. Ändringarna finns i larmnummerhistoriken.</value>
+  </data>
+  <data name="CallRenumberAudit_Reviewed" xml:space="preserve">
+    <value>Förhandsvisningen öppnades</value>
+  </data>
+  <data name="CallRenumberAudit_Downloaded" xml:space="preserve">
+    <value>Tilldelningslistan laddades ner</value>
+  </data>
+  <data name="CallRenumberAudit_ApprovalDenied" xml:space="preserve">
+    <value>Godkännande nekades</value>
+  </data>
+  <data name="CallRenumberAudit_ApprovalUnavailable" xml:space="preserve">
+    <value>Godkännande är inte tillgängligt</value>
+  </data>
+  <data name="CallRenumberAudit_Approved" xml:space="preserve">
+    <value>Godkänt</value>
+  </data>
+  <data name="CallRenumberAudit_Committed" xml:space="preserve">
+    <value>Numren sparades</value>
+  </data>
+  <data name="CallRenumberAudit_Completed" xml:space="preserve">
+    <value>Slutfört</value>
+  </data>
+  <data name="CallRenumberAudit_Stale" xml:space="preserve">
+    <value>Förhandsvisningen har upphört att gälla eller ändrats</value>
+  </data>
+  <data name="CallRenumberAudit_Denied" xml:space="preserve">
+    <value>Administratörsbehörigheten återkallades</value>
+  </data>
+  <data name="CallRenumberAudit_Canceled" xml:space="preserve">
+    <value>Avbrutet</value>
+  </data>
+  <data name="CallRenumberAudit_Failed" xml:space="preserve">
+    <value>Misslyckades</value>
+  </data>
+  <data name="CallRenumberAudit_Retry" xml:space="preserve">
+    <value>Ett nytt bearbetningsförsök har schemalagts</value>
+  </data>
+  <data name="CallRenumberCurrent" xml:space="preserve">
+    <value>Nuvarande tilldelning</value>
+  </data>
+  <data name="CallRenumberReviewExpired" xml:space="preserve">
+    <value>Granskningen har upphört att gälla eller förslaget har ändrats. Skapa en ny förhandsvisning.</value>
+  </data>
+  <data name="CallRenumberReviewPrevious" xml:space="preserve">
+    <value>Föregående 100 ändringar</value>
+  </data>
+  <data name="CallRenumberReviewNext" xml:space="preserve">
+    <value>Nästa 100 ändringar</value>
+  </data>
 </root>

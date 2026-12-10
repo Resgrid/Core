@@ -129,12 +129,18 @@ namespace Resgrid.Model.Reporting
 					var countedEnd = DateTime.MaxValue;
 					if (person.AssignedStartsOnUtc is DateTime assignedStart && person.AssignedEndsOnUtc is DateTime assignedEnd)
 					{
+						var occurrenceStart = occurrence.StartUtc ?? occurrence.Start.DepartmentLocalToUtc(department);
+						var occurrenceEnd = occurrence.EndUtc ?? occurrence.End.DepartmentLocalToUtc(department);
 						var clippedStart = localStart.DepartmentLocalToUtc(department);
+						if (occurrenceStart > clippedStart)
+							clippedStart = occurrenceStart;
 						if (assignedStart > clippedStart)
 							clippedStart = assignedStart;
 						if (counted > clippedStart)
 							clippedStart = counted;
 						var reportEnd = localEnd.DepartmentLocalToUtc(department);
+						if (occurrenceEnd < reportEnd)
+							reportEnd = occurrenceEnd;
 						countedEnd = assignedEnd < reportEnd ? assignedEnd : reportEnd;
 						if (countedEnd <= clippedStart)
 							continue;

@@ -7586,6 +7586,41 @@
       "Availability": "reference-only"
     },
     {
+      "Id": "field.DocumentNumberPattern.AutomaticProtocol",
+      "AreaId": "security",
+      "LabelKey": "Field.DocumentNumberPattern.AutomaticProtocol",
+      "HelpKey": "FieldHelp.DocumentNumberPattern.AutomaticProtocol",
+      "Binding": "DocumentNumberPattern.AutomaticProtocol",
+      "ValueType": "boolean",
+      "Classification": "Internal",
+      "Secret": false,
+      "Location": {
+        "Controller": "Department",
+        "Action": "DocumentNumbering",
+        "Field": null
+      },
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-09T00:00:00Z",
+      "Impact": {
+        "Risk": "Medium",
+        "AudienceKey": "Impact.Audience",
+        "OperationKey": "Area.security",
+        "TimingKey": "Impact.Timing",
+        "ReversibilityKey": "Impact.Reversal",
+        "VerificationKey": "Impact.Verify"
+      },
+      "Requires": [
+        "setting.DocumentNumberingConfig"
+      ],
+      "Affects": [],
+      "Conflicts": [],
+      "DocumentationId": "field.DocumentNumberPattern.AutomaticProtocol",
+      "DefaultValue": "false",
+      "AllowedValues": "true, false",
+      "EvidenceSource": "DocumentNumberPattern",
+      "Availability": "reference-only"
+    },
+    {
       "Id": "setting.DepartmentTerminology",
       "AreaId": "security",
       "LabelKey": "Setting.DepartmentTerminology",
@@ -8032,6 +8067,7 @@
       },
       "Requirements": [],
       "SettingIds": [
+        "field.DocumentNumberPattern.AutomaticProtocol",
         "field.DocumentNumberPattern.Kind",
         "field.DocumentNumberPattern.Pattern",
         "field.DocumentNumberPattern.SequenceWidth",
@@ -11207,6 +11243,17 @@
       "PackVersion": "2026.09.25.2",
       "Owner": "Resgrid.Core",
       "ReviewedOn": "2026-10-08T00:00:00Z"
+    },
+    {
+      "Id": "field.DocumentNumberPattern.AutomaticProtocol",
+      "Locale": "en",
+      "TitleKey": "Field.DocumentNumberPattern.AutomaticProtocol",
+      "Body": "Automatic protocol numbering. Records that a department explicitly selected an automatic protocol sequence. Older settings can leave this field off and continue to use the manual numbering fallback.",
+      "SourcePath": "docs/admin-assist/settings-reference.md",
+      "Anchor": "field-documentnumberpattern-automaticprotocol",
+      "PackVersion": "2026.09.25.2",
+      "Owner": "Resgrid.Core",
+      "ReviewedOn": "2026-12-09T00:00:00Z"
     },
     {
       "Id": "setting.DepartmentTerminology",

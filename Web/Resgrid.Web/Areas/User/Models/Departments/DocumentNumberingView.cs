@@ -18,6 +18,8 @@ namespace Resgrid.Web.Areas.User.Models.Departments
 		/// <summary>Department-local now, for the pattern previews.</summary>
 		public DateTime PreviewDate { get; set; }
 
+		public string SettingsRevision { get; set; }
+
 		public List<DocumentNumberRow> Rows { get; set; } = new List<DocumentNumberRow>();
 	}
 

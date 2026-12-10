@@ -9,6 +9,7 @@ using Resgrid.Chatbot.Models;
 using Resgrid.Framework;
 using Resgrid.Model;
 using Resgrid.Model.Messages;
+using Resgrid.Model.Repositories.Queries;
 using Resgrid.Model.Services;
 
 namespace Resgrid.Chatbot.Services
@@ -23,9 +24,11 @@ namespace Resgrid.Chatbot.Services
 		private readonly IShiftOutreachService _outreach;
 		private readonly IVacancyService _vacancies;
 		private readonly IRecallService _recalls;
+		private readonly IUnitOfWork _unitOfWork;
 
 		public TextResponseResolver(IMessageService messageService, ICalendarService calendarService,
-			IAuthorizationService authorizationService, IShiftOutreachService outreach, IVacancyService vacancies, IRecallService recalls)
+			IAuthorizationService authorizationService, IShiftOutreachService outreach, IVacancyService vacancies, IRecallService recalls,
+			IUnitOfWork unitOfWork)
 		{
 			_messageService = messageService;
 			_calendarService = calendarService;
@@ -33,6 +36,7 @@ namespace Resgrid.Chatbot.Services
 			_outreach = outreach;
 			_vacancies = vacancies;
 			_recalls = recalls;
+			_unitOfWork = unitOfWork;
 		}
 
 		public async Task<IReadOnlyList<PendingTextResponse>> GetPendingResponsesAsync(string userId,
@@ -141,12 +145,33 @@ namespace Resgrid.Chatbot.Services
 				: (int)CalendarItemAttendeeTypes.NotAttending;
 			var normalizedAnswer = isYes ? "Yes" : "No";
 
-			await _calendarService.SignupForEvent(calendarItem.CalendarItemId, session.UserId,
-				normalizedAnswer, attendeeType);
+			// Keep the attendee and the recipient (including the protected-message write) in the same transaction.
+			var ownsTransaction = _unitOfWork.Transaction == null;
+			if (ownsTransaction)
+				await _unitOfWork.CreateOrGetConnectionAsync();
 
-			recipient.Response = normalizedAnswer;
-			recipient.ReadOn ??= DateTime.UtcNow;
-			await _messageService.SaveMessageRecipientAsync(recipient);
+			var previousResponse = recipient.Response;
+			var previousReadOn = recipient.ReadOn;
+			try
+			{
+				if (await _calendarService.SignupForEvent(calendarItem.CalendarItemId, session.UserId, normalizedAnswer, attendeeType) == null)
+					throw new InvalidOperationException("The calendar attendee could not be saved.");
+
+				recipient.Response = normalizedAnswer;
+				recipient.ReadOn ??= DateTime.UtcNow;
+				if (await _messageService.SaveMessageRecipientAsync(recipient) == null)
+					throw new InvalidOperationException("The calendar RSVP message response could not be saved.");
+				if (ownsTransaction)
+					_unitOfWork.CommitChanges();
+			}
+			catch
+			{
+				if (ownsTransaction)
+					_unitOfWork.DiscardChanges();
+				recipient.Response = previousResponse;
+				recipient.ReadOn = previousReadOn;
+				throw;
+			}
 
 			return new ChatbotResponse
 			{

@@ -2739,4 +2739,186 @@
   <data name="CallNumberEarlierNumbers" xml:space="preserve">
     <value>{0} calls logged since {1} still have numbers from before the numbering year, year name or pattern changed. Renumber this year's calls to give them this year's numbers.</value>
   </data>
+  <data name="CallRenumberPreview" xml:space="preserve">
+    <value>Preview call renumbering</value>
+  </data>
+  <data name="CallRenumberDate" xml:space="preserve">
+    <value>Date in the numbering year (UTC)</value>
+  </data>
+  <data name="CallRenumberDateHelp" xml:space="preserve">
+    <value>Leave the date blank for the current numbering year. The preview uses the saved template.</value>
+  </data>
+  <data name="CallRenumberSaveFirst" xml:space="preserve">
+    <value>Save changes before previewing</value>
+  </data>
+  <data name="CallRenumberReview" xml:space="preserve">
+    <value>Review call renumbering</value>
+  </data>
+  <data name="CallRenumberReason" xml:space="preserve">
+    <value>Reason for changing these call numbers</value>
+  </data>
+  <data name="CallRenumberApply" xml:space="preserve">
+    <value>Apply these number changes</value>
+  </data>
+  <data name="CallRenumberHistoryLink" xml:space="preserve">
+    <value>Look up call number history</value>
+  </data>
+  <data name="CallRenumberHistory" xml:space="preserve">
+    <value>Call number history</value>
+  </data>
+  <data name="CallRenumberNoHistory" xml:space="preserve">
+    <value>No matching call number changes were found.</value>
+  </data>
+  <data name="CallRenumberReturn" xml:space="preserve">
+    <value>Return to Call Settings</value>
+  </data>
+  <data name="CallRenumberReasonRequired" xml:space="preserve">
+    <value>Generate a new preview and enter a reason before confirming.</value>
+  </data>
+  <data name="CallRenumberStale" xml:space="preserve">
+    <value>The saved configuration or calls changed. Generate a new preview.</value>
+  </data>
+  <data name="CallRenumberFailed" xml:space="preserve">
+    <value>The renumbering could not be completed. Generate a new preview.</value>
+  </data>
+  <data name="CallRenumberPreviewFailed" xml:space="preserve">
+    <value>The call number preview could not be prepared.</value>
+  </data>
+  <data name="CallRenumberInvalidDate" xml:space="preserve">
+    <value>Choose a date in the numbering year to review.</value>
+  </data>
+  <data name="CallRenumberRange" xml:space="preserve">
+    <value>Department-local dates from {0} up to {1}.</value>
+  </data>
+  <data name="CallRenumberImpact" xml:space="preserve">
+    <value>Saved template {0}. The operation changes {1} of {2} calls. Earlier numbers remain reserved.</value>
+  </data>
+  <data name="CallRenumberPrior" xml:space="preserve">
+    <value>Previous number</value>
+  </data>
+  <data name="CallRenumberNew" xml:space="preserve">
+    <value>Replacement number</value>
+  </data>
+  <data name="CallRenumberChangedOn" xml:space="preserve">
+    <value>Changed at (UTC)</value>
+  </data>
+  <data name="CallRenumberNumber" xml:space="preserve">
+    <value>Call number</value>
+  </data>
+  <data name="CallRenumberCallId" xml:space="preserve">
+    <value>Call ID</value>
+  </data>
+  <data name="CallRenumberSearch" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="CallRenumberSettingsStale" xml:space="preserve">
+    <value>Another save changed the call numbering settings. Review the current settings before saving again.</value>
+  </data>
+  <data name="CallRenumberJobs" xml:space="preserve"><value>Call renumbering jobs</value></data>
+  <data name="CallRenumberJobSubmitted" xml:space="preserve"><value>Submitted (UTC)</value></data>
+  <data name="CallRenumberJobState" xml:space="preserve"><value>Status</value></data>
+  <data name="CallRenumberJobChanged" xml:space="preserve"><value>Calls changed</value></data>
+  <data name="CallRenumberJobActions" xml:space="preserve"><value>Actions</value></data>
+  <data name="CallRenumberBusy" xml:space="preserve"><value>Another call renumbering job is still active. Check its status before submitting a new preview.</value></data>
+  <data name="CallRenumberStateQueued" xml:space="preserve"><value>Queued</value></data>
+  <data name="CallRenumberStateRefreshing" xml:space="preserve"><value>Applied. Refreshing search and caches.</value></data>
+  <data name="CallRenumberStateCompleted" xml:space="preserve"><value>Completed</value></data>
+  <data name="CallRenumberStateCanceled" xml:space="preserve"><value>Canceled</value></data>
+  <data name="CallRenumberStateStale" xml:space="preserve"><value>Stale. Generate a new preview.</value></data>
+  <data name="CallRenumberStateDenied" xml:space="preserve"><value>Authorization expired</value></data>
+  <data name="CallRenumberStateFailed" xml:space="preserve"><value>Failed</value></data>
+  <data name="CallRenumberCancel" xml:space="preserve"><value>Cancel queued operation</value></data>
+  <data name="CallRenumberRecover" xml:space="preserve"><value>Review recovery</value></data>
+  <data name="CallRenumberRecoverImpact" xml:space="preserve"><value>Restore the previous numbers for {0} calls. A conflicting assignment blocks recovery.</value></data>
+  <data name="CallRenumberRecoveryUnavailable" xml:space="preserve"><value>The previous numbers cannot be restored together because a call or number has changed.</value></data>
+  <data name="CallRenumberDownload" xml:space="preserve"><value>Download the complete proposed mapping</value></data>
+  <data name="DepartmentNumberingOverview" xml:space="preserve"><value>Department numbering</value></data>
+  <data name="DepartmentNumberingCalls" xml:space="preserve"><value>Call numbers</value></data>
+  <data name="DepartmentNumberingRecords" xml:space="preserve"><value>RMS records, disclosure and prevention numbers</value></data>
+  <data name="DepartmentNumberingDocuments" xml:space="preserve"><value>Work orders, invoices, bids, time reports and protocols</value></data>
+  <data name="CallNumberApplyFloorToProposedScope" xml:space="preserve"><value>Apply the starting number to the template in this form</value></data>
+  <data name="CallNumberReassignmentPreview" xml:space="preserve">
+    <value>Preview historical number reassignment</value>
+  </data>
+  <data name="CallNumberReassignmentUnavailable" xml:space="preserve">
+    <value>Reassignment requires an activated call numbering family, a resetting pattern, and a department without active Advanced Data Protection.</value>
+  </data>
+  <data name="CallNumberReassignmentApprovalRequired" xml:space="preserve">
+    <value>Review the reassignment preview and explicitly approve the transfer of existing call numbers.</value>
+  </data>
+  <data name="CallNumberReassignmentImpact" xml:space="preserve">
+    <value>Existing numbers will move between closed calls. Previously exported or shared numbers may refer to a different call. Use permanent call IDs and consult number history.</value>
+  </data>
+  <data name="CallNumberReassignmentIneligible" xml:space="preserve">
+    <value>{0} calls in this period are excluded from this operation.</value>
+  </data>
+  <data name="CallNumberReassignmentDonor" xml:space="preserve">
+    <value>Number from call ID</value>
+  </data>
+  <data name="CallNumberReassignmentApproval" xml:space="preserve">
+    <value>I reviewed the mapping and approve transferring these existing numbers between the listed calls.</value>
+  </data>
+  <data name="CallNumberReassignmentMode" xml:space="preserve">
+    <value>Historical reassignment</value>
+  </data>
+  <data name="CallRenumberAudit" xml:space="preserve">
+    <value>Administrator, reason and operation ID</value>
+  </data>
+  <data name="CallRenumberAuditTitle" xml:space="preserve">
+    <value>Operation audit</value>
+  </data>
+  <data name="CallRenumberAuditActor" xml:space="preserve">
+    <value>Administrator</value>
+  </data>
+  <data name="CallRenumberAuditLegacy" xml:space="preserve">
+    <value>This operation predates the operation audit. Its call changes are available in Call Number History.</value>
+  </data>
+  <data name="CallRenumberAudit_Reviewed" xml:space="preserve">
+    <value>Preview opened</value>
+  </data>
+  <data name="CallRenumberAudit_Downloaded" xml:space="preserve">
+    <value>Mapping downloaded</value>
+  </data>
+  <data name="CallRenumberAudit_ApprovalDenied" xml:space="preserve">
+    <value>Approval denied</value>
+  </data>
+  <data name="CallRenumberAudit_ApprovalUnavailable" xml:space="preserve">
+    <value>Approval unavailable</value>
+  </data>
+  <data name="CallRenumberAudit_Approved" xml:space="preserve">
+    <value>Approved</value>
+  </data>
+  <data name="CallRenumberAudit_Committed" xml:space="preserve">
+    <value>Numbers committed</value>
+  </data>
+  <data name="CallRenumberAudit_Completed" xml:space="preserve">
+    <value>Completed</value>
+  </data>
+  <data name="CallRenumberAudit_Stale" xml:space="preserve">
+    <value>Preview expired or changed</value>
+  </data>
+  <data name="CallRenumberAudit_Denied" xml:space="preserve">
+    <value>Administrator access revoked</value>
+  </data>
+  <data name="CallRenumberAudit_Canceled" xml:space="preserve">
+    <value>Canceled</value>
+  </data>
+  <data name="CallRenumberAudit_Failed" xml:space="preserve">
+    <value>Failed</value>
+  </data>
+  <data name="CallRenumberAudit_Retry" xml:space="preserve">
+    <value>Worker retry scheduled</value>
+  </data>
+  <data name="CallRenumberCurrent" xml:space="preserve">
+    <value>Current assignment</value>
+  </data>
+  <data name="CallRenumberReviewExpired" xml:space="preserve">
+    <value>This review has expired or the proposed changes have changed. Generate a new preview.</value>
+  </data>
+  <data name="CallRenumberReviewPrevious" xml:space="preserve">
+    <value>Previous 100 changes</value>
+  </data>
+  <data name="CallRenumberReviewNext" xml:space="preserve">
+    <value>Next 100 changes</value>
+  </data>
 </root>

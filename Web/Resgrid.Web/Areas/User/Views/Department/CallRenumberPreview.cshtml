@@ -1,0 +1,74 @@
+@model Resgrid.Model.CallNumberRenumberPreview
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Department.Department> localizer
+@{
+    ViewBag.Title = localizer["CallRenumberReview"].Value;
+    var reviewId = ViewData["ReviewId"];
+    var page = (int)(ViewData["ReviewPage"] ?? 1);
+}
+
+<div class="wrapper wrapper-content">
+    <h2>@localizer["CallRenumberReview"]</h2>
+    <p>@localizer["CallRenumberRange", Model.From.ToString("D"), Model.Before.ToString("D")]</p>
+    @if (Model.IsRecovery)
+    {
+        <p>@localizer["CallRenumberRecoverImpact", Model.Changes.Count]</p>
+    }
+    else
+    {
+        <p>@localizer["CallRenumberImpact", Model.Pattern, Model.Changes.Count, Model.Calls]</p>
+    }
+    @if (Model.IsReassignment)
+    {
+        <div class="alert alert-warning">@localizer["CallNumberReassignmentImpact"]</div>
+    }
+    @if (Model.IneligibleCalls > 0)
+    {
+        <p>@localizer["CallNumberReassignmentIneligible", Model.IneligibleCalls]</p>
+    }
+    @if (Model.Changes.Count > 0)
+    {
+        <table class="table table-striped">
+            <thead><tr>
+                <th scope="col">@localizer["CallRenumberCallId"]</th><th scope="col">@localizer["CallRenumberPrior"]</th><th scope="col">@localizer["CallRenumberNew"]</th>
+                @if (Model.IsReassignment)
+                {
+                    <th scope="col">@localizer["CallNumberReassignmentDonor"]</th>
+                }
+            </tr></thead>
+            <tbody>
+            @foreach (var change in Model.Changes.Skip((page - 1) * 100).Take(100))
+            {
+                <tr>
+                    <td>@change.CallId</td><td><code>@change.PreviousNumber</code></td><td><code>@change.Number</code></td>
+                    @if (Model.IsReassignment)
+                    {
+                        <td>@change.FromCallId</td>
+                    }
+                </tr>
+            }
+            </tbody>
+        </table>
+        @if (page > 1)
+        {
+            <a asp-action="ReviewCallRenumbering" asp-route-jobId="@reviewId" asp-route-page="@(page - 1)">@localizer["CallRenumberReviewPrevious"]</a>
+        }
+        @if (page * 100 < Model.Changes.Count)
+        {
+            <a asp-action="ReviewCallRenumbering" asp-route-jobId="@reviewId" asp-route-page="@(page + 1)">@localizer["CallRenumberReviewNext"]</a>
+        }
+        <a asp-action="DownloadCallRenumberPreview" asp-route-jobId="@reviewId">@localizer["CallRenumberDownload"]</a>
+        <form asp-action="RenumberCallNumbers" method="post">
+            <input type="hidden" name="jobId" value="@reviewId" />
+            <label for="renumber-reason">@localizer["CallRenumberReason"]</label>
+            <textarea id="renumber-reason" name="reason" class="form-control" maxlength="400" required></textarea>
+            @if (Model.IsReassignment)
+            {
+                <div class="checkbox">
+                    <label><input type="checkbox" name="approveReassignment" value="true" required /> @localizer["CallNumberReassignmentApproval"]</label>
+                </div>
+            }
+            <button type="submit" class="btn btn-primary">@localizer["CallRenumberApply"]</button>
+        </form>
+    }
+    <a asp-action="CallSettings">@localizer["CallRenumberReturn"]</a>
+</div>

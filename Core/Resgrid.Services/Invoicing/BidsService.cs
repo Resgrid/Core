@@ -156,27 +156,48 @@ namespace Resgrid.Services.Invoicing
 			var schedule = await _rateSchedules.GetEffectiveScheduleForContactAsync(contactId, departmentId, contract?.ServiceContractId);
 
 			var now = DateTime.UtcNow;
-			var bid = new Bid
+			var saved = await TransactionAsync(async () =>
 			{
-				DepartmentId = departmentId,
-				BidNumber = await _sequence.GetNextNumberAsync(departmentId, cancellationToken),
-				ContactId = contactId,
-				CustomerBillingProfileId = profile?.CustomerBillingProfileId,
-				ServiceContractId = contract?.ServiceContractId,
-				RateScheduleId = schedule?.RateScheduleId,
-				Title = string.IsNullOrWhiteSpace(title) ? $"Bid for {contact.Name}" : title.Trim(),
-				Status = (int)BidStatuses.Draft,
-				// Decision 14: the discount cascades contract → profile; the bid may still override it.
-				DiscountPercent = contract?.DiscountPercent ?? profile?.DefaultDiscountPercent,
-				ValidUntil = now.Date.AddDays(30),
-				AddedOn = now,
-				AddedByUserId = userId
-			};
-			// The int stays the unique, ordered bid id; the number people see is the department's pattern (setting 117) or that int.
-			bid.DisplayNumber = (_documentNumbering == null ? null : await _documentNumbering.TakeCustomNumberAsync(departmentId, DocumentNumberKinds.Bid, now, cancellationToken))
-				?? bid.BidNumber.ToString(System.Globalization.CultureInfo.InvariantCulture);
-			var saved = await _bids.SaveOrUpdateAsync(bid, cancellationToken);
-			if (_searchProjections?.Value != null) await _searchProjections.Value.ProjectBidAsync(bid, cancellationToken);
+				var bid = new Bid
+				{
+					DepartmentId = departmentId,
+					BidNumber = await _sequence.GetNextNumberAsync(departmentId, cancellationToken),
+					ContactId = contactId,
+					CustomerBillingProfileId = profile?.CustomerBillingProfileId,
+					ServiceContractId = contract?.ServiceContractId,
+					RateScheduleId = schedule?.RateScheduleId,
+					Title = string.IsNullOrWhiteSpace(title) ? $"Bid for {contact.Name}" : title.Trim(),
+					Status = (int)BidStatuses.Draft,
+					// Decision 14: the discount cascades contract → profile; the bid may still override it.
+					DiscountPercent = contract?.DiscountPercent ?? profile?.DefaultDiscountPercent,
+					ValidUntil = now.Date.AddDays(30),
+					AddedOn = now,
+					AddedByUserId = userId
+				};
+				// The int stays the unique, ordered bid id; the number people see is the department's pattern (setting 117) or that int.
+				bid.DisplayNumber = _documentNumbering == null ? null
+					: await _documentNumbering.TakeCustomNumberAsync(departmentId, DocumentNumberKinds.Bid, now, cancellationToken);
+				if (bid.DisplayNumber == null)
+				{
+					var floor = _documentNumbering == null ? 0 : await _documentNumbering.GetBuiltInFloorAsync(departmentId, DocumentNumberKinds.Bid, now);
+					if (floor > bid.BidNumber)
+						bid.BidNumber = await _sequence.TakeNextAtLeastAsync(departmentId, floor, cancellationToken);
+					for (var attempt = 0; attempt < DepartmentNumberAllocation.MaximumAttempts; attempt++)
+					{
+						var number = bid.BidNumber.ToString(System.Globalization.CultureInfo.InvariantCulture);
+						if (_documentNumbering == null || await _documentNumbering.TryReserveAsync(departmentId, DocumentNumberKinds.Bid, number, cancellationToken))
+						{
+							bid.DisplayNumber = number;
+							break;
+						}
+						bid.BidNumber = await _sequence.GetNextNumberAsync(departmentId, cancellationToken);
+					}
+					if (bid.DisplayNumber == null)
+						throw new InvalidOperationException("The numbering scope has too many occupied values.");
+				}
+				return await _bids.SaveOrUpdateAsync(bid, cancellationToken);
+			}, cancellationToken);
+			if (_searchProjections?.Value != null) await _searchProjections.Value.ProjectBidAsync(saved, cancellationToken);
 			Audit(departmentId, userId, AuditLogTypes.BidCreated, ipAddress, userAgent, null, saved);
 			await PublishAsync(saved, WorkflowTriggerEventType.BidCreated, null, cancellationToken);
 			return await GetBidByIdAsync(saved.BidId, departmentId);

@@ -702,18 +702,21 @@ namespace Resgrid.Repositories.DataRepository
 			: base(connectionProvider, sqlConfiguration, unitOfWork, queryFactory) { }
 
 		public Task<int> NextAsync(int departmentId, string kind, int year, CancellationToken cancellationToken = default)
+			=> TakeNextAtLeastAsync(departmentId, kind, year, 1, cancellationToken);
+
+		public Task<int> TakeNextAtLeastAsync(int departmentId, string kind, int year, int minimum, CancellationToken cancellationToken = default)
 		{
-			var p = new { Id = Guid.NewGuid().ToString(), DepartmentId = departmentId, Kind = kind, Year = year, Now = DateTime.UtcNow };
+			var p = new { Id = Guid.NewGuid().ToString(), DepartmentId = departmentId, Kind = kind, Year = year, Minimum = Math.Max(minimum, 1), Now = DateTime.UtcNow };
 			var sql = IsPostgres
 				? $@"INSERT INTO {Tbl("RmsPreventionSequences")} ({Cols("RmsPreventionSequenceId", "DepartmentId", "Kind", "Year", "LastValue", "ModifiedOn")}
-					VALUES ({P}Id, {P}DepartmentId, {P}Kind, {P}Year, 1, {P}Now)
-					ON CONFLICT ({Cols("DepartmentId", "Kind", "Year")}) DO UPDATE SET {Col("LastValue")} = {Tbl("RmsPreventionSequences")}.{Col("LastValue")} + 1, {Col("ModifiedOn")} = {P}Now
+					VALUES ({P}Id, {P}DepartmentId, {P}Kind, {P}Year, @Minimum, {P}Now)
+					ON CONFLICT ({Cols("DepartmentId", "Kind", "Year")}) DO UPDATE SET {Col("LastValue")} = GREATEST({Tbl("RmsPreventionSequences")}.{Col("LastValue")} + 1, EXCLUDED.{Col("LastValue")}), {Col("ModifiedOn")} = {P}Now
 					RETURNING {Col("LastValue")}"
 				: $@"MERGE {Tbl("RmsPreventionSequences")} WITH (HOLDLOCK) AS target
 					USING (SELECT {P}DepartmentId AS DepartmentId, {P}Kind AS Kind, {P}Year AS Year) AS source
 					ON target.[DepartmentId] = source.DepartmentId AND target.[Kind] = source.Kind AND target.[Year] = source.Year
-					WHEN MATCHED THEN UPDATE SET [LastValue] = target.[LastValue] + 1, [ModifiedOn] = {P}Now
-					WHEN NOT MATCHED THEN INSERT ([RmsPreventionSequenceId], [DepartmentId], [Kind], [Year], [LastValue], [ModifiedOn]) VALUES ({P}Id, {P}DepartmentId, {P}Kind, {P}Year, 1, {P}Now)
+					WHEN MATCHED THEN UPDATE SET [LastValue] = CASE WHEN target.[LastValue] < @Minimum THEN @Minimum ELSE target.[LastValue] + 1 END, [ModifiedOn] = {P}Now
+					WHEN NOT MATCHED THEN INSERT ([RmsPreventionSequenceId], [DepartmentId], [Kind], [Year], [LastValue], [ModifiedOn]) VALUES ({P}Id, {P}DepartmentId, {P}Kind, {P}Year, @Minimum, {P}Now)
 					OUTPUT inserted.[LastValue];";
 			return ScalarAsync<int>(sql, p, cancellationToken);
 		}

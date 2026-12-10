@@ -141,7 +141,6 @@ namespace Resgrid.Services.Records
 				entity = new RmsOccupancy
 				{
 					RmsOccupancyId = Guid.NewGuid().ToString(), DepartmentId = departmentId, ProtectionId = Guid.NewGuid().ToString(),
-					OccupancyNumber = await _gate.NextNumberAsync(departmentId, RmsPreventionNumberKinds.Occupancy, now, cancellationToken),
 					Status = (int)RmsOccupancyStatus.Active, CreatedOn = now, CreatedByUserId = userId, RowVersion = 1
 				};
 			}
@@ -166,6 +165,8 @@ namespace Resgrid.Services.Records
 			_unitOfWork.CreateOrGetConnection();
 			try
 			{
+				if (isNew)
+					entity.OccupancyNumber = await _gate.NextNumberAsync(departmentId, RmsPreventionNumberKinds.Occupancy, now, cancellationToken);
 				await _protection.ProtectOccupancyAsync(departmentId, entity, isNew ? null : existing, userId, cancellationToken);
 				if (isNew) await _occupancies.InsertAsync(entity, cancellationToken, true);
 				else await _occupancies.UpdateAsync(entity, cancellationToken, true);
@@ -572,6 +573,7 @@ namespace Resgrid.Services.Records
 			{
 				if (created)
 				{
+					occupancy.OccupancyNumber = await _gate.NextNumberAsync(departmentId, RmsPreventionNumberKinds.Occupancy, now, cancellationToken);
 					var plaintext = PlaintextSnapshot<RmsOccupancy>.Take(occupancy, RmsProtectedFields.Occupancies);
 					await _protection.ProtectOccupancyAsync(departmentId, occupancy, null, userId, cancellationToken);
 					await _occupancies.InsertAsync(occupancy, cancellationToken, true);
@@ -620,7 +622,6 @@ namespace Resgrid.Services.Records
 			var occupancy = new RmsOccupancy
 			{
 				RmsOccupancyId = Guid.NewGuid().ToString(), DepartmentId = departmentId, ProtectionId = Guid.NewGuid().ToString(),
-				OccupancyNumber = await _gate.NextNumberAsync(departmentId, RmsPreventionNumberKinds.Occupancy, now, cancellationToken),
 				Name = candidate.SourceDisplayName ?? "Occupancy", Status = (int)RmsOccupancyStatus.Active, Latitude = candidate.Latitude, Longitude = candidate.Longitude,
 				NormalizedAddress = candidate.NormalizedAddress, CreatedOn = now, CreatedByUserId = userId, ModifiedOn = now, ModifiedByUserId = userId, RowVersion = 1
 			};

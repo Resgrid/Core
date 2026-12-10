@@ -171,8 +171,26 @@ namespace Resgrid.Services.Invoicing
 					AddedOn = DateTime.UtcNow, AddedByUserId = userId
 				};
 				// The int stays the unique, ordered report id; the number people see is the department's pattern (setting 117) or that int.
-				report.DisplayNumber = (_documentNumbering == null ? null : await _documentNumbering.TakeCustomNumberAsync(departmentId, DocumentNumberKinds.TimeReport, report.AddedOn, cancellationToken))
-					?? report.ReportNumber.ToString(System.Globalization.CultureInfo.InvariantCulture);
+				report.DisplayNumber = _documentNumbering == null ? null
+					: await _documentNumbering.TakeCustomNumberAsync(departmentId, DocumentNumberKinds.TimeReport, report.AddedOn, cancellationToken);
+				if (report.DisplayNumber == null)
+				{
+					var floor = _documentNumbering == null ? 0 : await _documentNumbering.GetBuiltInFloorAsync(departmentId, DocumentNumberKinds.TimeReport, report.AddedOn);
+					if (floor > report.ReportNumber)
+						report.ReportNumber = await _sequence.TakeNextAtLeastAsync(departmentId, floor, cancellationToken);
+					for (var attempt = 0; attempt < DepartmentNumberAllocation.MaximumAttempts; attempt++)
+					{
+						var number = report.ReportNumber.ToString(System.Globalization.CultureInfo.InvariantCulture);
+						if (_documentNumbering == null || await _documentNumbering.TryReserveAsync(departmentId, DocumentNumberKinds.TimeReport, number, cancellationToken))
+						{
+							report.DisplayNumber = number;
+							break;
+						}
+						report.ReportNumber = await _sequence.GetNextNumberAsync(departmentId, cancellationToken);
+					}
+					if (report.DisplayNumber == null)
+						throw new InvalidOperationException("The numbering scope has too many occupied values.");
+				}
 				var saved = await _reports.SaveOrUpdateAsync(report, cancellationToken);
 
 				// Prefill: one Deployment entry per active subject in the report's scope, copying the most recent earlier span for the same subject when there is one.

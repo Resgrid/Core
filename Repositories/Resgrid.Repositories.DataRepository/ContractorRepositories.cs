@@ -203,19 +203,22 @@ namespace Resgrid.Repositories.DataRepository
 			: base(connectionProvider, sqlConfiguration, unitOfWork, queryFactory) { }
 
 		public Task<int> GetNextNumberAsync(int departmentId, CancellationToken cancellationToken = default)
+			=> TakeNextAtLeastAsync(departmentId, 1, cancellationToken);
+
+		public Task<int> TakeNextAtLeastAsync(int departmentId, int minimum, CancellationToken cancellationToken = default)
 		{
 			// The invoice/time-report sequence precedent: one atomic statement that inserts the row on first use (handing out 1) or advances it.
 			string sql;
 			if (IsPostgres)
-				sql = $"INSERT INTO {Tbl("BidNumberSequences")} ({Col("DepartmentId")}, {Col("NextBidNumber")}) VALUES ({P}DepartmentId, 2) " +
-					  $"ON CONFLICT ({Col("DepartmentId")}) DO UPDATE SET {Col("NextBidNumber")} = {Tbl("BidNumberSequences")}.{Col("NextBidNumber")} + 1 " +
+				sql = $"INSERT INTO {Tbl("BidNumberSequences")} ({Col("DepartmentId")}, {Col("NextBidNumber")}) VALUES ({P}DepartmentId, @Minimum + 1) " +
+					  $"ON CONFLICT ({Col("DepartmentId")}) DO UPDATE SET {Col("NextBidNumber")} = GREATEST({Tbl("BidNumberSequences")}.{Col("NextBidNumber")} + 1, EXCLUDED.{Col("NextBidNumber")}) " +
 					  $"RETURNING {Col("NextBidNumber")} - 1";
 			else
 				sql = $"MERGE {Tbl("BidNumberSequences")} WITH (HOLDLOCK) AS t USING (SELECT {P}DepartmentId AS DepartmentId) AS s ON t.[DepartmentId] = s.DepartmentId " +
-					  "WHEN MATCHED THEN UPDATE SET [NextBidNumber] = t.[NextBidNumber] + 1 " +
-					  "WHEN NOT MATCHED THEN INSERT ([DepartmentId], [NextBidNumber]) VALUES (s.DepartmentId, 2) " +
+					  "WHEN MATCHED THEN UPDATE SET [NextBidNumber] = CASE WHEN t.[NextBidNumber] < @Minimum THEN @Minimum ELSE t.[NextBidNumber] END + 1 " +
+					  "WHEN NOT MATCHED THEN INSERT ([DepartmentId], [NextBidNumber]) VALUES (s.DepartmentId, @Minimum + 1) " +
 					  "OUTPUT inserted.[NextBidNumber] - 1;";
-			return ScalarAsync<int>(sql, new { DepartmentId = departmentId }, cancellationToken);
+			return ScalarAsync<int>(sql, new { DepartmentId = departmentId, Minimum = Math.Clamp(minimum, 1, int.MaxValue - 1) }, cancellationToken);
 		}
 	}
 }

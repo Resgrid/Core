@@ -830,12 +830,17 @@ namespace Resgrid.Repositories.DataRepository
 
 		public async Task<List<LmsMediaAsset>> GetByIdsAsync(int departmentId, IEnumerable<int> assetIds)
 		{
-			var ids = InListValue(assetIds.Distinct());
+			var ids = assetIds.Distinct().ToArray();
 			if (ids.Length == 0)
 				return [];
-			return (await QueryAsync<LmsMediaAsset>(
-				$"SELECT * FROM {Tbl("LmsMediaAssets")} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {InList("LmsMediaAssetId", "Ids")}",
-				new { DepartmentId = departmentId, Ids = ids })).ToList();
+
+			// PostgreSQL binds one array. SQL Server also binds the department and expands the IDs to individual parameters.
+			var assets = new List<LmsMediaAsset>();
+			foreach (var batch in ids.Chunk(IsPostgres ? ids.Length : 2000))
+				assets.AddRange(await QueryAsync<LmsMediaAsset>(
+					$"SELECT * FROM {Tbl("LmsMediaAssets")} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {InList("LmsMediaAssetId", "Ids")}",
+					new { DepartmentId = departmentId, Ids = batch }));
+			return assets;
 		}
 
 		public async Task<List<LmsMediaAsset>> GetForDepartmentAsync(int departmentId)

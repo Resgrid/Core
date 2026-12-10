@@ -402,6 +402,28 @@ namespace Resgrid.Tests.Services
 		}
 
 		[Test]
+		public async Task Website_leaflet_uses_the_self_hosted_tiles_when_the_key_is_missing_and_keeps_explicit_urls()
+		{
+			var previousRasterUrl = MappingConfig.SelfHostedRasterTileUrl;
+			try
+			{
+				MappingConfig.WebsiteOSMKey = "";
+				MappingConfig.LeafletTileUrl = "https://tiles.example.com/{{z}}/{{x}}/{{y}}.png?key={0}";
+				MappingConfig.SelfHostedRasterTileUrl = "https://tiles.internal/{{z}}/{{x}}/{{y}}.png";
+				var fallback = await _service.GetMapConfigForDepartmentAsync(7, InfoConfig.WebsiteKey);
+				fallback.TileUrl.Should().Be("https://tiles.internal/{z}/{x}/{y}.png");
+
+				MappingConfig.LeafletTileUrl = "https://custom.example.com/{z}/{x}/{y}.png";
+				var explicitTiles = await _service.GetMapConfigForDepartmentAsync(7, InfoConfig.WebsiteKey);
+				explicitTiles.TileUrl.Should().Be(MappingConfig.LeafletTileUrl);
+			}
+			finally
+			{
+				MappingConfig.SelfHostedRasterTileUrl = previousRasterUrl;
+			}
+		}
+
+		[Test]
 		public async Task should_fall_back_to_mapbox_system_config_when_website_mode_is_mapbox()
 		{
 			MappingConfig.WebsiteMapMode = MappingConfig.MapboxMapProvider;

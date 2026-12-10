@@ -4727,4 +4727,7 @@
   <data name="Choice.aquatic" xml:space="preserve">
     <value>Ratownictwo wodne</value>
   </data>
+  <data name="ConfigKind.alarm-request" xml:space="preserve">
+    <value>Wniosek o czujkę</value>
+  </data>
 </root>

@@ -317,25 +317,28 @@ namespace Resgrid.Repositories.DataRepository
 			: base(connectionProvider, sqlConfiguration, unitOfWork, queryFactory) { }
 
 		public Task<int> GetNextNumberAsync(int departmentId, CancellationToken cancellationToken = default)
+			=> TakeNextAtLeastAsync(departmentId, 1, cancellationToken);
+
+		public Task<int> TakeNextAtLeastAsync(int departmentId, int minimum, CancellationToken cancellationToken = default)
 		{
 			// The row stores the NEXT number to hand out. Both statements insert the row on first use (handing out 1)
 			// and otherwise advance it, returning the number that was handed out, in a single atomic statement.
 			string sql;
 			if (IsPostgres)
 			{
-				sql = $"INSERT INTO {Tbl("InvoiceNumberSequences")} ({Col("DepartmentId")}, {Col("NextInvoiceNumber")}) VALUES ({P}DepartmentId, 2) " +
-					  $"ON CONFLICT ({Col("DepartmentId")}) DO UPDATE SET {Col("NextInvoiceNumber")} = {Tbl("InvoiceNumberSequences")}.{Col("NextInvoiceNumber")} + 1 " +
+				sql = $"INSERT INTO {Tbl("InvoiceNumberSequences")} ({Col("DepartmentId")}, {Col("NextInvoiceNumber")}) VALUES ({P}DepartmentId, @Minimum + 1) " +
+					  $"ON CONFLICT ({Col("DepartmentId")}) DO UPDATE SET {Col("NextInvoiceNumber")} = GREATEST({Tbl("InvoiceNumberSequences")}.{Col("NextInvoiceNumber")} + 1, EXCLUDED.{Col("NextInvoiceNumber")}) " +
 					  $"RETURNING {Col("NextInvoiceNumber")} - 1";
 			}
 			else
 			{
 				sql = $"MERGE {Tbl("InvoiceNumberSequences")} WITH (HOLDLOCK) AS t USING (SELECT {P}DepartmentId AS DepartmentId) AS s ON t.[DepartmentId] = s.DepartmentId " +
-					  "WHEN MATCHED THEN UPDATE SET [NextInvoiceNumber] = t.[NextInvoiceNumber] + 1 " +
-					  "WHEN NOT MATCHED THEN INSERT ([DepartmentId], [NextInvoiceNumber]) VALUES (s.DepartmentId, 2) " +
+					  "WHEN MATCHED THEN UPDATE SET [NextInvoiceNumber] = CASE WHEN t.[NextInvoiceNumber] < @Minimum THEN @Minimum ELSE t.[NextInvoiceNumber] END + 1 " +
+					  "WHEN NOT MATCHED THEN INSERT ([DepartmentId], [NextInvoiceNumber]) VALUES (s.DepartmentId, @Minimum + 1) " +
 					  "OUTPUT inserted.[NextInvoiceNumber] - 1;";
 			}
 
-			return ScalarAsync<int>(sql, new { DepartmentId = departmentId }, cancellationToken);
+			return ScalarAsync<int>(sql, new { DepartmentId = departmentId, Minimum = Math.Clamp(minimum, 1, int.MaxValue - 1) }, cancellationToken);
 		}
 	}
 

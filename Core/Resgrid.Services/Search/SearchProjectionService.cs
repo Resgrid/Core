@@ -121,6 +121,15 @@ namespace Resgrid.Services.Search
 		public Task ProjectCallAsync(Call call, CancellationToken cancellationToken = default)
 			=> Guarded(SearchEntityTypes.Call, call?.DepartmentId ?? 0, call?.CallId.ToString(), call != null && call.IsDeleted, () => BuildCallAsync(call), cancellationToken);
 
+		public async Task ProjectCallForMaintenanceAsync(Call call, CancellationToken cancellationToken)
+		{
+			var projection = await BuildCallAsync(call);
+			if (projection == null)
+				await _projections.SoftDeleteAsync(call.DepartmentId, SearchEntityTypes.Call, call.CallId.ToString(), cancellationToken);
+			else
+				await _projections.UpsertAsync(projection, cancellationToken);
+		}
+
 		public Task ProjectUnitAsync(Unit unit, CancellationToken cancellationToken = default)
 			=> Guarded(SearchEntityTypes.Unit, unit?.DepartmentId ?? 0, unit?.UnitId.ToString(), unit != null && unit.IsDeleted, () => BuildUnitAsync(unit), cancellationToken);
 

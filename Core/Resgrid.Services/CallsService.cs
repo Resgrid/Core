@@ -5,6 +5,7 @@ using System.Net;
 using Resgrid.Model;
 using Resgrid.Model.Providers;
 using Resgrid.Model.Repositories;
+using Resgrid.Model.Repositories.Queries;
 using Resgrid.Model.Search;
 using Resgrid.Model.Services;
 using Resgrid.Model.Identity;
@@ -17,7 +18,8 @@ namespace Resgrid.Services
 {
 	public class CallsService : ICallsService
 	{
-		private static string CacheKey = "Call_{0}";
+		internal static string GetCallCacheKey(int callId) => $"Call_{callId}";
+		internal static string GetCallNumberVersionKey(int callId) => $"CallNumberVersion_{callId}";
 		private static string CallPrioritiesCacheKey = "CallPriosForDep_{0}";
 		private static TimeSpan CacheLength = TimeSpan.FromDays(3);
 		private static TimeSpan Day30CacheLength = TimeSpan.FromDays(30);
@@ -46,6 +48,7 @@ namespace Resgrid.Services
 		private readonly IIndoorMapService _indoorMapService;
 		private readonly ICallVideoFeedRepository _callVideoFeedRepository;
 		private readonly ICallNumberingService _callNumberingService;
+		private readonly IUnitOfWork _numberingUnitOfWork;
 
 		// Lazy: breaks any construction-time dependency cycle and defers the protected-write graph
 		// (broker client) until a save actually needs it.
@@ -82,7 +85,7 @@ namespace Resgrid.Services
 			Lazy<ICallLocationHistoryService> callLocationHistory = null, ITypeIconsRepository typeIconsRepository = null,
 			ICallPersonnelReleasesRepository callPersonnelReleasesRepository = null, Lazy<ICallRoutesService> callRoutes = null,
 			Lazy<IDestinationAutoFillService> destinationAutoFill = null, Lazy<IAiDestinationAdvisorService> aiDestinationAdvisor = null,
-			Lazy<IDepartmentSettingsService> departmentSettings = null, ICommandDefinitionRepository commandDefinitionRepository = null)
+			Lazy<IDepartmentSettingsService> departmentSettings = null, ICommandDefinitionRepository commandDefinitionRepository = null, IUnitOfWork numberingUnitOfWork = null)
 		{
 			_commandDefinitionRepository = commandDefinitionRepository;
 			_departmentSettings = departmentSettings;
@@ -114,14 +117,12 @@ namespace Resgrid.Services
 			_indoorMapService = indoorMapService;
 			_callVideoFeedRepository = callVideoFeedRepository;
 			_callNumberingService = callNumberingService;
+			_numberingUnitOfWork = numberingUnitOfWork;
 			_searchProjections = searchProjections;
 		}
 
 		public async Task<Call> SaveCallAsync(Call call, CancellationToken cancellationToken = default(CancellationToken))
 		{
-			if (String.IsNullOrWhiteSpace(call.Number))
-				call.Number = await _callNumberingService.AllocateCallNumberAsync(call.DepartmentId, call.LoggedOn, cancellationToken);
-
 			if (String.IsNullOrWhiteSpace(call.Name))
 				call.Name = "New Call " + DateTime.UtcNow.ToShortDateString();
 
@@ -218,6 +219,46 @@ namespace Resgrid.Services
 					call.DestinationPoiId = autoFilledDestination.PoiId;
 			}
 
+			var savedCall = await PersistCallAsync(call, cancellationToken);
+
+			if (autoFilledDestination != null)
+				await AddDestinationAutoFillNoteAsync(savedCall, autoFilledDestination, cancellationToken);
+
+			if (_searchProjections != null) await _searchProjections.Value.ProjectCallAsync(savedCall, cancellationToken);
+			if (_callLocationHistory != null) await _callLocationHistory.Value.IndexCallAsync(savedCall, cancellationToken);
+			await RollOpenCallCountsAsync(savedCall.DepartmentId);
+			return savedCall;
+		}
+
+		private async Task<Call> PersistCallAsync(Call call, CancellationToken cancellationToken)
+		{
+			var creating = call.CallId == 0;
+			var ownsTransaction = creating && _numberingUnitOfWork != null && _numberingUnitOfWork.Transaction == null;
+			if (ownsTransaction)
+				await _numberingUnitOfWork.CreateOrGetConnectionAsync(cancellationToken);
+			try
+			{
+				if (creating)
+					call.Number = await _callNumberingService.AllocateCallNumberAsync(call.DepartmentId, call.LoggedOn, cancellationToken);
+
+				var saved = await PersistCallContentAsync(call, cancellationToken);
+				if (ownsTransaction)
+					_numberingUnitOfWork.CommitChanges();
+				return saved;
+			}
+			catch
+			{
+				if (ownsTransaction)
+				{
+					_numberingUnitOfWork.DiscardChanges();
+					call.CallId = 0;
+				}
+				throw;
+			}
+		}
+
+		private async Task<Call> PersistCallContentAsync(Call call, CancellationToken cancellationToken)
+		{
 			// A round-tripped REDACTED placeholder on an edit (a client that never saw the plaintext
 			// posting the form back) means "unchanged" — fetch the stored row BEFORE it is
 			// overwritten so the safety net below can restore the stored envelopes.
@@ -304,12 +345,6 @@ namespace Resgrid.Services
 				}
 			}
 
-			if (autoFilledDestination != null)
-				await AddDestinationAutoFillNoteAsync(savedCall, autoFilledDestination, cancellationToken);
-
-			if (_searchProjections != null) await _searchProjections.Value.ProjectCallAsync(savedCall, cancellationToken);
-			if (_callLocationHistory != null) await _callLocationHistory.Value.IndexCallAsync(savedCall, cancellationToken);
-			await RollOpenCallCountsAsync(savedCall.DepartmentId);
 			return savedCall;
 		}
 
@@ -497,7 +532,12 @@ namespace Resgrid.Services
 
 			if (!bypassCache && Config.SystemBehaviorConfig.CacheEnabled)
 			{
-				return await _cacheProvider.RetrieveAsync(string.Format(CacheKey, callId), getCall, CacheLength);
+				var (succeeded, version) = await _cacheProvider.TryGetStringAsync(GetCallNumberVersionKey(callId));
+				if (!succeeded)
+					return await getCall();
+				var baseKey = GetCallCacheKey(callId);
+				var cacheKey = version == null ? baseKey : $"{baseKey}_{version}";
+				return await _cacheProvider.RetrieveAsync(cacheKey, getCall, CacheLength);
 			}
 
 			return await getCall();

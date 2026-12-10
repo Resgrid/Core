@@ -765,6 +765,8 @@ namespace Resgrid.Tests.Services
 
 		public ProtocolLibraryWorld(IUnitOfWork unit = null, IProtocolLibraryRepository library = null, IProtocolAudiencesRepository audiences = null)
 		{
+			Numbering.Setup(x => x.TryReserveAsync(It.IsAny<int>(), DocumentNumberKinds.Protocol, It.IsAny<string>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync(true);
 			AttributionsRepository.Setup(x => x.GetForSubjectAsync(It.IsAny<int>(), It.IsAny<ContentAttributionSubjects>(), It.IsAny<int>()))
 				.ReturnsAsync((int departmentId, ContentAttributionSubjects kind, int id) => Attributions.TryGetValue(((int)kind, id), out var a) && a.DepartmentId == departmentId ? a : null);
 			AttributionsRepository.Setup(x => x.SaveForSubjectAsync(It.IsAny<ContentAttribution>(), It.IsAny<CancellationToken>()))

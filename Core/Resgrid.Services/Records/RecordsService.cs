@@ -49,6 +49,7 @@ namespace Resgrid.Services.Records
 		private readonly ICallsService _calls;
 		private readonly IDepartmentDataProtectionService _dataProtection;
 		private readonly IUnitOfWork _unitOfWork;
+		private readonly IDocumentNumberingService _numbering;
 		private readonly IOutboundQueueProvider _outboundQueue;
 		private readonly IRecordAttachmentScanner _attachmentScanner;
 		private readonly IRecordsAuthorizationService _authorization;
@@ -93,7 +94,7 @@ namespace Resgrid.Services.Records
 			IUnitsService unitsService, ICallsService calls, IDepartmentDataProtectionService dataProtection, IUnitOfWork unitOfWork,
 			IOutboundQueueProvider outboundQueue, IRecordAttachmentScanner attachmentScanner, IRecordsAuthorizationService authorization, IRecordsUdfService udf,
 			IRecordsProtectionService protection, IRecordDefinitionsService definitions, IRecordTypedValuesService typedValues, IPersonnelRolesService roles,
-			IDepartmentsService departments, Lazy<ILearningRecordWriter> learningRecords = null)
+			IDepartmentsService departments, Lazy<ILearningRecordWriter> learningRecords = null, IDocumentNumberingService numbering = null)
 		{
 			_learningRecords = learningRecords;
 			_departments = departments;
@@ -121,6 +122,7 @@ namespace Resgrid.Services.Records
 			_calls = calls;
 			_dataProtection = dataProtection;
 			_unitOfWork = unitOfWork;
+			_numbering = numbering;
 			_outboundQueue = outboundQueue;
 			_attachmentScanner = attachmentScanner;
 			_authorization = authorization;
@@ -1347,7 +1349,7 @@ namespace Resgrid.Services.Records
 
 		private async Task<string> AllocateRecordNumberAsync(RmsOperationalRecord record, CancellationToken cancellationToken)
 		{
-			var config = await _settings.GetRecordsNumberingConfigAsync(record.DepartmentId);
+			var config = await _settings.GetRecordsNumberingConfigAsync(record.DepartmentId, true);
 			var prefixBase = config.PrefixFor(record.DefinitionKey);
 			// The department-local numbering year it started in, so a record started on a US evening of December 31 (or of the day
 			// before a fiscal year starts) is not numbered into the next year.
@@ -1355,25 +1357,13 @@ namespace Resgrid.Services.Records
 			var year = RecordsNumberingService.NumberingYear(config, record.StartedOn ?? DateTime.UtcNow, timeZone);
 			// Department definitions carry their own numbering policy (plan 4.1 "Numbering"); the department pattern is the fallback.
 			var numbering = record.RecordType == null ? (await DefinitionVersionForAsync(record))?.Numbering : null;
-			RecordNumberScope scope;
-			if (numbering != null)
-			{
-				var prefix = (string.IsNullOrWhiteSpace(numbering.Prefix) ? prefixBase : numbering.Prefix) + "-";
-				// Incident scope is the narrowest and comes first: ICS-style forms number per incident, and the sequence
-				// resets with the Call rather than with the year. A Record with no Call keeps the wider scope.
-				var incidentScoped = numbering.PerIncidentSequence && record.CallId.HasValue;
-				if (incidentScoped)
-					prefix += "C" + record.CallId.Value + "-";
-				if (numbering.PerGroupSequence && record.StationGroupId.HasValue)
-					prefix += "G" + record.StationGroupId.Value + "-";
-				if (numbering.ResetYearly && !incidentScoped)
-					prefix += year + "-";
-				scope = new RecordNumberScope(prefix, string.Empty, RecordNumberFormat.EffectiveWidth(numbering.SequenceWidth));
-			}
-			else
-			{
-				scope = RecordNumberFormat.Resolve(RecordNumberFormat.EffectivePattern(config), config.SequenceWidth, prefixBase, year, record.StationGroupId);
-			}
+			var scope = numbering == null
+				? RecordNumberFormat.Resolve(RecordNumberFormat.EffectivePattern(config), config.SequenceWidth, prefixBase, year, record.StationGroupId)
+				: RecordsNumberingService.ResolveDefinitionScope(config, numbering, record.DefinitionKey, year, record.StationGroupId, record.CallId);
+
+			if (_numbering != null)
+				return await _numbering.TakeRecordNumberAsync(record.DepartmentId, scope, config.FloorFor(scope.Key),
+					() => _records.GetMaxRecordNumberSequenceAsync(record.DepartmentId, scope.Prefix, scope.Suffix), cancellationToken);
 
 			var highest = await _records.GetMaxRecordNumberSequenceAsync(record.DepartmentId, scope.Prefix, scope.Suffix);
 			return scope.Format(config.NextSequence(scope.Key, highest));

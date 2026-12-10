@@ -230,6 +230,9 @@ namespace Resgrid.Repositories.DataRepository
 					var query = _queryFactory.GetUpdateQuery<UpdateQuery, T>(entity);
 
 					var result = await x.ExecuteAsync(query, dynamicParameters, _unitOfWork.Transaction);
+					if (entity is Call && result == 0)
+						throw new InvalidOperationException("The call does not exist in this department.");
+
 
 					if (!firstLevelOnly)
 					{

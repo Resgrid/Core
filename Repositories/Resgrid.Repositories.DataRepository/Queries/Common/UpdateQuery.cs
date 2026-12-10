@@ -20,7 +20,11 @@ namespace Resgrid.Repositories.DataRepository.Queries.Common
 			List<string> ignoredProperties = new List<string>(((IEntity)entity).IgnoredProperties);
 			ignoredProperties.Add(((IEntity)entity).IdName);
 
-			var columns = entity.GetColumns(_sqlConfiguration, ignoreProperties: ignoredProperties);
+			if (entity is Call)
+			{
+				ignoredProperties.Add(nameof(Call.DepartmentId));
+				ignoredProperties.Add(nameof(Call.Number));
+			}
             var roleProperties = entity.GetColumns(_sqlConfiguration, ignoreIdProperty: true, ignoreProperties: ignoredProperties);
 
             var setFragment = roleProperties.UpdateQuerySetFragment(_sqlConfiguration.ParameterNotation);
@@ -33,6 +37,9 @@ namespace Resgrid.Repositories.DataRepository.Queries.Common
 	                                         setFragment,
 	                                         idName,
 	                                         $"{_sqlConfiguration.ParameterNotation}{idName}");
+
+			if (entity is Call)
+				query += $" AND {(_sqlConfiguration is Servers.SqlServer.SqlServerConfiguration ? "[DepartmentId]" : "DepartmentId")} = {_sqlConfiguration.ParameterNotation}DepartmentId";
 
             return query;
         }

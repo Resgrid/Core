@@ -18,17 +18,21 @@ namespace Resgrid.Services
 		private readonly IDepartmentSettingsService _settings;
 		private readonly IDepartmentsService _departments;
 		private readonly IDocumentNumberSequencesRepository _sequences;
+		private readonly IDepartmentNumberClaimsRepository _claims;
+		private readonly INumberingSettingsTransaction _transaction;
 
-		public DocumentNumberingService(IDepartmentSettingsService settings, IDepartmentsService departments, IDocumentNumberSequencesRepository sequences)
+		public DocumentNumberingService(IDepartmentSettingsService settings, IDepartmentsService departments, IDocumentNumberSequencesRepository sequences, IDepartmentNumberClaimsRepository claims = null, INumberingSettingsTransaction transaction = null)
 		{
 			_settings = settings;
 			_departments = departments;
 			_sequences = sequences;
+			_claims = claims;
+			_transaction = transaction;
 		}
 
 		public async Task<int> GetNumberingYearAsync(int departmentId, string kind, DateTime utcDate)
 		{
-			var yearStart = await YearStartAsync(departmentId, kind, false);
+			var yearStart = await YearStartAsync(departmentId, kind, true);
 			return yearStart.YearOf(ToLocal(utcDate, await TimeZoneAsync(departmentId)));
 		}
 
@@ -46,41 +50,108 @@ namespace Resgrid.Services
 
 		public async Task<string> TakeCustomNumberAsync(int departmentId, string kind, DateTime utcDate, CancellationToken cancellationToken = default)
 		{
-			var pattern = await GetPatternAsync(departmentId, kind);
+			var (pattern, yearStart) = await GetConfigurationAsync(departmentId, kind);
 			if (pattern == null)
 				return null;
 
-			var scope = CallNumberFormat.Resolve(pattern.Pattern, pattern.SequenceWidth, ToLocal(utcDate, await TimeZoneAsync(departmentId)), await YearStartAsync(departmentId, kind, false));
+			var scope = CallNumberFormat.Resolve(pattern.Pattern, pattern.SequenceWidth, ToLocal(utcDate, await TimeZoneAsync(departmentId)), yearStart);
+			return await TakeAsync(departmentId, kind, scope.Key, scope.Format,
+				() => _sequences.GetHighestIssuedAsync(departmentId, kind, scope.Prefix, scope.Suffix), 0, cancellationToken);
+		}
 
-			// Only the first document of a scope pays for the seed scan, which reads the numbers already written in that text
-			// (built-in ones included), so a pattern that reads like earlier numbers carries on after them.
-			var seed = await _sequences.GetSequenceAsync(departmentId, kind, scope.Key) == null
-				? await _sequences.GetHighestIssuedAsync(departmentId, kind, scope.Prefix, scope.Suffix)
-				: 0;
-			var sequence = await _sequences.TakeNextAsync(departmentId, kind, scope.Key, seed, cancellationToken);
+		public async Task<int> GetBuiltInFloorAsync(int departmentId, string kind, DateTime utcDate)
+		{
+			var info = DocumentNumberKinds.Find(kind);
+			if (info == null || kind == DocumentNumberKinds.Protocol)
+				return 0;
+			var yearStart = await YearStartAsync(departmentId, kind, true);
+			var scope = CallNumberFormat.Resolve(info.LegacyPattern, info.LegacyWidth, ToLocal(utcDate, await TimeZoneAsync(departmentId)), yearStart);
+			return (await _sequences.GetSequenceAsync(departmentId, kind, BuiltInKey(scope)))?.FloorSequence ?? 0;
+		}
 
-			return scope.Format(sequence);
+		private static string BuiltInKey(CallNumberScope scope) => "builtin:" + scope.Key;
+
+		public Task<bool> TryReserveAsync(int departmentId, string kind, string number, CancellationToken cancellationToken = default)
+			=> _claims?.TryReserveAsync(departmentId, kind, number, cancellationToken) ?? Task.FromResult(true);
+
+		public Task<string> TakeRecordNumberAsync(int departmentId, RecordNumberScope scope, int floor, Func<Task<int>> seed, CancellationToken cancellationToken)
+			=> TakeAsync(departmentId, "rms-record", scope.Key, scope.Format, seed, floor, cancellationToken);
+
+		private async Task<string> TakeAsync(int departmentId, string kind, string scopeKey, Func<int, string> format,
+			Func<Task<int>> readSeed, int floor, CancellationToken cancellationToken)
+		{
+			var existing = await _sequences.GetSequenceAsync(departmentId, kind, scopeKey);
+			var seed = existing == null ? await readSeed() : 0;
+			if (floor > Math.Max(existing?.LastSequence ?? seed, existing?.FloorSequence ?? 0) + 1L)
+			{
+				await _sequences.RaiseFloorAsync(departmentId, kind, scopeKey, floor, null, DateTime.UtcNow, cancellationToken);
+			}
+
+			return await DepartmentNumberAllocation.TakeAsync(_claims, departmentId, kind, async () =>
+			{
+				var sequence = await _sequences.TakeNextAsync(departmentId, kind, scopeKey, seed, cancellationToken);
+				var number = format(sequence);
+				var kindLimit = DocumentNumberKinds.Find(kind)?.MaxLength ?? 50;
+				if (sequence < 1 || number.Length > kindLimit)
+					throw new InvalidOperationException("The document numbering scope is exhausted.");
+				return number;
+			}, cancellationToken);
+		}
+
+		private async Task<(DocumentNumberPattern Pattern, NumberingYearStart YearStart)> GetConfigurationAsync(int departmentId, string kind)
+		{
+			var info = DocumentNumberKinds.Find(kind);
+			if (info == null)
+				return (null, NumberingYearStart.Calendar);
+			if (info.IsRecords)
+			{
+				var records = await _settings.GetRecordsNumberingConfigAsync(departmentId, true) ?? new RecordsNumberingConfig();
+				return (DocumentNumbering.EffectivePattern(records.DocumentPatterns, kind), records.YearStart());
+			}
+			var documents = await _settings.GetDocumentNumberingConfigAsync(departmentId, true) ?? new DocumentNumberingConfig();
+			return (DocumentNumbering.EffectivePattern(documents.Patterns, kind), documents.YearStart());
 		}
 
 		public async Task<List<DocumentNumberStatus>> GetStatusesAsync(int departmentId, bool records, DateTime utcDate)
 		{
 			var statuses = new List<DocumentNumberStatus>();
 			var timeZone = await TimeZoneAsync(departmentId);
-			foreach (var kind in DocumentNumberKinds.All.Where(k => k.IsRecords == records))
+			List<DocumentNumberPattern> patterns;
+			NumberingYearStart start;
+			if (records)
 			{
-				statuses.Add(await StatusAsync(departmentId, kind, await GetPatternAsync(departmentId, kind.Key, true),
-					await YearStartAsync(departmentId, kind.Key, true), utcDate, timeZone));
+				var config = await _settings.GetRecordsNumberingConfigAsync(departmentId, true) ?? new RecordsNumberingConfig();
+				patterns = config.DocumentPatterns;
+				start = config.YearStart();
 			}
+			else
+			{
+				var config = await _settings.GetDocumentNumberingConfigAsync(departmentId, true) ?? new DocumentNumberingConfig();
+				patterns = config.Patterns;
+				start = config.YearStart();
+			}
+
+			foreach (var kind in DocumentNumberKinds.All.Where(k => k.IsRecords == records))
+				statuses.Add(await StatusAsync(departmentId, kind, DocumentNumbering.EffectivePattern(patterns, kind.Key), start, utcDate, timeZone));
 
 			return statuses;
 		}
 
-		public async Task<DocumentNumberingSaveResult> SaveAsync(int departmentId, string userId, DocumentNumberingUpdate update, CancellationToken cancellationToken = default)
+		public Task<DocumentNumberingSaveResult> SaveAsync(int departmentId, string userId, DocumentNumberingUpdate update, CancellationToken cancellationToken = default)
+			=> _transaction == null ? SaveAsyncCore(departmentId, userId, update, cancellationToken)
+				: _transaction.SaveAsync(departmentId, () => SaveAsyncCore(departmentId, userId, update, cancellationToken), result => result.Accepted, cancellationToken);
+
+		private async Task<DocumentNumberingSaveResult> SaveAsyncCore(int departmentId, string userId, DocumentNumberingUpdate update, CancellationToken cancellationToken)
 		{
 			var result = new DocumentNumberingSaveResult();
 			update ??= new DocumentNumberingUpdate();
 
 			var config = await _settings.GetDocumentNumberingConfigAsync(departmentId, true) ?? new DocumentNumberingConfig();
+			if (!string.IsNullOrEmpty(update.ExpectedRevision) && update.ExpectedRevision != NumberingSettingsRevision.For(config))
+			{
+				result.Stale = true;
+				return result;
+			}
 			var saved = config.YearStart();
 			var month = update.YearStartMonth ?? saved.Month;
 			var day = update.YearStartDay ?? saved.Day;
@@ -97,11 +168,15 @@ namespace Resgrid.Services
 			ApplyPatterns(config.Patterns, update.Patterns, false, result);
 			await _settings.SetDocumentNumberingConfigAsync(departmentId, config, cancellationToken);
 
-			await RaiseAsync(departmentId, userId, update.Patterns, false, result, cancellationToken);
+			await RaiseAsync(departmentId, userId, update.Patterns, config.Patterns, config.YearStart(), false, result, cancellationToken);
 			return result;
 		}
 
-		public async Task<DocumentNumberingSaveResult> SaveRecordsPatternsAsync(int departmentId, string userId, List<DocumentNumberPatternUpdate> patterns, CancellationToken cancellationToken = default)
+		public Task<DocumentNumberingSaveResult> SaveRecordsPatternsAsync(int departmentId, string userId, List<DocumentNumberPatternUpdate> patterns, CancellationToken cancellationToken = default)
+			=> _transaction == null ? SaveRecordsPatternsAsyncCore(departmentId, userId, patterns, cancellationToken)
+				: _transaction.SaveAsync(departmentId, () => SaveRecordsPatternsAsyncCore(departmentId, userId, patterns, cancellationToken), result => result.Accepted, cancellationToken);
+
+		private async Task<DocumentNumberingSaveResult> SaveRecordsPatternsAsyncCore(int departmentId, string userId, List<DocumentNumberPatternUpdate> patterns, CancellationToken cancellationToken)
 		{
 			var result = new DocumentNumberingSaveResult();
 			var config = await _settings.GetRecordsNumberingConfigAsync(departmentId, true) ?? new RecordsNumberingConfig();
@@ -109,7 +184,7 @@ namespace Resgrid.Services
 			ApplyPatterns(config.DocumentPatterns, patterns, true, result);
 			await _settings.SetRecordsNumberingConfigAsync(departmentId, config, cancellationToken);
 
-			await RaiseAsync(departmentId, userId, patterns, true, result, cancellationToken);
+			await RaiseAsync(departmentId, userId, patterns, config.DocumentPatterns, config.YearStart(), true, result, cancellationToken);
 			return result;
 		}
 
@@ -143,7 +218,7 @@ namespace Resgrid.Services
 		/// no longer issues from (its pattern or year start changed in the same save, or the kind went back to built-in numbers)
 		/// is not applied, and one below what the sequence already issues next is refused.
 		/// </summary>
-		private async Task RaiseAsync(int departmentId, string userId, IEnumerable<DocumentNumberPatternUpdate> updates, bool records, DocumentNumberingSaveResult result, CancellationToken cancellationToken)
+		private async Task RaiseAsync(int departmentId, string userId, IEnumerable<DocumentNumberPatternUpdate> updates, List<DocumentNumberPattern> proposed, NumberingYearStart yearStart, bool records, DocumentNumberingSaveResult result, CancellationToken cancellationToken)
 		{
 			var now = DateTime.UtcNow;
 			var timeZone = await TimeZoneAsync(departmentId);
@@ -153,8 +228,8 @@ namespace Resgrid.Services
 				if (kind == null || kind.IsRecords != records || result.PatternsRejected.Contains(kind.Key))
 					continue;
 
-				var current = await StatusAsync(departmentId, kind, await GetPatternAsync(departmentId, kind.Key, true), await YearStartAsync(departmentId, kind.Key, true), now, timeZone);
-				if (!current.Custom || !string.Equals(current.ScopeKey, update.ScopeKey, StringComparison.Ordinal))
+				var current = await StatusAsync(departmentId, kind, DocumentNumbering.EffectivePattern(proposed, kind.Key), yearStart, now, timeZone);
+				if (current.ScopeKey == null || update.NextSequence.Value > CallNumberFormat.MaxSequence || !string.Equals(current.ScopeKey, update.ScopeKey, StringComparison.OrdinalIgnoreCase))
 					result.NotApplied++;
 				else if (update.NextSequence.Value < current.NextSequence)
 					result.BelowCurrent.Add(current);
@@ -169,10 +244,18 @@ namespace Resgrid.Services
 			if (pattern == null)
 			{
 				var legacy = CallNumberFormat.Resolve(kind.LegacyPattern, kind.LegacyWidth, local, yearStart);
+				var key = kind.Key == DocumentNumberKinds.Protocol ? null : BuiltInKey(legacy);
+				var floor = key == null ? 0 : (await _sequences.GetSequenceAsync(departmentId, kind.Key, key))?.FloorSequence ?? 0;
+				var lastIssued = key == null ? 0 : await _sequences.GetHighestIssuedAsync(departmentId, kind.Key, legacy.Prefix, legacy.Suffix);
+				var nextNumber = Math.Max(checked(lastIssued + 1), floor);
 				return new DocumentNumberStatus
 				{
 					Kind = kind.Key,
 					Custom = false,
+					ScopeKey = key,
+					NextSequence = nextNumber,
+					NextNumber = key == null ? null : legacy.Format(nextNumber),
+					FloorSequence = floor,
 					Pattern = kind.LegacyPattern,
 					SequenceWidth = kind.LegacyWidth,
 					Period = legacy.Period,
@@ -183,7 +266,7 @@ namespace Resgrid.Services
 			var scope = CallNumberFormat.Resolve(pattern.Pattern, pattern.SequenceWidth, local, yearStart);
 			var existing = await _sequences.GetSequenceAsync(departmentId, kind.Key, scope.Key);
 			var last = existing?.LastSequence ?? await _sequences.GetHighestIssuedAsync(departmentId, kind.Key, scope.Prefix, scope.Suffix);
-			var next = Math.Max(last + 1, existing?.FloorSequence ?? 0);
+			var next = Math.Max(checked(last + 1), existing?.FloorSequence ?? 0);
 
 			return new DocumentNumberStatus
 			{
@@ -210,7 +293,8 @@ namespace Resgrid.Services
 
 		private async Task<string> TimeZoneAsync(int departmentId)
 		{
-			return (await _departments.GetDepartmentByIdAsync(departmentId, false))?.TimeZone;
+			var zone = (await _departments.GetDepartmentByIdAsync(departmentId, false))?.TimeZone;
+			return DateTimeHelpers.IsKnownTimeZone(zone) ? zone : null;
 		}
 
 		private static DateTime ToLocal(DateTime utcDate, string timeZone)

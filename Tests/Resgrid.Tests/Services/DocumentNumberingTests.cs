@@ -54,6 +54,17 @@ namespace Resgrid.Tests.Services
 			_service = new DocumentNumberingService(settings.Object, departments.Object, _sequences);
 		}
 
+		[Test]
+		public async Task Explicit_numeric_protocol_pattern_is_distinct_from_the_old_manual_fallback()
+		{
+			var date = new DateTime(2026, 6, 1);
+			_documents.Patterns.Add(new DocumentNumberPattern { Kind = DocumentNumberKinds.Protocol, Pattern = "{SEQ}", SequenceWidth = 1 });
+			(await _service.TakeCustomNumberAsync(Dept, DocumentNumberKinds.Protocol, date)).Should().BeNull();
+			DocumentNumbering.SetPattern(_documents.Patterns, DocumentNumberKinds.Protocol, "{SEQ}", 1);
+			(await _service.TakeCustomNumberAsync(Dept, DocumentNumberKinds.Protocol, date)).Should().Be("1");
+			(await _service.TakeCustomNumberAsync(Dept, DocumentNumberKinds.Protocol, date)).Should().Be("2");
+		}
+
 		private void Pattern(string kind, string pattern, int width) =>
 			(DocumentNumberKinds.Find(kind).IsRecords ? _records.DocumentPatterns : _documents.Patterns).Add(new DocumentNumberPattern { Kind = kind, Pattern = pattern, SequenceWidth = width });
 
@@ -279,6 +290,22 @@ namespace Resgrid.Tests.Services
 		}
 
 		[Test]
+		public async Task A_built_in_floor_is_separate_from_a_custom_template()
+		{
+			var now = DateTime.UtcNow;
+			var kind = DocumentNumberKinds.Invoice;
+			var current = (await _service.GetStatusesAsync(Dept, false, now)).Single(s => s.Kind == kind);
+			current.Custom.Should().BeFalse();
+			var result = await _service.SaveAsync(Dept, "admin", new DocumentNumberingUpdate
+			{
+				Patterns = { new DocumentNumberPatternUpdate { Kind = kind, ScopeKey = current.ScopeKey, NextSequence = 900000 } }
+			});
+			result.Accepted.Should().BeTrue();
+			(await _service.GetBuiltInFloorAsync(Dept, kind, now)).Should().Be(900000);
+			(await _service.TakeCustomNumberAsync(Dept, kind, now)).Should().BeNull();
+		}
+
+		[Test]
 		public async Task Statuses_show_a_sample_of_the_built_in_numbers()
 		{
 			var statuses = await _service.GetStatusesAsync(Dept, false, new DateTime(2026, 6, 1));
@@ -289,7 +316,9 @@ namespace Resgrid.Tests.Services
 			statuses.Single(s => s.Kind == DocumentNumberKinds.Invoice).Example.Should().Be("153");
 			// Protocols (P1) number from 1 with no prefix unless the department sets a pattern.
 			statuses.Single(s => s.Kind == DocumentNumberKinds.Protocol).Example.Should().Be("153");
-			statuses.Should().OnlyContain(s => !s.Custom && s.NextNumber == null);
+			statuses.Should().OnlyContain(s => !s.Custom);
+			statuses.Single(s => s.Kind == DocumentNumberKinds.Invoice).NextNumber.Should().Be("1");
+			statuses.Single(s => s.Kind == DocumentNumberKinds.Protocol).NextNumber.Should().BeNull();
 			(await _service.GetStatusesAsync(Dept, true, new DateTime(2026, 6, 1))).Single(s => s.Kind == DocumentNumberKinds.Permit).Example.Should().Be("PRM-2026-0153");
 		}
 

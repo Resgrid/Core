@@ -433,6 +433,8 @@ namespace Resgrid.Services
 			var shift = schedule.Shift;
 			var day = schedule.Day;
 			var window = Resgrid.Model.Roster.ShiftTimes.OccurrenceLocalWindow(day, shift, department);
+			var hasStoredWindow = (department ?? shift.Department) != null && day.StartsOnUtc.HasValue
+				&& day.EndsOnUtc > day.StartsOnUtc;
 
 			var automatic = Distinct((schedule.Roster ?? new List<ShiftDayRosterEntry>())
 				.Where(x => x != null && x.IsOnDuty() && !String.IsNullOrWhiteSpace(x.UserId))
@@ -458,6 +460,8 @@ namespace Resgrid.Services
 				Day = day.Day.Date,
 				Start = window.Start,
 				End = window.End,
+				StartUtc = hasStoredWindow ? day.StartsOnUtc : null,
+				EndUtc = hasStoredWindow ? day.EndsOnUtc : null,
 				AutomaticPersonnel = automatic,
 				IsOver = localNow.HasValue && localNow.Value >= window.End,
 				IsActive = localNow.HasValue && localNow.Value >= window.Start && localNow.Value < window.End

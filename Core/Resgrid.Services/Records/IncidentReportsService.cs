@@ -59,6 +59,7 @@ namespace Resgrid.Services.Records
 		private readonly ICallsService _calls;
 		private readonly IDepartmentDataProtectionService _dataProtection;
 		private readonly IUnitOfWork _unitOfWork;
+		private readonly IDocumentNumberingService _numbering;
 		private readonly INerisProfileService _neris;
 		private readonly INerisMappingService _mapping;
 		private readonly INerisValidationService _validation;
@@ -83,7 +84,7 @@ namespace Resgrid.Services.Records
 			IDepartmentDataProtectionService dataProtection, IUnitOfWork unitOfWork, INerisProfileService neris, INerisMappingService mapping,
 			INerisValidationService validation, IRecordsAuthorizationService authorization, IRmsRecordAttachmentsRepository attachments, IRmsEvidenceArtifactsRepository evidence, IRecordsUdfService udf, IRecordsEvidenceService evidenceService,
 			IIncidentSourceFeedService feeds, IRecordsProtectionService protection, IDepartmentsService departments,
-			IRmsIncidentAnalysesRepository analyses, IRmsRecordLegalHoldsRepository legalHolds)
+			IRmsIncidentAnalysesRepository analyses, IRmsRecordLegalHoldsRepository legalHolds, IDocumentNumberingService numbering = null)
 		{
 			_analyses = analyses;
 			_legalHolds = legalHolds;
@@ -119,6 +120,7 @@ namespace Resgrid.Services.Records
 			_calls = calls;
 			_dataProtection = dataProtection;
 			_unitOfWork = unitOfWork;
+			_numbering = numbering;
 			_neris = neris;
 			_mapping = mapping;
 			_validation = validation;
@@ -1642,12 +1644,16 @@ namespace Resgrid.Services.Records
 
 		private async Task<string> AllocateRecordNumberAsync(RmsIncidentReport report, CancellationToken cancellationToken)
 		{
-			var config = await _settings.GetRecordsNumberingConfigAsync(report.DepartmentId);
+			var config = await _settings.GetRecordsNumberingConfigAsync(report.DepartmentId, true);
 			// The department-local numbering year of the call, so a call logged on a US evening of December 31 (or of the day before
 			// a fiscal year starts) is not numbered into the next year.
 			var timeZone = (await _departments.GetDepartmentByIdAsync(report.DepartmentId, false))?.TimeZone;
 			var year = RecordsNumberingService.NumberingYear(config, report.CallCreatedOn ?? DateTime.UtcNow, timeZone);
 			var scope = RecordNumberFormat.Resolve(RecordNumberFormat.EffectivePattern(config), config.SequenceWidth, config.PrefixFor(RmsDefinitionKeys.NerisIncidentReport), year, report.StationGroupId);
+			if (_numbering != null)
+				return await _numbering.TakeRecordNumberAsync(report.DepartmentId, scope, config.FloorFor(scope.Key),
+					() => _reports.GetMaxRecordNumberSequenceAsync(report.DepartmentId, scope.Prefix, scope.Suffix), cancellationToken);
+
 			var highest = await _reports.GetMaxRecordNumberSequenceAsync(report.DepartmentId, scope.Prefix, scope.Suffix);
 			return scope.Format(config.NextSequence(scope.Key, highest));
 		}

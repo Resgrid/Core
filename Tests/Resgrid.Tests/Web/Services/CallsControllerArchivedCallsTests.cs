@@ -323,17 +323,15 @@ namespace Resgrid.Tests.Web.Services
 			_saved.Should().ContainSingle().Which.ClosedOn.Should().BeOnOrAfter(before).And.BeOnOrBefore(DateTime.UtcNow);
 		}
 
-		[TestCase(true)]
-		[TestCase(false)]
-		public async Task SaveArchivedCall_RegeneratesTheCallNumbers_OnlyWhenAsked(bool recalculate)
+		[Test]
+		public async Task SaveArchivedCall_RejectsHistoricalRenumberingBeforeSaving()
 		{
 			var input = Input();
-			input.RecalculateCallNumbers = recalculate;
-
-			await Controller().SaveArchivedCall(input, CancellationToken.None);
-
-			_callsService.Verify(x => x.RegenerateCallNumbersAsync(DepartmentId, input.LoggedOnUtc, It.IsAny<CancellationToken>()),
-				recalculate ? Times.Once() : Times.Never());
+			input.RecalculateCallNumbers = true;
+			var result = await Controller().SaveArchivedCall(input, CancellationToken.None);
+			result.Result.Should().BeOfType<ObjectResult>().Which.StatusCode.Should().Be(403);
+			_saved.Should().BeEmpty();
+			_callsService.Verify(x => x.RegenerateCallNumbersAsync(It.IsAny<int>(), It.IsAny<DateTime>(), It.IsAny<CancellationToken>()), Times.Never);
 		}
 
 		[Test]
@@ -393,37 +391,6 @@ namespace Resgrid.Tests.Web.Services
 			receipt.State.Should().Be((int)InboundEmailReceiptStates.Completed);
 		}
 
-		[Test]
-		public async Task SaveArchivedCall_RetriedAfterALateFailure_FinishesTheSavedCall_WithoutASecondCallOrCallAdded()
-		{
-			var renumberFailures = 1;
-			_callsService.Setup(x => x.RegenerateCallNumbersAsync(DepartmentId, It.IsAny<DateTime>(), It.IsAny<CancellationToken>()))
-				.ReturnsAsync(() =>
-				{
-					if (renumberFailures-- > 0)
-						throw new InvalidOperationException("Renumbering failed.");
-
-					return true;
-				});
-
-			var input = Input();
-			input.RecalculateCallNumbers = true;
-			input.IdempotencyKey = "outbox-event-2";
-
-			await Controller().Awaiting(c => c.SaveArchivedCall(input, CancellationToken.None)).Should().ThrowAsync<InvalidOperationException>();
-
-			var receipt = _receipts.Receipts.Should().ContainSingle().Subject;
-			receipt.State.Should().Be((int)InboundEmailReceiptStates.Saved);
-			receipt.EntityId.Should().Be(900);
-
-			var retry = await Controller().SaveArchivedCall(input, CancellationToken.None);
-
-			Id(retry).Should().Be("900");
-			_saved.Should().ContainSingle("the retry finished the call the first attempt saved");
-			CallAddedEvents().Should().Be(1);
-			_callsService.Verify(x => x.RegenerateCallNumbersAsync(DepartmentId, input.LoggedOnUtc, It.IsAny<CancellationToken>()), Times.Exactly(2));
-			_receipts.Receipts.Should().ContainSingle().Which.State.Should().Be((int)InboundEmailReceiptStates.Completed);
-		}
 
 		[Test]
 		public async Task SaveArchivedCall_IsNotHeldToAMapPageRequirement_ItCannotCollect()
@@ -674,7 +641,6 @@ namespace Resgrid.Tests.Web.Services
 
 			var input = Input();
 			input.IdempotencyKey = "archive-key-5";
-			input.RecalculateCallNumbers = true;
 			input.UdfValues = new List<UdfFieldValueInput> { new UdfFieldValueInput { UdfFieldId = "field-1", Value = "P-1234" } };
 
 			var response = await Controller().SaveArchivedCall(input, CancellationToken.None);
@@ -685,8 +651,7 @@ namespace Resgrid.Tests.Web.Services
 			details.Extensions["callId"].Should().Be(900);
 			details.Detail.Should().Contain("Call 900 was saved");
 			_saved.Should().ContainSingle();
-			_callsService.Verify(x => x.RegenerateCallNumbersAsync(DepartmentId, input.LoggedOnUtc, It.IsAny<CancellationToken>()), Times.Once,
-				"the call's other steps still finish");
+			_callsService.Verify(x => x.RegenerateCallNumbersAsync(DepartmentId, input.LoggedOnUtc, It.IsAny<CancellationToken>()), Times.Never);
 
 			var receipt = _receipts.Receipts.Should().ContainSingle().Subject;
 			receipt.State.Should().Be((int)InboundEmailReceiptStates.Saved);

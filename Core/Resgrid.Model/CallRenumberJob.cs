@@ -34,7 +34,8 @@ namespace Resgrid.Model
 		public int Calls { get; set; }
 		public int Changed { get; set; }
 		public int LastProjectedCallId { get; set; }
-		public int LastNotifiedCallId { get; set; }
+		// A null cursor belongs to a job created before notification progress was tracked.
+		public int? LastNotifiedCallId { get; set; }
 		public int Failures { get; set; }
 		public CallRenumberJobState State { get; set; }
 	}

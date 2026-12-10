@@ -70,6 +70,7 @@ M0473 requires an approval record at the database write boundary. Pending reassi
 
 ## Rollback and monitoring
 
+- Pause and drain all renumbering workers before rolling back M0474. Downgrade rewinds unfinished jobs with pending notifications to their last acknowledged call, so the older worker can reproject and send the remaining updates. Completed jobs are left intact.
 - Before activation, stop reconciliation and retain whatever was inventoried. Preserve M0468–M0473 after recorded history, ownership or jobs exist. Down migrations protect recorded history and approvals.
 - After activation, disable new maintenance if needed and inspect committed job IDs. Keep claims, owners, guards, counters and history authoritative. Roll back to a compatible application build that can reserve numbers in its write transaction. Earlier writers cannot publish changes into an activated family. Restore from a backup only through the deployment's incident procedure.
 - Monitor creation latency, rejected source writes, duplicate totals, deadlocks, worker failures, stale previews and projection lag. A guard error means a writer tried to change a numbered row without a usable reservation. Inspect the writer and the committed source row before retrying.

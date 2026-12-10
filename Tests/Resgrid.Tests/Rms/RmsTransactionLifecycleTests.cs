@@ -61,17 +61,18 @@ namespace Resgrid.Tests.Rms
 			using var work = new UnitOfWork(provider.Object);
 			work.CreateOrGetConnection();
 			var invalidatedAfterRollback = false;
-			work.TryDeferUntilCommit(() => invalidatedAfterRollback = true).Should().BeTrue();
+			(await work.TryDeferUntilCommitAsync(() => invalidatedAfterRollback = true)).Should().BeTrue();
 			work.DiscardChanges();
 
 			work.CreateOrGetConnection();
+			(await work.TryDeferUntilCommitAsync(() => throw new InvalidOperationException("Cache unavailable."))).Should().BeTrue();
 			var invalidated = false;
-			work.TryDeferUntilCommit(() =>
+			(await work.TryDeferUntilCommitAsync(() =>
 			{
 				committed.Should().BeTrue();
 				work.Transaction.Should().BeNull();
 				invalidated = true;
-			}).Should().BeTrue();
+			})).Should().BeTrue();
 			invalidated.Should().BeFalse();
 			if (asyncCommit)
 				await work.CommitChangesAsync();
@@ -80,6 +81,30 @@ namespace Resgrid.Tests.Rms
 
 			invalidated.Should().BeTrue();
 			invalidatedAfterRollback.Should().BeFalse();
+		}
+
+		[Test]
+		public async Task Failed_async_commit_preserves_the_original_error_when_rollback_also_fails()
+		{
+			var failure = new InvalidOperationException("Commit rejected.");
+			var transaction = new Mock<DbTransaction>();
+			transaction.Setup(t => t.CommitAsync(default)).ThrowsAsync(failure);
+			transaction.Setup(t => t.RollbackAsync(default)).ThrowsAsync(new InvalidOperationException("Connection lost."));
+			var connection = new Mock<DbConnection>();
+			connection.Protected().Setup<DbTransaction>("BeginDbTransaction", ItExpr.IsAny<IsolationLevel>()).Returns(transaction.Object);
+			var provider = new Mock<IConnectionProvider>();
+			provider.Setup(p => p.Create()).Returns(connection.Object);
+			using var work = new UnitOfWork(provider.Object);
+			work.CreateOrGetConnection();
+			var invalidated = false;
+			await work.TryDeferUntilCommitAsync(() => invalidated = true);
+
+			await work.Awaiting(x => x.CommitChangesAsync()).Should().ThrowAsync<InvalidOperationException>().Where(ex => ex == failure);
+
+			transaction.Verify(t => t.RollbackAsync(default), Times.Once);
+			work.Transaction.Should().BeNull();
+			work.Connection.Should().BeNull();
+			invalidated.Should().BeFalse();
 		}
 
 		[TestCase(false)]

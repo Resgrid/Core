@@ -155,18 +155,24 @@ namespace Resgrid.Services
 			return true;
 		}
 
-		public async Task<HashSet<int>> GetViewableCallIdsAsync(string userId, IEnumerable<int> callIds, CancellationToken cancellationToken)
+		public async Task<HashSet<int>> GetViewableCallIdsAsync(string userId, int departmentId, IEnumerable<int> callIds, CancellationToken cancellationToken)
 		{
 			var ids = callIds.Distinct().ToArray();
-			if (ids.Length == 0)
+			if (ids.Length == 0 || departmentId <= 0 || string.IsNullOrWhiteSpace(userId))
 				return [];
 
-			var department = await _departmentsService.GetDepartmentByUserIdAsync(userId);
-			if (department == null)
+			var member = await _departmentsService.GetDepartmentMemberAsync(userId, departmentId, bypassCache: true);
+			if (member == null)
+			{
+				var department = await _departmentsService.GetDepartmentByIdAsync(departmentId, bypassCache: true);
+				if (!string.Equals(department?.ManagingUserId, userId, StringComparison.OrdinalIgnoreCase))
+					return [];
+			}
+			else if (!DepartmentMemberStateHelper.IsCurrentMember(member, departmentId))
 				return [];
 
-			var calls = await _callsService.GetCallRowsByIdsAsync(department.DepartmentId, ids, cancellationToken);
-			var visible = await _dispatchScopeService.FilterCallsForUserAsync(department.DepartmentId, userId, calls);
+			var calls = await _callsService.GetCallRowsByIdsAsync(departmentId, ids, cancellationToken);
+			var visible = await _dispatchScopeService.FilterCallsForUserAsync(departmentId, userId, calls);
 			return visible.Select(call => call.CallId).ToHashSet();
 		}
 

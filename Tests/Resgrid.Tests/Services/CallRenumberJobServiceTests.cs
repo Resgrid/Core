@@ -162,6 +162,26 @@ namespace Resgrid.Tests.Services
 		}
 
 		[Test]
+		public async Task A_legacy_refresh_treats_its_committed_projection_cursor_as_delivered()
+		{
+			var job = PendingJob();
+			job.State = CallRenumberJobState.Refreshing;
+			job.LastProjectedCallId = 26;
+			job.LastNotifiedCallId = null;
+			_jobs.Setup(j => j.LockNextAsync(It.IsAny<DateTime>(), default)).ReturnsAsync(job);
+			_jobs.Setup(j => j.GetChangesAsync(17, job.JobId, 26, 50, default)).ReturnsAsync([]);
+			var events = new Mock<IEventAggregator>();
+			var worker = new CallRenumberJobService(_jobs.Object, _numbering.Object, _unit.Object, _authorization.Object,
+				Mock.Of<ICallsRepository>(), Mock.Of<ICacheProvider>(), Mock.Of<ISearchProjectionService>(), events: events.Object);
+
+			(await worker.ProcessNextAsync(default)).Should().BeTrue();
+
+			events.Verify(e => e.SendMessageAsync(It.IsAny<CallNumberChangedEvent>()), Times.Never);
+			_jobs.Verify(j => j.SaveProgressAsync(It.Is<CallRenumberJob>(p => p.State == CallRenumberJobState.Completed
+				&& p.LastNotifiedCallId == 26), default), Times.Once);
+		}
+
+		[Test]
 		public async Task A_failed_worker_rolls_back_its_write_and_records_a_retry()
 		{
 			var job = PendingJob();

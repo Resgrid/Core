@@ -1362,7 +1362,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 			}
 			catch (InvalidOperationException ex)
 			{
-				Logging.LogError(ex, $"Could not preview call renumbering for department {DepartmentId}, user {UserId}.");
+				using var departmentIdContext = Serilog.Context.LogContext.PushProperty("DepartmentId", DepartmentId);
+				using var userIdContext = Serilog.Context.LogContext.PushProperty("UserId", UserId);
+				Logging.LogError(ex, "Could not preview call renumbering.");
 				TempData[CallNumberRenumberErrorKey] = _departmentLocalizer["CallRenumberPreviewFailed"].Value;
 				return RedirectToAction(nameof(CallSettings));
 			}
@@ -1549,7 +1551,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return Unauthorized();
 
 			var history = await _callNumberingService.FindCallNumberHistoryAsync(DepartmentId, number, cancellationToken);
-			var authorizedIds = await _authorizationService.GetViewableCallIdsAsync(UserId, history.Select(entry => entry.CallId), cancellationToken);
+			var authorizedIds = await _authorizationService.GetViewableCallIdsAsync(UserId, DepartmentId, history.Select(entry => entry.CallId), cancellationToken);
 
 			ViewData["Number"] = number;
 			return View(history.Where(entry => authorizedIds.Contains(entry.CallId))

@@ -74,8 +74,11 @@ namespace Resgrid.Providers.Bus.Rabbit
 				? CallUpdated(message.DepartmentId, message.Call.CallId)
 				: Task.FromResult(false);
 
-		public Task<bool> CallUpdated(int departmentId, int callId, Guid? eventId = null)
-			=> SendMessage(Topics.EventingTopic, new EventingMessage
+		public async Task<bool> CallUpdated(int departmentId, int callId, Guid? eventId = null)
+		{
+			using var departmentContext = Serilog.Context.LogContext.PushProperty("DepartmentId", departmentId);
+			using var callContext = Serilog.Context.LogContext.PushProperty("CallId", callId);
+			return await SendMessage(Topics.EventingTopic, new EventingMessage
 			{
 				Id = eventId ?? Guid.NewGuid(),
 				Type = (int)EventingTypes.CallsUpdated,
@@ -83,6 +86,7 @@ namespace Resgrid.Providers.Bus.Rabbit
 				DepartmentId = departmentId,
 				ItemId = callId.ToString()
 			}.SerializeJson(), requirePublisherConfirmation: eventId.HasValue);
+		}
 
 		public Task<bool> ChecklistUpdated(int departmentId, string completionId) => SendMessage(Topics.EventingTopic, new EventingMessage
 		{

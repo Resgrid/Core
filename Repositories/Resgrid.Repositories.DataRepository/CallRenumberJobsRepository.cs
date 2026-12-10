@@ -54,9 +54,9 @@ namespace Resgrid.Repositories.DataRepository
 				throw new InvalidOperationException("Job admission requires a transaction.");
 			if (IsPostgres)
 				await ExecuteAsync("SELECT pg_advisory_xact_lock(470, @DepartmentId)", new { job.DepartmentId }, cancellationToken);
-			const string fields = "@JobId, @DepartmentId, @UserId, @Reason, @Fingerprint, @ReferenceUtc, @ReferenceIsCurrent, @IsReassignment, @CreatedOn, @ApprovedOn, @ExpiresOn, @NextAttemptOn, @ReverseJobId, 0, 0, 0, 0, 0";
+			const string fields = "@JobId, @DepartmentId, @UserId, @Reason, @Fingerprint, @ReferenceUtc, @ReferenceIsCurrent, @IsReassignment, @CreatedOn, @ApprovedOn, @ExpiresOn, @NextAttemptOn, @ReverseJobId, 0, 0, 0, 0, 0, 0";
 			var columns = Cols("JobId", "DepartmentId", "UserId", "Reason", "Fingerprint", "ReferenceUtc", "ReferenceIsCurrent", "IsReassignment", "CreatedOn", "ApprovedOn", "ExpiresOn",
-				"NextAttemptOn", "ReverseJobId", "Calls", "Changed", "LastProjectedCallId", "Failures", "State");
+				"NextAttemptOn", "ReverseJobId", "Calls", "Changed", "LastProjectedCallId", "LastNotifiedCallId", "Failures", "State");
 			var admissionLock = IsPostgres ? "" : " WITH (UPDLOCK, HOLDLOCK)";
 			var sql = $"INSERT INTO {Jobs} ({columns}) SELECT {fields} WHERE NOT EXISTS " +
 				$"(SELECT 1 FROM {Jobs}{admissionLock} WHERE {Col("JobId")} = @JobId OR ({Col("DepartmentId")} = @DepartmentId AND {Col("State")} IN (0, 1, @RefreshFailed)))";
@@ -122,10 +122,10 @@ namespace Resgrid.Repositories.DataRepository
 				? CallRenumberJobState.RefreshFailed : CallRenumberJobState.Failed;
 			var affected = await ExecuteAsync($"UPDATE {Jobs} SET {Col("Failures")} = @Count, {Col("NextAttemptOn")} = @RetryAt, " +
 				$"{Col("State")} = @State, {Col("FinishedOn")} = @Finished WHERE {Col("JobId")} = @JobId AND {Col("DepartmentId")} = @DepartmentId " +
-				$"AND {Col("State")} = @Previous AND {Col("Failures")} = @Expected AND {Col("LastProjectedCallId")} = @LastProjectedCallId AND {Col("LastNotifiedCallId")} = @LastNotifiedCallId",
+				$"AND {Col("State")} = @Previous AND {Col("Failures")} = @Expected AND {Col("LastProjectedCallId")} = @LastProjectedCallId AND COALESCE({Col("LastNotifiedCallId")}, {Col("LastProjectedCallId")}) = @LastNotifiedCallId",
 				new { job.JobId, job.DepartmentId, Count = count, RetryAt = DatabaseTimestamp(utcNow.AddMinutes(Math.Min(30, count))),
 					State = state, Finished = failed ? DatabaseTimestamp(utcNow) : (DateTime?)null,
-					Previous = job.State, Expected = job.Failures, job.LastProjectedCallId, job.LastNotifiedCallId }, cancellationToken);
+					Previous = job.State, Expected = job.Failures, job.LastProjectedCallId, LastNotifiedCallId = job.LastNotifiedCallId ?? job.LastProjectedCallId }, cancellationToken);
 			if (affected == 1)
 				await AppendAuditAsync(job.DepartmentId, job.JobId, job.UserId, failed ? state.ToString() : "Retry", job.Reason, cancellationToken);
 		}

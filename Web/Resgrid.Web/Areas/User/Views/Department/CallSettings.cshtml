@@ -208,7 +208,7 @@
                                     <input asp-for="CallNumberApplyFloorToProposedScope" />
                                     @localizer["CallNumberApplyFloorToProposedScope"]
                                 </label>
-                                <input type="number" class="form-control" asp-for="CallNumberNextSequence" min="@Model.CallNumberCurrentNextSequence" max="@CallNumberFormat.MaxSequence" placeholder="@Model.CallNumberCurrentNextSequence" />
+                                <input type="number" class="form-control" asp-for="CallNumberNextSequence" min="@(Model.CallNumberApplyFloorToProposedScope ? 1 : Model.CallNumberCurrentNextSequence)" data-current-min="@Model.CallNumberCurrentNextSequence" max="@CallNumberFormat.MaxSequence" placeholder="@Model.CallNumberCurrentNextSequence" />
                             </div>
                             <div class="col-sm-8">
                                 <span class="help-block m-b-none">@localizer["CallNumberRaiseToHelp"]</span>
@@ -364,7 +364,15 @@
     <script type="text/javascript">
         (function () {
             var pattern = $('#CallNumberPattern'), width = $('#CallNumberSequenceWidth'), preview = $('#call-number-preview');
-            $('#CallNumberPattern, #CallNumberSequenceWidth, #CallNumberYearStartMonth, #CallNumberYearStartDay, #CallNumberYearLabel, #CallNumberNextSequence')
+            var floor = $('#CallNumberNextSequence'), applyToProposedScope = $('#CallNumberApplyFloorToProposedScope');
+            function updateFloorMinimum() {
+                var useProposedScope = applyToProposedScope.prop('checked');
+                floor.attr('min', useProposedScope ? 1 : floor.data('current-min'));
+                floor.attr('placeholder', useProposedScope ? '' : floor.data('current-min'));
+            }
+            applyToProposedScope.on('change', updateFloorMinimum);
+            updateFloorMinimum();
+            $('#CallNumberPattern, #CallNumberSequenceWidth, #CallNumberYearStartMonth, #CallNumberYearStartDay, #CallNumberYearLabel, #CallNumberNextSequence, #CallNumberApplyFloorToProposedScope')
                 .on('change input', function () {
                     $('#call-number-renumber').prop('disabled', true).text($('#call-number-renumber').data('save-first'));
                     $('#call-number-reassign').prop('disabled', true);

@@ -61,6 +61,13 @@ namespace Resgrid.Tests.Shifts
 				return Task.FromResult<DbConnection>(null);
 			}
 
+			public Task CommitChangesAsync(CancellationToken cancellationToken = default)
+			{
+				cancellationToken.ThrowIfCancellationRequested();
+				CommitChanges();
+				return Task.CompletedTask;
+			}
+
 			public void CommitChanges()
 			{
 				Commits++;

@@ -42,10 +42,14 @@ namespace Resgrid.Repositories.DataRepository
 				? (object)new { DepartmentId = departmentId, Ids = JsonSerializer.Serialize(callIds) }
 				: new { DepartmentId = departmentId, Ids = callIds };
 			// Authorization reads the current rows, independently of the call-number cache.
+			var transaction = _unitOfWork.Transaction;
 			var command = new Dapper.CommandDefinition($"SELECT * FROM {_sqlConfiguration.SchemaName}.Calls WHERE DepartmentId = @DepartmentId AND {filter}",
-				values, _unitOfWork.Transaction, cancellationToken: cancellationToken);
-			if (_unitOfWork.Connection != null)
-				return (await _unitOfWork.Connection.QueryAsync<Call>(command)).AsList();
+				values, transaction, cancellationToken: cancellationToken);
+			if (transaction != null)
+			{
+				var transactionConnection = transaction.Connection ?? throw new InvalidOperationException("The call lookup transaction has no connection.");
+				return (await transactionConnection.QueryAsync<Call>(command)).AsList();
+			}
 
 			await using var connection = _connectionProvider.Create();
 			await connection.OpenAsync(cancellationToken);
@@ -54,15 +58,15 @@ namespace Resgrid.Repositories.DataRepository
 
 		public Task<Call> GetCallForProjectionAsync(int departmentId, int callId, CancellationToken cancellationToken)
 		{
-			if (_unitOfWork.Transaction == null)
-				throw new InvalidOperationException("Reading a call for projection requires a transaction.");
+			var transaction = _unitOfWork.Transaction;
+			var connection = transaction?.Connection ?? throw new InvalidOperationException("Reading a call for projection requires an active transaction.");
 
 			var table = _sqlConfiguration.SchemaName + ".Calls";
 			var sql = IsSqlServer
 				? $"SELECT * FROM {table} WITH (UPDLOCK, HOLDLOCK) WHERE DepartmentId = @DepartmentId AND CallId = @CallId"
 				: $"SELECT * FROM {table} WHERE departmentid = @DepartmentId AND callid = @CallId FOR UPDATE";
-			return _unitOfWork.Connection.QuerySingleOrDefaultAsync<Call>(new Dapper.CommandDefinition(sql,
-				new { DepartmentId = departmentId, CallId = callId }, _unitOfWork.Transaction, cancellationToken: cancellationToken));
+			return connection.QuerySingleOrDefaultAsync<Call>(new Dapper.CommandDefinition(sql,
+				new { DepartmentId = departmentId, CallId = callId }, transaction, cancellationToken: cancellationToken));
 		}
 
 		public async Task<IEnumerable<Call>> GetAllCallsByDepartmentDateRangeAsync(int departmentId, DateTime startDate, DateTime endDate)

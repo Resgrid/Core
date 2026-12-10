@@ -344,7 +344,8 @@ namespace Resgrid.Repositories.DataRepository
 			}
 			catch (System.Data.Common.DbException ex)
 			{
-				Resgrid.Framework.Logging.LogError(ex, $"Could not allocate the next invoice number for department {departmentId}.");
+				using var departmentIdContext = Serilog.Context.LogContext.PushProperty("DepartmentId", departmentId);
+				Resgrid.Framework.Logging.LogError(ex, "Could not allocate the next invoice number.");
 				throw;
 			}
 		}

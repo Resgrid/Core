@@ -10,15 +10,17 @@ namespace Resgrid.Providers.MigrationsPg.Migrations
 
 		public override void Up()
 		{
-			Alter.Table(Table).AddColumn(Cursor).AsInt32().NotNullable().WithDefaultValue(0);
-			// Previous workers advanced the projection cursor only after delivering those notifications.
-			Execute.Sql($"UPDATE {Table} SET {Cursor} = lastprojectedcallid WHERE lastprojectedcallid > 0");
+			// Older jobs already delivered through the projection cursor. The worker uses that
+			// cursor when this new, nullable column is missing a value.
+			Alter.Table(Table).AddColumn(Cursor).AsInt32().Nullable();
 		}
 
 		public override void Down()
 		{
-			// Older workers use the projection cursor for both projection and delivery.
-			Execute.Sql($"UPDATE {Table} SET lastprojectedcallid = {Cursor}, state = 1 WHERE state IN (1, 7)");
+			// Drain renumber workers before rollback. Only unfinished jobs with unsent notifications
+			// need their projection cursor rewound for the older worker.
+			Execute.Sql($"UPDATE {Table} SET lastprojectedcallid = COALESCE({Cursor}, lastprojectedcallid), state = 1 " +
+				$"WHERE state = 7 OR (state = 1 AND {Cursor} <> lastprojectedcallid)");
 			Delete.Column(Cursor).FromTable(Table);
 		}
 	}

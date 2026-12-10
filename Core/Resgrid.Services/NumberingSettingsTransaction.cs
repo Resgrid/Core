@@ -26,7 +26,8 @@ namespace Resgrid.Services
 			}
 			catch (Exception ex) when (ex is not OperationCanceledException)
 			{
-				Logging.LogError(ex, $"Could not save numbering settings for department {departmentId}.");
+				using var departmentIdContext = Serilog.Context.LogContext.PushProperty("DepartmentId", departmentId);
+				Logging.LogError(ex, "Could not save numbering settings.");
 				throw;
 			}
 			finally

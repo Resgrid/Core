@@ -677,7 +677,7 @@ namespace Resgrid.Services
 
 			protocol.CategoryId = fields.CategoryId.HasValue && await _categories.GetByIdForDepartmentAsync(reader.DepartmentId, fields.CategoryId.Value) != null ? fields.CategoryId : null;
 			var requestedNumber = fields.Number?.Trim();
-			if (!string.IsNullOrEmpty(requestedNumber) && !string.Equals(protocol.Number, requestedNumber, StringComparison.OrdinalIgnoreCase))
+			if (!string.IsNullOrEmpty(requestedNumber) && DepartmentNumberKey.Normalize(protocol.Number) != DepartmentNumberKey.Normalize(requestedNumber))
 			{
 				if (requestedNumber.Length > DispatchProtocol.NumberMaxLength ||
 					(_numbering != null && !await _numbering.Value.TryReserveAsync(reader.DepartmentId, DocumentNumberKinds.Protocol, requestedNumber, cancellationToken)))
@@ -1992,7 +1992,7 @@ namespace Resgrid.Services
 			};
 		}
 
-		/// <summary>Writes a copy of <paramref name="attribution"/> for <paramref name="version"/>; never fails the step that called it.</summary>
+		/// <summary>Writes a copy of the attribution for the version, joining the caller's transaction if there is one.</summary>
 		private async Task KeepAttributionAsync(ContentAttribution attribution, ProtocolVersion version, string userId, DateTime now, CancellationToken cancellationToken)
 		{
 			if (attribution == null || version == null || version.ProtocolVersionId <= 0)
@@ -2003,9 +2003,10 @@ namespace Resgrid.Services
 				copy.DepartmentId = version.DepartmentId;
 				await _attributions.SaveForSubjectAsync(copy, cancellationToken);
 			}
-			catch (Exception ex)
+			catch (Exception ex) when (_unitOfWork?.Transaction == null && ex is not OperationCanceledException)
 			{
-				Logging.LogException(ex, "Protocol attribution could not be kept on the version.");
+				// Outside a transaction the version already exists and attribution can fail independently.
+				Logging.LogError(ex, "Protocol attribution could not be kept on the version.");
 			}
 		}
 

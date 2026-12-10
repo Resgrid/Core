@@ -181,6 +181,50 @@ namespace Resgrid.Tests.Services
 			_world.ProtocolRepository.Verify(x => x.SaveOrUpdateAsync(It.IsAny<DispatchProtocol>(), It.IsAny<CancellationToken>(), It.IsAny<bool>()), Times.Once);
 		}
 
+		[Test]
+		public async Task An_equivalent_number_spelling_keeps_the_existing_number_without_reserving_it()
+		{
+			var protocol = _world.AddProtocol(1);
+			protocol.Number = "P-é";
+			_world.Numbering.Setup(s => s.TryReserveAsync(DepartmentId, DocumentNumberKinds.Protocol, It.IsAny<string>(), default))
+				.ReturnsAsync(false);
+
+			var result = await _world.Service.UpdateLibraryFieldsAsync(Manager(), 1,
+				new ProtocolLibraryFields { Number = "P-e\u0301", Tags = "hazmat" }, protocol.RowVersion);
+
+			result.Succeeded.Should().BeTrue();
+			_world.Protocols[1].Number.Should().Be("P-é");
+			_world.Protocols[1].Tags.Should().Be("hazmat");
+			_world.Numbering.Verify(s => s.TryReserveAsync(DepartmentId, DocumentNumberKinds.Protocol, It.IsAny<string>(), default), Times.Never);
+		}
+
+		[Test]
+		public async Task Attribution_failure_in_creation_rolls_back_and_propagates()
+		{
+			System.Data.Common.DbTransaction transaction = null;
+			_world.UnitOfWork.SetupGet(s => s.Transaction).Returns(() => transaction);
+			_world.UnitOfWork.Setup(s => s.CreateOrGetConnectionAsync(default))
+				.Callback(() => transaction = Mock.Of<System.Data.Common.DbTransaction>())
+				.ReturnsAsync((System.Data.Common.DbConnection)null);
+			_world.UnitOfWork.Setup(s => s.DiscardChanges()).Callback(() => transaction = null);
+			_world.ProtocolsService.Setup(s => s.SaveProtocolAsync(It.IsAny<DispatchProtocol>(), default))
+				.ReturnsAsync((DispatchProtocol protocol, CancellationToken _) => { protocol.DispatchProtocolId = 77; return protocol; });
+			var failure = new InvalidOperationException("Attribution storage timed out.");
+			_world.AttributionsRepository.Setup(s => s.SaveForSubjectAsync(It.IsAny<ContentAttribution>(), default)).ThrowsAsync(failure);
+
+			await _world.Service.Awaiting(s => s.CreateAsync(new ProtocolCreateRequest
+			{
+				DepartmentId = DepartmentId,
+				UserId = ManagerId,
+				Protocol = new DispatchProtocol { Name = "Response", Code = "RESPONSE", Kind = (int)ProtocolKinds.Procedure },
+				ContentHtml = OldHtml,
+				Attribution = new ContentAttribution { SourceName = "Exchange" }
+			})).Should().ThrowAsync<InvalidOperationException>().Where(ex => ex == failure);
+
+			_world.UnitOfWork.Verify(s => s.DiscardChanges(), Times.Once);
+			_world.UnitOfWork.Verify(s => s.CommitChanges(), Times.Never);
+		}
+
 		#endregion Co-editing
 
 		#region Submit

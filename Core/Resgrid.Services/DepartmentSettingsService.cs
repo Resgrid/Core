@@ -2562,7 +2562,7 @@ namespace Resgrid.Services
 				return;
 
 			if ((type is DepartmentSettingTypes.CallNumberingConfig or DepartmentSettingTypes.DocumentNumberingConfig or DepartmentSettingTypes.RecordsNumberingConfig)
-				&& _moduleUnit?.TryDeferUntilCommit(() => _cacheProvider.Remove(cacheKey)) == true)
+				&& _moduleUnit != null && await _moduleUnit.TryDeferUntilCommitAsync(() => _cacheProvider.Remove(cacheKey)))
 				return;
 
 			await _cacheProvider.RemoveAsync(cacheKey);

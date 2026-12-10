@@ -18,6 +18,7 @@ namespace Resgrid.Services
 		public const string Path = "public/calendar/rsvp";
 		public const string TokenParameter = "t";
 		public const string ChoiceParameter = "r";
+		// Public fingerprint used only to reject the shipped sample. It is never used for signing.
 		private const string DockerSamplePassphraseSha256 = "C91A1EDAE9A9F7403BE393FA4DA9775CC5E55164D93BAAD25E492994B5E41E20";
 
 		/// <summary>

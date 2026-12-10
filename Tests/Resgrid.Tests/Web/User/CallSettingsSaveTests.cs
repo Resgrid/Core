@@ -322,7 +322,7 @@ namespace Resgrid.Tests.Web.User
 					new CallNumberHistoryEntry { CallId = 43, PreviousNumber = "2025-001", Number = "2025-002", OperationId = operationId },
 					new CallNumberHistoryEntry { CallId = 44, PreviousNumber = "2025-002", Number = "2025-001", OperationId = operationId }
 				});
-			_authorization.Setup(a => a.GetViewableCallIdsAsync(UserId, It.IsAny<System.Collections.Generic.IEnumerable<int>>(), default))
+			_authorization.Setup(a => a.GetViewableCallIdsAsync(UserId, DepartmentId, It.IsAny<System.Collections.Generic.IEnumerable<int>>(), default))
 				.ReturnsAsync(new System.Collections.Generic.HashSet<int> { 43 });
 
 			var result = await _controller.CallNumberHistory("2025-001", default);

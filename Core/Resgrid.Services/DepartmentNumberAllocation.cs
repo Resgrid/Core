@@ -16,9 +16,12 @@ namespace Resgrid.Services
 
 		internal static Task<int> TakeAsync(IDepartmentNumberClaimsRepository claims, int departmentId, string family,
 			int candidate, Func<int, string> format, Func<int, Task<int>> takeAtLeast, CancellationToken cancellationToken)
-			=> TakeAsync(candidate, format, takeAtLeast,
-				number => claims?.TryReserveAsync(departmentId, family, number, cancellationToken) ?? Task.FromResult(true),
+		{
+			cancellationToken.ThrowIfCancellationRequested();
+			return claims == null ? Task.FromResult(candidate) : TakeAsync(candidate, format, takeAtLeast,
+				number => claims.TryReserveAsync(departmentId, family, number, cancellationToken),
 				() => claims.ReadOccupiedNumbersAsync(departmentId, family, cancellationToken), cancellationToken);
+		}
 
 		internal static async Task<int> TakeBuiltInAsync(IDocumentNumberingService numbering, int departmentId, string family, DateTime utcDate,
 			Func<Task<int>> takeNext, Func<int, Task<int>> takeAtLeast, CancellationToken cancellationToken)

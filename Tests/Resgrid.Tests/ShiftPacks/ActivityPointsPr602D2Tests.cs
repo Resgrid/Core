@@ -75,6 +75,13 @@ namespace Resgrid.Tests.ShiftPacks
 				Transaction = new FakeTransaction();
 			}
 
+			public Task CommitChangesAsync(CancellationToken cancellationToken = default)
+			{
+				cancellationToken.ThrowIfCancellationRequested();
+				CommitChanges();
+				return Task.CompletedTask;
+			}
+
 			public void CommitChanges() { Commits++; Transaction = null; _snapshot = null; }
 
 			public void DiscardChanges()

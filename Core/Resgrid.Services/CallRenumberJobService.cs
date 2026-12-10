@@ -214,11 +214,13 @@ namespace Resgrid.Services
 		{
 			const int batchSize = 50;
 			var progress = Copy(job);
-			if (job.LastNotifiedCallId < job.LastProjectedCallId)
+			var lastNotifiedCallId = job.LastNotifiedCallId ?? job.LastProjectedCallId;
+			progress.LastNotifiedCallId = lastNotifiedCallId;
+			if (lastNotifiedCallId < job.LastProjectedCallId)
 			{
 				// Committed history supplies the durable notification records. A delivery has its own progress
 				// transaction so a failure for a later call cannot roll back this acknowledgement.
-				var pending = await jobs.GetChangesAsync(job.DepartmentId, job.JobId, job.LastNotifiedCallId, 1, cancellationToken);
+				var pending = await jobs.GetChangesAsync(job.DepartmentId, job.JobId, lastNotifiedCallId, 1, cancellationToken);
 				var change = pending.Single();
 				var call = await calls.GetByIdAsync(change.CallId);
 				if (events != null && call?.DepartmentId == job.DepartmentId)

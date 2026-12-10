@@ -178,7 +178,9 @@ namespace Resgrid.Web.Services.Models.v4.Calls
 		public string ClosedNotes { get; set; }
 
 		/// <summary>
-		/// Deprecated. Omit this flag or send false. To restore logged order, use Preview Reassignment in Department Call Settings.
+		/// Deprecated. Omit this flag or send false. A new archived-call request with true receives HTTP 403 before a call is saved.
+		/// Use Preview historical number reassignment in Department Call Settings to restore logged order within each
+		/// rendered scope. Numbers are never exchanged across scopes.
 		/// Reassignment requires a date-based call number pattern, active call number ownership, enabled renumbering
 		/// and reassignment, and a department without Protected Data. Only eligible calls in the selected year can be reassigned.
 		/// </summary>

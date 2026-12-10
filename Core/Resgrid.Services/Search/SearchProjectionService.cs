@@ -133,7 +133,9 @@ namespace Resgrid.Services.Search
 			catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested) { throw; }
 			catch (Exception ex)
 			{
-				Logging.LogException(ex, $"Search projection failed for call {call.CallId} in department {call.DepartmentId}.");
+				using var departmentIdContext = Serilog.Context.LogContext.PushProperty("DepartmentId", call.DepartmentId);
+				using var callIdContext = Serilog.Context.LogContext.PushProperty("CallId", call.CallId);
+				Logging.LogException(ex, "Call search projection failed.");
 			}
 		}
 

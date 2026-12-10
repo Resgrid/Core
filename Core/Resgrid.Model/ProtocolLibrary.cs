@@ -187,6 +187,12 @@ namespace Resgrid.Model
 
 		public int? ApproverRoleId { get; set; }
 
+		public static bool HasDuplicateNamedApprovers(IEnumerable<ProtocolApprovalStep> steps)
+		{
+			var users = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+			return steps?.Any(step => !string.IsNullOrWhiteSpace(step?.ApproverUserId) && !users.Add(step.ApproverUserId.Trim())) == true;
+		}
+
 		public static List<ProtocolApprovalStep> Parse(string json)
 		{
 			if (string.IsNullOrWhiteSpace(json))

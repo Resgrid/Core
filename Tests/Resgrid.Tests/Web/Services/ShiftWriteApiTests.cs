@@ -384,8 +384,26 @@ namespace Resgrid.Tests.Web.Services
 
 			_shifts.Verify(x => x.UpdateShiftAsync(It.Is<Shift>(s => s.Name == "A Shift" && s.RequireApproval == true), It.IsAny<CancellationToken>()), Times.Once);
 			_shifts.Verify(x => x.SaveShiftAsync(It.IsAny<Shift>(), It.IsAny<CancellationToken>()), Times.Never);
-			_shifts.Verify(x => x.UpdateShiftPersonnel(It.IsAny<Shift>(), It.IsAny<List<ShiftPerson>>(), It.IsAny<CancellationToken>()), Times.Never, "Personnel was null");
+			_shifts.Verify(x => x.UpdateShiftPersonnel(It.IsAny<Shift>(), It.IsAny<List<ShiftPerson>>(), It.IsAny<ShiftManagementScope>(), It.IsAny<CancellationToken>()), Times.Never, "Personnel was null");
 			_sent.OfType<ShiftUpdatedEvent>().Should().ContainSingle();
+		}
+
+		[Test]
+		public async Task A_personnel_refusal_still_reports_and_announces_saved_details_and_times()
+		{
+			var input = Unchanged();
+			input.Name = "Renamed";
+			input.StartMinuteOfDay = 8 * 60;
+			input.Personnel = new List<ShiftPersonInput> { new ShiftPersonInput { UserId = Me, GroupId = StationA } };
+			_shifts.Setup(x => x.UpdateShiftPersonnel(It.IsAny<Shift>(), It.IsAny<List<ShiftPerson>>(), It.IsAny<ShiftManagementScope>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync(false);
+
+			var result = (await _controller.UpdateShift(input, CancellationToken.None)).Value;
+
+			result.ErrorCode.Should().Be("not_allowed");
+			result.DetailsChanged.Should().BeTrue();
+			result.TimesChanged.Should().BeTrue();
+			_sent.OfType<ShiftUpdatedEvent>().Should().ContainSingle().Subject.Item.Name.Should().Be("Renamed");
 		}
 
 		[Test]
@@ -395,8 +413,8 @@ namespace Resgrid.Tests.Web.Services
 			_shift.Groups = new List<ShiftGroup> { _shift.Groups.First() };
 			_scope = new ShiftManagementScope { GroupIds = new HashSet<int> { StationA } };
 			List<ShiftPerson> saved = null;
-			_shifts.Setup(x => x.UpdateShiftPersonnel(It.IsAny<Shift>(), It.IsAny<List<ShiftPerson>>(), It.IsAny<CancellationToken>()))
-				.Callback((Shift _, List<ShiftPerson> p, CancellationToken __) => saved = p).ReturnsAsync(true);
+			_shifts.Setup(x => x.UpdateShiftPersonnel(It.IsAny<Shift>(), It.IsAny<List<ShiftPerson>>(), It.IsAny<ShiftManagementScope>(), It.IsAny<CancellationToken>()))
+				.Callback((Shift _, List<ShiftPerson> p, ShiftManagementScope scope, CancellationToken __) => saved = p).ReturnsAsync(true);
 
 			var outside = Unchanged();
 			outside.Personnel = new List<ShiftPersonInput> { new ShiftPersonInput { UserId = Me, GroupId = StationB } };
@@ -624,7 +642,7 @@ namespace Resgrid.Tests.Web.Services
 		{
 			var schedule = Schedule(30, new DateTime(2026, 3, 7), new DateTime(2026, 3, 7, 12, 0, 0), 24);
 			Window(new List<ShiftDaySchedule> { schedule }, new List<RosterSegment>());
-			_positions.Setup(x => x.EvaluateDayAsync(DepartmentId, 30, null, false)).ReturnsAsync(new ShiftDayPositions
+			_positions.Setup(x => x.EvaluateRangeAsync(DepartmentId, It.IsAny<IReadOnlyCollection<ShiftDaySchedule>>(), It.IsAny<ShiftRosterPolicy>(), It.IsAny<CancellationToken>())).ReturnsAsync(new Dictionary<int, ShiftDayPositions> { [30] = new ShiftDayPositions
 			{
 				ShiftDayId = 30, RequiredShortfall = 1,
 				Positions = new List<PositionFill>
@@ -636,11 +654,11 @@ namespace Resgrid.Tests.Web.Services
 						Shortfall = 1
 					}
 				}
-			});
+			} });
 
 			var without = (await _controller.GetRosterRange("2026-03-07", "2026-03-07")).Value;
 			without.Data.SeatsIncluded.Should().BeFalse();
-			_positions.Verify(x => x.EvaluateDayAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<DateTime?>(), It.IsAny<bool>()), Times.Never);
+			_positions.Verify(x => x.EvaluateRangeAsync(DepartmentId, It.IsAny<IReadOnlyCollection<ShiftDaySchedule>>(), It.IsAny<ShiftRosterPolicy>(), It.IsAny<CancellationToken>()), Times.Never);
 
 			var with = (await _controller.GetRosterRange("2026-03-07", "2026-03-07", includeSeats: true)).Value;
 			with.Data.SeatsIncluded.Should().BeTrue();
@@ -654,9 +672,9 @@ namespace Resgrid.Tests.Web.Services
 			var tooLong = (await _controller.GetRosterRange("2026-03-01", "2026-03-15", includeSeats: true)).Value;
 			tooLong.Status.Should().Be(ResponseHelper.Success);
 			tooLong.Data.SeatsIncluded.Should().BeFalse();
-			_positions.Verify(x => x.EvaluateDayAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<DateTime?>(), It.IsAny<bool>()), Times.Never);
+			_positions.Verify(x => x.EvaluateRangeAsync(DepartmentId, It.IsAny<IReadOnlyCollection<ShiftDaySchedule>>(), It.IsAny<ShiftRosterPolicy>(), It.IsAny<CancellationToken>()), Times.Never);
 
-			_positions.Setup(x => x.EvaluateDayAsync(DepartmentId, 30, null, false)).ReturnsAsync((ShiftDayPositions)null);
+			_positions.Setup(x => x.EvaluateRangeAsync(DepartmentId, It.IsAny<IReadOnlyCollection<ShiftDaySchedule>>(), It.IsAny<ShiftRosterPolicy>(), It.IsAny<CancellationToken>())).ReturnsAsync((Dictionary<int, ShiftDayPositions>)null);
 			var off = (await _controller.GetRosterRange("2026-03-07", "2026-03-07", includeSeats: true)).Value;
 			off.Data.SeatsIncluded.Should().BeFalse("rotations are off");
 			off.Data.Days[0].ShiftDays.Single().Seats.Should().BeEmpty();

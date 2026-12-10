@@ -112,10 +112,10 @@ namespace Resgrid.Repositories.DataRepository
 				$"SELECT * FROM {Tbl("LmsCourses")} WHERE {Col("DepartmentId")} = 0 AND {Col("PublisherKind")} = {(int)LmsPublisherKinds.System} ORDER BY {Col("LmsCourseId")}", null)).ToList();
 		}
 
-		public Task<LmsCourse> GetVisibleByIdAsync(int departmentId, int lmsCourseId)
+		public Task<LmsCourse> GetVisibleByIdAsync(int departmentId, int lmsCourseId, CancellationToken cancellationToken = default)
 		{
 			return QueryFirstOrDefaultAsync<LmsCourse>(
-				$"SELECT * FROM {Tbl("LmsCourses")} WHERE {DepartmentOrSystem()} AND {Col("LmsCourseId")} = {P}Id", new { DepartmentId = departmentId, Id = lmsCourseId });
+				$"SELECT * FROM {Tbl("LmsCourses")} WHERE {DepartmentOrSystem()} AND {Col("LmsCourseId")} = {P}Id", new { DepartmentId = departmentId, Id = lmsCourseId }, cancellationToken);
 		}
 
 		public async Task<List<LmsCourse>> GetVisibleByIdsAsync(int departmentId, IEnumerable<int> lmsCourseIds)
@@ -149,10 +149,10 @@ namespace Resgrid.Repositories.DataRepository
 				new { DepartmentId = departmentId, CourseId = lmsCourseId })).ToList();
 		}
 
-		public Task<LmsCourseVersion> GetVisibleByIdAsync(int departmentId, int lmsCourseVersionId)
+		public Task<LmsCourseVersion> GetVisibleByIdAsync(int departmentId, int lmsCourseVersionId, CancellationToken cancellationToken = default)
 		{
 			return QueryFirstOrDefaultAsync<LmsCourseVersion>(
-				$"SELECT * FROM {Tbl("LmsCourseVersions")} WHERE {DepartmentOrSystem()} AND {Col("LmsCourseVersionId")} = {P}Id", new { DepartmentId = departmentId, Id = lmsCourseVersionId });
+				$"SELECT * FROM {Tbl("LmsCourseVersions")} WHERE {DepartmentOrSystem()} AND {Col("LmsCourseVersionId")} = {P}Id", new { DepartmentId = departmentId, Id = lmsCourseVersionId }, cancellationToken);
 		}
 
 		public async Task<List<LmsCourseVersion>> GetVisibleByIdsAsync(int departmentId, IEnumerable<int> lmsCourseVersionIds)
@@ -285,11 +285,11 @@ namespace Resgrid.Repositories.DataRepository
 		public LmsCourseModulesRepository(IConnectionProvider connectionProvider, SqlConfiguration sqlConfiguration, IUnitOfWork unitOfWork, IQueryFactory queryFactory)
 			: base(connectionProvider, sqlConfiguration, unitOfWork, queryFactory) { }
 
-		public async Task<List<LmsCourseModule>> GetForVersionAsync(int departmentId, int lmsCourseVersionId)
+		public async Task<List<LmsCourseModule>> GetForVersionAsync(int departmentId, int lmsCourseVersionId, CancellationToken cancellationToken = default)
 		{
 			return (await QueryAsync<LmsCourseModule>(
 				$"SELECT * FROM {Tbl("LmsCourseModules")} WHERE {DepartmentOrSystem()} AND {Col("LmsCourseVersionId")} = {P}VersionId ORDER BY {Col("SortOrder")}, {Col("LmsCourseModuleId")}",
-				new { DepartmentId = departmentId, VersionId = lmsCourseVersionId })).ToList();
+				new { DepartmentId = departmentId, VersionId = lmsCourseVersionId }, cancellationToken)).ToList();
 		}
 
 		public Task<LmsCourseModule> GetVisibleByIdAsync(int departmentId, int lmsCourseModuleId)
@@ -304,11 +304,27 @@ namespace Resgrid.Repositories.DataRepository
 		public LmsLessonsRepository(IConnectionProvider connectionProvider, SqlConfiguration sqlConfiguration, IUnitOfWork unitOfWork, IQueryFactory queryFactory)
 			: base(connectionProvider, sqlConfiguration, unitOfWork, queryFactory) { }
 
-		public async Task<List<LmsLesson>> GetForVersionAsync(int departmentId, int lmsCourseVersionId)
+		public async Task<List<LmsLesson>> GetForVersionAsync(int departmentId, int lmsCourseVersionId, CancellationToken cancellationToken = default)
 		{
 			return (await QueryAsync<LmsLesson>(
 				$"SELECT * FROM {Tbl("LmsLessons")} WHERE {DepartmentOrSystem()} AND {Col("LmsCourseVersionId")} = {P}VersionId ORDER BY {Col("SortOrder")}, {Col("LmsLessonId")}",
-				new { DepartmentId = departmentId, VersionId = lmsCourseVersionId })).ToList();
+				new { DepartmentId = departmentId, VersionId = lmsCourseVersionId }, cancellationToken)).ToList();
+		}
+
+		public async Task<List<LmsLesson>> GetProgressOutlineAsync(int departmentId, IEnumerable<int> versionIds)
+		{
+			var ids = InListValue(versionIds.Distinct());
+			if (ids.Length == 0)
+				return [];
+
+			string Field(string name) => "l." + Col(name);
+			var columns = new[] { "LmsLessonId", "LmsCourseVersionId", "Kind", "IsRequired", "IsPreTest", "Title",
+				"VideoSource", "LmsMediaAssetId", "AvailableOffline", "OfflineMaxBytes", "OfflineExpiryDays" };
+			var sql = $"SELECT {string.Join(", ", columns.Select(Field))} FROM {Tbl("LmsLessons")} l " +
+				$"INNER JOIN {Tbl("LmsCourseModules")} m ON m.{Col("LmsCourseModuleId")} = l.{Col("LmsCourseModuleId")} " +
+				$"WHERE {DepartmentOrSystem("l")} AND {InList("LmsCourseVersionId", "Ids", "l")} " +
+				$"ORDER BY m.{Col("SortOrder")}, m.{Col("LmsCourseModuleId")}, l.{Col("SortOrder")}, l.{Col("LmsLessonId")}";
+			return (await QueryAsync<LmsLesson>(sql, new { DepartmentId = departmentId, Ids = ids })).ToList();
 		}
 
 		public Task<LmsLesson> GetVisibleByIdAsync(int departmentId, int lmsLessonId)
@@ -381,14 +397,14 @@ namespace Resgrid.Repositories.DataRepository
 				$"ORDER BY {Col("LmsAssessmentAttemptId")} DESC", new { DepartmentId = departmentId, EnrollmentId = lmsEnrollmentId, LessonId = lmsLessonId })).ToList();
 		}
 
-		public async Task<List<LmsAssessmentAttempt>> GetForUserLessonsAsync(int departmentId, string userId, IEnumerable<int> lmsLessonIds)
+		public async Task<List<LmsAssessmentAttempt>> GetForUserLessonsAsync(int departmentId, string userId, IEnumerable<int> lmsLessonIds, CancellationToken cancellationToken = default)
 		{
 			var ids = InListValue((lmsLessonIds ?? Enumerable.Empty<int>()).Where(x => x > 0).Distinct());
 			if (ids.Length == 0 || string.IsNullOrWhiteSpace(userId))
 				return new List<LmsAssessmentAttempt>();
 			return (await QueryAsync<LmsAssessmentAttempt>(
 				$"SELECT * FROM {Tbl("LmsAssessmentAttempts")} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("UserId")} = {CaseInsensitive("UserId")} AND {InList("LmsLessonId", "Ids")} " +
-				$"ORDER BY {Col("LmsAssessmentAttemptId")} DESC", new { DepartmentId = departmentId, UserId = userId, Ids = ids })).ToList();
+				$"ORDER BY {Col("LmsAssessmentAttemptId")} DESC", new { DepartmentId = departmentId, UserId = userId, Ids = ids }, cancellationToken)).ToList();
 		}
 
 		public async Task<List<LmsAssessmentAttempt>> GetForUserWithoutSnapshotAsync(int departmentId, string userId)
@@ -417,6 +433,46 @@ namespace Resgrid.Repositories.DataRepository
 				$"AND {Col("Status")} IN ({(int)LmsAttemptStatuses.Scored}, {(int)LmsAttemptStatuses.Graded})", new { DepartmentId = departmentId, LessonId = lmsLessonId })).ToList();
 		}
 
+		public async Task<(bool Started, bool StartedCourse)> TryStartAsync(LmsAssessmentAttempt attempt, int expectedAttempts, CancellationToken cancellationToken = default)
+		{
+			var owns = UnitOfWork.Transaction == null;
+			await UnitOfWork.CreateOrGetConnectionAsync(cancellationToken);
+			try
+			{
+				var lockedTable = Tbl("LmsEnrollments") + (IsPostgres ? "" : " WITH (UPDLOCK, ROWLOCK)");
+				var lockClause = IsPostgres ? " FOR UPDATE" : "";
+				var enrollment = await QueryFirstOrDefaultAsync<LmsEnrollment>(
+					$"SELECT {Cols("LmsEnrollmentId", "StartedOn")} FROM {lockedTable} WHERE {Col("DepartmentId")} = {P}DepartmentId " +
+					$"AND {Col("LmsEnrollmentId")} = {P}LmsEnrollmentId AND {Col("LmsCourseVersionId")} = {P}LmsCourseVersionId " +
+						$"AND {Col("Status")} <> {(int)LmsEnrollmentStatuses.Withdrawn}{lockClause}", attempt, cancellationToken);
+				if (enrollment != null)
+				{
+					var count = await ScalarAsync<int>(
+						$"SELECT COUNT(1) FROM {Tbl("LmsAssessmentAttempts")} WHERE {Col("DepartmentId")} = {P}DepartmentId " +
+						$"AND {Col("LmsEnrollmentId")} = {P}LmsEnrollmentId AND {Col("LmsLessonId")} = {P}LmsLessonId", attempt, cancellationToken);
+					if (count == expectedAttempts)
+					{
+						await InsertAsync(attempt, cancellationToken, true);
+						await ExecuteAsync($"UPDATE {Tbl("LmsEnrollments")} SET {Col("StartedOn")} = COALESCE({Col("StartedOn")}, {P}StartedOn), " +
+							$"{Col("RowVersion")} = {Col("RowVersion")} + 1 WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("LmsEnrollmentId")} = {P}EnrollmentId",
+							new { attempt.DepartmentId, EnrollmentId = enrollment.LmsEnrollmentId, StartedOn = DatabaseTimestamp(attempt.StartedOn) }, cancellationToken);
+						if (owns)
+							UnitOfWork.CommitChanges();
+						return (true, !enrollment.StartedOn.HasValue);
+					}
+				}
+				if (owns)
+					UnitOfWork.DiscardChanges();
+				return (false, false);
+			}
+			catch
+			{
+				if (owns && UnitOfWork.Transaction != null)
+					UnitOfWork.DiscardChanges();
+				throw;
+			}
+		}
+
 		public Task<bool> TryUpdateAsync(LmsAssessmentAttempt attempt, long expectedRowVersion, CancellationToken cancellationToken = default) =>
 			TryUpdateVersionedAsync(attempt, "LmsAssessmentAttempts", "LmsAssessmentAttemptId", attempt?.LmsAssessmentAttemptId ?? 0, attempt?.DepartmentId ?? 0, expectedRowVersion,
 				v => attempt.RowVersion = v, cancellationToken);
@@ -429,10 +485,10 @@ namespace Resgrid.Repositories.DataRepository
 
 		private string Open => $"{Col("IsOpen")} = {(IsPostgres ? "true" : "1")}";
 
-		public Task<LmsEnrollment> GetByIdForDepartmentAsync(int departmentId, int lmsEnrollmentId)
+		public Task<LmsEnrollment> GetByIdForDepartmentAsync(int departmentId, int lmsEnrollmentId, CancellationToken cancellationToken = default)
 		{
 			return QueryFirstOrDefaultAsync<LmsEnrollment>(
-				$"SELECT * FROM {Tbl("LmsEnrollments")} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("LmsEnrollmentId")} = {P}Id", new { DepartmentId = departmentId, Id = lmsEnrollmentId });
+				$"SELECT * FROM {Tbl("LmsEnrollments")} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("LmsEnrollmentId")} = {P}Id", new { DepartmentId = departmentId, Id = lmsEnrollmentId }, cancellationToken);
 		}
 
 		public Task<LmsEnrollment> GetOpenAsync(int departmentId, string userId, int lmsCourseId)
@@ -497,6 +553,34 @@ namespace Resgrid.Repositories.DataRepository
 				$"AND {Col("Status")} = {(int)LmsEnrollmentStatuses.Completed}", new { VersionId = lmsCourseVersionId, UserId = userId }) > 0;
 		}
 
+		public async Task<List<LmsEnrollment>> GetCompletionRepairCandidatesAsync(int afterId, int take, CancellationToken cancellationToken = default)
+		{
+			string E(string field) => "e." + Col(field);
+			var completed = (int)LmsEnrollmentStatuses.Completed;
+			var lessonCompleted = (int)LmsLessonProgressStatuses.Completed;
+			var yes = IsPostgres ? "true" : "1";
+			var sql = $"SELECT e.* FROM {Tbl("LmsEnrollments")} e INNER JOIN {Tbl("LmsCourseVersions")} v " +
+				$"ON v.{Col("LmsCourseVersionId")} = {E("LmsCourseVersionId")} " +
+				$"WHERE {E("LmsEnrollmentId")} > {P}AfterId AND (({E("Status")} = {completed} AND " +
+				$"({E("LearningRecordId")} IS NULL OR ({E("PersonnelCertificationId")} IS NULL AND v.{Col("IssuesCertificationTypeId")} IS NOT NULL " +
+				$"AND v.{Col("DepartmentId")} <> 0 AND {E("UserId")} NOT LIKE 'xl-%') OR " +
+				$"EXISTS (SELECT 1 FROM {Tbl("TrainingCompletionRecordings")} r WHERE r.{Col("DepartmentId")} = {E("DepartmentId")} " +
+				$"AND r.{Col("TrainingCompletionRecordingId")} = {E("RecordedCompletionId")} AND r.{Col("VoidedOn")} IS NULL " +
+				$"AND (r.{Col("EnrollmentId")} IS NULL OR (r.{Col("LearningRecordId")} IS NULL AND {E("LearningRecordId")} IS NOT NULL) " +
+				$"OR (r.{Col("PersonnelCertificationId")} IS NULL AND {E("PersonnelCertificationId")} IS NOT NULL))))) OR " +
+				$"({E("IsOpen")} = {yes} AND (EXISTS (SELECT 1 FROM {Tbl("LmsAssessmentAttempts")} a WHERE " +
+				$"a.{Col("LmsEnrollmentId")} = {E("LmsEnrollmentId")} AND a.{Col("LmsCourseVersionId")} = {E("LmsCourseVersionId")} AND a.{Col("Passed")} = {yes} " +
+				$"AND (a.{Col("IsPreTest")} = {yes} OR NOT EXISTS (SELECT 1 FROM {Tbl("LmsLessonProgress")} ap WHERE " +
+				$"ap.{Col("LmsEnrollmentId")} = {E("LmsEnrollmentId")} AND ap.{Col("LmsLessonId")} = a.{Col("LmsLessonId")} AND ap.{Col("Status")} = {lessonCompleted}))) OR " +
+				$"(EXISTS (SELECT 1 FROM {Tbl("LmsLessonProgress")} p WHERE p.{Col("LmsEnrollmentId")} = {E("LmsEnrollmentId")} AND p.{Col("Status")} = {lessonCompleted}) " +
+				$"AND NOT EXISTS (SELECT 1 FROM {Tbl("LmsLessons")} l WHERE l.{Col("LmsCourseVersionId")} = {E("LmsCourseVersionId")} AND l.{Col("IsPreTest")} <> {yes} " +
+				$"AND (l.{Col("IsRequired")} = {yes} OR NOT EXISTS (SELECT 1 FROM {Tbl("LmsLessons")} req WHERE req.{Col("LmsCourseVersionId")} = {E("LmsCourseVersionId")} " +
+				$"AND req.{Col("IsPreTest")} <> {yes} AND req.{Col("IsRequired")} = {yes})) AND NOT EXISTS (SELECT 1 FROM {Tbl("LmsLessonProgress")} p " +
+				$"WHERE p.{Col("LmsEnrollmentId")} = {E("LmsEnrollmentId")} AND p.{Col("LmsLessonId")} = l.{Col("LmsLessonId")} AND p.{Col("Status")} = {lessonCompleted})))))) " +
+				$"ORDER BY {E("LmsEnrollmentId")} {Take()}";
+			return (await QueryAsync<LmsEnrollment>(sql, new { AfterId = afterId, Take = take }, cancellationToken)).ToList();
+		}
+
 		public async Task<List<LmsEnrollment>> GetReminderDueAsync(DateTime idleBeforeUtc, int take)
 		{
 			return (await QueryAsync<LmsEnrollment>(
@@ -526,11 +610,21 @@ namespace Resgrid.Repositories.DataRepository
 		public LmsLessonProgressRepository(IConnectionProvider connectionProvider, SqlConfiguration sqlConfiguration, IUnitOfWork unitOfWork, IQueryFactory queryFactory)
 			: base(connectionProvider, sqlConfiguration, unitOfWork, queryFactory) { }
 
-		public async Task<List<LmsLessonProgress>> GetForEnrollmentAsync(int departmentId, int lmsEnrollmentId)
+		public async Task<List<LmsLessonProgress>> GetForEnrollmentAsync(int departmentId, int lmsEnrollmentId, CancellationToken cancellationToken = default)
 		{
 			return (await QueryAsync<LmsLessonProgress>(
 				$"SELECT * FROM {Tbl("LmsLessonProgress")} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("LmsEnrollmentId")} = {P}EnrollmentId",
-				new { DepartmentId = departmentId, EnrollmentId = lmsEnrollmentId })).ToList();
+				new { DepartmentId = departmentId, EnrollmentId = lmsEnrollmentId }, cancellationToken)).ToList();
+		}
+
+		public async Task<List<LmsLessonProgress>> GetForEnrollmentsAsync(int departmentId, IEnumerable<int> enrollmentIds)
+		{
+			var ids = InListValue(enrollmentIds.Distinct());
+			if (ids.Length == 0)
+				return [];
+			return (await QueryAsync<LmsLessonProgress>(
+				$"SELECT * FROM {Tbl("LmsLessonProgress")} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {InList("LmsEnrollmentId", "Ids")}",
+				new { DepartmentId = departmentId, Ids = ids })).ToList();
 		}
 
 		public Task<LmsLessonProgress> GetAsync(int departmentId, int lmsEnrollmentId, int lmsLessonId)
@@ -538,6 +632,29 @@ namespace Resgrid.Repositories.DataRepository
 			return QueryFirstOrDefaultAsync<LmsLessonProgress>(
 				$"SELECT * FROM {Tbl("LmsLessonProgress")} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("LmsEnrollmentId")} = {P}EnrollmentId AND {Col("LmsLessonId")} = {P}LessonId",
 				new { DepartmentId = departmentId, EnrollmentId = lmsEnrollmentId, LessonId = lmsLessonId });
+		}
+
+		public async Task<bool> TrySaveHeartbeatAsync(LmsLessonProgress progress, DateTime? previousLastSeen, CancellationToken cancellationToken = default)
+		{
+			if (progress.LmsLessonProgressId == 0)
+				return await TryInsertUniqueAsync(progress, cancellationToken);
+
+			var previous = previousLastSeen.HasValue ? $"{Col("LastSeenOn")} = {P}Previous" : $"{Col("LastSeenOn")} IS NULL";
+			var parameters = new DynamicParameters();
+			parameters.Add("Id", progress.LmsLessonProgressId);
+			parameters.Add("DepartmentId", progress.DepartmentId);
+			parameters.Add("SeatSeconds", progress.SeatSeconds);
+			parameters.Add("Position", progress.VideoPositionSeconds);
+			parameters.Add("WatchedPercent", progress.WatchedPercent);
+			parameters.Add("Now", Stamp(progress.LastSeenOn), System.Data.DbType.DateTime2);
+			if (previousLastSeen.HasValue)
+				parameters.Add("Previous", Stamp(previousLastSeen), System.Data.DbType.DateTime2);
+
+			// A heartbeat only updates playback state. A concurrent completion owns the credit and evidence fields.
+			return await ExecuteAsync(
+				$"UPDATE {Tbl("LmsLessonProgress")} SET {Col("SeatSeconds")} = {P}SeatSeconds, {Col("LastSeenOn")} = {P}Now, " +
+				$"{Col("VideoPositionSeconds")} = {P}Position, {Col("WatchedPercent")} = {P}WatchedPercent WHERE {Col("DepartmentId")} = {P}DepartmentId " +
+				$"AND {Col("LmsLessonProgressId")} = {P}Id AND {previous}", parameters, cancellationToken) == 1;
 		}
 
 		/// <summary>The first save of a lesson's progress may race a second tab: the unique index keeps one row.</summary>
@@ -711,6 +828,16 @@ namespace Resgrid.Repositories.DataRepository
 				$"SELECT * FROM {Tbl("LmsMediaAssets")} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("LmsMediaAssetId")} = {P}Id", new { DepartmentId = departmentId, Id = lmsMediaAssetId });
 		}
 
+		public async Task<List<LmsMediaAsset>> GetByIdsAsync(int departmentId, IEnumerable<int> assetIds)
+		{
+			var ids = InListValue(assetIds.Distinct());
+			if (ids.Length == 0)
+				return [];
+			return (await QueryAsync<LmsMediaAsset>(
+				$"SELECT * FROM {Tbl("LmsMediaAssets")} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {InList("LmsMediaAssetId", "Ids")}",
+				new { DepartmentId = departmentId, Ids = ids })).ToList();
+		}
+
 		public async Task<List<LmsMediaAsset>> GetForDepartmentAsync(int departmentId)
 		{
 			return (await QueryAsync<LmsMediaAsset>(
@@ -742,6 +869,7 @@ namespace Resgrid.Repositories.DataRepository
 			parameters.Add("SourceBytes", asset.SourceBytes);
 			parameters.Add("HlsPrefix", asset.HlsPrefix, System.Data.DbType.String);
 			parameters.Add("Mp4Key", asset.Mp4Key, System.Data.DbType.String);
+			parameters.Add("Mp4Bytes", asset.Mp4Bytes, System.Data.DbType.Int64);
 			parameters.Add("OutputBytes", asset.OutputBytes);
 			parameters.Add("DurationSeconds", asset.DurationSeconds);
 			parameters.Add("LastError", asset.LastError, System.Data.DbType.String);
@@ -749,7 +877,7 @@ namespace Resgrid.Repositories.DataRepository
 			parameters.Add("ArchivedOn", Stamp(asset.ArchivedOn), System.Data.DbType.DateTime2);
 			return await ExecuteAsync(
 				$"UPDATE {Tbl("LmsMediaAssets")} SET {Col("Status")} = {P}Status, {Col("SourceKey")} = {P}SourceKey, {Col("SourceBytes")} = {P}SourceBytes, {Col("HlsPrefix")} = {P}HlsPrefix, " +
-				$"{Col("Mp4Key")} = {P}Mp4Key, {Col("OutputBytes")} = {P}OutputBytes, {Col("DurationSeconds")} = {P}DurationSeconds, {Col("LastError")} = {P}LastError, " +
+				$"{Col("Mp4Key")} = {P}Mp4Key, {Col("Mp4Bytes")} = {P}Mp4Bytes, {Col("OutputBytes")} = {P}OutputBytes, {Col("DurationSeconds")} = {P}DurationSeconds, {Col("LastError")} = {P}LastError, " +
 				$"{Col("ReadyOn")} = {P}ReadyOn, {Col("ArchivedOn")} = {P}ArchivedOn " +
 				$"WHERE {Col("LmsMediaAssetId")} = {P}Id AND {Col("DepartmentId")} = {P}DepartmentId AND {Col("Status")} = {P}From", parameters, cancellationToken) == 1;
 		}

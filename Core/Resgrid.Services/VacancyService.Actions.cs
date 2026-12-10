@@ -217,41 +217,18 @@ namespace Resgrid.Services
 				return VacancyOutcome<StaffingVacancy>.Fail(VacancyErrors.RosterUnavailable);
 			}
 
-			// Labor rules at Assign through the SM4 gate: a needed reason or a block comes back with the gate; a reason goes ahead and is recorded.
-			LaborRuleGate gate = null;
-			if (await _labor.Value.IsEnabledAsync(departmentId))
-			{
-				gate = await _labor.Value.GateAsync(new[] { LaborInput(vacancy, memberUserId, LaborRulePoints.Assign) }, actor?.UserId, laborRuleReason,
-					cancellationToken);
-				if (gate != null && !gate.Proceeds)
-					return VacancyOutcome<StaffingVacancy>.Fail(gate.Outcome == LaborRuleGateOutcomes.ReasonRequired
-						? VacancyErrors.LaborRuleReasonRequired
-						: VacancyErrors.LaborRuleBlocked, gate);
-			}
-
 			var before = Snapshot(vacancy);
-			if (!await _vacancyRows.TryFillAsync(departmentId, vacancy.StaffingVacancyId, memberUserId, (int)VacancyFillMethods.Manual, now, actor?.UserId,
-				    cancellationToken))
-				return VacancyOutcome<StaffingVacancy>.Fail(VacancyErrors.NotOpen);
+			var claim = await ClaimAsync(vacancy, memberUserId, actor?.UserId, laborRuleReason, () =>
+				_vacancyRows.TryFillAsync(departmentId, vacancy.StaffingVacancyId, memberUserId, (int)VacancyFillMethods.Manual, now, actor?.UserId,
+					cancellationToken), cancellationToken, checkUnlinkedAssignment: true);
+			if (claim.Error != VacancyErrors.None)
+				return VacancyOutcome<StaffingVacancy>.Fail(claim.Error, claim.Gate);
 			var wasOffering = vacancy.Status == (int)VacancyStatuses.Offering;
 			vacancy.Status = (int)VacancyStatuses.Filled;
 			vacancy.FilledByUserId = memberUserId;
 			vacancy.FilledVia = (int)VacancyFillMethods.Manual;
 			vacancy.FilledOn = now;
 
-			if (gate != null)
-			{
-				try
-				{
-					await _labor.Value.CompleteGateAsync(gate, actor?.UserId, cancellationToken);
-				}
-				catch (Exception ex)
-				{
-					Logging.LogException(ex, "Shifts callbacks: the labor rule override could not be recorded.");
-				}
-			}
-
-			await AssignAsync(vacancy, memberUserId, actor?.UserId, cancellationToken);
 			await LogAsync(departmentId, vacancy.StaffingVacancyId, VacancyOfferActions.FilledManually, now, vacancy.VacancyCampaignId, userId: memberUserId,
 				reasonCode: (int)reason, actorUserId: actor?.UserId, cancellationToken: cancellationToken);
 
@@ -278,7 +255,7 @@ namespace Resgrid.Services
 				vacancy.FilledVia,
 				vacancy.FilledOn,
 				FillReasonCode = (int)reason,
-				LaborRuleOverride = gate?.RecordsOverride == true
+				LaborRuleOverride = claim.Gate?.RecordsOverride == true
 			}, memberUserId);
 			Publish(vacancy, VacancyWorkflowChanges.VacancyFilled, campaign, actor?.UserId, now);
 			return VacancyOutcome<StaffingVacancy>.Ok(vacancy);
@@ -294,39 +271,56 @@ namespace Resgrid.Services
 			return rostered.Contains(userId) ? VacancyErrors.Conflict : VacancyErrors.None;
 		}
 
-		/// <summary>
-		/// Puts the member on the vacancy's shift day through the shift assignment path (a supervisor assignment; the roster change is published
-		/// and the roster cache cleared). A vacancy with no shift day records the fill only.
-		/// </summary>
-		private async Task AssignAsync(StaffingVacancy vacancy, string userId, string assignedByUserId, CancellationToken cancellationToken)
+		/// <summary>A conditional vacancy claim and its shift assignment must either both succeed or both roll back.</summary>
+		private async Task<(VacancyErrors Error, LaborRuleGate Gate)> ClaimAsync(StaffingVacancy vacancy, string userId, string actor,
+			string reason, Func<Task<bool>> claim, CancellationToken token, bool checkUnlinkedAssignment = false)
 		{
-			if (!vacancy.ShiftDayId.HasValue)
-				return;
-			try
+			LaborRuleGate gate = null;
+			ShiftActionResult<ShiftSignup> result = null;
+			var started = false;
+			var shiftBacked = vacancy.ShiftDayId.HasValue;
+			async Task<bool> FillAsync()
 			{
-				var result = await _shifts.AssignUserToShiftDayAsync(vacancy.ShiftDayId.Value, userId, vacancy.DepartmentGroupId, assignedByUserId, cancellationToken);
-				if (result != null && !result.Success && result.Error == ShiftActionErrors.InvalidGroup && vacancy.DepartmentGroupId.HasValue)
-					result = await _shifts.AssignUserToShiftDayAsync(vacancy.ShiftDayId.Value, userId, null, assignedByUserId, cancellationToken);
-				if (result != null && !result.Success && result.Error != ShiftActionErrors.AlreadyOnRoster)
-					Logging.LogError($"Shifts callbacks: vacancy {vacancy.StaffingVacancyId} was filled but the shift day assignment was refused ({result.Error}).");
-			}
-			catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-			{
-				throw;
-			}
-			catch (Exception ex)
-			{
-				Logging.LogException(ex, $"Shifts callbacks: vacancy {vacancy.StaffingVacancyId} was filled but the shift day assignment failed.");
+				started = true;
+				// A shift-backed claim holds the day and member locks before checking the vacancy's actual window.
+				if (shiftBacked || (checkUnlinkedAssignment && await _labor.Value.IsEnabledAsync(vacancy.DepartmentId)))
+					gate = await _labor.Value.GateAsync(new[] { LaborInput(vacancy, userId, LaborRulePoints.Assign) }, actor, reason, token);
+				if (gate?.Proceeds == false || !await claim()) return false;
+				if (!shiftBacked) return true;
+
+				var day = vacancy.ShiftDayId.Value;
+				result = await _shifts.AssignUserToShiftDayAsync(day, userId, vacancy.DepartmentGroupId, actor, token, reason);
+				if (result.Error == ShiftActionErrors.InvalidGroup && vacancy.DepartmentGroupId.HasValue)
+					result = await _shifts.AssignUserToShiftDayAsync(day, userId, null, actor, token, reason);
+				return result.Success || result.Error == ShiftActionErrors.AlreadyOnRoster;
 			}
 
-			try
+			var filled = shiftBacked ? await _admission.TryFillAsync(vacancy, userId, FillAsync, token) : await FillAsync();
+			if (filled)
 			{
-				await _roster.Value.InvalidateAsync(vacancy.DepartmentId);
+				if (gate?.RecordsOverride == true)
+				{
+					try { await _labor.Value.CompleteGateAsync(gate, actor, CancellationToken.None); }
+					catch (Exception ex) { Logging.LogException(ex, "The labor rule override could not be recorded after a vacancy fill."); }
+				}
+				if (shiftBacked)
+				{
+					// Also invalidate when the member was already rostered and admission emitted no change.
+					try { await _roster.Value.InvalidateAsync(vacancy.DepartmentId); }
+					catch (Exception ex) { Logging.LogException(ex, "The roster cache could not be cleared after a vacancy fill."); }
+				}
+				return (VacancyErrors.None, gate);
 			}
-			catch (Exception ex)
-			{
-				Logging.LogException(ex, "Shifts callbacks: the roster cache could not be cleared after a fill.");
-			}
+			if (!started || result?.Error == ShiftActionErrors.RetryAdmission)
+				return (VacancyErrors.RetryAdmission, null);
+			if (gate?.Proceeds == false)
+				return (gate.Outcome == LaborRuleGateOutcomes.ReasonRequired
+					? VacancyErrors.LaborRuleReasonRequired : VacancyErrors.LaborRuleBlocked, gate);
+			if (result == null) return (VacancyErrors.NotOpen, null);
+			if (result.LaborGate?.Proceeds == false)
+				return (result.LaborGate.Outcome == LaborRuleGateOutcomes.ReasonRequired
+					? VacancyErrors.LaborRuleReasonRequired : VacancyErrors.LaborRuleBlocked, result.LaborGate);
+			return (VacancyErrors.Conflict, null);
 		}
 
 		#endregion Manual open, cancel and fill
@@ -641,20 +635,23 @@ namespace Resgrid.Services
 			// both fill; a fill that does not happen releases the claim and the member's other seats stay open.
 			if (!await TryClaimBatchSeatAsync(campaign, offer, cancellationToken))
 				return Result(OfferResponseOutcomes.Conflict);
-			bool filled;
+			(VacancyErrors Error, LaborRuleGate Gate) claim;
 			try
 			{
-				filled = await _vacancyRows.TryFillAsync(departmentId, vacancy.StaffingVacancyId, offer.UserId, (int)VacancyFillMethods.Offer, now, offer.UserId,
-					cancellationToken);
+				claim = await ClaimAsync(vacancy, offer.UserId, campaign.StartedByUserId, null, () =>
+					_vacancyRows.TryFillAsync(departmentId, vacancy.StaffingVacancyId, offer.UserId, (int)VacancyFillMethods.Offer, now, offer.UserId,
+						cancellationToken), cancellationToken);
 			}
 			catch
 			{
 				await ReleaseBatchSeatAsync(campaign, offer);
 				throw;
 			}
-			if (!filled)
+			if (claim.Error != VacancyErrors.None)
 			{
 				await ReleaseBatchSeatAsync(campaign, offer);
+				if (claim.Gate != null) return Result(OfferResponseOutcomes.Blocked);
+				if (claim.Error is VacancyErrors.Conflict or VacancyErrors.RetryAdmission) return Result(OfferResponseOutcomes.Conflict);
 				return await TooLateAsync(campaign, vacancy, offer, channelValue, names, now, cancellationToken, Result);
 			}
 
@@ -674,7 +671,6 @@ namespace Resgrid.Services
 			await CloseBatchSiblingsAsync(campaign, offer, VacancyOfferStatuses.Withdrawn, now, cancellationToken);
 			Publish(vacancy, VacancyWorkflowChanges.OfferAccepted, campaign, offer.UserId, now);
 
-			await AssignAsync(vacancy, offer.UserId, campaign.StartedByUserId, cancellationToken);
 			await LogAsync(departmentId, vacancy.StaffingVacancyId, VacancyOfferActions.Filled, now, offer: offer, actorUserId: offer.UserId,
 				cancellationToken: cancellationToken);
 			await EndCampaignAsync(campaign, vacancy, VacancyCampaignStatuses.Filled, offer.UserId, null, now, cancellationToken);

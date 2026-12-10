@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Resgrid.Model.Helpers;
 
 namespace Resgrid.Model.Reporting
 {
@@ -21,6 +22,11 @@ namespace Resgrid.Model.Reporting
 
 		/// <summary>Department-local end of the counted time (the earlier of the shift end and the report end).</summary>
 		public DateTime End { get; set; }
+
+		/// <summary>The clipped assignment instants, when the roster specifies a coverage interval.</summary>
+		public DateTime? StartUtc { get; set; }
+
+		public DateTime? EndUtc { get; set; }
 
 		public double Hours { get; set; }
 
@@ -51,7 +57,7 @@ namespace Resgrid.Model.Reporting
 
 		public List<OnShiftHoursEntry> Entries { get; set; } = new List<OnShiftHoursEntry>();
 
-		public int ShiftCount => Entries.Count;
+		public int ShiftCount => Entries.Select(x => x.Staffing).Distinct().Count();
 
 		public double TotalHours => Entries.Sum(x => x.Hours);
 
@@ -61,7 +67,7 @@ namespace Resgrid.Model.Reporting
 		/// <summary>Hours on occurrences staffed automatically from the shift.</summary>
 		public double AutomaticHours => Entries.Where(x => x.Source == ShiftStaffingSources.Automatic).Sum(x => x.Hours);
 
-		public int ManualShiftCount => Entries.Count(x => x.Source == ShiftStaffingSources.Manual);
+		public int ManualShiftCount => Entries.Where(x => x.Source == ShiftStaffingSources.Manual).Select(x => x.Staffing).Distinct().Count();
 
 		public double HoursFor(StaffedShiftTypes type) => Entries.Where(x => x.ShiftType == type).Sum(x => x.Hours);
 	}
@@ -81,7 +87,7 @@ namespace Resgrid.Model.Reporting
 
 	/// <summary>
 	/// Totals on-shift hours per person from resolved shift staffing. Pure: no I/O. Every occurrence counts the time that
-	/// falls inside [localStart, localEnd); a person listed twice on one occurrence (two groups) is counted once.
+	/// falls inside [localStart, localEnd); overlapping slots for a person on one occurrence are counted once.
 	/// </summary>
 	public static class OnShiftHoursCalculator
 	{
@@ -89,8 +95,9 @@ namespace Resgrid.Model.Reporting
 		/// <param name="localStart">Report start, department local.</param>
 		/// <param name="localEnd">Report end (exclusive), department local.</param>
 		/// <param name="include">Which people on which occurrences to count; null counts everyone.</param>
+		/// <param name="department">The department time zone for assignments stored as UTC instants.</param>
 		public static List<OnShiftHoursPerson> Calculate(IEnumerable<ShiftDayStaffing> occurrences, DateTime localStart, DateTime localEnd,
-			Func<ShiftDayStaffing, ShiftDayStaffingPerson, bool> include = null)
+			Func<ShiftDayStaffing, ShiftDayStaffingPerson, bool> include = null, Department department = null)
 		{
 			if (localEnd < localStart)
 				(localStart, localEnd) = (localEnd, localStart);
@@ -105,15 +112,39 @@ namespace Resgrid.Model.Reporting
 				if (end <= start)
 					continue;
 
-				var hours = (end - start).TotalHours;
-				var counted = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+				var countedThrough = new Dictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase);
 
-				foreach (var person in (occurrence.Personnel ?? new List<ShiftDayStaffingPerson>()).Where(x => x != null && !String.IsNullOrWhiteSpace(x.UserId)))
+				foreach (var person in (occurrence.Personnel ?? new List<ShiftDayStaffingPerson>())
+					.Where(x => x != null && !String.IsNullOrWhiteSpace(x.UserId)).OrderBy(x => x.AssignedStartsOnUtc))
 				{
-					if (counted.Contains(person.UserId) || (include != null && !include(occurrence, person)))
+					if ((include != null && !include(occurrence, person)) ||
+						(countedThrough.TryGetValue(person.UserId, out var counted) && counted == DateTime.MaxValue))
 						continue;
 
-					counted.Add(person.UserId);
+					var personStart = start;
+					var personEnd = end;
+					DateTime? personStartUtc = null;
+					DateTime? personEndUtc = null;
+					var hours = (end - start).TotalHours;
+					var countedEnd = DateTime.MaxValue;
+					if (person.AssignedStartsOnUtc is DateTime assignedStart && person.AssignedEndsOnUtc is DateTime assignedEnd)
+					{
+						var clippedStart = localStart.DepartmentLocalToUtc(department);
+						if (assignedStart > clippedStart)
+							clippedStart = assignedStart;
+						if (counted > clippedStart)
+							clippedStart = counted;
+						var reportEnd = localEnd.DepartmentLocalToUtc(department);
+						countedEnd = assignedEnd < reportEnd ? assignedEnd : reportEnd;
+						if (countedEnd <= clippedStart)
+							continue;
+						personStart = clippedStart.TimeConverter(department);
+						personEnd = countedEnd.TimeConverter(department);
+						personStartUtc = clippedStart;
+						personEndUtc = countedEnd;
+						hours = (countedEnd - clippedStart).TotalHours;
+					}
+					countedThrough[person.UserId] = countedEnd;
 
 					if (!people.TryGetValue(person.UserId, out var summary))
 					{
@@ -127,8 +158,10 @@ namespace Resgrid.Model.Reporting
 						Staffing = occurrence,
 						DepartmentGroupId = person.DepartmentGroupId,
 						UnitId = person.UnitId,
-						Start = start,
-						End = end,
+						Start = personStart,
+						End = personEnd,
+						StartUtc = personStartUtc,
+						EndUtc = personEndUtc,
 						Hours = hours,
 						RosterSource = person.RosterSource,
 						TradedFromUserId = person.TradedFromUserId,

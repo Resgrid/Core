@@ -28,8 +28,8 @@ namespace Resgrid.Workers.Console.Tasks
 				progress.Report(1, $"Starting the {Name} Task");
 
 				var result = await new LmsSweepLogic().Process(cancellationToken);
-				if (result.Seeded > 0 || result.Reminders > 0 || result.Archived > 0 || result.Failures > 0)
-					_logger.LogInformation($"LmsSweep::Seeded {result.Seeded}, reminders {result.Reminders}, archived {result.Archived}, failures {result.Failures}");
+				if (result.Seeded > 0 || result.Reminders > 0 || result.Archived > 0 || result.RecoveredCompletions > 0 || result.Failures > 0)
+					_logger.LogInformation($"LmsSweep::Seeded {result.Seeded}, reminders {result.Reminders}, archived {result.Archived}, recovered completions {result.RecoveredCompletions}, failures {result.Failures}");
 
 				progress.Report(100, $"Finishing the {Name} Task");
 			}

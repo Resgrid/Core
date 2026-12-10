@@ -46,6 +46,7 @@ namespace Resgrid.Workers.Framework.Logic
 	{
 		public int Seeded { get; set; }
 		public int Reminders { get; set; }
+		public int RecoveredCompletions { get; set; }
 		public int Archived { get; set; }
 
 		/// <summary>Learners notified or re-assigned for major Academy lesson revisions (A2).</summary>
@@ -84,6 +85,7 @@ namespace Resgrid.Workers.Framework.Logic
 			CancellationToken cancellationToken = default)
 		{
 			var result = new LmsSweepRunResult();
+			result.RecoveredCompletions = await Step(() => learner.RepairCompletionsAsync(cancellationToken), result, "completion recovery", cancellationToken);
 			result.Seeded = await Step(() => academy.EnsureSeededAsync(cancellationToken), result, "Academy seed", cancellationToken);
 			result.Reminders = await Step(() => learner.SendInProgressRemindersAsync(utcNow, cancellationToken), result, "in-progress reminders", cancellationToken);
 			result.Archived = await Step(() => media.ArchiveLapsedMediaAsync(utcNow, cancellationToken), result, "lapsed media", cancellationToken);

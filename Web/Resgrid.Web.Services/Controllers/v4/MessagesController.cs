@@ -547,7 +547,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 						return Unauthorized();
 
 					if (calendarItem.SignupType != (int)CalendarItemSignupTypes.RSVP
-						|| !await _authorizationService.CanUserCheckInToCalendarEventAsync(UserId, calendarItemId))
+						|| !await _authorizationService.CanUserRsvpToCalendarEventAsync(UserId, calendarItemId))
 						return Unauthorized();
 
 					var attending = responseInput.Type == CalendarRsvpResponseTypeAttending;

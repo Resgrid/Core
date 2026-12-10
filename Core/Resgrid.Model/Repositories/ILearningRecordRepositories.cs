@@ -13,7 +13,7 @@ namespace Resgrid.Model.Repositories
 		Task<List<LearningRecord>> GetByIdsForDepartmentAsync(int departmentId, IEnumerable<int> learningRecordIds);
 
 		/// <summary>Every record of one source instance (all members and components, voided ones included), oldest first.</summary>
-		Task<List<LearningRecord>> GetBySourceAsync(int departmentId, int sourceKind, string sourceRefId);
+		Task<List<LearningRecord>> GetBySourceAsync(int departmentId, int sourceKind, string sourceRefId, CancellationToken cancellationToken = default);
 
 		/// <summary>The source ref ids among <paramref name="sourceRefIds"/> that already have a record that is not voided (backfill skip).</summary>
 		Task<HashSet<string>> GetExistingSourceRefIdsAsync(int departmentId, int sourceKind, IEnumerable<string> sourceRefIds);

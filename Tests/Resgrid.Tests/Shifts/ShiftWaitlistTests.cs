@@ -8,6 +8,7 @@ using Moq;
 using NUnit.Framework;
 using Resgrid.Model;
 using Resgrid.Model.Events;
+using Resgrid.Model.LaborRules;
 using Resgrid.Model.Providers;
 using Resgrid.Model.Queue;
 using Resgrid.Model.Repositories;
@@ -42,6 +43,8 @@ namespace Resgrid.Tests.Shifts
 		private Mock<IEventAggregator> _eventAggregator;
 		private Mock<IDepartmentSettingsService> _departmentSettingsService;
 
+		private Mock<ILaborRulesService> _labor;
+		private Mock<Resgrid.Model.Repositories.Queries.IUnitOfWork> _work;
 		private Department _department;
 		private Shift _shift;
 		private ShiftDay _day;
@@ -56,6 +59,8 @@ namespace Resgrid.Tests.Shifts
 		{
 			_shiftsRepository = new Mock<IShiftsRepository>();
 			_shiftDaysRepository = new Mock<IShiftDaysRepository>();
+			_shiftDaysRepository.Setup(x => x.LockMemberForAdmissionAsync(DepartmentId, It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync(true);
 			_shiftSignupRepository = new Mock<IShiftSignupRepository>();
 			_shiftSignupTradeRepository = new Mock<IShiftSignupTradeRepository>();
 			_personnelRolesService = new Mock<IPersonnelRolesService>();
@@ -130,12 +135,16 @@ namespace Resgrid.Tests.Shifts
 			_departmentSettingsService.Setup(x => x.GetAllowShiftOverSignupAsync(DepartmentId)).ReturnsAsync(false);
 			_departmentSettingsService.Setup(x => x.GetAllowSignupsForMultipleShiftGroupsAsync(DepartmentId)).ReturnsAsync(false);
 
+			_labor = new Mock<ILaborRulesService>();
+			_work = new Mock<Resgrid.Model.Repositories.Queries.IUnitOfWork>();
 			_service = new ShiftsService(_shiftsRepository.Object, new Mock<IShiftPersonRepository>().Object, _shiftDaysRepository.Object,
 				new Mock<IShiftGroupsRepository>().Object, _shiftSignupRepository.Object, _shiftSignupTradeRepository.Object, _personnelRolesService.Object,
 				new Mock<IShiftSignupTradeUserRepository>().Object, new Mock<IShiftSignupTradeUserShiftsRepository>().Object,
 				new Mock<IShiftStaffingRepository>().Object, new Mock<IShiftStaffingPersonRepository>().Object, _departmentsService.Object,
 				_departmentGroupsService.Object, new Mock<IShiftGroupAssignmentsRepository>().Object, _shiftGroupRolesRepository.Object,
-				_eventAggregator.Object, _departmentSettingsService.Object, roster: new Lazy<IRosterService>(BuildRoster));
+				_eventAggregator.Object, _departmentSettingsService.Object, roster: new Lazy<IRosterService>(BuildRoster),
+				admission: Resgrid.Tests.Shifts.AdmissionFixture.Create(_shiftDaysRepository.Object, _shiftSignupRepository.Object, _departmentsService.Object, _departmentSettingsService.Object, _personnelRolesService.Object,
+					new Lazy<IRosterService>(BuildRoster), _labor, _work.Object));
 		}
 
 		private RosterService BuildRoster()
@@ -307,6 +316,236 @@ namespace Resgrid.Tests.Shifts
 		}
 
 		[Test]
+		public async Task Admission_reads_capacity_after_locking_the_day()
+		{
+			// Simulate the other transaction winning the last slot while this request waits for the lock.
+			_shiftDaysRepository.Setup(x => x.LockForAdmissionAsync(ShiftDayId, It.IsAny<CancellationToken>()))
+				.Callback(() => SignedUp("c1", CrisisTeam)).Returns(Task.CompletedTask);
+
+			var result = await _service.SignupUserForShiftDayAsync(ShiftDayId, CrisisTeam, "c2");
+
+			result.Error.Should().Be(ShiftActionErrors.GroupFull);
+			_signups.Should().ContainSingle();
+			_work.Verify(x => x.CommitChanges(), Times.Once);
+		}
+
+		[Test]
+		public async Task A_failed_insert_rolls_back_without_publishing()
+		{
+			_shiftSignupRepository.Setup(x => x.SaveOrUpdateAsync(It.IsAny<ShiftSignup>(), It.IsAny<CancellationToken>(), true))
+				.ThrowsAsync(new InvalidOperationException("write failed"));
+
+			Func<Task> signup = () => _service.SignupUserForShiftDayAsync(ShiftDayId, CrisisTeam, "c2");
+			await signup.Should().ThrowAsync<InvalidOperationException>();
+			_work.Verify(x => x.DiscardChanges(), Times.Once);
+			_work.Verify(x => x.CommitChanges(), Times.Never);
+			_eventAggregator.Verify(x => x.SendMessage(It.IsAny<ShiftRosterChangedEvent>()), Times.Never);
+		}
+
+		[Test]
+		public async Task Promotion_rechecks_other_groups_and_skips_a_member_already_assigned()
+		{
+			SignedUp("c1", CrisisTeam);
+			SignedUp("c2", PeerTeam);
+			var first = Waitlisted("c2", CrisisTeam, DateTime.UtcNow.AddHours(-2));
+			var second = Waitlisted("c3", CrisisTeam, DateTime.UtcNow.AddHours(-1));
+
+			await _service.RemoveUserFromShiftDayAsync(ShiftDayId, "c1", "supervisor", null);
+
+			first.Kind.Should().Be((int)ShiftSignupKinds.Waitlist);
+			second.Kind.Should().Be((int)ShiftSignupKinds.Signup);
+		}
+
+		[Test]
+		public async Task A_full_role_does_not_block_a_later_candidate_for_another_role()
+		{
+			_shiftGroupRolesRepository.Setup(x => x.GetShiftGroupRolesByGroupIdAsync(1)).ReturnsAsync(new List<ShiftGroupRole>
+			{
+				new ShiftGroupRole { PersonnelRoleId = Clinician, Required = 1 },
+				new ShiftGroupRole { PersonnelRoleId = 2, Required = 1 }
+			});
+			var roles = await _personnelRolesService.Object.GetAllRolesForUsersInDepartmentAsync(DepartmentId);
+			roles["driver"] = roles["c3"] = new List<PersonnelRole> { new PersonnelRole { PersonnelRoleId = 2 } };
+			SignedUp("c1", CrisisTeam);
+			SignedUp("driver", CrisisTeam);
+			var first = Waitlisted("c2", CrisisTeam, DateTime.UtcNow.AddHours(-2));
+			var second = Waitlisted("c3", CrisisTeam, DateTime.UtcNow.AddHours(-1));
+
+			await _service.RemoveUserFromShiftDayAsync(ShiftDayId, "driver", "supervisor", null);
+
+			first.Kind.Should().Be((int)ShiftSignupKinds.Waitlist);
+			second.Kind.Should().Be((int)ShiftSignupKinds.Signup);
+		}
+
+		[TestCase(LaborRuleGateOutcomes.Blocked)]
+		[TestCase(LaborRuleGateOutcomes.ReasonRequired)]
+		public async Task Signup_and_promotion_enforce_the_members_gate_without_borrowing_supervisor_authority(LaborRuleGateOutcomes outcome)
+		{
+			var input = LaborRuleGates.Input("c2", ShiftDayId, LaborRulePoints.SignUp);
+			var gate = LaborRuleGates.Gate(input, LaborRuleSeverities.Block, outcome);
+			_labor.Setup(x => x.GateAsync(It.Is<IEnumerable<LaborRuleCheckInput>>(v => v.Single().Point == LaborRulePoints.SignUp),
+				"c2", null, It.IsAny<CancellationToken>())).ReturnsAsync(gate);
+			(await _service.SignupUserForShiftDayAsync(ShiftDayId, CrisisTeam, "c2")).Success.Should().BeFalse();
+			SignedUp("c1", CrisisTeam);
+			var blocked = Waitlisted("c2", CrisisTeam, DateTime.UtcNow.AddHours(-2));
+			var next = Waitlisted("c3", CrisisTeam, DateTime.UtcNow.AddHours(-1));
+
+			await _service.RemoveUserFromShiftDayAsync(ShiftDayId, "c1", "supervisor", null);
+
+			blocked.Kind.Should().Be((int)ShiftSignupKinds.Waitlist);
+			next.Kind.Should().Be((int)ShiftSignupKinds.Signup);
+		}
+
+		[Test]
+		public async Task Promotion_retries_a_failed_check_under_a_fresh_day_lock()
+		{
+			SignedUp("c1", CrisisTeam);
+			var first = Waitlisted("c2", CrisisTeam, DateTime.UtcNow.AddHours(-2));
+			var second = Waitlisted("c3", CrisisTeam, DateTime.UtcNow.AddHours(-1));
+			var failed = new LaborRuleGate { Items = { new LaborRuleGateItem { Result = LaborRuleCheckResult.Failed } } };
+			_labor.SetupSequence(x => x.GateAsync(It.IsAny<IEnumerable<LaborRuleCheckInput>>(), "c2", null, It.IsAny<CancellationToken>()))
+				.ReturnsAsync(failed).ReturnsAsync(LaborRuleGate.Open);
+
+			await _service.RemoveUserFromShiftDayAsync(ShiftDayId, "c1", "supervisor", null);
+
+			first.Kind.Should().Be((int)ShiftSignupKinds.Signup);
+			second.Kind.Should().Be((int)ShiftSignupKinds.Waitlist);
+			_shiftDaysRepository.Verify(x => x.LockForAdmissionAsync(ShiftDayId, It.IsAny<CancellationToken>()), Times.Exactly(2));
+		}
+
+		[Test]
+		public async Task The_worker_retries_a_persisted_waitlist_when_the_member_lock_is_released()
+		{
+			var waiting = Waitlisted("c2", CrisisTeam, DateTime.UtcNow.AddHours(-1));
+			_shiftDaysRepository.Setup(x => x.GetDaysWithWaitlistsAsync(It.IsAny<DateTime>(), 0, It.IsAny<int>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync(new List<int> { ShiftDayId });
+			_shiftDaysRepository.SetupSequence(x => x.LockMemberForAdmissionAsync(DepartmentId, "c2", false, It.IsAny<CancellationToken>()))
+				.ReturnsAsync(false).ReturnsAsync(true);
+
+			(await _service.RetryWaitlistPromotionsAsync(DateTime.UtcNow)).Should().Be(0);
+			waiting.Kind.Should().Be((int)ShiftSignupKinds.Waitlist);
+
+			(await _service.RetryWaitlistPromotionsAsync(DateTime.UtcNow)).Should().Be(1);
+			waiting.Kind.Should().Be((int)ShiftSignupKinds.Signup);
+			_shiftDaysRepository.Verify(x => x.LockForAdmissionAsync(ShiftDayId, It.IsAny<CancellationToken>()), Times.Exactly(2));
+		}
+
+		[Test]
+		public async Task Signup_with_a_busy_member_lock_returns_a_retryable_refusal()
+		{
+			_shiftDaysRepository.Setup(x => x.LockMemberForAdmissionAsync(DepartmentId, "c2", true, It.IsAny<CancellationToken>()))
+				.ReturnsAsync(false);
+
+			var result = await _service.SignupUserForShiftDayAsync(ShiftDayId, CrisisTeam, "c2");
+
+			result.Error.Should().Be(ShiftActionErrors.RetryAdmission);
+			_signups.Should().BeEmpty();
+		}
+
+		[Test]
+		public async Task A_vacancy_fill_occupies_only_the_accepted_interval_on_the_roster()
+		{
+			var start = _day.Day.AddHours(15);
+			var end = _day.Day.AddHours(19);
+			var vacancy = new StaffingVacancy
+			{
+				DepartmentId = DepartmentId, ShiftDayId = ShiftDayId, DepartmentGroupId = CrisisTeam, StartsOnUtc = start, EndsOnUtc = end
+			};
+			var roster = BuildRoster();
+			var admission = AdmissionFixture.Create(_shiftDaysRepository.Object, _shiftSignupRepository.Object, _departmentsService.Object,
+				_departmentSettingsService.Object, _personnelRolesService.Object, new Lazy<IRosterService>(() => roster), _labor, _work.Object);
+
+			var filled = await admission.TryFillAsync(vacancy, "c2", async () =>
+				(await admission.AdmitAsync(ShiftDayId, CrisisTeam, "c2", ShiftAdmissionKind.Assign, "supervisor", null, default)).Result.Success, default);
+
+			filled.Should().BeTrue();
+			var row = _signups.Single();
+			row.AssignedStartsOnUtc.Should().Be(start);
+			row.AssignedEndsOnUtc.Should().Be(end);
+			var window = await roster.ResolveAsync(DepartmentId, start.AddHours(-1), end.AddHours(1));
+			var segment = window.Segments.Should().ContainSingle().Subject;
+			segment.StartsOnUtc.Should().Be(start);
+			segment.EndsOnUtc.Should().Be(end);
+			(await roster.ResolveAsync(DepartmentId, start.AddHours(-1), start)).Segments.Should().BeEmpty();
+		}
+
+		[Test]
+		public async Task Direct_signup_reusing_a_waitlist_row_resets_its_timestamp()
+		{
+			var oldTime = DateTime.UtcNow.AddDays(-1);
+			var waiting = Waitlisted("c2", CrisisTeam, oldTime);
+
+			var result = await _service.SignupUserForShiftDayAsync(ShiftDayId, CrisisTeam, "c2");
+
+			result.Success.Should().BeTrue();
+			result.Item.ShiftSignupId.Should().Be(waiting.ShiftSignupId);
+			result.Item.SignupTimestamp.Should().BeAfter(oldTime);
+		}
+
+		[Test]
+		public async Task Assignment_requires_scope_even_when_the_caller_supplies_a_reason()
+		{
+			var authorization = new Mock<IAuthorizationService>();
+			authorization.Setup(x => x.GetShiftManagementScopeAsync("other", DepartmentId))
+				.ReturnsAsync(new ShiftManagementScope { GroupIds = new HashSet<int> { PeerTeam } });
+			var admission = AdmissionFixture.Create(_shiftDaysRepository.Object, _shiftSignupRepository.Object, _departmentsService.Object,
+				_departmentSettingsService.Object, _personnelRolesService.Object, new Lazy<IRosterService>(BuildRoster), authorization: authorization);
+
+			var result = await admission.AdmitAsync(ShiftDayId, CrisisTeam, "c2", ShiftAdmissionKind.Assign, "other", "coverage", default);
+
+			result.Result.Error.Should().Be(ShiftActionErrors.NotAllowed);
+			_signups.Should().BeEmpty();
+		}
+
+		[Test]
+		public async Task Moving_a_member_commits_both_groups_before_the_vacancy_is_promoted()
+		{
+			SignedUp("c1", CrisisTeam);
+			var waiting = Waitlisted("c2", CrisisTeam, DateTime.UtcNow.AddHours(-1));
+
+			var moved = await _service.MoveUserOnShiftDayAsync(ShiftDayId, "c1", CrisisTeam, PeerTeam, "supervisor", null);
+
+			moved.Success.Should().BeTrue();
+			var schedule = await _service.GetShiftDayScheduleAsync(ShiftDayId);
+			schedule.Roster.Should().ContainSingle(x => x.UserId == "c1" && x.DepartmentGroupId == PeerTeam);
+			schedule.Roster.Should().NotContain(x => x.UserId == "c1" && x.DepartmentGroupId == CrisisTeam);
+			waiting.Kind.Should().Be((int)ShiftSignupKinds.Signup);
+			_work.Verify(x => x.CommitChanges(), Times.Exactly(2), "one move and one subsequent promotion");
+		}
+
+		[Test]
+		public async Task A_failed_source_removal_rolls_back_the_move_without_assignment_notices()
+		{
+			SignedUp("c1", CrisisTeam);
+			_shiftSignupRepository.Setup(x => x.SaveOrUpdateAsync(It.Is<ShiftSignup>(s => s.DepartmentGroupId == CrisisTeam),
+				It.IsAny<CancellationToken>(), true)).ThrowsAsync(new InvalidOperationException("removal failed"));
+
+			Func<Task> move = () => _service.MoveUserOnShiftDayAsync(ShiftDayId, "c1", CrisisTeam, PeerTeam, "supervisor", null);
+
+			await move.Should().ThrowAsync<InvalidOperationException>();
+			_work.Verify(x => x.DiscardChanges(), Times.Once);
+			_work.Verify(x => x.CommitChanges(), Times.Never);
+			_eventAggregator.Verify(x => x.SendMessage(It.IsAny<ShiftRosterChangedEvent>()), Times.Never);
+		}
+
+		[Test]
+		public async Task Explicit_supervisor_override_is_recorded_once_after_success()
+		{
+			SignedUp("c1", CrisisTeam);
+			var input = LaborRuleGates.Input("c2", ShiftDayId, LaborRulePoints.Assign);
+			var gate = LaborRuleGates.Gate(input, LaborRuleSeverities.Block, LaborRuleGateOutcomes.Proceed, "coverage", true);
+			_labor.Setup(x => x.GateAsync(It.Is<IEnumerable<LaborRuleCheckInput>>(v => v.Single().Point == LaborRulePoints.Assign),
+				"supervisor", "coverage", It.IsAny<CancellationToken>())).ReturnsAsync(gate);
+			_labor.Setup(x => x.CompleteGateAsync(gate, "supervisor", It.IsAny<CancellationToken>())).ReturnsAsync(1);
+
+			var result = await _service.AssignUserToShiftDayAsync(ShiftDayId, "c2", CrisisTeam, "supervisor", default, "coverage");
+
+			result.Success.Should().BeTrue();
+			result.RecordedOverrides.Should().Be(1);
+			_labor.Verify(x => x.CompleteGateAsync(gate, "supervisor", It.IsAny<CancellationToken>()), Times.Once);
+		}
+
+		[Test]
 		public async Task Equal_sign_up_times_promote_the_lower_row_id_first()
 		{
 			SignedUp("c1", CrisisTeam);
@@ -360,7 +599,8 @@ namespace Resgrid.Tests.Shifts
 			var signup = await _service.SignupUserForShiftDayAsync(ShiftDayId, CrisisTeam, "c2");
 
 			signup.Success.Should().BeTrue();
-			_signups.Should().NotContain(row);
+			_signups.Should().ContainSingle(x => x.UserId == "c2" && x.Kind == (int)ShiftSignupKinds.Signup);
+			_signups.Should().NotContain(x => x.Kind == (int)ShiftSignupKinds.Waitlist);
 		}
 	}
 }

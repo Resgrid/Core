@@ -16,6 +16,9 @@ namespace Resgrid.Tests.Mocks
 		private readonly List<Training> _trainings = new List<Training>();
 		private int _nextId = 1;
 
+		public Task<IEnumerable<Training>> GetAssignedTrainingsAsync(int departmentId, string userId) => GetTrainingsByDepartmentIdAsync(departmentId);
+		public Task<IEnumerable<Training>> GetOpenCatalogAsync(int departmentId) => GetTrainingsByDepartmentIdAsync(departmentId);
+
 		public List<Training> Trainings => _trainings;
 
 		public Task<IEnumerable<Training>> GetAllAsync()

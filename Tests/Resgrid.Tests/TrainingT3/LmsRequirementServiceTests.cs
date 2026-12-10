@@ -160,7 +160,8 @@ namespace Resgrid.Tests.TrainingT3
 				Roles.Setup(r => r.GetRolesForUserAsync(It.IsAny<string>(), Dept)).ReturnsAsync((string u, int _) => RolesByUser.TryGetValue(u, out var roles) ? roles.ToList() : new List<PersonnelRole>());
 				Roles.Setup(r => r.GetRolesForDepartmentAsync(Dept)).ReturnsAsync(new List<PersonnelRole> { new PersonnelRole { PersonnelRoleId = RoleId, DepartmentId = Dept, Name = "Engineer" } });
 				Courses.Setup(c => c.GetVisibleByIdsAsync(Dept, It.IsAny<IEnumerable<int>>())).ReturnsAsync(new List<LmsCourse> { new LmsCourse { LmsCourseId = 31, DepartmentId = Dept, Title = "SCBA refresher" } });
-				Courses.Setup(c => c.GetVisibleByIdAsync(Dept, 31)).ReturnsAsync(new LmsCourse { LmsCourseId = 31, DepartmentId = Dept, Title = "SCBA refresher" });
+				Courses.Setup(c => c.GetVisibleByIdAsync(Dept, 31, It.IsAny<CancellationToken>()))
+					.ReturnsAsync(new LmsCourse { LmsCourseId = 31, DepartmentId = Dept, Title = "SCBA refresher" });
 				Departments.Setup(d => d.GetSelectablePersonnelNamesAsync(Dept)).ReturnsAsync(new List<PersonName>());
 				Events.Setup(e => e.SendMessage(It.IsAny<TrainingWorkflowEvent>())).Callback((TrainingWorkflowEvent e) => Raised.Add(e));
 				Notifier.Setup(n => n.NotifyRefusedAsync(Dept, It.IsAny<IReadOnlyCollection<LmsRoleBreach>>(), It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync(1);

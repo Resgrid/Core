@@ -27,7 +27,7 @@ namespace Resgrid.Services
 			catch (Exception ex)
 			{
 				Framework.Logging.LogException(ex);
-				return null;
+				throw Fail(503, "TimeClockUnavailable");
 			}
 		}
 
@@ -37,7 +37,7 @@ namespace Resgrid.Services
 		/// accuracy reported widens the radius up to its own size). Require refuses a punch without a position ("LocationRequired") or outside
 		/// every station ("OutsideGeofence"); a department with no station points cannot be checked, and the punch is kept as NoStation.
 		/// </summary>
-		private async Task<(PunchGeofenceResults? Result, decimal? Distance, string KioskId)> PlaceOfPunchAsync(Ctx ctx, string userId, WorkforcePunchInput input)
+		private async Task<(PunchGeofenceResults? Result, decimal? Distance, string KioskId)> PlaceOfPunchAsync(Ctx ctx, WorkforcePayRuleSet ruleSet, WorkforcePunchInput input)
 		{
 			if (!string.IsNullOrWhiteSpace(input.KioskCode))
 			{
@@ -49,7 +49,6 @@ namespace Resgrid.Services
 				return (PunchGeofenceResults.Kiosk, null, kiosk.Id);
 			}
 
-			var ruleSet = await ClockRuleSetAsync(ctx, userId);
 			var mode = (TimeClockGeofenceModes)(ruleSet?.GeofenceMode ?? (int)TimeClockGeofenceModes.Off);
 			if (mode == TimeClockGeofenceModes.Off) return (null, null, null);
 			if (!TimeClockGeofence.IsValidPosition(input.Latitude, input.Longitude))

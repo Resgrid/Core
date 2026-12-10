@@ -298,12 +298,24 @@ test('outcome: requires_reason asks for a reason before apply is enabled', () =>
 
   // The apply without a reason is refused with requires_reason and the items: the dialog stays on the preview with the reason field.
   const refused = summarizeOutcome(
-    { Status: 'Failure', ErrorCode: 'requires_reason', RequiresReason: true, Data: { Applied: false, RequiresReason: true, Blocked: false, Counts: counts({ Apply: 1 }), Items: [item({})] } },
+    {
+      Status: 'Failure',
+      ErrorCode: 'requires_reason',
+      RequiresReason: true,
+      Data: {
+        Applied: false, RequiresReason: true, Blocked: false,
+        Counts: counts({ Blocked: 1, Applied: 1 }),
+        Items: [item({ State: ItemStates.Blocked, Reason: 'requires_reason' }), item({ UserId: 'u2', State: ItemStates.Applied })],
+      },
+    },
     'apply',
   );
   assert.equal(refused.applied, false);
   assert.equal(refused.needsReason, true);
   assert.equal(refused.canApply, true);
+  assert.equal(refused.counts.Applied, 1);
+  assert.equal(applyEnabled(refused, ''), false);
+  assert.equal(applyEnabled(refused, 'Approved by the chief'), true);
   assert.equal(outcomeError(refused), '', 'the gate shows the reason field, not an error banner');
 });
 

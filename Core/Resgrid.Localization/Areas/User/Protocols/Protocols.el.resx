@@ -791,7 +791,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="ApprovalStepsHelp" xml:space="preserve">
-    <value>Επιλέξτε τους ρόλους ή τα μέλη που εγκρίνουν, με τη σειρά. Αφήστε κενό για ένα μόνο βήμα, για το οποίο μπορεί να αποφασίσει οποιοδήποτε μέλος με το δικαίωμα «Έγκριση και δημοσίευση πρωτοκόλλων».</value>
+    <value>Προσθέστε έως 10 ρόλους ή μέλη με τη σειρά έγκρισης. Αν η λίστα είναι κενή, αρκεί η έγκριση ενός εξουσιοδοτημένου ατόμου.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="ApproveHeader" xml:space="preserve">
@@ -4089,5 +4089,17 @@
   <data name="LifecycleErrorManagedBySet" xml:space="preserve">
     <value>Αυτό το πρωτόκολλο είναι αντίγραφο που διαχειρίζεται ένα σύνολο πρωτοκόλλων στο οποίο έχετε εγγραφεί. Το περιεχόμενό του αλλάζει μέσω των εισερχομένων ενημερώσεων και της σελίδας προσαρμογής του συνόλου· ακυρώστε τη συνδρομή για να γίνει δικό σας.</value>
     <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorRestrictedAudience" xml:space="preserve">
+    <value>Επιλέξτε τουλάχιστον ένα κοινό ή επιλέξτε ρητά όλους.</value>
+  </data>
+  <data name="ErrorPublicationDate" xml:space="preserve">
+    <value>Εισαγάγετε έγκυρες ημερομηνίες έναρξης και λήξης ή αφήστε τα πεδία κενά.</value>
+  </data>
+  <data name="ProtocolDeleteConflict" xml:space="preserve">
+    <value>Κάποιος άλλαξε αυτό το πρωτόκολλο πριν διαγραφεί. Επαναφορτώστε τη σελίδα και δοκιμάστε ξανά.</value>
+  </data>
+  <data name="DuplicateNamedApprover" xml:space="preserve">
+    <value>Επιλέξτε κάθε ονομαστικό υπεύθυνο έγκρισης μόνο μία φορά.</value>
   </data>
 </root>

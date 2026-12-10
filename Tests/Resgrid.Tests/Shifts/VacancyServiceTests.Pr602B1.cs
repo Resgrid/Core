@@ -47,10 +47,10 @@ namespace Resgrid.Tests.Shifts
 		}
 
 		private void AssignedOnce(string userId) =>
-			_shifts.Verify(s => s.AssignUserToShiftDayAsync(It.IsAny<int>(), userId, It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Once);
+			_shifts.Verify(s => s.AssignUserToShiftDayAsync(It.IsAny<int>(), userId, It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<CancellationToken>(), It.IsAny<string>()), Times.Once);
 
 		private void NeverAssigned() =>
-			_shifts.Verify(s => s.AssignUserToShiftDayAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<CancellationToken>()),
+			_shifts.Verify(s => s.AssignUserToShiftDayAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<CancellationToken>(), It.IsAny<string>()),
 				Times.Never);
 
 		// ---------------------------------------------------------------- CR014 / CR020: which mandatory list

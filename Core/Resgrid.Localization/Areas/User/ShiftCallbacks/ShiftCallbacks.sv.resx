@@ -1409,4 +1409,5 @@
   <data name="TabMyLists" xml:space="preserve">
     <value>Mina listor</value>
   </data>
+  <data name="Error.RetryAdmission" xml:space="preserve"><value>Passlistan uppdateras. Försök igen om en stund.</value></data>
 </root>

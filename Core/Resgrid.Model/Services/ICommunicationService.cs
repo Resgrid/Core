@@ -167,5 +167,19 @@ namespace Resgrid.Model.Services
 		/// <returns>Task&lt;System.Boolean&gt;.</returns>
 		Task<bool> SendCalendarAsync(string userId, int departmentId, string message, string departmentNumber,
 			string title = "Notification", UserProfile profile = null, Department department = null);
+
+		/// <summary>
+		/// <see cref="SendCalendarAsync"/> (a new-event notice) for an RSVP event: text, push and chat as before, and an
+		/// email with Yes / No / Maybe buttons in place of the "Reply YES or NO" line.
+		/// </summary>
+		Task<bool> SendCalendarRsvpAsync(CalendarItem calendarItem, string userId, string message, string departmentNumber, string title,
+			UserProfile profile = null, Department department = null);
+
+		/// <summary>
+		/// SendNotificationAsync (a reminder or notification broadcast) for an RSVP event: text, push and chat as before,
+		/// and an email with Yes / No / Maybe buttons in place of the "Reply YES or NO" line.
+		/// </summary>
+		Task<bool> SendCalendarRsvpNotificationAsync(CalendarItem calendarItem, string userId, string message, string departmentNumber,
+			Department department, string title, UserProfile profile = null);
 	}
 }

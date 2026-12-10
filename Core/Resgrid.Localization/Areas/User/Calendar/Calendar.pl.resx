@@ -369,4 +369,67 @@
     <value>Bez kategorii</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="RsvpPageTitle" xml:space="preserve">
+    <value>Odpowiedź na wydarzenie</value>
+  </data>
+  <data name="RsvpConfirmPrompt" xml:space="preserve">
+    <value>Potwierdź swoją odpowiedź:</value>
+  </data>
+  <data name="RsvpYes" xml:space="preserve">
+    <value>Tak, wezmę udział</value>
+  </data>
+  <data name="RsvpMaybe" xml:space="preserve">
+    <value>Może</value>
+  </data>
+  <data name="RsvpNo" xml:space="preserve">
+    <value>Nie, nie mogę wziąć udziału</value>
+  </data>
+  <data name="RsvpAnswerYes" xml:space="preserve">
+    <value>Tak</value>
+  </data>
+  <data name="RsvpAnswerNo" xml:space="preserve">
+    <value>Nie</value>
+  </data>
+  <data name="RsvpAnswerMaybe" xml:space="preserve">
+    <value>Może</value>
+  </data>
+  <data name="RsvpCurrentAnswer" xml:space="preserve">
+    <value>Twoja obecna odpowiedź: {0}</value>
+  </data>
+  <data name="RsvpRecordedYes" xml:space="preserve">
+    <value>Bierzesz udział.</value>
+  </data>
+  <data name="RsvpRecordedMaybe" xml:space="preserve">
+    <value>Twoja odpowiedź: Może.</value>
+  </data>
+  <data name="RsvpRecordedNo" xml:space="preserve">
+    <value>Zaznaczono, że nie weźmiesz udziału.</value>
+  </data>
+  <data name="RsvpEmailSent" xml:space="preserve">
+    <value>Wiadomość e-mail z potwierdzeniem jest w drodze.</value>
+  </data>
+  <data name="RsvpEmailSentWithEvent" xml:space="preserve">
+    <value>Wiadomość e-mail z potwierdzeniem i wydarzeniem w załączniku jest w drodze.</value>
+  </data>
+  <data name="RsvpChangeHint" xml:space="preserve">
+    <value>Możesz zmienić odpowiedź poniżej do końca wydarzenia.</value>
+  </data>
+  <data name="RsvpAllDay" xml:space="preserve">
+    <value>Cały dzień</value>
+  </data>
+  <data name="RsvpTooManyRequests" xml:space="preserve">
+    <value>Zbyt wiele żądań. Odczekaj minutę i spróbuj ponownie.</value>
+  </data>
+  <data name="RsvpUnavailable_invalid" xml:space="preserve">
+    <value>Ten link odpowiedzi jest nieprawidłowy. Otwórz wydarzenie w Resgrid, aby odpowiedzieć.</value>
+  </data>
+  <data name="RsvpUnavailable_ended" xml:space="preserve">
+    <value>To wydarzenie się zakończyło i nie przyjmuje już odpowiedzi.</value>
+  </data>
+  <data name="RsvpUnavailable_not_rsvp" xml:space="preserve">
+    <value>To wydarzenie nie przyjmuje już odpowiedzi.</value>
+  </data>
+  <data name="RsvpUnavailable_not_member" xml:space="preserve">
+    <value>Tego linku odpowiedzi nie można już użyć. Otwórz wydarzenie w Resgrid, aby odpowiedzieć.</value>
+  </data>
 </root>

@@ -212,6 +212,9 @@ namespace Resgrid.Model.Services
 
 		/// <summary>The shift day proposed (sign-up, assignment, trade), when there is one: a segment the member already has on it is not counted twice.</summary>
 		public int? ShiftDayId { get; set; }
+
+		/// <summary>Include other work on this day when the proposal adds a separate window to it.</summary>
+		public bool IncludesOtherWorkOnShiftDay { get; set; }
 	}
 
 	public sealed class LaborRuleCheckResult

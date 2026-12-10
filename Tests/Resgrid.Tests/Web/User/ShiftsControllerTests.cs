@@ -284,7 +284,7 @@ namespace Resgrid.Tests.Web.User
 			shift.RequireApproval.Should().BeTrue();
 			_shifts.Verify(x => x.UpdateShiftAsync(shift, It.IsAny<CancellationToken>()), Times.Once);
 			_shifts.Verify(x => x.SaveShiftAsync(It.IsAny<Shift>(), It.IsAny<CancellationToken>()), Times.Never);
-			_shifts.Verify(x => x.UpdateShiftPersonnel(It.IsAny<Shift>(), It.IsAny<List<ShiftPerson>>(), It.IsAny<CancellationToken>()), Times.Never);
+			_shifts.Verify(x => x.UpdateShiftPersonnel(It.IsAny<Shift>(), It.IsAny<List<ShiftPerson>>(), It.IsAny<ShiftManagementScope>(), It.IsAny<CancellationToken>()), Times.Never);
 		}
 
 		[Test]
@@ -298,11 +298,13 @@ namespace Resgrid.Tests.Web.User
 			var model = new EditShiftView { Shift = new Shift { ShiftId = 5, StartTime = "19:00", EndTime = "07:00" } };
 
 			await _controller.EditShiftDetails(model, Form(new Dictionary<string, StringValues> { { "PersonnelLoaded", "false" } }), CancellationToken.None);
-			_shifts.Verify(x => x.UpdateShiftPersonnel(It.IsAny<Shift>(), It.IsAny<List<ShiftPerson>>(), It.IsAny<CancellationToken>()), Times.Never);
+			Message.Should().Be("PersonnelNotSaved");
+			_controller.TempData["ShiftsMessageType"].Should().Be("warning");
+			_shifts.Verify(x => x.UpdateShiftPersonnel(It.IsAny<Shift>(), It.IsAny<List<ShiftPerson>>(), It.IsAny<ShiftManagementScope>(), It.IsAny<CancellationToken>()), Times.Never);
 
 			List<ShiftPerson> personnel = null;
-			_shifts.Setup(x => x.UpdateShiftPersonnel(shift, It.IsAny<List<ShiftPerson>>(), It.IsAny<CancellationToken>()))
-				.Callback((Shift _, List<ShiftPerson> people, CancellationToken __) => personnel = people)
+			_shifts.Setup(x => x.UpdateShiftPersonnel(shift, It.IsAny<List<ShiftPerson>>(), It.IsAny<ShiftManagementScope>(), It.IsAny<CancellationToken>()))
+				.Callback((Shift _, List<ShiftPerson> people, ShiftManagementScope scope, CancellationToken __) => personnel = people)
 				.ReturnsAsync(true);
 
 			await _controller.EditShiftDetails(model, Form(new Dictionary<string, StringValues>
@@ -310,7 +312,26 @@ namespace Resgrid.Tests.Web.User
 				{ "PersonnelLoaded", "true" }, { "shiftPersonnel", Colleague }, { "groupPersonnel_10", new StringValues(new[] { Other, Colleague }) }
 			}), CancellationToken.None);
 
-			personnel.Should().BeEquivalentTo(new[] { new { UserId = Colleague, GroupId = (int?)null }, new { UserId = Other, GroupId = (int?)10 } });
+			personnel.Should().BeEquivalentTo(new[] { new { UserId = Colleague, GroupId = (int?)null }, new { UserId = Other, GroupId = (int?)10 }, new { UserId = Colleague, GroupId = (int?)10 } });
+		}
+
+		[Test]
+		public async Task EditShiftDetails_warns_about_refused_personnel_and_announces_the_saved_details()
+		{
+			var shift = SetupShift(5, DepartmentId, 10);
+			shift.AssignmentType = (int)ShiftAssignmentTypes.Assigned;
+			_events.Setup(x => x.SendMessage(It.IsAny<ShiftUpdatedEvent>()));
+			_shifts.Setup(x => x.UpdateShiftAsync(shift, It.IsAny<CancellationToken>())).ReturnsAsync(shift);
+			_shifts.Setup(x => x.UpdateShiftPersonnel(shift, It.IsAny<List<ShiftPerson>>(), It.IsAny<ShiftManagementScope>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync(false);
+			var model = new EditShiftView { Shift = new Shift { ShiftId = 5, Name = "Renamed", StartTime = "19:00", EndTime = "07:00" } };
+			var form = Form(new Dictionary<string, StringValues> { { "PersonnelLoaded", "true" }, { "groupPersonnel_10", Colleague } });
+
+			(await _controller.EditShiftDetails(model, form, CancellationToken.None)).Should().BeOfType<RedirectToActionResult>();
+
+			Message.Should().Be("ShiftPersonnelRefusedAfterSave");
+			_controller.TempData["ShiftsMessageType"].Should().Be("warning");
+			_events.Verify(x => x.SendMessage(It.Is<ShiftUpdatedEvent>(e => e.Item.Name == "Renamed")), Times.Once);
 		}
 
 		[Test]
@@ -357,11 +378,11 @@ namespace Resgrid.Tests.Web.User
 			AssertUnauthorized(await _controller.AssignToShiftDay(70, Colleague, 11, CancellationToken.None));
 			AssertUnauthorized(await _controller.AssignToShiftDay(70, Colleague, null, CancellationToken.None));
 
-			_shifts.Setup(x => x.AssignUserToShiftDayAsync(70, Colleague, 10, Me, It.IsAny<CancellationToken>()))
+			_shifts.Setup(x => x.AssignUserToShiftDayAsync(70, Colleague, 10, Me, It.IsAny<CancellationToken>(), It.IsAny<string>()))
 				.ReturnsAsync(ShiftActionResult<ShiftSignup>.Ok(new ShiftSignup()));
 
 			(await _controller.AssignToShiftDay(70, Colleague, 10, CancellationToken.None)).Should().BeOfType<RedirectToActionResult>();
-			_shifts.Verify(x => x.AssignUserToShiftDayAsync(70, Colleague, 10, Me, It.IsAny<CancellationToken>()), Times.Once);
+			_shifts.Verify(x => x.AssignUserToShiftDayAsync(70, Colleague, 10, Me, It.IsAny<CancellationToken>(), It.IsAny<string>()), Times.Once);
 		}
 
 		[Test]
@@ -473,7 +494,7 @@ namespace Resgrid.Tests.Web.User
 		{
 			SetupShift(5, DepartmentId, 10);
 			_shifts.Setup(x => x.GetShiftDayByIdAsync(70)).ReturnsAsync(new ShiftDay { ShiftDayId = 70, ShiftId = 5 });
-			_shifts.Setup(x => x.SignupUserForShiftDayAsync(70, 10, Me, It.IsAny<CancellationToken>()))
+			_shifts.Setup(x => x.SignupUserForShiftDayAsync(70, 10, Me, It.IsAny<CancellationToken>(), It.IsAny<string>()))
 				.ReturnsAsync(ShiftActionResult<ShiftSignup>.Fail(ShiftActionErrors.AlreadySignedUp));
 
 			var result = await _controller.ShiftDaySignup(70, 10, CancellationToken.None);
@@ -489,7 +510,7 @@ namespace Resgrid.Tests.Web.User
 			_shifts.Setup(x => x.GetShiftDayByIdAsync(70)).ReturnsAsync(new ShiftDay { ShiftDayId = 70, ShiftId = 5 });
 
 			AssertUnauthorized(await _controller.ShiftDaySignup(70, 10, CancellationToken.None));
-			_shifts.Verify(x => x.SignupUserForShiftDayAsync(It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+			_shifts.Verify(x => x.SignupUserForShiftDayAsync(It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<CancellationToken>(), It.IsAny<string>()), Times.Never);
 		}
 
 		[Test]
@@ -836,7 +857,7 @@ namespace Resgrid.Tests.Web.User
 			posted.Select(x => (x.UserId, x.DepartmentGroupId)).Should().BeEquivalentTo(new[] { (Colleague, (int?)10), (Other, (int?)10) });
 			Message.Should().Be("StaffingSavedFormat");
 			// The page no longer writes the roster itself; the staffing service does, in line with the approved staffing.
-			_shifts.Verify(x => x.AssignUserToShiftDayAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+			_shifts.Verify(x => x.AssignUserToShiftDayAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<CancellationToken>(), It.IsAny<string>()), Times.Never);
 		}
 
 		[Test]
@@ -1037,6 +1058,8 @@ namespace Resgrid.Tests.Web.User
 			var shift = SetupShift(5, DepartmentId, 10);
 			shift.AssignmentType = (int)ShiftAssignmentTypes.Assigned;
 			_shifts.Setup(x => x.UpdateShiftAsync(shift, It.IsAny<CancellationToken>())).ReturnsAsync(shift);
+			_shifts.Setup(x => x.UpdateShiftPersonnel(shift, It.IsAny<List<ShiftPerson>>(), It.IsAny<ShiftManagementScope>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync(true);
 			_events.Setup(x => x.SendMessage(It.IsAny<ShiftUpdatedEvent>()));
 			var saved = CaptureSavedSettings();
 			List<(string UserId, bool IsSupervisor)> roster = null;
@@ -1050,6 +1073,7 @@ namespace Resgrid.Tests.Web.User
 				Dispatch = new ShiftDispatchSectionView { IsEnabled = true, IsDispatchOnly = true, RequiredDispatchers = 2, MinimumOnDesk = 1, AllowSelfScheduledBreaks = true }
 			};
 			var form = DispatchForm(
+				("PersonnelLoaded", "true"),
 				("breakPlanType_1", "2"), ("breakPlanMinutes_1", "30"), ("breakPlanOffset_1", "240"),
 				("breakPlanType_0", "1"), ("breakPlanMinutes_0", "15"), ("breakPlanOffset_0", ""),
 				("breakPlanType_2", "9"), ("breakPlanMinutes_2", "0"),
@@ -1116,7 +1140,7 @@ namespace Resgrid.Tests.Web.User
 		}
 
 		[Test]
-		public async Task EditShiftDetails_reports_a_refused_roster()
+		public async Task EditShiftDetails_reports_both_a_refused_dispatch_roster_and_unloaded_personnel()
 		{
 			var shift = SetupShift(5, DepartmentId, 10);
 			shift.AssignmentType = (int)ShiftAssignmentTypes.Assigned;
@@ -1129,7 +1153,7 @@ namespace Resgrid.Tests.Web.User
 			var model = new EditShiftView { Shift = new Shift { ShiftId = 5, StartTime = "19:00", EndTime = "07:00" }, Dispatch = new ShiftDispatchSectionView { IsEnabled = true } };
 			await _controller.EditShiftDetails(model, DispatchForm(("dispatchRoster", Other)), CancellationToken.None);
 
-			Message.Should().Be("Error.NotADispatcher");
+			Message.Should().Be("Error.NotADispatcher PersonnelNotSaved");
 			_controller.TempData["ShiftsMessageType"].Should().Be("danger");
 		}
 

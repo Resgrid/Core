@@ -2283,13 +2283,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 		}
 
 		/// <summary>
-		/// The protocols tab of a call: the department's protocols (plus any deleted one the call still cites), the call's rows with what was
+		/// The protocols tab loads just the definitions the call cites, including deleted ones, and what was
 		/// recorded on them (answers, score, source, hash, removal) resolved for this reader, the snapshots and the cited versions.
 		/// </summary>
 		private async Task FillCallProtocolsAsync(ViewCallView model, int callId, string grantToken)
 		{
-			model.Protocols = await _protocolsService.GetAllProtocolsForDepartmentAsync(DepartmentId);
-
 			if (model.Call != null)
 			{
 				model.Call.Protocols = await _callsService.GetCallProtocolsByCallIdAsync(callId) ?? new List<CallProtocol>();
@@ -2307,18 +2305,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 									   User.HasClaim(ResgridClaimTypes.Resources.Call, ResgridClaimTypes.Actions.Update);
 			model.ProtocolContentWithheld = model.Call?.Protocols != null && model.Call.Protocols.Any(Resgrid.Services.CallProtocolProtection.IsWithheld);
 
-			// A protocol deleted since the call is no longer in the department's current set, but the call still cites it:
-			// load those by id (this department's only) so the call keeps showing what was attached.
-			foreach (var callProtocol in model.Call?.Protocols ?? Enumerable.Empty<CallProtocol>())
-			{
-				if (model.Protocols.Any(x => x.DispatchProtocolId == callProtocol.DispatchProtocolId))
-					continue;
-
-				var attached = await _protocolsService.GetProtocolByIdAsync(callProtocol.DispatchProtocolId);
-
-				if (attached != null && attached.DepartmentId == DepartmentId)
-					model.Protocols.Add(attached);
-			}
+			model.Protocols = await _protocolsService.GetDefinitionsForCallViewAsync(DepartmentId, model.Call?.Protocols?.Select(x => x.DispatchProtocolId));
 		}
 
 		[Authorize(Policy = ResgridResources.Call_View)]

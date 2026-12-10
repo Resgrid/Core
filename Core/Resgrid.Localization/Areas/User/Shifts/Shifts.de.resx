@@ -1253,4 +1253,10 @@
     <value>Neu laden</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="PersonnelLoading" xml:space="preserve"><value>Personal wird geladen…</value></data>
+  <data name="PersonnelLoadFailed" xml:space="preserve"><value>Das Personal konnte nicht geladen werden. Versuchen Sie es vor dem Speichern erneut.</value></data>
+  <data name="RetryPersonnel" xml:space="preserve"><value>Personal erneut laden</value></data>
+  <data name="PersonnelNotSaved" xml:space="preserve"><value>Die Schichtdetails wurden gespeichert. Die Personalliste war unvollständig. Öffnen Sie die Schicht erneut und wiederholen Sie die Personaländerungen.</value></data>
+  <data name="ShiftPersonnelRefusedAfterSave" xml:space="preserve"><value>Die Schichtdetails oder Schichtzeiten wurden gespeichert. Die Personaländerungen wurden abgelehnt.</value></data>
+  <data name="ShiftErrorRetryAdmission" xml:space="preserve"><value>Der Schichtplan wird gerade bearbeitet. Versuchen Sie es in Kürze erneut.</value></data>
 </root>

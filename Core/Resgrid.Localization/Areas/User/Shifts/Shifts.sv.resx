@@ -1253,4 +1253,10 @@
     <value>Ladda om</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="PersonnelLoading" xml:space="preserve"><value>Läser in personal…</value></data>
+  <data name="PersonnelLoadFailed" xml:space="preserve"><value>Personalen kunde inte läsas in. Försök igen innan du sparar.</value></data>
+  <data name="RetryPersonnel" xml:space="preserve"><value>Läs in personal igen</value></data>
+  <data name="PersonnelNotSaved" xml:space="preserve"><value>Passuppgifterna sparades. Personaländringarna hoppades över eftersom listan inte lästes in helt. Öppna passet och försök igen.</value></data>
+  <data name="ShiftPersonnelRefusedAfterSave" xml:space="preserve"><value>Passets uppgifter eller tider sparades. Personaländringarna avvisades.</value></data>
+  <data name="ShiftErrorRetryAdmission" xml:space="preserve"><value>Passlistan uppdateras. Försök igen om en stund.</value></data>
 </root>

@@ -1548,7 +1548,7 @@
         </member>
         <member name="T:Resgrid.Web.Services.Controllers.v4.CallProtocolsController">
             <summary>
-            Call Priorities, for example Low, Medium, High. Call Priorities can be system provided ones or custom for a department
+            Compatibility endpoints for the protocol library and protocols attached to calls.
             </summary>
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.CallProtocolsController.GetAllCallProtocols">
@@ -1576,7 +1576,7 @@
             removal is written to the department's audit log.
             </summary>
         </member>
-        <member name="M:Resgrid.Web.Services.Controllers.v4.CallProtocolsController.ConvertProtocolData(Resgrid.Model.DispatchProtocol,Resgrid.Model.CallProtocol)">
+        <member name="M:Resgrid.Web.Services.Controllers.v4.CallProtocolsController.ConvertCitation(Resgrid.Model.Services.CitedProtocol,System.Boolean)">
             <summary>
             The protocol as a call's protocol: its definition and, from the call's row, how it came there and the answers
             recorded when it was attached.
@@ -6329,8 +6329,7 @@
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.ProtocolsController.GetProtocol(System.Int32)">
             <summary>
-            Gets a single protocol by id when the caller may read it. A deleted protocol is still returned inside its department
-            (calls that cite it keep showing it); a draft or an out-of-audience protocol is a 404 for members.
+            Gets a readable library protocol. Deleted protocols remain available through their historical call citations.
             </summary>
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.ProtocolsController.GetFile(System.Int32)">
@@ -8406,9 +8405,6 @@
         <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftsController.GetDepartmentTradeAsync(System.Int32)">
             <summary>The trade, when it belongs to the caller's department (shift trades by their shift, static shift trades by their row).</summary>
         </member>
-        <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftsController.LaborRuleGateAsync(System.Int32,System.String,Resgrid.Model.LaborRulePoints,System.String,System.Threading.CancellationToken)">
-            <summary>The labor rule gate for <paramref name="memberUserId"/> working <paramref name="shiftDayId"/> (open when labor rules are off).</summary>
-        </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftsController.LaborRuleTradeGateAsync(Resgrid.Model.ShiftSignupTrade,System.String,System.Nullable{System.Int32},System.String,System.Threading.CancellationToken)">
             <summary>The labor rule gate of completing <paramref name="trade"/>: whoever receives a day, in place of the day they give.</summary>
         </member>
@@ -8427,7 +8423,7 @@
             <summary>Most days one request can add, remove or create a shift with.</summary>
         </member>
         <member name="F:Resgrid.Web.Services.Controllers.v4.ShiftsController.MaxSeatRangeDays">
-            <summary>Seats are evaluated per day (a schedule read each), so only for a short range.</summary>
+            <summary>Limit the range because certification checks depend on each shift date.</summary>
         </member>
         <member name="F:Resgrid.Web.Services.Controllers.v4.ShiftsController.MaxRoleRequired">
             <summary>Most of one role a group can need.</summary>
@@ -8499,7 +8495,7 @@
             </summary>
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.ShiftsController.TryReadPersonnel(System.Collections.Generic.IEnumerable{Resgrid.Web.Services.Models.v4.Shifts.ShiftPersonInput},Resgrid.Web.Services.Controllers.v4.ShiftsController.WriteReferences,System.Collections.Generic.List{Resgrid.Model.ShiftPerson}@)">
-            <summary>The posted standing roster (someone named twice keeps their first placement); invalid_user or invalid_group.</summary>
+            <summary>The posted standing roster (distinct member and group placements); invalid_user or invalid_group.</summary>
         </member>
         <member name="T:Resgrid.Web.Services.Controllers.v4.ShiftTradeLedgerController">
             <summary>
@@ -26542,6 +26538,9 @@
         </member>
         <member name="P:Resgrid.Web.Services.Models.v4.Shifts.ShiftWriteResult.TimesChanged">
             <summary>True when the shift's start or length changed</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Shifts.ShiftWriteResult.DetailsChanged">
+            <summary>True when shift details were saved, including when a later personnel write was refused.</summary>
         </member>
         <member name="T:Resgrid.Web.Services.Models.v4.Shifts.ShiftGroupRoleInput">
             <summary>A role need on a shift group</summary>

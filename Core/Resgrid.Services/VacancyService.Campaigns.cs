@@ -463,7 +463,8 @@ namespace Resgrid.Services
 			EndsOnUtc = vacancy.EndsOnUtc,
 			SubjectKind = point == LaborRulePoints.Offer ? "Offer" : "Vacancy",
 			SubjectId = Id(vacancy.StaffingVacancyId),
-			ShiftDayId = vacancy.ShiftDayId
+			ShiftDayId = vacancy.ShiftDayId,
+			IncludesOtherWorkOnShiftDay = true
 		};
 
 		#endregion Candidates

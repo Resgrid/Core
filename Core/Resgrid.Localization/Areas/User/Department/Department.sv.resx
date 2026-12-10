@@ -2664,4 +2664,28 @@
   <data name="EmailCallUnitDispatchNoUnits" xml:space="preserve">
     <value>Välj minst en enhet, eller ett annat alternativ för ”Larma enheter vid e-postlarm”.</value>
   </data>
+  <data name="CallNumberRenumber" xml:space="preserve">
+    <value>Numrera om det här året</value>
+  </data>
+  <data name="CallNumberRenumberButton" xml:space="preserve">
+    <value>Numrera om larm registrerade sedan {0}</value>
+  </data>
+  <data name="CallNumberRenumberHelp" xml:space="preserve">
+    <value>Ger varje larm som registrerats sedan numreringsåret började ett nytt nummer enligt det sparade mönstret, i den ordning larmen registrerades. Använd efter att ha ändrat årets start, årets namn eller mönstret så att årets tidigare larm stämmer. Borttagna larm behåller sina nummer.</value>
+  </data>
+  <data name="CallNumberRenumberConfirm" xml:space="preserve">
+    <value>Numrera om alla larm registrerade sedan {0}? Varje larm får ett nytt nummer i den ordning det registrerades. Nummer som redan skickats, skrivits ut eller delats stämmer då inte längre med larmen. Detta kan inte ångras.</value>
+  </data>
+  <data name="CallNumberRenumbered" xml:space="preserve">
+    <value>Larmen registrerade sedan {2} har numrerats om: {0} av {1} larm har nya nummer.</value>
+  </data>
+  <data name="CallNumberRenumberNoYear" xml:space="preserve">
+    <value>Inget numrerades om. Larmnummermönstret saknar år, månad och dag, så dess nummer börjar aldrig om och det finns inget år att numrera om.</value>
+  </data>
+  <data name="CallNumberCarriedOver" xml:space="preserve">
+    <value>Larm registrerade innan det här numreringsåret började har redan nummer med årets namn, upp till {0}, så det här året fortsätter efter dem i stället för att börja om på 1. För att börja om på 1, använd ett årsnamn som de larmen inte har: ett räkenskapsår namnges oftast efter året det slutar.</value>
+  </data>
+  <data name="CallNumberEarlierNumbers" xml:space="preserve">
+    <value>{0} larm registrerade sedan {1} har fortfarande nummer från innan numreringsåret, årets namn eller mönstret ändrades. Numrera om årets larm för att ge dem det här årets nummer.</value>
+  </data>
 </root>

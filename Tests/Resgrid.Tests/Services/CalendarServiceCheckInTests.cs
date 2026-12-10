@@ -497,6 +497,39 @@ namespace Resgrid.Tests.Services
 			(await _authService.CanUserCheckInToCalendarEventAsync("admin1", 1)).Should().BeTrue();
 		}
 
+		private void SetupRsvpEvent(int checkInType, int signupType = (int)CalendarItemSignupTypes.RSVP)
+		{
+			_authCalService.Setup(x => x.GetCalendarItemByIdAsync(1))
+				.ReturnsAsync(new CalendarItem { CalendarItemId = 1, DepartmentId = 10, CheckInType = checkInType, SignupType = signupType, CreatorUserId = "someoneelse" });
+		}
+
+		[TestCase((int)CalendarItemCheckInTypes.Disabled)]
+		[TestCase((int)CalendarItemCheckInTypes.AdminOnly)]
+		[TestCase((int)CalendarItemCheckInTypes.SelfCheckIn)]
+		public async Task CanUserRsvp_does_not_depend_on_the_check_in_mode(int checkInType)
+		{
+			SetupAuthService();
+			SetupEventDepartment(Member("user1"));
+			SetupRsvpEvent(checkInType);
+			_authGroupService.Setup(x => x.GetGroupForUserAsync(It.IsAny<string>(), 10)).ReturnsAsync((DepartmentGroup)null);
+
+			(await _authService.CanUserRsvpToCalendarEventAsync("user1", 1)).Should().BeTrue();
+		}
+
+		[Test]
+		public async Task CanUserRsvp_rejects_outsiders_disabled_members_and_events_without_signup()
+		{
+			SetupAuthService();
+			SetupEventDepartment(Member("user1"), Member("gone1", isDisabled: true));
+			SetupRsvpEvent((int)CalendarItemCheckInTypes.Disabled);
+
+			(await _authService.CanUserRsvpToCalendarEventAsync("stranger", 1)).Should().BeFalse();
+			(await _authService.CanUserRsvpToCalendarEventAsync("gone1", 1)).Should().BeFalse();
+
+			SetupRsvpEvent((int)CalendarItemCheckInTypes.SelfCheckIn, (int)CalendarItemSignupTypes.None);
+			(await _authService.CanUserRsvpToCalendarEventAsync("user1", 1)).Should().BeFalse();
+		}
+
 		/// <summary>
 		/// Issue #331: GetDepartmentByUserIdAsync carries the caller's member row only, so every target looked like a
 		/// non-member and an admin could check nobody in. The full roster of the event's department is used now.

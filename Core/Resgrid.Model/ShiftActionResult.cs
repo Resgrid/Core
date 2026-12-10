@@ -44,12 +44,18 @@
 		SeatAvailable,
 
 		/// <summary>The member is not on the day's waitlist (SM2).</summary>
-		NotOnWaitlist
+		NotOnWaitlist,
+
+		/// <summary>A temporary lock or labor check prevented admission. The operation can be retried.</summary>
+		RetryAdmission
 	}
 
 	public class ShiftActionResult<T>
 	{
 		public T Item { get; set; }
+
+		public Services.LaborRuleGate LaborGate { get; set; }
+		public int RecordedOverrides { get; set; }
 
 		public ShiftActionErrors Error { get; set; }
 

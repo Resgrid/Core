@@ -40,7 +40,6 @@ namespace Resgrid.Tests.TrainingT6
 		{
 			public readonly LmsWorld World = new LmsWorld();
 			public readonly TrainingCompletionRecordingService Recordings;
-			public readonly List<TrainingCompletionRecording> Stored = new List<TrainingCompletionRecording>();
 			public LmsCourse Course;
 			public List<LmsLesson> Lessons;
 
@@ -66,10 +65,6 @@ namespace Resgrid.Tests.TrainingT6
 				World.Observers.Add(new LmsCertificationLearningRecordObserver(World.CertificationIssuance, Mock.Of<ILmsCertificationRequirementService>(),
 					Mock.Of<ILmsCertificationRequirementSetsRepository>(), Mock.Of<ILmsGateService>()));
 
-				var repository = new Mock<ITrainingCompletionRecordingsRepository>();
-				repository.Setup(r => r.GetByIdForDepartmentAsync(D, It.IsAny<int>())).ReturnsAsync((int d, int id) => Stored.SingleOrDefault(r => r.TrainingCompletionRecordingId == id));
-				repository.Setup(r => r.SaveOrUpdateAsync(It.IsAny<TrainingCompletionRecording>(), It.IsAny<CancellationToken>(), It.IsAny<bool>()))
-					.ReturnsAsync((TrainingCompletionRecording r, CancellationToken _, bool __) => r);
 				var authorization = new Mock<IAuthorizationService>();
 				authorization.Setup(a => a.GetTrainingManagementScopeAsync(It.IsAny<string>(), D)).ReturnsAsync((string user, int d) =>
 				{
@@ -78,7 +73,7 @@ namespace Resgrid.Tests.TrainingT6
 						scope.Record = new TrainingRightScope { ManagesAll = true };
 					return scope;
 				});
-				Recordings = new TrainingCompletionRecordingService(repository.Object, Mock.Of<ITrainingService>(), Mock.Of<ITrainingUserRepository>(), World.Records, World.Writer,
+				Recordings = new TrainingCompletionRecordingService(World.Recordings, Mock.Of<ITrainingService>(), Mock.Of<ITrainingUserRepository>(), World.Records, World.Writer,
 					authorization.Object, World.Departments.Object,
 					new ITrainingCompletionRecordingTarget[] { new LmsCourseCompletionRecordingTarget(World.Enrollments, World.Progress, World.Records, World.Writer) },
 					Mock.Of<IEventAggregator>(), Mock.Of<ITrainingRecordNoticeService>());
@@ -89,12 +84,9 @@ namespace Resgrid.Tests.TrainingT6
 				LmsCourseVersion version;
 				(Course, version, Lessons) = await World.PublishedCourseAsync("Forklift", LmsWorld.Reading("Daily checks"));
 				World.Versions.Rows.Single(v => v.LmsCourseVersionId == version.LmsCourseVersionId).IssuesCertificationTypeId = 8;
-				var recording = Recording(61, Course.LmsCourseId);
+				var recording = await World.StoreRecordingAsync(Recording(61, Course.LmsCourseId), Course);
 				(await World.Learner.RecordCompletionForMemberAsync(D, Course.LmsCourseId, LmsWorld.Member, recording)).Succeeded.Should().BeTrue();
-				recording.EnrollmentId = World.Enrollments.Rows.Single().LmsEnrollmentId;
-				recording.LearningRecordId = World.Records.Live.Single().LearningRecordId;
-				Stored.Add(recording);
-				return recording;
+				return await World.Recordings.GetByIdForDepartmentAsync(D, recording.TrainingCompletionRecordingId);
 			}
 
 			public void Notified(string messageKey, Times times) => World.CertificationNotifier.Verify(n => n.SendAsync(D, It.Is<IEnumerable<string>>(u => u.Single() == LmsWorld.Member),

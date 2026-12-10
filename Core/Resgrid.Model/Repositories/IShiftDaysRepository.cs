@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace Resgrid.Model.Repositories
@@ -23,5 +24,13 @@ namespace Resgrid.Model.Repositories
 		/// <param name="shiftDayId">The shift day identifier.</param>
 		/// <returns>Task&lt;ShiftDay&gt;.</returns>
 		Task<ShiftDay> GetShiftDayByIdAsync(int shiftDayId);
+
+		/// <summary>Serialize admission until the current unit of work commits or rolls back.</summary>
+		Task LockForAdmissionAsync(int shiftDayId, System.Threading.CancellationToken cancellationToken);
+
+		/// <summary>Serialize labor checks for a member across shift days until the admission transaction ends.</summary>
+		Task<bool> LockMemberForAdmissionAsync(int departmentId, string userId, bool wait, System.Threading.CancellationToken cancellationToken);
+
+		Task<List<int>> GetDaysWithWaitlistsAsync(DateTime fromDate, int afterDayId, int limit, System.Threading.CancellationToken cancellationToken);
 	}
 }

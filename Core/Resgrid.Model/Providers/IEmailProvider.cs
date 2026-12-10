@@ -52,6 +52,12 @@ namespace Resgrid.Model.Providers
 
 		Task<bool> SendCommunicationTestMail(string email, CommunicationTestEmailContent content);
 
+		/// <summary>A calendar event notice or reminder with Yes / No / Maybe buttons (signed CalendarRsvpLinks).</summary>
+		Task<bool> SendCalendarRsvpMail(string email, CalendarRsvpEmailContent content);
+
+		/// <summary>Confirms a member's RSVP answer; carries the event as an .ics attachment when content.ICal is set.</summary>
+		Task<bool> SendCalendarRsvpConfirmationMail(string email, CalendarRsvpConfirmationEmailContent content);
+
 
 		// Internal Template Only Emails
 		Task<bool> SendDeleteDepartmentEmail(string requesterName, string departmentName, DateTime localCompletedOn, string sendingToPersonName, string email);

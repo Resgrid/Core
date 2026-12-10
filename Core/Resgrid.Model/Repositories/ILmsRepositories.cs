@@ -18,7 +18,7 @@ namespace Resgrid.Model.Repositories
 		Task<List<LmsCourse>> GetSystemCoursesAsync();
 
 		/// <summary>A course of the department, or a system course (DepartmentId 0).</summary>
-		Task<LmsCourse> GetVisibleByIdAsync(int departmentId, int lmsCourseId);
+		Task<LmsCourse> GetVisibleByIdAsync(int departmentId, int lmsCourseId, CancellationToken cancellationToken = default);
 
 		Task<List<LmsCourse>> GetVisibleByIdsAsync(int departmentId, IEnumerable<int> lmsCourseIds);
 
@@ -34,7 +34,7 @@ namespace Resgrid.Model.Repositories
 		Task<List<LmsCourseVersion>> GetForCourseAsync(int departmentId, int lmsCourseId);
 
 		/// <summary>A version of the department, or of a system course.</summary>
-		Task<LmsCourseVersion> GetVisibleByIdAsync(int departmentId, int lmsCourseVersionId);
+		Task<LmsCourseVersion> GetVisibleByIdAsync(int departmentId, int lmsCourseVersionId, CancellationToken cancellationToken = default);
 
 		Task<List<LmsCourseVersion>> GetVisibleByIdsAsync(int departmentId, IEnumerable<int> lmsCourseVersionIds);
 
@@ -76,14 +76,17 @@ namespace Resgrid.Model.Repositories
 
 	public interface ILmsCourseModulesRepository : IRepository<LmsCourseModule>
 	{
-		Task<List<LmsCourseModule>> GetForVersionAsync(int departmentId, int lmsCourseVersionId);
+		Task<List<LmsCourseModule>> GetForVersionAsync(int departmentId, int lmsCourseVersionId, CancellationToken cancellationToken = default);
 
 		Task<LmsCourseModule> GetVisibleByIdAsync(int departmentId, int lmsCourseModuleId);
 	}
 
 	public interface ILmsLessonsRepository : IRepository<LmsLesson>
 	{
-		Task<List<LmsLesson>> GetForVersionAsync(int departmentId, int lmsCourseVersionId);
+		Task<List<LmsLesson>> GetForVersionAsync(int departmentId, int lmsCourseVersionId, CancellationToken cancellationToken = default);
+
+		/// <summary>Lessons in player order with progress and offline-media fields only.</summary>
+		Task<List<LmsLesson>> GetProgressOutlineAsync(int departmentId, IEnumerable<int> versionIds);
 
 		Task<LmsLesson> GetVisibleByIdAsync(int departmentId, int lmsLessonId);
 	}
@@ -113,7 +116,7 @@ namespace Resgrid.Model.Repositories
 		Task<List<LmsAssessmentAttempt>> GetForEnrollmentLessonAsync(int departmentId, int lmsEnrollmentId, int lmsLessonId);
 
 		/// <summary>The member's attempts of the department on the given lessons (any enrollment), newest first.</summary>
-		Task<List<LmsAssessmentAttempt>> GetForUserLessonsAsync(int departmentId, string userId, IEnumerable<int> lmsLessonIds);
+		Task<List<LmsAssessmentAttempt>> GetForUserLessonsAsync(int departmentId, string userId, IEnumerable<int> lmsLessonIds, CancellationToken cancellationToken = default);
 
 		/// <summary>Attempts waiting for a grader, oldest first.</summary>
 		Task<List<LmsAssessmentAttempt>> GetPendingGradingAsync(int departmentId);
@@ -127,12 +130,14 @@ namespace Resgrid.Model.Repositories
 		/// <summary>Scored and graded attempts of a lesson (item analysis).</summary>
 		Task<List<LmsAssessmentAttempt>> GetFinishedForLessonAsync(int departmentId, int lmsLessonId);
 
+		Task<(bool Started, bool StartedCourse)> TryStartAsync(LmsAssessmentAttempt attempt, int expectedAttempts, CancellationToken cancellationToken = default);
+
 		Task<bool> TryUpdateAsync(LmsAssessmentAttempt attempt, long expectedRowVersion, CancellationToken cancellationToken = default);
 	}
 
 	public interface ILmsEnrollmentsRepository : IRepository<LmsEnrollment>
 	{
-		Task<LmsEnrollment> GetByIdForDepartmentAsync(int departmentId, int lmsEnrollmentId);
+		Task<LmsEnrollment> GetByIdForDepartmentAsync(int departmentId, int lmsEnrollmentId, CancellationToken cancellationToken = default);
 
 		/// <summary>The member's open enrollment (NotStarted or InProgress) in a course, if any.</summary>
 		Task<LmsEnrollment> GetOpenAsync(int departmentId, string userId, int lmsCourseId);
@@ -159,9 +164,10 @@ namespace Resgrid.Model.Repositories
 		Task<bool> HasCompletedVersionAsync(string userId, int lmsCourseVersionId);
 
 		/// <summary>
-		/// In-progress enrollments idle since before <paramref name="idleBeforeUtc"/> and not reminded since then (worker 88), across
-		/// departments, oldest first.
+		/// Enrollments with completion evidence or missing completion links across departments, in enrollment ID order.
 		/// </summary>
+		Task<List<LmsEnrollment>> GetCompletionRepairCandidatesAsync(int afterId, int take, CancellationToken cancellationToken = default);
+
 		Task<List<LmsEnrollment>> GetReminderDueAsync(DateTime idleBeforeUtc, int take);
 
 		/// <summary>Claims the reminder (sets ReminderSentOn) only if no other run did; false when already claimed.</summary>
@@ -170,9 +176,13 @@ namespace Resgrid.Model.Repositories
 
 	public interface ILmsLessonProgressRepository : IRepository<LmsLessonProgress>
 	{
-		Task<List<LmsLessonProgress>> GetForEnrollmentAsync(int departmentId, int lmsEnrollmentId);
+		Task<List<LmsLessonProgress>> GetForEnrollmentAsync(int departmentId, int lmsEnrollmentId, CancellationToken cancellationToken = default);
+
+		Task<List<LmsLessonProgress>> GetForEnrollmentsAsync(int departmentId, IEnumerable<int> enrollmentIds);
 
 		Task<LmsLessonProgress> GetAsync(int departmentId, int lmsEnrollmentId, int lmsLessonId);
+
+		Task<bool> TrySaveHeartbeatAsync(LmsLessonProgress progress, DateTime? previousLastSeen, CancellationToken cancellationToken = default);
 	}
 
 	public interface ILmsLessonFilesRepository : IRepository<LmsLessonFile>
@@ -230,6 +240,8 @@ namespace Resgrid.Model.Repositories
 		Task<LmsMediaAsset> GetByIdForDepartmentAsync(int departmentId, int lmsMediaAssetId);
 
 		Task<List<LmsMediaAsset>> GetForDepartmentAsync(int departmentId);
+
+		Task<List<LmsMediaAsset>> GetByIdsAsync(int departmentId, IEnumerable<int> assetIds);
 
 		/// <summary>
 		/// Claims the oldest queued asset (or one whose Transcoding claim is older than <paramref name="staleClaimBeforeUtc"/>) for worker 87:

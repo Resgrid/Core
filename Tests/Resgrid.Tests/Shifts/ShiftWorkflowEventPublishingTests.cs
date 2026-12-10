@@ -58,6 +58,8 @@ namespace Resgrid.Tests.Shifts
 			_shiftsRepository = new Mock<IShiftsRepository>();
 			_shiftPersonRepository = new Mock<IShiftPersonRepository>();
 			_shiftDaysRepository = new Mock<IShiftDaysRepository>();
+			_shiftDaysRepository.Setup(x => x.LockMemberForAdmissionAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync(true);
 			_shiftGroupsRepository = new Mock<IShiftGroupsRepository>();
 			_shiftSignupRepository = new Mock<IShiftSignupRepository>();
 			_shiftSignupTradeRepository = new Mock<IShiftSignupTradeRepository>();
@@ -119,7 +121,9 @@ namespace Resgrid.Tests.Shifts
 				_shiftSignupRepository.Object, _shiftSignupTradeRepository.Object, _personnelRolesService.Object, new Mock<IShiftSignupTradeUserRepository>().Object,
 				new Mock<IShiftSignupTradeUserShiftsRepository>().Object, new Mock<IShiftStaffingRepository>().Object, new Mock<IShiftStaffingPersonRepository>().Object,
 				_departmentsService.Object, _departmentGroupsService.Object, new Mock<IShiftGroupAssignmentsRepository>().Object, _shiftGroupRolesRepository.Object,
-				_eventAggregator.Object, _departmentSettingsService.Object, roster: new Lazy<IRosterService>(BuildRoster));
+				_eventAggregator.Object, _departmentSettingsService.Object, roster: new Lazy<IRosterService>(BuildRoster),
+				admission: Resgrid.Tests.Shifts.AdmissionFixture.Create(_shiftDaysRepository.Object, _shiftSignupRepository.Object, _departmentsService.Object, _departmentSettingsService.Object, _personnelRolesService.Object,
+					new Lazy<IRosterService>(BuildRoster)));
 		}
 
 		private RosterService BuildRoster()

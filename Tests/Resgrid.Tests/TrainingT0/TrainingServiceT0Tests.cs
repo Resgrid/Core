@@ -117,6 +117,25 @@ namespace Resgrid.Tests.TrainingT0
 			return row;
 		}
 
+		[TestCase(false)]
+		[TestCase(true)]
+		public async Task Quiz_lookup_failure_never_grants_completion(bool requiresAcknowledgment)
+		{
+			var training = SeedQuiz(configure: t => t.RequiresAcknowledgment = requiresAcknowledgment);
+			var assignment = Assign(training, Member);
+			var questions = new Mock<ITrainingQuestionRepository>();
+			questions.Setup(x => x.GetTrainingQuestionsByTrainingIdAsync(training.TrainingId)).ReturnsAsync((IEnumerable<TrainingQuestion>)null);
+			var service = new TrainingService(_trainings, _attachments, _users, questions.Object, _communication.Object, _departments.Object,
+				_settings.Object, Mock.Of<IKnowledgeIndexQueue>(), Mock.Of<IUserProfileService>());
+
+			if (requiresAcknowledgment)
+				(await service.AcknowledgeTrainingAsync(DepartmentId, training.TrainingId, Member)).Should().BeNull();
+			else
+				(await service.SetTrainingAsViewedAsync(training.TrainingId, Member)).Complete.Should().BeFalse();
+
+			assignment.Complete.Should().BeFalse();
+		}
+
 		private static Dictionary<int, List<int>> Pick(params (int Question, int Option)[] picks) =>
 			picks.GroupBy(p => p.Question).ToDictionary(g => g.Key, g => g.Select(p => p.Option).ToList());
 

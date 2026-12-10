@@ -93,9 +93,11 @@ namespace Resgrid.Services
 				return new List<DispatchProtocol>();
 
 			if (reader.IsManager)
-				return list.Where(p => p.DepartmentId == reader.DepartmentId).ToList();
+				return list.Where(p => !p.IsDeleted && p.DepartmentId == reader.DepartmentId).ToList();
 
-			var audiences = (await _audiences.GetForDepartmentAsync(reader.DepartmentId) ?? new List<ProtocolAudience>())
+			var rows = await _audiences.GetForDepartmentAsync(reader.DepartmentId);
+			if (rows == null) return new List<DispatchProtocol>();
+			var audiences = rows
 				.Where(a => a.DepartmentId == reader.DepartmentId)
 				.ToLookup(a => a.DispatchProtocolId);
 
@@ -104,7 +106,7 @@ namespace Resgrid.Services
 
 		public async Task<bool> CanReadAsync(ProtocolReader reader, DispatchProtocol protocol)
 		{
-			if (reader == null || protocol == null)
+			if (reader == null || protocol == null || protocol.IsDeleted)
 				return false;
 
 			if (reader.IsManager)
@@ -113,8 +115,8 @@ namespace Resgrid.Services
 			if (!protocol.IsPublished || protocol.DepartmentId != reader.DepartmentId)
 				return false;
 
-			var audience = protocol.Audiences ?? await _audiences.GetForProtocolAsync(reader.DepartmentId, protocol.DispatchProtocolId) ?? new List<ProtocolAudience>();
-			return ProtocolAccessRules.CanRead(reader, protocol, audience.Where(a => a.DispatchProtocolId == protocol.DispatchProtocolId));
+			var audience = protocol.Audiences ?? await _audiences.GetForProtocolAsync(reader.DepartmentId, protocol.DispatchProtocolId);
+			return audience != null && ProtocolAccessRules.CanRead(reader, protocol, audience.Where(a => a.DispatchProtocolId == protocol.DispatchProtocolId));
 		}
 
 		public async Task<DispatchProtocol> GetReadableAsync(int departmentId, string userId, int protocolId)

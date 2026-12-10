@@ -1409,4 +1409,5 @@
   <data name="TabMyLists" xml:space="preserve">
     <value>Οι λίστες μου</value>
   </data>
+  <data name="Error.RetryAdmission" xml:space="preserve"><value>Το πρόγραμμα της βάρδιας είναι απασχολημένο. Δοκιμάστε ξανά σε λίγο.</value></data>
 </root>

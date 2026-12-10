@@ -78,6 +78,7 @@ namespace Resgrid.Model.Lms
 		public LmsEnrollment Enrollment { get; set; }
 		public SignatureRecord Signature { get; set; }
 		public int Count { get; set; }
+		public int CreditedSeconds { get; set; }
 		public object Value { get; set; }
 
 		public bool Succeeded => Error == LmsErrors.None && LifecycleError == ProtocolLifecycleErrors.None;

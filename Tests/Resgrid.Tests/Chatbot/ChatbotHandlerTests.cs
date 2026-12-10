@@ -221,7 +221,7 @@ namespace Resgrid.Tests.Chatbot
 			calendar.Setup(c => c.GetCalendarItemByIdAsync(3))
 				.ReturnsAsync(new CalendarItem { CalendarItemId = 3, DepartmentId = 1, Title = "Drill" });
 			var authz = new Mock<IAuthorizationService>();
-			authz.Setup(a => a.CanUserCheckInToCalendarEventAsync("user-1", 3)).ReturnsAsync(true);
+			authz.Setup(a => a.CanUserRsvpToCalendarEventAsync("user-1", 3)).ReturnsAsync(true);
 
 			var handler = new CalendarRsvpHandler(calendar.Object, authz.Object);
 			var response = await handler.HandleAsync(Msg("rsvp yes to 3"),
@@ -238,7 +238,7 @@ namespace Resgrid.Tests.Chatbot
 			calendar.Setup(c => c.GetCalendarItemByIdAsync(3))
 				.ReturnsAsync(new CalendarItem { CalendarItemId = 3, DepartmentId = 1, Title = "Drill" });
 			var authz = new Mock<IAuthorizationService>();
-			authz.Setup(a => a.CanUserCheckInToCalendarEventAsync("user-1", 3)).ReturnsAsync(false);
+			authz.Setup(a => a.CanUserRsvpToCalendarEventAsync("user-1", 3)).ReturnsAsync(false);
 
 			var handler = new CalendarRsvpHandler(calendar.Object, authz.Object);
 			var response = await handler.HandleAsync(Msg("rsvp yes to 3"),
@@ -1056,14 +1056,14 @@ namespace Resgrid.Tests.Chatbot
 			var response = await handler.HandleAsync(Msg("sign up shift 5"), Intent(ChatbotIntentType.ShiftSignup, ("shiftId", "5")), Session(departmentId: 1));
 
 			response.Text.Should().Contain("not found");
-			shifts.Verify(s => s.SignupUserForShiftDayAsync(It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+			shifts.Verify(s => s.SignupUserForShiftDayAsync(It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<CancellationToken>(), It.IsAny<string>()), Times.Never);
 		}
 
 		[Test]
 		public async Task ShiftSignup_AlreadySignedUp_DoesNotSignupAgain()
 		{
 			var shifts = ShiftsWith(5, 3, shiftDeptId: 1);
-			shifts.Setup(s => s.SignupUserForShiftDayAsync(5, null, "user-1", It.IsAny<CancellationToken>()))
+			shifts.Setup(s => s.SignupUserForShiftDayAsync(5, null, "user-1", It.IsAny<CancellationToken>(), It.IsAny<string>()))
 				.ReturnsAsync(ShiftActionResult<ShiftSignup>.Fail(ShiftActionErrors.AlreadySignedUp));
 
 			var handler = new ShiftSignupHandler(shifts.Object, Mock.Of<IDepartmentGroupsService>());
@@ -1083,7 +1083,7 @@ namespace Resgrid.Tests.Chatbot
 			var response = await handler.HandleAsync(Msg("sign up shift 5"), Intent(ChatbotIntentType.ShiftSignup, ("shiftId", "5")), Session(departmentId: 1));
 
 			response.Text.Should().Contain("full");
-			shifts.Verify(s => s.SignupUserForShiftDayAsync(It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+			shifts.Verify(s => s.SignupUserForShiftDayAsync(It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<CancellationToken>(), It.IsAny<string>()), Times.Never);
 		}
 
 		[Test]
@@ -1091,7 +1091,7 @@ namespace Resgrid.Tests.Chatbot
 		{
 			var shifts = ShiftsWith(5, 3, shiftDeptId: 1);
 			shifts.Setup(s => s.IsShiftDayFilledAsync(5)).ReturnsAsync(false);
-			shifts.Setup(s => s.SignupUserForShiftDayAsync(5, null, "user-1", It.IsAny<CancellationToken>()))
+			shifts.Setup(s => s.SignupUserForShiftDayAsync(5, null, "user-1", It.IsAny<CancellationToken>(), It.IsAny<string>()))
 				.ReturnsAsync(ShiftActionResult<ShiftSignup>.Ok(new ShiftSignup { ShiftSignupId = 9, UserId = "user-1" }));
 
 			var handler = new ShiftSignupHandler(shifts.Object, Mock.Of<IDepartmentGroupsService>());
@@ -1099,7 +1099,7 @@ namespace Resgrid.Tests.Chatbot
 
 			response.Processed.Should().BeTrue();
 			response.Text.Should().Contain("Signed up");
-			shifts.Verify(s => s.SignupUserForShiftDayAsync(5, null, "user-1", It.IsAny<CancellationToken>()), Times.Once);
+			shifts.Verify(s => s.SignupUserForShiftDayAsync(5, null, "user-1", It.IsAny<CancellationToken>(), It.IsAny<string>()), Times.Once);
 			shifts.Verify(s => s.SignupForShiftDayAsync(It.IsAny<int>(), It.IsAny<DateTime>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
 		}
 

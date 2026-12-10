@@ -85,7 +85,7 @@ namespace Resgrid.Tests.TrainingT2
 		public Task<List<LmsCourse>> GetForDepartmentAsync(int departmentId, bool includeDeleted = false) =>
 			Task.FromResult(departmentId <= 0 ? new List<LmsCourse>() : Out(Rows.Where(c => c.DepartmentId == departmentId && (includeDeleted || !c.IsDeleted)).OrderBy(c => c.Title)));
 		public Task<List<LmsCourse>> GetSystemCoursesAsync() => Task.FromResult(Out(Rows.Where(c => c.DepartmentId == 0 && c.PublisherKind == (int)LmsPublisherKinds.System).OrderBy(c => c.LmsCourseId)));
-		public Task<LmsCourse> GetVisibleByIdAsync(int departmentId, int lmsCourseId) => Task.FromResult(One(c => DepartmentOrSystem(c, departmentId) && c.LmsCourseId == lmsCourseId));
+		public Task<LmsCourse> GetVisibleByIdAsync(int departmentId, int lmsCourseId, CancellationToken cancellationToken = default) => Task.FromResult(One(c => DepartmentOrSystem(c, departmentId) && c.LmsCourseId == lmsCourseId));
 		public Task<List<LmsCourse>> GetVisibleByIdsAsync(int departmentId, IEnumerable<int> lmsCourseIds) =>
 			Task.FromResult(Out(Rows.Where(c => DepartmentOrSystem(c, departmentId) && (lmsCourseIds ?? Enumerable.Empty<int>()).Contains(c.LmsCourseId))));
 		public Task<LmsCourse> GetBySystemKeyAsync(string systemKey) =>
@@ -98,7 +98,7 @@ namespace Resgrid.Tests.TrainingT2
 	{
 		public Task<List<LmsCourseVersion>> GetForCourseAsync(int departmentId, int lmsCourseId) =>
 			Task.FromResult(Out(Rows.Where(v => DepartmentOrSystem(v, departmentId) && v.LmsCourseId == lmsCourseId).OrderByDescending(v => v.LmsCourseVersionId)));
-		public Task<LmsCourseVersion> GetVisibleByIdAsync(int departmentId, int lmsCourseVersionId) =>
+		public Task<LmsCourseVersion> GetVisibleByIdAsync(int departmentId, int lmsCourseVersionId, CancellationToken cancellationToken = default) =>
 			Task.FromResult(One(v => DepartmentOrSystem(v, departmentId) && v.LmsCourseVersionId == lmsCourseVersionId));
 		public Task<List<LmsCourseVersion>> GetVisibleByIdsAsync(int departmentId, IEnumerable<int> lmsCourseVersionIds) =>
 			Task.FromResult(Out(Rows.Where(v => DepartmentOrSystem(v, departmentId) && (lmsCourseVersionIds ?? Enumerable.Empty<int>()).Contains(v.LmsCourseVersionId))));
@@ -163,7 +163,7 @@ namespace Resgrid.Tests.TrainingT2
 
 	public class FakeLmsModules : MemRepo<LmsCourseModule>, ILmsCourseModulesRepository
 	{
-		public Task<List<LmsCourseModule>> GetForVersionAsync(int departmentId, int lmsCourseVersionId) =>
+		public Task<List<LmsCourseModule>> GetForVersionAsync(int departmentId, int lmsCourseVersionId, CancellationToken cancellationToken = default) =>
 			Task.FromResult(Out(Rows.Where(m => DepartmentOrSystem(m, departmentId) && m.LmsCourseVersionId == lmsCourseVersionId).OrderBy(m => m.SortOrder).ThenBy(m => m.LmsCourseModuleId)));
 		public Task<LmsCourseModule> GetVisibleByIdAsync(int departmentId, int lmsCourseModuleId) =>
 			Task.FromResult(One(m => DepartmentOrSystem(m, departmentId) && m.LmsCourseModuleId == lmsCourseModuleId));
@@ -171,8 +171,11 @@ namespace Resgrid.Tests.TrainingT2
 
 	public class FakeLmsLessons : MemRepo<LmsLesson>, ILmsLessonsRepository
 	{
-		public Task<List<LmsLesson>> GetForVersionAsync(int departmentId, int lmsCourseVersionId) =>
+		public Task<List<LmsLesson>> GetForVersionAsync(int departmentId, int lmsCourseVersionId, CancellationToken cancellationToken = default) =>
 			Task.FromResult(Out(Rows.Where(l => DepartmentOrSystem(l, departmentId) && l.LmsCourseVersionId == lmsCourseVersionId).OrderBy(l => l.SortOrder).ThenBy(l => l.LmsLessonId)));
+		public Task<List<LmsLesson>> GetProgressOutlineAsync(int departmentId, IEnumerable<int> versionIds) =>
+			Task.FromResult(Out(Rows.Where(l => DepartmentOrSystem(l, departmentId) && versionIds.Contains(l.LmsCourseVersionId))
+				.OrderBy(l => l.LmsCourseModuleId).ThenBy(l => l.SortOrder).ThenBy(l => l.LmsLessonId)));
 		public Task<LmsLesson> GetVisibleByIdAsync(int departmentId, int lmsLessonId) => Task.FromResult(One(l => DepartmentOrSystem(l, departmentId) && l.LmsLessonId == lmsLessonId));
 	}
 
@@ -192,13 +195,13 @@ namespace Resgrid.Tests.TrainingT2
 		public Task<LmsQuestion> GetVisibleByIdAsync(int departmentId, int lmsQuestionId) => Task.FromResult(One(q => DepartmentOrSystem(q, departmentId) && q.LmsQuestionId == lmsQuestionId));
 	}
 
-	public class FakeLmsAttempts : MemRepo<LmsAssessmentAttempt>, ILmsAssessmentAttemptsRepository
+	public class FakeLmsAttempts(FakeLmsEnrollments enrollments) : MemRepo<LmsAssessmentAttempt>, ILmsAssessmentAttemptsRepository
 	{
 		public Task<LmsAssessmentAttempt> GetByIdForDepartmentAsync(int departmentId, int lmsAssessmentAttemptId) =>
 			Task.FromResult(One(a => a.DepartmentId == departmentId && a.LmsAssessmentAttemptId == lmsAssessmentAttemptId));
 		public Task<List<LmsAssessmentAttempt>> GetForEnrollmentLessonAsync(int departmentId, int lmsEnrollmentId, int lmsLessonId) =>
 			Task.FromResult(Out(Rows.Where(a => a.DepartmentId == departmentId && a.LmsEnrollmentId == lmsEnrollmentId && a.LmsLessonId == lmsLessonId).OrderByDescending(a => a.LmsAssessmentAttemptId)));
-		public Task<List<LmsAssessmentAttempt>> GetForUserLessonsAsync(int departmentId, string userId, IEnumerable<int> lmsLessonIds) =>
+		public Task<List<LmsAssessmentAttempt>> GetForUserLessonsAsync(int departmentId, string userId, IEnumerable<int> lmsLessonIds, CancellationToken cancellationToken = default) =>
 			Task.FromResult(Out(Rows.Where(a => a.DepartmentId == departmentId && SameUser(a, userId) && (lmsLessonIds ?? Enumerable.Empty<int>()).Contains(a.LmsLessonId))
 				.OrderByDescending(a => a.LmsAssessmentAttemptId)));
 		public Task<List<LmsAssessmentAttempt>> GetForUserWithoutSnapshotAsync(int departmentId, string userId) =>
@@ -209,13 +212,54 @@ namespace Resgrid.Tests.TrainingT2
 		public Task<List<LmsAssessmentAttempt>> GetFinishedForLessonAsync(int departmentId, int lmsLessonId) =>
 			Task.FromResult(Out(Rows.Where(a => a.DepartmentId == departmentId && a.LmsLessonId == lmsLessonId &&
 				(a.Status == (int)LmsAttemptStatuses.Scored || a.Status == (int)LmsAttemptStatuses.Graded))));
+		public async Task<(bool Started, bool StartedCourse)> TryStartAsync(LmsAssessmentAttempt attempt, int expectedAttempts, CancellationToken cancellationToken = default)
+		{
+			var enrollment = await enrollments.GetByIdForDepartmentAsync(attempt.DepartmentId, attempt.LmsEnrollmentId, cancellationToken);
+			if (enrollment == null || enrollment.LmsCourseVersionId != attempt.LmsCourseVersionId || enrollment.Status == (int)LmsEnrollmentStatuses.Withdrawn)
+				return (false, false);
+			if (Rows.Count(a => a.DepartmentId == attempt.DepartmentId && a.LmsEnrollmentId == attempt.LmsEnrollmentId && a.LmsLessonId == attempt.LmsLessonId) != expectedAttempts)
+				return (false, false);
+			var startedCourse = !enrollment.StartedOn.HasValue;
+			enrollment.StartedOn ??= attempt.StartedOn;
+			if (!await enrollments.TryUpdateAsync(enrollment, enrollment.RowVersion, cancellationToken))
+				return (false, false);
+			await InsertAsync(attempt, cancellationToken, true);
+			return (true, startedCourse);
+		}
 		public Task<bool> TryUpdateAsync(LmsAssessmentAttempt attempt, long expectedRowVersion, CancellationToken cancellationToken = default) =>
 			TryVersioned(attempt, expectedRowVersion, v => attempt.RowVersion = v);
 	}
 
+	public class FakeLmsRecordings : MemRepo<TrainingCompletionRecording>, ITrainingCompletionRecordingsRepository
+	{
+		public Task<TrainingCompletionRecording> GetByIdForDepartmentAsync(int departmentId, int id) =>
+			Task.FromResult(One(r => r.DepartmentId == departmentId && r.TrainingCompletionRecordingId == id));
+		public Task<List<TrainingCompletionRecording>> GetByIdsAsync(int departmentId, IEnumerable<int> ids) =>
+			Task.FromResult(Out(Rows.Where(r => r.DepartmentId == departmentId && ids.Contains(r.TrainingCompletionRecordingId))));
+		public Task<List<TrainingCompletionRecording>> GetForUserAsync(int departmentId, string userId) =>
+			Task.FromResult(Out(Rows.Where(r => r.DepartmentId == departmentId && SameUser(r, userId))));
+		public Task<List<TrainingCompletionRecording>> GetForTargetAsync(int departmentId, int targetKind, int targetId) =>
+			Task.FromResult(Out(Rows.Where(r => r.DepartmentId == departmentId && r.TargetKind == targetKind && r.TargetId == targetId)));
+		public Task<List<TrainingCompletionRecording>> GetForSourceAsync(int departmentId, int sourceKind, string sourceRefId) =>
+			Task.FromResult(Out(Rows.Where(r => r.DepartmentId == departmentId && r.SourceKind == sourceKind && r.SourceRefId == sourceRefId)));
+		public async Task<bool> WithLockAsync(int departmentId, int id, Func<TrainingCompletionRecording, Task<bool>> update, CancellationToken cancellationToken) =>
+			await update(await GetByIdForDepartmentAsync(departmentId, id));
+		public Task<bool> TryLinkEnrollmentAsync(int departmentId, int recordingId, int enrollmentId, int? learningRecordId, int? personnelCertificationId,
+			CancellationToken cancellationToken)
+		{
+			var current = Rows.Single(r => r.TrainingCompletionRecordingId == recordingId && r.DepartmentId == departmentId);
+			if (current.IsVoided || (current.EnrollmentId.HasValue && current.EnrollmentId != enrollmentId))
+				return Task.FromResult(false);
+			current.EnrollmentId = enrollmentId;
+			current.LearningRecordId = learningRecordId;
+			current.PersonnelCertificationId = personnelCertificationId;
+			return Task.FromResult(true);
+		}
+	}
+
 	public class FakeLmsEnrollments : MemRepo<LmsEnrollment>, ILmsEnrollmentsRepository
 	{
-		public Task<LmsEnrollment> GetByIdForDepartmentAsync(int departmentId, int lmsEnrollmentId) =>
+		public Task<LmsEnrollment> GetByIdForDepartmentAsync(int departmentId, int lmsEnrollmentId, CancellationToken cancellationToken = default) =>
 			Task.FromResult(One(e => e.DepartmentId == departmentId && e.LmsEnrollmentId == lmsEnrollmentId));
 		public Task<LmsEnrollment> GetOpenAsync(int departmentId, string userId, int lmsCourseId) =>
 			Task.FromResult(One(e => e.DepartmentId == departmentId && SameUser(e, userId) && e.LmsCourseId == lmsCourseId && e.IsOpen));
@@ -249,6 +293,8 @@ namespace Resgrid.Tests.TrainingT2
 			TryVersioned(enrollment, expectedRowVersion, v => enrollment.RowVersion = v);
 		public Task<bool> HasCompletedVersionAsync(string userId, int lmsCourseVersionId) =>
 			Task.FromResult(Rows.Any(e => e.LmsCourseVersionId == lmsCourseVersionId && SameUser(e, userId) && e.Status == (int)LmsEnrollmentStatuses.Completed));
+		public Task<List<LmsEnrollment>> GetCompletionRepairCandidatesAsync(int afterId, int take, CancellationToken cancellationToken = default) =>
+			Task.FromResult(Out(Rows.Where(e => e.LmsEnrollmentId > afterId).OrderBy(e => e.LmsEnrollmentId).Take(take)));
 		public Task<List<LmsEnrollment>> GetReminderDueAsync(DateTime idleBeforeUtc, int take) =>
 			Task.FromResult(Out(Rows.Where(e => e.Status == (int)LmsEnrollmentStatuses.InProgress && e.IsOpen && e.LastActivityOn < idleBeforeUtc &&
 				(e.ReminderSentOn == null || e.ReminderSentOn < e.LastActivityOn)).OrderBy(e => e.LastActivityOn).Take(take)));
@@ -265,10 +311,21 @@ namespace Resgrid.Tests.TrainingT2
 
 	public class FakeLmsProgress : MemRepo<LmsLessonProgress>, ILmsLessonProgressRepository
 	{
-		public Task<List<LmsLessonProgress>> GetForEnrollmentAsync(int departmentId, int lmsEnrollmentId) =>
+		public Task<List<LmsLessonProgress>> GetForEnrollmentAsync(int departmentId, int lmsEnrollmentId, CancellationToken cancellationToken = default) =>
 			Task.FromResult(Out(Rows.Where(p => p.DepartmentId == departmentId && p.LmsEnrollmentId == lmsEnrollmentId)));
+		public Task<List<LmsLessonProgress>> GetForEnrollmentsAsync(int departmentId, IEnumerable<int> enrollmentIds) =>
+			Task.FromResult(Out(Rows.Where(p => p.DepartmentId == departmentId && enrollmentIds.Contains(p.LmsEnrollmentId))));
 		public Task<LmsLessonProgress> GetAsync(int departmentId, int lmsEnrollmentId, int lmsLessonId) =>
 			Task.FromResult(One(p => p.DepartmentId == departmentId && p.LmsEnrollmentId == lmsEnrollmentId && p.LmsLessonId == lmsLessonId));
+
+		public async Task<bool> TrySaveHeartbeatAsync(LmsLessonProgress progress, DateTime? previousLastSeen, CancellationToken cancellationToken = default)
+		{
+			if (progress.LmsLessonProgressId == 0)
+				await InsertAsync(progress, cancellationToken, true);
+			else
+				await UpdateAsync(progress, cancellationToken, true);
+			return true;
+		}
 
 		public override Task<LmsLessonProgress> InsertAsync(LmsLessonProgress entity, CancellationToken cancellationToken, bool firstLevelOnly = false)
 		{
@@ -375,6 +432,8 @@ namespace Resgrid.Tests.TrainingT2
 	{
 		public Task<LmsMediaAsset> GetByIdForDepartmentAsync(int departmentId, int lmsMediaAssetId) =>
 			Task.FromResult(One(m => m.DepartmentId == departmentId && m.LmsMediaAssetId == lmsMediaAssetId));
+		public Task<List<LmsMediaAsset>> GetByIdsAsync(int departmentId, IEnumerable<int> assetIds) =>
+			Task.FromResult(Out(Rows.Where(a => a.DepartmentId == departmentId && assetIds.Contains(a.LmsMediaAssetId))));
 		public Task<List<LmsMediaAsset>> GetForDepartmentAsync(int departmentId) =>
 			Task.FromResult(Out(Rows.Where(m => m.DepartmentId == departmentId).OrderByDescending(m => m.LmsMediaAssetId)));
 

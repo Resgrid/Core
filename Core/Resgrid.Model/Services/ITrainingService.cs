@@ -13,6 +13,8 @@ namespace Resgrid.Model.Services
 		/// </summary>
 		Task<List<Training>> GetAllTrainingsForDepartmentAsync(int departmentId);
 
+		Task<List<Training>> GetOpenCatalogAsync(int departmentId);
+
 		/// <summary>
 		/// Saves a training's own row, its questions and new attachments. Assignees are never written here (T-D14): they are
 		/// added, removed and updated row by row through <see cref="ITrainingAssignmentService"/>. Publishes TrainingAdded or

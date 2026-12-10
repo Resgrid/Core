@@ -63,9 +63,12 @@ namespace Resgrid.Tests.Protocols
 			_versions.Setup(x => x.GetByIdsAsync(DepartmentId, It.IsAny<IEnumerable<int>>(), true)).ReturnsAsync(new List<ProtocolVersion> { Version(ProtocolDecisionEngineTests.Sample()) });
 			_ai = new Mock<IProtocolAiSuggestionService>();
 
+			var access = new Mock<IProtocolAccessService>();
+			access.Setup(x => x.FilterReadableAsync(It.IsAny<ProtocolReader>(), It.IsAny<IEnumerable<DispatchProtocol>>()))
+				.ReturnsAsync((ProtocolReader _, IEnumerable<DispatchProtocol> rows) => rows.ToList());
 			_service = new ProtocolsService(_protocols.Object, attachments.Object, questions.Object, triggers.Object, Mock.Of<IDispatchProtocolQuestionAnswersRepository>(),
 				new Lazy<IDispatchTriggerFactsService>(() => Mock.Of<IDispatchTriggerFactsService>()), new Lazy<IProtocolAiSuggestionService>(() => _ai.Object), new Lazy<IProtectedWriteService>(() => Mock.Of<IProtectedWriteService>()),
-				null, null, null, Mock.Of<ICallProtocolsRepository>(), Mock.Of<IDispatchProtocolSnapshotsRepository>(), _versions.Object);
+				null, null, null, Mock.Of<ICallProtocolsRepository>(), Mock.Of<IDispatchProtocolSnapshotsRepository>(), _versions.Object, access: new Lazy<IProtocolAccessService>(() => access.Object));
 		}
 
 		private Task<ProtocolAttachResult> AttachAsync(ProtocolCaseInput input, int callId = 0, bool store = true) =>
@@ -295,7 +298,7 @@ namespace Resgrid.Tests.Protocols
 					new DispatchProtocol { DispatchProtocolId = 3, DepartmentId = DepartmentId, IsLicensedContent = true },
 					new DispatchProtocol { DispatchProtocolId = 4, DepartmentId = DepartmentId, ExcludeFromAi = true }
 				});
-				Cases.Setup(x => x.GetDefinitionsAsync(DepartmentId)).ReturnsAsync(new[] { ProtocolId, 3, 4 }
+				Cases.Setup(x => x.GetDefinitionsAsync(DepartmentId, It.IsAny<string>())).ReturnsAsync(new[] { ProtocolId, 3, 4 }
 					.Select(id => new ProtocolCaseDefinition { ProtocolId = id, ProtocolVersionId = id * 1000, Code = "C" + id, Name = "P" + id, Graph = ProtocolDecisionEngineTests.Sample() }).ToList());
 				Suggester.Setup(x => x.SuggestAsync(DepartmentId, It.IsAny<string>(), It.IsAny<IReadOnlyList<ProtocolAiCandidate>>(), It.IsAny<CancellationToken>()))
 					.Callback((int d, string text, IReadOnlyList<ProtocolAiCandidate> c, CancellationToken _) => Shown = c)

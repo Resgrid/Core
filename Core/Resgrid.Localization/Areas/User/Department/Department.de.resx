@@ -2664,4 +2664,28 @@
   <data name="EmailCallUnitDispatchNoUnits" xml:space="preserve">
     <value>Wählen Sie mindestens eine Einheit oder eine andere Option für „Einheiten bei E-Mail-Einsätzen alarmieren“.</value>
   </data>
+  <data name="CallNumberRenumber" xml:space="preserve">
+    <value>Dieses Jahr neu nummerieren</value>
+  </data>
+  <data name="CallNumberRenumberButton" xml:space="preserve">
+    <value>Seit {0} erfasste Einsätze neu nummerieren</value>
+  </data>
+  <data name="CallNumberRenumberHelp" xml:space="preserve">
+    <value>Gibt jedem seit Beginn des Nummerierungsjahres erfassten Einsatz eine neue Nummer nach dem gespeicherten Muster, in der Reihenfolge der Erfassung. Verwenden Sie dies nach einer Änderung von Jahresbeginn, Jahresbezeichnung oder Muster, damit die früheren Einsätze dieses Jahres passen. Gelöschte Einsätze behalten ihre Nummern.</value>
+  </data>
+  <data name="CallNumberRenumberConfirm" xml:space="preserve">
+    <value>Alle seit {0} erfassten Einsätze neu nummerieren? Jeder Einsatz erhält eine neue Nummer in der Reihenfolge seiner Erfassung. Bereits alarmierte, gedruckte oder weitergegebene Nummern passen dann nicht mehr zu den Einsätzen. Dies kann nicht rückgängig gemacht werden.</value>
+  </data>
+  <data name="CallNumberRenumbered" xml:space="preserve">
+    <value>Die seit {2} erfassten Einsätze wurden neu nummeriert: {0} von {1} Einsätzen haben neue Nummern.</value>
+  </data>
+  <data name="CallNumberRenumberNoYear" xml:space="preserve">
+    <value>Es wurde nichts neu nummeriert. Das Einsatznummernmuster enthält kein Jahr, keinen Monat und keinen Tag, daher beginnen seine Nummern nie neu und es gibt kein Jahr zum Neunummerieren.</value>
+  </data>
+  <data name="CallNumberCarriedOver" xml:space="preserve">
+    <value>Vor Beginn dieses Nummerierungsjahres erfasste Einsätze haben bereits Nummern mit der Bezeichnung dieses Jahres, bis {0}, daher wird in diesem Jahr danach weitergezählt, statt wieder bei 1 zu beginnen. Um wieder bei 1 zu beginnen, verwenden Sie eine Jahresbezeichnung, die diese Einsätze nicht haben: Ein Geschäftsjahr wird meist nach dem Jahr benannt, in dem es endet.</value>
+  </data>
+  <data name="CallNumberEarlierNumbers" xml:space="preserve">
+    <value>{0} seit {1} erfasste Einsätze haben noch Nummern aus der Zeit vor der Änderung von Nummerierungsjahr, Jahresbezeichnung oder Muster. Nummerieren Sie die Einsätze dieses Jahres neu, damit sie die Nummern dieses Jahres erhalten.</value>
+  </data>
 </root>

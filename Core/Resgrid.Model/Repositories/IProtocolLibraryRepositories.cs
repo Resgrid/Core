@@ -43,6 +43,8 @@ namespace Resgrid.Model.Repositories
 		/// </summary>
 		Task<bool> TryUpdateAsync(ProtocolVersion version, long expectedRowVersion, CancellationToken cancellationToken = default);
 
+		Task CancelSchedulesAsync(int departmentId, int protocolId, CancellationToken cancellationToken);
+
 		/// <summary>Approved versions whose effective date has come (worker 84), oldest first, across departments.</summary>
 		Task<List<ProtocolVersion>> GetDueActivationsAsync(DateTime utcNow, int take);
 
@@ -118,6 +120,12 @@ namespace Resgrid.Model.Repositories
 	/// <summary>Library queries on DispatchProtocols that the generic repository does not have (P1).</summary>
 	public interface IProtocolLibraryRepository
 	{
+		Task<List<DispatchProtocol>> GetLibraryHeadersAsync(int departmentId);
+		Task<List<ProtocolVersion>> GetLibraryLabelsAsync(int departmentId, bool includeOpen);
+		Task<(List<int> Ids, int Page, int Pages)> GetLibraryPageAsync(int departmentId, int[] eligible, string query, int page, int size);
+
+		Task<List<DispatchProtocol>> GetCallDefinitionsAsync(int departmentId, int[] ids, bool includeCurrentText = false);
+
 		/// <summary>Bumps the protocol's RowVersion from <paramref name="expected"/>; false when another save changed it first.</summary>
 		Task<bool> TryBumpRowVersionAsync(int departmentId, int protocolId, long expected, CancellationToken cancellationToken = default);
 

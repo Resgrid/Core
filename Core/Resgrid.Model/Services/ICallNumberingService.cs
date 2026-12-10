@@ -32,6 +32,13 @@ namespace Resgrid.Model.Services
 		/// the year's numbers before any call is rewritten, so a call created meanwhile never shares a number. False, and nothing
 		/// renumbered, when the pattern never restarts (a year cannot be renumbered on its own).
 		/// </summary>
-		Task<bool> RenumberCallsForYearAsync(int departmentId, DateTime inYearUtc, CancellationToken cancellationToken = default(CancellationToken));
+		Task<CallNumberRenumberResult> RenumberCallsForYearAsync(int departmentId, DateTime inYearUtc, CancellationToken cancellationToken = default(CancellationToken));
+
+		/// <summary>
+		/// The numbering year containing <paramref name="utcDate"/> under the saved configuration: the year renumbering would cover,
+		/// how many of its calls carry numbers from before a year start, year name or pattern change, and whether its year name was
+		/// already used before it started (so it carries on instead of starting at 1). Reads only.
+		/// </summary>
+		Task<CallNumberYearStatus> GetYearStatusAsync(int departmentId, DateTime utcDate);
 	}
 }

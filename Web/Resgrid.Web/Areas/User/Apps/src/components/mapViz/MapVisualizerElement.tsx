@@ -17,6 +17,7 @@ import VizLegend from './VizLegend';
 import VizLibrary from './VizLibrary';
 import VizMap from './VizMap';
 import VizSummary from './VizSummary';
+import { supportsWebGl2 } from '../../maps/webglSupport';
 import './mapViz.css';
 
 // The MapLibre map loads only for departments on Maps.MapLibreWeb.
@@ -96,6 +97,10 @@ export default function MapVisualizerElement(props: MapVisualizerElementProps) {
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [panelOpen, setPanelOpen] = useState(true);
+  // MapLibre needs WebGL2; without it (or when the GL map still fails to start) the Leaflet map draws instead.
+  const [glFailed, setGlFailed] = useState(false);
+  const handleGlUnavailable = useCallback(() => setGlFailed(true), []);
+  const showMapLibre = props.mapRenderer === 'maplibre' && !!props.mapLibreStyleUrl && !glFailed && supportsWebGl2();
   const runCounter = useRef(0);
 
   const signature = useMemo(() => dataSignature(definition), [definition]);
@@ -546,10 +551,11 @@ export default function MapVisualizerElement(props: MapVisualizerElementProps) {
         <div className="rg-viz__main">
           {runError && <div className="rg-error rg-viz__message" role="alert">{runError}</div>}
           <div className="rg-viz__map-wrap">
-            {props.mapRenderer === 'maplibre' && props.mapLibreStyleUrl ? (
+            {showMapLibre && props.mapLibreStyleUrl ? (
               <Suspense fallback={<LoadingIndicator label={t('Running')} />}>
                 <VizMapLibre
                   styleUrl={props.mapLibreStyleUrl}
+                  onGlUnavailable={handleGlUnavailable}
                   tileUrl={props.tileUrl ?? ''}
                   attribution={props.attribution ?? ''}
                   definition={definition}

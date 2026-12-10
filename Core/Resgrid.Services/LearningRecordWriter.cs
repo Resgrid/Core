@@ -83,7 +83,7 @@ namespace Resgrid.Services
 				return result;
 
 			var now = DateTime.UtcNow;
-			var live = (await _records.GetBySourceAsync(departmentId, (int)kind, sourceRefId) ?? new List<LearningRecord>()).Where(r => !r.IsVoided).ToList();
+			var live = (await _records.GetBySourceAsync(departmentId, (int)kind, sourceRefId, cancellationToken) ?? new List<LearningRecord>()).Where(r => !r.IsVoided).ToList();
 			var wanted = (drafts ?? Array.Empty<LearningRecordDraft>())
 				.Where(d => d != null && !string.IsNullOrWhiteSpace(d.UserId))
 				.GroupBy(d => Key(d.UserId, d.ComponentKey))

@@ -2398,4 +2398,5 @@
   <data name="Studio.Outcome.StarterPackageUnavailable" xml:space="preserve">
     <value>Das mitgelieferte Kurspaket konnte nicht vorbereitet werden. Prüfen Sie den LMS-Medienspeicher unter Standards und versuchen Sie es erneut.</value>
   </data>
+  <data name="ProgressSaveError" xml:space="preserve"><value>Der Fortschritt konnte nicht gespeichert werden. Lassen Sie diese Lektion für einen erneuten Versuch geöffnet.</value></data>
 </root>

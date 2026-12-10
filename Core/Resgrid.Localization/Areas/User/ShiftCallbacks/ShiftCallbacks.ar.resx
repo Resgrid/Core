@@ -1409,4 +1409,5 @@
   <data name="TabMyLists" xml:space="preserve">
     <value>قوائمي</value>
   </data>
+  <data name="Error.RetryAdmission" xml:space="preserve"><value>قائمة المناوبة مشغولة. أعد المحاولة بعد قليل.</value></data>
 </root>

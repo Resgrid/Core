@@ -94,7 +94,7 @@ namespace Resgrid.Tests.Chatbot
 			});
 			_calendar.Setup(c => c.GetCalendarItemAttendeeByUserAsync(77, "user-1"))
 				.ReturnsAsync((CalendarItemAttendee)null);
-			_authorization.Setup(a => a.CanUserCheckInToCalendarEventAsync("user-1", 77)).ReturnsAsync(true);
+			_authorization.Setup(a => a.CanUserRsvpToCalendarEventAsync("user-1", 77)).ReturnsAsync(true);
 
 			var pending = await _resolver.GetPendingResponsesAsync("user-1", 10, now.AddDays(-1));
 
@@ -167,7 +167,7 @@ namespace Resgrid.Tests.Chatbot
 			_calendar.Setup(c => c.SignupForEvent(77, "user-1", "No",
 				(int)CalendarItemAttendeeTypes.NotAttending, It.IsAny<CancellationToken>()))
 				.ReturnsAsync(new CalendarItemAttendee());
-			_authorization.Setup(a => a.CanUserCheckInToCalendarEventAsync("user-1", 77)).ReturnsAsync(true);
+			_authorization.Setup(a => a.CanUserRsvpToCalendarEventAsync("user-1", 77)).ReturnsAsync(true);
 
 			var response = await _resolver.RecordResponseAsync(new PendingTextResponse
 			{

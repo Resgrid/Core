@@ -132,10 +132,10 @@ namespace Resgrid.Tests.Mocks
 			return Task.FromResult(1);
 		}
 
-		public Task<int> RecordQuizResultAsync(int trainingUserId, double score, bool passed, int attemptCount, System.DateTime utcNow, CancellationToken cancellationToken = default)
+		public Task<int> RecordQuizResultAsync(int trainingUserId, double score, bool passed, int attemptCount, int cycle, System.DateTime utcNow, CancellationToken cancellationToken = default)
 		{
 			var stored = _users.FirstOrDefault(u => u.TrainingUserId == trainingUserId);
-			if (stored == null)
+			if (stored == null || stored.Complete || stored.RemovedOn.HasValue || stored.Cycle != cycle || stored.AttemptCount != attemptCount - 1)
 				return Task.FromResult(0);
 			stored.Score = score;
 			stored.Passed = passed;

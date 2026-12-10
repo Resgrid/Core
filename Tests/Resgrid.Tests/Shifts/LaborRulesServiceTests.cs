@@ -1061,8 +1061,8 @@ namespace Resgrid.Tests.Shifts
 
 			gate.Items.Should().HaveCount(2);
 			gate.Items[0].Outcome.Should().Be(LaborRuleGateOutcomes.Blocked);
-			gate.Items[1].Outcome.Should().Be(LaborRuleGateOutcomes.Proceed);
-			gate.Items[1].Result.Findings.Should().BeEmpty();
+			gate.Items[1].Outcome.Should().Be(LaborRuleGateOutcomes.Blocked);
+			gate.Items[1].Result.Findings.Should().NotBeEmpty();
 			gate.Outcome.Should().Be(LaborRuleGateOutcomes.Blocked, "the known block stands");
 		}
 

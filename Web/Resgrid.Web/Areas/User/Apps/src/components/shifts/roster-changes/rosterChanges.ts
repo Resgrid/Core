@@ -535,14 +535,15 @@ export function summarizeOutcome(result: RosterChangeResult | null | undefined, 
   const needsReason = !blocked && (errorCode === 'requires_reason' || !!data?.RequiresReason || !!result?.RequiresReason);
   const gateOnly = errorCode === '' || errorCode === 'requires_reason';
   const applied = phase === 'apply' && errorCode === '' && !!data?.Applied;
+  const hasChanges = counts.Apply > 0 || (needsReason && rows.some((row) => row.reason === 'requires_reason'));
   return {
     phase,
     errorCode,
     applied,
     needsReason,
     blocked,
-    canApply: !applied && gateOnly && !blocked && counts.Apply > 0,
-    nothingToDo: errorCode === '' && !applied && !blocked && counts.Apply === 0,
+    canApply: !applied && gateOnly && !blocked && hasChanges,
+    nothingToDo: errorCode === '' && !applied && !blocked && !hasChanges,
     counts,
     rows,
     conflicts: rows.filter((row) => row.conflict),

@@ -73,6 +73,8 @@ namespace Resgrid.Web.Areas.User.Models.Courses
 	public class PlayerModel : CoursesPageModel
 	{
 		public LmsPlayerView Player { get; set; }
+		public string ResponseDraft { get; set; }
+		public IReadOnlyDictionary<string, string> SurveyDraft { get; set; } = new Dictionary<string, string>();
 		public string CourseTitle { get; set; }
 		public Func<string, string> LessonTitle { get; set; }
 		/// <summary>Hosted video: the playlist and MP4 URLs served through Resgrid (the playlist carries signed segment URLs).</summary>

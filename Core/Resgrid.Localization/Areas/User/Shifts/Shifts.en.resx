@@ -1284,4 +1284,10 @@
   <data name="RosterChangedReload" xml:space="preserve">
     <value>Reload</value>
   </data>
+  <data name="PersonnelLoading" xml:space="preserve"><value>Loading personnel…</value></data>
+  <data name="PersonnelLoadFailed" xml:space="preserve"><value>Personnel could not be loaded. Retry before saving.</value></data>
+  <data name="RetryPersonnel" xml:space="preserve"><value>Retry loading personnel</value></data>
+  <data name="PersonnelNotSaved" xml:space="preserve"><value>Shift details were saved. Personnel changes were skipped because the roster did not finish loading. Reopen the shift and retry.</value></data>
+  <data name="ShiftPersonnelRefusedAfterSave" xml:space="preserve"><value>Shift details or times were saved. The personnel changes were refused.</value></data>
+  <data name="ShiftErrorRetryAdmission" xml:space="preserve"><value>The shift roster is busy. Try again shortly.</value></data>
 </root>

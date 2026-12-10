@@ -2398,4 +2398,5 @@
   <data name="Studio.Outcome.StarterPackageUnavailable" xml:space="preserve">
     <value>Δεν ήταν δυνατή η προετοιμασία του πακέτου. Ελέγξτε τον χώρο αποθήκευσης πολυμέσων του LMS στα Πρότυπα και δοκιμάστε ξανά.</value>
   </data>
+  <data name="ProgressSaveError" xml:space="preserve"><value>Δεν ήταν δυνατή η αποθήκευση της προόδου. Κρατήστε το μάθημα ανοιχτό για νέα προσπάθεια.</value></data>
 </root>

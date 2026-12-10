@@ -116,148 +116,39 @@ namespace Resgrid.Services
 
 		#region Signups and single-day edits
 
-		public async Task<ShiftActionResult<ShiftSignup>> SignupUserForShiftDayAsync(int shiftDayId, int? departmentGroupId, string userId,
-			CancellationToken cancellationToken = default(CancellationToken))
+		public Task<ShiftActionResult<ShiftSignup>> SignupUserForShiftDayAsync(int shiftDayId, int? departmentGroupId, string userId,
+			CancellationToken cancellationToken = default, string laborRuleReason = null) =>
+			AdmitAsync(shiftDayId, departmentGroupId, userId, ShiftAdmissionKind.Signup, userId, laborRuleReason, cancellationToken);
+
+		public Task<ShiftActionResult<ShiftSignup>> AssignUserToShiftDayAsync(int shiftDayId, string userId, int? departmentGroupId, string assignedByUserId,
+			CancellationToken cancellationToken = default, string laborRuleReason = null) =>
+			AdmitAsync(shiftDayId, departmentGroupId, userId, ShiftAdmissionKind.Assign, assignedByUserId, laborRuleReason, cancellationToken);
+
+		private async Task<ShiftActionResult<ShiftSignup>> AdmitAsync(int dayId, int? groupId, string member, ShiftAdmissionKind kind,
+			string actor, string reason, CancellationToken token)
 		{
-			var schedule = await GetShiftDayScheduleAsync(shiftDayId);
+			var (schedule, result) = await _admission.AdmitAsync(dayId, groupId, member, kind, actor, reason, token);
+			if (!result.Success) return result;
 
-			if (schedule == null)
-				return ShiftActionResult<ShiftSignup>.Fail(ShiftActionErrors.NotFound);
-
-			if (IsOver(schedule))
-				return ShiftActionResult<ShiftSignup>.Fail(ShiftActionErrors.DayInPast);
-
-			var groupId = NormalizeGroupId(departmentGroupId);
-			var groupCheck = ValidateGroup(schedule.Shift, groupId, requireGroupWhenShiftHasGroups: true);
-
-			if (groupCheck != ShiftActionErrors.None)
-				return ShiftActionResult<ShiftSignup>.Fail(groupCheck);
-
-			if (!schedule.Shift.Groups.Any() && schedule.Shift.AssignmentType != (int)ShiftAssignmentTypes.Signup)
-				return ShiftActionResult<ShiftSignup>.Fail(ShiftActionErrors.InvalidRequest);
-
-			var userEntries = schedule.Roster.Where(x => SameUser(x.UserId, userId)).ToList();
-
-			if (userEntries.Any())
-			{
-				var allowMultipleGroups = await _departmentSettingsService.GetAllowSignupsForMultipleShiftGroupsAsync(schedule.Shift.DepartmentId);
-
-				if (!allowMultipleGroups || userEntries.Any(x => x.DepartmentGroupId == groupId))
-					return ShiftActionResult<ShiftSignup>.Fail(ShiftActionErrors.AlreadySignedUp);
-			}
-
-			// The group's role slots: the member needs one of its roles and a slot left for it (ShiftSignupEligibility).
-			var group = groupId.HasValue ? schedule.Shift.Groups?.FirstOrDefault(x => x != null && x.DepartmentGroupId == groupId.Value) : null;
-
-			if (ShiftSignupEligibility.SlotsByRole(group).Count > 0)
-			{
-				var eligibility = new ShiftSignupEligibility
-				{
-					Group = group,
-					Roster = schedule.Roster,
-					RoleIdsByUser = await GetRoleIdsByUserAsync(schedule.Shift.DepartmentId),
-					AllowOverSignup = await _departmentSettingsService.GetAllowShiftOverSignupAsync(schedule.Shift.DepartmentId)
-				};
-
-				var slotCheck = eligibility.Check(userId);
-
-				if (slotCheck != ShiftActionErrors.None)
-					return ShiftActionResult<ShiftSignup>.Fail(slotCheck);
-			}
-
-			var signup = new ShiftSignup
-			{
-				ShiftId = schedule.Shift.ShiftId,
-				ShiftDay = schedule.Day.Day,
-				SignupTimestamp = DateTime.UtcNow,
-				UserId = userId,
-				DepartmentGroupId = groupId,
-				Denied = false,
-				Kind = (int)ShiftSignupKinds.Signup,
-				ApprovalPending = schedule.Shift.RequireApproval == true
-			};
-
-			signup = await _shiftSignupRepository.SaveOrUpdateAsync(signup, cancellationToken, true);
-			await ClearWaitlistRowsAsync(schedule, userId, groupId, cancellationToken); // SM2: signed up, so off the group's waitlist
-
-			if (signup.ApprovalPending)
-				await PublishRosterChangeAsync(schedule.Shift.DepartmentId, ShiftQueueTypes.SignupPendingApproval, schedule.Shift.ShiftId, signup.ShiftSignupId, 0, userId);
-			else
-			{
-				await InvalidateRosterAsync(schedule.Shift.DepartmentId); // the member is on the roster now: cached on-duty reads move on (as SignupForShiftDayAsync)
-				await PublishMemberAddedAsync(schedule.Shift, schedule.Day, groupId, userId, WorkflowSource(signup), userId); // F1 (SM1)
-			}
-			await RosterDayUpdatedAsync(schedule, ShiftRosterChanges.Signup);
-
-			return ShiftActionResult<ShiftSignup>.Ok(signup);
+			await _admission.AfterCommitAsync(() => PublishAdmissionAsync(schedule, result.Item, kind, actor));
+			return result;
 		}
 
-		public async Task<ShiftActionResult<ShiftSignup>> AssignUserToShiftDayAsync(int shiftDayId, string userId, int? departmentGroupId, string assignedByUserId,
-			CancellationToken cancellationToken = default(CancellationToken))
+		private async Task PublishAdmissionAsync(ShiftDaySchedule schedule, ShiftSignup signup, ShiftAdmissionKind kind, string actor)
 		{
-			if (String.IsNullOrWhiteSpace(userId))
-				return ShiftActionResult<ShiftSignup>.Fail(ShiftActionErrors.InvalidRequest);
-
-			var schedule = await GetShiftDayScheduleAsync(shiftDayId);
-
-			if (schedule == null)
-				return ShiftActionResult<ShiftSignup>.Fail(ShiftActionErrors.NotFound);
-
-			if (IsOver(schedule))
-				return ShiftActionResult<ShiftSignup>.Fail(ShiftActionErrors.DayInPast);
-
-			var groupId = NormalizeGroupId(departmentGroupId);
-			var groupCheck = ValidateGroup(schedule.Shift, groupId, requireGroupWhenShiftHasGroups: false);
-
-			if (groupCheck != ShiftActionErrors.None)
-				return ShiftActionResult<ShiftSignup>.Fail(groupCheck);
-
-			var member = await _departmentsService.GetDepartmentMemberAsync(userId, schedule.Shift.DepartmentId);
-
-			if (member == null || member.IsDeleted)
-				return ShiftActionResult<ShiftSignup>.Fail(ShiftActionErrors.NotAllowed);
-
-			if (schedule.Roster.Any(x => SameUser(x.UserId, userId) && x.DepartmentGroupId == groupId && x.IsOnDuty()))
-				return ShiftActionResult<ShiftSignup>.Fail(ShiftActionErrors.AlreadyOnRoster);
-
-			var now = DateTime.UtcNow;
-			var userSignups = schedule.Signups.Where(x => SameUser(x.UserId, userId)).ToList();
-
-			// Prefer reviving the person's own record for the day in this group: approve a pending signup, take them off the group's waitlist,
-			// or undo an earlier removal or denial, rather than stacking up duplicate rows. Another group's row is never reused (SM2: a day-only
-			// move would otherwise turn group A's removal into group B's assignment and put the member back on A).
-			var signup = userSignups.FirstOrDefault(x => x.ApprovalPending && !x.Denied && x.DepartmentGroupId == groupId)
-			             ?? userSignups.FirstOrDefault(x => x.Kind == (int)ShiftSignupKinds.Waitlist && x.DepartmentGroupId == groupId)
-			             ?? userSignups.FirstOrDefault(x => x.Denied && x.DepartmentGroupId == groupId);
-
-			if (signup == null)
+			var shift = schedule.Shift;
+			var assigned = kind == ShiftAdmissionKind.Assign || kind == ShiftAdmissionKind.Promote;
+			if (signup.ApprovalPending)
+				await PublishRosterChangeAsync(shift.DepartmentId, ShiftQueueTypes.SignupPendingApproval, shift.ShiftId, signup.ShiftSignupId, 0, signup.UserId);
+			else if (kind != ShiftAdmissionKind.JoinWaitlist && kind != ShiftAdmissionKind.LeaveWaitlist)
 			{
-				signup = new ShiftSignup
-				{
-					ShiftId = schedule.Shift.ShiftId,
-					ShiftDay = schedule.Day.Day,
-					SignupTimestamp = now,
-					UserId = userId
-				};
+				if (assigned)
+					await PublishRosterChangeAsync(shift.DepartmentId, ShiftQueueTypes.DayAssigned, shift.ShiftId, signup.ShiftSignupId, 0, actor);
+				else
+					await InvalidateRosterAsync(shift.DepartmentId);
+				await PublishMemberAddedAsync(shift, schedule.Day, signup.DepartmentGroupId, signup.UserId, WorkflowSource(signup), actor);
 			}
-
-			signup.DepartmentGroupId = groupId;
-			signup.Denied = false;
-			signup.Kind = (int)(String.IsNullOrWhiteSpace(assignedByUserId) || SameUser(assignedByUserId, userId)
-				? ShiftSignupKinds.Signup : ShiftSignupKinds.SupervisorAssigned);
-			signup.ApprovalPending = false;
-			signup.AssignedByUserId = assignedByUserId;
-			signup.ReviewedByUserId = assignedByUserId;
-			signup.ReviewedOn = now;
-			signup.ReviewNote = null;
-
-			signup = await _shiftSignupRepository.SaveOrUpdateAsync(signup, cancellationToken, true);
-
-			await PublishRosterChangeAsync(schedule.Shift.DepartmentId, ShiftQueueTypes.DayAssigned, schedule.Shift.ShiftId, signup.ShiftSignupId, 0, assignedByUserId);
-			await PublishMemberAddedAsync(schedule.Shift, schedule.Day, groupId, userId, WorkflowSource(signup), assignedByUserId); // F1 (SM1)
-			await RosterDayUpdatedAsync(schedule, ShiftRosterChanges.Assigned);
-
-			return ShiftActionResult<ShiftSignup>.Ok(signup);
+			await RosterDayUpdatedAsync(schedule, assigned && !signup.ApprovalPending ? ShiftRosterChanges.Assigned : ShiftRosterChanges.Signup);
 		}
 
 		public async Task<ShiftActionResult<bool>> RemoveUserFromShiftDayAsync(int shiftDayId, string userId, string removedByUserId, string note,
@@ -1151,7 +1042,7 @@ namespace Resgrid.Services
 			return day ?? new ShiftDay { Day = shiftDay, Shift = shift, ShiftId = shift.ShiftId };
 		}
 
-		private static bool IsOver(ShiftDaySchedule schedule)
+		internal static bool IsOver(ShiftDaySchedule schedule)
 		{
 			return IsOver(schedule.Day, schedule.Shift.Department, schedule.Shift);
 		}
@@ -1170,7 +1061,7 @@ namespace Resgrid.Services
 			return departmentGroupId.HasValue && departmentGroupId.Value > 0 ? departmentGroupId : null;
 		}
 
-		private static ShiftActionErrors ValidateGroup(Shift shift, int? groupId, bool requireGroupWhenShiftHasGroups)
+		internal static ShiftActionErrors ValidateGroup(Shift shift, int? groupId, bool requireGroupWhenShiftHasGroups)
 		{
 			var groups = shift.Groups ?? new List<ShiftGroup>();
 

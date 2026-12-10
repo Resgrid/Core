@@ -899,5 +899,80 @@ namespace Resgrid.Services
 
 			return false;
 		}
+
+		public async Task<bool> SendCalendarRsvpEmailAsync(string userId, CalendarItem calendarItem, string title, string message, bool calendarEmail,
+			UserProfile profile = null)
+		{
+			var token = calendarItem != null && calendarItem.SignupType == (int)CalendarItemSignupTypes.RSVP
+				? CalendarRsvpLinks.CreateToken(calendarItem, userId)
+				: null;
+
+			// No signed buttons (no passphrase configured, or the event is over): the plain email, as before.
+			if (token == null)
+			{
+				if (calendarEmail)
+					return await SendCalendarAsync(userId, $"{title} {message}", calendarItem?.DepartmentId ?? 0, profile);
+
+				return await SendNotificationAsync(userId, $"{title} {message}", calendarItem?.DepartmentId ?? 0, profile);
+			}
+
+			if (Config.SystemBehaviorConfig.DoNotBroadcast && !Config.SystemBehaviorConfig.BypassDoNotBroadcastDepartments.Contains(calendarItem.DepartmentId))
+				return false;
+
+			if (profile == null)
+				profile = await _userProfileService.GetProfileByUserIdAsync(userId);
+
+			if (profile == null || !profile.SendNotificationEmail)
+				return true;
+
+			var email = ResolveNotificationEmail(userId, profile);
+			if (email == null)
+				return true;
+
+			var department = await _departmentsService.GetDepartmentByIdAsync(calendarItem.DepartmentId, false);
+			var content = CalendarRsvpEmailComposer.BuildRsvpContent(calendarItem, title, message, department?.Name, token);
+
+			return await _emailProvider.SendCalendarRsvpMail(email, content);
+		}
+
+		public async Task<bool> SendCalendarRsvpConfirmationEmailAsync(string userId, CalendarItem calendarItem, CalendarRsvpChoices choice, string iCal,
+			UserProfile profile = null)
+		{
+			if (calendarItem == null || string.IsNullOrWhiteSpace(userId))
+				return false;
+
+			if (Config.SystemBehaviorConfig.DoNotBroadcast && !Config.SystemBehaviorConfig.BypassDoNotBroadcastDepartments.Contains(calendarItem.DepartmentId))
+				return false;
+
+			if (profile == null)
+				profile = await _userProfileService.GetProfileByUserIdAsync(userId);
+
+			// The member answered from an email, so the address is known to work; the notification setting is not
+			// consulted, but an address that failed verification is never written to.
+			if (profile != null && !profile.EmailVerified.IsContactMethodAllowedForSending())
+				return false;
+
+			var email = ResolveNotificationEmail(userId, profile);
+			if (email == null)
+				return false;
+
+			var department = await _departmentsService.GetDepartmentByIdAsync(calendarItem.DepartmentId, false);
+			var content = CalendarRsvpEmailComposer.BuildConfirmationContent(calendarItem, choice, department, iCal);
+
+			return await _emailProvider.SendCalendarRsvpConfirmationMail(email, content);
+		}
+
+		/// <summary>The address the notification emails go to: the membership email, else the account email.</summary>
+		private string ResolveNotificationEmail(string userId, UserProfile profile)
+		{
+			if (!String.IsNullOrWhiteSpace(profile?.MembershipEmail))
+				return profile.MembershipEmail;
+
+			if (!String.IsNullOrWhiteSpace(profile?.User?.Email))
+				return profile.User.Email;
+
+			var membershipEmail = _usersService.GetMembershipByUserId(userId)?.Email;
+			return String.IsNullOrWhiteSpace(membershipEmail) ? null : membershipEmail;
+		}
 	}
 }

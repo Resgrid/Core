@@ -656,7 +656,7 @@
     <value>Approval steps</value>
   </data>
   <data name="ApprovalStepsHelp" xml:space="preserve">
-    <value>Pick the roles or members who approve, in order. Leave empty for one step that any member with Approve Protocols can decide.</value>
+    <value>Add up to 10 roles or members in approval order. Leave empty for one step that any approver can complete.</value>
   </data>
   <data name="ApproveHeader" xml:space="preserve">
     <value>Approve this version</value>
@@ -3129,5 +3129,17 @@
   </data>
   <data name="LifecycleErrorManagedBySet" xml:space="preserve">
     <value>This protocol is a copy managed by a subscribed protocol set. Its content changes through the set's update inbox and customize page; unsubscribe to make it your own.</value>
+  </data>
+  <data name="ErrorRestrictedAudience" xml:space="preserve">
+    <value>Select at least one audience or explicitly choose everyone.</value>
+  </data>
+  <data name="ErrorPublicationDate" xml:space="preserve">
+    <value>Enter a valid effective date and expiration date, or leave either blank.</value>
+  </data>
+  <data name="ProtocolDeleteConflict" xml:space="preserve">
+    <value>Someone changed this protocol before it could be deleted. Reload the page and try again.</value>
+  </data>
+  <data name="DuplicateNamedApprover" xml:space="preserve">
+    <value>Choose each named approver only once.</value>
   </data>
 </root>

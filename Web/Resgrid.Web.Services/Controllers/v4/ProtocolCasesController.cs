@@ -48,7 +48,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 		{
 			var result = new GetProtocolCaseFlowsResult
 			{
-				Data = (await _cases.GetDefinitionsAsync(DepartmentId)).Select(ProtocolCaseFlowData.From).ToList(),
+				Data = (await _cases.GetDefinitionsAsync(DepartmentId, UserId)).Select(ProtocolCaseFlowData.From).ToList(),
 				AiAvailable = await _ai.IsAvailableAsync(DepartmentId),
 				Status = ResponseHelper.Success
 			};
@@ -64,7 +64,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 		[Authorize(Policy = ResgridResources.Call_Create)]
 		public async Task<ActionResult<GetProtocolCaseFlowResult>> GetCaseFlow(int protocolId)
 		{
-			var definition = await _cases.GetDefinitionAsync(DepartmentId, protocolId);
+			var definition = await _cases.GetDefinitionAsync(DepartmentId, UserId, protocolId);
 			if (definition == null)
 				return NotFound();
 
@@ -83,7 +83,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 			if (input == null || input.ProtocolId <= 0)
 				return BadRequest();
 
-			var walked = await _cases.EvaluateAsync(DepartmentId, input.ProtocolId, input.Case ?? new ProtocolCaseInput());
+			var walked = await _cases.EvaluateAsync(DepartmentId, UserId, input.ProtocolId, input.Case ?? new ProtocolCaseInput());
 			var outcome = walked.Outcome;
 			var result = new EvaluateProtocolCaseResult
 			{
@@ -115,7 +115,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 		[Authorize(Policy = ResgridResources.Call_Create)]
 		public async Task<ActionResult<GetInstructionAudioResult>> GetInstructionAudio(int protocolId, string nodeKey, CancellationToken cancellationToken = default)
 		{
-			var urls = await _cases.GetInstructionAudioAsync(DepartmentId, protocolId, nodeKey, cancellationToken);
+			var urls = await _cases.GetInstructionAudioAsync(DepartmentId, UserId, protocolId, nodeKey, cancellationToken);
 			var result = new GetInstructionAudioResult { Data = urls.Select(u => u.ToString()).ToList(), PageSize = urls.Count, Status = ResponseHelper.Success };
 			ResponseHelper.PopulateV4ResponseData(result);
 			return Ok(result);

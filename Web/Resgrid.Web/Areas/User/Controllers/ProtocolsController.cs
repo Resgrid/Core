@@ -130,25 +130,26 @@ namespace Resgrid.Web.Areas.User.Controllers
 		[HttpGet]
 		[Authorize(Policy = ResgridResources.Protocol_View)]
 		public async Task<IActionResult> Index(string q = null, int? kind = null, int? category = null, string status = null, string owner = null, string review = null,
-			string audience = null)
+			string audience = null, int page = 1)
 		{
 			var reader = await ReaderAsync();
 			// P5 QA: the library is where reviewers who are not administrators find the case review tab.
 			ViewData["ReviewsDispatchCases"] = reader?.MayReviewDispatchCases == true;
-			var all = await _protocolsService.GetProtocolSummariesForDepartmentAsync(DepartmentId);
+			if (_library == null) return StatusCode(StatusCodes.Status503ServiceUnavailable);
+			var all = await _library.GetLibraryHeadersAsync(DepartmentId);
 			var readable = _access == null ? new List<DispatchProtocol>() : await _access.FilterReadableAsync(reader, all);
-			var versions = _library == null ? new List<ProtocolVersion>() : await _library.GetDepartmentVersionHeadersAsync(DepartmentId);
+			var versions = await _library.GetLibraryLabelsAsync(DepartmentId, reader.IsManager);
 			var byId = versions.ToDictionary(v => v.ProtocolVersionId);
 			var openByProtocol = versions.Where(v => v.Status == (int)ProtocolVersionStatuses.Draft || v.Status == (int)ProtocolVersionStatuses.InReview || v.Status == (int)ProtocolVersionStatuses.Approved)
 				.GroupBy(v => v.DispatchProtocolId).ToDictionary(g => g.Key, g => g.OrderByDescending(v => v.ProtocolVersionId).First());
-			var audiences = _library == null ? new List<ProtocolAudience>() : await _library.GetDepartmentAudiencesAsync(DepartmentId);
+			var audiences = await _library.GetDepartmentAudiencesAsync(DepartmentId);
 			var restricted = audiences.Select(a => a.DispatchProtocolId).ToHashSet();
-			var categories = _library == null ? new List<ProtocolCategory>() : await _library.GetCategoriesAsync(DepartmentId);
+			var categories = await _library.GetCategoriesAsync(DepartmentId);
+			var categoryNames = categories.ToDictionary(c => c.ProtocolCategoryId, c => c.Name);
 			var usage = await _protocolsService.GetUsageCountsAsync(DepartmentId, DateTime.UtcNow.AddDays(-30));
-			var priorities = await _callsService.GetCallPrioritiesForDepartmentAsync(DepartmentId) ?? new List<DepartmentCallPriority>();
-			var types = await _callsService.GetCallTypesForDepartmentAsync(DepartmentId) ?? new List<CallType>();
 			var names = await NamesAsync();
-			var (favorites, recent) = _library == null ? (new List<int>(), new List<int>()) : await _library.GetFavoritesAndRecentAsync(DepartmentId, UserId);
+			var (favorites, recent) = await _library.GetFavoritesAndRecentAsync(DepartmentId, UserId);
+			var favoriteIds = favorites.ToHashSet();
 			var now = DateTime.UtcNow;
 
 			ProtocolLibraryRow Row(DispatchProtocol p) => new ProtocolLibraryRow
@@ -157,12 +158,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 				Current = p.CurrentVersionId.HasValue && byId.TryGetValue(p.CurrentVersionId.Value, out var current) ? current : null,
 				// Members never see another person's working copy, only managers do.
 				Open = reader.IsManager && openByProtocol.TryGetValue(p.DispatchProtocolId, out var open) ? open : null,
-				CategoryName = p.CategoryId.HasValue ? categories.FirstOrDefault(c => c.ProtocolCategoryId == p.CategoryId.Value)?.Name : null,
+				CategoryName = categoryNames.GetValueOrDefault(p.CategoryId ?? 0),
 				OwnerName = NameOf(names, p.OwnerUserId),
 				CallsLast30Days = usage.TryGetValue(p.DispatchProtocolId, out var calls) ? calls : 0,
-				IsFavorite = favorites.Contains(p.DispatchProtocolId),
+				IsFavorite = favoriteIds.Contains(p.DispatchProtocolId),
 				HasAudience = restricted.Contains(p.DispatchProtocolId),
-				Triggers = (p.Triggers ?? Enumerable.Empty<DispatchProtocolTrigger>()).Select(t => ProtocolDisplay.Describe(t, priorities, types, _localizer)).ToList(),
 				ReviewOverdue = p.IsPublished && p.NextReviewOn.HasValue && p.NextReviewOn.Value <= now,
 				ReviewDueSoon = p.IsPublished && p.NextReviewOn.HasValue && p.NextReviewOn.Value > now && p.NextReviewOn.Value <= now.AddDays(30)
 			};
@@ -197,15 +197,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 				Message = TempData?["ProtocolMessage"] as string
 			};
 
-			model.Favorites = favorites.Select(id => rows.FirstOrDefault(r => r.Protocol.DispatchProtocolId == id)).Where(r => r != null).ToList();
-			model.Recent = recent.Select(id => rows.FirstOrDefault(r => r.Protocol.DispatchProtocolId == id)).Where(r => r != null).Take(5).ToList();
+			var rowsById = rows.ToDictionary(r => r.Protocol.DispatchProtocolId);
+			model.Favorites = favorites.Select(id => rowsById.GetValueOrDefault(id)).Where(r => r != null).ToList();
+			model.Recent = recent.Select(id => rowsById.GetValueOrDefault(id)).Where(r => r != null).Take(5).ToList();
 
 			IEnumerable<ProtocolLibraryRow> shown = rows;
-			if (!string.IsNullOrWhiteSpace(model.Query))
-				shown = shown.Where(r => (r.Protocol.Name ?? "").Contains(model.Query, StringComparison.CurrentCultureIgnoreCase) ||
-					(r.Protocol.Code ?? "").Contains(model.Query, StringComparison.OrdinalIgnoreCase) ||
-					(r.Protocol.Number ?? "").Contains(model.Query, StringComparison.OrdinalIgnoreCase) ||
-					(r.Protocol.Tags ?? "").Contains(model.Query, StringComparison.CurrentCultureIgnoreCase));
 			if (model.Kind.HasValue)
 				shown = shown.Where(r => r.Protocol.Kind == model.Kind.Value);
 			if (model.CategoryId.HasValue)
@@ -231,7 +227,11 @@ namespace Resgrid.Web.Areas.User.Controllers
 			else if (model.Audience == "restricted")
 				shown = shown.Where(r => r.HasAudience);
 
-			model.Rows = shown.ToList();
+			var eligible = shown.Select(r => r.Protocol.DispatchProtocolId).ToArray();
+			var result = await _library.GetLibraryPageAsync(DepartmentId, eligible, model.Query, page, 50);
+			model.Rows = result.Ids.Where(rowsById.ContainsKey).Select(id => rowsById[id]).ToList();
+			model.Page = result.Page;
+			model.Pages = result.Pages;
 
 			// P5 analytics ("protocol gaps"): a library search that found nothing is counted, by query and day, never by who asked.
 			if (!string.IsNullOrWhiteSpace(model.Query) && model.Rows.Count == 0 && _analytics != null)
@@ -452,6 +452,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 				return StatusCode(StatusCodes.Status503ServiceUnavailable);
 
 			var department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId, false);
+			if (!model.Library.AudienceEveryone && AudienceRules(model.Library).Count == 0)
+				ModelState.AddModelError("", Text("ErrorRestrictedAudience"));
+
 			var protocol = await BuildProtocolAsync(model, null, department);
 			var uploads = await ReadUploadsAsync(attachments, 0, cancellationToken);
 
@@ -668,6 +671,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 			model.Library ??= new ProtocolLibraryEditorFields();
 
 			var department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId, false);
+			if (!model.Library.AudienceEveryone && AudienceRules(model.Library).Count == 0)
+				ModelState.AddModelError("", Text("ErrorRestrictedAudience"));
+
 			var edited = await BuildProtocolAsync(model, current, department);
 			edited.DispatchProtocolId = id;
 			edited.DepartmentId = DepartmentId;
@@ -701,18 +707,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var reader = await ReaderAsync();
 			var before = Snapshot(current);
 
-			if (_library != null)
-			{
-				var fields = await _library.UpdateLibraryFieldsAsync(reader, id, LibraryFields(model.Library), model.RowVersion, cancellationToken);
-				if (!fields.Succeeded)
-				{
-					ModelState.AddModelError("", fields.Error == ProtocolLifecycleErrors.StaleCopy
-						? string.Format(Text("StaleProtocolMessage"), NameOf(names, fields.ConflictUserId), new DepartmentTime(department).Format(fields.ConflictOn))
-						: LifecycleError(fields.Error));
-					await FillEditorAsync(model, current, draft, null);
-					return View("Edit", model);
-				}
-			}
+			if (_library == null) return StatusCode(StatusCodes.Status503ServiceUnavailable);
 
 			// Kinds other than Dispatch and Procedure are never matched to calls: their triggers and questions are cleared.
 			if (!ProtocolKindRules.TriggersApply(model.Library.Kind))
@@ -721,67 +716,60 @@ namespace Resgrid.Web.Areas.User.Controllers
 				edited.Questions = new List<DispatchProtocolQuestion>();
 			}
 
-			var saved = await _protocolsService.UpdateProtocolAsync(edited, removeIds, UserId, cancellationToken);
+			ProtocolDraftInput input = null;
+			// The content goes to the draft when it changed or a draft is open; an unchanged text with no draft creates none.
+			var currentVersion = current.CurrentVersionId.HasValue ? await _library.GetVersionAsync(DepartmentId, current.CurrentVersionId.Value) : null;
+			var blocks = !string.IsNullOrWhiteSpace(model.ContentJson);
+			var settings = await _library.GetSettingsAsync(DepartmentId);
+			var postedDocument = blocks ? ProtocolBlocks.Normalize(ProtocolContentDocument.Parse(model.ContentJson, null))
+				: ProtocolContentDocument.FromHtml(ProtocolDecisionGraphs.StripRendered(model.ProtocolText));
+			// P4: the case flow is content too: the builder's graph (blank removes it), or the one in force when the builder was not posted.
+			var locale = settings.ContentLocaleFor(draft ?? currentVersion);
+			postedDocument.Graph = model.Library.Kind != (int)ProtocolKinds.Dispatch ? null
+				: model.DecisionGraphJson != null ? ProtocolDecisionGraphs.Normalize(ProtocolDecisionGraph.Parse(model.DecisionGraphJson))
+				: ProtocolContentDocument.Parse((draft ?? currentVersion)?.ContentJson, null).Graph;
+			postedDocument.GraphLabels = Resgrid.Services.ProtocolBlockLabelsProvider.GraphFor(locale);
+			var posted = postedDocument.Render(Resgrid.Services.ProtocolBlockLabelsProvider.For(locale));
+			var changed = !string.Equals(ProtocolContentHash.Compute(posted), currentVersion?.ContentHash ?? ProtocolContentHash.Compute(current.ProtocolText), StringComparison.Ordinal);
+			if ((draft != null && draft.Status == (int)ProtocolVersionStatuses.Draft) || (draft == null && (changed || model.Command == "submit")))
+			{
+				input = new ProtocolDraftInput
+				{
+					ContentHtml = model.ProtocolText,
+					ContentJson = blocks ? model.ContentJson : null,
+					DecisionGraphJson = model.Library.Kind == (int)ProtocolKinds.Dispatch ? model.DecisionGraphJson : null,
+					ChangeSummary = model.Library.ChangeSummary,
+					RequiresAcknowledgment = model.Library.RequiresAcknowledgment,
+					ExpectedRowVersion = draft?.RowVersion ?? 0
+				};
+			}
+
+			var outcome = await _library.EditAsync(reader, new ProtocolEditRequest
+			{
+				Protocol = edited,
+				RemoveAttachmentIds = removeIds,
+				ExpectedRowVersion = model.RowVersion,
+				Fields = LibraryFields(model.Library),
+				Audience = AudienceRules(model.Library),
+				Draft = input,
+				ExpectedDraftId = draft?.ProtocolVersionId,
+				Submit = model.Command == "submit"
+			}, cancellationToken);
+			if (!outcome.Succeeded)
+			{
+				ModelState.AddModelError("", outcome.Error == ProtocolLifecycleErrors.StaleCopy
+					? string.Format(Text("StaleProtocolMessage"), NameOf(names, outcome.ConflictUserId), new DepartmentTime(department).Format(outcome.ConflictOn))
+					: LifecycleError(outcome.Error));
+				await FillEditorAsync(model, current, draft, null);
+				return View("Edit", model);
+			}
+
+			var saved = outcome.Protocol;
 			Audit(AuditLogTypes.ProtocolUpdated, before, saved);
 			if (current.IsDisabled != saved.IsDisabled)
 				Audit(saved.IsDisabled ? AuditLogTypes.ProtocolDisabled : AuditLogTypes.ProtocolEnabled, before, saved);
 
-			if (_library != null)
-			{
-				await _library.SetAudienceAsync(reader, id, AudienceRules(model.Library), cancellationToken);
-
-				// The content goes to the draft when it changed or a draft is open; an unchanged text with no draft creates none.
-				var currentVersion = current.CurrentVersionId.HasValue ? await _library.GetVersionAsync(DepartmentId, current.CurrentVersionId.Value) : null;
-				var blocks = !string.IsNullOrWhiteSpace(model.ContentJson);
-				var settings = await _library.GetSettingsAsync(DepartmentId);
-				var postedDocument = blocks ? ProtocolBlocks.Normalize(ProtocolContentDocument.Parse(model.ContentJson, null))
-					: ProtocolContentDocument.FromHtml(ProtocolDecisionGraphs.StripRendered(model.ProtocolText));
-				// P4: the case flow is content too: the builder's graph (blank removes it), or the one in force when the builder was not posted.
-				var locale = settings.ContentLocaleFor(draft ?? currentVersion);
-				postedDocument.Graph = model.Library.Kind != (int)ProtocolKinds.Dispatch ? null
-					: model.DecisionGraphJson != null ? ProtocolDecisionGraphs.Normalize(ProtocolDecisionGraph.Parse(model.DecisionGraphJson))
-					: ProtocolContentDocument.Parse((draft ?? currentVersion)?.ContentJson, null).Graph;
-				postedDocument.GraphLabels = Resgrid.Services.ProtocolBlockLabelsProvider.GraphFor(locale);
-				var posted = postedDocument.Render(Resgrid.Services.ProtocolBlockLabelsProvider.For(locale));
-				var changed = !string.Equals(ProtocolContentHash.Compute(posted), currentVersion?.ContentHash ?? ProtocolContentHash.Compute(current.ProtocolText), StringComparison.Ordinal);
-				if ((draft != null && draft.Status == (int)ProtocolVersionStatuses.Draft) || (draft == null && (changed || model.Command == "submit")))
-				{
-					var outcome = await _library.SaveDraftAsync(reader, id, new ProtocolDraftInput
-					{
-						ContentHtml = model.ProtocolText,
-						ContentJson = blocks ? model.ContentJson : null,
-						DecisionGraphJson = model.Library.Kind == (int)ProtocolKinds.Dispatch ? model.DecisionGraphJson : null,
-						ChangeSummary = model.Library.ChangeSummary,
-						RequiresAcknowledgment = model.Library.RequiresAcknowledgment,
-						ExpectedRowVersion = draft?.RowVersion ?? 0
-					}, cancellationToken);
-
-					if (!outcome.Succeeded)
-					{
-						TempData["ProtocolError"] = outcome.Error == ProtocolLifecycleErrors.StaleCopy
-							? string.Format(Text("StaleProtocolMessage"), NameOf(names, outcome.ConflictUserId), new DepartmentTime(department).Format(outcome.ConflictOn))
-							: LifecycleError(outcome.Error);
-						return RedirectToAction("Edit", new { id });
-					}
-
-					draft = outcome.Version;
-				}
-
-				if (model.Command == "submit" && draft != null)
-				{
-					var submitted = await _library.SubmitAsync(reader, draft.ProtocolVersionId, model.Library.ChangeSummary, cancellationToken);
-					if (!submitted.Succeeded)
-					{
-						TempData["ProtocolError"] = LifecycleError(submitted.Error);
-						return RedirectToAction("Edit", new { id });
-					}
-
-					TempData["ProtocolMessage"] = Text("SubmittedMessage");
-					return RedirectToAction("View", new { id });
-				}
-			}
-
-			TempData["ProtocolMessage"] = Text("ProtocolSavedMessage");
+			TempData["ProtocolMessage"] = model.Command == "submit" ? Text("SubmittedMessage") : Text("ProtocolSavedMessage");
 			return RedirectToAction("View", new { id });
 		}
 
@@ -1450,8 +1438,24 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			var department = await _departmentsService.GetDepartmentByIdAsync(DepartmentId, false);
 			var time = new DepartmentTime(department);
-			var effective = string.IsNullOrWhiteSpace(effectiveOn) ? (DateTime?)null : time.Parse(effectiveOn);
-			var expires = string.IsNullOrWhiteSpace(expiresOn) ? (DateTime?)null : time.Parse(expiresOn);
+			// Accept the datetime-local form formats. A partial date or a skipped local time must never become a different schedule.
+			DateTime? ParseSchedule(string value)
+			{
+				if (!DateTime.TryParseExact(value, new[] { "yyyy-MM-dd'T'HH:mm", "yyyy-MM-dd'T'HH:mm:ss", "yyyy-MM-dd'T'HH:mm:ss.FFFFFFF" },
+					CultureInfo.InvariantCulture, DateTimeStyles.None, out var local)) return null;
+				var utc = time.ToUtc(local);
+				return time.Local(utc) == local ? utc : null;
+			}
+
+			var effective = ParseSchedule(effectiveOn);
+			var expires = ParseSchedule(expiresOn);
+
+			if ((!string.IsNullOrWhiteSpace(effectiveOn) && !effective.HasValue) ||
+				(!string.IsNullOrWhiteSpace(expiresOn) && !expires.HasValue))
+			{
+				TempData["ProtocolError"] = Text("ErrorPublicationDate");
+				return RedirectToAction("Review", new { id });
+			}
 
 			var outcome = await _library.PublishAsync(await ReaderAsync(), id, major, changeSummary, effective, expires, cancellationToken);
 			if (!outcome.Succeeded)
@@ -1565,13 +1569,16 @@ namespace Resgrid.Web.Areas.User.Controllers
 		#region Categories, settings, import and export
 
 		[HttpGet]
-		[Authorize(Policy = ResgridResources.Protocol_Update)]
-		public async Task<IActionResult> Categories()
+		[Authorize(Policy = ResgridResources.Protocol_View)]
+		public async Task<IActionResult> Categories(int? edit = null)
 		{
+			if ((await ReaderAsync())?.IsManager != true)
+				return Forbid();
+
 			if (_library == null)
 				return NotFound();
 
-			var protocols = await _protocolsService.GetProtocolSummariesForDepartmentAsync(DepartmentId);
+			var protocols = await _library.GetLibraryHeadersAsync(DepartmentId);
 			var model = new ProtocolCategoriesModel
 			{
 				Categories = await _library.GetCategoriesAsync(DepartmentId),
@@ -1580,6 +1587,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				Error = TempData?["ProtocolError"] as string
 			};
 			var lists = await EditorListsAsync();
+			model.Editing = model.Categories.FirstOrDefault(c => c.ProtocolCategoryId == edit);
 			model.Roles = lists.Roles;
 			model.Members = lists.Members;
 			return View(model);
@@ -1614,6 +1622,18 @@ namespace Resgrid.Web.Areas.User.Controllers
 				{
 					steps.Add(new ProtocolApprovalStep { ApproverRoleId = roleId });
 				}
+			}
+
+			if (steps.Count > 10 || steps.Count != (input.Approvers?.Count ?? 0))
+			{
+				TempData["ProtocolError"] = Text("ApprovalStepsHelp");
+				return RedirectToAction("Categories", new { edit = input.ProtocolCategoryId });
+			}
+
+			if (ProtocolApprovalStep.HasDuplicateNamedApprovers(steps))
+			{
+				TempData["ProtocolError"] = Text("DuplicateNamedApprover");
+				return RedirectToAction("Categories", new { edit = input.ProtocolCategoryId });
 			}
 
 			var saved = await _library.SaveCategoryAsync(DepartmentId, new ProtocolCategory
@@ -1784,6 +1804,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			if (await _protocolsService.DeleteProtocol(id))
 				Audit(AuditLogTypes.ProtocolDeleted, Snapshot(protocol), null);
+			else
+				TempData["ProtocolError"] = Text("ProtocolDeleteConflict");
 
 			return RedirectToAction("Index");
 		}
@@ -1856,7 +1878,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			details.LoggedOnUtc = at;
 			var context = await _protocolsService.BuildCallContextWithFactsAsync(DepartmentId, priority, callTypeId, type, details);
-			var matches = (await _protocolsService.GetProtocolsForCallAsync(DepartmentId, context)).Where(x => !onCall.Contains(x.Protocol.DispatchProtocolId)).ToList();
+			var matches = (await _protocolsService.GetProtocolsForCallAsync(DepartmentId, UserId, context))
+				.Where(m => !onCall.Contains(m.Protocol.DispatchProtocolId)).ToList();
 			var priorities = await _callsService.GetCallPrioritiesForDepartmentAsync(DepartmentId) ?? new List<DepartmentCallPriority>();
 			var types = await _callsService.GetCallTypesForDepartmentAsync(DepartmentId) ?? new List<CallType>();
 

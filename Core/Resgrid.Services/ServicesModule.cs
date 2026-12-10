@@ -288,12 +288,14 @@ namespace Resgrid.Services
 			//builder.RegisterType<PaymentProviderService>().As<IPaymentProviderService>().InstancePerLifetimeScope();
 			builder.RegisterType<CalendarService>().As<ICalendarService>().InstancePerLifetimeScope();
 			builder.RegisterType<CalendarExportService>().As<ICalendarExportService>().InstancePerLifetimeScope();
+			builder.RegisterType<CalendarRsvpLinkService>().As<ICalendarRsvpLinkService>().InstancePerLifetimeScope();
 			builder.RegisterType<NotesService>().As<INotesService>().InstancePerLifetimeScope();
 			builder.RegisterType<CertificationService>().As<ICertificationService>().InstancePerLifetimeScope();
 			builder.RegisterType<AffiliateService>().As<IAffiliateService>().InstancePerLifetimeScope();
 			builder.RegisterType<NumbersService>().As<INumbersService>().InstancePerLifetimeScope();
 			builder.RegisterType<TextCommandService>().As<ITextCommandService>().InstancePerLifetimeScope();
 			builder.RegisterType<NotificationService>().As<INotificationService>().InstancePerLifetimeScope();
+			builder.RegisterType<ShiftAdmissionService>().As<IShiftAdmissionService>().InstancePerLifetimeScope();
 			builder.RegisterType<ShiftsService>().As<IShiftsService>().InstancePerLifetimeScope();
 			builder.RegisterType<RosterService>().As<IRosterService>().InstancePerLifetimeScope();
 			builder.RegisterType<ShiftStaffingAutomationService>().As<IShiftStaffingAutomationService>().InstancePerLifetimeScope();

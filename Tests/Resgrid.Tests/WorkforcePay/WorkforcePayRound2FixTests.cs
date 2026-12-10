@@ -180,10 +180,10 @@ namespace Resgrid.Tests.WorkforcePay
 				.ReturnsAsync(new ProtectedReadResult());
 		}
 
-		private WorkforcePayService Service() => new WorkforcePayService(_rows, _workforcePro.Object, _flags.Object, _permissions.Object, _departments.Object, _groups.Object,
+		private WorkforcePayService Service(IWorkforcePaySources sources = null) => new WorkforcePayService(_rows, _workforcePro.Object, _flags.Object, _permissions.Object, _departments.Object, _groups.Object,
 			_roles.Object, _profiles.Object, _staffing.Object, _compensation.Object, _uow.Object, _audit.Object, _events.Object, new Lazy<IProtectedReadService>(() => _read.Object),
 			new Lazy<IProtectedWriteService>(() => _write.Object), new Lazy<ITimeOffService>(() => _timeOff.Object), new Lazy<IWorkforceService>(() => _workforce.Object),
-			new Lazy<IBusinessOperationsAccessService>(() => _businessOps.Object), _profileRows.Object, _outbox.Object, _clock);
+			new Lazy<IBusinessOperationsAccessService>(() => _businessOps.Object), _profileRows.Object, _outbox.Object, _clock, sources);
 
 		// ---------------------------------------------------------------- fixtures
 
@@ -383,6 +383,147 @@ namespace Resgrid.Tests.WorkforcePay
 		}
 
 		// ---------------------------------------------------------------- O19: every punch is read
+
+		[Test]
+		public async Task A_failed_clock_policy_read_refuses_the_punch()
+		{
+			Seed(TimeClockModes.PunchesOnly);
+			_rows.Of<WorkforcePayRuleSet>().Single().GeofenceMode = (int)TimeClockGeofenceModes.Require;
+			_roles.SetupSequence(x => x.GetRolesForUserAsync(Member, Dept)).ReturnsAsync(new List<PersonnelRole>()).ThrowsAsync(new InvalidOperationException("roles unavailable"));
+
+			var error = await Refused(() => Service().PunchAsync(As(Member), new WorkforcePunchInput { Kind = (int)TimePunchKinds.In }));
+
+			error.StatusCode.Should().Be(503);
+			error.Code.Should().Be("TimeClockUnavailable");
+			_rows.Of<WorkforceTimePunch>().Should().BeEmpty();
+		}
+
+		[TestCase(TimeClockModes.PunchesOnly)]
+		[TestCase(TimeClockModes.RosterWithPunchExtensions)]
+		public async Task Repeated_hour_pays_elapsed_time_and_preserves_both_instants(TimeClockModes mode)
+		{
+			Seed(mode);
+			_departments.Setup(d => d.GetDepartmentByIdAsync(Dept, It.IsAny<bool>()))
+				.ReturnsAsync(new Department { DepartmentId = Dept, ManagingUserId = Admin, TimeZone = "Pacific Standard Time" });
+			var start = new DateTime(2026, 11, 1, 8, 45, 0, DateTimeKind.Utc);
+			Punch(Member, start, TimePunchKinds.In);
+			Punch(Member, start.AddMinutes(30), TimePunchKinds.Out);
+
+			await Service().GetMyTimecardAsync(As(Member), start.Date);
+
+			var line = EntriesOf(CardOf(Member)).Single(e => e.Source == (int)TimeEntrySources.TimeClock);
+			line.Hours.Should().Be(0.5m);
+			line.StartsOnUtc.Should().Be(start);
+			line.EndsOnUtc.Should().Be(start.AddMinutes(30));
+		}
+
+		[Test]
+		public async Task A_rostered_vacancy_through_the_repeated_hour_is_paid_as_one_callback()
+		{
+			Seed(TimeClockModes.RosterOnly);
+			_departments.Setup(d => d.GetDepartmentByIdAsync(Dept, It.IsAny<bool>()))
+				.ReturnsAsync(new Department { DepartmentId = Dept, ManagingUserId = Admin, TimeZone = "Pacific Standard Time" });
+			var local = new DateTime(2026, 11, 1, 1, 15, 0);
+			var starts = new DateTime(2026, 11, 1, 8, 15, 0, DateTimeKind.Utc);
+			var ends = starts.AddHours(1);
+			_roster.Add(new OnShiftHoursEntry
+			{
+				UserId = Member, Staffing = new ShiftDayStaffing { ShiftId = 1, ShiftDayId = 15, Start = local.Date },
+				Start = local, End = local, StartUtc = starts, EndUtc = ends, Hours = 1,
+				RosterSource = ShiftRosterSources.SupervisorAssigned
+			});
+			var sources = new Mock<IWorkforcePaySources>();
+			sources.Setup(x => x.GetFilledVacanciesAsync(Dept, It.IsAny<DateTime>(), It.IsAny<DateTime>()))
+				.ReturnsAsync(new List<StaffingVacancy>
+				{
+					new() { StaffingVacancyId = 21, ShiftDayId = 15, FilledByUserId = Member, StartsOnUtc = starts, EndsOnUtc = ends }
+				});
+
+			await Service(sources.Object).GetMyTimecardAsync(As(Member), local.Date);
+
+			var line = EntriesOf(CardOf(Member)).Should().ContainSingle(e => e.Source == (int)TimeEntrySources.Callback).Subject;
+			line.Hours.Should().Be(1m);
+			line.StartsOnUtc.Should().Be(starts);
+			line.EndsOnUtc.Should().Be(ends);
+		}
+
+		[Test]
+		public async Task Repeated_hour_gaps_keep_distinct_entries_and_preserve_the_legacy_row_flags()
+		{
+			Seed(TimeClockModes.RosterWithPunchExtensions);
+			_departments.Setup(d => d.GetDepartmentByIdAsync(Dept, It.IsAny<bool>()))
+				.ReturnsAsync(new Department { DepartmentId = Dept, ManagingUserId = Admin, TimeZone = "Pacific Standard Time" });
+			var start = new DateTime(2026, 11, 1, 7, 0, 0, DateTimeKind.Utc);
+			Punch(Member, start, TimePunchKinds.In);
+			Punch(Member, start.AddHours(4), TimePunchKinds.Out);
+			StaffingVacancy Fill(int id, int from, int to) => new StaffingVacancy
+			{
+				StaffingVacancyId = id, FilledByUserId = Member, StartsOnUtc = start.AddMinutes(from), EndsOnUtc = start.AddMinutes(to)
+			};
+			var sources = new Mock<IWorkforcePaySources>();
+			sources.Setup(x => x.GetFilledVacanciesAsync(Dept, It.IsAny<DateTime>(), It.IsAny<DateTime>()))
+				.ReturnsAsync(new List<StaffingVacancy> { Fill(1, 0, 75), Fill(2, 90, 135), Fill(3, 150, 240) });
+			var service = Service(sources.Object);
+			await service.GetMyTimecardAsync(As(Member), start.Date);
+
+			var card = CardOf(Member);
+			List<WorkforceTimeEntry> Gaps() => EntriesOf(card).Where(e => e.Source == (int)TimeEntrySources.Holdover)
+				.OrderBy(e => e.StartsOnUtc).ToList();
+			var gaps = Gaps();
+			gaps.Select(e => e.StartsOnUtc).Should().Equal(start.AddMinutes(75), start.AddMinutes(135));
+			gaps.Select(e => e.SourceRef).Should().OnlyHaveUniqueItems();
+			gaps.Sum(e => e.Hours).Should().Be(0.5m);
+
+			// Recreate the prior persisted state: the two wall-clock references collided and only the first row was kept.
+			var legacy = gaps[0];
+			var legacyId = legacy.Id;
+			legacy.SourceRef = legacy.SourceRef[..(legacy.SourceRef.LastIndexOf(':') + 1)] + "gap202611010115";
+			legacy.IsExcluded = true;
+			legacy.SleepInterrupted = true;
+			_rows.All.Remove(gaps[1]);
+
+			_clock.Now = _clock.Now.AddMinutes(10);
+			await service.GetMyTimecardAsync(As(Member), start.Date);
+
+			gaps = Gaps();
+			gaps.Should().HaveCount(2);
+			gaps[0].Id.Should().Be(legacyId);
+			gaps[0].IsExcluded.Should().BeTrue();
+			gaps[0].SleepInterrupted.Should().BeTrue();
+			gaps[1].IsExcluded.Should().BeFalse();
+			gaps.Select(e => e.SourceRef).Should().OnlyHaveUniqueItems();
+		}
+
+		[Test]
+		public async Task Historical_search_pages_the_requested_dates_and_an_old_punch_can_be_corrected_only_once()
+		{
+			Seed(TimeClockModes.PunchesOnly);
+			Adp<WorkforceTimePunch>();
+			for (var minute = 0; minute <= 1000; minute++) Punch(Member, Mon.AddMinutes(minute), TimePunchKinds.In);
+			var original = _rows.Of<WorkforceTimePunch>().First();
+			for (var i = 0; i < 2001; i++) Punch(Member, Mon.AddDays(2), TimePunchKinds.Out);
+
+			var history = await Service().GetPunchesAsync(As(Admin), Member, Mon, Mon.AddMinutes(1000));
+			history.Should().HaveCount(1001);
+			history.First().Id.Should().Be(original.Id);
+			var input = new WorkforcePunchInput { UserId = Member, Kind = original.Kind, ReplacesPunchId = original.Id, Void = true, Reason = "Duplicate" };
+			await Service().PunchAsync(As(Admin), input);
+			(await Refused(() => Service().PunchAsync(As(Admin), input))).Code.Should().Be("PunchAlreadyCorrected");
+		}
+
+		[Test]
+		public async Task Correction_outside_the_pay_window_supersedes_the_original_and_a_long_shift_keeps_its_clock_out()
+		{
+			Seed(TimeClockModes.PunchesOnly);
+			Punch(Member, Mon.AddHours(8), TimePunchKinds.In);
+			Punch(Member, Mon.AddHours(16), TimePunchKinds.Out);
+			var original = _rows.Of<WorkforceTimePunch>().Last();
+			Add(new WorkforceTimePunch { Id = "later", UserId = Member, Kind = original.Kind, PunchedOn = Mon.AddDays(16), ReplacesPunchId = original.Id });
+
+			await Service().GetMyTimecardAsync(As(Member), Mon);
+			var entry = EntriesOf(CardOf(Member)).Single(e => e.Source == (int)TimeEntrySources.TimeClock);
+			entry.EndsOnUtc.Should().Be(Mon.AddDays(16));
+		}
 
 		[Test]
 		public async Task O19_APunchOlderThanTheNewestPage_StillBuildsTheCard()

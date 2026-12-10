@@ -800,7 +800,8 @@ namespace Resgrid.Services
 				var others = Work(window?.Segments)
 					.Where(s => Same(s.UserId, input.UserId))
 					.Where(s => !(input.ReplacesShiftDayId.HasValue && s.ShiftDayId == input.ReplacesShiftDayId))
-					.Where(s => !(input.ShiftDayId.HasValue && s.ShiftDayId == input.ShiftDayId))
+					.Where(s => !(input.ShiftDayId.HasValue && s.ShiftDayId == input.ShiftDayId &&
+						(!input.IncludesOtherWorkOnShiftDay || (s.StartsOnUtc == startUtc && s.EndsOnUtc == endUtc))))
 					.ToList();
 
 				var findings = checkOverlap ? LaborRuleOverlaps.Find(others, startUtc, endUtc) : new List<LaborRuleFinding>();
@@ -951,10 +952,9 @@ namespace Resgrid.Services
 						}
 						catch (Exception ex) when (!(ex is OperationCanceledException))
 						{
-							// Only this participant goes ahead without findings; the other participants' findings (a known Block included) stand.
-							Logging.LogException(ex, "Shifts labor rules: the override permission could not be read; this participant goes ahead without labor rule findings.");
-							gate.Items.Add(new LaborRuleGateItem { Input = input, Result = LaborRuleCheckResult.None, Outcome = LaborRuleGateOutcomes.Proceed });
-							continue;
+							// A known block still applies when override authority cannot be established.
+							Logging.LogException(ex, "Shifts labor rules override permission unavailable.");
+							item.CanOverride = false;
 						}
 					}
 

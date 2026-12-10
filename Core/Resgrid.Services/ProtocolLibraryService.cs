@@ -61,6 +61,7 @@ namespace Resgrid.Services
 		private readonly IProtocolVersionTranslationsRepository _translations;
 		private readonly IEnumerable<IContentVersionPublishedHook> _publishedHooks;
 		private readonly IUserProfileService _userProfiles;
+		private readonly IProtocolAcknowledgmentsRepository _ackRows;
 		private readonly IContentSetCopyLocks _setLocks;
 
 		public ProtocolLibraryService(IProtocolsService protocolsService, IDispatchProtocolRepository protocols, IProtocolVersionsRepository versions,
@@ -73,9 +74,10 @@ namespace Resgrid.Services
 			Lazy<Model.Services.ISearchProjectionService> searchProjections, IKnowledgeIndexQueue knowledgeQueue, IProtocolVersionFilesRepository files, IProtocolFileTextsRepository fileTexts,
 			Lazy<IProtocolAcknowledgmentService> acknowledgments, Lazy<IProtocolNotificationService> notifications,
 			IContentAttributionsRepository attributions, IDispatchProtocolAttachmentRepository attachmentHashes, IProtocolVersionTranslationsRepository translations,
-			IEnumerable<IContentVersionPublishedHook> publishedHooks, IUserProfileService userProfiles, IContentSetCopyLocks setLocks)
+			IEnumerable<IContentVersionPublishedHook> publishedHooks, IUserProfileService userProfiles, IContentSetCopyLocks setLocks, IProtocolAcknowledgmentsRepository ackRows = null)
 		{
 			_userProfiles = userProfiles;
+			_ackRows = ackRows;
 			_setLocks = setLocks;
 			_protocolsService = protocolsService;
 			_protocols = protocols;
@@ -134,6 +136,13 @@ namespace Resgrid.Services
 			var version = await _versions.GetByIdForDepartmentAsync(departmentId, protocolVersionId);
 			return version != null && version.DepartmentId == departmentId ? version : null;
 		}
+
+		public Task<List<DispatchProtocol>> GetLibraryHeadersAsync(int departmentId) => _library.GetLibraryHeadersAsync(departmentId);
+
+		public Task<List<ProtocolVersion>> GetLibraryLabelsAsync(int departmentId, bool includeOpen) => _library.GetLibraryLabelsAsync(departmentId, includeOpen);
+
+		public Task<(List<int> Ids, int Page, int Pages)> GetLibraryPageAsync(int departmentId, int[] eligible, string query, int page, int size) =>
+			_library.GetLibraryPageAsync(departmentId, eligible, query, page, size);
 
 		public async Task<List<ProtocolVersion>> GetDepartmentVersionHeadersAsync(int departmentId)
 		{
@@ -545,8 +554,76 @@ namespace Resgrid.Services
 			ConflictOn = stored?.UpdatedOn
 		};
 
+		public async Task<ProtocolLifecycleResult> EditAsync(ProtocolReader reader, ProtocolEditRequest edit, CancellationToken cancellationToken = default)
+		{
+			if (reader == null || !reader.MayAuthor || edit?.Protocol?.DepartmentId != reader.DepartmentId)
+				return ProtocolLifecycleResult.Fail(ProtocolLifecycleErrors.NotAuthorized);
+
+			var id = edit.Protocol.DispatchProtocolId;
+			Func<Task> submitted = null;
+			DispatchProtocol saved;
+			ProtocolVersion version = null;
+			// This entry point owns the whole save, including the optional submission. Every early return rolls back.
+			if (_unitOfWork.Transaction != null)
+				throw new InvalidOperationException("A protocol edit must own its transaction.");
+			_unitOfWork.CreateOrGetConnection();
+			var committed = false;
+			try
+			{
+				if (edit.Fields != null)
+				{
+					var fields = await SaveFieldsAsync(reader, id, edit.Fields, edit.ExpectedRowVersion, cancellationToken);
+					if (!fields.Succeeded) return fields;
+				}
+				else if (!await _library.TryBumpRowVersionAsync(reader.DepartmentId, id, edit.ExpectedRowVersion, cancellationToken))
+					return ProtocolLifecycleResult.Fail(ProtocolLifecycleErrors.StaleCopy);
+
+				saved = await _protocolsService.UpdateProtocolRowsAsync(edit.Protocol, edit.RemoveAttachmentIds, reader.UserId, cancellationToken);
+				if (edit.Audience != null)
+					await ReplaceAudienceAsync(saved, edit.Audience, cancellationToken);
+
+				if (edit.Draft != null || edit.Submit)
+				{
+					version = await GetOpenDraftAsync(reader.DepartmentId, id);
+					if (version?.ProtocolVersionId != edit.ExpectedDraftId)
+						return ProtocolLifecycleResult.Fail(ProtocolLifecycleErrors.StaleCopy);
+					if (edit.Draft != null)
+					{
+						var draft = await SaveDraftAsync(reader, id, edit.Draft, cancellationToken);
+						if (!draft.Succeeded) return draft;
+						version = draft.Version;
+					}
+					if (edit.Submit)
+					{
+						if (version == null) return ProtocolLifecycleResult.Fail(ProtocolLifecycleErrors.NotDraft);
+						var result = await SubmitCoreAsync(reader, version.ProtocolVersionId, edit.Draft?.ChangeSummary, action => submitted = action, cancellationToken);
+						if (!result.Succeeded) return result;
+						version = result.Version;
+					}
+				}
+				_unitOfWork.CommitChanges();
+				committed = true;
+			}
+			finally
+			{
+				if (!committed) _unitOfWork.DiscardChanges();
+			}
+
+			await AfterLibraryChangeAsync(saved, cancellationToken);
+			if (edit.Audience != null) await ReevaluateAudienceAsync(reader.DepartmentId, id, cancellationToken);
+			if (submitted != null) await submitted();
+			return new ProtocolLifecycleResult { Protocol = saved, Version = version };
+		}
+
 		public async Task<ProtocolLifecycleResult> UpdateLibraryFieldsAsync(ProtocolReader reader, int protocolId, ProtocolLibraryFields fields, long expectedRowVersion,
 			CancellationToken cancellationToken = default)
+		{
+			var result = await SaveFieldsAsync(reader, protocolId, fields, expectedRowVersion, cancellationToken);
+			if (result.Succeeded) await AfterLibraryChangeAsync(result.Protocol, cancellationToken);
+			return result;
+		}
+
+		private async Task<ProtocolLifecycleResult> SaveFieldsAsync(ProtocolReader reader, int protocolId, ProtocolLibraryFields fields, long expectedRowVersion, CancellationToken cancellationToken)
 		{
 			if (fields == null)
 				return ProtocolLifecycleResult.Fail(ProtocolLifecycleErrors.InvalidInput);
@@ -602,7 +679,6 @@ namespace Resgrid.Services
 			protocol.UpdatedOn = now;
 			protocol.UpdatedByUserId = reader.UserId;
 			await _protocols.SaveOrUpdateAsync(protocol, cancellationToken, true);
-			await AfterLibraryChangeAsync(protocol, cancellationToken);
 
 			return new ProtocolLifecycleResult { Protocol = protocol };
 		}
@@ -613,22 +689,34 @@ namespace Resgrid.Services
 			if (error != ProtocolLifecycleErrors.None)
 				return ProtocolLifecycleResult.Fail(error);
 
+			await ReplaceAudienceAsync(protocol, rules, cancellationToken);
+			await AfterLibraryChangeAsync(protocol, cancellationToken);
+			await ReevaluateAudienceAsync(reader.DepartmentId, protocolId, cancellationToken);
+			return new ProtocolLifecycleResult { Protocol = protocol };
+		}
+
+		private async Task ReplaceAudienceAsync(DispatchProtocol protocol, IEnumerable<IContentAudienceRule> rules, CancellationToken cancellationToken)
+		{
+			var departmentId = protocol.DepartmentId;
+			var protocolId = protocol.DispatchProtocolId;
 			var normalized = ContentAudienceMatcher.Normalize(rules);
 			// "Everyone" is the absence of rules: the whole department.
 			var rows = normalized.Any(r => r.Kind == (int)ContentAudienceKinds.Everyone)
 				? new List<ProtocolAudience>()
-				: normalized.Select(r => Audience(reader.DepartmentId, protocolId, r)).ToList();
+				: normalized.Select(r => Audience(departmentId, protocolId, r)).ToList();
 
-			await _audiences.ReplaceForProtocolAsync(reader.DepartmentId, protocolId, rows, cancellationToken);
+			await _audiences.ReplaceForProtocolAsync(departmentId, protocolId, rows, cancellationToken);
 			protocol.Audiences = rows;
-			await AfterLibraryChangeAsync(protocol, cancellationToken);
+		}
+
+		private async Task ReevaluateAudienceAsync(int departmentId, int protocolId, CancellationToken cancellationToken)
+		{
 			// P2 (R-P3): members who entered the audience owe the version in force; open rows of those who left are withdrawn.
 			await AcknowledgmentHookAsync(async () =>
 			{
-				var outcome = await _acknowledgments.Value.ReevaluateProtocolAsync(reader.DepartmentId, protocolId, DateTime.UtcNow, cancellationToken);
+				var outcome = await _acknowledgments.Value.ReevaluateProtocolAsync(departmentId, protocolId, DateTime.UtcNow, cancellationToken);
 				return outcome.Item1 + outcome.Item2;
 			}, null, cancellationToken);
-			return new ProtocolLifecycleResult { Protocol = protocol };
 		}
 
 		public async Task<ProtocolLifecycleResult> DiscardDraftAsync(ProtocolReader reader, int protocolVersionId, CancellationToken cancellationToken = default)
@@ -738,7 +826,11 @@ namespace Resgrid.Services
 
 		#region Review and publish
 
-		public async Task<ProtocolLifecycleResult> SubmitAsync(ProtocolReader reader, int protocolVersionId, string changeSummary, CancellationToken cancellationToken = default)
+		public Task<ProtocolLifecycleResult> SubmitAsync(ProtocolReader reader, int protocolVersionId, string changeSummary, CancellationToken cancellationToken = default) =>
+			SubmitCoreAsync(reader, protocolVersionId, changeSummary, null, cancellationToken);
+
+		private async Task<ProtocolLifecycleResult> SubmitCoreAsync(ProtocolReader reader, int protocolVersionId, string changeSummary,
+			Action<Func<Task>> defer, CancellationToken cancellationToken)
 		{
 			var version = await GetVersionAsync(reader?.DepartmentId ?? 0, protocolVersionId);
 			if (version == null)
@@ -823,8 +915,13 @@ namespace Resgrid.Services
 				throw;
 			}
 
-			Audit(reader.DepartmentId, reader.UserId, AuditLogTypes.ProtocolVersionSubmitted, null, Snapshot(protocol, version));
-			await NotifyApproversAsync(protocol, version, firstStep, cancellationToken);
+			async Task Submitted()
+			{
+				Audit(reader.DepartmentId, reader.UserId, AuditLogTypes.ProtocolVersionSubmitted, null, Snapshot(protocol, version));
+				await NotifyApproversAsync(protocol, version, firstStep, cancellationToken);
+			}
+			if (defer == null) await Submitted();
+			else defer(Submitted);
 			return new ProtocolLifecycleResult { Protocol = protocol, Version = version };
 		}
 
@@ -1055,7 +1152,7 @@ namespace Resgrid.Services
 			if (effective < now.AddMinutes(-5))
 				return new ProtocolLifecycleResult { Error = ProtocolLifecycleErrors.EffectiveDateInPast, Protocol = protocol, Version = version };
 			var expires = expiresOnUtc.HasValue ? DateTime.SpecifyKind(expiresOnUtc.Value, DateTimeKind.Utc) : (DateTime?)null;
-			if (expires.HasValue && expires.Value <= effective)
+			if (expires.HasValue && (expires.Value <= effective || expires.Value <= now))
 				return new ProtocolLifecycleResult { Error = ProtocolLifecycleErrors.InvalidInput, Protocol = protocol, Version = version };
 
 			// Every approval of the last round must still match the content it signed.
@@ -1072,7 +1169,7 @@ namespace Resgrid.Services
 			if (version.RequiresAcknowledgment && !version.QuizTrainingId.HasValue && protocol.AckTrainingId.HasValue)
 				version.QuizTrainingId = protocol.AckTrainingId;
 
-			if (effective > now.AddMinutes(1))
+			if (effective > now)
 			{
 				// Scheduled: stays Approved with its effective date and number until worker 84 activates it.
 				var expectedScheduled = version.RowVersion;
@@ -1140,6 +1237,13 @@ namespace Resgrid.Services
 			_unitOfWork?.CreateOrGetConnection();
 			try
 			{
+				// Serialize changes to the current pointer, including two first publications.
+				if (!await _library.TryBumpRowVersionAsync(protocol.DepartmentId, protocol.DispatchProtocolId, protocol.RowVersion, cancellationToken))
+				{
+					if (owns) _unitOfWork?.DiscardChanges();
+					return Stale(version, protocol);
+				}
+
 				var expected = version.RowVersion;
 				version.Status = (int)ProtocolVersionStatuses.Published;
 				version.EffectiveOn = version.EffectiveOn.HasValue && version.EffectiveOn.Value <= now ? version.EffectiveOn : now;
@@ -1156,7 +1260,11 @@ namespace Resgrid.Services
 					var expectedCurrent = current.RowVersion;
 					current.Status = (int)ProtocolVersionStatuses.Superseded;
 					current.SupersededOn = now;
-					await _versions.TryUpdateAsync(current, expectedCurrent, cancellationToken);
+					if (!await _versions.TryUpdateAsync(current, expectedCurrent, cancellationToken))
+					{
+						if (owns) _unitOfWork?.DiscardChanges();
+						return Stale(await GetVersionAsync(protocol.DepartmentId, current.ProtocolVersionId), protocol);
+					}
 				}
 
 				var fresh = await _protocolsService.GetProtocolHeaderByIdAsync(protocol.DispatchProtocolId) ?? protocol;
@@ -1167,7 +1275,6 @@ namespace Resgrid.Services
 				fresh.LastReviewedOn = now;
 				fresh.NextReviewOn = ProtocolLifecycle.NextReview(now, fresh.ReviewIntervalDays);
 				fresh.ReviewReminderStage = 0;
-				fresh.RowVersion += 1;
 				fresh.UpdatedOn = now;
 				fresh.UpdatedByUserId = userId ?? fresh.UpdatedByUserId;
 				await _protocols.SaveOrUpdateAsync(fresh, cancellationToken, true);
@@ -1431,6 +1538,10 @@ namespace Resgrid.Services
 			if (departmentId <= 0 || category == null || string.IsNullOrWhiteSpace(category.Name))
 				return null;
 
+			var steps = category.ApprovalSteps;
+			if (ProtocolApprovalStep.HasDuplicateNamedApprovers(steps))
+				return null;
+
 			var all = await GetCategoriesAsync(departmentId);
 			ProtocolCategory target;
 			if (category.ProtocolCategoryId > 0)
@@ -1467,7 +1578,7 @@ namespace Resgrid.Services
 			target.Name = Truncate(category.Name.Trim(), ProtocolCategory.NameMaxLength);
 			target.Kind = category.Kind.HasValue && ProtocolKindRules.IsKnown(category.Kind.Value) ? category.Kind : null;
 			target.SortOrder = category.SortOrder;
-			target.ApprovalSteps = (category.ApprovalSteps ?? new List<ProtocolApprovalStep>())
+			target.ApprovalSteps = (steps ?? new List<ProtocolApprovalStep>())
 				.Where(s => s != null && (!string.IsNullOrWhiteSpace(s.ApproverUserId) || s.ApproverRoleId.HasValue))
 				.Select((s, i) => new ProtocolApprovalStep { Order = i + 1, ApproverUserId = string.IsNullOrWhiteSpace(s.ApproverUserId) ? null : s.ApproverUserId, ApproverRoleId = string.IsNullOrWhiteSpace(s.ApproverUserId) ? s.ApproverRoleId : null })
 				.Take(10)
@@ -1868,6 +1979,39 @@ namespace Resgrid.Services
 					var protocol = version == null ? null : await _protocolsService.GetProtocolHeaderByIdAsync(version.DispatchProtocolId);
 					if (version == null || protocol == null || protocol.DepartmentId != version.DepartmentId || protocol.IsDeleted || version.Status != (int)ProtocolVersionStatuses.Approved)
 						continue;
+
+					// The schedule may have changed since the batch was selected.
+					if (!version.EffectiveOn.HasValue || version.EffectiveOn.Value > utcNow)
+						continue;
+
+					if (version.ExpiresOn <= utcNow)
+					{
+						// Keep the signed revision approved for rescheduling. It was never in force.
+						var before = Snapshot(protocol, version);
+						version.EffectiveOn = null;
+						version.ExpiresOn = null;
+						version.PublishedByUserId = null;
+						var owns = _unitOfWork?.Transaction == null;
+						_unitOfWork?.CreateOrGetConnection();
+						try
+						{
+							if (!await _versions.TryUpdateAsync(version, version.RowVersion, cancellationToken))
+							{
+								if (owns) _unitOfWork?.DiscardChanges();
+								continue;
+							}
+							if (_ackRows != null)
+								await _ackRows.WithdrawOpenForVersionAsync(version.DepartmentId, version.ProtocolVersionId, utcNow, cancellationToken);
+							if (owns) _unitOfWork?.CommitChanges();
+						}
+						catch
+						{
+							if (owns) _unitOfWork?.DiscardChanges();
+							throw;
+						}
+						Audit(protocol.DepartmentId, null, AuditLogTypes.ProtocolVersionWithdrawn, before, Snapshot(protocol, version));
+						continue;
+					}
 
 					if (!await ApprovalsStillMatchAsync(version.DepartmentId, version))
 					{

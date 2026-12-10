@@ -2715,4 +2715,28 @@
   <data name="EmailCallUnitDispatchNoUnits" xml:space="preserve">
     <value>Choose at least one unit, or pick another option for Dispatch Units on Email Calls.</value>
   </data>
+  <data name="CallNumberRenumber" xml:space="preserve">
+    <value>Renumber this year</value>
+  </data>
+  <data name="CallNumberRenumberButton" xml:space="preserve">
+    <value>Renumber calls logged since {0}</value>
+  </data>
+  <data name="CallNumberRenumberHelp" xml:space="preserve">
+    <value>Gives every call logged since the numbering year started a new number with the saved pattern, in the order the calls were logged. Use it after changing the year start, year name or pattern so this year's earlier calls match. Deleted calls keep their numbers.</value>
+  </data>
+  <data name="CallNumberRenumberConfirm" xml:space="preserve">
+    <value>Renumber every call logged since {0}? Each call gets a new number in the order it was logged. Numbers already paged, printed or shared will no longer match the calls. This cannot be undone.</value>
+  </data>
+  <data name="CallNumberRenumbered" xml:space="preserve">
+    <value>Renumbered the calls logged since {2}: {0} of {1} calls have new numbers.</value>
+  </data>
+  <data name="CallNumberRenumberNoYear" xml:space="preserve">
+    <value>Nothing was renumbered. The call number pattern has no year, month or day, so its numbers never start again and there is no year to renumber.</value>
+  </data>
+  <data name="CallNumberCarriedOver" xml:space="preserve">
+    <value>Calls logged before this numbering year started already have numbers with this year's name, up to {0}, so this year carries on after them instead of starting again at 1. To start again at 1, use a year name those calls do not have: a fiscal year is usually named by the year it ends in.</value>
+  </data>
+  <data name="CallNumberEarlierNumbers" xml:space="preserve">
+    <value>{0} calls logged since {1} still have numbers from before the numbering year, year name or pattern changed. Renumber this year's calls to give them this year's numbers.</value>
+  </data>
 </root>

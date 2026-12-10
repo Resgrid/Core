@@ -628,10 +628,8 @@ namespace Resgrid.Services
 
 			// P1 (R-P4): the protocol read rule (published, in its audience, or a Dispatch protocol for dispatchers; drafts and
 			// reviews for authors and approvers). Unified Search checks every protocol hit through here.
-			if (_protocolAccess?.Value != null)
-				return await _protocolAccess.Value.CanReadAsync(await _protocolAccess.Value.GetReaderAsync(department.DepartmentId, userId), protocol);
-
-			return true;
+			return _protocolAccess?.Value != null &&
+				await _protocolAccess.Value.CanReadAsync(await _protocolAccess.Value.GetReaderAsync(department.DepartmentId, userId), protocol);
 		}
 
 		public async Task<TrainingManagementScope> GetTrainingManagementScopeAsync(string userId, int departmentId)
@@ -1941,6 +1939,19 @@ namespace Resgrid.Services
 			}
 
 			return false;
+		}
+
+		public async Task<bool> CanUserRsvpToCalendarEventAsync(string userId, int calendarItemId)
+		{
+			var item = await _calendarService.GetCalendarItemByIdAsync(calendarItemId);
+
+			if (item == null || string.IsNullOrWhiteSpace(userId) || item.SignupType == (int)CalendarItemSignupTypes.None)
+				return false;
+
+			// The event's own department with its full roster, as for check-in; the check-in mode plays no part.
+			var department = await _departmentsService.GetDepartmentByIdAsync(item.DepartmentId);
+
+			return IsCurrentCalendarDepartmentMember(department, userId);
 		}
 
 		public async Task<bool> CanUserAdminCheckInCalendarEventAsync(string userId, int calendarItemId, string targetUserId)

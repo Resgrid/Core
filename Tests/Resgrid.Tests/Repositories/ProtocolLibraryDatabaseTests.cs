@@ -17,6 +17,9 @@ using Npgsql;
 using NUnit.Framework;
 using Resgrid.Config;
 using Resgrid.Model;
+using Resgrid.Model.Services;
+using Resgrid.Repositories.DataRepository.Transactions;
+using Resgrid.Tests.Services;
 using Resgrid.Model.Repositories.Connection;
 using Resgrid.Model.Repositories.Queries;
 using Resgrid.Model.Repositories.Queries.Contracts;
@@ -475,6 +478,75 @@ INSERT INTO {T("CallProtocols")} ({T("CallId")}, {T("DispatchProtocolId")}, {T("
 			found.Level.Should().Be((int)SignatureLevels.StepUp);
 			(await signatures.GetForSubjectAsync(2, (int)SignatureSubjectKinds.ProtocolVersion, "77")).Should().BeEmpty();
 			(await signatures.GetByIdForDepartmentAsync(2, saved.SignatureRecordId)).Should().BeNull();
+		}
+
+		[Test, Order(89)]
+		public async Task Rejected_edit_restores_the_restricted_audience_and_row_version()
+		{
+			var connections = new Mock<IConnectionProvider>();
+			connections.Setup(c => c.Create()).Returns(() => Connect(_connection));
+			using var unit = new UnitOfWork(connections.Object);
+			var library = Repository((c, s, _, q) => new ProtocolLibraryRepository(c, s, unit, q));
+			var audiences = Repository((c, s, _, q) => new ProtocolAudiencesRepository(c, s, unit, q));
+			var world = new ProtocolLibraryWorld(unit, library, audiences);
+			var reader = new ProtocolReader { DepartmentId = 1, UserId = "author", IsCurrentMember = true, CanAuthor = true };
+			var protocol = new DispatchProtocol { DepartmentId = 1, DispatchProtocolId = 1 };
+			world.ProtocolsService.Setup(x => x.UpdateProtocolRowsAsync(protocol, null, reader.UserId, It.IsAny<CancellationToken>())).ReturnsAsync(protocol);
+			await audiences.ReplaceForProtocolAsync(1, 1, new[] { new ProtocolAudience { Kind = (int)ContentAudienceKinds.Role, RefId = "7" } });
+			await using var db = Connect(_connection);
+			var sql = $"SELECT {T("RowVersion")} FROM {T("DispatchProtocols")} WHERE {T("DispatchProtocolId")} = 1";
+			var original = await db.ExecuteScalarAsync<long>(sql);
+
+			// The draft disappeared between loading the editor and saving. Both writes precede the conflict.
+			var result = await world.Service.EditAsync(reader, new ProtocolEditRequest
+			{
+				Protocol = protocol, ExpectedRowVersion = original, Audience = Array.Empty<IContentAudienceRule>(),
+				ExpectedDraftId = 999, Draft = new ProtocolDraftInput { ContentHtml = "new" }
+			});
+			result.Error.Should().Be(ProtocolLifecycleErrors.StaleCopy);
+			(await audiences.GetForProtocolAsync(1, 1)).Single().RefId.Should().Be("7");
+			(await db.ExecuteScalarAsync<long>(sql)).Should().Be(original);
+
+			var saved = await world.Service.EditAsync(reader, new ProtocolEditRequest
+			{
+				Protocol = protocol, ExpectedRowVersion = original, Audience = Array.Empty<IContentAudienceRule>()
+			});
+			saved.Succeeded.Should().BeTrue();
+			(await audiences.GetForProtocolAsync(1, 1)).Should().BeEmpty();
+			(await db.ExecuteScalarAsync<long>(sql)).Should().Be(original + 1);
+		}
+
+		[Test, Order(90)]
+		public async Task Library_pages_and_call_batches_are_scoped_and_omit_live_text()
+		{
+			var library = Library();
+			var headers = await library.GetLibraryHeadersAsync(1);
+			headers.Select(p => p.DispatchProtocolId).Should().BeEquivalentTo(new[] { 1, 2 });
+			headers.Should().OnlyContain(p => p.ProtocolText == null);
+			(await library.GetLibraryLabelsAsync(1, false)).Should().OnlyContain(v => v.ContentHtml == null && v.DispatchProtocolId != 3);
+			var page = await library.GetLibraryPageAsync(1, Enumerable.Range(1, 2200).ToArray(), null, 2, 1);
+			page.Pages.Should().Be(2);
+			page.Ids.Should().Equal(1);
+			(await library.GetLibraryPageAsync(1, new[] { 1, 2 }, "cArD", 99, 50)).Ids.Should().Equal(2);
+			(await library.GetLibraryPageAsync(1, new[] { 1 }, "%", 1, 50)).Ids.Should().BeEmpty();
+			var definitions = await library.GetCallDefinitionsAsync(1, new[] { 1, 2, 3 });
+			definitions.Select(p => p.DispatchProtocolId).Should().BeEquivalentTo(new[] { 1, 2 });
+			definitions.Should().OnlyContain(p => p.ProtocolText == null && p.Triggers != null && p.Questions != null && p.Attachments != null);
+			(await library.GetCallDefinitionsAsync(1, new[] { 1 }, true)).Single().ProtocolText.Should().Be(SizeUp);
+		}
+
+		[Test, Order(91)]
+		public async Task Deleted_parents_cannot_consume_the_first_activation_slot()
+		{
+			var now = DateTime.UtcNow;
+			await using var db = Connect(_connection);
+			await db.ExecuteAsync($"UPDATE {T("DispatchProtocols")} SET {T("IsDeleted")} = @Deleted WHERE {T("DispatchProtocolId")} = 3", new { Deleted = true });
+			await AddVersionAsync(2, 3, ProtocolVersionStatuses.Approved, effective: now.AddDays(-20));
+			await AddVersionAsync(1, 2, ProtocolVersionStatuses.Approved, effective: now.AddDays(-10));
+			(await Versions().GetDueActivationsAsync(now, 1)).Single().DispatchProtocolId.Should().Be(2);
+			await Versions().CancelSchedulesAsync(1, 2, CancellationToken.None);
+			(await Versions().GetDueActivationsAsync(now, 50)).Should().NotContain(v => v.DispatchProtocolId == 2 || v.DispatchProtocolId == 3);
+			(await Library().GetCallDefinitionsAsync(2, new[] { 3 })).Single().IsDeleted.Should().BeTrue();
 		}
 
 		[Test, Order(99)]

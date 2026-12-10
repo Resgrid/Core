@@ -137,7 +137,7 @@ namespace Resgrid.Services
 					var completion = await _runtime.RecordCompletionForMemberAsync(departmentId, course.LmsCourseId, userId, recording, cancellationToken);
 					if (!completion.Succeeded)
 					{
-						await _recordings.DeleteAsync(recording, cancellationToken);
+						await DiscardUnlinkedRecordingAsync(recording);
 						result.Refusal = completion.Error switch
 						{
 							LmsErrors.AlreadySubmitted => TrainingCompletionRecordingRules.AlreadyComplete,
@@ -148,13 +148,13 @@ namespace Resgrid.Services
 						continue;
 					}
 
-					recording.EnrollmentId = completion.Enrollment?.LmsEnrollmentId;
-					recording.TargetVersionId = completion.Version?.LmsCourseVersionId ?? recording.TargetVersionId;
-					recording.TargetName = TrainingCompletionRecordingRules.Trim(completion.Version?.Title ?? course.Title, TrainingCompletionRecording.NameMaxLength);
-					recording.LearningRecordId = completion.Enrollment?.LearningRecordId;
-					recording.PersonnelCertificationId = completion.Enrollment?.PersonnelCertificationId;
-					recording = await _recordings.SaveOrUpdateAsync(recording, cancellationToken, true);
-					result.Recording = recording;
+					result.Recording = await _recordings.GetByIdForDepartmentAsync(departmentId, recording.TrainingCompletionRecordingId);
+					if (result.Recording == null || result.Recording.IsVoided)
+					{
+						result.Refusal = TrainingCompletionRecordingRules.Failed;
+						continue;
+					}
+					recording = result.Recording;
 					_baseline.Announce(recording, external);
 					// Round 9B: the member hears that the completion was recorded for them (external learners get the class e-mail below).
 					if (!external)
@@ -164,21 +164,35 @@ namespace Resgrid.Services
 				}
 				catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
 				{
+					await DiscardUnlinkedRecordingAsync(recording);
 					throw;
 				}
 				catch (Exception ex)
 				{
 					Logging.LogException(ex, $"A recorded completion of course {lmsCourseId} for {userId} failed.");
 					result.Refusal = TrainingCompletionRecordingRules.Failed;
-					if (recording != null && result.Recording == null)
-					{
-						try { await _recordings.DeleteAsync(recording, CancellationToken.None); }
-						catch (Exception cleanup) { Logging.LogException(cleanup); }
-					}
+					await DiscardUnlinkedRecordingAsync(recording);
 				}
 			}
 
 			return outcome;
+		}
+
+		private async Task DiscardUnlinkedRecordingAsync(TrainingCompletionRecording recording)
+		{
+			if (recording == null)
+				return;
+
+			try
+			{
+				await _recordings.WithLockAsync(recording.DepartmentId, recording.TrainingCompletionRecordingId,
+					current => current is { IsVoided: false, EnrollmentId: null }
+						? _recordings.DeleteAsync(current, CancellationToken.None) : Task.FromResult(false), CancellationToken.None);
+			}
+			catch (Exception ex)
+			{
+				Logging.LogException(ex, $"Could not discard unlinked recording {recording.TrainingCompletionRecordingId}.");
+			}
 		}
 
 		public async Task<TrainingCompletionRecordingOutcome> RecordFromClassAsync(int departmentId, int lmsClassSessionId, TrainingCompletionRecordingRequest request,
@@ -364,16 +378,13 @@ namespace Resgrid.Services
 
 		public async Task<bool> VoidAsync(TrainingCompletionRecording recording, string userId, string reason, CancellationToken cancellationToken = default)
 		{
-			if (recording?.EnrollmentId == null)
+			if (recording == null)
 				return false;
-			var enrollment = await _enrollments.GetByIdForDepartmentAsync(recording.DepartmentId, recording.EnrollmentId.Value);
+			var enrollment = recording.EnrollmentId.HasValue
+				? await _enrollments.GetByIdForDepartmentAsync(recording.DepartmentId, recording.EnrollmentId.Value)
+				: await _enrollments.GetOpenAsync(recording.DepartmentId, recording.UserId, recording.TargetId);
 			if (enrollment == null)
-				return false;
-
-			await TrainingCompletionRecordingService.VoidMemberRecordsAsync(_records, _writer, recording.DepartmentId, LearningRecordSourceKinds.LmsCourseCompletion,
-				LmsLearnerService.SourceRefFor(enrollment), enrollment.UserId, reason, userId, cancellationToken);
-			if (enrollment.RecordedCompletionId != recording.TrainingCompletionRecordingId)
-				return true;
+				return !recording.EnrollmentId.HasValue;
 
 			var now = DateTime.UtcNow;
 			foreach (var row in (await _progress.GetForEnrollmentAsync(recording.DepartmentId, enrollment.LmsEnrollmentId) ?? new List<LmsLessonProgress>())
@@ -385,6 +396,11 @@ namespace Resgrid.Services
 				row.LastSeenOn = now;
 				await _progress.SaveOrUpdateAsync(row, cancellationToken, true);
 			}
+
+			if (enrollment.RecordedCompletionId != recording.TrainingCompletionRecordingId)
+				return true;
+			await TrainingCompletionRecordingService.VoidMemberRecordsAsync(_records, _writer, recording.DepartmentId, LearningRecordSourceKinds.LmsCourseCompletion,
+				LmsLearnerService.SourceRefFor(enrollment), enrollment.UserId, reason, userId, cancellationToken);
 
 			var other = await _enrollments.GetOpenAsync(recording.DepartmentId, enrollment.UserId, enrollment.LmsCourseId);
 			for (var attempt = 0; attempt < 3 && enrollment != null; attempt++)
@@ -409,7 +425,7 @@ namespace Resgrid.Services
 				enrollment.RecordedCompletionId = null;
 				if (await _enrollments.TryUpdateAsync(enrollment, expected, cancellationToken))
 					return true;
-				enrollment = await _enrollments.GetByIdForDepartmentAsync(recording.DepartmentId, recording.EnrollmentId.Value);
+				enrollment = await _enrollments.GetByIdForDepartmentAsync(recording.DepartmentId, enrollment.LmsEnrollmentId);
 			}
 			return false;
 		}

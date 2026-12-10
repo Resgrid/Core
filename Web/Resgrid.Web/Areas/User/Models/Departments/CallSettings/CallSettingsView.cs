@@ -44,6 +44,8 @@ namespace Resgrid.Web.Areas.User.Models.Departments.CallSettings
 		public int CallNumberYearStartMonth { get; set; }
 		public int CallNumberYearStartDay { get; set; }
 		public int CallNumberYearLabel { get; set; }
+		/// <summary>The year a call logged now falls in, for the renumber button and the hints beside the next number. Shown only, never posted back.</summary>
+		public CallNumberYearStatus CallNumberYear { get; set; } = new CallNumberYearStatus();
 		public string ErrorMessage { get; set; }
 	}
 }

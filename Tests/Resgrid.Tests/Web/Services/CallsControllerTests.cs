@@ -28,6 +28,7 @@ namespace Resgrid.Tests.Web.Services
 		private const int DepartmentId = 10;
 		private const string UserId = "call-viewer";
 
+		private Dictionary<int, DispatchProtocol> _definitions;
 		private Mock<ICallsService> _callsService;
 		private Mock<IAuthorizationService> _authorizationService;
 		private Mock<IProtocolsService> _protocolsService;
@@ -47,6 +48,10 @@ namespace Resgrid.Tests.Web.Services
 			_callsService = new Mock<ICallsService>();
 			_authorizationService = new Mock<IAuthorizationService>();
 			_protocolsService = new Mock<IProtocolsService>();
+			_definitions = new();
+			_protocolsService.Setup(x => x.GetCallProtocolHistoryAsync(It.IsAny<int>(), It.IsAny<List<CallProtocol>>()))
+				.ReturnsAsync((int _, List<CallProtocol> rows) => rows.Where(r => _definitions.ContainsKey(r.DispatchProtocolId))
+					.Select(r => new CitedProtocol(_definitions[r.DispatchProtocolId], r, "Historical text")).ToList());
 			_dataProtectionService = new Mock<IDepartmentDataProtectionService>();
 
 			// Pass-through protected reads: these tests exercise unprotected departments, where the
@@ -450,18 +455,7 @@ namespace Resgrid.Tests.Web.Services
 			_authorizationService
 				.Setup(service => service.CanUserViewCallAsync(UserId, 42))
 				.ReturnsAsync(true);
-			_protocolsService
-				.Setup(service => service.GetProtocolByIdAsync(5))
-				.ReturnsAsync(new DispatchProtocol
-				{
-					DispatchProtocolId = 5,
-					DepartmentId = DepartmentId,
-					Name = "Fire Response",
-					Code = "FIRE",
-					Triggers = new Collection<DispatchProtocolTrigger>(),
-					Attachments = new Collection<DispatchProtocolAttachment>(),
-					Questions = new Collection<DispatchProtocolQuestion>()
-				});
+			_definitions[5] = AttachedProtocol(5, DepartmentId);
 
 			var response = await _controller.GetCall("42");
 
@@ -469,7 +463,8 @@ namespace Resgrid.Tests.Web.Services
 				.Should().BeOfType<CallResult>().Subject;
 			result.Data.Protocols.Should().ContainSingle(p => p.Id == "5");
 
-			_protocolsService.Verify(service => service.GetProtocolByIdAsync(5), Times.Once);
+			result.Data.Protocols.Single().ProtocolText.Should().Be("Historical text");
+			_protocolsService.Verify(service => service.GetCallProtocolHistoryAsync(DepartmentId, It.Is<List<CallProtocol>>(rows => rows.Single().DispatchProtocolId == 5)), Times.Once);
 			_protocolsService.Verify(service => service.GetProtocolByIdAsync(999), Times.Never);
 		}
 
@@ -514,9 +509,9 @@ namespace Resgrid.Tests.Web.Services
 				Questions = new Collection<DispatchProtocolQuestion>()
 			};
 
-			_protocolsService.Setup(service => service.GetProtocolByIdAsync(5)).ReturnsAsync(Protocol(5, DepartmentId));
+			_definitions[5] = Protocol(5, DepartmentId);
 			// A row that points at another department's protocol, as a crafted call form could once store.
-			_protocolsService.Setup(service => service.GetProtocolByIdAsync(6)).ReturnsAsync(Protocol(6, 77));
+			_definitions[6] = Protocol(6, 77);
 
 			var response = await _controller.GetCall("42");
 
@@ -551,13 +546,13 @@ namespace Resgrid.Tests.Web.Services
 			};
 			ArrangeCallWithProtocols(call);
 
-			_protocolsService.Setup(service => service.GetProtocolByIdAsync(5)).ReturnsAsync(AttachedProtocol(5, DepartmentId));
-			_protocolsService.Setup(service => service.GetProtocolByIdAsync(6)).ReturnsAsync(AttachedProtocol(6, DepartmentId));
+			_definitions[5] = AttachedProtocol(5, DepartmentId);
+			_definitions[6] = AttachedProtocol(6, DepartmentId);
 			var deleted = AttachedProtocol(7, DepartmentId);
 			deleted.IsDeleted = true;
-			_protocolsService.Setup(service => service.GetProtocolByIdAsync(7)).ReturnsAsync(deleted);
+			_definitions[7] = deleted;
 			// Removed or not, a row pointing at another department's protocol is never read out.
-			_protocolsService.Setup(service => service.GetProtocolByIdAsync(8)).ReturnsAsync(AttachedProtocol(8, 77));
+			_definitions[8] = AttachedProtocol(8, 77);
 
 			var response = await _controller.GetCall("42");
 
@@ -589,13 +584,26 @@ namespace Resgrid.Tests.Web.Services
 				}
 			};
 			ArrangeCallWithProtocols(call);
-			_protocolsService.Setup(service => service.GetProtocolByIdAsync(5)).ReturnsAsync(AttachedProtocol(5, DepartmentId));
+			_definitions[5] = AttachedProtocol(5, DepartmentId);
 
 			var response = await _controller.GetCall("42");
 
 			var result = response.Result.Should().BeOfType<OkObjectResult>().Subject.Value
 				.Should().BeOfType<CallResult>().Subject;
 			result.Data.Protocols.Should().ContainSingle().Which.RemovedOn.Should().BeNull();
+		}
+
+		[TestCase(true)]
+		[TestCase(false)]
+		public void Both_call_payloads_keep_the_citation_and_historical_text_together(bool includeAnswers)
+		{
+			var live = AttachedProtocol(5, DepartmentId);
+			var row = new CallProtocol { DispatchProtocolId = 5, ProtocolVersionId = 12, ContentHash = "original", OverrideReason = "detail only" };
+			var data = CallProtocolsController.ConvertCitation(new CitedProtocol(live, row, "original text"), includeAnswers);
+			data.ProtocolText.Should().Be("original text");
+			data.ProtocolVersionId.Should().Be("12");
+			data.ContentHash.Should().Be("original");
+			data.OverrideReason.Should().Be(includeAnswers ? "detail only" : null);
 		}
 
 		[Test]

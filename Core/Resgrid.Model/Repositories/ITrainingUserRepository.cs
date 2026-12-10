@@ -38,7 +38,7 @@ namespace Resgrid.Model.Repositories
 		Task<int> MarkViewedAsync(int trainingUserId, DateTime utcNow, bool completeWithoutQuiz, CancellationToken cancellationToken = default);
 
 		/// <summary>Records a quiz result: the score always (T-D1), Passed apart from Complete (T-D2), CompletedOn once.</summary>
-		Task<int> RecordQuizResultAsync(int trainingUserId, double score, bool passed, int attemptCount, DateTime utcNow, CancellationToken cancellationToken = default);
+		Task<int> RecordQuizResultAsync(int trainingUserId, double score, bool passed, int attemptCount, int cycle, DateTime utcNow, CancellationToken cancellationToken = default);
 
 		Task<int> DeleteAssignmentAsync(int trainingId, int trainingUserId, CancellationToken cancellationToken = default);
 	}

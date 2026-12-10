@@ -126,10 +126,12 @@
 						@* Only an Assigned shift has a standing roster; a sign-up shift's people come from its sign-ups. *@
 						@if (Model.Shift.AssignmentType == (int)ShiftAssignmentTypes.Assigned)
 						{
+							<p id="personnelStatus" role="status" aria-live="polite" data-loading="@localizer["PersonnelLoading"]" data-failed="@localizer["PersonnelLoadFailed"]">@localizer["PersonnelLoading"]</p>
+							<button type="button" id="retryPersonnel" class="btn btn-default" hidden>@localizer["RetryPersonnel"]</button>
 							<div class="form-group">
 								<label class="col-sm-2 control-label">@localizer["NonGroupPersonnelLabel"]</label>
 								<div class="col-sm-10">
-									<select id="shiftPersonnel" name="shiftPersonnel" style="width: 100%;"></select>
+									<select multiple disabled id="shiftPersonnel" name="shiftPersonnel" style="width: 100%;"></select>
 									<span class="help-block m-b-none">@localizer["NonGroupPersonnelHelpEdit"]</span>
 								</div>
 							</div>
@@ -138,7 +140,7 @@
 								<div class="form-group">
 									<label class="col-sm-2 control-label">@group.Name</label>
 									<div class="col-sm-10">
-										<select id="groupPersonnel_@group.DepartmentGroupId" name="groupPersonnel_@group.DepartmentGroupId" class="groupPersonnelSelect" style="width: 100%;"></select>
+										<select multiple disabled id="groupPersonnel_@group.DepartmentGroupId" name="groupPersonnel_@group.DepartmentGroupId" class="groupPersonnelSelect" style="width: 100%;"></select>
 									</div>
 								</div>
 							}
@@ -155,7 +157,7 @@
 						<div class="form-group">
 							<div class="col-sm-4 col-sm-offset-2">
 								<a class="btn btn-white" asp-controller="Shifts" asp-action="Index" asp-route-area="User">@localizer["CancelButton"]</a>
-								<button class="btn btn-primary" type="submit">@localizer["UpdateShiftButton"]</button>
+								<button class="btn btn-primary" type="submit" disabled="@(Model.Shift.AssignmentType == (int)ShiftAssignmentTypes.Assigned)">@localizer["UpdateShiftButton"]</button>
 							</div>
 						</div>
 					</form>
@@ -168,6 +170,6 @@
 
 @section Scripts
 {
-	<script src="~/js/app/internal/shifts/resgrid.shifts.editshiftdetails.js"></script>
+	<script src="~/js/app/internal/shifts/resgrid.shifts.editshiftdetails.js" asp-append-version="true"></script>
 	<script src="~/js/app/internal/dispatcherdesk/resgrid.dispatcherdesk.breakplan.js" asp-append-version="true"></script>
 }

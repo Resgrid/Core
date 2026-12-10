@@ -791,7 +791,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="ApprovalStepsHelp" xml:space="preserve">
-    <value>اختر الأدوار أو الأعضاء الذين يعتمدون، بالترتيب. اتركه فارغًا لتكون هناك خطوة واحدة يمكن لأي عضو لديه صلاحية «اعتماد البروتوكولات ونشرها» البت فيها.</value>
+    <value>أضف ما يصل إلى 10 أدوار أو أعضاء بترتيب الموافقة. إذا تركت القائمة فارغة، تكفي موافقة أي شخص مخوّل.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="ApproveHeader" xml:space="preserve">
@@ -4089,5 +4089,17 @@
   <data name="LifecycleErrorManagedBySet" xml:space="preserve">
     <value>هذا البروتوكول نسخة تديرها مجموعة بروتوكولات مشترك فيها. يتغير محتواه عبر صندوق التحديثات وصفحة التخصيص الخاصة بالمجموعة؛ ألغوا الاشتراك لجعله ملكًا لكم.</value>
     <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorRestrictedAudience" xml:space="preserve">
+    <value>اختر فئة واحدة على الأقل أو اختر الجميع صراحةً.</value>
+  </data>
+  <data name="ErrorPublicationDate" xml:space="preserve">
+    <value>أدخل تاريخي بدء وانتهاء صالحين أو اترك الحقول فارغة.</value>
+  </data>
+  <data name="ProtocolDeleteConflict" xml:space="preserve">
+    <value>عدّل شخص ما هذا البروتوكول قبل حذفه. أعد تحميل الصفحة وحاول مرة أخرى.</value>
+  </data>
+  <data name="DuplicateNamedApprover" xml:space="preserve">
+    <value>اختر كل معتمد بالاسم مرة واحدة فقط.</value>
   </data>
 </root>

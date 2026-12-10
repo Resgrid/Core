@@ -315,6 +315,20 @@ namespace Resgrid.Tests.TrainingT2
 
 		#region Hosted video
 
+		[Test]
+		public async Task Locked_lessons_expose_navigation_only_and_are_absent_from_the_offline_manifest()
+		{
+			var (enrollment, video, asset) = await HostedVideoAsync(lockedBehindReading: true);
+			_world.Store.Setup(s => s.GetSizeAsync(asset.Mp4Key, It.IsAny<CancellationToken>())).ReturnsAsync(100);
+			var result = Value(await Controller().GetCourse(enrollment.LmsEnrollmentId));
+
+			var locked = result.Lessons.Single(l => l.LessonId == video.LmsLessonId);
+			locked.IsLocked.Should().BeTrue();
+			locked.AvailableOffline.Should().BeFalse();
+			locked.Captions.Should().BeEmpty();
+			Value(await Controller().GetOfflineManifest()).Data.Should().BeEmpty();
+		}
+
 		private async Task<(LmsEnrollment Enrollment, LmsLesson Video, LmsMediaAsset Asset)> HostedVideoAsync(bool lockedBehindReading = false, int status = (int)LmsMediaStatuses.Ready)
 		{
 			var asset = new LmsMediaAsset { DepartmentId = D, Status = status, HlsPrefix = "lms/31/7/hls/", Mp4Key = "lms/31/7/video.mp4", DurationSeconds = 95 };

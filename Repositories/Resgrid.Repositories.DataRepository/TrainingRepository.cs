@@ -89,6 +89,33 @@ namespace Resgrid.Repositories.DataRepository
 			}
 		}
 
+		public async Task<IEnumerable<Training>> GetAssignedTrainingsAsync(int departmentId, string userId)
+		{
+			var sql = $"SELECT t.*, u.* FROM {Tbl("Trainings")} t INNER JOIN {Tbl("TrainingUsers")} u ON u.{Col("TrainingId")} = t.{Col("TrainingId")} " +
+				$"WHERE t.{Col("DepartmentId")} = {P}DepartmentId AND u.{Col("UserId")} = {CaseInsensitive("UserId")} AND u.{Col("RemovedOn")} IS NULL " +
+				$"AND t.{Col("ArchivedOn")} IS NULL";
+			var parameters = new { DepartmentId = departmentId, UserId = userId };
+			var rows = new Dictionary<int, Training>();
+			var map = TrainingUsersMapping(rows);
+			if (_unitOfWork.Connection != null)
+				await _unitOfWork.Connection.QueryAsync(sql, map, parameters, _unitOfWork.Transaction, splitOn: "TrainingUserId");
+			else
+			{
+				using var connection = _connectionProvider.Create();
+				await connection.QueryAsync(sql, map, parameters, splitOn: "TrainingUserId");
+			}
+			return rows.Values;
+		}
+
+		public Task<IEnumerable<Training>> GetOpenCatalogAsync(int departmentId)
+		{
+			var columns = new[] { "TrainingId", "DepartmentId", "Name", "Description", "CreatedOn", "StartsOn", "DueDays", "Hours",
+				"OpenToAllMembers", "AllowSelfEnroll", "ClosedToNewAssignees" };
+			return QueryAsync<Training>($"SELECT {string.Join(", ", columns.Select(Col))} FROM {Tbl("Trainings")} " +
+				$"WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("OpenToAllMembers")} = {(IsPostgres ? "true" : "1")} AND {Col("ArchivedOn")} IS NULL",
+				new { DepartmentId = departmentId });
+		}
+
 		public async Task<Training> GetTrainingByTrainingIdAsync(int trainingId)
 		{
 			try

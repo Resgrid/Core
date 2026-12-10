@@ -303,6 +303,7 @@ namespace Resgrid.Services
 			var segments = result.Schedules.SelectMany(x => RosterResolver.SegmentsOf(x, departmentId)).ToList();
 			if (adjustmentsOn)
 				segments = await ApplySegmentAdjustmentsAsync(data, result.Schedules, segments, fromUtc, toUtc, nowUtc, cancellationToken);
+			segments.RemoveAll(s => !InWindow(s.StartsOnUtc, s.EndsOnUtc, fromUtc, toUtc));
 
 			var includeStatic = options.IncludeStatic ?? data.Policy.StaticCrewsOnDuty;
 			if (includeStatic && !options.ShiftId.HasValue)

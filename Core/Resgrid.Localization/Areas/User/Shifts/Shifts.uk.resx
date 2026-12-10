@@ -1253,4 +1253,10 @@
     <value>Перезавантажити</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="PersonnelLoading" xml:space="preserve"><value>Завантаження персоналу…</value></data>
+  <data name="PersonnelLoadFailed" xml:space="preserve"><value>Не вдалося завантажити персонал. Повторіть спробу перед збереженням.</value></data>
+  <data name="RetryPersonnel" xml:space="preserve"><value>Завантажити персонал знову</value></data>
+  <data name="PersonnelNotSaved" xml:space="preserve"><value>Дані зміни збережено. Зміни персоналу пропущено через неповне завантаження списку. Відкрийте зміну й повторіть спробу.</value></data>
+  <data name="ShiftPersonnelRefusedAfterSave" xml:space="preserve"><value>Деталі або час зміни збережено. Зміни персоналу відхилено.</value></data>
+  <data name="ShiftErrorRetryAdmission" xml:space="preserve"><value>Список персоналу зміни оновлюється. Повторіть спробу за мить.</value></data>
 </root>

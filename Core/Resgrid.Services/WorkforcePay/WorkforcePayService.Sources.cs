@@ -91,15 +91,29 @@ namespace Resgrid.Services
 		private static OnShiftHoursEntry Copy(OnShiftHoursEntry entry) => new OnShiftHoursEntry
 		{
 			UserId = entry.UserId, Staffing = entry.Staffing, DepartmentGroupId = entry.DepartmentGroupId, UnitId = entry.UnitId, Start = entry.Start, End = entry.End,
+			StartUtc = entry.StartUtc, EndUtc = entry.EndUtc,
 			Hours = entry.Hours, RosterSource = entry.RosterSource, TradedFromUserId = entry.TradedFromUserId, ShiftSignupTradeId = entry.ShiftSignupTradeId
 		};
+
+		private static (DateTime Start, DateTime End) RosterInstants(Book book, OnShiftHoursEntry entry)
+			=> (entry.StartUtc ?? book.ToUtc(entry.Start), entry.EndUtc ?? book.ToUtc(entry.End));
+
+		private static void ClipRosterEntry(Book book, OnShiftHoursEntry entry, DateTime startUtc, DateTime endUtc)
+		{
+			var (start, end) = RosterInstants(book, entry);
+			entry.StartUtc = start > startUtc ? start : startUtc;
+			entry.EndUtc = end < endUtc ? end : endUtc;
+			entry.Start = book.ToLocal(entry.StartUtc.Value);
+			entry.End = book.ToLocal(entry.EndUtc.Value);
+			entry.Hours = (entry.EndUtc.Value - entry.StartUtc.Value).TotalHours;
+		}
 
 		/// <summary>
 		/// The member's roster with the period's facts applied (the book's cached roster is never changed): a Partial narrows the occurrence it
 		/// names (the member's line in the adjustment's group, else their first line that day), as the SM4 resolver does; a filled vacancy turns
 		/// the supervisor-assigned occurrence it filled into a Callback line clipped to the vacancy, and a fill with no such occurrence (and no
 		/// rostered time over it, which already pays it) becomes its own Callback line; holdover and early relief are collected for their own
-		/// lines. On-Shift Hours applies none of these itself.
+		/// lines.
 		/// </summary>
 		private static (List<OnShiftHoursEntry> Roster, CardFacts Facts) ApplyFacts(Book book, string userId, List<OnShiftHoursEntry> roster, PeriodFacts period)
 		{
@@ -118,12 +132,8 @@ namespace Resgrid.Services
 			{
 				var own = Own(adjustment.ShiftDayId, adjustment.DepartmentGroupId);
 				if (own == null) continue;
-				var start = book.ToLocal(Utc(adjustment.StartsOnUtc));
-				var end = book.ToLocal(Utc(adjustment.EndsOnUtc));
-				if (start > own.Start) own.Start = start;
-				if (end < own.End) own.End = end;
-				if (own.End <= own.Start) mine.Remove(own);
-				else own.Hours = (own.End - own.Start).TotalHours;
+				ClipRosterEntry(book, own, Utc(adjustment.StartsOnUtc), Utc(adjustment.EndsOnUtc));
+				if (own.Hours <= 0) mine.Remove(own);
 			}
 			foreach (var adjustment in adjustments.Where(a => a.Kind == (int)ShiftSegmentAdjustmentKinds.Holdover || a.Kind == (int)ShiftSegmentAdjustmentKinds.EarlyRelief))
 			{
@@ -136,23 +146,26 @@ namespace Resgrid.Services
 
 			foreach (var vacancy in period.Filled.Where(v => v != null && Same(v.FilledByUserId, userId) && v.EndsOnUtc > v.StartsOnUtc).OrderBy(v => v.StartsOnUtc).ThenBy(v => v.StaffingVacancyId))
 			{
-				var start = book.ToLocal(Utc(vacancy.StartsOnUtc));
-				var end = book.ToLocal(Utc(vacancy.EndsOnUtc));
+				var start = Utc(vacancy.StartsOnUtc);
+				var end = Utc(vacancy.EndsOnUtc);
+				bool Overlaps(OnShiftHoursEntry entry)
+				{
+					var (entryStart, entryEnd) = RosterInstants(book, entry);
+					return Overlap(entryStart, entryEnd, start, end) > 0;
+				}
 				var assigned = vacancy.ShiftDayId.HasValue
 					? Own(vacancy.ShiftDayId.Value, vacancy.DepartmentGroupId, e => e.RosterSource == ShiftRosterSources.SupervisorAssigned && !e.IsTrade && !facts.Callbacks.Contains(e)
-						&& Overlap(e.Start, e.End, start, end) > 0)
+						&& Overlaps(e))
 					: null;
 				if (assigned != null)
 				{
-					if (start > assigned.Start) assigned.Start = start;
-					if (end < assigned.End) assigned.End = end;
-					assigned.Hours = (assigned.End - assigned.Start).TotalHours;
+					ClipRosterEntry(book, assigned, start, end);
 					facts.Callbacks.Add(assigned);
 					continue;
 				}
 				// Rostered time already over the fill pays it (the member was on duty); only uncovered fills get their own line.
-				if (mine.Any(e => Overlap(e.Start, e.End, start, end) > 0)) continue;
-				facts.Fills.Add((vacancy, start, end));
+				if (mine.Any(Overlaps)) continue;
+				facts.Fills.Add((vacancy, book.ToLocal(start), book.ToLocal(end)));
 			}
 
 			foreach (var recall in period.Recalls.Where(r => r != null && Same(r.UserId, userId)).GroupBy(r => r.RecallId).Select(g => g.OrderBy(r => r.RespondedOnUtc).First()))
@@ -183,7 +196,7 @@ namespace Resgrid.Services
 					SourceRef = "segment:" + extension.Adjustment.ShiftSegmentAdjustmentId.ToString(CultureInfo.InvariantCulture), IsSystem = true,
 					ShiftId = extension.Adjustment.ShiftId, ShiftDayId = extension.Adjustment.ShiftDayId
 				});
-				cover.Add((extension.Start, extension.End));
+				cover.Add((startUtc, endUtc));
 			}
 			foreach (var fill in facts.Fills.OrderBy(f => f.Start))
 			{
@@ -198,7 +211,7 @@ namespace Resgrid.Services
 					SourceRef = "vacancy:" + fill.Vacancy.StaffingVacancyId.ToString(CultureInfo.InvariantCulture), IsSystem = true, ShiftId = fill.Vacancy.ShiftId,
 					ShiftDayId = fill.Vacancy.ShiftDayId
 				});
-				cover.Add((fill.Start, fill.End));
+				cover.Add((startUtc, endUtc));
 			}
 			return cover;
 		}
@@ -216,10 +229,11 @@ namespace Resgrid.Services
 			var minimum = rules.FirstOrDefault(r => r.Enabled && r.Kind == (int)PayRuleKinds.CallbackMinimum && r.Hours > 0);
 			foreach (var recall in facts.Recalls.OrderBy(r => r.RespondedOnUtc))
 			{
-				var at = book.ToLocal(Utc(recall.RespondedOnUtc));
+				var instant = Utc(recall.RespondedOnUtc);
+				var at = book.ToLocal(instant);
 				if (!period.Contains(at)) continue;
-				if (onDuty.Any(w => w.Start <= at && at < w.End)) continue;
-				if (punched.Any(p => Overlap(p.Start, p.End, at.AddHours(-1), at.AddHours(12)) > 0)) continue;
+				if (onDuty.Any(w => w.Start <= instant && instant < w.End)) continue;
+				if (punched.Any(p => Overlap(p.Start, p.End, instant.AddHours(-1), instant.AddHours(12)) > 0)) continue;
 				var reference = "recall:" + recall.RecallId.ToString(CultureInfo.InvariantCulture);
 				notes.Add(new PayFinding
 				{
@@ -227,7 +241,7 @@ namespace Resgrid.Services
 					Date = at.Date, RuleSetVersion = ruleSet?.Version ?? 0
 				});
 				if (minimum == null) continue;
-				var startUtc = Utc(recall.RespondedOnUtc);
+				var startUtc = instant;
 				desired.Add(new WorkforceTimeEntry
 				{
 					WorkDate = at.Date, StartsOnUtc = startUtc, EndsOnUtc = startUtc.AddHours((double)minimum.Hours.Value), Hours = Round(minimum.Hours.Value),
@@ -312,7 +326,7 @@ namespace Resgrid.Services
 		private static void GeofenceFindings(Book book, PayPeriod period, WorkforcePayRuleSet ruleSet, List<WorkforceTimePunch> punches, List<PayFinding> notes)
 		{
 			if ((ruleSet?.GeofenceMode ?? 0) == (int)TimeClockGeofenceModes.Off) return;
-			foreach (var punch in EffectivePunches(punches).Where(p => p.GeofenceResult == (int)PunchGeofenceResults.Outside))
+			foreach (var punch in punches.Where(p => p.GeofenceResult == (int)PunchGeofenceResults.Outside))
 			{
 				var local = book.ToLocal(punch.PunchedOn);
 				if (!period.Contains(local)) continue;

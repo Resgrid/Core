@@ -106,8 +106,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 		}
 
 		/// <summary>
-		/// Gets a single protocol by id when the caller may read it. A deleted protocol is still returned inside its department
-		/// (calls that cite it keep showing it); a draft or an out-of-audience protocol is a 404 for members.
+		/// Gets a readable library protocol. Deleted protocols remain available through their historical call citations.
 		/// </summary>
 		[HttpGet("GetProtocol")]
 		[ProducesResponseType(StatusCodes.Status200OK)]
@@ -199,10 +198,11 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 			details.LoggedOnUtc = at;
 			var context = await _protocolsService.BuildCallContextWithFactsAsync(DepartmentId, priority, callTypeId, type, details);
-			var matches = await _protocolsService.GetProtocolsForCallAsync(DepartmentId, context);
+			var matches = (await _protocolsService.GetProtocolsForCallAsync(DepartmentId, UserId, context))
+				.Where(m => !onCall.Contains(m.Protocol.DispatchProtocolId)).ToList();
 
 			var result = new GetProtocolsForCallResult();
-			foreach (var match in matches.Where(x => !onCall.Contains(x.Protocol.DispatchProtocolId)))
+			foreach (var match in matches)
 			{
 				result.Data.Add(new ProtocolCallMatchData
 				{
@@ -301,26 +301,38 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 			var wasDisabled = current.IsDisabled;
 			var before = Snapshot(current);
-			var saved = await _protocolsService.UpdateProtocolAsync(edited, removeIds, UserId, cancellationToken);
+			if (_library == null) return StatusCode(StatusCodes.Status503ServiceUnavailable);
+			ProtocolDraftInput content = null;
+			ProtocolVersion draft = null;
+			if (input.ProtocolText != null && !string.Equals(StringHelpers.SanitizeHtmlForStorage(input.ProtocolText), current.ProtocolText, StringComparison.Ordinal))
+			{
+				draft = await _library.GetOpenDraftAsync(DepartmentId, current.DispatchProtocolId);
+				content = new ProtocolDraftInput
+				{
+					ContentHtml = input.ProtocolText,
+					ChangeSummary = draft?.ChangeSummary,
+					RequiresAcknowledgment = draft?.RequiresAcknowledgment ?? ProtocolKindRules.AcknowledgmentByDefault(current.Kind),
+					Locale = draft?.Locale,
+					ExpectedRowVersion = draft?.RowVersion ?? 0
+				};
+			}
+
+			var outcome = await _library.EditAsync(await ReaderAsync(), new ProtocolEditRequest
+			{
+				Protocol = edited, RemoveAttachmentIds = removeIds, ExpectedRowVersion = current.RowVersion,
+				Draft = content, ExpectedDraftId = draft?.ProtocolVersionId
+			}, cancellationToken);
+			if (!outcome.Succeeded)
+			{
+				if (outcome.Error == ProtocolLifecycleErrors.NotAuthorized) return StatusCode(StatusCodes.Status403Forbidden);
+				var refused = Refused(new List<string> { outcome.Error.ToString() });
+				if (outcome.Error == ProtocolLifecycleErrors.StaleCopy) return Conflict(refused);
+				return BadRequest(refused);
+			}
+			var saved = outcome.Protocol;
 			Audit(AuditLogTypes.ProtocolUpdated, before, saved);
 			if (wasDisabled != saved.IsDisabled)
 				Audit(saved.IsDisabled ? AuditLogTypes.ProtocolDisabled : AuditLogTypes.ProtocolEnabled, before, saved);
-
-			// The text is the draft's (an older client sending the same text it read changes nothing in force).
-			if (_library != null && input.ProtocolText != null && !string.Equals(StringHelpers.SanitizeHtmlForStorage(input.ProtocolText), current.ProtocolText, StringComparison.Ordinal))
-			{
-				var reader = await ReaderAsync();
-				var draft = await _library.GetOpenDraftAsync(DepartmentId, current.DispatchProtocolId);
-				if (draft == null || draft.Status == (int)ProtocolVersionStatuses.Draft)
-					await _library.SaveDraftAsync(reader, current.DispatchProtocolId, new ProtocolDraftInput
-					{
-						ContentHtml = input.ProtocolText,
-						ChangeSummary = draft?.ChangeSummary,
-						RequiresAcknowledgment = draft?.RequiresAcknowledgment ?? ProtocolKindRules.AcknowledgmentByDefault(current.Kind),
-						Locale = draft?.Locale,
-						ExpectedRowVersion = draft?.RowVersion ?? 0
-					}, cancellationToken);
-			}
 
 			return Ok(Saved(saved));
 		}

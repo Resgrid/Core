@@ -374,7 +374,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 				return NotFound();
 
 			// Labor rules (Shifts SM4): Warn/Info go ahead with the findings; RequireReason waits for LaborRuleReason; Block refuses.
-			var laborGate = await LaborRuleGateAsync(shiftDay.ShiftDayId, UserId, LaborRulePoints.SignUp, input.LaborRuleReason, cancellationToken);
+			var signup = await _shiftsService.SignupUserForShiftDayAsync(shiftDay.ShiftDayId, input.GroupId, UserId, cancellationToken, input.LaborRuleReason);
+			var laborGate = signup.LaborGate ?? LaborRuleGate.Open;
 			result.LaborRuleFindings = LaborRuleApi.FindingsData(laborGate);
 			if (!laborGate.Proceeds)
 			{
@@ -385,14 +386,11 @@ namespace Resgrid.Web.Services.Controllers.v4
 				return result;
 			}
 
-			var signup = await _shiftsService.SignupUserForShiftDayAsync(shiftDay.ShiftDayId, input.GroupId, UserId, cancellationToken);
-
 			if (signup.Success)
 			{
 				result.Id = signup.Item.ShiftSignupId.ToString();
 				result.ApprovalPending = signup.Item.ApprovalPending;
 				result.Status = ResponseHelper.Created;
-				await _laborRulesService.CompleteGateAsync(laborGate, UserId, cancellationToken);
 			}
 			else
 			{
@@ -1014,14 +1012,10 @@ namespace Resgrid.Web.Services.Controllers.v4
 			if (!scope.CanManageShiftGroup(shift, input.GroupId > 0 ? input.GroupId : (int?)null))
 				return OperationResult(ShiftActionErrors.NotAllowed);
 
-			var laborGate = await LaborRuleGateAsync(input.ShiftDayId, input.UserId, LaborRulePoints.Assign, input.LaborRuleReason, cancellationToken);
+			var assigned = await _shiftsService.AssignUserToShiftDayAsync(input.ShiftDayId, input.UserId, input.GroupId, UserId, cancellationToken, input.LaborRuleReason);
+			var laborGate = assigned.LaborGate ?? LaborRuleGate.Open;
 			if (!laborGate.Proceeds)
 				return LaborRuleRefusal(laborGate);
-
-			var assigned = await _shiftsService.AssignUserToShiftDayAsync(input.ShiftDayId, input.UserId, input.GroupId, UserId, cancellationToken);
-
-			if (assigned.Success)
-				await _laborRulesService.CompleteGateAsync(laborGate, UserId, cancellationToken);
 
 			return WithLaborRuleFindings(assigned.Success
 				? OperationResult(ShiftActionErrors.None, assigned.Item.ShiftSignupId.ToString(), status: ResponseHelper.Created)
@@ -1770,13 +1764,6 @@ namespace Resgrid.Web.Services.Controllers.v4
 			return false;
 		}
 
-		/// <summary>The labor rule gate for <paramref name="memberUserId"/> working <paramref name="shiftDayId"/> (open when labor rules are off).</summary>
-		private async Task<LaborRuleGate> LaborRuleGateAsync(int shiftDayId, string memberUserId, LaborRulePoints point, string reason, CancellationToken cancellationToken)
-		{
-			var input = await _laborRulesService.BuildShiftDayInputAsync(DepartmentId, shiftDayId, memberUserId, point, cancellationToken);
-			return input == null ? LaborRuleGate.Open : await _laborRulesService.GateAsync(new[] { input }, UserId, reason, cancellationToken) ?? LaborRuleGate.Open;
-		}
-
 		/// <summary>The labor rule gate of completing <paramref name="trade"/>: whoever receives a day, in place of the day they give.</summary>
 		private async Task<LaborRuleGate> LaborRuleTradeGateAsync(ShiftSignupTrade trade, string takerUserId, int? targetShiftSignupId, string reason, CancellationToken cancellationToken)
 		{
@@ -1855,6 +1842,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 				case ShiftActionErrors.AlreadyWaitlisted: return "already_waitlisted";
 				case ShiftActionErrors.SeatAvailable: return "seat_available";
 				case ShiftActionErrors.NotOnWaitlist: return "not_on_waitlist";
+				case ShiftActionErrors.RetryAdmission: return "retry_admission";
 				default: return "invalid_request";
 			}
 		}

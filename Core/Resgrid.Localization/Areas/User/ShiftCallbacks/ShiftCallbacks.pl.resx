@@ -1409,4 +1409,5 @@
   <data name="TabMyLists" xml:space="preserve">
     <value>Moje listy</value>
   </data>
+  <data name="Error.RetryAdmission" xml:space="preserve"><value>Grafik zmiany jest aktualnie zajęty. Spróbuj ponownie za chwilę.</value></data>
 </root>

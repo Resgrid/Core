@@ -597,11 +597,20 @@ namespace Resgrid.Services
 			if (plan.Scope == RosterChangeScopes.FromThisDayOn)
 				await WriteStandingAsync(ctx, plan, cancellationToken);
 			else
-				await WriteDaysAsync(ctx, plan, note, cancellationToken);
+			{
+				var refused = await WriteDaysAsync(ctx, plan, note, laborRuleReason, cancellationToken);
+				if (refused != null)
+				{
+					outcome.LaborGate = refused;
+					outcome.RequiresReason = refused.Outcome == LaborRuleGateOutcomes.ReasonRequired;
+					outcome.Blocked = refused.Outcome == LaborRuleGateOutcomes.Blocked;
+					outcome.Error = outcome.Blocked ? RosterChangeReasons.LaborRuleBlocked : RosterChangeReasons.RequiresReason;
+				}
+			}
 
-			outcome.Applied = true;
+			outcome.Applied = outcome.Success || plan.Items.Any(x => x.State == RosterChangeItemStates.Applied);
 
-			if (gate != null && gate.Items.Any() && plan.Items.Any(x => x.State == RosterChangeItemStates.Applied))
+			if (plan.Scope == RosterChangeScopes.FromThisDayOn && gate != null && gate.Items.Any() && plan.Items.Any(x => x.State == RosterChangeItemStates.Applied))
 			{
 				try
 				{
@@ -704,11 +713,12 @@ namespace Resgrid.Services
 		}
 
 		/// <summary>Day-level writes one by one: additions, then moves, then removals (a removal promotes the waitlist into a seat nobody else is taking).</summary>
-		private async Task WriteDaysAsync(Context ctx, Plan plan, string note, CancellationToken cancellationToken)
+		private async Task<LaborRuleGate> WriteDaysAsync(Context ctx, Plan plan, string note, string laborRuleReason, CancellationToken cancellationToken)
 		{
 			var order = plan.Items.Where(x => x.State == RosterChangeItemStates.Apply && x.ShiftDayId.HasValue)
 				.OrderBy(x => x.Kind == RosterChangeKinds.Add ? 0 : x.Kind == RosterChangeKinds.Move ? 1 : 2).ThenBy(x => x.Date).ToList();
 			var trimmedNote = String.IsNullOrWhiteSpace(note) ? null : note.Trim();
+			LaborRuleGate refused = null;
 
 			foreach (var item in order)
 			{
@@ -718,14 +728,17 @@ namespace Resgrid.Services
 				try
 				{
 					ShiftActionErrors error;
+					ShiftActionResult<ShiftSignup> admission = null;
 					switch (item.Kind)
 					{
 						case RosterChangeKinds.Add:
-							error = (await _shiftsService.AssignUserToShiftDayAsync(shiftDayId, item.UserId, item.ToGroupId, ctx.Actor.UserId, cancellationToken)).Error;
+							admission = await _shiftsService.AssignUserToShiftDayAsync(shiftDayId, item.UserId, item.ToGroupId, ctx.Actor.UserId, cancellationToken, laborRuleReason);
+							error = admission.Error;
 							break;
 						case RosterChangeKinds.Move:
-							error = (await _shiftsService.MoveUserOnShiftDayAsync(shiftDayId, item.UserId, item.FromGroupId, item.ToGroupId, ctx.Actor.UserId,
-								trimmedNote, cancellationToken)).Error;
+							admission = await _shiftsService.MoveUserOnShiftDayAsync(shiftDayId, item.UserId, item.FromGroupId, item.ToGroupId, ctx.Actor.UserId,
+								trimmedNote, cancellationToken, laborRuleReason);
+							error = admission.Error;
 							break;
 						default:
 							error = item.FromGroupId.HasValue
@@ -735,7 +748,15 @@ namespace Resgrid.Services
 							break;
 					}
 
-					Written(item, error);
+					if (admission?.LaborGate is { Proceeds: false } gate)
+					{
+						Mark(item, RosterChangeItemStates.Blocked, gate.Outcome == LaborRuleGateOutcomes.ReasonRequired
+							? RosterChangeReasons.RequiresReason : RosterChangeReasons.LaborRuleBlocked);
+						refused ??= new LaborRuleGate { Reason = gate.Reason };
+						refused.Items.AddRange(gate.Items);
+					}
+					else
+						Written(item, error);
 				}
 				catch (OperationCanceledException)
 				{
@@ -747,6 +768,7 @@ namespace Resgrid.Services
 					Mark(item, RosterChangeItemStates.Failed, RosterChangeReasons.Failed);
 				}
 			}
+			return refused;
 		}
 
 		/// <summary>Every permanent change of the request in one standing roster edit (one transaction, published once).</summary>

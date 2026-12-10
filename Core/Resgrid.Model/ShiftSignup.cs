@@ -65,6 +65,11 @@ namespace Resgrid.Model
 		/// </summary>
 		public int Kind { get; set; }
 
+		/// <summary>The accepted vacancy window, when this assignment covers a specific part of a shift.</summary>
+		public DateTime? AssignedStartsOnUtc { get; set; }
+
+		public DateTime? AssignedEndsOnUtc { get; set; }
+
 		public bool IsRemoval() => Kind == (int)ShiftSignupKinds.Removal;
 
 		[NotMapped]

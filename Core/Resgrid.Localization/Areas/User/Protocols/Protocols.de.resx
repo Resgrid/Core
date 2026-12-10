@@ -791,7 +791,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="ApprovalStepsHelp" xml:space="preserve">
-    <value>Wählen Sie die Rollen oder Mitglieder, die genehmigen, in der gewünschten Reihenfolge. Leer lassen für einen einzigen Schritt, den jedes Mitglied mit der Berechtigung zum Genehmigen von Protokollen entscheiden kann.</value>
+    <value>Fügen Sie bis zu 10 Rollen oder Mitglieder in der Genehmigungsreihenfolge hinzu. Ohne Auswahl genügt eine beliebige genehmigungsberechtigte Person.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="ApproveHeader" xml:space="preserve">
@@ -4089,5 +4089,17 @@
   <data name="LifecycleErrorManagedBySet" xml:space="preserve">
     <value>Dieses Protokoll ist eine Kopie, die von einer abonnierten Protokollsammlung verwaltet wird. Sein Inhalt ändert sich über den Aktualisierungseingang und die Anpassungsseite der Sammlung; beenden Sie das Abonnement, um es zu Ihrem eigenen zu machen.</value>
     <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorRestrictedAudience" xml:space="preserve">
+    <value>Wählen Sie mindestens eine Zielgruppe oder ausdrücklich alle aus.</value>
+  </data>
+  <data name="ErrorPublicationDate" xml:space="preserve">
+    <value>Geben Sie gültige Daten für Beginn und Ablauf ein oder lassen Sie die Felder leer.</value>
+  </data>
+  <data name="ProtocolDeleteConflict" xml:space="preserve">
+    <value>Das Protokoll wurde vor dem Löschen geändert. Laden Sie die Seite neu und versuchen Sie es erneut.</value>
+  </data>
+  <data name="DuplicateNamedApprover" xml:space="preserve">
+    <value>Wählen Sie jede namentlich benannte Person nur einmal zur Genehmigung aus.</value>
   </data>
 </root>

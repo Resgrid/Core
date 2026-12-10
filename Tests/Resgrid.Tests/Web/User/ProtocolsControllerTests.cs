@@ -54,10 +54,6 @@ namespace Resgrid.Tests.Web.User
 			_library = new Mock<IProtocolLibraryService>();
 			_analytics = new Mock<IProtocolAnalyticsService>();
 			_library.Setup(x => x.GetSettingsAsync(DepartmentId)).ReturnsAsync(new ProtocolLibrarySettings());
-			_library.Setup(x => x.UpdateLibraryFieldsAsync(It.IsAny<ProtocolReader>(), It.IsAny<int>(), It.IsAny<ProtocolLibraryFields>(), It.IsAny<long>(), It.IsAny<CancellationToken>()))
-				.ReturnsAsync(new ProtocolLifecycleResult());
-			_library.Setup(x => x.SetAudienceAsync(It.IsAny<ProtocolReader>(), It.IsAny<int>(), It.IsAny<IEnumerable<IContentAudienceRule>>(), It.IsAny<CancellationToken>()))
-				.ReturnsAsync(new ProtocolLifecycleResult());
 			_library.Setup(x => x.SaveDraftAsync(It.IsAny<ProtocolReader>(), It.IsAny<int>(), It.IsAny<ProtocolDraftInput>(), It.IsAny<CancellationToken>()))
 				.ReturnsAsync((ProtocolReader _, int id, ProtocolDraftInput input, CancellationToken __) => new ProtocolLifecycleResult
 				{
@@ -228,14 +224,64 @@ namespace Resgrid.Tests.Web.User
 		}
 
 		[Test]
+		public async Task Restricted_without_recipients_does_not_replace_the_existing_audience()
+		{
+			_protocolsService.Setup(x => x.GetProtocolByIdAsync(50)).ReturnsAsync(Existing());
+			var model = new ProtocolEditorModel { Name = "Cardiac", Code = "CARD", Library = new ProtocolLibraryEditorFields { AudienceEveryone = false } };
+			(await _controller.Edit(50, model, null)).Should().BeOfType<ViewResult>();
+			_controller.ModelState.IsValid.Should().BeFalse();
+			_library.Verify(x => x.EditAsync(It.IsAny<ProtocolReader>(), It.IsAny<ProtocolEditRequest>(), It.IsAny<CancellationToken>()), Times.Never);
+		}
+
+		[Test]
+		public async Task Category_save_preserves_the_posted_member_and_role_sequence()
+		{
+			_departments.Setup(x => x.GetDepartmentMemberAsync("member", DepartmentId, false))
+				.ReturnsAsync(new DepartmentMember { DepartmentId = DepartmentId, UserId = "member" });
+			ProtocolCategory saved = null;
+			_library.Setup(x => x.SaveCategoryAsync(DepartmentId, It.IsAny<ProtocolCategory>(), UserId, It.IsAny<CancellationToken>()))
+				.ReturnsAsync((int _, ProtocolCategory category, string user, CancellationToken ct) => saved = category);
+			await _controller.SaveCategory(new ProtocolCategoryInput { Name = "Reviews", Approvers = new List<string> { "r:8", "u:member", "r:8" } });
+			saved.ApprovalSteps[0].ApproverRoleId.Should().Be(8);
+			saved.ApprovalSteps[1].ApproverUserId.Should().Be("member");
+			saved.ApprovalSteps[2].ApproverRoleId.Should().Be(8);
+		}
+
+		[Test]
+		public async Task Category_save_rejects_a_duplicate_named_approver()
+		{
+			_departments.Setup(x => x.GetDepartmentMemberAsync(It.IsAny<string>(), DepartmentId, false))
+				.ReturnsAsync((string user, int departmentId, bool _) => new DepartmentMember { DepartmentId = departmentId, UserId = user });
+			var result = await _controller.SaveCategory(new ProtocolCategoryInput { Name = "Reviews", Approvers = new List<string> { "u:member", "u:MEMBER" } });
+
+			result.Should().BeOfType<RedirectToActionResult>();
+			_controller.TempData["ProtocolError"].Should().Be("DuplicateNamedApprover");
+			_library.Verify(x => x.SaveCategoryAsync(DepartmentId, It.IsAny<ProtocolCategory>(), UserId, It.IsAny<CancellationToken>()), Times.Never);
+		}
+
+		[TestCase("12:00", null)]
+		[TestCase("2027-03-14T02:30", null)]
+		[TestCase("invalid", null)]
+		[TestCase(null, "invalid")]
+		public async Task Invalid_dates_cannot_publish(string effective, string expires)
+		{
+			await _controller.Publish(1, true, "Change", effective, expires);
+			_library.Verify(x => x.PublishAsync(It.IsAny<ProtocolReader>(), It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<string>(), It.IsAny<DateTime?>(), It.IsAny<DateTime?>(), It.IsAny<CancellationToken>()), Times.Never);
+		}
+
+		[Test]
 		public async Task Edit_updates_children_in_place_by_id()
 		{
 			_protocolsService.Setup(x => x.GetProtocolByIdAsync(50)).ReturnsAsync(Existing());
 			DispatchProtocol edited = null;
 			List<int> removed = null;
-			_protocolsService.Setup(x => x.UpdateProtocolAsync(It.IsAny<DispatchProtocol>(), It.IsAny<IEnumerable<int>>(), UserId, It.IsAny<CancellationToken>()))
-				.Callback<DispatchProtocol, IEnumerable<int>, string, CancellationToken>((p, r, _, __) => { edited = p; removed = r.ToList(); })
-				.ReturnsAsync((DispatchProtocol p, IEnumerable<int> _, string __, CancellationToken ___) => p);
+			_library.Setup(x => x.EditAsync(It.IsAny<ProtocolReader>(), It.IsAny<ProtocolEditRequest>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync((ProtocolReader _, ProtocolEditRequest edit, CancellationToken __) =>
+				{
+					edited = edit.Protocol;
+					removed = edit.RemoveAttachmentIds.ToList();
+					return new ProtocolLifecycleResult { Protocol = edited };
+				});
 
 			var model = new ProtocolEditorModel
 			{

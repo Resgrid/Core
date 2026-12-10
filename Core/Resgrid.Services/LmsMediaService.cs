@@ -35,6 +35,7 @@ namespace Resgrid.Services
 		private readonly ILmsVideoTranscoder _transcoder;
 		private readonly ILmsMediaAssetsRepository _assets;
 		private readonly ILmsLessonsRepository _lessons;
+		private readonly ILmsLessonProgressRepository _progress;
 		private readonly ILmsEnrollmentsRepository _enrollments;
 		private readonly ILmsCourseVersionsRepository _versions;
 		private readonly ILmsCoursesRepository _courses;
@@ -45,12 +46,13 @@ namespace Resgrid.Services
 
 		public LmsMediaService(ILmsMediaStore store, ILmsVideoTranscoder transcoder, ILmsMediaAssetsRepository assets, ILmsLessonsRepository lessons,
 			ILmsEnrollmentsRepository enrollments, ILmsCourseVersionsRepository versions, ILmsCoursesRepository courses, ILmsCourseOwnersRepository owners,
-			ILmsDepartmentStatesRepository states, ILmsGateService gate, IEventAggregator eventAggregator)
+			ILmsDepartmentStatesRepository states, ILmsGateService gate, IEventAggregator eventAggregator, ILmsLessonProgressRepository progress)
 		{
 			_store = store;
 			_transcoder = transcoder;
 			_assets = assets;
 			_lessons = lessons;
+			_progress = progress;
 			_enrollments = enrollments;
 			_versions = versions;
 			_courses = courses;
@@ -263,45 +265,52 @@ namespace Resgrid.Services
 			if (!IsStoreConfigured)
 				return result;
 
-			bool? seated = null;
-			foreach (var enrollment in (await _enrollments.GetForUserAsync(departmentId, userId) ?? new List<LmsEnrollment>()).Where(e => e.IsOpen))
+			var enrollments = (await _enrollments.GetForUserAsync(departmentId, userId) ?? []).Where(e => e.IsOpen).ToList();
+			if (enrollments.Count == 0)
+				return result;
+			var courses = (await _courses.GetVisibleByIdsAsync(departmentId, enrollments.Select(e => e.LmsCourseId))).ToDictionary(c => c.LmsCourseId);
+			enrollments = enrollments.Where(e => courses.TryGetValue(e.LmsCourseId, out var course) && !course.IsSystem &&
+				LmsLapseRules.CanStreamHostedVideo(departmentGate.For(e.LmsCourseId), utcNow) &&
+				LmsLapseRules.CanRun(departmentGate.For(e.LmsCourseId), false, e, utcNow)).ToList();
+			if (enrollments.Count == 0 || (LmsLearnerSeats.Needed(false, userId) && !await _gate.HoldsLearnerSeatAsync(departmentId, userId)))
+				return result;
+
+			var lessons = (await _lessons.GetProgressOutlineAsync(departmentId, enrollments.Select(e => e.LmsCourseVersionId))).ToLookup(l => l.LmsCourseVersionId);
+			var progress = (await _progress.GetForEnrollmentsAsync(departmentId, enrollments.Select(e => e.LmsEnrollmentId))).ToLookup(p => p.LmsEnrollmentId);
+			var playable = new List<(LmsEnrollment Enrollment, LmsLesson Lesson)>();
+			foreach (var enrollment in enrollments)
 			{
-				var course = await _courses.GetVisibleByIdAsync(departmentId, enrollment.LmsCourseId);
-				// A sponsored set copy streams under the sponsor's add-on (round 10 A3); every other course under the department's own.
-				var gate = departmentGate.For(enrollment.LmsCourseId);
-				if (course == null || course.IsSystem || !LmsLapseRules.CanStreamHostedVideo(gate, utcNow) || !LmsLapseRules.CanRun(gate, false, enrollment, utcNow))
+				var outline = lessons[enrollment.LmsCourseVersionId];
+				var locked = LmsLearnerService.LockedLessons(outline, progress[enrollment.LmsEnrollmentId].ToDictionary(p => p.LmsLessonId));
+				playable.AddRange(outline.Where(l => !locked.Contains(l.LmsLessonId) && l.Kind == (int)LmsLessonKinds.Video &&
+					l.VideoSource == (int)LmsVideoSources.Hosted && l.AvailableOffline && l.LmsMediaAssetId.HasValue).Select(l => (enrollment, l)));
+			}
+
+			var assets = (await _assets.GetByIdsAsync(departmentId, playable.Select(p => p.Lesson.LmsMediaAssetId.Value)))
+				.Where(a => a.Status == (int)LmsMediaStatuses.Ready && !string.IsNullOrWhiteSpace(a.Mp4Key)).ToDictionary(a => a.LmsMediaAssetId);
+			var sizes = new System.Collections.Concurrent.ConcurrentDictionary<string, long>(StringComparer.Ordinal);
+			// Existing renditions have no persisted size. Read each legacy object once with bounded concurrency.
+			await Parallel.ForEachAsync(assets.Values.Where(a => !a.Mp4Bytes.HasValue).Select(a => a.Mp4Key).Distinct(),
+				new ParallelOptions { MaxDegreeOfParallelism = 4 }, async (key, ct) => { sizes[key] = await _store.GetSizeAsync(key, ct) ?? 0; });
+			foreach (var (enrollment, lesson) in playable)
+			{
+				if (!assets.TryGetValue(lesson.LmsMediaAssetId.Value, out var asset))
 					continue;
-				// Round 10 A7: hosted video of a department course goes only to a member holding an LMS seat (one read per request).
-				if (LmsLearnerSeats.Needed(course, userId))
+				var maxBytes = lesson.OfflineMaxBytes ?? Config.LmsConfig.DefaultOfflineMaxBytes;
+				var size = asset.Mp4Bytes ?? sizes.GetValueOrDefault(asset.Mp4Key);
+				if (size <= 0 || size > maxBytes)
+					continue;
+				result.Add(new LmsOfflineVideo
 				{
-					seated ??= await _gate.HoldsLearnerSeatAsync(departmentId, userId);
-					if (seated != true)
-						return result;
-				}
-				foreach (var lesson in (await _lessons.GetForVersionAsync(departmentId, enrollment.LmsCourseVersionId) ?? new List<LmsLesson>())
-					.Where(l => l.Kind == (int)LmsLessonKinds.Video && l.VideoSource == (int)LmsVideoSources.Hosted && l.AvailableOffline && l.LmsMediaAssetId.HasValue))
-				{
-					var asset = await _assets.GetByIdForDepartmentAsync(departmentId, lesson.LmsMediaAssetId.Value);
-					var maxBytes = lesson.OfflineMaxBytes ?? Config.LmsConfig.DefaultOfflineMaxBytes;
-					if (asset == null || string.IsNullOrWhiteSpace(asset.Mp4Key))
-						continue;
-					var size = await _store.GetSizeAsync(asset.Mp4Key) ?? 0;
-					// One rendition per device, never more than the lesson's cap (R-C9): a larger rendition is not offered offline.
-					if (size <= 0 || size > maxBytes)
-						continue;
-					var urlExpires = utcNow.AddMinutes(Math.Max(5, Config.LmsConfig.SignedUrlMinutes));
-					result.Add(new LmsOfflineVideo
-					{
-						LmsEnrollmentId = enrollment.LmsEnrollmentId,
-						LmsLessonId = lesson.LmsLessonId,
-						Title = lesson.Title,
-						Url = await GetSignedMp4UrlAsync(gate, asset, utcNow),
-						Bytes = size,
-						MaxBytes = maxBytes,
-						UrlExpiresOn = urlExpires,
-						CacheExpiresOn = utcNow.AddDays(lesson.OfflineExpiryDays ?? Config.LmsConfig.DefaultOfflineExpiryDays)
-					});
-				}
+					LmsEnrollmentId = enrollment.LmsEnrollmentId,
+					LmsLessonId = lesson.LmsLessonId,
+					Title = lesson.Title,
+					Url = await GetSignedMp4UrlAsync(departmentGate.For(enrollment.LmsCourseId), asset, utcNow),
+					Bytes = size,
+					MaxBytes = maxBytes,
+					UrlExpiresOn = utcNow.AddMinutes(Math.Max(5, Config.LmsConfig.SignedUrlMinutes)),
+					CacheExpiresOn = utcNow.AddDays(lesson.OfflineExpiryDays ?? Config.LmsConfig.DefaultOfflineExpiryDays)
+				});
 			}
 			return result.Where(v => v.Url != null).ToList();
 		}
@@ -354,10 +363,14 @@ namespace Resgrid.Services
 					using (var stream = System.IO.File.OpenRead(path))
 					{
 						bytes += stream.Length;
+						var length = stream.Length;
 						await _store.PutAsync(key, stream, ContentTypeFor(relative), cancellationToken);
+						if (key.EndsWith("/video.mp4", StringComparison.OrdinalIgnoreCase) && !relative.Contains('/'))
+						{
+							asset.Mp4Key = key;
+							asset.Mp4Bytes = length;
+						}
 					}
-					if (key.EndsWith("video.mp4", StringComparison.OrdinalIgnoreCase))
-						asset.Mp4Key = key;
 				}
 
 				asset.HlsPrefix = prefix;

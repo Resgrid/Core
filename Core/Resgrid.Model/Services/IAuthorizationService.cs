@@ -387,6 +387,14 @@ namespace Resgrid.Model.Services
 
 		Task<bool> CanUserCheckInToCalendarEventAsync(string userId, int calendarItemId);
 
+		/// <summary>
+		/// Whether the user may answer an event's signup or RSVP (text reply, chatbot, inbox prompt): the event takes
+		/// signups and the user is a current member of its department. Unlike <see cref="CanUserCheckInToCalendarEventAsync"/>
+		/// it does not depend on the event's check-in mode: whether a member is coming is a different question from who
+		/// may record attendance on the day.
+		/// </summary>
+		Task<bool> CanUserRsvpToCalendarEventAsync(string userId, int calendarItemId);
+
 		Task<bool> CanUserAdminCheckInCalendarEventAsync(string userId, int calendarItemId, string targetUserId);
 
 		Task<bool> CanUserEditCalendarCheckInAsync(string userId, string checkInId);

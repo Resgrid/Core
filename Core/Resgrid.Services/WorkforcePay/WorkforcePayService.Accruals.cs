@@ -391,20 +391,22 @@ namespace Resgrid.Services
 		public async Task<WorkforcePunchStatus> GetPunchStatusAsync(WorkforcePayActor actor) => await PunchStatusAsync(await ReadGateAsync(actor), null);
 
 		/// <summary>The clock status of <paramref name="userId"/> (null: the acting member); the caller has already authorized the read.</summary>
-		private async Task<WorkforcePunchStatus> PunchStatusAsync(Ctx ctx, string userId)
+		private async Task<WorkforcePunchStatus> PunchStatusAsync(Ctx ctx, string userId, int? checkedMode = null)
 		{
 			var subject = string.IsNullOrWhiteSpace(userId) ? ctx.UserId : userId;
 			var status = new WorkforcePunchStatus { Enabled = ctx.TimeClock && ctx.Licensed && (Same(subject, ctx.UserId) ? ctx.Seated : ctx.Access.HoldsSeat(subject)) };
 			if (!ctx.TimeClock) return status;
-			var punches = EffectivePunches(await _rows.ListAsync<WorkforceTimePunch>(ctx.DepartmentId, new { UserId = subject }, 0, 200, true));
-			foreach (var punch in punches) punch.Content = null;
-			var last = punches.LastOrDefault();
 			var today = TodayLocal(ctx.Department);
+			var punches = await _rows.EffectivePunchesAsync(ctx.DepartmentId, subject, today.DepartmentLocalToUtc(ctx.Department),
+				today.AddDays(1).DepartmentLocalToUtc(ctx.Department));
+			foreach (var punch in punches) punch.Content = null;
+			var last = (await _rows.EffectivePunchesAsync(ctx.DepartmentId, subject, null, null, single: true, newestFirst: true)).FirstOrDefault();
+			if (last != null) last.Content = null;
 			status.LastPunch = last;
 			status.LastPunchLocal = last?.PunchedOn.TimeConverter(ctx.Department);
 			status.ClockedIn = last?.Kind == (int)TimePunchKinds.In;
 			status.Today = punches.Where(p => p.PunchedOn.TimeConverter(ctx.Department).Date == today).ToList();
-			status.GeofenceMode = (await ClockRuleSetAsync(ctx, subject))?.GeofenceMode ?? (int)TimeClockGeofenceModes.Off;
+			status.GeofenceMode = checkedMode ?? (await ClockRuleSetAsync(ctx, subject))?.GeofenceMode ?? (int)TimeClockGeofenceModes.Off;
 			status.LastPunchOutsideGeofence = last?.GeofenceResult == (int)PunchGeofenceResults.Outside;
 			return status;
 		}
@@ -435,26 +437,26 @@ namespace Resgrid.Services
 					? input.Source : (int)TimePunchSources.Web;
 			// The member's own punch: a kiosk code places it at that station; otherwise the rule set's location check decides (Require refuses a
 			// punch outside every station or without a position). A supervisor's correction is neither.
+			// Resolve policy once, before writing. A failed lookup must never look like Off or report a committed punch as failed.
+			var ruleSet = await ClockRuleSetAsync(ctx, subject);
 			(PunchGeofenceResults? Result, decimal? Distance, string KioskId)? place = null;
 			if (!correction)
 			{
-				place = await PlaceOfPunchAsync(ctx, subject, input);
+				place = await PlaceOfPunchAsync(ctx, ruleSet, input);
 				if (place.Value.KioskId != null) source = (int)TimePunchSources.Kiosk;
 			}
 			var punchId = await WriteAsync(ctx.DepartmentId, async after =>
 			{
-				var all = await _rows.ListAsync<WorkforceTimePunch>(ctx.DepartmentId, new { UserId = subject }, 0, 500, true);
-				var effective = EffectivePunches(all);
 				WorkforceTimePunch target = null;
 				if (!string.IsNullOrWhiteSpace(input.ReplacesPunchId))
 				{
-					target = all.FirstOrDefault(p => Same(p.Id, input.ReplacesPunchId)) ?? await _rows.GetAsync<WorkforceTimePunch>(ctx.DepartmentId, input.ReplacesPunchId);
+					target = await _rows.GetAsync<WorkforceTimePunch>(ctx.DepartmentId, input.ReplacesPunchId);
 					if (target == null || !Same(target.UserId, subject)) throw Fail(404, "PunchNotFound");
-					if (!effective.Any(p => Same(p.Id, target.Id))) throw Fail(409, "PunchAlreadyCorrected");
+					if (target.IsVoid || await _rows.CountAsync<WorkforceTimePunch>(ctx.DepartmentId, new { ReplacesPunchId = target.Id }) > 0) throw Fail(409, "PunchAlreadyCorrected");
 				}
 				else if (!correction)
 				{
-					var last = effective.LastOrDefault();
+					var last = (await _rows.EffectivePunchesAsync(ctx.DepartmentId, subject, null, null, single: true, newestFirst: true)).FirstOrDefault();
 					if (input.Kind == (int)TimePunchKinds.In && last?.Kind == (int)TimePunchKinds.In) throw Fail(409, "AlreadyClockedIn");
 					if (input.Kind == (int)TimePunchKinds.Out && last?.Kind != (int)TimePunchKinds.In) throw Fail(409, "NotClockedIn");
 				}
@@ -474,7 +476,7 @@ namespace Resgrid.Services
 				await AuditAsync(ctx.Actor, ctx.DepartmentId, AuditLogTypes.WorkforceTimePunchCorrected, punchId,
 					new { UserId = subject, Kind = ((TimePunchKinds)input.Kind).ToString(), input.ReplacesPunchId, input.Void, PunchedOn = punchedOn });
 			// The punched member's status (a supervisor's correction answers with the corrected member's clock, not the supervisor's).
-			return await PunchStatusAsync(ctx, subject);
+			return await PunchStatusAsync(ctx, subject, ruleSet?.GeofenceMode ?? (int)TimeClockGeofenceModes.Off);
 		}
 
 		public async Task<List<WorkforceTimePunch>> GetPunchesAsync(WorkforcePayActor actor, string userId, DateTime fromLocal, DateTime toLocal)
@@ -484,7 +486,20 @@ namespace Resgrid.Services
 			var subject = string.IsNullOrWhiteSpace(userId) ? ctx.UserId : userId;
 			if (!Same(subject, ctx.UserId) && !ctx.HoldsManagePay && !await CanApproveForAsync(ctx, subject)) throw Fail(403, "PermissionRequired");
 			if (toLocal < fromLocal || (toLocal - fromLocal).TotalDays > 62) throw Fail(400, "InvalidRange");
-			var rows = (await _rows.ListAsync<WorkforceTimePunch>(ctx.DepartmentId, new { UserId = subject }, 0, 2000, true))
+			// Bound the SQL read by UTC days covering every possible local offset. The exact inclusive
+			// wall-clock filter below retains both occurrences of an ambiguous fall-back hour.
+			var from = fromLocal.Date == DateTime.MinValue ? DateTime.MinValue : fromLocal.Date.AddDays(-1);
+			var until = toLocal.Date >= DateTime.MaxValue.Date.AddDays(-1) ? DateTime.MaxValue : toLocal.Date.AddDays(2);
+			const int pageSize = 1000;
+			var history = new List<WorkforceTimePunch>();
+			for (var skip = 0; ; skip += pageSize)
+			{
+				var page = await _rows.ListInRangeAsync<WorkforceTimePunch>(ctx.DepartmentId, new { UserId = subject },
+					nameof(WorkforceTimePunch.PunchedOn), from, until, skip, pageSize);
+				history.AddRange(page);
+				if (page.Count < pageSize) break;
+			}
+			var rows = history
 				.Where(p => { var local = p.PunchedOn.TimeConverter(ctx.Department); return local >= fromLocal && local <= toLocal; })
 				.OrderBy(p => p.PunchedOn).ThenBy(p => p.CreatedOn).ToList();
 			await RevealAsync(ctx.Actor, rows);

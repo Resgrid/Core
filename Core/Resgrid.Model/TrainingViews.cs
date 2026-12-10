@@ -13,7 +13,8 @@ namespace Resgrid.Model
 		NoQuiz = 3,
 		AlreadyPassed = 4,
 		AttemptLimitReached = 5,
-		NotStarted = 6
+		NotStarted = 6,
+		StaleCopy = 7
 	}
 
 	/// <summary>The outcome of one quiz submission.</summary>

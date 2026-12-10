@@ -45,55 +45,117 @@ var resgrid;
                 var lesson = root.getAttribute('data-lesson');
                 var video = document.getElementById('lms-video');
                 var watched = 0;
-                var last = Date.now();
+                var savedSeat = Number(root.dataset.seat) || 0;
+                var savedWatch = Number(root.dataset.watched) || 0;
+                var requiredSeat = Number(root.dataset.seatRequired) || 0;
+                var requiredWatch = Number(root.dataset.watchRequired) || 0;
+                var last = document.visibilityState === 'visible' ? Date.now() : null;
+                var pendingSeconds = 0;
+                var inFlight = null;
+                var pending = null;
+                var status = document.getElementById('lms-progress-status');
+                var seatNote = document.getElementById('lms-seat-note');
+                var watchNote = document.getElementById('lms-watch-note');
 
-                function snapshot(seconds) {
-                    var data = { id: enrollment, lesson: lesson, seconds: seconds };
-                    if (video && video.duration && isFinite(video.duration) && video.duration > 0) {
+                function showStatus(message) {
+                    status.textContent = message || '';
+                    status.hidden = !message;
+                }
+
+                function updateRequirement(note, required, saved) {
+                    if (note) {
+                        note.textContent = note.dataset.format.replace('{0}', required).replace('{1}', saved);
+                    }
+                }
+
+                function save() {
+                    var now = Date.now();
+                    if (last !== null) {
+                        pendingSeconds += (now - last) / 1000;
+                    }
+                    last = document.visibilityState === 'visible' ? now : null;
+
+                    var data = { id: enrollment, lesson: lesson };
+                    if (video && video.readyState > 0 && isFinite(video.duration) && video.duration > 0) {
                         data.position = Math.floor(video.currentTime || 0);
                         data.watched = Math.min(100, Math.floor(watched * 100 / video.duration));
                     }
-                    return data;
+
+                    if (pending) {
+                        pending.data = data;
+                        return pending.done;
+                    }
+                    var finish;
+                    var done = new Promise(function (resolve) { finish = resolve; });
+                    pending = { data: data, done: done, finish: finish };
+                    if (!inFlight) {
+                        inFlight = flush();
+                    }
+                    return done;
                 }
 
-                function beat() {
-                    if (document.visibilityState !== 'visible') {
-                        last = Date.now();
-                        return;
+                async function flush() {
+                    while (pending) {
+                        var save = pending;
+                        pending = null;
+                        save.finish(await send(save.data));
                     }
-                    var now = Date.now();
-                    var seconds = Math.min(120, Math.round((now - last) / 1000));
-                    last = now;
-                    post(url, snapshot(seconds), root);
+                    inFlight = null;
                 }
 
-                // The lesson change itself is saved straight away (resume lands here next time).
-                post(url, snapshot(0), root);
-                window.setInterval(beat, HEARTBEAT_SECONDS * 1000);
-                document.addEventListener('visibilitychange', function () {
-                    if (document.visibilityState === 'hidden') {
-                        beat();
-                    } else {
-                        last = Date.now();
+                async function send(data) {
+                    data.seconds = Math.min(120, Math.floor(pendingSeconds));
+                    try {
+                        var response = await post(url, data, root);
+                        var result = response && response.ok ? await response.json() : null;
+                        if (!result || !result.success) {
+                            showStatus(root.dataset.progressError);
+                            return false;
+                        }
+                        pendingSeconds = Math.max(0, pendingSeconds - (Number(result.creditedSeconds) || 0));
+                        savedSeat = result.seat;
+                        savedWatch = result.watched;
+                        showStatus('');
+                        updateRequirement(seatNote, Math.ceil(requiredSeat / 60), Math.floor(savedSeat / 60));
+                        updateRequirement(watchNote, requiredWatch, savedWatch);
+                        return true;
+                    } catch {
+                        showStatus(root.dataset.progressError);
+                        return false;
                     }
-                });
+                }
+
+                window.setInterval(function () {
+                    if (document.visibilityState === 'visible') {
+                        save();
+                    }
+                }, HEARTBEAT_SECONDS * 1000);
+                document.addEventListener('visibilitychange', save);
 
                 if (video) {
-                    var resumeAt = parseInt(root.getAttribute('data-position') || '0', 10);
-                    video.addEventListener('loadedmetadata', function () {
-                        if (resumeAt > 0 && video.duration && resumeAt < video.duration - 5) {
+                    function restoreVideo() {
+                        var resumeAt = Number(root.dataset.position) || 0;
+                        watched = (Number(root.dataset.watched) || 0) * video.duration / 100;
+                        if (savedWatch < requiredWatch) {
+                            // Older progress stores the watched percentage as a whole number. Resume at the
+                            // credited boundary if the saved playhead is ahead of it.
+                            resumeAt = Math.min(resumeAt, watched);
+                        }
+                        if (resumeAt > 0 && resumeAt < video.duration) {
                             video.currentTime = resumeAt;
                         }
-                    });
+                    }
+                    if (video.readyState > 0) {
+                        restoreVideo();
+                    } else {
+                        video.addEventListener('loadedmetadata', restoreVideo, { once: true });
+                    }
                     video.addEventListener('timeupdate', function () {
-                        // Only continuous playback moves the watched mark: seeking ahead does not count as watching.
                         if (!video.seeking && video.currentTime > watched && video.currentTime - watched < 3) {
                             watched = video.currentTime;
                         }
                     });
-                    video.addEventListener('ended', function () {
-                        post(url, snapshot(0), root);
-                    });
+                    video.addEventListener('ended', save);
                     var speed = document.getElementById('lms-speed');
                     if (speed) {
                         speed.addEventListener('change', function () {
@@ -103,6 +165,28 @@ var resgrid;
                             }
                         });
                     }
+                }
+                save();
+                var completeButton = document.getElementById('lms-complete');
+                if (completeButton && (requiredSeat > 0 || requiredWatch > 0)) {
+                    var form = completeButton.form;
+                    var submitting = false;
+                    form.addEventListener('submit', async function (event) {
+                        if (submitting || (savedSeat >= requiredSeat && savedWatch >= requiredWatch)) {
+                            return;
+                        }
+                        event.preventDefault();
+                        completeButton.disabled = true;
+                        var saved = await save();
+                        completeButton.disabled = false;
+                        if (saved && savedSeat >= requiredSeat && savedWatch >= requiredWatch) {
+                            submitting = true;
+                            form.requestSubmit(completeButton);
+                            submitting = false;
+                        } else if (saved) {
+                            showStatus(root.dataset.requirementsError);
+                        }
+                    });
                 }
             }
 

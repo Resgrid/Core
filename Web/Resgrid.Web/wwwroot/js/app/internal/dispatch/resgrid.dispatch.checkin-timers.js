@@ -100,10 +100,13 @@
 		for (var i = 0; i < timerStatuses.length; i++) {
 			timerStatuses[i].ElapsedMinutes += (1.0 / 60.0);
 
+			// Same rule as CheckInTimerService on the server: warn within the threshold before the
+			// deadline, overdue once the check-in is due.
+			var minutesRemaining = timerStatuses[i].DurationMinutes - timerStatuses[i].ElapsedMinutes;
 			var status;
-			if (timerStatuses[i].ElapsedMinutes < timerStatuses[i].DurationMinutes)
+			if (minutesRemaining > timerStatuses[i].WarningThresholdMinutes)
 				status = 'Green';
-			else if (timerStatuses[i].ElapsedMinutes < timerStatuses[i].DurationMinutes + timerStatuses[i].WarningThresholdMinutes)
+			else if (minutesRemaining > 0)
 				status = 'Warning';
 			else
 				status = 'Critical';

@@ -26,6 +26,9 @@ namespace Resgrid.Web.Services.Models.v4.Shifts
 
 		/// <summary>True when the shift's start or length changed</summary>
 		public bool TimesChanged { get; set; }
+
+		/// <summary>True when shift details were saved, including when a later personnel write was refused.</summary>
+		public bool DetailsChanged { get; set; }
 	}
 
 	/// <summary>A role need on a shift group</summary>

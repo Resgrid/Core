@@ -63,6 +63,8 @@ namespace Resgrid.Services
 		private readonly IDispatchProtocolRepository _dispatchProtocols;
 		private readonly IProtocolAudiencesRepository _protocolAudiences;
 		private readonly ILmsCertificationIssuanceService _certificationIssuance;
+		private readonly ITrainingCompletionRecordingsRepository _recordings;
+		private readonly ILearningRecordsRepository _recordRepository;
 
 		public LmsLearnerService(ILmsCoursesRepository courses, ILmsCourseVersionsRepository versions, ILmsCourseModulesRepository modules, ILmsLessonsRepository lessons,
 			ILmsCourseAudiencesRepository audiences, ILmsCourseOwnersRepository owners, ILmsEnrollmentsRepository enrollments, ILmsLessonProgressRepository progress,
@@ -71,9 +73,12 @@ namespace Resgrid.Services
 			IDepartmentsService departmentsService, IDepartmentSettingsService settingsService, IUserProfileService profiles, ILearningRecordWriter learningRecords,
 			ILearningRecordService learningRecordService, ICertificationService certificationService, IEventAggregator eventAggregator,
 			Lazy<ICommunicationService> communicationService, ILmsXapiStatementQueue xapi, ILmsExternalLearnersRepository externalLearners,
-			IDispatchProtocolRepository dispatchProtocols, IProtocolAudiencesRepository protocolAudiences, ILmsCertificationIssuanceService certificationIssuance)
+			IDispatchProtocolRepository dispatchProtocols, IProtocolAudiencesRepository protocolAudiences, ILmsCertificationIssuanceService certificationIssuance, ITrainingCompletionRecordingsRepository recordings = null,
+			ILearningRecordsRepository recordRepository = null)
 		{
 			_certificationIssuance = certificationIssuance;
+			_recordings = recordings;
+			_recordRepository = recordRepository;
 			_courses = courses;
 			_versions = versions;
 			_modules = modules;
@@ -466,38 +471,44 @@ namespace Resgrid.Services
 
 		/// <summary>The enrollment, its course and version outline, and the gate: or why it may not run.</summary>
 		private async Task<(LmsEnrollment Enrollment, LmsCourseOutline Outline, LmsDepartmentGate Gate, LmsErrors Error)> LoadAsync(int departmentId, string userId, int lmsEnrollmentId,
-			bool requireRun = true)
+			bool requireRun = true, bool progressOnly = false, CancellationToken cancellationToken = default)
 		{
-			var enrollment = await _enrollments.GetByIdForDepartmentAsync(departmentId, lmsEnrollmentId);
+			var enrollment = await _enrollments.GetByIdForDepartmentAsync(departmentId, lmsEnrollmentId, cancellationToken);
 			if (enrollment == null || !string.Equals(enrollment.UserId, userId, StringComparison.OrdinalIgnoreCase) || enrollment.Status == (int)LmsEnrollmentStatuses.Withdrawn)
 				return (null, null, null, LmsErrors.NotFound);
 
-			var version = await _versions.GetVisibleByIdAsync(departmentId, enrollment.LmsCourseVersionId);
-			var course = version == null ? null : await _courses.GetVisibleByIdAsync(departmentId, enrollment.LmsCourseId);
+			var version = await _versions.GetVisibleByIdAsync(departmentId, enrollment.LmsCourseVersionId, cancellationToken);
+			var course = version == null ? null : await _courses.GetVisibleByIdAsync(departmentId, enrollment.LmsCourseId, cancellationToken);
 			if (version == null || course == null)
 				return (enrollment, null, null, LmsErrors.NotFound);
 
-			var outline = LmsCourseService.BuildOutline(course, version,
-				await _modules.GetForVersionAsync(departmentId, version.LmsCourseVersionId), await _lessons.GetForVersionAsync(departmentId, version.LmsCourseVersionId));
+			var outline = progressOnly ? null : LmsCourseService.BuildOutline(course, version,
+				await _modules.GetForVersionAsync(departmentId, version.LmsCourseVersionId, cancellationToken),
+				await _lessons.GetForVersionAsync(departmentId, version.LmsCourseVersionId, cancellationToken));
+			if (!requireRun)
+				return (enrollment, outline, null, LmsErrors.None);
 			var gate = await _gate.GetGateAsync(departmentId);
-			if (requireRun && !LmsLapseRules.CanRun(gate.For(course.LmsCourseId), course.IsSystem, enrollment, DateTime.UtcNow))
+			if (!LmsLapseRules.CanRun(gate.For(course.LmsCourseId), course.IsSystem, enrollment, DateTime.UtcNow))
 				return (enrollment, outline, gate, course.IsSystem ? LmsErrors.NotAuthorized : gate.IsLapsed ? LmsErrors.LapseWindowEnded : LmsErrors.AddonRequired);
 			if (course.IsSystem && !await _entitlements.IsVisibleAsync(departmentId, course))
 				return (enrollment, outline, gate, LmsErrors.NotEntitled);
 			// Round 10 A7 (owner decision 2026-11-26): every player action on a department course (open, progress, complete, survey, the
 			// SCORM / cmi5 / LTI runtimes, attempts, hosted media and captions) is a learner action that needs the member's LMS seat. The
 			// enrollment itself is untouched (read-only without one); the Academy and external learners never ask.
-			if (requireRun && LmsLearnerSeats.Needed(course, userId) && !await _gate.HoldsLearnerSeatAsync(departmentId, userId))
+			if (LmsLearnerSeats.Needed(course, userId) && !await _gate.HoldsLearnerSeatAsync(departmentId, userId))
 				return (enrollment, outline, gate, LmsErrors.NotLicensed);
 			return (enrollment, outline, gate, LmsErrors.None);
 		}
 
 		/// <summary>Lessons that cannot be opened yet: those after a required lesson that is not complete (pre-tests never lock).</summary>
-		internal static HashSet<int> LockedLessons(LmsCourseOutline outline, IDictionary<int, LmsLessonProgress> progress)
+		internal static HashSet<int> LockedLessons(LmsCourseOutline outline, IDictionary<int, LmsLessonProgress> progress) =>
+			LockedLessons(outline.Lessons, progress);
+
+		internal static HashSet<int> LockedLessons(IEnumerable<LmsLesson> lessons, IDictionary<int, LmsLessonProgress> progress)
 		{
 			var locked = new HashSet<int>();
 			var blocked = false;
-			foreach (var lesson in outline.Lessons)
+			foreach (var lesson in lessons)
 			{
 				if (blocked && !lesson.IsPreTest)
 					locked.Add(lesson.LmsLessonId);
@@ -582,45 +593,59 @@ namespace Resgrid.Services
 		public async Task<LmsResult> SaveProgressAsync(int departmentId, string userId, int lmsEnrollmentId, int lmsLessonId, LmsProgressInput input,
 			CancellationToken cancellationToken = default)
 		{
-			var (enrollment, outline, _, error) = await LoadAsync(departmentId, userId, lmsEnrollmentId);
+			var (enrollment, _, _, error) = await LoadAsync(departmentId, userId, lmsEnrollmentId, progressOnly: true);
 			if (error != LmsErrors.None)
 				return LmsResult.Fail(error);
-			var lesson = outline.Lessons.FirstOrDefault(l => l.LmsLessonId == lmsLessonId);
+			var lessons = await _lessons.GetProgressOutlineAsync(departmentId, [enrollment.LmsCourseVersionId]);
+			var lesson = lessons.FirstOrDefault(l => l.LmsLessonId == lmsLessonId);
 			if (lesson == null)
 				return LmsResult.Fail(LmsErrors.NotFound);
 
-			var now = DateTime.UtcNow;
-			var progress = await _progress.GetAsync(departmentId, enrollment.LmsEnrollmentId, lmsLessonId) ?? new LmsLessonProgress
-			{
-				DepartmentId = departmentId,
-				LmsEnrollmentId = enrollment.LmsEnrollmentId,
-				LmsLessonId = lmsLessonId,
-				UserId = enrollment.UserId,
-				Status = (int)LmsLessonProgressStatuses.InProgress,
-				StartedOn = now
-			};
+			var progressMap = (await _progress.GetForEnrollmentAsync(departmentId, enrollment.LmsEnrollmentId) ?? [])
+				.ToDictionary(p => p.LmsLessonId);
+			if (LockedLessons(lessons, progressMap).Contains(lmsLessonId))
+				return LmsResult.Fail(LmsErrors.LessonLocked);
 
-			var seconds = LmsSeatTime.Accrue(progress.LastSeenOn, now, input?.Seconds ?? 0);
-			progress.SeatSeconds += seconds;
-			progress.LastSeenOn = now;
-			if (input?.VideoPositionSeconds.HasValue == true)
-				progress.VideoPositionSeconds = Math.Max(0, input.VideoPositionSeconds.Value);
-			if (input?.WatchedPercent.HasValue == true)
+			progressMap.TryGetValue(lmsLessonId, out var progress);
+			var duration = 0;
+			if (input?.WatchedPercent.HasValue == true && lesson.VideoSource == (int)LmsVideoSources.Hosted && lesson.LmsMediaAssetId.HasValue)
+				duration = (await _media.GetByIdForDepartmentAsync(departmentId, lesson.LmsMediaAssetId.Value))?.DurationSeconds ?? 0;
+
+			for (var attempt = 0; attempt < 3; attempt++)
 			{
-				var claimed = Math.Max(0, Math.Min(100, input.WatchedPercent.Value));
-				// A hosted video's length is known: the watched share cannot outrun the seat time at double speed (R-C15).
-				if (lesson.VideoSource == (int)LmsVideoSources.Hosted && lesson.LmsMediaAssetId.HasValue)
+				var now = DateTime.UtcNow;
+				progress ??= new LmsLessonProgress
 				{
-					var media = await _media.GetByIdForDepartmentAsync(departmentId, lesson.LmsMediaAssetId.Value);
-					if (media != null && media.DurationSeconds > 0)
-						claimed = Math.Min(claimed, (int)Math.Floor((progress.SeatSeconds * 2.0 + 10) * 100.0 / media.DurationSeconds));
-				}
-				progress.WatchedPercent = Math.Max(progress.WatchedPercent, Math.Min(100, claimed));
-			}
-			await _progress.SaveOrUpdateAsync(progress, cancellationToken, true);
+					DepartmentId = departmentId,
+					LmsEnrollmentId = enrollment.LmsEnrollmentId,
+					LmsLessonId = lmsLessonId,
+					UserId = enrollment.UserId,
+					Status = (int)LmsLessonProgressStatuses.InProgress,
+					StartedOn = now
+				};
 
-			await TouchEnrollmentAsync(departmentId, enrollment, lmsLessonId, seconds, now, cancellationToken);
-			return new LmsResult { Enrollment = enrollment, Value = progress };
+				var previous = progress.LastSeenOn;
+				var seconds = LmsSeatTime.Accrue(previous, now, input?.Seconds ?? 0);
+				progress.SeatSeconds += seconds;
+				progress.LastSeenOn = now;
+				if (input?.VideoPositionSeconds.HasValue == true)
+					progress.VideoPositionSeconds = Math.Max(0, input.VideoPositionSeconds.Value);
+				if (input?.WatchedPercent.HasValue == true)
+				{
+					var claimed = Math.Clamp(input.WatchedPercent.Value, 0, 100);
+					if (duration > 0)
+						claimed = (int)Math.Min(claimed, Math.Floor((progress.SeatSeconds * 2.0 + 10) * 100.0 / duration));
+					progress.WatchedPercent = Math.Max(progress.WatchedPercent, claimed);
+				}
+
+				if (await _progress.TrySaveHeartbeatAsync(progress, previous, cancellationToken))
+				{
+					await TouchEnrollmentAsync(departmentId, enrollment, lmsLessonId, seconds, now, cancellationToken);
+					return new LmsResult { Enrollment = enrollment, Value = progress, CreditedSeconds = seconds };
+				}
+				progress = await _progress.GetAsync(departmentId, enrollment.LmsEnrollmentId, lmsLessonId);
+			}
+			return LmsResult.Fail(LmsErrors.StaleCopy);
 		}
 
 		private async Task TouchEnrollmentAsync(int departmentId, LmsEnrollment enrollment, int lessonId, int seconds, DateTime now, CancellationToken cancellationToken)
@@ -635,6 +660,8 @@ namespace Resgrid.Services
 				enrollment.CurrentLessonId = lessonId;
 				enrollment.SeatSeconds += seconds;
 				enrollment.LastActivityOn = now;
+				if (enrollment.Status == (int)LmsEnrollmentStatuses.Withdrawn)
+					return;
 				if (await _enrollments.TryUpdateAsync(enrollment, expected, cancellationToken))
 				{
 					// T5 xAPI out: the learner started the course.
@@ -666,7 +693,10 @@ namespace Resgrid.Services
 
 			progressMap.TryGetValue(lmsLessonId, out var progress);
 			if (progress?.Status == (int)LmsLessonProgressStatuses.Completed)
-				return new LmsResult { Enrollment = enrollment, Value = progress };
+			{
+				var recovered = await EvaluateCompletionAsync(enrollment, outline, progressMap, false, cancellationToken);
+				return new LmsResult { Enrollment = enrollment, Value = progress, Count = recovered ? 1 : 0 };
+			}
 
 			var now = DateTime.UtcNow;
 			progress ??= new LmsLessonProgress
@@ -752,7 +782,10 @@ namespace Resgrid.Services
 			if (LockedLessons(outline, progressMap).Contains(lmsLessonId))
 				return LmsResult.Fail(LmsErrors.LessonLocked);
 			if (progressMap.TryGetValue(lmsLessonId, out var existing) && existing.Status == (int)LmsLessonProgressStatuses.Completed)
+			{
+				await EvaluateCompletionAsync(enrollment, outline, progressMap, false, cancellationToken);
 				return LmsResult.Fail(LmsErrors.AlreadySubmitted);
+			}
 
 			var clean = CleanSurveyAnswers(LmsSurveyQuestion.Parse(lesson.SurveyJson), answers);
 			if (clean == null)
@@ -948,20 +981,25 @@ namespace Resgrid.Services
 
 		#region Completion
 
-		public async Task<bool> OnAttemptFinishedAsync(LmsAssessmentAttempt attempt, CancellationToken cancellationToken = default)
+		public Task<bool> OnAttemptFinishedAsync(LmsAssessmentAttempt attempt, CancellationToken cancellationToken = default) =>
+			CompleteAttemptAsync(attempt, recovering: false, cancellationToken);
+
+		private async Task<bool> CompleteAttemptAsync(LmsAssessmentAttempt attempt, bool recovering, CancellationToken cancellationToken)
 		{
 			if (attempt == null || attempt.Passed != true)
 				return false;
 
-			var (enrollment, outline, _, _) = await LoadAsync(attempt.DepartmentId, attempt.UserId, attempt.LmsEnrollmentId, requireRun: false);
+			var (enrollment, outline, _, _) = await LoadAsync(attempt.DepartmentId, attempt.UserId, attempt.LmsEnrollmentId, requireRun: false,
+				cancellationToken: cancellationToken);
 			if (enrollment == null || outline == null || !enrollment.IsOpen)
 				return false;
 			var lesson = outline.Lessons.FirstOrDefault(l => l.LmsLessonId == attempt.LmsLessonId);
 			if (lesson == null)
 				return false;
 
-			var now = DateTime.UtcNow;
-			var progressMap = (await _progress.GetForEnrollmentAsync(attempt.DepartmentId, enrollment.LmsEnrollmentId) ?? new List<LmsLessonProgress>())
+			var passedOn = attempt.GradedOn ?? attempt.SubmittedOn ?? attempt.StartedOn;
+			var activityOn = recovering ? passedOn : DateTime.UtcNow;
+			var progressMap = (await _progress.GetForEnrollmentAsync(attempt.DepartmentId, enrollment.LmsEnrollmentId, cancellationToken) ?? new List<LmsLessonProgress>())
 				.GroupBy(p => p.LmsLessonId).ToDictionary(g => g.Key, g => g.First());
 			progressMap.TryGetValue(lesson.LmsLessonId, out var progress);
 			progress ??= new LmsLessonProgress
@@ -971,13 +1009,15 @@ namespace Resgrid.Services
 			if (progress.Status != (int)LmsLessonProgressStatuses.Completed)
 			{
 				progress.Status = (int)LmsLessonProgressStatuses.Completed;
-				progress.CompletedOn = attempt.SubmittedOn ?? now;
-				progress.LastSeenOn = now;
+				progress.CompletedOn = passedOn;
+				if (progress.LastSeenOn == null || progress.LastSeenOn < activityOn)
+					progress.LastSeenOn = activityOn;
 				await _progress.SaveOrUpdateAsync(progress, cancellationToken, true);
 			}
 			progressMap[lesson.LmsLessonId] = progress;
 
-			return await EvaluateCompletionAsync(enrollment, outline, progressMap, lesson.IsPreTest, cancellationToken);
+			return await EvaluateCompletionAsync(enrollment, outline, progressMap, lesson.IsPreTest, cancellationToken,
+				activityOn: activityOn, completedOn: recovering ? passedOn : null);
 		}
 
 		public async Task<LmsResult> RecordCrewPresenceAsync(LmsCrewViewing viewing, string userId, CancellationToken cancellationToken = default)
@@ -1034,8 +1074,8 @@ namespace Resgrid.Services
 				DepartmentId = viewing.DepartmentId, LmsEnrollmentId = enrollment.LmsEnrollmentId, LmsLessonId = lesson.LmsLessonId, UserId = enrollment.UserId, StartedOn = viewing.StartedOn
 			};
 
-			// Watching together counts as watching (the quiz each member then takes on their own phone is what proves learning).
-			if (lesson.Kind != (int)LmsLessonKinds.Assessment && lesson.Kind != (int)LmsLessonKinds.Survey && progress.Status != (int)LmsLessonProgressStatuses.Completed)
+			if (LmsCrewViewingRules.CanCreditLesson(lesson) && !LockedLessons(outline, progressMap).Contains(lesson.LmsLessonId) &&
+				progress.Status != (int)LmsLessonProgressStatuses.Completed)
 			{
 				progress.Status = (int)LmsLessonProgressStatuses.Completed;
 				progress.CompletedOn = now;
@@ -1088,7 +1128,7 @@ namespace Resgrid.Services
 			progressMap[lmsLessonId] = progress;
 
 			await TouchEnrollmentAsync(departmentId, enrollment, lmsLessonId, Math.Max(0, progress.SeatSeconds - before), now, cancellationToken);
-			var completed = newlyCompleted && await EvaluateCompletionAsync(enrollment, outline, progressMap, false, cancellationToken);
+			var completed = satisfied && await EvaluateCompletionAsync(enrollment, outline, progressMap, false, cancellationToken);
 			return new LmsResult { Enrollment = enrollment, Value = progress, Count = completed ? 1 : 0 };
 		}
 
@@ -1098,31 +1138,100 @@ namespace Resgrid.Services
 		/// version's certification is issued or renewed. True when the course completed now.
 		/// </summary>
 		internal async Task<bool> EvaluateCompletionAsync(LmsEnrollment enrollment, LmsCourseOutline outline, IDictionary<int, LmsLessonProgress> progress, bool passedPreTest,
-			CancellationToken cancellationToken, TrainingCompletionRecording recording = null)
+			CancellationToken cancellationToken, TrainingCompletionRecording recording = null, DateTime? activityOn = null, DateTime? completedOn = null)
 		{
 			if (enrollment == null || !enrollment.IsOpen)
 				return false;
 
-			var required = outline.Lessons.Where(l => l.IsRequired && !l.IsPreTest).ToList();
-			var done = required.Count(l => progress.TryGetValue(l.LmsLessonId, out var p) && p.Status == (int)LmsLessonProgressStatuses.Completed);
-			var percent = required.Count == 0 ? 100 : (int)Math.Floor(done * 100.0 / required.Count);
-			var complete = passedPreTest || (required.Count > 0 && done == required.Count);
-
 			var now = DateTime.UtcNow;
+			var recordingId = recording?.TrainingCompletionRecordingId;
+			var ids = RecordingIds(outline, progress).Distinct().ToList();
+			if (!recordingId.HasValue && ids.Count > 0)
+			{
+				if (ids.Count != 1 || outline.Lessons.Any(l => !progress.TryGetValue(l.LmsLessonId, out var row) ||
+					row.Status != (int)LmsLessonProgressStatuses.Completed))
+					return false;
+				recordingId = ids[0];
+			}
+
+			LmsEnrollment fresh = null;
+			if (recordingId.HasValue)
+			{
+				if (_recordings == null || !await _recordings.WithLockAsync(enrollment.DepartmentId, recordingId.Value, async current =>
+				{
+					if (!MatchesRecording(current, enrollment))
+						return false;
+					fresh = await SaveCompletionStateAsync(enrollment, outline, progress, passedPreTest, completedOn ?? now, activityOn ?? now, current, cancellationToken);
+					if (fresh == null)
+						return false;
+					await RecordCompletionAsync(fresh, outline, cancellationToken, current);
+					return await LinkRecordingAsync(current, fresh, cancellationToken);
+				}, cancellationToken))
+					return false;
+			}
+			else
+			{
+				fresh = await SaveCompletionStateAsync(enrollment, outline, progress, passedPreTest, completedOn ?? now, activityOn ?? now, null, cancellationToken);
+				if (fresh == null)
+					return false;
+				await RecordCompletionAsync(fresh, outline, cancellationToken);
+			}
+
+			// The enrollment's compare-and-set closed it and its recording link has committed.
+			if (!LmsExternalLearnerIds.IsExternal(fresh.UserId))
+				ContentWorkflowContext.Publish(_eventAggregator, LmsWorkflowEvents.Completed(fresh, outline.Course, outline.Version, now));
+			if (!outline.Course.IsSystem && LmsExternalLearnerIds.IsExternal(fresh.UserId))
+				await AnnounceExternalCompletionAsync(fresh, outline);
+			if (!outline.Course.IsSystem)
+				await QueueXapiAsync(new LmsXapiEvent
+				{
+					DepartmentId = fresh.DepartmentId, UserId = fresh.UserId, VerbId = LmsXapiVerbs.Completed, LmsCourseId = outline.Course.LmsCourseId,
+					CourseTitle = outline.Version?.Title ?? outline.Course.Title, Completion = true, DurationSeconds = fresh.SeatSeconds, OccurredOn = fresh.CompletedOn ?? now
+				}, cancellationToken);
+			return true;
+		}
+
+		private static bool MatchesRecording(TrainingCompletionRecording recording, LmsEnrollment enrollment) =>
+			recording is { IsVoided: false } && recording.TargetKind == (int)TrainingCompletionRecordingTargets.Course &&
+			recording.TargetId == enrollment.LmsCourseId && recording.TargetVersionId == enrollment.LmsCourseVersionId &&
+			(!recording.EnrollmentId.HasValue || recording.EnrollmentId == enrollment.LmsEnrollmentId) &&
+			string.Equals(recording.UserId, enrollment.UserId, StringComparison.OrdinalIgnoreCase);
+
+		private static IEnumerable<int> RecordingIds(LmsCourseOutline outline, IDictionary<int, LmsLessonProgress> progress)
+		{
+			foreach (var lesson in outline.Lessons)
+				if (progress.TryGetValue(lesson.LmsLessonId, out var row) && row.RecordedCompletionId is int recordingId)
+					yield return recordingId;
+		}
+
+		private async Task<LmsEnrollment> SaveCompletionStateAsync(LmsEnrollment enrollment, LmsCourseOutline outline, IDictionary<int, LmsLessonProgress> progress,
+			bool passedPreTest, DateTime completedOn, DateTime activityOn, TrainingCompletionRecording recording, CancellationToken cancellationToken)
+		{
+			var required = outline.Lessons.Where(l => l.IsRequired && !l.IsPreTest).ToList();
+			if (required.Count == 0)
+				required = outline.Lessons.Where(l => !l.IsPreTest).ToList();
+
 			var fresh = enrollment;
 			for (var attempt = 0; attempt < 3 && fresh != null; attempt++)
 			{
-				if (!fresh.IsOpen)
-					return false;
+				if (!fresh.IsOpen || fresh.LmsCourseVersionId != outline.Version.LmsCourseVersionId)
+					return null;
+				if (RecordingIds(outline, progress).Any(id => id != recording?.TrainingCompletionRecordingId))
+					return null;
+
+				var done = required.Count(l => progress.TryGetValue(l.LmsLessonId, out var p) && p.Status == (int)LmsLessonProgressStatuses.Completed);
+				var complete = recording != null || passedPreTest || (required.Count > 0 && done == required.Count);
 				var expected = fresh.RowVersion;
-				fresh.ProgressPercent = complete ? 100 : percent;
-				fresh.StartedOn ??= now;
-				fresh.LastActivityOn = now;
+				fresh.ProgressPercent = complete ? 100 : required.Count == 0 ? 0 : (int)Math.Floor(done * 100.0 / required.Count);
+				fresh.StartedOn ??= activityOn;
+				if (fresh.LastActivityOn == null || fresh.LastActivityOn < activityOn)
+					fresh.LastActivityOn = activityOn;
 				if (complete)
 				{
 					fresh.Status = (int)LmsEnrollmentStatuses.Completed;
 					fresh.IsOpen = false;
-					fresh.CompletedOn = recording != null && recording.CompletedOn != default && recording.CompletedOn < now ? recording.CompletedOn : now;
+					fresh.CompletedOn = recording != null && recording.CompletedOn != default && recording.CompletedOn < completedOn
+						? recording.CompletedOn : completedOn;
 					fresh.TestedOut = passedPreTest && done < required.Count;
 					if (recording != null)
 					{
@@ -1136,92 +1245,82 @@ namespace Resgrid.Services
 				}
 
 				if (await _enrollments.TryUpdateAsync(fresh, expected, cancellationToken))
-					break;
-				fresh = await _enrollments.GetByIdForDepartmentAsync(enrollment.DepartmentId, enrollment.LmsEnrollmentId);
-				if (attempt == 2)
-					return false;
+					return complete ? fresh : null;
+				fresh = await _enrollments.GetByIdForDepartmentAsync(enrollment.DepartmentId, enrollment.LmsEnrollmentId, cancellationToken);
+				progress = (await _progress.GetForEnrollmentAsync(enrollment.DepartmentId, enrollment.LmsEnrollmentId, cancellationToken) ?? []).ToDictionary(p => p.LmsLessonId);
 			}
-
-			if (!complete || fresh == null)
-				return false;
-
-			await RecordCompletionAsync(fresh, outline, cancellationToken, recording);
-			// Workflow trigger 260, once: the enrollment's compare-and-set closed it here. An external learner is not a member (the
-			// learner portal's own events cover them).
-			if (!LmsExternalLearnerIds.IsExternal(fresh.UserId))
-				ContentWorkflowContext.Publish(_eventAggregator, LmsWorkflowEvents.Completed(fresh, outline.Course, outline.Version, now));
-			// Round 7B (trigger 247): an external learner completed a department course (their own work or recorded from a class roster).
-			if (!outline.Course.IsSystem && LmsExternalLearnerIds.IsExternal(fresh.UserId))
-				await AnnounceExternalCompletionAsync(fresh, outline);
-			// T5 xAPI out: the course completed (department courses only; the queue drops it without an LRS).
-			if (!outline.Course.IsSystem)
-				await QueueXapiAsync(new LmsXapiEvent
-				{
-					DepartmentId = fresh.DepartmentId, UserId = fresh.UserId, VerbId = LmsXapiVerbs.Completed, LmsCourseId = outline.Course.LmsCourseId,
-					CourseTitle = outline.Version?.Title ?? outline.Course.Title, Completion = true, DurationSeconds = fresh.SeatSeconds, OccurredOn = fresh.CompletedOn ?? now
-				}, cancellationToken);
-			return true;
+			return null;
 		}
 
 		/// <summary>The transcript entry and the certification of a completed enrollment. Non-fatal: a failure is logged and the completion stands.</summary>
-		internal async Task RecordCompletionAsync(LmsEnrollment enrollment, LmsCourseOutline outline, CancellationToken cancellationToken, TrainingCompletionRecording recording = null)
+		internal async Task<bool> RecordCompletionAsync(LmsEnrollment enrollment, LmsCourseOutline outline, CancellationToken cancellationToken,
+			TrainingCompletionRecording recording = null, int? existingRecordId = null)
 		{
 			var course = outline.Course;
 			var version = outline.Version;
-			var changed = false;
+			var oldRecord = enrollment.LearningRecordId;
+			var oldCertification = enrollment.PersonnelCertificationId;
+			var changed = !oldRecord.HasValue && existingRecordId.HasValue;
+			enrollment.LearningRecordId ??= existingRecordId;
 			try
 			{
-				var categoryId = course.IsSystem ? await EnsureAcademyCategoryAsync(enrollment.DepartmentId, cancellationToken) : version.CategoryId;
-				var lessonId = AcademyCourseManifest.LessonIdFromSystemKey(course.SystemKey);
-				var draft = new LearningRecordDraft
+				if (!enrollment.LearningRecordId.HasValue)
 				{
-					UserId = enrollment.UserId,
-					Title = LmsCourseService.Truncate(version.Title ?? course.Title, LearningRecord.MaxTitleLength),
-					CourseCode = course.IsSystem ? (lessonId == null ? null : "RG-ACADEMY-" + lessonId) : course.Code,
-					CompletedOn = enrollment.CompletedOn ?? DateTime.UtcNow,
-					StartedOn = enrollment.StartedOn,
-					EndedOn = enrollment.CompletedOn,
-					Hours = version.Hours,
-					CategoryId = categoryId,
-					MethodOfTraining = (int)MethodsOfTraining.Online,
-					CeProvider = course.IsSystem ? null : version.CeProvider,
-					CeCourseNumber = course.IsSystem ? null : version.CeCourseNumber,
-					Tags = course.Tags,
-					Notes = version.Label == null ? null : "v" + version.Label + (enrollment.TestedOut ? " (test-out)" : string.Empty),
-					Status = LearningRecordStatuses.Verified
-				};
-				// Round 7B: a completion an instructor recorded says so on the transcript (never the member's own).
-				if (enrollment.CompletionMethod == (int)LearningCompletionMethods.RecordedByOther)
-				{
-					draft.CompletionMethod = enrollment.CompletionMethod;
-					draft.RecordedCompletionId = enrollment.RecordedCompletionId;
-					draft.RecordedByUserId = recording?.RecordedByUserId;
-					draft.RecordedOn = recording?.RecordedOn;
-				}
-				var kind = course.IsSystem ? LearningRecordSourceKinds.AcademyLesson : LearningRecordSourceKinds.LmsCourseCompletion;
-				var written = await _learningRecords.WriteSourceAsync(enrollment.DepartmentId, kind, SourceRefFor(enrollment), new[] { draft },
-					recording?.RecordedByUserId ?? enrollment.UserId, cancellationToken);
-				var record = written?.Records?.FirstOrDefault(r => r.Status != (int)LearningRecordStatuses.Voided);
-				if (record != null && enrollment.LearningRecordId != record.LearningRecordId)
-				{
-					enrollment.LearningRecordId = record.LearningRecordId;
-					changed = true;
+					var categoryId = course.IsSystem ? await EnsureAcademyCategoryAsync(enrollment.DepartmentId, cancellationToken) : version.CategoryId;
+					var lessonId = AcademyCourseManifest.LessonIdFromSystemKey(course.SystemKey);
+					var draft = new LearningRecordDraft
+					{
+						UserId = enrollment.UserId,
+						Title = LmsCourseService.Truncate(version.Title ?? course.Title, LearningRecord.MaxTitleLength),
+						CourseCode = course.IsSystem ? (lessonId == null ? null : "RG-ACADEMY-" + lessonId) : course.Code,
+						CompletedOn = enrollment.CompletedOn ?? DateTime.UtcNow,
+						StartedOn = enrollment.StartedOn,
+						EndedOn = enrollment.CompletedOn,
+						Hours = version.Hours,
+						CategoryId = categoryId,
+						MethodOfTraining = (int)MethodsOfTraining.Online,
+						CeProvider = course.IsSystem ? null : version.CeProvider,
+						CeCourseNumber = course.IsSystem ? null : version.CeCourseNumber,
+						Tags = course.Tags,
+						Notes = version.Label == null ? null : "v" + version.Label + (enrollment.TestedOut ? " (test-out)" : string.Empty),
+						Status = LearningRecordStatuses.Verified
+					};
+					// Round 7B: a completion an instructor recorded says so on the transcript (never the member's own).
+					if (enrollment.CompletionMethod == (int)LearningCompletionMethods.RecordedByOther)
+					{
+						draft.CompletionMethod = enrollment.CompletionMethod;
+						draft.RecordedCompletionId = enrollment.RecordedCompletionId;
+						draft.RecordedByUserId = recording?.RecordedByUserId;
+						draft.RecordedOn = recording?.RecordedOn;
+					}
+					var kind = course.IsSystem ? LearningRecordSourceKinds.AcademyLesson : LearningRecordSourceKinds.LmsCourseCompletion;
+					var written = await _learningRecords.WriteSourceAsync(enrollment.DepartmentId, kind, SourceRefFor(enrollment), new[] { draft },
+						recording?.RecordedByUserId ?? enrollment.UserId, cancellationToken);
+					var record = written?.Records?.FirstOrDefault(r => !r.IsVoided);
+					if (record == null && _recordRepository != null)
+						record = (await _recordRepository.GetBySourceAsync(enrollment.DepartmentId, (int)kind, SourceRefFor(enrollment), cancellationToken))?.LastOrDefault(r => !r.IsVoided);
+					if (record != null && enrollment.LearningRecordId != record.LearningRecordId)
+					{
+						enrollment.LearningRecordId = record.LearningRecordId;
+						changed = true;
+					}
 				}
 			}
-			catch (Exception ex)
+			catch (Exception ex) when (ex is not OperationCanceledException)
 			{
 				Logging.LogException(ex, $"The learning record of LMS enrollment {enrollment.LmsEnrollmentId} could not be written.");
 			}
 
 			// An external learner (T5) holds no personnel certification: their certificate is the learning record.
-			if (!course.IsSystem && version.IssuesCertificationTypeId.HasValue && !LmsExternalLearnerIds.IsExternal(enrollment.UserId))
+			if (enrollment.LearningRecordId.HasValue && !enrollment.PersonnelCertificationId.HasValue &&
+				!course.IsSystem && version.IssuesCertificationTypeId.HasValue && !LmsExternalLearnerIds.IsExternal(enrollment.UserId))
 			{
 				try
 				{
 					// Round 9A: ledgered with the enrolment and its learning record, so a void of the completion takes the certification back.
 					var certificationId = await IssueOrRenewCertificationAsync(enrollment.DepartmentId, enrollment.UserId, version.IssuesCertificationTypeId.Value,
 						enrollment.CompletedOn ?? DateTime.UtcNow, LmsCertificationIssueSources.CourseCompletion, SourceRefFor(enrollment),
-						enrollment.LearningRecordId.HasValue ? new[] { enrollment.LearningRecordId.Value } : Array.Empty<int>(), recording?.RecordedByUserId ?? enrollment.UserId,
+						[enrollment.LearningRecordId.Value], recording?.RecordedByUserId ?? enrollment.UserId,
 						cancellationToken);
 					if (certificationId.HasValue && enrollment.PersonnelCertificationId != certificationId)
 					{
@@ -1229,15 +1328,117 @@ namespace Resgrid.Services
 						changed = true;
 					}
 				}
-				catch (Exception ex)
+				catch (Exception ex) when (ex is not OperationCanceledException)
 				{
 					Logging.LogException(ex, $"The certification of LMS enrollment {enrollment.LmsEnrollmentId} could not be issued.");
 				}
 			}
 
-			if (changed)
-				await _enrollments.TryUpdateAsync(enrollment, enrollment.RowVersion, cancellationToken);
+			if (!changed)
+				return false;
+			var expected = enrollment.RowVersion;
+			if (await _enrollments.TryUpdateAsync(enrollment, expected, cancellationToken))
+				return true;
+			enrollment.LearningRecordId = oldRecord;
+			enrollment.PersonnelCertificationId = oldCertification;
+			return false;
 		}
+
+		public async Task<int> RepairCompletionsAsync(CancellationToken cancellationToken = default)
+		{
+			var repaired = 0;
+			var afterId = 0;
+			while (true)
+			{
+				cancellationToken.ThrowIfCancellationRequested();
+				var candidates = await _enrollments.GetCompletionRepairCandidatesAsync(afterId, ReminderBatch, cancellationToken);
+				if (candidates == null || candidates.Count == 0)
+					return repaired;
+
+				foreach (var candidate in candidates)
+				{
+					cancellationToken.ThrowIfCancellationRequested();
+					afterId = candidate.LmsEnrollmentId;
+					try
+					{
+						var (enrollment, outline, _, _) = await LoadAsync(candidate.DepartmentId, candidate.UserId, candidate.LmsEnrollmentId, requireRun: false,
+							cancellationToken: cancellationToken);
+						if (enrollment == null || outline == null)
+							continue;
+						if (enrollment.Status == (int)LmsEnrollmentStatuses.Completed)
+						{
+							var saved = enrollment.RecordedCompletionId.HasValue
+								? _recordings != null && await _recordings.WithLockAsync(enrollment.DepartmentId, enrollment.RecordedCompletionId.Value,
+									recording => MatchesRecording(recording, enrollment)
+										? RepairCompletionLinksAsync(enrollment, outline, recording, cancellationToken) : Task.FromResult(false), cancellationToken)
+								: await RepairCompletionLinksAsync(enrollment, outline, null, cancellationToken);
+							if (saved)
+								repaired++;
+							continue;
+						}
+
+						var progress = (await _progress.GetForEnrollmentAsync(enrollment.DepartmentId, enrollment.LmsEnrollmentId, cancellationToken) ?? [])
+							.ToDictionary(p => p.LmsLessonId);
+						// A request interrupted while marking a roster completion may have already written lesson evidence.
+						// Keep its provenance and wait for every lesson before recovering the instructor's completion.
+						if (RecordingIds(outline, progress).Any())
+						{
+							if (await EvaluateCompletionAsync(enrollment, outline, progress, false, cancellationToken))
+								repaired++;
+							continue;
+						}
+
+						var assessments = outline.Lessons.Where(l => l.Kind == (int)LmsLessonKinds.Assessment).Select(l => l.LmsLessonId).ToArray();
+						var passed = assessments.Length == 0 ? [] :
+							(await _attempts.GetForUserLessonsAsync(enrollment.DepartmentId, enrollment.UserId, assessments, cancellationToken) ?? [])
+							.Where(a => a.LmsEnrollmentId == enrollment.LmsEnrollmentId && a.Passed == true).ToList();
+						foreach (var attempt in passed)
+						{
+							if ((attempt.IsPreTest || !progress.TryGetValue(attempt.LmsLessonId, out var row) || row.Status != (int)LmsLessonProgressStatuses.Completed) &&
+								await CompleteAttemptAsync(attempt, recovering: true, cancellationToken))
+							{
+								repaired++;
+								break;
+							}
+						}
+						if (passed.Count != 0)
+							progress = (await _progress.GetForEnrollmentAsync(enrollment.DepartmentId, enrollment.LmsEnrollmentId, cancellationToken) ?? []).ToDictionary(p => p.LmsLessonId);
+						var activityOn = outline.Lessons.Select(l => progress.TryGetValue(l.LmsLessonId, out var row) &&
+							row.Status == (int)LmsLessonProgressStatuses.Completed ? row.CompletedOn ?? row.LastSeenOn : null).Max();
+						if (await EvaluateCompletionAsync(enrollment, outline, progress, false, cancellationToken,
+							activityOn: activityOn ?? enrollment.LastActivityOn ?? enrollment.StartedOn ?? enrollment.AssignedOn, completedOn: activityOn))
+							repaired++;
+					}
+					catch (Exception ex) when (ex is not OperationCanceledException)
+					{
+						Logging.LogException(ex, $"LMS enrollment {candidate.LmsEnrollmentId} could not be reconciled.");
+					}
+				}
+			}
+		}
+
+		private async Task<bool> RepairCompletionLinksAsync(LmsEnrollment enrollment, LmsCourseOutline outline, TrainingCompletionRecording recording,
+			CancellationToken cancellationToken)
+		{
+			var kind = outline.Course.IsSystem ? LearningRecordSourceKinds.AcademyLesson : LearningRecordSourceKinds.LmsCourseCompletion;
+			var records = _recordRepository == null ? null : await _recordRepository.GetBySourceAsync(enrollment.DepartmentId, (int)kind, SourceRefFor(enrollment), cancellationToken);
+			var active = records?.LastOrDefault(r => !r.IsVoided);
+			if (active == null && records?.Any(r => r.LearningRecordId == enrollment.LearningRecordId ||
+				(enrollment.RecordedCompletionId.HasValue
+					? r.RecordedCompletionId == enrollment.RecordedCompletionId
+					: !r.RecordedCompletionId.HasValue && (enrollment.CompletedOn == null || r.CompletedOn >= enrollment.CompletedOn))) == true)
+				return false;
+
+			var saved = await RecordCompletionAsync(enrollment, outline, cancellationToken, recording, active?.LearningRecordId);
+			if (recording == null || (recording.EnrollmentId == enrollment.LmsEnrollmentId &&
+				recording.LearningRecordId == enrollment.LearningRecordId && recording.PersonnelCertificationId == enrollment.PersonnelCertificationId))
+				return saved;
+			return await LinkRecordingAsync(recording, enrollment, cancellationToken);
+		}
+
+		private Task<bool> LinkRecordingAsync(TrainingCompletionRecording recording, LmsEnrollment enrollment, CancellationToken cancellationToken) =>
+			_recordings.TryLinkEnrollmentAsync(enrollment.DepartmentId, recording.TrainingCompletionRecordingId, enrollment.LmsEnrollmentId,
+				enrollment.LearningRecordId, enrollment.PersonnelCertificationId, cancellationToken);
 
 		/// <summary>The learning-record source key of an enrollment (one record per enrollment, R-T1).</summary>
 		public static string SourceRefFor(LmsEnrollment enrollment) => "lms-enrollment:" + enrollment.LmsEnrollmentId.ToString(CultureInfo.InvariantCulture);
@@ -1316,31 +1517,50 @@ namespace Resgrid.Services
 			if (!outline.Lessons.Any())
 				return LmsResult.Fail(LmsErrors.NotFound);
 
-			// Every lesson marked complete as a group (the quiz included): each row names the recording, so a void undoes exactly these.
-			var now = DateTime.UtcNow;
-			var progressMap = (await _progress.GetForEnrollmentAsync(departmentId, enrollment.LmsEnrollmentId) ?? new List<LmsLessonProgress>())
-				.GroupBy(p => p.LmsLessonId).ToDictionary(g => g.Key, g => g.First());
-			foreach (var lesson in outline.Lessons)
+			// Attach the enrollment before staging its evidence, so a void can remove the right rows even before completion.
+			Dictionary<int, LmsLessonProgress> progressMap = null;
+			if (_recordings == null || !await _recordings.WithLockAsync(departmentId, recording.TrainingCompletionRecordingId, async current =>
 			{
-				progressMap.TryGetValue(lesson.LmsLessonId, out var progress);
-				if (progress?.Status == (int)LmsLessonProgressStatuses.Completed)
-					continue;
-				progress ??= new LmsLessonProgress
+				enrollment = await _enrollments.GetByIdForDepartmentAsync(departmentId, enrollment.LmsEnrollmentId, cancellationToken);
+				if (enrollment == null || !enrollment.IsOpen || !MatchesRecording(current, enrollment))
+					return false;
+
+				var now = DateTime.UtcNow;
+				var expected = enrollment.RowVersion;
+				enrollment.StartedOn ??= now;
+				if (!await _enrollments.TryUpdateAsync(enrollment, expected, cancellationToken))
+					return false;
+				progressMap = (await _progress.GetForEnrollmentAsync(departmentId, enrollment.LmsEnrollmentId, cancellationToken) ?? [])
+					.ToDictionary(p => p.LmsLessonId);
+				// The versioned enrollment update serializes this check against other instructors staging the same enrollment.
+				if (RecordingIds(outline, progressMap).Any(id => id != current.TrainingCompletionRecordingId) ||
+					!await LinkRecordingAsync(current, enrollment, cancellationToken))
+					return false;
+				foreach (var lesson in outline.Lessons)
 				{
-					DepartmentId = departmentId, LmsEnrollmentId = enrollment.LmsEnrollmentId, LmsLessonId = lesson.LmsLessonId, UserId = enrollment.UserId, StartedOn = now
-				};
-				progress.Status = (int)LmsLessonProgressStatuses.Completed;
-				progress.CompletedOn = now;
-				progress.LastSeenOn = now;
-				progress.RecordedCompletionId = recording.TrainingCompletionRecordingId;
-				await _progress.SaveOrUpdateAsync(progress, cancellationToken, true);
-				progressMap[lesson.LmsLessonId] = progress;
-			}
+					progressMap.TryGetValue(lesson.LmsLessonId, out var progress);
+					if (progress?.Status == (int)LmsLessonProgressStatuses.Completed)
+						continue;
+					progress ??= new LmsLessonProgress
+					{
+						DepartmentId = departmentId, LmsEnrollmentId = enrollment.LmsEnrollmentId, LmsLessonId = lesson.LmsLessonId, UserId = enrollment.UserId, StartedOn = now
+					};
+					progress.Status = (int)LmsLessonProgressStatuses.Completed;
+					progress.CompletedOn = now;
+					progress.LastSeenOn = now;
+					progress.RecordedCompletionId = recording.TrainingCompletionRecordingId;
+					await _progress.SaveOrUpdateAsync(progress, cancellationToken, true);
+					progressMap[lesson.LmsLessonId] = progress;
+				}
+				return true;
+			}, cancellationToken))
+				return LmsResult.Fail(LmsErrors.StaleCopy);
 
 			var completed = await EvaluateCompletionAsync(enrollment, outline, progressMap, false, cancellationToken, recording);
 			var stored = await _enrollments.GetByIdForDepartmentAsync(departmentId, enrollment.LmsEnrollmentId) ?? enrollment;
-			if (!completed && stored.Status != (int)LmsEnrollmentStatuses.Completed)
-				return new LmsResult { Error = LmsErrors.RequirementNotMet, Course = course, Version = version, Enrollment = stored };
+			if (!completed && stored.RecordedCompletionId != recording.TrainingCompletionRecordingId)
+				return new LmsResult { Error = stored.Status == (int)LmsEnrollmentStatuses.Completed ? LmsErrors.AlreadySubmitted : LmsErrors.RequirementNotMet,
+					Course = course, Version = version, Enrollment = stored };
 			// Audited by the recording itself (TrainingCompletionRecorded) with this enrolment and the record it wrote.
 			return new LmsResult { Course = course, Version = version, Enrollment = stored, Count = completed ? 1 : 0 };
 		}

@@ -219,6 +219,14 @@ namespace Resgrid.Providers.EmailProvider
 				message.IsBodyHtml = false;
 			}
 
+			// The Postmark branch attaches from the Email itself; the SMTP branches send this message, so without this an
+			// SMTP-configured install silently dropped every attachment (invoice PDFs, report files, RSVP .ics files).
+			if (!string.IsNullOrWhiteSpace(email.AttachmentName) && email.AttachmentData != null && email.AttachmentData.Length > 0)
+			{
+				message.Attachments.Add(new System.Net.Mail.Attachment(new System.IO.MemoryStream(email.AttachmentData), email.AttachmentName,
+					string.IsNullOrWhiteSpace(email.AttachmentContentType) ? "application/octet-stream" : email.AttachmentContentType));
+			}
+
 			return message;
 		}
 	}

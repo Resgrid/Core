@@ -302,6 +302,21 @@
                                 </tbody>
                             </table>
                         </div>
+                        @if (Model.Pages > 1)
+                        {
+                            string PageUrl(int page) => Url.Action("Index", "Protocols", new { area = "User", page, q = Model.Query, kind = Model.Kind, category = Model.CategoryId, status = Model.Status, owner = Model.Owner, review = Model.Review, audience = Model.Audience });
+                            <nav aria-label="@localizer["LibraryTab"]">
+                                @if (Model.Page > 1)
+                                {
+                                    <a class="btn btn-default" rel="prev" href="@PageUrl(Model.Page - 1)">@localizer["BackButton"]</a>
+                                }
+                                <span aria-current="page">@Model.Page / @Model.Pages</span>
+                                @if (Model.Page < Model.Pages)
+                                {
+                                    <a class="btn btn-default" rel="next" href="@PageUrl(Model.Page + 1)">@localizer["NextButton"]</a>
+                                }
+                            </nav>
+                        }
                     }
                 </div>
             </div>

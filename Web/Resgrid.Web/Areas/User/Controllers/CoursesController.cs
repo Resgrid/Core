@@ -459,7 +459,10 @@ namespace Resgrid.Web.Areas.User.Controllers
 		#region Player
 
 		[HttpGet]
-		public async Task<IActionResult> Play(int id, int? lesson = null)
+		public Task<IActionResult> Play(int id, int? lesson = null) => RenderPlayerAsync(id, lesson);
+
+		private async Task<IActionResult> RenderPlayerAsync(int id, int? lesson, string error = null, string response = null,
+			IReadOnlyDictionary<string, string> surveyAnswers = null)
 		{
 			var player = await _learner.GetPlayerAsync(DepartmentId, UserId, id, lesson);
 			if (player.Error == LmsErrors.NotFound)
@@ -468,6 +471,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var model = Page(new PlayerModel
 			{
 				Player = player,
+				Error = error,
+				ResponseDraft = response,
+				SurveyDraft = surveyAnswers ?? new Dictionary<string, string>(),
 				CourseTitle = player.Outline == null ? null : (player.Outline.Course.IsSystem ? AcademyTitle(player.Outline.Course) : player.Outline.Version.Title ?? player.Outline.Course.Title),
 				SurveyQuestions = player.Lesson?.Kind == (int)LmsLessonKinds.Survey ? LmsSurveyQuestion.Parse(player.Lesson.SurveyJson) : new List<LmsSurveyQuestion>()
 			});
@@ -483,7 +489,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			}
 
 			var actor = await ActorAsync();
-			if (player.Outline != null && player.Lesson != null && player.Lesson.Kind != (int)LmsLessonKinds.Assessment && player.Lesson.Kind != (int)LmsLessonKinds.Survey)
+			if (player.Outline != null && player.Lesson != null && LmsCrewViewingRules.CanCreditLesson(player.Lesson))
 				model.CanStartCrewViewing = player.Outline.Course.IsSystem
 					? actor.MayAssignAcademy
 					: (await _courses.GetRightsAsync(actor, player.Outline.Course)).Assign && actor.Gate.CanAuthor;
@@ -492,7 +498,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			model.CanAskCourse = player.Outline != null && player.Lesson != null && !player.Outline.Course.IsSystem && player.Error == LmsErrors.None &&
 				actor.Gate != null && actor.Gate.FlagOn && actor.Gate.AddonActive == true &&
 				player.Lesson.Kind != (int)LmsLessonKinds.Assessment && player.Lesson.Kind != (int)LmsLessonKinds.Survey;
-			return View(model);
+			return View("Play", model);
 		}
 
 		/// <summary>
@@ -527,7 +533,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var result = await _learner.SaveProgressAsync(DepartmentId, UserId, id, lesson,
 				new LmsProgressInput { Seconds = seconds, VideoPositionSeconds = position, WatchedPercent = watched }, cancellationToken);
 			var progress = result.Value as LmsLessonProgress;
-			return Json(new { success = result.Succeeded, error = result.Succeeded ? null : result.Error.ToString(), seat = progress?.SeatSeconds ?? 0, watched = progress?.WatchedPercent ?? 0 });
+			return Json(new { success = result.Succeeded, error = result.Succeeded ? null : result.Error.ToString(), seat = progress?.SeatSeconds ?? 0,
+				watched = progress?.WatchedPercent ?? 0, creditedSeconds = result.CreditedSeconds });
 		}
 
 		[HttpPost]
@@ -540,8 +547,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			{
 				if (file.Length > LmsLessonFile.MaxBytes)
 				{
-					TempData["CourseError"] = Text(CourseLabels.Error(LmsErrors.FileTooLarge));
-					return RedirectToAction("Play", new { id, lesson });
+					return await RenderPlayerAsync(id, lesson, Text(CourseLabels.Error(LmsErrors.FileTooLarge)), responseText);
 				}
 				using var buffer = new MemoryStream();
 				await file.CopyToAsync(buffer, cancellationToken);
@@ -552,10 +558,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			var result = await _learner.CompleteLessonAsync(DepartmentId, UserId, id, lesson, input, cancellationToken);
 			if (!result.Succeeded)
-			{
-				TempData["CourseError"] = ErrorText(result);
-				return RedirectToAction("Play", new { id, lesson });
-			}
+				return await RenderPlayerAsync(id, lesson, ErrorText(result), responseText);
 			TempData["CourseMessage"] = Text(result.Count > 0 ? "CourseCompletedMessage" : "LessonCompletedMessage");
 			return RedirectToAction("Play", new { id });
 		}
@@ -568,10 +571,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				.ToDictionary(k => k.Substring(2), k => Request.Form[k].ToString(), StringComparer.Ordinal);
 			var result = await _learner.SubmitSurveyAsync(DepartmentId, UserId, id, lesson, answers, cancellationToken);
 			if (!result.Succeeded)
-			{
-				TempData["CourseError"] = ErrorText(result);
-				return RedirectToAction("Play", new { id, lesson });
-			}
+				return await RenderPlayerAsync(id, lesson, ErrorText(result), surveyAnswers: answers);
 			TempData["CourseMessage"] = Text(result.Count > 0 ? "CourseCompletedMessage" : "SurveyThanksMessage");
 			return RedirectToAction("Play", new { id });
 		}
@@ -647,7 +647,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (view.Error == LmsErrors.AlreadySubmitted)
 				return RedirectToAction("Result", new { id });
 			// Round 10 A7: without an LMS seat an open attempt is not shown; the player says why (read-only enrollment).
-			if (view.Error == LmsErrors.NotLicensed)
+			if (view.Error != LmsErrors.None && view.Error != LmsErrors.TimeExpired)
 			{
 				TempData["CourseError"] = Text(CourseLabels.Error(view.Error));
 				return RedirectToAction("Play", new { id = view.Attempt.LmsEnrollmentId });
@@ -680,7 +680,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (result.Error == LmsErrors.NotFound)
 				return NotFound();
 			// Round 10 A7: nothing was scored without an LMS seat; back to the (read-only) player with the reason.
-			if (result.Error == LmsErrors.NotLicensed && result.Attempt != null)
+			if (result.Error != LmsErrors.None && result.Error != LmsErrors.AlreadySubmitted && result.Error != LmsErrors.TimeExpired && result.Attempt != null)
 			{
 				TempData["CourseError"] = Text(CourseLabels.Error(result.Error));
 				return RedirectToAction("Play", new { id = result.Attempt.LmsEnrollmentId });

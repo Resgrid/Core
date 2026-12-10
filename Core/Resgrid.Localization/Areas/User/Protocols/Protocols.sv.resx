@@ -791,7 +791,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="ApprovalStepsHelp" xml:space="preserve">
-    <value>Välj de roller eller medlemmar som godkänner, i ordning. Lämna tomt för ett enda steg som alla medlemmar med behörigheten Godkänna och publicera protokoll kan avgöra.</value>
+    <value>Lägg till högst 10 roller eller medlemmar i godkännandeordning. Utan val räcker ett godkännande från valfri behörig person.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="ApproveHeader" xml:space="preserve">
@@ -4089,5 +4089,17 @@
   <data name="LifecycleErrorManagedBySet" xml:space="preserve">
     <value>Det här protokollet är en kopia som hanteras av en prenumererad protokollsamling. Dess innehåll ändras via samlingens uppdateringsinkorg och anpassningssida; avsluta prenumerationen för att göra det till ert eget.</value>
     <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorRestrictedAudience" xml:space="preserve">
+    <value>Välj minst en målgrupp eller välj uttryckligen alla.</value>
+  </data>
+  <data name="ErrorPublicationDate" xml:space="preserve">
+    <value>Ange giltiga start- och slutdatum eller lämna fälten tomma.</value>
+  </data>
+  <data name="ProtocolDeleteConflict" xml:space="preserve">
+    <value>Någon ändrade protokollet innan det kunde tas bort. Ladda om sidan och försök igen.</value>
+  </data>
+  <data name="DuplicateNamedApprover" xml:space="preserve">
+    <value>Välj varje namngiven godkännare bara en gång.</value>
   </data>
 </root>

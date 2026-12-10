@@ -37,8 +37,9 @@ namespace Resgrid.Tests.TrainingT2
 		public readonly FakeLmsLessons Lessons = new FakeLmsLessons();
 		public readonly FakeLmsBanks Banks = new FakeLmsBanks();
 		public readonly FakeLmsQuestions Questions = new FakeLmsQuestions();
-		public readonly FakeLmsAttempts Attempts = new FakeLmsAttempts();
+		public readonly FakeLmsAttempts Attempts;
 		public readonly FakeLmsEnrollments Enrollments = new FakeLmsEnrollments();
+		public readonly FakeLmsRecordings Recordings = new FakeLmsRecordings();
 		public readonly FakeLmsProgress Progress = new FakeLmsProgress();
 		public readonly FakeLmsFiles Files = new FakeLmsFiles();
 		public readonly FakeLmsSurveys Surveys = new FakeLmsSurveys();
@@ -111,8 +112,15 @@ namespace Resgrid.Tests.TrainingT2
 		public readonly LmsMediaService MediaService;
 		public readonly LmsQuestionBankService BankService;
 
+		public Task<TrainingCompletionRecording> StoreRecordingAsync(TrainingCompletionRecording recording, LmsCourse course)
+		{
+			recording.TargetVersionId = course.CurrentVersionId;
+			return Recordings.InsertAsync(recording, CancellationToken.None);
+		}
+
 		public LmsWorld()
 		{
+			Attempts = new FakeLmsAttempts(Enrollments);
 			AcademyUpdates = new Resgrid.Tests.Academy.FakeAcademyLessonUpdates(Enrollments);
 			var gate = new Mock<ILmsGateService>();
 			gate.Setup(g => g.GetGateAsync(It.IsAny<int>())).ReturnsAsync(() => Gate);
@@ -191,7 +199,7 @@ namespace Resgrid.Tests.TrainingT2
 			Learner = new LmsLearnerService(Courses, Versions, Modules, Lessons, Audiences, Owners, Enrollments, Progress, Files, Attempts, Surveys, Media,
 				protocolVersions.Object, gate.Object, entitlements.Object, audience.Object, Departments.Object, settings.Object, profiles.Object, writer, recordService.Object,
 				CertificationService.Object, events.Object, new Lazy<ICommunicationService>(() => communication.Object), Xapi.Object, ExternalLearners.Object,
-				DispatchProtocols.Object, ProtocolAudiences.Object, CertificationIssuance);
+				DispatchProtocols.Object, ProtocolAudiences.Object, CertificationIssuance, recordings: Recordings, recordRepository: Records);
 			Assessment = new LmsAssessmentService(Attempts, Enrollments, Lessons, Versions, Courses, Owners, Questions, gate.Object, Learner, events.Object, Xapi.Object);
 
 			SignatureService.Setup(s => s.SignAsync(It.IsAny<SignatureRequest>(), It.IsAny<SignatureProof>(), It.IsAny<CancellationToken>()))
@@ -230,7 +238,7 @@ namespace Resgrid.Tests.TrainingT2
 			Store.SetupGet(s => s.IsConfigured).Returns(true);
 			Store.Setup(s => s.KeyFor(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>()))
 				.Returns((int d, int a, string relative) => "lms/" + d + "/" + a + "/" + relative);
-			MediaService = new LmsMediaService(Store.Object, Transcoder.Object, Media, Lessons, Enrollments, Versions, Courses, Owners, States, gate.Object, events.Object);
+			MediaService = new LmsMediaService(Store.Object, Transcoder.Object, Media, Lessons, Enrollments, Versions, Courses, Owners, States, gate.Object, events.Object, Progress);
 			BankService = new LmsQuestionBankService(Banks, Questions, Owners, events.Object, KnowledgeQueue.Object);
 		}
 

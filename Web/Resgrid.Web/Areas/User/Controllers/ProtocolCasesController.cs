@@ -42,7 +42,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		[Authorize(Policy = ResgridResources.Call_Create)]
 		public async Task<IActionResult> Definitions(int? callId = null)
 		{
-			var definitions = await _cases.GetDefinitionsAsync(DepartmentId);
+			var definitions = await _cases.GetDefinitionsAsync(DepartmentId, UserId);
 			var aiAvailable = callId.HasValue && callId.Value > 0 && await _authorization.CanUserEditCallAsync(UserId, callId.Value) && await _ai.IsAvailableAsync(DepartmentId);
 
 			// Newtonsoft, so the graph has the shape it is stored and edited in (ContentJson "graph": nodes, key, root, kind...).
@@ -67,7 +67,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		[Authorize(Policy = ResgridResources.Call_Create)]
 		public async Task<IActionResult> InstructionAudio(int protocolId, string node, CancellationToken cancellationToken = default)
 		{
-			var urls = await _cases.GetInstructionAudioAsync(DepartmentId, protocolId, node, cancellationToken);
+			var urls = await _cases.GetInstructionAudioAsync(DepartmentId, UserId, protocolId, node, cancellationToken);
 			return Json(new { urls = urls.Select(u => u.ToString()) });
 		}
 

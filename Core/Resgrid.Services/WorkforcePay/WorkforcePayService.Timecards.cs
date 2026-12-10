@@ -178,16 +178,16 @@ namespace Resgrid.Services
 		/// of leaving it to pair. The store filters by equality only, so the window cannot be sent to it.</summary>
 		private async Task<List<WorkforceTimePunch>> PunchesAsync(Book book, string userId, DateTime fromLocal, DateTime toLocalExclusive)
 		{
-			var rows = EffectivePunches(await ListEveryPageAsync<WorkforceTimePunch>(book.DepartmentId, new { UserId = userId }));
-			return rows.Where(p => { var local = book.ToLocal(p.PunchedOn); return local >= fromLocal && local < toLocalExclusive; }).ToList();
-		}
-
-		/// <summary>Punches still in force: not a void marker and not replaced or voided by a later correction; oldest first.</summary>
-		private static List<WorkforceTimePunch> EffectivePunches(IEnumerable<WorkforceTimePunch> punches)
-		{
-			var all = (punches ?? Enumerable.Empty<WorkforceTimePunch>()).ToList();
-			var replaced = new HashSet<string>(all.Where(p => !string.IsNullOrWhiteSpace(p.ReplacesPunchId)).Select(p => p.ReplacesPunchId), StringComparer.OrdinalIgnoreCase);
-			return all.Where(p => !p.IsVoid && !replaced.Contains(p.Id)).OrderBy(p => p.PunchedOn).ThenBy(p => p.CreatedOn).ToList();
+			var from = book.ToUtc(fromLocal);
+			var until = book.ToUtc(toLocalExclusive);
+			var rows = await _rows.EffectivePunchesAsync(book.DepartmentId, userId, from, until);
+			// Pairing consumes adjacent effective punches. Only the nearest neighbor on either side
+			// can complete a pair crossing the window, even for a multi-day shift.
+			if (rows.Count > 0 && rows[0].Kind == (int)TimePunchKinds.Out)
+				rows.InsertRange(0, await _rows.EffectivePunchesAsync(book.DepartmentId, userId, null, from, single: true, newestFirst: true));
+			if (rows.Count > 0 && rows[^1].Kind == (int)TimePunchKinds.In)
+				rows.AddRange(await _rows.EffectivePunchesAsync(book.DepartmentId, userId, until, null, single: true));
+			return rows;
 		}
 
 		/// <summary>In/Out pairs (UTC); an In without an Out is open.</summary>
@@ -240,27 +240,26 @@ namespace Resgrid.Services
 			var offs = timeOff.Where(r => Same(r.UserId, card.UserId))
 				.Select(r => (Request: r, Start: book.ToLocal(r.StartsOnUtc), End: book.ToLocal(r.EndsOnUtc))).Where(o => o.End > o.Start).ToList();
 
-			// Slots keep local times (work dates, punch matching) and UTC times: leave is measured against roster hours in elapsed (UTC) time, so a
-			// daylight-saving day removes and pays the same hours.
-			var slots = new List<(string Ref, DateTime Start, DateTime End, DateTime WorkDate, DateTime StartUtc, DateTime EndUtc)>();
-			// Punch-only mode: the slots the member worked for someone else in a trade (local times). Their punches measure the time, and the part
-			// of a punch on such a slot is traded time (TradeWorked), so the traded-time rule treats it as it does in the roster modes.
+			// Match leave, trades and punches on the UTC timeline. Local dates still determine the pay period and work date.
+			var slots = new List<(string Ref, DateTime WorkDate, DateTime StartUtc, DateTime EndUtc)>();
 			var tradeSlots = new List<(string Ref, DateTime Start, DateTime End)>();
-			foreach (var shift in roster.Where(e => e.End > e.Start).OrderBy(e => e.Start))
+			foreach (var shift in roster.OrderBy(e => e.StartUtc ?? book.ToUtc(e.Start)))
 			{
+				var (startUtc, endUtc) = RosterInstants(book, shift);
+				if (endUtc <= startUtc) continue;
 				var staffing = shift.Staffing;
 				var occurrence = staffing?.ShiftDayId?.ToString(CultureInfo.InvariantCulture) ?? staffing?.WorkshiftDayId ?? "x";
 				var source = staffing?.ShiftId?.ToString(CultureInfo.InvariantCulture) ?? staffing?.WorkshiftId ?? "x";
 				var reference = $"roster:{source}:{occurrence}:{shift.Start.ToString("yyyyMMddHHmm", CultureInfo.InvariantCulture)}";
+				if (shift.StartUtc.HasValue && (book.ToUtc(shift.Start) != startUtc || startUtc.Ticks % TimeSpan.TicksPerMinute != 0))
+					reference += $":utc{startUtc.Ticks.ToString(CultureInfo.InvariantCulture)}";
 				if (mode == TimeClockModes.PunchesOnly)
 				{
-					if (shift.IsTrade) tradeSlots.Add((reference, shift.Start, shift.End));
+					if (shift.IsTrade) tradeSlots.Add((reference, startUtc, endUtc));
 					continue;
 				}
 				var workDate = (staffing?.Start ?? shift.Start).Date;
-				var startUtc = book.ToUtc(shift.Start);
-				var endUtc = book.ToUtc(shift.End);
-				slots.Add((reference, shift.Start, shift.End, workDate, startUtc, endUtc));
+				slots.Add((reference, workDate, startUtc, endUtc));
 				var hours = Round((decimal)(endUtc - startUtc).TotalHours);
 				var off = Round((decimal)Math.Min((double)hours, offs.Sum(o => Overlap(startUtc, endUtc, o.Request.StartsOnUtc, o.Request.EndsOnUtc))));
 				var paid = hours - off;
@@ -278,15 +277,15 @@ namespace Resgrid.Services
 			// own approved leave). Not a slot for punches or leave pay: the member was not there, so there is nothing to measure.
 			if (TradedTimeModes.CreditsScheduledMember(rules))
 			{
-				foreach (var shift in (tradedAway ?? new List<OnShiftHoursEntry>()).Where(e => e.End > e.Start).OrderBy(e => e.Start))
+				foreach (var shift in (tradedAway ?? new List<OnShiftHoursEntry>()).OrderBy(e => e.StartUtc ?? book.ToUtc(e.Start)))
 				{
+					var (startUtc, endUtc) = RosterInstants(book, shift);
+					if (endUtc <= startUtc) continue;
 					var staffing = shift.Staffing;
 					var occurrence = staffing?.ShiftDayId?.ToString(CultureInfo.InvariantCulture) ?? staffing?.WorkshiftDayId ?? "x";
 					var source = staffing?.ShiftId?.ToString(CultureInfo.InvariantCulture) ?? staffing?.WorkshiftId ?? "x";
 					var trade = shift.ShiftSignupTradeId?.ToString(CultureInfo.InvariantCulture) ?? "x";
 					var reference = $"trade:{trade}:{source}:{occurrence}:{shift.Start.ToString("yyyyMMddHHmm", CultureInfo.InvariantCulture)}";
-					var startUtc = book.ToUtc(shift.Start);
-					var endUtc = book.ToUtc(shift.End);
 					var hours = Round((decimal)(endUtc - startUtc).TotalHours);
 					var off = Round((decimal)Math.Min((double)hours, offs.Sum(o => Overlap(startUtc, endUtc, o.Request.StartsOnUtc, o.Request.EndsOnUtc))));
 					var credited = hours - off;
@@ -340,26 +339,34 @@ namespace Resgrid.Services
 			// Recorded holdover / early relief and uncovered vacancy fills (roster modes): their own lines, and windows punched time is not paid on again.
 			var cover = mode == TimeClockModes.PunchesOnly ? new List<(DateTime Start, DateTime End)>() : ExtensionEntries(book, period, facts, desired);
 
-			var (pairs, open) = PairPunches(EffectivePunches(punches));
+			var (pairs, open) = PairPunches(punches);
 			foreach (var stale in open.Where(p => Now - p.PunchedOn > OpenPunchLimit && period.Contains(book.ToLocal(p.PunchedOn))))
 				notes.Add(new PayFinding
 				{
 					Key = $"{MissingPunch}:{stale.Id}", Code = MissingPunch, Severity = (int)PayRuleSeverities.Warn, Date = book.ToLocal(stale.PunchedOn).Date,
 					RuleSetVersion = ruleSet?.Version ?? 0, Label = "Clocked in without clocking out"
 				});
-			var onDuty = slots.Select(s => (s.Start, s.End)).Concat(cover).Concat(tradeSlots.Select(s => (s.Start, s.End))).ToList();
-			var punched = mode == TimeClockModes.RosterOnly ? new List<(DateTime Start, DateTime End)>() : pairs.Select(p => (book.ToLocal(p.Start), book.ToLocal(p.End))).ToList();
+			var coveredUtc = slots.Select(s => (Start: s.StartUtc, End: s.EndUtc)).Concat(cover).ToList();
+			var onDuty = coveredUtc.Concat(tradeSlots.Select(s => (s.Start, s.End))).ToList();
+			var punched = mode == TimeClockModes.RosterOnly ? new List<(DateTime Start, DateTime End)>() : pairs.Select(p => (p.Start, p.End)).ToList();
 			RecallEntries(book, period, ruleSet, rules, facts, onDuty, punched, desired, notes);
 			if (mode == TimeClockModes.RosterOnly) return desired;
 
 			var rounding = rules.FirstOrDefault(r => r.Enabled && r.Kind == (int)PayRuleKinds.Rounding);
-			DateTime Rounded(DateTime local) => rounding?.Minutes > 0 ? TimecardPayEngine.RoundPunch(local, rounding.Minutes.Value, rounding.Mode) : local;
+			// Apply the wall-clock rounding delta to the original instant. Converting an ambiguous
+			// local time back to UTC would lose which occurrence of the repeated hour was punched.
+			DateTime RoundedUtc(DateTime utc)
+			{
+				if (!(rounding?.Minutes > 0)) return utc;
+				var local = book.ToLocal(utc);
+				return utc + (TimecardPayEngine.RoundPunch(local, rounding.Minutes.Value, rounding.Mode) - local);
+			}
 			var holdoverCode = SystemCodeId(book.Setup, "holdover");
 			foreach (var pair in pairs)
 			{
-				var start = Rounded(book.ToLocal(pair.Start));
-				var end = Rounded(book.ToLocal(pair.End));
-				if (end <= start || !period.Contains(start)) continue;
+				var start = RoundedUtc(pair.Start);
+				var end = RoundedUtc(pair.End);
+				if (end <= start || !period.Contains(book.ToLocal(start))) continue;
 				if (mode == TimeClockModes.PunchesOnly)
 				{
 					var traded = tradeSlots.Where(s => Overlap(s.Start, s.End, start, end) > 0).OrderBy(s => s.Start).ToList();
@@ -382,11 +389,11 @@ namespace Resgrid.Services
 					foreach (var gap in PunchCoverage.Uncovered(start, end, traded.Select(s => (s.Start, s.End))))
 					{
 						if (Round((decimal)(gap.End - gap.Start).TotalHours) <= 0m) continue;
-						desired.Add(Punched(book, gap.Start, gap.End, null, TimeEntrySources.TimeClock, $"punch:{pair.In.Id}:{gap.Start.ToString("yyyyMMddHHmm", CultureInfo.InvariantCulture)}"));
+						desired.Add(Punched(book, gap.Start, gap.End, null, TimeEntrySources.TimeClock, $"punch:{pair.In.Id}:utc{gap.Start.Ticks.ToString(CultureInfo.InvariantCulture)}"));
 					}
 					continue;
 				}
-				var covering = slots.Select(s => (s.Start, s.End)).Concat(cover).Where(s => Overlap(s.Start, s.End, start, end) > 0).ToList();
+				var covering = coveredUtc.Where(s => Overlap(s.Start, s.End, start, end) > 0).ToList();
 				if (covering.Count == 0)
 				{
 					desired.Add(Punched(book, start, end, null, TimeEntrySources.TimeClock, $"punch:{pair.In.Id}"));
@@ -398,20 +405,18 @@ namespace Resgrid.Services
 				foreach (var gap in PunchCoverage.Uncovered(start, end, covering))
 				{
 					if ((gap.End - gap.Start).TotalMinutes < 1) continue;
-					var part = gap.End <= firstStart ? "early" : gap.Start >= lastEnd ? "late" : "gap" + gap.Start.ToString("yyyyMMddHHmm", CultureInfo.InvariantCulture);
+					var part = gap.End <= firstStart ? "early" : gap.Start >= lastEnd ? "late" : "gapUtc" + gap.Start.Ticks.ToString(CultureInfo.InvariantCulture);
 					desired.Add(Punched(book, gap.Start, gap.End, holdoverCode, TimeEntrySources.Holdover, $"holdover:{pair.In.Id}:{part}"));
 				}
 			}
 			return desired;
 		}
 
-		private static WorkforceTimeEntry Punched(Book book, DateTime startLocal, DateTime endLocal, string payCodeId, TimeEntrySources source, string reference)
+		private static WorkforceTimeEntry Punched(Book book, DateTime startUtc, DateTime endUtc, string payCodeId, TimeEntrySources source, string reference)
 		{
-			var startUtc = book.ToUtc(startLocal);
-			var endUtc = book.ToUtc(endLocal);
 			return new WorkforceTimeEntry
 			{
-				WorkDate = startLocal.Date, StartsOnUtc = startUtc, EndsOnUtc = endUtc, Hours = Round((decimal)(endUtc - startUtc).TotalHours), PayCodeId = payCodeId,
+				WorkDate = book.ToLocal(startUtc).Date, StartsOnUtc = startUtc, EndsOnUtc = endUtc, Hours = Round((decimal)(endUtc - startUtc).TotalHours), PayCodeId = payCodeId,
 				Source = (int)source, SourceRef = reference, IsSystem = true
 			};
 		}
@@ -420,7 +425,7 @@ namespace Resgrid.Services
 		/// flags), changed ones update, new ones insert, vanished ones go. Manual lines are never touched. A punch split differently than before (a
 		/// trade added to or taken off the punched time) comes back under new references: a new piece of a punch whose overlapping old pieces were
 		/// all excluded is inserted excluded, so a rebuild does not put back hours someone took off the card.</summary>
-		private async Task ReconcileAsync(WorkforceTimecard card, List<WorkforceTimeEntry> existing, List<WorkforceTimeEntry> desired, string actorUserId)
+		private async Task ReconcileAsync(Book book, WorkforceTimecard card, List<WorkforceTimeEntry> existing, List<WorkforceTimeEntry> desired, string actorUserId)
 		{
 			var punchPieces = existing.Where(e => e.IsSystem && PunchOf(e.SourceRef) != null).ToList();
 			var current = new Dictionary<string, WorkforceTimeEntry>(StringComparer.Ordinal);
@@ -436,15 +441,26 @@ namespace Resgrid.Services
 			}
 			foreach (var want in desired.GroupBy(d => d.SourceRef, StringComparer.Ordinal).Select(g => g.First()))
 			{
-				if (current.Remove(want.SourceRef, out var have))
+				if (!current.Remove(want.SourceRef, out var have))
+				{
+					var legacyRef = LegacyPunchGapReference(book, want);
+					// During the repeated hour the old key can name two gaps. The stored instant identifies which row kept the flags.
+					if (legacyRef != null && current.TryGetValue(legacyRef, out var old) && old.StartsOnUtc == want.StartsOnUtc)
+					{
+						current.Remove(legacyRef);
+						have = old;
+					}
+				}
+				if (have != null)
 				{
 					if (have.WorkDate.Date == want.WorkDate.Date && have.StartsOnUtc == want.StartsOnUtc && have.EndsOnUtc == want.EndsOnUtc && have.Hours == want.Hours
 						&& have.Units == want.Units && SameCode(have.PayCodeId, want.PayCodeId) && have.Source == want.Source && have.CallId == want.CallId
-						&& have.ShiftDayId == want.ShiftDayId)
+						&& have.ShiftDayId == want.ShiftDayId && have.SourceRef == want.SourceRef)
 						continue;
 					var revision = have.Revision;
 					have.WorkDate = want.WorkDate.Date; have.StartsOnUtc = want.StartsOnUtc; have.EndsOnUtc = want.EndsOnUtc; have.Hours = want.Hours; have.PayCodeId = want.PayCodeId;
 					have.Source = want.Source; have.ShiftId = want.ShiftId; have.Units = want.Units; have.CallId = want.CallId; have.ShiftDayId = want.ShiftDayId;
+					have.SourceRef = want.SourceRef;
 					Stamp(have, actorUserId, revision);
 					await _rows.UpdateAsync(have, revision);
 				}
@@ -462,6 +478,17 @@ namespace Resgrid.Services
 				await LaborAnalyticsService.RemoveFundingTagsForEntryAsync(_rows, card.DepartmentId, stale.Id);
 				await _rows.DeleteAsync<WorkforceTimeEntry>(card.DepartmentId, stale.Id);
 			}
+		}
+
+		private static string LegacyPunchGapReference(Book book, WorkforceTimeEntry entry)
+		{
+			if (!entry.StartsOnUtc.HasValue) return null;
+			var reference = entry.SourceRef;
+			var part = reference.LastIndexOf(':') + 1;
+			var prefix = reference.StartsWith("holdover:", StringComparison.Ordinal) && reference.AsSpan(part).StartsWith("gapUtc", StringComparison.Ordinal) ? "gap"
+				: reference.StartsWith("punch:", StringComparison.Ordinal) && reference.AsSpan(part).StartsWith("utc", StringComparison.Ordinal) ? ""
+				: null;
+			return prefix == null ? null : reference[..part] + prefix + book.ToLocal(entry.StartsOnUtc.Value).ToString("yyyyMMddHHmm", CultureInfo.InvariantCulture);
 		}
 
 		/// <summary>The punch a system line was built from ("punch:{id}", "punch:{id}:trade:{slot}", "punch:{id}:{start}"); null for other lines.</summary>
@@ -569,7 +596,7 @@ namespace Resgrid.Services
 						});
 					desired = desired.Where(d => !foreign.Contains(d.WorkDate.Date)).ToList();
 				}
-				await ReconcileAsync(card, entries, desired, actorUserId);
+				await ReconcileAsync(book, card, entries, desired, actorUserId);
 				entries = await _rows.ListAsync<WorkforceTimeEntry>(departmentId, new { TimecardId = card.Id }, 0, 5000);
 			}
 			else notes.AddRange(previous.Where(f => f.Code == MissingPunch || f.Code == OtherCard || f.Code == RecallCallbackFinding || f.Code == OutsideGeofenceFinding));

@@ -791,7 +791,7 @@
     <comment>machine-translated</comment>
   </data>
   <data name="ApprovalStepsHelp" xml:space="preserve">
-    <value>Elija los roles o miembros que aprueban, en orden. Déjelo vacío para un único paso que puede decidir cualquier miembro con permiso para aprobar protocolos.</value>
+    <value>Añada hasta 10 roles o miembros en orden de aprobación. Sin selección, basta la aprobación de cualquier persona autorizada.</value>
     <comment>machine-translated</comment>
   </data>
   <data name="ApproveHeader" xml:space="preserve">
@@ -4089,5 +4089,17 @@
   <data name="LifecycleErrorManagedBySet" xml:space="preserve">
     <value>Este protocolo es una copia gestionada por un conjunto de protocolos suscrito. Su contenido cambia a través de la bandeja de actualizaciones y la página de personalización del conjunto; cancele la suscripción para que pase a ser suyo.</value>
     <comment>machine-translated</comment>
+  </data>
+  <data name="ErrorRestrictedAudience" xml:space="preserve">
+    <value>Seleccione al menos un destinatario o elija todos explícitamente.</value>
+  </data>
+  <data name="ErrorPublicationDate" xml:space="preserve">
+    <value>Introduzca fechas válidas de inicio y vencimiento o deje los campos en blanco.</value>
+  </data>
+  <data name="ProtocolDeleteConflict" xml:space="preserve">
+    <value>Alguien modificó este protocolo antes de que se pudiera eliminar. Vuelve a cargar la página e inténtalo de nuevo.</value>
+  </data>
+  <data name="DuplicateNamedApprover" xml:space="preserve">
+    <value>Selecciona a cada persona por nombre una sola vez para aprobar.</value>
   </data>
 </root>

@@ -1,5 +1,6 @@
 import type { FeatureCollection, Geometry } from 'geojson';
 import type { DrawHandle, DrawOptions } from './rgDraw';
+import { supportsWebGl2 } from './webglSupport';
 
 export type { DrawHandle, DrawOptions } from './rgDraw';
 
@@ -8,7 +9,7 @@ export type { DrawHandle, DrawOptions } from './rgDraw';
  * One API over two engines: MapLibre GL when the department has Maps.MapLibreWeb on (style from the API's signed
  * GetStyle URL), else the Leaflet raster map the pages always used, so each page is written once and the flag decides.
  * Coordinates are [latitude, longitude] and zooms are Leaflet zooms everywhere (MapLibre's are one lower, D24); a
- * MapLibre map that cannot load its style falls back to Leaflet.
+ * MapLibre map that cannot load its style, or a browser without WebGL2, falls back to Leaflet.
  */
 
 export type LatLng = [number, number];
@@ -893,7 +894,9 @@ export async function create(container: string | HTMLElement, options: CreateMap
   const element = resolveContainer(container);
   const config = { ...(window.resgridMapConfig ?? {}), ...(options.config ?? {}) };
 
-  if (config.renderer === 'maplibre' && config.styleUrl) {
+  // Without WebGL2 MapLibre cannot start at all, so the raster map is used straight away rather than after loading
+  // the library only to have its constructor throw.
+  if (config.renderer === 'maplibre' && config.styleUrl && supportsWebGl2()) {
     try {
       return await createMapLibre(element, options, config);
     } catch (error) {

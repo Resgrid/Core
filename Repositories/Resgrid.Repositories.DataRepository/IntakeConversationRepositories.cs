@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Dapper;
@@ -24,7 +25,7 @@ namespace Resgrid.Repositories.DataRepository
 		private static readonly string[] InsertColumns =
 		{
 			"IntakeConversationId", "DepartmentId", "IntakeChannelId", "CallId", "ChannelType", "ParticipantAddress", "ParticipantName", "InboundAddress",
-			"ReplyFromAddress", "State", "Handler", "AssignedUserId", "AssignedOn", "AssistantTurns", "OptedOut", "DeskItemId", "StartedOn", "LastInboundOn",
+			"ReplyFromAddress", "State", "Handler", "AssignedUserId", "AssignedOn", "AssistantTurns", "OptedOut", "DeskItemId", "FirstOfferLanguage", "StartedOn", "LastInboundOn",
 			"LastActivityOn", "ClosedOn", "CloseReason"
 		};
 
@@ -66,6 +67,7 @@ namespace Resgrid.Repositories.DataRepository
 				conversation.AssistantTurns,
 				conversation.OptedOut,
 				conversation.DeskItemId,
+				conversation.FirstOfferLanguage,
 				StartedOn = DatabaseTimestamp(conversation.StartedOn),
 				LastInboundOn = Stamp(conversation.LastInboundOn),
 				LastActivityOn = DatabaseTimestamp(conversation.LastActivityOn),
@@ -96,6 +98,20 @@ namespace Resgrid.Repositories.DataRepository
 				new { ChannelType = channelType, Participant = participantAddress, Since = DatabaseTimestamp(activeSince) });
 		}
 
+		public async Task<List<IntakeConversation>> GetSmsReplyCandidatesAsync(string participantAddress, string replyFrom, DateTime activeSince, bool optOut)
+		{
+			var activity = optOut ? $"{Col("State")} = {Open}" : $"{Col("LastActivityOn")} >= {P}Since";
+			var sql = $"""
+				SELECT * FROM {Tbl(Table)}
+				WHERE {Col("ChannelType")} = {P}Sms AND {Col("ParticipantAddress")} = {CaseInsensitive("Participant")}
+					AND {Col("ReplyFromAddress")} = {P}ReplyFrom AND {activity}
+				""";
+			return (await QueryAsync<IntakeConversation>(sql, new
+			{
+				Sms = (int)IntakeChannelTypes.Sms, Participant = participantAddress, ReplyFrom = replyFrom, Since = DatabaseTimestamp(activeSince)
+			})).ToList();
+		}
+
 		public Task<IntakeConversation> GetLatestForCallAsync(int departmentId, int callId)
 		{
 			var where = $"WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("CallId")} = {P}CallId ORDER BY {Col("State")} ASC, {Col("StartedOn")} DESC";
@@ -104,6 +120,44 @@ namespace Resgrid.Repositories.DataRepository
 				: $"SELECT TOP (1) * FROM {Tbl(Table)} {where}";
 
 			return QueryFirstOrDefaultAsync<IntakeConversation>(sql, new { DepartmentId = departmentId, CallId = callId });
+		}
+
+		public async Task<IReadOnlyList<IntakeConversation>> GetByIdsAsync(int departmentId, IReadOnlyList<string> conversationIds, CancellationToken token)
+		{
+			var matches = new List<IntakeConversation>();
+			var ids = conversationIds.Where(id => !string.IsNullOrWhiteSpace(id)).Select(id => id.ToLowerInvariant()).Distinct();
+			foreach (var batch in ids.Chunk(250))
+			{
+				var filter = IsPostgres ? $"= ANY({P}Ids)" : $"IN {P}Ids";
+				var rows = await QueryAsync<IntakeConversation>(
+					$"SELECT * FROM {Tbl(Table)} WHERE {Col("DepartmentId")} = {P}Department AND LOWER({Col("IntakeConversationId")}) {filter}",
+					new { Department = departmentId, Ids = batch }, token);
+				matches.AddRange(rows);
+			}
+			return matches;
+		}
+
+		public async Task<IReadOnlyList<IntakeConversation>> GetAllForCallAsync(int departmentId, int callId, int take, CancellationToken token)
+		{
+			var paging = IsPostgres ? $"LIMIT {P}Take" : $"OFFSET 0 ROWS FETCH NEXT {P}Take ROWS ONLY";
+			return (await QueryAsync<IntakeConversation>($"""
+				SELECT * FROM {Tbl(Table)} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("CallId")} = {P}CallId
+				ORDER BY {Col("IntakeConversationId")} {paging}
+				""", new { DepartmentId = departmentId, CallId = callId, Take = Math.Clamp(take, 1, 128) }, token)).ToList();
+		}
+
+		public async Task<bool> HasUniqueSmsReplyRouteAsync(IntakeConversation thread, DateTime activeSince, CancellationToken cancellationToken)
+		{
+			var sql = $"""
+				SELECT CASE WHEN COUNT(*) = 1 AND MAX(CASE WHEN {Col("IntakeConversationId")} = {P}ThreadId AND {Col("DepartmentId")} = {P}DepartmentId
+					AND {Col("State")} = {Open} AND {Col("OptedOut")} = {P}OptedOut
+					THEN 1 ELSE 0 END) = 1 THEN 1 ELSE 0 END FROM {Tbl(Table)}
+				WHERE {Col("ChannelType")} = {P}Sms AND {Col("ParticipantAddress")} = {CaseInsensitive("Participant")}
+					AND {Col("ReplyFromAddress")} = {P}ReplyFrom AND {Col("LastActivityOn")} >= {P}Since
+				""";
+			return await ScalarAsync<int>(sql, new { ThreadId = thread.IntakeConversationId, thread.DepartmentId,
+				Sms = (int)IntakeChannelTypes.Sms, Participant = thread.ParticipantAddress, ReplyFrom = thread.ReplyFromAddress, OptedOut = false,
+				Since = DatabaseTimestamp(activeSince) }, cancellationToken) == 1;
 		}
 
 		public async Task<List<IntakeConversation>> GetOpenIdleAsync(DateTime idleBefore, int take)
@@ -328,6 +382,37 @@ namespace Resgrid.Repositories.DataRepository
 				new { Id = conversationId, DepartmentId = departmentId });
 
 			return rows?.ToList() ?? new List<IntakeConversationMessage>();
+		}
+
+		public async Task<string[]> ClaimStopTargetsAsync(string receiptId, string[] threadIds, CancellationToken token)
+		{
+			var table = Tbl("IntakeSmsStopReceipts");
+			var id = Col("ReceiptId");
+			var targets = Col("ThreadIds");
+			var sql = IsPostgres
+				? $"INSERT INTO {table} ({id}, {targets}) VALUES ({P}Id, {P}Targets) ON CONFLICT ({id}) DO NOTHING"
+				: $"INSERT INTO {table} ({id}, {targets}) SELECT {P}Id, {P}Targets WHERE NOT EXISTS " +
+					$"(SELECT 1 FROM {table} WITH (UPDLOCK, HOLDLOCK) WHERE {id} = {P}Id)";
+			await ExecuteAsync(sql, new { Id = receiptId, Targets = JsonSerializer.Serialize(threadIds) }, token);
+			var saved = await ScalarAsync<string>($"SELECT {targets} FROM {table} WHERE {id} = {P}Id", new { Id = receiptId }, token);
+			return JsonSerializer.Deserialize<string[]>(saved);
+		}
+
+		public async Task<IReadOnlyList<IntakeConversation>> GetThreadsForInboundProviderIdAsync(int channelType, string participantAddress, string providerMessageId)
+		{
+			if (string.IsNullOrWhiteSpace(participantAddress) || string.IsNullOrWhiteSpace(providerMessageId))
+				return [];
+
+			var rows = await QueryAsync<IntakeConversation>(
+				$"SELECT c.* FROM {Tbl("IntakeConversations")} c INNER JOIN {Tbl(Table)} m ON c.{Col("IntakeConversationId")} = m.{Col("IntakeConversationId")} " +
+				$"WHERE c.{Col("ChannelType")} = {P}ChannelType AND c.{Col("ParticipantAddress")} = {CaseInsensitive("Participant")} " +
+				$"AND m.{Col("ProviderMessageId")} = {P}ProviderId AND m.{Col("Direction")} = {P}Inbound",
+				new
+				{
+					ChannelType = channelType, Participant = participantAddress, ProviderId = Cap(providerMessageId.Trim(), 256),
+					Inbound = (int)IntakeConversationMessageDirections.Inbound
+				});
+			return rows?.ToList() ?? [];
 		}
 
 		public Task<IntakeConversationMessage> GetInboundByProviderIdAsync(int channelType, string participantAddress, string providerMessageId)

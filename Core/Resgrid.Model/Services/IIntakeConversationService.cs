@@ -36,6 +36,7 @@ namespace Resgrid.Model.Services
 		Task<bool> HandleParticipantMessageAsync(IntakeConversation conversation, string providerMessageId, string text, DateTime receivedOnUtc,
 			CancellationToken cancellationToken = default);
 
+		Task<IReadOnlyList<IntakeConversation>> GetByIdsAsync(int departmentId, IReadOnlyList<string> conversationIds, CancellationToken token);
 		Task<IntakeConversation> GetByIdAsync(int departmentId, string conversationId);
 
 		/// <summary>The thread feeding a call (open or closed, newest), or null.</summary>

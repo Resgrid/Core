@@ -1,0 +1,50 @@
+@model Resgrid.Model.HostedVoiceProfileEditor
+@using Resgrid.Model
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Department.DedicatedNumber> localizer
+@{
+	ViewBag.Title = "Resgrid | " + localizer["VoiceProfile.PreviewDraft"];
+}
+<div class="row wrapper border-bottom white-bg page-heading"><div class="col-sm-8">
+	<h2>@localizer["VoiceProfile.PreviewDraft"]</h2>
+	<a asp-action="VoiceProfile">@localizer["VoiceProfile.Title"]</a>
+</div></div>
+<div class="wrapper wrapper-content">
+	<p>@localizer["VoiceProfile.Review"] <code>@Model.ReviewDigest</code></p>
+	@foreach (var profile in Model.Profiles)
+	{
+		<section class="ibox" lang="@profile.Language"><div class="ibox-content">
+			<h3>@System.Globalization.CultureInfo.GetCultureInfo(profile.Language).NativeName</h3>
+			@if (!profile.HasGuidedQuestions)
+			{
+				<p>@localizer["VoiceProfile.Standalone"]</p>
+			}
+			@foreach (var notice in new[] { profile.ProcessingNotice, profile.RecordingNotice, profile.CaptionsNotice, profile.SpokenReplyNotice }.Where(item => item != null))
+			{
+				<p>@notice.Text <a href="@notice.AudioUrl" rel="noreferrer noopener" target="_blank">@localizer["VoiceProfile.ConsentAudio"]</a></p>
+			}
+			<ol>
+				@for (var index = 0; index < profile.Questions.Length; index++)
+				{
+					var question = profile.Questions[index];
+					<li>
+						<strong>@question.Label</strong> <code>@question.Key</code>
+						<a href="@question.AudioUrl" rel="noreferrer noopener" target="_blank">@localizer["VoiceProfile.QuestionAudio"]</a>
+						@if (question.UsesKeypad)
+						{
+							<ul>
+								@foreach (var choice in question.Choices)
+								{
+									<li><kbd>@choice.Digit</kbd> @choice.Label → <code>@choice.Destination</code></li>
+								}
+							</ul>
+						}
+						else
+						{
+							<span> → <code>@HostedVoiceBranches.Next(profile, index, null)</code></span>
+						}
+					</li>
+				}
+			</ol>
+		</div></section>
+	}
+</div>

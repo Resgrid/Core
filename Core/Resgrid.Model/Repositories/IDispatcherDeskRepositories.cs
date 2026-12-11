@@ -133,6 +133,7 @@ namespace Resgrid.Model.Repositories
 	public interface IDispatcherPresencesRepository : IRepository<DispatcherPresence>
 	{
 		Task<DispatcherPresence> GetForUserAsync(int departmentId, string userId);
+		Task<DispatcherPresence> GetForUserAsync(int departmentId, string userId, CancellationToken cancellationToken);
 
 		Task<IEnumerable<DispatcherPresence>> GetByDepartmentIdAsync(int departmentId);
 
@@ -188,6 +189,7 @@ namespace Resgrid.Model.Repositories
 	public interface IDispatcherQueueItemsRepository : IRepository<DispatcherQueueItem>
 	{
 		Task<DispatcherQueueItem> GetItemAsync(string dispatcherQueueItemId);
+		Task<DispatcherQueueItem> GetItemAsync(string dispatcherQueueItemId, CancellationToken cancellationToken);
 
 		/// <summary>Queued, Offered and Accepted items, oldest first.</summary>
 		Task<IEnumerable<DispatcherQueueItem>> GetOpenForDepartmentAsync(int departmentId);
@@ -228,6 +230,7 @@ namespace Resgrid.Model.Repositories
 
 		/// <summary>Departments with any open item (worker).</summary>
 		Task<IEnumerable<int>> GetDepartmentsWithOpenItemsAsync();
+		Task<IEnumerable<DispatcherQueueItem>> GetConferenceRecoveryItemsAsync(CancellationToken cancellationToken);
 
 		/// <summary>Items created in [fromUtc, toUtc) (reports).</summary>
 		Task<IEnumerable<DispatcherQueueItem>> GetCreatedInRangeAsync(int departmentId, DateTime fromUtc, DateTime toUtc);
@@ -245,6 +248,7 @@ namespace Resgrid.Model.Repositories
 
 	public interface IDispatcherQueueEventsRepository : IRepository<DispatcherQueueEvent>
 	{
+		Task<bool> TryInsertAsync(DispatcherQueueEvent queueEvent, CancellationToken cancellationToken);
 		Task<IEnumerable<DispatcherQueueEvent>> GetForItemAsync(string dispatcherQueueItemId);
 
 		Task<IEnumerable<DispatcherQueueEvent>> GetForDepartmentInRangeAsync(int departmentId, DateTime fromUtc, DateTime toUtc);

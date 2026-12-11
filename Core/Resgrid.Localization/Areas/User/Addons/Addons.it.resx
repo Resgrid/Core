@@ -320,4 +320,7 @@
   <data name="WorkforceProFeature6" xml:space="preserve">
     <value>Posti solo per i membri che attiva; i registri restano consultabili se smette</value>
   </data>
+  <data name="BillingCurrentPeriodPaid" xml:space="preserve">
+    <value>Importo pagato per questo periodo di fatturazione: {0}</value>
+  </data>
 </root>

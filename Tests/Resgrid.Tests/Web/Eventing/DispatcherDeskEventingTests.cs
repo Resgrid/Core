@@ -102,13 +102,15 @@ namespace Resgrid.Tests.Web.Eventing
 			public static async Task<Harness> StartAsync()
 			{
 				var harness = new Harness();
+				var registered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
 				var inbound = new Mock<IRabbitInboundEventProvider>();
 				inbound.Setup(x => x.RegisterForDispatcherDeskEvents(It.IsAny<Func<int, string, string, Task>>()))
 					.Callback((Func<int, string, string, Task> handler) => harness.DeskHandler = handler);
 				inbound.Setup(x => x.RegisterForDispatcherQueueEvents(It.IsAny<Func<int, string, string, Task>>()))
 					.Callback((Func<int, string, string, Task> handler) => harness.QueueHandler = handler);
-				inbound.Setup(x => x.Start(It.IsAny<string>(), It.IsAny<string>())).Returns(Task.CompletedTask);
+				inbound.Setup(x => x.Start(It.IsAny<string>(), It.IsAny<string>()))
+					.Callback(() => registered.TrySetResult()).Returns(Task.CompletedTask);
 				inbound.Setup(x => x.IsConnected()).Returns(true);
 
 				var proxy = new Mock<IClientProxy>();
@@ -129,9 +131,19 @@ namespace Resgrid.Tests.Web.Eventing
 					Mock.Of<IHubContext<EventingHubs.ChatHub>>(), new EventingServices.GeolocationBroadcaster(Mock.Of<ILocationVisibilityService>()),
 					new SessionConnectionRegistry());
 
-				await harness._worker.StartAsync(harness._stop.Token);
-
-				return harness;
+				try
+				{
+					await harness._worker.StartAsync(harness._stop.Token);
+					// The worker registers callbacks before starting the provider. BackgroundService can
+					// return from StartAsync before ExecuteAsync has even started.
+					await registered.Task.WaitAsync(TimeSpan.FromSeconds(5));
+					return harness;
+				}
+				catch
+				{
+					harness.Dispose();
+					throw;
+				}
 			}
 
 			public void Dispose()

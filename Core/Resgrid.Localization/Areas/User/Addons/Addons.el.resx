@@ -320,4 +320,7 @@
   <data name="WorkforceProFeature6" xml:space="preserve">
     <value>Θέσεις μόνο για τα μέλη που ενεργοποιείτε· τα αρχεία παραμένουν αναγνώσιμα αν σταματήσετε</value>
   </data>
+  <data name="BillingCurrentPeriodPaid" xml:space="preserve">
+    <value>Πληρώθηκε για αυτήν την περίοδο χρέωσης: {0}</value>
+  </data>
 </root>

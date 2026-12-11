@@ -168,8 +168,11 @@ namespace Resgrid.Web.Areas.User.Models.Subscription
 	public sealed class AddonBillingStatusView
 	{
 		public string Provider { get; init; }
+		public string QuoteRevision { get; init; }
 		public string Currency { get; init; }
 		public decimal Amount { get; init; }
+		public decimal? CurrentPeriodPaidAmount { get; init; }
+		public string CurrentPeriodPaidCurrency { get; init; }
 		public bool CheckoutAvailable { get; init; }
 		public bool Active { get; init; }
 		public bool CanCancel { get; init; }
@@ -203,6 +206,8 @@ namespace Resgrid.Web.Areas.User.Models.Subscription
 		public static AddonBillingStatusView From(DedicatedNumberBillingStatus s) => s == null ? null : new AddonBillingStatusView
 		{
 			Provider = s.Provider, Currency = s.Currency, Amount = s.MonthlyAmount, CheckoutAvailable = s.CheckoutAvailable, Active = s.Active,
+			QuoteRevision = s.QuoteRevision,
+			CurrentPeriodPaidAmount = s.CurrentPeriodPaidAmount, CurrentPeriodPaidCurrency = s.CurrentPeriodPaidCurrency,
 			CanCancel = s.CanCancel, Cancelled = s.Cancelled, PaidThroughUtc = s.PaidThroughUtc
 		};
 
@@ -215,7 +220,7 @@ namespace Resgrid.Web.Areas.User.Models.Subscription
 	}
 
 	/// <summary>A started provider checkout: a Stripe Checkout URL or a Paddle transaction id.</summary>
-	public sealed record AddonCheckoutStart(string Provider, string Url, string TransactionId);
+	public sealed record AddonCheckoutStart(string Provider, string Url, string TransactionId, bool QuoteChanged = false);
 
 	public sealed record AddonLink(string Label, string Url, bool External = false);
 

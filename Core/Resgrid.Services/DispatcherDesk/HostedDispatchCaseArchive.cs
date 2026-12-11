@@ -1,0 +1,309 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.IO.Compression;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
+using Resgrid.Framework;
+using Resgrid.Model;
+using Resgrid.Model.Repositories;
+using Resgrid.Model.Services;
+
+namespace Resgrid.Services;
+
+public sealed class HostedDispatchCaseArchive(IHostedDispatchEvidenceRetentionService retention, IHostedDispatchVoiceIntakeService voice,
+	IHostedDispatchCaptionArchive captions, IHostedDispatchSmsConsentService sms, IHostedDispatchAmbiguousSmsService recovery,
+	IHostedDispatchLegacyRecordingArchive legacy, IIntakeConversationsRepository threads, IHostedDispatchLanguageEvidenceRepository ledger, IEncryptionService encryption,
+	TimeProvider clock, Lazy<ICallsService> calls) : IHostedDispatchCaseArchive
+{
+	private const int MaxExportBytes = 32 * 1024 * 1024;
+	private const int MaxEntries = 3000;
+	private const int PageSize = 64;
+	private const string AuditPrefix = "resgrid-hosted-case-export-v1|";
+
+	public async Task<HostedDispatchCaseArchiveResult> ExportAsync(HostedDispatchLanguageApprovalActor actor, int callId, CancellationToken token)
+	{
+		var state = await retention.ReadAsync(actor, callId, token);
+		if (state == null || state.State == HostedDispatchEvidenceCaseState.Expired ||
+			(await calls.Value.GetCallByIdAsync(callId, bypassCache: true)) is not { IsDeleted: false } call ||
+			call.DepartmentId != actor.DepartmentId || !await AuditAsync(actor, callId, token))
+			return null;
+
+		using var output = new MemoryStream();
+		try
+		{
+			using (var archive = new ArchiveWriter(output, token))
+			{
+				await AddVoiceAsync(archive, actor, callId, token);
+				await AddLegacyRecordingAsync(archive, actor.DepartmentId, callId, token);
+				await AddSmsAsync(archive, actor, callId, token);
+				await AddReplyRevisionsAsync(archive, actor.DepartmentId, callId, token);
+				await AddLocationsAsync(archive, actor.DepartmentId, callId, token);
+				state = await retention.ReadAsync(actor, callId, token);
+				if (state == null || state.State == HostedDispatchEvidenceCaseState.Expired)
+					return null;
+				await archive.JsonAsync("manifest.json", new
+				{
+					Version = 1, DepartmentId = actor.DepartmentId, CallId = callId, ExportedOnUtc = clock.GetUtcNow(), Retention = state,
+					Scope = "HostedDispatchEvidence", Files = archive.Names.ToArray(), Gaps = archive.Gaps.ToArray()
+				});
+			}
+		}
+		catch (ArchiveTooLargeException)
+		{
+			return new(null, TooLarge: true);
+		}
+
+		var current = await retention.ReadAsync(actor, callId, token);
+		return current == null || current.State == HostedDispatchEvidenceCaseState.Expired || current.Revision != state.Revision
+			? null : new(output.ToArray());
+	}
+
+	public async Task<IReadOnlyList<HostedLegacyRecordingManifest>> ReviewCarrierRecordingsAsync(HostedDispatchLanguageApprovalActor actor,
+		int callId, CancellationToken token)
+	{
+		var state = await retention.ReadAsync(actor, callId, token);
+		return state == null || state.State == HostedDispatchEvidenceCaseState.Expired ? null : await legacy.ListAsync(actor.DepartmentId, callId, token);
+	}
+
+	public async Task<byte[]> ReadCarrierRecordingAsync(HostedDispatchLanguageApprovalActor actor, int callId, string recordingSid, CancellationToken token)
+	{
+		if (!HostedDispatchVoiceIntakeService.Sid(recordingSid, "RE"))
+			return null;
+		var index = await ReviewCarrierRecordingsAsync(actor, callId, token);
+		var entry = index?.LastOrDefault(row => row.RecordingSid == recordingSid && row.Outcome == "Captured");
+		if (entry == null || !await AuditAsync(actor, callId, token, recordingSid))
+			return null;
+		var audio = await legacy.ReadAudioAsync(actor.DepartmentId, callId, entry, token);
+		var state = await retention.ReadAsync(actor, callId, token);
+		return state == null || state.State == HostedDispatchEvidenceCaseState.Expired ? null : audio;
+	}
+
+	private async Task AddLegacyRecordingAsync(ArchiveWriter archive, int department, int callId, CancellationToken token)
+	{
+		var index = await legacy.ListAsync(department, callId, token);
+		if (index.Count == 0)
+			return;
+		await archive.JsonAsync("carrier-recordings.json", index);
+		foreach (var entry in index.Where(entry => entry.Outcome == "Captured"))
+		{
+			var path = $"carrier-recordings/{entry.RecordingSid}.mp3";
+			if (await legacy.ReadAudioAsync(department, callId, entry, token) is { } audio)
+				await archive.BytesAsync(path, audio);
+			else
+				archive.Gaps.Add(path);
+		}
+	}
+
+	private async Task AddVoiceAsync(ArchiveWriter archive, HostedDispatchLanguageApprovalActor actor, int callId, CancellationToken token)
+	{
+		var history = await voice.ReviewCallAsync(actor, callId, token);
+		if (history == null)
+			return;
+		await archive.JsonAsync("guided-and-live-consent.json", history.Select(row => new
+		{
+			VoiceId = row.Leg.CallSid, row.Revision, row.ApprovalRevision, row.ProfileDigest, row.Step, row.Choice, row.Turn,
+			row.Profile.Language, row.Profile.DispatcherLanguage, ProcessingNotice = row.Profile.ProcessingNotice?.Text, RecordingNotice = row.Profile.RecordingNotice?.Text,
+			CaptionNotice = row.Profile.CaptionsNotice?.Text, SpokenNotice = row.Profile.SpokenReplyNotice?.Text,
+			row.RecordedOnUtc, row.LiveCaptionsAllowed, row.SpokenRepliesAllowed, row.Original, row.Answers, HasAudio = row.Audio?.Length > 0
+		}));
+		foreach (var row in history.Where(row => row.Audio is { Length: > 0 }))
+			await archive.BytesAsync($"voice/{row.Leg.CallSid}/answer-{row.Revision}.wav", G711Audio.ToWave(row.Audio));
+
+		var index = await captions.ReviewAsync(actor, callId, null, null, token);
+		if (index == null)
+			return;
+		await archive.JsonAsync("caption-sessions.json", index.Sessions);
+		foreach (var session in index.Sessions)
+		{
+			if (session.HasAudio)
+			{
+				var path = $"captions/{session.Id}/original.wav";
+				if (await captions.OriginalAudioAsync(actor, callId, session.Id, token) is { } audio)
+					await archive.BytesAsync(path, audio);
+				else
+					archive.Gaps.Add(path);
+			}
+			var page = index.SelectedSession == session.Id ? index : await captions.ReviewAsync(actor, callId, session.Id, null, token);
+			while (page is { Captions.Count: > 0 })
+			{
+				await archive.JsonAsync($"captions/{session.Id}/segments-{page.Captions[0].Index}.json", page.Captions);
+				page = page.BeforeIndex.HasValue ? await captions.ReviewAsync(actor, callId, session.Id, page.BeforeIndex, token) : null;
+			}
+		}
+		await AddCaptionAuditAsync(archive, actor.DepartmentId, callId, "captionCorrections/", token);
+		await AddCaptionAuditAsync(archive, actor.DepartmentId, callId, "captionDisplay/", token);
+	}
+
+	private async Task AddCaptionAuditAsync(ArchiveWriter archive, int department, int callId, string prefix, CancellationToken token)
+	{
+		await foreach (var row in RowsAsync(department, callId, prefix, token))
+		{
+			var context = HostedDispatchCaptionArchive.MediaContext(department, row.SubjectKey, row.Revision);
+			var value = Decode<JsonElement>(row, context);
+			var key = row.SubjectKey.Split('/');
+			if (key.Length < 3 || !Guid.TryParseExact(key[1], "N", out _) || key.Skip(2).Any(part => !int.TryParse(part, out _)))
+				throw new CryptographicException("Invalid archived caption audit binding.");
+			await archive.JsonAsync($"captions/{key[1]}/{key[0]}-{string.Join("-", key.Skip(2))}-{row.Revision}.json", value);
+		}
+	}
+
+	private async Task AddSmsAsync(ArchiveWriter archive, HostedDispatchLanguageApprovalActor actor, int callId, CancellationToken token)
+	{
+		var recovered = await recovery.ReadRecoveredCallAsync(actor.DepartmentId, callId, token);
+		if (recovered.Count > 0)
+			await archive.JsonAsync("sms-recovered.json", recovered);
+		var linked = await threads.GetAllForCallAsync(actor.DepartmentId, callId, 128, token);
+		if (linked.Count == 128)
+			throw new ArchiveTooLargeException();
+		foreach (var thread in linked.Where(thread => thread.ChannelType == (int)IntakeChannelTypes.Sms &&
+			Guid.TryParseExact(thread.IntakeConversationId, "D", out _)))
+		{
+			string key = null;
+			var revision = 0;
+			var pageNumber = 0;
+			do
+			{
+				var page = await sms.ReviewCallAsync(actor, callId, thread.IntakeConversationId, key, revision, export: true, token);
+				if (page == null)
+					throw new CryptographicException("The archived SMS thread could not be authorized or reconciled.");
+				if (page.Entries.Count > 0)
+					await archive.JsonAsync($"sms/{thread.IntakeConversationId}/messages-{++pageNumber}.json", page.Entries);
+				(key, revision) = (page.AfterKey, page.AfterRevision);
+			} while (key != null);
+		}
+	}
+
+	private async Task AddReplyRevisionsAsync(ArchiveWriter archive, int department, int callId, CancellationToken token)
+	{
+		var clips = new HashSet<string>(StringComparer.Ordinal);
+		var attempts = new Dictionary<string, ReplyRecord>(StringComparer.Ordinal);
+		await foreach (var row in RowsAsync(department, callId, "voiceReply/", token))
+		{
+			var reply = Decode<ReplyRecord>(row, HostedDispatchEvidenceFormats.VoiceReply);
+			if (reply?.DepartmentId != department || reply.Revision != row.Revision || !Guid.TryParse(reply.ItemId, out _) ||
+				!Guid.TryParseExact(reply.Id, "N", out _) || row.SubjectKey != $"voiceReply/{reply.ItemId}/{reply.Id}")
+				throw new CryptographicException("Invalid archived reply binding.");
+			attempts[reply.Id] = reply;
+			var folder = $"spoken-replies/{reply.Id}";
+			await archive.JsonAsync($"{folder}/revision-{reply.Revision}.json", new
+			{
+				reply.Revision, RecordedOnUtc = row.RecordedOnUtc, reply.ActorId, reply.ApprovalRevision, reply.Original, reply.Translation,
+				reply.Notice, reply.Playback, reply.FetchedOnUtc, reply.CompletedChunks, reply.AudioDigest, reply.PlaybackDeadline
+			});
+			if (reply.AudioLength is > 0 && !clips.Contains(reply.Id))
+			{
+				var clip = await ledger.LatestAsync(department, $"voiceClip/{reply.ItemId}/{reply.Id}", token);
+				var context = $"{HostedDispatchEvidenceFormats.VoiceReply}audio|{department}|{reply.ItemId}|{reply.Id}|";
+				var audio = Convert.FromBase64String(Plaintext(clip, context));
+				if (audio.Length != reply.AudioLength || reply.AudioDigest != null &&
+					Convert.ToHexString(SHA256.HashData(audio)) != reply.AudioDigest)
+					throw new CryptographicException("Invalid archived spoken reply audio.");
+				await archive.BytesAsync($"{folder}/approved.wav", G711Audio.ToWave(audio));
+				clips.Add(reply.Id);
+			}
+			else if (reply.Audio is { Length: > 0 } original && clips.Add(reply.Id))
+				await archive.BytesAsync($"{folder}/approved.wav", G711Audio.ToWave(original));
+		}
+		var now = clock.GetUtcNow();
+		foreach (var reply in attempts.Values.Where(reply => reply.Playback.HasValue))
+			await archive.JsonAsync($"spoken-replies/{reply.Id}/outcome.json", new
+			{
+				ObservedState = reply.Playback.Value.ToString(),
+				EffectiveState = HostedVoicePlayback.EffectiveState(reply.Playback.Value, reply.PlaybackDeadline, now).ToString(),
+				reply.CompletedChunks, AsOfUtc = now
+			});
+	}
+
+	private async Task AddLocationsAsync(ArchiveWriter archive, int department, int callId, CancellationToken token)
+	{
+		await foreach (var row in RowsAsync(department, callId, "location/", token))
+		{
+			var value = Decode<LocationRecord>(row, $"{HostedDispatchEvidenceFormats.ReporterLocation}{department}|{row.SubjectKey}|{row.Revision}|");
+			if (value?.CallId != callId || !Guid.TryParse(value.ItemId, out _) || value.Revision != row.Revision || row.SubjectKey != $"location/{value.ItemId}")
+				throw new CryptographicException("Invalid archived location binding.");
+			await archive.JsonAsync($"location/{value.ItemId}-{value.Revision}.json", value);
+		}
+	}
+
+	private async IAsyncEnumerable<HostedDispatchLanguageEvidenceRow> RowsAsync(int department, int callId, string prefix,
+		[System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken token)
+	{
+		string key = null;
+		var revision = 0;
+		while (true)
+		{
+			var page = await ledger.ReadCaseAsync(department, callId, prefix, key, revision, PageSize, token);
+			foreach (var row in page)
+				yield return row;
+			if (page.Count < PageSize)
+				yield break;
+			(key, revision) = (page[^1].SubjectKey, page[^1].Revision);
+		}
+	}
+
+	private async Task<bool> AuditAsync(HostedDispatchLanguageApprovalActor actor, int callId, CancellationToken token, string recordingSid = null)
+	{
+		var key = $"caseArchiveRead/{callId}";
+		for (var attempt = 0; attempt < 3; attempt++)
+		{
+			var latest = await ledger.LatestAsync(actor.DepartmentId, key, token);
+			var revision = (latest?.Revision ?? 0) + 1;
+			var now = clock.GetUtcNow();
+			var audit = encryption.Encrypt(AuditPrefix + JsonSerializer.Serialize(new
+			{
+				actor.DepartmentId, CallId = callId, actor.UserId, revision, When = now, RecordingSid = recordingSid
+			}));
+			if (audit?.StartsWith("enc2:", StringComparison.Ordinal) != true)
+				return false;
+			if (await ledger.TryAppendAsync(new(actor.DepartmentId, key, revision, audit), null, token))
+				return true;
+		}
+		return false;
+	}
+
+	private T Decode<T>(HostedDispatchLanguageEvidenceRow row, string prefix) => JsonSerializer.Deserialize<T>(Plaintext(row, prefix));
+
+	private string Plaintext(HostedDispatchLanguageEvidenceRow row, string prefix)
+	{
+		var clear = row?.Evidence?.StartsWith("enc2:", StringComparison.Ordinal) == true ? encryption.Decrypt(row.Evidence) : null;
+		return clear?.StartsWith(prefix, StringComparison.Ordinal) == true ? clear[prefix.Length..] :
+			throw new CryptographicException("Invalid archived language evidence.");
+	}
+
+	private sealed record ReplyRecord(int DepartmentId, string ItemId, string Id, int Revision, string Original, string Translation,
+		string Notice, int ApprovalRevision, string ActorId, HostedVoicePlaybackState? Playback, DateTimeOffset? FetchedOnUtc, DateTimeOffset? PlaybackDeadline, int CompletedChunks,
+		string AudioDigest, int? AudioLength, byte[] Audio);
+
+	private sealed record LocationRecord(int CallId, string ItemId, int Revision, string RequestedBy, DateTimeOffset CreatedOnUtc,
+		DateTimeOffset ExpiresOnUtc, ReporterLocationStatus Status, ReporterLocationObservation Observation,
+		DateTimeOffset? SubmittedOnUtc, string Reviewer, string ReviewNote, ReporterSiteMatch SiteMatch);
+
+	private sealed class ArchiveWriter(Stream output, CancellationToken token) : IDisposable
+	{
+		public List<string> Gaps { get; } = [];
+		private readonly ZipArchive _archive = new(output, ZipArchiveMode.Create, leaveOpen: true);
+		private int _written;
+		public List<string> Names { get; } = [];
+
+		public Task JsonAsync<T>(string name, T value) => BytesAsync(name, JsonSerializer.SerializeToUtf8Bytes(value));
+
+		public async Task BytesAsync(string name, byte[] value)
+		{
+			token.ThrowIfCancellationRequested();
+			if (Names.Count >= MaxEntries || value.Length > MaxExportBytes - _written)
+				throw new ArchiveTooLargeException();
+			await using var entry = _archive.CreateEntry(name, CompressionLevel.Fastest).Open();
+			await entry.WriteAsync(value, token);
+			Names.Add(name);
+			_written += value.Length;
+		}
+
+		public void Dispose() => _archive.Dispose();
+	}
+
+	private sealed class ArchiveTooLargeException : Exception;
+}

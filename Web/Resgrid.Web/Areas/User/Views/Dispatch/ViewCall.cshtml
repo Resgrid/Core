@@ -14,6 +14,9 @@
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Department.IntakeChannels> intakeLocalizer
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Department.CadUpdates> cadUpdatesLocalizer
 @inject Resgrid.Model.Services.IIntakeService intakeService
+@inject Resgrid.Model.Services.IHostedDispatchVoiceIntakeService hostedVoice
+@inject Resgrid.Model.Services.IHostedDispatchCaseArchive hostedArchive
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Department.DedicatedNumber> numberLocalizer
 @inject Resgrid.Model.Services.IAuthorizationService dismissAuthorization
 @{
     ViewBag.Title = $"Resgrid | " + @localizer["ViewCallHeader"] + ": " + @Model.Call.Name;
@@ -195,6 +198,16 @@
 {
     <div class="row"><div class="col-lg-12"><div class="alert alert-info" id="recurringCallBanner" style="margin:15px 0 0 0;"><i class="fa fa-repeat"></i> @recurringLocalizer["CreatedByRecurringCall"] <a asp-controller="RecurringCalls" asp-action="Index" asp-route-area="User">@recurringLocalizer["PageTitle"]</a></div></div></div>
 }
+@if (Model.Call.CallSource != (int)CallSources.Intake && Model.Call.CallSource != (int)CallSources.VoiceIntake &&
+	User.HasClaim(Resgrid.Providers.Claims.ResgridClaimTypes.Resources.Department, Resgrid.Providers.Claims.ResgridClaimTypes.Actions.Update) &&
+	await hostedVoice.HasCallEvidenceAsync(HostedDispatchLanguageApprovalActor.FromPrincipal(User, HostedDispatchLanguageApprovalSurface.Web),
+		Model.Call.CallId, Context.RequestAborted))
+{
+	<p>
+		<a asp-controller="HostedDispatchLanguage" asp-action="VoiceEvidence" asp-route-callId="@Model.Call.CallId">@numberLocalizer["VoiceEvidence.Title"]</a>
+		<a asp-controller="HostedDispatchLanguage" asp-action="ExportCaseArchive" asp-route-callId="@Model.Call.CallId">@numberLocalizer["CaseArchive.Export"]</a>
+	</p>
+}
 @if (Model.Call.CallSource == (int)CallSources.Intake || Model.Call.CallSource == (int)CallSources.VoiceIntake)
 {
     @* Intake calls (M0323) say which channel they came from: "via Text message (SMS): Hospital line". *@
@@ -209,8 +222,37 @@
         User.HasClaim(Resgrid.Providers.Claims.ResgridClaimTypes.Resources.Call, Resgrid.Providers.Claims.ResgridClaimTypes.Actions.Update) &&
         await dismissAuthorization.CanUserCloseCallAsync(ClaimsAuthorizationHelper.GetUserId(), Model.Call.CallId, Model.Call.DepartmentId);
     var blockDays = Resgrid.Config.IntakeConfig.SpamBlockDays;
+    var showVoiceEvidence = false;
+    if (User.HasClaim(Resgrid.Providers.Claims.ResgridClaimTypes.Resources.Department, Resgrid.Providers.Claims.ResgridClaimTypes.Actions.Update))
+    {
+        var actor = HostedDispatchLanguageApprovalActor.FromPrincipal(User, HostedDispatchLanguageApprovalSurface.Web);
+        try
+        {
+            showVoiceEvidence = await hostedVoice.HasCallEvidenceAsync(actor, Model.Call.CallId, Context.RequestAborted) ||
+                Model.Call.CallSource == (int)CallSources.VoiceIntake &&
+                (await hostedArchive.ReviewCarrierRecordingsAsync(actor, Model.Call.CallId, Context.RequestAborted)) is { Count: > 0 };
+        }
+        catch (Exception error) when (error is not OperationCanceledException || !Context.RequestAborted.IsCancellationRequested)
+        {
+            Resgrid.Framework.Logging.LogError(error, $"Could not check voice evidence availability for call {Model.Call.CallId}.");
+        }
+    }
     <div class="row"><div class="col-lg-12"><div class="alert alert-info" id="intakeSourceBanner" style="margin:15px 0 0 0;">
         <i class="fa fa-inbox"></i> @intakeLabel
+		@if (showVoiceEvidence)
+		{
+			<a asp-controller="HostedDispatchLanguage" asp-action="VoiceEvidence" asp-route-callId="@Model.Call.CallId">@numberLocalizer["VoiceEvidence.Title"]</a>
+		}
+		@if (Model.Call.CallSource == (int)CallSources.Intake && intakeSource?.ChannelType == (int)IntakeChannelTypes.Sms &&
+			User.HasClaim(Resgrid.Providers.Claims.ResgridClaimTypes.Resources.Department, Resgrid.Providers.Claims.ResgridClaimTypes.Actions.Update))
+		{
+			<a asp-controller="HostedDispatchLanguage" asp-action="SmsEvidence" asp-route-callId="@Model.Call.CallId">@numberLocalizer["SmsEvidence.Title"]</a>
+		}
+		@if (User.HasClaim(Resgrid.Providers.Claims.ResgridClaimTypes.Resources.Department, Resgrid.Providers.Claims.ResgridClaimTypes.Actions.Update))
+		{
+			<a asp-controller="HostedDispatchLanguage" asp-action="ExportCaseArchive" asp-route-callId="@Model.Call.CallId">@numberLocalizer["CaseArchive.Export"]</a>
+			<a asp-controller="HostedDispatchLanguage" asp-action="EvidenceHold" asp-route-callId="@Model.Call.CallId">@numberLocalizer["EvidenceHold.Title"]</a>
+		}
         @if (screeningLabel != null)
         {
             <span class="label label-warning" id="intakeScreeningLabel" style="margin-left:8px;">@screeningLabel</span>

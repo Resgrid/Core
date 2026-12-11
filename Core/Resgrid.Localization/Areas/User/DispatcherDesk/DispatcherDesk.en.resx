@@ -967,4 +967,22 @@
   <data name="OnLeaveBadge" xml:space="preserve">
     <value>Off</value>
   </data>
+  <data name="PrivateVoiceLabel" xml:space="preserve">
+    <value>Private number voice</value>
+  </data>
+  <data name="RoutePrivateVoiceLabel" xml:space="preserve">
+    <value>Route public callers to the dispatcher</value>
+  </data>
+  <data name="MatchPrivateVoiceLanguageLabel" xml:space="preserve">
+    <value>Offer an English or Spanish keypad choice before routing</value>
+  </data>
+  <data name="PrivateVoiceFallbackLabel" xml:space="preserve">
+    <value>Staffed alternate number</value>
+  </data>
+  <data name="PrivateVoiceFallbackHelp" xml:space="preserve">
+    <value>Use a staffed phone number with the country code. The private line uses it if the desk cannot answer.</value>
+  </data>
+  <data name="PrivateVoiceFallbackInvalid" xml:space="preserve">
+    <value>Enter a staffed alternate number in international format, outside the Resgrid phone lines.</value>
+  </data>
 </root>

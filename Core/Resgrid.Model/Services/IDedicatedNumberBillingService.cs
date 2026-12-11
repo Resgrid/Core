@@ -16,7 +16,8 @@ namespace Resgrid.Model.Services
 		/// Starts (or resumes) the department's checkout. <paramref name="returnTo"/> picks the page a Stripe checkout comes back to; a
 		/// resumed checkout keeps the page it was started from, and Paddle's overlay returns to the page that opened it.
 		/// </summary>
-		Task<DedicatedNumberCheckout> BeginCheckoutAsync(int departmentId, DedicatedNumberCheckoutReturns returnTo = DedicatedNumberCheckoutReturns.BillingPage);
+		Task<DedicatedNumberCheckout> BeginCheckoutAsync(int departmentId, DedicatedNumberCheckoutReturns returnTo = DedicatedNumberCheckoutReturns.BillingPage,
+			string quoteRevision = null);
 
 		Task<bool> CancelRenewalAsync(int departmentId);
 	}
@@ -54,7 +55,12 @@ namespace Resgrid.Model
 	{
 		public string Provider { get; set; }
 		public string Currency { get; set; }
+		/// <summary>The current offer for new purchases. Zero if there is no configured offer.</summary>
 		public decimal MonthlyAmount { get; set; }
+		public string QuoteRevision { get; set; }
+		/// <summary>The reconciled amount paid for the current interval, which can include discounts and taxes.</summary>
+		public decimal? CurrentPeriodPaidAmount { get; set; }
+		public string CurrentPeriodPaidCurrency { get; set; }
 		public bool CheckoutAvailable { get; set; }
 		public bool Active { get; set; }
 		public bool CanCancel { get; set; }
@@ -67,6 +73,7 @@ namespace Resgrid.Model
 
 	public sealed class DedicatedNumberCheckout
 	{
+		public bool QuoteChanged { get; set; }
 		public string Provider { get; set; }
 		public string Url { get; set; }
 		public string TransactionId { get; set; }

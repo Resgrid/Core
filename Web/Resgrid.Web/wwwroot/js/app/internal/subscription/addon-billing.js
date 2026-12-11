@@ -125,6 +125,14 @@
                     return;
                 }
             }
+            if (response.status === 409) {
+                var conflict = await response.json().catch(function () { return null; });
+                if (conflict && conflict.refreshOffer === true) {
+                    redirecting = true;
+                    window.location.reload();
+                    return;
+                }
+            }
             if (!response.ok) throw new Error();
             var result = await response.json();
             if (config.provider === 'Stripe' && result.url) {

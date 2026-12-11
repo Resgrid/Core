@@ -1,0 +1,26 @@
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace Resgrid.Model.Services;
+
+public interface IHostedDispatchLanguageApprovalService
+{
+	/// <summary>Fresh department permission for provider entry points. Operator and reporter permission are independent.</summary>
+	Task<HostedDispatchLanguageReceipt> GetCurrentGrantAsync(int departmentId, string numberId, CancellationToken cancellationToken);
+
+	Task<HostedDispatchLanguageApprovalResult<HostedDispatchLanguageApprovalState>> GetAsync(HostedDispatchLanguageApprovalActor actor,
+		string locale, CancellationToken cancellationToken);
+
+	Task<HostedDispatchLanguageApprovalResult<HostedDispatchLanguageApprovalPreview>> PreviewAsync(HostedDispatchLanguageApprovalActor actor,
+		HostedDispatchLanguagePurposes purposes, string locale, CancellationToken cancellationToken);
+
+	Task<HostedDispatchLanguageApprovalResult<HostedDispatchLanguageReceipt>> ApproveAsync(HostedDispatchLanguageApprovalActor actor,
+		string challenge, IReadOnlyList<string> acknowledgedKeys, CancellationToken cancellationToken);
+
+	Task<HostedDispatchLanguageApprovalResult<HostedDispatchLanguageReceipt>> WithdrawAsync(HostedDispatchLanguageApprovalActor actor,
+		int expectedRevision, CancellationToken cancellationToken);
+
+	Task<HostedDispatchLanguageApprovalResult<IReadOnlyList<HostedDispatchLanguageReceipt>>> HistoryAsync(HostedDispatchLanguageApprovalActor actor,
+		int? beforeRevision, CancellationToken cancellationToken);
+}

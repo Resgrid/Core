@@ -116,8 +116,8 @@ namespace Resgrid.Tests.Repositories
 
 			var source = new Mock<IMigrationSource>();
 			source.Setup(s => s.GetMigrations()).Returns(IsPostgres
-				? new IMigration[] { new M0323_AddIntakeChannelsAndDedicatedNumbersPg(), new M0325_AddIntakeConversationsPg() }
-				: new IMigration[] { new M0323_AddIntakeChannelsAndDedicatedNumbers(), new M0325_AddIntakeConversations() });
+				? new IMigration[] { new M0323_AddIntakeChannelsAndDedicatedNumbersPg(), new M0325_AddIntakeConversationsPg(), new M0486_PersistIntakeSmsRoutingPg() }
+				: new IMigration[] { new M0323_AddIntakeChannelsAndDedicatedNumbers(), new M0325_AddIntakeConversations(), new M0486_PersistIntakeSmsRouting() });
 			_runner = new ServiceCollection().AddFluentMigratorCore().ConfigureRunner(r =>
 			{
 				if (IsPostgres) r.AddPostgres(); else r.AddSqlServer();
@@ -172,6 +172,30 @@ namespace Resgrid.Tests.Repositories
 				? "INSERT INTO calls (callid, departmentid, state, isdeleted) VALUES (@Id, @Department, @State, @Deleted)"
 				: "INSERT INTO [Calls] ([CallId], [DepartmentId], [State], [IsDeleted]) VALUES (@Id, @Department, @State, @Deleted)",
 				new { Id = callId, Department = DepartmentId, State = state, Deleted = deleted });
+		}
+
+		[Test]
+		public async Task Private_intake_preference_survives_a_database_reload()
+		{
+			var thread = Thread();
+			thread.FirstOfferLanguage = "es";
+			(await Conversations().TryInsertOpenAsync(thread)).Should().BeTrue();
+
+			var reloaded = await Conversations().GetLatestForCallAsync(DepartmentId, thread.CallId.Value);
+			reloaded.FirstOfferLanguage.Should().Be("es");
+			reloaded.Handler.Should().Be((int)IntakeConversationHandlers.Unassisted);
+		}
+
+		[Test]
+		public async Task Stop_retries_reuse_all_original_targets_even_when_candidates_change()
+		{
+			var id = new string('A', 64);
+			var first = Guid.NewGuid().ToString("D");
+			var second = Guid.NewGuid().ToString("D");
+			var openedAfterStop = Guid.NewGuid().ToString("D");
+
+			(await Messages().ClaimStopTargetsAsync(id, [first, second], CancellationToken.None)).Should().Equal(first, second);
+			(await Messages().ClaimStopTargetsAsync(id, [openedAfterStop], CancellationToken.None)).Should().Equal(first, second);
 		}
 
 		[Test]
@@ -235,11 +259,15 @@ namespace Resgrid.Tests.Repositories
 			await repository.TryInsertOpenAsync(newer);
 
 			(await repository.GetOpenForReplyAsync((int)IntakeChannelTypes.Sms, Texter, Base.AddHours(-24))).IntakeConversationId.Should().Be(newer.IntakeConversationId);
+			(await repository.HasUniqueSmsReplyRouteAsync(newer, Base.AddHours(-24), CancellationToken.None)).Should().BeFalse();
 			(await repository.GetOpenForReplyAsync((int)IntakeChannelTypes.Sms, Texter, Base.AddHours(1))).Should().BeNull("outside the reply window");
 			(await repository.GetOpenForReplyAsync((int)IntakeChannelTypes.Sms, "+15305550100", Base.AddHours(-24))).Should().BeNull();
 
 			await repository.TryCloseAsync(newer.IntakeConversationId, DepartmentId, "Idle", false, Base.AddHours(1));
 			(await repository.GetOpenForReplyAsync((int)IntakeChannelTypes.Sms, Texter, Base.AddHours(-24))).IntakeConversationId.Should().Be(older.IntakeConversationId);
+			(await repository.HasUniqueSmsReplyRouteAsync(older, Base.AddHours(-24), CancellationToken.None)).Should().BeFalse("recently closed threads can still own a reply");
+			await repository.TouchAsync(older.IntakeConversationId, older.DepartmentId, Base.AddHours(2), Base.AddHours(2));
+			(await repository.HasUniqueSmsReplyRouteAsync(older, Base.AddHours(1).AddSeconds(1), CancellationToken.None)).Should().BeTrue("only the older thread is still in the reply window");
 			(await repository.GetLatestForCallAsync(DepartmentId, 900)).IntakeConversationId.Should().Be(newer.IntakeConversationId, "closed threads still belong to their call");
 		}
 
@@ -368,6 +396,13 @@ namespace Resgrid.Tests.Repositories
 			found.IntakeConversationId.Should().Be(first.IntakeConversationId, "the thread it was first recorded on, closed or not");
 			(await messages.GetInboundByProviderIdAsync((int)IntakeChannelTypes.Sms, "+17755559999", "SMredeliver")).Should().BeNull("another texter");
 			(await messages.GetInboundByProviderIdAsync((int)IntakeChannelTypes.Sms, Texter, "SMother")).Should().BeNull();
+
+			var second = Message(newer.IntakeConversationId, "SMredeliver");
+			(await messages.TryInsertInboundAsync(second)).Should().BeTrue();
+			(await messages.GetThreadsForInboundProviderIdAsync((int)IntakeChannelTypes.Sms, Texter, "SMredeliver"))
+				.Select(thread => thread.IntakeConversationId).Should().BeEquivalentTo(first.IntakeConversationId, newer.IntakeConversationId);
+			(await conversations.GetByIdsAsync(56, [first.IntakeConversationId.ToUpperInvariant(), newer.IntakeConversationId], CancellationToken.None))
+				.Should().ContainSingle(thread => thread.IntakeConversationId == first.IntakeConversationId);
 		}
 
 		[Test]

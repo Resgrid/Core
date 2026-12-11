@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -12,6 +13,8 @@ namespace Resgrid.Model.Services
 	/// </summary>
 	public interface IIntakeConversationOperations
 	{
+		Task<IReadOnlyList<IntakeConversation>> GetSmsReplyCandidatesAsync(string sender, string destination, DateTime nowUtc, bool optOut);
+
 		/// <summary>The participant's open thread with the department (the dedicated-number paths: a second text joins it, STOP closes it).</summary>
 		Task<IntakeConversation> GetOpenForParticipantAsync(int departmentId, IntakeChannelTypes channelType, string participantAddress);
 
@@ -20,6 +23,8 @@ namespace Resgrid.Model.Services
 		/// that text is on its call (Recorded); (null, false) when no thread has it. A provider's redelivery stays with that thread, even when
 		/// another thread of the same texter has become the most recently active since (<see cref="IIntakeConversationService.FindOpenForReplyAsync"/>).
 		/// </summary>
+		Task<IReadOnlyList<IntakeConversation>> GetStopTargetsAsync(string accountId, string participantAddress, string destination, string providerMessageId, CancellationToken token);
+
 		Task<(IntakeConversation Thread, bool Recorded)> FindThreadForProviderMessageAsync(IntakeChannelTypes channelType, string participantAddress,
 			string providerMessageId);
 

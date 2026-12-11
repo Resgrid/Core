@@ -1,6 +1,7 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using Resgrid.Config;
 using Resgrid.Framework;
 using Resgrid.Model;
 using Resgrid.Model.Services;
@@ -18,6 +19,13 @@ namespace Resgrid.Web.Services.Twilio
 	{
 		/// <summary>The TwiML for the caller (hold, or overflow); null when the desk does not take the call, which keeps today's handling.</summary>
 		Task<string> HandleAsync(string from, string to, string callSid, CancellationToken cancellationToken = default);
+
+		Task<DispatcherDeskConfig> GetPrivateRouteAsync(DepartmentPhoneNumber number, bool existingMenu);
+
+		/// <summary>Takes an already verified dedicated number, screened caller and staffed fallback.</summary>
+		Task<string> HandlePrivateAsync(DepartmentPhoneNumber number, string from, string callSid, string fallbackNumber, string reporterLanguage);
+		Task<string> HandlePrivateReportAsync(DepartmentPhoneNumber number, string from, string callSid, string fallbackNumber,
+			string reporterLanguage, int? callId);
 	}
 
 	public class DispatcherInboundVoiceHandler : IDispatcherInboundVoiceHandler
@@ -27,15 +35,107 @@ namespace Resgrid.Web.Services.Twilio
 		private readonly IDispatcherRoutingService _dispatcherRoutingService;
 		private readonly IDispatcherVoiceService _dispatcherVoiceService;
 		private readonly ILimitsService _limitsService;
+		private readonly IEncryptionService _callbackEncryption;
 
 		public DispatcherInboundVoiceHandler(IDepartmentSettingsService departmentSettingsService, IDispatcherDeskConfigService dispatcherDeskConfigService,
-			IDispatcherRoutingService dispatcherRoutingService, IDispatcherVoiceService dispatcherVoiceService, ILimitsService limitsService)
+			IDispatcherRoutingService dispatcherRoutingService, IDispatcherVoiceService dispatcherVoiceService, ILimitsService limitsService,
+			IEncryptionService callbackEncryption = null)
 		{
 			_departmentSettingsService = departmentSettingsService;
 			_dispatcherDeskConfigService = dispatcherDeskConfigService;
 			_dispatcherRoutingService = dispatcherRoutingService;
 			_dispatcherVoiceService = dispatcherVoiceService;
 			_limitsService = limitsService;
+			_callbackEncryption = callbackEncryption;
+		}
+
+		public async Task<DispatcherDeskConfig> GetPrivateRouteAsync(DepartmentPhoneNumber number, bool existingMenu)
+		{
+			if (number == null || number.Status != (int)DepartmentPhoneNumberStatuses.Active || !number.VoiceCapable)
+				return null;
+
+			var config = await _dispatcherDeskConfigService.GetConfigAsync(number.DepartmentId, bypassCache: true);
+			return existingMenu || config?.RoutePrivateNumberVoice == true ? config : null;
+		}
+
+		public Task<string> HandlePrivateAsync(DepartmentPhoneNumber number, string from, string callSid, string fallbackNumber, string reporterLanguage) =>
+			HandlePrivateReportAsync(number, from, callSid, fallbackNumber, reporterLanguage, null);
+
+		public async Task<string> HandlePrivateReportAsync(DepartmentPhoneNumber number, string from, string callSid, string fallbackNumber,
+			string reporterLanguage, int? callId)
+		{
+			Task<DispatcherQueueItem> FindItemAsync() => _dispatcherRoutingService.GetItemByExternalReferenceAsync(callSid);
+
+			DispatcherQueueItem item = null;
+			try
+			{
+				item = await FindItemAsync();
+				if (item == null && PrivateDeskVoiceTwiml.ReviewedAudio(IntakeConfig.PrivateDeskConnectAudioUrl) != null)
+				{
+					var result = await _dispatcherRoutingService.EnqueueAsync(new DispatcherEnqueueRequest
+					{
+						DepartmentId = number.DepartmentId,
+						Kind = DispatcherQueueItemKinds.Voice,
+						CallId = callId,
+						SourceAddress = DeskPhoneNumbers.ToE164(from),
+						TargetAddress = number.PhoneNumber,
+						ExternalReference = callSid,
+						PrivateVoiceFallbackNumber = fallbackNumber,
+						ReporterLanguage = reporterLanguage,
+						Subject = "Phone call"
+					}, CancellationToken.None);
+
+					item = result?.Item ?? await FindItemAsync();
+				}
+			}
+			catch (Exception ex)
+			{
+				Logging.LogException(ex, "Private desk voice could not be queued.");
+				try
+				{
+					// Enqueue may have saved the caller before the offer or its notification failed.
+					item = await FindItemAsync();
+				}
+				catch (Exception lookupError)
+				{
+					Logging.LogException(lookupError, "Private desk voice could not recover its queue item.");
+				}
+			}
+
+			if (item == null)
+			{
+				string recovery = null;
+				try
+				{
+					recovery = PrivateDeskCallbackTicket.Create(number, from, callSid, fallbackNumber, reporterLanguage, DateTimeOffset.UtcNow)
+						?.Seal(_callbackEncryption, confirmedDialFailure: false);
+				}
+				catch (Exception ex)
+				{
+					Logging.LogException(ex, "The alternate dial can continue without a callback reservation.");
+				}
+				return PrivateDeskVoiceTwiml.DialFallback(fallbackNumber, number.PhoneNumber, recovery: recovery).ToString();
+			}
+
+			if (!item.IsPrivateVoice && callId.HasValue && item.CallId == callId && item.DepartmentId == number.DepartmentId)
+				return PrivateDeskVoiceTwiml.DialFallback(fallbackNumber, number.PhoneNumber).ToString();
+
+			if (!item.IsPrivateVoice || item.DepartmentId != number.DepartmentId || item.TargetAddress != number.PhoneNumber ||
+				item.SourceAddress != DeskPhoneNumbers.ToE164(from))
+				return PrivateDeskVoiceTwiml.Unavailable().ToString();
+
+			if (item.PrivateVoiceCallbackRequestedOn.HasValue)
+				return PrivateDeskVoiceTwiml.CallbackSaved().ToString();
+
+			if (item.State == (int)DispatcherQueueItemStates.Overflowed)
+				return OverflowTwiml(item);
+
+			if (item.IsOpen())
+				return HoldTwiml(item);
+
+			var ended = new VoiceResponse();
+			ended.Hangup();
+			return ended.ToString();
 		}
 
 		public async Task<string> HandleAsync(string from, string to, string callSid, CancellationToken cancellationToken = default)

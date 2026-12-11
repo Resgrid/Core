@@ -71,7 +71,7 @@
                 @* The Billing API prices pack add-ons: the row is its status's schedule, or no price at all. *@
                 @await Component.InvokeAsync("PackAddonPrice", new { type = addon.Type })
             }
-            else
+            else if (!Model.Owned || addon.Type != Resgrid.Model.PlanAddonTypes.DedicatedNumber)
             {
                 <div class="rg-addon-price"><span class="rg-addon-currency">@AddonCatalog.CurrencySymbol</span>@addon.Price.ToString("N0")<span class="rg-addon-period">@period</span></div>
                 <div class="rg-addon-unit">@unit</div>

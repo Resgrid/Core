@@ -27,15 +27,18 @@ namespace Resgrid.Services
 		private readonly IDispatcherRoutingService _routingService;
 		private readonly IDispatcherPresencesRepository _presencesRepository;
 		private readonly IDispatcherDeskPendingCalls _pendingCalls;
+		private readonly IPrivateVoiceConferenceService _voiceConferences;
 
 		public DispatcherDeskWorkerService(IDispatcherBreaksService breaksService, IDispatcherPresenceService presenceService,
-			IDispatcherRoutingService routingService, IDispatcherPresencesRepository presencesRepository, IDispatcherDeskPendingCalls pendingCalls)
+			IDispatcherRoutingService routingService, IDispatcherPresencesRepository presencesRepository, IDispatcherDeskPendingCalls pendingCalls,
+			IPrivateVoiceConferenceService voiceConferences)
 		{
 			_breaksService = breaksService;
 			_presenceService = presenceService;
 			_routingService = routingService;
 			_presencesRepository = presencesRepository;
 			_pendingCalls = pendingCalls;
+			_voiceConferences = voiceConferences;
 		}
 
 		public async Task<int> TickAsync(DateTime utcNow, CancellationToken cancellationToken = default)
@@ -64,6 +67,7 @@ namespace Resgrid.Services
 			});
 
 			changes += await RunAsync("queue timeouts", () => _routingService.ProcessTimeoutsAsync(utcNow, cancellationToken));
+			changes += await RunAsync("private voice conference reconciliation", () => _voiceConferences.ReconcileAsync(cancellationToken));
 
 			// A voicemail's record action comes once: when its request stopped (or could not confirm its save) after claiming the item,
 			// nothing else ever finishes it. Overflowed items are closed, so the queue timeouts above never see them.

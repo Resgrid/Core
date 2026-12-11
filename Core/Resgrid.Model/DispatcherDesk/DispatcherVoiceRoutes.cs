@@ -21,6 +21,19 @@ namespace Resgrid.Model
 		/// <summary>Overflow TwiML for a caller no dispatcher can take (voicemail until Enhanced AI voice intake exists).</summary>
 		public const string Overflow = "DeskOverflow";
 
+		/// <summary>Result of dialing the private number's staffed alternate route.</summary>
+		public const string PrivateFallbackComplete = "DeskPrivateFallbackComplete";
+
+		/// <summary>Caller confirmation to submit a callback request after the staffed alternate fails to connect.</summary>
+		public const string PrivateFallbackCallback = "DeskPrivateFallbackCallback";
+
+		public const string ConferenceCaller = "DeskConferenceCaller";
+		public const string ConferenceCallerExit = "DeskConferenceCallerExit";
+		public const string ConferenceEvent = "DeskConferenceEvent";
+		public const string HandoffInvite = "DeskHandoffInvite";
+		public const string HandoffAccept = "DeskHandoffAccept";
+		public const string HandoffEnded = "DeskHandoffEnded";
+
 		/// <summary>The <c>&lt;Record action&gt;</c> of the voicemail: creates the pending call.</summary>
 		public const string Voicemail = "DeskVoicemail";
 

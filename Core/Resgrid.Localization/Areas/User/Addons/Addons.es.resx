@@ -320,4 +320,7 @@
   <data name="WorkforceProFeature6" xml:space="preserve">
     <value>Puestos solo para los miembros que active; los registros siguen siendo legibles si lo deja</value>
   </data>
+  <data name="BillingCurrentPeriodPaid" xml:space="preserve">
+    <value>Pago de este período de facturación: {0}</value>
+  </data>
 </root>

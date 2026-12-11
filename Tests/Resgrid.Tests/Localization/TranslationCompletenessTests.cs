@@ -258,6 +258,9 @@ namespace Resgrid.Tests.Localization
 			"DestinationRules|pl|MinutesShort", "DestinationRules|sv|MinutesShort", "DestinationRules|fr|Destination", "DestinationRules|sv|Destination",
 			// Dispatcher desk (2026-11-19), checked side by side: "{0} min" is the same minutes abbreviation in these languages.
 			"DispatcherDesk|es|MinutesShortFormat", "DispatcherDesk|fr|MinutesShortFormat", "DispatcherDesk|it|MinutesShortFormat",
+			// These voice intake, location and caption labels use the same spelling in French.
+			"DedicatedNumber|fr|VoiceProfile.Question", "DedicatedNumber|fr|ReporterLocation.Latitude",
+			"DedicatedNumber|fr|ReporterLocation.Longitude", "DedicatedNumber|fr|CaptionArchive.Corrections",
 			"DispatcherDesk|pl|MinutesShortFormat", "DispatcherDesk|sv|MinutesShortFormat",
 			// Training reviews (round 9B), checked side by side: "{0} h" is the same hours abbreviation, and "Actions" the same French word.
 			"TrainingReviews|es|Hours.Value", "TrainingReviews|fr|Hours.Value", "TrainingReviews|it|Hours.Value", "TrainingReviews|fr|Col.Actions",

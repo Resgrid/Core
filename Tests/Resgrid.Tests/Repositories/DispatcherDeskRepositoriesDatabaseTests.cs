@@ -16,6 +16,7 @@ using Npgsql;
 using NUnit.Framework;
 using Resgrid.Config;
 using Resgrid.Model;
+using Resgrid.Model.Services;
 using Resgrid.Model.Repositories.Connection;
 using Resgrid.Model.Repositories.Queries;
 using Resgrid.Model.Repositories.Queries.Contracts;
@@ -25,6 +26,7 @@ using Resgrid.Repositories.DataRepository;
 using Resgrid.Repositories.DataRepository.Configs;
 using Resgrid.Repositories.DataRepository.Queries;
 using Resgrid.Repositories.DataRepository.Queries.Common;
+using Resgrid.Repositories.DataRepository.Transactions;
 using Resgrid.Repositories.DataRepository.Servers.PostgreSql;
 using Resgrid.Repositories.DataRepository.Servers.SqlServer;
 
@@ -75,7 +77,11 @@ namespace Resgrid.Tests.Repositories
 			return create(connections, configuration, Mock.Of<IUnitOfWork>(), queries);
 		}
 
-		private DispatcherQueueItemsRepository Items() => Repo((c, s, u, q) => new DispatcherQueueItemsRepository(c, s, u, q));
+		private DispatcherQueueItemsRepository Items()
+		{
+			var (connections, configuration, queries) = Parts();
+			return new DispatcherQueueItemsRepository(connections, configuration, new UnitOfWork(connections), queries);
+		}
 		private DispatcherQueueEventsRepository Events() => Repo((c, s, u, q) => new DispatcherQueueEventsRepository(c, s, u, q));
 		private DispatcherConversationMessagesRepository Messages() => Repo((c, s, u, q) => new DispatcherConversationMessagesRepository(c, s, u, q));
 		private DispatcherPresencesRepository Presences() => Repo((c, s, u, q) => new DispatcherPresencesRepository(c, s, u, q));
@@ -113,14 +119,30 @@ namespace Resgrid.Tests.Repositories
 					  "EndTime nvarchar(max), Hours int NULL, AssignmentType int NOT NULL DEFAULT 0, RequireApproval bit NULL); " +
 					  "CREATE TABLE ShiftDays (ShiftDayId int PRIMARY KEY, ShiftId int NOT NULL, Day datetime NOT NULL, Processed bit NULL);");
 
+				await database.ExecuteAsync(IsPostgres
+					? "CREATE TABLE departments (departmentid int PRIMARY KEY, managinguserid citext); " +
+					  "CREATE TABLE departmentmembers (departmentmemberid int PRIMARY KEY, departmentid int NOT NULL, userid citext, isdisabled boolean, isdeleted boolean); " +
+					  "CREATE TABLE departmentphonenumbers (departmentphonenumberid citext PRIMARY KEY, departmentid int NOT NULL, status int NOT NULL);"
+					: "CREATE TABLE Departments (DepartmentId int PRIMARY KEY, ManagingUserId nvarchar(128)); " +
+					  "CREATE TABLE DepartmentMembers (DepartmentMemberId int PRIMARY KEY, DepartmentId int NOT NULL, UserId nvarchar(128), IsDisabled bit, IsDeleted bit); " +
+					  "CREATE TABLE DepartmentPhoneNumbers (DepartmentPhoneNumberId nvarchar(36) PRIMARY KEY, DepartmentId int NOT NULL, Status int NOT NULL);");
+
+				await database.ExecuteAsync(IsPostgres
+					? "CREATE TABLE calls (callid int PRIMARY KEY, departmentid int NOT NULL, state int, isdeleted boolean, " +
+					  "geolocationdata text, address citext, locationpoiid int, indoormapzoneid citext, indoormapfloorid citext); " +
+					  "CREATE TABLE departmentdataprotectionpolicies (departmentid int PRIMARY KEY, state int NOT NULL);"
+					: "CREATE TABLE Calls (CallId int PRIMARY KEY, DepartmentId int NOT NULL, State int, IsDeleted bit, " +
+					  "GeoLocationData nvarchar(max), Address nvarchar(max), LocationPoiId int, IndoorMapZoneId nvarchar(36), IndoorMapFloorId nvarchar(36)); " +
+					  "CREATE TABLE DepartmentDataProtectionPolicies (DepartmentId int PRIMARY KEY, State int NOT NULL);");
+
 				if (database is NpgsqlConnection postgres)
 					await postgres.ReloadTypesAsync();
 			}
 
 			var source = new Mock<IMigrationSource>();
 			source.Setup(s => s.GetMigrations()).Returns(IsPostgres
-				? new IMigration[] { new M0324_AddDispatcherDeskPg(), new M0445_AddShiftTimeModelPg() }
-				: new IMigration[] { new M0324_AddDispatcherDesk(), new M0445_AddShiftTimeModel() });
+				? new IMigration[] { new M0324_AddDispatcherDeskPg(), new M0445_AddShiftTimeModelPg(), new M0477_AddDispatcherLanguageProfilesPg(), new M0478_AddDispatcherReporterLanguagePg(), new M0479_AddPrivateDeskVoicePg(), new M0480_AddHostedDispatchLanguageApprovalsPg(), new M0481_AddHostedDispatchLanguageEvidencePg(), new M0482_AddPrivateDeskCallbackPg(), new M0483_AddPrivateDeskConferencePg(), new M0484_AddHostedDispatchCaseRetentionPg(), new M0485_AddDispatcherShiftLanguageOverridesPg() }
+				: new IMigration[] { new M0324_AddDispatcherDesk(), new M0445_AddShiftTimeModel(), new M0477_AddDispatcherLanguageProfiles(), new M0478_AddDispatcherReporterLanguage(), new M0479_AddPrivateDeskVoice(), new M0480_AddHostedDispatchLanguageApprovals(), new M0481_AddHostedDispatchLanguageEvidence(), new M0482_AddPrivateDeskCallback(), new M0483_AddPrivateDeskConference(), new M0484_AddHostedDispatchCaseRetention(), new M0485_AddDispatcherShiftLanguageOverrides() });
 			_runner = new ServiceCollection().AddFluentMigratorCore().ConfigureRunner(r =>
 			{
 				if (IsPostgres) r.AddPostgres(); else r.AddSqlServer();
@@ -159,6 +181,337 @@ namespace Resgrid.Tests.Repositories
 			CreatedOn = created ?? Now,
 			LastActivityOn = created ?? Now
 		};
+
+		[Test]
+		public async Task Staged_sms_expiry_is_available_on_the_latest_revision()
+		{
+			var (connections, configuration, queries) = Parts();
+			using var unit = new UnitOfWork(connections);
+			var evidence = new HostedDispatchLanguageEvidenceRepository(connections, configuration, unit, queries);
+			var row = new HostedDispatchLanguageEvidenceRow(0, "unassignedSms/" + Guid.NewGuid().ToString("N"), 1, "synthetic-staged") { ExpiresOnUtc = Now.AddDays(1) };
+
+			(await evidence.TryAppendAsync(row, null, CancellationToken.None)).Should().BeTrue();
+			var latest = await evidence.LatestAsync(0, row.SubjectKey, CancellationToken.None);
+			latest.ExpiresOnUtc.Should().Be(row.ExpiresOnUtc);
+		}
+
+		[Test]
+		public async Task An_inbound_message_event_is_recorded_only_once()
+		{
+			var queueEvent = new DispatcherQueueEvent
+			{
+				DispatcherQueueEventId = Guid.NewGuid().ToString("D"), DepartmentId = 512,
+				DispatcherQueueItemId = Guid.NewGuid().ToString("D"), EventType = (int)DispatcherQueueEventTypes.MessageReceived, OccurredOn = Now
+			};
+
+			var results = await Task.WhenAll(Events().TryInsertAsync(queueEvent, CancellationToken.None),
+				Events().TryInsertAsync(queueEvent, CancellationToken.None));
+			results.Count(saved => saved).Should().Be(1);
+			(await Events().GetForItemAsync(queueEvent.DispatcherQueueItemId)).Should().ContainSingle();
+		}
+
+		[Test]
+		public async Task Hosted_retention_preserves_holds_and_rejects_late_writes_after_expiry()
+		{
+			const int department = 511;
+			const int call = 770;
+			var token = CancellationToken.None;
+			await using (var db = Connect(_connection))
+				await db.ExecuteAsync(IsPostgres
+					? "INSERT INTO departments (departmentid) VALUES (511),(512); INSERT INTO calls (callid,departmentid,state,isdeleted) VALUES (770,511,1,FALSE),(771,512,1,FALSE);"
+					: "INSERT INTO Departments (DepartmentId) VALUES (511),(512); INSERT INTO Calls (CallId,DepartmentId,State,IsDeleted) VALUES (770,511,1,0),(771,512,1,0);");
+			var (connections, configuration, queries) = Parts();
+			using var unit = new UnitOfWork(connections);
+			var evidence = new HostedDispatchLanguageEvidenceRepository(connections, configuration, unit, queries);
+			var archived = new HostedDispatchLanguageEvidenceRow(department, "voice/source", 1, "synthetic-source")
+			{
+				InteractionKey = "voice/test", RecordedOnUtc = Now.AddDays(-5)
+			};
+			(await evidence.TryAppendAsync(archived, null, token)).Should().BeTrue();
+			(await evidence.BindInteractionAsync(department, "voice/test", 771, token)).Should().BeFalse("the call belongs to another department");
+			(await evidence.BindInteractionAsync(department, "voice/test", call, token)).Should().BeTrue();
+
+			var cutoff = Now.AddDays(-1);
+			var held = new HostedDispatchEvidenceCaseControl(department, call, 1, HostedDispatchEvidenceCaseState.Held, "synthetic-hold");
+			(await evidence.TrySetCaseHoldAsync(held, token)).Should().BeTrue();
+			await using (var db = Connect(_connection))
+			{
+				await db.OpenAsync(token);
+				await using var deletion = await db.BeginTransactionAsync(token);
+				await FluentActions.Awaiting(() => UnlinkedDepartmentCleanup.DeleteWithinTransactionAsync(db, deletion, department, type, token))
+					.Should().ThrowAsync<DepartmentDeletionDeferredException>();
+				await deletion.RollbackAsync(token);
+			}
+			(await evidence.ListDueCasesAsync(cutoff, 10, token)).Should().NotContain(c => c.CallId == call);
+			var expiry = held with { Revision = 2, State = HostedDispatchEvidenceCaseState.Expired, Evidence = "synthetic-expiry" };
+			(await evidence.TryPurgeCaseAsync(expiry, cutoff, token)).Should().Be(0);
+
+			(await evidence.TrySetCaseHoldAsync(held with { Revision = 2, State = HostedDispatchEvidenceCaseState.Released }, token)).Should().BeTrue();
+			(await evidence.ListDueCasesAsync(cutoff, 10, token)).Should().Contain(c => c.CallId == call);
+			(await evidence.TryPurgeCaseAsync(expiry with { Revision = 3 }, cutoff, token)).Should().Be(1);
+			(await evidence.LatestAsync(department, archived.SubjectKey, token)).Should().BeNull();
+			(await evidence.ReadCaseControlAsync(department, call, token)).State.Should().Be(HostedDispatchEvidenceCaseState.Expired);
+			(await evidence.TryAppendAsync(archived, null, token)).Should().BeFalse("a provider retry cannot recreate expired evidence");
+		}
+
+		[Test]
+		public async Task Reporter_point_requires_current_assignment_and_never_overwrites_an_authoritative_location()
+		{
+			const int department = 513;
+			const int call = 772;
+			const string op = "dispatch-user";
+			const string coordinates = "41.123,-120.456";
+			var token = CancellationToken.None;
+			await using var db = Connect(_connection);
+			await db.ExecuteAsync(IsPostgres
+				? "INSERT INTO departments (departmentid) VALUES (513); INSERT INTO calls (callid,departmentid,state,isdeleted) VALUES (772,513,0,FALSE);"
+				: "INSERT INTO Departments (DepartmentId) VALUES (513); INSERT INTO Calls (CallId,DepartmentId,State,IsDeleted) VALUES (772,513,0,0);");
+			var item = NewItem(department, call, state: DispatcherQueueItemStates.Accepted);
+			item.AssignedUserId = op;
+			var saved = await Items().InsertAsync(item, token, true);
+			var (connections, configuration, queries) = Parts();
+			using var unit = new UnitOfWork(connections);
+			var evidence = new HostedDispatchLanguageEvidenceRepository(connections, configuration, unit, queries);
+			var observation = new HostedDispatchLanguageEvidenceRow(department, "location/test", 1, "reviewed-observation") { CallId = call, RecordedOnUtc = Now };
+			(await evidence.TryAppendAsync(observation, null, token)).Should().BeTrue();
+			var applied = observation with { Revision = 2, Evidence = "applied-observation" };
+			(await evidence.TryApplyIncidentPointAsync(applied, saved.DispatcherQueueItemId, saved.Version + 1, op, coordinates, token)).Should().BeFalse();
+			(await evidence.TryApplyIncidentPointAsync(applied, saved.DispatcherQueueItemId, saved.Version, op, coordinates, token)).Should().BeTrue();
+			(await evidence.TryApplyIncidentPointAsync(applied with { Revision = 3 }, saved.DispatcherQueueItemId, saved.Version, op, "1,2", token)).Should().BeFalse();
+			(await db.QuerySingleAsync<string>("SELECT GeoLocationData FROM Calls WHERE CallId = 772")).Should().Be(coordinates);
+			(await evidence.ReadAfterAsync(department, observation.SubjectKey, 1, 32, token)).Select(row => row.Evidence).Should().Equal("applied-observation");
+		}
+
+		[Test]
+		public async Task Unassigned_sms_expiry_keeps_only_a_duplicate_marker()
+		{
+			var (connections, configuration, queries) = Parts();
+			using var unit = new UnitOfWork(connections);
+			var evidence = new HostedDispatchLanguageEvidenceRepository(connections, configuration, unit, queries);
+			var row = new HostedDispatchLanguageEvidenceRow(0, "unassignedSms/test", 1, "synthetic-body")
+			{ RecordedOnUtc = Now.AddHours(-24), ExpiresOnUtc = Now.AddMinutes(-1) };
+			var token = CancellationToken.None;
+			(await evidence.TryAppendAsync(row, null, token)).Should().BeTrue();
+			var claim = row with { Revision = 2, Evidence = "synthetic-destination", ExpiresOnUtc = null, RecordedOnUtc = Now.AddMinutes(-2) };
+			(await evidence.TryAppendAsync(claim, null, token)).Should().BeTrue();
+			(await evidence.ExpireUnassignedSmsAsync(Now, 10, token)).Should().Be(2);
+			(await evidence.LatestAsync(0, row.SubjectKey, token)).Evidence.Should().Be("expired");
+			(await evidence.ReadAsync(0, row.SubjectKey, 8, token)).Should().OnlyContain(revision => revision.Evidence == "expired");
+			(await evidence.TryAppendAsync(claim with { Revision = 3, RecordedOnUtc = Now }, null, token)).Should().BeFalse();
+			(await evidence.TryAppendAsync(row, null, token)).Should().BeFalse();
+		}
+
+		[Test]
+		public async Task Hosted_processing_decisions_require_current_number_ownership_and_one_revision_wins()
+		{
+			const int departmentId = 84;
+			await using (var db = Connect(_connection))
+			{
+				await db.ExecuteAsync("""
+					INSERT INTO Departments (DepartmentId, ManagingUserId) VALUES (84, 'owner-languages');
+					INSERT INTO DepartmentMembers (DepartmentMemberId, DepartmentId, UserId) VALUES
+						(96, 84, 'owner-languages'), (97, 84, 'another-member');
+					INSERT INTO DepartmentPhoneNumbers (DepartmentPhoneNumberId, DepartmentId, Status) VALUES
+						('active-language-line', 84, 2), ('lapsed-language-line', 84, 3), ('other-language-line', 85, 2);
+					""");
+			}
+
+			var (connections, configuration, queries) = Parts();
+			async Task<bool> Append(int revision, string actor, string number)
+			{
+				using var uow = new UnitOfWork(connections);
+				var repository = new HostedDispatchLanguageApprovalsRepository(connections, configuration, uow, queries);
+				return await repository.TryAppendAsync(new(departmentId, revision, Guid.NewGuid().ToString("N"), "synthetic-envelope"),
+					actor, number, CancellationToken.None);
+			}
+
+			(await Append(1, "another-member", "active-language-line")).Should().BeFalse();
+			(await Append(1, "owner-languages", "lapsed-language-line")).Should().BeFalse();
+			(await Append(1, "owner-languages", "other-language-line")).Should().BeFalse();
+			var parallel = await Task.WhenAll(Append(1, "owner-languages", "active-language-line"), Append(1, "owner-languages", "active-language-line"));
+			parallel.Count(committed => committed).Should().Be(1);
+			using var evidenceUow = new UnitOfWork(connections);
+			var evidence = new HostedDispatchLanguageEvidenceRepository(connections, configuration, evidenceUow, queries);
+			var entry = new HostedDispatchLanguageEvidenceRow(departmentId, "operator/96", 1, "synthetic-evidence");
+			(await evidence.TryAppendAsync(entry, 1, CancellationToken.None)).Should().BeTrue();
+			(await evidence.TryAppendAsync(entry, 1, CancellationToken.None)).Should().BeFalse();
+			(await Append(2, "owner-languages", null)).Should().BeTrue();
+			(await evidence.TryAppendAsync(entry with { Revision = 2 }, 1, CancellationToken.None)).Should().BeFalse();
+			(await evidence.LatestAsync(departmentId, "operator/96", CancellationToken.None)).Should().Be(entry);
+			(await evidence.TryAppendAsync(entry with { Revision = 2 }, 2, CancellationToken.None)).Should().BeTrue();
+			(await evidence.ReadBeforeAsync(departmentId, "operator/96", 2, 64, CancellationToken.None))
+				.Select(row => row.Revision).Should().Equal(1);
+			(await evidence.ReadBeforeAsync(departmentId, "operator/96", null, 64, CancellationToken.None))
+				.Select(row => row.Revision).Should().Equal(2, 1);
+
+			using var readUow = new UnitOfWork(connections);
+			var read = new HostedDispatchLanguageApprovalsRepository(connections, configuration, readUow, queries);
+			(await read.ReadAsync(departmentId, null, 2, CancellationToken.None)).Select(row => row.Revision).Should().Equal(2, 1);
+			(await read.ReadAsync(departmentId, 2, 2, CancellationToken.None)).Select(row => row.Revision).Should().Equal(1);
+			(await read.ReadAsync(85, null, 2, CancellationToken.None)).Should().BeEmpty();
+		}
+
+		[Test]
+		public async Task Dispatcher_language_revisions_are_scoped_to_live_memberships_and_saved_atomically()
+		{
+			// Unique ids keep the fixture independent of the queue & roster tests.
+			const int departmentId = 81, otherDepartmentId = 82, membershipId = 95;
+			await using (var db = Connect(_connection))
+			{
+				await db.ExecuteAsync("INSERT INTO Departments (DepartmentId) VALUES (81), (82); " +
+					"INSERT INTO DepartmentMembers (DepartmentMemberId, DepartmentId, UserId, IsDisabled, IsDeleted) VALUES (95, 81, 'u1', NULL, NULL);" +
+					"INSERT INTO Shifts (ShiftId, DepartmentId) VALUES (810, 81), (820, 82);" +
+					"INSERT INTO ShiftDays (ShiftDayId, ShiftId, Day) VALUES (811, 810, @Now), (821, 820, @Now);", new { Now });
+			}
+
+			var (connections, config, queries) = Parts();
+			async Task<bool> Write(string language, int revision, int department)
+			{
+				using var uow = new UnitOfWork(connections);
+				var repository = new DispatcherLanguageProfilesRepository(connections, config, uow, queries);
+				return await repository.TryAppendAsync(department, membershipId, new DispatcherLanguageProfile
+				{
+					UserId = "u1", SpokenLanguages = new[] { language }, WrittenLanguages = new[] { "en" },
+					Revision = revision, ConfirmedOnUtc = Now, ConfirmedByUserId = "editor"
+				});
+			}
+
+			(await Write("es", 1, otherDepartmentId)).Should().BeFalse();
+			var writes = await Task.WhenAll(Write("es", 1, departmentId), Write("fr", 1, departmentId));
+			writes.Count(saved => saved).Should().Be(1);
+			(await Write("es", 2, departmentId)).Should().BeTrue();
+			using var readUow = new UnitOfWork(connections);
+			var read = new DispatcherLanguageProfilesRepository(connections, config, readUow, queries);
+			var current = (await read.GetForDepartmentAsync(departmentId))["u1"];
+			current.Revision.Should().Be(2);
+			current.SpokenLanguages.Should().Equal("es");
+			current.WrittenLanguages.Should().Equal("en");
+			current.ConfirmedByUserId.Should().Be("editor");
+			(await read.GetForDepartmentAsync(otherDepartmentId)).Should().BeEmpty();
+
+			var shift = new DispatcherShiftLanguageOverride(811, "u1", 1, ["es"], [], Now, "editor");
+			(await read.TryAppendShiftOverrideAsync(departmentId, membershipId, shift with { ShiftDayId = 821 }, default)).Should().BeFalse();
+			(await read.TryAppendShiftOverrideAsync(departmentId, membershipId, shift, default)).Should().BeTrue();
+			(await read.TryAppendShiftOverrideAsync(departmentId, membershipId, shift, default)).Should().BeFalse();
+			var effective = DispatcherLanguageRules.ForDuty(current, (await read.GetShiftOverridesAsync(departmentId, [811], default)).Single());
+			effective.SpokenLanguages.Should().BeEmpty();
+			effective.WrittenLanguages.Should().Equal("en");
+			current.SpokenLanguages.Should().Equal("es");
+			(await read.GetShiftOverridesAsync(departmentId, [821], default)).Should().BeEmpty();
+
+			await using (var db = Connect(_connection))
+			{
+				await db.ExecuteAsync(IsPostgres
+					? "UPDATE departmentmembers SET isdeleted = TRUE WHERE departmentmemberid = 95;"
+					: "UPDATE DepartmentMembers SET IsDeleted = 1 WHERE DepartmentMemberId = 95;");
+			}
+			(await read.GetForDepartmentAsync(departmentId)).Should().BeEmpty();
+			(await read.GetShiftOverridesAsync(departmentId, [811], default)).Should().BeEmpty();
+			(await Write("en", 3, departmentId)).Should().BeFalse();
+		}
+
+		[Test]
+		public async Task Private_voice_legs_can_be_offered_only_once_per_dispatcher_and_deduplicate_after_completion()
+		{
+			await using (var db = Connect(_connection))
+				await db.ExecuteAsync("INSERT INTO Departments (DepartmentId) VALUES (83);");
+
+			DispatcherQueueItem Voice(string reference)
+			{
+				var item = NewItem(departmentId: 83, reference: reference);
+				item.Kind = (int)DispatcherQueueItemKinds.Voice;
+				item.ReporterLanguage = "es";
+				item.PrivateVoiceFallbackNumber = "+15551230099";
+				return item;
+			}
+
+			var first = Voice("CA-private-one");
+			var second = Voice("CA-private-two");
+			(await Items().TryInsertAsync(first)).Should().BeTrue();
+			(await Items().TryInsertAsync(second)).Should().BeTrue();
+			foreach (var item in new[] { first, second })
+			{
+				item.AssignedUserId = "spanish-dispatcher";
+				item.State = (int)DispatcherQueueItemStates.Offered;
+			}
+
+			var reservations = await Task.WhenAll(Items().TryUpdateAsync(first, 0), Items().TryUpdateAsync(second, 0));
+			reservations.Count(won => won).Should().Be(1);
+			var winner = reservations[0] ? first : second;
+			var waiting = reservations[0] ? second : first;
+			var stored = await Items().GetItemAsync(winner.DispatcherQueueItemId);
+			stored.ReporterLanguage.Should().Be("es");
+			stored.PrivateVoiceFallbackNumber.Should().Be("+15551230099");
+
+			winner.State = (int)DispatcherQueueItemStates.Completed;
+			winner.PrivateVoiceCallbackRequestedOn = Now;
+			(await Items().TryUpdateAsync(winner, 1)).Should().BeTrue();
+			(await Items().GetItemAsync(winner.DispatcherQueueItemId)).PrivateVoiceCallbackRequestedOn.Should().Be(Now);
+			(await Items().TryInsertAsync(Voice(winner.ExternalReference))).Should().BeFalse();
+			(await Items().TryUpdateAsync(waiting, 0)).Should().BeTrue();
+		}
+
+		[Test]
+		public async Task A_private_offer_and_handoff_cannot_reserve_the_same_dispatcher()
+		{
+			const int department = 85;
+			await using (var db = Connect(_connection))
+				await db.ExecuteAsync("INSERT INTO Departments (DepartmentId) VALUES (85);");
+			var expiry = DateTime.UtcNow.AddMinutes(5);
+			var offer = NewItem(department, reference: "CA-reservation-offer");
+			var handoff = NewItem(department, reference: "CA-reservation-handoff", state: DispatcherQueueItemStates.Accepted);
+			foreach (var item in new[] { offer, handoff })
+			{
+				item.Kind = (int)DispatcherQueueItemKinds.Voice;
+				item.PrivateVoiceFallbackNumber = "+15551230099";
+			}
+			handoff.AssignedUserId = "original-owner";
+			(await Items().TryInsertAsync(offer)).Should().BeTrue();
+			(await Items().TryInsertAsync(handoff)).Should().BeTrue();
+
+			offer.State = (int)DispatcherQueueItemStates.Offered;
+			offer.AssignedUserId = "replacement";
+			offer.OfferExpiresOn = expiry;
+			handoff.PrivateVoiceHandoffUserId = "Replacement";
+			handoff.PrivateVoiceHandoffExpiresOn = expiry;
+
+			var results = await Task.WhenAll(Items().TryUpdateAsync(offer, 0), Items().TryUpdateAsync(handoff, 0));
+			results.Count(won => won).Should().Be(1);
+		}
+
+		[Test]
+		public async Task An_expired_handoff_cannot_transfer_ownership_and_does_not_block_a_new_invitation()
+		{
+			const int department = 86;
+			await using (var db = Connect(_connection))
+				await db.ExecuteAsync("INSERT INTO Departments (DepartmentId) VALUES (@Department);", new { Department = department });
+			var original = NewItem(department, reference: "CA-expired-handoff", state: DispatcherQueueItemStates.Accepted);
+			var fresh = NewItem(department, reference: "CA-fresh-handoff", state: DispatcherQueueItemStates.Accepted);
+			foreach (var item in new[] { original, fresh })
+			{
+				item.Kind = (int)DispatcherQueueItemKinds.Voice;
+				item.PrivateVoiceFallbackNumber = "+15551230099";
+				item.AssignedUserId = item.ExternalReference;
+				(await Items().TryInsertAsync(item)).Should().BeTrue();
+			}
+
+			original.PrivateVoiceHandoffUserId = "replacement";
+			original.PrivateVoiceHandoffExpiresOn = DateTime.UtcNow.AddMinutes(-1);
+			await using (var db = Connect(_connection))
+				await db.ExecuteAsync("UPDATE DispatcherQueueItems SET PrivateVoiceHandoffUserId = @PrivateVoiceHandoffUserId, " +
+					"PrivateVoiceHandoffExpiresOn = @Expires WHERE DispatcherQueueItemId = @DispatcherQueueItemId",
+					new { original.PrivateVoiceHandoffUserId, Expires = DateTime.SpecifyKind(original.PrivateVoiceHandoffExpiresOn.Value, DateTimeKind.Unspecified), original.DispatcherQueueItemId });
+
+			original.AssignedUserId = "replacement";
+			original.PrivateVoiceHandoffUserId = null;
+			original.PrivateVoiceHandoffExpiresOn = null;
+			(await Items().TryUpdateAsync(original, original.Version)).Should().BeFalse();
+
+			fresh.PrivateVoiceHandoffUserId = "Replacement";
+			fresh.PrivateVoiceHandoffExpiresOn = DateTime.UtcNow.AddMinutes(2);
+			(await Items().TryUpdateAsync(fresh, fresh.Version)).Should().BeTrue();
+			(await Items().GetItemAsync(original.DispatcherQueueItemId)).PrivateVoiceHandoffUserId.Should().BeNull();
+		}
 
 		[Test]
 		public async Task Queue_items_insert_with_their_string_key_and_read_back_whatever_the_id_case()

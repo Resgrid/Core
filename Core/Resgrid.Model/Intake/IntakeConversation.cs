@@ -55,7 +55,8 @@ namespace Resgrid.Model
 		Received = 1,
 		Queued = 2,
 		Sent = 3,
-		Failed = 4
+		Failed = 4,
+		Unconfirmed = 5
 	}
 
 	/// <summary>
@@ -116,6 +117,10 @@ namespace Resgrid.Model
 
 		/// <summary>The dispatcher desk's queue item for this conversation, when a desk router took it (desk writes it).</summary>
 		public string DeskItemId { get; set; }
+
+		/// <summary>The reporter's initial private SMS language preference. It keeps the thread on the human-only intake path.</summary>
+		[MaxLength(16)]
+		public string FirstOfferLanguage { get; set; }
 
 		public DateTime StartedOn { get; set; }
 

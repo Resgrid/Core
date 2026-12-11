@@ -1,0 +1,40 @@
+@model Resgrid.Model.HostedDispatchLanguageApprovalPreview
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Department.DedicatedNumber> localizer
+@{
+	ViewBag.Title = "Resgrid | " + localizer["LanguageApproval.Review"];
+}
+<div class="row wrapper border-bottom white-bg page-heading">
+	<div class="col-sm-8"><h2>@localizer["LanguageApproval.Review"]</h2></div>
+</div>
+<div class="wrapper wrapper-content">
+	<div class="ibox">
+		<div class="ibox-content">
+			<p lang="@Model.Notice.Locale" style="white-space: pre-wrap">@Model.Notice.Text</p>
+			<p><a href="https://resgrid.com/subprocessors">@localizer["LanguageApproval.Subprocessors"]</a></p>
+			<form method="post" asp-action="Approve" lang="@Model.Notice.Locale">
+				<input type="hidden" name="challenge" value="@Model.Challenge" />
+				<fieldset>
+					<legend>@localizer["LanguageApproval.Acknowledgments"]</legend>
+					@foreach (var acknowledgment in Model.Notice.Acknowledgments)
+					{
+						<div class="checkbox">
+							<label><input type="checkbox" name="acknowledgedKeys" value="@acknowledgment.Key" required /> @acknowledgment.Text</label>
+						</div>
+					}
+				</fieldset>
+				<button class="btn btn-primary" type="submit">@localizer["LanguageApproval.Approve"]</button>
+				@if (Model.HasRecordedApproval)
+				{
+					<a class="btn btn-white" asp-action="Index">@localizer["LanguageApproval.Back"]</a>
+				}
+			</form>
+			@if (!Model.HasRecordedApproval)
+			{
+				<form method="post" asp-action="Withdraw" class="m-t-md">
+					<input type="hidden" name="expectedRevision" value="@Model.ExpectedRevision" />
+					<button class="btn btn-white" type="submit">@localizer["LanguageApproval.LeaveOff"]</button>
+				</form>
+			}
+		</div>
+	</div>
+</div>

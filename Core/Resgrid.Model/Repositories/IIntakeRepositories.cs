@@ -124,8 +124,11 @@ namespace Resgrid.Model.Repositories
 	{
 		Task<VoiceIntakeSession> GetByProviderCallIdAsync(string providerCallId);
 
-		/// <summary>Inserts the session unless one exists for the CallSid. True when this call inserted it.</summary>
-		Task<bool> TryInsertAsync(VoiceIntakeSession session, CancellationToken cancellationToken = default);
+		/// <summary>Atomically starts a session and records its usage. A duplicate call or exhausted monthly limit returns false.</summary>
+		Task<bool> TryInsertAsync(VoiceIntakeSession session, CancellationToken cancellationToken = default, int? monthlyLimit = null);
+
+		/// <summary>Uses the same monthly quota as legacy intake without creating a legacy recording session.</summary>
+		Task<bool> TryReserveHostedStartAsync(int departmentId, string providerCallId, DateTime startedOn, int limit, CancellationToken cancellationToken);
 
 		/// <summary>
 		/// Writes step, answers, retries, call and completion of the session, only while the stored row is still at <paramref name="expectedStep"/>

@@ -46,6 +46,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		private readonly IDispatchAccessService _dispatchAccessService;
 		private readonly IEnhancedAiAccessService _enhancedAiAccessService;
 		private readonly IDepartmentsService _departmentsService;
+		private readonly IDepartmentPhoneNumbersService _privateNumbers;
 		private readonly IShiftsService _shiftsService;
 		private readonly Resgrid.Model.Services.IAuthorizationService _authorizationService;
 		private readonly IStringLocalizer<Resgrid.Localization.Areas.User.DispatcherDesk.DispatcherDesk> _localizer;
@@ -54,7 +55,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			IDispatcherBreaksService breaksService, IDispatcherPresenceService presenceService, IDispatcherRoutingService routingService,
 			IDispatchAccessService dispatchAccessService, IEnhancedAiAccessService enhancedAiAccessService, IDepartmentsService departmentsService,
 			IShiftsService shiftsService, Resgrid.Model.Services.IAuthorizationService authorizationService,
-			IStringLocalizer<Resgrid.Localization.Areas.User.DispatcherDesk.DispatcherDesk> localizer)
+			IStringLocalizer<Resgrid.Localization.Areas.User.DispatcherDesk.DispatcherDesk> localizer, IDepartmentPhoneNumbersService privateNumbers)
 		{
 			_configService = configService;
 			_shiftDispatchersService = shiftDispatchersService;
@@ -64,6 +65,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			_dispatchAccessService = dispatchAccessService;
 			_enhancedAiAccessService = enhancedAiAccessService;
 			_departmentsService = departmentsService;
+			_privateNumbers = privateNumbers;
 			_shiftsService = shiftsService;
 			_authorizationService = authorizationService;
 			_localizer = localizer;
@@ -535,6 +537,14 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			await SetSettingsAvailabilityAsync(model);
 
+			if (config.RoutePrivateNumberVoice)
+			{
+				var fallback = config.GetPrivateNumberVoiceFallback();
+				var master = IntakeChannelAddresses.PhoneNumber(Config.NumberProviderConfig.TwilioResgridNumber);
+				if (fallback == null || fallback == master || await _privateNumbers.GetByNumberAsync(fallback) != null)
+					ModelState.AddModelError(nameof(model.PrivateNumberVoiceFallback), _localizer["PrivateVoiceFallbackInvalid"]);
+			}
+
 			// The Enhanced AI choices need the add-on: a department without it keeps the value it already has, but cannot switch to it.
 			if (!model.EnhancedAiAvailable)
 			{
@@ -770,6 +780,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 				Created = FormatTime(item.CreatedOn, department),
 				Due = item.DueOn.HasValue ? FormatDateTime(item.DueOn.Value, department) : null,
 				AssignedUserId = item.AssignedUserId,
+				CanReassign = item.CanReassign,
 				AssignedName = !String.IsNullOrWhiteSpace(item.AssignedUserId) ? NameFor(names, item.AssignedUserId) : null,
 				AssignedToMe = SameUser(item.AssignedUserId, UserId),
 				CallId = item.CallId,

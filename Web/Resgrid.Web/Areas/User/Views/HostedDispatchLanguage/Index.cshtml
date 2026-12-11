@@ -1,0 +1,68 @@
+@model Resgrid.Model.HostedDispatchLanguageApprovalState
+@using Resgrid.Model
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Department.DedicatedNumber> localizer
+@{
+	ViewBag.Title = "Resgrid | " + localizer["LanguagesAndIntake"];
+	string status = Model == null ? "Unavailable" : Model.CurrentPurposes != HostedDispatchLanguagePurposes.None
+		? "Current" : Model.RecordedPurposes != HostedDispatchLanguagePurposes.None ? "Suspended" : "Off";
+}
+<div class="row wrapper border-bottom white-bg page-heading">
+	<div class="col-sm-8">
+		<h2>@localizer["LanguagesAndIntake"]</h2>
+		<a asp-controller="DedicatedNumber" asp-action="Index">@localizer["PageTitle"]</a>
+	</div>
+</div>
+<div class="wrapper wrapper-content">
+	<div class="ibox">
+		<div class="ibox-content">
+			@if (ViewBag.Feedback is string feedback)
+			{
+				<p class="alert alert-info" role="status">@localizer["LanguageApproval.Feedback." + feedback]</p>
+			}
+			<p><strong>@localizer["LanguageApproval.Status." + status]</strong></p>
+			<p>@localizer["LanguageApproval.Intro"]</p>
+			@if (Model?.Number is { Length: > 0 } number)
+			{
+				<p>@number</p>
+			}
+			@if (Model?.CurrentPurposes is { } active && active != HostedDispatchLanguagePurposes.None)
+			{
+				<ul>
+					@foreach (var purpose in Model.AvailablePurposes.Where(choice => active.HasFlag(choice.Purpose)))
+					{
+						<li>@purpose.Label</li>
+					}
+				</ul>
+			}
+			@if (Model?.AvailablePurposes.Count > 0)
+			{
+				<form method="post" asp-action="Preview">
+					<fieldset>
+						<legend>@localizer["LanguageApproval.Purposes"]</legend>
+						@foreach (var purpose in Model.AvailablePurposes)
+						{
+							<div class="checkbox">
+								<label><input type="checkbox" name="purposes" value="@((int)purpose.Purpose)" /> @purpose.Label</label>
+							</div>
+						}
+					</fieldset>
+					<button class="btn btn-primary" type="submit">@localizer["LanguageApproval.Review"]</button>
+				</form>
+			}
+			else if (Model != null)
+			{
+				<p>@localizer["LanguageApproval.Prerequisites"]</p>
+			}
+			@if (Model?.RecordedPurposes is { } recorded && recorded != HostedDispatchLanguagePurposes.None)
+			{
+				<form method="post" asp-action="Withdraw" class="m-t-md">
+					<input type="hidden" name="expectedRevision" value="@Model.Revision" />
+					<button class="btn btn-white" type="submit">@localizer["LanguageApproval.Withdraw"]</button>
+				</form>
+			}
+			<p class="m-t-md"><a asp-action="History">@localizer["LanguageApproval.History"]</a></p>
+			<p><a asp-action="SiteDirectory">@localizer["SiteDirectory.Title"]</a></p>
+			<p><a asp-action="VoiceProfile">@localizer["VoiceProfile.Title"]</a></p>
+		</div>
+	</div>
+</div>

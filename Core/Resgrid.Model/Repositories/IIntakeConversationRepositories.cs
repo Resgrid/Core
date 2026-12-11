@@ -23,8 +23,14 @@ namespace Resgrid.Model.Repositories
 		/// <summary>The participant's most recently active open thread (any department) active at or after <paramref name="activeSince"/>.</summary>
 		Task<IntakeConversation> GetOpenForReplyAsync(int channelType, string participantAddress, DateTime activeSince);
 
+		Task<bool> HasUniqueSmsReplyRouteAsync(IntakeConversation thread, DateTime activeSince, CancellationToken cancellationToken);
+
 		/// <summary>The newest thread (open or closed) feeding the call.</summary>
+		Task<List<IntakeConversation>> GetSmsReplyCandidatesAsync(string participantAddress, string replyFrom, DateTime activeSince, bool optOut);
+
 		Task<IntakeConversation> GetLatestForCallAsync(int departmentId, int callId);
+		Task<IReadOnlyList<IntakeConversation>> GetByIdsAsync(int departmentId, IReadOnlyList<string> conversationIds, CancellationToken token);
+		Task<IReadOnlyList<IntakeConversation>> GetAllForCallAsync(int departmentId, int callId, int take, CancellationToken token);
 
 		/// <summary>Open threads with no activity since <paramref name="idleBefore"/>, oldest first.</summary>
 		Task<List<IntakeConversation>> GetOpenIdleAsync(DateTime idleBefore, int take);
@@ -91,6 +97,9 @@ namespace Resgrid.Model.Repositories
 		/// The inbound row a thread of this participant (any department, any state) recorded for <paramref name="providerMessageId"/>, or null:
 		/// a provider's redelivery of a text stays with the thread it was first recorded on.
 		/// </summary>
+		Task<string[]> ClaimStopTargetsAsync(string receiptId, string[] threadIds, CancellationToken token);
+
+		Task<IReadOnlyList<IntakeConversation>> GetThreadsForInboundProviderIdAsync(int channelType, string participantAddress, string providerMessageId);
 		Task<IntakeConversationMessage> GetInboundByProviderIdAsync(int channelType, string participantAddress, string providerMessageId);
 
 		/// <summary>Writes a send's outcome (status, carrier id, error, time).</summary>

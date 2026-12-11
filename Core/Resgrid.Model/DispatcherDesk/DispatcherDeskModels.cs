@@ -141,6 +141,13 @@ namespace Resgrid.Model
 
 		public int Capacity { get; set; }
 
+		public DispatcherLanguageProfile LanguageProfile { get; set; }
+		public bool LanguageCoverageKnown { get; set; } = true;
+
+		public bool HasVoiceEndpoint { get; set; }
+
+		public bool HasActiveVoiceItem { get; set; }
+
 		/// <summary>Minutes past the expected return (on break only); 0 when not overdue.</summary>
 		public int OverdueMinutes { get; set; }
 	}
@@ -164,6 +171,7 @@ namespace Resgrid.Model
 		public int OnBreakCount { get; set; }
 
 		public int OnDutyCount { get; set; }
+		public bool LanguageCoverageKnown { get; set; } = true;
 
 		public bool BelowMinimum => MinimumAvailable > 0 && AvailableCount < MinimumAvailable;
 	}
@@ -241,6 +249,15 @@ namespace Resgrid.Model
 
 		public string TargetAddress { get; set; }
 
+		/// <summary>The verified staffed fallback from private-number voice entry. Null for ordinary desk channels.</summary>
+		public string PrivateVoiceFallbackNumber { get; set; }
+
+		/// <summary>The reporter explicitly requested a callback after a verified alternate dial did not connect.</summary>
+		public bool PrivateVoiceCallbackRequested { get; set; }
+
+		/// <summary>Explicit keypad selection on the current private-number call.</summary>
+		public string ReporterLanguage { get; set; }
+
 		public string Subject { get; set; }
 
 		/// <summary>The message text (first conversation message for live channels) or the call's nature.</summary>
@@ -317,6 +334,10 @@ namespace Resgrid.Model
 
 		/// <summary>The intake text thread linked to the item, with its messages, when there is one (read for the viewer).</summary>
 		public IntakeConversationView IntakeConversation { get; set; }
+
+		public bool CanSetReporterLanguage { get; set; }
+
+		public string AvailableLanguageDispatcherName { get; set; }
 	}
 
 	/// <summary>Per-dispatcher desk numbers for a period (desk activity report).</summary>

@@ -38,6 +38,56 @@ namespace Resgrid.Tests.Services.DispatcherDesk
 		private Func<string, bool> _releaseFails;
 		private DispatcherPresenceService _presence;
 
+		[Test]
+		public async Task A_language_match_keeps_one_delivery_id_across_a_lost_sent_marker_and_rejects_older_observations()
+		{
+			var token = CancellationToken.None;
+			var item = new DispatcherQueueItem
+			{
+				DepartmentId = Dept, DispatcherQueueItemId = Guid.NewGuid().ToString(), State = (int)DispatcherQueueItemStates.Accepted,
+				AssignedUserId = "dispatcher", ReporterLanguage = "es", AcceptedOn = Now
+			};
+			var items = new Mock<IDispatcherQueueItemsRepository>();
+			items.Setup(repo => repo.GetItemAsync(item.DispatcherQueueItemId)).ReturnsAsync(item);
+			var cipher = new Mock<IEncryptionService>();
+			cipher.Setup(c => c.Encrypt(It.IsAny<string>())).Returns((string value) => "enc2:" + value);
+			cipher.Setup(c => c.Decrypt(It.IsAny<string>())).Returns((string value) => value[5..]);
+			HostedDispatchLanguageEvidenceRow row = null;
+			var loseMarker = true;
+			var evidence = new Mock<IHostedDispatchLanguageEvidenceRepository>();
+			evidence.Setup(repo => repo.LatestAsync(Dept, It.IsAny<string>(), token)).ReturnsAsync(() => row);
+			evidence.Setup(repo => repo.TryAppendAsync(It.IsAny<HostedDispatchLanguageEvidenceRow>(), null, token))
+				.ReturnsAsync((HostedDispatchLanguageEvidenceRow next, int? _, CancellationToken _) =>
+				{
+					if (loseMarker && next.Evidence.Contains("\"NotificationSent\":true"))
+					{
+						loseMarker = false;
+						throw new InvalidOperationException("Lost sent marker");
+					}
+					if (next.Revision != (row?.Revision ?? 0) + 1)
+						return false;
+					row = next;
+					return true;
+				});
+			var deliveryIds = new List<string>();
+			var notifier = new Mock<IDispatcherDeskNotifier>();
+			notifier.Setup(n => n.NotifyLanguageMatchAsync(item, item.AssignedUserId, It.IsAny<string>(), token))
+				.Callback((DispatcherQueueItem _, string _, string id, CancellationToken _) => deliveryIds.Add(id))
+				.ReturnsAsync(true);
+			var service = new DispatcherLanguageAvailabilityService(evidence.Object, cipher.Object, items.Object, notifier.Object);
+
+			await FluentActions.Awaiting(() => service.ObserveAsync(item, "match-a", Now, token)).Should().ThrowAsync<InvalidOperationException>();
+			await service.ObserveAsync(item, "match-a", Now.AddSeconds(10), token);
+			deliveryIds.Should().HaveCount(2).And.OnlyContain(id => id == deliveryIds[0]);
+
+			await service.ObserveAsync(item, "match-a", Now.AddSeconds(30), token);
+			await service.ObserveAsync(item, "stale-match", Now.AddSeconds(20), token);
+			deliveryIds.Should().HaveCount(2);
+			await service.ObserveAsync(item, "match-b", Now.AddSeconds(40), token);
+			deliveryIds.Should().HaveCount(3);
+			deliveryIds[2].Should().NotBe(deliveryIds[0]);
+		}
+
 		[SetUp]
 		public void SetUp()
 		{
@@ -689,7 +739,7 @@ namespace Resgrid.Tests.Services.DispatcherDesk
 			presences.Setup(x => x.GetSignedInAsync(It.IsAny<CancellationToken>())).ThrowsAsync(new InvalidOperationException("database down"));
 			var routing = new Mock<IDispatcherRoutingService>();
 			var worker = new DispatcherDeskWorkerService(new Mock<IDispatcherBreaksService>().Object, new Mock<IDispatcherPresenceService>().Object, routing.Object,
-				presences.Object, new Mock<IDispatcherDeskPendingCalls>().Object);
+				presences.Object, new Mock<IDispatcherDeskPendingCalls>().Object, Mock.Of<IPrivateVoiceConferenceService>());
 
 			await worker.TickAsync(NextWorkerTime());
 
@@ -709,7 +759,7 @@ namespace Resgrid.Tests.Services.DispatcherDesk
 				.ReturnsAsync(0)
 				.ReturnsAsync(0);
 			var worker = new DispatcherDeskWorkerService(new Mock<IDispatcherBreaksService>().Object, new Mock<IDispatcherPresenceService>().Object, routing.Object,
-				presences.Object, new Mock<IDispatcherDeskPendingCalls>().Object);
+				presences.Object, new Mock<IDispatcherDeskPendingCalls>().Object, Mock.Of<IPrivateVoiceConferenceService>());
 
 			var start = NextWorkerTime();
 			await worker.TickAsync(start);
@@ -730,7 +780,7 @@ namespace Resgrid.Tests.Services.DispatcherDesk
 			pendingCalls.Setup(x => x.RecoverExpiredVoicemailClaimsAsync(It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<CancellationToken>()))
 				.ThrowsAsync(new InvalidOperationException("database down"));
 			var worker = new DispatcherDeskWorkerService(new Mock<IDispatcherBreaksService>().Object, new Mock<IDispatcherPresenceService>().Object, routing.Object,
-				presences.Object, pendingCalls.Object);
+				presences.Object, pendingCalls.Object, Mock.Of<IPrivateVoiceConferenceService>());
 
 			var now = NextWorkerTime();
 			await worker.TickAsync(now);

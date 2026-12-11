@@ -64,8 +64,8 @@ namespace Resgrid.Tests.Intake
 
 			_sessions = new Mock<IVoiceIntakeSessionsRepository>();
 			_sessions.Setup(s => s.GetByProviderCallIdAsync(It.IsAny<string>())).ReturnsAsync(() => _session);
-			_sessions.Setup(s => s.TryInsertAsync(It.IsAny<VoiceIntakeSession>(), It.IsAny<CancellationToken>()))
-				.Callback((VoiceIntakeSession s, CancellationToken _) => _session = s).ReturnsAsync(true);
+			_sessions.Setup(s => s.TryInsertAsync(It.IsAny<VoiceIntakeSession>(), It.IsAny<CancellationToken>(), It.IsAny<int?>()))
+				.Callback((VoiceIntakeSession s, CancellationToken _, int? _) => _session = s).ReturnsAsync(true);
 			_sessions.Setup(s => s.UpdateProgressAsync(It.IsAny<VoiceIntakeSession>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
 
 			_channels = new Mock<IIntakeChannelsRepository>();
@@ -186,6 +186,22 @@ namespace Resgrid.Tests.Intake
 			routing.Route.Should().Be(VoiceIntakeRoutes.MemberMenu);
 			routing.MemberUserId.Should().Be("member-1");
 			routing.DepartmentId.Should().Be(DepartmentId);
+		}
+
+		[Test]
+		public async Task Desk_voice_honors_a_configured_allowlist_without_checking_guided_entitlement()
+		{
+			var channel = new IntakeChannel { DepartmentId = DepartmentId, ChannelType = (int)IntakeChannelTypes.Voice, AllowedSenders = "+15550000001" };
+			_channels.Setup(c => c.GetLiveByAddressAsync((int)IntakeChannelTypes.Voice, Number)).ReturnsAsync(channel);
+			_intake.Setup(i => i.IsSenderAllowed(channel, Caller)).Returns(false);
+
+			var refused = await _service.CheckVoiceEntryAsync(_number, Caller, FixedClock.Now);
+
+			refused.Route.Should().Be(VoiceIntakeRoutes.Blocked);
+			_intake.Setup(i => i.IsSenderAllowed(channel, Caller)).Returns(true);
+			_number.VoiceIntakeEnabled = false;
+			(await _service.CheckVoiceEntryAsync(_number, Caller, FixedClock.Now)).Route.Should().Be(VoiceIntakeRoutes.PublicVoice);
+			_enhancedAi.Verify(a => a.CanUseAsync(It.IsAny<int>(), It.IsAny<string>()), Times.Never);
 		}
 
 		[Test]
@@ -320,7 +336,7 @@ namespace Resgrid.Tests.Intake
 
 			turn.Step.Should().Be(VoiceIntakeSteps.CallerName);
 			turn.Prompts.Should().Equal(TwilioVoicePromptCatalog.VoiceIntakeAskCallerName);
-			_sessions.Verify(s => s.TryInsertAsync(It.IsAny<VoiceIntakeSession>(), It.IsAny<CancellationToken>()), Times.Once);
+			_sessions.Verify(s => s.TryInsertAsync(It.IsAny<VoiceIntakeSession>(), It.IsAny<CancellationToken>(), 100), Times.Once);
 		}
 
 		private Task<VoiceIntakeTurn> Answer(VoiceIntakeSteps step, string speech, string digits = null) =>

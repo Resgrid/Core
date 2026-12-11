@@ -143,6 +143,12 @@ namespace Resgrid.Web.ServicesCore
 				services.AddHttpClient("ByPassSSLHttpClient");
 			}
 
+			services.AddHttpClient<AzureDispatchSmsTranslator>(client =>
+			{
+				client.Timeout = TimeSpan.FromSeconds(5);
+				client.MaxResponseContentBufferSize = 32768;
+			}).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
+
 			services.AddScoped<IUserStore<Model.Identity.IdentityUser>, IdentityUserStore>();
 			services.AddScoped<IRoleStore<Model.Identity.IdentityRole>, IdentityRoleStore>();
 			services.AddScoped<IUserClaimsPrincipalFactory<Model.Identity.IdentityUser>, ClaimsPrincipalFactory<Model.Identity.IdentityUser, Model.Identity.IdentityRole>>();
@@ -752,6 +758,11 @@ namespace Resgrid.Web.ServicesCore
 			services.AddScoped<ITwilioVoiceResponseService, TwilioVoiceResponseService>();
 			// Dispatcher desk (M0324): unknown callers and texters to a department number (the voicemail's pending call is ServicesModule's).
 			services.AddScoped<IDispatcherInboundVoiceHandler, DispatcherInboundVoiceHandler>();
+			services.AddScoped<HostedDispatchVoiceCallFlow>();
+			services.AddScoped<HostedDispatchVoiceReplies>();
+			services.AddScoped<HostedDispatchVoiceCaptions>();
+			services.AddSingleton<DeepgramDispatchRecognizer>();
+			services.AddHttpClient<AzureDispatchSpeech>().ConfigurePrimaryHttpMessageHandler(() => new System.Net.Http.HttpClientHandler { AllowAutoRedirect = false });
 			services.AddScoped<IDispatcherInboundTextHandler, DispatcherInboundTextHandler>();
 			this.Services = services;
 
@@ -911,6 +922,7 @@ namespace Resgrid.Web.ServicesCore
 				.SetIsOriginAllowed(CorsHelper.IsAllowedOrigin)
 				.AllowCredentials()); // allow credentials
 
+			app.UseWebSockets();
 			app.UseRouting();
 			app.UseStaticFiles();
 

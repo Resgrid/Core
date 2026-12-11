@@ -1,0 +1,59 @@
+@model Resgrid.Model.Services.HostedDispatchVoiceEvidenceReview
+@using Resgrid.Model
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Department.DedicatedNumber> localizer
+@{
+	ViewBag.Title = "Resgrid | " + localizer["VoiceEvidence.Title"];
+	var callId = (int)ViewBag.CallId;
+}
+<div class="row wrapper border-bottom white-bg page-heading">
+	<div class="col-sm-8"><h2>@localizer["VoiceEvidence.Title"]</h2></div>
+</div>
+<div class="wrapper wrapper-content">
+	<p>
+		@if (Model.History.Count > 0)
+		{
+			<a asp-action="CaptionArchive" asp-route-callId="@callId">@localizer["CaptionArchive.Title"]</a>
+		}
+		<a asp-action="ExportCaseArchive" asp-route-callId="@callId">@localizer["CaseArchive.Export"]</a>
+	</p>
+	@foreach (var recording in Model.CarrierRecordings.Where(recording => recording.Outcome == "Captured"))
+	{
+		<div class="ibox"><div class="ibox-content">
+			<p><strong>@localizer["VoiceEvidence.Original"]</strong> <time datetime="@recording.StartedOnUtc.ToString("O")">@recording.StartedOnUtc.ToString("u")</time></p>
+			<audio controls preload="none" src="@Url.Action("CarrierRecordingAudio", new { callId, recordingSid = recording.RecordingSid })"></audio>
+		</div></div>
+	}
+	@foreach (var recordedCall in Model.History.GroupBy(row => row.Leg.CallSid))
+	{
+		var first = recordedCall.First();
+		var latest = recordedCall.Last();
+		<div class="ibox">
+			<div class="ibox-content">
+				<time datetime="@first.RecordedOnUtc.ToString("O")">@first.RecordedOnUtc.ToUniversalTime().ToString("u")</time>
+				<details class="m-t-sm">
+					<summary>@localizer["VoiceEvidence.Notices"]</summary>
+					@foreach (var notice in new[] { first.Profile.ProcessingNotice, first.Profile.RecordingNotice,
+						first.Profile.CaptionsNotice, first.Profile.SpokenReplyNotice }.Where(notice => notice != null))
+					{
+						<p lang="@first.Profile.Language">@notice.Text</p>
+					}
+				</details>
+				@foreach (var captured in recordedCall.Where(row => row.Step == HostedVoiceStep.Captured))
+				{
+					var answer = latest.Answers?.FirstOrDefault(match => match.Key == captured.Question.Key);
+					<h3>@captured.Question.Label</h3>
+					<p><strong>@localizer["VoiceEvidence.Original"]</strong> <span lang="@captured.Profile.Language">@captured.Original</span></p>
+					@if (answer?.Translation is { } text)
+					{
+						<p><strong>@localizer["VoiceEvidence.MachineTranslation"]</strong> <span lang="@captured.Profile.DispatcherLanguage">@text</span></p>
+					}
+					@if (captured.Audio is { Length: > 0 })
+					{
+						<a asp-action="VoiceAudio" asp-route-callId="@callId" asp-route-voiceId="@captured.Leg.CallSid"
+							asp-route-revision="@captured.Revision">@localizer["VoiceEvidence.Download"]</a>
+					}
+				}
+			</div>
+		</div>
+	}
+</div>

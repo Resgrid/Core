@@ -1,0 +1,367 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
+using Resgrid.Config;
+using Resgrid.Model;
+using Resgrid.Model.Repositories;
+using Resgrid.Model.Services;
+using ApprovalError = Resgrid.Model.HostedDispatchLanguageApprovalError;
+using Scope = Resgrid.Model.HostedDispatchLanguagePurposes;
+
+namespace Resgrid.Services;
+
+public sealed class HostedDispatchLanguageApprovalService(IDepartmentsService departments, IDepartmentPhoneNumbersService numbers,
+	IDedicatedNumberAccessService numberAccess, IEnhancedAiAccessService enhancedAi, IDepartmentDataProtectionService dataProtection,
+	IDispatcherDeskConfigService dispatcherDesk, IHostedDispatchLanguageApprovalsRepository repository, IEncryptionService encryption,
+	TimeProvider clock) : IHostedDispatchLanguageApprovalService
+{
+	private static readonly JsonSerializerOptions DeploymentJson = new() { PropertyNameCaseInsensitive = true };
+	private const string EvidencePrefix = "resgrid-hosted-dispatch-language-receipt-v1|";
+	private const int HistoryPageSize = 20;
+
+	public Task<HostedDispatchLanguageApprovalResult<HostedDispatchLanguageApprovalState>> GetAsync(HostedDispatchLanguageApprovalActor actor,
+		string locale, CancellationToken cancellationToken) => ForOwnerAsync(actor, async department =>
+	{
+		var latest = await LatestAsync(actor.DepartmentId, cancellationToken);
+		var deployment = await EligibleDeploymentAsync(actor.DepartmentId, cancellationToken);
+		var current = IsCurrent(latest, department, deployment) ? latest.Purposes : Scope.None;
+
+		return HostedDispatchLanguageApprovalResult<HostedDispatchLanguageApprovalState>.Ok(new(latest?.Revision ?? 0,
+			deployment?.Number.PhoneNumber ?? latest?.Number, latest?.Purposes ?? Scope.None, current,
+			HostedDispatchLanguageDisclosure.Choices(deployment?.Purposes ?? Scope.None, HostedDispatchLanguageDisclosure.Locale(locale))));
+	}, cancellationToken);
+
+	public async Task<HostedDispatchLanguageReceipt> GetCurrentGrantAsync(int departmentId, string numberId, CancellationToken cancellationToken)
+	{
+		if (!HostedDispatchLanguageConfig.Enabled || departmentId <= 0 || string.IsNullOrWhiteSpace(numberId))
+			return null;
+
+		try
+		{
+			var latest = await LatestAsync(departmentId, cancellationToken);
+			if (latest?.NumberId != numberId || latest.Purposes == Scope.None)
+				return null;
+
+			var department = await departments.GetDepartmentByIdAsync(departmentId, bypassCache: true);
+			var deployment = await EligibleDeploymentAsync(departmentId, cancellationToken);
+			if (department?.DepartmentId != departmentId || !IsCurrent(latest, department, deployment))
+				return null;
+			var current = await LatestAsync(departmentId, cancellationToken);
+			return current?.Revision == latest.Revision && deployment.Qualification.ExpiresOnUtc > clock.GetUtcNow() ? latest : null;
+		}
+		catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
+		{
+			Framework.Logging.LogException(ex, "Hosted dispatch language grant could not be verified.");
+			return null;
+		}
+	}
+
+	private static bool IsCurrent(HostedDispatchLanguageReceipt latest, Department department, EligibleDeployment deployment) =>
+		latest is { Purposes: not Scope.None, Notice: not null } && deployment != null &&
+		latest.NumberId == deployment.Number.DepartmentPhoneNumberId && latest.QualificationDigest == deployment.Digest &&
+		(latest.Purposes & deployment.Purposes) == latest.Purposes && latest.Notice.Version == HostedDispatchLanguageDisclosure.Version &&
+		latest.NoticeDigest == HostedDispatchLanguageApprovalChallenge.Digest(Notice(department, deployment, latest.Purposes, latest.Notice.Locale));
+
+	public Task<HostedDispatchLanguageApprovalResult<HostedDispatchLanguageApprovalPreview>> PreviewAsync(HostedDispatchLanguageApprovalActor actor,
+		Scope purposes, string locale, CancellationToken cancellationToken) => ForOwnerAsync(actor, async department =>
+	{
+		if (!HostedDispatchLanguageScope.IsValid(purposes))
+			return HostedDispatchLanguageApprovalResult<HostedDispatchLanguageApprovalPreview>.Refused(ApprovalError.InvalidScope);
+
+		var deployment = await EligibleDeploymentAsync(actor.DepartmentId, cancellationToken);
+		if (deployment == null)
+			return HostedDispatchLanguageApprovalResult<HostedDispatchLanguageApprovalPreview>.Refused(ApprovalError.Unavailable);
+		if ((purposes & deployment.Purposes) != purposes)
+			return HostedDispatchLanguageApprovalResult<HostedDispatchLanguageApprovalPreview>.Refused(ApprovalError.InvalidScope);
+
+		var latest = await LatestAsync(actor.DepartmentId, cancellationToken);
+		var notice = Notice(department, deployment, purposes, HostedDispatchLanguageDisclosure.Locale(locale));
+		var now = clock.GetUtcNow();
+		if (deployment.Qualification.ExpiresOnUtc <= now)
+			return HostedDispatchLanguageApprovalResult<HostedDispatchLanguageApprovalPreview>.Refused(ApprovalError.Unavailable);
+		var expires = now.AddMinutes(10);
+		if (expires > deployment.Qualification.ExpiresOnUtc)
+			expires = deployment.Qualification.ExpiresOnUtc;
+
+		var challenge = new HostedDispatchLanguageApprovalChallenge(actor, latest?.Revision ?? 0, Guid.NewGuid().ToString("N"), purposes,
+			deployment.Number.DepartmentPhoneNumberId, notice.Locale, HostedDispatchLanguageApprovalChallenge.Digest(notice), deployment.Digest, expires);
+		return HostedDispatchLanguageApprovalResult<HostedDispatchLanguageApprovalPreview>.Ok(new(purposes, notice, challenge.Sign(), expires,
+			challenge.Revision, latest is { Purposes: not Scope.None }));
+	}, cancellationToken);
+
+	public Task<HostedDispatchLanguageApprovalResult<HostedDispatchLanguageReceipt>> ApproveAsync(HostedDispatchLanguageApprovalActor actor,
+		string challenge, IReadOnlyList<string> acknowledgedKeys, CancellationToken cancellationToken) => ForOwnerAsync(actor, async department =>
+	{
+		var proof = HostedDispatchLanguageApprovalChallenge.Verify(challenge);
+		var now = clock.GetUtcNow();
+		if (proof == null || proof.Actor != actor || proof.ExpiresOnUtc <= now || !HostedDispatchLanguageScope.IsValid(proof.Purposes))
+			return HostedDispatchLanguageApprovalResult<HostedDispatchLanguageReceipt>.Refused(ApprovalError.InvalidChallenge);
+
+		var deployment = await EligibleDeploymentAsync(actor.DepartmentId, cancellationToken);
+		if (deployment == null)
+			return HostedDispatchLanguageApprovalResult<HostedDispatchLanguageReceipt>.Refused(ApprovalError.Unavailable);
+		if (proof.NumberId != deployment.Number.DepartmentPhoneNumberId || proof.QualificationDigest != deployment.Digest ||
+			(proof.Purposes & deployment.Purposes) != proof.Purposes)
+			return HostedDispatchLanguageApprovalResult<HostedDispatchLanguageReceipt>.Refused(ApprovalError.Conflict);
+
+		var notice = Notice(department, deployment, proof.Purposes, proof.Locale);
+		if (proof.NoticeDigest != HostedDispatchLanguageApprovalChallenge.Digest(notice))
+			return HostedDispatchLanguageApprovalResult<HostedDispatchLanguageReceipt>.Refused(ApprovalError.Conflict);
+
+		var keys = notice.Acknowledgments.Select(ack => ack.Key).ToArray();
+		if (acknowledgedKeys == null || acknowledgedKeys.Count != keys.Length ||
+			!keys.All(key => acknowledgedKeys.Contains(key, StringComparer.Ordinal)))
+			return HostedDispatchLanguageApprovalResult<HostedDispatchLanguageReceipt>.Refused(ApprovalError.AcknowledgmentRequired);
+
+		var latest = await LatestAsync(actor.DepartmentId, cancellationToken);
+		if (latest?.DecisionId == proof.DecisionId)
+			return HostedDispatchLanguageApprovalResult<HostedDispatchLanguageReceipt>.Ok(latest);
+		if ((latest?.Revision ?? 0) != proof.Revision || proof.Revision == int.MaxValue)
+			return HostedDispatchLanguageApprovalResult<HostedDispatchLanguageReceipt>.Refused(ApprovalError.Conflict);
+		if (clock.GetUtcNow() >= proof.ExpiresOnUtc)
+			return HostedDispatchLanguageApprovalResult<HostedDispatchLanguageReceipt>.Refused(ApprovalError.InvalidChallenge);
+
+		var receipt = new HostedDispatchLanguageReceipt
+		{
+			DepartmentId = actor.DepartmentId,
+			Revision = proof.Revision + 1,
+			DecisionId = proof.DecisionId,
+			ActorUserId = actor.UserId,
+			ActorRole = "ManagingMember",
+			Surface = actor.Surface,
+			PreviousPurposes = latest?.Purposes ?? Scope.None,
+			Purposes = proof.Purposes,
+			NumberId = proof.NumberId,
+			Number = deployment.Number.PhoneNumber,
+			Qualification = deployment.Qualification,
+			QualificationDigest = proof.QualificationDigest,
+			Notice = notice,
+			NoticeDigest = proof.NoticeDigest,
+			AcknowledgedKeys = keys,
+			RecordedOnUtc = clock.GetUtcNow()
+		};
+		if (await repository.TryAppendAsync(Seal(receipt), actor.UserId, receipt.NumberId, cancellationToken))
+			return HostedDispatchLanguageApprovalResult<HostedDispatchLanguageReceipt>.Ok(receipt);
+
+		// The same submission can reach two hosts. Only report it as current if it is still the latest decision.
+		var committed = await LatestAsync(actor.DepartmentId, cancellationToken);
+		return committed?.DecisionId == proof.DecisionId
+			? HostedDispatchLanguageApprovalResult<HostedDispatchLanguageReceipt>.Ok(committed)
+			: HostedDispatchLanguageApprovalResult<HostedDispatchLanguageReceipt>.Refused(ApprovalError.Conflict);
+	}, cancellationToken);
+
+	public Task<HostedDispatchLanguageApprovalResult<HostedDispatchLanguageReceipt>> WithdrawAsync(HostedDispatchLanguageApprovalActor actor,
+		int expectedRevision, CancellationToken cancellationToken) => ForOwnerAsync(actor, async _ =>
+	{
+		if (expectedRevision < 0 || expectedRevision == int.MaxValue)
+			return HostedDispatchLanguageApprovalResult<HostedDispatchLanguageReceipt>.Refused(ApprovalError.Conflict);
+
+		// Withdrawal has no dependency on eligibility, provider health, the rollout switch or the challenge key.
+		var latest = await LatestAsync(actor.DepartmentId, cancellationToken);
+		if (IsWithdrawalRetry(latest, actor, expectedRevision))
+			return HostedDispatchLanguageApprovalResult<HostedDispatchLanguageReceipt>.Ok(latest);
+		if ((latest?.Revision ?? 0) != expectedRevision)
+			return HostedDispatchLanguageApprovalResult<HostedDispatchLanguageReceipt>.Refused(ApprovalError.Conflict);
+
+		// A withdrawal invalidates reviews already issued for this revision, even before the first approval.
+		var receipt = new HostedDispatchLanguageReceipt
+		{
+			DepartmentId = actor.DepartmentId,
+			Revision = expectedRevision + 1,
+			DecisionId = Guid.NewGuid().ToString("N"),
+			ActorUserId = actor.UserId,
+			ActorRole = "ManagingMember",
+			Surface = actor.Surface,
+			PreviousPurposes = latest?.Purposes ?? Scope.None,
+			NumberId = latest?.NumberId,
+			Number = latest?.Number,
+			Qualification = latest?.Qualification,
+			QualificationDigest = latest?.QualificationDigest,
+			AcknowledgedKeys = [],
+			RecordedOnUtc = clock.GetUtcNow()
+		};
+		if (await repository.TryAppendAsync(Seal(receipt), actor.UserId, approvedNumberId: null, cancellationToken))
+			return HostedDispatchLanguageApprovalResult<HostedDispatchLanguageReceipt>.Ok(receipt);
+
+		var committed = await LatestAsync(actor.DepartmentId, cancellationToken);
+		return IsWithdrawalRetry(committed, actor, expectedRevision)
+			? HostedDispatchLanguageApprovalResult<HostedDispatchLanguageReceipt>.Ok(committed)
+			: HostedDispatchLanguageApprovalResult<HostedDispatchLanguageReceipt>.Refused(ApprovalError.Conflict);
+	}, cancellationToken);
+
+	private static bool IsWithdrawalRetry(HostedDispatchLanguageReceipt receipt, HostedDispatchLanguageApprovalActor actor, int expectedRevision) =>
+		receipt is { Purposes: Scope.None } && receipt.Revision == expectedRevision + 1 &&
+		receipt.ActorUserId == actor.UserId && receipt.Surface == actor.Surface;
+
+	public Task<HostedDispatchLanguageApprovalResult<IReadOnlyList<HostedDispatchLanguageReceipt>>> HistoryAsync(HostedDispatchLanguageApprovalActor actor,
+		int? beforeRevision, CancellationToken cancellationToken) => ForOwnerAsync(actor, async _ =>
+	{
+		if (beforeRevision is <= 0)
+			return HostedDispatchLanguageApprovalResult<IReadOnlyList<HostedDispatchLanguageReceipt>>.Refused(ApprovalError.InvalidScope);
+
+		var rows = await repository.ReadAsync(actor.DepartmentId, beforeRevision, HistoryPageSize, cancellationToken);
+		var receipts = rows.Select(row => Unseal(row, actor.DepartmentId)).ToArray();
+		Framework.Logging.LogInfo($"Hosted dispatch language receipt history read for department {actor.DepartmentId} by {actor.UserId}.");
+		return HostedDispatchLanguageApprovalResult<IReadOnlyList<HostedDispatchLanguageReceipt>>.Ok(receipts);
+	}, cancellationToken);
+
+	private async Task<HostedDispatchLanguageApprovalResult<T>> ForOwnerAsync<T>(HostedDispatchLanguageApprovalActor actor,
+		Func<Department, Task<HostedDispatchLanguageApprovalResult<T>>> operation, CancellationToken cancellationToken)
+	{
+		if (actor == null || actor.DepartmentId <= 0 || string.IsNullOrWhiteSpace(actor.UserId) || actor.UserId.Length > 128 ||
+			!Enum.IsDefined(actor.Surface))
+			return HostedDispatchLanguageApprovalResult<T>.Refused(ApprovalError.Forbidden);
+
+		try
+		{
+			var department = await departments.GetDepartmentByIdAsync(actor.DepartmentId, bypassCache: true);
+			if (department?.DepartmentId != actor.DepartmentId ||
+				!string.Equals(department.ManagingUserId, actor.UserId, StringComparison.OrdinalIgnoreCase))
+				return HostedDispatchLanguageApprovalResult<T>.Refused(ApprovalError.Forbidden);
+
+			var membership = await departments.GetDepartmentMemberAsync(actor.UserId, actor.DepartmentId, bypassCache: true);
+			if (membership?.DepartmentId != actor.DepartmentId || membership.IsDeleted || membership.IsDisabled.GetValueOrDefault() ||
+				!string.Equals(membership.UserId, actor.UserId, StringComparison.OrdinalIgnoreCase))
+				return HostedDispatchLanguageApprovalResult<T>.Refused(ApprovalError.Forbidden);
+
+			cancellationToken.ThrowIfCancellationRequested();
+			return await operation(department);
+		}
+		catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
+		{
+			Framework.Logging.LogException(ex, "Hosted dispatch language approval state could not be verified.");
+			return HostedDispatchLanguageApprovalResult<T>.Refused(ApprovalError.Unavailable);
+		}
+	}
+
+	private async Task<EligibleDeployment> EligibleDeploymentAsync(int departmentId, CancellationToken token)
+	{
+		try
+		{
+			return await ReadEligibleDeploymentAsync(departmentId, token);
+		}
+		catch (Exception ex) when (ex is not OperationCanceledException || !token.IsCancellationRequested)
+		{
+			// A failure to prove eligibility suspends the approval. The receipt and withdrawal remain accessible.
+			Framework.Logging.LogException(ex, "Hosted dispatch language eligibility could not be verified.");
+			return null;
+		}
+	}
+
+	private async Task<EligibleDeployment> ReadEligibleDeploymentAsync(int departmentId, CancellationToken token)
+	{
+		token.ThrowIfCancellationRequested();
+		if (!HostedDispatchLanguageConfig.Enabled || !HostedDispatchLanguageApprovalChallenge.Available ||
+			HostedDispatchLanguageConfig.ApprovedDeploymentsJson is not { Length: > 2 } deploymentJson)
+			return null;
+
+		var deployments = JsonSerializer.Deserialize<List<HostedDispatchLanguageQualification>>(deploymentJson, DeploymentJson);
+		var qualified = deployments?.SingleOrDefault(candidate => candidate?.DepartmentId == departmentId);
+		if (!IsQualified(qualified, clock.GetUtcNow()))
+			return null;
+
+		var policy = await dataProtection.GetPolicyByDepartmentIdAsync(departmentId, bypassCache: true);
+		token.ThrowIfCancellationRequested();
+		if (policy != null && policy.State != (int)DepartmentDataProtectionState.Disabled)
+			return null;
+		if (!await numberAccess.HasActiveAddonAsync(departmentId))
+			return null;
+		token.ThrowIfCancellationRequested();
+		if (!await enhancedAi.IsEnabledAsync(departmentId))
+			return null;
+		token.ThrowIfCancellationRequested();
+		if (!await enhancedAi.HasActiveAddonAsync(departmentId))
+			return null;
+
+		token.ThrowIfCancellationRequested();
+		var number = await numbers.GetActiveForDepartmentAsync(departmentId);
+		token.ThrowIfCancellationRequested();
+		if (number?.DepartmentId != departmentId || number.Status != (int)DepartmentPhoneNumberStatuses.Active ||
+			number.DepartmentPhoneNumberId != qualified.NumberId || string.IsNullOrWhiteSpace(number.PhoneNumber))
+			return null;
+
+		var available = qualified.Purposes;
+		if (!number.SmsCapable || !number.SmsIntakeEnabled)
+			available &= ~Scope.WrittenTranslation;
+		if (HostedDispatchLanguageConfig.GetAzureTranslatorHost(qualified.AzureTranslatorRegion) == null)
+			available &= ~(Scope.WrittenTranslation | Scope.GuidedVoice | Scope.LiveCaptions | Scope.SpokenReplies);
+
+		if ((available & HostedDispatchLanguageScope.Voice) != 0)
+		{
+			var config = await dispatcherDesk.GetConfigAsync(departmentId, bypassCache: true);
+			if (!number.VoiceCapable || !IntakeConfig.PrivateDeskVoiceEnabled || config?.RoutePrivateNumberVoice != true ||
+				!config.Routes(DispatcherQueueItemKinds.Voice) || config.GetPrivateNumberVoiceFallback() != qualified.StaffedFallbackNumber)
+				available &= ~HostedDispatchLanguageScope.Voice;
+		}
+
+		token.ThrowIfCancellationRequested();
+		return available == Scope.None || qualified.ExpiresOnUtc <= clock.GetUtcNow() ? null : new EligibleDeployment(number, qualified, available,
+			HostedDispatchLanguageApprovalChallenge.Digest(new { Qualified = qualified, ProtectionEpoch = policy?.PolicyEpoch ?? 0 }));
+	}
+
+	private static bool IsQualified(HostedDispatchLanguageQualification value, DateTimeOffset now)
+	{
+		if (value == null || value.PolicyVersion != HostedDispatchLanguageDisclosure.Version || value.ExpiresOnUtc <= now ||
+			!HostedDispatchLanguageScope.IsValid(value.Purposes) || !ValidText(value.NumberId) || !ValidText(value.SiteName) ||
+			!ValidText(value.AzureTranslatorRegion) || !ValidText(value.TwilioRegion) || !ValidText(value.ProviderReviewReference) ||
+			!ValidText(value.RetentionPolicyReference) || !ValidText(value.FallbackDrillReference) || !ValidText(value.PublishedProfileReference))
+			return false;
+
+		if ((value.Purposes & (Scope.GuidedVoice | Scope.LiveCaptions)) != 0 && !ValidText(value.DeepgramRegion))
+			return false;
+		if (value.Purposes.HasFlag(Scope.SpokenReplies) && !ValidText(value.AzureSpeechRegion))
+			return false;
+
+		return (value.Purposes & HostedDispatchLanguageScope.Voice) == 0 || ValidText(value.StaffedFallbackNumber);
+	}
+
+	private static bool ValidText(string value) => value is { Length: > 0 and <= 160 } && !string.IsNullOrWhiteSpace(value) && !value.Any(char.IsControl);
+
+	private static HostedDispatchLanguageApprovalNotice Notice(Department department, EligibleDeployment deployment, Scope purposes, string locale) =>
+		HostedDispatchLanguageDisclosure.Build(locale, department.Name, deployment.Number.PhoneNumber, purposes, deployment.Qualification);
+
+	private async Task<HostedDispatchLanguageReceipt> LatestAsync(int departmentId, CancellationToken cancellationToken)
+	{
+		var rows = await repository.ReadAsync(departmentId, beforeRevision: null, limit: 1, cancellationToken);
+		return rows.Count == 0 ? null : Unseal(rows[0], departmentId);
+	}
+
+	private HostedDispatchLanguageApprovalRow Seal(HostedDispatchLanguageReceipt receipt)
+	{
+		var envelope = encryption.Encrypt(EvidencePrefix + JsonSerializer.Serialize(receipt));
+		if (envelope?.StartsWith("enc2:", StringComparison.Ordinal) != true)
+			throw new CryptographicException("Hosted dispatch language approval could not be protected.");
+		return new(receipt.DepartmentId, receipt.Revision, receipt.DecisionId, envelope);
+	}
+
+	private HostedDispatchLanguageReceipt Unseal(HostedDispatchLanguageApprovalRow row, int departmentId)
+	{
+		if (row.DepartmentId != departmentId || row.Evidence?.StartsWith("enc2:", StringComparison.Ordinal) != true)
+			throw new CryptographicException("Hosted dispatch language approval has an invalid envelope.");
+
+		string plaintext;
+		try
+		{
+			plaintext = encryption.Decrypt(row.Evidence);
+		}
+		catch (CryptographicException) when (!string.IsNullOrEmpty(HostedDispatchLanguageConfig.PreviousApprovalEncryptionKey) &&
+			!string.IsNullOrEmpty(HostedDispatchLanguageConfig.PreviousApprovalEncryptionSalt))
+		{
+			plaintext = EncryptionService.DecryptAesGcm(row.Evidence, HostedDispatchLanguageConfig.PreviousApprovalEncryptionKey,
+				HostedDispatchLanguageConfig.PreviousApprovalEncryptionSalt);
+		}
+		if (plaintext?.StartsWith(EvidencePrefix, StringComparison.Ordinal) != true)
+			throw new CryptographicException("Hosted dispatch language approval has an invalid purpose.");
+
+		var receipt = JsonSerializer.Deserialize<HostedDispatchLanguageReceipt>(plaintext[EvidencePrefix.Length..]);
+		if (receipt?.DepartmentId != row.DepartmentId || receipt.Revision != row.Revision || receipt.DecisionId != row.DecisionId)
+			throw new CryptographicException("Hosted dispatch language approval does not match its record.");
+		return receipt;
+	}
+
+	private sealed record EligibleDeployment(DepartmentPhoneNumber Number, HostedDispatchLanguageQualification Qualification, Scope Purposes, string Digest);
+}

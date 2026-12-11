@@ -33,15 +33,17 @@ namespace Resgrid.Services.Intake
 		private readonly ICallsService _calls;
 		private readonly ICallAttachmentRepository _attachments;
 		private readonly TimeProvider _clock;
+		private readonly IHostedDispatchLegacyRecordingArchive _restrictedArchive;
 
 		public VoiceIntakeRecordingService(IVoiceIntakeSessionsRepository sessions, IVoiceRecordingProvider provider, ICallsService calls,
-			ICallAttachmentRepository attachments, TimeProvider clock)
+			ICallAttachmentRepository attachments, TimeProvider clock, IHostedDispatchLegacyRecordingArchive restrictedArchive = null)
 		{
 			_sessions = sessions;
 			_provider = provider;
 			_calls = calls;
 			_attachments = attachments;
 			_clock = clock;
+			_restrictedArchive = restrictedArchive;
 		}
 
 		/// <summary>
@@ -256,16 +258,27 @@ namespace Resgrid.Services.Intake
 				var call = await _calls.GetCallByIdAsync(session.CallId.Value);
 				if (call == null || call.IsDeleted || call.DepartmentId != session.DepartmentId)
 				{
+					if (_restrictedArchive != null && await _restrictedArchive.IsHeldAsync(session.DepartmentId, session.CallId.Value, cancellationToken))
+						return VoiceRecordingOutcomes.Waiting;
 					if (!await _sessions.SetClaimedRecordingStateAsync(session.VoiceIntakeSessionId, claim, (int)VoiceIntakeRecordingStates.Discarded, null, CancellationToken.None))
 						return LeaseLost(session);
 					await DeleteCarrierCopyAsync(session.VoiceIntakeSessionId, session.RecordingSid);
 					return VoiceRecordingOutcomes.Discarded;
 				}
 
-				var download = await _provider.DownloadRecordingAsync(session.RecordingSid, Math.Max(1, IntakeConfig.VoiceRecordingMaxBytes), cancellationToken);
+				var archive = IntakeConfig.RestrictedPrivateRecordingArchiveEnabled ? _restrictedArchive : null;
+				if (archive != null && (await archive.ListAsync(session.DepartmentId, call.CallId, cancellationToken))
+					.Any(entry => entry.CallSid == session.ProviderCallId && entry.RecordingSid == session.RecordingSid && entry.Outcome == "Captured"))
+					return await CompleteRestrictedRecordingAsync(session, claim);
+				var maxBytes = Math.Max(1, IntakeConfig.VoiceRecordingMaxBytes);
+				if (archive != null)
+					maxBytes = Math.Min(maxBytes, HostedDispatchLegacyRecordingArchive.MaxSize);
+				var download = await _provider.DownloadRecordingAsync(session.RecordingSid, maxBytes, cancellationToken);
 				switch (download?.Status ?? VoiceRecordingDownloadStatuses.Unavailable)
 				{
 					case VoiceRecordingDownloadStatuses.NotFound:
+						if (archive != null && !await archive.StoreAsync(session, null, "MissingAtCarrier", cancellationToken))
+							return await ReleaseOrFailAsync(session, claim, attempt, call.CallId, "the recording gap could not be saved");
 						Framework.Logging.LogError($"[Voice Recording] call {call.CallId}: Twilio has no recording {session.RecordingSid}; nothing attached.");
 						if (!await _sessions.SetClaimedRecordingStateAsync(session.VoiceIntakeSessionId, claim, (int)VoiceIntakeRecordingStates.Discarded, null, CancellationToken.None))
 							return LeaseLost(session);
@@ -273,6 +286,8 @@ namespace Resgrid.Services.Intake
 						return VoiceRecordingOutcomes.Discarded;
 
 					case VoiceRecordingDownloadStatuses.TooLarge:
+						if (archive != null && !await archive.StoreAsync(session, null, "ExceedsArchiveLimit", cancellationToken))
+							return await ReleaseOrFailAsync(session, claim, attempt, call.CallId, "the recording gap could not be saved");
 						Framework.Logging.LogError($"[Voice Recording] call {call.CallId}: recording {session.RecordingSid} is larger than IntakeConfig.VoiceRecordingMaxBytes; kept at Twilio until the session purge.");
 						if (!await _sessions.SetClaimedRecordingStateAsync(session.VoiceIntakeSessionId, claim, (int)VoiceIntakeRecordingStates.Failed, null, CancellationToken.None))
 							return LeaseLost(session);
@@ -291,6 +306,12 @@ namespace Resgrid.Services.Intake
 				if (!await _sessions.RenewRecordingClaimAsync(session.VoiceIntakeSessionId, claim, renewed, CancellationToken.None))
 					return LeaseLost(session);
 				claim = renewed;
+				if (archive != null)
+				{
+					if (!await archive.StoreAsync(session, download.Data, "Captured", cancellationToken))
+						return await ReleaseOrFailAsync(session, claim, attempt, call.CallId, "the restricted recording could not be saved");
+					return await CompleteRestrictedRecordingAsync(session, claim);
+				}
 
 				// A file an earlier attempt saved before it died is completed rather than added again: saved once more by its id, which runs
 				// the protected-write step that attempt may not have finished (ADP seals the file only after the first insert).
@@ -331,6 +352,15 @@ namespace Resgrid.Services.Intake
 				Framework.Logging.LogException(ex, $"[Voice Recording] call {session.CallId}: recording {session.RecordingSid} could not be attached (attempt {attempt}).");
 				return await ReleaseOrFailAsync(session, claim, attempt, session.CallId.Value, ex.GetType().Name);
 			}
+		}
+
+		private async Task<VoiceRecordingOutcomes> CompleteRestrictedRecordingAsync(VoiceIntakeSession session, DateTime claim)
+		{
+			if (!await _sessions.SetClaimedRecordingStateAsync(session.VoiceIntakeSessionId, claim,
+				(int)VoiceIntakeRecordingStates.Attached, null, CancellationToken.None))
+				return LeaseLost(session);
+			await DeleteCarrierCopyAsync(session.VoiceIntakeSessionId, session.RecordingSid);
+			return VoiceRecordingOutcomes.Attached;
 		}
 
 		private async Task<VoiceRecordingOutcomes> ReleaseOrFailAsync(VoiceIntakeSession session, DateTime claim, int attempt, int callId, string reason)
@@ -509,6 +539,12 @@ namespace Resgrid.Services.Intake
 
 			try
 			{
+				if (voiceIntakeSessionId != null && _restrictedArchive != null)
+				{
+					var session = await _sessions.GetByIdAsync(voiceIntakeSessionId);
+					if (session?.CallId is > 0 && await _restrictedArchive.IsHeldAsync(session.DepartmentId, session.CallId.Value, CancellationToken.None))
+						return false;
+				}
 				if (!await _provider.DeleteRecordingAsync(recordingSid, CancellationToken.None))
 					return false;
 

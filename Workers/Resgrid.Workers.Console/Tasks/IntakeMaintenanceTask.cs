@@ -78,6 +78,34 @@ namespace Resgrid.Workers.Console.Tasks
 			try
 			{
 				using var scope = beginScope();
+				var smsStaging = scope.ResolveOptional<IHostedDispatchAmbiguousSmsService>();
+				var expired = smsStaging == null ? 0 : await smsStaging.ExpireAsync(nowUtc, cancellationToken);
+				if (expired > 0)
+					logger?.LogInformation("IntakeMaintenance::Expired {Count} unassigned SMS replies", expired);
+			}
+			catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
+			{
+				Resgrid.Framework.Logging.LogException(ex, "Unassigned SMS expiry");
+			}
+
+			if (Resgrid.Config.HostedDispatchLanguageConfig.ClosedCallEvidenceRetentionDays > 0)
+			{
+				try
+				{
+					using var scope = beginScope();
+					var removed = await scope.Resolve<IHostedDispatchEvidenceRetentionService>().PurgeDueAsync(nowUtc, cancellationToken);
+					if (removed > 0)
+						logger?.LogInformation("IntakeMaintenance::Purged {Count} expired hosted dispatch evidence entries", removed);
+				}
+				catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
+				{
+					Resgrid.Framework.Logging.LogException(ex, "Hosted dispatch evidence retention");
+				}
+			}
+
+			try
+			{
+				using var scope = beginScope();
 				var changed = await scope.Resolve<IDepartmentPhoneNumbersService>().ProcessLifecycleAsync(nowUtc, cancellationToken);
 				if (changed > 0)
 					logger?.LogInformation("IntakeMaintenance::Dedicated number lifecycle changed {Count} number(s)", changed);

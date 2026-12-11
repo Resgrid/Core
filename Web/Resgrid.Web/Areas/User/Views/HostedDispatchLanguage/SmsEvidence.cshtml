@@ -1,0 +1,56 @@
+@model Resgrid.Model.HostedSmsEvidencePage
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Department.DedicatedNumber> localizer
+@{
+	ViewBag.Title = "Resgrid | " + localizer["SmsEvidence.Title"];
+	var afterKey = Context.Request.Query["afterKey"].ToString();
+	var afterRevision = Context.Request.Query["afterRevision"].ToString();
+}
+<div class="row wrapper border-bottom white-bg page-heading">
+	<div class="col-sm-8"><h2>@localizer["SmsEvidence.Title"]</h2></div>
+</div>
+<div class="wrapper wrapper-content">
+	@if (Model.Entries.Count == 0)
+	{
+		<p>@localizer["SmsEvidence.Empty"]</p>
+	}
+	else
+	{
+		<p><a asp-action="ExportSmsEvidence" asp-route-callId="@Model.CallId" asp-route-threadId="@Model.ThreadId"
+			asp-route-afterKey="@afterKey" asp-route-afterRevision="@afterRevision">@localizer["SmsEvidence.ExportPage"]</a></p>
+		@foreach (var entry in Model.Entries)
+		{
+			var eventType = entry.Kind switch
+				{
+					"Source" => "Inbound",
+					"Translating" or "Translated" or "TranslationFailed" => "Translation",
+					"ReplyDraft" or "ReplyPreview" or "ReplyApproved" or "ReplyAccepted" or "ReplyRefused" or "ReplyUnconfirmed" => "Reply",
+				_ => "Consent"
+			};
+			<section class="ibox"><div class="ibox-content">
+				<h3>@localizer["SmsEvidence." + eventType] <small>@entry.Kind</small></h3>
+				<time datetime="@entry.RecordedOnUtc.ToString("O")">@entry.RecordedOnUtc.ToString("u")</time>
+				@if (entry.Delivery.HasValue)
+				{
+					<p>@localizer["SmsEvidence.Delivery." + entry.Delivery.Value]</p>
+				}
+				@if (entry.Original != null)
+				{
+					<p><strong>@localizer["VoiceEvidence.Original"]</strong> <span lang="@entry.Language">@entry.Original</span></p>
+				}
+				@if (entry.Translation != null)
+				{
+					<p><strong>@localizer["VoiceEvidence.MachineTranslation"]</strong> <span lang="@entry.Target">@entry.Translation</span></p>
+				}
+				@if (entry.ApprovedWireText != null)
+				{
+					<p><strong>@localizer["SmsEvidence.ApprovedText"]</strong> <span lang="@entry.Target">@entry.ApprovedWireText</span></p>
+				}
+			</div></section>
+		}
+		@if (Model.AfterKey != null)
+		{
+			<a asp-action="SmsEvidence" asp-route-callId="@Model.CallId" asp-route-threadId="@Model.ThreadId"
+				asp-route-afterKey="@Model.AfterKey" asp-route-afterRevision="@Model.AfterRevision">@localizer["SmsEvidence.Next"]</a>
+		}
+	}
+</div>

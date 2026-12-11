@@ -57,6 +57,53 @@ namespace Resgrid.Services.Intake
 
 		public async Task<VoiceIntakeRouting> RouteAsync(DepartmentPhoneNumber number, string fromNumber, DateTime nowUtc)
 		{
+			var routing = await CheckVoiceCallerAsync(number, fromNumber, nowUtc);
+			if (routing.Route != VoiceIntakeRoutes.PublicVoice)
+				return routing;
+
+			if (!IntakeConfig.Enabled || !number.VoiceIntakeEnabled)
+				return Route(routing, VoiceIntakeRoutes.TextOnly, "VoiceIntakeOff");
+
+			try
+			{
+				if (!await _flags.IsEnabledAsync(FeatureFlagKeys.IntakeChannels, number.DepartmentId))
+					return Route(routing, VoiceIntakeRoutes.TextOnly, "FeatureOff");
+				if (!await CanUseVoiceIntakeAsync(number.DepartmentId))
+					return Route(routing, VoiceIntakeRoutes.TextOnly, "NotEntitled");
+
+				var channel = await _channels.GetLiveByAddressAsync((int)IntakeChannelTypes.Voice, IntakeChannelAddresses.PhoneNumber(number.PhoneNumber));
+				if (channel == null || !channel.IsEnabled || channel.DepartmentId != number.DepartmentId)
+					return Route(routing, VoiceIntakeRoutes.TextOnly, "NoVoiceChannel");
+
+				var limit = DedicatedNumberAddonConfig.MonthlyVoiceIntakeLimit;
+				if (limit <= 0 || await _intake.GetMonthlyCountAsync(number.DepartmentId, IntakeChannelTypes.Voice, nowUtc) >= limit)
+					return Route(routing, VoiceIntakeRoutes.TextOnly, "OverLimit");
+			}
+			catch (Exception ex)
+			{
+				Framework.Logging.LogException(ex, $"Voice intake routing failed for department {number.DepartmentId}.");
+				return Route(routing, VoiceIntakeRoutes.TextOnly, "RoutingFailed");
+			}
+
+			return Route(routing, VoiceIntakeRoutes.Intake, null);
+		}
+
+		public async Task<VoiceIntakeRouting> CheckVoiceEntryAsync(DepartmentPhoneNumber number, string fromNumber, DateTime nowUtc)
+		{
+			var routing = await CheckVoiceCallerAsync(number, fromNumber, nowUtc);
+			if (routing.Route != VoiceIntakeRoutes.PublicVoice)
+				return routing;
+
+			var channel = await _channels.GetLiveByAddressAsync((int)IntakeChannelTypes.Voice, IntakeChannelAddresses.PhoneNumber(number.PhoneNumber));
+			if (channel != null && (channel.DepartmentId != number.DepartmentId ||
+				!string.IsNullOrWhiteSpace(channel.AllowedSenders) && !_intake.IsSenderAllowed(channel, fromNumber)))
+				return Route(routing, VoiceIntakeRoutes.Blocked, "SenderNotAllowed");
+
+			return routing;
+		}
+
+		private async Task<VoiceIntakeRouting> CheckVoiceCallerAsync(DepartmentPhoneNumber number, string fromNumber, DateTime nowUtc)
+		{
 			if (number == null)
 				return new VoiceIntakeRouting { Route = VoiceIntakeRoutes.NumberInactive, Reason = "NoNumber" };
 
@@ -79,32 +126,7 @@ namespace Resgrid.Services.Intake
 			// M0326: a caller the department blocked (dismiss as spam) hears that the line cannot take the call; no session, no limit used.
 			if (await IsBlockedAsync(number.DepartmentId, fromNumber, nowUtc))
 				return Route(routing, VoiceIntakeRoutes.Blocked, "SenderBlocked");
-			if (!IntakeConfig.Enabled || !number.VoiceIntakeEnabled || !number.VoiceCapable)
-				return Route(routing, VoiceIntakeRoutes.TextOnly, "VoiceIntakeOff");
-
-			try
-			{
-				if (!await _flags.IsEnabledAsync(FeatureFlagKeys.IntakeChannels, number.DepartmentId))
-					return Route(routing, VoiceIntakeRoutes.TextOnly, "FeatureOff");
-				if (!await CanUseVoiceIntakeAsync(number.DepartmentId))
-					return Route(routing, VoiceIntakeRoutes.TextOnly, "NotEntitled");
-
-				var channel = await _channels.GetLiveByAddressAsync((int)IntakeChannelTypes.Voice, IntakeChannelAddresses.PhoneNumber(number.PhoneNumber));
-				if (channel == null || !channel.IsEnabled || channel.DepartmentId != number.DepartmentId)
-					return Route(routing, VoiceIntakeRoutes.TextOnly, "NoVoiceChannel");
-
-				var limit = DedicatedNumberAddonConfig.MonthlyVoiceIntakeLimit;
-				if (limit <= 0 || await _intake.GetMonthlyCountAsync(number.DepartmentId, IntakeChannelTypes.Voice, nowUtc) >= limit)
-					return Route(routing, VoiceIntakeRoutes.TextOnly, "OverLimit");
-			}
-			catch (Exception ex)
-			{
-				// A flag or billing read that fails keeps the line safe: the caller is told to text instead.
-				Framework.Logging.LogException(ex, $"Voice intake routing failed for department {number.DepartmentId}.");
-				return Route(routing, VoiceIntakeRoutes.TextOnly, "RoutingFailed");
-			}
-
-			return Route(routing, VoiceIntakeRoutes.Intake, null);
+			return number.VoiceCapable ? Route(routing, VoiceIntakeRoutes.PublicVoice, null) : Route(routing, VoiceIntakeRoutes.TextOnly, "VoiceIntakeOff");
 		}
 
 		public async Task<VoiceIntakeTurn> StartAsync(DepartmentPhoneNumber number, string providerCallId, string fromNumber, CancellationToken cancellationToken = default)
@@ -112,9 +134,11 @@ namespace Resgrid.Services.Intake
 			if (number == null || string.IsNullOrWhiteSpace(providerCallId))
 				return Closing(VoiceIntakeSteps.Abandoned, TwilioVoicePromptCatalog.VoiceIntakeFailed, null);
 
+			providerCallId = providerCallId.Trim();
 			var existing = await _sessions.GetByProviderCallIdAsync(providerCallId);
 			if (existing != null)
-				return Resume(existing);
+				return existing.DepartmentId == number.DepartmentId ? Resume(existing)
+					: Closing(VoiceIntakeSteps.Abandoned, TwilioVoicePromptCatalog.VoiceIntakeFailed, null);
 
 			var session = new VoiceIntakeSession
 			{
@@ -128,11 +152,17 @@ namespace Resgrid.Services.Intake
 				StartedOn = _clock.GetUtcNow().UtcDateTime
 			};
 
-			if (!await _sessions.TryInsertAsync(session, cancellationToken))
+			var limit = DedicatedNumberAddonConfig.MonthlyVoiceIntakeLimit;
+			if (!await _sessions.TryInsertAsync(session, cancellationToken, limit))
 			{
 				// Twilio retried the webhook while the first attempt was inserting: continue that session.
 				existing = await _sessions.GetByProviderCallIdAsync(providerCallId);
-				return existing != null ? Resume(existing) : Closing(VoiceIntakeSteps.Abandoned, TwilioVoicePromptCatalog.VoiceIntakeFailed, null);
+				if (existing?.DepartmentId == number.DepartmentId)
+					return Resume(existing);
+				var overLimit = existing == null && (limit <= 0 ||
+					await _intake.GetMonthlyCountAsync(number.DepartmentId, IntakeChannelTypes.Voice, session.StartedOn) >= limit);
+				return Closing(VoiceIntakeSteps.Abandoned,
+					overLimit ? TwilioVoicePromptCatalog.VoiceIntakeTextOnly : TwilioVoicePromptCatalog.VoiceIntakeFailed, null);
 			}
 
 			return Ask(VoiceIntakeSteps.Nature, TwilioVoicePromptCatalog.VoiceIntakeGreeting);

@@ -1,3 +1,4 @@
+@using Resgrid.Providers.Claims
 @inject Resgrid.Model.Services.IFeatureToggleService featureToggleService
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.FireProtection.FireProtection> fireProtectionText
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.AssetLifecycle.AssetLifecycle> assetLifecycleText
@@ -414,6 +415,12 @@
 			{
 				<li class="@Html.IsSelected(controller: "Reports")">
 					<a asp-controller="Reports" asp-action="Index" asp-route-area="User"><i class="fa fa-files-o"></i> <span class="nav-label" data-i18n="nav.reports">@(await departmentTerms.NameAsync(DepartmentTerms.Reports))</span></a>
+				</li>
+			}
+			@if (User.HasClaim(ResgridClaimTypes.Resources.Protocols, ResgridClaimTypes.Actions.View))
+			{
+				<li class="@Html.IsSelected(controller: "Protocols")">
+					<a asp-controller="Protocols" asp-action="Index" asp-route-area="User"><i class="fa fa-list-alt" aria-hidden="true"></i> <span class="nav-label">@commonLocalizer["Protocols"]</span></a>
 				</li>
 			}
 			@if (SettingsHelper.IsDocumentsEnabled())

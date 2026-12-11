@@ -1,10 +1,11 @@
 using System;
+using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using Resgrid.Framework;
 using Resgrid.Model;
 using Resgrid.Model.Providers;
-using Twilio;
+using Twilio.Clients;
 using Twilio.Rest.Api.V2010.Account;
 using Twilio.Types;
 
@@ -17,17 +18,36 @@ namespace Resgrid.Providers.NumberProvider
 	/// (<see cref="TextMessageProvider"/> + <see cref="ProtectedTextMessageProviderDecorator"/>): ADP envelopes scrubbed, non-allowlisted
 	/// links stripped, GSM-normalized, length-capped.
 	/// </summary>
-	public class IntakeSmsProvider : IIntakeSmsProvider
+	public class IntakeSmsProvider : IIntakeSmsProvider, IDisposable
 	{
-		public async Task<IntakeSmsSendResult> SendAsync(string toNumber, string text, int departmentId, int maxLength, CancellationToken cancellationToken = default)
+		private readonly HttpClient _httpClient = new(new SocketsHttpHandler
+		{
+			PooledConnectionLifetime = TimeSpan.FromMinutes(5)
+		});
+		private readonly Twilio.Http.SystemNetHttpClient _transport;
+
+		public IntakeSmsProvider() => _transport = new(_httpClient);
+
+		public void Dispose() => _httpClient.Dispose();
+
+		public Task<IntakeSmsSendResult> SendAsync(string toNumber, string text, int departmentId, int maxLength, CancellationToken cancellationToken = default) =>
+			SendCoreAsync(toNumber, text, departmentId, maxLength, false, null, cancellationToken);
+
+		public Task<IntakeSmsSendResult> SendReviewedAsync(string toNumber, string expectedText, int departmentId, int maxLength, Uri statusCallback, CancellationToken cancellationToken = default) =>
+			SendCoreAsync(toNumber, expectedText, departmentId, maxLength, true, statusCallback, cancellationToken);
+
+		private async Task<IntakeSmsSendResult> SendCoreAsync(string toNumber, string text, int departmentId, int maxLength, bool reviewed, Uri statusCallback, CancellationToken cancellationToken)
 		{
 			if (string.IsNullOrWhiteSpace(toNumber) || string.IsNullOrWhiteSpace(text))
 				return new IntakeSmsSendResult { Error = "NothingToSend" };
 			if (string.IsNullOrWhiteSpace(Config.NumberProviderConfig.TwilioResgridNumber) || string.IsNullOrWhiteSpace(Config.NumberProviderConfig.TwilioAccountSid))
 				return new IntakeSmsSendResult { Error = "MasterNumberNotConfigured" };
 
+			var possibleSubmission = false;
 			try
 			{
+				cancellationToken.ThrowIfCancellationRequested();
+				var expected = text;
 				if (ProtectedOutboundGuard.MightContainEnvelope(text))
 				{
 					text = ProtectedOutboundGuard.Scrub(text, out var scrubbed);
@@ -37,25 +57,29 @@ namespace Resgrid.Providers.NumberProvider
 
 				text = SmsContentHelper.PrepareForSms(text, maxLength > 0 ? maxLength : Config.SystemBehaviorConfig.SmsMaxLength,
 					(Config.SystemBehaviorConfig.SmsAllowedUrlDomains ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries));
+				if (reviewed && !string.Equals(expected, text, StringComparison.Ordinal))
+					return new IntakeSmsSendResult { Error = "ReviewedTextChanged" };
 				if (string.IsNullOrWhiteSpace(text))
 					return new IntakeSmsSendResult { Error = "NothingToSend" };
 
-				TwilioClient.Init(Config.NumberProviderConfig.TwilioAccountSid, Config.NumberProviderConfig.TwilioAuthToken);
+				var client = new TwilioRestClient(Config.NumberProviderConfig.TwilioAccountSid, Config.NumberProviderConfig.TwilioAuthToken, httpClient: _transport);
+				possibleSubmission = true;
 				var message = await MessageResource.CreateAsync(
 					from: new PhoneNumber(Config.NumberProviderConfig.TwilioResgridNumber),
 					to: new PhoneNumber(toNumber),
-					body: text);
+					body: text, statusCallback: statusCallback, client: client);
 
 				if (message == null)
-					return new IntakeSmsSendResult { Error = "NoResponse" };
+					return new IntakeSmsSendResult { Error = "NoResponse", SubmissionUnconfirmed = true };
 
 				var status = message.Status?.ToString();
 				var failed = string.Equals(status, "failed", StringComparison.OrdinalIgnoreCase) || string.Equals(status, "undelivered", StringComparison.OrdinalIgnoreCase);
 				return new IntakeSmsSendResult
 				{
 					Success = !failed,
+					WireText = text,
 					ProviderMessageId = message.Sid,
-					Error = failed ? $"Twilio {message.ErrorCode}: {message.ErrorMessage}" : null
+					Error = failed ? $"Twilio {message.ErrorCode}" : null
 				};
 			}
 			catch (Twilio.Exceptions.ApiException ex)
@@ -63,12 +87,15 @@ namespace Resgrid.Providers.NumberProvider
 				// 21610 = the texter replied STOP to the master number (carrier-level opt-out); 21211/21614 = not a textable number.
 				// Input, not a system fault: logged quietly, recorded on the message row.
 				Logging.LogInfo($"Twilio refused an intake conversation text for department {departmentId} (code {ex.Code}).");
-				return new IntakeSmsSendResult { Error = $"Twilio {ex.Code}: {ex.Message}" };
+				return new IntakeSmsSendResult { Error = $"Twilio {ex.Code}", SubmissionUnconfirmed = possibleSubmission && (ex.Status is < 400 or >= 500 or 408) };
 			}
 			catch (Exception ex)
 			{
-				Logging.LogException(ex, $"Intake conversation text for department {departmentId} failed.");
-				return new IntakeSmsSendResult { Error = ex.GetType().Name + ": " + ex.Message };
+				if (reviewed)
+					Logging.LogError($"Reviewed SMS submission for department {departmentId} could not be confirmed ({ex.GetType().Name}).");
+				else
+					Logging.LogException(ex, $"Intake conversation text for department {departmentId} failed.");
+				return new IntakeSmsSendResult { Error = ex.GetType().Name, SubmissionUnconfirmed = possibleSubmission };
 			}
 		}
 	}

@@ -181,6 +181,8 @@ namespace Resgrid.Model.Services
 
 		Task<DispatcherDeskMember> GetMemberAsync(int departmentId, string userId, DateTime utcNow);
 
+		Task<bool> CanTakePrivateVoiceAsync(DispatcherQueueItem item, string userId, DateTime utcNow);
+
 		/// <summary>Dispatchers who can be offered work now, best first (least loaded, then longest since their last offer).</summary>
 		Task<List<DispatcherDeskMember>> GetRoutableAsync(int departmentId, DateTime utcNow, IEnumerable<string> excludeUserIds = null);
 
@@ -255,6 +257,10 @@ namespace Resgrid.Model.Services
 
 		Task<List<DispatcherQueueItem>> GetOpenItemsAsync(int departmentId);
 
+		/// <summary>Sets the requested language on a private-number item held by this dispatcher.</summary>
+		Task<DispatcherDeskResult<DispatcherQueueItem>> SetReporterLanguageAsync(int departmentId, string itemId, string userId,
+			string language, int expectedVersion, CancellationToken cancellationToken = default);
+
 		/// <summary>The item with its history, messages, call and (read for <paramref name="viewerUserId"/>) its intake text thread.</summary>
 		Task<DispatcherQueueItemDetail> GetItemDetailAsync(int departmentId, string dispatcherQueueItemId, string viewerUserId = null);
 
@@ -277,6 +283,7 @@ namespace Resgrid.Model.Services
 
 		/// <summary>The texter wrote again: the item shows activity and its dispatcher hears about it.</summary>
 		Task OnIntakeParticipantMessageAsync(IntakeConversation conversation, CancellationToken cancellationToken = default);
+		Task OnIntakeParticipantMessageAsync(IntakeConversation conversation, string messageId, CancellationToken cancellationToken);
 
 		/// <summary>A dispatcher connected to the thread (the desk's accept, or "Take conversation" on the call): the item is theirs.</summary>
 		Task OnIntakeDispatcherConnectedAsync(IntakeConversation conversation, string userId, CancellationToken cancellationToken = default);
@@ -308,6 +315,8 @@ namespace Resgrid.Model.Services
 		/// from the stored row when it was overflowed or found changed.
 		/// </summary>
 		Task<bool> TryMarkOverflowedAsync(DispatcherQueueItem item, string note, CancellationToken cancellationToken = default);
+
+		Task<bool> QueuePrivateVoiceCallbackAsync(DispatcherQueueItem item, CancellationToken cancellationToken = default);
 
 		/// <summary>
 		/// Voice webhooks (DispatcherVoiceController): records VoiceConnecting / VoiceConnected / VoiceEnded on the item, touches
@@ -378,6 +387,7 @@ namespace Resgrid.Model.Services
 		Task NotifyQueueEscalationAsync(DispatcherQueueItem item, IEnumerable<string> userIds, CancellationToken cancellationToken = default);
 
 		/// <summary>A new message on an item the user holds; sent only while the user may still use Dispatch (checked at send time).</summary>
+		Task<bool> NotifyLanguageMatchAsync(DispatcherQueueItem item, string userId, string deliveryId, CancellationToken cancellationToken = default);
 		Task NotifyMessageAsync(DispatcherQueueItem item, string userId, string preview, CancellationToken cancellationToken = default);
 
 		/// <summary>

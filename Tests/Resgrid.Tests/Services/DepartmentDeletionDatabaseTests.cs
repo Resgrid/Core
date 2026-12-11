@@ -16,6 +16,7 @@ using Resgrid.Config;
 using Resgrid.Model.Repositories.Connection;
 using Resgrid.Model.Repositories.Queries;
 using Resgrid.Model.Repositories.Queries.Contracts;
+using Resgrid.Model.Services;
 using Resgrid.Providers.Migrations.Migrations;
 using Resgrid.Repositories.DataRepository;
 using Resgrid.Repositories.DataRepository.Queries;
@@ -55,6 +56,7 @@ namespace Resgrid.Tests.Services
 			["RecordInventoryUsages.SourceType"] = 0,
 			// An active Records legal hold defers department deletion; the generic hold row must be a released one.
 			["RmsRecordLegalHolds.ReleasedOn"] = new DateTime(2026, 1, 2),
+			["HostedDispatchEvidenceControls.State"] = (int)HostedDispatchEvidenceCaseState.Released,
 			// CK_RmsRecordValues_OneColumnGroup: exactly one value column set on an unprotected value.
 			["RmsRecordValues.TextValue"] = "seed",
 			// A live ADP migration lock defers department deletion; the generic lock row must be a released one.

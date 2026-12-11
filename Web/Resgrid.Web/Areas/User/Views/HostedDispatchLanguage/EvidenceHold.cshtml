@@ -1,0 +1,36 @@
+@model Resgrid.Model.Services.HostedDispatchEvidenceCaseStatus
+@using Resgrid.Model.Services
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Department.DedicatedNumber> localizer
+@{
+	ViewBag.Title = "Resgrid | " + localizer["EvidenceHold.Title"];
+	var callId = (int)ViewBag.CallId;
+}
+<div class="row wrapper border-bottom white-bg page-heading"><div class="col-sm-8"><h2>@localizer["EvidenceHold.Title"]</h2></div></div>
+<div class="wrapper wrapper-content"><div class="ibox"><div class="ibox-content">
+	@if (ViewBag.Feedback is string feedback)
+	{
+		<p role="status">@localizer["VoiceProfile.Feedback." + feedback]</p>
+	}
+	<p>@localizer["EvidenceHold." + Model.State]</p>
+	@if (Model.Reason != null)
+	{
+		<p>@Model.Reason</p>
+	}
+	@if (Model.State != HostedDispatchEvidenceCaseState.Expired)
+	{
+		<form method="post" asp-action="SetEvidenceHold">
+			<input type="hidden" name="callId" value="@callId" />
+			<input type="hidden" name="revision" value="@Model.Revision" />
+			<label for="evidence-hold-reason">@localizer["EvidenceHold.Reason"]</label>
+			<textarea class="form-control" name="reason" id="evidence-hold-reason" maxlength="300" required></textarea>
+			@if (Model.State == HostedDispatchEvidenceCaseState.Held)
+			{
+				<button class="btn btn-default" type="submit" name="hold" value="false">@localizer["EvidenceHold.Release"]</button>
+			}
+			else
+			{
+				<button class="btn btn-primary" type="submit" name="hold" value="true">@localizer["EvidenceHold.Place"]</button>
+			}
+		</form>
+	}
+</div></div></div>

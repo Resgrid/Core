@@ -6,7 +6,9 @@ namespace Resgrid.Model.Providers
 	/// <summary>The carrier's answer to one intake conversation text.</summary>
 	public sealed class IntakeSmsSendResult
 	{
+		public string WireText { get; set; }
 		public bool Success { get; set; }
+		public bool SubmissionUnconfirmed { get; set; }
 
 		/// <summary>The carrier's message id (Twilio MessageSid) when it accepted the text.</summary>
 		public string ProviderMessageId { get; set; }
@@ -23,6 +25,7 @@ namespace Resgrid.Model.Providers
 	/// </summary>
 	public interface IIntakeSmsProvider
 	{
+		Task<IntakeSmsSendResult> SendReviewedAsync(string toNumber, string expectedText, int departmentId, int maxLength, System.Uri statusCallback, CancellationToken cancellationToken = default);
 		Task<IntakeSmsSendResult> SendAsync(string toNumber, string text, int departmentId, int maxLength, CancellationToken cancellationToken = default);
 	}
 }

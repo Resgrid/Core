@@ -968,4 +968,22 @@
     <value>Absent</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="PrivateVoiceLabel" xml:space="preserve">
+    <value>Appels sur le numéro privé</value>
+  </data>
+  <data name="RoutePrivateVoiceLabel" xml:space="preserve">
+    <value>Acheminer les appels du public vers un opérateur</value>
+  </data>
+  <data name="MatchPrivateVoiceLanguageLabel" xml:space="preserve">
+    <value>Proposer l’anglais ou l’espagnol au clavier avant l’acheminement</value>
+  </data>
+  <data name="PrivateVoiceFallbackLabel" xml:space="preserve">
+    <value>Numéro de secours avec permanence</value>
+  </data>
+  <data name="PrivateVoiceFallbackHelp" xml:space="preserve">
+    <value>Utilisez un numéro avec permanence et son indicatif international. La ligne privée y renvoie les appels si le centre ne peut pas répondre.</value>
+  </data>
+  <data name="PrivateVoiceFallbackInvalid" xml:space="preserve">
+    <value>Saisissez un numéro de secours avec permanence au format international, hors des lignes Resgrid.</value>
+  </data>
 </root>

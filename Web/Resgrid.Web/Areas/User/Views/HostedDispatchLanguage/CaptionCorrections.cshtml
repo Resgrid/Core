@@ -1,0 +1,53 @@
+@model Resgrid.Model.Services.HostedCaptionCorrectionPage
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Department.DedicatedNumber> Localizer
+@{
+	ViewBag.Title = "Resgrid | " + Localizer["CaptionArchive.Corrections"];
+}
+<div class="row wrapper border-bottom white-bg page-heading">
+	<div class="col-sm-8"><h2>@Localizer["CaptionArchive.Corrections"]</h2></div>
+</div>
+<div class="wrapper wrapper-content">
+	<p><a asp-action="CaptionArchive" asp-route-callId="@Model.CallId" asp-route-session="@Model.Session">@Localizer["CaptionArchive.Title"]</a></p>
+	@if (ViewBag.CorrectionFailed == true)
+	{
+		<p role="alert">@Localizer["CaptionArchive.CorrectionFailed"]</p>
+	}
+	<dl>
+		<dt>@Localizer["VoiceEvidence.Original"]</dt>
+		<dd lang="@Model.From">@Model.Caption.Original</dd>
+		<dt>@Localizer["VoiceEvidence.MachineTranslation"]</dt>
+		<dd lang="@Model.To">@(Model.Caption.Translation ?? Localizer["CaptionArchive.Unavailable"].Value)</dd>
+	</dl>
+	@if (Model.Corrections.Count > 0)
+	{
+		<ol>
+			@foreach (var correction in Model.Corrections)
+			{
+				<li>
+					<p lang="@Model.To">@correction.Text</p>
+					<p>@correction.Reason · <time datetime="@correction.RecordedOnUtc.ToString("O")">@correction.RecordedOnUtc.UtcDateTime.ToString("u")</time></p>
+				</li>
+			}
+		</ol>
+	}
+	@if (Model.BeforeRevision.HasValue)
+	{
+		<p><a asp-action="CaptionCorrections" asp-route-callId="@Model.CallId" asp-route-session="@Model.Session"
+			asp-route-index="@Model.Caption.Index" asp-route-beforeRevision="@Model.BeforeRevision">@Localizer["CaptionArchive.EarlierCorrections"]</a></p>
+	}
+	<form asp-action="CorrectCaption" method="post">
+		<input type="hidden" name="callId" value="@Model.CallId" />
+		<input type="hidden" name="session" value="@Model.Session" />
+		<input type="hidden" name="index" value="@Model.Caption.Index" />
+		<input type="hidden" name="revision" value="@Model.Revision" />
+		<div class="form-group">
+			<label for="corrected-caption">@Localizer["CaptionArchive.CorrectedText"]</label>
+			<textarea id="corrected-caption" name="text" class="form-control" maxlength="4096" required></textarea>
+		</div>
+		<div class="form-group">
+			<label for="correction-reason">@Localizer["CaptionArchive.CorrectionReason"]</label>
+			<input id="correction-reason" name="reason" class="form-control" maxlength="300" required />
+		</div>
+		<button type="submit" class="btn btn-primary">@Localizer["CaptionArchive.SaveCorrection"]</button>
+	</form>
+</div>

@@ -76,6 +76,8 @@ namespace Resgrid.Web.Services.Controllers
 	private readonly IShiftOutreachService _shiftOutreach;
 	private readonly IVacancyService _vacancyService;
 	private readonly IRecallService _recallService;
+	private readonly HostedDispatchVoiceCallFlow _hostedVoice;
+	private readonly IHostedDispatchAmbiguousSmsService _ambiguousSms;
 
 	public TwilioController(IDepartmentSettingsService departmentSettingsService, INumbersService numbersService,
 		ILimitsService limitsService, ICallsService callsService, IQueueService queueService, IDepartmentsService departmentsService,
@@ -92,11 +94,13 @@ namespace Resgrid.Web.Services.Controllers
 		IIntakeScreeningService intakeScreening,
 		IDispatcherInboundTextHandler dispatcherInboundTextHandler, IDispatcherInboundVoiceHandler dispatcherInboundVoiceHandler,
 		IVoiceIntakeRecordingService voiceIntakeRecording,
-		IShiftOutreachService shiftOutreach, IVacancyService vacancyService, IRecallService recallService)
+		IShiftOutreachService shiftOutreach, IVacancyService vacancyService, IRecallService recallService, HostedDispatchVoiceCallFlow hostedVoice, IHostedDispatchAmbiguousSmsService ambiguousSms = null)
 	{
 		_shiftOutreach = shiftOutreach;
 		_vacancyService = vacancyService;
 		_recallService = recallService;
+		_hostedVoice = hostedVoice;
+		_ambiguousSms = ambiguousSms;
 		_voiceIntakeRecording = voiceIntakeRecording;
 		_intakeScreening = intakeScreening;
 		_intakeConversations = intakeConversations;
@@ -200,10 +204,23 @@ namespace Resgrid.Web.Services.Controllers
 			if (Request.HasFormContentType)
 			{
 				var form = await Request.ReadFormAsync();
-				request = new TwilioMessage { To = form["To"], From = form["From"], Body = form["Body"], MessageSid = form["MessageSid"] };
+				request = new TwilioMessage { To = form["To"], From = form["From"], Body = form["Body"], MessageSid = form["MessageSid"],
+					AccountSid = form["AccountSid"], NumMedia = int.TryParse(form["NumMedia"], out var count) ? count : 0 };
 			}
-			if (request == null || string.IsNullOrWhiteSpace(request.To) || string.IsNullOrWhiteSpace(request.From) || string.IsNullOrWhiteSpace(request.Body))
+			if (request == null || string.IsNullOrWhiteSpace(request.To) || string.IsNullOrWhiteSpace(request.From))
 				return BadRequest();
+			if (!string.IsNullOrEmpty(request.AccountSid) && !string.IsNullOrEmpty(Config.NumberProviderConfig.TwilioAccountSid) &&
+				request.AccountSid != Config.NumberProviderConfig.TwilioAccountSid)
+				return BadRequest();
+			if (string.IsNullOrWhiteSpace(request.Body))
+			{
+				if (request.NumMedia <= 0)
+					return BadRequest();
+				var unsupported = new MessagingResponse();
+				unsupported.Message("Attachments are unavailable on this line. Please send the report as text or contact your dispatcher. " +
+					"Esta línea no admite archivos adjuntos. Envíe el aviso como texto o comuníquese con el operador.");
+				return Content(unsupported.ToString(), "application/xml");
+			}
 			// WhatsApp must use its separately authenticated native endpoint and explicit account link.
 			if (request.From.StartsWith("whatsapp:", StringComparison.OrdinalIgnoreCase))
 				return BadRequest("Configure the ChatbotPlatforms/WhatsApp webhook for this sender.");
@@ -246,18 +263,14 @@ namespace Resgrid.Web.Services.Controllers
 			if (!string.IsNullOrWhiteSpace(textMessage.Text) && textMessage.Text.Trim().StartsWith("CT-", StringComparison.OrdinalIgnoreCase))
 			{
 				var runCode = textMessage.Text.Trim().Split(' ')[0].ToUpperInvariant();
-				await _communicationTestService.RecordSmsResponseAsync(runCode, textMessage.Msisdn);
-				messageEvent.Processed = true;
-
-				response.Message("Resgrid received your communication test response. Thank you.");
-
-				await _numbersService.SaveInboundMessageEventAsync(messageEvent);
-				return new ContentResult
+				if (runCode.Length <= 32 && await _communicationTestService.RecordSmsResponseAsync(runCode, textMessage.Msisdn))
 				{
-					Content = response.ToString(),
-					ContentType = "application/xml",
-					StatusCode = 200
-				};
+					messageEvent.Processed = true;
+
+					response.Message("Resgrid received your communication test response. Thank you.");
+					await _numbersService.SaveInboundMessageEventAsync(messageEvent);
+					return Content(response.ToString(), "application/xml");
+				}
 			}
 
 			// A department's dedicated number (call-intake plan D5): every text to it is intake, a pending call, whoever sends it,
@@ -281,6 +294,18 @@ namespace Resgrid.Web.Services.Controllers
 			// TextToCallNumber numbers) goes after this check, never before it. The text stays out of the inbound message log (the
 			// thread's call notes hold it). STOP closes the thread and opts out, then the master number's own STOP handling below runs too.
 			var conversationReply = await TryHandleConversationReplyAsync(request);
+			if (conversationReply == ConversationReplies.Unassigned)
+			{
+				var text = "We could not identify the conversation. Text the site's private dispatch number. " +
+					"No pudimos identificar la conversación. Escriba al número privado de despacho del sitio.";
+				if (Config.IntakeConfig.AmbiguousSmsRecoveryEnabled)
+				{
+					var code = HostedDispatchAmbiguousSmsService.RecoveryCommand(request.AccountSid, IntakeChannelAddresses.PhoneNumber(request.To), request.MessageSid);
+					text += $" Send this code to that number to submit the original message. Envíe este código a ese número para enviar el mensaje original. {code}";
+				}
+				response.Message(text);
+				return Content(response.ToString(), "application/xml");
+			}
 			if (conversationReply == ConversationReplies.Handled)
 				return new ContentResult { Content = response.ToString(), ContentType = "application/xml", StatusCode = 200 };
 
@@ -513,6 +538,12 @@ namespace Resgrid.Web.Services.Controllers
 			IntakeResult result;
 			try
 			{
+				if (_ambiguousSms != null && HostedDispatchAmbiguousSmsService.ReadReference(request.Body) is { } recovery)
+				{
+					var recovered = await _ambiguousSms.RecoverAsync(number, request.AccountSid, phone, recovery,
+						HttpContext?.RequestAborted ?? CancellationToken.None);
+					return recovered == HostedDispatchSmsRecoveryResult.Retry ? DedicatedNumberTexts.Failed : DedicatedNumberTexts.Handled;
+				}
 				result = await _intakeService.ReceiveAsync(new IntakeEnvelope
 				{
 					ChannelType = IntakeChannelTypes.Sms,
@@ -523,7 +554,8 @@ namespace Resgrid.Web.Services.Controllers
 					ReceivedOnUtc = DateTime.UtcNow,
 					RefusalReason = isLapsed ? "NumberLapsed" : phone == null ? "SenderNotPhoneNumber" : null,
 					// Plan §8 D15: the text opens (or joins) a conversation continued from the master number; its welcome replaces the ack.
-					OpensConversation = !isLapsed && phone != null
+					OpensConversation = !isLapsed && phone != null,
+					PrivateSmsLanguage = !isLapsed && phone != null ? DispatcherLanguageRules.PrivateSmsPreference(request.Body) : null
 				}, HttpContext?.RequestAborted ?? CancellationToken.None);
 			}
 			catch (Exception ex)
@@ -536,7 +568,7 @@ namespace Resgrid.Web.Services.Controllers
 
 			// Failed without a call: nothing holds the text (IntakeService keeps a call it saved as CallCreated, never Failed). A duplicate whose
 			// first delivery has no call yet (still running, or failed and not retried) is no proof either: the same 503, never an acknowledgement.
-			if (result == null || result.State == IntakeMessageStates.Failed && !result.CallId.HasValue ||
+			if (result == null || result.State == IntakeMessageStates.Failed && (!result.CallId.HasValue || result.Reason == IntakeResultReasons.ConversationChoicePending) ||
 				result.State == IntakeMessageStates.Duplicate && result.Reason == IntakeResultReasons.DuplicateInProgress)
 				return DedicatedNumberTexts.Failed;
 
@@ -571,33 +603,64 @@ namespace Resgrid.Web.Services.Controllers
 			OptedOut = 2,
 
 			/// <summary>The text is the open conversation's but could not be made durable: 503, nothing else runs.</summary>
-			Retry = 3
+			Retry = 3,
+			Unassigned = 4
 		}
 
 		/// <summary>
-		/// A text to the master number from someone with an open intake conversation (plan §8 D15; the most recently active one within
-		/// IntakeConfig.ConversationReplyWindowHours, any department) is that conversation's next message. Only a text to the number the
-		/// thread texts from (its ReplyFromAddress, the master number) is a reply: a text to any other number (a dedicated number with SMS
-		/// intake off, a legacy department number) keeps that number's own handling.
+		/// Verifies prior message ownership before routing a fresh reply to a unique thread. Ambiguous master-number replies
+		/// have no department until the reporter recontacts their intended private line.
 		/// </summary>
 		private async Task<ConversationReplies> TryHandleConversationReplyAsync(TwilioMessage request)
 		{
 			var sender = IntakeChannelAddresses.PhoneNumber(request.From) ?? request.From;
 			IntakeConversation thread;
+			IReadOnlyList<IntakeConversation> candidates = null;
+			var isMaster = IsMasterNumber(request.To);
+			var stop = Resgrid.Services.Intake.IntakeConversationTexts.IsOptOut(request.Body);
 			try
 			{
-				thread = await _intakeConversations.FindOpenForReplyAsync(IntakeChannelTypes.Sms, sender, DateTime.UtcNow);
+				if (isMaster)
+				{
+					if (!stop && _ambiguousSms != null)
+					{
+						var staged = await _ambiguousSms.ReadStagingAsync(request.AccountSid, request.MessageSid,
+							IntakeChannelAddresses.PhoneNumber(request.To), HttpContext?.RequestAborted ?? CancellationToken.None);
+						if (staged.HasValue)
+							return staged == HostedDispatchSmsStagingResult.PendingRecovery ? ConversationReplies.Unassigned : ConversationReplies.Handled;
+					}
+					if (stop)
+					{
+						var targets = await _intakeConversationOperations.GetStopTargetsAsync(request.AccountSid, sender, request.To,
+							request.MessageSid, HttpContext?.RequestAborted ?? CancellationToken.None);
+						candidates = targets?.Where(candidate => IsConversationReplyNumber(request.To, candidate)).ToList();
+					}
+					else
+						candidates = await _intakeConversationOperations.GetSmsReplyCandidatesAsync(sender, request.To, DateTime.UtcNow, optOut: false);
+				}
+				thread = candidates == null ? await _intakeConversations.FindOpenForReplyAsync(IntakeChannelTypes.Sms, sender, DateTime.UtcNow) :
+					candidates.Count == 1 && candidates[0].IsOpen && !candidates[0].OptedOut ? candidates[0] : null;
 			}
 			catch (Exception ex)
 			{
 				Framework.Logging.LogException(ex, $"[Twilio SMS] MessageSid={request.MessageSid} intake conversation reply lookup failed.");
-				return ConversationReplies.None;
+				return isMaster ? ConversationReplies.Retry : ConversationReplies.None;
 			}
 
 			if (thread != null && !IsConversationReplyNumber(request.To, thread))
 				thread = null;
 
-			var stop = Resgrid.Services.Intake.IntakeConversationTexts.IsOptOut(request.Body);
+			if (stop && candidates is { Count: > 0 })
+			{
+				var optedOut = true;
+				foreach (var candidate in candidates)
+				{
+					optedOut &= candidate.IsOpen
+						? await _intakeConversations.HandleParticipantMessageAsync(candidate, request.MessageSid, request.Body, DateTime.UtcNow, CancellationToken.None)
+						: await _intakeConversationOperations.CompleteOptOutAsync(candidate);
+				}
+				return optedOut ? ConversationReplies.OptedOut : ConversationReplies.Retry;
+			}
 
 			// A redelivery (Twilio retrying a 503 or a lost answer) stays with the thread that recorded this MessageSid the first time: even when
 			// another department's thread of the same texter has become the most recently active since (the text is never moved to another
@@ -614,7 +677,7 @@ namespace Resgrid.Web.Services.Controllers
 				// With an open thread to reply to, a retryable answer (the redelivery reads the binding again); with none, the master number's
 				// usual handling, as for any text from someone with no open thread.
 				Framework.Logging.LogException(ex, $"[Twilio SMS] MessageSid={request.MessageSid} intake conversation redelivery lookup failed.");
-				return thread != null ? ConversationReplies.Retry : ConversationReplies.None;
+				return isMaster || thread != null ? ConversationReplies.Retry : ConversationReplies.None;
 			}
 
 			if (bound.Thread != null)
@@ -633,11 +696,45 @@ namespace Resgrid.Web.Services.Controllers
 					if (!bound.Recorded)
 						return ConversationReplies.None;
 					if (!stop)
-						return ConversationReplies.Handled;
+					{
+						if (request.Body?.TrimStart().StartsWith("ORIGINAL ", StringComparison.OrdinalIgnoreCase) != true)
+							return ConversationReplies.Handled;
+						try
+						{
+							return await _intakeConversations.HandleParticipantMessageAsync(bound.Thread, request.MessageSid, request.Body, DateTime.UtcNow, CancellationToken.None)
+								? ConversationReplies.Handled : ConversationReplies.Retry;
+						}
+						catch (Exception ex)
+						{
+							Framework.Logging.LogException(ex, "The recorded SMS language choice could not be applied.");
+							return ConversationReplies.Retry;
+						}
+					}
 					return await _intakeConversationOperations.CompleteOptOutAsync(bound.Thread) ? ConversationReplies.OptedOut : ConversationReplies.Retry;
 				}
 
 				thread = bound.Thread;
+			}
+			else if (candidates is { Count: > 1 } && candidates.Any(candidate => candidate.IsOpen && !candidate.OptedOut))
+			{
+				if (_ambiguousSms == null)
+					return ConversationReplies.Retry;
+				try
+				{
+					var staged = await _ambiguousSms.StageAsync(request.AccountSid, request.MessageSid, sender,
+						IntakeChannelAddresses.PhoneNumber(request.To), request.Body, HttpContext?.RequestAborted ?? CancellationToken.None);
+					return staged switch
+					{
+						HostedDispatchSmsStagingResult.Staged or HostedDispatchSmsStagingResult.PendingRecovery => ConversationReplies.Unassigned,
+						HostedDispatchSmsStagingResult.Duplicate => ConversationReplies.Handled,
+						_ => ConversationReplies.Retry
+					};
+				}
+				catch (Exception ex)
+				{
+					Framework.Logging.LogException(ex, "Ambiguous master-number SMS could not be staged.");
+					return ConversationReplies.Retry;
+				}
 			}
 
 			if (thread == null)
@@ -1891,17 +1988,26 @@ namespace Resgrid.Web.Services.Controllers
 		/// the consent (<paramref name="recordingAccepted"/>, carried by the gate's action URL), and the recording starts only after it.
 		/// </summary>
 		private async Task<ActionResult> DedicatedNumberVoiceAsync(DepartmentPhoneNumber number, string callSid, string fromNumber, bool passedGate,
-			bool recordingAccepted)
+			bool recordingAccepted, bool languageMenuAnswered = false, string languageDigit = null)
 		{
 			var response = new VoiceResponse();
+			DispatcherDeskConfig deskRoute = null;
 			VoiceIntakeRouting routing;
 			try
 			{
-				routing = await _voiceIntakeService.RouteAsync(number, fromNumber, DateTime.UtcNow);
+				if ((Config.IntakeConfig.PrivateDeskVoiceEnabled && !passedGate) || languageMenuAnswered)
+					deskRoute = await _dispatcherInboundVoiceHandler.GetPrivateRouteAsync(number, languageMenuAnswered);
+
+				routing = deskRoute != null || languageMenuAnswered
+					? await _voiceIntakeService.CheckVoiceEntryAsync(number, fromNumber, DateTime.UtcNow)
+					: await _voiceIntakeService.RouteAsync(number, fromNumber, DateTime.UtcNow);
 			}
 			catch (Exception ex)
 			{
 				Framework.Logging.LogException(ex, "Voice intake routing failed.");
+				if ((Config.IntakeConfig.PrivateDeskVoiceEnabled && !passedGate) || languageMenuAnswered)
+					return CreateVoiceContentResult(PrivateDeskVoiceTwiml.Unavailable());
+
 				routing = new VoiceIntakeRouting { Route = VoiceIntakeRoutes.TextOnly, DepartmentId = number.DepartmentId };
 			}
 
@@ -1909,6 +2015,9 @@ namespace Resgrid.Web.Services.Controllers
 
 			switch (routing.Route)
 			{
+				case VoiceIntakeRoutes.PublicVoice:
+					return await RoutePrivateDeskCallerAsync(number, callSid, fromNumber, deskRoute, languageMenuAnswered, languageDigit);
+
 				case VoiceIntakeRoutes.MemberMenu:
 					var profile = await _userProfileService.GetProfileByUserIdAsync(routing.MemberUserId);
 					var department = await _departmentsService.GetDepartmentByIdAsync(number.DepartmentId, false);
@@ -2021,6 +2130,73 @@ namespace Resgrid.Web.Services.Controllers
 					response.Hangup();
 					return CreateVoiceContentResult(response);
 			}
+		}
+
+		[HttpPost("PrivateVoiceLanguage")]
+		[Produces("application/xml")]
+		[ValidateRequest]
+		public async Task<ActionResult> PrivateVoiceLanguage([FromQuery] string numberId, [FromQuery] string menuCall)
+		{
+			if (!Request.HasFormContentType)
+				return BadRequest();
+
+			var form = await Request.ReadFormAsync(HttpContext.RequestAborted);
+			var callSid = form["CallSid"].ToString();
+			var from = form["From"].ToString();
+			var to = form["To"].ToString();
+			if (string.IsNullOrWhiteSpace(callSid) || string.IsNullOrWhiteSpace(from) || string.IsNullOrWhiteSpace(to) ||
+				string.IsNullOrWhiteSpace(numberId) || !string.Equals(callSid, menuCall, StringComparison.Ordinal))
+				return BadRequest();
+
+			var number = await DedicatedNumberAsync(to);
+			if (number == null || !string.Equals(number.DepartmentPhoneNumberId, numberId, StringComparison.Ordinal))
+				return CreateVoiceContentResult(PrivateDeskVoiceTwiml.Unavailable());
+
+			return await DedicatedNumberVoiceAsync(number, callSid, from, passedGate: false, recordingAccepted: false,
+				languageMenuAnswered: true, languageDigit: form["Digits"].ToString());
+		}
+
+		private async Task<ActionResult> RoutePrivateDeskCallerAsync(DepartmentPhoneNumber number, string callSid, string from, DispatcherDeskConfig config,
+			bool languageMenuAnswered, string digit)
+		{
+			var fallback = config?.GetPrivateNumberVoiceFallback();
+			if (string.IsNullOrWhiteSpace(callSid) || fallback == null || IsMasterNumber(fallback) ||
+				string.Equals(number.PhoneNumber, fallback, StringComparison.Ordinal))
+				return CreateVoiceContentResult(PrivateDeskVoiceTwiml.Unavailable());
+
+			// Another managed number (even a lapsed one) is not an alternate staffed destination.
+			var (managedFallback, fallbackLookupFailed) = await FindDedicatedNumberAsync(fallback);
+			if (managedFallback != null || fallbackLookupFailed)
+				return CreateVoiceContentResult(PrivateDeskVoiceTwiml.Unavailable());
+
+			if (languageMenuAnswered && (!Config.IntakeConfig.PrivateDeskVoiceEnabled || !config.RoutePrivateNumberVoice))
+				return CreateVoiceContentResult(PrivateDeskVoiceTwiml.DialFallback(fallback, number.PhoneNumber));
+
+			var languageMenu = config.MatchPrivateNumberVoiceLanguage
+				? PrivateDeskVoiceTwiml.ReviewedAudio(Config.IntakeConfig.PrivateDeskLanguageMenuAudioUrl) : null;
+			if (!languageMenuAnswered && languageMenu != null && config.Routes(DispatcherQueueItemKinds.Voice) &&
+				!string.IsNullOrWhiteSpace(number.DepartmentPhoneNumberId))
+			{
+				var action = new Uri($"{DispatcherVoiceRoutes.BaseUrl}/api/Twilio/PrivateVoiceLanguage" +
+					$"?numberId={Uri.EscapeDataString(number.DepartmentPhoneNumberId)}&menuCall={Uri.EscapeDataString(callSid)}");
+				var gather = new Gather(input: new List<Gather.InputEnum> { Gather.InputEnum.Dtmf },
+					action: action, method: "POST", timeout: 4, numDigits: 1) { ActionOnEmptyResult = true };
+				gather.Play(languageMenu);
+				var response = new VoiceResponse();
+				response.Append(gather);
+				response.Redirect(action, "POST");
+				return CreateVoiceContentResult(response);
+			}
+
+			var requestedLanguage = languageMenuAnswered && config.MatchPrivateNumberVoiceLanguage
+				? digit switch { "1" => "en", "2" => "es", _ => null } : null;
+			if (requestedLanguage != null && Request?.HasFormContentType == true &&
+				await _hostedVoice.OfferAsync(number, Request.Form["AccountSid"], callSid, from, requestedLanguage,
+					HttpContext.RequestAborted) is { } assistance)
+				return CreateVoiceContentResult(assistance);
+
+			var twiml = await _dispatcherInboundVoiceHandler.HandlePrivateAsync(number, from, callSid, fallback, requestedLanguage);
+			return Content(twiml, "application/xml");
 		}
 
 		/// <summary>
@@ -2878,6 +3054,7 @@ namespace Resgrid.Web.Services.Controllers
 		public string To { get; set; }
 		public string MessageSid { get; set; }
 		public string SmsMessageSid { get; set; }
+		public int NumMedia { get; set; }
 		public string Body { get; set; }
 	}
 }

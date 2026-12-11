@@ -128,6 +128,12 @@ namespace Resgrid.Tests.Services.DispatcherDesk
 
 			public Task<DispatcherQueueItem> GetItemAsync(string id) => GetByIdAsync(id);
 
+			public Task<DispatcherQueueItem> GetItemAsync(string id, CancellationToken cancellationToken)
+			{
+				cancellationToken.ThrowIfCancellationRequested();
+				return GetItemAsync(id);
+			}
+
 			public Task<IEnumerable<DispatcherQueueItem>> GetOpenForDepartmentAsync(int departmentId) =>
 				Task.FromResult<IEnumerable<DispatcherQueueItem>>(List.Where(x => x.DepartmentId == departmentId && x.State < (int)DispatcherQueueItemStates.Completed)
 					.OrderBy(x => x.CreatedOn).Select(Clone).ToList());
@@ -193,6 +199,9 @@ namespace Resgrid.Tests.Services.DispatcherDesk
 			public Task<IEnumerable<int>> GetDepartmentsWithOpenItemsAsync() =>
 				Task.FromResult<IEnumerable<int>>(List.Where(x => x.State < (int)DispatcherQueueItemStates.Completed).Select(x => x.DepartmentId).Distinct().ToList());
 
+			public Task<IEnumerable<DispatcherQueueItem>> GetConferenceRecoveryItemsAsync(CancellationToken cancellationToken) =>
+				Task.FromResult<IEnumerable<DispatcherQueueItem>>(List.Where(x => x.PrivateVoiceConferenceState != null).Select(Clone).ToList());
+
 			public Task<IEnumerable<DispatcherQueueItem>> GetCreatedInRangeAsync(int departmentId, DateTime fromUtc, DateTime toUtc) =>
 				Task.FromResult<IEnumerable<DispatcherQueueItem>>(List.Where(x => x.DepartmentId == departmentId && x.CreatedOn >= fromUtc && x.CreatedOn < toUtc).Select(Clone).ToList());
 
@@ -210,6 +219,18 @@ namespace Resgrid.Tests.Services.DispatcherDesk
 		{
 			public EventsRepo(InMemoryDispatcherDeskStore store) : base(store) { }
 			protected override List<DispatcherQueueEvent> List => Store.Events;
+
+			public Task<bool> TryInsertAsync(DispatcherQueueEvent queueEvent, CancellationToken cancellationToken)
+			{
+				cancellationToken.ThrowIfCancellationRequested();
+				lock (List)
+				{
+					if (List.Any(existing => existing.DispatcherQueueEventId == queueEvent.DispatcherQueueEventId))
+						return Task.FromResult(false);
+					List.Add(Clone(queueEvent));
+					return Task.FromResult(true);
+				}
+			}
 
 			public Task<IEnumerable<DispatcherQueueEvent>> GetForItemAsync(string id) =>
 				Task.FromResult<IEnumerable<DispatcherQueueEvent>>(List.Where(x => x.DispatcherQueueItemId == id).OrderBy(x => x.OccurredOn).Select(Clone).ToList());
@@ -248,6 +269,12 @@ namespace Resgrid.Tests.Services.DispatcherDesk
 
 			public Task<DispatcherPresence> GetForUserAsync(int departmentId, string userId) =>
 				Task.FromResult(Clone(List.FirstOrDefault(x => x.DepartmentId == departmentId && string.Equals(x.UserId, userId, StringComparison.OrdinalIgnoreCase))));
+
+			public Task<DispatcherPresence> GetForUserAsync(int departmentId, string userId, CancellationToken cancellationToken)
+			{
+				cancellationToken.ThrowIfCancellationRequested();
+				return GetForUserAsync(departmentId, userId);
+			}
 
 			public Task<IEnumerable<DispatcherPresence>> GetByDepartmentIdAsync(int departmentId) =>
 				Task.FromResult<IEnumerable<DispatcherPresence>>(List.Where(x => x.DepartmentId == departmentId).Select(Clone).ToList());

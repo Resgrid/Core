@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Dapper;
@@ -394,11 +395,13 @@ namespace Resgrid.Repositories.DataRepository
 		public DispatcherPresencesRepository(IConnectionProvider connectionProvider, SqlConfiguration sqlConfiguration, IUnitOfWork unitOfWork, IQueryFactory queryFactory)
 			: base(connectionProvider, sqlConfiguration, unitOfWork, queryFactory) { }
 
-		public Task<DispatcherPresence> GetForUserAsync(int departmentId, string userId)
+		public Task<DispatcherPresence> GetForUserAsync(int departmentId, string userId) => GetForUserAsync(departmentId, userId, CancellationToken.None);
+
+		public Task<DispatcherPresence> GetForUserAsync(int departmentId, string userId, CancellationToken cancellationToken)
 		{
 			return QueryFirstOrDefaultAsync<DispatcherPresence>(
 				$"SELECT * FROM {Tbl("DispatcherPresences")} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("UserId")} = {CaseInsensitive("UserId")}",
-				new { DepartmentId = departmentId, UserId = userId });
+				new { DepartmentId = departmentId, UserId = userId }, cancellationToken);
 		}
 
 		public Task<IEnumerable<DispatcherPresence>> GetByDepartmentIdAsync(int departmentId)
@@ -623,10 +626,12 @@ namespace Resgrid.Repositories.DataRepository
 		public DispatcherQueueItemsRepository(IConnectionProvider connectionProvider, SqlConfiguration sqlConfiguration, IUnitOfWork unitOfWork, IQueryFactory queryFactory)
 			: base(connectionProvider, sqlConfiguration, unitOfWork, queryFactory) { }
 
-		public Task<DispatcherQueueItem> GetItemAsync(string dispatcherQueueItemId)
+		public Task<DispatcherQueueItem> GetItemAsync(string dispatcherQueueItemId) => GetItemAsync(dispatcherQueueItemId, CancellationToken.None);
+
+		public Task<DispatcherQueueItem> GetItemAsync(string dispatcherQueueItemId, CancellationToken cancellationToken)
 		{
 			return QueryFirstOrDefaultAsync<DispatcherQueueItem>(
-				$"SELECT * FROM {Tbl("DispatcherQueueItems")} WHERE {Col("DispatcherQueueItemId")} = {CaseInsensitive("Id")}", new { Id = dispatcherQueueItemId });
+				$"SELECT * FROM {Tbl("DispatcherQueueItems")} WHERE {Col("DispatcherQueueItemId")} = {CaseInsensitive("Id")}", new { Id = dispatcherQueueItemId }, cancellationToken);
 		}
 
 		public Task<IEnumerable<DispatcherQueueItem>> GetOpenForDepartmentAsync(int departmentId)
@@ -738,6 +743,7 @@ namespace Resgrid.Repositories.DataRepository
 				item.SourceAddress,
 				item.SourceName,
 				item.TargetAddress,
+				item.ReporterLanguage,
 				item.Subject,
 				item.Preview,
 				item.ExternalReference,
@@ -747,6 +753,8 @@ namespace Resgrid.Repositories.DataRepository
 				item.DeclinedUserIds,
 				item.CompletedByUserId,
 				item.OverflowNote,
+				item.PrivateVoiceConferenceState,
+				item.PrivateVoiceHandoffUserId,
 				item.Note
 			});
 			DispatcherDeskSql.AddTimestamp(parameters, "OfferedOn", item.OfferedOn);
@@ -757,30 +765,107 @@ namespace Resgrid.Repositories.DataRepository
 			DispatcherDeskSql.AddTimestamp(parameters, "LastActivityOn", item.LastActivityOn);
 			DispatcherDeskSql.AddTimestamp(parameters, "OverflowedOn", item.OverflowedOn);
 			DispatcherDeskSql.AddTimestamp(parameters, "EscalatedOn", item.EscalatedOn);
+			DispatcherDeskSql.AddTimestamp(parameters, "PrivateVoiceCallbackRequestedOn", item.PrivateVoiceCallbackRequestedOn);
+			DispatcherDeskSql.AddTimestamp(parameters, "PrivateVoiceHandoffExpiresOn", item.PrivateVoiceHandoffExpiresOn);
 
 			var sets = new[]
 			{
-				"Kind", "State", "Outcome", "CallId", "Priority", "SourceAddress", "SourceName", "TargetAddress", "Subject", "Preview",
+				"Kind", "State", "Outcome", "CallId", "Priority", "SourceAddress", "SourceName", "TargetAddress", "ReporterLanguage", "Subject", "Preview",
 				"ExternalReference", "ConversationKey", "AssignedUserId", "OfferedOn", "OfferExpiresOn", "OfferAttempts", "DeclinedUserIds",
-				"AcceptedOn", "CompletedOn", "CompletedByUserId", "DueOn", "LastActivityOn", "OverflowedOn", "OverflowNote", "EscalatedOn", "Note"
+				"AcceptedOn", "CompletedOn", "CompletedByUserId", "DueOn", "LastActivityOn", "OverflowedOn", "OverflowNote", "EscalatedOn", "Note",
+				"PrivateVoiceCallbackRequestedOn", "PrivateVoiceConferenceState", "PrivateVoiceHandoffUserId", "PrivateVoiceHandoffExpiresOn"
 			};
 
 			var sql = $"UPDATE {Tbl("DispatcherQueueItems")} SET " + string.Join(", ", sets.Select(x => $"{Col(x)} = {P}{x}")) +
 					  $", {Col("Version")} = {P}NewVersion WHERE {Col("DispatcherQueueItemId")} = {CaseInsensitive("Id")} AND {Col("Version")} = {P}Expected";
 
+			var reservesPrivateVoice = item.IsPrivateVoice &&
+				(item.State == (int)DispatcherQueueItemStates.Offered || item.State == (int)DispatcherQueueItemStates.Accepted);
+			var ownsTransaction = reservesPrivateVoice && UnitOfWork.Transaction == null;
 			try
 			{
+				if (reservesPrivateVoice)
+				{
+					if (ownsTransaction)
+						await UnitOfWork.CreateOrGetConnectionAsync(cancellationToken);
+					await LockRecordsDepartmentAsync(item.DepartmentId, cancellationToken);
+					var now = IsPostgres ? "(clock_timestamp() AT TIME ZONE 'UTC')" : "SYSUTCDATETIME()";
+					var table = Tbl("DispatcherQueueItems");
+					var state = Col("State");
+					var assigned = Col("AssignedUserId");
+					var handoff = Col("PrivateVoiceHandoffUserId");
+					var expiry = Col("PrivateVoiceHandoffExpiresOn");
+					var id = Col("DispatcherQueueItemId");
+					var offered = (int)DispatcherQueueItemStates.Offered;
+					var accepted = (int)DispatcherQueueItemStates.Accepted;
+					if (!string.IsNullOrWhiteSpace(item.PrivateVoiceHandoffUserId))
+						await ReleaseExpiredHandoffsAsync(item, now, cancellationToken);
+					// Under the same department lock, cross-check the two kinds of reservation before publishing either one.
+					sql += "\n" + $"""
+						AND ({P}State <> {accepted} OR {table}.{state} <> {offered} OR {table}.{Col("OfferExpiresOn")} > {now})
+						AND ({table}.{state} <> {accepted} OR {P}State <> {accepted} OR LOWER({table}.{assigned}) = LOWER({P}AssignedUserId)
+							OR (LOWER({table}.{handoff}) = LOWER({P}AssignedUserId) AND {table}.{expiry} > {now}
+								AND NOT EXISTS (SELECT 1 FROM {table} other WHERE other.{Col("DepartmentId")} = {table}.{Col("DepartmentId")}
+									AND other.{id} <> {table}.{id} AND other.{state} IN ({offered}, {accepted})
+									AND other.{Col("Kind")} = {(int)DispatcherQueueItemKinds.Voice} AND other.{Col("PrivateVoiceFallbackNumber")} IS NOT NULL
+									AND LOWER(other.{assigned}) = LOWER({P}AssignedUserId))))
+						AND ({table}.{assigned} = {P}AssignedUserId OR NOT EXISTS (
+							SELECT 1 FROM {table} other WHERE other.{Col("DepartmentId")} = {table}.{Col("DepartmentId")}
+							AND other.{id} <> {table}.{id} AND other.{state} = {accepted} AND other.{expiry} > {now}
+							AND LOWER(other.{handoff}) = LOWER({P}AssignedUserId)))
+						AND ({P}PrivateVoiceHandoffUserId IS NULL OR {table}.{handoff} = {P}PrivateVoiceHandoffUserId OR NOT EXISTS (
+							SELECT 1 FROM {table} other WHERE other.{Col("DepartmentId")} = {table}.{Col("DepartmentId")}
+							AND other.{id} <> {table}.{id} AND other.{state} IN ({offered}, {accepted})
+							AND other.{Col("Kind")} = {(int)DispatcherQueueItemKinds.Voice} AND other.{Col("PrivateVoiceFallbackNumber")} IS NOT NULL
+							AND LOWER(other.{assigned}) = LOWER({P}PrivateVoiceHandoffUserId)))
+						""";
+				}
 				if (await ExecuteAsync(sql, parameters, cancellationToken) != 1)
 					return false;
+				if (ownsTransaction)
+					await UnitOfWork.CommitChangesAsync(cancellationToken);
 			}
 			catch (Exception ex) when (IsUniqueViolation(ex))
 			{
 				// The write would give a second open item the department's call or reference: it loses like a stale version.
 				return false;
 			}
+			finally
+			{
+				if (ownsTransaction && UnitOfWork.Transaction != null)
+					UnitOfWork.DiscardChanges();
+			}
 
 			item.Version = expectedVersion + 1;
 			return true;
+		}
+
+		private async Task ReleaseExpiredHandoffsAsync(DispatcherQueueItem item, string utcNow, CancellationToken token)
+		{
+			var table = Tbl("DispatcherQueueItems");
+			var rowId = Col("DispatcherQueueItemId");
+			var handoff = Col("PrivateVoiceHandoffUserId");
+			var expires = Col("PrivateVoiceHandoffExpiresOn");
+			var conference = Col("PrivateVoiceConferenceState");
+			var version = Col("Version");
+			var expired = await QueryAsync<DispatcherQueueItem>($"""
+				SELECT {rowId}, {conference}, {version} FROM {table}
+					WHERE {Col("DepartmentId")} = {P}Department AND {rowId} <> {CaseInsensitive("ItemId")}
+						AND LOWER({handoff}) = LOWER({P}Candidate) AND {expires} <= {utcNow}
+				""", new { Department = item.DepartmentId, ItemId = item.DispatcherQueueItemId, Candidate = item.PrivateVoiceHandoffUserId }, token);
+			foreach (var row in expired)
+			{
+				var state = row.PrivateVoiceConferenceState == null ? null : JsonSerializer.Deserialize<PrivateVoiceConference>(row.PrivateVoiceConferenceState);
+				var updated = state == null ? null : JsonSerializer.Serialize(state with
+				{
+					InviteToken = null, ReplacementLeg = null, ReplacementJoined = false,
+					CancelledReplacementLeg = state.ReplacementLeg ?? state.CancelledReplacementLeg
+				});
+				await ExecuteAsync($"""
+					UPDATE {table} SET {handoff} = NULL, {expires} = NULL, {conference} = {P}Conference, {version} = {version} + 1
+						WHERE {rowId} = {CaseInsensitive("ItemId")} AND {version} = {P}Expected
+					""", new { Conference = updated, ItemId = row.DispatcherQueueItemId, Expected = row.Version }, token);
+			}
 		}
 
 		public Task<IEnumerable<int>> GetDepartmentsWithOpenItemsAsync()
@@ -788,6 +873,17 @@ namespace Resgrid.Repositories.DataRepository
 			return QueryAsync<int>(
 				$"SELECT DISTINCT {Col("DepartmentId")} FROM {Tbl("DispatcherQueueItems")} WHERE {Col("State")} < {P}Completed",
 				new { Completed = (int)DispatcherQueueItemStates.Completed });
+		}
+
+		public Task<IEnumerable<DispatcherQueueItem>> GetConferenceRecoveryItemsAsync(CancellationToken cancellationToken)
+		{
+			var conference = Col("PrivateVoiceConferenceState");
+			return QueryAsync<DispatcherQueueItem>($"""
+				SELECT * FROM {Tbl("DispatcherQueueItems")} WHERE {conference} IS NOT NULL AND
+					(({Col("State")} < {P}Completed AND {conference} LIKE '%"Ended":false%') OR
+					{conference} LIKE '%"ReporterRedirectPending":true%' OR {conference} LIKE '%"OwnerReleasePending":true%' OR
+					{conference} LIKE '%"CancelledReplacementLeg":"%' OR {conference} LIKE '%"PreviousLeg":"%')
+				""", new { Completed = (int)DispatcherQueueItemStates.Completed }, cancellationToken);
 		}
 
 		public Task<IEnumerable<DispatcherQueueItem>> GetCreatedInRangeAsync(int departmentId, DateTime fromUtc, DateTime toUtc)
@@ -854,6 +950,23 @@ namespace Resgrid.Repositories.DataRepository
 	{
 		public DispatcherQueueEventsRepository(IConnectionProvider connectionProvider, SqlConfiguration sqlConfiguration, IUnitOfWork unitOfWork, IQueryFactory queryFactory)
 			: base(connectionProvider, sqlConfiguration, unitOfWork, queryFactory) { }
+
+		public async Task<bool> TryInsertAsync(DispatcherQueueEvent queueEvent, CancellationToken cancellationToken)
+		{
+			var table = Tbl("DispatcherQueueEvents");
+			var id = Col("DispatcherQueueEventId");
+			var columns = Cols("DispatcherQueueEventId", "DepartmentId", "DispatcherQueueItemId", "EventType", "UserId", "OccurredOn", "Detail");
+			var parameters = $"({P}Id, {P}DepartmentId, {P}DispatcherQueueItemId, {P}EventType, {P}UserId, {P}OccurredOn, {P}Detail)";
+			var sql = IsPostgres
+				? $"INSERT INTO {table} ({columns}) VALUES {parameters} ON CONFLICT ({id}) DO NOTHING"
+				: $"INSERT INTO {table} ({columns}) SELECT {parameters[1..^1]} WHERE NOT EXISTS " +
+					$"(SELECT 1 FROM {table} WITH (UPDLOCK, HOLDLOCK) WHERE {id} = {P}Id)";
+			return await ExecuteAsync(sql, new
+			{
+				Id = queueEvent.DispatcherQueueEventId, queueEvent.DepartmentId, queueEvent.DispatcherQueueItemId, queueEvent.EventType,
+				queueEvent.UserId, OccurredOn = DatabaseTimestamp(queueEvent.OccurredOn), queueEvent.Detail
+			}, cancellationToken) == 1;
+		}
 
 		public Task<IEnumerable<DispatcherQueueEvent>> GetForItemAsync(string dispatcherQueueItemId)
 		{

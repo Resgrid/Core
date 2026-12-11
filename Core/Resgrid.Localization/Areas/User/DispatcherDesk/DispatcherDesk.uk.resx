@@ -968,4 +968,22 @@
     <value>Вихідний</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="PrivateVoiceLabel" xml:space="preserve">
+    <value>Виклики на приватний номер</value>
+  </data>
+  <data name="RoutePrivateVoiceLabel" xml:space="preserve">
+    <value>Перенаправляти виклики від сторонніх осіб до диспетчера</value>
+  </data>
+  <data name="MatchPrivateVoiceLanguageLabel" xml:space="preserve">
+    <value>Пропонувати на клавіатурі англійську або іспанську перед перенаправленням</value>
+  </data>
+  <data name="PrivateVoiceFallbackLabel" xml:space="preserve">
+    <value>Резервний номер із черговим оператором</value>
+  </data>
+  <data name="PrivateVoiceFallbackHelp" xml:space="preserve">
+    <value>Використовуйте номер із кодом країни, на який відповідає черговий. Приватна лінія використовує його, коли диспетчерська не може відповісти.</value>
+  </data>
+  <data name="PrivateVoiceFallbackInvalid" xml:space="preserve">
+    <value>Введіть резервний номер із черговим оператором у міжнародному форматі, поза телефонними лініями Resgrid.</value>
+  </data>
 </root>

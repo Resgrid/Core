@@ -17,6 +17,10 @@ namespace Resgrid.Framework
 		private static Logger _logger;
 		private static bool _isInitialized;
 		private static bool _consoleVisible;
+		private static readonly Lazy<Logger> StructuredErrorFallback = new(() => new LoggerConfiguration()
+			.WriteTo.Console(new Serilog.Formatting.Json.JsonFormatter(), standardErrorFromLevel: LogEventLevel.Error)
+			.CreateLogger());
+		private static bool _sentryConfigured;
 
 		public static void Initialize(string key)
 		{
@@ -24,6 +28,7 @@ namespace Resgrid.Framework
 			{
 				if (SystemBehaviorConfig.ErrorLoggerType == ErrorLoggerTypes.Sentry)
 				{
+					_sentryConfigured = true;
 					string dsn = ExternalErrorConfig.ExternalErrorServiceUrlForApi;
 					if (!String.IsNullOrWhiteSpace(key))
 						dsn = key;
@@ -90,6 +95,14 @@ namespace Resgrid.Framework
 				_logger.Error(exception, msgToLog);
 
 			Console.WriteLine(exception.ToString() + $" {extraMessage}");
+		}
+
+		public static void LogStructuredError(Exception exception, string messageTemplate, params object[] properties)
+		{
+			Initialize(null);
+			if (_sentryConfigured || _logger == null)
+				StructuredErrorFallback.Value.Error(exception, messageTemplate, properties);
+			_logger?.Error(exception, messageTemplate, properties);
 		}
 
 		private static string BuildExceptionMessage(Exception exception, string extraMessage, string correlationId,

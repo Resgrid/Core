@@ -20,6 +20,9 @@ namespace Resgrid.Model.Services
 		/// </summary>
 		Task<IntakeResult> ReceiveAsync(IntakeEnvelope envelope, CancellationToken cancellationToken = default);
 
+		/// <summary>Whether a caller or sender is permitted by the channel's configured allowlist.</summary>
+		bool IsSenderAllowed(IntakeChannel channel, string sender);
+
 		/// <summary>
 		/// Intake messages this calendar month (UTC) that reached the department on the transport (duplicates and blocked senders
 		/// excluded); for Voice, the voice intake sessions started this month (each costs carrier minutes whether or not a call came of
@@ -85,6 +88,9 @@ namespace Resgrid.Model.Services
 	{
 		/// <summary>Who answers a call from <paramref name="fromNumber"/> to the dedicated <paramref name="number"/>.</summary>
 		Task<VoiceIntakeRouting> RouteAsync(DepartmentPhoneNumber number, string fromNumber, DateTime nowUtc);
+
+		/// <summary>Checks number state, membership and blocks independent of guided intake entitlement or usage.</summary>
+		Task<VoiceIntakeRouting> CheckVoiceEntryAsync(DepartmentPhoneNumber number, string fromNumber, DateTime nowUtc);
 
 		/// <summary>Starts (or, for the same CallSid, resumes) the guided questions.</summary>
 		Task<VoiceIntakeTurn> StartAsync(DepartmentPhoneNumber number, string providerCallId, string fromNumber, CancellationToken cancellationToken = default);

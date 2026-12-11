@@ -389,20 +389,36 @@ namespace Resgrid.Tests.Web.User
 		public async Task Checkout_started_on_the_number_page_returns_there_and_the_billing_page_keeps_its_own_return()
 		{
 			var billing = new Mock<IDedicatedNumberBillingService>();
-			billing.Setup(b => b.BeginCheckoutAsync(DepartmentId, It.IsAny<DedicatedNumberCheckoutReturns>()))
+			billing.Setup(b => b.BeginCheckoutAsync(DepartmentId, It.IsAny<DedicatedNumberCheckoutReturns>(), It.IsAny<string>()))
 				.ReturnsAsync(new DedicatedNumberCheckout { Provider = "Stripe", Url = "https://checkout.stripe.com/c/pay/cs_test", TransactionId = "cs_test" });
 
 			_httpContext.Request.ContentType = "application/x-www-form-urlencoded";
-			_httpContext.Request.Form = new FormCollection(new Dictionary<string, Microsoft.Extensions.Primitives.StringValues> { ["returnTo"] = DedicatedNumberBillingController.ReturnToNumberPage });
+			_httpContext.Request.Form = new FormCollection(new Dictionary<string, Microsoft.Extensions.Primitives.StringValues>
+			{
+				["returnTo"] = DedicatedNumberBillingController.ReturnToNumberPage, ["quoteRevision"] = "displayed-quote"
+			});
 			(await BillingController(billing).Checkout()).Should().BeOfType<JsonResult>();
-			billing.Verify(b => b.BeginCheckoutAsync(DepartmentId, DedicatedNumberCheckoutReturns.NumberPage), Times.Once);
+			billing.Verify(b => b.BeginCheckoutAsync(DepartmentId, DedicatedNumberCheckoutReturns.NumberPage, "displayed-quote"), Times.Once);
 
 			foreach (var form in new Dictionary<string, Microsoft.Extensions.Primitives.StringValues>[] { new(), new() { ["returnTo"] = "https://evil.example" }, new() { ["returnTo"] = "Number" } })
 			{
 				_httpContext.Request.Form = new FormCollection(form);
 				(await BillingController(billing).Checkout()).Should().BeOfType<JsonResult>();
 			}
-			billing.Verify(b => b.BeginCheckoutAsync(DepartmentId, DedicatedNumberCheckoutReturns.BillingPage), Times.Exactly(3));
+			billing.Verify(b => b.BeginCheckoutAsync(DepartmentId, DedicatedNumberCheckoutReturns.BillingPage, null), Times.Exactly(3));
+		}
+
+		[Test]
+		public async Task Checkout_with_a_stale_quote_reloads_the_offer_without_a_checkout_destination()
+		{
+			var billing = new Mock<IDedicatedNumberBillingService>();
+			billing.Setup(b => b.BeginCheckoutAsync(DepartmentId, DedicatedNumberCheckoutReturns.BillingPage, "stale"))
+				.ReturnsAsync(new DedicatedNumberCheckout { QuoteChanged = true });
+			_httpContext.Request.ContentType = "application/x-www-form-urlencoded";
+			_httpContext.Request.Form = new FormCollection(new Dictionary<string, Microsoft.Extensions.Primitives.StringValues> { ["quoteRevision"] = "stale" });
+
+			var conflict = (await BillingController(billing).Checkout()).Should().BeOfType<ConflictObjectResult>().Which;
+			conflict.Value.Should().BeEquivalentTo(new { refreshOffer = true });
 		}
 
 		[Test]

@@ -15,6 +15,8 @@ using Resgrid.Web.Services.Controllers;
 using Resgrid.Web.Services.Models;
 using Resgrid.Web.Services.Twilio;
 using Twilio.TwiML;
+using IntakeConfig = Resgrid.Config.IntakeConfig;
+using SystemBehaviorConfig = Resgrid.Config.SystemBehaviorConfig;
 using Gather = Twilio.TwiML.Voice.Gather;
 using Play = Twilio.TwiML.Voice.Play;
 using Say = Twilio.TwiML.Voice.Say;
@@ -49,6 +51,7 @@ namespace Resgrid.Tests.Intake
 		private Mock<ICommunicationTestService> _communicationTests;
 		private Mock<IIntakeScreeningService> _screening;
 		private Mock<IVoiceIntakeRecordingService> _recording;
+		private Mock<IDispatcherInboundVoiceHandler> _voiceDesk;
 		private IntakeConversation _thread;
 		private DepartmentPhoneNumber _number;
 		private IntakeEnvelope _received;
@@ -59,7 +62,7 @@ namespace Resgrid.Tests.Intake
 		{
 			_received = null;
 			_spoken.Clear();
-			_number = new DepartmentPhoneNumber { DepartmentId = DepartmentId, PhoneNumber = Dedicated, Status = (int)DepartmentPhoneNumberStatuses.Active, SmsIntakeEnabled = true, VoiceIntakeEnabled = true, VoiceCapable = true };
+			_number = new DepartmentPhoneNumber { DepartmentPhoneNumberId = "private-number-1", DepartmentId = DepartmentId, PhoneNumber = Dedicated, Status = (int)DepartmentPhoneNumberStatuses.Active, SmsIntakeEnabled = true, VoiceIntakeEnabled = true, VoiceCapable = true };
 
 			_numbers = new Mock<IDepartmentPhoneNumbersService>();
 			_numbers.Setup(n => n.GetByNumberAsync(Dedicated)).ReturnsAsync(() => _number);
@@ -70,6 +73,7 @@ namespace Resgrid.Tests.Intake
 					? new IntakeResult { State = IntakeMessageStates.Refused, Reason = e.RefusalReason }
 					: new IntakeResult { State = IntakeMessageStates.CallCreated, CallId = 900, Acknowledgement = "Received by Springfield Fire." });
 			_voice = new Mock<IVoiceIntakeService>();
+			_voiceDesk = new Mock<IDispatcherInboundVoiceHandler>();
 			_text = new Mock<ITextMessageProvider>();
 			_profiles = new Mock<IUserProfileService>();
 			_departments = new Mock<IDepartmentsService>();
@@ -105,8 +109,9 @@ namespace Resgrid.Tests.Intake
 				Mock.Of<ITextDepartmentSwitchService>(), Mock.Of<IDispatchRecommendationService>(), Mock.Of<IDispatchScopeService>(),
 				Mock.Of<Resgrid.Model.Services.IAuthorizationService>(), Mock.Of<IAdpReleaseService>(), Mock.Of<IProtectedProjectionService>(),
 				_numbers.Object, _intake.Object, _voice.Object, _text.Object, _conversations.Object, _conversationOperations.Object, _screening.Object,
-				Mock.Of<Resgrid.Web.Services.Twilio.IDispatcherInboundTextHandler>(), Mock.Of<Resgrid.Web.Services.Twilio.IDispatcherInboundVoiceHandler>(),
-				_recording.Object, Mock.Of<IShiftOutreachService>(), Mock.Of<IVacancyService>(), Mock.Of<IRecallService>())
+				Mock.Of<IDispatcherInboundTextHandler>(), _voiceDesk.Object,
+				_recording.Object, Mock.Of<IShiftOutreachService>(), Mock.Of<IVacancyService>(), Mock.Of<IRecallService>(), new HostedDispatchVoiceCallFlow(Mock.Of<IHostedDispatchVoiceIntakeService>(),
+					Mock.Of<IDepartmentPhoneNumbersService>(), Mock.Of<IDispatcherInboundVoiceHandler>(), Mock.Of<IVoiceIntakeService>(), Mock.Of<IIntakeService>()))
 			{
 				ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() }
 			};
@@ -269,6 +274,80 @@ namespace Resgrid.Tests.Intake
 		}
 
 		private static TwilioGatherRequest Call() => new TwilioGatherRequest { To = Dedicated, From = Caller, CallSid = "CA1" };
+
+		[TestCase("2", "es")]
+		[TestCase("1", "en")]
+		[TestCase("0", null)]
+		[TestCase("", null)]
+		[TestCase("9", null)]
+		public async Task Private_voice_routes_keypad_and_no_key_to_the_desk_without_guided_intake(string digit, string language)
+		{
+			const string fallback = "+17755550201";
+			var wasEnabled = IntakeConfig.PrivateDeskVoiceEnabled;
+			var previousUrl = IntakeConfig.PrivateDeskLanguageMenuAudioUrl;
+			var previousBase = SystemBehaviorConfig.ResgridApiBaseUrl;
+			try
+			{
+				IntakeConfig.PrivateDeskVoiceEnabled = true;
+				IntakeConfig.PrivateDeskLanguageMenuAudioUrl = "https://audio.example/english-spanish.wav";
+				SystemBehaviorConfig.ResgridApiBaseUrl = "https://app.example";
+				_number.VoiceIntakeEnabled = false;
+				_voiceDesk.Setup(d => d.GetPrivateRouteAsync(_number, It.IsAny<bool>())).ReturnsAsync(new DispatcherDeskConfig
+				{
+					Enabled = true, RoutePrivateNumberVoice = true, MatchPrivateNumberVoiceLanguage = true, PrivateNumberVoiceFallback = fallback
+				});
+				_voice.Setup(v => v.CheckVoiceEntryAsync(_number, Caller, It.IsAny<DateTime>()))
+					.ReturnsAsync(new VoiceIntakeRouting { Route = VoiceIntakeRoutes.PublicVoice, DepartmentId = DepartmentId });
+				_voiceDesk.Setup(d => d.HandlePrivateAsync(_number, Caller, "CA1", fallback, language))
+					.ReturnsAsync("<Response><Enqueue>private-test-queue</Enqueue></Response>");
+
+				var entry = Content(await Controller().InboundVoice(Call()));
+				entry.Should().Contain("input=\"dtmf\"").And.Contain("actionOnEmptyResult=\"true\"").And.Contain("english-spanish.wav");
+				_voiceDesk.Verify(d => d.HandlePrivateAsync(It.IsAny<DepartmentPhoneNumber>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()), Times.Never);
+
+				var routed = Content(await RecordingCallbackController(new Dictionary<string, string>
+				{
+					["CallSid"] = "CA1", ["From"] = Caller, ["To"] = Dedicated, ["Digits"] = digit
+				}).PrivateVoiceLanguage(_number.DepartmentPhoneNumberId, "CA1"));
+
+				routed.Should().Contain("<Enqueue>");
+				_voiceDesk.Verify(d => d.HandlePrivateAsync(_number, Caller, "CA1", fallback, language), Times.Once);
+				_voice.Verify(v => v.RouteAsync(It.IsAny<DepartmentPhoneNumber>(), It.IsAny<string>(), It.IsAny<DateTime>()), Times.Never);
+				_voice.Verify(v => v.StartAsync(It.IsAny<DepartmentPhoneNumber>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+				_recording.Verify(r => r.StartAsync(It.IsAny<DepartmentPhoneNumber>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+				_spoken.Should().BeEmpty();
+			}
+			finally
+			{
+				IntakeConfig.PrivateDeskVoiceEnabled = wasEnabled;
+				IntakeConfig.PrivateDeskLanguageMenuAudioUrl = previousUrl;
+				SystemBehaviorConfig.ResgridApiBaseUrl = previousBase;
+			}
+		}
+
+		[Test]
+		public async Task Private_voice_overflow_dials_the_staffed_fallback_when_the_queue_store_fails()
+		{
+			const string fallback = "+17755550201";
+			var previousBase = SystemBehaviorConfig.ResgridApiBaseUrl;
+			try
+			{
+				SystemBehaviorConfig.ResgridApiBaseUrl = "https://app.example";
+				var routing = new Mock<IDispatcherRoutingService>();
+				routing.Setup(r => r.GetItemByExternalReferenceAsync("CA1")).ThrowsAsync(new TimeoutException());
+				var handler = new DispatcherInboundVoiceHandler(Mock.Of<IDepartmentSettingsService>(), Mock.Of<IDispatcherDeskConfigService>(),
+					routing.Object, Mock.Of<IDispatcherVoiceService>(), _limits.Object);
+
+				var twiml = await handler.HandlePrivateAsync(_number, Caller, "CA1", fallback, "es");
+
+				twiml.Should().Contain("<Dial").And.Contain(fallback).And.Contain(DispatcherVoiceRoutes.PrivateFallbackComplete);
+				twiml.Should().NotContain("<Record").And.NotContain("<Gather").And.NotContain("<Say");
+			}
+			finally
+			{
+				SystemBehaviorConfig.ResgridApiBaseUrl = previousBase;
+			}
+		}
 
 		private TwilioController GateController(string digits, bool heardRecordingNotice = false)
 		{
@@ -1072,6 +1151,7 @@ namespace Resgrid.Tests.Intake
 		public async Task pin_and_communication_test_replies_are_answered_before_the_thread()
 		{
 			OpenThread();
+			_communicationTests.Setup(c => c.RecordSmsResponseAsync("CT-ABC123", "15305550199")).ReturnsAsync(true);
 
 			await Controller().IncomingMessage(Text(to: Master, body: "OPEN 123456"));
 			await Controller().IncomingMessage(Text(to: Master, body: "CT-ABC123"));

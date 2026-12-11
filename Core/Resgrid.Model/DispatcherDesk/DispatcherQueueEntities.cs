@@ -51,6 +51,27 @@ namespace Resgrid.Model
 		[MaxLength(256)]
 		public string TargetAddress { get; set; }
 
+		/// <summary>The language a dispatcher confirmed for this private-number report.</summary>
+		[MaxLength(DispatcherLanguageRules.MaxTagLength)]
+		public string ReporterLanguage { get; set; }
+
+		/// <summary>The human-only overflow destination pinned at private-number ingress.</summary>
+		[MaxLength(16)]
+		public string PrivateVoiceFallbackNumber { get; set; }
+
+		/// <summary>When the caller used the keypad to submit this item as callback work after overflow.</summary>
+		public DateTime? PrivateVoiceCallbackRequestedOn { get; set; }
+
+		public string PrivateVoiceConferenceState { get; set; }
+		public string PrivateVoiceHandoffUserId { get; set; }
+		public DateTime? PrivateVoiceHandoffExpiresOn { get; set; }
+
+		[NotMapped]
+		public bool IsPrivateVoice => Kind == (int)DispatcherQueueItemKinds.Voice && PrivateVoiceFallbackNumber != null;
+
+		[NotMapped]
+		public bool CanReassign => !IsPrivateVoice || State != (int)DispatcherQueueItemStates.Accepted;
+
 		[MaxLength(250)]
 		public string Subject { get; set; }
 

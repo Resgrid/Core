@@ -784,7 +784,9 @@ namespace Resgrid.Tests.Web.Services
 					Mock.Of<IDepartmentPhoneNumbersService>(), Mock.Of<IIntakeService>(), Mock.Of<IVoiceIntakeService>(),
 					Mock.Of<Resgrid.Model.Providers.ITextMessageProvider>(), Mock.Of<IIntakeConversationService>(),
 					Mock.Of<IIntakeConversationOperations>(), Mock.Of<IIntakeScreeningService>(), Mock.Of<IDispatcherInboundTextHandler>(), NoDeskVoice(),
-					Mock.Of<IVoiceIntakeRecordingService>(), Mock.Of<IShiftOutreachService>(), Mock.Of<IVacancyService>(), Mock.Of<IRecallService>())
+					Mock.Of<IVoiceIntakeRecordingService>(), Mock.Of<IShiftOutreachService>(), Mock.Of<IVacancyService>(), Mock.Of<IRecallService>(),
+					new HostedDispatchVoiceCallFlow(Mock.Of<IHostedDispatchVoiceIntakeService>(), Mock.Of<IDepartmentPhoneNumbersService>(),
+						Mock.Of<IDispatcherInboundVoiceHandler>(), Mock.Of<IVoiceIntakeService>(), Mock.Of<IIntakeService>()))
 			{
 				ControllerContext = new ControllerContext { HttpContext = new Microsoft.AspNetCore.Http.DefaultHttpContext() };
 			}

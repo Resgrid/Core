@@ -95,6 +95,104 @@ namespace Resgrid.Providers.NumberProvider
 			}
 		}
 
+		public async Task<bool> IsCallTerminalAsync(string callSid, CancellationToken cancellationToken = default)
+		{
+			cancellationToken.ThrowIfCancellationRequested();
+			if (string.IsNullOrWhiteSpace(callSid))
+				return true;
+
+			try
+			{
+				TwilioClient.Init(Config.NumberProviderConfig.TwilioAccountSid, Config.NumberProviderConfig.TwilioAuthToken);
+				var call = await CallResource.FetchAsync(callSid).WaitAsync(TimeSpan.FromSeconds(3), cancellationToken);
+				return call?.Status?.ToString() is "completed" or "busy" or "failed" or "no-answer" or "canceled";
+			}
+			catch (Twilio.Exceptions.ApiException error) when (error.Code == 20404)
+			{
+				return true;
+			}
+			catch (Exception error) when (error is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
+			{
+				return false;
+			}
+		}
+
+		public async Task<bool> IsConferenceParticipantAsync(string conferenceSid, string callSid, CancellationToken cancellationToken = default)
+		{
+			if (string.IsNullOrWhiteSpace(conferenceSid) || string.IsNullOrWhiteSpace(callSid) || cancellationToken.IsCancellationRequested)
+				return false;
+
+			try
+			{
+				TwilioClient.Init(Config.NumberProviderConfig.TwilioAccountSid, Config.NumberProviderConfig.TwilioAuthToken);
+				var participant = await Twilio.Rest.Api.V2010.Account.Conference.ParticipantResource.FetchAsync(conferenceSid, callSid)
+					.WaitAsync(TimeSpan.FromSeconds(3), cancellationToken);
+				return participant?.CallSid == callSid && participant.ConferenceSid == conferenceSid && participant.Hold != true && participant.Muted != true;
+			}
+			catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
+			{
+				return false;
+			}
+		}
+
+		public async Task<DispatcherAnnouncementSubmission> AnnounceToParticipantAsync(string conferenceSid, string callSid, string audioUrl, CancellationToken cancellationToken = default)
+		{
+			if (!Uri.TryCreate(audioUrl, UriKind.Absolute, out var audio) || audio.Scheme != Uri.UriSchemeHttps ||
+				string.IsNullOrWhiteSpace(conferenceSid) || string.IsNullOrWhiteSpace(callSid) || cancellationToken.IsCancellationRequested)
+				return DispatcherAnnouncementSubmission.NotSent;
+
+			var possibleSubmission = false;
+			try
+			{
+				TwilioClient.Init(Config.NumberProviderConfig.TwilioAccountSid, Config.NumberProviderConfig.TwilioAuthToken);
+				var request = new Twilio.Rest.Api.V2010.Account.Conference.UpdateParticipantOptions(conferenceSid, callSid)
+				{
+					AnnounceUrl = audio, AnnounceMethod = "POST"
+				};
+				if (cancellationToken.IsCancellationRequested)
+					return DispatcherAnnouncementSubmission.NotSent;
+				possibleSubmission = true;
+				var participant = await Twilio.Rest.Api.V2010.Account.Conference.ParticipantResource.UpdateAsync(request)
+					.WaitAsync(TimeSpan.FromSeconds(4), cancellationToken);
+				return participant?.CallSid == callSid
+					? DispatcherAnnouncementSubmission.Accepted : DispatcherAnnouncementSubmission.Unconfirmed;
+			}
+			catch (Twilio.Exceptions.ApiException error) when (error.Status is >= 400 and < 500 and not 408)
+			{
+				return DispatcherAnnouncementSubmission.NotSent;
+			}
+			catch (Exception error)
+			{
+				Resgrid.Framework.Logging.LogStructuredError(error, "{Operation} could not confirm the announcement for conference {ConferenceSid} and call {CallSid}.",
+					nameof(AnnounceToParticipantAsync), conferenceSid, callSid);
+				return possibleSubmission ? DispatcherAnnouncementSubmission.Unconfirmed : DispatcherAnnouncementSubmission.NotSent;
+			}
+		}
+
+		public async Task<bool> StartInboundStreamAsync(string callSid, string url, int departmentId, string itemId, string challenge,
+			CancellationToken cancellationToken = default)
+		{
+			if (!Uri.TryCreate(url, UriKind.Absolute, out var endpoint) || endpoint.Scheme != "wss" || cancellationToken.IsCancellationRequested)
+				return false;
+			try
+			{
+				TwilioClient.Init(Config.NumberProviderConfig.TwilioAccountSid, Config.NumberProviderConfig.TwilioAuthToken);
+				var request = new Twilio.Rest.Api.V2010.Account.Call.CreateStreamOptions(callSid, endpoint)
+				{
+					Parameter1Name = "department", Parameter1Value = departmentId.ToString(System.Globalization.CultureInfo.InvariantCulture),
+					Parameter2Name = "item", Parameter2Value = itemId,
+					Parameter3Name = "challenge", Parameter3Value = challenge
+				};
+				var stream = await Twilio.Rest.Api.V2010.Account.Call.StreamResource.CreateAsync(request)
+					.WaitAsync(TimeSpan.FromSeconds(4), cancellationToken);
+				return stream?.CallSid == callSid;
+			}
+			catch (Exception error) when (error is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
+			{
+				return false;
+			}
+		}
+
 		public async Task<bool> DeleteQueueAsync(string queueSid, CancellationToken cancellationToken = default)
 		{
 			if (string.IsNullOrWhiteSpace(queueSid) || !queueSid.StartsWith("QU", StringComparison.Ordinal) || cancellationToken.IsCancellationRequested)

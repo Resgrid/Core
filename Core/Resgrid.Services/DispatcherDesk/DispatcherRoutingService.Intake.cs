@@ -51,7 +51,8 @@ namespace Resgrid.Services
 				SourceName = conversation.ParticipantName,
 				TargetAddress = conversation.InboundAddress,
 				Subject = call.Name,
-				IntakeConversationId = conversation.IntakeConversationId
+				IntakeConversationId = conversation.IntakeConversationId,
+				ReporterLanguage = conversation.FirstOfferLanguage
 			}, cancellationToken);
 
 			if (result == null || result.Item == null || result.Outcome == DispatcherRouteOutcomes.NotRouted)
@@ -74,7 +75,10 @@ namespace Resgrid.Services
 			return result;
 		}
 
-		public async Task OnIntakeParticipantMessageAsync(IntakeConversation conversation, CancellationToken cancellationToken = default)
+		public Task OnIntakeParticipantMessageAsync(IntakeConversation conversation, CancellationToken cancellationToken = default) =>
+			OnIntakeParticipantMessageAsync(conversation, null, cancellationToken);
+
+		public async Task OnIntakeParticipantMessageAsync(IntakeConversation conversation, string messageId, CancellationToken cancellationToken)
 		{
 			var item = await FindIntakeItemAsync(conversation);
 			if (item == null)
@@ -89,7 +93,18 @@ namespace Resgrid.Services
 
 			var now = UtcNow();
 			await TouchAsync(item, now, CancellationToken.None);
-			await AddEventAsync(item, DispatcherQueueEventTypes.MessageReceived, null, null, now, CancellationToken.None);
+			if (Guid.TryParse(messageId, out var inboundId))
+			{
+				var inserted = await _eventsRepository.TryInsertAsync(new DispatcherQueueEvent
+				{
+					DispatcherQueueEventId = inboundId.ToString("D"), DepartmentId = item.DepartmentId,
+					DispatcherQueueItemId = item.DispatcherQueueItemId, EventType = (int)DispatcherQueueEventTypes.MessageReceived, OccurredOn = now
+				}, CancellationToken.None);
+				if (!inserted)
+					return;
+			}
+			else
+				await AddEventAsync(item, DispatcherQueueEventTypes.MessageReceived, null, null, now, CancellationToken.None);
 
 			// The text itself stays in the call's notes (ADP-protected); the push only says there is a new message.
 			if (item.State == (int)DispatcherQueueItemStates.Accepted && !string.IsNullOrWhiteSpace(item.AssignedUserId))
@@ -584,11 +599,16 @@ namespace Resgrid.Services
 				item.SourceAddress = Truncate(conversation.ParticipantAddress, 256);
 				item.SourceName = Truncate(conversation.ParticipantName, 200);
 				item.TargetAddress = Truncate(conversation.InboundAddress, 256);
+				var preference = item.ReporterLanguage == null && conversation.FirstOfferLanguage != null && await IsPrivateNumberReportAsync(item, conversation)
+					? DispatcherLanguageRules.Normalize(conversation.FirstOfferLanguage) : null;
+				item.ReporterLanguage ??= preference;
 				item.LastActivityOn = now;
 
 				if (await _itemsRepository.TryUpdateAsync(item, expected, CancellationToken.None))
 				{
 					await AddEventAsync(item, DispatcherQueueEventTypes.MessageReceived, null, LinkedDetail, now, CancellationToken.None);
+					if (preference != null)
+						await AddEventAsync(item, DispatcherQueueEventTypes.ReporterLanguageChanged, null, preference, now, CancellationToken.None);
 
 					// Already taken as the pending call: that dispatcher is the one the texter is now talking to.
 					if (item.State == (int)DispatcherQueueItemStates.Accepted && !string.IsNullOrWhiteSpace(item.AssignedUserId))

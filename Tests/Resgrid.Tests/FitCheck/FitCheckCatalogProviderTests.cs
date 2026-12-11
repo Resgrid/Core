@@ -70,7 +70,7 @@ namespace Resgrid.Tests.FitCheck
 			var first = await provider.GetAsync(CancellationToken.None);
 			var second = await provider.GetAsync(CancellationToken.None);
 
-			first.Capabilities.Should().HaveCount(66);
+			first.Capabilities.Should().HaveCount(70);
 			second.Should().BeSameAs(first);
 			_handler.Calls.Should().Be(1);
 			_handler.LastUri.Should().Be(new Uri(FitCheckConfig.CatalogUrl));

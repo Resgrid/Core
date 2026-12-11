@@ -150,7 +150,7 @@ public sealed class HostedDispatchCaptionArchive(IHostedDispatchVoiceIntakeServi
 				foreach (var entry in entries)
 				{
 					var session = Read<HostedCaptionArchiveSession>(entry, IndexPrefix + actor.DepartmentId + "|" + key + "|");
-					if (session?.CallerLeg != leg || !Guid.TryParseExact(session.Id, "N", out _))
+					if (session == null || session.CallerLeg != leg || !Guid.TryParseExact(session.Id, "N", out _))
 						throw new CryptographicException("Invalid caption archive link.");
 					var audio = await ledger.LatestAsync(actor.DepartmentId, AudioKey(session.Id), token);
 					all.Add(session with { HasAudio = audio != null });

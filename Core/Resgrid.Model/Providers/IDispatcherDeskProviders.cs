@@ -21,6 +21,9 @@ namespace Resgrid.Model.Providers
 		/// <param name="sound">One of the desk <see cref="PushSoundTypes"/> (28–32), so the Dispatch app plays its own sound.</param>
 		Task<bool> SendAsync(int departmentId, string userId, string title, string body, string eventCode, PushSoundTypes sound,
 			CancellationToken cancellationToken = default);
+
+		Task<bool> SendIdempotentAsync(int departmentId, string userId, string title, string body, string eventCode, PushSoundTypes sound,
+			string deliveryId, CancellationToken cancellationToken = default);
 	}
 
 	public enum DispatcherAnnouncementSubmission { NotSent, Accepted, Unconfirmed }

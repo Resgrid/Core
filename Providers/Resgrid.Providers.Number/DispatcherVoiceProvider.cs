@@ -163,7 +163,8 @@ namespace Resgrid.Providers.NumberProvider
 			}
 			catch (Exception error)
 			{
-				Resgrid.Framework.Logging.LogError($"Dispatcher announcement submission could not be confirmed ({error.GetType().Name}).");
+				Resgrid.Framework.Logging.LogStructuredError(error, "{Operation} could not confirm the announcement for conference {ConferenceSid} and call {CallSid}.",
+					nameof(AnnounceToParticipantAsync), conferenceSid, callSid);
 				return possibleSubmission ? DispatcherAnnouncementSubmission.Unconfirmed : DispatcherAnnouncementSubmission.NotSent;
 			}
 		}

@@ -395,11 +395,13 @@ namespace Resgrid.Repositories.DataRepository
 		public DispatcherPresencesRepository(IConnectionProvider connectionProvider, SqlConfiguration sqlConfiguration, IUnitOfWork unitOfWork, IQueryFactory queryFactory)
 			: base(connectionProvider, sqlConfiguration, unitOfWork, queryFactory) { }
 
-		public Task<DispatcherPresence> GetForUserAsync(int departmentId, string userId)
+		public Task<DispatcherPresence> GetForUserAsync(int departmentId, string userId) => GetForUserAsync(departmentId, userId, CancellationToken.None);
+
+		public Task<DispatcherPresence> GetForUserAsync(int departmentId, string userId, CancellationToken cancellationToken)
 		{
 			return QueryFirstOrDefaultAsync<DispatcherPresence>(
 				$"SELECT * FROM {Tbl("DispatcherPresences")} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("UserId")} = {CaseInsensitive("UserId")}",
-				new { DepartmentId = departmentId, UserId = userId });
+				new { DepartmentId = departmentId, UserId = userId }, cancellationToken);
 		}
 
 		public Task<IEnumerable<DispatcherPresence>> GetByDepartmentIdAsync(int departmentId)
@@ -624,10 +626,12 @@ namespace Resgrid.Repositories.DataRepository
 		public DispatcherQueueItemsRepository(IConnectionProvider connectionProvider, SqlConfiguration sqlConfiguration, IUnitOfWork unitOfWork, IQueryFactory queryFactory)
 			: base(connectionProvider, sqlConfiguration, unitOfWork, queryFactory) { }
 
-		public Task<DispatcherQueueItem> GetItemAsync(string dispatcherQueueItemId)
+		public Task<DispatcherQueueItem> GetItemAsync(string dispatcherQueueItemId) => GetItemAsync(dispatcherQueueItemId, CancellationToken.None);
+
+		public Task<DispatcherQueueItem> GetItemAsync(string dispatcherQueueItemId, CancellationToken cancellationToken)
 		{
 			return QueryFirstOrDefaultAsync<DispatcherQueueItem>(
-				$"SELECT * FROM {Tbl("DispatcherQueueItems")} WHERE {Col("DispatcherQueueItemId")} = {CaseInsensitive("Id")}", new { Id = dispatcherQueueItemId });
+				$"SELECT * FROM {Tbl("DispatcherQueueItems")} WHERE {Col("DispatcherQueueItemId")} = {CaseInsensitive("Id")}", new { Id = dispatcherQueueItemId }, cancellationToken);
 		}
 
 		public Task<IEnumerable<DispatcherQueueItem>> GetOpenForDepartmentAsync(int departmentId)
@@ -946,6 +950,23 @@ namespace Resgrid.Repositories.DataRepository
 	{
 		public DispatcherQueueEventsRepository(IConnectionProvider connectionProvider, SqlConfiguration sqlConfiguration, IUnitOfWork unitOfWork, IQueryFactory queryFactory)
 			: base(connectionProvider, sqlConfiguration, unitOfWork, queryFactory) { }
+
+		public async Task<bool> TryInsertAsync(DispatcherQueueEvent queueEvent, CancellationToken cancellationToken)
+		{
+			var table = Tbl("DispatcherQueueEvents");
+			var id = Col("DispatcherQueueEventId");
+			var columns = Cols("DispatcherQueueEventId", "DepartmentId", "DispatcherQueueItemId", "EventType", "UserId", "OccurredOn", "Detail");
+			var parameters = $"({P}Id, {P}DepartmentId, {P}DispatcherQueueItemId, {P}EventType, {P}UserId, {P}OccurredOn, {P}Detail)";
+			var sql = IsPostgres
+				? $"INSERT INTO {table} ({columns}) VALUES {parameters} ON CONFLICT ({id}) DO NOTHING"
+				: $"INSERT INTO {table} ({columns}) SELECT {parameters[1..^1]} WHERE NOT EXISTS " +
+					$"(SELECT 1 FROM {table} WITH (UPDLOCK, HOLDLOCK) WHERE {id} = {P}Id)";
+			return await ExecuteAsync(sql, new
+			{
+				Id = queueEvent.DispatcherQueueEventId, queueEvent.DepartmentId, queueEvent.DispatcherQueueItemId, queueEvent.EventType,
+				queueEvent.UserId, OccurredOn = DatabaseTimestamp(queueEvent.OccurredOn), queueEvent.Detail
+			}, cancellationToken) == 1;
+		}
 
 		public Task<IEnumerable<DispatcherQueueEvent>> GetForItemAsync(string dispatcherQueueItemId)
 		{

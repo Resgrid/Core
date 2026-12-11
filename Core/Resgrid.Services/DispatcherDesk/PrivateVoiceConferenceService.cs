@@ -18,6 +18,9 @@ public sealed class PrivateVoiceConferenceService(IDispatcherQueueItemsRepositor
 	TimeProvider clock) : IPrivateVoiceConferenceService
 {
 	private const int LivenessChecksPerTick = 4;
+	private const int RecoveriesPerTick = 4;
+	private static readonly TimeSpan ReconcileBudget = TimeSpan.FromSeconds(15);
+	private static long _recoveryCursor;
 	private static long _livenessCursor;
 	private static readonly PrivateVoiceHandoffStatus Unavailable = new(false, false, false);
 
@@ -116,7 +119,8 @@ public sealed class PrivateVoiceConferenceService(IDispatcherQueueItemsRepositor
 			}
 			if (next.Ended)
 			{
-				await NoteAsync(item, DispatcherQueueEventTypes.VoiceEnded, null, "The private conference ended.");
+				await NoteAsync(item, caller && kind == "participant-leave" ? DispatcherQueueEventTypes.VoiceEnded : DispatcherQueueEventTypes.ConferenceEnded,
+					null, "The private conference ended.");
 				await RecoverCarrierAsync(item, next, token);
 			}
 			else if (replacement && next.ReplacementJoined)
@@ -233,10 +237,13 @@ public sealed class PrivateVoiceConferenceService(IDispatcherQueueItemsRepositor
 	{
 		for (var attempt = 0; attempt < 3; attempt++)
 		{
-			var item = await items.GetItemAsync(itemId);
+			var item = await items.GetItemAsync(itemId, token);
 			var state = Read(item);
-			if (item?.IsPrivateVoice != true || item.ExternalReference != callSid || state?.Token != bridge || state.ReporterFallbackStarted)
+			if (item?.IsPrivateVoice != true || item.ExternalReference != callSid || state?.Token != bridge)
 				return false;
+			// The exit has reached the signed callback. Stop further REST redirects, but return the same Dial on a webhook replay.
+			if (state.ReporterFallbackStarted)
+				return true;
 			if (await SaveAsync(item, state with { ReporterFallbackStarted = true, ReporterRedirectPending = false }, token))
 				return true;
 		}
@@ -245,63 +252,105 @@ public sealed class PrivateVoiceConferenceService(IDispatcherQueueItemsRepositor
 
 	public async Task<int> ReconcileAsync(CancellationToken token)
 	{
+		using var budget = CancellationTokenSource.CreateLinkedTokenSource(token);
+		budget.CancelAfter(ReconcileBudget);
 		var changes = 0;
 		var now = Now;
-		var work = (await items.GetConferenceRecoveryItemsAsync(token) ?? []).Select(item => (Item: item, State: Read(item)))
-			.Where(entry => entry.State != null).ToArray();
-		var live = work.Where(entry => !entry.State.Ended && entry.State.StartedOn < now.AddSeconds(-30))
-			.OrderBy(entry => entry.Item.DispatcherQueueItemId, StringComparer.Ordinal).ToArray();
-		var offset = live.Length == 0 ? 0 : (int)((ulong)Interlocked.Add(ref _livenessCursor, LivenessChecksPerTick) % (ulong)live.Length);
-
-		foreach (var (item, state) in work)
+		try
 		{
-			token.ThrowIfCancellationRequested();
-			if (state.InviteToken != null && item.PrivateVoiceHandoffExpiresOn <= now)
+			var work = (await items.GetConferenceRecoveryItemsAsync(budget.Token) ?? []).Select(item => (Item: item, State: Read(item)))
+				.Where(entry => entry.State != null).OrderBy(entry => entry.Item.DispatcherQueueItemId, StringComparer.Ordinal).ToArray();
+			var live = work.Where(entry => !entry.State.Ended && entry.State.StartedOn < now.AddSeconds(-30)).ToArray();
+			var pending = work.Where(entry => HasPendingRecovery(entry.State) ||
+				entry.State.InviteToken != null && entry.Item.PrivateVoiceHandoffExpiresOn <= now).ToArray();
+			var liveStart = StartAt(ref _livenessCursor, live.Length);
+			var recoveryStart = StartAt(ref _recoveryCursor, pending.Length);
+
+			// Interleave the two queues so a slow recovery cannot consume all liveness checks, or vice versa.
+			for (var index = 0; index < Math.Max(Math.Min(live.Length, LivenessChecksPerTick), Math.Min(pending.Length, RecoveriesPerTick)); index++)
 			{
-				if (await ClearAsync(item.DispatcherQueueItemId, state.InviteToken, null, token))
-					changes++;
+				budget.Token.ThrowIfCancellationRequested();
+				if (index < Math.Min(pending.Length, RecoveriesPerTick))
+				{
+					Interlocked.Increment(ref _recoveryCursor);
+					var (item, state) = pending[(recoveryStart + index) % pending.Length];
+					var changed = state.InviteToken != null && item.PrivateVoiceHandoffExpiresOn <= now
+						? await ClearAsync(item.DispatcherQueueItemId, state.InviteToken, null, budget.Token)
+						: await RecoverCarrierAsync(item, state, budget.Token);
+					if (changed)
+						changes++;
+				}
+				if (index < Math.Min(live.Length, LivenessChecksPerTick))
+				{
+					Interlocked.Increment(ref _livenessCursor);
+					if (await CheckLivenessAsync(live[(liveStart + index) % live.Length].Item, budget.Token))
+						changes++;
+				}
 			}
-			else if (await RecoverCarrierAsync(item, state, token))
-				changes++;
 		}
-
-		for (var index = 0; index < Math.Min(live.Length, LivenessChecksPerTick); index++)
+		catch (OperationCanceledException) when (budget.IsCancellationRequested && !token.IsCancellationRequested)
 		{
-			token.ThrowIfCancellationRequested();
-			var (item, state) = live[(offset + index) % live.Length];
-			var endedLegs = await Task.WhenAll(carrier.IsCallTerminalAsync(item.ExternalReference, token),
-				carrier.IsCallTerminalAsync(state.OwnerLeg, token));
-			if (!endedLegs[0] && !endedLegs[1] && Connected(state))
-				continue;
-			var ended = state with
-			{
-				Ended = true, ReporterRedirectPending = !endedLegs[0] && !state.ReporterFallbackStarted, OwnerReleasePending = !endedLegs[1],
-				CancelledReplacementLeg = state.ReplacementLeg ?? state.CancelledReplacementLeg
-			};
-			ClearInvitation(item, ref ended);
-			if (!await SaveAsync(item, ended, token))
-				continue;
-
-			changes++;
-			await NoteAsync(item, DispatcherQueueEventTypes.VoiceEnded, null, "The private conference ended.");
-			await RecoverCarrierAsync(item, ended, token);
+			// Pending operations stay durable for the next desk tick.
 		}
 		return changes;
 	}
 
+	private static int StartAt(ref long cursor, int length) =>
+		length == 0 ? 0 : (int)((ulong)Interlocked.Read(ref cursor) % (ulong)length);
+
+	private static bool HasPendingRecovery(PrivateVoiceConference state) => state.ReporterRedirectPending || state.OwnerReleasePending ||
+		state.CancelledReplacementLeg != null || state.PreviousLeg != null;
+
+	private async Task<bool> CheckLivenessAsync(DispatcherQueueItem item, CancellationToken token)
+	{
+		item = await items.GetItemAsync(item.DispatcherQueueItemId, token);
+		var state = Read(item);
+		if (state is not { Ended: false })
+			return false;
+
+		var terminal = await Task.WhenAll(carrier.IsCallTerminalAsync(item.ExternalReference, token),
+			carrier.IsCallTerminalAsync(state.OwnerLeg, token));
+		if (!terminal[0] && !terminal[1])
+		{
+			if (Connected(state) || state.ConferenceSid == null)
+				return false;
+
+			var joined = await Task.WhenAll(
+				state.CallerJoined ? Task.FromResult(true) : carrier.IsConferenceParticipantAsync(state.ConferenceSid, item.ExternalReference, token),
+				state.OwnerJoined ? Task.FromResult(true) : carrier.IsConferenceParticipantAsync(state.ConferenceSid, state.OwnerLeg, token));
+			var next = state with { CallerJoined = joined[0], OwnerJoined = joined[1] };
+			if (next == state || !await SaveAsync(item, next, token))
+				return false;
+			if (Connected(next))
+				await NoteAsync(item, DispatcherQueueEventTypes.VoiceConnected, item.AssignedUserId, "The carrier connected the reporter and dispatcher.", token);
+			return true;
+		}
+
+		var ended = state with
+		{
+			Ended = true, ReporterRedirectPending = !terminal[0] && !state.ReporterFallbackStarted, OwnerReleasePending = !terminal[1],
+			CancelledReplacementLeg = state.ReplacementLeg ?? state.CancelledReplacementLeg
+		};
+		ClearInvitation(item, ref ended);
+		if (!await SaveAsync(item, ended, token))
+			return false;
+		await NoteAsync(item, terminal[0] ? DispatcherQueueEventTypes.VoiceEnded : DispatcherQueueEventTypes.ConferenceEnded,
+			null, "The private conference ended.", token);
+		return true;
+	}
+
 	private async Task<bool> RecoverCarrierAsync(DispatcherQueueItem item, PrivateVoiceConference state, CancellationToken token)
 	{
-		if (!state.ReporterRedirectPending && !state.OwnerReleasePending && state.CancelledReplacementLeg == null && state.PreviousLeg == null)
+		if (!HasPendingRecovery(state))
 			return false;
-		var current = await items.GetItemAsync(item.DispatcherQueueItemId);
+		var current = await items.GetItemAsync(item.DispatcherQueueItemId, token);
 		var pending = Read(current);
 		if (pending?.Token != state.Token)
 			return false;
 
 		var redirected = pending.ReporterRedirectPending &&
 			(await carrier.IsCallTerminalAsync(current.ExternalReference, token) ||
-				await carrier.RedirectCallAsync(current.ExternalReference,
-					Url(DispatcherVoiceRoutes.ConferenceCallerExit, current.DispatcherQueueItemId, "bridge", pending.Token), token));
+				await RedirectReporterAsync(current, pending, token));
 		var ownerReleased = pending.OwnerReleasePending && await ReleaseLegAsync(pending.OwnerLeg, token);
 		var replacementReleased = pending.CancelledReplacementLeg != null && await ReleaseLegAsync(pending.CancelledReplacementLeg, token);
 		var previousReleased = pending.PreviousLeg != null && await ReleaseLegAsync(pending.PreviousLeg, token);
@@ -311,7 +360,7 @@ public sealed class PrivateVoiceConferenceService(IDispatcherQueueItemsRepositor
 		using var reconcile = new CancellationTokenSource(TimeSpan.FromSeconds(5));
 		for (var attempt = 0; attempt < 3; attempt++)
 		{
-			current = await items.GetItemAsync(item.DispatcherQueueItemId);
+			current = await items.GetItemAsync(item.DispatcherQueueItemId, reconcile.Token);
 			var latest = Read(current);
 			if (latest?.Token != pending.Token)
 				return false;
@@ -327,6 +376,14 @@ public sealed class PrivateVoiceConferenceService(IDispatcherQueueItemsRepositor
 				return true;
 		}
 		return false;
+	}
+
+	private async Task<bool> RedirectReporterAsync(DispatcherQueueItem item, PrivateVoiceConference pending, CancellationToken token)
+	{
+		var latest = Read(await items.GetItemAsync(item.DispatcherQueueItemId, token));
+		return latest?.Token == pending.Token && latest.ReporterRedirectPending && !latest.ReporterFallbackStarted &&
+			await carrier.RedirectCallAsync(item.ExternalReference,
+				Url(DispatcherVoiceRoutes.ConferenceCallerExit, item.DispatcherQueueItemId, "bridge", pending.Token), token);
 	}
 
 	private async Task<bool> ReleaseLegAsync(string leg, CancellationToken token) =>
@@ -387,10 +444,10 @@ public sealed class PrivateVoiceConferenceService(IDispatcherQueueItemsRepositor
 		return await items.TryUpdateAsync(item, item.Version, token);
 	}
 
-	private async Task NoteAsync(DispatcherQueueItem item, DispatcherQueueEventTypes type, string user, string text)
+	private async Task NoteAsync(DispatcherQueueItem item, DispatcherQueueEventTypes type, string user, string text, CancellationToken token = default)
 	{
-		try { await routing.RecordVoiceEventAsync(item, type, user, text, CancellationToken.None); }
-		catch (Exception error) { Logging.LogException(error, "The Desk could not publish a private conference update."); }
+		try { await routing.RecordVoiceEventAsync(item, type, user, text, token); }
+		catch (Exception error) when (error is not OperationCanceledException || !token.IsCancellationRequested) { Logging.LogException(error, "The Desk could not publish a private conference update."); }
 	}
 
 	private static void ClearInvitation(DispatcherQueueItem item, ref PrivateVoiceConference state)

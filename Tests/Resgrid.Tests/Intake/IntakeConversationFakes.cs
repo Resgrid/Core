@@ -259,6 +259,18 @@ namespace Resgrid.Tests.Intake
 		/// <summary>The conversations the provider-id lookup joins to (as the repository's join on IntakeConversations does).</summary>
 		public FakeIntakeConversationsRepository Conversations { get; set; }
 
+		private readonly Dictionary<string, string[]> _stopTargets = new(StringComparer.Ordinal);
+
+		public Task<string[]> ClaimStopTargetsAsync(string receiptId, string[] threadIds, CancellationToken token)
+		{
+			lock (_stopTargets)
+			{
+				if (_stopTargets.TryAdd(receiptId, threadIds))
+					return Task.FromResult(threadIds);
+				return Task.FromResult(_stopTargets[receiptId]);
+			}
+		}
+
 		public Task<IReadOnlyList<IntakeConversation>> GetThreadsForInboundProviderIdAsync(int channelType, string participantAddress, string providerMessageId) =>
 			Task.FromResult<IReadOnlyList<IntakeConversation>>(Conversations?.Rows.Where(thread => thread.ChannelType == channelType &&
 				string.Equals(thread.ParticipantAddress, participantAddress, StringComparison.OrdinalIgnoreCase) &&

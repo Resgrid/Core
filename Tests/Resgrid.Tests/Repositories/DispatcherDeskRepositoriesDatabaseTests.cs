@@ -183,6 +183,34 @@ namespace Resgrid.Tests.Repositories
 		};
 
 		[Test]
+		public async Task Staged_sms_expiry_is_available_on_the_latest_revision()
+		{
+			var (connections, configuration, queries) = Parts();
+			using var unit = new UnitOfWork(connections);
+			var evidence = new HostedDispatchLanguageEvidenceRepository(connections, configuration, unit, queries);
+			var row = new HostedDispatchLanguageEvidenceRow(0, "unassignedSms/" + Guid.NewGuid().ToString("N"), 1, "synthetic-staged") { ExpiresOnUtc = Now.AddDays(1) };
+
+			(await evidence.TryAppendAsync(row, null, CancellationToken.None)).Should().BeTrue();
+			var latest = await evidence.LatestAsync(0, row.SubjectKey, CancellationToken.None);
+			latest.ExpiresOnUtc.Should().Be(row.ExpiresOnUtc);
+		}
+
+		[Test]
+		public async Task An_inbound_message_event_is_recorded_only_once()
+		{
+			var queueEvent = new DispatcherQueueEvent
+			{
+				DispatcherQueueEventId = Guid.NewGuid().ToString("D"), DepartmentId = 512,
+				DispatcherQueueItemId = Guid.NewGuid().ToString("D"), EventType = (int)DispatcherQueueEventTypes.MessageReceived, OccurredOn = Now
+			};
+
+			var results = await Task.WhenAll(Events().TryInsertAsync(queueEvent, CancellationToken.None),
+				Events().TryInsertAsync(queueEvent, CancellationToken.None));
+			results.Count(saved => saved).Should().Be(1);
+			(await Events().GetForItemAsync(queueEvent.DispatcherQueueItemId)).Should().ContainSingle();
+		}
+
+		[Test]
 		public async Task Hosted_retention_preserves_holds_and_rejects_late_writes_after_expiry()
 		{
 			const int department = 511;

@@ -46,7 +46,9 @@ namespace Resgrid.Services
 		}
 
 		public Task OnParticipantMessageAsync(IntakeConversation conversation, IntakeConversationMessage message, CancellationToken cancellationToken) =>
-			RunAsync("participant message", conversation, () => _routingService.Value.OnIntakeParticipantMessageAsync(conversation, cancellationToken));
+			Guid.TryParse(message?.IntakeConversationMessageId, out _)
+				? _routingService.Value.OnIntakeParticipantMessageAsync(conversation, message.IntakeConversationMessageId, cancellationToken)
+				: RunAsync("participant message", conversation, () => _routingService.Value.OnIntakeParticipantMessageAsync(conversation, cancellationToken));
 
 		public Task OnDispatcherConnectedAsync(IntakeConversation conversation, string userId, CancellationToken cancellationToken) =>
 			RunAsync("dispatcher connected", conversation, () => _routingService.Value.OnIntakeDispatcherConnectedAsync(conversation, userId, cancellationToken));

@@ -53,11 +53,11 @@ public sealed class PrivateVoiceConferenceController(IPrivateVoiceConferenceServ
 		try
 		{
 			if (!await conferences.TryBeginReporterFallbackAsync(itemId, bridge, item.ExternalReference, HttpContext.RequestAborted))
-				return Twiml(new VoiceResponse());
+				return Twiml(PrivateDeskVoiceTwiml.Unavailable());
 		}
 		catch (Exception error) when (error is not OperationCanceledException || !HttpContext.RequestAborted.IsCancellationRequested)
 		{
-			Framework.Logging.LogException(error, $"Could not record the staffed fallback for private conference {itemId}.");
+			Framework.Logging.LogStructuredError(error, "{Operation} could not record the fallback for private conference {ItemId}.", nameof(CallerExit), itemId);
 		}
 
 		// A call already attached to the queue item remains assigned to its dispatcher.
@@ -68,11 +68,11 @@ public sealed class PrivateVoiceConferenceController(IPrivateVoiceConferenceServ
 			{
 				var latest = await items.GetItemAsync(itemId);
 				overflowed = latest != null && (latest.State == (int)DispatcherQueueItemStates.Overflowed ||
-					await routing.TryMarkOverflowedAsync(latest, "The caller left the private conference for the staffed fallback.", HttpContext.RequestAborted));
+					await routing.TryMarkOverflowedAsync(latest, "The reporter was routed from the private conference to the staffed fallback.", HttpContext.RequestAborted));
 			}
 			catch (Exception error) when (error is not OperationCanceledException || !HttpContext.RequestAborted.IsCancellationRequested)
 			{
-				Framework.Logging.LogException(error, $"Could not record private conference overflow for queue item {itemId}.");
+				Framework.Logging.LogStructuredError(error, "{Operation} could not record overflow for private conference {ItemId}.", nameof(CallerExit), itemId);
 			}
 		}
 		return Twiml(PrivateDeskVoiceTwiml.DialFallback(fallback, item.TargetAddress, overflowed || item.CallId.HasValue ? itemId : null));

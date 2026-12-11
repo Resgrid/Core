@@ -18,9 +18,11 @@
   const formatter = new Intl.NumberFormat(document.documentElement.lang);
   position.hidden = false;
   let ageTimer;
+  let updateAge;
   let active = true;
   const onClick = () => {
     clearInterval(ageTimer);
+    updateAge = null;
     for (const field of ['Latitude', 'Longitude', 'Accuracy', 'Measured']) fields.namedItem(field).value = '';
     position.disabled = true;
     fix.textContent = '';
@@ -30,12 +32,12 @@
       fields.namedItem('Longitude').value = coords.longitude.toFixed(7);
       fields.namedItem('Accuracy').value = coords.accuracy.toFixed(1);
       fields.namedItem('Measured').value = new Date(timestamp).toISOString();
-      const show = () => {
+      updateAge = () => {
         const age = formatter.format(Math.max(0, Math.round((Date.now() - timestamp) / 1000)));
         fix.textContent = `${coords.latitude.toFixed(5)}, ${coords.longitude.toFixed(5)} · ${fix.dataset.accuracy} ±${formatter.format(Math.round(coords.accuracy))} m · ${fix.dataset.age} ${age} s`;
       };
-      show();
-      ageTimer = setInterval(show, 1000);
+      updateAge();
+      ageTimer = setInterval(updateAge, 1000);
       position.disabled = false;
     }, () => {
       if (!active) return;
@@ -52,6 +54,10 @@
   window.addEventListener('pageshow', (event) => {
     if (!event.persisted) return;
     active = true;
+    if (updateAge) {
+      updateAge();
+      ageTimer = setInterval(updateAge, 1000);
+    }
     position.disabled = false;
     position.addEventListener('click', onClick);
   });

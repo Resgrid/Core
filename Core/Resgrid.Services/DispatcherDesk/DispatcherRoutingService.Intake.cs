@@ -75,7 +75,10 @@ namespace Resgrid.Services
 			return result;
 		}
 
-		public async Task OnIntakeParticipantMessageAsync(IntakeConversation conversation, CancellationToken cancellationToken = default)
+		public Task OnIntakeParticipantMessageAsync(IntakeConversation conversation, CancellationToken cancellationToken = default) =>
+			OnIntakeParticipantMessageAsync(conversation, null, cancellationToken);
+
+		public async Task OnIntakeParticipantMessageAsync(IntakeConversation conversation, string messageId, CancellationToken cancellationToken)
 		{
 			var item = await FindIntakeItemAsync(conversation);
 			if (item == null)
@@ -90,7 +93,18 @@ namespace Resgrid.Services
 
 			var now = UtcNow();
 			await TouchAsync(item, now, CancellationToken.None);
-			await AddEventAsync(item, DispatcherQueueEventTypes.MessageReceived, null, null, now, CancellationToken.None);
+			if (Guid.TryParse(messageId, out var inboundId))
+			{
+				var inserted = await _eventsRepository.TryInsertAsync(new DispatcherQueueEvent
+				{
+					DispatcherQueueEventId = inboundId.ToString("D"), DepartmentId = item.DepartmentId,
+					DispatcherQueueItemId = item.DispatcherQueueItemId, EventType = (int)DispatcherQueueEventTypes.MessageReceived, OccurredOn = now
+				}, CancellationToken.None);
+				if (!inserted)
+					return;
+			}
+			else
+				await AddEventAsync(item, DispatcherQueueEventTypes.MessageReceived, null, null, now, CancellationToken.None);
 
 			// The text itself stays in the call's notes (ADP-protected); the push only says there is a new message.
 			if (item.State == (int)DispatcherQueueItemStates.Accepted && !string.IsNullOrWhiteSpace(item.AssignedUserId))

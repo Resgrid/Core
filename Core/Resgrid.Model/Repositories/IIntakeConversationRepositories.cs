@@ -97,6 +97,8 @@ namespace Resgrid.Model.Repositories
 		/// The inbound row a thread of this participant (any department, any state) recorded for <paramref name="providerMessageId"/>, or null:
 		/// a provider's redelivery of a text stays with the thread it was first recorded on.
 		/// </summary>
+		Task<string[]> ClaimStopTargetsAsync(string receiptId, string[] threadIds, CancellationToken token);
+
 		Task<IReadOnlyList<IntakeConversation>> GetThreadsForInboundProviderIdAsync(int channelType, string participantAddress, string providerMessageId);
 		Task<IntakeConversationMessage> GetInboundByProviderIdAsync(int channelType, string participantAddress, string providerMessageId);
 

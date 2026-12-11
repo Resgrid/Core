@@ -600,6 +600,12 @@ Vigencia de la aprobación del despliegue — {8}</value>
   <data name="SmsEvidence.Inbound" xml:space="preserve"><value>Mensaje original</value></data>
   <data name="SmsEvidence.Translation" xml:space="preserve"><value>Evento de traducción</value></data>
   <data name="SmsEvidence.Reply" xml:space="preserve"><value>Evento de respuesta</value></data>
+  <data name="SmsEvidence.Delivery.Pending" xml:space="preserve"><value>Pendiente</value></data>
+  <data name="SmsEvidence.Delivery.CarrierAccepted" xml:space="preserve"><value>Aceptado por el operador</value></data>
+  <data name="SmsEvidence.Delivery.Refused" xml:space="preserve"><value>Rechazado</value></data>
+  <data name="SmsEvidence.Delivery.Unconfirmed" xml:space="preserve"><value>Entrega sin confirmar</value></data>
+  <data name="SmsEvidence.Delivery.Delivered" xml:space="preserve"><value>Entregado</value></data>
+  <data name="SmsEvidence.Delivery.DeliveryFailed" xml:space="preserve"><value>Error de entrega</value></data>
   <data name="ReporterLocation.SiteCode" xml:space="preserve"><value>Código publicado del sitio</value></data>
   <data name="SiteDirectory.Title" xml:space="preserve"><value>Directorio de sitios para avisos</value></data>
   <data name="SiteDirectory.New" xml:space="preserve"><value>Nuevo código de sitio</value></data>

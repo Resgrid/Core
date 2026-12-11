@@ -152,7 +152,7 @@ public sealed class HostedDispatchSmsConsentService(IHostedDispatchLanguageAppro
 
 	public async Task RecordInboundAsync(IntakeConversation thread, IntakeConversationMessage message, string original, CancellationToken cancellationToken)
 	{
-		if (thread?.ChannelType != (int)IntakeChannelTypes.Sms || !thread.IsOpen || thread.OptedOut ||
+		if (thread?.ChannelType != (int)IntakeChannelTypes.Sms ||
 			!thread.CallId.HasValue || message?.CallNoteId == null || string.IsNullOrWhiteSpace(message.ProviderMessageId) ||
 			!Guid.TryParse(message.IntakeConversationMessageId, out _) || !Guid.TryParse(thread.IntakeConversationId, out _))
 			return;
@@ -167,7 +167,7 @@ public sealed class HostedDispatchSmsConsentService(IHostedDispatchLanguageAppro
 			return;
 		}
 
-		if (!Enabled || prior?.Kind == EntryKind.OriginalOnly)
+		if (!thread.IsOpen || thread.OptedOut || !Enabled || prior?.Kind == EntryKind.OriginalOnly)
 			return;
 
 		var grant = await GrantAsync(thread, cancellationToken);
@@ -267,7 +267,18 @@ public sealed class HostedDispatchSmsConsentService(IHostedDispatchLanguageAppro
 		{
 			// The revision guard leaves a newer attempt or a committed translation intact.
 			if (!completed)
-				await AppendAsync(Next(attempt, EntryKind.TranslationFailed), null, CancellationToken.None);
+			{
+				using var cleanup = new CancellationTokenSource(TimeSpan.FromSeconds(3));
+				try
+				{
+					await AppendAsync(Next(attempt, EntryKind.TranslationFailed), null, cleanup.Token);
+				}
+				catch (Exception error)
+				{
+					Framework.Logging.LogStructuredError(error, "Could not finalize SMS translation attempt {AttemptId} in department {DepartmentId}.",
+						attempt.Id, attempt.DepartmentId);
+				}
+			}
 		}
 	}, null, cancellationToken);
 

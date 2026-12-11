@@ -75,7 +75,7 @@ public sealed class ReviewedSmsDeliveryService(IHostedDispatchLanguageEvidenceRe
 	}
 
 	public static Uri CallbackUrl(int departmentId, string id) => Guid.TryParseExact(id, "N", out _)
-		? new Uri($"{DispatcherVoiceRoutes.BaseUrl}/api/Twilio/{CallbackRoute}?department={departmentId}&id={id}") : null;
+		? new Uri($"{DispatcherVoiceRoutes.BaseUrl}/api/Twilio/{CallbackRoute}?department={departmentId}&id={id}#rp=5xx,ct,rt") : null;
 
 	private async Task<Delivery> ReadEntryAsync(int departmentId, string id, CancellationToken token)
 	{

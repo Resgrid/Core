@@ -108,8 +108,16 @@ namespace Resgrid.Providers.Messaging
 			}
 		}
 
-		public async Task<bool> SendAsync(int departmentId, string userId, string title, string body, string eventCode, PushSoundTypes sound,
-			CancellationToken cancellationToken = default)
+		public Task<bool> SendAsync(int departmentId, string userId, string title, string body, string eventCode, PushSoundTypes sound,
+			CancellationToken cancellationToken = default) =>
+			SendCoreAsync(departmentId, userId, title, body, eventCode, sound, null, cancellationToken);
+
+		public Task<bool> SendIdempotentAsync(int departmentId, string userId, string title, string body, string eventCode, PushSoundTypes sound,
+			string deliveryId, CancellationToken cancellationToken = default) =>
+			SendCoreAsync(departmentId, userId, title, body, eventCode, sound, deliveryId, cancellationToken);
+
+		private async Task<bool> SendCoreAsync(int departmentId, string userId, string title, string body, string eventCode, PushSoundTypes sound,
+			string deliveryId, CancellationToken cancellationToken)
 		{
 			if (string.IsNullOrWhiteSpace(userId) || string.IsNullOrWhiteSpace(eventCode) || cancellationToken.IsCancellationRequested)
 				return false;
@@ -123,7 +131,9 @@ namespace Resgrid.Providers.Messaging
 					return false;
 				}
 
-				return await _novuProvider.SendDispatchUserDeskPush(title ?? string.Empty, body ?? string.Empty, userId, code, eventCode, SoundType(sound));
+				return deliveryId == null
+					? await _novuProvider.SendDispatchUserDeskPush(title ?? string.Empty, body ?? string.Empty, userId, code, eventCode, SoundType(sound))
+					: await _novuProvider.SendDispatchUserDeskPush(title ?? string.Empty, body ?? string.Empty, userId, code, eventCode, SoundType(sound), deliveryId);
 			}
 			catch (Exception ex)
 			{

@@ -600,6 +600,12 @@ Godkännandet för driftsättningen upphör — {8}</value>
   <data name="SmsEvidence.Inbound" xml:space="preserve"><value>Ursprungligt meddelande</value></data>
   <data name="SmsEvidence.Translation" xml:space="preserve"><value>Översättningshändelse</value></data>
   <data name="SmsEvidence.Reply" xml:space="preserve"><value>Svarshändelse</value></data>
+  <data name="SmsEvidence.Delivery.Pending" xml:space="preserve"><value>Väntar</value></data>
+  <data name="SmsEvidence.Delivery.CarrierAccepted" xml:space="preserve"><value>Accepterad av operatören</value></data>
+  <data name="SmsEvidence.Delivery.Refused" xml:space="preserve"><value>Avvisad</value></data>
+  <data name="SmsEvidence.Delivery.Unconfirmed" xml:space="preserve"><value>Leverans ej bekräftad</value></data>
+  <data name="SmsEvidence.Delivery.Delivered" xml:space="preserve"><value>Levererad</value></data>
+  <data name="SmsEvidence.Delivery.DeliveryFailed" xml:space="preserve"><value>Leveransen misslyckades</value></data>
   <data name="ReporterLocation.SiteCode" xml:space="preserve"><value>Skyltad platskod</value></data>
   <data name="SiteDirectory.Title" xml:space="preserve"><value>Platsregister för rapporter</value></data>
   <data name="SiteDirectory.New" xml:space="preserve"><value>Ny platskod</value></data>

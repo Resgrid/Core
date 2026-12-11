@@ -600,6 +600,12 @@ Ablauf der Bereitstellungsgenehmigung — {8}</value>
   <data name="SmsEvidence.Inbound" xml:space="preserve"><value>Originalnachricht</value></data>
   <data name="SmsEvidence.Translation" xml:space="preserve"><value>Übersetzungsereignis</value></data>
   <data name="SmsEvidence.Reply" xml:space="preserve"><value>Antwortereignis</value></data>
+  <data name="SmsEvidence.Delivery.Pending" xml:space="preserve"><value>Ausstehend</value></data>
+  <data name="SmsEvidence.Delivery.CarrierAccepted" xml:space="preserve"><value>Vom Mobilfunkanbieter angenommen</value></data>
+  <data name="SmsEvidence.Delivery.Refused" xml:space="preserve"><value>Abgelehnt</value></data>
+  <data name="SmsEvidence.Delivery.Unconfirmed" xml:space="preserve"><value>Zustellung unbestätigt</value></data>
+  <data name="SmsEvidence.Delivery.Delivered" xml:space="preserve"><value>Zugestellt</value></data>
+  <data name="SmsEvidence.Delivery.DeliveryFailed" xml:space="preserve"><value>Zustellung fehlgeschlagen</value></data>
   <data name="ReporterLocation.SiteCode" xml:space="preserve"><value>Ausgehängter Standortcode</value></data>
   <data name="SiteDirectory.Title" xml:space="preserve"><value>Standortverzeichnis für Meldungen</value></data>
   <data name="SiteDirectory.New" xml:space="preserve"><value>Neuer Standortcode</value></data>

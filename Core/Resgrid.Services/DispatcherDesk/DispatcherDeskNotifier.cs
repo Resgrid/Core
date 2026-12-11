@@ -55,7 +55,7 @@ namespace Resgrid.Services
 					PushSoundTypes.ModernDeskQueueAlert, honourBreak: true, cancellationToken);
 		}
 
-		public async Task<bool> NotifyLanguageMatchAsync(DispatcherQueueItem item, string userId, CancellationToken cancellationToken = default)
+		public async Task<bool> NotifyLanguageMatchAsync(DispatcherQueueItem item, string userId, string deliveryId, CancellationToken cancellationToken = default)
 		{
 			if (!string.Equals(item?.AssignedUserId, userId, StringComparison.OrdinalIgnoreCase) ||
 				string.IsNullOrWhiteSpace(userId) || item.State != (int)DispatcherQueueItemStates.Accepted)
@@ -65,7 +65,7 @@ namespace Resgrid.Services
 				if (!await _dispatchAccessService.CanUseDispatchAsync(item.DepartmentId, userId))
 					return false;
 				return await SendCoreAsync(item.DepartmentId, userId, "Language match available", "Open the Desk to check handoff options.",
-					ItemCode(item), PushSoundTypes.ModernDeskMessage, honourBreak: true, cancellationToken) == PushOutcomes.Accepted;
+					ItemCode(item), PushSoundTypes.ModernDeskMessage, honourBreak: true, cancellationToken, deliveryId) == PushOutcomes.Accepted;
 			}
 			catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
 			{
@@ -237,16 +237,19 @@ namespace Resgrid.Services
 		}
 
 		private async Task<PushOutcomes> SendCoreAsync(int departmentId, string userId, string title, string body, string eventCode, PushSoundTypes sound,
-			bool honourBreak, CancellationToken cancellationToken)
+			bool honourBreak, CancellationToken cancellationToken, string deliveryId = null)
 		{
 			try
 			{
 				if (honourBreak && await IsOnSuppressedBreakAsync(departmentId, userId))
 					return PushOutcomes.HeldBack;
 
-				return await _pushProvider.SendAsync(departmentId, userId, Truncate(title, 120), Truncate(body, 240), eventCode, sound, cancellationToken)
-					? PushOutcomes.Accepted
-					: PushOutcomes.Failed;
+				title = Truncate(title, 120);
+				body = Truncate(body, 240);
+				var accepted = deliveryId == null
+					? await _pushProvider.SendAsync(departmentId, userId, title, body, eventCode, sound, cancellationToken)
+					: await _pushProvider.SendIdempotentAsync(departmentId, userId, title, body, eventCode, sound, deliveryId, cancellationToken);
+				return accepted ? PushOutcomes.Accepted : PushOutcomes.Failed;
 			}
 			catch (Exception ex)
 			{

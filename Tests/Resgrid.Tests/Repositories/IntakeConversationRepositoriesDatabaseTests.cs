@@ -116,8 +116,8 @@ namespace Resgrid.Tests.Repositories
 
 			var source = new Mock<IMigrationSource>();
 			source.Setup(s => s.GetMigrations()).Returns(IsPostgres
-				? new IMigration[] { new M0323_AddIntakeChannelsAndDedicatedNumbersPg(), new M0325_AddIntakeConversationsPg() }
-				: new IMigration[] { new M0323_AddIntakeChannelsAndDedicatedNumbers(), new M0325_AddIntakeConversations() });
+				? new IMigration[] { new M0323_AddIntakeChannelsAndDedicatedNumbersPg(), new M0325_AddIntakeConversationsPg(), new M0486_PersistIntakeSmsRoutingPg() }
+				: new IMigration[] { new M0323_AddIntakeChannelsAndDedicatedNumbers(), new M0325_AddIntakeConversations(), new M0486_PersistIntakeSmsRouting() });
 			_runner = new ServiceCollection().AddFluentMigratorCore().ConfigureRunner(r =>
 			{
 				if (IsPostgres) r.AddPostgres(); else r.AddSqlServer();
@@ -172,6 +172,30 @@ namespace Resgrid.Tests.Repositories
 				? "INSERT INTO calls (callid, departmentid, state, isdeleted) VALUES (@Id, @Department, @State, @Deleted)"
 				: "INSERT INTO [Calls] ([CallId], [DepartmentId], [State], [IsDeleted]) VALUES (@Id, @Department, @State, @Deleted)",
 				new { Id = callId, Department = DepartmentId, State = state, Deleted = deleted });
+		}
+
+		[Test]
+		public async Task Private_intake_preference_survives_a_database_reload()
+		{
+			var thread = Thread();
+			thread.FirstOfferLanguage = "es";
+			(await Conversations().TryInsertOpenAsync(thread)).Should().BeTrue();
+
+			var reloaded = await Conversations().GetLatestForCallAsync(DepartmentId, thread.CallId.Value);
+			reloaded.FirstOfferLanguage.Should().Be("es");
+			reloaded.Handler.Should().Be((int)IntakeConversationHandlers.Unassisted);
+		}
+
+		[Test]
+		public async Task Stop_retries_reuse_all_original_targets_even_when_candidates_change()
+		{
+			var id = new string('A', 64);
+			var first = Guid.NewGuid().ToString("D");
+			var second = Guid.NewGuid().ToString("D");
+			var openedAfterStop = Guid.NewGuid().ToString("D");
+
+			(await Messages().ClaimStopTargetsAsync(id, [first, second], CancellationToken.None)).Should().Equal(first, second);
+			(await Messages().ClaimStopTargetsAsync(id, [openedAfterStop], CancellationToken.None)).Should().Equal(first, second);
 		}
 
 		[Test]

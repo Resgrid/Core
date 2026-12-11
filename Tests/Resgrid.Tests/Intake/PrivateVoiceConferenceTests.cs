@@ -27,6 +27,7 @@ public sealed class PrivateVoiceConferenceTests
 	private DispatcherQueueItem _item;
 	private PrivateVoiceConferenceService _service;
 	private Mock<IDispatcherVoiceProvider> _carrier;
+	private Mock<IDispatcherRoutingService> _routing;
 	private (bool Enabled, string Audio, string Base) _previous;
 
 	[SetUp]
@@ -62,6 +63,10 @@ public sealed class PrivateVoiceConferenceTests
 				_item = item;
 				return true;
 			});
+		repository.Setup(x => x.GetItemAsync(_item.DispatcherQueueItemId, It.IsAny<CancellationToken>()))
+			.Returns(() => repository.Object.GetItemAsync(_item.DispatcherQueueItemId));
+		repository.Setup(x => x.GetConferenceRecoveryItemsAsync(It.IsAny<CancellationToken>()))
+			.ReturnsAsync(() => new[] { _item });
 		var access = new Mock<IDispatchAccessService>();
 		access.Setup(x => x.CanUseDispatchAsync(9, Owner.UserId)).ReturnsAsync(true);
 		var voice = new Mock<IDispatcherVoiceService>();
@@ -74,7 +79,8 @@ public sealed class PrivateVoiceConferenceTests
 		_carrier.Setup(x => x.RedirectCallAsync(Reporter, It.IsAny<string>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
 		_carrier.Setup(x => x.PlaceCallAsync("+15555550122", _item.TargetAddress, It.IsAny<string>(), It.IsAny<string>(), 18, It.IsAny<CancellationToken>()))
 			.ReturnsAsync(Replacement);
-		_service = new PrivateVoiceConferenceService(repository.Object, Mock.Of<IDispatcherRoutingService>(), _carrier.Object, voice.Object,
+		_routing = new Mock<IDispatcherRoutingService>();
+		_service = new PrivateVoiceConferenceService(repository.Object, _routing.Object, _carrier.Object, voice.Object,
 			presence.Object, access.Object, TimeProvider.System);
 	}
 
@@ -119,7 +125,7 @@ public sealed class PrivateVoiceConferenceTests
 	}
 
 	[Test]
-	public async Task Recovery_redirect_is_acknowledged_and_only_one_callback_can_start_staffed_fallback()
+	public async Task Recovery_redirect_is_acknowledged_and_replayed_callbacks_can_return_the_staffed_fallback()
 	{
 		var bridge = await ConnectAsync();
 		var itemId = _item.DispatcherQueueItemId;
@@ -129,7 +135,29 @@ public sealed class PrivateVoiceConferenceTests
 		State().ReporterRedirectPending.Should().BeFalse();
 		_carrier.Verify(x => x.RedirectCallAsync(Reporter, It.Is<string>(url => url.Contains(DispatcherVoiceRoutes.ConferenceCallerExit)), It.IsAny<CancellationToken>()), Times.Once);
 		(await _service.TryBeginReporterFallbackAsync(itemId, bridge.Token, Reporter, Ct)).Should().BeTrue();
-		(await _service.TryBeginReporterFallbackAsync(itemId, bridge.Token, Reporter, Ct)).Should().BeFalse();
+		(await _service.TryBeginReporterFallbackAsync(itemId, bridge.Token, Reporter, Ct)).Should().BeTrue();
+	}
+
+	[Test]
+	public async Task A_missing_join_callback_cannot_end_a_call_and_a_terminal_owner_is_not_a_caller_hangup()
+	{
+		var bridge = await _service.StartAsync(_item, Owner.UserId, OwnerLeg, Ct);
+		await _service.ObserveAsync(_item.DispatcherQueueItemId, bridge.Token, Conference, Reporter, "participant-join", Ct);
+		_item.PrivateVoiceConferenceState = JsonSerializer.Serialize(State() with { StartedOn = DateTime.UtcNow.AddMinutes(-1) });
+
+		(await _service.ReconcileAsync(Ct)).Should().Be(0);
+		State().Ended.Should().BeFalse();
+		_carrier.Setup(x => x.IsConferenceParticipantAsync(Conference, OwnerLeg, It.IsAny<CancellationToken>())).ReturnsAsync(true);
+		(await _service.ReconcileAsync(Ct)).Should().Be(1);
+		State().OwnerJoined.Should().BeTrue();
+
+		_carrier.Setup(x => x.IsCallTerminalAsync(OwnerLeg, It.IsAny<CancellationToken>())).ReturnsAsync(true);
+		(await _service.ReconcileAsync(Ct)).Should().Be(1);
+		State().ReporterRedirectPending.Should().BeTrue();
+		_routing.Verify(x => x.RecordVoiceEventAsync(It.IsAny<DispatcherQueueItem>(), DispatcherQueueEventTypes.ConferenceEnded,
+			null, It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Once);
+		_routing.Verify(x => x.RecordVoiceEventAsync(It.IsAny<DispatcherQueueItem>(), DispatcherQueueEventTypes.VoiceEnded,
+			null, It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
 	}
 
 	private async Task<PrivateVoiceConference> ConnectAsync()

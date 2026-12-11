@@ -29,6 +29,9 @@ public sealed record HostedSmsEvidencePage(int CallId, string ThreadId, IReadOnl
 /// <summary>An append-only, sealed entry. Subject keys distinguish member acknowledgments, threads and message evidence.</summary>
 public sealed record HostedDispatchLanguageEvidenceRow(int DepartmentId, string SubjectKey, int Revision, string Evidence)
 {
+	public HostedDispatchLanguageEvidenceRow(int departmentId, string subjectKey, int revision, string evidence, DateTime? expiresOnUtc)
+		: this(departmentId, subjectKey, revision, evidence) => ExpiresOnUtc = expiresOnUtc;
+
 	public int? CallId { get; init; }
 	public string InteractionKey { get; init; }
 	public DateTime? RecordedOnUtc { get; init; }

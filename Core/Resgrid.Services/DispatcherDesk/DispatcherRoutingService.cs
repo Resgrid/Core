@@ -934,8 +934,17 @@ namespace Resgrid.Services
 				return;
 			var threadIds = assigned.Select(DispatcherRoutingPolicy.IntakeConversationIdOf).Where(id => id != null)
 				.Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
-			var threads = threadIds.Length == 0 || IntakeConversations == null ? [] :
-				await IntakeConversations.GetByIdsAsync(departmentId, threadIds, token) ?? [];
+			IReadOnlyList<IntakeConversation> threads = [];
+			try
+			{
+				if (threadIds.Length != 0 && IntakeConversations is { } intake)
+					threads = await intake.GetByIdsAsync(departmentId, threadIds, token) ?? [];
+			}
+			catch (Exception error) when (error is not OperationCanceledException || !token.IsCancellationRequested)
+			{
+				Logging.LogStructuredError(error, "{Operation} could not load the SMS batch for department {DepartmentId}.",
+					nameof(CheckLanguageAvailabilityAsync), departmentId);
+			}
 			var byId = threads.ToDictionary(thread => thread.IntakeConversationId, StringComparer.OrdinalIgnoreCase);
 			foreach (var item in assigned)
 			{

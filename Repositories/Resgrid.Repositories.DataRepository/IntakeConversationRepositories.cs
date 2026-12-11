@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Dapper;
@@ -24,7 +25,7 @@ namespace Resgrid.Repositories.DataRepository
 		private static readonly string[] InsertColumns =
 		{
 			"IntakeConversationId", "DepartmentId", "IntakeChannelId", "CallId", "ChannelType", "ParticipantAddress", "ParticipantName", "InboundAddress",
-			"ReplyFromAddress", "State", "Handler", "AssignedUserId", "AssignedOn", "AssistantTurns", "OptedOut", "DeskItemId", "StartedOn", "LastInboundOn",
+			"ReplyFromAddress", "State", "Handler", "AssignedUserId", "AssignedOn", "AssistantTurns", "OptedOut", "DeskItemId", "FirstOfferLanguage", "StartedOn", "LastInboundOn",
 			"LastActivityOn", "ClosedOn", "CloseReason"
 		};
 
@@ -66,6 +67,7 @@ namespace Resgrid.Repositories.DataRepository
 				conversation.AssistantTurns,
 				conversation.OptedOut,
 				conversation.DeskItemId,
+				conversation.FirstOfferLanguage,
 				StartedOn = DatabaseTimestamp(conversation.StartedOn),
 				LastInboundOn = Stamp(conversation.LastInboundOn),
 				LastActivityOn = DatabaseTimestamp(conversation.LastActivityOn),
@@ -123,7 +125,8 @@ namespace Resgrid.Repositories.DataRepository
 		public async Task<IReadOnlyList<IntakeConversation>> GetByIdsAsync(int departmentId, IReadOnlyList<string> conversationIds, CancellationToken token)
 		{
 			var matches = new List<IntakeConversation>();
-			foreach (var batch in conversationIds.Where(id => !string.IsNullOrWhiteSpace(id)).Select(id => id.ToLowerInvariant()).Distinct().Chunk(250))
+			var ids = conversationIds.Where(id => !string.IsNullOrWhiteSpace(id)).Select(id => id.ToLowerInvariant()).Distinct();
+			foreach (var batch in ids.Chunk(250))
 			{
 				var filter = IsPostgres ? $"= ANY({P}Ids)" : $"IN {P}Ids";
 				var rows = await QueryAsync<IntakeConversation>(
@@ -379,6 +382,20 @@ namespace Resgrid.Repositories.DataRepository
 				new { Id = conversationId, DepartmentId = departmentId });
 
 			return rows?.ToList() ?? new List<IntakeConversationMessage>();
+		}
+
+		public async Task<string[]> ClaimStopTargetsAsync(string receiptId, string[] threadIds, CancellationToken token)
+		{
+			var table = Tbl("IntakeSmsStopReceipts");
+			var id = Col("ReceiptId");
+			var targets = Col("ThreadIds");
+			var sql = IsPostgres
+				? $"INSERT INTO {table} ({id}, {targets}) VALUES ({P}Id, {P}Targets) ON CONFLICT ({id}) DO NOTHING"
+				: $"INSERT INTO {table} ({id}, {targets}) SELECT {P}Id, {P}Targets WHERE NOT EXISTS " +
+					$"(SELECT 1 FROM {table} WITH (UPDLOCK, HOLDLOCK) WHERE {id} = {P}Id)";
+			await ExecuteAsync(sql, new { Id = receiptId, Targets = JsonSerializer.Serialize(threadIds) }, token);
+			var saved = await ScalarAsync<string>($"SELECT {targets} FROM {table} WHERE {id} = {P}Id", new { Id = receiptId }, token);
+			return JsonSerializer.Deserialize<string[]>(saved);
 		}
 
 		public async Task<IReadOnlyList<IntakeConversation>> GetThreadsForInboundProviderIdAsync(int channelType, string participantAddress, string providerMessageId)

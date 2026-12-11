@@ -210,7 +210,8 @@ namespace Resgrid.Model
 		/// dispatcher to take and is no longer offered, and an offer out for it was withdrawn.
 		/// </summary>
 		HeldForReview = 19,
-		ReporterLanguageChanged = 20
+		ReporterLanguageChanged = 20,
+		ConferenceEnded = 21
 	}
 
 	/// <summary>Which way a conversation message went (<see cref="DispatcherConversationMessage.Direction"/>).</summary>

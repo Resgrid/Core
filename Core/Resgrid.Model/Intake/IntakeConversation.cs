@@ -118,8 +118,8 @@ namespace Resgrid.Model
 		/// <summary>The dispatcher desk's queue item for this conversation, when a desk router took it (desk writes it).</summary>
 		public string DeskItemId { get; set; }
 
-		/// <summary>First-offer input. The desk persists the preference on the linked queue item.</summary>
-		[NotMapped]
+		/// <summary>The reporter's initial private SMS language preference. It keeps the thread on the human-only intake path.</summary>
+		[MaxLength(16)]
 		public string FirstOfferLanguage { get; set; }
 
 		public DateTime StartedOn { get; set; }

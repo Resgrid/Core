@@ -282,6 +282,7 @@ public interface INovuProvider
 	/// <param name="eventCode">What the app opens: DQ:{itemId} or DB:{breakId}.</param>
 	/// <param name="type">The desk sound type as its integer string (PushSoundTypes 28-32).</param>
 	Task<bool> SendDispatchUserDeskPush(string title, string body, string userId, string depCode, string eventCode, string type);
+	Task<bool> SendDispatchUserDeskPush(string title, string body, string userId, string depCode, string eventCode, string type, string deliveryId);
 
 	/// <summary>As <see cref="SendUserMessage"/>, to the user's Dispatch app subscriber ({depCode}_Dispatch_User_{userId}).</summary>
 	Task<bool> SendDispatchUserMessage(string title, string body, string userId, string depCode, string eventCode, string type);

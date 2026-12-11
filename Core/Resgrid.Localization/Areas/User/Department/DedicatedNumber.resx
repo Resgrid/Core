@@ -600,6 +600,12 @@ Deployment approval expires — {8}</value>
   <data name="SmsEvidence.Inbound" xml:space="preserve"><value>Original message</value></data>
   <data name="SmsEvidence.Translation" xml:space="preserve"><value>Translation event</value></data>
   <data name="SmsEvidence.Reply" xml:space="preserve"><value>Reply event</value></data>
+  <data name="SmsEvidence.Delivery.Pending" xml:space="preserve"><value>Pending</value></data>
+  <data name="SmsEvidence.Delivery.CarrierAccepted" xml:space="preserve"><value>Accepted by carrier</value></data>
+  <data name="SmsEvidence.Delivery.Refused" xml:space="preserve"><value>Refused</value></data>
+  <data name="SmsEvidence.Delivery.Unconfirmed" xml:space="preserve"><value>Delivery unconfirmed</value></data>
+  <data name="SmsEvidence.Delivery.Delivered" xml:space="preserve"><value>Delivered</value></data>
+  <data name="SmsEvidence.Delivery.DeliveryFailed" xml:space="preserve"><value>Delivery failed</value></data>
   <data name="ReporterLocation.SiteCode" xml:space="preserve"><value>Posted site code</value></data>
   <data name="SiteDirectory.Title" xml:space="preserve"><value>Reporter site directory</value></data>
   <data name="SiteDirectory.New" xml:space="preserve"><value>New site code</value></data>

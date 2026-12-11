@@ -203,6 +203,20 @@ public class HostedDispatchSmsConsentTests
 	}
 
 	[Test]
+	public async Task A_bound_original_choice_is_saved_after_the_thread_closes()
+	{
+		await OperatorReviewAsync();
+		(await _service.RequestReporterAsync(Actor, ItemId, Ct)).Should().BeTrue();
+		_thread.State = (int)IntakeConversationStates.Closed;
+
+		await _service.RecordInboundAsync(_thread, Message(), "ORIGINAL " + Code(), Ct);
+
+		_thread.IsOpen.Should().BeFalse();
+		_thread.State = (int)IntakeConversationStates.Open;
+		(await _service.GetAsync(Actor, ItemId, Ct)).Status.Should().Be(HostedSmsLanguageStatus.OriginalOnly);
+	}
+
+	[Test]
 	public async Task A_written_match_or_withdrawal_blocks_provider_traffic_and_discards_an_in_flight_result()
 	{
 		var message = Message();

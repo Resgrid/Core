@@ -56,7 +56,7 @@ public sealed class HostedDispatchLanguageEvidenceRepository(IConnectionProvider
 	{
 		var paging = IsPostgres ? $"LIMIT {P}Limit" : $"OFFSET 0 ROWS FETCH NEXT {P}Limit ROWS ONLY";
 		var sql = $"""
-			SELECT {Cols("DepartmentId", "SubjectKey", "Revision", "Evidence")} FROM {Tbl(Table)}
+			SELECT {Cols("DepartmentId", "SubjectKey", "Revision", "Evidence", "ExpiresOnUtc")} FROM {Tbl(Table)}
 			WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("SubjectKey")} = {P}SubjectKey
 				AND ({P}Before IS NULL OR {Col("Revision")} < {P}Before)
 			ORDER BY {Col("Revision")} DESC {paging}

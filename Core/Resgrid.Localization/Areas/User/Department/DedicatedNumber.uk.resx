@@ -600,6 +600,12 @@ Resgrid зберігає оригінали повідомлень, перекл
   <data name="SmsEvidence.Inbound" xml:space="preserve"><value>Оригінальне повідомлення</value></data>
   <data name="SmsEvidence.Translation" xml:space="preserve"><value>Подія перекладу</value></data>
   <data name="SmsEvidence.Reply" xml:space="preserve"><value>Подія відповіді</value></data>
+  <data name="SmsEvidence.Delivery.Pending" xml:space="preserve"><value>Очікує</value></data>
+  <data name="SmsEvidence.Delivery.CarrierAccepted" xml:space="preserve"><value>Прийнято оператором</value></data>
+  <data name="SmsEvidence.Delivery.Refused" xml:space="preserve"><value>Відхилено</value></data>
+  <data name="SmsEvidence.Delivery.Unconfirmed" xml:space="preserve"><value>Доставку не підтверджено</value></data>
+  <data name="SmsEvidence.Delivery.Delivered" xml:space="preserve"><value>Доставлено</value></data>
+  <data name="SmsEvidence.Delivery.DeliveryFailed" xml:space="preserve"><value>Не вдалося доставити</value></data>
   <data name="ReporterLocation.SiteCode" xml:space="preserve"><value>Код об’єкта з таблички</value></data>
   <data name="SiteDirectory.Title" xml:space="preserve"><value>Довідник об’єктів для повідомлень</value></data>
   <data name="SiteDirectory.New" xml:space="preserve"><value>Новий код об’єкта</value></data>

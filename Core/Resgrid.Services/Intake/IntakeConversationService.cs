@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Newtonsoft.Json;
@@ -246,8 +248,30 @@ namespace Resgrid.Services.Intake
 				nowUtc.AddHours(-Math.Max(1, IntakeConfig.ConversationReplyWindowHours)), optOut);
 		}
 
-		public Task<IReadOnlyList<IntakeConversation>> FindStopThreadsAsync(string participantAddress, string providerMessageId) =>
-			_messages.GetThreadsForInboundProviderIdAsync((int)IntakeChannelTypes.Sms, Participant(IntakeChannelTypes.Sms, participantAddress), providerMessageId);
+		public async Task<IReadOnlyList<IntakeConversation>> GetStopTargetsAsync(string accountId, string participantAddress, string destination,
+			string providerMessageId, CancellationToken token)
+		{
+			var sender = IntakeChannelAddresses.PhoneNumber(participantAddress);
+			var replyFrom = IntakeChannelAddresses.PhoneNumber(destination);
+			if (sender == null || replyFrom == null || string.IsNullOrWhiteSpace(providerMessageId))
+				return [];
+
+			var recorded = await _messages.GetThreadsForInboundProviderIdAsync((int)IntakeChannelTypes.Sms, sender, providerMessageId);
+			var candidates = recorded.Count > 0 ? recorded : await GetSmsReplyCandidatesAsync(sender, replyFrom, _clock.GetUtcNow().UtcDateTime, optOut: true);
+			var initial = candidates.Select(thread => thread.IntakeConversationId).ToArray();
+			var key = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes($"{accountId}|{sender}|{replyFrom}|{providerMessageId}")));
+			var selected = await _messages.ClaimStopTargetsAsync(key, initial, token);
+
+			var available = candidates.ToDictionary(thread => thread.IntakeConversationId, StringComparer.OrdinalIgnoreCase);
+			var threads = new List<IntakeConversation>(selected.Length);
+			foreach (var id in selected)
+			{
+				var thread = available.GetValueOrDefault(id) ?? await _conversations.GetByIdAsync(id);
+				if (thread?.ChannelType == (int)IntakeChannelTypes.Sms && thread.ParticipantAddress == sender)
+					threads.Add(thread);
+			}
+			return threads;
+		}
 
 		public async Task<(IntakeConversation Thread, bool Recorded)> FindThreadForProviderMessageAsync(IntakeChannelTypes channelType, string participantAddress,
 			string providerMessageId)
@@ -365,8 +389,7 @@ namespace Resgrid.Services.Intake
 						if (originalOnly)
 						{
 							await RecordOriginalChoiceAsync(current, stored, text);
-							if (current.LastInboundOn == null || current.LastInboundOn < stored.CreatedOn)
-								await FinishInboundAsync(current, stored);
+							await FinishInboundAsync(current, stored, retryRouterFailures: true);
 						}
 						else
 							await HostedOriginalAsync(current, stored, text);
@@ -409,7 +432,7 @@ namespace Resgrid.Services.Intake
 				recorded = true;
 				if (originalOnly)
 					await RecordOriginalChoiceAsync(current, message, text);
-				await FinishInboundAsync(current, message);
+				await FinishInboundAsync(current, message, retryRouterFailures: originalOnly);
 
 				if (!originalOnly)
 					await HostedOriginalAsync(current, message, text);
@@ -425,7 +448,7 @@ namespace Resgrid.Services.Intake
 			}
 		}
 
-		private async Task FinishInboundAsync(IntakeConversation conversation, IntakeConversationMessage message)
+		private async Task FinishInboundAsync(IntakeConversation conversation, IntakeConversationMessage message, bool retryRouterFailures)
 		{
 			await _conversations.TouchAsync(conversation.IntakeConversationId, conversation.DepartmentId, message.CreatedOn, message.CreatedOn, CancellationToken.None);
 			if (message.CreatedOn > conversation.LastActivityOn)
@@ -434,9 +457,12 @@ namespace Resgrid.Services.Intake
 				conversation.LastInboundOn = message.CreatedOn;
 
 			await PublishAsync(conversation);
+			var notified = true;
 			foreach (var router in Routers())
-				await CallRouterAsync(router, nameof(IIntakeConversationRouter.OnParticipantMessageAsync),
+				notified &= await CallRouterAsync(router, nameof(IIntakeConversationRouter.OnParticipantMessageAsync),
 					async token => { await router.OnParticipantMessageAsync(conversation, message, token); return true; }, false);
+			if (!notified && retryRouterFailures)
+				throw new HostedOriginalChoicePendingException(conversation);
 
 			if (conversation.Handler == (int)IntakeConversationHandlers.Assistant)
 				await QueueTurnAsync(conversation, message.IntakeConversationMessageId);

@@ -887,7 +887,7 @@ namespace Resgrid.Providers.Messaging
 		}
 
 		private async Task<bool> SendNotification(string title, string body, string recipientId, string eventCode,
-			string type, bool enableCustomSounds, int count, string color, string workflowIdentifier, string sound, string? channelOverride = null)
+			string type, bool enableCustomSounds, int count, string color, string workflowIdentifier, string sound, string? channelOverride = null, string? deliveryId = null)
 		{
 			var attempts = 0;
 
@@ -898,7 +898,7 @@ namespace Resgrid.Providers.Messaging
 					// Set base URL and headers
 					httpClient.BaseAddress = new Uri(ChatConfig.NovuBackendUrl);
 					httpClient.DefaultRequestHeaders.Add("Authorization", $"ApiKey {ChatConfig.NovuSecretKey}");
-					httpClient.DefaultRequestHeaders.Add("idempotency-key", Guid.NewGuid().ToString());
+					httpClient.DefaultRequestHeaders.Add("idempotency-key", deliveryId ?? Guid.NewGuid().ToString());
 
 					string channelName = channelOverride ?? GetAndroidChannelName(eventCode);
 					// Build request payload
@@ -1030,7 +1030,10 @@ namespace Resgrid.Providers.Messaging
 					}},
 					};
 
-					var payloadString = JsonConvert.SerializeObject(payload);
+					var request = JObject.FromObject(payload);
+					if (deliveryId != null)
+						request.Add("transactionId", deliveryId);
+					var payloadString = request.ToString(Formatting.None);
 
 					// The idempotency-key header above is fixed for this client, so every retry carries the
 					// same key as the first attempt.
@@ -1186,11 +1189,12 @@ namespace Resgrid.Providers.Messaging
 			return await DeleteSubscriber(NovuSubscriberIds.DispatchUser(code, userId));
 		}
 
-		public async Task<bool> SendDispatchUserDeskPush(string title, string body, string userId, string depCode, string eventCode, string type)
-		{
-			return await SendNotification(title, body, NovuSubscriberIds.DispatchUser(depCode, userId), eventCode, type, false, 0, null,
-				ChatConfig.EffectiveDispatcherDeskWorkflowId(), GetSoundFileNameFromType(type), GetDeskChannelName(type));
-		}
+		public Task<bool> SendDispatchUserDeskPush(string title, string body, string userId, string depCode, string eventCode, string type) =>
+			SendDispatchUserDeskPush(title, body, userId, depCode, eventCode, type, null);
+
+		public Task<bool> SendDispatchUserDeskPush(string title, string body, string userId, string depCode, string eventCode, string type, string? deliveryId) =>
+			SendNotification(title, body, NovuSubscriberIds.DispatchUser(depCode, userId), eventCode, type, false, 0, null,
+				ChatConfig.EffectiveDispatcherDeskWorkflowId(), GetSoundFileNameFromType(type), GetDeskChannelName(type), deliveryId);
 
 		public async Task<bool> SendDispatchUserMessage(string title, string body, string userId, string depCode, string eventCode, string type)
 		{

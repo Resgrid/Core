@@ -629,13 +629,14 @@ namespace Resgrid.Web.Services.Controllers
 						if (staged.HasValue)
 							return staged == HostedDispatchSmsStagingResult.PendingRecovery ? ConversationReplies.Unassigned : ConversationReplies.Handled;
 					}
-					candidates = await _intakeConversationOperations.GetSmsReplyCandidatesAsync(sender, request.To, DateTime.UtcNow, stop);
 					if (stop)
 					{
-						var recorded = await _intakeConversationOperations.FindStopThreadsAsync(sender, request.MessageSid);
-						candidates = (recorded ?? []).Concat(candidates ?? []).Where(candidate => IsConversationReplyNumber(request.To, candidate))
-							.DistinctBy(candidate => candidate.IntakeConversationId, StringComparer.OrdinalIgnoreCase).ToList();
+						var targets = await _intakeConversationOperations.GetStopTargetsAsync(request.AccountSid, sender, request.To,
+							request.MessageSid, HttpContext?.RequestAborted ?? CancellationToken.None);
+						candidates = targets?.Where(candidate => IsConversationReplyNumber(request.To, candidate)).ToList();
 					}
+					else
+						candidates = await _intakeConversationOperations.GetSmsReplyCandidatesAsync(sender, request.To, DateTime.UtcNow, optOut: false);
 				}
 				thread = candidates == null ? await _intakeConversations.FindOpenForReplyAsync(IntakeChannelTypes.Sms, sender, DateTime.UtcNow) :
 					candidates.Count == 1 && candidates[0].IsOpen && !candidates[0].OptedOut ? candidates[0] : null;

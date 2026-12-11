@@ -600,6 +600,12 @@
   <data name="SmsEvidence.Inbound" xml:space="preserve"><value>الرسالة الأصلية</value></data>
   <data name="SmsEvidence.Translation" xml:space="preserve"><value>حدث الترجمة</value></data>
   <data name="SmsEvidence.Reply" xml:space="preserve"><value>حدث الرد</value></data>
+  <data name="SmsEvidence.Delivery.Pending" xml:space="preserve"><value>قيد الانتظار</value></data>
+  <data name="SmsEvidence.Delivery.CarrierAccepted" xml:space="preserve"><value>قبله مشغّل الاتصالات</value></data>
+  <data name="SmsEvidence.Delivery.Refused" xml:space="preserve"><value>مرفوض</value></data>
+  <data name="SmsEvidence.Delivery.Unconfirmed" xml:space="preserve"><value>لم يتأكد التسليم</value></data>
+  <data name="SmsEvidence.Delivery.Delivered" xml:space="preserve"><value>تم التسليم</value></data>
+  <data name="SmsEvidence.Delivery.DeliveryFailed" xml:space="preserve"><value>تعذّر التسليم</value></data>
   <data name="ReporterLocation.SiteCode" xml:space="preserve"><value>رمز الموقع المعلن</value></data>
   <data name="SiteDirectory.Title" xml:space="preserve"><value>دليل المواقع للبلاغات</value></data>
   <data name="SiteDirectory.New" xml:space="preserve"><value>رمز موقع جديد</value></data>

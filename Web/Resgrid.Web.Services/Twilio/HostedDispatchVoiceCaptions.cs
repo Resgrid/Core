@@ -114,19 +114,22 @@ public sealed class HostedDispatchVoiceCaptions(HostedDispatchVoiceReplies acces
 			ConnectByUtc: now + PendingStreamLifetime);
 		if (!await StoreAsync(next, token, requireGrant: true))
 			return false;
-		var started = false;
+		var confirmed = false;
 		try
 		{
-			if (await archive.RegisterAsync(next.DepartmentId, next.ApprovalRevision, new(next.Id, next.CallerLeg,
-				allowed.Receipt.Profile.Language, allowed.Receipt.Profile.DispatcherLanguage, now, next.OperatorNotice), token))
-				started = await carrier.StartInboundStreamAsync(next.CallerLeg, url.AbsoluteUri, next.DepartmentId, itemId, next.Id, token);
-			if (started)
-				await StoreAsync(next with { Revision = next.Revision + 1, CarrierAccepted = true }, token, requireGrant: true);
-			return started;
+			if (!await archive.RegisterAsync(next.DepartmentId, next.ApprovalRevision, new(next.Id, next.CallerLeg,
+				allowed.Receipt.Profile.Language, allowed.Receipt.Profile.DispatcherLanguage, now, next.OperatorNotice), token) ||
+				!await carrier.StartInboundStreamAsync(next.CallerLeg, url.AbsoluteUri, next.DepartmentId, itemId, next.Id, token))
+				return false;
+			if (await StoreAsync(next with { Revision = next.Revision + 1, CarrierAccepted = true }, token, requireGrant: true))
+				return confirmed = true;
+			var latest = await ReadAsync(next.DepartmentId, next.ItemId, token);
+			confirmed = latest?.Id == next.Id && IsOpen(latest) && (latest.StreamSid != null || latest.CarrierAccepted);
+			return confirmed;
 		}
 		finally
 		{
-			if (!started)
+			if (!confirmed)
 			{
 				try
 				{

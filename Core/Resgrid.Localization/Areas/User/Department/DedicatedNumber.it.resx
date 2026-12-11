@@ -600,6 +600,12 @@ Scadenza dell’approvazione per l’attivazione — {8}</value>
   <data name="SmsEvidence.Inbound" xml:space="preserve"><value>Messaggio originale</value></data>
   <data name="SmsEvidence.Translation" xml:space="preserve"><value>Evento di traduzione</value></data>
   <data name="SmsEvidence.Reply" xml:space="preserve"><value>Evento di risposta</value></data>
+  <data name="SmsEvidence.Delivery.Pending" xml:space="preserve"><value>In attesa</value></data>
+  <data name="SmsEvidence.Delivery.CarrierAccepted" xml:space="preserve"><value>Accettato dall’operatore</value></data>
+  <data name="SmsEvidence.Delivery.Refused" xml:space="preserve"><value>Rifiutato</value></data>
+  <data name="SmsEvidence.Delivery.Unconfirmed" xml:space="preserve"><value>Consegna non confermata</value></data>
+  <data name="SmsEvidence.Delivery.Delivered" xml:space="preserve"><value>Consegnato</value></data>
+  <data name="SmsEvidence.Delivery.DeliveryFailed" xml:space="preserve"><value>Consegna non riuscita</value></data>
   <data name="ReporterLocation.SiteCode" xml:space="preserve"><value>Codice del sito esposto</value></data>
   <data name="SiteDirectory.Title" xml:space="preserve"><value>Elenco dei siti per le segnalazioni</value></data>
   <data name="SiteDirectory.New" xml:space="preserve"><value>Nuovo codice del sito</value></data>

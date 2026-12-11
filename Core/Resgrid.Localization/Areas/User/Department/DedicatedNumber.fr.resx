@@ -600,6 +600,12 @@ Expiration de l’autorisation de déploiement — {8}</value>
   <data name="SmsEvidence.Inbound" xml:space="preserve"><value>Message original</value></data>
   <data name="SmsEvidence.Translation" xml:space="preserve"><value>Événement de traduction</value></data>
   <data name="SmsEvidence.Reply" xml:space="preserve"><value>Événement de réponse</value></data>
+  <data name="SmsEvidence.Delivery.Pending" xml:space="preserve"><value>En attente</value></data>
+  <data name="SmsEvidence.Delivery.CarrierAccepted" xml:space="preserve"><value>Accepté par l’opérateur</value></data>
+  <data name="SmsEvidence.Delivery.Refused" xml:space="preserve"><value>Refusé</value></data>
+  <data name="SmsEvidence.Delivery.Unconfirmed" xml:space="preserve"><value>Livraison non confirmée</value></data>
+  <data name="SmsEvidence.Delivery.Delivered" xml:space="preserve"><value>Livré</value></data>
+  <data name="SmsEvidence.Delivery.DeliveryFailed" xml:space="preserve"><value>Échec de la livraison</value></data>
   <data name="ReporterLocation.SiteCode" xml:space="preserve"><value>Code affiché sur le site</value></data>
   <data name="SiteDirectory.Title" xml:space="preserve"><value>Répertoire de sites pour les signalements</value></data>
   <data name="SiteDirectory.New" xml:space="preserve"><value>Nouveau code de site</value></data>

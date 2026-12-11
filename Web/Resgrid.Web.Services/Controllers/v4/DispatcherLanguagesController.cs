@@ -27,11 +27,11 @@ namespace Resgrid.Web.Services.Controllers.v4
 		private readonly IDispatcherDeskNotifier _notifier;
 		private readonly TimeProvider _clock;
 		private readonly IShiftDispatchersService _shifts;
-		private readonly IDispatcherPresenceService _presence;
+		private readonly IDispatcherPresencesRepository _presence;
 
 		public DispatcherLanguagesController(IDispatcherLanguageProfilesRepository profiles, IDepartmentsService departments,
 			IDispatchAccessService dispatchAccess, IAuthorizationService authorization, IDispatcherDeskNotifier notifier, TimeProvider clock,
-			IShiftDispatchersService shifts, IDispatcherPresenceService presence)
+			IShiftDispatchersService shifts, IDispatcherPresencesRepository presence)
 		{
 			_profiles = profiles;
 			_departments = departments;
@@ -53,7 +53,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 			var profiles = await _profiles.GetForDepartmentAsync(DepartmentId, cancellationToken);
 			var now = _clock.GetUtcNow().UtcDateTime;
-			var duty = await GetScheduledDutyAsync(member.UserId, now);
+			var duty = await GetScheduledDutyAsync(member.UserId, now, cancellationToken);
 			DispatcherShiftLanguageOverride shift = null;
 			if (duty?.Covers(now) == true && duty.ShiftDayId > 0)
 			{
@@ -112,7 +112,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 			if (member == null)
 				return Forbid();
 			var now = _clock.GetUtcNow().UtcDateTime;
-			var duty = await GetScheduledDutyAsync(member.UserId, now);
+			var duty = await GetScheduledDutyAsync(member.UserId, now, token);
 			if (duty?.ShiftDayId != input.ShiftDayId || !duty.Covers(now))
 				return Conflict();
 			var profiles = await _profiles.GetForDepartmentAsync(DepartmentId, token);
@@ -129,11 +129,22 @@ namespace Resgrid.Web.Services.Controllers.v4
 			return Ok(revision);
 		}
 
-		private async Task<DispatcherDutyWindow> GetScheduledDutyAsync(string userId, DateTime now)
+		private async Task<DispatcherDutyWindow> GetScheduledDutyAsync(string userId, DateTime now, CancellationToken token)
 		{
-			var member = await _presence.GetMemberAsync(DepartmentId, userId, now);
-			return member?.Presence?.DutyMode == (int)DispatcherDutyModes.Unscheduled
-				? null : await _shifts.GetDutyForUserAsync(DepartmentId, userId, now);
+			try
+			{
+				var presence = await _presence.GetForUserAsync(DepartmentId, userId, token);
+				if (presence?.IsSignedIn() == true && presence.DutyMode == (int)DispatcherDutyModes.Unscheduled)
+					return null;
+				token.ThrowIfCancellationRequested();
+				return await _shifts.GetDutyForUserAsync(DepartmentId, userId, now);
+			}
+			catch (Exception error) when (error is not OperationCanceledException || !token.IsCancellationRequested)
+			{
+				Framework.Logging.LogStructuredError(error, "{Operation} failed in department {DepartmentId} for dispatcher {UserId}.",
+					nameof(GetScheduledDutyAsync), DepartmentId, userId);
+				throw;
+			}
 		}
 
 		private async Task RefreshDeskAsync()

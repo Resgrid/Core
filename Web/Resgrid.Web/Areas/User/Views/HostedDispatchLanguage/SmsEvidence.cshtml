@@ -31,7 +31,7 @@
 				<time datetime="@entry.RecordedOnUtc.ToString("O")">@entry.RecordedOnUtc.ToString("u")</time>
 				@if (entry.Delivery.HasValue)
 				{
-					<p>@entry.Delivery.Value</p>
+					<p>@localizer["SmsEvidence.Delivery." + entry.Delivery.Value]</p>
 				}
 				@if (entry.Original != null)
 				{

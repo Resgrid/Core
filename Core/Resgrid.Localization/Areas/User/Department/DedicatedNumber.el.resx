@@ -600,6 +600,12 @@
   <data name="SmsEvidence.Inbound" xml:space="preserve"><value>Αρχικό μήνυμα</value></data>
   <data name="SmsEvidence.Translation" xml:space="preserve"><value>Συμβάν μετάφρασης</value></data>
   <data name="SmsEvidence.Reply" xml:space="preserve"><value>Συμβάν απάντησης</value></data>
+  <data name="SmsEvidence.Delivery.Pending" xml:space="preserve"><value>Σε αναμονή</value></data>
+  <data name="SmsEvidence.Delivery.CarrierAccepted" xml:space="preserve"><value>Έγινε αποδεκτό από τον πάροχο</value></data>
+  <data name="SmsEvidence.Delivery.Refused" xml:space="preserve"><value>Απορρίφθηκε</value></data>
+  <data name="SmsEvidence.Delivery.Unconfirmed" xml:space="preserve"><value>Η παράδοση δεν επιβεβαιώθηκε</value></data>
+  <data name="SmsEvidence.Delivery.Delivered" xml:space="preserve"><value>Παραδόθηκε</value></data>
+  <data name="SmsEvidence.Delivery.DeliveryFailed" xml:space="preserve"><value>Αποτυχία παράδοσης</value></data>
   <data name="ReporterLocation.SiteCode" xml:space="preserve"><value>Αναρτημένος κωδικός χώρου</value></data>
   <data name="SiteDirectory.Title" xml:space="preserve"><value>Κατάλογος χώρων για αναφορές</value></data>
   <data name="SiteDirectory.New" xml:space="preserve"><value>Νέος κωδικός χώρου</value></data>

@@ -283,6 +283,7 @@ namespace Resgrid.Model.Services
 
 		/// <summary>The texter wrote again: the item shows activity and its dispatcher hears about it.</summary>
 		Task OnIntakeParticipantMessageAsync(IntakeConversation conversation, CancellationToken cancellationToken = default);
+		Task OnIntakeParticipantMessageAsync(IntakeConversation conversation, string messageId, CancellationToken cancellationToken);
 
 		/// <summary>A dispatcher connected to the thread (the desk's accept, or "Take conversation" on the call): the item is theirs.</summary>
 		Task OnIntakeDispatcherConnectedAsync(IntakeConversation conversation, string userId, CancellationToken cancellationToken = default);
@@ -386,7 +387,7 @@ namespace Resgrid.Model.Services
 		Task NotifyQueueEscalationAsync(DispatcherQueueItem item, IEnumerable<string> userIds, CancellationToken cancellationToken = default);
 
 		/// <summary>A new message on an item the user holds; sent only while the user may still use Dispatch (checked at send time).</summary>
-		Task<bool> NotifyLanguageMatchAsync(DispatcherQueueItem item, string userId, CancellationToken cancellationToken = default);
+		Task<bool> NotifyLanguageMatchAsync(DispatcherQueueItem item, string userId, string deliveryId, CancellationToken cancellationToken = default);
 		Task NotifyMessageAsync(DispatcherQueueItem item, string userId, string preview, CancellationToken cancellationToken = default);
 
 		/// <summary>

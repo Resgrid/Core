@@ -18,12 +18,17 @@ namespace Resgrid.Providers.NumberProvider
 	/// (<see cref="TextMessageProvider"/> + <see cref="ProtectedTextMessageProviderDecorator"/>): ADP envelopes scrubbed, non-allowlisted
 	/// links stripped, GSM-normalized, length-capped.
 	/// </summary>
-	public class IntakeSmsProvider : IIntakeSmsProvider
+	public class IntakeSmsProvider : IIntakeSmsProvider, IDisposable
 	{
-		private static readonly Twilio.Http.SystemNetHttpClient Transport = new(new HttpClient(new SocketsHttpHandler
+		private readonly HttpClient _httpClient = new(new SocketsHttpHandler
 		{
 			PooledConnectionLifetime = TimeSpan.FromMinutes(5)
-		}));
+		});
+		private readonly Twilio.Http.SystemNetHttpClient _transport;
+
+		public IntakeSmsProvider() => _transport = new(_httpClient);
+
+		public void Dispose() => _httpClient.Dispose();
 
 		public Task<IntakeSmsSendResult> SendAsync(string toNumber, string text, int departmentId, int maxLength, CancellationToken cancellationToken = default) =>
 			SendCoreAsync(toNumber, text, departmentId, maxLength, false, null, cancellationToken);
@@ -31,7 +36,7 @@ namespace Resgrid.Providers.NumberProvider
 		public Task<IntakeSmsSendResult> SendReviewedAsync(string toNumber, string expectedText, int departmentId, int maxLength, Uri statusCallback, CancellationToken cancellationToken = default) =>
 			SendCoreAsync(toNumber, expectedText, departmentId, maxLength, true, statusCallback, cancellationToken);
 
-		private static async Task<IntakeSmsSendResult> SendCoreAsync(string toNumber, string text, int departmentId, int maxLength, bool reviewed, Uri statusCallback, CancellationToken cancellationToken)
+		private async Task<IntakeSmsSendResult> SendCoreAsync(string toNumber, string text, int departmentId, int maxLength, bool reviewed, Uri statusCallback, CancellationToken cancellationToken)
 		{
 			if (string.IsNullOrWhiteSpace(toNumber) || string.IsNullOrWhiteSpace(text))
 				return new IntakeSmsSendResult { Error = "NothingToSend" };
@@ -57,7 +62,7 @@ namespace Resgrid.Providers.NumberProvider
 				if (string.IsNullOrWhiteSpace(text))
 					return new IntakeSmsSendResult { Error = "NothingToSend" };
 
-				var client = new TwilioRestClient(Config.NumberProviderConfig.TwilioAccountSid, Config.NumberProviderConfig.TwilioAuthToken, httpClient: Transport);
+				var client = new TwilioRestClient(Config.NumberProviderConfig.TwilioAccountSid, Config.NumberProviderConfig.TwilioAuthToken, httpClient: _transport);
 				possibleSubmission = true;
 				var message = await MessageResource.CreateAsync(
 					from: new PhoneNumber(Config.NumberProviderConfig.TwilioResgridNumber),

@@ -17,6 +17,7 @@ using NUnit.Framework;
 using Resgrid.Config;
 using Resgrid.Model;
 using Resgrid.Model.Services;
+using Resgrid.Model.Repositories;
 using Resgrid.Model.Repositories.Connection;
 using Resgrid.Model.Repositories.Queries;
 using Resgrid.Model.Repositories.Queries.Contracts;
@@ -121,10 +122,12 @@ namespace Resgrid.Tests.Repositories
 
 				await database.ExecuteAsync(IsPostgres
 					? "CREATE TABLE departments (departmentid int PRIMARY KEY, managinguserid citext); " +
-					  "CREATE TABLE departmentmembers (departmentmemberid int PRIMARY KEY, departmentid int NOT NULL, userid citext, isdisabled boolean, isdeleted boolean); " +
+					  "CREATE TABLE departmentmembers (departmentmemberid int PRIMARY KEY, departmentid int NOT NULL, userid citext, isdisabled boolean, isdeleted boolean, isadmin boolean, importactivationstate int); " +
+					  "CREATE TABLE auditlogs (auditlogid serial PRIMARY KEY, departmentid int, objectdepartmentid int, userid citext, objectid citext, logtype int, message text, successful boolean, loggedon timestamp); " +
 					  "CREATE TABLE departmentphonenumbers (departmentphonenumberid citext PRIMARY KEY, departmentid int NOT NULL, status int NOT NULL);"
 					: "CREATE TABLE Departments (DepartmentId int PRIMARY KEY, ManagingUserId nvarchar(128)); " +
-					  "CREATE TABLE DepartmentMembers (DepartmentMemberId int PRIMARY KEY, DepartmentId int NOT NULL, UserId nvarchar(128), IsDisabled bit, IsDeleted bit); " +
+					  "CREATE TABLE DepartmentMembers (DepartmentMemberId int PRIMARY KEY, DepartmentId int NOT NULL, UserId nvarchar(128), IsDisabled bit, IsDeleted bit, IsAdmin bit, ImportActivationState int); " +
+					  "CREATE TABLE AuditLogs (AuditLogId int IDENTITY PRIMARY KEY, DepartmentId int, ObjectDepartmentId int, UserId nvarchar(128), ObjectId nvarchar(128), LogType int, Message nvarchar(max), Successful bit, LoggedOn datetime2); " +
 					  "CREATE TABLE DepartmentPhoneNumbers (DepartmentPhoneNumberId nvarchar(36) PRIMARY KEY, DepartmentId int NOT NULL, Status int NOT NULL);");
 
 				await database.ExecuteAsync(IsPostgres
@@ -141,8 +144,8 @@ namespace Resgrid.Tests.Repositories
 
 			var source = new Mock<IMigrationSource>();
 			source.Setup(s => s.GetMigrations()).Returns(IsPostgres
-				? new IMigration[] { new M0324_AddDispatcherDeskPg(), new M0445_AddShiftTimeModelPg(), new M0477_AddDispatcherLanguageProfilesPg(), new M0478_AddDispatcherReporterLanguagePg(), new M0479_AddPrivateDeskVoicePg(), new M0480_AddHostedDispatchLanguageApprovalsPg(), new M0481_AddHostedDispatchLanguageEvidencePg(), new M0482_AddPrivateDeskCallbackPg(), new M0483_AddPrivateDeskConferencePg(), new M0484_AddHostedDispatchCaseRetentionPg(), new M0485_AddDispatcherShiftLanguageOverridesPg() }
-				: new IMigration[] { new M0324_AddDispatcherDesk(), new M0445_AddShiftTimeModel(), new M0477_AddDispatcherLanguageProfiles(), new M0478_AddDispatcherReporterLanguage(), new M0479_AddPrivateDeskVoice(), new M0480_AddHostedDispatchLanguageApprovals(), new M0481_AddHostedDispatchLanguageEvidence(), new M0482_AddPrivateDeskCallback(), new M0483_AddPrivateDeskConference(), new M0484_AddHostedDispatchCaseRetention(), new M0485_AddDispatcherShiftLanguageOverrides() });
+				? new IMigration[] { new M0324_AddDispatcherDeskPg(), new M0445_AddShiftTimeModelPg(), new M0477_AddDispatcherLanguageProfilesPg(), new M0478_AddDispatcherReporterLanguagePg(), new M0479_AddPrivateDeskVoicePg(), new M0480_AddHostedDispatchLanguageApprovalsPg(), new M0481_AddHostedDispatchLanguageEvidencePg(), new M0482_AddPrivateDeskCallbackPg(), new M0483_AddPrivateDeskConferencePg(), new M0484_AddHostedDispatchCaseRetentionPg(), new M0485_AddDispatcherShiftLanguageOverridesPg(), new M0487_AddHostedDispatchDelegationsPg(), new M0488_AddPrivateDispatchUsagePg(), new M0490_AddPrivateVoiceSiteRoutingPg(), new M0491_AddExternalVoiceOccupancyPg(), new M0492_AddGuidedVoiceReportRecoveryPg() }
+				: new IMigration[] { new M0324_AddDispatcherDesk(), new M0445_AddShiftTimeModel(), new M0477_AddDispatcherLanguageProfiles(), new M0478_AddDispatcherReporterLanguage(), new M0479_AddPrivateDeskVoice(), new M0480_AddHostedDispatchLanguageApprovals(), new M0481_AddHostedDispatchLanguageEvidence(), new M0482_AddPrivateDeskCallback(), new M0483_AddPrivateDeskConference(), new M0484_AddHostedDispatchCaseRetention(), new M0485_AddDispatcherShiftLanguageOverrides(), new M0487_AddHostedDispatchDelegations(), new M0488_AddPrivateDispatchUsage(), new M0490_AddPrivateVoiceSiteRouting(), new M0491_AddExternalVoiceOccupancy(), new M0492_AddGuidedVoiceReportRecovery() });
 			_runner = new ServiceCollection().AddFluentMigratorCore().ConfigureRunner(r =>
 			{
 				if (IsPostgres) r.AddPostgres(); else r.AddSqlServer();
@@ -183,6 +186,28 @@ namespace Resgrid.Tests.Repositories
 		};
 
 		[Test]
+		public async Task External_voice_leases_keep_overlapping_calls_and_ignore_stale_or_reopened_legs()
+		{
+			var (connections, _, _) = Parts();
+			var repository = new ExternalVoiceOccupancyRepository(connections);
+			var binding = Guid.NewGuid().ToString("N");
+			var first = new ExternalVoiceLeg(Dept, binding, new string('A', 64), 2, Now, Now.AddSeconds(90), Now.AddDays(1));
+			var second = first with { LegKey = new string('B', 64), Sequence = 1, BusyUntilUtc = Now.AddSeconds(25) };
+			await Task.WhenAll(repository.RecordAsync(first, CancellationToken.None), repository.RecordAsync(second, CancellationToken.None));
+			(await repository.GetBusyBindingsAsync(Dept, [binding], Now, CancellationToken.None)).Should().Equal(binding);
+			(await repository.GetBusyBindingsAsync(Dept + 1, [binding], Now, CancellationToken.None)).Should().BeEmpty();
+
+			await repository.RecordAsync(first with { Sequence = 3, OccurredOnUtc = Now.AddSeconds(10), BusyUntilUtc = null }, CancellationToken.None);
+			await repository.RecordAsync(first with { Sequence = 4, OccurredOnUtc = Now.AddSeconds(11) }, CancellationToken.None);
+			await repository.RecordAsync(second with { BusyUntilUtc = Now.AddMinutes(5) }, CancellationToken.None);
+
+			(await repository.GetBusyBindingsAsync(Dept, [binding], Now.AddSeconds(24), CancellationToken.None)).Should().Equal(binding);
+			(await repository.GetBusyBindingsAsync(Dept, [binding], Now.AddSeconds(25), CancellationToken.None)).Should().BeEmpty();
+			(await repository.GetBusyBindingsAsync(Dept, [Guid.NewGuid().ToString("N")], Now, CancellationToken.None)).Should().BeEmpty();
+			(await repository.PurgeAsync(Now.AddDays(2), CancellationToken.None)).Should().BeGreaterThanOrEqualTo(2);
+		}
+
+		[Test]
 		public async Task Staged_sms_expiry_is_available_on_the_latest_revision()
 		{
 			var (connections, configuration, queries) = Parts();
@@ -192,6 +217,7 @@ namespace Resgrid.Tests.Repositories
 
 			(await evidence.TryAppendAsync(row, null, CancellationToken.None)).Should().BeTrue();
 			var latest = await evidence.LatestAsync(0, row.SubjectKey, CancellationToken.None);
+			latest.Should().NotBeNull("the staging row was inserted");
 			latest.ExpiresOnUtc.Should().Be(row.ExpiresOnUtc);
 		}
 
@@ -208,6 +234,40 @@ namespace Resgrid.Tests.Repositories
 				Events().TryInsertAsync(queueEvent, CancellationToken.None));
 			results.Count(saved => saved).Should().Be(1);
 			(await Events().GetForItemAsync(queueEvent.DispatcherQueueItemId)).Should().ContainSingle();
+		}
+
+		[Test]
+		public async Task The_first_guided_evidence_and_its_recovery_marker_commit_together()
+		{
+			const int department = 527;
+			const int call = 798;
+			const string subject = "voice/CA79400000000000000000000000000000";
+			var token = CancellationToken.None;
+			await using (var db = Connect(_connection))
+				await db.ExecuteAsync(IsPostgres
+					? "INSERT INTO departments (departmentid) VALUES (527); INSERT INTO calls (callid,departmentid,state,isdeleted) VALUES (798,527,1,FALSE);"
+					: "INSERT INTO Departments (DepartmentId) VALUES (527); INSERT INTO Calls (CallId,DepartmentId,State,IsDeleted) VALUES (798,527,1,0);");
+			var (connections, configuration, queries) = Parts();
+			using var unit = new UnitOfWork(connections);
+			var evidence = new HostedDispatchLanguageEvidenceRepository(connections, configuration, unit, queries);
+			var first = new HostedDispatchLanguageEvidenceRow(department, subject, 1, "synthetic-answer")
+			{
+				InteractionKey = subject, RecordedOnUtc = Now, NextGuidedReportAttemptOnUtc = Now
+			};
+			var recovery = new HostedGuidedReportRecovery(department, subject);
+
+			(await evidence.TryAppendAsync(first, null, token)).Should().BeTrue();
+			(await evidence.TryAppendAsync(first, null, token)).Should().BeFalse();
+			(await evidence.ListDueGuidedReportsAsync(Now, 20, token)).Should().ContainSingle(row => row == recovery);
+			(await evidence.BindInteractionAsync(department, subject, call, token)).Should().BeTrue();
+			(await evidence.GetBoundCallAsync(department, subject, token)).Should().Be(call);
+			await evidence.SetGuidedReportRetryAsync(department, subject, Now.AddMinutes(5), token);
+			(await evidence.ListDueGuidedReportsAsync(Now, 20, token)).Should().NotContain(recovery);
+			(await evidence.ListDueGuidedReportsAsync(Now.AddMinutes(5), 20, token)).Should().Contain(recovery);
+			await evidence.SetGuidedReportRetryAsync(department, subject, null, token);
+			await evidence.SetGuidedReportRetryAsync(department, subject, Now, token);
+			(await evidence.ListDueGuidedReportsAsync(Now.AddMinutes(5), 20, token)).Should().NotContain(recovery);
+			(await evidence.LatestAsync(department, subject, token)).Evidence.Should().Be("synthetic-answer");
 		}
 
 		[Test]
@@ -293,6 +353,10 @@ namespace Resgrid.Tests.Repositories
 			var token = CancellationToken.None;
 			(await evidence.TryAppendAsync(row, null, token)).Should().BeTrue();
 			var claim = row with { Revision = 2, Evidence = "synthetic-destination", ExpiresOnUtc = null, RecordedOnUtc = Now.AddMinutes(-2) };
+			var pending = row with { SubjectKey = "unassignedSms/pending", InteractionKey = new string('0', 64), ExpiresOnUtc = Now.AddMinutes(10) };
+			(await evidence.TryAppendAsync(pending, null, token)).Should().BeTrue();
+			(await evidence.FindUnassignedSmsAsync(new string('1', 64), Now, token)).Should().BeEmpty();
+			(await evidence.FindUnassignedSmsAsync(pending.InteractionKey, Now, token)).Should().ContainSingle(result => result.SubjectKey == pending.SubjectKey && result.Evidence == null);
 			(await evidence.TryAppendAsync(claim, null, token)).Should().BeTrue();
 			(await evidence.ExpireUnassignedSmsAsync(Now, 10, token)).Should().Be(2);
 			(await evidence.LatestAsync(0, row.SubjectKey, token)).Evidence.Should().Be("expired");
@@ -349,6 +413,75 @@ namespace Resgrid.Tests.Repositories
 			(await read.ReadAsync(departmentId, null, 2, CancellationToken.None)).Select(row => row.Revision).Should().Equal(2, 1);
 			(await read.ReadAsync(departmentId, 2, 2, CancellationToken.None)).Select(row => row.Revision).Should().Equal(1);
 			(await read.ReadAsync(85, null, 2, CancellationToken.None)).Should().BeEmpty();
+
+			await using var audit = Connect(_connection);
+			(await audit.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM AuditLogs WHERE DepartmentId = 84 AND LogType = @Type",
+				new { Type = (int)AuditLogTypes.DepartmentConfigurationChanged })).Should().Be(2);
+		}
+
+		[Test]
+		public async Task Private_dispatch_usage_deduplicates_carrier_retries_and_fills_only_unknown_units()
+		{
+			var previous = IntakeConfig.PrivateDispatchUsageEnabled;
+			IntakeConfig.PrivateDispatchUsageEnabled = true;
+			try
+			{
+				var (connections, _, _) = Parts();
+				// Warm the disposable database connection pool before testing the webhook write budget.
+				await using var db = connections.Create();
+				await db.OpenAsync();
+				var usage = new HostedDispatchUsage(connections, TimeProvider.System);
+				await usage.RecordAsync(77, HostedDispatchUsageKind.OutboundSms, "carrier/first", null);
+				await usage.RecordAsync(77, HostedDispatchUsageKind.OutboundSms, "carrier/first", 3);
+				await usage.RecordAsync(77, HostedDispatchUsageKind.OutboundSms, "carrier/first", 1);
+				await usage.RecordAsync(77, HostedDispatchUsageKind.OutboundSms, "carrier/next", null);
+				await usage.RecordAsync(78, HostedDispatchUsageKind.OutboundSms, "carrier/first", 8);
+				await usage.RecordAsync(77, HostedDispatchUsageKind.RecognitionMilliseconds, "audio/first", 4250);
+				var month = DateTime.UtcNow;
+				(await usage.ReadMonthAsync(77, month, CancellationToken.None)).Should().Equal(
+					new HostedDispatchUsageTotal(HostedDispatchUsageKind.OutboundSms, 2, 3, 1),
+					new HostedDispatchUsageTotal(HostedDispatchUsageKind.RecognitionMilliseconds, 1, 4250, 0));
+				(await usage.ReadMonthAsync(77, month.AddMonths(-1), CancellationToken.None)).Should().BeEmpty();
+
+				const string account = "AC11111111111111111111111111111111", message = "SM22222222222222222222222222222222";
+				var reconciler = new HostedDispatchUsage(connections, TimeProvider.System, new Resgrid.Services.EncryptionService());
+				await reconciler.RecordAsync(79, HostedDispatchUsageKind.OutboundSms, account + "/" + message, null);
+				(await reconciler.ClaimCarrierChecksAsync(month, CancellationToken.None)).Should().BeEmpty();
+				(await reconciler.ClaimCarrierChecksAsync(month.AddMinutes(16), CancellationToken.None)).Should().Equal(new HostedDispatchUsageCheck(79, account, message));
+				(await reconciler.ClaimCarrierChecksAsync(month.AddMinutes(16), CancellationToken.None)).Should().BeEmpty();
+				await reconciler.RecordAsync(79, HostedDispatchUsageKind.OutboundSms, account + "/" + message, 2);
+				(await reconciler.ReadMonthAsync(79, month, CancellationToken.None)).Should().Equal(new HostedDispatchUsageTotal(HostedDispatchUsageKind.OutboundSms, 1, 2, 0));
+				(await reconciler.ClaimCarrierChecksAsync(month.AddHours(2), CancellationToken.None)).Should().BeEmpty();
+			}
+			finally
+			{
+				IntakeConfig.PrivateDispatchUsageEnabled = previous;
+			}
+		}
+
+		[Test]
+		public async Task Delegated_approval_requires_the_current_owner_admin_and_delegation_revision()
+		{
+			const int department = 844, member = 944;
+			const string owner = "primary-language-manager", admin = "language-delegate";
+			await using var db = Connect(_connection);
+			await db.ExecuteAsync("INSERT INTO Departments (DepartmentId, ManagingUserId) VALUES (@Department, @Owner)", new { Department = department, Owner = owner });
+			await db.ExecuteAsync("INSERT INTO DepartmentMembers (DepartmentMemberId, DepartmentId, UserId, IsAdmin) VALUES (943, @Department, @Owner, @Admin), (944, @Department, @User, @Admin)",
+				new { Department = department, Owner = owner, User = admin, Admin = true });
+			var (connections, configuration, queries) = Parts();
+			using var unit = new UnitOfWork(connections);
+			var repository = new HostedDispatchLanguageApprovalsRepository(connections, configuration, unit, queries);
+			var grant = new HostedDispatchLanguageDelegation(department, member, 1, true, owner, Now);
+			var receipt = new HostedDispatchLanguageApprovalRow(department, 1, Guid.NewGuid().ToString("N"), "sealed receipt");
+			var token = CancellationToken.None;
+
+			(await repository.TryChangeDelegationAsync(grant with { GrantedBy = admin }, token)).Should().BeFalse();
+			(await repository.TryChangeDelegationAsync(grant, token)).Should().BeTrue();
+			(await repository.ReadDelegationAsync(department, member, token)).Should().Be(grant);
+			(await repository.TryAppendAsDelegateAsync(receipt, admin, null, grant, token)).Should().BeTrue();
+			(await repository.TryChangeDelegationAsync(grant with { Active = false, Revision = 2 }, token)).Should().BeTrue();
+			(await repository.TryAppendAsDelegateAsync(receipt with { Revision = 2, DecisionId = Guid.NewGuid().ToString("N") }, admin, null, grant, token)).Should().BeFalse();
+			(await repository.ReadAsync(department, null, 20, token)).Should().Equal(receipt);
 		}
 
 		[Test]
@@ -422,6 +555,8 @@ namespace Resgrid.Tests.Repositories
 				item.Kind = (int)DispatcherQueueItemKinds.Voice;
 				item.ReporterLanguage = "es";
 				item.PrivateVoiceFallbackNumber = "+15551230099";
+				item.PrivateVoiceSiteRouting = System.Text.Json.JsonSerializer.Serialize(new PrivateDispatchSiteRoute
+					{ Digit = 3, Name = "Site three", PrimaryGroupId = 14, BackupGroupId = 15, StaffedNumber = "+15555550151" });
 				return item;
 			}
 
@@ -442,6 +577,8 @@ namespace Resgrid.Tests.Repositories
 			var stored = await Items().GetItemAsync(winner.DispatcherQueueItemId);
 			stored.ReporterLanguage.Should().Be("es");
 			stored.PrivateVoiceFallbackNumber.Should().Be("+15551230099");
+			stored.ReadPrivateVoiceSite().Should().BeEquivalentTo(new PrivateDispatchSiteRoute
+				{ Digit = 3, Name = "Site three", PrimaryGroupId = 14, BackupGroupId = 15, StaffedNumber = "+15555550151" });
 
 			winner.State = (int)DispatcherQueueItemStates.Completed;
 			winner.PrivateVoiceCallbackRequestedOn = Now;
@@ -511,6 +648,38 @@ namespace Resgrid.Tests.Repositories
 			fresh.PrivateVoiceHandoffExpiresOn = DateTime.UtcNow.AddMinutes(2);
 			(await Items().TryUpdateAsync(fresh, fresh.Version)).Should().BeTrue();
 			(await Items().GetItemAsync(original.DispatcherQueueItemId)).PrivateVoiceHandoffUserId.Should().BeNull();
+		}
+
+		[Test]
+		public async Task Renewing_an_expired_handoff_rechecks_conflicting_offers()
+		{
+			const int department = 87;
+			await using (var db = Connect(_connection))
+				await db.ExecuteAsync("INSERT INTO Departments (DepartmentId) VALUES (@Department);", new { Department = department });
+			var handoff = NewItem(department, reference: "CA-expired-renewal", state: DispatcherQueueItemStates.Accepted);
+			var competitor = NewItem(department, reference: "CA-competing-offer");
+			foreach (var item in new[] { handoff, competitor })
+			{
+				item.Kind = (int)DispatcherQueueItemKinds.Voice;
+				item.PrivateVoiceFallbackNumber = "+15551230099";
+			}
+			handoff.AssignedUserId = "owner";
+			handoff.PrivateVoiceHandoffUserId = "replacement";
+			handoff.PrivateVoiceHandoffExpiresOn = DateTime.UtcNow.AddMinutes(-1);
+			(await Items().TryInsertAsync(handoff)).Should().BeTrue();
+			(await Items().TryInsertAsync(competitor)).Should().BeTrue();
+
+			competitor.AssignedUserId = "replacement";
+			competitor.OfferExpiresOn = DateTime.UtcNow.AddMinutes(2);
+			competitor.State = (int)DispatcherQueueItemStates.Offered;
+			(await Items().TryUpdateAsync(competitor, competitor.Version)).Should().BeTrue();
+
+			handoff.PrivateVoiceHandoffExpiresOn = DateTime.UtcNow.AddMinutes(2);
+			(await Items().TryUpdateAsync(handoff, handoff.Version)).Should().BeFalse("the other offer now holds the replacement");
+
+			competitor.State = (int)DispatcherQueueItemStates.Completed;
+			(await Items().TryUpdateAsync(competitor, competitor.Version)).Should().BeTrue();
+			(await Items().TryUpdateAsync(handoff, handoff.Version)).Should().BeTrue("an expired reservation remains renewable when the dispatcher is free");
 		}
 
 		[Test]

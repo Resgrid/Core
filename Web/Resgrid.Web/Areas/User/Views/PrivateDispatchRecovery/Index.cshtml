@@ -1,0 +1,36 @@
+@model IReadOnlyList<Resgrid.Model.Services.HostedDispatchSmsRecoveryCode>
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Department.DedicatedNumber> localizer
+@{ ViewBag.Title = "Resgrid | " + localizer["SmsRecovery.Title"]; }
+<div class="row wrapper border-bottom white-bg page-heading">
+	<div class="col-sm-8"><h2>@localizer["SmsRecovery.Title"]</h2></div>
+</div>
+<div class="wrapper wrapper-content">
+	<div class="ibox"><div class="ibox-content">
+		<p>@localizer["SmsRecovery.Help"]</p>
+		<form asp-action="Index" method="post" class="form-inline">
+			<label for="sender">@localizer["SmsRecovery.Sender"]</label>
+			<input class="form-control" id="sender" name="sender" type="tel" maxlength="32" autocomplete="off" required />
+			<button class="btn btn-primary" type="submit">@localizer["SmsRecovery.Lookup"]</button>
+		</form>
+		@if (Context.Response.StatusCode == 400)
+		{
+			<p class="alert alert-warning" role="status">@localizer["SmsRecovery.Unavailable"]</p>
+		}
+		else if (Model is { Count: 0 })
+		{
+			<p role="status">@localizer["SmsRecovery.Empty"]</p>
+		}
+		else if (Model is { Count: > 0 })
+		{
+			<ul class="list-group m-t-sm">
+			@foreach (var entry in Model)
+			{
+				<li class="list-group-item">
+					<strong>@entry.Code</strong>
+					<span>@localizer["SmsRecovery.Window", entry.ReceivedOnUtc.ToString("u"), entry.ExpiresOnUtc.ToString("u")]</span>
+				</li>
+			}
+			</ul>
+		}
+	</div></div>
+</div>

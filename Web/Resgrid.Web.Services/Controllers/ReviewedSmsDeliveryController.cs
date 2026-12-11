@@ -9,7 +9,7 @@ namespace Resgrid.Web.Services.Controllers;
 
 [Route("api/Twilio")]
 [ApiExplorerSettings(IgnoreApi = true)]
-public sealed class ReviewedSmsDeliveryController(IReviewedSmsDeliveryService delivery) : ControllerBase
+public sealed class ReviewedSmsDeliveryController(IReviewedSmsDeliveryService delivery, IHostedDispatchUsage usage = null) : ControllerBase
 {
 	[HttpPost(ReviewedSmsDeliveryService.CallbackRoute), ValidateRequest]
 	public async Task<IActionResult> Observe(int department, string id)
@@ -20,7 +20,13 @@ public sealed class ReviewedSmsDeliveryController(IReviewedSmsDeliveryService de
 		var account = form["AccountSid"].ToString();
 		if (string.IsNullOrEmpty(account) || account != NumberProviderConfig.TwilioAccountSid)
 			return NotFound();
-		await delivery.ObserveAsync(department, id, account, form["From"], form["To"], form["MessageSid"], form["MessageStatus"], HttpContext.RequestAborted);
+		var from = form["From"].ToString();
+		var to = form["To"].ToString();
+		var message = form["MessageSid"].ToString();
+		await delivery.ObserveAsync(department, id, account, from, to, message, form["MessageStatus"], HttpContext.RequestAborted);
+		if (IntakeConfig.PrivateDispatchUsageEnabled && usage != null && int.TryParse(form["NumSegments"], out var units) && units > 0 &&
+			await delivery.IsBoundCarrierMessageAsync(department, id, account, from, to, message, HttpContext.RequestAborted))
+			await usage.RecordAsync(department, HostedDispatchUsageKind.OutboundSms, account + "/" + message, units);
 		return NoContent();
 	}
 }

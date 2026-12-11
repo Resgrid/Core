@@ -106,7 +106,9 @@ namespace Resgrid.Tests.Repositories
 						// The Calls columns the abandoned-claim lookup reads (types as M0001 creates them).
 						"CREATE TABLE departments (departmentid int PRIMARY KEY); INSERT INTO departments (departmentid) VALUES (55);" +
 						"CREATE TABLE calls (callid int PRIMARY KEY, departmentid int NOT NULL, sourceidentifier citext, callsource integer NOT NULL DEFAULT 0, " +
-						"loggedon timestamp without time zone NOT NULL, isdeleted boolean NOT NULL);");
+						"loggedon timestamp without time zone NOT NULL, isdeleted boolean NOT NULL);" +
+						"CREATE TABLE callattachments (callattachmentid int PRIMARY KEY, callid int NOT NULL, callattachmenttype int, data bytea, isprotected boolean, isdeleted boolean);" +
+						"CREATE TABLE departmentdataprotectionpolicies (departmentid int PRIMARY KEY, state int NOT NULL);");
 				}
 				else
 				{
@@ -116,14 +118,16 @@ namespace Resgrid.Tests.Repositories
 						"INSERT INTO [FeatureFlags] ([FlagKey], [Name], [IsEnabledGlobally]) VALUES ('Ai.Enhanced', 'Enhanced AI', 0);" +
 						"CREATE TABLE [Departments] ([DepartmentId] int PRIMARY KEY); INSERT INTO [Departments] ([DepartmentId]) VALUES (55);" +
 						"CREATE TABLE [Calls] ([CallId] int PRIMARY KEY, [DepartmentId] int NOT NULL, [SourceIdentifier] nvarchar(max) NULL, [CallSource] int NOT NULL DEFAULT 0, " +
-						"[LoggedOn] datetime2 NOT NULL, [IsDeleted] bit NOT NULL);");
+						"[LoggedOn] datetime2 NOT NULL, [IsDeleted] bit NOT NULL);" +
+						"CREATE TABLE CallAttachments (CallAttachmentId int PRIMARY KEY, CallId int NOT NULL, CallAttachmentType int, Data varbinary(max), IsProtected bit, IsDeleted bit);" +
+						"CREATE TABLE DepartmentDataProtectionPolicies (DepartmentId int PRIMARY KEY, State int NOT NULL);");
 				}
 			}
 
 			var source = new Mock<IMigrationSource>();
 			source.Setup(s => s.GetMigrations()).Returns(IsPostgres
-				? new IMigration[] { new M0323_AddIntakeChannelsAndDedicatedNumbersPg(), new M0326_AddIntakeSpamScreeningPg(), new M0330_AddCallEmailUpdatesPg(), new M0332_AddVoiceIntakeRecordingPg(), new M0475_AddVoiceIntakeStartsPg(), new M0481_AddHostedDispatchLanguageEvidencePg(), new M0484_AddHostedDispatchCaseRetentionPg() }
-				: new IMigration[] { new M0323_AddIntakeChannelsAndDedicatedNumbers(), new M0326_AddIntakeSpamScreening(), new M0330_AddCallEmailUpdates(), new M0332_AddVoiceIntakeRecording(), new M0475_AddVoiceIntakeStarts(), new M0481_AddHostedDispatchLanguageEvidence(), new M0484_AddHostedDispatchCaseRetention() });
+				? new IMigration[] { new M0323_AddIntakeChannelsAndDedicatedNumbersPg(), new M0326_AddIntakeSpamScreeningPg(), new M0330_AddCallEmailUpdatesPg(), new M0332_AddVoiceIntakeRecordingPg(), new M0475_AddVoiceIntakeStartsPg(), new M0480_AddHostedDispatchLanguageApprovalsPg(), new M0481_AddHostedDispatchLanguageEvidencePg(), new M0484_AddHostedDispatchCaseRetentionPg() }
+				: new IMigration[] { new M0323_AddIntakeChannelsAndDedicatedNumbers(), new M0326_AddIntakeSpamScreening(), new M0330_AddCallEmailUpdates(), new M0332_AddVoiceIntakeRecording(), new M0475_AddVoiceIntakeStarts(), new M0480_AddHostedDispatchLanguageApprovals(), new M0481_AddHostedDispatchLanguageEvidence(), new M0484_AddHostedDispatchCaseRetention() });
 			_runner = new ServiceCollection().AddFluentMigratorCore().ConfigureRunner(r =>
 			{
 				if (IsPostgres) r.AddPostgres(); else r.AddSqlServer();
@@ -150,7 +154,7 @@ namespace Resgrid.Tests.Repositories
 		public async Task Empty_the_tables()
 		{
 			await using var database = Connect(_connection);
-			foreach (var table in new[] { "IntakeMessages", "IntakeChannels", "VoiceIntakeSessions", "VoiceIntakeStarts", "Calls", "IntakeBlockedSenders", "HostedDispatchEvidenceControls" })
+			foreach (var table in new[] { "IntakeMessages", "IntakeChannels", "VoiceIntakeSessions", "VoiceIntakeStarts", "CallAttachments", "Calls", "IntakeBlockedSenders", "HostedDispatchEvidenceControls", "HostedDispatchLanguageEvidence", "DepartmentDataProtectionPolicies" })
 				await database.ExecuteAsync("DELETE FROM " + (IsPostgres ? table.ToLowerInvariant() : "[" + table + "]"));
 		}
 
@@ -539,6 +543,41 @@ namespace Resgrid.Tests.Repositories
 			(await repository.CountStartedAsync(55, Base.AddHours(-1), Base.AddHours(1))).Should().Be(1);
 			(await repository.PurgeStartedBeforeAsync(Base.AddDays(-2), true)).Should().Be(1);
 			(await repository.GetByProviderCallIdAsync("CA2")).Should().BeNull();
+		}
+
+		[Test]
+		public async Task Legacy_attachment_backfill_requires_the_stored_link_archived_bytes_and_no_hold()
+		{
+			var sessions = Sessions();
+			var session = new VoiceIntakeSession { VoiceIntakeSessionId = Guid.NewGuid().ToString("D"), DepartmentId = 55, CallId = 960,
+				ProviderCallId = "CA11111111111111111111111111111111", StartedOn = Base.AddDays(-3) };
+			const string sid = "RE22222222222222222222222222222222";
+			var bytes = new byte[] { 7, 12, 21 };
+			var token = CancellationToken.None;
+			(await sessions.TryInsertAsync(session)).Should().BeTrue();
+			await using var db = Connect(_connection);
+			await db.ExecuteAsync("INSERT INTO Calls (CallId, DepartmentId, LoggedOn, IsDeleted) VALUES (960, 55, @LoggedOn, @Deleted)",
+				new { LoggedOn = Base, Deleted = false });
+			await db.ExecuteAsync("INSERT INTO CallAttachments (CallAttachmentId, CallId, CallAttachmentType, Data, IsProtected, IsDeleted) VALUES (820, 960, @Type, @Data, @Off, @Off), (821, 960, @Type, @Data, @Off, @Off)",
+				new { Type = (int)CallAttachmentTypes.File, Data = bytes, Off = false });
+			await db.ExecuteAsync("UPDATE VoiceIntakeSessions SET RecordingCallAttachmentId = 820, RecordingState = @State, RecordingSid = @Sid WHERE ProviderCallId = @CallSid",
+				new { State = (int)VoiceIntakeRecordingStates.Attached, Sid = sid, CallSid = session.ProviderCallId });
+			var (connection, config, _, queries) = Parts();
+			using var uow = new UnitOfWork(connection);
+			var archive = new HostedDispatchLanguageEvidenceRepository(connection, config, uow, queries);
+			var candidates = await archive.ListLinkedLegacyRecordingsAsync(55, 100, 16, token);
+			candidates.Select(row => row.RecordingCallAttachmentId).Should().Equal(820);
+			var candidate = candidates.Single();
+
+			(await archive.RemoveArchivedRecordingAttachmentAsync(candidate, bytes, token)).Should().BeFalse();
+			(await archive.TryAppendAsync(new(55, "legacyRecordingIndex/960", 1, "sealed index") { CallId = 960 }, null, token)).Should().BeTrue();
+			(await archive.RemoveArchivedRecordingAttachmentAsync(candidate, [6, 12, 21], token)).Should().BeFalse();
+			(await archive.TrySetCaseHoldAsync(new(55, 960, 1, HostedDispatchEvidenceCaseState.Held, "hold"), token)).Should().BeTrue();
+			(await archive.RemoveArchivedRecordingAttachmentAsync(candidate, bytes, token)).Should().BeFalse();
+			(await archive.ListLinkedLegacyRecordingsAsync(55, 100, 16, token)).Should().BeEmpty();
+			(await archive.TrySetCaseHoldAsync(new(55, 960, 2, HostedDispatchEvidenceCaseState.Released, "release"), token)).Should().BeTrue();
+			(await archive.RemoveArchivedRecordingAttachmentAsync(candidate, bytes, token)).Should().BeTrue();
+			(await db.QueryAsync<int>("SELECT CallAttachmentId FROM CallAttachments")).Should().Equal(821);
 		}
 
 		[Test]

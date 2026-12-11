@@ -112,6 +112,65 @@
 					</div>
 				</div>
 				<div class="form-group">
+					<div class="col-sm-offset-3 col-sm-9">
+						<details open="@(Model.PrivateNumberSiteRoutes.Any(site => site.PrimaryGroupId > 0) || !ViewData.ModelState.IsValid)">
+							<summary>@desk["PrivateSiteRoutingLabel"]</summary>
+							<p class="help-block">@desk["PrivateSiteRoutingHelp"]</p>
+							<label asp-for="PrivateNumberSiteMenuAudioUrl">@desk["PrivateSitePromptLabel"]</label>
+							<input type="url" maxlength="1024" class="form-control" asp-for="PrivateNumberSiteMenuAudioUrl" />
+							<span asp-validation-for="PrivateNumberSiteMenuAudioUrl" class="text-danger"></span>
+							<span asp-validation-for="PrivateNumberSiteRoutes" class="text-danger"></span>
+							<div class="table-responsive">
+								<table class="table">
+									<thead>
+										<tr>
+											<th scope="col">@desk["PrivateSiteKeyLabel"]</th>
+											<th scope="col">@desk["PrivateSiteNameLabel"]</th>
+											<th scope="col">@desk["PrivateSitePrimaryTeam"]</th>
+											<th scope="col">@desk["PrivateSiteBackupTeam"]</th>
+											<th scope="col">@desk["PrivateSiteAlternateLabel"]</th>
+										</tr>
+									</thead>
+									<tbody>
+										@for (var index = 0; index < Model.PrivateNumberSiteRoutes.Count; index++)
+										{
+											var digit = Model.PrivateNumberSiteRoutes[index].Digit;
+											<tr>
+												<th scope="row">@digit<input type="hidden" asp-for="PrivateNumberSiteRoutes[index].Digit" /></th>
+												<td><input type="text" maxlength="100" class="form-control" asp-for="PrivateNumberSiteRoutes[index].Name" aria-label="@desk["PrivateSiteNameLabel"] @digit" /></td>
+												<td>
+													<select class="form-control" asp-for="PrivateNumberSiteRoutes[index].PrimaryGroupId" aria-label="@desk["PrivateSitePrimaryTeam"] @digit">
+														<option value="0">@desk["PrivateSiteNoTeam"]</option>
+														@foreach (var group in Model.PrivateNumberTeams)
+														{
+															<option value="@group.DepartmentGroupId">@group.Name</option>
+														}
+													</select>
+												</td>
+												<td>
+													<select class="form-control" asp-for="PrivateNumberSiteRoutes[index].BackupGroupId" aria-label="@desk["PrivateSiteBackupTeam"] @digit">
+														<option value="">@desk["PrivateSiteNoTeam"]</option>
+														@foreach (var group in Model.PrivateNumberTeams)
+														{
+															<option value="@group.DepartmentGroupId">@group.Name</option>
+														}
+													</select>
+												</td>
+												<td><input type="tel" maxlength="16" class="form-control" asp-for="PrivateNumberSiteRoutes[index].StaffedNumber" aria-label="@desk["PrivateSiteAlternateLabel"] @digit" /></td>
+											</tr>
+										}
+									</tbody>
+								</table>
+							</div>
+						</details>
+					</div>
+				</div>
+				<div class="form-group">
+					<div class="col-sm-offset-3 col-sm-9">
+						<partial name="_ExternalVoiceMappingsEditor" model="Model" />
+					</div>
+				</div>
+				<div class="form-group">
 					<label class="col-sm-3 control-label" asp-for="ScheduledCallLeadMinutes">@desk["ScheduledCallLeadLabel"]</label>
 					<div class="col-sm-2"><input type="number" min="1" max="1440" class="form-control" asp-for="ScheduledCallLeadMinutes" /></div>
 					<div class="col-sm-7"><span class="help-block m-b-none">@desk["ScheduledCallLeadHelp"]</span></div>
@@ -271,4 +330,5 @@
 @section Scripts
 {
 	<script src="~/js/app/internal/dispatcherdesk/resgrid.dispatcherdesk.breakplan.js" asp-append-version="true"></script>
+	<script src="~/js/app/internal/dispatcherdesk/resgrid.dispatcherdesk.externalvoice.js" asp-append-version="true"></script>
 }

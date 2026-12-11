@@ -986,4 +986,67 @@
   <data name="PrivateVoiceFallbackInvalid" xml:space="preserve">
     <value>Introduce un número alternativo con personal en formato internacional y ajeno a las líneas de Resgrid.</value>
   </data>
+  <data name="PrivateSiteRoutingLabel" xml:space="preserve">
+    <value>Enrutamiento por sitio del número privado</value>
+  </data>
+  <data name="PrivateSiteRoutingHelp" xml:space="preserve">
+    <value>Sube una grabación revisada que indique las teclas de cada sitio y que se marque 0 para hablar con despacho. Sin una selección válida, la llamada seguirá la ruta del departamento. Deja en blanco las filas que no uses.</value>
+  </data>
+  <data name="PrivateSitePromptLabel" xml:space="preserve">
+    <value>Grabación revisada del menú de sitios (URL HTTPS)</value>
+  </data>
+  <data name="PrivateSiteKeyLabel" xml:space="preserve">
+    <value>Tecla</value>
+  </data>
+  <data name="PrivateSiteNameLabel" xml:space="preserve">
+    <value>Sitio</value>
+  </data>
+  <data name="PrivateSitePrimaryTeam" xml:space="preserve">
+    <value>Equipo principal</value>
+  </data>
+  <data name="PrivateSiteBackupTeam" xml:space="preserve">
+    <value>Equipo de respaldo</value>
+  </data>
+  <data name="PrivateSiteAlternateLabel" xml:space="preserve">
+    <value>Teléfono atendido del sitio (opcional)</value>
+  </data>
+  <data name="PrivateSiteNoTeam" xml:space="preserve">
+    <value>Ninguno</value>
+  </data>
+  <data name="PrivateSitePromptInvalid" xml:space="preserve">
+    <value>Introduce una URL HTTPS válida para el menú de sitios revisado.</value>
+  </data>
+  <data name="PrivateSiteTeamsInvalid" xml:space="preserve">
+    <value>Usa una tecla distinta por sitio, introduce su nombre y elige equipos de este departamento. El equipo de respaldo debe ser distinto del principal.</value>
+  </data>
+  <data name="ExternalVoiceLabel" xml:space="preserve">
+    <value>Disponibilidad telefónica externa</value>
+  </data>
+  <data name="ExternalVoiceHelp" xml:space="preserve">
+    <value>Asigna las extensiones de tu sistema telefónico a los operadores. Una señal de ocupado reciente pausa las nuevas ofertas de voz. Borra el ID de la fuente para desactivar la integración.</value>
+  </data>
+  <data name="ExternalVoiceFeedLabel" xml:space="preserve">
+    <value>ID de la fuente</value>
+  </data>
+  <data name="ExternalVoiceExtension" xml:space="preserve">
+    <value>Extensión o ID del terminal</value>
+  </data>
+  <data name="ExternalVoiceDispatcher" xml:space="preserve">
+    <value>Operador</value>
+  </data>
+  <data name="ExternalVoiceSelectDispatcher" xml:space="preserve">
+    <value>Selecciona un operador</value>
+  </data>
+  <data name="ExternalVoiceRemoveMapping" xml:space="preserve">
+    <value>Quitar</value>
+  </data>
+  <data name="ExternalVoiceAddMapping" xml:space="preserve">
+    <value>Añadir extensión</value>
+  </data>
+  <data name="ExternalVoiceFeedInvalid" xml:space="preserve">
+    <value>Introduce un ID de fuente válido de hasta 64 caracteres.</value>
+  </data>
+  <data name="ExternalVoiceMappingsInvalid" xml:space="preserve">
+    <value>Asigna cada extensión a un miembro activo del departamento. Usa hasta 64 extensiones distintas.</value>
+  </data>
 </root>

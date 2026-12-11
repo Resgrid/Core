@@ -23,4 +23,9 @@ public interface IHostedDispatchLanguageApprovalService
 
 	Task<HostedDispatchLanguageApprovalResult<IReadOnlyList<HostedDispatchLanguageReceipt>>> HistoryAsync(HostedDispatchLanguageApprovalActor actor,
 		int? beforeRevision, CancellationToken cancellationToken);
+
+	Task<HostedDispatchLanguageApprovalResult<IReadOnlyList<HostedDispatchLanguageDelegateOption>>> DelegatesAsync(HostedDispatchLanguageApprovalActor actor,
+		CancellationToken token);
+	Task<HostedDispatchLanguageApprovalResult<HostedDispatchLanguageDelegateOption>> ChangeDelegateAsync(HostedDispatchLanguageApprovalActor actor,
+		string userId, int revision, bool active, CancellationToken token);
 }

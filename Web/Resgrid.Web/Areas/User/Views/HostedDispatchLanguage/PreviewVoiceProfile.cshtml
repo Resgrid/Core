@@ -29,12 +29,38 @@
 					<li>
 						<strong>@question.Label</strong> <code>@question.Key</code>
 						<a href="@question.AudioUrl" rel="noreferrer noopener" target="_blank">@localizer["VoiceProfile.QuestionAudio"]</a>
+						@if (question.Settings is { } settings)
+						{
+							<dl class="m-t-sm">
+								<dt>@localizer["VoiceProfile.OutputField"]</dt><dd><code>@(settings.Field ?? question.Key)</code></dd>
+								<dt>@localizer["VoiceProfile.AnswerFormat"]</dt><dd>@localizer["VoiceProfile.Format." + settings.AnswerKind]</dd>
+								<dt>@localizer["VoiceProfile.Timeout"]</dt><dd>@question.ResponseSeconds</dd>
+								<dt>@localizer["VoiceProfile.QuestionRetries"]</dt><dd>@question.ResponseRetries</dd>
+							</dl>
+							<ul>
+								@if (settings.ConfirmAnswer) { <li>@localizer["VoiceProfile.ConfirmAnswer"]</li> }
+								@if (settings.AllowUnknown) { <li>@localizer["VoiceProfile.AllowUnknown"]</li> }
+								@if (settings.AllowSkip) { <li>@localizer["VoiceProfile.AllowSkip"]</li> }
+								@foreach (var rule in settings.Branches ?? [])
+								{
+									<li>
+										@if (rule.Outcome != null) { @localizer["VoiceProfile.Outcome." + rule.Outcome] }
+										else { <code>@rule.Value</code> }
+										→ <code>@rule.Destination</code>
+									</li>
+								}
+							</ul>
+						}
 						@if (question.UsesKeypad)
 						{
 							<ul>
 								@foreach (var choice in question.Choices)
 								{
-									<li><kbd>@choice.Digit</kbd> @choice.Label → <code>@choice.Destination</code></li>
+									var destination = question.Settings is { } design ? HostedVoiceBranches.Destination(profile, index,
+										new(question.Key, question.Label, choice.Digit, null,
+											Value: HostedVoiceValues.Normalize(choice.Value ?? choice.Digit, design.AnswerKind, profile.Language),
+											Outcome: design.ConfirmAnswer ? HostedVoiceOutcomes.Confirmed : HostedVoiceOutcomes.Answered)) : HostedVoiceBranches.Next(profile, index, choice.Digit);
+									<li><kbd>@choice.Digit</kbd> @choice.Label <code>@choice.Value</code> → <code>@destination</code></li>
 								}
 							</ul>
 						}

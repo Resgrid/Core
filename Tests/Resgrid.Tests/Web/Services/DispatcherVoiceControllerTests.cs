@@ -222,6 +222,29 @@ namespace Resgrid.Tests.Web.Services
 		}
 
 		[Test]
+		public async System.Threading.Tasks.Task A_site_alternate_can_try_central_once_and_never_redials_after_a_bridge()
+		{
+			const string siteNumber = "+15559990002";
+			_item.PrivateVoiceFallbackNumber = "+15559990001";
+			_item.PrivateVoiceSiteRouting = System.Text.Json.JsonSerializer.Serialize(new PrivateDispatchSiteRoute
+				{ Digit = 1, Name = "East", PrimaryGroupId = 12, StaffedNumber = siteNumber });
+			_item.State = (int)DispatcherQueueItemStates.Overflowed;
+			_phoneNumbers.Setup(x => x.GetByNumberAsync(_item.TargetAddress)).ReturnsAsync(new DepartmentPhoneNumber
+			{
+				DepartmentId = DepartmentId, Status = (int)DepartmentPhoneNumberStatuses.Active, VoiceCapable = true
+			});
+
+			var first = Content(await Controller(("CallSid", CallerSid)).Overflow(ItemId));
+			first.Should().Contain(siteNumber).And.Contain("tryCentral=true");
+			var central = Content(await Controller(("CallSid", CallerSid), ("DialCallStatus", "no-answer"), ("From", _item.SourceAddress),
+				("To", _item.TargetAddress)).PrivateFallbackComplete(ItemId, tryCentral: true));
+			central.Should().Contain(_item.PrivateVoiceFallbackNumber).And.NotContain("tryCentral=true");
+			var bridged = Content(await Controller(("CallSid", CallerSid), ("DialCallStatus", "no-answer"), ("DialBridged", "true"),
+				("From", _item.SourceAddress), ("To", _item.TargetAddress)).PrivateFallbackComplete(ItemId, tryCentral: true));
+			bridged.Should().NotContain("<Dial");
+		}
+
+		[Test]
 		public async System.Threading.Tasks.Task A_failed_private_alternate_offers_a_keypad_callback_and_only_confirms_a_saved_request()
 		{
 			const string prompt = "https://example.invalid/request-callback.wav";

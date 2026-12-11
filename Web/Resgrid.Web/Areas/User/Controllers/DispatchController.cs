@@ -4216,6 +4216,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 		public async Task<IActionResult> GetCallFile(int callAttachmentId)
 		{
 			var attachment = await _callsService.GetCallAttachmentAsync(callAttachmentId);
+			if (attachment?.Call == null || attachment.IsDeleted || attachment.Data == null)
+				return NotFound();
 
 			if (attachment.Call.DepartmentId != DepartmentId)
 				return Unauthorized();

@@ -26,7 +26,9 @@ namespace Resgrid.Tests.Intake
 
 		public Task<bool> TryInsertOpenAsync(IntakeConversation conversation, CancellationToken cancellationToken = default)
 		{
-			if (Rows.Any(r => r.DepartmentId == conversation.DepartmentId && r.ChannelType == conversation.ChannelType && Same(r.ParticipantAddress, conversation.ParticipantAddress) && r.IsOpen))
+			if (Rows.Any(r => r.DepartmentId == conversation.DepartmentId && r.ExplicitSmsReply == conversation.ExplicitSmsReply &&
+				(conversation.ExplicitSmsReply ? r.CallId == conversation.CallId :
+					r.ChannelType == conversation.ChannelType && Same(r.ParticipantAddress, conversation.ParticipantAddress) && r.IsOpen)))
 				return Task.FromResult(false);
 			Rows.Add(Copy(conversation));
 			return Task.FromResult(true);
@@ -37,10 +39,10 @@ namespace Resgrid.Tests.Intake
 				conversationIds.Contains(row.IntakeConversationId, StringComparer.OrdinalIgnoreCase)).Select(Copy).ToList());
 
 		public Task<IntakeConversation> GetOpenForParticipantAsync(int departmentId, int channelType, string participantAddress) =>
-			Task.FromResult(Copy(Rows.FirstOrDefault(r => r.DepartmentId == departmentId && r.ChannelType == channelType && Same(r.ParticipantAddress, participantAddress) && r.IsOpen)));
+			Task.FromResult(Copy(Rows.FirstOrDefault(r => r.DepartmentId == departmentId && r.ChannelType == channelType && Same(r.ParticipantAddress, participantAddress) && r.IsOpen && !r.ExplicitSmsReply)));
 
 		public Task<IntakeConversation> GetOpenForReplyAsync(int channelType, string participantAddress, DateTime activeSince) =>
-			Task.FromResult(Copy(Rows.Where(r => r.ChannelType == channelType && Same(r.ParticipantAddress, participantAddress) && r.IsOpen && r.LastActivityOn >= activeSince)
+			Task.FromResult(Copy(Rows.Where(r => r.ChannelType == channelType && Same(r.ParticipantAddress, participantAddress) && r.IsOpen && !r.ExplicitSmsReply && r.LastActivityOn >= activeSince)
 				.OrderByDescending(r => r.LastActivityOn).FirstOrDefault()));
 
 		public Task<bool> HasUniqueSmsReplyRouteAsync(IntakeConversation thread, DateTime activeSince, CancellationToken cancellationToken)
@@ -48,7 +50,7 @@ namespace Resgrid.Tests.Intake
 			var matches = Rows.Where(row => row.ChannelType == (int)IntakeChannelTypes.Sms && row.IsOpen &&
 				Same(row.ParticipantAddress, thread.ParticipantAddress) && Same(row.ReplyFromAddress, thread.ReplyFromAddress) &&
 				row.LastActivityOn >= activeSince).ToList();
-			return Task.FromResult(matches.Count == 1 && matches[0].DepartmentId == thread.DepartmentId &&
+			return Task.FromResult(matches.Count == 1 && !matches[0].ExplicitSmsReply && matches[0].DepartmentId == thread.DepartmentId &&
 				matches[0].IntakeConversationId == thread.IntakeConversationId);
 		}
 
@@ -56,6 +58,11 @@ namespace Resgrid.Tests.Intake
 			Task.FromResult(Rows.Where(row => row.ChannelType == (int)IntakeChannelTypes.Sms &&
 				Same(row.ParticipantAddress, participantAddress) && Same(row.ReplyFromAddress, replyFrom) &&
 				(optOut ? row.IsOpen : row.LastActivityOn >= activeSince)).Select(Copy).ToList());
+
+		public Task<List<IntakeConversation>> GetSmsThreadsOnPrivateLineAsync(int departmentId, string participantAddress, string inboundAddress,
+			DateTime activeSince, bool optOut) => Task.FromResult(Rows.Where(row => row.DepartmentId == departmentId &&
+				row.ChannelType == (int)IntakeChannelTypes.Sms && Same(row.ParticipantAddress, participantAddress) &&
+				Same(row.InboundAddress, inboundAddress) && (optOut ? row.IsOpen : row.LastActivityOn >= activeSince)).Select(Copy).ToList());
 
 		public Task<IntakeConversation> GetLatestForCallAsync(int departmentId, int callId) =>
 			Task.FromResult(Copy(Rows.Where(r => r.DepartmentId == departmentId && r.CallId == callId).OrderBy(r => r.State).ThenByDescending(r => r.StartedOn).FirstOrDefault()));

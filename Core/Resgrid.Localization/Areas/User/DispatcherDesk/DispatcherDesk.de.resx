@@ -986,4 +986,67 @@
   <data name="PrivateVoiceFallbackInvalid" xml:space="preserve">
     <value>Geben Sie eine besetzte Ausweichrufnummer im internationalen Format außerhalb der Resgrid-Anschlüsse ein.</value>
   </data>
+  <data name="PrivateSiteRoutingLabel" xml:space="preserve">
+    <value>Standortbezogene Weiterleitung der privaten Rufnummer</value>
+  </data>
+  <data name="PrivateSiteRoutingHelp" xml:space="preserve">
+    <value>Laden Sie eine geprüfte Aufnahme hoch, die die Standorttasten nennt und mit der 0 zur Leitstelle führt. Ohne gültige Auswahl gilt die Route der Abteilung. Lassen Sie ungenutzte Zeilen leer.</value>
+  </data>
+  <data name="PrivateSitePromptLabel" xml:space="preserve">
+    <value>Geprüfte Aufnahme des Standortmenüs (HTTPS-URL)</value>
+  </data>
+  <data name="PrivateSiteKeyLabel" xml:space="preserve">
+    <value>Taste</value>
+  </data>
+  <data name="PrivateSiteNameLabel" xml:space="preserve">
+    <value>Standort</value>
+  </data>
+  <data name="PrivateSitePrimaryTeam" xml:space="preserve">
+    <value>Primäres Team</value>
+  </data>
+  <data name="PrivateSiteBackupTeam" xml:space="preserve">
+    <value>Ersatzteam</value>
+  </data>
+  <data name="PrivateSiteAlternateLabel" xml:space="preserve">
+    <value>Besetzte Rufnummer des Standorts (optional)</value>
+  </data>
+  <data name="PrivateSiteNoTeam" xml:space="preserve">
+    <value>Keine Auswahl</value>
+  </data>
+  <data name="PrivateSitePromptInvalid" xml:space="preserve">
+    <value>Geben Sie eine gültige HTTPS-URL für das geprüfte Standortmenü ein.</value>
+  </data>
+  <data name="PrivateSiteTeamsInvalid" xml:space="preserve">
+    <value>Verwenden Sie je Standort eine andere Taste, geben Sie den Namen an und wählen Sie Teams dieser Abteilung. Das Ersatzteam muss sich vom primären Team unterscheiden.</value>
+  </data>
+  <data name="ExternalVoiceLabel" xml:space="preserve">
+    <value>Externe Telefonverfügbarkeit</value>
+  </data>
+  <data name="ExternalVoiceHelp" xml:space="preserve">
+    <value>Ordnen Sie die Nebenstellen Ihrer Telefonanlage Mitgliedern der Leitstelle zu. Ein aktuelles Besetztsignal pausiert neue Anrufangebote. Löschen Sie die Feed-ID, um die Integration zu deaktivieren.</value>
+  </data>
+  <data name="ExternalVoiceFeedLabel" xml:space="preserve">
+    <value>Feed-ID</value>
+  </data>
+  <data name="ExternalVoiceExtension" xml:space="preserve">
+    <value>Nebenstelle oder Endpunkt-ID</value>
+  </data>
+  <data name="ExternalVoiceDispatcher" xml:space="preserve">
+    <value>Leitstellenmitglied</value>
+  </data>
+  <data name="ExternalVoiceSelectDispatcher" xml:space="preserve">
+    <value>Leitstellenmitglied auswählen</value>
+  </data>
+  <data name="ExternalVoiceRemoveMapping" xml:space="preserve">
+    <value>Entfernen</value>
+  </data>
+  <data name="ExternalVoiceAddMapping" xml:space="preserve">
+    <value>Nebenstelle hinzufügen</value>
+  </data>
+  <data name="ExternalVoiceFeedInvalid" xml:space="preserve">
+    <value>Geben Sie eine gültige Feed-ID mit höchstens 64 Zeichen ein.</value>
+  </data>
+  <data name="ExternalVoiceMappingsInvalid" xml:space="preserve">
+    <value>Ordnen Sie jede Nebenstelle einem aktiven Abteilungsmitglied zu. Verwenden Sie höchstens 64 eindeutige Nebenstellen.</value>
+  </data>
 </root>

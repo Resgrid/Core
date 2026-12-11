@@ -35,6 +35,10 @@ namespace Resgrid.Services.Intake
 			$"You are now connected with {(string.IsNullOrWhiteSpace(firstName) ? FallbackFirstName : firstName.Trim())}. " +
 			"Please describe the situation you are having and your location.";
 
+		public static string SeparateWelcome(string language) => language == "es"
+			? $"Recibimos su nuevo reporte. Si hay peligro inmediato, llame al {EmergencyNumber()}."
+			: $"We received your new report. If there is immediate danger, call {EmergencyNumber()}.";
+
 		/// <summary>
 		/// D16: Enhanced AI finished (done, turn limit, wants a dispatcher, or the model is unavailable). It always repeats the emergency number:
 		/// the model may hand over because the texter is in danger without saying so itself.

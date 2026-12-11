@@ -49,6 +49,9 @@ namespace Resgrid.Tests.Repositories
 		private string _master, _connection, _database;
 		private ServiceProvider _runner;
 
+		private string _backfilledLanguage;
+		private string _otherDepartmentLanguage;
+
 		private bool IsPostgres => type == DatabaseTypes.Postgres;
 
 		private DbConnection Connect(string connection) => IsPostgres ? new NpgsqlConnection(connection) : new SqlConnection(connection);
@@ -116,14 +119,36 @@ namespace Resgrid.Tests.Repositories
 
 			var source = new Mock<IMigrationSource>();
 			source.Setup(s => s.GetMigrations()).Returns(IsPostgres
-				? new IMigration[] { new M0323_AddIntakeChannelsAndDedicatedNumbersPg(), new M0325_AddIntakeConversationsPg(), new M0486_PersistIntakeSmsRoutingPg() }
-				: new IMigration[] { new M0323_AddIntakeChannelsAndDedicatedNumbers(), new M0325_AddIntakeConversations(), new M0486_PersistIntakeSmsRouting() });
+				? new IMigration[] { new M0323_AddIntakeChannelsAndDedicatedNumbersPg(), new M0325_AddIntakeConversationsPg(), new M0486_PersistIntakeSmsRoutingPg(), new M0489_AddExplicitSmsThreadsPg() }
+				: new IMigration[] { new M0323_AddIntakeChannelsAndDedicatedNumbers(), new M0325_AddIntakeConversations(), new M0486_PersistIntakeSmsRouting(), new M0489_AddExplicitSmsThreads() });
 			_runner = new ServiceCollection().AddFluentMigratorCore().ConfigureRunner(r =>
 			{
 				if (IsPostgres) r.AddPostgres(); else r.AddSqlServer();
 				r.WithGlobalConnectionString(_connection);
 			}).AddSingleton(source.Object).BuildServiceProvider();
-			_runner.GetRequiredService<IMigrationRunner>().MigrateUp();
+			var runner = _runner.GetRequiredService<IMigrationRunner>();
+			runner.MigrateUp(325);
+			await using var legacy = Connect(_connection);
+			await legacy.ExecuteAsync(IsPostgres
+				? "CREATE TABLE dispatcherqueueitems (dispatcherqueueitemid citext PRIMARY KEY, departmentid int NOT NULL, reporterlanguage varchar(16));"
+				: "CREATE TABLE DispatcherQueueItems (DispatcherQueueItemId nvarchar(36) PRIMARY KEY, DepartmentId int NOT NULL, ReporterLanguage nvarchar(16));");
+			var deskItemId = Guid.NewGuid().ToString("D");
+			await legacy.ExecuteAsync("INSERT INTO DispatcherQueueItems (DispatcherQueueItemId, DepartmentId, ReporterLanguage) VALUES (@Id, @Department, 'es');",
+				new { Id = deskItemId, Department = DepartmentId });
+			string LegacyId(int index) => $"00000000-0000-0000-0000-{index:D12}";
+			await legacy.ExecuteAsync("""
+				INSERT INTO IntakeConversations (IntakeConversationId, DepartmentId, ChannelType, ParticipantAddress, State, Handler, DeskItemId, StartedOn, LastActivityOn)
+				VALUES (@Id, @Department, 1, @Participant, 2, 1, @DeskItemId, @Stamp, @Stamp);
+				""", Enumerable.Range(0, 502).Select(index => new
+				{
+					Id = LegacyId(index), Department = index == 501 ? DepartmentId + 1 : DepartmentId, Participant = Texter,
+					DeskItemId = index >= 500 ? deskItemId : null, Stamp = DateTime.SpecifyKind(Base, DateTimeKind.Unspecified)
+				}));
+
+			runner.MigrateUp();
+			const string preference = "SELECT FirstOfferLanguage FROM IntakeConversations WHERE IntakeConversationId = @Id;";
+			_backfilledLanguage = await legacy.ExecuteScalarAsync<string>(preference, new { Id = LegacyId(500) });
+			_otherDepartmentLanguage = await legacy.ExecuteScalarAsync<string>(preference, new { Id = LegacyId(501) });
 		}
 
 		[OneTimeTearDown]
@@ -175,15 +200,48 @@ namespace Resgrid.Tests.Repositories
 		}
 
 		[Test]
+		public void Existing_linked_preferences_are_backfilled_beyond_the_first_page_only_in_their_department()
+		{
+			_backfilledLanguage.Should().Be("es");
+			_otherDepartmentLanguage.Should().BeNull();
+		}
+
+		[Test]
 		public async Task Private_intake_preference_survives_a_database_reload()
 		{
-			var thread = Thread();
+			const int callId = 900;
+			var thread = Thread(callId: callId);
 			thread.FirstOfferLanguage = "es";
 			(await Conversations().TryInsertOpenAsync(thread)).Should().BeTrue();
 
-			var reloaded = await Conversations().GetLatestForCallAsync(DepartmentId, thread.CallId.Value);
+			var reloaded = await Conversations().GetLatestForCallAsync(DepartmentId, callId);
+			reloaded.Should().NotBeNull("the saved thread belongs to this call");
 			reloaded.FirstOfferLanguage.Should().Be("es");
 			reloaded.Handler.Should().Be((int)IntakeConversationHandlers.Unassisted);
+		}
+
+		[Test]
+		public async Task Explicit_sms_threads_are_unique_by_call_and_ordinary_lookup_still_returns_the_default()
+		{
+			var repository = Conversations();
+			var standard = Thread();
+			var first = Thread(callId: 901);
+			first.ExplicitSmsReply = true;
+			var second = Thread(callId: 902);
+			second.ExplicitSmsReply = true;
+			await repository.TryInsertOpenAsync(standard);
+			var duplicate = Thread(callId: 901);
+			duplicate.ExplicitSmsReply = true;
+			var contenders = await Task.WhenAll(repository.TryInsertOpenAsync(first), Conversations().TryInsertOpenAsync(duplicate));
+			contenders.Count(inserted => inserted).Should().Be(1);
+			(await repository.TryInsertOpenAsync(second)).Should().BeTrue();
+			(await repository.GetOpenForParticipantAsync(DepartmentId, (int)IntakeChannelTypes.Sms, Texter)).CallId.Should().Be(standard.CallId);
+			var candidates = await repository.GetSmsThreadsOnPrivateLineAsync(DepartmentId, Texter, first.InboundAddress, Base.AddMinutes(-1), optOut: false);
+			candidates.Select(row => row.CallId).Should().BeEquivalentTo(new int?[] { 900, 901, 902 });
+			candidates.Count(row => row.ExplicitSmsReply).Should().Be(2);
+			(await repository.HasUniqueSmsReplyRouteAsync(second, Base.AddMinutes(-1), CancellationToken.None)).Should().BeFalse();
+			(await repository.GetSmsThreadsOnPrivateLineAsync(DepartmentId + 1, Texter, first.InboundAddress, Base.AddMinutes(-1), optOut: true)).Should().BeEmpty();
+			(await repository.GetSmsThreadsOnPrivateLineAsync(DepartmentId, Texter, "+17755550999", Base.AddMinutes(-1), optOut: true)).Should().BeEmpty();
 		}
 
 		[Test]

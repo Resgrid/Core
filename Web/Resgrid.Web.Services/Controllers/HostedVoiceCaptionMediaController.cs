@@ -58,7 +58,7 @@ public sealed class HostedVoiceCaptionMediaController(HostedDispatchVoiceCaption
 						nextProvisionalOn = DateTimeOffset.UtcNow.AddMilliseconds(750);
 						await captions.StoreProvisionalAsync(permission, index + 1, segment, token);
 					}
-				}, session.Token);
+				}, session.Token, departmentId: permission.Session.DepartmentId);
 		}
 		catch (Exception ex)
 		{

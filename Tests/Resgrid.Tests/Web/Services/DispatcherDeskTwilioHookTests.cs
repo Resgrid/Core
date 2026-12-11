@@ -103,7 +103,7 @@ namespace Resgrid.Tests.Web.Services
 			{
 				if (p.ParameterType == typeof(HostedDispatchVoiceCallFlow))
 					return new HostedDispatchVoiceCallFlow(Mocks<IHostedDispatchVoiceIntakeService>(), Mocks<IDepartmentPhoneNumbersService>(), _voiceHandler.Object,
-						Mocks<IVoiceIntakeService>(), Mocks<IIntakeService>());
+						Mocks<IVoiceIntakeService>(), null, null);
 
 				if (!_mocks.TryGetValue(p.ParameterType, out var mock))
 				{

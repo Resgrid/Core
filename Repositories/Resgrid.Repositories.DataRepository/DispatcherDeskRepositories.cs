@@ -744,6 +744,7 @@ namespace Resgrid.Repositories.DataRepository
 				item.SourceName,
 				item.TargetAddress,
 				item.ReporterLanguage,
+				item.PrivateVoiceFallbackNumber,
 				item.Subject,
 				item.Preview,
 				item.ExternalReference,
@@ -770,7 +771,7 @@ namespace Resgrid.Repositories.DataRepository
 
 			var sets = new[]
 			{
-				"Kind", "State", "Outcome", "CallId", "Priority", "SourceAddress", "SourceName", "TargetAddress", "ReporterLanguage", "Subject", "Preview",
+				"Kind", "State", "Outcome", "CallId", "Priority", "SourceAddress", "SourceName", "TargetAddress", "ReporterLanguage", "PrivateVoiceFallbackNumber", "Subject", "Preview",
 				"ExternalReference", "ConversationKey", "AssignedUserId", "OfferedOn", "OfferExpiresOn", "OfferAttempts", "DeclinedUserIds",
 				"AcceptedOn", "CompletedOn", "CompletedByUserId", "DueOn", "LastActivityOn", "OverflowedOn", "OverflowNote", "EscalatedOn", "Note",
 				"PrivateVoiceCallbackRequestedOn", "PrivateVoiceConferenceState", "PrivateVoiceHandoffUserId", "PrivateVoiceHandoffExpiresOn"
@@ -813,7 +814,8 @@ namespace Resgrid.Repositories.DataRepository
 							SELECT 1 FROM {table} other WHERE other.{Col("DepartmentId")} = {table}.{Col("DepartmentId")}
 							AND other.{id} <> {table}.{id} AND other.{state} = {accepted} AND other.{expiry} > {now}
 							AND LOWER(other.{handoff}) = LOWER({P}AssignedUserId)))
-						AND ({P}PrivateVoiceHandoffUserId IS NULL OR {table}.{handoff} = {P}PrivateVoiceHandoffUserId OR NOT EXISTS (
+						AND ({P}PrivateVoiceHandoffUserId IS NULL
+							OR (LOWER({table}.{handoff}) = LOWER({P}PrivateVoiceHandoffUserId) AND {table}.{expiry} > {now}) OR NOT EXISTS (
 							SELECT 1 FROM {table} other WHERE other.{Col("DepartmentId")} = {table}.{Col("DepartmentId")}
 							AND other.{id} <> {table}.{id} AND other.{state} IN ({offered}, {accepted})
 							AND other.{Col("Kind")} = {(int)DispatcherQueueItemKinds.Voice} AND other.{Col("PrivateVoiceFallbackNumber")} IS NOT NULL

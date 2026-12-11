@@ -14,13 +14,13 @@ namespace Resgrid.Tests.Providers
 	[NonParallelizable]
 	public class DedicatedNumberCarrierSettingsTests
 	{
-		private (string Api, string Bundles) _saved;
+		private (string Api, string Bundles, string Fallback) _saved;
 
 		[SetUp]
-		public void SetUp() => _saved = (SystemBehaviorConfig.ResgridApiBaseUrl, DedicatedNumberAddonConfig.RegulatoryBundles);
+		public void SetUp() => _saved = (SystemBehaviorConfig.ResgridApiBaseUrl, DedicatedNumberAddonConfig.RegulatoryBundles, NumberProviderConfig.TwilioPrivateVoiceFallbackOrigin);
 
 		[TearDown]
-		public void TearDown() => (SystemBehaviorConfig.ResgridApiBaseUrl, DedicatedNumberAddonConfig.RegulatoryBundles) = _saved;
+		public void TearDown() => (SystemBehaviorConfig.ResgridApiBaseUrl, DedicatedNumberAddonConfig.RegulatoryBundles, NumberProviderConfig.TwilioPrivateVoiceFallbackOrigin) = _saved;
 
 		[Test]
 		public void Webhooks_follow_the_configured_api_host_and_the_controller_methods()
@@ -57,6 +57,21 @@ namespace Resgrid.Tests.Providers
 
 			DedicatedNumberCarrierSettings.SmsUrl().Should().BeNull();
 			DedicatedNumberCarrierSettings.VoiceUrl().Should().BeNull();
+		}
+
+		[Test]
+		public void Voice_fallback_is_a_separate_https_origin_and_uses_a_signed_form_request()
+		{
+			SystemBehaviorConfig.ResgridApiBaseUrl = "https://api.resgrid.example";
+			NumberProviderConfig.TwilioPrivateVoiceFallbackOrigin = "https://api.resgrid.example:444";
+			DedicatedNumberCarrierSettings.VoiceFallbackUrl().Should().BeNull();
+			NumberProviderConfig.TwilioPrivateVoiceFallbackOrigin = "http://fallback.resgrid.example";
+			DedicatedNumberCarrierSettings.VoiceFallbackUrl().Should().BeNull();
+			NumberProviderConfig.TwilioPrivateVoiceFallbackOrigin = "https://fallback.resgrid.example/?ignored=true";
+			DedicatedNumberCarrierSettings.VoiceFallbackUrl().Should().BeNull();
+			NumberProviderConfig.TwilioPrivateVoiceFallbackOrigin = "https://fallback.resgrid.example";
+			DedicatedNumberCarrierSettings.VoiceFallbackUrl().AbsoluteUri.Should().Be("https://fallback.resgrid.example/api/Twilio/PrivateVoiceIngressFallback");
+			DedicatedNumberCarrierSettings.VoiceFallbackMethod.Should().Be("POST");
 		}
 
 		[Test]

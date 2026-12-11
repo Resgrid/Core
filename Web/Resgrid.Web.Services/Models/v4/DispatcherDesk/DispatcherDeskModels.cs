@@ -145,6 +145,7 @@ namespace Resgrid.Web.Services.Models.v4.DispatcherDesk
 		public DispatcherBreakData ActiveBreak { get; set; }
 		public DispatcherBreakData NextBreak { get; set; }
 		public int ActiveItemCount { get; set; }
+		public bool IsExternalVoiceBusy { get; set; }
 		public int OfferedItemCount { get; set; }
 		public int Capacity { get; set; }
 		public int OverdueMinutes { get; set; }

@@ -23,7 +23,14 @@ public interface IHostedDispatchLanguageEvidenceRepository
 		string operatorId, string coordinates, CancellationToken token);
 
 	Task<int> ExpireUnassignedSmsAsync(DateTime nowUtc, int limit, CancellationToken token);
+	Task<IReadOnlyList<HostedDispatchLanguageEvidenceRow>> FindUnassignedSmsAsync(string senderKey, DateTime nowUtc, CancellationToken token);
+
+	Task<IReadOnlyList<VoiceIntakeSession>> ListLinkedLegacyRecordingsAsync(int departmentId, int maxBytes, int limit, CancellationToken token);
+	Task<bool> RemoveArchivedRecordingAttachmentAsync(VoiceIntakeSession session, byte[] verifiedBytes, CancellationToken token);
 	Task<bool> BindInteractionAsync(int departmentId, string interactionKey, int callId, CancellationToken token);
+	Task<int?> GetBoundCallAsync(int departmentId, string interactionKey, CancellationToken token);
+	Task<IReadOnlyList<HostedGuidedReportRecovery>> ListDueGuidedReportsAsync(DateTime nowUtc, int limit, CancellationToken token);
+	Task SetGuidedReportRetryAsync(int departmentId, string subjectKey, DateTime? nextAttemptUtc, CancellationToken token);
 	Task<HostedDispatchEvidenceCaseControl> ReadCaseControlAsync(int departmentId, int callId, CancellationToken token);
 	Task<bool> TrySetCaseHoldAsync(HostedDispatchEvidenceCaseControl control, CancellationToken token);
 	Task<IReadOnlyList<HostedDispatchEvidenceCase>> ListDueCasesAsync(DateTime cutoffUtc, int limit, CancellationToken token);
@@ -35,6 +42,8 @@ public interface IHostedDispatchLanguageEvidenceRepository
 	/// <summary>Admits an operation only while the referenced evidence revision is still current.</summary>
 	Task<bool> TryAppendIfCurrentAsync(HostedDispatchLanguageEvidenceRow row, int approvalRevision, string currentSubject,
 		int currentRevision, CancellationToken cancellationToken);
+	Task<bool> TryAppendCaseProjectionAsync(HostedDispatchLanguageEvidenceRow row, string sourceSubject, int sourceRevision,
+		CancellationToken token);
 
 	/// <summary>Allocates and appends the next revision for an audit payload that is independent of the revision number.</summary>
 	Task<bool> TryAppendAuditAsync(HostedDispatchLanguageEvidenceRow row, CancellationToken cancellationToken);

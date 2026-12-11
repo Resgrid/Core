@@ -11,7 +11,7 @@ namespace Resgrid.Providers.NumberProvider
 			builder.RegisterType<TextMessageProvider>().As<ITextMessageProvider>().InstancePerLifetimeScope();
 			builder.RegisterType<OutboundVoiceProvider>().As<IOutboundVoiceProvider>().InstancePerLifetimeScope();
 			// Intake SMS conversations (plan §8): texts from the master number with the carrier message id for the delivery log.
-			builder.RegisterType<IntakeSmsProvider>().As<IIntakeSmsProvider>().SingleInstance();
+			builder.RegisterType<IntakeSmsProvider>().As<IIntakeSmsProvider>().InstancePerLifetimeScope();
 			// Dispatcher desk voice (M0324): rings dispatchers' phones and redirects held callers; no message content, so no ADP decorator.
 			builder.RegisterType<DispatcherVoiceProvider>().As<IDispatcherVoiceProvider>().InstancePerLifetimeScope();
 			builder.RegisterType<VoiceRecordingProvider>().As<IVoiceRecordingProvider>().InstancePerLifetimeScope();

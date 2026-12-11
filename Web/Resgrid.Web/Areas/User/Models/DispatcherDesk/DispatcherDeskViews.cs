@@ -43,6 +43,16 @@ namespace Resgrid.Web.Areas.User.Models.DispatcherDesk
 		public bool RoutePrivateNumberVoice { get; set; }
 		public bool MatchPrivateNumberVoiceLanguage { get; set; }
 		public string PrivateNumberVoiceFallback { get; set; }
+		public string PrivateNumberSiteMenuAudioUrl { get; set; }
+		public List<PrivateDispatchSiteRoute> PrivateNumberSiteRoutes { get; set; } = [];
+		public string ExternalVoiceFeedId { get; set; }
+		public List<ExternalVoiceMapping> ExternalVoiceMappings { get; set; } = [];
+
+		[BindNever]
+		public List<PersonName> ExternalVoiceDispatchers { get; set; } = [];
+
+		[BindNever]
+		public List<DepartmentGroup> PrivateNumberTeams { get; set; } = [];
 		public bool RouteEmail { get; set; } = true;
 		public bool RouteChat { get; set; } = true;
 		public int TextOverflowMode { get; set; }
@@ -95,6 +105,11 @@ namespace Resgrid.Web.Areas.User.Models.DispatcherDesk
 				RoutePrivateNumberVoice = config.RoutePrivateNumberVoice,
 				MatchPrivateNumberVoiceLanguage = config.MatchPrivateNumberVoiceLanguage,
 				PrivateNumberVoiceFallback = config.PrivateNumberVoiceFallback,
+				PrivateNumberSiteMenuAudioUrl = config.PrivateNumberSiteMenuAudioUrl,
+				PrivateNumberSiteRoutes = ToSiteRows(config.GetPrivateNumberSiteRoutes()),
+				ExternalVoiceFeedId = config.ExternalVoiceFeedId,
+				ExternalVoiceMappings = config.GetExternalVoiceMappings()
+					.Select(mapping => new ExternalVoiceMapping { Extension = mapping.Extension, DispatcherUserId = mapping.DispatcherUserId }).ToList(),
 				RouteEmail = config.RouteEmail,
 				RouteChat = config.RouteChat,
 				TextOverflowMode = (int)config.GetTextOverflowMode(),
@@ -135,6 +150,15 @@ namespace Resgrid.Web.Areas.User.Models.DispatcherDesk
 				RoutePrivateNumberVoice = RoutePrivateNumberVoice,
 				MatchPrivateNumberVoiceLanguage = MatchPrivateNumberVoiceLanguage,
 				PrivateNumberVoiceFallback = PrivateNumberVoiceFallback,
+				PrivateNumberSiteMenuAudioUrl = PrivateNumberSiteMenuAudioUrl?.Trim(),
+				PrivateNumberSiteRoutes = (PrivateNumberSiteRoutes ?? []).Where(site => site != null &&
+					(!string.IsNullOrWhiteSpace(site.Name) || site.PrimaryGroupId != 0 || site.BackupGroupId.HasValue || !string.IsNullOrWhiteSpace(site.StaffedNumber)))
+					.Select(site => site with { Name = site.Name?.Trim(), StaffedNumber = string.IsNullOrWhiteSpace(site.StaffedNumber) ? null : site.StaffedNumber.Trim() })
+					.ToList(),
+				ExternalVoiceFeedId = ExternalVoiceFeedId?.Trim(),
+				ExternalVoiceMappings = (ExternalVoiceMappings ?? []).Where(mapping => mapping != null &&
+					(!string.IsNullOrWhiteSpace(mapping.Extension) || !string.IsNullOrWhiteSpace(mapping.DispatcherUserId)))
+					.Select(mapping => new ExternalVoiceMapping { Extension = mapping.Extension?.Trim(), DispatcherUserId = mapping.DispatcherUserId?.Trim() }).ToList(),
 				RouteEmail = RouteEmail,
 				RouteChat = RouteChat,
 				TextOverflowMode = TextOverflowMode,
@@ -155,6 +179,10 @@ namespace Resgrid.Web.Areas.User.Models.DispatcherDesk
 				DefaultBreakPlan = DispatcherDeskForms.ToConfigPlan(defaultBreakPlan)
 			};
 		}
+
+		public static List<PrivateDispatchSiteRoute> ToSiteRows(IEnumerable<PrivateDispatchSiteRoute> configured) =>
+			Enumerable.Range(1, 9).Select(digit => configured.FirstOrDefault(site => site?.Digit == digit) ??
+				new PrivateDispatchSiteRoute { Digit = digit }).ToList();
 	}
 
 	/// <summary>Shifts → Dispatcher Activity: desk numbers for a date range (supervisors and admins).</summary>

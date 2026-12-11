@@ -8,6 +8,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Resgrid.Model;
+using Resgrid.Model.Services;
 
 namespace Resgrid.Web.Services.Twilio;
 
@@ -15,7 +16,7 @@ public sealed record DispatchSpeechSegment(string Text, double StartSeconds, dou
 	bool IsFinal, bool IsSpeechFinal);
 
 /// <summary>Streams one authorized caller track. The caller owns consent, stream binding and durable evidence.</summary>
-public sealed class DeepgramDispatchRecognizer
+public sealed class DeepgramDispatchRecognizer(IHostedDispatchUsage usage = null, HostedDispatchProviderCapacity capacity = null)
 {
 	private const int MaximumFrameBytes = 1600;
 	private const int MaximumMessageBytes = 64 * 1024;
@@ -52,13 +53,31 @@ public sealed class DeepgramDispatchRecognizer
 
 	public async Task RecognizeAsync(string region, string language, IReadOnlyList<string> approvedKeyterms, string apiKey,
 		IAsyncEnumerable<ReadOnlyMemory<byte>> callerAudio, Func<DispatchSpeechSegment, CancellationToken, ValueTask> onSegment,
-		CancellationToken cancellationToken, bool guidedTurn = false)
+		CancellationToken cancellationToken, bool guidedTurn = false, int departmentId = 0)
 	{
 		ArgumentException.ThrowIfNullOrWhiteSpace(apiKey);
 		ArgumentNullException.ThrowIfNull(callerAudio);
 		ArgumentNullException.ThrowIfNull(onSegment);
 		var endpoint = Endpoint(region, language, approvedKeyterms, guidedTurn);
+		using var work = capacity?.TryStart(HostedDispatchProvider.Recognition, region.ToLowerInvariant());
+		if (capacity != null && work == null)
+			throw new IOException("Regional speech recognition is temporarily unavailable.");
+		try
+		{
+			await RecognizeCoreAsync(endpoint, apiKey, callerAudio, onSegment, cancellationToken, departmentId);
+			work?.Succeed();
+		}
+		catch (Exception ex) when (ex is WebSocketException or IOException or HttpRequestException ||
+			ex is OperationCanceledException && !cancellationToken.IsCancellationRequested)
+		{
+			work?.Fail();
+			throw;
+		}
+	}
 
+	private async Task RecognizeCoreAsync(Uri endpoint, string apiKey, IAsyncEnumerable<ReadOnlyMemory<byte>> callerAudio,
+		Func<DispatchSpeechSegment, CancellationToken, ValueTask> onSegment, CancellationToken cancellationToken, int departmentId)
+	{
 		using var session = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
 		session.CancelAfter(TimeSpan.FromMinutes(10));
 		using var socket = new ClientWebSocket();
@@ -66,7 +85,8 @@ public sealed class DeepgramDispatchRecognizer
 		using (var connect = Deadline(session.Token))
 			await socket.ConnectAsync(endpoint, Transport, connect.Token);
 
-		var send = SendAudioAsync(socket, callerAudio, session.Token);
+		var audioBytes = 0;
+		var send = SendAudioAsync(socket, callerAudio, count => audioBytes += count, session.Token);
 		var receive = ReadSegmentsAsync(socket, onSegment, session.Token);
 		try
 		{
@@ -83,10 +103,12 @@ public sealed class DeepgramDispatchRecognizer
 			await session.CancelAsync();
 			try { await Task.WhenAll(send, receive); }
 			catch (Exception) { /* Preserve the failure already surfaced to the caller. */ }
+			if (usage != null && departmentId > 0 && audioBytes > 0)
+				await usage.RecordAsync(departmentId, HostedDispatchUsageKind.RecognitionMilliseconds, Guid.NewGuid().ToString("N"), (audioBytes + 7) / 8);
 		}
 	}
 
-	private static async Task SendAudioAsync(WebSocket socket, IAsyncEnumerable<ReadOnlyMemory<byte>> audio, CancellationToken token)
+	private static async Task SendAudioAsync(WebSocket socket, IAsyncEnumerable<ReadOnlyMemory<byte>> audio, Action<int> sent, CancellationToken token)
 	{
 		await foreach (var frame in audio.WithCancellation(token))
 		{
@@ -95,6 +117,7 @@ public sealed class DeepgramDispatchRecognizer
 
 			using var send = Deadline(token);
 			await socket.SendAsync(frame, WebSocketMessageType.Binary, true, send.Token);
+			sent(frame.Length);
 		}
 
 		using var finish = Deadline(token);

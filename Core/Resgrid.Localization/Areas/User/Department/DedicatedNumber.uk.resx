@@ -634,4 +634,47 @@ Resgrid зберігає оригінали повідомлень, перекл
   <data name="VoiceProfile.StandaloneNotice" xml:space="preserve"><value>Текст повідомлення без запитань</value></data>
   <data name="VoiceProfile.ConsentAudio" xml:space="preserve"><value>Запис повідомлення про згоду</value></data>
   <data name="CaseArchive.Export" xml:space="preserve"><value>Експортувати дані розміщеної диспетчерської служби</value></data>
+  <data name="SmsRecovery.Title" xml:space="preserve"><value>Регіональне відновлення SMS</value></data>
+  <data name="SmsRecovery.Help" xml:space="preserve"><value>Використайте номер, який повідомив заявник. Попросіть його надіслати відповідний код із цього телефона на потрібний приватний номер диспетчерської служби. Якщо коду немає, попросіть надіслати оригінальне повідомлення безпосередньо на цю лінію.</value></data>
+  <data name="SmsRecovery.Sender" xml:space="preserve"><value>Номер телефону заявника</value></data>
+  <data name="SmsRecovery.Lookup" xml:space="preserve"><value>Знайти коди відновлення</value></data>
+  <data name="SmsRecovery.Unavailable" xml:space="preserve"><value>Не вдалося завершити пошук. Перевірте номер і спробуйте ще раз.</value></data>
+  <data name="SmsRecovery.Empty" xml:space="preserve"><value>Для цього номера немає кодів відновлення в очікуванні.</value></data>
+  <data name="SmsRecovery.Window" xml:space="preserve"><value>Отримано {0} · Діє до {1}</value></data>
+  <data name="LanguageDelegation.Title" xml:space="preserve"><value>Делегування затвердження мовної обробки</value></data>
+  <data name="LanguageDelegation.Help" xml:space="preserve"><value>Уповноважений адміністратор може схвалити обробку мовних даних або відкликати згоду. Відкликання повноваження призупиняє чинне схвалення, надане за ним. Докази переглядає керівник підрозділу.</value></data>
+  <data name="LanguageDelegation.Grant" xml:space="preserve"><value>Делегувати затвердження</value></data>
+  <data name="LanguageDelegation.Revoke" xml:space="preserve"><value>Відкликати повноваження</value></data>
+  <data name="LanguageDelegation.Empty" xml:space="preserve"><value>Інших адміністраторів, яким можна делегувати це право, немає.</value></data>
+  <data name="LanguageApproval.Feedback.DelegationSaved" xml:space="preserve"><value>Повноваження оновлено.</value></data>
+  <data name="SmsEvidence.LinkOriginal" xml:space="preserve"><value>Пов’язати оригінальне SMS з іншим інцидентом</value></data>
+  <data name="SmsEvidence.TargetCall" xml:space="preserve"><value>Ідентифікатор цільового інциденту</value></data>
+  <data name="SmsEvidence.ReporterConfirmed" xml:space="preserve"><value>Інцидент підтверджено із заявником.</value></data>
+  <data name="SmsEvidence.LinkSaved" xml:space="preserve"><value>Експорт доказів цільового інциденту тепер містить оригінальне SMS і його джерело.</value></data>
+  <data name="SmsEvidence.LinkRefused" xml:space="preserve"><value>Не вдалося зберегти зв’язок. Перевірте інцидент і підтвердження заявника.</value></data>
+  <data name="VoiceProfile.KeypadRetries" xml:space="preserve"><value>Повторні спроби, якщо не натиснуто дійсну клавішу</value></data>
+  <data name="VoiceProfile.ReadbackNotice" xml:space="preserve"><value>Повідомлення про обробку для запитань з озвученням відповіді</value></data>
+  <data name="VoiceProfile.QuestionRules" xml:space="preserve"><value>Налаштування відповідей і розгалужень</value></data>
+  <data name="VoiceProfile.OutputField" xml:space="preserve"><value>Ключ вихідного поля</value></data>
+  <data name="VoiceProfile.AnswerFormat" xml:space="preserve"><value>Формат відповіді</value></data>
+  <data name="VoiceProfile.Format.Text" xml:space="preserve"><value>Текст</value></data>
+  <data name="VoiceProfile.Format.Digits" xml:space="preserve"><value>Цифри</value></data>
+  <data name="VoiceProfile.Format.Identifier" xml:space="preserve"><value>Ідентифікатор</value></data>
+  <data name="VoiceProfile.Timeout" xml:space="preserve"><value>Час на відповідь (секунди)</value></data>
+  <data name="VoiceProfile.QuestionRetries" xml:space="preserve"><value>Кількість повторних спроб на запитання</value></data>
+  <data name="VoiceProfile.AllowUnknown" xml:space="preserve"><value>Дозволити відповідь «Не знаю» клавішею 8</value></data>
+  <data name="VoiceProfile.AllowSkip" xml:space="preserve"><value>Дозволити пропуск клавішею 9</value></data>
+  <data name="VoiceProfile.ConfirmAnswer" xml:space="preserve"><value>Озвучити відповідь і запитати підтвердження</value></data>
+  <data name="VoiceProfile.RuleHelp" xml:space="preserve"><value>Кожне правило використовує результат або точне значення. Точні значення мають пріоритет. Для голосових відповідей правила за значенням потребують підтвердження. Вкажіть ключ наступного запитання, finish або dispatcher. Якщо жодне правило не охоплює збій, виклик передається диспетчеру.</value></data>
+  <data name="VoiceProfile.Outcome" xml:space="preserve"><value>Результат</value></data>
+  <data name="VoiceProfile.StructuredValue" xml:space="preserve"><value>Точне значення</value></data>
+  <data name="VoiceProfile.Outcome.Answered" xml:space="preserve"><value>Отримано відповідь</value></data>
+  <data name="VoiceProfile.Outcome.Confirmed" xml:space="preserve"><value>Підтверджено</value></data>
+  <data name="VoiceProfile.Outcome.Unknown" xml:space="preserve"><value>Невідомо</value></data>
+  <data name="VoiceProfile.Outcome.Skipped" xml:space="preserve"><value>Пропущено</value></data>
+  <data name="VoiceProfile.Outcome.TimedOut" xml:space="preserve"><value>Час вичерпано</value></data>
+  <data name="VoiceProfile.Outcome.Invalid" xml:space="preserve"><value>Недійсна відповідь</value></data>
+  <data name="VoiceProfile.Outcome.RecognitionFailed" xml:space="preserve"><value>Мовлення не розпізнано</value></data>
+  <data name="VoiceProfile.Outcome.Unconfirmed" xml:space="preserve"><value>Не підтверджено</value></data>
+  <data name="VoiceProfile.ReadbackAudio" xml:space="preserve"><value>Завантажити аудіозапис підтвердження</value></data>
 </root>

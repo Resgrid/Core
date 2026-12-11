@@ -184,6 +184,29 @@ namespace Resgrid.Model
 		[ProtoMember(32)]
 		public string PrivateNumberVoiceFallback { get; set; }
 
+		[ProtoMember(33)]
+		public string PrivateNumberSiteMenuAudioUrl { get; set; }
+
+		[ProtoMember(34)]
+		public List<PrivateDispatchSiteRoute> PrivateNumberSiteRoutes { get; set; } = [];
+
+		public PrivateDispatchSiteRoute[] GetPrivateNumberSiteRoutes() =>
+			(PrivateNumberSiteRoutes ?? []).Where(site => site?.IsValid() == true).GroupBy(site => site.Digit)
+				.Where(group => group.Count() == 1).Select(group => group.Single()).OrderBy(site => site.Digit).ToArray();
+
+		[ProtoMember(35)]
+		public string ExternalVoiceFeedId { get; set; }
+
+		[ProtoMember(36)]
+		public List<ExternalVoiceMapping> ExternalVoiceMappings { get; set; } = [];
+
+		public ExternalVoiceMapping[] GetExternalVoiceMappings() =>
+			(ExternalVoiceMappings ?? []).Where(mapping => mapping?.DispatcherUserId is { Length: > 0 and <= 128 } &&
+				ExternalVoiceMapping.NormalizeIdentifier(mapping.Extension) != null)
+				.Select(mapping => mapping with { Extension = ExternalVoiceMapping.NormalizeIdentifier(mapping.Extension) })
+				.GroupBy(mapping => mapping.Extension, StringComparer.Ordinal).Where(group => group.Count() == 1)
+				.Select(group => group.Single()).Take(ExternalVoiceMapping.MaxMappings).ToArray();
+
 		public string GetPrivateNumberVoiceFallback()
 		{
 			var phone = PrivateNumberVoiceFallback?.Trim();

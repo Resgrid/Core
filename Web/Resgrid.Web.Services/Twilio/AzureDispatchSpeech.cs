@@ -12,11 +12,12 @@ using Resgrid.Model;
 namespace Resgrid.Web.Services.Twilio;
 
 /// <summary>Synthesizes a reviewed reply for the authorized reporter leg. Playback is a separate operation.</summary>
-public sealed class AzureDispatchSpeech(HttpClient client)
+public sealed class AzureDispatchSpeech(HttpClient client, Resgrid.Model.Services.IHostedDispatchUsage usage = null,
+	HostedDispatchProviderCapacity capacity = null)
 {
 	private const int MaximumAudioBytes = 30 * 8000;
 
-	public async Task<byte[]> SynthesizeAsync(string region, string apiKey, string language, string approvedText, CancellationToken cancellationToken)
+	public async Task<byte[]> SynthesizeAsync(string region, string apiKey, string language, string approvedText, CancellationToken cancellationToken, int departmentId = 0)
 	{
 		region = region == null ? null : new string(region.Where(char.IsAsciiLetterOrDigit).ToArray()).ToLowerInvariant();
 		var (locale, voice) = language switch
@@ -27,6 +28,9 @@ public sealed class AzureDispatchSpeech(HttpClient client)
 		};
 		if (!HostedDispatchAiLanguages.Allows(language) || voice == null || region is not ("eastus2" or "westus2" or "westeurope" or "francecentral") ||
 			string.IsNullOrWhiteSpace(apiKey) || string.IsNullOrWhiteSpace(approvedText) || approvedText.Length > 300)
+			return null;
+		using var work = capacity?.TryStart(HostedDispatchProvider.Speech, region);
+		if (capacity != null && work == null)
 			return null;
 
 		try
@@ -43,8 +47,13 @@ public sealed class AzureDispatchSpeech(HttpClient client)
 			request.Headers.UserAgent.ParseAdd("ResgridDispatch/1.0");
 			request.Content = new StringContent(script.ToString(SaveOptions.DisableFormatting), Encoding.UTF8, "application/ssml+xml");
 			using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, token);
+			if (response.IsSuccessStatusCode && usage != null && departmentId > 0)
+				await usage.RecordAsync(departmentId, Resgrid.Model.Services.HostedDispatchUsageKind.SynthesisCharacters, Guid.NewGuid().ToString("N"), approvedText.Length);
 			if (!response.IsSuccessStatusCode || response.Content.Headers.ContentLength > MaximumAudioBytes)
+			{
+				work?.Fail();
 				return null;
+			}
 
 			await using var body = await response.Content.ReadAsStreamAsync(token);
 			using var audio = new MemoryStream();
@@ -56,12 +65,19 @@ public sealed class AzureDispatchSpeech(HttpClient client)
 
 				audio.Write(chunk, 0, count);
 			}
-			return audio.Length == 0 || audio.GetBuffer().AsSpan(0, (int)audio.Length).StartsWith("RIFF"u8)
-				? null : audio.ToArray();
+			if (audio.Length == 0 || audio.GetBuffer().AsSpan(0, (int)audio.Length).StartsWith("RIFF"u8))
+			{
+				work?.Fail();
+				return null;
+			}
+			work?.Succeed();
+			return audio.ToArray();
 		}
 		catch (Exception error) when (error is HttpRequestException or IOException or XmlException or FormatException ||
 			error is OperationCanceledException && !cancellationToken.IsCancellationRequested)
 		{
+			if (error is not XmlException and not FormatException)
+				work?.Fail();
 			return null;
 		}
 	}

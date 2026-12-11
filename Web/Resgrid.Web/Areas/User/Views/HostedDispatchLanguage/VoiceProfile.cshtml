@@ -38,7 +38,10 @@
 						</div>
 						<div class="form-group">
 							<label for="@($"processing-{i}")">@localizer["VoiceProfile.ProcessingAudio"]</label>
-							<p id="@($"processing-copy-{i}")" lang="@language">@HostedVoiceConsentCopy.Processing(language)</p>
+							<p id="@($"processing-copy-{i}")" lang="@language">@HostedVoiceConsentCopy.Processing(language, profile?.UsesReadback == true)</p>
+							<details><summary>@localizer["VoiceProfile.ReadbackNotice"]</summary>
+								<p lang="@language">@HostedVoiceConsentCopy.Processing(language, true)</p>
+							</details>
 							<input class="form-control" type="url" id="@($"processing-{i}")" name="@(name).ProcessingAudioUrl"
 								aria-describedby="@($"processing-copy-{i}")" value="@profile?.ProcessingNotice?.AudioUrl" />
 						</div>
@@ -92,6 +95,12 @@
 								<details>
 									<summary>@localizer["VoiceProfile.Keypad"]</summary>
 									<p>@localizer["VoiceProfile.BranchHelp"]</p>
+									<div class="form-group">
+										<label>@localizer["VoiceProfile.KeypadRetries"]
+											<input class="form-control" type="number" min="0" max="@HostedVoiceBranches.MaximumKeypadRetries"
+												name="@(field).KeypadRetries" value="@question?.KeypadRetries" />
+										</label>
+									</div>
 									@for (var option = 0; option < HostedVoiceBranches.MaximumChoices; option++)
 									{
 										var choice = question?.Choices?.ElementAtOrDefault(option);
@@ -100,15 +109,19 @@
 											<div class="col-sm-2"><label>@localizer["VoiceProfile.Digit"]
 												<input class="form-control" inputmode="numeric" maxlength="1" name="@(choiceField).Digit" value="@choice?.Digit" />
 											</label></div>
-											<div class="col-sm-5"><label>@localizer["VoiceProfile.Label"]
+											<div class="col-sm-3"><label>@localizer["VoiceProfile.Label"]
 												<input class="form-control" maxlength="120" name="@(choiceField).Label" value="@choice?.Label" />
 											</label></div>
-											<div class="col-sm-5"><label>@localizer["VoiceProfile.Destination"]
+											<div class="col-sm-3"><label>@localizer["VoiceProfile.StructuredValue"]
+												<input class="form-control" maxlength="120" name="@(choiceField).Value" value="@choice?.Value" />
+											</label></div>
+											<div class="col-sm-4"><label>@localizer["VoiceProfile.Destination"]
 												<input class="form-control" maxlength="32" name="@(choiceField).Destination" value="@choice?.Destination" />
 											</label></div>
 										</div>
 									}
 								</details>
+								<partial name="_VoiceQuestionSettings" model="@(new ViewDataDictionary(ViewData) { ["QuestionField"] = field, ["QuestionSettings"] = question?.Settings })" />
 							</fieldset>
 						}
 						<div class="form-group">

@@ -83,6 +83,8 @@ public sealed record HostedDispatchLanguageReceipt
 	public string DecisionId { get; init; }
 	public string ActorUserId { get; init; }
 	public string ActorRole { get; init; }
+	public int? DelegatedMemberId { get; init; }
+	public int? DelegationRevision { get; init; }
 	public HostedDispatchLanguageApprovalSurface Surface { get; init; }
 	public HostedDispatchLanguagePurposes PreviousPurposes { get; init; }
 	public HostedDispatchLanguagePurposes Purposes { get; init; }
@@ -97,7 +99,12 @@ public sealed record HostedDispatchLanguageReceipt
 }
 
 public sealed record HostedDispatchLanguageApprovalState(int Revision, string Number, HostedDispatchLanguagePurposes RecordedPurposes,
-	HostedDispatchLanguagePurposes CurrentPurposes, IReadOnlyList<HostedDispatchLanguageChoice> AvailablePurposes);
+	HostedDispatchLanguagePurposes CurrentPurposes, IReadOnlyList<HostedDispatchLanguageChoice> AvailablePurposes)
+{
+	public bool CanManageDelegation { get; init; }
+}
+
+public sealed record HostedDispatchLanguageDelegateOption(string UserId, string Name, int Revision, bool Active);
 
 public enum HostedDispatchLanguageApprovalError
 {

@@ -12,13 +12,16 @@ namespace Resgrid.Model.Repositories
 	public interface IIntakeConversationsRepository : IRepository<IntakeConversation>
 	{
 		/// <summary>
-		/// Inserts the thread unless the participant already has an open one with the department on that transport (the
-		/// UX_IntakeConversations_Open index; single statement, no unique-violation noise). True when this call inserted it.
+		/// Inserts the standard open thread for a participant, or one explicitly addressed thread for its call.
+		/// True when this call inserted it.
 		/// </summary>
 		Task<bool> TryInsertOpenAsync(IntakeConversation conversation, CancellationToken cancellationToken = default);
 
-		/// <summary>The participant's open thread with the department on that transport, or null.</summary>
+		/// <summary>The participant's standard open thread with the department on that transport, or null.</summary>
 		Task<IntakeConversation> GetOpenForParticipantAsync(int departmentId, int channelType, string participantAddress);
+
+		Task<List<IntakeConversation>> GetSmsThreadsOnPrivateLineAsync(int departmentId, string participantAddress, string inboundAddress,
+			DateTime activeSince, bool optOut);
 
 		/// <summary>The participant's most recently active open thread (any department) active at or after <paramref name="activeSince"/>.</summary>
 		Task<IntakeConversation> GetOpenForReplyAsync(int channelType, string participantAddress, DateTime activeSince);

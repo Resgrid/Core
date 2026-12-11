@@ -148,6 +148,12 @@ namespace Resgrid.Model
 
 		public bool HasActiveVoiceItem { get; set; }
 
+		public bool IsExternalVoiceBusy { get; set; }
+		public bool IsVoiceOccupied => HasActiveVoiceItem || IsExternalVoiceBusy;
+
+		public HashSet<int> DispatchTeamIds { get; set; } = [];
+		public bool DispatchTeamsKnown { get; set; } = true;
+
 		/// <summary>Minutes past the expected return (on break only); 0 when not overdue.</summary>
 		public int OverdueMinutes { get; set; }
 	}
@@ -251,6 +257,8 @@ namespace Resgrid.Model
 
 		/// <summary>The verified staffed fallback from private-number voice entry. Null for ordinary desk channels.</summary>
 		public string PrivateVoiceFallbackNumber { get; set; }
+
+		public PrivateDispatchSiteRoute PrivateVoiceSite { get; set; }
 
 		/// <summary>The reporter explicitly requested a callback after a verified alternate dial did not connect.</summary>
 		public bool PrivateVoiceCallbackRequested { get; set; }

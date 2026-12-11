@@ -72,6 +72,8 @@ public sealed class ReporterLocationService(IDispatchAccessService dispatch, IDi
 		var text = language == "es"
 			? $"Resgrid: El operador solicita su ubicación. Puede compartirla en 15 min: {builder.Uri.AbsoluteUri}\nTambién puede indicar un punto de referencia al operador. Responda STOP para dejar de recibir SMS."
 			: $"Resgrid: Your dispatcher requested your location. You can share it within 15 min: {builder.Uri.AbsoluteUri}\nYou can also tell the dispatcher a landmark. Reply STOP to stop texts.";
+		if (route.ReferenceReply)
+			text += "\n" + IntakeSmsThreadReference.Instructions(route.ThreadId).TrimEnd();
 		var domains = (SystemBehaviorConfig.SmsAllowedUrlDomains ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries);
 		if (SmsContentHelper.PrepareForSms(text, TextLimit, domains) != text)
 			return null;
@@ -300,7 +302,9 @@ public sealed class ReporterLocationService(IDispatchAccessService dispatch, IDi
 		var report = await intake.Value.ReceiveAsync(new IntakeEnvelope
 		{
 			ChannelType = IntakeChannelTypes.Voice, HostedVoiceDepartmentId = item.DepartmentId, ChannelAddress = item.TargetAddress,
-			Sender = route.Recipient, ProviderMessageId = item.ExternalReference, Subject = "Private voice report",
+			Sender = route.Recipient,
+			ProviderMessageId = item.PrivateVoiceSiteRouting == null ? item.ExternalReference : PrivateDispatchSiteRoute.ReportReference(item.ExternalReference),
+			Subject = "Private voice report",
 			Body = "Dispatcher requested a location during private voice intake.", ReceivedOnUtc = clock.GetUtcNow().UtcDateTime
 		}, token);
 		return report?.DepartmentId == item.DepartmentId && report.CallId is > 0 &&
@@ -336,9 +340,10 @@ public sealed class ReporterLocationService(IDispatchAccessService dispatch, IDi
 			if (thread?.DepartmentId != item.DepartmentId || thread.CallId != item.CallId || thread.DeskItemId != item.DispatcherQueueItemId ||
 				thread.ChannelType != (int)IntakeChannelTypes.Sms || thread.InboundAddress != item.TargetAddress || thread.OptedOut ||
 				!thread.IsOpen || thread.ReplyFromAddress != NumberProviderConfig.TwilioResgridNumber ||
-				!await threads.HasUniqueSmsReplyRouteAsync(thread, clock.GetUtcNow().UtcDateTime.AddHours(-Math.Max(1, IntakeConfig.ConversationReplyWindowHours)), token))
+				!thread.ExplicitSmsReply && !await threads.HasUniqueSmsReplyRouteAsync(thread,
+					clock.GetUtcNow().UtcDateTime.AddHours(-Math.Max(1, IntakeConfig.ConversationReplyWindowHours)), token))
 				return null;
-			return new(item, thread.ParticipantAddress, threadId);
+			return new(item, thread.ParticipantAddress, threadId, thread.ExplicitSmsReply);
 		}
 		return item.IsPrivateVoice ? new(item, item.SourceAddress, null) : null;
 	}
@@ -430,7 +435,7 @@ public sealed class ReporterLocationService(IDispatchAccessService dispatch, IDi
 	private static string Key(string itemId) => "location/" + itemId;
 	private static string Context(int department, string key, int revision) => $"{Prefix}{department}|{key}|{revision}|";
 	private static string Digest(string value) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(value)));
-	private sealed record Route(DispatcherQueueItem Item, string Recipient, string ThreadId);
+	private sealed record Route(DispatcherQueueItem Item, string Recipient, string ThreadId, bool ReferenceReply = false);
 	private sealed record Link(string ItemId, int CallId);
 	private sealed record Payload(int CallId, string Text, string Digest, string Language, string Operator, DateTimeOffset RecordedOnUtc);
 	private sealed record Request(string ItemId, int CallId, string Number, string Recipient, string ThreadId, string Hash, int Revision, string RequestedBy,

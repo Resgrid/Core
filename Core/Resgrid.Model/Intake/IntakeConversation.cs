@@ -122,6 +122,9 @@ namespace Resgrid.Model
 		[MaxLength(16)]
 		public string FirstOfferLanguage { get; set; }
 
+		/// <summary>This separately opened thread requires an explicit reference for participant replies.</summary>
+		public bool ExplicitSmsReply { get; set; }
+
 		public DateTime StartedOn { get; set; }
 
 		public DateTime? LastInboundOn { get; set; }

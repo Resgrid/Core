@@ -1341,6 +1341,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 				ActiveBreak = member.ActiveBreak != null ? await ToBreakDataAsync(member.ActiveBreak) : null,
 				NextBreak = member.NextBreak != null ? await ToBreakDataAsync(member.NextBreak) : null,
 				ActiveItemCount = member.ActiveItemCount,
+				IsExternalVoiceBusy = member.IsExternalVoiceBusy,
 				OfferedItemCount = member.OfferedItemCount,
 				Capacity = member.Capacity,
 				OverdueMinutes = member.OverdueMinutes,

@@ -16,6 +16,7 @@ namespace Resgrid.Tests.Services.DispatcherDesk
 	{
 		public List<DispatcherQueueItem> Items { get; } = new List<DispatcherQueueItem>();
 		public List<DispatcherQueueEvent> Events { get; } = new List<DispatcherQueueEvent>();
+		public Action BeforeInboundEventInsert { get; set; }
 		public List<DispatcherConversationMessage> Messages { get; } = new List<DispatcherConversationMessage>();
 		public List<DispatcherPresence> Presences { get; } = new List<DispatcherPresence>();
 		public List<DispatcherBreak> Breaks { get; } = new List<DispatcherBreak>();
@@ -223,6 +224,7 @@ namespace Resgrid.Tests.Services.DispatcherDesk
 			public Task<bool> TryInsertAsync(DispatcherQueueEvent queueEvent, CancellationToken cancellationToken)
 			{
 				cancellationToken.ThrowIfCancellationRequested();
+				Store.BeforeInboundEventInsert?.Invoke();
 				lock (List)
 				{
 					if (List.Any(existing => existing.DispatcherQueueEventId == queueEvent.DispatcherQueueEventId))

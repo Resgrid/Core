@@ -131,7 +131,7 @@ namespace Resgrid.Model
 			var members = snapshot.Members.Where(member => member.LanguageProfile != null && member.IsOnDuty).ToList();
 			var available = members.Where(member => DispatcherRoutingPolicy.IsRoutable(member, now, config.EffectiveHeartbeatTimeoutMinutes())).ToList();
 			var spoken = config.Routes(DispatcherQueueItemKinds.Voice)
-				? available.Where(member => member.HasVoiceEndpoint && !member.HasActiveVoiceItem).ToList() : [];
+				? available.Where(member => member.HasVoiceEndpoint && !member.IsVoiceOccupied).ToList() : [];
 			var written = config.Routes(DispatcherQueueItemKinds.Text) ? available : [];
 			var scheduled = members.Where(member => member.Duty != null).ToList();
 			var languages = members.SelectMany(member => member.LanguageProfile.SpokenLanguages.Concat(member.LanguageProfile.WrittenLanguages))

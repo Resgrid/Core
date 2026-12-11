@@ -26,7 +26,7 @@ namespace Resgrid.Repositories.DataRepository
 		{
 			"IntakeConversationId", "DepartmentId", "IntakeChannelId", "CallId", "ChannelType", "ParticipantAddress", "ParticipantName", "InboundAddress",
 			"ReplyFromAddress", "State", "Handler", "AssignedUserId", "AssignedOn", "AssistantTurns", "OptedOut", "DeskItemId", "FirstOfferLanguage", "StartedOn", "LastInboundOn",
-			"LastActivityOn", "ClosedOn", "CloseReason"
+			"LastActivityOn", "ClosedOn", "CloseReason", "ExplicitSmsReply"
 		};
 
 		public IntakeConversationsRepository(IConnectionProvider connectionProvider, SqlConfiguration sqlConfiguration, IUnitOfWork unitOfWork, IQueryFactory queryFactory)
@@ -40,14 +40,19 @@ namespace Resgrid.Repositories.DataRepository
 			Utf8WriteGuard.Sanitize(conversation);
 			var values = string.Join(", ", Array.ConvertAll(InsertColumns, c => P + c));
 
-			// The partial unique index (one open thread per department, transport and participant) is the arbiter: ON CONFLICT on
-			// PostgreSQL, a key-range lock on SQL Server, so a concurrent twin waits and then inserts nothing instead of raising.
+			if (conversation.ExplicitSmsReply && (conversation.ChannelType != (int)IntakeChannelTypes.Sms || conversation.CallId is not > 0))
+				throw new ArgumentException("An explicitly addressed SMS thread requires a call.", nameof(conversation));
+			var keys = conversation.ExplicitSmsReply ? Cols(["DepartmentId", "CallId"]) : Cols(["DepartmentId", "ChannelType", "ParticipantAddress"]);
+			var condition = conversation.ExplicitSmsReply
+				? $"{Col("ExplicitSmsReply")} = {(IsPostgres ? "true" : "1")}"
+				: $"{Col("State")} = {Open} AND {Col("ExplicitSmsReply")} = {(IsPostgres ? "false" : "0")}";
+			var match = conversation.ExplicitSmsReply ? $"{Col("CallId")} = {P}CallId"
+				: $"{Col("ChannelType")} = {P}ChannelType AND {Col("ParticipantAddress")} = {P}ParticipantAddress";
 			var sql = IsPostgres
-				? $"INSERT INTO {Tbl(Table)} ({Cols(InsertColumns)}) VALUES ({values}) ON CONFLICT ({Col("DepartmentId")}, {Col("ChannelType")}, {Col("ParticipantAddress")}) " +
-				  $"WHERE {Col("State")} = {Open} DO NOTHING"
+				? $"INSERT INTO {Tbl(Table)} ({Cols(InsertColumns)}) VALUES ({values}) ON CONFLICT ({keys}) WHERE {condition} DO NOTHING"
 				: $"INSERT INTO {Tbl(Table)} ({Cols(InsertColumns)}) SELECT {values} " +
 				  $"WHERE NOT EXISTS (SELECT 1 FROM {Tbl(Table)} WITH (UPDLOCK, HOLDLOCK) WHERE {Col("DepartmentId")} = {P}DepartmentId " +
-				  $"AND {Col("ChannelType")} = {P}ChannelType AND {Col("ParticipantAddress")} = {P}ParticipantAddress AND {Col("State")} = {Open})";
+				  $"AND {match} AND {condition})";
 
 			var inserted = await ExecuteAsync(sql, new
 			{
@@ -68,6 +73,7 @@ namespace Resgrid.Repositories.DataRepository
 				conversation.OptedOut,
 				conversation.DeskItemId,
 				conversation.FirstOfferLanguage,
+				conversation.ExplicitSmsReply,
 				StartedOn = DatabaseTimestamp(conversation.StartedOn),
 				LastInboundOn = Stamp(conversation.LastInboundOn),
 				LastActivityOn = DatabaseTimestamp(conversation.LastActivityOn),
@@ -82,25 +88,26 @@ namespace Resgrid.Repositories.DataRepository
 		{
 			return QueryFirstOrDefaultAsync<IntakeConversation>(
 				$"SELECT * FROM {Tbl(Table)} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("ChannelType")} = {P}ChannelType " +
-				$"AND {Col("ParticipantAddress")} = {CaseInsensitive("Participant")} AND {Col("State")} = {Open}",
-				new { DepartmentId = departmentId, ChannelType = channelType, Participant = participantAddress });
+				$"AND {Col("ParticipantAddress")} = {CaseInsensitive("Participant")} AND {Col("State")} = {Open} AND {Col("ExplicitSmsReply")} = {P}Explicit",
+				new { DepartmentId = departmentId, ChannelType = channelType, Participant = participantAddress, Explicit = false });
 		}
 
 		public Task<IntakeConversation> GetOpenForReplyAsync(int channelType, string participantAddress, DateTime activeSince)
 		{
 			var where = $"WHERE {Col("ChannelType")} = {P}ChannelType AND {Col("ParticipantAddress")} = {CaseInsensitive("Participant")} " +
-				$"AND {Col("State")} = {Open} AND {Col("LastActivityOn")} >= {P}Since ORDER BY {Col("LastActivityOn")} DESC";
+				$"AND {Col("State")} = {Open} AND {Col("LastActivityOn")} >= {P}Since AND {Col("ExplicitSmsReply")} = {P}Explicit ORDER BY {Col("LastActivityOn")} DESC";
 			var sql = IsPostgres
 				? $"SELECT * FROM {Tbl(Table)} {where} LIMIT 1"
 				: $"SELECT TOP (1) * FROM {Tbl(Table)} {where}";
 
 			return QueryFirstOrDefaultAsync<IntakeConversation>(sql,
-				new { ChannelType = channelType, Participant = participantAddress, Since = DatabaseTimestamp(activeSince) });
+				new { ChannelType = channelType, Participant = participantAddress, Since = DatabaseTimestamp(activeSince), Explicit = false });
 		}
 
 		public async Task<List<IntakeConversation>> GetSmsReplyCandidatesAsync(string participantAddress, string replyFrom, DateTime activeSince, bool optOut)
 		{
-			var activity = optOut ? $"{Col("State")} = {Open}" : $"{Col("LastActivityOn")} >= {P}Since";
+			var activity = optOut ? $"{Col("State")} = {Open}" :
+				$"({Col("LastActivityOn")} >= {P}Since OR ({Col("ExplicitSmsReply")} = {P}Explicit AND {Col("State")} = {Open}))";
 			var sql = $"""
 				SELECT * FROM {Tbl(Table)}
 				WHERE {Col("ChannelType")} = {P}Sms AND {Col("ParticipantAddress")} = {CaseInsensitive("Participant")}
@@ -108,8 +115,20 @@ namespace Resgrid.Repositories.DataRepository
 				""";
 			return (await QueryAsync<IntakeConversation>(sql, new
 			{
-				Sms = (int)IntakeChannelTypes.Sms, Participant = participantAddress, ReplyFrom = replyFrom, Since = DatabaseTimestamp(activeSince)
+				Sms = (int)IntakeChannelTypes.Sms, Participant = participantAddress, ReplyFrom = replyFrom, Since = DatabaseTimestamp(activeSince), Explicit = true
 			})).ToList();
+		}
+
+		public async Task<List<IntakeConversation>> GetSmsThreadsOnPrivateLineAsync(int departmentId, string participantAddress, string inboundAddress,
+			DateTime activeSince, bool optOut)
+		{
+			var activity = optOut ? $"{Col("State")} = {Open}" :
+				$"({Col("LastActivityOn")} >= {P}Since OR ({Col("ExplicitSmsReply")} = {P}Explicit AND {Col("State")} = {Open}))";
+			return (await QueryAsync<IntakeConversation>($"""
+				SELECT * FROM {Tbl(Table)} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("ChannelType")} = {P}Sms
+					AND {Col("ParticipantAddress")} = {CaseInsensitive("Participant")} AND {Col("InboundAddress")} = {P}Inbound AND {activity}
+				""", new { DepartmentId = departmentId, Sms = (int)IntakeChannelTypes.Sms, Participant = participantAddress,
+					Inbound = inboundAddress, Since = DatabaseTimestamp(activeSince), Explicit = true })).ToList();
 		}
 
 		public Task<IntakeConversation> GetLatestForCallAsync(int departmentId, int callId)
@@ -150,14 +169,15 @@ namespace Resgrid.Repositories.DataRepository
 		{
 			var sql = $"""
 				SELECT CASE WHEN COUNT(*) = 1 AND MAX(CASE WHEN {Col("IntakeConversationId")} = {P}ThreadId AND {Col("DepartmentId")} = {P}DepartmentId
-					AND {Col("State")} = {Open} AND {Col("OptedOut")} = {P}OptedOut
+					AND {Col("State")} = {Open} AND {Col("OptedOut")} = {P}OptedOut AND {Col("ExplicitSmsReply")} = {P}OptedOut
 					THEN 1 ELSE 0 END) = 1 THEN 1 ELSE 0 END FROM {Tbl(Table)}
 				WHERE {Col("ChannelType")} = {P}Sms AND {Col("ParticipantAddress")} = {CaseInsensitive("Participant")}
-					AND {Col("ReplyFromAddress")} = {P}ReplyFrom AND {Col("LastActivityOn")} >= {P}Since
+					AND {Col("ReplyFromAddress")} = {P}ReplyFrom AND
+					({Col("LastActivityOn")} >= {P}Since OR ({Col("ExplicitSmsReply")} = {P}Explicit AND {Col("State")} = {Open}))
 				""";
 			return await ScalarAsync<int>(sql, new { ThreadId = thread.IntakeConversationId, thread.DepartmentId,
 				Sms = (int)IntakeChannelTypes.Sms, Participant = thread.ParticipantAddress, ReplyFrom = thread.ReplyFromAddress, OptedOut = false,
-				Since = DatabaseTimestamp(activeSince) }, cancellationToken) == 1;
+				Since = DatabaseTimestamp(activeSince), Explicit = true }, cancellationToken) == 1;
 		}
 
 		public async Task<List<IntakeConversation>> GetOpenIdleAsync(DateTime idleBefore, int take)

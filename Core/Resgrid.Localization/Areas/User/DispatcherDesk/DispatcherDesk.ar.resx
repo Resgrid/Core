@@ -986,4 +986,67 @@
   <data name="PrivateVoiceFallbackInvalid" xml:space="preserve">
     <value>أدخل رقمًا بديلًا مأهولًا بالصيغة الدولية ومن خارج خطوط Resgrid.</value>
   </data>
+  <data name="PrivateSiteRoutingLabel" xml:space="preserve">
+    <value>توجيه المكالمات حسب الموقع للرقم الخاص</value>
+  </data>
+  <data name="PrivateSiteRoutingHelp" xml:space="preserve">
+    <value>حمّل تسجيلًا مراجعًا يوضح مفاتيح المواقع ويطلب الضغط على 0 للتحدث مع المرسل. إذا لم يكن الاختيار صالحًا، تُستخدم وجهة القسم. اترك الصفوف غير المستخدمة فارغة.</value>
+  </data>
+  <data name="PrivateSitePromptLabel" xml:space="preserve">
+    <value>تسجيل مراجع لقائمة المواقع (عنوان HTTPS)</value>
+  </data>
+  <data name="PrivateSiteKeyLabel" xml:space="preserve">
+    <value>المفتاح</value>
+  </data>
+  <data name="PrivateSiteNameLabel" xml:space="preserve">
+    <value>الموقع</value>
+  </data>
+  <data name="PrivateSitePrimaryTeam" xml:space="preserve">
+    <value>الفريق الأساسي</value>
+  </data>
+  <data name="PrivateSiteBackupTeam" xml:space="preserve">
+    <value>الفريق الاحتياطي</value>
+  </data>
+  <data name="PrivateSiteAlternateLabel" xml:space="preserve">
+    <value>هاتف يرد عليه موظفو الموقع (اختياري)</value>
+  </data>
+  <data name="PrivateSiteNoTeam" xml:space="preserve">
+    <value>لا يوجد</value>
+  </data>
+  <data name="PrivateSitePromptInvalid" xml:space="preserve">
+    <value>أدخل عنوان HTTPS صالحًا لقائمة المواقع المراجعة.</value>
+  </data>
+  <data name="PrivateSiteTeamsInvalid" xml:space="preserve">
+    <value>استخدم مفتاحًا مختلفًا لكل موقع وأدخل اسمه واختر فرقًا من هذا القسم. يجب أن يختلف الفريق الاحتياطي عن الفريق الأساسي.</value>
+  </data>
+  <data name="ExternalVoiceLabel" xml:space="preserve">
+    <value>التوفر على الهاتف الخارجي</value>
+  </data>
+  <data name="ExternalVoiceHelp" xml:space="preserve">
+    <value>اربط التحويلات في نظام الهاتف بالمرسلين. توقف إشارة الانشغال الحديثة عروض المكالمات الجديدة مؤقتًا. امسح معرّف المصدر لتعطيل التكامل.</value>
+  </data>
+  <data name="ExternalVoiceFeedLabel" xml:space="preserve">
+    <value>معرّف المصدر</value>
+  </data>
+  <data name="ExternalVoiceExtension" xml:space="preserve">
+    <value>التحويلة أو معرّف الجهاز</value>
+  </data>
+  <data name="ExternalVoiceDispatcher" xml:space="preserve">
+    <value>المرسل</value>
+  </data>
+  <data name="ExternalVoiceSelectDispatcher" xml:space="preserve">
+    <value>اختر مرسلًا</value>
+  </data>
+  <data name="ExternalVoiceRemoveMapping" xml:space="preserve">
+    <value>إزالة</value>
+  </data>
+  <data name="ExternalVoiceAddMapping" xml:space="preserve">
+    <value>إضافة تحويلة</value>
+  </data>
+  <data name="ExternalVoiceFeedInvalid" xml:space="preserve">
+    <value>أدخل معرّف مصدر صالحًا لا يتجاوز 64 حرفًا.</value>
+  </data>
+  <data name="ExternalVoiceMappingsInvalid" xml:space="preserve">
+    <value>اربط كل تحويلة بعضو نشط في القسم. استخدم حتى 64 تحويلة مختلفة.</value>
+  </data>
 </root>

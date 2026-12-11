@@ -52,6 +52,9 @@ namespace Resgrid.Providers.NumberProvider
 		public Task<CarrierNumberPurchase> FindDedicatedNumberAsync(string phoneNumber, CancellationToken cancellationToken = default) =>
 			_twilioProvider.FindDedicatedNumberAsync(phoneNumber, cancellationToken);
 
+		public Task<PrivateVoiceFallbackStatus> VerifyPrivateVoiceFallbackAsync(string providerNumberId, string phoneNumber, bool repair, CancellationToken token) =>
+			_twilioProvider.VerifyPrivateVoiceFallbackAsync(providerNumberId, phoneNumber, repair, token);
+
 		public string ConvertCountryToCode(string country)
 		{
 			switch (country)

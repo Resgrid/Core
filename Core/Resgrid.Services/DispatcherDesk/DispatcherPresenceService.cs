@@ -28,11 +28,14 @@ namespace Resgrid.Services
 		private readonly IDispatcherDeskNotifier _notifier;
 		private readonly Lazy<IDispatcherRoutingService> _routingService;
 		private readonly IDispatcherLanguageProfilesRepository _languageProfiles;
+		private readonly IDepartmentGroupMembersRepository _groupMembers;
+		private readonly IExternalVoiceOccupancyService _externalVoice;
 
 		public DispatcherPresenceService(IDispatcherPresencesRepository presencesRepository, IDispatcherBreaksRepository breaksRepository,
 			IDispatcherQueueItemsRepository itemsRepository, IShiftDispatchersService shiftDispatchersService, IDispatcherDeskConfigService configService,
 			IDepartmentsService departmentsService, IUserProfileService userProfileService, IAuthorizationService authorizationService,
-			IDispatcherDeskNotifier notifier, Lazy<IDispatcherRoutingService> routingService, IDispatcherLanguageProfilesRepository languageProfiles = null)
+			IDispatcherDeskNotifier notifier, Lazy<IDispatcherRoutingService> routingService, IDispatcherLanguageProfilesRepository languageProfiles = null,
+			IDepartmentGroupMembersRepository groupMembers = null, IExternalVoiceOccupancyService externalVoice = null)
 		{
 			_presencesRepository = presencesRepository;
 			_breaksRepository = breaksRepository;
@@ -44,6 +47,8 @@ namespace Resgrid.Services
 			_authorizationService = authorizationService;
 			_notifier = notifier;
 			_languageProfiles = languageProfiles;
+			_groupMembers = groupMembers;
+			_externalVoice = externalVoice;
 			_routingService = routingService;
 		}
 
@@ -430,9 +435,32 @@ namespace Resgrid.Services
 				}
 			}
 
+			var teams = EmptyTeamMemberships();
+			var scopedRouting = config.GetPrivateNumberSiteRoutes().Length > 0 || items.Any(item => item.PrivateVoiceSiteRouting != null);
+			var teamsKnown = !scopedRouting;
+			if (userIds.Count > 0 && _groupMembers != null && scopedRouting)
+			{
+				try
+				{
+					teams = (await _groupMembers.GetAllGroupMembersByDepartmentAsync(departmentId) ?? [])
+						.Where(row => row.DepartmentId == departmentId && row.UserId != null)
+						.GroupBy(row => row.UserId, StringComparer.OrdinalIgnoreCase)
+						.ToDictionary(group => group.Key, group => group.Select(row => row.DepartmentGroupId).ToHashSet(), StringComparer.OrdinalIgnoreCase);
+					teamsKnown = true;
+				}
+				catch (Exception ex)
+				{
+					Logging.LogException(ex, "Private voice team memberships could not be read.");
+				}
+			}
+
+			var externalBusy = userIds.Count > 0 && _externalVoice != null ? await _externalVoice.GetBusyUsersAsync(departmentId, config, utcNow) : null;
 			foreach (var userId in userIds)
 			{
 				var member = BuildMember(userId, config, utcNow, presences, duty, items, breaks, profiles);
+				member.IsExternalVoiceBusy = externalBusy?.Contains(userId) == true;
+				member.DispatchTeamIds = teams.GetValueOrDefault(userId) ?? [];
+				member.DispatchTeamsKnown = teamsKnown;
 				var shift = member.Presence?.DutyMode != (int)DispatcherDutyModes.Unscheduled && member.Duty is { } window
 					? languageOverrides.SingleOrDefault(entry => entry.ShiftDayId == window.ShiftDayId &&
 						string.Equals(entry.UserId, userId, StringComparison.OrdinalIgnoreCase)) : null;
@@ -457,6 +485,7 @@ namespace Resgrid.Services
 		public async Task<DispatcherDeskMember> GetMemberAsync(int departmentId, string userId, DateTime utcNow)
 		{
 			var member = await GetMemberAsync(departmentId, userId, utcNow, excludeItemId: null);
+			member.IsExternalVoiceBusy = await IsExternallyVoiceBusyAsync(departmentId, userId, utcNow);
 			if (_languageProfiles == null)
 				return member;
 
@@ -488,8 +517,50 @@ namespace Resgrid.Services
 			var member = await GetMemberAsync(item.DepartmentId, userId, utcNow, item.DispatcherQueueItemId);
 			return member.HasVoiceEndpoint && !member.HasActiveVoiceItem &&
 				DispatcherRoutingPolicy.IsRoutable(member, utcNow, config.EffectiveHeartbeatTimeoutMinutes()) &&
-				await _shiftDispatchersService.IsEligibleDispatcherAsync(item.DepartmentId, userId);
+				await _shiftDispatchersService.IsEligibleDispatcherAsync(item.DepartmentId, userId) &&
+				await IsInPrivateVoiceTeamAsync(item, userId) &&
+				!await IsExternallyVoiceBusyAsync(item.DepartmentId, userId, utcNow, config);
 		}
+
+		public async Task<bool> IsExternallyVoiceBusyAsync(int departmentId, string userId, DateTime utcNow)
+		{
+			if (_externalVoice == null || !Config.ExternalVoiceOccupancyConfig.Enabled || string.IsNullOrWhiteSpace(userId))
+				return false;
+			try
+			{
+				return await IsExternallyVoiceBusyAsync(departmentId, userId, utcNow, await _configService.GetConfigAsync(departmentId));
+			}
+			catch (Exception error)
+			{
+				Logging.LogException(error, "External voice routing settings are unavailable. Continue with ordinary routing.");
+				return false;
+			}
+		}
+
+		private async Task<bool> IsExternallyVoiceBusyAsync(int departmentId, string userId, DateTime utcNow, DispatcherDeskConfig config) =>
+			_externalVoice != null && (await _externalVoice.GetBusyUsersAsync(departmentId, config, utcNow, userId)).Contains(userId);
+
+		public async Task<bool> IsInPrivateVoiceTeamAsync(DispatcherQueueItem item, string userId)
+		{
+			if (item.PrivateVoiceSiteRouting == null)
+				return true;
+			var site = item.ReadPrivateVoiceSite();
+			if (site == null || _groupMembers == null)
+				return false;
+			try
+			{
+				var groups = await _groupMembers.GetAllGroupMembersByUserAndDepartmentAsync(userId, item.DepartmentId) ?? [];
+				return groups.Any(row => row.DepartmentId == item.DepartmentId && string.Equals(row.UserId, userId, StringComparison.OrdinalIgnoreCase) &&
+					(row.DepartmentGroupId == site.PrimaryGroupId || row.DepartmentGroupId == site.BackupGroupId));
+			}
+			catch (Exception ex)
+			{
+				Logging.LogException(ex, "Private voice team eligibility could not be confirmed.");
+				return false;
+			}
+		}
+
+		private static Dictionary<string, HashSet<int>> EmptyTeamMemberships() => new(StringComparer.OrdinalIgnoreCase);
 
 		private async Task<DispatcherDeskMember> GetMemberAsync(int departmentId, string userId, DateTime utcNow, string excludeItemId)
 		{

@@ -6,6 +6,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using Resgrid.Config;
 using Resgrid.Model;
 using Resgrid.Model.Repositories;
 using Resgrid.Model.Services;
@@ -13,7 +14,8 @@ using Resgrid.Model.Services;
 namespace Resgrid.Services;
 
 public sealed class HostedDispatchLegacyRecordingArchive(IHostedDispatchLanguageEvidenceRepository ledger,
-	IEncryptionService encryption, TimeProvider clock) : IHostedDispatchLegacyRecordingArchive
+	IEncryptionService encryption, TimeProvider clock, ICallAttachmentRepository attachments,
+	IDepartmentDataProtectionService dataProtection) : IHostedDispatchLegacyRecordingArchive
 {
 	private const int ChunkSize = 512 * 1024;
 	internal const int MaxSize = 32 * 1024 * 1024;
@@ -29,7 +31,7 @@ public sealed class HostedDispatchLegacyRecordingArchive(IHostedDispatchLanguage
 		var count = audio == null ? 0 : (audio.Length + ChunkSize - 1) / ChunkSize;
 		var digest = audio == null ? null : Convert.ToHexString(SHA256.HashData(audio));
 		var manifest = new HostedLegacyRecordingManifest(session.ProviderCallId, session.RecordingSid, session.StartedOn,
-			session.RecordingDurationSeconds, audio?.Length ?? 0, count, digest, outcome);
+			session.RecordingDurationSeconds, audio?.Length ?? 0, count, digest, outcome) { OriginalAttachmentId = session.RecordingCallAttachmentId };
 
 		var indexKey = IndexKey(callId);
 		var manifests = await ledger.ReadAsync(session.DepartmentId, indexKey, 64, token);
@@ -86,6 +88,32 @@ public sealed class HostedDispatchLegacyRecordingArchive(IHostedDispatchLanguage
 
 	public async Task<bool> IsHeldAsync(int departmentId, int callId, CancellationToken token) =>
 		(await ledger.ReadCaseControlAsync(departmentId, callId, token))?.State == HostedDispatchEvidenceCaseState.Held;
+
+	public async Task<int> BackfillAsync(CancellationToken token)
+	{
+		var migrated = 0;
+		foreach (var department in IntakeConfig.GetRestrictedRecordingBackfillDepartments())
+		{
+			if ((await dataProtection.GetPolicyByDepartmentIdAsync(department, bypassCache: true))?.State is int state &&
+				state != (int)DepartmentDataProtectionState.Disabled)
+				continue;
+			var candidates = await ledger.ListLinkedLegacyRecordingsAsync(department, MaxSize, 16, token);
+			foreach (var session in candidates)
+			{
+				var source = await attachments.GetByIdAsync(session.RecordingCallAttachmentId.Value);
+				if (source == null || source.CallId != session.CallId || source.IsProtected || source.IsDeleted ||
+					source.CallAttachmentType != (int)CallAttachmentTypes.File || source.Data is not { Length: > 0 and <= MaxSize } bytes ||
+					ProtectedReadService.IsBinaryEnveloped(bytes) || !await StoreAsync(session, bytes, "Captured", token))
+					continue;
+				var entry = (await ListAsync(department, session.CallId.Value, token)).LastOrDefault(row =>
+					row.RecordingSid == session.RecordingSid && row.CallSid == session.ProviderCallId && row.Outcome == "Captured");
+				if (entry != null && (await ReadAudioAsync(department, session.CallId.Value, entry, token)) is { } archived &&
+					archived.AsSpan().SequenceEqual(bytes) && await ledger.RemoveArchivedRecordingAttachmentAsync(session, bytes, token))
+					migrated++;
+			}
+		}
+		return migrated;
+	}
 
 	private Task<bool> AppendAsync<T>(int departmentId, int callId, string key, int revision, T data, CancellationToken token)
 	{

@@ -54,17 +54,21 @@ public sealed class HostedDispatchVoiceEvidenceController(IHostedDispatchVoiceIn
 		{
 			VoiceId = row.Leg.CallSid, row.Revision, row.ApprovalRevision, row.Step, row.Choice, row.Turn, row.Profile.Language,
 			row.RecordedOnUtc, row.ProfileDigest, row.Profile.ProcessingNotice, row.Profile.RecordingNotice,
-			row.Question, row.Original, row.Answers, HasAudio = row.Audio is { Length: > 0 }
+			row.Question, row.Original, row.Answers, row.Candidate, row.ReadbackFetched, row.QuestionRetriesUsed,
+			HasAudio = row.Audio is { Length: > 0 }, HasReadbackAudio = row.ReadbackAudio is { Length: > 0 }
 		}).ToArray());
 	}
 
 	[HttpGet("OriginalAudio")]
-	public async Task<IActionResult> OriginalAudio(int callId, string voiceId, int revision, CancellationToken token)
+	public async Task<IActionResult> OriginalAudio(int callId, string voiceId, int revision, CancellationToken token, bool readback = false)
 	{
 		if (Actor == null)
 			return Forbid();
 		var history = await voice.ReviewCallAsync(Actor, callId, token);
 		var row = history?.SingleOrDefault(item => item.Leg.CallSid == voiceId && item.Revision == revision);
+		if (readback)
+			return row?.ReadbackAudio is { Length: > 0 and <= 240000 } clip
+				? File(Resgrid.Framework.G711Audio.ToWave(clip), "audio/wav", $"voice-readback-{revision}.wav") : NotFound();
 		if (row?.Audio is not { Length: > 0 and <= 128000 } raw)
 			return NotFound();
 		return File(Resgrid.Framework.G711Audio.ToWave(raw), "audio/wav", $"voice-answer-{revision}.wav");

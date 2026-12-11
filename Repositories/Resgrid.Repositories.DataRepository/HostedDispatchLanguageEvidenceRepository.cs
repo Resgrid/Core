@@ -128,6 +128,9 @@ public sealed class HostedDispatchLanguageEvidenceRepository(IConnectionProvider
 	public Task<bool> TryAppendAuditAsync(HostedDispatchLanguageEvidenceRow row, CancellationToken cancellationToken) =>
 		AppendAsync(row, null, null, null, cancellationToken, allocateRevision: true);
 
+	public Task<bool> TryAppendCaseProjectionAsync(HostedDispatchLanguageEvidenceRow row, string sourceSubject, int sourceRevision, CancellationToken token) =>
+		AppendAsync(row, null, sourceSubject, sourceRevision, token);
+
 	public Task<bool> TryAppendBeforeAsync(HostedDispatchLanguageEvidenceRow row, int? approvalRevision, DateTime deadlineUtc,
 		CancellationToken cancellationToken) => AppendAsync(row, approvalRevision, null, null, cancellationToken, deadlineUtc: deadlineUtc);
 
@@ -149,9 +152,11 @@ public sealed class HostedDispatchLanguageEvidenceRepository(IConnectionProvider
 			}
 			if (callId.HasValue && (await ReadCaseControlAsync(row.DepartmentId, callId.Value, cancellationToken))?.State == HostedDispatchEvidenceCaseState.Expired)
 				return false;
+			var recoveryColumn = row.NextGuidedReportAttemptOnUtc.HasValue ? $", {Col("NextGuidedReportAttemptOnUtc")}" : string.Empty;
+			var recoveryValue = row.NextGuidedReportAttemptOnUtc.HasValue ? $", {P}NextGuidedReportAttemptOn" : string.Empty;
 			var sql = $"""
-				INSERT INTO {Tbl(Table)} ({Cols("DepartmentId", "SubjectKey", "Revision", "Evidence", "CallId", "InteractionKey", "RecordedOnUtc", "ExpiresOnUtc")})
-				SELECT {P}DepartmentId, {P}SubjectKey, {P}Revision, {P}Evidence, {P}CallId, {P}InteractionKey, {P}RecordedOn, {P}ExpiresOn
+				INSERT INTO {Tbl(Table)} ({Cols("DepartmentId", "SubjectKey", "Revision", "Evidence", "CallId", "InteractionKey", "RecordedOnUtc", "ExpiresOnUtc")}{recoveryColumn})
+				SELECT {P}DepartmentId, {P}SubjectKey, {P}Revision, {P}Evidence, {P}CallId, {P}InteractionKey, {P}RecordedOn, {P}ExpiresOn{recoveryValue}
 				WHERE {P}Expected = (
 					SELECT COALESCE(MAX({Col("Revision")}), 0) FROM {Tbl(Table)}
 					WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("SubjectKey")} = {P}SubjectKey
@@ -170,6 +175,7 @@ public sealed class HostedDispatchLanguageEvidenceRepository(IConnectionProvider
 				row.DepartmentId, row.SubjectKey, row.Revision, row.Evidence, CallId = callId, row.InteractionKey,
 				RecordedOn = row.RecordedOnUtc.HasValue ? DatabaseTimestamp(row.RecordedOnUtc.Value) : (DateTime?)null,
 				ExpiresOn = row.ExpiresOnUtc.HasValue ? DatabaseTimestamp(row.ExpiresOnUtc.Value) : (DateTime?)null,
+				NextGuidedReportAttemptOn = row.NextGuidedReportAttemptOnUtc.HasValue ? DatabaseTimestamp(row.NextGuidedReportAttemptOnUtc.Value) : (DateTime?)null,
 				Expected = row.Revision - 1, ApprovalRevision = approvalRevision,
 				DeadlineUtc = deadlineUtc.HasValue ? DatabaseTimestamp(deadlineUtc.Value) : (DateTime?)null
 			}, cancellationToken);
@@ -181,14 +187,88 @@ public sealed class HostedDispatchLanguageEvidenceRepository(IConnectionProvider
 		// Keep the first revision's key to deduplicate Twilio retries and scrub sensitive details from every staging revision.
 		var paging = IsPostgres ? $"LIMIT {P}Limit" : $"OFFSET 0 ROWS FETCH NEXT {P}Limit ROWS ONLY";
 		var sql = $"""
-			UPDATE {Tbl(Table)} SET {Col("Evidence")} = 'expired', {Col("ExpiresOnUtc")} = NULL
+			UPDATE {Tbl(Table)} SET {Col("Evidence")} = 'expired', {Col("ExpiresOnUtc")} = NULL, {Col("InteractionKey")} = NULL
 			WHERE {Col("DepartmentId")} = 0 AND {Col("Evidence")} <> 'expired' AND {Col("SubjectKey")} IN (
 				SELECT {Col("SubjectKey")} FROM {Tbl(Table)}
 				WHERE {Col("DepartmentId")} = 0 AND {Col("Revision")} = 1 AND {Col("ExpiresOnUtc")} <= {P}Now AND {Col("SubjectKey")} LIKE 'unassignedSms/%'
 				ORDER BY {Col("ExpiresOnUtc")}, {Col("SubjectKey")} {paging})
 			""";
-		return await ExecuteAsync(sql, new { Now = DatabaseTimestamp(nowUtc), Limit = Math.Clamp(limit, 1, 200) }, token);
+		var parameters = new { Now = DatabaseTimestamp(nowUtc), Limit = Math.Clamp(limit, 1, 200) };
+		var expired = await ExecuteAsync(sql, parameters, token);
+		await ExecuteAsync($"""
+			DELETE FROM {Tbl(Table)} WHERE {Col("DepartmentId")} = 0 AND {Col("SubjectKey")} IN (
+				SELECT {Col("SubjectKey")} FROM {Tbl(Table)} WHERE {Col("DepartmentId")} = 0
+					AND {Col("ExpiresOnUtc")} <= {P}Now AND {Col("SubjectKey")} LIKE 'smsRecoveryAccess/%'
+				ORDER BY {Col("ExpiresOnUtc")}, {Col("SubjectKey")} {paging})
+			""", parameters, token);
+		return expired;
 	}, token);
+
+	public async Task<IReadOnlyList<HostedDispatchLanguageEvidenceRow>> FindUnassignedSmsAsync(string senderKey, DateTime nowUtc, CancellationToken token)
+	{
+		if (senderKey is not { Length: 64 } || !senderKey.All(char.IsAsciiHexDigit))
+			return [];
+		var paging = IsPostgres ? "LIMIT 20" : "OFFSET 0 ROWS FETCH NEXT 20 ROWS ONLY";
+		return (await QueryAsync<HostedDispatchLanguageEvidenceRow>($"""
+			SELECT s.{Col("DepartmentId")}, s.{Col("SubjectKey")}, s.{Col("Revision")}, s.{Col("RecordedOnUtc")}, s.{Col("ExpiresOnUtc")}
+			FROM {Tbl(Table)} s WHERE s.{Col("DepartmentId")} = 0 AND s.{Col("InteractionKey")} = {P}SenderKey
+				AND s.{Col("Revision")} = 1 AND s.{Col("ExpiresOnUtc")} > {P}Now AND s.{Col("SubjectKey")} LIKE 'unassignedSms/%'
+				AND NOT EXISTS (SELECT 1 FROM {Tbl(Table)} r WHERE r.{Col("DepartmentId")} = 0
+					AND r.{Col("SubjectKey")} = s.{Col("SubjectKey")} AND r.{Col("Revision")} > 1)
+			ORDER BY s.{Col("RecordedOnUtc")} DESC, s.{Col("SubjectKey")} {paging}
+			""", new { SenderKey = senderKey, Now = DatabaseTimestamp(nowUtc) }, token)).ToList();
+	}
+
+	public async Task<IReadOnlyList<VoiceIntakeSession>> ListLinkedLegacyRecordingsAsync(int departmentId, int maxBytes, int limit, CancellationToken token)
+	{
+		var paging = IsPostgres ? $"LIMIT {P}Limit" : $"OFFSET 0 ROWS FETCH NEXT {P}Limit ROWS ONLY";
+		var byteLength = IsPostgres ? "octet_length" : "DATALENGTH";
+		return (await QueryAsync<VoiceIntakeSession>($"""
+			SELECT s.{Col("VoiceIntakeSessionId")}, s.{Col("DepartmentId")}, s.{Col("CallId")}, s.{Col("ProviderCallId")}, s.{Col("StartedOn")},
+				s.{Col("RecordingSid")}, s.{Col("RecordingDurationSeconds")}, s.{Col("RecordingCallAttachmentId")}
+			FROM {Tbl("VoiceIntakeSessions")} s
+			INNER JOIN {Tbl("CallAttachments")} a ON a.{Col("CallAttachmentId")} = s.{Col("RecordingCallAttachmentId")}
+			INNER JOIN {Tbl("Calls")} c ON c.{Col("CallId")} = a.{Col("CallId")} AND c.{Col("CallId")} = s.{Col("CallId")}
+			WHERE s.{Col("DepartmentId")} = {P}DepartmentId AND c.{Col("DepartmentId")} = {P}DepartmentId AND {LegacyArchiveCandidate()}
+				AND {byteLength}(a.{Col("Data")}) BETWEEN 1 AND {P}MaxBytes AND NOT EXISTS (
+					SELECT 1 FROM {Tbl(Controls)} h WHERE h.{Col("DepartmentId")} = s.{Col("DepartmentId")} AND h.{Col("CallId")} = s.{Col("CallId")}
+					AND h.{Col("State")} <> 0 AND h.{Col("Revision")} = (SELECT MAX(r.{Col("Revision")}) FROM {Tbl(Controls)} r
+						WHERE r.{Col("DepartmentId")} = h.{Col("DepartmentId")} AND r.{Col("CallId")} = h.{Col("CallId")}))
+			ORDER BY s.{Col("StartedOn")}, s.{Col("VoiceIntakeSessionId")} {paging}
+			""", new { DepartmentId = departmentId, MaxBytes = maxBytes, Limit = Math.Clamp(limit, 1, 50) }, token)).ToList();
+	}
+
+	public Task<bool> RemoveArchivedRecordingAttachmentAsync(VoiceIntakeSession session, byte[] verifiedBytes, CancellationToken token) =>
+		WriteAsync(session.DepartmentId, async () =>
+		{
+			if (session.CallId is not > 0 || session.RecordingCallAttachmentId is not > 0 || verifiedBytes is not { Length: > 0 } ||
+				(await ReadCaseControlAsync(session.DepartmentId, session.CallId.Value, token)) is { State: not HostedDispatchEvidenceCaseState.Released } ||
+				await LatestAsync(session.DepartmentId, $"legacyRecordingIndex/{session.CallId}", token) == null)
+				return false;
+
+			return await ExecuteAsync($"""
+				DELETE FROM {Tbl("CallAttachments")} WHERE {Col("CallAttachmentId")} = {P}AttachmentId AND {Col("Data")} = {P}VerifiedBytes
+				AND EXISTS (SELECT 1 FROM {Tbl("VoiceIntakeSessions")} s
+					INNER JOIN {Tbl("Calls")} c ON c.{Col("CallId")} = s.{Col("CallId")} AND c.{Col("DepartmentId")} = s.{Col("DepartmentId")}
+					INNER JOIN {Tbl("CallAttachments")} a ON a.{Col("CallAttachmentId")} = s.{Col("RecordingCallAttachmentId")} AND a.{Col("CallId")} = c.{Col("CallId")}
+					WHERE s.{Col("VoiceIntakeSessionId")} = {P}SessionId AND s.{Col("CallId")} = {P}CallId
+						AND s.{Col("DepartmentId")} = {P}DepartmentId AND s.{Col("RecordingCallAttachmentId")} = {P}AttachmentId
+						AND s.{Col("ProviderCallId")} = {P}ProviderCallId AND s.{Col("RecordingSid")} = {P}RecordingSid AND {LegacyArchiveCandidate()})
+				""", new { session.DepartmentId, session.CallId, session.ProviderCallId, session.RecordingSid,
+				AttachmentId = session.RecordingCallAttachmentId, SessionId = session.VoiceIntakeSessionId, VerifiedBytes = verifiedBytes }, token) == 1;
+		}, token);
+
+	private string LegacyArchiveCandidate()
+	{
+		var off = IsPostgres ? "FALSE" : "0";
+		return $"""
+			s.{Col("RecordingState")} = {(int)VoiceIntakeRecordingStates.Attached} AND s.{Col("RecordingSid")} IS NOT NULL
+			AND a.{Col("CallAttachmentType")} = {(int)CallAttachmentTypes.File} AND COALESCE(a.{Col("IsProtected")}, {off}) = {off}
+			AND COALESCE(a.{Col("IsDeleted")}, {off}) = {off} AND COALESCE(c.{Col("IsDeleted")}, {off}) = {off}
+			AND NOT EXISTS (SELECT 1 FROM {Tbl("DepartmentDataProtectionPolicies")} p
+				WHERE p.{Col("DepartmentId")} = s.{Col("DepartmentId")} AND p.{Col("State")} <> {(int)DepartmentDataProtectionState.Disabled})
+			""";
+	}
 
 	public Task<bool> TryApplyIncidentPointAsync(HostedDispatchLanguageEvidenceRow observation, string itemId, int itemVersion,
 		string operatorId, string coordinates, CancellationToken token) => WriteAsync(observation.DepartmentId, async () =>
@@ -257,6 +337,28 @@ public sealed class HostedDispatchLanguageEvidenceRepository(IConnectionProvider
 				""", values, token);
 			return true;
 		}, token);
+
+	public Task<int?> GetBoundCallAsync(int departmentId, string interactionKey, CancellationToken token) => BoundCallAsync(departmentId, interactionKey, token);
+
+	public async Task<IReadOnlyList<HostedGuidedReportRecovery>> ListDueGuidedReportsAsync(DateTime nowUtc, int limit, CancellationToken token)
+	{
+		var paging = IsPostgres ? $"LIMIT {P}Limit" : $"OFFSET 0 ROWS FETCH NEXT {P}Limit ROWS ONLY";
+		return (await QueryAsync<HostedGuidedReportRecovery>($"""
+			SELECT {Cols("DepartmentId", "SubjectKey")} FROM {Tbl(Table)}
+			WHERE {Col("NextGuidedReportAttemptOnUtc")} <= {P}Now AND {Col("DepartmentId")} > 0
+			ORDER BY {Col("NextGuidedReportAttemptOnUtc")}, {Col("DepartmentId")}, {Col("SubjectKey")} {paging}
+			""", new { Now = DatabaseTimestamp(nowUtc), Limit = Math.Clamp(limit, 1, 100) }, token)).ToList();
+	}
+
+	public async Task SetGuidedReportRetryAsync(int departmentId, string subjectKey, DateTime? nextAttemptUtc, CancellationToken token)
+	{
+		await ExecuteAsync($"""
+			UPDATE {Tbl(Table)} SET {Col("NextGuidedReportAttemptOnUtc")} = {P}NextAttempt
+			WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("SubjectKey")} = {P}SubjectKey
+				AND {Col("NextGuidedReportAttemptOnUtc")} IS NOT NULL
+			""", new { DepartmentId = departmentId, SubjectKey = subjectKey,
+				NextAttempt = nextAttemptUtc.HasValue ? DatabaseTimestamp(nextAttemptUtc.Value) : (DateTime?)null }, token);
+	}
 
 	private Task<int?> BoundCallAsync(int departmentId, string interactionKey, CancellationToken token) =>
 		ScalarAsync<int?>($"""

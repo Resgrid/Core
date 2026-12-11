@@ -108,10 +108,14 @@ public sealed class HostedDispatchCaseArchive(IHostedDispatchEvidenceRetentionSe
 			VoiceId = row.Leg.CallSid, row.Revision, row.ApprovalRevision, row.ProfileDigest, row.Step, row.Choice, row.Turn,
 			row.Profile.Language, row.Profile.DispatcherLanguage, ProcessingNotice = row.Profile.ProcessingNotice?.Text, RecordingNotice = row.Profile.RecordingNotice?.Text,
 			CaptionNotice = row.Profile.CaptionsNotice?.Text, SpokenNotice = row.Profile.SpokenReplyNotice?.Text,
-			row.RecordedOnUtc, row.LiveCaptionsAllowed, row.SpokenRepliesAllowed, row.Original, row.Answers, HasAudio = row.Audio?.Length > 0
+			Site = row.Site == null ? null : new { row.Site.Digit, row.Site.Name, row.Site.PrimaryGroupId, row.Site.BackupGroupId },
+			row.RecordedOnUtc, row.LiveCaptionsAllowed, row.SpokenRepliesAllowed, row.Original, row.Answers, row.Candidate, row.QuestionRetriesUsed,
+			HasAudio = row.Audio?.Length > 0, HasReadbackAudio = row.ReadbackAudio?.Length > 0, row.ReadbackFetched
 		}));
 		foreach (var row in history.Where(row => row.Audio is { Length: > 0 }))
 			await archive.BytesAsync($"voice/{row.Leg.CallSid}/answer-{row.Revision}.wav", G711Audio.ToWave(row.Audio));
+		foreach (var row in history.Where(row => row.Step == HostedVoiceStep.ConfirmingAnswer && !row.ReadbackFetched && row.ReadbackAudio is { Length: > 0 }))
+			await archive.BytesAsync($"voice/{row.Leg.CallSid}/readback-{row.Revision}.wav", G711Audio.ToWave(row.ReadbackAudio));
 
 		var index = await captions.ReviewAsync(actor, callId, null, null, token);
 		if (index == null)
@@ -156,6 +160,14 @@ public sealed class HostedDispatchCaseArchive(IHostedDispatchEvidenceRetentionSe
 		var recovered = await recovery.ReadRecoveredCallAsync(actor.DepartmentId, callId, token);
 		if (recovered.Count > 0)
 			await archive.JsonAsync("sms-recovered.json", recovered);
+		await foreach (var row in RowsAsync(actor.DepartmentId, callId, "smsCaseLink/", token))
+		{
+			var link = Decode<HostedDispatchSmsCaseLink>(row, $"{HostedDispatchEvidenceFormats.SmsCaseLink}{actor.DepartmentId}|{row.SubjectKey}|{row.Revision}|");
+			if (link?.TargetCallId != callId || link.Revision != row.Revision || !Guid.TryParseExact(row.SubjectKey["smsCaseLink/".Length..], "N", out var messageId))
+				throw new CryptographicException("Invalid archived SMS case link.");
+			var current = (await ledger.LatestAsync(actor.DepartmentId, row.SubjectKey, token))?.Revision == row.Revision;
+			await archive.JsonAsync($"sms-linked/{messageId:N}-{link.Revision}.json", new { Link = link, Current = current });
+		}
 		var linked = await threads.GetAllForCallAsync(actor.DepartmentId, callId, 128, token);
 		if (linked.Count == 128)
 			throw new ArchiveTooLargeException();

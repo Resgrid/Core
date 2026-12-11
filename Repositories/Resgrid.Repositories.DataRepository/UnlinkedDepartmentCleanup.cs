@@ -33,7 +33,7 @@ namespace Resgrid.Repositories.DataRepository
 			"CallLocationIndexStates", "CallNumberSequences", "DocumentNumberSequences", "DepartmentApiKeys", "ScheduledTasks", "UserStates",
 			"UdfDefinitions", "ChatbotSessions", "ChatbotMessageLog", "ChatbotDepartmentConfigs", "AiDispatchAudits", "DepartmentAiDispatchConfigs",
 			"AiBillingAccounts", "AdpBillingAccounts", "ContactPreplanHazards", "ContactPreplans", "ContactAttachments", "DepartmentProfileMedia", "TypeIcons", "MapVisualizations", "RoadClosures", "PoiImports", "PoiCapabilityAssignments", "PoiCapabilities", "PoiAvailabilities", "DestinationRules", "CallEmailUpdates", "RecurringCallAlerts", "RecurringCallOccurrences", "RecurringCalls", "CallPersonnelReleases", "CallBroadcastOutbox", "IntakeConversationMessages", "IntakeConversations", "IntakeBlockedSenders", "IntakeMessages", "IntakeChannels", "VoiceIntakeSessions", "VoiceIntakeStarts", "DepartmentPhoneNumbers", "AiDestinationReviews", "AiDestinationAdvices", "DedicatedNumberBillingAccounts", "DedicatedNumberRetiredSubscriptions", "PackAddonBillingAccounts", "DispatcherConversationMessages", "DispatcherQueueEvents", "DispatcherQueueItems", "DispatcherPresences", "DispatcherLanguageProfiles", "DispatcherBreaks", "ShiftDispatchers", "ShiftDispatchSettings", "UserDashboards", "DepartmentDashboardTemplates",
-			"DispatcherShiftLanguageOverrides", "HostedDispatchLanguageEvidence", "HostedDispatchEvidenceInteractions", "HostedDispatchEvidenceControls", "HostedDispatchLanguageApprovals",
+			"DispatcherShiftLanguageOverrides", "HostedDispatchLanguageEvidence", "HostedDispatchEvidenceInteractions", "HostedDispatchEvidenceControls", "HostedDispatchLanguageApprovals", "HostedDispatchLanguageDelegations", "PrivateDispatchUsageEvents", "ExternalVoiceLegs",
 			"CallOutstandingRequirements", "RunCardDecisions", "RunCardTargets", "ResponsePackages", "RunCardActivations",
 			"RunCards", "StationCoverageRequirements", "ModerationActions", "ModerationReports", "ModerationRequests", "MessageRecipients", "Messages",
 			"DepartmentMemberSensitiveData", "DepartmentMemberEmergencyContacts", "UserExternalIdentityLinks", "DepartmentSecurityPolicies",
@@ -196,7 +196,7 @@ namespace Resgrid.Repositories.DataRepository
 
 			// Dispatcher desk (M0324): routed work with its history and conversations, desk sessions, breaks and the dispatch roster; no foreign keys
 			await Delete("DispatcherConversationMessages", "DispatcherQueueEvents", "DispatcherQueueItems", "DispatcherPresences", "DispatcherShiftLanguageOverrides", "DispatcherLanguageProfiles", "DispatcherBreaks", "ShiftDispatchers", "ShiftDispatchSettings");
-			await Delete("HostedDispatchLanguageEvidence", "HostedDispatchEvidenceInteractions", "HostedDispatchEvidenceControls", "HostedDispatchLanguageApprovals");
+			await Delete("HostedDispatchLanguageEvidence", "HostedDispatchEvidenceInteractions", "HostedDispatchEvidenceControls", "HostedDispatchLanguageApprovals", "HostedDispatchLanguageDelegations", "PrivateDispatchUsageEvents", "ExternalVoiceLegs");
 
 			// Home dashboard boards and department templates (layouts only)
 			await Delete("UserDashboards", "DepartmentDashboardTemplates");

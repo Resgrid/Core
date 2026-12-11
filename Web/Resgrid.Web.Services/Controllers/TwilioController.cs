@@ -78,6 +78,7 @@ namespace Resgrid.Web.Services.Controllers
 	private readonly IRecallService _recallService;
 	private readonly HostedDispatchVoiceCallFlow _hostedVoice;
 	private readonly IHostedDispatchAmbiguousSmsService _ambiguousSms;
+	private readonly IHostedDispatchUsage _dispatchUsage;
 
 	public TwilioController(IDepartmentSettingsService departmentSettingsService, INumbersService numbersService,
 		ILimitsService limitsService, ICallsService callsService, IQueueService queueService, IDepartmentsService departmentsService,
@@ -94,13 +95,15 @@ namespace Resgrid.Web.Services.Controllers
 		IIntakeScreeningService intakeScreening,
 		IDispatcherInboundTextHandler dispatcherInboundTextHandler, IDispatcherInboundVoiceHandler dispatcherInboundVoiceHandler,
 		IVoiceIntakeRecordingService voiceIntakeRecording,
-		IShiftOutreachService shiftOutreach, IVacancyService vacancyService, IRecallService recallService, HostedDispatchVoiceCallFlow hostedVoice, IHostedDispatchAmbiguousSmsService ambiguousSms = null)
+		IShiftOutreachService shiftOutreach, IVacancyService vacancyService, IRecallService recallService, HostedDispatchVoiceCallFlow hostedVoice,
+		IHostedDispatchAmbiguousSmsService ambiguousSms = null, IHostedDispatchUsage dispatchUsage = null)
 	{
 		_shiftOutreach = shiftOutreach;
 		_vacancyService = vacancyService;
 		_recallService = recallService;
 		_hostedVoice = hostedVoice;
 		_ambiguousSms = ambiguousSms;
+		_dispatchUsage = dispatchUsage;
 		_voiceIntakeRecording = voiceIntakeRecording;
 		_intakeScreening = intakeScreening;
 		_intakeConversations = intakeConversations;
@@ -205,7 +208,8 @@ namespace Resgrid.Web.Services.Controllers
 			{
 				var form = await Request.ReadFormAsync();
 				request = new TwilioMessage { To = form["To"], From = form["From"], Body = form["Body"], MessageSid = form["MessageSid"],
-					AccountSid = form["AccountSid"], NumMedia = int.TryParse(form["NumMedia"], out var count) ? count : 0 };
+					AccountSid = form["AccountSid"], NumMedia = int.TryParse(form["NumMedia"], out var count) ? count : 0,
+					NumSegments = int.TryParse(form["NumSegments"], out var segments) ? segments : null };
 			}
 			if (request == null || string.IsNullOrWhiteSpace(request.To) || string.IsNullOrWhiteSpace(request.From))
 				return BadRequest();
@@ -505,6 +509,7 @@ namespace Resgrid.Web.Services.Controllers
 			var isLapsed = number.Status == (int)DepartmentPhoneNumberStatuses.Lapsed;
 			if (!isLapsed && (number.Status != (int)DepartmentPhoneNumberStatuses.Active || !number.SmsIntakeEnabled))
 				return DedicatedNumberTexts.NotDedicated;
+			await RecordPrivateSmsUsageAsync(number.DepartmentId, request);
 
 			// M0326: only a phone number can report something (and be texted back). Short codes and alphanumeric sender ids (marketing,
 			// verification codes, carrier notices) are recorded as refused: no call, no conversation, nothing sent back.
@@ -519,12 +524,16 @@ namespace Resgrid.Web.Services.Controllers
 			{
 				try
 				{
-					var thread = await _intakeConversationOperations.GetOpenForParticipantAsync(number.DepartmentId, IntakeChannelTypes.Sms, sender);
-					if (thread != null && !await _intakeConversations.HandleParticipantMessageAsync(thread, request.MessageSid, request.Body, DateTime.UtcNow, CancellationToken.None))
-					{
-						Framework.Logging.LogError($"[Twilio SMS] MessageSid={request.MessageSid} conversation opt-out on a dedicated number did not take; answering 503.");
+					var now = DateTime.UtcNow;
+					var threads = await _intakeConversationOperations.GetPrivateLineStopTargetsAsync(number.DepartmentId, request.AccountSid, sender,
+						number.PhoneNumber, request.MessageSid, CancellationToken.None);
+					var optedOut = true;
+					foreach (var thread in threads ?? [])
+						optedOut &= thread.IsOpen
+							? await _intakeConversations.HandleParticipantMessageAsync(thread, request.MessageSid, request.Body, now, CancellationToken.None)
+							: await _intakeConversationOperations.CompleteOptOutAsync(thread);
+					if (!optedOut)
 						return DedicatedNumberTexts.Failed;
-					}
 				}
 				catch (Exception ex)
 				{
@@ -543,6 +552,46 @@ namespace Resgrid.Web.Services.Controllers
 					var recovered = await _ambiguousSms.RecoverAsync(number, request.AccountSid, phone, recovery,
 						HttpContext?.RequestAborted ?? CancellationToken.None);
 					return recovered == HostedDispatchSmsRecoveryResult.Retry ? DedicatedNumberTexts.Failed : DedicatedNumberTexts.Handled;
+				}
+				if (_ambiguousSms != null && !isLapsed && phone != null && Config.IntakeConfig.AmbiguousSmsRecoveryEnabled &&
+					HostedDispatchAmbiguousSmsService.RequestsSeparateReport(request.Body))
+				{
+					var separate = await _ambiguousSms.SubmitSeparateReportAsync(number, request.AccountSid, phone, request.MessageSid, request.Body,
+						HttpContext?.RequestAborted ?? CancellationToken.None);
+					return separate == HostedDispatchSmsRecoveryResult.Retry ? DedicatedNumberTexts.Failed : DedicatedNumberTexts.Handled;
+				}
+				if (!isLapsed && phone != null && request.AccountSid == Config.NumberProviderConfig.TwilioAccountSid)
+				{
+					var token = HttpContext?.RequestAborted ?? CancellationToken.None;
+					var referenced = IntakeSmsThreadReference.TryRead(request.Body, out var reference);
+					var threads = await _intakeConversationOperations.GetSmsThreadsOnPrivateLineAsync(number.DepartmentId, phone, number.PhoneNumber, DateTime.UtcNow, optOut: false);
+					if (referenced && reference != null)
+					{
+						var bound = await _intakeConversationOperations.FindThreadForProviderMessageAsync(IntakeChannelTypes.Sms, phone, request.MessageSid);
+						if (bound.Thread is { } replay && replay.DepartmentId == number.DepartmentId && replay.InboundAddress == number.PhoneNumber &&
+							replay.IntakeConversationId == reference)
+						{
+							var choice = IntakeSmsThreadReference.Content(request.Body, reference).StartsWith("ORIGINAL ", StringComparison.OrdinalIgnoreCase);
+							if (bound.Recorded && !choice)
+								return DedicatedNumberTexts.Handled;
+							if (bound.Recorded)
+								return await _intakeConversations.HandleParticipantMessageAsync(replay, request.MessageSid, request.Body, DateTime.UtcNow, token)
+									? DedicatedNumberTexts.Handled : DedicatedNumberTexts.Failed;
+							if (!replay.IsOpen)
+								return DedicatedNumberTexts.Failed;
+						}
+						var selected = threads?.SingleOrDefault(thread => thread.IntakeConversationId == reference && thread.IsOpen && !thread.OptedOut);
+						if (selected != null && request.Body.Length <= 4096)
+							return await _intakeConversations.HandleParticipantMessageAsync(selected, request.MessageSid, request.Body, DateTime.UtcNow, token)
+								? DedicatedNumberTexts.Handled : DedicatedNumberTexts.Failed;
+					}
+					if (referenced || threads?.Any(thread => thread.ExplicitSmsReply) == true)
+					{
+						if (_ambiguousSms == null)
+							return DedicatedNumberTexts.Failed;
+						var saved = await _ambiguousSms.SubmitUnthreadedReportAsync(number, request.AccountSid, phone, request.MessageSid, request.Body, token);
+						return saved == HostedDispatchSmsRecoveryResult.Retry ? DedicatedNumberTexts.Failed : DedicatedNumberTexts.Handled;
+					}
 				}
 				result = await _intakeService.ReceiveAsync(new IntakeEnvelope
 				{
@@ -618,6 +667,9 @@ namespace Resgrid.Web.Services.Controllers
 			IReadOnlyList<IntakeConversation> candidates = null;
 			var isMaster = IsMasterNumber(request.To);
 			var stop = Resgrid.Services.Intake.IntakeConversationTexts.IsOptOut(request.Body);
+			var reference = (string)null;
+			var referenced = isMaster && !stop && request.AccountSid == Config.NumberProviderConfig.TwilioAccountSid &&
+				IntakeSmsThreadReference.TryRead(request.Body, out reference);
 			try
 			{
 				if (isMaster)
@@ -639,7 +691,8 @@ namespace Resgrid.Web.Services.Controllers
 						candidates = await _intakeConversationOperations.GetSmsReplyCandidatesAsync(sender, request.To, DateTime.UtcNow, optOut: false);
 				}
 				thread = candidates == null ? await _intakeConversations.FindOpenForReplyAsync(IntakeChannelTypes.Sms, sender, DateTime.UtcNow) :
-					candidates.Count == 1 && candidates[0].IsOpen && !candidates[0].OptedOut ? candidates[0] : null;
+					referenced ? candidates.SingleOrDefault(candidate => candidate.IntakeConversationId == reference && candidate.IsOpen && !candidate.OptedOut) :
+					candidates.Count == 1 && candidates[0].IsOpen && !candidates[0].OptedOut && !candidates[0].ExplicitSmsReply ? candidates[0] : null;
 			}
 			catch (Exception ex)
 			{
@@ -697,7 +750,8 @@ namespace Resgrid.Web.Services.Controllers
 						return ConversationReplies.None;
 					if (!stop)
 					{
-						if (request.Body?.TrimStart().StartsWith("ORIGINAL ", StringComparison.OrdinalIgnoreCase) != true)
+						if (IntakeSmsThreadReference.Content(request.Body, bound.Thread.IntakeConversationId)?.TrimStart()
+							.StartsWith("ORIGINAL ", StringComparison.OrdinalIgnoreCase) != true)
 							return ConversationReplies.Handled;
 						try
 						{
@@ -715,7 +769,8 @@ namespace Resgrid.Web.Services.Controllers
 
 				thread = bound.Thread;
 			}
-			else if (candidates is { Count: > 1 } && candidates.Any(candidate => candidate.IsOpen && !candidate.OptedOut))
+			else if (thread == null && (referenced || candidates?.Any(candidate => candidate.ExplicitSmsReply ||
+				candidates.Count > 1 && candidate.IsOpen && !candidate.OptedOut) == true))
 			{
 				if (_ambiguousSms == null)
 					return ConversationReplies.Retry;
@@ -739,6 +794,8 @@ namespace Resgrid.Web.Services.Controllers
 
 			if (thread == null)
 				return ConversationReplies.None;
+			if (isMaster)
+				await RecordPrivateSmsUsageAsync(thread.DepartmentId, request);
 
 			// From here the text is the texter's, whatever happens while it is recorded: it never falls through to member commands. Not handled
 			// means it is not durable on the thread (the thread closed meanwhile, or its row, note or STOP close failed): a retryable answer, so a
@@ -759,6 +816,13 @@ namespace Resgrid.Web.Services.Controllers
 				return ConversationReplies.Retry;
 			return stop ? ConversationReplies.OptedOut : ConversationReplies.Handled;
 		}
+
+		private System.Threading.Tasks.Task RecordPrivateSmsUsageAsync(int departmentId, TwilioMessage request) => _dispatchUsage != null &&
+			request.AccountSid == Config.NumberProviderConfig.TwilioAccountSid && HostedDispatchVoiceIntakeService.Sid(request.AccountSid, "AC") &&
+			HostedDispatchVoiceIntakeService.Sid(request.MessageSid, "SM") && request.NumMedia == 0
+			? _dispatchUsage.RecordAsync(departmentId, HostedDispatchUsageKind.InboundSms, request.AccountSid + "/" + request.MessageSid,
+				request.NumSegments is > 0 ? request.NumSegments : null)
+			: System.Threading.Tasks.Task.CompletedTask;
 
 		/// <summary>The texted number is the one the thread texts the caller from (the master number when the thread has none recorded).</summary>
 		private static bool IsConversationReplyNumber(string calledNumber, IntakeConversation thread)
@@ -1988,24 +2052,25 @@ namespace Resgrid.Web.Services.Controllers
 		/// the consent (<paramref name="recordingAccepted"/>, carried by the gate's action URL), and the recording starts only after it.
 		/// </summary>
 		private async Task<ActionResult> DedicatedNumberVoiceAsync(DepartmentPhoneNumber number, string callSid, string fromNumber, bool passedGate,
-			bool recordingAccepted, bool languageMenuAnswered = false, string languageDigit = null)
+			bool recordingAccepted, bool languageMenuAnswered = false, string languageDigit = null,
+			bool siteMenuAnswered = false, int? siteDigit = null, string siteVersion = null)
 		{
 			var response = new VoiceResponse();
 			DispatcherDeskConfig deskRoute = null;
 			VoiceIntakeRouting routing;
 			try
 			{
-				if ((Config.IntakeConfig.PrivateDeskVoiceEnabled && !passedGate) || languageMenuAnswered)
-					deskRoute = await _dispatcherInboundVoiceHandler.GetPrivateRouteAsync(number, languageMenuAnswered);
+				if ((Config.IntakeConfig.PrivateDeskVoiceEnabled && !passedGate) || languageMenuAnswered || siteMenuAnswered)
+					deskRoute = await _dispatcherInboundVoiceHandler.GetPrivateRouteAsync(number, languageMenuAnswered || siteMenuAnswered);
 
-				routing = deskRoute != null || languageMenuAnswered
+				routing = deskRoute != null || languageMenuAnswered || siteMenuAnswered
 					? await _voiceIntakeService.CheckVoiceEntryAsync(number, fromNumber, DateTime.UtcNow)
 					: await _voiceIntakeService.RouteAsync(number, fromNumber, DateTime.UtcNow);
 			}
 			catch (Exception ex)
 			{
 				Framework.Logging.LogException(ex, "Voice intake routing failed.");
-				if ((Config.IntakeConfig.PrivateDeskVoiceEnabled && !passedGate) || languageMenuAnswered)
+				if ((Config.IntakeConfig.PrivateDeskVoiceEnabled && !passedGate) || languageMenuAnswered || siteMenuAnswered)
 					return CreateVoiceContentResult(PrivateDeskVoiceTwiml.Unavailable());
 
 				routing = new VoiceIntakeRouting { Route = VoiceIntakeRoutes.TextOnly, DepartmentId = number.DepartmentId };
@@ -2016,7 +2081,8 @@ namespace Resgrid.Web.Services.Controllers
 			switch (routing.Route)
 			{
 				case VoiceIntakeRoutes.PublicVoice:
-					return await RoutePrivateDeskCallerAsync(number, callSid, fromNumber, deskRoute, languageMenuAnswered, languageDigit);
+					return await RoutePrivateDeskCallerAsync(number, callSid, fromNumber, deskRoute, languageMenuAnswered, languageDigit,
+						siteMenuAnswered, siteDigit, siteVersion);
 
 				case VoiceIntakeRoutes.MemberMenu:
 					var profile = await _userProfileService.GetProfileByUserIdAsync(routing.MemberUserId);
@@ -2132,10 +2198,44 @@ namespace Resgrid.Web.Services.Controllers
 			}
 		}
 
+		[HttpPost("PrivateVoiceIngressFallback")]
+		[ValidateRequest]
+		public async Task<ActionResult> PrivateVoiceIngressFallback()
+		{
+			if (string.IsNullOrWhiteSpace(Config.NumberProviderConfig.TwilioPrivateVoiceFallbackOrigin) || !Request.HasFormContentType)
+				return BadRequest();
+			var form = await Request.ReadFormAsync(HttpContext.RequestAborted);
+			var account = form["AccountSid"].ToString();
+			var leg = form["CallSid"].ToString();
+			if (!HostedDispatchVoiceIntakeService.Sid(account, "AC") || account != Config.NumberProviderConfig.TwilioAccountSid ||
+				!HostedDispatchVoiceIntakeService.Sid(leg, "CA"))
+				return BadRequest();
+
+			try
+			{
+				var number = await DedicatedNumberAsync(form["To"].ToString());
+				var route = await _dispatcherInboundVoiceHandler.GetPrivateRouteAsync(number, false);
+				var fallback = route?.GetPrivateNumberVoiceFallback();
+				if (fallback == null || fallback == number.PhoneNumber || IsMasterNumber(fallback))
+					return CreateVoiceContentResult(PrivateDeskVoiceTwiml.Unavailable());
+				var (managed, lookupFailed) = await FindDedicatedNumberAsync(fallback);
+				var checkedEntry = await _voiceIntakeService.CheckVoiceEntryAsync(number, form["From"].ToString(), DateTime.UtcNow);
+				if (managed != null || lookupFailed || checkedEntry?.Route is not (VoiceIntakeRoutes.PublicVoice or VoiceIntakeRoutes.MemberMenu))
+					return CreateVoiceContentResult(PrivateDeskVoiceTwiml.Unavailable());
+				return CreateVoiceContentResult(PrivateDeskVoiceTwiml.DialFallback(fallback, number.PhoneNumber));
+			}
+			catch (Exception ex) when (ex is not OperationCanceledException || !HttpContext.RequestAborted.IsCancellationRequested)
+			{
+				Framework.Logging.LogException(ex, "Private voice ingress fallback could not confirm a staffed destination.");
+				return CreateVoiceContentResult(PrivateDeskVoiceTwiml.Unavailable());
+			}
+		}
+
 		[HttpPost("PrivateVoiceLanguage")]
 		[Produces("application/xml")]
 		[ValidateRequest]
-		public async Task<ActionResult> PrivateVoiceLanguage([FromQuery] string numberId, [FromQuery] string menuCall)
+		public async Task<ActionResult> PrivateVoiceLanguage([FromQuery] string numberId, [FromQuery] string menuCall,
+			[FromQuery] int? site = null, [FromQuery] string siteVersion = null)
 		{
 			if (!Request.HasFormContentType)
 				return BadRequest();
@@ -2147,17 +2247,44 @@ namespace Resgrid.Web.Services.Controllers
 			if (string.IsNullOrWhiteSpace(callSid) || string.IsNullOrWhiteSpace(from) || string.IsNullOrWhiteSpace(to) ||
 				string.IsNullOrWhiteSpace(numberId) || !string.Equals(callSid, menuCall, StringComparison.Ordinal))
 				return BadRequest();
+			if (site.HasValue && (!HostedDispatchVoiceIntakeService.Sid(callSid, "CA") ||
+				!string.Equals(form["AccountSid"].ToString(), Config.NumberProviderConfig.TwilioAccountSid, StringComparison.Ordinal) ||
+				!HostedDispatchVoiceIntakeService.Sid(form["AccountSid"].ToString(), "AC")))
+				return BadRequest();
 
 			var number = await DedicatedNumberAsync(to);
 			if (number == null || !string.Equals(number.DepartmentPhoneNumberId, numberId, StringComparison.Ordinal))
 				return CreateVoiceContentResult(PrivateDeskVoiceTwiml.Unavailable());
 
 			return await DedicatedNumberVoiceAsync(number, callSid, from, passedGate: false, recordingAccepted: false,
-				languageMenuAnswered: true, languageDigit: form["Digits"].ToString());
+				languageMenuAnswered: true, languageDigit: form["Digits"].ToString(), siteDigit: site, siteVersion: siteVersion);
+		}
+
+		[HttpPost("PrivateVoiceSite")]
+		[Produces("application/xml")]
+		[ValidateRequest]
+		public async Task<ActionResult> PrivateVoiceSite([FromQuery] string numberId, [FromQuery] string menuCall, [FromQuery] string siteVersion)
+		{
+			if (!Request.HasFormContentType)
+				return BadRequest();
+			var form = await Request.ReadFormAsync(HttpContext.RequestAborted);
+			var callSid = form["CallSid"].ToString();
+			var account = form["AccountSid"].ToString();
+			if (!HostedDispatchVoiceIntakeService.Sid(callSid, "CA") || callSid != menuCall ||
+				!HostedDispatchVoiceIntakeService.Sid(account, "AC") || account != Config.NumberProviderConfig.TwilioAccountSid)
+				return BadRequest();
+
+			var number = await DedicatedNumberAsync(form["To"].ToString());
+			if (number == null || number.DepartmentPhoneNumberId != numberId)
+				return CreateVoiceContentResult(PrivateDeskVoiceTwiml.Unavailable());
+
+			int.TryParse(form["Digits"].ToString(), out var digit);
+			return await DedicatedNumberVoiceAsync(number, callSid, form["From"].ToString(), passedGate: false, recordingAccepted: false,
+				siteMenuAnswered: true, siteDigit: digit, siteVersion: siteVersion);
 		}
 
 		private async Task<ActionResult> RoutePrivateDeskCallerAsync(DepartmentPhoneNumber number, string callSid, string from, DispatcherDeskConfig config,
-			bool languageMenuAnswered, string digit)
+			bool languageMenuAnswered, string digit, bool siteMenuAnswered, int? siteDigit, string siteVersion)
 		{
 			var fallback = config?.GetPrivateNumberVoiceFallback();
 			if (string.IsNullOrWhiteSpace(callSid) || fallback == null || IsMasterNumber(fallback) ||
@@ -2169,34 +2296,51 @@ namespace Resgrid.Web.Services.Controllers
 			if (managedFallback != null || fallbackLookupFailed)
 				return CreateVoiceContentResult(PrivateDeskVoiceTwiml.Unavailable());
 
-			if (languageMenuAnswered && (!Config.IntakeConfig.PrivateDeskVoiceEnabled || !config.RoutePrivateNumberVoice))
+			if ((languageMenuAnswered || siteMenuAnswered) && (!Config.IntakeConfig.PrivateDeskVoiceEnabled || !config.RoutePrivateNumberVoice))
 				return CreateVoiceContentResult(PrivateDeskVoiceTwiml.DialFallback(fallback, number.PhoneNumber));
 
+			var sites = config.GetPrivateNumberSiteRoutes();
+			var siteAudio = PrivateDeskVoiceTwiml.ReviewedAudio(config.PrivateNumberSiteMenuAudioUrl);
+			var currentSiteVersion = sites.Length > 0 && siteAudio != null
+				? PrivateDispatchSiteRoute.MenuVersion(siteAudio.AbsoluteUri, sites) : null;
+			var menuQuery = $"numberId={Uri.EscapeDataString(number.DepartmentPhoneNumberId ?? string.Empty)}&menuCall={Uri.EscapeDataString(callSid)}";
+			if (!siteMenuAnswered && !languageMenuAnswered && currentSiteVersion != null && config.Routes(DispatcherQueueItemKinds.Voice) &&
+				!string.IsNullOrWhiteSpace(number.DepartmentPhoneNumberId))
+				return CreateVoiceContentResult(PrivateVoiceKeypad(siteAudio, "PrivateVoiceSite", menuQuery + "&siteVersion=" + currentSiteVersion));
+
+			var site = currentSiteVersion != null && currentSiteVersion == siteVersion
+				? sites.SingleOrDefault(candidate => candidate.Digit == siteDigit) : null;
+			var bypassLanguage = (siteMenuAnswered || siteDigit.HasValue) && site == null;
 			var languageMenu = config.MatchPrivateNumberVoiceLanguage
 				? PrivateDeskVoiceTwiml.ReviewedAudio(Config.IntakeConfig.PrivateDeskLanguageMenuAudioUrl) : null;
-			if (!languageMenuAnswered && languageMenu != null && config.Routes(DispatcherQueueItemKinds.Voice) &&
+			if (!languageMenuAnswered && !bypassLanguage && languageMenu != null && config.Routes(DispatcherQueueItemKinds.Voice) &&
 				!string.IsNullOrWhiteSpace(number.DepartmentPhoneNumberId))
 			{
-				var action = new Uri($"{DispatcherVoiceRoutes.BaseUrl}/api/Twilio/PrivateVoiceLanguage" +
-					$"?numberId={Uri.EscapeDataString(number.DepartmentPhoneNumberId)}&menuCall={Uri.EscapeDataString(callSid)}");
-				var gather = new Gather(input: new List<Gather.InputEnum> { Gather.InputEnum.Dtmf },
-					action: action, method: "POST", timeout: 4, numDigits: 1) { ActionOnEmptyResult = true };
-				gather.Play(languageMenu);
-				var response = new VoiceResponse();
-				response.Append(gather);
-				response.Redirect(action, "POST");
-				return CreateVoiceContentResult(response);
+				var siteQuery = site == null ? string.Empty : $"&site={site.Digit}&siteVersion={currentSiteVersion}";
+				return CreateVoiceContentResult(PrivateVoiceKeypad(languageMenu, "PrivateVoiceLanguage", menuQuery + siteQuery));
 			}
 
-			var requestedLanguage = languageMenuAnswered && config.MatchPrivateNumberVoiceLanguage
+			var requestedLanguage = languageMenuAnswered && !bypassLanguage && config.MatchPrivateNumberVoiceLanguage
 				? digit switch { "1" => "en", "2" => "es", _ => null } : null;
 			if (requestedLanguage != null && Request?.HasFormContentType == true &&
 				await _hostedVoice.OfferAsync(number, Request.Form["AccountSid"], callSid, from, requestedLanguage,
-					HttpContext.RequestAborted) is { } assistance)
+					HttpContext.RequestAborted, site) is { } assistance)
 				return CreateVoiceContentResult(assistance);
 
-			var twiml = await _dispatcherInboundVoiceHandler.HandlePrivateAsync(number, from, callSid, fallback, requestedLanguage);
+			var twiml = site == null ? await _dispatcherInboundVoiceHandler.HandlePrivateAsync(number, from, callSid, fallback, requestedLanguage)
+				: await _dispatcherInboundVoiceHandler.HandlePrivateSiteAsync(number, from, callSid, fallback, requestedLanguage, site, null);
 			return Content(twiml, "application/xml");
+		}
+
+		private static VoiceResponse PrivateVoiceKeypad(Uri audio, string route, string query)
+		{
+			var action = new Uri($"{DispatcherVoiceRoutes.BaseUrl}/api/Twilio/{route}?{query}");
+			var gather = new Gather(input: [Gather.InputEnum.Dtmf], action: action, method: "POST", timeout: 4, numDigits: 1) { ActionOnEmptyResult = true };
+			gather.Play(audio);
+			var response = new VoiceResponse();
+			response.Append(gather);
+			response.Redirect(action, "POST");
+			return response;
 		}
 
 		/// <summary>
@@ -3055,6 +3199,7 @@ namespace Resgrid.Web.Services.Controllers
 		public string MessageSid { get; set; }
 		public string SmsMessageSid { get; set; }
 		public int NumMedia { get; set; }
+		public int? NumSegments { get; set; }
 		public string Body { get; set; }
 	}
 }

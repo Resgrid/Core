@@ -21,7 +21,7 @@ namespace Resgrid.Web.Services.Controllers;
 
 [Route("api/Twilio")]
 [ApiExplorerSettings(IgnoreApi = true)]
-public sealed class HostedDispatchVoiceMediaController(IHostedDispatchVoiceIntakeService voice, HostedDispatchVoiceCallFlow flow,
+public sealed class HostedDispatchVoiceMediaController(IHostedDispatchVoiceIntakeService voice,
 	AzureDispatchSmsTranslator translator, DeepgramDispatchRecognizer recognizer) : ControllerBase
 {
 	private const int MaxAudio = 128000;
@@ -60,17 +60,18 @@ public sealed class HostedDispatchVoiceMediaController(IHostedDispatchVoiceIntak
 				return new EmptyResult();
 
 			using var turn = CancellationTokenSource.CreateLinkedTokenSource(deadline.Token);
+			using var listening = new CancellationTokenSource(TimeSpan.FromSeconds(receipt.Question.ResponseSeconds));
 			try
 			{
 				await recognizer.RecognizeAsync(stream.DeepgramRegion, receipt.Profile.Language, stream.SendKeyterms ? receipt.Profile.Keyterms : null,
-					key, ReadAudioAsync(socket, receipt, raw, frame, turn, turn.Token), (segment, _) =>
+					key, ReadAudioAsync(socket, receipt, raw, frame, turn, listening.Token, turn.Token), (segment, _) =>
 					{
 						if (segment.IsFinal && segments.Count < 60)
 							segments.Add(segment.Text);
 						if (segment.IsSpeechFinal)
 							frame.SpeechFinished = true;
 						return ValueTask.CompletedTask;
-					}, turn.Token, guidedTurn: true);
+					}, turn.Token, guidedTurn: true, departmentId: receipt.Leg.DepartmentId);
 			}
 			catch (OperationCanceledException) when (frame.HumanRequested || frame.CarrierEnded)
 			{
@@ -82,18 +83,23 @@ public sealed class HostedDispatchVoiceMediaController(IHostedDispatchVoiceIntak
 				frame.Failed = true;
 			}
 
-			if (raw.Length == 0)
-				return new EmptyResult();
-
 			var original = string.Join(' ', segments);
 			using var save = new CancellationTokenSource(TimeSpan.FromSeconds(4));
-			var captured = await voice.CaptureAsync(receipt, original, raw.ToArray(), save.Token);
-			if (captured == null || frame.HumanRequested || frame.CarrierEnded || frame.Failed || string.IsNullOrWhiteSpace(original))
+			var captured = raw.Length > 0 ? await voice.CaptureAsync(receipt, original.Length <= 4096 ? original : null, raw.ToArray(), save.Token) : null;
+			if (frame.HumanRequested || frame.CarrierEnded || frame.Failed || raw.Length > 0 && captured == null)
+				return new EmptyResult();
+			if (receipt.Question.Settings != null && (frame.Outcome != null || string.IsNullOrWhiteSpace(captured?.Original)))
+			{
+				var outcome = frame.Outcome ?? (frame.TimedOut ? HostedVoiceOutcomes.TimedOut : HostedVoiceOutcomes.RecognitionFailed);
+				frame.Advance = await voice.ResolveQuestionAsync(captured ?? receipt, outcome, save.Token);
+				return new EmptyResult();
+			}
+			if (string.IsNullOrWhiteSpace(captured?.Original))
 				return new EmptyResult();
 
 			var translated = await voice.MayProcessAsync(captured, deadline.Token)
-				? await translator.TranslateRegionalAsync(new(original, receipt.Profile.Language, receipt.Profile.DispatcherLanguage,
-					stream.AzureTranslatorRegion, Guid.NewGuid().ToString("N")), deadline.Token)
+				? await translator.TranslateRegionalAsync(new(captured.Original, receipt.Profile.Language, receipt.Profile.DispatcherLanguage,
+					stream.AzureTranslatorRegion, Guid.NewGuid().ToString("N"), receipt.Leg.DepartmentId), deadline.Token)
 				: null;
 			using var saveTranslation = new CancellationTokenSource(TimeSpan.FromSeconds(4));
 			if (await voice.SaveTranslationAsync(captured, translated, saveTranslation.Token))
@@ -115,7 +121,7 @@ public sealed class HostedDispatchVoiceMediaController(IHostedDispatchVoiceIntak
 					{
 						var stopped = await voice.ReadAsync(stream.Receipt.Leg, stop.Token);
 						if (stopped != null)
-							await flow.SubmitAsync(stopped, stop.Token);
+							await voice.EnsureGuidedReportAsync(stopped, stop.Token);
 					}
 				}
 				catch (Exception error)
@@ -180,13 +186,24 @@ public sealed class HostedDispatchVoiceMediaController(IHostedDispatchVoiceIntak
 	}
 
 	private async IAsyncEnumerable<ReadOnlyMemory<byte>> ReadAudioAsync(WebSocket socket, HostedVoiceIntakeReceipt receipt, MemoryStream raw,
-		MediaState state, CancellationTokenSource turn, [EnumeratorCancellation] CancellationToken token)
+		MediaState state, CancellationTokenSource turn, CancellationToken listenUntil, [EnumeratorCancellation] CancellationToken token)
 	{
 		long lastChunk = 0;
 		var checkAfter = DateTime.UtcNow.AddSeconds(1);
+		using var listening = CancellationTokenSource.CreateLinkedTokenSource(listenUntil, token);
 		while (raw.Length < MaxAudio && !state.SpeechFinished)
 		{
-			using var message = await ReadAsync(socket, token);
+			JsonDocument frame;
+			try
+			{
+				frame = await ReadAsync(socket, listening.Token);
+			}
+			catch (OperationCanceledException) when (listenUntil.IsCancellationRequested && !token.IsCancellationRequested)
+			{
+				state.TimedOut = true;
+				break;
+			}
+			using var message = frame;
 			var kind = ReadString(message?.RootElement, "event");
 			if (message == null || kind == "stop")
 			{
@@ -196,11 +213,18 @@ public sealed class HostedDispatchVoiceMediaController(IHostedDispatchVoiceIntak
 			}
 			if (ReadString(message.RootElement, "streamSid") != receipt.StreamSid)
 				throw new InvalidDataException("The audio stream changed its identity.");
-			if (kind == "dtmf" && ReadString(message.RootElement.GetProperty("dtmf"), "digit") == "0")
+			if (kind == "dtmf")
 			{
-				state.HumanRequested = true;
-				turn.Cancel();
-				yield break;
+				var digit = ReadString(message.RootElement.GetProperty("dtmf"), "digit");
+				if (digit == "0")
+				{
+					state.HumanRequested = true;
+					turn.Cancel();
+					yield break;
+				}
+				state.Outcome = HostedVoiceOutcomes.ChoiceOutcome(receipt.Question.Settings, digit);
+				if (state.Outcome != null)
+					yield break;
 			}
 			if (kind != "media")
 				continue;
@@ -253,6 +277,8 @@ public sealed class HostedDispatchVoiceMediaController(IHostedDispatchVoiceIntak
 		public bool HumanRequested;
 		public bool CarrierEnded;
 		public bool Failed;
+		public bool TimedOut;
+		public string Outcome;
 		public bool Advance;
 	}
 }

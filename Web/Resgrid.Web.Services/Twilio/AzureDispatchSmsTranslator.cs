@@ -6,10 +6,11 @@ using System.Threading;
 using System.Threading.Tasks;
 using Resgrid.Config;
 using Resgrid.Model;
+using Resgrid.Model.Services;
 
 namespace Resgrid.Web.Services.Twilio;
 
-public sealed class AzureDispatchSmsTranslator(HttpClient client)
+public sealed class AzureDispatchSmsTranslator(HttpClient client, IHostedDispatchUsage usage = null, HostedDispatchProviderCapacity capacity = null)
 {
 	public async Task<string> TranslateAsync(HostedSmsTranslationRequest input, CancellationToken cancellationToken)
 	{
@@ -27,6 +28,9 @@ public sealed class AzureDispatchSmsTranslator(HttpClient client)
 			host == null || string.IsNullOrWhiteSpace(key) ||
 			!HostedDispatchAiLanguages.AllowsTranslation(input.From, input.To))
 			return null;
+		using var work = capacity?.TryStart(HostedDispatchProvider.Translator, region);
+		if (capacity != null && work == null)
+			return null;
 
 		try
 		{
@@ -39,16 +43,28 @@ public sealed class AzureDispatchSmsTranslator(HttpClient client)
 			request.Headers.Add("X-ClientTraceId", input.RequestId);
 			using var response = await client.SendAsync(request, cancellationToken);
 			if (!response.IsSuccessStatusCode)
+			{
+				work?.Fail();
 				return null;
+			}
+			if (usage != null && input.Text is { Length: > 0 })
+				await usage.RecordAsync(input.DepartmentId, HostedDispatchUsageKind.TranslatorCharacters, input.RequestId, input.Text.Length);
 
 			await using var body = await response.Content.ReadAsStreamAsync(cancellationToken);
 			using var json = await JsonDocument.ParseAsync(body, cancellationToken: cancellationToken);
 			var result = json.RootElement[0].GetProperty("translations")[0];
-			return result.GetProperty("to").GetString() == input.To ? result.GetProperty("text").GetString() : null;
+			if (result.GetProperty("to").GetString() != input.To)
+			{
+				work?.Fail();
+				return null;
+			}
+			work?.Succeed();
+			return result.GetProperty("text").GetString();
 		}
 		catch (Exception ex) when (ex is HttpRequestException or JsonException or InvalidOperationException or FormatException or IndexOutOfRangeException
 			or System.Collections.Generic.KeyNotFoundException || ex is OperationCanceledException && !cancellationToken.IsCancellationRequested)
 		{
+			work?.Fail();
 			return null;
 		}
 	}

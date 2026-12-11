@@ -9,7 +9,8 @@ namespace Resgrid.Services;
 
 internal sealed record HostedDispatchLanguageApprovalChallenge(
 	HostedDispatchLanguageApprovalActor Actor, int Revision, string DecisionId, HostedDispatchLanguagePurposes Purposes,
-	string NumberId, string Locale, string NoticeDigest, string QualificationDigest, DateTimeOffset ExpiresOnUtc, string SubjectKey = null)
+	string NumberId, string Locale, string NoticeDigest, string QualificationDigest, DateTimeOffset ExpiresOnUtc, string SubjectKey = null,
+	int? DelegationRevision = null)
 {
 	private const int MaximumTokenLength = 4096;
 

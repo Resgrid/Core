@@ -37,7 +37,7 @@ public sealed class HostedDispatchVoiceReplies(IHostedDispatchVoiceIntakeService
 	public async Task<HostedVoiceReplyPreview> PreviewAsync(HostedDispatchLanguageApprovalActor actor, string itemId, string text, string locale,
 		CancellationToken token)
 	{
-		if (string.IsNullOrWhiteSpace(text) || text.Length > 300 || ProtectedOutboundGuard.MightContainEnvelope(text))
+		if (HostedDispatchLanguageConfig.Draining || string.IsNullOrWhiteSpace(text) || text.Length > 300 || ProtectedOutboundGuard.MightContainEnvelope(text))
 			return null;
 		var current = await CurrentAsync(actor, itemId, token);
 		if (current == null)
@@ -49,7 +49,7 @@ public sealed class HostedDispatchVoiceReplies(IHostedDispatchVoiceIntakeService
 		if (!await AppendAsync(draft, token) || !Matches(current, await CurrentAsync(actor, itemId, token)))
 			return null;
 		var output = await translator.TranslateRegionalAsync(new(text, current.Receipt.Profile.DispatcherLanguage, current.Receipt.Profile.Language,
-			current.Grant.Qualification.AzureTranslatorRegion, id), token);
+			current.Grant.Qualification.AzureTranslatorRegion, id, actor.DepartmentId), token);
 		if (string.IsNullOrWhiteSpace(output) || output.Length > 300 || !Matches(current, await CurrentAsync(actor, itemId, token)))
 			return null;
 
@@ -89,7 +89,7 @@ public sealed class HostedDispatchVoiceReplies(IHostedDispatchVoiceIntakeService
 			if (audio == null)
 			{
 				audio = await speech.SynthesizeAsync(current.Grant.Qualification.AzureSpeechRegion, HostedDispatchLanguageConfig.AzureSpeechKey,
-					current.Receipt.Profile.Language, preparing.Translation, token);
+					current.Receipt.Profile.Language, preparing.Translation, token, actor.DepartmentId);
 				if (audio is not { Length: > 0 } || !Matches(current, await CurrentAsync(actor, itemId, token)) ||
 					!await SaveClipAsync(preparing, audio, token))
 					return false;

@@ -340,8 +340,11 @@ namespace Resgrid.Model
 
 		/// <summary>Verified hosted voice submissions have their own department and original evidence.</summary>
 		public int? HostedVoiceDepartmentId { get; set; }
-		/// <summary>An ambiguous master-number message explicitly confirmed on a verified private number.</summary>
+		public bool IsGuidedVoiceReport { get; set; }
+		/// <summary>A separate report explicitly submitted or recovered on a verified private number.</summary>
 		public int? RecoveredSmsDepartmentId { get; set; }
+		/// <summary>A verified private SMS explicitly requested a new, reference-addressed conversation.</summary>
+		public bool OpensSeparateSmsThread { get; set; }
 	}
 
 	/// <summary>The outcome of one intake message.</summary>

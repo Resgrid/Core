@@ -1,14 +1,20 @@
 using System;
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 
 namespace Resgrid.Model.Services;
 
+public sealed record HostedDispatchSmsCaseLink(int SourceCallId, int TargetCallId, string SourceThreadId, string ProviderMessageId,
+	string Original, DateTimeOffset RecordedOnUtc, string ConfirmedBy, string Reason, DateTimeOffset LinkedOnUtc, int Revision);
+
 public interface IHostedDispatchSmsConsentService
 {
 	Task<HostedSmsEvidencePage> ReviewCallAsync(HostedDispatchLanguageApprovalActor actor, int callId, string threadId,
 		string afterKey, int afterRevision, bool export, CancellationToken token);
+	Task<bool> LinkOriginalToCaseAsync(HostedDispatchLanguageApprovalActor actor, int sourceCallId, int targetCallId,
+		string threadId, string sourceKey, string reason, bool reporterConfirmed, CancellationToken token);
 	Task<HostedSmsLanguageState> GetAsync(HostedDispatchLanguageApprovalActor actor, string itemId, CancellationToken cancellationToken);
 	Task<HostedDispatchLanguageApprovalPreview> ReviewAsync(HostedDispatchLanguageApprovalActor actor, string itemId, string locale, CancellationToken cancellationToken);
 	Task<bool> AcknowledgeAsync(HostedDispatchLanguageApprovalActor actor, string itemId, string challenge, IReadOnlyList<string> keys, CancellationToken cancellationToken);

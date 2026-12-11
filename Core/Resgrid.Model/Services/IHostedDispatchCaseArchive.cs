@@ -33,4 +33,5 @@ public static class HostedDispatchEvidenceFormats
 {
 	public const string VoiceReply = "resgrid-dispatch-voice-reply-v1|";
 	public const string ReporterLocation = "resgrid-reporter-location-v1|";
+	public const string SmsCaseLink = "resgrid-dispatch-sms-case-link-v1|";
 }

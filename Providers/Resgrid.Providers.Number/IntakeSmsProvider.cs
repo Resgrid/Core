@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Resgrid.Framework;
 using Resgrid.Model;
 using Resgrid.Model.Providers;
+using Resgrid.Model.Services;
 using Twilio.Clients;
 using Twilio.Rest.Api.V2010.Account;
 using Twilio.Types;
@@ -18,17 +19,37 @@ namespace Resgrid.Providers.NumberProvider
 	/// (<see cref="TextMessageProvider"/> + <see cref="ProtectedTextMessageProviderDecorator"/>): ADP envelopes scrubbed, non-allowlisted
 	/// links stripped, GSM-normalized, length-capped.
 	/// </summary>
-	public class IntakeSmsProvider : IIntakeSmsProvider, IDisposable
+	public class IntakeSmsProvider : IIntakeSmsProvider
 	{
-		private readonly HttpClient _httpClient = new(new SocketsHttpHandler
+		private static readonly Twilio.Http.SystemNetHttpClient Transport = new(new HttpClient(new SocketsHttpHandler
 		{
 			PooledConnectionLifetime = TimeSpan.FromMinutes(5)
-		});
-		private readonly Twilio.Http.SystemNetHttpClient _transport;
+		}));
+		private readonly IHostedDispatchUsage _usage;
 
-		public IntakeSmsProvider() => _transport = new(_httpClient);
+		public IntakeSmsProvider(IHostedDispatchUsage usage = null)
+		{
+			_usage = usage;
+		}
 
-		public void Dispose() => _httpClient.Dispose();
+		public async Task<int?> ReadCarrierSegmentsAsync(string accountSid, string messageSid, CancellationToken token)
+		{
+			if (string.IsNullOrWhiteSpace(accountSid) || accountSid != Config.NumberProviderConfig.TwilioAccountSid ||
+				messageSid is not { Length: 34 } || !messageSid.StartsWith("SM", StringComparison.Ordinal))
+				return null;
+			try
+			{
+				var client = new TwilioRestClient(accountSid, Config.NumberProviderConfig.TwilioAuthToken, httpClient: Transport);
+				var message = await MessageResource.FetchAsync(pathSid: messageSid, pathAccountSid: accountSid, client: client)
+					.WaitAsync(TimeSpan.FromSeconds(2), token);
+				return message?.Sid == messageSid && int.TryParse(message.NumSegments, out var units) && units > 0 ? units : null;
+			}
+			catch (Exception ex) when (ex is not OperationCanceledException || !token.IsCancellationRequested)
+			{
+				Logging.LogWarning($"Private dispatch carrier segment lookup failed ({ex.GetType().Name}).");
+				return null;
+			}
+		}
 
 		public Task<IntakeSmsSendResult> SendAsync(string toNumber, string text, int departmentId, int maxLength, CancellationToken cancellationToken = default) =>
 			SendCoreAsync(toNumber, text, departmentId, maxLength, false, null, cancellationToken);
@@ -62,7 +83,7 @@ namespace Resgrid.Providers.NumberProvider
 				if (string.IsNullOrWhiteSpace(text))
 					return new IntakeSmsSendResult { Error = "NothingToSend" };
 
-				var client = new TwilioRestClient(Config.NumberProviderConfig.TwilioAccountSid, Config.NumberProviderConfig.TwilioAuthToken, httpClient: _transport);
+				var client = new TwilioRestClient(Config.NumberProviderConfig.TwilioAccountSid, Config.NumberProviderConfig.TwilioAuthToken, httpClient: Transport);
 				possibleSubmission = true;
 				var message = await MessageResource.CreateAsync(
 					from: new PhoneNumber(Config.NumberProviderConfig.TwilioResgridNumber),
@@ -71,6 +92,9 @@ namespace Resgrid.Providers.NumberProvider
 
 				if (message == null)
 					return new IntakeSmsSendResult { Error = "NoResponse", SubmissionUnconfirmed = true };
+				if (_usage != null && !string.IsNullOrWhiteSpace(message.Sid))
+					await _usage.RecordAsync(departmentId, HostedDispatchUsageKind.OutboundSms, Config.NumberProviderConfig.TwilioAccountSid + "/" + message.Sid,
+						int.TryParse(message.NumSegments, out var segments) && segments > 0 ? segments : null);
 
 				var status = message.Status?.ToString();
 				var failed = string.Equals(status, "failed", StringComparison.OrdinalIgnoreCase) || string.Equals(status, "undelivered", StringComparison.OrdinalIgnoreCase);

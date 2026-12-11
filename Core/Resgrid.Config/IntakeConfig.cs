@@ -1,3 +1,6 @@
+using System;
+using System.Linq;
+
 namespace Resgrid.Config
 {
 	/// <summary>
@@ -8,9 +11,24 @@ namespace Resgrid.Config
 	{
 		/// <summary>Offer neutral, same-sender recovery codes for ambiguous regional master-number replies.</summary>
 		public static bool AmbiguousSmsRecoveryEnabled = false;
+		/// <summary>Open separately addressed human SMS threads for explicit NEW and NUEVO reports.</summary>
+		public static bool SeparateSmsThreadsEnabled = false;
+		public static bool PrivateDispatchUsageEnabled = false;
+
+		/// <summary>Named regional support users and a regional Base64-encoded 32-byte key for finding staged messages by sender.</summary>
+		public static string RegionalSmsRecoveryReviewers = "";
+		public static string RegionalSmsRecoveryLookupKey = "";
 
 		/// <summary>Store newly accepted private-number caller recordings in the restricted hosted evidence ledger.</summary>
 		public static bool RestrictedPrivateRecordingArchiveEnabled = false;
+
+		/// <summary>Comma-separated department ids approved to move verified legacy attachments into restricted evidence.</summary>
+		public static string RestrictedPrivateRecordingBackfillDepartments = "";
+
+		public static int[] GetRestrictedRecordingBackfillDepartments() => RestrictedPrivateRecordingArchiveEnabled
+			? (RestrictedPrivateRecordingBackfillDepartments ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+				.Select(text => int.TryParse(text, out var department) ? department : 0).Where(department => department > 0).Distinct().ToArray()
+			: [];
 
 		/// <summary>Host switch for every intake path (the Intake.Channels flag is the per-department rollout).</summary>
 		public static bool Enabled = true;

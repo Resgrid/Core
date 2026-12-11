@@ -22,6 +22,15 @@ namespace Resgrid.Web.Eventing
 {
 	public class Worker : BackgroundService
 	{
+		private Task DispatcherDeskEventReceived(int departmentId, string userId, string payload)
+		{
+			if (payload == DispatcherDeskUpdatedEvent.CaptionReadySignal)
+				return departmentId > 0 && !string.IsNullOrWhiteSpace(userId)
+					? _eventingHub.Clients.Group(EventingHub.HostedCaptionGroup(departmentId, userId)).SendAsync("dispatcherCaptionReady")
+					: Task.CompletedTask;
+			return _eventingHub.Clients.Group(departmentId.ToString()).SendAsync("dispatcherDeskUpdated", userId ?? "", payload);
+		}
+
 		private readonly IHubContext<EventingHub> _eventingHub;
 		private readonly IHubContext<GeolocationHub> _geolocationHub;
 		private readonly IHubContext<ChatHub> _chatHub;
@@ -61,7 +70,7 @@ namespace Resgrid.Web.Eventing
 
 			_rabbitInboundEventProvider.RegisterForChatEvents(ChatEventReceived);
 			// Dispatcher desk (M0324): ids and states only, never message content; the Dispatch app refetches through v4 DispatcherDesk.
-			_rabbitInboundEventProvider.RegisterForDispatcherDeskEvents((departmentId, userId, payload) => _eventingHub.Clients.Group(departmentId.ToString()).SendAsync("dispatcherDeskUpdated", userId ?? "", payload));
+			_rabbitInboundEventProvider.RegisterForDispatcherDeskEvents(DispatcherDeskEventReceived);
 			_rabbitInboundEventProvider.RegisterForDispatcherQueueEvents((departmentId, itemId, payload) => _eventingHub.Clients.Group(departmentId.ToString()).SendAsync("dispatcherQueueUpdated", itemId, payload));
 			_rabbitInboundEventProvider.RegisterForChecklistEvents((departmentId, id) => _eventingHub.Clients.Group(departmentId.ToString()).SendAsync("checklistUpdated", id));
 			_rabbitInboundEventProvider.RegisterForSessionEvents(SessionEventReceived);

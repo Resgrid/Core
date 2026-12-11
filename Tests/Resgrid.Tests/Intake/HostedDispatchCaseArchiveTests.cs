@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
@@ -58,9 +59,11 @@ public sealed class HostedDispatchCaseArchiveTests
 		recordings.Setup(service => service.ReadAudioAsync(department, callId, recording, token)).ReturnsAsync([3, 2, 1]);
 		var threads = new Mock<IIntakeConversationsRepository>();
 		threads.Setup(store => store.GetAllForCallAsync(department, callId, 128, token)).ReturnsAsync([]);
+		var calls = new Mock<ICallsService>();
+		calls.Setup(service => service.GetCallByIdAsync(callId, true)).ReturnsAsync(new Call { CallId = callId, DepartmentId = department });
 		var service = new HostedDispatchCaseArchive(retention.Object, Mock.Of<IHostedDispatchVoiceIntakeService>(),
 			Mock.Of<IHostedDispatchCaptionArchive>(), Mock.Of<IHostedDispatchSmsConsentService>(), recovery.Object,
-			recordings.Object, threads.Object, ledger.Object, encryption, TimeProvider.System);
+			recordings.Object, threads.Object, ledger.Object, encryption, TimeProvider.System, new(() => calls.Object));
 
 		(await service.ExportAsync(actor with { DepartmentId = department + 1 }, callId, token)).Should().BeNull();
 		var exported = await service.ExportAsync(actor, callId, token);
@@ -69,17 +72,18 @@ public sealed class HostedDispatchCaseArchiveTests
 		using var bytes = new MemoryStream();
 		await clip.CopyToAsync(bytes, token);
 		bytes.ToArray().Should().Equal(3, 2, 1);
-		var entries = archive.Entries.Where(entry => entry.Name.EndsWith(".json", StringComparison.Ordinal)).ToDictionary(entry => entry.FullName, entry =>
+		var entries = new Dictionary<string, string>();
+		foreach (var entry in archive.Entries.Where(entry => entry.Name.EndsWith(".json", StringComparison.Ordinal)))
 		{
 			using var reader = new StreamReader(entry.Open());
-			return reader.ReadToEnd();
-		});
+			entries.Add(entry.FullName, await reader.ReadToEndAsync(token));
+		}
 		entries["sms-recovered.json"].Should().Contain("Acceso norte");
 		entries[$"spoken-replies/{reply}/revision-1.json"].Should().Contain("Gate B").And.Contain("Puerta B");
 		entries[$"spoken-replies/{reply}/outcome.json"].Should().Contain("Unconfirmed");
 		entries["manifest.json"].Should().Contain("Approved hold");
 		entries.Values.Should().OnlyContain(content => !content.Contains(tokenHash) && !content.Contains(announcementUrl));
-		retention.Verify(store => store.ReadAsync(actor, callId, token), Times.Exactly(2));
+		retention.Verify(store => store.ReadAsync(actor, callId, token), Times.Exactly(3));
 		(await service.ReadCarrierRecordingAsync(actor with { DepartmentId = department + 1 }, callId, recording.RecordingSid, token)).Should().BeNull();
 		(await service.ReadCarrierRecordingAsync(actor, callId, recording.RecordingSid, token)).Should().Equal(3, 2, 1);
 		retention.Setup(store => store.ReadAsync(actor, callId, token)).ReturnsAsync(status with { State = HostedDispatchEvidenceCaseState.Expired });

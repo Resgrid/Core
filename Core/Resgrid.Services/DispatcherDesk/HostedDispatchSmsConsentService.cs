@@ -54,7 +54,7 @@ public sealed class HostedDispatchSmsConsentService(IHostedDispatchLanguageAppro
 				return new(HostedSmsLanguageStatus.Consented, reporter.Language);
 			if (reporter?.ApprovalRevision != access.Grant.Revision || reporter.Kind == EntryKind.NoticeRefused)
 				return new(HostedSmsLanguageStatus.ReporterNoticeRequired, null);
-			return new(reporter.ExpiresOnUtc > clock.GetUtcNow()
+			return new(reporter.Kind == EntryKind.NoticePresented && reporter.ExpiresOnUtc > clock.GetUtcNow()
 				? HostedSmsLanguageStatus.AwaitingReporter : HostedSmsLanguageStatus.OriginalOnly, null);
 		}, new(HostedSmsLanguageStatus.Unavailable, null), cancellationToken);
 
@@ -130,7 +130,7 @@ public sealed class HostedDispatchSmsConsentService(IHostedDispatchLanguageAppro
 
 		// The original report is already visible. An uncertain notice never grants permission or sends a duplicate.
 		var sent = await transport.Value.SendLanguageNoticeAsync(access.Thread, actor.UserId, notice);
-		if (sent?.Error == "AmbiguousLanguageNotice")
+		if (sent?.Status == (int)IntakeConversationMessageStatuses.Failed)
 		{
 			await AppendAsync(Next(claim, EntryKind.NoticeRefused), access.Grant.Revision, CancellationToken.None);
 			return false;
@@ -249,26 +249,26 @@ public sealed class HostedDispatchSmsConsentService(IHostedDispatchLanguageAppro
 			!await AppendAsync(attempt, access.Grant.Revision, cancellationToken, reporter))
 			return null;
 
-		string translated = null;
+		var completed = false;
 		try
 		{
-			if (await StillPermittedAsync(ready, actor, itemId, target, cancellationToken))
-				translated = await translate(new(source.Original, reporter.Language, target, attempt.Region, attempt.Id), cancellationToken);
+			if (!await StillPermittedAsync(ready, actor, itemId, target, cancellationToken))
+				return null;
+			var translated = await translate(new(source.Original, reporter.Language, target, attempt.Region, attempt.Id), cancellationToken);
+			if (string.IsNullOrWhiteSpace(translated) || translated.Length > MaximumText ||
+				!await StillPermittedAsync(ready, actor, itemId, target, cancellationToken))
+				return null;
+			completed = await AppendAsync(Next(attempt, EntryKind.Translated) with { Translated = translated },
+				access.Grant.Revision, cancellationToken, reporter);
+			return completed && await StillPermittedAsync(ready, actor, itemId, target, cancellationToken)
+				? new HostedSmsTranslation(messageId, source.Original, translated, reporter.Language, target) : null;
 		}
 		finally
 		{
-			// Failed or uncertain calls leave the original in place. A retry requires another dispatcher action.
-			if (string.IsNullOrWhiteSpace(translated) || translated.Length > MaximumText)
+			// The revision guard leaves a newer attempt or a committed translation intact.
+			if (!completed)
 				await AppendAsync(Next(attempt, EntryKind.TranslationFailed), null, CancellationToken.None);
 		}
-
-		if (translated is not { Length: > 0 and <= MaximumText } ||
-			!await StillPermittedAsync(ready, actor, itemId, target, cancellationToken) ||
-			!await AppendAsync(Next(attempt, EntryKind.Translated) with { Translated = translated }, access.Grant.Revision, cancellationToken))
-			return null;
-
-		return await StillPermittedAsync(ready, actor, itemId, target, cancellationToken)
-			? new HostedSmsTranslation(messageId, source.Original, translated, reporter.Language, target) : null;
 	}, null, cancellationToken);
 
 	public Task<HostedSmsReplyPreview> PreviewReplyAsync(HostedDispatchLanguageApprovalActor actor, string itemId, string text,
@@ -354,7 +354,8 @@ public sealed class HostedDispatchSmsConsentService(IHostedDispatchLanguageAppro
 			carrierId = message?.ProviderMessageId;
 			if (message?.Status == (int)IntakeConversationMessageStatuses.Sent && !string.IsNullOrWhiteSpace(carrierId))
 				kind = EntryKind.ReplyAccepted;
-			else if (message?.Error is "ReviewedPermissionChanged" or "AmbiguousLanguageNotice" or "OptedOut" or "Closed" or "NotConnected"
+			else if (message?.Status == (int)IntakeConversationMessageStatuses.Failed ||
+				message?.Error is "ReviewedPermissionChanged" or "AmbiguousLanguageNotice" or "OptedOut" or "Closed" or "NotConnected"
 				or "ReviewedTextChanged" or "MasterNumberNotConfigured" or "NotFound" or "Twilio 21610" or "Twilio 21211" or "Twilio 21614")
 				kind = EntryKind.ReplyRefused;
 		}

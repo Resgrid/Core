@@ -112,4 +112,4 @@ public sealed record HostedDeskVoiceReport(int CallId, string Language, string D
 public sealed record HostedVoiceStreamGrant(HostedVoiceIntakeReceipt Receipt, string DeepgramRegion, string AzureTranslatorRegion,
 	bool SendKeyterms);
 
-public sealed record HostedVoiceProfileEditor(int Revision, HostedVoiceProfile[] Profiles, string ReviewDigest, string PublishedDigest);
+public sealed record HostedVoiceProfileEditor(int Revision, HostedVoiceProfile[] Profiles, string ReviewDigest, string PublishedDigest, bool CanRestore = false);

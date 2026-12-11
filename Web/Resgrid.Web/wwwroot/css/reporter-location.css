@@ -1,9 +1,9 @@
-body { color: #15202c; background: #f6f8fa; font: 1rem/1.55 system-ui, sans-serif; margin: 0; }
-main { max-width: 38rem; padding: 1rem 1.25rem 2rem; margin: auto; }
-nav { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
-nav a { color: #184b84; }
-label { display: block; margin: .75rem 0; }
-label[hidden], button[hidden] { display: none; }
-input[type=text], select, textarea { display: block; box-sizing: border-box; width: 100%; min-height: 2.75rem; font: inherit; padding: .35rem; }
-button { min-height: 2.75rem; font: inherit; padding: .4rem .85rem; margin: .25rem .2rem; cursor: pointer; }
-details { margin: .75rem 0; }
+.reporter-location { color: #15202c; background: #f6f8fa; font: 1rem/1.55 system-ui, sans-serif; margin: 0; }
+.reporter-location main { max-width: 38rem; padding: 1rem 1.25rem 2rem; margin: auto; }
+.reporter-location nav { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
+.reporter-location nav a { color: #184b84; }
+.reporter-location label { display: block; margin: .75rem 0; }
+.reporter-location :is(label, button)[hidden] { display: none; }
+.reporter-location :is(input[type=text], select, textarea) { display: block; box-sizing: border-box; width: 100%; min-height: 2.75rem; font: inherit; padding: .35rem; }
+.reporter-location button { min-height: 2.75rem; font: inherit; padding: .4rem .85rem; margin: .25rem .2rem; cursor: pointer; }
+.reporter-location details { margin: .75rem 0; }

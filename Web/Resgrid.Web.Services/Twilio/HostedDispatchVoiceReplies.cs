@@ -65,53 +65,59 @@ public sealed class HostedDispatchVoiceReplies(IHostedDispatchVoiceIntakeService
 		if (!Bound(draft, current) || draft.ActorId != actor.UserId ||
 			!(draft.Revision == 2 || draft is { Playback: HostedVoicePlaybackState.Failed, AudioUrl: null }) ||
 			draft.ExpiresOnUtc <= clock.GetUtcNow() ||
-			!await carrier.IsConferenceParticipantAsync(draft.ConferenceSid, draft.CallerLeg, token) ||
-			!await ClaimPlaybackAsync(draft, token))
+			!await carrier.IsConferenceParticipantAsync(draft.ConferenceSid, draft.CallerLeg, token))
 			return false;
 
-		var requested = draft with
+		var preparing = draft with
 		{
 			Revision = draft.Revision + 1, Playback = HostedVoicePlaybackState.Preparing,
-			PlaybackDeadline = clock.GetUtcNow().AddSeconds(90)
+			PlaybackDeadline = clock.GetUtcNow().AddSeconds(90), PreparationId = Guid.NewGuid().ToString("N")
 		};
-		if (!await AppendAsync(requested, token))
-			return false;
-
-		// A claim stays visible if the HTTP request disappears. The deadline prevents another clip from racing an uncertain carrier request.
+		Reply ready = null;
+		var preserve = false;
 		try
 		{
-			if (!Matches(current, await CurrentAsync(actor, itemId, token)))
-				return await FailAsync(requested);
+			if (!await AppendAsync(preparing, token))
+			{
+				preserve = true; // A concurrent request may own this preparation revision.
+				return false;
+			}
+			if (!await ClaimPlaybackAsync(preparing, token) || !Matches(current, await CurrentAsync(actor, itemId, token)))
+				return false;
 
-			var audio = await speech.SynthesizeAsync(current.Grant.Qualification.AzureSpeechRegion, HostedDispatchLanguageConfig.AzureSpeechKey,
-				current.Receipt.Profile.Language, requested.Translation, token);
-			if (audio == null || !Matches(current, await CurrentAsync(actor, itemId, token)))
-				return await FailAsync(requested);
+			var audio = await ReadClipAsync(preparing, token);
+			if (audio == null)
+			{
+				audio = await speech.SynthesizeAsync(current.Grant.Qualification.AzureSpeechRegion, HostedDispatchLanguageConfig.AzureSpeechKey,
+					current.Receipt.Profile.Language, preparing.Translation, token);
+				if (audio is not { Length: > 0 } || !Matches(current, await CurrentAsync(actor, itemId, token)) ||
+					!await SaveClipAsync(preparing, audio, token))
+					return false;
+			}
 
-			if (!await SaveClipAsync(requested, audio, token))
-				return await FailAsync(requested);
-
-			var url = PartUrl(requested, 0);
-			var ready = requested with { Revision = requested.Revision + 1, AudioLength = audio.Length, ExpiresOnUtc = clock.GetUtcNow().AddSeconds(25), ChunkIndex = 0,
-				Playback = HostedVoicePlaybackState.Requested, AudioUrl = url, AudioDigest = Convert.ToHexString(SHA256.HashData(audio)) };
+			var url = PartUrl(preparing, 0);
+			ready = preparing with { Revision = preparing.Revision + 1, AudioLength = audio.Length, ExpiresOnUtc = clock.GetUtcNow().AddSeconds(25),
+				ChunkIndex = 0, Playback = HostedVoicePlaybackState.Requested, AudioUrl = url, AudioDigest = Convert.ToHexString(SHA256.HashData(audio)) };
 			if (!await AppendAsync(ready, token) || !Matches(current, await CurrentAsync(actor, itemId, token)))
 				return false;
 			var latest = await ReadAsync(actor.DepartmentId, itemId, id, token);
 			if (latest?.Revision != ready.Revision)
 				return false;
 
-			// A false return may also mean a network timeout after carrier acceptance. Let the signed callback resolve it.
-			await carrier.AnnounceToParticipantAsync(draft.ConferenceSid, draft.CallerLeg, url, token);
-			return true;
+			preserve = true;
+			var submission = await carrier.AnnounceToParticipantAsync(draft.ConferenceSid, draft.CallerLeg, url, token);
+			preserve = submission != DispatcherAnnouncementSubmission.NotSent;
+			return preserve;
 		}
-		catch (OperationCanceledException) when (token.IsCancellationRequested)
-		{
-			throw;
-		}
-		catch (Exception ex)
+		catch (Exception ex) when (ex is not OperationCanceledException || !token.IsCancellationRequested)
 		{
 			Resgrid.Framework.Logging.LogException(ex, "The spoken reply could not be submitted or confirmed.");
 			return false;
+		}
+		finally
+		{
+			if (!preserve)
+				await RetirePreparationAsync(preparing, ready, draft.ExpiresOnUtc);
 		}
 	}
 
@@ -131,8 +137,10 @@ public sealed class HostedDispatchVoiceReplies(IHostedDispatchVoiceIntakeService
 			if (audio == null || draft.AudioDigest != Convert.ToHexString(SHA256.HashData(audio)))
 				return null;
 
-			if (draft.Playback == HostedVoicePlaybackState.Playing || await AppendAsync(draft with { Revision = draft.Revision + 1,
-				Playback = HostedVoicePlaybackState.Playing, FetchedOnUtc = clock.GetUtcNow() }, token))
+			var confirmed = draft.Playback == HostedVoicePlaybackState.Playing
+				? (await ReadAsync(departmentId, itemId, id, token))?.Revision == draft.Revision
+				: await AppendAsync(draft with { Revision = draft.Revision + 1, Playback = HostedVoicePlaybackState.Playing, FetchedOnUtc = clock.GetUtcNow() }, token);
+			if (confirmed)
 			{
 				if (draft.ExpiresOnUtc <= clock.GetUtcNow())
 					return null;
@@ -273,8 +281,11 @@ public sealed class HostedDispatchVoiceReplies(IHostedDispatchVoiceIntakeService
 		}
 
 		var saved = await ReadAsync(next.DepartmentId, next.ItemId, next.Id, token);
-		if (saved?.Revision == next.Revision && Matches(current, await CurrentAsync(actor, draft.ItemId, token)))
-			await carrier.AnnounceToParticipantAsync(next.ConferenceSid, next.CallerLeg, next.AudioUrl, token);
+		if (saved?.Revision != next.Revision)
+			return null;
+		if (!Matches(current, await CurrentAsync(actor, draft.ItemId, token)) ||
+			await carrier.AnnounceToParticipantAsync(next.ConferenceSid, next.CallerLeg, next.AudioUrl, token) == DispatcherAnnouncementSubmission.NotSent)
+			await AppendAsync(next with { Revision = next.Revision + 1, Playback = HostedVoicePlaybackState.Interrupted }, token, requireGrant: false);
 		return true;
 	}
 
@@ -330,10 +341,23 @@ public sealed class HostedDispatchVoiceReplies(IHostedDispatchVoiceIntakeService
 	private HostedVoicePlaybackState EffectiveState(Reply draft) =>
 		HostedVoicePlayback.EffectiveState(draft.Playback.Value, draft.PlaybackDeadline, clock.GetUtcNow());
 
-	private async Task<bool> FailAsync(Reply draft)
+	private async Task RetirePreparationAsync(Reply preparing, Reply ready, DateTimeOffset draftExpiry)
 	{
-		await AppendAsync(draft with { Revision = draft.Revision + 1, Playback = HostedVoicePlaybackState.Failed }, CancellationToken.None, requireGrant: false);
-		return false;
+		using var reconcile = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+		try
+		{
+			var latest = await ReadAsync(preparing.DepartmentId, preparing.ItemId, preparing.Id, reconcile.Token);
+			if (latest?.PreparationId != preparing.PreparationId)
+				return;
+			if (latest.Revision == preparing.Revision && latest.Playback == HostedVoicePlaybackState.Preparing ||
+				ready != null && latest.Revision == ready.Revision && latest.Playback == HostedVoicePlaybackState.Requested)
+				await AppendAsync(latest with { Revision = latest.Revision + 1, Playback = HostedVoicePlaybackState.Failed,
+					AudioUrl = null, AudioLength = null, ExpiresOnUtc = draftExpiry }, reconcile.Token, requireGrant: false);
+		}
+		catch (Exception error)
+		{
+			Resgrid.Framework.Logging.LogException(error, "The unsent spoken reply could not be retired.");
+		}
 	}
 
 	public async Task<bool> OriginalOnlyAsync(HostedDispatchLanguageApprovalActor actor, string itemId, CancellationToken token)
@@ -418,7 +442,7 @@ public sealed class HostedDispatchVoiceReplies(IHostedDispatchVoiceIntakeService
 		if (plain?.StartsWith(context, StringComparison.Ordinal) != true)
 			return null;
 		var audio = Convert.FromBase64String(plain[context.Length..]);
-		return audio.Length == draft.AudioLength ? audio : null;
+		return audio.Length > 0 && (!draft.AudioLength.HasValue || audio.Length == draft.AudioLength) ? audio : null;
 	}
 
 	private static string ClipKey(Reply draft) => $"voiceClip/{draft.ItemId}/{draft.Id}";
@@ -471,5 +495,6 @@ public sealed class HostedDispatchVoiceReplies(IHostedDispatchVoiceIntakeService
 	private sealed record Reply(string Id, int DepartmentId, string ItemId, string ActorId, string ConferenceSid, string CallerLeg,
 		string DispatcherLeg, int ApprovalRevision, int Revision, string Original, string Notice, DateTimeOffset ExpiresOnUtc,
 		string Translation = null, byte[] Audio = null, DateTimeOffset? FetchedOnUtc = null, HostedVoicePlaybackState? Playback = null,
-		DateTimeOffset? PlaybackDeadline = null, string AudioUrl = null, string AudioDigest = null, int? ChunkIndex = null, int CompletedChunks = 0, int? AudioLength = null);
+		DateTimeOffset? PlaybackDeadline = null, string AudioUrl = null, string AudioDigest = null, int? ChunkIndex = null, int CompletedChunks = 0, int? AudioLength = null,
+		string PreparationId = null);
 }

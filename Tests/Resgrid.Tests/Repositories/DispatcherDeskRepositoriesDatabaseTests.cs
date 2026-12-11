@@ -452,6 +452,40 @@ namespace Resgrid.Tests.Repositories
 		}
 
 		[Test]
+		public async Task An_expired_handoff_cannot_transfer_ownership_and_does_not_block_a_new_invitation()
+		{
+			const int department = 86;
+			await using (var db = Connect(_connection))
+				await db.ExecuteAsync("INSERT INTO Departments (DepartmentId) VALUES (@Department);", new { Department = department });
+			var original = NewItem(department, reference: "CA-expired-handoff", state: DispatcherQueueItemStates.Accepted);
+			var fresh = NewItem(department, reference: "CA-fresh-handoff", state: DispatcherQueueItemStates.Accepted);
+			foreach (var item in new[] { original, fresh })
+			{
+				item.Kind = (int)DispatcherQueueItemKinds.Voice;
+				item.PrivateVoiceFallbackNumber = "+15551230099";
+				item.AssignedUserId = item.ExternalReference;
+				(await Items().TryInsertAsync(item)).Should().BeTrue();
+			}
+
+			original.PrivateVoiceHandoffUserId = "replacement";
+			original.PrivateVoiceHandoffExpiresOn = DateTime.UtcNow.AddMinutes(-1);
+			await using (var db = Connect(_connection))
+				await db.ExecuteAsync("UPDATE DispatcherQueueItems SET PrivateVoiceHandoffUserId = @PrivateVoiceHandoffUserId, " +
+					"PrivateVoiceHandoffExpiresOn = @Expires WHERE DispatcherQueueItemId = @DispatcherQueueItemId",
+					new { original.PrivateVoiceHandoffUserId, Expires = DateTime.SpecifyKind(original.PrivateVoiceHandoffExpiresOn.Value, DateTimeKind.Unspecified), original.DispatcherQueueItemId });
+
+			original.AssignedUserId = "replacement";
+			original.PrivateVoiceHandoffUserId = null;
+			original.PrivateVoiceHandoffExpiresOn = null;
+			(await Items().TryUpdateAsync(original, original.Version)).Should().BeFalse();
+
+			fresh.PrivateVoiceHandoffUserId = "Replacement";
+			fresh.PrivateVoiceHandoffExpiresOn = DateTime.UtcNow.AddMinutes(2);
+			(await Items().TryUpdateAsync(fresh, fresh.Version)).Should().BeTrue();
+			(await Items().GetItemAsync(original.DispatcherQueueItemId)).PrivateVoiceHandoffUserId.Should().BeNull();
+		}
+
+		[Test]
 		public async Task Queue_items_insert_with_their_string_key_and_read_back_whatever_the_id_case()
 		{
 			var item = NewItem();

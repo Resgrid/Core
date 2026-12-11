@@ -196,7 +196,7 @@ public class HostedDispatchSmsConsentTests
 		_beforeNoticeConfirmation = async () =>
 		{
 			await ReporterAsync();
-			(await _service.GetAsync(Actor, ItemId, Ct)).Status.Should().Be(HostedSmsLanguageStatus.AwaitingReporter);
+			(await _service.GetAsync(Actor, ItemId, Ct)).Status.Should().Be(HostedSmsLanguageStatus.OriginalOnly);
 		};
 		(await _service.RequestReporterAsync(Actor, ItemId, Ct)).Should().BeTrue();
 		(await _service.GetAsync(Actor, ItemId, Ct)).Status.Should().Be(HostedSmsLanguageStatus.Consented);

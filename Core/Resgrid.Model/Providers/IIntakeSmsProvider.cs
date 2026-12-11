@@ -8,6 +8,7 @@ namespace Resgrid.Model.Providers
 	{
 		public string WireText { get; set; }
 		public bool Success { get; set; }
+		public bool SubmissionUnconfirmed { get; set; }
 
 		/// <summary>The carrier's message id (Twilio MessageSid) when it accepted the text.</summary>
 		public string ProviderMessageId { get; set; }

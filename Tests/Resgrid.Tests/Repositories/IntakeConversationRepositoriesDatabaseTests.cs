@@ -241,7 +241,9 @@ namespace Resgrid.Tests.Repositories
 
 			await repository.TryCloseAsync(newer.IntakeConversationId, DepartmentId, "Idle", false, Base.AddHours(1));
 			(await repository.GetOpenForReplyAsync((int)IntakeChannelTypes.Sms, Texter, Base.AddHours(-24))).IntakeConversationId.Should().Be(older.IntakeConversationId);
-			(await repository.HasUniqueSmsReplyRouteAsync(older, Base.AddHours(-24), CancellationToken.None)).Should().BeTrue();
+			(await repository.HasUniqueSmsReplyRouteAsync(older, Base.AddHours(-24), CancellationToken.None)).Should().BeFalse("recently closed threads can still own a reply");
+			await repository.TouchAsync(older.IntakeConversationId, older.DepartmentId, Base.AddHours(2), Base.AddHours(2));
+			(await repository.HasUniqueSmsReplyRouteAsync(older, Base.AddHours(1).AddSeconds(1), CancellationToken.None)).Should().BeTrue("only the older thread is still in the reply window");
 			(await repository.GetLatestForCallAsync(DepartmentId, 900)).IntakeConversationId.Should().Be(newer.IntakeConversationId, "closed threads still belong to their call");
 		}
 
@@ -370,6 +372,13 @@ namespace Resgrid.Tests.Repositories
 			found.IntakeConversationId.Should().Be(first.IntakeConversationId, "the thread it was first recorded on, closed or not");
 			(await messages.GetInboundByProviderIdAsync((int)IntakeChannelTypes.Sms, "+17755559999", "SMredeliver")).Should().BeNull("another texter");
 			(await messages.GetInboundByProviderIdAsync((int)IntakeChannelTypes.Sms, Texter, "SMother")).Should().BeNull();
+
+			var second = Message(newer.IntakeConversationId, "SMredeliver");
+			(await messages.TryInsertInboundAsync(second)).Should().BeTrue();
+			(await messages.GetThreadsForInboundProviderIdAsync((int)IntakeChannelTypes.Sms, Texter, "SMredeliver"))
+				.Select(thread => thread.IntakeConversationId).Should().BeEquivalentTo(first.IntakeConversationId, newer.IntakeConversationId);
+			(await conversations.GetByIdsAsync(56, [first.IntakeConversationId.ToUpperInvariant(), newer.IntakeConversationId], CancellationToken.None))
+				.Should().ContainSingle(thread => thread.IntakeConversationId == first.IntakeConversationId);
 		}
 
 		[Test]

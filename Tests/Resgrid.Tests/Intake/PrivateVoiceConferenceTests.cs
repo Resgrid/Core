@@ -118,6 +118,20 @@ public sealed class PrivateVoiceConferenceTests
 		_carrier.Verify(x => x.EndCallAsync(Replacement, It.IsAny<CancellationToken>()), Times.Once);
 	}
 
+	[Test]
+	public async Task Recovery_redirect_is_acknowledged_and_only_one_callback_can_start_staffed_fallback()
+	{
+		var bridge = await ConnectAsync();
+		var itemId = _item.DispatcherQueueItemId;
+		await _service.ObserveAsync(itemId, bridge.Token, Conference, OwnerLeg, "participant-leave", Ct);
+		await _service.ObserveAsync(itemId, bridge.Token, Conference, OwnerLeg, "participant-leave", Ct);
+
+		State().ReporterRedirectPending.Should().BeFalse();
+		_carrier.Verify(x => x.RedirectCallAsync(Reporter, It.Is<string>(url => url.Contains(DispatcherVoiceRoutes.ConferenceCallerExit)), It.IsAny<CancellationToken>()), Times.Once);
+		(await _service.TryBeginReporterFallbackAsync(itemId, bridge.Token, Reporter, Ct)).Should().BeTrue();
+		(await _service.TryBeginReporterFallbackAsync(itemId, bridge.Token, Reporter, Ct)).Should().BeFalse();
+	}
+
 	private async Task<PrivateVoiceConference> ConnectAsync()
 	{
 		var bridge = await _service.StartAsync(_item, Owner.UserId, OwnerLeg, Ct);

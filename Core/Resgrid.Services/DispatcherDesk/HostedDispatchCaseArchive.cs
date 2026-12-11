@@ -17,7 +17,7 @@ namespace Resgrid.Services;
 public sealed class HostedDispatchCaseArchive(IHostedDispatchEvidenceRetentionService retention, IHostedDispatchVoiceIntakeService voice,
 	IHostedDispatchCaptionArchive captions, IHostedDispatchSmsConsentService sms, IHostedDispatchAmbiguousSmsService recovery,
 	IHostedDispatchLegacyRecordingArchive legacy, IIntakeConversationsRepository threads, IHostedDispatchLanguageEvidenceRepository ledger, IEncryptionService encryption,
-	TimeProvider clock) : IHostedDispatchCaseArchive
+	TimeProvider clock, Lazy<ICallsService> calls) : IHostedDispatchCaseArchive
 {
 	private const int MaxExportBytes = 32 * 1024 * 1024;
 	private const int MaxEntries = 3000;
@@ -27,7 +27,9 @@ public sealed class HostedDispatchCaseArchive(IHostedDispatchEvidenceRetentionSe
 	public async Task<HostedDispatchCaseArchiveResult> ExportAsync(HostedDispatchLanguageApprovalActor actor, int callId, CancellationToken token)
 	{
 		var state = await retention.ReadAsync(actor, callId, token);
-		if (state == null || state.State == HostedDispatchEvidenceCaseState.Expired || !await AuditAsync(actor, callId, token))
+		if (state == null || state.State == HostedDispatchEvidenceCaseState.Expired ||
+			(await calls.Value.GetCallByIdAsync(callId, bypassCache: true)) is not { IsDeleted: false } call ||
+			call.DepartmentId != actor.DepartmentId || !await AuditAsync(actor, callId, token))
 			return null;
 
 		using var output = new MemoryStream();
@@ -40,6 +42,9 @@ public sealed class HostedDispatchCaseArchive(IHostedDispatchEvidenceRetentionSe
 				await AddSmsAsync(archive, actor, callId, token);
 				await AddReplyRevisionsAsync(archive, actor.DepartmentId, callId, token);
 				await AddLocationsAsync(archive, actor.DepartmentId, callId, token);
+				state = await retention.ReadAsync(actor, callId, token);
+				if (state == null || state.State == HostedDispatchEvidenceCaseState.Expired)
+					return null;
 				await archive.JsonAsync("manifest.json", new
 				{
 					Version = 1, DepartmentId = actor.DepartmentId, CallId = callId, ExportedOnUtc = clock.GetUtcNow(), Retention = state,
@@ -53,7 +58,8 @@ public sealed class HostedDispatchCaseArchive(IHostedDispatchEvidenceRetentionSe
 		}
 
 		var current = await retention.ReadAsync(actor, callId, token);
-		return current == null || current.State == HostedDispatchEvidenceCaseState.Expired ? null : new(output.ToArray());
+		return current == null || current.State == HostedDispatchEvidenceCaseState.Expired || current.Revision != state.Revision
+			? null : new(output.ToArray());
 	}
 
 	public async Task<IReadOnlyList<HostedLegacyRecordingManifest>> ReviewCarrierRecordingsAsync(HostedDispatchLanguageApprovalActor actor,
@@ -122,7 +128,7 @@ public sealed class HostedDispatchCaseArchive(IHostedDispatchEvidenceRetentionSe
 					archive.Gaps.Add(path);
 			}
 			var page = index.SelectedSession == session.Id ? index : await captions.ReviewAsync(actor, callId, session.Id, null, token);
-			while (page != null && page.Captions.Count > 0)
+			while (page is { Captions.Count: > 0 })
 			{
 				await archive.JsonAsync($"captions/{session.Id}/segments-{page.Captions[0].Index}.json", page.Captions);
 				page = page.BeforeIndex.HasValue ? await captions.ReviewAsync(actor, callId, session.Id, page.BeforeIndex, token) : null;

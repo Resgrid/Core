@@ -128,8 +128,11 @@ public sealed class HostedDispatchLanguageEvidenceRepository(IConnectionProvider
 	public Task<bool> TryAppendAuditAsync(HostedDispatchLanguageEvidenceRow row, CancellationToken cancellationToken) =>
 		AppendAsync(row, null, null, null, cancellationToken, allocateRevision: true);
 
+	public Task<bool> TryAppendBeforeAsync(HostedDispatchLanguageEvidenceRow row, int? approvalRevision, DateTime deadlineUtc,
+		CancellationToken cancellationToken) => AppendAsync(row, approvalRevision, null, null, cancellationToken, deadlineUtc: deadlineUtc);
+
 	private Task<bool> AppendAsync(HostedDispatchLanguageEvidenceRow row, int? approvalRevision, string currentSubject,
-		int? currentRevision, CancellationToken cancellationToken, bool allocateRevision = false) =>
+		int? currentRevision, CancellationToken cancellationToken, bool allocateRevision = false, DateTime? deadlineUtc = null) =>
 		WriteAsync(row.DepartmentId, async () =>
 		{
 			if (currentSubject != null && (await LatestAsync(row.DepartmentId, currentSubject, cancellationToken))?.Revision != currentRevision)
@@ -160,12 +163,15 @@ public sealed class HostedDispatchLanguageEvidenceRepository(IConnectionProvider
 					SELECT 1 FROM {Tbl(Table)} q WHERE q.{Col("DepartmentId")} = 0 AND q.{Col("SubjectKey")} = {P}SubjectKey
 						AND q.{Col("Revision")} = 1 AND q.{Col("ExpiresOnUtc")} > {P}RecordedOn))
 				""";
+			if (deadlineUtc.HasValue)
+				sql += $" AND {P}DeadlineUtc > {(IsPostgres ? "(clock_timestamp() AT TIME ZONE 'UTC')" : "SYSUTCDATETIME()")}";
 			var changed = await ExecuteAsync(sql, new
 			{
 				row.DepartmentId, row.SubjectKey, row.Revision, row.Evidence, CallId = callId, row.InteractionKey,
 				RecordedOn = row.RecordedOnUtc.HasValue ? DatabaseTimestamp(row.RecordedOnUtc.Value) : (DateTime?)null,
 				ExpiresOn = row.ExpiresOnUtc.HasValue ? DatabaseTimestamp(row.ExpiresOnUtc.Value) : (DateTime?)null,
-				Expected = row.Revision - 1, ApprovalRevision = approvalRevision
+				Expected = row.Revision - 1, ApprovalRevision = approvalRevision,
+				DeadlineUtc = deadlineUtc.HasValue ? DatabaseTimestamp(deadlineUtc.Value) : (DateTime?)null
 			}, cancellationToken);
 			return changed == 1;
 		}, cancellationToken);

@@ -28,6 +28,7 @@ public sealed class M0484_AddHostedDispatchCaseRetentionPg : Migration
 
 	public override void Down()
 	{
+		Execute.Sql("LOCK TABLE hosteddispatchevidencecontrols, hosteddispatchlanguageevidence IN ACCESS EXCLUSIVE MODE;");
 		Execute.Sql("""
 			DO $$ BEGIN
 				IF EXISTS (SELECT 1 FROM hosteddispatchevidencecontrols) OR EXISTS (SELECT 1 FROM hosteddispatchlanguageevidence WHERE recordedonutc IS NOT NULL)

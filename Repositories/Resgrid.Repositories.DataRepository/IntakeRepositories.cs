@@ -579,29 +579,61 @@ namespace Resgrid.Repositories.DataRepository
 
 		public async Task<int> PurgeStartedBeforeAsync(DateTime before, bool keepCarrierCleanup, CancellationToken cancellationToken = default)
 		{
-			var parameters = new { Before = DatabaseTimestamp(before) };
-			const string controls = "HostedDispatchEvidenceControls";
-			var controlsInstalled = await ScalarAsync<int>(IsPostgres
-				? "SELECT CASE WHEN to_regclass('public.hosteddispatchevidencecontrols') IS NULL THEN 0 ELSE 1 END"
-				: "SELECT CASE WHEN OBJECT_ID('dbo.HostedDispatchEvidenceControls','U') IS NULL THEN 0 ELSE 1 END",
-				null, cancellationToken) == 1;
-			var oldUnheld = $"{Col("StartedOn")} < {P}Before";
-			if (controlsInstalled)
-				oldUnheld += " " + $"""
-					AND NOT EXISTS (SELECT 1 FROM {Tbl(controls)} h WHERE h.{Col("DepartmentId")} = {Col(Table)}.{Col("DepartmentId")}
-						AND h.{Col("CallId")} = {Col(Table)}.{Col("CallId")} AND h.{Col("State")} = {(int)HostedDispatchEvidenceCaseState.Held}
-						AND h.{Col("Revision")} = (SELECT MAX(r.{Col("Revision")}) FROM {Tbl(controls)} r
-							WHERE r.{Col("DepartmentId")} = h.{Col("DepartmentId")} AND r.{Col("CallId")} = h.{Col("CallId")}))
-					""";
-			if (!keepCarrierCleanup)
-				return await ExecuteAsync($"DELETE FROM {Tbl(Table)} WHERE {oldUnheld}", parameters, cancellationToken);
+			var cutoff = DatabaseTimestamp(before);
+			var old = $"{Col("StartedOn")} < {P}Before";
+			if (!await RetentionControlsInstalledAsync(cancellationToken))
+				return await PurgeSessionsAsync(old, new { Before = cutoff }, keepCarrierCleanup, cancellationToken);
 
-			// A recording still at the carrier keeps its session (the sid worker 80 deletes it by); its transcript expires all the same.
+			var departments = await QueryAsync<int>($"SELECT DISTINCT {Col("DepartmentId")} FROM {Tbl(Table)} WHERE {old} ORDER BY {Col("DepartmentId")}",
+				new { Before = cutoff }, cancellationToken);
+			var unheld = $"{old} AND {Col("DepartmentId")} = {P}DepartmentId AND NOT EXISTS ({CurrentHoldQuery()})";
+			var purged = 0;
+			foreach (var departmentId in departments)
+			{
+				var ownsTransaction = UnitOfWork.Transaction == null;
+				try
+				{
+					if (ownsTransaction)
+						await UnitOfWork.CreateOrGetConnectionAsync(cancellationToken);
+					await LockRecordsDepartmentAsync(departmentId, cancellationToken, requireExisting: false);
+					purged += await PurgeSessionsAsync(unheld, new { Before = cutoff, DepartmentId = departmentId }, keepCarrierCleanup, cancellationToken);
+					if (ownsTransaction)
+						await UnitOfWork.CommitChangesAsync(cancellationToken);
+				}
+				finally
+				{
+					if (ownsTransaction && UnitOfWork.Transaction != null)
+						UnitOfWork.DiscardChanges();
+				}
+			}
+			return purged;
+		}
+
+		private async Task<int> PurgeSessionsAsync(string filter, object parameters, bool keepCarrierCleanup, CancellationToken token)
+		{
+			if (!keepCarrierCleanup)
+				return await ExecuteAsync($"DELETE FROM {Tbl(Table)} WHERE {filter}", parameters, token);
+
+			// Keep the carrier ID for its cleanup worker while clearing the expired transcript.
 			var carrierCopyLeft = $"({Col("RecordingSid")} IS NOT NULL AND {Col("RecordingCarrierDeletedOn")} IS NULL)";
-			await ExecuteAsync(
-				$"UPDATE {Tbl(Table)} SET {Col("AnswersJson")} = NULL WHERE {oldUnheld} AND {carrierCopyLeft} AND {Col("AnswersJson")} IS NOT NULL",
-				parameters, cancellationToken);
-			return await ExecuteAsync($"DELETE FROM {Tbl(Table)} WHERE {oldUnheld} AND NOT {carrierCopyLeft}", parameters, cancellationToken);
+			await ExecuteAsync($"UPDATE {Tbl(Table)} SET {Col("AnswersJson")} = NULL WHERE {filter} AND {carrierCopyLeft} AND {Col("AnswersJson")} IS NOT NULL",
+				parameters, token);
+			return await ExecuteAsync($"DELETE FROM {Tbl(Table)} WHERE {filter} AND NOT {carrierCopyLeft}", parameters, token);
+		}
+
+		private async Task<bool> RetentionControlsInstalledAsync(CancellationToken token) => await ScalarAsync<int>(IsPostgres
+			? "SELECT CASE WHEN to_regclass('public.hosteddispatchevidencecontrols') IS NULL THEN 0 ELSE 1 END"
+			: "SELECT CASE WHEN OBJECT_ID('dbo.HostedDispatchEvidenceControls','U') IS NULL THEN 0 ELSE 1 END", null, token) == 1;
+
+		private string CurrentHoldQuery()
+		{
+			var controls = Tbl("HostedDispatchEvidenceControls");
+			return $"""
+				SELECT 1 FROM {controls} h WHERE h.{Col("DepartmentId")} = {Col(Table)}.{Col("DepartmentId")}
+					AND h.{Col("CallId")} = {Col(Table)}.{Col("CallId")} AND h.{Col("State")} = {(int)HostedDispatchEvidenceCaseState.Held}
+					AND h.{Col("Revision")} = (SELECT MAX(r.{Col("Revision")}) FROM {controls} r
+						WHERE r.{Col("DepartmentId")} = h.{Col("DepartmentId")} AND r.{Col("CallId")} = h.{Col("CallId")})
+				""";
 		}
 
 		/// <summary>
@@ -777,12 +809,23 @@ namespace Resgrid.Repositories.DataRepository
 				  $"({Col("RecordingState")} IN ({P}Attached, {P}Discarded) OR ({Col("RecordingState")} = {P}Failed AND {Col("StartedOn")} < {P}PurgeBefore)))"
 				: string.Empty;
 
+			var ready = $"{Col("RecordingState")} IN ({P}Requested, {P}Completed)";
+			if (await RetentionControlsInstalledAsync(cancellationToken))
+			{
+				var deleted = IsPostgres ? "TRUE" : "1";
+				ready += $"""
+					 AND NOT (EXISTS ({CurrentHoldQuery()}) AND EXISTS (
+						SELECT 1 FROM {Tbl("Calls")} c WHERE c.{Col("CallId")} = {Col(Table)}.{Col("CallId")}
+							AND c.{Col("DepartmentId")} = {Col(Table)}.{Col("DepartmentId")} AND c.{Col("IsDeleted")} = {deleted}))
+					""";
+			}
+
 			// Recording columns plus what the attach needs; never the answers (transcripts). Recordings still to attach come first: carrier
 			// copies whose deletes keep failing are kept (the purge holds their sessions) and must never fill every batch ahead of them.
 			var attachFirst = $"CASE WHEN {Col("RecordingState")} IN ({(int)VoiceIntakeRecordingStates.Requested}, {(int)VoiceIntakeRecordingStates.Completed}) THEN 0 ELSE 1 END";
 			var rows = await QueryAsync<VoiceIntakeSession>(
 				$"SELECT {top}{Cols("VoiceIntakeSessionId", "DepartmentId", "ProviderCallId", "FromNumber", "ToNumber", "Step", "CallId", "StartedOn", "CompletedOn", "RecordingState", "RecordingSid", "RecordingDurationSeconds", "RecordingAttempts", "RecordingClaimedOn", "RecordingCallAttachmentId", "RecordingCarrierDeletedOn")} " +
-				$"FROM {Tbl(Table)} WHERE {Col("RecordingState")} IN ({P}Requested, {P}Completed){carrierCopies} " +
+				$"FROM {Tbl(Table)} WHERE ({ready}){carrierCopies} " +
 				$"ORDER BY {attachFirst}, {Col("StartedOn")}{limit}",
 				new
 				{

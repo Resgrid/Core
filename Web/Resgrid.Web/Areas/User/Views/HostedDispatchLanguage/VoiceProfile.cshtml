@@ -123,7 +123,7 @@
 			{
 				<p class="m-t-md">@localizer["VoiceProfile.Review"] <code>@Model.ReviewDigest</code></p>
 				<p><a asp-action="PreviewVoiceProfile">@localizer["VoiceProfile.PreviewDraft"]</a></p>
-				@if (Model.PublishedDigest != null)
+				@if (Model.CanRestore)
 				{
 					<form method="post" asp-action="RestoreVoiceProfile">
 						<input type="hidden" name="revision" value="@Model.Revision" />

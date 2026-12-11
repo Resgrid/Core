@@ -32,6 +32,10 @@ namespace Resgrid.Tests.Intake
 			return Task.FromResult(true);
 		}
 
+		public Task<IReadOnlyList<IntakeConversation>> GetByIdsAsync(int departmentId, IReadOnlyList<string> conversationIds, CancellationToken token) =>
+			Task.FromResult<IReadOnlyList<IntakeConversation>>(Rows.Where(row => row.DepartmentId == departmentId &&
+				conversationIds.Contains(row.IntakeConversationId, StringComparer.OrdinalIgnoreCase)).Select(Copy).ToList());
+
 		public Task<IntakeConversation> GetOpenForParticipantAsync(int departmentId, int channelType, string participantAddress) =>
 			Task.FromResult(Copy(Rows.FirstOrDefault(r => r.DepartmentId == departmentId && r.ChannelType == channelType && Same(r.ParticipantAddress, participantAddress) && r.IsOpen)));
 
@@ -254,6 +258,12 @@ namespace Resgrid.Tests.Intake
 
 		/// <summary>The conversations the provider-id lookup joins to (as the repository's join on IntakeConversations does).</summary>
 		public FakeIntakeConversationsRepository Conversations { get; set; }
+
+		public Task<IReadOnlyList<IntakeConversation>> GetThreadsForInboundProviderIdAsync(int channelType, string participantAddress, string providerMessageId) =>
+			Task.FromResult<IReadOnlyList<IntakeConversation>>(Conversations?.Rows.Where(thread => thread.ChannelType == channelType &&
+				string.Equals(thread.ParticipantAddress, participantAddress, StringComparison.OrdinalIgnoreCase) &&
+				Rows.Any(row => row.IntakeConversationId == thread.IntakeConversationId && row.Direction == (int)IntakeConversationMessageDirections.Inbound &&
+					string.Equals(row.ProviderMessageId, providerMessageId, StringComparison.OrdinalIgnoreCase))).ToList() ?? []);
 
 		public Task<IntakeConversationMessage> GetInboundByProviderIdAsync(int channelType, string participantAddress, string providerMessageId) =>
 			Task.FromResult(Rows.Where(m => m.Direction == (int)IntakeConversationMessageDirections.Inbound &&

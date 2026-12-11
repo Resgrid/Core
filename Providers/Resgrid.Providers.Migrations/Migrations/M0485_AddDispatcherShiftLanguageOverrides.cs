@@ -24,7 +24,7 @@ public sealed class M0485_AddDispatcherShiftLanguageOverrides : Migration
 
 	public override void Down()
 	{
-		Execute.Sql("IF EXISTS (SELECT 1 FROM [DispatcherShiftLanguageOverrides]) THROW 50001, 'Keep dispatcher shift language history when rolling back.', 1;");
+		Execute.Sql("IF EXISTS (SELECT 1 FROM [DispatcherShiftLanguageOverrides] WITH (TABLOCKX, HOLDLOCK)) THROW 50001, 'Keep dispatcher shift language history when rolling back.', 1;");
 		Delete.Table(Table);
 	}
 }

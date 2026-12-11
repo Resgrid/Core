@@ -23,6 +23,8 @@ public sealed class HostedDispatchEvidenceRetentionController(IHostedDispatchEvi
 	{
 		if (Actor == null)
 			return Forbid();
+		if (callId <= 0)
+			return BadRequest();
 		var state = await retention.ReadAsync(Actor, callId, token);
 		return state == null ? NotFound() : Ok(state);
 	}
@@ -32,7 +34,9 @@ public sealed class HostedDispatchEvidenceRetentionController(IHostedDispatchEvi
 	{
 		if (Actor == null)
 			return Forbid();
-		if (form == null)
+		if (!ModelState.IsValid)
+			return BadRequest(ModelState);
+		if (form == null || form.CallId <= 0 || form.Revision < 0)
 			return BadRequest();
 		return await retention.SetHoldAsync(Actor, form.CallId, form.Revision, form.Hold, form.Reason, token)
 			? NoContent() : Conflict();

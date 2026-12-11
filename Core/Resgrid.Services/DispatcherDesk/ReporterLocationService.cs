@@ -18,7 +18,8 @@ public sealed class ReporterLocationService(IDispatchAccessService dispatch, IDi
 	IDepartmentPhoneNumbersService numbers, IIntakeConversationsRepository threads, IIntakeBlockedSendersRepository blocked,
 	Lazy<ICallsService> calls, IIntakeSmsProvider sms, IHostedDispatchLanguageEvidenceRepository ledger, IEncryptionService encryption,
 	TimeProvider clock, IReviewedSmsDeliveryService delivery, IDispatcherDeskNotifier notifier, IAuthorizationService authorization,
-	Lazy<IIntakeService> intake, Lazy<IDispatcherRoutingService> routing, IEventAggregator events, IReporterSiteDirectoryService siteDirectory) : IReporterLocationService
+	Lazy<IIntakeService> intake, Lazy<IDispatcherRoutingService> routing, IEventAggregator events, IReporterSiteDirectoryService siteDirectory,
+	IDepartmentDataProtectionService dataProtection, Lazy<ICallLocationHistoryService> locationHistory) : IReporterLocationService
 {
 	private const string Prefix = HostedDispatchEvidenceFormats.ReporterLocation;
 	private const int TextLimit = 320;
@@ -28,7 +29,7 @@ public sealed class ReporterLocationService(IDispatchAccessService dispatch, IDi
 		var route = await ResolveAsync(actor, itemId, token, allowUnlinkedVoice: true);
 		if (route == null)
 			return null;
-		var request = await ReadAsync<Request>(route.Item.DepartmentId, Key(itemId), token);
+		var request = await ReadAsync<Request>(route.Item.DepartmentId, Key(route.Item.DispatcherQueueItemId), token);
 		var current = State(request, route.Item.CallId);
 		if (current.Status == ReporterLocationStatus.Reviewed)
 			return current with { CanApplyIncidentPoint = await MayApplyPointAsync(actor, request) };
@@ -56,15 +57,7 @@ public sealed class ReporterLocationService(IDispatchAccessService dispatch, IDi
 		var route = await ResolveAsync(actor, itemId, token, forSend: true, allowUnlinkedVoice: true);
 		if (route == null)
 			return null;
-		if (!route.Item.CallId.HasValue)
-		{
-			if (revision != 0 || !await LinkVoiceReportAsync(actor, route, token))
-				return null;
-			route = await ResolveAsync(actor, itemId, token, forSend: true);
-			if (route == null)
-				return null;
-		}
-
+		itemId = route.Item.DispatcherQueueItemId;
 		var department = route.Item.DepartmentId;
 		var key = Key(itemId);
 		var previous = await ReadAsync<Request>(department, key, token);
@@ -82,6 +75,15 @@ public sealed class ReporterLocationService(IDispatchAccessService dispatch, IDi
 		var domains = (SystemBehaviorConfig.SmsAllowedUrlDomains ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries);
 		if (SmsContentHelper.PrepareForSms(text, TextLimit, domains) != text)
 			return null;
+
+		if (!route.Item.CallId.HasValue)
+		{
+			if (revision != 0 || !await LinkVoiceReportAsync(actor, route, token))
+				return null;
+			route = await ResolveAsync(actor, itemId, token, forSend: true);
+			if (route == null)
+				return null;
+		}
 
 		var deliveryId = await delivery.PrepareAsync(department, route.Recipient, route.Item.CallId, token);
 		if (deliveryId == null)
@@ -112,6 +114,7 @@ public sealed class ReporterLocationService(IDispatchAccessService dispatch, IDi
 		var route = await ResolveAsync(actor, itemId, token);
 		if (route == null)
 			return null;
+		itemId = route.Item.DispatcherQueueItemId;
 		var previous = await ReadAsync<Request>(actor.DepartmentId, Key(itemId), token);
 		if (previous?.Revision != revision || previous.CallId != route.Item.CallId ||
 			previous.Status is not (ReporterLocationStatus.Sending or ReporterLocationStatus.CarrierAccepted or ReporterLocationStatus.DeliveryUnconfirmed))
@@ -127,6 +130,7 @@ public sealed class ReporterLocationService(IDispatchAccessService dispatch, IDi
 		var route = await ResolveAsync(actor, itemId, token);
 		if (route == null)
 			return null;
+		itemId = route.Item.DispatcherQueueItemId;
 		var previous = await ReadAsync<Request>(actor.DepartmentId, Key(itemId), token);
 		if (previous?.Revision != revision || previous.CallId != route.Item.CallId || previous.Status != ReporterLocationStatus.Submitted)
 			return null;
@@ -146,6 +150,7 @@ public sealed class ReporterLocationService(IDispatchAccessService dispatch, IDi
 		if (route == null)
 			return null;
 		var item = route.Item;
+		itemId = item.DispatcherQueueItemId;
 		var key = Key(itemId);
 		var previous = await ReadAsync<Request>(actor.DepartmentId, key, token);
 		if (previous?.Revision != revision || previous.CallId != item.CallId || previous.Status != ReporterLocationStatus.Reviewed ||
@@ -164,7 +169,10 @@ public sealed class ReporterLocationService(IDispatchAccessService dispatch, IDi
 
 		var call = await calls.Value.GetCallByIdAsync(next.CallId, bypassCache: true);
 		if (call?.DepartmentId == actor.DepartmentId)
+		{
+			await locationHistory.Value.IndexCallAsync(call, CancellationToken.None);
 			events.SendMessage(new Resgrid.Model.Events.CallUpdatedEvent { DepartmentId = actor.DepartmentId, Call = call });
+		}
 		return State(next, item.CallId);
 	}
 
@@ -173,8 +181,11 @@ public sealed class ReporterLocationService(IDispatchAccessService dispatch, IDi
 		if (request == null || !IncidentPoint(request).Latitude.HasValue ||
 			!await authorization.CanUserEditCallAsync(actor.UserId, request.CallId))
 			return false;
+		var policy = await dataProtection.GetPolicyByDepartmentIdAsync(actor.DepartmentId, bypassCache: true);
+		if (policy != null && policy.State != (int)DepartmentDataProtectionState.Disabled)
+			return false;
 		var call = await calls.Value.GetCallByIdAsync(request.CallId, bypassCache: true);
-		return call?.DepartmentId == actor.DepartmentId && !call.IsDeleted && string.IsNullOrWhiteSpace(call.GeoLocationData) &&
+		return call is { IsDeleted: false } && call.DepartmentId == actor.DepartmentId && string.IsNullOrWhiteSpace(call.GeoLocationData) &&
 			string.IsNullOrWhiteSpace(call.Address) && call.LocationPoiId == null && string.IsNullOrWhiteSpace(call.IndoorMapZoneId) &&
 			string.IsNullOrWhiteSpace(call.IndoorMapFloorId);
 	}
@@ -226,7 +237,8 @@ public sealed class ReporterLocationService(IDispatchAccessService dispatch, IDi
 			var current = await ReadAsync<Request>(department, key, token);
 			if (current?.Hash != hash || current.CallId != link.CallId || current.ExpiresOnUtc <= clock.GetUtcNow())
 				return false;
-			if (current.Status is ReporterLocationStatus.Submitted or ReporterLocationStatus.Declined or ReporterLocationStatus.Reviewed or ReporterLocationStatus.Dismissed)
+			if (current.Status is ReporterLocationStatus.Submitted or ReporterLocationStatus.Declined or ReporterLocationStatus.Reviewed or
+				ReporterLocationStatus.Dismissed or ReporterLocationStatus.Applied)
 				return current.Observation == observation;
 			if (current.Status is not (ReporterLocationStatus.Sending or ReporterLocationStatus.CarrierAccepted or ReporterLocationStatus.DeliveryUnconfirmed) ||
 				!await CanRedeemAsync(department, current, token))
@@ -243,7 +255,7 @@ public sealed class ReporterLocationService(IDispatchAccessService dispatch, IDi
 			}
 			var next = current with { Revision = current.Revision + 1, Status = observation.Declined ? ReporterLocationStatus.Declined : ReporterLocationStatus.Submitted,
 				Observation = observation, SiteMatch = site, SubmittedOnUtc = clock.GetUtcNow() };
-			if (await AppendAsync(department, key, next.Revision, next, token))
+			if (next.SubmittedOnUtc < current.ExpiresOnUtc && await AppendAsync(department, key, next.Revision, next, token, current.ExpiresOnUtc))
 			{
 				if (!observation.Declined)
 					await NotifyAsync(department, next);
@@ -390,7 +402,7 @@ public sealed class ReporterLocationService(IDispatchAccessService dispatch, IDi
 			throw new CryptographicException("Invalid reporter location evidence.");
 	}
 
-	private Task<bool> AppendAsync<T>(int department, string key, int revision, T value, CancellationToken token)
+	private Task<bool> AppendAsync<T>(int department, string key, int revision, T value, CancellationToken token, DateTimeOffset? deadline = null)
 	{
 		var secured = Seal(department, key, revision, value);
 		int? callId = value switch
@@ -400,10 +412,11 @@ public sealed class ReporterLocationService(IDispatchAccessService dispatch, IDi
 			Payload payload => payload.CallId,
 			_ => null
 		};
-		return ledger.TryAppendAsync(new(department, key, revision, secured)
+		var row = new HostedDispatchLanguageEvidenceRow(department, key, revision, secured)
 		{
 			CallId = callId, RecordedOnUtc = callId.HasValue ? clock.GetUtcNow().UtcDateTime : null
-		}, null, token);
+		};
+		return deadline.HasValue ? ledger.TryAppendBeforeAsync(row, null, deadline.Value.UtcDateTime, token) : ledger.TryAppendAsync(row, null, token);
 	}
 
 	private string Seal<T>(int department, string key, int revision, T value)

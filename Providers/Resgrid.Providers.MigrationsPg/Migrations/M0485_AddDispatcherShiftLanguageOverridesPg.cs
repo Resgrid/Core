@@ -24,6 +24,7 @@ public sealed class M0485_AddDispatcherShiftLanguageOverridesPg : Migration
 
 	public override void Down()
 	{
+		Execute.Sql("LOCK TABLE dispatchershiftlanguageoverrides IN ACCESS EXCLUSIVE MODE;");
 		Execute.Sql("""
 			DO $$ BEGIN
 				IF EXISTS (SELECT 1 FROM dispatchershiftlanguageoverrides) THEN

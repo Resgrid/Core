@@ -130,16 +130,21 @@ namespace Resgrid.Model
 
 			var members = snapshot.Members.Where(member => member.LanguageProfile != null && member.IsOnDuty).ToList();
 			var available = members.Where(member => DispatcherRoutingPolicy.IsRoutable(member, now, config.EffectiveHeartbeatTimeoutMinutes())).ToList();
+			var spoken = config.Routes(DispatcherQueueItemKinds.Voice)
+				? available.Where(member => member.HasVoiceEndpoint && !member.HasActiveVoiceItem).ToList() : [];
+			var written = config.Routes(DispatcherQueueItemKinds.Text) ? available : [];
+			var scheduled = members.Where(member => member.Duty != null).ToList();
 			var languages = members.SelectMany(member => member.LanguageProfile.SpokenLanguages.Concat(member.LanguageProfile.WrittenLanguages))
 				.Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(tag => tag, StringComparer.OrdinalIgnoreCase);
 			return languages.Select(tag => new DispatcherLanguageCoverage(tag,
-				config.Routes(DispatcherQueueItemKinds.Voice) ? available.Count(member => member.HasVoiceEndpoint && !member.HasActiveVoiceItem &&
-					Weight(member.LanguageProfile, DispatcherQueueItemKinds.Voice, tag) > 0) : 0,
-				config.Routes(DispatcherQueueItemKinds.Text) ? available.Count(member =>
-					Weight(member.LanguageProfile, DispatcherQueueItemKinds.Text, tag) > 0) : 0,
-				members.Count(member => member.Duty != null && Weight(member.LanguageProfile, DispatcherQueueItemKinds.Voice, tag) > 0),
-				members.Count(member => member.Duty != null && Weight(member.LanguageProfile, DispatcherQueueItemKinds.Text, tag) > 0))).ToArray();
+				CountMatches(spoken, DispatcherQueueItemKinds.Voice, tag),
+				CountMatches(written, DispatcherQueueItemKinds.Text, tag),
+				CountMatches(scheduled, DispatcherQueueItemKinds.Voice, tag),
+				CountMatches(scheduled, DispatcherQueueItemKinds.Text, tag))).ToArray();
 		}
+
+		private static int CountMatches(IEnumerable<DispatcherDeskMember> members, DispatcherQueueItemKinds channel, string tag) =>
+			members.Count(member => Weight(member.LanguageProfile, channel, tag) > 0);
 
 		private static string StandardPilotLanguage(string tag)
 		{

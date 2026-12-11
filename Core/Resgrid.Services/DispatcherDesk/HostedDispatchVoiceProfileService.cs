@@ -25,7 +25,7 @@ public sealed class HostedDispatchVoiceProfileService(IHostedDispatchLanguageApp
 		var state = await LatestAsync(actor.DepartmentId, cancellationToken);
 		var current = state?.NumberId == number.DepartmentPhoneNumberId;
 		return new(state?.Revision ?? 0, current ? state.Draft : [], current ? Digest(state.Draft) : null,
-			current ? Digest(state.Published) : null);
+			current ? Digest(state.Published) : null, current && await RestorableAsync(state, cancellationToken) != null);
 	}
 
 	public async Task<bool> SaveAsync(HostedDispatchLanguageApprovalActor actor, int revision, HostedVoiceProfile[] profiles, CancellationToken cancellationToken)
@@ -93,19 +93,28 @@ public sealed class HostedDispatchVoiceProfileService(IHostedDispatchLanguageApp
 		if (current?.Revision != revision || revision == int.MaxValue || current.NumberId != number.DepartmentPhoneNumberId)
 			return false;
 
+		var restore = await RestorableAsync(current, cancellationToken);
+		return restore != null && await AppendAsync(current with
+		{
+			Revision = revision + 1, ActorId = actor.UserId, RecordedOnUtc = clock.GetUtcNow(), Draft = restore
+		}, null, cancellationToken);
+	}
+
+	private async Task<HostedVoiceProfile[]> RestorableAsync(ProfileEvidence current, CancellationToken cancellationToken)
+	{
 		var draftDigest = Digest(current.Draft);
 		// Keep publication separate from restore. A historic package needs the same current qualification check as a new draft.
 		var restore = current.Published;
 		if (Digest(restore) == draftDigest)
 		{
 			restore = null;
-			var cursor = revision;
+			var cursor = current.Revision;
 			while (cursor > 1)
 			{
-				var rows = await evidence.ReadBeforeAsync(actor.DepartmentId, Key, cursor, 32, cancellationToken);
+				var rows = await evidence.ReadBeforeAsync(current.DepartmentId, Key, cursor, 32, cancellationToken);
 				if (rows.Count == 0)
 					break;
-				restore = rows.Select(row => Decode(actor.DepartmentId, row))
+				restore = rows.Select(row => Decode(current.DepartmentId, row))
 					.FirstOrDefault(record => record.NumberId == current.NumberId && record.Published is { Length: > 0 } &&
 						Digest(record.Published) != draftDigest)?.Published;
 				if (restore != null)
@@ -113,13 +122,7 @@ public sealed class HostedDispatchVoiceProfileService(IHostedDispatchLanguageApp
 				cursor = rows[^1].Revision;
 			}
 		}
-		if (restore is not { Length: > 0 } || !restore.All(HostedDispatchVoiceIntakeService.ValidProfile))
-			return false;
-
-		return await AppendAsync(current with
-		{
-			Revision = revision + 1, ActorId = actor.UserId, RecordedOnUtc = clock.GetUtcNow(), Draft = restore
-		}, null, cancellationToken);
+		return restore is { Length: > 0 } && restore.All(HostedDispatchVoiceIntakeService.ValidProfile) ? restore : null;
 	}
 
 	public async Task<HostedVoiceProfile[]> ReadPublishedAsync(int departmentId, string numberId, CancellationToken cancellationToken)

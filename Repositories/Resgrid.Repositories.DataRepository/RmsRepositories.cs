@@ -239,12 +239,13 @@ AND NOT EXISTS (SELECT 1 FROM {Tbl("RmsRecordLegalHoldMembers")} m WHERE m.{Col(
 		}
 
 		/// <summary>Serializes retention, policy changes, and legal-hold writes in the current transaction.</summary>
-		protected async Task LockRecordsDepartmentAsync(int departmentId, CancellationToken cancellationToken)
+		protected async Task LockRecordsDepartmentAsync(int departmentId, CancellationToken cancellationToken, bool requireExisting = true)
 		{
 			if (UnitOfWork?.Transaction == null) throw new InvalidOperationException("A transaction is required for the RMS retention lock.");
 			var sql = IsPostgres ? $"SELECT {Col("DepartmentId")} FROM {Tbl("Departments")} WHERE {Col("DepartmentId")} = {P}Id FOR UPDATE"
 				: $"SELECT {Col("DepartmentId")} FROM {Tbl("Departments")} WITH (UPDLOCK,HOLDLOCK) WHERE {Col("DepartmentId")} = {P}Id";
-			if (await ScalarAsync<int>(sql, new { Id = departmentId }, cancellationToken) != departmentId) throw new InvalidOperationException("The department does not exist.");
+			var lockedDepartment = await ScalarAsync<int>(sql, new { Id = departmentId }, cancellationToken);
+			if (requireExisting && lockedDepartment != departmentId) throw new InvalidOperationException("The department does not exist.");
 		}
 
 		protected static string UtcNowSql => IsPostgres ? "(CURRENT_TIMESTAMP AT TIME ZONE 'UTC')" : "SYSUTCDATETIME()";

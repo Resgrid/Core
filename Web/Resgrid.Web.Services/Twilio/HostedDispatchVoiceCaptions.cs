@@ -56,8 +56,13 @@ public sealed class HostedDispatchVoiceCaptions(HostedDispatchVoiceReplies acces
 		var hasMore = rows.Count > pageSize;
 		var provisional = !ended && !hasMore && cache.IsConnected()
 			? Decode<HostedLiveCaption>(await cache.GetStringAsync(ProvisionalKey(session)), ProvisionalKey(session)) : null;
-		if (provisional != null && captions.Any(caption => caption.Index >= provisional.Index))
-			provisional = null;
+		if (provisional != null)
+		{
+			var final = await ledger.LatestAsync(actor.DepartmentId, SegmentKey(session), token);
+			if (final != null && Decode<HostedLiveCaption>(final.Evidence, HostedDispatchCaptionArchive.MediaContext(
+				final.DepartmentId, final.SubjectKey, final.Revision))?.Index >= provisional.Index)
+				provisional = null;
+		}
 		if (await CurrentAsync(session, token) == null)
 			return new(Notice(locale), false, false, []);
 		var receipt = captions.Length == 0 ? null : Encode(new RenderReceipt(actor.DepartmentId, actor.UserId, itemId,
@@ -101,7 +106,7 @@ public sealed class HostedDispatchVoiceCaptions(HostedDispatchVoiceReplies acces
 
 		var current = await ReadAsync(actor.DepartmentId, itemId, token);
 		if (Bound(current, allowed) && IsOpen(current))
-			return true;
+			return current.StreamSid != null || current.CarrierAccepted;
 		var now = clock.GetUtcNow();
 		var next = new CaptionSession(actor.DepartmentId, itemId, actor.UserId, allowed.Item.ExternalReference,
 			allowed.Bridge.ConferenceSid, allowed.Bridge.OwnerLeg, allowed.Grant.Revision, allowed.Receipt.Revision,
@@ -115,6 +120,8 @@ public sealed class HostedDispatchVoiceCaptions(HostedDispatchVoiceReplies acces
 			if (await archive.RegisterAsync(next.DepartmentId, next.ApprovalRevision, new(next.Id, next.CallerLeg,
 				allowed.Receipt.Profile.Language, allowed.Receipt.Profile.DispatcherLanguage, now, next.OperatorNotice), token))
 				started = await carrier.StartInboundStreamAsync(next.CallerLeg, url.AbsoluteUri, next.DepartmentId, itemId, next.Id, token);
+			if (started)
+				await StoreAsync(next with { Revision = next.Revision + 1, CarrierAccepted = true }, token, requireGrant: true);
 			return started;
 		}
 		finally
@@ -148,10 +155,17 @@ public sealed class HostedDispatchVoiceCaptions(HostedDispatchVoiceReplies acces
 		if (current == null)
 			return null;
 
-		var claimed = session with { Revision = session.Revision + 1, StreamSid = stream };
-		return await StoreAsync(claimed, token, requireGrant: true)
-			? new(claimed, current.Receipt.Profile, current.Grant.Qualification.DeepgramRegion, current.Grant.Qualification.AzureTranslatorRegion,
-				current.Grant.Purposes.HasFlag(HostedDispatchLanguagePurposes.RecognitionKeywords)) : null;
+		for (var attempt = 0; attempt < 2; attempt++)
+		{
+			var claimed = session with { Revision = session.Revision + 1, StreamSid = stream };
+			if (await ledger.TryAppendBeforeAsync(SessionRow(claimed), session.ApprovalRevision, ConnectionDeadline(session).UtcDateTime, token))
+				return new(claimed, current.Receipt.Profile, current.Grant.Qualification.DeepgramRegion, current.Grant.Qualification.AzureTranslatorRegion,
+					current.Grant.Purposes.HasFlag(HostedDispatchLanguagePurposes.RecognitionKeywords));
+			session = await ReadAsync(department, itemId, token);
+			if (session is not { StreamSid: null, CarrierAccepted: true } || session.Id != challenge || !IsOpen(session))
+				return null;
+		}
+		return null;
 	}
 
 	internal async Task<bool> IsCurrentAsync(CaptionSession session, CancellationToken token)
@@ -240,8 +254,10 @@ public sealed class HostedDispatchVoiceCaptions(HostedDispatchVoiceReplies acces
 	}
 
 	private Task<bool> StoreAsync(CaptionSession session, CancellationToken token, bool requireGrant) =>
-		ledger.TryAppendAsync(Evidence(session, "captions/" + session.ItemId, session.Revision, Encode(session)),
-			requireGrant ? session.ApprovalRevision : null, token);
+		ledger.TryAppendAsync(SessionRow(session), requireGrant ? session.ApprovalRevision : null, token);
+
+	private HostedDispatchLanguageEvidenceRow SessionRow(CaptionSession session) =>
+		Evidence(session, "captions/" + session.ItemId, session.Revision, Encode(session));
 
 	private HostedDispatchLanguageEvidenceRow Evidence(CaptionSession session, string key, int revision, string payload) =>
 		new(session.DepartmentId, key, revision, payload) { InteractionKey = "voice/" + session.CallerLeg, RecordedOnUtc = clock.GetUtcNow().UtcDateTime };
@@ -251,8 +267,10 @@ public sealed class HostedDispatchVoiceCaptions(HostedDispatchVoiceReplies acces
 	{
 		var now = clock.GetUtcNow();
 		return session is { Ended: false } && session.ExpiresOnUtc > now &&
-			(session.StreamSid != null || (session.ConnectByUtc ?? session.ExpiresOnUtc.AddMinutes(-3) + PendingStreamLifetime) > now);
+			(session.StreamSid != null || ConnectionDeadline(session) > now);
 	}
+	private static DateTimeOffset ConnectionDeadline(CaptionSession session) =>
+		session.ConnectByUtc ?? session.ExpiresOnUtc.AddMinutes(-3) + PendingStreamLifetime;
 	private static string ProvisionalKey(CaptionSession session) => $"private-caption-provisional:{session.DepartmentId}:{session.Id}";
 	private static bool Bound(CaptionSession state, HostedDispatchVoiceReplies.ReplyAccess current) => state != null && current != null &&
 		state.CallerLeg == current.Item.ExternalReference && state.ConferenceSid == current.Bridge.ConferenceSid &&
@@ -280,7 +298,7 @@ public sealed class HostedDispatchVoiceCaptions(HostedDispatchVoiceReplies acces
 
 	internal sealed record CaptionSession(int DepartmentId, string ItemId, string ActorId, string CallerLeg, string ConferenceSid,
 		string OwnerLeg, int ApprovalRevision, int ConsentRevision, int Revision, string Id, string OperatorNotice, DateTimeOffset ExpiresOnUtc,
-		string StreamSid = null, bool Ended = false, DateTimeOffset? ConnectByUtc = null);
+		string StreamSid = null, bool Ended = false, DateTimeOffset? ConnectByUtc = null, bool CarrierAccepted = false);
 	internal sealed record CaptionPermission(CaptionSession Session, HostedVoiceProfile Profile, string DeepgramRegion, string TranslatorRegion, bool KeytermsAllowed);
 	private sealed record RenderReceipt(int DepartmentId, string ActorId, string ItemId, string SessionId, int FirstRevision, int LastRevision,
 		DateTimeOffset ExpiresOnUtc, DateTimeOffset? AcknowledgedOnUtc = null);

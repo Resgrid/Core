@@ -23,6 +23,8 @@ namespace Resgrid.Model.Providers
 			CancellationToken cancellationToken = default);
 	}
 
+	public enum DispatcherAnnouncementSubmission { NotSent, Accepted, Unconfirmed }
+
 	/// <summary>Twilio voice operations for the dispatcher desk (connecting dispatchers to held callers).</summary>
 	public interface IDispatcherVoiceProvider
 	{
@@ -39,7 +41,7 @@ namespace Resgrid.Model.Providers
 		Task<bool> IsCallTerminalAsync(string callSid, CancellationToken cancellationToken = default);
 
 		Task<bool> IsConferenceParticipantAsync(string conferenceSid, string callSid, CancellationToken cancellationToken = default);
-		Task<bool> AnnounceToParticipantAsync(string conferenceSid, string callSid, string audioUrl, CancellationToken cancellationToken = default);
+		Task<DispatcherAnnouncementSubmission> AnnounceToParticipantAsync(string conferenceSid, string callSid, string audioUrl, CancellationToken cancellationToken = default);
 
 		Task<bool> StartInboundStreamAsync(string callSid, string url, int departmentId, string itemId, string challenge,
 			CancellationToken cancellationToken = default);

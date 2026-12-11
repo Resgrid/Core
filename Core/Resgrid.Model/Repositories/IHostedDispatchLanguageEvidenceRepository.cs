@@ -38,4 +38,7 @@ public interface IHostedDispatchLanguageEvidenceRepository
 
 	/// <summary>Allocates and appends the next revision for an audit payload that is independent of the revision number.</summary>
 	Task<bool> TryAppendAuditAsync(HostedDispatchLanguageEvidenceRow row, CancellationToken cancellationToken);
+
+	/// <summary>Appends the next revision only if the database clock is still before the operation deadline.</summary>
+	Task<bool> TryAppendBeforeAsync(HostedDispatchLanguageEvidenceRow row, int? approvalRevision, DateTime deadlineUtc, CancellationToken cancellationToken);
 }

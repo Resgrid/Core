@@ -75,6 +75,7 @@ public sealed class HostedDispatchLanguageController(IHostedDispatchLanguageAppr
 	}
 
 	[HttpPost, ValidateAntiForgeryToken]
+	[RequestFormLimits(ValueCountLimit = 3000)]
 	public async Task<IActionResult> SaveSiteDirectory(int revision, SiteInput[] input, CancellationToken token)
 	{
 		var rows = (input ?? []).Where(row => row != null && !row.Remove && (row.Code != null || row.Label != null ||

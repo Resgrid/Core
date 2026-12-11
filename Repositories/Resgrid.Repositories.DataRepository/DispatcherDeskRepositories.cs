@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Linq;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Dapper;
@@ -793,9 +794,17 @@ namespace Resgrid.Repositories.DataRepository
 					var id = Col("DispatcherQueueItemId");
 					var offered = (int)DispatcherQueueItemStates.Offered;
 					var accepted = (int)DispatcherQueueItemStates.Accepted;
+					if (!string.IsNullOrWhiteSpace(item.PrivateVoiceHandoffUserId))
+						await ReleaseExpiredHandoffsAsync(item, now, cancellationToken);
 					// Under the same department lock, cross-check the two kinds of reservation before publishing either one.
 					sql += "\n" + $"""
 						AND ({P}State <> {accepted} OR {table}.{state} <> {offered} OR {table}.{Col("OfferExpiresOn")} > {now})
+						AND ({table}.{state} <> {accepted} OR {P}State <> {accepted} OR LOWER({table}.{assigned}) = LOWER({P}AssignedUserId)
+							OR (LOWER({table}.{handoff}) = LOWER({P}AssignedUserId) AND {table}.{expiry} > {now}
+								AND NOT EXISTS (SELECT 1 FROM {table} other WHERE other.{Col("DepartmentId")} = {table}.{Col("DepartmentId")}
+									AND other.{id} <> {table}.{id} AND other.{state} IN ({offered}, {accepted})
+									AND other.{Col("Kind")} = {(int)DispatcherQueueItemKinds.Voice} AND other.{Col("PrivateVoiceFallbackNumber")} IS NOT NULL
+									AND LOWER(other.{assigned}) = LOWER({P}AssignedUserId))))
 						AND ({table}.{assigned} = {P}AssignedUserId OR NOT EXISTS (
 							SELECT 1 FROM {table} other WHERE other.{Col("DepartmentId")} = {table}.{Col("DepartmentId")}
 							AND other.{id} <> {table}.{id} AND other.{state} = {accepted} AND other.{expiry} > {now}
@@ -825,6 +834,34 @@ namespace Resgrid.Repositories.DataRepository
 
 			item.Version = expectedVersion + 1;
 			return true;
+		}
+
+		private async Task ReleaseExpiredHandoffsAsync(DispatcherQueueItem item, string utcNow, CancellationToken token)
+		{
+			var table = Tbl("DispatcherQueueItems");
+			var rowId = Col("DispatcherQueueItemId");
+			var handoff = Col("PrivateVoiceHandoffUserId");
+			var expires = Col("PrivateVoiceHandoffExpiresOn");
+			var conference = Col("PrivateVoiceConferenceState");
+			var version = Col("Version");
+			var expired = await QueryAsync<DispatcherQueueItem>($"""
+				SELECT {rowId}, {conference}, {version} FROM {table}
+					WHERE {Col("DepartmentId")} = {P}Department AND {rowId} <> {CaseInsensitive("ItemId")}
+						AND LOWER({handoff}) = LOWER({P}Candidate) AND {expires} <= {utcNow}
+				""", new { Department = item.DepartmentId, ItemId = item.DispatcherQueueItemId, Candidate = item.PrivateVoiceHandoffUserId }, token);
+			foreach (var row in expired)
+			{
+				var state = row.PrivateVoiceConferenceState == null ? null : JsonSerializer.Deserialize<PrivateVoiceConference>(row.PrivateVoiceConferenceState);
+				var updated = state == null ? null : JsonSerializer.Serialize(state with
+				{
+					InviteToken = null, ReplacementLeg = null, ReplacementJoined = false,
+					CancelledReplacementLeg = state.ReplacementLeg ?? state.CancelledReplacementLeg
+				});
+				await ExecuteAsync($"""
+					UPDATE {table} SET {handoff} = NULL, {expires} = NULL, {conference} = {P}Conference, {version} = {version} + 1
+						WHERE {rowId} = {CaseInsensitive("ItemId")} AND {version} = {P}Expected
+					""", new { Conference = updated, ItemId = row.DispatcherQueueItemId, Expected = row.Version }, token);
+			}
 		}
 
 		public Task<IEnumerable<int>> GetDepartmentsWithOpenItemsAsync()

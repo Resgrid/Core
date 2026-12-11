@@ -28,7 +28,7 @@ public sealed class M0484_AddHostedDispatchCaseRetention : Migration
 
 	public override void Down()
 	{
-		Execute.Sql("IF EXISTS (SELECT 1 FROM [HostedDispatchEvidenceControls]) OR EXISTS (SELECT 1 FROM [HostedDispatchLanguageEvidence] WHERE [RecordedOnUtc] IS NOT NULL) THROW 50001, 'Retain hosted dispatch evidence controls when rolling back.', 1;");
+		Execute.Sql("IF EXISTS (SELECT 1 FROM [HostedDispatchEvidenceControls] WITH (TABLOCKX, HOLDLOCK)) OR EXISTS (SELECT 1 FROM [HostedDispatchLanguageEvidence] WITH (TABLOCKX, HOLDLOCK) WHERE [RecordedOnUtc] IS NOT NULL) THROW 50001, 'Retain hosted dispatch evidence controls when rolling back.', 1;");
 		Delete.Index("IX_HostedDispatchLanguageEvidence_Expires").OnTable("HostedDispatchLanguageEvidence");
 		Delete.Column("ExpiresOnUtc").FromTable("HostedDispatchLanguageEvidence");
 		Delete.Table("HostedDispatchEvidenceControls");

@@ -29,6 +29,10 @@
 			<section class="ibox"><div class="ibox-content">
 				<h3>@localizer["SmsEvidence." + eventType] <small>@entry.Kind</small></h3>
 				<time datetime="@entry.RecordedOnUtc.ToString("O")">@entry.RecordedOnUtc.ToString("u")</time>
+				@if (entry.Delivery.HasValue)
+				{
+					<p>@entry.Delivery.Value</p>
+				}
 				@if (entry.Original != null)
 				{
 					<p><strong>@localizer["VoiceEvidence.Original"]</strong> <span lang="@entry.Language">@entry.Original</span></p>

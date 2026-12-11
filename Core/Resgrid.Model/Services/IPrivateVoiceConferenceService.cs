@@ -14,5 +14,7 @@ public interface IPrivateVoiceConferenceService
 	Task<bool> InviteAsync(HostedDispatchLanguageApprovalActor actor, string itemId, CancellationToken token);
 	Task<bool> ConfirmAsync(HostedDispatchLanguageApprovalActor actor, string itemId, CancellationToken token);
 	Task<bool> CancelAsync(HostedDispatchLanguageApprovalActor actor, string itemId, CancellationToken token);
+	Task<bool> TryBeginReporterFallbackAsync(string itemId, string bridge, string callSid, CancellationToken token);
+
 	Task<int> ReconcileAsync(CancellationToken token);
 }

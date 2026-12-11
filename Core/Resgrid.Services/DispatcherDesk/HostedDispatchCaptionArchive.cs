@@ -143,14 +143,21 @@ public sealed class HostedDispatchCaptionArchive(IHostedDispatchVoiceIntakeServi
 		foreach (var leg in history.Select(row => row.Leg.CallSid).Distinct())
 		{
 			var key = IndexKey(leg);
-			var entries = await ledger.ReadAsync(actor.DepartmentId, key, 64, token);
-			foreach (var entry in entries)
+			int? beforeRevision = null;
+			while (true)
 			{
-				var session = Read<HostedCaptionArchiveSession>(entry, IndexPrefix + actor.DepartmentId + "|" + key + "|");
-				if (session?.CallerLeg != leg || !Guid.TryParseExact(session.Id, "N", out _))
-					throw new CryptographicException("Invalid caption archive link.");
-				var audio = await ledger.LatestAsync(actor.DepartmentId, AudioKey(session.Id), token);
-				all.Add(session with { HasAudio = audio != null });
+				var entries = await ledger.ReadBeforeAsync(actor.DepartmentId, key, beforeRevision, 64, token);
+				foreach (var entry in entries)
+				{
+					var session = Read<HostedCaptionArchiveSession>(entry, IndexPrefix + actor.DepartmentId + "|" + key + "|");
+					if (session?.CallerLeg != leg || !Guid.TryParseExact(session.Id, "N", out _))
+						throw new CryptographicException("Invalid caption archive link.");
+					var audio = await ledger.LatestAsync(actor.DepartmentId, AudioKey(session.Id), token);
+					all.Add(session with { HasAudio = audio != null });
+				}
+				if (entries.Count < 64)
+					break;
+				beforeRevision = entries[^1].Revision;
 			}
 		}
 		return all.OrderByDescending(entry => entry.StartedOnUtc).ToArray();

@@ -30,11 +30,10 @@ public sealed class HostedDispatchAmbiguousSmsService(IHostedDispatchLanguageEvi
 			body is not { Length: > 0 and <= 4096 })
 			return HostedDispatchSmsStagingResult.Failed;
 
-		var hash = Hash(accountSid, destination, messageSid);
-		var key = Subject(hash[..32]);
-		if (await ledger.LatestAsync(UnassignedInbox, key, token) != null ||
-			await ledger.LatestAsync(UnassignedInbox, Subject(hash), token) != null)
-			return HostedDispatchSmsStagingResult.Duplicate;
+		var existing = await ReadStagingAsync(accountSid, messageSid, destination, token);
+		if (existing.HasValue)
+			return existing.Value;
+		var key = Subject(Hash(accountSid, destination, messageSid)[..32]);
 
 		var now = clock.GetUtcNow().UtcDateTime;
 		var encrypted = encryption.Encrypt(Prefix + key + "|" + JsonSerializer.Serialize(new UnassignedReply(accountSid, destination, sender, messageSid, body, now)));
@@ -47,8 +46,20 @@ public sealed class HostedDispatchAmbiguousSmsService(IHostedDispatchLanguageEvi
 		};
 		if (await ledger.TryAppendAsync(staged, null, token))
 			return HostedDispatchSmsStagingResult.Staged;
-		return await ledger.LatestAsync(UnassignedInbox, key, token) != null
-			? HostedDispatchSmsStagingResult.Duplicate : HostedDispatchSmsStagingResult.Failed;
+		return await ReadStagingAsync(accountSid, messageSid, destination, token) ?? HostedDispatchSmsStagingResult.Failed;
+	}
+
+	public async Task<HostedDispatchSmsStagingResult?> ReadStagingAsync(string accountSid, string messageSid, string destination, CancellationToken token)
+	{
+		if (accountSid != NumberProviderConfig.TwilioAccountSid || !HostedDispatchVoiceIntakeService.Sid(accountSid, "AC") ||
+			(!HostedDispatchVoiceIntakeService.Sid(messageSid, "SM") && !HostedDispatchVoiceIntakeService.Sid(messageSid, "MM")))
+			return null;
+		var hash = Hash(accountSid, destination, messageSid);
+		var row = await ledger.LatestAsync(UnassignedInbox, Subject(hash[..32]), token);
+		if (row == null)
+			return await ledger.LatestAsync(UnassignedInbox, Subject(hash), token) == null ? null : HostedDispatchSmsStagingResult.Duplicate;
+		return row.Revision == 1 && row.ExpiresOnUtc > clock.GetUtcNow().UtcDateTime && row.Evidence?.StartsWith("enc2:", StringComparison.Ordinal) == true
+			? HostedDispatchSmsStagingResult.PendingRecovery : HostedDispatchSmsStagingResult.Duplicate;
 	}
 
 	public static string RecoveryCommand(string account, string destination, string sid) => CommandPrefix + Hash(account, destination, sid)[..32];
@@ -91,8 +102,10 @@ public sealed class HostedDispatchAmbiguousSmsService(IHostedDispatchLanguageEvi
 			ChannelType = IntakeChannelTypes.Sms, ChannelAddress = number.PhoneNumber, RecoveredSmsDepartmentId = number.DepartmentId,
 			ProviderMessageId = "RGR:" + original.MessageSid, Sender = original.Sender, Body = original.ExactBody, ReceivedOnUtc = original.ReceivedOnUtc
 		}, token);
+		if (result is { State: IntakeMessageStates.Duplicate, Reason: IntakeResultReasons.DuplicateInProgress })
+			return HostedDispatchSmsRecoveryResult.Retry;
 		if (result?.DepartmentId != number.DepartmentId || result.CallId is not > 0)
-			return result?.State is IntakeMessageStates.Refused or IntakeMessageStates.SenderBlocked or IntakeMessageStates.SenderNotAllowed
+			return result?.State is IntakeMessageStates.Refused or IntakeMessageStates.SenderBlocked or IntakeMessageStates.SenderNotAllowed or IntakeMessageStates.Duplicate
 				? HostedDispatchSmsRecoveryResult.Rejected : HostedDispatchSmsRecoveryResult.Retry;
 
 		var caseKey = CaseKey(result.CallId.Value);

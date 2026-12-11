@@ -312,7 +312,13 @@ public sealed class HostedDispatchVoiceIntakeService(IHostedDispatchLanguageAppr
 		if (call?.DepartmentId != actor.DepartmentId || call.IsDeleted ||
 			(await ledger.ReadCaseControlAsync(actor.DepartmentId, call.CallId, token))?.State == HostedDispatchEvidenceCaseState.Expired)
 			return null;
-		var links = await ledger.ReadAsync(actor.DepartmentId, $"voiceCall/{call.CallId}", 2, token);
+		var key = $"voiceCall/{call.CallId}";
+		var links = await ledger.ReadAsync(actor.DepartmentId, key, 2, token);
+		if (links.Count == 0)
+		{
+			await LinkDeskCallAsync(item, token);
+			links = await ledger.ReadAsync(actor.DepartmentId, key, 2, token);
+		}
 		// A live case with more than one linked recording is reviewed through the archived case history.
 		if (links.Count != 1)
 			return null;

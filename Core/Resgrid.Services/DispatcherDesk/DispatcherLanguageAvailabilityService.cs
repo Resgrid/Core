@@ -3,6 +3,8 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using Resgrid.Config;
+using Resgrid.Framework;
 using Resgrid.Model;
 using Resgrid.Model.Repositories;
 using Resgrid.Model.Services;
@@ -32,24 +34,37 @@ public sealed class DispatcherLanguageAvailabilityService(IHostedDispatchLanguag
 				return;
 
 			var observation = new Observation(item.AssignedUserId, item.AcceptedOn, item.ReporterLanguage, availableMemberId, observedOnUtc);
-			if (previous != null && previous with { ObservedOnUtc = observedOnUtc } == observation)
-				return;
-
-			var revision = (prior?.Revision ?? 0) + 1;
-			var sealedObservation = encryption.Encrypt(Context(item.DepartmentId, key, revision) + JsonSerializer.Serialize(observation));
-			if (sealedObservation?.StartsWith("enc2:", StringComparison.Ordinal) != true)
-				throw new CryptographicException("Desk language availability could not be sealed.");
-			if (!await evidence.TryAppendAsync(new(item.DepartmentId, key, revision, sealedObservation), null, token))
-				continue;
+			var revision = prior?.Revision ?? 0;
+			if (previous != null && previous with { ObservedOnUtc = observedOnUtc, NotificationSent = false } == observation)
+			{
+				if (previous.NotificationSent == true)
+					return;
+			}
+			else
+			{
+				revision++;
+				if (!await AppendAsync(item.DepartmentId, key, revision, observation, token))
+					continue;
+			}
 
 			if (availableMemberId != null)
 			{
 				current = await items.GetItemAsync(item.DispatcherQueueItemId);
-				if (current?.Version == item.Version && current.State == item.State)
-					await notifier.NotifyLanguageMatchAsync(current, item.AssignedUserId, token);
+				if (current?.Version == item.Version && current.State == item.State &&
+					(await evidence.LatestAsync(item.DepartmentId, key, token))?.Revision == revision &&
+					await notifier.NotifyLanguageMatchAsync(current, item.AssignedUserId, token))
+					await AppendAsync(item.DepartmentId, key, revision + 1, observation with { NotificationSent = true }, token);
 			}
 			return;
 		}
+	}
+
+	private Task<bool> AppendAsync(int departmentId, string key, int revision, Observation observation, CancellationToken token)
+	{
+		var sealedObservation = encryption.Encrypt(Context(departmentId, key, revision) + JsonSerializer.Serialize(observation));
+		if (sealedObservation?.StartsWith("enc2:", StringComparison.Ordinal) != true)
+			throw new CryptographicException("Desk language availability could not be sealed.");
+		return evidence.TryAppendAsync(new(departmentId, key, revision, sealedObservation), null, token);
 	}
 
 	private Observation Read(HostedDispatchLanguageEvidenceRow row)
@@ -57,12 +72,24 @@ public sealed class DispatcherLanguageAvailabilityService(IHostedDispatchLanguag
 		if (row == null)
 			return null;
 		var context = Context(row.DepartmentId, row.SubjectKey, row.Revision);
-		var text = row.Evidence?.StartsWith("enc2:", StringComparison.Ordinal) == true ? encryption.Decrypt(row.Evidence) : null;
+		if (row.Evidence?.StartsWith("enc2:", StringComparison.Ordinal) != true)
+			throw new CryptographicException("Invalid desk language availability envelope.");
+		string text;
+		try
+		{
+			text = encryption.Decrypt(row.Evidence);
+		}
+		catch (CryptographicException) when (!string.IsNullOrEmpty(HostedDispatchLanguageConfig.PreviousApprovalEncryptionKey) &&
+			!string.IsNullOrEmpty(HostedDispatchLanguageConfig.PreviousApprovalEncryptionSalt))
+		{
+			text = EncryptionService.DecryptAesGcm(row.Evidence, HostedDispatchLanguageConfig.PreviousApprovalEncryptionKey,
+				HostedDispatchLanguageConfig.PreviousApprovalEncryptionSalt);
+		}
 		if (text?.StartsWith(context, StringComparison.Ordinal) != true)
 			throw new CryptographicException("Invalid desk language availability evidence.");
 		return JsonSerializer.Deserialize<Observation>(text[context.Length..]);
 	}
 
 	private static string Context(int department, string key, int revision) => $"{Prefix}{department}|{key}|{revision}|";
-	private sealed record Observation(string OwnerId, DateTime? AcceptedOn, string Language, string CandidateId, DateTime ObservedOnUtc);
+	private sealed record Observation(string OwnerId, DateTime? AcceptedOn, string Language, string CandidateId, DateTime ObservedOnUtc, bool? NotificationSent = false);
 }

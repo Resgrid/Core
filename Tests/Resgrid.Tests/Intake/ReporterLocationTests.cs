@@ -80,22 +80,25 @@ public sealed class ReporterLocationTests
 		evidence.Setup(r => r.LatestAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
 			.ReturnsAsync((int department, string key, CancellationToken _) => rows.GetValueOrDefault((department, key)));
 		evidence.Setup(r => r.TryAppendAsync(It.IsAny<HostedDispatchLanguageEvidenceRow>(), It.IsAny<int?>(), It.IsAny<CancellationToken>()))
-			.ReturnsAsync((HostedDispatchLanguageEvidenceRow row, int? _, CancellationToken _) =>
-			{
-				row.Evidence.Should().StartWith("enc2:");
-				var key = (row.DepartmentId, row.SubjectKey);
-				if (row.Revision != (rows.GetValueOrDefault(key)?.Revision ?? 0) + 1)
-					return false;
-				rows[key] = row;
-				return true;
-			});
+			.ReturnsAsync((HostedDispatchLanguageEvidenceRow row, int? _, CancellationToken _) => Save(row));
+		evidence.Setup(r => r.TryAppendBeforeAsync(It.IsAny<HostedDispatchLanguageEvidenceRow>(), It.IsAny<int?>(), It.IsAny<DateTime>(), It.IsAny<CancellationToken>()))
+			.ReturnsAsync((HostedDispatchLanguageEvidenceRow row, int? _, DateTime deadline, CancellationToken _) => deadline > _clock.UtcNow.UtcDateTime && Save(row));
+		bool Save(HostedDispatchLanguageEvidenceRow row)
+		{
+			row.Evidence.Should().StartWith("enc2:");
+			var key = (row.DepartmentId, row.SubjectKey);
+			if (row.Revision != (rows.GetValueOrDefault(key)?.Revision ?? 0) + 1)
+				return false;
+			rows[key] = row;
+			return true;
+		}
 		var authorization = new Mock<IAuthorizationService>();
 		authorization.Setup(a => a.CanUserViewCallAsync(Actor.UserId, 9)).ReturnsAsync(true);
 		var encryption = new EncryptionService();
 		_delivery = new ReviewedSmsDeliveryService(evidence.Object, encryption, _clock);
 		_locations = new ReporterLocationService(desk.Object, items.Object, numbers.Object, Mock.Of<IIntakeConversationsRepository>(),
 			Mock.Of<IIntakeBlockedSendersRepository>(), new(() => _calls.Object), _sms.Object, evidence.Object, encryption, _clock, _delivery, Mock.Of<IDispatcherDeskNotifier>(), authorization.Object,
-			new(() => Mock.Of<IIntakeService>()), new(() => Mock.Of<IDispatcherRoutingService>()), Mock.Of<IEventAggregator>(), Mock.Of<IReporterSiteDirectoryService>());
+			new(() => Mock.Of<IIntakeService>()), new(() => Mock.Of<IDispatcherRoutingService>()), Mock.Of<IEventAggregator>(), Mock.Of<IReporterSiteDirectoryService>(), Mock.Of<IDepartmentDataProtectionService>(), new(() => Mock.Of<ICallLocationHistoryService>()));
 	}
 
 	[TearDown]

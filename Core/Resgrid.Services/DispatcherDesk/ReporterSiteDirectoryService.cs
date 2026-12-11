@@ -50,7 +50,7 @@ public sealed class ReporterSiteDirectoryService(IHostedDispatchLanguageApproval
 			return null;
 		var entry = await LatestAsync(departmentId, token);
 		var now = clock.GetUtcNow();
-		var match = entry?.Sites.SingleOrDefault(site => string.Equals(site.Code, code, StringComparison.OrdinalIgnoreCase) &&
+		var match = entry?.Sites?.SingleOrDefault(site => site != null && string.Equals(site.Code, code, StringComparison.OrdinalIgnoreCase) &&
 			(site.StartsOnUtc == null || site.StartsOnUtc <= now) && (site.EndsOnUtc == null || site.EndsOnUtc > now));
 		return match == null ? null : new(entry.Revision, match);
 	}

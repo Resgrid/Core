@@ -215,6 +215,7 @@ namespace Resgrid.Services
 			catch (Exception ex)
 			{
 				Logging.LogException(ex, $"The intake thread of call {call.CallId} could not be read for an AI protocol suggestion.");
+				return (null, kind);
 			}
 
 			var all = text.ToString().Trim();

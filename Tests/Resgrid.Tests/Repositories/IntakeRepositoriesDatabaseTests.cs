@@ -24,6 +24,7 @@ using Resgrid.Providers.Migrations.Migrations;
 using Resgrid.Providers.MigrationsPg.Migrations;
 using Resgrid.Repositories.DataRepository;
 using Resgrid.Repositories.DataRepository.Configs;
+using Resgrid.Repositories.DataRepository.Transactions;
 using Resgrid.Repositories.DataRepository.Queries;
 using Resgrid.Repositories.DataRepository.Queries.Common;
 using Resgrid.Repositories.DataRepository.Servers.SqlServer;
@@ -69,7 +70,7 @@ namespace Resgrid.Tests.Repositories
 
 		private IntakeMessagesRepository Messages() { var (c, s, u, q) = Parts(); return new IntakeMessagesRepository(c, s, u, q); }
 		private IntakeChannelsRepository Channels() { var (c, s, u, q) = Parts(); return new IntakeChannelsRepository(c, s, u, q); }
-		private VoiceIntakeSessionsRepository Sessions() { var (c, s, u, q) = Parts(); return new VoiceIntakeSessionsRepository(c, s, u, q); }
+		private VoiceIntakeSessionsRepository Sessions() { var (c, s, _, q) = Parts(); return new VoiceIntakeSessionsRepository(c, s, new UnitOfWork(c), q); }
 
 		[OneTimeSetUp]
 		public async Task Create_isolated_database()
@@ -103,6 +104,7 @@ namespace Resgrid.Tests.Repositories
 						"CREATE TABLE featureflagprerequisites (featureflagid int NOT NULL, requiredfeatureflagid int NOT NULL, requiredvalue citext);" +
 						"INSERT INTO featureflags (flagkey, name, isenabledglobally) VALUES ('Ai.Enhanced', 'Enhanced AI', false);" +
 						// The Calls columns the abandoned-claim lookup reads (types as M0001 creates them).
+						"CREATE TABLE departments (departmentid int PRIMARY KEY); INSERT INTO departments (departmentid) VALUES (55);" +
 						"CREATE TABLE calls (callid int PRIMARY KEY, departmentid int NOT NULL, sourceidentifier citext, callsource integer NOT NULL DEFAULT 0, " +
 						"loggedon timestamp without time zone NOT NULL, isdeleted boolean NOT NULL);");
 				}
@@ -112,6 +114,7 @@ namespace Resgrid.Tests.Repositories
 						"CREATE TABLE [FeatureFlags] ([FeatureFlagId] int IDENTITY PRIMARY KEY, [FlagKey] nvarchar(200) NOT NULL, [Name] nvarchar(200), [Description] nvarchar(max), [Category] nvarchar(100), [IsEnabledGlobally] bit NOT NULL);" +
 						"CREATE TABLE [FeatureFlagPrerequisites] ([FeatureFlagId] int NOT NULL, [RequiredFeatureFlagId] int NOT NULL, [RequiredValue] nvarchar(200));" +
 						"INSERT INTO [FeatureFlags] ([FlagKey], [Name], [IsEnabledGlobally]) VALUES ('Ai.Enhanced', 'Enhanced AI', 0);" +
+						"CREATE TABLE [Departments] ([DepartmentId] int PRIMARY KEY); INSERT INTO [Departments] ([DepartmentId]) VALUES (55);" +
 						"CREATE TABLE [Calls] ([CallId] int PRIMARY KEY, [DepartmentId] int NOT NULL, [SourceIdentifier] nvarchar(max) NULL, [CallSource] int NOT NULL DEFAULT 0, " +
 						"[LoggedOn] datetime2 NOT NULL, [IsDeleted] bit NOT NULL);");
 				}

@@ -23,6 +23,8 @@ namespace Resgrid.Model.Services
 		/// that text is on its call (Recorded); (null, false) when no thread has it. A provider's redelivery stays with that thread, even when
 		/// another thread of the same texter has become the most recently active since (<see cref="IIntakeConversationService.FindOpenForReplyAsync"/>).
 		/// </summary>
+		Task<IReadOnlyList<IntakeConversation>> FindStopThreadsAsync(string participantAddress, string providerMessageId);
+
 		Task<(IntakeConversation Thread, bool Recorded)> FindThreadForProviderMessageAsync(IntakeChannelTypes channelType, string participantAddress,
 			string providerMessageId);
 

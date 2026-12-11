@@ -1,6 +1,6 @@
 (() => {
   const code = document.getElementById('location-code');
-  const capability = window.location.hash.slice(1);
+  const capability = window.location.hash.slice(1) || history.state?.reporterLocationCapability || '';
   if (code && /^[1-9]\d{0,9}\.[\dA-F]{48}$/.test(capability)) {
     code.value = capability;
     code.type = 'hidden';
@@ -8,7 +8,7 @@
     for (const choice of document.querySelectorAll('[data-location-language]')) {
       choice.href += '#' + capability;
     }
-    history.replaceState(null, '', location.pathname + location.search);
+    history.replaceState({ ...history.state, reporterLocationCapability: capability }, '', location.pathname + location.search);
   }
 
   const position = document.getElementById('location-position');
@@ -18,12 +18,14 @@
   const formatter = new Intl.NumberFormat(document.documentElement.lang);
   position.hidden = false;
   let ageTimer;
-  position.addEventListener('click', () => {
+  let active = true;
+  const onClick = () => {
     clearInterval(ageTimer);
     for (const field of ['Latitude', 'Longitude', 'Accuracy', 'Measured']) fields.namedItem(field).value = '';
     position.disabled = true;
     fix.textContent = '';
     navigator.geolocation.getCurrentPosition(({ coords, timestamp }) => {
+      if (!active) return;
       fields.namedItem('Latitude').value = coords.latitude.toFixed(7);
       fields.namedItem('Longitude').value = coords.longitude.toFixed(7);
       fields.namedItem('Accuracy').value = coords.accuracy.toFixed(1);
@@ -36,8 +38,21 @@
       ageTimer = setInterval(show, 1000);
       position.disabled = false;
     }, () => {
+      if (!active) return;
       fix.textContent = fix.dataset.failure;
       position.disabled = false;
     }, { enableHighAccuracy: false, maximumAge: 0, timeout: 12000 });
+  };
+  position.addEventListener('click', onClick);
+  window.addEventListener('pagehide', () => {
+    active = false;
+    clearInterval(ageTimer);
+    position.removeEventListener('click', onClick);
+  });
+  window.addEventListener('pageshow', (event) => {
+    if (!event.persisted) return;
+    active = true;
+    position.disabled = false;
+    position.addEventListener('click', onClick);
   });
 })();

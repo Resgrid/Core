@@ -17,6 +17,8 @@ public sealed class PrivateVoiceConferenceService(IDispatcherQueueItemsRepositor
 	IDispatcherVoiceProvider carrier, IDispatcherVoiceService voice, IDispatcherPresenceService presence, IDispatchAccessService access,
 	TimeProvider clock) : IPrivateVoiceConferenceService
 {
+	private const int LivenessChecksPerTick = 4;
+	private static long _livenessCursor;
 	private static readonly PrivateVoiceHandoffStatus Unavailable = new(false, false, false);
 
 	public async Task<PrivateVoiceConference> StartAsync(DispatcherQueueItem item, string dispatcherId, string dispatcherLeg, CancellationToken token)
@@ -93,7 +95,7 @@ public sealed class PrivateVoiceConferenceService(IDispatcherQueueItemsRepositor
 				next = next with
 				{
 					Ended = true,
-					ReporterRedirectPending = kind == "participant-leave" && owner && next.CallerJoined,
+					ReporterRedirectPending = kind == "participant-leave" && owner && next.CallerJoined && !next.ReporterFallbackStarted,
 					OwnerReleasePending = kind == "participant-leave" && caller,
 					CancelledReplacementLeg = next.ReplacementLeg ?? next.CancelledReplacementLeg
 				};
@@ -127,11 +129,11 @@ public sealed class PrivateVoiceConferenceService(IDispatcherQueueItemsRepositor
 	{
 		var item = await OwnedAsync(actor, itemId);
 		var state = Read(item);
-		if (!Connected(state))
+		if (!Connected(state) || state.CancelledReplacementLeg != null)
 			return Unavailable;
 		if (item.PrivateVoiceHandoffExpiresOn > Now)
 			return new(true, true, state.ReplacementJoined);
-		return new(ReviewedInviteAvailable() && await MatchAsync(item) != null, false, false);
+		return new(state.ReplacementLeg == null && ReviewedInviteAvailable() && await MatchAsync(item) != null, false, false);
 	}
 
 	public async Task<bool> InviteAsync(HostedDispatchLanguageApprovalActor actor, string itemId, CancellationToken token)
@@ -227,57 +229,104 @@ public sealed class PrivateVoiceConferenceService(IDispatcherQueueItemsRepositor
 		return state?.InviteToken != null && await ClearAsync(itemId, state.InviteToken, null, token);
 	}
 
+	public async Task<bool> TryBeginReporterFallbackAsync(string itemId, string bridge, string callSid, CancellationToken token)
+	{
+		for (var attempt = 0; attempt < 3; attempt++)
+		{
+			var item = await items.GetItemAsync(itemId);
+			var state = Read(item);
+			if (item?.IsPrivateVoice != true || item.ExternalReference != callSid || state?.Token != bridge || state.ReporterFallbackStarted)
+				return false;
+			if (await SaveAsync(item, state with { ReporterFallbackStarted = true, ReporterRedirectPending = false }, token))
+				return true;
+		}
+		throw new InvalidOperationException("The private conference fallback could not be recorded.");
+	}
+
 	public async Task<int> ReconcileAsync(CancellationToken token)
 	{
 		var changes = 0;
-		foreach (var item in await items.GetConferenceRecoveryItemsAsync(token) ?? [])
+		var now = Now;
+		var work = (await items.GetConferenceRecoveryItemsAsync(token) ?? []).Select(item => (Item: item, State: Read(item)))
+			.Where(entry => entry.State != null).ToArray();
+		var live = work.Where(entry => !entry.State.Ended && entry.State.StartedOn < now.AddSeconds(-30))
+			.OrderBy(entry => entry.Item.DispatcherQueueItemId, StringComparer.Ordinal).ToArray();
+		var offset = live.Length == 0 ? 0 : (int)((ulong)Interlocked.Add(ref _livenessCursor, LivenessChecksPerTick) % (ulong)live.Length);
+
+		foreach (var (item, state) in work)
 		{
 			token.ThrowIfCancellationRequested();
-			var state = Read(item);
-			if (state.InviteToken != null && item.PrivateVoiceHandoffExpiresOn <= Now)
+			if (state.InviteToken != null && item.PrivateVoiceHandoffExpiresOn <= now)
 			{
 				if (await ClearAsync(item.DispatcherQueueItemId, state.InviteToken, null, token))
 					changes++;
-				continue;
 			}
-			if (!state.Ended && state.StartedOn < Now.AddSeconds(-30))
-			{
-				var callerEnded = await carrier.IsCallTerminalAsync(item.ExternalReference, token);
-				var ownerEnded = await carrier.IsCallTerminalAsync(state.OwnerLeg, token);
-				if (callerEnded || ownerEnded || !Connected(state))
-				{
-					var ended = state with
-					{
-						Ended = true, ReporterRedirectPending = !callerEnded, OwnerReleasePending = !ownerEnded,
-						CancelledReplacementLeg = state.ReplacementLeg ?? state.CancelledReplacementLeg
-					};
-					ClearInvitation(item, ref ended);
-					if (!await SaveAsync(item, ended, token))
-						continue;
-					state = ended;
-					changes++;
-				}
-			}
-			if (await RecoverCarrierAsync(item, state, token))
+			else if (await RecoverCarrierAsync(item, state, token))
 				changes++;
+		}
+
+		for (var index = 0; index < Math.Min(live.Length, LivenessChecksPerTick); index++)
+		{
+			token.ThrowIfCancellationRequested();
+			var (item, state) = live[(offset + index) % live.Length];
+			var endedLegs = await Task.WhenAll(carrier.IsCallTerminalAsync(item.ExternalReference, token),
+				carrier.IsCallTerminalAsync(state.OwnerLeg, token));
+			if (!endedLegs[0] && !endedLegs[1] && Connected(state))
+				continue;
+			var ended = state with
+			{
+				Ended = true, ReporterRedirectPending = !endedLegs[0] && !state.ReporterFallbackStarted, OwnerReleasePending = !endedLegs[1],
+				CancelledReplacementLeg = state.ReplacementLeg ?? state.CancelledReplacementLeg
+			};
+			ClearInvitation(item, ref ended);
+			if (!await SaveAsync(item, ended, token))
+				continue;
+
+			changes++;
+			await NoteAsync(item, DispatcherQueueEventTypes.VoiceEnded, null, "The private conference ended.");
+			await RecoverCarrierAsync(item, ended, token);
 		}
 		return changes;
 	}
 
 	private async Task<bool> RecoverCarrierAsync(DispatcherQueueItem item, PrivateVoiceConference state, CancellationToken token)
 	{
-		var next = state;
-		if (state.ReporterRedirectPending &&
-			(await carrier.IsCallTerminalAsync(item.ExternalReference, token) ||
-				await carrier.RedirectCallAsync(item.ExternalReference, DispatcherVoiceRoutes.OverflowUrl(item.DispatcherQueueItemId), token)))
-			next = next with { ReporterRedirectPending = false };
-		if (state.OwnerReleasePending && await ReleaseLegAsync(state.OwnerLeg, token))
-			next = next with { OwnerReleasePending = false };
-		if (state.CancelledReplacementLeg != null && await ReleaseLegAsync(state.CancelledReplacementLeg, token))
-			next = next with { CancelledReplacementLeg = null };
-		if (state.PreviousLeg != null && await ReleaseLegAsync(state.PreviousLeg, token))
-			next = next with { PreviousLeg = null };
-		return next != state && await SaveAsync(item, next, token);
+		if (!state.ReporterRedirectPending && !state.OwnerReleasePending && state.CancelledReplacementLeg == null && state.PreviousLeg == null)
+			return false;
+		var current = await items.GetItemAsync(item.DispatcherQueueItemId);
+		var pending = Read(current);
+		if (pending?.Token != state.Token)
+			return false;
+
+		var redirected = pending.ReporterRedirectPending &&
+			(await carrier.IsCallTerminalAsync(current.ExternalReference, token) ||
+				await carrier.RedirectCallAsync(current.ExternalReference,
+					Url(DispatcherVoiceRoutes.ConferenceCallerExit, current.DispatcherQueueItemId, "bridge", pending.Token), token));
+		var ownerReleased = pending.OwnerReleasePending && await ReleaseLegAsync(pending.OwnerLeg, token);
+		var replacementReleased = pending.CancelledReplacementLeg != null && await ReleaseLegAsync(pending.CancelledReplacementLeg, token);
+		var previousReleased = pending.PreviousLeg != null && await ReleaseLegAsync(pending.PreviousLeg, token);
+		if (!redirected && !ownerReleased && !replacementReleased && !previousReleased)
+			return false;
+
+		using var reconcile = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+		for (var attempt = 0; attempt < 3; attempt++)
+		{
+			current = await items.GetItemAsync(item.DispatcherQueueItemId);
+			var latest = Read(current);
+			if (latest?.Token != pending.Token)
+				return false;
+
+			var next = latest with
+			{
+				ReporterRedirectPending = latest.ReporterRedirectPending && !(redirected && current.ExternalReference == item.ExternalReference),
+				OwnerReleasePending = latest.OwnerReleasePending && !(ownerReleased && latest.OwnerLeg == pending.OwnerLeg),
+				CancelledReplacementLeg = replacementReleased && latest.CancelledReplacementLeg == pending.CancelledReplacementLeg ? null : latest.CancelledReplacementLeg,
+				PreviousLeg = previousReleased && latest.PreviousLeg == pending.PreviousLeg ? null : latest.PreviousLeg
+			};
+			if (next == latest || await SaveAsync(current, next, reconcile.Token))
+				return true;
+		}
+		return false;
 	}
 
 	private async Task<bool> ReleaseLegAsync(string leg, CancellationToken token) =>

@@ -53,11 +53,14 @@ public sealed class HostedDispatchRecoveryTests
 			var reference = HostedDispatchAmbiguousSmsService.ReadReference(HostedDispatchAmbiguousSmsService.RecoveryCommand(account, master, sid));
 
 			(await service.StageAsync(account, sid, sender, master, original, default)).Should().Be(HostedDispatchSmsStagingResult.Staged);
+			(await service.ReadStagingAsync(account, sid, master, default)).Should().Be(HostedDispatchSmsStagingResult.PendingRecovery);
+			(await service.StageAsync(account, sid, sender, master, original, default)).Should().Be(HostedDispatchSmsStagingResult.PendingRecovery);
 			(await service.RecoverAsync(number, account, other.PhoneNumber, reference, default)).Should().Be(HostedDispatchSmsRecoveryResult.Rejected);
 			(await service.RecoverAsync(number, account, sender, reference, default)).Should().Be(HostedDispatchSmsRecoveryResult.Received);
 			(await service.RecoverAsync(number, account, sender, reference, default)).Should().Be(HostedDispatchSmsRecoveryResult.Received);
 			(await service.RecoverAsync(other, account, sender, reference, default)).Should().Be(HostedDispatchSmsRecoveryResult.Rejected);
 
+			(await service.ReadStagingAsync(account, sid, master, default)).Should().Be(HostedDispatchSmsStagingResult.Duplicate);
 			intake.Verify(i => i.ReceiveAsync(It.IsAny<IntakeEnvelope>(), default), Times.Once);
 			(await service.ReadRecoveredCallAsync(42, 123, default)).Should().ContainSingle(row => row.Original == original && row.ProviderMessageId == sid);
 			(await service.ReadRecoveredCallAsync(43, 123, default)).Should().BeEmpty();

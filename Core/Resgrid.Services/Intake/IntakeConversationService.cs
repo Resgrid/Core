@@ -246,6 +246,9 @@ namespace Resgrid.Services.Intake
 				nowUtc.AddHours(-Math.Max(1, IntakeConfig.ConversationReplyWindowHours)), optOut);
 		}
 
+		public Task<IReadOnlyList<IntakeConversation>> FindStopThreadsAsync(string participantAddress, string providerMessageId) =>
+			_messages.GetThreadsForInboundProviderIdAsync((int)IntakeChannelTypes.Sms, Participant(IntakeChannelTypes.Sms, participantAddress), providerMessageId);
+
 		public async Task<(IntakeConversation Thread, bool Recorded)> FindThreadForProviderMessageAsync(IntakeChannelTypes channelType, string participantAddress,
 			string providerMessageId)
 		{
@@ -313,8 +316,22 @@ namespace Resgrid.Services.Intake
 					return false;
 
 				var current = await LoadAsync(conversation.DepartmentId, conversation.IntakeConversationId);
-				if (current == null || !current.IsOpen)
+				if (current == null)
 					return false;
+
+				var originalOnly = IsHostedOriginalChoice(text);
+				if (!current.IsOpen)
+				{
+					if (!originalOnly || string.IsNullOrWhiteSpace(providerMessageId))
+						return false;
+					var prior = await _messages.GetForConversationAsync(current.DepartmentId, current.IntakeConversationId);
+					var linked = prior?.FirstOrDefault(row => row.Direction == (int)IntakeConversationMessageDirections.Inbound &&
+						row.CallNoteId.HasValue && string.Equals(row.ProviderMessageId, providerMessageId, StringComparison.OrdinalIgnoreCase));
+					if (linked == null)
+						return false;
+					await RecordOriginalChoiceAsync(current, linked, text);
+					return true;
+				}
 
 				var optOut = IntakeConversationTexts.IsOptOut(text);
 
@@ -343,7 +360,18 @@ namespace Resgrid.Services.Intake
 					var stored = known.LastOrDefault(m => m.Direction == (int)IntakeConversationMessageDirections.Inbound && !string.IsNullOrWhiteSpace(m.ProviderMessageId) &&
 						string.Equals(m.ProviderMessageId, message.ProviderMessageId, StringComparison.OrdinalIgnoreCase));
 					if (stored?.CallNoteId != null)
-						return await HostedOriginalAsync(current, stored, text);
+					{
+						recorded = true;
+						if (originalOnly)
+						{
+							await RecordOriginalChoiceAsync(current, stored, text);
+							if (current.LastInboundOn == null || current.LastInboundOn < stored.CreatedOn)
+								await FinishInboundAsync(current, stored);
+						}
+						else
+							await HostedOriginalAsync(current, stored, text);
+						return true;
+					}
 					if (stored == null || stored.CallNoteId.HasValue)
 						return true;
 					message = stored;
@@ -379,33 +407,50 @@ namespace Resgrid.Services.Intake
 				}
 
 				recorded = true;
-				var originalOnly = IsHostedOriginalChoice(text);
-				if (originalOnly && !await HostedOriginalAsync(current, message, text))
-					return false;
-				await _conversations.TouchAsync(current.IntakeConversationId, current.DepartmentId, message.CreatedOn, message.CreatedOn, CancellationToken.None);
-				current.LastActivityOn = message.CreatedOn;
-				current.LastInboundOn = message.CreatedOn;
-
-				await PublishAsync(current);
-				foreach (var router in Routers())
-					await CallRouterAsync(router, nameof(IIntakeConversationRouter.OnParticipantMessageAsync),
-						async token => { await router.OnParticipantMessageAsync(current, message, token); return true; }, false);
-
-				if (current.Handler == (int)IntakeConversationHandlers.Assistant)
-					await QueueTurnAsync(current, message.IntakeConversationMessageId);
+				if (originalOnly)
+					await RecordOriginalChoiceAsync(current, message, text);
+				await FinishInboundAsync(current, message);
 
 				if (!originalOnly)
 					await HostedOriginalAsync(current, message, text);
 
 				return true;
 			}
-			catch (Exception ex)
+			catch (Exception ex) when (ex is not HostedOriginalChoicePendingException)
 			{
 				Framework.Logging.LogException(ex, recorded
 					? $"Intake conversation {conversation?.IntakeConversationId}: a reply from the caller was noted on the call, but a later step failed."
 					: $"Intake conversation {conversation?.IntakeConversationId}: a reply from the caller could not be handled.");
 				return recorded;
 			}
+		}
+
+		private async Task FinishInboundAsync(IntakeConversation conversation, IntakeConversationMessage message)
+		{
+			await _conversations.TouchAsync(conversation.IntakeConversationId, conversation.DepartmentId, message.CreatedOn, message.CreatedOn, CancellationToken.None);
+			if (message.CreatedOn > conversation.LastActivityOn)
+				conversation.LastActivityOn = message.CreatedOn;
+			if (conversation.LastInboundOn == null || message.CreatedOn > conversation.LastInboundOn)
+				conversation.LastInboundOn = message.CreatedOn;
+
+			await PublishAsync(conversation);
+			foreach (var router in Routers())
+				await CallRouterAsync(router, nameof(IIntakeConversationRouter.OnParticipantMessageAsync),
+					async token => { await router.OnParticipantMessageAsync(conversation, message, token); return true; }, false);
+
+			if (conversation.Handler == (int)IntakeConversationHandlers.Assistant)
+				await QueueTurnAsync(conversation, message.IntakeConversationMessageId);
+		}
+
+		private async Task RecordOriginalChoiceAsync(IntakeConversation conversation, IntakeConversationMessage message, string text)
+		{
+			if (!await HostedOriginalAsync(conversation, message, text))
+				throw new HostedOriginalChoicePendingException(conversation);
+		}
+
+		internal sealed class HostedOriginalChoicePendingException(IntakeConversation conversation) : Exception("The linked SMS choice must be retried.")
+		{
+			public IntakeConversation Conversation { get; } = conversation;
 		}
 
 		#endregion Start and inbound
@@ -428,10 +473,13 @@ namespace Resgrid.Services.Intake
 			}
 		}
 
-		private static bool IsHostedOriginalChoice(string text) =>
+		internal static bool IsHostedOriginalChoice(string text) =>
 			text?.TrimStart().StartsWith("ORIGINAL ", StringComparison.OrdinalIgnoreCase) == true;
 
 		#region Reads
+
+		public Task<IReadOnlyList<IntakeConversation>> GetByIdsAsync(int departmentId, IReadOnlyList<string> conversationIds, CancellationToken token) =>
+			_conversations.GetByIdsAsync(departmentId, conversationIds, token);
 
 		public Task<IntakeConversation> GetByIdAsync(int departmentId, string conversationId) => LoadAsync(departmentId, conversationId);
 
@@ -1143,17 +1191,21 @@ namespace Resgrid.Services.Intake
 					result = (reviewedPermission == null && !languageNotice
 						? await _sms.SendAsync(conversation.ParticipantAddress, text, conversation.DepartmentId, maxLength, CancellationToken.None)
 						: await _sms.SendReviewedAsync(conversation.ParticipantAddress, text, conversation.DepartmentId, maxLength, statusCallback, CancellationToken.None))
-						?? new IntakeSmsSendResult { Error = "NoResult" };
+						?? new IntakeSmsSendResult { Error = "NoResult", SubmissionUnconfirmed = true };
 					if (languageNotice && result.Success && !string.Equals(result.WireText, text, StringComparison.Ordinal))
-						result = new IntakeSmsSendResult { Error = "LanguageNoticeChanged", ProviderMessageId = result.ProviderMessageId };
+						result = new IntakeSmsSendResult { Error = "LanguageNoticeChanged", SubmissionUnconfirmed = true, ProviderMessageId = result.ProviderMessageId };
 				}
 				catch (Exception ex)
 				{
 					Framework.Logging.LogException(ex, $"Intake conversation {conversation.IntakeConversationId}: the text could not be sent.");
-					result = new IntakeSmsSendResult { Error = ex.GetType().Name };
+					result = new IntakeSmsSendResult { Error = ex.GetType().Name, SubmissionUnconfirmed = true };
 				}
 
-				message.Status = (int)(result.Success ? IntakeConversationMessageStatuses.Sent : IntakeConversationMessageStatuses.Failed);
+				var status = result.Success ? IntakeConversationMessageStatuses.Sent : IntakeConversationMessageStatuses.Failed;
+				if ((languageNotice || reviewedPermission != null) && (result.SubmissionUnconfirmed ||
+					result.Success && string.IsNullOrWhiteSpace(result.ProviderMessageId)))
+					status = IntakeConversationMessageStatuses.Unconfirmed;
+				message.Status = (int)status;
 				message.ProviderMessageId = Cap(result.ProviderMessageId, 256);
 				message.Error = result.Success ? null : Cap(result.Error ?? "Failed", 1000);
 				message.SentOn = result.Success ? Stamp() : (DateTime?)null;

@@ -2,6 +2,7 @@ using FluentMigrator;
 
 namespace Resgrid.Providers.Migrations.Migrations;
 
+// Online index construction runs outside a schema transaction. Up and Down are safe to rerun after an interrupted statement.
 [Migration(483, TransactionBehavior.None)]
 public sealed class M0483_AddPrivateDeskConference : Migration
 {

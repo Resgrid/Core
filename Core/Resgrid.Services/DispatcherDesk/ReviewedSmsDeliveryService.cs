@@ -68,7 +68,7 @@ public sealed class ReviewedSmsDeliveryService(IHostedDispatchLanguageEvidenceRe
 			};
 			if (state == current.State)
 				return;
-			if (await SaveAsync(departmentId, id, current with { Revision = current.Revision + 1, State = state, CarrierId = carrierId }, token))
+			if (await SaveAsync(departmentId, id, current with { Revision = checked(current.Revision + 1), State = state, CarrierId = carrierId }, token))
 				return;
 		}
 		throw new InvalidOperationException("The reviewed SMS callback could not be recorded.");

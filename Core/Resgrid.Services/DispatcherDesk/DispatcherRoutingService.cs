@@ -179,7 +179,8 @@ namespace Resgrid.Services
 			catch (Exception error) when (item.IsPrivateVoice && (error is not OperationCanceledException || !cancellationToken.IsCancellationRequested))
 			{
 				// The inbound webhook must serve this item's route after insertion, even if publishing or offering it failed.
-				Framework.Logging.LogError(error, $"Private desk voice item {item.DispatcherQueueItemId} was saved, but dispatch notification could not finish.");
+				Framework.Logging.LogStructuredError(error, "{Operation} failed after saving private desk voice item {DispatcherQueueItemId}.",
+					nameof(FinishEnqueueAsync), item.DispatcherQueueItemId);
 				return new DispatcherRouteResult { Outcome = DispatcherRouteOutcomes.Queued, Item = item, UserId = item.AssignedUserId };
 			}
 		}
@@ -931,12 +932,25 @@ namespace Resgrid.Services
 			var available = await _presenceService.GetRoutableAsync(departmentId, now);
 			if (snapshot == null || available == null)
 				return;
+			var threadIds = assigned.Select(DispatcherRoutingPolicy.IntakeConversationIdOf).Where(id => id != null)
+				.Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+			var threads = threadIds.Length == 0 || IntakeConversations == null ? [] :
+				await IntakeConversations.GetByIdsAsync(departmentId, threadIds, token) ?? [];
+			var byId = threads.ToDictionary(thread => thread.IntakeConversationId, StringComparer.OrdinalIgnoreCase);
 			foreach (var item in assigned)
 			{
-				var threadId = DispatcherRoutingPolicy.IntakeConversationIdOf(item);
-				var thread = threadId != null && IntakeConversations != null ? await IntakeConversations.GetByIdAsync(departmentId, threadId) : null;
-				if (await IsPrivateNumberReportAsync(item, thread))
-					await _languageAvailability.Value.ObserveAsync(item, FindLanguageMatch(item, snapshot, available)?.UserId, now, token);
+				try
+				{
+					var threadId = DispatcherRoutingPolicy.IntakeConversationIdOf(item);
+					var thread = threadId == null ? null : byId.GetValueOrDefault(threadId);
+					if (await IsPrivateNumberReportAsync(item, thread))
+						await _languageAvailability.Value.ObserveAsync(item, FindLanguageMatch(item, snapshot, available)?.UserId, now, token);
+				}
+				catch (Exception error) when (error is not OperationCanceledException || !token.IsCancellationRequested)
+				{
+					Logging.LogStructuredError(error, "{Operation} failed for dispatcher queue item {DispatcherQueueItemId}.",
+						nameof(CheckLanguageAvailabilityAsync), item.DispatcherQueueItemId);
+				}
 			}
 		}
 

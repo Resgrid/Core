@@ -217,6 +217,7 @@ namespace Resgrid.Model
 		/// A <see cref="IntakeMessageStates.Duplicate"/> whose first delivery is still being processed (or a failed attempt is being
 		/// retried) and has no call yet: the transport should ask the provider to deliver again later rather than acknowledge it.
 		/// </summary>
+		public const string ConversationChoicePending = "ConversationChoicePending";
 		public const string DuplicateInProgress = "DuplicateInProgress";
 	}
 

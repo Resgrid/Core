@@ -568,7 +568,7 @@ namespace Resgrid.Web.Services.Controllers
 
 			// Failed without a call: nothing holds the text (IntakeService keeps a call it saved as CallCreated, never Failed). A duplicate whose
 			// first delivery has no call yet (still running, or failed and not retried) is no proof either: the same 503, never an acknowledgement.
-			if (result == null || result.State == IntakeMessageStates.Failed && !result.CallId.HasValue ||
+			if (result == null || result.State == IntakeMessageStates.Failed && (!result.CallId.HasValue || result.Reason == IntakeResultReasons.ConversationChoicePending) ||
 				result.State == IntakeMessageStates.Duplicate && result.Reason == IntakeResultReasons.DuplicateInProgress)
 				return DedicatedNumberTexts.Failed;
 
@@ -621,7 +621,22 @@ namespace Resgrid.Web.Services.Controllers
 			try
 			{
 				if (isMaster)
+				{
+					if (!stop && _ambiguousSms != null)
+					{
+						var staged = await _ambiguousSms.ReadStagingAsync(request.AccountSid, request.MessageSid,
+							IntakeChannelAddresses.PhoneNumber(request.To), HttpContext?.RequestAborted ?? CancellationToken.None);
+						if (staged.HasValue)
+							return staged == HostedDispatchSmsStagingResult.PendingRecovery ? ConversationReplies.Unassigned : ConversationReplies.Handled;
+					}
 					candidates = await _intakeConversationOperations.GetSmsReplyCandidatesAsync(sender, request.To, DateTime.UtcNow, stop);
+					if (stop)
+					{
+						var recorded = await _intakeConversationOperations.FindStopThreadsAsync(sender, request.MessageSid);
+						candidates = (recorded ?? []).Concat(candidates ?? []).Where(candidate => IsConversationReplyNumber(request.To, candidate))
+							.DistinctBy(candidate => candidate.IntakeConversationId, StringComparer.OrdinalIgnoreCase).ToList();
+					}
+				}
 				thread = candidates == null ? await _intakeConversations.FindOpenForReplyAsync(IntakeChannelTypes.Sms, sender, DateTime.UtcNow) :
 					candidates.Count == 1 && candidates[0].IsOpen && !candidates[0].OptedOut ? candidates[0] : null;
 			}
@@ -638,7 +653,11 @@ namespace Resgrid.Web.Services.Controllers
 			{
 				var optedOut = true;
 				foreach (var candidate in candidates)
-					optedOut &= await _intakeConversations.HandleParticipantMessageAsync(candidate, request.MessageSid, request.Body, DateTime.UtcNow, CancellationToken.None);
+				{
+					optedOut &= candidate.IsOpen
+						? await _intakeConversations.HandleParticipantMessageAsync(candidate, request.MessageSid, request.Body, DateTime.UtcNow, CancellationToken.None)
+						: await _intakeConversationOperations.CompleteOptOutAsync(candidate);
+				}
 				return optedOut ? ConversationReplies.OptedOut : ConversationReplies.Retry;
 			}
 
@@ -676,7 +695,20 @@ namespace Resgrid.Web.Services.Controllers
 					if (!bound.Recorded)
 						return ConversationReplies.None;
 					if (!stop)
-						return ConversationReplies.Handled;
+					{
+						if (request.Body?.TrimStart().StartsWith("ORIGINAL ", StringComparison.OrdinalIgnoreCase) != true)
+							return ConversationReplies.Handled;
+						try
+						{
+							return await _intakeConversations.HandleParticipantMessageAsync(bound.Thread, request.MessageSid, request.Body, DateTime.UtcNow, CancellationToken.None)
+								? ConversationReplies.Handled : ConversationReplies.Retry;
+						}
+						catch (Exception ex)
+						{
+							Framework.Logging.LogException(ex, "The recorded SMS language choice could not be applied.");
+							return ConversationReplies.Retry;
+						}
+					}
 					return await _intakeConversationOperations.CompleteOptOutAsync(bound.Thread) ? ConversationReplies.OptedOut : ConversationReplies.Retry;
 				}
 
@@ -692,7 +724,7 @@ namespace Resgrid.Web.Services.Controllers
 						IntakeChannelAddresses.PhoneNumber(request.To), request.Body, HttpContext?.RequestAborted ?? CancellationToken.None);
 					return staged switch
 					{
-						HostedDispatchSmsStagingResult.Staged => ConversationReplies.Unassigned,
+						HostedDispatchSmsStagingResult.Staged or HostedDispatchSmsStagingResult.PendingRecovery => ConversationReplies.Unassigned,
 						HostedDispatchSmsStagingResult.Duplicate => ConversationReplies.Handled,
 						_ => ConversationReplies.Retry
 					};

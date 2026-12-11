@@ -67,16 +67,25 @@ namespace Resgrid.Workers.Console.Tasks
 			{
 				using var scope = beginScope();
 				var purged = await scope.Resolve<IIntakeService>().PurgeExpiredAsync(nowUtc, cancellationToken);
-				var smsStaging = scope.ResolveOptional<IHostedDispatchAmbiguousSmsService>();
-				var expiredSms = smsStaging == null ? 0 : await smsStaging.ExpireAsync(nowUtc, cancellationToken);
-				if (expiredSms > 0)
-					logger?.LogInformation("IntakeMaintenance::Expired {Count} unassigned SMS replies", expiredSms);
 				if (purged.Messages > 0 || purged.VoiceSessions > 0)
 					logger?.LogInformation("IntakeMaintenance::Purged {Messages} intake message(s) and {Sessions} voice session(s)", purged.Messages, purged.VoiceSessions);
 			}
 			catch (Exception ex) when (!(ex is OperationCanceledException && cancellationToken.IsCancellationRequested))
 			{
 				Resgrid.Framework.Logging.LogException(ex, "Intake maintenance purge");
+			}
+
+			try
+			{
+				using var scope = beginScope();
+				var smsStaging = scope.ResolveOptional<IHostedDispatchAmbiguousSmsService>();
+				var expired = smsStaging == null ? 0 : await smsStaging.ExpireAsync(nowUtc, cancellationToken);
+				if (expired > 0)
+					logger?.LogInformation("IntakeMaintenance::Expired {Count} unassigned SMS replies", expired);
+			}
+			catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
+			{
+				Resgrid.Framework.Logging.LogException(ex, "Unassigned SMS expiry");
 			}
 
 			if (Resgrid.Config.HostedDispatchLanguageConfig.ClosedCallEvidenceRetentionDays > 0)

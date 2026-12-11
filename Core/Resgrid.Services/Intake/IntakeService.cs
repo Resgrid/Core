@@ -198,7 +198,20 @@ namespace Resgrid.Services.Intake
 					envelope.ChannelType == IntakeChannelTypes.Sms && IntakeConfig.ConversationsEnabled;
 				if (conversational)
 				{
-					var joined = await JoinOpenConversationAsync(channel, envelope, cancellationToken);
+					IntakeConversation joined;
+					try
+					{
+						joined = await JoinOpenConversationAsync(channel, envelope, cancellationToken);
+					}
+					catch (IntakeConversationService.HostedOriginalChoicePendingException pending)
+					{
+						await SafeCompleteAsync(message.IntakeMessageId, IntakeMessageStates.Failed, null, IntakeResultReasons.ConversationChoicePending, now);
+						result.State = IntakeMessageStates.Failed;
+						result.CallId = pending.Conversation.CallId;
+						result.IntakeConversationId = pending.Conversation.IntakeConversationId;
+						result.Reason = IntakeResultReasons.ConversationChoicePending;
+						return result;
+					}
 					// A request cancelled while the text was joining its thread ends here (the claim is released for the provider's
 					// retry, which finds the text on the thread if it got there), never with a pending call built for a cancelled request.
 					if (joined == null)
@@ -960,8 +973,19 @@ namespace Resgrid.Services.Intake
 		/// </summary>
 		private async Task<IntakeConversation> JoinOpenConversationAsync(IntakeChannel channel, IntakeEnvelope envelope, CancellationToken cancellationToken)
 		{
+			var originalOnly = IntakeConversationService.IsHostedOriginalChoice(envelope.Body);
 			try
 			{
+				if (originalOnly)
+				{
+					var bound = await _conversationOperations.FindThreadForProviderMessageAsync(IntakeChannelTypes.Sms, envelope.Sender, envelope.ProviderMessageId);
+					if (bound is { Recorded: true, Thread: { } existing } && existing.DepartmentId == channel.DepartmentId)
+					{
+						if (!await _conversations.HandleParticipantMessageAsync(existing, envelope.ProviderMessageId, envelope.Body, envelope.ReceivedOnUtc, cancellationToken))
+							throw new IntakeConversationService.HostedOriginalChoicePendingException(existing);
+						return existing;
+					}
+				}
 				var thread = await _conversationOperations.GetOpenForParticipantAsync(channel.DepartmentId, IntakeChannelTypes.Sms, envelope.Sender);
 				if (thread == null)
 					return null;
@@ -978,7 +1002,7 @@ namespace Resgrid.Services.Intake
 					? thread
 					: null;
 			}
-			catch (Exception ex) when (!(ex is OperationCanceledException && cancellationToken.IsCancellationRequested))
+			catch (Exception ex) when (!originalOnly && !(ex is OperationCanceledException && cancellationToken.IsCancellationRequested))
 			{
 				// The text is never lost: it becomes a pending call of its own.
 				Framework.Logging.LogException(ex, $"Intake conversation lookup failed for channel {channel.IntakeChannelId}.");

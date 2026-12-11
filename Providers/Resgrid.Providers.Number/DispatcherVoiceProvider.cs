@@ -97,6 +97,7 @@ namespace Resgrid.Providers.NumberProvider
 
 		public async Task<bool> IsCallTerminalAsync(string callSid, CancellationToken cancellationToken = default)
 		{
+			cancellationToken.ThrowIfCancellationRequested();
 			if (string.IsNullOrWhiteSpace(callSid))
 				return true;
 
@@ -134,12 +135,13 @@ namespace Resgrid.Providers.NumberProvider
 			}
 		}
 
-		public async Task<bool> AnnounceToParticipantAsync(string conferenceSid, string callSid, string audioUrl, CancellationToken cancellationToken = default)
+		public async Task<DispatcherAnnouncementSubmission> AnnounceToParticipantAsync(string conferenceSid, string callSid, string audioUrl, CancellationToken cancellationToken = default)
 		{
 			if (!Uri.TryCreate(audioUrl, UriKind.Absolute, out var audio) || audio.Scheme != Uri.UriSchemeHttps ||
 				string.IsNullOrWhiteSpace(conferenceSid) || string.IsNullOrWhiteSpace(callSid) || cancellationToken.IsCancellationRequested)
-				return false;
+				return DispatcherAnnouncementSubmission.NotSent;
 
+			var possibleSubmission = false;
 			try
 			{
 				TwilioClient.Init(Config.NumberProviderConfig.TwilioAccountSid, Config.NumberProviderConfig.TwilioAuthToken);
@@ -147,13 +149,22 @@ namespace Resgrid.Providers.NumberProvider
 				{
 					AnnounceUrl = audio, AnnounceMethod = "POST"
 				};
+				if (cancellationToken.IsCancellationRequested)
+					return DispatcherAnnouncementSubmission.NotSent;
+				possibleSubmission = true;
 				var participant = await Twilio.Rest.Api.V2010.Account.Conference.ParticipantResource.UpdateAsync(request)
 					.WaitAsync(TimeSpan.FromSeconds(4), cancellationToken);
-				return participant?.CallSid == callSid;
+				return participant?.CallSid == callSid
+					? DispatcherAnnouncementSubmission.Accepted : DispatcherAnnouncementSubmission.Unconfirmed;
 			}
-			catch (Exception error) when (error is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
+			catch (Twilio.Exceptions.ApiException error) when (error.Status is >= 400 and < 500 and not 408)
 			{
-				return false;
+				return DispatcherAnnouncementSubmission.NotSent;
+			}
+			catch (Exception error)
+			{
+				Resgrid.Framework.Logging.LogError($"Dispatcher announcement submission could not be confirmed ({error.GetType().Name}).");
+				return possibleSubmission ? DispatcherAnnouncementSubmission.Unconfirmed : DispatcherAnnouncementSubmission.NotSent;
 			}
 		}
 

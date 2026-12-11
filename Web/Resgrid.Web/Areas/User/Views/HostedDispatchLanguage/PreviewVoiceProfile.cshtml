@@ -17,10 +17,10 @@
 			@if (!profile.HasGuidedQuestions)
 			{
 				<p>@localizer["VoiceProfile.Standalone"]</p>
-				@foreach (var notice in new[] { profile.CaptionsNotice, profile.SpokenReplyNotice }.Where(item => item != null))
-				{
-					<p>@notice.Text <a href="@notice.AudioUrl" rel="noreferrer noopener" target="_blank">@localizer["VoiceProfile.ConsentAudio"]</a></p>
-				}
+			}
+			@foreach (var notice in new[] { profile.ProcessingNotice, profile.RecordingNotice, profile.CaptionsNotice, profile.SpokenReplyNotice }.Where(item => item != null))
+			{
+				<p>@notice.Text <a href="@notice.AudioUrl" rel="noreferrer noopener" target="_blank">@localizer["VoiceProfile.ConsentAudio"]</a></p>
 			}
 			<ol>
 				@for (var index = 0; index < profile.Questions.Length; index++)

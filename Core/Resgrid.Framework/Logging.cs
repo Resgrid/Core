@@ -92,6 +92,12 @@ namespace Resgrid.Framework
 			Console.WriteLine(exception.ToString() + $" {extraMessage}");
 		}
 
+		public static void LogStructuredError(Exception exception, string messageTemplate, params object[] properties)
+		{
+			Initialize(null);
+			_logger?.Error(exception, messageTemplate, properties);
+		}
+
 		private static string BuildExceptionMessage(Exception exception, string extraMessage, string correlationId,
 			string callerFilePath, string callerMemberName, int callerLineNumber)
 		{

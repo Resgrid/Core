@@ -120,6 +120,20 @@ namespace Resgrid.Repositories.DataRepository
 			return QueryFirstOrDefaultAsync<IntakeConversation>(sql, new { DepartmentId = departmentId, CallId = callId });
 		}
 
+		public async Task<IReadOnlyList<IntakeConversation>> GetByIdsAsync(int departmentId, IReadOnlyList<string> conversationIds, CancellationToken token)
+		{
+			var matches = new List<IntakeConversation>();
+			foreach (var batch in conversationIds.Where(id => !string.IsNullOrWhiteSpace(id)).Select(id => id.ToLowerInvariant()).Distinct().Chunk(250))
+			{
+				var filter = IsPostgres ? $"= ANY({P}Ids)" : $"IN {P}Ids";
+				var rows = await QueryAsync<IntakeConversation>(
+					$"SELECT * FROM {Tbl(Table)} WHERE {Col("DepartmentId")} = {P}Department AND LOWER({Col("IntakeConversationId")}) {filter}",
+					new { Department = departmentId, Ids = batch }, token);
+				matches.AddRange(rows);
+			}
+			return matches;
+		}
+
 		public async Task<IReadOnlyList<IntakeConversation>> GetAllForCallAsync(int departmentId, int callId, int take, CancellationToken token)
 		{
 			var paging = IsPostgres ? $"LIMIT {P}Take" : $"OFFSET 0 ROWS FETCH NEXT {P}Take ROWS ONLY";
@@ -365,6 +379,23 @@ namespace Resgrid.Repositories.DataRepository
 				new { Id = conversationId, DepartmentId = departmentId });
 
 			return rows?.ToList() ?? new List<IntakeConversationMessage>();
+		}
+
+		public async Task<IReadOnlyList<IntakeConversation>> GetThreadsForInboundProviderIdAsync(int channelType, string participantAddress, string providerMessageId)
+		{
+			if (string.IsNullOrWhiteSpace(participantAddress) || string.IsNullOrWhiteSpace(providerMessageId))
+				return [];
+
+			var rows = await QueryAsync<IntakeConversation>(
+				$"SELECT c.* FROM {Tbl("IntakeConversations")} c INNER JOIN {Tbl(Table)} m ON c.{Col("IntakeConversationId")} = m.{Col("IntakeConversationId")} " +
+				$"WHERE c.{Col("ChannelType")} = {P}ChannelType AND c.{Col("ParticipantAddress")} = {CaseInsensitive("Participant")} " +
+				$"AND m.{Col("ProviderMessageId")} = {P}ProviderId AND m.{Col("Direction")} = {P}Inbound",
+				new
+				{
+					ChannelType = channelType, Participant = participantAddress, ProviderId = Cap(providerMessageId.Trim(), 256),
+					Inbound = (int)IntakeConversationMessageDirections.Inbound
+				});
+			return rows?.ToList() ?? [];
 		}
 
 		public Task<IntakeConversationMessage> GetInboundByProviderIdAsync(int channelType, string participantAddress, string providerMessageId)

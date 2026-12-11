@@ -6,6 +6,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Dapper;
+using Resgrid.Config;
 using Resgrid.Model;
 using Resgrid.Model.Repositories;
 using Resgrid.Model.Repositories.Connection;
@@ -587,6 +588,7 @@ namespace Resgrid.Repositories.DataRepository
 			var departments = await QueryAsync<int>($"SELECT DISTINCT {Col("DepartmentId")} FROM {Tbl(Table)} WHERE {old} ORDER BY {Col("DepartmentId")}",
 				new { Before = cutoff }, cancellationToken);
 			var unheld = $"{old} AND {Col("DepartmentId")} = {P}DepartmentId AND NOT EXISTS ({CurrentHoldQuery()})";
+			var backfill = IntakeConfig.GetRestrictedRecordingBackfillDepartments().ToHashSet();
 			var purged = 0;
 			foreach (var departmentId in departments)
 			{
@@ -596,7 +598,18 @@ namespace Resgrid.Repositories.DataRepository
 					if (ownsTransaction)
 						await UnitOfWork.CreateOrGetConnectionAsync(cancellationToken);
 					await LockRecordsDepartmentAsync(departmentId, cancellationToken, requireExisting: false);
-					purged += await PurgeSessionsAsync(unheld, new { Before = cutoff, DepartmentId = departmentId }, keepCarrierCleanup, cancellationToken);
+					var parameters = new { Before = cutoff, DepartmentId = departmentId };
+					var filter = unheld;
+					if (backfill.Contains(departmentId))
+					{
+						// Keep the verified attachment pointer across worker batches while the ordinary transcript expires.
+						var hasAttachment = $"EXISTS (SELECT 1 FROM {Tbl("CallAttachments")} a WHERE a.{Col("CallAttachmentId")} = " +
+							$"{Col(Table)}.{Col("RecordingCallAttachmentId")} AND a.{Col("CallId")} = {Col(Table)}.{Col("CallId")})";
+						await ExecuteAsync($"UPDATE {Tbl(Table)} SET {Col("AnswersJson")} = NULL WHERE {unheld} AND {hasAttachment} AND {Col("AnswersJson")} IS NOT NULL",
+							parameters, cancellationToken);
+						filter += $" AND NOT {hasAttachment}";
+					}
+					purged += await PurgeSessionsAsync(filter, parameters, keepCarrierCleanup, cancellationToken);
 					if (ownsTransaction)
 						await UnitOfWork.CommitChangesAsync(cancellationToken);
 				}

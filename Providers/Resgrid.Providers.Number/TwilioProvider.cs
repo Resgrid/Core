@@ -211,15 +211,64 @@ namespace Resgrid.Providers.NumberProvider
 			private static string Blank(string value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 		}
 
+		public async Task<PrivateVoiceFallbackStatus> VerifyPrivateVoiceFallbackAsync(string providerNumberId, string phoneNumber, bool repair,
+			CancellationToken token)
+		{
+			var target = DedicatedNumberCarrierSettings.VoiceFallbackUrl();
+			var primary = DedicatedNumberCarrierSettings.VoiceUrl();
+			var account = Config.NumberProviderConfig.TwilioAccountSid;
+			if (target == null || primary == null || string.IsNullOrWhiteSpace(account) || string.IsNullOrWhiteSpace(Config.NumberProviderConfig.TwilioAuthToken))
+				return PrivateVoiceFallbackStatus.NotConfigured;
+			if (providerNumberId is not { Length: 34 } || !providerNumberId.StartsWith("PN", StringComparison.Ordinal) ||
+				!providerNumberId.Skip(2).All(char.IsAsciiHexDigit))
+				return PrivateVoiceFallbackStatus.NumberUnavailable;
+
+			try
+			{
+				var client = new Twilio.Clients.TwilioRestClient(account, Config.NumberProviderConfig.TwilioAuthToken);
+				var carrier = await IncomingPhoneNumberResource.FetchAsync(pathSid: providerNumberId, pathAccountSid: account, client: client)
+					.WaitAsync(TimeSpan.FromSeconds(3), token);
+				if (carrier?.Sid != providerNumberId || carrier.AccountSid != account || carrier.PhoneNumber?.ToString() != phoneNumber)
+					return PrivateVoiceFallbackStatus.NumberUnavailable;
+				if (carrier.VoiceUrl != primary || !string.Equals(carrier.VoiceMethod?.ToString(), DedicatedNumberCarrierSettings.VoiceMethod, StringComparison.OrdinalIgnoreCase) ||
+					!string.IsNullOrWhiteSpace(carrier.VoiceApplicationSid) || !string.IsNullOrWhiteSpace(carrier.TrunkSid))
+					return PrivateVoiceFallbackStatus.CustomCarrierRouting;
+				if (carrier.VoiceFallbackUrl == target && string.Equals(carrier.VoiceFallbackMethod?.ToString(), "POST", StringComparison.OrdinalIgnoreCase))
+					return PrivateVoiceFallbackStatus.Verified;
+				if (carrier.VoiceFallbackUrl != null && carrier.VoiceFallbackUrl != target &&
+					carrier.VoiceFallbackUrl.AbsolutePath != target.AbsolutePath)
+					return PrivateVoiceFallbackStatus.CustomCarrierRouting;
+				if (!repair)
+					return PrivateVoiceFallbackStatus.NeedsRepair;
+
+				var updated = await IncomingPhoneNumberResource.UpdateAsync(pathSid: providerNumberId, pathAccountSid: account, client: client,
+					voiceFallbackUrl: target, voiceFallbackMethod: DedicatedNumberCarrierSettings.VoiceFallbackMethod).WaitAsync(TimeSpan.FromSeconds(3), token);
+				return updated?.Sid == providerNumberId && updated.VoiceFallbackUrl == target &&
+					string.Equals(updated.VoiceFallbackMethod?.ToString(), "POST", StringComparison.OrdinalIgnoreCase)
+					? PrivateVoiceFallbackStatus.Verified : PrivateVoiceFallbackStatus.Unconfirmed;
+			}
+			catch (Exception ex) when (ex is not OperationCanceledException || !token.IsCancellationRequested)
+			{
+				Resgrid.Framework.Logging.LogWarning($"Private voice carrier configuration could not be confirmed ({ex.GetType().Name}).");
+				return PrivateVoiceFallbackStatus.Unconfirmed;
+			}
+		}
+
 		public async Task<CarrierNumberPurchase> PurchaseDedicatedNumberAsync(string phoneNumber, string countryCode, string friendlyName,
 			CancellationToken cancellationToken = default)
 		{
 			var result = new CarrierNumberPurchase { Provider = DedicatedNumberCarrierSettings.Provider };
 			var smsUrl = DedicatedNumberCarrierSettings.SmsUrl();
 			var voiceUrl = DedicatedNumberCarrierSettings.VoiceUrl();
+			var fallbackUrl = DedicatedNumberCarrierSettings.VoiceFallbackUrl();
 			if (smsUrl == null || voiceUrl == null)
 			{
 				result.Error = "SystemBehaviorConfig.ResgridApiBaseUrl is not an absolute https URL.";
+				return result;
+			}
+			if (!string.IsNullOrWhiteSpace(Config.NumberProviderConfig.TwilioPrivateVoiceFallbackOrigin) && fallbackUrl == null)
+			{
+				result.Error = "The private voice fallback must use an independent HTTPS origin.";
 				return result;
 			}
 
@@ -234,6 +283,7 @@ namespace Resgrid.Providers.NumberProvider
 				var created = await IncomingPhoneNumberResource.CreateAsync(phoneNumber: new PhoneNumber(phoneNumber), friendlyName: name,
 					smsUrl: smsUrl, smsMethod: DedicatedNumberCarrierSettings.SmsMethod,
 					voiceUrl: voiceUrl, voiceMethod: DedicatedNumberCarrierSettings.VoiceMethod,
+					voiceFallbackUrl: fallbackUrl, voiceFallbackMethod: fallbackUrl == null ? null : DedicatedNumberCarrierSettings.VoiceFallbackMethod,
 					bundleSid: DedicatedNumberCarrierSettings.BundleSidFor(countryCode));
 
 				if (created == null || string.IsNullOrWhiteSpace(created.Sid))

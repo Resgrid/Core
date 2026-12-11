@@ -196,6 +196,8 @@ namespace Resgrid.Services.Intake
 				// that conversation as a note on its call; no second pending call. A conversation whose call ended does not count.
 				var conversational = envelope.OpensConversation && !envelope.RecoveredSmsDepartmentId.HasValue &&
 					envelope.ChannelType == IntakeChannelTypes.Sms && IntakeConfig.ConversationsEnabled;
+				var separateThread = envelope.OpensSeparateSmsThread && envelope.RecoveredSmsDepartmentId == channel.DepartmentId &&
+					envelope.ChannelType == IntakeChannelTypes.Sms && IntakeConfig.ConversationsEnabled && IntakeConfig.SeparateSmsThreadsEnabled;
 				if (conversational)
 				{
 					IntakeConversation joined;
@@ -317,21 +319,21 @@ namespace Resgrid.Services.Intake
 					await PutChatOnDeskAsync(envelope, saved);
 
 				// As the v4 pending path: dispatcher screens refresh; "call added" (chat channel, workflows, field apps) waits for dispatch.
-				var hasPrivateSmsPreference = conversational && envelope.PrivateSmsLanguage != null;
-				if (!hasPrivateSmsPreference)
+				var privateTextRouting = separateThread || conversational && envelope.PrivateSmsLanguage != null;
+				if (!privateTextRouting)
 					_events.SendMessage(new CallUpdatedEvent { DepartmentId = channel.DepartmentId, Call = saved });
 
 				// The conversation's welcome (from the master number) replaces the acknowledgement: one text, never two. Started before the
 				// enrichment is queued so the first Enhanced AI question is not stuck behind it on the queue. A repeat sender gets neither:
 				// nothing goes back to a number that is flooding the line, and its next texts join this call as notes.
 				IntakeConversation conversation = null;
-				if (conversational && !limit.OverLimit)
+				if ((conversational || separateThread) && !limit.OverLimit)
 					conversation = await _conversations.StartFromIntakeAsync(channel, envelope, saved, cancellationToken);
 				result.IntakeConversationId = conversation?.IntakeConversationId;
-				if (hasPrivateSmsPreference && (conversation?.FirstOfferLanguage == null || conversation.CallId != saved.CallId))
+				if (privateTextRouting && (conversation?.CallId != saved.CallId || !separateThread && conversation.FirstOfferLanguage == null))
 					_events.SendMessage(new CallUpdatedEvent { DepartmentId = channel.DepartmentId, Call = saved });
 
-				if (!envelope.HostedVoiceDepartmentId.HasValue && !envelope.RecoveredSmsDepartmentId.HasValue && !hasPrivateSmsPreference &&
+				if (!envelope.HostedVoiceDepartmentId.HasValue && !envelope.RecoveredSmsDepartmentId.HasValue && !privateTextRouting &&
 					(channel.ProcessingMode == (int)IntakeProcessingModes.EnhancedAi || envelope.ChannelType == IntakeChannelTypes.Voice))
 					await QueueEnrichmentAsync(saved, envelope.ChannelType, built.NameIsPlaceholder, cancellationToken);
 
@@ -581,7 +583,7 @@ namespace Resgrid.Services.Intake
 				var recent = await _messages.GetCallsCreatedBySenderSinceAsync(channel.DepartmentId, sender, now.AddHours(-1), PublicPhoneLines) ?? new List<IntakeMessage>();
 				if (recent.Count < max)
 					return default;
-				if (envelope.RecoveredSmsDepartmentId.HasValue)
+				if (envelope.RecoveredSmsDepartmentId.HasValue || envelope.IsGuidedVoiceReport && envelope.HostedVoiceDepartmentId == channel.DepartmentId)
 					return new SenderLimit(true, null);
 
 				foreach (var callId in recent.Where(m => m.CallId.HasValue).Select(m => m.CallId.Value).Distinct())

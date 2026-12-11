@@ -634,4 +634,47 @@ Wygaśnięcie zatwierdzenia wdrożenia — {8}</value>
   <data name="VoiceProfile.StandaloneNotice" xml:space="preserve"><value>Tekst komunikatu bez pytań</value></data>
   <data name="VoiceProfile.ConsentAudio" xml:space="preserve"><value>Nagranie komunikatu o zgodzie</value></data>
   <data name="CaseArchive.Export" xml:space="preserve"><value>Eksportuj dowody ze zgłoszenia hostowanego</value></data>
+  <data name="SmsRecovery.Title" xml:space="preserve"><value>Regionalne odzyskiwanie SMS-ów</value></data>
+  <data name="SmsRecovery.Help" xml:space="preserve"><value>Użyj numeru podanego przez zgłaszającego. Poproś o wysłanie odpowiedniego kodu z tego telefonu na właściwy prywatny numer dyspozytorni. Jeśli kodu nie ma, poproś o wysłanie oryginalnego zgłoszenia bezpośrednio na ten numer.</value></data>
+  <data name="SmsRecovery.Sender" xml:space="preserve"><value>Numer telefonu zgłaszającego</value></data>
+  <data name="SmsRecovery.Lookup" xml:space="preserve"><value>Znajdź kody odzyskiwania</value></data>
+  <data name="SmsRecovery.Unavailable" xml:space="preserve"><value>Nie udało się dokończyć wyszukiwania. Sprawdź numer i spróbuj ponownie.</value></data>
+  <data name="SmsRecovery.Empty" xml:space="preserve"><value>Brak oczekujących kodów odzyskiwania dla tego numeru.</value></data>
+  <data name="SmsRecovery.Window" xml:space="preserve"><value>Odebrano {0} · Wygasa {1}</value></data>
+  <data name="LanguageDelegation.Title" xml:space="preserve"><value>Delegowanie zgody na przetwarzanie językowe</value></data>
+  <data name="LanguageDelegation.Help" xml:space="preserve"><value>Upoważniony administrator może zatwierdzić lub wycofać zgodę na przetwarzanie językowe. Cofnięcie upoważnienia zawiesza bieżącą zgodę udzieloną na jego podstawie. Dostęp do materiału dowodowego pozostaje u kierownika.</value></data>
+  <data name="LanguageDelegation.Grant" xml:space="preserve"><value>Deleguj zatwierdzanie</value></data>
+  <data name="LanguageDelegation.Revoke" xml:space="preserve"><value>Cofnij upoważnienie</value></data>
+  <data name="LanguageDelegation.Empty" xml:space="preserve"><value>Nie ma innych uprawnionych administratorów jednostki.</value></data>
+  <data name="LanguageApproval.Feedback.DelegationSaved" xml:space="preserve"><value>Zaktualizowano upoważnienie.</value></data>
+  <data name="SmsEvidence.LinkOriginal" xml:space="preserve"><value>Powiąż oryginalny SMS z innym zgłoszeniem</value></data>
+  <data name="SmsEvidence.TargetCall" xml:space="preserve"><value>Identyfikator zgłoszenia docelowego</value></data>
+  <data name="SmsEvidence.ReporterConfirmed" xml:space="preserve"><value>Potwierdziłem właściwe zdarzenie ze zgłaszającym.</value></data>
+  <data name="SmsEvidence.LinkSaved" xml:space="preserve"><value>Eksport materiału dowodowego zgłoszenia docelowego zawiera teraz oryginalny SMS i jego źródło.</value></data>
+  <data name="SmsEvidence.LinkRefused" xml:space="preserve"><value>Nie udało się zapisać powiązania. Sprawdź zgłoszenie i potwierdzenie osoby zgłaszającej.</value></data>
+  <data name="VoiceProfile.KeypadRetries" xml:space="preserve"><value>Ponowienia przy braku prawidłowego klawisza</value></data>
+  <data name="VoiceProfile.ReadbackNotice" xml:space="preserve"><value>Informacja o przetwarzaniu dla pytań z odczytem odpowiedzi</value></data>
+  <data name="VoiceProfile.QuestionRules" xml:space="preserve"><value>Ustawienia odpowiedzi i rozgałęzień</value></data>
+  <data name="VoiceProfile.OutputField" xml:space="preserve"><value>Klucz pola wyjściowego</value></data>
+  <data name="VoiceProfile.AnswerFormat" xml:space="preserve"><value>Format odpowiedzi</value></data>
+  <data name="VoiceProfile.Format.Text" xml:space="preserve"><value>Tekst</value></data>
+  <data name="VoiceProfile.Format.Digits" xml:space="preserve"><value>Cyfry</value></data>
+  <data name="VoiceProfile.Format.Identifier" xml:space="preserve"><value>Identyfikator</value></data>
+  <data name="VoiceProfile.Timeout" xml:space="preserve"><value>Czas na odpowiedź (sekundy)</value></data>
+  <data name="VoiceProfile.QuestionRetries" xml:space="preserve"><value>Ponowne próby na pytanie</value></data>
+  <data name="VoiceProfile.AllowUnknown" xml:space="preserve"><value>Zezwól na odpowiedź „Nie wiem” klawiszem 8</value></data>
+  <data name="VoiceProfile.AllowSkip" xml:space="preserve"><value>Zezwól na pominięcie klawiszem 9</value></data>
+  <data name="VoiceProfile.ConfirmAnswer" xml:space="preserve"><value>Odczytaj odpowiedź i poproś o potwierdzenie</value></data>
+  <data name="VoiceProfile.RuleHelp" xml:space="preserve"><value>Każda reguła używa wyniku albo dokładnej wartości. Dokładne wartości mają pierwszeństwo. Przy odpowiedzi głosowej reguły wartości wymagają potwierdzenia. Jako cel wpisz klucz kolejnego pytania, finish lub dispatcher. Gdy żadna reguła nie obsługuje błędu, połączenie przechodzi do dyspozytora.</value></data>
+  <data name="VoiceProfile.Outcome" xml:space="preserve"><value>Wynik</value></data>
+  <data name="VoiceProfile.StructuredValue" xml:space="preserve"><value>Dokładna wartość</value></data>
+  <data name="VoiceProfile.Outcome.Answered" xml:space="preserve"><value>Udzielono odpowiedzi</value></data>
+  <data name="VoiceProfile.Outcome.Confirmed" xml:space="preserve"><value>Potwierdzono</value></data>
+  <data name="VoiceProfile.Outcome.Unknown" xml:space="preserve"><value>Nieznany</value></data>
+  <data name="VoiceProfile.Outcome.Skipped" xml:space="preserve"><value>Pominięto</value></data>
+  <data name="VoiceProfile.Outcome.TimedOut" xml:space="preserve"><value>Upłynął czas</value></data>
+  <data name="VoiceProfile.Outcome.Invalid" xml:space="preserve"><value>Nieprawidłowa odpowiedź</value></data>
+  <data name="VoiceProfile.Outcome.RecognitionFailed" xml:space="preserve"><value>Nie rozpoznano mowy</value></data>
+  <data name="VoiceProfile.Outcome.Unconfirmed" xml:space="preserve"><value>Niepotwierdzona</value></data>
+  <data name="VoiceProfile.ReadbackAudio" xml:space="preserve"><value>Pobierz nagranie potwierdzenia</value></data>
 </root>

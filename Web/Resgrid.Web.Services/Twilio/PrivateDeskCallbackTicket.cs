@@ -9,19 +9,19 @@ using Resgrid.Services;
 namespace Resgrid.Web.Services.Twilio;
 
 internal sealed record PrivateDeskCallbackTicket(int DepartmentId, string NumberId, string To, string From, string CallSid,
-	string Fallback, string Language, DateTimeOffset ExpiresOnUtc)
+	string Fallback, string Language, DateTimeOffset ExpiresOnUtc, PrivateDispatchSiteRoute Site = null)
 {
 	private const string DialPrefix = "resgrid-private-alternate-dial-v1|";
 	private const string ChoicePrefix = "resgrid-private-alternate-callback-v1|";
 
 	internal static PrivateDeskCallbackTicket Create(DepartmentPhoneNumber number, string from, string callSid, string fallback,
-		string language, DateTimeOffset now)
+		string language, DateTimeOffset now, PrivateDispatchSiteRoute site = null)
 	{
 		var sender = IntakeChannelAddresses.PhoneNumber(from);
 		return sender == null || !HostedDispatchVoiceIntakeService.Sid(callSid, "CA")
 			? null
 			: new(number.DepartmentId, number.DepartmentPhoneNumberId, number.PhoneNumber, sender, callSid, fallback,
-				DispatcherLanguageRules.Normalize(language), now.AddMinutes(3));
+				DispatcherLanguageRules.Normalize(language), now.AddMinutes(3), site);
 	}
 
 	internal string Seal(IEncryptionService encryption, bool confirmedDialFailure)

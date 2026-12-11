@@ -95,13 +95,22 @@ namespace Resgrid.Services
 			await TouchAsync(item, now, CancellationToken.None);
 			if (Guid.TryParse(messageId, out var inboundId))
 			{
-				var inserted = await _eventsRepository.TryInsertAsync(new DispatcherQueueEvent
+				try
 				{
-					DispatcherQueueEventId = inboundId.ToString("D"), DepartmentId = item.DepartmentId,
-					DispatcherQueueItemId = item.DispatcherQueueItemId, EventType = (int)DispatcherQueueEventTypes.MessageReceived, OccurredOn = now
-				}, CancellationToken.None);
-				if (!inserted)
-					return;
+					var inserted = await _eventsRepository.TryInsertAsync(new DispatcherQueueEvent
+					{
+						DispatcherQueueEventId = inboundId.ToString("D"), DepartmentId = item.DepartmentId,
+						DispatcherQueueItemId = item.DispatcherQueueItemId, EventType = (int)DispatcherQueueEventTypes.MessageReceived, OccurredOn = now
+					}, CancellationToken.None);
+					if (!inserted)
+						return;
+				}
+				catch (Exception error)
+				{
+					// A history failure leaves the inbound text readable. The dispatcher still needs the alert.
+					Logging.LogStructuredError(error, "{Operation} could not record message {MessageId} in the history of dispatcher queue item {ItemId}.",
+						nameof(OnIntakeParticipantMessageAsync), inboundId, item.DispatcherQueueItemId);
+				}
 			}
 			else
 				await AddEventAsync(item, DispatcherQueueEventTypes.MessageReceived, null, null, now, CancellationToken.None);

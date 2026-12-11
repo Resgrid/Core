@@ -986,4 +986,67 @@
   <data name="PrivateVoiceFallbackInvalid" xml:space="preserve">
     <value>Saisissez un numéro de secours avec permanence au format international, hors des lignes Resgrid.</value>
   </data>
+  <data name="PrivateSiteRoutingLabel" xml:space="preserve">
+    <value>Routage par site du numéro privé</value>
+  </data>
+  <data name="PrivateSiteRoutingHelp" xml:space="preserve">
+    <value>Chargez un enregistrement validé qui indique les touches des sites et invite à appuyer sur 0 pour joindre la régulation. Sans choix valide, l’appel suit le routage du service. Laissez les lignes inutilisées vides.</value>
+  </data>
+  <data name="PrivateSitePromptLabel" xml:space="preserve">
+    <value>Enregistrement validé du menu des sites (URL HTTPS)</value>
+  </data>
+  <data name="PrivateSiteKeyLabel" xml:space="preserve">
+    <value>Touche</value>
+  </data>
+  <data name="PrivateSiteNameLabel" xml:space="preserve">
+    <value>Nom du site</value>
+  </data>
+  <data name="PrivateSitePrimaryTeam" xml:space="preserve">
+    <value>Équipe principale</value>
+  </data>
+  <data name="PrivateSiteBackupTeam" xml:space="preserve">
+    <value>Équipe de relève</value>
+  </data>
+  <data name="PrivateSiteAlternateLabel" xml:space="preserve">
+    <value>Téléphone du site avec permanence (facultatif)</value>
+  </data>
+  <data name="PrivateSiteNoTeam" xml:space="preserve">
+    <value>Aucun</value>
+  </data>
+  <data name="PrivateSitePromptInvalid" xml:space="preserve">
+    <value>Saisissez une URL HTTPS valide pour le menu des sites validé.</value>
+  </data>
+  <data name="PrivateSiteTeamsInvalid" xml:space="preserve">
+    <value>Utilisez une touche distincte par site, indiquez son nom et choisissez des équipes de ce service. Les équipes principale et de relève doivent être différentes.</value>
+  </data>
+  <data name="ExternalVoiceLabel" xml:space="preserve">
+    <value>Disponibilité téléphonique externe</value>
+  </data>
+  <data name="ExternalVoiceHelp" xml:space="preserve">
+    <value>Associez les postes de votre système téléphonique aux opérateurs. Un signal d’occupation récent suspend les nouvelles offres d’appel. Effacez l’identifiant du flux pour désactiver l’intégration.</value>
+  </data>
+  <data name="ExternalVoiceFeedLabel" xml:space="preserve">
+    <value>Identifiant du flux</value>
+  </data>
+  <data name="ExternalVoiceExtension" xml:space="preserve">
+    <value>Poste ou identifiant du terminal</value>
+  </data>
+  <data name="ExternalVoiceDispatcher" xml:space="preserve">
+    <value>Opérateur</value>
+  </data>
+  <data name="ExternalVoiceSelectDispatcher" xml:space="preserve">
+    <value>Sélectionner un opérateur</value>
+  </data>
+  <data name="ExternalVoiceRemoveMapping" xml:space="preserve">
+    <value>Retirer</value>
+  </data>
+  <data name="ExternalVoiceAddMapping" xml:space="preserve">
+    <value>Ajouter un poste</value>
+  </data>
+  <data name="ExternalVoiceFeedInvalid" xml:space="preserve">
+    <value>Saisissez un identifiant de flux valide de 64 caractères maximum.</value>
+  </data>
+  <data name="ExternalVoiceMappingsInvalid" xml:space="preserve">
+    <value>Associez chaque poste à un membre actif du service. Utilisez jusqu’à 64 postes distincts.</value>
+  </data>
 </root>

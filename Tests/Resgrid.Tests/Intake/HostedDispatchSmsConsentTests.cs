@@ -67,6 +67,7 @@ public class HostedDispatchSmsConsentTests
 		_thread = new IntakeConversation
 		{
 			IntakeConversationId = Guid.NewGuid().ToString("D"), DepartmentId = Dept, CallId = 33, DeskItemId = ItemId,
+			IntakeChannelId = "sms-private-channel",
 			ChannelType = (int)IntakeChannelTypes.Sms, Handler = (int)IntakeConversationHandlers.Dispatcher,
 			ParticipantAddress = "+15555550102", InboundAddress = PrivateNumber, ReplyFromAddress = Master, AssignedUserId = Operator
 		};
@@ -78,6 +79,8 @@ public class HostedDispatchSmsConsentTests
 		};
 		var approvals = new Mock<IHostedDispatchLanguageApprovalService>();
 		approvals.Setup(a => a.GetCurrentGrantAsync(Dept, "n-1", It.IsAny<CancellationToken>())).ReturnsAsync(() => _grant);
+		approvals.Setup(a => a.HistoryAsync(Actor, null, Ct))
+			.ReturnsAsync(HostedDispatchLanguageApprovalResult<IReadOnlyList<HostedDispatchLanguageReceipt>>.Ok([]));
 		var departments = new Mock<IDepartmentsService>();
 		departments.Setup(d => d.GetDepartmentMemberAsync(Operator, Dept, true)).ReturnsAsync(new DepartmentMember
 			{ DepartmentId = Dept, DepartmentMemberId = 123, UserId = Operator });
@@ -90,6 +93,12 @@ public class HostedDispatchSmsConsentTests
 		items.Setup(i => i.GetItemAsync(ItemId)).ReturnsAsync(_item);
 		var calls = new Mock<ICallsService>();
 		calls.Setup(c => c.GetCallByIdAsync(33, true)).ReturnsAsync(new Call { DepartmentId = Dept, CallId = 33, State = (int)CallStates.Pending });
+		calls.Setup(c => c.GetCallByIdAsync(34, true)).ReturnsAsync(new Call { DepartmentId = Dept, CallId = 34, ContactNumber = _thread.ParticipantAddress });
+		calls.Setup(c => c.GetCallByIdAsync(35, true)).ReturnsAsync(new Call { DepartmentId = Dept + 1, CallId = 35, ContactNumber = _thread.ParticipantAddress });
+		var received = new Mock<IIntakeMessagesRepository>();
+		received.Setup(repo => repo.GetByCallIdsAsync(Dept, It.Is<IEnumerable<int>>(ids => ids.SequenceEqual(new[] { 34 })))).ReturnsAsync([
+			new() { DepartmentId = Dept, CallId = 34, IntakeChannelId = _thread.IntakeChannelId, Sender = _thread.ParticipantAddress,
+				ChannelType = (int)IntakeChannelTypes.Sms, State = (int)IntakeMessageStates.CallCreated }]);
 		var presence = new Mock<IDispatcherPresenceService>();
 		presence.Setup(p => p.GetDeskAsync(Dept, It.IsAny<DateTime>())).ReturnsAsync(() => new DispatcherDeskSnapshot
 		{
@@ -140,15 +149,60 @@ public class HostedDispatchSmsConsentTests
 				It.IsAny<string>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
 			.ReturnsAsync((HostedDispatchLanguageEvidenceRow row, int grant, string subject, int revision, CancellationToken _) =>
 				rows.GetValueOrDefault((row.DepartmentId, subject))?.Revision == revision && Append(row, grant));
+		evidence.Setup(r => r.TryAppendCaseProjectionAsync(It.IsAny<HostedDispatchLanguageEvidenceRow>(), It.IsAny<string>(), It.IsAny<int>(), Ct))
+			.ReturnsAsync((HostedDispatchLanguageEvidenceRow row, string subject, int revision, CancellationToken _) =>
+				rows.GetValueOrDefault((row.DepartmentId, subject))?.Revision == revision && Append(row, null));
 		_service = new HostedDispatchSmsConsentService(approvals.Object, departments.Object, access.Object, numbers.Object, items.Object,
 			new Lazy<ICallsService>(() => calls.Object), presence.Object, threads.Object, Mock.Of<IIntakeBlockedSendersRepository>(),
-			new Lazy<IHostedDispatchSmsTransport>(() => transport.Object), evidence.Object, new EncryptionService(), TimeProvider.System, delivery.Object);
+			new Lazy<IHostedDispatchSmsTransport>(() => transport.Object), evidence.Object, new EncryptionService(), TimeProvider.System, delivery.Object, received.Object);
 	}
 
 	[TearDown]
 	public void Restore() => (HostedDispatchLanguageConfig.Enabled, HostedDispatchLanguageConfig.WrittenAssistanceEnabled,
 		HostedDispatchLanguageConfig.ChallengeSigningKey, NumberProviderConfig.TwilioResgridNumber,
 		HostedDispatchLanguageConfig.AzureTranslatorRegion, HostedDispatchLanguageConfig.AzureTranslatorKey) = _previous;
+
+	[Test]
+	public async Task Archived_original_can_be_linked_only_after_reporter_confirmation_and_to_the_same_private_line()
+	{
+		var message = new IntakeConversationMessage { IntakeConversationMessageId = Guid.NewGuid().ToString("D"), CallNoteId = 1,
+			ProviderMessageId = "SM-test-case-link" };
+		var sourceKey = $"source/{_thread.IntakeConversationId}/{message.IntakeConversationMessageId}";
+		await _service.RecordInboundAsync(_thread, message, "El incidente es en la puerta B.", Ct);
+		(await _service.LinkOriginalToCaseAsync(Actor, 33, 34, _thread.IntakeConversationId, sourceKey, "Verified with reporter", false, Ct)).Should().BeFalse();
+		(await _service.LinkOriginalToCaseAsync(Actor, 33, 35, _thread.IntakeConversationId, sourceKey, "Verified with reporter", true, Ct)).Should().BeFalse();
+		(await _service.LinkOriginalToCaseAsync(Actor, 33, 34, _thread.IntakeConversationId, sourceKey, "Verified with reporter", true, Ct)).Should().BeTrue();
+		(await _service.LinkOriginalToCaseAsync(Actor, 33, 34, _thread.IntakeConversationId, sourceKey, "Verified with reporter", true, Ct)).Should().BeTrue();
+		_thread.CallId.Should().Be(33);
+	}
+
+	[Test]
+	public async Task An_explicitly_addressed_thread_still_requires_independent_permission_and_omits_the_reference_from_provider_input()
+	{
+		_thread.ExplicitSmsReply = true;
+		_unique = false;
+		await OperatorReviewAsync();
+		(await _service.RequestReporterAsync(Actor, ItemId, Ct)).Should().BeTrue();
+		var reference = IntakeSmsThreadReference.For(_thread.IntakeConversationId);
+		_notice.Should().Contain(reference + " ES " + Code());
+		await _service.RecordInboundAsync(_thread, AddressedMessage(), IntakeSmsThreadReference.For(Guid.NewGuid().ToString("D")) + " ES " + Code(), Ct);
+		(await _service.PreviewReplyAsync(Actor, ItemId, "Which gate?", (_, _) => throw new InvalidOperationException(), Ct)).Should().BeNull();
+		await _service.RecordInboundAsync(_thread, AddressedMessage(), reference + " ES " + Code(), Ct);
+
+		var message = AddressedMessage();
+		var original = reference + "  Puerta 4 ";
+		await _service.RecordInboundAsync(_thread, message, original, Ct);
+		var translated = await _service.TranslateAsync(Actor, ItemId, message.IntakeConversationMessageId, "en", (input, _) =>
+		{
+			input.Text.Should().Be("Puerta 4 ");
+			return Task.FromResult("Gate 4");
+		}, Ct);
+		translated.Original.Should().Be(original);
+		var preview = await _service.PreviewReplyAsync(Actor, ItemId, "Which gate?", (_, _) => Task.FromResult("Que puerta?"), Ct);
+		preview.SmsText.Should().Contain(reference).And.Contain("Que puerta?");
+		(await _service.SendReplyAsync(Actor, ItemId, preview.Id, Ct)).Status.Should().Be(HostedSmsReplyStatus.CarrierAccepted);
+		_submittedReply.Should().Be(preview.SmsText);
+	}
 
 	[Test]
 	public async Task Regional_translation_requires_all_permissions_and_preserves_the_exact_original()
@@ -312,6 +366,14 @@ public class HostedDispatchSmsConsentTests
 
 	private string Code() => Regex.Match(_notice, @"ES ([A-F0-9]{10})", RegexOptions.None, TimeSpan.FromSeconds(1)).Groups[1].Value;
 	private Task ReporterAsync() => _service.RecordInboundAsync(_thread, Message(), "ES " + Code(), Ct);
+	private IntakeConversationMessage AddressedMessage()
+	{
+		var message = Message();
+		message.DepartmentId = _thread.DepartmentId;
+		message.IntakeConversationId = _thread.IntakeConversationId;
+		return message;
+	}
+
 	private static IntakeConversationMessage Message() => new()
 	{
 		IntakeConversationMessageId = Guid.NewGuid().ToString("D"), ProviderMessageId = Guid.NewGuid().ToString("N"), CallNoteId = 18

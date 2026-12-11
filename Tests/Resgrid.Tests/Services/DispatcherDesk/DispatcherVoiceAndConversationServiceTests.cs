@@ -79,7 +79,21 @@ namespace Resgrid.Tests.Services.DispatcherDesk
 		// ------------------------------------------------------------------ voice
 
 		private DispatcherVoiceService Voice() =>
-			new DispatcherVoiceService(_voiceProvider.Object, _routing.Object, _store.PresencesRepository, _profiles.Object, _settings.Object) { UtcNow = () => _now };
+			new DispatcherVoiceService(_voiceProvider.Object, _routing.Object, _store.PresencesRepository, _profiles.Object, _settings.Object,
+				_presence.Object) { UtcNow = () => _now };
+
+		[Test]
+		public async Task A_busy_external_phone_blocks_a_callback_before_the_dispatcher_or_caller_is_dialed()
+		{
+			AddItem(DispatcherQueueItemKinds.Text, DispatcherQueueItemStates.Queued);
+			_presence.Setup(x => x.IsExternallyVoiceBusyAsync(Dept, Me, _now)).ReturnsAsync(true);
+
+			var result = await Voice().CallBackAsync(Dept, ItemId, Me, "+15557770000");
+
+			result.Error.Should().Be(DispatcherDeskErrors.ChannelUnavailable);
+			_routing.Verify(x => x.AcceptAsync(Dept, ItemId, Me, It.IsAny<CancellationToken>()), Times.Never);
+			_voiceProvider.Invocations.Should().BeEmpty();
+		}
 
 		private void AcceptTakesIt() =>
 			_routing.Setup(x => x.AcceptAsync(Dept, ItemId, Me, It.IsAny<CancellationToken>())).ReturnsAsync(() =>

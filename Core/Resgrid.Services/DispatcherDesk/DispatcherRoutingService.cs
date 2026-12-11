@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Resgrid.Framework;
@@ -100,7 +101,13 @@ namespace Resgrid.Services
 				return DispatcherRouteResult.NotRouted();
 
 			var config = await _configService.GetConfigAsync(request.DepartmentId);
-			if (!config.Routes(request.Kind))
+			var normalRoute = config.Routes(request.Kind);
+			var guidedReview = request.Kind == DispatcherQueueItemKinds.PendingCall && request.CallId.HasValue &&
+				config.RoutePrivateNumberVoice && config.Routes(DispatcherQueueItemKinds.Voice);
+			if (!normalRoute && !guidedReview)
+				return DispatcherRouteResult.NotRouted();
+			if (request.PrivateVoiceSite != null && (!request.PrivateVoiceSite.IsValid() || request.Kind != DispatcherQueueItemKinds.Voice ||
+				!config.RoutePrivateNumberVoice || request.PrivateVoiceFallbackNumber == null))
 				return DispatcherRouteResult.NotRouted();
 			if (request.PrivateVoiceCallbackRequested && (request.Kind != DispatcherQueueItemKinds.Voice ||
 				!config.RoutePrivateNumberVoice || request.CallId.HasValue || string.IsNullOrWhiteSpace(request.PrivateVoiceFallbackNumber) ||
@@ -111,7 +118,7 @@ namespace Resgrid.Services
 
 			var duplicate = await CompleteSenderAsync(await FindDuplicateAsync(request), request, cancellationToken);
 			if (duplicate != null)
-				return new DispatcherRouteResult { Outcome = DispatcherRouteOutcomes.Duplicate, Item = duplicate, UserId = duplicate.AssignedUserId };
+				return await ReuseExistingRouteAsync(duplicate, request, config, cancellationToken);
 
 			var now = UtcNow();
 			Call call = null;
@@ -130,6 +137,24 @@ namespace Resgrid.Services
 			}
 
 			var privateVoice = request.Kind == DispatcherQueueItemKinds.Voice && request.PrivateVoiceFallbackNumber != null;
+			var site = request.PrivateVoiceSite;
+			var guided = request.Kind == DispatcherQueueItemKinds.PendingCall && _hostedVoiceEvidence != null
+				? await _hostedVoiceEvidence.Value.ReadGuidedReportRouteAsync(call, cancellationToken) : null;
+			if (!normalRoute && guided == null)
+				return DispatcherRouteResult.NotRouted();
+			if (guided != null)
+				site = guided.Site;
+			if (request.Kind == DispatcherQueueItemKinds.PendingCall && call?.CallSource == (int)CallSources.VoiceIntake &&
+				guided == null && PrivateDispatchSiteRoute.CallLegFromReport(call.SourceIdentifier) is { } leg)
+			{
+				var live = await _itemsRepository.GetByExternalReferenceAsync(leg);
+				site = live?.DepartmentId == request.DepartmentId ? live.ReadPrivateVoiceSite() : null;
+				if (site == null && _hostedVoiceEvidence != null)
+					site = await _hostedVoiceEvidence.Value.ReadSiteAsync(request.DepartmentId, leg, cancellationToken);
+				if (site?.IsValid() != true)
+					return DispatcherRouteResult.NotRouted();
+			}
+
 			var privateSms = request.Kind == DispatcherQueueItemKinds.Text && request.ReporterLanguage != null &&
 				Guid.TryParse(request.IntakeConversationId, out _) &&
 				await IsActivePrivateNumberAsync(request.DepartmentId, request.TargetAddress);
@@ -142,15 +167,16 @@ namespace Resgrid.Services
 				State = (int)DispatcherQueueItemStates.Queued,
 				CallId = request.CallId,
 				Priority = request.Priority ?? DispatcherRoutingPolicy.KindPriority(request.Kind) + (call?.Priority ?? 0) * 10,
-				SourceAddress = Truncate(request.SourceAddress, 256),
+				SourceAddress = Truncate(guided?.Leg.From ?? request.SourceAddress, 256),
 				SourceName = Truncate(request.SourceName, 200),
-				TargetAddress = Truncate(request.TargetAddress, 256),
+				TargetAddress = Truncate(guided?.Leg.To ?? request.TargetAddress, 256),
 				PrivateVoiceFallbackNumber = request.Kind == DispatcherQueueItemKinds.Voice ? request.PrivateVoiceFallbackNumber : null,
+				PrivateVoiceSiteRouting = site == null ? null : JsonSerializer.Serialize(site),
 				PrivateVoiceCallbackRequestedOn = request.PrivateVoiceCallbackRequested ? now : null,
 				OverflowedOn = request.PrivateVoiceCallbackRequested ? now : null,
-				ReporterLanguage = privateVoice || privateSms
-					? DispatcherLanguageRules.Normalize(request.ReporterLanguage) : null,
-				Subject = Truncate(request.Subject ?? call?.Name, 250),
+				ReporterLanguage = DispatcherLanguageRules.Normalize(guided?.Language ?? (privateVoice || privateSms ? request.ReporterLanguage : null)),
+				Subject = Truncate(request.Kind == DispatcherQueueItemKinds.PendingCall && site != null
+					? $"{request.Subject ?? call?.Name} · {site.Name}" : request.Subject ?? call?.Name, 250),
 				Preview = DispatcherQueueItem.TruncatePreview(request.Body ?? call?.NatureOfCall),
 				ExternalReference = Truncate(DispatcherRoutingPolicy.IntakeReference(request.IntakeConversationId) ?? request.ExternalReference, 128),
 				// An intake thread is joined by intake (replies to the master number), never by the desk's own text key.
@@ -167,9 +193,7 @@ namespace Resgrid.Services
 			if (!await _itemsRepository.TryInsertAsync(item, cancellationToken))
 			{
 				var winner = await CompleteSenderAsync(await FindOpenWinnerAsync(item), request, cancellationToken);
-				return winner != null
-					? new DispatcherRouteResult { Outcome = DispatcherRouteOutcomes.Duplicate, Item = winner, UserId = winner.AssignedUserId }
-					: DispatcherRouteResult.NotRouted();
+				return await ReuseExistingRouteAsync(winner, request, config, cancellationToken);
 			}
 
 			try
@@ -183,6 +207,61 @@ namespace Resgrid.Services
 					nameof(FinishEnqueueAsync), item.DispatcherQueueItemId);
 				return new DispatcherRouteResult { Outcome = DispatcherRouteOutcomes.Queued, Item = item, UserId = item.AssignedUserId };
 			}
+		}
+
+		private async Task<DispatcherRouteResult> ReuseExistingRouteAsync(DispatcherQueueItem existing, DispatcherEnqueueRequest request,
+			DispatcherDeskConfig config, CancellationToken token)
+		{
+			// A guided report can be seen by the pending-call listener while the same caller is still on the line.
+			if (request.Kind == DispatcherQueueItemKinds.Voice && request.PrivateVoiceFallbackNumber != null &&
+				request.CallId.HasValue && existing?.CallId == request.CallId && existing.Kind == (int)DispatcherQueueItemKinds.PendingCall &&
+				existing.ReadPrivateVoiceSite() == request.PrivateVoiceSite &&
+				existing.State is (int)DispatcherQueueItemStates.Queued or (int)DispatcherQueueItemStates.Offered &&
+				(request.PrivateVoiceSite != null || await IsGuidedLiveLegAsync(request, token)))
+			{
+				if (await PromoteReportToLiveVoiceAsync(existing, request, token))
+					return await FinishEnqueueAsync(request, existing, config, UtcNow(), token);
+				existing = await FindDuplicateAsync(request);
+			}
+
+			return existing == null ? DispatcherRouteResult.NotRouted() :
+				new DispatcherRouteResult { Outcome = DispatcherRouteOutcomes.Duplicate, Item = existing, UserId = existing.AssignedUserId };
+		}
+
+		private async Task<bool> IsGuidedLiveLegAsync(DispatcherEnqueueRequest request, CancellationToken token)
+		{
+			if (_hostedVoiceEvidence == null)
+				return false;
+			var call = await _callsService.Value.GetCallByIdAsync(request.CallId.Value, bypassCache: true);
+			var report = await _hostedVoiceEvidence.Value.ReadGuidedReportRouteAsync(call, token);
+			return call?.DepartmentId == request.DepartmentId && report?.Leg.CallSid == request.ExternalReference &&
+				report.Leg.From == request.SourceAddress && report.Leg.To == request.TargetAddress;
+		}
+
+		private async Task<bool> PromoteReportToLiveVoiceAsync(DispatcherQueueItem item, DispatcherEnqueueRequest request, CancellationToken token)
+		{
+			var expected = item.Version;
+			var previous = item.AssignedUserId;
+			item.Kind = (int)DispatcherQueueItemKinds.Voice;
+			item.State = (int)DispatcherQueueItemStates.Queued;
+			item.ExternalReference = request.ExternalReference;
+			item.SourceAddress = request.SourceAddress;
+			item.TargetAddress = request.TargetAddress;
+			item.PrivateVoiceFallbackNumber = request.PrivateVoiceFallbackNumber;
+			item.ReporterLanguage = DispatcherLanguageRules.Normalize(request.ReporterLanguage);
+			item.Priority = DispatcherRoutingPolicy.KindPriority(DispatcherQueueItemKinds.Voice);
+			item.AssignedUserId = null;
+			item.OfferedOn = null;
+			item.OfferExpiresOn = null;
+			item.OfferAttempts = 0;
+			item.DeclinedUserIds = null;
+			item.LastActivityOn = UtcNow();
+
+			if (!await _itemsRepository.TryUpdateAsync(item, expected, token))
+				return false;
+			if (previous != null)
+				await _notifier.PublishDeskChangedAsync(item.DepartmentId, previous);
+			return true;
 		}
 
 		private async Task<DispatcherRouteResult> FinishEnqueueAsync(DispatcherEnqueueRequest request, DispatcherQueueItem item,
@@ -220,10 +299,10 @@ namespace Resgrid.Services
 					return new DispatcherRouteResult { Outcome = DispatcherRouteOutcomes.Offered, Item = item, UserId = target.UserId };
 				}
 
-				if (!item.IsPrivateVoice || item.State != (int)DispatcherQueueItemStates.Queued)
+				if (item.Kind != (int)DispatcherQueueItemKinds.Voice || item.State != (int)DispatcherQueueItemStates.Queued)
 					break;
 
-				// Another inbound webhook can win the voice reservation after this snapshot.
+				// Voice occupancy can change after the snapshot. Try another available dispatcher within the same offer.
 				members.Remove(target);
 				target = PickTarget(members, item, request.PreferredUserId);
 			}
@@ -399,6 +478,11 @@ namespace Resgrid.Services
 
 			if (item.IsPrivateVoice && (item.OfferExpiresOn <= UtcNow() || !await _presenceService.CanTakePrivateVoiceAsync(item, userId, UtcNow())))
 				return Fail(DispatcherDeskErrors.ItemNotAvailable);
+			if (item.Kind == (int)DispatcherQueueItemKinds.Voice && !item.IsPrivateVoice &&
+				await _presenceService.IsExternallyVoiceBusyAsync(departmentId, userId, UtcNow()))
+				return Fail(DispatcherDeskErrors.ItemNotAvailable);
+			if (!item.IsPrivateVoice && item.PrivateVoiceSiteRouting != null && !await _presenceService.IsInPrivateVoiceTeamAsync(item, userId))
+				return Fail(DispatcherDeskErrors.ItemNotAvailable);
 
 			var presence = await _presencesRepository.GetForUserAsync(departmentId, userId);
 			if (presence == null || !presence.IsSignedIn())
@@ -564,6 +648,11 @@ namespace Resgrid.Services
 
 			if (item.IsPrivateVoice && !await _presenceService.CanTakePrivateVoiceAsync(item, toUserId, now))
 				return Fail(DispatcherDeskErrors.ChannelUnavailable);
+			if (item.Kind == (int)DispatcherQueueItemKinds.Voice && !item.IsPrivateVoice &&
+				await _presenceService.IsExternallyVoiceBusyAsync(departmentId, toUserId, now))
+				return Fail(DispatcherDeskErrors.ChannelUnavailable);
+			if (!item.IsPrivateVoice && item.PrivateVoiceSiteRouting != null && !await _presenceService.IsInPrivateVoiceTeamAsync(item, toUserId))
+				return Fail(DispatcherDeskErrors.ChannelUnavailable);
 
 			var config = await _configService.GetConfigAsync(departmentId);
 			var previous = item.AssignedUserId;
@@ -659,11 +748,32 @@ namespace Resgrid.Services
 			if (!await CallBelongsAsync(departmentId, callId))
 				return Fail(DispatcherDeskErrors.InvalidInput);
 
+			return await LinkVerifiedCallAsync(item, callId, cancellationToken);
+		}
+
+		public async Task<bool> LinkGuidedReportToLiveItemAsync(DispatcherQueueItem item, int callId, CancellationToken token = default)
+		{
+			if (item?.IsPrivateVoice != true || callId <= 0 || _hostedVoiceEvidence == null)
+				return false;
+			var live = await _itemsRepository.GetItemAsync(item.DispatcherQueueItemId);
+			if (live?.IsPrivateVoice != true || live.DepartmentId != item.DepartmentId || live.ExternalReference != item.ExternalReference)
+				return false;
+			var call = await _callsService.Value.GetCallByIdAsync(callId, bypassCache: true);
+			var report = await _hostedVoiceEvidence.Value.ReadGuidedReportRouteAsync(call, token);
+			if (report?.Leg.DepartmentId != live.DepartmentId || report.Leg.CallSid != live.ExternalReference ||
+			report.Leg.From != live.SourceAddress || report.Leg.To != live.TargetAddress || report.Site != live.ReadPrivateVoiceSite())
+				return false;
+			return live.CallId == callId || live.CallId == null && live.IsOpen() && call.State == (int)CallStates.Pending && !call.IsDeleted &&
+				(await LinkVerifiedCallAsync(live, callId, token)).Success;
+		}
+
+		private async Task<DispatcherDeskResult<DispatcherQueueItem>> LinkVerifiedCallAsync(DispatcherQueueItem item, int callId, CancellationToken cancellationToken)
+		{
 			var now = UtcNow();
 
 			// One open item per call: the call's own item (queued by its pending-call event) is covered by this one, unless a
 			// dispatcher is working it. Another conversation that has the call (a voicemail waiting for call back) is never closed here.
-			var others = (await _itemsRepository.GetOpenForCallAsync(departmentId, callId) ?? Enumerable.Empty<DispatcherQueueItem>())
+			var others = (await _itemsRepository.GetOpenForCallAsync(item.DepartmentId, callId) ?? Enumerable.Empty<DispatcherQueueItem>())
 				.Where(x => x.DispatcherQueueItemId != item.DispatcherQueueItemId).ToList();
 			if (others.Any(x => x.State == (int)DispatcherQueueItemStates.Accepted || IsConversation((DispatcherQueueItemKinds)x.Kind)))
 				return Fail(DispatcherDeskErrors.InvalidInput, "That call is already on the desk as another item.");
@@ -1442,6 +1552,10 @@ namespace Resgrid.Services
 		{
 			if (item.IsPrivateVoice && !config.Routes(DispatcherQueueItemKinds.Voice))
 				return false;
+			if (item.Kind == (int)DispatcherQueueItemKinds.Voice && await _presenceService.IsExternallyVoiceBusyAsync(item.DepartmentId, target.UserId, now))
+				return false;
+			if (item.PrivateVoiceSiteRouting != null && !await _presenceService.IsInPrivateVoiceTeamAsync(item, target.UserId))
+				return false;
 
 			// A screened intake call (M0326) waits in the queue for a dispatcher to take; nobody is pushed or timed for it.
 			if (await IsHeldForReviewAsync(item))
@@ -2212,14 +2326,20 @@ namespace Resgrid.Services
 				return null;
 
 			var declined = new HashSet<string>(item.GetDeclinedUserIds(), StringComparer.OrdinalIgnoreCase);
-			var candidates = members.Where(x => !declined.Contains(x.UserId)).ToList();
+			var voice = item.Kind == (int)DispatcherQueueItemKinds.Voice;
+			var candidates = members.Where(x => !declined.Contains(x.UserId) && (!voice || !x.IsExternalVoiceBusy)).ToList();
 
-			if (item.ReporterLanguage != null || item.IsPrivateVoice)
+			if (item.ReporterLanguage != null || item.IsPrivateVoice || item.PrivateVoiceSiteRouting != null)
 			{
 				var kind = (DispatcherQueueItemKinds)item.Kind;
+				var site = item.ReadPrivateVoiceSite();
+				if (site == null && item.PrivateVoiceSiteRouting != null)
+					return null;
 				return candidates
-					.Where(member => kind != DispatcherQueueItemKinds.Voice || member.HasVoiceEndpoint && !member.HasActiveVoiceItem)
+					.Where(member => !voice || member.HasVoiceEndpoint && !member.IsVoiceOccupied)
+					.Where(member => PrivateDispatchSiteRoute.TeamPriority(site, member) > 0)
 					.OrderByDescending(member => DispatcherLanguageRules.Weight(member.LanguageProfile, kind, item.ReporterLanguage))
+					.ThenByDescending(member => PrivateDispatchSiteRoute.TeamPriority(site, member))
 					.ThenByDescending(member => string.Equals(member.UserId, preferredUserId, StringComparison.OrdinalIgnoreCase))
 					.FirstOrDefault();
 			}
@@ -2338,6 +2458,7 @@ namespace Resgrid.Services
 			to.Note = from.Note;
 			to.ReporterLanguage = from.ReporterLanguage;
 			to.PrivateVoiceFallbackNumber = from.PrivateVoiceFallbackNumber;
+			to.PrivateVoiceSiteRouting = from.PrivateVoiceSiteRouting;
 			to.PrivateVoiceCallbackRequestedOn = from.PrivateVoiceCallbackRequestedOn;
 			to.PrivateVoiceConferenceState = from.PrivateVoiceConferenceState;
 			to.PrivateVoiceHandoffUserId = from.PrivateVoiceHandoffUserId;

@@ -986,4 +986,67 @@
   <data name="PrivateVoiceFallbackInvalid" xml:space="preserve">
     <value>Введіть резервний номер із черговим оператором у міжнародному форматі, поза телефонними лініями Resgrid.</value>
   </data>
+  <data name="PrivateSiteRoutingLabel" xml:space="preserve">
+    <value>Маршрутизація приватного номера за об’єктом</value>
+  </data>
+  <data name="PrivateSiteRoutingHelp" xml:space="preserve">
+    <value>Завантажте перевірений запис, який називає клавіші об’єктів і пропонує натиснути 0 для зв’язку з диспетчером. Без дійсного вибору виклик піде за маршрутом підрозділу. Невикористані рядки залиште порожніми.</value>
+  </data>
+  <data name="PrivateSitePromptLabel" xml:space="preserve">
+    <value>Перевірений запис меню об’єктів (URL HTTPS)</value>
+  </data>
+  <data name="PrivateSiteKeyLabel" xml:space="preserve">
+    <value>Клавіша</value>
+  </data>
+  <data name="PrivateSiteNameLabel" xml:space="preserve">
+    <value>Об’єкт</value>
+  </data>
+  <data name="PrivateSitePrimaryTeam" xml:space="preserve">
+    <value>Основна команда</value>
+  </data>
+  <data name="PrivateSiteBackupTeam" xml:space="preserve">
+    <value>Резервна команда</value>
+  </data>
+  <data name="PrivateSiteAlternateLabel" xml:space="preserve">
+    <value>Телефон чергових об’єкта (необов’язково)</value>
+  </data>
+  <data name="PrivateSiteNoTeam" xml:space="preserve">
+    <value>Немає</value>
+  </data>
+  <data name="PrivateSitePromptInvalid" xml:space="preserve">
+    <value>Введіть дійсну адресу HTTPS для перевіреного меню об’єктів.</value>
+  </data>
+  <data name="PrivateSiteTeamsInvalid" xml:space="preserve">
+    <value>Для кожного об’єкта виберіть окрему клавішу, введіть назву й виберіть команди цього підрозділу. Резервна команда має відрізнятися від основної.</value>
+  </data>
+  <data name="ExternalVoiceLabel" xml:space="preserve">
+    <value>Доступність у зовнішній телефонній системі</value>
+  </data>
+  <data name="ExternalVoiceHelp" xml:space="preserve">
+    <value>Зіставте внутрішні номери телефонної системи з диспетчерами. Свіжий сигнал зайнятості призупиняє нові пропозиції викликів. Видаліть ідентифікатор джерела, щоб вимкнути інтеграцію.</value>
+  </data>
+  <data name="ExternalVoiceFeedLabel" xml:space="preserve">
+    <value>Ідентифікатор джерела</value>
+  </data>
+  <data name="ExternalVoiceExtension" xml:space="preserve">
+    <value>Внутрішній номер або ідентифікатор пристрою</value>
+  </data>
+  <data name="ExternalVoiceDispatcher" xml:space="preserve">
+    <value>Диспетчер</value>
+  </data>
+  <data name="ExternalVoiceSelectDispatcher" xml:space="preserve">
+    <value>Виберіть диспетчера</value>
+  </data>
+  <data name="ExternalVoiceRemoveMapping" xml:space="preserve">
+    <value>Видалити</value>
+  </data>
+  <data name="ExternalVoiceAddMapping" xml:space="preserve">
+    <value>Додати внутрішній номер</value>
+  </data>
+  <data name="ExternalVoiceFeedInvalid" xml:space="preserve">
+    <value>Введіть дійсний ідентифікатор джерела довжиною до 64 символів.</value>
+  </data>
+  <data name="ExternalVoiceMappingsInvalid" xml:space="preserve">
+    <value>Призначте кожен номер активному члену підрозділу. Використайте до 64 унікальних номерів.</value>
+  </data>
 </root>

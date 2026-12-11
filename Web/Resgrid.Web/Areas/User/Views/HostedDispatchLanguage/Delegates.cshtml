@@ -1,0 +1,36 @@
+@model IReadOnlyList<Resgrid.Model.HostedDispatchLanguageDelegateOption>
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Department.DedicatedNumber> localizer
+@{ ViewBag.Title = "Resgrid | " + localizer["LanguageDelegation.Title"]; }
+<div class="row wrapper border-bottom white-bg page-heading">
+	<div class="col-sm-8">
+		<h2>@localizer["LanguageDelegation.Title"]</h2>
+		<a asp-action="Index">@localizer["LanguagesAndIntake"]</a>
+	</div>
+</div>
+<div class="wrapper wrapper-content">
+	<div class="ibox"><div class="ibox-content">
+		<p>@localizer["LanguageDelegation.Help"]</p>
+		@if (ViewBag.Feedback is string feedback)
+		{
+			<p role="status">@localizer["LanguageApproval.Feedback." + feedback]</p>
+		}
+		@if (Model.Count == 0)
+		{
+			<p>@localizer["LanguageDelegation.Empty"]</p>
+		}
+		<ul class="list-group">
+		@foreach (var candidate in Model)
+		{
+			<li class="list-group-item">
+				<form asp-action="ChangeDelegate" method="post" class="form-inline">
+					<span>@candidate.Name</span>
+					<input type="hidden" name="userId" value="@candidate.UserId" />
+					<input type="hidden" name="revision" value="@candidate.Revision" />
+					<input type="hidden" name="active" value="@((!candidate.Active).ToString())" />
+					<button type="submit" class="btn btn-white">@localizer[candidate.Active ? "LanguageDelegation.Revoke" : "LanguageDelegation.Grant"]</button>
+				</form>
+			</li>
+		}
+		</ul>
+	</div></div>
+</div>

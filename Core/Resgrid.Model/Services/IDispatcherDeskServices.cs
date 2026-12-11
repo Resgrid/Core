@@ -182,6 +182,8 @@ namespace Resgrid.Model.Services
 		Task<DispatcherDeskMember> GetMemberAsync(int departmentId, string userId, DateTime utcNow);
 
 		Task<bool> CanTakePrivateVoiceAsync(DispatcherQueueItem item, string userId, DateTime utcNow);
+		Task<bool> IsExternallyVoiceBusyAsync(int departmentId, string userId, DateTime utcNow);
+		Task<bool> IsInPrivateVoiceTeamAsync(DispatcherQueueItem item, string userId);
 
 		/// <summary>Dispatchers who can be offered work now, best first (least loaded, then longest since their last offer).</summary>
 		Task<List<DispatcherDeskMember>> GetRoutableAsync(int departmentId, DateTime utcNow, IEnumerable<string> excludeUserIds = null);
@@ -254,6 +256,7 @@ namespace Resgrid.Model.Services
 		/// </summary>
 		Task<DispatcherDeskResult<DispatcherQueueItem>> LinkCallAsync(int departmentId, string dispatcherQueueItemId, string userId, int callId,
 			CancellationToken cancellationToken = default);
+		Task<bool> LinkGuidedReportToLiveItemAsync(DispatcherQueueItem item, int callId, CancellationToken cancellationToken = default);
 
 		Task<List<DispatcherQueueItem>> GetOpenItemsAsync(int departmentId);
 

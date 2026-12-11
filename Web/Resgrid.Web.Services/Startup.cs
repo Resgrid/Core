@@ -226,7 +226,8 @@ namespace Resgrid.Web.ServicesCore
 				.AddCheck("self", () => Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckResult.Healthy("API process is responsive."), tags: new[] { "live" })
 				.AddCheck<Resgrid.Web.Services.Health.SqlDatabaseHealthCheck>("database", tags: new[] { "full" })
 				.AddCheck<Resgrid.Web.Services.Health.RedisHealthCheck>("redis", tags: new[] { "full" })
-				.AddCheck<Resgrid.Web.Services.Health.TtsServiceHealthCheck>("tts_service", tags: new[] { "full" });
+				.AddCheck<Resgrid.Web.Services.Health.TtsServiceHealthCheck>("tts_service", tags: new[] { "full" })
+				.AddCheck<Resgrid.Web.Services.Health.HostedDispatchHealthCheck>("hosted_dispatch_configuration", tags: new[] { "full" });
 
 			services.Configure<IpRateLimitOptions>(Configuration.GetSection("IpRateLimiting"));
 			services.AddSingleton<IIpPolicyStore, MemoryCacheIpPolicyStore>();
@@ -761,7 +762,8 @@ namespace Resgrid.Web.ServicesCore
 			services.AddScoped<HostedDispatchVoiceCallFlow>();
 			services.AddScoped<HostedDispatchVoiceReplies>();
 			services.AddScoped<HostedDispatchVoiceCaptions>();
-			services.AddSingleton<DeepgramDispatchRecognizer>();
+			services.AddScoped<DeepgramDispatchRecognizer>();
+			services.AddSingleton<HostedDispatchProviderCapacity>();
 			services.AddHttpClient<AzureDispatchSpeech>().ConfigurePrimaryHttpMessageHandler(() => new System.Net.Http.HttpClientHandler { AllowAutoRedirect = false });
 			services.AddScoped<IDispatcherInboundTextHandler, DispatcherInboundTextHandler>();
 			this.Services = services;

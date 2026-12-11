@@ -134,7 +134,7 @@ public sealed class HostedDispatchLanguageController(IHostedDispatchLanguageAppr
 	{
 		var enabledProfiles = (input ?? []).Where(profile => profile?.Enabled == true);
 		var draft = enabledProfiles.Select(CreateHostedVoiceProfile).ToArray();
-		var saved = await profiles.SaveAsync(Actor, revision, draft, cancellationToken);
+		var saved = ModelState.IsValid && await profiles.SaveAsync(Actor, revision, draft, cancellationToken);
 		TempData[FeedbackKey] = saved ? "Saved" : "Rejected";
 		return RedirectToAction(nameof(VoiceProfile));
 	}
@@ -176,10 +176,23 @@ public sealed class HostedDispatchLanguageController(IHostedDispatchLanguageAppr
 		if (question == null)
 			return null;
 		var choices = (question.Choices ?? []).Where(choice => choice != null &&
-			(choice.Digit != null || choice.Label != null || choice.Destination != null)).ToArray();
-		if (question.Key == null && question.Label == null && question.AudioUrl == null && question.Destination == null && choices.Length == 0)
+			(choice.Digit != null || choice.Label != null || choice.Destination != null || choice.Value != null)).ToArray();
+		var settings = question.Settings;
+		if (settings != null)
+		{
+			var branches = (settings.Branches ?? []).Where(rule => rule != null && (rule.Outcome != null || rule.Value != null || rule.Destination != null)).ToArray();
+			settings = settings with { Field = settings.Field?.Trim(), Branches = branches.Length == 0 ? null : branches };
+			if (settings is { Field: null, AnswerKind: HostedVoiceAnswerKind.Text, TimeoutSeconds: null, Retries: null,
+				AllowUnknown: false, AllowSkip: false, ConfirmAnswer: false, Branches: null } && choices.All(choice => choice.Value == null))
+				settings = null;
+			else if (settings.Retries == null && question.KeypadRetries is > 0)
+				settings = settings with { Retries = question.KeypadRetries };
+		}
+		if (question.Key == null && question.Label == null && question.AudioUrl == null && question.Destination == null && choices.Length == 0 &&
+			question.KeypadRetries.GetValueOrDefault() == 0 && settings == null)
 			return null;
-		return question with { Key = question.Key ?? $"question{index + 1}", Choices = choices.Length == 0 ? null : choices };
+		return question with { Key = question.Key ?? $"question{index + 1}", Choices = choices.Length == 0 ? null : choices,
+			KeypadRetries = settings != null || question.KeypadRetries == 0 ? null : question.KeypadRetries, Settings = settings };
 	}
 
 	public sealed record ProfileInput(bool Enabled, string Language, string ProcessingAudioUrl, string RecordingAudioUrl,
@@ -216,7 +229,17 @@ public sealed class HostedDispatchLanguageController(IHostedDispatchLanguageAppr
 	public async Task<IActionResult> SmsEvidence(int callId, string threadId, string afterKey, int afterRevision, CancellationToken token)
 	{
 		var page = await sms.ReviewCallAsync(Actor, callId, threadId, afterKey, afterRevision, export: false, token);
+		ViewBag.Feedback = TempData[FeedbackKey];
 		return page == null ? NotFound() : View(page);
+	}
+
+	[HttpPost, ValidateAntiForgeryToken]
+	public async Task<IActionResult> LinkSmsOriginal(int callId, int targetCallId, string threadId, string sourceKey,
+		string reason, bool reporterConfirmed, CancellationToken token)
+	{
+		TempData[FeedbackKey] = await sms.LinkOriginalToCaseAsync(Actor, callId, targetCallId, threadId, sourceKey, reason, reporterConfirmed, token)
+			? "LinkSaved" : "LinkRefused";
+		return RedirectToAction(nameof(SmsEvidence), new { callId, threadId });
 	}
 
 	[HttpGet]
@@ -267,12 +290,33 @@ public sealed class HostedDispatchLanguageController(IHostedDispatchLanguageAppr
 	}
 
 	[HttpGet]
-	public async Task<IActionResult> VoiceAudio(int callId, string voiceId, int revision, CancellationToken cancellationToken)
+	public async Task<IActionResult> VoiceAudio(int callId, string voiceId, int revision, CancellationToken cancellationToken, bool readback = false)
 	{
 		var history = await voice.ReviewCallAsync(Actor, callId, cancellationToken);
 		var row = history?.SingleOrDefault(item => item.Leg.CallSid == voiceId && item.Revision == revision);
+		if (readback)
+			return row?.ReadbackAudio is { Length: > 0 and <= 240000 } clip
+				? File(Resgrid.Framework.G711Audio.ToWave(clip), "audio/wav", $"voice-readback-{revision}.wav") : NotFound();
 		return row?.Audio is { Length: > 0 and <= 128000 } raw
 			? File(Resgrid.Framework.G711Audio.ToWave(raw), "audio/wav", $"voice-answer-{revision}.wav") : NotFound();
+	}
+
+	[HttpGet]
+	public async Task<IActionResult> Delegates(CancellationToken token)
+	{
+		var result = await approvals.DelegatesAsync(Actor, token);
+		ViewBag.Feedback = TempData[FeedbackKey];
+		return result.Error == HostedDispatchLanguageApprovalError.None ? View(result.Value) : Feedback(result.Error);
+	}
+
+	[HttpPost, ValidateAntiForgeryToken]
+	public async Task<IActionResult> ChangeDelegate(string userId, int revision, bool active, CancellationToken token)
+	{
+		var result = await approvals.ChangeDelegateAsync(Actor, userId, revision, active, token);
+		if (result.Error == HostedDispatchLanguageApprovalError.Forbidden)
+			return Forbid();
+		TempData[FeedbackKey] = result.Error == HostedDispatchLanguageApprovalError.None ? "DelegationSaved" : result.Error.ToString();
+		return RedirectToAction(nameof(Delegates));
 	}
 
 	[HttpGet]

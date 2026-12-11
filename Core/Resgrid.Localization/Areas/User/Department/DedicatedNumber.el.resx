@@ -634,4 +634,47 @@
   <data name="VoiceProfile.StandaloneNotice" xml:space="preserve"><value>Κείμενο ειδοποίησης χωρίς ερωτήσεις</value></data>
   <data name="VoiceProfile.ConsentAudio" xml:space="preserve"><value>Ηχογράφηση ειδοποίησης συναίνεσης</value></data>
   <data name="CaseArchive.Export" xml:space="preserve"><value>Εξαγωγή φιλοξενούμενων αποδεικτικών κλήσης</value></data>
+  <data name="SmsRecovery.Title" xml:space="preserve"><value>Περιφερειακή ανάκτηση SMS</value></data>
+  <data name="SmsRecovery.Help" xml:space="preserve"><value>Χρησιμοποιήστε τον αριθμό που έδωσε το άτομο που υπέβαλε την αναφορά. Ζητήστε του να στείλει τον αντίστοιχο κωδικό από το ίδιο τηλέφωνο στον ιδιωτικό αριθμό του αρμόδιου κέντρου. Αν δεν υπάρχει κωδικός, ζητήστε να στείλει την αρχική αναφορά απευθείας σε αυτόν τον αριθμό.</value></data>
+  <data name="SmsRecovery.Sender" xml:space="preserve"><value>Τηλέφωνο του ατόμου που υπέβαλε την αναφορά</value></data>
+  <data name="SmsRecovery.Lookup" xml:space="preserve"><value>Εύρεση κωδικών ανάκτησης</value></data>
+  <data name="SmsRecovery.Unavailable" xml:space="preserve"><value>Η αναζήτηση δεν ολοκληρώθηκε. Ελέγξτε τον αριθμό και δοκιμάστε ξανά.</value></data>
+  <data name="SmsRecovery.Empty" xml:space="preserve"><value>Δεν υπάρχουν εκκρεμείς κωδικοί ανάκτησης για αυτόν τον αριθμό.</value></data>
+  <data name="SmsRecovery.Window" xml:space="preserve"><value>Παραλήφθηκε {0} · Λήγει {1}</value></data>
+  <data name="LanguageDelegation.Title" xml:space="preserve"><value>Εξουσιοδοτημένοι για έγκριση γλωσσικής επεξεργασίας</value></data>
+  <data name="LanguageDelegation.Help" xml:space="preserve"><value>Ένας εξουσιοδοτημένος διαχειριστής μπορεί να εγκρίνει τη γλωσσική επεξεργασία ή να ανακαλέσει την έγκριση. Η ανάκληση της εξουσιοδότησης αναστέλλει κάθε ισχύουσα έγκρισή της. Τα αποδεικτικά στοιχεία εξετάζονται από τον υπεύθυνο.</value></data>
+  <data name="LanguageDelegation.Grant" xml:space="preserve"><value>Εκχώρηση έγκρισης</value></data>
+  <data name="LanguageDelegation.Revoke" xml:space="preserve"><value>Ανάκληση εξουσιοδότησης</value></data>
+  <data name="LanguageDelegation.Empty" xml:space="preserve"><value>Δεν υπάρχουν άλλοι επιλέξιμοι διαχειριστές του τμήματος.</value></data>
+  <data name="LanguageApproval.Feedback.DelegationSaved" xml:space="preserve"><value>Η εξουσιοδότηση ενημερώθηκε.</value></data>
+  <data name="SmsEvidence.LinkOriginal" xml:space="preserve"><value>Σύνδεση του αρχικού SMS με άλλο περιστατικό</value></data>
+  <data name="SmsEvidence.TargetCall" xml:space="preserve"><value>Αναγνωριστικό περιστατικού προορισμού</value></data>
+  <data name="SmsEvidence.ReporterConfirmed" xml:space="preserve"><value>Επιβεβαίωσα το σωστό περιστατικό με το άτομο που υπέβαλε την αναφορά.</value></data>
+  <data name="SmsEvidence.LinkSaved" xml:space="preserve"><value>Η εξαγωγή στοιχείων του προορισμού περιλαμβάνει τώρα το αρχικό SMS και την πηγή του.</value></data>
+  <data name="SmsEvidence.LinkRefused" xml:space="preserve"><value>Η σύνδεση δεν αποθηκεύτηκε. Ελέγξτε το περιστατικό και την επιβεβαίωση του ατόμου που υπέβαλε την αναφορά.</value></data>
+  <data name="VoiceProfile.KeypadRetries" xml:space="preserve"><value>Επαναλήψεις χωρίς έγκυρο πλήκτρο</value></data>
+  <data name="VoiceProfile.ReadbackNotice" xml:space="preserve"><value>Ειδοποίηση επεξεργασίας για ερωτήσεις με εκφώνηση της απάντησης</value></data>
+  <data name="VoiceProfile.QuestionRules" xml:space="preserve"><value>Ρυθμίσεις απάντησης και διακλάδωσης</value></data>
+  <data name="VoiceProfile.OutputField" xml:space="preserve"><value>Κλειδί πεδίου εξόδου</value></data>
+  <data name="VoiceProfile.AnswerFormat" xml:space="preserve"><value>Μορφή απάντησης</value></data>
+  <data name="VoiceProfile.Format.Text" xml:space="preserve"><value>Κείμενο</value></data>
+  <data name="VoiceProfile.Format.Digits" xml:space="preserve"><value>Ψηφία</value></data>
+  <data name="VoiceProfile.Format.Identifier" xml:space="preserve"><value>Αναγνωριστικό</value></data>
+  <data name="VoiceProfile.Timeout" xml:space="preserve"><value>Χρόνος απάντησης (δευτερόλεπτα)</value></data>
+  <data name="VoiceProfile.QuestionRetries" xml:space="preserve"><value>Επαναλήψεις ανά ερώτηση</value></data>
+  <data name="VoiceProfile.AllowUnknown" xml:space="preserve"><value>Επιτρέψτε την απάντηση «Δεν ξέρω» με το 8</value></data>
+  <data name="VoiceProfile.AllowSkip" xml:space="preserve"><value>Επιτρέψτε την παράλειψη με το 9</value></data>
+  <data name="VoiceProfile.ConfirmAnswer" xml:space="preserve"><value>Εκφώνηση της απάντησης και απαίτηση επιβεβαίωσης</value></data>
+  <data name="VoiceProfile.RuleHelp" xml:space="preserve"><value>Κάθε κανόνας χρησιμοποιεί ένα αποτέλεσμα ή μια ακριβή τιμή. Οι ακριβείς τιμές προηγούνται. Για προφορικές απαντήσεις, οι κανόνες τιμών απαιτούν επιβεβαίωση. Ως προορισμό ορίστε κλειδί επόμενης ερώτησης, finish ή dispatcher. Αν δεν ταιριάζει κανόνας σε περίπτωση αποτυχίας, ο καλών συνδέεται με χειριστή.</value></data>
+  <data name="VoiceProfile.Outcome" xml:space="preserve"><value>Αποτέλεσμα</value></data>
+  <data name="VoiceProfile.StructuredValue" xml:space="preserve"><value>Ακριβής τιμή</value></data>
+  <data name="VoiceProfile.Outcome.Answered" xml:space="preserve"><value>Απαντήθηκε</value></data>
+  <data name="VoiceProfile.Outcome.Confirmed" xml:space="preserve"><value>Επιβεβαιώθηκε</value></data>
+  <data name="VoiceProfile.Outcome.Unknown" xml:space="preserve"><value>Άγνωστο</value></data>
+  <data name="VoiceProfile.Outcome.Skipped" xml:space="preserve"><value>Παραλείφθηκε</value></data>
+  <data name="VoiceProfile.Outcome.TimedOut" xml:space="preserve"><value>Έληξε ο χρόνος</value></data>
+  <data name="VoiceProfile.Outcome.Invalid" xml:space="preserve"><value>Μη έγκυρη απάντηση</value></data>
+  <data name="VoiceProfile.Outcome.RecognitionFailed" xml:space="preserve"><value>Δεν αναγνωρίστηκε η ομιλία</value></data>
+  <data name="VoiceProfile.Outcome.Unconfirmed" xml:space="preserve"><value>Χωρίς επιβεβαίωση</value></data>
+  <data name="VoiceProfile.ReadbackAudio" xml:space="preserve"><value>Λήψη ήχου επιβεβαίωσης</value></data>
 </root>

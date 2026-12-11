@@ -634,4 +634,47 @@ Ablauf der Bereitstellungsgenehmigung — {8}</value>
   <data name="VoiceProfile.StandaloneNotice" xml:space="preserve"><value>Ansagetext ohne Leitfragen</value></data>
   <data name="VoiceProfile.ConsentAudio" xml:space="preserve"><value>Aufnahme des Einwilligungshinweises</value></data>
   <data name="CaseArchive.Export" xml:space="preserve"><value>Gehostete Einsatznachweise exportieren</value></data>
+  <data name="SmsRecovery.Title" xml:space="preserve"><value>Regionale SMS-Wiederherstellung</value></data>
+  <data name="SmsRecovery.Help" xml:space="preserve"><value>Verwenden Sie die von der meldenden Person angegebene Nummer. Bitten Sie sie, den passenden Code von diesem Telefon an die vorgesehene private Leitstellennummer zu senden. Ohne passenden Code soll sie die ursprüngliche Meldung direkt an diese Nummer senden.</value></data>
+  <data name="SmsRecovery.Sender" xml:space="preserve"><value>Telefonnummer der meldenden Person</value></data>
+  <data name="SmsRecovery.Lookup" xml:space="preserve"><value>Wiederherstellungscodes suchen</value></data>
+  <data name="SmsRecovery.Unavailable" xml:space="preserve"><value>Die Suche konnte nicht abgeschlossen werden. Prüfen Sie die Nummer und versuchen Sie es erneut.</value></data>
+  <data name="SmsRecovery.Empty" xml:space="preserve"><value>Für diese Nummer liegen keine offenen Wiederherstellungscodes vor.</value></data>
+  <data name="SmsRecovery.Window" xml:space="preserve"><value>Empfangen {0} · Gültig bis {1}</value></data>
+  <data name="LanguageDelegation.Title" xml:space="preserve"><value>Bevollmächtigte für die Sprachverarbeitung</value></data>
+  <data name="LanguageDelegation.Help" xml:space="preserve"><value>Bevollmächtigte Administratoren können die Sprachverarbeitung freigeben oder die Freigabe zurückziehen. Ein Widerruf der Bevollmächtigung setzt deren aktuelle Freigabe aus. Die Beweisprüfung bleibt beim leitenden Mitglied.</value></data>
+  <data name="LanguageDelegation.Grant" xml:space="preserve"><value>Freigabe delegieren</value></data>
+  <data name="LanguageDelegation.Revoke" xml:space="preserve"><value>Bevollmächtigung widerrufen</value></data>
+  <data name="LanguageDelegation.Empty" xml:space="preserve"><value>Es gibt keine weiteren berechtigten Administratoren.</value></data>
+  <data name="LanguageApproval.Feedback.DelegationSaved" xml:space="preserve"><value>Bevollmächtigung aktualisiert.</value></data>
+  <data name="SmsEvidence.LinkOriginal" xml:space="preserve"><value>Ursprüngliche SMS mit einem anderen Einsatz verknüpfen</value></data>
+  <data name="SmsEvidence.TargetCall" xml:space="preserve"><value>ID des Zieleinsatzes</value></data>
+  <data name="SmsEvidence.ReporterConfirmed" xml:space="preserve"><value>Ich habe den richtigen Einsatz mit der meldenden Person bestätigt.</value></data>
+  <data name="SmsEvidence.LinkSaved" xml:space="preserve"><value>Der Beweisexport des Zieleinsatzes enthält jetzt die ursprüngliche SMS und ihre Quelle.</value></data>
+  <data name="SmsEvidence.LinkRefused" xml:space="preserve"><value>Die Verknüpfung konnte nicht gespeichert werden. Prüfen Sie den Einsatz und die Bestätigung.</value></data>
+  <data name="VoiceProfile.KeypadRetries" xml:space="preserve"><value>Wiederholungen ohne gültige Taste</value></data>
+  <data name="VoiceProfile.ReadbackNotice" xml:space="preserve"><value>Verarbeitungshinweis für Fragen mit vorgelesener Antwort</value></data>
+  <data name="VoiceProfile.QuestionRules" xml:space="preserve"><value>Antworteinstellungen und Verzweigungen</value></data>
+  <data name="VoiceProfile.OutputField" xml:space="preserve"><value>Schlüssel des Ausgabefelds</value></data>
+  <data name="VoiceProfile.AnswerFormat" xml:space="preserve"><value>Antwortformat</value></data>
+  <data name="VoiceProfile.Format.Text" xml:space="preserve"><value>Freitext</value></data>
+  <data name="VoiceProfile.Format.Digits" xml:space="preserve"><value>Ziffern</value></data>
+  <data name="VoiceProfile.Format.Identifier" xml:space="preserve"><value>Kennung</value></data>
+  <data name="VoiceProfile.Timeout" xml:space="preserve"><value>Antwortfrist (Sekunden)</value></data>
+  <data name="VoiceProfile.QuestionRetries" xml:space="preserve"><value>Wiederholungen pro Frage</value></data>
+  <data name="VoiceProfile.AllowUnknown" xml:space="preserve"><value>„Weiß nicht“ mit 8 zulassen</value></data>
+  <data name="VoiceProfile.AllowSkip" xml:space="preserve"><value>Überspringen mit 9 zulassen</value></data>
+  <data name="VoiceProfile.ConfirmAnswer" xml:space="preserve"><value>Antwort vorlesen und Bestätigung verlangen</value></data>
+  <data name="VoiceProfile.RuleHelp" xml:space="preserve"><value>Jede Regel nutzt entweder ein Ergebnis oder einen exakten Wert. Exakte Werte haben Vorrang. Bei gesprochenen Antworten ist für Wertregeln eine Bestätigung nötig. Als Ziel einen späteren Frageschlüssel, finish oder dispatcher verwenden. Ohne passende Fehlerregel wird der Anrufer mit der Leitstelle verbunden.</value></data>
+  <data name="VoiceProfile.Outcome" xml:space="preserve"><value>Ergebnis</value></data>
+  <data name="VoiceProfile.StructuredValue" xml:space="preserve"><value>Exakter Wert</value></data>
+  <data name="VoiceProfile.Outcome.Answered" xml:space="preserve"><value>Beantwortet</value></data>
+  <data name="VoiceProfile.Outcome.Confirmed" xml:space="preserve"><value>Bestätigt</value></data>
+  <data name="VoiceProfile.Outcome.Unknown" xml:space="preserve"><value>Unbekannt</value></data>
+  <data name="VoiceProfile.Outcome.Skipped" xml:space="preserve"><value>Übersprungen</value></data>
+  <data name="VoiceProfile.Outcome.TimedOut" xml:space="preserve"><value>Zeit abgelaufen</value></data>
+  <data name="VoiceProfile.Outcome.Invalid" xml:space="preserve"><value>Ungültige Antwort</value></data>
+  <data name="VoiceProfile.Outcome.RecognitionFailed" xml:space="preserve"><value>Sprache nicht erkannt</value></data>
+  <data name="VoiceProfile.Outcome.Unconfirmed" xml:space="preserve"><value>Unbestätigt</value></data>
+  <data name="VoiceProfile.ReadbackAudio" xml:space="preserve"><value>Bestätigungsaudio herunterladen</value></data>
 </root>

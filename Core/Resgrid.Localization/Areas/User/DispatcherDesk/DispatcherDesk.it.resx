@@ -986,4 +986,67 @@
   <data name="PrivateVoiceFallbackInvalid" xml:space="preserve">
     <value>Inserisci un numero alternativo presidiato in formato internazionale, esterno alle linee Resgrid.</value>
   </data>
+  <data name="PrivateSiteRoutingLabel" xml:space="preserve">
+    <value>Instradamento per sito del numero privato</value>
+  </data>
+  <data name="PrivateSiteRoutingHelp" xml:space="preserve">
+    <value>Carica una registrazione approvata che indichi i tasti dei siti e chieda di premere 0 per la centrale. Senza una scelta valida si usa il percorso del reparto. Lascia vuote le righe inutilizzate.</value>
+  </data>
+  <data name="PrivateSitePromptLabel" xml:space="preserve">
+    <value>Registrazione approvata del menu dei siti (URL HTTPS)</value>
+  </data>
+  <data name="PrivateSiteKeyLabel" xml:space="preserve">
+    <value>Tasto</value>
+  </data>
+  <data name="PrivateSiteNameLabel" xml:space="preserve">
+    <value>Sito</value>
+  </data>
+  <data name="PrivateSitePrimaryTeam" xml:space="preserve">
+    <value>Squadra principale</value>
+  </data>
+  <data name="PrivateSiteBackupTeam" xml:space="preserve">
+    <value>Squadra di riserva</value>
+  </data>
+  <data name="PrivateSiteAlternateLabel" xml:space="preserve">
+    <value>Telefono presidiato del sito (facoltativo)</value>
+  </data>
+  <data name="PrivateSiteNoTeam" xml:space="preserve">
+    <value>Nessuno</value>
+  </data>
+  <data name="PrivateSitePromptInvalid" xml:space="preserve">
+    <value>Inserisci un URL HTTPS valido per il menu dei siti approvato.</value>
+  </data>
+  <data name="PrivateSiteTeamsInvalid" xml:space="preserve">
+    <value>Usa un tasto diverso per ogni sito, inserisci il nome e scegli squadre di questo reparto. La squadra di riserva deve essere diversa da quella principale.</value>
+  </data>
+  <data name="ExternalVoiceLabel" xml:space="preserve">
+    <value>Disponibilità telefonica esterna</value>
+  </data>
+  <data name="ExternalVoiceHelp" xml:space="preserve">
+    <value>Associa gli interni del sistema telefonico agli operatori. Un segnale di occupato recente sospende le nuove offerte di chiamata. Cancella l’ID del flusso per disattivare l’integrazione.</value>
+  </data>
+  <data name="ExternalVoiceFeedLabel" xml:space="preserve">
+    <value>ID del flusso</value>
+  </data>
+  <data name="ExternalVoiceExtension" xml:space="preserve">
+    <value>Interno o ID del terminale</value>
+  </data>
+  <data name="ExternalVoiceDispatcher" xml:space="preserve">
+    <value>Operatore</value>
+  </data>
+  <data name="ExternalVoiceSelectDispatcher" xml:space="preserve">
+    <value>Seleziona un operatore</value>
+  </data>
+  <data name="ExternalVoiceRemoveMapping" xml:space="preserve">
+    <value>Rimuovi</value>
+  </data>
+  <data name="ExternalVoiceAddMapping" xml:space="preserve">
+    <value>Aggiungi interno</value>
+  </data>
+  <data name="ExternalVoiceFeedInvalid" xml:space="preserve">
+    <value>Inserisci un ID del flusso valido di massimo 64 caratteri.</value>
+  </data>
+  <data name="ExternalVoiceMappingsInvalid" xml:space="preserve">
+    <value>Assegna ogni interno a un membro attivo del reparto. Usa fino a 64 interni distinti.</value>
+  </data>
 </root>

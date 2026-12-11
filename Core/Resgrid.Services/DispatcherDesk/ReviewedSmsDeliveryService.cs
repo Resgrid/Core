@@ -74,6 +74,14 @@ public sealed class ReviewedSmsDeliveryService(IHostedDispatchLanguageEvidenceRe
 		throw new InvalidOperationException("The reviewed SMS callback could not be recorded.");
 	}
 
+	public async Task<bool> IsBoundCarrierMessageAsync(int departmentId, string id, string account, string from, string to, string carrierId,
+		CancellationToken token)
+	{
+		var entry = await ReadEntryAsync(departmentId, id, token);
+		return HostedDispatchVoiceIntakeService.Sid(carrierId, "SM") && entry != null && entry.CarrierId == carrierId &&
+			entry.Account == account && entry.From == from && entry.To == to;
+	}
+
 	public static Uri CallbackUrl(int departmentId, string id) => Guid.TryParseExact(id, "N", out _)
 		? new Uri($"{DispatcherVoiceRoutes.BaseUrl}/api/Twilio/{CallbackRoute}?department={departmentId}&id={id}#rp=5xx,ct,rt") : null;
 

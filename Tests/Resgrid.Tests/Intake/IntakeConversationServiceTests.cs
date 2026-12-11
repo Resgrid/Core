@@ -209,6 +209,28 @@ namespace Resgrid.Tests.Intake
 		}
 
 		[Test]
+		public async Task Separate_report_threads_send_a_reference_preserve_originals_and_never_enqueue_the_legacy_assistant()
+		{
+			var standard = await StartAsync();
+			_channel.ProcessingMode = (int)IntakeProcessingModes.EnhancedAi;
+			var call = new Call { CallId = CallId + 1, DepartmentId = DepartmentId, State = (int)CallStates.Pending };
+			const string original = "  NUEVO: fuga en la otra entrada  ";
+			var envelope = Envelope(original, "SM2");
+			envelope.OpensSeparateSmsThread = true;
+			envelope.PrivateSmsLanguage = "es";
+			var separate = await _service.StartFromIntakeAsync(_channel, envelope, call);
+			separate.ExplicitSmsReply.Should().BeTrue();
+			separate.CallId.Should().Be(call.CallId);
+			separate.IntakeConversationId.Should().NotBe(standard.IntakeConversationId);
+			_sent.Last().Text.Should().Contain(IntakeSmsThreadReference.For(separate.IntakeConversationId)).And.Contain("nuevo reporte");
+			var exactReply = "  " + IntakeSmsThreadReference.For(separate.IntakeConversationId) + "  atras del tanque  ";
+			(await _service.HandleParticipantMessageAsync(separate, "SM3", exactReply, DateTime.UtcNow)).Should().BeTrue();
+			_notes.Select(note => note.Note).Should().Contain("Text from caller: " + original, "the first original remains on its own call")
+				.And.Contain("Text from caller: " + exactReply, "the routing reference and the exact original are retained");
+			_queued.Should().BeEmpty();
+		}
+
+		[Test]
 		public async Task with_enhanced_ai_the_welcome_has_no_dispatcher_line_and_the_first_turn_is_queued()
 		{
 			var conversation = await StartAsync(IntakeProcessingModes.EnhancedAi);

@@ -109,6 +109,35 @@ public sealed class HostedDispatchLanguageApprovalTests
 			HostedDispatchLanguageConfig.AzureTranslatorKey) = _previous;
 
 	[Test]
+	public async Task A_delegated_administrator_can_approve_but_revocation_suspends_the_provider_grant()
+	{
+		var actor = Owner with { UserId = "delegated-administrator" };
+		var member = new DepartmentMember { DepartmentId = DepartmentId, DepartmentMemberId = 88, UserId = actor.UserId, IsAdmin = true };
+		_departments.Setup(d => d.GetDepartmentMemberAsync(actor.UserId, DepartmentId, true)).ReturnsAsync(member);
+		var active = new HostedDispatchLanguageDelegation(DepartmentId, member.DepartmentMemberId, 1, true, OwnerId, _clock.GetUtcNow().UtcDateTime);
+		HostedDispatchLanguageDelegation current = null;
+		_repository.Setup(r => r.ReadDelegationAsync(DepartmentId, member.DepartmentMemberId, Stop)).ReturnsAsync(() => current);
+		_repository.Setup(r => r.TryAppendAsDelegateAsync(It.IsAny<HostedDispatchLanguageApprovalRow>(), actor.UserId, NumberId, active, Stop))
+			.ReturnsAsync((HostedDispatchLanguageApprovalRow row, string _, string _, HostedDispatchLanguageDelegation _, CancellationToken _) =>
+			{
+				_rows.Add(row);
+				return true;
+			});
+		(await _service.PreviewAsync(actor, Scope.WrittenTranslation, "en", Stop)).Error.Should().Be(HostedDispatchLanguageApprovalError.Forbidden);
+
+		current = active;
+		var preview = await _service.PreviewAsync(actor, Scope.WrittenTranslation, "en", Stop);
+		var result = await _service.ApproveAsync(actor, preview.Value.Challenge, preview.Value.Notice.Acknowledgments.Select(item => item.Key).ToArray(), Stop);
+		result.Value.ActorRole.Should().Be("DelegatedAdministrator");
+		(await _service.GetCurrentGrantAsync(DepartmentId, NumberId, Stop)).Should().NotBeNull();
+		(await _service.HistoryAsync(actor, null, Stop)).Error.Should().Be(HostedDispatchLanguageApprovalError.Forbidden);
+
+		current = active with { Active = false, Revision = 2 };
+		(await _service.GetCurrentGrantAsync(DepartmentId, NumberId, Stop)).Should().BeNull();
+		(await _service.HistoryAsync(Owner, null, Stop)).Value.Should().ContainSingle();
+	}
+
+	[Test]
 	public async Task An_unconfigured_translator_region_cannot_be_approved()
 	{
 		Publish(_qualification with { AzureTranslatorRegion = "japaneast" });

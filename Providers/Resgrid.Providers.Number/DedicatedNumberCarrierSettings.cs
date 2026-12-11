@@ -18,6 +18,7 @@ namespace Resgrid.Providers.NumberProvider
 
 		/// <summary>TwilioController.InboundVoice is [HttpGet] only and binds its request from the query string.</summary>
 		public const string VoiceMethod = "GET";
+		public const string VoiceFallbackMethod = "POST";
 
 		/// <summary>
 		/// Twilio webhook connection overrides on the SMS URL: retry a 5xx answer, a failed connection and a read timeout (Twilio's default
@@ -31,6 +32,16 @@ namespace Resgrid.Providers.NumberProvider
 		public static Uri SmsUrl() => Build("/api/Twilio/IncomingMessage", SmsConnectionOverrides);
 
 		public static Uri VoiceUrl() => Build("/api/Twilio/InboundVoice");
+
+		public static Uri VoiceFallbackUrl()
+		{
+			var primary = VoiceUrl();
+			if (primary == null || !Uri.TryCreate(NumberProviderConfig.TwilioPrivateVoiceFallbackOrigin?.Trim(), UriKind.Absolute, out var origin) ||
+				origin.Scheme != Uri.UriSchemeHttps || origin.AbsolutePath != "/" || !string.IsNullOrEmpty(origin.UserInfo + origin.Query + origin.Fragment) ||
+				string.Equals(primary.IdnHost, origin.IdnHost, StringComparison.OrdinalIgnoreCase))
+				return null;
+			return new Uri(origin, "/api/Twilio/PrivateVoiceIngressFallback");
+		}
 
 		/// <summary>
 		/// The Twilio regulatory bundle SID configured for the country in <see cref="DedicatedNumberAddonConfig.RegulatoryBundles"/>

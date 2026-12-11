@@ -986,4 +986,67 @@
   <data name="PrivateVoiceFallbackInvalid" xml:space="preserve">
     <value>Ange ett bemannat reservnummer i internationellt format utanför Resgrids telefonlinjer.</value>
   </data>
+  <data name="PrivateSiteRoutingLabel" xml:space="preserve">
+    <value>Platsstyrd dirigering för privat nummer</value>
+  </data>
+  <data name="PrivateSiteRoutingHelp" xml:space="preserve">
+    <value>Ladda upp en granskad inspelning som anger platsernas knappar och säger att 0 leder till ledningscentralen. Utan giltigt val används avdelningens väg. Lämna oanvända rader tomma.</value>
+  </data>
+  <data name="PrivateSitePromptLabel" xml:space="preserve">
+    <value>Granskad inspelning för platsmenyn (HTTPS-adress)</value>
+  </data>
+  <data name="PrivateSiteKeyLabel" xml:space="preserve">
+    <value>Knapp</value>
+  </data>
+  <data name="PrivateSiteNameLabel" xml:space="preserve">
+    <value>Plats</value>
+  </data>
+  <data name="PrivateSitePrimaryTeam" xml:space="preserve">
+    <value>Primärt team</value>
+  </data>
+  <data name="PrivateSiteBackupTeam" xml:space="preserve">
+    <value>Reservteam</value>
+  </data>
+  <data name="PrivateSiteAlternateLabel" xml:space="preserve">
+    <value>Bemannat telefonnummer på platsen (valfritt)</value>
+  </data>
+  <data name="PrivateSiteNoTeam" xml:space="preserve">
+    <value>Inget</value>
+  </data>
+  <data name="PrivateSitePromptInvalid" xml:space="preserve">
+    <value>Ange en giltig HTTPS-adress till den granskade platsmenyn.</value>
+  </data>
+  <data name="PrivateSiteTeamsInvalid" xml:space="preserve">
+    <value>Använd olika knappar för varje plats, ange namn och välj team i avdelningen. Reservteamet måste skilja sig från det primära teamet.</value>
+  </data>
+  <data name="ExternalVoiceLabel" xml:space="preserve">
+    <value>Extern telefontillgänglighet</value>
+  </data>
+  <data name="ExternalVoiceHelp" xml:space="preserve">
+    <value>Koppla anknytningar i telefonsystemet till operatörer. En aktuell upptagetsignal pausar nya samtalserbjudanden. Rensa flödes-ID:t för att stänga av integrationen.</value>
+  </data>
+  <data name="ExternalVoiceFeedLabel" xml:space="preserve">
+    <value>Flödes-ID</value>
+  </data>
+  <data name="ExternalVoiceExtension" xml:space="preserve">
+    <value>Anknytning eller enhets-ID</value>
+  </data>
+  <data name="ExternalVoiceDispatcher" xml:space="preserve">
+    <value>Operatör</value>
+  </data>
+  <data name="ExternalVoiceSelectDispatcher" xml:space="preserve">
+    <value>Välj en operatör</value>
+  </data>
+  <data name="ExternalVoiceRemoveMapping" xml:space="preserve">
+    <value>Ta bort</value>
+  </data>
+  <data name="ExternalVoiceAddMapping" xml:space="preserve">
+    <value>Lägg till anknytning</value>
+  </data>
+  <data name="ExternalVoiceFeedInvalid" xml:space="preserve">
+    <value>Ange ett giltigt flödes-ID på högst 64 tecken.</value>
+  </data>
+  <data name="ExternalVoiceMappingsInvalid" xml:space="preserve">
+    <value>Koppla varje anknytning till en aktiv medlem i avdelningen. Använd högst 64 unika anknytningar.</value>
+  </data>
 </root>

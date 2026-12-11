@@ -60,9 +60,13 @@
 					<button class="btn btn-white" type="submit">@localizer["LanguageApproval.Withdraw"]</button>
 				</form>
 			}
-			<p class="m-t-md"><a asp-action="History">@localizer["LanguageApproval.History"]</a></p>
-			<p><a asp-action="SiteDirectory">@localizer["SiteDirectory.Title"]</a></p>
-			<p><a asp-action="VoiceProfile">@localizer["VoiceProfile.Title"]</a></p>
+			@if (Model?.CanManageDelegation == true)
+			{
+				<p class="m-t-md"><a asp-action="History">@localizer["LanguageApproval.History"]</a></p>
+				<p><a asp-action="Delegates">@localizer["LanguageDelegation.Title"]</a></p>
+				<p><a asp-action="SiteDirectory">@localizer["SiteDirectory.Title"]</a></p>
+				<p><a asp-action="VoiceProfile">@localizer["VoiceProfile.Title"]</a></p>
+			}
 		</div>
 	</div>
 </div>

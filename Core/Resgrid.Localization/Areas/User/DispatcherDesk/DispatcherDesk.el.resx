@@ -986,4 +986,67 @@
   <data name="PrivateVoiceFallbackInvalid" xml:space="preserve">
     <value>Εισαγάγετε εφεδρικό αριθμό με προσωπικό σε διεθνή μορφή, εκτός των γραμμών της Resgrid.</value>
   </data>
+  <data name="PrivateSiteRoutingLabel" xml:space="preserve">
+    <value>Δρομολόγηση του ιδιωτικού αριθμού ανά εγκατάσταση</value>
+  </data>
+  <data name="PrivateSiteRoutingHelp" xml:space="preserve">
+    <value>Ανεβάστε ελεγμένη ηχογράφηση με τα πλήκτρα των εγκαταστάσεων και οδηγία να πατηθεί το 0 για το κέντρο. Χωρίς έγκυρη επιλογή χρησιμοποιείται η διαδρομή του τμήματος. Αφήστε κενές τις γραμμές που δεν χρησιμοποιούνται.</value>
+  </data>
+  <data name="PrivateSitePromptLabel" xml:space="preserve">
+    <value>Ελεγμένη ηχογράφηση του μενού εγκαταστάσεων (URL HTTPS)</value>
+  </data>
+  <data name="PrivateSiteKeyLabel" xml:space="preserve">
+    <value>Πλήκτρο</value>
+  </data>
+  <data name="PrivateSiteNameLabel" xml:space="preserve">
+    <value>Εγκατάσταση</value>
+  </data>
+  <data name="PrivateSitePrimaryTeam" xml:space="preserve">
+    <value>Κύρια ομάδα</value>
+  </data>
+  <data name="PrivateSiteBackupTeam" xml:space="preserve">
+    <value>Εφεδρική ομάδα</value>
+  </data>
+  <data name="PrivateSiteAlternateLabel" xml:space="preserve">
+    <value>Τηλέφωνο προσωπικού εγκατάστασης (προαιρετικό)</value>
+  </data>
+  <data name="PrivateSiteNoTeam" xml:space="preserve">
+    <value>Καμία</value>
+  </data>
+  <data name="PrivateSitePromptInvalid" xml:space="preserve">
+    <value>Εισαγάγετε έγκυρο URL HTTPS για το ελεγμένο μενού εγκαταστάσεων.</value>
+  </data>
+  <data name="PrivateSiteTeamsInvalid" xml:space="preserve">
+    <value>Χρησιμοποιήστε διαφορετικό πλήκτρο για κάθε εγκατάσταση, εισαγάγετε όνομα και επιλέξτε ομάδες του τμήματος. Η εφεδρική ομάδα πρέπει να διαφέρει από την κύρια.</value>
+  </data>
+  <data name="ExternalVoiceLabel" xml:space="preserve">
+    <value>Διαθεσιμότητα εξωτερικής τηλεφωνίας</value>
+  </data>
+  <data name="ExternalVoiceHelp" xml:space="preserve">
+    <value>Αντιστοιχίστε τα εσωτερικά του τηλεφωνικού συστήματος στους χειριστές. Ένα πρόσφατο σήμα απασχολημένου αναστέλλει νέες προσφορές κλήσεων. Καθαρίστε το αναγνωριστικό ροής για απενεργοποίηση.</value>
+  </data>
+  <data name="ExternalVoiceFeedLabel" xml:space="preserve">
+    <value>Αναγνωριστικό ροής</value>
+  </data>
+  <data name="ExternalVoiceExtension" xml:space="preserve">
+    <value>Εσωτερικό ή αναγνωριστικό συσκευής</value>
+  </data>
+  <data name="ExternalVoiceDispatcher" xml:space="preserve">
+    <value>Χειριστής</value>
+  </data>
+  <data name="ExternalVoiceSelectDispatcher" xml:space="preserve">
+    <value>Επιλέξτε χειριστή</value>
+  </data>
+  <data name="ExternalVoiceRemoveMapping" xml:space="preserve">
+    <value>Αφαίρεση</value>
+  </data>
+  <data name="ExternalVoiceAddMapping" xml:space="preserve">
+    <value>Προσθήκη εσωτερικού</value>
+  </data>
+  <data name="ExternalVoiceFeedInvalid" xml:space="preserve">
+    <value>Εισαγάγετε έγκυρο αναγνωριστικό ροής έως 64 χαρακτήρων.</value>
+  </data>
+  <data name="ExternalVoiceMappingsInvalid" xml:space="preserve">
+    <value>Αντιστοιχίστε κάθε εσωτερικό σε ενεργό μέλος του τμήματος. Χρησιμοποιήστε έως 64 μοναδικά εσωτερικά.</value>
+  </data>
 </root>

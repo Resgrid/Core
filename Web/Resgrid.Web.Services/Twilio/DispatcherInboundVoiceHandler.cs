@@ -26,6 +26,8 @@ namespace Resgrid.Web.Services.Twilio
 		Task<string> HandlePrivateAsync(DepartmentPhoneNumber number, string from, string callSid, string fallbackNumber, string reporterLanguage);
 		Task<string> HandlePrivateReportAsync(DepartmentPhoneNumber number, string from, string callSid, string fallbackNumber,
 			string reporterLanguage, int? callId);
+		Task<string> HandlePrivateSiteAsync(DepartmentPhoneNumber number, string from, string callSid, string fallbackNumber,
+			string reporterLanguage, PrivateDispatchSiteRoute site, int? callId);
 	}
 
 	public class DispatcherInboundVoiceHandler : IDispatcherInboundVoiceHandler
@@ -36,10 +38,11 @@ namespace Resgrid.Web.Services.Twilio
 		private readonly IDispatcherVoiceService _dispatcherVoiceService;
 		private readonly ILimitsService _limitsService;
 		private readonly IEncryptionService _callbackEncryption;
+		private readonly IDepartmentPhoneNumbersService _privateNumbers;
 
 		public DispatcherInboundVoiceHandler(IDepartmentSettingsService departmentSettingsService, IDispatcherDeskConfigService dispatcherDeskConfigService,
 			IDispatcherRoutingService dispatcherRoutingService, IDispatcherVoiceService dispatcherVoiceService, ILimitsService limitsService,
-			IEncryptionService callbackEncryption = null)
+			IEncryptionService callbackEncryption = null, IDepartmentPhoneNumbersService privateNumbers = null)
 		{
 			_departmentSettingsService = departmentSettingsService;
 			_dispatcherDeskConfigService = dispatcherDeskConfigService;
@@ -47,6 +50,7 @@ namespace Resgrid.Web.Services.Twilio
 			_dispatcherVoiceService = dispatcherVoiceService;
 			_limitsService = limitsService;
 			_callbackEncryption = callbackEncryption;
+			_privateNumbers = privateNumbers;
 		}
 
 		public async Task<DispatcherDeskConfig> GetPrivateRouteAsync(DepartmentPhoneNumber number, bool existingMenu)
@@ -61,8 +65,11 @@ namespace Resgrid.Web.Services.Twilio
 		public Task<string> HandlePrivateAsync(DepartmentPhoneNumber number, string from, string callSid, string fallbackNumber, string reporterLanguage) =>
 			HandlePrivateReportAsync(number, from, callSid, fallbackNumber, reporterLanguage, null);
 
-		public async Task<string> HandlePrivateReportAsync(DepartmentPhoneNumber number, string from, string callSid, string fallbackNumber,
-			string reporterLanguage, int? callId)
+		public Task<string> HandlePrivateReportAsync(DepartmentPhoneNumber number, string from, string callSid, string fallbackNumber,
+			string reporterLanguage, int? callId) => HandlePrivateSiteAsync(number, from, callSid, fallbackNumber, reporterLanguage, null, callId);
+
+		public async Task<string> HandlePrivateSiteAsync(DepartmentPhoneNumber number, string from, string callSid, string fallbackNumber,
+			string reporterLanguage, PrivateDispatchSiteRoute site, int? callId)
 		{
 			Task<DispatcherQueueItem> FindItemAsync() => _dispatcherRoutingService.GetItemByExternalReferenceAsync(callSid);
 
@@ -81,8 +88,9 @@ namespace Resgrid.Web.Services.Twilio
 						TargetAddress = number.PhoneNumber,
 						ExternalReference = callSid,
 						PrivateVoiceFallbackNumber = fallbackNumber,
+						PrivateVoiceSite = site,
 						ReporterLanguage = reporterLanguage,
-						Subject = "Phone call"
+						Subject = site == null ? "Phone call" : $"Phone call · {site.Name}"
 					}, CancellationToken.None);
 
 					item = result?.Item ?? await FindItemAsync();
@@ -102,23 +110,21 @@ namespace Resgrid.Web.Services.Twilio
 				}
 			}
 
-			if (item == null)
+			if (item == null || !item.IsPrivateVoice && callId.HasValue && item.CallId == callId && item.DepartmentId == number.DepartmentId)
 			{
 				string recovery = null;
 				try
 				{
-					recovery = PrivateDeskCallbackTicket.Create(number, from, callSid, fallbackNumber, reporterLanguage, DateTimeOffset.UtcNow)
+					recovery = PrivateDeskCallbackTicket.Create(number, from, callSid, fallbackNumber, reporterLanguage, DateTimeOffset.UtcNow, site)
 						?.Seal(_callbackEncryption, confirmedDialFailure: false);
 				}
 				catch (Exception ex)
 				{
 					Logging.LogException(ex, "The alternate dial can continue without a callback reservation.");
 				}
-				return PrivateDeskVoiceTwiml.DialFallback(fallbackNumber, number.PhoneNumber, recovery: recovery).ToString();
+				return (await PrivateDeskVoiceTwiml.DialSiteOrCentralAsync(site: recovery == null ? null : site, fallbackNumber,
+					number.PhoneNumber, _privateNumbers, recovery: recovery)).ToString();
 			}
-
-			if (!item.IsPrivateVoice && callId.HasValue && item.CallId == callId && item.DepartmentId == number.DepartmentId)
-				return PrivateDeskVoiceTwiml.DialFallback(fallbackNumber, number.PhoneNumber).ToString();
 
 			if (!item.IsPrivateVoice || item.DepartmentId != number.DepartmentId || item.TargetAddress != number.PhoneNumber ||
 				item.SourceAddress != DeskPhoneNumbers.ToE164(from))

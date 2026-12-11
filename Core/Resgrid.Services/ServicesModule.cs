@@ -864,6 +864,7 @@ namespace Resgrid.Services
 			builder.RegisterType<ShiftDispatchersService>().As<IShiftDispatchersService>().InstancePerLifetimeScope();
 			builder.RegisterType<DispatcherDeskNotifier>().As<IDispatcherDeskNotifier>().InstancePerLifetimeScope();
 			builder.RegisterType<DispatcherPresenceService>().As<IDispatcherPresenceService>().InstancePerLifetimeScope();
+			builder.RegisterType<ExternalVoiceOccupancyService>().As<IExternalVoiceOccupancyService>().InstancePerLifetimeScope();
 			builder.RegisterType<DispatcherRoutingService>().As<IDispatcherRoutingService>().InstancePerLifetimeScope();
 			builder.RegisterType<DispatcherBreaksService>().As<IDispatcherBreaksService>().InstancePerLifetimeScope();
 			builder.RegisterType<DispatcherConversationService>().As<IDispatcherConversationService>().InstancePerLifetimeScope();

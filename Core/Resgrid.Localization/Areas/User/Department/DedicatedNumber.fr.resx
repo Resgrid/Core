@@ -634,4 +634,47 @@ Expiration de l’autorisation de déploiement — {8}</value>
   <data name="VoiceProfile.StandaloneNotice" xml:space="preserve"><value>Texte de l’avis sans questions</value></data>
   <data name="VoiceProfile.ConsentAudio" xml:space="preserve"><value>Enregistrement de l’avis de consentement</value></data>
   <data name="CaseArchive.Export" xml:space="preserve"><value>Exporter les preuves de répartition hébergées</value></data>
+  <data name="SmsRecovery.Title" xml:space="preserve"><value>Récupération régionale des SMS</value></data>
+  <data name="SmsRecovery.Help" xml:space="preserve"><value>Utilisez le numéro fourni par la personne qui signale. Demandez-lui d’envoyer le code correspondant depuis ce téléphone vers la ligne privée de dispatch prévue. En l’absence de code, demandez-lui d’envoyer son signalement d’origine directement à cette ligne.</value></data>
+  <data name="SmsRecovery.Sender" xml:space="preserve"><value>Numéro de téléphone de la personne qui signale</value></data>
+  <data name="SmsRecovery.Lookup" xml:space="preserve"><value>Rechercher les codes de récupération</value></data>
+  <data name="SmsRecovery.Unavailable" xml:space="preserve"><value>La recherche a échoué. Vérifiez le numéro, puis réessayez.</value></data>
+  <data name="SmsRecovery.Empty" xml:space="preserve"><value>Aucun code de récupération en attente pour ce numéro.</value></data>
+  <data name="SmsRecovery.Window" xml:space="preserve"><value>Reçu le {0} · Expire le {1}</value></data>
+  <data name="LanguageDelegation.Title" xml:space="preserve"><value>Délégation de l’approbation linguistique</value></data>
+  <data name="LanguageDelegation.Help" xml:space="preserve"><value>Un administrateur délégataire peut approuver ou retirer le traitement linguistique. Révoquer la délégation suspend toute approbation en vigueur donnée à ce titre. L’examen des preuves reste réservé au responsable.</value></data>
+  <data name="LanguageDelegation.Grant" xml:space="preserve"><value>Déléguer l’approbation</value></data>
+  <data name="LanguageDelegation.Revoke" xml:space="preserve"><value>Révoquer la délégation</value></data>
+  <data name="LanguageDelegation.Empty" xml:space="preserve"><value>Aucun autre administrateur du service n’est habilité.</value></data>
+  <data name="LanguageApproval.Feedback.DelegationSaved" xml:space="preserve"><value>Délégation mise à jour.</value></data>
+  <data name="SmsEvidence.LinkOriginal" xml:space="preserve"><value>Associer le SMS d’origine à une autre intervention</value></data>
+  <data name="SmsEvidence.TargetCall" xml:space="preserve"><value>Identifiant de l’intervention de destination</value></data>
+  <data name="SmsEvidence.ReporterConfirmed" xml:space="preserve"><value>J’ai confirmé l’incident concerné avec la personne qui a fait le signalement.</value></data>
+  <data name="SmsEvidence.LinkSaved" xml:space="preserve"><value>L’export des preuves de destination contient désormais le SMS d’origine et sa provenance.</value></data>
+  <data name="SmsEvidence.LinkRefused" xml:space="preserve"><value>Impossible d’enregistrer le lien. Vérifiez l’intervention et la confirmation du signalant.</value></data>
+  <data name="VoiceProfile.KeypadRetries" xml:space="preserve"><value>Nombre de répétitions sans touche valide</value></data>
+  <data name="VoiceProfile.ReadbackNotice" xml:space="preserve"><value>Avis de traitement pour les questions avec relecture</value></data>
+  <data name="VoiceProfile.QuestionRules" xml:space="preserve"><value>Configuration des réponses et des branchements</value></data>
+  <data name="VoiceProfile.OutputField" xml:space="preserve"><value>Clé du champ de sortie</value></data>
+  <data name="VoiceProfile.AnswerFormat" xml:space="preserve"><value>Format de réponse</value></data>
+  <data name="VoiceProfile.Format.Text" xml:space="preserve"><value>Texte</value></data>
+  <data name="VoiceProfile.Format.Digits" xml:space="preserve"><value>Chiffres</value></data>
+  <data name="VoiceProfile.Format.Identifier" xml:space="preserve"><value>Identifiant</value></data>
+  <data name="VoiceProfile.Timeout" xml:space="preserve"><value>Délai de réponse (secondes)</value></data>
+  <data name="VoiceProfile.QuestionRetries" xml:space="preserve"><value>Nouvelles tentatives par question</value></data>
+  <data name="VoiceProfile.AllowUnknown" xml:space="preserve"><value>Autoriser « Je ne sais pas » avec la touche 8</value></data>
+  <data name="VoiceProfile.AllowSkip" xml:space="preserve"><value>Autoriser le passage à la suite avec la touche 9</value></data>
+  <data name="VoiceProfile.ConfirmAnswer" xml:space="preserve"><value>Relire la réponse à voix haute et demander confirmation</value></data>
+  <data name="VoiceProfile.RuleHelp" xml:space="preserve"><value>Chaque règle utilise un résultat ou une valeur exacte. Les valeurs exactes sont prioritaires. Pour une réponse orale, les règles de valeur exigent une confirmation. Indiquez comme destination la clé d’une question ultérieure, finish ou dispatcher. En l’absence de règle applicable en cas d’échec, l’appel passe à un opérateur.</value></data>
+  <data name="VoiceProfile.Outcome" xml:space="preserve"><value>Résultat</value></data>
+  <data name="VoiceProfile.StructuredValue" xml:space="preserve"><value>Valeur exacte</value></data>
+  <data name="VoiceProfile.Outcome.Answered" xml:space="preserve"><value>Réponse reçue</value></data>
+  <data name="VoiceProfile.Outcome.Confirmed" xml:space="preserve"><value>Confirmée</value></data>
+  <data name="VoiceProfile.Outcome.Unknown" xml:space="preserve"><value>Inconnue</value></data>
+  <data name="VoiceProfile.Outcome.Skipped" xml:space="preserve"><value>Passée</value></data>
+  <data name="VoiceProfile.Outcome.TimedOut" xml:space="preserve"><value>Délai dépassé</value></data>
+  <data name="VoiceProfile.Outcome.Invalid" xml:space="preserve"><value>Réponse non valide</value></data>
+  <data name="VoiceProfile.Outcome.RecognitionFailed" xml:space="preserve"><value>Parole non reconnue</value></data>
+  <data name="VoiceProfile.Outcome.Unconfirmed" xml:space="preserve"><value>Non confirmée</value></data>
+  <data name="VoiceProfile.ReadbackAudio" xml:space="preserve"><value>Télécharger l’audio de confirmation</value></data>
 </root>

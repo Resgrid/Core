@@ -634,4 +634,47 @@ Godkännandet för driftsättningen upphör — {8}</value>
   <data name="VoiceProfile.StandaloneNotice" xml:space="preserve"><value>Meddelandetext utan frågor</value></data>
   <data name="VoiceProfile.ConsentAudio" xml:space="preserve"><value>Inspelning av samtyckesmeddelandet</value></data>
   <data name="CaseArchive.Export" xml:space="preserve"><value>Exportera värdbaserat larmunderlag</value></data>
+  <data name="SmsRecovery.Title" xml:space="preserve"><value>Regional SMS-återställning</value></data>
+  <data name="SmsRecovery.Help" xml:space="preserve"><value>Använd numret som rapportören uppgav. Be rapportören skicka rätt kod från den telefonen till larmcentralens avsedda privata nummer. Om det saknas en kod, be rapportören skicka den ursprungliga rapporten direkt till det numret.</value></data>
+  <data name="SmsRecovery.Sender" xml:space="preserve"><value>Rapportörens telefonnummer</value></data>
+  <data name="SmsRecovery.Lookup" xml:space="preserve"><value>Sök efter återställningskoder</value></data>
+  <data name="SmsRecovery.Unavailable" xml:space="preserve"><value>Det gick inte att slutföra sökningen. Kontrollera numret och försök igen.</value></data>
+  <data name="SmsRecovery.Empty" xml:space="preserve"><value>Inga väntande återställningskoder för det här numret.</value></data>
+  <data name="SmsRecovery.Window" xml:space="preserve"><value>Mottaget {0} · Upphör {1}</value></data>
+  <data name="LanguageDelegation.Title" xml:space="preserve"><value>Delegering av godkännande för språkbehandling</value></data>
+  <data name="LanguageDelegation.Help" xml:space="preserve"><value>En utsedd administratör kan godkänna eller återkalla språkbehandling. När delegeringen återkallas pausas godkännanden som gjorts med den. Granskning av underlag ligger kvar hos den ansvariga medlemmen.</value></data>
+  <data name="LanguageDelegation.Grant" xml:space="preserve"><value>Delegera godkännande</value></data>
+  <data name="LanguageDelegation.Revoke" xml:space="preserve"><value>Återkalla delegering</value></data>
+  <data name="LanguageDelegation.Empty" xml:space="preserve"><value>Det finns inga andra behöriga administratörer på avdelningen.</value></data>
+  <data name="LanguageApproval.Feedback.DelegationSaved" xml:space="preserve"><value>Delegeringen har uppdaterats.</value></data>
+  <data name="SmsEvidence.LinkOriginal" xml:space="preserve"><value>Länka ursprungligt SMS till ett annat ärende</value></data>
+  <data name="SmsEvidence.TargetCall" xml:space="preserve"><value>Målärendets ID</value></data>
+  <data name="SmsEvidence.ReporterConfirmed" xml:space="preserve"><value>Jag har bekräftat rätt ärende med rapportören.</value></data>
+  <data name="SmsEvidence.LinkSaved" xml:space="preserve"><value>Målärendets export innehåller nu ursprungligt SMS och dess källa.</value></data>
+  <data name="SmsEvidence.LinkRefused" xml:space="preserve"><value>Länken kunde inte sparas. Kontrollera ärendet och rapportörens bekräftelse.</value></data>
+  <data name="VoiceProfile.KeypadRetries" xml:space="preserve"><value>Nya försök när ingen giltig knapp trycks</value></data>
+  <data name="VoiceProfile.ReadbackNotice" xml:space="preserve"><value>Information om behandling när svar läses upp</value></data>
+  <data name="VoiceProfile.QuestionRules" xml:space="preserve"><value>Svarsinställningar och förgreningar</value></data>
+  <data name="VoiceProfile.OutputField" xml:space="preserve"><value>Nyckel för utdatafält</value></data>
+  <data name="VoiceProfile.AnswerFormat" xml:space="preserve"><value>Svarsformat</value></data>
+  <data name="VoiceProfile.Format.Text" xml:space="preserve"><value>Fritext</value></data>
+  <data name="VoiceProfile.Format.Digits" xml:space="preserve"><value>Siffror</value></data>
+  <data name="VoiceProfile.Format.Identifier" xml:space="preserve"><value>Identifierare</value></data>
+  <data name="VoiceProfile.Timeout" xml:space="preserve"><value>Svarstid (sekunder)</value></data>
+  <data name="VoiceProfile.QuestionRetries" xml:space="preserve"><value>Omförsök per fråga</value></data>
+  <data name="VoiceProfile.AllowUnknown" xml:space="preserve"><value>Tillåt ”Vet inte” med knapp 8</value></data>
+  <data name="VoiceProfile.AllowSkip" xml:space="preserve"><value>Tillåt att frågan hoppas över med knapp 9</value></data>
+  <data name="VoiceProfile.ConfirmAnswer" xml:space="preserve"><value>Läs upp svaret och begär bekräftelse</value></data>
+  <data name="VoiceProfile.RuleHelp" xml:space="preserve"><value>Varje regel använder ett utfall eller ett exakt värde. Exakta värden har företräde. För talade svar kräver värderegler bekräftelse. Använd nyckeln till en senare fråga, finish eller dispatcher som mål. Om ingen regel hanterar ett fel kopplas den som ringer till en operatör.</value></data>
+  <data name="VoiceProfile.Outcome" xml:space="preserve"><value>Utfall</value></data>
+  <data name="VoiceProfile.StructuredValue" xml:space="preserve"><value>Exakt värde</value></data>
+  <data name="VoiceProfile.Outcome.Answered" xml:space="preserve"><value>Besvarad</value></data>
+  <data name="VoiceProfile.Outcome.Confirmed" xml:space="preserve"><value>Bekräftad</value></data>
+  <data name="VoiceProfile.Outcome.Unknown" xml:space="preserve"><value>Okänt</value></data>
+  <data name="VoiceProfile.Outcome.Skipped" xml:space="preserve"><value>Överhoppad</value></data>
+  <data name="VoiceProfile.Outcome.TimedOut" xml:space="preserve"><value>Tiden gick ut</value></data>
+  <data name="VoiceProfile.Outcome.Invalid" xml:space="preserve"><value>Ogiltigt svar</value></data>
+  <data name="VoiceProfile.Outcome.RecognitionFailed" xml:space="preserve"><value>Talet kunde inte tolkas</value></data>
+  <data name="VoiceProfile.Outcome.Unconfirmed" xml:space="preserve"><value>Obekräftad</value></data>
+  <data name="VoiceProfile.ReadbackAudio" xml:space="preserve"><value>Ladda ner bekräftelseljudet</value></data>
 </root>

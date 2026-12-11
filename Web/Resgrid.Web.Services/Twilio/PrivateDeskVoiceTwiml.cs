@@ -1,6 +1,9 @@
 using System;
+using System.Threading.Tasks;
 using Resgrid.Config;
+using Resgrid.Framework;
 using Resgrid.Model;
+using Resgrid.Model.Services;
 using Twilio.TwiML;
 using Twilio.TwiML.Voice;
 
@@ -30,18 +33,46 @@ namespace Resgrid.Web.Services.Twilio
 			return response;
 		}
 
-		internal static VoiceResponse DialFallback(string destination, string inboundNumber, string itemId = null, string recovery = null)
+		internal static VoiceResponse DialFallback(string destination, string inboundNumber, string itemId = null, string recovery = null,
+			bool tryCentralOnFailure = false)
 		{
 			var response = new VoiceResponse();
 			var dial = new Dial(
-				action: CallbackUrl(DispatcherVoiceRoutes.PrivateFallbackComplete, itemId, recovery),
+				action: CallbackUrl(DispatcherVoiceRoutes.PrivateFallbackComplete, itemId, recovery, tryCentralOnFailure),
 				method: "POST", callerId: inboundNumber, timeout: 25, answerOnBridge: true);
 			dial.Number(destination);
 			response.Append(dial);
 			return response;
 		}
 
-		internal static Uri CallbackUrl(string action, string itemId, string recovery) =>
-			new(DispatcherVoiceRoutes.Url(action, itemId) + (recovery == null ? string.Empty : "&recovery=" + Uri.EscapeDataString(recovery)));
+		internal static async Task<VoiceResponse> DialSiteOrCentralAsync(PrivateDispatchSiteRoute site, string central, string inbound,
+			IDepartmentPhoneNumbersService privateNumbers, string itemId = null, string recovery = null)
+		{
+			var alternate = site?.StaffedNumber;
+			if (alternate != central && await CanDialStaffedNumberAsync(alternate, inbound, privateNumbers))
+				return DialFallback(alternate, inbound, itemId, recovery, tryCentralOnFailure: true);
+
+			return DialFallback(central, inbound, itemId, recovery);
+		}
+
+		internal static async Task<bool> CanDialStaffedNumberAsync(string destination, string inbound, IDepartmentPhoneNumbersService privateNumbers)
+		{
+			if (string.IsNullOrEmpty(destination) || IntakeChannelAddresses.PhoneNumber(destination) != destination ||
+				destination == inbound || destination == IntakeChannelAddresses.PhoneNumber(NumberProviderConfig.TwilioResgridNumber) || privateNumbers == null)
+				return false;
+			try
+			{
+				return await privateNumbers.GetByNumberAsync(destination) == null;
+			}
+			catch (Exception error)
+			{
+				Logging.LogException(error, "The staffed private voice alternate could not be verified.");
+				return false;
+			}
+		}
+
+		internal static Uri CallbackUrl(string action, string itemId, string recovery, bool tryCentralOnFailure = false) =>
+			new(DispatcherVoiceRoutes.Url(action, itemId) + (recovery == null ? string.Empty : "&recovery=" + Uri.EscapeDataString(recovery)) +
+				(tryCentralOnFailure ? "&tryCentral=true" : string.Empty));
 	}
 }

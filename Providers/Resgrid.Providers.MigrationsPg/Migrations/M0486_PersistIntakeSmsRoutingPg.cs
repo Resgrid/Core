@@ -1,31 +1,66 @@
+using System.Data;
 using FluentMigrator;
 
 namespace Resgrid.Providers.MigrationsPg.Migrations;
 
-[Migration(486)]
+// The schema statements and each backfill page commit independently. Up can restart after a partial apply.
+[Migration(486, TransactionBehavior.None)]
 public sealed class M0486_PersistIntakeSmsRoutingPg : Migration
 {
 	public override void Up()
 	{
-		Alter.Table("intakeconversations").AddColumn("firstofferlanguage").AsString(16).Nullable();
-		Create.Table("intakesmsstopreceipts")
-			.WithColumn("receiptid").AsString(64).PrimaryKey()
-			.WithColumn("threadids").AsCustom("text").NotNullable();
+		if (!Schema.Table("intakeconversations").Column("firstofferlanguage").Exists())
+			Alter.Table("intakeconversations").AddColumn("firstofferlanguage").AsString(16).Nullable();
+		if (!Schema.Table("intakesmsstopreceipts").Exists())
+			Create.Table("intakesmsstopreceipts")
+				.WithColumn("receiptid").AsString(64).PrimaryKey()
+				.WithColumn("threadids").AsCustom("text").NotNullable();
 
-		// Recover the preference for older conversations already linked to the Desk.
 		if (Schema.Table("dispatcherqueueitems").Column("reporterlanguage").Exists())
-			Execute.Sql("""
+			Execute.WithConnection(Backfill);
+	}
+
+	private static void Backfill(IDbConnection connection, IDbTransaction transaction)
+	{
+		using var command = connection.CreateCommand();
+		command.Transaction = transaction;
+		command.CommandText = """
+			WITH page AS MATERIALIZED (
+				SELECT intakeconversationid FROM intakeconversations WHERE intakeconversationid > @After
+				ORDER BY intakeconversationid LIMIT 500
+			), updated AS (
 				UPDATE intakeconversations thread SET firstofferlanguage = item.reporterlanguage
-				FROM dispatcherqueueitems item
-				WHERE thread.departmentid = item.departmentid
-					AND thread.deskitemid = item.dispatcherqueueitemid
-					AND thread.channeltype = 1 AND item.reporterlanguage IS NOT NULL;
-				""");
+				FROM page, dispatcherqueueitems item
+				WHERE thread.intakeconversationid = page.intakeconversationid
+					AND thread.departmentid = item.departmentid AND thread.deskitemid = item.dispatcherqueueitemid
+					AND thread.channeltype = 1 AND thread.firstofferlanguage IS NULL AND item.reporterlanguage IS NOT NULL
+				RETURNING thread.intakeconversationid
+			)
+			SELECT MAX(intakeconversationid) FROM page;
+			""";
+		var after = command.CreateParameter();
+		after.ParameterName = "@After";
+		after.DbType = DbType.String;
+		after.Value = string.Empty;
+		command.Parameters.Add(after);
+		while (command.ExecuteScalar() is string next)
+			after.Value = next;
 	}
 
 	public override void Down()
 	{
-		Delete.Table("intakesmsstopreceipts");
-		Delete.Column("firstofferlanguage").FromTable("intakeconversations");
+		// Downgrade the application first and retain any needed preferences and STOP receipts before dropping their storage.
+		Execute.WithConnection((connection, _) =>
+		{
+			using var transaction = connection.BeginTransaction();
+			using var command = connection.CreateCommand();
+			command.Transaction = transaction;
+			command.CommandText = """
+				DROP TABLE IF EXISTS intakesmsstopreceipts;
+				ALTER TABLE intakeconversations DROP COLUMN IF EXISTS firstofferlanguage;
+				""";
+			command.ExecuteNonQuery();
+			transaction.Commit();
+		});
 	}
 }

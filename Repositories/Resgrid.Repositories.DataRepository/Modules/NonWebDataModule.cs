@@ -204,9 +204,11 @@ namespace Resgrid.Repositories.DataRepository
 			builder.RegisterType<ShiftDispatchersRepository>().As<IShiftDispatchersRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<DispatcherBreaksRepository>().As<IDispatcherBreaksRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<DispatcherPresencesRepository>().As<IDispatcherPresencesRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<ExternalVoiceOccupancyRepository>().As<IExternalVoiceOccupancyRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<DispatcherLanguageProfilesRepository>().As<IDispatcherLanguageProfilesRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<HostedDispatchLanguageApprovalsRepository>().As<IHostedDispatchLanguageApprovalsRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<HostedDispatchLanguageEvidenceRepository>().As<IHostedDispatchLanguageEvidenceRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<HostedDispatchUsage>().As<Resgrid.Model.Services.IHostedDispatchUsage>().InstancePerLifetimeScope();
 			builder.RegisterType<DispatcherQueueItemsRepository>().As<IDispatcherQueueItemsRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<DispatcherQueueEventsRepository>().As<IDispatcherQueueEventsRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<DispatcherConversationMessagesRepository>().As<IDispatcherConversationMessagesRepository>().InstancePerLifetimeScope();

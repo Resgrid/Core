@@ -39,6 +39,7 @@ public sealed class HostedDispatchCaseArchiveTests
 		var replyKey = $"voiceReply/{item}/{reply}";
 		var encryption = new EncryptionService();
 		var ledger = new Mock<IHostedDispatchLanguageEvidenceRepository>();
+		ledger.Setup(store => store.ReadCaseAsync(department, callId, "smsCaseLink/", null, 0, 64, token)).ReturnsAsync([]);
 		ledger.Setup(store => store.ReadCaseAsync(department, callId, "location/", null, 0, 64, token)).ReturnsAsync([
 			Seal(locationKey, $"{HostedDispatchEvidenceFormats.ReporterLocation}{department}|{locationKey}|1|",
 				new { CallId = callId, ItemId = item, Revision = 1, TokenHash = tokenHash, Label = "Review started" })]);

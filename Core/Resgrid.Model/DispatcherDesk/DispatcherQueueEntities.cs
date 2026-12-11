@@ -59,6 +59,26 @@ namespace Resgrid.Model
 		[MaxLength(16)]
 		public string PrivateVoiceFallbackNumber { get; set; }
 
+		[MaxLength(1024)]
+		[JsonIgnore]
+		[System.Text.Json.Serialization.JsonIgnore]
+		public string PrivateVoiceSiteRouting { get; set; }
+
+		public PrivateDispatchSiteRoute ReadPrivateVoiceSite()
+		{
+			if (string.IsNullOrEmpty(PrivateVoiceSiteRouting))
+				return null;
+			try
+			{
+				var site = System.Text.Json.JsonSerializer.Deserialize<PrivateDispatchSiteRoute>(PrivateVoiceSiteRouting);
+				return site?.IsValid() == true ? site : null;
+			}
+			catch (System.Text.Json.JsonException)
+			{
+				return null;
+			}
+		}
+
 		/// <summary>When the caller used the keypad to submit this item as callback work after overflow.</summary>
 		public DateTime? PrivateVoiceCallbackRequestedOn { get; set; }
 

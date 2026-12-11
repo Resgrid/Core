@@ -634,4 +634,47 @@ Deployment approval expires — {8}</value>
   <data name="VoiceProfile.StandaloneNotice" xml:space="preserve"><value>Notice wording without questions</value></data>
   <data name="VoiceProfile.ConsentAudio" xml:space="preserve"><value>Consent notice recording</value></data>
   <data name="CaseArchive.Export" xml:space="preserve"><value>Export hosted dispatch evidence</value></data>
+  <data name="SmsRecovery.Title" xml:space="preserve"><value>Regional SMS recovery</value></data>
+  <data name="SmsRecovery.Help" xml:space="preserve"><value>Use the number provided by the reporter. Ask them to send the matching code from that phone to the intended private dispatch number. If there is no matching code, ask them to send their original report directly to that line.</value></data>
+  <data name="SmsRecovery.Sender" xml:space="preserve"><value>Reporter phone number</value></data>
+  <data name="SmsRecovery.Lookup" xml:space="preserve"><value>Find recovery codes</value></data>
+  <data name="SmsRecovery.Unavailable" xml:space="preserve"><value>The lookup could not be completed. Check the number and try again.</value></data>
+  <data name="SmsRecovery.Empty" xml:space="preserve"><value>No pending recovery codes for this number.</value></data>
+  <data name="SmsRecovery.Window" xml:space="preserve"><value>Received {0} · Expires {1}</value></data>
+  <data name="LanguageDelegation.Title" xml:space="preserve"><value>Language approval delegates</value></data>
+  <data name="LanguageDelegation.Help" xml:space="preserve"><value>A delegated administrator can approve or withdraw language processing. Revocation suspends any current approval from that delegation. Evidence review stays with the managing member.</value></data>
+  <data name="LanguageDelegation.Grant" xml:space="preserve"><value>Delegate approval</value></data>
+  <data name="LanguageDelegation.Revoke" xml:space="preserve"><value>Revoke delegation</value></data>
+  <data name="LanguageDelegation.Empty" xml:space="preserve"><value>There are no other eligible department administrators.</value></data>
+  <data name="LanguageApproval.Feedback.DelegationSaved" xml:space="preserve"><value>Delegation updated.</value></data>
+  <data name="SmsEvidence.LinkOriginal" xml:space="preserve"><value>Link original SMS to another call</value></data>
+  <data name="SmsEvidence.TargetCall" xml:space="preserve"><value>Destination call ID</value></data>
+  <data name="SmsEvidence.ReporterConfirmed" xml:space="preserve"><value>I confirmed the intended incident with the reporter.</value></data>
+  <data name="SmsEvidence.LinkSaved" xml:space="preserve"><value>The destination’s evidence export now includes the original SMS and its source.</value></data>
+  <data name="SmsEvidence.LinkRefused" xml:space="preserve"><value>The link could not be saved. Check the call and the reporter’s confirmation.</value></data>
+  <data name="VoiceProfile.KeypadRetries" xml:space="preserve"><value>Retries when no valid key is pressed</value></data>
+  <data name="VoiceProfile.ReadbackNotice" xml:space="preserve"><value>Processing notice for questions with read-back</value></data>
+  <data name="VoiceProfile.QuestionRules" xml:space="preserve"><value>Answer settings and branching</value></data>
+  <data name="VoiceProfile.OutputField" xml:space="preserve"><value>Output field key</value></data>
+  <data name="VoiceProfile.AnswerFormat" xml:space="preserve"><value>Answer format</value></data>
+  <data name="VoiceProfile.Format.Text" xml:space="preserve"><value>Text</value></data>
+  <data name="VoiceProfile.Format.Digits" xml:space="preserve"><value>Digits</value></data>
+  <data name="VoiceProfile.Format.Identifier" xml:space="preserve"><value>Identifier</value></data>
+  <data name="VoiceProfile.Timeout" xml:space="preserve"><value>Response timeout (seconds)</value></data>
+  <data name="VoiceProfile.QuestionRetries" xml:space="preserve"><value>Retries per question</value></data>
+  <data name="VoiceProfile.AllowUnknown" xml:space="preserve"><value>Allow an unknown answer with 8</value></data>
+  <data name="VoiceProfile.AllowSkip" xml:space="preserve"><value>Allow skipping with 9</value></data>
+  <data name="VoiceProfile.ConfirmAnswer" xml:space="preserve"><value>Read back the answer and require confirmation</value></data>
+  <data name="VoiceProfile.RuleHelp" xml:space="preserve"><value>Each rule uses either an outcome or an exact value. Exact values take precedence. For speech, value rules require confirmation. Use a later question key, finish, or dispatcher as the destination. Without a matching failure rule, the caller goes to the dispatcher.</value></data>
+  <data name="VoiceProfile.Outcome" xml:space="preserve"><value>Outcome</value></data>
+  <data name="VoiceProfile.StructuredValue" xml:space="preserve"><value>Exact value</value></data>
+  <data name="VoiceProfile.Outcome.Answered" xml:space="preserve"><value>Answered</value></data>
+  <data name="VoiceProfile.Outcome.Confirmed" xml:space="preserve"><value>Confirmed</value></data>
+  <data name="VoiceProfile.Outcome.Unknown" xml:space="preserve"><value>Unknown</value></data>
+  <data name="VoiceProfile.Outcome.Skipped" xml:space="preserve"><value>Skipped</value></data>
+  <data name="VoiceProfile.Outcome.TimedOut" xml:space="preserve"><value>Timed out</value></data>
+  <data name="VoiceProfile.Outcome.Invalid" xml:space="preserve"><value>Invalid answer</value></data>
+  <data name="VoiceProfile.Outcome.RecognitionFailed" xml:space="preserve"><value>Speech unrecognized</value></data>
+  <data name="VoiceProfile.Outcome.Unconfirmed" xml:space="preserve"><value>Unconfirmed</value></data>
+  <data name="VoiceProfile.ReadbackAudio" xml:space="preserve"><value>Download the confirmation audio</value></data>
 </root>

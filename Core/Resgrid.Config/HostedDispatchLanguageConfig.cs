@@ -7,6 +7,9 @@ namespace Resgrid.Config
 	{
 		public static bool Enabled = false;
 
+		/// <summary>Stop admitting new assisted sessions and drafts while already authorized work finishes.</summary>
+		public static bool Draining = false;
+
 		/// <summary>Retention for newly indexed evidence on closed calls. Zero disables scheduled deletion.</summary>
 		public static int ClosedCallEvidenceRetentionDays = 0;
 

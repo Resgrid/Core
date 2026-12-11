@@ -10,6 +10,7 @@ using Resgrid.Config;
 using Resgrid.Localization;
 using Resgrid.Localization.Areas.User.Department;
 using Resgrid.Model;
+using Resgrid.Model.Events;
 using Resgrid.Model.Providers;
 using Resgrid.Model.Repositories;
 using Resgrid.Model.Services;
@@ -22,7 +23,8 @@ public sealed record HostedLiveCaptionStatus(string Notice, bool Active, bool En
 
 public sealed class HostedDispatchVoiceCaptions(HostedDispatchVoiceReplies access, IHostedDispatchVoiceIntakeService intake,
 	IHostedDispatchLanguageEvidenceRepository ledger, IEncryptionService encryption, IDispatcherVoiceProvider carrier,
-	AzureDispatchSmsTranslator translator, IHostedDispatchCaptionArchive archive, ICacheProvider cache, TimeProvider clock)
+	AzureDispatchSmsTranslator translator, IHostedDispatchCaptionArchive archive, ICacheProvider cache, TimeProvider clock,
+	IEventAggregator eventAggregator)
 {
 	internal const string MediaRoute = "PrivateVoiceCaptionsMedia";
 	internal static Uri MediaUrl => HostedDispatchVoiceCallFlow.WebSocketUrl(MediaRoute);
@@ -99,6 +101,8 @@ public sealed class HostedDispatchVoiceCaptions(HostedDispatchVoiceReplies acces
 
 	public async Task<bool> StartAsync(HostedDispatchLanguageApprovalActor actor, string itemId, string locale, CancellationToken token)
 	{
+		if (HostedDispatchLanguageConfig.Draining)
+			return false;
 		var allowed = await access.CurrentAsync(actor, itemId, token, captions: true);
 		if (allowed == null || MediaUrl is not { } url ||
 			!await carrier.IsConferenceParticipantAsync(allowed.Bridge.ConferenceSid, allowed.Item.ExternalReference, token))
@@ -126,6 +130,12 @@ public sealed class HostedDispatchVoiceCaptions(HostedDispatchVoiceReplies acces
 			var latest = await ReadAsync(next.DepartmentId, next.ItemId, token);
 			confirmed = latest?.Id == next.Id && IsOpen(latest) && (latest.StreamSid != null || latest.CarrierAccepted);
 			return confirmed;
+		}
+		catch (Exception error) when (error is not OperationCanceledException || !token.IsCancellationRequested)
+		{
+			Resgrid.Framework.Logging.LogStructuredError(error, "{Operation} could not start captions for queue item {ItemId} in department {DepartmentId}.",
+				nameof(StartAsync), itemId, next.DepartmentId);
+			return false;
 		}
 		finally
 		{
@@ -191,12 +201,28 @@ public sealed class HostedDispatchVoiceCaptions(HostedDispatchVoiceReplies acces
 		if (!await ledger.TryAppendAsync(Evidence(stream.Session, key, revision, Encode(original, HostedDispatchCaptionArchive.MediaContext(stream.Session.DepartmentId, key, revision))), stream.Session.ApprovalRevision, token) ||
 			!await IsCurrentAsync(stream.Session, token))
 			return;
+		await NotifyAsync(stream.Session);
 		var text = await translator.TranslateRegionalAsync(new(segment.Text, stream.Profile.Language, stream.Profile.DispatcherLanguage,
-			stream.TranslatorRegion, Guid.NewGuid().ToString("N")), token);
-		if (text is { Length: > 0 and <= 4096 } && !string.IsNullOrWhiteSpace(text) && await IsCurrentAsync(stream.Session, token))
+			stream.TranslatorRegion, Guid.NewGuid().ToString("N"), stream.Session.DepartmentId), token);
+		if (text is { Length: > 0 and <= 4096 } && !string.IsNullOrWhiteSpace(text) && await IsCurrentAsync(stream.Session, token) &&
 			await ledger.TryAppendAsync(Evidence(stream.Session, key, revision + 1, Encode(original with { Translation = text },
-				HostedDispatchCaptionArchive.MediaContext(stream.Session.DepartmentId, key, revision + 1))),
-				stream.Session.ApprovalRevision, token);
+				HostedDispatchCaptionArchive.MediaContext(stream.Session.DepartmentId, key, revision + 1))), stream.Session.ApprovalRevision, token))
+			await NotifyAsync(stream.Session);
+	}
+
+	private async Task NotifyAsync(CaptionSession session)
+	{
+		try
+		{
+			await eventAggregator.SendMessageAsync(new DispatcherDeskUpdatedEvent
+			{
+				DepartmentId = session.DepartmentId, UserId = session.ActorId, Payload = DispatcherDeskUpdatedEvent.CaptionReadySignal
+			});
+		}
+		catch (Exception ex)
+		{
+			Resgrid.Framework.Logging.LogException(ex, "Could not signal new private dispatch captions.");
+		}
 	}
 
 	internal async Task StoreProvisionalAsync(CaptionPermission stream, int index, DispatchSpeechSegment segment, CancellationToken token)

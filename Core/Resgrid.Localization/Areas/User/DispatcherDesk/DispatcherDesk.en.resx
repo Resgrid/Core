@@ -985,4 +985,67 @@
   <data name="PrivateVoiceFallbackInvalid" xml:space="preserve">
     <value>Enter a staffed alternate number in international format, outside the Resgrid phone lines.</value>
   </data>
+  <data name="PrivateSiteRoutingLabel" xml:space="preserve">
+    <value>Private number site routing</value>
+  </data>
+  <data name="PrivateSiteRoutingHelp" xml:space="preserve">
+    <value>Upload a reviewed recording that gives the site keys and says to press 0 for dispatch. Calls without a valid selection use the department route. Leave unused rows blank.</value>
+  </data>
+  <data name="PrivateSitePromptLabel" xml:space="preserve">
+    <value>Reviewed site menu recording (HTTPS URL)</value>
+  </data>
+  <data name="PrivateSiteKeyLabel" xml:space="preserve">
+    <value>Key</value>
+  </data>
+  <data name="PrivateSiteNameLabel" xml:space="preserve">
+    <value>Site</value>
+  </data>
+  <data name="PrivateSitePrimaryTeam" xml:space="preserve">
+    <value>Primary team</value>
+  </data>
+  <data name="PrivateSiteBackupTeam" xml:space="preserve">
+    <value>Backup team</value>
+  </data>
+  <data name="PrivateSiteAlternateLabel" xml:space="preserve">
+    <value>Site staffed phone (optional)</value>
+  </data>
+  <data name="PrivateSiteNoTeam" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="PrivateSitePromptInvalid" xml:space="preserve">
+    <value>Enter a valid HTTPS URL for the reviewed site menu.</value>
+  </data>
+  <data name="PrivateSiteTeamsInvalid" xml:space="preserve">
+    <value>Use a different key for each site, enter its name, and choose teams in this department. The backup team must differ from the primary team.</value>
+  </data>
+  <data name="ExternalVoiceLabel" xml:space="preserve">
+    <value>External phone availability</value>
+  </data>
+  <data name="ExternalVoiceHelp" xml:space="preserve">
+    <value>Map extensions from your phone system to dispatchers. A recent busy signal pauses new voice offers. Clear the feed ID to disable the integration.</value>
+  </data>
+  <data name="ExternalVoiceFeedLabel" xml:space="preserve">
+    <value>Feed ID</value>
+  </data>
+  <data name="ExternalVoiceExtension" xml:space="preserve">
+    <value>Extension or endpoint ID</value>
+  </data>
+  <data name="ExternalVoiceDispatcher" xml:space="preserve">
+    <value>Dispatcher</value>
+  </data>
+  <data name="ExternalVoiceSelectDispatcher" xml:space="preserve">
+    <value>Select a dispatcher</value>
+  </data>
+  <data name="ExternalVoiceRemoveMapping" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="ExternalVoiceAddMapping" xml:space="preserve">
+    <value>Add extension</value>
+  </data>
+  <data name="ExternalVoiceFeedInvalid" xml:space="preserve">
+    <value>Enter a valid feed ID of up to 64 characters.</value>
+  </data>
+  <data name="ExternalVoiceMappingsInvalid" xml:space="preserve">
+    <value>Assign each extension to an active department member. Use up to 64 unique extensions.</value>
+  </data>
 </root>

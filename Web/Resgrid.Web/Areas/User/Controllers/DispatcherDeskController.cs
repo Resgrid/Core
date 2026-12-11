@@ -47,6 +47,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		private readonly IEnhancedAiAccessService _enhancedAiAccessService;
 		private readonly IDepartmentsService _departmentsService;
 		private readonly IDepartmentPhoneNumbersService _privateNumbers;
+		private readonly IDepartmentGroupsService _groupsService;
 		private readonly IShiftsService _shiftsService;
 		private readonly Resgrid.Model.Services.IAuthorizationService _authorizationService;
 		private readonly IStringLocalizer<Resgrid.Localization.Areas.User.DispatcherDesk.DispatcherDesk> _localizer;
@@ -55,7 +56,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 			IDispatcherBreaksService breaksService, IDispatcherPresenceService presenceService, IDispatcherRoutingService routingService,
 			IDispatchAccessService dispatchAccessService, IEnhancedAiAccessService enhancedAiAccessService, IDepartmentsService departmentsService,
 			IShiftsService shiftsService, Resgrid.Model.Services.IAuthorizationService authorizationService,
-			IStringLocalizer<Resgrid.Localization.Areas.User.DispatcherDesk.DispatcherDesk> localizer, IDepartmentPhoneNumbersService privateNumbers)
+			IStringLocalizer<Resgrid.Localization.Areas.User.DispatcherDesk.DispatcherDesk> localizer, IDepartmentPhoneNumbersService privateNumbers,
+			IDepartmentGroupsService groupsService)
 		{
 			_configService = configService;
 			_shiftDispatchersService = shiftDispatchersService;
@@ -66,6 +68,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			_enhancedAiAccessService = enhancedAiAccessService;
 			_departmentsService = departmentsService;
 			_privateNumbers = privateNumbers;
+			_groupsService = groupsService;
 			_shiftsService = shiftsService;
 			_authorizationService = authorizationService;
 			_localizer = localizer;
@@ -544,6 +547,9 @@ namespace Resgrid.Web.Areas.User.Controllers
 				if (fallback == null || fallback == master || await _privateNumbers.GetByNumberAsync(fallback) != null)
 					ModelState.AddModelError(nameof(model.PrivateNumberVoiceFallback), _localizer["PrivateVoiceFallbackInvalid"]);
 			}
+			if (config.PrivateNumberSiteRoutes.Count > 0)
+				await ValidateSiteRoutesAsync(model, config);
+			ValidateExternalVoiceMappings(model, config);
 
 			// The Enhanced AI choices need the add-on: a department without it keeps the value it already has, but cannot switch to it.
 			if (!model.EnhancedAiAvailable)
@@ -558,6 +564,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			if (!ModelState.IsValid)
 			{
 				model.DefaultBreakPlan = DispatcherDeskForms.ToRows(plan);
+				model.PrivateNumberSiteRoutes = DispatcherDeskSettingsView.ToSiteRows(model.PrivateNumberSiteRoutes ?? []);
 				return View(model);
 			}
 
@@ -708,6 +715,52 @@ namespace Resgrid.Web.Areas.User.Controllers
 		{
 			model.EnhancedAiAvailable = await CanUseAiAsync(FeatureFlagKeys.AiDispatchTemplate);
 			model.VoiceAiAvailable = await CanUseAiAsync(FeatureFlagKeys.AiVoice);
+			model.PrivateNumberTeams = (await _groupsService.GetAllGroupsForDepartmentAsync(DepartmentId) ?? [])
+				.Where(group => group.DepartmentId == DepartmentId).OrderBy(group => group.Name).ToList();
+			model.ExternalVoiceDispatchers = await _departmentsService.GetSelectablePersonnelNamesAsync(DepartmentId) ?? [];
+		}
+
+		private void ValidateExternalVoiceMappings(DispatcherDeskSettingsView model, DispatcherDeskConfig config)
+		{
+			if (string.IsNullOrWhiteSpace(config.ExternalVoiceFeedId))
+				return;
+			if (ExternalVoiceMapping.NormalizeIdentifier(config.ExternalVoiceFeedId) == null)
+				ModelState.AddModelError(nameof(model.ExternalVoiceFeedId), _localizer["ExternalVoiceFeedInvalid"]);
+
+			var people = model.ExternalVoiceDispatchers.Select(person => person.UserId).ToHashSet(StringComparer.OrdinalIgnoreCase);
+			var mappings = config.ExternalVoiceMappings;
+			if (mappings.Count is 0 or > ExternalVoiceMapping.MaxMappings ||
+				mappings.Any(mapping => ExternalVoiceMapping.NormalizeIdentifier(mapping.Extension) == null ||
+					string.IsNullOrEmpty(mapping.DispatcherUserId) || !people.Contains(mapping.DispatcherUserId)) ||
+				mappings.Select(mapping => ExternalVoiceMapping.NormalizeIdentifier(mapping.Extension)).Distinct(StringComparer.Ordinal).Count() != mappings.Count)
+				ModelState.AddModelError(nameof(model.ExternalVoiceMappings), _localizer["ExternalVoiceMappingsInvalid"]);
+		}
+
+		private async Task ValidateSiteRoutesAsync(DispatcherDeskSettingsView model, DispatcherDeskConfig config)
+		{
+			var teams = model.PrivateNumberTeams.Select(group => group.DepartmentGroupId).ToHashSet();
+			var routes = config.PrivateNumberSiteRoutes;
+			if (!Uri.TryCreate(config.PrivateNumberSiteMenuAudioUrl, UriKind.Absolute, out var audio) ||
+				audio.Scheme != Uri.UriSchemeHttps || audio.UserInfo.Length != 0 || config.PrivateNumberSiteMenuAudioUrl.Length > 1024)
+				ModelState.AddModelError(nameof(model.PrivateNumberSiteMenuAudioUrl), _localizer["PrivateSitePromptInvalid"]);
+
+			if (routes.Count > 9 || routes.Select(site => site.Digit).Distinct().Count() != routes.Count ||
+				routes.Any(site => !site.IsValid() || !teams.Contains(site.PrimaryGroupId) ||
+					site.BackupGroupId.HasValue && !teams.Contains(site.BackupGroupId.Value)))
+			{
+				ModelState.AddModelError(nameof(model.PrivateNumberSiteRoutes), _localizer["PrivateSiteTeamsInvalid"]);
+				return;
+			}
+
+			var master = IntakeChannelAddresses.PhoneNumber(Config.NumberProviderConfig.TwilioResgridNumber);
+			foreach (var number in routes.Select(site => site.StaffedNumber).Where(number => number != null).Distinct())
+			{
+				if (number == master || await _privateNumbers.GetByNumberAsync(number) != null)
+				{
+					ModelState.AddModelError(nameof(model.PrivateNumberSiteRoutes), _localizer["PrivateVoiceFallbackInvalid"]);
+					break;
+				}
+			}
 		}
 
 		private async Task<bool> CanUseAiAsync(string capabilityFlag)

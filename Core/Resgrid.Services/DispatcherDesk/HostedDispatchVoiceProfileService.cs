@@ -40,7 +40,7 @@ public sealed class HostedDispatchVoiceProfileService(IHostedDispatchLanguageApp
 		{
 			DepartmentId = actor.DepartmentId,
 			NumberId = number.DepartmentPhoneNumberId,
-			ProcessingNotice = profile.ProcessingNotice == null ? null : profile.ProcessingNotice with { Text = HostedVoiceConsentCopy.Processing(profile.Language) },
+			ProcessingNotice = profile.ProcessingNotice == null ? null : profile.ProcessingNotice with { Text = HostedVoiceConsentCopy.Processing(profile.Language, profile.UsesReadback) },
 			RecordingNotice = profile.RecordingNotice == null ? null : profile.RecordingNotice with { Text = HostedVoiceConsentCopy.Recording(profile.Language) },
 			SpokenReplyNotice = profile.SpokenReplyNotice == null ? null : profile.SpokenReplyNotice with { Text = HostedVoiceConsentCopy.SpokenReplies(profile.Language, profile.HasGuidedQuestions) },
 			CaptionsNotice = profile.CaptionsNotice == null ? null : profile.CaptionsNotice with { Text = HostedVoiceConsentCopy.Captions(profile.Language, profile.HasGuidedQuestions) }
@@ -71,7 +71,8 @@ public sealed class HostedDispatchVoiceProfileService(IHostedDispatchLanguageApp
 
 		var grant = await approvals.GetCurrentGrantAsync(actor.DepartmentId, number.DepartmentPhoneNumberId, cancellationToken);
 		if (grant == null || grant.Qualification.PublishedProfileReference != Digest(profile.Draft) ||
-			profile.Draft.Any(entry => !HasApprovedMode(entry, grant.Purposes)))
+			profile.Draft.Any(entry => !HasApprovedMode(entry, grant.Purposes) || entry.UsesReadback &&
+				string.IsNullOrWhiteSpace(grant.Qualification.AzureSpeechRegion)))
 			return false;
 
 		var previous = Digest(profile.Draft) == Digest(profile.Published)

@@ -986,4 +986,67 @@
   <data name="PrivateVoiceFallbackInvalid" xml:space="preserve">
     <value>Podaj obsadzony numer zapasowy w formacie międzynarodowym, spoza linii telefonicznych Resgrid.</value>
   </data>
+  <data name="PrivateSiteRoutingLabel" xml:space="preserve">
+    <value>Kierowanie połączeń z numeru prywatnego według lokalizacji</value>
+  </data>
+  <data name="PrivateSiteRoutingHelp" xml:space="preserve">
+    <value>Prześlij zatwierdzone nagranie, które podaje klawisze lokalizacji i informuje, że 0 łączy z dyspozytorem. Bez prawidłowego wyboru połączenie trafi na trasę jednostki. Niewykorzystane wiersze pozostaw puste.</value>
+  </data>
+  <data name="PrivateSitePromptLabel" xml:space="preserve">
+    <value>Zatwierdzone nagranie menu lokalizacji (adres HTTPS)</value>
+  </data>
+  <data name="PrivateSiteKeyLabel" xml:space="preserve">
+    <value>Klawisz</value>
+  </data>
+  <data name="PrivateSiteNameLabel" xml:space="preserve">
+    <value>Lokalizacja</value>
+  </data>
+  <data name="PrivateSitePrimaryTeam" xml:space="preserve">
+    <value>Zespół główny</value>
+  </data>
+  <data name="PrivateSiteBackupTeam" xml:space="preserve">
+    <value>Zespół rezerwowy</value>
+  </data>
+  <data name="PrivateSiteAlternateLabel" xml:space="preserve">
+    <value>Obsługiwany telefon lokalizacji (opcjonalnie)</value>
+  </data>
+  <data name="PrivateSiteNoTeam" xml:space="preserve">
+    <value>Brak</value>
+  </data>
+  <data name="PrivateSitePromptInvalid" xml:space="preserve">
+    <value>Wpisz prawidłowy adres HTTPS zatwierdzonego menu lokalizacji.</value>
+  </data>
+  <data name="PrivateSiteTeamsInvalid" xml:space="preserve">
+    <value>Dla każdej lokalizacji wybierz inny klawisz, wpisz nazwę i wybierz zespoły tej jednostki. Zespół rezerwowy musi być inny niż główny.</value>
+  </data>
+  <data name="ExternalVoiceLabel" xml:space="preserve">
+    <value>Dostępność w zewnętrznym systemie telefonicznym</value>
+  </data>
+  <data name="ExternalVoiceHelp" xml:space="preserve">
+    <value>Przypisz numery wewnętrzne systemu telefonicznego do dyspozytorów. Aktualny sygnał zajętości wstrzymuje nowe oferty połączeń. Usuń identyfikator źródła, aby wyłączyć integrację.</value>
+  </data>
+  <data name="ExternalVoiceFeedLabel" xml:space="preserve">
+    <value>Identyfikator źródła</value>
+  </data>
+  <data name="ExternalVoiceExtension" xml:space="preserve">
+    <value>Numer wewnętrzny lub identyfikator urządzenia</value>
+  </data>
+  <data name="ExternalVoiceDispatcher" xml:space="preserve">
+    <value>Dyspozytor</value>
+  </data>
+  <data name="ExternalVoiceSelectDispatcher" xml:space="preserve">
+    <value>Wybierz dyspozytora</value>
+  </data>
+  <data name="ExternalVoiceRemoveMapping" xml:space="preserve">
+    <value>Usuń</value>
+  </data>
+  <data name="ExternalVoiceAddMapping" xml:space="preserve">
+    <value>Dodaj numer wewnętrzny</value>
+  </data>
+  <data name="ExternalVoiceFeedInvalid" xml:space="preserve">
+    <value>Wpisz prawidłowy identyfikator źródła o długości do 64 znaków.</value>
+  </data>
+  <data name="ExternalVoiceMappingsInvalid" xml:space="preserve">
+    <value>Przypisz każdy numer aktywnemu członkowi jednostki. Użyj maksymalnie 64 różnych numerów.</value>
+  </data>
 </root>

@@ -634,4 +634,47 @@
   <data name="VoiceProfile.StandaloneNotice" xml:space="preserve"><value>نص الإشعار بدون أسئلة</value></data>
   <data name="VoiceProfile.ConsentAudio" xml:space="preserve"><value>تسجيل إشعار الموافقة</value></data>
   <data name="CaseArchive.Export" xml:space="preserve"><value>تصدير أدلة البلاغ المستضافة</value></data>
+  <data name="SmsRecovery.Title" xml:space="preserve"><value>استعادة الرسائل النصية إقليميًا</value></data>
+  <data name="SmsRecovery.Help" xml:space="preserve"><value>استخدم الرقم الذي قدّمه المُبلّغ. اطلب منه إرسال الرمز المطابق من الهاتف نفسه إلى رقم الإرسال الخاص المقصود. إذا لم يوجد رمز مطابق، فاطلب منه إرسال البلاغ الأصلي مباشرةً إلى ذلك الرقم.</value></data>
+  <data name="SmsRecovery.Sender" xml:space="preserve"><value>رقم هاتف المُبلّغ</value></data>
+  <data name="SmsRecovery.Lookup" xml:space="preserve"><value>البحث عن رموز الاستعادة</value></data>
+  <data name="SmsRecovery.Unavailable" xml:space="preserve"><value>تعذر إكمال البحث. تحقّق من الرقم وحاول مرة أخرى.</value></data>
+  <data name="SmsRecovery.Empty" xml:space="preserve"><value>لا توجد رموز استعادة معلّقة لهذا الرقم.</value></data>
+  <data name="SmsRecovery.Window" xml:space="preserve"><value>وقت الاستلام {0} · وقت الانتهاء {1}</value></data>
+  <data name="LanguageDelegation.Title" xml:space="preserve"><value>تفويض الموافقة على المعالجة اللغوية</value></data>
+  <data name="LanguageDelegation.Help" xml:space="preserve"><value>يمكن للمسؤول المفوَّض الموافقة على المعالجة اللغوية أو سحب الموافقة. يؤدي إلغاء التفويض إلى تعليق أي موافقة سارية صادرة بموجبه. تبقى مراجعة الأدلة لدى العضو المسؤول.</value></data>
+  <data name="LanguageDelegation.Grant" xml:space="preserve"><value>تفويض الموافقة</value></data>
+  <data name="LanguageDelegation.Revoke" xml:space="preserve"><value>إلغاء التفويض</value></data>
+  <data name="LanguageDelegation.Empty" xml:space="preserve"><value>لا يوجد مسؤولون آخرون مؤهلون في القسم.</value></data>
+  <data name="LanguageApproval.Feedback.DelegationSaved" xml:space="preserve"><value>تم تحديث التفويض.</value></data>
+  <data name="SmsEvidence.LinkOriginal" xml:space="preserve"><value>ربط الرسالة النصية الأصلية ببلاغ آخر</value></data>
+  <data name="SmsEvidence.TargetCall" xml:space="preserve"><value>معرّف البلاغ المستهدف</value></data>
+  <data name="SmsEvidence.ReporterConfirmed" xml:space="preserve"><value>أكّدت الحادث المقصود مع المُبلّغ.</value></data>
+  <data name="SmsEvidence.LinkSaved" xml:space="preserve"><value>يتضمن تصدير أدلة البلاغ المستهدف الآن الرسالة النصية الأصلية ومصدرها.</value></data>
+  <data name="SmsEvidence.LinkRefused" xml:space="preserve"><value>تعذر حفظ الربط. تحقّق من البلاغ ومن تأكيد المُبلّغ.</value></data>
+  <data name="VoiceProfile.KeypadRetries" xml:space="preserve"><value>مرات إعادة السؤال عند عدم الضغط على مفتاح صالح</value></data>
+  <data name="VoiceProfile.ReadbackNotice" xml:space="preserve"><value>إشعار المعالجة للأسئلة التي تُقرأ إجاباتها للتأكيد</value></data>
+  <data name="VoiceProfile.QuestionRules" xml:space="preserve"><value>إعدادات الإجابات والتفرّعات</value></data>
+  <data name="VoiceProfile.OutputField" xml:space="preserve"><value>مفتاح حقل المخرجات</value></data>
+  <data name="VoiceProfile.AnswerFormat" xml:space="preserve"><value>تنسيق الإجابة</value></data>
+  <data name="VoiceProfile.Format.Text" xml:space="preserve"><value>نص</value></data>
+  <data name="VoiceProfile.Format.Digits" xml:space="preserve"><value>أرقام</value></data>
+  <data name="VoiceProfile.Format.Identifier" xml:space="preserve"><value>معرّف</value></data>
+  <data name="VoiceProfile.Timeout" xml:space="preserve"><value>مهلة الإجابة (بالثواني)</value></data>
+  <data name="VoiceProfile.QuestionRetries" xml:space="preserve"><value>عدد المحاولات الإضافية لكل سؤال</value></data>
+  <data name="VoiceProfile.AllowUnknown" xml:space="preserve"><value>السماح بإجابة «لا أعرف» بالضغط على 8</value></data>
+  <data name="VoiceProfile.AllowSkip" xml:space="preserve"><value>السماح بتخطّي السؤال بالضغط على 9</value></data>
+  <data name="VoiceProfile.ConfirmAnswer" xml:space="preserve"><value>قراءة الإجابة وطلب تأكيدها</value></data>
+  <data name="VoiceProfile.RuleHelp" xml:space="preserve"><value>تستخدم كل قاعدة نتيجة أو قيمة مطابقة تماماً. للقيم المطابقة الأولوية. وتتطلب قواعد القيم تأكيد الإجابات الصوتية. استخدم مفتاح سؤال لاحق أو finish أو dispatcher للوجهة. إذا لم تنطبق قاعدة عند الإخفاق، يُحال المتصل إلى موظف الإرسال.</value></data>
+  <data name="VoiceProfile.Outcome" xml:space="preserve"><value>النتيجة</value></data>
+  <data name="VoiceProfile.StructuredValue" xml:space="preserve"><value>القيمة المطابقة</value></data>
+  <data name="VoiceProfile.Outcome.Answered" xml:space="preserve"><value>تمت الإجابة</value></data>
+  <data name="VoiceProfile.Outcome.Confirmed" xml:space="preserve"><value>تم التأكيد</value></data>
+  <data name="VoiceProfile.Outcome.Unknown" xml:space="preserve"><value>غير معروف</value></data>
+  <data name="VoiceProfile.Outcome.Skipped" xml:space="preserve"><value>تم التخطّي</value></data>
+  <data name="VoiceProfile.Outcome.TimedOut" xml:space="preserve"><value>انتهت المهلة</value></data>
+  <data name="VoiceProfile.Outcome.Invalid" xml:space="preserve"><value>إجابة غير صالحة</value></data>
+  <data name="VoiceProfile.Outcome.RecognitionFailed" xml:space="preserve"><value>لم يُتعرّف على الكلام</value></data>
+  <data name="VoiceProfile.Outcome.Unconfirmed" xml:space="preserve"><value>غير مؤكّد</value></data>
+  <data name="VoiceProfile.ReadbackAudio" xml:space="preserve"><value>تنزيل تسجيل التأكيد</value></data>
 </root>

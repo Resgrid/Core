@@ -3,11 +3,11 @@ namespace Resgrid.Config
 	/// <summary>
 	/// Dedicated Number add-on (PlanAddonTypes.DedicatedNumber = 7; call-intake-and-ai-destinations-plan.md): monthly price,
 	/// provider ids and fair-use limits. Checkout lives in the Billing API (int-CommonApis); Core proxies it. Environment keys:
-	/// RESGRID:DedicatedNumberAddonConfig:&lt;Field&gt;. The Stripe price id lives on the PlanAddons row (M0323, ExternalId /
-	/// TestExternalId); the Paddle price id is <see cref="PaddlePriceId"/>. Sold as "Private Inbound Dispatch Number". Live ids set
+	/// RESGRID:DedicatedNumberAddonConfig:&lt;Field&gt;. The legacy Stripe price id lives on the PlanAddons row (M0323, ExternalId /
+	/// TestExternalId). The legacy Paddle price id is <see cref="PaddlePriceId"/>. Sold as "Private Inbound Dispatch Number". Legacy live ids set
 	/// 2026-11-20: Stripe product prod_VfEnZg5YGLGGMp / price price_0UduJSqJFDZJcnkV8cIpUYFE (USD 15/month, seeded on the PlanAddons
 	/// row by M0323), Paddle product pro_01m7wvch9xs37n1k6a0chvt20f / price pri_01m7wvdpreke6pn6mdc3mwc3ew (EUR 20/month); test-mode
-	/// ids are still empty, so test-mode checkout fails closed.
+	/// ids are still empty, so test-mode checkout fails closed. The revised offer uses separate live and test price ids.
 	/// </summary>
 	public static class DedicatedNumberAddonConfig
 	{
@@ -29,9 +29,9 @@ namespace Resgrid.Config
 
 		/// <summary>Switch checkout to the revised offer after provisioning and verifying the new provider prices.</summary>
 		public static bool RevisedPricesEnabled = false;
-		public static string RevisedStripePriceId = "";
+		public static string RevisedStripePriceId = "price_0UlWL7qJFDZJcnkVwqRbdUl";
 		public static string RevisedStripeTestPriceId = "";
-		public static string RevisedPaddlePriceId = "";
+		public static string RevisedPaddlePriceId = "pri_01m9jxs25d00288qv7r16j9vxf";
 		public static string RevisedPaddleTestPriceId = "";
 		public const decimal RevisedStripeMonthlyAmount = 45m;
 		public const decimal RevisedPaddleMonthlyAmount = 60m;

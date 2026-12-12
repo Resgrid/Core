@@ -928,6 +928,9 @@
   <data name="Warning.CoverageBelowMinimum" xml:space="preserve">
     <value>Seulement {0} répartiteurs disponibles (minimum {1}) de {2} à {3}.</value>
   </data>
+  <data name="Warning.LastLanguageMatch" xml:space="preserve">
+    <value>{0} est le dernier répartiteur disponible couvrant : {1}.</value>
+  </data>
   <data name="Warning.NoCoverage" xml:space="preserve">
     <value>Personne ne serait disponible de {0} à {1}.</value>
   </data>

@@ -28,10 +28,13 @@ namespace Resgrid.Services
 		private readonly IDispatcherPresencesRepository _presencesRepository;
 		private readonly IDispatcherDeskPendingCalls _pendingCalls;
 		private readonly IPrivateVoiceConferenceService _voiceConferences;
+		private readonly IIntakeDeskRecoveryService _intakeRecovery;
+		private readonly IHostedCarrierRecordingService _hostedRecording;
 
 		public DispatcherDeskWorkerService(IDispatcherBreaksService breaksService, IDispatcherPresenceService presenceService,
 			IDispatcherRoutingService routingService, IDispatcherPresencesRepository presencesRepository, IDispatcherDeskPendingCalls pendingCalls,
-			IPrivateVoiceConferenceService voiceConferences)
+			IPrivateVoiceConferenceService voiceConferences, IIntakeDeskRecoveryService intakeRecovery = null,
+			IHostedCarrierRecordingService hostedRecording = null)
 		{
 			_breaksService = breaksService;
 			_presenceService = presenceService;
@@ -39,6 +42,8 @@ namespace Resgrid.Services
 			_presencesRepository = presencesRepository;
 			_pendingCalls = pendingCalls;
 			_voiceConferences = voiceConferences;
+			_intakeRecovery = intakeRecovery;
+			_hostedRecording = hostedRecording;
 		}
 
 		public async Task<int> TickAsync(DateTime utcNow, CancellationToken cancellationToken = default)
@@ -47,6 +52,8 @@ namespace Resgrid.Services
 
 			changes += await RunAsync("break timers", () => _breaksService.ProcessBreakTimersAsync(utcNow, cancellationToken));
 			changes += await RunAsync("presence", () => _presenceService.ProcessPresenceAsync(utcNow, cancellationToken));
+			if (_intakeRecovery != null)
+				changes += await RunAsync("private intake recovery", () => _intakeRecovery.RecoverAsync(utcNow, cancellationToken));
 
 			// Calls are added only where someone is on the desk to take them. The lookup is its own part: failing, it skips the
 			// call sweeps but not the timeouts and purge below. Each department's sweep is isolated inside it.
@@ -68,6 +75,15 @@ namespace Resgrid.Services
 
 			changes += await RunAsync("queue timeouts", () => _routingService.ProcessTimeoutsAsync(utcNow, cancellationToken));
 			changes += await RunAsync("private voice conference reconciliation", () => _voiceConferences.ReconcileAsync(cancellationToken));
+
+			if (_hostedRecording != null && !string.IsNullOrWhiteSpace(Config.NumberProviderConfig.TwilioAccountSid))
+				await RunAsync("hosted carrier recording", async () =>
+				{
+					using var budget = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+					budget.CancelAfter(TimeSpan.FromSeconds(12));
+					await _hostedRecording.ProcessAsync(Config.NumberProviderConfig.TwilioAccountSid, utcNow, budget.Token);
+					return 0;
+				});
 
 			// A voicemail's record action comes once: when its request stopped (or could not confirm its save) after claiming the item,
 			// nothing else ever finishes it. Overflowed items are closed, so the queue timeouts above never see them.

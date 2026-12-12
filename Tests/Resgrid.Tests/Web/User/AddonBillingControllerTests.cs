@@ -214,7 +214,7 @@ namespace Resgrid.Tests.Web.User
 			AddonCatalog.All.Select(a => a.LearnMoreUrl).Should().BeEquivalentTo(new[]
 			{
 				"https://resgrid.com/features/push-to-talk", "https://resgrid.com/features/readiness-pro", "https://resgrid.com/features/business-ops",
-				"https://resgrid.com/features/incident-back-office", "https://resgrid.com/features/enhanced-ai", "https://resgrid.com/features/dedicated-number",
+				"https://resgrid.com/features/incident-back-office", "https://resgrid.com/features/enhanced-ai", "https://resgrid.com/features/private-inbound-dispatch-number",
 				"https://resgrid.com/features/lms", "https://resgrid.com/features/workforce-pro", "https://resgrid.com/features/advanced-data-protection"
 			});
 		}

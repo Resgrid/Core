@@ -81,6 +81,20 @@ namespace Resgrid.Model
 		[ProtoMember(13)]
 		public string ProtectedLongitudeEnvelope { get; set; }
 
+		/// <summary>Private inbound voice evidence. Ordinary file APIs cannot read or change these attachments.</summary>
+		[JsonIgnore]
+		[System.Text.Json.Serialization.JsonIgnore]
+		public bool IsPrivateVoiceRecording { get; set; }
+
+		[JsonIgnore]
+		[System.Text.Json.Serialization.JsonIgnore]
+		public bool IsUnverifiedVoiceRecording { get; set; }
+
+		[NotMapped]
+		[JsonIgnore]
+		[System.Text.Json.Serialization.JsonIgnore]
+		public bool IsRestrictedVoiceFile => IsPrivateVoiceRecording || IsUnverifiedVoiceRecording;
+
 		[NotMapped]
 		[JsonIgnore]
 		public object IdValue
@@ -99,6 +113,6 @@ namespace Resgrid.Model
 		public int IdType => 0;
 
 		[NotMapped]
-		public IEnumerable<string> IgnoredProperties => new string[] { "IdValue", "IdType", "TableName", "IdName", "Call" };
+		public IEnumerable<string> IgnoredProperties => new string[] { "IdValue", "IdType", "TableName", "IdName", "Call", "IsRestrictedVoiceFile" };
 	}
 }

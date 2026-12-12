@@ -20,6 +20,7 @@ namespace Resgrid.Web.ServicesCore.Middleware
 			if (@event.Request != null)
 				@event.Request.Url =
 					CapabilityPathRedactionMiddleware.RedactCapabilityUrl(@event.Request.Url);
+			Resgrid.Framework.SentryTransactionFilter.RedactEvent(@event, _httpContext.HttpContext?.Request.Path.Value);
 
 			try
 			{

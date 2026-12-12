@@ -14,7 +14,7 @@ using Resgrid.Model.Providers;
 
 namespace Resgrid.Providers.Bus.Rabbit
 {
-	public class RabbitInboundEventProvider : IRabbitInboundEventProvider
+	public class RabbitInboundEventProvider : IRabbitInboundEventProvider, IAsyncDisposable
 	{
 		private IConnection _connection;
 		private IChannel _channel;
@@ -72,6 +72,8 @@ namespace Resgrid.Providers.Bus.Rabbit
 				throw;
 			}
 		}
+
+		public ValueTask DisposeAsync() => new(DisposeChannelAsync());
 
 		private async Task DisposeChannelAsync()
 		{

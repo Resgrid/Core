@@ -48,7 +48,7 @@ public sealed class AzureDispatchSmsTranslator(HttpClient client, IHostedDispatc
 				return null;
 			}
 			if (usage != null && input.Text is { Length: > 0 })
-				await usage.RecordAsync(input.DepartmentId, HostedDispatchUsageKind.TranslatorCharacters, input.RequestId, input.Text.Length);
+				await usage.RecordAsync(input.DepartmentId, input.UsageKind, input.RequestId, input.Text.Length);
 
 			await using var body = await response.Content.ReadAsStreamAsync(cancellationToken);
 			using var json = await JsonDocument.ParseAsync(body, cancellationToken: cancellationToken);

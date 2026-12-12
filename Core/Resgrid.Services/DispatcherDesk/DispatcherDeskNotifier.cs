@@ -55,6 +55,50 @@ namespace Resgrid.Services
 					PushSoundTypes.ModernDeskQueueAlert, honourBreak: true, cancellationToken);
 		}
 
+		public async Task<bool> NotifyRecordingRecoveryAsync(int departmentId, string legKey, DateTime expiry, DateTime now, string eventCode,
+			IEnumerable<string> reviewers, CancellationToken token)
+		{
+			var accepted = false;
+			var retry = false;
+			foreach (var userId in reviewers)
+			{
+				token.ThrowIfCancellationRequested();
+				if (!await _dispatchAccessService.CanUseDispatchAsync(departmentId, userId))
+					continue;
+				var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(
+					$"carrier-recording-recovery/{departmentId}/{legKey}/{userId.ToUpperInvariant()}"));
+				var deliveryId = new Guid(hash.AsSpan(0, 16)).ToString("D");
+				var title = now < expiry ? "Private dispatch recording may expire soon" : "Private dispatch recording needs recovery";
+				var result = await SendCoreAsync(departmentId, userId, title, "Open Languages and Intake to review recordings awaiting recovery.",
+					eventCode, PushSoundTypes.ModernDeskQueueAlert, honourBreak: false, token, deliveryId);
+				accepted |= result == PushOutcomes.Accepted;
+				retry |= result != PushOutcomes.Accepted;
+			}
+			return accepted && !retry;
+		}
+
+		public async Task<bool> NotifyUnresolvedIntakeAsync(int departmentId, string interactionId, string itemId,
+			IEnumerable<string> supervisors, CancellationToken token)
+		{
+			var accepted = false;
+			var retry = false;
+			var eventCode = itemId != null ? "DQ:" + itemId : "DR:" + interactionId;
+			foreach (var userId in supervisors.Where(id => !string.IsNullOrWhiteSpace(id)).Distinct(StringComparer.OrdinalIgnoreCase))
+			{
+				token.ThrowIfCancellationRequested();
+				if (!await _dispatchAccessService.CanUseDispatchAsync(departmentId, userId))
+					continue;
+				var key = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(
+					$"private-intake/{departmentId}/{interactionId}/{userId.ToUpperInvariant()}"));
+				var deliveryId = new Guid(key.AsSpan(0, 16)).ToString("D");
+				var result = await SendCoreAsync(departmentId, userId, "Private dispatch report needs review", "Open the Desk or pending calls to review the report.",
+					eventCode, PushSoundTypes.ModernDeskQueueAlert, honourBreak: false, token, deliveryId);
+				accepted |= result == PushOutcomes.Accepted;
+				retry |= result != PushOutcomes.Accepted;
+			}
+			return accepted && !retry;
+		}
+
 		public async Task<bool> NotifyLanguageMatchAsync(DispatcherQueueItem item, string userId, string deliveryId, CancellationToken cancellationToken = default)
 		{
 			if (!string.Equals(item?.AssignedUserId, userId, StringComparison.OrdinalIgnoreCase) ||
@@ -95,6 +139,24 @@ namespace Resgrid.Services
 			var from = string.IsNullOrWhiteSpace(item.SourceName) ? item.SourceAddress : item.SourceName;
 			await SendAsync(item.DepartmentId, userId, $"New message from {from}", Truncate(preview, 160), ItemCode(item),
 				PushSoundTypes.ModernDeskMessage, honourBreak: true, cancellationToken);
+		}
+
+		public async Task NotifyIntakeEvidenceReviewAsync(DispatcherQueueItem item, string userId, bool correction,
+			CancellationToken cancellationToken = default)
+		{
+			if (item == null || string.IsNullOrWhiteSpace(userId))
+				return;
+			try
+			{
+				if (await _dispatchAccessService.CanUseDispatchAsync(item.DepartmentId, userId))
+					await SendAsync(item.DepartmentId, userId, "Intake review",
+						correction ? "A correction to a dispatched fact requires review." : "An intake discrepancy has been assigned for review.",
+						ItemCode(item), PushSoundTypes.ModernDeskMessage, honourBreak: false, cancellationToken);
+			}
+			catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
+			{
+				Logging.LogException(ex, "Dispatcher intake evidence notification failed.");
+			}
 		}
 
 		public async Task<bool> NotifyBreakReminderAsync(DispatcherBreak dispatcherBreak, bool due, CancellationToken cancellationToken = default)

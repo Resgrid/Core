@@ -14,7 +14,8 @@ using Resgrid.Model.Services;
 namespace Resgrid.Services;
 
 public sealed class HostedDispatchCaptionArchive(IHostedDispatchVoiceIntakeService voice, IHostedDispatchLanguageEvidenceRepository ledger,
-	IEncryptionService encryption, TimeProvider clock) : IHostedDispatchCaptionArchive
+	IEncryptionService encryption, TimeProvider clock, IDispatcherQueueItemsRepository queue = null,
+	IDispatcherDeskNotifier notices = null) : IHostedDispatchCaptionArchive
 {
 	public const string MediaPrefix = "resgrid-hosted-live-captions-v1|";
 	private const string IndexPrefix = "resgrid-hosted-caption-index-v1|";
@@ -112,7 +113,7 @@ public sealed class HostedDispatchCaptionArchive(IHostedDispatchVoiceIntakeServi
 	}
 
 	public async Task<bool> CorrectAsync(HostedDispatchLanguageApprovalActor actor, int callId, string session, int index,
-		int expectedRevision, string text, string reason, CancellationToken token)
+		int expectedRevision, string text, string reason, CancellationToken token, bool changesDispatchedFact = false)
 	{
 		if (expectedRevision is < 0 or int.MaxValue || string.IsNullOrWhiteSpace(text) || text.Length > 4096 ||
 			string.IsNullOrWhiteSpace(reason) || reason.Length > 300 || ProtectedOutboundGuard.MightContainEnvelope(text) ||
@@ -127,10 +128,17 @@ public sealed class HostedDispatchCaptionArchive(IHostedDispatchVoiceIntakeServi
 		var sealedRow = encryption.Encrypt(MediaContext(actor.DepartmentId, key, next.Revision) + JsonSerializer.Serialize(next));
 		if (sealedRow?.StartsWith("enc2:", StringComparison.Ordinal) != true)
 			throw new CryptographicException("Caption correction could not be sealed.");
-		return await ledger.TryAppendAsync(new(actor.DepartmentId, key, next.Revision, sealedRow)
+		var saved = await ledger.TryAppendAsync(new(actor.DepartmentId, key, next.Revision, sealedRow)
 		{
 			CallId = callId, RecordedOnUtc = next.RecordedOnUtc.UtcDateTime
 		}, null, token);
+		if (saved && changesDispatchedFact && queue != null && notices != null)
+		{
+			var item = await queue.GetLatestForCallAsync(actor.DepartmentId, callId, CancellationToken.None);
+			if (item is { State: (int)DispatcherQueueItemStates.Accepted } && !string.IsNullOrWhiteSpace(item.AssignedUserId))
+				await notices.NotifyIntakeEvidenceReviewAsync(item, item.AssignedUserId, correction: true);
+		}
+		return saved;
 	}
 
 	private async Task<IReadOnlyList<HostedCaptionArchiveSession>> SessionsAsync(HostedDispatchLanguageApprovalActor actor, int callId, CancellationToken token)

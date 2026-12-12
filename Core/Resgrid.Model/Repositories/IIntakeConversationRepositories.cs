@@ -32,6 +32,7 @@ namespace Resgrid.Model.Repositories
 		Task<List<IntakeConversation>> GetSmsReplyCandidatesAsync(string participantAddress, string replyFrom, DateTime activeSince, bool optOut);
 
 		Task<IntakeConversation> GetLatestForCallAsync(int departmentId, int callId);
+		Task<IReadOnlyList<IntakeConversation>> GetOpenSmsForCallAsync(int departmentId, int callId, CancellationToken token);
 		Task<IReadOnlyList<IntakeConversation>> GetByIdsAsync(int departmentId, IReadOnlyList<string> conversationIds, CancellationToken token);
 		Task<IReadOnlyList<IntakeConversation>> GetAllForCallAsync(int departmentId, int callId, int take, CancellationToken token);
 

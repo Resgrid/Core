@@ -347,9 +347,34 @@ namespace Resgrid.Tests.Services.DispatcherDesk
 
 		// ------------------------------------------------------------------ conversations
 
-		private DispatcherConversationService Conversations(IDispatcherConversationMessagesRepository messages = null) =>
+		private DispatcherConversationService Conversations(IDispatcherConversationMessagesRepository messages = null,
+			IIntakeSmsProvider sms = null, IReviewedSmsDeliveryService delivery = null) =>
 			new DispatcherConversationService(messages ?? _store.MessagesRepository, _store.ItemsRepository, _store.EventsRepository, _presence.Object,
-				new Mock<IDispatcherDeskNotifier>().Object, _texts.Object, new Mock<IEmailSender>().Object, _settings.Object) { UtcNow = () => _now };
+				new Mock<IDispatcherDeskNotifier>().Object, _texts.Object, new Mock<IEmailSender>().Object, _settings.Object, intakeSms: sms,
+				delivery: delivery) { UtcNow = () => _now };
+
+		[Test]
+		public async Task Legacy_desk_sms_replies_expose_carrier_delivery()
+		{
+			var item = AddItem(DispatcherQueueItemKinds.Text, DispatcherQueueItemStates.Accepted, Me);
+			var delivery = new Mock<IReviewedSmsDeliveryService>();
+			var transport = new Mock<IIntakeSmsProvider>();
+			var callback = new Uri("https://example.com/api/Twilio/ReviewedSmsDelivery");
+			delivery.Setup(d => d.PrepareMessageAsync(Dept, item.SourceAddress, item.CallId, null, It.IsAny<string>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync(callback);
+			transport.Setup(sms => sms.SendTrackedAsync(item.SourceAddress, "Help is on the way", Dept, DispatcherConversationService.MaxReplyLength,
+				callback, It.IsAny<CancellationToken>())).ReturnsAsync(new IntakeSmsSendResult { Success = true, ProviderMessageId = "SM11111111111111111111111111111111" });
+			var service = Conversations(sms: transport.Object, delivery: delivery.Object);
+
+			(await service.SendReplyAsync(Dept, ItemId, Me, "Help is on the way")).Success.Should().BeTrue();
+
+			var message = _store.Messages.Should().ContainSingle().Subject;
+			delivery.Verify(d => d.RecordSubmissionAsync(Dept, message.DispatcherConversationMessageId, It.Is<IntakeSmsSendResult>(r => r.Success),
+				It.IsAny<CancellationToken>()), Times.Once);
+			delivery.Setup(d => d.ReadMessagesAsync(Dept, It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync(new Dictionary<string, ReviewedSmsDeliveryState> { [message.DispatcherConversationMessageId] = ReviewedSmsDeliveryState.Delivered });
+			(await service.GetMessagesAsync(Dept, ItemId)).Should().ContainSingle().Which.CarrierDeliveryState.Should().Be("Delivered");
+		}
 
 		[Test]
 		public async Task A_note_is_for_the_holder_or_a_supervisor_on_open_work()

@@ -242,4 +242,109 @@
     <value>Ваша роль</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="NoReleases" xml:space="preserve">
+    <value>Немає доступних випусків.</value>
+  </data>
+  <data name="ReleaseNotInstalled" xml:space="preserve">
+    <value>Доступно в новішій збірці</value>
+  </data>
+  <data name="ReleasePreview" xml:space="preserve">
+    <value>Попередній перегляд</value>
+  </data>
+  <data name="ReleaseCategories" xml:space="preserve">
+    <value>Категорії</value>
+  </data>
+  <data name="ReleaseAllCategories" xml:space="preserve">
+    <value>Усі зміни</value>
+  </data>
+  <data name="ReleaseDue" xml:space="preserve">
+    <value>До {0}</value>
+  </data>
+  <data name="ReadDocs" xml:space="preserve">
+    <value>Читати документацію</value>
+  </data>
+  <data name="ReleaseFooter" xml:space="preserve">
+    <value>Випуск {0}</value>
+  </data>
+  <data name="UnreadReleases" xml:space="preserve">
+    <value>Непрочитаних випусків: {0}</value>
+  </data>
+  <data name="ReleaseKindFeature" xml:space="preserve">
+    <value>Функція</value>
+  </data>
+  <data name="ReleaseKindMaintenance" xml:space="preserve">
+    <value>Обслуговування</value>
+  </data>
+  <data name="ReleaseKindHotfix" xml:space="preserve">
+    <value>Термінове виправлення</value>
+  </data>
+  <data name="ReleaseKindSecurity" xml:space="preserve">
+    <value>Безпека</value>
+  </data>
+  <data name="ReleaseCategoryNew" xml:space="preserve">
+    <value>Нове</value>
+  </data>
+  <data name="ReleaseCategoryImproved" xml:space="preserve">
+    <value>Покращено</value>
+  </data>
+  <data name="ReleaseCategoryFixed" xml:space="preserve">
+    <value>Виправлено</value>
+  </data>
+  <data name="ReleaseCategorySecurity" xml:space="preserve">
+    <value>Безпека</value>
+  </data>
+  <data name="ReleaseCategoryActionRequired" xml:space="preserve">
+    <value>Потрібна дія</value>
+  </data>
+  <data name="ReleaseCategoryDeprecated" xml:space="preserve">
+    <value>Застаріле або вилучене</value>
+  </data>
+  <data name="ReleaseCategoryKnownIssue" xml:space="preserve">
+    <value>Відома проблема</value>
+  </data>
+  <data name="ProductCore" xml:space="preserve">
+    <value>Вебверсія Resgrid</value>
+  </data>
+  <data name="ProductOmni" xml:space="preserve">
+    <value>Мобільні та настільні застосунки</value>
+  </data>
+  <data name="ProductRelay" xml:space="preserve">
+    <value>Relay</value>
+  </data>
+  <data name="MarkAllRead" xml:space="preserve">
+    <value>Позначити все прочитаним</value>
+  </data>
+  <data name="ActionRequiredFilter" xml:space="preserve">
+    <value>Потрібна дія</value>
+  </data>
+  <data name="ActionRequiredHeading" xml:space="preserve">
+    <value>Потрібна дія</value>
+  </data>
+  <data name="ActionOverdue" xml:space="preserve">
+    <value>Прострочено</value>
+  </data>
+  <data name="ActionResolvedIn" xml:space="preserve">
+    <value>Вирішено у {0}</value>
+  </data>
+  <data name="SelfHostedUpdateAvailable" xml:space="preserve">
+    <value>Доступний новіший випуск Resgrid: {0}</value>
+  </data>
+  <data name="SelfHostedSecurityUpdateAvailable" xml:space="preserve">
+    <value>Доступний новіший випуск Resgrid: {0} (містить виправлення безпеки)</value>
+  </data>
+  <data name="CoreBuildLabel" xml:space="preserve">
+    <value>Збірка {0}</value>
+  </data>
+  <data name="AdminOnlyBadge" xml:space="preserve">
+    <value>Адміністратори</value>
+  </data>
+  <data name="PlatformPending" xml:space="preserve">
+    <value>Очікується</value>
+  </data>
+  <data name="AllVariants" xml:space="preserve">
+    <value>Усі варіанти</value>
+  </data>
+  <data name="AllPlatforms" xml:space="preserve">
+    <value>Усі платформи</value>
+  </data>
 </root>

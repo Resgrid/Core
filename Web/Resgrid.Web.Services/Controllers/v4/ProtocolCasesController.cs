@@ -168,7 +168,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 			return Ok(Updated(updated, "Case"));
 		}
 
-		/// <summary>Texts a case instruction to the caller over the call's intake SMS thread (text only, logged on the call).</summary>
+		/// <summary>Texts a case instruction over the selected intake SMS thread (text only, logged on the call).</summary>
 		[HttpPost("SendCallerInstruction")]
 		[Consumes("application/json")]
 		[ProducesResponseType(StatusCodes.Status200OK)]
@@ -179,7 +179,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 			if (input == null || input.CallId <= 0 || !await _authorization.CanUserEditCallAsync(UserId, input.CallId))
 				return Unauthorized();
 
-			var updated = await _cases.SendCallerInstructionAsync(DepartmentId, input.CallId, input.CallProtocolId, input.NodeKey, UserId, cancellationToken);
+			var updated = await _cases.SendCallerInstructionAsync(DepartmentId, input.CallId, input.CallProtocolId, input.NodeKey, UserId,
+				cancellationToken, input.ConversationId);
 			return Ok(Updated(updated, "CaseCaller"));
 		}
 
@@ -191,6 +192,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 				{
 					Outcome = updated.Outcome.ToString(),
 					Message = Text(messagePrefix + updated.Outcome),
+					SmsThreads = updated.SmsThreads,
 					Determinant = updated.CallProtocol?.Determinant,
 					Case = updated.Case
 				},

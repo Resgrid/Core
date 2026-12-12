@@ -1,20 +1,27 @@
 using System;
+using System.Data.Common;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using Resgrid.Config;
+using Resgrid.Framework;
 using Resgrid.Model;
+using Resgrid.Model.Providers;
 using Resgrid.Model.Repositories;
 using Resgrid.Model.Services;
 
 namespace Resgrid.Services;
 
-public sealed class HostedDispatchVoiceProfileService(IHostedDispatchLanguageApprovalService approvals, IDepartmentPhoneNumbersService numbers,
-	IHostedDispatchLanguageEvidenceRepository evidence, IEncryptionService encryption, TimeProvider clock) : IHostedDispatchVoiceProfileService
+public sealed partial class HostedDispatchVoiceProfileService(IHostedDispatchLanguageApprovalService approvals, IDepartmentPhoneNumbersService numbers,
+	IHostedDispatchLanguageEvidenceRepository evidence, IEncryptionService encryption, TimeProvider clock,
+	IDispatcherDeskConfigService dispatcherConfig, ICacheProvider cache, IHostedEvidenceLifecycleRepository lifecycle = null) : IHostedDispatchVoiceProfileService
 {
 	private const string Key = "voiceProfiles";
 	private const string EvidencePrefix = "resgrid-voice-profile-v1|";
+	private const string SnapshotPrefix = "resgrid-guided-voice-snapshot-v1";
+	private static readonly TimeSpan SnapshotIoTimeout = TimeSpan.FromSeconds(2);
 
 	public async Task<HostedVoiceProfileEditor> ReadAsync(HostedDispatchLanguageApprovalActor actor, CancellationToken cancellationToken)
 	{
@@ -25,28 +32,32 @@ public sealed class HostedDispatchVoiceProfileService(IHostedDispatchLanguageApp
 		var state = await LatestAsync(actor.DepartmentId, cancellationToken);
 		var current = state?.NumberId == number.DepartmentPhoneNumberId;
 		return new(state?.Revision ?? 0, current ? state.Draft : [], current ? Digest(state.Draft) : null,
-			current ? Digest(state.Published) : null, current && await RestorableAsync(state, cancellationToken) != null);
+			current ? Digest(state.Published) : null, current && await RestorableAsync(state, cancellationToken) != null)
+		{
+			Sites = await ReadSitesAsync(actor.DepartmentId)
+		};
 	}
 
 	public async Task<bool> SaveAsync(HostedDispatchLanguageApprovalActor actor, int revision, HostedVoiceProfile[] profiles, CancellationToken cancellationToken)
 	{
-		if (profiles is not { Length: > 0 and <= 2 } || profiles.Any(profile => profile == null))
+		if (profiles is not { Length: <= HostedVoiceProfiles.MaximumProfiles } || profiles.Any(profile => profile == null))
 			return false;
 		var number = await EditableNumberAsync(actor, cancellationToken);
 		if (number == null)
 			return false;
 
-		var draft = profiles.Select(profile => profile with
+		var glossary = await ReadGlossaryCoreAsync(actor.DepartmentId, cancellationToken);
+		var draft = HostedVoiceProfiles.Order(profiles.Select(profile => profile with
 		{
 			DepartmentId = actor.DepartmentId,
 			NumberId = number.DepartmentPhoneNumberId,
+			Glossary = ApprovedTerms(glossary, profile.Language),
 			ProcessingNotice = profile.ProcessingNotice == null ? null : profile.ProcessingNotice with { Text = HostedVoiceConsentCopy.Processing(profile.Language, profile.UsesReadback) },
 			RecordingNotice = profile.RecordingNotice == null ? null : profile.RecordingNotice with { Text = HostedVoiceConsentCopy.Recording(profile.Language) },
 			SpokenReplyNotice = profile.SpokenReplyNotice == null ? null : profile.SpokenReplyNotice with { Text = HostedVoiceConsentCopy.SpokenReplies(profile.Language, profile.HasGuidedQuestions) },
 			CaptionsNotice = profile.CaptionsNotice == null ? null : profile.CaptionsNotice with { Text = HostedVoiceConsentCopy.Captions(profile.Language, profile.HasGuidedQuestions) }
-		}).OrderBy(profile => profile.Language, StringComparer.Ordinal).ToArray();
-		if (!draft.All(HostedDispatchVoiceIntakeService.ValidProfile) ||
-			draft.Select(profile => profile.Language).Distinct(StringComparer.Ordinal).Count() != draft.Length)
+		}));
+		if (!HostedDispatchVoiceIntakeService.ValidPackage(draft))
 			return false;
 
 		var prior = await LatestAsync(actor.DepartmentId, cancellationToken);
@@ -70,18 +81,30 @@ public sealed class HostedDispatchVoiceProfileService(IHostedDispatchLanguageApp
 			return false;
 
 		var grant = await approvals.GetCurrentGrantAsync(actor.DepartmentId, number.DepartmentPhoneNumberId, cancellationToken);
-		if (grant == null || grant.Qualification.PublishedProfileReference != Digest(profile.Draft) ||
+		if (grant == null || grant.Qualification.PublishedProfileReference != Digest(profile.Draft) || !HostedDispatchVoiceIntakeService.ValidPackage(profile.Draft) ||
 			profile.Draft.Any(entry => !HasApprovedMode(entry, grant.Purposes) || entry.UsesReadback &&
-				string.IsNullOrWhiteSpace(grant.Qualification.AzureSpeechRegion)))
+				!HostedDispatchLanguageConfig.IsAzureSpeechConfigured(grant.Qualification.AzureSpeechRegion)))
 			return false;
 
+		var sites = (await ReadSitesAsync(actor.DepartmentId)).Select(HostedVoiceSiteScope.FromRoute).ToHashSet();
+		if (profile.Draft.Any(entry => entry.Routing?.Site != null && !sites.Contains(entry.Routing.Site) ||
+			(entry.ScopedKeyterms ?? []).Any(set => set.Site != null && !sites.Contains(set.Site))))
+			return false;
+
+		var preview = await BuildPublicationPreviewAsync(profile, cancellationToken);
+		if (profile.Draft.Select(entry => entry.Language).Distinct().Any(language => !preview.Reviews.Any(review => review.Language == language)))
+			return false;
 		var previous = Digest(profile.Draft) == Digest(profile.Published)
 			? await PreviousPublicationAsync(profile, cancellationToken) : profile.Published;
-		return await AppendAsync(profile with
+		var published = profile with
 		{
 			Revision = revision + 1, ActorId = actor.UserId, RecordedOnUtc = clock.GetUtcNow(), Published = profile.Draft,
 			PreviousPublished = previous, PreviousPublicationKnown = true
-		}, grant.Revision, cancellationToken);
+		};
+		if (!await AppendAsync(published, grant.Revision, cancellationToken))
+			return false;
+		await PublishSnapshotAsync(published, grant, cancellationToken);
+		return true;
 	}
 
 	private static bool HasApprovedMode(HostedVoiceProfile profile, HostedDispatchLanguagePurposes purposes) =>
@@ -110,7 +133,7 @@ public sealed class HostedDispatchVoiceProfileService(IHostedDispatchLanguageApp
 	{
 		var restore = Digest(current.Published) == Digest(current.Draft)
 			? await PreviousPublicationAsync(current, cancellationToken) : current.Published;
-		return restore is { Length: > 0 } && restore.All(HostedDispatchVoiceIntakeService.ValidProfile) ? restore : null;
+		return restore is { Length: > 0 } && HostedDispatchVoiceIntakeService.ValidPackage(restore) ? restore : null;
 	}
 
 	private async Task<HostedVoiceProfile[]> PreviousPublicationAsync(ProfileEvidence current, CancellationToken token)
@@ -139,9 +162,116 @@ public sealed class HostedDispatchVoiceProfileService(IHostedDispatchLanguageApp
 
 	public async Task<HostedVoiceProfile[]> ReadPublishedAsync(int departmentId, string numberId, CancellationToken cancellationToken)
 	{
-		var state = await LatestAsync(departmentId, cancellationToken);
-		return state?.NumberId == numberId ? state.Published : null;
+		using var designer = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+		designer.CancelAfter(SnapshotIoTimeout);
+		try
+		{
+			var state = await LatestAsync(departmentId, designer.Token);
+			return state?.NumberId == numberId ? state.Published : null;
+		}
+		catch (Exception error) when (!cancellationToken.IsCancellationRequested && error is DbException or TimeoutException or OperationCanceledException)
+		{
+			// A successful read of an empty publication stays authoritative. A bad signature also fails closed.
+			var snapshot = await ReadSnapshotAsync(departmentId, numberId, cancellationToken);
+			if (snapshot == null)
+				throw;
+			return snapshot;
+		}
 	}
+
+	private async Task PublishSnapshotAsync(ProfileEvidence published, HostedDispatchLanguageReceipt grant, CancellationToken token)
+	{
+		if (published.Published is not { Length: > 0 })
+			return;
+		var expires = grant.Qualification.ExpiresOnUtc;
+		var remaining = expires - clock.GetUtcNow();
+		if (remaining <= TimeSpan.Zero)
+			return;
+		try
+		{
+			var key = SnapshotKey(published.DepartmentId, published.NumberId, Digest(published.Published));
+			var value = encryption.Encrypt(key + "|" + JsonSerializer.Serialize(new OfflineProfileSnapshot(published.Revision, expires, published.Published, grant.Purposes, grant.Revision)));
+			if (value?.StartsWith("enc2:", StringComparison.Ordinal) == true &&
+				await cache.SetStringAsync(key, value, remaining).WaitAsync(SnapshotIoTimeout, token))
+				return;
+			Logging.LogWarning("Guided intake published without an available offline snapshot store.");
+		}
+		catch (Exception error) when (!token.IsCancellationRequested)
+		{
+			Logging.LogWarning("Guided intake offline snapshot publication failed (" + error.GetType().Name + ").");
+		}
+	}
+
+	private async Task<HostedVoiceProfile[]> ReadSnapshotAsync(int departmentId, string numberId, CancellationToken token)
+	{
+		if (!cache.IsConnected() || HostedDispatchLanguageConfig.EvidenceRestoreInProgress)
+			return null;
+		try
+		{
+			var now = clock.GetUtcNow();
+			HostedDispatchLanguageQualification qualification;
+			var approvedPurposes = HostedDispatchLanguagePurposes.None;
+			int? grantRevision = null;
+			var verifiedFromDatabase = false;
+			try
+			{
+				using var grantRead = CancellationTokenSource.CreateLinkedTokenSource(token);
+				grantRead.CancelAfter(SnapshotIoTimeout);
+				var grant = await approvals.GetCurrentGrantAsync(departmentId, numberId, grantRead.Token);
+				if (grant == null)
+					return null;
+				qualification = grant.Qualification;
+				approvedPurposes = grant.Purposes;
+				grantRevision = grant.Revision;
+				verifiedFromDatabase = true;
+			}
+			catch (Exception error) when (!token.IsCancellationRequested && error is DbException or TimeoutException or OperationCanceledException)
+			{
+				// Primary database is unreachable: verify against in-memory release qualification and the local signed
+				// retention journal before decrypting the authenticated Redis snapshot.
+				qualification = HostedDispatchLanguageApprovalService.FindQualifiedDeployment(departmentId, numberId, now);
+			}
+
+			if (qualification?.PublishedProfileReference is not { Length: 64 } digest || qualification.ExpiresOnUtc <= now)
+				return null;
+			using var read = CancellationTokenSource.CreateLinkedTokenSource(token);
+			read.CancelAfter(SnapshotIoTimeout);
+			var key = SnapshotKey(departmentId, numberId, digest);
+			var context = key + "|";
+			var value = await cache.GetStringAsync(key).WaitAsync(read.Token);
+			var clear = value?.StartsWith("enc2:", StringComparison.Ordinal) == true ? encryption.Decrypt(value) : null;
+			var snapshot = clear?.StartsWith(context, StringComparison.Ordinal) == true
+				? JsonSerializer.Deserialize<OfflineProfileSnapshot>(clear[context.Length..]) : null;
+			if (snapshot == null)
+				return null;
+			if (!verifiedFromDatabase &&
+				lifecycle?.HasJournalWithdrawalOrClosure(departmentId, snapshot.ApprovalRevision > 0 ? snapshot.ApprovalRevision : null) == true)
+				return null;
+			var effectivePurposes = verifiedFromDatabase
+				? approvedPurposes
+				: (snapshot.ApprovedPurposes != HostedDispatchLanguagePurposes.None
+					? snapshot.ApprovedPurposes & qualification.Purposes
+					: qualification.Purposes);
+			return snapshot is { PublicationRevision: > 0, Profiles: not null } && snapshot.ExpiresOnUtc > now &&
+				(!grantRevision.HasValue || snapshot.ApprovalRevision == 0 || snapshot.ApprovalRevision <= grantRevision.Value) &&
+				effectivePurposes != HostedDispatchLanguagePurposes.None &&
+				HostedDispatchVoiceIntakeService.ValidPackage(snapshot.Profiles) && Digest(snapshot.Profiles) == digest &&
+				snapshot.Profiles.All(profile => profile.DepartmentId == departmentId && profile.NumberId == numberId && HasApprovedMode(profile, effectivePurposes))
+				? snapshot.Profiles : null;
+		}
+		catch (Exception error) when (!token.IsCancellationRequested)
+		{
+			Logging.LogWarning("Guided intake offline snapshot validation failed (" + error.GetType().Name + ").");
+			return null;
+		}
+	}
+
+	private static string SnapshotKey(int departmentId, string numberId, string digest) => $"{SnapshotPrefix}/{departmentId}/{numberId}/{digest}";
+	private sealed record OfflineProfileSnapshot(int PublicationRevision, DateTimeOffset ExpiresOnUtc, HostedVoiceProfile[] Profiles,
+		HostedDispatchLanguagePurposes ApprovedPurposes = HostedDispatchLanguagePurposes.None, int ApprovalRevision = 0);
+
+	private async Task<PrivateDispatchSiteRoute[]> ReadSitesAsync(int department) =>
+		(await dispatcherConfig.GetConfigAsync(department, bypassCache: true))?.GetPrivateNumberSiteRoutes() ?? [];
 
 	private async Task<DepartmentPhoneNumber> EditableNumberAsync(HostedDispatchLanguageApprovalActor actor, CancellationToken token)
 	{

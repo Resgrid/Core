@@ -26,7 +26,7 @@ namespace Resgrid.Web.Services.Twilio
 
 		public async System.Threading.Tasks.Task AppendPromptAsync(VoiceResponse response, string text, CancellationToken cancellationToken = default, string voice = null)
 		{
-			foreach (var verb in await CreatePlayVerbsAsync(text, voice, cancellationToken))
+			foreach (var verb in await CreatePlayVerbsAsync(text, voice, cancellationToken, allowSayFallback: true))
 			{
 				response.Append(verb);
 			}
@@ -34,7 +34,23 @@ namespace Resgrid.Web.Services.Twilio
 
 		public async System.Threading.Tasks.Task AppendPromptAsync(Gather gather, string text, CancellationToken cancellationToken = default, string voice = null)
 		{
-			foreach (var verb in await CreatePlayVerbsAsync(text, voice, cancellationToken))
+			foreach (var verb in await CreatePlayVerbsAsync(text, voice, cancellationToken, allowSayFallback: true))
+			{
+				gather.Append(verb);
+			}
+		}
+
+		public async System.Threading.Tasks.Task AppendPromptWithoutSayFallbackAsync(VoiceResponse response, string text, CancellationToken cancellationToken = default, string voice = null)
+		{
+			foreach (var verb in await CreatePlayVerbsAsync(text, voice, cancellationToken, allowSayFallback: false))
+			{
+				response.Append(verb);
+			}
+		}
+
+		public async System.Threading.Tasks.Task AppendPromptWithoutSayFallbackAsync(Gather gather, string text, CancellationToken cancellationToken = default, string voice = null)
+		{
+			foreach (var verb in await CreatePlayVerbsAsync(text, voice, cancellationToken, allowSayFallback: false))
 			{
 				gather.Append(verb);
 			}
@@ -91,7 +107,7 @@ namespace Resgrid.Web.Services.Twilio
 			Logging.LogInfo($"[Twilio Voice] TTS unavailable and Say fallback is disabled; skipping prompt ({text?.Length ?? 0} chars).");
 		}
 
-		private async Task<IReadOnlyCollection<TwiML>> CreatePlayVerbsAsync(string text, string voice, CancellationToken cancellationToken, int? speed = null)
+		private async Task<IReadOnlyCollection<TwiML>> CreatePlayVerbsAsync(string text, string voice, CancellationToken cancellationToken, int? speed = null, bool allowSayFallback = true)
 		{
 			var chunks = ChunkText(text).ToList();
 
@@ -119,7 +135,7 @@ namespace Resgrid.Web.Services.Twilio
 				// fallback is enabled, otherwise skip the prompt and keep the call flowing.
 				Logging.LogException(ex);
 
-				if (!TtsConfig.TwilioSayFallbackEnabled)
+				if (!allowSayFallback || !TtsConfig.TwilioSayFallbackEnabled)
 				{
 					LogSayFallbackSkipped(text);
 					return new List<TwiML>();

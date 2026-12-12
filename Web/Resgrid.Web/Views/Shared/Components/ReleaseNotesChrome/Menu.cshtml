@@ -1,0 +1,11 @@
+@model int
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Academy.AcademyGuidance> localizer
+<li>
+    <a asp-controller="Help" asp-action="WhatsNew" asp-route-area="User">
+        @localizer["MenuWhatsNew"]
+        @if (Model > 0)
+        {
+            <span class="badge badge-primary" aria-label="@localizer["UnreadReleases", Model]">@Model</span>
+        }
+    </a>
+</li>

@@ -42,6 +42,8 @@ public sealed record HostedDispatchLanguageQualification
 	public string TwilioRegion { get; init; }
 	public string ProviderReviewReference { get; init; }
 	public string RetentionPolicyReference { get; init; }
+	[System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+	public bool CarrierRecordingAllowed { get; init; }
 	public string FallbackDrillReference { get; init; }
 	public string PublishedProfileReference { get; init; }
 	public string StaffedFallbackNumber { get; init; }

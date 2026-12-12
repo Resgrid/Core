@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Concurrent;
 using System.Data.Common;
+using System.IO;
+using System.Security.Cryptography;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -16,6 +18,7 @@ using Npgsql;
 using NUnit.Framework;
 using Resgrid.Config;
 using Resgrid.Model;
+using Resgrid.Model.Repositories;
 using Resgrid.Model.Repositories.Connection;
 using Resgrid.Model.Repositories.Queries;
 using Resgrid.Model.Repositories.Queries.Contracts;
@@ -106,8 +109,10 @@ namespace Resgrid.Tests.Repositories
 						// The Calls columns the abandoned-claim lookup reads (types as M0001 creates them).
 						"CREATE TABLE departments (departmentid int PRIMARY KEY); INSERT INTO departments (departmentid) VALUES (55);" +
 						"CREATE TABLE calls (callid int PRIMARY KEY, departmentid int NOT NULL, sourceidentifier citext, callsource integer NOT NULL DEFAULT 0, " +
-						"loggedon timestamp without time zone NOT NULL, isdeleted boolean NOT NULL);" +
-						"CREATE TABLE callattachments (callattachmentid int PRIMARY KEY, callid int NOT NULL, callattachmenttype int, data bytea, isprotected boolean, isdeleted boolean);" +
+						"loggedon timestamp without time zone NOT NULL, isdeleted boolean NOT NULL, state integer NOT NULL DEFAULT 8);" +
+						"CREATE TABLE callnotes (callnoteid int PRIMARY KEY, callid int NOT NULL);" +
+						"CREATE TABLE dispatcherqueueitems (dispatcherqueueitemid varchar(36) PRIMARY KEY, departmentid int, callid int, state int, outcome int, completedbyuserid varchar(128), createdon timestamp without time zone);" +
+						"CREATE TABLE callattachments (callattachmentid int PRIMARY KEY, callid int NOT NULL, callattachmenttype int, filename text, timestamp timestamp, data bytea, isprotected boolean, isdeleted boolean);" +
 						"CREATE TABLE departmentdataprotectionpolicies (departmentid int PRIMARY KEY, state int NOT NULL);");
 				}
 				else
@@ -118,16 +123,18 @@ namespace Resgrid.Tests.Repositories
 						"INSERT INTO [FeatureFlags] ([FlagKey], [Name], [IsEnabledGlobally]) VALUES ('Ai.Enhanced', 'Enhanced AI', 0);" +
 						"CREATE TABLE [Departments] ([DepartmentId] int PRIMARY KEY); INSERT INTO [Departments] ([DepartmentId]) VALUES (55);" +
 						"CREATE TABLE [Calls] ([CallId] int PRIMARY KEY, [DepartmentId] int NOT NULL, [SourceIdentifier] nvarchar(max) NULL, [CallSource] int NOT NULL DEFAULT 0, " +
-						"[LoggedOn] datetime2 NOT NULL, [IsDeleted] bit NOT NULL);" +
-						"CREATE TABLE CallAttachments (CallAttachmentId int PRIMARY KEY, CallId int NOT NULL, CallAttachmentType int, Data varbinary(max), IsProtected bit, IsDeleted bit);" +
+						"[LoggedOn] datetime2 NOT NULL, [IsDeleted] bit NOT NULL, [State] int NOT NULL DEFAULT 8);" +
+						"CREATE TABLE CallNotes (CallNoteId int PRIMARY KEY, CallId int NOT NULL);" +
+						"CREATE TABLE DispatcherQueueItems (DispatcherQueueItemId nvarchar(36) PRIMARY KEY, DepartmentId int, CallId int, State int, Outcome int, CompletedByUserId nvarchar(128), CreatedOn datetime2);" +
+						"CREATE TABLE CallAttachments (CallAttachmentId int PRIMARY KEY, CallId int NOT NULL, CallAttachmentType int, FileName nvarchar(max), [Timestamp] datetime2, Data varbinary(max), IsProtected bit, IsDeleted bit);" +
 						"CREATE TABLE DepartmentDataProtectionPolicies (DepartmentId int PRIMARY KEY, State int NOT NULL);");
 				}
 			}
 
 			var source = new Mock<IMigrationSource>();
 			source.Setup(s => s.GetMigrations()).Returns(IsPostgres
-				? new IMigration[] { new M0323_AddIntakeChannelsAndDedicatedNumbersPg(), new M0326_AddIntakeSpamScreeningPg(), new M0330_AddCallEmailUpdatesPg(), new M0332_AddVoiceIntakeRecordingPg(), new M0475_AddVoiceIntakeStartsPg(), new M0480_AddHostedDispatchLanguageApprovalsPg(), new M0481_AddHostedDispatchLanguageEvidencePg(), new M0484_AddHostedDispatchCaseRetentionPg() }
-				: new IMigration[] { new M0323_AddIntakeChannelsAndDedicatedNumbers(), new M0326_AddIntakeSpamScreening(), new M0330_AddCallEmailUpdates(), new M0332_AddVoiceIntakeRecording(), new M0475_AddVoiceIntakeStarts(), new M0480_AddHostedDispatchLanguageApprovals(), new M0481_AddHostedDispatchLanguageEvidence(), new M0484_AddHostedDispatchCaseRetention() });
+				? new IMigration[] { new M0323_AddIntakeChannelsAndDedicatedNumbersPg(), new M0326_AddIntakeSpamScreeningPg(), new M0330_AddCallEmailUpdatesPg(), new M0332_AddVoiceIntakeRecordingPg(), new M0475_AddVoiceIntakeStartsPg(), new M0480_AddHostedDispatchLanguageApprovalsPg(), new M0481_AddHostedDispatchLanguageEvidencePg(), new M0484_AddHostedDispatchCaseRetentionPg(), new M0487_AddHostedDispatchDelegationsPg(), new M0493_AddPrivateIntakeDeskRecoveryPg(), new M0494_AddPrivateIntakeReviewPg(), new M0495_AddHostedDispatchMediaRunsPg(), new M0496_AddVoiceCarrierRecordingManifestPg(), new M0497_AddHostedCarrierRecordingControlPg(), new M0488_AddPrivateDispatchUsagePg(), new M0498_ProtectHistoricalVoiceEvidencePg(), new M0325_AddIntakeConversationsPg(), new M0499_ProtectPrivateIntakeProcessingPg(), new M0500_DurablePrivateDispatchReportingPg() }
+				: new IMigration[] { new M0323_AddIntakeChannelsAndDedicatedNumbers(), new M0326_AddIntakeSpamScreening(), new M0330_AddCallEmailUpdates(), new M0332_AddVoiceIntakeRecording(), new M0475_AddVoiceIntakeStarts(), new M0480_AddHostedDispatchLanguageApprovals(), new M0481_AddHostedDispatchLanguageEvidence(), new M0484_AddHostedDispatchCaseRetention(), new M0487_AddHostedDispatchDelegations(), new M0493_AddPrivateIntakeDeskRecovery(), new M0494_AddPrivateIntakeReview(), new M0495_AddHostedDispatchMediaRuns(), new M0496_AddVoiceCarrierRecordingManifest(), new M0497_AddHostedCarrierRecordingControl(), new M0488_AddPrivateDispatchUsage(), new M0498_ProtectHistoricalVoiceEvidence(), new M0325_AddIntakeConversations(), new M0499_ProtectPrivateIntakeProcessing(), new M0500_DurablePrivateDispatchReporting() });
 			_runner = new ServiceCollection().AddFluentMigratorCore().ConfigureRunner(r =>
 			{
 				if (IsPostgres) r.AddPostgres(); else r.AddSqlServer();
@@ -154,7 +161,7 @@ namespace Resgrid.Tests.Repositories
 		public async Task Empty_the_tables()
 		{
 			await using var database = Connect(_connection);
-			foreach (var table in new[] { "IntakeMessages", "IntakeChannels", "VoiceIntakeSessions", "VoiceIntakeStarts", "CallAttachments", "Calls", "IntakeBlockedSenders", "HostedDispatchEvidenceControls", "HostedDispatchLanguageEvidence", "DepartmentDataProtectionPolicies" })
+			foreach (var table in new[] { "IntakeMessages", "PrivateDispatchSmsReports", "HostedDispatchParticipantWithdrawals", "IntakeChannels", "VoiceIntakeSessions", "VoiceIntakeStarts", "CallAttachments", "DispatcherQueueItems", "Calls", "IntakeBlockedSenders", "HostedDispatchEvidenceControls", "HostedDispatchLanguageEvidence", "DepartmentDataProtectionPolicies" })
 				await database.ExecuteAsync("DELETE FROM " + (IsPostgres ? table.ToLowerInvariant() : "[" + table + "]"));
 		}
 
@@ -164,6 +171,183 @@ namespace Resgrid.Tests.Repositories
 			IntakeMessageId = Guid.NewGuid().ToString("D"), DepartmentId = 55, IntakeChannelId = channelId, ChannelType = channelType, ProviderMessageId = providerId,
 			Sender = "+15305550199", State = state, CallId = callId, ReceivedOn = receivedOn
 		};
+
+		[Test]
+		public async Task Restoring_a_snapshot_before_sms_stop_preserves_the_carrier_opt_out_fence()
+		{
+			var thread = Guid.NewGuid().ToString("D");
+			var subject = $"smsStop/{thread}";
+			var journal = Directory.CreateTempSubdirectory("resgrid-stop-journal-");
+			var previous = (HostedDispatchLanguageConfig.EvidenceRetentionJournalDirectory,
+				HostedDispatchLanguageConfig.EvidenceRetentionJournalKey, HostedDispatchLanguageConfig.EvidenceRestoreInProgress);
+			var (connection, config, _, queries) = Parts();
+			using var unitOfWork = new UnitOfWork(connection);
+			var evidence = new HostedDispatchLanguageEvidenceRepository(connection, config, unitOfWork, queries);
+			await using var sql = Connect(_connection);
+			var token = CancellationToken.None;
+			try
+			{
+				HostedDispatchLanguageConfig.EvidenceRetentionJournalDirectory = journal.FullName;
+				HostedDispatchLanguageConfig.EvidenceRetentionJournalKey = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
+				await sql.ExecuteAsync("""
+					INSERT INTO IntakeConversations (IntakeConversationId, DepartmentId, ChannelType, ParticipantAddress, State, Handler, StartedOn, LastActivityOn)
+					VALUES (@Thread, 55, 1, '+15550001111', 1, 0, @On, @On)
+					""", new { Thread = thread, On = Base });
+				(await evidence.TryAppendAsync(new(55, subject, 1, "sealed")
+				{
+					RevokesParticipantAssistance = true
+				}, null, token)).Should().BeTrue();
+				await sql.ExecuteAsync("DELETE FROM HostedDispatchParticipantWithdrawals WHERE SubjectKey = @Subject; DELETE FROM HostedDispatchLanguageEvidence WHERE SubjectKey = @Subject;",
+					new { Subject = subject });
+				(await evidence.ReadParticipantWithdrawalAsync(55, subject, token)).Should().NotBeNull();
+
+				HostedDispatchLanguageConfig.EvidenceRestoreInProgress = true;
+				await evidence.ReplayRetentionJournalAsync(55, token);
+				await evidence.ReplayRetentionJournalAsync(55, token);
+				(await sql.ExecuteScalarAsync<bool>("SELECT OptedOut FROM IntakeConversations WHERE IntakeConversationId = @Thread", new { Thread = thread }))
+					.Should().BeTrue();
+				(await sql.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM HostedDispatchParticipantWithdrawals WHERE SubjectKey = @Subject",
+					new { Subject = subject })).Should().Be(1);
+			}
+			finally
+			{
+				(HostedDispatchLanguageConfig.EvidenceRetentionJournalDirectory, HostedDispatchLanguageConfig.EvidenceRetentionJournalKey,
+					HostedDispatchLanguageConfig.EvidenceRestoreInProgress) = previous;
+				await sql.ExecuteAsync("DELETE FROM IntakeConversations WHERE IntakeConversationId = @Thread", new { Thread = thread });
+				journal.Delete(recursive: true);
+			}
+		}
+
+		[Test]
+		public async Task Completed_sms_report_is_counted_once_after_raw_intake_expires()
+		{
+			const int callId = 1991;
+			var repository = Messages();
+			foreach (var sid in new[] { "SM00000000000000000000000000000001", "SM00000000000000000000000000000002" })
+			{
+				var message = Message("private-line", sid, Base);
+				(await repository.TryClaimAsync(message)).Should().BeTrue();
+				(await repository.CompleteAsync(message.IntakeMessageId, (int)IntakeMessageStates.CallCreated, callId, "saved", Base)).Should().BeTrue();
+			}
+
+			await using var database = Connect(_connection);
+			await database.ExecuteAsync("DELETE FROM IntakeMessages WHERE CallId = @Id", new { Id = callId });
+			(await database.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM PrivateDispatchSmsReports WHERE DepartmentId = 55 AND CallId = @Id",
+				new { Id = callId })).Should().Be(1);
+		}
+
+		[Test]
+		public async Task Desk_recovery_lease_and_supervisor_receipt_survive_independent_repository_instances()
+		{
+			var message = Message("private-line", "SM11111111111111111111111111111111", Base);
+			var token = CancellationToken.None;
+			(await Messages().TryClaimAsync(message, token)).Should().BeTrue();
+			await Messages().ScheduleDeskRecoveryAsync(message, IntakeDeskRecoveryKinds.SmsThread, "es", Base, token);
+			(await Messages().TryReclaimAsync(message.IntakeMessageId, (int)IntakeMessageStates.Received,
+				Base.AddMinutes(2), Base.AddMinutes(1), token)).Should().BeTrue();
+			await Messages().ScheduleDeskRecoveryAsync(message, IntakeDeskRecoveryKinds.SmsReview, null, Base.AddMinutes(2), token);
+			(await Messages().CompleteAsync(message.IntakeMessageId, (int)IntakeMessageStates.CallCreated, 991, "saved", Base, token)).Should().BeTrue();
+			var snapshots = await Task.WhenAll(Messages().ListDueDeskRecoveryAsync(Base, 10, token), Messages().ListDueDeskRecoveryAsync(Base, 10, token));
+			var first = snapshots[0].Should().ContainSingle().Subject;
+			var second = snapshots[1].Should().ContainSingle().Subject;
+			first.DeskReviewStartedOnUtc.Should().Be(Base);
+			first.ReceivedOn.Should().Be(Base.AddMinutes(2));
+			first.DeskRecoveryKind.Should().Be((int)IntakeDeskRecoveryKinds.SmsThread);
+			first.DeskRecoveryLanguage.Should().Be("es");
+			(await Messages().GetDeskRecoveryCallIdsAsync(message.DepartmentId, [991], token)).Should().Equal(991);
+
+			var due = Base.AddMinutes(2);
+			var claims = await Task.WhenAll(Messages().TryMoveDeskRecoveryAsync(first, due, null, token), Messages().TryMoveDeskRecoveryAsync(second, due, null, token));
+			claims.Count(claimed => claimed).Should().Be(1);
+			(await Messages().ListDueDeskRecoveryAsync(Base, 10, token)).Should().BeEmpty();
+			var leased = (await Messages().ListDueDeskRecoveryAsync(due, 10, token)).Should().ContainSingle().Subject;
+			(await Messages().TryMoveDeskRecoveryAsync(leased, due.AddMinutes(1), due, token)).Should().BeTrue();
+			var resumed = (await Messages().ListDueDeskRecoveryAsync(due.AddMinutes(1), 10, token)).Should().ContainSingle().Subject;
+			resumed.DeskEscalatedOnUtc.Should().Be(due);
+			(await Messages().TryMoveDeskRecoveryAsync(resumed, null, null, token)).Should().BeTrue();
+			(await Messages().ListDueDeskRecoveryAsync(due.AddDays(1), 10, token)).Should().BeEmpty();
+		}
+
+		[Test]
+		public async Task The_review_migration_recovers_existing_left_pending_claims_only_when_their_calls_still_need_review()
+		{
+			var token = CancellationToken.None;
+			await using var database = Connect(_connection);
+			var migration = _runner.GetRequiredService<IMigrationRunner>();
+			var pending = new[] { 991, 992, 993 };
+			var ids = new string[pending.Length];
+			for (var index = 0; index < pending.Length; index++)
+			{
+				var callId = pending[index];
+				var message = Message("private-line", $"SM{callId:D32}", Base);
+				ids[index] = message.IntakeMessageId;
+				await database.ExecuteAsync($"INSERT INTO Calls (CallId, DepartmentId, LoggedOn, IsDeleted, State) VALUES (@CallId, 55, @Base, {(IsPostgres ? "FALSE" : "0")}, @CallState)",
+					new { CallId = callId, Base, CallState = index == 1 ? (int)CallStates.Active : (int)CallStates.Pending });
+				await database.ExecuteAsync("INSERT INTO DispatcherQueueItems (DispatcherQueueItemId, DepartmentId, CallId, State, Outcome, CompletedByUserId, CreatedOn) VALUES (@Id, 55, @CallId, 3, @Outcome, 'dispatcher', @Base)",
+					new { Id = Guid.NewGuid().ToString("D"), CallId = callId, Base, Outcome = index == 2 ? (int)DispatcherQueueItemOutcomes.NoActionNeeded : (int)DispatcherQueueItemOutcomes.LeftPending });
+				await Messages().TryClaimAsync(message, token);
+				await Messages().ScheduleDeskRecoveryAsync(message, IntakeDeskRecoveryKinds.SmsReview, null, Base, token);
+				await Messages().CompleteAsync(message.IntakeMessageId, (int)IntakeMessageStates.CallCreated, callId, "saved", Base, token);
+				var open = await Messages().GetDeskRecoveryAsync(55, message.IntakeMessageId, token);
+				await Messages().TryMoveDeskRecoveryAsync(open, null, null, token);
+			}
+
+			await database.ExecuteAsync("DELETE FROM PrivateDispatchSmsReports");
+			migration.MigrateDown(493);
+			try
+			{
+				migration.MigrateUp(494);
+				(await Messages().ListDueDeskRecoveryAsync(DateTime.UtcNow.AddMinutes(1), 10, token)).Select(report => report.IntakeMessageId).Should().Equal(ids[0]);
+			}
+			finally
+			{
+				migration.MigrateUp();
+			}
+		}
+
+		[Test]
+		public async Task Open_reviews_survive_purge_and_a_late_report_reopens_a_reviewed_claim()
+		{
+			var message = Message("private", "SM10000000000000000000000000000001", Base);
+			var token = CancellationToken.None;
+			await Messages().TryClaimAsync(message, token);
+			await Messages().ScheduleDeskRecoveryAsync(message, IntakeDeskRecoveryKinds.SmsReview, null, Base, token);
+			var open = await Messages().GetDeskRecoveryAsync(55, message.IntakeMessageId, token);
+			await Messages().TryMoveDeskRecoveryAsync(open, Base.AddMinutes(3), Base.AddMinutes(2), token);
+			var escalated = await Messages().GetDeskRecoveryAsync(55, message.IntakeMessageId, token);
+
+			(await Messages().PurgeReceivedBeforeAsync(Base.AddDays(1), token)).Should().Be(0);
+			(await Messages().GetDeskRecoveryAsync(56, message.IntakeMessageId, token)).Should().BeNull();
+			(await Messages().TryReviewMissingIntakeAsync(escalated, "supervisor", Base.AddMinutes(3), Base.AddMinutes(-7), token)).Should().BeFalse();
+			var finished = Base.AddDays(2);
+			(await Messages().TryReviewMissingIntakeAsync(escalated, "supervisor", finished, finished.AddMinutes(-10), token)).Should().BeTrue();
+			var reviewed = await Messages().GetDeskRecoveryAsync(55, message.IntakeMessageId, token);
+			reviewed.DeskReviewedByUserId.Should().Be("supervisor");
+			reviewed.NextDeskRecoveryOnUtc.Should().BeNull();
+			(await Messages().PurgeReceivedBeforeAsync(finished.AddMinutes(-1), token)).Should().Be(0);
+
+			var completed = finished.AddMinutes(2);
+			(await Messages().CompleteAsync(message.IntakeMessageId, (int)IntakeMessageStates.CallCreated, 991, "saved", completed, token)).Should().BeTrue();
+			var reopened = await Messages().GetDeskRecoveryAsync(55, message.IntakeMessageId, token);
+			reopened.NextDeskRecoveryOnUtc.Should().Be(completed);
+			(await Messages().PurgeReceivedBeforeAsync(completed.AddDays(7), token)).Should().Be(0);
+			(await Messages().TryMoveDeskRecoveryAsync(reopened, null, null, token)).Should().BeTrue();
+			(await Messages().PurgeReceivedBeforeAsync(completed.AddDays(7), token)).Should().Be(1);
+		}
+
+		[Test]
+		public async Task One_private_intake_claim_can_create_only_one_call()
+		{
+			var claim = Guid.NewGuid().ToString("D");
+			await using var database = Connect(_connection);
+			var sql = $"INSERT INTO Calls (CallId, DepartmentId, LoggedOn, IsDeleted, IntakeClaimId) VALUES (@Id, 55, @Logged, {(IsPostgres ? "FALSE" : "0")}, @Claim)";
+			await database.ExecuteAsync(sql, new { Id = 992, Logged = Base, Claim = claim });
+
+			Func<Task> duplicate = () => database.ExecuteAsync(sql, new { Id = 993, Logged = Base, Claim = claim });
+			await duplicate.Should().ThrowAsync<DbException>();
+			(await Messages().GetCallIdByIntakeClaimAsync(55, claim, CancellationToken.None)).Should().Be(992);
+			(await Messages().GetCallIdByIntakeClaimAsync(56, claim, CancellationToken.None)).Should().BeNull();
+		}
 
 		[Test]
 		public async Task a_provider_message_is_claimed_once_per_channel_even_concurrently()
@@ -498,6 +682,23 @@ namespace Resgrid.Tests.Repositories
 		}
 
 		[Test]
+		public async Task Voice_session_cleanup_keeps_the_session_needed_by_an_open_review()
+		{
+			const string sid = "CA10000000000000000000000000000000";
+			var session = new VoiceIntakeSession { VoiceIntakeSessionId = Guid.NewGuid().ToString("D"), DepartmentId = 55, ProviderCallId = sid,
+				FromNumber = "+15305550199", ToNumber = "+17755550100", Step = (int)VoiceIntakeSteps.Nature, StartedOn = Base };
+			(await Sessions().TryInsertAsync(session)).Should().BeTrue();
+			var message = Message("private-voice", sid, Base, channelType: (int)IntakeChannelTypes.Voice);
+			await Messages().TryClaimAsync(message);
+			await Messages().ScheduleDeskRecoveryAsync(message, IntakeDeskRecoveryKinds.Voice, null, Base, CancellationToken.None);
+			var review = await Messages().GetDeskRecoveryAsync(55, message.IntakeMessageId, CancellationToken.None);
+
+			(await Sessions().PurgeStartedBeforeAsync(Base.AddDays(1), false)).Should().Be(0);
+			(await Messages().TryMoveDeskRecoveryAsync(review, null, null, CancellationToken.None)).Should().BeTrue();
+			(await Sessions().PurgeStartedBeforeAsync(Base.AddDays(1), false)).Should().Be(1);
+		}
+
+		[Test]
 		public async Task voice_sessions_are_unique_per_call_sid_and_purged_by_age()
 		{
 			var repository = Sessions();
@@ -546,6 +747,396 @@ namespace Resgrid.Tests.Repositories
 		}
 
 		[Test]
+		public async Task Recording_migration_classifies_verified_links_and_quarantines_ambiguous_matches()
+		{
+			var migration = _runner.GetRequiredService<IMigrationRunner>();
+			var (connection, config, _, queries) = Parts();
+			using var uow = new UnitOfWork(connection);
+			var attachments = new CallAttachmentRepository(connection, config, uow, queries);
+			await using var sql = Connect(_connection);
+			const string carrierCall = "CA98000000000000000000000000000000";
+			migration.MigrateDown(497);
+			try
+			{
+				await sql.ExecuteAsync("""
+					INSERT INTO Calls (CallId, DepartmentId, LoggedOn, IsDeleted, CallSource)
+						VALUES (978, 55, @Logged, @Off, @Voice), (979, 55, @Logged, @Off, 0);
+					INSERT INTO CallAttachments (CallAttachmentId, CallId, CallAttachmentType, FileName, Data, IsProtected, Timestamp)
+						VALUES (906, 978, 3, 'renamed.mp3', @Data, @Off, @Logged),
+							(907, 978, 3, 'caller-recording-suspected.mp3', @Data, @Off, @Logged),
+							(908, 979, 3, 'caller-recording-uploaded.mp3', @Data, @Off, @Logged),
+							(909, 978, 3, 'sealed-name', @Data, @On, @Logged);
+					""", new { Logged = Base, Off = false, On = true, Voice = (int)CallSources.VoiceIntake, Data = new byte[] { 9 } });
+				var session = new VoiceIntakeSession { VoiceIntakeSessionId = Guid.NewGuid().ToString("D"), DepartmentId = 55,
+					ProviderCallId = carrierCall, FromNumber = "+15305550199", ToNumber = "+17755550100",
+					Step = (int)VoiceIntakeSteps.Completed, StartedOn = Base };
+				(await Sessions().TryInsertAsync(session)).Should().BeTrue();
+				await sql.ExecuteAsync("""
+					UPDATE VoiceIntakeSessions SET CallId = 978, RecordingCallAttachmentId = 906, RecordingSid = 'RE98000000000000000000000000000000'
+						WHERE ProviderCallId = @CarrierCall
+					""", new { CarrierCall = carrierCall });
+
+				migration.MigrateUp(498);
+				(await attachments.ReadRecordingAttachmentAsync(906)).IsPrivateVoiceRecording.Should().BeTrue();
+				(await attachments.ReadRecordingAttachmentAsync(907)).IsUnverifiedVoiceRecording.Should().BeTrue();
+				(await attachments.ReadRecordingAttachmentAsync(909)).IsUnverifiedVoiceRecording.Should().BeTrue();
+				(await attachments.GetByIdAsync(908)).Should().NotBeNull();
+				(await attachments.GetByIdAsync(906)).Should().BeNull();
+				(await attachments.GetByIdAsync(907)).Should().BeNull();
+			}
+			finally
+			{
+				migration.MigrateUp();
+			}
+		}
+
+		[Test]
+		public async Task Historical_recording_holds_and_purges_follow_merges_and_survive_older_database_restore()
+		{
+			const int original = 971;
+			const int merged = 972;
+			const int expired = 973;
+			const int protectedFile = 902;
+			const int uncertainFile = 903;
+			var token = CancellationToken.None;
+			var journal = Directory.CreateTempSubdirectory("resgrid-retention-tests-");
+			var previous = (HostedDispatchLanguageConfig.EvidenceRetentionJournalDirectory,
+				HostedDispatchLanguageConfig.EvidenceRetentionJournalKey, HostedDispatchLanguageConfig.EvidenceRestoreInProgress);
+			var (connection, config, _, queries) = Parts();
+			using var uow = new UnitOfWork(connection);
+			var evidence = new HostedDispatchLanguageEvidenceRepository(connection, config, uow, queries);
+			var ordinary = new CallAttachmentRepository(connection, config, uow, queries);
+			var calls = new CallsRepository(connection, config, uow, queries);
+			await using var sql = Connect(_connection);
+			var old = Base.AddDays(-12);
+			async Task AddFilesAsync()
+			{
+				await sql.ExecuteAsync("""
+					INSERT INTO CallAttachments (CallAttachmentId, CallId, CallAttachmentType, Data, IsPrivateVoiceRecording, IsUnverifiedVoiceRecording)
+					VALUES (@Protected, @CallId, 3, @Data, @True, @False), (@Uncertain, @CallId, 3, @Data, @False, @True)
+					""", new { Protected = protectedFile, Uncertain = uncertainFile, CallId = expired, Data = new byte[] { 10, 20 }, True = true, False = false });
+			}
+
+			try
+			{
+				HostedDispatchLanguageConfig.EvidenceRetentionJournalDirectory = journal.FullName;
+				HostedDispatchLanguageConfig.EvidenceRetentionJournalKey = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
+				await sql.ExecuteAsync("""
+					INSERT INTO Calls (CallId, DepartmentId, LoggedOn, IsDeleted, State)
+					VALUES (@Original, 55, @Logged, @Off, @Closed), (@Merged, 55, @Logged, @Off, @Closed), (@Expired, 55, @Logged, @Off, @Closed)
+					""", new { Original = original, Merged = merged, Expired = expired, Logged = old, Off = false, Closed = (int)CallStates.Closed });
+				await AddFilesAsync();
+				(await ordinary.GetByIdAsync(protectedFile)).Should().BeNull();
+				(await calls.GetCallContentCountsAsync(55, [expired], token)).Should().ContainSingle().Which.FileCount.Should().Be(0);
+				(await ordinary.GetByIdAsync(uncertainFile)).Should().BeNull();
+				(await ordinary.ReadRecordingAttachmentAsync(protectedFile)).Data.Should().Equal(10, 20);
+				Func<Task> rewrite = () => sql.ExecuteAsync("UPDATE CallAttachments SET CallId = @CallId WHERE CallAttachmentId = @Id",
+					new { CallId = merged, Id = protectedFile });
+				await rewrite.Should().ThrowAsync<DbException>().WithMessage("*keep its evidence classification*");
+
+				const string carrierCall = "CA97000000000000000000000000000000";
+				const string recording = "RE97000000000000000000000000000000";
+				var voiceSession = new VoiceIntakeSession { VoiceIntakeSessionId = Guid.NewGuid().ToString("D"), DepartmentId = 55,
+					ProviderCallId = carrierCall, FromNumber = "+15305550199", ToNumber = "+17755550100",
+					Step = (int)VoiceIntakeSteps.Completed, StartedOn = old, AnswersJson = "{}" };
+				(await Sessions().TryInsertAsync(voiceSession, token)).Should().BeTrue();
+				await sql.ExecuteAsync("""
+					UPDATE VoiceIntakeSessions SET CallId = @CallId, RecordingCallAttachmentId = @File, RecordingSid = @Recording
+						WHERE ProviderCallId = @CarrierCall
+					""", new { CallId = expired, File = protectedFile, Recording = recording, CarrierCall = carrierCall });
+				(await Sessions().PurgeStartedBeforeAsync(Base.AddDays(-1), false, token)).Should().Be(0);
+				var retainedSession = await Sessions().GetByProviderCallIdAsync(carrierCall);
+				retainedSession.RecordingCallAttachmentId.Should().Be(protectedFile);
+				retainedSession.AnswersJson.Should().BeNull();
+				(await evidence.ReadHistoricalRecordingSourcesAsync(55, expired, token)).Should().ContainSingle();
+
+				var hold = new HostedDispatchEvidenceCaseControl(55, merged, 1, HostedDispatchEvidenceCaseState.Held, "sealed hold");
+				var tombstone = new HostedDispatchEvidenceCaseControl(55, expired, 1, HostedDispatchEvidenceCaseState.Expired, "sealed expiry");
+				(await evidence.TrySetCaseHoldAsync(hold, token)).Should().BeTrue();
+				(await evidence.MergeRecordingCasesAsync(new(55, original, merged, Base), token)).Should().BeTrue();
+				(await evidence.MergeRecordingCasesAsync(new(55, merged, original, Base), token)).Should().BeFalse();
+				(await evidence.GetRecordingOriginsAsync(55, merged, token)).Should().Equal(original, merged);
+				(await evidence.TryAppendAsync(new(55, "older-recording", 1, "audio") { CallId = original, RecordedOnUtc = old }, null, token)).Should().BeTrue();
+				(await evidence.TryPurgeCaseAsync(tombstone with { CallId = original }, Base.AddDays(-1), token)).Should().Be(0);
+				(await evidence.ListDueCasesAsync(Base.AddDays(-1), 1, token)).Should().ContainSingle().Which.CallId.Should().Be(expired);
+				await evidence.TryPurgeCaseAsync(tombstone, Base.AddDays(-1), token);
+				(await ordinary.ReadRecordingAttachmentAsync(protectedFile)).Should().BeNull();
+				(await ordinary.ReadRecordingAttachmentAsync(uncertainFile)).Should().NotBeNull();
+
+				// Rewind the Core database while leaving the independent signed journal at its latest state.
+				await sql.ExecuteAsync("DELETE FROM HostedDispatchEvidenceControls WHERE DepartmentId = 55; DELETE FROM HostedDispatchEvidenceMerges WHERE DepartmentId = 55; DELETE FROM CallAttachments WHERE CallAttachmentId = @Id",
+					new { Id = uncertainFile });
+				await AddFilesAsync();
+				(await evidence.ReadCaseControlAsync(55, expired, token)).State.Should().Be(HostedDispatchEvidenceCaseState.Expired);
+
+				HostedDispatchLanguageConfig.EvidenceRestoreInProgress = true;
+				await evidence.ReplayRetentionJournalAsync(55, token);
+				await evidence.ReplayRetentionJournalAsync(55, token);
+				HostedDispatchLanguageConfig.EvidenceRestoreInProgress = false;
+
+				(await evidence.ReadCaseControlAsync(55, merged, token)).Should().Be(hold);
+				(await evidence.GetRecordingOriginsAsync(55, merged, token)).Should().Equal(original, merged);
+				(await ordinary.ReadRecordingAttachmentAsync(protectedFile)).Should().BeNull();
+				(await ordinary.ReadRecordingAttachmentAsync(uncertainFile)).Should().NotBeNull();
+				Func<Task> delayedAttachment = () => ordinary.SaveOrUpdateAsync(new CallAttachment { CallId = expired, IsPrivateVoiceRecording = true }, token);
+				await delayedAttachment.Should().ThrowAsync<InvalidOperationException>().WithMessage("*expired*");
+				(await evidence.TryAppendAsync(new(55, "late carrier replay", 1, "blocked") { CallId = expired }, null, token)).Should().BeFalse();
+
+				var file = journal.EnumerateFiles("*.bin").Single();
+				var bytes = await System.IO.File.ReadAllBytesAsync(file.FullName, token);
+				bytes[^1] ^= 1;
+				await System.IO.File.WriteAllBytesAsync(file.FullName, bytes, token);
+				Func<Task> unsafeRead = () => evidence.ReadCaseControlAsync(55, expired, token);
+				await unsafeRead.Should().ThrowAsync<CryptographicException>();
+			}
+			finally
+			{
+				(HostedDispatchLanguageConfig.EvidenceRetentionJournalDirectory, HostedDispatchLanguageConfig.EvidenceRetentionJournalKey,
+					HostedDispatchLanguageConfig.EvidenceRestoreInProgress) = previous;
+				await sql.ExecuteAsync("DELETE FROM HostedDispatchEvidenceMerges WHERE DepartmentId = 55; DELETE FROM HostedDispatchEvidenceClosures WHERE DepartmentId = 55");
+				journal.Delete(recursive: true);
+			}
+		}
+
+		[Test]
+		public async Task Department_closure_defers_to_holds_and_restores_pending_and_deleted_carrier_identities()
+		{
+			const int callId = 975;
+			const int attachmentId = 905;
+			const string account = "AC64000000000000000000000000000000";
+			const string carrierCall = "CA64000000000000000000000000000000";
+			const string lateRecording = "RE64000000000000000000000000000000";
+			const string confirmedRecording = "RE64000000000000000000000000000001";
+			var token = CancellationToken.None;
+			var journal = Directory.CreateTempSubdirectory("resgrid-closure-tests-");
+			var previous = (HostedDispatchLanguageConfig.EvidenceRetentionJournalDirectory,
+				HostedDispatchLanguageConfig.EvidenceRetentionJournalKey, HostedDispatchLanguageConfig.EvidenceRestoreInProgress);
+			var (connection, config, _, queries) = Parts();
+			using var uow = new UnitOfWork(connection);
+			var evidence = new HostedDispatchLanguageEvidenceRepository(connection, config, uow, queries);
+			await using var sql = Connect(_connection);
+			var leg = new VoiceCarrierRecordingLeg { AccountSid = account, CallSid = carrierCall, DepartmentId = 55,
+				SessionId = Guid.NewGuid().ToString("D"), CallId = callId, StartedOnUtc = Base };
+			var hold = new HostedDispatchEvidenceCaseControl(55, callId, 1, HostedDispatchEvidenceCaseState.Held, "sealed");
+			async Task CloseAsync()
+			{
+				await using var transaction = await sql.BeginTransactionAsync(token);
+				await UnlinkedDepartmentCleanup.DeleteWithinTransactionAsync(sql, transaction, 55, DataConfig.DatabaseType, token);
+				await transaction.CommitAsync(token);
+			}
+
+			try
+			{
+				HostedDispatchLanguageConfig.EvidenceRetentionJournalDirectory = journal.FullName;
+				HostedDispatchLanguageConfig.EvidenceRetentionJournalKey = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
+				await sql.OpenAsync(token);
+				await sql.ExecuteAsync("""
+					INSERT INTO Calls (CallId, DepartmentId, LoggedOn, IsDeleted, State) VALUES (@CallId, 55, @Logged, @Off, @Closed);
+					INSERT INTO CallAttachments (CallAttachmentId, CallId, CallAttachmentType, Data, IsUnverifiedVoiceRecording)
+						VALUES (@AttachmentId, @CallId, 3, @Data, @On);
+					""", new { CallId = callId, AttachmentId = attachmentId, Logged = Base, On = true, Off = false,
+					Closed = (int)CallStates.Closed, Data = new byte[] { 10, 20 } });
+				(await evidence.AuthorizeLegAsync(leg, token)).Should().BeTrue();
+				(await evidence.TrySetCaseHoldAsync(hold, token)).Should().BeTrue();
+				await ((Func<Task>)CloseAsync).Should().ThrowAsync<DepartmentDeletionDeferredException>();
+				(await evidence.IsDepartmentClosedAsync(55, token)).Should().BeFalse();
+				(await evidence.TrySetCaseHoldAsync(hold with { Revision = 2, State = HostedDispatchEvidenceCaseState.Released }, token)).Should().BeTrue();
+
+				await CloseAsync();
+				(await sql.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM CallAttachments WHERE CallAttachmentId = @Id",
+					new { Id = attachmentId })).Should().Be(0);
+				(await evidence.IsDepartmentClosedAsync(55, token)).Should().BeTrue();
+				await sql.ExecuteAsync("DELETE FROM Departments WHERE DepartmentId = 55");
+				var late = await evidence.ObserveAsync(leg, lateRecording, VoiceCarrierRecordingState.Available, Base, 14, Base, token);
+				late.CaseExpired.Should().BeTrue();
+				var confirmed = await evidence.ObserveAsync(leg, confirmedRecording, VoiceCarrierRecordingState.Available, Base, 12, Base, token);
+				(await evidence.DeleteIfEligibleAsync(confirmed, Base, Base, _ => Task.FromResult(true), token)).Should().BeTrue();
+
+				// Restore a database taken before closure and before either callback arrived.
+				await sql.ExecuteAsync("""
+					INSERT INTO Departments (DepartmentId) VALUES (55);
+					INSERT INTO CallAttachments (CallAttachmentId, CallId, CallAttachmentType, Data, IsUnverifiedVoiceRecording)
+						VALUES (@AttachmentId, @CallId, 3, @Data, @On);
+					DELETE FROM VoiceCarrierRecordings WHERE AccountSid = @Account;
+					DELETE FROM VoiceCarrierRecordingLegs WHERE AccountSid = @Account;
+					DELETE FROM HostedDispatchEvidenceClosures WHERE DepartmentId = 55;
+					""", new { Account = account, AttachmentId = attachmentId, CallId = callId, Data = new byte[] { 10, 20 }, On = true });
+				HostedDispatchLanguageConfig.EvidenceRestoreInProgress = true;
+				await evidence.ReplayRetentionJournalAsync(55, token);
+				await evidence.ReplayRetentionJournalAsync(55, token);
+				HostedDispatchLanguageConfig.EvidenceRestoreInProgress = false;
+
+				(await sql.ExecuteScalarAsync<int>("SELECT COUNT(*) FROM CallAttachments WHERE CallAttachmentId = @Id",
+					new { Id = attachmentId })).Should().Be(0);
+				(await evidence.GetLegAsync(account, carrierCall, token)).SessionId.Should().Be(leg.SessionId);
+				var due = await evidence.ListDueAsync(account, DateTime.UtcNow.AddMinutes(2), true, 20, token);
+				due.Should().ContainSingle().Which.RecordingSid.Should().Be(lateRecording);
+				var repeated = await evidence.ObserveAsync(leg, confirmedRecording, VoiceCarrierRecordingState.Available, Base, 12, Base, token);
+				repeated.CarrierDeletedOnUtc.Should().Be(Base);
+				(await evidence.AuthorizeLegAsync(new VoiceCarrierRecordingLeg { DepartmentId = 55 }, token)).Should().BeFalse();
+			}
+			finally
+			{
+				(HostedDispatchLanguageConfig.EvidenceRetentionJournalDirectory, HostedDispatchLanguageConfig.EvidenceRetentionJournalKey,
+					HostedDispatchLanguageConfig.EvidenceRestoreInProgress) = previous;
+				await sql.ExecuteAsync("""
+					INSERT INTO Departments (DepartmentId) SELECT 55 WHERE NOT EXISTS (SELECT 1 FROM Departments WHERE DepartmentId = 55);
+					DELETE FROM VoiceCarrierRecordings WHERE AccountSid = @Account;
+					DELETE FROM VoiceCarrierRecordingLegs WHERE AccountSid = @Account;
+					DELETE FROM HostedDispatchEvidenceClosures WHERE DepartmentId = 55;
+					""", new { Account = account });
+				journal.Delete(recursive: true);
+			}
+		}
+
+		[Test]
+		public async Task Hosted_carrier_control_claims_only_current_consent_and_keeps_withdrawal_and_expiry_durable()
+		{
+			const string account = "AC23000000000000000000000000000000";
+			const string call = "CA23000000000000000000000000000000";
+			const string sid = "RE23000000000000000000000000000000";
+			var (connection, config, _, queries) = Parts();
+			using var uow = new UnitOfWork(connection);
+			using var otherUow = new UnitOfWork(connection);
+			var host = new HostedDispatchLanguageEvidenceRepository(connection, config, uow, queries);
+			var worker = new HostedDispatchLanguageEvidenceRepository(connection, config, otherUow, queries);
+			await using var sql = Connect(_connection);
+			var token = CancellationToken.None;
+			var leg = new VoiceCarrierRecordingLeg
+			{
+				AccountSid = account, CallSid = call, DepartmentId = 55, SessionId = call, HostedNumberId = Guid.NewGuid().ToString("D"),
+				HostedConsentRevision = 1, HostedApprovalRevision = 3, StartedOnUtc = Base, ControlDueOnUtc = Base,
+				AlertDueOnUtc = Base.AddHours(48), CarrierExpiryOnUtc = Base.AddHours(72)
+			};
+			try
+			{
+				await sql.ExecuteAsync("INSERT INTO HostedDispatchLanguageApprovals (DepartmentId, Revision, DecisionId, Evidence) VALUES (55, 3, @Id, 'sealed')",
+					new { Id = Guid.NewGuid().ToString("N") });
+				(await worker.TryAuthorizeHostedLegAsync(leg, token)).Should().BeFalse();
+				(await host.TryAppendAsync(new(55, "voice/" + call, 1, "sealed consent"), null, token)).Should().BeTrue();
+
+				(await host.TryAuthorizeHostedLegAsync(leg, token)).Should().BeTrue();
+				(await worker.TryAuthorizeHostedLegAsync(leg, token)).Should().BeFalse();
+				(await worker.ClaimHostedControlAsync(leg, Base, Base.AddMinutes(1), token)).Should().BeTrue();
+				(await host.ClaimHostedControlAsync(leg, Base, Base.AddMinutes(1), token)).Should().BeFalse();
+
+				var withdrawn = await worker.WithdrawAsync(leg, Base.AddSeconds(5), "reporter", token);
+				(await host.WithdrawAsync(leg, Base.AddMinutes(2), "operator", token)).ConsentWithdrawnOnUtc.Should().Be(withdrawn.ConsentWithdrawnOnUtc);
+				var due = (await host.ListHostedControlsAsync(account, Base.AddMinutes(1), 10, token)).Should().ContainSingle().Subject;
+				(await host.SaveHostedCarrierStatusAsync(due, sid, Base.AddSeconds(6), token)).Should().BeTrue();
+				(await worker.ListHostedControlsAsync(account, Base.AddMinutes(1), 10, token)).Should().BeEmpty();
+
+				var recording = await host.ObserveAsync(leg, sid, VoiceCarrierRecordingState.Available, Base.AddSeconds(1), 5, Base, token);
+				recording.ConsentWithdrawnOnUtc.Should().Be(Base.AddSeconds(5));
+				recording.CaptureEndedOnUtc.Should().Be(Base.AddSeconds(6));
+				(await worker.ListHostedAlertsAsync(account, Base.AddHours(47), 10, token)).Should().BeEmpty();
+				(await worker.ListHostedAlertsAsync(account, Base.AddHours(48), 10, token)).Should().ContainSingle();
+				(await worker.ListHostedRecoveryAsync(55, 10, token)).Should().ContainSingle();
+				await worker.SetHostedAlertDueAsync(leg, null, token);
+				(await host.ListHostedAlertsAsync(account, Base.AddHours(49), 10, token)).Should().BeEmpty();
+				(await host.ListHostedRecoveryAsync(55, 10, token)).Should().ContainSingle("sending the alert does not resolve the recording");
+			}
+			finally
+			{
+				await sql.ExecuteAsync("DELETE FROM VoiceCarrierRecordings WHERE AccountSid = @Account; DELETE FROM VoiceCarrierRecordingLegs WHERE AccountSid = @Account; DELETE FROM HostedDispatchLanguageApprovals WHERE DepartmentId = 55 AND Revision = 3",
+					new { Account = account });
+			}
+		}
+
+		[Test]
+		public async Task Carrier_cleanup_uses_the_durable_case_link_and_serializes_with_holds_after_session_purge()
+		{
+			const int callId = 967;
+			const string account = "AC10000000000000000000000000000000";
+			const string firstSid = "RE10000000000000000000000000000000";
+			const string secondSid = "RE20000000000000000000000000000000";
+			var token = CancellationToken.None;
+			var sessions = Sessions();
+			var old = Base.AddDays(-3);
+			var session = new VoiceIntakeSession { VoiceIntakeSessionId = Guid.NewGuid().ToString("D"), DepartmentId = 55,
+				ProviderCallId = "CA10000000000000000000000000000000", StartedOn = old, CallId = callId };
+			(await sessions.TryInsertAsync(session)).Should().BeTrue();
+			(await sessions.TryBeginRecordingAsync(session.ProviderCallId)).Should().BeTrue();
+			(await sessions.SetRecordingSidAsync(session.ProviderCallId, firstSid)).Should().BeTrue();
+			await using var db = Connect(_connection);
+			await db.ExecuteAsync("INSERT INTO Calls (CallId, DepartmentId, LoggedOn, IsDeleted) VALUES (@CallId, 55, @LoggedOn, @Deleted)",
+				new { CallId = callId, LoggedOn = Base, Deleted = false });
+			var (connection, config, _, queries) = Parts();
+			using var workerUnit = new UnitOfWork(connection);
+			using var holdUnit = new UnitOfWork(connection);
+			var worker = new HostedDispatchLanguageEvidenceRepository(connection, config, workerUnit, queries);
+			var holds = new HostedDispatchLanguageEvidenceRepository(connection, config, holdUnit, queries);
+			var leg = new VoiceCarrierRecordingLeg { AccountSid = account, CallSid = session.ProviderCallId, DepartmentId = 55,
+				SessionId = session.VoiceIntakeSessionId, StartedOnUtc = old };
+
+			try
+			{
+				(await worker.AuthorizeLegAsync(leg, token)).Should().BeTrue();
+				await worker.ObserveAsync(leg, firstSid, VoiceCarrierRecordingState.Requested, null, null, Base, token);
+				await sessions.PurgeStartedBeforeAsync(Base.AddDays(-2), keepCarrierCleanup: true, token);
+				(await sessions.GetByProviderCallIdAsync(leg.CallSid)).Should().BeNull();
+
+				leg = await worker.GetLegAsync(account, leg.CallSid, token);
+				var recording = await worker.ObserveAsync(leg, firstSid, VoiceCarrierRecordingState.Available, old.AddSeconds(7), 11, Base, token);
+				recording.CallId.Should().Be(callId);
+				var replay = await worker.ObserveAsync(leg, firstSid, VoiceCarrierRecordingState.Available, old.AddHours(1), 999, Base, token);
+				replay.CoverageStartedOnUtc.Should().Be(old.AddSeconds(7));
+				replay.DurationSeconds.Should().Be(11);
+				var second = await worker.ObserveAsync(leg, secondSid, VoiceCarrierRecordingState.Available, old.AddSeconds(35), 9, Base, token);
+				second.CoverageStartedOnUtc.Should().Be(old.AddSeconds(35));
+				var due = await worker.ListDueAsync(account, Base, true, 10, token);
+				due.Select(row => row.RecordingSid).Should().BeEquivalentTo(firstSid, secondSid);
+
+				var held = new HostedDispatchEvidenceCaseControl(55, callId, 1, HostedDispatchEvidenceCaseState.Held, "hold");
+				var deleteCalls = 0;
+				Task<bool> Delete(CancellationToken _) { deleteCalls++; return Task.FromResult(true); }
+				var cutoff = Base.AddDays(-2);
+				(await holds.TrySetCaseHoldAsync(held, token)).Should().BeTrue();
+				(await worker.DeleteIfEligibleAsync(recording, Base, cutoff, Delete, token)).Should().BeFalse();
+				(await holds.TrySetCaseHoldAsync(held with { Revision = 2, State = HostedDispatchEvidenceCaseState.Released }, token)).Should().BeTrue();
+
+				const string lease = "3b8822f7b6a24fd8b0d75ec302f06098";
+				(await worker.ClaimAsync(recording, Base, Base.AddMinutes(5), lease, token)).Should().NotBeNull();
+				(await worker.SaveOutcomeAsync(recording, VoiceCarrierRecordingState.Archived, null, new string('A', 64), Base, lease, token, 2)).Should().BeTrue();
+				var audioKey = $"legacyRecordingAudio/{callId}/{firstSid}";
+				(await worker.TryAppendAsync(new(55, audioKey, 1, "sealed first chunk") { CallId = callId }, null, token)).Should().BeTrue();
+				(await worker.DeleteIfEligibleAsync(recording, Base, cutoff, Delete, token)).Should().BeFalse("the verified manifest requires two chunks");
+				deleteCalls.Should().Be(0);
+				(await worker.TryAppendAsync(new(55, audioKey, 2, "sealed second chunk") { CallId = callId }, null, token)).Should().BeTrue();
+
+				var deleting = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+				var allowDelete = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+				var cleanup = worker.DeleteIfEligibleAsync(recording, Base, cutoff, async deadline =>
+				{
+					deleting.SetResult();
+					await allowDelete.Task.WaitAsync(deadline);
+					return await Delete(deadline);
+				}, token);
+				await deleting.Task.WaitAsync(TimeSpan.FromSeconds(8));
+				var placeHold = holds.TrySetCaseHoldAsync(held with { Revision = 3 }, token);
+				try
+				{
+					(await Task.WhenAny(placeHold, Task.Delay(150))).Should().NotBeSameAs(placeHold, "the carrier request is inside the hold transaction barrier");
+				}
+				finally
+				{
+					allowDelete.TrySetResult();
+				}
+				(await cleanup).Should().BeTrue();
+				(await placeHold).Should().BeTrue();
+				(await worker.DeleteIfEligibleAsync(second, Base, cutoff, Delete, token)).Should().BeFalse();
+				var receipt = await worker.ObserveAsync(leg, firstSid, VoiceCarrierRecordingState.Available, null, null, Base, token);
+				receipt.CarrierDeletedOnUtc.Should().Be(Base);
+				deleteCalls.Should().Be(1);
+			}
+			finally
+			{
+				await db.ExecuteAsync("DELETE FROM VoiceCarrierRecordings WHERE AccountSid = @Account; DELETE FROM VoiceCarrierRecordingLegs WHERE AccountSid = @Account",
+					new { Account = account });
+			}
+		}
+
+		[Test]
 		public async Task Legacy_attachment_backfill_requires_the_stored_link_archived_bytes_and_no_hold()
 		{
 			var sessions = Sessions();
@@ -568,6 +1159,19 @@ namespace Resgrid.Tests.Repositories
 			var candidates = await archive.ListLinkedLegacyRecordingsAsync(55, 100, 16, token);
 			candidates.Select(row => row.RecordingCallAttachmentId).Should().Equal(820);
 			var candidate = candidates.Single();
+			var enveloped = "rgdpb:synthetic"u8.ToArray();
+			await db.ExecuteAsync("UPDATE CallAttachments SET Data = @enveloped WHERE CallAttachmentId = 820", new { enveloped });
+			(await archive.ListLinkedLegacyRecordingsAsync(55, 100, 16, token)).Should().BeEmpty();
+			await db.ExecuteAsync("UPDATE CallAttachments SET Data = @bytes WHERE CallAttachmentId = 820", new { bytes });
+			const string skippedCall = "CA00000000000000000000000000000000";
+			(await sessions.TryInsertAsync(new VoiceIntakeSession
+			{
+				VoiceIntakeSessionId = Guid.NewGuid().ToString("D"), DepartmentId = 55, CallId = 960,
+				ProviderCallId = skippedCall, StartedOn = Base.AddDays(-4)
+			})).Should().BeTrue();
+			await db.ExecuteAsync("UPDATE CallAttachments SET Data = @enveloped WHERE CallAttachmentId = 821", new { enveloped });
+			await db.ExecuteAsync("UPDATE VoiceIntakeSessions SET RecordingCallAttachmentId = 821, RecordingState = @State, RecordingSid = @Sid WHERE ProviderCallId = @CallSid",
+				new { State = (int)VoiceIntakeRecordingStates.Attached, Sid = sid, CallSid = skippedCall });
 
 			(await archive.RemoveArchivedRecordingAttachmentAsync(candidate, bytes, token)).Should().BeFalse();
 			(await archive.TryAppendAsync(new(55, "legacyRecordingIndex/960", 1, "sealed index") { CallId = 960 }, null, token)).Should().BeTrue();
@@ -576,6 +1180,19 @@ namespace Resgrid.Tests.Repositories
 			(await archive.RemoveArchivedRecordingAttachmentAsync(candidate, bytes, token)).Should().BeFalse();
 			(await archive.ListLinkedLegacyRecordingsAsync(55, 100, 16, token)).Should().BeEmpty();
 			(await archive.TrySetCaseHoldAsync(new(55, 960, 2, HostedDispatchEvidenceCaseState.Released, "release"), token)).Should().BeTrue();
+			var backfill = (IntakeConfig.RestrictedPrivateRecordingArchiveEnabled, IntakeConfig.RestrictedPrivateRecordingBackfillDepartments);
+			try
+			{
+				IntakeConfig.RestrictedPrivateRecordingArchiveEnabled = true;
+				IntakeConfig.RestrictedPrivateRecordingBackfillDepartments = "55";
+				await sessions.PurgeStartedBeforeAsync(Base.AddDays(-2), keepCarrierCleanup: false, token);
+				(await sessions.GetByProviderCallIdAsync(skippedCall)).Should().BeNull();
+				(await sessions.GetByProviderCallIdAsync(session.ProviderCallId)).RecordingCallAttachmentId.Should().Be(820);
+			}
+			finally
+			{
+				(IntakeConfig.RestrictedPrivateRecordingArchiveEnabled, IntakeConfig.RestrictedPrivateRecordingBackfillDepartments) = backfill;
+			}
 			(await archive.RemoveArchivedRecordingAttachmentAsync(candidate, bytes, token)).Should().BeTrue();
 			(await db.QueryAsync<int>("SELECT CallAttachmentId FROM CallAttachments")).Should().Equal(821);
 		}

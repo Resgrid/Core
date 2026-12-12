@@ -76,7 +76,7 @@
   <data name="EnhancedAiFeature2" xml:space="preserve"><value>Ερωτήσεις στον βοηθό και στον πίνακα διοίκησης συμβάντος</value></data>
   <data name="EnhancedAiFeature3" xml:space="preserve"><value>Προσχέδια αφηγήσεων αναφορών και ενημερώσεων για έλεγχο από εσάς</value></data>
   <data name="EnhancedAiFeature4" xml:space="preserve"><value>Συνόψεις συμβάντων, περιλήψεις ενημέρωσης και απαντήσεις γνώσης με παραπομπές</value></data>
-  <data name="EnhancedAiFeature5" xml:space="preserve"><value>Μόνο μοντέλα ανοιχτών βαρών· τα ιδιωτικά δεδομένα δεν αποστέλλονται ποτέ σε AI νέφους</value></data>
+  <data name="EnhancedAiFeature5" xml:space="preserve"><value>Μοντέλα ανοιχτών βαρών σε υλικό της Resgrid (η προαιρετική φιλοξενούμενη φωνή/μετάφραση είναι ξεχωριστή)</value></data>
   <data name="EnhancedAiFeature6" xml:space="preserve"><value>Ή χρησιμοποιήστε τη δική σας συνδρομή σε πάροχο AI</value></data>
   <data name="EnhancedAiNote" xml:space="preserve"><value>Χρεώνεται μηνιαία ανά τμήμα. Περιλαμβάνει μηνιαίο προϋπολογισμό AI χωρίς επιπλέον χρεώσεις. Κάθε τμήμα έχει δωρεάν ερωτήσεις Admin Assist και χωρίς αυτό.</value></data>
   <data name="DedicatedNumberTitle" xml:space="preserve"><value>Private Inbound Dispatch Number</value></data>

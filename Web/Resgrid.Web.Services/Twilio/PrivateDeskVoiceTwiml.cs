@@ -9,7 +9,7 @@ using Twilio.TwiML.Voice;
 
 namespace Resgrid.Web.Services.Twilio
 {
-	internal static class PrivateDeskVoiceTwiml
+	public static class PrivateDeskVoiceTwiml
 	{
 		internal static Uri ReviewedAudio(string configuredUrl) =>
 			Uri.TryCreate(configuredUrl, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps &&
@@ -42,6 +42,22 @@ namespace Resgrid.Web.Services.Twilio
 				method: "POST", callerId: inboundNumber, timeout: 25, answerOnBridge: true);
 			dial.Number(destination);
 			response.Append(dial);
+			return response;
+		}
+
+		/// <summary>
+		/// Self-contained dial for independent ingress fallback: avoids posting Dial action callbacks back to the
+		/// failed primary API origin, and plays the reviewed unavailable audio before hanging up if unanswered.
+		/// </summary>
+		public static VoiceResponse DialIngressFallback(string destination, string inboundNumber)
+		{
+			var response = new VoiceResponse();
+			var dial = new Dial(callerId: inboundNumber, timeout: 25, answerOnBridge: true);
+			dial.Number(destination);
+			response.Append(dial);
+			if (ReviewedAudio(IntakeConfig.PrivateDeskUnavailableAudioUrl) is { } audio)
+				response.Play(audio);
+			response.Hangup();
 			return response;
 		}
 

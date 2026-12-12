@@ -6,6 +6,7 @@
   <ItemGroup>
     <EmbeddedResource Include="Tracking\Catalog\unit-tracking-catalog.json" />
     <EmbeddedResource Include="Academy\Manifests\**\*.json" />
+    <EmbeddedResource Include="ReleaseNotes\snapshot.json" LogicalName="Resgrid.ReleaseNotes.Snapshot.json" Condition="Exists('ReleaseNotes/snapshot.json')" />
     <EmbeddedResource Include="Protocols\Templates\*.json" />
     <EmbeddedResource Include="Protocols\Templates\Pending\*.json" />
     <EmbeddedResource Include="Lms\Starters\*.json" />

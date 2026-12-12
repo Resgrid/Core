@@ -69,6 +69,7 @@ namespace Resgrid.Web.Services.Controllers
 		private readonly IPrivateVoiceConferenceService _conferences;
 		private readonly IEncryptionService _callbackEncryption;
 		private readonly IVoiceIntakeService _privateVoiceIntake;
+		private readonly HostedDispatchVoiceCallFlow _hostedVoice;
 
 		private Dictionary<string, string> _fields;
 		private CancellationTokenSource _ttsBudgetCts;
@@ -77,7 +78,8 @@ namespace Resgrid.Web.Services.Controllers
 			IDispatcherVoiceService dispatcherVoiceService, IDispatcherDeskConfigService dispatcherDeskConfigService, IDispatcherDeskPendingCalls pendingCalls,
 			ICallsService callsService, IDepartmentsService departmentsService, IDepartmentSettingsService departmentSettingsService,
 			ITwilioVoiceResponseService twilioVoiceResponseService, IDispatcherPresenceService presence, IDepartmentPhoneNumbersService phoneNumbers,
-			IPrivateVoiceConferenceService conferences, IEncryptionService callbackEncryption = null, IVoiceIntakeService privateVoiceIntake = null)
+			IPrivateVoiceConferenceService conferences, IEncryptionService callbackEncryption = null, IVoiceIntakeService privateVoiceIntake = null,
+			HostedDispatchVoiceCallFlow hostedVoice = null)
 		{
 			_dispatcherQueueItemsRepository = dispatcherQueueItemsRepository;
 			_dispatcherRoutingService = dispatcherRoutingService;
@@ -93,6 +95,7 @@ namespace Resgrid.Web.Services.Controllers
 			_conferences = conferences;
 			_callbackEncryption = callbackEncryption;
 			_privateVoiceIntake = privateVoiceIntake;
+			_hostedVoice = hostedVoice;
 		}
 
 		#region The held caller
@@ -173,9 +176,10 @@ namespace Resgrid.Web.Services.Controllers
 					if (item == null)
 						return await NoDispatcherAvailableAsync(null);
 
+					var completedHold = queueResult == "leave" && item.State == (int)DispatcherQueueItemStates.Overflowed;
 					await MarkOverflowedAsync(item, item.IsPrivateVoice ? "Caller sent to the staffed alternate route." :
 						queueResult == "leave" ? "No dispatcher could take the call: voicemail" : $"Hold failed ({queueResult}): voicemail");
-					return await OverflowTwimlAsync(item);
+					return await OverflowTwimlAsync(item, completedHold);
 			}
 		}
 
@@ -196,8 +200,9 @@ namespace Resgrid.Web.Services.Controllers
 			if (item.PrivateVoiceCallbackRequestedOn.HasValue)
 				return Twiml(PrivateDeskVoiceTwiml.CallbackSaved());
 
+			var completedHold = item.State == (int)DispatcherQueueItemStates.Overflowed;
 			await MarkOverflowedAsync(item, item.IsPrivateVoice ? "Caller sent to the staffed alternate route." : "No dispatcher free: voicemail");
-			return await OverflowTwimlAsync(item);
+			return await OverflowTwimlAsync(item, completedHold);
 		}
 
 		[HttpPost(DispatcherVoiceRoutes.PrivateFallbackComplete)]
@@ -222,7 +227,8 @@ namespace Resgrid.Web.Services.Controllers
 			if (didNotConnect && tryCentral)
 			{
 				if (item?.ReadPrivateVoiceSite()?.StaffedNumber is { } alternate && alternate != item.PrivateVoiceFallbackNumber &&
-					await CanRequestPrivateCallbackAsync(item) &&
+					(item.State == (int)DispatcherQueueItemStates.Overflowed || item.OverflowedOn.HasValue) &&
+					await IsActivePrivateVoiceCallerAsync(item) &&
 					await PrivateDeskVoiceTwiml.CanDialStaffedNumberAsync(item.PrivateVoiceFallbackNumber, item.TargetAddress, _phoneNumbers))
 					return Twiml(PrivateDeskVoiceTwiml.DialFallback(item.PrivateVoiceFallbackNumber, item.TargetAddress, item.DispatcherQueueItemId));
 
@@ -359,9 +365,13 @@ namespace Resgrid.Web.Services.Controllers
 				config.Routes(DispatcherQueueItemKinds.Voice) && config.GetPrivateNumberVoiceFallback() == ticket.Fallback ? ticket : null;
 		}
 
-		private async Task<bool> CanRequestPrivateCallbackAsync(DispatcherQueueItem item)
+		private Task<bool> CanRequestPrivateCallbackAsync(DispatcherQueueItem item) =>
+			item != null && (item.PrivateVoiceCallbackRequestedOn.HasValue || item.State == (int)DispatcherQueueItemStates.Overflowed)
+				? IsActivePrivateVoiceCallerAsync(item) : System.Threading.Tasks.Task.FromResult(false);
+
+		private async Task<bool> IsActivePrivateVoiceCallerAsync(DispatcherQueueItem item)
 		{
-			if (item?.IsPrivateVoice != true || (!item.PrivateVoiceCallbackRequestedOn.HasValue && item.State != (int)DispatcherQueueItemStates.Overflowed) ||
+			if (item?.IsPrivateVoice != true ||
 				string.IsNullOrWhiteSpace(item.SourceAddress) || item.SourceAddress != IntakeChannelAddresses.PhoneNumber(Field("From")) ||
 				string.IsNullOrWhiteSpace(item.TargetAddress) || item.TargetAddress != IntakeChannelAddresses.PhoneNumber(Field("To")))
 				return false;
@@ -373,7 +383,7 @@ namespace Resgrid.Web.Services.Controllers
 			}
 			catch (Exception error)
 			{
-				Logging.LogException(error, "The private number could not be verified for callback intake.");
+				Logging.LogException(error, "The private number could not be verified for alternate routing or callback intake.");
 				return false;
 			}
 		}
@@ -661,14 +671,22 @@ namespace Resgrid.Web.Services.Controllers
 				ActionOnEmptyResult = true
 			};
 
-			var prompt = DispatcherDeskVoicePrompts.CallBack(DispatcherDeskVoicePrompts.CallerFor(item.SourceName, item.SourceAddress));
-			await AppendPromptAsync(gather, prompt, item.DepartmentId);
-			gather.Pause(1);
-			await AppendPromptAsync(gather, prompt, item.DepartmentId);
+			if (item.IsPrivateVoice)
+			{
+				if (PrivateDeskVoiceTwiml.ReviewedAudio(IntakeConfig.PrivateDeskConnectAudioUrl) is { } audio)
+					gather.Play(audio);
+			}
+			else
+			{
+				var prompt = DispatcherDeskVoicePrompts.CallBack(DispatcherDeskVoicePrompts.CallerFor(item.SourceName, item.SourceAddress));
+				await AppendPromptAsync(gather, prompt, item.DepartmentId);
+				gather.Pause(1);
+				await AppendPromptAsync(gather, prompt, item.DepartmentId);
+			}
 			response.Append(gather);
 			response.Redirect(new Uri(DispatcherVoiceRoutes.Url(DispatcherVoiceRoutes.CallBackAction, itemId, userId)), "POST");
 
-			return Twiml(response);
+			return Twiml(response, item.IsPrivateVoice || HostedDispatchLanguageConfig.UsesPrivateIntakePolicy(item.DepartmentId));
 		}
 
 		/// <summary>
@@ -686,19 +704,19 @@ namespace Resgrid.Web.Services.Controllers
 			var item = await AnyItemAsync(itemId);
 
 			if (item == null || !item.IsOpen() || string.IsNullOrWhiteSpace(userId) || !CanTake(item, userId))
-				return await HangUpWithAsync(response, DispatcherDeskVoicePrompts.NotWaitingForYou, item?.DepartmentId);
+				return item?.IsPrivateVoice == true ? Twiml(PrivateDeskVoiceTwiml.Unavailable()) : await HangUpWithAsync(response, DispatcherDeskVoicePrompts.NotWaitingForYou, item?.DepartmentId);
 
 			if (!string.Equals((Field("Digits") ?? string.Empty).Trim(), "1", StringComparison.Ordinal))
 			{
 				await RecordVoiceEventAsync(item, DispatcherQueueEventTypes.VoiceEnded, userId, "Call back cancelled");
-				return await HangUpWithAsync(response, DispatcherDeskVoicePrompts.CallBackCancelled, item.DepartmentId);
+				return item.IsPrivateVoice ? Twiml(PrivateDeskVoiceTwiml.Unavailable()) : await HangUpWithAsync(response, DispatcherDeskVoicePrompts.CallBackCancelled, item.DepartmentId);
 			}
 
 			var callee = DeskPhoneNumbers.ToE164(item.SourceAddress);
 			if (string.IsNullOrWhiteSpace(DeskPhoneNumbers.DigitsOnly(callee)))
-				return await HangUpWithAsync(response, DispatcherDeskVoicePrompts.NoCallBackNumber, item.DepartmentId);
+				return item.IsPrivateVoice ? Twiml(PrivateDeskVoiceTwiml.Unavailable()) : await HangUpWithAsync(response, DispatcherDeskVoicePrompts.NoCallBackNumber, item.DepartmentId);
 			if (await _presence.IsExternallyVoiceBusyAsync(item.DepartmentId, userId, DateTime.UtcNow))
-				return await HangUpWithAsync(response, DispatcherDeskVoicePrompts.CallBackCancelled, item.DepartmentId);
+				return item.IsPrivateVoice ? Twiml(PrivateDeskVoiceTwiml.Unavailable()) : await HangUpWithAsync(response, DispatcherDeskVoicePrompts.CallBackCancelled, item.DepartmentId);
 
 			await RecordVoiceEventAsync(item, DispatcherQueueEventTypes.VoiceConnecting, userId, "Calling the caller back");
 
@@ -847,31 +865,42 @@ namespace Resgrid.Web.Services.Controllers
 			return latest == null || !latest.IsOpen();
 		}
 
-		private async Task<ActionResult> OverflowTwimlAsync(DispatcherQueueItem item)
+		private async Task<ActionResult> OverflowTwimlAsync(DispatcherQueueItem item, bool completedHold)
 		{
 			if (item.IsPrivateVoice)
+			{
+				if (completedHold && _hostedVoice != null &&
+					await _hostedVoice.OfferOverflowAsync(item, Field("To"), Field("From"), Field("AccountSid"), HttpContext.RequestAborted) is { } intake)
+					return Twiml(intake);
+
 				return Twiml(await PrivateDeskVoiceTwiml.DialSiteOrCentralAsync(item.ReadPrivateVoiceSite(), item.PrivateVoiceFallbackNumber,
 					item.TargetAddress, _phoneNumbers, item.DispatcherQueueItemId));
+			}
 
 			var response = new VoiceResponse();
 
+			var privatePolicy = HostedDispatchLanguageConfig.UsesPrivateIntakePolicy(item.DepartmentId);
 			// DispatcherVoiceOverflowModes.EnhancedAiIntake falls back to the voicemail until voice intake is in this codebase.
 			await AppendPromptAsync(response, DispatcherDeskVoicePrompts.VoicemailIntro, item.DepartmentId);
-			response.Record(new Record(
+			var record = new Record(
 				action: new Uri(DispatcherVoiceRoutes.Url(DispatcherVoiceRoutes.Voicemail, item.DispatcherQueueItemId)),
 				method: "POST",
 				timeout: 5,
 				finishOnKey: "#",
 				maxLength: VoicemailMaxSeconds,
-				playBeep: true,
-				transcribe: true,
-				transcribeCallback: new Uri(DispatcherVoiceRoutes.Url(DispatcherVoiceRoutes.VoicemailTranscription, item.DispatcherQueueItemId))));
+				playBeep: true);
+			if (!privatePolicy)
+			{
+				record.Transcribe = true;
+				record.TranscribeCallback = new Uri(DispatcherVoiceRoutes.Url(DispatcherVoiceRoutes.VoicemailTranscription, item.DispatcherQueueItemId));
+			}
+			response.Record(record);
 
 			// Twilio continues here when nothing was recorded.
 			await AppendPromptAsync(response, DispatcherDeskVoicePrompts.VoicemailNotReceived, item.DepartmentId);
 			response.Hangup();
 
-			return Twiml(response);
+			return Twiml(response, privatePolicy);
 		}
 
 		private async Task<ActionResult> NoDispatcherAvailableAsync(int? departmentId)
@@ -879,11 +908,12 @@ namespace Resgrid.Web.Services.Controllers
 			return await HangUpWithAsync(new VoiceResponse(), DispatcherDeskVoicePrompts.NoDispatcherAvailable, departmentId);
 		}
 
-		private async Task<ActionResult> HangUpWithAsync(VoiceResponse response, string prompt, int? departmentId)
+		private async System.Threading.Tasks.Task<ActionResult> HangUpWithAsync(VoiceResponse response, string prompt, int? departmentId)
 		{
+			var privatePolicy = departmentId.HasValue && HostedDispatchLanguageConfig.UsesPrivateIntakePolicy(departmentId.Value);
 			await AppendPromptAsync(response, prompt, departmentId);
 			response.Hangup();
-			return Twiml(response);
+			return Twiml(response, privatePolicy);
 		}
 
 		/// <summary>The held caller's voice item; null when it is not one, or the request is for another call.</summary>
@@ -1197,26 +1227,36 @@ namespace Resgrid.Web.Services.Controllers
 		private async System.Threading.Tasks.Task AppendPromptAsync(VoiceResponse response, string text, int? departmentId)
 		{
 			var language = await TtsLanguageAsync(departmentId);
+			var allowSay = !departmentId.HasValue || !HostedDispatchLanguageConfig.UsesPrivateIntakePolicy(departmentId.Value);
 			try
 			{
-				await _twilioVoiceResponseService.AppendPromptAsync(response, text, TtsBudgetToken(), language);
+				if (allowSay)
+					await _twilioVoiceResponseService.AppendPromptAsync(response, text, TtsBudgetToken(), language);
+				else
+					await _twilioVoiceResponseService.AppendPromptWithoutSayFallbackAsync(response, text, TtsBudgetToken(), language);
 			}
 			catch (OperationCanceledException) when (TtsBudgetExpired)
 			{
-				_twilioVoiceResponseService.AppendSayFallback(response, text);
+				if (allowSay)
+					_twilioVoiceResponseService.AppendSayFallback(response, text);
 			}
 		}
 
 		private async System.Threading.Tasks.Task AppendPromptAsync(Gather gather, string text, int? departmentId)
 		{
 			var language = await TtsLanguageAsync(departmentId);
+			var allowSay = !departmentId.HasValue || !HostedDispatchLanguageConfig.UsesPrivateIntakePolicy(departmentId.Value);
 			try
 			{
-				await _twilioVoiceResponseService.AppendPromptAsync(gather, text, TtsBudgetToken(), language);
+				if (allowSay)
+					await _twilioVoiceResponseService.AppendPromptAsync(gather, text, TtsBudgetToken(), language);
+				else
+					await _twilioVoiceResponseService.AppendPromptWithoutSayFallbackAsync(gather, text, TtsBudgetToken(), language);
 			}
 			catch (OperationCanceledException) when (TtsBudgetExpired)
 			{
-				_twilioVoiceResponseService.AppendSayFallback(gather, text);
+				if (allowSay)
+					_twilioVoiceResponseService.AppendSayFallback(gather, text);
 			}
 		}
 
@@ -1277,8 +1317,10 @@ namespace Resgrid.Web.Services.Controllers
 		private static int? ParseInt(string value) =>
 			int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var parsed) ? parsed : (int?)null;
 
-		private static ContentResult Twiml(VoiceResponse response)
+		private static ContentResult Twiml(VoiceResponse response, bool enforcePrivatePolicy = false)
 		{
+			if (enforcePrivatePolicy)
+				response = PrivateDeskTwimlGuard.Enforce(response);
 			return new ContentResult { Content = response.ToString(), ContentType = "application/xml", StatusCode = StatusCodes.Status200OK };
 		}
 

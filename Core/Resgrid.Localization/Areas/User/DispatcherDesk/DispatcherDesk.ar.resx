@@ -928,6 +928,9 @@
   <data name="Warning.CoverageBelowMinimum" xml:space="preserve">
     <value>{0} موظفي إرسال متاحون فقط (الحد الأدنى {1}) من {2} إلى {3}.</value>
   </data>
+  <data name="Warning.LastLanguageMatch" xml:space="preserve">
+    <value>{0} هو آخر موظف إرسال متاح يغطي: {1}.</value>
+  </data>
   <data name="Warning.NoCoverage" xml:space="preserve">
     <value>لن يكون أحد متاحًا من {0} إلى {1}.</value>
   </data>

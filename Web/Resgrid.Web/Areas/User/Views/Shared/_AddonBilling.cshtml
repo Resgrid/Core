@@ -175,6 +175,18 @@
                                 var paid = $"{status.CurrentPeriodPaidAmount.Value:N2} {status.CurrentPeriodPaidCurrency}";
                                 <p class="text-muted">@string.Format(addonLocalizer["BillingCurrentPeriodPaid"].Value, paid)</p>
                             }
+                            @if (isDedicatedNumber && status.IsManualGrant)
+                            {
+                                <p class="text-muted">Provisioned under a manual or invoiced grant. Renewal is managed outside self-serve checkout.</p>
+                            }
+                            else if (isDedicatedNumber && !status.Cancelled && status.ContractedRenewalAmount.HasValue && !string.IsNullOrEmpty(status.ContractedRenewalCurrency))
+                            {
+                                <p class="text-muted">@($"Contracted renewal rate: {status.ContractedRenewalAmount.Value:N2} {status.ContractedRenewalCurrency}/month")</p>
+                            }
+                            else if (isDedicatedNumber && !status.Cancelled && status.RenewalTermsUnknown)
+                            {
+                                <p class="text-muted">Renewal pricing is governed by your existing subscription in your billing provider.</p>
+                            }
                             @if (status.Cancelled && status.PaidThroughUtc.HasValue)
                             {
                                 <p class="text-warning">@string.Format(addonLocalizer["BillingStatusCancelled"].Value, status.PaidThroughUtc.Value.ToString("D"))</p>

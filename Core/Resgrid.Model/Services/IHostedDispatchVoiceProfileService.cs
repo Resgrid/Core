@@ -1,3 +1,4 @@
+using System;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -5,6 +6,12 @@ namespace Resgrid.Model.Services;
 
 public interface IHostedDispatchVoiceProfileService
 {
+	Task<HostedVoicePublicationPreview> PreviewPublicationAsync(HostedDispatchLanguageApprovalActor actor, CancellationToken token);
+	Task<bool> ApproveDraftLanguageAsync(HostedDispatchLanguageApprovalActor actor, string language, string digest, CancellationToken token);
+	Task<HostedVoiceGlossary> ReadGlossaryAsync(HostedDispatchLanguageApprovalActor actor, CancellationToken token);
+	Task<bool> SaveGlossaryAsync(HostedDispatchLanguageApprovalActor actor, int revision, HostedVoiceGlossaryTerm[] terms, CancellationToken token);
+	Task<string[]> EffectiveRecognitionTermsAsync(int departmentId, HostedVoiceProfile profile, PrivateDispatchSiteRoute site,
+		string question, DateTimeOffset now, CancellationToken token);
 	Task<HostedVoiceProfileEditor> ReadAsync(HostedDispatchLanguageApprovalActor actor, CancellationToken cancellationToken);
 	Task<bool> SaveAsync(HostedDispatchLanguageApprovalActor actor, int revision, HostedVoiceProfile[] profiles, CancellationToken cancellationToken);
 	Task<bool> RestoreAsync(HostedDispatchLanguageApprovalActor actor, int revision, CancellationToken cancellationToken);

@@ -928,6 +928,9 @@
   <data name="Warning.CoverageBelowMinimum" xml:space="preserve">
     <value>Solo {0} despachadores disponibles (mínimo {1}) de {2} a {3}.</value>
   </data>
+  <data name="Warning.LastLanguageMatch" xml:space="preserve">
+    <value>{0} es el último despachador disponible que cubre: {1}.</value>
+  </data>
   <data name="Warning.NoCoverage" xml:space="preserve">
     <value>No habría nadie disponible de {0} a {1}.</value>
   </data>

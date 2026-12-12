@@ -17,7 +17,7 @@ public sealed class HostedDispatchSmsConsentService(IHostedDispatchLanguageAppro
 	IDispatchAccessService dispatchAccess, IDepartmentPhoneNumbersService numbers, IDispatcherQueueItemsRepository items, Lazy<ICallsService> calls,
 	IDispatcherPresenceService presence, IIntakeConversationsRepository threads, IIntakeBlockedSendersRepository blocked,
 	Lazy<IHostedDispatchSmsTransport> transport, IHostedDispatchLanguageEvidenceRepository evidence, IEncryptionService encryption, TimeProvider clock,
-	IReviewedSmsDeliveryService delivery, IIntakeMessagesRepository intakeMessages = null)
+	IReviewedSmsDeliveryService delivery, IIntakeMessagesRepository intakeMessages = null, IHostedDispatchVoiceProfileService profiles = null)
 	: IHostedDispatchSmsConsentService
 {
 	private const string OperatorPurpose = "SmsOperator";
@@ -154,6 +154,26 @@ public sealed class HostedDispatchSmsConsentService(IHostedDispatchLanguageAppro
 		return access != null && await StopAsync(access.Thread, actor.UserId, original: null, messageId: null, cancellationToken);
 	}, false, cancellationToken);
 
+	public async Task<bool> RecordCarrierOptOutAsync(IntakeConversation thread, CancellationToken token)
+	{
+		if (thread?.DepartmentId is not > 0 || !Guid.TryParseExact(thread.IntakeConversationId, "D", out _))
+			return false;
+		var key = "smsStop/" + thread.IntakeConversationId;
+		if (await evidence.ReadParticipantWithdrawalAsync(thread.DepartmentId, key, token) != null)
+			return true;
+		var sealedReceipt = encryption.Encrypt("resgrid-hosted-carrier-sms-stop-v1|" + key);
+		if (sealedReceipt?.StartsWith("enc2:", StringComparison.Ordinal) != true)
+			throw new CryptographicException("Hosted carrier opt-out evidence could not be sealed.");
+		var row = new HostedDispatchLanguageEvidenceRow(thread.DepartmentId, key, 1, sealedReceipt)
+		{
+			RecordedOnUtc = clock.GetUtcNow().UtcDateTime,
+			RevokesParticipantAssistance = true
+		};
+		if (await evidence.TryAppendAsync(row, null, token))
+			return true;
+		return await evidence.ReadParticipantWithdrawalAsync(thread.DepartmentId, key, token) != null;
+	}
+
 	public async Task RecordInboundAsync(IntakeConversation thread, IntakeConversationMessage message, string original, CancellationToken cancellationToken)
 	{
 		if (thread?.ChannelType != (int)IntakeChannelTypes.Sms ||
@@ -182,7 +202,8 @@ public sealed class HostedDispatchSmsConsentService(IHostedDispatchLanguageAppro
 			return;
 
 		var grant = Enabled && prior?.Kind != EntryKind.OriginalOnly ? await GrantAsync(thread, cancellationToken) : null;
-		if (grant == null && !explicitlyAddressed)
+		var privateIntake = thread.IsPrivateDispatchIntake || HostedDispatchLanguageConfig.UsesPrivateIntakePolicy(thread.DepartmentId);
+		if (grant == null && !explicitlyAddressed && !privateIntake)
 			return;
 
 		if (words is { Length: 2 } && words[1].Length == 10 && words[1].All(char.IsAsciiHexDigit) &&
@@ -205,7 +226,7 @@ public sealed class HostedDispatchSmsConsentService(IHostedDispatchLanguageAppro
 			return;
 		}
 
-		if (string.IsNullOrEmpty(original) || original.Length > (explicitlyAddressed ? 4096 : MaximumText))
+		if (string.IsNullOrEmpty(original) || original.Length > (explicitlyAddressed || privateIntake ? 4096 : MaximumText))
 			return;
 		var key = MessageKey("source", thread, message.IntakeConversationMessageId);
 		if (await LatestAsync(thread.DepartmentId, key, cancellationToken) == null)
@@ -238,7 +259,9 @@ public sealed class HostedDispatchSmsConsentService(IHostedDispatchLanguageAppro
 
 		var (access, operatorReceipt, reporter) = ready;
 		var source = await LatestAsync(actor.DepartmentId, MessageKey("source", access.Thread, messageId), cancellationToken);
-		if (source?.Kind != EntryKind.Source || source.CallId != access.Thread.CallId || source.ApprovalRevision != access.Grant.Revision ||
+		if (source?.Kind != EntryKind.Source || source.CallId != access.Thread.CallId || source.ApprovalRevision > access.Grant.Revision ||
+			(source.ApprovalRevision > 0 && source.ApprovalRevision < access.Grant.Revision &&
+				await approvals.HasWithdrawalSinceAsync(actor.DepartmentId, source.ApprovalRevision, access.Grant.Revision, cancellationToken)) ||
 			ProtectedOutboundGuard.MightContainEnvelope(source.Original))
 			return null;
 		var content = IntakeSmsThreadReference.Content(source.Original, access.Thread.IntakeConversationId);
@@ -334,10 +357,44 @@ public sealed class HostedDispatchSmsConsentService(IHostedDispatchLanguageAppro
 		if (wireText == null || !await StillPermittedAsync(ready, actor, itemId, source, cancellationToken))
 			return null;
 
+		IReadOnlyList<string> protectedTerms = null;
+		if (profiles != null)
+		{
+			try
+			{
+				protectedTerms = await profiles.EffectiveRecognitionTermsAsync(actor.DepartmentId, null, null, null, clock.GetUtcNow(), cancellationToken);
+			}
+			catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
+			{
+				Logging.LogWarning($"Department glossary terms could not be loaded for SMS preview check ({ex.GetType().Name}).");
+			}
+		}
+
+		var (segments, encoding) = HostedDispatchTranslationGuard.EstimateSmsSegments(wireText);
+		var warnings = HostedDispatchTranslationGuard.Check(text, translated, protectedTerms);
 		var preview = Next(draft, EntryKind.ReplyPreview) with { Translated = translated, AcceptedText = wireText };
 		return await AppendAsync(preview, preview.ApprovalRevision, cancellationToken)
-			? new HostedSmsReplyPreview(id, text, translated, wireText, reporter.Language, preview.ExpiresOnUtc.Value) : null;
+			? new HostedSmsReplyPreview(id, text, translated, wireText, reporter.Language, preview.ExpiresOnUtc.Value,
+				segments, encoding, draft.Recipient, "sms", warnings) : null;
 	}, null, cancellationToken);
+
+	public Task<bool> RequiresReviewedSendAsync(int departmentId, string conversationId, CancellationToken cancellationToken = default) => Safe(async () =>
+	{
+		if (!Enabled || departmentId <= 0 || string.IsNullOrWhiteSpace(conversationId))
+			return false;
+
+		var thread = await threads.GetByIdAsync(conversationId);
+		if (thread == null || thread.DepartmentId != departmentId || !thread.IsOpen || thread.OptedOut || !thread.CallId.HasValue)
+			return false;
+
+		var grant = await GrantAsync(thread, cancellationToken);
+		if (grant == null)
+			return false;
+
+		var reporter = await LatestAsync(departmentId, ReporterKey(thread), cancellationToken);
+		return reporter?.Kind == EntryKind.Reporter && reporter.ApprovalRevision == grant.Revision &&
+			reporter.CallId == thread.CallId && HostedDispatchAiLanguages.Allows(reporter.Language);
+	}, false, cancellationToken);
 
 	public Task<HostedSmsReplyResult> SendReplyAsync(HostedDispatchLanguageApprovalActor actor, string itemId, string id, CancellationToken cancellationToken) => Safe(async () =>
 	{
@@ -640,7 +697,7 @@ public sealed class HostedDispatchSmsConsentService(IHostedDispatchLanguageAppro
 		var key = $"smsCaseLink/{messageId:N}";
 		var prior = await evidence.LatestAsync(actor.DepartmentId, key, token);
 		reason = reason.Trim();
-		if (prior != null)
+		if (prior != null && prior.Evidence != HostedDispatchEvidenceFormats.PurgedSmsCaseLink)
 		{
 			var priorContext = $"{HostedDispatchEvidenceFormats.SmsCaseLink}{actor.DepartmentId}|{key}|{prior.Revision}|";
 			var plaintext = encryption.Decrypt(prior.Evidence);
@@ -652,7 +709,7 @@ public sealed class HostedDispatchSmsConsentService(IHostedDispatchLanguageAppro
 			if (previous.TargetCallId == targetCallId && previous.Reason == reason && previous.ConfirmedBy == actor.UserId)
 				return true;
 		}
-		var revision = (prior?.Revision ?? 0) + 1;
+		var revision = checked((prior?.Revision ?? 0) + 1);
 		var now = clock.GetUtcNow();
 		var link = new HostedDispatchSmsCaseLink(sourceCallId, targetCallId, threadId, original.SourceProviderId, original.Original,
 			original.WhenUtc, actor.UserId, reason, now, revision);
@@ -665,7 +722,11 @@ public sealed class HostedDispatchSmsConsentService(IHostedDispatchLanguageAppro
 	private async Task<Evidence> LatestAsync(int departmentId, string key, CancellationToken cancellationToken)
 	{
 		var row = await evidence.LatestAsync(departmentId, key, cancellationToken);
-		return row == null ? null : Decode(departmentId, key, row);
+		var entry = row == null ? null : Decode(departmentId, key, row);
+		if (key.StartsWith("reporter/", StringComparison.Ordinal) && entry?.Kind != EntryKind.OriginalOnly &&
+			await evidence.ReadParticipantWithdrawalAsync(departmentId, key, cancellationToken) is DateTime withdrawn)
+			return new(departmentId, key, row?.Revision ?? 0, null, EntryKind.OriginalOnly, 0, new DateTimeOffset(DateTime.SpecifyKind(withdrawn, DateTimeKind.Utc)));
+		return entry;
 	}
 
 	private Evidence Decode(int departmentId, string key, HostedDispatchLanguageEvidenceRow row)
@@ -689,7 +750,8 @@ public sealed class HostedDispatchSmsConsentService(IHostedDispatchLanguageAppro
 		var callId = entry.Kind is EntryKind.ArchiveReview or EntryKind.ArchiveExport ? null : entry.CallId;
 		var row = new HostedDispatchLanguageEvidenceRow(entry.DepartmentId, entry.SubjectKey, entry.Revision, sealedEntry)
 		{
-			CallId = callId, RecordedOnUtc = callId.HasValue ? entry.WhenUtc.UtcDateTime : null
+			CallId = callId, RecordedOnUtc = callId.HasValue ? entry.WhenUtc.UtcDateTime : null,
+			RevokesParticipantAssistance = entry.Kind == EntryKind.OriginalOnly
 		};
 		// Both this admission and an original-only revision are serialized by the ledger's department transaction.
 		return currentReporter == null

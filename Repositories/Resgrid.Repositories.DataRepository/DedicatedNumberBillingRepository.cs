@@ -54,7 +54,10 @@ namespace Resgrid.Repositories.DataRepository
 
 			var columns = new[] { "Provider", "IsTestMode", "SubscriptionId", "DepartmentId", "CustomerId", "PlanAddonId", "PriceId", "EndedOn" };
 			var values = string.Join(", ", columns.Select(c => P + c));
-			await ExecuteAsync($"INSERT INTO {Tbl(RetiredTable)} ({Cols(columns)}) VALUES ({values})", new
+			var sql = IsPostgres
+				? $"INSERT INTO {Tbl(RetiredTable)} ({Cols(columns)}) VALUES ({values}) ON CONFLICT ({Col("Provider")}, {Col("IsTestMode")}, {Col("SubscriptionId")}) DO NOTHING"
+				: $"INSERT INTO {Tbl(RetiredTable)} ({Cols(columns)}) SELECT {values} WHERE NOT EXISTS (SELECT 1 FROM {Tbl(RetiredTable)} WHERE {Col("Provider")} = {P}Provider AND {Col("IsTestMode")} = {P}IsTestMode AND {Col("SubscriptionId")} = {P}SubscriptionId)";
+			await ExecuteAsync(sql, new
 			{
 				account.Provider, IsTestMode = testMode, account.SubscriptionId, account.DepartmentId, account.CustomerId, account.PlanAddonId,
 				account.PriceId, EndedOn = DatabaseTimestamp(endedOnUtc)

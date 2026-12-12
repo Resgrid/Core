@@ -26,6 +26,7 @@ namespace Resgrid.Providers.Migrations.Migrations
 
 		public override void Down()
 		{
+			Execute.Sql("IF EXISTS (SELECT 1 FROM [VoiceIntakeStarts]) THROW 50001, 'Preserve durable voice intake start counts.', 1;");
 			Delete.Table("VoiceIntakeStarts");
 		}
 	}

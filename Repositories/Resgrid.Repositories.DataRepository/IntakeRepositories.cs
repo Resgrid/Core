@@ -96,6 +96,81 @@ namespace Resgrid.Repositories.DataRepository
 				new { ChannelId = intakeChannelId, ProviderId = providerMessageId });
 		}
 
+		public Task ScheduleDeskRecoveryAsync(IntakeMessage message, IntakeDeskRecoveryKinds kind, string language, DateTime due, CancellationToken token) =>
+			ExecuteAsync($"""
+				UPDATE {Tbl(Table)} SET {Col("DeskRecoveryKind")} = COALESCE({Col("DeskRecoveryKind")}, {P}Kind),
+					{Col("DeskRecoveryLanguage")} = CASE WHEN {Col("DeskRecoveryKind")} IS NULL THEN {P}Language ELSE {Col("DeskRecoveryLanguage")} END,
+					{Col("DeskReviewStartedOnUtc")} = COALESCE({Col("DeskReviewStartedOnUtc")}, {Col("ReceivedOn")}), {Col("NextDeskRecoveryOnUtc")} = {P}Due
+				WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("IntakeMessageId")} = {P}IntakeMessageId
+					AND {Col("State")} = {(int)IntakeMessageStates.Received}
+					AND ({Col("DeskRecoveryKind")} IS NULL OR ({Col("NextDeskRecoveryOnUtc")} IS NULL
+						AND {Col("DeskReviewedOnUtc")} IS NOT NULL AND {Col("CallId")} IS NULL))
+				""", new { message.DepartmentId, message.IntakeMessageId, Kind = (int)kind, Language = language, Due = DatabaseTimestamp(due) }, token);
+
+		public async Task<IReadOnlyList<IntakeMessage>> ListDueDeskRecoveryAsync(DateTime now, int limit, CancellationToken token)
+		{
+			var pagination = IsPostgres ? $"LIMIT {P}Take" : $"OFFSET 0 ROWS FETCH NEXT {P}Take ROWS ONLY";
+			return (await QueryAsync<IntakeMessage>($"""
+				SELECT * FROM {Tbl(Table)} WHERE {Col("NextDeskRecoveryOnUtc")} <= {P}Now
+					AND {Col("State")} IN ({(int)IntakeMessageStates.Received}, {(int)IntakeMessageStates.Failed}, {(int)IntakeMessageStates.CallCreated})
+				ORDER BY {Col("NextDeskRecoveryOnUtc")}, {Col("IntakeMessageId")} {pagination}
+				""", new { Now = DatabaseTimestamp(now), Take = Math.Clamp(limit, 1, 100) }, token)).ToList();
+		}
+
+		public async Task<bool> TryMoveDeskRecoveryAsync(IntakeMessage message, DateTime? due, DateTime? escalatedOn, CancellationToken token) =>
+			await ExecuteAsync($"""
+				UPDATE {Tbl(Table)} SET {Col("NextDeskRecoveryOnUtc")} = {P}Due,
+					{Col("DeskEscalatedOnUtc")} = COALESCE({Col("DeskEscalatedOnUtc")}, {P}Escalated)
+				WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("IntakeMessageId")} = {P}IntakeMessageId
+					AND {Col("NextDeskRecoveryOnUtc")} = {P}ExpectedDue
+				""", new
+				{
+					message.DepartmentId, message.IntakeMessageId,
+					Due = due.HasValue ? DatabaseTimestamp(due.Value) : (DateTime?)null,
+					Escalated = escalatedOn.HasValue ? DatabaseTimestamp(escalatedOn.Value) : (DateTime?)null,
+					ExpectedDue = message.NextDeskRecoveryOnUtc.HasValue ? DatabaseTimestamp(message.NextDeskRecoveryOnUtc.Value) : (DateTime?)null
+				}, token) == 1;
+
+		public async Task<IReadOnlyList<int>> GetDeskRecoveryCallIdsAsync(int departmentId, IEnumerable<int> callIds, CancellationToken token)
+		{
+			var ids = new List<int>();
+			foreach (var batch in callIds.Distinct().Chunk(250))
+				ids.AddRange(await QueryAsync<int>($"""
+					SELECT DISTINCT {Col("CallId")} FROM {Tbl(Table)} WHERE {Col("DepartmentId")} = {P}DepartmentId
+						AND {Col("NextDeskRecoveryOnUtc")} IS NOT NULL AND {InList("CallId", "Calls")}
+					""", new { DepartmentId = departmentId, Calls = InListValue(batch) }, token));
+			return ids;
+		}
+
+		public async Task<int?> GetCallIdByIntakeClaimAsync(int departmentId, string intakeClaimId, CancellationToken token) =>
+			(await QueryAsync<int?>($"""
+				SELECT {Col("CallId")} FROM {Tbl("Calls")} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("IntakeClaimId")} = {P}IntakeClaimId
+				""", new { DepartmentId = departmentId, IntakeClaimId = intakeClaimId }, token)).SingleOrDefault();
+
+		public async Task<IntakeMessage> GetDeskRecoveryAsync(int departmentId, string intakeMessageId, CancellationToken token) =>
+			(await QueryAsync<IntakeMessage>($"""
+				SELECT * FROM {Tbl(Table)} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("IntakeMessageId")} = {P}IntakeMessageId
+					AND {Col("DeskRecoveryKind")} IS NOT NULL
+				""", new { DepartmentId = departmentId, IntakeMessageId = intakeMessageId }, token)).SingleOrDefault();
+
+		public async Task<bool> TryReviewMissingIntakeAsync(IntakeMessage message, string userId, DateTime reviewedOn, DateTime abandonedBefore, CancellationToken token) =>
+			await ExecuteAsync($"""
+				UPDATE {Tbl(Table)} SET {Col("NextDeskRecoveryOnUtc")} = NULL, {Col("DeskReviewedOnUtc")} = {P}ReviewedOn,
+					{Col("DeskReviewedByUserId")} = {P}UserId
+				WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("IntakeMessageId")} = {P}IntakeMessageId
+					AND {Col("DeskEscalatedOnUtc")} IS NOT NULL AND {Col("NextDeskRecoveryOnUtc")} = {P}ExpectedDue
+					AND {Col("CallId")} IS NULL AND {Col("ReceivedOn")} = {P}ReceivedOn
+					AND ({Col("State")} = {(int)IntakeMessageStates.Failed} OR
+						({Col("State")} = {(int)IntakeMessageStates.Received} AND {Col("ReceivedOn")} <= {P}AbandonedBefore))
+					AND NOT EXISTS (SELECT 1 FROM {Tbl("Calls")} c WHERE c.{Col("DepartmentId")} = {P}DepartmentId
+						AND c.{Col("IntakeClaimId")} = {P}IntakeMessageId)
+				""", new
+				{
+					message.DepartmentId, message.IntakeMessageId, UserId = userId, ReviewedOn = DatabaseTimestamp(reviewedOn),
+					ExpectedDue = message.NextDeskRecoveryOnUtc is { } due ? DatabaseTimestamp(due) : (DateTime?)null,
+					ReceivedOn = DatabaseTimestamp(message.ReceivedOn), AbandonedBefore = DatabaseTimestamp(abandonedBefore)
+				}, token) == 1;
+
 		public async Task<bool> TryReclaimAsync(string intakeMessageId, int expectedState, DateTime now, DateTime abandonedBefore, CancellationToken cancellationToken = default)
 		{
 			// A Failed claim changes state on takeover, so a second taker no longer matches it. A Received (abandoned) one keeps its
@@ -150,7 +225,9 @@ namespace Resgrid.Repositories.DataRepository
 			// A call recorded on the claim is never cleared or replaced: a late completion from an attempt that lost its claim (it ran past
 			// the abandonment window while a retry took over) must not unlink the call the new owner recorded.
 			var updated = await ExecuteAsync(
-				$"UPDATE {Tbl(Table)} SET {Col("State")} = {P}State, {Col("CallId")} = {P}CallId, {Col("Reason")} = {P}Reason, {Col("CompletedOn")} = {P}CompletedOn " +
+				$"UPDATE {Tbl(Table)} SET {Col("State")} = {P}State, {Col("CallId")} = {P}CallId, {Col("Reason")} = {P}Reason, {Col("CompletedOn")} = {P}CompletedOn, " +
+				$"{Col("NextDeskRecoveryOnUtc")} = CASE WHEN {Col("DeskReviewedOnUtc")} IS NOT NULL AND {Col("CallId")} IS NULL " +
+				$"AND {P}State = {(int)IntakeMessageStates.CallCreated} AND {P}CallId IS NOT NULL THEN COALESCE({Col("NextDeskRecoveryOnUtc")}, {P}CompletedOn) ELSE {Col("NextDeskRecoveryOnUtc")} END " +
 				$"WHERE {Col("IntakeMessageId")} = {P}Id AND ({Col("CallId")} IS NULL OR {Col("CallId")} = {P}CallId)",
 				new { Id = intakeMessageId, State = state, CallId = callId, Reason = reason, CompletedOn = DatabaseTimestamp(completedOn) },
 				cancellationToken);
@@ -178,6 +255,15 @@ namespace Resgrid.Repositories.DataRepository
 				cancellationToken);
 
 			return updated == 1;
+		}
+
+		public async Task<int> CountCreatedSmsReportsAsync(int departmentId, DateTime from, DateTime before)
+		{
+			const string reports = "PrivateDispatchSmsReports";
+			return await ScalarAsync<int>($"""
+				SELECT COUNT(*) FROM {Tbl(reports)} WHERE {Col("DepartmentId")} = {P}DepartmentId
+					AND {Col("ReceivedOnUtc")} >= {P}From AND {Col("ReceivedOnUtc")} < {P}Before
+				""", new { DepartmentId = departmentId, From = DatabaseTimestamp(from), Before = DatabaseTimestamp(before) }, CancellationToken.None);
 		}
 
 		public async Task<int> CountAsync(int departmentId, int channelType, DateTime from, DateTime before, int[] excludedStates)
@@ -276,7 +362,10 @@ namespace Resgrid.Repositories.DataRepository
 
 		public Task<int> PurgeReceivedBeforeAsync(DateTime before, CancellationToken cancellationToken = default)
 		{
-			return ExecuteAsync($"DELETE FROM {Tbl(Table)} WHERE {Col("ReceivedOn")} < {P}Before", new { Before = DatabaseTimestamp(before) }, cancellationToken);
+			return ExecuteAsync($"""
+				DELETE FROM {Tbl(Table)} WHERE {Col("ReceivedOn")} < {P}Before AND {Col("NextDeskRecoveryOnUtc")} IS NULL
+					AND ({Col("DeskReviewedOnUtc")} IS NULL OR {Col("DeskReviewedOnUtc")} < {P}Before)
+				""", new { Before = DatabaseTimestamp(before) }, cancellationToken);
 		}
 
 		private static DynamicParameters Window(int departmentId, DateTime from, DateTime before, int[] excludedStates)
@@ -443,6 +532,14 @@ namespace Resgrid.Repositories.DataRepository
 				new { CallSid = providerCallId });
 		}
 
+		public async Task<bool> RestoreCompletedCallAsync(VoiceIntakeSession session, int callId, DateTime completedOn, CancellationToken token) =>
+			await ExecuteAsync($"""
+				UPDATE {Tbl(Table)} SET {Col("CallId")} = {P}CallId, {Col("Step")} = {(int)VoiceIntakeSteps.Completed},
+					{Col("CompletedOn")} = {P}Completed, {Col("AnswersJson")} = NULL
+				WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("VoiceIntakeSessionId")} = {P}VoiceIntakeSessionId
+					AND {Col("ProviderCallId")} = {P}ProviderCallId AND {Col("CallId")} IS NULL
+				""", new { session.DepartmentId, session.VoiceIntakeSessionId, session.ProviderCallId, CallId = callId, Completed = DatabaseTimestamp(completedOn) }, token) == 1;
+
 		public Task<bool> TryInsertAsync(VoiceIntakeSession session, CancellationToken cancellationToken = default, int? monthlyLimit = null)
 		{
 			ArgumentNullException.ThrowIfNull(session);
@@ -580,8 +677,15 @@ namespace Resgrid.Repositories.DataRepository
 
 		public async Task<int> PurgeStartedBeforeAsync(DateTime before, bool keepCarrierCleanup, CancellationToken cancellationToken = default)
 		{
+			if (HostedDispatchLanguageConfig.EvidenceRestoreInProgress)
+				return 0;
+
 			var cutoff = DatabaseTimestamp(before);
-			var old = $"{Col("StartedOn")} < {P}Before";
+			var old = $"""
+				{Col("StartedOn")} < {P}Before AND NOT EXISTS (SELECT 1 FROM {Tbl("IntakeMessages")} m
+					WHERE m.{Col("DepartmentId")} = {Col(Table)}.{Col("DepartmentId")} AND m.{Col("ProviderMessageId")} = {Col(Table)}.{Col("ProviderCallId")}
+						AND m.{Col("DeskRecoveryKind")} = {(int)IntakeDeskRecoveryKinds.Voice} AND m.{Col("NextDeskRecoveryOnUtc")} IS NOT NULL)
+				""";
 			if (!await RetentionControlsInstalledAsync(cancellationToken))
 				return await PurgeSessionsAsync(old, new { Before = cutoff }, keepCarrierCleanup, cancellationToken);
 
@@ -589,6 +693,7 @@ namespace Resgrid.Repositories.DataRepository
 				new { Before = cutoff }, cancellationToken);
 			var unheld = $"{old} AND {Col("DepartmentId")} = {P}DepartmentId AND NOT EXISTS ({CurrentHoldQuery()})";
 			var backfill = IntakeConfig.GetRestrictedRecordingBackfillDepartments().ToHashSet();
+			var classifiedFiles = await HasTableAsync(HostedDispatchLanguageEvidenceRepository.Closures, cancellationToken);
 			var purged = 0;
 			foreach (var departmentId in departments)
 			{
@@ -598,13 +703,25 @@ namespace Resgrid.Repositories.DataRepository
 					if (ownsTransaction)
 						await UnitOfWork.CreateOrGetConnectionAsync(cancellationToken);
 					await LockRecordsDepartmentAsync(departmentId, cancellationToken, requireExisting: false);
-					var parameters = new { Before = cutoff, DepartmentId = departmentId };
+					var parameters = new { Before = cutoff, DepartmentId = departmentId, MaxBytes = IHostedDispatchLegacyRecordingArchive.MaximumAudioBytes };
 					var filter = unheld;
-					if (backfill.Contains(departmentId))
+					var backfillEnabled = backfill.Contains(departmentId);
+					if (classifiedFiles || backfillEnabled)
 					{
-						// Keep the verified attachment pointer across worker batches while the ordinary transcript expires.
-						var hasAttachment = $"EXISTS (SELECT 1 FROM {Tbl("CallAttachments")} a WHERE a.{Col("CallAttachmentId")} = " +
-							$"{Col(Table)}.{Col("RecordingCallAttachmentId")} AND a.{Col("CallId")} = {Col(Table)}.{Col("CallId")})";
+						// Keep the restricted evidence pointer while its file survives and expire the ordinary answers.
+						var session = Col(Table);
+						var candidates = new List<string>(2);
+						if (classifiedFiles)
+							candidates.Add($"(a.{Col("IsPrivateVoiceRecording")} = {(IsPostgres ? "TRUE" : "1")} AND {session}.{Col("RecordingSid")} IS NOT NULL)");
+						if (backfillEnabled)
+							candidates.Add($"({LegacyArchiveCandidate(session, IsPostgres, Tbl, P)})");
+						var eligible = string.Join(" OR ", candidates);
+						var hasAttachment = $"""
+							EXISTS (SELECT 1 FROM {Tbl("CallAttachments")} a
+								INNER JOIN {Tbl("Calls")} c ON c.{Col("CallId")} = a.{Col("CallId")} AND c.{Col("DepartmentId")} = {session}.{Col("DepartmentId")}
+								WHERE a.{Col("CallAttachmentId")} = {session}.{Col("RecordingCallAttachmentId")}
+									AND a.{Col("CallId")} = {session}.{Col("CallId")} AND ({eligible}))
+							""";
 						await ExecuteAsync($"UPDATE {Tbl(Table)} SET {Col("AnswersJson")} = NULL WHERE {unheld} AND {hasAttachment} AND {Col("AnswersJson")} IS NOT NULL",
 							parameters, cancellationToken);
 						filter += $" AND NOT {hasAttachment}";
@@ -622,13 +739,51 @@ namespace Resgrid.Repositories.DataRepository
 			return purged;
 		}
 
+		internal static string LegacyArchiveCandidate(string session, bool postgres, Func<string, string> table, string parameter)
+		{
+			var off = postgres ? "FALSE" : "0";
+			var data = $"a.{Col("Data")}";
+			var length = postgres ? $"octet_length({data})" : $"DATALENGTH({data})";
+			var prefix = Convert.ToHexString(System.Text.Encoding.ASCII.GetBytes(ProtectedDataEnvelope.BinaryPrefix));
+			var prefixLength = ProtectedDataEnvelope.BinaryPrefix.Length;
+			var plaintext = postgres
+				? $"substring({data} from 1 for {prefixLength}) <> decode('{prefix}', 'hex')"
+				: $"SUBSTRING({data}, 1, {prefixLength}) <> 0x{prefix}";
+			return $"""
+				{session}.{Col("RecordingState")} = {(int)VoiceIntakeRecordingStates.Attached} AND {session}.{Col("RecordingSid")} IS NOT NULL
+				AND a.{Col("CallAttachmentType")} = {(int)CallAttachmentTypes.File} AND COALESCE(a.{Col("IsProtected")}, {off}) = {off}
+				AND COALESCE(a.{Col("IsDeleted")}, {off}) = {off} AND COALESCE(c.{Col("IsDeleted")}, {off}) = {off}
+				AND {length} BETWEEN 1 AND {parameter}MaxBytes AND {plaintext}
+				AND NOT EXISTS (SELECT 1 FROM {table("DepartmentDataProtectionPolicies")} p
+					WHERE p.{Col("DepartmentId")} = {session}.{Col("DepartmentId")} AND p.{Col("State")} <> {(int)DepartmentDataProtectionState.Disabled})
+				AND NOT EXISTS (SELECT 1 FROM {table("HostedDispatchEvidenceControls")} h
+					WHERE h.{Col("DepartmentId")} = {session}.{Col("DepartmentId")} AND h.{Col("CallId")} = {session}.{Col("CallId")}
+						AND h.{Col("State")} <> {(int)HostedDispatchEvidenceCaseState.Released}
+						AND h.{Col("Revision")} = (SELECT MAX(r.{Col("Revision")}) FROM {table("HostedDispatchEvidenceControls")} r
+							WHERE r.{Col("DepartmentId")} = h.{Col("DepartmentId")} AND r.{Col("CallId")} = h.{Col("CallId")}))
+				""";
+		}
+
 		private async Task<int> PurgeSessionsAsync(string filter, object parameters, bool keepCarrierCleanup, CancellationToken token)
 		{
 			if (!keepCarrierCleanup)
 				return await ExecuteAsync($"DELETE FROM {Tbl(Table)} WHERE {filter}", parameters, token);
 
-			// Keep the carrier ID for its cleanup worker while clearing the expired transcript.
+			// Legacy rows without a durable manifest still carry the only copy of this reference.
 			var carrierCopyLeft = $"({Col("RecordingSid")} IS NOT NULL AND {Col("RecordingCarrierDeletedOn")} IS NULL)";
+			if (await HasTableAsync("VoiceCarrierRecordings", token))
+			{
+				var session = Col(Table);
+				carrierCopyLeft = $"""
+					({carrierCopyLeft} AND NOT EXISTS (
+						SELECT 1 FROM {Tbl("VoiceCarrierRecordings")} r INNER JOIN {Tbl("VoiceCarrierRecordingLegs")} l
+							ON l.{Col("AccountSid")} = r.{Col("AccountSid")} AND l.{Col("CallSid")} = r.{Col("CallSid")}
+							AND l.{Col("DepartmentId")} = r.{Col("DepartmentId")}
+						WHERE l.{Col("DepartmentId")} = {session}.{Col("DepartmentId")} AND l.{Col("SessionId")} = {session}.{Col("VoiceIntakeSessionId")}
+							AND l.{Col("CallSid")} = {session}.{Col("ProviderCallId")} AND r.{Col("RecordingSid")} = {session}.{Col("RecordingSid")}
+							AND ({session}.{Col("CallId")} IS NULL OR l.{Col("CallId")} = {session}.{Col("CallId")})))
+					""";
+			}
 			await ExecuteAsync($"UPDATE {Tbl(Table)} SET {Col("AnswersJson")} = NULL WHERE {filter} AND {carrierCopyLeft} AND {Col("AnswersJson")} IS NOT NULL",
 				parameters, token);
 			return await ExecuteAsync($"DELETE FROM {Tbl(Table)} WHERE {filter} AND NOT {carrierCopyLeft}", parameters, token);

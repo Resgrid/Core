@@ -76,7 +76,7 @@
   <data name="EnhancedAiFeature2" xml:space="preserve"><value>Questions à l'assistant et au tableau de commandement de l'incident</value></data>
   <data name="EnhancedAiFeature3" xml:space="preserve"><value>Brouillons de rapports narratifs et de points de situation à relire</value></data>
   <data name="EnhancedAiFeature4" xml:space="preserve"><value>Synthèses d'intervention, résumés de rattrapage et réponses documentées avec sources</value></data>
-  <data name="EnhancedAiFeature5" xml:space="preserve"><value>Modèles à poids ouverts uniquement ; les données privées ne sont jamais envoyées à une IA dans le cloud</value></data>
+  <data name="EnhancedAiFeature5" xml:space="preserve"><value>Modèles à poids ouverts sur matériel Resgrid (voix/traduction hébergée en option séparée)</value></data>
   <data name="EnhancedAiFeature6" xml:space="preserve"><value>Ou utilisez votre propre abonnement auprès d'un fournisseur d'IA</value></data>
   <data name="EnhancedAiNote" xml:space="preserve"><value>Facturé chaque mois par service. Comprend un budget IA mensuel sans frais de dépassement. Chaque service dispose de questions Admin Assist gratuites même sans ce module.</value></data>
   <data name="DedicatedNumberTitle" xml:space="preserve"><value>Private Inbound Dispatch Number</value></data>

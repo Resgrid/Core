@@ -192,7 +192,7 @@ namespace Resgrid.Services
 		}
 
 		public async Task<ProtocolCaseUpdateResult> SendCallerInstructionAsync(int departmentId, int callId, int callProtocolId, string nodeKey, string userId,
-			CancellationToken cancellationToken = default)
+			CancellationToken cancellationToken = default, string conversationId = null)
 		{
 			var row = await _callProtocols.GetForDepartmentCallAsync(departmentId, callId, callProtocolId);
 			if (row == null || row.IsRemoved)
@@ -211,15 +211,32 @@ namespace Resgrid.Services
 			if (text == null)
 				return ProtocolCaseUpdateResult.Of(ProtocolCaseUpdateOutcomes.NotAnInstruction);
 
-			var conversation = await _conversations.Value.GetForCallAsync(departmentId, callId);
-			if (conversation == null || conversation.State != (int)IntakeConversationStates.Open || conversation.ChannelType != (int)IntakeChannelTypes.Sms)
+			IntakeConversation conversation;
+			if (string.IsNullOrWhiteSpace(conversationId))
+			{
+				var threads = await ReadOpenSmsThreadsAsync(departmentId, callId, cancellationToken);
+				if (threads.Length > 1)
+					return new ProtocolCaseUpdateResult
+					{
+						Outcome = ProtocolCaseUpdateOutcomes.ThreadSelectionRequired,
+						SmsThreads = DescribeAvailableThreads(threads, userId)
+					};
+				conversation = threads.SingleOrDefault();
+			}
+			else if (conversationId.Length <= 36)
+				conversation = await _conversations.Value.GetByIdAsync(departmentId, conversationId);
+			else
+				return ProtocolCaseUpdateResult.Of(ProtocolCaseUpdateOutcomes.NoThread);
+
+			if (!IsOpenSmsThread(conversation, departmentId, callId))
 				return ProtocolCaseUpdateResult.Of(ProtocolCaseUpdateOutcomes.NoThread);
 			if (conversation.OptedOut)
 				return ProtocolCaseUpdateResult.Of(ProtocolCaseUpdateOutcomes.OptedOut);
 
 			// The intake service sends as the connected dispatcher (connecting first when nobody is) and stores the text as the thread's call
 			// note; the case record keeps which instruction went and how it ended.
-			var sent = await _conversations.Value.SendDispatcherMessageAsync(departmentId, conversation.IntakeConversationId, userId, text, cancellationToken);
+			var messageId = Guid.NewGuid().ToString("D");
+			var sent = await _conversations.Value.SendProtocolInstructionAsync(departmentId, callId, conversation.IntakeConversationId, userId, text, messageId, cancellationToken);
 			var outcome = sent switch
 			{
 				IntakeConversationActionResults.Done => ProtocolCaseUpdateOutcomes.Done,
@@ -227,25 +244,47 @@ namespace Resgrid.Services
 				IntakeConversationActionResults.HeldByAnotherDispatcher => ProtocolCaseUpdateOutcomes.HeldByAnotherDispatcher,
 				IntakeConversationActionResults.Closed => ProtocolCaseUpdateOutcomes.NoThread,
 				IntakeConversationActionResults.NotFound => ProtocolCaseUpdateOutcomes.NoThread,
+				IntakeConversationActionResults.Unconfirmed => ProtocolCaseUpdateOutcomes.SubmissionUnconfirmed,
 				_ => ProtocolCaseUpdateOutcomes.SendFailed
 			};
 
-			if (outcome == ProtocolCaseUpdateOutcomes.Done || outcome == ProtocolCaseUpdateOutcomes.SendFailed)
+			if (outcome is ProtocolCaseUpdateOutcomes.Done or ProtocolCaseUpdateOutcomes.SendFailed or ProtocolCaseUpdateOutcomes.SubmissionUnconfirmed)
 			{
 				record.CallerMessages ??= new List<ProtocolCallerMessage>();
 				if (record.CallerMessages.Count < ProtocolCaseFlow.MaxCallerMessages)
 				{
-					record.CallerMessages.Add(new ProtocolCallerMessage { SentOn = DateTime.UtcNow, ByUserId = userId, NodeKey = nodeKey, Text = text, Result = sent.ToString() });
+					record.CallerMessages.Add(new ProtocolCallerMessage
+					{
+						SentOn = DateTime.UtcNow, ByUserId = userId, NodeKey = nodeKey, Text = text, Result = sent.ToString(), MessageId = messageId
+					});
 					row.CaseJson = record.ToJson();
 					await WriteCaseAsync(departmentId, row, cancellationToken);
 				}
 
 				Audit(departmentId, userId, AuditLogTypes.ProtocolCallerInstructionSent, null,
-					JsonConvert.SerializeObject(new { row.CallId, row.CallProtocolId, row.DispatchProtocolId, NodeKey = nodeKey, Result = sent.ToString(), conversation.IntakeConversationId }));
+					JsonConvert.SerializeObject(new { row.CallId, row.CallProtocolId, row.DispatchProtocolId, NodeKey = nodeKey, Result = sent.ToString(), conversation.IntakeConversationId, MessageId = messageId }));
 			}
 
 			return new ProtocolCaseUpdateResult { Outcome = outcome, CallProtocol = row, Case = record };
 		}
+
+		public async Task<IReadOnlyList<ProtocolSmsThread>> GetCallerInstructionThreadsAsync(int departmentId, int callId, string userId,
+			CancellationToken cancellationToken = default) =>
+			DescribeAvailableThreads(await ReadOpenSmsThreadsAsync(departmentId, callId, cancellationToken), userId);
+
+		private async Task<IntakeConversation[]> ReadOpenSmsThreadsAsync(int departmentId, int callId, CancellationToken cancellationToken) =>
+			(await _conversations.Value.GetOpenSmsForCallAsync(departmentId, callId, cancellationToken) ?? [])
+				.Where(thread => IsOpenSmsThread(thread, departmentId, callId)).ToArray();
+
+		private static bool IsOpenSmsThread(IntakeConversation thread, int departmentId, int callId) =>
+			thread?.DepartmentId == departmentId && thread.CallId == callId && thread.IsOpen && thread.ChannelType == (int)IntakeChannelTypes.Sms;
+
+		private static ProtocolSmsThread[] DescribeAvailableThreads(IEnumerable<IntakeConversation> threads, string userId) =>
+			threads.Where(thread => !thread.OptedOut && (string.IsNullOrWhiteSpace(thread.AssignedUserId) ||
+				string.Equals(thread.AssignedUserId, userId, StringComparison.OrdinalIgnoreCase)))
+				.Select(thread => new ProtocolSmsThread(thread.IntakeConversationId, StringHelpers.MaskPhoneNumber(thread.ParticipantAddress),
+					DateTime.SpecifyKind(thread.StartedOn, DateTimeKind.Utc), IntakeSmsThreadReference.For(thread.IntakeConversationId)))
+				.ToArray();
 
 		/// <summary>
 		/// ADP catalog 39: a sealed case is read only for an attended dispatcher holding a grant (the read-modify-write needs the plaintext);

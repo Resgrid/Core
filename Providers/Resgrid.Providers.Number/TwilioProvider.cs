@@ -25,7 +25,7 @@ namespace Resgrid.Providers.NumberProvider
 			{
 				var incomingPhoneNumber = await IncomingPhoneNumberResource.CreateAsync(phoneNumber: new PhoneNumber(number),
 																		     smsUrl: new Uri(Config.NumberProviderConfig.TwilioApiUrl),
-																			 smsMethod: "GET",
+																			 smsMethod: DedicatedNumberCarrierSettings.SmsMethod,
 																			 voiceUrl: new Uri(Config.NumberProviderConfig.TwilioVoiceApiUrl),
 																			 voiceMethod: "GET");
 			}

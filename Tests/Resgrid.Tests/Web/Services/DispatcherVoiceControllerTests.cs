@@ -47,10 +47,12 @@ namespace Resgrid.Tests.Web.Services
 		private DispatcherQueueItem _item;
 		private List<DispatcherQueueEvent> _events;
 		private DispatcherDeskConfig _deskConfig;
+		private HostedDispatchVoiceCallFlow _hostedVoice;
 
 		[SetUp]
 		public void SetUp()
 		{
+			_hostedVoice = null;
 			_item = new DispatcherQueueItem
 			{
 				DispatcherQueueItemId = ItemId,
@@ -130,13 +132,72 @@ namespace Resgrid.Tests.Web.Services
 
 			return new DispatcherVoiceController(_items.Object, _routing.Object, _voice.Object, _config.Object, _pendingCalls.Object, _calls.Object,
 				_departments.Object, _settings.Object, _tts.Object, Mock.Of<IDispatcherPresenceService>(), _phoneNumbers.Object, Mock.Of<IPrivateVoiceConferenceService>(),
-				_callbackEncryption, _privateVoice.Object)
+				_callbackEncryption, _privateVoice.Object, _hostedVoice)
 			{
 				ControllerContext = new ControllerContext { HttpContext = context }
 			};
 		}
 
 		private static string Content(ActionResult result) => ((ContentResult)result).Content;
+
+		[TestCase("leave", true)]
+		[TestCase("system-error", false)]
+		[NonParallelizable]
+		public async System.Threading.Tasks.Task Live_first_offers_approved_guided_audio_after_hold_but_dials_staff_on_queue_failure(string outcome,
+			bool guided)
+		{
+			const string account = "AC11111111111111111111111111111111";
+			const string call = "CA11111111111111111111111111111111";
+			const string fallback = "+15555550309";
+			const string clip = "https://audio.example/es/consent.wav";
+			var previous = (HostedDispatchLanguageConfig.Enabled, HostedDispatchLanguageConfig.GuidedVoiceAssistanceEnabled,
+				HostedDispatchLanguageConfig.DeepgramKey, NumberProviderConfig.TwilioAccountSid, IntakeConfig.PrivateDeskVoiceEnabled,
+				SystemBehaviorConfig.ResgridApiBaseUrl);
+			try
+			{
+				(HostedDispatchLanguageConfig.Enabled, HostedDispatchLanguageConfig.GuidedVoiceAssistanceEnabled,
+					HostedDispatchLanguageConfig.DeepgramKey, NumberProviderConfig.TwilioAccountSid, IntakeConfig.PrivateDeskVoiceEnabled,
+					SystemBehaviorConfig.ResgridApiBaseUrl) = (true, true, "synthetic", account, true, "https://app.example");
+				_item.ExternalReference = call;
+				_item.PrivateVoiceFallbackNumber = fallback;
+				_item.State = (int)DispatcherQueueItemStates.Overflowed;
+				_item.AssignedUserId = null;
+				_item.OverflowedOn = DateTime.UtcNow;
+				var number = new DepartmentPhoneNumber
+				{
+					DepartmentId = DepartmentId, DepartmentPhoneNumberId = "private", PhoneNumber = _item.TargetAddress,
+					Status = (int)DepartmentPhoneNumberStatuses.Active, VoiceCapable = true
+				};
+				_phoneNumbers.Setup(s => s.GetByNumberAsync(number.PhoneNumber)).ReturnsAsync(number);
+				var inbound = new Mock<IDispatcherInboundVoiceHandler>();
+				inbound.Setup(h => h.GetPrivateRouteAsync(number, true)).ReturnsAsync(new DispatcherDeskConfig
+					{ Enabled = true, RoutePrivateNumberVoice = true, RouteVoice = true });
+				var leg = new HostedVoiceLeg(DepartmentId, number.DepartmentPhoneNumberId, account, call, _item.SourceAddress, number.PhoneNumber);
+				var profile = new HostedVoiceProfile(DepartmentId, leg.NumberId, "es", "en", new("Consent", clip), null, [], []);
+				var now = DateTimeOffset.UtcNow;
+				var notice = new HostedVoiceIntakeReceipt(leg, 2, 1, "profile", profile, HostedVoiceStep.ProcessingNotice,
+					new string('a', 32), 0, now.AddMinutes(2), now, Answers: []) { OverflowItemId = ItemId };
+				var voice = new Mock<IHostedDispatchVoiceIntakeService>();
+				voice.Setup(s => s.OfferOverflowAsync(leg, ItemId, It.IsAny<CancellationToken>(), true)).ReturnsAsync(notice);
+				_hostedVoice = new HostedDispatchVoiceCallFlow(voice.Object, _phoneNumbers.Object, inbound.Object, _privateVoice.Object, null, null);
+
+				var twiml = Content(await Controller(("CallSid", call), ("AccountSid", account), ("From", leg.From), ("To", leg.To),
+					("QueueResult", outcome)).EnqueueAction(ItemId));
+
+				twiml.Should().NotContain("<Say");
+				if (guided)
+					twiml.Should().Contain(clip).And.Contain("PrivateVoiceAssistanceConsent");
+				else
+					twiml.Should().Contain("<Dial").And.Contain(fallback);
+				voice.Verify(s => s.OfferOverflowAsync(leg, ItemId, It.IsAny<CancellationToken>(), true), guided ? Times.Once() : Times.Never());
+			}
+			finally
+			{
+				(HostedDispatchLanguageConfig.Enabled, HostedDispatchLanguageConfig.GuidedVoiceAssistanceEnabled,
+					HostedDispatchLanguageConfig.DeepgramKey, NumberProviderConfig.TwilioAccountSid, IntakeConfig.PrivateDeskVoiceEnabled,
+					SystemBehaviorConfig.ResgridApiBaseUrl) = previous;
+			}
+		}
 
 		[Test, NonParallelizable]
 		public async System.Threading.Tasks.Task Failed_alternate_with_no_desk_item_accepts_only_the_confirmed_callers_callback()
@@ -221,14 +282,17 @@ namespace Resgrid.Tests.Web.Services
 			twiml.Should().NotContain("<Dial").And.NotContain(_item.PrivateVoiceFallbackNumber);
 		}
 
-		[Test]
-		public async System.Threading.Tasks.Task A_site_alternate_can_try_central_once_and_never_redials_after_a_bridge()
+		[TestCase(false)]
+		[TestCase(true)]
+		public async System.Threading.Tasks.Task A_site_alternate_can_try_central_once_and_never_redials_after_a_bridge(bool linkedReport)
 		{
 			const string siteNumber = "+15559990002";
 			_item.PrivateVoiceFallbackNumber = "+15559990001";
 			_item.PrivateVoiceSiteRouting = System.Text.Json.JsonSerializer.Serialize(new PrivateDispatchSiteRoute
 				{ Digit = 1, Name = "East", PrimaryGroupId = 12, StaffedNumber = siteNumber });
-			_item.State = (int)DispatcherQueueItemStates.Overflowed;
+			_item.State = (int)(linkedReport ? DispatcherQueueItemStates.Queued : DispatcherQueueItemStates.Overflowed);
+			_item.CallId = linkedReport ? 123 : null;
+			_item.OverflowedOn = DateTime.UtcNow;
 			_phoneNumbers.Setup(x => x.GetByNumberAsync(_item.TargetAddress)).ReturnsAsync(new DepartmentPhoneNumber
 			{
 				DepartmentId = DepartmentId, Status = (int)DepartmentPhoneNumberStatuses.Active, VoiceCapable = true

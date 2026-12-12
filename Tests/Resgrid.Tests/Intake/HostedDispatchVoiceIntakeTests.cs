@@ -40,10 +40,16 @@ public sealed class HostedDispatchVoiceIntakeTests
 	private (bool Captions, bool Speak, bool Conference) _previousLive;
 	private (string Region, string Key) _previousSpeech;
 	private HostedVoiceProfile _profile;
+	private ProfileClock _clock;
+	private Mock<IHostedCarrierRecordingService> _carrier;
+	private (bool Enabled, string Es, int Retention, int Lead, bool GlobalRecording) _carrierSettings;
 
 	[SetUp]
 	public void SetUp()
 	{
+		_carrierSettings = (HostedDispatchLanguageConfig.CarrierRecordingEnabled, HostedDispatchLanguageConfig.CarrierRecordingNoticeSpanishUrl,
+			HostedDispatchLanguageConfig.CarrierRecordingRetentionHours, HostedDispatchLanguageConfig.CarrierRecordingAlertLeadHours, IntakeConfig.VoiceRecordingEnabled);
+		HostedDispatchLanguageConfig.CarrierRecordingEnabled = false;
 		_previous = (HostedDispatchLanguageConfig.Enabled, HostedDispatchLanguageConfig.GuidedVoiceAssistanceEnabled,
 			HostedDispatchLanguageConfig.ApprovedVoiceProfilesJson, NumberProviderConfig.TwilioAccountSid, IntakeConfig.Enabled);
 		_previousLive = (HostedDispatchLanguageConfig.LiveCaptionsEnabled, HostedDispatchLanguageConfig.SpokenRepliesEnabled, IntakeConfig.PrivateDeskConferenceEnabled);
@@ -75,7 +81,7 @@ public sealed class HostedDispatchVoiceIntakeTests
 		var numbers = new Mock<IDepartmentPhoneNumbersService>();
 		numbers.Setup(x => x.GetByNumberAsync(Leg.To)).ReturnsAsync(new DepartmentPhoneNumber
 		{
-			DepartmentId = 41, DepartmentPhoneNumberId = Leg.NumberId, Status = (int)DepartmentPhoneNumberStatuses.Active, VoiceCapable = true
+			DepartmentId = 41, DepartmentPhoneNumberId = Leg.NumberId, Status = (int)DepartmentPhoneNumberStatuses.Active, VoiceCapable = true, VoiceRecordingEnabled = true
 		});
 		_evidence = [];
 		_ledger = new Mock<IHostedDispatchLanguageEvidenceRepository>();
@@ -98,6 +104,10 @@ public sealed class HostedDispatchVoiceIntakeTests
 		channels.Setup(x => x.GetLiveByAddressAsync((int)IntakeChannelTypes.Voice, Leg.To)).ReturnsAsync(new IntakeChannel { DepartmentId = 41, IsEnabled = true });
 		var profiles = new Mock<IHostedDispatchVoiceProfileService>();
 		profiles.Setup(x => x.ReadPublishedAsync(41, Leg.NumberId, It.IsAny<CancellationToken>())).ReturnsAsync((HostedVoiceProfile[])null);
+		profiles.Setup(x => x.EffectiveRecognitionTermsAsync(It.IsAny<int>(), It.IsAny<HostedVoiceProfile>(),
+				It.IsAny<PrivateDispatchSiteRoute>(), It.IsAny<string>(), It.IsAny<DateTimeOffset>(), It.IsAny<CancellationToken>()))
+			.ReturnsAsync((int _, HostedVoiceProfile profile, PrivateDispatchSiteRoute site, string question, DateTimeOffset now, CancellationToken _) =>
+				HostedVoiceProfiles.RecognitionTerms(profile, site, question, now));
 		_starts = new Mock<IVoiceIntakeSessionsRepository>();
 		_starts.Setup(x => x.TryReserveHostedStartAsync(Leg.DepartmentId, Leg.CallSid, It.IsAny<DateTime>(), It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
 		_intake = new Mock<IIntakeService>();
@@ -105,18 +115,228 @@ public sealed class HostedDispatchVoiceIntakeTests
 		_routing = new Mock<IDispatcherRoutingService>();
 		_items = new Mock<IDispatcherQueueItemsRepository>();
 		_access = new Mock<IDispatchAccessService>();
+		_clock = new ProfileClock(DateTimeOffset.UtcNow);
+		_carrier = new Mock<IHostedCarrierRecordingService>();
 		_service = new HostedDispatchVoiceIntakeService(approvals.Object, _ledger.Object, new EncryptionService(), presence.Object,
 			_routing.Object, entry.Object, numbers.Object, profiles.Object, new(() => _calls.Object), channels.Object,
-			TimeProvider.System, _items.Object, _access.Object, _starts.Object, new(() => _intake.Object));
+			_clock, _items.Object, _access.Object, _starts.Object, new(() => _intake.Object), new(() => _carrier.Object));
 	}
 
 	[TearDown]
 	public void Restore()
 	{
+		(HostedDispatchLanguageConfig.CarrierRecordingEnabled, HostedDispatchLanguageConfig.CarrierRecordingNoticeSpanishUrl,
+			HostedDispatchLanguageConfig.CarrierRecordingRetentionHours, HostedDispatchLanguageConfig.CarrierRecordingAlertLeadHours, IntakeConfig.VoiceRecordingEnabled) = _carrierSettings;
 		(HostedDispatchLanguageConfig.Enabled, HostedDispatchLanguageConfig.GuidedVoiceAssistanceEnabled,
 			HostedDispatchLanguageConfig.ApprovedVoiceProfilesJson, NumberProviderConfig.TwilioAccountSid, IntakeConfig.Enabled) = _previous;
 		(HostedDispatchLanguageConfig.LiveCaptionsEnabled, HostedDispatchLanguageConfig.SpokenRepliesEnabled, IntakeConfig.PrivateDeskConferenceEnabled) = _previousLive;
 		(HostedDispatchLanguageConfig.AzureSpeechRegion, HostedDispatchLanguageConfig.AzureSpeechKey) = _previousSpeech;
+	}
+
+	[TestCase("1")]
+	[TestCase("2")]
+	public async Task Carrier_recording_has_a_separate_pinned_notice_and_can_recover_an_audio_only_report(string choice)
+	{
+		HostedDispatchLanguageConfig.CarrierRecordingEnabled = true;
+		HostedDispatchLanguageConfig.CarrierRecordingRetentionHours = 72;
+		HostedDispatchLanguageConfig.CarrierRecordingAlertLeadHours = 24;
+		HostedDispatchLanguageConfig.CarrierRecordingNoticeSpanishUrl = "https://audio.example/carrier-es.wav";
+		IntakeConfig.VoiceRecordingEnabled = true;
+		_approval = _approval with { Qualification = _approval.Qualification with { CarrierRecordingAllowed = true } };
+		PrepareReport();
+
+		var processing = await _service.OfferAsync(Leg, "es", Ct);
+		var answerRecording = await _service.ConfirmAsync(Leg, processing.Challenge, "1", Ct);
+		var carrierNotice = await _service.ConfirmAsync(Leg, answerRecording.Challenge, "1", Ct);
+
+		carrierNotice.Step.Should().Be(HostedVoiceStep.CarrierRecordingNotice);
+		carrierNotice.CarrierRecordingNotice.Should().Be(new HostedVoiceNotice(HostedVoiceConsentCopy.CarrierRecording("es"),
+			"https://audio.example/carrier-es.wav"));
+		carrierNotice.CarrierRecordingConsentRevision.Should().BeNull();
+		var next = await _service.ConfirmAsync(Leg, carrierNotice.Challenge, choice, Ct);
+		next.Step.Should().Be(HostedVoiceStep.Ready);
+		next.CarrierRecordingConsentRevision.Should().Be(choice == "1" ? next.Revision : (int?)null);
+		(await _service.ConfirmAsync(Leg, carrierNotice.Challenge, "1", Ct)).Should().BeNull();
+
+		await _service.StopAsync(next with { Choice = "OriginalOnly" }, Ct);
+		_carrier.Verify(x => x.WithdrawAsync(Leg, "Reporter", It.IsAny<CancellationToken>()), choice == "1" ? Times.Once() : Times.Never());
+		if (choice == "1")
+		{
+			var carried = await _service.RecoverCarrierReportAsync(Leg.DepartmentId, Account, Call, next.Revision, Ct);
+			carried.Should().Be(90);
+			(await _service.RecoverCarrierReportAsync(Leg.DepartmentId, Account, Call, next.Revision, Ct)).Should().Be(90);
+			var stored = await _service.ReadAsync(Leg, Ct);
+			stored.HasCarrierAudio.Should().BeTrue();
+			stored.Answers.Should().BeEmpty();
+			_ledger.Verify(x => x.TryAppendAsync(It.Is<HostedDispatchLanguageEvidenceRow>(row =>
+				row.SubjectKey == "voice/" + Call && row.NextGuidedReportAttemptOnUtc != null), null, Ct), Times.Once);
+		}
+		else
+			(await _service.RecoverCarrierReportAsync(Leg.DepartmentId, Account, Call, next.Revision, Ct)).Should().BeNull();
+		_intake.Verify(x => x.ReceiveAsync(It.Is<IntakeEnvelope>(request => request.ProviderMessageId == Call), It.IsAny<CancellationToken>()),
+			choice == "1" ? Times.Once() : Times.Never());
+	}
+
+	[Test]
+	public async Task Live_first_holds_the_entry_profile_until_the_verified_desk_overflow()
+	{
+		var site = new PrivateDispatchSiteRoute { Digit = 3, Name = "North", PrimaryGroupId = 7 };
+		var otherSite = site with { Name = "South" };
+		var north = HostedVoiceSiteScope.FromRoute(site);
+		_clock.Now = new DateTimeOffset(2026, 12, 12, 7, 59, 0, TimeSpan.Zero);
+		_approval = _approval with { Qualification = _approval.Qualification with { ExpiresOnUtc = _clock.Now.AddHours(1) } };
+		var schedule = new HostedVoiceSchedule("America/Los_Angeles", [DayOfWeek.Friday], new(22, 0), new(0, 0),
+			new(2026, 12, 11), new(2026, 12, 11));
+		var scheduled = _profile with
+		{
+			Id = Guid.NewGuid().ToString("N"), Routing = new(north, schedule, HostedVoiceRoutingMode.LiveFirst, 1),
+			ScopedKeyterms =
+			[
+				new(north, null, ["Puerta norte"]), new(null, "location", ["Nivel Quince", "Andamio"]),
+				new(north, "matter", ["Grúa"])
+			]
+		};
+		ApproveProfiles(_profile, scheduled);
+		_available.Add(new DispatcherDeskMember { HasVoiceEndpoint = true, LanguageProfile = new() { SpokenLanguages = ["es"] }, DispatchTeamIds = [7] });
+		var entry = await _service.OfferAsync(Leg, "es", Ct, site: site);
+		entry.Step.Should().Be(HostedVoiceStep.AwaitingLiveOverflow);
+		entry.Profile.Id.Should().Be(scheduled.Id);
+		(await _service.OfferOverflowAsync(Leg, "desk", Ct)).Should().BeNull();
+		var queue = new DispatcherQueueItem
+		{
+			DispatcherQueueItemId = "desk", DepartmentId = Leg.DepartmentId, Kind = (int)DispatcherQueueItemKinds.Voice,
+			SourceAddress = Leg.From, TargetAddress = Leg.To, ExternalReference = Call, ReporterLanguage = "es",
+			State = (int)DispatcherQueueItemStates.Accepted, AssignedUserId = "matched", PrivateVoiceFallbackNumber = "+15555550201",
+			PrivateVoiceSiteRouting = JsonSerializer.Serialize(site)
+		};
+		_routing.Setup(x => x.GetItemByExternalReferenceAsync(Call)).ReturnsAsync(queue);
+		(await _service.OfferOverflowAsync(Leg, "desk", Ct)).Should().BeNull("a live dispatcher still owns the caller");
+		_starts.Verify(x => x.TryReserveHostedStartAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<DateTime>(),
+			It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Never);
+
+		_available.Clear();
+		_clock.Now = _clock.Now.AddMinutes(2);
+		queue.State = (int)DispatcherQueueItemStates.Overflowed;
+		queue.OverflowedOn = _clock.Now.UtcDateTime;
+		queue.AssignedUserId = null;
+		queue.PrivateVoiceSiteRouting = JsonSerializer.Serialize(otherSite);
+		(await _service.OfferOverflowAsync(Leg, "desk", Ct)).Should().BeNull("the overflow must belong to the selected site");
+		queue.PrivateVoiceSiteRouting = JsonSerializer.Serialize(site);
+		(await _service.OfferOverflowAsync(Leg, "another-item", Ct)).Should().BeNull();
+		var notice = await _service.OfferOverflowAsync(Leg, "desk", Ct);
+		notice.Step.Should().Be(HostedVoiceStep.ProcessingNotice);
+		notice.Profile.Id.Should().Be(scheduled.Id, "the caller entered during the previous schedule");
+		notice.Challenge.Should().NotBe(entry.Challenge);
+		(await _service.OfferOverflowAsync(Leg, "desk", Ct)).Revision.Should().Be(notice.Revision);
+		var recording = await _service.ConfirmAsync(Leg, notice.Challenge, "1", Ct);
+		var ready = await _service.ConfirmAsync(Leg, recording.Challenge, "1", Ct);
+		var stream = await ClaimAsync(ready);
+
+		stream.Receipt.RequestedKeyterms.Should().Equal("Nivel quince", "Puerta norte", "Andamio");
+		(await _service.OfferOverflowAsync(Leg, "desk", Ct)).Revision.Should().Be(stream.Receipt.Revision,
+			"a duplicate overflow cannot restart an active questionnaire");
+		(await _service.MayProcessAsync(stream.Receipt, Ct)).Should().BeTrue();
+	}
+
+	[Test]
+	public async Task Scoped_terms_follow_each_question_and_require_keyword_permission()
+	{
+		var site = new PrivateDispatchSiteRoute { Digit = 3, Name = "North", PrimaryGroupId = 7 };
+		var south = HostedVoiceSiteScope.FromRoute(site with { Digit = 4, Name = "South" });
+		ApproveProfiles(_profile with
+		{
+			ScopedKeyterms =
+			[
+				new(HostedVoiceSiteScope.FromRoute(site), null, ["Puerta norte"]), new(south, null, ["Puerta sur"]),
+				new(null, "location", ["Andamio"]), new(null, "matter", ["Grúa"])
+			]
+		});
+		var offer = await _service.OfferAsync(Leg, "es", Ct, site: site);
+		var recording = await _service.ConfirmAsync(Leg, offer.Challenge, "1", Ct);
+		var first = await _service.ConfirmAsync(Leg, recording.Challenge, "1", Ct);
+		var firstStream = await ClaimAsync(first);
+		firstStream.Receipt.RequestedKeyterms.Should().Equal("Nivel quince", "Puerta norte", "Andamio");
+		var capture = await _service.CaptureAsync(firstStream.Receipt, "Nivel quince", [255], Ct);
+		(await _service.SaveTranslationAsync(capture, "Level fifteen", Ct)).Should().BeTrue();
+		var second = await _service.AdvanceAsync(Leg, capture.Challenge, Ct);
+		var secondStream = await _service.ClaimAsync(Leg.DepartmentId, Account, Call, "MZ22222222222222222222222222222222", second.Challenge, Ct);
+		secondStream.Receipt.RequestedKeyterms.Should().Equal("Nivel quince", "Puerta norte", "Grúa");
+		_approval = _approval with { Purposes = HostedDispatchLanguagePurposes.GuidedVoice };
+		(await _service.MayProcessAsync(secondStream.Receipt, Ct)).Should().BeFalse();
+	}
+
+	private void ApproveProfiles(params HostedVoiceProfile[] profiles)
+	{
+		var package = HostedVoiceProfiles.Order(profiles);
+		HostedDispatchLanguageConfig.ApprovedVoiceProfilesJson = JsonSerializer.Serialize(package);
+		_approval = _approval with { Qualification = _approval.Qualification with
+		{
+			PublishedProfileReference = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(package)))
+		} };
+	}
+
+	private sealed class ProfileClock(DateTimeOffset now) : TimeProvider
+	{
+		public DateTimeOffset Now { get; set; } = now;
+		public override DateTimeOffset GetUtcNow() => Now;
+	}
+
+	[Test]
+	public async Task An_overflow_with_unavailable_media_keeps_the_staffed_route_on_retry()
+	{
+		ApproveProfiles(_profile with { Routing = new(null, null, HostedVoiceRoutingMode.LiveFirst, 0) });
+		await _service.OfferAsync(Leg, "es", Ct);
+		_routing.Setup(x => x.GetItemByExternalReferenceAsync(Call)).ReturnsAsync(new DispatcherQueueItem
+		{
+			DispatcherQueueItemId = "desk", DepartmentId = Leg.DepartmentId, Kind = (int)DispatcherQueueItemKinds.Voice,
+			SourceAddress = Leg.From, TargetAddress = Leg.To, ExternalReference = Call, ReporterLanguage = "es",
+			State = (int)DispatcherQueueItemStates.Overflowed, OverflowedOn = _clock.Now.UtcDateTime,
+			PrivateVoiceFallbackNumber = "+15555550201"
+		});
+
+		var unavailable = await _service.OfferOverflowAsync(Leg, "desk", Ct, guidedMediaAvailable: false);
+		var retry = await _service.OfferOverflowAsync(Leg, "desk", Ct);
+
+		unavailable.Should().BeNull();
+		retry.Should().BeNull();
+		(await _service.ReadAsync(Leg, Ct)).Step.Should().Be(HostedVoiceStep.OriginalOnly);
+	}
+
+	[Test]
+	public void Site_precedence_and_overnight_schedules_are_deterministic()
+	{
+		var site = new PrivateDispatchSiteRoute { Digit = 3, Name = "North", PrimaryGroupId = 7 };
+		var siteScope = HostedVoiceSiteScope.FromRoute(site);
+		var overnight = new HostedVoiceSchedule("America/Los_Angeles", [DayOfWeek.Friday], new(22, 0), new(6, 0),
+			new(2026, 12, 11), new(2026, 12, 11));
+		overnight.IsValid().Should().BeTrue();
+		var globalScheduled = _profile with { Id = Guid.NewGuid().ToString("N"), Routing = new(null, overnight, HostedVoiceRoutingMode.GuidedFirst, 99) };
+		var siteDefault = _profile with { Id = Guid.NewGuid().ToString("N"), Routing = new(siteScope, null, HostedVoiceRoutingMode.GuidedFirst, 99) };
+		var siteScheduled = _profile with { Id = Guid.NewGuid().ToString("N"), Routing = new(siteScope, overnight, HostedVoiceRoutingMode.LiveFirst, 1) };
+		var higherPriority = siteScheduled with { Id = Guid.NewGuid().ToString("N"), Routing = siteScheduled.Routing with { Priority = 2 } };
+		var profiles = new[] { higherPriority, _profile, globalScheduled, siteScheduled, siteDefault };
+
+		var afterMidnight = new DateTimeOffset(2026, 12, 12, 11, 0, 0, TimeSpan.Zero);
+		var end = new DateTimeOffset(2026, 12, 12, 14, 0, 0, TimeSpan.Zero);
+		var otherSite = site with { PrimaryGroupId = 9 };
+
+		HostedVoiceProfiles.Select(profiles, "es", site, afterMidnight).Should().BeSameAs(higherPriority);
+		HostedVoiceProfiles.Select(profiles, "es", site, end).Should().BeSameAs(siteDefault);
+		HostedVoiceProfiles.Select(profiles, "es", otherSite, afterMidnight).Should().BeSameAs(globalScheduled);
+		HostedVoiceProfiles.Select(profiles, "es", null, end).Should().BeSameAs(_profile);
+	}
+
+	[Test]
+	public async Task A_profile_with_an_over_budget_combined_keyword_set_cannot_be_offered()
+	{
+		ApproveProfiles(_profile with
+		{
+			Keyterms = Enumerable.Range(1, 4).Select(number => number + new string('a', 79)).ToArray(),
+			ScopedKeyterms = [new(null, "location", ["1" + new string('b', 79), "2" + new string('b', 79)])]
+		});
+
+		(await _service.OfferAsync(Leg, "es", Ct)).Should().BeNull();
+		_evidence.Should().BeEmpty();
 	}
 
 	[Test]

@@ -14,6 +14,7 @@ using Resgrid.Model;
 using Resgrid.Model.Providers;
 using Resgrid.Model.Repositories;
 using Resgrid.Model.Services;
+using Resgrid.Services;
 
 namespace Resgrid.Web.Services.Twilio;
 
@@ -44,12 +45,14 @@ public sealed class HostedDispatchVoiceReplies(IHostedDispatchVoiceIntakeService
 			return null;
 
 		var id = Guid.NewGuid().ToString("N");
+		var now = clock.GetUtcNow();
 		var draft = new Reply(id, actor.DepartmentId, itemId, actor.UserId, current.Bridge.ConferenceSid, current.Item.ExternalReference,
-			current.Bridge.OwnerLeg, current.Grant.Revision, 1, text, Notice(locale), clock.GetUtcNow().AddMinutes(2));
+			current.Bridge.OwnerLeg, current.Grant.Revision, 1, text, Notice(locale), now.AddMinutes(2),
+			OperatorAcknowledgedOnUtc: now, ConfirmedNoImmediateThreat: true, DisclosureVersion: HostedDispatchLanguageDisclosure.Version);
 		if (!await AppendAsync(draft, token) || !Matches(current, await CurrentAsync(actor, itemId, token)))
 			return null;
 		var output = await translator.TranslateRegionalAsync(new(text, current.Receipt.Profile.DispatcherLanguage, current.Receipt.Profile.Language,
-			current.Grant.Qualification.AzureTranslatorRegion, id, actor.DepartmentId), token);
+			current.Grant.Qualification.AzureTranslatorRegion, id, actor.DepartmentId, HostedDispatchUsageKind.ReplyTranslationCharacters), token);
 		if (string.IsNullOrWhiteSpace(output) || output.Length > 300 || !Matches(current, await CurrentAsync(actor, itemId, token)))
 			return null;
 
@@ -382,7 +385,8 @@ public sealed class HostedDispatchVoiceReplies(IHostedDispatchVoiceIntakeService
 			return null;
 
 		var item = await items.GetItemAsync(itemId);
-		if (item?.IsPrivateVoice != true || item.DepartmentId != actor.DepartmentId || item.AssignedUserId != actor.UserId ||
+		if (item?.IsPrivateVoice != true || item.DepartmentId != actor.DepartmentId ||
+			!string.Equals(item.AssignedUserId, actor.UserId, StringComparison.OrdinalIgnoreCase) ||
 			item.State != (int)DispatcherQueueItemStates.Accepted || item.PrivateVoiceConferenceState == null ||
 			item.PrivateVoiceHandoffExpiresOn > clock.GetUtcNow().UtcDateTime)
 			return null;
@@ -396,14 +400,16 @@ public sealed class HostedDispatchVoiceReplies(IHostedDispatchVoiceIntakeService
 		var leg = new HostedVoiceLeg(item.DepartmentId, number.DepartmentPhoneNumberId, NumberProviderConfig.TwilioAccountSid,
 			item.ExternalReference, item.SourceAddress, item.TargetAddress);
 		var receipt = await intake.ReadAsync(leg, token);
+		var consentMinutes = Math.Clamp(HostedDispatchLanguageConfig.LiveAssistanceConsentMinutes, 1, 240);
 		if (receipt?.IsLiveAssistanceReady != true || !(captions ? receipt.LiveCaptionsAllowed : receipt.SpokenRepliesAllowed) ||
-			receipt.RecordedOnUtc.AddMinutes(15) <= clock.GetUtcNow() || receipt.Profile.Language != item.ReporterLanguage)
+			receipt.RecordedOnUtc.AddMinutes(consentMinutes) <= clock.GetUtcNow() || receipt.Profile.Language != item.ReporterLanguage)
 			return null;
 
 		var grant = await approvals.GetCurrentGrantAsync(item.DepartmentId, number.DepartmentPhoneNumberId, token);
-		if (grant?.Revision != receipt.ApprovalRevision || grant.Qualification.PublishedProfileReference != receipt.ProfileDigest ||
+		if (grant == null || grant.Revision < receipt.ApprovalRevision ||
 			!grant.Purposes.HasFlag(captions
-				? HostedDispatchLanguagePurposes.LiveCaptions : HostedDispatchLanguagePurposes.SpokenReplies))
+				? HostedDispatchLanguagePurposes.LiveCaptions : HostedDispatchLanguagePurposes.SpokenReplies) ||
+			await approvals.HasWithdrawalSinceAsync(item.DepartmentId, receipt.ApprovalRevision, grant.Revision, token))
 			return null;
 		if (captions
 			? !string.Equals(grant.Qualification.DeepgramRegion, HostedDispatchLanguageConfig.DeepgramRegion, StringComparison.OrdinalIgnoreCase) ||
@@ -412,7 +418,7 @@ public sealed class HostedDispatchVoiceReplies(IHostedDispatchVoiceIntakeService
 				string.IsNullOrWhiteSpace(HostedDispatchLanguageConfig.AzureSpeechKey))
 			return null;
 		var board = await presence.GetDeskAsync(actor.DepartmentId, clock.GetUtcNow().UtcDateTime);
-		var owner = board?.Members.FirstOrDefault(member => member.UserId == actor.UserId);
+		var owner = board?.Members.FirstOrDefault(member => string.Equals(member.UserId, actor.UserId, StringComparison.OrdinalIgnoreCase));
 		if (owner is not { IsOnDuty: true, LanguageCoverageKnown: true } ||
 			DispatcherLanguageRules.Weight(owner.LanguageProfile, DispatcherQueueItemKinds.Voice, receipt.Profile.Language) > 0)
 			return null;
@@ -496,5 +502,11 @@ public sealed class HostedDispatchVoiceReplies(IHostedDispatchVoiceIntakeService
 		string DispatcherLeg, int ApprovalRevision, int Revision, string Original, string Notice, DateTimeOffset ExpiresOnUtc,
 		string Translation = null, byte[] Audio = null, DateTimeOffset? FetchedOnUtc = null, HostedVoicePlaybackState? Playback = null,
 		DateTimeOffset? PlaybackDeadline = null, string AudioUrl = null, string AudioDigest = null, int? ChunkIndex = null, int CompletedChunks = 0, int? AudioLength = null,
-		string PreparationId = null);
+		string PreparationId = null,
+		[property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+		DateTimeOffset? OperatorAcknowledgedOnUtc = null,
+		[property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+		bool? ConfirmedNoImmediateThreat = null,
+		[property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+		string DisclosureVersion = null);
 }

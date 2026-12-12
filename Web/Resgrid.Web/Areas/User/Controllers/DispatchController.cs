@@ -4216,7 +4216,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 		public async Task<IActionResult> GetCallFile(int callAttachmentId)
 		{
 			var attachment = await _callsService.GetCallAttachmentAsync(callAttachmentId);
-			if (attachment?.Call == null || attachment.IsDeleted || attachment.Data == null)
+			if (attachment?.Call == null || attachment.IsRestrictedVoiceFile || attachment.IsDeleted || attachment.Data == null)
 				return NotFound();
 
 			if (attachment.Call.DepartmentId != DepartmentId)
@@ -4296,7 +4296,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var callAttachment = await _callsService.GetCallAttachmentAsync(attachmentId);
 
 			if (callAttachment == null || callAttachment.CallId != callId || callAttachment.Call == null ||
-				callAttachment.IsDeleted || callAttachment.Data == null)
+				callAttachment.IsRestrictedVoiceFile || callAttachment.IsDeleted || callAttachment.Data == null)
 				return NotFound();
 
 			// Authorized when the caller is an authenticated member of the call's department,

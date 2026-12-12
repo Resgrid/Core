@@ -36,11 +36,15 @@ namespace Resgrid.Model.Services
 
 		/// <summary>
 		/// Texts an instruction block of the case (an instruction step marked for the caller, or the outcome's post-dispatch instructions) to
-		/// the caller over the call's open intake SMS thread, as the connected dispatcher. Text only; the message is logged on the call (the
+		/// the caller over the selected open intake SMS thread, as the connected dispatcher. When there are several open SMS threads,
+		/// <paramref name="conversationId"/> is required. Text only; the message is logged on the call (the
 		/// thread's call note and the case record) and audited. Refused when the call has no open SMS thread, the texter opted out, or
 		/// another dispatcher holds the thread.
 		/// </summary>
 		Task<ProtocolCaseUpdateResult> SendCallerInstructionAsync(int departmentId, int callId, int callProtocolId, string nodeKey, string userId,
+			CancellationToken cancellationToken = default, string conversationId = null);
+
+		Task<IReadOnlyList<ProtocolSmsThread>> GetCallerInstructionThreadsAsync(int departmentId, int callId, string userId,
 			CancellationToken cancellationToken = default);
 
 		/// <summary>
@@ -77,7 +81,9 @@ namespace Resgrid.Model.Services
 		HeldByAnotherDispatcher = 8,
 		SendFailed = 9,
 		/// <summary>ADP catalog 39: the case is sealed and the dispatcher holds no protected-data grant; step up and retry.</summary>
-		ProtectedDataRequired = 10
+		ProtectedDataRequired = 10,
+		ThreadSelectionRequired = 11,
+		SubmissionUnconfirmed = 12
 	}
 
 	public sealed class ProtocolCaseUpdateResult
@@ -85,11 +91,14 @@ namespace Resgrid.Model.Services
 		public ProtocolCaseUpdateOutcomes Outcome { get; set; }
 		public CallProtocol CallProtocol { get; set; }
 		public CallProtocolCase Case { get; set; }
+		public IReadOnlyList<ProtocolSmsThread> SmsThreads { get; set; }
 
 		public bool Succeeded => Outcome == ProtocolCaseUpdateOutcomes.Done;
 
 		public static ProtocolCaseUpdateResult Of(ProtocolCaseUpdateOutcomes outcome) => new ProtocolCaseUpdateResult { Outcome = outcome };
 	}
+
+	public sealed record ProtocolSmsThread(string ConversationId, string MaskedRecipient, DateTime StartedOnUtc, string ReplyReference);
 
 	/// <summary>
 	/// The Enhanced AI protocol suggestion (Protocols P4) on the intake desk seam: reads the call's text or its intake SMS thread, suggests

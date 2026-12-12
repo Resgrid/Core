@@ -1,4 +1,11 @@
 using System;
+using System.Text;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc;
+using Moq;
+using Resgrid.Framework;
+using Resgrid.Model;
+using Resgrid.Model.Services;
 using FluentAssertions;
 using NUnit.Framework;
 using Resgrid.Config;
@@ -48,6 +55,25 @@ namespace Resgrid.Tests.Web.Services
 
 			SecurityConfig.AllowLegacySignedFileLinks = false;
 			CallFilesController.TryValidateSignedFileQuery("42|17", out _, out _).Should().BeFalse();
+		}
+
+		[TestCase(true, false)]
+		[TestCase(false, true)]
+		public async Task Signed_get_and_head_refuse_restricted_recordings(bool verified, bool unverified)
+		{
+			var calls = new Mock<ICallsService>(MockBehavior.Strict);
+			calls.Setup(service => service.GetCallAttachmentAsync(17)).ReturnsAsync(new CallAttachment
+			{
+				CallAttachmentId = 17, CallId = 51, FileName = "call.mp3", Data = [1, 2],
+				IsPrivateVoiceRecording = verified, IsUnverifiedVoiceRecording = unverified
+			});
+			var controller = new CallFilesController(calls.Object, null, null, null, null, null);
+			var query = Convert.ToBase64String(Encoding.UTF8.GetBytes(SymmetricEncryption.Encrypt(
+				$"42|17|{DateTime.UtcNow.AddHours(1).Ticks}", SystemBehaviorConfig.ExternalLinkUrlParamPassphrase)));
+
+			(await controller.GetFile(query)).Should().BeOfType<NotFoundResult>();
+			(await controller.GetFileHead(query)).Should().BeOfType<NotFoundResult>();
+			calls.Verify(service => service.GetCallAttachmentAsync(17), Times.Exactly(2));
 		}
 
 		[TestCase(null)]

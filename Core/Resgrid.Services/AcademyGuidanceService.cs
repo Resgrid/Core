@@ -12,6 +12,8 @@ using Resgrid.Model.Academy;
 using Resgrid.Model.AdminAssist;
 using Resgrid.Model.Lms;
 using Resgrid.Model.Repositories;
+using Resgrid.Model.ReleaseNotes;
+using Resgrid.Services.ReleaseNotes;
 using Resgrid.Model.Services;
 
 namespace Resgrid.Services
@@ -41,9 +43,10 @@ namespace Resgrid.Services
 		private readonly IAuthorizationService _authorization;
 		private readonly IAdminAssistReferenceSearch _reference;
 		private readonly IAdminAssistCatalog _catalog;
+		private readonly IReleaseNotesService _releaseNotes;
 
 		public AcademyGuidanceService(IAcademyGuidanceStatesRepository states, ILmsEntitlementService entitlements, IDispatchAccessService dispatch,
-			IAuthorizationService authorization, IAdminAssistReferenceSearch reference, IAdminAssistCatalog catalog)
+			IAuthorizationService authorization, IAdminAssistReferenceSearch reference, IAdminAssistCatalog catalog, IReleaseNotesService releaseNotes = null)
 		{
 			_states = states;
 			_entitlements = entitlements;
@@ -51,6 +54,7 @@ namespace Resgrid.Services
 			_authorization = authorization;
 			_reference = reference;
 			_catalog = catalog;
+			_releaseNotes = releaseNotes;
 		}
 
 		private static bool Valid(AcademyGuidanceActor actor) => actor != null && actor.DepartmentId > 0 && !string.IsNullOrWhiteSpace(actor.UserId);
@@ -231,7 +235,14 @@ namespace Resgrid.Services
 			}
 			if (key.StartsWith(AcademyManifests.WhatsNewKeyPrefix, StringComparison.OrdinalIgnoreCase))
 			{
-				var release = AcademyManifests.FindRelease(key.Substring(AcademyManifests.WhatsNewKeyPrefix.Length));
+				var number = key.Substring(AcademyManifests.WhatsNewKeyPrefix.Length);
+				if (ReleaseNotesService.Enabled && _releaseNotes != null)
+				{
+					var query = new ReleaseNoteQuery(ReleaseProduct.Core);
+					var history = await _releaseNotes.GetHistoryAsync(actor, query, false, cancellationToken);
+					return await _releaseNotes.MarkReadAsync(actor, query, CanonicalVersion(number), history.Generation, cancellationToken);
+				}
+				var release = AcademyManifests.FindRelease(number);
 				if (release == null)
 					return false;
 				await SaveAsync(actor, release.GuidanceKey, AcademyGuidanceStatuses.Dismissed, 1, new HashSet<string>(), cancellationToken);
@@ -282,6 +293,13 @@ namespace Resgrid.Services
 		{
 			if (!Valid(actor))
 				return null;
+			if (ReleaseNotesService.Enabled && _releaseNotes != null)
+			{
+				var history = await _releaseNotes.GetHistoryAsync(actor, new(ReleaseProduct.Core), false, cancellationToken);
+				var match = history.Releases.FirstOrDefault(r => r.Installed &&
+					(string.IsNullOrWhiteSpace(release) || r.Version == CanonicalVersion(release)));
+				return match == null ? null : ToLegacyView(match);
+			}
 			var manifest = string.IsNullOrWhiteSpace(release) ? AcademyManifests.WhatsNew.FirstOrDefault(w => w.PublishedOn <= DateTime.UtcNow) : AcademyManifests.FindRelease(release);
 			if (manifest == null)
 				return null;
@@ -289,6 +307,23 @@ namespace Resgrid.Services
 			states.TryGetValue(manifest.GuidanceKey, out var state);
 			return ToView(manifest, state, await EntitlementsAsync(actor.DepartmentId, ReleaseKeys(new[] { manifest })), Locale(actor));
 		}
+
+		private static string CanonicalVersion(string release) => release == "2026.12" ? "2026.12.1" : release;
+
+		private static AcademyWhatsNewView ToLegacyView(ReleaseView release) => new()
+		{
+			Release = release.Version == "2026.12.1" ? "2026.12" : release.Version,
+			PublishedOn = release.PublishedOn.UtcDateTime,
+			Title = release.Title,
+			Summary = release.SummaryText,
+			Minutes = release.Minutes ?? Math.Max(1, Math.Ceiling(release.Items.Sum(i =>
+				i.BodyText.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length) / 200d)),
+			Dismissed = !release.Unread,
+			Items = release.Items.Select(i => new AcademyWhatsNewItemView
+			{
+				Key = i.Key, Title = i.Title, Body = i.BodyText, PageUrl = i.PageUrl, LessonUrl = i.LessonUrl
+			}).ToList()
+		};
 
 		#endregion What's new
 
@@ -300,7 +335,23 @@ namespace Resgrid.Services
 
 			var states = await StatesAsync(actor, cancellationToken);
 			var tour = AcademyManifests.FindTour(await GetDefaultTourKeyAsync(actor));
-			var release = AcademyManifests.WhatsNew.FirstOrDefault(w => w.PublishedOn <= utcNow && w.PublishedOn > utcNow.AddDays(-WhatsNewDays));
+			var useCatalog = ReleaseNotesService.Enabled && _releaseNotes != null;
+			if (useCatalog)
+			{
+				try
+				{
+					var history = await _releaseNotes.GetHistoryAsync(actor, new(ReleaseProduct.Core), false, cancellationToken);
+					var featured = history.Releases.FirstOrDefault(r => r.Unread && r.Installed && r.FeaturedDays > 0 &&
+						r.PublishedOn.UtcDateTime.Date <= utcNow && r.PublishedOn.UtcDateTime.Date.AddDays(r.FeaturedDays) > utcNow);
+					if (featured != null)
+						view.WhatsNew = ToLegacyView(featured with { Items = featured.Items.Take(3).ToArray() });
+				}
+				catch (Exception ex) when (ex is not OperationCanceledException)
+				{
+					Logging.LogException(ex, "Could not load the featured release.");
+				}
+			}
+			var release = useCatalog ? null : AcademyManifests.WhatsNew.FirstOrDefault(w => w.PublishedOn <= utcNow && w.PublishedOn > utcNow.AddDays(-WhatsNewDays));
 			AcademyGuidanceState tourState = null, releaseState = null;
 			var tourOpen = tour != null && (!states.TryGetValue(tour.GuidanceKey, out tourState) || tourState.State == (int)AcademyGuidanceStatuses.Active || tourState.Revision < tour.Revision);
 			var releaseOpen = release != null && (!states.TryGetValue(release.GuidanceKey, out releaseState) || releaseState.State == (int)AcademyGuidanceStatuses.Active);

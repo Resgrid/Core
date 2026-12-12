@@ -76,7 +76,7 @@
   <data name="EnhancedAiFeature2" xml:space="preserve"><value>Frågor till assistenten och insatsledningstavlan</value></data>
   <data name="EnhancedAiFeature3" xml:space="preserve"><value>Utkast till rapporttexter och genomgångar för granskning</value></data>
   <data name="EnhancedAiFeature4" xml:space="preserve"><value>Larmsammanfattningar, ikappsammanfattningar och kunskapssvar med källor</value></data>
-  <data name="EnhancedAiFeature5" xml:space="preserve"><value>Endast modeller med öppna vikter; privata data skickas aldrig till moln-AI</value></data>
+  <data name="EnhancedAiFeature5" xml:space="preserve"><value>Modeller med öppna vikter på Resgrids hårdvara (valfri värdbaserad tal/översättning är separat)</value></data>
   <data name="EnhancedAiFeature6" xml:space="preserve"><value>Eller använd ert eget abonnemang hos en AI-leverantör</value></data>
   <data name="EnhancedAiNote" xml:space="preserve"><value>Faktureras månadsvis per avdelning. Inkluderar en månatlig AI-budget utan överdebitering. Alla avdelningar får gratis Admin Assist-frågor även utan tillägget.</value></data>
   <data name="DedicatedNumberTitle" xml:space="preserve"><value>Private Inbound Dispatch Number</value></data>

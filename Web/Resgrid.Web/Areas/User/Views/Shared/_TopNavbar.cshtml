@@ -183,7 +183,7 @@
                     @* Academy A3: the Help center (free keyword search over the Academy and the reference), guided tours and the release's "What's new". *@
                     <li><a asp-controller="Help" asp-action="Search" asp-route-area="User">@academyGuidanceLocalizer["MenuSearchHelp"]</a></li>
                     <li><a asp-controller="Help" asp-action="Tours" asp-route-area="User">@academyGuidanceLocalizer["MenuTours"]</a></li>
-                    <li><a asp-controller="Help" asp-action="WhatsNew" asp-route-area="User">@academyGuidanceLocalizer["MenuWhatsNew"]</a></li>
+                    @await Component.InvokeAsync("ReleaseNotesChrome", new { part = "Menu" })
                     <li role="separator" class="divider"></li>
                     <li><a href="@Resgrid.Config.SystemBehaviorConfig.HelpAndSupportUrl" target="_blank">@commonLocalizer["HelpAndSupport"]</a></li>
                     @*<li><a href="https://resgrid.wistia.com/projects/9irn4g1q8c" target="_blank">@commonLocalizer["Videos"]</a></li>*@

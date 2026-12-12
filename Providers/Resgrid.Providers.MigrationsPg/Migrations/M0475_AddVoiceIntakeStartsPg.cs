@@ -25,6 +25,7 @@ namespace Resgrid.Providers.MigrationsPg.Migrations
 
 		public override void Down()
 		{
+			Execute.Sql("DO $$ BEGIN IF EXISTS (SELECT 1 FROM voiceintakestarts) THEN RAISE EXCEPTION 'Preserve durable voice intake start counts'; END IF; END $$;");
 			Delete.Table("voiceintakestarts");
 		}
 	}

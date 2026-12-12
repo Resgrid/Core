@@ -677,4 +677,279 @@ Resgrid зберігає оригінали повідомлень, перекл
   <data name="VoiceProfile.Outcome.RecognitionFailed" xml:space="preserve"><value>Мовлення не розпізнано</value></data>
   <data name="VoiceProfile.Outcome.Unconfirmed" xml:space="preserve"><value>Не підтверджено</value></data>
   <data name="VoiceProfile.ReadbackAudio" xml:space="preserve"><value>Завантажити аудіозапис підтвердження</value></data>
+  <data name="VoiceProfile.Language" xml:space="preserve"><value>Мова</value></data>
+  <data name="VoiceProfile.AllSites" xml:space="preserve"><value>Усі об’єкти</value></data>
+  <data name="VoiceProfile.Site" xml:space="preserve"><value>Об’єкт</value></data>
+  <data name="VoiceProfile.SiteKey" xml:space="preserve"><value>Клавіша об’єкта {0}</value></data>
+  <data name="VoiceProfile.SiteNeedsReview" xml:space="preserve"><value>Перевірте клавішу об’єкта {0} перед збереженням</value></data>
+  <data name="VoiceProfile.AnyTime" xml:space="preserve"><value>У будь-який час</value></data>
+  <data name="VoiceProfile.Scheduled" xml:space="preserve"><value>За розкладом</value></data>
+  <data name="VoiceProfile.Priority" xml:space="preserve"><value>Пріоритет</value></data>
+  <data name="VoiceProfile.NewProfile" xml:space="preserve"><value>Додати профіль</value></data>
+  <data name="VoiceProfile.RoutingMode" xml:space="preserve"><value>Маршрутизація викликів</value></data>
+  <data name="VoiceProfile.Route.GuidedFirst" xml:space="preserve"><value>Автоматичні запитання перед з’єднанням із диспетчером без потрібної мови</value></data>
+  <data name="VoiceProfile.Route.LiveFirst" xml:space="preserve"><value>Спочатку диспетчер, автоматичні запитання після завершення очікування</value></data>
+  <data name="VoiceProfile.RoutingHelp" xml:space="preserve"><value>Перевага надається диспетчеру, який володіє потрібною мовою. Режим з пріоритетом диспетчера використовує наявні ліміти очікування центру й пропонує запитання після їх завершення.</value></data>
+  <data name="VoiceProfile.Schedule" xml:space="preserve"><value>Розклад</value></data>
+  <data name="VoiceProfile.ScheduleHelp" xml:space="preserve"><value>Залиште порожнім для будь-якого часу. Для розкладу виберіть часовий пояс. Нічний період починається у вибраний день. Спочатку діють правила об’єкта, потім правила розкладу й вищий пріоритет.</value></data>
+  <data name="VoiceProfile.TimeZone" xml:space="preserve"><value>Часовий пояс</value></data>
+  <data name="VoiceProfile.Days" xml:space="preserve"><value>Дні тижня</value></data>
+  <data name="VoiceProfile.Start" xml:space="preserve"><value>Час початку</value></data>
+  <data name="VoiceProfile.End" xml:space="preserve"><value>Час завершення</value></data>
+  <data name="VoiceProfile.From" xml:space="preserve"><value>Початкова дата</value></data>
+  <data name="VoiceProfile.Through" xml:space="preserve"><value>Кінцева дата</value></data>
+  <data name="VoiceProfile.ScopedKeyterms" xml:space="preserve"><value>Ключові слова за об’єктом або запитанням</value></data>
+  <data name="VoiceProfile.ScopedKeytermsHelp" xml:space="preserve"><value>Уводьте одне слово або фразу на рядок. Виберіть об’єкт, ключ наявного голосового запитання або обидва. Слова для запитання застосовуються лише до відповіді на нього. Збережіть чернетку, щоб додати ще один набір.</value></data>
+  <data name="VoiceProfile.AddKeywordSet" xml:space="preserve"><value>Додати набір ключових слів</value></data>
+  <data name="VoiceProfile.KeywordSet" xml:space="preserve"><value>Набір ключових слів</value></data>
+  <data name="VoiceProfile.RemoveKeywordSet" xml:space="preserve"><value>Видалити набір ключових слів</value></data>
+  <data name="VoiceProfile.RemoveProfile" xml:space="preserve"><value>Видалити з чернетки</value></data>
+  <data name="VoiceProfile.PreviewTime" xml:space="preserve"><value>Дата й час попереднього перегляду зі зміщенням UTC</value></data>
+  <data name="VoiceProfile.InvalidPreview" xml:space="preserve"><value>Укажіть дійсні дату, час і об’єкт.</value></data>
+  <data name="VoiceProfile.NoMatch" xml:space="preserve"><value>У цей час діє звичайна маршрутизація.</value></data>
+  <data name="VoiceProfile.CaptionKeywords" xml:space="preserve"><value>Ключові слова для субтитрів наживо</value></data>
+  <data name="VoiceEvidence.AudioGap" xml:space="preserve">
+    <value>Частина аудіо від заявника відсутня або не піддається перевірці. В архіві справи є запис про охоплення аудіо.</value>
+  </data>
+  <data name="LanguageDisclosure.CarrierRecording" xml:space="preserve">
+    <value>Я дозволяю Twilio записувати сторону абонента, зокрема після приєднання або зміни диспетчера, лише за явної згоди абонента.</value>
+  </data>
+  <data name="VoiceEvidence.CarrierRecovery" xml:space="preserve">
+    <value>Відновлення записів оператора</value>
+  </data>
+  <data name="VoiceEvidence.CarrierRecoveryEmpty" xml:space="preserve">
+    <value>Немає записів, що очікують на відновлення.</value>
+  </data>
+  <data name="VoiceEvidence.CarrierExpiry" xml:space="preserve">
+    <value>Закінчення строку зберігання в оператора (UTC)</value>
+  </data>
+  <data name="VoiceEvidence.MergeTarget" xml:space="preserve">
+    <value>ID цільового виклику</value>
+  </data>
+  <data name="VoiceEvidence.MergeRecordings" xml:space="preserve">
+    <value>Пов’язати записи як докази</value>
+  </data>
+  <data name="IntakeHistory.Title" xml:space="preserve">
+    <value>Історія повідомлень</value>
+  </data>
+  <data name="IntakeHistory.all" xml:space="preserve">
+    <value>Усі</value>
+  </data>
+  <data name="IntakeHistory.voice" xml:space="preserve">
+    <value>Голос</value>
+  </data>
+  <data name="IntakeHistory.sms" xml:space="preserve">
+    <value>SMS-повідомлення</value>
+  </data>
+  <data name="IntakeHistory.captions" xml:space="preserve">
+    <value>Субтитри</value>
+  </data>
+  <data name="IntakeHistory.playback" xml:space="preserve">
+    <value>Озвучені відповіді</value>
+  </data>
+  <data name="IntakeHistory.location" xml:space="preserve">
+    <value>Місце</value>
+  </data>
+  <data name="IntakeHistory.review" xml:space="preserve">
+    <value>Перегляд</value>
+  </data>
+  <data name="IntakeHistory.Redacted" xml:space="preserve">
+    <value>Експортувати матеріали з прихованими даними</value>
+  </data>
+  <data name="IntakeHistory.Provenance" xml:space="preserve">
+    <value>Походження запису</value>
+  </data>
+  <data name="IntakeHistory.ProvenanceDetail" xml:space="preserve">
+    <value>Перевірте файли за посиланням на запис того самого виклику. Файли, що очікують перевірки, залишаються захищеними.</value>
+  </data>
+  <data name="IntakeHistory.Verify" xml:space="preserve">
+    <value>Перевірити походження</value>
+  </data>
+  <data name="IntakeHistory.Review" xml:space="preserve">
+    <value>Переглянути запис</value>
+  </data>
+  <data name="IntakeHistory.Reviewer" xml:space="preserve">
+    <value>Ідентифікатор рецензента</value>
+  </data>
+  <data name="IntakeHistory.Details" xml:space="preserve">
+    <value>Відомості перевірки</value>
+  </data>
+  <data name="IntakeHistory.ChangesFact" xml:space="preserve">
+    <value>Виправляє факт, використаний для реагування</value>
+  </data>
+  <data name="IntakeHistory.Flagged" xml:space="preserve">
+    <value>Позначити для перевірки</value>
+  </data>
+  <data name="IntakeHistory.Assigned" xml:space="preserve">
+    <value>Призначити рецензента</value>
+  </data>
+  <data name="IntakeHistory.Corrected" xml:space="preserve">
+    <value>Записати виправлення</value>
+  </data>
+  <data name="IntakeHistory.Acknowledged" xml:space="preserve">
+    <value>Підтвердив(-ла)</value>
+  </data>
+  <data name="IntakeHistory.Original" xml:space="preserve">
+    <value>Оригінал</value>
+  </data>
+  <data name="IntakeHistory.Translation" xml:space="preserve">
+    <value>Переклад</value>
+  </data>
+  <data name="IntakeHistory.More" xml:space="preserve">
+    <value>Більше записів</value>
+  </data>
+  <data name="IntakeHistory.Handoff" xml:space="preserve">
+    <value>Передавання на об’єкті</value>
+  </data>
+  <data name="IntakeHistory.Summary" xml:space="preserve">
+    <value>Підтверджені факти й невизначеність</value>
+  </data>
+  <data name="IntakeHistory.Recipient" xml:space="preserve">
+    <value>Одержувач</value>
+  </data>
+  <data name="IntakeHistory.Outstanding" xml:space="preserve">
+    <value>Відкриті питання</value>
+  </data>
+  <data name="IntakeUsage.Title" xml:space="preserve">
+    <value>Використання приватної диспетчерської</value>
+  </data>
+  <data name="IntakeUsage.Month" xml:space="preserve">
+    <value>Місяць UTC</value>
+  </data>
+  <data name="IntakeUsage.Show" xml:space="preserve">
+    <value>Показати використання</value>
+  </data>
+  <data name="IntakeUsage.SmsReports" xml:space="preserve">
+    <value>SMS, що створили виклики</value>
+  </data>
+  <data name="IntakeUsage.Matches" xml:space="preserve">
+    <value>Пропозиції з відповідною мовою</value>
+  </data>
+  <data name="IntakeUsage.Fallback" xml:space="preserve">
+    <value>Резервні пропозиції</value>
+  </data>
+  <data name="IntakeUsage.HumanSeconds" xml:space="preserve">
+    <value>Середній час до контакту з людиною в секундах</value>
+  </data>
+  <data name="IntakeUsage.Handoffs" xml:space="preserve">
+    <value>Підтверджені / завершені передавання</value>
+  </data>
+  <data name="IntakeUsage.Unresolved" xml:space="preserve">
+    <value>Повідомлення на перевірці</value>
+  </data>
+  <data name="IntakeUsage.Oldest" xml:space="preserve">
+    <value>Найдавніше відкрите повідомлення</value>
+  </data>
+  <data name="IntakeUsage.Purpose" xml:space="preserve">
+    <value>Мета</value>
+  </data>
+  <data name="IntakeUsage.Rate" xml:space="preserve">
+    <value>Версія тарифу</value>
+  </data>
+  <data name="IntakeUsage.Requests" xml:space="preserve">
+    <value>Запити</value>
+  </data>
+  <data name="IntakeUsage.Known" xml:space="preserve">
+    <value>Підтверджені одиниці</value>
+  </data>
+  <data name="IntakeUsage.Unknown" xml:space="preserve">
+    <value>Невідомі одиниці</value>
+  </data>
+  <data name="IntakeUsage.InboundSms" xml:space="preserve">
+    <value>Вхідні SMS</value>
+  </data>
+  <data name="IntakeUsage.OutboundSms" xml:space="preserve">
+    <value>Вихідні SMS</value>
+  </data>
+  <data name="IntakeUsage.TranslatorCharacters" xml:space="preserve">
+    <value>Перекладені символи</value>
+  </data>
+  <data name="IntakeUsage.SynthesisCharacters" xml:space="preserve">
+    <value>Синтезовані символи</value>
+  </data>
+  <data name="IntakeUsage.RecognitionMilliseconds" xml:space="preserve">
+    <value>Мілісекунди розпізнавання</value>
+  </data>
+  <data name="IntakeUsage.UnattributedInboundSms" xml:space="preserve">
+    <value>Неприв’язані вхідні SMS</value>
+  </data>
+  <data name="SiteDirectory.Aliases" xml:space="preserve">
+    <value>Псевдоніми кодів через кому</value>
+  </data>
+  <data name="SiteDirectory.AccessChange" xml:space="preserve">
+    <value>Тимчасова зміна доступу</value>
+  </data>
+  <data name="SiteDirectory.EntranceClosed" xml:space="preserve">
+    <value>Вхід зачинено</value>
+  </data>
+  <data name="SiteDirectory.AlternateEntrance" xml:space="preserve">
+    <value>Альтернативний вхід</value>
+  </data>
+  <data name="SiteDirectory.Escort" xml:space="preserve">
+    <value>Контакт супроводу</value>
+  </data>
+  <data name="SiteDirectory.Instructions" xml:space="preserve">
+    <value>Інструкції доступу</value>
+  </data>
+  <data name="VoiceReview.Glossary" xml:space="preserve">
+    <value>Словник розпізнавання</value>
+  </data>
+  <data name="VoiceReview.Differences" xml:space="preserve">
+    <value>Відмінності між версіями</value>
+  </data>
+  <data name="VoiceReview.Routes" xml:space="preserve">
+    <value>Змодельовані маршрути запитань</value>
+  </data>
+  <data name="VoiceReview.Input" xml:space="preserve">
+    <value>Введення або результат</value>
+  </data>
+  <data name="VoiceReview.Destination" xml:space="preserve">
+    <value>Призначення</value>
+  </data>
+  <data name="VoiceReview.Approve" xml:space="preserve">
+    <value>Затвердити цю мову</value>
+  </data>
+  <data name="VoiceReview.Added" xml:space="preserve">
+    <value>Додано</value>
+  </data>
+  <data name="VoiceReview.Changed" xml:space="preserve">
+    <value>Змінено</value>
+  </data>
+  <data name="VoiceReview.Removed" xml:space="preserve">
+    <value>Видалено</value>
+  </data>
+  <data name="VoiceReview.Term" xml:space="preserve">
+    <value>Термін розпізнавання</value>
+  </data>
+  <data name="VoiceReview.Aliases" xml:space="preserve">
+    <value>Голосові варіанти через кому</value>
+  </data>
+  <data name="VoiceReview.Priority" xml:space="preserve">
+    <value>Пріоритет</value>
+  </data>
+  <data name="VoiceReview.ShareTerm" xml:space="preserve">
+    <value>Передавання до Deepgram дозволено</value>
+  </data>
+  <data name="VoiceReview.Bulk" xml:space="preserve">
+    <value>Вставте по одному терміну на рядок</value>
+  </data>
+  <data name="VoiceReview.Required" xml:space="preserve"><value>Обов’язкове ключове слово</value></data>
+  <data name="IntakeUsage.GuidedRecognitionMilliseconds" xml:space="preserve"><value>Кероване розпізнавання (мілісекунди)</value></data>
+  <data name="IntakeUsage.CaptionRecognitionMilliseconds" xml:space="preserve"><value>Розпізнавання для субтитрів (мілісекунди)</value></data>
+  <data name="IntakeUsage.GuidedTranslationCharacters" xml:space="preserve"><value>Керований переклад (символи)</value></data>
+  <data name="IntakeUsage.CaptionTranslationCharacters" xml:space="preserve"><value>Переклад субтитрів (символи)</value></data>
+  <data name="IntakeUsage.ReplyTranslationCharacters" xml:space="preserve"><value>Переклад відповідей (символи)</value></data>
+  <data name="IntakeUsage.GuidedReadbackCharacters" xml:space="preserve"><value>Кероване зачитування (символи)</value></data>
+  <data name="IntakeHistory.Speaker" xml:space="preserve"><value>Мовець</value></data>
+  <data name="IntakeHistory.reporter" xml:space="preserve"><value>Заявник</value></data>
+  <data name="IntakeHistory.dispatcher" xml:space="preserve"><value>Диспетчер</value></data>
+  <data name="IntakeHistory.system" xml:space="preserve"><value>Система</value></data>
+  <data name="IntakeHistory.FlaggedOnly" xml:space="preserve"><value>Лише відкриті розбіжності</value></data>
+  <data name="IntakeHistory.PlaySource" xml:space="preserve"><value>Відтворити оригінальне аудіо</value></data>
+  <data name="IntakeHistory.StopSource" xml:space="preserve"><value>Зупинити відтворення</value></data>
+  <data name="VoiceReview.Omitted" xml:space="preserve"><value>Схвалені фрази, пропущені через обмеження розпізнавання</value></data>
+  <data name="VoiceReview.Simulator" xml:space="preserve"><value>Симулятор керованого приймання</value></data>
+  <data name="VoiceReview.Restart" xml:space="preserve"><value>Перезапустити сценарій</value></data>
+  <data name="VoiceReview.Finish" xml:space="preserve"><value>Приймання завершено</value></data>
+  <data name="IntakeUsage.HistoricalIncomplete" xml:space="preserve"><value>Звіти за цей місяць можуть бути неповними, оскільки термін зберігання деяких оригіналів закінчився до початку постійного підрахунку.</value></data>
 </root>

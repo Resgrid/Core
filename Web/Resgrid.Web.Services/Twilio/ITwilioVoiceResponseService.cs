@@ -13,6 +13,12 @@ namespace Resgrid.Web.Services.Twilio
 
 		System.Threading.Tasks.Task AppendPromptAsync(Gather gather, string text, CancellationToken cancellationToken = default, string voice = null);
 
+		System.Threading.Tasks.Task AppendPromptWithoutSayFallbackAsync(VoiceResponse response, string text, CancellationToken cancellationToken = default, string voice = null) =>
+			AppendPromptAsync(response, text, cancellationToken, voice);
+
+		System.Threading.Tasks.Task AppendPromptWithoutSayFallbackAsync(Gather gather, string text, CancellationToken cancellationToken = default, string voice = null) =>
+			AppendPromptAsync(gather, text, cancellationToken, voice);
+
 		System.Threading.Tasks.Task AppendPromptsAsync(VoiceResponse response, IEnumerable<string> prompts, CancellationToken cancellationToken = default, string voice = null);
 
 		System.Threading.Tasks.Task AppendPromptsAsync(Gather gather, IEnumerable<string> prompts, CancellationToken cancellationToken = default, string voice = null);

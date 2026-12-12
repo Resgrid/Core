@@ -110,6 +110,7 @@ namespace Resgrid.Model
 		[JsonProperty("text")] public string Text { get; set; }
 		/// <summary><see cref="IntakeConversationActionResults"/> name.</summary>
 		[JsonProperty("result")] public string Result { get; set; }
+		[JsonProperty("messageId", NullValueHandling = NullValueHandling.Ignore)] public string MessageId { get; set; }
 	}
 
 	/// <summary>

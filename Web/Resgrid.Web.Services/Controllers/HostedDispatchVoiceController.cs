@@ -18,7 +18,7 @@ public sealed class HostedDispatchVoiceController(HostedDispatchVoiceCallFlow fl
 	public Task<IActionResult> Continue([FromQuery] string challenge, [FromQuery] int? site = null, [FromQuery] string siteScope = null) =>
 		ContinueAsync(challenge, consent: false, site, siteScope);
 
-	[HttpGet(HostedDispatchVoiceCallFlow.ReadbackRoute)]
+	[HttpGet(HostedDispatchVoiceCallFlow.ReadbackRoute), ValidateRequest]
 	[ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 	public async Task<IActionResult> ReadbackAudio([FromQuery] string ticket)
 	{

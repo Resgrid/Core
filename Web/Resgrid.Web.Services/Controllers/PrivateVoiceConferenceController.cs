@@ -60,9 +60,9 @@ public sealed class PrivateVoiceConferenceController(IPrivateVoiceConferenceServ
 			Framework.Logging.LogStructuredError(error, "{Operation} could not record the fallback for private conference {ItemId}.", nameof(CallerExit), itemId);
 		}
 
-		// A call already attached to the queue item remains assigned to its dispatcher.
+		// Allow callback recovery even when a guided report or call is already attached to the queue item.
 		var overflowed = item.State == (int)DispatcherQueueItemStates.Overflowed;
-		if (item.IsOpen() && !item.CallId.HasValue)
+		if (item.IsOpen())
 		{
 			try
 			{
@@ -75,7 +75,8 @@ public sealed class PrivateVoiceConferenceController(IPrivateVoiceConferenceServ
 				Framework.Logging.LogStructuredError(error, "{Operation} could not record overflow for private conference {ItemId}.", nameof(CallerExit), itemId);
 			}
 		}
-		return Twiml(PrivateDeskVoiceTwiml.DialFallback(fallback, item.TargetAddress, overflowed || item.CallId.HasValue ? itemId : null));
+		return Twiml(await PrivateDeskVoiceTwiml.DialSiteOrCentralAsync(item.ReadPrivateVoiceSite(), fallback, item.TargetAddress,
+			numbers, overflowed || item.CallId.HasValue ? itemId : null));
 	}
 
 	[HttpPost(DispatcherVoiceRoutes.ConferenceEvent), ValidateRequest]
@@ -154,7 +155,7 @@ public sealed class PrivateVoiceConferenceController(IPrivateVoiceConferenceServ
 			fields["AccountSid"].ToString() == NumberProviderConfig.TwilioAccountSid ? fields : null;
 	}
 
-	private ContentResult Twiml(VoiceResponse response) => Content(response.ToString(), "application/xml");
+	private ContentResult Twiml(VoiceResponse response) => Content(PrivateDeskTwimlGuard.Enforce(response).ToString(), "application/xml");
 
 	private static PrivateVoiceConference State(DispatcherQueueItem item) => item?.PrivateVoiceConferenceState == null ? null :
 		System.Text.Json.JsonSerializer.Deserialize<PrivateVoiceConference>(item.PrivateVoiceConferenceState);

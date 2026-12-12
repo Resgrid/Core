@@ -928,6 +928,9 @@
   <data name="Warning.CoverageBelowMinimum" xml:space="preserve">
     <value>Solo {0} operatori disponibili (minimo {1}) dalle {2} alle {3}.</value>
   </data>
+  <data name="Warning.LastLanguageMatch" xml:space="preserve">
+    <value>{0} è l'ultimo operatore disponibile che copre: {1}.</value>
+  </data>
   <data name="Warning.NoCoverage" xml:space="preserve">
     <value>Nessuno sarebbe disponibile dalle {0} alle {1}.</value>
   </data>

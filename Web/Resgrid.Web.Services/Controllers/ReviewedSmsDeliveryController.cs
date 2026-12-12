@@ -22,8 +22,9 @@ public sealed class ReviewedSmsDeliveryController(IReviewedSmsDeliveryService de
 			return NotFound();
 		var from = form["From"].ToString();
 		var to = form["To"].ToString();
-		var message = form["MessageSid"].ToString();
-		await delivery.ObserveAsync(department, id, account, from, to, message, form["MessageStatus"], HttpContext.RequestAborted);
+		var message = form.TryGetValue("MessageSid", out var messageSid) ? messageSid.ToString() : form["SmsSid"].ToString();
+		var status = form.TryGetValue("MessageStatus", out var messageStatus) ? messageStatus.ToString() : form["SmsStatus"].ToString();
+		await delivery.ObserveAsync(department, id, account, from, to, message, status, HttpContext.RequestAborted);
 		if (IntakeConfig.PrivateDispatchUsageEnabled && usage != null && int.TryParse(form["NumSegments"], out var units) && units > 0 &&
 			await delivery.IsBoundCarrierMessageAsync(department, id, account, from, to, message, HttpContext.RequestAborted))
 			await usage.RecordAsync(department, HostedDispatchUsageKind.OutboundSms, account + "/" + message, units);

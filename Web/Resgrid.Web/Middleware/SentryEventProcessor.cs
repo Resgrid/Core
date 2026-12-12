@@ -15,6 +15,7 @@ namespace Resgrid.WebCore.Middleware
 		public SentryEvent Process(SentryEvent @event)
 		{
 			@event.SetExtra("Response:HasStarted", _httpContext.HttpContext?.Response.HasStarted);
+			Resgrid.Framework.SentryTransactionFilter.RedactEvent(@event, _httpContext.HttpContext?.Request.Path.Value);
 
 			try
 			{

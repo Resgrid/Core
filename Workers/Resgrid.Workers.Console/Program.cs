@@ -81,6 +81,7 @@ namespace Resgrid.Workers.Console
 
 					services.AddSingleton<IHostedService, QueuesProcessingService>();
 					services.AddSingleton<IHostedService, ScheduledJobsService>();
+					services.AddSingleton<IHostedService, ReleaseNotesBootstrapService>();
 					services.AddSingleton<IHostedService, AdminAssistTraceService>();
 					services.AddSingleton<IHostedService, FeatureToggleUsageFlushService>();
 
@@ -694,6 +695,12 @@ namespace Resgrid.Workers.Console
 					new Commands.PoiImportCommand(79),
 					Cron.MinuteIntervals(1),
 					stoppingToken);
+
+				if (Resgrid.Services.ReleaseNotes.ReleaseNotesService.IsMode("Mirror"))
+				{
+					await Client.ScheduleAsync("Release notes sync", new Commands.ReleaseNotesSyncCommand(108),
+						Cron.MinuteIntervals(Math.Clamp(ReleaseNotesConfig.SyncMinutes, 1, 59)), stoppingToken);
+				}
 
 				// Worker ID 80: intake maintenance (call-intake-and-ai-destinations-plan.md). Purges intake message audit rows and voice
 				// intake transcripts past retention, then lapses / releases dedicated department numbers. Two small queries when idle.

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
@@ -23,6 +24,7 @@ namespace Resgrid.Tests.Intake
 	public class VoiceIntakeRecordingServiceTests
 	{
 		private const int DepartmentId = 55;
+		private const string AccountSid = "AC00000000000000000000000000000001";
 		private const string CallSid = "CA00000000000000000000000000000001";
 		private const string RecordingSid = "RE00000000000000000000000000000001";
 		private static readonly DateTime Now = new DateTime(2026, 11, 23, 14, 0, 0, DateTimeKind.Utc);
@@ -37,6 +39,9 @@ namespace Resgrid.Tests.Intake
 		private List<CallAttachment> _saved;
 		private int _saves;
 		private VoiceIntakeRecordingService _service;
+		private FakeManifest _manifest;
+		private Mock<IHostedDispatchLegacyRecordingArchive> _archive;
+		private string _savedAccount;
 
 		private bool _savedHostSwitch;
 		private bool _savedDeleteCopy;
@@ -46,6 +51,8 @@ namespace Resgrid.Tests.Intake
 		[SetUp]
 		public void SetUp()
 		{
+			_savedAccount = NumberProviderConfig.TwilioAccountSid;
+			NumberProviderConfig.TwilioAccountSid = AccountSid;
 			_savedHostSwitch = IntakeConfig.VoiceRecordingEnabled;
 			_savedDeleteCopy = IntakeConfig.VoiceRecordingDeleteCarrierCopy;
 			_savedMaxAttempts = IntakeConfig.VoiceRecordingMaxAttempts;
@@ -83,18 +90,24 @@ namespace Resgrid.Tests.Intake
 					return a;
 				});
 			_attachments = new Mock<ICallAttachmentRepository>();
-			_attachments.Setup(a => a.GetCallDispatchesByCallIdAsync(900)).ReturnsAsync(() => _saved.ToList());
+			_attachments.Setup(a => a.ReadRecordingRecoveryFilesAsync(900)).ReturnsAsync(() => _saved.ToList());
 			_attachments.Setup(a => a.DeleteAsync(It.IsAny<CallAttachment>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync((CallAttachment a, CancellationToken _) => _saved.RemoveAll(s => s.CallAttachmentId == a.CallAttachmentId) > 0);
+			_attachments.Setup(a => a.DeleteOrphanedRestrictedVoiceFileAsync(It.IsAny<CallAttachment>(), It.IsAny<CancellationToken>()))
 				.ReturnsAsync((CallAttachment a, CancellationToken _) => _saved.RemoveAll(s => s.CallAttachmentId == a.CallAttachmentId) > 0);
 
 			_clock = new FixedClock(Now);
 			_number = new DepartmentPhoneNumber { DepartmentId = DepartmentId, PhoneNumber = "+17755550100", Status = (int)DepartmentPhoneNumberStatuses.Active, VoiceIntakeEnabled = true, VoiceCapable = true, VoiceRecordingEnabled = true };
-			_service = new VoiceIntakeRecordingService(_sessions, _provider.Object, _calls.Object, _attachments.Object, _clock);
+			_manifest = new FakeManifest(_sessions);
+			_archive = new Mock<IHostedDispatchLegacyRecordingArchive>();
+			_archive.Setup(x => x.ListAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
+			_service = new VoiceIntakeRecordingService(_sessions, _provider.Object, _calls.Object, _attachments.Object, _clock, _manifest, _archive.Object);
 		}
 
 		[TearDown]
 		public void TearDown()
 		{
+			NumberProviderConfig.TwilioAccountSid = _savedAccount;
 			IntakeConfig.VoiceRecordingEnabled = _savedHostSwitch;
 			IntakeConfig.VoiceRecordingDeleteCarrierCopy = _savedDeleteCopy;
 			IntakeConfig.VoiceRecordingMaxAttempts = _savedMaxAttempts;
@@ -117,7 +130,7 @@ namespace Resgrid.Tests.Intake
 		}
 
 		private static VoiceRecordingStatus Completed(int? seconds = 161) =>
-			new VoiceRecordingStatus { CallSid = CallSid, RecordingSid = RecordingSid, Status = "completed", DurationSeconds = seconds };
+			new VoiceRecordingStatus { AccountSid = AccountSid, CallSid = CallSid, RecordingSid = RecordingSid, Status = "completed", DurationSeconds = seconds };
 
 		[TestCase(false)]
 		[TestCase(true)]
@@ -129,25 +142,24 @@ namespace Resgrid.Tests.Intake
 				IntakeConfig.RestrictedPrivateRecordingArchiveEnabled = true;
 				var session = Session(VoiceIntakeSteps.Completed, callId: 900);
 				session.RecordingState = (int)VoiceIntakeRecordingStates.Requested;
-				var restricted = new Mock<IHostedDispatchLegacyRecordingArchive>();
+				_manifest.Held = held;
 				var sealedRecording = false;
-				restricted.Setup(x => x.ListAsync(DepartmentId, 900, It.IsAny<CancellationToken>())).ReturnsAsync([]);
-				restricted.Setup(x => x.StoreAsync(It.Is<VoiceIntakeSession>(row => row.VoiceIntakeSessionId == session.VoiceIntakeSessionId),
-					It.IsAny<byte[]>(), "Captured", It.IsAny<CancellationToken>())).ReturnsAsync(() => sealedRecording = true);
-				restricted.Setup(x => x.IsHeldAsync(DepartmentId, 900, It.IsAny<CancellationToken>())).ReturnsAsync(held);
+				var bytes = new byte[] { 1, 2, 3, 4 };
+				var item = new HostedLegacyRecordingManifest(CallSid, RecordingSid, Now, 161, bytes.Length, 1,
+					Convert.ToHexString(SHA256.HashData(bytes)), "Captured") { AccountSid = AccountSid };
+				_archive.Setup(x => x.ListAsync(DepartmentId, 900, It.IsAny<CancellationToken>()))
+					.ReturnsAsync(() => sealedRecording ? [item] : []);
+				_archive.Setup(x => x.StoreLegAsync(It.Is<VoiceCarrierRecording>(row => row.SessionId == session.VoiceIntakeSessionId),
+					900, It.Is<byte[]>(value => value.SequenceEqual(bytes)), "Captured", It.IsAny<CancellationToken>())).ReturnsAsync(() => sealedRecording = true);
+				_archive.Setup(x => x.ReadAudioAsync(DepartmentId, 900, item, It.IsAny<CancellationToken>())).ReturnsAsync(bytes);
 				var deletedAfterSealing = false;
 				_provider.Setup(provider => provider.DeleteRecordingAsync(RecordingSid, It.IsAny<CancellationToken>()))
 					.ReturnsAsync(() => deletedAfterSealing = sealedRecording);
-				var service = new VoiceIntakeRecordingService(_sessions, _provider.Object, _calls.Object, _attachments.Object, _clock, restricted.Object);
 
-				var outcome = await service.HandleStatusAsync(Completed());
+				(await _service.HandleStatusAsync(Completed())).Should().Be(VoiceRecordingOutcomes.Attached);
 
-				outcome.Should().Be(VoiceRecordingOutcomes.Attached);
-				restricted.Verify(x => x.StoreAsync(It.Is<VoiceIntakeSession>(row => row.VoiceIntakeSessionId == session.VoiceIntakeSessionId),
-					It.Is<byte[]>(value => value.SequenceEqual(new byte[] { 1, 2, 3, 4 })),
-					"Captured", It.IsAny<CancellationToken>()), Times.Once);
+				sealedRecording.Should().BeTrue();
 				_saved.Should().BeEmpty();
-				restricted.Verify(x => x.IsHeldAsync(DepartmentId, 900, It.IsAny<CancellationToken>()), Times.Once);
 				_provider.Verify(x => x.DeleteRecordingAsync(RecordingSid, It.IsAny<CancellationToken>()), held ? Times.Never() : Times.Once());
 				deletedAfterSealing.Should().Be(!held);
 			}
@@ -289,11 +301,11 @@ namespace Resgrid.Tests.Intake
 			var session = Session(VoiceIntakeSteps.Completed, callId: 900);
 			session.RecordingState = (int)VoiceIntakeRecordingStates.Requested;
 
-			(await _service.HandleStatusAsync(new VoiceRecordingStatus { CallSid = CallSid, RecordingSid = RecordingSid, Status = status })).Should().Be(VoiceRecordingOutcomes.Discarded);
+			(await _service.HandleStatusAsync(new VoiceRecordingStatus { AccountSid = AccountSid, CallSid = CallSid, RecordingSid = RecordingSid, Status = status })).Should().Be(VoiceRecordingOutcomes.Discarded);
 
 			_saved.Should().BeEmpty();
 			session.RecordingState.Should().Be((int)VoiceIntakeRecordingStates.Discarded);
-			_provider.Verify(p => p.DeleteRecordingAsync(RecordingSid, It.IsAny<CancellationToken>()), Times.Once);
+			_provider.Verify(p => p.DeleteRecordingAsync(RecordingSid, It.IsAny<CancellationToken>()), Times.Never);
 		}
 
 		[Test]
@@ -306,7 +318,7 @@ namespace Resgrid.Tests.Intake
 
 			_saved.Should().BeEmpty();
 			_provider.Verify(p => p.DownloadRecordingAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Never);
-			_provider.Verify(p => p.DeleteRecordingAsync(RecordingSid, It.IsAny<CancellationToken>()), Times.Once);
+			_provider.Verify(p => p.DeleteRecordingAsync(RecordingSid, It.IsAny<CancellationToken>()), Times.Never);
 		}
 
 		[Test]
@@ -330,11 +342,11 @@ namespace Resgrid.Tests.Intake
 		}
 
 		[Test]
-		public async Task a_callback_for_a_call_with_no_session_deletes_the_orphan_recording()
+		public async Task an_unrecognized_callback_without_a_session_leaves_the_carrier_copy_alone()
 		{
 			(await _service.HandleStatusAsync(Completed())).Should().Be(VoiceRecordingOutcomes.Unknown);
 
-			_provider.Verify(p => p.DeleteRecordingAsync(RecordingSid, It.IsAny<CancellationToken>()), Times.Once);
+			_provider.Verify(p => p.DeleteRecordingAsync(RecordingSid, It.IsAny<CancellationToken>()), Times.Never);
 		}
 
 		[Test]
@@ -384,7 +396,7 @@ namespace Resgrid.Tests.Intake
 		}
 
 		[Test]
-		public async Task a_recording_too_large_for_the_call_is_failed_and_kept_at_twilio_until_the_purge()
+		public async Task an_oversized_linked_recording_keeps_its_carrier_copy_after_purge()
 		{
 			var session = Session(VoiceIntakeSteps.Completed, callId: 900);
 			session.RecordingState = (int)VoiceIntakeRecordingStates.Requested;
@@ -396,11 +408,11 @@ namespace Resgrid.Tests.Intake
 			session.RecordingState.Should().Be((int)VoiceIntakeRecordingStates.Failed);
 			_provider.Verify(p => p.DeleteRecordingAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
 
-			// Worker 80, once the session is about to be purged: the carrier copy goes with it.
+			_sessions.Rows.Remove(session);
 			_clock.Now = Now.AddHours(IntakeConfig.VoiceSessionRetentionHours + 1);
 			await _service.ProcessPendingAsync(_clock.Now);
-			_provider.Verify(p => p.DeleteRecordingAsync(RecordingSid, It.IsAny<CancellationToken>()), Times.Once);
-			session.RecordingCarrierDeletedOn.Should().NotBeNull();
+			_provider.Verify(p => p.DeleteRecordingAsync(RecordingSid, It.IsAny<CancellationToken>()), Times.Never);
+			_manifest.Rows.Single().State.Should().Be(VoiceCarrierRecordingState.ExceedsArchiveLimit);
 		}
 
 		// ---- worker 80 ----
@@ -620,25 +632,34 @@ namespace Resgrid.Tests.Intake
 		}
 
 		[Test]
-		public async Task a_first_sid_that_arrives_after_the_session_gave_the_recording_up_is_stored_and_twilios_copy_deleted()
+		public async Task a_late_recording_on_a_known_leg_stays_recoverable_after_the_session_expires()
 		{
-			var session = Session(VoiceIntakeSteps.Location, callId: null, startedOn: Now.AddMinutes(-31));
-			session.RecordingState = (int)VoiceIntakeRecordingStates.Requested;
+			var session = Session(VoiceIntakeSteps.Location, startedOn: Now.AddDays(-4));
+			await _service.StartAsync(_number, CallSid);
+			_sessions.Rows.Remove(session);
+			_manifest.RecoveredCallId = 900;
+			_manifest.Held = true;
+			var bytes = new byte[] { 1, 2, 3, 4 };
+			var start = Now.AddDays(-4).AddSeconds(7);
+			var metadata = new HostedLegacyRecordingManifest(CallSid, RecordingSid, session.StartedOn, 161, bytes.Length, 1,
+				Convert.ToHexString(SHA256.HashData(bytes)), "Captured") { AccountSid = AccountSid, CoverageStartedOnUtc = start };
+			var stored = false;
+			_archive.Setup(x => x.ListAsync(DepartmentId, 900, It.IsAny<CancellationToken>())).ReturnsAsync(() => stored ? [metadata] : []);
+			_archive.Setup(x => x.StoreLegAsync(It.Is<VoiceCarrierRecording>(entry => entry.CoverageStartedOnUtc == start),
+				900, It.IsAny<byte[]>(), "Captured", It.IsAny<CancellationToken>())).ReturnsAsync(() => stored = true);
+			_archive.Setup(x => x.ReadAudioAsync(DepartmentId, 900, metadata, It.IsAny<CancellationToken>())).ReturnsAsync(bytes);
+			var status = Completed();
+			status.StartedOnUtc = start;
+
+			(await _service.HandleStatusAsync(status)).Should().Be(VoiceRecordingOutcomes.Waiting);
 			(await _service.ProcessPendingAsync(Now)).Should().Be(1);
-			session.RecordingState.Should().Be((int)VoiceIntakeRecordingStates.Discarded);
-			_provider.SetupSequence(p => p.DeleteRecordingAsync(RecordingSid, It.IsAny<CancellationToken>())).ReturnsAsync(false).ReturnsAsync(true);
+			_manifest.Rows.Single().State.Should().Be(VoiceCarrierRecordingState.Archived);
+			_provider.Verify(p => p.DeleteRecordingAsync(RecordingSid, It.IsAny<CancellationToken>()), Times.Never);
 
-			(await _service.HandleStatusAsync(Completed())).Should().Be(VoiceRecordingOutcomes.Discarded);
-
-			session.RecordingSid.Should().Be(RecordingSid, "the sid is kept so the copy can still be deleted");
-			session.RecordingState.Should().Be((int)VoiceIntakeRecordingStates.Discarded);
-			_saved.Should().BeEmpty();
-			session.RecordingCarrierDeletedOn.Should().BeNull("the first delete failed");
-
-			// Worker 80 finishes the delete.
-			(await _service.ProcessPendingAsync(Now.AddMinutes(15))).Should().Be(1);
-			session.RecordingCarrierDeletedOn.Should().NotBeNull();
-			_provider.Verify(p => p.DeleteRecordingAsync(RecordingSid, It.IsAny<CancellationToken>()), Times.Exactly(2));
+			_manifest.Held = false;
+			(await _service.ProcessPendingAsync(Now.AddMinutes(16))).Should().Be(1);
+			(await _service.HandleStatusAsync(status)).Should().Be(VoiceRecordingOutcomes.Duplicate);
+			_provider.Verify(p => p.DeleteRecordingAsync(RecordingSid, It.IsAny<CancellationToken>()), Times.Once);
 		}
 
 		[Test]
@@ -688,7 +709,7 @@ namespace Resgrid.Tests.Intake
 			(await _service.ProcessPendingAsync(Now)).Should().Be(1);
 
 			session.RecordingState.Should().Be((int)VoiceIntakeRecordingStates.Discarded);
-			_provider.Verify(p => p.DeleteRecordingAsync(RecordingSid, It.IsAny<CancellationToken>()), Times.Once);
+			_provider.Verify(p => p.DeleteRecordingAsync(RecordingSid, It.IsAny<CancellationToken>()), Times.Never);
 			_saved.Should().BeEmpty();
 		}
 
@@ -736,15 +757,21 @@ namespace Resgrid.Tests.Intake
 		}
 
 		[Test]
-		public async Task a_callback_with_no_session_whose_carrier_delete_fails_asks_twilio_to_send_it_again()
+		public async Task additional_carrier_recordings_do_not_overwrite_the_primary_recording()
 		{
-			// Nothing else remembers this sid: only Twilio's retry brings the delete back.
-			_provider.Setup(p => p.DeleteRecordingAsync(RecordingSid, It.IsAny<CancellationToken>())).ReturnsAsync(false);
+			var session = Session(VoiceIntakeSteps.Completed, callId: 900);
+			await _service.StartAsync(_number, CallSid);
+			var second = Completed(22);
+			second.RecordingSid = "RE00000000000000000000000000000002";
+			second.StartedOnUtc = Now.AddMinutes(1);
 
-			(await _service.HandleStatusAsync(Completed())).Should().Be(VoiceRecordingOutcomes.RetryLater);
+			(await _service.HandleStatusAsync(second)).Should().Be(VoiceRecordingOutcomes.Waiting);
+			(await _service.HandleStatusAsync(Completed())).Should().Be(VoiceRecordingOutcomes.Attached);
 
-			IntakeConfig.VoiceRecordingDeleteCarrierCopy = false;
-			(await _service.HandleStatusAsync(Completed())).Should().Be(VoiceRecordingOutcomes.Unknown, "a carrier copy kept by the host's setting needs no retry");
+			session.RecordingSid.Should().Be(RecordingSid);
+			_manifest.Rows.Select(row => row.RecordingSid).Should().BeEquivalentTo(RecordingSid, second.RecordingSid);
+			_manifest.Rows.Single(row => row.RecordingSid == second.RecordingSid).CoverageStartedOnUtc.Should().Be(second.StartedOnUtc);
+			_provider.Verify(p => p.DeleteRecordingAsync(second.RecordingSid, It.IsAny<CancellationToken>()), Times.Never);
 		}
 
 		[Test]
@@ -875,6 +902,83 @@ namespace Resgrid.Tests.Intake
 		}
 
 		/// <summary>The recording half of the sessions repository, in memory, with the SQL's conditional semantics.</summary>
+		private sealed class FakeManifest(FakeSessions sessions) : IVoiceCarrierRecordingRepository
+		{
+			private readonly Dictionary<(string, string), VoiceCarrierRecordingLeg> _legs = new();
+			private readonly Dictionary<(string, string), DateTime> _due = new();
+			public List<VoiceCarrierRecording> Rows { get; } = new();
+			public int? RecoveredCallId { get; set; }
+			public bool Held { get; set; }
+
+			public Task<bool> AuthorizeLegAsync(VoiceCarrierRecordingLeg leg, CancellationToken token)
+			{
+				_legs.TryAdd((leg.AccountSid, leg.CallSid), leg);
+				return Task.FromResult(true);
+			}
+
+			public Task<VoiceCarrierRecordingLeg> GetLegAsync(string accountSid, string callSid, CancellationToken token) =>
+				Task.FromResult(_legs.GetValueOrDefault((accountSid, callSid)));
+
+			public Task<VoiceCarrierRecording> ObserveAsync(VoiceCarrierRecordingLeg leg, string recordingSid, VoiceCarrierRecordingState state,
+				DateTime? coverageStart, int? durationSeconds, DateTime nextAttemptOn, CancellationToken token)
+			{
+				var current = Rows.SingleOrDefault(row => row.AccountSid == leg.AccountSid && row.RecordingSid == recordingSid);
+				if (current == null)
+				{
+					current = new VoiceCarrierRecording { AccountSid = leg.AccountSid, CallSid = leg.CallSid, DepartmentId = leg.DepartmentId,
+						SessionId = leg.SessionId, RecordingSid = recordingSid, StartedOnUtc = leg.StartedOnUtc, CallId = leg.CallId };
+					Rows.Add(current);
+				}
+				if (current.State == VoiceCarrierRecordingState.Requested && !current.CarrierDeletedOnUtc.HasValue)
+				{
+					current.State = state;
+					_due[(current.AccountSid, current.RecordingSid)] = nextAttemptOn;
+				}
+				current.CoverageStartedOnUtc ??= coverageStart;
+				current.DurationSeconds ??= durationSeconds;
+				return Task.FromResult(current);
+			}
+
+			public Task<IReadOnlyList<VoiceCarrierRecording>> ListDueAsync(string accountSid, DateTime now, bool deleteEnabled, int limit, CancellationToken token) =>
+				Task.FromResult<IReadOnlyList<VoiceCarrierRecording>>(Rows.Where(row => !row.CarrierDeletedOnUtc.HasValue && row.AccountSid == accountSid &&
+					_due[(row.AccountSid, row.RecordingSid)] <= now && row.State != VoiceCarrierRecordingState.MissingAtCarrier &&
+					(deleteEnabled || row.State is VoiceCarrierRecordingState.Requested or VoiceCarrierRecordingState.Available or VoiceCarrierRecordingState.ExceedsArchiveLimit)).Take(limit).ToList());
+
+			public Task<VoiceCarrierRecording> ClaimAsync(VoiceCarrierRecording row, DateTime now, DateTime until, string lease, CancellationToken token)
+			{
+				row.CallId ??= sessions.Rows.SingleOrDefault(session => session.VoiceIntakeSessionId == row.SessionId)?.CallId ?? RecoveredCallId;
+				_due[(row.AccountSid, row.RecordingSid)] = until;
+				return Task.FromResult(row);
+			}
+
+			public Task<bool> SaveOutcomeAsync(VoiceCarrierRecording row, VoiceCarrierRecordingState state, int? attachmentId, string sha256,
+				DateTime nextAttemptOn, string lease, CancellationToken token, int? archiveChunks = null)
+			{
+				if (row.CarrierDeletedOnUtc.HasValue)
+					return Task.FromResult(false);
+				row.State = state;
+				row.AttachmentId = attachmentId;
+				row.Sha256 = sha256;
+				if (state == VoiceCarrierRecordingState.MissingAtCarrier)
+					row.CarrierDeletedOnUtc = nextAttemptOn;
+				_due[(row.AccountSid, row.RecordingSid)] = nextAttemptOn;
+				return Task.FromResult(true);
+			}
+
+			public async Task<bool> DeleteIfEligibleAsync(VoiceCarrierRecording row, DateTime now, DateTime abandonBefore,
+				Func<CancellationToken, Task<bool>> delete, CancellationToken token)
+			{
+				if (row.CarrierDeletedOnUtc.HasValue)
+					return true;
+				var abandoned = row.StartedOnUtc < abandonBefore && row.CallId == null && sessions.Rows.All(s => s.VoiceIntakeSessionId != row.SessionId);
+				if (Held || (!abandoned && row.State is not (VoiceCarrierRecordingState.Archived or VoiceCarrierRecordingState.Attached)) ||
+					!await delete(token))
+					return false;
+				row.CarrierDeletedOnUtc = now;
+				return true;
+			}
+		}
+
 		private sealed class FakeSessions : IVoiceIntakeSessionsRepository
 		{
 			public Task<bool> TryReserveHostedStartAsync(int departmentId, string providerCallId, DateTime startedOn,
@@ -893,6 +997,8 @@ namespace Resgrid.Tests.Intake
 				.GetMethod("MemberwiseClone", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(s, null);
 
 			public Task<VoiceIntakeSession> GetByProviderCallIdAsync(string providerCallId) => Task.FromResult(Copy(ByCall(providerCallId)));
+			public Task<bool> RestoreCompletedCallAsync(VoiceIntakeSession session, int callId, DateTime completedOn, CancellationToken token) =>
+				throw new NotSupportedException();
 
 			public Task<bool> TryBeginRecordingAsync(string providerCallId, CancellationToken cancellationToken = default)
 			{

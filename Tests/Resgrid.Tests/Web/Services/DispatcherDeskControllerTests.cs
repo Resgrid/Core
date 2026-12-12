@@ -46,6 +46,7 @@ namespace Resgrid.Tests.Web.Services
 		private Mock<IDepartmentsService> _departments;
 		private Mock<IUserProfileService> _profiles;
 		private Mock<ICallsService> _calls;
+		private Mock<IIntakeDeskRecoveryService> _intakeRecovery;
 		private DispatcherDeskConfig _deskConfig;
 		private Activity _activity;
 
@@ -86,6 +87,7 @@ namespace Resgrid.Tests.Web.Services
 			});
 
 			_calls = new Mock<ICallsService>();
+			_intakeRecovery = new Mock<IIntakeDeskRecoveryService>();
 			_calls.Setup(x => x.CallPriorityToColorAsync(It.IsAny<int>(), DepartmentId)).ReturnsAsync("#FF0000");
 
 			var httpContext = new DefaultHttpContext
@@ -109,7 +111,7 @@ namespace Resgrid.Tests.Web.Services
 
 		private DispatcherDeskController Controller() =>
 			new DispatcherDeskController(_access.Object, _config.Object, _presence.Object, _routing.Object, _breaks.Object, _conversation.Object, _voice.Object,
-				_shiftDispatchers.Object, _push.Object, _shifts.Object, _authorization.Object, _departments.Object, _profiles.Object, _calls.Object)
+				_shiftDispatchers.Object, _push.Object, _shifts.Object, _authorization.Object, _departments.Object, _profiles.Object, _calls.Object, _intakeRecovery.Object)
 			{
 				ControllerContext = new ControllerContext { HttpContext = ClaimsAuthorizationHelper._httpContextAccessor.HttpContext }
 			};
@@ -148,6 +150,25 @@ namespace Resgrid.Tests.Web.Services
 			});
 
 		#region Access
+
+		[Test]
+		public async Task Intake_review_requires_current_supervisor_permission_and_resolves_within_the_department()
+		{
+			var id = Guid.NewGuid().ToString("D");
+			Supervisor(false);
+			StatusOf(await Controller().GetIntakeReview(id, CancellationToken.None)).Should().Be(StatusCodes.Status403Forbidden);
+			StatusOf(await Controller().CompleteIntakeReview(new() { ReviewId = id }, CancellationToken.None)).Should().Be(StatusCodes.Status403Forbidden);
+			_intakeRecovery.Invocations.Should().BeEmpty();
+
+			Supervisor();
+			StatusOf(await Controller().GetIntakeReview(id, CancellationToken.None)).Should().Be(StatusCodes.Status404NotFound);
+			_intakeRecovery.Setup(service => service.GetReviewAsync(DepartmentId, id, It.IsAny<DateTime>(), CancellationToken.None))
+				.ReturnsAsync(new IntakeDeskReview(id, IntakeChannelTypes.Sms, DateTime.UtcNow.AddMinutes(-12), DateTime.UtcNow, null, true, true, null, null));
+			_intakeRecovery.Setup(service => service.ReviewMissingIntakeAsync(DepartmentId, id, Me, It.IsAny<DateTime>(), CancellationToken.None)).ReturnsAsync(true);
+
+			Value(await Controller().GetIntakeReview(id, CancellationToken.None)).Data.CanClose.Should().BeTrue();
+			Value(await Controller().CompleteIntakeReview(new() { ReviewId = id }, CancellationToken.None)).Success.Should().BeTrue();
+		}
 
 		[Test]
 		public async Task A_caller_who_may_not_dispatch_gets_the_settings_only()

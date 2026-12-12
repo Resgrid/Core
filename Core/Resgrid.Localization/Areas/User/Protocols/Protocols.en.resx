@@ -2857,6 +2857,15 @@
   <data name="CaseCallerNotAnInstruction" xml:space="preserve">
     <value>That step is not an instruction that can be texted to the caller.</value>
   </data>
+  <data name="CaseCallerSmsThread" xml:space="preserve">
+    <value>SMS thread</value>
+  </data>
+  <data name="CaseCallerChooseThread" xml:space="preserve">
+    <value>Choose an SMS thread</value>
+  </data>
+  <data name="CaseCallerThreadSelectionRequired" xml:space="preserve">
+    <value>Choose which SMS thread should receive the instruction.</value>
+  </data>
   <data name="CaseCallerNoThread" xml:space="preserve">
     <value>The call has no open SMS thread with the caller.</value>
   </data>
@@ -2865,6 +2874,24 @@
   </data>
   <data name="CaseCallerHeldByAnotherDispatcher" xml:space="preserve">
     <value>Another dispatcher is connected to the caller’s thread.</value>
+  </data>
+  <data name="CaseCallerDeliveryPending" xml:space="preserve">
+    <value>Queued</value>
+  </data>
+  <data name="CaseCallerDeliveryCarrierAccepted" xml:space="preserve">
+    <value>Accepted by carrier</value>
+  </data>
+  <data name="CaseCallerDeliveryDelivered" xml:space="preserve">
+    <value>Delivered</value>
+  </data>
+  <data name="CaseCallerDeliveryFailed" xml:space="preserve">
+    <value>Delivery failed</value>
+  </data>
+  <data name="CaseCallerDeliveryUnconfirmed" xml:space="preserve">
+    <value>Delivery unconfirmed</value>
+  </data>
+  <data name="CaseCallerSubmissionUnconfirmed" xml:space="preserve">
+    <value>The SMS submission could not be confirmed. Verify with the caller before sending again.</value>
   </data>
   <data name="CaseCallerSendFailed" xml:space="preserve">
     <value>The text could not be sent. It is logged on the call.</value>

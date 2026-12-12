@@ -207,7 +207,7 @@ namespace Resgrid.Repositories.DataRepository
 			builder.RegisterType<ExternalVoiceOccupancyRepository>().As<IExternalVoiceOccupancyRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<DispatcherLanguageProfilesRepository>().As<IDispatcherLanguageProfilesRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<HostedDispatchLanguageApprovalsRepository>().As<IHostedDispatchLanguageApprovalsRepository>().InstancePerLifetimeScope();
-			builder.RegisterType<HostedDispatchLanguageEvidenceRepository>().As<IHostedDispatchLanguageEvidenceRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<HostedDispatchLanguageEvidenceRepository>().As<IHostedDispatchLanguageEvidenceRepository, IVoiceCarrierRecordingRepository, IHostedCarrierRecordingRepository>().As<IHostedEvidenceLifecycleRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<HostedDispatchUsage>().As<Resgrid.Model.Services.IHostedDispatchUsage>().InstancePerLifetimeScope();
 			builder.RegisterType<DispatcherQueueItemsRepository>().As<IDispatcherQueueItemsRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<DispatcherQueueEventsRepository>().As<IDispatcherQueueEventsRepository>().InstancePerLifetimeScope();
@@ -304,6 +304,8 @@ namespace Resgrid.Repositories.DataRepository
 			builder.RegisterType<KnowledgeGapsRepository>().As<IKnowledgeGapsRepository>().InstancePerLifetimeScope();
 			// Academy A2/A3 (M0375): member guidance states and major lesson revisions awaiting worker 88
 			builder.RegisterType<AcademyGuidanceStatesRepository>().As<IAcademyGuidanceStatesRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<ReleaseNotesRepository>().As<Resgrid.Model.ReleaseNotes.IReleaseNotesRepository>().As<Resgrid.Model.ReleaseNotes.IReleaseFeedRepository>().As<Resgrid.Model.ReleaseNotes.IReleasePromotionRepository>().As<Resgrid.Model.ReleaseNotes.IReleaseCompositionRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<ReleaseBuildRepository>().As<Resgrid.Model.ReleaseNotes.IReleaseBuildRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<AcademyLessonUpdatesRepository>().As<IAcademyLessonUpdatesRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<LearningRecordFilesRepository>().As<ILearningRecordFilesRepository>().InstancePerLifetimeScope();
 			// Round 9B: training hours submission review history and the reviewer digest claims

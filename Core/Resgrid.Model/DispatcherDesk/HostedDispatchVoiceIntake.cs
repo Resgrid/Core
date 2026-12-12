@@ -19,7 +19,9 @@ public enum HostedVoiceStep
 	RetryQuestion,
 	ReadbackPending,
 	PreparingReadback,
-	ConfirmingAnswer
+	ConfirmingAnswer,
+	AwaitingLiveOverflow,
+	CarrierRecordingNotice
 }
 
 public sealed record HostedVoiceNotice(string Text, string AudioUrl);
@@ -63,6 +65,13 @@ public static class HostedVoiceConsentCopy
 		_ => null
 	};
 
+	public static string CarrierRecording(string language) => language switch
+	{
+		"en" => "With your permission, Twilio will record your side of this call, including after a dispatcher joins or changes. Resgrid saves it with your report. Press 1 to allow this recording, 2 to continue without it, or 0 for a dispatcher. To stop recording later, press 0 during the questions or tell the dispatcher.",
+		"es" => "Con tu permiso, Twilio grabará tu parte de esta llamada, incluso después de que se una o cambie el operador. Resgrid guardará la grabación con tu aviso. Marca 1 para permitir esta grabación, 2 para continuar sin ella o 0 para hablar con un operador. Para detener la grabación, marca 0 durante las preguntas o avisa al operador.",
+		_ => null
+	};
+
 	public static string SpokenReplies(string language, bool guided = true) => (language, guided) switch
 	{
 		("en", true) => "The dispatcher can use Microsoft Azure to translate their typed replies and turn them into spoken audio for you. Press 1 to allow this, 2 to continue the questions without spoken replies, or 0 for a dispatcher without assistance.",
@@ -87,6 +96,15 @@ public sealed record HostedVoiceProfile(int DepartmentId, string NumberId, strin
 	HostedVoiceNotice ProcessingNotice, HostedVoiceNotice RecordingNotice, HostedVoiceQuestion[] Questions, string[] Keyterms,
 	HostedVoiceNotice SpokenReplyNotice = null, HostedVoiceNotice CaptionsNotice = null)
 {
+	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+	public string Id { get; init; }
+	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+	public HostedVoiceProfileRouting Routing { get; init; }
+	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+	public HostedVoiceKeytermSet[] ScopedKeyterms { get; init; }
+	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+	public HostedVoiceGlossaryTerm[] Glossary { get; init; }
+
 	[JsonIgnore]
 	public bool HasGuidedQuestions => Questions is { Length: > 0 };
 	[JsonIgnore]
@@ -122,10 +140,13 @@ public static class HostedVoiceBranches
 
 	public static string Destination(HostedVoiceProfile profile, int turn, HostedVoiceAnswer answer)
 	{
+		if (answer == null)
+			return Dispatcher;
+
 		var rules = profile.Questions[turn].Settings?.Branches ?? [];
 		var matched = answer.Outcome is HostedVoiceOutcomes.Answered or HostedVoiceOutcomes.Confirmed && answer.Value != null
-			? Array.Find(rules, rule => rule.Value != null && string.Equals(rule.Value, answer.Value, StringComparison.OrdinalIgnoreCase)) : null;
-		return matched?.Destination ?? Array.Find(rules, rule => rule.Outcome != null && rule.Outcome == answer.Outcome)?.Destination ??
+			? Array.Find(rules, rule => rule?.Value != null && string.Equals(rule.Value, answer.Value, StringComparison.OrdinalIgnoreCase)) : null;
+		return matched?.Destination ?? Array.Find(rules, rule => rule?.Outcome != null && rule.Outcome == answer.Outcome)?.Destination ??
 			(answer.Outcome is HostedVoiceOutcomes.TimedOut or HostedVoiceOutcomes.Invalid or HostedVoiceOutcomes.RecognitionFailed or HostedVoiceOutcomes.Unconfirmed
 				? Dispatcher : Next(profile, turn, answer.Original));
 	}
@@ -142,6 +163,10 @@ public sealed record HostedVoiceIntakeReceipt(HostedVoiceLeg Leg, int Revision, 
 
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 	public PrivateDispatchSiteRoute Site { get; init; }
+	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+	public string OverflowItemId { get; init; }
+	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+	public string[] RequestedKeyterms { get; init; }
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
 	public int QuestionRetriesUsed { get; init; }
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -153,11 +178,20 @@ public sealed record HostedVoiceIntakeReceipt(HostedVoiceLeg Leg, int Revision, 
 	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
 	public bool ReadbackFetched { get; init; }
 
+	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+	public HostedVoiceNotice CarrierRecordingNotice { get; init; }
+	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+	public int? CarrierRecordingConsentRevision { get; init; }
+	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+	public DateTimeOffset? CarrierWithdrawalRequestedOnUtc { get; init; }
+	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+	public bool HasCarrierAudio { get; init; }
+
 	public HostedVoiceQuestion Question => Turn >= 0 && Profile?.Questions is { } questions && Turn < questions.Length ? questions[Turn] : null;
 	[JsonIgnore]
 	public bool IsLiveAssistanceReady => Step is HostedVoiceStep.GuidedCompleted or HostedVoiceStep.LiveAssistanceReady;
 	[JsonIgnore]
-	public bool HasGuidedReport => Profile?.HasGuidedQuestions == true && (HasCapturedAudio || HasReadbackCandidate ||
+	public bool HasGuidedReport => HasCarrierAudio || Profile?.HasGuidedQuestions == true && (HasCapturedAudio || HasReadbackCandidate ||
 		Array.Exists(Answers ?? [], answer => answer.Original != null || answer.Outcome == HostedVoiceOutcomes.Unknown));
 }
 
@@ -169,6 +203,9 @@ public sealed record HostedGuidedReportRecovery(int DepartmentId, string Subject
 public sealed record HostedDeskVoiceReport(int CallId, string Language, string DispatcherLanguage, HostedVoiceAnswer[] Answers, bool Incomplete);
 
 public sealed record HostedVoiceStreamGrant(HostedVoiceIntakeReceipt Receipt, string DeepgramRegion, string AzureTranslatorRegion,
-	bool SendKeyterms);
+	bool SendKeyterms, int? CurrentApprovalRevision = null);
 
-public sealed record HostedVoiceProfileEditor(int Revision, HostedVoiceProfile[] Profiles, string ReviewDigest, string PublishedDigest, bool CanRestore = false);
+public sealed record HostedVoiceProfileEditor(int Revision, HostedVoiceProfile[] Profiles, string ReviewDigest, string PublishedDigest, bool CanRestore = false)
+{
+	public PrivateDispatchSiteRoute[] Sites { get; init; } = [];
+}

@@ -381,6 +381,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 				var typePlanIds = plans.Where(x => x.AddonType == (int)definition.Type).Select(x => x.PlanAddonId).ToHashSet();
 				var rows = held.Where(x => x != null && typePlanIds.Contains(x.PlanAddonId)).ToList();
+				if (definition.Type == PlanAddonTypes.DedicatedNumber)
+					rows = rows.Where(x => !string.Equals(x.TransactionId, "SYSTEM", StringComparison.OrdinalIgnoreCase) && x.EndingOn != DateTime.MaxValue).ToList();
 				var cancelled = rows.Any() && rows.All(x => x.IsCancelled);
 				var endsOn = rows.Any() ? rows.Max(x => x.EndingOn) : (DateTime?)null;
 				result.Add(new AddonAvailability

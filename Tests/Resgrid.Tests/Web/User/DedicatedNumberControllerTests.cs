@@ -297,7 +297,7 @@ namespace Resgrid.Tests.Web.User
 			view.CanBuy.Should().BeFalse();
 			view.Title.Should().Be("DedicatedNumberTitle");
 			view.Features.Should().HaveCount(AddonCatalog.Get(PlanAddonTypes.DedicatedNumber).FeatureCount);
-			view.Links.Should().Contain(l => l.External && l.Url.EndsWith("/features/dedicated-number"));
+			view.Links.Should().Contain(l => l.External && l.Url.EndsWith("/features/private-inbound-dispatch-number"));
 		}
 
 		private void Buyable() => _access.Setup(a => a.GetAccessAsync(DepartmentId)).ReturnsAsync(new DedicatedNumberAccess

@@ -109,6 +109,25 @@ public sealed class HostedDispatchLanguageApprovalTests
 			HostedDispatchLanguageConfig.AzureTranslatorKey) = _previous;
 
 	[Test]
+	public async Task The_owner_can_revoke_a_delegation_after_the_delegate_loses_admin_status()
+	{
+		var member = new DepartmentMember { DepartmentId = DepartmentId, DepartmentMemberId = 88, UserId = "former-admin", IsAdmin = false };
+		_departments.Setup(d => d.GetAllMembersForDepartmentIncludingDeletedAsync(DepartmentId)).ReturnsAsync([member]);
+		_departments.Setup(d => d.GetDepartmentMemberAsync(member.UserId, DepartmentId, true)).ReturnsAsync(member);
+		var active = new HostedDispatchLanguageDelegation(DepartmentId, member.DepartmentMemberId, 1, true, OwnerId, _clock.GetUtcNow().UtcDateTime);
+		_repository.Setup(r => r.ReadLatestDelegationsAsync(DepartmentId, Stop)).ReturnsAsync([active]);
+		var revoked = active with { Revision = 2, Active = false };
+		_repository.Setup(r => r.TryChangeDelegationAsync(revoked, Stop)).ReturnsAsync(true);
+
+		var option = (await _service.DelegatesAsync(Owner, Stop)).Value.Should().ContainSingle().Subject;
+		option.Should().Be(new HostedDispatchLanguageDelegateOption(member.UserId, member.UserId, 1, true));
+		(await _service.ChangeDelegateAsync(Owner, option.UserId, option.Revision, false, Stop)).Error
+			.Should().Be(HostedDispatchLanguageApprovalError.None);
+		(await _service.ChangeDelegateAsync(Owner, option.UserId, option.Revision, true, Stop)).Error
+			.Should().Be(HostedDispatchLanguageApprovalError.InvalidScope);
+	}
+
+	[Test]
 	public async Task A_delegated_administrator_can_approve_but_revocation_suspends_the_provider_grant()
 	{
 		var actor = Owner with { UserId = "delegated-administrator" };

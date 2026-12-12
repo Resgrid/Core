@@ -242,4 +242,109 @@
     <value>Twoja rola</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="NoReleases" xml:space="preserve">
+    <value>Brak dostępnych wersji.</value>
+  </data>
+  <data name="ReleaseNotInstalled" xml:space="preserve">
+    <value>Dostępne w nowszej kompilacji</value>
+  </data>
+  <data name="ReleasePreview" xml:space="preserve">
+    <value>Podgląd</value>
+  </data>
+  <data name="ReleaseCategories" xml:space="preserve">
+    <value>Kategorie</value>
+  </data>
+  <data name="ReleaseAllCategories" xml:space="preserve">
+    <value>Wszystkie zmiany</value>
+  </data>
+  <data name="ReleaseDue" xml:space="preserve">
+    <value>Termin {0}</value>
+  </data>
+  <data name="ReadDocs" xml:space="preserve">
+    <value>Czytaj dokumentację</value>
+  </data>
+  <data name="ReleaseFooter" xml:space="preserve">
+    <value>Wersja {0}</value>
+  </data>
+  <data name="UnreadReleases" xml:space="preserve">
+    <value>Nieprzeczytane wersje: {0}</value>
+  </data>
+  <data name="ReleaseKindFeature" xml:space="preserve">
+    <value>Funkcja</value>
+  </data>
+  <data name="ReleaseKindMaintenance" xml:space="preserve">
+    <value>Konserwacja</value>
+  </data>
+  <data name="ReleaseKindHotfix" xml:space="preserve">
+    <value>Pilna poprawka</value>
+  </data>
+  <data name="ReleaseKindSecurity" xml:space="preserve">
+    <value>Bezpieczeństwo</value>
+  </data>
+  <data name="ReleaseCategoryNew" xml:space="preserve">
+    <value>Nowe</value>
+  </data>
+  <data name="ReleaseCategoryImproved" xml:space="preserve">
+    <value>Ulepszone</value>
+  </data>
+  <data name="ReleaseCategoryFixed" xml:space="preserve">
+    <value>Naprawione</value>
+  </data>
+  <data name="ReleaseCategorySecurity" xml:space="preserve">
+    <value>Bezpieczeństwo</value>
+  </data>
+  <data name="ReleaseCategoryActionRequired" xml:space="preserve">
+    <value>Wymagane działanie</value>
+  </data>
+  <data name="ReleaseCategoryDeprecated" xml:space="preserve">
+    <value>Wycofane lub usunięte</value>
+  </data>
+  <data name="ReleaseCategoryKnownIssue" xml:space="preserve">
+    <value>Znany problem</value>
+  </data>
+  <data name="ProductCore" xml:space="preserve">
+    <value>Resgrid web</value>
+  </data>
+  <data name="ProductOmni" xml:space="preserve">
+    <value>Aplikacje mobilne i komputerowe</value>
+  </data>
+  <data name="ProductRelay" xml:space="preserve">
+    <value>Relay</value>
+  </data>
+  <data name="MarkAllRead" xml:space="preserve">
+    <value>Oznacz wszystko jako przeczytane</value>
+  </data>
+  <data name="ActionRequiredFilter" xml:space="preserve">
+    <value>Wymagane działanie</value>
+  </data>
+  <data name="ActionRequiredHeading" xml:space="preserve">
+    <value>Wymagane działanie</value>
+  </data>
+  <data name="ActionOverdue" xml:space="preserve">
+    <value>Zaległe</value>
+  </data>
+  <data name="ActionResolvedIn" xml:space="preserve">
+    <value>Rozwiązane w {0}</value>
+  </data>
+  <data name="SelfHostedUpdateAvailable" xml:space="preserve">
+    <value>Dostępna jest nowsza wersja Resgrid: {0}</value>
+  </data>
+  <data name="SelfHostedSecurityUpdateAvailable" xml:space="preserve">
+    <value>Dostępna jest nowsza wersja Resgrid: {0} (zawiera poprawki bezpieczeństwa)</value>
+  </data>
+  <data name="CoreBuildLabel" xml:space="preserve">
+    <value>Kompilacja {0}</value>
+  </data>
+  <data name="AdminOnlyBadge" xml:space="preserve">
+    <value>Administratorzy</value>
+  </data>
+  <data name="PlatformPending" xml:space="preserve">
+    <value>Oczekuje</value>
+  </data>
+  <data name="AllVariants" xml:space="preserve">
+    <value>Wszystkie warianty</value>
+  </data>
+  <data name="AllPlatforms" xml:space="preserve">
+    <value>Wszystkie platformy</value>
+  </data>
 </root>

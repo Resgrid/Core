@@ -17,6 +17,7 @@ public interface IHostedDispatchLanguageApprovalsRepository
 	/// <summary>Commits one decision only if the actor still manages the department and the revision is current.</summary>
 	Task<bool> TryAppendAsync(HostedDispatchLanguageApprovalRow row, string actorUserId, string approvedNumberId, CancellationToken cancellationToken);
 	Task<HostedDispatchLanguageDelegation> ReadDelegationAsync(int departmentId, int departmentMemberId, CancellationToken token);
+	Task<IReadOnlyList<HostedDispatchLanguageDelegation>> ReadLatestDelegationsAsync(int departmentId, CancellationToken token);
 	Task<bool> TryChangeDelegationAsync(HostedDispatchLanguageDelegation change, CancellationToken token);
 	Task<bool> TryAppendAsDelegateAsync(HostedDispatchLanguageApprovalRow row, string actorUserId, string approvedNumberId,
 		HostedDispatchLanguageDelegation delegation, CancellationToken token);

@@ -1,9 +1,17 @@
 @model Resgrid.Model.HostedVoiceProfileEditor
 @using Resgrid.Model
+@using System.Globalization
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Department.DedicatedNumber> localizer
 @{
 	ViewBag.Title = "Resgrid | " + localizer["VoiceProfile.Title"];
-	var languages = new[] { "en", "es" };
+	var selectedId = ViewBag.ProfileId as string;
+	var profile = Model.Profiles.SingleOrDefault(item => HostedVoiceProfiles.EditorId(item) == selectedId);
+	var language = profile?.Language ?? "en";
+	var routing = profile?.Routing;
+	var schedule = routing?.Schedule;
+	var sets = profile?.ScopedKeyterms ?? [];
+	const string name = "input";
+	const int i = 0;
 }
 <div class="row wrapper border-bottom white-bg page-heading">
 	<div class="col-sm-8">
@@ -19,19 +27,103 @@
 				<p class="alert alert-info" role="status">@localizer["VoiceProfile.Feedback." + feedback]</p>
 			}
 			<p>@localizer["VoiceProfile.Help"]</p>
+			<div class="list-group">
+				@foreach (var entry in Model.Profiles)
+				{
+					var id = HostedVoiceProfiles.EditorId(entry);
+					var siteDigit = entry.Routing?.Site?.Digit;
+					<a class="list-group-item @(id == selectedId ? "active" : null)" asp-action="VoiceProfile" asp-route-profileId="@id">
+						@CultureInfo.GetCultureInfo(entry.Language).NativeName
+						· @(Model.Sites.FirstOrDefault(site => site.Digit == siteDigit)?.Name ??
+							(siteDigit.HasValue ? localizer["VoiceProfile.SiteKey", siteDigit].Value : localizer["VoiceProfile.AllSites"].Value))
+						· @localizer[entry.Routing?.Schedule == null ? "VoiceProfile.AnyTime" : "VoiceProfile.Scheduled"]
+						@if (entry.Routing?.Schedule is { } window)
+						{
+							<span>@window.TimeZoneId @window.Start?.ToString("HH:mm")–@window.End?.ToString("HH:mm") @window.From?.ToString("d") @window.Through?.ToString("d")</span>
+						}
+						@if (entry.Routing?.Priority is > 0)
+						{
+							<span>· @localizer["VoiceProfile.Priority"] @entry.Routing.Priority</span>
+						}
+					</a>
+				}
+				@if (Model.Profiles.Length < HostedVoiceProfiles.MaximumProfiles)
+				{
+					<a class="list-group-item @(profile == null ? "active" : null)" asp-action="VoiceProfile" asp-route-profileId="new">@localizer["VoiceProfile.NewProfile"]</a>
+				}
+			</div>
 			<form method="post" asp-action="SaveVoiceProfile">
 				<input type="hidden" name="revision" value="@Model.Revision" />
-				@for (var i = 0; i < languages.Length; i++)
+				@if (profile != null || Model.Profiles.Length < HostedVoiceProfiles.MaximumProfiles)
 				{
-					var language = languages[i];
-					var profile = Model.Profiles.FirstOrDefault(x => x.Language == language);
-					var name = $"input[{i}]";
+					<input type="hidden" name="profileId" value="@(profile == null ? null : HostedVoiceProfiles.EditorId(profile))" />
 					<fieldset class="m-b-lg">
-						<legend>@System.Globalization.CultureInfo.GetCultureInfo(language).NativeName</legend>
-						<input type="hidden" name="@(name).Language" value="@language" />
-						<div class="checkbox">
-							<label><input type="checkbox" name="@(name).Enabled" value="true" checked="@(profile != null)" /> @localizer["VoiceProfile.IncludeLanguage"]</label>
+						<legend>@localizer["VoiceProfile.Title"]</legend>
+						<div class="form-group">
+							<label>@localizer["VoiceProfile.Language"]
+								<select class="form-control" name="@(name).Language">
+									@foreach (var option in new[] { "en", "es" })
+									{
+										<option value="@option" selected="@(option == language)">@CultureInfo.GetCultureInfo(option).NativeName</option>
+									}
+								</select>
+							</label>
 						</div>
+						<div class="form-group">
+							<label>@localizer["VoiceProfile.Site"]
+								<select class="form-control" name="@(name).SiteDigit">
+									<option value="">@localizer["VoiceProfile.AllSites"]</option>
+									@if (routing?.Site is { } stored && !Model.Sites.Any(stored.Matches))
+									{
+										<option value="-1" selected>@localizer["VoiceProfile.SiteNeedsReview", stored.Digit]</option>
+									}
+									@foreach (var site in Model.Sites)
+									{
+										<option value="@site.Digit" selected="@(routing?.Site?.Matches(site) == true)">@site.Name</option>
+									}
+								</select>
+							</label>
+							<label>@localizer["VoiceProfile.RoutingMode"]
+								<select class="form-control" name="@(name).Mode">
+									@foreach (var mode in Enum.GetValues<HostedVoiceRoutingMode>())
+									{
+										<option value="@mode" selected="@(mode == (routing?.Mode ?? HostedVoiceRoutingMode.GuidedFirst))">@localizer["VoiceProfile.Route." + mode]</option>
+									}
+								</select>
+							</label>
+							<p>@localizer["VoiceProfile.RoutingHelp"]</p>
+						</div>
+						<details open="@(schedule != null)">
+							<summary>@localizer["VoiceProfile.Schedule"]</summary>
+							<p>@localizer["VoiceProfile.ScheduleHelp"]</p>
+							<div class="form-group">
+								<label>@localizer["VoiceProfile.TimeZone"]
+									<input class="form-control" name="@(name).Schedule.TimeZoneId" value="@schedule?.TimeZoneId" list="profile-timezones" placeholder="UTC" maxlength="100" />
+								</label>
+								<datalist id="profile-timezones">
+									@foreach (var zone in TimeZoneInfo.GetSystemTimeZones()) { <option value="@zone.Id">@zone.DisplayName</option> }
+								</datalist>
+								<label>@localizer["VoiceProfile.Priority"]
+									<input class="form-control" type="number" name="@(name).Priority" min="0" max="99" value="@(routing?.Priority ?? 0)" />
+								</label>
+							</div>
+							<div class="form-group">
+								<label>@localizer["VoiceProfile.Days"]
+									<select class="form-control" name="@(name).Schedule.Days" multiple size="7">
+										@foreach (var day in Enum.GetValues<DayOfWeek>())
+										{
+											<option value="@day" selected="@(schedule?.Days?.Contains(day) == true)">@CultureInfo.CurrentUICulture.DateTimeFormat.GetDayName(day)</option>
+										}
+									</select>
+								</label>
+							</div>
+							<div class="form-group">
+								<label>@localizer["VoiceProfile.Start"] <input class="form-control" type="time" name="@(name).Schedule.Start" value="@schedule?.Start?.ToString("HH:mm", CultureInfo.InvariantCulture)" /></label>
+								<label>@localizer["VoiceProfile.End"] <input class="form-control" type="time" name="@(name).Schedule.End" value="@schedule?.End?.ToString("HH:mm", CultureInfo.InvariantCulture)" /></label>
+								<label>@localizer["VoiceProfile.From"] <input class="form-control" type="date" name="@(name).Schedule.From" value="@schedule?.From?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" /></label>
+								<label>@localizer["VoiceProfile.Through"] <input class="form-control" type="date" name="@(name).Schedule.Through" value="@schedule?.Through?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" /></label>
+							</div>
+						</details>
 						<div class="checkbox">
 							<label><input type="checkbox" name="@(name).Standalone" value="true" checked="@(profile?.HasGuidedQuestions == false)" /> @localizer["VoiceProfile.Standalone"]</label>
 							<p>@localizer["VoiceProfile.StandaloneHelp"]</p>
@@ -128,21 +220,64 @@
 							<label for="@($"keyterms-{i}")">@localizer["VoiceProfile.Keyterms"]</label>
 							<textarea class="form-control" rows="3" maxlength="4000" id="@($"keyterms-{i}")" name="@(name).Keyterms">@(string.Join("\n", profile?.Keyterms ?? []))</textarea>
 						</div>
+						<details open="@(sets.Length > 0)">
+							<summary>@localizer["VoiceProfile.ScopedKeyterms"]</summary>
+							<p>@localizer["VoiceProfile.ScopedKeytermsHelp"]</p>
+							@for (var index = 0; index < Math.Min(sets.Length + 1, HostedVoiceProfiles.MaximumKeytermSets); index++)
+							{
+								var set = sets.ElementAtOrDefault(index);
+								var field = $"{name}.ScopedKeyterms[{index}]";
+								<fieldset class="m-b-sm">
+									<legend class="h4">@localizer[set == null ? "VoiceProfile.AddKeywordSet" : "VoiceProfile.KeywordSet"]</legend>
+									<label>@localizer["VoiceProfile.Site"]
+										<select class="form-control" name="@(field).SiteDigit">
+											<option value="">@localizer["VoiceProfile.AllSites"]</option>
+											@if (set?.Site is { } storedKeywordSite && !Model.Sites.Any(storedKeywordSite.Matches))
+											{
+												<option value="-1" selected>@localizer["VoiceProfile.SiteNeedsReview", storedKeywordSite.Digit]</option>
+											}
+											@foreach (var site in Model.Sites)
+											{
+												<option value="@site.Digit" selected="@(set?.Site?.Matches(site) == true)">@site.Name</option>
+											}
+										</select>
+									</label>
+									<label>@localizer["VoiceProfile.QuestionKey"]
+										<input class="form-control" name="@(field).QuestionKey" value="@set?.QuestionKey" maxlength="32" />
+									</label>
+									<label class="d-block">@localizer["VoiceProfile.Keyterms"]
+										<textarea class="form-control" rows="2" maxlength="4000" name="@(field).Terms">@(string.Join("\n", set?.Terms ?? []))</textarea>
+									</label>
+									@if (set != null)
+									{
+										<label><input type="checkbox" name="@(field).Remove" value="true" /> @localizer["VoiceProfile.RemoveKeywordSet"]</label>
+									}
+								</fieldset>
+							}
+						</details>
 					</fieldset>
+					<button class="btn btn-primary" type="submit">@localizer["VoiceProfile.Save"]</button>
 				}
-				<button class="btn btn-primary" type="submit">@localizer["VoiceProfile.Save"]</button>
 			</form>
+			@if (profile != null)
+			{
+				<form class="m-t-sm" asp-action="RemoveVoiceProfile" method="post">
+					<input type="hidden" name="revision" value="@Model.Revision" />
+					<input type="hidden" name="profileId" value="@HostedVoiceProfiles.EditorId(profile)" />
+					<button class="btn btn-default" type="submit">@localizer["VoiceProfile.RemoveProfile"]</button>
+				</form>
+			}
+			@if (Model.CanRestore)
+			{
+				<form method="post" asp-action="RestoreVoiceProfile" class="m-t-sm">
+					<input type="hidden" name="revision" value="@Model.Revision" />
+					<button class="btn btn-default" type="submit">@localizer["VoiceProfile.Restore"]</button>
+				</form>
+			}
 			@if (Model.ReviewDigest != null)
 			{
 				<p class="m-t-md">@localizer["VoiceProfile.Review"] <code>@Model.ReviewDigest</code></p>
 				<p><a asp-action="PreviewVoiceProfile">@localizer["VoiceProfile.PreviewDraft"]</a></p>
-				@if (Model.CanRestore)
-				{
-					<form method="post" asp-action="RestoreVoiceProfile">
-						<input type="hidden" name="revision" value="@Model.Revision" />
-						<button class="btn btn-default" type="submit">@localizer["VoiceProfile.Restore"]</button>
-					</form>
-				}
 				@if (Model.PublishedDigest == Model.ReviewDigest)
 				{
 					<p>@localizer["VoiceProfile.Feedback.Published"]</p>

@@ -136,8 +136,8 @@ namespace Resgrid.Config
 		public static int VoiceRecordingStartTimeoutSeconds = 4;
 
 		/// <summary>
-		/// Minutes after a recorded call started before worker 80 stops waiting: for the pending call (the caller hung up before it was created,
-		/// so the recording is discarded) and for the status callback (a lost one: the recording is fetched by its sid).
+		/// Minutes before the worker reconciles a missing recording callback or moves an unlinked legacy session to durable recovery.
+		/// The carrier copy remains eligible for linkage until the voice session expires.
 		/// </summary>
 		public static int VoiceRecordingWaitMinutes = 30;
 
@@ -148,8 +148,8 @@ namespace Resgrid.Config
 		public static int VoiceRecordingMaxBytes = 20 * 1024 * 1024;
 
 		/// <summary>
-		/// Delete Twilio's copy once the recording is a call file (or was discarded). The file on the call is then the only copy, under the
-		/// department's retention and data protection. A Failed recording's copy stays until the voice session purge.
+		/// Enable carrier cleanup. A manifest and current hold check are required. Linked audio stays at the carrier until Resgrid
+		/// verifies its local copy or the evidence case expires. Unlinked recordings become eligible after session retention and recovery checks.
 		/// </summary>
 		public static bool VoiceRecordingDeleteCarrierCopy = true;
 	}

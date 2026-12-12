@@ -1,9 +1,25 @@
+using System;
+using System.Buffers.Binary;
 using System.IO;
 
 namespace Resgrid.Framework;
 
 public static class G711Audio
 {
+	public static byte[] FromWaveOffset(byte[] wave, double seconds)
+	{
+		const int headerSize = 58;
+		const int sampleRate = 8000;
+		if (wave == null || !double.IsFinite(seconds) || seconds < 0 || wave.Length <= headerSize ||
+			!wave.AsSpan(50, 4).SequenceEqual("data"u8))
+			return null;
+		var samples = BinaryPrimitives.ReadInt32LittleEndian(wave.AsSpan(54, 4));
+		if (samples <= 0 || samples > wave.Length - headerSize || seconds >= samples / (double)sampleRate)
+			return null;
+		var offset = (int)(seconds * sampleRate);
+		return offset == 0 ? wave : ToWave(wave.AsSpan(headerSize + offset, samples - offset).ToArray());
+	}
+
 	public static byte[] ToWave(byte[] mulaw)
 	{
 		var pad = mulaw.Length % 2;

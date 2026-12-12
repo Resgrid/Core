@@ -514,14 +514,10 @@
             duplicate). Routes for v2 providers arrive with their adapters.
             </summary>
         </member>
-        <member name="M:Resgrid.Web.Services.Controllers.SignalWireController.ValidateSignalWireRequest">
+        <member name="M:Resgrid.Web.Services.Controllers.SignalWireController.ValidateSignalWireRequest(Microsoft.AspNetCore.Http.IFormCollection)">
             <summary>
-            Validates the inbound SignalWire webhook signature. SignalWire's Compatibility API uses
-            the same scheme as Twilio: an X-Twilio-Signature HMAC-SHA1 over the request URL (the
-            query string carries the params for this GET endpoint), keyed with the project token.
-            Enforced only when a signing token is configured so unconfigured installs aren't broken;
-            the URL is reconstructed from ResgridApiBaseUrl to match what SignalWire signed (mirrors
-            the Twilio middleware's BaseUrlOverride behind the reverse proxy).
+            Validates the public URL and all form fields with the SignalWire project signing key.
+            Older installations may already supply their signing key through SignalWireApiKey.
             </summary>
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.SignalWireController.IsMasterNumber(System.String)">
@@ -555,7 +551,7 @@
         <member name="F:Resgrid.Web.Services.Controllers.TwilioController.DedicatedNumberTexts.Failed">
             <summary>Intake failed before anything was saved: 503, so the failure is visible to Twilio and a redelivery is taken again.</summary>
         </member>
-        <member name="M:Resgrid.Web.Services.Controllers.TwilioController.TryHandleDedicatedNumberTextAsync(Resgrid.Web.Services.Controllers.TwilioMessage)">
+        <member name="M:Resgrid.Web.Services.Controllers.TwilioController.TryHandleDedicatedNumberTextAsync(Resgrid.Web.Services.Controllers.TwilioMessage,System.Boolean)">
             <summary>
             Texts to a department's dedicated number (Active with SMS intake on) become pending calls through intake; a Lapsed number
             answers with a polite refusal. NotDedicated when the number texted is not a dedicated number (or has SMS intake off), so the
@@ -576,12 +572,10 @@
         <member name="F:Resgrid.Web.Services.Controllers.TwilioController.ConversationReplies.Retry">
             <summary>The text is the open conversation's but could not be made durable: 503, nothing else runs.</summary>
         </member>
-        <member name="M:Resgrid.Web.Services.Controllers.TwilioController.TryHandleConversationReplyAsync(Resgrid.Web.Services.Controllers.TwilioMessage)">
+        <member name="M:Resgrid.Web.Services.Controllers.TwilioController.TryHandleConversationReplyAsync(Resgrid.Web.Services.Controllers.TwilioMessage,System.Boolean)">
             <summary>
-            A text to the master number from someone with an open intake conversation (plan §8 D15; the most recently active one within
-            IntakeConfig.ConversationReplyWindowHours, any department) is that conversation's next message. Only a text to the number the
-            thread texts from (its ReplyFromAddress, the master number) is a reply: a text to any other number (a dedicated number with SMS
-            intake off, a legacy department number) keeps that number's own handling.
+            Verifies prior message ownership before routing a fresh reply to a unique thread. Ambiguous master-number replies
+            have no department until the reporter recontacts their intended private line.
             </summary>
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.TwilioController.IsConversationReplyNumber(System.String,Resgrid.Model.IntakeConversation)">
@@ -623,7 +617,7 @@
         <member name="M:Resgrid.Web.Services.Controllers.TwilioController.AppendOutreachPromptAsync(Twilio.TwiML.VoiceResponse,System.String,Resgrid.Model.Services.OutreachVoiceScript)">
             <summary>A prompt in the member's TTS voice (their language where the TTS has it, else the department's), through the prompt rules.</summary>
         </member>
-        <member name="M:Resgrid.Web.Services.Controllers.TwilioController.DedicatedNumberVoiceAsync(Resgrid.Model.DepartmentPhoneNumber,System.String,System.String,System.Boolean,System.Boolean)">
+        <member name="M:Resgrid.Web.Services.Controllers.TwilioController.DedicatedNumberVoiceAsync(Resgrid.Model.DepartmentPhoneNumber,System.String,System.String,System.Boolean,System.Boolean,System.Boolean,System.String,System.Boolean,System.Nullable{System.Int32},System.String,System.Boolean)">
             <summary>
             A call to a department's dedicated number (plan D2, D6): members get the member IVR in the number's department; others
             get Enhanced AI voice intake when the number has it on, the department is entitled and under the monthly limit, else
@@ -642,10 +636,8 @@
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.TwilioController.VoiceIntakeRecordingCallback">
             <summary>
-            Twilio's recording status callback for voice intake (M0332; POST, after the call ended): "completed" attaches the MP3 to the
-            pending call as a file, "absent" / "failed" keeps nothing. 204 once the callback is handled or its sid is stored (what is not
-            attached now, worker 80 retries); 503 when it could not be read in at all, or nothing durable holds the recording yet, so Twilio
-            sends it again (the callback URL carries the 5xx retry override; a repeated callback is a no-op).
+            Accepts a signed recording callback. The manifest survives session expiry and worker 80 reconciles pending audio.
+            A failed durable write returns 503 so the carrier can retry.
             </summary>
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.TwilioController.SpeaksAnything(Twilio.TwiML.TwiML)">
@@ -706,10 +698,7 @@
         </member>
         <member name="T:Resgrid.Web.Services.Controllers.TwilioMessage">
             <summary>
-            An inbound SMS webhook (query string for the master number's GET, form for a dedicated number's POST). Deliberately not a
-            Twilio.AspNet.Common TwilioRequest: that library marks To/From/AccountSid non-nullable, so [ApiController]'s automatic
-            validation answered 400 to a dedicated number's form POST (empty query) before IncomingMessage could read the form.
-            This project has no nullable context, so these fields are optional to model validation; IncomingMessage checks them itself.
+            Fields from Twilio's signed inbound SMS form. IncomingMessage validates the account, destination and provider message ID.
             </summary>
         </member>
         <member name="T:Resgrid.Web.Services.Controllers.v4.AccountSecurityController">
@@ -3781,6 +3770,12 @@
         <member name="F:Resgrid.Web.Services.Controllers.v4.DispatcherDeskController.MaxStatsDays">
             <summary>The longest window of the activity numbers.</summary>
         </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.DispatcherDeskController.GetIntakeReview(System.String,System.Threading.CancellationToken)">
+            <summary>A supervisor's content-free intake receipt, even when no call or Desk item could be created.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.DispatcherDeskController.CompleteIntakeReview(Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherIntakeReviewInput,System.Threading.CancellationToken)">
+            <summary>Records a supervisor completing review of a missing report. Existing calls use ordinary dispatch actions.</summary>
+        </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.DispatcherDeskController.GetDesk">
             <summary>
             The whole desk board: the department's desk settings, the caller's desk member, every on-duty or signed-in dispatcher,
@@ -3874,6 +3869,12 @@
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.DispatcherDeskController.LinkCall(Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherLinkCallInput,System.Threading.CancellationToken)">
             <summary>Links the call made from a conversation to its item (the item stays held until completed).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.DispatcherDeskController.SetReporterLanguage(Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherReporterLanguageInput,System.Threading.CancellationToken)">
+            <summary>Records a confirmed reporter language on an assigned private-number report.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.DispatcherDeskController.DismissLanguageMatch(Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherItemInput,System.Threading.CancellationToken)">
+            <summary>Dismisses the current language-match availability notice for this assignment interval ("Keep this call").</summary>
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.DispatcherDeskController.SendMessage(Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherMessageInput,System.Threading.CancellationToken)">
             <summary>Replies on the item's channel (SMS from the department number, email, chat where supported).</summary>
@@ -3997,6 +3998,18 @@
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.DispatcherDeskController.WindowAsync(System.String,System.String,System.Int32)">
             <summary>The requested window, or today's department-local day; null when it is not valid.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Controllers.v4.DispatcherLanguagesController">
+            <summary>Department-scoped spoken and written language declarations for Dispatcher Desk.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.DispatcherLanguagesController.Get(System.String,System.Threading.CancellationToken)">
+            <summary>Reads your current profile, or a roster member's profile if you manage the department.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.DispatcherLanguagesController.Save(Resgrid.Web.Services.Controllers.v4.DispatcherLanguageSettingsInput,System.Threading.CancellationToken)">
+            <summary>Replaces both declarations only if the supplied revision is current.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.DispatcherLanguagesController.SaveShiftOverride(Resgrid.Web.Services.Controllers.v4.DispatcherShiftLanguageInput,System.Threading.CancellationToken)">
+            <summary>Temporarily removes declared language skills for the current shift day only.</summary>
         </member>
         <member name="T:Resgrid.Web.Services.Controllers.v4.FactorRecoveryController">
             <summary>
@@ -6268,7 +6281,7 @@
             <summary>Overrides (or restores) the determinant of a protocol on a saved call; a reason is required for any other determinant.</summary>
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.ProtocolCasesController.SendCallerInstruction(Resgrid.Web.Services.Models.v4.ProtocolCases.SendProtocolCallerInstructionInput,System.Threading.CancellationToken)">
-            <summary>Texts a case instruction to the caller over the call's intake SMS thread (text only, logged on the call).</summary>
+            <summary>Texts a case instruction over the selected intake SMS thread (text only, logged on the call).</summary>
         </member>
         <member name="T:Resgrid.Web.Services.Controllers.v4.ProtocolContentController">
             <summary>
@@ -6432,6 +6445,18 @@
             Anonymous, token-scoped public incident status feed. It exposes only records explicitly marked Public and only
             while the Incident Commander/PIO has public sharing enabled. Disabling sharing revokes the token immediately.
             </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Controllers.v4.PublicReleaseNotesController">
+            <summary>Anonymous public changelog. Results contain only the approved public edition.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.PublicReleaseNotesController.#ctor(Resgrid.Model.ReleaseNotes.IReleaseNotesService,Microsoft.Extensions.Caching.Memory.IMemoryCache)">
+            <summary>Anonymous public changelog. Results contain only the approved public edition.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.PublicReleaseNotesController.Public(System.String,System.String,System.String,System.String,System.String,System.Threading.CancellationToken,System.Int32)">
+            <summary>Lists public releases with cursor pagination.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.PublicReleaseNotesController.PublicRelease(System.String,System.String,System.String,System.String,System.Threading.CancellationToken)">
+            <summary>Returns the public edition of a shipped release.</summary>
         </member>
         <member name="T:Resgrid.Web.Services.Controllers.v4.RateSchedulesController">
             <summary>
@@ -7013,6 +7038,95 @@
         </member>
         <member name="M:Resgrid.Web.Services.Controllers.v4.RecurringCallsController.TryParseInstant(System.String,System.DateTime@)">
             <summary>An ISO-8601 instant ("…Z", or with an offset); one without either is taken as UTC.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Controllers.v4.RelayReleaseController">
+            <summary>Read-only update and public release summaries for authenticated Relay installations.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.RelayReleaseController.#ctor(Resgrid.Model.ReleaseNotes.IReleaseNotesService,Resgrid.Model.Services.IDepartmentsService)">
+            <summary>Read-only update and public release summaries for authenticated Relay installations.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.RelayReleaseController.GetRelayUpdate(System.String,System.String,System.Nullable{System.Int32},System.Threading.CancellationToken)">
+            <summary>Checks for the newest available Relay update on the requested platform.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.RelayReleaseController.GetRelayWhatsNew(System.String,System.String,System.String,System.Nullable{System.Int32},System.Threading.CancellationToken)">
+            <summary>Returns public Relay summaries above an optional baseline plus the newest available update for non-interactive Relay callers.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Controllers.v4.ReleaseBuildsController">
+            <summary>Private build evidence intake for registered CI producers.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ReleaseBuildsController.#ctor(Resgrid.Model.ReleaseNotes.IReleaseBuildRepository)">
+            <summary>Private build evidence intake for registered CI producers.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ReleaseBuildsController.Verify">
+            <summary>Verifies a scoped CI or Software Factory producer credential without reading or mutating catalog state.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ReleaseBuildsController.Submit(Resgrid.Model.ReleaseNotes.ReleaseBuildSubmission,System.Threading.CancellationToken)">
+            <summary>Records an idempotent build receipt.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ReleaseBuildsController.SecretPattern">
+            <remarks>
+            Pattern:<br/>
+            <code>(?:-----BEGIN (?:[A-Z ]+ )?PRIVATE KEY-----|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|chr_[A-Za-z0-9_-]{16,})</code><br/>
+            Options:<br/>
+            <code>RegexOptions.CultureInvariant</code><br/>
+            Explanation:<br/>
+            <code>
+            ○ Match with 4 alternative expressions, atomically.<br/>
+                ○ Match a sequence of expressions.<br/>
+                    ○ Match an empty string.<br/>
+                    ○ Optional (greedy).<br/>
+                        ○ Match a character in the set [ A-Z] greedily at least once.<br/>
+                        ○ Match ' '.<br/>
+                    ○ Match the string "PRIVATE KEY-----".<br/>
+                ○ Match a sequence of expressions.<br/>
+                    ○ Match an empty string.<br/>
+                    ○ Match with 2 alternative expressions, atomically.<br/>
+                        ○ Match a sequence of expressions.<br/>
+                            ○ Match an empty string.<br/>
+                            ○ Match a character in the set [oprsu].<br/>
+                            ○ Match '_'.<br/>
+                            ○ Match a character in the set [0-9A-Za-z] atomically at least 20 times.<br/>
+                        ○ Match a sequence of expressions.<br/>
+                            ○ Match an empty string.<br/>
+                            ○ Match a character in the set [0-9A-Z_a-z] atomically at least 20 times.<br/>
+                ○ Match a sequence of expressions.<br/>
+                    ○ Match an empty string.<br/>
+                    ○ Match a character in the set [0-9A-Z] exactly 16 times.<br/>
+                ○ Match a sequence of expressions.<br/>
+                    ○ Match an empty string.<br/>
+                    ○ Match a character in the set [-0-9A-Z_a-z] atomically at least 16 times.<br/>
+            </code>
+            </remarks>
+        </member>
+        <member name="T:Resgrid.Web.Services.Controllers.v4.ReleaseNotesController">
+            <summary>Member release history, installed updates and read receipts.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ReleaseNotesController.#ctor(Resgrid.Model.ReleaseNotes.IReleaseNotesService)">
+            <summary>Member release history, installed updates and read receipts.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ReleaseNotesController.GetReleases(Resgrid.Web.Services.Controllers.v4.ReleaseNotesRequest,System.Threading.CancellationToken)">
+            <summary>Lists the member-visible releases for the selected product.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ReleaseNotesController.GetRelease(Resgrid.Web.Services.Controllers.v4.ReleaseNotesRequest,System.String,System.Threading.CancellationToken)">
+            <summary>Returns one eligible release and its visible items.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ReleaseNotesController.GetWhatsNew(Resgrid.Web.Services.Controllers.v4.ReleaseNotesRequest,System.Threading.CancellationToken)">
+            <summary>Lists unread installed releases and the newest available app update.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ReleaseNotesController.MarkRead(Resgrid.Web.Services.Controllers.v4.ReleaseNotesMarkRead,System.Threading.CancellationToken)">
+            <summary>Marks eligible releases through the requested version (or all eligible releases when All is true) as read.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Controllers.v4.ReleaseNotesFeedController">
+            <summary>Release catalog exports for connected or offline installations.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ReleaseNotesFeedController.#ctor(Resgrid.Model.ReleaseNotes.IReleaseFeedRepository)">
+            <summary>Release catalog exports for connected or offline installations.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ReleaseNotesFeedController.PublicSnapshot(System.Nullable{System.Int64},System.String,System.Threading.CancellationToken)">
+            <summary>Exports only the public catalog.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.ReleaseNotesFeedController.Feed(System.Nullable{System.Int64},System.String,System.Threading.CancellationToken)">
+            <summary>Exports the authenticated member catalog to authorized replicas.</summary>
         </member>
         <member name="T:Resgrid.Web.Services.Controllers.v4.ReportingController">
              <summary>
@@ -11654,6 +11768,52 @@
         <member name="P:Resgrid.Web.Services.Controllers.Version3.Models.Shifts.ShiftDaySignupInput.LaborRuleReason">
             <summary>Labor rules (Shifts SM4, v4 sign-up): the reason to go past a RequireReason finding</summary>
         </member>
+        <member name="P:Resgrid.Web.Services.Controllers.Version3.Models.Staffing.StaffingInput.Uid">
+            <summary>
+            UserId (GUID/UUID) of the User to set. This field will be ignored if the input is used on a 
+            function that is setting status for the current user.
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Controllers.Version3.Models.Staffing.StaffingInput.Typ">
+            <summary>
+            The state/staffing level of the user to set for the user.
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Controllers.Version3.Models.Staffing.StaffingInput.Not">
+            <summary>
+            Note for the staffing level
+            </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Controllers.Version3.Models.Staffing.StaffingResult">
+            <summary>
+            The result object for a state/staffing level request.
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Controllers.Version3.Models.Staffing.StaffingResult.Uid">
+            <summary>
+            The UserId GUID/UUID for the user state/staffing level being return
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Controllers.Version3.Models.Staffing.StaffingResult.Nme">
+            <summary>
+            The full name of the user for the state/staffing level being returned
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Controllers.Version3.Models.Staffing.StaffingResult.Typ">
+            <summary>
+            The current staffing level (state) type for the user
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Controllers.Version3.Models.Staffing.StaffingResult.Tms">
+            <summary>
+            The timestamp of the last state/staffing level. This is converted UTC to the departments, or users, TimeZone.
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Controllers.Version3.Models.Staffing.StaffingResult.Not">
+            <summary>
+            Staffing note for the User's staffing
+            </summary>
+        </member>
         <member name="T:Resgrid.Web.Services.Controllers.Version3.Models.StaffingSchedules.StaffingScheduleInput">
             <summary>
             Input data to add a staffing schedule in the Resgrid system
@@ -11757,52 +11917,6 @@
         <member name="P:Resgrid.Web.Services.Controllers.Version3.Models.StaffingSchedules.StaffingScheduleResult.Not">
             <summary>
             Note for this staffing schedule
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Controllers.Version3.Models.Staffing.StaffingInput.Uid">
-            <summary>
-            UserId (GUID/UUID) of the User to set. This field will be ignored if the input is used on a 
-            function that is setting status for the current user.
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Controllers.Version3.Models.Staffing.StaffingInput.Typ">
-            <summary>
-            The state/staffing level of the user to set for the user.
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Controllers.Version3.Models.Staffing.StaffingInput.Not">
-            <summary>
-            Note for the staffing level
-            </summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Controllers.Version3.Models.Staffing.StaffingResult">
-            <summary>
-            The result object for a state/staffing level request.
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Controllers.Version3.Models.Staffing.StaffingResult.Uid">
-            <summary>
-            The UserId GUID/UUID for the user state/staffing level being return
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Controllers.Version3.Models.Staffing.StaffingResult.Nme">
-            <summary>
-            The full name of the user for the state/staffing level being returned
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Controllers.Version3.Models.Staffing.StaffingResult.Typ">
-            <summary>
-            The current staffing level (state) type for the user
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Controllers.Version3.Models.Staffing.StaffingResult.Tms">
-            <summary>
-            The timestamp of the last state/staffing level. This is converted UTC to the departments, or users, TimeZone.
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Controllers.Version3.Models.Staffing.StaffingResult.Not">
-            <summary>
-            Staffing note for the User's staffing
             </summary>
         </member>
         <member name="T:Resgrid.Web.Services.Controllers.Version3.Models.Stations.StationResult">
@@ -19071,258 +19185,6 @@
             The unit the token was registered for (Unit app); empty for a user registration
             </summary>
         </member>
-        <member name="T:Resgrid.Web.Services.Models.v4.DispatchCaseReviews.DispatchCaseReviewResultData">
-            <summary>One of the member's own sent dispatch case reviews (Protocols P5 QA; Omni "My case reviews").</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatchCaseReviews.DispatchCaseReviewResultData.Status">
-            <summary>sent, acknowledged.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatchCaseReviews.DispatchCaseReviewResultData.Items">
-            <summary>The questions and instructions scored (GetMyReview only).</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatchCaseReviews.DispatchCaseReviewResultData.Criteria">
-            <summary>The rubric's criteria with their scores (GetMyReview only).</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatchCaseReviews.DispatchCaseReviewItemData.Kind">
-            <summary>question, instruction.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatchCaseReviews.DispatchCaseReviewItemData.Compliance">
-            <summary>not_scored, compliant, partial, not_compliant, not_applicable.</summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Models.v4.DispatchCaseReviews.DispatchCaseReviewFeedbackInput">
-            <summary>Acknowledge a review (once), optionally with the one reply; or reply alone.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatchCaseReviews.DispatchCaseReviewFeedbackResultData.Outcome">
-            <summary>The <see cref="T:Resgrid.Model.DispatchCaseReviewResults"/> name (Done, AlreadyAcknowledged, AlreadyCommented, NotFound, …).</summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherDeskActionResult">
-            <summary>A refusal or success with the desk state after the action.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherDeskActionResult.Error">
-            <summary>DispatcherDeskErrors name when refused ("HoldingWork", "CoverageTooLow", …); empty on success.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherDeskActionResult.Me">
-            <summary>The caller's desk member after the action.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherDeskActionResult.Item">
-            <summary>The item acted on (item actions).</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherDeskActionResult.Break">
-            <summary>The break acted on (break actions).</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherDeskActionResult.Message">
-            <summary>The message sent (message actions).</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherDeskWarningData.Kind">
-            <summary>DispatcherDeskWarningKinds name.</summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherDeskConfigData">
-            <summary>The department's desk settings the app needs (a subset of DispatcherDeskConfig).</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherDeskConfigData.EmailCallMode">
-            <summary>DispatcherEmailCallModes: 0 AutoDispatch, 1 Pending, 2 EnhancedAi.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherDeskConfigData.DefaultBreakPlan">
-            <summary>The default break plan (shown when planning a break): type, minutes.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherBreakPlanEntryData.BreakType">
-            <summary>DispatcherBreakTypes: 1 Break, 2 Meal, 3 Personal, 4 Other.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherBreakPlanEntryData.TargetOffsetMinutes">
-            <summary>Minutes after the shift day starts; null = spread evenly.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherDutyData.Day">
-            <summary>The shift day's local date, "yyyy-MM-dd".</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherDutyData.Source">
-            <summary>1 Assigned, 2 Signup.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherDutyData.OnLeave">
-            <summary>On approved time off or an off-duty leave of absence: listed as "Off", not on duty (not counted, no breaks).</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherBreakData.BreakType">
-            <summary>DispatcherBreakTypes.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherBreakData.State">
-            <summary>DispatcherBreakStates: 0 Scheduled, 1 Active, 2 Completed, 3 Missed, 4 Cancelled.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherBreakData.ScheduledEndOn">
-            <summary>ScheduledStartOn + DurationMinutes.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherBreakData.ExpectedReturnOn">
-            <summary>StartedOn + DurationMinutes: when the dispatcher is due back.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherBreakData.EndReason">
-            <summary>DispatcherBreakEndReasons.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherDeskMemberData.DisplayState">
-            <summary>DispatcherDisplayStates: 0 Offline, 1 Available, 2 Busy, 3 Away, 4 OnBreak.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherDeskMemberData.DutyMode">
-            <summary>0 Scheduled (on a shift), 1 Unscheduled.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherDeskMemberData.DutyEndsOn">
-            <summary>When the duty ends (shift day end, or the chosen end of unscheduled duty); null = open.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherDeskMemberData.DeviceKind">
-            <summary>phone, tablet or desktop.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherDeskMemberData.CanSupervise">
-            <summary>The caller may supervise other dispatchers (end their breaks, reassign their work).</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherQueueItemData.Kind">
-            <summary>DispatcherQueueItemKinds: 1 PendingCall, 2 ScheduledCall, 3 Text, 4 Voice, 5 Email, 6 Chat, 7 Other.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherQueueItemData.State">
-            <summary>DispatcherQueueItemStates: 0 Queued, 1 Offered, 2 Accepted, 3 Completed, 4 Overflowed, 5 Cancelled.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherQueueItemData.Outcome">
-            <summary>DispatcherQueueItemOutcomes.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherQueueItemData.CallerWaiting">
-            <summary>Voice: a held caller is waiting now (not hung up).</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherQueueItemData.MessageCount">
-            <summary>Messages in the conversation (text, email, chat).</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherQueueItemData.UnreadCount">
-            <summary>Messages received since the holder last replied.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherQueueItemData.IntakeConversationId">
-            <summary>
-            An intake text thread the item is linked to (a text to the department's private inbound dispatch number): its messages are read from
-            <see cref="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherQueueItemDetailData.IntakeConversation"/>, replies go out from the region's master number.
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherQueueEventData.EventType">
-            <summary>DispatcherQueueEventTypes.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherConversationMessageData.Direction">
-            <summary>DispatcherMessageDirections: 1 Inbound, 2 Outbound, 3 Note.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherConversationMessageData.DeliveryState">
-            <summary>DispatcherMessageDeliveryStates: 0 Received, 1 Queued, 2 Sent, 3 Failed.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherQueueItemDetailData.CanReply">
-            <summary>Whether a reply can be sent on the item's channel.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherQueueItemDetailData.CanConnectVoice">
-            <summary>Whether the desk can ring the dispatcher's phone for this item (voice configured).</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherQueueItemDetailData.IntakeConversation">
-            <summary>The intake text thread linked to the item, with its messages (null for other items).</summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherIntakeThreadData">
-            <summary>An intake text thread on a desk item (IntakeConversation, M0325).</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherIntakeThreadData.State">
-            <summary>IntakeConversationStates: 1 Open, 2 Closed.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherIntakeThreadData.Handler">
-            <summary>IntakeConversationHandlers: 1 Assistant (Enhanced AI asks), 2 Unassisted, 3 Dispatcher.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherIntakeThreadData.OptedOut">
-            <summary>The texter sent STOP: nothing more can be sent.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherIntakeThreadData.ReplyFromAddress">
-            <summary>The number replies go out from (the region's master number).</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherIntakeThreadData.Messages">
-            <summary>Oldest first.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherIntakeMessageData.Direction">
-            <summary>IntakeConversationMessageDirections: 1 Inbound, 2 Outbound.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherIntakeMessageData.Author">
-            <summary>IntakeConversationAuthors: 1 Participant, 2 Assistant (Enhanced AI), 3 Dispatcher, 4 System (welcome, connected, closed).</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherIntakeMessageData.AuthorName">
-            <summary>The dispatcher's first name, for Dispatcher messages.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherIntakeMessageData.Status">
-            <summary>IntakeConversationMessageStatuses: 1 Received, 2 Queued, 3 Sent, 4 Failed.</summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherDeskResultData">
-            <summary>GET DispatcherDesk/GetDesk: the whole board.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherDeskResultData.MyBreaks">
-            <summary>The caller's open breaks today (active first, then planned).</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherDeskResultData.IsDispatcher">
-            <summary>The caller is allowed to use the desk (Dispatch app login).</summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherCoverageResultData">
-            <summary>GET DispatcherDesk/GetCoverage: duty windows, breaks and coverage slots for the timeline.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherCoverageResultData.Names">
-            <summary>Display names of every dispatcher in Duty/Breaks.</summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Models.v4.DispatcherDesk.ShiftDispatchersResultData">
-            <summary>A shift's dispatcher settings and roster (GET DispatcherDesk/GetShiftDispatchers).</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.ShiftDispatchersResultData.Dispatchers">
-            <summary>The day's roster when a shift day was asked for, else the standing roster.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.ShiftDispatchersResultData.CanSignup">
-            <summary>The caller can sign up for the asked day (Signup shift, eligible, not on it yet).</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherQueueStatsData.CreatedByKind">
-            <summary>Kind (DispatcherQueueItemKinds value as string) → count.</summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherDeskConfigResult">
-            <summary>GET DispatcherDesk/GetConfig.</summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherBreaksResult">
-            <summary>GET DispatcherDesk/GetBreaks: every dispatcher's breaks planned or taken in the window (the team timeline).</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherSignInInput.DeviceKind">
-            <summary>phone, tablet or desktop.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherSignInInput.DutyEndsOn">
-            <summary>ISO UTC end of unscheduled duty; null = until signed off.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherDeviceInput.Platform">
-            <summary>1 iOS, 2 Android, 3 web (as Devices/RegisterDevice).</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherCompleteInput.Outcome">
-            <summary>DispatcherQueueItemOutcomes.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherCompleteInput.NotifyParticipant">
-            <summary>An intake text thread: tell the texter the conversation ended (default true).</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherVoiceInput.CallbackNumber">
-            <summary>Ring this number (E.164); empty = the desk callback number, else the profile mobile.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherSaveBreakInput.DispatcherBreakId">
-            <summary>Empty to plan a new break.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherSaveBreakInput.UserId">
-            <summary>Whose break; empty = the caller. Someone else's needs supervisor rights.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherSaveBreakInput.ScheduledStartOn">
-            <summary>ISO UTC planned start.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherStartBreakInput.DispatcherBreakId">
-            <summary>The planned break to start; empty to take one now (BreakType + DurationMinutes).</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherStartBreakInput.ReturnWork">
-            <summary>Put held work back in the queue (otherwise a dispatcher holding work is refused with HoldingWork).</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherStartBreakInput.UserId">
-            <summary>Whose break; empty = the caller (supervisor for someone else).</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherEndBreakInput.UserId">
-            <summary>Whose break; empty = the caller (supervisor for someone else).</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.ShiftDayDispatcherInput.UserId">
-            <summary>Assign/remove: whose; empty = the caller (signup/withdraw).</summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Models.v4.DispatcherDesk.ShiftDispatcherReviewInput">
-            <summary>POST DispatcherDesk/ReviewDaySignup: a shift manager approves or denies a pending dispatcher signup.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.ShiftDispatcherReviewInput.ShiftDispatcherId">
-            <summary>The pending roster row (DispatcherDutyData.ShiftDispatcherId of the day roster).</summary>
-        </member>
         <member name="T:Resgrid.Web.Services.Models.v4.Dispatch.GetCallTemplatesResult">
             <summary>
             DCall Templates for Quick Dispatch
@@ -19554,6 +19416,261 @@
             <summary>
             All the data required to populate the New Call form
             </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.DispatchCaseReviews.DispatchCaseReviewResultData">
+            <summary>One of the member's own sent dispatch case reviews (Protocols P5 QA; Omni "My case reviews").</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatchCaseReviews.DispatchCaseReviewResultData.Status">
+            <summary>sent, acknowledged.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatchCaseReviews.DispatchCaseReviewResultData.Items">
+            <summary>The questions and instructions scored (GetMyReview only).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatchCaseReviews.DispatchCaseReviewResultData.Criteria">
+            <summary>The rubric's criteria with their scores (GetMyReview only).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatchCaseReviews.DispatchCaseReviewItemData.Kind">
+            <summary>question, instruction.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatchCaseReviews.DispatchCaseReviewItemData.Compliance">
+            <summary>not_scored, compliant, partial, not_compliant, not_applicable.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.DispatchCaseReviews.DispatchCaseReviewFeedbackInput">
+            <summary>Acknowledge a review (once), optionally with the one reply; or reply alone.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatchCaseReviews.DispatchCaseReviewFeedbackResultData.Outcome">
+            <summary>The <see cref="T:Resgrid.Model.DispatchCaseReviewResults"/> name (Done, AlreadyAcknowledged, AlreadyCommented, NotFound, …).</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherDeskActionResult">
+            <summary>A refusal or success with the desk state after the action.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherDeskActionResult.Error">
+            <summary>DispatcherDeskErrors name when refused ("HoldingWork", "CoverageTooLow", …); empty on success.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherDeskActionResult.Me">
+            <summary>The caller's desk member after the action.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherDeskActionResult.Item">
+            <summary>The item acted on (item actions).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherDeskActionResult.Break">
+            <summary>The break acted on (break actions).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherDeskActionResult.Message">
+            <summary>The message sent (message actions).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherDeskWarningData.Kind">
+            <summary>DispatcherDeskWarningKinds name.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherDeskConfigData">
+            <summary>The department's desk settings the app needs (a subset of DispatcherDeskConfig).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherDeskConfigData.EmailCallMode">
+            <summary>DispatcherEmailCallModes: 0 AutoDispatch, 1 Pending, 2 EnhancedAi.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherDeskConfigData.DefaultBreakPlan">
+            <summary>The default break plan (shown when planning a break): type, minutes.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherBreakPlanEntryData.BreakType">
+            <summary>DispatcherBreakTypes: 1 Break, 2 Meal, 3 Personal, 4 Other.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherBreakPlanEntryData.TargetOffsetMinutes">
+            <summary>Minutes after the shift day starts; null = spread evenly.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherDutyData.Day">
+            <summary>The shift day's local date, "yyyy-MM-dd".</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherDutyData.Source">
+            <summary>1 Assigned, 2 Signup.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherDutyData.OnLeave">
+            <summary>On approved time off or an off-duty leave of absence: listed as "Off", not on duty (not counted, no breaks).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherBreakData.BreakType">
+            <summary>DispatcherBreakTypes.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherBreakData.State">
+            <summary>DispatcherBreakStates: 0 Scheduled, 1 Active, 2 Completed, 3 Missed, 4 Cancelled.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherBreakData.ScheduledEndOn">
+            <summary>ScheduledStartOn + DurationMinutes.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherBreakData.ExpectedReturnOn">
+            <summary>StartedOn + DurationMinutes: when the dispatcher is due back.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherBreakData.EndReason">
+            <summary>DispatcherBreakEndReasons.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherDeskMemberData.DisplayState">
+            <summary>DispatcherDisplayStates: 0 Offline, 1 Available, 2 Busy, 3 Away, 4 OnBreak.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherDeskMemberData.DutyMode">
+            <summary>0 Scheduled (on a shift), 1 Unscheduled.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherDeskMemberData.DutyEndsOn">
+            <summary>When the duty ends (shift day end, or the chosen end of unscheduled duty); null = open.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherDeskMemberData.DeviceKind">
+            <summary>phone, tablet or desktop.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherDeskMemberData.CanSupervise">
+            <summary>The caller may supervise other dispatchers (end their breaks, reassign their work).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherQueueItemData.Kind">
+            <summary>DispatcherQueueItemKinds: 1 PendingCall, 2 ScheduledCall, 3 Text, 4 Voice, 5 Email, 6 Chat, 7 Other.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherQueueItemData.State">
+            <summary>DispatcherQueueItemStates: 0 Queued, 1 Offered, 2 Accepted, 3 Completed, 4 Overflowed, 5 Cancelled.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherQueueItemData.Outcome">
+            <summary>DispatcherQueueItemOutcomes.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherQueueItemData.PendingTransferUserId">
+            <summary>When an accepted private SMS transfer is awaiting acceptance by another dispatcher while the current owner remains responsible.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherQueueItemData.CallerWaiting">
+            <summary>Voice: a held caller is waiting now (not hung up).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherQueueItemData.MessageCount">
+            <summary>Messages in the conversation (text, email, chat).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherQueueItemData.UnreadCount">
+            <summary>Messages received since the holder last replied.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherQueueItemData.IntakeConversationId">
+            <summary>
+            An intake text thread the item is linked to (a text to the department's private inbound dispatch number): its messages are read from
+            <see cref="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherQueueItemDetailData.IntakeConversation"/>, replies go out from the region's master number.
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherQueueEventData.EventType">
+            <summary>DispatcherQueueEventTypes.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherConversationMessageData.Direction">
+            <summary>DispatcherMessageDirections: 1 Inbound, 2 Outbound, 3 Note.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherConversationMessageData.DeliveryState">
+            <summary>DispatcherMessageDeliveryStates: 0 Received, 1 Queued, 2 Sent, 3 Failed, 4 Unconfirmed.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherQueueItemDetailData.CanReply">
+            <summary>Whether a reply can be sent on the item's channel.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherQueueItemDetailData.CanConnectVoice">
+            <summary>Whether the desk can ring the dispatcher's phone for this item (voice configured).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherQueueItemDetailData.IntakeConversation">
+            <summary>The intake text thread linked to the item, with its messages (null for other items).</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherIntakeThreadData">
+            <summary>An intake text thread on a desk item (IntakeConversation, M0325).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherIntakeThreadData.State">
+            <summary>IntakeConversationStates: 1 Open, 2 Closed.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherIntakeThreadData.Handler">
+            <summary>IntakeConversationHandlers: 1 Assistant (Enhanced AI asks), 2 Unassisted, 3 Dispatcher.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherIntakeThreadData.OptedOut">
+            <summary>The texter sent STOP: nothing more can be sent.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherIntakeThreadData.ReplyFromAddress">
+            <summary>The number replies go out from (the region's master number).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherIntakeThreadData.Messages">
+            <summary>Oldest first.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherIntakeMessageData.Direction">
+            <summary>IntakeConversationMessageDirections: 1 Inbound, 2 Outbound.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherIntakeMessageData.Author">
+            <summary>IntakeConversationAuthors: 1 Participant, 2 Assistant (Enhanced AI), 3 Dispatcher, 4 System (welcome, connected, closed).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherIntakeMessageData.AuthorName">
+            <summary>The dispatcher's first name, for Dispatcher messages.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherIntakeMessageData.Status">
+            <summary>IntakeConversationMessageStatuses: 1 Received, 2 Queued, 3 Sent, 4 Failed.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherDeskResultData">
+            <summary>GET DispatcherDesk/GetDesk: the whole board.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherDeskResultData.MyBreaks">
+            <summary>The caller's open breaks today (active first, then planned).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherDeskResultData.IsDispatcher">
+            <summary>The caller is allowed to use the desk (Dispatch app login).</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherCoverageResultData">
+            <summary>GET DispatcherDesk/GetCoverage: duty windows, breaks and coverage slots for the timeline.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherCoverageResultData.Names">
+            <summary>Display names of every dispatcher in Duty/Breaks.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.DispatcherDesk.ShiftDispatchersResultData">
+            <summary>A shift's dispatcher settings and roster (GET DispatcherDesk/GetShiftDispatchers).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.ShiftDispatchersResultData.Dispatchers">
+            <summary>The day's roster when a shift day was asked for, else the standing roster.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.ShiftDispatchersResultData.CanSignup">
+            <summary>The caller can sign up for the asked day (Signup shift, eligible, not on it yet).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherQueueStatsData.CreatedByKind">
+            <summary>Kind (DispatcherQueueItemKinds value as string) → count.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherDeskConfigResult">
+            <summary>GET DispatcherDesk/GetConfig.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherBreaksResult">
+            <summary>GET DispatcherDesk/GetBreaks: every dispatcher's breaks planned or taken in the window (the team timeline).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherSignInInput.DeviceKind">
+            <summary>phone, tablet or desktop.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherSignInInput.DutyEndsOn">
+            <summary>ISO UTC end of unscheduled duty; null = until signed off.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherDeviceInput.Platform">
+            <summary>1 iOS, 2 Android, 3 web (as Devices/RegisterDevice).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherCompleteInput.Outcome">
+            <summary>DispatcherQueueItemOutcomes.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherCompleteInput.NotifyParticipant">
+            <summary>An intake text thread: tell the texter the conversation ended (default true).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherVoiceInput.CallbackNumber">
+            <summary>Ring this number (E.164); empty = the desk callback number, else the profile mobile.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherSaveBreakInput.DispatcherBreakId">
+            <summary>Empty to plan a new break.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherSaveBreakInput.UserId">
+            <summary>Whose break; empty = the caller. Someone else's needs supervisor rights.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherSaveBreakInput.ScheduledStartOn">
+            <summary>ISO UTC planned start.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherStartBreakInput.DispatcherBreakId">
+            <summary>The planned break to start; empty to take one now (BreakType + DurationMinutes).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherStartBreakInput.ReturnWork">
+            <summary>Put held work back in the queue (otherwise a dispatcher holding work is refused with HoldingWork).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherStartBreakInput.UserId">
+            <summary>Whose break; empty = the caller (supervisor for someone else).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.DispatcherEndBreakInput.UserId">
+            <summary>Whose break; empty = the caller (supervisor for someone else).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.ShiftDayDispatcherInput.UserId">
+            <summary>Assign/remove: whose; empty = the caller (signup/withdraw).</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.DispatcherDesk.ShiftDispatcherReviewInput">
+            <summary>POST DispatcherDesk/ReviewDaySignup: a shift manager approves or denies a pending dispatcher signup.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.DispatcherDesk.ShiftDispatcherReviewInput.ShiftDispatcherId">
+            <summary>The pending roster row (DispatcherDutyData.ShiftDispatcherId of the day roster).</summary>
         </member>
         <member name="T:Resgrid.Web.Services.Models.v4.FeatureToggles.SaveFeatureFlagInput">
             <summary>Create or update a feature flag definition (matched by Key).</summary>
@@ -21885,66 +22002,6 @@
             Identifier of the new message
             </summary>
         </member>
-        <member name="T:Resgrid.Web.Services.Models.v4.MfaApproval.MfaApprovalRequestInput">
-            <summary>
-            Asks the user's Responder to approve (workbook section 7.4). Send only after the user chose "Approve with Responder";
-            never automatically.
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.MfaApproval.MfaApprovalRequestInput.Purpose">
-            <summary><c>login</c> (with <see cref="P:Resgrid.Web.Services.Models.v4.MfaApproval.MfaApprovalRequestInput.Transaction"/>) or <c>step_up</c> (the signed-in session, with <see cref="P:Resgrid.Web.Services.Models.v4.MfaApproval.MfaApprovalRequestInput.Operation"/>).</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.MfaApproval.MfaApprovalRequestInput.Operation">
-            <summary>For <c>step_up</c>: <c>adp_management</c> or <c>chat_export</c>. Security changes and account factors never accept approval.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.MfaApproval.MfaApprovalRequestInput.Transaction">
-            <summary>For <c>login</c>: the login MFA transaction secret.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.MfaApproval.MfaApprovalRequestResultData.MatchNumber">
-            <summary>Show this on the requesting screen only; the user types it in Responder. It is never pushed.</summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Models.v4.MfaApproval.MfaApprovalReferenceInput">
-            <summary>A request the caller made: by its login transaction secret, or by the signed-in session when absent.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.MfaApproval.MfaApprovalStatusResultData.State">
-            <summary><c>pending</c>, <c>approved</c>, <c>denied</c>, <c>expired</c>, <c>canceled</c> or <c>consumed</c>. Poll every 2 seconds.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.MfaApproval.MfaApprovalPendingResult.Data">
-            <summary>Null when nothing is waiting.</summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Models.v4.MfaApproval.MfaApprovalPendingResultData">
-            <summary>What Responder shows before Approve and Deny. The number is not here: the user reads it from the requesting screen.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.MfaApproval.MfaApprovalPendingResultData.RequestingApp">
-            <summary>web, unit, dispatch or ic.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.MfaApproval.MfaApprovalPendingResultData.Purpose">
-            <summary><c>login</c> or <c>step_up</c>.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.MfaApproval.MfaApprovalPendingResultData.OriginRegion">
-            <summary>Region and country only.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.MfaApproval.MfaApprovalApproveInput.MatchNumber">
-            <summary>The two digits the user read from the requesting screen.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.MfaApproval.MfaApprovalApproveInput.RequestId">
-            <summary>The request id from <c>MfaApproval/Options</c>.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.MfaApproval.MfaApprovalApproveInput.Credential">
-            <summary>The Responder passkey assertion (PublicKeyCredential.toJSON()), as an object or a JSON string.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.MfaApproval.DisableApprovalInstallationsInput.InstallationId">
-            <summary>The installation to stop, from <c>AccountSecurity/Methods</c>. Leave empty with <see cref="P:Resgrid.Web.Services.Models.v4.MfaApproval.DisableApprovalInstallationsInput.All"/>.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.MfaApproval.DisableApprovalInstallationsInput.All">
-            <summary>Stop every installation and turn approval off on every Responder passkey.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.MfaApproval.DisableApprovalInstallationsResultData.InstallationsStopped">
-            <summary>Zero when nothing was taking requests (already stopped, or not this account's installation).</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.MfaApproval.MfaApprovalDenyInput.Reason">
-            <summary><c>declined</c>, or <c>not_me</c> ("I didn't request this": ends that sign-in and suspends approval requests).</summary>
-        </member>
         <member name="T:Resgrid.Web.Services.Models.v4.Mfa.StepUpOptionsResult">
             <summary>
             The second-factor choice for a named operation (passkey workbook section 7.2). Advisory: <c>VerifyStepUp</c>
@@ -22004,6 +22061,66 @@
         </member>
         <member name="P:Resgrid.Web.Services.Models.v4.Mfa.VerifyStepUpResultData.ExpiresAt">
             <summary>When this verification stops serving the operation (ISO 8601 UTC).</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.MfaApproval.MfaApprovalRequestInput">
+            <summary>
+            Asks the user's Responder to approve (workbook section 7.4). Send only after the user chose "Approve with Responder";
+            never automatically.
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.MfaApproval.MfaApprovalRequestInput.Purpose">
+            <summary><c>login</c> (with <see cref="P:Resgrid.Web.Services.Models.v4.MfaApproval.MfaApprovalRequestInput.Transaction"/>) or <c>step_up</c> (the signed-in session, with <see cref="P:Resgrid.Web.Services.Models.v4.MfaApproval.MfaApprovalRequestInput.Operation"/>).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.MfaApproval.MfaApprovalRequestInput.Operation">
+            <summary>For <c>step_up</c>: <c>adp_management</c> or <c>chat_export</c>. Security changes and account factors never accept approval.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.MfaApproval.MfaApprovalRequestInput.Transaction">
+            <summary>For <c>login</c>: the login MFA transaction secret.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.MfaApproval.MfaApprovalRequestResultData.MatchNumber">
+            <summary>Show this on the requesting screen only; the user types it in Responder. It is never pushed.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.MfaApproval.MfaApprovalReferenceInput">
+            <summary>A request the caller made: by its login transaction secret, or by the signed-in session when absent.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.MfaApproval.MfaApprovalStatusResultData.State">
+            <summary><c>pending</c>, <c>approved</c>, <c>denied</c>, <c>expired</c>, <c>canceled</c> or <c>consumed</c>. Poll every 2 seconds.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.MfaApproval.MfaApprovalPendingResult.Data">
+            <summary>Null when nothing is waiting.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.MfaApproval.MfaApprovalPendingResultData">
+            <summary>What Responder shows before Approve and Deny. The number is not here: the user reads it from the requesting screen.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.MfaApproval.MfaApprovalPendingResultData.RequestingApp">
+            <summary>web, unit, dispatch or ic.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.MfaApproval.MfaApprovalPendingResultData.Purpose">
+            <summary><c>login</c> or <c>step_up</c>.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.MfaApproval.MfaApprovalPendingResultData.OriginRegion">
+            <summary>Region and country only.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.MfaApproval.MfaApprovalApproveInput.MatchNumber">
+            <summary>The two digits the user read from the requesting screen.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.MfaApproval.MfaApprovalApproveInput.RequestId">
+            <summary>The request id from <c>MfaApproval/Options</c>.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.MfaApproval.MfaApprovalApproveInput.Credential">
+            <summary>The Responder passkey assertion (PublicKeyCredential.toJSON()), as an object or a JSON string.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.MfaApproval.DisableApprovalInstallationsInput.InstallationId">
+            <summary>The installation to stop, from <c>AccountSecurity/Methods</c>. Leave empty with <see cref="P:Resgrid.Web.Services.Models.v4.MfaApproval.DisableApprovalInstallationsInput.All"/>.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.MfaApproval.DisableApprovalInstallationsInput.All">
+            <summary>Stop every installation and turn approval off on every Responder passkey.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.MfaApproval.DisableApprovalInstallationsResultData.InstallationsStopped">
+            <summary>Zero when nothing was taking requests (already stopped, or not this account's installation).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.MfaApproval.MfaApprovalDenyInput.Reason">
+            <summary><c>declined</c>, or <c>not_me</c> ("I didn't request this": ends that sign-in and suspends approval requests).</summary>
         </member>
         <member name="T:Resgrid.Web.Services.Models.v4.Notes.GetAllNotesResult">
             <summary>
@@ -22209,6 +22326,202 @@
         </member>
         <member name="P:Resgrid.Web.Services.Models.v4.PeopleCounts.CurrentPeopleCountResultData.Level">
             <summary>Normal, NearlyFull or Full; empty without a capacity or a fresh count.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.Personnel.FilterResult">
+            <summary>
+            The result of getting all personnel filters for the system
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.FilterResult.Id">
+            <summary>
+            The Id value of the filter
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.FilterResult.Type">
+            <summary>
+            The type of the filter
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.FilterResult.Name">
+            <summary>
+            The filters name
+            </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.Personnel.GetAllPersonnelInfosResult">
+            <summary>
+            Result containing all the data required to populate the New Call form
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.GetAllPersonnelInfosResult.Data">
+            <summary>
+            Response Data
+            </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.Personnel.GetPersonnelFilterOptionsResult">
+            <summary>
+            Result that contains all the options available to filter personnel against compatible Resgrid APIs
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.GetPersonnelFilterOptionsResult.Data">
+            <summary>
+            Response Data
+            </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResult">
+            <summary>
+            Result containing all the data required to populate the New Call form
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResult.Data">
+            <summary>
+            Response Data
+            </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData">
+            <summary>
+            Information about a User
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.UserId">
+            <summary>
+            The UserId GUID/UUID for the user
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.DepartmentId">
+            <summary>
+            DepartmentId of the deparment the user belongs to
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.IdentificationNumber">
+            <summary>
+            Department specificed ID number for this user
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.FirstName">
+            <summary>
+            The Users First Name
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.LastName">
+            <summary>
+            The Users Last Name
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.EmailAddress">
+            <summary>
+            The Users Email Address
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.MobilePhone">
+            <summary>
+            The Users Mobile Telephone Number
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.GroupId">
+            <summary>
+            GroupId the user is assigned to (0 for no group)
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.GroupName">
+            <summary>
+            Name of the group the user is assigned to
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.Roles">
+            <summary>
+            Enumeration/List of roles the user currently holds
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.RoleIconUrl">
+            <summary>
+            Absolute URL of the person's map icon: the uploaded icon of the first role they hold, in the department's role
+            order, that has one (a 128 px square PNG, anonymous GET, immutable). Null when none of their roles has an icon;
+            clients then use their default person marker.
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.StatusId">
+            <summary>
+            The current action/status type for the user
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.Status">
+            <summary>
+            The current action/status string for the user
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.StatusColor">
+            <summary>
+            The current action/status color hex string for the user
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.StatusBaseType">
+            <summary>
+            What the current status means (an ActionBaseTypes value: 0 Available, 2 Responding, 3 On Scene, 23 In Quarters,
+            ...), for built-in and department statuses alike; -1 when the status has no system meaning. Clients decide
+            availability from this, not from the status text.
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.StatusTimestamp">
+            <summary>
+            The timestamp of the last action. This is converted UTC to the departments, or users, TimeZone.
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.StatusDestinationId">
+            <summary>
+            The current action/status destination id for the user
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.StatusDestinationName">
+            <summary>
+            The current action/status destination name for the user
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.StatusDestinationType">
+            <summary>
+            What StatusDestinationId names (DestinationEntityTypes: 1 station, 2 call, 3 POI), when the status recorded it.
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.StaffingId">
+            <summary>
+            The current staffing level (state) type for the user
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.Staffing">
+            <summary>
+            The current staffing level (state) string for the user
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.StaffingColor">
+            <summary>
+            The current staffing level (state) color hex string for the user
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.StaffingBaseType">
+            <summary>
+            What the current staffing level means (a StaffingBaseTypes value: 0 Available, 1 Delayed, 2 Unavailable,
+            3 Committed, 4 On Shift, 5 Off Duty, 6 On Call), for built-in and department staffing levels alike; -1 when the
+            level has no system meaning.
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.StaffingTimestamp">
+            <summary>
+            The timestamp of the last state/staffing level. This is converted UTC to the departments, or users, TimeZone.
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.Location">
+            <summary>
+            Users last known location
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.Weight">
+            <summary>
+            Sorting weight for the user
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.UdfValues">
+            <summary>
+            User Defined Field values for this personnel record
+            </summary>
         </member>
         <member name="T:Resgrid.Web.Services.Models.v4.PersonnelLocation.PersonnelLocationInput">
             <summary>
@@ -22713,202 +23026,6 @@
             Response Data
             </summary>
         </member>
-        <member name="T:Resgrid.Web.Services.Models.v4.Personnel.FilterResult">
-            <summary>
-            The result of getting all personnel filters for the system
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.FilterResult.Id">
-            <summary>
-            The Id value of the filter
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.FilterResult.Type">
-            <summary>
-            The type of the filter
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.FilterResult.Name">
-            <summary>
-            The filters name
-            </summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Models.v4.Personnel.GetAllPersonnelInfosResult">
-            <summary>
-            Result containing all the data required to populate the New Call form
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.GetAllPersonnelInfosResult.Data">
-            <summary>
-            Response Data
-            </summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Models.v4.Personnel.GetPersonnelFilterOptionsResult">
-            <summary>
-            Result that contains all the options available to filter personnel against compatible Resgrid APIs
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.GetPersonnelFilterOptionsResult.Data">
-            <summary>
-            Response Data
-            </summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResult">
-            <summary>
-            Result containing all the data required to populate the New Call form
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResult.Data">
-            <summary>
-            Response Data
-            </summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData">
-            <summary>
-            Information about a User
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.UserId">
-            <summary>
-            The UserId GUID/UUID for the user
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.DepartmentId">
-            <summary>
-            DepartmentId of the deparment the user belongs to
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.IdentificationNumber">
-            <summary>
-            Department specificed ID number for this user
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.FirstName">
-            <summary>
-            The Users First Name
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.LastName">
-            <summary>
-            The Users Last Name
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.EmailAddress">
-            <summary>
-            The Users Email Address
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.MobilePhone">
-            <summary>
-            The Users Mobile Telephone Number
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.GroupId">
-            <summary>
-            GroupId the user is assigned to (0 for no group)
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.GroupName">
-            <summary>
-            Name of the group the user is assigned to
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.Roles">
-            <summary>
-            Enumeration/List of roles the user currently holds
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.RoleIconUrl">
-            <summary>
-            Absolute URL of the person's map icon: the uploaded icon of the first role they hold, in the department's role
-            order, that has one (a 128 px square PNG, anonymous GET, immutable). Null when none of their roles has an icon;
-            clients then use their default person marker.
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.StatusId">
-            <summary>
-            The current action/status type for the user
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.Status">
-            <summary>
-            The current action/status string for the user
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.StatusColor">
-            <summary>
-            The current action/status color hex string for the user
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.StatusBaseType">
-            <summary>
-            What the current status means (an ActionBaseTypes value: 0 Available, 2 Responding, 3 On Scene, 23 In Quarters,
-            ...), for built-in and department statuses alike; -1 when the status has no system meaning. Clients decide
-            availability from this, not from the status text.
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.StatusTimestamp">
-            <summary>
-            The timestamp of the last action. This is converted UTC to the departments, or users, TimeZone.
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.StatusDestinationId">
-            <summary>
-            The current action/status destination id for the user
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.StatusDestinationName">
-            <summary>
-            The current action/status destination name for the user
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.StatusDestinationType">
-            <summary>
-            What StatusDestinationId names (DestinationEntityTypes: 1 station, 2 call, 3 POI), when the status recorded it.
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.StaffingId">
-            <summary>
-            The current staffing level (state) type for the user
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.Staffing">
-            <summary>
-            The current staffing level (state) string for the user
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.StaffingColor">
-            <summary>
-            The current staffing level (state) color hex string for the user
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.StaffingBaseType">
-            <summary>
-            What the current staffing level means (a StaffingBaseTypes value: 0 Available, 1 Delayed, 2 Unavailable,
-            3 Committed, 4 On Shift, 5 Off Duty, 6 On Call), for built-in and department staffing levels alike; -1 when the
-            level has no system meaning.
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.StaffingTimestamp">
-            <summary>
-            The timestamp of the last state/staffing level. This is converted UTC to the departments, or users, TimeZone.
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.Location">
-            <summary>
-            Users last known location
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.Weight">
-            <summary>
-            Sorting weight for the user
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.Personnel.PersonnelInfoResultData.UdfValues">
-            <summary>
-            User Defined Field values for this personnel record
-            </summary>
-        </member>
         <member name="T:Resgrid.Web.Services.Models.v4.ProtocolCases.GetProtocolCaseFlowsResult">
             <summary>The department's published Dispatch protocols with a case flow (Protocols P4), for Omni's dispatch form.</summary>
         </member>
@@ -22936,8 +23053,14 @@
         <member name="P:Resgrid.Web.Services.Models.v4.ProtocolCases.SendProtocolCallerInstructionInput.NodeKey">
             <summary>The instruction step (marked for the caller) or the outcome whose post-dispatch instructions are texted.</summary>
         </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ProtocolCases.SendProtocolCallerInstructionInput.ConversationId">
+            <summary>Required when several open SMS threads are linked to the call. Use a conversation ID from the ThreadSelectionRequired response.</summary>
+        </member>
         <member name="P:Resgrid.Web.Services.Models.v4.ProtocolCases.ProtocolCaseUpdateResultData.Outcome">
             <summary><see cref="T:Resgrid.Model.Services.ProtocolCaseUpdateOutcomes"/> name: Done, NotFound, NoCase, OverrideReasonRequired, NoThread, OptedOut…</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ProtocolCases.ProtocolCaseUpdateResultData.SmsThreads">
+            <summary>Available recipients for ThreadSelectionRequired. No SMS was sent by that request.</summary>
         </member>
         <member name="P:Resgrid.Web.Services.Models.v4.ProtocolCases.ProtocolSuggestionData.Outcome">
             <summary><see cref="T:Resgrid.Model.ProtocolAiSuggestionOutcomes"/> name; only Suggested carries a suggestion.</summary>
@@ -25936,24 +26059,6 @@
         <member name="P:Resgrid.Web.Services.Models.v4.ShiftRosterChanges.WaitlistPositionData.Position">
             <summary>1-based place in the group's waitlist</summary>
         </member>
-        <member name="T:Resgrid.Web.Services.Models.v4.ShiftSharing.ShiftCalendarFeedResult">
-            <summary>The member's shift calendar feed (shifts plan SM1 VS49). The URL is only ever in the answer to CreateMyFeed.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.ShiftSharing.ShiftCalendarFeedData.Active">
-            <summary>True when the member has an active feed.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.ShiftSharing.ShiftCalendarFeedData.TokenPrefix">
-            <summary>The first characters of the token (to tell feeds apart; not enough to use one).</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.ShiftSharing.ShiftCalendarFeedData.Url">
-            <summary>The https feed URL: set only by CreateMyFeed, shown once.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.ShiftSharing.ShiftCalendarFeedData.WebcalUrl">
-            <summary>The webcal: form of <see cref="P:Resgrid.Web.Services.Models.v4.ShiftSharing.ShiftCalendarFeedData.Url"/> (calendar apps subscribe to it): set only by CreateMyFeed.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.ShiftSharing.ShiftCalendarFeedData.Revoked">
-            <summary>RevokeMyFeed: true when a feed was revoked.</summary>
-        </member>
         <member name="T:Resgrid.Web.Services.Models.v4.Shifts.GetShiftDayResult">
             <summary>
             A single Shift day result
@@ -26790,6 +26895,24 @@
         </member>
         <member name="P:Resgrid.Web.Services.Models.v4.Shifts.SignupShiftDayResult.LaborRuleFindings">
             <summary>Labor rule findings of the signup: why it was refused, or Warn/Info findings of one that went ahead</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.ShiftSharing.ShiftCalendarFeedResult">
+            <summary>The member's shift calendar feed (shifts plan SM1 VS49). The URL is only ever in the answer to CreateMyFeed.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftSharing.ShiftCalendarFeedData.Active">
+            <summary>True when the member has an active feed.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftSharing.ShiftCalendarFeedData.TokenPrefix">
+            <summary>The first characters of the token (to tell feeds apart; not enough to use one).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftSharing.ShiftCalendarFeedData.Url">
+            <summary>The https feed URL: set only by CreateMyFeed, shown once.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftSharing.ShiftCalendarFeedData.WebcalUrl">
+            <summary>The webcal: form of <see cref="P:Resgrid.Web.Services.Models.v4.ShiftSharing.ShiftCalendarFeedData.Url"/> (calendar apps subscribe to it): set only by CreateMyFeed.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.ShiftSharing.ShiftCalendarFeedData.Revoked">
+            <summary>RevokeMyFeed: true when a feed was revoked.</summary>
         </member>
         <member name="T:Resgrid.Web.Services.Models.v4.ShiftTradeLedger.GetTradeLedgerAccessResult">
             <summary>What the caller may do with the trade ledger (the apps show the Department ledger and rules screens from this).</summary>
@@ -28609,318 +28732,6 @@
             Default constructor
             </summary>
         </member>
-        <member name="T:Resgrid.Web.Services.Models.v4.UnitStatusAlerts.GetUnitStatusAlertAcknowledgementsResult">
-            <summary>
-            The acknowledgements covering each unit's current status episode.
-            </summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Models.v4.UnitStatusAlerts.SaveUnitStatusAlertAcknowledgementResult">
-            <summary>
-            The outcome of acknowledging or clearing a unit status timer alert.
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatusAlerts.SaveUnitStatusAlertAcknowledgementResult.Error">
-            <summary>
-            Null on success. Otherwise one of: unit_alert_not_found, unit_alert_status_changed (the unit moved to a
-            new status since the board loaded), unit_alert_not_overdue, unit_alert_conflict (another dispatcher
-            acknowledged it first; their acknowledgement is in Data), unit_alert_invalid_mode,
-            unit_alert_invalid_level, unit_alert_note_too_long, unit_alert_note_required (the department requires an
-            acknowledgement note and none was given).
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatusAlerts.UnitStatusAlertAcknowledgementResultData.UnitStateId">
-            <summary>The status record this acknowledgement covers. Compare it with the unit's CurrentUnitStateId.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatusAlerts.UnitStatusAlertAcknowledgementResultData.Level">
-            <summary>1 = warning, 2 = alert. If the unit goes past this level, the acknowledgement no longer covers it.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatusAlerts.UnitStatusAlertAcknowledgementResultData.Mode">
-            <summary>0 = acknowledged (still highlighted, marked as seen), 1 = muted.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatusAlerts.UnitStatusAlertAcknowledgementResultData.MutedUntilUtc">
-            <summary>When a mute runs out. Null on a mute means it lasts until the unit changes status.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatusAlerts.UnitStatusAlertAcknowledgementResultData.ClearedOnUtc">
-            <summary>Set when the acknowledgement has been withdrawn (only returned by Clear).</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatusAlerts.AcknowledgeUnitStatusAlertInput.UnitStateId">
-            <summary>The unit's CurrentUnitStateId as the board saw it.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatusAlerts.AcknowledgeUnitStatusAlertInput.Level">
-            <summary>The level the board is showing: 1 = warning, 2 = alert.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatusAlerts.AcknowledgeUnitStatusAlertInput.Mode">
-            <summary>0 = acknowledge, 1 = mute.</summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatusAlerts.AcknowledgeUnitStatusAlertInput.MuteMinutes">
-            <summary>For a mute, the minutes to mute for. 0 mutes until the unit changes status.</summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Models.v4.UnitStatus.SaveUnitStatusResult">
-            <summary>
-            Depicts a result after saving a unit status
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.SaveUnitStatusResult.Id">
-            <summary>
-            Response Data
-            </summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusInput">
-            <summary>
-            Object inputs for setting a users Status/Action. If this object is used in an operation that sets
-            a status for the current user the UserId value in this object will be ignored.
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusInput.Id">
-            <summary>
-            UnitId of the apparatus that the state is being set for
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusInput.Type">
-            <summary>
-            The UnitStateType of the Unit
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusInput.RespondingTo">
-            <summary>
-            The Call/Station the unit is responding to
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusInput.RespondingToType">
-            <summary>
-            Destination type for RespondingTo (Station = 1, Call = 2, POI = 3).
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusInput.TimestampUtc">
-            <summary>
-            The timestamp of the status event in UTC
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusInput.Timestamp">
-            <summary>
-            The timestamp of the status event in the local time of the device
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusInput.Note">
-            <summary>
-            User provided note for this event
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusInput.Latitude">
-            <summary>
-            GPS Latitude of the Unit
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusInput.Longitude">
-            <summary>
-            GPS Longitude of the Unit
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusInput.Accuracy">
-            <summary>
-            GPS Latitude\Longitude Accuracy of the Unit
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusInput.Altitude">
-            <summary>
-            GPS Altitude of the Unit
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusInput.AltitudeAccuracy">
-            <summary>
-            GPS Altitude Accuracy of the Unit
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusInput.Speed">
-            <summary>
-            GPS Speed of the Unit
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusInput.Heading">
-            <summary>
-            GPS Heading of the Unit
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusInput.EventId">
-            <summary>
-            The event id used for queuing on mobile applications
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusInput.Roles">
-            <summary>
-            The accountability roles filed for this event
-            </summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusRoleInput">
-            <summary>
-            Role filled by a User on a Unit for an event
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusRoleInput.Id">
-            <summary>
-            Id of the locally stored event
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusRoleInput.EventId">
-            <summary>
-            Local Event Id
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusRoleInput.UserId">
-            <summary>
-            UserId of the user filling the role
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusRoleInput.RoleId">
-            <summary>
-            RoleId of the role being filled
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusRoleInput.Name">
-            <summary>
-             The name of the Role
-            </summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusResult">
-            <summary>
-            Depicts a unit status in the Resgrid system.
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusResult.Data">
-            <summary>
-            Response Data
-            </summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusResultData">
-            <summary>
-            Depicts a unit's status
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusResultData.UnitId">
-            <summary>
-            Unit Id
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusResultData.Name">
-            <summary>
-            Units Name
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusResultData.Type">
-            <summary>
-            The Type of the Unit
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusResultData.TypeIconUrl">
-            <summary>
-            Absolute URL of the department's uploaded icon for the unit's type (a 128 px square PNG, anonymous GET,
-            immutable); null when the type has no uploaded icon
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusResultData.TypeMapIcon">
-            <summary>
-            Built-in icon name the unit's type picked (e.g. "ambulance", same names as map marker ImagePath); null when none
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusResultData.State">
-            <summary>
-            Units current Status (State)
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusResultData.StateId">
-            <summary>
-            Id of the current status: the status option's Id from Statuses/GetAllUnitStatuses (a custom
-            status's CustomStateDetailId, or the built-in state number). 0 when the unit has no status yet.
-            Lets the apps mark the current status and offer the options configured to follow it.
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusResultData.StateCss">
-            <summary>
-            CSS for status (for display)
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusResultData.StateStyle">
-            <summary>
-            CSS Style for status (for display)
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusResultData.Timestamp">
-            <summary>
-            Timestamp of this Unit State
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusResultData.TimestampUtc">
-            <summary>
-            Timestamp in Utc of this Unit State
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusResultData.DestinationId">
-            <summary>
-            Destination Id (Station or Call)
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusResultData.DestinationType">
-            <summary>
-            Destination type (Station, Call, or POI).
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusResultData.DestinationName">
-            <summary>
-            Name of the Desination (Call or Station)
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusResultData.DestinationAddress">
-            <summary>
-            Destination address.
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusResultData.DestinationTypeName">
-            <summary>
-            Localized display label for the destination type (e.g. "Station", "Call", "POI"). Not
-            suitable for programmatic branching; use <see cref="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusResultData.DestinationType"/> as the
-            machine-readable discriminator instead.
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusResultData.Note">
-            <summary>
-            Note for the State
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusResultData.Latitude">
-            <summary>
-            Latitude
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusResultData.Longitude">
-            <summary>
-            Longitude
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusResultData.GroupName">
-            <summary>
-            Name of the Group the Unit is in
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusResultData.GroupId">
-            <summary>
-            Id of the Group the Unit is in
-            </summary>
-        </member>
-        <member name="T:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStautsesResult">
-            <summary>
-            Unit statuses (states)
-            </summary>
-        </member>
-        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStautsesResult.Data">
-            <summary>
-            Response Data
-            </summary>
-        </member>
-        <member name="M:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStautsesResult.#ctor">
-            <summary>
-            Default constructor
-            </summary>
-        </member>
         <member name="T:Resgrid.Web.Services.Models.v4.Units.GetUnitsFilterOptionsResult">
             <summary>
             Result that contains all the options available to filter units against compatible Resgrid APIs
@@ -29274,6 +29085,318 @@
             <summary>
             Default constructor
             </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.UnitStatus.SaveUnitStatusResult">
+            <summary>
+            Depicts a result after saving a unit status
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.SaveUnitStatusResult.Id">
+            <summary>
+            Response Data
+            </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusInput">
+            <summary>
+            Object inputs for setting a users Status/Action. If this object is used in an operation that sets
+            a status for the current user the UserId value in this object will be ignored.
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusInput.Id">
+            <summary>
+            UnitId of the apparatus that the state is being set for
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusInput.Type">
+            <summary>
+            The UnitStateType of the Unit
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusInput.RespondingTo">
+            <summary>
+            The Call/Station the unit is responding to
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusInput.RespondingToType">
+            <summary>
+            Destination type for RespondingTo (Station = 1, Call = 2, POI = 3).
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusInput.TimestampUtc">
+            <summary>
+            The timestamp of the status event in UTC
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusInput.Timestamp">
+            <summary>
+            The timestamp of the status event in the local time of the device
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusInput.Note">
+            <summary>
+            User provided note for this event
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusInput.Latitude">
+            <summary>
+            GPS Latitude of the Unit
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusInput.Longitude">
+            <summary>
+            GPS Longitude of the Unit
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusInput.Accuracy">
+            <summary>
+            GPS Latitude\Longitude Accuracy of the Unit
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusInput.Altitude">
+            <summary>
+            GPS Altitude of the Unit
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusInput.AltitudeAccuracy">
+            <summary>
+            GPS Altitude Accuracy of the Unit
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusInput.Speed">
+            <summary>
+            GPS Speed of the Unit
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusInput.Heading">
+            <summary>
+            GPS Heading of the Unit
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusInput.EventId">
+            <summary>
+            The event id used for queuing on mobile applications
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusInput.Roles">
+            <summary>
+            The accountability roles filed for this event
+            </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusRoleInput">
+            <summary>
+            Role filled by a User on a Unit for an event
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusRoleInput.Id">
+            <summary>
+            Id of the locally stored event
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusRoleInput.EventId">
+            <summary>
+            Local Event Id
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusRoleInput.UserId">
+            <summary>
+            UserId of the user filling the role
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusRoleInput.RoleId">
+            <summary>
+            RoleId of the role being filled
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusRoleInput.Name">
+            <summary>
+             The name of the Role
+            </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusResult">
+            <summary>
+            Depicts a unit status in the Resgrid system.
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusResult.Data">
+            <summary>
+            Response Data
+            </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusResultData">
+            <summary>
+            Depicts a unit's status
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusResultData.UnitId">
+            <summary>
+            Unit Id
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusResultData.Name">
+            <summary>
+            Units Name
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusResultData.Type">
+            <summary>
+            The Type of the Unit
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusResultData.TypeIconUrl">
+            <summary>
+            Absolute URL of the department's uploaded icon for the unit's type (a 128 px square PNG, anonymous GET,
+            immutable); null when the type has no uploaded icon
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusResultData.TypeMapIcon">
+            <summary>
+            Built-in icon name the unit's type picked (e.g. "ambulance", same names as map marker ImagePath); null when none
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusResultData.State">
+            <summary>
+            Units current Status (State)
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusResultData.StateId">
+            <summary>
+            Id of the current status: the status option's Id from Statuses/GetAllUnitStatuses (a custom
+            status's CustomStateDetailId, or the built-in state number). 0 when the unit has no status yet.
+            Lets the apps mark the current status and offer the options configured to follow it.
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusResultData.StateCss">
+            <summary>
+            CSS for status (for display)
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusResultData.StateStyle">
+            <summary>
+            CSS Style for status (for display)
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusResultData.Timestamp">
+            <summary>
+            Timestamp of this Unit State
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusResultData.TimestampUtc">
+            <summary>
+            Timestamp in Utc of this Unit State
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusResultData.DestinationId">
+            <summary>
+            Destination Id (Station or Call)
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusResultData.DestinationType">
+            <summary>
+            Destination type (Station, Call, or POI).
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusResultData.DestinationName">
+            <summary>
+            Name of the Desination (Call or Station)
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusResultData.DestinationAddress">
+            <summary>
+            Destination address.
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusResultData.DestinationTypeName">
+            <summary>
+            Localized display label for the destination type (e.g. "Station", "Call", "POI"). Not
+            suitable for programmatic branching; use <see cref="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusResultData.DestinationType"/> as the
+            machine-readable discriminator instead.
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusResultData.Note">
+            <summary>
+            Note for the State
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusResultData.Latitude">
+            <summary>
+            Latitude
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusResultData.Longitude">
+            <summary>
+            Longitude
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusResultData.GroupName">
+            <summary>
+            Name of the Group the Unit is in
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStatusResultData.GroupId">
+            <summary>
+            Id of the Group the Unit is in
+            </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStautsesResult">
+            <summary>
+            Unit statuses (states)
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStautsesResult.Data">
+            <summary>
+            Response Data
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Models.v4.UnitStatus.UnitStautsesResult.#ctor">
+            <summary>
+            Default constructor
+            </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.UnitStatusAlerts.GetUnitStatusAlertAcknowledgementsResult">
+            <summary>
+            The acknowledgements covering each unit's current status episode.
+            </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Models.v4.UnitStatusAlerts.SaveUnitStatusAlertAcknowledgementResult">
+            <summary>
+            The outcome of acknowledging or clearing a unit status timer alert.
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatusAlerts.SaveUnitStatusAlertAcknowledgementResult.Error">
+            <summary>
+            Null on success. Otherwise one of: unit_alert_not_found, unit_alert_status_changed (the unit moved to a
+            new status since the board loaded), unit_alert_not_overdue, unit_alert_conflict (another dispatcher
+            acknowledged it first; their acknowledgement is in Data), unit_alert_invalid_mode,
+            unit_alert_invalid_level, unit_alert_note_too_long, unit_alert_note_required (the department requires an
+            acknowledgement note and none was given).
+            </summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatusAlerts.UnitStatusAlertAcknowledgementResultData.UnitStateId">
+            <summary>The status record this acknowledgement covers. Compare it with the unit's CurrentUnitStateId.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatusAlerts.UnitStatusAlertAcknowledgementResultData.Level">
+            <summary>1 = warning, 2 = alert. If the unit goes past this level, the acknowledgement no longer covers it.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatusAlerts.UnitStatusAlertAcknowledgementResultData.Mode">
+            <summary>0 = acknowledged (still highlighted, marked as seen), 1 = muted.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatusAlerts.UnitStatusAlertAcknowledgementResultData.MutedUntilUtc">
+            <summary>When a mute runs out. Null on a mute means it lasts until the unit changes status.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatusAlerts.UnitStatusAlertAcknowledgementResultData.ClearedOnUtc">
+            <summary>Set when the acknowledgement has been withdrawn (only returned by Clear).</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatusAlerts.AcknowledgeUnitStatusAlertInput.UnitStateId">
+            <summary>The unit's CurrentUnitStateId as the board saw it.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatusAlerts.AcknowledgeUnitStatusAlertInput.Level">
+            <summary>The level the board is showing: 1 = warning, 2 = alert.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatusAlerts.AcknowledgeUnitStatusAlertInput.Mode">
+            <summary>0 = acknowledge, 1 = mute.</summary>
+        </member>
+        <member name="P:Resgrid.Web.Services.Models.v4.UnitStatusAlerts.AcknowledgeUnitStatusAlertInput.MuteMinutes">
+            <summary>For a mute, the minutes to mute for. 0 mutes until the unit changes status.</summary>
         </member>
         <member name="T:Resgrid.Web.Services.Models.v4.UserDefinedFields.SaveUdfDefinitionInput">
             <summary>Input for creating or updating a UDF definition (creates a new version).</summary>
@@ -29991,6 +30114,13 @@
             Anonymous endpoints (SMS, voice) open their own scopes.
             </summary>
         </member>
+        <member name="T:Resgrid.Web.Services.Filters.ValidatePrivateVoiceFallbackRequestAttribute">
+            <summary>
+            Validates Twilio POST signatures strictly against the independent secondary fallback origin
+            (<see cref="M:Resgrid.Providers.NumberProvider.DedicatedNumberCarrierSettings.VoiceFallbackUrl"/>) rather than the primary
+            <see cref="F:Resgrid.Config.SystemBehaviorConfig.ResgridApiBaseUrl"/> override configured for ordinary webhooks.
+            </summary>
+        </member>
         <member name="T:Resgrid.Web.Services.Health.FullHealthCheckAccess">
             <summary>
             Gates the deep /health/full endpoint. The probes it triggers (SQL, Redis, TTS
@@ -30005,6 +30135,12 @@
             Shared JSON writer for the /health and /health/full endpoints. Matches the payload
             shape the TTS microservice emits so monitoring can consume both uniformly.
             </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Health.HostedDispatchHealthCheck">
+            <summary>Checks local deployment configuration. Live provider availability is qualified separately.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Health.HostedDispatchHealthCheck.#ctor(Resgrid.Web.Services.Twilio.HostedDispatchProviderCapacity)">
+            <summary>Checks local deployment configuration. Live provider availability is qualified separately.</summary>
         </member>
         <member name="T:Resgrid.Web.Services.Health.RedisHealthCheck">
             <summary>
@@ -30670,6 +30806,18 @@
               resource lookups using this strongly typed resource class.
             </summary>
         </member>
+        <member name="T:Resgrid.Web.Services.Twilio.AzureDispatchSpeech">
+            <summary>Synthesizes a reviewed reply for the authorized reporter leg. Playback is a separate operation.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Twilio.AzureDispatchSpeech.#ctor(System.Net.Http.HttpClient,Resgrid.Model.Services.IHostedDispatchUsage,Resgrid.Web.Services.Twilio.HostedDispatchProviderCapacity)">
+            <summary>Synthesizes a reviewed reply for the authorized reporter leg. Playback is a separate operation.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Twilio.DispatchRecognitionTerms">
+            <summary>Streams one authorized caller track. The caller owns consent, stream binding and durable evidence.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Twilio.DispatchRecognitionTerms.#ctor(System.String[],System.Int32,System.String)">
+            <summary>Streams one authorized caller track. The caller owns consent, stream binding and durable evidence.</summary>
+        </member>
         <member name="T:Resgrid.Web.Services.Twilio.IDispatcherInboundTextHandler">
             <summary>
             Inbound texts for the dispatcher desk (plan D9), shared by the Twilio and SignalWire webhooks. Only senders with no member
@@ -30701,11 +30849,26 @@
         <member name="M:Resgrid.Web.Services.Twilio.IDispatcherInboundVoiceHandler.HandleAsync(System.String,System.String,System.String,System.Threading.CancellationToken)">
             <summary>The TwiML for the caller (hold, or overflow); null when the desk does not take the call, which keeps today's handling.</summary>
         </member>
+        <member name="M:Resgrid.Web.Services.Twilio.IDispatcherInboundVoiceHandler.HandlePrivateAsync(Resgrid.Model.DepartmentPhoneNumber,System.String,System.String,System.String,System.String)">
+            <summary>Takes an already verified dedicated number, screened caller and staffed fallback.</summary>
+        </member>
         <member name="M:Resgrid.Web.Services.Twilio.DispatcherInboundVoiceHandler.HoldTwiml(Resgrid.Model.DispatcherQueueItem)">
             <summary>
             Holds the caller in the item's own queue: the wait URL plays the hold prompts and re-checks the item, the action URL hears
             how the caller left (hung up, left for overflow, or was bridged to a dispatcher).
             </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Twilio.HostedDispatchProviderCapacity">
+            <summary>Limits optional provider work per region while the ordinary dispatch route stays independent.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Twilio.HostedDispatchProviderCapacity.#ctor(System.TimeProvider)">
+            <summary>Limits optional provider work per region while the ordinary dispatch route stays independent.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Twilio.HostedVoiceMediaRun">
+            <summary>Tracks one verified inbound stream. Never feeds discontinuous audio to recognition or counts it as archived.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Twilio.HostedVoiceMediaRun.#ctor(Resgrid.Model.Repositories.IHostedDispatchLanguageEvidenceRepository,Resgrid.Model.HostedVoiceMediaStart)">
+            <summary>Tracks one verified inbound stream. Never feeds discontinuous audio to recognition or counts it as archived.</summary>
         </member>
         <member name="M:Resgrid.Web.Services.Twilio.ITwilioVoiceResponseService.AppendDispatchPromptAsync(Twilio.TwiML.VoiceResponse,System.String,System.Threading.CancellationToken,System.String)">
             <summary>
@@ -30741,6 +30904,19 @@
             <summary>
             Returns the TTS audio URL for the given text, generating it if necessary.
             Respects the provided cancellation token for timeout control.
+            </summary>
+        </member>
+        <member name="T:Resgrid.Web.Services.Twilio.PrivateDeskTwimlGuard">
+            <summary>
+            Recursive outbound TwiML policy validator for private/industrial voice routes.
+            Forbids Twilio-native AI/TTS verbs (&lt;Say&gt;, speech &lt;Gather&gt;, and &lt;Record transcribe="true"&gt; / transcribeCallback)
+            anywhere in the XML tree, failing closed to reviewed unavailable audio + &lt;Hangup/&gt;.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Twilio.PrivateDeskVoiceTwiml.DialIngressFallback(System.String,System.String)">
+            <summary>
+            Self-contained dial for independent ingress fallback: avoids posting Dial action callbacks back to the
+            failed primary API origin, and plays the reviewed unavailable audio before hanging up if unanswered.
             </summary>
         </member>
         <member name="M:Resgrid.Web.ServicesCore.Helpers.ClaimsAuthorizationHelper.CanAuthorProtocols">
@@ -30807,6 +30983,71 @@
         </member>
         <member name="T:Resgrid.Web.Helpers.LocationHistoryResultBuilder">
             <summary>Shapes a <see cref="T:Resgrid.Model.CallLocationHistoryResult"/> for the v4 API, through the attended protected read.</summary>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.SecretPattern_0">
+            <summary>Custom <see cref="T:System.Text.RegularExpressions.Regex"/>-derived type for the SecretPattern method.</summary>
+        </member>
+        <member name="F:System.Text.RegularExpressions.Generated.SecretPattern_0.Instance">
+            <summary>Cached, thread-safe singleton instance.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.SecretPattern_0.#ctor">
+            <summary>Initializes the instance.</summary>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.SecretPattern_0.RunnerFactory">
+            <summary>Provides a factory for creating <see cref="T:System.Text.RegularExpressions.RegexRunner"/> instances to be used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.SecretPattern_0.RunnerFactory.CreateInstance">
+            <summary>Creates an instance of a <see cref="T:System.Text.RegularExpressions.RegexRunner"/> used by methods on <see cref="T:System.Text.RegularExpressions.Regex"/>.</summary>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.SecretPattern_0.RunnerFactory.Runner">
+            <summary>Provides the runner that contains the custom logic implementing the specified regular expression.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.SecretPattern_0.RunnerFactory.Runner.Scan(System.ReadOnlySpan{System.Char})">
+            <summary>Scan the <paramref name="inputSpan"/> starting from base.runtextstart for the next match.</summary>
+            <param name="inputSpan">The text being scanned by the regular expression.</param>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.SecretPattern_0.RunnerFactory.Runner.TryFindNextPossibleStartingPosition(System.ReadOnlySpan{System.Char})">
+            <summary>Search <paramref name="inputSpan"/> starting from base.runtextpos for the next location a match could possibly start.</summary>
+            <param name="inputSpan">The text being scanned by the regular expression.</param>
+            <returns>true if a possible match was found; false if no more matches are possible.</returns>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.SecretPattern_0.RunnerFactory.Runner.TryMatchAtCurrentPosition(System.ReadOnlySpan{System.Char})">
+            <summary>Determine whether <paramref name="inputSpan"/> at base.runtextpos is a match for the regular expression.</summary>
+            <param name="inputSpan">The text being scanned by the regular expression.</param>
+            <returns>true if the regular expression matches at the current position; otherwise, false.</returns>
+        </member>
+        <member name="T:System.Text.RegularExpressions.Generated.Utilities">
+            <summary>Helper methods used by generated <see cref="T:System.Text.RegularExpressions.Regex"/>-derived implementations.</summary>
+        </member>
+        <member name="F:System.Text.RegularExpressions.Generated.Utilities.s_defaultTimeout">
+            <summary>Default timeout value set in <see cref="T:System.AppContext"/>, or <see cref="F:System.Text.RegularExpressions.Regex.InfiniteMatchTimeout"/> if none was set.</summary>
+        </member>
+        <member name="F:System.Text.RegularExpressions.Generated.Utilities.s_hasTimeout">
+            <summary>Whether <see cref="F:System.Text.RegularExpressions.Generated.Utilities.s_defaultTimeout"/> is non-infinite.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.Utilities.StackPop(System.Int32[],System.Int32@,System.Int32@,System.Int32@)">
+            <summary>Pops 2 values from the backtracking stack.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.Utilities.StackPush(System.Int32[]@,System.Int32@,System.Int32)">
+            <summary>Pushes 1 value onto the backtracking stack.</summary>
+        </member>
+        <member name="M:System.Text.RegularExpressions.Generated.Utilities.StackPush(System.Int32[]@,System.Int32@,System.Int32,System.Int32)">
+            <summary>Pushes 2 values onto the backtracking stack.</summary>
+        </member>
+        <member name="F:System.Text.RegularExpressions.Generated.Utilities.s_asciiLettersAndDigits">
+            <summary>Supports searching for characters in or not in "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz".</summary>
+        </member>
+        <member name="F:System.Text.RegularExpressions.Generated.Utilities.s_asciiWordChars">
+            <summary>Supports searching for characters in or not in "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz".</summary>
+        </member>
+        <member name="F:System.Text.RegularExpressions.Generated.Utilities.s_ascii_1000000FEFFFF0700000000">
+            <summary>Supports searching for characters in or not in " ABCDEFGHIJKLMNOPQRSTUVWXYZ".</summary>
+        </member>
+        <member name="F:System.Text.RegularExpressions.Generated.Utilities.s_ascii_2000000200008000010000">
+            <summary>Supports searching for characters in or not in "-A_h".</summary>
+        </member>
+        <member name="F:System.Text.RegularExpressions.Generated.Utilities.s_ascii_20FF03FEFFFF87FEFFFF07">
+            <summary>Supports searching for characters in or not in "-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz".</summary>
         </member>
     </members>
 </doc>

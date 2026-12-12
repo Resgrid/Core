@@ -3726,6 +3726,15 @@
     <value>Quel passo non è un’istruzione inviabile a chi chiama.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="CaseCallerSmsThread" xml:space="preserve">
+    <value>Conversazione SMS</value>
+  </data>
+  <data name="CaseCallerChooseThread" xml:space="preserve">
+    <value>Scegli una conversazione SMS</value>
+  </data>
+  <data name="CaseCallerThreadSelectionRequired" xml:space="preserve">
+    <value>Scegli la conversazione SMS a cui inviare l’istruzione.</value>
+  </data>
   <data name="CaseCallerNoThread" xml:space="preserve">
     <value>La chiamata non ha una conversazione SMS aperta con chi chiama.</value>
     <comment>machine-translated</comment>
@@ -3737,6 +3746,24 @@
   <data name="CaseCallerHeldByAnotherDispatcher" xml:space="preserve">
     <value>Un altro operatore è collegato alla conversazione di chi chiama.</value>
     <comment>machine-translated</comment>
+  </data>
+  <data name="CaseCallerDeliveryPending" xml:space="preserve">
+    <value>In coda</value>
+  </data>
+  <data name="CaseCallerDeliveryCarrierAccepted" xml:space="preserve">
+    <value>Accettato dall’operatore</value>
+  </data>
+  <data name="CaseCallerDeliveryDelivered" xml:space="preserve">
+    <value>Consegnato</value>
+  </data>
+  <data name="CaseCallerDeliveryFailed" xml:space="preserve">
+    <value>Consegna non riuscita</value>
+  </data>
+  <data name="CaseCallerDeliveryUnconfirmed" xml:space="preserve">
+    <value>Consegna non confermata</value>
+  </data>
+  <data name="CaseCallerSubmissionUnconfirmed" xml:space="preserve">
+    <value>Non è stato possibile confermare l’invio dell’SMS. Verifica con il chiamante prima di inviarlo di nuovo.</value>
   </data>
   <data name="CaseCallerSendFailed" xml:space="preserve">
     <value>Il messaggio non è stato inviato. È registrato sulla chiamata.</value>

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using System.Threading;
 using System.Threading.Tasks;
@@ -47,17 +48,89 @@ public sealed class HostedDispatchLanguageController(IHostedDispatchLanguageAppr
 		Result(await approvals.DelegatesAsync(Actor, token));
 
 	[HttpPost("ChangeDelegate")]
-	public async Task<ActionResult<HostedDispatchLanguageDelegateOption>> ChangeDelegate([FromBody] DelegateRequest input, CancellationToken token) =>
-		Result(await approvals.ChangeDelegateAsync(Actor, input?.UserId, input?.Revision ?? -1, input?.Active ?? false, token));
+	public async Task<ActionResult<HostedDispatchLanguageDelegateOption>> ChangeDelegate([FromBody] DelegateRequest input, CancellationToken token)
+	{
+		if (input is not { Revision: int revision, Active: bool active } || string.IsNullOrWhiteSpace(input.UserId))
+			return BadRequest();
+		return Result(await approvals.ChangeDelegateAsync(Actor, input.UserId, revision, active, token));
+	}
 
 	[HttpGet("Usage")]
 	public async Task<ActionResult<IReadOnlyList<HostedDispatchUsageTotal>>> Usage([FromQuery] string month, CancellationToken token)
 	{
-		if (Actor is not { } actor || (await approvals.HistoryAsync(actor, null, token)).Error != HostedDispatchLanguageApprovalError.None)
-			return Forbid();
 		if (!DateTime.TryParseExact(month, "yyyy-MM", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date) || date.Year is < 2000 or > 9998)
 			return BadRequest();
+		if (Actor is not { } actor)
+			return Forbid();
+		var access = await approvals.AuthorizeOwnerAsync(actor, token);
+		if (access == HostedDispatchLanguageApprovalError.Unavailable)
+			return StatusCode(503);
+		if (access != HostedDispatchLanguageApprovalError.None)
+			return Forbid();
 		return usage == null ? StatusCode(503) : Ok(await usage.ReadMonthAsync(actor.DepartmentId, date, token));
+	}
+
+	[HttpGet("UsageSummary")]
+	public async Task<ActionResult<HostedDispatchUsageSummary>> UsageSummary([FromQuery] string month, CancellationToken token)
+	{
+		if (!DateTime.TryParseExact(month, "yyyy-MM", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date) || date.Year is < 2000 or > 9998)
+			return BadRequest();
+		if (Actor is not { } actor)
+			return Forbid();
+		var access = await approvals.AuthorizeOwnerAsync(actor, token);
+		if (access == HostedDispatchLanguageApprovalError.Unavailable)
+			return StatusCode(503);
+		if (access != HostedDispatchLanguageApprovalError.None)
+			return Forbid();
+		if (usage == null)
+			return StatusCode(503);
+
+		var totals = await usage.ReadMonthAsync(actor.DepartmentId, date, token);
+		var summary = HostedDispatchUsageThresholds.Evaluate(date, DateTime.UtcNow, totals,
+			Config.HostedDispatchLanguageConfig.PilotGuidedRecognitionMinutesThreshold,
+			Config.HostedDispatchLanguageConfig.PilotLiveRecognitionMinutesThreshold,
+			Config.HostedDispatchLanguageConfig.PilotTranslationCharactersThreshold,
+			Config.HostedDispatchLanguageConfig.PilotSynthesisCharactersThreshold);
+		return Ok(summary);
+	}
+
+	[HttpGet("Operations")]
+	public async Task<IActionResult> Operations([FromQuery] string month, CancellationToken token)
+	{
+		if (!DateTime.TryParseExact(month, "yyyy-MM", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date) || date.Year is < 2000 or > 9998)
+			return BadRequest();
+		if (Actor is not { } actor)
+			return Forbid();
+		var access = await approvals.AuthorizeOwnerAsync(actor, token);
+		if (access == HostedDispatchLanguageApprovalError.Unavailable)
+			return StatusCode(503);
+		if (access != HostedDispatchLanguageApprovalError.None)
+			return Forbid();
+		if (usage == null)
+			return StatusCode(503);
+		var totals = await usage.ReadMonthAsync(actor.DepartmentId, date, token);
+		var summary = HostedDispatchUsageThresholds.Evaluate(date, DateTime.UtcNow, totals,
+			Config.HostedDispatchLanguageConfig.PilotGuidedRecognitionMinutesThreshold,
+			Config.HostedDispatchLanguageConfig.PilotLiveRecognitionMinutesThreshold,
+			Config.HostedDispatchLanguageConfig.PilotTranslationCharactersThreshold,
+			Config.HostedDispatchLanguageConfig.PilotSynthesisCharactersThreshold);
+		return Ok(new
+		{
+			Usage = await usage.ReadRatedMonthAsync(actor.DepartmentId, date, token),
+			Operations = await usage.ReadOperationsAsync(actor.DepartmentId, date, token),
+			Summary = summary
+		});
+	}
+
+	[HttpGet("UnattributedUsage")]
+	[Authorize(Policy = ResgridResources.SystemAdmin)]
+	public async Task<IActionResult> UnattributedUsage([FromQuery] string month, CancellationToken token)
+	{
+		if (!DateTime.TryParseExact(month, "yyyy-MM", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date) || date.Year is < 2000 or > 9998)
+			return BadRequest();
+		if (usage == null)
+			return StatusCode(503);
+		return Ok(await usage.ReadRatedMonthAsync(0, date, token));
 	}
 
 	[HttpGet("CarrierFallback")]
@@ -88,5 +161,5 @@ public sealed class HostedDispatchLanguageController(IHostedDispatchLanguageAppr
 	public sealed record PreviewRequest(HostedDispatchLanguagePurposes Purposes, string Locale);
 	public sealed record ApproveRequest(string Challenge, IReadOnlyList<string> AcknowledgedKeys);
 	public sealed record WithdrawRequest(int? ExpectedRevision);
-	public sealed record DelegateRequest(string UserId, int Revision, bool Active);
+	public sealed record DelegateRequest([Required] string UserId, [Required] int? Revision, [Required] bool? Active);
 }

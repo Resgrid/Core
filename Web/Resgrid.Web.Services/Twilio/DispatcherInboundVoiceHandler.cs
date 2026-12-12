@@ -122,6 +122,8 @@ namespace Resgrid.Web.Services.Twilio
 				{
 					Logging.LogException(ex, "The alternate dial can continue without a callback reservation.");
 				}
+				if (site != null && recovery == null)
+					Logging.LogWarning($"Private voice site {site.Digit} was skipped because a callback ticket could not be created.");
 				return (await PrivateDeskVoiceTwiml.DialSiteOrCentralAsync(site: recovery == null ? null : site, fallbackNumber,
 					number.PhoneNumber, _privateNumbers, recovery: recovery)).ToString();
 			}

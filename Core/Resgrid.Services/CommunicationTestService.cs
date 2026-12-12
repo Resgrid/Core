@@ -946,8 +946,14 @@ namespace Resgrid.Services
 
 		public async Task<bool> RecordSmsResponseAsync(string runCode, string fromPhoneNumber)
 		{
+			runCode = ReadSmsRunCode(runCode);
+			if (runCode == null)
+				return false;
 			var run = await _communicationTestRunRepository.GetRunByRunCodeAsync(runCode);
-			if (run == null || run.Status == (int)CommunicationTestRunStatus.Completed || run.Status == (int)CommunicationTestRunStatus.Failed)
+			var now = DateTime.UtcNow;
+			var acceptingResponses = run?.Status is (int)CommunicationTestRunStatus.Running or (int)CommunicationTestRunStatus.AwaitingResponses;
+			var recentCompletion = run?.Status == (int)CommunicationTestRunStatus.Completed && run.CompletedOn >= now.AddDays(-1);
+			if (!acceptingResponses && !recentCompletion)
 				return false;
 
 			var results = await _communicationTestResultRepository.GetResultsByRunIdAsync(run.CommunicationTestRunId);
@@ -956,20 +962,32 @@ namespace Resgrid.Services
 			if (string.IsNullOrWhiteSpace(inboundDigits))
 				return false;
 
-			var matchingResult = results.FirstOrDefault(r =>
+			var matchingResult = results?.FirstOrDefault(r =>
 				r.Channel == (int)CommunicationTestChannel.Sms &&
-				!r.Responded &&
+				r.SendAttempted && r.SendSucceeded && !r.Suppressed &&
 				IsSamePhoneNumber(r.ContactValue, inboundDigits));
 
 			if (matchingResult == null)
 				return false;
+			// A carrier retry or repeated test reply must not become a new report after the result is saved.
+			if (matchingResult.Responded)
+				return matchingResult.RespondedOn >= now.AddDays(-1);
+			if (!acceptingResponses)
+				return false;
 
 			matchingResult.Responded = true;
-			matchingResult.RespondedOn = DateTime.UtcNow;
+			matchingResult.RespondedOn = now;
 			await _communicationTestResultRepository.SaveOrUpdateAsync(matchingResult, CancellationToken.None, true);
 
 			await UpdateRunResponseCountAsync(run);
 			return true;
+		}
+
+		public static string ReadSmsRunCode(string body)
+		{
+			var code = body?.Trim().ToUpperInvariant();
+			return code is { Length: 7 } && code.StartsWith("CT-", StringComparison.Ordinal) &&
+				code.Skip(3).All(character => SmsRunCodeCharacters.Contains(character)) ? code : null;
 		}
 
 		public async Task<bool> RecordEmailResponseAsync(string responseToken)
@@ -1130,13 +1148,14 @@ namespace Resgrid.Services
 				|| inboundDigits.EndsWith(storedDigits, StringComparison.Ordinal);
 		}
 
+		private const string SmsRunCodeCharacters = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
 		private static string GenerateRunCode()
 		{
-			const string chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 			var random = new Random();
 			var code = new char[4];
 			for (int i = 0; i < 4; i++)
-				code[i] = chars[random.Next(chars.Length)];
+				code[i] = SmsRunCodeCharacters[random.Next(SmsRunCodeCharacters.Length)];
 			return "CT-" + new string(code);
 		}
 

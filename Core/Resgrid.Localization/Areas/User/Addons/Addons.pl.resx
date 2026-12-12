@@ -76,7 +76,7 @@
   <data name="EnhancedAiFeature2" xml:space="preserve"><value>Pytania do asystenta i tablicy dowodzenia zdarzeniem</value></data>
   <data name="EnhancedAiFeature3" xml:space="preserve"><value>Szkice opisów raportów i odpraw do Twojej weryfikacji</value></data>
   <data name="EnhancedAiFeature4" xml:space="preserve"><value>Skróty zgłoszeń, podsumowania nadrabiające i odpowiedzi z cytowanymi źródłami</value></data>
-  <data name="EnhancedAiFeature5" xml:space="preserve"><value>Tylko modele o otwartych wagach; prywatne dane nigdy nie trafiają do chmurowej AI</value></data>
+  <data name="EnhancedAiFeature5" xml:space="preserve"><value>Modele o otwartych wagach na sprzęcie Resgrid (opcjonalna hostowana mowa/tłumaczenie są osobne)</value></data>
   <data name="EnhancedAiFeature6" xml:space="preserve"><value>Lub użyj własnej subskrypcji dostawcy AI</value></data>
   <data name="EnhancedAiNote" xml:space="preserve"><value>Rozliczane co miesiąc za oddział. Zawiera miesięczny budżet AI bez opłat za przekroczenie. Każdy oddział ma bezpłatne pytania Admin Assist również bez dodatku.</value></data>
   <data name="DedicatedNumberTitle" xml:space="preserve"><value>Private Inbound Dispatch Number</value></data>

@@ -204,6 +204,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 					authorName = m.AuthorName,
 					text = m.Text,
 					status = m.Status,
+					deliveryState = m.DeliveryState,
 					createdOn = Iso(m.CreatedOn)
 				}).ToList()
 			};

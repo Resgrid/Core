@@ -24,10 +24,16 @@ namespace Resgrid.Web.Eventing
 	{
 		private Task DispatcherDeskEventReceived(int departmentId, string userId, string payload)
 		{
-			if (payload == DispatcherDeskUpdatedEvent.CaptionReadySignal)
-				return departmentId > 0 && !string.IsNullOrWhiteSpace(userId)
-					? _eventingHub.Clients.Group(EventingHub.HostedCaptionGroup(departmentId, userId)).SendAsync("dispatcherCaptionReady")
-					: Task.CompletedTask;
+			if (payload == DispatcherDeskUpdatedEvent.CaptionReadySignal ||
+				(payload != null && payload.StartsWith(DispatcherDeskUpdatedEvent.CaptionReadySignal + ":", StringComparison.Ordinal)))
+			{
+				if (departmentId <= 0 || string.IsNullOrWhiteSpace(userId))
+					return Task.CompletedTask;
+				var cursor = payload.Length > DispatcherDeskUpdatedEvent.CaptionReadySignal.Length + 1
+					? payload[(DispatcherDeskUpdatedEvent.CaptionReadySignal.Length + 1)..]
+					: string.Empty;
+				return _eventingHub.Clients.Group(EventingHub.HostedCaptionGroup(departmentId, userId)).SendAsync("dispatcherCaptionReady", cursor);
+			}
 			return _eventingHub.Clients.Group(departmentId.ToString()).SendAsync("dispatcherDeskUpdated", userId ?? "", payload);
 		}
 
@@ -35,7 +41,6 @@ namespace Resgrid.Web.Eventing
 		private readonly IHubContext<GeolocationHub> _geolocationHub;
 		private readonly IHubContext<ChatHub> _chatHub;
 		private readonly IServiceProvider _serviceProvider;
-		private readonly IRabbitInboundEventProvider _rabbitInboundEventProvider;
 		private readonly GeolocationBroadcaster _geolocationBroadcaster;
 		private readonly Resgrid.Services.SessionConnectionRegistry _connections;
 
@@ -48,17 +53,16 @@ namespace Resgrid.Web.Eventing
 			_eventingHub = eventingHub;
 			_geolocationHub = geolocationHub;
 			_chatHub = chatHub;
-
-			using var scope = _serviceProvider.CreateScope();
-			_rabbitInboundEventProvider = scope.ServiceProvider.GetRequiredService<IRabbitInboundEventProvider>();
 		}
 
 		protected override async Task ExecuteAsync(CancellationToken stoppingToken = default)
 		{
 			Console.WriteLine("Starting Eventing Worker");
 			stoppingToken.ThrowIfCancellationRequested();
+			await using var scope = _serviceProvider.CreateAsyncScope();
+			var rabbit = scope.ServiceProvider.GetRequiredService<IRabbitInboundEventProvider>();
 
-			_rabbitInboundEventProvider.RegisterForEvents(PersonnelStatusUpdated,
+			rabbit.RegisterForEvents(PersonnelStatusUpdated,
 														  UnitStatusUpdated,
 														  CallsUpdated,
 														  PersonnelStaffingUpdated,
@@ -68,29 +72,29 @@ namespace Resgrid.Web.Eventing
 														  UnitLocationUpdated,
 														  IncidentCommandUpdated);
 
-			_rabbitInboundEventProvider.RegisterForChatEvents(ChatEventReceived);
+			rabbit.RegisterForChatEvents(ChatEventReceived);
 			// Dispatcher desk (M0324): ids and states only, never message content; the Dispatch app refetches through v4 DispatcherDesk.
-			_rabbitInboundEventProvider.RegisterForDispatcherDeskEvents(DispatcherDeskEventReceived);
-			_rabbitInboundEventProvider.RegisterForDispatcherQueueEvents((departmentId, itemId, payload) => _eventingHub.Clients.Group(departmentId.ToString()).SendAsync("dispatcherQueueUpdated", itemId, payload));
-			_rabbitInboundEventProvider.RegisterForChecklistEvents((departmentId, id) => _eventingHub.Clients.Group(departmentId.ToString()).SendAsync("checklistUpdated", id));
-			_rabbitInboundEventProvider.RegisterForSessionEvents(SessionEventReceived);
-			_rabbitInboundEventProvider.RegisterForUnitStatusAlertEvents((departmentId, id) => _eventingHub.Clients.Group(departmentId.ToString()).SendAsync("unitStatusAlertUpdated", id));
+			rabbit.RegisterForDispatcherDeskEvents(DispatcherDeskEventReceived);
+			rabbit.RegisterForDispatcherQueueEvents((departmentId, itemId, payload) => _eventingHub.Clients.Group(departmentId.ToString()).SendAsync("dispatcherQueueUpdated", itemId, payload));
+			rabbit.RegisterForChecklistEvents((departmentId, id) => _eventingHub.Clients.Group(departmentId.ToString()).SendAsync("checklistUpdated", id));
+			rabbit.RegisterForSessionEvents(SessionEventReceived);
+			rabbit.RegisterForUnitStatusAlertEvents((departmentId, id) => _eventingHub.Clients.Group(departmentId.ToString()).SendAsync("unitStatusAlertUpdated", id));
 			// Carries only the unit id; clients reload the crew through the REST endpoints, which apply the viewer's visibility.
-			_rabbitInboundEventProvider.RegisterForUnitActiveRolesEvents((departmentId, id) => _eventingHub.Clients.Group(departmentId.ToString()).SendAsync("unitActiveRolesUpdated", id));
-			_rabbitInboundEventProvider.RegisterForOutstandingRequirementsEvents((departmentId, id, payload) => _eventingHub.Clients.Group(departmentId.ToString()).SendAsync("outstandingRequirementsUpdated", id, payload));
+			rabbit.RegisterForUnitActiveRolesEvents((departmentId, id) => _eventingHub.Clients.Group(departmentId.ToString()).SendAsync("unitActiveRolesUpdated", id));
+			rabbit.RegisterForOutstandingRequirementsEvents((departmentId, id, payload) => _eventingHub.Clients.Group(departmentId.ToString()).SendAsync("outstandingRequirementsUpdated", id, payload));
 			// Ids and state only; clients reload the ETA through Routing/GetActiveNavigations, which applies the viewer's visibility.
 			// Ids only; clients reload the alerts through RecurringCalls/GetRecurringCallAlerts, which applies the viewer's dispatch scope.
-			_rabbitInboundEventProvider.RegisterForRecurringCallAlertsEvents((departmentId, id, payload) => _eventingHub.Clients.Group(departmentId.ToString()).SendAsync("recurringCallAlertsUpdated", id, payload));
+			rabbit.RegisterForRecurringCallAlertsEvents((departmentId, id, payload) => _eventingHub.Clients.Group(departmentId.ToString()).SendAsync("recurringCallAlertsUpdated", id, payload));
 			// Call id plus advice id and state; clients reload through AiDestinations/GetAdvice, which checks the viewer may see the call.
-			_rabbitInboundEventProvider.RegisterForAiDestinationAdviceEvents((departmentId, id, payload) => _eventingHub.Clients.Group(departmentId.ToString()).SendAsync("aiDestinationAdviceUpdated", id, payload));
+			rabbit.RegisterForAiDestinationAdviceEvents((departmentId, id, payload) => _eventingHub.Clients.Group(departmentId.ToString()).SendAsync("aiDestinationAdviceUpdated", id, payload));
 			// Call id plus conversation id, state and handler (no text); clients reload through IntakeConversations/GetForCall, which checks the viewer may see the call.
-			_rabbitInboundEventProvider.RegisterForIntakeConversationEvents((departmentId, id, payload) => _eventingHub.Clients.Group(departmentId.ToString()).SendAsync("intakeConversationUpdated", id, payload));
+			rabbit.RegisterForIntakeConversationEvents((departmentId, id, payload) => _eventingHub.Clients.Group(departmentId.ToString()).SendAsync("intakeConversationUpdated", id, payload));
 			// Shift roster (EventingTypes 22): shift day id (empty = shift-wide) plus shift id, local day and a change code (no names); web shift pages,
 			// the board and Omni refetch through their own reads, which apply the viewer's rights.
-			_rabbitInboundEventProvider.RegisterForShiftRosterEvents((departmentId, id, payload) => _eventingHub.Clients.Group(departmentId.ToString()).SendAsync("shiftRosterUpdated", id ?? "", payload));
-			_rabbitInboundEventProvider.RegisterForUnitNavigationEvents((departmentId, id, payload) => _eventingHub.Clients.Group(departmentId.ToString()).SendAsync("unitNavigationUpdated", id, payload));
+			rabbit.RegisterForShiftRosterEvents((departmentId, id, payload) => _eventingHub.Clients.Group(departmentId.ToString()).SendAsync("shiftRosterUpdated", id ?? "", payload));
+			rabbit.RegisterForUnitNavigationEvents((departmentId, id, payload) => _eventingHub.Clients.Group(departmentId.ToString()).SendAsync("unitNavigationUpdated", id, payload));
 
-			await StartProviderAsync();
+			await StartProviderAsync(rabbit);
 
 			// Watchdog: the consumer channel dies silently if the shared Rabbit connection is ever
 			// replaced (e.g. RabbitConnection.ForceResetAsync after channel exhaustion, or a failed
@@ -111,7 +115,7 @@ namespace Resgrid.Web.Eventing
 					break;
 				}
 
-				if (_rabbitInboundEventProvider.IsConnected())
+				if (rabbit.IsConnected())
 				{
 					disconnectedChecks = 0;
 					continue;
@@ -124,9 +128,9 @@ namespace Resgrid.Web.Eventing
 					lastRestartAttemptUtc = DateTime.UtcNow;
 
 					Console.WriteLine("Eventing Worker: Rabbit consumer disconnected; restarting event monitoring.");
-					await StartProviderAsync();
+					await StartProviderAsync(rabbit);
 
-					if (_rabbitInboundEventProvider.IsConnected())
+					if (rabbit.IsConnected())
 					{
 						disconnectedChecks = 0;
 						Console.WriteLine("Eventing Worker: Event monitoring restarted.");
@@ -135,11 +139,11 @@ namespace Resgrid.Web.Eventing
 			}
 		}
 
-		private async Task StartProviderAsync()
+		private static async Task StartProviderAsync(IRabbitInboundEventProvider rabbit)
 		{
 			try
 			{
-				await _rabbitInboundEventProvider.Start("Eventing-Web", "EventingWeb");
+				await rabbit.Start("Eventing-Web", "EventingWeb");
 			}
 			catch (Exception ex)
 			{
@@ -535,9 +539,5 @@ namespace Resgrid.Web.Eventing
 
 			return payloadJson;
 		}
-
-		public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
-
-		
 	}
 }

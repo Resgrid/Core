@@ -40,6 +40,8 @@ public sealed class ApplicationHostedService : IHostedService, IDisposable
     private ICommandService _routingUsageCommand;
     private ICommandService _backfillShiftDayInstantsCommand;
     private readonly ICommandService _reconcileDepartmentNumbersCommand;
+    private readonly ICommandService _hostedEvidenceRecoveryCommand;
+    private readonly ICommandService _importReleaseNotesCommand;
     private ICommandService _helpCommand;
 
     // Cancellation token source used to submit a cancellation request.
@@ -72,6 +74,8 @@ public sealed class ApplicationHostedService : IHostedService, IDisposable
         [FromKeyedServices("AuthenticatorSeedsCommand")] ICommandService authenticatorSeedsCommand,
         [FromKeyedServices("RoutingUsageCommand")] ICommandService routingUsageCommand,
         [FromKeyedServices("ReconcileDepartmentNumbersCommand")] ICommandService reconcileDepartmentNumbersCommand,
+        [FromKeyedServices("HostedEvidenceRecoveryCommand")] ICommandService hostedEvidenceRecoveryCommand,
+        [FromKeyedServices("ImportReleaseNotesCommand")] ICommandService importReleaseNotesCommand,
         [FromKeyedServices("BackfillShiftDayInstantsCommand")] ICommandService backfillShiftDayInstantsCommand,
         [FromKeyedServices("HelpCommand")] ICommandService helpCommand)
     {
@@ -93,6 +97,8 @@ public sealed class ApplicationHostedService : IHostedService, IDisposable
         _routingUsageCommand = routingUsageCommand;
         _backfillShiftDayInstantsCommand = backfillShiftDayInstantsCommand;
         _reconcileDepartmentNumbersCommand = reconcileDepartmentNumbersCommand;
+        _hostedEvidenceRecoveryCommand = hostedEvidenceRecoveryCommand;
+        _importReleaseNotesCommand = importReleaseNotesCommand;
         _helpCommand = helpCommand;
     }
 
@@ -234,6 +240,10 @@ public sealed class ApplicationHostedService : IHostedService, IDisposable
 		        return await _routingUsageCommand.ExecuteMainAsync(args, cancellationToken).ConfigureAwait(false);
 	        else if (args.Contains("--ReconcileDepartmentNumbers"))
 		        return await _reconcileDepartmentNumbersCommand.ExecuteMainAsync(args, cancellationToken).ConfigureAwait(false);
+	        else if (args.Contains("--ImportReleaseNotes"))
+		        return await _importReleaseNotesCommand.ExecuteMainAsync(args, cancellationToken).ConfigureAwait(false);
+	        else if (args.Contains("--HostedEvidenceRecovery"))
+		        return await _hostedEvidenceRecoveryCommand.ExecuteMainAsync(args, cancellationToken).ConfigureAwait(false);
 	        else if (args.Contains("--BackfillShiftDayInstants"))
 		        return await _backfillShiftDayInstantsCommand.ExecuteMainAsync(args, cancellationToken).ConfigureAwait(false);
 	        else

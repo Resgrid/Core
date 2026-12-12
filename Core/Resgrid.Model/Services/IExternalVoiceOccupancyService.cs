@@ -10,7 +10,8 @@ public enum ExternalVoiceWebhookResult
 	Accepted,
 	InvalidEvent,
 	Unauthorized,
-	Disabled
+	Disabled,
+	Unavailable
 }
 
 public interface IExternalVoiceOccupancyService

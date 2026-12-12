@@ -80,13 +80,14 @@ namespace Resgrid.Web.Services.Controllers.v4
 			// Attended protected read (plan 7.1): attachment names/coordinates decrypt with a valid
 			// grant or read as REDACTED/null. includeData additionally decrypts the binary payload
 			// through the broker; a concealed payload serializes as null, never ciphertext bytes.
+			var attachments = call.Attachments?.Where(file => !file.IsRestrictedVoiceFile).ToList();
 			var protectedRead = await _protectedCallReadService.ResolveAttachmentsForReadAsync(DepartmentId,
-				call.Attachments?.ToList(), Request.Headers[DataProtectionController.GrantHeader].ToString(), UserId,
+				attachments, Request.Headers[DataProtectionController.GrantHeader].ToString(), UserId,
 				includeData: includeData);
 
-			if (call.Attachments != null && call.Attachments.Any())
+			if (attachments is { Count: > 0 })
 			{
-				foreach (var attachment in call.Attachments)
+				foreach (var attachment in attachments)
 				{
 					CallFileResultData fileData = null;
 					if (type == 0)
@@ -149,12 +150,12 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 			var attachment = await _callsService.GetCallAttachmentAsync(attachmentId);
 
-			if (attachment == null)
+			if (attachment == null || attachment.IsRestrictedVoiceFile || attachment.IsDeleted)
 				return NotFound();
 
 			var call = await _callsService.GetCallByIdAsync(attachment.CallId);
-			if (call.DepartmentId != departmentId)
-				return Unauthorized();
+			if (call?.DepartmentId != departmentId || call.IsDeleted)
+				return NotFound();
 
 			if (String.IsNullOrWhiteSpace(attachment.FileName) || attachment.Data == null || attachment.Data.Length == 0)
 				return NotFound();
@@ -207,7 +208,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 
 			var attachment = await _callsService.GetCallAttachmentAsync(attachmentId);
 
-			if (attachment == null)
+			if (attachment == null || attachment.IsRestrictedVoiceFile || attachment.IsDeleted)
 				return NotFound();
 
 			if (String.IsNullOrWhiteSpace(attachment.FileName) || attachment.Data == null || attachment.Data.Length == 0)
@@ -219,8 +220,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 				return NotFound();
 
 			var call = await _callsService.GetCallByIdAsync(attachment.CallId);
-			if (call.DepartmentId != departmentId)
-				return Unauthorized();
+			if (call?.DepartmentId != departmentId || call.IsDeleted)
+				return NotFound();
 
 			return Ok();
 		}

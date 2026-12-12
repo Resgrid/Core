@@ -44,6 +44,7 @@ public sealed class ExternalVoiceOccupancyController(IExternalVoiceOccupancyServ
 				ExternalVoiceWebhookResult.Accepted => NoContent(),
 				ExternalVoiceWebhookResult.Disabled => NotFound(),
 				ExternalVoiceWebhookResult.Unauthorized => Unauthorized(),
+				ExternalVoiceWebhookResult.Unavailable => StatusCode(StatusCodes.Status503ServiceUnavailable),
 				_ => BadRequest()
 			};
 		}

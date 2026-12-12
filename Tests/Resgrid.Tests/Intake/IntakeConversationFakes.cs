@@ -26,7 +26,7 @@ namespace Resgrid.Tests.Intake
 
 		public Task<bool> TryInsertOpenAsync(IntakeConversation conversation, CancellationToken cancellationToken = default)
 		{
-			if (Rows.Any(r => r.DepartmentId == conversation.DepartmentId && r.ExplicitSmsReply == conversation.ExplicitSmsReply &&
+			if (Rows.Any(r => r.IntakeConversationId == conversation.IntakeConversationId || r.DepartmentId == conversation.DepartmentId && r.ExplicitSmsReply == conversation.ExplicitSmsReply &&
 				(conversation.ExplicitSmsReply ? r.CallId == conversation.CallId :
 					r.ChannelType == conversation.ChannelType && Same(r.ParticipantAddress, conversation.ParticipantAddress) && r.IsOpen)))
 				return Task.FromResult(false);
@@ -70,6 +70,11 @@ namespace Resgrid.Tests.Intake
 		public Task<IReadOnlyList<IntakeConversation>> GetAllForCallAsync(int departmentId, int callId, int take, CancellationToken token) =>
 			Task.FromResult<IReadOnlyList<IntakeConversation>>(Rows.Where(row => row.DepartmentId == departmentId && row.CallId == callId)
 				.OrderBy(row => row.IntakeConversationId).Take(take).Select(Copy).ToList());
+
+		public Task<IReadOnlyList<IntakeConversation>> GetOpenSmsForCallAsync(int departmentId, int callId, CancellationToken token) =>
+			Task.FromResult<IReadOnlyList<IntakeConversation>>(Rows.Where(row => row.DepartmentId == departmentId && row.CallId == callId &&
+				row.IsOpen && row.ChannelType == (int)IntakeChannelTypes.Sms)
+				.OrderByDescending(row => row.StartedOn).ThenBy(row => row.IntakeConversationId).Select(Copy).ToList());
 
 		/// <summary>Runs right after the idle sweep's read, as a text arriving between the read and the close would.</summary>
 		public Action AfterIdleRead { get; set; }

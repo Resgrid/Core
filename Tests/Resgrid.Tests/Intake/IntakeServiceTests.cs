@@ -694,11 +694,8 @@ namespace Resgrid.Tests.Intake
 		public async Task sms_over_the_fair_use_limit_still_creates_calls_and_alerts_admins_once_a_month()
 		{
 			DedicatedNumberAddonConfig.MonthlySmsIntakeLimit = 10;
-			_messages.Setup(m => m.CountAsync(DepartmentId, (int)IntakeChannelTypes.Sms, new DateTime(2026, 11, 1, 0, 0, 0, DateTimeKind.Utc),
-				new DateTime(2026, 12, 1, 0, 0, 0, DateTimeKind.Utc), It.Is<int[]>(states =>
-					!states.Contains((int)IntakeMessageStates.CallCreated) &&
-					states.Contains((int)IntakeMessageStates.AddedToConversation) &&
-					states.Contains((int)IntakeMessageStates.AddedToCall)))).ReturnsAsync(11);
+			_messages.Setup(m => m.CountCreatedSmsReportsAsync(DepartmentId, new DateTime(2026, 11, 1, 0, 0, 0, DateTimeKind.Utc),
+				new DateTime(2026, 12, 1, 0, 0, 0, DateTimeKind.Utc))).ReturnsAsync(11);
 			var markers = UseMarkerCache();
 			_communication.Setup(c => c.SendNotificationDeliveredAsync(It.IsAny<string>(), DepartmentId, It.IsAny<string>(), It.IsAny<string>(), It.IsAny<Department>(),
 				It.IsAny<string>(), It.IsAny<UserProfile>(), It.IsAny<bool>(), It.IsAny<string>())).ReturnsAsync(true);
@@ -717,7 +714,7 @@ namespace Resgrid.Tests.Intake
 		public async Task a_fair_use_notice_that_failed_for_one_admin_is_retried_for_that_admin_only()
 		{
 			DedicatedNumberAddonConfig.MonthlySmsIntakeLimit = 10;
-			_messages.Setup(m => m.CountAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<int[]>())).ReturnsAsync(11);
+			_messages.Setup(m => m.CountCreatedSmsReportsAsync(DepartmentId, It.IsAny<DateTime>(), It.IsAny<DateTime>())).ReturnsAsync(11);
 			_departments.Setup(d => d.GetActiveAdminsForDepartmentAsync(DepartmentId))
 				.ReturnsAsync(new List<IdentityUser> { new IdentityUser { Id = "admin-1" }, new IdentityUser { Id = "admin-2" } });
 			var markers = UseMarkerCache();
@@ -745,7 +742,7 @@ namespace Resgrid.Tests.Intake
 		public async Task a_fair_use_notice_that_cannot_be_prepared_frees_the_marker_for_the_next_text()
 		{
 			DedicatedNumberAddonConfig.MonthlySmsIntakeLimit = 10;
-			_messages.Setup(m => m.CountAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<DateTime>(), It.IsAny<DateTime>(), It.IsAny<int[]>())).ReturnsAsync(11);
+			_messages.Setup(m => m.CountCreatedSmsReportsAsync(DepartmentId, It.IsAny<DateTime>(), It.IsAny<DateTime>())).ReturnsAsync(11);
 			var markers = UseMarkerCache();
 			// The admin list read fails after this attempt set the department's marker: nobody was told.
 			_departments.Setup(d => d.GetActiveAdminsForDepartmentAsync(DepartmentId)).ThrowsAsync(new InvalidOperationException("db down"));
@@ -995,6 +992,28 @@ namespace Resgrid.Tests.Intake
 		#endregion SMS conversations (plan §8 D15)
 
 		#region Spam screening (plan §9, M0326)
+		[Test]
+		public async Task A_private_report_replays_the_call_that_won_the_creation_race()
+		{
+			var id = "SM11111111111111111111111111111111";
+			_calls.Setup(c => c.SaveCallAsync(It.IsAny<Call>(), It.IsAny<CancellationToken>())).Returns((Call call, CancellationToken _) =>
+			{
+				call.IntakeClaimId.Should().Be(_claimed.IntakeMessageId);
+				throw new InvalidOperationException("Another writer saved this intake claim.");
+			});
+			_messages.Setup(repository => repository.GetCallIdByIntakeClaimAsync(DepartmentId, It.IsAny<string>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync(900);
+
+			var result = await _service.ReceiveAsync(DedicatedSms(id: id));
+
+			result.State.Should().Be(IntakeMessageStates.Duplicate);
+			result.CallId.Should().Be(900);
+			result.Acknowledgement.Should().BeNull();
+			_messages.Verify(repository => repository.ScheduleDeskRecoveryAsync(_claimed, It.IsAny<IntakeDeskRecoveryKinds>(), null,
+				FixedClock.Now.AddMinutes(1), It.IsAny<CancellationToken>()), Times.Once);
+			_conversations.Verify(service => service.StartFromIntakeAsync(It.IsAny<IntakeChannel>(), It.IsAny<IntakeEnvelope>(), It.IsAny<Call>(),
+				It.IsAny<CancellationToken>()), Times.Never);
+		}
 
 		private void PreviousCalls(params (int CallId, int State)[] calls)
 		{
@@ -1048,32 +1067,34 @@ namespace Resgrid.Tests.Intake
 		}
 
 		[Test]
-		public async Task past_the_hourly_limit_the_message_joins_the_senders_newest_open_call_as_a_note()
+		public async Task past_the_hourly_limit_a_private_sms_creates_a_separate_screened_report_even_with_an_open_thread()
 		{
-			var saved = IntakeConfig.MaxCallsPerSenderPerHour;
+			var saved = (IntakeConfig.MaxCallsPerSenderPerHour, IntakeConfig.ConversationsEnabled);
 			try
 			{
-				IntakeConfig.MaxCallsPerSenderPerHour = 3;
+				(IntakeConfig.MaxCallsPerSenderPerHour, IntakeConfig.ConversationsEnabled) = (3, true);
 				_channel.SendAcknowledgement = true;
+				_channel.ProcessingMode = (int)IntakeProcessingModes.EnhancedAi;
 				PreviousCalls((803, (int)CallStates.Cancelled), (802, (int)CallStates.Pending), (801, (int)CallStates.Pending));
-				CallNote note = null;
-				_calls.Setup(c => c.SaveCallNoteAsync(It.IsAny<CallNote>(), It.IsAny<CancellationToken>()))
-					.Callback((CallNote n, CancellationToken _) => note = n).ReturnsAsync((CallNote n, CancellationToken _) => { n.CallNoteId = 7; return n; });
+				_conversationOperations.Setup(c => c.GetOpenForParticipantAsync(DepartmentId, IntakeChannelTypes.Sms, Sender))
+					.ReturnsAsync(new IntakeConversation { DepartmentId = DepartmentId, CallId = 802, State = (int)IntakeConversationStates.Open });
 
-				var result = await _service.ReceiveAsync(Sms("Win a free cruise", "SM4"));
+				var result = await _service.ReceiveAsync(DedicatedSms("Second incident at the east gate", "SM4"));
 
-				result.State.Should().Be(IntakeMessageStates.AddedToCall);
-				result.CallId.Should().Be(802, "the newest call still open; 803 was cancelled");
+				result.State.Should().Be(IntakeMessageStates.CallCreated);
+				result.CallId.Should().Be(900);
 				result.Acknowledgement.Should().BeNull();
-				_saved.Should().BeEmpty();
-				note.CallId.Should().Be(802);
-				note.Source.Should().Be((int)CallNoteSources.IntakeText);
-				note.Note.Should().Contain("Win a free cruise");
-				_completions.Should().ContainSingle().Which.Should().Be(((int)IntakeMessageStates.AddedToCall, (int?)802, "SenderLimit"));
+				result.IntakeConversationId.Should().BeNull();
+				_saved.Should().ContainSingle().Which.NatureOfCall.Should().Contain("Second incident at the east gate");
+				_calls.Verify(c => c.SaveCallNoteAsync(It.IsAny<CallNote>(), It.IsAny<CancellationToken>()), Times.Never);
+				_conversationOperations.Verify(c => c.GetOpenForParticipantAsync(DepartmentId, IntakeChannelTypes.Sms, Sender), Times.Never);
+				_messages.Verify(m => m.SetScreeningAsync(DepartmentId, 900, (int)IntakeScreenings.RepeatSender, It.IsAny<int[]>(),
+					null, FixedClock.Now, It.IsAny<CancellationToken>()), Times.Once);
+				_queued.Should().BeEmpty();
 			}
 			finally
 			{
-				IntakeConfig.MaxCallsPerSenderPerHour = saved;
+				(IntakeConfig.MaxCallsPerSenderPerHour, IntakeConfig.ConversationsEnabled) = saved;
 			}
 		}
 
@@ -1154,6 +1175,17 @@ namespace Resgrid.Tests.Intake
 			_messages.Verify(m => m.GetCallsCreatedBySenderSinceAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<DateTime>(), It.IsAny<int[]>()), Times.Never);
 		}
 
+		private IntakeEnvelope OverLimitVoice(string id)
+		{
+			_channel.ChannelType = (int)IntakeChannelTypes.Voice;
+			_channels.Setup(channel => channel.GetLiveByAddressAsync((int)IntakeChannelTypes.Voice, Number)).ReturnsAsync(_channel);
+			return new IntakeEnvelope
+			{
+				ChannelType = IntakeChannelTypes.Voice, ChannelAddress = Number, Sender = Sender,
+				ProviderMessageId = id, Body = "Repeated voice report", ReceivedOnUtc = FixedClock.Now
+			};
+		}
+
 		[Test]
 		public async Task a_note_past_the_limit_is_never_turned_into_a_call_when_its_update_cannot_be_published()
 		{
@@ -1166,7 +1198,7 @@ namespace Resgrid.Tests.Intake
 					.ReturnsAsync((CallNote n, CancellationToken _) => { n.CallNoteId = 7; return n; });
 				_events.Setup(e => e.SendMessage(It.IsAny<CallUpdatedEvent>())).Throws(new InvalidOperationException("hub down"));
 
-				var result = await _service.ReceiveAsync(Sms("Win a free cruise", "SM9"));
+				var result = await _service.ReceiveAsync(OverLimitVoice("SM9"));
 
 				result.State.Should().Be(IntakeMessageStates.AddedToCall);
 				result.CallId.Should().Be(802);
@@ -1194,7 +1226,7 @@ namespace Resgrid.Tests.Intake
 						throw new InvalidOperationException("search projection down");
 					});
 
-				var result = await _service.ReceiveAsync(Sms("Win a free cruise", "SM11"));
+				var result = await _service.ReceiveAsync(OverLimitVoice("SM11"));
 
 				result.State.Should().Be(IntakeMessageStates.AddedToCall);
 				result.CallId.Should().Be(802);
@@ -1217,7 +1249,7 @@ namespace Resgrid.Tests.Intake
 				PreviousCalls((802, (int)CallStates.Pending), (801, (int)CallStates.Pending), (800, (int)CallStates.Pending));
 				_calls.Setup(c => c.SaveCallNoteAsync(It.IsAny<CallNote>(), It.IsAny<CancellationToken>())).ThrowsAsync(new InvalidOperationException("db down"));
 
-				var result = await _service.ReceiveAsync(Sms("Win a free cruise", "SM12"));
+				var result = await _service.ReceiveAsync(OverLimitVoice("SM12"));
 
 				result.State.Should().Be(IntakeMessageStates.CallCreated, "nothing reached call 802, so the text is not lost");
 				_saved.Should().ContainSingle();
@@ -1249,7 +1281,7 @@ namespace Resgrid.Tests.Intake
 						return Task.FromResult(true);
 					});
 
-				var result = await _service.ReceiveAsync(Sms("Win a free cruise", "SM10"));
+				var result = await _service.ReceiveAsync(OverLimitVoice("SM10"));
 
 				result.State.Should().Be(IntakeMessageStates.AddedToCall, "the provider's retry must be a duplicate, not a second copy of the note");
 				result.CallId.Should().Be(802);

@@ -61,6 +61,13 @@ namespace Resgrid.Model
 		/// <summary>The reconciled amount paid for the current interval, which can include discounts and taxes.</summary>
 		public decimal? CurrentPeriodPaidAmount { get; set; }
 		public string CurrentPeriodPaidCurrency { get; set; }
+		/// <summary>The contracted recurring renewal amount for the active subscription, when known from the billing provider or price registry.</summary>
+		public decimal? ContractedRenewalAmount { get; set; }
+		public string ContractedRenewalCurrency { get; set; }
+		/// <summary>True when the active subscription's renewal price could not be verified from the billing provider or registry (never fall back to the new-buyer list price).</summary>
+		public bool RenewalTermsUnknown { get; set; }
+		/// <summary>True when active access is backed by a manual or invoiced grant rather than a self-serve recurring subscription.</summary>
+		public bool IsManualGrant { get; set; }
 		public bool CheckoutAvailable { get; set; }
 		public bool Active { get; set; }
 		public bool CanCancel { get; set; }

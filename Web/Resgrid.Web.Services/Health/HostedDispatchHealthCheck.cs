@@ -22,15 +22,15 @@ public sealed class HostedDispatchHealthCheck(HostedDispatchProviderCapacity cap
 
 		var requirements = new List<string>();
 		var recognition = HostedDispatchLanguageConfig.GuidedVoiceAssistanceEnabled || HostedDispatchLanguageConfig.LiveCaptionsEnabled;
-		var synthesis = HostedDispatchLanguageConfig.SpokenRepliesEnabled;
+		// A published guided profile can require read-back independently of live spoken replies.
+		var synthesis = HostedDispatchLanguageConfig.SpokenRepliesEnabled || HostedDispatchLanguageConfig.GuidedVoiceAssistanceEnabled;
 		if ((recognition || synthesis || HostedDispatchLanguageConfig.WrittenAssistanceEnabled) &&
 			HostedDispatchLanguageConfig.GetAzureTranslatorHost(HostedDispatchLanguageConfig.AzureTranslatorRegion) == null)
 			requirements.Add("Azure Translator");
 		if (recognition && (HostedDispatchLanguageConfig.DeepgramRegion?.ToLowerInvariant() is not ("us" or "eu") ||
 			string.IsNullOrWhiteSpace(HostedDispatchLanguageConfig.DeepgramKey)))
 			requirements.Add("Deepgram");
-		if (synthesis && (HostedDispatchLanguageConfig.NormalizeAzureTranslatorRegion(HostedDispatchLanguageConfig.AzureSpeechRegion) is not
-			("eastus2" or "westus2" or "westeurope" or "francecentral") || string.IsNullOrWhiteSpace(HostedDispatchLanguageConfig.AzureSpeechKey)))
+		if (synthesis && !HostedDispatchLanguageConfig.IsAzureSpeechConfigured(HostedDispatchLanguageConfig.AzureSpeechRegion))
 			requirements.Add("Azure Speech");
 		if ((recognition || synthesis) && (!Uri.TryCreate(SystemBehaviorConfig.ResgridApiBaseUrl, UriKind.Absolute, out var endpoint) || endpoint.Scheme != Uri.UriSchemeHttps))
 			requirements.Add("HTTPS API origin");

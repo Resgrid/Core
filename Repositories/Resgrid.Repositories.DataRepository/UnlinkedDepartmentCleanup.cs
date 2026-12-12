@@ -33,7 +33,7 @@ namespace Resgrid.Repositories.DataRepository
 			"CallLocationIndexStates", "CallNumberSequences", "DocumentNumberSequences", "DepartmentApiKeys", "ScheduledTasks", "UserStates",
 			"UdfDefinitions", "ChatbotSessions", "ChatbotMessageLog", "ChatbotDepartmentConfigs", "AiDispatchAudits", "DepartmentAiDispatchConfigs",
 			"AiBillingAccounts", "AdpBillingAccounts", "ContactPreplanHazards", "ContactPreplans", "ContactAttachments", "DepartmentProfileMedia", "TypeIcons", "MapVisualizations", "RoadClosures", "PoiImports", "PoiCapabilityAssignments", "PoiCapabilities", "PoiAvailabilities", "DestinationRules", "CallEmailUpdates", "RecurringCallAlerts", "RecurringCallOccurrences", "RecurringCalls", "CallPersonnelReleases", "CallBroadcastOutbox", "IntakeConversationMessages", "IntakeConversations", "IntakeBlockedSenders", "IntakeMessages", "IntakeChannels", "VoiceIntakeSessions", "VoiceIntakeStarts", "DepartmentPhoneNumbers", "AiDestinationReviews", "AiDestinationAdvices", "DedicatedNumberBillingAccounts", "DedicatedNumberRetiredSubscriptions", "PackAddonBillingAccounts", "DispatcherConversationMessages", "DispatcherQueueEvents", "DispatcherQueueItems", "DispatcherPresences", "DispatcherLanguageProfiles", "DispatcherBreaks", "ShiftDispatchers", "ShiftDispatchSettings", "UserDashboards", "DepartmentDashboardTemplates",
-			"DispatcherShiftLanguageOverrides", "HostedDispatchLanguageEvidence", "HostedDispatchEvidenceInteractions", "HostedDispatchEvidenceControls", "HostedDispatchLanguageApprovals", "HostedDispatchLanguageDelegations", "PrivateDispatchUsageEvents", "ExternalVoiceLegs",
+			"DispatcherShiftLanguageOverrides", "HostedDispatchMediaRuns", "HostedDispatchLanguageEvidence", "HostedDispatchEvidenceInteractions", "HostedDispatchEvidenceControls", "HostedDispatchLanguageApprovals", "HostedDispatchLanguageDelegations", "PrivateDispatchUsageEvents", "PrivateDispatchSmsReports", "HostedDispatchParticipantWithdrawals", "ExternalVoiceLegs",
 			"CallOutstandingRequirements", "RunCardDecisions", "RunCardTargets", "ResponsePackages", "RunCardActivations",
 			"RunCards", "StationCoverageRequirements", "ModerationActions", "ModerationReports", "ModerationRequests", "MessageRecipients", "Messages",
 			"DepartmentMemberSensitiveData", "DepartmentMemberEmergencyContacts", "UserExternalIdentityLinks", "DepartmentSecurityPolicies",
@@ -75,6 +75,7 @@ namespace Resgrid.Repositories.DataRepository
 			DepartmentCleanupCommands.RequireTransaction(connection, transaction, departmentId, "Unlinked");
 			if (await HostedDispatchLanguageEvidenceRepository.HasDepartmentHoldAsync(connection, transaction, departmentId, type, ct))
 				throw new DepartmentDeletionDeferredException("Department deletion is waiting for an active hosted dispatch evidence hold to be released.");
+			await HostedEvidenceDepartmentClosure.RecordAsync(connection, transaction, departmentId, type, ct);
 			string Q(string value) => DepartmentCleanupCommands.Q(type, value);
 			Task Delete(params string[] tables) => DepartmentCleanupCommands.DeleteByDepartmentAsync(connection, transaction, type, departmentId, tables, ct);
 			Task DeleteChild(string child, bool hasDepartment, params (string Parent, string Key, string ChildColumn)[] parents) =>
@@ -196,7 +197,7 @@ namespace Resgrid.Repositories.DataRepository
 
 			// Dispatcher desk (M0324): routed work with its history and conversations, desk sessions, breaks and the dispatch roster; no foreign keys
 			await Delete("DispatcherConversationMessages", "DispatcherQueueEvents", "DispatcherQueueItems", "DispatcherPresences", "DispatcherShiftLanguageOverrides", "DispatcherLanguageProfiles", "DispatcherBreaks", "ShiftDispatchers", "ShiftDispatchSettings");
-			await Delete("HostedDispatchLanguageEvidence", "HostedDispatchEvidenceInteractions", "HostedDispatchEvidenceControls", "HostedDispatchLanguageApprovals", "HostedDispatchLanguageDelegations", "PrivateDispatchUsageEvents", "ExternalVoiceLegs");
+			await Delete("HostedDispatchMediaRuns", "HostedDispatchLanguageEvidence", "HostedDispatchEvidenceInteractions", "HostedDispatchEvidenceControls", "HostedDispatchLanguageApprovals", "HostedDispatchLanguageDelegations", "PrivateDispatchUsageEvents", "PrivateDispatchSmsReports", "HostedDispatchParticipantWithdrawals", "ExternalVoiceLegs");
 
 			// Home dashboard boards and department templates (layouts only)
 			await Delete("UserDashboards", "DepartmentDashboardTemplates");

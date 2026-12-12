@@ -1,4 +1,5 @@
 using System.Data;
+using System.Data.Common;
 using FluentMigrator;
 
 namespace Resgrid.Providers.MigrationsPg.Migrations;
@@ -43,8 +44,15 @@ public sealed class M0486_PersistIntakeSmsRoutingPg : Migration
 		after.DbType = DbType.String;
 		after.Value = string.Empty;
 		command.Parameters.Add(after);
-		while (command.ExecuteScalar() is string next)
-			after.Value = next;
+		try
+		{
+			while (command.ExecuteScalar() is string next)
+				after.Value = next;
+		}
+		catch (DbException error)
+		{
+			throw new InvalidOperationException("Intake SMS routing backfill failed. Rerun migration 486 to resume the idempotent backfill.", error);
+		}
 	}
 
 	public override void Down()

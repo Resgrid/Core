@@ -18,7 +18,7 @@ namespace Resgrid.Services;
 public sealed class HostedDispatchLanguageApprovalService(IDepartmentsService departments, IDepartmentPhoneNumbersService numbers,
 	IDedicatedNumberAccessService numberAccess, IEnhancedAiAccessService enhancedAi, IDepartmentDataProtectionService dataProtection,
 	IDispatcherDeskConfigService dispatcherDesk, IHostedDispatchLanguageApprovalsRepository repository, IEncryptionService encryption,
-	TimeProvider clock) : IHostedDispatchLanguageApprovalService
+	TimeProvider clock, IHostedEvidenceLifecycleRepository lifecycle = null) : IHostedDispatchLanguageApprovalService
 {
 	private static readonly JsonSerializerOptions DeploymentJson = new() { PropertyNameCaseInsensitive = true };
 	private const string EvidencePrefix = "resgrid-hosted-dispatch-language-receipt-v1|";
@@ -61,6 +61,63 @@ public sealed class HostedDispatchLanguageApprovalService(IDepartmentsService de
 		catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
 		{
 			Framework.Logging.LogException(ex, "Hosted dispatch language grant could not be verified.");
+			return null;
+		}
+	}
+
+	public async Task<bool> HasWithdrawalSinceAsync(int departmentId, int sinceRevision, int upToRevision, CancellationToken cancellationToken)
+	{
+		if (departmentId <= 0 || upToRevision < sinceRevision)
+			return true;
+		if (lifecycle?.HasJournalWithdrawalOrClosure(departmentId, sinceRevision) == true)
+			return true;
+		if (upToRevision == sinceRevision)
+			return false;
+		try
+		{
+			int? cursor = upToRevision + 1;
+			var expected = upToRevision;
+			while (expected > sinceRevision)
+			{
+				var rows = await repository.ReadAsync(departmentId, cursor, HistoryPageSize, cancellationToken);
+				if (rows.Count == 0)
+					return true;
+				foreach (var row in rows)
+				{
+					if (row.Revision <= sinceRevision)
+						return false;
+					if (row.Revision != expected)
+						return true;
+					var receipt = Unseal(row, departmentId);
+					if (receipt == null || receipt.Purposes == Scope.None)
+						return true;
+					expected--;
+				}
+				cursor = rows[^1].Revision;
+			}
+			return false;
+		}
+		catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
+		{
+			Framework.Logging.LogException(ex, "Hosted dispatch language withdrawal history could not be verified.");
+			return true;
+		}
+	}
+
+	internal static HostedDispatchLanguageQualification FindQualifiedDeployment(int departmentId, string numberId, DateTimeOffset now)
+	{
+		if (!HostedDispatchLanguageConfig.Enabled || HostedDispatchLanguageConfig.EvidenceRestoreInProgress ||
+			departmentId <= 0 || string.IsNullOrWhiteSpace(numberId) ||
+			HostedDispatchLanguageConfig.ApprovedDeploymentsJson is not { Length: > 2 } deploymentJson)
+			return null;
+		try
+		{
+			var deployments = JsonSerializer.Deserialize<List<HostedDispatchLanguageQualification>>(deploymentJson, DeploymentJson);
+			var qualified = deployments?.SingleOrDefault(candidate => candidate?.DepartmentId == departmentId);
+			return IsQualified(qualified, now) && qualified.NumberId == numberId ? qualified : null;
+		}
+		catch (Exception)
+		{
 			return null;
 		}
 	}
@@ -231,6 +288,10 @@ public sealed class HostedDispatchLanguageApprovalService(IDepartmentsService de
 		receipt is { Purposes: Scope.None } && receipt.Revision == expectedRevision + 1 &&
 		receipt.ActorUserId == actor.UserId && receipt.Surface == actor.Surface;
 
+	public async Task<HostedDispatchLanguageApprovalError> AuthorizeOwnerAsync(HostedDispatchLanguageApprovalActor actor,
+		CancellationToken cancellationToken) =>
+		(await ForActorAsync(actor, (_, _) => Task.FromResult(HostedDispatchLanguageApprovalResult<bool>.Ok(true)), cancellationToken)).Error;
+
 	public Task<HostedDispatchLanguageApprovalResult<IReadOnlyList<HostedDispatchLanguageReceipt>>> HistoryAsync(HostedDispatchLanguageApprovalActor actor,
 		int? beforeRevision, CancellationToken cancellationToken) => ForActorAsync(actor, async (_, _) =>
 	{
@@ -249,16 +310,17 @@ public sealed class HostedDispatchLanguageApprovalService(IDepartmentsService de
 		var result = new List<HostedDispatchLanguageDelegateOption>();
 		var names = (await departments.GetSelectablePersonnelNamesAsync(actor.DepartmentId) ?? [])
 			.ToDictionary(person => person.UserId, person => person.Name, StringComparer.OrdinalIgnoreCase);
-		foreach (var admin in await departments.GetAllAdminsForDepartmentAsync(actor.DepartmentId) ?? [])
+		var delegations = (await repository.ReadLatestDelegationsAsync(actor.DepartmentId, token)).ToDictionary(row => row.DepartmentMemberId);
+		foreach (var member in await departments.GetAllMembersForDepartmentIncludingDeletedAsync(actor.DepartmentId) ?? [])
 		{
-			if (string.Equals(admin.UserId, department.ManagingUserId, StringComparison.OrdinalIgnoreCase))
+			if (member.DepartmentId != actor.DepartmentId || string.IsNullOrEmpty(member.UserId) ||
+				string.Equals(member.UserId, department.ManagingUserId, StringComparison.OrdinalIgnoreCase))
 				continue;
-			var member = await departments.GetDepartmentMemberAsync(admin.UserId, actor.DepartmentId, bypassCache: true);
-			if (!DepartmentMemberStateHelper.IsCurrentMember(member, actor.DepartmentId) || member.IsAdmin != true)
+			var current = delegations.GetValueOrDefault(member.DepartmentMemberId);
+			var active = current?.Active == true && string.Equals(current.GrantedBy, department.ManagingUserId, StringComparison.OrdinalIgnoreCase);
+			if (!active && (!DepartmentMemberStateHelper.IsCurrentMember(member, actor.DepartmentId) || member.IsAdmin != true))
 				continue;
-			var current = await repository.ReadDelegationAsync(actor.DepartmentId, member.DepartmentMemberId, token);
-			result.Add(new(admin.UserId, names.GetValueOrDefault(admin.UserId) ?? admin.UserId, current?.Revision ?? 0,
-				current?.Active == true && string.Equals(current.GrantedBy, department.ManagingUserId, StringComparison.OrdinalIgnoreCase)));
+			result.Add(new(member.UserId, names.GetValueOrDefault(member.UserId) ?? member.UserId, current?.Revision ?? 0, active));
 		}
 		return HostedDispatchLanguageApprovalResult<IReadOnlyList<HostedDispatchLanguageDelegateOption>>.Ok(result.OrderBy(row => row.Name).ToArray());
 	}, token);
@@ -328,7 +390,9 @@ public sealed class HostedDispatchLanguageApprovalService(IDepartmentsService de
 	private async Task<EligibleDeployment> ReadEligibleDeploymentAsync(int departmentId, CancellationToken token)
 	{
 		token.ThrowIfCancellationRequested();
-		if (!HostedDispatchLanguageConfig.Enabled || !HostedDispatchLanguageApprovalChallenge.Available ||
+		if (!HostedDispatchLanguageConfig.Enabled || HostedDispatchLanguageConfig.EvidenceRestoreInProgress ||
+			lifecycle != null && await lifecycle.IsDepartmentClosedAsync(departmentId, token) ||
+			!HostedDispatchLanguageApprovalChallenge.Available ||
 			HostedDispatchLanguageConfig.ApprovedDeploymentsJson is not { Length: > 2 } deploymentJson)
 			return null;
 

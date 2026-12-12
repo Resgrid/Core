@@ -82,7 +82,8 @@ public sealed class HostedDispatchAmbiguousSmsService(IHostedDispatchLanguageEvi
 
 	public Task<HostedDispatchSmsRecoveryResult> SubmitSeparateReportAsync(DepartmentPhoneNumber number, string accountSid, string sender,
 		string messageSid, string original, CancellationToken token) =>
-		Eligible(number, accountSid, sender) && HostedDispatchVoiceIntakeService.Sid(messageSid, "SM") &&
+		(IntakeConfig.SeparateSmsThreadsEnabled || IntakeConfig.AmbiguousSmsRecoveryEnabled) &&
+		IsPrivateSender(number, accountSid, sender) && IsMessageSid(messageSid) &&
 		original is { Length: <= 4096 } && RequestsSeparateReport(original)
 			? SubmitAsync(number, sender, messageSid, original, clock.GetUtcNow().UtcDateTime, token,
 				openThread: IntakeConfig.SeparateSmsThreadsEnabled)
@@ -90,7 +91,7 @@ public sealed class HostedDispatchAmbiguousSmsService(IHostedDispatchLanguageEvi
 
 	public Task<HostedDispatchSmsRecoveryResult> SubmitUnthreadedReportAsync(DepartmentPhoneNumber number, string accountSid, string sender,
 		string messageSid, string original, CancellationToken token) =>
-		IsPrivateSender(number, accountSid, sender) && HostedDispatchVoiceIntakeService.Sid(messageSid, "SM") && original is { Length: > 0 and <= 4096 }
+		IsPrivateSender(number, accountSid, sender) && IsMessageSid(messageSid) && original is { Length: > 0 and <= 4096 }
 			? SubmitAsync(number, sender, messageSid, original, clock.GetUtcNow().UtcDateTime, token, directDelivery: true)
 			: Task.FromResult(HostedDispatchSmsRecoveryResult.Rejected);
 
@@ -119,6 +120,9 @@ public sealed class HostedDispatchAmbiguousSmsService(IHostedDispatchLanguageEvi
 
 		return await SubmitAsync(number, original.Sender, original.MessageSid, original.ExactBody, original.ReceivedOnUtc, token, key);
 	}
+
+	private static bool IsMessageSid(string messageSid) =>
+		HostedDispatchVoiceIntakeService.Sid(messageSid, "SM") || HostedDispatchVoiceIntakeService.Sid(messageSid, "MM");
 
 	private static bool Eligible(DepartmentPhoneNumber number, string accountSid, string sender) =>
 		IntakeConfig.AmbiguousSmsRecoveryEnabled && IsPrivateSender(number, accountSid, sender);

@@ -92,6 +92,9 @@ namespace Resgrid.Model
 		[ProtoMember(19)]
 		public bool IsDeleted { get; set; }
 
+		[Newtonsoft.Json.JsonIgnore, System.Text.Json.Serialization.JsonIgnore]
+		public bool IsPrivateDispatchIntake { get; set; }
+
 		[ProtoMember(20)]
 		public int CallSource { get; set; }
 
@@ -103,6 +106,11 @@ namespace Resgrid.Model
 		//[MaxLength(500)]
 		[ProtoMember(21)]
 		public string SourceIdentifier { get; set; }
+
+		/// <summary>Private intake creation claim, written on insert only.</summary>
+		[JsonIgnore]
+		[System.Text.Json.Serialization.JsonIgnore]
+		public string IntakeClaimId { get; set; }
 
 		[ForeignKey("ReportingUserId")]
 		public virtual IdentityUser ReportingUser { get; set; }
@@ -297,7 +305,8 @@ namespace Resgrid.Model
 		public int IdType => 0;
 
 		[NotMapped]
-		public IEnumerable<string> IgnoredProperties => new string[] { "IdValue", "IdType", "TableName", "IdName", "ReportingUser", "ClosedByUser", "Department", "Dispatches", "Attachments", "CallNotes", "GroupDispatches", "UnitDispatches", "RoleDispatches", "Protocols", "ShortenedAudioUrl", "ShortenedCallUrl", "CallPriority", "PreviousDispatchCount", "References", "Contacts", "VideoFeeds", "DispatchClaimedOn", "PersonnelReleases" };
+		public IEnumerable<string> IgnoredProperties => new string[] { "IdValue", "IdType", "TableName", "IdName", "ReportingUser", "ClosedByUser", "Department", "Dispatches", "Attachments", "CallNotes", "GroupDispatches", "UnitDispatches", "RoleDispatches", "Protocols", "ShortenedAudioUrl", "ShortenedCallUrl", "CallPriority", "PreviousDispatchCount", "References", "Contacts", "VideoFeeds", "DispatchClaimedOn", "PersonnelReleases" }
+			.Concat(CallId > 0 || string.IsNullOrWhiteSpace(IntakeClaimId) ? [nameof(IntakeClaimId)] : Enumerable.Empty<string>());
 
 		public string GetIdentifier()
 		{

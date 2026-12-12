@@ -1,0 +1,19 @@
+@model IReadOnlyList<Resgrid.Model.Repositories.HostedQuarantinedRecording>
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Department.DedicatedNumber> localizer
+@{ ViewBag.Title = localizer["IntakeHistory.Provenance"].Value; }
+<div class="wrapper wrapper-content">
+	<h2>@localizer["IntakeHistory.Provenance"]</h2>
+	<p>@localizer["IntakeHistory.ProvenanceDetail"]</p>
+	@if (ViewBag.Feedback is string feedback)
+	{
+		<p role="status">@localizer["VoiceProfile.Feedback." + feedback]</p>
+	}
+	@foreach (var candidate in Model)
+	{
+		<form method="post" asp-action="VerifyRecordingProvenance" asp-route-callId="@ViewBag.CallId">
+			<input type="hidden" name="attachmentId" value="@candidate.AttachmentId" />
+			<span>@candidate.AttachmentId · @candidate.RecordedOnUtc?.ToString("g") · @candidate.Size</span>
+			<button type="submit" class="btn btn-white">@localizer["IntakeHistory.Verify"]</button>
+		</form>
+	}
+</div>

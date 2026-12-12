@@ -26,6 +26,14 @@ namespace Resgrid.Model.Repositories
 
 		Task<IntakeMessage> GetByProviderMessageIdAsync(string intakeChannelId, string providerMessageId);
 
+		Task ScheduleDeskRecoveryAsync(IntakeMessage message, IntakeDeskRecoveryKinds kind, string language, DateTime due, CancellationToken token);
+		Task<IReadOnlyList<IntakeMessage>> ListDueDeskRecoveryAsync(DateTime now, int limit, CancellationToken token);
+		Task<bool> TryMoveDeskRecoveryAsync(IntakeMessage message, DateTime? due, DateTime? escalatedOn, CancellationToken token);
+		Task<IReadOnlyList<int>> GetDeskRecoveryCallIdsAsync(int departmentId, IEnumerable<int> callIds, CancellationToken token);
+		Task<int?> GetCallIdByIntakeClaimAsync(int departmentId, string intakeClaimId, CancellationToken token);
+		Task<IntakeMessage> GetDeskRecoveryAsync(int departmentId, string intakeMessageId, CancellationToken token);
+		Task<bool> TryReviewMissingIntakeAsync(IntakeMessage message, string userId, DateTime reviewedOn, DateTime abandonedBefore, CancellationToken token);
+
 		/// <summary>
 		/// Takes over a claim still in <paramref name="expectedState"/> with no call (a failed or abandoned attempt), so the
 		/// provider's retry processes it once. A Received claim is taken only while it is still older than
@@ -58,6 +66,7 @@ namespace Resgrid.Model.Repositories
 		Task<bool> ReleaseReclaimAsync(string intakeMessageId, DateTime claimedOn, DateTime receivedOn, CancellationToken cancellationToken = default);
 
 		/// <summary>Rows for the department and transport received in [from, before), excluding the given states.</summary>
+		Task<int> CountCreatedSmsReportsAsync(int departmentId, DateTime from, DateTime before);
 		Task<int> CountAsync(int departmentId, int channelType, DateTime from, DateTime before, int[] excludedStates);
 
 		/// <summary>Per transport counts for the department received in [from, before), excluding the given states.</summary>
@@ -123,6 +132,7 @@ namespace Resgrid.Model.Repositories
 	public interface IVoiceIntakeSessionsRepository : IRepository<VoiceIntakeSession>
 	{
 		Task<VoiceIntakeSession> GetByProviderCallIdAsync(string providerCallId);
+		Task<bool> RestoreCompletedCallAsync(VoiceIntakeSession session, int callId, DateTime completedOn, CancellationToken token);
 
 		/// <summary>Atomically starts a session and records its usage. A duplicate call or exhausted monthly limit returns false.</summary>
 		Task<bool> TryInsertAsync(VoiceIntakeSession session, CancellationToken cancellationToken = default, int? monthlyLimit = null);

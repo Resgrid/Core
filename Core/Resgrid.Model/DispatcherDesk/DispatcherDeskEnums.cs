@@ -230,7 +230,8 @@ namespace Resgrid.Model
 		Received = 0,
 		Queued = 1,
 		Sent = 2,
-		Failed = 3
+		Failed = 3,
+		Unconfirmed = 4
 	}
 
 	/// <summary>What happens to an inbound text or chat when no dispatcher can take it (<see cref="DispatcherDeskConfig.TextOverflowMode"/>).</summary>

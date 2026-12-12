@@ -76,7 +76,7 @@
   <data name="EnhancedAiFeature2" xml:space="preserve"><value>Preguntas al asistente y al tablero de mando del incidente</value></data>
   <data name="EnhancedAiFeature3" xml:space="preserve"><value>Borradores de narrativas de informes y sesiones informativas para su revisión</value></data>
   <data name="EnhancedAiFeature4" xml:space="preserve"><value>Resúmenes de avisos, resúmenes de puesta al día y respuestas con fuentes citadas</value></data>
-  <data name="EnhancedAiFeature5" xml:space="preserve"><value>Solo modelos de pesos abiertos; los datos privados nunca se envían a IA en la nube</value></data>
+  <data name="EnhancedAiFeature5" xml:space="preserve"><value>Modelos de pesos abiertos en hardware de Resgrid (la voz y traducción alojadas opcionales son independientes)</value></data>
   <data name="EnhancedAiFeature6" xml:space="preserve"><value>O use su propia suscripción a un proveedor de IA</value></data>
   <data name="EnhancedAiNote" xml:space="preserve"><value>Facturación mensual por departamento. Incluye un presupuesto mensual de IA sin cargos por exceso. Todos los departamentos tienen preguntas gratuitas de Admin Assist sin él.</value></data>
   <data name="DedicatedNumberTitle" xml:space="preserve"><value>Private Inbound Dispatch Number</value></data>

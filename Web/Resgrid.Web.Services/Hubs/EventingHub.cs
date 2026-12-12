@@ -21,10 +21,12 @@ namespace Resgrid.Web.Services.Hubs
 	public class EventingHub : Hub
 	{
 		private readonly IDepartmentLinksService _departmentLinksService;
+		private readonly IDispatchAccessService _dispatchAccess;
 
-		public EventingHub(IDepartmentLinksService departmentLinksService)
+		public EventingHub(IDepartmentLinksService departmentLinksService, IDispatchAccessService dispatchAccess = null)
 		{
 			_departmentLinksService = departmentLinksService;
+			_dispatchAccess = dispatchAccess;
 		}
 
 		public async Task Connect(int departmentId)
@@ -37,8 +39,14 @@ namespace Resgrid.Web.Services.Hubs
 				return;
 
 			await Groups.AddToGroupAsync(Context.ConnectionId, departmentId.ToString());
+			var actor = HostedDispatchLanguageApprovalActor.FromPrincipal(Context.User, HostedDispatchLanguageApprovalSurface.Api);
+			if (actor?.DepartmentId == authenticatedDepartmentId && !string.IsNullOrWhiteSpace(actor.UserId) &&
+				(_dispatchAccess == null || await _dispatchAccess.CanUseDispatchAsync(authenticatedDepartmentId, actor.UserId)))
+				await Groups.AddToGroupAsync(Context.ConnectionId, HostedCaptionGroup(authenticatedDepartmentId, actor.UserId));
 			await Clients.Caller.SendAsync("onConnected", Context.ConnectionId);
 		}
+
+		internal static string HostedCaptionGroup(int departmentId, string userId) => $"desk-captions:{departmentId}:{userId.ToLowerInvariant()}";
 
 		/// <summary>
 		/// Joins the per-kind share groups of the other department for the kinds it shares toward the caller over an
@@ -93,6 +101,14 @@ namespace Resgrid.Web.Services.Hubs
 
 		public Task CallsUpdated(int departmentId, int id) =>
 			PublishAsync("callsUpdated", departmentId, id, DepartmentLinkShareTypes.Calls);
+
+		public async Task DispatcherCaptionReady(int departmentId, string userId, string signal = null)
+		{
+			DemandInternalPublisher();
+			if (departmentId <= 0 || string.IsNullOrWhiteSpace(userId))
+				return;
+			await Clients.Group(HostedCaptionGroup(departmentId, userId)).SendAsync("dispatcherCaptionReady", signal ?? string.Empty);
+		}
 
 		private async Task PublishAsync(string method, int departmentId, int id, DepartmentLinkShareTypes shareType)
 		{

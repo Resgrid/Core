@@ -13,7 +13,7 @@ namespace Resgrid.Providers.NumberProvider
 	{
 		public const string Provider = "Twilio";
 
-		/// <summary>TwilioController.IncomingMessage accepts GET and POST and reads Twilio's form body on POST.</summary>
+		/// <summary>TwilioController.IncomingMessage accepts a signed form POST.</summary>
 		public const string SmsMethod = "POST";
 
 		/// <summary>TwilioController.InboundVoice is [HttpGet] only and binds its request from the query string.</summary>

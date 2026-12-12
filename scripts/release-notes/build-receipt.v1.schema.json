@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Private Resgrid CI build receipt",
+  "description": "One completed CI job. A receipt records build evidence for staff review.",
+  "type": "object",
+  "required": ["schema", "provider", "project", "pipeline", "run", "attempt", "job", "status", "product", "build", "ref", "commit", "completedUtc", "notes"],
+  "properties": {
+    "schema": { "const": 1 },
+    "provider": { "type": "string", "pattern": "\\S", "maxLength": 40 },
+    "project": { "type": "string", "pattern": "\\S", "maxLength": 100 },
+    "pipeline": { "type": "string", "pattern": "\\S", "maxLength": 150 },
+    "run": { "type": "string", "pattern": "\\S", "maxLength": 100 },
+    "attempt": { "type": "integer", "minimum": 1, "maximum": 1000 },
+    "job": { "type": "string", "pattern": "\\S", "maxLength": 150 },
+    "status": { "enum": ["succeeded", "failed", "cancelled"] },
+    "product": { "enum": ["core", "omni", "relay"] },
+    "build": { "type": "string", "pattern": "\\S", "maxLength": 100 },
+    "ref": { "type": "string", "pattern": "\\S", "maxLength": 200 },
+    "commit": { "type": "string", "pattern": "\\S", "maxLength": 128 },
+    "baseCommit": { "type": ["string", "null"], "maxLength": 128 },
+    "changesTruncated": { "type": "boolean", "default": false },
+    "completedUtc": { "type": "string", "format": "date-time" },
+    "notes": { "type": "string", "maxLength": 100000 },
+    "runUrl": { "type": ["string", "null"], "maxLength": 2048 },
+    "supersedes": { "type": ["string", "null"], "format": "uuid" },
+    "artifacts": { "type": "array", "maxItems": 100, "items": { "$ref": "#/$defs/artifact" } },
+    "changes": { "type": "array", "maxItems": 250, "items": { "$ref": "#/$defs/change" } }
+  },
+  "$defs": {
+    "artifact": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string", "pattern": "\\S", "maxLength": 120 },
+        "variant": { "type": ["string", "null"], "maxLength": 20 },
+        "platform": { "type": ["string", "null"], "maxLength": 20 },
+        "architecture": { "type": ["string", "null"], "maxLength": 20 },
+        "version": { "type": ["string", "null"], "maxLength": 100 },
+        "registry": { "type": ["string", "null"], "maxLength": 300 },
+        "digest": { "type": ["string", "null"], "pattern": "^sha256:[0-9a-fA-F]{64}$" }
+      }
+    },
+    "change": {
+      "type": "object",
+      "required": ["key", "text"],
+      "properties": {
+        "key": { "type": "string", "pattern": "\\S", "maxLength": 200 },
+        "text": { "type": "string", "pattern": "\\S", "maxLength": 12000 },
+        "shared": { "type": "boolean", "default": false },
+        "variants": {
+          "type": ["array", "null"], "maxItems": 5,
+          "items": { "type": "string", "pattern": "\\S", "maxLength": 20 }
+        },
+        "platforms": {
+          "type": ["array", "null"], "maxItems": 8,
+          "items": { "type": "string", "pattern": "\\S", "maxLength": 20 }
+        },
+        "reverts": { "type": ["string", "null"], "maxLength": 200 }
+      }
+    }
+  }
+}

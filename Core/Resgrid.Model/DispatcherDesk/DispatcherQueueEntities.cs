@@ -285,6 +285,8 @@ namespace Resgrid.Model
 
 		/// <summary><see cref="DispatcherMessageDeliveryStates"/>.</summary>
 		public int DeliveryState { get; set; }
+		[NotMapped]
+		public string CarrierDeliveryState { get; set; }
 
 		[MaxLength(500)]
 		public string Error { get; set; }
@@ -307,6 +309,6 @@ namespace Resgrid.Model
 		public int IdType => 1;
 
 		[NotMapped]
-		public IEnumerable<string> IgnoredProperties => new string[] { "IdValue", "IdType", "TableName", "IdName" };
+		public IEnumerable<string> IgnoredProperties => new string[] { "IdValue", "IdType", "TableName", "IdName", "CarrierDeliveryState" };
 	}
 }

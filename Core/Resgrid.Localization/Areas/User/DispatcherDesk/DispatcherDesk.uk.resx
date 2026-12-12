@@ -928,6 +928,9 @@
   <data name="Warning.CoverageBelowMinimum" xml:space="preserve">
     <value>Лише {0} диспетчерів доступно (мінімум {1}) з {2} до {3}.</value>
   </data>
+  <data name="Warning.LastLanguageMatch" xml:space="preserve">
+    <value>{0} — останній доступний диспетчер, який підтримує: {1}.</value>
+  </data>
   <data name="Warning.NoCoverage" xml:space="preserve">
     <value>З {0} до {1} нікого не буде доступно.</value>
   </data>

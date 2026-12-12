@@ -39,6 +39,9 @@ public sealed class HostedDispatchCaseArchiveTests
 		var replyKey = $"voiceReply/{item}/{reply}";
 		var encryption = new EncryptionService();
 		var ledger = new Mock<IHostedDispatchLanguageEvidenceRepository>();
+		ledger.Setup(store => store.ReadVoiceMediaAsync(department, callId, token)).ReturnsAsync([
+			new() { RunId = "test-media-run", Kind = HostedVoiceMediaKind.Captions, EndReason = HostedVoiceMediaEnd.LeaseExpired, ReceivedBytes = 320, StoredBytes = 160 }]);
+		ledger.Setup(store => store.ReadCaseAsync(department, callId, It.IsAny<string>(), null, 0, 64, token)).ReturnsAsync([]);
 		ledger.Setup(store => store.ReadCaseAsync(department, callId, "smsCaseLink/", null, 0, 64, token)).ReturnsAsync([]);
 		ledger.Setup(store => store.ReadCaseAsync(department, callId, "location/", null, 0, 64, token)).ReturnsAsync([
 			Seal(locationKey, $"{HostedDispatchEvidenceFormats.ReporterLocation}{department}|{locationKey}|1|",
@@ -62,7 +65,17 @@ public sealed class HostedDispatchCaseArchiveTests
 		threads.Setup(store => store.GetAllForCallAsync(department, callId, 128, token)).ReturnsAsync([]);
 		var calls = new Mock<ICallsService>();
 		calls.Setup(service => service.GetCallByIdAsync(callId, true)).ReturnsAsync(new Call { CallId = callId, DepartmentId = department });
-		var service = new HostedDispatchCaseArchive(retention.Object, Mock.Of<IHostedDispatchVoiceIntakeService>(),
+		var voice = new Mock<IHostedDispatchVoiceIntakeService>();
+		var profile = new HostedVoiceProfile(department, "reviewed", "en", "en", null, null, [], []);
+		var withdrawnOn = DateTimeOffset.Parse("2026-12-12T01:02:03Z", System.Globalization.CultureInfo.InvariantCulture);
+		voice.Setup(service => service.ReviewCallAsync(actor, callId, token)).ReturnsAsync([
+			new(new(department, "reviewed", "account", recording.CallSid, "from", "to"), 4, 2, "scope", profile,
+				HostedVoiceStep.OriginalOnly, "challenge", -1, withdrawnOn.AddMinutes(1), withdrawnOn)
+			{
+				CarrierRecordingNotice = new(HostedVoiceConsentCopy.CarrierRecording("en"), announcementUrl),
+				CarrierRecordingConsentRevision = 3, CarrierWithdrawalRequestedOnUtc = withdrawnOn, HasCarrierAudio = true
+			}]);
+		var service = new HostedDispatchCaseArchive(retention.Object, voice.Object,
 			Mock.Of<IHostedDispatchCaptionArchive>(), Mock.Of<IHostedDispatchSmsConsentService>(), recovery.Object,
 			recordings.Object, threads.Object, ledger.Object, encryption, TimeProvider.System, new(() => calls.Object));
 
@@ -79,10 +92,17 @@ public sealed class HostedDispatchCaseArchiveTests
 			using var reader = new StreamReader(entry.Open());
 			entries.Add(entry.FullName, await reader.ReadToEndAsync(token));
 		}
+		using var consent = JsonDocument.Parse(entries["guided-and-live-consent.json"]);
+		var carrierConsent = consent.RootElement[0];
+		carrierConsent.GetProperty("CarrierNotice").GetString().Should().Be(HostedVoiceConsentCopy.CarrierRecording("en"));
+		carrierConsent.GetProperty("CarrierRecordingConsentRevision").GetInt32().Should().Be(3);
+		carrierConsent.GetProperty("CarrierWithdrawalRequestedOnUtc").GetDateTimeOffset().Should().Be(withdrawnOn);
 		entries["sms-recovered.json"].Should().Contain("Acceso norte");
 		entries[$"spoken-replies/{reply}/revision-1.json"].Should().Contain("Gate B").And.Contain("Puerta B");
 		entries[$"spoken-replies/{reply}/outcome.json"].Should().Contain("Unconfirmed");
 		entries["manifest.json"].Should().Contain("Approved hold");
+		entries["manifest.json"].Should().Contain("voice/media-coverage.json#test-media-run");
+		entries["voice/media-coverage.json"].Should().Contain("LeaseExpired").And.Contain("StoredBytes");
 		entries.Values.Should().OnlyContain(content => !content.Contains(tokenHash) && !content.Contains(announcementUrl));
 		retention.Verify(store => store.ReadAsync(actor, callId, token), Times.Exactly(3));
 		(await service.ReadCarrierRecordingAsync(actor with { DepartmentId = department + 1 }, callId, recording.RecordingSid, token)).Should().BeNull();

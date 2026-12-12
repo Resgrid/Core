@@ -70,8 +70,8 @@ public sealed class ReporterLocationService(IDispatchAccessService dispatch, IDi
 		var hash = Digest(capability);
 		var builder = new UriBuilder(origin) { Path = origin.AbsolutePath.TrimEnd('/') + "/ReporterLocation", Query = "language=" + language, Fragment = capability };
 		var text = language == "es"
-			? $"Resgrid: El operador solicita su ubicación. Puede compartirla en 15 min: {builder.Uri.AbsoluteUri}\nTambién puede indicar un punto de referencia al operador. Responda STOP para dejar de recibir SMS."
-			: $"Resgrid: Your dispatcher requested your location. You can share it within 15 min: {builder.Uri.AbsoluteUri}\nYou can also tell the dispatcher a landmark. Reply STOP to stop texts.";
+			? $"Resgrid: El operador solicita su ubicación. Compártala en 15 min: {builder.Uri.AbsoluteUri}\nO indique un punto de referencia. Responda STOP."
+			: $"Resgrid: Dispatch requests your location. Share within 15 min: {builder.Uri.AbsoluteUri}\nOr reply with a landmark. Reply STOP to stop texts.";
 		if (route.ReferenceReply)
 			text += "\n" + IntakeSmsThreadReference.Instructions(route.ThreadId).TrimEnd();
 		var domains = (SystemBehaviorConfig.SmsAllowedUrlDomains ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries);
@@ -210,8 +210,7 @@ public sealed class ReporterLocationService(IDispatchAccessService dispatch, IDi
 			await calls.Value.SaveCallNoteAsync(new CallNote
 			{
 				CallId = request.CallId, UserId = userId, Source = (int)CallNoteSources.System, Timestamp = clock.GetUtcNow().UtcDateTime,
-				Note = "Dispatcher accepted the reporter's location as an observation.",
-				Latitude = request.Observation.Latitude, Longitude = request.Observation.Longitude
+				Note = "Dispatcher accepted the reporter's location as an observation."
 			}, CancellationToken.None);
 		}
 		catch (Exception ex)

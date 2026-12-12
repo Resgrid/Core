@@ -195,6 +195,7 @@ namespace Resgrid.Model.Repositories
 		Task<IEnumerable<DispatcherQueueItem>> GetOpenForDepartmentAsync(int departmentId);
 
 		Task<IEnumerable<DispatcherQueueItem>> GetOpenForCallAsync(int departmentId, int callId);
+		Task<DispatcherQueueItem> GetLatestForCallAsync(int departmentId, int callId, CancellationToken token);
 
 		/// <summary>Whether the call has ever been on the desk (any state), so the sweep never re-adds a call a dispatcher already handled.</summary>
 		Task<bool> AnyForCallAsync(int departmentId, int callId);

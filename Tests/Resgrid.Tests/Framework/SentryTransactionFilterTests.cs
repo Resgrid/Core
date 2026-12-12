@@ -141,6 +141,28 @@ namespace Resgrid.Tests.Framework
 			result.Name.Should().NotContain(token);
 		}
 
+		[TestCase("/api/Twilio/IncomingMessage")]
+		[TestCase("/api/SignalWire/Receive")]
+		public void Sms_webhook_telemetry_omits_query_and_form_data(string path)
+		{
+			var transaction = new SentryTransaction($"GET {path}?Body=report", "http.server")
+			{
+				Request = new SentryRequest
+				{
+					Url = $"https://resgrid.example{path}?Body=report",
+					QueryString = "Body=report",
+					Data = "OPEN ABCDEF 123456"
+				}
+			};
+
+			var result = SentryTransactionFilter.Filter(transaction);
+
+			result.Name.Should().Be($"GET {path}");
+			result.Request.Url.Should().Be($"https://resgrid.example{path}");
+			result.Request.QueryString.Should().BeNull();
+			result.Request.Data.Should().BeNull();
+		}
+
 		private static void SetStatus(SentryTransaction transaction, SpanStatus status)
 		{
 			typeof(SentryTransaction)

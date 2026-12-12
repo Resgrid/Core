@@ -119,8 +119,8 @@ namespace Resgrid.Tests.Repositories
 
 			var source = new Mock<IMigrationSource>();
 			source.Setup(s => s.GetMigrations()).Returns(IsPostgres
-				? new IMigration[] { new M0323_AddIntakeChannelsAndDedicatedNumbersPg(), new M0325_AddIntakeConversationsPg(), new M0486_PersistIntakeSmsRoutingPg(), new M0489_AddExplicitSmsThreadsPg() }
-				: new IMigration[] { new M0323_AddIntakeChannelsAndDedicatedNumbers(), new M0325_AddIntakeConversations(), new M0486_PersistIntakeSmsRouting(), new M0489_AddExplicitSmsThreads() });
+				? new IMigration[] { new M0323_AddIntakeChannelsAndDedicatedNumbersPg(), new M0325_AddIntakeConversationsPg(), new M0486_PersistIntakeSmsRoutingPg(), new M0489_AddExplicitSmsThreadsPg(), new M0499_ProtectPrivateIntakeProcessingPg() }
+				: new IMigration[] { new M0323_AddIntakeChannelsAndDedicatedNumbers(), new M0325_AddIntakeConversations(), new M0486_PersistIntakeSmsRouting(), new M0489_AddExplicitSmsThreads(), new M0499_ProtectPrivateIntakeProcessing() });
 			_runner = new ServiceCollection().AddFluentMigratorCore().ConfigureRunner(r =>
 			{
 				if (IsPostgres) r.AddPostgres(); else r.AddSqlServer();
@@ -212,11 +212,13 @@ namespace Resgrid.Tests.Repositories
 			const int callId = 900;
 			var thread = Thread(callId: callId);
 			thread.FirstOfferLanguage = "es";
+			thread.IsPrivateDispatchIntake = true;
 			(await Conversations().TryInsertOpenAsync(thread)).Should().BeTrue();
 
 			var reloaded = await Conversations().GetLatestForCallAsync(DepartmentId, callId);
 			reloaded.Should().NotBeNull("the saved thread belongs to this call");
 			reloaded.FirstOfferLanguage.Should().Be("es");
+			reloaded.IsPrivateDispatchIntake.Should().BeTrue();
 			reloaded.Handler.Should().Be((int)IntakeConversationHandlers.Unassisted);
 		}
 

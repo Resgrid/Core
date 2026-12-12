@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Collections.Generic;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Threading;
@@ -33,11 +34,35 @@ public sealed class ReporterSiteDirectoryService(IHostedDispatchLanguageApproval
 				site.StartsOnUtc != null && site.EndsOnUtc != null && site.StartsOnUtc >= site.EndsOnUtc) ||
 			!await CanManageAsync(actor, token))
 			return false;
-		if (sites.Select(site => site.Code).Distinct(StringComparer.OrdinalIgnoreCase).Count() != sites.Length)
+		var current = await LatestAsync(actor.DepartmentId, token);
+		if ((current?.Revision ?? 0) != expectedRevision)
 			return false;
-
+		var identities = (current?.Codes ?? []).ToDictionary(row => row.Code, row => row.LocationId, StringComparer.OrdinalIgnoreCase);
+		var priorSites = (current?.Sites ?? []).ToDictionary(site => site.Code, StringComparer.OrdinalIgnoreCase);
+		var input = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+		var updated = new List<ReporterSiteEntry>();
+		foreach (var site in sites)
+		{
+			priorSites.TryGetValue(site.Code, out var prior);
+			var locationId = site.LocationId ?? prior?.LocationId ?? prior?.Code ?? Guid.NewGuid().ToString("N");
+			var original = priorSites.Values.FirstOrDefault(row => (row.LocationId ?? row.Code) == locationId);
+			if (site.LocationId != null && original == null || original != null &&
+				(original.Incident.Latitude != site.Incident.Latitude || original.Incident.Longitude != site.Incident.Longitude) ||
+				!ValidAccess(site.AccessChange) || (site.Aliases?.Length ?? 0) > 12)
+				return false;
+			var aliases = site.Aliases ?? [];
+			foreach (var code in aliases.Prepend(site.Code))
+			{
+				if (!ValidCode(code) || !input.Add(code) || identities.TryGetValue(code, out var reserved) && reserved != locationId)
+					return false;
+				identities[code] = locationId;
+			}
+			updated.Add(site with { Code = site.Code.ToUpperInvariant(), LocationId = locationId,
+				Aliases = aliases.Select(alias => alias.ToUpperInvariant()).ToArray() });
+		}
 		var entry = new Entry(actor.DepartmentId, expectedRevision + 1, actor.UserId, clock.GetUtcNow(),
-			sites.Select(site => site with { Code = site.Code.ToUpperInvariant() }).OrderBy(site => site.Code, StringComparer.Ordinal).ToArray());
+			updated.OrderBy(site => site.Code, StringComparer.Ordinal).ToArray(),
+			identities.Select(pair => new CodeAssignment(pair.Key.ToUpperInvariant(), pair.Value)).ToArray());
 		var secured = encryption.Encrypt(Prefix + JsonSerializer.Serialize(entry));
 		if (secured?.StartsWith("enc2:", StringComparison.Ordinal) != true)
 			throw new CryptographicException("The report location directory could not be sealed.");
@@ -50,9 +75,18 @@ public sealed class ReporterSiteDirectoryService(IHostedDispatchLanguageApproval
 			return null;
 		var entry = await LatestAsync(departmentId, token);
 		var now = clock.GetUtcNow();
-		var match = entry?.Sites?.SingleOrDefault(site => site != null && string.Equals(site.Code, code, StringComparison.OrdinalIgnoreCase) &&
+		var match = entry?.Sites?.SingleOrDefault(site => site != null && (string.Equals(site.Code, code, StringComparison.OrdinalIgnoreCase) ||
+			site.Aliases?.Contains(code, StringComparer.OrdinalIgnoreCase) == true) &&
 			(site.StartsOnUtc == null || site.StartsOnUtc <= now) && (site.EndsOnUtc == null || site.EndsOnUtc > now));
-		return match == null ? null : new(entry.Revision, match);
+		if (match == null)
+			return null;
+		var access = match.AccessChange;
+		var active = access != null && access.StartsOnUtc <= now && now < access.EndsOnUtc;
+		return new(entry.Revision, match with
+		{
+			Entrance = active && access.EntranceClosed ? access.AlternateEntrance : active ? access.AlternateEntrance ?? match.Entrance : match.Entrance,
+			AccessChange = active ? access : null
+		});
 	}
 
 	private async Task<Entry> LatestAsync(int departmentId, CancellationToken token)
@@ -64,7 +98,11 @@ public sealed class ReporterSiteDirectoryService(IHostedDispatchLanguageApproval
 		var entry = plain?.StartsWith(Prefix, StringComparison.Ordinal) == true ? JsonSerializer.Deserialize<Entry>(plain[Prefix.Length..]) : null;
 		if (entry?.DepartmentId != departmentId || entry.Revision != row.Revision)
 			throw new CryptographicException("Invalid incident location directory.");
-		return entry;
+		return entry with
+		{
+			Codes = entry.Codes ?? entry.Sites.SelectMany(site => (site.Aliases ?? []).Prepend(site.Code)
+				.Select(code => new CodeAssignment(code, site.LocationId ?? site.Code))).ToArray()
+		};
 	}
 
 	private async Task<bool> CanManageAsync(HostedDispatchLanguageApprovalActor actor, CancellationToken token) =>
@@ -75,5 +113,12 @@ public sealed class ReporterSiteDirectoryService(IHostedDispatchLanguageApproval
 		!string.IsNullOrWhiteSpace(text) && !ProtectedOutboundGuard.MightContainEnvelope(text);
 	private static bool ValidPoint(ReporterSitePoint point) => point == null ||
 		ValidText(point.Label) && point.Latitude is >= -90 and <= 90 && point.Longitude is >= -180 and <= 180;
-	private sealed record Entry(int DepartmentId, int Revision, string ActorId, DateTimeOffset SavedOnUtc, ReporterSiteEntry[] Sites);
+	private static bool ValidAccess(ReporterSiteAccessWindow access) => access == null ||
+		access.StartsOnUtc < access.EndsOnUtc && ValidPoint(access.AlternateEntrance) &&
+		(access.EscortContact == null || ValidText(access.EscortContact)) &&
+		(access.Instructions == null || ValidText(access.Instructions)) &&
+		(access.EntranceClosed || access.AlternateEntrance != null || access.EscortContact != null || access.Instructions != null);
+	private sealed record CodeAssignment(string Code, string LocationId);
+	private sealed record Entry(int DepartmentId, int Revision, string ActorId, DateTimeOffset SavedOnUtc, ReporterSiteEntry[] Sites,
+		CodeAssignment[] Codes = null);
 }

@@ -242,4 +242,109 @@
     <value>دورك</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="NoReleases" xml:space="preserve">
+    <value>لا توجد إصدارات متاحة.</value>
+  </data>
+  <data name="ReleaseNotInstalled" xml:space="preserve">
+    <value>متوفر لبنية أحدث</value>
+  </data>
+  <data name="ReleasePreview" xml:space="preserve">
+    <value>معاينة</value>
+  </data>
+  <data name="ReleaseCategories" xml:space="preserve">
+    <value>الفئات</value>
+  </data>
+  <data name="ReleaseAllCategories" xml:space="preserve">
+    <value>جميع التغييرات</value>
+  </data>
+  <data name="ReleaseDue" xml:space="preserve">
+    <value>الموعد {0}</value>
+  </data>
+  <data name="ReadDocs" xml:space="preserve">
+    <value>قراءة الوثائق</value>
+  </data>
+  <data name="ReleaseFooter" xml:space="preserve">
+    <value>الإصدار {0}</value>
+  </data>
+  <data name="UnreadReleases" xml:space="preserve">
+    <value>{0} إصدارات غير مقروءة</value>
+  </data>
+  <data name="ReleaseKindFeature" xml:space="preserve">
+    <value>ميزة</value>
+  </data>
+  <data name="ReleaseKindMaintenance" xml:space="preserve">
+    <value>صيانة</value>
+  </data>
+  <data name="ReleaseKindHotfix" xml:space="preserve">
+    <value>إصلاح عاجل</value>
+  </data>
+  <data name="ReleaseKindSecurity" xml:space="preserve">
+    <value>أمان</value>
+  </data>
+  <data name="ReleaseCategoryNew" xml:space="preserve">
+    <value>جديد</value>
+  </data>
+  <data name="ReleaseCategoryImproved" xml:space="preserve">
+    <value>محسّن</value>
+  </data>
+  <data name="ReleaseCategoryFixed" xml:space="preserve">
+    <value>تم الإصلاح</value>
+  </data>
+  <data name="ReleaseCategorySecurity" xml:space="preserve">
+    <value>أمان</value>
+  </data>
+  <data name="ReleaseCategoryActionRequired" xml:space="preserve">
+    <value>يتطلب إجراء</value>
+  </data>
+  <data name="ReleaseCategoryDeprecated" xml:space="preserve">
+    <value>مهمل أو محذوف</value>
+  </data>
+  <data name="ReleaseCategoryKnownIssue" xml:space="preserve">
+    <value>مشكلة معروفة</value>
+  </data>
+  <data name="ProductCore" xml:space="preserve">
+    <value>Resgrid للويب</value>
+  </data>
+  <data name="ProductOmni" xml:space="preserve">
+    <value>تطبيقات الجوال وسطح المكتب</value>
+  </data>
+  <data name="ProductRelay" xml:space="preserve">
+    <value>Relay</value>
+  </data>
+  <data name="MarkAllRead" xml:space="preserve">
+    <value>تحديد الكل كمقروء</value>
+  </data>
+  <data name="ActionRequiredFilter" xml:space="preserve">
+    <value>إجراء مطلوب</value>
+  </data>
+  <data name="ActionRequiredHeading" xml:space="preserve">
+    <value>إجراء مطلوب</value>
+  </data>
+  <data name="ActionOverdue" xml:space="preserve">
+    <value>متأخر</value>
+  </data>
+  <data name="ActionResolvedIn" xml:space="preserve">
+    <value>تم الحل في {0}</value>
+  </data>
+  <data name="SelfHostedUpdateAvailable" xml:space="preserve">
+    <value>يتوفر إصدار أحدث من Resgrid: {0}</value>
+  </data>
+  <data name="SelfHostedSecurityUpdateAvailable" xml:space="preserve">
+    <value>يتوفر إصدار أحدث من Resgrid: {0} (يتضمن إصلاحات أمنية)</value>
+  </data>
+  <data name="CoreBuildLabel" xml:space="preserve">
+    <value>البناء {0}</value>
+  </data>
+  <data name="AdminOnlyBadge" xml:space="preserve">
+    <value>المسؤولون</value>
+  </data>
+  <data name="PlatformPending" xml:space="preserve">
+    <value>قيد الانتظار</value>
+  </data>
+  <data name="AllVariants" xml:space="preserve">
+    <value>جميع الإصدارات</value>
+  </data>
+  <data name="AllPlatforms" xml:space="preserve">
+    <value>جميع المنصات</value>
+  </data>
 </root>

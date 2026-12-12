@@ -34,6 +34,7 @@ namespace Resgrid.Config
 		public static string SignalWireResgridNumber = "";    // Main prod
 		public static string SignalWireAccountSid = "";
 		public static string SignalWireApiKey = "";
+		public static string SignalWireWebhookSigningKey = "";
 
 
 		/// <summary>

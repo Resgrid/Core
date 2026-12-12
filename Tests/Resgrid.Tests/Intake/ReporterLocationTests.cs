@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
@@ -30,6 +31,7 @@ public sealed class ReporterLocationTests
 	private readonly TestClock _clock = new();
 	private readonly string _itemId = Guid.NewGuid().ToString();
 	private ReporterLocationService _locations;
+	private Mock<IIntakeConversationsRepository> _threads;
 	private ReviewedSmsDeliveryService _delivery;
 	private DispatcherQueueItem _item;
 	private string _sent;
@@ -79,6 +81,9 @@ public sealed class ReporterLocationTests
 		var evidence = new Mock<IHostedDispatchLanguageEvidenceRepository>();
 		evidence.Setup(r => r.LatestAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
 			.ReturnsAsync((int department, string key, CancellationToken _) => rows.GetValueOrDefault((department, key)));
+		evidence.Setup(r => r.LatestForSubjectsAsync(It.IsAny<int>(), It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
+			.ReturnsAsync((int department, IEnumerable<string> keys, CancellationToken _) => keys.Select(key => rows.GetValueOrDefault((department, key)))
+				.Where(row => row != null).ToArray());
 		evidence.Setup(r => r.TryAppendAsync(It.IsAny<HostedDispatchLanguageEvidenceRow>(), It.IsAny<int?>(), It.IsAny<CancellationToken>()))
 			.ReturnsAsync((HostedDispatchLanguageEvidenceRow row, int? _, CancellationToken _) => Save(row));
 		evidence.Setup(r => r.TryAppendBeforeAsync(It.IsAny<HostedDispatchLanguageEvidenceRow>(), It.IsAny<int?>(), It.IsAny<DateTime>(), It.IsAny<CancellationToken>()))
@@ -96,7 +101,8 @@ public sealed class ReporterLocationTests
 		authorization.Setup(a => a.CanUserViewCallAsync(Actor.UserId, 9)).ReturnsAsync(true);
 		var encryption = new EncryptionService();
 		_delivery = new ReviewedSmsDeliveryService(evidence.Object, encryption, _clock);
-		_locations = new ReporterLocationService(desk.Object, items.Object, numbers.Object, Mock.Of<IIntakeConversationsRepository>(),
+		_threads = new Mock<IIntakeConversationsRepository>();
+		_locations = new ReporterLocationService(desk.Object, items.Object, numbers.Object, _threads.Object,
 			Mock.Of<IIntakeBlockedSendersRepository>(), new(() => _calls.Object), _sms.Object, evidence.Object, encryption, _clock, _delivery, Mock.Of<IDispatcherDeskNotifier>(), authorization.Object,
 			new(() => Mock.Of<IIntakeService>()), new(() => Mock.Of<IDispatcherRoutingService>()), Mock.Of<IEventAggregator>(), Mock.Of<IReporterSiteDirectoryService>(), Mock.Of<IDepartmentDataProtectionService>(), new(() => Mock.Of<ICallLocationHistoryService>()));
 	}
@@ -104,6 +110,29 @@ public sealed class ReporterLocationTests
 	[TearDown]
 	public void Restore() => (IntakeConfig.ReporterLocationEnabled, SystemBehaviorConfig.ResgridBaseUrl, SystemBehaviorConfig.ResgridApiBaseUrl,
 		SystemBehaviorConfig.SmsAllowedUrlDomains, NumberProviderConfig.TwilioAccountSid, NumberProviderConfig.TwilioResgridNumber) = _original;
+
+	[TestCase("en")]
+	[TestCase("es")]
+	public async Task A_threaded_location_text_keeps_the_link_thread_reference_and_stop_instruction(string language)
+	{
+		var threadId = Guid.NewGuid().ToString("D");
+		_item.Kind = (int)DispatcherQueueItemKinds.Text;
+		_item.ExternalReference = DispatcherRoutingPolicy.IntakeReference(threadId);
+		_threads.Setup(r => r.GetByIdAsync(threadId)).ReturnsAsync(new IntakeConversation
+		{
+			IntakeConversationId = threadId, DepartmentId = Department, CallId = _item.CallId, DeskItemId = _itemId,
+			ChannelType = (int)IntakeChannelTypes.Sms, InboundAddress = PrivateNumber, ReplyFromAddress = Master,
+			ParticipantAddress = Reporter, ExplicitSmsReply = true
+		});
+
+		var request = await _locations.RequestAsync(Actor, _itemId, 0, true, language, Token);
+
+		request.Should().NotBeNull();
+		request.Status.Should().Be(ReporterLocationStatus.CarrierAccepted);
+		_sent.Should().Contain($"https://test.resgrid.com/ReporterLocation?language={language}#")
+			.And.Contain(IntakeSmsThreadReference.For(threadId)).And.Contain("STOP");
+		_sent.Length.Should().BeLessThanOrEqualTo(320);
+	}
 
 	[Test]
 	public async Task Anonymous_share_is_single_use_and_keeps_reporter_and_incident_points_separate()
@@ -124,7 +153,7 @@ public sealed class ReporterLocationTests
 		state.Observation.Should().Be(observation);
 		var reviewed = await _locations.ReviewAsync(Actor, _itemId, state.Revision, true, "Reporter described a separate incident location.", Token);
 		reviewed.Status.Should().Be(ReporterLocationStatus.Reviewed);
-		_calls.Verify(c => c.SaveCallNoteAsync(It.Is<CallNote>(note => note.CallId == 9 && note.Latitude == 30 && note.Longitude == -90),
+		_calls.Verify(c => c.SaveCallNoteAsync(It.Is<CallNote>(note => note.CallId == 9 && note.Latitude == null && note.Longitude == null),
 			It.IsAny<CancellationToken>()), Times.Once);
 		_calls.Verify(c => c.SaveCallAsync(It.IsAny<Call>(), It.IsAny<CancellationToken>()), Times.Never);
 	}
@@ -160,6 +189,30 @@ public sealed class ReporterLocationTests
 		await _delivery.ObserveAsync(Department, id, Account, Master, Reporter, Carrier, "delivered", Token);
 		await _delivery.ObserveAsync(Department, id, Account, Master, Reporter, Carrier, "queued", Token);
 		(await _locations.StatusAsync(Actor, _itemId, Token)).Status.Should().Be(ReporterLocationStatus.Delivered);
+	}
+
+	[Test]
+	public async Task Legacy_delivery_observations_reconcile_early_callbacks_and_ambiguous_submissions()
+	{
+		var first = Guid.NewGuid().ToString("D");
+		var firstCallback = await _delivery.PrepareMessageAsync(Department, Reporter, 9, null, first, Token);
+		var firstId = firstCallback.Query.Split("id=", 2)[1];
+		await _delivery.ObserveAsync(Department, firstId, Account, Master, Reporter, Carrier, "delivered", Token);
+		await _delivery.RecordSubmissionAsync(Department, first, new IntakeSmsSendResult { Success = true, ProviderMessageId = Carrier }, Token);
+		await _delivery.ObserveAsync(Department, firstId, Account, Master, Reporter, Carrier, "queued", Token);
+
+		var second = Guid.NewGuid().ToString("D");
+		var secondCallback = await _delivery.PrepareMessageAsync(Department, Reporter, 9, null, second, Token);
+		var secondId = secondCallback.Query.Split("id=", 2)[1];
+		await _delivery.RecordSubmissionAsync(Department, second, new IntakeSmsSendResult { SubmissionUnconfirmed = true }, Token);
+		var before = await _delivery.ReadMessagesAsync(Department, [first, second], Token);
+		before[first].Should().Be(ReviewedSmsDeliveryState.Delivered);
+		before[second].Should().Be(ReviewedSmsDeliveryState.Unconfirmed);
+
+		var secondCarrierId = "SM22222222222222222222222222222222";
+		await _delivery.ObserveAsync(Department, secondId, Account, Master, Reporter, secondCarrierId, "undelivered", Token);
+		(await _delivery.ReadMessagesAsync(Department, [second], Token))[second].Should().Be(ReviewedSmsDeliveryState.Failed);
+		(await _delivery.ReadMessagesAsync(Department + 1, [first, second], Token)).Should().BeEmpty();
 	}
 
 	private string Capability() => _sent.Split('#', 2)[1].Split('\n', 2)[0];

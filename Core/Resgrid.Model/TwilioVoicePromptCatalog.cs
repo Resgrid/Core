@@ -18,6 +18,7 @@ namespace Resgrid.Model
 		public const string MainMenuCalendarEvents = "To list upcoming calendar events, press 4.";
 		public const string MainMenuShifts = "To list upcoming shifts, press 5.";
 		public const string MainMenuSetStatus = "To set your current status, press 6.";
+		public const string MainMenuPublicReport = "To make a report or speak to a dispatcher, press 8.";
 		public const string MainMenuSetStaffing = "To set your current staffing level, press 7.";
 		public const string RepeatAndRespondToScene = "Press 0 to repeat. Press 1 to respond to the scene.";
 		public const string OutboundDispatchMenu = "To hear the dispatch again, press 1. To hear response options, press 2.";
@@ -103,6 +104,7 @@ namespace Resgrid.Model
 				MainMenuShifts,
 				MainMenuSetStatus,
 				MainMenuSetStaffing,
+				MainMenuPublicReport,
 				RepeatAndRespondToScene,
 				OutboundDispatchMenu,
 				OutboundResponseSelectionIntro,

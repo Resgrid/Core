@@ -15,7 +15,7 @@ namespace Resgrid.Services;
 
 public sealed class PrivateVoiceConferenceService(IDispatcherQueueItemsRepository items, IDispatcherRoutingService routing,
 	IDispatcherVoiceProvider carrier, IDispatcherVoiceService voice, IDispatcherPresenceService presence, IDispatchAccessService access,
-	TimeProvider clock) : IPrivateVoiceConferenceService
+	TimeProvider clock, IDispatcherDeskNotifier notifier = null) : IPrivateVoiceConferenceService
 {
 	private const int LivenessChecksPerTick = 4;
 	private const int RecoveriesPerTick = 4;
@@ -213,6 +213,7 @@ public sealed class PrivateVoiceConferenceService(IDispatcherQueueItemsRepositor
 		if (participants.Any(joined => !joined) || item.PrivateVoiceHandoffExpiresOn <= Now)
 			return false;
 
+		var previousOwner = item.AssignedUserId;
 		item.AssignedUserId = item.PrivateVoiceHandoffUserId;
 		item.AcceptedOn = Now;
 		var next = state with { PreviousLeg = state.OwnerLeg, OwnerLeg = state.ReplacementLeg };
@@ -223,6 +224,11 @@ public sealed class PrivateVoiceConferenceService(IDispatcherQueueItemsRepositor
 		// Ownership is durable before the former leg is released. A late leave event for it cannot close the replacement's call.
 		await carrier.EndCallAsync(state.OwnerLeg, CancellationToken.None);
 		await NoteAsync(item, DispatcherQueueEventTypes.Transferred, actor.UserId, "The dispatcher confirmed the live language handoff.");
+		if (notifier != null)
+		{
+			await notifier.PublishDeskChangedAsync(item.DepartmentId, previousOwner);
+			await notifier.PublishDeskChangedAsync(item.DepartmentId, item.AssignedUserId);
+		}
 		return true;
 	}
 
@@ -312,17 +318,24 @@ public sealed class PrivateVoiceConferenceService(IDispatcherQueueItemsRepositor
 			carrier.IsCallTerminalAsync(state.OwnerLeg, token));
 		if (!terminal[0] && !terminal[1])
 		{
-			if (Connected(state) || state.ConferenceSid == null)
+			if (state.ConferenceSid == null)
+				return false;
+			var checkReplacement = state.ReplacementLeg != null && !state.ReplacementJoined &&
+				item.PrivateVoiceHandoffExpiresOn > Now;
+			if (Connected(state) && !checkReplacement)
 				return false;
 
 			var joined = await Task.WhenAll(
 				state.CallerJoined ? Task.FromResult(true) : carrier.IsConferenceParticipantAsync(state.ConferenceSid, item.ExternalReference, token),
-				state.OwnerJoined ? Task.FromResult(true) : carrier.IsConferenceParticipantAsync(state.ConferenceSid, state.OwnerLeg, token));
-			var next = state with { CallerJoined = joined[0], OwnerJoined = joined[1] };
+				state.OwnerJoined ? Task.FromResult(true) : carrier.IsConferenceParticipantAsync(state.ConferenceSid, state.OwnerLeg, token),
+				checkReplacement ? carrier.IsConferenceParticipantAsync(state.ConferenceSid, state.ReplacementLeg, token) : Task.FromResult(state.ReplacementJoined));
+			var next = state with { CallerJoined = joined[0], OwnerJoined = joined[1], ReplacementJoined = joined[2] };
 			if (next == state || !await SaveAsync(item, next, token))
 				return false;
-			if (Connected(next))
+			if (!Connected(state) && Connected(next))
 				await NoteAsync(item, DispatcherQueueEventTypes.VoiceConnected, item.AssignedUserId, "The carrier connected the reporter and dispatcher.", token);
+			if (!state.ReplacementJoined && next.ReplacementJoined)
+				await NoteAsync(item, DispatcherQueueEventTypes.VoiceConnected, item.PrivateVoiceHandoffUserId, "The replacement dispatcher joined the private conference.", token);
 			return true;
 		}
 

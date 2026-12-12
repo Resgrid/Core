@@ -928,6 +928,9 @@
   <data name="Warning.CoverageBelowMinimum" xml:space="preserve">
     <value>Μόνο {0} συντονιστές διαθέσιμοι (ελάχιστο {1}) από {2} έως {3}.</value>
   </data>
+  <data name="Warning.LastLanguageMatch" xml:space="preserve">
+    <value>Ο/Η {0} είναι ο τελευταίος διαθέσιμος συντονιστής που καλύπτει: {1}.</value>
+  </data>
   <data name="Warning.NoCoverage" xml:space="preserve">
     <value>Κανείς δεν θα ήταν διαθέσιμος από {0} έως {1}.</value>
   </data>

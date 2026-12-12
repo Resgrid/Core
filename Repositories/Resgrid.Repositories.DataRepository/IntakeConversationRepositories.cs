@@ -25,7 +25,7 @@ namespace Resgrid.Repositories.DataRepository
 		private static readonly string[] InsertColumns =
 		{
 			"IntakeConversationId", "DepartmentId", "IntakeChannelId", "CallId", "ChannelType", "ParticipantAddress", "ParticipantName", "InboundAddress",
-			"ReplyFromAddress", "State", "Handler", "AssignedUserId", "AssignedOn", "AssistantTurns", "OptedOut", "DeskItemId", "FirstOfferLanguage", "StartedOn", "LastInboundOn",
+			"ReplyFromAddress", "State", "Handler", "AssignedUserId", "AssignedOn", "AssistantTurns", "OptedOut", "DeskItemId", "FirstOfferLanguage", "IsPrivateDispatchIntake", "StartedOn", "LastInboundOn",
 			"LastActivityOn", "ClosedOn", "CloseReason", "ExplicitSmsReply"
 		};
 
@@ -42,16 +42,16 @@ namespace Resgrid.Repositories.DataRepository
 
 			if (conversation.ExplicitSmsReply && (conversation.ChannelType != (int)IntakeChannelTypes.Sms || conversation.CallId is not > 0))
 				throw new ArgumentException("An explicitly addressed SMS thread requires a call.", nameof(conversation));
-			var keys = conversation.ExplicitSmsReply ? Cols(["DepartmentId", "CallId"]) : Cols(["DepartmentId", "ChannelType", "ParticipantAddress"]);
 			var condition = conversation.ExplicitSmsReply
 				? $"{Col("ExplicitSmsReply")} = {(IsPostgres ? "true" : "1")}"
 				: $"{Col("State")} = {Open} AND {Col("ExplicitSmsReply")} = {(IsPostgres ? "false" : "0")}";
 			var match = conversation.ExplicitSmsReply ? $"{Col("CallId")} = {P}CallId"
 				: $"{Col("ChannelType")} = {P}ChannelType AND {Col("ParticipantAddress")} = {P}ParticipantAddress";
 			var sql = IsPostgres
-				? $"INSERT INTO {Tbl(Table)} ({Cols(InsertColumns)}) VALUES ({values}) ON CONFLICT ({keys}) WHERE {condition} DO NOTHING"
+				? $"INSERT INTO {Tbl(Table)} ({Cols(InsertColumns)}) VALUES ({values}) ON CONFLICT DO NOTHING"
 				: $"INSERT INTO {Tbl(Table)} ({Cols(InsertColumns)}) SELECT {values} " +
-				  $"WHERE NOT EXISTS (SELECT 1 FROM {Tbl(Table)} WITH (UPDLOCK, HOLDLOCK) WHERE {Col("DepartmentId")} = {P}DepartmentId " +
+				  $"WHERE NOT EXISTS (SELECT 1 FROM {Tbl(Table)} WITH (UPDLOCK, HOLDLOCK) WHERE {Col("IntakeConversationId")} = {P}IntakeConversationId) " +
+				  $"AND NOT EXISTS (SELECT 1 FROM {Tbl(Table)} WITH (UPDLOCK, HOLDLOCK) WHERE {Col("DepartmentId")} = {P}DepartmentId " +
 				  $"AND {match} AND {condition})";
 
 			var inserted = await ExecuteAsync(sql, new
@@ -73,6 +73,7 @@ namespace Resgrid.Repositories.DataRepository
 				conversation.OptedOut,
 				conversation.DeskItemId,
 				conversation.FirstOfferLanguage,
+				conversation.IsPrivateDispatchIntake,
 				conversation.ExplicitSmsReply,
 				StartedOn = DatabaseTimestamp(conversation.StartedOn),
 				LastInboundOn = Stamp(conversation.LastInboundOn),
@@ -140,6 +141,13 @@ namespace Resgrid.Repositories.DataRepository
 
 			return QueryFirstOrDefaultAsync<IntakeConversation>(sql, new { DepartmentId = departmentId, CallId = callId });
 		}
+
+		public async Task<IReadOnlyList<IntakeConversation>> GetOpenSmsForCallAsync(int departmentId, int callId, CancellationToken token) =>
+			(await QueryAsync<IntakeConversation>($"""
+				SELECT * FROM {Tbl(Table)} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("CallId")} = {P}CallId
+					AND {Col("ChannelType")} = {P}Sms AND {Col("State")} = {Open}
+				ORDER BY {Col("StartedOn")} DESC, {Col("IntakeConversationId")}
+				""", new { DepartmentId = departmentId, CallId = callId, Sms = (int)IntakeChannelTypes.Sms }, token)).ToList();
 
 		public async Task<IReadOnlyList<IntakeConversation>> GetByIdsAsync(int departmentId, IReadOnlyList<string> conversationIds, CancellationToken token)
 		{

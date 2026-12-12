@@ -17,7 +17,7 @@ using Resgrid.Model.Services;
 namespace Resgrid.Services;
 
 public sealed class ExternalVoiceOccupancyService(IDispatcherDeskConfigService settings, IExternalVoiceOccupancyRepository repository,
-	TimeProvider clock) : IExternalVoiceOccupancyService
+	TimeProvider clock, Lazy<IDispatcherRoutingService> routing = null) : IExternalVoiceOccupancyService
 {
 	public const int MaxBodyBytes = 4096;
 	private const int LeaseSeconds = 90;
@@ -73,8 +73,27 @@ public sealed class ExternalVoiceOccupancyService(IDispatcherDeskConfigService s
 		var expiry = occurred.AddSeconds(LeaseSeconds);
 		var busyUntil = ended ? (DateTime?)null : expiry < now.UtcDateTime.AddSeconds(LeaseSeconds) ? expiry : now.UtcDateTime.AddSeconds(LeaseSeconds);
 		var key = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(input.LegId)));
-		await repository.RecordAsync(new(departmentId, mapping.BindingId, key, input.Sequence, occurred, busyUntil, now.UtcDateTime.AddDays(1)), token);
-		return ExternalVoiceWebhookResult.Accepted;
+		try
+		{
+			await repository.RecordAsync(new(departmentId, mapping.BindingId, key, input.Sequence, occurred, busyUntil, now.UtcDateTime.AddDays(1)), token);
+			if (routing != null)
+			{
+				try
+				{
+					await routing.Value.ReconcileLanguageAvailabilityAsync(departmentId, token);
+				}
+				catch (Exception reconcileError) when (reconcileError is not OperationCanceledException || !token.IsCancellationRequested)
+				{
+					Logging.LogWarning($"Dispatcher language availability reconciliation after external voice occupancy failed ({reconcileError.GetType().Name}).");
+				}
+			}
+			return ExternalVoiceWebhookResult.Accepted;
+		}
+		catch (Exception error) when (error is not OperationCanceledException || !token.IsCancellationRequested)
+		{
+			Logging.LogException(error, $"External voice occupancy write failed for department {departmentId}, binding {mapping.BindingId}.");
+			return ExternalVoiceWebhookResult.Unavailable;
+		}
 	}
 
 	public async Task<IReadOnlySet<string>> GetBusyUsersAsync(int departmentId, DispatcherDeskConfig config, DateTime utcNow, string userId = null)

@@ -191,7 +191,11 @@ namespace Resgrid.Services
 
 		private async Task<(string Text, ProtocolAiSuggestionInputs Kind)> InputAsync(int departmentId, Call call, string userId)
 		{
-			if (call.CallSource == (int)CallSources.Intake && call.SourceIdentifier?.StartsWith("RGR:", StringComparison.Ordinal) == true)
+			if (call.IsPrivateDispatchIntake ||
+				call.CallSource == (int)CallSources.VoiceIntake && Resgrid.Config.HostedDispatchLanguageConfig.UsesPrivateIntakePolicy(departmentId) ||
+				call.CallSource == (int)CallSources.Intake &&
+				(call.SourceIdentifier?.StartsWith("RGR:", StringComparison.Ordinal) == true ||
+					Resgrid.Config.HostedDispatchLanguageConfig.UsesPrivateIntakePolicy(departmentId)))
 				return (null, ProtocolAiSuggestionInputs.CallText);
 
 			var text = new StringBuilder();
@@ -202,7 +206,7 @@ namespace Resgrid.Services
 			try
 			{
 				var conversation = await _conversations.Value.GetForCallAsync(departmentId, call.CallId);
-				if (conversation?.FirstOfferLanguage != null)
+				if (conversation is { IsPrivateDispatchIntake: true } or { ExplicitSmsReply: true } or { FirstOfferLanguage: not null })
 					return (null, kind);
 				if (conversation != null)
 				{

@@ -21,5 +21,5 @@ public interface IHostedDispatchCaptionArchive
 	Task<HostedCaptionCorrectionPage> ReadCorrectionsAsync(HostedDispatchLanguageApprovalActor actor, int callId, string session,
 		int index, int? beforeRevision, CancellationToken token);
 	Task<bool> CorrectAsync(HostedDispatchLanguageApprovalActor actor, int callId, string session, int index, int expectedRevision,
-		string text, string reason, CancellationToken token);
+		string text, string reason, CancellationToken token, bool changesDispatchedFact = false);
 }

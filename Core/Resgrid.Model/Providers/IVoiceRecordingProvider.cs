@@ -1,3 +1,4 @@
+using System;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -28,6 +29,8 @@ namespace Resgrid.Model.Providers
 		public string Extension { get; set; }
 	}
 
+	public sealed record VoiceCarrierRecordingInfo(string Status, DateTime? StartedOnUtc, int? DurationSeconds);
+
 	/// <summary>
 	/// Carrier call recording for voice intake (M0332). Twilio: the recording is started with the REST API on the live call, ends with
 	/// the call, and its status callback (completed / absent) is served by Web.Services <c>TwilioController.VoiceIntakeRecordingCallback</c>.
@@ -39,6 +42,11 @@ namespace Resgrid.Model.Providers
 		/// Cancelling stops the wait only; the carrier may still start it (the status callback carries the call's sid).
 		/// </summary>
 		Task<string> StartCallRecordingAsync(string callSid, string statusCallbackUrl, CancellationToken cancellationToken = default);
+
+		Task<string> StartInboundRecordingAsync(string callSid, string statusCallbackUrl, CancellationToken cancellationToken = default);
+		Task<bool> StopCallRecordingAsync(string accountSid, string callSid, string recordingSid, CancellationToken cancellationToken = default);
+		Task<VoiceCarrierRecordingInfo> ReadInboundRecordingAsync(string accountSid, string callSid, string recordingSid,
+			CancellationToken cancellationToken = default);
 
 		/// <summary>The recording's audio (MP3), unless it is larger than <paramref name="maxBytes"/>.</summary>
 		Task<VoiceRecordingDownload> DownloadRecordingAsync(string recordingSid, int maxBytes, CancellationToken cancellationToken = default);

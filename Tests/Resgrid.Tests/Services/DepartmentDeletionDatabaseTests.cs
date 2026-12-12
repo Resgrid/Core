@@ -73,6 +73,10 @@ namespace Resgrid.Tests.Services
 		// Department rows that must outlive the department, each by design (docs/architecture/department-deletion-orphaned-tables-2026-10-11.md).
 		private static readonly Dictionary<string, string> RetainedTables = new(StringComparer.OrdinalIgnoreCase)
 		{
+			["HostedDispatchEvidenceClosures"] = "Content-free closure markers prevent replay of retired recording evidence.",
+			["HostedDispatchEvidenceMerges"] = "Immutable recording lineage survives closure and retention replay.",
+			["VoiceCarrierRecordingLegs"] = "Carrier leg identifiers cover late callbacks after closure.",
+			["VoiceCarrierRecordings"] = "Carrier references and deletion markers survive closure and late callbacks.",
 			// Erasure markers: no content. The search sweeps erase the deleted department's Lucene documents, then remove them.
 			["RmsSearchIndexStates"] = "records index erasure marker (RecordsSearchIndexMaintenanceService)",
 			["SearchIndexStates"] = "global index erasure marker (SearchIndexMaintenanceService)",

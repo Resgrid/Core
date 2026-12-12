@@ -265,6 +265,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 			AuthorName = entry.AuthorName,
 			Text = entry.Text,
 			Status = entry.Status,
+			DeliveryState = entry.DeliveryState,
 			CreatedOn = DateTime.SpecifyKind(entry.CreatedOn, DateTimeKind.Utc)
 		};
 

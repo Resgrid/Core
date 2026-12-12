@@ -1,5 +1,4 @@
 using System;
-using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -22,6 +21,7 @@ public interface IHostedDispatchSmsConsentService
 	Task<bool> OriginalOnlyAsync(HostedDispatchLanguageApprovalActor actor, string itemId, CancellationToken cancellationToken);
 
 	/// <summary>Receives the verified carrier original after the ordinary intake note and its message link have been saved.</summary>
+	Task<bool> RecordCarrierOptOutAsync(IntakeConversation thread, CancellationToken token);
 	Task RecordInboundAsync(IntakeConversation thread, IntakeConversationMessage message, string original, CancellationToken cancellationToken);
 
 	Task<HostedSmsTranslation> TranslateAsync(HostedDispatchLanguageApprovalActor actor, string itemId, string messageId, string target,
@@ -30,6 +30,7 @@ public interface IHostedDispatchSmsConsentService
 		Func<HostedSmsTranslationRequest, CancellationToken, Task<string>> translate, CancellationToken cancellationToken);
 	Task<HostedSmsReplyResult> ReplyStatusAsync(HostedDispatchLanguageApprovalActor actor, string itemId, string id, CancellationToken cancellationToken);
 	Task<HostedSmsReplyResult> SendReplyAsync(HostedDispatchLanguageApprovalActor actor, string itemId, string id, CancellationToken cancellationToken);
+	Task<bool> RequiresReviewedSendAsync(int departmentId, string conversationId, CancellationToken cancellationToken = default);
 }
 
 /// <summary>Sends a reviewed notice through the same ownership, opt-out and delivery path as the existing intake thread.</summary>

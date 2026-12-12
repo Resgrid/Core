@@ -3,6 +3,16 @@ using Resgrid.Model;
 
 namespace Resgrid.Web.Services.Models.v4.DispatcherDesk
 {
+	public sealed class DispatcherIntakeReviewResult : StandardApiResponseV4Base
+	{
+		public IntakeDeskReview Data { get; set; }
+	}
+
+	public sealed class DispatcherIntakeReviewInput
+	{
+		public string ReviewId { get; set; }
+	}
+
 	// Dispatcher desk (v4, M0324, dispatchers-on-duty-plan.md). Instants are ISO-8601 UTC ("2026-11-19T16:00:00Z"); local dates
 	// are "yyyy-MM-dd". Enums are sent as their integer values (Resgrid.Model DispatcherDesk enums); refusals carry the
 	// DispatcherDeskErrors name in Error. Every action result carries the caller's refreshed desk member so the app can redraw
@@ -41,6 +51,7 @@ namespace Resgrid.Web.Services.Models.v4.DispatcherDesk
 		public int? Available { get; set; }
 		public int? Minimum { get; set; }
 		public int? Minutes { get; set; }
+		public List<string> Languages { get; set; } = new List<string>();
 	}
 
 	/// <summary>The department's desk settings the app needs (a subset of DispatcherDeskConfig).</summary>
@@ -181,6 +192,10 @@ namespace Resgrid.Web.Services.Models.v4.DispatcherDesk
 		public string Preview { get; set; }
 		public string AssignedUserId { get; set; }
 		public string AssignedUserName { get; set; }
+		/// <summary>When an accepted private SMS transfer is awaiting acceptance by another dispatcher while the current owner remains responsible.</summary>
+		public string PendingTransferUserId { get; set; }
+		public string PendingTransferUserName { get; set; }
+		public string PendingTransferExpiresOn { get; set; }
 		public string OfferedOn { get; set; }
 		public string OfferExpiresOn { get; set; }
 		public int OfferAttempts { get; set; }
@@ -227,8 +242,9 @@ namespace Resgrid.Web.Services.Models.v4.DispatcherDesk
 		public string UserId { get; set; }
 		public string UserName { get; set; }
 		public string CreatedOn { get; set; }
-		/// <summary>DispatcherMessageDeliveryStates: 0 Received, 1 Queued, 2 Sent, 3 Failed.</summary>
+		/// <summary>DispatcherMessageDeliveryStates: 0 Received, 1 Queued, 2 Sent, 3 Failed, 4 Unconfirmed.</summary>
 		public int DeliveryState { get; set; }
+		public string CarrierDeliveryState { get; set; }
 		public string Error { get; set; }
 	}
 
@@ -236,6 +252,12 @@ namespace Resgrid.Web.Services.Models.v4.DispatcherDesk
 	{
 		public bool CanSetReporterLanguage { get; set; }
 		public string AvailableLanguageDispatcherName { get; set; }
+		public List<DispatcherLanguageCandidateData> AvailableLanguageDispatchers { get; set; } = new List<DispatcherLanguageCandidateData>();
+		public bool CanUseHostedSmsTranslation { get; set; }
+		public bool CanUseLiveCaptions { get; set; }
+		public bool CanUseSpokenReplies { get; set; }
+		public bool CanRequestReporterLocation { get; set; }
+		public List<string> UnavailableReasons { get; set; } = new List<string>();
 		public DispatcherQueueItemData Item { get; set; }
 		public List<DispatcherQueueEventData> Events { get; set; } = new List<DispatcherQueueEventData>();
 		public List<DispatcherConversationMessageData> Messages { get; set; } = new List<DispatcherConversationMessageData>();
@@ -245,6 +267,15 @@ namespace Resgrid.Web.Services.Models.v4.DispatcherDesk
 		public bool CanConnectVoice { get; set; }
 		/// <summary>The intake text thread linked to the item, with its messages (null for other items).</summary>
 		public DispatcherIntakeThreadData IntakeConversation { get; set; }
+	}
+
+	public class DispatcherLanguageCandidateData
+	{
+		public string UserId { get; set; }
+		public string Name { get; set; }
+		public int MatchWeight { get; set; }
+		public IReadOnlyList<string> SpokenLanguages { get; set; } = System.Array.Empty<string>();
+		public IReadOnlyList<string> WrittenLanguages { get; set; } = System.Array.Empty<string>();
 	}
 
 	/// <summary>An intake text thread on a desk item (IntakeConversation, M0325).</summary>
@@ -282,6 +313,7 @@ namespace Resgrid.Web.Services.Models.v4.DispatcherDesk
 		public string Text { get; set; }
 		/// <summary>IntakeConversationMessageStatuses: 1 Received, 2 Queued, 3 Sent, 4 Failed.</summary>
 		public int Status { get; set; }
+		public string DeliveryState { get; set; }
 		public string CreatedOn { get; set; }
 	}
 

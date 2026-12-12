@@ -928,6 +928,9 @@
   <data name="Warning.CoverageBelowMinimum" xml:space="preserve">
     <value>Tylko {0} dostępnych dyspozytorów (minimum {1}) od {2} do {3}.</value>
   </data>
+  <data name="Warning.LastLanguageMatch" xml:space="preserve">
+    <value>{0} jest ostatnim dostępnym dyspozytorem obsługującym: {1}.</value>
+  </data>
   <data name="Warning.NoCoverage" xml:space="preserve">
     <value>Od {0} do {1} nikt nie byłby dostępny.</value>
   </data>

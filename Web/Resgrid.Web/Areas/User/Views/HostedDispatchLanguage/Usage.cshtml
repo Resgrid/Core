@@ -1,0 +1,36 @@
+@model IReadOnlyList<Resgrid.Model.Services.HostedDispatchRatedUsage>
+@using Resgrid.Model.Services
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Department.DedicatedNumber> localizer
+@{
+	ViewBag.Title = localizer["IntakeUsage.Title"].Value;
+	var summary = (HostedDispatchOperations)ViewBag.Summary;
+}
+<div class="wrapper wrapper-content">
+	<h2>@localizer["IntakeUsage.Title"]</h2>
+	<form method="get" asp-action="Usage">
+		<label>@localizer["IntakeUsage.Month"] <input name="month" type="month" value="@ViewBag.Month" /></label>
+		<button type="submit" class="btn btn-white">@localizer["IntakeUsage.Show"]</button>
+	</form>
+	@if (summary.SmsCoverageStartedOnUtc is DateTime coverage && String.CompareOrdinal((string)ViewBag.Month, coverage.ToString("yyyy-MM", System.Globalization.CultureInfo.InvariantCulture)) <= 0)
+	{
+		<p role="status">@localizer["IntakeUsage.HistoricalIncomplete"]</p>
+	}
+	<dl>
+		<dt>@localizer["IntakeUsage.SmsReports"]</dt><dd>@summary.SmsReports</dd>
+		<dt>@localizer["IntakeUsage.Matches"]</dt><dd>@summary.LanguageMatchedOffers</dd>
+		<dt>@localizer["IntakeUsage.Fallback"]</dt><dd>@summary.LanguageFallbackOffers</dd>
+		<dt>@localizer["IntakeUsage.HumanSeconds"]</dt><dd>@(summary.ConnectedReports == 0 ? "—" : (summary.SecondsToFirstHuman / (double)summary.ConnectedReports).ToString("N0"))</dd>
+		<dt>@localizer["IntakeUsage.Handoffs"]</dt><dd>@summary.HandoffsConfirmed / @summary.HandoffsEnded</dd>
+		<dt>@localizer["IntakeUsage.Unresolved"]</dt><dd>@summary.ReportsAwaitingReview</dd>
+		<dt>@localizer["IntakeUsage.Oldest"]</dt><dd>@TimeSpan.FromSeconds(summary.OldestUnresolvedSeconds).ToString("g")</dd>
+	</dl>
+	<table class="table">
+		<thead><tr><th>@localizer["IntakeUsage.Purpose"]</th><th>@localizer["IntakeUsage.Rate"]</th><th>@localizer["IntakeUsage.Requests"]</th><th>@localizer["IntakeUsage.Known"]</th><th>@localizer["IntakeUsage.Unknown"]</th></tr></thead>
+		<tbody>
+		@foreach (var row in Model)
+		{
+			<tr><td>@localizer["IntakeUsage." + row.Purpose]</td><td>@(row.RateRevision ?? "—")</td><td>@row.Requests</td><td>@row.KnownUnits</td><td>@row.UnknownUnits</td></tr>
+		}
+		</tbody>
+	</table>
+</div>

@@ -928,6 +928,9 @@
   <data name="Warning.CoverageBelowMinimum" xml:space="preserve">
     <value>Nur {0} Disponenten verfügbar (Minimum {1}) von {2} bis {3}.</value>
   </data>
+  <data name="Warning.LastLanguageMatch" xml:space="preserve">
+    <value>{0} ist der letzte verfügbare Disponent für: {1}.</value>
+  </data>
   <data name="Warning.NoCoverage" xml:space="preserve">
     <value>Von {0} bis {1} wäre niemand verfügbar.</value>
   </data>

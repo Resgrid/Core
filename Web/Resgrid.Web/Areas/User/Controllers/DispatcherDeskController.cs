@@ -961,6 +961,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 					return String.Format(_localizer["Warning.StartedLate"].Value, who, warning.Minutes ?? 0);
 				case DispatcherDeskWarningKinds.StartedEarly:
 					return String.Format(_localizer["Warning.StartedEarly"].Value, who, warning.Minutes ?? 0);
+				case DispatcherDeskWarningKinds.LastLanguageMatch:
+					return String.Format(_localizer["Warning.LastLanguageMatch"].Value, who, String.Join(", ", warning.Languages ?? new List<string>()));
 				default:
 					return null;
 			}

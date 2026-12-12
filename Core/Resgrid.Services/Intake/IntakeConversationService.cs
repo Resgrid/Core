@@ -63,12 +63,14 @@ namespace Resgrid.Services.Intake
 		private readonly IIntakeBlockedSendersRepository _blocked;
 		private readonly TimeProvider _clock;
 		private readonly Lazy<IHostedDispatchSmsConsentService> _hostedSms;
+		private readonly IReviewedSmsDeliveryService _delivery;
 		private DateTime _lastStamp = DateTime.MinValue;
 
 		public IntakeConversationService(IIntakeConversationsRepository conversations, IIntakeConversationMessagesRepository messages, IIntakeChannelsRepository channels,
 			ICallsService calls, IDepartmentsService departments, IUserProfileService profiles, IIntakeSmsProvider sms, IIntakeConversationAssistant assistant,
 			IProtectedReadService protectedRead, IQueueService queue, IEventAggregator events, Lazy<IEnumerable<IIntakeConversationRouter>> routers,
-			IIntakeBlockedSendersRepository blocked, TimeProvider clock, Lazy<IHostedDispatchSmsConsentService> hostedSms = null)
+			IIntakeBlockedSendersRepository blocked, TimeProvider clock, Lazy<IHostedDispatchSmsConsentService> hostedSms = null,
+			IReviewedSmsDeliveryService delivery = null)
 		{
 			_blocked = blocked;
 			_conversations = conversations;
@@ -85,6 +87,7 @@ namespace Resgrid.Services.Intake
 			_routers = routers;
 			_clock = clock;
 			_hostedSms = hostedSms;
+			_delivery = delivery;
 		}
 
 		#region Start and inbound
@@ -112,14 +115,17 @@ namespace Resgrid.Services.Intake
 				var department = await _departments.GetDepartmentByIdAsync(channel.DepartmentId, false);
 				if (department == null)
 					return null;
+				var claimId = envelope.DeskRecoveryThreadId;
+				if (claimId != null && await LoadAsync(channel.DepartmentId, claimId) is { } recovered)
+					return recovered.CallId == call.CallId ? recovered : null;
 
 				// Template channels and departments without Enhanced AI get no automated turns: a dispatcher answers (D16).
-				var aiHandles = !envelope.OpensSeparateSmsThread && envelope.PrivateSmsLanguage == null &&
+				var aiHandles = !envelope.IsPrivateDispatchIntake && !envelope.OpensSeparateSmsThread && envelope.PrivateSmsLanguage == null &&
 					channel.ProcessingMode == (int)IntakeProcessingModes.EnhancedAi && await _assistant.CheckAsync(channel.DepartmentId) == null;
 				var now = Stamp();
 				conversation = new IntakeConversation
 				{
-					IntakeConversationId = Guid.NewGuid().ToString("D"),
+					IntakeConversationId = claimId ?? Guid.NewGuid().ToString("D"),
 					DepartmentId = channel.DepartmentId,
 					IntakeChannelId = channel.IntakeChannelId,
 					CallId = call.CallId,
@@ -129,6 +135,7 @@ namespace Resgrid.Services.Intake
 					InboundAddress = Cap(channel.Address, 256),
 					FirstOfferLanguage = envelope.PrivateSmsLanguage,
 					ExplicitSmsReply = envelope.OpensSeparateSmsThread,
+					IsPrivateDispatchIntake = envelope.IsPrivateDispatchIntake,
 					ReplyFromAddress = Cap(NumberProviderConfig.TwilioResgridNumber, 256),
 					State = (int)IntakeConversationStates.Open,
 					Handler = (int)(aiHandles ? IntakeConversationHandlers.Assistant : IntakeConversationHandlers.Unassisted),
@@ -139,24 +146,21 @@ namespace Resgrid.Services.Intake
 
 				if (!await _conversations.TryInsertOpenAsync(conversation, CancellationToken.None))
 				{
-					if (conversation.ExplicitSmsReply)
-						return await _conversations.GetLatestForCallAsync(channel.DepartmentId, call.CallId);
-
-					// A concurrent text from the same person opened the thread first: this message joins it, and the extra pending call
-					// says where the conversation is.
-					var existing = await _conversations.GetOpenForParticipantAsync(channel.DepartmentId, (int)IntakeChannelTypes.Sms, participant);
-					if (existing == null)
-						return null;
-
-					await HandleParticipantMessageAsync(existing, envelope.ProviderMessageId, envelope.Body, envelope.ReceivedOnUtc, cancellationToken);
-					if (existing.CallId.HasValue && existing.CallId.Value != call.CallId)
+					if (claimId != null)
 					{
-						var threadCall = await _calls.GetCallByIdAsync(existing.CallId.Value, false);
-						await NoteAsync(call.CallId, $"This text joined the caller's open text conversation on call {threadCall?.Number ?? existing.CallId.Value.ToString()}.",
-							CallNoteSources.System, department.ManagingUserId);
+						var restored = await LoadAsync(channel.DepartmentId, claimId);
+						if (restored != null)
+							return restored.CallId == call.CallId ? restored : null;
+						// This claim already saved a separate report. A different witness thread may have won the default sender slot.
+						if (conversation.ExplicitSmsReply)
+							return null;
+						conversation.ExplicitSmsReply = true;
+						conversation.Handler = (int)IntakeConversationHandlers.Unassisted;
+						if (!await _conversations.TryInsertOpenAsync(conversation, CancellationToken.None))
+							return await LoadAsync(channel.DepartmentId, claimId);
 					}
-
-					return existing;
+					else
+						return await JoinConcurrentThreadAsync(channel, envelope, call, participant, department, cancellationToken);
 				}
 			}
 			catch (Exception ex)
@@ -190,7 +194,7 @@ namespace Resgrid.Services.Intake
 						token => router.RouteNewConversationAsync(conversation, call, token), IntakeConversationRouting.NotRouted);
 			}
 
-			var routeBeforeWelcome = conversation.ExplicitSmsReply || conversation.FirstOfferLanguage != null;
+			var routeBeforeWelcome = UsesRestrictedIntake(conversation);
 			if (routeBeforeWelcome)
 			{
 				await RouteAsync();
@@ -222,6 +226,59 @@ namespace Resgrid.Services.Intake
 				await HostedOriginalAsync(conversation, first, envelope.Body);
 
 			return conversation;
+		}
+
+		private async Task<IntakeConversation> JoinConcurrentThreadAsync(IntakeChannel channel, IntakeEnvelope envelope, Call call, string participant,
+			Department department, CancellationToken token)
+		{
+			if (envelope.OpensSeparateSmsThread)
+				return await _conversations.GetLatestForCallAsync(channel.DepartmentId, call.CallId);
+			var existing = await _conversations.GetOpenForParticipantAsync(channel.DepartmentId, (int)IntakeChannelTypes.Sms, participant);
+			if (existing == null)
+				return null;
+			await HandleParticipantMessageAsync(existing, envelope.ProviderMessageId, envelope.Body, envelope.ReceivedOnUtc, token);
+			if (existing.CallId.HasValue && existing.CallId.Value != call.CallId)
+			{
+				var threadCall = await _calls.GetCallByIdAsync(existing.CallId.Value, false);
+				await NoteAsync(call.CallId, $"This text joined the caller's open text conversation on call {threadCall?.Number ?? existing.CallId.Value.ToString()}.",
+					CallNoteSources.System, department.ManagingUserId);
+			}
+			return existing;
+		}
+
+		public async Task<IntakeConversation> RestoreDeskThreadAsync(IntakeMessage message, IntakeChannel channel, Call call, CancellationToken token)
+		{
+			if (message?.DeskRecoveryKind != (int)IntakeDeskRecoveryKinds.SmsThread || call?.CallId is not > 0 || channel?.DepartmentId != call.DepartmentId ||
+				message.DepartmentId != call.DepartmentId || message.CallId != call.CallId || call.IsDeleted ||
+				channel.ChannelType != (int)IntakeChannelTypes.Sms || Participant(IntakeChannelTypes.Sms, message.Sender) is not { } sender)
+				return null;
+
+			bool MatchesReport(IntakeConversation candidate) => candidate?.DepartmentId == message.DepartmentId &&
+				candidate.CallId == call.CallId && candidate.ChannelType == (int)IntakeChannelTypes.Sms &&
+				candidate.InboundAddress == channel.Address && candidate.ParticipantAddress == sender;
+
+			var existing = await LoadAsync(message.DepartmentId, message.IntakeMessageId);
+			if (existing != null)
+				return MatchesReport(existing) ? existing : null;
+			if (await _conversations.GetLatestForCallAsync(message.DepartmentId, call.CallId) is { } previous)
+				return MatchesReport(previous) ? previous : null;
+			if (channel.IsDeleted || !channel.IsEnabled || !IntakeConfig.ConversationsEnabled || string.IsNullOrWhiteSpace(NumberProviderConfig.TwilioResgridNumber))
+				return null;
+
+			// Restore the addressable thread without replaying the reporter's message, sending a welcome, or starting enrichment.
+			var thread = new IntakeConversation
+			{
+				IntakeConversationId = message.IntakeMessageId, DepartmentId = message.DepartmentId, CallId = call.CallId,
+				IntakeChannelId = channel.IntakeChannelId, ChannelType = (int)IntakeChannelTypes.Sms,
+				ParticipantAddress = sender, InboundAddress = channel.Address, ReplyFromAddress = NumberProviderConfig.TwilioResgridNumber,
+				ExplicitSmsReply = true, IsPrivateDispatchIntake = true, FirstOfferLanguage = message.DeskRecoveryLanguage, State = (int)IntakeConversationStates.Open,
+				Handler = (int)IntakeConversationHandlers.Unassisted, StartedOn = message.DeskReviewStartedOnUtc ?? message.ReceivedOn,
+				LastInboundOn = message.DeskReviewStartedOnUtc ?? message.ReceivedOn, LastActivityOn = Stamp()
+			};
+			if (await _conversations.TryInsertOpenAsync(thread, token))
+				return thread;
+			var winner = await LoadAsync(message.DepartmentId, message.IntakeMessageId);
+			return MatchesReport(winner) ? winner : null;
 		}
 
 		public async Task<IntakeConversation> FindOpenForReplyAsync(IntakeChannelTypes channelType, string participantAddress, DateTime nowUtc)
@@ -335,6 +392,8 @@ namespace Resgrid.Services.Intake
 		public async Task<bool> CompleteOptOutAsync(IntakeConversation conversation)
 		{
 			if (conversation == null)
+				return false;
+			if (!await RecordCarrierStopAsync(conversation))
 				return false;
 			if (conversation.OptedOut)
 				return true;
@@ -529,7 +588,8 @@ namespace Resgrid.Services.Intake
 		{
 			var wantsOriginal = IsHostedOriginalChoice(IntakeSmsThreadReference.Content(original, conversation.IntakeConversationId));
 			var separatelyAddressed = conversation.ExplicitSmsReply || IntakeSmsThreadReference.TryRead(original, out _);
-			if (_hostedSms == null || (!wantsOriginal && !separatelyAddressed && (!HostedDispatchLanguageConfig.Enabled || !HostedDispatchLanguageConfig.WrittenAssistanceEnabled)))
+			var privatePolicy = conversation.IsPrivateDispatchIntake || HostedDispatchLanguageConfig.UsesPrivateIntakePolicy(conversation.DepartmentId);
+			if (_hostedSms == null || (!wantsOriginal && !separatelyAddressed && !privatePolicy && (!HostedDispatchLanguageConfig.Enabled || !HostedDispatchLanguageConfig.WrittenAssistanceEnabled)))
 				return true;
 
 			try
@@ -562,6 +622,10 @@ namespace Resgrid.Services.Intake
 			return await _conversations.GetLatestForCallAsync(departmentId, callId);
 		}
 
+		public Task<IReadOnlyList<IntakeConversation>> GetOpenSmsForCallAsync(int departmentId, int callId, CancellationToken token) =>
+			departmentId > 0 && callId > 0 ? _conversations.GetOpenSmsForCallAsync(departmentId, callId, token) :
+				Task.FromResult<IReadOnlyList<IntakeConversation>>([]);
+
 		public Task<IntakeConversationView> GetViewAsync(int departmentId, string conversationId, string viewerUserId) =>
 			GetViewAsync(departmentId, conversationId, viewerUserId, null, CancellationToken.None);
 
@@ -574,6 +638,19 @@ namespace Resgrid.Services.Intake
 
 			var view = new IntakeConversationView { Conversation = conversation };
 			var messages = await _messages.GetForConversationAsync(departmentId, conversation.IntakeConversationId) ?? new List<IntakeConversationMessage>();
+			IReadOnlyDictionary<string, ReviewedSmsDeliveryState> deliveryStates = null;
+			if (_delivery != null)
+			{
+				try
+				{
+					deliveryStates = await _delivery.ReadMessagesAsync(departmentId, messages.Where(message =>
+						message.Direction == (int)IntakeConversationMessageDirections.Outbound).Select(message => message.IntakeConversationMessageId), cancellationToken);
+				}
+				catch (Exception ex) when (ex is not OperationCanceledException)
+				{
+					Framework.Logging.LogWarning($"SMS delivery observations could not be loaded ({ex.GetType().Name}).");
+				}
+			}
 
 			// The text is the call's notes, read like any note (attended protected read: plaintext, or REDACTED without a grant).
 			var texts = await NoteTextsAsync(conversation, viewerUserId, grantToken, true, cancellationToken);
@@ -599,6 +676,8 @@ namespace Resgrid.Services.Intake
 					AuthorName = authorName,
 					Text = message.CallNoteId.HasValue && texts.TryGetValue(message.CallNoteId.Value, out var text) ? text : null,
 					Status = message.Status,
+					DeliveryState = message.Direction == (int)IntakeConversationMessageDirections.Outbound
+						? MessageDeliveryState(message, deliveryStates).ToString() : null,
 					CreatedOn = DateTime.SpecifyKind(message.CreatedOn, DateTimeKind.Utc)
 				});
 			}
@@ -606,10 +685,23 @@ namespace Resgrid.Services.Intake
 			return view;
 		}
 
+		private ReviewedSmsDeliveryState MessageDeliveryState(IntakeConversationMessage message, IReadOnlyDictionary<string, ReviewedSmsDeliveryState> states)
+		{
+			if (states != null && states.TryGetValue(message.IntakeConversationMessageId, out var state))
+				return state;
+			return (IntakeConversationMessageStatuses)message.Status switch
+			{
+				IntakeConversationMessageStatuses.Sent => ReviewedSmsDeliveryState.CarrierAccepted,
+				IntakeConversationMessageStatuses.Failed => ReviewedSmsDeliveryState.Failed,
+				IntakeConversationMessageStatuses.Queued when _clock.GetUtcNow().UtcDateTime - message.CreatedOn <= TimeSpan.FromMinutes(5) => ReviewedSmsDeliveryState.Pending,
+				_ => ReviewedSmsDeliveryState.Unconfirmed
+			};
+		}
+
 		public async Task<string> GetParticipantTranscriptAsync(int departmentId, string conversationId, int maxCharacters)
 		{
 			var conversation = await LoadAsync(departmentId, conversationId);
-			if (conversation == null || conversation.ExplicitSmsReply || conversation.FirstOfferLanguage != null)
+			if (conversation == null || UsesRestrictedIntake(conversation))
 				return null;
 
 			var messages = await _messages.GetForConversationAsync(departmentId, conversation.IntakeConversationId) ?? new List<IntakeConversationMessage>();
@@ -685,7 +777,7 @@ namespace Resgrid.Services.Intake
 			var department = await SafeDepartmentAsync(departmentId);
 			try
 			{
-				await SendAsync(conversation, IntakeConversationAuthors.System, userId, IntakeConversationTexts.Connected(await FirstNameAsync(userId)),
+				await SendAsync(conversation, IntakeConversationAuthors.System, userId, IntakeConversationTexts.Connected(await FirstNameAsync(userId), conversation.FirstOfferLanguage),
 					IntakeConversationTexts.ResgridNotePrefix, department);
 			}
 			catch (Exception ex)
@@ -701,17 +793,29 @@ namespace Resgrid.Services.Intake
 			return IntakeConversationActionResults.Done;
 		}
 
-		public async Task<IntakeConversationActionResults> SendDispatcherMessageAsync(int departmentId, string conversationId, string userId, string text,
-			CancellationToken cancellationToken = default)
+		public Task<IntakeConversationActionResults> SendDispatcherMessageAsync(int departmentId, string conversationId, string userId, string text,
+			CancellationToken cancellationToken = default) => SendDispatcherMessageAsync(departmentId, conversationId, userId, text, null, null, cancellationToken);
+
+		public Task<IntakeConversationActionResults> SendProtocolInstructionAsync(int departmentId, int callId, string conversationId, string userId,
+			string text, string messageId, CancellationToken token) => SendDispatcherMessageAsync(departmentId, conversationId, userId, text, callId, messageId, token);
+
+		private async Task<IntakeConversationActionResults> SendDispatcherMessageAsync(int departmentId, string conversationId, string userId, string text,
+			int? expectedCallId, string messageId, CancellationToken cancellationToken)
 		{
 			var body = text?.Trim();
 			if (string.IsNullOrEmpty(body) || body.Length > Math.Max(1, IntakeConfig.ConversationMaxOutboundLength) || string.IsNullOrWhiteSpace(userId))
 				return IntakeConversationActionResults.InvalidMessage;
 
 			var conversation = await LoadAsync(departmentId, conversationId);
+			if (expectedCallId.HasValue && conversation?.CallId != expectedCallId)
+				return IntakeConversationActionResults.NotFound;
 			var blocked = Blocked(conversation);
 			if (blocked.HasValue)
 				return blocked.Value;
+
+			if (messageId == null && _hostedSms?.Value != null &&
+				await _hostedSms.Value.RequiresReviewedSendAsync(departmentId, conversation.IntakeConversationId, cancellationToken))
+				return IntakeConversationActionResults.ReviewedSendRequired;
 
 			var justConnected = false;
 			if (!SameUser(conversation.AssignedUserId, userId))
@@ -725,6 +829,8 @@ namespace Resgrid.Services.Intake
 					return connected;
 
 				conversation = await LoadAsync(departmentId, conversationId);
+				if (expectedCallId.HasValue && conversation?.CallId != expectedCallId)
+					return IntakeConversationActionResults.NotFound;
 				blocked = Blocked(conversation);
 				if (blocked.HasValue)
 					return blocked.Value;
@@ -742,7 +848,7 @@ namespace Resgrid.Services.Intake
 				await EnsureIntroducedAsync(conversation, userId, department);
 
 			var message = await SendAsync(conversation, IntakeConversationAuthors.Dispatcher, userId, body,
-				IntakeConversationTexts.DispatcherNotePrefix(await FirstNameAsync(userId)), department);
+				IntakeConversationTexts.DispatcherNotePrefix(await FirstNameAsync(userId)), department, messageId: messageId);
 
 			await PublishAsync(conversation);
 			return SendOutcome(message);
@@ -753,6 +859,8 @@ namespace Resgrid.Services.Intake
 		{
 			if (message.Status == (int)IntakeConversationMessageStatuses.Sent)
 				return IntakeConversationActionResults.Done;
+			if (message.Status == (int)IntakeConversationMessageStatuses.Unconfirmed)
+				return IntakeConversationActionResults.Unconfirmed;
 
 			switch (message.Error)
 			{
@@ -784,7 +892,7 @@ namespace Resgrid.Services.Intake
 				if (introduction != null && introduction.Status != (int)IntakeConversationMessageStatuses.Failed)
 					return;
 
-				await SendAsync(conversation, IntakeConversationAuthors.System, userId, IntakeConversationTexts.Connected(await FirstNameAsync(userId)),
+				await SendAsync(conversation, IntakeConversationAuthors.System, userId, IntakeConversationTexts.Connected(await FirstNameAsync(userId), conversation.FirstOfferLanguage),
 					IntakeConversationTexts.ResgridNotePrefix, department);
 			}
 			catch (Exception ex)
@@ -890,6 +998,11 @@ namespace Resgrid.Services.Intake
 
 		#endregion Dispatcher actions
 
+		private static bool UsesRestrictedIntake(IntakeConversation conversation) => conversation.IsPrivateDispatchIntake ||
+			conversation.ExplicitSmsReply || conversation.FirstOfferLanguage != null ||
+			conversation.ChannelType == (int)IntakeChannelTypes.Sms &&
+			HostedDispatchLanguageConfig.UsesPrivateIntakePolicy(conversation.DepartmentId);
+
 		#region Enhanced AI turns
 
 		public async Task<string> ProcessAssistantTurnAsync(AiDispatchQueueItem item, CancellationToken cancellationToken = default)
@@ -900,7 +1013,7 @@ namespace Resgrid.Services.Intake
 			var conversation = await LoadAsync(item.DepartmentId, item.IntakeConversationId);
 			if (conversation == null)
 				return "NotFound";
-			if (conversation.ExplicitSmsReply || conversation.FirstOfferLanguage != null)
+			if (UsesRestrictedIntake(conversation))
 				return "HumanLanguageIntake";
 			if (!conversation.IsOpen || conversation.OptedOut)
 				return "Closed";
@@ -1059,7 +1172,7 @@ namespace Resgrid.Services.Intake
 			conversation.AssistantTurns = Math.Max(conversation.AssistantTurns, max);
 			try
 			{
-				await SendAsync(conversation, IntakeConversationAuthors.System, null, IntakeConversationTexts.AssistantFinished(department?.Name),
+				await SendAsync(conversation, IntakeConversationAuthors.System, null, IntakeConversationTexts.AssistantFinished(department?.Name, conversation.FirstOfferLanguage),
 					IntakeConversationTexts.ResgridNotePrefix, department);
 			}
 			catch (Exception ex)
@@ -1093,7 +1206,7 @@ namespace Resgrid.Services.Intake
 		{
 			try
 			{
-				if (conversation.ExplicitSmsReply || conversation.FirstOfferLanguage != null || conversation.OptedOut ||
+				if (UsesRestrictedIntake(conversation) || conversation.OptedOut ||
 					conversation.AssistantTurns >= Math.Max(0, IntakeConfig.ConversationMaxAssistantTurns))
 					return IntakeConversationHandlers.Unassisted;
 
@@ -1201,9 +1314,11 @@ namespace Resgrid.Services.Intake
 		/// "conversation ended" text, sent after the close.
 		/// </summary>
 		private async Task<IntakeConversationMessage> SendAsync(IntakeConversation conversation, IntakeConversationAuthors author, string authorUserId, string text,
-			string notePrefix, Department department, bool closingNotice = false)
+			string notePrefix, Department department, bool closingNotice = false, string messageId = null)
 		{
 			var message = NewMessage(conversation, IntakeConversationMessageDirections.Outbound, author, authorUserId, IntakeConversationMessageStatuses.Queued, null);
+			if (messageId != null)
+				message.IntakeConversationMessageId = messageId;
 			await _messages.InsertMessageAsync(message, CancellationToken.None);
 			return await DeliverAsync(conversation, message, text, notePrefix, department, closingNotice);
 		}
@@ -1235,29 +1350,34 @@ namespace Resgrid.Services.Intake
 		private async Task<IntakeConversationMessage> DeliverAsync(IntakeConversation conversation, IntakeConversationMessage message, string text, string notePrefix,
 			Department department, bool closingNotice = false, string answersInboundMessageId = null, bool languageNotice = false, Func<Task<bool>> reviewedPermission = null, Uri statusCallback = null)
 		{
-			var note = languageNotice ? "A language permission request was prepared."
-				: reviewedPermission != null ? "A reviewed translation reply was submitted for delivery checks." : text;
-			await LinkNoteAsync(message, await NoteAsync(conversation.CallId, notePrefix + note, CallNoteSources.System, message.AuthorUserId ?? department?.ManagingUserId));
+			var isPrivate = conversation.IsPrivateDispatchIntake || HostedDispatchLanguageConfig.UsesPrivateIntakePolicy(conversation.DepartmentId);
+			var deferNote = isPrivate || languageNotice || reviewedPermission != null;
+			if (!deferNote)
+				await LinkNoteAsync(message, await NoteAsync(conversation.CallId, notePrefix + text, CallNoteSources.System, message.AuthorUserId ?? department?.ManagingUserId));
 
 			var assistance = languageNotice || reviewedPermission != null || message.Author == (int)IntakeConversationAuthors.Assistant;
 			var distinctRoute = !assistance || (languageNotice || reviewedPermission != null) && conversation.ExplicitSmsReply ||
 				await _conversations.HasUniqueSmsReplyRouteAsync(conversation,
 				_clock.GetUtcNow().UtcDateTime.AddHours(-Math.Max(1, IntakeConfig.ConversationReplyWindowHours)), CancellationToken.None);
+			var referenced = !assistance && (conversation.ExplicitSmsReply ||
+				(await GetSmsReplyCandidatesAsync(conversation.ParticipantAddress, conversation.ReplyFromAddress, _clock.GetUtcNow().UtcDateTime, false))
+					.Any(candidate => candidate.ExplicitSmsReply));
 			var refusal = distinctRoute ? await SendRefusalAsync(conversation, message, closingNotice, answersInboundMessageId) : "AmbiguousLanguageNotice";
 			if (refusal == null && reviewedPermission != null && !await reviewedPermission())
 				refusal = "ReviewedPermissionChanged";
-			var referenceLength = 0;
-			if (refusal == null && !assistance)
+			if (deferNote && refusal == null)
 			{
-				var referenced = conversation.ExplicitSmsReply ||
-					(await GetSmsReplyCandidatesAsync(conversation.ParticipantAddress, conversation.ReplyFromAddress, _clock.GetUtcNow().UtcDateTime, false))
-						.Any(candidate => candidate.ExplicitSmsReply);
-				if (referenced && IntakeSmsThreadReference.For(conversation.IntakeConversationId) is { } reference)
-				{
-					var instruction = closingNotice ? $"{reference}\n" : IntakeSmsThreadReference.Instructions(conversation.IntakeConversationId);
-					referenceLength = instruction.Length;
-					text = instruction + text;
-				}
+				var note = languageNotice ? "A language permission request was prepared."
+					: reviewedPermission != null ? "A reviewed translation reply was submitted for delivery checks."
+					: text;
+				await LinkNoteAsync(message, await NoteAsync(conversation.CallId, notePrefix + note, CallNoteSources.System, message.AuthorUserId ?? department?.ManagingUserId));
+			}
+			var referenceLength = 0;
+			if (refusal == null && referenced && IntakeSmsThreadReference.For(conversation.IntakeConversationId) is { } reference)
+			{
+				var instruction = closingNotice ? $"{reference}\n" : IntakeSmsThreadReference.Instructions(conversation.IntakeConversationId);
+				referenceLength = instruction.Length;
+				text = instruction + text;
 			}
 			if (refusal != null)
 			{
@@ -1275,12 +1395,26 @@ namespace Resgrid.Services.Intake
 					maxLength = Math.Max(maxLength, text?.Length ?? 0);
 
 				IntakeSmsSendResult result;
+				Uri trackedCallback = null;
 				try
 				{
-					result = (reviewedPermission == null && !languageNotice
-						? await _sms.SendAsync(conversation.ParticipantAddress, text, conversation.DepartmentId, maxLength, CancellationToken.None)
-						: await _sms.SendReviewedAsync(conversation.ParticipantAddress, text, conversation.DepartmentId, maxLength, statusCallback, CancellationToken.None))
-						?? new IntakeSmsSendResult { Error = "NoResult", SubmissionUnconfirmed = true };
+					if (_delivery != null && statusCallback == null)
+					{
+						trackedCallback = await _delivery.PrepareMessageAsync(conversation.DepartmentId, conversation.ParticipantAddress,
+							conversation.CallId, conversation.IntakeConversationId, message.IntakeConversationMessageId, CancellationToken.None);
+						if (trackedCallback != null)
+							refusal = await SendRefusalAsync(conversation, message, closingNotice, answersInboundMessageId);
+					}
+					if (refusal != null)
+						result = new IntakeSmsSendResult { Error = refusal };
+					else if (reviewedPermission != null || languageNotice)
+						result = await _sms.SendReviewedAsync(conversation.ParticipantAddress, text, conversation.DepartmentId, maxLength,
+							statusCallback ?? trackedCallback, CancellationToken.None);
+					else if (trackedCallback != null)
+						result = await _sms.SendTrackedAsync(conversation.ParticipantAddress, text, conversation.DepartmentId, maxLength, trackedCallback, CancellationToken.None);
+					else
+						result = await _sms.SendAsync(conversation.ParticipantAddress, text, conversation.DepartmentId, maxLength, CancellationToken.None);
+					result ??= new IntakeSmsSendResult { Error = "NoResult", SubmissionUnconfirmed = true };
 					if (languageNotice && result.Success && !string.Equals(result.WireText, text, StringComparison.Ordinal))
 						result = new IntakeSmsSendResult { Error = "LanguageNoticeChanged", SubmissionUnconfirmed = true, ProviderMessageId = result.ProviderMessageId };
 				}
@@ -1289,10 +1423,21 @@ namespace Resgrid.Services.Intake
 					Framework.Logging.LogException(ex, $"Intake conversation {conversation.IntakeConversationId}: the text could not be sent.");
 					result = new IntakeSmsSendResult { Error = ex.GetType().Name, SubmissionUnconfirmed = true };
 				}
+				if (trackedCallback != null)
+				{
+					try
+					{
+						await _delivery.RecordSubmissionAsync(conversation.DepartmentId, message.IntakeConversationMessageId, result, CancellationToken.None);
+					}
+					catch (Exception ex)
+					{
+						Framework.Logging.LogWarning($"SMS submission evidence could not be recorded ({ex.GetType().Name}).");
+					}
+				}
 
 				var status = result.Success ? IntakeConversationMessageStatuses.Sent : IntakeConversationMessageStatuses.Failed;
-				if ((languageNotice || reviewedPermission != null) && (result.SubmissionUnconfirmed ||
-					result.Success && string.IsNullOrWhiteSpace(result.ProviderMessageId)))
+				if (result.SubmissionUnconfirmed || (trackedCallback != null || languageNotice || reviewedPermission != null) &&
+					result.Success && string.IsNullOrWhiteSpace(result.ProviderMessageId))
 					status = IntakeConversationMessageStatuses.Unconfirmed;
 				message.Status = (int)status;
 				message.ProviderMessageId = Cap(result.ProviderMessageId, 256);
@@ -1398,7 +1543,8 @@ namespace Resgrid.Services.Intake
 				return SendRefusals.Unconfirmed;
 			}
 
-			if (stored == null || stored.DepartmentId != conversation.DepartmentId)
+			if (stored == null || stored.DepartmentId != conversation.DepartmentId || stored.CallId != conversation.CallId ||
+				stored.ParticipantAddress != conversation.ParticipantAddress || stored.ReplyFromAddress != conversation.ReplyFromAddress)
 				return SendRefusals.NotFound;
 			if (stored.OptedOut)
 			{
@@ -1483,7 +1629,7 @@ namespace Resgrid.Services.Intake
 				{
 					var department = await SafeDepartmentAsync(conversation.DepartmentId);
 					await SendAsync(conversation, IntakeConversationAuthors.System, notifyUserId.Length == 0 ? null : notifyUserId,
-						IntakeConversationTexts.Closed(department?.Name), IntakeConversationTexts.ResgridNotePrefix, department, closingNotice: true);
+						IntakeConversationTexts.Closed(department?.Name, conversation.FirstOfferLanguage), IntakeConversationTexts.ResgridNotePrefix, department, closingNotice: true);
 				}
 				catch (Exception ex)
 				{
@@ -1505,8 +1651,15 @@ namespace Resgrid.Services.Intake
 		/// sweep), the thread is already closed but not opted out: the opt-out is still recorded on it (no second close, no notifications), so a
 		/// dispatcher's closing notice is refused like any other text.
 		/// </summary>
+		private Task<bool> RecordCarrierStopAsync(IntakeConversation conversation) =>
+			_hostedSms != null && UsesRestrictedIntake(conversation)
+				? _hostedSms.Value.RecordCarrierOptOutAsync(conversation, CancellationToken.None)
+				: Task.FromResult(true);
+
 		private async Task<bool> CloseOptedOutAsync(IntakeConversation conversation, DateTime now)
 		{
+			if (!await RecordCarrierStopAsync(conversation))
+				return false;
 			for (var attempt = 1; attempt <= 2; attempt++)
 			{
 				try

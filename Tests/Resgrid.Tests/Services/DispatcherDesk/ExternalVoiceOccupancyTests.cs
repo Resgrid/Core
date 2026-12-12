@@ -102,6 +102,18 @@ public sealed class ExternalVoiceOccupancyTests
 	}
 
 	[Test]
+	public async Task Signed_null_is_invalid_and_a_failed_storage_write_is_retryable()
+	{
+		(await ReceiveFreshAsync("null"u8.ToArray())).Should().Be(ExternalVoiceWebhookResult.InvalidEvent);
+		_rows.Setup(repo => repo.RecordAsync(It.IsAny<ExternalVoiceLeg>(), It.IsAny<CancellationToken>()))
+			.ThrowsAsync(new InvalidOperationException("Synthetic storage failure"));
+		var body = Event("connected", 1);
+		var timestamp = Timestamp(_clock.Now);
+		var response = await Controller(body, timestamp, Sign(_key, Department, Feed, timestamp, body)).Receive(Department, Feed);
+		response.Should().BeOfType<StatusCodeResult>().Which.StatusCode.Should().Be(503);
+	}
+
+	[Test]
 	public async Task Replayed_requests_stale_events_and_events_for_a_previous_mapping_cannot_extend_a_lease()
 	{
 		var body = Event("ringing", 1);

@@ -94,16 +94,19 @@ namespace Resgrid.Workers.Console.Tasks
 				}
 			}
 
-			try
+			if (!Resgrid.Config.HostedDispatchLanguageConfig.EvidenceRestoreInProgress)
 			{
-				using var scope = beginScope();
-				var purged = await scope.Resolve<IIntakeService>().PurgeExpiredAsync(nowUtc, cancellationToken);
-				if (purged.Messages > 0 || purged.VoiceSessions > 0)
-					logger?.LogInformation("IntakeMaintenance::Purged {Messages} intake message(s) and {Sessions} voice session(s)", purged.Messages, purged.VoiceSessions);
-			}
-			catch (Exception ex) when (!(ex is OperationCanceledException && cancellationToken.IsCancellationRequested))
-			{
-				Resgrid.Framework.Logging.LogException(ex, "Intake maintenance purge");
+				try
+				{
+					using var scope = beginScope();
+					var purged = await scope.Resolve<IIntakeService>().PurgeExpiredAsync(nowUtc, cancellationToken);
+					if (purged.Messages > 0 || purged.VoiceSessions > 0)
+						logger?.LogInformation("IntakeMaintenance::Purged {Messages} intake message(s) and {Sessions} voice session(s)", purged.Messages, purged.VoiceSessions);
+				}
+				catch (Exception ex) when (!(ex is OperationCanceledException && cancellationToken.IsCancellationRequested))
+				{
+					Resgrid.Framework.Logging.LogException(ex, "Intake maintenance purge");
+				}
 			}
 
 			try
@@ -137,7 +140,8 @@ namespace Resgrid.Workers.Console.Tasks
 				Resgrid.Framework.Logging.LogException(ex, "External voice occupancy expiry");
 			}
 
-			if (Resgrid.Config.HostedDispatchLanguageConfig.ClosedCallEvidenceRetentionDays > 0)
+			if (!Resgrid.Config.HostedDispatchLanguageConfig.EvidenceRestoreInProgress &&
+				Resgrid.Config.HostedDispatchLanguageConfig.ClosedCallEvidenceRetentionDays > 0)
 			{
 				try
 				{
@@ -172,30 +176,33 @@ namespace Resgrid.Workers.Console.Tasks
 				}
 			}
 
-			try
+			if (!Resgrid.Config.HostedDispatchLanguageConfig.EvidenceRestoreInProgress)
 			{
-				using var scope = beginScope();
-				var changed = await scope.Resolve<IDepartmentPhoneNumbersService>().ProcessLifecycleAsync(nowUtc, cancellationToken);
-				if (changed > 0)
-					logger?.LogInformation("IntakeMaintenance::Dedicated number lifecycle changed {Count} number(s)", changed);
-			}
-			catch (Exception ex) when (!(ex is OperationCanceledException && cancellationToken.IsCancellationRequested))
-			{
-				Resgrid.Framework.Logging.LogException(ex, "Dedicated number lifecycle");
-			}
+				try
+				{
+					using var scope = beginScope();
+					var changed = await scope.Resolve<IDepartmentPhoneNumbersService>().ProcessLifecycleAsync(nowUtc, cancellationToken);
+					if (changed > 0)
+						logger?.LogInformation("IntakeMaintenance::Dedicated number lifecycle changed {Count} number(s)", changed);
+				}
+				catch (Exception ex) when (!(ex is OperationCanceledException && cancellationToken.IsCancellationRequested))
+				{
+					Resgrid.Framework.Logging.LogException(ex, "Dedicated number lifecycle");
+				}
 
-			try
-			{
-				// Intake SMS conversations (plan §8 D15): close threads idle past IntakeConfig.ConversationIdleCloseMinutes and those whose
-				// call was closed, cancelled or deleted (the pending call itself stays as it is).
-				using var scope = beginScope();
-				var closed = await scope.Resolve<IIntakeConversationService>().CloseIdleAsync(nowUtc, cancellationToken);
-				if (closed > 0)
-					logger?.LogInformation("IntakeMaintenance::Closed {Count} intake conversation(s)", closed);
-			}
-			catch (Exception ex) when (!(ex is OperationCanceledException && cancellationToken.IsCancellationRequested))
-			{
-				Resgrid.Framework.Logging.LogException(ex, "Intake conversation idle close");
+				try
+				{
+					// Intake SMS conversations (plan §8 D15): close threads idle past IntakeConfig.ConversationIdleCloseMinutes and those whose
+					// call was closed, cancelled or deleted (the pending call itself stays as it is).
+					using var scope = beginScope();
+					var closed = await scope.Resolve<IIntakeConversationService>().CloseIdleAsync(nowUtc, cancellationToken);
+					if (closed > 0)
+						logger?.LogInformation("IntakeMaintenance::Closed {Count} intake conversation(s)", closed);
+				}
+				catch (Exception ex) when (!(ex is OperationCanceledException && cancellationToken.IsCancellationRequested))
+				{
+					Resgrid.Framework.Logging.LogException(ex, "Intake conversation idle close");
+				}
 			}
 		}
 	}

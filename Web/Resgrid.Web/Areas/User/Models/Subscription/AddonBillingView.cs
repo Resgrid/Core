@@ -173,6 +173,10 @@ namespace Resgrid.Web.Areas.User.Models.Subscription
 		public decimal Amount { get; init; }
 		public decimal? CurrentPeriodPaidAmount { get; init; }
 		public string CurrentPeriodPaidCurrency { get; init; }
+		public decimal? ContractedRenewalAmount { get; init; }
+		public string ContractedRenewalCurrency { get; init; }
+		public bool RenewalTermsUnknown { get; init; }
+		public bool IsManualGrant { get; init; }
 		public bool CheckoutAvailable { get; init; }
 		public bool Active { get; init; }
 		public bool CanCancel { get; init; }
@@ -208,6 +212,8 @@ namespace Resgrid.Web.Areas.User.Models.Subscription
 			Provider = s.Provider, Currency = s.Currency, Amount = s.MonthlyAmount, CheckoutAvailable = s.CheckoutAvailable, Active = s.Active,
 			QuoteRevision = s.QuoteRevision,
 			CurrentPeriodPaidAmount = s.CurrentPeriodPaidAmount, CurrentPeriodPaidCurrency = s.CurrentPeriodPaidCurrency,
+			ContractedRenewalAmount = s.ContractedRenewalAmount, ContractedRenewalCurrency = s.ContractedRenewalCurrency,
+			RenewalTermsUnknown = s.RenewalTermsUnknown, IsManualGrant = s.IsManualGrant,
 			CanCancel = s.CanCancel, Cancelled = s.Cancelled, PaidThroughUtc = s.PaidThroughUtc
 		};
 

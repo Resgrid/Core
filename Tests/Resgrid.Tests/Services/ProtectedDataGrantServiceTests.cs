@@ -7,6 +7,7 @@ using Microsoft.IdentityModel.Tokens;
 using NUnit.Framework;
 using Resgrid.Model;
 using Resgrid.Services;
+using Resgrid.Tests.Helpers;
 
 namespace Resgrid.Tests.Services
 {
@@ -248,6 +249,115 @@ namespace Resgrid.Tests.Services
 				WindowMinutes = 15
 			});
 			noScopes.Should().Throw<ArgumentException>();
+		}
+
+		[Test]
+		public void Config_loader_recovers_from_trailing_newline_in_signing_password_and_path()
+		{
+			using var file = new Pkcs12TestFile();
+			file.Write("CN=adp-grant-config-test");
+
+			var originalSigningPath = Resgrid.Config.DataProtectionConfig.GrantSigningCertificatePath;
+			var originalSigningPassword = Resgrid.Config.DataProtectionConfig.GrantSigningCertificatePassword;
+			var originalValidationPath = Resgrid.Config.DataProtectionConfig.GrantValidationCertificatePath;
+			try
+			{
+				Resgrid.Config.DataProtectionConfig.GrantSigningCertificatePath = file.Path + "\n";
+				Resgrid.Config.DataProtectionConfig.GrantSigningCertificatePassword = Pkcs12TestFile.Password + "\r\n";
+				Resgrid.Config.DataProtectionConfig.GrantValidationCertificatePath = "";
+
+				var service = new ProtectedDataGrantService();
+				service.CanIssueGrants.Should().BeTrue();
+				service.CanValidateGrants.Should().BeTrue();
+
+				var issued = service.IssueGrant(Request());
+				service.ValidateGrant(issued.Token, 42, 7, ProtectedDataGrantScopes.Read, out _)
+					.Should().Be(ProtectedDataGrantValidationOutcome.Valid);
+			}
+			finally
+			{
+				Resgrid.Config.DataProtectionConfig.GrantSigningCertificatePath = originalSigningPath;
+				Resgrid.Config.DataProtectionConfig.GrantSigningCertificatePassword = originalSigningPassword;
+				Resgrid.Config.DataProtectionConfig.GrantValidationCertificatePath = originalValidationPath;
+			}
+		}
+
+		[Test]
+		public void Config_loader_recovers_from_whitespace_only_password_for_passwordless_pfx()
+		{
+			using var file = new Pkcs12TestFile();
+			file.Write("CN=adp-grant-passwordless-test", password: null);
+
+			var originalSigningPath = Resgrid.Config.DataProtectionConfig.GrantSigningCertificatePath;
+			var originalSigningPassword = Resgrid.Config.DataProtectionConfig.GrantSigningCertificatePassword;
+			var originalValidationPath = Resgrid.Config.DataProtectionConfig.GrantValidationCertificatePath;
+			try
+			{
+				Resgrid.Config.DataProtectionConfig.GrantSigningCertificatePath = file.Path;
+				Resgrid.Config.DataProtectionConfig.GrantSigningCertificatePassword = "\n";
+				Resgrid.Config.DataProtectionConfig.GrantValidationCertificatePath = "";
+
+				var service = new ProtectedDataGrantService();
+				service.CanIssueGrants.Should().BeTrue();
+			}
+			finally
+			{
+				Resgrid.Config.DataProtectionConfig.GrantSigningCertificatePath = originalSigningPath;
+				Resgrid.Config.DataProtectionConfig.GrantSigningCertificatePassword = originalSigningPassword;
+				Resgrid.Config.DataProtectionConfig.GrantValidationCertificatePath = originalValidationPath;
+			}
+		}
+
+		[Test]
+		public void Config_loader_preserves_password_with_intentional_surrounding_spaces()
+		{
+			using var file = new Pkcs12TestFile();
+			file.Write("CN=adp-grant-spaced-password-test", password: " spaced-password ");
+
+			var originalSigningPath = Resgrid.Config.DataProtectionConfig.GrantSigningCertificatePath;
+			var originalSigningPassword = Resgrid.Config.DataProtectionConfig.GrantSigningCertificatePassword;
+			var originalValidationPath = Resgrid.Config.DataProtectionConfig.GrantValidationCertificatePath;
+			try
+			{
+				Resgrid.Config.DataProtectionConfig.GrantSigningCertificatePath = file.Path;
+				Resgrid.Config.DataProtectionConfig.GrantSigningCertificatePassword = " spaced-password ";
+				Resgrid.Config.DataProtectionConfig.GrantValidationCertificatePath = "";
+
+				var service = new ProtectedDataGrantService();
+				service.CanIssueGrants.Should().BeTrue();
+			}
+			finally
+			{
+				Resgrid.Config.DataProtectionConfig.GrantSigningCertificatePath = originalSigningPath;
+				Resgrid.Config.DataProtectionConfig.GrantSigningCertificatePassword = originalSigningPassword;
+				Resgrid.Config.DataProtectionConfig.GrantValidationCertificatePath = originalValidationPath;
+			}
+		}
+
+		[Test]
+		public void Config_loader_fails_closed_when_signing_password_is_wrong()
+		{
+			using var file = new Pkcs12TestFile();
+			file.Write("CN=adp-grant-wrong-password-test");
+
+			var originalSigningPath = Resgrid.Config.DataProtectionConfig.GrantSigningCertificatePath;
+			var originalSigningPassword = Resgrid.Config.DataProtectionConfig.GrantSigningCertificatePassword;
+			var originalValidationPath = Resgrid.Config.DataProtectionConfig.GrantValidationCertificatePath;
+			try
+			{
+				Resgrid.Config.DataProtectionConfig.GrantSigningCertificatePath = file.Path;
+				Resgrid.Config.DataProtectionConfig.GrantSigningCertificatePassword = "wrong-password";
+				Resgrid.Config.DataProtectionConfig.GrantValidationCertificatePath = "";
+
+				var service = new ProtectedDataGrantService();
+				service.CanIssueGrants.Should().BeFalse();
+			}
+			finally
+			{
+				Resgrid.Config.DataProtectionConfig.GrantSigningCertificatePath = originalSigningPath;
+				Resgrid.Config.DataProtectionConfig.GrantSigningCertificatePassword = originalSigningPassword;
+				Resgrid.Config.DataProtectionConfig.GrantValidationCertificatePath = originalValidationPath;
+			}
 		}
 	}
 }

@@ -9,7 +9,7 @@ namespace Resgrid.Model
 		private string _userId;
 
 		[ProtoMember(1)]
-		public string UserId { get { return _userId.ToUpper(); } set { _userId = value; } }
+		public string UserId { get { return _userId?.ToUpper(); } set { _userId = value; } }
 
 
 		public string Name => $"{FirstName} {LastName}";

@@ -566,7 +566,7 @@ namespace Resgrid.Services
 			if (string.IsNullOrWhiteSpace(path))
 				return null;
 
-			return X509CertificateLoader.LoadPkcs12FromFile(path,
+			return Pkcs12CertificateLoader.LoadFromFile(path,
 				Config.DataProtectionConfig.GrantSigningCertificatePassword);
 		}
 
@@ -579,6 +579,7 @@ namespace Resgrid.Services
 				return LoadSigningCertificateFromConfig();
 			}
 
+			path = path.Trim();
 			try
 			{
 				return X509CertificateLoader.LoadCertificateFromFile(path);
@@ -586,7 +587,7 @@ namespace Resgrid.Services
 			catch (CryptographicException)
 			{
 				// Not a DER/PEM certificate — allow a PFX that carries only the public chain too.
-				return X509CertificateLoader.LoadPkcs12FromFile(path, string.Empty);
+				return Pkcs12CertificateLoader.LoadFromFile(path, null);
 			}
 		}
 

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.ComponentModel;
 using ProtoBuf;
 
 namespace Resgrid.Model
@@ -15,10 +16,10 @@ namespace Resgrid.Model
 		[ProtoMember(1)]
 		public int UnitTypeId { get; set; }
 
-		[ProtoMember(2)]
+		[ProtoMember(2), DefaultValue(-1)]
 		public int DispatchStatus { get; set; }
 
-		[ProtoMember(3)]
+		[ProtoMember(3), DefaultValue(-1)]
 		public int ReleaseStatus { get; set; }
 	}
 

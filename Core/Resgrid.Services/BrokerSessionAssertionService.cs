@@ -230,7 +230,7 @@ namespace Resgrid.Services
 			var path = Config.DataProtectionConfig.SessionAssertionSigningCertificatePath;
 			return string.IsNullOrWhiteSpace(path)
 				? null
-				: X509CertificateLoader.LoadPkcs12FromFile(path, Config.DataProtectionConfig.SessionAssertionSigningCertificatePassword);
+				: Pkcs12CertificateLoader.LoadFromFile(path, Config.DataProtectionConfig.SessionAssertionSigningCertificatePassword);
 		}
 
 		private static X509Certificate2 LoadValidationCertificateFromConfig()
@@ -239,13 +239,14 @@ namespace Resgrid.Services
 			if (string.IsNullOrWhiteSpace(path))
 				return LoadSigningCertificateFromConfig();
 
+			path = path.Trim();
 			try
 			{
 				return X509CertificateLoader.LoadCertificateFromFile(path);
 			}
 			catch (CryptographicException)
 			{
-				return X509CertificateLoader.LoadPkcs12FromFile(path, string.Empty);
+				return Pkcs12CertificateLoader.LoadFromFile(path, null);
 			}
 		}
 	}

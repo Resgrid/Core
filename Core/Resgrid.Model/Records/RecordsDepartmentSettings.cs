@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
 using ProtoBuf;
 
@@ -24,19 +25,19 @@ namespace Resgrid.Model
 		}
 
 		/// <summary>RmsNumberAssignment value; default OnFinalize so abandoned drafts leave no gaps.</summary>
-		[ProtoMember(1)]
+		[ProtoMember(1), DefaultValue((int)RmsNumberAssignment.OnFinalize)]
 		public int NumberAssignment { get; set; }
 
 		/// <summary>Restart the sequence each numbering year (department time zone; see <see cref="YearStartMonth"/>).</summary>
-		[ProtoMember(2)]
+		[ProtoMember(2), DefaultValue(true)]
 		public bool ResetYearly { get; set; }
 
 		/// <summary>Zero-padded width of the sequence part, e.g. 4 gives 0184.</summary>
-		[ProtoMember(3)]
+		[ProtoMember(3), DefaultValue(4)]
 		public int SequenceWidth { get; set; }
 
 		/// <summary>Render the year between prefix and sequence: TRN-2026-0184.</summary>
-		[ProtoMember(4)]
+		[ProtoMember(4), DefaultValue(true)]
 		public bool IncludeYear { get; set; }
 
 		/// <summary>Scope the sequence per station/group instead of department-wide.</summary>
@@ -181,11 +182,11 @@ namespace Resgrid.Model
 		}
 
 		/// <summary>Index free-text narrative for unprotected departments. Withdrawn automatically on Protected Data enrollment.</summary>
-		[ProtoMember(1)]
+		[ProtoMember(1), DefaultValue(true)]
 		public bool IndexNarrative { get; set; }
 
 		/// <summary>Include LegacyLog/LegacyUnitLog documents in the records index.</summary>
-		[ProtoMember(2)]
+		[ProtoMember(2), DefaultValue(true)]
 		public bool IncludeLegacyHistory { get; set; }
 	}
 
@@ -320,7 +321,7 @@ namespace Resgrid.Model
 			StatutoryClockDays = 10;
 		}
 
-		[ProtoMember(1)]
+		[ProtoMember(1), DefaultValue(10)]
 		public int StatutoryClockDays { get; set; }
 
 		[ProtoMember(2)]

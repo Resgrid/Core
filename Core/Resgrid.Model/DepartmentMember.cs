@@ -66,12 +66,15 @@ namespace Resgrid.Model
 		/// to this department membership. Null when the user has not been linked via SSO.
 		/// </summary>
 		[MaxLength(512)]
+		[ProtoMember(15)]
 		public string ExternalSsoId { get; set; }
 
 		/// <summary>Date/time when the external SSO identity was first linked to this membership.</summary>
+		[ProtoMember(16)]
 		public DateTime? SsoLinkedOn { get; set; }
 
 		/// <summary>Date/time of the most recent successful SSO login for this membership.</summary>
+		[ProtoMember(17)]
 		public DateTime? LastSsoLoginOn { get; set; }
 
 		/// <summary>
@@ -79,6 +82,7 @@ namespace Resgrid.Model
 		/// Used to enforce the department's <see cref="DepartmentSecurityPolicy.PasswordExpirationDays"/> policy.
 		/// Null means the password has never been explicitly changed since the column was added (treated as never-expired unless a policy is active).
 		/// </summary>
+		[ProtoMember(18)]
 		public DateTime? PasswordLastSetOn { get; set; }
 
 		/// <summary>

@@ -33,6 +33,7 @@ namespace Resgrid.Model
 		[ProtoMember(5)]
 		public int Priority { get; set; }
 
+		[ProtoMember(45)]
 		public bool IsCritical { get; set; }
 
 		//[MaxLength(100)]
@@ -63,6 +64,7 @@ namespace Resgrid.Model
 
 		//[MaxLength(4000)]
 		//[ProtoMember(12)]
+		[ProtoMember(46)]
 		public string CompletedNotes { get; set; }
 
 		//[MaxLength(500)]
@@ -93,6 +95,7 @@ namespace Resgrid.Model
 		public bool IsDeleted { get; set; }
 
 		[Newtonsoft.Json.JsonIgnore, System.Text.Json.Serialization.JsonIgnore]
+		[ProtoMember(47)]
 		public bool IsPrivateDispatchIntake { get; set; }
 
 		[ProtoMember(20)]
@@ -101,6 +104,7 @@ namespace Resgrid.Model
 		[ProtoMember(25)]
 		public int DispatchCount { get; set; }
 
+		[ProtoMember(48)]
 		public DateTime? LastDispatchedOn { get; set; }
 
 		//[MaxLength(500)]
@@ -110,6 +114,7 @@ namespace Resgrid.Model
 		/// <summary>Private intake creation claim, written on insert only.</summary>
 		[JsonIgnore]
 		[System.Text.Json.Serialization.JsonIgnore]
+		[ProtoMember(49)]
 		public string IntakeClaimId { get; set; }
 
 		[ForeignKey("ReportingUserId")]
@@ -153,14 +158,19 @@ namespace Resgrid.Model
 		[ProtoMember(33)]
 		public virtual ICollection<CallVideoFeed> VideoFeeds { get; set; }
 
+		[ProtoMember(50)]
 		public string ContactName { get; set; }
 
+		[ProtoMember(51)]
 		public string ContactNumber { get; set; }
 
+		[ProtoMember(52)]
 		public bool Public { get; set; }
 
+		[ProtoMember(53)]
 		public string ExternalIdentifier { get; set; }
 
+		[ProtoMember(54)]
 		public string ReferenceNumber { get; set; }
 
 		[NotMapped]
@@ -175,28 +185,38 @@ namespace Resgrid.Model
 		[NotMapped]
 		public int PreviousDispatchCount { get; set; }
 
+		[ProtoMember(55)]
 		public string CallFormData { get; set; }
 
+		[ProtoMember(56)]
 		public DateTime? DispatchOn { get; set; }
 
+		[ProtoMember(57)]
 		public bool? HasBeenDispatched { get; set; }
 
 		/// <summary>
 		/// When a dispatch of this waiting call was claimed and has not finished yet (M0266, see <see cref="CallDispatchClaims"/>).
 		/// Written only by the claim statements, never by a call save, so it is in <see cref="IgnoredProperties"/>.
 		/// </summary>
+		[ProtoMember(58)]
 		public DateTime? DispatchClaimedOn { get; set; }
 
+		[ProtoMember(59)]
 		public int? LinkedCallId { get; set; }
 
+		[ProtoMember(60)]
 		public string DeletedReason { get; set; }
 
+		[ProtoMember(61)]
 		public string DeletedByUserId { get; set; }
 
+		[ProtoMember(62)]
 		public DateTime? DeletedOn { get; set; }
 
+		[ProtoMember(63)]
 		public string IndoorMapZoneId { get; set; }
 
+		[ProtoMember(64)]
 		public string IndoorMapFloorId { get; set; }
 
 		/// <summary>
@@ -231,6 +251,7 @@ namespace Resgrid.Model
 		[ProtoMember(38)]
 		public List<CallPersonnelRelease> PersonnelReleases { get; set; }
 
+		[ProtoMember(65)]
 		public bool CheckInTimersEnabled { get; set; }
 
 		/// <summary>
@@ -278,6 +299,7 @@ namespace Resgrid.Model
 		/// envelope in an ADP department. Kept apart from ExternalIdentifier, which integrations already use for their
 		/// own case id. See <see cref="CallSubjectIdentifiers"/> for the rules.
 		/// </summary>
+		[ProtoMember(66)]
 		public string SubjectIdentifiers { get; set; }
 
 		/// <summary>
@@ -285,6 +307,7 @@ namespace Resgrid.Model
 		/// Structural, never protected: a workflow condition may read it, and a Protected Workflow releasing a Part 2
 		/// field refuses to send unless it is true.
 		/// </summary>
+		[ProtoMember(67)]
 		public bool Part2ConsentOnFile { get; set; }
 
 		[NotMapped]

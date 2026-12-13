@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using ProtoBuf;
 
 namespace Resgrid.Model
@@ -52,7 +53,7 @@ namespace Resgrid.Model
 		}
 
 		/// <summary>Closest-unit mode: unit location fixes older than this are excluded. 0 = no age limit.</summary>
-		[ProtoMember(1)]
+		[ProtoMember(1), DefaultValue(DefaultMaxLocationAgeSeconds)]
 		public int MaxLocationAgeSeconds { get; set; }
 
 		/// <summary>Closest-unit mode: candidates farther than this from the call are excluded. 0 = no radius cap.</summary>
@@ -64,7 +65,7 @@ namespace Resgrid.Model
 		public bool IncludeStaleLocations { get; set; }
 
 		/// <summary>Closest-unit mode: personnel location fixes older than this are excluded. 0 = no age limit.</summary>
-		[ProtoMember(4)]
+		[ProtoMember(4), DefaultValue(DefaultMaxLocationAgeSeconds)]
 		public int PersonnelMaxLocationAgeSeconds { get; set; }
 
 		/// <summary>When true, the top-N straight-line candidates per requirement are re-ranked by routed ETA.</summary>
@@ -72,7 +73,7 @@ namespace Resgrid.Model
 		public bool UseRoutedEta { get; set; }
 
 		/// <summary>How many straight-line candidates per requirement get a routed ETA when UseRoutedEta is on.</summary>
-		[ProtoMember(6)]
+		[ProtoMember(6), DefaultValue(DefaultEtaShortlistSize)]
 		public int EtaShortlistSize { get; set; }
 
 		/// <summary>

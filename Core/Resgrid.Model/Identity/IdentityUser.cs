@@ -135,15 +135,18 @@ namespace Resgrid.Model.Identity
 		/// Monotonically increases whenever all credentials for this account must be invalidated.
 		/// Existing accounts begin at zero so installing the session schema does not sign them out.
 		/// </summary>
+		[ProtoMember(20)]
 		public long AuthenticationGeneration { get; set; }
 
 		/// <summary>
 		/// Credentials issued at or before this UTC instant are invalid. This is also the
 		/// compatibility boundary for cookies and tokens issued before session tracking existed.
 		/// </summary>
+		[ProtoMember(21)]
 		public DateTime? CredentialsValidAfterUtc { get; set; }
 
 		/// <summary>UTC timestamp of the latest account-wide authentication state change.</summary>
+		[ProtoMember(22)]
 		public DateTime? AuthenticationStateChangedOn { get; set; }
 
 		[System.ComponentModel.DataAnnotations.Schema.NotMapped]

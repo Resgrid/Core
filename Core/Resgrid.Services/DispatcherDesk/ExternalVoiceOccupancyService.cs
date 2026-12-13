@@ -50,7 +50,10 @@ public sealed class ExternalVoiceOccupancyService(IDispatcherDeskConfigService s
 			return ExternalVoiceWebhookResult.InvalidEvent;
 		}
 
-		var extension = ExternalVoiceMapping.NormalizeIdentifier(input?.Extension);
+		if (input == null)
+			return ExternalVoiceWebhookResult.InvalidEvent;
+
+		var extension = ExternalVoiceMapping.NormalizeIdentifier(input.Extension);
 		if (extension == null || input.Sequence <= 0 || input.LegId is not { Length: > 0 and <= 128 } ||
 			string.IsNullOrWhiteSpace(input.LegId) || input.LegId.Any(char.IsControl) ||
 			input.State is not ("ringing" or "connected" or "held" or "ended") ||

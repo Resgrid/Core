@@ -113,4 +113,99 @@ public sealed class HostedDispatchCaseArchiveTests
 		HostedDispatchLanguageEvidenceRow Seal<T>(string key, string prefix, T value) =>
 			new(department, key, 1, encryption.Encrypt(prefix + JsonSerializer.Serialize(value))) { CallId = callId };
 	}
+
+	[TestCase("intakeEvidenceReview/../../escape")]
+	[TestCase("siteHandoff/123/nested")]
+	[TestCase("recognitionTerms/bad\\segment")]
+	[TestCase("siteHandoff/")]
+	public async Task Review_records_with_unsafe_subject_keys_are_rejected(string unsafeKey)
+	{
+		const int department = 81;
+		const int callId = 123;
+		var token = CancellationToken.None;
+		var actor = new HostedDispatchLanguageApprovalActor(department, "reviewer", HostedDispatchLanguageApprovalSurface.Api);
+		var status = new HostedDispatchEvidenceCaseStatus(1, HostedDispatchEvidenceCaseState.Held, "Hold", DateTimeOffset.UtcNow);
+		var retention = new Mock<IHostedDispatchEvidenceRetentionService>();
+		retention.Setup(service => service.ReadAsync(actor, callId, token)).ReturnsAsync(status);
+
+		var encryption = new EncryptionService();
+		var ledger = new Mock<IHostedDispatchLanguageEvidenceRepository>();
+		ledger.Setup(store => store.ReadVoiceMediaAsync(department, callId, token)).ReturnsAsync([]);
+		ledger.Setup(store => store.ReadCaseAsync(department, callId, It.IsAny<string>(), null, 0, 64, token)).ReturnsAsync([]);
+		var prefix = unsafeKey[..(unsafeKey.IndexOf('/') + 1)];
+		ledger.Setup(store => store.ReadCaseAsync(department, callId, prefix, null, 0, 64, token)).ReturnsAsync([
+			new HostedDispatchLanguageEvidenceRow(department, unsafeKey, 1,
+				encryption.Encrypt("resgrid-hosted-intake-review-v1|" + JsonSerializer.Serialize(new { Note = "test" }))) { CallId = callId }
+		]);
+		ledger.Setup(store => store.TryAppendAsync(It.Is<HostedDispatchLanguageEvidenceRow>(row => row.DepartmentId == department &&
+			row.SubjectKey == $"caseArchiveRead/{callId}"), null, token)).ReturnsAsync(true);
+
+		var calls = new Mock<ICallsService>();
+		calls.Setup(service => service.GetCallByIdAsync(callId, true)).ReturnsAsync(new Call { CallId = callId, DepartmentId = department });
+		var threads = new Mock<IIntakeConversationsRepository>();
+		threads.Setup(store => store.GetAllForCallAsync(department, callId, 128, token)).ReturnsAsync([]);
+		var recovery = new Mock<IHostedDispatchAmbiguousSmsService>();
+		recovery.Setup(service => service.ReadRecoveredCallAsync(department, callId, token)).ReturnsAsync([]);
+		var recordings = new Mock<IHostedDispatchLegacyRecordingArchive>();
+		recordings.Setup(service => service.ListAsync(department, callId, token)).ReturnsAsync([]);
+
+		var service = new HostedDispatchCaseArchive(retention.Object, Mock.Of<IHostedDispatchVoiceIntakeService>(),
+			Mock.Of<IHostedDispatchCaptionArchive>(), Mock.Of<IHostedDispatchSmsConsentService>(), recovery.Object,
+			recordings.Object, threads.Object, ledger.Object, encryption, TimeProvider.System, new(() => calls.Object));
+
+		var act = () => service.ExportAsync(actor, callId, token);
+		await act.Should().ThrowAsync<System.Security.Cryptography.CryptographicException>();
+	}
+
+	[Test]
+	public async Task Review_records_with_valid_subject_keys_are_exported()
+	{
+		const int department = 81;
+		const int callId = 123;
+		var token = CancellationToken.None;
+		var actor = new HostedDispatchLanguageApprovalActor(department, "reviewer", HostedDispatchLanguageApprovalSurface.Api);
+		var status = new HostedDispatchEvidenceCaseStatus(1, HostedDispatchEvidenceCaseState.Held, "Hold", DateTimeOffset.UtcNow);
+		var retention = new Mock<IHostedDispatchEvidenceRetentionService>();
+		retention.Setup(service => service.ReadAsync(actor, callId, token)).ReturnsAsync(status);
+
+		var encryption = new EncryptionService();
+		var reviewHash = new string('A', 64);
+		var ledger = new Mock<IHostedDispatchLanguageEvidenceRepository>();
+		ledger.Setup(store => store.ReadVoiceMediaAsync(department, callId, token)).ReturnsAsync([]);
+		ledger.Setup(store => store.ReadCaseAsync(department, callId, It.IsAny<string>(), null, 0, 64, token)).ReturnsAsync([]);
+		ledger.Setup(store => store.ReadCaseAsync(department, callId, "intakeEvidenceReview/", null, 0, 64, token)).ReturnsAsync([
+			new HostedDispatchLanguageEvidenceRow(department, $"intakeEvidenceReview/{reviewHash}", 1,
+				encryption.Encrypt("resgrid-hosted-intake-review-v1|" + JsonSerializer.Serialize(new { Outcome = "Flagged" }))) { CallId = callId }
+		]);
+		ledger.Setup(store => store.ReadCaseAsync(department, callId, "siteHandoff/", null, 0, 64, token)).ReturnsAsync([
+			new HostedDispatchLanguageEvidenceRow(department, $"siteHandoff/{callId}", 2,
+				encryption.Encrypt("resgrid-hosted-intake-review-v1|" + JsonSerializer.Serialize(new { Summary = "Brief" }))) { CallId = callId }
+		]);
+		ledger.Setup(store => store.ReadCaseAsync(department, callId, "recognitionTerms/", null, 0, 64, token)).ReturnsAsync([
+			new HostedDispatchLanguageEvidenceRow(department, "recognitionTerms/run_1-a", 1,
+				encryption.Encrypt("resgrid-recognition-scope-v1|" + JsonSerializer.Serialize(new { Status = "Opened" }))) { CallId = callId }
+		]);
+		ledger.Setup(store => store.TryAppendAsync(It.Is<HostedDispatchLanguageEvidenceRow>(row => row.DepartmentId == department &&
+			row.SubjectKey == $"caseArchiveRead/{callId}"), null, token)).ReturnsAsync(true);
+
+		var calls = new Mock<ICallsService>();
+		calls.Setup(service => service.GetCallByIdAsync(callId, true)).ReturnsAsync(new Call { CallId = callId, DepartmentId = department });
+		var threads = new Mock<IIntakeConversationsRepository>();
+		threads.Setup(store => store.GetAllForCallAsync(department, callId, 128, token)).ReturnsAsync([]);
+		var recovery = new Mock<IHostedDispatchAmbiguousSmsService>();
+		recovery.Setup(service => service.ReadRecoveredCallAsync(department, callId, token)).ReturnsAsync([]);
+		var recordings = new Mock<IHostedDispatchLegacyRecordingArchive>();
+		recordings.Setup(service => service.ListAsync(department, callId, token)).ReturnsAsync([]);
+
+		var service = new HostedDispatchCaseArchive(retention.Object, Mock.Of<IHostedDispatchVoiceIntakeService>(),
+			Mock.Of<IHostedDispatchCaptionArchive>(), Mock.Of<IHostedDispatchSmsConsentService>(), recovery.Object,
+			recordings.Object, threads.Object, ledger.Object, encryption, TimeProvider.System, new(() => calls.Object));
+
+		var exported = await service.ExportAsync(actor, callId, token);
+		exported.Should().NotBeNull();
+		using var archive = new ZipArchive(new MemoryStream(exported.Zip));
+		archive.GetEntry($"intakeEvidenceReview/{reviewHash}/1.json").Should().NotBeNull();
+		archive.GetEntry($"siteHandoff/{callId}/2.json").Should().NotBeNull();
+		archive.GetEntry("recognitionTerms/run_1-a/1.json").Should().NotBeNull();
+	}
 }

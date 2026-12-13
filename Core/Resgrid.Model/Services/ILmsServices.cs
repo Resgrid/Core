@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
+using Resgrid.Model.Academy;
 using Resgrid.Model.Lms;
 
 namespace Resgrid.Model.Services
@@ -415,10 +416,8 @@ namespace Resgrid.Model.Services
 	/// What a department has (modules, feature flags, add-ons) for Academy visibility (R-S2 "visibility follows entitlement"). Add-ons
 	/// in one billing call per request, and only when a lesson needs one; fails closed (an add-on lesson is hidden on any error).
 	/// </summary>
-	public interface ILmsEntitlementService
+	public interface ILmsEntitlementService : IAcademyEntitlementService
 	{
-		Task<AcademyEntitlements> GetEntitlementsAsync(int departmentId, IEnumerable<string> visibilityKeys);
-
 		/// <summary>Whether a course is visible to the department (no keys: always).</summary>
 		Task<bool> IsVisibleAsync(int departmentId, LmsCourse course);
 	}

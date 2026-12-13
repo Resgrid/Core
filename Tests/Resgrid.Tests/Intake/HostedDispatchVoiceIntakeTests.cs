@@ -763,6 +763,31 @@ public sealed class HostedDispatchVoiceIntakeTests
 		(await _service.ReadAsync(Leg, Ct)).IsLiveAssistanceReady.Should().BeFalse();
 	}
 
+	[Test]
+	public async Task StopAsync_persists_OriginalOnly_when_immediate_carrier_withdrawal_throws()
+	{
+		HostedDispatchLanguageConfig.CarrierRecordingEnabled = true;
+		HostedDispatchLanguageConfig.CarrierRecordingRetentionHours = 72;
+		HostedDispatchLanguageConfig.CarrierRecordingAlertLeadHours = 24;
+		HostedDispatchLanguageConfig.CarrierRecordingNoticeSpanishUrl = "https://audio.example/carrier-es.wav";
+		IntakeConfig.VoiceRecordingEnabled = true;
+		_approval = _approval with { Qualification = _approval.Qualification with { CarrierRecordingAllowed = true } };
+		PrepareReport();
+
+		var processing = await _service.OfferAsync(Leg, "es", Ct);
+		var answerRecording = await _service.ConfirmAsync(Leg, processing.Challenge, "1", Ct);
+		var carrierNotice = await _service.ConfirmAsync(Leg, answerRecording.Challenge, "1", Ct);
+		var ready = await _service.ConfirmAsync(Leg, carrierNotice.Challenge, "1", Ct);
+
+		_carrier.Setup(x => x.WithdrawAsync(Leg, "Reporter", It.IsAny<CancellationToken>()))
+			.ThrowsAsync(new InvalidOperationException("Transient carrier outage"));
+
+		(await _service.StopAsync(ready with { Choice = "OriginalOnly" }, Ct)).Should().BeTrue();
+		var stored = await _service.ReadAsync(Leg, Ct);
+		stored.Step.Should().Be(HostedVoiceStep.OriginalOnly);
+		stored.CarrierWithdrawalRequestedOnUtc.Should().NotBeNull();
+	}
+
 	private void UseStandalone(HostedDispatchLanguagePurposes purposes)
 	{
 		HostedDispatchLanguageConfig.GuidedVoiceAssistanceEnabled = false;

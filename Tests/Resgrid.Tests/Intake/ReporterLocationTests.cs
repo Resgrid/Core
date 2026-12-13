@@ -215,6 +215,22 @@ public sealed class ReporterLocationTests
 		(await _delivery.ReadMessagesAsync(Department + 1, [first, second], Token)).Should().BeEmpty();
 	}
 
+	[Test]
+	public async Task ReviewedSmsDeliveryService_handles_malformed_and_null_message_ids_safely()
+	{
+		(await _delivery.PrepareMessageAsync(Department, Reporter, 9, null, "not-a-guid", Token)).Should().BeNull();
+		(await _delivery.PrepareMessageAsync(Department, Reporter, 9, null, null, Token)).Should().BeNull();
+
+		var recordInvalid = () => _delivery.RecordSubmissionAsync(Department, "not-a-guid", new IntakeSmsSendResult { Success = true, ProviderMessageId = Carrier }, Token);
+		await recordInvalid.Should().NotThrowAsync();
+
+		var recordNullResult = () => _delivery.RecordSubmissionAsync(Department, Guid.NewGuid().ToString("D"), null, Token);
+		await recordNullResult.Should().NotThrowAsync();
+
+		(await _delivery.ReadMessagesAsync(Department, null, Token)).Should().BeEmpty();
+		(await _delivery.ReadMessagesAsync(Department, [null, "", "not-a-guid"], Token)).Should().BeEmpty();
+	}
+
 	private string Capability() => _sent.Split('#', 2)[1].Split('\n', 2)[0];
 
 	private sealed class TestClock : TimeProvider

@@ -6,6 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Moq;
 using Resgrid.Model;
+using Resgrid.Model.Academy;
 using Resgrid.Model.Lms;
 using Resgrid.Model.Providers;
 using Resgrid.Model.Repositories;

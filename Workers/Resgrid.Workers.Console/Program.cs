@@ -696,9 +696,10 @@ namespace Resgrid.Workers.Console
 					Cron.MinuteIntervals(1),
 					stoppingToken);
 
+				// Worker ID 109: release notes mirror sync (108 is CallRenumberJobsCommand).
 				if (Resgrid.Services.ReleaseNotes.ReleaseNotesService.IsMode("Mirror"))
 				{
-					await Client.ScheduleAsync("Release notes sync", new Commands.ReleaseNotesSyncCommand(108),
+					await Client.ScheduleAsync("Release notes sync", new Commands.ReleaseNotesSyncCommand(109),
 						Cron.MinuteIntervals(Math.Clamp(ReleaseNotesConfig.SyncMinutes, 1, 59)), stoppingToken);
 				}
 

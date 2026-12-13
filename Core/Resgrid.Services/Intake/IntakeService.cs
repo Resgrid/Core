@@ -337,7 +337,7 @@ namespace Resgrid.Services.Intake
 				if ((conversational || separateThread) && !limit.OverLimit)
 					conversation = await _conversations.StartFromIntakeAsync(channel, envelope, saved, cancellationToken);
 				result.IntakeConversationId = conversation?.IntakeConversationId;
-				if (privateTextRouting && (conversation?.CallId != saved.CallId || !separateThread && conversation.FirstOfferLanguage == null))
+				if (privateTextRouting && (conversation?.CallId != saved.CallId || !separateThread && conversation?.FirstOfferLanguage == null))
 					_events.SendMessage(new CallUpdatedEvent { DepartmentId = channel.DepartmentId, Call = saved });
 
 				if (!envelope.IsPrivateDispatchIntake && !privateTextRouting && !(sms && limit.OverLimit) &&

@@ -481,7 +481,17 @@ public sealed class HostedDispatchVoiceIntakeService(IHostedDispatchLanguageAppr
 			if (await AppendAsync(stopped, false, cancellationToken))
 			{
 				if (carrierRecording != null && stopped.CarrierWithdrawalRequestedOnUtc.HasValue)
-					await carrierRecording.Value.WithdrawAsync(stopped.Leg, "Reporter", cancellationToken);
+				{
+					try
+					{
+						await carrierRecording.Value.WithdrawAsync(stopped.Leg, "Reporter", cancellationToken);
+					}
+					catch (Exception error) when (error is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
+					{
+						// OriginalOnly and CarrierWithdrawalRequestedOnUtc are already durable; worker 80 reconciles withdrawal.
+						Framework.Logging.LogException(error, "Carrier recording withdrawal will retry.");
+					}
+				}
 				return true;
 			}
 		}

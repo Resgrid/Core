@@ -12,7 +12,9 @@ using Resgrid.Config;
 using Resgrid.Model;
 using Resgrid.Model.Repositories;
 using Resgrid.Model.Services;
+using Resgrid.Providers.Claims;
 using Resgrid.Services;
+using Resgrid.Web.Services.Middleware;
 using ApprovalError = Resgrid.Model.HostedDispatchLanguageApprovalError;
 using Scope = Resgrid.Model.HostedDispatchLanguagePurposes;
 
@@ -304,6 +306,71 @@ public sealed class HostedDispatchLanguageApprovalTests
 		HostedDispatchLanguageApprovalActor.FromPrincipal(new ClaimsPrincipal(identity), Owner.Surface).Should().Be(Owner);
 		identity.AddClaim(new Claim("act", "{\"sub\":\"support-principal\"}"));
 		HostedDispatchLanguageApprovalActor.FromPrincipal(new ClaimsPrincipal(identity), Owner.Surface).Should().BeNull();
+	}
+
+	[Test]
+	public void General_Resgrid_user_claims_with_department_name_in_Actor_claim_resolve_actor_on_web_and_api()
+	{
+		var identity = new ClaimsIdentity("Cookies");
+		ClaimsLogic.AddGeneralClaims(identity, "owner", OwnerId, "Managing Member", DepartmentId,
+			"Cedar Valley Fire & Rescue", "owner@example.com", new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc));
+		identity.FindFirst(ClaimTypes.Actor)?.Value.Should().Be("Cedar Valley Fire & Rescue");
+
+		var principal = new ClaimsPrincipal(identity);
+		HostedDispatchLanguageApprovalActor.FromPrincipal(principal, HostedDispatchLanguageApprovalSurface.Web)
+			.Should().Be(new HostedDispatchLanguageApprovalActor(DepartmentId, OwnerId, HostedDispatchLanguageApprovalSurface.Web));
+		HostedDispatchLanguageApprovalActor.FromPrincipal(principal, HostedDispatchLanguageApprovalSurface.Api)
+			.Should().Be(new HostedDispatchLanguageApprovalActor(DepartmentId, OwnerId, HostedDispatchLanguageApprovalSurface.Api));
+	}
+
+	[Test]
+	public void ClaimsIdentity_Actor_impersonation_and_non_interactive_principals_are_rejected()
+	{
+		var delegatedIdentity = new ClaimsIdentity("Cookies")
+		{
+			Actor = new ClaimsIdentity([new Claim(ClaimTypes.PrimarySid, "support-user")], "Cookies")
+		};
+		ClaimsLogic.AddGeneralClaims(delegatedIdentity, "owner", OwnerId, "Managing Member", DepartmentId,
+			"Cedar Valley Fire & Rescue", "owner@example.com", new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc));
+		HostedDispatchLanguageApprovalActor.FromPrincipal(new ClaimsPrincipal(delegatedIdentity), Owner.Surface).Should().BeNull();
+
+		foreach (var claimType in new[] { "act", "impersonator", "impersonated" })
+		{
+			var impersonated = new ClaimsIdentity("Cookies");
+			ClaimsLogic.AddGeneralClaims(impersonated, "owner", OwnerId, "Managing Member", DepartmentId,
+				"Cedar Valley Fire & Rescue", "owner@example.com", new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc));
+			impersonated.AddClaim(new Claim(claimType, "support-user"));
+			HostedDispatchLanguageApprovalActor.FromPrincipal(new ClaimsPrincipal(impersonated), Owner.Surface).Should().BeNull();
+		}
+
+		var apiKeyIdentity = DepartmentApiKeyAuthHandler.BuildIdentity(new DepartmentApiKeyAuthenticationResult
+		{
+			Status = DepartmentApiKeyAuthenticationStatus.Success,
+			ApiKey = new DepartmentApiKey { DepartmentApiKeyId = "key-1", Name = "CAD Sync" },
+			Department = new Department { DepartmentId = DepartmentId, Name = "Cedar Valley Fire & Rescue", ManagingUserId = OwnerId },
+			Scopes = [DepartmentApiKeyScopes.CallsRead]
+		});
+		HostedDispatchLanguageApprovalActor.FromPrincipal(new ClaimsPrincipal(apiKeyIdentity), HostedDispatchLanguageApprovalSurface.Api)
+			.Should().BeNull();
+
+		var serviceAccount = new ClaimsIdentity("SystemApiKey");
+		ClaimsLogic.AddGeneralClaims(serviceAccount, "owner", OwnerId, "Managing Member", DepartmentId,
+			"Cedar Valley Fire & Rescue", "owner@example.com", new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc));
+		serviceAccount.AddClaim(new Claim(ResgridClaimTypes.Data.ServiceAccount, "true"));
+		HostedDispatchLanguageApprovalActor.FromPrincipal(new ClaimsPrincipal(serviceAccount), HostedDispatchLanguageApprovalSurface.Api)
+			.Should().BeNull();
+	}
+
+	[Test]
+	public async Task HasWithdrawalSinceAsync_handles_max_revision_without_overflow()
+	{
+		var seenBeforeRevision = new List<int?>();
+		_repository.Setup(r => r.ReadAsync(DepartmentId, It.IsAny<int?>(), It.IsAny<int>(), Stop))
+			.Callback<int, int?, int, CancellationToken>((_, before, _, _) => seenBeforeRevision.Add(before))
+			.ReturnsAsync([]);
+
+		(await _service.HasWithdrawalSinceAsync(DepartmentId, int.MaxValue - 1, int.MaxValue, Stop)).Should().BeTrue();
+		seenBeforeRevision.Should().Equal([null]);
 	}
 
 	private static void Publish(HostedDispatchLanguageQualification qualification) =>

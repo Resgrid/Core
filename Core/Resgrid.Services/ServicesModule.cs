@@ -421,7 +421,7 @@ namespace Resgrid.Services
 			builder.RegisterType<Resgrid.Services.Wellness.MemberHealthService>().As<IMemberHealthService>().InstancePerLifetimeScope();
 			// Training T2 LMS courses and assessments, A1 Academy
 			builder.RegisterType<LmsGateService>().As<ILmsGateService>().InstancePerLifetimeScope();
-			builder.RegisterType<LmsEntitlementService>().As<ILmsEntitlementService>().InstancePerLifetimeScope();
+			builder.RegisterType<LmsEntitlementService>().As<ILmsEntitlementService>().As<IAcademyEntitlementService>().InstancePerLifetimeScope();
 			builder.RegisterType<LmsCourseService>().As<ILmsCourseService>().InstancePerLifetimeScope();
 			builder.RegisterType<LmsQuestionBankService>().As<ILmsQuestionBankService>().InstancePerLifetimeScope();
 			builder.RegisterType<LmsLearnerService>().As<ILmsLearnerService>().As<ILmsCourseResults>().InstancePerLifetimeScope();

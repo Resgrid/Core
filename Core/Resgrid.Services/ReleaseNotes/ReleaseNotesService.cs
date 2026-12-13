@@ -9,7 +9,6 @@ using System.Threading.Tasks;
 using Resgrid.Config;
 using Resgrid.Framework;
 using Resgrid.Model.Academy;
-using Resgrid.Model.Lms;
 using Resgrid.Model.Providers;
 using Resgrid.Model.ReleaseNotes;
 using Resgrid.Model.Repositories;
@@ -18,7 +17,7 @@ using Resgrid.Model.Services;
 namespace Resgrid.Services.ReleaseNotes;
 
 public sealed class ReleaseNotesService(IReleaseNotesRepository repository, IAcademyGuidanceStatesRepository states,
-	ILmsEntitlementService entitlements, ICacheProvider cache) : IReleaseNotesService
+	IAcademyEntitlementService entitlements, ICacheProvider cache) : IReleaseNotesService
 {
 	public static bool IsMode(string mode) => string.Equals(ReleaseNotesConfig.Mode, mode, StringComparison.OrdinalIgnoreCase);
 	public static bool Enabled => ReleaseNotesConfig.UseCatalog &&

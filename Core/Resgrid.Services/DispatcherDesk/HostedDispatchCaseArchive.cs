@@ -321,12 +321,23 @@ public sealed class HostedDispatchCaseArchive(IHostedDispatchEvidenceRetentionSe
 		foreach (var prefix in new[] { "intakeEvidenceReview/", "siteHandoff/", "recognitionTerms/" })
 			await foreach (var row in RowsAsync(department, callId, prefix, token))
 			{
+				if (!IsSafeReviewSubjectKey(prefix, row.SubjectKey) || row.Revision <= 0)
+					throw new CryptographicException("Invalid archived review evidence.");
 				var plain = encryption.Decrypt(row.Evidence);
 				var json = plain?.IndexOf('{') ?? -1;
 				if (json < 0 || !plain.StartsWith("resgrid-", StringComparison.Ordinal))
 					throw new CryptographicException("Invalid archived review evidence.");
 				await archive.BytesAsync($"{row.SubjectKey}/{row.Revision}.json", System.Text.Encoding.UTF8.GetBytes(plain[json..]));
 			}
+	}
+
+	private static bool IsSafeReviewSubjectKey(string prefix, string subjectKey)
+	{
+		if (subjectKey == null || !subjectKey.StartsWith(prefix, StringComparison.Ordinal))
+			return false;
+		var suffix = subjectKey[prefix.Length..];
+		return suffix.Length is > 0 and <= 128 &&
+			suffix.All(ch => char.IsAsciiLetterOrDigit(ch) || ch is '-' or '_');
 	}
 
 	private async IAsyncEnumerable<HostedDispatchLanguageEvidenceRow> RowsAsync(int department, int callId, string prefix,

@@ -23,6 +23,8 @@ public sealed class HostedDispatchLanguageApprovalsRepository(IConnectionProvide
 	public async Task<IReadOnlyList<HostedDispatchLanguageApprovalRow>> ReadAsync(int departmentId, int? beforeRevision, int limit,
 		CancellationToken cancellationToken)
 	{
+		if (departmentId <= 0)
+			return [];
 		var paging = IsPostgres ? $"LIMIT {P}Limit" : $"OFFSET 0 ROWS FETCH NEXT {P}Limit ROWS ONLY";
 		var before = beforeRevision.HasValue ? $"AND {Col("Revision")} < {P}Before" : "";
 		var sql = $"""
@@ -32,8 +34,6 @@ public sealed class HostedDispatchLanguageApprovalsRepository(IConnectionProvide
 			""";
 		var rows = await QueryAsync<HostedDispatchLanguageApprovalRow>(sql,
 			new { DepartmentId = departmentId, Before = beforeRevision, Limit = Math.Clamp(limit, 1, 50) }, cancellationToken);
-		if (departmentId <= 0)
-			return rows.ToList();
 		var snapshot = await HostedEvidenceRetentionJournal.ReadAsync(departmentId, cancellationToken);
 		return rows.Concat((snapshot?.WithdrawnApprovals ?? []).Where(row => !beforeRevision.HasValue || row.Revision < beforeRevision.Value))
 			.GroupBy(row => row.Revision).Select(group => group.Last()).OrderByDescending(row => row.Revision).Take(Math.Clamp(limit, 1, 50)).ToList();
@@ -48,6 +48,8 @@ public sealed class HostedDispatchLanguageApprovalsRepository(IConnectionProvide
 
 	public async Task<HostedDispatchLanguageDelegation> ReadDelegationAsync(int departmentId, int departmentMemberId, CancellationToken token)
 	{
+		if (departmentId <= 0 || departmentMemberId <= 0)
+			return null;
 		var paging = IsPostgres ? "LIMIT 1" : "OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY";
 		var local = await QueryFirstOrDefaultAsync<HostedDispatchLanguageDelegation>($"""
 			SELECT {Cols("DepartmentId", "DepartmentMemberId", "Revision", "Active", "GrantedBy", "RecordedOnUtc")}
@@ -61,6 +63,8 @@ public sealed class HostedDispatchLanguageApprovalsRepository(IConnectionProvide
 
 	public async Task<IReadOnlyList<HostedDispatchLanguageDelegation>> ReadLatestDelegationsAsync(int departmentId, CancellationToken token)
 	{
+		if (departmentId <= 0)
+			return [];
 		var stored = (await QueryAsync<HostedDispatchLanguageDelegation>($"""
 			SELECT {Cols("DepartmentId", "DepartmentMemberId", "Revision", "Active", "GrantedBy", "RecordedOnUtc")}
 			FROM {Tbl(Delegations)} g WHERE g.{Col("DepartmentId")} = {P}DepartmentId
@@ -68,8 +72,6 @@ public sealed class HostedDispatchLanguageApprovalsRepository(IConnectionProvide
 					WHERE newer.{Col("DepartmentId")} = g.{Col("DepartmentId")}
 						AND newer.{Col("DepartmentMemberId")} = g.{Col("DepartmentMemberId")} AND newer.{Col("Revision")} > g.{Col("Revision")})
 			""", new { DepartmentId = departmentId }, token)).ToList();
-		if (departmentId <= 0)
-			return stored;
 		var snapshot = await HostedEvidenceRetentionJournal.ReadAsync(departmentId, token);
 		if (snapshot?.RevokedDelegations is not { Length: > 0 })
 			return stored;

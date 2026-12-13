@@ -31,9 +31,9 @@ public sealed class ReviewedSmsDeliveryService(IHostedDispatchLanguageEvidenceRe
 
 	public async Task<Uri> PrepareMessageAsync(int departmentId, string recipient, int? callId, string conversationId, string messageId, CancellationToken token)
 	{
-		var id = Guid.Parse(messageId).ToString("N");
-		if (!CanTrack(departmentId, recipient))
+		if (!Guid.TryParse(messageId, out var parsed) || !CanTrack(departmentId, recipient))
 			return null;
+		var id = parsed.ToString("N");
 		if (!await SaveAttemptAsync(departmentId, recipient, callId, conversationId, id, token))
 			throw new InvalidOperationException("This SMS delivery attempt is already recorded or could not be reserved.");
 		return CallbackUrl(departmentId, id);
@@ -55,7 +55,9 @@ public sealed class ReviewedSmsDeliveryService(IHostedDispatchLanguageEvidenceRe
 
 	public async Task RecordSubmissionAsync(int departmentId, string messageId, IntakeSmsSendResult result, CancellationToken token)
 	{
-		var id = Guid.Parse(messageId).ToString("N");
+		if (!Guid.TryParse(messageId, out var parsed) || result == null)
+			return;
+		var id = parsed.ToString("N");
 		var entry = await ReadEntryAsync(departmentId, id, token);
 		if (entry == null)
 			return;
@@ -69,7 +71,11 @@ public sealed class ReviewedSmsDeliveryService(IHostedDispatchLanguageEvidenceRe
 	public async Task<IReadOnlyDictionary<string, ReviewedSmsDeliveryState>> ReadMessagesAsync(int departmentId, IEnumerable<string> messageIds,
 		CancellationToken token)
 	{
-		var keys = messageIds.Where(value => Guid.TryParse(value, out _)).Select(value => Key(Guid.Parse(value).ToString("N"))).ToArray();
+		var keys = (messageIds ?? [])
+			.Select(value => Guid.TryParse(value, out var parsed) ? Key(parsed.ToString("N")) : null)
+			.Where(key => key != null)
+			.Distinct(StringComparer.Ordinal)
+			.ToArray();
 		var statuses = new Dictionary<string, ReviewedSmsDeliveryState>();
 		if (keys.Length == 0)
 			return statuses;

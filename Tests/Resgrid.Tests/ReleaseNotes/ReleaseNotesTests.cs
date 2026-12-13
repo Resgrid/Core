@@ -133,7 +133,7 @@ public sealed class ReleaseNotesTests
 		};
 		var repo = new Mock<IReleaseNotesRepository>();
 		repo.Setup(x => x.ReadAsync(false, It.IsAny<CancellationToken>())).ReturnsAsync(new ReleaseNoteEdition(7, [note]));
-		var service = new ReleaseNotesService(repo.Object, Mock.Of<IAcademyGuidanceStatesRepository>(), Mock.Of<ILmsEntitlementService>(), Mock.Of<ICacheProvider>());
+		var service = new ReleaseNotesService(repo.Object, Mock.Of<IAcademyGuidanceStatesRepository>(), Mock.Of<IAcademyEntitlementService>(), Mock.Of<ICacheProvider>());
 
 		var publicHistory = await service.GetPublicHistoryAsync("en", default);
 		Assert.That(publicHistory.Generation, Is.EqualTo(7));
@@ -177,7 +177,7 @@ public sealed class ReleaseNotesTests
 		};
 		var repo = new Mock<IReleaseNotesRepository>();
 		repo.Setup(x => x.ReadAsync(false, It.IsAny<CancellationToken>())).ReturnsAsync(new ReleaseNoteEdition(3, [secRelease, maintRelease, otaRelease]));
-		var service = new ReleaseNotesService(repo.Object, Mock.Of<IAcademyGuidanceStatesRepository>(), Mock.Of<ILmsEntitlementService>(), Mock.Of<ICacheProvider>());
+		var service = new ReleaseNotesService(repo.Object, Mock.Of<IAcademyGuidanceStatesRepository>(), Mock.Of<IAcademyEntitlementService>(), Mock.Of<ICacheProvider>());
 
 		var nativeUpdate = await service.GetUpdateAsync(new(ReleaseProduct.Omni, "responder", "ios", "2026.12.1", "2026.12.1", "production", "fp-old"), default);
 		Assert.That(nativeUpdate, Is.Not.Null);
@@ -232,7 +232,7 @@ public sealed class ReleaseNotesTests
 			.Returns(Task.CompletedTask);
 		var states = new Mock<IAcademyGuidanceStatesRepository>();
 		states.Setup(x => x.GetForUserAsync(7, "user-1", It.IsAny<CancellationToken>())).ReturnsAsync([]);
-		var service = new ReleaseNotesService(repo.Object, states.Object, Mock.Of<ILmsEntitlementService>(), Mock.Of<ICacheProvider>());
+		var service = new ReleaseNotesService(repo.Object, states.Object, Mock.Of<IAcademyEntitlementService>(), Mock.Of<ICacheProvider>());
 
 		var update = await service.GetCoreUpdateAsync(default);
 		Assert.That(update, Is.Not.Null);
@@ -266,7 +266,7 @@ public sealed class ReleaseNotesTests
 		repo.Setup(x => x.GetGenerationAsync(It.IsAny<CancellationToken>())).ReturnsAsync(4);
 		repo.Setup(x => x.ReadAsync(false, It.IsAny<CancellationToken>())).ReturnsAsync(new ReleaseNoteEdition(4, []));
 
-		var service = new ReleaseNotesService(repo.Object, Mock.Of<IAcademyGuidanceStatesRepository>(), Mock.Of<ILmsEntitlementService>(), cache.Object);
+		var service = new ReleaseNotesService(repo.Object, Mock.Of<IAcademyGuidanceStatesRepository>(), Mock.Of<IAcademyEntitlementService>(), cache.Object);
 		var version = await service.GetCurrentCoreReleaseAsync(default);
 		Assert.That(version, Is.Null);
 		Assert.That(requestedKey, Is.EqualTo("ReleaseNotes_All:us-prod-1:restricted:Author:4"));

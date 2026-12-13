@@ -6,14 +6,17 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Moq;
 using NUnit.Framework;
 using Resgrid.Framework;
 using Resgrid.Model;
 using Resgrid.Model.Repositories;
 using Resgrid.Model.Services;
+using Resgrid.Providers.Claims;
 using Resgrid.Services;
 using Resgrid.Web.Services.Controllers.v4;
+using WebHostedDispatchLanguageController = Resgrid.Web.Areas.User.Controllers.HostedDispatchLanguageController;
 using Sentry;
 
 namespace Resgrid.Tests.Intake;
@@ -172,5 +175,45 @@ public class MultilingualPrivacyAndAuthRegressionTests
 		(await controller.RedactedArchive(1, CancellationToken.None)).Should().BeOfType<ForbidResult>();
 		(await controller.SiteHandoff(1, CancellationToken.None)).Should().BeOfType<ForbidResult>();
 		(await controller.WriteSiteHandoff(1, null, CancellationToken.None)).Should().BeOfType<ForbidResult>();
+	}
+
+	[Test]
+	public async Task Web_HostedDispatchLanguageController_Index_renders_view_for_user_with_standard_Resgrid_claims()
+	{
+		var expectedActor = new HostedDispatchLanguageApprovalActor(12, "owner-1", HostedDispatchLanguageApprovalSurface.Web);
+		var expectedState = new HostedDispatchLanguageApprovalState(1, "+15555550100",
+			HostedDispatchLanguagePurposes.WrittenTranslation, HostedDispatchLanguagePurposes.WrittenTranslation, []);
+
+		var approvals = new Mock<IHostedDispatchLanguageApprovalService>();
+		approvals.Setup(x => x.GetAsync(null, It.IsAny<string>(), It.IsAny<CancellationToken>()))
+			.ReturnsAsync(HostedDispatchLanguageApprovalResult<HostedDispatchLanguageApprovalState>.Refused(HostedDispatchLanguageApprovalError.Forbidden));
+		approvals.Setup(x => x.GetAsync(expectedActor, It.IsAny<string>(), It.IsAny<CancellationToken>()))
+			.ReturnsAsync(HostedDispatchLanguageApprovalResult<HostedDispatchLanguageApprovalState>.Ok(expectedState));
+
+		var identity = new ClaimsIdentity("Cookies");
+		ClaimsLogic.AddGeneralClaims(identity, "owner", "owner-1", "Owner Name", 12,
+			"Cedar Valley Fire & Rescue", "owner@example.com", new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc));
+
+		var httpContext = new DefaultHttpContext { User = new ClaimsPrincipal(identity) };
+		var controller = new WebHostedDispatchLanguageController(
+			approvals.Object,
+			Mock.Of<IHostedDispatchVoiceProfileService>(),
+			Mock.Of<IHostedDispatchVoiceIntakeService>(),
+			Mock.Of<IHostedDispatchCaptionArchive>(),
+			Mock.Of<IHostedDispatchSmsConsentService>(),
+			Mock.Of<IReporterSiteDirectoryService>(),
+			Mock.Of<IHostedDispatchEvidenceRetentionService>(),
+			Mock.Of<IHostedDispatchCaseArchive>(),
+			Mock.Of<IHostedCarrierRecordingRepository>(),
+			Mock.Of<IHostedEvidenceLifecycleRepository>(),
+			Mock.Of<IHostedDispatchIntakeHistoryService>(),
+			Mock.Of<IHostedDispatchUsage>())
+		{
+			ControllerContext = new ControllerContext { HttpContext = httpContext },
+			TempData = new TempDataDictionary(httpContext, Mock.Of<ITempDataProvider>())
+		};
+
+		var result = await controller.Index(CancellationToken.None);
+		result.Should().BeOfType<ViewResult>().Which.Model.Should().Be(expectedState);
 	}
 }

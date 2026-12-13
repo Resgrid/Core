@@ -75,7 +75,7 @@ public sealed class HostedDispatchLanguageApprovalService(IDepartmentsService de
 			return false;
 		try
 		{
-			int? cursor = upToRevision + 1;
+			int? cursor = upToRevision == int.MaxValue ? null : upToRevision + 1;
 			var expected = upToRevision;
 			while (expected > sinceRevision)
 			{

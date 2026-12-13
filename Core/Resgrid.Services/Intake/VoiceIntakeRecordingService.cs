@@ -76,12 +76,12 @@ namespace Resgrid.Services.Intake
 				if (session == null || session.DepartmentId != number.DepartmentId || session.RecordingState != (int)VoiceIntakeRecordingStates.None)
 					return false;
 
-				// One start per call: a Twilio retry of the gate webhook (or a second press) finds the session Requested already.
-				if (!await _sessions.TryBeginRecordingAsync(callSid, CancellationToken.None))
-					return false;
-
 				var leg = Leg(accountSid, session);
 				if (!await _manifest.AuthorizeLegAsync(leg, CancellationToken.None))
+					return false;
+
+				// One start per call: a Twilio retry of the gate webhook (or a second press) finds the session Requested already.
+				if (!await _sessions.TryBeginRecordingAsync(callSid, CancellationToken.None))
 					return false;
 
 				string recordingSid;

@@ -60,8 +60,11 @@ public sealed record HostedDispatchLanguageApprovalActor(int DepartmentId, strin
 {
 	public static HostedDispatchLanguageApprovalActor FromPrincipal(ClaimsPrincipal principal, HostedDispatchLanguageApprovalSurface surface)
 	{
+		// Resgrid stores the department name in ClaimTypes.Actor (ClaimsLogic.AddGeneralClaims / ClaimsAuthorizationHelper.GetDepartmentName),
+		// so delegation and non-interactive caller checks must inspect ClaimsIdentity.Actor and explicit claim types instead.
 		if (principal?.Identity?.IsAuthenticated != true || principal.Identities.Any(identity => identity.Actor != null) ||
-			principal.HasClaim(claim => claim.Type is "act" or "impersonator" or "impersonated" or ClaimTypes.Actor))
+			principal.HasClaim(claim => claim.Type is "act" or "impersonator" or "impersonated" or DepartmentApiKeyScopes.KeyIdClaimType ||
+				(claim.Type == "ServiceAccount" && string.Equals(claim.Value, "true", StringComparison.OrdinalIgnoreCase))))
 			return null;
 
 		return int.TryParse(principal.FindFirst(ClaimTypes.PrimaryGroupSid)?.Value, out var departmentId)

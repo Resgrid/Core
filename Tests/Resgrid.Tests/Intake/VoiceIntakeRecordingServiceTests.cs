@@ -902,6 +902,24 @@ namespace Resgrid.Tests.Intake
 		}
 
 		/// <summary>The recording half of the sessions repository, in memory, with the SQL's conditional semantics.</summary>
+		[Test]
+		public async Task StartAsync_leaves_session_unstarted_when_leg_authorization_fails_so_retry_succeeds()
+		{
+			var session = Session(VoiceIntakeSteps.Nature);
+			_manifest.RejectAuthorization = true;
+
+			(await _service.StartAsync(_number, CallSid)).Should().BeFalse();
+			_sessions.Rows.Single(r => r.VoiceIntakeSessionId == session.VoiceIntakeSessionId)
+				.RecordingState.Should().Be((int)VoiceIntakeRecordingStates.None);
+			_provider.Verify(p => p.StartCallRecordingAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+
+			_manifest.RejectAuthorization = false;
+			(await _service.StartAsync(_number, CallSid)).Should().BeTrue();
+			_sessions.Rows.Single(r => r.VoiceIntakeSessionId == session.VoiceIntakeSessionId)
+				.RecordingState.Should().Be((int)VoiceIntakeRecordingStates.Requested);
+			_provider.Verify(p => p.StartCallRecordingAsync(CallSid, It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Once);
+		}
+
 		private sealed class FakeManifest(FakeSessions sessions) : IVoiceCarrierRecordingRepository
 		{
 			private readonly Dictionary<(string, string), VoiceCarrierRecordingLeg> _legs = new();
@@ -909,9 +927,12 @@ namespace Resgrid.Tests.Intake
 			public List<VoiceCarrierRecording> Rows { get; } = new();
 			public int? RecoveredCallId { get; set; }
 			public bool Held { get; set; }
+			public bool RejectAuthorization { get; set; }
 
 			public Task<bool> AuthorizeLegAsync(VoiceCarrierRecordingLeg leg, CancellationToken token)
 			{
+				if (RejectAuthorization)
+					return Task.FromResult(false);
 				_legs.TryAdd((leg.AccountSid, leg.CallSid), leg);
 				return Task.FromResult(true);
 			}

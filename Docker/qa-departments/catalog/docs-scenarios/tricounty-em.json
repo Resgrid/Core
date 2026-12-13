@@ -1,0 +1,67 @@
+{
+  "id": "tricounty-em",
+  "name": "Tri-County Emergency Management",
+  "purpose": "Anonymized Emergency Management EOC & Industrial Response showcase department.",
+  "covers": ["emergency management", "eoc", "ics", "weather alerts", "resource orders"],
+  "department": {
+    "type": "Emergency Management",
+    "timeZone": "Central Standard Time",
+    "use24HourTime": true,
+    "address": { "address1": "100 Civic Emergency Ctr", "city": "Riverbend", "state": "IA", "postalCode": "50309", "country": "United States" },
+    "location": [41.5868, -93.6250]
+  },
+  "settings": { "personnelSortOrder": "group", "unitsSortOrder": "name", "callsSortOrder": "priority", "disableAutoAvailable": true },
+  "groups": [
+    { "name": "County EOC", "type": "station", "location": [41.5868, -93.6250], "address": { "address1": "100 Civic Emergency Ctr", "city": "Riverbend", "state": "IA", "postalCode": "50309", "country": "United States" } },
+    { "name": "Operations Section", "type": "organizational" },
+    { "name": "Planning Section", "type": "organizational" },
+    { "name": "Logistics Section", "type": "organizational" }
+  ],
+  "roles": [
+    { "name": "EOC Manager", "description": "Emergency operations coordinator" },
+    { "name": "Planning Chief", "description": "Situation and IAP lead" },
+    { "name": "Logistics Chief", "description": "Resource ordering and staging" },
+    { "name": "Hazmat Specialist", "description": "Industrial and chemical response" }
+  ],
+  "ranks": [{ "name": "Director", "code": "DIR", "color": "#b91c1c" }],
+  "people": [
+    { "persona": "admin", "username": "tcem.lhart", "email": "lhart@tricountyem.example", "first": "Laura", "last": "Hart", "admin": true, "group": "County EOC", "groupAdmin": true, "roles": ["EOC Manager"], "rank": "Director", "status": "onScene", "staffing": "onShift", "statusCall": "flood-eoc", "mobile": "5155550140" },
+    { "persona": "officer", "username": "tcem.bstone", "email": "bstone@tricountyem.example", "first": "Brian", "last": "Stone", "group": "Planning Section", "roles": ["Planning Chief"], "status": "onScene", "staffing": "onShift", "statusCall": "flood-eoc" },
+    { "username": "tcem.klee", "email": "klee@tricountyem.example", "first": "Kira", "last": "Lee", "group": "Logistics Section", "roles": ["Logistics Chief", "Hazmat Specialist"], "status": "available", "staffing": "onShift" }
+  ],
+  "unitTypes": [
+    { "name": "Mobile Command Post", "class": "command" },
+    { "name": "Hazmat Trailer", "class": "hazmat" }
+  ],
+  "units": [
+    { "name": "EOC Mobile 1", "type": "Mobile Command Post", "station": "County EOC", "status": "onScene", "statusCall": "flood-eoc", "location": [41.5880, -93.6210], "roles": ["EOC Manager", "Planning Chief"], "crew": [{ "person": "admin", "role": "EOC Manager" }] },
+    { "name": "Hazmat Support 1", "type": "Hazmat Trailer", "station": "County EOC", "status": "available", "location": [41.5868, -93.6250], "roles": ["Hazmat Specialist"] }
+  ],
+  "callTypes": [
+    { "name": "EOC Activation - Severe Weather", "class": "disasterWeather" },
+    { "name": "Industrial Hazmat Release", "class": "hazmat" }
+  ],
+  "calls": [
+    {
+      "key": "flood-eoc", "name": "Level 2 EOC Activation - Riverbend Flood Watch", "nature": "Cedar River projected to exceed flood stage by 22:00; sandbagging and shelter standby initiated.",
+      "type": "EOC Activation - Severe Weather", "priority": "high", "state": "active", "loggedOn": "-30m",
+      "address": "100 Civic Emergency Ctr, Riverbend, IA 50309", "location": [41.5868, -93.6250], "number": "EOC-26-09",
+      "dispatch": { "units": ["EOC Mobile 1"], "groups": ["County EOC", "Planning Section"], "people": ["admin", "officer"] }
+    }
+  ],
+  "messages": [],
+  "notes": [{ "by": "admin", "title": "Operational Period 1 Briefing", "body": "<p>Next ICS-202 objectives briefing at 18:00 in EOC Main Room.</p>", "category": "Briefings" }],
+  "calendar": [],
+  "shifts": [],
+  "contacts": [{ "key": "state", "company": "State Emergency Management Desk", "email": "watch@stateem.example", "office": "5155550199" }],
+  "poiCapabilities": ["Red Cross Shelter", "Generator Backup"],
+  "poiTypes": [{ "name": "Emergency Shelters", "color": "#16a34a", "destination": true, "pois": [{ "name": "Riverbend High School Shelter", "location": [41.5960, -93.6380], "capabilities": ["Red Cross Shelter", "Generator Backup"] }] }],
+  "protocols": [],
+  "callTemplates": [],
+  "callNoteTemplates": [],
+  "checkInTimers": [],
+  "trainings": [],
+  "documents": [],
+  "seats": { "workforcePro": "all", "lms": "all" },
+  "flags": { "profile": "all-on" }
+}

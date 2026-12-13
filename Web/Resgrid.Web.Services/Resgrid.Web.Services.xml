@@ -30368,6 +30368,12 @@
         <member name="M:Resgrid.Web.Services.Helpers.LmsMediaLinks.NormalizeLocale(System.String)">
             <summary>A caption locale as the media service stores it (ASCII letters, digits and '-', at most 16), lower case; null otherwise.</summary>
         </member>
+        <member name="T:Resgrid.Web.Services.Helpers.OidcServerCertificates">
+            <summary>
+            Registers the configured OpenIddict X.509 encryption and signing certificates, including optional previous
+            certificates for zero-downtime key rollover (shared by Startup and tests).
+            </summary>
+        </member>
         <member name="T:Resgrid.Web.Services.Helpers.ProtectedWorkflowCallerHelper">
             <summary>
             Who is calling a Protected Workflows v4 command. Approve, renew and the department toggle refuse any caller that
@@ -30983,6 +30989,91 @@
         </member>
         <member name="T:Resgrid.Web.Helpers.LocationHistoryResultBuilder">
             <summary>Shapes a <see cref="T:Resgrid.Model.CallLocationHistoryResult"/> for the v4 API, through the attended protected read.</summary>
+        </member>
+        <member name="T:Resgrid.Web.Helpers.ResilientRedisHubLifetimeManager`1">
+            <summary>
+            Wraps ASP.NET Core's <see cref="T:Microsoft.AspNetCore.SignalR.StackExchangeRedis.RedisHubLifetimeManager`1"/> so an unreachable Redis server at startup
+            cannot leak an <see cref="T:System.Threading.Tasks.UnobservedTaskExceptionEventArgs"/> or leave the backplane permanently half-subscribed.
+            </summary>
+            <remarks>
+            <see cref="T:Microsoft.AspNetCore.SignalR.StackExchangeRedis.RedisHubLifetimeManager`1"/> calls its private <c>EnsureRedisServerConnection()</c> fire-and-forget
+            from its constructor without observing the returned <see cref="T:System.Threading.Tasks.Task"/>. When the connection string specifies
+            <c>abortConnect=false</c> and Redis is unreachable, <see cref="M:StackExchange.Redis.ConnectionMultiplexer.ConnectAsync(System.String,System.IO.TextWriter)"/> returns a
+            disconnected multiplexer, <c>RedisHubLifetimeManager</c> caches it in <c>_redisServerConnection</c>, and
+            <c>SubscribeToAll()</c> then times out in the StackExchange.Redis backlog — firing <c>UnobservedTaskException</c>
+            on GC while permanently skipping the remaining channel subscriptions (<c>GroupManagement</c>, <c>Ack</c>,
+            <c>ReturnResults</c>) even after Redis recovers. This wrapper connects first with <c>AbortOnConnectFail = true</c>
+            inside an observed try/catch with backoff, and constructs <see cref="T:Microsoft.AspNetCore.SignalR.StackExchangeRedis.RedisHubLifetimeManager`1"/> only once a
+            live, connected multiplexer is available.
+            </remarks>
+        </member>
+        <member name="M:Resgrid.Web.Helpers.ResilientRedisHubLifetimeManager`1.#ctor(Microsoft.Extensions.Logging.ILogger{Resgrid.Web.Helpers.ResilientRedisHubLifetimeManager{`0}},Microsoft.Extensions.Logging.ILogger{Microsoft.AspNetCore.SignalR.StackExchangeRedis.RedisHubLifetimeManager{`0}},Microsoft.Extensions.Options.IOptions{Microsoft.AspNetCore.SignalR.StackExchangeRedis.RedisOptions},Microsoft.AspNetCore.SignalR.IHubProtocolResolver,Microsoft.Extensions.Options.IOptions{Microsoft.AspNetCore.SignalR.HubOptions},Microsoft.Extensions.Options.IOptions{Microsoft.AspNetCore.SignalR.HubOptions{`0}})">
+            <summary>
+            Initializes a new instance of <see cref="T:Resgrid.Web.Helpers.ResilientRedisHubLifetimeManager`1"/> and starts an
+            observed background connection warmup.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Helpers.ResilientRedisHubLifetimeManager`1.OnConnectedAsync(Microsoft.AspNetCore.SignalR.HubConnectionContext)">
+            <inheritdoc />
+        </member>
+        <member name="M:Resgrid.Web.Helpers.ResilientRedisHubLifetimeManager`1.OnDisconnectedAsync(Microsoft.AspNetCore.SignalR.HubConnectionContext)">
+            <inheritdoc />
+        </member>
+        <member name="M:Resgrid.Web.Helpers.ResilientRedisHubLifetimeManager`1.SendAllAsync(System.String,System.Object[],System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Resgrid.Web.Helpers.ResilientRedisHubLifetimeManager`1.SendAllExceptAsync(System.String,System.Object[],System.Collections.Generic.IReadOnlyList{System.String},System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Resgrid.Web.Helpers.ResilientRedisHubLifetimeManager`1.SendConnectionAsync(System.String,System.String,System.Object[],System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Resgrid.Web.Helpers.ResilientRedisHubLifetimeManager`1.SendConnectionsAsync(System.Collections.Generic.IReadOnlyList{System.String},System.String,System.Object[],System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Resgrid.Web.Helpers.ResilientRedisHubLifetimeManager`1.SendGroupAsync(System.String,System.String,System.Object[],System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Resgrid.Web.Helpers.ResilientRedisHubLifetimeManager`1.SendGroupsAsync(System.Collections.Generic.IReadOnlyList{System.String},System.String,System.Object[],System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Resgrid.Web.Helpers.ResilientRedisHubLifetimeManager`1.SendGroupExceptAsync(System.String,System.String,System.Object[],System.Collections.Generic.IReadOnlyList{System.String},System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Resgrid.Web.Helpers.ResilientRedisHubLifetimeManager`1.SendUserAsync(System.String,System.String,System.Object[],System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Resgrid.Web.Helpers.ResilientRedisHubLifetimeManager`1.SendUsersAsync(System.Collections.Generic.IReadOnlyList{System.String},System.String,System.Object[],System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Resgrid.Web.Helpers.ResilientRedisHubLifetimeManager`1.AddToGroupAsync(System.String,System.String,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Resgrid.Web.Helpers.ResilientRedisHubLifetimeManager`1.RemoveFromGroupAsync(System.String,System.String,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Resgrid.Web.Helpers.ResilientRedisHubLifetimeManager`1.InvokeConnectionAsync``1(System.String,System.String,System.Object[],System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:Resgrid.Web.Helpers.ResilientRedisHubLifetimeManager`1.SetConnectionResultAsync(System.String,Microsoft.AspNetCore.SignalR.Protocol.CompletionMessage)">
+            <inheritdoc />
+        </member>
+        <member name="M:Resgrid.Web.Helpers.ResilientRedisHubLifetimeManager`1.TryGetReturnType(System.String,System.Type@)">
+            <inheritdoc />
+        </member>
+        <member name="M:Resgrid.Web.Helpers.ResilientRedisHubLifetimeManager`1.Dispose">
+            <inheritdoc />
+        </member>
+        <member name="T:Resgrid.Web.Helpers.SignalRRedisBackplaneExtensions">
+            <summary>
+            Extension methods for registering the resilient StackExchange.Redis SignalR backplane.
+            </summary>
+        </member>
+        <member name="M:Resgrid.Web.Helpers.SignalRRedisBackplaneExtensions.AddResilientStackExchangeRedis(Microsoft.AspNetCore.SignalR.ISignalRServerBuilder,System.String,System.Action{Microsoft.AspNetCore.SignalR.StackExchangeRedis.RedisOptions})">
+            <summary>
+            Registers <see cref="T:Resgrid.Web.Helpers.ResilientRedisHubLifetimeManager`1"/> when <paramref name="redisConnectionString"/>
+            is configured; leaves SignalR on its default in-memory lifetime manager when blank.
+            </summary>
         </member>
         <member name="T:System.Text.RegularExpressions.Generated.SecretPattern_0">
             <summary>Custom <see cref="T:System.Text.RegularExpressions.Regex"/>-derived type for the SecretPattern method.</summary>

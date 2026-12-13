@@ -19,16 +19,17 @@ namespace Resgrid.Services.CallEmailTemplates
 			if (email == null)
 				return null;
 
-			if (String.IsNullOrEmpty(email.Body))
+			if (String.IsNullOrEmpty(email.Body) && String.IsNullOrEmpty(email.TextBody))
 				return null;
 
 			if (String.IsNullOrEmpty(email.Subject))
 				return null;
 
-			string[] lines = email.TextBody.Split(new[] { "\r\n", "\r", "\n" }, StringSplitOptions.None);
+			string body = !String.IsNullOrEmpty(email.TextBody) ? email.TextBody : email.Body;
+			string[] lines = body.Split(new[] { "\r\n", "\r", "\n" }, StringSplitOptions.None);
 
 			Call c = new Call();
-			c.Notes = email.TextBody;
+			c.Notes = body;
 			c.Name = email.Subject.Replace("Automatic R&R Notification:", "").Replace("Fw:", "").Replace("FW:", "").Replace("fw:", "").Trim();
 			c.LoggedOn = DateTime.UtcNow;
 			c.Priority = priority;
@@ -138,8 +139,12 @@ namespace Resgrid.Services.CallEmailTemplates
 
 			if (!String.IsNullOrWhiteSpace(incidentNumber))
 			{
-				var strippedIncidentNumber = incidentNumber.Replace("00117", "").Remove(0, 5).TrimStart(char.Parse("0")).Trim();
-				return strippedIncidentNumber;
+				var withoutAgency = incidentNumber.Replace("00117", "");
+				if (withoutAgency.Length < 5)
+					return null;
+
+				var strippedIncidentNumber = withoutAgency.Remove(0, 5).TrimStart(char.Parse("0")).Trim();
+				return String.IsNullOrWhiteSpace(strippedIncidentNumber) ? null : strippedIncidentNumber;
 			}
 
 			return null;

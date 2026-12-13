@@ -1,0 +1,85 @@
+{
+  "id": "apex-security",
+  "name": "Apex Patrol & Security",
+  "purpose": "Anonymized Private Security & Facilities showcase department for setup guide screenshots.",
+  "covers": ["security", "facilities", "client sites", "patrol routes"],
+  "department": {
+    "type": "Security",
+    "timeZone": "Central Standard Time",
+    "use24HourTime": true,
+    "address": { "address1": "500 Commerce Tower", "city": "Oak Park", "state": "TX", "postalCode": "75001", "country": "United States" },
+    "location": [32.9618, -96.8292]
+  },
+  "settings": { "personnelSortOrder": "group", "unitsSortOrder": "name", "callsSortOrder": "priority", "disableAutoAvailable": true },
+  "groups": [
+    { "name": "Client: Horizon Tech Campus", "type": "organizational" },
+    { "name": "Horizon North Building", "type": "station", "parent": "Client: Horizon Tech Campus", "location": [32.9640, -96.8310], "address": { "address1": "510 Innovation Way", "city": "Oak Park", "state": "TX", "postalCode": "75001", "country": "United States" } },
+    { "name": "Lakeside Medical Plaza", "type": "station", "location": [32.9520, -96.8190], "address": { "address1": "1400 Lakeside Blvd", "city": "Oak Park", "state": "TX", "postalCode": "75002", "country": "United States" } }
+  ],
+  "roles": [
+    { "name": "Security Officer", "description": "Patrol and site officer" },
+    { "name": "Site Supervisor", "description": "Client site shift lead" },
+    { "name": "SOC Dispatcher", "description": "Security operations center" }
+  ],
+  "ranks": [{ "name": "Operations Manager", "code": "MGR", "color": "#1d4ed8" }],
+  "statuses": {
+    "units": [
+      {
+        "name": "Patrol Unit Statuses",
+        "unitTypes": ["Patrol Vehicle", "Fixed Post"],
+        "options": [
+          { "text": "On Patrol", "color": "#16a34a", "base": "available" },
+          { "text": "Responding to Alarm", "color": "#2563eb", "base": "responding", "destination": "calls" },
+          { "text": "On Site", "color": "#dc2626", "base": "onScene" },
+          { "text": "Out of Service", "color": "#374151", "base": "unavailable", "note": "required" }
+        ]
+      }
+    ]
+  },
+  "people": [
+    { "persona": "admin", "username": "apex.vgrant", "email": "vgrant@apexsecurity.example", "first": "Victor", "last": "Grant", "admin": true, "group": "Horizon North Building", "groupAdmin": true, "roles": ["Site Supervisor", "SOC Dispatcher"], "rank": "Operations Manager", "status": "available", "staffing": "onShift", "mobile": "2145550120" },
+    { "persona": "member", "username": "apex.sross", "email": "sross@apexsecurity.example", "first": "Sofia", "last": "Ross", "group": "Horizon North Building", "roles": ["Security Officer"], "status": "onScene", "staffing": "onShift", "statusCall": "alarm-gate" },
+    { "username": "apex.tward", "email": "tward@apexsecurity.example", "first": "Trevor", "last": "Ward", "group": "Lakeside Medical Plaza", "roles": ["Security Officer"], "status": "available", "staffing": "onShift" }
+  ],
+  "unitTypes": [
+    { "name": "Patrol Vehicle", "class": "patrol" },
+    { "name": "Fixed Post", "class": "support" }
+  ],
+  "units": [
+    { "name": "Patrol 1", "type": "Patrol Vehicle", "station": "Horizon North Building", "status": "onScene", "statusCall": "alarm-gate", "location": [32.9642, -96.8312], "roles": ["Officer"], "crew": [{ "person": "member", "role": "Officer" }] },
+    { "name": "Post - Lobby Desk", "type": "Fixed Post", "station": "Lakeside Medical Plaza", "status": "available", "location": [32.9520, -96.8190], "roles": ["Officer"], "crew": [{ "person": "Trevor Ward", "role": "Officer" }] }
+  ],
+  "callPriorities": [
+    { "name": "Routine", "color": "#2563eb", "base": "low", "default": true },
+    { "name": "Urgent", "color": "#ea580c", "base": "high" },
+    { "name": "Emergency", "color": "#dc2626", "base": "emergency", "forceNotifyAll": true }
+  ],
+  "callTypes": [
+    { "name": "Alarm Response", "class": "alarm" },
+    { "name": "Escort Request", "class": "serviceCall" },
+    { "name": "Trespass / Suspicious Activity", "class": "lawEnforcement" }
+  ],
+  "calls": [
+    {
+      "key": "alarm-gate", "name": "Perimeter Gate Sensor - Horizon North", "nature": "Loading dock door #3 held open past 21:00 curfew.",
+      "type": "Alarm Response", "priority": "high", "state": "active", "loggedOn": "-11m",
+      "address": "510 Innovation Way, Oak Park, TX 75001", "location": [32.9642, -96.8312], "number": "SEC-301",
+      "dispatch": { "units": ["Patrol 1"], "people": ["member"] }
+    }
+  ],
+  "messages": [],
+  "notes": [{ "by": "admin", "title": "Horizon Tech After-Hours Access", "body": "<p>Verify contractor badge against approved work-order list before unlocking Dock 3.</p>", "category": "Post Orders" }],
+  "calendar": [],
+  "shifts": [],
+  "contacts": [{ "key": "client", "company": "Horizon Tech Facilities", "email": "security-liaison@horizontech.example", "office": "2145550190" }],
+  "poiCapabilities": ["Badge Access", "Alarm Panel"],
+  "poiTypes": [{ "name": "Patrol Checkpoints", "color": "#0284c7", "pois": [{ "name": "Horizon Dock 3 Gate", "location": [32.9642, -96.8312], "capabilities": ["Badge Access", "Alarm Panel"] }] }],
+  "protocols": [],
+  "callTemplates": [],
+  "callNoteTemplates": [],
+  "checkInTimers": [],
+  "trainings": [],
+  "documents": [],
+  "seats": { "workforcePro": "all", "lms": "all" },
+  "flags": { "profile": "all-on" }
+}

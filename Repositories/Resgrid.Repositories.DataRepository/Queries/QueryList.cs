@@ -1,5 +1,6 @@
 ﻿// From https://github.com/grandchamp/Identity.Dapper
 
+using Autofac;
 using Resgrid.Model.Repositories.Queries.Contracts;
 using Microsoft.Extensions.DependencyModel;
 using System;
@@ -7,68 +8,78 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using CommonServiceLocator;
 
 namespace Resgrid.Repositories.DataRepository.Queries
 {
 	public class QueryList : IQueryList
 	{
-		private readonly ConcurrentDictionary<Type, IQuery> _dictionary;
+		private readonly ILifetimeScope _lifetimeScope;
+		private readonly object _sync = new object();
+		private volatile ConcurrentDictionary<Type, IQuery> _dictionary;
 
-		public QueryList()
+		public QueryList(ILifetimeScope lifetimeScope)
 		{
-			_dictionary = new ConcurrentDictionary<Type, IQuery>();
+			_lifetimeScope = lifetimeScope ?? throw new ArgumentNullException(nameof(lifetimeScope));
 		}
 
 		public ConcurrentDictionary<Type, IQuery> RetrieveQueryList()
 		{
-			if (_dictionary.Count == 0)
+			var existing = _dictionary;
+			if (existing != null)
+				return existing;
+
+			lock (_sync)
 			{
-				var platform = Environment.OSVersion.Platform.ToString();
-				var runtimeAssemblyNames = DependencyContext.Default.GetRuntimeAssemblyNames(platform);
+				if (_dictionary != null)
+					return _dictionary;
 
-				var exportedTypes = runtimeAssemblyNames.Select(Assembly.Load)
-														.Where(x => x.FullName.StartsWith("Resgrid.Repositories."))
-														.SelectMany(x => x.ExportedTypes);
+				var built = new ConcurrentDictionary<Type, IQuery>();
+				var assemblies = new HashSet<Assembly> { typeof(QueryList).Assembly };
 
-				foreach (var type in exportedTypes)
+				if (DependencyContext.Default != null)
 				{
+					var platform = Environment.OSVersion.Platform.ToString();
+					foreach (var assemblyName in DependencyContext.Default.GetRuntimeAssemblyNames(platform))
+					{
+						if (assemblyName.Name != null && assemblyName.Name.StartsWith("Resgrid.Repositories.", StringComparison.Ordinal))
+							assemblies.Add(Assembly.Load(assemblyName));
+					}
+				}
+
+				foreach (var type in assemblies.SelectMany(x => x.ExportedTypes))
+				{
+					if (type.IsAbstract || !typeof(IQuery).IsAssignableFrom(type))
+						continue;
+
 					try
 					{
-						var getConstructorParameters = new Func<Type, List<object>>(x =>
-						{
-							var constructorParameters = type.GetTypeInfo()
-															.DeclaredConstructors
-															.FirstOrDefault(y => y.IsPublic)
-															?.GetParameters();
+						var constructorParameters = type.GetTypeInfo()
+							.DeclaredConstructors
+							.FirstOrDefault(y => y.IsPublic)
+							?.GetParameters();
 
-							if (constructorParameters == null)
-								return new List<object>();
+						var parameterList = constructorParameters == null || constructorParameters.Length == 0
+							? Array.Empty<object>()
+							: constructorParameters.Select(p => _lifetimeScope.Resolve(p.ParameterType)).ToArray();
 
-							var parameterList = new List<object>();
-							foreach (var parameter in constructorParameters)
-								parameterList.Add(ServiceLocator.Current.GetInstance(parameter.ParameterType));
-
-							return parameterList;
-						});
-
-						if (typeof(IInsertQuery).IsAssignableFrom(type) && !type.IsAbstract)
-							_dictionary.TryAdd(type, Activator.CreateInstance(type, getConstructorParameters(type).ToArray()) as IInsertQuery);
-						else if (typeof(IDeleteQuery).IsAssignableFrom(type) && !type.IsAbstract)
-							_dictionary.TryAdd(type, Activator.CreateInstance(type, getConstructorParameters(type).ToArray()) as IDeleteQuery);
-						else if (typeof(ISelectQuery).IsAssignableFrom(type) && !type.IsAbstract)
-							_dictionary.TryAdd(type, Activator.CreateInstance(type, getConstructorParameters(type).ToArray()) as ISelectQuery);
-						else if (typeof(IUpdateQuery).IsAssignableFrom(type) && !type.IsAbstract)
-							_dictionary.TryAdd(type, Activator.CreateInstance(type, getConstructorParameters(type).ToArray()) as IUpdateQuery);
+						if (typeof(IInsertQuery).IsAssignableFrom(type))
+							built.TryAdd(type, Activator.CreateInstance(type, parameterList) as IInsertQuery);
+						else if (typeof(IDeleteQuery).IsAssignableFrom(type))
+							built.TryAdd(type, Activator.CreateInstance(type, parameterList) as IDeleteQuery);
+						else if (typeof(ISelectQuery).IsAssignableFrom(type))
+							built.TryAdd(type, Activator.CreateInstance(type, parameterList) as ISelectQuery);
+						else if (typeof(IUpdateQuery).IsAssignableFrom(type))
+							built.TryAdd(type, Activator.CreateInstance(type, parameterList) as IUpdateQuery);
 					}
 					catch (Exception ex)
 					{
 						System.Diagnostics.Debug.WriteLine($"[QueryList] Failed to register query type {type.FullName}: {ex.Message}");
 					}
 				}
-			}
 
-			return _dictionary;
+				_dictionary = built;
+				return _dictionary;
+			}
 		}
 	}
 }

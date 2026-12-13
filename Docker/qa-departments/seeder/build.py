@@ -123,6 +123,7 @@ class RunContext:
     targeted_flags: set[int] = field(default_factory=set)
     adp_mode: str = 'envelopes'
     adp_catalog_version: int = adp.CATALOG_VERSION
+    clean_names: bool = False
 
     @property
     def ids(self) -> Ids:
@@ -235,18 +236,19 @@ class Builder:
         self._permissions()
         self._security()
         self._incident_command()
+        self._seats()
         overrides, predictions = self._flags()
-        return Department(self.s, department_name(self.s, self.run.tag), self.statements, self.roster, overrides, predictions, self.totp, self.adp)
+        return Department(self.s, department_name(self.s, self.run.tag, self.run.clean_names), self.statements, self.roster, overrides, predictions, self.totp, self.adp)
 
     def _department(self) -> None:
         d = self.s['department']
         self._address('department', d.get('address'))
-        name = department_name(self.s, self.run.tag)
+        name = department_name(self.s, self.run.tag, self.run.clean_names)
         code = _code(self.run.tag + self.sid, 4)
         admin_spec = next((p for p in self.s['people'] if p.get('persona') == 'admin'), None)
         if admin_spec is None:
             raise SeedError(f'{self.sid}: every scenario needs an "admin" persona (the managing member)')
-        admin_id = self.run.ids.user(username_for(self.sid, admin_spec, self.run.tag))
+        admin_id = self.run.ids.user(username_for(self.sid, admin_spec, self.run.tag, self.run.clean_names))
         self.add('Departments', {
             'Name': name, 'Code': code, 'ManagingUserId': admin_id, 'ShowWelcome': False, 'CreatedOn': self.at('-30d'), 'UpdatedOn': self.run.now,
             'TimeZone': d['timeZone'], 'DepartmentType': d['type'], 'Use24HourTime': bool(d.get('use24HourTime')),
@@ -392,7 +394,7 @@ class Builder:
     def _people(self) -> None:
         tz = self.s['department']['timeZone']
         for spec in self.s.get('people', []):
-            username = username_for(self.sid, spec, self.run.tag)
+            username = username_for(self.sid, spec, self.run.tag, self.run.clean_names)
             if not USERNAME_CHARACTERS.match(username):
                 raise SeedError(f'{self.sid}: user name "{username}" has characters Identity refuses')
             person = Person(spec.get('persona') or f'{spec["first"]} {spec["last"]}', username, self.run.ids.user(username), spec['first'], spec['last'], spec.get('persona'), spec)
@@ -407,7 +409,7 @@ class Builder:
 
     def _user(self, person: Person, tz: str) -> None:
         spec = person.spec
-        email = f'{person.username}@qa.example.com'
+        email = spec.get('email') or (f'{person.username}@example.com' if self.run.clean_names else f'{person.username}@qa.example.com')
         mfa = self.s.get('security', {}).get('mfa', {})
         enrolled = person.persona in mfa.get('enrolled', [])
         self.add('AspNetUsers', {
@@ -422,12 +424,13 @@ class Builder:
             secret = generate_totp_secret()
             self.totp[person.username] = secret
             self.add('AspNetUserTokens', {'UserId': person.user_id, 'LoginProvider': AUTHENTICATOR_PROVIDER, 'Name': AUTHENTICATOR_NAME, 'Value': secret}, label=f'authenticator {person.username}')
+        id_prefix = 'ID' if self.run.clean_names else 'QA'
         self.add('UserProfiles', {
             'UserId': person.user_id, 'FirstName': person.first, 'LastName': person.last, 'TimeZone': tz, 'MobileNumber': spec.get('mobile'), 'MobileCarrier': 0,
             'SendEmail': False, 'SendPush': True, 'SendSms': False, 'SendMessageEmail': False, 'SendMessagePush': True, 'SendMessageSms': False,
             'DoNotRecieveNewsletters': True, 'SendNotificationEmail': False, 'SendNotificationPush': True, 'SendNotificationSms': False,
             'VoiceForCall': False, 'VoiceCallMobile': False, 'VoiceCallHome': False, 'CustomPushSounds': False, 'LastUpdated': self.run.now,
-            'StartDate': self.at('-365d'), 'IdentificationNumber': f'QA-{_code(person.username, 5)}', 'EmailVerified': True, 'Language': spec.get('language'),
+            'StartDate': self.at('-365d'), 'IdentificationNumber': f'{id_prefix}-{_code(person.username, 5)}', 'EmailVerified': True, 'Language': spec.get('language'),
         }, label=f'profile {person.username}')
         self.add('DepartmentMembers', {
             'DepartmentId': self.department, 'UserId': person.user_id, 'IsAdmin': bool(spec.get('admin')), 'IsDisabled': bool(spec.get('disabled')),
@@ -841,6 +844,30 @@ class Builder:
                      label=f'check-in {check_in["person"]}')
 
     # --- flags -------------------------------------------------------------------------------------------------------
+    def _seats(self) -> None:
+        seats = self.s.get('seats') or {}
+        if not seats or self.admin is None:
+            return
+        active_roster = [p for p in self.roster if not p.spec.get('disabled') and not p.spec.get('hidden')]
+
+        def resolve_members(spec_val: Any) -> list[Person]:
+            if spec_val == 'all':
+                return active_roster
+            if isinstance(spec_val, list):
+                return [self.person(ref) for ref in spec_val]
+            return []
+
+        for person in resolve_members(seats.get('workforcePro')):
+            self.add('WorkforceProSeats', {
+                'DepartmentId': self.department, 'UserId': person.user_id,
+                'EnabledOn': self.at('-20d'), 'EnabledByUserId': self.admin.user_id,
+            }, label=f'workforce seat {person.username}')
+        for person in resolve_members(seats.get('lms')):
+            self.add('LmsMemberSeats', {
+                'DepartmentId': self.department, 'UserId': person.user_id,
+                'EnabledOn': self.at('-20d'), 'EnabledByUserId': self.admin.user_id,
+            }, label=f'lms seat {person.username}')
+
     def _flags(self) -> tuple[dict[int, bool], dict[str, Prediction]]:
         flags_spec = self.s.get('flags', {})
         active = [flag for flag in self.run.flags if not flag.archived]
@@ -879,11 +906,19 @@ def adp_phase(department: Department, department_id: int, keys: dict[tuple[str, 
     return statements, data_key
 
 
-def department_name(scenario: dict[str, Any], tag: str) -> str:
+def department_name(scenario: dict[str, Any], tag: str, clean: bool = False) -> str:
+    if clean:
+        return scenario['name']
     return f'QA {scenario["name"]} ({tag})'
 
 
-def username_for(scenario_id: str, spec: dict[str, Any], tag: str) -> str:
+def username_for(scenario_id: str, spec: dict[str, Any], tag: str, clean: bool = False) -> str:
+    if clean:
+        if spec.get('username'):
+            return re.sub(r'[^a-z0-9.\-]', '', str(spec['username']).lower())
+        slug = re.sub(r'[^a-z0-9]', '', scenario_id.lower())[:6]
+        handle = f'{spec["first"][:1]}{spec["last"]}'.lower()
+        return re.sub(r'[^a-z0-9.\-]', '', f'{slug}.{handle}')
     who = spec.get('persona') or f'{spec["first"]}.{spec["last"]}'
     return re.sub(r'[^a-z0-9.\-]', '', f'qa-{scenario_id}-{who}-{tag}'.lower())
 

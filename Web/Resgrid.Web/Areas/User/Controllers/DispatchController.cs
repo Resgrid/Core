@@ -209,7 +209,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			model.NewCall = new Resgrid.Model.Call();
 
-			return View(model);
+			// Named: Index() delegates here, and an unnamed View() would look for an Index view that does not exist.
+			return View(nameof(Dashboard), model);
 		}
 
 		[Authorize(Policy = ResgridResources.Call_View)]

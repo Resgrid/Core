@@ -37,6 +37,9 @@ def main(argv: list[str] | None = None) -> int:
     for name in ('sql', 'seed'):
         command = commands.add_parser(name)
         command.add_argument('--scenarios', default='all', help='comma-separated scenario ids (default: all)')
+        command.add_argument('--scenarios-dir', default='scenarios', help='catalog subdirectory under catalog/ (default: scenarios)')
+        command.add_argument('--clean-names', action='store_true', help='use clean anonymized department and user names (no QA prefix)')
+        command.add_argument('--manifest-name', default='qa-departments.json', help='manifest filename written into --out')
         command.add_argument('--run-tag', default=os.environ.get('SEED_RUN_TAG'), help='suffix that keeps this run apart (default: random)')
         command.add_argument('--dialect', choices=('postgres', 'sqlserver'))
         command.add_argument('--host')
@@ -122,7 +125,7 @@ def _sql_or_seed(args: argparse.Namespace) -> int:
     from .db import Database, Target
 
     tag = _run_tag(args.run_tag)
-    baseline, scenarios = load_catalog()
+    baseline, scenarios = load_catalog(scenarios_dir=args.scenarios_dir)
     selected = [resolve(baseline, scenario) for scenario in _selected(scenarios, args.scenarios)]
     password, generated = _password()
     now = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None, microsecond=0)
@@ -136,7 +139,7 @@ def _sql_or_seed(args: argparse.Namespace) -> int:
         schema = database.schema()
         flags, targeted = database.flags(database.dialect(schema))
     try:
-        run = RunContext(tag, now, hash_password(password), flags, args.server_environment, targeted, args.adp_mode, args.adp_catalog_version)
+        run = RunContext(tag, now, hash_password(password), flags, args.server_environment, targeted, args.adp_mode, args.adp_catalog_version, clean_names=bool(args.clean_names))
         departments = [Builder(run, scenario).build() for scenario in selected]
         statements: list[Statement] = [statement for department in departments for statement in department.statements] + memberships(departments, tag)
         floors = [IdentityFloor(*floor) for floor in custom_status_floors()]
@@ -183,9 +186,11 @@ def _sql_or_seed(args: argparse.Namespace) -> int:
         print(f'Seeding {len(departments)} departments ({len(statements)} statements) into {dialect.name} database {db_name}, run tag {tag}...', flush=True)
         keys = database.seed(dialect, prelude, body, phase_two)
         manifest = build_manifest(departments, keys, tag, now, password, database.target, args.api_url, run, flags)
-        path = out / 'qa-departments.json'
+        manifest_name = args.manifest_name
+        path = out / manifest_name
         write_private(path, json.dumps(manifest, indent=2) + '\n')
-        write_private(out / f'qa-departments-{tag}.json', json.dumps(manifest, indent=2) + '\n')
+        stem = Path(manifest_name).stem
+        write_private(out / f'{stem}-{tag}.json', json.dumps(manifest, indent=2) + '\n')
         print(f'Seeded run {tag}. Manifest with credentials: {path} (owner-only). Sign in with any persona user name and the run password.')
         for department in manifest['departments']:
             print(f'  {department["scenario"]:<18} #{department["departmentId"]:<6} {department["name"]}')

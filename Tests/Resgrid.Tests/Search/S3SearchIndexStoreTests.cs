@@ -183,5 +183,54 @@ namespace Resgrid.Tests.Search
 
 			await act.Should().ThrowAsync<SearchIndexManifestConflictException>();
 		}
+
+		[Test]
+		public async Task List_files_uses_delimiter_paginates_and_guards_stalled_continuation_tokens()
+		{
+			var requests = new List<ListObjectsV2Request>();
+			var client = new Mock<IAmazonS3>();
+			client.Setup(c => c.ListObjectsV2Async(It.IsAny<ListObjectsV2Request>(), It.IsAny<CancellationToken>()))
+				.Callback((ListObjectsV2Request req, CancellationToken _) => requests.Add(req))
+				.Returns(() =>
+				{
+					if (requests.Count == 1)
+					{
+						return Task.FromResult(new ListObjectsV2Response
+						{
+							IsTruncated = true,
+							NextContinuationToken = "page-2",
+							S3Objects = new List<S3Object>
+							{
+								new S3Object { Key = "search/global/" },
+								new S3Object { Key = "search/global/manifest.json" },
+								new S3Object { Key = "search/global/_0.cfs" },
+								new S3Object { Key = "search/global/nested/ignored.cfs" },
+								new S3Object { Key = "other-prefix/_bad.cfs" }
+							}
+						});
+					}
+
+					// Buggy S3-compatible store repeats the same token while claiming truncation (cap at 3 calls so a broken loop fails instead of hanging).
+					return Task.FromResult(new ListObjectsV2Response
+					{
+						IsTruncated = requests.Count < 3,
+						NextContinuationToken = requests.Count < 3 ? "page-2" : null,
+						S3Objects = new List<S3Object>
+						{
+							new S3Object { Key = "search/global/segments_1" }
+						}
+					});
+				});
+
+			var store = new S3SearchIndexStore(client.Object);
+
+			var files = await store.ListFilesAsync(SearchIndexNames.Global);
+
+			files.Should().BeEquivalentTo(new[] { "_0.cfs", "segments_1" });
+			requests.Should().HaveCount(2, "a repeated continuation token must stop pagination instead of looping forever");
+			requests.Should().OnlyContain(r => r.BucketName == "resgrid-search" && r.Prefix == "search/global/" && r.Delimiter == "/");
+			requests[0].ContinuationToken.Should().BeNull();
+			requests[1].ContinuationToken.Should().Be("page-2");
+		}
 	}
 }

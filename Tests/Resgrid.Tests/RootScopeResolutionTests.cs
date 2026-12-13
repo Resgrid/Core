@@ -57,12 +57,9 @@ namespace Resgrid.Tests
 			if (root == null)
 				Assert.Ignore("Resgrid.sln not found above the test directory; the source is not available to scan.");
 
-			// Only ever resolves SqlConfiguration, the query classes' sole constructor parameter, which holds no
-			// connection or unit of work.
-			var allowedFiles = new[] { Path.Combine(root, "Repositories", "Resgrid.Repositories.DataRepository", "Queries", "QueryList.cs") };
 			var locator = new Regex(@"ServiceLocator\s*\.\s*Current\s*\.\s*GetInstance\b|GetKernel\(\)\s*\.\s*Resolve\s*[<(]");
 
-			var offenders = Offenders(root, new[] { "Core", "Providers", "Repositories" }, locator.IsMatch, allowedFiles);
+			var offenders = Offenders(root, new[] { "Core", "Providers", "Repositories" }, locator.IsMatch);
 
 			Assert.That(offenders, Is.Empty,
 				"Inject these through the constructor (Lazy<T> to break a cycle; ILifetimeScope with a child scope per operation in a singleton)");

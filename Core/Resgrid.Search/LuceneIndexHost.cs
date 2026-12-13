@@ -31,6 +31,9 @@ namespace Resgrid.Search
 		private static readonly TimeSpan OrphanedTempAge = TimeSpan.FromHours(1);
 		private static readonly TimeSpan MaxPullBackoff = TimeSpan.FromMinutes(10);
 		private static readonly TimeSpan PullFailureReportInterval = TimeSpan.FromHours(6);
+		private static readonly TimeSpan OrphanSweepInterval = TimeSpan.FromHours(1);
+		private static readonly TimeSpan MaxOrphanSweepBackoff = TimeSpan.FromHours(6);
+		private static readonly TimeSpan OrphanSweepTimeout = TimeSpan.FromSeconds(15);
 		private const int MaxSupersededPullRestarts = 3;
 
 		private readonly object _sync = new object();
@@ -57,6 +60,10 @@ namespace Resgrid.Search
 		private string _appliedRevision;
 		private long _appliedGeneration = -1;
 		private string _manifestETag;
+		private HashSet<string> _publishedFiles = new HashSet<string>(StringComparer.Ordinal);
+		private HashSet<string> _pendingPruneFiles = new HashSet<string>(StringComparer.Ordinal);
+		private DateTime _nextOrphanSweepUtc = DateTime.MinValue;
+		private int _consecutiveOrphanSweepFailures;
 		private DateTime _lastPullAttemptUtc = DateTime.MinValue;
 		private int _consecutivePullFailures;
 		private DateTime _lastPullFailureReportUtc = DateTime.MinValue;
@@ -286,8 +293,10 @@ namespace Resgrid.Search
 		}
 
 		/// <summary>
-		/// Publishes the latest commit to the object store (plan R7 writer sequence steps 4–6): immutable files that the
-		/// bucket lacks, then segments_N, then the manifest under a conditional PUT, then prune. No-op without a store.
+		/// Publishes the latest commit to the object store (plan R7 writer sequence steps 4–6): verify the manifest ETag
+		/// first when unknown, upload immutable files not in the published manifest, then segments_N, then the manifest
+		/// under a conditional PUT, then deterministically prune superseded files from the prior manifest (and periodically
+		/// sweep any crash-orphaned objects best-effort). No-op without a store.
 		/// Throws <see cref="SearchIndexManifestConflictException"/> when another writer has published meanwhile.
 		/// Publishes on one host run one at a time, so the second sees the first's manifest ETag.
 		/// </summary>
@@ -329,12 +338,35 @@ namespace Resgrid.Search
 			{
 				var localFiles = commit.FileNames.Where(f => !string.Equals(f, LockFileName, StringComparison.OrdinalIgnoreCase)).Distinct().ToList();
 				var segmentsFile = commit.SegmentsFileName;
-				var remote = await _store.ListFilesAsync(IndexName, cancellationToken) ?? new HashSet<string>(StringComparer.Ordinal);
 
+				var expected = _manifestETag;
+				var previousPublished = _publishedFiles;
+				if (expected == null)
+				{
+					// Fresh process that never read the manifest (or whose startup pull failed): check before uploading any
+					// segment files so a conflict never overwrites a live segments_N or leaks orphaned objects into the store.
+					var current = await _store.GetManifestAsync(IndexName, cancellationToken);
+					if (current != null)
+					{
+						if (!_writerSyncedFromStore || !string.Equals(current.Revision, _appliedRevision, StringComparison.Ordinal))
+							throw new SearchIndexManifestConflictException(IndexName, $"Search index '{IndexName}' has a published manifest (revision {current.Revision}) this writer did not start from; refusing to overwrite it.");
+						expected = current.ETag;
+						previousPublished = ManifestFileNames(current);
+					}
+					else
+					{
+						previousPublished = new HashSet<string>(StringComparer.Ordinal);
+					}
+				}
+
+				// Segment files are immutable within a non-decreasing generation chain: anything listed in the manifest whose
+				// ETag guards our conditional PUT is already in the store, so steady-state publishes skip them without calling
+				// ListObjectsV2 (which can hit RustFS walkdir/metacache timeouts on slow storage).
+				var canReusePublished = _appliedGeneration >= 0 && commit.Generation >= _appliedGeneration;
 				foreach (var file in localFiles.Where(f => !string.Equals(f, segmentsFile, StringComparison.Ordinal)))
 				{
 					cancellationToken.ThrowIfCancellationRequested();
-					if (remote.Contains(file))
+					if (canReusePublished && previousPublished.Contains(file))
 						continue;
 					await _store.UploadFileAsync(IndexName, file, Path.Combine(IndexPath, file), cancellationToken);
 				}
@@ -352,29 +384,31 @@ namespace Resgrid.Search
 					Files = localFiles.Select(f => new SearchIndexManifestFile { Name = f, Length = SafeLength(Path.Combine(IndexPath, f)) }).ToList()
 				};
 
-				string expected = _manifestETag;
-				if (expected == null)
-				{
-					// Fresh process that never read the manifest: adopt the remote only when we synced from it.
-					var current = await _store.GetManifestAsync(IndexName, cancellationToken);
-					if (current != null)
-					{
-						if (!_writerSyncedFromStore || !string.Equals(current.Revision, _appliedRevision, StringComparison.Ordinal))
-							throw new SearchIndexManifestConflictException(IndexName, $"Search index '{IndexName}' has a published manifest (revision {current.Revision}) this writer did not start from; refusing to overwrite it.");
-						expected = current.ETag;
-					}
-				}
-
 				var stored = await _store.PutManifestAsync(IndexName, manifest, expected, cancellationToken);
+				var keep = new HashSet<string>(localFiles, StringComparer.Ordinal);
 				_manifestETag = stored?.ETag;
 				_appliedRevision = manifest.Revision;
 				_appliedGeneration = manifest.SegmentsGeneration;
+				_publishedFiles = keep;
 				LastSyncedOnUtc = DateTime.UtcNow;
 
-				var keep = new HashSet<string>(localFiles, StringComparer.Ordinal);
-				var stale = remote.Where(r => !keep.Contains(r)).ToList();
-				if (stale.Count > 0)
-					await _store.DeleteFilesAsync(IndexName, stale, cancellationToken);
+				// Deterministically prune every file superseded from the prior published manifest (plus any prior failed prune)
+				// without calling ListObjectsV2: erasure depends on these superseded segments being removed before returning.
+				foreach (var file in previousPublished)
+				{
+					if (!keep.Contains(file))
+						_pendingPruneFiles.Add(file);
+				}
+				_pendingPruneFiles.RemoveWhere(keep.Contains);
+
+				if (_pendingPruneFiles.Count > 0)
+				{
+					var superseded = _pendingPruneFiles.ToList();
+					await _store.DeleteFilesAsync(IndexName, superseded, cancellationToken);
+					_pendingPruneFiles.ExceptWith(superseded);
+				}
+
+				await TryPruneOrphansAsync(keep, cancellationToken);
 
 				return manifest;
 			}
@@ -435,6 +469,8 @@ namespace Resgrid.Search
 				_appliedRevision = null;
 				_appliedGeneration = -1;
 				_manifestETag = null;
+				_publishedFiles = new HashSet<string>(StringComparer.Ordinal);
+				_pendingPruneFiles = new HashSet<string>(StringComparer.Ordinal);
 				_writerSyncedFromStore = false;
 			}
 
@@ -508,6 +544,7 @@ namespace Resgrid.Search
 				if (string.Equals(manifest.Revision, _appliedRevision, StringComparison.Ordinal))
 				{
 					_manifestETag = manifest.ETag ?? _manifestETag;
+					_publishedFiles = ManifestFileNames(manifest);
 					return false;
 				}
 
@@ -563,6 +600,7 @@ namespace Resgrid.Search
 			_appliedRevision = manifest.Revision;
 			_appliedGeneration = manifest.SegmentsGeneration;
 			_manifestETag = manifest.ETag;
+			_publishedFiles = new HashSet<string>(wanted.Keys, StringComparer.Ordinal);
 			LastSyncedOnUtc = DateTime.UtcNow;
 
 			lock (_sync)
@@ -619,6 +657,53 @@ namespace Resgrid.Search
 				}
 			}
 			catch (Exception ex) { Logging.LogException(ex); }
+		}
+
+		private async Task TryPruneOrphansAsync(HashSet<string> keep, CancellationToken cancellationToken)
+		{
+			// Superseded objects from the prior manifest are already deleted deterministically above. Listing the prefix
+			// only sweeps unreferenced objects left behind by an interrupted upload before a manifest PUT, so it runs
+			// periodically, bounded by OrphanSweepTimeout, and never fails the publish if ListObjectsV2 times out.
+			if (DateTime.UtcNow < _nextOrphanSweepUtc)
+				return;
+
+			using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+			timeoutCts.CancelAfter(OrphanSweepTimeout);
+			try
+			{
+				var remote = await _store.ListFilesAsync(IndexName, timeoutCts.Token) ?? new HashSet<string>(StringComparer.Ordinal);
+				var orphans = remote.Where(r => !keep.Contains(r)).ToList();
+				if (orphans.Count > 0)
+					await _store.DeleteFilesAsync(IndexName, orphans, timeoutCts.Token);
+
+				_consecutiveOrphanSweepFailures = 0;
+				_nextOrphanSweepUtc = DateTime.UtcNow + OrphanSweepInterval;
+			}
+			catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+			{
+				throw;
+			}
+			catch (Exception ex)
+			{
+				var failures = ++_consecutiveOrphanSweepFailures;
+				var backoffSeconds = Math.Min(
+					OrphanSweepInterval.TotalSeconds * Math.Pow(2, Math.Min(failures - 1, 4)),
+					MaxOrphanSweepBackoff.TotalSeconds);
+				var delay = TimeSpan.FromSeconds(backoffSeconds);
+				_nextOrphanSweepUtc = DateTime.UtcNow + delay;
+				Logging.LogWarning($"Search index '{IndexName}' orphan object sweep failed ({failures} in a row); published manifest and superseded-file pruning are unaffected. Next sweep in {delay.TotalMinutes:0}m. {ex.GetType().Name}: {ex.Message}");
+			}
+		}
+
+		private static HashSet<string> ManifestFileNames(SearchIndexManifest manifest)
+		{
+			var names = new HashSet<string>(StringComparer.Ordinal);
+			foreach (var file in manifest?.Files ?? new List<SearchIndexManifestFile>())
+			{
+				if (!string.IsNullOrWhiteSpace(file?.Name))
+					names.Add(file.Name);
+			}
+			return names;
 		}
 
 		private static long SafeLength(string path)

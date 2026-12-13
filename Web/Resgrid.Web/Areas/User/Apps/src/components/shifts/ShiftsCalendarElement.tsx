@@ -4,8 +4,8 @@
 // moves a shift. Hosts: ShiftSchedule/Calendar (workspace), Shifts/ShiftCalendar (shiftid = one shift) and Shifts/Index (no attributes:
 // English defaults, the feed supplies the zone and today).
 
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { Calendar, dateFnsLocalizer, type EventProps, type View } from 'react-big-calendar';
+import { cloneElement, isValidElement, useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Calendar, dateFnsLocalizer, type EventProps, type EventWrapperProps, type View } from 'react-big-calendar';
 import format from 'date-fns/format';
 import getDay from 'date-fns/getDay';
 import parse from 'date-fns/parse';
@@ -89,6 +89,25 @@ function monthLabel(anchor: LocalDate, locale: string | undefined): string {
 
 function initialView(): CalendarView {
   return typeof window !== 'undefined' && window.innerWidth < 640 ? 'agenda' : 'month';
+}
+
+// react-big-calendar's "+N more" Popup unconditionally sets draggable=true and wires onDragStart -> handleDragStart(event)
+// on every EventCell, even without the drag-and-drop addon. Strip those drag props on this read-only calendar so popup events
+// cannot start a native drag, invoke an undefined handleDragStart, or dismiss the overlay on dragend.
+const NOOP_DRAG_START = () => {};
+
+function StaticEventWrapper({ children }: EventWrapperProps<CalendarEvent> & { children?: ReactNode }) {
+  if (!isValidElement<{ draggable?: boolean; onDragStart?: unknown; onDragEnd?: unknown }>(children)) {
+    return null;
+  }
+  if (children.props.draggable || children.props.onDragStart || children.props.onDragEnd) {
+    return cloneElement(children, {
+      draggable: undefined,
+      onDragStart: undefined,
+      onDragEnd: undefined,
+    });
+  }
+  return children;
 }
 
 export default function ShiftsCalendarElement({ strings, config: rawConfig, shiftId: shiftAttribute }: ShiftsCalendarElementProps) {
@@ -365,9 +384,10 @@ export default function ShiftsCalendarElement({ strings, config: rawConfig, shif
           getNow={getNow}
           popup
           showMultiDayTimes
+          handleDragStart={NOOP_DRAG_START}
           scrollToTime={toFloating(`${anchor}T06:00:00`)}
           tooltipAccessor={(event) => describe(event.resource)}
-          components={{ event: EventBody }}
+          components={{ event: EventBody, eventWrapper: StaticEventWrapper }}
           formats={
             hour24
               ? {

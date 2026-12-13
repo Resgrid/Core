@@ -2,8 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
+using Amazon.S3;
 using FluentAssertions;
 using Lucene.Net.Store;
 using NUnit.Framework;
@@ -302,6 +304,212 @@ namespace Resgrid.Tests.Search
 			writer.StoreEnabled.Should().BeFalse();
 			writer.LastSyncedRevision.Should().BeNull();
 		}
+
+		[Test]
+		public async Task Publish_and_superseded_pruning_succeed_when_store_listing_times_out()
+		{
+			// QA RustFS returns 500 InternalError ("Io error: timeout") on ListObjectsV2 during PublishCoreAsync.
+			// Publishing and pruning superseded manifest objects must not depend on ListFilesAsync.
+			var inner = new InMemorySearchIndexStore();
+			var store = new ObservedSearchIndexStore(inner)
+			{
+				FailListWith = () => new AmazonS3Exception("Io error: timeout")
+				{
+					StatusCode = HttpStatusCode.InternalServerError,
+					ErrorCode = "InternalError"
+				}
+			};
+			var writer = Host(TempDir(), store);
+			var indexer = new LuceneGlobalSearchIndexer(writer);
+
+			await indexer.IndexAsync(new[] { GlobalSearchTests.Projection(1, SearchEntityTypes.Call, "1", "Brush fire on Ridge Rd") }, "1.0.0");
+			await indexer.CommitAsync();
+
+			var first = inner.Manifests[SearchIndexNames.Global];
+			first.Should().NotBeNull();
+			store.ListCalls.Should().Be(1, "the periodic orphan sweep may attempt one bounded list");
+			store.LastListTokenCanBeCanceled.Should().BeTrue("the best-effort orphan sweep must bound list duration with a timeout token");
+
+			await indexer.IndexAsync(new[] { GlobalSearchTests.Projection(1, SearchEntityTypes.Unit, "2", "Brush 41") }, "1.0.0");
+			await indexer.ExpungeDeletesAsync();
+
+			var second = inner.Manifests[SearchIndexNames.Global];
+			second.Revision.Should().NotBe(first.Revision);
+			inner.Objects[SearchIndexNames.Global].Keys.Should().BeEquivalentTo(second.Files.Select(f => f.Name),
+				"superseded files from the prior manifest must still be pruned without ListFilesAsync");
+			store.ListCalls.Should().Be(1, "a failed orphan sweep backs off instead of retrying on every publish");
+
+			var reader = Host(TempDir(), inner);
+			(await reader.PullAsync()).Should().BeTrue();
+			var search = new LuceneGlobalSearchService(reader);
+			(await search.SearchAsync(1, new GlobalSearchQuery { Text = "brush" })).Hits.Should().HaveCount(2);
+		}
+
+		[Test]
+		public async Task Publish_skips_already_published_immutable_segments_without_listing_the_bucket()
+		{
+			var inner = new InMemorySearchIndexStore();
+			var store = new ObservedSearchIndexStore(inner);
+			var writer = Host(TempDir(), store);
+			var indexer = new LuceneGlobalSearchIndexer(writer);
+
+			await indexer.IndexAsync(new[] { GlobalSearchTests.Projection(1, SearchEntityTypes.Call, "1", "Brush fire on Ridge Rd") }, "1.0.0");
+			await indexer.CommitAsync();
+			var firstImmutable = inner.Manifests[SearchIndexNames.Global].Files
+				.Select(f => f.Name)
+				.Where(n => !n.StartsWith("segments_", StringComparison.Ordinal))
+				.ToHashSet(StringComparer.Ordinal);
+			firstImmutable.Should().NotBeEmpty();
+
+			store.UploadedFiles.Clear();
+			var listCallsAfterFirst = store.ListCalls;
+
+			await indexer.IndexAsync(new[] { GlobalSearchTests.Projection(1, SearchEntityTypes.Unit, "2", "Engine 7") }, "1.0.0");
+			await indexer.CommitAsync();
+
+			store.ListCalls.Should().Be(listCallsAfterFirst, "steady-state publishes do not list the bucket");
+			store.UploadedFiles.Should().NotIntersectWith(firstImmutable, "immutable segments already referenced by the published manifest are not re-uploaded");
+			var second = inner.Manifests[SearchIndexNames.Global];
+			inner.Objects[SearchIndexNames.Global].Keys.Should().BeEquivalentTo(second.Files.Select(f => f.Name));
+		}
+
+		[Test]
+		public async Task Manifest_conflict_on_an_unsynced_writer_refuses_before_uploading_orphan_segments()
+		{
+			var inner = new InMemorySearchIndexStore();
+			var firstWriter = Host(TempDir(), inner);
+			var firstIndexer = new LuceneGlobalSearchIndexer(firstWriter);
+			await firstIndexer.IndexAsync(new[] { GlobalSearchTests.Projection(1, SearchEntityTypes.Call, "1", "First revision") }, "1.0.0");
+			await firstIndexer.CommitAsync();
+			var publishedBefore = inner.Objects[SearchIndexNames.Global].Keys.ToHashSet(StringComparer.Ordinal);
+
+			// Replacement writer boots while the store is temporarily unreachable, so its startup pull fails.
+			var observed = new ObservedSearchIndexStore(inner) { FailNextGetManifestCount = 1 };
+			var replacement = Host(TempDir(), observed);
+			var replacementIndexer = new LuceneGlobalSearchIndexer(replacement);
+			await replacementIndexer.IndexAsync(new[] { GlobalSearchTests.Projection(1, SearchEntityTypes.Call, "2", "Unrelated local write") }, "1.0.0");
+			observed.UploadedFiles.Clear();
+
+			Func<Task> act = () => replacementIndexer.CommitAsync();
+			await act.Should().ThrowAsync<SearchIndexManifestConflictException>();
+			observed.UploadedFiles.Should().BeEmpty("a conflict check runs before uploading segment files so rejected publishes do not leak orphans");
+			inner.Objects[SearchIndexNames.Global].Keys.Should().BeEquivalentTo(publishedBefore);
+		}
+
+		[Test]
+		public async Task Failed_superseded_delete_is_retried_on_the_next_publish_even_when_listing_fails()
+		{
+			var inner = new InMemorySearchIndexStore();
+			var store = new ObservedSearchIndexStore(inner)
+			{
+				FailListWith = () => new AmazonS3Exception("Io error: timeout")
+				{
+					StatusCode = HttpStatusCode.InternalServerError,
+					ErrorCode = "InternalError"
+				}
+			};
+			var writer = Host(TempDir(), store);
+			var indexer = new LuceneGlobalSearchIndexer(writer);
+
+			await indexer.IndexAsync(new[] { GlobalSearchTests.Projection(1, SearchEntityTypes.Call, "1", "Initial record") }, "1.0.0");
+			await indexer.CommitAsync();
+			var firstFiles = inner.Manifests[SearchIndexNames.Global].Files.Select(f => f.Name).ToList();
+
+			// Fail DeleteFilesAsync once during the expunge publish; the exception must propagate so erasure is not acknowledged.
+			store.FailNextDeleteCount = 1;
+			await indexer.DeleteAsync(1, SearchEntityTypes.Call, "1");
+			Func<Task> expunge = () => indexer.ExpungeDeletesAsync();
+			await expunge.Should().ThrowAsync<InvalidOperationException>();
+			inner.Objects[SearchIndexNames.Global].Keys.Should().Contain(firstFiles, "the failed delete left revision 1's superseded files behind");
+
+			// Next publish succeeds and prunes both the previously failed superseded files and revision 2's superseded files.
+			await indexer.IndexAsync(new[] { GlobalSearchTests.Projection(1, SearchEntityTypes.Call, "2", "Replacement record") }, "1.0.0");
+			await indexer.ExpungeDeletesAsync();
+
+			var third = inner.Manifests[SearchIndexNames.Global];
+			inner.Objects[SearchIndexNames.Global].Keys.Should().BeEquivalentTo(third.Files.Select(f => f.Name),
+				"pending deletes from the earlier failed prune are retried without requiring ListFilesAsync");
+		}
+
+		[Test]
+		public async Task Periodic_orphan_sweep_cleans_unreferenced_objects_left_by_an_interrupted_upload()
+		{
+			var inner = new InMemorySearchIndexStore();
+			inner.Objects[SearchIndexNames.Global] = new Dictionary<string, byte[]>
+			{
+				["_abandoned.cfs"] = new byte[] { 1, 2, 3 }
+			};
+			var writer = Host(TempDir(), inner);
+			var indexer = new LuceneGlobalSearchIndexer(writer);
+
+			await indexer.IndexAsync(new[] { GlobalSearchTests.Projection(1, SearchEntityTypes.Call, "1", "Clean publish") }, "1.0.0");
+			await indexer.CommitAsync();
+
+			var manifest = inner.Manifests[SearchIndexNames.Global];
+			inner.Objects[SearchIndexNames.Global].Keys.Should().BeEquivalentTo(manifest.Files.Select(f => f.Name),
+				"unreferenced orphan objects are still swept when ListFilesAsync succeeds");
+		}
+	}
+
+	/// <summary>Wraps an in-memory store to count operations and inject targeted failures on list, manifest read, or delete.</summary>
+	public sealed class ObservedSearchIndexStore : ISearchIndexStore
+	{
+		private readonly ISearchIndexStore _inner;
+
+		public ObservedSearchIndexStore(ISearchIndexStore inner)
+		{
+			_inner = inner;
+		}
+
+		public Func<Exception> FailListWith { get; set; }
+		public int FailNextGetManifestCount { get; set; }
+		public int FailNextDeleteCount { get; set; }
+		public int ListCalls { get; private set; }
+		public bool LastListTokenCanBeCanceled { get; private set; }
+		public List<string> UploadedFiles { get; } = new List<string>();
+
+		public bool Enabled => _inner.Enabled;
+
+		public Task<SearchIndexManifest> GetManifestAsync(string indexName, CancellationToken cancellationToken = default)
+		{
+			if (FailNextGetManifestCount > 0)
+			{
+				FailNextGetManifestCount--;
+				return Task.FromException<SearchIndexManifest>(new InvalidOperationException("transient store outage"));
+			}
+			return _inner.GetManifestAsync(indexName, cancellationToken);
+		}
+
+		public Task<HashSet<string>> ListFilesAsync(string indexName, CancellationToken cancellationToken = default)
+		{
+			ListCalls++;
+			LastListTokenCanBeCanceled = cancellationToken.CanBeCanceled;
+			if (FailListWith != null)
+				return Task.FromException<HashSet<string>>(FailListWith());
+			return _inner.ListFilesAsync(indexName, cancellationToken);
+		}
+
+		public Task UploadFileAsync(string indexName, string fileName, string localPath, CancellationToken cancellationToken = default)
+		{
+			UploadedFiles.Add(fileName);
+			return _inner.UploadFileAsync(indexName, fileName, localPath, cancellationToken);
+		}
+
+		public Task DownloadFileAsync(string indexName, string fileName, string localPath, CancellationToken cancellationToken = default) =>
+			_inner.DownloadFileAsync(indexName, fileName, localPath, cancellationToken);
+
+		public Task DeleteFilesAsync(string indexName, IEnumerable<string> fileNames, CancellationToken cancellationToken = default)
+		{
+			if (FailNextDeleteCount > 0)
+			{
+				FailNextDeleteCount--;
+				return Task.FromException(new InvalidOperationException("transient delete outage"));
+			}
+			return _inner.DeleteFilesAsync(indexName, fileNames, cancellationToken);
+		}
+
+		public Task<SearchIndexManifest> PutManifestAsync(string indexName, SearchIndexManifest manifest, string expectedETag, CancellationToken cancellationToken = default) =>
+			_inner.PutManifestAsync(indexName, manifest, expectedETag, cancellationToken);
 	}
 
 	/// <summary>A store that rejects every request, as one with a bad secret key does; counts manifest reads.</summary>

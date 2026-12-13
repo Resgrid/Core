@@ -1,0 +1,122 @@
+{
+  "id": "summit-ems",
+  "name": "Summit Medical Transport",
+  "purpose": "Anonymized Private EMS & Interfacility Transport department for setup guide and transport destination screenshots.",
+  "covers": ["private ems", "interfacility transport", "destinations", "recurring transfers", "invoicing"],
+  "department": {
+    "type": "Private Ambulance and Interfacility Transport",
+    "timeZone": "Mountain Standard Time",
+    "use24HourTime": true,
+    "address": { "address1": "620 Summit Pkwy", "city": "Boulder Creek", "state": "CO", "postalCode": "80302", "country": "United States" },
+    "location": [40.0150, -105.2705]
+  },
+  "settings": { "personnelSortOrder": "group", "unitsSortOrder": "name", "callsSortOrder": "priority", "disableAutoAvailable": true },
+  "groups": [
+    { "name": "North Post", "type": "station", "location": [40.0320, -105.2650], "address": { "address1": "620 Summit Pkwy", "city": "Boulder Creek", "state": "CO", "postalCode": "80302", "country": "United States" } },
+    { "name": "South Post", "type": "station", "location": [39.9920, -105.2520], "address": { "address1": "2400 Baseline Rd", "city": "Boulder Creek", "state": "CO", "postalCode": "80305", "country": "United States" } },
+    { "name": "Dispatch & Billing", "type": "organizational" }
+  ],
+  "roles": [
+    { "name": "Paramedic", "description": "ALS critical care transport" },
+    { "name": "EMT", "description": "BLS ambulance crew" },
+    { "name": "Wheelchair Driver", "description": "Ambulette / stretcher van driver" },
+    { "name": "Field Supervisor", "description": "Shift supervisor" },
+    { "name": "Dispatcher", "description": "Transfer coordinator" }
+  ],
+  "ranks": [
+    { "name": "Director", "code": "DIR", "color": "#1d4ed8" },
+    { "name": "Supervisor", "code": "SUP", "color": "#0284c7" }
+  ],
+  "statuses": {
+    "units": [
+      {
+        "name": "Transport Fleet Statuses",
+        "unitTypes": ["ALS Ambulance", "BLS Ambulance", "Wheelchair Van"],
+        "options": [
+          { "text": "In Quarters", "color": "#16a34a", "base": "inQuarters" },
+          { "text": "Available / Posting", "color": "#15803d", "base": "available" },
+          { "text": "En Route to Pickup", "color": "#2563eb", "base": "responding", "destination": "calls", "next": ["At Pickup"] },
+          { "text": "At Pickup", "color": "#dc2626", "base": "onScene", "next": ["Transporting"] },
+          { "text": "Transporting", "color": "#9333ea", "base": "transporting", "destination": "pois", "gps": true, "next": ["At Facility"] },
+          { "text": "At Facility", "color": "#7c3aed", "base": "atHospital", "destination": "pois", "next": ["Clearing / Restock", "Available / Posting"] },
+          { "text": "Clearing / Restock", "color": "#0d9488", "base": "returning", "next": ["Available / Posting", "In Quarters"] },
+          { "text": "Out of Service", "color": "#374151", "base": "maintenance", "note": "required" }
+        ]
+      }
+    ]
+  },
+  "people": [
+    { "persona": "admin", "username": "summit.rshaw", "email": "rshaw@summitems.example", "first": "Rebecca", "last": "Shaw", "admin": true, "group": "Dispatch & Billing", "groupAdmin": true, "roles": ["Field Supervisor", "Dispatcher"], "rank": "Director", "status": "available", "staffing": "onShift", "mobile": "3035550110" },
+    { "persona": "dispatcher", "username": "summit.kcole", "email": "kcole@summitems.example", "first": "Kevin", "last": "Cole", "group": "Dispatch & Billing", "roles": ["Dispatcher"], "status": "available", "staffing": "onShift" },
+    { "persona": "crew", "username": "summit.mvega", "email": "mvega@summitems.example", "first": "Maya", "last": "Vega", "group": "North Post", "roles": ["Paramedic"], "rank": "Supervisor", "status": "onScene", "staffing": "onShift", "statusCall": "ift-cardiac" },
+    { "username": "summit.dprice", "email": "dprice@summitems.example", "first": "Daniel", "last": "Price", "group": "North Post", "roles": ["EMT"], "status": "onScene", "staffing": "onShift", "statusCall": "ift-cardiac" },
+    { "username": "summit.agomez", "email": "agomez@summitems.example", "first": "Alicia", "last": "Gomez", "group": "South Post", "roles": ["Wheelchair Driver", "EMT"], "status": "available", "staffing": "onShift" }
+  ],
+  "unitTypes": [
+    { "name": "ALS Ambulance", "class": "ambulance" },
+    { "name": "BLS Ambulance", "class": "ambulance" },
+    { "name": "Wheelchair Van", "class": "medicalResponse" }
+  ],
+  "units": [
+    { "name": "ALS-11", "type": "ALS Ambulance", "station": "North Post", "status": "onScene", "statusCall": "ift-cardiac", "location": [40.0250, -105.2600], "roles": ["Paramedic", "EMT"], "crew": [{ "person": "crew", "role": "Paramedic" }, { "person": "Daniel Price", "role": "EMT" }] },
+    { "name": "BLS-22", "type": "BLS Ambulance", "station": "South Post", "status": "available", "location": [39.9920, -105.2520], "roles": ["Driver/EMT", "Attendant/EMT"] },
+    { "name": "WCV-04", "type": "Wheelchair Van", "station": "South Post", "status": "available", "location": [39.9950, -105.2540], "roles": ["Driver"], "crew": [{ "person": "Alicia Gomez", "role": "Driver" }] }
+  ],
+  "callPriorities": [
+    { "name": "Scheduled", "color": "#2563eb", "base": "low", "default": true },
+    { "name": "Same-Day Discharge", "color": "#f59e0b", "base": "medium" },
+    { "name": "Urgent Transfer", "color": "#ea580c", "base": "high" },
+    { "name": "Critical Care STAT", "color": "#dc2626", "base": "emergency", "forceNotifyAll": true }
+  ],
+  "callTypes": [
+    { "name": "ALS Interfacility Transfer", "class": "medical" },
+    { "name": "BLS Hospital Discharge", "class": "nonEmergency" },
+    { "name": "Dialysis Transport", "class": "nonEmergency" },
+    { "name": "Event Medical Standby", "class": "serviceCall" }
+  ],
+  "calls": [
+    {
+      "key": "ift-cardiac", "name": "ALS IFT - Foothills Community to Regional Heart Center", "nature": "Telemetry-monitored cardiac transfer on heparin drip; receiving bed ICU-4 confirmed.",
+      "type": "ALS Interfacility Transfer", "priority": "high", "state": "active", "loggedOn": "-18m",
+      "address": "1100 Foothills Pkwy, Boulder Creek, CO 80302", "location": [40.0250, -105.2600], "number": "SMT-1042",
+      "contactName": "Charge Nurse - Foothills ED", "contactNumber": "3035550140",
+      "dispatch": { "units": ["ALS-11"], "people": ["crew", "Daniel Price"] }
+    },
+    {
+      "key": "dialysis-run", "name": "Recurring Dialysis Return - Pineview Care", "nature": "Scheduled wheelchair transport from Outpatient Dialysis Suite B to Pineview Skilled Nursing.",
+      "type": "Dialysis Transport", "priority": "low", "state": "active", "loggedOn": "-2h", "dispatchOn": "+1h",
+      "address": "3100 Pearl St, Boulder Creek, CO 80301", "location": [40.0210, -105.2510], "number": "SMT-1043",
+      "dispatch": { "units": ["WCV-04"] }
+    }
+  ],
+  "messages": [],
+  "notes": [{ "by": "admin", "title": "Dialysis Billing Codes", "body": "<p>Attach facility PCS form and return mileage on all recurring dialysis trips.</p>", "category": "Billing" }],
+  "calendar": [],
+  "shifts": [
+    { "name": "Day Crew (12h)", "code": "DAY", "color": "#0284c7", "start": "07:00", "end": "19:00", "hours": 12, "assignment": "assigned", "groups": ["North Post", "South Post"], "people": ["crew", "Daniel Price", "Alicia Gomez"], "admins": ["admin"], "days": 14 }
+  ],
+  "contacts": [
+    { "key": "heart", "company": "Regional Heart & Vascular Center", "email": "transfers@regionalheart.example", "office": "3035550155" },
+    { "key": "pineview", "company": "Pineview Skilled Nursing", "email": "case-mgmt@pineview.example", "office": "3035550165" }
+  ],
+  "poiCapabilities": ["Cath Lab", "Stroke Center", "ICU Bed", "Dialysis", "Bariatric Ramp"],
+  "poiTypes": [
+    { "name": "Receiving Hospitals", "color": "#2563eb", "destination": true, "pois": [
+      { "name": "Regional Heart & Vascular Center", "location": [40.0080, -105.2350], "address": "4800 Arapahoe Ave, Boulder Creek, CO 80303", "capabilities": ["Cath Lab", "Stroke Center", "ICU Bed"] },
+      { "name": "Foothills Community Hospital", "location": [40.0250, -105.2600], "address": "1100 Foothills Pkwy, Boulder Creek, CO 80302", "capabilities": ["Stroke Center", "Bariatric Ramp"] }
+    ] },
+    { "name": "Skilled Nursing & Clinics", "color": "#0d9488", "destination": true, "pois": [
+      { "name": "Pineview Skilled Nursing", "location": [39.9980, -105.2490], "address": "890 Pineview Dr, Boulder Creek, CO 80305", "capabilities": ["Bariatric Ramp"] }
+    ] }
+  ],
+  "protocols": [],
+  "callTemplates": [
+    { "name": "ALS Cardiac Transfer", "callName": "ALS Interfacility Transfer", "nature": "Telemetry / IV pump cardiac transfer between facilities.", "type": "ALS Interfacility Transfer", "priority": "high" }
+  ],
+  "callNoteTemplates": [],
+  "checkInTimers": [],
+  "trainings": [],
+  "documents": [],
+  "seats": { "workforcePro": "all", "lms": "all" },
+  "flags": { "profile": "all-on" }
+}

@@ -23,6 +23,9 @@ namespace Resgrid.Services.CallEmailTemplates
 			if (String.IsNullOrEmpty(email.Body))
 				return null;
 
+			if (String.IsNullOrEmpty(email.Subject))
+				return null;
+
 			if (!email.Subject.Contains("Parkland County Incident") && !email.Subject.Contains("Incident Message"))
 				return null;
 
@@ -166,6 +169,9 @@ namespace Resgrid.Services.CallEmailTemplates
 
 		private int PriorityMapping(string priority, bool is2ndPage, int priorityDefault)
 		{
+			if (String.IsNullOrWhiteSpace(priority))
+				return priorityDefault;
+
 			if (priority.Equals("E", StringComparison.CurrentCultureIgnoreCase))    // Emergency
 			{
 				return (int)CallPriority.Emergency;

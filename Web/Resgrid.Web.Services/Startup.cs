@@ -48,7 +48,6 @@ using Microsoft.EntityFrameworkCore;
 using static OpenIddict.Abstractions.OpenIddictConstants;
 //using OpenTelemetry.Metrics;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using System.Security.Cryptography.X509Certificates;
 using Microsoft.AspNetCore.Authentication;
 using Sentry.Extensibility;
 using Resgrid.Web.ServicesCore.Middleware;
@@ -266,14 +265,18 @@ namespace Resgrid.Web.ServicesCore
 			services.AddSwaggerGenNewtonsoftSupport();
 			services.ConfigureSwaggerGen(ConfigureSwagger);
 
-			services.AddSignalR(hubOptions =>
+			var signalr = services.AddSignalR(hubOptions =>
 			{
 				hubOptions.EnableDetailedErrors = true;
 				hubOptions.AddFilter<Resgrid.Web.Services.Middleware.SessionValidationHubFilter>();
-			}).AddStackExchangeRedis(CacheConfig.RedisConnectionString, options =>
-			{
-				options.Configuration.ChannelPrefix = $"{Config.SystemBehaviorConfig.GetEnvPrefix()}resgrid-evt-sr";
 			});
+			Resgrid.Web.Helpers.SignalRRedisBackplaneExtensions.AddResilientStackExchangeRedis(
+				signalr,
+				CacheConfig.RedisConnectionString,
+				options =>
+				{
+					options.Configuration.ChannelPrefix = StackExchange.Redis.RedisChannel.Literal($"{Config.SystemBehaviorConfig.GetEnvPrefix()}resgrid-evt-sr");
+				});
 
 			services.Configure<ForwardedHeadersOptions>(options =>
 				Resgrid.Web.Helpers.ForwardedHeadersSetup.Configure(options, WebConfig.IngressProxyNetwork, WebConfig.IngressProxyNetworkCidr));
@@ -697,8 +700,7 @@ namespace Resgrid.Web.ServicesCore
 					// Accept anonymous clients (i.e clients that don't send a client_id).
 					options.AcceptAnonymousClients();
 
-					options.AddEncryptionCertificate(new X509Certificate2(Convert.FromBase64String(OidcConfig.EncryptionCert)));
-					options.AddSigningCertificate(new X509Certificate2(Convert.FromBase64String(OidcConfig.SigningCert)));
+					Resgrid.Web.Services.Helpers.OidcServerCertificates.AddConfiguredCertificates(options);
 
 					//options.AddEncryptionKey(new SymmetricSecurityKey(
 					//	Convert.FromBase64String(OidcConfig.Key)));

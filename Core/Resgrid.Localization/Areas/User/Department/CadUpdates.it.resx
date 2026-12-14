@@ -322,4 +322,52 @@
   <data name="CadCallIdLabel" xml:space="preserve">
     <value>ID chiamata del CAD</value>
   </data>
+  <data name="DroppedHeader" xml:space="preserve">
+    <value>Email che non sono diventate una chiamata</value>
+  </data>
+  <data name="DroppedIntro" xml:space="preserve">
+    <value>Le ultime {0} email degli ultimi {1} giorni arrivate al vostro indirizzo di dispatch, o a quello di uno dei vostri gruppi, che non sono diventate una chiamata perché il vostro formato email non vi ha trovato alcuna chiamata. Non è stato creato nulla. Provatene una per vedere cosa legge il vostro formato.</value>
+  </data>
+  <data name="DroppedNone" xml:space="preserve">
+    <value>Negli ultimi {0} giorni nessuna email inviata ai vostri indirizzi di dispatch è stata respinta.</value>
+  </data>
+  <data name="DroppedUnavailable" xml:space="preserve">
+    <value>Le email che non sono diventate una chiamata non possono essere mostrate ora. Riprovate tra qualche minuto.</value>
+  </data>
+  <data name="DroppedReceived" xml:space="preserve">
+    <value>Ricevuta</value>
+  </data>
+  <data name="DroppedFrom" xml:space="preserve">
+    <value>Da</value>
+  </data>
+  <data name="DroppedSubject" xml:space="preserve">
+    <value>Oggetto</value>
+  </data>
+  <data name="DroppedSentTo" xml:space="preserve">
+    <value>Inviata a</value>
+  </data>
+  <data name="DroppedFormat" xml:space="preserve">
+    <value>Formato email</value>
+  </data>
+  <data name="DroppedDepartmentAddress" xml:space="preserve">
+    <value>Indirizzo di dispatch del dipartimento</value>
+  </data>
+  <data name="DroppedGroupAddress" xml:space="preserve">
+    <value>Indirizzo di dispatch del gruppo: {0}</value>
+  </data>
+  <data name="DroppedGroupUnknown" xml:space="preserve">
+    <value>Indirizzo di dispatch di un gruppo</value>
+  </data>
+  <data name="DroppedNoSubject" xml:space="preserve">
+    <value>(nessun oggetto)</value>
+  </data>
+  <data name="DroppedTest" xml:space="preserve">
+    <value>Prova questa email</value>
+  </data>
+  <data name="DroppedBodyWithheld" xml:space="preserve">
+    <value>Il corpo di questa email non viene conservato perché il vostro dipartimento usa Advanced Data Protection. Incollate il corpo dall'email del vostro CAD, poi selezionate Prova.</value>
+  </data>
+  <data name="DroppedBodyShortened" xml:space="preserve">
+    <value>Del corpo di questa email sono stati conservati solo i primi {0} caratteri, quindi la prova potrebbe leggere meno del vostro formato.</value>
+  </data>
 </root>

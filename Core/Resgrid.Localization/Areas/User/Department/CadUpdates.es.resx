@@ -322,4 +322,52 @@
   <data name="CadCallIdLabel" xml:space="preserve">
     <value>ID de llamada del CAD</value>
   </data>
+  <data name="DroppedHeader" xml:space="preserve">
+    <value>Correos que no se convirtieron en una llamada</value>
+  </data>
+  <data name="DroppedIntro" xml:space="preserve">
+    <value>Los últimos {0} correos de los últimos {1} días que llegaron a su dirección de despacho, o a la de uno de sus grupos, y no se convirtieron en una llamada porque su formato de correo no encontró ninguna llamada en ellos. No se creó nada a partir de ellos. Pruebe uno para ver qué lee su formato.</value>
+  </data>
+  <data name="DroppedNone" xml:space="preserve">
+    <value>No se ha rechazado ningún correo enviado a sus direcciones de despacho en los últimos {0} días.</value>
+  </data>
+  <data name="DroppedUnavailable" xml:space="preserve">
+    <value>Los correos que no se convirtieron en una llamada no se pueden mostrar ahora. Vuelva a intentarlo en unos minutos.</value>
+  </data>
+  <data name="DroppedReceived" xml:space="preserve">
+    <value>Recibido</value>
+  </data>
+  <data name="DroppedFrom" xml:space="preserve">
+    <value>De</value>
+  </data>
+  <data name="DroppedSubject" xml:space="preserve">
+    <value>Asunto</value>
+  </data>
+  <data name="DroppedSentTo" xml:space="preserve">
+    <value>Enviado a</value>
+  </data>
+  <data name="DroppedFormat" xml:space="preserve">
+    <value>Formato de correo</value>
+  </data>
+  <data name="DroppedDepartmentAddress" xml:space="preserve">
+    <value>Dirección de despacho del departamento</value>
+  </data>
+  <data name="DroppedGroupAddress" xml:space="preserve">
+    <value>Dirección de despacho del grupo: {0}</value>
+  </data>
+  <data name="DroppedGroupUnknown" xml:space="preserve">
+    <value>Dirección de despacho de un grupo</value>
+  </data>
+  <data name="DroppedNoSubject" xml:space="preserve">
+    <value>(sin asunto)</value>
+  </data>
+  <data name="DroppedTest" xml:space="preserve">
+    <value>Probar este correo</value>
+  </data>
+  <data name="DroppedBodyWithheld" xml:space="preserve">
+    <value>El cuerpo de este correo no se guarda porque su departamento usa Advanced Data Protection. Pegue el cuerpo del correo de su CAD y luego seleccione Probar.</value>
+  </data>
+  <data name="DroppedBodyShortened" xml:space="preserve">
+    <value>Solo se guardaron los primeros {0} caracteres del cuerpo de este correo, por lo que la prueba puede leer menos que su formato.</value>
+  </data>
 </root>

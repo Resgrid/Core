@@ -262,7 +262,74 @@
 					}
 
 					<div class="hr-line-dashed"></div>
-					<h3>@localizer["TestHeader"]</h3>
+					<h3>@localizer["DroppedHeader"]</h3>
+					<p class="text-muted">@localizer["DroppedIntro", Model.DroppedEmailsShown, Model.DroppedEmailsRetentionDays]</p>
+					@if (Model.DroppedEmailsUnavailable)
+					{
+						<div class="alert alert-warning" id="cadDroppedUnavailable">@localizer["DroppedUnavailable"]</div>
+					}
+					else if (Model.DroppedEmails == null || Model.DroppedEmails.Count == 0)
+					{
+						<p id="cadDroppedNone">@localizer["DroppedNone", Model.DroppedEmailsRetentionDays]</p>
+					}
+					else
+					{
+						<div class="table-responsive">
+							<table class="table table-striped table-condensed" id="cadDroppedEmails">
+								<thead>
+									<tr>
+										<th>@localizer["DroppedReceived"]</th>
+										<th>@localizer["DroppedFrom"]</th>
+										<th>@localizer["DroppedSubject"]</th>
+										<th>@localizer["DroppedSentTo"]</th>
+										<th>@localizer["DroppedFormat"]</th>
+										<th></th>
+									</tr>
+								</thead>
+								<tbody>
+									@for (var i = 0; i < Model.DroppedEmails.Count; i++)
+									{
+										var dropped = Model.DroppedEmails[i];
+										<tr>
+											<td class="text-nowrap">@dropped.ReceivedOn</td>
+											<td>@dropped.Sender</td>
+											<td>
+												@if (String.IsNullOrWhiteSpace(dropped.Subject))
+												{
+													<span class="text-muted">@localizer["DroppedNoSubject"]</span>
+												}
+												else
+												{
+													@dropped.Subject
+												}
+											</td>
+											<td>
+												@if (!dropped.DepartmentGroupId.HasValue)
+												{
+													@localizer["DroppedDepartmentAddress"]
+												}
+												else if (!String.IsNullOrWhiteSpace(dropped.GroupName))
+												{
+													@localizer["DroppedGroupAddress", dropped.GroupName]
+												}
+												else
+												{
+													@localizer["DroppedGroupUnknown"]
+												}
+											</td>
+											<td>@dropped.FormatName</td>
+											<td class="text-nowrap">
+												<button type="button" class="btn btn-xs btn-default cad-dropped-test" data-dropped-index="@i">@localizer["DroppedTest"]</button>
+											</td>
+										</tr>
+									}
+								</tbody>
+							</table>
+						</div>
+					}
+
+					<div class="hr-line-dashed"></div>
+					<h3 id="cadUpdatesTestHeader">@localizer["TestHeader"]</h3>
 					<p class="text-muted">@localizer["TestIntro"]</p>
 					<div class="form-horizontal">
 						<div class="form-group">
@@ -275,6 +342,7 @@
 							<label class="col-sm-3 control-label" for="TestBody">@localizer["TestBody"]</label>
 							<div class="col-sm-6">
 								<textarea class="form-control" id="TestBody" rows="8"></textarea>
+								<span class="help-block m-b-none text-warning" id="cadUpdatesTestNote" style="display:none"></span>
 							</div>
 						</div>
 						<div class="form-group">
@@ -315,7 +383,12 @@
 			priority = localizer["FieldPriority"].Value,
 			units = localizer["Label.Units"].Value,
 			nature = localizer["FieldNature"].Value,
-			notes = localizer["FieldNotes"].Value
+			notes = localizer["FieldNotes"].Value,
+			bodyWithheld = localizer["DroppedBodyWithheld"].Value,
+			bodyShortened = localizer["DroppedBodyShortened", Resgrid.Model.DroppedDispatchEmail.BodyMaxLength.ToString("N0")].Value,
+			// The emails listed above, for their "Test this email" buttons (index = data-dropped-index).
+			dropped = (Model.DroppedEmails ?? new List<Resgrid.Web.Areas.User.Models.Departments.CallSettings.CadUpdatesDroppedEmail>())
+				.Select(d => new { subject = d.Subject, body = d.Body, bodyState = d.BodyState })
 		}, new Newtonsoft.Json.JsonSerializerSettings { StringEscapeHandling = Newtonsoft.Json.StringEscapeHandling.EscapeHtml }));
 	</script>
 	<script src="~/js/app/internal/department/resgrid.department.cadupdates.js"></script>

@@ -626,6 +626,7 @@ namespace Resgrid.Repositories.DataRepository
 			builder.RegisterType<DepartmentDashboardTemplatesRepository>().As<IDepartmentDashboardTemplatesRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<SystemOperationRequestsRepository>().As<ISystemOperationRequestsRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<InboundEmailReceiptsRepository>().As<IInboundEmailReceiptsRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<DroppedDispatchEmailsRepository>().As<IDroppedDispatchEmailsRepository>().InstancePerLifetimeScope();
 			// Department Import (Import & Migration, M0273-M0276, M0281)
 			builder.RegisterType<Onboarding.ImportWorkspacesRepository>().As<IImportWorkspacesRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<Onboarding.ImportInvitesRepository>().As<IImportInvitesRepository>().InstancePerLifetimeScope();

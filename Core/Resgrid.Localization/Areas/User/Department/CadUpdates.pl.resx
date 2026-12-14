@@ -322,4 +322,52 @@
   <data name="CadCallIdLabel" xml:space="preserve">
     <value>Identyfikator zgłoszenia z CAD</value>
   </data>
+  <data name="DroppedHeader" xml:space="preserve">
+    <value>E-maile, z których nie powstało zgłoszenie</value>
+  </data>
+  <data name="DroppedIntro" xml:space="preserve">
+    <value>Ostatnie {0} e-maili z ostatnich {1} dni, które dotarły na Twój adres dysponowania lub adres jednej z Twoich grup i nie stały się zgłoszeniem, ponieważ Twój format e-maili nie znalazł w nich zgłoszenia. Nic z nich nie utworzono. Przetestuj jeden, aby zobaczyć, co odczytuje Twój format.</value>
+  </data>
+  <data name="DroppedNone" xml:space="preserve">
+    <value>W ciągu ostatnich {0} dni nie odrzucono żadnego e-maila wysłanego na Twoje adresy dysponowania.</value>
+  </data>
+  <data name="DroppedUnavailable" xml:space="preserve">
+    <value>Nie można teraz wyświetlić e-maili, z których nie powstało zgłoszenie. Spróbuj ponownie za kilka minut.</value>
+  </data>
+  <data name="DroppedReceived" xml:space="preserve">
+    <value>Odebrano</value>
+  </data>
+  <data name="DroppedFrom" xml:space="preserve">
+    <value>Od</value>
+  </data>
+  <data name="DroppedSubject" xml:space="preserve">
+    <value>Temat</value>
+  </data>
+  <data name="DroppedSentTo" xml:space="preserve">
+    <value>Wysłano do</value>
+  </data>
+  <data name="DroppedFormat" xml:space="preserve">
+    <value>Format e-maili</value>
+  </data>
+  <data name="DroppedDepartmentAddress" xml:space="preserve">
+    <value>Adres dysponowania jednostki</value>
+  </data>
+  <data name="DroppedGroupAddress" xml:space="preserve">
+    <value>Adres dysponowania grupy: {0}</value>
+  </data>
+  <data name="DroppedGroupUnknown" xml:space="preserve">
+    <value>Adres dysponowania grupy</value>
+  </data>
+  <data name="DroppedNoSubject" xml:space="preserve">
+    <value>(brak tematu)</value>
+  </data>
+  <data name="DroppedTest" xml:space="preserve">
+    <value>Przetestuj ten e-mail</value>
+  </data>
+  <data name="DroppedBodyWithheld" xml:space="preserve">
+    <value>Treść tego e-maila nie jest przechowywana, ponieważ Twoja jednostka korzysta z Advanced Data Protection. Wklej treść z e-maila z systemu CAD, a następnie wybierz Testuj.</value>
+  </data>
+  <data name="DroppedBodyShortened" xml:space="preserve">
+    <value>Zachowano tylko pierwsze {0} znaków treści tego e-maila, więc test może odczytać mniej niż Twój format.</value>
+  </data>
 </root>

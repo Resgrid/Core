@@ -322,4 +322,52 @@
   <data name="CadCallIdLabel" xml:space="preserve">
     <value>Αναγνωριστικό κλήσης του CAD</value>
   </data>
+  <data name="DroppedHeader" xml:space="preserve">
+    <value>Email που δεν έγιναν κλήση</value>
+  </data>
+  <data name="DroppedIntro" xml:space="preserve">
+    <value>Τα τελευταία {0} email των τελευταίων {1} ημερών που έφτασαν στη διεύθυνση αποστολής σας, ή σε αυτήν μιας από τις ομάδες σας, και δεν έγιναν κλήση επειδή η μορφή email σας δεν βρήκε κλήση σε αυτά. Δεν δημιουργήθηκε τίποτα από αυτά. Δοκιμάστε ένα για να δείτε τι διαβάζει η μορφή σας.</value>
+  </data>
+  <data name="DroppedNone" xml:space="preserve">
+    <value>Κανένα email προς τις διευθύνσεις αποστολής σας δεν απορρίφθηκε τις τελευταίες {0} ημέρες.</value>
+  </data>
+  <data name="DroppedUnavailable" xml:space="preserve">
+    <value>Τα email που δεν έγιναν κλήση δεν μπορούν να εμφανιστούν τώρα. Δοκιμάστε ξανά σε λίγα λεπτά.</value>
+  </data>
+  <data name="DroppedReceived" xml:space="preserve">
+    <value>Παραλήφθηκε</value>
+  </data>
+  <data name="DroppedFrom" xml:space="preserve">
+    <value>Από</value>
+  </data>
+  <data name="DroppedSubject" xml:space="preserve">
+    <value>Θέμα</value>
+  </data>
+  <data name="DroppedSentTo" xml:space="preserve">
+    <value>Στάλθηκε σε</value>
+  </data>
+  <data name="DroppedFormat" xml:space="preserve">
+    <value>Μορφή email</value>
+  </data>
+  <data name="DroppedDepartmentAddress" xml:space="preserve">
+    <value>Διεύθυνση αποστολής του τμήματος</value>
+  </data>
+  <data name="DroppedGroupAddress" xml:space="preserve">
+    <value>Διεύθυνση αποστολής ομάδας: {0}</value>
+  </data>
+  <data name="DroppedGroupUnknown" xml:space="preserve">
+    <value>Διεύθυνση αποστολής μιας ομάδας</value>
+  </data>
+  <data name="DroppedNoSubject" xml:space="preserve">
+    <value>(χωρίς θέμα)</value>
+  </data>
+  <data name="DroppedTest" xml:space="preserve">
+    <value>Δοκιμή αυτού του email</value>
+  </data>
+  <data name="DroppedBodyWithheld" xml:space="preserve">
+    <value>Το κείμενο αυτού του email δεν διατηρείται επειδή το τμήμα σας χρησιμοποιεί Advanced Data Protection. Επικολλήστε το κείμενο από το email του CAD σας και επιλέξτε Δοκιμή.</value>
+  </data>
+  <data name="DroppedBodyShortened" xml:space="preserve">
+    <value>Διατηρήθηκαν μόνο οι πρώτοι {0} χαρακτήρες του κειμένου αυτού του email, οπότε η δοκιμή μπορεί να διαβάσει λιγότερα από τη μορφή σας.</value>
+  </data>
 </root>

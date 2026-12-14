@@ -30,9 +30,11 @@ namespace Resgrid.Repositories.DataRepository
 		/// <summary>The tables outside the module subtrees, in delete order.</summary>
 		internal static readonly string[] Tables =
 		{
+			"CallNumberTransfers", "CallRenumberAudit", "CallNumberReviews", "CallNumberHistory", "CallRenumberJobs",
+			"DepartmentNumberOwners", "DepartmentNumberClaims", "DepartmentNumberingActivations",
 			"CallLocationIndexStates", "CallNumberSequences", "DocumentNumberSequences", "DepartmentApiKeys", "ScheduledTasks", "UserStates",
 			"UdfDefinitions", "ChatbotSessions", "ChatbotMessageLog", "ChatbotDepartmentConfigs", "AiDispatchAudits", "DepartmentAiDispatchConfigs",
-			"AiBillingAccounts", "AdpBillingAccounts", "ContactPreplanHazards", "ContactPreplans", "ContactAttachments", "DepartmentProfileMedia", "TypeIcons", "MapVisualizations", "RoadClosures", "PoiImports", "PoiCapabilityAssignments", "PoiCapabilities", "PoiAvailabilities", "DestinationRules", "CallEmailUpdates", "RecurringCallAlerts", "RecurringCallOccurrences", "RecurringCalls", "CallPersonnelReleases", "CallBroadcastOutbox", "IntakeConversationMessages", "IntakeConversations", "IntakeBlockedSenders", "IntakeMessages", "IntakeChannels", "VoiceIntakeSessions", "VoiceIntakeStarts", "DepartmentPhoneNumbers", "AiDestinationReviews", "AiDestinationAdvices", "DedicatedNumberBillingAccounts", "DedicatedNumberRetiredSubscriptions", "PackAddonBillingAccounts", "DispatcherConversationMessages", "DispatcherQueueEvents", "DispatcherQueueItems", "DispatcherPresences", "DispatcherLanguageProfiles", "DispatcherBreaks", "ShiftDispatchers", "ShiftDispatchSettings", "UserDashboards", "DepartmentDashboardTemplates",
+			"AiBillingAccounts", "AdpBillingAccounts", "ContactPreplanHazards", "ContactPreplans", "ContactAttachments", "DepartmentProfileMedia", "TypeIcons", "MapVisualizations", "RoadClosures", "PoiImports", "PoiCapabilityAssignments", "PoiCapabilities", "PoiAvailabilities", "DestinationRules", "CallEmailUpdates", "DroppedDispatchEmails", "RecurringCallAlerts", "RecurringCallOccurrences", "RecurringCalls", "CallPersonnelReleases", "CallBroadcastOutbox", "IntakeConversationMessages", "IntakeConversations", "IntakeBlockedSenders", "IntakeMessages", "IntakeChannels", "VoiceIntakeSessions", "VoiceIntakeStarts", "DepartmentPhoneNumbers", "AiDestinationReviews", "AiDestinationAdvices", "DedicatedNumberBillingAccounts", "DedicatedNumberRetiredSubscriptions", "PackAddonBillingAccounts", "DispatcherConversationMessages", "DispatcherQueueEvents", "DispatcherQueueItems", "DispatcherPresences", "DispatcherLanguageProfiles", "DispatcherBreaks", "ShiftDispatchers", "ShiftDispatchSettings", "UserDashboards", "DepartmentDashboardTemplates",
 			"DispatcherShiftLanguageOverrides", "HostedDispatchMediaRuns", "HostedDispatchLanguageEvidence", "HostedDispatchEvidenceInteractions", "HostedDispatchEvidenceControls", "HostedDispatchLanguageApprovals", "HostedDispatchLanguageDelegations", "PrivateDispatchUsageEvents", "PrivateDispatchSmsReports", "HostedDispatchParticipantWithdrawals", "ExternalVoiceLegs",
 			"CallOutstandingRequirements", "RunCardDecisions", "RunCardTargets", "ResponsePackages", "RunCardActivations",
 			"RunCards", "StationCoverageRequirements", "ModerationActions", "ModerationReports", "ModerationRequests", "MessageRecipients", "Messages",
@@ -89,6 +91,12 @@ namespace Resgrid.Repositories.DataRepository
 			await WorkflowDepartmentCleanup.DeleteWithinTransactionAsync(connection, transaction, departmentId, type, ct);
 			await DepartmentImportDepartmentCleanup.DeleteWithinTransactionAsync(connection, transaction, departmentId, type, ct);
 
+			// Call and document numbering (M0468-M0473): renumber transfers, audit, reviews and assignment history before their jobs, then
+			// number ownership, claims and family activations; no foreign keys. Every row is keyed by DepartmentId, so nothing is left to
+			// guard once the department is gone. With the activations gone, the RG_NumberGuard triggers skip any later write to the department's rows.
+			await Delete("CallNumberTransfers", "CallRenumberAudit", "CallNumberReviews", "CallNumberHistory", "CallRenumberJobs");
+			await Delete("DepartmentNumberOwners", "DepartmentNumberClaims", "DepartmentNumberingActivations");
+
 			// Counters, index state and API keys
 			await Delete("CallLocationIndexStates", "CallNumberSequences", "DocumentNumberSequences", "DepartmentApiKeys");
 
@@ -124,6 +132,9 @@ namespace Resgrid.Repositories.DataRepository
 
 			// CAD email update ledger (M0330); no foreign keys, hashes only
 			await Delete("CallEmailUpdates");
+
+			// Dispatch emails the department's format found no call in (M0503); no foreign keys
+			await Delete("DroppedDispatchEmails");
 
 			// Recurring call schedules, their created / skipped occurrences (M0319) and dispatcher alerts (M0320); no foreign keys
 			await Delete("RecurringCallAlerts", "RecurringCallOccurrences", "RecurringCalls");

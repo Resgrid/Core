@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Resgrid.Model;
 
 namespace Resgrid.Web.Areas.User.Models.Departments.CallSettings
@@ -56,6 +57,24 @@ namespace Resgrid.Web.Areas.User.Models.Departments.CallSettings
 		public string Message { get; set; }
 		public string ErrorMessage { get; set; }
 
+		/// <summary>The recent emails that reached a dispatch address and did not become a call (M0503), newest first.</summary>
+		public List<CadUpdatesDroppedEmail> DroppedEmails { get; set; } = new List<CadUpdatesDroppedEmail>();
+
+		/// <summary>They could not be read right now; the page says so instead of showing an empty list.</summary>
+		public bool DroppedEmailsUnavailable { get; set; }
+
+		/// <summary>How many the page lists at most.</summary>
+		public int DroppedEmailsShown { get; set; }
+
+		/// <summary>How many days they are kept.</summary>
+		public int DroppedEmailsRetentionDays { get; set; }
+
+		/// <summary>A <see cref="CallEmailTypes"/> value's name, or the number when the value is not one.</summary>
+		public static string NameOfFormat(int formatType)
+		{
+			return Enum.IsDefined(typeof(CallEmailTypes), formatType) ? ((CallEmailTypes)formatType).ToString() : formatType.ToString();
+		}
+
 		public static CadUpdatesView From(EmailCallUpdateConfig config, EmailLabeledFieldsConfig labels, int formatType)
 		{
 			config ??= new EmailCallUpdateConfig();
@@ -95,7 +114,7 @@ namespace Resgrid.Web.Areas.User.Models.Departments.CallSettings
 				LabelUnits = labels.Units,
 				LabelNotes = labels.Notes,
 				FormatType = formatType,
-				FormatName = Enum.IsDefined(typeof(CallEmailTypes), formatType) ? ((CallEmailTypes)formatType).ToString() : formatType.ToString(),
+				FormatName = NameOfFormat(formatType),
 				IsBuiltInPreset = config.IsBuiltInPreset,
 				FormatHasPreset = EmailCallUpdatePresets.HasPreset(formatType),
 				FormatReadsCallId = EmailCallUpdatePresets.FormatReadsCallId(formatType, labels)
@@ -146,6 +165,34 @@ namespace Resgrid.Web.Areas.User.Models.Departments.CallSettings
 				Notes = LabelNotes
 			}.Normalized();
 		}
+	}
+
+	/// <summary>One dispatch email that did not become a call, as the CAD updates page lists it.</summary>
+	public class CadUpdatesDroppedEmail
+	{
+		/// <summary>When Resgrid received it, in the department's time.</summary>
+		public string ReceivedOn { get; set; }
+
+		public string Sender { get; set; }
+		public string Subject { get; set; }
+
+		/// <summary>The email format that read it (the department's format at the time).</summary>
+		public string FormatName { get; set; }
+
+		/// <summary>The group whose dispatch address it reached; null for the department's own address.</summary>
+		public int? DepartmentGroupId { get; set; }
+
+		/// <summary>That group's name, when it still exists.</summary>
+		public string GroupName { get; set; }
+
+		/// <summary>A <see cref="DroppedDispatchEmailReasons"/> value.</summary>
+		public int Reason { get; set; }
+
+		/// <summary>A <see cref="DroppedDispatchEmailBodyStates"/> value.</summary>
+		public int BodyState { get; set; }
+
+		/// <summary>The kept body (possibly shortened); null when none was kept.</summary>
+		public string Body { get; set; }
 	}
 
 	/// <summary>The test box: a pasted email plus the page's unsaved settings.</summary>

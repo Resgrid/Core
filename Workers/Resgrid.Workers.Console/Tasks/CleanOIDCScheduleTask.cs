@@ -100,6 +100,18 @@ namespace Resgrid.Workers.Console.Tasks
 					Resgrid.Framework.Logging.LogException(ex);
 				}
 
+				// Dispatch emails a department's format found no call in (M0503), past their retention; on its own for the same reason.
+				try
+				{
+					var droppedPurged = await scope.Resolve<IDroppedDispatchEmailsService>().PurgeExpiredAsync(cancellationToken);
+					if (droppedPurged > 0)
+						_logger.LogInformation($"{Name}: removed {droppedPurged} dropped dispatch email record(s) past retention.");
+				}
+				catch (Exception ex)
+				{
+					Resgrid.Framework.Logging.LogException(ex);
+				}
+
 				progress.Report(100, $"Finishing the {Name} Task");
 			}
 			catch (Exception ex)

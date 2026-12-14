@@ -322,4 +322,52 @@
   <data name="CadCallIdLabel" xml:space="preserve">
     <value>CAD call ID</value>
   </data>
+  <data name="DroppedHeader" xml:space="preserve">
+    <value>Emails that did not become a call</value>
+  </data>
+  <data name="DroppedIntro" xml:space="preserve">
+    <value>The last {0} emails from the past {1} days that reached your dispatch address, or one of your groups', and did not become a call because your email format found no call in them. Nothing was created from them. Test one to see what your format reads.</value>
+  </data>
+  <data name="DroppedNone" xml:space="preserve">
+    <value>No email to your dispatch addresses has been turned away in the past {0} days.</value>
+  </data>
+  <data name="DroppedUnavailable" xml:space="preserve">
+    <value>The emails that did not become a call can't be shown right now. Try again in a few minutes.</value>
+  </data>
+  <data name="DroppedReceived" xml:space="preserve">
+    <value>Received</value>
+  </data>
+  <data name="DroppedFrom" xml:space="preserve">
+    <value>From</value>
+  </data>
+  <data name="DroppedSubject" xml:space="preserve">
+    <value>Subject</value>
+  </data>
+  <data name="DroppedSentTo" xml:space="preserve">
+    <value>Sent to</value>
+  </data>
+  <data name="DroppedFormat" xml:space="preserve">
+    <value>Email format</value>
+  </data>
+  <data name="DroppedDepartmentAddress" xml:space="preserve">
+    <value>Department dispatch address</value>
+  </data>
+  <data name="DroppedGroupAddress" xml:space="preserve">
+    <value>Group dispatch address: {0}</value>
+  </data>
+  <data name="DroppedGroupUnknown" xml:space="preserve">
+    <value>A group's dispatch address</value>
+  </data>
+  <data name="DroppedNoSubject" xml:space="preserve">
+    <value>(no subject)</value>
+  </data>
+  <data name="DroppedTest" xml:space="preserve">
+    <value>Test this email</value>
+  </data>
+  <data name="DroppedBodyWithheld" xml:space="preserve">
+    <value>This email's body is not kept because your department uses Advanced Data Protection. Paste the body from your CAD's email, then select Test.</value>
+  </data>
+  <data name="DroppedBodyShortened" xml:space="preserve">
+    <value>Only the first {0} characters of this email's body were kept, so the test may read less than your format would.</value>
+  </data>
 </root>

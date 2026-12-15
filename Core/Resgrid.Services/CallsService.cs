@@ -780,6 +780,9 @@ namespace Resgrid.Services
 		{
 			var attachment = await _callAttachmentRepository.GetByIdAsync(callAttachmentId);
 
+			if (attachment is { IsRestrictedVoiceFile: true })
+				return null;
+
 			if (attachment != null && attachment.Call == null)
 				attachment.Call = await GetCallByIdAsync(attachment.CallId);
 
@@ -941,6 +944,9 @@ namespace Resgrid.Services
 				else
 					call.Attachments = new List<CallAttachment>();
 			}
+			if (call.Attachments?.Any(attachment => attachment.IsRestrictedVoiceFile) == true)
+				call.Attachments = call.Attachments.Where(attachment => !attachment.IsRestrictedVoiceFile).ToList();
+
 			if (getNotes && call.CallNotes == null)
 			{
 				var items = await _callNotesRepository.GetCallNotesByCallIdAsync(call.CallId);
@@ -1169,6 +1175,9 @@ namespace Resgrid.Services
 			{
 				if (callAttachmentId > 0)
 				{
+					var file = await _callAttachmentRepository.GetByIdAsync(callAttachmentId);
+					if (file == null || callId > 0 && file.CallId != callId || file.IsRestrictedVoiceFile || file.IsDeleted)
+						return string.Empty;
 					var encryptedQuery =
 						Convert.ToBase64String(Encoding.UTF8.GetBytes(SymmetricEncryption.Encrypt(callAttachmentId.ToString(), Config.SystemBehaviorConfig.ExternalAudioUrlParamPasshprase)));
 					string shortenedUrl =

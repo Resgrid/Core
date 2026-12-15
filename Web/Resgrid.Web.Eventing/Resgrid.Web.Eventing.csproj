@@ -11,8 +11,14 @@
     <Optimize>True</Optimize>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="Resgrid.Tests" />
+  </ItemGroup>
+  <ItemGroup>
     <Compile Include="..\Resgrid.Web.Services\Helpers\ClaimsAuthorizationHelper.cs">
       <Link>Helpers\ClaimsAuthorizationHelper.cs</Link>
+    </Compile>
+    <Compile Include="..\Resgrid.Web.Services\Helpers\ResilientRedisHubLifetimeManager.cs">
+      <Link>Helpers\ResilientRedisHubLifetimeManager.cs</Link>
     </Compile>
     <Compile Include="..\Resgrid.Web.Services\Models\AuthorizationDbContext.cs">
       <Link>Models\AuthorizationDbContext.cs</Link>

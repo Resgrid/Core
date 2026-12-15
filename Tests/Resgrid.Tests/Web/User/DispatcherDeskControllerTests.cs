@@ -501,6 +501,64 @@ namespace Resgrid.Tests.Web.User
 		}
 
 		[Test]
+		public async Task External_voice_extensions_must_be_unique_and_belong_to_selectable_members()
+		{
+			M<IDepartmentsService>().Setup(x => x.GetSelectablePersonnelNamesAsync(DepartmentId))
+				.ReturnsAsync([new() { UserId = Me, FirstName = "Desk" }]);
+			var model = new DispatcherDeskSettingsView
+			{
+				ExternalVoiceFeedId = "plant-phone",
+				ExternalVoiceMappings =
+				[
+					new() { Extension = "EXT-42", DispatcherUserId = Me },
+					new() { Extension = "ext-42", DispatcherUserId = "foreign-user" }
+				]
+			};
+			var rejected = Build(DepartmentAdmin);
+
+			(await rejected.Settings(model, Form(), CancellationToken.None)).Should().BeOfType<ViewResult>();
+			rejected.ModelState[nameof(model.ExternalVoiceMappings)].Errors.Should().NotBeEmpty();
+			M<IDispatcherDeskConfigService>().Verify(x => x.SaveConfigAsync(It.IsAny<int>(), It.IsAny<DispatcherDeskConfig>(), It.IsAny<string>(),
+				It.IsAny<CancellationToken>()), Times.Never);
+
+			model.ExternalVoiceMappings = [new() { Extension = "EXT-42", DispatcherUserId = Me }];
+			(await Build(DepartmentAdmin).Settings(model, Form(), CancellationToken.None)).Should().BeOfType<RedirectToActionResult>();
+			M<IDispatcherDeskConfigService>().Verify(x => x.SaveConfigAsync(DepartmentId,
+				It.Is<DispatcherDeskConfig>(config => config.ExternalVoiceFeedId == "plant-phone" && config.ExternalVoiceMappings.Single().DispatcherUserId == Me),
+				Me, CancellationToken.None), Times.Once);
+		}
+
+		[Test]
+		public async Task Site_routes_require_department_teams_and_round_trip_with_the_recorded_prompt()
+		{
+			var site = new PrivateDispatchSiteRoute { Digit = 4, Name = "Gate four", PrimaryGroupId = 17, BackupGroupId = 19 };
+			var model = new DispatcherDeskSettingsView
+			{
+				RoutePrivateNumberVoice = true, PrivateNumberVoiceFallback = "+15555550199",
+				PrivateNumberSiteMenuAudioUrl = "https://audio.example/site-menu.wav", PrivateNumberSiteRoutes = [site]
+			};
+			var groups = new List<DepartmentGroup>
+			{
+				new() { DepartmentId = DepartmentId, DepartmentGroupId = 17, Name = "Gate" },
+				new() { DepartmentId = DepartmentId + 1, DepartmentGroupId = 19, Name = "Other tenant" }
+			};
+			M<IDepartmentGroupsService>().Setup(x => x.GetAllGroupsForDepartmentAsync(DepartmentId)).ReturnsAsync(groups);
+			var rejected = Build(DepartmentAdmin);
+			(await rejected.Settings(model, Form(), CancellationToken.None)).Should().BeOfType<ViewResult>();
+			rejected.ModelState[nameof(model.PrivateNumberSiteRoutes)].Errors.Should().NotBeEmpty();
+
+			groups[1].DepartmentId = DepartmentId;
+			model.PrivateNumberSiteRoutes = [site];
+			DispatcherDeskConfig saved = null;
+			M<IDispatcherDeskConfigService>().Setup(x => x.SaveConfigAsync(DepartmentId, It.IsAny<DispatcherDeskConfig>(), Me, It.IsAny<CancellationToken>()))
+				.ReturnsAsync((int _, DispatcherDeskConfig value, string __, CancellationToken ___) => saved = value);
+			(await Build(DepartmentAdmin).Settings(model, Form(), CancellationToken.None)).Should().BeOfType<RedirectToActionResult>();
+			var reloaded = Resgrid.Framework.ObjectSerialization.Deserialize<DispatcherDeskConfig>(Resgrid.Framework.ObjectSerialization.Serialize(saved));
+			reloaded.PrivateNumberSiteMenuAudioUrl.Should().Be(model.PrivateNumberSiteMenuAudioUrl);
+			reloaded.GetPrivateNumberSiteRoutes().Should().Equal(site);
+		}
+
+		[Test]
 		public async Task Settings_round_trip_through_the_service_which_normalizes_them()
 		{
 			DispatcherDeskConfig stored = new DispatcherDeskConfig();

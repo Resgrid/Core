@@ -68,6 +68,37 @@ namespace Resgrid.Tests.Providers
 		}
 
 		[Test]
+		public void Password_and_path_with_trailing_newline_load_and_reload()
+		{
+			var first = _file.Write("CN=broker.protected.internal");
+
+			var holder = new ReloadingPkcs12Certificate(_file.Path + "\n", Pkcs12TestFile.Password + "\r\n", TimeSpan.FromMinutes(1), _clock);
+			holder.Path.Should().Be(_file.Path);
+			holder.Current.Thumbprint.Should().Be(first);
+
+			var renewed = _file.Write("CN=broker.protected.internal");
+			_clock.Advance(TimeSpan.FromMinutes(1));
+			holder.Current.Thumbprint.Should().Be(renewed);
+		}
+
+		[Test]
+		public void Initial_load_failure_includes_non_secret_password_diagnostics()
+		{
+			_file.Write("CN=broker.protected.internal", password: "actual-cert-password");
+
+			FluentActions.Invoking(() => new ReloadingPkcs12Certificate(_file.Path, "", TimeSpan.Zero, _clock))
+				.Should().Throw<InvalidOperationException>()
+				.Which.Message.Should().Contain("passwordConfigured=False")
+				.And.NotContain("actual-cert-password");
+
+			FluentActions.Invoking(() => new ReloadingPkcs12Certificate(_file.Path, "wrong-secret-value", TimeSpan.Zero, _clock))
+				.Should().Throw<InvalidOperationException>()
+				.Which.Message.Should().Contain("passwordConfigured=True")
+				.And.NotContain("wrong-secret-value")
+				.And.NotContain("actual-cert-password");
+		}
+
+		[Test]
 		public void A_file_with_no_private_key_is_refused_at_startup()
 		{
 			// PR 585: it loaded, but no TLS handshake can use a certificate without its key.

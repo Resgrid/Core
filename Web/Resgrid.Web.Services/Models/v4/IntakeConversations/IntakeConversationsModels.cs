@@ -83,6 +83,7 @@ namespace Resgrid.Web.Services.Models.v4.IntakeConversations
 
 		/// <summary>1 Received, 2 Queued, 3 Sent, 4 Failed.</summary>
 		public int Status { get; set; }
+		public string DeliveryState { get; set; }
 
 		/// <summary>ISO 8601 UTC.</summary>
 		public DateTime CreatedOn { get; set; }

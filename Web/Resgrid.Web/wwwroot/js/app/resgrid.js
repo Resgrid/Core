@@ -4,7 +4,48 @@ var resgrid;
     resgrid.absoluteApiBaseUrl = "";
     resgrid.absoluteEventingBaseUrl = "";
 
+    // jQuery Validation 1.19.0 reads the HTML5 step attribute for every input type in
+    // normalizeAttributeRule, then throws "Step attribute on input type <type> is not supported."
+    // in methods.step for anything other than text, number, or range (time, datetime-local,
+    // date, month, week), even when empty or step="any". Skip non-numeric step attribute rules
+    // and guard methods.step so browser/server validation handles temporal inputs.
+    function patchValidatorStep() {
+        if (typeof $ === 'undefined' || !$.validator) {
+            return;
+        }
+
+        var supportedTypes = /^(text|number|range)$/;
+
+        if ($.validator.normalizeAttributeRule && !$.validator.normalizeAttributeRule._rgStepPatched) {
+            var originalNormalize = $.validator.normalizeAttributeRule;
+            var patchedNormalize = function (rules, type, method, value) {
+                if (method === 'step' && type && !supportedTypes.test(type)) {
+                    return;
+                }
+                return originalNormalize.call(this, rules, type, method, value);
+            };
+            patchedNormalize._rgStepPatched = true;
+            $.validator.normalizeAttributeRule = patchedNormalize;
+        }
+
+        if ($.validator.methods && $.validator.methods.step && !$.validator.methods.step._rgStepPatched) {
+            var originalStep = $.validator.methods.step;
+            var patchedStep = function (value, element, param) {
+                var type = $(element).attr('type');
+                if (type && !supportedTypes.test(type)) {
+                    return this.optional(element) || true;
+                }
+                return originalStep.call(this, value, element, param);
+            };
+            patchedStep._rgStepPatched = true;
+            $.validator.methods.step = patchedStep;
+        }
+    }
+
+    patchValidatorStep();
+
     function init() {
+        patchValidatorStep();
         $.validator.setDefaults({
             //errorElement: "span",
             errorClass: "has-error",

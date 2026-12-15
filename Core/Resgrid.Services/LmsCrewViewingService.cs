@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Newtonsoft.Json;
 using Resgrid.Model;
+using Resgrid.Model.Academy;
 using Resgrid.Model.Events;
 using Resgrid.Model.Helpers;
 using Resgrid.Model.Lms;

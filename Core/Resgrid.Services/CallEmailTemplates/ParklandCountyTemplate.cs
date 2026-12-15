@@ -20,6 +20,9 @@ namespace Resgrid.Services.CallEmailTemplates
 			if (String.IsNullOrEmpty(email.Body))
 				return null;
 
+			if (String.IsNullOrEmpty(email.Subject))
+				return null;
+
 			if (!email.Subject.Contains("Parkland County Incident") && !email.Subject.Contains("Incident Message"))
 				return null;
 

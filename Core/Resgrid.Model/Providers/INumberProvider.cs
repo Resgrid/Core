@@ -42,7 +42,11 @@ namespace Resgrid.Model.Providers
 		/// null when the account does not hold it. Reconciles a purchase whose answer was lost. Throws when the carrier cannot be asked.
 		/// </summary>
 		Task<CarrierNumberPurchase> FindDedicatedNumberAsync(string phoneNumber, CancellationToken cancellationToken = default);
+
+		Task<PrivateVoiceFallbackStatus> VerifyPrivateVoiceFallbackAsync(string providerNumberId, string phoneNumber, bool repair, CancellationToken token);
 	}
+
+	public enum PrivateVoiceFallbackStatus { NotConfigured, NumberUnavailable, CustomCarrierRouting, NeedsRepair, Verified, Unconfirmed }
 
 	/// <summary>The outcome of a carrier purchase for a dedicated number.</summary>
 	public sealed class CarrierNumberPurchase

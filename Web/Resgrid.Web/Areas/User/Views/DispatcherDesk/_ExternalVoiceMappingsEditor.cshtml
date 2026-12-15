@@ -1,0 +1,65 @@
+@model Resgrid.Web.Areas.User.Models.DispatcherDesk.DispatcherDeskSettingsView
+@inject Microsoft.Extensions.Localization.IStringLocalizer<Resgrid.Localization.Areas.User.DispatcherDesk.DispatcherDesk> desk
+@{
+	var mappings = (Model.ExternalVoiceMappings ?? new List<Resgrid.Model.ExternalVoiceMapping>())
+		.Where(mapping => mapping != null).Take(Resgrid.Model.ExternalVoiceMapping.MaxMappings).ToList();
+	var mappingError = ViewData.ModelState.TryGetValue(nameof(Model.ExternalVoiceMappings), out var errors) && errors.Errors.Count > 0;
+}
+<details open="@(!string.IsNullOrWhiteSpace(Model.ExternalVoiceFeedId) || mappingError)">
+	<summary>@desk["ExternalVoiceLabel"]</summary>
+	<p class="help-block">@desk["ExternalVoiceHelp"]</p>
+	<label asp-for="ExternalVoiceFeedId">@desk["ExternalVoiceFeedLabel"]</label>
+	<input asp-for="ExternalVoiceFeedId" class="form-control" maxlength="64" autocomplete="off" />
+	<span asp-validation-for="ExternalVoiceFeedId" class="text-danger"></span>
+	<span asp-validation-for="ExternalVoiceMappings" class="text-danger"></span>
+	<div id="externalVoiceMappings" data-max-rows="@Resgrid.Model.ExternalVoiceMapping.MaxMappings" data-next-index="@mappings.Count">
+		<div class="table-responsive">
+			<table class="table">
+				<thead>
+					<tr><th scope="col">@desk["ExternalVoiceExtension"]</th><th scope="col">@desk["ExternalVoiceDispatcher"]</th><th scope="col"></th></tr>
+				</thead>
+				<tbody>
+				@for (var index = 0; index < mappings.Count; index++)
+				{
+					var mapping = mappings[index];
+					<tr>
+						<td>
+							<input type="hidden" name="ExternalVoiceMappings.Index" value="@index" />
+							<input class="form-control" name="ExternalVoiceMappings[@index].Extension" maxlength="64" value="@mapping.Extension" aria-label="@desk["ExternalVoiceExtension"]" />
+						</td>
+						<td>
+							<select class="form-control" name="ExternalVoiceMappings[@index].DispatcherUserId" aria-label="@desk["ExternalVoiceDispatcher"]">
+								<option value="">@desk["ExternalVoiceSelectDispatcher"]</option>
+								@foreach (var person in Model.ExternalVoiceDispatchers)
+								{
+									<option value="@person.UserId" selected="@string.Equals(mapping.DispatcherUserId, person.UserId, StringComparison.OrdinalIgnoreCase)">@person.FirstName @person.LastName</option>
+								}
+							</select>
+						</td>
+						<td><button type="button" class="btn btn-default" data-external-voice-remove disabled>@desk["ExternalVoiceRemoveMapping"]</button></td>
+					</tr>
+				}
+				</tbody>
+			</table>
+		</div>
+		<template>
+			<tr>
+				<td>
+					<input type="hidden" name="ExternalVoiceMappings.Index" value="__index__" />
+					<input class="form-control" name="ExternalVoiceMappings[__index__].Extension" maxlength="64" aria-label="@desk["ExternalVoiceExtension"]" />
+				</td>
+				<td>
+					<select class="form-control" name="ExternalVoiceMappings[__index__].DispatcherUserId" aria-label="@desk["ExternalVoiceDispatcher"]">
+						<option value="">@desk["ExternalVoiceSelectDispatcher"]</option>
+						@foreach (var person in Model.ExternalVoiceDispatchers)
+						{
+							<option value="@person.UserId">@person.FirstName @person.LastName</option>
+						}
+					</select>
+				</td>
+				<td><button type="button" class="btn btn-default" data-external-voice-remove>@desk["ExternalVoiceRemoveMapping"]</button></td>
+			</tr>
+		</template>
+		<button type="button" class="btn btn-default" data-external-voice-add disabled>@desk["ExternalVoiceAddMapping"]</button>
+	</div>
+</details>

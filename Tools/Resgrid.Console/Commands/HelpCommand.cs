@@ -42,6 +42,9 @@ namespace Resgrid.Console.Commands
 			logger.LogInformation("--RoutingUsage [--Days=31] :: Routing calls per provider and day, this month's projection, busiest day, and the Mapbox bill they imply");
 			logger.LogInformation("--BackfillShiftDayInstants [--Apply] [--DepartmentId=1] [--RecomputeFuture] :: Stamps shift days saved before M0445 with their UTC start and end; --RecomputeFuture re-stamps days that have not started (after a time zone change). Dry run unless --Apply is passed");
 			logger.LogInformation("--ReconcileDepartmentNumbers --DepartmentId=1 --Family=call [--Apply|--Activate] :: Inventory existing numbers and optionally reserve them");
+			logger.LogInformation("--HostedEvidenceRecovery --DepartmentId=1 --Seed :: Publish current recording retention controls to independent storage");
+			logger.LogInformation("--HostedEvidenceRecovery --All :: Replay signed recording retention controls while the restore gate is enabled");
+			logger.LogInformation("--ImportReleaseNotes --File=<snapshot> [--Apply] :: Validate or import a release notes snapshot");
 			logger.LogInformation("--SecurityRefresh :: Refreshes the Resgrid Security Matrix Cache");
 
 			return ExitCode.Success;

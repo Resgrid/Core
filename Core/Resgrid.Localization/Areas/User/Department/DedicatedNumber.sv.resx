@@ -634,4 +634,322 @@ Godkännandet för driftsättningen upphör — {8}</value>
   <data name="VoiceProfile.StandaloneNotice" xml:space="preserve"><value>Meddelandetext utan frågor</value></data>
   <data name="VoiceProfile.ConsentAudio" xml:space="preserve"><value>Inspelning av samtyckesmeddelandet</value></data>
   <data name="CaseArchive.Export" xml:space="preserve"><value>Exportera värdbaserat larmunderlag</value></data>
+  <data name="SmsRecovery.Title" xml:space="preserve"><value>Regional SMS-återställning</value></data>
+  <data name="SmsRecovery.Help" xml:space="preserve"><value>Använd numret som rapportören uppgav. Be rapportören skicka rätt kod från den telefonen till larmcentralens avsedda privata nummer. Om det saknas en kod, be rapportören skicka den ursprungliga rapporten direkt till det numret.</value></data>
+  <data name="SmsRecovery.Sender" xml:space="preserve"><value>Rapportörens telefonnummer</value></data>
+  <data name="SmsRecovery.Lookup" xml:space="preserve"><value>Sök efter återställningskoder</value></data>
+  <data name="SmsRecovery.Unavailable" xml:space="preserve"><value>Det gick inte att slutföra sökningen. Kontrollera numret och försök igen.</value></data>
+  <data name="SmsRecovery.Empty" xml:space="preserve"><value>Inga väntande återställningskoder för det här numret.</value></data>
+  <data name="SmsRecovery.Window" xml:space="preserve"><value>Mottaget {0} · Upphör {1}</value></data>
+  <data name="LanguageDelegation.Title" xml:space="preserve"><value>Delegering av godkännande för språkbehandling</value></data>
+  <data name="LanguageDelegation.Help" xml:space="preserve"><value>En utsedd administratör kan godkänna eller återkalla språkbehandling. När delegeringen återkallas pausas godkännanden som gjorts med den. Granskning av underlag ligger kvar hos den ansvariga medlemmen.</value></data>
+  <data name="LanguageDelegation.Grant" xml:space="preserve"><value>Delegera godkännande</value></data>
+  <data name="LanguageDelegation.Revoke" xml:space="preserve"><value>Återkalla delegering</value></data>
+  <data name="LanguageDelegation.Empty" xml:space="preserve"><value>Det finns inga andra behöriga administratörer på avdelningen.</value></data>
+  <data name="LanguageApproval.Feedback.DelegationSaved" xml:space="preserve"><value>Delegeringen har uppdaterats.</value></data>
+  <data name="SmsEvidence.LinkOriginal" xml:space="preserve"><value>Länka ursprungligt SMS till ett annat ärende</value></data>
+  <data name="SmsEvidence.TargetCall" xml:space="preserve"><value>Målärendets ID</value></data>
+  <data name="SmsEvidence.ReporterConfirmed" xml:space="preserve"><value>Jag har bekräftat rätt ärende med rapportören.</value></data>
+  <data name="SmsEvidence.LinkSaved" xml:space="preserve"><value>Målärendets export innehåller nu ursprungligt SMS och dess källa.</value></data>
+  <data name="SmsEvidence.LinkRefused" xml:space="preserve"><value>Länken kunde inte sparas. Kontrollera ärendet och rapportörens bekräftelse.</value></data>
+  <data name="VoiceProfile.KeypadRetries" xml:space="preserve"><value>Nya försök när ingen giltig knapp trycks</value></data>
+  <data name="VoiceProfile.ReadbackNotice" xml:space="preserve"><value>Information om behandling när svar läses upp</value></data>
+  <data name="VoiceProfile.QuestionRules" xml:space="preserve"><value>Svarsinställningar och förgreningar</value></data>
+  <data name="VoiceProfile.OutputField" xml:space="preserve"><value>Nyckel för utdatafält</value></data>
+  <data name="VoiceProfile.AnswerFormat" xml:space="preserve"><value>Svarsformat</value></data>
+  <data name="VoiceProfile.Format.Text" xml:space="preserve"><value>Fritext</value></data>
+  <data name="VoiceProfile.Format.Digits" xml:space="preserve"><value>Siffror</value></data>
+  <data name="VoiceProfile.Format.Identifier" xml:space="preserve"><value>Identifierare</value></data>
+  <data name="VoiceProfile.Timeout" xml:space="preserve"><value>Svarstid (sekunder)</value></data>
+  <data name="VoiceProfile.QuestionRetries" xml:space="preserve"><value>Omförsök per fråga</value></data>
+  <data name="VoiceProfile.AllowUnknown" xml:space="preserve"><value>Tillåt ”Vet inte” med knapp 8</value></data>
+  <data name="VoiceProfile.AllowSkip" xml:space="preserve"><value>Tillåt att frågan hoppas över med knapp 9</value></data>
+  <data name="VoiceProfile.ConfirmAnswer" xml:space="preserve"><value>Läs upp svaret och begär bekräftelse</value></data>
+  <data name="VoiceProfile.RuleHelp" xml:space="preserve"><value>Varje regel använder ett utfall eller ett exakt värde. Exakta värden har företräde. För talade svar kräver värderegler bekräftelse. Använd nyckeln till en senare fråga, finish eller dispatcher som mål. Om ingen regel hanterar ett fel kopplas den som ringer till en operatör.</value></data>
+  <data name="VoiceProfile.Outcome" xml:space="preserve"><value>Utfall</value></data>
+  <data name="VoiceProfile.StructuredValue" xml:space="preserve"><value>Exakt värde</value></data>
+  <data name="VoiceProfile.Outcome.Answered" xml:space="preserve"><value>Besvarad</value></data>
+  <data name="VoiceProfile.Outcome.Confirmed" xml:space="preserve"><value>Bekräftad</value></data>
+  <data name="VoiceProfile.Outcome.Unknown" xml:space="preserve"><value>Okänt</value></data>
+  <data name="VoiceProfile.Outcome.Skipped" xml:space="preserve"><value>Överhoppad</value></data>
+  <data name="VoiceProfile.Outcome.TimedOut" xml:space="preserve"><value>Tiden gick ut</value></data>
+  <data name="VoiceProfile.Outcome.Invalid" xml:space="preserve"><value>Ogiltigt svar</value></data>
+  <data name="VoiceProfile.Outcome.RecognitionFailed" xml:space="preserve"><value>Talet kunde inte tolkas</value></data>
+  <data name="VoiceProfile.Outcome.Unconfirmed" xml:space="preserve"><value>Obekräftad</value></data>
+  <data name="VoiceProfile.ReadbackAudio" xml:space="preserve"><value>Ladda ner bekräftelseljudet</value></data>
+  <data name="VoiceProfile.Language" xml:space="preserve"><value>Språk</value></data>
+  <data name="VoiceProfile.AllSites" xml:space="preserve"><value>Alla platser</value></data>
+  <data name="VoiceProfile.Site" xml:space="preserve"><value>Plats</value></data>
+  <data name="VoiceProfile.SiteKey" xml:space="preserve"><value>Platstangent {0}</value></data>
+  <data name="VoiceProfile.SiteNeedsReview" xml:space="preserve"><value>Granska platstangent {0} innan du sparar</value></data>
+  <data name="VoiceProfile.AnyTime" xml:space="preserve"><value>När som helst</value></data>
+  <data name="VoiceProfile.Scheduled" xml:space="preserve"><value>Schemalagd</value></data>
+  <data name="VoiceProfile.Priority" xml:space="preserve"><value>Prioritet</value></data>
+  <data name="VoiceProfile.NewProfile" xml:space="preserve"><value>Lägg till profil</value></data>
+  <data name="VoiceProfile.RoutingMode" xml:space="preserve"><value>Samtalsdirigering</value></data>
+  <data name="VoiceProfile.Route.GuidedFirst" xml:space="preserve"><value>Guidade frågor före kontakt med en operatör som inte talar språket</value></data>
+  <data name="VoiceProfile.Route.LiveFirst" xml:space="preserve"><value>Operatör först, guidade frågor när väntetiden löper ut</value></data>
+  <data name="VoiceProfile.RoutingHelp" xml:space="preserve"><value>En operatör som talar språket prioriteras. Läget operatör först använder centralens ordinarie väntetider och erbjuder guidade frågor när väntetiden löper ut.</value></data>
+  <data name="VoiceProfile.Schedule" xml:space="preserve"><value>Schema</value></data>
+  <data name="VoiceProfile.ScheduleHelp" xml:space="preserve"><value>Lämna tomt för alla tider. Välj en tidszon för schemalagda profiler. Ett nattpass börjar på den valda dagen. Platsregler går först, följda av schemalagda regler och högre prioritet.</value></data>
+  <data name="VoiceProfile.TimeZone" xml:space="preserve"><value>Tidszon</value></data>
+  <data name="VoiceProfile.Days" xml:space="preserve"><value>Veckodagar</value></data>
+  <data name="VoiceProfile.Start" xml:space="preserve"><value>Starttid</value></data>
+  <data name="VoiceProfile.End" xml:space="preserve"><value>Sluttid</value></data>
+  <data name="VoiceProfile.From" xml:space="preserve"><value>Första datum</value></data>
+  <data name="VoiceProfile.Through" xml:space="preserve"><value>Sista datum</value></data>
+  <data name="VoiceProfile.ScopedKeyterms" xml:space="preserve"><value>Nyckelord per plats eller fråga</value></data>
+  <data name="VoiceProfile.ScopedKeytermsHelp" xml:space="preserve"><value>Ange ett nyckelord per rad. Välj en plats, nyckeln till en befintlig talfråga eller båda. Frågans nyckelord gäller enbart dess svar. Spara utkastet för att lägga till en grupp till.</value></data>
+  <data name="VoiceProfile.AddKeywordSet" xml:space="preserve"><value>Lägg till nyckelordsgrupp</value></data>
+  <data name="VoiceProfile.KeywordSet" xml:space="preserve"><value>Nyckelordsgrupp</value></data>
+  <data name="VoiceProfile.RemoveKeywordSet" xml:space="preserve"><value>Ta bort nyckelordsgrupp</value></data>
+  <data name="VoiceProfile.RemoveProfile" xml:space="preserve"><value>Ta bort från utkastet</value></data>
+  <data name="VoiceProfile.PreviewTime" xml:space="preserve"><value>Förhandsvisningens datum och tid med UTC-avvikelse</value></data>
+  <data name="VoiceProfile.InvalidPreview" xml:space="preserve"><value>Ange ett giltigt datum, en giltig tid och plats.</value></data>
+  <data name="VoiceProfile.NoMatch" xml:space="preserve"><value>Ordinarie dirigering används vid den här tiden.</value></data>
+  <data name="VoiceProfile.CaptionKeywords" xml:space="preserve"><value>Nyckelord för livetextning</value></data>
+  <data name="VoiceEvidence.AudioGap" xml:space="preserve">
+    <value>En del av rapportörens ljud saknas eller kunde inte verifieras. Ärendearkivet innehåller uppgifter om vilka delar som spelades in.</value>
+  </data>
+  <data name="LanguageDisclosure.CarrierRecording" xml:space="preserve">
+    <value>Jag godkänner att Twilio spelar in den uppringandes sida av samtalet, även när en operatör ansluter eller byts, först efter den uppringandes uttryckliga samtycke.</value>
+  </data>
+  <data name="VoiceEvidence.CarrierRecovery" xml:space="preserve">
+    <value>Återställning av operatörsinspelningar</value>
+  </data>
+  <data name="VoiceEvidence.CarrierRecoveryEmpty" xml:space="preserve">
+    <value>Inga inspelningar väntar på återställning.</value>
+  </data>
+  <data name="VoiceEvidence.CarrierExpiry" xml:space="preserve">
+    <value>Utgångstid hos operatören (UTC)</value>
+  </data>
+  <data name="VoiceEvidence.MergeTarget" xml:space="preserve">
+    <value>Målärendets ID</value>
+  </data>
+  <data name="VoiceEvidence.MergeRecordings" xml:space="preserve">
+    <value>Länka inspelningsbevis</value>
+  </data>
+  <data name="IntakeHistory.Title" xml:space="preserve">
+    <value>Rapporteringshistorik</value>
+  </data>
+  <data name="IntakeHistory.all" xml:space="preserve">
+    <value>Alla</value>
+  </data>
+  <data name="IntakeHistory.voice" xml:space="preserve">
+    <value>Röst</value>
+  </data>
+  <data name="IntakeHistory.sms" xml:space="preserve">
+    <value>SMS-meddelanden</value>
+  </data>
+  <data name="IntakeHistory.captions" xml:space="preserve">
+    <value>Undertexter</value>
+  </data>
+  <data name="IntakeHistory.playback" xml:space="preserve">
+    <value>Upplästa svar</value>
+  </data>
+  <data name="IntakeHistory.location" xml:space="preserve">
+    <value>Plats</value>
+  </data>
+  <data name="IntakeHistory.review" xml:space="preserve">
+    <value>Granskning</value>
+  </data>
+  <data name="IntakeHistory.Redacted" xml:space="preserve">
+    <value>Exportera maskerat underlag</value>
+  </data>
+  <data name="IntakeHistory.Provenance" xml:space="preserve">
+    <value>Inspelningens ursprung</value>
+  </data>
+  <data name="IntakeHistory.ProvenanceDetail" xml:space="preserve">
+    <value>Verifiera filerna med en inspelningsreferens från samma samtal. Väntande filer förblir skyddade.</value>
+  </data>
+  <data name="IntakeHistory.Verify" xml:space="preserve">
+    <value>Verifiera ursprung</value>
+  </data>
+  <data name="IntakeHistory.Review" xml:space="preserve">
+    <value>Granska posten</value>
+  </data>
+  <data name="IntakeHistory.Reviewer" xml:space="preserve">
+    <value>Granskarens ID</value>
+  </data>
+  <data name="IntakeHistory.Details" xml:space="preserve">
+    <value>Granskningsuppgifter</value>
+  </data>
+  <data name="IntakeHistory.ChangesFact" xml:space="preserve">
+    <value>Rättar en uppgift som användes för insatsen</value>
+  </data>
+  <data name="IntakeHistory.Flagged" xml:space="preserve">
+    <value>Flagga för granskning</value>
+  </data>
+  <data name="IntakeHistory.Assigned" xml:space="preserve">
+    <value>Tilldela granskare</value>
+  </data>
+  <data name="IntakeHistory.Corrected" xml:space="preserve">
+    <value>Registrera rättelse</value>
+  </data>
+  <data name="IntakeHistory.Acknowledged" xml:space="preserve">
+    <value>Bekräftat av</value>
+  </data>
+  <data name="IntakeHistory.Original" xml:space="preserve">
+    <value>Originalinnehåll</value>
+  </data>
+  <data name="IntakeHistory.Translation" xml:space="preserve">
+    <value>Översättning</value>
+  </data>
+  <data name="IntakeHistory.More" xml:space="preserve">
+    <value>Fler poster</value>
+  </data>
+  <data name="IntakeHistory.Handoff" xml:space="preserve">
+    <value>Överlämning på plats</value>
+  </data>
+  <data name="IntakeHistory.Summary" xml:space="preserve">
+    <value>Verifierade fakta och osäkerhet</value>
+  </data>
+  <data name="IntakeHistory.Recipient" xml:space="preserve">
+    <value>Mottagare</value>
+  </data>
+  <data name="IntakeHistory.Outstanding" xml:space="preserve">
+    <value>Öppna frågor</value>
+  </data>
+  <data name="IntakeUsage.Title" xml:space="preserve">
+    <value>Användning av privat larmmottagning</value>
+  </data>
+  <data name="IntakeUsage.Month" xml:space="preserve">
+    <value>UTC-månad</value>
+  </data>
+  <data name="IntakeUsage.Show" xml:space="preserve">
+    <value>Visa användning</value>
+  </data>
+  <data name="IntakeUsage.SmsReports" xml:space="preserve">
+    <value>SMS-rapporter som skapade larm</value>
+  </data>
+  <data name="IntakeUsage.Matches" xml:space="preserve">
+    <value>Språkmatchade erbjudanden</value>
+  </data>
+  <data name="IntakeUsage.Fallback" xml:space="preserve">
+    <value>Reserverbjudanden</value>
+  </data>
+  <data name="IntakeUsage.HumanSeconds" xml:space="preserve">
+    <value>Genomsnittliga sekunder till första mänskliga kontakt</value>
+  </data>
+  <data name="IntakeUsage.Handoffs" xml:space="preserve">
+    <value>Överlämningar bekräftade / avslutade</value>
+  </data>
+  <data name="IntakeUsage.Unresolved" xml:space="preserve">
+    <value>Rapporter som väntar på granskning</value>
+  </data>
+  <data name="IntakeUsage.Oldest" xml:space="preserve">
+    <value>Äldsta olösta rapport</value>
+  </data>
+  <data name="IntakeUsage.Purpose" xml:space="preserve">
+    <value>Ändamål</value>
+  </data>
+  <data name="IntakeUsage.Rate" xml:space="preserve">
+    <value>Prisversion</value>
+  </data>
+  <data name="IntakeUsage.Requests" xml:space="preserve">
+    <value>Förfrågningar</value>
+  </data>
+  <data name="IntakeUsage.Known" xml:space="preserve">
+    <value>Bekräftade enheter</value>
+  </data>
+  <data name="IntakeUsage.Unknown" xml:space="preserve">
+    <value>Okända enheter</value>
+  </data>
+  <data name="IntakeUsage.InboundSms" xml:space="preserve">
+    <value>Inkommande SMS</value>
+  </data>
+  <data name="IntakeUsage.OutboundSms" xml:space="preserve">
+    <value>Utgående SMS</value>
+  </data>
+  <data name="IntakeUsage.TranslatorCharacters" xml:space="preserve">
+    <value>Översatta tecken</value>
+  </data>
+  <data name="IntakeUsage.SynthesisCharacters" xml:space="preserve">
+    <value>Syntetiserade tecken</value>
+  </data>
+  <data name="IntakeUsage.RecognitionMilliseconds" xml:space="preserve">
+    <value>Millisekunder för igenkänning</value>
+  </data>
+  <data name="IntakeUsage.UnattributedInboundSms" xml:space="preserve">
+    <value>Ej tilldelade inkommande SMS</value>
+  </data>
+  <data name="SiteDirectory.Aliases" xml:space="preserve">
+    <value>Kodalias separerade med kommatecken</value>
+  </data>
+  <data name="SiteDirectory.AccessChange" xml:space="preserve">
+    <value>Tillfällig ändring av åtkomst</value>
+  </data>
+  <data name="SiteDirectory.EntranceClosed" xml:space="preserve">
+    <value>Ingång stängd</value>
+  </data>
+  <data name="SiteDirectory.AlternateEntrance" xml:space="preserve">
+    <value>Alternativ ingång</value>
+  </data>
+  <data name="SiteDirectory.Escort" xml:space="preserve">
+    <value>Kontakt för eskort</value>
+  </data>
+  <data name="SiteDirectory.Instructions" xml:space="preserve">
+    <value>Tillträdesinstruktioner</value>
+  </data>
+  <data name="VoiceReview.Glossary" xml:space="preserve">
+    <value>Ordlista för taligenkänning</value>
+  </data>
+  <data name="VoiceReview.Differences" xml:space="preserve">
+    <value>Versionsskillnader</value>
+  </data>
+  <data name="VoiceReview.Routes" xml:space="preserve">
+    <value>Simulerade frågevägar</value>
+  </data>
+  <data name="VoiceReview.Input" xml:space="preserve">
+    <value>Inmatning eller resultat</value>
+  </data>
+  <data name="VoiceReview.Destination" xml:space="preserve">
+    <value>Mål</value>
+  </data>
+  <data name="VoiceReview.Approve" xml:space="preserve">
+    <value>Godkänn språket</value>
+  </data>
+  <data name="VoiceReview.Added" xml:space="preserve">
+    <value>Tillagt</value>
+  </data>
+  <data name="VoiceReview.Changed" xml:space="preserve">
+    <value>Ändrat</value>
+  </data>
+  <data name="VoiceReview.Removed" xml:space="preserve">
+    <value>Borttaget</value>
+  </data>
+  <data name="VoiceReview.Term" xml:space="preserve">
+    <value>Igenkänningsterm</value>
+  </data>
+  <data name="VoiceReview.Aliases" xml:space="preserve">
+    <value>Talade varianter separerade med kommatecken</value>
+  </data>
+  <data name="VoiceReview.Priority" xml:space="preserve">
+    <value>Prioritet</value>
+  </data>
+  <data name="VoiceReview.ShareTerm" xml:space="preserve">
+    <value>Godkänt för delning med Deepgram</value>
+  </data>
+  <data name="VoiceReview.Bulk" xml:space="preserve">
+    <value>Klistra in en term per rad</value>
+  </data>
+  <data name="VoiceReview.Required" xml:space="preserve"><value>Obligatoriskt nyckelord</value></data>
+  <data name="IntakeUsage.GuidedRecognitionMilliseconds" xml:space="preserve"><value>Guidad igenkänning (millisekunder)</value></data>
+  <data name="IntakeUsage.CaptionRecognitionMilliseconds" xml:space="preserve"><value>Igenkänning för textning (millisekunder)</value></data>
+  <data name="IntakeUsage.GuidedTranslationCharacters" xml:space="preserve"><value>Guidad översättning (tecken)</value></data>
+  <data name="IntakeUsage.CaptionTranslationCharacters" xml:space="preserve"><value>Översättning av textning (tecken)</value></data>
+  <data name="IntakeUsage.ReplyTranslationCharacters" xml:space="preserve"><value>Översättning av svar (tecken)</value></data>
+  <data name="IntakeUsage.GuidedReadbackCharacters" xml:space="preserve"><value>Guidad uppläsning (tecken)</value></data>
+  <data name="IntakeHistory.Speaker" xml:space="preserve"><value>Talare</value></data>
+  <data name="IntakeHistory.reporter" xml:space="preserve"><value>Rapportör</value></data>
+  <data name="IntakeHistory.dispatcher" xml:space="preserve"><value>Larmoperatör</value></data>
+  <data name="IntakeHistory.system" xml:space="preserve"><value>Systemmeddelande</value></data>
+  <data name="IntakeHistory.FlaggedOnly" xml:space="preserve"><value>Endast öppna avvikelser</value></data>
+  <data name="IntakeHistory.PlaySource" xml:space="preserve"><value>Spela upp originalljud</value></data>
+  <data name="IntakeHistory.StopSource" xml:space="preserve"><value>Stoppa uppspelning</value></data>
+  <data name="VoiceReview.Omitted" xml:space="preserve"><value>Godkända fraser som utelämnats på grund av igenkänningsgränsen</value></data>
+  <data name="VoiceReview.Simulator" xml:space="preserve"><value>Simulator för guidad mottagning</value></data>
+  <data name="VoiceReview.Restart" xml:space="preserve"><value>Starta om scenariot</value></data>
+  <data name="VoiceReview.Finish" xml:space="preserve"><value>Mottagningen är klar</value></data>
+  <data name="IntakeUsage.HistoricalIncomplete" xml:space="preserve"><value>Månadens rapporter kan vara ofullständiga eftersom vissa original löpte ut innan den varaktiga räkningen började.</value></data>
 </root>

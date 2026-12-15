@@ -66,6 +66,20 @@ namespace Resgrid.Tests.Services.DispatcherDesk
 			_push.Invocations.Count(x => x.Method.Name == nameof(IDispatcherDeskPushProvider.SendAsync) && (string)x.Arguments[1] == user);
 
 		[Test]
+		public async Task A_review_without_a_desk_item_sends_an_opaque_review_link_to_an_authorized_supervisor()
+		{
+			var id = Guid.NewGuid().ToString("D");
+			_access.Setup(x => x.CanUseDispatchAsync(Dept, "lee")).ReturnsAsync(false);
+			_push.Setup(x => x.SendIdempotentAsync(Dept, "ann", It.IsAny<string>(), It.IsAny<string>(), "DR:" + id,
+				PushSoundTypes.ModernDeskQueueAlert, It.IsAny<string>(), CancellationToken.None)).ReturnsAsync(true);
+
+			(await _notifier.NotifyUnresolvedIntakeAsync(Dept, id, null, new[] { "ann", "lee" }, CancellationToken.None)).Should().BeTrue();
+			var push = _push.Invocations.Should().ContainSingle().Subject;
+			push.Arguments[4].Should().Be("DR:" + id);
+			push.Arguments[3].Should().Be("Open the Desk or pending calls to review the report.");
+		}
+
+		[Test]
 		public async Task A_message_preview_reaches_a_holder_who_may_use_dispatch()
 		{
 			await _notifier.NotifyMessageAsync(Text(), "ann", "Smoke in the hallway");

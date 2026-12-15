@@ -31,7 +31,7 @@ namespace Resgrid.Services
 		public async Task<DispatcherRouteResult> RouteIntakeConversationAsync(IntakeConversation conversation, Call call, CancellationToken cancellationToken = default)
 		{
 			if (conversation == null || call == null || string.IsNullOrWhiteSpace(conversation.IntakeConversationId) || conversation.DepartmentId <= 0 ||
-				call.DepartmentId != conversation.DepartmentId || !conversation.IsOpen)
+				call.DepartmentId != conversation.DepartmentId || conversation.CallId != call.CallId || !conversation.IsOpen)
 				return DispatcherRouteResult.NotRouted();
 
 			var config = await _configService.GetConfigAsync(conversation.DepartmentId);
@@ -40,7 +40,13 @@ namespace Resgrid.Services
 
 			var linked = await FindIntakeItemAsync(conversation);
 			if (linked != null)
+			{
+				await RecordDeskItemAsync(conversation, linked);
+				if (linked.State == (int)DispatcherQueueItemStates.Accepted && !string.IsNullOrWhiteSpace(linked.AssignedUserId) &&
+					string.IsNullOrWhiteSpace(conversation.AssignedUserId))
+					await ConnectIntakeThreadAsync(linked, linked.AssignedUserId, takeOver: false, UtcNow(), cancellationToken);
 				return new DispatcherRouteResult { Outcome = DispatcherRouteOutcomes.Duplicate, Item = linked, UserId = linked.AssignedUserId };
+			}
 
 			var result = await EnqueueAsync(new DispatcherEnqueueRequest
 			{
@@ -68,6 +74,8 @@ namespace Resgrid.Services
 				result.Item = item;
 				result.UserId = item.AssignedUserId;
 			}
+			else if (!SameUser(DispatcherRoutingPolicy.IntakeConversationIdOf(result.Item), conversation.IntakeConversationId))
+				return DispatcherRouteResult.NotRouted();
 
 			await CloseUnlinkedCallItemsAsync(result.Item);
 			await RecordDeskItemAsync(conversation, result.Item);
@@ -95,13 +103,22 @@ namespace Resgrid.Services
 			await TouchAsync(item, now, CancellationToken.None);
 			if (Guid.TryParse(messageId, out var inboundId))
 			{
-				var inserted = await _eventsRepository.TryInsertAsync(new DispatcherQueueEvent
+				try
 				{
-					DispatcherQueueEventId = inboundId.ToString("D"), DepartmentId = item.DepartmentId,
-					DispatcherQueueItemId = item.DispatcherQueueItemId, EventType = (int)DispatcherQueueEventTypes.MessageReceived, OccurredOn = now
-				}, CancellationToken.None);
-				if (!inserted)
-					return;
+					var inserted = await _eventsRepository.TryInsertAsync(new DispatcherQueueEvent
+					{
+						DispatcherQueueEventId = inboundId.ToString("D"), DepartmentId = item.DepartmentId,
+						DispatcherQueueItemId = item.DispatcherQueueItemId, EventType = (int)DispatcherQueueEventTypes.MessageReceived, OccurredOn = now
+					}, CancellationToken.None);
+					if (!inserted)
+						return;
+				}
+				catch (Exception error)
+				{
+					// A history failure leaves the inbound text readable. The dispatcher still needs the alert.
+					Logging.LogStructuredError(error, "{Operation} could not record message {MessageId} in the history of dispatcher queue item {ItemId}.",
+						nameof(OnIntakeParticipantMessageAsync), inboundId, item.DispatcherQueueItemId);
+				}
 			}
 			else
 				await AddEventAsync(item, DispatcherQueueEventTypes.MessageReceived, null, null, now, CancellationToken.None);
@@ -579,10 +596,12 @@ namespace Resgrid.Services
 			if (!string.IsNullOrWhiteSpace(conversation.DeskItemId))
 				item = await _itemsRepository.GetItemAsync(conversation.DeskItemId);
 
-			if (item == null || DispatcherRoutingPolicy.IntakeConversationIdOf(item) != conversation.IntakeConversationId)
+			if (item == null || item.DepartmentId != conversation.DepartmentId || item.CallId != conversation.CallId ||
+				!SameUser(DispatcherRoutingPolicy.IntakeConversationIdOf(item), conversation.IntakeConversationId))
 				item = await _itemsRepository.GetByExternalReferenceAsync(DispatcherRoutingPolicy.IntakeReference(conversation.IntakeConversationId));
 
-			return item != null && item.DepartmentId == conversation.DepartmentId ? item : null;
+			return item != null && item.DepartmentId == conversation.DepartmentId && item.CallId == conversation.CallId &&
+				SameUser(DispatcherRoutingPolicy.IntakeConversationIdOf(item), conversation.IntakeConversationId) ? item : null;
 		}
 
 		/// <summary>Turns the call's open item (queued by the call's own event) into the thread's text item.</summary>
@@ -592,6 +611,11 @@ namespace Resgrid.Services
 
 			for (var attempt = 0; attempt < 3 && item != null && item.IsOpen(); attempt++)
 			{
+				if (item.DepartmentId != conversation.DepartmentId || item.CallId != conversation.CallId)
+					return null;
+				if (DispatcherRoutingPolicy.IntakeConversationIdOf(item) is { } existingThread)
+					return SameUser(existingThread, conversation.IntakeConversationId) ? item : null;
+
 				var expected = item.Version;
 				item.Kind = (int)DispatcherQueueItemKinds.Text;
 				item.ExternalReference = DispatcherRoutingPolicy.IntakeReference(conversation.IntakeConversationId);

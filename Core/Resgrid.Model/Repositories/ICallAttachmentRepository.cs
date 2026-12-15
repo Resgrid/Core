@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace Resgrid.Model.Repositories
@@ -24,6 +25,12 @@ namespace Resgrid.Model.Repositories
 		/// <param name="callId">The call identifier.</param>
 		/// <returns>Task&lt;IEnumerable&lt;CallAttachment&gt;&gt;.</returns>
 		Task<IEnumerable<CallAttachment>> GetCallDispatchesByCallIdAsync(int callId);
+
+		// Evidence and recording recovery use this path after their independent case checks.
+		Task<CallAttachment> ReadRecordingAttachmentAsync(int attachmentId);
+		Task<IEnumerable<CallAttachment>> ReadRecordingRecoveryFilesAsync(int callId);
+		Task<bool> DeleteOrphanedRestrictedVoiceFileAsync(CallAttachment attachment, CancellationToken cancellationToken) =>
+			DeleteAsync(attachment, cancellationToken);
 
 		/// <summary>
 		/// Gets all flagged call images for a department asynchronous.

@@ -159,7 +159,7 @@ NARR: SMOKE SHOWING";
 				Mock.Of<IMessageService>(), Mock.Of<IFileService>(), units.Object, Mock.Of<IGeoLocationProvider>(), _dispatchStatus.Object,
 				Mock.Of<IDispatchRecommendationService>(), Mock.Of<IFeatureToggleService>(), aiAdmin.Object,
 				new InboundEmailReceiptsService(_receipts, TimeProvider.System), Mock.Of<IIntakeService>(), Mock.Of<Resgrid.Model.Providers.IEmailSender>(), emailCalls,
-				EmailCallUpdateServices.Create(calls.Object, _ledger, () => _stored, _outbox, departments: departments.Object), _unitDispatch.Object);
+				EmailCallUpdateServices.Create(calls.Object, _ledger, () => _stored, _outbox, departments: departments.Object), _unitDispatch.Object, Mock.Of<IDroppedDispatchEmailsService>());
 		}
 
 		[TearDown]

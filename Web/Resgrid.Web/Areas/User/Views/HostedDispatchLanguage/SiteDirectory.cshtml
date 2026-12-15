@@ -20,6 +20,7 @@
 		{
 			var site = Model.Sites.ElementAtOrDefault(i);
 			var name = $"input[{i}]";
+			<input type="hidden" name="@(name).LocationId" value="@site?.LocationId" />
 			<fieldset class="m-b-lg"><legend>@(site?.Code ?? localizer["SiteDirectory.New"].Value)</legend>
 				<div class="row">
 					<div class="col-sm-3"><label>@localizer["ReporterLocation.SiteCode"]
@@ -53,6 +54,34 @@
 						</label></div>
 					</div>
 				}
+				<label>@localizer["SiteDirectory.Aliases"]
+					<input class="form-control" name="@(name).Aliases" value="@(site?.Aliases == null ? "" : string.Join(", ", site.Aliases))" />
+				</label>
+				<details class="m-t-sm">
+					<summary>@localizer["SiteDirectory.AccessChange"]</summary>
+					<label>@localizer["SiteDirectory.Starts"]
+						<input class="form-control" name="@(name).AccessStartsOnUtc" type="date" value="@site?.AccessChange?.StartsOnUtc.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" />
+					</label>
+					<label>@localizer["SiteDirectory.Ends"]
+						<input class="form-control" name="@(name).AccessEndsOnUtc" type="date" value="@site?.AccessChange?.EndsOnUtc.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" />
+					</label>
+					<label><input name="@(name).EntranceClosed" type="checkbox" value="true" checked="@(site?.AccessChange?.EntranceClosed == true)" /> @localizer["SiteDirectory.EntranceClosed"]</label>
+					<label>@localizer["SiteDirectory.AlternateEntrance"]
+						<input class="form-control" name="@(name).AlternateEntrance.Label" value="@site?.AccessChange?.AlternateEntrance?.Label" maxlength="160" />
+					</label>
+					<label>@localizer["ReporterLocation.Latitude"]
+						<input class="form-control" name="@(name).AlternateEntrance.Latitude" value="@site?.AccessChange?.AlternateEntrance?.Latitude.ToString(CultureInfo.CurrentCulture)" inputmode="decimal" />
+					</label>
+					<label>@localizer["ReporterLocation.Longitude"]
+						<input class="form-control" name="@(name).AlternateEntrance.Longitude" value="@site?.AccessChange?.AlternateEntrance?.Longitude.ToString(CultureInfo.CurrentCulture)" inputmode="decimal" />
+					</label>
+					<label>@localizer["SiteDirectory.Escort"]
+						<input class="form-control" name="@(name).EscortContact" value="@site?.AccessChange?.EscortContact" maxlength="160" />
+					</label>
+					<label>@localizer["SiteDirectory.Instructions"]
+						<input class="form-control" name="@(name).Instructions" value="@site?.AccessChange?.Instructions" maxlength="160" />
+					</label>
+				</details>
 			</fieldset>
 		}
 		<button class="btn btn-primary" type="submit">@localizer["VoiceProfile.Save"]</button>

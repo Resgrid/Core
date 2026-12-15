@@ -76,7 +76,7 @@
   <data name="EnhancedAiFeature2" xml:space="preserve"><value>Fragen an den Assistenten und zur Einsatzführungstafel</value></data>
   <data name="EnhancedAiFeature3" xml:space="preserve"><value>Entwürfe für Berichtstexte und Lagebesprechungen zu Ihrer Prüfung</value></data>
   <data name="EnhancedAiFeature4" xml:space="preserve"><value>Einsatzübersichten, Zusammenfassungen zum Aufholen und Wissensantworten mit Quellen</value></data>
-  <data name="EnhancedAiFeature5" xml:space="preserve"><value>Nur Open-Weight-Modelle; private Daten gehen nie an Cloud-KI</value></data>
+  <data name="EnhancedAiFeature5" xml:space="preserve"><value>Open-Weight-Modelle auf Resgrid-Hardware (optionale gehostete Sprache/Übersetzung ist separat)</value></data>
   <data name="EnhancedAiFeature6" xml:space="preserve"><value>Oder nutzen Sie Ihr eigenes Abonnement eines KI-Anbieters</value></data>
   <data name="EnhancedAiNote" xml:space="preserve"><value>Monatliche Abrechnung pro Abteilung. Enthält ein monatliches KI-Budget ohne Mehrkosten. Jede Abteilung erhält auch ohne Add-on kostenlose Admin-Assist-Fragen.</value></data>
   <data name="DedicatedNumberTitle" xml:space="preserve"><value>Private Inbound Dispatch Number</value></data>

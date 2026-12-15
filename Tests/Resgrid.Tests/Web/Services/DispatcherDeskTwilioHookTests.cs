@@ -1,12 +1,16 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.IO;
+using System.Security.Cryptography;
+using System.Text;
 using System.Threading;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 using NUnit.Framework;
+using Resgrid.Config;
 using Resgrid.Model;
 using Resgrid.Model.Services;
 using Resgrid.Web.Services.Controllers;
@@ -22,13 +26,17 @@ namespace Resgrid.Tests.Web.Services
 	/// desk; members, and anything the desk does not take, keep today's handling. The controllers are built by reflection so the
 	/// tests do not depend on their (often growing) constructors.
 	/// </summary>
-	[TestFixture]
+	[TestFixture, NonParallelizable]
 	public class DispatcherDeskTwilioHookTests
 	{
 		private const int DepartmentId = 42;
 		private const string DepartmentNumber = "15559990000";
 		private const string Sender = "+15551234567";
 		private const string MasterNumber = "+15550001111";
+		private const string TwilioAccount = "AC11111111111111111111111111111111";
+		private const string TwilioSmsId = "SM11111111111111111111111111111111";
+		private const string SignalWireAccount = "signalwire-project";
+		private const string SignalWireSigningKey = "signalwire-test-signing-key";
 
 		private Dictionary<Type, Mock> _mocks;
 		private Mock<IUserProfileService> _profiles;
@@ -39,14 +47,20 @@ namespace Resgrid.Tests.Web.Services
 		private Mock<IDispatcherInboundVoiceHandler> _voiceHandler;
 		private List<InboundMessageEvent> _savedEvents;
 		private string _signalWireKey;
+		private string _signalWireAccount;
+		private string _twilioAccount;
 		private string _twilioMaster;
 		private string _signalWireMaster;
 
 		[SetUp]
 		public void SetUp()
 		{
-			_signalWireKey = global::Resgrid.Config.NumberProviderConfig.SignalWireApiKey;
-			global::Resgrid.Config.NumberProviderConfig.SignalWireApiKey = "";
+			_signalWireKey = NumberProviderConfig.SignalWireWebhookSigningKey;
+			_signalWireAccount = NumberProviderConfig.SignalWireAccountSid;
+			_twilioAccount = NumberProviderConfig.TwilioAccountSid;
+			NumberProviderConfig.SignalWireWebhookSigningKey = SignalWireSigningKey;
+			NumberProviderConfig.SignalWireAccountSid = SignalWireAccount;
+			NumberProviderConfig.TwilioAccountSid = TwilioAccount;
 			_twilioMaster = global::Resgrid.Config.NumberProviderConfig.TwilioResgridNumber;
 			_signalWireMaster = global::Resgrid.Config.NumberProviderConfig.SignalWireResgridNumber;
 			global::Resgrid.Config.NumberProviderConfig.TwilioResgridNumber = MasterNumber;
@@ -81,7 +95,9 @@ namespace Resgrid.Tests.Web.Services
 		[TearDown]
 		public void TearDown()
 		{
-			global::Resgrid.Config.NumberProviderConfig.SignalWireApiKey = _signalWireKey;
+			NumberProviderConfig.SignalWireWebhookSigningKey = _signalWireKey;
+			NumberProviderConfig.SignalWireAccountSid = _signalWireAccount;
+			NumberProviderConfig.TwilioAccountSid = _twilioAccount;
 			global::Resgrid.Config.NumberProviderConfig.TwilioResgridNumber = _twilioMaster;
 			global::Resgrid.Config.NumberProviderConfig.SignalWireResgridNumber = _signalWireMaster;
 		}
@@ -103,7 +119,7 @@ namespace Resgrid.Tests.Web.Services
 			{
 				if (p.ParameterType == typeof(HostedDispatchVoiceCallFlow))
 					return new HostedDispatchVoiceCallFlow(Mocks<IHostedDispatchVoiceIntakeService>(), Mocks<IDepartmentPhoneNumbersService>(), _voiceHandler.Object,
-						Mocks<IVoiceIntakeService>(), Mocks<IIntakeService>());
+						Mocks<IVoiceIntakeService>(), null, null);
 
 				if (!_mocks.TryGetValue(p.ParameterType, out var mock))
 				{
@@ -117,6 +133,14 @@ namespace Resgrid.Tests.Web.Services
 			var controller = (T)constructor.Invoke(arguments);
 			controller.ControllerContext = new ControllerContext { HttpContext = context };
 			return controller;
+		}
+
+		private static DefaultHttpContext PostSms()
+		{
+			var context = new DefaultHttpContext();
+			context.Request.Method = HttpMethods.Post;
+			context.Request.ContentType = "application/x-www-form-urlencoded";
+			return context;
 		}
 
 		private static DefaultHttpContext Get(string query)
@@ -136,15 +160,15 @@ namespace Resgrid.Tests.Web.Services
 		#region Twilio SMS
 
 		private TwilioMessage Text(string body = "There is a fire") =>
-			new TwilioMessage { From = Sender, To = "+" + DepartmentNumber, Body = body, MessageSid = "SM1" };
+			new TwilioMessage { From = Sender, To = "+" + DepartmentNumber, Body = body, MessageSid = TwilioSmsId, AccountSid = TwilioAccount };
 
 		[Test]
 		public async System.Threading.Tasks.Task Twilio_text_from_no_profile_goes_to_the_desk()
 		{
-			_textHandler.Setup(x => x.HandleAsync(DepartmentId, Sender, "+" + DepartmentNumber, "There is a fire", "SM1", It.IsAny<CancellationToken>()))
+			_textHandler.Setup(x => x.HandleAsync(DepartmentId, Sender, "+" + DepartmentNumber, "There is a fire", TwilioSmsId, It.IsAny<CancellationToken>()))
 				.ReturnsAsync(true);
 
-			var result = await Build<TwilioController>(Get("")).IncomingMessage(Text());
+			var result = await Build<TwilioController>(PostSms()).IncomingMessage(Text());
 
 			((ContentResult)result).Content.Should().NotContain("<Message");
 			_savedEvents.Should().ContainSingle(e => e.Processed == true && e.CustomerId == DepartmentId.ToString());
@@ -159,7 +183,7 @@ namespace Resgrid.Tests.Web.Services
 			_textHandler.Setup(x => x.HandleAsync(It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
 				It.IsAny<CancellationToken>())).ReturnsAsync(false);
 
-			await Build<TwilioController>(Get("")).IncomingMessage(Text());
+			await Build<TwilioController>(PostSms()).IncomingMessage(Text());
 
 			_textHandler.Verify(x => x.HandleAsync(DepartmentId, It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
 				It.IsAny<CancellationToken>()), Times.Once);
@@ -173,7 +197,7 @@ namespace Resgrid.Tests.Web.Services
 		{
 			Member();
 
-			await Build<TwilioController>(Get("")).IncomingMessage(Text());
+			await Build<TwilioController>(PostSms()).IncomingMessage(Text());
 
 			_textHandler.Verify(x => x.HandleAsync(It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
 				It.IsAny<CancellationToken>()), Times.Never);
@@ -184,11 +208,11 @@ namespace Resgrid.Tests.Web.Services
 		{
 			var message = Text("Yes, north side");
 			message.To = MasterNumber;
-			_textHandler.Setup(x => x.HandleAsync(null, Sender, MasterNumber, "Yes, north side", "SM1", It.IsAny<CancellationToken>())).ReturnsAsync(true);
+			_textHandler.Setup(x => x.HandleAsync(null, Sender, MasterNumber, "Yes, north side", TwilioSmsId, It.IsAny<CancellationToken>())).ReturnsAsync(true);
 
-			await Build<TwilioController>(Get("")).IncomingMessage(message);
+			await Build<TwilioController>(PostSms()).IncomingMessage(message);
 
-			_textHandler.Verify(x => x.HandleAsync(null, Sender, MasterNumber, "Yes, north side", "SM1", It.IsAny<CancellationToken>()), Times.Once);
+			_textHandler.Verify(x => x.HandleAsync(null, Sender, MasterNumber, "Yes, north side", TwilioSmsId, It.IsAny<CancellationToken>()), Times.Once);
 		}
 
 		[Test]
@@ -199,7 +223,7 @@ namespace Resgrid.Tests.Web.Services
 			var message = Text("Yes, north side");
 			message.To = "+15550002222";
 
-			await Build<TwilioController>(Get("")).IncomingMessage(message);
+			await Build<TwilioController>(PostSms()).IncomingMessage(message);
 
 			_textHandler.Verify(x => x.HandleAsync(It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
 				It.IsAny<CancellationToken>()), Times.Never);
@@ -209,7 +233,7 @@ namespace Resgrid.Tests.Web.Services
 		public async System.Threading.Tasks.Task Twilio_text_the_desk_does_not_take_is_unchanged()
 		{
 			// The handler answers false (desk off, or a member's text): today's text handling runs.
-			var result = await Build<TwilioController>(Get("")).IncomingMessage(Text());
+			var result = await Build<TwilioController>(PostSms()).IncomingMessage(Text());
 
 			result.Should().BeOfType<ContentResult>();
 			((Mock<IDepartmentsService>)_mocks[typeof(IDepartmentsService)])
@@ -260,8 +284,82 @@ namespace Resgrid.Tests.Web.Services
 
 		#region SignalWire SMS
 
-		private static string SignalWireQuery(string body = "There is a fire", string to = "+" + DepartmentNumber) =>
-			$"?To={Uri.EscapeDataString(to)}&From={Uri.EscapeDataString(Sender)}&Body={Uri.EscapeDataString(body)}&MessageSid=SW1&AccountSid=AC1";
+		private static DefaultHttpContext SignalWirePost(string body = "There is a fire", string to = "+" + DepartmentNumber,
+			string signedBody = null, string signatureHeader = "X-SignalWire-Signature", string query = "")
+		{
+			var context = PostSms();
+			var request = context.Request;
+			request.Path = "/api/SignalWire/Receive";
+			request.Scheme = "https";
+			request.Host = new HostString("signalwire-callback.example");
+			request.QueryString = new QueryString(query);
+			var fields = new SortedDictionary<string, string>(StringComparer.Ordinal)
+			{
+				["To"] = to,
+				["From"] = Sender,
+				["Body"] = signedBody ?? body,
+				["MessageSid"] = "SW1",
+				["AccountSid"] = SignalWireAccount,
+				["ExtraField"] = "Part of the signature"
+			};
+			var apiBase = SystemBehaviorConfig.ResgridApiBaseUrl;
+			var callbackBase = string.IsNullOrWhiteSpace(apiBase) ? $"https://{request.Host}" : apiBase.TrimEnd('/');
+			var signedContent = callbackBase + request.Path + request.QueryString + string.Concat(fields.Select(field => field.Key + field.Value));
+			request.Headers[signatureHeader] = Convert.ToBase64String(HMACSHA1.HashData(Encoding.UTF8.GetBytes(SignalWireSigningKey), Encoding.UTF8.GetBytes(signedContent)));
+			fields["Body"] = body;
+			var form = string.Join("&", fields.Select(field => $"{field.Key}={Uri.EscapeDataString(field.Value)}"));
+			var bytes = Encoding.UTF8.GetBytes(form);
+			request.Body = new MemoryStream(bytes);
+			request.ContentLength = bytes.Length;
+			return context;
+		}
+
+		[Test]
+		public async System.Threading.Tasks.Task SignalWire_legacy_get_cannot_create_an_inbound_message()
+		{
+			var result = await Build<SignalWireController>(Get("?Body=Legacy+report")).Receive(CancellationToken.None);
+
+			result.Should().BeOfType<StatusCodeResult>().Which.StatusCode.Should().Be(StatusCodes.Status405MethodNotAllowed);
+			_savedEvents.Should().BeEmpty();
+		}
+
+		[TestCase("X-SignalWire-Signature")]
+		[TestCase("X-Twilio-Signature")]
+		public async System.Threading.Tasks.Task SignalWire_rejects_a_signature_for_a_different_form_body(string signatureHeader)
+		{
+			var result = await Build<SignalWireController>(SignalWirePost("Altered", signedBody: "Original", signatureHeader: signatureHeader))
+				.Receive(CancellationToken.None);
+
+			result.Should().BeOfType<UnauthorizedResult>();
+			_savedEvents.Should().BeEmpty();
+		}
+
+		[Test]
+		public async System.Threading.Tasks.Task SignalWire_reads_content_from_the_form_and_ignores_query_values()
+		{
+			_textHandler.Setup(x => x.HandleAsync(DepartmentId, "15551234567", DepartmentNumber, "Ayuda en el túnel", "SW1", It.IsAny<CancellationToken>()))
+				.ReturnsAsync(true);
+
+			var context = SignalWirePost("Ayuda en el túnel", signatureHeader: "X-Twilio-Signature", query: "?Body=Stale&MessageSid=Elsewhere");
+			var result = await Build<SignalWireController>(context).Receive(CancellationToken.None);
+
+			result.Should().BeOfType<ContentResult>().Which.Content.Should().BeEmpty();
+			_savedEvents.Should().ContainSingle(e => e.Processed == true);
+		}
+
+		[TestCase("CT-AB23")]
+		[TestCase("CT-AB23 smoke at the east gate")]
+		public async System.Threading.Tasks.Task SignalWire_unclaimed_test_like_text_continues_to_dispatch(string body)
+		{
+			var tests = Register<ICommunicationTestService>();
+			_textHandler.Setup(x => x.HandleAsync(null, "15551234567", "15550001111", body, "SW1", It.IsAny<CancellationToken>())).ReturnsAsync(true);
+
+			var result = await Build<SignalWireController>(SignalWirePost(body, MasterNumber)).Receive(CancellationToken.None);
+
+			result.Should().BeOfType<ContentResult>().Which.Content.Should().BeEmpty();
+			_textHandler.Verify(x => x.HandleAsync(null, "15551234567", "15550001111", body, "SW1", It.IsAny<CancellationToken>()), Times.Once);
+			tests.Verify(x => x.RecordSmsResponseAsync("CT-AB23", "15551234567"), body == "CT-AB23" ? Times.Once() : Times.Never());
+		}
 
 		[Test]
 		public async System.Threading.Tasks.Task SignalWire_text_from_no_profile_goes_to_the_desk()
@@ -269,7 +367,7 @@ namespace Resgrid.Tests.Web.Services
 			_textHandler.Setup(x => x.HandleAsync(DepartmentId, "15551234567", DepartmentNumber, "There is a fire", "SW1", It.IsAny<CancellationToken>()))
 				.ReturnsAsync(true);
 
-			var result = await Build<SignalWireController>(Get(SignalWireQuery())).Receive(CancellationToken.None);
+			var result = await Build<SignalWireController>(SignalWirePost()).Receive(CancellationToken.None);
 
 			((ContentResult)result).Content.Should().BeEmpty();
 			_savedEvents.Should().ContainSingle(e => e.Processed == true);
@@ -283,7 +381,7 @@ namespace Resgrid.Tests.Web.Services
 			_textHandler.Setup(x => x.HandleAsync(It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
 				It.IsAny<CancellationToken>())).ReturnsAsync(false);
 
-			await Build<SignalWireController>(Get(SignalWireQuery())).Receive(CancellationToken.None);
+			await Build<SignalWireController>(SignalWirePost()).Receive(CancellationToken.None);
 
 			((Mock<IDepartmentsService>)_mocks[typeof(IDepartmentsService)])
 				.Verify(x => x.GetDepartmentByIdAsync(DepartmentId, It.IsAny<bool>()), Times.Once);
@@ -294,7 +392,7 @@ namespace Resgrid.Tests.Web.Services
 		{
 			_textHandler.Setup(x => x.HandleAsync(null, "15551234567", "15550001111", "Yes, north side", "SW1", It.IsAny<CancellationToken>())).ReturnsAsync(true);
 
-			await Build<SignalWireController>(Get(SignalWireQuery("Yes, north side", MasterNumber))).Receive(CancellationToken.None);
+			await Build<SignalWireController>(SignalWirePost("Yes, north side", MasterNumber)).Receive(CancellationToken.None);
 
 			_textHandler.Verify(x => x.HandleAsync(null, "15551234567", "15550001111", "Yes, north side", "SW1", It.IsAny<CancellationToken>()), Times.Once);
 		}
@@ -302,7 +400,7 @@ namespace Resgrid.Tests.Web.Services
 		[Test]
 		public async System.Threading.Tasks.Task SignalWire_text_to_an_unmapped_number_never_joins_a_desk_conversation()
 		{
-			await Build<SignalWireController>(Get(SignalWireQuery("Yes, north side", "+15550002222"))).Receive(CancellationToken.None);
+			await Build<SignalWireController>(SignalWirePost("Yes, north side", "+15550002222")).Receive(CancellationToken.None);
 
 			_textHandler.Verify(x => x.HandleAsync(It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
 				It.IsAny<CancellationToken>()), Times.Never);
@@ -313,7 +411,7 @@ namespace Resgrid.Tests.Web.Services
 		{
 			Member();
 
-			await Build<SignalWireController>(Get(SignalWireQuery())).Receive(CancellationToken.None);
+			await Build<SignalWireController>(SignalWirePost()).Receive(CancellationToken.None);
 
 			_textHandler.Verify(x => x.HandleAsync(It.IsAny<int?>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
 				It.IsAny<CancellationToken>()), Times.Never);

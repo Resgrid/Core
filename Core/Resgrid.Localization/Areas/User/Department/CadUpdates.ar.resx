@@ -322,4 +322,52 @@
   <data name="CadCallIdLabel" xml:space="preserve">
     <value>معرّف البلاغ في CAD</value>
   </data>
+  <data name="DroppedHeader" xml:space="preserve">
+    <value>رسائل بريد لم تصبح بلاغًا</value>
+  </data>
+  <data name="DroppedIntro" xml:space="preserve">
+    <value>آخر {0} رسائل بريد خلال آخر {1} يومًا وصلت إلى عنوان الإرسال الخاص بكم أو عنوان إحدى مجموعاتكم ولم تصبح بلاغًا لأن تنسيق البريد لديكم لم يجد فيها بلاغًا. لم يُنشأ منها أي شيء. اختبروا واحدة لمعرفة ما يقرؤه التنسيق.</value>
+  </data>
+  <data name="DroppedNone" xml:space="preserve">
+    <value>لم تُرفض أي رسالة بريد إلى عناوين الإرسال الخاصة بكم خلال آخر {0} يومًا.</value>
+  </data>
+  <data name="DroppedUnavailable" xml:space="preserve">
+    <value>لا يمكن عرض رسائل البريد التي لم تصبح بلاغًا الآن. حاولوا مرة أخرى بعد بضع دقائق.</value>
+  </data>
+  <data name="DroppedReceived" xml:space="preserve">
+    <value>تاريخ الاستلام</value>
+  </data>
+  <data name="DroppedFrom" xml:space="preserve">
+    <value>من</value>
+  </data>
+  <data name="DroppedSubject" xml:space="preserve">
+    <value>الموضوع</value>
+  </data>
+  <data name="DroppedSentTo" xml:space="preserve">
+    <value>أُرسلت إلى</value>
+  </data>
+  <data name="DroppedFormat" xml:space="preserve">
+    <value>تنسيق البريد</value>
+  </data>
+  <data name="DroppedDepartmentAddress" xml:space="preserve">
+    <value>عنوان الإرسال الخاص بالإدارة</value>
+  </data>
+  <data name="DroppedGroupAddress" xml:space="preserve">
+    <value>عنوان الإرسال الخاص بالمجموعة: {0}</value>
+  </data>
+  <data name="DroppedGroupUnknown" xml:space="preserve">
+    <value>عنوان إرسال خاص بمجموعة</value>
+  </data>
+  <data name="DroppedNoSubject" xml:space="preserve">
+    <value>(بلا موضوع)</value>
+  </data>
+  <data name="DroppedTest" xml:space="preserve">
+    <value>اختبار هذه الرسالة</value>
+  </data>
+  <data name="DroppedBodyWithheld" xml:space="preserve">
+    <value>لا يُحتفظ بنص هذه الرسالة لأن إدارتكم تستخدم Advanced Data Protection. الصقوا النص من رسالة نظام CAD لديكم ثم اختاروا اختبار.</value>
+  </data>
+  <data name="DroppedBodyShortened" xml:space="preserve">
+    <value>لم يُحتفظ إلا بأول {0} حرف من نص هذه الرسالة، لذا قد يقرأ الاختبار أقل مما يقرؤه التنسيق.</value>
+  </data>
 </root>

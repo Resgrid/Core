@@ -3,6 +3,8 @@ namespace Resgrid.Model.Events
 	/// <summary>The dispatcher desk board changed (EventingTypes 19, hub <c>dispatcherDeskUpdated</c>).</summary>
 	public class DispatcherDeskUpdatedEvent
 	{
+		public const string CaptionReadySignal = "caption-ready";
+
 		public int DepartmentId { get; set; }
 
 		/// <summary>The dispatcher it is about, when it is about one; empty otherwise.</summary>

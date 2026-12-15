@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Newtonsoft.Json;
@@ -84,11 +85,11 @@ namespace Resgrid.Model
 		// is required. TOTP is always accepted. A department with no policy row behaves as these defaults.
 
 		/// <summary>A passkey bound to the requesting app counts as MFA for sign-in, department entry and step-up here.</summary>
-		[ProtoMember(14)]
+		[ProtoMember(14), DefaultValue(true)]
 		public bool AllowPasskeysForLoginMfa { get; set; } = true;
 
 		/// <summary>A passkey counts for this department's Protected Data Grants, ADP management and protected workflows.</summary>
-		[ProtoMember(15)]
+		[ProtoMember(15), DefaultValue(true)]
 		public bool AllowPasskeysForAdp { get; set; } = true;
 
 		/// <summary>Provider step-up (plan section 7.8) for the scope of <see cref="AllowPasskeysForLoginMfa"/>. Needs a tested mapping.</summary>
@@ -100,15 +101,15 @@ namespace Resgrid.Model
 		public bool AllowFederatedMfaForAdp { get; set; }
 
 		/// <summary>Responder approval (plan section 7.9) wherever the row's passkey switch is also on; never security changes or account factors.</summary>
-		[ProtoMember(18)]
+		[ProtoMember(18), DefaultValue(true)]
 		public bool AllowResponderApproval { get; set; } = true;
 
 		/// <summary>Same-session login evidence may serve an ADP grant instead of another verification (plan section 9.1).</summary>
-		[ProtoMember(19)]
+		[ProtoMember(19), DefaultValue(true)]
 		public bool AcceptRecentLoginMfaForAdp { get; set; } = true;
 
 		/// <summary>Fresh same-operator unlock evidence may serve an ADP reveal on a shared session.</summary>
-		[ProtoMember(20)]
+		[ProtoMember(20), DefaultValue(true)]
 		public bool AcceptRecentUnlockMfaForAdp { get; set; } = true;
 
 		/// <summary>
@@ -124,11 +125,11 @@ namespace Resgrid.Model
 		// a stricter value here applies to sessions already running.
 
 		/// <summary>Minutes without operator activity before a shared session locks (1-15).</summary>
-		[ProtoMember(22)]
+		[ProtoMember(22), DefaultValue(SharedSessionRules.DefaultIdleLockMinutes)]
 		public int SharedIdleLockMinutes { get; set; } = SharedSessionRules.DefaultIdleLockMinutes;
 
 		/// <summary>Hours after sign-in when a shared session ends, whatever the activity (1-24).</summary>
-		[ProtoMember(23)]
+		[ProtoMember(23), DefaultValue(SharedSessionRules.DefaultShiftHours)]
 		public int SharedShiftHours { get; set; } = SharedSessionRules.DefaultShiftHours;
 
 		/// <summary>

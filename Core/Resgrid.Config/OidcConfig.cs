@@ -52,7 +52,19 @@ namespace Resgrid.Config
 
 		public static string EncryptionCert = "";
 
+		/// <summary>
+		/// Optional previous base64-encoded PFX encryption certificate retained during key rollover so OpenIddict can
+		/// still decrypt tokens issued before rotating <see cref="EncryptionCert"/>.
+		/// </summary>
+		public static string PreviousEncryptionCert = "";
+
 		public static string SigningCert = "";
+
+		/// <summary>
+		/// Optional previous base64-encoded PFX signing certificate retained during key rollover so OpenIddict can
+		/// still verify tokens signed before rotating <see cref="SigningCert"/>.
+		/// </summary>
+		public static string PreviousSigningCert = "";
 	}
 }
 

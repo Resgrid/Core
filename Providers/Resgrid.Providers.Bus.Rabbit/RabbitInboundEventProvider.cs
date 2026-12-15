@@ -14,10 +14,21 @@ using Resgrid.Model.Providers;
 
 namespace Resgrid.Providers.Bus.Rabbit
 {
-	public class RabbitInboundEventProvider : IRabbitInboundEventProvider
+	public class RabbitInboundEventProvider : IRabbitInboundEventProvider, IAsyncDisposable
 	{
+		private readonly Func<string, Task<IConnection>> _connectionFactory;
 		private IConnection _connection;
 		private IChannel _channel;
+
+		public RabbitInboundEventProvider()
+			: this(RabbitConnection.CreateConnection)
+		{
+		}
+
+		internal RabbitInboundEventProvider(Func<string, Task<IConnection>> connectionFactory)
+		{
+			_connectionFactory = connectionFactory ?? throw new ArgumentNullException(nameof(connectionFactory));
+		}
 
 		public Func<int, string, Task> ProcessPersonnelStatusChanged;
 		public Func<int, string, Task> ProcessUnitStatusChanged;
@@ -55,7 +66,7 @@ namespace Resgrid.Providers.Bus.Rabbit
 
 			// _channel stays null when the connection couldn't be created; skip monitoring so the
 			// caller sees IsConnected() == false and can retry instead of an NRE killing the task.
-			if (_channel == null)
+			if (Volatile.Read(ref _channel) == null)
 				return;
 
 			try
@@ -73,10 +84,11 @@ namespace Resgrid.Providers.Bus.Rabbit
 			}
 		}
 
+		public ValueTask DisposeAsync() => new(DisposeChannelAsync());
+
 		private async Task DisposeChannelAsync()
 		{
-			var channel = _channel;
-			_channel = null;
+			var channel = Interlocked.Exchange(ref _channel, null);
 
 			if (channel == null)
 				return;
@@ -95,21 +107,26 @@ namespace Resgrid.Providers.Bus.Rabbit
 		{
 			try
 			{
-				_connection = await RabbitConnection.CreateConnection(clientName);
+				_connection = await _connectionFactory(clientName);
 
 				if (_connection != null)
 				{
-					_channel = await _connection.CreateChannelAsync();
+					var channel = await _connection.CreateChannelAsync();
+					Volatile.Write(ref _channel, channel);
 
-					if (_channel != null)
+					if (channel != null)
 					{
-						await _channel.ExchangeDeclareAsync(RabbitConnection.SetQueueNameForEnv(Topics.EventingTopic), "fanout");
+						await channel.ExchangeDeclareAsync(RabbitConnection.SetQueueNameForEnv(Topics.EventingTopic), "fanout");
 					}
 				}
 			}
 			catch (Exception ex)
 			{
 				Framework.Logging.LogException(ex);
+
+				// Tear down any channel created before the failure (e.g. ExchangeDeclareAsync threw)
+				// so a half-initialized channel doesn't leak or make IsConnected() report healthy.
+				await DisposeChannelAsync();
 
 				// Exhausted channel numbers leave the connection open but unusable, and the host
 				// watchdog's retry would get the same connection back forever — reset it so the
@@ -125,16 +142,22 @@ namespace Resgrid.Providers.Bus.Rabbit
 
 		private async Task StartMonitoring(string queueName)
 		{
+			// Capture the active channel locally so in-flight deliveries always ack/nack the channel
+			// they came from (never null or a replacement channel created by a concurrent restart).
+			var channel = Volatile.Read(ref _channel);
+			if (channel == null)
+				return;
+
 			//var queueName = _channel.QueueDeclare().QueueName;
 
-			var queue = await _channel.QueueDeclareAsync(RabbitConnection.SetQueueNameForEnv(queueName), durable: true,
+			var queue = await channel.QueueDeclareAsync(RabbitConnection.SetQueueNameForEnv(queueName), durable: true,
 							autoDelete: false, exclusive: false);
 
-			await _channel.QueueBindAsync(queue: queue.QueueName,
+			await channel.QueueBindAsync(queue: queue.QueueName,
 				exchange: RabbitConnection.SetQueueNameForEnv(Topics.EventingTopic),
 				routingKey: "");
 
-			var consumer = new AsyncEventingBasicConsumer(_channel);
+			var consumer = new AsyncEventingBasicConsumer(channel);
 			consumer.ReceivedAsync += async (model, ea) =>
 			{
 				var body = ea.Body.ToArray();
@@ -229,8 +252,6 @@ namespace Resgrid.Providers.Bus.Rabbit
 								break;
 						}
 					}
-
-					await _channel.BasicAckAsync(ea.DeliveryTag, false);
 				}
 				catch (Exception ex)
 				{
@@ -240,27 +261,42 @@ namespace Resgrid.Providers.Bus.Rabbit
 					var context = message != null && message.Length > 500 ? message.Substring(0, 500) : message;
 					Logging.LogException(ex, $"RabbitInboundEventProvider failed processing an eventing message; nacking. Raw: {context}");
 
+					if (channel.IsOpen)
+					{
+						try
+						{
+							await channel.BasicNackAsync(ea.DeliveryTag, false, false);
+						}
+						catch (Exception nackEx)
+						{
+							Logging.LogException(nackEx);
+						}
+					}
+
+					return;
+				}
+
+				if (channel.IsOpen)
+				{
 					try
 					{
-						await _channel.BasicNackAsync(ea.DeliveryTag, false, false);
+						await channel.BasicAckAsync(ea.DeliveryTag, false);
 					}
-					catch (Exception nackEx)
+					catch (Exception ackEx)
 					{
-						Logging.LogException(nackEx);
+						Logging.LogException(ackEx);
 					}
 				}
 			};
-			await _channel.BasicConsumeAsync(queue: queue.QueueName,
+			await channel.BasicConsumeAsync(queue: queue.QueueName,
 				autoAck: false,
 				consumer: consumer);
 		}
 
 		public bool IsConnected()
 		{
-			if (_channel == null)
-				return false;
-
-			return _channel.IsOpen;
+			var channel = Volatile.Read(ref _channel);
+			return channel != null && channel.IsOpen;
 		}
 
 		public void RegisterForEvents(Func<int, string, Task> personnelStatusChanged,

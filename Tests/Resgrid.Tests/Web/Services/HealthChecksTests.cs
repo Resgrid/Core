@@ -11,14 +11,59 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Options;
 using Moq;
 using NUnit.Framework;
+using Resgrid.Config;
 using Resgrid.Model.Providers;
 using Resgrid.Web.Services.Health;
+using Resgrid.Web.Services.Twilio;
 using Resgrid.Web.Tts.Configuration;
 using Resgrid.Web.Tts.Health;
 using Resgrid.Web.Tts.Services;
 
 namespace Resgrid.Tests.Web.Services
 {
+	[TestFixture, NonParallelizable]
+	public class HostedDispatchHealthCheckTests
+	{
+		[TestCase(true, false, false, "eastus2", "", HealthStatus.Degraded)]
+		[TestCase(true, false, false, "unsupported", "synthetic-key", HealthStatus.Degraded)]
+		[TestCase(true, false, false, "East US 2", "synthetic-key", HealthStatus.Healthy)]
+		[TestCase(false, true, false, "eastus2", "", HealthStatus.Degraded)]
+		[TestCase(false, false, true, "", "", HealthStatus.Healthy)]
+		public async Task Checks_speech_for_guided_readback_and_spoken_replies(bool guided, bool replies, bool captions,
+			string speechRegion, string speechKey, HealthStatus expectedStatus)
+		{
+			var previous = (HostedDispatchLanguageConfig.Enabled, HostedDispatchLanguageConfig.Draining,
+				HostedDispatchLanguageConfig.GuidedVoiceAssistanceEnabled, HostedDispatchLanguageConfig.SpokenRepliesEnabled,
+				HostedDispatchLanguageConfig.LiveCaptionsEnabled, HostedDispatchLanguageConfig.AzureSpeechRegion, HostedDispatchLanguageConfig.AzureSpeechKey,
+				HostedDispatchLanguageConfig.AzureTranslatorRegion, HostedDispatchLanguageConfig.AzureTranslatorKey,
+				HostedDispatchLanguageConfig.DeepgramRegion, HostedDispatchLanguageConfig.DeepgramKey, SystemBehaviorConfig.ResgridApiBaseUrl);
+			try
+			{
+				(HostedDispatchLanguageConfig.Enabled, HostedDispatchLanguageConfig.Draining,
+					HostedDispatchLanguageConfig.GuidedVoiceAssistanceEnabled, HostedDispatchLanguageConfig.SpokenRepliesEnabled,
+					HostedDispatchLanguageConfig.LiveCaptionsEnabled, HostedDispatchLanguageConfig.AzureSpeechRegion, HostedDispatchLanguageConfig.AzureSpeechKey,
+					HostedDispatchLanguageConfig.AzureTranslatorRegion, HostedDispatchLanguageConfig.AzureTranslatorKey,
+					HostedDispatchLanguageConfig.DeepgramRegion, HostedDispatchLanguageConfig.DeepgramKey, SystemBehaviorConfig.ResgridApiBaseUrl) =
+					(true, false, guided, replies, captions, speechRegion, speechKey, "eastus2", "synthetic-key", "us", "synthetic-key", "https://app.example");
+				var health = new HostedDispatchHealthCheck(new HostedDispatchProviderCapacity(TimeProvider.System));
+
+				var result = await health.CheckHealthAsync(new HealthCheckContext());
+
+				result.Status.Should().Be(expectedStatus);
+				if (expectedStatus == HealthStatus.Degraded)
+					result.Description.Should().Be("Review hosted dispatch configuration for Azure Speech.");
+			}
+			finally
+			{
+				(HostedDispatchLanguageConfig.Enabled, HostedDispatchLanguageConfig.Draining,
+					HostedDispatchLanguageConfig.GuidedVoiceAssistanceEnabled, HostedDispatchLanguageConfig.SpokenRepliesEnabled,
+					HostedDispatchLanguageConfig.LiveCaptionsEnabled, HostedDispatchLanguageConfig.AzureSpeechRegion, HostedDispatchLanguageConfig.AzureSpeechKey,
+					HostedDispatchLanguageConfig.AzureTranslatorRegion, HostedDispatchLanguageConfig.AzureTranslatorKey,
+					HostedDispatchLanguageConfig.DeepgramRegion, HostedDispatchLanguageConfig.DeepgramKey, SystemBehaviorConfig.ResgridApiBaseUrl) = previous;
+			}
+		}
+	}
+
 	[TestFixture]
 	public class TtsFullHealthCheckTests
 	{

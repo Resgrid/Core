@@ -3,6 +3,8 @@ using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
+using System.Net.WebSockets;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Xml.Linq;
@@ -36,6 +38,37 @@ public sealed class HostedDispatchVoiceProviderTests
 		Assert.Throws<ArgumentException>(() => DeepgramDispatchRecognizer.Endpoint("eu", "es", ["nivel 2", "Nivel 2"]));
 		var oversized = Enumerable.Range(0, 20).Select(index => new string('ñ', 40) + index).ToArray();
 		Assert.Throws<ArgumentException>(() => DeepgramDispatchRecognizer.Endpoint("eu", "es", oversized));
+	}
+
+	[TestCase("{not json")]
+	[TestCase("""{"type":42}""")]
+	public void Deepgram_malformed_frames_surface_as_IOException_so_the_regional_breaker_trips(string frame)
+	{
+		// PR 606 review: RecognizeAsync only counts WebSocket/IO/HTTP/timeout failures against the regional breaker, so a malformed
+		// frame (JsonException) or a non-string "type" (InvalidOperationException) must be reported as IOException.
+		var socket = new OneFrameSocket(frame);
+		Assert.ThrowsAsync<IOException>(() => DeepgramDispatchRecognizer.ReadSegmentsAsync(socket,
+			(_, _) => ValueTask.CompletedTask, _ => { }, CancellationToken.None));
+	}
+
+	private sealed class OneFrameSocket(string frame) : WebSocket
+	{
+		private readonly byte[] _frame = Encoding.UTF8.GetBytes(frame);
+		public override WebSocketCloseStatus? CloseStatus => null;
+		public override string CloseStatusDescription => null;
+		public override WebSocketState State => WebSocketState.Open;
+		public override string SubProtocol => null;
+		public override void Abort() { }
+		public override Task CloseAsync(WebSocketCloseStatus closeStatus, string statusDescription, CancellationToken cancellationToken) => Task.CompletedTask;
+		public override Task CloseOutputAsync(WebSocketCloseStatus closeStatus, string statusDescription, CancellationToken cancellationToken) => Task.CompletedTask;
+		public override void Dispose() { }
+		public override Task SendAsync(ArraySegment<byte> buffer, WebSocketMessageType messageType, bool endOfMessage, CancellationToken cancellationToken) =>
+			Task.CompletedTask;
+		public override Task<WebSocketReceiveResult> ReceiveAsync(ArraySegment<byte> buffer, CancellationToken cancellationToken)
+		{
+			_frame.CopyTo(buffer.Array!, buffer.Offset);
+			return Task.FromResult(new WebSocketReceiveResult(_frame.Length, WebSocketMessageType.Text, endOfMessage: true));
+		}
 	}
 
 	[Test]

@@ -634,4 +634,322 @@
   <data name="VoiceProfile.StandaloneNotice" xml:space="preserve"><value>Κείμενο ειδοποίησης χωρίς ερωτήσεις</value></data>
   <data name="VoiceProfile.ConsentAudio" xml:space="preserve"><value>Ηχογράφηση ειδοποίησης συναίνεσης</value></data>
   <data name="CaseArchive.Export" xml:space="preserve"><value>Εξαγωγή φιλοξενούμενων αποδεικτικών κλήσης</value></data>
+  <data name="SmsRecovery.Title" xml:space="preserve"><value>Περιφερειακή ανάκτηση SMS</value></data>
+  <data name="SmsRecovery.Help" xml:space="preserve"><value>Χρησιμοποιήστε τον αριθμό που έδωσε το άτομο που υπέβαλε την αναφορά. Ζητήστε του να στείλει τον αντίστοιχο κωδικό από το ίδιο τηλέφωνο στον ιδιωτικό αριθμό του αρμόδιου κέντρου. Αν δεν υπάρχει κωδικός, ζητήστε να στείλει την αρχική αναφορά απευθείας σε αυτόν τον αριθμό.</value></data>
+  <data name="SmsRecovery.Sender" xml:space="preserve"><value>Τηλέφωνο του ατόμου που υπέβαλε την αναφορά</value></data>
+  <data name="SmsRecovery.Lookup" xml:space="preserve"><value>Εύρεση κωδικών ανάκτησης</value></data>
+  <data name="SmsRecovery.Unavailable" xml:space="preserve"><value>Η αναζήτηση δεν ολοκληρώθηκε. Ελέγξτε τον αριθμό και δοκιμάστε ξανά.</value></data>
+  <data name="SmsRecovery.Empty" xml:space="preserve"><value>Δεν υπάρχουν εκκρεμείς κωδικοί ανάκτησης για αυτόν τον αριθμό.</value></data>
+  <data name="SmsRecovery.Window" xml:space="preserve"><value>Παραλήφθηκε {0} · Λήγει {1}</value></data>
+  <data name="LanguageDelegation.Title" xml:space="preserve"><value>Εξουσιοδοτημένοι για έγκριση γλωσσικής επεξεργασίας</value></data>
+  <data name="LanguageDelegation.Help" xml:space="preserve"><value>Ένας εξουσιοδοτημένος διαχειριστής μπορεί να εγκρίνει τη γλωσσική επεξεργασία ή να ανακαλέσει την έγκριση. Η ανάκληση της εξουσιοδότησης αναστέλλει κάθε ισχύουσα έγκρισή της. Τα αποδεικτικά στοιχεία εξετάζονται από τον υπεύθυνο.</value></data>
+  <data name="LanguageDelegation.Grant" xml:space="preserve"><value>Εκχώρηση έγκρισης</value></data>
+  <data name="LanguageDelegation.Revoke" xml:space="preserve"><value>Ανάκληση εξουσιοδότησης</value></data>
+  <data name="LanguageDelegation.Empty" xml:space="preserve"><value>Δεν υπάρχουν άλλοι επιλέξιμοι διαχειριστές του τμήματος.</value></data>
+  <data name="LanguageApproval.Feedback.DelegationSaved" xml:space="preserve"><value>Η εξουσιοδότηση ενημερώθηκε.</value></data>
+  <data name="SmsEvidence.LinkOriginal" xml:space="preserve"><value>Σύνδεση του αρχικού SMS με άλλο περιστατικό</value></data>
+  <data name="SmsEvidence.TargetCall" xml:space="preserve"><value>Αναγνωριστικό περιστατικού προορισμού</value></data>
+  <data name="SmsEvidence.ReporterConfirmed" xml:space="preserve"><value>Επιβεβαίωσα το σωστό περιστατικό με το άτομο που υπέβαλε την αναφορά.</value></data>
+  <data name="SmsEvidence.LinkSaved" xml:space="preserve"><value>Η εξαγωγή στοιχείων του προορισμού περιλαμβάνει τώρα το αρχικό SMS και την πηγή του.</value></data>
+  <data name="SmsEvidence.LinkRefused" xml:space="preserve"><value>Η σύνδεση δεν αποθηκεύτηκε. Ελέγξτε το περιστατικό και την επιβεβαίωση του ατόμου που υπέβαλε την αναφορά.</value></data>
+  <data name="VoiceProfile.KeypadRetries" xml:space="preserve"><value>Επαναλήψεις χωρίς έγκυρο πλήκτρο</value></data>
+  <data name="VoiceProfile.ReadbackNotice" xml:space="preserve"><value>Ειδοποίηση επεξεργασίας για ερωτήσεις με εκφώνηση της απάντησης</value></data>
+  <data name="VoiceProfile.QuestionRules" xml:space="preserve"><value>Ρυθμίσεις απάντησης και διακλάδωσης</value></data>
+  <data name="VoiceProfile.OutputField" xml:space="preserve"><value>Κλειδί πεδίου εξόδου</value></data>
+  <data name="VoiceProfile.AnswerFormat" xml:space="preserve"><value>Μορφή απάντησης</value></data>
+  <data name="VoiceProfile.Format.Text" xml:space="preserve"><value>Κείμενο</value></data>
+  <data name="VoiceProfile.Format.Digits" xml:space="preserve"><value>Ψηφία</value></data>
+  <data name="VoiceProfile.Format.Identifier" xml:space="preserve"><value>Αναγνωριστικό</value></data>
+  <data name="VoiceProfile.Timeout" xml:space="preserve"><value>Χρόνος απάντησης (δευτερόλεπτα)</value></data>
+  <data name="VoiceProfile.QuestionRetries" xml:space="preserve"><value>Επαναλήψεις ανά ερώτηση</value></data>
+  <data name="VoiceProfile.AllowUnknown" xml:space="preserve"><value>Επιτρέψτε την απάντηση «Δεν ξέρω» με το 8</value></data>
+  <data name="VoiceProfile.AllowSkip" xml:space="preserve"><value>Επιτρέψτε την παράλειψη με το 9</value></data>
+  <data name="VoiceProfile.ConfirmAnswer" xml:space="preserve"><value>Εκφώνηση της απάντησης και απαίτηση επιβεβαίωσης</value></data>
+  <data name="VoiceProfile.RuleHelp" xml:space="preserve"><value>Κάθε κανόνας χρησιμοποιεί ένα αποτέλεσμα ή μια ακριβή τιμή. Οι ακριβείς τιμές προηγούνται. Για προφορικές απαντήσεις, οι κανόνες τιμών απαιτούν επιβεβαίωση. Ως προορισμό ορίστε κλειδί επόμενης ερώτησης, finish ή dispatcher. Αν δεν ταιριάζει κανόνας σε περίπτωση αποτυχίας, ο καλών συνδέεται με χειριστή.</value></data>
+  <data name="VoiceProfile.Outcome" xml:space="preserve"><value>Αποτέλεσμα</value></data>
+  <data name="VoiceProfile.StructuredValue" xml:space="preserve"><value>Ακριβής τιμή</value></data>
+  <data name="VoiceProfile.Outcome.Answered" xml:space="preserve"><value>Απαντήθηκε</value></data>
+  <data name="VoiceProfile.Outcome.Confirmed" xml:space="preserve"><value>Επιβεβαιώθηκε</value></data>
+  <data name="VoiceProfile.Outcome.Unknown" xml:space="preserve"><value>Άγνωστο</value></data>
+  <data name="VoiceProfile.Outcome.Skipped" xml:space="preserve"><value>Παραλείφθηκε</value></data>
+  <data name="VoiceProfile.Outcome.TimedOut" xml:space="preserve"><value>Έληξε ο χρόνος</value></data>
+  <data name="VoiceProfile.Outcome.Invalid" xml:space="preserve"><value>Μη έγκυρη απάντηση</value></data>
+  <data name="VoiceProfile.Outcome.RecognitionFailed" xml:space="preserve"><value>Δεν αναγνωρίστηκε η ομιλία</value></data>
+  <data name="VoiceProfile.Outcome.Unconfirmed" xml:space="preserve"><value>Χωρίς επιβεβαίωση</value></data>
+  <data name="VoiceProfile.ReadbackAudio" xml:space="preserve"><value>Λήψη ήχου επιβεβαίωσης</value></data>
+  <data name="VoiceProfile.Language" xml:space="preserve"><value>Γλώσσα</value></data>
+  <data name="VoiceProfile.AllSites" xml:space="preserve"><value>Όλοι οι χώροι</value></data>
+  <data name="VoiceProfile.Site" xml:space="preserve"><value>Χώρος</value></data>
+  <data name="VoiceProfile.SiteKey" xml:space="preserve"><value>Πλήκτρο χώρου {0}</value></data>
+  <data name="VoiceProfile.SiteNeedsReview" xml:space="preserve"><value>Ελέγξτε το πλήκτρο χώρου {0} πριν από την αποθήκευση</value></data>
+  <data name="VoiceProfile.AnyTime" xml:space="preserve"><value>Οποιαδήποτε ώρα</value></data>
+  <data name="VoiceProfile.Scheduled" xml:space="preserve"><value>Με πρόγραμμα</value></data>
+  <data name="VoiceProfile.Priority" xml:space="preserve"><value>Προτεραιότητα</value></data>
+  <data name="VoiceProfile.NewProfile" xml:space="preserve"><value>Προσθήκη προφίλ</value></data>
+  <data name="VoiceProfile.RoutingMode" xml:space="preserve"><value>Δρομολόγηση κλήσεων</value></data>
+  <data name="VoiceProfile.Route.GuidedFirst" xml:space="preserve"><value>Καθοδηγούμενες ερωτήσεις πριν από σύνδεση με χειριστή χωρίς κοινή γλώσσα</value></data>
+  <data name="VoiceProfile.Route.LiveFirst" xml:space="preserve"><value>Πρώτα χειριστής, ερωτήσεις όταν λήξει η αναμονή</value></data>
+  <data name="VoiceProfile.RoutingHelp" xml:space="preserve"><value>Προηγείται χειριστής που μιλά τη γλώσσα. Η επιλογή «πρώτα χειριστής» χρησιμοποιεί τα όρια αναμονής του κέντρου και προσφέρει ερωτήσεις όταν εξαντληθεί η αναμονή.</value></data>
+  <data name="VoiceProfile.Schedule" xml:space="preserve"><value>Πρόγραμμα</value></data>
+  <data name="VoiceProfile.ScheduleHelp" xml:space="preserve"><value>Αφήστε κενό για οποιαδήποτε ώρα. Επιλέξτε ζώνη ώρας για προγραμματισμένα προφίλ. Ένα νυχτερινό διάστημα αρχίζει την επιλεγμένη ημέρα. Προηγούνται οι κανόνες χώρου, μετά οι προγραμματισμένοι κανόνες και η υψηλότερη προτεραιότητα.</value></data>
+  <data name="VoiceProfile.TimeZone" xml:space="preserve"><value>Ζώνη ώρας</value></data>
+  <data name="VoiceProfile.Days" xml:space="preserve"><value>Ημέρες της εβδομάδας</value></data>
+  <data name="VoiceProfile.Start" xml:space="preserve"><value>Ώρα έναρξης</value></data>
+  <data name="VoiceProfile.End" xml:space="preserve"><value>Ώρα λήξης</value></data>
+  <data name="VoiceProfile.From" xml:space="preserve"><value>Πρώτη ημερομηνία</value></data>
+  <data name="VoiceProfile.Through" xml:space="preserve"><value>Τελευταία ημερομηνία</value></data>
+  <data name="VoiceProfile.ScopedKeyterms" xml:space="preserve"><value>Λέξεις-κλειδιά κατά χώρο ή ερώτηση</value></data>
+  <data name="VoiceProfile.ScopedKeytermsHelp" xml:space="preserve"><value>Πληκτρολογήστε μία λέξη-κλειδί ανά γραμμή. Επιλέξτε χώρο, τον κωδικό μιας υπάρχουσας προφορικής ερώτησης ή και τα δύο. Οι λέξεις μιας ερώτησης ισχύουν μόνο για την απάντησή της. Αποθηκεύστε το πρόχειρο για να προσθέσετε άλλο σύνολο.</value></data>
+  <data name="VoiceProfile.AddKeywordSet" xml:space="preserve"><value>Προσθήκη συνόλου λέξεων-κλειδιών</value></data>
+  <data name="VoiceProfile.KeywordSet" xml:space="preserve"><value>Σύνολο λέξεων-κλειδιών</value></data>
+  <data name="VoiceProfile.RemoveKeywordSet" xml:space="preserve"><value>Αφαίρεση συνόλου λέξεων-κλειδιών</value></data>
+  <data name="VoiceProfile.RemoveProfile" xml:space="preserve"><value>Αφαίρεση από το πρόχειρο</value></data>
+  <data name="VoiceProfile.PreviewTime" xml:space="preserve"><value>Ημερομηνία και ώρα προεπισκόπησης με διαφορά UTC</value></data>
+  <data name="VoiceProfile.InvalidPreview" xml:space="preserve"><value>Εισαγάγετε έγκυρη ημερομηνία, ώρα και χώρο.</value></data>
+  <data name="VoiceProfile.NoMatch" xml:space="preserve"><value>Αυτή την ώρα εφαρμόζεται η συνηθισμένη δρομολόγηση.</value></data>
+  <data name="VoiceProfile.CaptionKeywords" xml:space="preserve"><value>Λέξεις-κλειδιά ζωντανών υποτίτλων</value></data>
+  <data name="VoiceEvidence.AudioGap" xml:space="preserve">
+    <value>Λείπει μέρος του ήχου του ατόμου που υπέβαλε την αναφορά ή δεν ήταν δυνατή η επαλήθευσή του. Το αρχείο της υπόθεσης περιέχει τα στοιχεία κάλυψης του ήχου.</value>
+  </data>
+  <data name="LanguageDisclosure.CarrierRecording" xml:space="preserve">
+    <value>Εξουσιοδοτώ την Twilio να ηχογραφεί την πλευρά του καλούντος, ακόμη και μετά τη σύνδεση ή αλλαγή χειριστή, μόνο αν ο καλών συναινέσει ρητά.</value>
+  </data>
+  <data name="VoiceEvidence.CarrierRecovery" xml:space="preserve">
+    <value>Ανάκτηση ηχογραφήσεων παρόχου</value>
+  </data>
+  <data name="VoiceEvidence.CarrierRecoveryEmpty" xml:space="preserve">
+    <value>Δεν εκκρεμεί ανάκτηση ηχογραφήσεων.</value>
+  </data>
+  <data name="VoiceEvidence.CarrierExpiry" xml:space="preserve">
+    <value>Λήξη στον πάροχο (UTC)</value>
+  </data>
+  <data name="VoiceEvidence.MergeTarget" xml:space="preserve">
+    <value>Αναγνωριστικό κλήσης προορισμού</value>
+  </data>
+  <data name="VoiceEvidence.MergeRecordings" xml:space="preserve">
+    <value>Σύνδεση ηχογραφήσεων</value>
+  </data>
+  <data name="IntakeHistory.Title" xml:space="preserve">
+    <value>Ιστορικό αναφορών</value>
+  </data>
+  <data name="IntakeHistory.all" xml:space="preserve">
+    <value>Όλα</value>
+  </data>
+  <data name="IntakeHistory.voice" xml:space="preserve">
+    <value>Φωνή</value>
+  </data>
+  <data name="IntakeHistory.sms" xml:space="preserve">
+    <value>Μηνύματα SMS</value>
+  </data>
+  <data name="IntakeHistory.captions" xml:space="preserve">
+    <value>Υπότιτλοι</value>
+  </data>
+  <data name="IntakeHistory.playback" xml:space="preserve">
+    <value>Εκφωνημένες απαντήσεις</value>
+  </data>
+  <data name="IntakeHistory.location" xml:space="preserve">
+    <value>Τοποθεσία</value>
+  </data>
+  <data name="IntakeHistory.review" xml:space="preserve">
+    <value>Έλεγχος</value>
+  </data>
+  <data name="IntakeHistory.Redacted" xml:space="preserve">
+    <value>Εξαγωγή στοιχείων με απόκρυψη δεδομένων</value>
+  </data>
+  <data name="IntakeHistory.Provenance" xml:space="preserve">
+    <value>Προέλευση ηχογράφησης</value>
+  </data>
+  <data name="IntakeHistory.ProvenanceDetail" xml:space="preserve">
+    <value>Ελέγξτε τα αρχεία με αναφορά ηχογράφησης της ίδιας κλήσης. Τα αρχεία που εκκρεμούν παραμένουν προστατευμένα.</value>
+  </data>
+  <data name="IntakeHistory.Verify" xml:space="preserve">
+    <value>Επαλήθευση προέλευσης</value>
+  </data>
+  <data name="IntakeHistory.Review" xml:space="preserve">
+    <value>Έλεγχος εγγραφής</value>
+  </data>
+  <data name="IntakeHistory.Reviewer" xml:space="preserve">
+    <value>Αναγνωριστικό ελεγκτή</value>
+  </data>
+  <data name="IntakeHistory.Details" xml:space="preserve">
+    <value>Λεπτομέρειες ελέγχου</value>
+  </data>
+  <data name="IntakeHistory.ChangesFact" xml:space="preserve">
+    <value>Διορθώνει στοιχείο που χρησιμοποιήθηκε για την απόκριση</value>
+  </data>
+  <data name="IntakeHistory.Flagged" xml:space="preserve">
+    <value>Επισήμανση για έλεγχο</value>
+  </data>
+  <data name="IntakeHistory.Assigned" xml:space="preserve">
+    <value>Ανάθεση ελεγκτή</value>
+  </data>
+  <data name="IntakeHistory.Corrected" xml:space="preserve">
+    <value>Καταγραφή διόρθωσης</value>
+  </data>
+  <data name="IntakeHistory.Acknowledged" xml:space="preserve">
+    <value>Επιβεβαιώθηκε από</value>
+  </data>
+  <data name="IntakeHistory.Original" xml:space="preserve">
+    <value>Πρωτότυπο</value>
+  </data>
+  <data name="IntakeHistory.Translation" xml:space="preserve">
+    <value>Μετάφραση</value>
+  </data>
+  <data name="IntakeHistory.More" xml:space="preserve">
+    <value>Περισσότερες εγγραφές</value>
+  </data>
+  <data name="IntakeHistory.Handoff" xml:space="preserve">
+    <value>Παράδοση στον χώρο</value>
+  </data>
+  <data name="IntakeHistory.Summary" xml:space="preserve">
+    <value>Επιβεβαιωμένα στοιχεία και αβεβαιότητα</value>
+  </data>
+  <data name="IntakeHistory.Recipient" xml:space="preserve">
+    <value>Παραλήπτης</value>
+  </data>
+  <data name="IntakeHistory.Outstanding" xml:space="preserve">
+    <value>Εκκρεμείς ερωτήσεις</value>
+  </data>
+  <data name="IntakeUsage.Title" xml:space="preserve">
+    <value>Χρήση ιδιωτικής αποστολής</value>
+  </data>
+  <data name="IntakeUsage.Month" xml:space="preserve">
+    <value>Μήνας UTC</value>
+  </data>
+  <data name="IntakeUsage.Show" xml:space="preserve">
+    <value>Εμφάνιση χρήσης</value>
+  </data>
+  <data name="IntakeUsage.SmsReports" xml:space="preserve">
+    <value>Αναφορές SMS που δημιούργησαν κλήσεις</value>
+  </data>
+  <data name="IntakeUsage.Matches" xml:space="preserve">
+    <value>Προσφορές με αντιστοίχιση γλώσσας</value>
+  </data>
+  <data name="IntakeUsage.Fallback" xml:space="preserve">
+    <value>Εφεδρικές προσφορές</value>
+  </data>
+  <data name="IntakeUsage.HumanSeconds" xml:space="preserve">
+    <value>Μέσα δευτερόλεπτα μέχρι την πρώτη ανθρώπινη επικοινωνία</value>
+  </data>
+  <data name="IntakeUsage.Handoffs" xml:space="preserve">
+    <value>Επιβεβαιωμένες / λήξασες παραδόσεις</value>
+  </data>
+  <data name="IntakeUsage.Unresolved" xml:space="preserve">
+    <value>Αναφορές προς έλεγχο</value>
+  </data>
+  <data name="IntakeUsage.Oldest" xml:space="preserve">
+    <value>Παλαιότερη εκκρεμής αναφορά</value>
+  </data>
+  <data name="IntakeUsage.Purpose" xml:space="preserve">
+    <value>Σκοπός</value>
+  </data>
+  <data name="IntakeUsage.Rate" xml:space="preserve">
+    <value>Έκδοση τιμών</value>
+  </data>
+  <data name="IntakeUsage.Requests" xml:space="preserve">
+    <value>Αιτήματα</value>
+  </data>
+  <data name="IntakeUsage.Known" xml:space="preserve">
+    <value>Επιβεβαιωμένες μονάδες</value>
+  </data>
+  <data name="IntakeUsage.Unknown" xml:space="preserve">
+    <value>Άγνωστες μονάδες</value>
+  </data>
+  <data name="IntakeUsage.InboundSms" xml:space="preserve">
+    <value>Εισερχόμενα SMS</value>
+  </data>
+  <data name="IntakeUsage.OutboundSms" xml:space="preserve">
+    <value>Εξερχόμενα SMS</value>
+  </data>
+  <data name="IntakeUsage.TranslatorCharacters" xml:space="preserve">
+    <value>Μεταφρασμένοι χαρακτήρες</value>
+  </data>
+  <data name="IntakeUsage.SynthesisCharacters" xml:space="preserve">
+    <value>Συντεθειμένοι χαρακτήρες</value>
+  </data>
+  <data name="IntakeUsage.RecognitionMilliseconds" xml:space="preserve">
+    <value>Χιλιοστά αναγνώρισης</value>
+  </data>
+  <data name="IntakeUsage.UnattributedInboundSms" xml:space="preserve">
+    <value>Μη αποδοθέντα εισερχόμενα SMS</value>
+  </data>
+  <data name="SiteDirectory.Aliases" xml:space="preserve">
+    <value>Ψευδώνυμα κωδικών διαχωρισμένα με κόμμα</value>
+  </data>
+  <data name="SiteDirectory.AccessChange" xml:space="preserve">
+    <value>Προσωρινή αλλαγή πρόσβασης</value>
+  </data>
+  <data name="SiteDirectory.EntranceClosed" xml:space="preserve">
+    <value>Κλειστή είσοδος</value>
+  </data>
+  <data name="SiteDirectory.AlternateEntrance" xml:space="preserve">
+    <value>Εναλλακτική είσοδος</value>
+  </data>
+  <data name="SiteDirectory.Escort" xml:space="preserve">
+    <value>Επαφή συνοδείας</value>
+  </data>
+  <data name="SiteDirectory.Instructions" xml:space="preserve">
+    <value>Οδηγίες πρόσβασης</value>
+  </data>
+  <data name="VoiceReview.Glossary" xml:space="preserve">
+    <value>Γλωσσάρι αναγνώρισης</value>
+  </data>
+  <data name="VoiceReview.Differences" xml:space="preserve">
+    <value>Διαφορές εκδόσεων</value>
+  </data>
+  <data name="VoiceReview.Routes" xml:space="preserve">
+    <value>Προσομοιωμένες διαδρομές ερωτήσεων</value>
+  </data>
+  <data name="VoiceReview.Input" xml:space="preserve">
+    <value>Είσοδος ή αποτέλεσμα</value>
+  </data>
+  <data name="VoiceReview.Destination" xml:space="preserve">
+    <value>Προορισμός</value>
+  </data>
+  <data name="VoiceReview.Approve" xml:space="preserve">
+    <value>Έγκριση αυτής της γλώσσας</value>
+  </data>
+  <data name="VoiceReview.Added" xml:space="preserve">
+    <value>Προστέθηκε</value>
+  </data>
+  <data name="VoiceReview.Changed" xml:space="preserve">
+    <value>Άλλαξε</value>
+  </data>
+  <data name="VoiceReview.Removed" xml:space="preserve">
+    <value>Καταργήθηκε</value>
+  </data>
+  <data name="VoiceReview.Term" xml:space="preserve">
+    <value>Όρος αναγνώρισης</value>
+  </data>
+  <data name="VoiceReview.Aliases" xml:space="preserve">
+    <value>Εκφωνήσεις χωρισμένες με κόμμα</value>
+  </data>
+  <data name="VoiceReview.Priority" xml:space="preserve">
+    <value>Προτεραιότητα</value>
+  </data>
+  <data name="VoiceReview.ShareTerm" xml:space="preserve">
+    <value>Εγκρίθηκε η κοινοποίηση στο Deepgram</value>
+  </data>
+  <data name="VoiceReview.Bulk" xml:space="preserve">
+    <value>Επικολλήστε έναν όρο ανά γραμμή</value>
+  </data>
+  <data name="VoiceReview.Required" xml:space="preserve"><value>Υποχρεωτική λέξη-κλειδί</value></data>
+  <data name="IntakeUsage.GuidedRecognitionMilliseconds" xml:space="preserve"><value>Καθοδηγούμενη αναγνώριση (χιλιοστά δευτερολέπτου)</value></data>
+  <data name="IntakeUsage.CaptionRecognitionMilliseconds" xml:space="preserve"><value>Αναγνώριση για υπότιτλους (χιλιοστά δευτερολέπτου)</value></data>
+  <data name="IntakeUsage.GuidedTranslationCharacters" xml:space="preserve"><value>Καθοδηγούμενη μετάφραση (χαρακτήρες)</value></data>
+  <data name="IntakeUsage.CaptionTranslationCharacters" xml:space="preserve"><value>Μετάφραση υποτίτλων (χαρακτήρες)</value></data>
+  <data name="IntakeUsage.ReplyTranslationCharacters" xml:space="preserve"><value>Μετάφραση απαντήσεων (χαρακτήρες)</value></data>
+  <data name="IntakeUsage.GuidedReadbackCharacters" xml:space="preserve"><value>Καθοδηγούμενη επανάληψη (χαρακτήρες)</value></data>
+  <data name="IntakeHistory.Speaker" xml:space="preserve"><value>Ομιλητής</value></data>
+  <data name="IntakeHistory.reporter" xml:space="preserve"><value>Αναφέρων</value></data>
+  <data name="IntakeHistory.dispatcher" xml:space="preserve"><value>Χειριστής</value></data>
+  <data name="IntakeHistory.system" xml:space="preserve"><value>Σύστημα</value></data>
+  <data name="IntakeHistory.FlaggedOnly" xml:space="preserve"><value>Μόνο ανοιχτές αποκλίσεις</value></data>
+  <data name="IntakeHistory.PlaySource" xml:space="preserve"><value>Αναπαραγωγή αρχικού ήχου</value></data>
+  <data name="IntakeHistory.StopSource" xml:space="preserve"><value>Διακοπή αναπαραγωγής</value></data>
+  <data name="VoiceReview.Omitted" xml:space="preserve"><value>Εγκεκριμένες φράσεις που παραλείπονται λόγω του ορίου αναγνώρισης</value></data>
+  <data name="VoiceReview.Simulator" xml:space="preserve"><value>Προσομοιωτής καθοδηγούμενης λήψης</value></data>
+  <data name="VoiceReview.Restart" xml:space="preserve"><value>Επανεκκίνηση σεναρίου</value></data>
+  <data name="VoiceReview.Finish" xml:space="preserve"><value>Η λήψη ολοκληρώθηκε</value></data>
+  <data name="IntakeUsage.HistoricalIncomplete" xml:space="preserve"><value>Οι αναφορές αυτού του μήνα ενδέχεται να είναι ελλιπείς επειδή ορισμένα πρωτότυπα είχαν λήξει πριν αρχίσει η μόνιμη καταμέτρηση.</value></data>
 </root>

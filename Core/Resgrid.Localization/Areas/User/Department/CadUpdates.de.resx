@@ -322,4 +322,52 @@
   <data name="CadCallIdLabel" xml:space="preserve">
     <value>CAD-Einsatz-ID</value>
   </data>
+  <data name="DroppedHeader" xml:space="preserve">
+    <value>E-Mails, aus denen kein Einsatz wurde</value>
+  </data>
+  <data name="DroppedIntro" xml:space="preserve">
+    <value>Die letzten {0} E-Mails der vergangenen {1} Tage, die an Ihre Alarmierungsadresse oder die einer Ihrer Gruppen gingen und aus denen kein Einsatz wurde, weil Ihr E-Mail-Format darin keinen Einsatz gefunden hat. Daraus wurde nichts angelegt. Testen Sie eine, um zu sehen, was Ihr Format liest.</value>
+  </data>
+  <data name="DroppedNone" xml:space="preserve">
+    <value>In den vergangenen {0} Tagen wurde keine E-Mail an Ihre Alarmierungsadressen abgewiesen.</value>
+  </data>
+  <data name="DroppedUnavailable" xml:space="preserve">
+    <value>Die E-Mails, aus denen kein Einsatz wurde, können gerade nicht angezeigt werden. Versuchen Sie es in einigen Minuten erneut.</value>
+  </data>
+  <data name="DroppedReceived" xml:space="preserve">
+    <value>Empfangen</value>
+  </data>
+  <data name="DroppedFrom" xml:space="preserve">
+    <value>Von</value>
+  </data>
+  <data name="DroppedSubject" xml:space="preserve">
+    <value>Betreff</value>
+  </data>
+  <data name="DroppedSentTo" xml:space="preserve">
+    <value>Gesendet an</value>
+  </data>
+  <data name="DroppedFormat" xml:space="preserve">
+    <value>E-Mail-Format</value>
+  </data>
+  <data name="DroppedDepartmentAddress" xml:space="preserve">
+    <value>Alarmierungsadresse der Abteilung</value>
+  </data>
+  <data name="DroppedGroupAddress" xml:space="preserve">
+    <value>Alarmierungsadresse der Gruppe: {0}</value>
+  </data>
+  <data name="DroppedGroupUnknown" xml:space="preserve">
+    <value>Alarmierungsadresse einer Gruppe</value>
+  </data>
+  <data name="DroppedNoSubject" xml:space="preserve">
+    <value>(kein Betreff)</value>
+  </data>
+  <data name="DroppedTest" xml:space="preserve">
+    <value>Diese E-Mail testen</value>
+  </data>
+  <data name="DroppedBodyWithheld" xml:space="preserve">
+    <value>Der Text dieser E-Mail wird nicht gespeichert, weil Ihre Abteilung Advanced Data Protection nutzt. Fügen Sie den Text aus der E-Mail Ihres CAD ein und wählen Sie dann Testen.</value>
+  </data>
+  <data name="DroppedBodyShortened" xml:space="preserve">
+    <value>Vom Text dieser E-Mail wurden nur die ersten {0} Zeichen gespeichert, daher liest der Test möglicherweise weniger als Ihr Format.</value>
+  </data>
 </root>

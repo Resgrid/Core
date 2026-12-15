@@ -1,0 +1,108 @@
+@model Resgrid.Model.Services.HostedIntakeHistoryPage
+@using Resgrid.Model.Services
+@using System.Globalization
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Department.DedicatedNumber> localizer
+@{
+	var callId = (int)ViewBag.CallId;
+	var channel = (string)ViewBag.Channel;
+	var filter = (HostedIntakeHistoryFilter)ViewBag.Filter;
+	var brief = ViewBag.Brief as HostedSiteHandoffBrief;
+	ViewBag.Title = localizer["IntakeHistory.Title"].Value;
+}
+<div class="wrapper wrapper-content">
+	<h2>@localizer["IntakeHistory.Title"]</h2>
+	@if (ViewBag.Feedback is string feedback)
+	{
+		<p role="status">@localizer["VoiceProfile.Feedback." + feedback]</p>
+	}
+	@if (ViewBag.CanReadTimeline is true)
+	{
+		<nav aria-label="@localizer["IntakeHistory.Title"]">
+			<a asp-action="IntakeHistory" asp-route-callId="@callId">@localizer["IntakeHistory.all"]</a>
+			@foreach (var kind in new[] { "voice", "sms", "captions", "playback", "location", "review" })
+			{
+				<a class="m-l-sm" asp-action="IntakeHistory" asp-route-callId="@callId" asp-route-channel="@kind">@localizer["IntakeHistory." + kind]</a>
+			}
+		</nav>
+		<form asp-action="IntakeHistory" method="get" class="m-t-sm">
+			<input type="hidden" name="callId" value="@callId" />
+			<input type="hidden" name="channel" value="@channel" />
+			<label>@localizer["IntakeHistory.Speaker"]
+				<select class="form-control" name="speaker">
+					<option value="">@localizer["IntakeHistory.all"]</option>
+					@foreach (var role in new[] { "reporter", "dispatcher", "system" })
+					{
+						<option value="@role" selected="@(filter?.Speaker == role)">@localizer["IntakeHistory." + role]</option>
+					}
+				</select>
+			</label>
+			<label>@localizer["VoiceProfile.Label"] <input class="form-control" name="question" value="@filter?.Question" maxlength="160" /></label>
+			<label><input name="flaggedOnly" type="checkbox" value="true" checked="@(filter?.FlaggedOnly == true)" /> @localizer["IntakeHistory.FlaggedOnly"]</label>
+			<button class="btn btn-white" type="submit">@localizer["IntakeUsage.Show"]</button>
+		</form>
+		<p class="m-t-sm">
+			<a asp-action="VoiceEvidence" asp-route-callId="@callId">@localizer["VoiceEvidence.Title"]</a>
+			<a class="m-l-sm" asp-action="CaptionArchive" asp-route-callId="@callId">@localizer["CaptionArchive.Title"]</a>
+			<a class="m-l-sm" asp-action="RecordingProvenance" asp-route-callId="@callId">@localizer["IntakeHistory.Provenance"]</a>
+			<a class="m-l-sm" asp-action="RedactedIntakeHistory" asp-route-callId="@callId">@localizer["IntakeHistory.Redacted"]</a>
+		</p>
+	}
+
+	@if (brief != null)
+	{
+		<partial name="_SiteHandoffBrief" model="brief" />
+	}
+
+	@foreach (var entry in Model.Entries)
+	{
+		<section class="ibox">
+			<div class="ibox-content">
+				<h3>@localizer["IntakeHistory." + entry.Channel]</h3>
+				<p><time datetime="@entry.Source.RecordedOnUtc.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture)">@entry.Source.RecordedOnUtc.ToString("g")</time> · @localizer["IntakeHistory." + entry.Speaker] · @entry.Outcome</p>
+				@if (entry.ActorId != null) { <p>@entry.ActorId</p> }
+				@if (entry.Question != null) { <p>@entry.Question</p> }
+				@if (entry.Original != null) { <p><strong>@localizer["IntakeHistory.Original"]</strong> @entry.Original</p> }
+				@if (entry.Translation != null) { <p><strong>@localizer["IntakeHistory.Translation"]</strong> @entry.Translation</p> }
+				@if (entry.HasAudio && entry.AudioSource != null)
+				{
+					var sourceCallId = entry.Source.OriginCallId ?? callId;
+					var link = entry.Channel == "captions"
+						? Url.Action("CaptionAudio", new { callId = sourceCallId, session = entry.AudioSource, startSeconds = entry.AudioOffsetSeconds })
+						: Url.Action("VoiceAudio", new { callId = sourceCallId, voiceId = entry.AudioSource, revision = entry.Source.Revision });
+					<a href="@link">@localizer["VoiceEvidence.Download"]</a>
+				}
+				@if (entry.Channel != "review")
+				{
+					<details>
+						<summary>@localizer["IntakeHistory.Review"]</summary>
+						<form method="post" asp-action="ReviewTimeline" asp-route-callId="@callId">
+							<input type="hidden" name="subjectKey" value="@entry.Source.SubjectKey" />
+							<input type="hidden" name="sourceRevision" value="@entry.Source.Revision" />
+							<input type="hidden" name="originCallId" value="@entry.Source.OriginCallId" />
+							<input type="hidden" name="expectedRevision" value="@entry.ReviewRevision" />
+							<input type="hidden" name="recordedOnUtc" value="@entry.Source.RecordedOnUtc.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture)" />
+							<label>@localizer["IntakeHistory.Review"]
+								<select class="form-control" name="action">
+									@foreach (var action in Enum.GetValues<HostedIntakeReviewAction>())
+									{
+										<option value="@action">@localizer["IntakeHistory." + action]</option>
+									}
+								</select>
+							</label>
+							<label>@localizer["IntakeHistory.Reviewer"]<input name="reviewerId" class="form-control" maxlength="128" /></label>
+							<label>@localizer["IntakeHistory.Details"]<textarea name="detail" class="form-control" maxlength="500" required></textarea></label>
+							<label><input name="changesDispatchedFact" type="checkbox" value="true" /> @localizer["IntakeHistory.ChangesFact"]</label>
+							<button class="btn btn-white" type="submit">@localizer["VoiceProfile.Save"]</button>
+						</form>
+					</details>
+				}
+			</div>
+		</section>
+	}
+	@if (Model.Next is { } next)
+	{
+		<a asp-action="IntakeHistory" asp-route-callId="@callId" asp-route-channel="@channel" asp-route-afterKey="@next.SubjectKey"
+			asp-route-speaker="@filter?.Speaker" asp-route-question="@filter?.Question" asp-route-flaggedOnly="@filter?.FlaggedOnly"
+			asp-route-afterRevision="@next.Revision" asp-route-afterTime="@next.RecordedOnUtc.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture)">@localizer["IntakeHistory.More"]</a>
+	}
+</div>

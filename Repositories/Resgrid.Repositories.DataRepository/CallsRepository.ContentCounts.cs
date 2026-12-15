@@ -18,23 +18,22 @@ namespace Resgrid.Repositories.DataRepository
 			if (ids.Length == 0)
 				return Enumerable.Empty<CallContentCounts>();
 
-			// Counted, not loaded: an attachment row carries its file. Every row is counted, as the per-call note and attachment
-			// lookups (SelectCallNotesByCallIdQuery, SelectCallAttachmentByCallIdQuery) return them.
+			// Match the ordinary call view without loading attachment bytes or revealing private evidence in badge counts.
 			var postgres = DataConfig.DatabaseType == DatabaseTypes.Postgres;
 			var schema = _sqlConfiguration.SchemaName;
 			var sql = postgres
 				? "SELECT c.callid AS CallId, " +
 				  $"(SELECT COUNT(*) FROM {schema}.callnotes n WHERE n.callid = c.callid) AS NoteCount, " +
-				  $"(SELECT COUNT(*) FROM {schema}.callattachments a WHERE a.callid = c.callid AND a.callattachmenttype = {(int)CallAttachmentTypes.DispatchAudio}) AS AudioCount, " +
-				  $"(SELECT COUNT(*) FROM {schema}.callattachments a WHERE a.callid = c.callid AND a.callattachmenttype = {(int)CallAttachmentTypes.Image}) AS ImageCount, " +
-				  $"(SELECT COUNT(*) FROM {schema}.callattachments a WHERE a.callid = c.callid AND a.callattachmenttype = {(int)CallAttachmentTypes.File}) AS FileCount " +
+				  $"(SELECT COUNT(*) FROM {schema}.callattachments a WHERE a.callid = c.callid AND NOT a.isprivatevoicerecording AND NOT a.isunverifiedvoicerecording AND a.callattachmenttype = {(int)CallAttachmentTypes.DispatchAudio}) AS AudioCount, " +
+				  $"(SELECT COUNT(*) FROM {schema}.callattachments a WHERE a.callid = c.callid AND NOT a.isprivatevoicerecording AND NOT a.isunverifiedvoicerecording AND a.callattachmenttype = {(int)CallAttachmentTypes.Image}) AS ImageCount, " +
+				  $"(SELECT COUNT(*) FROM {schema}.callattachments a WHERE a.callid = c.callid AND NOT a.isprivatevoicerecording AND NOT a.isunverifiedvoicerecording AND a.callattachmenttype = {(int)CallAttachmentTypes.File}) AS FileCount " +
 				  $"FROM {schema}.calls c " +
 				  "WHERE c.departmentid = @DepartmentId AND c.callid = ANY(@CallIds)"
 				: "SELECT c.[CallId] AS [CallId], " +
 				  $"(SELECT COUNT(*) FROM {schema}.[CallNotes] n WHERE n.[CallId] = c.[CallId]) AS [NoteCount], " +
-				  $"(SELECT COUNT(*) FROM {schema}.[CallAttachments] a WHERE a.[CallId] = c.[CallId] AND a.[CallAttachmentType] = {(int)CallAttachmentTypes.DispatchAudio}) AS [AudioCount], " +
-				  $"(SELECT COUNT(*) FROM {schema}.[CallAttachments] a WHERE a.[CallId] = c.[CallId] AND a.[CallAttachmentType] = {(int)CallAttachmentTypes.Image}) AS [ImageCount], " +
-				  $"(SELECT COUNT(*) FROM {schema}.[CallAttachments] a WHERE a.[CallId] = c.[CallId] AND a.[CallAttachmentType] = {(int)CallAttachmentTypes.File}) AS [FileCount] " +
+				  $"(SELECT COUNT(*) FROM {schema}.[CallAttachments] a WHERE a.[CallId] = c.[CallId] AND a.[IsPrivateVoiceRecording] = 0 AND a.[IsUnverifiedVoiceRecording] = 0 AND a.[CallAttachmentType] = {(int)CallAttachmentTypes.DispatchAudio}) AS [AudioCount], " +
+				  $"(SELECT COUNT(*) FROM {schema}.[CallAttachments] a WHERE a.[CallId] = c.[CallId] AND a.[IsPrivateVoiceRecording] = 0 AND a.[IsUnverifiedVoiceRecording] = 0 AND a.[CallAttachmentType] = {(int)CallAttachmentTypes.Image}) AS [ImageCount], " +
+				  $"(SELECT COUNT(*) FROM {schema}.[CallAttachments] a WHERE a.[CallId] = c.[CallId] AND a.[IsPrivateVoiceRecording] = 0 AND a.[IsUnverifiedVoiceRecording] = 0 AND a.[CallAttachmentType] = {(int)CallAttachmentTypes.File}) AS [FileCount] " +
 				  $"FROM {schema}.[Calls] c " +
 				  "WHERE c.[DepartmentId] = @DepartmentId AND c.[CallId] IN @CallIds";
 

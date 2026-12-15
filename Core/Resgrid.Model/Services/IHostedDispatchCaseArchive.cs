@@ -7,7 +7,7 @@ namespace Resgrid.Model.Services;
 
 public sealed record HostedDispatchCaseArchiveResult(byte[] Zip, bool TooLarge = false);
 public sealed record HostedDispatchVoiceEvidenceReview(IReadOnlyList<HostedVoiceIntakeReceipt> History,
-	IReadOnlyList<HostedLegacyRecordingManifest> CarrierRecordings);
+	IReadOnlyList<HostedLegacyRecordingManifest> CarrierRecordings, IReadOnlyList<HostedVoiceMediaCoverage> MediaCoverage = null);
 
 public enum HostedVoicePlaybackState
 {
@@ -27,10 +27,13 @@ public interface IHostedDispatchCaseArchive
 	Task<HostedDispatchCaseArchiveResult> ExportAsync(HostedDispatchLanguageApprovalActor actor, int callId, CancellationToken token);
 	Task<IReadOnlyList<HostedLegacyRecordingManifest>> ReviewCarrierRecordingsAsync(HostedDispatchLanguageApprovalActor actor, int callId, CancellationToken token);
 	Task<byte[]> ReadCarrierRecordingAsync(HostedDispatchLanguageApprovalActor actor, int callId, string recordingSid, CancellationToken token);
+	Task<IReadOnlyList<HostedVoiceMediaCoverage>> ReviewMediaCoverageAsync(HostedDispatchLanguageApprovalActor actor, int callId, CancellationToken token);
 }
 
 public static class HostedDispatchEvidenceFormats
 {
 	public const string VoiceReply = "resgrid-dispatch-voice-reply-v1|";
 	public const string ReporterLocation = "resgrid-reporter-location-v1|";
+	public const string SmsCaseLink = "resgrid-dispatch-sms-case-link-v1|";
+	public const string PurgedSmsCaseLink = "resgrid-dispatch-sms-case-link-purged-v1";
 }

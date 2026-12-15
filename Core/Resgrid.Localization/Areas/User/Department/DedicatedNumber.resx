@@ -634,4 +634,322 @@ Deployment approval expires — {8}</value>
   <data name="VoiceProfile.StandaloneNotice" xml:space="preserve"><value>Notice wording without questions</value></data>
   <data name="VoiceProfile.ConsentAudio" xml:space="preserve"><value>Consent notice recording</value></data>
   <data name="CaseArchive.Export" xml:space="preserve"><value>Export hosted dispatch evidence</value></data>
+  <data name="SmsRecovery.Title" xml:space="preserve"><value>Regional SMS recovery</value></data>
+  <data name="SmsRecovery.Help" xml:space="preserve"><value>Use the number provided by the reporter. Ask them to send the matching code from that phone to the intended private dispatch number. If there is no matching code, ask them to send their original report directly to that line.</value></data>
+  <data name="SmsRecovery.Sender" xml:space="preserve"><value>Reporter phone number</value></data>
+  <data name="SmsRecovery.Lookup" xml:space="preserve"><value>Find recovery codes</value></data>
+  <data name="SmsRecovery.Unavailable" xml:space="preserve"><value>The lookup could not be completed. Check the number and try again.</value></data>
+  <data name="SmsRecovery.Empty" xml:space="preserve"><value>No pending recovery codes for this number.</value></data>
+  <data name="SmsRecovery.Window" xml:space="preserve"><value>Received {0} · Expires {1}</value></data>
+  <data name="LanguageDelegation.Title" xml:space="preserve"><value>Language approval delegates</value></data>
+  <data name="LanguageDelegation.Help" xml:space="preserve"><value>A delegated administrator can approve or withdraw language processing. Revocation suspends any current approval from that delegation. Evidence review stays with the managing member.</value></data>
+  <data name="LanguageDelegation.Grant" xml:space="preserve"><value>Delegate approval</value></data>
+  <data name="LanguageDelegation.Revoke" xml:space="preserve"><value>Revoke delegation</value></data>
+  <data name="LanguageDelegation.Empty" xml:space="preserve"><value>There are no other eligible department administrators.</value></data>
+  <data name="LanguageApproval.Feedback.DelegationSaved" xml:space="preserve"><value>Delegation updated.</value></data>
+  <data name="SmsEvidence.LinkOriginal" xml:space="preserve"><value>Link original SMS to another call</value></data>
+  <data name="SmsEvidence.TargetCall" xml:space="preserve"><value>Destination call ID</value></data>
+  <data name="SmsEvidence.ReporterConfirmed" xml:space="preserve"><value>I confirmed the intended incident with the reporter.</value></data>
+  <data name="SmsEvidence.LinkSaved" xml:space="preserve"><value>The destination’s evidence export now includes the original SMS and its source.</value></data>
+  <data name="SmsEvidence.LinkRefused" xml:space="preserve"><value>The link could not be saved. Check the call and the reporter’s confirmation.</value></data>
+  <data name="VoiceProfile.KeypadRetries" xml:space="preserve"><value>Retries when no valid key is pressed</value></data>
+  <data name="VoiceProfile.ReadbackNotice" xml:space="preserve"><value>Processing notice for questions with read-back</value></data>
+  <data name="VoiceProfile.QuestionRules" xml:space="preserve"><value>Answer settings and branching</value></data>
+  <data name="VoiceProfile.OutputField" xml:space="preserve"><value>Output field key</value></data>
+  <data name="VoiceProfile.AnswerFormat" xml:space="preserve"><value>Answer format</value></data>
+  <data name="VoiceProfile.Format.Text" xml:space="preserve"><value>Text</value></data>
+  <data name="VoiceProfile.Format.Digits" xml:space="preserve"><value>Digits</value></data>
+  <data name="VoiceProfile.Format.Identifier" xml:space="preserve"><value>Identifier</value></data>
+  <data name="VoiceProfile.Timeout" xml:space="preserve"><value>Response timeout (seconds)</value></data>
+  <data name="VoiceProfile.QuestionRetries" xml:space="preserve"><value>Retries per question</value></data>
+  <data name="VoiceProfile.AllowUnknown" xml:space="preserve"><value>Allow an unknown answer with 8</value></data>
+  <data name="VoiceProfile.AllowSkip" xml:space="preserve"><value>Allow skipping with 9</value></data>
+  <data name="VoiceProfile.ConfirmAnswer" xml:space="preserve"><value>Read back the answer and require confirmation</value></data>
+  <data name="VoiceProfile.RuleHelp" xml:space="preserve"><value>Each rule uses either an outcome or an exact value. Exact values take precedence. For speech, value rules require confirmation. Use a later question key, finish, or dispatcher as the destination. Without a matching failure rule, the caller goes to the dispatcher.</value></data>
+  <data name="VoiceProfile.Outcome" xml:space="preserve"><value>Outcome</value></data>
+  <data name="VoiceProfile.StructuredValue" xml:space="preserve"><value>Exact value</value></data>
+  <data name="VoiceProfile.Outcome.Answered" xml:space="preserve"><value>Answered</value></data>
+  <data name="VoiceProfile.Outcome.Confirmed" xml:space="preserve"><value>Confirmed</value></data>
+  <data name="VoiceProfile.Outcome.Unknown" xml:space="preserve"><value>Unknown</value></data>
+  <data name="VoiceProfile.Outcome.Skipped" xml:space="preserve"><value>Skipped</value></data>
+  <data name="VoiceProfile.Outcome.TimedOut" xml:space="preserve"><value>Timed out</value></data>
+  <data name="VoiceProfile.Outcome.Invalid" xml:space="preserve"><value>Invalid answer</value></data>
+  <data name="VoiceProfile.Outcome.RecognitionFailed" xml:space="preserve"><value>Speech unrecognized</value></data>
+  <data name="VoiceProfile.Outcome.Unconfirmed" xml:space="preserve"><value>Unconfirmed</value></data>
+  <data name="VoiceProfile.ReadbackAudio" xml:space="preserve"><value>Download the confirmation audio</value></data>
+  <data name="VoiceProfile.Language" xml:space="preserve"><value>Language</value></data>
+  <data name="VoiceProfile.AllSites" xml:space="preserve"><value>All sites</value></data>
+  <data name="VoiceProfile.Site" xml:space="preserve"><value>Site</value></data>
+  <data name="VoiceProfile.SiteKey" xml:space="preserve"><value>Site key {0}</value></data>
+  <data name="VoiceProfile.SiteNeedsReview" xml:space="preserve"><value>Review site key {0} before saving</value></data>
+  <data name="VoiceProfile.AnyTime" xml:space="preserve"><value>Any time</value></data>
+  <data name="VoiceProfile.Scheduled" xml:space="preserve"><value>Scheduled</value></data>
+  <data name="VoiceProfile.Priority" xml:space="preserve"><value>Priority</value></data>
+  <data name="VoiceProfile.NewProfile" xml:space="preserve"><value>Add profile</value></data>
+  <data name="VoiceProfile.RoutingMode" xml:space="preserve"><value>Call routing</value></data>
+  <data name="VoiceProfile.Route.GuidedFirst" xml:space="preserve"><value>Guided intake before unmatched dispatch</value></data>
+  <data name="VoiceProfile.Route.LiveFirst" xml:space="preserve"><value>Live first, guided on overflow</value></data>
+  <data name="VoiceProfile.RoutingHelp" xml:space="preserve"><value>A matching dispatcher takes priority. Live-first profiles use the Desk’s existing hold limits and offer guided intake only when the live queue is exhausted.</value></data>
+  <data name="VoiceProfile.Schedule" xml:space="preserve"><value>Schedule</value></data>
+  <data name="VoiceProfile.ScheduleHelp" xml:space="preserve"><value>Leave blank for any time. Choose a time zone for scheduled profiles. An overnight window starts on the selected day. Site rules take precedence over defaults, then scheduled rules and higher priorities win.</value></data>
+  <data name="VoiceProfile.TimeZone" xml:space="preserve"><value>Time zone</value></data>
+  <data name="VoiceProfile.Days" xml:space="preserve"><value>Days of the week</value></data>
+  <data name="VoiceProfile.Start" xml:space="preserve"><value>Start time</value></data>
+  <data name="VoiceProfile.End" xml:space="preserve"><value>End time</value></data>
+  <data name="VoiceProfile.From" xml:space="preserve"><value>First date</value></data>
+  <data name="VoiceProfile.Through" xml:space="preserve"><value>Last date</value></data>
+  <data name="VoiceProfile.ScopedKeyterms" xml:space="preserve"><value>Scoped recognition keywords</value></data>
+  <data name="VoiceProfile.ScopedKeytermsHelp" xml:space="preserve"><value>Enter one keyword per line. Choose a site, an existing speech question key, or both. Question keywords apply only to that answer. Save the draft to add another set.</value></data>
+  <data name="VoiceProfile.AddKeywordSet" xml:space="preserve"><value>Add keyword set</value></data>
+  <data name="VoiceProfile.KeywordSet" xml:space="preserve"><value>Keyword set</value></data>
+  <data name="VoiceProfile.RemoveKeywordSet" xml:space="preserve"><value>Remove keyword set</value></data>
+  <data name="VoiceProfile.RemoveProfile" xml:space="preserve"><value>Remove from draft</value></data>
+  <data name="VoiceProfile.PreviewTime" xml:space="preserve"><value>Preview date and time with UTC offset</value></data>
+  <data name="VoiceProfile.InvalidPreview" xml:space="preserve"><value>Enter a valid date, time, and site.</value></data>
+  <data name="VoiceProfile.NoMatch" xml:space="preserve"><value>Ordinary dispatch is used at this time.</value></data>
+  <data name="VoiceProfile.CaptionKeywords" xml:space="preserve"><value>Live caption keywords</value></data>
+  <data name="VoiceEvidence.AudioGap" xml:space="preserve">
+    <value>Part of the reporter’s audio is missing or could not be verified. The case archive contains the media coverage record.</value>
+  </data>
+  <data name="LanguageDisclosure.CarrierRecording" xml:space="preserve">
+    <value>I authorize Twilio to record the caller’s side of the call, including after a dispatcher joins or changes, only after the caller explicitly agrees.</value>
+  </data>
+  <data name="VoiceEvidence.CarrierRecovery" xml:space="preserve">
+    <value>Carrier recording recovery</value>
+  </data>
+  <data name="VoiceEvidence.CarrierRecoveryEmpty" xml:space="preserve">
+    <value>No carrier recordings are awaiting recovery.</value>
+  </data>
+  <data name="VoiceEvidence.CarrierExpiry" xml:space="preserve">
+    <value>Carrier expiry (UTC)</value>
+  </data>
+  <data name="VoiceEvidence.MergeTarget" xml:space="preserve">
+    <value>Target call ID</value>
+  </data>
+  <data name="VoiceEvidence.MergeRecordings" xml:space="preserve">
+    <value>Link recording evidence</value>
+  </data>
+  <data name="IntakeHistory.Title" xml:space="preserve">
+    <value>Intake history</value>
+  </data>
+  <data name="IntakeHistory.all" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="IntakeHistory.voice" xml:space="preserve">
+    <value>Voice</value>
+  </data>
+  <data name="IntakeHistory.sms" xml:space="preserve">
+    <value>SMS</value>
+  </data>
+  <data name="IntakeHistory.captions" xml:space="preserve">
+    <value>Captions</value>
+  </data>
+  <data name="IntakeHistory.playback" xml:space="preserve">
+    <value>Spoken replies</value>
+  </data>
+  <data name="IntakeHistory.location" xml:space="preserve">
+    <value>Location</value>
+  </data>
+  <data name="IntakeHistory.review" xml:space="preserve">
+    <value>Review</value>
+  </data>
+  <data name="IntakeHistory.Redacted" xml:space="preserve">
+    <value>Export redacted evidence</value>
+  </data>
+  <data name="IntakeHistory.Provenance" xml:space="preserve">
+    <value>Recording provenance</value>
+  </data>
+  <data name="IntakeHistory.ProvenanceDetail" xml:space="preserve">
+    <value>Verify candidates against a recording reference from the same call. Files awaiting verification stay restricted.</value>
+  </data>
+  <data name="IntakeHistory.Verify" xml:space="preserve">
+    <value>Verify provenance</value>
+  </data>
+  <data name="IntakeHistory.Review" xml:space="preserve">
+    <value>Review this entry</value>
+  </data>
+  <data name="IntakeHistory.Reviewer" xml:space="preserve">
+    <value>Reviewer ID</value>
+  </data>
+  <data name="IntakeHistory.Details" xml:space="preserve">
+    <value>Review details</value>
+  </data>
+  <data name="IntakeHistory.ChangesFact" xml:space="preserve">
+    <value>This corrects a fact used for dispatch</value>
+  </data>
+  <data name="IntakeHistory.Flagged" xml:space="preserve">
+    <value>Flag for review</value>
+  </data>
+  <data name="IntakeHistory.Assigned" xml:space="preserve">
+    <value>Assign reviewer</value>
+  </data>
+  <data name="IntakeHistory.Corrected" xml:space="preserve">
+    <value>Record correction</value>
+  </data>
+  <data name="IntakeHistory.Acknowledged" xml:space="preserve">
+    <value>Acknowledged by</value>
+  </data>
+  <data name="IntakeHistory.Original" xml:space="preserve">
+    <value>Original</value>
+  </data>
+  <data name="IntakeHistory.Translation" xml:space="preserve">
+    <value>Translation</value>
+  </data>
+  <data name="IntakeHistory.More" xml:space="preserve">
+    <value>More entries</value>
+  </data>
+  <data name="IntakeHistory.Handoff" xml:space="preserve">
+    <value>Site handoff</value>
+  </data>
+  <data name="IntakeHistory.Summary" xml:space="preserve">
+    <value>Verified facts and uncertainty</value>
+  </data>
+  <data name="IntakeHistory.Recipient" xml:space="preserve">
+    <value>Recipient</value>
+  </data>
+  <data name="IntakeHistory.Outstanding" xml:space="preserve">
+    <value>Outstanding questions</value>
+  </data>
+  <data name="IntakeUsage.Title" xml:space="preserve">
+    <value>Private dispatch usage</value>
+  </data>
+  <data name="IntakeUsage.Month" xml:space="preserve">
+    <value>UTC month</value>
+  </data>
+  <data name="IntakeUsage.Show" xml:space="preserve">
+    <value>Show usage</value>
+  </data>
+  <data name="IntakeUsage.SmsReports" xml:space="preserve">
+    <value>SMS reports that created calls</value>
+  </data>
+  <data name="IntakeUsage.Matches" xml:space="preserve">
+    <value>Language-matched offers</value>
+  </data>
+  <data name="IntakeUsage.Fallback" xml:space="preserve">
+    <value>Fallback offers</value>
+  </data>
+  <data name="IntakeUsage.HumanSeconds" xml:space="preserve">
+    <value>Average seconds to first human contact</value>
+  </data>
+  <data name="IntakeUsage.Handoffs" xml:space="preserve">
+    <value>Handoffs confirmed / ended</value>
+  </data>
+  <data name="IntakeUsage.Unresolved" xml:space="preserve">
+    <value>Reports awaiting review</value>
+  </data>
+  <data name="IntakeUsage.Oldest" xml:space="preserve">
+    <value>Oldest unresolved report</value>
+  </data>
+  <data name="IntakeUsage.Purpose" xml:space="preserve">
+    <value>Purpose</value>
+  </data>
+  <data name="IntakeUsage.Rate" xml:space="preserve">
+    <value>Rate revision</value>
+  </data>
+  <data name="IntakeUsage.Requests" xml:space="preserve">
+    <value>Requests</value>
+  </data>
+  <data name="IntakeUsage.Known" xml:space="preserve">
+    <value>Confirmed units</value>
+  </data>
+  <data name="IntakeUsage.Unknown" xml:space="preserve">
+    <value>Unknown units</value>
+  </data>
+  <data name="IntakeUsage.InboundSms" xml:space="preserve">
+    <value>Inbound SMS</value>
+  </data>
+  <data name="IntakeUsage.OutboundSms" xml:space="preserve">
+    <value>Outbound SMS</value>
+  </data>
+  <data name="IntakeUsage.TranslatorCharacters" xml:space="preserve">
+    <value>Translation characters</value>
+  </data>
+  <data name="IntakeUsage.SynthesisCharacters" xml:space="preserve">
+    <value>Speech synthesis characters</value>
+  </data>
+  <data name="IntakeUsage.RecognitionMilliseconds" xml:space="preserve">
+    <value>Recognition milliseconds</value>
+  </data>
+  <data name="IntakeUsage.UnattributedInboundSms" xml:space="preserve">
+    <value>Unattributed inbound SMS</value>
+  </data>
+  <data name="SiteDirectory.Aliases" xml:space="preserve">
+    <value>Code aliases (comma separated)</value>
+  </data>
+  <data name="SiteDirectory.AccessChange" xml:space="preserve">
+    <value>Temporary access change</value>
+  </data>
+  <data name="SiteDirectory.EntranceClosed" xml:space="preserve">
+    <value>Entrance closed</value>
+  </data>
+  <data name="SiteDirectory.AlternateEntrance" xml:space="preserve">
+    <value>Alternate entrance</value>
+  </data>
+  <data name="SiteDirectory.Escort" xml:space="preserve">
+    <value>Escort contact</value>
+  </data>
+  <data name="SiteDirectory.Instructions" xml:space="preserve">
+    <value>Access instructions</value>
+  </data>
+  <data name="VoiceReview.Glossary" xml:space="preserve">
+    <value>Recognition glossary</value>
+  </data>
+  <data name="VoiceReview.Differences" xml:space="preserve">
+    <value>Revision differences</value>
+  </data>
+  <data name="VoiceReview.Routes" xml:space="preserve">
+    <value>Simulated question routes</value>
+  </data>
+  <data name="VoiceReview.Input" xml:space="preserve">
+    <value>Input or outcome</value>
+  </data>
+  <data name="VoiceReview.Destination" xml:space="preserve">
+    <value>Destination</value>
+  </data>
+  <data name="VoiceReview.Approve" xml:space="preserve">
+    <value>Approve this language</value>
+  </data>
+  <data name="VoiceReview.Added" xml:space="preserve">
+    <value>Added</value>
+  </data>
+  <data name="VoiceReview.Changed" xml:space="preserve">
+    <value>Changed</value>
+  </data>
+  <data name="VoiceReview.Removed" xml:space="preserve">
+    <value>Removed</value>
+  </data>
+  <data name="VoiceReview.Term" xml:space="preserve">
+    <value>Recognition term</value>
+  </data>
+  <data name="VoiceReview.Aliases" xml:space="preserve">
+    <value>Spoken variants (comma separated)</value>
+  </data>
+  <data name="VoiceReview.Priority" xml:space="preserve">
+    <value>Priority</value>
+  </data>
+  <data name="VoiceReview.ShareTerm" xml:space="preserve">
+    <value>Approved for sharing with Deepgram</value>
+  </data>
+  <data name="VoiceReview.Bulk" xml:space="preserve">
+    <value>Paste terms, one per line</value>
+  </data>
+  <data name="VoiceReview.Required" xml:space="preserve"><value>Required keyword</value></data>
+  <data name="IntakeUsage.GuidedRecognitionMilliseconds" xml:space="preserve"><value>Guided recognition (milliseconds)</value></data>
+  <data name="IntakeUsage.CaptionRecognitionMilliseconds" xml:space="preserve"><value>Caption recognition (milliseconds)</value></data>
+  <data name="IntakeUsage.GuidedTranslationCharacters" xml:space="preserve"><value>Guided translation (characters)</value></data>
+  <data name="IntakeUsage.CaptionTranslationCharacters" xml:space="preserve"><value>Caption translation (characters)</value></data>
+  <data name="IntakeUsage.ReplyTranslationCharacters" xml:space="preserve"><value>Reply translation (characters)</value></data>
+  <data name="IntakeUsage.GuidedReadbackCharacters" xml:space="preserve"><value>Guided read-back (characters)</value></data>
+  <data name="IntakeHistory.Speaker" xml:space="preserve"><value>Speaker</value></data>
+  <data name="IntakeHistory.reporter" xml:space="preserve"><value>Reporter</value></data>
+  <data name="IntakeHistory.dispatcher" xml:space="preserve"><value>Dispatcher</value></data>
+  <data name="IntakeHistory.system" xml:space="preserve"><value>System</value></data>
+  <data name="IntakeHistory.FlaggedOnly" xml:space="preserve"><value>Open discrepancies only</value></data>
+  <data name="IntakeHistory.PlaySource" xml:space="preserve"><value>Play source audio</value></data>
+  <data name="IntakeHistory.StopSource" xml:space="preserve"><value>Stop playback</value></data>
+  <data name="VoiceReview.Omitted" xml:space="preserve"><value>Approved phrases omitted due to the recognition limit</value></data>
+  <data name="VoiceReview.Simulator" xml:space="preserve"><value>Guided intake simulator</value></data>
+  <data name="VoiceReview.Restart" xml:space="preserve"><value>Restart scenario</value></data>
+  <data name="VoiceReview.Finish" xml:space="preserve"><value>Intake complete</value></data>
+  <data name="IntakeUsage.HistoricalIncomplete" xml:space="preserve"><value>Reports for this month may be incomplete because some originals expired before durable counting began.</value></data>
 </root>

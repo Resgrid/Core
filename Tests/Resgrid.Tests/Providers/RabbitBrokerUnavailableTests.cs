@@ -172,6 +172,43 @@ namespace Resgrid.Tests.Providers
 		}
 
 		[Test]
+		public async Task An_inbound_event_provider_start_returns_disconnected_within_the_limit_when_the_broker_never_answers()
+		{
+			await using var provider = new RabbitInboundEventProvider();
+
+			var (connected, elapsed) = await Timed(async () =>
+			{
+				await provider.Start("Eventing-Web", "EventingWeb");
+				return provider.IsConnected();
+			});
+
+			connected.Should().BeFalse("Start must leave IsConnected() false instead of throwing NRE when no broker connection is available");
+			elapsed.Should().BeLessThan(Bound);
+			_accepted.Should().Be(1);
+			RabbitConnection.IsInUnavailableBackoff().Should().BeTrue();
+		}
+
+		[Test]
+		public async Task An_inbound_event_provider_start_returns_disconnected_when_the_connection_is_refused()
+		{
+			var probe = new TcpListener(IPAddress.Loopback, 0);
+			probe.Start();
+			RabbitConnection.Port = ((IPEndPoint)probe.LocalEndpoint).Port;
+			probe.Stop();
+
+			await using var provider = new RabbitInboundEventProvider();
+
+			var (connected, elapsed) = await Timed(async () =>
+			{
+				await provider.Start("Eventing-Web", "EventingWeb");
+				return provider.IsConnected();
+			});
+
+			connected.Should().BeFalse();
+			elapsed.Should().BeLessThan(Bound);
+		}
+
+		[Test]
 		public async Task Concurrent_publishers_during_a_hung_connect_wait_at_most_the_connect_limit_and_connect_once()
 		{
 			var provider = new RabbitOutboundQueueProvider();

@@ -242,4 +242,109 @@
     <value>Ο ρόλος σας</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="NoReleases" xml:space="preserve">
+    <value>Δεν υπάρχουν διαθέσιμες εκδόσεις.</value>
+  </data>
+  <data name="ReleaseNotInstalled" xml:space="preserve">
+    <value>Διαθέσιμη για νεότερη έκδοση</value>
+  </data>
+  <data name="ReleasePreview" xml:space="preserve">
+    <value>Προεπισκόπηση</value>
+  </data>
+  <data name="ReleaseCategories" xml:space="preserve">
+    <value>Κατηγορίες</value>
+  </data>
+  <data name="ReleaseAllCategories" xml:space="preserve">
+    <value>Όλες οι αλλαγές</value>
+  </data>
+  <data name="ReleaseDue" xml:space="preserve">
+    <value>Προθεσμία {0}</value>
+  </data>
+  <data name="ReadDocs" xml:space="preserve">
+    <value>Τεκμηρίωση</value>
+  </data>
+  <data name="ReleaseFooter" xml:space="preserve">
+    <value>Έκδοση {0}</value>
+  </data>
+  <data name="UnreadReleases" xml:space="preserve">
+    <value>{0} αδιάβαστες εκδόσεις</value>
+  </data>
+  <data name="ReleaseKindFeature" xml:space="preserve">
+    <value>Λειτουργία</value>
+  </data>
+  <data name="ReleaseKindMaintenance" xml:space="preserve">
+    <value>Συντήρηση</value>
+  </data>
+  <data name="ReleaseKindHotfix" xml:space="preserve">
+    <value>Επείγουσα διόρθωση</value>
+  </data>
+  <data name="ReleaseKindSecurity" xml:space="preserve">
+    <value>Ασφάλεια</value>
+  </data>
+  <data name="ReleaseCategoryNew" xml:space="preserve">
+    <value>Νέο</value>
+  </data>
+  <data name="ReleaseCategoryImproved" xml:space="preserve">
+    <value>Βελτιωμένο</value>
+  </data>
+  <data name="ReleaseCategoryFixed" xml:space="preserve">
+    <value>Διορθωμένο</value>
+  </data>
+  <data name="ReleaseCategorySecurity" xml:space="preserve">
+    <value>Ασφάλεια</value>
+  </data>
+  <data name="ReleaseCategoryActionRequired" xml:space="preserve">
+    <value>Απαιτείται ενέργεια</value>
+  </data>
+  <data name="ReleaseCategoryDeprecated" xml:space="preserve">
+    <value>Καταργείται ή καταργήθηκε</value>
+  </data>
+  <data name="ReleaseCategoryKnownIssue" xml:space="preserve">
+    <value>Γνωστό πρόβλημα</value>
+  </data>
+  <data name="ProductCore" xml:space="preserve">
+    <value>Resgrid web</value>
+  </data>
+  <data name="ProductOmni" xml:space="preserve">
+    <value>Εφαρμογές κινητών και υπολογιστών</value>
+  </data>
+  <data name="ProductRelay" xml:space="preserve">
+    <value>Relay</value>
+  </data>
+  <data name="MarkAllRead" xml:space="preserve">
+    <value>Σήμανση όλων ως αναγνωσμένων</value>
+  </data>
+  <data name="ActionRequiredFilter" xml:space="preserve">
+    <value>Απαιτείται ενέργεια</value>
+  </data>
+  <data name="ActionRequiredHeading" xml:space="preserve">
+    <value>Απαιτείται ενέργεια</value>
+  </data>
+  <data name="ActionOverdue" xml:space="preserve">
+    <value>Εκπρόθεσμο</value>
+  </data>
+  <data name="ActionResolvedIn" xml:space="preserve">
+    <value>Επιλύθηκε στην {0}</value>
+  </data>
+  <data name="SelfHostedUpdateAvailable" xml:space="preserve">
+    <value>Είναι διαθέσιμη νεότερη έκδοση του Resgrid: {0}</value>
+  </data>
+  <data name="SelfHostedSecurityUpdateAvailable" xml:space="preserve">
+    <value>Είναι διαθέσιμη νεότερη έκδοση του Resgrid: {0} (περιλαμβάνει επιδιορθώσεις ασφαλείας)</value>
+  </data>
+  <data name="CoreBuildLabel" xml:space="preserve">
+    <value>Έκδοση δόμησης {0}</value>
+  </data>
+  <data name="AdminOnlyBadge" xml:space="preserve">
+    <value>Διαχειριστές</value>
+  </data>
+  <data name="PlatformPending" xml:space="preserve">
+    <value>Σε εκκρεμότητα</value>
+  </data>
+  <data name="AllVariants" xml:space="preserve">
+    <value>Όλες οι εκδόσεις</value>
+  </data>
+  <data name="AllPlatforms" xml:space="preserve">
+    <value>Όλες οι πλατφόρμες</value>
+  </data>
 </root>

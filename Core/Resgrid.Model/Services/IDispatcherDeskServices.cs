@@ -182,6 +182,8 @@ namespace Resgrid.Model.Services
 		Task<DispatcherDeskMember> GetMemberAsync(int departmentId, string userId, DateTime utcNow);
 
 		Task<bool> CanTakePrivateVoiceAsync(DispatcherQueueItem item, string userId, DateTime utcNow);
+		Task<bool> IsExternallyVoiceBusyAsync(int departmentId, string userId, DateTime utcNow);
+		Task<bool> IsInPrivateVoiceTeamAsync(DispatcherQueueItem item, string userId);
 
 		/// <summary>Dispatchers who can be offered work now, best first (least loaded, then longest since their last offer).</summary>
 		Task<List<DispatcherDeskMember>> GetRoutableAsync(int departmentId, DateTime utcNow, IEnumerable<string> excludeUserIds = null);
@@ -254,12 +256,20 @@ namespace Resgrid.Model.Services
 		/// </summary>
 		Task<DispatcherDeskResult<DispatcherQueueItem>> LinkCallAsync(int departmentId, string dispatcherQueueItemId, string userId, int callId,
 			CancellationToken cancellationToken = default);
+		Task<bool> LinkGuidedReportToLiveItemAsync(DispatcherQueueItem item, int callId, CancellationToken cancellationToken = default);
 
 		Task<List<DispatcherQueueItem>> GetOpenItemsAsync(int departmentId);
 
 		/// <summary>Sets the requested language on a private-number item held by this dispatcher.</summary>
 		Task<DispatcherDeskResult<DispatcherQueueItem>> SetReporterLanguageAsync(int departmentId, string itemId, string userId,
 			string language, int expectedVersion, CancellationToken cancellationToken = default);
+
+		/// <summary>Dismisses the current language-match availability notice for this assignment interval without leaving the report.</summary>
+		Task<DispatcherDeskResult<bool>> DismissLanguageMatchAsync(int departmentId, string itemId, string userId,
+			CancellationToken cancellationToken = default) => Task.FromResult(DispatcherDeskResult<bool>.Ok(false));
+
+		/// <summary>Reconciles language-match availability notices for accepted private-number items in the department.</summary>
+		Task ReconcileLanguageAvailabilityAsync(int departmentId, CancellationToken cancellationToken = default) => Task.CompletedTask;
 
 		/// <summary>The item with its history, messages, call and (read for <paramref name="viewerUserId"/>) its intake text thread.</summary>
 		Task<DispatcherQueueItemDetail> GetItemDetailAsync(int departmentId, string dispatcherQueueItemId, string viewerUserId = null);
@@ -385,10 +395,14 @@ namespace Resgrid.Model.Services
 		Task NotifyOfferAsync(DispatcherQueueItem item, string userId, CancellationToken cancellationToken = default);
 
 		Task NotifyQueueEscalationAsync(DispatcherQueueItem item, IEnumerable<string> userIds, CancellationToken cancellationToken = default);
+		Task<bool> NotifyRecordingRecoveryAsync(int departmentId, string legKey, DateTime expiry, DateTime now, string eventCode,
+			IEnumerable<string> reviewers, CancellationToken token);
+		Task<bool> NotifyUnresolvedIntakeAsync(int departmentId, string interactionId, string itemId, IEnumerable<string> supervisors, CancellationToken token);
 
 		/// <summary>A new message on an item the user holds; sent only while the user may still use Dispatch (checked at send time).</summary>
 		Task<bool> NotifyLanguageMatchAsync(DispatcherQueueItem item, string userId, string deliveryId, CancellationToken cancellationToken = default);
 		Task NotifyMessageAsync(DispatcherQueueItem item, string userId, string preview, CancellationToken cancellationToken = default);
+		Task NotifyIntakeEvidenceReviewAsync(DispatcherQueueItem item, string userId, bool correction, CancellationToken cancellationToken = default);
 
 		/// <summary>
 		/// Break coming up (<paramref name="due"/> false) or due now (true). True when the push was accepted for delivery, or deliberately

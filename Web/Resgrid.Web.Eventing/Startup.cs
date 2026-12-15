@@ -37,12 +37,7 @@ using Resgrid.Services;
 using Resgrid.Web.Eventing.Hubs;
 using OpenIddict.Validation.AspNetCore;
 using static OpenIddict.Abstractions.OpenIddictConstants;
-using System.Security.Cryptography.X509Certificates;
-using Resgrid.Web.Services.Models;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using System.Threading.Tasks;
 using Microsoft.IdentityModel.Logging;
-using Microsoft.IdentityModel.Tokens;
 using IPNetwork = Microsoft.AspNetCore.HttpOverrides.IPNetwork;
 using System.Net.Http;
 using Resgrid.Providers.Messaging;
@@ -128,17 +123,20 @@ namespace Resgrid.Web.Eventing
 				options.SerializerSettings.ContractResolver = new DefaultContractResolver();
 			});
 
-			services.AddSignalR(hubOptions =>
+			var signalr = services.AddSignalR(hubOptions =>
 			{
 				hubOptions.EnableDetailedErrors = true;
 				hubOptions.KeepAliveInterval = TimeSpan.FromSeconds(10);
 				hubOptions.HandshakeTimeout = TimeSpan.FromSeconds(5);
 				hubOptions.AddFilter<Resgrid.Web.Eventing.Middleware.SessionValidationHubFilter>();
-
-			}).AddStackExchangeRedis(CacheConfig.RedisConnectionString, options =>
-			{
-				options.Configuration.ChannelPrefix = $"{Config.SystemBehaviorConfig.GetEnvPrefix()}resgrid-evt-sr";
 			});
+			Resgrid.Web.Helpers.SignalRRedisBackplaneExtensions.AddResilientStackExchangeRedis(
+				signalr,
+				CacheConfig.RedisConnectionString,
+				options =>
+				{
+					options.Configuration.ChannelPrefix = StackExchange.Redis.RedisChannel.Literal($"{Config.SystemBehaviorConfig.GetEnvPrefix()}resgrid-evt-sr");
+				});
 
 			// Realtime location visibility: this instance's geolocation connections and their groups.
 			services.AddSingleton<Resgrid.Web.Eventing.Services.GeolocationConnectionTracker>();
@@ -183,67 +181,12 @@ namespace Resgrid.Web.Eventing
 				options.ClaimsIdentity.RoleClaimType = Claims.Role;
 			});
 
+			// Eventing is a SignalR resource server that validates access tokens via remote introspection
+			// against the API (Resgrid.Web.Services). It must not register OpenIddict Core/Server (or load
+			// OidcConfig server certificates) because it never issues or locally decrypts/signs tokens.
 			services.AddOpenIddict()
-				// Register the OpenIddict core components.
-				.AddCore(options =>
-				{
-					// Configure OpenIddict to use the Entity Framework Core stores and models.
-					// Note: call ReplaceDefaultEntities() to replace the default OpenIddict entities.
-					options.UseEntityFrameworkCore()
-					   .UseDbContext<AuthorizationDbContext>()
-					   .ReplaceDefaultEntities<Guid>();
-
-					// Enable Quartz.NET integration.
-					//options.UseQuartz();
-				})
-				// Register the OpenIddict server components.
-				.AddServer(options =>
-				{
-					options.RegisterScopes(
-						Scopes.Profile,
-						Scopes.Email,
-						Scopes.OfflineAccess,
-						"mobile",
-						"web");
-
-					// Enable the token endpoint.
-					options.SetTokenEndpointUris(SystemBehaviorConfig.ResgridApiBaseUrl + "/api/v4/connect/token");
-
-					//options.SetIssuer(new Uri(Configuration["AppSettings:IssuerUrl"]));
-
-					options.SetAccessTokenLifetime(TimeSpan.FromMinutes(OidcConfig.AccessTokenExpiryMinutes));
-					options.SetRefreshTokenLifetime(TimeSpan.FromDays(OidcConfig.RefreshTokenExpiryDays));
-
-					// Enable the password and the refresh token flows.
-					options.AllowRefreshTokenFlow();
-					//options.AllowPasswordFlow();
-					//	   .AllowRefreshTokenFlow();
-
-					// Accept anonymous clients (i.e clients that don't send a client_id).
-					options.AcceptAnonymousClients();
-
-					options.AddEncryptionCertificate(new X509Certificate2(Convert.FromBase64String(OidcConfig.EncryptionCert)));
-					options.AddSigningCertificate(new X509Certificate2(Convert.FromBase64String(OidcConfig.SigningCert)));
-
-					options.SetConfigurationEndpointUris($"{SystemBehaviorConfig.ResgridApiBaseUrl}/.well-known/openid-configuration");
-					//options.SetIntrospectionEndpointUris($"{SystemBehaviorConfig.ResgridApiBaseUrl}/.well-known/openid-configuration");
-
-					//options.AddEncryptionKey(new SymmetricSecurityKey(
-					//	Convert.FromBase64String(OidcConfig.Key)));
-
-					// Register the signing and encryption credentials.
-					//options.AddDevelopmentEncryptionCertificate()
-					//	   .AddDevelopmentSigningCertificate();
-
-					// Register the ASP.NET Core host and configure the ASP.NET Core-specific options.
-					options.UseAspNetCore()
-						   .EnableTokenEndpointPassthrough();
-				})
 				.AddValidation(options =>
 				{
-					// Import the configuration from the local OpenIddict server instance.
-					//options.UseLocalServer();
-
 					options.SetIssuer(SystemBehaviorConfig.ResgridApiBaseUrl);
 					options.AddAudiences(JwtConfig.EventsClientId);
 
@@ -253,79 +196,17 @@ namespace Resgrid.Web.Eventing
 
 					options.UseSystemNetHttp();
 
-					// Register the ASP.NET Core host.
+					// Register the ASP.NET Core host (extracts Bearer headers and SignalR access_token query strings).
 					options.UseAspNetCore();
 				});
 
-			var tokenValidationParameters = new TokenValidationParameters
-			{
-				// The signing key must match!
-				ValidateIssuerSigningKey = true,
-				//IssuerSigningKey = signingKey,
-
-				// Validate the JWT Issuer (iss) claim
-				ValidateIssuer = true,
-				ValidIssuer = JwtConfig.Issuer,
-
-				// Validate the JWT Audience (aud) claim
-				ValidateAudience = true,
-				ValidAudience = JwtConfig.Audience,
-
-				// Validate the token expiry
-				ValidateLifetime = true,
-
-				// If you want to allow a certain amount of clock drift, set that here:
-				ClockSkew = TimeSpan.Zero,
-
-				IssuerSigningKey = new X509SecurityKey(new X509Certificate2(Convert.FromBase64String(OidcConfig.SigningCert)))
-			};
-
 			services.AddAuthentication(options =>
 			{
-				// Identity made Cookie authentication the default.
-				// However, we want JWT Bearer Auth to be the default.
-				options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-				options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-			}).AddJwtBearer(options =>
-			{
-				// Configure the Authority to the expected value for
-				// the authentication provider. This ensures the token
-				// is appropriately validated.
-				options.Authority = JwtConfig.Issuer;// SystemBehaviorConfig.ResgridApiBaseUrl;
-				options.MetadataAddress = $"{SystemBehaviorConfig.ResgridApiBaseUrl}/.well-known/openid-configuration";
-				options.RequireHttpsMetadata = false;
-				options.Audience = JwtConfig.Audience;
-				options.TokenValidationParameters = tokenValidationParameters;
-
-				// We have to hook the OnMessageReceived event in order to
-				// allow the JWT authentication handler to read the access
-				// token from the query string when a WebSocket or
-				// Server-Sent Events request comes in.
-
-				// Sending the access token in the query string is required due to
-				// a limitation in Browser APIs. We restrict it to only calls to the
-				// SignalR hub in this code.
-				// See https://docs.microsoft.com/aspnet/core/signalr/security#access-token-logging
-				// for more information about security considerations when using
-				// the query string to transmit the access token.
-				options.Events = new JwtBearerEvents
-				{
-					OnMessageReceived = context =>
-					{
-						var accessToken = context.Request.Query["access_token"];
-
-						// If the request is for our hub...
-						var path = context.HttpContext.Request.Path;
-						if (!string.IsNullOrEmpty(accessToken) &&
-							(path.StartsWithSegments("/geolocationHub") || path.StartsWithSegments("/chatHub")))
-						{
-							// Read the token out of the query string
-							var token = System.Uri.UnescapeDataString(accessToken);
-							context.Token = token;
-						}
-						return Task.CompletedTask;
-					}
-				};
+				const string bearer = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme;
+				options.DefaultScheme = bearer;
+				// Identity sets its cookie as DefaultAuthenticateScheme. Validate bearer sessions before authorization runs.
+				options.DefaultAuthenticateScheme = bearer;
+				options.DefaultChallengeScheme = bearer;
 			});
 
 			services.AddAuthorization(options =>

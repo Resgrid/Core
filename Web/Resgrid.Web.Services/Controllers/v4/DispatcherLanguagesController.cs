@@ -28,10 +28,11 @@ namespace Resgrid.Web.Services.Controllers.v4
 		private readonly TimeProvider _clock;
 		private readonly IShiftDispatchersService _shifts;
 		private readonly IDispatcherPresencesRepository _presence;
+		private readonly Lazy<IDispatcherRoutingService> _routing;
 
 		public DispatcherLanguagesController(IDispatcherLanguageProfilesRepository profiles, IDepartmentsService departments,
 			IDispatchAccessService dispatchAccess, IAuthorizationService authorization, IDispatcherDeskNotifier notifier, TimeProvider clock,
-			IShiftDispatchersService shifts, IDispatcherPresencesRepository presence)
+			IShiftDispatchersService shifts, IDispatcherPresencesRepository presence, Lazy<IDispatcherRoutingService> routing = null)
 		{
 			_profiles = profiles;
 			_departments = departments;
@@ -41,6 +42,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 			_clock = clock;
 			_shifts = shifts;
 			_presence = presence;
+			_routing = routing;
 		}
 
 		/// <summary>Reads your current profile, or a roster member's profile if you manage the department.</summary>
@@ -153,6 +155,8 @@ namespace Resgrid.Web.Services.Controllers.v4
 			{
 				// The board fetches authorized data over its usual authenticated read.
 				await _notifier.PublishDeskChangedAsync(DepartmentId);
+				if (_routing != null)
+					await _routing.Value.ReconcileLanguageAvailabilityAsync(DepartmentId, CancellationToken.None);
 			}
 			catch (Exception ex)
 			{

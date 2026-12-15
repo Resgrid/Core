@@ -16,6 +16,7 @@ namespace Resgrid.Tests.Services.DispatcherDesk
 	{
 		public List<DispatcherQueueItem> Items { get; } = new List<DispatcherQueueItem>();
 		public List<DispatcherQueueEvent> Events { get; } = new List<DispatcherQueueEvent>();
+		public Action BeforeInboundEventInsert { get; set; }
 		public List<DispatcherConversationMessage> Messages { get; } = new List<DispatcherConversationMessage>();
 		public List<DispatcherPresence> Presences { get; } = new List<DispatcherPresence>();
 		public List<DispatcherBreak> Breaks { get; } = new List<DispatcherBreak>();
@@ -142,6 +143,14 @@ namespace Resgrid.Tests.Services.DispatcherDesk
 				Task.FromResult<IEnumerable<DispatcherQueueItem>>(List.Where(x => x.DepartmentId == departmentId && x.CallId == callId &&
 					x.State < (int)DispatcherQueueItemStates.Completed).Select(Clone).ToList());
 
+			public Task<DispatcherQueueItem> GetLatestForCallAsync(int departmentId, int callId, CancellationToken token)
+			{
+				token.ThrowIfCancellationRequested();
+				var item = List.Where(x => x.DepartmentId == departmentId && x.CallId == callId)
+					.OrderByDescending(x => x.CreatedOn).ThenBy(x => x.DispatcherQueueItemId, StringComparer.Ordinal).FirstOrDefault();
+				return Task.FromResult(Clone(item));
+			}
+
 			public Task<bool> AnyForCallAsync(int departmentId, int callId) => Task.FromResult(List.Any(x => x.DepartmentId == departmentId && x.CallId == callId));
 
 			public Task<IEnumerable<int>> GetCallIdsOnDeskAsync(int departmentId, IEnumerable<int> callIds)
@@ -223,6 +232,7 @@ namespace Resgrid.Tests.Services.DispatcherDesk
 			public Task<bool> TryInsertAsync(DispatcherQueueEvent queueEvent, CancellationToken cancellationToken)
 			{
 				cancellationToken.ThrowIfCancellationRequested();
+				Store.BeforeInboundEventInsert?.Invoke();
 				lock (List)
 				{
 					if (List.Any(existing => existing.DispatcherQueueEventId == queueEvent.DispatcherQueueEventId))

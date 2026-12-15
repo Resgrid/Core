@@ -68,14 +68,19 @@ namespace Resgrid.Model
 		[ProtoMember(12)]
 		public string Longitude { get; set; }
 
+		[ProtoMember(14)]
 		public string What3Words { get; set; }
 
+		[ProtoMember(15)]
 		public bool DispatchToPrinter { get; set; }
 
+		[ProtoMember(16)]
 		public string PrinterData { get; set; }
 
+		[ProtoMember(17)]
 		public bool DispatchToFax { get; set; }
 
+		[ProtoMember(18)]
 		public string FaxNumber { get; set; }
 
 		[NotMapped]

@@ -23,6 +23,8 @@ public sealed class HostedDispatchEvidenceRetentionService(IHostedDispatchLangua
 		var row = await evidence.ReadCaseControlAsync(actor.DepartmentId, callId, token);
 		if (row == null)
 			return new(0, HostedDispatchEvidenceCaseState.Released, null, null);
+		if (row.Revision == 0 && row.State == HostedDispatchEvidenceCaseState.Expired)
+			return null; // Closure and restore barriers have no case audit payload.
 
 		var context = Context(row.DepartmentId, row.CallId, row.Revision, row.State);
 		var plaintext = row.Evidence?.StartsWith("enc2:", StringComparison.Ordinal) == true ? encryption.Decrypt(row.Evidence) : null;

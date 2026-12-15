@@ -45,6 +45,9 @@ namespace Resgrid.Tests.Services.DispatcherDesk
 			public readonly Dictionary<int, IntakeScreenings> Screenings = new Dictionary<int, IntakeScreenings>();
 			public readonly Dictionary<string, DispatcherLanguageProfile> Languages = new();
 			public readonly Mock<IDepartmentPhoneNumbersService> PrivateNumbers = new();
+			public readonly Mock<IHostedDispatchVoiceIntakeService> HostedVoice = new();
+			public readonly Mock<IExternalVoiceOccupancyService> ExternalVoice = new();
+			public readonly List<DepartmentGroupMember> TeamMemberships = [];
 			public readonly HashSet<string> Supervisors = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 			/// <summary>How many of the next call saves throw.</summary>
 			public int FailCallSaves;
@@ -93,6 +96,9 @@ namespace Resgrid.Tests.Services.DispatcherDesk
 				var notifier = new Mock<IDispatcherDeskNotifier>();
 				notifier.Setup(x => x.NotifyOfferAsync(It.IsAny<DispatcherQueueItem>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
 					.Callback((DispatcherQueueItem i, string u, CancellationToken c) => Pushes.Add(("offer", u, "DQ:" + i.DispatcherQueueItemId))).Returns(Task.CompletedTask);
+				notifier.Setup(x => x.NotifyMessageAsync(It.IsAny<DispatcherQueueItem>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+					.Callback((DispatcherQueueItem i, string u, string _, CancellationToken _) => Pushes.Add(("message", u, "DQ:" + i.DispatcherQueueItemId)))
+					.Returns(Task.CompletedTask);
 				notifier.Setup(x => x.NotifyBreakReminderAsync(It.IsAny<DispatcherBreak>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
 					.Callback((DispatcherBreak b, bool due, CancellationToken c) => Pushes.Add((due ? "due" : "reminder", b.UserId, "DB:" + b.DispatcherBreakId))).ReturnsAsync(true);
 				notifier.Setup(x => x.NotifyBreakOverAsync(It.IsAny<DispatcherBreak>(), It.IsAny<IEnumerable<string>>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
@@ -141,9 +147,16 @@ namespace Resgrid.Tests.Services.DispatcherDesk
 				languageProfiles.Setup(x => x.GetForDepartmentAsync(Dept, It.IsAny<CancellationToken>())).ReturnsAsync(Languages);
 				PrivateNumbers.Setup(x => x.GetByNumberAsync("+15555550999")).ReturnsAsync(new DepartmentPhoneNumber
 					{ DepartmentId = Dept, Status = (int)DepartmentPhoneNumberStatuses.Active, PhoneNumber = "+15555550999" });
+				var teams = new Mock<IDepartmentGroupMembersRepository>();
+				teams.Setup(x => x.GetAllGroupMembersByDepartmentAsync(Dept)).ReturnsAsync(() => TeamMemberships);
+				teams.Setup(x => x.GetAllGroupMembersByUserAndDepartmentAsync(It.IsAny<string>(), Dept))
+					.ReturnsAsync((string user, int _) => TeamMemberships.Where(row => row.UserId == user).ToArray());
+				ExternalVoice.Setup(x => x.GetBusyUsersAsync(Dept, It.IsAny<DispatcherDeskConfig>(), It.IsAny<DateTime>(), It.IsAny<string>()))
+					.ReturnsAsync(new HashSet<string>(StringComparer.OrdinalIgnoreCase));
 
 				Presence = new DispatcherPresenceService(Store.PresencesRepository, Store.BreaksRepository, Store.ItemsRepository, shiftDispatchers.Object,
-					configService.Object, departments.Object, profiles.Object, authorization.Object, notifier.Object, new Lazy<IDispatcherRoutingService>(() => routing), languageProfiles.Object)
+					configService.Object, departments.Object, profiles.Object, authorization.Object, notifier.Object,
+					new Lazy<IDispatcherRoutingService>(() => routing), languageProfiles.Object, teams.Object, ExternalVoice.Object)
 				{ UtcNow = () => Now };
 
 				Intake.Setup(x => x.ConnectDispatcherAsync(Dept, It.IsAny<string>(), It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
@@ -173,7 +186,8 @@ namespace Resgrid.Tests.Services.DispatcherDesk
 					Store.BreaksRepository, Presence, configService.Object, notifier.Object, Voice.Object, departments.Object, profiles.Object, Queue.Object,
 					new Lazy<ICallsService>(() => calls.Object), new Lazy<IDispatcherConversationService>(() => conversations),
 					new Lazy<IAiDispatchEnrichmentService>(() => Ai.Object), intake, new Lazy<IIntakeScreeningService>(() => screening.Object),
-					new Lazy<IIntakeService>(() => intakeCalls.Object), UnitOfWork.Object, new Lazy<IDepartmentPhoneNumbersService>(() => PrivateNumbers.Object))
+					new Lazy<IIntakeService>(() => intakeCalls.Object), UnitOfWork.Object, new Lazy<IDepartmentPhoneNumbersService>(() => PrivateNumbers.Object),
+					hostedVoiceEvidence: new Lazy<IHostedDispatchVoiceIntakeService>(() => HostedVoice.Object))
 				{ UtcNow = () => Now };
 
 				Routing = routing;
@@ -237,6 +251,145 @@ namespace Resgrid.Tests.Services.DispatcherDesk
 			result.UserId.Should().Be("bob");
 			h.Pushes.Should().ContainSingle(x => x.Kind == "offer" && x.UserId == "bob" && x.Code == "DQ:" + result.Item.DispatcherQueueItemId);
 			h.Item(result.Item.DispatcherQueueItemId).OfferExpiresOn.Should().Be(h.Now.AddSeconds(DispatcherDeskConfig.DefaultOfferTimeoutSeconds));
+		}
+
+		[Test]
+		public async Task External_phone_busy_blocks_voice_offers_but_allows_text_and_expires_without_a_provider_update()
+		{
+			var previous = Resgrid.Config.ExternalVoiceOccupancyConfig.Enabled;
+			Resgrid.Config.ExternalVoiceOccupancyConfig.Enabled = true;
+			try
+			{
+				var h = new Harness();
+				h.OnDuty("pbx", "desk");
+				h.SignedIn("pbx", minutesSinceOffer: 60);
+				h.SignedIn("desk", minutesSinceOffer: 5);
+				h.Config.VoiceHoldSeconds = 30;
+				var expiry = h.Now.AddSeconds(90);
+				h.ExternalVoice.Setup(x => x.GetBusyUsersAsync(Dept, h.Config, It.IsAny<DateTime>(), It.IsAny<string>()))
+					.ReturnsAsync((int _, DispatcherDeskConfig _, DateTime time, string user) => time < expiry && (user == null || user == "pbx")
+						? new HashSet<string> { "pbx" } : new HashSet<string>());
+
+				var voice = await h.Routing.EnqueueAsync(new DispatcherEnqueueRequest
+					{ DepartmentId = Dept, Kind = DispatcherQueueItemKinds.Voice, ExternalReference = "outside-busy-test" });
+				voice.UserId.Should().Be("desk");
+				var text = await h.Routing.EnqueueAsync(new DispatcherEnqueueRequest
+					{ DepartmentId = Dept, Kind = DispatcherQueueItemKinds.Text, PreferredUserId = "pbx" });
+				text.UserId.Should().Be("pbx");
+				(await h.Presence.IsExternallyVoiceBusyAsync(Dept, "pbx", h.Now)).Should().BeTrue();
+
+				h.Now = expiry;
+				(await h.Presence.IsExternallyVoiceBusyAsync(Dept, "pbx", h.Now)).Should().BeFalse();
+				(await h.Presence.GetMemberAsync(Dept, "pbx", h.Now)).IsExternalVoiceBusy.Should().BeFalse();
+			}
+			finally
+			{
+				Resgrid.Config.ExternalVoiceOccupancyConfig.Enabled = previous;
+			}
+		}
+
+		[Test]
+		public async Task Site_voice_prefers_a_language_match_in_a_permitted_team_and_reoffers_within_the_site()
+		{
+			var h = new Harness();
+			var site = new PrivateDispatchSiteRoute { Digit = 2, Name = "North gate", PrimaryGroupId = 9, BackupGroupId = 10 };
+			h.Config.RoutePrivateNumberVoice = true;
+			h.Config.PrivateNumberSiteRoutes = [site];
+			h.Config.VoiceHoldSeconds = 120;
+			h.OnDuty("site", "backup", "other");
+			foreach (var user in new[] { "site", "backup", "other" })
+			{
+				h.SignedIn(user);
+				h.PresenceOf(user).CallbackNumber = "+15555550199";
+			}
+			h.TeamMemberships.AddRange([
+				new() { DepartmentId = Dept, UserId = "site", DepartmentGroupId = 9 },
+				new() { DepartmentId = Dept, UserId = "backup", DepartmentGroupId = 10 },
+				new() { DepartmentId = Dept, UserId = "other", DepartmentGroupId = 11 }
+			]);
+			h.Languages["backup"] = new DispatcherLanguageProfile { SpokenLanguages = ["es"] };
+			h.Languages["other"] = new DispatcherLanguageProfile { SpokenLanguages = ["es"] };
+
+			var result = await h.Routing.EnqueueAsync(new DispatcherEnqueueRequest
+			{
+				DepartmentId = Dept, Kind = DispatcherQueueItemKinds.Voice, ExternalReference = "CA-private-site",
+				PrivateVoiceSite = site, PrivateVoiceFallbackNumber = "+15555550200", ReporterLanguage = "es"
+			});
+			result.UserId.Should().Be("backup");
+			result.Item.ReadPrivateVoiceSite().Should().Be(site);
+			(await h.Routing.DeclineAsync(Dept, result.Item.DispatcherQueueItemId, "backup", null)).Success.Should().BeTrue();
+			h.Item(result.Item.DispatcherQueueItemId).AssignedUserId.Should().Be("site");
+
+			h.TeamMemberships.RemoveAll(row => row.UserId == "site");
+			(await h.Routing.AcceptAsync(Dept, result.Item.DispatcherQueueItemId, "site")).Success.Should().BeFalse();
+			h.Pushes.Should().NotContain(push => push.Kind == "offer" && push.UserId == "other");
+		}
+
+		[Test]
+		public async Task A_saved_site_report_stays_scoped_and_the_live_leg_takes_over_the_same_item()
+		{
+			const string leg = "CA55555555555555555555555555555555";
+			var h = new Harness();
+			var site = new PrivateDispatchSiteRoute { Digit = 2, Name = "North", PrimaryGroupId = 9 };
+			h.Config.RoutePrivateNumberVoice = true;
+			h.Config.PrivateNumberSiteRoutes = [site];
+			h.Config.VoiceHoldSeconds = 120;
+			h.OnDuty("site", "other");
+			h.SignedIn("site");
+			h.SignedIn("other");
+			h.PresenceOf("site").CallbackNumber = "+15555550199";
+			h.TeamMemberships.Add(new DepartmentGroupMember { DepartmentId = Dept, UserId = "site", DepartmentGroupId = 9 });
+			h.HostedVoice.Setup(v => v.ReadSiteAsync(Dept, leg, It.IsAny<CancellationToken>())).ReturnsAsync(site);
+			var call = h.PendingCall(101);
+			call.CallSource = (int)CallSources.VoiceIntake;
+			call.SourceIdentifier = PrivateDispatchSiteRoute.ReportReference(leg);
+
+			var pending = await h.Routing.EnqueueAsync(new DispatcherEnqueueRequest
+				{ DepartmentId = Dept, Kind = DispatcherQueueItemKinds.PendingCall, CallId = call.CallId });
+			pending.UserId.Should().Be("site");
+			var live = await h.Routing.EnqueueAsync(new DispatcherEnqueueRequest
+			{
+				DepartmentId = Dept, Kind = DispatcherQueueItemKinds.Voice, CallId = call.CallId, ExternalReference = leg,
+				SourceAddress = "+15555550101", TargetAddress = "+15555550999", PrivateVoiceFallbackNumber = "+15555550200",
+				ReporterLanguage = "es", PrivateVoiceSite = site
+			});
+			live.Item.DispatcherQueueItemId.Should().Be(pending.Item.DispatcherQueueItemId);
+			live.Item.IsPrivateVoice.Should().BeTrue();
+			live.Item.ReadPrivateVoiceSite().Should().Be(site);
+			h.Store.Items.Should().ContainSingle();
+		}
+
+		[Test]
+		public async Task A_guided_voice_report_reaches_the_desk_without_general_pending_routing_and_reuses_its_item_for_live_voice()
+		{
+			const string leg = "CA55555555555555555555555555555555";
+			var h = new Harness();
+			h.Config.RoutePrivateNumberVoice = true;
+			h.Config.RoutePendingCalls = false;
+			h.Config.VoiceHoldSeconds = 120;
+			var call = h.PendingCall(101);
+			call.CallSource = (int)CallSources.VoiceIntake;
+			call.SourceIdentifier = leg;
+			var route = new HostedGuidedReportRoute(new(Dept, "number", "account", leg, "+15555550101", "+15555550999"), "es", null);
+			h.HostedVoice.Setup(v => v.ReadGuidedReportRouteAsync(call, It.IsAny<CancellationToken>())).ReturnsAsync(route);
+			var ordinary = h.PendingCall(102);
+
+			var pending = await h.Routing.EnqueueAsync(new DispatcherEnqueueRequest
+				{ DepartmentId = Dept, Kind = DispatcherQueueItemKinds.PendingCall, CallId = call.CallId });
+			var ordinaryResult = await h.Routing.EnqueueAsync(new DispatcherEnqueueRequest
+				{ DepartmentId = Dept, Kind = DispatcherQueueItemKinds.PendingCall, CallId = ordinary.CallId });
+			var live = await h.Routing.EnqueueAsync(new DispatcherEnqueueRequest
+			{
+				DepartmentId = Dept, Kind = DispatcherQueueItemKinds.Voice, CallId = call.CallId, ExternalReference = leg,
+				SourceAddress = route.Leg.From, TargetAddress = route.Leg.To, PrivateVoiceFallbackNumber = "+15555550200",
+				ReporterLanguage = route.Language
+			});
+
+			pending.Item.ReporterLanguage.Should().Be("es");
+			ordinaryResult.Outcome.Should().Be(DispatcherRouteOutcomes.NotRouted);
+			live.Item.DispatcherQueueItemId.Should().Be(pending.Item.DispatcherQueueItemId);
+			live.Item.IsPrivateVoice.Should().BeTrue();
+			h.Store.Items.Should().ContainSingle();
 		}
 
 		[Test]
@@ -1050,6 +1203,28 @@ namespace Resgrid.Tests.Services.DispatcherDesk
 
 			h.Intake.Verify(x => x.CloseAsync(Dept, "ic-1", "ann", It.Is<string>(r => r.Contains("CallCreated")), false, It.IsAny<CancellationToken>()), Times.Once,
 				"the owed close is finished without a text the dispatcher may not have asked for");
+		}
+
+		[TestCase(false)]
+		[TestCase(true)]
+		public async Task An_inbound_history_failure_does_not_block_the_alert_and_a_confirmed_duplicate_does(bool historyUnavailable)
+		{
+			var h = new Harness();
+			h.OnDuty("ann");
+			h.SignedIn("ann", DispatcherPresenceStates.Away);
+			var (conversation, call) = h.IntakeThread(326);
+			var item = (await h.Routing.RouteIntakeConversationAsync(conversation, call)).Item;
+			(await h.Routing.AcceptAsync(Dept, item.DispatcherQueueItemId, "ann")).Success.Should().BeTrue();
+			var inboundId = Guid.NewGuid().ToString("D");
+
+			if (historyUnavailable)
+				h.Store.BeforeInboundEventInsert = () => throw new TimeoutException("history store unavailable");
+			else
+				h.Store.Events.Add(new DispatcherQueueEvent { DispatcherQueueEventId = inboundId, DispatcherQueueItemId = item.DispatcherQueueItemId });
+
+			h.Pushes.Clear();
+			await h.Routing.OnIntakeParticipantMessageAsync(conversation, inboundId, CancellationToken.None);
+			h.Pushes.Count(push => push.Kind == "message" && push.UserId == "ann").Should().Be(historyUnavailable ? 1 : 0);
 		}
 
 		[Test]

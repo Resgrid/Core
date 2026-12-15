@@ -30,22 +30,40 @@ namespace Resgrid.Services.Intake
 			return unassisted ? text + " A dispatcher will reply here." : text;
 		}
 
+		private static bool IsSpanish(string language) =>
+			string.Equals(language, "es", StringComparison.OrdinalIgnoreCase) ||
+			language?.StartsWith("es-", StringComparison.OrdinalIgnoreCase) == true;
+
 		/// <summary>D16: a dispatcher connected (desk accept, "Take conversation", v4).</summary>
-		public static string Connected(string firstName) =>
-			$"You are now connected with {(string.IsNullOrWhiteSpace(firstName) ? FallbackFirstName : firstName.Trim())}. " +
-			"Please describe the situation you are having and your location.";
+		public static string Connected(string firstName, string language = null)
+		{
+			if (IsSpanish(language))
+			{
+				var name = string.IsNullOrWhiteSpace(firstName) ? "un operador" : firstName.Trim();
+				return $"Ahora está conectado con {name}. Por favor describa la situación que tiene y su ubicación.";
+			}
+			return $"You are now connected with {(string.IsNullOrWhiteSpace(firstName) ? FallbackFirstName : firstName.Trim())}. " +
+				"Please describe the situation you are having and your location.";
+		}
+
+		public static string SeparateWelcome(string language) => IsSpanish(language)
+			? $"Recibimos su nuevo reporte. Si hay peligro inmediato, llame al {EmergencyNumber()}."
+			: $"We received your new report. If there is immediate danger, call {EmergencyNumber()}.";
 
 		/// <summary>
 		/// D16: Enhanced AI finished (done, turn limit, wants a dispatcher, or the model is unavailable). It always repeats the emergency number:
 		/// the model may hand over because the texter is in danger without saying so itself.
 		/// </summary>
-		public static string AssistantFinished(string departmentName) =>
-			$"Thanks — {(string.IsNullOrWhiteSpace(departmentName) ? "the department's" : departmentName.Trim())} dispatch has your information. A dispatcher may text you here. " +
-			$"If this is a life-threatening emergency, call {EmergencyNumber()}.";
+		public static string AssistantFinished(string departmentName, string language = null) => IsSpanish(language)
+			? $"Gracias — el despacho de {(string.IsNullOrWhiteSpace(departmentName) ? "su departamento" : departmentName.Trim())} tiene su información. Un operador puede escribirle aquí. " +
+				$"Si hay una emergencia con peligro para la vida, llame al {EmergencyNumber()}."
+			: $"Thanks — {(string.IsNullOrWhiteSpace(departmentName) ? "the department's" : departmentName.Trim())} dispatch has your information. A dispatcher may text you here. " +
+				$"If this is a life-threatening emergency, call {EmergencyNumber()}.";
 
 		/// <summary>A dispatcher closed the conversation and chose to tell the texter.</summary>
-		public static string Closed(string departmentName) =>
-			$"{Department(departmentName)}: This text conversation has ended. If this is a life-threatening emergency, call {EmergencyNumber()}.";
+		public static string Closed(string departmentName, string language = null) => IsSpanish(language)
+			? $"{Department(departmentName)}: Esta conversación de texto ha finalizado. Si hay una emergencia con peligro para la vida, llame al {EmergencyNumber()}."
+			: $"{Department(departmentName)}: This text conversation has ended. If this is a life-threatening emergency, call {EmergencyNumber()}.";
 
 		/// <summary>
 		/// "Text to caller ({name}): ". A name holding the "): " that ends the label would make <see cref="StripPrefix"/> stop inside it and show

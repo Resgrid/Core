@@ -89,6 +89,9 @@ namespace Resgrid.Web.Services.Models.v4.ProtocolCases
 
 		/// <summary>The instruction step (marked for the caller) or the outcome whose post-dispatch instructions are texted.</summary>
 		public string NodeKey { get; set; }
+
+		/// <summary>Required when several open SMS threads are linked to the call. Use a conversation ID from the ThreadSelectionRequired response.</summary>
+		public string ConversationId { get; set; }
 	}
 
 	public class ProtocolCaseUpdateResultData
@@ -96,6 +99,9 @@ namespace Resgrid.Web.Services.Models.v4.ProtocolCases
 		/// <summary><see cref="ProtocolCaseUpdateOutcomes"/> name: Done, NotFound, NoCase, OverrideReasonRequired, NoThread, OptedOut…</summary>
 		public string Outcome { get; set; }
 		public string Message { get; set; }
+		/// <summary>Available recipients for ThreadSelectionRequired. No SMS was sent by that request.</summary>
+		[Newtonsoft.Json.JsonProperty(NullValueHandling = Newtonsoft.Json.NullValueHandling.Ignore)]
+		public IReadOnlyList<ProtocolSmsThread> SmsThreads { get; set; }
 		public string Determinant { get; set; }
 		public CallProtocolCase Case { get; set; }
 	}

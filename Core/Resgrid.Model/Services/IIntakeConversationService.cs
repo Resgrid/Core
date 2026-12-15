@@ -20,6 +20,7 @@ namespace Resgrid.Model.Services
 		/// desk routers, and start Enhanced AI when the department has it. Never throws (logs); returns null when nothing was opened.
 		/// </summary>
 		Task<IntakeConversation> StartFromIntakeAsync(IntakeChannel channel, IntakeEnvelope envelope, Call call, CancellationToken cancellationToken = default);
+		Task<IntakeConversation> RestoreDeskThreadAsync(IntakeMessage message, IntakeChannel channel, Call call, CancellationToken token);
 
 		/// <summary>
 		/// The open thread a text from <paramref name="participantAddress"/> to the master number belongs to (the most recently
@@ -41,6 +42,7 @@ namespace Resgrid.Model.Services
 
 		/// <summary>The thread feeding a call (open or closed, newest), or null.</summary>
 		Task<IntakeConversation> GetForCallAsync(int departmentId, int callId);
+		Task<IReadOnlyList<IntakeConversation>> GetOpenSmsForCallAsync(int departmentId, int callId, CancellationToken token);
 
 		/// <summary>The thread and its messages (text read from the call's notes through the protected read path).</summary>
 		Task<IntakeConversationView> GetViewAsync(int departmentId, string conversationId, string viewerUserId);
@@ -56,6 +58,8 @@ namespace Resgrid.Model.Services
 		/// <summary>The connected dispatcher texts the texter (connects first when nobody is connected).</summary>
 		Task<IntakeConversationActionResults> SendDispatcherMessageAsync(int departmentId, string conversationId, string userId, string text,
 			CancellationToken cancellationToken = default);
+		Task<IntakeConversationActionResults> SendProtocolInstructionAsync(int departmentId, int callId, string conversationId, string userId,
+			string text, string messageId, CancellationToken token);
 
 		/// <summary>The dispatcher steps away: Enhanced AI resumes when available, else Unassisted. No text is sent.</summary>
 		Task<IntakeConversationActionResults> ReleaseDispatcherAsync(int departmentId, string conversationId, string userId,

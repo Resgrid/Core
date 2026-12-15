@@ -125,9 +125,11 @@ namespace Resgrid.Repositories.DataRepository
 			builder.RegisterType<ShiftDispatchersRepository>().As<IShiftDispatchersRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<DispatcherBreaksRepository>().As<IDispatcherBreaksRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<DispatcherPresencesRepository>().As<IDispatcherPresencesRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<ExternalVoiceOccupancyRepository>().As<IExternalVoiceOccupancyRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<DispatcherLanguageProfilesRepository>().As<IDispatcherLanguageProfilesRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<HostedDispatchLanguageApprovalsRepository>().As<IHostedDispatchLanguageApprovalsRepository>().InstancePerLifetimeScope();
-			builder.RegisterType<HostedDispatchLanguageEvidenceRepository>().As<IHostedDispatchLanguageEvidenceRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<HostedDispatchLanguageEvidenceRepository>().As<IHostedDispatchLanguageEvidenceRepository, IVoiceCarrierRecordingRepository, IHostedCarrierRecordingRepository>().As<IHostedEvidenceLifecycleRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<HostedDispatchUsage>().As<Resgrid.Model.Services.IHostedDispatchUsage>().InstancePerLifetimeScope();
 			builder.RegisterType<DispatcherQueueItemsRepository>().As<IDispatcherQueueItemsRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<DispatcherQueueEventsRepository>().As<IDispatcherQueueEventsRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<DispatcherConversationMessagesRepository>().As<IDispatcherConversationMessagesRepository>().InstancePerLifetimeScope();
@@ -257,6 +259,8 @@ namespace Resgrid.Repositories.DataRepository
 			builder.RegisterType<KnowledgeGapsRepository>().As<IKnowledgeGapsRepository>().InstancePerLifetimeScope();
 			// Academy A2/A3 (M0375): member guidance states and major lesson revisions awaiting worker 88
 			builder.RegisterType<AcademyGuidanceStatesRepository>().As<IAcademyGuidanceStatesRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<ReleaseNotesRepository>().As<Resgrid.Model.ReleaseNotes.IReleaseNotesRepository>().As<Resgrid.Model.ReleaseNotes.IReleaseFeedRepository>().As<Resgrid.Model.ReleaseNotes.IReleasePromotionRepository>().As<Resgrid.Model.ReleaseNotes.IReleaseCompositionRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<ReleaseBuildRepository>().As<Resgrid.Model.ReleaseNotes.IReleaseBuildRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<AcademyLessonUpdatesRepository>().As<IAcademyLessonUpdatesRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<LearningRecordFilesRepository>().As<ILearningRecordFilesRepository>().InstancePerLifetimeScope();
 			// Round 9B: training hours submission review history and the reviewer digest claims
@@ -622,6 +626,7 @@ namespace Resgrid.Repositories.DataRepository
 			builder.RegisterType<DepartmentDashboardTemplatesRepository>().As<IDepartmentDashboardTemplatesRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<SystemOperationRequestsRepository>().As<ISystemOperationRequestsRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<InboundEmailReceiptsRepository>().As<IInboundEmailReceiptsRepository>().InstancePerLifetimeScope();
+			builder.RegisterType<DroppedDispatchEmailsRepository>().As<IDroppedDispatchEmailsRepository>().InstancePerLifetimeScope();
 			// Department Import (Import & Migration, M0273-M0276, M0281)
 			builder.RegisterType<Onboarding.ImportWorkspacesRepository>().As<IImportWorkspacesRepository>().InstancePerLifetimeScope();
 			builder.RegisterType<Onboarding.ImportInvitesRepository>().As<IImportInvitesRepository>().InstancePerLifetimeScope();

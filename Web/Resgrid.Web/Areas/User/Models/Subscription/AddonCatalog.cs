@@ -92,7 +92,7 @@ namespace Resgrid.Web.Areas.User.Models.Subscription
 			new AddonDefinition
 			{
 				// Sold only with an active paid entity plan (the Billing API refuses checkout otherwise; the billing page says why).
-				Type = PlanAddonTypes.DedicatedNumber, Key = "DedicatedNumber", Icon = "fa-phone", Slug = "dedicated-number", FeatureFlag = FeatureFlagKeys.IntakeDedicatedNumber,
+				Type = PlanAddonTypes.DedicatedNumber, Key = "DedicatedNumber", Icon = "fa-phone", Slug = "private-inbound-dispatch-number", FeatureFlag = FeatureFlagKeys.IntakeDedicatedNumber,
 				Period = AddonBillingPeriod.Monthly, FeatureCount = 5, StripeAmount = () => DedicatedNumberAddonConfig.CurrentStripeMonthlyAmount, PaddleAmount = () => DedicatedNumberAddonConfig.CurrentPaddleMonthlyAmount
 			},
 			new AddonDefinition

@@ -1,0 +1,329 @@
+@using System.Globalization
+@using Resgrid.Model.ReleaseNotes
+@using Resgrid.Web.Areas.User.Models
+@model Resgrid.Web.Areas.User.Models.Help.ReleaseHistoryModel
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Academy.AcademyGuidance> localizer
+@{
+    ViewBag.Title = "Resgrid | " + localizer["WhatsNewTitle"];
+    ViewData["Title"] = localizer["WhatsNewTitle"].Value;
+    ViewData["Section"] = "WhatsNew";
+    var selected = Model.Selected;
+    var months = Model.History.Releases.Select(r => r.PublishedOn.ToString("yyyy-MM", CultureInfo.InvariantCulture)).Distinct().OrderDescending().ToArray();
+    var month = Model.Month ?? selected?.PublishedOn.ToString("yyyy-MM", CultureInfo.InvariantCulture) ?? months.FirstOrDefault();
+    var unreadCount = Model.History.Releases.Count(r => r.Unread && r.Installed && !r.Preview);
+    var actions = Model.ActionItems ?? [];
+    var productTabs = new ModuleTabsView { Label = localizer["WhatsNewTitle"].Value };
+    productTabs.Tabs.Add(new ModuleTab(localizer["ProductCore"].Value, "fa-globe", "Help", "WhatsNew", Model.Product == "core")
+    {
+        RouteValues = new() { ["product"] = "core" }
+    });
+    productTabs.Tabs.Add(new ModuleTab(localizer["ProductOmni"].Value, "fa-mobile", "Help", "WhatsNew", Model.Product == "omni")
+    {
+        RouteValues = new() { ["product"] = "omni" }
+    });
+    if (Model.IsDepartmentAdmin || Model.Product == "relay")
+    {
+        productTabs.Tabs.Add(new ModuleTab(localizer["ProductRelay"].Value, "fa-headphones", "Help", "WhatsNew", Model.Product == "relay")
+        {
+            RouteValues = new() { ["product"] = "relay" }
+        });
+    }
+
+    string CategoryIcon(ReleaseCategory cat) => cat switch
+    {
+        ReleaseCategory.New => "fa-star text-navy",
+        ReleaseCategory.Improved => "fa-arrow-up text-info",
+        ReleaseCategory.Fixed => "fa-wrench text-success",
+        ReleaseCategory.Security => "fa-shield text-danger",
+        ReleaseCategory.ActionRequired => "fa-exclamation-triangle text-warning",
+        ReleaseCategory.Deprecated => "fa-archive text-muted",
+        ReleaseCategory.KnownIssue => "fa-bug text-warning",
+        _ => "fa-circle"
+    };
+}
+@await Html.PartialAsync("_Shell")
+
+<div class="wrapper wrapper-content rgw-page">
+    @if (Model.CoreUpdate != null)
+    {
+        <div class="alert @(Model.CoreUpdate.Security ? "alert-danger" : "alert-info")" role="status">
+            <i class="fa @(Model.CoreUpdate.Security ? "fa-shield" : "fa-info-circle")" aria-hidden="true"></i>
+            @(Model.CoreUpdate.Security
+                ? localizer["SelfHostedSecurityUpdateAvailable", Model.CoreUpdate.Version]
+                : localizer["SelfHostedUpdateAvailable", Model.CoreUpdate.Version])
+            <a class="alert-link m-l-sm" asp-action="WhatsNew" asp-route-product="core" asp-route-release="@Model.CoreUpdate.Version">@localizer["WhatsNewTitle"]</a>
+        </div>
+    }
+
+    <div class="rgw-module-navigation m-b-md">
+        @await Html.PartialAsync("_ModuleTabs", productTabs)
+    </div>
+
+    <div class="rgw-toolbar m-b-md">
+        @if (Model.Product == "omni")
+        {
+            <form method="get" asp-action="WhatsNew" class="form-inline" style="display:inline-flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <input type="hidden" name="product" value="omni" />
+                @if (Model.ActionsOnly) { <input type="hidden" name="actionsOnly" value="true" /> }
+                <select class="form-control input-sm" name="variant" aria-label="@localizer["AllVariants"]" onchange="this.form.submit()">
+                    <option value="">@localizer["AllVariants"]</option>
+                    @foreach (var v in new[] { "responder", "unit", "ic", "dispatch", "bigboard" })
+                    {
+                        <option value="@v" selected="@(Model.Variant == v)">@v</option>
+                    }
+                </select>
+                <select class="form-control input-sm" name="platform" aria-label="@localizer["AllPlatforms"]" onchange="this.form.submit()">
+                    <option value="">@localizer["AllPlatforms"]</option>
+                    @foreach (var p in new[] { "ios", "android", "web", "electron" })
+                    {
+                        <option value="@p" selected="@(Model.Platform == p)">@p</option>
+                    }
+                </select>
+            </form>
+        }
+        else if (Model.Product == "relay")
+        {
+            <form method="get" asp-action="WhatsNew" class="form-inline" style="display:inline-flex;gap:8px;align-items:center;">
+                <input type="hidden" name="product" value="relay" />
+                @if (Model.ActionsOnly) { <input type="hidden" name="actionsOnly" value="true" /> }
+                <select class="form-control input-sm" name="platform" aria-label="@localizer["AllPlatforms"]" onchange="this.form.submit()">
+                    <option value="">@localizer["AllPlatforms"]</option>
+                    @foreach (var p in new[] { "windows", "linux", "macos", "docker" })
+                    {
+                        <option value="@p" selected="@(Model.Platform == p)">@p</option>
+                    }
+                </select>
+            </form>
+        }
+
+        @if (Model.IsDepartmentAdmin && actions.Count > 0)
+        {
+            <a class="btn btn-sm @(Model.ActionsOnly ? "btn-warning" : "btn-white")"
+               asp-action="WhatsNew" asp-route-product="@Model.Product" asp-route-variant="@Model.Variant"
+               asp-route-platform="@Model.Platform" asp-route-actionsOnly="@(!Model.ActionsOnly)">
+                <i class="fa fa-exclamation-triangle" aria-hidden="true"></i>
+                @localizer["ActionRequiredFilter"] <span class="badge">@actions.Count(a => !a.Resolved)</span>
+            </a>
+        }
+
+        @if (unreadCount > 0 && !Model.ActionsOnly)
+        {
+            <form method="post" asp-action="ReadRelease" style="display:inline;">
+                <input type="hidden" name="product" value="@Model.Product" />
+                <input type="hidden" name="variant" value="@Model.Variant" />
+                <input type="hidden" name="platform" value="@Model.Platform" />
+                <input type="hidden" name="release" value="@selected?.Version" />
+                <input type="hidden" name="generation" value="@Model.History.Generation" />
+                <input type="hidden" name="all" value="true" />
+                <button class="btn btn-white btn-sm" type="submit">
+                    <i class="fa fa-check-square-o" aria-hidden="true"></i> @localizer["MarkAllRead"]
+                </button>
+            </form>
+        }
+    </div>
+
+    @if (Model.IsDepartmentAdmin && actions.Any(a => !a.Resolved))
+    {
+        <section class="alert alert-warning" aria-labelledby="actions-callout-title">
+            <h3 id="actions-callout-title" style="margin-top:0;">
+                <i class="fa fa-exclamation-triangle" aria-hidden="true"></i> @localizer["ActionRequiredHeading"]
+            </h3>
+            <ul class="list-unstyled m-b-none">
+                @foreach (var action in actions.Where(a => !a.Resolved))
+                {
+                    <li class="m-b-xs">
+                        <strong>@action.Item.Title</strong>
+                        <span class="text-muted">(@action.Version)</span>
+                        @if (action.Item.DueDate.HasValue)
+                        {
+                            <span class="label @(action.Overdue ? "label-danger" : "label-warning")">
+                                @localizer["ReleaseDue", action.Item.DueDate.Value.ToString("d")]@(action.Overdue ? $" · {localizer["ActionOverdue"]}" : "")
+                            </span>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(action.Item.PageUrl))
+                        {
+                            <a class="btn btn-xs btn-primary m-l-xs" href="@action.Item.PageUrl">@localizer["TryIt"]</a>
+                        }
+                        else if (!string.IsNullOrWhiteSpace(action.Item.DocsUrl))
+                        {
+                            <a class="btn btn-xs btn-white m-l-xs" href="@action.Item.DocsUrl" target="_blank" rel="noopener">@localizer["ReadDocs"]</a>
+                        }
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+
+    <div class="row">
+        <aside class="col-lg-3" aria-label="@localizer["EarlierReleases"]">
+            @if (months.Length > 1)
+            {
+                <form method="get" asp-action="WhatsNew" class="m-b-sm">
+                    <input type="hidden" name="product" value="@Model.Product" />
+                    <input type="hidden" name="variant" value="@Model.Variant" />
+                    <input type="hidden" name="platform" value="@Model.Platform" />
+                    @if (Model.ActionsOnly) { <input type="hidden" name="actionsOnly" value="true" /> }
+                    <label for="release-month">@localizer["EarlierReleases"]</label>
+                    <select id="release-month" class="form-control input-sm" name="month" onchange="this.form.submit()">
+                        @foreach (var value in months)
+                        {
+                            <option value="@value" selected="@(month == value)">@value</option>
+                        }
+                    </select>
+                </form>
+            }
+            <ul class="list-group">
+                @foreach (var release in Model.History.Releases.Where(r => r.PublishedOn.ToString("yyyy-MM", CultureInfo.InvariantCulture) == month))
+                {
+                    var isCurrent = selected != null && selected.Version == release.Version && selected.Variant == release.Variant;
+                    <li class="list-group-item @(isCurrent ? "active" : null)">
+                        <a asp-action="WhatsNew" asp-route-product="@Model.Product" asp-route-variant="@release.Variant"
+                           asp-route-platform="@Model.Platform" asp-route-release="@release.Version"
+                           asp-route-actionsOnly="@(Model.ActionsOnly ? "true" : null)"
+                           aria-current="@(isCurrent ? "page" : null)"
+                           style="@(isCurrent ? "color:inherit;font-weight:600;" : null)">
+                            @release.Title
+                            <div class="small">
+                                @release.Version @release.Variant · @release.PublishedOn.ToString("d")
+                                <span class="label label-default">@localizer[$"ReleaseKind{release.Kind}"]</span>
+                                @if (release.Unread)
+                                {
+                                    <span aria-label="@localizer["WhatsNewTitle"]" class="label label-primary">●</span>
+                                }
+                                @if (!release.Installed)
+                                {
+                                    <span class="label label-info">@localizer["ReleaseNotInstalled"]</span>
+                                }
+                            </div>
+                        </a>
+                    </li>
+                }
+            </ul>
+        </aside>
+        <main class="col-lg-9 rgw-whatsnew">
+            @if (selected == null)
+            {
+                <p>@localizer["NoReleases"]</p>
+            }
+            else
+            {
+                <section class="ibox" aria-labelledby="release-title">
+                    <div class="ibox-title">
+                        <h2 id="release-title">@selected.Title</h2>
+                        <p class="m-b-xs">
+                            @selected.Version · @selected.PublishedOn.ToString("d") ·
+                            <span class="label @(selected.Security ? "label-danger" : "label-default")">@localizer[$"ReleaseKind{selected.Kind}"]</span>
+                            @if (!string.IsNullOrWhiteSpace(selected.CoreBuild))
+                            {
+                                <span class="label label-plain">@localizer["CoreBuildLabel", selected.CoreBuild]</span>
+                            }
+                            @foreach (var target in selected.Targets)
+                            {
+                                var liveNow = target.Available && (!target.AvailableFrom.HasValue || target.AvailableFrom <= DateTimeOffset.UtcNow);
+                                <span class="label @(liveNow ? "label-primary" : "label-default")">
+                                    @target.Platform@(liveNow ? "" : $" ({localizer["PlatformPending"]})")
+                                </span>
+                            }
+                        </p>
+                        @if (!selected.Installed)
+                        {
+                            <p class="alert alert-info">@localizer["ReleaseNotInstalled"]</p>
+                        }
+                        @if (selected.Preview)
+                        {
+                            <p class="alert alert-info">@localizer["ReleasePreview"]</p>
+                        }
+                    </div>
+                    <div class="ibox-content">
+                        @Html.Raw(selected.SummaryHtml)
+                        @if (selected.Unread && !selected.Preview && selected.Installed)
+                        {
+                            <form method="post" asp-action="ReadRelease" class="m-b-md">
+                                <input type="hidden" name="product" value="@Model.Product" />
+                                <input type="hidden" name="variant" value="@selected.Variant" />
+                                <input type="hidden" name="platform" value="@Model.Platform" />
+                                <input type="hidden" name="release" value="@selected.Version" />
+                                <input type="hidden" name="generation" value="@Model.History.Generation" />
+                                <button class="btn btn-primary btn-sm" type="submit">@localizer["MarkRead"]</button>
+                            </form>
+                        }
+                        <nav class="rgw-toolbar m-b-md" aria-label="@localizer["ReleaseCategories"]">
+                            <a class="btn btn-xs @(Model.Category == null ? "btn-primary" : "btn-white")"
+                               asp-action="WhatsNew" asp-route-product="@Model.Product" asp-route-variant="@selected.Variant"
+                               asp-route-platform="@Model.Platform" asp-route-release="@selected.Version"
+                               asp-route-actionsOnly="@(Model.ActionsOnly ? "true" : null)">@localizer["ReleaseAllCategories"]</a>
+                            @foreach (var category in selected.Items.Select(i => i.Category).Distinct().Order())
+                            {
+                                <a class="btn btn-xs @(Model.Category == category.ToString() ? "btn-primary" : "btn-white")"
+                                   asp-action="WhatsNew" asp-route-product="@Model.Product" asp-route-variant="@selected.Variant"
+                                   asp-route-platform="@Model.Platform" asp-route-release="@selected.Version"
+                                   asp-route-category="@category" asp-route-actionsOnly="@(Model.ActionsOnly ? "true" : null)">
+                                    <i class="fa @CategoryIcon(category)" aria-hidden="true"></i> @localizer[$"ReleaseCategory{category}"]
+                                </a>
+                            }
+                        </nav>
+                        @foreach (var group in selected.Items.Where(i => Model.Category == null || i.Category.ToString() == Model.Category).GroupBy(i => i.Category).OrderBy(i => i.Key))
+                        {
+                            <h3><i class="fa @CategoryIcon(group.Key)" aria-hidden="true"></i> @localizer[$"ReleaseCategory{group.Key}"]</h3>
+                            <ul class="rgw-card-grid rgw-whatsnew-items">
+                                @foreach (var item in group)
+                                {
+                                    var overdue = item.DueDate.HasValue && item.DueDate.Value < DateOnly.FromDateTime(DateTime.UtcNow);
+                                    <li class="rgw-card">
+                                        <h4>@item.Title</h4>
+                                        <div class="m-b-xs">
+                                            @if (item.AdminOnly)
+                                            {
+                                                <span class="label label-warning">@localizer["AdminOnlyBadge"]</span>
+                                            }
+                                            @foreach (var key in item.Visibility ?? [])
+                                            {
+                                                var sep = key.IndexOf(':');
+                                                var labelText = sep >= 0 ? key[(sep + 1)..] : key;
+                                                <span class="label label-plain">@labelText</span>
+                                            }
+                                            @if (!string.IsNullOrWhiteSpace(item.ResolvedIn))
+                                            {
+                                                <span class="label label-success">@localizer["ActionResolvedIn", item.ResolvedIn]</span>
+                                            }
+                                        </div>
+                                        @if (item.DueDate.HasValue)
+                                        {
+                                            <p class="@(overdue ? "text-danger" : "text-warning")">
+                                                @localizer["ReleaseDue", item.DueDate.Value.ToString("d")]@(overdue ? $" · {localizer["ActionOverdue"]}" : "")
+                                            </p>
+                                        }
+                                        @Html.Raw(item.BodyHtml)
+                                        @if (item.MediaUrl != null)
+                                        {
+                                            <img class="img-responsive" loading="lazy" src="@item.MediaUrl" alt="@item.AltText" />
+                                        }
+                                        <div class="rgw-card-action rgw-toolbar">
+                                            @if (item.PageUrl != null)
+                                            {
+                                                <a class="btn btn-primary btn-xs" href="@item.PageUrl">@localizer["TryIt"]</a>
+                                            }
+                                            @if (item.LessonUrl != null)
+                                            {
+                                                <a class="btn btn-white btn-xs" href="@item.LessonUrl" target="_blank" rel="noopener">@localizer["WatchLesson"]</a>
+                                            }
+                                            @if (item.DocsUrl != null)
+                                            {
+                                                <a class="btn btn-white btn-xs" href="@item.DocsUrl" target="_blank" rel="noopener">@localizer["ReadDocs"]</a>
+                                            }
+                                        </div>
+                                    </li>
+                                }
+                            </ul>
+                        }
+                    </div>
+                </section>
+            }
+        </main>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/module-workspace.css" asp-append-version="true" />
+}

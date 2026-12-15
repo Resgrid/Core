@@ -1,5 +1,6 @@
 @model Resgrid.Model.Call
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Dispatch.IntakeConversation> conversationLocalizer
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Protocols.Protocols> smsLocalizer
 @inject Resgrid.Model.Services.IIntakeConversationService intakeConversations
 @*
 	Intake SMS conversation (call-intake-and-ai-destinations-plan.md §8 D15-D17) on View Call and Update Call, for calls that have one:
@@ -79,8 +80,10 @@
 			authorSystem = conversationLocalizer["AuthorSystem"].Value,
 			authorDispatcher = conversationLocalizer["AuthorDispatcher"].Value,
 			statusQueued = conversationLocalizer["StatusQueued"].Value,
-			statusSent = conversationLocalizer["StatusSent"].Value,
+			statusSent = smsLocalizer["CaseCallerDeliveryCarrierAccepted"].Value,
 			statusFailed = conversationLocalizer["StatusFailed"].Value,
+			statusDelivered = smsLocalizer["CaseCallerDeliveryDelivered"].Value,
+			statusUnconfirmed = smsLocalizer["CaseCallerDeliveryUnconfirmed"].Value,
 			textUnavailable = conversationLocalizer["TextUnavailable"].Value,
 			noMessages = conversationLocalizer["NoMessages"].Value,
 			takeOverConfirm = conversationLocalizer["TakeOverConfirm"].Value,
@@ -93,6 +96,7 @@
 				["HeldByAnotherDispatcher"] = conversationLocalizer["Outcome.HeldByAnotherDispatcher"].Value,
 				["OptedOut"] = conversationLocalizer["Outcome.OptedOut"].Value,
 				["SendFailed"] = conversationLocalizer["Outcome.SendFailed"].Value,
+				["Unconfirmed"] = smsLocalizer["CaseCallerSubmissionUnconfirmed"].Value,
 				["InvalidMessage"] = conversationLocalizer["Outcome.InvalidMessage"].Value
 			},
 			closeReasons = new System.Collections.Generic.Dictionary<string, string>

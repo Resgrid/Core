@@ -57,7 +57,7 @@ namespace Resgrid.Providers.ProtectedData
 			if (pollInterval < TimeSpan.Zero)
 				throw new ArgumentOutOfRangeException(nameof(pollInterval), "The poll interval cannot be negative.");
 
-			Path = path;
+			Path = path.Trim();
 			_password = string.IsNullOrEmpty(password) ? null : password;
 			_pollInterval = pollInterval;
 			_timeProvider = timeProvider ?? throw new ArgumentNullException(nameof(timeProvider));
@@ -171,7 +171,7 @@ namespace Resgrid.Providers.ProtectedData
 		{
 			// Default key storage, as before this class existed: Linux keeps PKCS#12 keys in memory either way, and
 			// Windows SChannel cannot present an ephemeral-key certificate on a TLS handshake.
-			var certificate = X509CertificateLoader.LoadPkcs12FromFile(path, password);
+			var certificate = Pkcs12CertificateLoader.LoadFromFile(path, password);
 
 			// A file holding only a certificate (no key) loads fine but cannot complete a handshake as server or client.
 			if (!certificate.HasPrivateKey)

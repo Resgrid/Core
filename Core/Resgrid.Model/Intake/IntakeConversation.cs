@@ -122,6 +122,11 @@ namespace Resgrid.Model
 		[MaxLength(16)]
 		public string FirstOfferLanguage { get; set; }
 
+		/// <summary>This separately opened thread requires an explicit reference for participant replies.</summary>
+		public bool ExplicitSmsReply { get; set; }
+
+		public bool IsPrivateDispatchIntake { get; set; }
+
 		public DateTime StartedOn { get; set; }
 
 		public DateTime? LastInboundOn { get; set; }
@@ -228,6 +233,7 @@ namespace Resgrid.Model
 		public string AuthorName { get; set; }
 		public string Text { get; set; }
 		public int Status { get; set; }
+		public string DeliveryState { get; set; }
 		public DateTime CreatedOn { get; set; }
 	}
 
@@ -250,7 +256,10 @@ namespace Resgrid.Model
 		OptedOut = 5,
 		/// <summary>The message could not be handed to the carrier (logged on the message row).</summary>
 		SendFailed = 6,
-		InvalidMessage = 7
+		InvalidMessage = 7,
+		Unconfirmed = 8,
+		/// <summary>Hosted SMS translation is active on this thread; send through the reviewed translation flow or switch to Original-only.</summary>
+		ReviewedSendRequired = 9
 	}
 
 	/// <summary>What a desk router did with a new conversation.</summary>

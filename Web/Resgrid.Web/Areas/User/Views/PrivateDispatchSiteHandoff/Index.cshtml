@@ -1,0 +1,13 @@
+@model Resgrid.Model.Services.HostedSiteHandoffBrief
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Department.DedicatedNumber> localizer
+@{
+	ViewBag.Title = localizer["IntakeHistory.Handoff"].Value;
+}
+<div class="wrapper wrapper-content">
+	<p><a asp-controller="Dispatch" asp-action="ViewCall" asp-route-callId="@ViewBag.CallId">@localizer["IntakeHistory.Title"]</a></p>
+	@if (TempData["SiteHandoffFeedback"] is string feedback)
+	{
+		<p role="status">@localizer["VoiceProfile.Feedback." + feedback]</p>
+	}
+	<partial name="~/Areas/User/Views/HostedDispatchLanguage/_SiteHandoffBrief.cshtml" model="Model" />
+</div>

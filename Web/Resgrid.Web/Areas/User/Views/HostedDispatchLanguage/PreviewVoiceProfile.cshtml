@@ -1,8 +1,16 @@
 @model Resgrid.Model.HostedVoiceProfileEditor
 @using Resgrid.Model
+@using System.Globalization
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Department.DedicatedNumber> localizer
 @{
 	ViewBag.Title = "Resgrid | " + localizer["VoiceProfile.PreviewDraft"];
+	var siteDigit = ViewBag.SiteDigit as int?;
+	var at = ViewBag.At as DateTimeOffset?;
+	var invalid = ViewBag.InvalidPreview is true;
+	var site = Model.Sites.FirstOrDefault(candidate => candidate.Digit == siteDigit);
+	var visible = !invalid && at.HasValue
+		? new[] { "en", "es" }.Select(language => HostedVoiceProfiles.Select(Model.Profiles, language, site, at.Value)).Where(profile => profile != null).ToArray()
+		: Model.Profiles;
 }
 <div class="row wrapper border-bottom white-bg page-heading"><div class="col-sm-8">
 	<h2>@localizer["VoiceProfile.PreviewDraft"]</h2>
@@ -10,10 +18,42 @@
 </div></div>
 <div class="wrapper wrapper-content">
 	<p>@localizer["VoiceProfile.Review"] <code>@Model.ReviewDigest</code></p>
-	@foreach (var profile in Model.Profiles)
+	<form asp-action="PreviewVoiceProfile" method="get" class="m-b-md">
+		<label>@localizer["VoiceProfile.Site"]
+			<select class="form-control" name="siteDigit">
+				<option value="">@localizer["VoiceProfile.AllSites"]</option>
+				@foreach (var option in Model.Sites)
+				{
+					<option value="@option.Digit" selected="@(option.Digit == siteDigit)">@option.Name</option>
+				}
+			</select>
+		</label>
+		<label>@localizer["VoiceProfile.PreviewTime"]
+			<input class="form-control" name="at" placeholder="2026-12-11T14:30:00-08:00"
+				value="@at?.ToString("yyyy-MM-dd'T'HH:mm:sszzz", CultureInfo.InvariantCulture)" required />
+		</label>
+		<button class="btn btn-default" type="submit">@localizer["VoiceProfile.PreviewDraft"]</button>
+	</form>
+	@if (invalid || visible.Length == 0)
 	{
+		<p role="status">@localizer[invalid ? "VoiceProfile.InvalidPreview" : "VoiceProfile.NoMatch"]</p>
+	}
+	@foreach (var profile in visible)
+	{
+		var profileSite = at.HasValue ? site : Model.Sites.FirstOrDefault(candidate => profile.Routing?.Site?.Matches(candidate) == true);
+		var previewTime = at ?? DateTimeOffset.UtcNow;
+		var captionTerms = HostedVoiceProfiles.RecognitionTerms(profile, profileSite, null, previewTime);
 		<section class="ibox" lang="@profile.Language"><div class="ibox-content">
 			<h3>@System.Globalization.CultureInfo.GetCultureInfo(profile.Language).NativeName</h3>
+			<p>@localizer["VoiceProfile.Route." + (profile.Routing?.Mode ?? HostedVoiceRoutingMode.GuidedFirst)]</p>
+			@if (profile.CaptionsNotice != null && captionTerms.Length > 0)
+			{
+				<p>@localizer["VoiceProfile.CaptionKeywords"] <span>@string.Join(", ", captionTerms)</span></p>
+			}
+			@if (profile.CaptionsNotice != null && HostedVoiceProfiles.OmittedRecognitionTerms(profile, profileSite, null, previewTime) is { Length: > 0 } omittedCaptions)
+			{
+				<p>@localizer["VoiceReview.Omitted"] <span>@string.Join(", ", omittedCaptions)</span></p>
+			}
 			@if (!profile.HasGuidedQuestions)
 			{
 				<p>@localizer["VoiceProfile.Standalone"]</p>
@@ -29,12 +69,46 @@
 					<li>
 						<strong>@question.Label</strong> <code>@question.Key</code>
 						<a href="@question.AudioUrl" rel="noreferrer noopener" target="_blank">@localizer["VoiceProfile.QuestionAudio"]</a>
+						@if (!question.UsesKeypad && HostedVoiceProfiles.RecognitionTerms(profile, profileSite, question.Key, previewTime) is { Length: > 0 } terms)
+						{
+							<p>@localizer["VoiceProfile.Keyterms"] <span>@string.Join(", ", terms)</span></p>
+						}
+						@if (!question.UsesKeypad && HostedVoiceProfiles.OmittedRecognitionTerms(profile, profileSite, question.Key, previewTime) is { Length: > 0 } omitted)
+						{
+							<p>@localizer["VoiceReview.Omitted"] <span>@string.Join(", ", omitted)</span></p>
+						}
+						@if (question.Settings is { } settings)
+						{
+							<dl class="m-t-sm">
+								<dt>@localizer["VoiceProfile.OutputField"]</dt><dd><code>@(settings.Field ?? question.Key)</code></dd>
+								<dt>@localizer["VoiceProfile.AnswerFormat"]</dt><dd>@localizer["VoiceProfile.Format." + settings.AnswerKind]</dd>
+								<dt>@localizer["VoiceProfile.Timeout"]</dt><dd>@question.ResponseSeconds</dd>
+								<dt>@localizer["VoiceProfile.QuestionRetries"]</dt><dd>@question.ResponseRetries</dd>
+							</dl>
+							<ul>
+								@if (settings.ConfirmAnswer) { <li>@localizer["VoiceProfile.ConfirmAnswer"]</li> }
+								@if (settings.AllowUnknown) { <li>@localizer["VoiceProfile.AllowUnknown"]</li> }
+								@if (settings.AllowSkip) { <li>@localizer["VoiceProfile.AllowSkip"]</li> }
+								@foreach (var rule in settings.Branches ?? [])
+								{
+									<li>
+										@if (rule.Outcome != null) { @localizer["VoiceProfile.Outcome." + rule.Outcome] }
+										else { <code>@rule.Value</code> }
+										→ <code>@rule.Destination</code>
+									</li>
+								}
+							</ul>
+						}
 						@if (question.UsesKeypad)
 						{
 							<ul>
 								@foreach (var choice in question.Choices)
 								{
-									<li><kbd>@choice.Digit</kbd> @choice.Label → <code>@choice.Destination</code></li>
+									var destination = question.Settings is { } design ? HostedVoiceBranches.Destination(profile, index,
+										new(question.Key, question.Label, choice.Digit, null,
+											Value: HostedVoiceValues.Normalize(choice.Value ?? choice.Digit, design.AnswerKind, profile.Language),
+											Outcome: design.ConfirmAnswer ? HostedVoiceOutcomes.Confirmed : HostedVoiceOutcomes.Answered)) : HostedVoiceBranches.Next(profile, index, choice.Digit);
+									<li><kbd>@choice.Digit</kbd> @choice.Label <code>@choice.Value</code> → <code>@destination</code></li>
 								}
 							</ul>
 						}
@@ -48,3 +122,126 @@
 		</div></section>
 	}
 </div>
+
+@if (ViewBag.Publication is Resgrid.Model.HostedVoicePublicationPreview publication)
+{
+	<div class="wrapper wrapper-content">
+		<h3>@localizer["VoiceReview.Differences"]</h3>
+		<ul>
+		@foreach (var difference in publication.Differences)
+		{
+			<li>@difference.Profile · @difference.Language · @localizer["VoiceReview." + difference.Change]</li>
+		}
+		</ul>
+		<h3>@localizer["VoiceReview.Routes"]</h3>
+		@if (visible.Any(profile => profile.HasGuidedQuestions))
+		{
+			<section id="guided-simulator" class="m-b-md" aria-label="@localizer["VoiceReview.Simulator"]">
+				<h4>@localizer["VoiceReview.Simulator"]</h4>
+				<label>@localizer["VoiceProfile.Title"]
+					<select class="form-control" id="guided-simulator-profile">
+						@foreach (var profile in visible.Where(item => item.HasGuidedQuestions))
+						{
+							<option value="@HostedVoiceProfiles.EditorId(profile)">@HostedVoiceProfiles.EditorId(profile) · @profile.Language</option>
+						}
+					</select>
+				</label>
+				<button type="button" class="btn btn-white" id="guided-simulator-reset">@localizer["VoiceReview.Restart"]</button>
+				<p id="guided-simulator-current" class="m-t-sm" aria-live="polite"></p>
+				<div id="guided-simulator-choices"></div>
+				<ol id="guided-simulator-path"></ol>
+			</section>
+		}
+		<table class="table">
+			<thead><tr><th>@localizer["VoiceProfile.Title"]</th><th>@localizer["VoiceProfile.Label"]</th><th>@localizer["VoiceReview.Input"]</th><th>@localizer["VoiceReview.Destination"]</th></tr></thead>
+			<tbody>
+			@foreach (var step in publication.Routes)
+			{
+				<tr><td>@step.Profile</td><td>@step.Question</td><td>@step.Input</td><td>@step.Destination</td></tr>
+			}
+			</tbody>
+		</table>
+		<h3>@localizer["VoiceReview.Approve"]</h3>
+		@foreach (var language in Model.Profiles.Select(entry => entry.Language).Distinct())
+		{
+			var receipt = publication.Reviews.FirstOrDefault(entry => entry.Language == language);
+			if (receipt != null)
+			{
+				<p>@language · @receipt.ReviewedOnUtc.ToString("g") · @receipt.ReviewerId</p>
+			}
+			else
+			{
+				<form method="post" asp-action="ApproveVoiceProfileLanguage">
+					<input type="hidden" name="language" value="@language" />
+					<input type="hidden" name="digest" value="@Model.ReviewDigest" />
+					<button class="btn btn-white" type="submit">@localizer["VoiceReview.Approve"] · @language</button>
+				</form>
+			}
+		}
+	</div>
+}
+
+@section Scripts {
+	@if (ViewBag.Publication is HostedVoicePublicationPreview preview && visible.Any(profile => profile.HasGuidedQuestions))
+	{
+		<script>
+			(() => {
+				const routes = @Json.Serialize(preview.Routes.Select(step => new {
+					profile = step.Profile, question = step.Question, input = step.Input, destination = step.Destination,
+					retries = step.Retries, timeoutSeconds = step.TimeoutSeconds, field = step.Field, outcome = step.Outcome,
+					choice = step.Input == step.Outcome ? localizer["VoiceProfile.Outcome." + step.Outcome].Value : step.Input
+				}));
+				const labels = @Json.Serialize(new {
+					dispatcher = localizer["IntakeHistory.dispatcher"].Value,
+					finish = localizer["VoiceReview.Finish"].Value,
+					retry = localizer["VoiceProfile.QuestionRetries"].Value,
+					time = localizer["VoiceProfile.Timeout"].Value
+				});
+				const profile = document.getElementById('guided-simulator-profile');
+				const current = document.getElementById('guided-simulator-current');
+				const choices = document.getElementById('guided-simulator-choices');
+				const path = document.getElementById('guided-simulator-path');
+				let attempt = 0;
+				let answerSeconds = 0;
+				function show(question) {
+					choices.replaceChildren();
+					const available = routes.filter(item => item.profile === profile.value && item.question === question);
+					current.textContent = labels[question] ?? question ?? '';
+					for (const option of available) {
+						const choice = document.createElement('button');
+						choice.type = 'button';
+						choice.className = 'btn btn-default m-r-sm m-b-sm';
+						choice.textContent = option.choice;
+						choice.addEventListener('click', () => {
+							const failed = ['TimedOut', 'Invalid', 'Unconfirmed', 'RecognitionFailed'].includes(option.outcome);
+							answerSeconds += option.timeoutSeconds;
+							const entry = document.createElement('li');
+							if (failed && attempt < option.retries) {
+								attempt++;
+								entry.textContent = option.question + ' · ' + option.choice + ' · ' + labels.retry + ' ' + attempt + ' · ' + labels.time + ' ' + answerSeconds;
+								path.append(entry);
+								show(question);
+								return;
+							}
+							entry.textContent = (option.field ?? option.question) + ' · ' + option.choice + ' → ' +
+								(labels[option.destination] ?? option.destination) + ' · ' + labels.time + ' ' + answerSeconds;
+							path.append(entry);
+							attempt = 0;
+							show(option.destination);
+						});
+						choices.append(choice);
+					}
+				}
+				function restart() {
+					path.replaceChildren();
+					attempt = 0;
+					answerSeconds = 0;
+					show(routes.find(item => item.profile === profile.value)?.question);
+				}
+				profile.addEventListener('change', restart);
+				document.getElementById('guided-simulator-reset').addEventListener('click', restart);
+				restart();
+			})();
+		</script>
+	}
+}

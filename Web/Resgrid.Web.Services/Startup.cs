@@ -48,7 +48,6 @@ using Microsoft.EntityFrameworkCore;
 using static OpenIddict.Abstractions.OpenIddictConstants;
 //using OpenTelemetry.Metrics;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using System.Security.Cryptography.X509Certificates;
 using Microsoft.AspNetCore.Authentication;
 using Sentry.Extensibility;
 using Resgrid.Web.ServicesCore.Middleware;
@@ -173,7 +172,34 @@ namespace Resgrid.Web.ServicesCore
 				.AddTokenProvider<ResgridAuthenticatorTokenProvider>(TokenOptions.DefaultAuthenticatorProvider)
 				.AddClaimsPrincipalFactory<ClaimsPrincipalFactory<Model.Identity.IdentityUser, Model.Identity.IdentityRole>>();
 
-			services.AddCors();
+			services.AddCors(options =>
+			{
+				// Global API CORS policy: configured Resgrid hosts, sibling apps and ApiConfig.CorsAllowedOrigins.
+				options.AddDefaultPolicy(policy => policy
+					.AllowAnyMethod()
+					.AllowAnyHeader()
+					.SetIsOriginAllowed(CorsHelper.IsAllowedOrigin)
+					.AllowCredentials());
+
+				// Anonymous public changelog / snapshot CORS: GET/HEAD/OPTIONS only, never credentialed.
+				options.AddPolicy("ReleaseNotesPublic", policy => policy
+					.WithMethods("GET", "HEAD", "OPTIONS")
+					.AllowAnyHeader()
+					.SetIsOriginAllowed(origin =>
+					{
+						var configured = ReleaseNotesConfig.AllowedPublicOrigins;
+						if (!string.IsNullOrWhiteSpace(configured))
+						{
+							foreach (var entry in configured.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+							{
+								if (string.Equals(entry, origin, StringComparison.OrdinalIgnoreCase))
+									return true;
+							}
+							return false;
+						}
+						return CorsHelper.IsAllowedOrigin(origin);
+					}));
+			});
 
 			// v4 controllers (Admin Assist, Checklists, Inventory, Work Orders) take IStringLocalizer<T>. Without this
 			// registration none of them can be constructed and every request to them fails with a 500.
@@ -226,7 +252,8 @@ namespace Resgrid.Web.ServicesCore
 				.AddCheck("self", () => Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckResult.Healthy("API process is responsive."), tags: new[] { "live" })
 				.AddCheck<Resgrid.Web.Services.Health.SqlDatabaseHealthCheck>("database", tags: new[] { "full" })
 				.AddCheck<Resgrid.Web.Services.Health.RedisHealthCheck>("redis", tags: new[] { "full" })
-				.AddCheck<Resgrid.Web.Services.Health.TtsServiceHealthCheck>("tts_service", tags: new[] { "full" });
+				.AddCheck<Resgrid.Web.Services.Health.TtsServiceHealthCheck>("tts_service", tags: new[] { "full" })
+				.AddCheck<Resgrid.Web.Services.Health.HostedDispatchHealthCheck>("hosted_dispatch_configuration", tags: new[] { "full" });
 
 			services.Configure<IpRateLimitOptions>(Configuration.GetSection("IpRateLimiting"));
 			services.AddSingleton<IIpPolicyStore, MemoryCacheIpPolicyStore>();
@@ -238,14 +265,18 @@ namespace Resgrid.Web.ServicesCore
 			services.AddSwaggerGenNewtonsoftSupport();
 			services.ConfigureSwaggerGen(ConfigureSwagger);
 
-			services.AddSignalR(hubOptions =>
+			var signalr = services.AddSignalR(hubOptions =>
 			{
 				hubOptions.EnableDetailedErrors = true;
 				hubOptions.AddFilter<Resgrid.Web.Services.Middleware.SessionValidationHubFilter>();
-			}).AddStackExchangeRedis(CacheConfig.RedisConnectionString, options =>
-			{
-				options.Configuration.ChannelPrefix = $"{Config.SystemBehaviorConfig.GetEnvPrefix()}resgrid-evt-sr";
 			});
+			Resgrid.Web.Helpers.SignalRRedisBackplaneExtensions.AddResilientStackExchangeRedis(
+				signalr,
+				CacheConfig.RedisConnectionString,
+				options =>
+				{
+					options.Configuration.ChannelPrefix = StackExchange.Redis.RedisChannel.Literal($"{Config.SystemBehaviorConfig.GetEnvPrefix()}resgrid-evt-sr");
+				});
 
 			services.Configure<ForwardedHeadersOptions>(options =>
 				Resgrid.Web.Helpers.ForwardedHeadersSetup.Configure(options, WebConfig.IngressProxyNetwork, WebConfig.IngressProxyNetworkCidr));
@@ -669,8 +700,7 @@ namespace Resgrid.Web.ServicesCore
 					// Accept anonymous clients (i.e clients that don't send a client_id).
 					options.AcceptAnonymousClients();
 
-					options.AddEncryptionCertificate(new X509Certificate2(Convert.FromBase64String(OidcConfig.EncryptionCert)));
-					options.AddSigningCertificate(new X509Certificate2(Convert.FromBase64String(OidcConfig.SigningCert)));
+					Resgrid.Web.Services.Helpers.OidcServerCertificates.AddConfiguredCertificates(options);
 
 					//options.AddEncryptionKey(new SymmetricSecurityKey(
 					//	Convert.FromBase64String(OidcConfig.Key)));
@@ -761,7 +791,8 @@ namespace Resgrid.Web.ServicesCore
 			services.AddScoped<HostedDispatchVoiceCallFlow>();
 			services.AddScoped<HostedDispatchVoiceReplies>();
 			services.AddScoped<HostedDispatchVoiceCaptions>();
-			services.AddSingleton<DeepgramDispatchRecognizer>();
+			services.AddScoped<DeepgramDispatchRecognizer>();
+			services.AddSingleton<HostedDispatchProviderCapacity>();
 			services.AddHttpClient<AzureDispatchSpeech>().ConfigurePrimaryHttpMessageHandler(() => new System.Net.Http.HttpClientHandler { AllowAutoRedirect = false });
 			services.AddScoped<IDispatcherInboundTextHandler, DispatcherInboundTextHandler>();
 			this.Services = services;
@@ -912,22 +943,26 @@ namespace Resgrid.Web.ServicesCore
 				context => context.Request.Path.StartsWithSegments("/api/Twilio", StringComparison.OrdinalIgnoreCase),
 				twilioApp => twilioApp.UseTwilioRequestValidation());
 
-			//app.UseCors("_resgridWebsiteAllowSpecificOrigins");
-			// global cors policy: the configured Resgrid base hosts, their subdomains, sibling apps
-			// under the same parent domain (dispatch.resgrid.com alongside api.resgrid.com) and any
-			// extra origins in ApiConfig.CorsAllowedOrigins. See Resgrid.Config.CorsHelper.
-			app.UseCors(x => x
-				.AllowAnyMethod()
-				.AllowAnyHeader()
-				.SetIsOriginAllowed(CorsHelper.IsAllowedOrigin)
-				.AllowCredentials()); // allow credentials
-
 			app.UseWebSockets();
 			app.UseRouting();
+			app.UseCors();
 			app.UseStaticFiles();
+			app.UseIpRateLimiting();
 
-			app.UseAuthentication();
-			app.UseMiddleware<Resgrid.Web.Services.Middleware.SessionValidationMiddleware>();
+			static bool IsAnonymousOrMachineReleaseNotesPath(PathString path) =>
+				path.StartsWithSegments("/api/v4/ReleaseNotes/Public", StringComparison.OrdinalIgnoreCase) ||
+				path.StartsWithSegments("/api/v4/ReleaseNotes/PublicRelease", StringComparison.OrdinalIgnoreCase) ||
+				path.StartsWithSegments("/api/v4/ReleaseNotes/PublicSnapshot", StringComparison.OrdinalIgnoreCase) ||
+				path.StartsWithSegments("/api/v4/ReleaseNotes/Feed", StringComparison.OrdinalIgnoreCase) ||
+				path.StartsWithSegments("/api/v4/ReleaseNotes/Builds", StringComparison.OrdinalIgnoreCase);
+
+			app.UseWhen(
+				context => !IsAnonymousOrMachineReleaseNotesPath(context.Request.Path),
+				memberApp =>
+				{
+					memberApp.UseAuthentication();
+					memberApp.UseMiddleware<Resgrid.Web.Services.Middleware.SessionValidationMiddleware>();
+				});
 			app.UseAuthorization();
 			// The signed-in user's department for code with no department parameter (its own geocoding account, setting 125).
 			app.Use(async (context, next) =>
@@ -946,8 +981,6 @@ namespace Resgrid.Web.ServicesCore
 
 				c.RoutePrefix = string.Empty;
 			});
-
-			app.UseIpRateLimiting();
 
 			// Deep-probe gate: /health/full runs real SQL/Redis/TTS probes and returns
 			// dependency detail, so it is restricted to trusted monitoring via the

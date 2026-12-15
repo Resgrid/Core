@@ -1,5 +1,8 @@
 ﻿using Autofac;
+using System;
+using System.Net.Http;
 using Resgrid.Model.Providers;
+using Resgrid.Model.Services;
 
 namespace Resgrid.Providers.NumberProvider
 {
@@ -11,7 +14,11 @@ namespace Resgrid.Providers.NumberProvider
 			builder.RegisterType<TextMessageProvider>().As<ITextMessageProvider>().InstancePerLifetimeScope();
 			builder.RegisterType<OutboundVoiceProvider>().As<IOutboundVoiceProvider>().InstancePerLifetimeScope();
 			// Intake SMS conversations (plan §8): texts from the master number with the carrier message id for the delivery log.
-			builder.RegisterType<IntakeSmsProvider>().As<IIntakeSmsProvider>().SingleInstance();
+			const string intakeSmsClient = "IntakeSms";
+			builder.Register(_ => new HttpClient(new SocketsHttpHandler { PooledConnectionLifetime = TimeSpan.FromMinutes(5) }))
+				.Named<HttpClient>(intakeSmsClient).SingleInstance();
+			builder.Register(context => new IntakeSmsProvider(context.ResolveNamed<HttpClient>(intakeSmsClient),
+				context.ResolveOptional<IHostedDispatchUsage>())).As<IIntakeSmsProvider>().InstancePerLifetimeScope();
 			// Dispatcher desk voice (M0324): rings dispatchers' phones and redirects held callers; no message content, so no ADP decorator.
 			builder.RegisterType<DispatcherVoiceProvider>().As<IDispatcherVoiceProvider>().InstancePerLifetimeScope();
 			builder.RegisterType<VoiceRecordingProvider>().As<IVoiceRecordingProvider>().InstancePerLifetimeScope();

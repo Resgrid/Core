@@ -25,15 +25,18 @@ namespace Resgrid.Services
 		private readonly IDispatcherPresencesRepository _presencesRepository;
 		private readonly IUserProfileService _userProfileService;
 		private readonly IDepartmentSettingsService _departmentSettingsService;
+		private readonly IDispatcherPresenceService _presence;
 
 		public DispatcherVoiceService(IDispatcherVoiceProvider voiceProvider, IDispatcherRoutingService routingService,
-			IDispatcherPresencesRepository presencesRepository, IUserProfileService userProfileService, IDepartmentSettingsService departmentSettingsService)
+			IDispatcherPresencesRepository presencesRepository, IUserProfileService userProfileService, IDepartmentSettingsService departmentSettingsService,
+			IDispatcherPresenceService presence = null)
 		{
 			_voiceProvider = voiceProvider;
 			_routingService = routingService;
 			_presencesRepository = presencesRepository;
 			_userProfileService = userProfileService;
 			_departmentSettingsService = departmentSettingsService;
+			_presence = presence;
 		}
 
 		public string QueueNameFor(DispatcherQueueItem item) => "rgdesk-" + item?.DispatcherQueueItemId;
@@ -123,6 +126,8 @@ namespace Resgrid.Services
 					   DispatcherPresenceService.NormalizePhone(await _departmentSettingsService.GetTextToCallNumberForDepartmentAsync(departmentId));
 			if (from == null)
 				return DispatcherDeskResult<DispatcherQueueItem>.Fail(DispatcherDeskErrors.ChannelUnavailable, "The department has no number to call from.");
+			if (_presence != null && await _presence.IsExternallyVoiceBusyAsync(departmentId, userId, UtcNow()))
+				return DispatcherDeskResult<DispatcherQueueItem>.Fail(DispatcherDeskErrors.ChannelUnavailable);
 
 			// The dispatcher takes the item first (an offer to them, or the queue), so nobody else is offered it while their phone rings.
 			var acquiredNow = false;

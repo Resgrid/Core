@@ -11,6 +11,7 @@ using Moq;
 using Newtonsoft.Json;
 using NUnit.Framework;
 using Resgrid.Model;
+using Resgrid.Model.Academy;
 using Resgrid.Model.Lms;
 using Resgrid.Model.Providers;
 

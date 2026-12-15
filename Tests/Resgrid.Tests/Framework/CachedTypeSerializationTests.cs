@@ -46,6 +46,28 @@ namespace Resgrid.Tests.Framework
 			typeof(VisibilityPayloadUnits), typeof(VisibilityPayloadUsers), typeof(WeatherAlertSeverityCounts)
 		};
 
+		// ProtoBuf-serialized department settings and policy contracts (stored via ObjectSerialization).
+		// DispatchRenotifyConfig is intentionally excluded because its non-zero defaults are documented as zero-clamped on read.
+		private static readonly Type[] SerializedSettingRootTypes =
+		{
+			typeof(CallNumberingConfig), typeof(DepartmentModuleSettings), typeof(Resgrid.Model.AdminAssist.DepartmentOperatingProfile),
+			typeof(DepartmentSecurityPolicy), typeof(DepartmentSuppressStaffingInfo), typeof(DepartmentTerminologyConfig),
+			typeof(DestinationSuggestionConfig), typeof(DispatcherDeskConfig), typeof(DispatchRecommendationConfig),
+			typeof(DispatchResponseCodesConfig), typeof(DocumentNumberingConfig), typeof(EmailCallUnitDispatchConfig),
+			typeof(EmailCallUpdateConfig), typeof(EmailLabeledFieldsConfig), typeof(GroupDispatchScopeConfig),
+			typeof(KnowledgeSettings), typeof(LearningRequirementSettings), typeof(MappingNavigationConfig),
+			typeof(MappingProviderOverrides), typeof(NewCallFieldPolicy), typeof(OfflineMapPacksConfig),
+			typeof(PersonnelListStatusOrderSetting), typeof(ProtocolLibrarySettings), typeof(RecordsDisclosureConfig),
+			typeof(RecordsNumberingConfig), typeof(RecordsRetentionPolicy), typeof(RecordsSearchConfig),
+			typeof(ShiftStaffingAutomationConfig), typeof(ShiftTradeApproverSettings), typeof(TrainingRecordSettings),
+			typeof(UnitStatusThresholds), typeof(UnitTypeCallStatusOverrideSetting), typeof(VacancyDeliveryPolicy),
+			typeof(WellnessSettings),
+			typeof(Resgrid.Model.Lms.LmsCeReportingSettings), typeof(Resgrid.Model.Lms.LmsProgramSettings),
+			typeof(Resgrid.Model.Lms.LmsSkillSettings), typeof(Resgrid.Model.Lms.LmsStandardsSettings),
+			typeof(Resgrid.Model.Onboarding.DepartmentImportConfig), typeof(Resgrid.Model.Roster.ShiftRosterPolicy),
+			typeof(Resgrid.Model.Security.DepartmentStepUpPolicy), typeof(Resgrid.Model.ShiftNotifications.ShiftNotificationPolicy)
+		};
+
 		/// <summary>
 		/// Walks every [ProtoMember] reachable from a cached root. A class without [ProtoContract] makes the cache write
 		/// throw ("Type is not expected, and no contract can be inferred" / "No serializer for type ... is available"), which
@@ -55,6 +77,19 @@ namespace Resgrid.Tests.Framework
 		/// </summary>
 		[TestCaseSource(nameof(CachedRootTypes))]
 		public void CachedType_EveryTypeInTheGraphIsProtobufSafe(Type root)
+		{
+			FindProtobufGraphProblems(root)
+				.Should().BeEmpty($"{root.Name} is cached through ICacheProvider, which serializes it with protobuf-net");
+		}
+
+		[TestCaseSource(nameof(SerializedSettingRootTypes))]
+		public void SerializedSettingType_EveryTypeInTheGraphIsProtobufSafe(Type root)
+		{
+			FindProtobufGraphProblems(root)
+				.Should().BeEmpty($"{root.Name} is serialized with ObjectSerialization (protobuf-net)");
+		}
+
+		private static List<string> FindProtobufGraphProblems(Type root)
 		{
 			var problems = new List<string>();
 			var seen = new HashSet<Type>();
@@ -97,7 +132,7 @@ namespace Resgrid.Tests.Framework
 				}
 			}
 
-			problems.Should().BeEmpty($"{root.Name} is cached through ICacheProvider, which serializes it with protobuf-net");
+			return problems;
 		}
 
 		/// <summary>[DefaultValue(true)] on a bool, [DefaultValue(1)] on an int, [DefaultValue((int)X.Y)] on an int or enum.</summary>
@@ -711,6 +746,239 @@ namespace Resgrid.Tests.Framework
 			participation.Members.Single().UserId.Should().Be("user-1");
 			participation.Members.Single().ResponseRate.Should().Be(0.25);
 			participation.Members.Single().ExpiredCertifications.Should().Be(1);
+		}
+
+		[Test]
+		public void DispatchRecommendationConfig_ZeroAgeLimitsSurviveRoundTrip()
+		{
+			var restored = RoundTrip(new DispatchRecommendationConfig
+			{
+				MaxLocationAgeSeconds = 0,
+				PersonnelMaxLocationAgeSeconds = 0,
+				EtaShortlistSize = 0
+			});
+
+			restored.MaxLocationAgeSeconds.Should().Be(0);
+			restored.PersonnelMaxLocationAgeSeconds.Should().Be(0);
+			restored.EtaShortlistSize.Should().Be(0);
+		}
+
+		[Test]
+		public void RecordsConfigs_FalseFlagsAndZeroValuesSurviveRoundTrip()
+		{
+			var search = RoundTrip(new RecordsSearchConfig
+			{
+				IndexNarrative = false,
+				IncludeLegacyHistory = false
+			});
+			search.IndexNarrative.Should().BeFalse();
+			search.IncludeLegacyHistory.Should().BeFalse();
+
+			var numbering = RoundTrip(new RecordsNumberingConfig
+			{
+				NumberAssignment = 0,
+				ResetYearly = false,
+				SequenceWidth = 0,
+				IncludeYear = false
+			});
+			numbering.NumberAssignment.Should().Be(0);
+			numbering.ResetYearly.Should().BeFalse();
+			numbering.SequenceWidth.Should().Be(0);
+			numbering.IncludeYear.Should().BeFalse();
+
+			var disclosure = RoundTrip(new RecordsDisclosureConfig { StatutoryClockDays = 0 });
+			disclosure.StatutoryClockDays.Should().Be(0);
+		}
+
+		[Test]
+		public void DepartmentSecurityPolicy_DisabledDefaultTrueSwitchesSurviveRoundTrip()
+		{
+			var policy = RoundTrip(new DepartmentSecurityPolicy
+			{
+				DepartmentId = 7,
+				AllowPasskeysForLoginMfa = false,
+				AllowPasskeysForAdp = false,
+				AllowResponderApproval = false,
+				AcceptRecentLoginMfaForAdp = false,
+				AcceptRecentUnlockMfaForAdp = false,
+				SharedIdleLockMinutes = 0,
+				SharedShiftHours = 0
+			});
+
+			policy.AllowPasskeysForLoginMfa.Should().BeFalse();
+			policy.AllowPasskeysForAdp.Should().BeFalse();
+			policy.AllowResponderApproval.Should().BeFalse();
+			policy.AcceptRecentLoginMfaForAdp.Should().BeFalse();
+			policy.AcceptRecentUnlockMfaForAdp.Should().BeFalse();
+			policy.SharedIdleLockMinutes.Should().Be(0);
+			policy.SharedShiftHours.Should().Be(0);
+		}
+
+		[Test]
+		public void UnitTypeCallStatusOverride_ZeroAvailableStatusSurvivesRoundTrip()
+		{
+			var restored = RoundTrip(new UnitTypeCallStatusOverrideSetting
+			{
+				Overrides = new List<UnitTypeCallStatusOverride>
+				{
+					new UnitTypeCallStatusOverride
+					{
+						UnitTypeId = 5,
+						DispatchStatus = (int)UnitStateTypes.Available,
+						ReleaseStatus = (int)UnitStateTypes.Available
+					}
+				}
+			});
+
+			var item = restored.Overrides.Should().ContainSingle().Subject;
+			item.UnitTypeId.Should().Be(5);
+			item.DispatchStatus.Should().Be((int)UnitStateTypes.Available);
+			item.ReleaseStatus.Should().Be((int)UnitStateTypes.Available);
+		}
+
+		[Test]
+		public void Call_PersistedFieldsSurviveCacheAndQueueRoundTrip()
+		{
+			var ts = new DateTime(2026, 12, 1, 14, 30, 0, DateTimeKind.Utc);
+			var restored = RoundTrip(new Call
+			{
+				CallId = 99,
+				DepartmentId = 7,
+				IsCritical = true,
+				CompletedNotes = "Cleared",
+				IsPrivateDispatchIntake = true,
+				LastDispatchedOn = ts,
+				IntakeClaimId = "claim-1",
+				ContactName = "Jane Doe",
+				ContactNumber = "555-0100",
+				Public = true,
+				ExternalIdentifier = "CAD-42",
+				ReferenceNumber = "REF-99",
+				CallFormData = "{\"k\":\"v\"}",
+				DispatchOn = ts.AddMinutes(5),
+				HasBeenDispatched = true,
+				DispatchClaimedOn = ts.AddMinutes(2),
+				LinkedCallId = 44,
+				DeletedReason = "Duplicate",
+				DeletedByUserId = "user-1",
+				DeletedOn = ts.AddHours(1),
+				IndoorMapZoneId = "zone-3",
+				IndoorMapFloorId = "floor-2",
+				CheckInTimersEnabled = true,
+				SubjectIdentifiers = "{\"ehr\":\"123\"}",
+				Part2ConsentOnFile = true
+			});
+
+			restored.IsCritical.Should().BeTrue();
+			restored.CompletedNotes.Should().Be("Cleared");
+			restored.IsPrivateDispatchIntake.Should().BeTrue();
+			restored.LastDispatchedOn.Should().Be(ts);
+			restored.IntakeClaimId.Should().Be("claim-1");
+			restored.ContactName.Should().Be("Jane Doe");
+			restored.ContactNumber.Should().Be("555-0100");
+			restored.Public.Should().BeTrue();
+			restored.ExternalIdentifier.Should().Be("CAD-42");
+			restored.ReferenceNumber.Should().Be("REF-99");
+			restored.CallFormData.Should().Be("{\"k\":\"v\"}");
+			restored.DispatchOn.Should().Be(ts.AddMinutes(5));
+			restored.HasBeenDispatched.Should().BeTrue();
+			restored.DispatchClaimedOn.Should().Be(ts.AddMinutes(2));
+			restored.LinkedCallId.Should().Be(44);
+			restored.DeletedReason.Should().Be("Duplicate");
+			restored.DeletedByUserId.Should().Be("user-1");
+			restored.DeletedOn.Should().Be(ts.AddHours(1));
+			restored.IndoorMapZoneId.Should().Be("zone-3");
+			restored.IndoorMapFloorId.Should().Be("floor-2");
+			restored.CheckInTimersEnabled.Should().BeTrue();
+			restored.SubjectIdentifiers.Should().Be("{\"ehr\":\"123\"}");
+			restored.Part2ConsentOnFile.Should().BeTrue();
+		}
+
+		[Test]
+		public void CachedEntities_AdditionalPersistedFieldsSurviveRoundTrip()
+		{
+			var ts = new DateTime(2026, 12, 1, 10, 0, 0, DateTimeKind.Utc);
+
+			var member = RoundTrip(new DepartmentMember
+			{
+				DepartmentMemberId = 1,
+				DepartmentId = 7,
+				UserId = "u1",
+				ExternalSsoId = "oidc|abc",
+				SsoLinkedOn = ts,
+				LastSsoLoginOn = ts.AddHours(1),
+				PasswordLastSetOn = ts.AddDays(-10)
+			});
+			member.ExternalSsoId.Should().Be("oidc|abc");
+			member.SsoLinkedOn.Should().Be(ts);
+			member.LastSsoLoginOn.Should().Be(ts.AddHours(1));
+			member.PasswordLastSetOn.Should().Be(ts.AddDays(-10));
+
+			var group = RoundTrip(new DepartmentGroup
+			{
+				DepartmentGroupId = 2,
+				DepartmentId = 7,
+				Name = "Station 1",
+				What3Words = "filled.count.soap",
+				DispatchToPrinter = true,
+				PrinterData = "{\"printer\":\"1\"}",
+				DispatchToFax = true,
+				FaxNumber = "555-0199"
+			});
+			group.What3Words.Should().Be("filled.count.soap");
+			group.DispatchToPrinter.Should().BeTrue();
+			group.PrinterData.Should().Be("{\"printer\":\"1\"}");
+			group.DispatchToFax.Should().BeTrue();
+			group.FaxNumber.Should().Be("555-0199");
+
+			var state = RoundTrip(new UserState
+			{
+				UserStateId = 3,
+				DepartmentId = 7,
+				UserId = "u1",
+				IsProtected = true
+			});
+			state.IsProtected.Should().BeTrue();
+
+			var user = RoundTrip(new Resgrid.Model.Identity.IdentityUser
+			{
+				Id = "U1",
+				UserName = "alice",
+				AuthenticationGeneration = 4,
+				CredentialsValidAfterUtc = ts,
+				AuthenticationStateChangedOn = ts.AddMinutes(5)
+			});
+			user.AuthenticationGeneration.Should().Be(4);
+			user.CredentialsValidAfterUtc.Should().Be(ts);
+			user.AuthenticationStateChangedOn.Should().Be(ts.AddMinutes(5));
+
+			var profile = RoundTrip(new UserProfile
+			{
+				UserProfileId = 4,
+				UserId = "u1",
+				DoNotRecieveNewsletters = true
+			});
+			profile.DoNotRecieveNewsletters.Should().BeTrue();
+		}
+
+		[Test]
+		public void PersonName_WithNullUserId_SerializesWithoutNullReferenceException()
+		{
+			var restored = RoundTrip(new PersonName { FirstName = "Jane", LastName = "Doe" });
+			restored.UserId.Should().BeNull();
+			restored.FirstName.Should().Be("Jane");
+			restored.LastName.Should().Be("Doe");
+		}
+
+		[Test]
+		public void WarmUpProtobufSerializer_PreparesAllQueuePayloadsWithoutError()
+		{
+			Action warmUp = Resgrid.Model.Helpers.SerializerHelper.WarmUpProtobufSerializer;
+			warmUp.Should().NotThrow();
+			ProtoBuf.Meta.RuntimeTypeModel.Default.GetTypes()
+				.Cast<ProtoBuf.Meta.MetaType>()
+				.Any(x => x.Type == typeof(Resgrid.Model.Queue.CommunicationTestQueueItem))
+				.Should().BeTrue();
 		}
 	}
 }

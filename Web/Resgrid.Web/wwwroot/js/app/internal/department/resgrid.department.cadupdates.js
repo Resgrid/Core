@@ -6,6 +6,8 @@ var resgrid;
 		(function (cadupdates) {
 			// Department → Call Settings → Updates from your CAD: shows the label or pattern box for the chosen call ID source, and the
 			// test box, which posts the page's unsaved settings with a pasted email and shows what Resgrid reads (nothing is created).
+			// "Test this email" on a dispatch email that did not become a call fills the test box with it and runs the test; when its body
+			// was not kept (Advanced Data Protection) it fills the subject only and asks for the body instead.
 			function pick(r, name) {
 				if (!r) return null;
 				if (r[name] !== undefined) return r[name];
@@ -62,9 +64,36 @@ var resgrid;
 					});
 			}
 
+			// Body states (DroppedDispatchEmailBodyStates): 0 empty, 1 kept, 2 shortened, 3 withheld.
+			function testDropped() {
+				var s = window.cadUpdatesStrings || {};
+				var dropped = (s.dropped || [])[parseInt($(this).attr('data-dropped-index'), 10)];
+				if (!dropped)
+					return;
+
+				var withheld = dropped.bodyState === 3;
+				$('#TestSubject').val(dropped.subject || '');
+				$('#TestBody').val(withheld ? '' : (dropped.body || ''));
+
+				var note = withheld ? s.bodyWithheld : dropped.bodyState === 2 ? s.bodyShortened : '';
+				$('#cadUpdatesTestNote').text(note || '').toggle(!!note);
+				$('#cadUpdatesTestResult').hide().empty();
+
+				var header = document.getElementById('cadUpdatesTestHeader');
+				if (header && header.scrollIntoView)
+					header.scrollIntoView();
+
+				if (withheld)
+					$('#TestBody').trigger('focus');
+				else
+					test();
+			}
+
 			$(document).ready(function () {
 				$('#IdSource').on('change', toggleSource);
 				$('#cadUpdatesTest').on('click', test);
+				$('.cad-dropped-test').on('click', testDropped);
+				$('#TestBody').on('input', function () { $('#cadUpdatesTestNote').hide(); });
 				toggleSource();
 			});
 		})(cadupdates = department.cadupdates || (department.cadupdates = {}));

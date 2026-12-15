@@ -141,6 +141,50 @@ namespace Resgrid.Tests.Framework
 			result.Name.Should().NotContain(token);
 		}
 
+		[TestCase("/api/Twilio/IncomingMessage")]
+		[TestCase("/api/SignalWire/Receive")]
+		public void Sms_webhook_telemetry_omits_query_and_form_data(string path)
+		{
+			var transaction = new SentryTransaction($"GET {path}?Body=report", "http.server")
+			{
+				Request = new SentryRequest
+				{
+					Url = $"https://resgrid.example{path}?Body=report",
+					QueryString = "Body=report",
+					Data = "OPEN ABCDEF 123456"
+				}
+			};
+
+			var result = SentryTransactionFilter.Filter(transaction);
+
+			result.Name.Should().Be($"GET {path}");
+			result.Request.Url.Should().Be($"https://resgrid.example{path}");
+			result.Request.QueryString.Should().BeNull();
+			result.Request.Data.Should().BeNull();
+		}
+
+		[Test]
+		public void RedactEvent_strips_the_query_from_a_method_prefixed_sensitive_transaction_name()
+		{
+			// PR 606 review: event transaction names carry the HTTP method ("GET /api/..."). RedactEvent matched the whole name as a
+			// path, missed the sensitive prefix and kept the caller's number in the query.
+			var sentryEvent = new SentryEvent { TransactionName = "GET /api/Twilio/InboundVoice?From=%2B15551234567" };
+
+			SentryTransactionFilter.RedactEvent(sentryEvent);
+
+			sentryEvent.TransactionName.Should().Be("GET /api/Twilio/InboundVoice");
+		}
+
+		[Test]
+		public void RedactEvent_strips_the_transaction_query_when_the_current_request_is_sensitive()
+		{
+			var sentryEvent = new SentryEvent { TransactionName = "POST Twilio/{action}?From=%2B15551234567" };
+
+			SentryTransactionFilter.RedactEvent(sentryEvent, "/api/Twilio/InboundVoice");
+
+			sentryEvent.TransactionName.Should().Be("POST Twilio/{action}");
+		}
+
 		private static void SetStatus(SentryTransaction transaction, SpanStatus status)
 		{
 			typeof(SentryTransaction)

@@ -1,0 +1,67 @@
+{
+  "id": "cedar-valley-adp",
+  "name": "Cedar Valley Health & EMS",
+  "purpose": "ADP-enabled anonymized showcase department for Advanced Data Protection, Step-Up Reveal, and Pay Data Reporting screenshots.",
+  "covers": ["adp", "pay data reporting", "step-up verification", "protected workflows"],
+  "department": {
+    "type": "EMS",
+    "timeZone": "Pacific Standard Time",
+    "use24HourTime": true,
+    "address": { "address1": "900 Valley Health Way", "city": "Cedar Valley", "state": "CA", "postalCode": "95814", "country": "United States" },
+    "location": [38.5816, -121.4944]
+  },
+  "settings": { "personnelSortOrder": "lastName", "unitsSortOrder": "name", "callsSortOrder": "date", "disableAutoAvailable": true },
+  "groups": [
+    { "name": "Central EMS Base", "type": "station", "location": [38.5816, -121.4944], "address": { "address1": "900 Valley Health Way", "city": "Cedar Valley", "state": "CA", "postalCode": "95814", "country": "United States" } },
+    { "name": "Clinical Quality", "type": "organizational" }
+  ],
+  "roles": [
+    { "name": "Paramedic", "description": "ALS clinician" },
+    { "name": "EMT", "description": "BLS clinician" },
+    { "name": "Field Supervisor", "description": "Operations supervisor" }
+  ],
+  "ranks": [
+    { "name": "Operations Director", "code": "DIR", "color": "#1d4ed8" },
+    { "name": "Supervisor", "code": "SUP", "color": "#0284c7" }
+  ],
+  "people": [
+    { "persona": "admin", "username": "cvadp.nclark", "email": "nclark@cvhealth.example", "first": "Nadia", "last": "Clark", "admin": true, "group": "Central EMS Base", "groupAdmin": true, "roles": ["Field Supervisor", "Paramedic"], "rank": "Operations Director", "status": "available", "staffing": "onShift", "mobile": "9165550111" },
+    { "persona": "officer", "username": "cvadp.omendez", "email": "omendez@cvhealth.example", "first": "Omar", "last": "Mendez", "group": "Central EMS Base", "groupAdmin": true, "roles": ["Field Supervisor"], "rank": "Supervisor", "status": "available", "staffing": "onShift" },
+    { "persona": "member", "username": "cvadp.jwu", "email": "jwu@cvhealth.example", "first": "Jamie", "last": "Wu", "group": "Central EMS Base", "roles": ["Paramedic"], "status": "onScene", "staffing": "onShift", "statusCall": "medical-protected" },
+    { "username": "cvadp.lturner", "email": "lturner@cvhealth.example", "first": "Liam", "last": "Turner", "group": "Central EMS Base", "roles": ["EMT"], "status": "available", "staffing": "onShift" }
+  ],
+  "unitTypes": [{ "name": "ALS Ambulance", "class": "ambulance" }],
+  "units": [
+    { "name": "Medic 10", "type": "ALS Ambulance", "station": "Central EMS Base", "status": "onScene", "statusCall": "medical-protected", "location": [38.5840, -121.4880], "roles": ["Paramedic", "EMT"], "crew": [{ "person": "member", "role": "Paramedic" }, { "person": "Liam Turner", "role": "EMT" }] }
+  ],
+  "callTypes": [{ "name": "Medical Emergency", "class": "medical" }],
+  "calls": [
+    {
+      "key": "medical-protected", "name": "Medical Response - Protected Patient Note", "nature": "62-year-old experiencing acute respiratory distress; history of COPD.",
+      "notes": "Patient DOB and medication list recorded in ePCR.", "type": "Medical Emergency", "priority": "high", "state": "active", "loggedOn": "-15m",
+      "address": "1100 Capitol Mall, Cedar Valley, CA 95814", "location": [38.5790, -121.4910], "number": "26-0801",
+      "contactName": "Taylor Alvarez", "contactNumber": "9165550199",
+      "dispatch": { "units": ["Medic 10"], "people": ["member"] },
+      "callNotes": [{ "by": "member", "text": "Nebulizer treatment started; transporting to Valley Medical Center.", "at": "-5m" }]
+    }
+  ],
+  "messages": [],
+  "notes": [{ "by": "admin", "title": "HIPAA & ADP Handling Policy", "body": "<p>Step-up verification is required before revealing protected patient narratives.</p>", "category": "Compliance" }],
+  "calendar": [],
+  "shifts": [],
+  "contacts": [{ "key": "hospital", "company": "Valley Medical Center", "email": "transfer@valleymed.example", "office": "9165550155" }],
+  "poiCapabilities": ["Trauma Center"],
+  "poiTypes": [{ "name": "Hospitals", "color": "#2563eb", "destination": true, "pois": [{ "name": "Valley Medical Center", "location": [38.5890, -121.4750], "capabilities": ["Trauma Center"] }] }],
+  "protocols": [],
+  "callTemplates": [],
+  "callNoteTemplates": [],
+  "checkInTimers": [],
+  "trainings": [],
+  "documents": [],
+  "security": {
+    "adp": { "enabled": true, "sessionTimeoutMinutes": 15 },
+    "mfa": { "enrolled": ["admin", "officer"] }
+  },
+  "seats": { "workforcePro": "all", "lms": "all" },
+  "flags": { "profile": "all-on" }
+}

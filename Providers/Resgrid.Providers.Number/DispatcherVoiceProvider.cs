@@ -3,7 +3,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Resgrid.Model.Providers;
-using Twilio;
+using Twilio.Clients;
 using Twilio.Rest.Api.V2010.Account;
 using Twilio.Types;
 
@@ -16,6 +16,15 @@ namespace Resgrid.Providers.NumberProvider
 	/// </summary>
 	public class DispatcherVoiceProvider : IDispatcherVoiceProvider
 	{
+		private static ITwilioRestClient CreateClient()
+		{
+			var accountSid = Config.NumberProviderConfig.TwilioAccountSid;
+			var authToken = Config.NumberProviderConfig.TwilioAuthToken;
+			if (string.IsNullOrWhiteSpace(accountSid) || string.IsNullOrWhiteSpace(authToken))
+				return null;
+			return new TwilioRestClient(accountSid, authToken);
+		}
+
 		public async Task<string> PlaceCallAsync(string to, string from, string twimlUrl, string statusCallbackUrl, int timeoutSeconds,
 			CancellationToken cancellationToken = default)
 		{
@@ -30,7 +39,9 @@ namespace Resgrid.Providers.NumberProvider
 
 			try
 			{
-				TwilioClient.Init(Config.NumberProviderConfig.TwilioAccountSid, Config.NumberProviderConfig.TwilioAuthToken);
+				var client = CreateClient();
+				if (client == null)
+					return null;
 
 				var options = new CreateCallOptions(new PhoneNumber(toNumber), new PhoneNumber(fromNumber))
 				{
@@ -46,7 +57,7 @@ namespace Resgrid.Providers.NumberProvider
 					options.StatusCallbackMethod = "POST";
 				}
 
-				var call = await CallResource.CreateAsync(options);
+				var call = await CallResource.CreateAsync(options, client);
 				return call?.Sid;
 			}
 			catch (Exception ex)
@@ -63,9 +74,11 @@ namespace Resgrid.Providers.NumberProvider
 
 			try
 			{
-				TwilioClient.Init(Config.NumberProviderConfig.TwilioAccountSid, Config.NumberProviderConfig.TwilioAuthToken);
+				var client = CreateClient();
+				if (client == null)
+					return false;
 
-				var call = await CallResource.UpdateAsync(new UpdateCallOptions(callSid) { Url = twiml, Method = "POST" });
+				var call = await CallResource.UpdateAsync(new UpdateCallOptions(callSid) { Url = twiml, Method = "POST" }, client);
 				return call != null;
 			}
 			catch (Exception ex)
@@ -83,9 +96,11 @@ namespace Resgrid.Providers.NumberProvider
 
 			try
 			{
-				TwilioClient.Init(Config.NumberProviderConfig.TwilioAccountSid, Config.NumberProviderConfig.TwilioAuthToken);
+				var client = CreateClient();
+				if (client == null)
+					return false;
 
-				var call = await CallResource.UpdateAsync(new UpdateCallOptions(callSid) { Status = CallResource.UpdateStatusEnum.Completed });
+				var call = await CallResource.UpdateAsync(new UpdateCallOptions(callSid) { Status = CallResource.UpdateStatusEnum.Completed }, client);
 				return call != null;
 			}
 			catch (Exception ex)
@@ -103,8 +118,10 @@ namespace Resgrid.Providers.NumberProvider
 
 			try
 			{
-				TwilioClient.Init(Config.NumberProviderConfig.TwilioAccountSid, Config.NumberProviderConfig.TwilioAuthToken);
-				var call = await CallResource.FetchAsync(callSid).WaitAsync(TimeSpan.FromSeconds(3), cancellationToken);
+				var client = CreateClient();
+				if (client == null)
+					return false;
+				var call = await CallResource.FetchAsync(callSid, client: client).WaitAsync(TimeSpan.FromSeconds(3), cancellationToken);
 				return call?.Status?.ToString() is "completed" or "busy" or "failed" or "no-answer" or "canceled";
 			}
 			catch (Twilio.Exceptions.ApiException error) when (error.Code == 20404)
@@ -124,8 +141,10 @@ namespace Resgrid.Providers.NumberProvider
 
 			try
 			{
-				TwilioClient.Init(Config.NumberProviderConfig.TwilioAccountSid, Config.NumberProviderConfig.TwilioAuthToken);
-				var participant = await Twilio.Rest.Api.V2010.Account.Conference.ParticipantResource.FetchAsync(conferenceSid, callSid)
+				var client = CreateClient();
+				if (client == null)
+					return false;
+				var participant = await Twilio.Rest.Api.V2010.Account.Conference.ParticipantResource.FetchAsync(conferenceSid, callSid, client: client)
 					.WaitAsync(TimeSpan.FromSeconds(3), cancellationToken);
 				return participant?.CallSid == callSid && participant.ConferenceSid == conferenceSid && participant.Hold != true && participant.Muted != true;
 			}
@@ -144,7 +163,9 @@ namespace Resgrid.Providers.NumberProvider
 			var possibleSubmission = false;
 			try
 			{
-				TwilioClient.Init(Config.NumberProviderConfig.TwilioAccountSid, Config.NumberProviderConfig.TwilioAuthToken);
+				var client = CreateClient();
+				if (client == null)
+					return DispatcherAnnouncementSubmission.NotSent;
 				var request = new Twilio.Rest.Api.V2010.Account.Conference.UpdateParticipantOptions(conferenceSid, callSid)
 				{
 					AnnounceUrl = audio, AnnounceMethod = "POST"
@@ -152,7 +173,7 @@ namespace Resgrid.Providers.NumberProvider
 				if (cancellationToken.IsCancellationRequested)
 					return DispatcherAnnouncementSubmission.NotSent;
 				possibleSubmission = true;
-				var participant = await Twilio.Rest.Api.V2010.Account.Conference.ParticipantResource.UpdateAsync(request)
+				var participant = await Twilio.Rest.Api.V2010.Account.Conference.ParticipantResource.UpdateAsync(request, client)
 					.WaitAsync(TimeSpan.FromSeconds(4), cancellationToken);
 				return participant?.CallSid == callSid
 					? DispatcherAnnouncementSubmission.Accepted : DispatcherAnnouncementSubmission.Unconfirmed;
@@ -176,14 +197,16 @@ namespace Resgrid.Providers.NumberProvider
 				return false;
 			try
 			{
-				TwilioClient.Init(Config.NumberProviderConfig.TwilioAccountSid, Config.NumberProviderConfig.TwilioAuthToken);
+				var client = CreateClient();
+				if (client == null)
+					return false;
 				var request = new Twilio.Rest.Api.V2010.Account.Call.CreateStreamOptions(callSid, endpoint)
 				{
 					Parameter1Name = "department", Parameter1Value = departmentId.ToString(System.Globalization.CultureInfo.InvariantCulture),
 					Parameter2Name = "item", Parameter2Value = itemId,
 					Parameter3Name = "challenge", Parameter3Value = challenge
 				};
-				var stream = await Twilio.Rest.Api.V2010.Account.Call.StreamResource.CreateAsync(request)
+				var stream = await Twilio.Rest.Api.V2010.Account.Call.StreamResource.CreateAsync(request, client)
 					.WaitAsync(TimeSpan.FromSeconds(4), cancellationToken);
 				return stream?.CallSid == callSid;
 			}
@@ -200,9 +223,11 @@ namespace Resgrid.Providers.NumberProvider
 
 			try
 			{
-				TwilioClient.Init(Config.NumberProviderConfig.TwilioAccountSid, Config.NumberProviderConfig.TwilioAuthToken);
+				var client = CreateClient();
+				if (client == null)
+					return false;
 
-				return await QueueResource.DeleteAsync(queueSid);
+				return await QueueResource.DeleteAsync(queueSid, client: client);
 			}
 			catch (Exception ex)
 			{

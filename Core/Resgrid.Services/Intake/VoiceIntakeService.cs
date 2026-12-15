@@ -88,9 +88,15 @@ namespace Resgrid.Services.Intake
 			return Route(routing, VoiceIntakeRoutes.Intake, null);
 		}
 
-		public async Task<VoiceIntakeRouting> CheckVoiceEntryAsync(DepartmentPhoneNumber number, string fromNumber, DateTime nowUtc)
+		public Task<VoiceIntakeRouting> CheckVoiceEntryAsync(DepartmentPhoneNumber number, string fromNumber, DateTime nowUtc) =>
+			CheckEntryAsync(number, fromNumber, nowUtc, memberMenu: true);
+
+		public Task<VoiceIntakeRouting> CheckPublicVoiceEntryAsync(DepartmentPhoneNumber number, string fromNumber, DateTime nowUtc) =>
+			CheckEntryAsync(number, fromNumber, nowUtc, memberMenu: false);
+
+		private async Task<VoiceIntakeRouting> CheckEntryAsync(DepartmentPhoneNumber number, string fromNumber, DateTime nowUtc, bool memberMenu)
 		{
-			var routing = await CheckVoiceCallerAsync(number, fromNumber, nowUtc);
+			var routing = await CheckVoiceCallerAsync(number, fromNumber, nowUtc, memberMenu);
 			if (routing.Route != VoiceIntakeRoutes.PublicVoice)
 				return routing;
 
@@ -102,7 +108,7 @@ namespace Resgrid.Services.Intake
 			return routing;
 		}
 
-		private async Task<VoiceIntakeRouting> CheckVoiceCallerAsync(DepartmentPhoneNumber number, string fromNumber, DateTime nowUtc)
+		private async Task<VoiceIntakeRouting> CheckVoiceCallerAsync(DepartmentPhoneNumber number, string fromNumber, DateTime nowUtc, bool memberMenu = true)
 		{
 			if (number == null)
 				return new VoiceIntakeRouting { Route = VoiceIntakeRoutes.NumberInactive, Reason = "NoNumber" };
@@ -115,7 +121,7 @@ namespace Resgrid.Services.Intake
 				return Route(routing, VoiceIntakeRoutes.NumberInactive, "NumberNotActive");
 
 			// Members keep the IVR on their department's number, in that department (not the one their profile defaults to).
-			var memberUserId = await MemberUserIdAsync(number.DepartmentId, fromNumber);
+			var memberUserId = memberMenu ? await MemberUserIdAsync(number.DepartmentId, fromNumber) : null;
 			if (memberUserId != null)
 			{
 				routing.Route = VoiceIntakeRoutes.MemberMenu;

@@ -281,6 +281,7 @@ namespace Resgrid.Services
 			builder.RegisterType<DepartmentApiKeysService>().As<IDepartmentApiKeysService>().InstancePerLifetimeScope();
 			builder.RegisterType<SystemOperationsService>().As<ISystemOperationsService>().InstancePerLifetimeScope();
 			builder.RegisterType<InboundEmailReceiptsService>().As<IInboundEmailReceiptsService>().InstancePerLifetimeScope();
+			builder.RegisterType<DroppedDispatchEmailsService>().As<IDroppedDispatchEmailsService>().InstancePerLifetimeScope();
 			builder.RegisterType<CallStatusAttributionService>().As<ICallStatusAttributionService>().InstancePerLifetimeScope();
 			builder.RegisterType<CallGroupAssignmentService>().As<ICallGroupAssignmentService>().InstancePerLifetimeScope();
 			builder.RegisterType<PersonnelRolesService>().As<IPersonnelRolesService>().InstancePerLifetimeScope();
@@ -421,7 +422,7 @@ namespace Resgrid.Services
 			builder.RegisterType<Resgrid.Services.Wellness.MemberHealthService>().As<IMemberHealthService>().InstancePerLifetimeScope();
 			// Training T2 LMS courses and assessments, A1 Academy
 			builder.RegisterType<LmsGateService>().As<ILmsGateService>().InstancePerLifetimeScope();
-			builder.RegisterType<LmsEntitlementService>().As<ILmsEntitlementService>().InstancePerLifetimeScope();
+			builder.RegisterType<LmsEntitlementService>().As<ILmsEntitlementService>().As<IAcademyEntitlementService>().InstancePerLifetimeScope();
 			builder.RegisterType<LmsCourseService>().As<ILmsCourseService>().InstancePerLifetimeScope();
 			builder.RegisterType<LmsQuestionBankService>().As<ILmsQuestionBankService>().InstancePerLifetimeScope();
 			builder.RegisterType<LmsLearnerService>().As<ILmsLearnerService>().As<ILmsCourseResults>().InstancePerLifetimeScope();
@@ -438,6 +439,11 @@ namespace Resgrid.Services
 			// Academy A2/A3: major lesson revisions (worker 88), guided tours, "What's new" and the Help-menu search.
 			builder.RegisterType<AcademyManifestUpdateService>().As<IAcademyManifestUpdateService>().InstancePerLifetimeScope();
 			builder.RegisterType<AcademyGuidanceService>().As<IAcademyGuidanceService>().InstancePerLifetimeScope();
+			builder.RegisterType<ReleaseNotes.ReleaseNotesService>().As<Resgrid.Model.ReleaseNotes.IReleaseNotesService>().InstancePerLifetimeScope();
+			builder.RegisterType<ReleaseNotes.ReleaseNotesAdminService>().As<Resgrid.Model.ReleaseNotes.IReleaseNotesAdminService>().InstancePerLifetimeScope();
+			builder.RegisterType<ReleaseNotes.ReleaseNoteSyncService>().AsSelf().InstancePerLifetimeScope();
+			builder.RegisterType<ReleaseNotes.ReleaseCompositionService>().AsSelf().InstancePerLifetimeScope();
+			builder.RegisterType<ReleaseNotes.ReleaseNominationService>().AsSelf().InstancePerLifetimeScope();
 			// Training T3 part 2 (round 4C): annual plan, competency frameworks, training requests, report catalog and its sources,
 			// certification cycles, familiarization credit, credential-status message audiences (worker 94)
 			builder.RegisterType<LmsProgramNotifier>().As<ILmsProgramNotifier>().InstancePerLifetimeScope();
@@ -835,6 +841,7 @@ namespace Resgrid.Services
 			builder.RegisterType<Intake.VoiceIntakeService>().As<IVoiceIntakeService>().InstancePerLifetimeScope();
 			// Voice intake call recording (M0332): started after the caller accepts at the gate, attached to the pending call as a file.
 			builder.RegisterType<Intake.VoiceIntakeRecordingService>().As<IVoiceIntakeRecordingService>().InstancePerLifetimeScope();
+			builder.RegisterType<HostedCarrierRecordingService>().As<IHostedCarrierRecordingService>().InstancePerLifetimeScope();
 			// Intake spam handling (plan §9, M0326): blocked senders, dismiss as spam, screening labels.
 			builder.RegisterType<Intake.IntakeScreeningService>().As<IIntakeScreeningService>().InstancePerLifetimeScope();
 			// Intake SMS conversations (plan §8): one instance serves the desk contract and the intake/worker operations.
@@ -853,6 +860,7 @@ namespace Resgrid.Services
 			builder.RegisterType<HostedDispatchEvidenceRetentionService>().As<IHostedDispatchEvidenceRetentionService>().InstancePerLifetimeScope();
 			builder.RegisterType<HostedDispatchCaptionArchive>().As<IHostedDispatchCaptionArchive>().InstancePerLifetimeScope();
 			builder.RegisterType<HostedDispatchCaseArchive>().As<IHostedDispatchCaseArchive>().InstancePerLifetimeScope();
+			builder.RegisterType<HostedDispatchIntakeHistoryService>().As<IHostedDispatchIntakeHistoryService>().InstancePerLifetimeScope();
 			builder.RegisterType<HostedDispatchLegacyRecordingArchive>().As<IHostedDispatchLegacyRecordingArchive>().InstancePerLifetimeScope();
 			builder.RegisterType<ReviewedSmsDeliveryService>().As<IReviewedSmsDeliveryService>().InstancePerLifetimeScope();
 			builder.RegisterType<ReporterSiteDirectoryService>().As<IReporterSiteDirectoryService>().InstancePerLifetimeScope();
@@ -864,6 +872,7 @@ namespace Resgrid.Services
 			builder.RegisterType<ShiftDispatchersService>().As<IShiftDispatchersService>().InstancePerLifetimeScope();
 			builder.RegisterType<DispatcherDeskNotifier>().As<IDispatcherDeskNotifier>().InstancePerLifetimeScope();
 			builder.RegisterType<DispatcherPresenceService>().As<IDispatcherPresenceService>().InstancePerLifetimeScope();
+			builder.RegisterType<ExternalVoiceOccupancyService>().As<IExternalVoiceOccupancyService>().InstancePerLifetimeScope();
 			builder.RegisterType<DispatcherRoutingService>().As<IDispatcherRoutingService>().InstancePerLifetimeScope();
 			builder.RegisterType<DispatcherBreaksService>().As<IDispatcherBreaksService>().InstancePerLifetimeScope();
 			builder.RegisterType<DispatcherConversationService>().As<IDispatcherConversationService>().InstancePerLifetimeScope();
@@ -871,6 +880,7 @@ namespace Resgrid.Services
 			// The voicemail's pending call: the voice webhook saves it, worker 82 recovers one whose request stopped.
 			builder.RegisterType<DispatcherDeskPendingCalls>().As<IDispatcherDeskPendingCalls>().InstancePerLifetimeScope();
 			builder.RegisterType<DispatcherDeskWorkerService>().As<IDispatcherDeskWorkerService>().InstancePerLifetimeScope();
+			builder.RegisterType<IntakeDeskRecoveryService>().As<IIntakeDeskRecoveryService>().InstancePerLifetimeScope();
 			// Intake text threads reach the desk through this router (intake resolves every IIntakeConversationRouter; none = no desk).
 			builder.RegisterType<DispatcherIntakeConversationRouter>().As<IIntakeConversationRouter>().InstancePerLifetimeScope();
 			builder.RegisterType<RunCardTemplatesService>().As<IRunCardTemplatesService>().InstancePerLifetimeScope();

@@ -231,18 +231,15 @@ namespace Resgrid.Tests.Protocols
 		public async Task A_caller_instruction_goes_over_the_open_sms_thread_and_is_logged_on_the_call()
 		{
 			var h = new CaseHarness();
-			h.Conversations.Setup(x => x.GetForCallAsync(DepartmentId, 55)).ReturnsAsync(new IntakeConversation
-			{
-				IntakeConversationId = "conv1", DepartmentId = DepartmentId, CallId = 55, ChannelType = (int)IntakeChannelTypes.Sms, State = (int)IntakeConversationStates.Open
-			});
-			h.Conversations.Setup(x => x.SendDispatcherMessageAsync(DepartmentId, "conv1", "dispatcher", It.IsAny<string>(), It.IsAny<CancellationToken>()))
+			h.Conversations.Setup(x => x.GetOpenSmsForCallAsync(DepartmentId, 55, It.IsAny<CancellationToken>())).ReturnsAsync([SmsThread("conv1")]);
+			h.Conversations.Setup(x => x.SendProtocolInstructionAsync(DepartmentId, 55, "conv1", "dispatcher", It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
 				.ReturnsAsync(IntakeConversationActionResults.Done);
 
 			var sent = await h.Service().SendCallerInstructionAsync(DepartmentId, 55, 70, "airway", "dispatcher");
 
 			sent.Outcome.Should().Be(ProtocolCaseUpdateOutcomes.Done);
-			h.Conversations.Verify(x => x.SendDispatcherMessageAsync(DepartmentId, "conv1", "dispatcher", "Tilt the head back and look for breathing.", It.IsAny<CancellationToken>()), Times.Once);
-			CallProtocolCase.Parse(h.WrittenCase).CallerMessages.Should().ContainSingle(m => m.NodeKey == "airway" && m.ByUserId == "dispatcher" && m.Result == "Done");
+			h.Conversations.Verify(x => x.SendProtocolInstructionAsync(DepartmentId, 55, "conv1", "dispatcher", "Tilt the head back and look for breathing.", It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Once);
+			CallProtocolCase.Parse(h.WrittenCase).CallerMessages.Should().ContainSingle(m => m.NodeKey == "airway" && m.ByUserId == "dispatcher" && m.Result == "Done" && m.MessageId != null);
 			h.Audits.Should().ContainSingle(a => a.Type == AuditLogTypes.ProtocolCallerInstructionSent);
 		}
 
@@ -253,20 +250,85 @@ namespace Resgrid.Tests.Protocols
 			(await h.Service().SendCallerInstructionAsync(DepartmentId, 55, 70, "alpha", "dispatcher")).Outcome.Should().Be(ProtocolCaseUpdateOutcomes.NotAnInstruction);
 			(await h.Service().SendCallerInstructionAsync(DepartmentId, 55, 70, "airway", "dispatcher")).Outcome.Should().Be(ProtocolCaseUpdateOutcomes.NoThread);
 
-			h.Conversations.Setup(x => x.GetForCallAsync(DepartmentId, 55)).ReturnsAsync(new IntakeConversation
-			{
-				IntakeConversationId = "conv1", ChannelType = (int)IntakeChannelTypes.Sms, State = (int)IntakeConversationStates.Open, OptedOut = true
-			});
+			var optedOut = SmsThread("conv1");
+			optedOut.OptedOut = true;
+			h.Conversations.Setup(x => x.GetOpenSmsForCallAsync(DepartmentId, 55, It.IsAny<CancellationToken>())).ReturnsAsync([optedOut]);
 			(await h.Service().SendCallerInstructionAsync(DepartmentId, 55, 70, "airway", "dispatcher")).Outcome.Should().Be(ProtocolCaseUpdateOutcomes.OptedOut);
 
-			h.Conversations.Setup(x => x.GetForCallAsync(DepartmentId, 55)).ReturnsAsync(new IntakeConversation
-			{
-				IntakeConversationId = "conv1", ChannelType = (int)IntakeChannelTypes.Email, State = (int)IntakeConversationStates.Open
-			});
+			var email = SmsThread("conv1");
+			email.ChannelType = (int)IntakeChannelTypes.Email;
+			h.Conversations.Setup(x => x.GetOpenSmsForCallAsync(DepartmentId, 55, It.IsAny<CancellationToken>())).ReturnsAsync([email]);
 			(await h.Service().SendCallerInstructionAsync(DepartmentId, 55, 70, "airway", "dispatcher")).Outcome.Should().Be(ProtocolCaseUpdateOutcomes.NoThread, "text only: the SMS thread");
 
-			h.Conversations.Verify(x => x.SendDispatcherMessageAsync(It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+			h.Conversations.Verify(x => x.SendProtocolInstructionAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
 		}
+
+		[Test]
+		public async Task Multiple_open_sms_threads_require_selection_and_send_only_to_the_selected_thread()
+		{
+			var h = new CaseHarness();
+			var first = SmsThread("conv1");
+			var second = SmsThread("conv2");
+			second.ParticipantAddress = "+15555550124";
+			var held = SmsThread("conv3");
+			held.AssignedUserId = "other-dispatcher";
+			var stopped = SmsThread("conv4");
+			stopped.OptedOut = true;
+			h.Conversations.Setup(x => x.GetOpenSmsForCallAsync(DepartmentId, 55, It.IsAny<CancellationToken>()))
+				.ReturnsAsync([first, second, held, stopped]);
+			h.Conversations.Setup(x => x.GetByIdAsync(DepartmentId, "conv2")).ReturnsAsync(second);
+			h.Conversations.Setup(x => x.SendProtocolInstructionAsync(DepartmentId, 55, "conv2", "dispatcher", "Tilt the head back and look for breathing.",
+				It.IsAny<string>(), It.IsAny<CancellationToken>())).ReturnsAsync(IntakeConversationActionResults.Done);
+			var service = h.Service();
+
+			var required = await service.SendCallerInstructionAsync(DepartmentId, 55, 70, "airway", "dispatcher");
+
+			required.Outcome.Should().Be(ProtocolCaseUpdateOutcomes.ThreadSelectionRequired);
+			required.SmsThreads.Select(thread => (thread.ConversationId, thread.MaskedRecipient)).Should().Equal(("conv1", "***0123"), ("conv2", "***0124"));
+			h.Conversations.Verify(x => x.SendProtocolInstructionAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+			h.Audits.Should().BeEmpty();
+
+			var sent = await service.SendCallerInstructionAsync(DepartmentId, 55, 70, "airway", "dispatcher", conversationId: "conv2");
+
+			sent.Outcome.Should().Be(ProtocolCaseUpdateOutcomes.Done);
+			h.Conversations.Verify(x => x.SendProtocolInstructionAsync(DepartmentId, 55, "conv2", "dispatcher", "Tilt the head back and look for breathing.",
+				It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Once);
+			h.Conversations.Verify(x => x.SendProtocolInstructionAsync(DepartmentId, 55, It.Is<string>(id => id != "conv2"), It.IsAny<string>(), It.IsAny<string>(),
+				It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+			h.Audits.Should().ContainSingle(a => a.Type == AuditLogTypes.ProtocolCallerInstructionSent && a.After.Contains("conv2"));
+		}
+
+		[TestCase("another report", ProtocolCaseUpdateOutcomes.NoThread)]
+		[TestCase("another department", ProtocolCaseUpdateOutcomes.NoThread)]
+		[TestCase("closed", ProtocolCaseUpdateOutcomes.NoThread)]
+		[TestCase("email", ProtocolCaseUpdateOutcomes.NoThread)]
+		[TestCase("opted out", ProtocolCaseUpdateOutcomes.OptedOut)]
+		public async Task A_stale_or_invalid_selection_does_not_fall_back_to_a_different_thread(string reason, ProtocolCaseUpdateOutcomes expected)
+		{
+			var h = new CaseHarness();
+			var invalid = SmsThread("selected");
+			switch (reason)
+			{
+				case "another report": invalid.CallId++; break;
+				case "another department": invalid.DepartmentId++; break;
+				case "closed": invalid.State = (int)IntakeConversationStates.Closed; break;
+				case "email": invalid.ChannelType = (int)IntakeChannelTypes.Email; break;
+				case "opted out": invalid.OptedOut = true; break;
+			}
+			h.Conversations.Setup(x => x.GetByIdAsync(DepartmentId, "selected")).ReturnsAsync(invalid);
+			h.Conversations.Setup(x => x.GetOpenSmsForCallAsync(DepartmentId, 55, It.IsAny<CancellationToken>())).ReturnsAsync([SmsThread("other")]);
+
+			var result = await h.Service().SendCallerInstructionAsync(DepartmentId, 55, 70, "airway", "dispatcher", conversationId: "selected");
+
+			result.Outcome.Should().Be(expected);
+			h.Conversations.Verify(x => x.SendProtocolInstructionAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+		}
+
+		private static IntakeConversation SmsThread(string id) => new IntakeConversation
+		{
+			IntakeConversationId = id, DepartmentId = DepartmentId, CallId = 55, ChannelType = (int)IntakeChannelTypes.Sms,
+			State = (int)IntakeConversationStates.Open, ParticipantAddress = "+15555550123", StartedOn = DateTime.UtcNow
+		};
 
 		#endregion
 

@@ -12,7 +12,9 @@ using Resgrid.Config;
 using Resgrid.Model;
 using Resgrid.Model.Repositories;
 using Resgrid.Model.Services;
+using Resgrid.Providers.Claims;
 using Resgrid.Services;
+using Resgrid.Web.Services.Middleware;
 using ApprovalError = Resgrid.Model.HostedDispatchLanguageApprovalError;
 using Scope = Resgrid.Model.HostedDispatchLanguagePurposes;
 
@@ -102,11 +104,83 @@ public sealed class HostedDispatchLanguageApprovalTests
 			_protection.Object, Mock.Of<IDispatcherDeskConfigService>(), _repository.Object, new EncryptionService(), _clock);
 	}
 
+	[Test]
+	public async Task The_failover_grant_lookup_surfaces_a_storage_outage_that_the_plain_lookup_reads_as_no_grant()
+	{
+		// PR 606 review: GetCurrentGrantAsync logs and returns null for every failure, so the voice profile snapshot failover never saw
+		// a fast database error. The failover lookup lets an outage through and still fails closed on anything else.
+		_repository.Setup(r => r.ReadAsync(DepartmentId, It.IsAny<int?>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
+			.ThrowsAsync(new UnreachableDatabaseException());
+		(await _service.GetCurrentGrantAsync(DepartmentId, NumberId, Stop)).Should().BeNull();
+		await FluentActions.Awaiting(() => _service.GetCurrentGrantOrThrowOnOutageAsync(DepartmentId, NumberId, Stop))
+			.Should().ThrowAsync<UnreachableDatabaseException>();
+
+		_repository.Setup(r => r.ReadAsync(DepartmentId, It.IsAny<int?>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
+			.ThrowsAsync(new TimeoutException());
+		(await _service.GetCurrentGrantAsync(DepartmentId, NumberId, Stop)).Should().BeNull();
+		await FluentActions.Awaiting(() => _service.GetCurrentGrantOrThrowOnOutageAsync(DepartmentId, NumberId, Stop))
+			.Should().ThrowAsync<TimeoutException>();
+
+		_repository.Setup(r => r.ReadAsync(DepartmentId, It.IsAny<int?>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
+			.ThrowsAsync(new System.Security.Cryptography.CryptographicException());
+		(await _service.GetCurrentGrantOrThrowOnOutageAsync(DepartmentId, NumberId, Stop)).Should().BeNull();
+	}
+
+	private sealed class UnreachableDatabaseException() : System.Data.Common.DbException("The primary database is unreachable.");
+
 	[TearDown]
 	public void RestoreConfiguration() =>
 		(HostedDispatchLanguageConfig.Enabled, HostedDispatchLanguageConfig.ApprovedDeploymentsJson,
 			HostedDispatchLanguageConfig.ChallengeSigningKey, HostedDispatchLanguageConfig.AzureTranslatorRegion,
 			HostedDispatchLanguageConfig.AzureTranslatorKey) = _previous;
+
+	[Test]
+	public async Task The_owner_can_revoke_a_delegation_after_the_delegate_loses_admin_status()
+	{
+		var member = new DepartmentMember { DepartmentId = DepartmentId, DepartmentMemberId = 88, UserId = "former-admin", IsAdmin = false };
+		_departments.Setup(d => d.GetAllMembersForDepartmentIncludingDeletedAsync(DepartmentId)).ReturnsAsync([member]);
+		_departments.Setup(d => d.GetDepartmentMemberAsync(member.UserId, DepartmentId, true)).ReturnsAsync(member);
+		var active = new HostedDispatchLanguageDelegation(DepartmentId, member.DepartmentMemberId, 1, true, OwnerId, _clock.GetUtcNow().UtcDateTime);
+		_repository.Setup(r => r.ReadLatestDelegationsAsync(DepartmentId, Stop)).ReturnsAsync([active]);
+		var revoked = active with { Revision = 2, Active = false };
+		_repository.Setup(r => r.TryChangeDelegationAsync(revoked, Stop)).ReturnsAsync(true);
+
+		var option = (await _service.DelegatesAsync(Owner, Stop)).Value.Should().ContainSingle().Subject;
+		option.Should().Be(new HostedDispatchLanguageDelegateOption(member.UserId, member.UserId, 1, true));
+		(await _service.ChangeDelegateAsync(Owner, option.UserId, option.Revision, false, Stop)).Error
+			.Should().Be(HostedDispatchLanguageApprovalError.None);
+		(await _service.ChangeDelegateAsync(Owner, option.UserId, option.Revision, true, Stop)).Error
+			.Should().Be(HostedDispatchLanguageApprovalError.InvalidScope);
+	}
+
+	[Test]
+	public async Task A_delegated_administrator_can_approve_but_revocation_suspends_the_provider_grant()
+	{
+		var actor = Owner with { UserId = "delegated-administrator" };
+		var member = new DepartmentMember { DepartmentId = DepartmentId, DepartmentMemberId = 88, UserId = actor.UserId, IsAdmin = true };
+		_departments.Setup(d => d.GetDepartmentMemberAsync(actor.UserId, DepartmentId, true)).ReturnsAsync(member);
+		var active = new HostedDispatchLanguageDelegation(DepartmentId, member.DepartmentMemberId, 1, true, OwnerId, _clock.GetUtcNow().UtcDateTime);
+		HostedDispatchLanguageDelegation current = null;
+		_repository.Setup(r => r.ReadDelegationAsync(DepartmentId, member.DepartmentMemberId, Stop)).ReturnsAsync(() => current);
+		_repository.Setup(r => r.TryAppendAsDelegateAsync(It.IsAny<HostedDispatchLanguageApprovalRow>(), actor.UserId, NumberId, active, Stop))
+			.ReturnsAsync((HostedDispatchLanguageApprovalRow row, string _, string _, HostedDispatchLanguageDelegation _, CancellationToken _) =>
+			{
+				_rows.Add(row);
+				return true;
+			});
+		(await _service.PreviewAsync(actor, Scope.WrittenTranslation, "en", Stop)).Error.Should().Be(HostedDispatchLanguageApprovalError.Forbidden);
+
+		current = active;
+		var preview = await _service.PreviewAsync(actor, Scope.WrittenTranslation, "en", Stop);
+		var result = await _service.ApproveAsync(actor, preview.Value.Challenge, preview.Value.Notice.Acknowledgments.Select(item => item.Key).ToArray(), Stop);
+		result.Value.ActorRole.Should().Be("DelegatedAdministrator");
+		(await _service.GetCurrentGrantAsync(DepartmentId, NumberId, Stop)).Should().NotBeNull();
+		(await _service.HistoryAsync(actor, null, Stop)).Error.Should().Be(HostedDispatchLanguageApprovalError.Forbidden);
+
+		current = active with { Active = false, Revision = 2 };
+		(await _service.GetCurrentGrantAsync(DepartmentId, NumberId, Stop)).Should().BeNull();
+		(await _service.HistoryAsync(Owner, null, Stop)).Value.Should().ContainSingle();
+	}
 
 	[Test]
 	public async Task An_unconfigured_translator_region_cannot_be_approved()
@@ -256,6 +330,71 @@ public sealed class HostedDispatchLanguageApprovalTests
 		HostedDispatchLanguageApprovalActor.FromPrincipal(new ClaimsPrincipal(identity), Owner.Surface).Should().Be(Owner);
 		identity.AddClaim(new Claim("act", "{\"sub\":\"support-principal\"}"));
 		HostedDispatchLanguageApprovalActor.FromPrincipal(new ClaimsPrincipal(identity), Owner.Surface).Should().BeNull();
+	}
+
+	[Test]
+	public void General_Resgrid_user_claims_with_department_name_in_Actor_claim_resolve_actor_on_web_and_api()
+	{
+		var identity = new ClaimsIdentity("Cookies");
+		ClaimsLogic.AddGeneralClaims(identity, "owner", OwnerId, "Managing Member", DepartmentId,
+			"Cedar Valley Fire & Rescue", "owner@example.com", new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc));
+		identity.FindFirst(ClaimTypes.Actor)?.Value.Should().Be("Cedar Valley Fire & Rescue");
+
+		var principal = new ClaimsPrincipal(identity);
+		HostedDispatchLanguageApprovalActor.FromPrincipal(principal, HostedDispatchLanguageApprovalSurface.Web)
+			.Should().Be(new HostedDispatchLanguageApprovalActor(DepartmentId, OwnerId, HostedDispatchLanguageApprovalSurface.Web));
+		HostedDispatchLanguageApprovalActor.FromPrincipal(principal, HostedDispatchLanguageApprovalSurface.Api)
+			.Should().Be(new HostedDispatchLanguageApprovalActor(DepartmentId, OwnerId, HostedDispatchLanguageApprovalSurface.Api));
+	}
+
+	[Test]
+	public void ClaimsIdentity_Actor_impersonation_and_non_interactive_principals_are_rejected()
+	{
+		var delegatedIdentity = new ClaimsIdentity("Cookies")
+		{
+			Actor = new ClaimsIdentity([new Claim(ClaimTypes.PrimarySid, "support-user")], "Cookies")
+		};
+		ClaimsLogic.AddGeneralClaims(delegatedIdentity, "owner", OwnerId, "Managing Member", DepartmentId,
+			"Cedar Valley Fire & Rescue", "owner@example.com", new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc));
+		HostedDispatchLanguageApprovalActor.FromPrincipal(new ClaimsPrincipal(delegatedIdentity), Owner.Surface).Should().BeNull();
+
+		foreach (var claimType in new[] { "act", "impersonator", "impersonated" })
+		{
+			var impersonated = new ClaimsIdentity("Cookies");
+			ClaimsLogic.AddGeneralClaims(impersonated, "owner", OwnerId, "Managing Member", DepartmentId,
+				"Cedar Valley Fire & Rescue", "owner@example.com", new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc));
+			impersonated.AddClaim(new Claim(claimType, "support-user"));
+			HostedDispatchLanguageApprovalActor.FromPrincipal(new ClaimsPrincipal(impersonated), Owner.Surface).Should().BeNull();
+		}
+
+		var apiKeyIdentity = DepartmentApiKeyAuthHandler.BuildIdentity(new DepartmentApiKeyAuthenticationResult
+		{
+			Status = DepartmentApiKeyAuthenticationStatus.Success,
+			ApiKey = new DepartmentApiKey { DepartmentApiKeyId = "key-1", Name = "CAD Sync" },
+			Department = new Department { DepartmentId = DepartmentId, Name = "Cedar Valley Fire & Rescue", ManagingUserId = OwnerId },
+			Scopes = [DepartmentApiKeyScopes.CallsRead]
+		});
+		HostedDispatchLanguageApprovalActor.FromPrincipal(new ClaimsPrincipal(apiKeyIdentity), HostedDispatchLanguageApprovalSurface.Api)
+			.Should().BeNull();
+
+		var serviceAccount = new ClaimsIdentity("SystemApiKey");
+		ClaimsLogic.AddGeneralClaims(serviceAccount, "owner", OwnerId, "Managing Member", DepartmentId,
+			"Cedar Valley Fire & Rescue", "owner@example.com", new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc));
+		serviceAccount.AddClaim(new Claim(ResgridClaimTypes.Data.ServiceAccount, "true"));
+		HostedDispatchLanguageApprovalActor.FromPrincipal(new ClaimsPrincipal(serviceAccount), HostedDispatchLanguageApprovalSurface.Api)
+			.Should().BeNull();
+	}
+
+	[Test]
+	public async Task HasWithdrawalSinceAsync_handles_max_revision_without_overflow()
+	{
+		var seenBeforeRevision = new List<int?>();
+		_repository.Setup(r => r.ReadAsync(DepartmentId, It.IsAny<int?>(), It.IsAny<int>(), Stop))
+			.Callback<int, int?, int, CancellationToken>((_, before, _, _) => seenBeforeRevision.Add(before))
+			.ReturnsAsync([]);
+
+		(await _service.HasWithdrawalSinceAsync(DepartmentId, int.MaxValue - 1, int.MaxValue, Stop)).Should().BeTrue();
+		seenBeforeRevision.Should().Equal([null]);
 	}
 
 	private static void Publish(HostedDispatchLanguageQualification qualification) =>

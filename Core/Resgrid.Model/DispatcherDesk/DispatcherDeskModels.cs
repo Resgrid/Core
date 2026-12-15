@@ -47,7 +47,10 @@ namespace Resgrid.Model
 		StartedLate = 6,
 
 		/// <summary>The break started earlier than planned.</summary>
-		StartedEarly = 7
+		StartedEarly = 7,
+
+		/// <summary>Leaving now removes the last on-duty dispatcher matching one or more declared languages.</summary>
+		LastLanguageMatch = 8
 	}
 
 	public class DispatcherDeskWarning
@@ -69,6 +72,9 @@ namespace Resgrid.Model
 
 		/// <summary>Minutes early or late (StartedEarly / StartedLate).</summary>
 		public int? Minutes { get; set; }
+
+		/// <summary>Languages left with zero available coverage (LastLanguageMatch).</summary>
+		public List<string> Languages { get; set; } = new List<string>();
 	}
 
 	/// <summary>A dispatcher's time on a shift day's dispatch roster.</summary>
@@ -147,6 +153,12 @@ namespace Resgrid.Model
 		public bool HasVoiceEndpoint { get; set; }
 
 		public bool HasActiveVoiceItem { get; set; }
+
+		public bool IsExternalVoiceBusy { get; set; }
+		public bool IsVoiceOccupied => HasActiveVoiceItem || IsExternalVoiceBusy;
+
+		public HashSet<int> DispatchTeamIds { get; set; } = [];
+		public bool DispatchTeamsKnown { get; set; } = true;
 
 		/// <summary>Minutes past the expected return (on break only); 0 when not overdue.</summary>
 		public int OverdueMinutes { get; set; }
@@ -237,6 +249,9 @@ namespace Resgrid.Model
 	/// <summary>A piece of work to put on the desk.</summary>
 	public class DispatcherEnqueueRequest
 	{
+		/// <summary>Set by the private-intake recovery worker for a verified, saved report.</summary>
+		public IntakeDeskRecoveryKinds? IntakeRecoveryKind { get; set; }
+
 		public int DepartmentId { get; set; }
 
 		public DispatcherQueueItemKinds Kind { get; set; }
@@ -251,6 +266,8 @@ namespace Resgrid.Model
 
 		/// <summary>The verified staffed fallback from private-number voice entry. Null for ordinary desk channels.</summary>
 		public string PrivateVoiceFallbackNumber { get; set; }
+
+		public PrivateDispatchSiteRoute PrivateVoiceSite { get; set; }
 
 		/// <summary>The reporter explicitly requested a callback after a verified alternate dial did not connect.</summary>
 		public bool PrivateVoiceCallbackRequested { get; set; }
@@ -338,7 +355,12 @@ namespace Resgrid.Model
 		public bool CanSetReporterLanguage { get; set; }
 
 		public string AvailableLanguageDispatcherName { get; set; }
+
+		public List<DispatcherLanguageCandidate> AvailableLanguageDispatchers { get; set; } = new List<DispatcherLanguageCandidate>();
 	}
+
+	public sealed record DispatcherLanguageCandidate(string UserId, string Name, int MatchWeight,
+		IReadOnlyList<string> SpokenLanguages, IReadOnlyList<string> WrittenLanguages);
 
 	/// <summary>Per-dispatcher desk numbers for a period (desk activity report).</summary>
 	public class DispatcherDeskStats

@@ -38,10 +38,9 @@ namespace Resgrid.Web.Broker.Services
 				return;
 			}
 
-			// Hosted services registered in Startup.ConfigureServices start before Startup.Configure runs, and
-			// Configure is what sets ServiceLocator. The repositories' QueryList builds every query through
-			// ServiceLocator.Current, so a sweep that resolves them earlier gets a QueryList missing every query
-			// with constructor dependencies ("Query ...SelectAllQuery not found."). Wait until the host has started.
+			// Hosted services registered in Startup.ConfigureServices start before Startup.Configure runs
+			// (where crypto configuration is validated and ServiceLocator is wired). Wait until the host has
+			// started before beginning the first migration sweep.
 			if (!await WaitForApplicationStartedAsync(_lifetime, stoppingToken))
 				return;
 

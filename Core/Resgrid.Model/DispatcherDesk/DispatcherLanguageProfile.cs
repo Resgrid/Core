@@ -88,13 +88,26 @@ namespace Resgrid.Model
 		public static int Weight(DispatcherLanguageProfile profile, DispatcherQueueItemKinds channel, string requestedTag)
 		{
 			var requested = Normalize(requestedTag);
+			if (requested == null || profile == null)
+				return 0;
+
+			if (channel == DispatcherQueueItemKinds.PendingCall)
+				return Math.Max(
+					WeightForList(profile.SpokenLanguages, requested),
+					WeightForList(profile.WrittenLanguages, requested));
+
 			var declared = channel switch
 			{
-				DispatcherQueueItemKinds.Voice => profile?.SpokenLanguages,
-				DispatcherQueueItemKinds.Text => profile?.WrittenLanguages,
+				DispatcherQueueItemKinds.Voice => profile.SpokenLanguages,
+				DispatcherQueueItemKinds.Text => profile.WrittenLanguages,
 				_ => null
 			};
-			if (requested == null || declared == null)
+			return WeightForList(declared, requested);
+		}
+
+		private static int WeightForList(IReadOnlyList<string> declared, string requested)
+		{
+			if (declared == null)
 				return 0;
 
 			if (declared.Contains(requested, StringComparer.OrdinalIgnoreCase))
@@ -131,7 +144,7 @@ namespace Resgrid.Model
 			var members = snapshot.Members.Where(member => member.LanguageProfile != null && member.IsOnDuty).ToList();
 			var available = members.Where(member => DispatcherRoutingPolicy.IsRoutable(member, now, config.EffectiveHeartbeatTimeoutMinutes())).ToList();
 			var spoken = config.Routes(DispatcherQueueItemKinds.Voice)
-				? available.Where(member => member.HasVoiceEndpoint && !member.HasActiveVoiceItem).ToList() : [];
+				? available.Where(member => member.HasVoiceEndpoint && !member.IsVoiceOccupied).ToList() : [];
 			var written = config.Routes(DispatcherQueueItemKinds.Text) ? available : [];
 			var scheduled = members.Where(member => member.Duty != null).ToList();
 			var languages = members.SelectMany(member => member.LanguageProfile.SpokenLanguages.Concat(member.LanguageProfile.WrittenLanguages))
@@ -141,6 +154,48 @@ namespace Resgrid.Model
 				CountMatches(written, DispatcherQueueItemKinds.Text, tag),
 				CountMatches(scheduled, DispatcherQueueItemKinds.Voice, tag),
 				CountMatches(scheduled, DispatcherQueueItemKinds.Text, tag))).ToArray();
+		}
+
+		/// <summary>
+		/// Languages whose available spoken or written coverage would drop to zero if <paramref name="leavingUserId"/>
+		/// goes on break, steps away, or signs off. Never blocks; used to surface a non-blocking desk warning.
+		/// </summary>
+		public static IReadOnlyList<string> LastAvailableMatchLanguages(DispatcherDeskSnapshot snapshot, DispatcherDeskConfig config,
+			string leavingUserId, DateTime now)
+		{
+			if (snapshot == null || !snapshot.LanguageCoverageKnown || config == null || string.IsNullOrWhiteSpace(leavingUserId))
+				return [];
+
+			var members = snapshot.Members.Where(member => member.LanguageProfile != null && member.IsOnDuty).ToList();
+			var available = members.Where(member => DispatcherRoutingPolicy.IsRoutable(member, now, config.EffectiveHeartbeatTimeoutMinutes())).ToList();
+			var leaving = available.FirstOrDefault(member => string.Equals(member.UserId, leavingUserId, StringComparison.OrdinalIgnoreCase));
+			if (leaving == null)
+				return [];
+
+			var remaining = available.Where(member => !string.Equals(member.UserId, leavingUserId, StringComparison.OrdinalIgnoreCase)).ToList();
+			var spokenBefore = config.Routes(DispatcherQueueItemKinds.Voice)
+				? available.Where(member => member.HasVoiceEndpoint && !member.IsVoiceOccupied).ToList() : [];
+			var spokenAfter = config.Routes(DispatcherQueueItemKinds.Voice)
+				? remaining.Where(member => member.HasVoiceEndpoint && !member.IsVoiceOccupied).ToList() : [];
+			var writtenBefore = config.Routes(DispatcherQueueItemKinds.Text) ? available : [];
+			var writtenAfter = config.Routes(DispatcherQueueItemKinds.Text) ? remaining : [];
+
+			var languages = leaving.LanguageProfile.SpokenLanguages.Concat(leaving.LanguageProfile.WrittenLanguages)
+				.Distinct(StringComparer.OrdinalIgnoreCase)
+				.OrderBy(tag => tag, StringComparer.OrdinalIgnoreCase);
+
+			var impacted = new List<string>();
+			foreach (var tag in languages)
+			{
+				var losesSpoken = CountMatches(spokenBefore, DispatcherQueueItemKinds.Voice, tag) > 0 &&
+					CountMatches(spokenAfter, DispatcherQueueItemKinds.Voice, tag) == 0;
+				var losesWritten = CountMatches(writtenBefore, DispatcherQueueItemKinds.Text, tag) > 0 &&
+					CountMatches(writtenAfter, DispatcherQueueItemKinds.Text, tag) == 0;
+				if (losesSpoken || losesWritten)
+					impacted.Add(tag);
+			}
+
+			return impacted;
 		}
 
 		private static int CountMatches(IEnumerable<DispatcherDeskMember> members, DispatcherQueueItemKinds channel, string tag) =>

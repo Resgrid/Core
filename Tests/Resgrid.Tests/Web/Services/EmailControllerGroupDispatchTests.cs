@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
+using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Moq;
 using NUnit.Framework;
 using PostmarkDotNet;
@@ -38,6 +39,7 @@ namespace Resgrid.Tests.Web.Services
 		private EmailController _controller;
 		private FakeCallEmailUpdatesRepository _ledger;
 		private Mock<IEmailCallUnitDispatchService> _unitDispatch;
+		private Mock<IDroppedDispatchEmailsService> _dropped;
 
 		private const string Active911Body = @"CALL: Medical Unknown Problems
 ADDR1: 555 MAIN ST
@@ -95,6 +97,10 @@ NARR: 55 YOM";
 			_unitDispatch.Setup(u => u.FillAsync(It.IsAny<Call>(), It.IsAny<int?>(), It.IsAny<CancellationToken>()))
 				.ReturnsAsync((Call call, int? groupId, CancellationToken ct) => call);
 
+			_dropped = new Mock<IDroppedDispatchEmailsService>();
+			_dropped.Setup(d => d.RecordAsync(It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<CallEmailUpdateSources>(), It.IsAny<int>(),
+				It.IsAny<DroppedDispatchEmailReasons>(), It.IsAny<CallEmail>())).ReturnsAsync(true);
+
 			_controller = new EmailController(Mock.Of<IDepartmentSettingsService>(), Mock.Of<INumbersService>(), Mock.Of<ILimitsService>(), calls.Object, _queue.Object,
 				departments.Object, profiles.Object, Mock.Of<ITextCommandService>(), Mock.Of<IActionLogsService>(), Mock.Of<IUserStateService>(),
 				Mock.Of<ICommunicationService>(), Mock.Of<IDistributionListsService>(), Mock.Of<IUsersService>(), Mock.Of<IEmailService>(), groups.Object,
@@ -102,7 +108,7 @@ NARR: 55 YOM";
 				Mock.Of<IDispatchRecommendationService>(), Mock.Of<IFeatureToggleService>(), Mock.Of<Resgrid.Model.AiDispatch.IAiDispatchAdminService>(),
 				Mock.Of<IInboundEmailReceiptsService>(s => s.ClaimAsync(It.IsAny<string>(), It.IsAny<InboundEmailKinds>(), It.IsAny<CancellationToken>()) == Task.FromResult(InboundEmailReceiptClaim.Untracked)),
 				Mock.Of<IIntakeService>(), Mock.Of<Resgrid.Model.Providers.IEmailSender>(), Mock.Of<IDispatcherEmailCallService>(),
-				EmailCallUpdateServices.Create(calls.Object, _ledger, departments: departments.Object, geo: _geo.Object), _unitDispatch.Object);
+				EmailCallUpdateServices.Create(calls.Object, _ledger, departments: departments.Object, geo: _geo.Object), _unitDispatch.Object, _dropped.Object);
 		}
 
 		private static PostmarkInboundMessage GroupEmail(string subject, string textBody, string htmlBody = null)
@@ -132,6 +138,43 @@ NARR: 55 YOM";
 			call.GeoLocationData.Should().Be("41.513334,-76.025467", "an address with no coordinates is placed on the map, as on the department address");
 			call.Dispatches.Should().ContainSingle(d => d.UserId == "member", "only the group's members are dispatched");
 			_queue.Verify(q => q.EnqueueCallBroadcastAsync(It.IsAny<CallQueueItem>(), It.IsAny<CancellationToken>()), Times.Once);
+		}
+
+		[Test]
+		public async Task An_email_the_format_finds_no_call_in_is_recorded_against_the_group_address_and_still_refused()
+		{
+			// Active911 reads only an email whose subject says "active"; this one is turned away with a 403, as before.
+			var email = GroupEmail("Dispatch 9-1-1", Active911Body);
+
+			var status = ((await _controller.Receive(email, CancellationToken.None)) as IStatusCodeActionResult)?.StatusCode;
+
+			status.Should().Be(403, "the answer that stops Postmark is unchanged");
+			_saved.Should().BeEmpty();
+			_dropped.Verify(d => d.RecordAsync(DepartmentId, _group.DepartmentGroupId, CallEmailUpdateSources.GroupDispatchAddress, (int)CallEmailTypes.Active911,
+				DroppedDispatchEmailReasons.FormatFoundNoCall,
+				It.Is<CallEmail>(e => e.Subject == "Dispatch 9-1-1" && e.From == "cad@county.example" && e.MessageId == email.MessageID && e.TextBody == Active911Body)),
+				Times.Once);
+		}
+
+		[Test]
+		public async Task A_dropped_group_email_record_that_fails_never_changes_the_answer()
+		{
+			_dropped.Setup(d => d.RecordAsync(It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<CallEmailUpdateSources>(), It.IsAny<int>(),
+				It.IsAny<DroppedDispatchEmailReasons>(), It.IsAny<CallEmail>())).ThrowsAsync(new TimeoutException("database unavailable"));
+
+			var status = ((await _controller.Receive(GroupEmail("Dispatch 9-1-1", Active911Body), CancellationToken.None)) as IStatusCodeActionResult)?.StatusCode;
+
+			status.Should().Be(403, "a failed record is never a 400, which Postmark would retry for hours");
+		}
+
+		[Test]
+		public async Task A_group_email_that_becomes_a_call_is_not_recorded_as_dropped()
+		{
+			await _controller.Receive(GroupEmail("ACTIVE 9-1-1", Active911Body), CancellationToken.None);
+
+			_saved.Should().ContainSingle();
+			_dropped.Verify(d => d.RecordAsync(It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<CallEmailUpdateSources>(), It.IsAny<int>(),
+				It.IsAny<DroppedDispatchEmailReasons>(), It.IsAny<CallEmail>()), Times.Never);
 		}
 
 		[Test]

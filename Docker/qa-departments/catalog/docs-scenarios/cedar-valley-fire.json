@@ -1,0 +1,294 @@
+{
+  "id": "cedar-valley-fire",
+  "name": "Cedar Valley Fire & Rescue",
+  "purpose": "Flagship anonymized combination fire and EMS department for Core web and all five Omni app screenshots.",
+  "covers": ["core web showcase", "omni apps showcase", "incident command", "custom statuses", "destinations", "shifts", "workforce pro seats", "lms seats"],
+  "department": {
+    "type": "Combination Fire",
+    "timeZone": "Pacific Standard Time",
+    "use24HourTime": true,
+    "address": { "address1": "410 Cedar Ave", "city": "Cedar Valley", "state": "OR", "postalCode": "97401", "country": "United States" },
+    "location": [44.0521, -123.0868]
+  },
+  "settings": {
+    "personnelSortOrder": "group",
+    "unitsSortOrder": "name",
+    "callsSortOrder": "priority",
+    "checkInTimersAutoEnable": true,
+    "disableAutoAvailable": true
+  },
+  "groups": [
+    { "name": "Station 1 - Headquarters", "type": "station", "location": [44.0521, -123.0868], "address": { "address1": "410 Cedar Ave", "city": "Cedar Valley", "state": "OR", "postalCode": "97401", "country": "United States" } },
+    { "name": "Station 2 - Westside", "type": "station", "location": [44.0418, -123.1245], "address": { "address1": "1850 Westbridge Rd", "city": "Cedar Valley", "state": "OR", "postalCode": "97402", "country": "United States" } },
+    { "name": "Operations", "type": "organizational" },
+    { "name": "Hazmat Response Team", "type": "organizational", "parent": "Operations" }
+  ],
+  "roles": [
+    { "name": "Chief Officer", "description": "Command staff and incident commanders" },
+    { "name": "Company Officer", "description": "Captains and Lieutenants" },
+    { "name": "Firefighter", "description": "Interior structural firefighter" },
+    { "name": "Driver/Operator", "description": "Pump and aerial apparatus operator" },
+    { "name": "Paramedic", "description": "Advanced life support clinician" },
+    { "name": "EMT", "description": "Basic life support clinician" },
+    { "name": "Dispatcher", "description": "Communications and dispatch desk" }
+  ],
+  "ranks": [
+    { "name": "Fire Chief", "code": "FC", "color": "#b91c1c" },
+    { "name": "Battalion Chief", "code": "BC", "color": "#c2410c" },
+    { "name": "Captain", "code": "CPT", "color": "#d97706" },
+    { "name": "Lieutenant", "code": "LT", "color": "#0284c7" },
+    { "name": "Firefighter", "code": "FF", "color": "#1d4ed8" }
+  ],
+  "statuses": {
+    "personnel": {
+      "name": "Fire & EMS Responder Statuses",
+      "options": [
+        { "text": "Available", "color": "#16a34a", "base": "available" },
+        { "text": "Responding to Station", "color": "#2563eb", "base": "responding", "destination": "stations", "next": ["On Scene", "Available"] },
+        { "text": "Responding to Scene", "color": "#1d4ed8", "base": "responding", "destination": "calls", "next": ["On Scene", "Available"] },
+        { "text": "On Scene", "color": "#dc2626", "base": "onScene", "note": "optional", "next": ["Returning", "Available"] },
+        { "text": "Returning", "color": "#0d9488", "base": "returning", "next": ["Available"] },
+        { "text": "Not Responding", "color": "#6b7280", "base": "notResponding", "note": "optional" }
+      ]
+    },
+    "staffing": {
+      "name": "Department Staffing Levels",
+      "options": [
+        { "text": "On Shift", "color": "#0d9488", "base": "onShift" },
+        { "text": "Available", "color": "#16a34a", "base": "available" },
+        { "text": "On Call", "color": "#7c3aed", "base": "onCall" },
+        { "text": "Delayed", "color": "#f59e0b", "textColor": "#111827", "base": "delayed" },
+        { "text": "Committed", "color": "#2563eb", "base": "committed" },
+        { "text": "Off Duty", "color": "#6b7280", "base": "offDuty" }
+      ]
+    },
+    "units": [
+      {
+        "name": "Fire Apparatus Statuses",
+        "unitTypes": ["Engine", "Ladder", "Command"],
+        "options": [
+          { "text": "In Quarters", "color": "#16a34a", "base": "inQuarters" },
+          { "text": "Available", "color": "#15803d", "base": "available" },
+          { "text": "Responding", "color": "#2563eb", "base": "responding", "destination": "calls", "next": ["On Scene", "Staging"] },
+          { "text": "Staging", "color": "#f59e0b", "textColor": "#111827", "base": "staging", "note": "optional", "next": ["On Scene", "Available"] },
+          { "text": "On Scene", "color": "#dc2626", "base": "onScene", "next": ["Returning", "Available"] },
+          { "text": "Returning", "color": "#0d9488", "base": "returning", "next": ["In Quarters", "Available"] },
+          { "text": "Out of Service", "color": "#374151", "base": "maintenance", "note": "required" }
+        ]
+      },
+      {
+        "name": "Medic Unit Statuses",
+        "unitTypes": ["Medic"],
+        "options": [
+          { "text": "In Quarters", "color": "#16a34a", "base": "inQuarters" },
+          { "text": "Available", "color": "#15803d", "base": "available" },
+          { "text": "Responding", "color": "#2563eb", "base": "responding", "destination": "calls", "next": ["On Scene"] },
+          { "text": "On Scene", "color": "#dc2626", "base": "onScene", "next": ["Transporting", "Available"] },
+          { "text": "Transporting", "color": "#9333ea", "base": "transporting", "destination": "pois", "gps": true, "next": ["At Hospital"] },
+          { "text": "At Hospital", "color": "#7c3aed", "base": "atHospital", "destination": "pois", "next": ["Returning", "Available"] },
+          { "text": "Returning", "color": "#0d9488", "base": "returning", "next": ["In Quarters", "Available"] },
+          { "text": "Out of Service", "color": "#374151", "base": "unavailable", "note": "required" }
+        ]
+      }
+    ]
+  },
+  "people": [
+    { "persona": "admin", "username": "dwhitlock", "email": "dwhitlock@cedarvalleyfire.example", "first": "Dana", "last": "Whitlock", "admin": true, "group": "Station 1 - Headquarters", "groupAdmin": true, "roles": ["Chief Officer", "Company Officer"], "rank": "Fire Chief", "status": "available", "staffing": "onShift", "mobile": "5415550101" },
+    { "persona": "officer", "username": "mrivera", "email": "mrivera@cedarvalleyfire.example", "first": "Marcus", "last": "Rivera", "group": "Station 1 - Headquarters", "groupAdmin": true, "roles": ["Company Officer", "Firefighter"], "rank": "Captain", "status": "onScene", "staffing": "onShift", "statusCall": "structure-fire", "mobile": "5415550102" },
+    { "persona": "member", "username": "praman", "email": "praman@cedarvalleyfire.example", "first": "Priya", "last": "Raman", "group": "Station 2 - Westside", "roles": ["Firefighter", "EMT"], "rank": "Lieutenant", "status": "responding", "staffing": "onShift", "statusCall": "structure-fire", "mobile": "5415550103" },
+    { "persona": "dispatcher", "username": "achen", "email": "achen@cedarvalleyfire.example", "first": "Alex", "last": "Chen", "group": "Operations", "roles": ["Dispatcher"], "status": "available", "staffing": "onShift", "mobile": "5415550104" },
+    { "persona": "crew", "username": "cmorales", "email": "cmorales@cedarvalleyfire.example", "first": "Casey", "last": "Morales", "group": "Station 2 - Westside", "roles": ["Paramedic", "Driver/Operator"], "rank": "Lieutenant", "status": "onScene", "staffing": "committed", "statusCall": "medical", "mobile": "5415550105" },
+    { "username": "jbrooks", "email": "jbrooks@cedarvalleyfire.example", "first": "Jordan", "last": "Brooks", "group": "Station 1 - Headquarters", "roles": ["Firefighter", "Driver/Operator"], "rank": "Firefighter", "status": "onScene", "staffing": "onShift", "statusCall": "structure-fire" },
+    { "username": "elawson", "email": "elawson@cedarvalleyfire.example", "first": "Elena", "last": "Lawson", "group": "Station 1 - Headquarters", "roles": ["Firefighter", "EMT"], "rank": "Firefighter", "status": "responding", "staffing": "onShift", "statusCall": "structure-fire" },
+    { "username": "tnguyen", "email": "tnguyen@cedarvalleyfire.example", "first": "Tuan", "last": "Nguyen", "group": "Station 2 - Westside", "roles": ["Paramedic"], "rank": "Firefighter", "status": "onScene", "staffing": "committed", "statusCall": "medical" },
+    { "username": "hpatel", "email": "hpatel@cedarvalleyfire.example", "first": "Hannah", "last": "Patel", "group": "Station 2 - Westside", "roles": ["Driver/Operator", "Firefighter"], "rank": "Firefighter", "status": "available", "staffing": "available" },
+    { "username": "sbennett", "email": "sbennett@cedarvalleyfire.example", "first": "Samuel", "last": "Bennett", "group": "Hazmat Response Team", "roles": ["Company Officer", "Firefighter"], "rank": "Battalion Chief", "status": "available", "staffing": "onCall" },
+    { "username": "rkim", "email": "rkim@cedarvalleyfire.example", "first": "Rachel", "last": "Kim", "group": "Station 1 - Headquarters", "roles": ["EMT"], "rank": "Firefighter", "status": "available", "staffing": "available" },
+    { "username": "dfoster", "email": "dfoster@cedarvalleyfire.example", "first": "Devon", "last": "Foster", "group": "Station 2 - Westside", "roles": ["Firefighter"], "rank": "Firefighter", "status": "notResponding", "staffing": "offDuty" }
+  ],
+  "unitTypes": [
+    { "name": "Engine", "class": "engine" },
+    { "name": "Ladder", "class": "aerial" },
+    { "name": "Medic", "class": "ambulance" },
+    { "name": "Command", "class": "command" },
+    { "name": "Utility", "class": "support" }
+  ],
+  "units": [
+    { "name": "Engine 1", "type": "Engine", "station": "Station 1 - Headquarters", "status": "onScene", "statusCall": "structure-fire", "location": [44.0558, -123.0912], "roles": ["Officer", "Driver/Operator", "Firefighter"], "crew": [{ "person": "officer", "role": "Officer" }, { "person": "Jordan Brooks", "role": "Driver/Operator" }, { "person": "Elena Lawson", "role": "Firefighter" }] },
+    { "name": "Ladder 1", "type": "Ladder", "station": "Station 1 - Headquarters", "status": "responding", "statusCall": "structure-fire", "location": [44.0531, -123.0890], "roles": ["Officer", "Driver/Operator", "Firefighter"], "crew": [{ "person": "member", "role": "Officer" }] },
+    { "name": "Medic 2", "type": "Medic", "station": "Station 2 - Westside", "status": "onScene", "statusCall": "medical", "location": [44.0450, -123.1120], "roles": ["Paramedic", "EMT"], "crew": [{ "person": "crew", "role": "Paramedic" }, { "person": "Tuan Nguyen", "role": "EMT" }] },
+    { "name": "Battalion 1", "type": "Command", "station": "Station 1 - Headquarters", "status": "onScene", "statusCall": "structure-fire", "location": [44.0555, -123.0908], "roles": ["Incident Commander"], "crew": [{ "person": "admin", "role": "Incident Commander" }] },
+    { "name": "Engine 2", "type": "Engine", "station": "Station 2 - Westside", "status": "available", "location": [44.0418, -123.1245], "roles": ["Officer", "Driver/Operator", "Firefighter"] },
+    { "name": "Utility 1", "type": "Utility", "station": "Station 2 - Westside", "status": "outOfService", "location": [44.0418, -123.1245] }
+  ],
+  "callPriorities": [
+    { "name": "Routine", "color": "#2563eb", "base": "low", "default": true },
+    { "name": "Priority", "color": "#f59e0b", "base": "medium" },
+    { "name": "Urgent", "color": "#ea580c", "base": "high" },
+    { "name": "Emergency", "color": "#dc2626", "base": "emergency", "forceNotifyAll": true }
+  ],
+  "callTypes": [
+    { "name": "Structure Fire", "class": "fire" },
+    { "name": "Medical Emergency", "class": "medical" },
+    { "name": "Vehicle Accident", "class": "trafficCollision" },
+    { "name": "Fire Alarm", "class": "alarm" },
+    { "name": "Hazardous Materials", "class": "hazmat" },
+    { "name": "Public Service", "class": "serviceCall" }
+  ],
+  "calls": [
+    {
+      "key": "structure-fire", "name": "Structure Fire - 742 Oakridge Dr", "nature": "Working fire in a two-story residential structure, heavy smoke from second floor.",
+      "notes": "Hydrant at Oakridge and 8th. Stage incoming units on Alder St.", "type": "Structure Fire", "priority": "emergency", "critical": true, "state": "active", "loggedOn": "-22m",
+      "address": "742 Oakridge Dr, Cedar Valley, OR 97401", "location": [44.0560, -123.0915], "number": "26-0412", "referenceNumber": "CAD-26-412", "externalId": "DISP-412",
+      "contactName": "Evelyn Carter", "contactNumber": "5415550191",
+      "dispatch": { "units": ["Engine 1", "Ladder 1", "Battalion 1"], "groups": ["Station 1 - Headquarters"], "roles": ["Chief Officer"], "people": ["admin", "officer", "member", "Jordan Brooks", "Elena Lawson"] },
+      "callNotes": [
+        { "by": "officer", "text": "Engine 1 on scene, establishing Oakridge Command, offensive interior attack.", "at": "-18m" },
+        { "by": "admin", "text": "Battalion 1 assuming command. Primary search underway on floor 1.", "at": "-10m" }
+      ]
+    },
+    {
+      "key": "medical", "name": "Chest Pain - 1420 Willamette St", "nature": "64-year-old complaining of substernal chest pain and shortness of breath.",
+      "type": "Medical Emergency", "priority": "high", "state": "active", "loggedOn": "-12m",
+      "address": "1420 Willamette St, Cedar Valley, OR 97401", "location": [44.0452, -123.1122], "number": "26-0413", "contactName": "Robert Hayes", "contactNumber": "5415550184",
+      "dispatch": { "units": ["Medic 2"], "people": ["crew", "Tuan Nguyen"] },
+      "callNotes": [{ "by": "crew", "text": "12-lead ECG acquired, STEMI alert transmitted to Mercy General.", "at": "-4m" }]
+    },
+    {
+      "key": "mva", "name": "Vehicle Accident - Hwy 99 & Beltline", "nature": "Two-vehicle intersection collision with airbag deployment, minor injuries reported.",
+      "type": "Vehicle Accident", "priority": "medium", "state": "active", "loggedOn": "-6m",
+      "address": "Hwy 99 & Beltline Rd, Cedar Valley, OR 97402", "location": [44.0695, -123.1360], "number": "26-0414",
+      "dispatch": { "units": ["Engine 2"], "groups": ["Station 2 - Westside"] }
+    },
+    {
+      "key": "pending-service", "name": "Commercial Fire Alarm - Pine Creek Mall", "nature": "Waterflow alarm zone 4, waiting for keyholder confirmation.",
+      "type": "Fire Alarm", "priority": "low", "state": "pending", "loggedOn": "-3m",
+      "address": "2200 Pine Creek Blvd, Cedar Valley, OR 97401", "location": [44.0620, -123.0740], "number": "26-0415"
+    },
+    {
+      "key": "scheduled", "name": "Event Medical Standby - Riverfront 5K", "nature": "Scheduled EMS standby at the Riverfront Park start/finish area.",
+      "type": "Public Service", "priority": "low", "state": "active", "loggedOn": "-1d", "dispatchOn": "+2h",
+      "address": "500 Riverfront Pkwy, Cedar Valley, OR 97401", "location": [44.0585, -123.0810], "number": "26-0416",
+      "dispatch": { "units": ["Engine 2"] }
+    },
+    {
+      "key": "closed", "name": "Residential Alarm - 88 Maple Ct", "nature": "Cooking smoke triggered hallway detector, no fire damage.",
+      "type": "Fire Alarm", "priority": "low", "state": "closed", "loggedOn": "-1d", "closedOn": "-23h", "closedBy": "admin", "completedNotes": "Ventilated kitchen and reset alarm panel.",
+      "address": "88 Maple Ct, Cedar Valley, OR 97401", "location": [44.0485, -123.0950], "number": "26-0411",
+      "dispatch": { "units": ["Engine 1"] }
+    }
+  ],
+  "messages": [
+    { "from": "admin", "to": ["officer", "member", "crew", "dispatcher"], "subject": "Hydrant Flushing Schedule", "body": "Public Works is flushing hydrants along Oakridge and Alder through Friday. Check the Mapping layer for temporary out-of-service hydrants.", "at": "-3h", "readBy": ["officer"] },
+    { "from": "officer", "to": ["member", "Jordan Brooks"], "subject": "Engine 1 Daily Apparatus Check", "body": "Please confirm pump primer and SCBA cylinder pressures on the morning shift checklist.", "at": "-90m" },
+    { "from": "dispatcher", "to": ["admin"], "subject": "Hospital Diversion Notice", "body": "St. Mary's Medical Center reported Cath Lab maintenance until 18:00; Destination Availability updated.", "at": "-25m" }
+  ],
+  "notes": [
+    { "by": "admin", "title": "Station 1 Apparatus Bay Code", "body": "<p>Bay door keypad code rotates on the first Monday of each month.</p>", "category": "Stations", "color": "#2563eb" },
+    { "by": "officer", "title": "Annual Hose Testing", "body": "<p>Engine 1 and Engine 2 supply lines scheduled for hydrostatic testing next Tuesday at 09:00.</p>", "category": "Maintenance" },
+    { "by": "admin", "title": "Command Staff Budget Review", "body": "<p>FY27 capital equipment requests are due to Chief Whitlock by the 15th.</p>", "adminOnly": true }
+  ],
+  "calendar": [
+    { "by": "admin", "title": "Monthly Live-Fire Drill", "description": "Multi-company hose advancement and RIT drill at the Cedar Valley Training Tower.", "start": "+2d", "end": "+2d+3h", "location": "Training Grounds", "signup": true, "attending": ["officer", "member", "Jordan Brooks"] },
+    { "by": "admin", "title": "Department Business Meeting", "description": "Quarterly staffing, budget, and readiness review.", "start": "+7d", "end": "+7d+1h", "location": "Station 1 - Headquarters" },
+    { "by": "officer", "title": "Community CPR & Fire Safety Open House", "description": "Public hands-only CPR demo and station tours.", "start": "+12d", "end": "+12d", "allDay": true, "location": "Station 2 - Westside" }
+  ],
+  "shifts": [
+    { "name": "A Platoon", "code": "A", "color": "#dc2626", "start": "07:00", "end": "07:00", "hours": 24, "assignment": "assigned", "groups": ["Station 1 - Headquarters", "Station 2 - Westside"], "people": ["officer", "member", "crew", "Jordan Brooks", "Elena Lawson", "Tuan Nguyen"], "admins": ["admin"], "days": 14 },
+    { "name": "B Platoon", "code": "B", "color": "#2563eb", "start": "07:00", "end": "07:00", "hours": 24, "assignment": "assigned", "groups": ["Station 1 - Headquarters", "Station 2 - Westside"], "people": ["Hannah Patel", "Samuel Bennett", "Rachel Kim", "Devon Foster"], "admins": ["admin"], "days": 14 },
+    { "name": "Event Standby Crew", "code": "STB", "color": "#16a34a", "start": "09:00", "end": "15:00", "hours": 6, "assignment": "signup", "groups": ["Station 2 - Westside"], "admins": ["admin"], "days": 10, "requireApproval": true, "signups": [{ "person": "member", "day": 1 }, { "person": "crew", "day": 2, "pending": true }] }
+  ],
+  "contacts": [
+    { "key": "hospital", "company": "Mercy General Medical Center", "email": "ed-charge@mercygeneral.example", "office": "5415550150", "location": [44.0612, -123.0715], "description": "Level II Trauma Center and 24/7 Cardiac Cath Lab" },
+    { "key": "water", "company": "Cedar Valley Water District", "email": "dispatch@cvwater.example", "office": "5415550160", "description": "24-hour hydrant and water main emergency desk" },
+    { "key": "property", "first": "Harold", "last": "Benton", "cell": "5415550175", "email": "hbenton@pineridge.example", "description": "Facilities Director, Pine Creek Mall" }
+  ],
+  "poiCapabilities": ["Trauma Center", "Cath Lab", "Stroke Center", "Burn Center", "Helipad"],
+  "poiTypes": [
+    { "name": "Hydrants", "color": "#ef4444", "pois": [
+      { "name": "HYD-101 (Oakridge & 8th)", "location": [44.0562, -123.0910], "note": "1500 GPM, 5-inch Storz" },
+      { "name": "HYD-102 (Alder & 7th)", "location": [44.0548, -123.0925], "note": "1250 GPM" },
+      { "name": "HYD-204 (Westbridge)", "location": [44.0430, -123.1200], "note": "Scheduled maintenance" }
+    ] },
+    { "name": "Hospitals", "color": "#2563eb", "destination": true, "pois": [
+      { "name": "Mercy General Medical Center", "location": [44.0612, -123.0715], "address": "1200 Mercy Way, Cedar Valley, OR 97401", "capabilities": ["Trauma Center", "Cath Lab", "Stroke Center", "Helipad"] },
+      { "name": "St. Mary's Regional Hospital", "location": [44.0390, -123.0810], "address": "950 River Rd, Cedar Valley, OR 97401", "capabilities": ["Cath Lab", "Stroke Center"], "availability": { "status": 2, "note": "Cath lab down for scheduled maintenance until 18:00", "unavailable": ["Cath Lab"] } },
+      { "name": "Cascade Burn & Trauma Center", "location": [44.0720, -123.0650], "address": "3100 University Blvd, Cedar Valley, OR 97403", "capabilities": ["Trauma Center", "Burn Center", "Helipad"] }
+    ] },
+    { "name": "Staging Areas", "color": "#16a34a", "pois": [{ "name": "Alder Park Staging Lot", "location": [44.0540, -123.0955] }] }
+  ],
+  "protocols": [
+    {
+      "name": "Structure Fire Initial Size-Up", "code": "SOG-101", "description": "Standard first-due arrival, water supply, and 360-degree size-up checklist.", "text": "<p>Confirm life safety and occupant status, establish Oakridge-style command post, secure hydrant water supply, and assign Rapid Intervention Team (RIT).</p>", "minimumWeight": 5,
+      "triggers": [{ "type": "callType", "callType": "Structure Fire" }],
+      "questions": [{ "question": "Are occupants reported trapped inside?", "answers": [{ "answer": "Yes", "weight": 10 }, { "answer": "No", "weight": 0 }] }]
+    },
+    {
+      "name": "Chest Pain & STEMI Alert", "code": "MED-204", "description": "Pre-arrival cardiac interrogation and destination selection protocol.", "text": "<p>Obtain 12-lead ECG within 5 minutes of patient contact, administer aspirin per standing orders, and route STEMI patients to an open Cath Lab destination.</p>", "minimumWeight": 3,
+      "triggers": [{ "type": "callType", "callType": "Medical Emergency" }],
+      "questions": [{ "question": "Is the patient experiencing radiating chest pain or diaphoresis?", "answers": [{ "answer": "Yes", "weight": 5 }, { "answer": "No", "weight": 1 }] }]
+    }
+  ],
+  "callTemplates": [
+    { "name": "Residential Structure Fire", "callName": "Structure Fire", "nature": "Reported smoke or flames in a residential building.", "type": "Structure Fire", "priority": "emergency" },
+    { "name": "Commercial Fire Alarm", "callName": "Fire Alarm - Commercial", "nature": "Automatic fire alarm activation; check enunciator panel on arrival.", "type": "Fire Alarm", "priority": "medium" },
+    { "name": "Lift Assist", "callName": "Public Assist - Lift Assist", "nature": "Non-injury lift assist requested by resident.", "type": "Public Service", "priority": "low" }
+  ],
+  "callNoteTemplates": [
+    { "name": "Command Established", "text": "Command established on scene; 360-degree size-up complete." },
+    { "name": "Primary Search Clear", "text": "Primary search completed on all floors — all clear." },
+    { "name": "Patient Contact", "text": "Patient contact made; vitals and assessment underway." }
+  ],
+  "checkInTimers": [
+    { "target": "personnel", "duration": 20, "warning": 15 },
+    { "target": "par", "duration": 20, "warning": 15 },
+    { "target": "rehab", "duration": 45, "warning": 35 }
+  ],
+  "trainings": [
+    { "by": "admin", "name": "Annual SCBA Fit & Air Management", "description": "Mandatory annual SCBA inspection, donning, and emergency breathing procedure review.", "text": "<p>Review NFPA 1852 inspection criteria and complete the practical air-management drill.</p>", "minimumScore": 80, "due": "+14d" },
+    { "by": "officer", "name": "Bloodborne Pathogens Refresher", "description": "Annual OSHA 1910.1030 exposure prevention training.", "text": "<p>Review PPE donning/doffing and post-exposure reporting procedures.</p>", "minimumScore": 85, "due": "+30d" }
+  ],
+  "documents": [
+    { "by": "admin", "name": "Cedar Valley Fire Standard Operating Guidelines", "category": "SOGs", "description": "2026 operational guidelines for structural fire, EMS, and hazmat response.", "fileName": "cvfr-sogs-2026.txt", "contentType": "text/plain", "text": "Cedar Valley Fire & Rescue Standard Operating Guidelines (2026 Edition)." }
+  ],
+  "incidentCommand": {
+    "call": "structure-fire",
+    "name": "Oakridge Command",
+    "commander": "admin",
+    "commandPost": [44.0555, -123.0908],
+    "commandPostText": "Alpha side, Oakridge Dr & 8th Ave",
+    "stagingText": "Alder Park Staging Lot",
+    "actionPlan": "Offensive interior fire attack on Floor 2, primary search, protect Bravo exposure, establish dedicated RIT.",
+    "nodes": [
+      { "name": "Division Alpha", "type": "division", "supervisor": "officer", "color": "#dc2626", "resources": [{ "unit": "Engine 1" }, { "person": "Jordan Brooks" }, { "person": "Elena Lawson" }] },
+      { "name": "Ventilation Group", "type": "group", "supervisor": "member", "color": "#ea580c", "resources": [{ "unit": "Ladder 1" }] },
+      { "name": "Medical Group", "type": "group", "supervisor": "crew", "color": "#2563eb", "resources": [{ "unit": "Medic 2" }] },
+      { "name": "Staging", "type": "staging", "color": "#16a34a", "resources": [{ "unit": "Engine 2" }] }
+    ],
+    "objectives": [
+      { "name": "Primary search — Floor 1 & 2", "type": "benchmark", "status": "complete", "progress": 100 },
+      { "name": "Knock down main body of fire", "type": "benchmark", "status": "inProgress", "progress": 65 },
+      { "name": "Protect Bravo side exposure", "type": "general", "status": "inProgress", "progress": 40 },
+      { "name": "Maintain 20-minute PAR accountability", "type": "safety", "status": "inProgress", "progress": 50 }
+    ],
+    "needs": [
+      { "name": "Additional Engine Company (2nd Alarm)", "status": "open", "requested": 1 },
+      { "name": "Rehab & Air Support Unit", "status": "met", "requested": 1, "fulfilled": 1 }
+    ],
+    "timers": [
+      { "name": "Elapsed On Scene", "type": "scene", "intervalMinutes": 10 },
+      { "name": "PAR Check-In", "type": "benchmark", "intervalMinutes": 20 }
+    ],
+    "roles": [{ "person": "admin", "roleType": 0 }],
+    "notes": [
+      { "title": "Structural Hazard", "body": "Homeowner advised two propane cylinders stored in detached rear garage.", "at": "-12m" },
+      { "title": "Traffic Advisory", "body": "Oakridge Dr closed between 7th and 9th Ave for supply hose.", "public": true, "at": "-8m" }
+    ],
+    "checkIns": [{ "person": "officer", "type": "par", "at": "-4m" }, { "person": "Jordan Brooks", "at": "-5m" }]
+  },
+  "seats": {
+    "workforcePro": "all",
+    "lms": "all"
+  },
+  "flags": { "profile": "all-on" }
+}

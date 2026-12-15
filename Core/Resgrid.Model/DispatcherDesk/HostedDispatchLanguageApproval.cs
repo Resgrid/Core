@@ -42,6 +42,8 @@ public sealed record HostedDispatchLanguageQualification
 	public string TwilioRegion { get; init; }
 	public string ProviderReviewReference { get; init; }
 	public string RetentionPolicyReference { get; init; }
+	[System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+	public bool CarrierRecordingAllowed { get; init; }
 	public string FallbackDrillReference { get; init; }
 	public string PublishedProfileReference { get; init; }
 	public string StaffedFallbackNumber { get; init; }
@@ -58,8 +60,11 @@ public sealed record HostedDispatchLanguageApprovalActor(int DepartmentId, strin
 {
 	public static HostedDispatchLanguageApprovalActor FromPrincipal(ClaimsPrincipal principal, HostedDispatchLanguageApprovalSurface surface)
 	{
+		// Resgrid stores the department name in ClaimTypes.Actor (ClaimsLogic.AddGeneralClaims / ClaimsAuthorizationHelper.GetDepartmentName),
+		// so delegation and non-interactive caller checks must inspect ClaimsIdentity.Actor and explicit claim types instead.
 		if (principal?.Identity?.IsAuthenticated != true || principal.Identities.Any(identity => identity.Actor != null) ||
-			principal.HasClaim(claim => claim.Type is "act" or "impersonator" or "impersonated" or ClaimTypes.Actor))
+			principal.HasClaim(claim => claim.Type is "act" or "impersonator" or "impersonated" or DepartmentApiKeyScopes.KeyIdClaimType ||
+				(claim.Type == "ServiceAccount" && string.Equals(claim.Value, "true", StringComparison.OrdinalIgnoreCase))))
 			return null;
 
 		return int.TryParse(principal.FindFirst(ClaimTypes.PrimaryGroupSid)?.Value, out var departmentId)
@@ -83,6 +88,8 @@ public sealed record HostedDispatchLanguageReceipt
 	public string DecisionId { get; init; }
 	public string ActorUserId { get; init; }
 	public string ActorRole { get; init; }
+	public int? DelegatedMemberId { get; init; }
+	public int? DelegationRevision { get; init; }
 	public HostedDispatchLanguageApprovalSurface Surface { get; init; }
 	public HostedDispatchLanguagePurposes PreviousPurposes { get; init; }
 	public HostedDispatchLanguagePurposes Purposes { get; init; }
@@ -97,7 +104,12 @@ public sealed record HostedDispatchLanguageReceipt
 }
 
 public sealed record HostedDispatchLanguageApprovalState(int Revision, string Number, HostedDispatchLanguagePurposes RecordedPurposes,
-	HostedDispatchLanguagePurposes CurrentPurposes, IReadOnlyList<HostedDispatchLanguageChoice> AvailablePurposes);
+	HostedDispatchLanguagePurposes CurrentPurposes, IReadOnlyList<HostedDispatchLanguageChoice> AvailablePurposes)
+{
+	public bool CanManageDelegation { get; init; }
+}
+
+public sealed record HostedDispatchLanguageDelegateOption(string UserId, string Name, int Revision, bool Active);
 
 public enum HostedDispatchLanguageApprovalError
 {

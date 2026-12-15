@@ -198,12 +198,17 @@
 {
     <div class="row"><div class="col-lg-12"><div class="alert alert-info" id="recurringCallBanner" style="margin:15px 0 0 0;"><i class="fa fa-repeat"></i> @recurringLocalizer["CreatedByRecurringCall"] <a asp-controller="RecurringCalls" asp-action="Index" asp-route-area="User">@recurringLocalizer["PageTitle"]</a></div></div></div>
 }
+@if (Model.Call.IsPrivateDispatchIntake)
+{
+	<p><a asp-controller="PrivateDispatchSiteHandoff" asp-action="Index" asp-route-callId="@Model.Call.CallId">@numberLocalizer["IntakeHistory.Handoff"]</a></p>
+}
 @if (Model.Call.CallSource != (int)CallSources.Intake && Model.Call.CallSource != (int)CallSources.VoiceIntake &&
 	User.HasClaim(Resgrid.Providers.Claims.ResgridClaimTypes.Resources.Department, Resgrid.Providers.Claims.ResgridClaimTypes.Actions.Update) &&
 	await hostedVoice.HasCallEvidenceAsync(HostedDispatchLanguageApprovalActor.FromPrincipal(User, HostedDispatchLanguageApprovalSurface.Web),
 		Model.Call.CallId, Context.RequestAborted))
 {
 	<p>
+		<a asp-controller="HostedDispatchLanguage" asp-action="IntakeHistory" asp-route-callId="@Model.Call.CallId">@numberLocalizer["IntakeHistory.Title"]</a>
 		<a asp-controller="HostedDispatchLanguage" asp-action="VoiceEvidence" asp-route-callId="@Model.Call.CallId">@numberLocalizer["VoiceEvidence.Title"]</a>
 		<a asp-controller="HostedDispatchLanguage" asp-action="ExportCaseArchive" asp-route-callId="@Model.Call.CallId">@numberLocalizer["CaseArchive.Export"]</a>
 	</p>
@@ -250,6 +255,7 @@
 		}
 		@if (User.HasClaim(Resgrid.Providers.Claims.ResgridClaimTypes.Resources.Department, Resgrid.Providers.Claims.ResgridClaimTypes.Actions.Update))
 		{
+			<a asp-controller="HostedDispatchLanguage" asp-action="IntakeHistory" asp-route-callId="@Model.Call.CallId">@numberLocalizer["IntakeHistory.Title"]</a>
 			<a asp-controller="HostedDispatchLanguage" asp-action="ExportCaseArchive" asp-route-callId="@Model.Call.CallId">@numberLocalizer["CaseArchive.Export"]</a>
 			<a asp-controller="HostedDispatchLanguage" asp-action="EvidenceHold" asp-route-callId="@Model.Call.CallId">@numberLocalizer["EvidenceHold.Title"]</a>
 		}

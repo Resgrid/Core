@@ -1,23 +1,24 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Globalization;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Resgrid.Model.Providers;
 using Twilio;
 using Twilio.Exceptions;
 using CallRecordingResource = Twilio.Rest.Api.V2010.Account.Call.RecordingResource;
-using AccountRecordingResource = Twilio.Rest.Api.V2010.Account.RecordingResource;
 
 namespace Resgrid.Providers.NumberProvider
 {
 	/// <summary>
 	/// Twilio call recording for voice intake (M0332). The recording is started with the REST API on the live call (both tracks, one
-	/// channel, silence trimmed) and its status callback reports "completed" or "absent"; the MP3 is fetched from the account's
+	/// channel, including silence) and its status callback reports "completed" or "absent"; the MP3 is fetched from the account's
 	/// Recordings resource with basic auth and deleted once Resgrid holds it.
 	/// </summary>
 	public class VoiceRecordingProvider : IVoiceRecordingProvider
@@ -26,9 +27,16 @@ namespace Resgrid.Providers.NumberProvider
 
 		// One client for the process (no socket exhaustion); the Authorization header is per request, so a redirect to the media store
 		// (which HttpClient follows without it) never carries the account credentials.
+		private static readonly HttpClient ControlHttp = new(new HttpClientHandler { AllowAutoRedirect = false });
 		private static readonly HttpClient Http = new HttpClient(new HttpClientHandler { AllowAutoRedirect = true }) { Timeout = TimeSpan.FromSeconds(90) };
 
-		public async Task<string> StartCallRecordingAsync(string callSid, string statusCallbackUrl, CancellationToken cancellationToken = default)
+		public Task<string> StartCallRecordingAsync(string callSid, string statusCallbackUrl, CancellationToken cancellationToken = default) =>
+			StartAsync(callSid, statusCallbackUrl, false, cancellationToken);
+
+		public Task<string> StartInboundRecordingAsync(string callSid, string statusCallbackUrl, CancellationToken cancellationToken = default) =>
+			StartAsync(callSid, statusCallbackUrl, true, cancellationToken);
+
+		private async Task<string> StartAsync(string callSid, string statusCallbackUrl, bool inboundOnly, CancellationToken cancellationToken)
 		{
 			if (!IsSid(callSid, "CA") || !Uri.TryCreate(statusCallbackUrl, UriKind.Absolute, out var callback) || !Configured())
 				return null;
@@ -37,12 +45,12 @@ namespace Resgrid.Providers.NumberProvider
 
 			var start = CallRecordingResource.CreateAsync(
 				pathCallSid: callSid.Trim(),
-				recordingStatusCallbackEvent: new List<string> { "completed", "absent" },
+				recordingStatusCallbackEvent: inboundOnly ? new List<string> { "in-progress", "completed", "absent" } : new List<string> { "completed", "absent" },
 				recordingStatusCallback: callback,
 				recordingStatusCallbackMethod: Twilio.Http.HttpMethod.Post,
-				trim: "trim-silence",
+				trim: "do-not-trim",
 				recordingChannels: "mono",
-				recordingTrack: "both");
+				recordingTrack: inboundOnly ? "inbound" : "both");
 
 			try
 			{
@@ -56,12 +64,58 @@ namespace Resgrid.Providers.NumberProvider
 				_ = start.ContinueWith(t => _ = t.Exception, CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted, TaskScheduler.Default);
 				throw;
 			}
-			catch (ApiException ex)
+			catch (ApiException ex) when (!inboundOnly || ex.Status is >= 400 and < 500 and not 429)
 			{
 				// Most often the caller hung up while the gate answered: the call is no longer live.
 				Resgrid.Framework.Logging.LogError($"Voice intake recording could not start on call {callSid}: Twilio {ex.Code} {ex.Message}");
 				return null;
 			}
+		}
+
+		public async Task<bool> StopCallRecordingAsync(string accountSid, string callSid, string recordingSid, CancellationToken cancellationToken = default)
+		{
+			if (!Configured() || accountSid != Config.NumberProviderConfig.TwilioAccountSid || !IsSid(callSid, "CA") ||
+				(recordingSid != null && !IsSid(recordingSid, "RE")))
+				return false;
+
+			var target = recordingSid ?? "Twilio.CURRENT";
+			using var request = new HttpRequestMessage(HttpMethod.Post, $"{ApiBaseUrl}/Accounts/{accountSid}/Calls/{callSid}/Recordings/{target}.json");
+			request.Headers.Authorization = new AuthenticationHeaderValue("Basic",
+				Convert.ToBase64String(Encoding.ASCII.GetBytes($"{accountSid}:{Config.NumberProviderConfig.TwilioAuthToken}")));
+			request.Content = new FormUrlEncodedContent(new Dictionary<string, string> { ["Status"] = "stopped" });
+			using var response = await ControlHttp.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+			return response.IsSuccessStatusCode;
+		}
+
+		public async Task<VoiceCarrierRecordingInfo> ReadInboundRecordingAsync(string accountSid, string callSid, string recordingSid,
+			CancellationToken cancellationToken = default)
+		{
+			if (!Configured() || accountSid != Config.NumberProviderConfig.TwilioAccountSid ||
+				!IsSid(callSid, "CA") || !IsSid(recordingSid, "RE"))
+				return null;
+
+			using var request = new HttpRequestMessage(HttpMethod.Get, $"{ApiBaseUrl}/Accounts/{accountSid}/Calls/{callSid}/Recordings/{recordingSid}.json");
+			request.Headers.Authorization = new AuthenticationHeaderValue("Basic",
+				Convert.ToBase64String(Encoding.ASCII.GetBytes($"{accountSid}:{Config.NumberProviderConfig.TwilioAuthToken}")));
+			using var response = await ControlHttp.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+			if (response.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.Gone)
+				return new("missing", null, null);
+			if (!response.IsSuccessStatusCode)
+				return null;
+
+			await using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
+			using var json = await JsonDocument.ParseAsync(stream, cancellationToken: cancellationToken);
+			var row = json.RootElement;
+			string Field(string name) => row.TryGetProperty(name, out var field) ?
+				field.ValueKind is JsonValueKind.String or JsonValueKind.Number ? field.ToString() : null : null;
+			if (Field("account_sid") != accountSid || Field("call_sid") != callSid || Field("sid") != recordingSid || Field("track") != "inbound" ||
+				Field("source") != "StartCallRecordingAPI")
+				return null;
+
+			var start = DateTimeOffset.TryParse(Field("start_time"), CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal,
+				out var parsed) ? parsed.UtcDateTime : (DateTime?)null;
+			var duration = int.TryParse(Field("duration"), NumberStyles.None, CultureInfo.InvariantCulture, out var seconds) ? seconds : (int?)null;
+			return new(Field("status"), start, duration);
 		}
 
 		public async Task<VoiceRecordingDownload> DownloadRecordingAsync(string recordingSid, int maxBytes, CancellationToken cancellationToken = default)
@@ -143,21 +197,19 @@ namespace Resgrid.Providers.NumberProvider
 
 		public async Task<bool> DeleteRecordingAsync(string recordingSid, CancellationToken cancellationToken = default)
 		{
-			if (!IsSid(recordingSid, "RE"))
-				return true;
-			if (!Configured() || cancellationToken.IsCancellationRequested)
+			if (!IsSid(recordingSid, "RE") || !Configured() || cancellationToken.IsCancellationRequested)
 				return false;
 
+			using var request = new HttpRequestMessage(HttpMethod.Delete,
+				$"{ApiBaseUrl}/Accounts/{Config.NumberProviderConfig.TwilioAccountSid}/Recordings/{recordingSid.Trim()}");
+			request.Headers.Authorization = new AuthenticationHeaderValue("Basic",
+				Convert.ToBase64String(Encoding.ASCII.GetBytes($"{Config.NumberProviderConfig.TwilioAccountSid}:{Config.NumberProviderConfig.TwilioAuthToken}")));
 			try
 			{
-				TwilioClient.Init(Config.NumberProviderConfig.TwilioAccountSid, Config.NumberProviderConfig.TwilioAuthToken);
-				return await AccountRecordingResource.DeleteAsync(recordingSid.Trim());
+				using var response = await ControlHttp.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+				return response.IsSuccessStatusCode || response.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.Gone;
 			}
-			catch (ApiException ex) when (ex.Status == (int)HttpStatusCode.NotFound)
-			{
-				return true;
-			}
-			catch (Exception ex)
+			catch (HttpRequestException ex)
 			{
 				Resgrid.Framework.Logging.LogException(ex, $"Voice intake recording {recordingSid} could not be deleted at Twilio.");
 				return false;

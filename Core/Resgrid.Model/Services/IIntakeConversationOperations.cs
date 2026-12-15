@@ -14,6 +14,9 @@ namespace Resgrid.Model.Services
 	public interface IIntakeConversationOperations
 	{
 		Task<IReadOnlyList<IntakeConversation>> GetSmsReplyCandidatesAsync(string sender, string destination, DateTime nowUtc, bool optOut);
+		Task<IReadOnlyList<IntakeConversation>> GetSmsThreadsOnPrivateLineAsync(int departmentId, string sender, string number, DateTime nowUtc, bool optOut);
+		Task<IReadOnlyList<IntakeConversation>> GetPrivateLineStopTargetsAsync(int departmentId, string accountId, string sender, string number,
+			string providerMessageId, CancellationToken token);
 
 		/// <summary>The participant's open thread with the department (the dedicated-number paths: a second text joins it, STOP closes it).</summary>
 		Task<IntakeConversation> GetOpenForParticipantAsync(int departmentId, IntakeChannelTypes channelType, string participantAddress);

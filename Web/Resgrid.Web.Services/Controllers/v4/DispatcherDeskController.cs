@@ -56,6 +56,10 @@ namespace Resgrid.Web.Services.Controllers.v4
 		private readonly IDepartmentsService _departmentsService;
 		private readonly IUserProfileService _userProfileService;
 		private readonly ICallsService _callsService;
+		private readonly IIntakeDeskRecoveryService _intakeRecovery;
+		private readonly IHostedDispatchLanguageApprovalService _hostedApprovals;
+		private readonly IHostedDispatchSmsConsentService _hostedSmsConsent;
+		private readonly IDepartmentPhoneNumbersService _privateNumbers;
 
 		private Dictionary<string, UserProfile> _profiles;
 		private Department _department;
@@ -64,7 +68,9 @@ namespace Resgrid.Web.Services.Controllers.v4
 			IDispatcherPresenceService presenceService, IDispatcherRoutingService routingService, IDispatcherBreaksService breaksService,
 			IDispatcherConversationService conversationService, IDispatcherVoiceService voiceService, IShiftDispatchersService shiftDispatchersService,
 			IDispatcherDeskPushProvider pushProvider, IShiftsService shiftsService, IAuthorizationService authorizationService,
-			IDepartmentsService departmentsService, IUserProfileService userProfileService, ICallsService callsService)
+			IDepartmentsService departmentsService, IUserProfileService userProfileService, ICallsService callsService,
+			IIntakeDeskRecoveryService intakeRecovery, IHostedDispatchLanguageApprovalService hostedApprovals = null,
+			IHostedDispatchSmsConsentService hostedSmsConsent = null, IDepartmentPhoneNumbersService privateNumbers = null)
 		{
 			_dispatchAccessService = dispatchAccessService;
 			_configService = configService;
@@ -80,9 +86,53 @@ namespace Resgrid.Web.Services.Controllers.v4
 			_departmentsService = departmentsService;
 			_userProfileService = userProfileService;
 			_callsService = callsService;
+			_intakeRecovery = intakeRecovery;
+			_hostedApprovals = hostedApprovals;
+			_hostedSmsConsent = hostedSmsConsent;
+			_privateNumbers = privateNumbers;
 		}
 
 		#region Reads
+
+		/// <summary>A supervisor's content-free intake receipt, even when no call or Desk item could be created.</summary>
+		[HttpGet("IntakeReview")]
+		[ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+		[Authorize(Policy = ResgridResources.Call_View)]
+		public async Task<ActionResult<DispatcherIntakeReviewResult>> GetIntakeReview(string reviewId, CancellationToken cancellationToken)
+		{
+			if (!await IsDispatcherAsync() || !await _presenceService.CanSuperviseAsync(DepartmentId, UserId))
+				return Forbidden();
+			if (!Guid.TryParseExact(reviewId, "D", out var id))
+				return NotFound();
+			var review = await _intakeRecovery.GetReviewAsync(DepartmentId, id.ToString("D"), DateTime.UtcNow, cancellationToken);
+			if (review == null)
+				return NotFound();
+			var result = new DispatcherIntakeReviewResult { Data = review, PageSize = 1, Status = ResponseHelper.Success };
+			ResponseHelper.PopulateV4ResponseData(result);
+			return Ok(result);
+		}
+
+		/// <summary>Records a supervisor completing review of a missing report. Existing calls use ordinary dispatch actions.</summary>
+		[HttpPost("CompleteIntakeReview")]
+		[ProducesResponseType(StatusCodes.Status200OK)]
+		[ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+		[Authorize(Policy = ResgridResources.Call_View)]
+		public async Task<ActionResult<DispatcherDeskActionResult>> CompleteIntakeReview([FromBody] DispatcherIntakeReviewInput input,
+			CancellationToken cancellationToken)
+		{
+			if (!await IsDispatcherAsync() || !await _presenceService.CanSuperviseAsync(DepartmentId, UserId))
+				return Forbidden();
+			if (!Guid.TryParseExact(input?.ReviewId, "D", out var id))
+				return NotFound();
+			var reviewed = await _intakeRecovery.ReviewMissingIntakeAsync(DepartmentId, id.ToString("D"), UserId, DateTime.UtcNow, cancellationToken);
+			if (reviewed == null)
+				return NotFound();
+			if (reviewed == false)
+				return Conflict();
+			var result = new DispatcherDeskActionResult { Success = true, Status = ResponseHelper.Success };
+			ResponseHelper.PopulateV4ResponseData(result);
+			return Ok(result);
+		}
 
 		/// <summary>
 		/// The whole desk board: the department's desk settings, the caller's desk member, every on-duty or signed-in dispatcher,
@@ -183,8 +233,19 @@ namespace Resgrid.Web.Services.Controllers.v4
 				CanConnectVoice = CanConnectVoice(item, detail.Events),
 				CanSetReporterLanguage = detail.CanSetReporterLanguage,
 				AvailableLanguageDispatcherName = detail.AvailableLanguageDispatcherName,
+				AvailableLanguageDispatchers = (detail.AvailableLanguageDispatchers ?? new List<DispatcherLanguageCandidate>())
+					.Select(c => new DispatcherLanguageCandidateData
+					{
+						UserId = c.UserId,
+						Name = c.Name,
+						MatchWeight = c.MatchWeight,
+						SpokenLanguages = c.SpokenLanguages,
+						WrittenLanguages = c.WrittenLanguages
+					}).ToList(),
 				IntakeConversation = await ToIntakeThreadDataAsync(detail.IntakeConversation)
 			};
+
+			await PopulateCapabilitiesAsync(data, detail);
 
 			foreach (var e in (detail.Events ?? new List<DispatcherQueueEvent>()).OrderBy(x => x.OccurredOn))
 				data.Events.Add(new DispatcherQueueEventData
@@ -713,6 +774,30 @@ namespace Resgrid.Web.Services.Controllers.v4
 				input.Language, version, cancellationToken)));
 		}
 
+		/// <summary>Dismisses the current language-match availability notice for this assignment interval ("Keep this call").</summary>
+		[HttpPost("DismissLanguageMatch")]
+		[Consumes(MediaTypeNames.Application.Json)]
+		[Authorize(Policy = ResgridResources.Call_View)]
+		public async Task<ActionResult<DispatcherDeskActionResult>> DismissLanguageMatch(DispatcherItemInput input, CancellationToken cancellationToken)
+		{
+			if (!await IsDispatcherAsync())
+				return NotADispatcher();
+
+			if (string.IsNullOrWhiteSpace(input?.ItemId))
+				return await RefusedAsync(DispatcherDeskErrors.InvalidInput);
+
+			var result = await _routingService.DismissLanguageMatchAsync(DepartmentId, input.ItemId, UserId, cancellationToken);
+			var response = new DispatcherDeskActionResult
+			{
+				Success = result.Success,
+				Error = result.Success ? null : result.Error.ToString(),
+				Status = ResponseHelper.Success,
+				PageSize = 1
+			};
+			ResponseHelper.PopulateV4ResponseData(response);
+			return Ok(response);
+		}
+
 		/// <summary>Replies on the item's channel (SMS from the department number, email, chat where supported).</summary>
 		[HttpPost("SendMessage")]
 		[Consumes(MediaTypeNames.Application.Json)]
@@ -1166,6 +1251,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 					AuthorName = message.AuthorName,
 					Text = message.Text,
 					Status = message.Status,
+					DeliveryState = message.DeliveryState,
 					CreatedOn = Iso(message.CreatedOn)
 				});
 
@@ -1276,6 +1362,9 @@ namespace Resgrid.Web.Services.Controllers.v4
 				Preview = item.Preview,
 				AssignedUserId = item.AssignedUserId,
 				AssignedUserName = await NameForAsync(item.AssignedUserId),
+				PendingTransferUserId = !item.IsPrivateVoice && item.PrivateVoiceHandoffExpiresOn > DateTime.UtcNow ? item.PrivateVoiceHandoffUserId : null,
+				PendingTransferUserName = !item.IsPrivateVoice && item.PrivateVoiceHandoffExpiresOn > DateTime.UtcNow ? await NameForAsync(item.PrivateVoiceHandoffUserId) : null,
+				PendingTransferExpiresOn = !item.IsPrivateVoice && item.PrivateVoiceHandoffExpiresOn > DateTime.UtcNow ? Iso(item.PrivateVoiceHandoffExpiresOn) : null,
 				OfferedOn = Iso(item.OfferedOn),
 				OfferExpiresOn = Iso(item.OfferExpiresOn),
 				OfferAttempts = item.OfferAttempts,
@@ -1311,6 +1400,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 				UserName = userName,
 				CreatedOn = Iso(message.CreatedOn),
 				DeliveryState = message.DeliveryState,
+				CarrierDeliveryState = message.CarrierDeliveryState,
 				Error = message.Error
 			};
 		}
@@ -1341,6 +1431,7 @@ namespace Resgrid.Web.Services.Controllers.v4
 				ActiveBreak = member.ActiveBreak != null ? await ToBreakDataAsync(member.ActiveBreak) : null,
 				NextBreak = member.NextBreak != null ? await ToBreakDataAsync(member.NextBreak) : null,
 				ActiveItemCount = member.ActiveItemCount,
+				IsExternalVoiceBusy = member.IsExternalVoiceBusy,
 				OfferedItemCount = member.OfferedItemCount,
 				Capacity = member.Capacity,
 				OverdueMinutes = member.OverdueMinutes,
@@ -1407,8 +1498,120 @@ namespace Resgrid.Web.Services.Controllers.v4
 				UserIds = (warning.UserIds ?? new List<string>()).ToList(),
 				Available = warning.Available,
 				Minimum = warning.Minimum,
-				Minutes = warning.Minutes
+				Minutes = warning.Minutes,
+				Languages = (warning.Languages ?? new List<string>()).ToList()
 			};
+		}
+
+		private async Task PopulateCapabilitiesAsync(DispatcherQueueItemDetailData data, DispatcherQueueItemDetail detail)
+		{
+			var item = detail?.Item;
+			if (item == null || item.State != (int)DispatcherQueueItemStates.Accepted ||
+				!string.Equals(item.AssignedUserId, UserId, StringComparison.OrdinalIgnoreCase))
+				return;
+
+			var thread = detail.IntakeConversation?.Conversation;
+			var isPrivate = detail.CanSetReporterLanguage || item.IsPrivateVoice;
+			if (!isPrivate)
+				return;
+
+			if (item.Kind == (int)DispatcherQueueItemKinds.Voice)
+			{
+				data.CanRequestReporterLocation = !string.IsNullOrWhiteSpace(item.SourceAddress);
+			}
+			else if (item.Kind == (int)DispatcherQueueItemKinds.Text)
+			{
+				var optedOut = thread?.OptedOut == true;
+				data.CanRequestReporterLocation = thread is { IsOpen: true } && !optedOut;
+				if (optedOut)
+					data.UnavailableReasons.Add("ReporterOptedOut");
+			}
+
+			if (!Config.HostedDispatchLanguageConfig.Enabled)
+			{
+				data.UnavailableReasons.Add("HostedLanguageDisabled");
+				return;
+			}
+			if (Config.HostedDispatchLanguageConfig.Draining)
+			{
+				data.UnavailableReasons.Add("HostedLanguageDraining");
+				return;
+			}
+
+			if (item.Kind == (int)DispatcherQueueItemKinds.Text)
+			{
+				if (!Config.HostedDispatchLanguageConfig.WrittenAssistanceEnabled)
+				{
+					data.UnavailableReasons.Add("WrittenAssistanceDisabled");
+					return;
+				}
+				if (thread?.OptedOut == true)
+					return;
+
+				if (_hostedSmsConsent != null)
+				{
+					try
+					{
+						var actor = HostedDispatchLanguageApprovalActor.FromPrincipal(User, HostedDispatchLanguageApprovalSurface.Api);
+						if (actor != null)
+						{
+							var state = await _hostedSmsConsent.GetAsync(actor, item.DispatcherQueueItemId, CancellationToken.None);
+							data.CanUseHostedSmsTranslation = state?.Status is HostedSmsLanguageStatus.OperatorReview
+								or HostedSmsLanguageStatus.ReporterNoticeRequired
+								or HostedSmsLanguageStatus.AwaitingReporter
+								or HostedSmsLanguageStatus.Consented;
+							if (!data.CanUseHostedSmsTranslation && state?.Status == HostedSmsLanguageStatus.OriginalOnly)
+								data.UnavailableReasons.Add("OriginalOnlyMode");
+							else if (!data.CanUseHostedSmsTranslation)
+								data.UnavailableReasons.Add("DepartmentApprovalRequired");
+						}
+					}
+					catch (Exception ex)
+					{
+						Logging.LogWarning($"Hosted SMS capability check failed ({ex.GetType().Name}).");
+					}
+				}
+				else if (_hostedApprovals != null && _privateNumbers != null && !string.IsNullOrWhiteSpace(thread?.InboundAddress))
+				{
+					var number = await _privateNumbers.GetByNumberAsync(thread.InboundAddress);
+					var grant = number?.DepartmentId == DepartmentId && number.Status == (int)DepartmentPhoneNumberStatuses.Active
+						? await _hostedApprovals.GetCurrentGrantAsync(DepartmentId, number.DepartmentPhoneNumberId, CancellationToken.None)
+						: null;
+					data.CanUseHostedSmsTranslation = grant?.Purposes.HasFlag(HostedDispatchLanguagePurposes.WrittenTranslation) == true;
+					if (!data.CanUseHostedSmsTranslation)
+						data.UnavailableReasons.Add("DepartmentApprovalRequired");
+				}
+			}
+			else if (item.IsPrivateVoice)
+			{
+				var captionsEnabled = Config.HostedDispatchLanguageConfig.LiveCaptionsEnabled;
+				var repliesEnabled = Config.HostedDispatchLanguageConfig.SpokenRepliesEnabled;
+				if (!captionsEnabled)
+					data.UnavailableReasons.Add("LiveCaptionsDisabled");
+				if (!repliesEnabled)
+					data.UnavailableReasons.Add("SpokenRepliesDisabled");
+				if (!captionsEnabled && !repliesEnabled)
+					return;
+
+				if (_hostedApprovals != null && _privateNumbers != null && !string.IsNullOrWhiteSpace(item.TargetAddress))
+				{
+					try
+					{
+						var number = await _privateNumbers.GetByNumberAsync(item.TargetAddress);
+						var grant = number?.DepartmentId == DepartmentId && number.Status == (int)DepartmentPhoneNumberStatuses.Active
+							? await _hostedApprovals.GetCurrentGrantAsync(DepartmentId, number.DepartmentPhoneNumberId, CancellationToken.None)
+							: null;
+						data.CanUseLiveCaptions = captionsEnabled && grant?.Purposes.HasFlag(HostedDispatchLanguagePurposes.LiveCaptions) == true;
+						data.CanUseSpokenReplies = repliesEnabled && grant?.Purposes.HasFlag(HostedDispatchLanguagePurposes.SpokenReplies) == true;
+						if ((captionsEnabled && !data.CanUseLiveCaptions) || (repliesEnabled && !data.CanUseSpokenReplies))
+							data.UnavailableReasons.Add("DepartmentApprovalRequired");
+					}
+					catch (Exception ex)
+					{
+						Logging.LogWarning($"Hosted voice capability check failed ({ex.GetType().Name}).");
+					}
+				}
+			}
 		}
 
 		/// <summary>The part of the desk config the app needs, with the limits clamped as the desk applies them.</summary>

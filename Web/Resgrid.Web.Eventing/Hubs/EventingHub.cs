@@ -27,11 +27,13 @@ namespace Resgrid.Web.Eventing.Hubs
 	{
 		private readonly IDepartmentLinksService _departmentLinksService;
 		private readonly ICallsService _callsService;
+		private readonly IDispatchAccessService _dispatchAccess;
 
-		public EventingHub(IDepartmentLinksService departmentLinksService, ICallsService callsService)
+		public EventingHub(IDepartmentLinksService departmentLinksService, ICallsService callsService, IDispatchAccessService dispatchAccess = null)
 		{
 			_departmentLinksService = departmentLinksService;
 			_callsService = callsService;
+			_dispatchAccess = dispatchAccess;
 		}
 
 		private int GetDepartmentId()
@@ -50,8 +52,14 @@ namespace Resgrid.Web.Eventing.Hubs
 				return;
 
 			await Groups.AddToGroupAsync(Context.ConnectionId, authenticatedDepartmentId.ToString());
+			var actor = HostedDispatchLanguageApprovalActor.FromPrincipal(Context.User, HostedDispatchLanguageApprovalSurface.Api);
+			if (actor?.DepartmentId == authenticatedDepartmentId && !string.IsNullOrWhiteSpace(actor.UserId) &&
+				(_dispatchAccess == null || await _dispatchAccess.CanUseDispatchAsync(authenticatedDepartmentId, actor.UserId)))
+				await Groups.AddToGroupAsync(Context.ConnectionId, HostedCaptionGroup(authenticatedDepartmentId, actor.UserId));
 			await Clients.Caller.SendAsync("onConnected", Context.ConnectionId);
 		}
+
+		internal static string HostedCaptionGroup(int departmentId, string userId) => $"desk-captions:{departmentId}:{userId.ToLowerInvariant()}";
 
 		/// <summary>
 		/// Joins the per-kind share groups of the other department for the kinds it shares toward the caller over an

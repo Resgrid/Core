@@ -352,6 +352,12 @@ namespace Resgrid.Model
 		public string Status { get; set; }
 
 		public int? DurationSeconds { get; set; }
+
+		public DateTime? StartedOnUtc { get; set; }
+
+		public string Source { get; set; }
+
+		public string Track { get; set; }
 	}
 
 	/// <summary>What one recording step did (not persisted).</summary>
@@ -369,14 +375,14 @@ namespace Resgrid.Model
 		/// <summary>Already handled (a repeated callback).</summary>
 		Duplicate = 3,
 
-		/// <summary>No voice intake session for the call: a recording this service did not start, which is deleted at the carrier.</summary>
+		/// <summary>The callback does not match a recording leg authorized by this service.</summary>
 		Unknown = 4,
 
 		/// <summary>Given up after IntakeConfig.VoiceRecordingMaxAttempts.</summary>
 		Failed = 5,
 
 		/// <summary>
-		/// Nothing durable holds this recording yet (no session to keep its sid, and Twilio's copy could not be deleted): the status callback
+		/// The recording was not durably accepted: the status callback
 		/// answers 503 so Twilio sends it again (the callback URL carries the 5xx retry override).
 		/// </summary>
 		RetryLater = 6

@@ -76,7 +76,7 @@
   <data name="EnhancedAiFeature2" xml:space="preserve"><value>أسئلة المساعد ولوحة قيادة الحادث</value></data>
   <data name="EnhancedAiFeature3" xml:space="preserve"><value>مسودات سرد التقارير والإحاطات لمراجعتك</value></data>
   <data name="EnhancedAiFeature4" xml:space="preserve"><value>ملخصات البلاغات وملخصات المتابعة وإجابات معرفية موثقة بالمصادر</value></data>
-  <data name="EnhancedAiFeature5" xml:space="preserve"><value>نماذج مفتوحة الأوزان فقط؛ لا تُرسل البيانات الخاصة أبدًا إلى ذكاء اصطناعي سحابي</value></data>
+  <data name="EnhancedAiFeature5" xml:space="preserve"><value>نماذج مفتوحة الأوزان على أجهزة Resgrid (معالجة الصوت والترجمة المستضافة الاختيارية منفصلة)</value></data>
   <data name="EnhancedAiFeature6" xml:space="preserve"><value>أو استخدم اشتراكك الخاص لدى مزوّد ذكاء اصطناعي</value></data>
   <data name="EnhancedAiNote" xml:space="preserve"><value>تُفوتر شهريًا لكل قسم. تتضمن ميزانية شهرية للذكاء الاصطناعي دون رسوم تجاوز. يحصل كل قسم على أسئلة Admin Assist مجانية بدونها.</value></data>
   <data name="DedicatedNumberTitle" xml:space="preserve"><value>Private Inbound Dispatch Number</value></data>

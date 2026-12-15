@@ -28,11 +28,14 @@ namespace Resgrid.Services
 		private readonly IDispatcherDeskNotifier _notifier;
 		private readonly Lazy<IDispatcherRoutingService> _routingService;
 		private readonly IDispatcherLanguageProfilesRepository _languageProfiles;
+		private readonly IDepartmentGroupMembersRepository _groupMembers;
+		private readonly IExternalVoiceOccupancyService _externalVoice;
 
 		public DispatcherPresenceService(IDispatcherPresencesRepository presencesRepository, IDispatcherBreaksRepository breaksRepository,
 			IDispatcherQueueItemsRepository itemsRepository, IShiftDispatchersService shiftDispatchersService, IDispatcherDeskConfigService configService,
 			IDepartmentsService departmentsService, IUserProfileService userProfileService, IAuthorizationService authorizationService,
-			IDispatcherDeskNotifier notifier, Lazy<IDispatcherRoutingService> routingService, IDispatcherLanguageProfilesRepository languageProfiles = null)
+			IDispatcherDeskNotifier notifier, Lazy<IDispatcherRoutingService> routingService, IDispatcherLanguageProfilesRepository languageProfiles = null,
+			IDepartmentGroupMembersRepository groupMembers = null, IExternalVoiceOccupancyService externalVoice = null)
 		{
 			_presencesRepository = presencesRepository;
 			_breaksRepository = breaksRepository;
@@ -44,6 +47,8 @@ namespace Resgrid.Services
 			_authorizationService = authorizationService;
 			_notifier = notifier;
 			_languageProfiles = languageProfiles;
+			_groupMembers = groupMembers;
+			_externalVoice = externalVoice;
 			_routingService = routingService;
 		}
 
@@ -195,6 +200,26 @@ namespace Resgrid.Services
 				return DispatcherDeskResult<bool>.Ok(false);
 
 			var now = UtcNow();
+			var warnings = new List<DispatcherDeskWarning>();
+			try
+			{
+				var deskBefore = await GetDeskAsync(departmentId, now);
+				var configBefore = await _configService.GetConfigAsync(departmentId);
+				var impacted = DispatcherLanguageRules.LastAvailableMatchLanguages(deskBefore, configBefore, userId, now);
+				if (impacted.Count > 0)
+					warnings.Add(new DispatcherDeskWarning
+					{
+						Kind = DispatcherDeskWarningKinds.LastLanguageMatch,
+						StartUtc = now,
+						UserIds = { userId },
+						Languages = impacted.ToList()
+					});
+			}
+			catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
+			{
+				Logging.LogWarning($"Dispatcher language coverage check on sign-off skipped ({ex.GetType().Name}).");
+			}
+
 			var signedOff = false;
 
 			if (presence.IsSignedIn())
@@ -228,9 +253,18 @@ namespace Resgrid.Services
 			var stillHeld = await HandBackAsync(departmentId, userId, held, cancellationToken);
 			if (stillHeld > 0)
 				return DispatcherDeskResult<bool>.Fail(DispatcherDeskErrors.HoldingWork,
-					$"Signed off, but {stillHeld} item(s) could not be handed back. Sign off again to retry.");
+					$"Signed off, but {stillHeld} item(s) could not be handed back. Sign off again to retry.", warnings);
 
-			return DispatcherDeskResult<bool>.Ok(true);
+			try
+			{
+				await _routingService.Value.ReconcileLanguageAvailabilityAsync(departmentId, cancellationToken);
+			}
+			catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
+			{
+				Logging.LogWarning($"Dispatcher language availability reconciliation after sign-off failed ({ex.GetType().Name}).");
+			}
+
+			return DispatcherDeskResult<bool>.Ok(true, warnings);
 		}
 
 		/// <summary>
@@ -355,6 +389,26 @@ namespace Resgrid.Services
 				return DispatcherDeskResult<DispatcherDeskMember>.Fail(DispatcherDeskErrors.AlreadyOnBreak);
 
 			var now = UtcNow();
+			var warnings = new List<DispatcherDeskWarning>();
+			try
+			{
+				var deskBefore = await GetDeskAsync(departmentId, now);
+				var configBefore = await _configService.GetConfigAsync(departmentId);
+				var impacted = DispatcherLanguageRules.LastAvailableMatchLanguages(deskBefore, configBefore, userId, now);
+				if (impacted.Count > 0)
+					warnings.Add(new DispatcherDeskWarning
+					{
+						Kind = DispatcherDeskWarningKinds.LastLanguageMatch,
+						StartUtc = now,
+						UserIds = { userId },
+						Languages = impacted.ToList()
+					});
+			}
+			catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
+			{
+				Logging.LogWarning($"Dispatcher language coverage check on away transition skipped ({ex.GetType().Name}).");
+			}
+
 			presence.State = (int)DispatcherPresenceStates.Away;
 			presence.StateChangedOn = now;
 			presence.AwayReason = string.IsNullOrWhiteSpace(reason) ? null : reason.Trim().Length > 250 ? reason.Trim().Substring(0, 250) : reason.Trim();
@@ -368,7 +422,15 @@ namespace Resgrid.Services
 			}
 
 			await _notifier.PublishDeskChangedAsync(departmentId, userId);
-			return DispatcherDeskResult<DispatcherDeskMember>.Ok(await GetMemberAsync(departmentId, userId, now));
+			try
+			{
+				await _routingService.Value.ReconcileLanguageAvailabilityAsync(departmentId, cancellationToken);
+			}
+			catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
+			{
+				Logging.LogWarning($"Dispatcher language availability reconciliation after away transition failed ({ex.GetType().Name}).");
+			}
+			return DispatcherDeskResult<DispatcherDeskMember>.Ok(await GetMemberAsync(departmentId, userId, now), warnings);
 		}
 
 		public async Task<DispatcherDeskResult<DispatcherDeskMember>> SetCallbackNumberAsync(int departmentId, string userId, string callbackNumber,
@@ -430,9 +492,32 @@ namespace Resgrid.Services
 				}
 			}
 
+			var teams = EmptyTeamMemberships();
+			var scopedRouting = config.GetPrivateNumberSiteRoutes().Length > 0 || items.Any(item => item.PrivateVoiceSiteRouting != null);
+			var teamsKnown = !scopedRouting;
+			if (userIds.Count > 0 && _groupMembers != null && scopedRouting)
+			{
+				try
+				{
+					teams = (await _groupMembers.GetAllGroupMembersByDepartmentAsync(departmentId) ?? [])
+						.Where(row => row.DepartmentId == departmentId && row.UserId != null)
+						.GroupBy(row => row.UserId, StringComparer.OrdinalIgnoreCase)
+						.ToDictionary(group => group.Key, group => group.Select(row => row.DepartmentGroupId).ToHashSet(), StringComparer.OrdinalIgnoreCase);
+					teamsKnown = true;
+				}
+				catch (Exception ex)
+				{
+					Logging.LogException(ex, "Private voice team memberships could not be read.");
+				}
+			}
+
+			var externalBusy = userIds.Count > 0 && _externalVoice != null ? await _externalVoice.GetBusyUsersAsync(departmentId, config, utcNow) : null;
 			foreach (var userId in userIds)
 			{
 				var member = BuildMember(userId, config, utcNow, presences, duty, items, breaks, profiles);
+				member.IsExternalVoiceBusy = externalBusy?.Contains(userId) == true;
+				member.DispatchTeamIds = teams.GetValueOrDefault(userId) ?? [];
+				member.DispatchTeamsKnown = teamsKnown;
 				var shift = member.Presence?.DutyMode != (int)DispatcherDutyModes.Unscheduled && member.Duty is { } window
 					? languageOverrides.SingleOrDefault(entry => entry.ShiftDayId == window.ShiftDayId &&
 						string.Equals(entry.UserId, userId, StringComparison.OrdinalIgnoreCase)) : null;
@@ -457,6 +542,7 @@ namespace Resgrid.Services
 		public async Task<DispatcherDeskMember> GetMemberAsync(int departmentId, string userId, DateTime utcNow)
 		{
 			var member = await GetMemberAsync(departmentId, userId, utcNow, excludeItemId: null);
+			member.IsExternalVoiceBusy = await IsExternallyVoiceBusyAsync(departmentId, userId, utcNow);
 			if (_languageProfiles == null)
 				return member;
 
@@ -488,8 +574,50 @@ namespace Resgrid.Services
 			var member = await GetMemberAsync(item.DepartmentId, userId, utcNow, item.DispatcherQueueItemId);
 			return member.HasVoiceEndpoint && !member.HasActiveVoiceItem &&
 				DispatcherRoutingPolicy.IsRoutable(member, utcNow, config.EffectiveHeartbeatTimeoutMinutes()) &&
-				await _shiftDispatchersService.IsEligibleDispatcherAsync(item.DepartmentId, userId);
+				await _shiftDispatchersService.IsEligibleDispatcherAsync(item.DepartmentId, userId) &&
+				await IsInPrivateVoiceTeamAsync(item, userId) &&
+				!await IsExternallyVoiceBusyAsync(item.DepartmentId, userId, utcNow, config);
 		}
+
+		public async Task<bool> IsExternallyVoiceBusyAsync(int departmentId, string userId, DateTime utcNow)
+		{
+			if (_externalVoice == null || !Config.ExternalVoiceOccupancyConfig.Enabled || string.IsNullOrWhiteSpace(userId))
+				return false;
+			try
+			{
+				return await IsExternallyVoiceBusyAsync(departmentId, userId, utcNow, await _configService.GetConfigAsync(departmentId));
+			}
+			catch (Exception error)
+			{
+				Logging.LogException(error, "External voice routing settings are unavailable. Continue with ordinary routing.");
+				return false;
+			}
+		}
+
+		private async Task<bool> IsExternallyVoiceBusyAsync(int departmentId, string userId, DateTime utcNow, DispatcherDeskConfig config) =>
+			_externalVoice != null && (await _externalVoice.GetBusyUsersAsync(departmentId, config, utcNow, userId)).Contains(userId);
+
+		public async Task<bool> IsInPrivateVoiceTeamAsync(DispatcherQueueItem item, string userId)
+		{
+			if (item.PrivateVoiceSiteRouting == null)
+				return true;
+			var site = item.ReadPrivateVoiceSite();
+			if (site == null || _groupMembers == null)
+				return false;
+			try
+			{
+				var groups = await _groupMembers.GetAllGroupMembersByUserAndDepartmentAsync(userId, item.DepartmentId) ?? [];
+				return groups.Any(row => row.DepartmentId == item.DepartmentId && string.Equals(row.UserId, userId, StringComparison.OrdinalIgnoreCase) &&
+					(row.DepartmentGroupId == site.PrimaryGroupId || row.DepartmentGroupId == site.BackupGroupId));
+			}
+			catch (Exception ex)
+			{
+				Logging.LogException(ex, "Private voice team eligibility could not be confirmed.");
+				return false;
+			}
+		}
+
+		private static Dictionary<string, HashSet<int>> EmptyTeamMemberships() => new(StringComparer.OrdinalIgnoreCase);
 
 		private async Task<DispatcherDeskMember> GetMemberAsync(int departmentId, string userId, DateTime utcNow, string excludeItemId)
 		{
@@ -498,7 +626,7 @@ namespace Resgrid.Services
 			var duty = await _shiftDispatchersService.GetDutyForUserAsync(departmentId, userId, utcNow);
 			var items = (await _itemsRepository.GetOpenForDepartmentAsync(departmentId) ?? Enumerable.Empty<DispatcherQueueItem>())
 				.Where(x => (string.Equals(x.AssignedUserId, userId, StringComparison.OrdinalIgnoreCase) ||
-					x.PrivateVoiceHandoffExpiresOn > utcNow && string.Equals(x.PrivateVoiceHandoffUserId, userId, StringComparison.OrdinalIgnoreCase)) &&
+					x.IsPrivateVoice && x.PrivateVoiceHandoffExpiresOn > utcNow && string.Equals(x.PrivateVoiceHandoffUserId, userId, StringComparison.OrdinalIgnoreCase)) &&
 					!string.Equals(x.DispatcherQueueItemId, excludeItemId, StringComparison.OrdinalIgnoreCase)).ToList();
 			var breaks = (await _breaksRepository.GetOpenForUserAsync(departmentId, userId, utcNow.AddHours(-12), utcNow.AddHours(24)) ??
 						  Enumerable.Empty<DispatcherBreak>()).ToList();
@@ -734,7 +862,7 @@ namespace Resgrid.Services
 				ActiveItemCount = active,
 				HasActiveVoiceItem = mine.Any(x => x.Kind == (int)DispatcherQueueItemKinds.Voice &&
 					x.State is (int)DispatcherQueueItemStates.Accepted or (int)DispatcherQueueItemStates.Offered) ||
-					items.Any(x => x.PrivateVoiceHandoffExpiresOn > utcNow && string.Equals(x.PrivateVoiceHandoffUserId, userId, StringComparison.OrdinalIgnoreCase)),
+					items.Any(x => x.IsPrivateVoice && x.PrivateVoiceHandoffExpiresOn > utcNow && string.Equals(x.PrivateVoiceHandoffUserId, userId, StringComparison.OrdinalIgnoreCase)),
 				HasVoiceEndpoint = NormalizePhone(presence?.CallbackNumber) != null || NormalizePhone(profile?.MobileNumber) != null,
 				OfferedItemCount = mine.Count(x => x.State == (int)DispatcherQueueItemStates.Offered),
 				Capacity = capacity,

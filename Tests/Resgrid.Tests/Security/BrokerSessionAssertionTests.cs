@@ -7,6 +7,7 @@ using Resgrid.Model;
 using Resgrid.Model.Providers;
 using Resgrid.Model.Security;
 using Resgrid.Services;
+using Resgrid.Tests.Helpers;
 
 namespace Resgrid.Tests.Security
 {
@@ -212,6 +213,36 @@ namespace Resgrid.Tests.Security
 			var b = new[] { new ProtectedFieldOperationItem { FieldId = "a", RowKey = "bc" } };
 
 			BrokerRequestDigest.Compute("decrypt", 42, "r", a).Should().NotBe(BrokerRequestDigest.Compute("decrypt", 42, "r", b));
+		}
+
+		[Test]
+		public void Config_loader_recovers_from_trailing_newline_in_signing_password_and_path()
+		{
+			using var file = new Pkcs12TestFile();
+			file.Write("CN=broker-assertion-config-test");
+
+			var originalSigningPath = Resgrid.Config.DataProtectionConfig.SessionAssertionSigningCertificatePath;
+			var originalSigningPassword = Resgrid.Config.DataProtectionConfig.SessionAssertionSigningCertificatePassword;
+			var originalValidationPath = Resgrid.Config.DataProtectionConfig.SessionAssertionValidationCertificatePath;
+			try
+			{
+				Resgrid.Config.DataProtectionConfig.SessionAssertionSigningCertificatePath = file.Path + "\n";
+				Resgrid.Config.DataProtectionConfig.SessionAssertionSigningCertificatePassword = Pkcs12TestFile.Password + "\n";
+				Resgrid.Config.DataProtectionConfig.SessionAssertionValidationCertificatePath = "";
+
+				var service = new BrokerSessionAssertionService();
+				service.CanMint.Should().BeTrue();
+				service.CanValidate.Should().BeTrue();
+
+				var token = service.Mint(Facts());
+				service.Validate(token, Digest(), out _).Should().Be(BrokerSessionAssertionOutcome.Valid);
+			}
+			finally
+			{
+				Resgrid.Config.DataProtectionConfig.SessionAssertionSigningCertificatePath = originalSigningPath;
+				Resgrid.Config.DataProtectionConfig.SessionAssertionSigningCertificatePassword = originalSigningPassword;
+				Resgrid.Config.DataProtectionConfig.SessionAssertionValidationCertificatePath = originalValidationPath;
+			}
 		}
 	}
 }

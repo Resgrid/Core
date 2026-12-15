@@ -62,8 +62,37 @@ jobs:
   # Docker Build & Push – only on merged PRs to master
   # Uses a matrix to build each project's Dockerfile
   # ───────────────────────────────────────────────
+  release-notes-snapshot:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    outputs:
+      embedded: ${{ steps.fetch.outputs.embedded }}
+    steps:
+      - name: Validate optional public snapshot
+        id: fetch
+        env:
+          PUBLIC_SNAPSHOT: ${{ vars.RESGRID_RELEASE_PUBLIC_SNAPSHOT_URL }}
+        run: |
+          set -euo pipefail
+          if [ -z "$PUBLIC_SNAPSHOT" ]; then
+            echo "embedded=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          curl --fail --silent --show-error --proto '=https' --connect-timeout 10 --max-time 30 --max-filesize 16777216 "$PUBLIC_SNAPSHOT" -o snapshot.json
+          jq -e '(.schema == 1 and .scope == "public" and .full == true and (.source | length > 0) and
+            all(.entries[]; .op == "upsert" and all(.release.items[]; .public == true and .audience == 0 and .category != 4)))' snapshot.json >/dev/null
+          sha256sum snapshot.json > snapshot.sha256
+          echo "embedded=true" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: steps.fetch.outputs.embedded == 'true'
+        with:
+          name: release-notes-snapshot
+          path: |
+            snapshot.json
+            snapshot.sha256
+
   docker-build-and-push:
-    needs: build-and-test
+    needs: [build-and-test, release-notes-snapshot]
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     environment: BuildEnv
@@ -103,6 +132,18 @@ jobs:
 
     steps:
     - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+
+    - uses: actions/download-artifact@v4
+      if: needs.release-notes-snapshot.outputs.embedded == 'true' && !matrix.context
+      with:
+        name: release-notes-snapshot
+        path: Core/Resgrid.Model/ReleaseNotes
+    - name: Verify embedded snapshot
+      if: needs.release-notes-snapshot.outputs.embedded == 'true' && !matrix.context
+      working-directory: Core/Resgrid.Model/ReleaseNotes
+      run: sha256sum -c snapshot.sha256
 
     # Images are published for linux/amd64 and linux/arm64 (e.g. Raspberry Pi 5) unless the matrix
     # entry sets platforms. The .NET restore/publish stages run natively on the runner
@@ -141,6 +182,7 @@ jobs:
           type=raw,value=${{ matrix.extra_tag }},enable=${{ matrix.extra_tag != '' }}
 
     - name: Build and push Docker image
+      id: image
       uses: docker/build-push-action@v6
       with:
         context: ${{ matrix.context || '.' }}
@@ -157,9 +199,44 @@ jobs:
         cache-from: type=gha,scope=${{ matrix.image }}
         cache-to: type=gha,mode=max,scope=${{ matrix.image }}
 
+    - name: Record private build receipt
+      env:
+        BUILD: ${{ steps.version.outputs.version }}
+        IMAGE: ${{ matrix.image }}
+        DIGEST: ${{ steps.image.outputs.digest }}
+      run: |
+        set -euo pipefail
+        prev="$(git tag --list '4.*.0' --sort=-version:refname | head -n1 || true)"
+        {
+          git log -1 --format=%B
+          if [ -n "$prev" ]; then
+            echo ""
+            echo "### Changes since $prev"
+            git log --no-merges --pretty='- %s (%h)' "${prev}..HEAD" | head -n 200
+          fi
+        } > source-notes.md
+        jq -n --arg image "$IMAGE" --arg version "$BUILD" --arg digest "$DIGEST" \
+          '[{name: ($image | split("/") | last), platform: "docker", registry: $image, version: $version, digest: $digest}]' > build-artifacts.json
+        python3 scripts/release-notes/github-receipt.py --product core --job "$IMAGE" --build "$BUILD" \
+          --notes source-notes.md --artifacts build-artifacts.json --output release-build.json
+    - name: Submit private build receipt
+      if: vars.RESGRID_RELEASE_NOTES_URL != ''
+      env:
+        RESGRID_RELEASE_NOTES_URL: ${{ vars.RESGRID_RELEASE_NOTES_URL }}
+        RESGRID_RELEASE_PRODUCER_TOKEN: ${{ secrets.RESGRID_RELEASE_PRODUCER_TOKEN }}
+      run: python3 scripts/release-notes/submit-build.py release-build.json
+    - name: Retain receipt for replay
+      if: failure() || vars.RESGRID_RELEASE_NOTES_URL == ''
+      uses: actions/upload-artifact@v4
+      with:
+        name: release-receipt-${{ strategy.job-index }}
+        path: release-build.json
+        if-no-files-found: ignore
+        retention-days: 14
+
   # ───────────────────────────────────────────────
   # GitHub Release – created after all Docker images are pushed
-  # Uses the body of the merged PR as release notes
+  # The changelog publishes after a production shipment is confirmed.
   # ───────────────────────────────────────────────
   github-release:
     needs: docker-build-and-push
@@ -178,62 +255,12 @@ jobs:
         VERSION="4.${{ github.run_number }}.0"
         echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
-    - name: Get merged PR info
-      id: pr-info
-      uses: actions/github-script@v7
-      with:
-        script: |
-          const prs = await github.rest.repos.listPullRequestsAssociatedWithCommit({
-            owner: context.repo.owner,
-            repo: context.repo.repo,
-            commit_sha: context.sha,
-          });
-          const pr = prs.data.find(p => p.merged_at);
-          const fs = require('fs');
-
-          // Removes a leftover "Summary by CodeRabbit" section that survived
-          // marker stripping. Ends at the next heading or horizontal rule so a
-          // summary placed above the author's description cannot eat the body.
-          const stripSummarySection = (text) => {
-            const out = [];
-            let skip = false;
-            for (const line of text.split('\n')) {
-              if (/^#{1,6}\s*Summary by CodeRabbit\b/i.test(line)) { skip = true; continue; }
-              if (skip && (/^#{1,6}\s/.test(line) || /^-{3,}\s*$/.test(line))) skip = false;
-              if (!skip) out.push(line);
-            }
-            return out.join('\n');
-          };
-
-          const cleanBody = (raw) => {
-            let text = raw || '';
-            // 1. Drop the whole CodeRabbit auto-generated block (start marker .. end marker)
-            text = text.replace(
-              /<!--\s*This is an auto-generated comment: release notes by coderabbit\.ai\s*-->[\s\S]*?<!--\s*end of auto-generated comment: release notes by coderabbit\.ai\s*-->/gi,
-              ''
-            );
-            // 2. Drop any remaining HTML comments (covers unpaired/renamed markers)
-            text = text.replace(/<!--[\s\S]*?-->/g, '');
-            // 3. Drop a leftover CodeRabbit summary section
-            text = stripSummarySection(text);
-            // 4. Existing wording normalisation
-            text = text
-              .replace(/^(#+\s*)(Pull Request Description|PR Description)\s*$/gim, '$1Summary')
-              .replace(/Pull Request Description|PR Description/gi, 'Summary')
-              .replace(/\bPR\b/g, 'Release');
-            // 5. Collapse blank-line runs and trim
-            return text.replace(/\n{3,}/g, '\n\n').trim();
-          };
-
-          const body = pr ? cleanBody(pr.body) : '';
-          fs.writeFileSync('release_notes.md', body || 'No release notes provided.');
-
     - name: Create GitHub Release
       uses: softprops/action-gh-release@v2
       with:
         tag_name: ${{ steps.version.outputs.version }}
         name: ${{ steps.version.outputs.version }}
-        body_path: release_notes.md
+        body: "See the [Resgrid Changelog](https://resgrid.com/changelog?product=core) for shipped releases."
         draft: false
         prerelease: false
         make_latest: true

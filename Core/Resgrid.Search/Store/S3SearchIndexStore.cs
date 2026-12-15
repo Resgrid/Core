@@ -163,15 +163,25 @@ namespace Resgrid.Search
 			string token = null;
 			do
 			{
-				var response = await CallAsync(c => c.ListObjectsV2Async(new ListObjectsV2Request { BucketName = SearchConfig.S3Bucket, Prefix = prefix, ContinuationToken = token }, cancellationToken));
+				// Delimiter scopes ListObjectsV2 to direct children of the index prefix instead of a recursive walk.
+				var response = await CallAsync(c => c.ListObjectsV2Async(new ListObjectsV2Request
+				{
+					BucketName = SearchConfig.S3Bucket,
+					Prefix = prefix,
+					Delimiter = "/",
+					ContinuationToken = token
+				}, cancellationToken));
 				foreach (var obj in response.S3Objects ?? new List<S3Object>())
 				{
+					if (string.IsNullOrEmpty(obj?.Key) || !obj.Key.StartsWith(prefix, StringComparison.Ordinal))
+						continue;
 					var name = obj.Key.Substring(prefix.Length);
 					if (name.Length == 0 || name.Contains('/') || string.Equals(name, ManifestName, StringComparison.Ordinal))
 						continue;
 					names.Add(name);
 				}
-				token = response.IsTruncated == true ? response.NextContinuationToken : null;
+				var next = response.IsTruncated == true ? response.NextContinuationToken : null;
+				token = !string.IsNullOrEmpty(next) && !string.Equals(next, token, StringComparison.Ordinal) ? next : null;
 			} while (token != null);
 
 			return names;

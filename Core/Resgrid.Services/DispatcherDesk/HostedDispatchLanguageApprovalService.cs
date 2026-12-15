@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Data.Common;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -7,6 +8,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Resgrid.Config;
 using Resgrid.Model;
+using Resgrid.Model.Helpers;
 using Resgrid.Model.Repositories;
 using Resgrid.Model.Services;
 using ApprovalError = Resgrid.Model.HostedDispatchLanguageApprovalError;
@@ -17,25 +19,35 @@ namespace Resgrid.Services;
 public sealed class HostedDispatchLanguageApprovalService(IDepartmentsService departments, IDepartmentPhoneNumbersService numbers,
 	IDedicatedNumberAccessService numberAccess, IEnhancedAiAccessService enhancedAi, IDepartmentDataProtectionService dataProtection,
 	IDispatcherDeskConfigService dispatcherDesk, IHostedDispatchLanguageApprovalsRepository repository, IEncryptionService encryption,
-	TimeProvider clock) : IHostedDispatchLanguageApprovalService
+	TimeProvider clock, IHostedEvidenceLifecycleRepository lifecycle = null) : IHostedDispatchLanguageApprovalService
 {
 	private static readonly JsonSerializerOptions DeploymentJson = new() { PropertyNameCaseInsensitive = true };
 	private const string EvidencePrefix = "resgrid-hosted-dispatch-language-receipt-v1|";
 	private const int HistoryPageSize = 20;
+	private const string DelegatedAdministrator = "DelegatedAdministrator";
 
 	public Task<HostedDispatchLanguageApprovalResult<HostedDispatchLanguageApprovalState>> GetAsync(HostedDispatchLanguageApprovalActor actor,
-		string locale, CancellationToken cancellationToken) => ForOwnerAsync(actor, async department =>
+		string locale, CancellationToken cancellationToken) => ForActorAsync(actor, async (department, delegation) =>
 	{
 		var latest = await LatestAsync(actor.DepartmentId, cancellationToken);
 		var deployment = await EligibleDeploymentAsync(actor.DepartmentId, cancellationToken);
-		var current = IsCurrent(latest, department, deployment) ? latest.Purposes : Scope.None;
+		var current = IsCurrent(latest, department, deployment) && await ValidReceiptAuthorityAsync(latest, department, cancellationToken)
+			? latest.Purposes : Scope.None;
 
 		return HostedDispatchLanguageApprovalResult<HostedDispatchLanguageApprovalState>.Ok(new(latest?.Revision ?? 0,
 			deployment?.Number.PhoneNumber ?? latest?.Number, latest?.Purposes ?? Scope.None, current,
-			HostedDispatchLanguageDisclosure.Choices(deployment?.Purposes ?? Scope.None, HostedDispatchLanguageDisclosure.Locale(locale))));
-	}, cancellationToken);
+			HostedDispatchLanguageDisclosure.Choices(deployment?.Purposes ?? Scope.None, HostedDispatchLanguageDisclosure.Locale(locale)))
+			{ CanManageDelegation = delegation == null });
+	}, cancellationToken, allowDelegate: true);
 
-	public async Task<HostedDispatchLanguageReceipt> GetCurrentGrantAsync(int departmentId, string numberId, CancellationToken cancellationToken)
+	public Task<HostedDispatchLanguageReceipt> GetCurrentGrantAsync(int departmentId, string numberId, CancellationToken cancellationToken) =>
+		ReadCurrentGrantAsync(departmentId, numberId, throwOnOutage: false, cancellationToken);
+
+	public Task<HostedDispatchLanguageReceipt> GetCurrentGrantOrThrowOnOutageAsync(int departmentId, string numberId, CancellationToken cancellationToken) =>
+		ReadCurrentGrantAsync(departmentId, numberId, throwOnOutage: true, cancellationToken);
+
+	private async Task<HostedDispatchLanguageReceipt> ReadCurrentGrantAsync(int departmentId, string numberId, bool throwOnOutage,
+		CancellationToken cancellationToken)
 	{
 		if (!HostedDispatchLanguageConfig.Enabled || departmentId <= 0 || string.IsNullOrWhiteSpace(numberId))
 			return null;
@@ -48,14 +60,73 @@ public sealed class HostedDispatchLanguageApprovalService(IDepartmentsService de
 
 			var department = await departments.GetDepartmentByIdAsync(departmentId, bypassCache: true);
 			var deployment = await EligibleDeploymentAsync(departmentId, cancellationToken);
-			if (department?.DepartmentId != departmentId || !IsCurrent(latest, department, deployment))
+			if (department?.DepartmentId != departmentId || !IsCurrent(latest, department, deployment) ||
+				!await ValidReceiptAuthorityAsync(latest, department, cancellationToken))
 				return null;
 			var current = await LatestAsync(departmentId, cancellationToken);
 			return current?.Revision == latest.Revision && deployment.Qualification.ExpiresOnUtc > clock.GetUtcNow() ? latest : null;
 		}
-		catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
+		catch (Exception ex) when ((ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested) &&
+			!(throwOnOutage && ex is DbException or TimeoutException or OperationCanceledException))
 		{
 			Framework.Logging.LogException(ex, "Hosted dispatch language grant could not be verified.");
+			return null;
+		}
+	}
+
+	public async Task<bool> HasWithdrawalSinceAsync(int departmentId, int sinceRevision, int upToRevision, CancellationToken cancellationToken)
+	{
+		if (departmentId <= 0 || upToRevision < sinceRevision)
+			return true;
+		if (lifecycle?.HasJournalWithdrawalOrClosure(departmentId, sinceRevision) == true)
+			return true;
+		if (upToRevision == sinceRevision)
+			return false;
+		try
+		{
+			int? cursor = upToRevision == int.MaxValue ? null : upToRevision + 1;
+			var expected = upToRevision;
+			while (expected > sinceRevision)
+			{
+				var rows = await repository.ReadAsync(departmentId, cursor, HistoryPageSize, cancellationToken);
+				if (rows.Count == 0)
+					return true;
+				foreach (var row in rows)
+				{
+					if (row.Revision <= sinceRevision)
+						return false;
+					if (row.Revision != expected)
+						return true;
+					var receipt = Unseal(row, departmentId);
+					if (receipt == null || receipt.Purposes == Scope.None)
+						return true;
+					expected--;
+				}
+				cursor = rows[^1].Revision;
+			}
+			return false;
+		}
+		catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
+		{
+			Framework.Logging.LogException(ex, "Hosted dispatch language withdrawal history could not be verified.");
+			return true;
+		}
+	}
+
+	internal static HostedDispatchLanguageQualification FindQualifiedDeployment(int departmentId, string numberId, DateTimeOffset now)
+	{
+		if (!HostedDispatchLanguageConfig.Enabled || HostedDispatchLanguageConfig.EvidenceRestoreInProgress ||
+			departmentId <= 0 || string.IsNullOrWhiteSpace(numberId) ||
+			HostedDispatchLanguageConfig.ApprovedDeploymentsJson is not { Length: > 2 } deploymentJson)
+			return null;
+		try
+		{
+			var deployments = JsonSerializer.Deserialize<List<HostedDispatchLanguageQualification>>(deploymentJson, DeploymentJson);
+			var qualified = deployments?.SingleOrDefault(candidate => candidate?.DepartmentId == departmentId);
+			return IsQualified(qualified, now) && qualified.NumberId == numberId ? qualified : null;
+		}
+		catch (Exception)
+		{
 			return null;
 		}
 	}
@@ -66,8 +137,26 @@ public sealed class HostedDispatchLanguageApprovalService(IDepartmentsService de
 		(latest.Purposes & deployment.Purposes) == latest.Purposes && latest.Notice.Version == HostedDispatchLanguageDisclosure.Version &&
 		latest.NoticeDigest == HostedDispatchLanguageApprovalChallenge.Digest(Notice(department, deployment, latest.Purposes, latest.Notice.Locale));
 
+	private async Task<bool> ValidReceiptAuthorityAsync(HostedDispatchLanguageReceipt receipt, Department department, CancellationToken token)
+	{
+		if (receipt.ActorRole != DelegatedAdministrator)
+			return true;
+		var member = await departments.GetDepartmentMemberAsync(receipt.ActorUserId, department.DepartmentId, bypassCache: true);
+		var delegation = await ActiveDelegationAsync(department, member, token);
+		return delegation is not null && delegation.DepartmentMemberId == receipt.DelegatedMemberId && delegation.Revision == receipt.DelegationRevision;
+	}
+
+	private async Task<HostedDispatchLanguageDelegation> ActiveDelegationAsync(Department department, DepartmentMember member, CancellationToken token)
+	{
+		if (!DepartmentMemberStateHelper.IsCurrentMember(member, department.DepartmentId) || member.IsAdmin != true)
+			return null;
+		var delegation = await repository.ReadDelegationAsync(department.DepartmentId, member.DepartmentMemberId, token);
+		return delegation?.Active == true && string.Equals(delegation.GrantedBy, department.ManagingUserId, StringComparison.OrdinalIgnoreCase)
+			? delegation : null;
+	}
+
 	public Task<HostedDispatchLanguageApprovalResult<HostedDispatchLanguageApprovalPreview>> PreviewAsync(HostedDispatchLanguageApprovalActor actor,
-		Scope purposes, string locale, CancellationToken cancellationToken) => ForOwnerAsync(actor, async department =>
+		Scope purposes, string locale, CancellationToken cancellationToken) => ForActorAsync(actor, async (department, delegation) =>
 	{
 		if (!HostedDispatchLanguageScope.IsValid(purposes))
 			return HostedDispatchLanguageApprovalResult<HostedDispatchLanguageApprovalPreview>.Refused(ApprovalError.InvalidScope);
@@ -88,17 +177,19 @@ public sealed class HostedDispatchLanguageApprovalService(IDepartmentsService de
 			expires = deployment.Qualification.ExpiresOnUtc;
 
 		var challenge = new HostedDispatchLanguageApprovalChallenge(actor, latest?.Revision ?? 0, Guid.NewGuid().ToString("N"), purposes,
-			deployment.Number.DepartmentPhoneNumberId, notice.Locale, HostedDispatchLanguageApprovalChallenge.Digest(notice), deployment.Digest, expires);
+			deployment.Number.DepartmentPhoneNumberId, notice.Locale, HostedDispatchLanguageApprovalChallenge.Digest(notice), deployment.Digest, expires,
+			DelegationRevision: delegation?.Revision);
 		return HostedDispatchLanguageApprovalResult<HostedDispatchLanguageApprovalPreview>.Ok(new(purposes, notice, challenge.Sign(), expires,
 			challenge.Revision, latest is { Purposes: not Scope.None }));
-	}, cancellationToken);
+	}, cancellationToken, allowDelegate: true);
 
 	public Task<HostedDispatchLanguageApprovalResult<HostedDispatchLanguageReceipt>> ApproveAsync(HostedDispatchLanguageApprovalActor actor,
-		string challenge, IReadOnlyList<string> acknowledgedKeys, CancellationToken cancellationToken) => ForOwnerAsync(actor, async department =>
+		string challenge, IReadOnlyList<string> acknowledgedKeys, CancellationToken cancellationToken) => ForActorAsync(actor, async (department, delegation) =>
 	{
 		var proof = HostedDispatchLanguageApprovalChallenge.Verify(challenge);
 		var now = clock.GetUtcNow();
-		if (proof == null || proof.Actor != actor || proof.ExpiresOnUtc <= now || !HostedDispatchLanguageScope.IsValid(proof.Purposes))
+		if (proof == null || proof.Actor != actor || proof.DelegationRevision != delegation?.Revision || proof.ExpiresOnUtc <= now ||
+			!HostedDispatchLanguageScope.IsValid(proof.Purposes))
 			return HostedDispatchLanguageApprovalResult<HostedDispatchLanguageReceipt>.Refused(ApprovalError.InvalidChallenge);
 
 		var deployment = await EligibleDeploymentAsync(actor.DepartmentId, cancellationToken);
@@ -131,7 +222,9 @@ public sealed class HostedDispatchLanguageApprovalService(IDepartmentsService de
 			Revision = proof.Revision + 1,
 			DecisionId = proof.DecisionId,
 			ActorUserId = actor.UserId,
-			ActorRole = "ManagingMember",
+			ActorRole = delegation == null ? "ManagingMember" : DelegatedAdministrator,
+			DelegatedMemberId = delegation?.DepartmentMemberId,
+			DelegationRevision = delegation?.Revision,
 			Surface = actor.Surface,
 			PreviousPurposes = latest?.Purposes ?? Scope.None,
 			Purposes = proof.Purposes,
@@ -144,7 +237,7 @@ public sealed class HostedDispatchLanguageApprovalService(IDepartmentsService de
 			AcknowledgedKeys = keys,
 			RecordedOnUtc = clock.GetUtcNow()
 		};
-		if (await repository.TryAppendAsync(Seal(receipt), actor.UserId, receipt.NumberId, cancellationToken))
+		if (await AppendDecisionAsync(receipt, receipt.NumberId, delegation, cancellationToken))
 			return HostedDispatchLanguageApprovalResult<HostedDispatchLanguageReceipt>.Ok(receipt);
 
 		// The same submission can reach two hosts. Only report it as current if it is still the latest decision.
@@ -152,10 +245,10 @@ public sealed class HostedDispatchLanguageApprovalService(IDepartmentsService de
 		return committed?.DecisionId == proof.DecisionId
 			? HostedDispatchLanguageApprovalResult<HostedDispatchLanguageReceipt>.Ok(committed)
 			: HostedDispatchLanguageApprovalResult<HostedDispatchLanguageReceipt>.Refused(ApprovalError.Conflict);
-	}, cancellationToken);
+	}, cancellationToken, allowDelegate: true);
 
 	public Task<HostedDispatchLanguageApprovalResult<HostedDispatchLanguageReceipt>> WithdrawAsync(HostedDispatchLanguageApprovalActor actor,
-		int expectedRevision, CancellationToken cancellationToken) => ForOwnerAsync(actor, async _ =>
+		int expectedRevision, CancellationToken cancellationToken) => ForActorAsync(actor, async (_, delegation) =>
 	{
 		if (expectedRevision < 0 || expectedRevision == int.MaxValue)
 			return HostedDispatchLanguageApprovalResult<HostedDispatchLanguageReceipt>.Refused(ApprovalError.Conflict);
@@ -174,7 +267,9 @@ public sealed class HostedDispatchLanguageApprovalService(IDepartmentsService de
 			Revision = expectedRevision + 1,
 			DecisionId = Guid.NewGuid().ToString("N"),
 			ActorUserId = actor.UserId,
-			ActorRole = "ManagingMember",
+			ActorRole = delegation == null ? "ManagingMember" : DelegatedAdministrator,
+			DelegatedMemberId = delegation?.DepartmentMemberId,
+			DelegationRevision = delegation?.Revision,
 			Surface = actor.Surface,
 			PreviousPurposes = latest?.Purposes ?? Scope.None,
 			NumberId = latest?.NumberId,
@@ -184,21 +279,30 @@ public sealed class HostedDispatchLanguageApprovalService(IDepartmentsService de
 			AcknowledgedKeys = [],
 			RecordedOnUtc = clock.GetUtcNow()
 		};
-		if (await repository.TryAppendAsync(Seal(receipt), actor.UserId, approvedNumberId: null, cancellationToken))
+		if (await AppendDecisionAsync(receipt, null, delegation, cancellationToken))
 			return HostedDispatchLanguageApprovalResult<HostedDispatchLanguageReceipt>.Ok(receipt);
 
 		var committed = await LatestAsync(actor.DepartmentId, cancellationToken);
 		return IsWithdrawalRetry(committed, actor, expectedRevision)
 			? HostedDispatchLanguageApprovalResult<HostedDispatchLanguageReceipt>.Ok(committed)
 			: HostedDispatchLanguageApprovalResult<HostedDispatchLanguageReceipt>.Refused(ApprovalError.Conflict);
-	}, cancellationToken);
+	}, cancellationToken, allowDelegate: true);
+
+	private Task<bool> AppendDecisionAsync(HostedDispatchLanguageReceipt receipt, string approvedNumberId, HostedDispatchLanguageDelegation delegation,
+		CancellationToken token) => delegation == null
+		? repository.TryAppendAsync(Seal(receipt), receipt.ActorUserId, approvedNumberId, token)
+		: repository.TryAppendAsDelegateAsync(Seal(receipt), receipt.ActorUserId, approvedNumberId, delegation, token);
 
 	private static bool IsWithdrawalRetry(HostedDispatchLanguageReceipt receipt, HostedDispatchLanguageApprovalActor actor, int expectedRevision) =>
 		receipt is { Purposes: Scope.None } && receipt.Revision == expectedRevision + 1 &&
 		receipt.ActorUserId == actor.UserId && receipt.Surface == actor.Surface;
 
+	public async Task<HostedDispatchLanguageApprovalError> AuthorizeOwnerAsync(HostedDispatchLanguageApprovalActor actor,
+		CancellationToken cancellationToken) =>
+		(await ForActorAsync(actor, (_, _) => Task.FromResult(HostedDispatchLanguageApprovalResult<bool>.Ok(true)), cancellationToken)).Error;
+
 	public Task<HostedDispatchLanguageApprovalResult<IReadOnlyList<HostedDispatchLanguageReceipt>>> HistoryAsync(HostedDispatchLanguageApprovalActor actor,
-		int? beforeRevision, CancellationToken cancellationToken) => ForOwnerAsync(actor, async _ =>
+		int? beforeRevision, CancellationToken cancellationToken) => ForActorAsync(actor, async (_, _) =>
 	{
 		if (beforeRevision is <= 0)
 			return HostedDispatchLanguageApprovalResult<IReadOnlyList<HostedDispatchLanguageReceipt>>.Refused(ApprovalError.InvalidScope);
@@ -209,8 +313,45 @@ public sealed class HostedDispatchLanguageApprovalService(IDepartmentsService de
 		return HostedDispatchLanguageApprovalResult<IReadOnlyList<HostedDispatchLanguageReceipt>>.Ok(receipts);
 	}, cancellationToken);
 
-	private async Task<HostedDispatchLanguageApprovalResult<T>> ForOwnerAsync<T>(HostedDispatchLanguageApprovalActor actor,
-		Func<Department, Task<HostedDispatchLanguageApprovalResult<T>>> operation, CancellationToken cancellationToken)
+	public Task<HostedDispatchLanguageApprovalResult<IReadOnlyList<HostedDispatchLanguageDelegateOption>>> DelegatesAsync(
+		HostedDispatchLanguageApprovalActor actor, CancellationToken token) => ForActorAsync(actor, async (department, _) =>
+	{
+		var result = new List<HostedDispatchLanguageDelegateOption>();
+		var names = (await departments.GetSelectablePersonnelNamesAsync(actor.DepartmentId) ?? [])
+			.ToDictionary(person => person.UserId, person => person.Name, StringComparer.OrdinalIgnoreCase);
+		var delegations = (await repository.ReadLatestDelegationsAsync(actor.DepartmentId, token)).ToDictionary(row => row.DepartmentMemberId);
+		foreach (var member in await departments.GetAllMembersForDepartmentIncludingDeletedAsync(actor.DepartmentId) ?? [])
+		{
+			if (member.DepartmentId != actor.DepartmentId || string.IsNullOrEmpty(member.UserId) ||
+				string.Equals(member.UserId, department.ManagingUserId, StringComparison.OrdinalIgnoreCase))
+				continue;
+			var current = delegations.GetValueOrDefault(member.DepartmentMemberId);
+			var active = current?.Active == true && string.Equals(current.GrantedBy, department.ManagingUserId, StringComparison.OrdinalIgnoreCase);
+			if (!active && (!DepartmentMemberStateHelper.IsCurrentMember(member, actor.DepartmentId) || member.IsAdmin != true))
+				continue;
+			result.Add(new(member.UserId, names.GetValueOrDefault(member.UserId) ?? member.UserId, current?.Revision ?? 0, active));
+		}
+		return HostedDispatchLanguageApprovalResult<IReadOnlyList<HostedDispatchLanguageDelegateOption>>.Ok(result.OrderBy(row => row.Name).ToArray());
+	}, token);
+
+	public Task<HostedDispatchLanguageApprovalResult<HostedDispatchLanguageDelegateOption>> ChangeDelegateAsync(HostedDispatchLanguageApprovalActor actor,
+		string userId, int revision, bool active, CancellationToken token) => ForActorAsync(actor, async (department, _) =>
+	{
+		if (userId is not { Length: > 0 and <= 128 } || revision is < 0 or int.MaxValue ||
+			string.Equals(userId, department.ManagingUserId, StringComparison.OrdinalIgnoreCase))
+			return HostedDispatchLanguageApprovalResult<HostedDispatchLanguageDelegateOption>.Refused(ApprovalError.InvalidScope);
+		var member = await departments.GetDepartmentMemberAsync(userId, actor.DepartmentId, bypassCache: true);
+		if (member?.DepartmentId != actor.DepartmentId || active && (!DepartmentMemberStateHelper.IsCurrentMember(member, actor.DepartmentId) || member.IsAdmin != true))
+			return HostedDispatchLanguageApprovalResult<HostedDispatchLanguageDelegateOption>.Refused(ApprovalError.InvalidScope);
+		var change = new HostedDispatchLanguageDelegation(actor.DepartmentId, member.DepartmentMemberId, revision + 1, active, actor.UserId, clock.GetUtcNow().UtcDateTime);
+		return await repository.TryChangeDelegationAsync(change, token)
+			? HostedDispatchLanguageApprovalResult<HostedDispatchLanguageDelegateOption>.Ok(new(member.UserId, member.UserId, change.Revision, active))
+			: HostedDispatchLanguageApprovalResult<HostedDispatchLanguageDelegateOption>.Refused(ApprovalError.Conflict);
+	}, token);
+
+	private async Task<HostedDispatchLanguageApprovalResult<T>> ForActorAsync<T>(HostedDispatchLanguageApprovalActor actor,
+		Func<Department, HostedDispatchLanguageDelegation, Task<HostedDispatchLanguageApprovalResult<T>>> operation, CancellationToken cancellationToken,
+		bool allowDelegate = false)
 	{
 		if (actor == null || actor.DepartmentId <= 0 || string.IsNullOrWhiteSpace(actor.UserId) || actor.UserId.Length > 128 ||
 			!Enum.IsDefined(actor.Surface))
@@ -219,17 +360,20 @@ public sealed class HostedDispatchLanguageApprovalService(IDepartmentsService de
 		try
 		{
 			var department = await departments.GetDepartmentByIdAsync(actor.DepartmentId, bypassCache: true);
-			if (department?.DepartmentId != actor.DepartmentId ||
-				!string.Equals(department.ManagingUserId, actor.UserId, StringComparison.OrdinalIgnoreCase))
+			if (department?.DepartmentId != actor.DepartmentId)
 				return HostedDispatchLanguageApprovalResult<T>.Refused(ApprovalError.Forbidden);
 
 			var membership = await departments.GetDepartmentMemberAsync(actor.UserId, actor.DepartmentId, bypassCache: true);
-			if (membership?.DepartmentId != actor.DepartmentId || membership.IsDeleted || membership.IsDisabled.GetValueOrDefault() ||
+			if (!DepartmentMemberStateHelper.IsCurrentMember(membership, actor.DepartmentId) ||
 				!string.Equals(membership.UserId, actor.UserId, StringComparison.OrdinalIgnoreCase))
 				return HostedDispatchLanguageApprovalResult<T>.Refused(ApprovalError.Forbidden);
 
+			var owner = string.Equals(department.ManagingUserId, actor.UserId, StringComparison.OrdinalIgnoreCase);
+			var delegation = !owner && allowDelegate ? await ActiveDelegationAsync(department, membership, cancellationToken) : null;
+			if (!owner && delegation == null)
+				return HostedDispatchLanguageApprovalResult<T>.Refused(ApprovalError.Forbidden);
 			cancellationToken.ThrowIfCancellationRequested();
-			return await operation(department);
+			return await operation(department, delegation);
 		}
 		catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
 		{
@@ -255,7 +399,9 @@ public sealed class HostedDispatchLanguageApprovalService(IDepartmentsService de
 	private async Task<EligibleDeployment> ReadEligibleDeploymentAsync(int departmentId, CancellationToken token)
 	{
 		token.ThrowIfCancellationRequested();
-		if (!HostedDispatchLanguageConfig.Enabled || !HostedDispatchLanguageApprovalChallenge.Available ||
+		if (!HostedDispatchLanguageConfig.Enabled || HostedDispatchLanguageConfig.EvidenceRestoreInProgress ||
+			lifecycle != null && await lifecycle.IsDepartmentClosedAsync(departmentId, token) ||
+			!HostedDispatchLanguageApprovalChallenge.Available ||
 			HostedDispatchLanguageConfig.ApprovedDeploymentsJson is not { Length: > 2 } deploymentJson)
 			return null;
 

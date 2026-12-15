@@ -9,6 +9,10 @@
 	<div class="col-sm-8"><h2>@localizer["SmsEvidence.Title"]</h2></div>
 </div>
 <div class="wrapper wrapper-content">
+	@if (ViewBag.Feedback is string feedback)
+	{
+		<p class="alert alert-info" role="status">@localizer["SmsEvidence." + feedback]</p>
+	}
 	@if (Model.Entries.Count == 0)
 	{
 		<p>@localizer["SmsEvidence.Empty"]</p>
@@ -36,6 +40,21 @@
 				@if (entry.Original != null)
 				{
 					<p><strong>@localizer["VoiceEvidence.Original"]</strong> <span lang="@entry.Language">@entry.Original</span></p>
+				}
+				@if (entry.Kind == "Source" && entry.Original != null)
+				{
+					<details class="m-t-sm">
+						<summary>@localizer["SmsEvidence.LinkOriginal"]</summary>
+						<form asp-action="LinkSmsOriginal" method="post">
+							<input type="hidden" name="callId" value="@Model.CallId" />
+							<input type="hidden" name="threadId" value="@Model.ThreadId" />
+							<input type="hidden" name="sourceKey" value="@entry.SubjectKey" />
+							<p><label>@localizer["SmsEvidence.TargetCall"] <input class="form-control" name="targetCallId" type="number" min="1" required /></label></p>
+							<p><label>@localizer["CaptionArchive.CorrectionReason"] <input class="form-control" name="reason" maxlength="300" required /></label></p>
+							<p><label><input type="checkbox" name="reporterConfirmed" value="true" required /> @localizer["SmsEvidence.ReporterConfirmed"]</label></p>
+							<button type="submit" class="btn btn-white">@localizer["SmsEvidence.LinkOriginal"]</button>
+						</form>
+					</details>
 				}
 				@if (entry.Translation != null)
 				{

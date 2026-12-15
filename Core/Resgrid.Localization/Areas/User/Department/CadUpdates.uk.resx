@@ -322,4 +322,52 @@
   <data name="CadCallIdLabel" xml:space="preserve">
     <value>Ідентифікатор виклику в CAD</value>
   </data>
+  <data name="DroppedHeader" xml:space="preserve">
+    <value>Листи, з яких не створено виклик</value>
+  </data>
+  <data name="DroppedIntro" xml:space="preserve">
+    <value>Останні {0} листів за останні {1} днів, що надійшли на вашу диспетчерську адресу або адресу однієї з ваших груп і не стали викликом, бо ваш формат листів не знайшов у них виклику. З них нічого не створено. Перевірте один, щоб побачити, що читає ваш формат.</value>
+  </data>
+  <data name="DroppedNone" xml:space="preserve">
+    <value>За останні {0} днів жоден лист на ваші диспетчерські адреси не було відхилено.</value>
+  </data>
+  <data name="DroppedUnavailable" xml:space="preserve">
+    <value>Листи, з яких не створено виклик, зараз неможливо показати. Спробуйте ще раз за кілька хвилин.</value>
+  </data>
+  <data name="DroppedReceived" xml:space="preserve">
+    <value>Отримано</value>
+  </data>
+  <data name="DroppedFrom" xml:space="preserve">
+    <value>Від</value>
+  </data>
+  <data name="DroppedSubject" xml:space="preserve">
+    <value>Тема</value>
+  </data>
+  <data name="DroppedSentTo" xml:space="preserve">
+    <value>Надіслано на</value>
+  </data>
+  <data name="DroppedFormat" xml:space="preserve">
+    <value>Формат листів</value>
+  </data>
+  <data name="DroppedDepartmentAddress" xml:space="preserve">
+    <value>Диспетчерська адреса підрозділу</value>
+  </data>
+  <data name="DroppedGroupAddress" xml:space="preserve">
+    <value>Диспетчерська адреса групи: {0}</value>
+  </data>
+  <data name="DroppedGroupUnknown" xml:space="preserve">
+    <value>Диспетчерська адреса групи</value>
+  </data>
+  <data name="DroppedNoSubject" xml:space="preserve">
+    <value>(без теми)</value>
+  </data>
+  <data name="DroppedTest" xml:space="preserve">
+    <value>Перевірити цей лист</value>
+  </data>
+  <data name="DroppedBodyWithheld" xml:space="preserve">
+    <value>Текст цього листа не зберігається, бо ваш підрозділ використовує Advanced Data Protection. Вставте текст із листа вашої CAD, а потім виберіть «Перевірити».</value>
+  </data>
+  <data name="DroppedBodyShortened" xml:space="preserve">
+    <value>Збережено лише перші {0} символів тексту цього листа, тож перевірка може прочитати менше, ніж ваш формат.</value>
+  </data>
 </root>

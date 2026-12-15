@@ -86,6 +86,7 @@ namespace Resgrid.Model
 		public bool SendNotificationSms { get; set; }
 
 		//[ProtoMember(17)]
+		[ProtoMember(60)]
 		public bool DoNotRecieveNewsletters { get; set; }
 
 		/// <summary>

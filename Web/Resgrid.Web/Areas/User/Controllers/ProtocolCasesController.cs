@@ -111,16 +111,17 @@ namespace Resgrid.Web.Areas.User.Controllers
 			return RedirectToAction("ViewCall", "Dispatch", new { area = "User", callId });
 		}
 
-		/// <summary>Texts a case instruction to the caller over the call's intake SMS thread (text only; logged on the call).</summary>
+		/// <summary>Texts a case instruction over the selected intake SMS thread (text only; logged on the call).</summary>
 		[HttpPost]
 		[ValidateAntiForgeryToken]
 		[Authorize(Policy = ResgridResources.Call_Update)]
-		public async Task<IActionResult> SendToCaller(int callId, int callProtocolId, string node, CancellationToken cancellationToken = default)
+		public async Task<IActionResult> SendToCaller(int callId, int callProtocolId, string node, CancellationToken cancellationToken = default,
+			string conversationId = null)
 		{
 			if (!await _authorization.CanUserEditCallAsync(UserId, callId))
 				return Unauthorized();
 
-			var result = await _cases.SendCallerInstructionAsync(DepartmentId, callId, callProtocolId, node, UserId, cancellationToken);
+			var result = await _cases.SendCallerInstructionAsync(DepartmentId, callId, callProtocolId, node, UserId, cancellationToken, conversationId);
 			TempData["CallProtocolMessage"] = "CaseCaller" + result.Outcome;
 			return RedirectToAction("ViewCall", "Dispatch", new { area = "User", callId });
 		}

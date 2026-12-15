@@ -1,7 +1,10 @@
-# Isolated Resgrid QA stack for the app regression suites: Core built from this checkout, a fresh PostgreSQL database
-# migrated by Core's own console, the QA departments seeded on top. Driven by qa-stack.py (it writes private/ first).
-#   python3 Docker/qa-departments/stack/qa-stack.py up      build, migrate, start, seed, verify
-#   python3 Docker/qa-departments/stack/qa-stack.py down    stop and delete the stack and its data
+# Isolated Resgrid QA stack for the app regression suites and documentation screenshot capture:
+# Core (API, Eventing, Web) built from this checkout, a fresh PostgreSQL database migrated by Core's own console,
+# a local stub Billing API (selective paid-addon unlock for doc-showcase departments), and seeded departments on top.
+# Driven by qa-stack.py (it writes private/ first).
+#   python3 Docker/qa-departments/stack/qa-stack.py up        build, migrate, start, seed QA, verify
+#   python3 Docker/qa-departments/stack/qa-stack.py seed-docs seed anonymized doc-showcase departments
+#   python3 Docker/qa-departments/stack/qa-stack.py down      stop and delete the stack and its data
 name: ${QA_STACK_NAME:-resgrid-qa}
 services:
   postgres:
@@ -43,6 +46,21 @@ services:
     image: axllent/mailpit:v1.27
     ports: ["127.0.0.1:${QA_MAIL_PORT:-5480}:8025"]
     networks: [qa]
+  billing-stub:
+    image: resgrid-qa/departments:local
+    entrypoint: ["python", "-m", "seeder.billing_stub"]
+    environment:
+      BILLING_STUB_PORT: "8090"
+      BILLING_STUB_MANIFEST: /out/docs-departments.json
+      BILLING_STUB_API_KEY: ${QA_BACKEND_API_KEY:?run qa-stack.py, which writes private/stack.env}
+    volumes:
+      - ./private/out:/out:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8090/health', timeout=2)"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+    networks: [qa]
   migrate:
     profiles: ["tools"]
     image: resgrid-qa/console:local
@@ -66,6 +84,7 @@ services:
       postgres: {condition: service_healthy}
       redis: {condition: service_healthy}
       rabbit: {condition: service_healthy}
+      billing-stub: {condition: service_healthy}
     networks: [qa]
   eventing:
     image: resgrid-qa/eventing:local
@@ -81,23 +100,48 @@ services:
       postgres: {condition: service_healthy}
       redis: {condition: service_healthy}
       rabbit: {condition: service_healthy}
+      billing-stub: {condition: service_healthy}
     networks: [qa]
-  # Core's hosts call their own public URLs (https://localhost:5443 / 5444); inside a container that is the container.
+  web:
+    image: resgrid-qa/web:local
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      AppOptions__ConfigPath: /config/ResgridConfig.json
+      SSL_CERT_FILE: /config/localhost.crt
+      RESGRID__SystemBehaviorConfig__ResgridBaseUrl: https://localhost:${QA_WEB_PORT:-5442}
+    volumes:
+      - ./private/ResgridConfig.json:/config/ResgridConfig.json:ro
+      - ./private/tls/localhost.crt:/config/localhost.crt:ro
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      rabbit: {condition: service_healthy}
+      billing-stub: {condition: service_healthy}
+      api: {condition: service_started}
+    networks: [qa]
+  # Core's hosts call their own public URLs (https://localhost:5442 / 5443 / 5444); inside a container that is the container.
   api-loopback:
     image: resgrid-qa/departments:local
     network_mode: "service:api"
-    entrypoint: ["python", "/stack/loopback.py", "5443=gateway:8443", "5444=gateway:8444"]
+    entrypoint: ["python", "/stack/loopback.py", "5442=gateway:8442", "5443=gateway:8443", "5444=gateway:8444"]
     volumes: ["./loopback.py:/stack/loopback.py:ro"]
     depends_on: [api]
   eventing-loopback:
     image: resgrid-qa/departments:local
     network_mode: "service:eventing"
-    entrypoint: ["python", "/stack/loopback.py", "5443=gateway:8443", "5444=gateway:8444"]
+    entrypoint: ["python", "/stack/loopback.py", "5442=gateway:8442", "5443=gateway:8443", "5444=gateway:8444"]
     volumes: ["./loopback.py:/stack/loopback.py:ro"]
     depends_on: [eventing]
+  web-loopback:
+    image: resgrid-qa/departments:local
+    network_mode: "service:web"
+    entrypoint: ["python", "/stack/loopback.py", "5442=gateway:8442", "5443=gateway:8443", "5444=gateway:8444"]
+    volumes: ["./loopback.py:/stack/loopback.py:ro"]
+    depends_on: [web]
   gateway:
     image: nginx:1.27-alpine
     ports:
+      - "127.0.0.1:${QA_WEB_PORT:-5442}:8442"
       - "127.0.0.1:${QA_API_PORT:-5443}:8443"
       - "127.0.0.1:${QA_EVENTING_PORT:-5444}:8444"
       # http doors for native development builds (Android emulators reach them through adb reverse).
@@ -106,7 +150,7 @@ services:
     volumes:
       - ./gateway.conf:/etc/nginx/conf.d/default.conf:ro
       - ./private/tls:/etc/nginx/tls:ro
-    depends_on: [api, eventing]
+    depends_on: [api, eventing, web]
     networks: [qa]
   seed:
     profiles: ["tools"]

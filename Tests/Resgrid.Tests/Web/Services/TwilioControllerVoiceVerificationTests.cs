@@ -5,10 +5,12 @@ using System.Security.Cryptography;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 using NUnit.Framework;
 using Resgrid.Chatbot.Interfaces;
+using Resgrid.Config;
 using Resgrid.Model;
 using Resgrid.Model.Helpers;
 using Resgrid.Model.Providers;
@@ -696,26 +698,58 @@ namespace Resgrid.Tests.Web.Services
 			var controller = BuildController();
 			controller.Request.Method = "GET";
 			var result = await controller.IncomingMessage(new TwilioMessage { From = "+15555550123", To = "+15555550456", Body = body });
-			result.Should().BeOfType<ContentResult>();
+			result.Should().BeOfType<StatusCodeResult>().Which.StatusCode.Should().Be(StatusCodes.Status405MethodNotAllowed);
 			_queueServiceMock.Invocations.Should().BeEmpty();
 			_textCommandServiceMock.Invocations.Should().BeEmpty();
 			_adpReleaseMock.Invocations.Should().BeEmpty();
 			// The PIN-bearing body is never archived as an inbound message or routed like ordinary text.
 			_numbersServiceMock.Invocations.Should().BeEmpty();
 			_departmentSettingsServiceMock.Verify(x => x.GetDepartmentIdByTextToCallNumberAsync(It.IsAny<string>()), Times.Never);
-			((ContentResult)result).Content.Should().NotContain("123456");
 		}
 
 		[TestCase("OPEN BURN AT 123 MAIN ST")]
 		[TestCase("open door lockout")]
+		[NonParallelizable]
 		public async System.Threading.Tasks.Task Ordinary_text_starting_with_open_still_reaches_the_inbound_pipeline(string body)
 		{
-			var controller = BuildController();
-			controller.Request.Method = "GET";
-			await controller.IncomingMessage(new TwilioMessage { From = "+15555550123", To = "+15555550456", Body = body });
+			await PostSmsAsync(body);
 			_adpReleaseMock.Invocations.Should().BeEmpty();
 			// Only the normal pipeline resolves an unknown sender's department from the texted number.
 			_departmentSettingsServiceMock.Verify(x => x.GetDepartmentIdByTextToCallNumberAsync("15555550456"), Times.Once);
+		}
+
+		[TestCase("OPEN ABCDEF 123456")]
+		[TestCase("OPEN 123456 please")]
+		[NonParallelizable]
+		public async System.Threading.Tasks.Task Pin_commands_over_post_are_intercepted_before_sms_archiving(string body)
+		{
+			var result = await PostSmsAsync(body);
+
+			result.Should().BeOfType<ContentResult>().Which.Content.Should().NotContain("123456");
+			_numbersServiceMock.Invocations.Should().BeEmpty();
+			_textCommandServiceMock.Invocations.Should().BeEmpty();
+		}
+
+		private async Task<ActionResult> PostSmsAsync(string body)
+		{
+			var previousAccount = NumberProviderConfig.TwilioAccountSid;
+			try
+			{
+				const string account = "AC11111111111111111111111111111111";
+				NumberProviderConfig.TwilioAccountSid = account;
+				var controller = BuildController();
+				controller.Request.Method = HttpMethods.Post;
+				controller.Request.ContentType = "application/x-www-form-urlencoded";
+				return await controller.IncomingMessage(new TwilioMessage
+				{
+					From = "+15555550123", To = "+15555550456", Body = body,
+					AccountSid = account, MessageSid = "SM11111111111111111111111111111111"
+				});
+			}
+			finally
+			{
+				NumberProviderConfig.TwilioAccountSid = previousAccount;
+			}
 		}
 
 		[Test]
@@ -786,7 +820,7 @@ namespace Resgrid.Tests.Web.Services
 					Mock.Of<IIntakeConversationOperations>(), Mock.Of<IIntakeScreeningService>(), Mock.Of<IDispatcherInboundTextHandler>(), NoDeskVoice(),
 					Mock.Of<IVoiceIntakeRecordingService>(), Mock.Of<IShiftOutreachService>(), Mock.Of<IVacancyService>(), Mock.Of<IRecallService>(),
 					new HostedDispatchVoiceCallFlow(Mock.Of<IHostedDispatchVoiceIntakeService>(), Mock.Of<IDepartmentPhoneNumbersService>(),
-						Mock.Of<IDispatcherInboundVoiceHandler>(), Mock.Of<IVoiceIntakeService>(), Mock.Of<IIntakeService>()))
+						Mock.Of<IDispatcherInboundVoiceHandler>(), Mock.Of<IVoiceIntakeService>(), null, null))
 			{
 				ControllerContext = new ControllerContext { HttpContext = new Microsoft.AspNetCore.Http.DefaultHttpContext() };
 			}

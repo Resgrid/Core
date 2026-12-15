@@ -7,6 +7,16 @@ using Resgrid.Model.Academy;
 namespace Resgrid.Model.Services
 {
 	/// <summary>
+	/// What a department has (modules, feature flags, add-ons) for Academy and release-note visibility (R-S2 "visibility follows entitlement").
+	/// Add-ons in one billing call per request, and only when a key needs one; fails closed (an add-on item is hidden on any error).
+	/// Baseline code calls this seam rather than <see cref="ILmsEntitlementService"/> so it stays free of LMS course types (§17.3).
+	/// </summary>
+	public interface IAcademyEntitlementService
+	{
+		Task<AcademyEntitlements> GetEntitlementsAsync(int departmentId, IEnumerable<string> visibilityKeys);
+	}
+
+	/// <summary>
 	/// A3 in-product guidance (plan §15): guided tours per role built on the walkthrough lessons, a "What's new" micro-lesson per release
 	/// (both manifest-driven, dismissible and remembered per member) and the free Help-menu keyword search over the Academy and the Admin
 	/// Assist reference corpus. No AI here; "how do I…" answers go through IAiKnowledgeService when the department has knowledge answers.

@@ -20,6 +20,7 @@ using Microsoft.AspNetCore.Cors;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Resgrid.Framework;
+using Resgrid.Services;
 
 namespace Resgrid.Web.Services.Controllers
 {
@@ -96,20 +97,20 @@ namespace Resgrid.Web.Services.Controllers
 
 
 		/// <summary>
-		/// Validates the inbound SignalWire webhook signature. SignalWire's Compatibility API uses
-		/// the same scheme as Twilio: an X-Twilio-Signature HMAC-SHA1 over the request URL (the
-		/// query string carries the params for this GET endpoint), keyed with the project token.
-		/// Enforced only when a signing token is configured so unconfigured installs aren't broken;
-		/// the URL is reconstructed from ResgridApiBaseUrl to match what SignalWire signed (mirrors
-		/// the Twilio middleware's BaseUrlOverride behind the reverse proxy).
+		/// Validates the public URL and all form fields with the SignalWire project signing key.
+		/// Older installations may already supply their signing key through SignalWireApiKey.
 		/// </summary>
-		private bool ValidateSignalWireRequest()
+		private bool ValidateSignalWireRequest(IFormCollection form)
 		{
-			var signingToken = Config.NumberProviderConfig.SignalWireApiKey;
+			var signingToken = Config.NumberProviderConfig.SignalWireWebhookSigningKey;
 			if (string.IsNullOrWhiteSpace(signingToken))
-				return true; // Not configured - don't block (see remarks).
+				signingToken = Config.NumberProviderConfig.SignalWireApiKey;
+			if (string.IsNullOrWhiteSpace(signingToken))
+				return false;
 
-			var signature = Request.Headers["X-Twilio-Signature"].ToString();
+			var signature = Request.Headers["X-SignalWire-Signature"].ToString();
+			if (string.IsNullOrWhiteSpace(signature))
+				signature = Request.Headers["X-Twilio-Signature"].ToString();
 			if (string.IsNullOrWhiteSpace(signature))
 				return false;
 
@@ -118,37 +119,56 @@ namespace Resgrid.Web.Services.Controllers
 				? baseUrl.TrimEnd('/') + Request.Path + Request.QueryString
 				: $"{Request.Scheme}://{Request.Host}{Request.Path}{Request.QueryString}";
 
-			// GET webhook: the signed payload is the URL itself (params live in the query string).
 			var validator = new global::Twilio.Security.RequestValidator(signingToken);
-			return validator.Validate(url, new Dictionary<string, string>(), signature);
+			return validator.Validate(url, form.ToDictionary(field => field.Key, field => field.Value.ToString()), signature);
 		}
 
-		[HttpGet("Receive")]
+		[HttpPost("Receive")]
+		[Consumes("application/x-www-form-urlencoded")]
 		[Produces("application/xml")]
 		[ProducesResponseType(StatusCodes.Status200OK)]
 		[ProducesResponseType(StatusCodes.Status400BadRequest)]
 		[ProducesResponseType(StatusCodes.Status500InternalServerError)]
 		public async Task<ActionResult> Receive(CancellationToken cancellationToken)
 		{
-			if (!ValidateSignalWireRequest())
+			if (!HttpMethods.IsPost(Request.Method))
+				return StatusCode(StatusCodes.Status405MethodNotAllowed);
+			if (!Request.HasFormContentType)
+				return StatusCode(StatusCodes.Status415UnsupportedMediaType);
+
+			var form = await Request.ReadFormAsync(cancellationToken);
+			if (!ValidateSignalWireRequest(form))
 				return Unauthorized();
 
-			var queryValues = Request.Query.ToDictionary(x => x.Key, y => y.Value.ToString());//.RequestUri.ParseQueryString();
+			var to = form["To"].ToString();
+			var from = form["From"].ToString();
+			var account = form["AccountSid"].ToString();
+			var messageId = form["MessageSid"].ToString();
+			var configuredAccount = Config.NumberProviderConfig.SignalWireAccountSid;
+			if (string.IsNullOrWhiteSpace(to) || string.IsNullOrWhiteSpace(from) || string.IsNullOrWhiteSpace(account) ||
+				string.IsNullOrWhiteSpace(messageId) || (!string.IsNullOrWhiteSpace(configuredAccount) &&
+					!string.Equals(account, configuredAccount, StringComparison.OrdinalIgnoreCase)))
+				return BadRequest();
 
-			var textMessage = new TextMessage();
-			//textMessage.Type = queryValues["type"];
-			textMessage.To = queryValues["To"].Replace("+", "");
-			textMessage.Msisdn = queryValues["From"].Replace("+", ""); //queryValues["SmsSid"];
-			textMessage.NetworkCode = queryValues["AccountSid"];
-			textMessage.MessageId = queryValues["MessageSid"];
-			textMessage.Timestamp = DateTime.UtcNow.ToLongDateString();
-			//textMessage.Concat = queryValues["concat"];
-			//textMessage.ConcatRef = queryValues["concat-ref"];
-			//textMessage.ConcatTotal = queryValues["concat-total"];
-			//textMessage.ConcatPart = queryValues["concat-part"];
-			textMessage.Data = queryValues["Body"];
-			//textMessage.Udh = queryValues["udh"];
-			textMessage.Text = queryValues["Body"];
+			var body = form["Body"].ToString();
+			if (string.IsNullOrWhiteSpace(body))
+				return new ContentResult
+				{
+					Content = LaMLResponse.Message.Respond("Resgrid can only receive text here. Please send your report as a text message or call the dispatcher."),
+					ContentType = "application/xml",
+					StatusCode = StatusCodes.Status200OK
+				};
+
+			var textMessage = new TextMessage
+			{
+				To = to.Replace("+", ""),
+				Msisdn = from.Replace("+", ""),
+				NetworkCode = account,
+				MessageId = messageId,
+				Timestamp = DateTime.UtcNow.ToLongDateString(),
+				Data = body,
+				Text = body
+			};
 
 			var messageEvent = new InboundMessageEvent();
 			messageEvent.MessageType = (int)InboundMessageTypes.TextMessage;
@@ -160,11 +180,9 @@ namespace Resgrid.Web.Services.Controllers
 
 			string response = "";
 
-			// Check for Communication Test response (CT- prefix)
-			if (!string.IsNullOrWhiteSpace(textMessage.Text) && textMessage.Text.Trim().StartsWith("CT-", StringComparison.OrdinalIgnoreCase))
+			if (IsMasterNumber(to) && CommunicationTestService.ReadSmsRunCode(body) is { } runCode &&
+				await _communicationTestService.RecordSmsResponseAsync(runCode, textMessage.Msisdn))
 			{
-				var runCode = textMessage.Text.Trim().Split(' ')[0].ToUpperInvariant();
-				await _communicationTestService.RecordSmsResponseAsync(runCode, textMessage.Msisdn);
 				messageEvent.Processed = true;
 
 				response = LaMLResponse.Message.Respond("Resgrid received your communication test response. Thank you.");

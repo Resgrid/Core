@@ -209,7 +209,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 
 			model.NewCall = new Resgrid.Model.Call();
 
-			return View(model);
+			// Named: Index() delegates here, and an unnamed View() would look for an Index view that does not exist.
+			return View(nameof(Dashboard), model);
 		}
 
 		[Authorize(Policy = ResgridResources.Call_View)]
@@ -4216,6 +4217,8 @@ namespace Resgrid.Web.Areas.User.Controllers
 		public async Task<IActionResult> GetCallFile(int callAttachmentId)
 		{
 			var attachment = await _callsService.GetCallAttachmentAsync(callAttachmentId);
+			if (attachment?.Call == null || attachment.IsRestrictedVoiceFile || attachment.IsDeleted || attachment.Data == null)
+				return NotFound();
 
 			if (attachment.Call.DepartmentId != DepartmentId)
 				return Unauthorized();
@@ -4294,7 +4297,7 @@ namespace Resgrid.Web.Areas.User.Controllers
 			var callAttachment = await _callsService.GetCallAttachmentAsync(attachmentId);
 
 			if (callAttachment == null || callAttachment.CallId != callId || callAttachment.Call == null ||
-				callAttachment.IsDeleted || callAttachment.Data == null)
+				callAttachment.IsRestrictedVoiceFile || callAttachment.IsDeleted || callAttachment.Data == null)
 				return NotFound();
 
 			// Authorized when the caller is an authenticated member of the call's department,

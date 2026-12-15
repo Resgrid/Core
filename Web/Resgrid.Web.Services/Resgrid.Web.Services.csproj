@@ -25,6 +25,9 @@
     <DefineConstants>DOCKER</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="Resgrid.Tests" />
+  </ItemGroup>
+  <ItemGroup>
     <Content Remove="appsettings.json" />
     <Content Remove="package-lock.json" />
     <Content Remove="wwwroot\robots.txt" />

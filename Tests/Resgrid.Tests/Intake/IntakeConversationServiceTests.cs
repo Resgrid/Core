@@ -144,8 +144,12 @@ namespace Resgrid.Tests.Intake
 		}
 
 		private IntakeConversationService NewService(params IIntakeConversationRouter[] routers) =>
+			NewService(null, routers);
+
+		private IntakeConversationService NewService(IReviewedSmsDeliveryService delivery, params IIntakeConversationRouter[] routers) =>
 			new IntakeConversationService(_conversations, _messages, _channels.Object, _calls.Object, _departments.Object, _profiles.Object, _sms.Object,
-				_assistant.Object, _protectedRead.Object, _queue.Object, _events.Object, new Lazy<IEnumerable<IIntakeConversationRouter>>(() => routers), _blocked.Object, _clock);
+				_assistant.Object, _protectedRead.Object, _queue.Object, _events.Object, new Lazy<IEnumerable<IIntakeConversationRouter>>(() => routers), _blocked.Object, _clock,
+				delivery: delivery);
 
 		private static IntakeEnvelope Envelope(string body = "Car crash on Route 9, two cars", string sid = "SM1") => new IntakeEnvelope
 		{
@@ -165,7 +169,57 @@ namespace Resgrid.Tests.Intake
 
 		private List<IntakeConversationMessage> Messages(string id) => _messages.Rows.Where(m => m.IntakeConversationId == id).OrderBy(m => m.CreatedOn).ToList();
 
+		[Test]
+		public async Task Protocol_and_ordinary_replies_submit_with_a_callback_and_show_observed_delivery()
+		{
+			var delivery = new Mock<IReviewedSmsDeliveryService>();
+			var conversation = await StartAsync();
+			await _service.ConnectDispatcherAsync(DepartmentId, conversation.IntakeConversationId, "disp-1", false);
+			_service = NewService(delivery.Object, _router);
+			var callback = new Uri("https://example.com/api/Twilio/ReviewedSmsDelivery");
+			var protocolMessageId = Guid.NewGuid().ToString("D");
+			delivery.Setup(d => d.PrepareMessageAsync(DepartmentId, Texter, CallId, conversation.IntakeConversationId,
+				It.IsAny<string>(), It.IsAny<CancellationToken>())).ReturnsAsync(callback);
+			_sms.Setup(s => s.SendTrackedAsync(Texter, It.IsAny<string>(), DepartmentId, It.IsAny<int>(), callback, It.IsAny<CancellationToken>()))
+				.ReturnsAsync(new IntakeSmsSendResult { Success = true, ProviderMessageId = "SM11111111111111111111111111111111" });
+
+			(await _service.SendProtocolInstructionAsync(DepartmentId, CallId, conversation.IntakeConversationId, "disp-1", "Read this instruction", protocolMessageId,
+				CancellationToken.None)).Should().Be(IntakeConversationActionResults.Done);
+			(await _service.SendDispatcherMessageAsync(DepartmentId, conversation.IntakeConversationId, "disp-1", "Any changes?"))
+				.Should().Be(IntakeConversationActionResults.Done);
+			_sms.Verify(s => s.SendTrackedAsync(Texter, "Read this instruction", DepartmentId, It.IsAny<int>(), callback, It.IsAny<CancellationToken>()), Times.Once);
+			_sms.Verify(s => s.SendTrackedAsync(Texter, "Any changes?", DepartmentId, It.IsAny<int>(), callback, It.IsAny<CancellationToken>()), Times.Once);
+			delivery.Verify(d => d.RecordSubmissionAsync(DepartmentId, protocolMessageId, It.Is<IntakeSmsSendResult>(r => r.Success), It.IsAny<CancellationToken>()), Times.Once);
+			delivery.Setup(d => d.ReadMessagesAsync(DepartmentId, It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync(new Dictionary<string, ReviewedSmsDeliveryState> { [protocolMessageId] = ReviewedSmsDeliveryState.Delivered });
+			var view = await _service.GetViewAsync(DepartmentId, conversation.IntakeConversationId, "disp-1");
+
+			view.Messages.Should().ContainSingle(message => message.MessageId == protocolMessageId && message.DeliveryState == "Delivered");
+			view.Messages.Should().Contain(message => message.Text == "Any changes?" && message.DeliveryState == "CarrierAccepted");
+		}
+
 		#region Start
+
+		[Test]
+		public async Task A_recovered_sms_report_keeps_its_own_thread_and_does_not_send_the_welcome_again()
+		{
+			var prior = await StartAsync();
+			var call = new Call { CallId = CallId + 1, DepartmentId = DepartmentId };
+			var report = new IntakeMessage { IntakeMessageId = Guid.NewGuid().ToString("D"), DepartmentId = DepartmentId, CallId = call.CallId,
+				Sender = Texter, ReceivedOn = _clock.GetUtcNow().UtcDateTime, DeskRecoveryKind = (int)IntakeDeskRecoveryKinds.SmsThread, DeskRecoveryLanguage = "es" };
+			var sends = _sent.Count;
+
+			var recovered = await NewService(_router).RestoreDeskThreadAsync(report, _channel, call, CancellationToken.None);
+			var retry = await NewService(_router).RestoreDeskThreadAsync(report, _channel, call, CancellationToken.None);
+
+			recovered.IntakeConversationId.Should().Be(report.IntakeMessageId);
+			recovered.ExplicitSmsReply.Should().BeTrue();
+			recovered.FirstOfferLanguage.Should().Be("es");
+			retry.IntakeConversationId.Should().Be(recovered.IntakeConversationId);
+			_conversations.Rows.Should().ContainSingle(thread => thread.CallId == call.CallId);
+			Stored(prior.IntakeConversationId).CallId.Should().Be(CallId);
+			_sent.Should().HaveCount(sends);
+		}
 
 		[Test]
 		public async Task a_dedicated_number_text_opens_a_thread_and_the_welcome_goes_from_the_master_number()
@@ -206,6 +260,28 @@ namespace Resgrid.Tests.Intake
 			_published.Last().CallId.Should().Be(CallId);
 			_published.Last().Payload.Should().NotContain(Texter).And.NotContain("Car crash");
 			_queued.Should().BeEmpty("nobody automated answers a template channel");
+		}
+
+		[Test]
+		public async Task Separate_report_threads_send_a_reference_preserve_originals_and_never_enqueue_the_legacy_assistant()
+		{
+			var standard = await StartAsync();
+			_channel.ProcessingMode = (int)IntakeProcessingModes.EnhancedAi;
+			var call = new Call { CallId = CallId + 1, DepartmentId = DepartmentId, State = (int)CallStates.Pending };
+			const string original = "  NUEVO: fuga en la otra entrada  ";
+			var envelope = Envelope(original, "SM2");
+			envelope.OpensSeparateSmsThread = true;
+			envelope.PrivateSmsLanguage = "es";
+			var separate = await _service.StartFromIntakeAsync(_channel, envelope, call);
+			separate.ExplicitSmsReply.Should().BeTrue();
+			separate.CallId.Should().Be(call.CallId);
+			separate.IntakeConversationId.Should().NotBe(standard.IntakeConversationId);
+			_sent.Last().Text.Should().Contain(IntakeSmsThreadReference.For(separate.IntakeConversationId)).And.Contain("nuevo reporte");
+			var exactReply = "  " + IntakeSmsThreadReference.For(separate.IntakeConversationId) + "  atras del tanque  ";
+			(await _service.HandleParticipantMessageAsync(separate, "SM3", exactReply, DateTime.UtcNow)).Should().BeTrue();
+			_notes.Select(note => note.Note).Should().Contain("Text from caller: " + original, "the first original remains on its own call")
+				.And.Contain("Text from caller: " + exactReply, "the routing reference and the exact original are retained");
+			_queued.Should().BeEmpty();
 		}
 
 		[Test]

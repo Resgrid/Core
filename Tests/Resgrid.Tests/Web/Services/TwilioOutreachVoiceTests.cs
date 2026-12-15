@@ -73,7 +73,7 @@ namespace Resgrid.Tests.Web.Services
 				Mock.Of<IIntakeConversationService>(), Mock.Of<IIntakeConversationOperations>(), Mock.Of<IIntakeScreeningService>(),
 				Mock.Of<IDispatcherInboundTextHandler>(), Mock.Of<IDispatcherInboundVoiceHandler>(), Mock.Of<IVoiceIntakeRecordingService>(),
 				_outreach.Object, _vacancies.Object, _recalls.Object, new HostedDispatchVoiceCallFlow(Mock.Of<IHostedDispatchVoiceIntakeService>(),
-					Mock.Of<IDepartmentPhoneNumbersService>(), Mock.Of<IDispatcherInboundVoiceHandler>(), Mock.Of<IVoiceIntakeService>(), Mock.Of<IIntakeService>()))
+					Mock.Of<IDepartmentPhoneNumbersService>(), Mock.Of<IDispatcherInboundVoiceHandler>(), Mock.Of<IVoiceIntakeService>(), null, null))
 			{
 				ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() }
 			};

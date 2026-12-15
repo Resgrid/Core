@@ -76,7 +76,7 @@
   <data name="EnhancedAiFeature2" xml:space="preserve"><value>Assistant and incident command board questions</value></data>
   <data name="EnhancedAiFeature3" xml:space="preserve"><value>Report narrative and briefing drafts for your review</value></data>
   <data name="EnhancedAiFeature4" xml:space="preserve"><value>Call briefs, catch-up summaries and cited knowledge answers</value></data>
-  <data name="EnhancedAiFeature5" xml:space="preserve"><value>Open-weight models only; private data never sent to cloud AI</value></data>
+  <data name="EnhancedAiFeature5" xml:space="preserve"><value>Open-weight models on Resgrid hardware (opt-in hosted speech/translation is separate)</value></data>
   <data name="EnhancedAiFeature6" xml:space="preserve"><value>Or bring your own AI provider subscription</value></data>
   <data name="EnhancedAiNote" xml:space="preserve"><value>Billed monthly per department. Includes a monthly AI budget with no overage charges. Every department gets free Admin Assist AI questions without it.</value></data>
   <data name="DedicatedNumberTitle" xml:space="preserve"><value>Private Inbound Dispatch Number</value></data>

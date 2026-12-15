@@ -76,7 +76,7 @@
   <data name="EnhancedAiFeature2" xml:space="preserve"><value>Запитання до асистента та дошки керування інцидентом</value></data>
   <data name="EnhancedAiFeature3" xml:space="preserve"><value>Чернетки описів звітів і брифінгів для вашої перевірки</value></data>
   <data name="EnhancedAiFeature4" xml:space="preserve"><value>Стислі описи викликів, підсумки для наздоганяння та відповіді з посиланнями на джерела</value></data>
-  <data name="EnhancedAiFeature5" xml:space="preserve"><value>Лише моделі з відкритими вагами; приватні дані ніколи не надсилаються хмарному ШІ</value></data>
+  <data name="EnhancedAiFeature5" xml:space="preserve"><value>Моделі з відкритими вагами на обладнанні Resgrid (окреме добровільне хостингове мовлення/переклад)</value></data>
   <data name="EnhancedAiFeature6" xml:space="preserve"><value>Або використовуйте власну підписку постачальника ШІ</value></data>
   <data name="EnhancedAiNote" xml:space="preserve"><value>Оплата щомісяця за підрозділ. Містить місячний бюджет ШІ без доплат за перевищення. Кожен підрозділ отримує безкоштовні запитання Admin Assist і без нього.</value></data>
   <data name="DedicatedNumberTitle" xml:space="preserve"><value>Private Inbound Dispatch Number</value></data>

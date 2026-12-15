@@ -641,6 +641,16 @@ namespace Resgrid.Repositories.DataRepository
 				$"ORDER BY {Col("CreatedOn")}", new { DepartmentId = departmentId, Completed = (int)DispatcherQueueItemStates.Completed });
 		}
 
+		public async Task<DispatcherQueueItem> GetLatestForCallAsync(int departmentId, int callId, CancellationToken token)
+		{
+			var top = IsPostgres ? string.Empty : "TOP 1 ";
+			var limit = IsPostgres ? " LIMIT 1" : string.Empty;
+			return (await QueryAsync<DispatcherQueueItem>($"""
+				SELECT {top}* FROM {Tbl("DispatcherQueueItems")} WHERE {Col("DepartmentId")} = {P}DepartmentId AND {Col("CallId")} = {P}CallId
+				ORDER BY {Col("CreatedOn")} DESC, {Col("DispatcherQueueItemId")}{limit}
+				""", new { DepartmentId = departmentId, CallId = callId }, token)).SingleOrDefault();
+		}
+
 		public Task<IEnumerable<DispatcherQueueItem>> GetOpenForCallAsync(int departmentId, int callId)
 		{
 			return QueryAsync<DispatcherQueueItem>(
@@ -744,6 +754,7 @@ namespace Resgrid.Repositories.DataRepository
 				item.SourceName,
 				item.TargetAddress,
 				item.ReporterLanguage,
+				item.PrivateVoiceFallbackNumber,
 				item.Subject,
 				item.Preview,
 				item.ExternalReference,
@@ -770,7 +781,7 @@ namespace Resgrid.Repositories.DataRepository
 
 			var sets = new[]
 			{
-				"Kind", "State", "Outcome", "CallId", "Priority", "SourceAddress", "SourceName", "TargetAddress", "ReporterLanguage", "Subject", "Preview",
+				"Kind", "State", "Outcome", "CallId", "Priority", "SourceAddress", "SourceName", "TargetAddress", "ReporterLanguage", "PrivateVoiceFallbackNumber", "Subject", "Preview",
 				"ExternalReference", "ConversationKey", "AssignedUserId", "OfferedOn", "OfferExpiresOn", "OfferAttempts", "DeclinedUserIds",
 				"AcceptedOn", "CompletedOn", "CompletedByUserId", "DueOn", "LastActivityOn", "OverflowedOn", "OverflowNote", "EscalatedOn", "Note",
 				"PrivateVoiceCallbackRequestedOn", "PrivateVoiceConferenceState", "PrivateVoiceHandoffUserId", "PrivateVoiceHandoffExpiresOn"
@@ -779,12 +790,12 @@ namespace Resgrid.Repositories.DataRepository
 			var sql = $"UPDATE {Tbl("DispatcherQueueItems")} SET " + string.Join(", ", sets.Select(x => $"{Col(x)} = {P}{x}")) +
 					  $", {Col("Version")} = {P}NewVersion WHERE {Col("DispatcherQueueItemId")} = {CaseInsensitive("Id")} AND {Col("Version")} = {P}Expected";
 
-			var reservesPrivateVoice = item.IsPrivateVoice &&
+			var reservesVoice = item.Kind == (int)DispatcherQueueItemKinds.Voice &&
 				(item.State == (int)DispatcherQueueItemStates.Offered || item.State == (int)DispatcherQueueItemStates.Accepted);
-			var ownsTransaction = reservesPrivateVoice && UnitOfWork.Transaction == null;
+			var ownsTransaction = reservesVoice && UnitOfWork.Transaction == null;
 			try
 			{
-				if (reservesPrivateVoice)
+				if (reservesVoice)
 				{
 					if (ownsTransaction)
 						await UnitOfWork.CreateOrGetConnectionAsync(cancellationToken);
@@ -798,25 +809,34 @@ namespace Resgrid.Repositories.DataRepository
 					var id = Col("DispatcherQueueItemId");
 					var offered = (int)DispatcherQueueItemStates.Offered;
 					var accepted = (int)DispatcherQueueItemStates.Accepted;
+					var voiceKind = (int)DispatcherQueueItemKinds.Voice;
 					if (!string.IsNullOrWhiteSpace(item.PrivateVoiceHandoffUserId))
 						await ReleaseExpiredHandoffsAsync(item, now, cancellationToken);
-					// Under the same department lock, cross-check the two kinds of reservation before publishing either one.
+					// Under the same department lock, cross-check private and ordinary voice reservations together so one dispatcher cannot be double-booked on voice.
 					sql += "\n" + $"""
-						AND ({P}State <> {accepted} OR {table}.{state} <> {offered} OR {table}.{Col("OfferExpiresOn")} > {now})
+						AND ({table}.{Col("PrivateVoiceFallbackNumber")} IS NULL OR {P}State <> {accepted} OR {table}.{state} <> {offered} OR {table}.{Col("OfferExpiresOn")} > {now})
 						AND ({table}.{state} <> {accepted} OR {P}State <> {accepted} OR LOWER({table}.{assigned}) = LOWER({P}AssignedUserId)
 							OR (LOWER({table}.{handoff}) = LOWER({P}AssignedUserId) AND {table}.{expiry} > {now}
 								AND NOT EXISTS (SELECT 1 FROM {table} other WHERE other.{Col("DepartmentId")} = {table}.{Col("DepartmentId")}
 									AND other.{id} <> {table}.{id} AND other.{state} IN ({offered}, {accepted})
-									AND other.{Col("Kind")} = {(int)DispatcherQueueItemKinds.Voice} AND other.{Col("PrivateVoiceFallbackNumber")} IS NOT NULL
+									AND other.{Col("Kind")} = {voiceKind}
 									AND LOWER(other.{assigned}) = LOWER({P}AssignedUserId))))
-						AND ({table}.{assigned} = {P}AssignedUserId OR NOT EXISTS (
+						AND (LOWER({table}.{assigned}) = LOWER({P}AssignedUserId) OR NOT EXISTS (
 							SELECT 1 FROM {table} other WHERE other.{Col("DepartmentId")} = {table}.{Col("DepartmentId")}
-							AND other.{id} <> {table}.{id} AND other.{state} = {accepted} AND other.{expiry} > {now}
+							AND other.{id} <> {table}.{id} AND other.{state} = {accepted}
+							AND other.{Col("Kind")} = {voiceKind} AND other.{Col("PrivateVoiceFallbackNumber")} IS NOT NULL AND other.{expiry} > {now}
 							AND LOWER(other.{handoff}) = LOWER({P}AssignedUserId)))
-						AND ({P}PrivateVoiceHandoffUserId IS NULL OR {table}.{handoff} = {P}PrivateVoiceHandoffUserId OR NOT EXISTS (
+						AND (LOWER({table}.{assigned}) = LOWER({P}AssignedUserId) OR NOT EXISTS (
 							SELECT 1 FROM {table} other WHERE other.{Col("DepartmentId")} = {table}.{Col("DepartmentId")}
 							AND other.{id} <> {table}.{id} AND other.{state} IN ({offered}, {accepted})
-							AND other.{Col("Kind")} = {(int)DispatcherQueueItemKinds.Voice} AND other.{Col("PrivateVoiceFallbackNumber")} IS NOT NULL
+							AND other.{Col("Kind")} = {voiceKind}
+							AND (other.{Col("PrivateVoiceFallbackNumber")} IS NOT NULL OR {table}.{Col("PrivateVoiceFallbackNumber")} IS NOT NULL)
+							AND LOWER(other.{assigned}) = LOWER({P}AssignedUserId)))
+						AND ({P}PrivateVoiceHandoffUserId IS NULL
+							OR (LOWER({table}.{handoff}) = LOWER({P}PrivateVoiceHandoffUserId) AND {table}.{expiry} > {now}) OR NOT EXISTS (
+							SELECT 1 FROM {table} other WHERE other.{Col("DepartmentId")} = {table}.{Col("DepartmentId")}
+							AND other.{id} <> {table}.{id} AND other.{state} IN ({offered}, {accepted})
+							AND other.{Col("Kind")} = {voiceKind}
 							AND LOWER(other.{assigned}) = LOWER({P}PrivateVoiceHandoffUserId)))
 						""";
 				}

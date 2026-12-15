@@ -8,6 +8,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 using Resgrid.Model.Academy;
 using Resgrid.Model.Services;
+using Resgrid.Model.ReleaseNotes;
+using Resgrid.Services.ReleaseNotes;
 using Resgrid.Web.Areas.User.Models.Help;
 using Resgrid.Web.Helpers;
 
@@ -24,11 +26,13 @@ namespace Resgrid.Web.Areas.User.Controllers
 	public class HelpController : SecureBaseController
 	{
 		private readonly IAcademyGuidanceService _guidance;
+		private readonly IReleaseNotesService _releases;
 		private readonly IStringLocalizer<Resgrid.Localization.Areas.User.Academy.AcademyGuidance> _localizer;
 
-		public HelpController(IAcademyGuidanceService guidance, IStringLocalizer<Resgrid.Localization.Areas.User.Academy.AcademyGuidance> localizer)
+		public HelpController(IAcademyGuidanceService guidance, IStringLocalizer<Resgrid.Localization.Areas.User.Academy.AcademyGuidance> localizer, IReleaseNotesService releases)
 		{
 			_guidance = guidance;
+			_releases = releases;
 			_localizer = localizer;
 		}
 
@@ -113,8 +117,53 @@ namespace Resgrid.Web.Areas.User.Controllers
 		}
 
 		[HttpGet]
-		public async Task<IActionResult> WhatsNew(string release, CancellationToken cancellationToken)
+		public async Task<IActionResult> WhatsNew(string release, CancellationToken cancellationToken, string product = "core", string variant = null, string platform = null, string category = null, string month = null, bool actionsOnly = false)
 		{
+			if (ReleaseNotesService.Enabled)
+			{
+				if (!TryReleaseProduct(product, out var line))
+					return BadRequest();
+				if (release == "2026.12" && line == ReleaseProduct.Core)
+					return RedirectToAction(nameof(WhatsNew), new { release = "2026.12.1" });
+				var actor = Actor();
+				var query = new ReleaseNoteQuery(line, variant, platform);
+				var history = await _releases.GetHistoryAsync(actor, query, false, cancellationToken);
+				var todayUtc = DateOnly.FromDateTime(DateTime.UtcNow);
+				var currentInstalledVersion = line == ReleaseProduct.Core
+					? history.Releases.Where(r => r.Installed && !r.Preview)
+						.Select(r => ReleaseVersion.TryParse(r.Version, out var rv) ? rv.Key : 0)
+						.DefaultIfEmpty(0).Max()
+					: 0;
+				var actionItems = actor.IsDepartmentAdmin
+					? history.Releases.SelectMany(r => r.Items
+						.Where(i => i.Category == ReleaseCategory.ActionRequired)
+						.Select(i => new ReleaseActionEntry(
+							r.Version,
+							r.Title,
+							r.Variant,
+							i,
+							currentInstalledVersion > 0 && !string.IsNullOrWhiteSpace(i.ResolvedIn) &&
+								ReleaseVersion.TryParse(i.ResolvedIn, out var resolvedKey) && currentInstalledVersion >= resolvedKey.Key,
+							i.DueDate.HasValue && i.DueDate.Value < todayUtc)))
+						.ToArray()
+					: [];
+				var visibleReleases = actionsOnly
+					? history.Releases.Where(r => r.Items.Any(i => i.Category == ReleaseCategory.ActionRequired)).ToArray()
+					: history.Releases;
+				var filteredHistory = new ReleaseHistory(history.Generation, visibleReleases);
+				var selected = string.IsNullOrEmpty(release)
+					? filteredHistory.Releases.FirstOrDefault(r => r.Installed) ?? filteredHistory.Releases.FirstOrDefault()
+					: history.Releases.FirstOrDefault(r => r.Version == release && r.Variant == (variant ?? ""));
+				if (selected == null && !string.IsNullOrEmpty(release))
+				{
+					var preview = await _releases.GetHistoryAsync(actor, query, true, cancellationToken);
+					selected = preview.Releases.FirstOrDefault(r => r.Version == release && r.Variant == (variant ?? ""));
+					if (selected == null)
+						return NotFound();
+				}
+				var coreUpdate = actor.IsDepartmentAdmin ? await _releases.GetCoreUpdateAsync(cancellationToken) : null;
+				return View("ReleaseHistory", new ReleaseHistoryModel(filteredHistory, selected, product, variant, platform, category, month, actionsOnly, actor.IsDepartmentAdmin, coreUpdate, actionItems));
+			}
 			var view = await _guidance.GetWhatsNewAsync(Actor(), release, cancellationToken);
 			if (view == null)
 				return NotFound();
@@ -124,5 +173,33 @@ namespace Resgrid.Web.Areas.User.Controllers
 				Releases = AcademyManifests.WhatsNew.Where(w => w.PublishedOn <= DateTime.UtcNow).ToList()
 			});
 		}
+
+		[HttpPost]
+		[ValidateAntiForgeryToken]
+		public async Task<IActionResult> ReadRelease(string product, string variant, string platform, string release, long generation, CancellationToken cancellationToken, bool all = false)
+		{
+			if (!ReleaseNotesService.Enabled || !TryReleaseProduct(product, out var line))
+				return NotFound();
+			try
+			{
+				if (!await _releases.MarkReadAsync(Actor(), new(line, variant, platform), all ? null : release, generation, cancellationToken, all))
+					return NotFound();
+			}
+			catch (ReleaseNoteConflictException)
+			{
+				return Conflict();
+			}
+			return RedirectToAction(nameof(WhatsNew), new { product, variant, platform, release });
+		}
+
+		private static bool TryReleaseProduct(string product, out ReleaseProduct line)
+		{
+			line = product switch
+			{
+				"core" => ReleaseProduct.Core, "omni" => ReleaseProduct.Omni, "relay" => ReleaseProduct.Relay, _ => (ReleaseProduct)(-1)
+			};
+			return Enum.IsDefined(line);
+		}
+
 	}
 }

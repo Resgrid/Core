@@ -3726,6 +3726,15 @@
     <value>Αυτό το βήμα δεν είναι οδηγία που μπορεί να σταλεί στον καλούντα.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="CaseCallerSmsThread" xml:space="preserve">
+    <value>Συνομιλία SMS</value>
+  </data>
+  <data name="CaseCallerChooseThread" xml:space="preserve">
+    <value>Επιλέξτε συνομιλία SMS</value>
+  </data>
+  <data name="CaseCallerThreadSelectionRequired" xml:space="preserve">
+    <value>Επιλέξτε τη συνομιλία SMS στην οποία θέλετε να σταλεί η οδηγία.</value>
+  </data>
   <data name="CaseCallerNoThread" xml:space="preserve">
     <value>Η κλήση δεν έχει ανοιχτή συνομιλία SMS με τον καλούντα.</value>
     <comment>machine-translated</comment>
@@ -3737,6 +3746,24 @@
   <data name="CaseCallerHeldByAnotherDispatcher" xml:space="preserve">
     <value>Άλλος συντονιστής είναι συνδεδεμένος στη συνομιλία του καλούντα.</value>
     <comment>machine-translated</comment>
+  </data>
+  <data name="CaseCallerDeliveryPending" xml:space="preserve">
+    <value>Σε αναμονή</value>
+  </data>
+  <data name="CaseCallerDeliveryCarrierAccepted" xml:space="preserve">
+    <value>Παραλήφθηκε από τον πάροχο</value>
+  </data>
+  <data name="CaseCallerDeliveryDelivered" xml:space="preserve">
+    <value>Παραδόθηκε</value>
+  </data>
+  <data name="CaseCallerDeliveryFailed" xml:space="preserve">
+    <value>Η παράδοση απέτυχε</value>
+  </data>
+  <data name="CaseCallerDeliveryUnconfirmed" xml:space="preserve">
+    <value>Μη επιβεβαιωμένη παράδοση</value>
+  </data>
+  <data name="CaseCallerSubmissionUnconfirmed" xml:space="preserve">
+    <value>Δεν επιβεβαιώθηκε η αποστολή του SMS. Επιβεβαιώστε με τον καλούντα πριν το στείλετε ξανά.</value>
   </data>
   <data name="CaseCallerSendFailed" xml:space="preserve">
     <value>Το μήνυμα δεν στάλθηκε. Καταγράφηκε στην κλήση.</value>

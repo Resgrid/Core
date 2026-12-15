@@ -80,6 +80,15 @@ namespace Resgrid.Services
 		public async Task<DepartmentPhoneNumber> GetActiveForDepartmentAsync(int departmentId) =>
 			(await GetAllForDepartmentAsync(departmentId)).FirstOrDefault(n => n.Status == (int)DepartmentPhoneNumberStatuses.Active);
 
+		public async Task<PrivateVoiceFallbackStatus> VerifyPrivateVoiceFallbackAsync(int departmentId, bool repair, CancellationToken token)
+		{
+			var number = await GetActiveForDepartmentAsync(departmentId);
+			return number?.DepartmentId == departmentId && number.VoiceCapable && number.Provider == "Twilio" &&
+				!string.IsNullOrWhiteSpace(number.ProviderNumberId) && IntakeChannelAddresses.PhoneNumber(number.PhoneNumber) == number.PhoneNumber
+					? await _carrier.VerifyPrivateVoiceFallbackAsync(number.ProviderNumberId, number.PhoneNumber, repair, token)
+					: PrivateVoiceFallbackStatus.NumberUnavailable;
+		}
+
 		public async Task<List<DepartmentPhoneNumber>> GetAllForDepartmentAsync(int departmentId)
 		{
 			if (departmentId <= 0)

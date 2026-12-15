@@ -105,7 +105,7 @@ namespace Resgrid.Tests.Providers
 				(await provider.DownloadRecordingAsync("RE0123456789abcdef0123456789abcdef", 1024)).Status.Should().Be(VoiceRecordingDownloadStatuses.Unavailable);
 				(await provider.DeleteRecordingAsync("RE0123456789abcdef0123456789abcdef")).Should().BeFalse("unconfigured: the copy is not known to be gone");
 				(await provider.DownloadRecordingAsync("not-a-sid", 1024)).Status.Should().Be(VoiceRecordingDownloadStatuses.NotFound);
-				(await provider.DeleteRecordingAsync("not-a-sid")).Should().BeTrue("nothing a malformed sid could name exists");
+				(await provider.DeleteRecordingAsync("not-a-sid")).Should().BeFalse("a malformed identifier cannot establish that a carrier copy is gone");
 			}
 			finally
 			{

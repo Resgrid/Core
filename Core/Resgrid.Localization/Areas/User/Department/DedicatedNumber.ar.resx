@@ -634,4 +634,322 @@
   <data name="VoiceProfile.StandaloneNotice" xml:space="preserve"><value>نص الإشعار بدون أسئلة</value></data>
   <data name="VoiceProfile.ConsentAudio" xml:space="preserve"><value>تسجيل إشعار الموافقة</value></data>
   <data name="CaseArchive.Export" xml:space="preserve"><value>تصدير أدلة البلاغ المستضافة</value></data>
+  <data name="SmsRecovery.Title" xml:space="preserve"><value>استعادة الرسائل النصية إقليميًا</value></data>
+  <data name="SmsRecovery.Help" xml:space="preserve"><value>استخدم الرقم الذي قدّمه المُبلّغ. اطلب منه إرسال الرمز المطابق من الهاتف نفسه إلى رقم الإرسال الخاص المقصود. إذا لم يوجد رمز مطابق، فاطلب منه إرسال البلاغ الأصلي مباشرةً إلى ذلك الرقم.</value></data>
+  <data name="SmsRecovery.Sender" xml:space="preserve"><value>رقم هاتف المُبلّغ</value></data>
+  <data name="SmsRecovery.Lookup" xml:space="preserve"><value>البحث عن رموز الاستعادة</value></data>
+  <data name="SmsRecovery.Unavailable" xml:space="preserve"><value>تعذر إكمال البحث. تحقّق من الرقم وحاول مرة أخرى.</value></data>
+  <data name="SmsRecovery.Empty" xml:space="preserve"><value>لا توجد رموز استعادة معلّقة لهذا الرقم.</value></data>
+  <data name="SmsRecovery.Window" xml:space="preserve"><value>وقت الاستلام {0} · وقت الانتهاء {1}</value></data>
+  <data name="LanguageDelegation.Title" xml:space="preserve"><value>تفويض الموافقة على المعالجة اللغوية</value></data>
+  <data name="LanguageDelegation.Help" xml:space="preserve"><value>يمكن للمسؤول المفوَّض الموافقة على المعالجة اللغوية أو سحب الموافقة. يؤدي إلغاء التفويض إلى تعليق أي موافقة سارية صادرة بموجبه. تبقى مراجعة الأدلة لدى العضو المسؤول.</value></data>
+  <data name="LanguageDelegation.Grant" xml:space="preserve"><value>تفويض الموافقة</value></data>
+  <data name="LanguageDelegation.Revoke" xml:space="preserve"><value>إلغاء التفويض</value></data>
+  <data name="LanguageDelegation.Empty" xml:space="preserve"><value>لا يوجد مسؤولون آخرون مؤهلون في القسم.</value></data>
+  <data name="LanguageApproval.Feedback.DelegationSaved" xml:space="preserve"><value>تم تحديث التفويض.</value></data>
+  <data name="SmsEvidence.LinkOriginal" xml:space="preserve"><value>ربط الرسالة النصية الأصلية ببلاغ آخر</value></data>
+  <data name="SmsEvidence.TargetCall" xml:space="preserve"><value>معرّف البلاغ المستهدف</value></data>
+  <data name="SmsEvidence.ReporterConfirmed" xml:space="preserve"><value>أكّدت الحادث المقصود مع المُبلّغ.</value></data>
+  <data name="SmsEvidence.LinkSaved" xml:space="preserve"><value>يتضمن تصدير أدلة البلاغ المستهدف الآن الرسالة النصية الأصلية ومصدرها.</value></data>
+  <data name="SmsEvidence.LinkRefused" xml:space="preserve"><value>تعذر حفظ الربط. تحقّق من البلاغ ومن تأكيد المُبلّغ.</value></data>
+  <data name="VoiceProfile.KeypadRetries" xml:space="preserve"><value>مرات إعادة السؤال عند عدم الضغط على مفتاح صالح</value></data>
+  <data name="VoiceProfile.ReadbackNotice" xml:space="preserve"><value>إشعار المعالجة للأسئلة التي تُقرأ إجاباتها للتأكيد</value></data>
+  <data name="VoiceProfile.QuestionRules" xml:space="preserve"><value>إعدادات الإجابات والتفرّعات</value></data>
+  <data name="VoiceProfile.OutputField" xml:space="preserve"><value>مفتاح حقل المخرجات</value></data>
+  <data name="VoiceProfile.AnswerFormat" xml:space="preserve"><value>تنسيق الإجابة</value></data>
+  <data name="VoiceProfile.Format.Text" xml:space="preserve"><value>نص</value></data>
+  <data name="VoiceProfile.Format.Digits" xml:space="preserve"><value>أرقام</value></data>
+  <data name="VoiceProfile.Format.Identifier" xml:space="preserve"><value>معرّف</value></data>
+  <data name="VoiceProfile.Timeout" xml:space="preserve"><value>مهلة الإجابة (بالثواني)</value></data>
+  <data name="VoiceProfile.QuestionRetries" xml:space="preserve"><value>عدد المحاولات الإضافية لكل سؤال</value></data>
+  <data name="VoiceProfile.AllowUnknown" xml:space="preserve"><value>السماح بإجابة «لا أعرف» بالضغط على 8</value></data>
+  <data name="VoiceProfile.AllowSkip" xml:space="preserve"><value>السماح بتخطّي السؤال بالضغط على 9</value></data>
+  <data name="VoiceProfile.ConfirmAnswer" xml:space="preserve"><value>قراءة الإجابة وطلب تأكيدها</value></data>
+  <data name="VoiceProfile.RuleHelp" xml:space="preserve"><value>تستخدم كل قاعدة نتيجة أو قيمة مطابقة تماماً. للقيم المطابقة الأولوية. وتتطلب قواعد القيم تأكيد الإجابات الصوتية. استخدم مفتاح سؤال لاحق أو finish أو dispatcher للوجهة. إذا لم تنطبق قاعدة عند الإخفاق، يُحال المتصل إلى موظف الإرسال.</value></data>
+  <data name="VoiceProfile.Outcome" xml:space="preserve"><value>النتيجة</value></data>
+  <data name="VoiceProfile.StructuredValue" xml:space="preserve"><value>القيمة المطابقة</value></data>
+  <data name="VoiceProfile.Outcome.Answered" xml:space="preserve"><value>تمت الإجابة</value></data>
+  <data name="VoiceProfile.Outcome.Confirmed" xml:space="preserve"><value>تم التأكيد</value></data>
+  <data name="VoiceProfile.Outcome.Unknown" xml:space="preserve"><value>غير معروف</value></data>
+  <data name="VoiceProfile.Outcome.Skipped" xml:space="preserve"><value>تم التخطّي</value></data>
+  <data name="VoiceProfile.Outcome.TimedOut" xml:space="preserve"><value>انتهت المهلة</value></data>
+  <data name="VoiceProfile.Outcome.Invalid" xml:space="preserve"><value>إجابة غير صالحة</value></data>
+  <data name="VoiceProfile.Outcome.RecognitionFailed" xml:space="preserve"><value>لم يُتعرّف على الكلام</value></data>
+  <data name="VoiceProfile.Outcome.Unconfirmed" xml:space="preserve"><value>غير مؤكّد</value></data>
+  <data name="VoiceProfile.ReadbackAudio" xml:space="preserve"><value>تنزيل تسجيل التأكيد</value></data>
+  <data name="VoiceProfile.Language" xml:space="preserve"><value>اللغة</value></data>
+  <data name="VoiceProfile.AllSites" xml:space="preserve"><value>جميع المواقع</value></data>
+  <data name="VoiceProfile.Site" xml:space="preserve"><value>الموقع</value></data>
+  <data name="VoiceProfile.SiteKey" xml:space="preserve"><value>مفتاح الموقع {0}</value></data>
+  <data name="VoiceProfile.SiteNeedsReview" xml:space="preserve"><value>راجع مفتاح الموقع {0} قبل الحفظ</value></data>
+  <data name="VoiceProfile.AnyTime" xml:space="preserve"><value>في أي وقت</value></data>
+  <data name="VoiceProfile.Scheduled" xml:space="preserve"><value>مجدول</value></data>
+  <data name="VoiceProfile.Priority" xml:space="preserve"><value>الأولوية</value></data>
+  <data name="VoiceProfile.NewProfile" xml:space="preserve"><value>إضافة ملف تعريف</value></data>
+  <data name="VoiceProfile.RoutingMode" xml:space="preserve"><value>توجيه المكالمات</value></data>
+  <data name="VoiceProfile.Route.GuidedFirst" xml:space="preserve"><value>أسئلة موجهة قبل التحويل إلى موظف لا يتحدث اللغة المطلوبة</value></data>
+  <data name="VoiceProfile.Route.LiveFirst" xml:space="preserve"><value>الموظف أولاً، ثم الأسئلة الموجهة عند انتهاء الانتظار</value></data>
+  <data name="VoiceProfile.RoutingHelp" xml:space="preserve"><value>تكون الأولوية لموظف يتحدث اللغة المطلوبة. يستخدم وضع الموظف أولاً حدود الانتظار الحالية في مركز العمليات، ويعرض الأسئلة الموجهة عند انتهاء الانتظار.</value></data>
+  <data name="VoiceProfile.Schedule" xml:space="preserve"><value>الجدول الزمني</value></data>
+  <data name="VoiceProfile.ScheduleHelp" xml:space="preserve"><value>اتركه فارغاً ليعمل الملف في أي وقت. اختر منطقة زمنية للملفات المجدولة. تبدأ الفترة الليلية في اليوم المحدد. تكون الأولوية لقواعد الموقع ثم القواعد المجدولة ثم الأولوية الأعلى.</value></data>
+  <data name="VoiceProfile.TimeZone" xml:space="preserve"><value>المنطقة الزمنية</value></data>
+  <data name="VoiceProfile.Days" xml:space="preserve"><value>أيام الأسبوع</value></data>
+  <data name="VoiceProfile.Start" xml:space="preserve"><value>وقت البدء</value></data>
+  <data name="VoiceProfile.End" xml:space="preserve"><value>وقت الانتهاء</value></data>
+  <data name="VoiceProfile.From" xml:space="preserve"><value>تاريخ البدء</value></data>
+  <data name="VoiceProfile.Through" xml:space="preserve"><value>تاريخ الانتهاء</value></data>
+  <data name="VoiceProfile.ScopedKeyterms" xml:space="preserve"><value>كلمات التعرف حسب الموقع أو السؤال</value></data>
+  <data name="VoiceProfile.ScopedKeytermsHelp" xml:space="preserve"><value>أدخل كلمة أو عبارة واحدة في كل سطر. اختر موقعاً أو مفتاح سؤال صوتي موجوداً أو كليهما. تُستخدم كلمات السؤال لإجابته فقط. احفظ المسودة لإضافة مجموعة أخرى.</value></data>
+  <data name="VoiceProfile.AddKeywordSet" xml:space="preserve"><value>إضافة مجموعة كلمات</value></data>
+  <data name="VoiceProfile.KeywordSet" xml:space="preserve"><value>مجموعة الكلمات</value></data>
+  <data name="VoiceProfile.RemoveKeywordSet" xml:space="preserve"><value>إزالة مجموعة الكلمات</value></data>
+  <data name="VoiceProfile.RemoveProfile" xml:space="preserve"><value>إزالة من المسودة</value></data>
+  <data name="VoiceProfile.PreviewTime" xml:space="preserve"><value>تاريخ ووقت المعاينة مع فرق التوقيت عن UTC</value></data>
+  <data name="VoiceProfile.InvalidPreview" xml:space="preserve"><value>أدخل تاريخاً ووقتاً وموقعاً صالحاً.</value></data>
+  <data name="VoiceProfile.NoMatch" xml:space="preserve"><value>يُستخدم التوجيه المعتاد في هذا الوقت.</value></data>
+  <data name="VoiceProfile.CaptionKeywords" xml:space="preserve"><value>كلمات مفتاحية للتسميات التوضيحية المباشرة</value></data>
+  <data name="VoiceEvidence.AudioGap" xml:space="preserve">
+    <value>جزء من صوت المبلّغ مفقود أو تعذّر التحقق منه. يحتوي أرشيف الحالة على سجل تغطية الصوت.</value>
+  </data>
+  <data name="LanguageDisclosure.CarrierRecording" xml:space="preserve">
+    <value>أوافق على أن تسجل Twilio جانب المتصل من المكالمة، بما في ذلك بعد انضمام موظف الإرسال أو تغييره، فقط بعد موافقة المتصل الصريحة.</value>
+  </data>
+  <data name="VoiceEvidence.CarrierRecovery" xml:space="preserve">
+    <value>استعادة تسجيلات شركة الاتصالات</value>
+  </data>
+  <data name="VoiceEvidence.CarrierRecoveryEmpty" xml:space="preserve">
+    <value>لا توجد تسجيلات تنتظر الاستعادة.</value>
+  </data>
+  <data name="VoiceEvidence.CarrierExpiry" xml:space="preserve">
+    <value>انتهاء صلاحية التسجيل لدى شركة الاتصالات (UTC)</value>
+  </data>
+  <data name="VoiceEvidence.MergeTarget" xml:space="preserve">
+    <value>معرّف البلاغ المستهدف</value>
+  </data>
+  <data name="VoiceEvidence.MergeRecordings" xml:space="preserve">
+    <value>ربط أدلة التسجيل</value>
+  </data>
+  <data name="IntakeHistory.Title" xml:space="preserve">
+    <value>سجل البلاغات</value>
+  </data>
+  <data name="IntakeHistory.all" xml:space="preserve">
+    <value>الكل</value>
+  </data>
+  <data name="IntakeHistory.voice" xml:space="preserve">
+    <value>الصوت</value>
+  </data>
+  <data name="IntakeHistory.sms" xml:space="preserve">
+    <value>رسائل نصية</value>
+  </data>
+  <data name="IntakeHistory.captions" xml:space="preserve">
+    <value>التسميات التوضيحية</value>
+  </data>
+  <data name="IntakeHistory.playback" xml:space="preserve">
+    <value>الردود المنطوقة</value>
+  </data>
+  <data name="IntakeHistory.location" xml:space="preserve">
+    <value>الموقع</value>
+  </data>
+  <data name="IntakeHistory.review" xml:space="preserve">
+    <value>المراجعة</value>
+  </data>
+  <data name="IntakeHistory.Redacted" xml:space="preserve">
+    <value>تصدير الأدلة بعد حجب البيانات</value>
+  </data>
+  <data name="IntakeHistory.Provenance" xml:space="preserve">
+    <value>مصدر التسجيل</value>
+  </data>
+  <data name="IntakeHistory.ProvenanceDetail" xml:space="preserve">
+    <value>تحقق من الملفات باستخدام مرجع تسجيل من المكالمة نفسها. تبقى الملفات التي تنتظر التحقق محمية.</value>
+  </data>
+  <data name="IntakeHistory.Verify" xml:space="preserve">
+    <value>التحقق من المصدر</value>
+  </data>
+  <data name="IntakeHistory.Review" xml:space="preserve">
+    <value>مراجعة هذا السجل</value>
+  </data>
+  <data name="IntakeHistory.Reviewer" xml:space="preserve">
+    <value>معرّف المراجع</value>
+  </data>
+  <data name="IntakeHistory.Details" xml:space="preserve">
+    <value>تفاصيل المراجعة</value>
+  </data>
+  <data name="IntakeHistory.ChangesFact" xml:space="preserve">
+    <value>يصحح معلومة استُخدمت للإرسال</value>
+  </data>
+  <data name="IntakeHistory.Flagged" xml:space="preserve">
+    <value>وضع علامة للمراجعة</value>
+  </data>
+  <data name="IntakeHistory.Assigned" xml:space="preserve">
+    <value>تعيين مراجع</value>
+  </data>
+  <data name="IntakeHistory.Corrected" xml:space="preserve">
+    <value>تسجيل تصحيح</value>
+  </data>
+  <data name="IntakeHistory.Acknowledged" xml:space="preserve">
+    <value>أقرّه</value>
+  </data>
+  <data name="IntakeHistory.Original" xml:space="preserve">
+    <value>الأصل</value>
+  </data>
+  <data name="IntakeHistory.Translation" xml:space="preserve">
+    <value>الترجمة</value>
+  </data>
+  <data name="IntakeHistory.More" xml:space="preserve">
+    <value>المزيد من السجلات</value>
+  </data>
+  <data name="IntakeHistory.Handoff" xml:space="preserve">
+    <value>تسليم الحالة في الموقع</value>
+  </data>
+  <data name="IntakeHistory.Summary" xml:space="preserve">
+    <value>الحقائق المؤكدة وما لم يتأكد</value>
+  </data>
+  <data name="IntakeHistory.Recipient" xml:space="preserve">
+    <value>المستلم</value>
+  </data>
+  <data name="IntakeHistory.Outstanding" xml:space="preserve">
+    <value>الأسئلة المتبقية</value>
+  </data>
+  <data name="IntakeUsage.Title" xml:space="preserve">
+    <value>استخدام الإرسال الخاص</value>
+  </data>
+  <data name="IntakeUsage.Month" xml:space="preserve">
+    <value>الشهر بالتوقيت العالمي</value>
+  </data>
+  <data name="IntakeUsage.Show" xml:space="preserve">
+    <value>عرض الاستخدام</value>
+  </data>
+  <data name="IntakeUsage.SmsReports" xml:space="preserve">
+    <value>بلاغات نصية أنشأت مكالمات</value>
+  </data>
+  <data name="IntakeUsage.Matches" xml:space="preserve">
+    <value>العروض المطابقة للغة</value>
+  </data>
+  <data name="IntakeUsage.Fallback" xml:space="preserve">
+    <value>العروض البديلة</value>
+  </data>
+  <data name="IntakeUsage.HumanSeconds" xml:space="preserve">
+    <value>متوسط الثواني حتى أول تواصل بشري</value>
+  </data>
+  <data name="IntakeUsage.Handoffs" xml:space="preserve">
+    <value>عمليات التسليم المؤكدة / المنتهية</value>
+  </data>
+  <data name="IntakeUsage.Unresolved" xml:space="preserve">
+    <value>بلاغات تنتظر المراجعة</value>
+  </data>
+  <data name="IntakeUsage.Oldest" xml:space="preserve">
+    <value>أقدم بلاغ لم يُحل</value>
+  </data>
+  <data name="IntakeUsage.Purpose" xml:space="preserve">
+    <value>الغرض</value>
+  </data>
+  <data name="IntakeUsage.Rate" xml:space="preserve">
+    <value>إصدار الأسعار</value>
+  </data>
+  <data name="IntakeUsage.Requests" xml:space="preserve">
+    <value>الطلبات</value>
+  </data>
+  <data name="IntakeUsage.Known" xml:space="preserve">
+    <value>وحدات مؤكدة</value>
+  </data>
+  <data name="IntakeUsage.Unknown" xml:space="preserve">
+    <value>وحدات غير معروفة</value>
+  </data>
+  <data name="IntakeUsage.InboundSms" xml:space="preserve">
+    <value>الرسائل النصية الواردة</value>
+  </data>
+  <data name="IntakeUsage.OutboundSms" xml:space="preserve">
+    <value>الرسائل النصية الصادرة</value>
+  </data>
+  <data name="IntakeUsage.TranslatorCharacters" xml:space="preserve">
+    <value>أحرف الترجمة</value>
+  </data>
+  <data name="IntakeUsage.SynthesisCharacters" xml:space="preserve">
+    <value>أحرف تحويل النص إلى كلام</value>
+  </data>
+  <data name="IntakeUsage.RecognitionMilliseconds" xml:space="preserve">
+    <value>ميلي ثانية للتعرّف</value>
+  </data>
+  <data name="IntakeUsage.UnattributedInboundSms" xml:space="preserve">
+    <value>رسائل نصية واردة غير منسوبة</value>
+  </data>
+  <data name="SiteDirectory.Aliases" xml:space="preserve">
+    <value>أسماء رمزية بديلة تفصل بينها فواصل</value>
+  </data>
+  <data name="SiteDirectory.AccessChange" xml:space="preserve">
+    <value>تغيير مؤقت في الوصول</value>
+  </data>
+  <data name="SiteDirectory.EntranceClosed" xml:space="preserve">
+    <value>المدخل مغلق</value>
+  </data>
+  <data name="SiteDirectory.AlternateEntrance" xml:space="preserve">
+    <value>مدخل بديل</value>
+  </data>
+  <data name="SiteDirectory.Escort" xml:space="preserve">
+    <value>جهة اتصال المرافق</value>
+  </data>
+  <data name="SiteDirectory.Instructions" xml:space="preserve">
+    <value>تعليمات الوصول</value>
+  </data>
+  <data name="VoiceReview.Glossary" xml:space="preserve">
+    <value>مسرد التعرّف على الكلام</value>
+  </data>
+  <data name="VoiceReview.Differences" xml:space="preserve">
+    <value>فروق الإصدارات</value>
+  </data>
+  <data name="VoiceReview.Routes" xml:space="preserve">
+    <value>محاكاة مسارات الأسئلة</value>
+  </data>
+  <data name="VoiceReview.Input" xml:space="preserve">
+    <value>المدخل أو النتيجة</value>
+  </data>
+  <data name="VoiceReview.Destination" xml:space="preserve">
+    <value>الوجهة</value>
+  </data>
+  <data name="VoiceReview.Approve" xml:space="preserve">
+    <value>اعتماد هذه اللغة</value>
+  </data>
+  <data name="VoiceReview.Added" xml:space="preserve">
+    <value>أضيف</value>
+  </data>
+  <data name="VoiceReview.Changed" xml:space="preserve">
+    <value>عُدّل</value>
+  </data>
+  <data name="VoiceReview.Removed" xml:space="preserve">
+    <value>أزيل</value>
+  </data>
+  <data name="VoiceReview.Term" xml:space="preserve">
+    <value>مصطلح التعرّف</value>
+  </data>
+  <data name="VoiceReview.Aliases" xml:space="preserve">
+    <value>صيغ نطق تفصل بينها فواصل</value>
+  </data>
+  <data name="VoiceReview.Priority" xml:space="preserve">
+    <value>الأولوية</value>
+  </data>
+  <data name="VoiceReview.ShareTerm" xml:space="preserve">
+    <value>مصرّح بمشاركته مع Deepgram</value>
+  </data>
+  <data name="VoiceReview.Bulk" xml:space="preserve">
+    <value>الصق مصطلحًا واحدًا في كل سطر</value>
+  </data>
+  <data name="VoiceReview.Required" xml:space="preserve"><value>كلمة مفتاحية إلزامية</value></data>
+  <data name="IntakeUsage.GuidedRecognitionMilliseconds" xml:space="preserve"><value>التعرّف الموجّه (مللي ثانية)</value></data>
+  <data name="IntakeUsage.CaptionRecognitionMilliseconds" xml:space="preserve"><value>التعرّف للتسميات التوضيحية (مللي ثانية)</value></data>
+  <data name="IntakeUsage.GuidedTranslationCharacters" xml:space="preserve"><value>الترجمة الموجّهة (أحرف)</value></data>
+  <data name="IntakeUsage.CaptionTranslationCharacters" xml:space="preserve"><value>ترجمة التسميات التوضيحية (أحرف)</value></data>
+  <data name="IntakeUsage.ReplyTranslationCharacters" xml:space="preserve"><value>ترجمة الردود (أحرف)</value></data>
+  <data name="IntakeUsage.GuidedReadbackCharacters" xml:space="preserve"><value>إعادة القراءة الموجّهة (أحرف)</value></data>
+  <data name="IntakeHistory.Speaker" xml:space="preserve"><value>المتحدث</value></data>
+  <data name="IntakeHistory.reporter" xml:space="preserve"><value>المبلّغ</value></data>
+  <data name="IntakeHistory.dispatcher" xml:space="preserve"><value>موظف الإرسال</value></data>
+  <data name="IntakeHistory.system" xml:space="preserve"><value>النظام</value></data>
+  <data name="IntakeHistory.FlaggedOnly" xml:space="preserve"><value>الملاحظات المفتوحة فقط</value></data>
+  <data name="IntakeHistory.PlaySource" xml:space="preserve"><value>تشغيل الصوت الأصلي</value></data>
+  <data name="IntakeHistory.StopSource" xml:space="preserve"><value>إيقاف التشغيل</value></data>
+  <data name="VoiceReview.Omitted" xml:space="preserve"><value>عبارات معتمدة مستبعدة بسبب حد التعرّف</value></data>
+  <data name="VoiceReview.Simulator" xml:space="preserve"><value>محاكي الاستقبال الموجّه</value></data>
+  <data name="VoiceReview.Restart" xml:space="preserve"><value>إعادة بدء السيناريو</value></data>
+  <data name="VoiceReview.Finish" xml:space="preserve"><value>اكتمل الاستقبال</value></data>
+  <data name="IntakeUsage.HistoricalIncomplete" xml:space="preserve"><value>قد تكون تقارير هذا الشهر غير مكتملة لأن بعض السجلات الأصلية انتهت صلاحيتها قبل بدء العدّ الدائم.</value></data>
 </root>

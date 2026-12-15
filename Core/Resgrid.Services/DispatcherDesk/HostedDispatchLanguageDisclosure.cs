@@ -10,9 +10,9 @@ using Resgrid.Model;
 namespace Resgrid.Services;
 
 /// <summary>Canonical disclosure shared by the web and API approval flows. Bump the version when existing wording changes.</summary>
-internal static class HostedDispatchLanguageDisclosure
+public static class HostedDispatchLanguageDisclosure
 {
-	internal const string Version = "private-dispatch-language-v1";
+	public const string Version = "private-dispatch-language-v1";
 	private static readonly ResourceManager Resources = new(typeof(DedicatedNumber));
 
 	internal static string Locale(string requested)
@@ -53,11 +53,15 @@ internal static class HostedDispatchLanguageDisclosure
 		var text = string.Format(CultureInfo.InvariantCulture, Text(locale, "Body"), department, qualification.SiteName, number, labels,
 			string.Join(", ", processors), qualification.RetentionPolicyReference, fallback, qualification.PublishedProfileReference, expiry);
 
-		return new(Version, locale, text, [
+		var acknowledgments = new List<HostedDispatchLanguageAcknowledgment>
+		{
 			new("immediate_threat", Text(locale, "ImmediateThreat")),
 			new("provider_availability", Text(locale, "ProviderAvailability")),
 			new("processor_authority", Text(locale, "ProcessorAuthority"))
-		]);
+		};
+		if (qualification.CarrierRecordingAllowed && (purposes & HostedDispatchLanguageScope.Voice) != 0)
+			acknowledgments.Add(new("carrier_recording", Text(locale, "CarrierRecording")));
+		return new(Version, locale, text, acknowledgments);
 	}
 
 	internal static HostedDispatchLanguageApprovalNotice SmsOperatorNotice(string locale)

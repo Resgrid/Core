@@ -31,6 +31,13 @@ obj/
 [Bb]in
 [Dd]ebug*/
 [Rr]elease*/
+!/Core/Resgrid.Model/ReleaseNotes/
+/Core/Resgrid.Model/ReleaseNotes/snapshot.json
+/Core/Resgrid.Model/ReleaseNotes/snapshot.sha256
+!/Core/Resgrid.Services/ReleaseNotes/
+!/Tests/Resgrid.Tests/ReleaseNotes/
+!/Web/Resgrid.Web/Views/Shared/Components/ReleaseNotesChrome/
+!/scripts/release-notes/
 Ankh.NoLoad
 UpgradeLog*
 _UpgradeReport_Files/
@@ -292,3 +299,5 @@ opencode.json
 .claude/settings.local.json
 *.stackdump
 /MEMORY.md
+# Local NuGet state written when HOME points at the checkout (e.g. in a build container).
+/.local/

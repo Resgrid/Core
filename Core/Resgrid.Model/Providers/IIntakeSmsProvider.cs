@@ -27,5 +27,7 @@ namespace Resgrid.Model.Providers
 	{
 		Task<IntakeSmsSendResult> SendReviewedAsync(string toNumber, string expectedText, int departmentId, int maxLength, System.Uri statusCallback, CancellationToken cancellationToken = default);
 		Task<IntakeSmsSendResult> SendAsync(string toNumber, string text, int departmentId, int maxLength, CancellationToken cancellationToken = default);
+		Task<IntakeSmsSendResult> SendTrackedAsync(string toNumber, string text, int departmentId, int maxLength, System.Uri statusCallback, CancellationToken cancellationToken = default);
+		Task<int?> ReadCarrierSegmentsAsync(string accountSid, string messageSid, CancellationToken token);
 	}
 }

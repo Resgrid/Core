@@ -11,6 +11,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Resgrid.Config;
+using Resgrid.Model;
+using Resgrid.Model.Repositories;
 using Resgrid.Web.Services.Twilio;
 
 namespace Resgrid.Web.Services.Controllers;
@@ -27,10 +29,15 @@ public sealed class HostedVoiceCaptionMediaController(HostedDispatchVoiceCaption
 			!HostedDispatchVoiceMediaController.ValidHandshake(Request, HostedDispatchVoiceCaptions.MediaUrl))
 			return Unauthorized();
 
+		var maxMinutes = Math.Clamp(HostedDispatchLanguageConfig.LiveCaptionMaxDurationMinutes, 1, 120);
 		using var socket = await HttpContext.WebSockets.AcceptWebSocketAsync();
 		using var session = CancellationTokenSource.CreateLinkedTokenSource(HttpContext.RequestAborted);
-		session.CancelAfter(TimeSpan.FromMinutes(3));
+		session.CancelAfter(TimeSpan.FromMinutes(maxMinutes));
+		// Audio checkpoints and transcript writes run concurrently and require separate units of work.
+		await using var audioScope = scopeFactory.CreateAsyncScope();
 		HostedDispatchVoiceCaptions.CaptionPermission permission = null;
+		HostedVoiceMediaRun mediaRun = null;
+		var admitted = false;
 		try
 		{
 			using (var handshake = CancellationTokenSource.CreateLinkedTokenSource(session.Token))
@@ -39,17 +46,27 @@ public sealed class HostedVoiceCaptionMediaController(HostedDispatchVoiceCaption
 				permission = await StartAsync(socket, handshake.Token);
 			}
 
-			if (permission == null || !await captions.IsCurrentAsync(permission.Session, session.Token))
+			if (permission == null)
 				return new EmptyResult();
+			var capturedSession = permission.Session;
+			mediaRun = new(audioScope.ServiceProvider.GetRequiredService<IHostedDispatchLanguageEvidenceRepository>(),
+				new(capturedSession.DepartmentId, capturedSession.StreamSid[2..].ToLowerInvariant(), "voice/" + capturedSession.CallerLeg,
+				HostedVoiceMediaKind.Captions, capturedSession.Id, null, null, "captions/" + capturedSession.ItemId, capturedSession.Revision, capturedSession.ApprovalRevision));
+			admitted = await mediaRun.StartAsync(session.Token);
+			if (!admitted)
+				return new EmptyResult();
+			if (!await captions.IsCurrentAsync(capturedSession, session.Token))
+			{
+				mediaRun.EndReason = HostedVoiceMediaEnd.AuthorizationEnded;
+				return new EmptyResult();
+			}
 
 			var index = 0;
 			var nextProvisionalOn = DateTimeOffset.MinValue;
-			// Deepgram sends audio and receives transcripts concurrently. Each loop needs its own scoped unit of work.
-			await using var audioScope = scopeFactory.CreateAsyncScope();
 			var audioCaptions = audioScope.ServiceProvider.GetRequiredService<HostedDispatchVoiceCaptions>();
 			await recognition.RecognizeAsync(permission.DeepgramRegion, permission.Profile.Language,
-				permission.KeytermsAllowed ? permission.Profile.Keyterms : null, HostedDispatchLanguageConfig.DeepgramKey,
-				AudioAsync(audioCaptions, socket, permission.Session, session.Token), async (segment, token) =>
+				permission.Session.RequestedKeyterms, HostedDispatchLanguageConfig.DeepgramKey,
+				AudioAsync(audioCaptions, socket, permission.Session, mediaRun, session.Token), async (segment, token) =>
 				{
 					if (segment.IsFinal)
 						await captions.StoreSegmentAsync(permission, ++index, segment, token);
@@ -58,15 +75,24 @@ public sealed class HostedVoiceCaptionMediaController(HostedDispatchVoiceCaption
 						nextProvisionalOn = DateTimeOffset.UtcNow.AddMilliseconds(750);
 						await captions.StoreProvisionalAsync(permission, index + 1, segment, token);
 					}
-				}, session.Token);
+				}, session.Token, departmentId: permission.Session.DepartmentId,
+				resolveTerms: permission.SendKeyterms ? token => mediaRun.ResolveRecognitionTermsAsync(scopeFactory, permission.Profile, permission.Site, null, token) : null,
+				recordTerms: (terms, token) => mediaRun.RecordRecognitionTermsAsync(scopeFactory, terms, token));
 		}
 		catch (Exception ex)
 		{
-			logger.LogWarning("Caption operation {Operation} ended with {ErrorType} for session {SessionId}. The call can continue.",
-				"Recognize", ex.GetType().Name, permission?.Session.Id);
+			if (mediaRun != null)
+				mediaRun.EndReason ??= HostedVoiceMediaRun.Failure(ex, HttpContext.RequestAborted.IsCancellationRequested);
+			logger.LogWarning("Caption recognition ended with {ErrorType}. The call can continue.", ex.GetType().Name);
 		}
 		finally
 		{
+			if (admitted)
+			{
+				if (session.IsCancellationRequested)
+					mediaRun.EndReason ??= HttpContext.RequestAborted.IsCancellationRequested ? HostedVoiceMediaEnd.ConnectionLost : HostedVoiceMediaEnd.DeadlineExceeded;
+				await mediaRun.FinishAsync();
+			}
 			try
 			{
 				using var close = new CancellationTokenSource(TimeSpan.FromSeconds(2));
@@ -75,8 +101,7 @@ public sealed class HostedVoiceCaptionMediaController(HostedDispatchVoiceCaption
 			}
 			catch (Exception ex)
 			{
-				logger.LogWarning("Caption operation {Operation} failed with {ErrorType} for session {SessionId}.",
-					"CloseSocket", ex.GetType().Name, permission?.Session.Id);
+				logger.LogWarning("Closing the caption socket failed with {ErrorType}.", ex.GetType().Name);
 			}
 			if (permission != null)
 			{
@@ -87,8 +112,7 @@ public sealed class HostedVoiceCaptionMediaController(HostedDispatchVoiceCaption
 				}
 				catch (Exception ex)
 				{
-					logger.LogWarning("Caption operation {Operation} failed with {ErrorType} for session {SessionId}.",
-						"RetireSession", ex.GetType().Name, permission.Session.Id);
+					logger.LogWarning("Ending the caption session failed with {ErrorType}.", ex.GetType().Name);
 				}
 			}
 		}
@@ -120,11 +144,12 @@ public sealed class HostedVoiceCaptionMediaController(HostedDispatchVoiceCaption
 	}
 
 	private static async IAsyncEnumerable<ReadOnlyMemory<byte>> AudioAsync(HostedDispatchVoiceCaptions captions, WebSocket socket,
-		HostedDispatchVoiceCaptions.CaptionSession session,
+		HostedDispatchVoiceCaptions.CaptionSession session, HostedVoiceMediaRun mediaRun,
 		[EnumeratorCancellation] CancellationToken token)
 	{
-		long chunk = 0;
+		var maximumAudio = Math.Clamp(HostedDispatchLanguageConfig.LiveCaptionMaxDurationMinutes, 1, 120) * 60 * 8000; // Inbound 8 kHz μ-law.
 		var audioIndex = 0;
+		var incompleteWrite = false;
 		var recheck = DateTime.UtcNow.AddSeconds(1);
 		using var audio = new MemoryStream(40000);
 		try
@@ -133,33 +158,37 @@ public sealed class HostedVoiceCaptionMediaController(HostedDispatchVoiceCaption
 			{
 				using var frame = await HostedDispatchVoiceMediaController.ReadAsync(socket, token);
 				var kind = HostedDispatchVoiceMediaController.ReadString(frame?.RootElement, "event");
-				if (frame == null || kind == "stop")
-					yield break;
-				if (HostedDispatchVoiceMediaController.ReadString(frame.RootElement, "streamSid") != session.StreamSid)
+				if (frame != null && HostedDispatchVoiceMediaController.ReadString(frame.RootElement, "streamSid") != session.StreamSid)
 					throw new InvalidDataException("Invalid live caption stream.");
+				if (frame == null || kind == "stop")
+				{
+					mediaRun.EndReason = frame == null ? HostedVoiceMediaEnd.ConnectionLost : HostedVoiceMediaEnd.CarrierStopped;
+					yield break;
+				}
 				if (kind != "media")
 					continue;
 
 				if (DateTime.UtcNow >= recheck)
 				{
 					if (!await captions.IsCurrentAsync(session, token))
+					{
+						mediaRun.EndReason = HostedVoiceMediaEnd.AuthorizationEnded;
 						yield break;
+					}
 					recheck = DateTime.UtcNow.AddSeconds(1);
 				}
 
-				var media = frame.RootElement.GetProperty("media");
-				if (HostedDispatchVoiceMediaController.ReadString(media, "track") != "inbound" ||
-					!long.TryParse(HostedDispatchVoiceMediaController.ReadString(media, "chunk"), NumberStyles.None, CultureInfo.InvariantCulture,
-						out var currentChunk) || currentChunk != ++chunk)
-					throw new InvalidDataException("Discontinuous reporter caption audio.");
-				var payload = Convert.FromBase64String(HostedDispatchVoiceMediaController.ReadString(media, "payload") ?? "");
-				if (payload is not { Length: > 0 and <= 1600 })
-					throw new InvalidDataException("Unexpected caption audio frame size.");
+				if (!await mediaRun.CheckpointAsync(token) || mediaRun.ReadAudio(frame.RootElement, maximumAudio) is not { } payload)
+					yield break;
 				audio.Write(payload);
 				if (audio.Length >= 40000)
 				{
-					if (!await captions.StoreAudioAsync(session, ++audioIndex, audio.ToArray(), token))
+					incompleteWrite = true;
+					if (!await captions.StoreAudioAsync(session, audioIndex + 1, audio.ToArray(), token))
 						yield break;
+					audioIndex++;
+					mediaRun.StoredBytes += (int)audio.Length;
+					incompleteWrite = false;
 					audio.SetLength(0);
 				}
 				yield return payload;
@@ -167,10 +196,23 @@ public sealed class HostedVoiceCaptionMediaController(HostedDispatchVoiceCaption
 		}
 		finally
 		{
-			if (audio.Length > 0)
+			if (incompleteWrite)
+				mediaRun.EndReason ??= HostedVoiceMediaEnd.EvidenceWriteFailed;
+			else if (audio.Length > 0)
 			{
-				using var save = new CancellationTokenSource(TimeSpan.FromSeconds(2));
-				await captions.StoreAudioAsync(session, ++audioIndex, audio.ToArray(), save.Token);
+				try
+				{
+					using var save = new CancellationTokenSource(TimeSpan.FromSeconds(2));
+					if (await captions.StoreAudioAsync(session, audioIndex + 1, audio.ToArray(), save.Token))
+						mediaRun.StoredBytes += (int)audio.Length;
+					else
+						mediaRun.EndReason ??= HostedVoiceMediaEnd.EvidenceWriteFailed;
+				}
+				catch
+				{
+					mediaRun.EndReason ??= HostedVoiceMediaEnd.EvidenceWriteFailed;
+					throw;
+				}
 			}
 		}
 	}

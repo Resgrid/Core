@@ -322,4 +322,52 @@
   <data name="CadCallIdLabel" xml:space="preserve">
     <value>Larm-ID från CAD</value>
   </data>
+  <data name="DroppedHeader" xml:space="preserve">
+    <value>E-postmeddelanden som inte blev ett larm</value>
+  </data>
+  <data name="DroppedIntro" xml:space="preserve">
+    <value>De senaste {0} e-postmeddelandena från de senaste {1} dagarna som kom till er larmadress, eller till någon av era gruppers, och inte blev ett larm eftersom ert e-postformat inte hittade något larm i dem. Inget skapades av dem. Testa ett för att se vad ert format läser.</value>
+  </data>
+  <data name="DroppedNone" xml:space="preserve">
+    <value>Inget e-postmeddelande till era larmadresser har avvisats de senaste {0} dagarna.</value>
+  </data>
+  <data name="DroppedUnavailable" xml:space="preserve">
+    <value>E-postmeddelandena som inte blev ett larm kan inte visas just nu. Försök igen om några minuter.</value>
+  </data>
+  <data name="DroppedReceived" xml:space="preserve">
+    <value>Mottaget</value>
+  </data>
+  <data name="DroppedFrom" xml:space="preserve">
+    <value>Från</value>
+  </data>
+  <data name="DroppedSubject" xml:space="preserve">
+    <value>Ämne</value>
+  </data>
+  <data name="DroppedSentTo" xml:space="preserve">
+    <value>Skickat till</value>
+  </data>
+  <data name="DroppedFormat" xml:space="preserve">
+    <value>E-postformat</value>
+  </data>
+  <data name="DroppedDepartmentAddress" xml:space="preserve">
+    <value>Avdelningens larmadress</value>
+  </data>
+  <data name="DroppedGroupAddress" xml:space="preserve">
+    <value>Gruppens larmadress: {0}</value>
+  </data>
+  <data name="DroppedGroupUnknown" xml:space="preserve">
+    <value>En grupps larmadress</value>
+  </data>
+  <data name="DroppedNoSubject" xml:space="preserve">
+    <value>(inget ämne)</value>
+  </data>
+  <data name="DroppedTest" xml:space="preserve">
+    <value>Testa det här meddelandet</value>
+  </data>
+  <data name="DroppedBodyWithheld" xml:space="preserve">
+    <value>Texten i det här meddelandet sparas inte eftersom er avdelning använder Advanced Data Protection. Klistra in texten från ert CAD-meddelande och välj sedan Testa.</value>
+  </data>
+  <data name="DroppedBodyShortened" xml:space="preserve">
+    <value>Endast de första {0} tecknen av meddelandets text sparades, så testet kan läsa mindre än ert format skulle göra.</value>
+  </data>
 </root>

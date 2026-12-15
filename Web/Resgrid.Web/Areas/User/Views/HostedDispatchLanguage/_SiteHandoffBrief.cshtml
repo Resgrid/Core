@@ -1,0 +1,36 @@
+@model Resgrid.Model.Services.HostedSiteHandoffBrief
+@inject IStringLocalizer<Resgrid.Localization.Areas.User.Department.DedicatedNumber> localizer
+@{
+	var brief = Model;
+	var callId = (int)ViewBag.CallId;
+}
+<section class="ibox">
+	<div class="ibox-content">
+		<h3>@localizer["IntakeHistory.Handoff"]</h3>
+		@if (brief.Revision > 0)
+		{
+			<p>@brief.Summary</p><p>@brief.Recipient</p><p>@brief.OutstandingQuestions</p>
+			@if (brief.AcknowledgedOnUtc.HasValue)
+			{
+				<p>@localizer["IntakeHistory.Acknowledged"] @brief.AcknowledgedBy · @brief.AcknowledgedOnUtc.Value.ToString("g")</p>
+			}
+			else
+			{
+				<form method="post" asp-controller="PrivateDispatchSiteHandoff" asp-action="Save" asp-route-callId="@callId">
+					<input type="hidden" name="revision" value="@brief.Revision" />
+					<label>@localizer["IntakeHistory.Acknowledged"]
+						<input class="form-control" name="acknowledgedBy" maxlength="160" required />
+					</label>
+					<button type="submit" class="btn btn-white">@localizer["VoiceProfile.Save"]</button>
+				</form>
+			}
+		}
+		<form method="post" asp-controller="PrivateDispatchSiteHandoff" asp-action="Save" asp-route-callId="@callId">
+			<input type="hidden" name="revision" value="@brief.Revision" />
+			<label>@localizer["IntakeHistory.Summary"]<textarea class="form-control" name="summary" maxlength="1800" required></textarea></label>
+			<label>@localizer["IntakeHistory.Recipient"]<input class="form-control" name="recipient" maxlength="160" required /></label>
+			<label>@localizer["IntakeHistory.Outstanding"]<textarea class="form-control" name="outstanding" maxlength="600"></textarea></label>
+			<button type="submit" class="btn btn-white">@localizer["VoiceProfile.Save"]</button>
+		</form>
+	</div>
+</section>

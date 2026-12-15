@@ -76,7 +76,7 @@
   <data name="EnhancedAiFeature2" xml:space="preserve"><value>Domande all'assistente e alla bacheca di comando dell'evento</value></data>
   <data name="EnhancedAiFeature3" xml:space="preserve"><value>Bozze di relazioni e briefing da rivedere</value></data>
   <data name="EnhancedAiFeature4" xml:space="preserve"><value>Sintesi delle chiamate, riepiloghi di aggiornamento e risposte con fonti citate</value></data>
-  <data name="EnhancedAiFeature5" xml:space="preserve"><value>Solo modelli open-weight; i dati privati non vengono mai inviati a IA cloud</value></data>
+  <data name="EnhancedAiFeature5" xml:space="preserve"><value>Modelli open-weight su hardware Resgrid (voce e traduzione ospitate opzionali sono separate)</value></data>
   <data name="EnhancedAiFeature6" xml:space="preserve"><value>Oppure usa il tuo abbonamento a un fornitore di IA</value></data>
   <data name="EnhancedAiNote" xml:space="preserve"><value>Fatturato mensilmente per dipartimento. Include un budget IA mensile senza costi di eccedenza. Ogni dipartimento ha domande Admin Assist gratuite anche senza.</value></data>
   <data name="DedicatedNumberTitle" xml:space="preserve"><value>Private Inbound Dispatch Number</value></data>

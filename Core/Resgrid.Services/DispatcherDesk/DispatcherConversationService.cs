@@ -29,11 +29,13 @@ namespace Resgrid.Services
 		private readonly IEmailSender _emailSender;
 		private readonly IDepartmentSettingsService _departmentSettingsService;
 		private readonly Lazy<IEnumerable<IIntakeConversationService>> _intakeConversations;
+		private readonly IIntakeSmsProvider _intakeSms;
+		private readonly IReviewedSmsDeliveryService _delivery;
 
 		public DispatcherConversationService(IDispatcherConversationMessagesRepository messagesRepository, IDispatcherQueueItemsRepository itemsRepository,
 			IDispatcherQueueEventsRepository eventsRepository, IDispatcherPresenceService presenceService, IDispatcherDeskNotifier notifier,
 			ITextMessageProvider textMessageProvider, IEmailSender emailSender, IDepartmentSettingsService departmentSettingsService,
-			Lazy<IEnumerable<IIntakeConversationService>> intakeConversations = null)
+			Lazy<IEnumerable<IIntakeConversationService>> intakeConversations = null, IIntakeSmsProvider intakeSms = null, IReviewedSmsDeliveryService delivery = null)
 		{
 			_messagesRepository = messagesRepository;
 			_itemsRepository = itemsRepository;
@@ -44,6 +46,8 @@ namespace Resgrid.Services
 			_emailSender = emailSender;
 			_departmentSettingsService = departmentSettingsService;
 			_intakeConversations = intakeConversations ?? new Lazy<IEnumerable<IIntakeConversationService>>(Enumerable.Empty<IIntakeConversationService>);
+			_intakeSms = intakeSms;
+			_delivery = delivery;
 		}
 
 		public Func<DateTime> UtcNow { get; set; } = () => DateTime.UtcNow;
@@ -54,7 +58,23 @@ namespace Resgrid.Services
 			if (item == null || item.DepartmentId != departmentId)
 				return new List<DispatcherConversationMessage>();
 
-			return (await _messagesRepository.GetForItemAsync(dispatcherQueueItemId) ?? Enumerable.Empty<DispatcherConversationMessage>()).ToList();
+			var messages = (await _messagesRepository.GetForItemAsync(dispatcherQueueItemId) ?? Enumerable.Empty<DispatcherConversationMessage>()).ToList();
+			if (item.Kind == (int)DispatcherQueueItemKinds.Text && _delivery != null)
+			{
+				try
+				{
+					var outbound = messages.Where(message => message.Direction == (int)DispatcherMessageDirections.Outbound).ToArray();
+					var statuses = await _delivery.ReadMessagesAsync(departmentId, outbound.Select(message => message.DispatcherConversationMessageId), CancellationToken.None);
+					foreach (var message in outbound)
+						if (statuses != null && statuses.TryGetValue(message.DispatcherConversationMessageId, out var state))
+							message.CarrierDeliveryState = state.ToString();
+				}
+				catch (Exception ex)
+				{
+					Logging.LogWarning($"Dispatcher Desk SMS delivery observations could not be loaded ({ex.GetType().Name}).");
+				}
+			}
+			return messages;
 		}
 
 		public async Task<DispatcherConversationMessage> RecordInboundAsync(DispatcherQueueItem item, string from, string to, string body, string providerMessageId,
@@ -162,6 +182,9 @@ namespace Resgrid.Services
 					await AddEventAsync(item, DispatcherQueueEventTypes.MessageSent, userId, "Failed", CancellationToken.None);
 					await _notifier.PublishQueueChangedAsync(item.DepartmentId, item.DispatcherQueueItemId);
 					return DispatcherDeskResult<DispatcherConversationMessage>.Fail(DispatcherDeskErrors.ChannelUnavailable, "The text could not be sent.");
+				case IntakeConversationActionResults.Unconfirmed:
+					await _notifier.PublishQueueChangedAsync(item.DepartmentId, item.DispatcherQueueItemId);
+					return DispatcherDeskResult<DispatcherConversationMessage>.Fail(DispatcherDeskErrors.ChannelUnavailable, "SMS submission could not be confirmed. Verify with the caller before sending again.");
 				case IntakeConversationActionResults.HeldByAnotherDispatcher:
 					return DispatcherDeskResult<DispatcherConversationMessage>.Fail(DispatcherDeskErrors.NotAssignedToYou, "Another dispatcher is talking to this texter.");
 				case IntakeConversationActionResults.InvalidMessage:
@@ -170,6 +193,9 @@ namespace Resgrid.Services
 					return DispatcherDeskResult<DispatcherConversationMessage>.Fail(DispatcherDeskErrors.ItemNotFound);
 				case IntakeConversationActionResults.OptedOut:
 					return DispatcherDeskResult<DispatcherConversationMessage>.Fail(DispatcherDeskErrors.ChannelUnavailable, "The texter opted out (STOP).");
+				case IntakeConversationActionResults.ReviewedSendRequired:
+					return DispatcherDeskResult<DispatcherConversationMessage>.Fail(DispatcherDeskErrors.ChannelUnavailable,
+						"Hosted SMS translation is active on this thread. Preview and send through reviewed translation, or switch to Original-only.");
 				default:
 					return DispatcherDeskResult<DispatcherConversationMessage>.Fail(DispatcherDeskErrors.ChannelUnavailable, "The text thread has ended.");
 			}
@@ -262,6 +288,7 @@ namespace Resgrid.Services
 			try
 			{
 				bool sent;
+				var unconfirmed = false;
 				if (item.Kind == (int)DispatcherQueueItemKinds.Email)
 				{
 					message.FromAddress = Config.OutboundEmailServerConfig.FromMail;
@@ -279,12 +306,14 @@ namespace Resgrid.Services
 					var from = DispatcherPresenceService.NormalizePhone(item.TargetAddress) ??
 							   DispatcherPresenceService.NormalizePhone(await _departmentSettingsService.GetTextToCallNumberForDepartmentAsync(item.DepartmentId));
 					message.FromAddress = from;
-					sent = await _textMessageProvider.SendTextMessage(DispatcherPresenceService.NormalizePhone(item.SourceAddress), body, from, MobileCarriers.None,
-						item.DepartmentId, false, false, MaxReplyLength);
+					var result = await SendLegacySmsAsync(item, message, body);
+					sent = result.Success;
+					unconfirmed = result.SubmissionUnconfirmed || (message.CarrierDeliveryState == nameof(ReviewedSmsDeliveryState.Unconfirmed));
+					message.ProviderMessageId = Truncate(result.ProviderMessageId, 128);
 				}
 
-				message.DeliveryState = sent ? (int)DispatcherMessageDeliveryStates.Sent : (int)DispatcherMessageDeliveryStates.Failed;
-				message.Error = sent ? null : "The provider did not accept the message.";
+				message.DeliveryState = (int)(unconfirmed ? DispatcherMessageDeliveryStates.Unconfirmed : sent ? DispatcherMessageDeliveryStates.Sent : DispatcherMessageDeliveryStates.Failed);
+				message.Error = unconfirmed ? "Submission could not be confirmed." : sent ? null : "The provider did not accept the message.";
 			}
 			catch (Exception ex)
 			{
@@ -298,6 +327,47 @@ namespace Resgrid.Services
 			await RecordDeliveryAsync(message, item.DispatcherQueueItemId);
 
 			return message;
+		}
+
+		private async Task<IntakeSmsSendResult> SendLegacySmsAsync(DispatcherQueueItem item, DispatcherConversationMessage message, string body)
+		{
+			var recipient = DispatcherPresenceService.NormalizePhone(item.SourceAddress);
+			if (_delivery != null && _intakeSms != null)
+			{
+				var callback = await _delivery.PrepareMessageAsync(item.DepartmentId, recipient, item.CallId, null,
+					message.DispatcherConversationMessageId, CancellationToken.None);
+				if (callback != null)
+				{
+					IntakeSmsSendResult result;
+					try
+					{
+						result = await _intakeSms.SendTrackedAsync(recipient, body, item.DepartmentId, MaxReplyLength, callback, CancellationToken.None)
+							?? new IntakeSmsSendResult { SubmissionUnconfirmed = true };
+					}
+					catch (Exception ex)
+					{
+						Logging.LogWarning($"Dispatcher Desk SMS submission could not be confirmed ({ex.GetType().Name}).");
+						result = new IntakeSmsSendResult { SubmissionUnconfirmed = true };
+					}
+					message.FromAddress = Config.NumberProviderConfig.TwilioResgridNumber;
+					message.CarrierDeliveryState = (result.SubmissionUnconfirmed || result.Success && string.IsNullOrWhiteSpace(result.ProviderMessageId)
+						? ReviewedSmsDeliveryState.Unconfirmed : result.Success ? ReviewedSmsDeliveryState.CarrierAccepted : ReviewedSmsDeliveryState.Failed).ToString();
+					try
+					{
+						await _delivery.RecordSubmissionAsync(item.DepartmentId, message.DispatcherConversationMessageId, result, CancellationToken.None);
+					}
+					catch (Exception ex)
+					{
+						Logging.LogWarning($"Dispatcher Desk SMS submission evidence could not be recorded ({ex.GetType().Name}).");
+					}
+					return result;
+				}
+			}
+			return new IntakeSmsSendResult
+			{
+				Success = await _textMessageProvider.SendTextMessage(recipient, body, message.FromAddress, MobileCarriers.None,
+					item.DepartmentId, false, false, MaxReplyLength)
+			};
 		}
 
 		/// <summary>Writes attempted for a reply's delivery result before it is left as stored (Queued).</summary>

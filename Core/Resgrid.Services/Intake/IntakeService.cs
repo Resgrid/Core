@@ -32,12 +32,10 @@ namespace Resgrid.Services.Intake
 		private const int MaxReasonLength = 1000;
 
 		/// <summary>A claim that stayed Received this long was abandoned by a crashed request and may be taken again.</summary>
-		private static readonly TimeSpan AbandonedClaim = TimeSpan.FromMinutes(10);
+		internal static readonly TimeSpan AbandonedClaim = TimeSpan.FromMinutes(10);
 
 		// A blocked sender's messages are refused before anything is built, so they never count toward the monthly volume (M0326).
 		private static readonly int[] NotCounted = { (int)IntakeMessageStates.Duplicate, (int)IntakeMessageStates.SenderBlocked };
-		private static readonly int[] NotNewCalls = Enum.GetValues<IntakeMessageStates>()
-			.Where(state => state != IntakeMessageStates.CallCreated).Select(state => (int)state).ToArray();
 
 		private static readonly int[] IntakeCallSources = { (int)CallSources.Intake, (int)CallSources.VoiceIntake };
 
@@ -109,6 +107,10 @@ namespace Resgrid.Services.Intake
 				(envelope.ChannelType != IntakeChannelTypes.Sms || channel.DepartmentId != envelope.RecoveredSmsDepartmentId))
 				return new IntakeResult { State = IntakeMessageStates.Refused, Reason = "NoChannel" };
 
+			envelope.IsPrivateDispatchIntake |= envelope.HostedVoiceDepartmentId.HasValue ||
+				envelope.RecoveredSmsDepartmentId.HasValue ||
+				envelope.ChannelType is IntakeChannelTypes.Sms or IntakeChannelTypes.Voice &&
+				HostedDispatchLanguageConfig.UsesPrivateIntakePolicy(channel.DepartmentId);
 			var result = new IntakeResult { DepartmentId = channel.DepartmentId, IntakeChannelId = channel.IntakeChannelId };
 			var department = await _departments.GetDepartmentByIdAsync(channel.DepartmentId, false);
 			if (department == null)
@@ -196,7 +198,12 @@ namespace Resgrid.Services.Intake
 				// that conversation as a note on its call; no second pending call. A conversation whose call ended does not count.
 				var conversational = envelope.OpensConversation && !envelope.RecoveredSmsDepartmentId.HasValue &&
 					envelope.ChannelType == IntakeChannelTypes.Sms && IntakeConfig.ConversationsEnabled;
-				if (conversational)
+				var separateThread = envelope.OpensSeparateSmsThread && envelope.RecoveredSmsDepartmentId == channel.DepartmentId &&
+					envelope.ChannelType == IntakeChannelTypes.Sms && IntakeConfig.ConversationsEnabled && IntakeConfig.SeparateSmsThreadsEnabled;
+				// Decide the SMS sender limit before implicit conversation routing. An explicitly addressed reply is resolved by the webhook.
+				var sms = envelope.ChannelType == IntakeChannelTypes.Sms;
+				var limit = sms ? await CheckSenderLimitAsync(channel, department, envelope, now, cancellationToken) : default;
+				if (conversational && !limit.OverLimit && !message.DeskRecoveryKind.HasValue)
 				{
 					IntakeConversation joined;
 					try
@@ -230,22 +237,24 @@ namespace Resgrid.Services.Intake
 
 				// The pending call: the sender limit first (M0326), then the call built and saved. For a CAD email the engine runs this inside
 				// its per-CAD-call lock, so a second email for the same new CAD call ID waits and then finds this call instead of making another.
-				var limit = default(SenderLimit);
 				var created = false;
 				BuiltCall built = null;
 				Call saved = null;
 				async Task<Call> createPendingAsync(string cadCallId)
 				{
 					created = true;
-					// M0326 per-sender limit: past IntakeConfig.MaxCallsPerSenderPerHour, the message joins the sender's newest open call as a note.
-					limit = await CheckSenderLimitAsync(channel, department, envelope, now, cancellationToken);
+					if (!sms)
+						limit = await CheckSenderLimitAsync(channel, department, envelope, now, cancellationToken);
 					if (limit.JoinedCallId.HasValue)
 					{
 						(notedCallId, notedState, notedReason) = (limit.JoinedCallId, IntakeMessageStates.AddedToCall, "SenderLimit");
 						return null;
 					}
+					var deskClaimId = await ScheduleDeskRecoveryAsync(message, envelope, conversational || separateThread, limit.OverLimit,
+						channel.DepartmentId, now, cancellationToken);
 
 					built = await BuildCallAsync(channel, department, envelope, now);
+					built.Call.IntakeClaimId = deskClaimId;
 					if (cadCallId != null)
 					{
 						// The CAD's later emails find this call by the ID it carries.
@@ -317,21 +326,21 @@ namespace Resgrid.Services.Intake
 					await PutChatOnDeskAsync(envelope, saved);
 
 				// As the v4 pending path: dispatcher screens refresh; "call added" (chat channel, workflows, field apps) waits for dispatch.
-				var hasPrivateSmsPreference = conversational && envelope.PrivateSmsLanguage != null;
-				if (!hasPrivateSmsPreference)
+				var privateTextRouting = separateThread || conversational && envelope.PrivateSmsLanguage != null;
+				if (!privateTextRouting)
 					_events.SendMessage(new CallUpdatedEvent { DepartmentId = channel.DepartmentId, Call = saved });
 
 				// The conversation's welcome (from the master number) replaces the acknowledgement: one text, never two. Started before the
 				// enrichment is queued so the first Enhanced AI question is not stuck behind it on the queue. A repeat sender gets neither:
-				// nothing goes back to a number that is flooding the line, and its next texts join this call as notes.
+				// nothing goes back to a number that is flooding the line.
 				IntakeConversation conversation = null;
-				if (conversational && !limit.OverLimit)
+				if ((conversational || separateThread) && !limit.OverLimit)
 					conversation = await _conversations.StartFromIntakeAsync(channel, envelope, saved, cancellationToken);
 				result.IntakeConversationId = conversation?.IntakeConversationId;
-				if (hasPrivateSmsPreference && (conversation?.FirstOfferLanguage == null || conversation.CallId != saved.CallId))
+				if (privateTextRouting && (conversation?.CallId != saved.CallId || !separateThread && conversation?.FirstOfferLanguage == null))
 					_events.SendMessage(new CallUpdatedEvent { DepartmentId = channel.DepartmentId, Call = saved });
 
-				if (!envelope.HostedVoiceDepartmentId.HasValue && !envelope.RecoveredSmsDepartmentId.HasValue && !hasPrivateSmsPreference &&
+				if (!envelope.IsPrivateDispatchIntake && !privateTextRouting && !(sms && limit.OverLimit) &&
 					(channel.ProcessingMode == (int)IntakeProcessingModes.EnhancedAi || envelope.ChannelType == IntakeChannelTypes.Voice))
 					await QueueEnrichmentAsync(saved, envelope.ChannelType, built.NameIsPlaceholder, cancellationToken);
 
@@ -356,9 +365,28 @@ namespace Resgrid.Services.Intake
 			}
 			catch (Exception ex)
 			{
-				Framework.Logging.LogException(ex, $"Intake message {message.IntakeMessageId} on channel {channel.IntakeChannelId} failed.");
 				// The call row commits before its child rows: a failure after it leaves the call, which the claim must keep.
 				savedCallId ??= pendingCall?.CallId > 0 ? pendingCall.CallId : (int?)null;
+				if (!savedCallId.HasValue && pendingCall?.IntakeClaimId is { } claimId)
+				{
+					try
+					{
+						var winner = await _messages.GetCallIdByIntakeClaimAsync(channel.DepartmentId, claimId, CancellationToken.None);
+						if (winner.HasValue)
+						{
+							await SafeCompleteAsync(message.IntakeMessageId, IntakeMessageStates.CallCreated, winner, "RecoveredPrivateIntake", now);
+							result.State = IntakeMessageStates.Duplicate;
+							result.CallId = winner;
+							result.Reason = IntakeResultReasons.Duplicate;
+							return result;
+						}
+					}
+					catch (Exception lookupError)
+					{
+						Framework.Logging.LogException(lookupError, $"Could not reconcile the saved call for intake claim {claimId}.");
+					}
+				}
+				Framework.Logging.LogException(ex, $"Intake message {message.IntakeMessageId} on channel {channel.IntakeChannelId} failed.");
 				if (savedCallId.HasValue)
 				{
 					await SafeCompleteAsync(message.IntakeMessageId, IntakeMessageStates.CallCreated, savedCallId, "AfterSaveFailed", now);
@@ -450,7 +478,10 @@ namespace Resgrid.Services.Intake
 			if (channelType == IntakeChannelTypes.Voice)
 				return await _sessions.CountStartedAsync(departmentId, from, before);
 
-			return await _messages.CountAsync(departmentId, (int)channelType, from, before, NotCounted);
+			var messageCount = await _messages.CountAsync(departmentId, (int)channelType, from, before, NotCounted);
+			if (channelType == IntakeChannelTypes.Sms)
+				return Math.Max(messageCount, await _messages.CountCreatedSmsReportsAsync(departmentId, from, before));
+			return messageCount;
 		}
 
 		public async Task<Dictionary<IntakeChannelTypes, int>> GetMonthlyCountsAsync(int departmentId, DateTime nowUtc)
@@ -459,6 +490,11 @@ namespace Resgrid.Services.Intake
 			var counts = (await _messages.CountByTypeAsync(departmentId, from, before, NotCounted) ?? new Dictionary<int, int>())
 				.Where(c => Enum.IsDefined(typeof(IntakeChannelTypes), c.Key) && c.Key != (int)IntakeChannelTypes.Voice)
 				.ToDictionary(c => (IntakeChannelTypes)c.Key, c => c.Value);
+
+			var durableSms = await _messages.CountCreatedSmsReportsAsync(departmentId, from, before);
+			if (durableSms > 0)
+				counts[IntakeChannelTypes.Sms] = counts.TryGetValue(IntakeChannelTypes.Sms, out var existingSms)
+					? Math.Max(existingSms, durableSms) : durableSms;
 
 			var voice = await _sessions.CountStartedAsync(departmentId, from, before);
 			if (voice > 0)
@@ -581,7 +617,7 @@ namespace Resgrid.Services.Intake
 				var recent = await _messages.GetCallsCreatedBySenderSinceAsync(channel.DepartmentId, sender, now.AddHours(-1), PublicPhoneLines) ?? new List<IntakeMessage>();
 				if (recent.Count < max)
 					return default;
-				if (envelope.RecoveredSmsDepartmentId.HasValue)
+				if (envelope.ChannelType == IntakeChannelTypes.Sms || envelope.IsGuidedVoiceReport && envelope.HostedVoiceDepartmentId == channel.DepartmentId)
 					return new SenderLimit(true, null);
 
 				foreach (var callId in recent.Where(m => m.CallId.HasValue).Select(m => m.CallId.Value).Distinct())
@@ -801,6 +837,7 @@ namespace Resgrid.Services.Intake
 			call.State = (int)CallStates.Pending;
 			call.CallSource = (int)(voice ? CallSources.VoiceIntake : CallSources.Intake);
 			// The claim's provider message id (as ClaimAsync stores it): an abandoned claim's retry finds its saved call by it.
+			call.IsPrivateDispatchIntake = envelope.IsPrivateDispatchIntake;
 			call.SourceIdentifier = Cap(envelope.ProviderMessageId?.Trim(), 100);
 			call.ReportingUserId = string.IsNullOrWhiteSpace(call.ReportingUserId) ? department.ManagingUserId : call.ReportingUserId;
 			call.LoggedOn = call.LoggedOn == default ? now : call.LoggedOn;
@@ -941,11 +978,13 @@ namespace Resgrid.Services.Intake
 			// provider message id (SourceIdentifier) and no intake message names it: then it is this message's call, never a second one.
 			// A Failed claim never has one: Failed is only written when no call was saved. The day of slack before the claim covers a
 			// template that logged the call at a time read from the message.
-			if (abandoned)
+			if (abandoned || existing.DeskRecoveryKind.HasValue)
 			{
 				try
 				{
-					var orphan = await _messages.GetUnclaimedIntakeCallIdAsync(channel.DepartmentId, Cap(message.ProviderMessageId, 100), IntakeCallSources,
+					var saved = existing.DeskRecoveryKind.HasValue
+						? await _messages.GetCallIdByIntakeClaimAsync(channel.DepartmentId, existing.IntakeMessageId, cancellationToken) : null;
+					var orphan = saved ?? await _messages.GetUnclaimedIntakeCallIdAsync(channel.DepartmentId, Cap(message.ProviderMessageId, 100), IntakeCallSources,
 						previouslyReceivedOn.AddDays(-1), cancellationToken);
 					if (orphan.HasValue)
 					{
@@ -965,6 +1004,38 @@ namespace Resgrid.Services.Intake
 			existing.State = (int)IntakeMessageStates.Received;
 			existing.ReceivedOn = now;
 			return (existing, null);
+		}
+
+		private async Task<string> ScheduleDeskRecoveryAsync(IntakeMessage claim, IntakeEnvelope envelope, bool openThread, bool overLimit,
+			int departmentId, DateTime now, CancellationToken token)
+		{
+			IntakeDeskRecoveryKinds kind;
+			var messageSid = claim.ProviderMessageId;
+			if (envelope.RecoveredSmsDepartmentId == departmentId && messageSid?.StartsWith("RGR:", StringComparison.Ordinal) == true)
+				messageSid = messageSid[4..];
+			if (envelope.ChannelType == IntakeChannelTypes.Sms &&
+				(envelope.OpensConversation || envelope.RecoveredSmsDepartmentId == departmentId) &&
+				(HostedDispatchVoiceIntakeService.Sid(messageSid, "SM") || HostedDispatchVoiceIntakeService.Sid(messageSid, "MM")))
+				kind = openThread && !overLimit ? IntakeDeskRecoveryKinds.SmsThread : IntakeDeskRecoveryKinds.SmsReview;
+			else if (envelope.ChannelType == IntakeChannelTypes.Voice && HostedDispatchVoiceIntakeService.Sid(
+				PrivateDispatchSiteRoute.CallLegFromReport(claim.ProviderMessageId) ?? claim.ProviderMessageId, "CA"))
+				kind = envelope.IsGuidedVoiceReport ? IntakeDeskRecoveryKinds.GuidedVoice : IntakeDeskRecoveryKinds.Voice;
+			else
+				return null;
+
+			if (kind == IntakeDeskRecoveryKinds.SmsThread)
+				envelope.DeskRecoveryThreadId = claim.IntakeMessageId;
+			try
+			{
+				await _messages.ScheduleDeskRecoveryAsync(claim, kind, DispatcherLanguageRules.Normalize(envelope.PrivateSmsLanguage), now.AddMinutes(1), token);
+				return claim.IntakeMessageId;
+			}
+			catch (Exception error) when (error is not OperationCanceledException || !token.IsCancellationRequested)
+			{
+				// Ingress stays available while the recovery store is being repaired or its migration is being deployed.
+				Framework.Logging.LogException(error, $"Intake claim {claim.IntakeMessageId} could not schedule Desk recovery.");
+				return claim.DeskRecoveryKind.HasValue ? claim.IntakeMessageId : null;
+			}
 		}
 
 		/// <summary>
@@ -1077,7 +1148,7 @@ namespace Resgrid.Services.Intake
 					return;
 
 				var (from, before) = Month(now);
-				var count = await _messages.CountAsync(department.DepartmentId, (int)IntakeChannelTypes.Sms, from, before, NotNewCalls);
+				var count = await _messages.CountCreatedSmsReportsAsync(department.DepartmentId, from, before);
 				if (count <= limit)
 					return;
 

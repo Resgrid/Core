@@ -242,4 +242,109 @@
     <value>Din roll</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="NoReleases" xml:space="preserve">
+    <value>Inga versioner tillgängliga.</value>
+  </data>
+  <data name="ReleaseNotInstalled" xml:space="preserve">
+    <value>Tillgänglig i en nyare version</value>
+  </data>
+  <data name="ReleasePreview" xml:space="preserve">
+    <value>Förhandsgranskning</value>
+  </data>
+  <data name="ReleaseCategories" xml:space="preserve">
+    <value>Kategorier</value>
+  </data>
+  <data name="ReleaseAllCategories" xml:space="preserve">
+    <value>Alla ändringar</value>
+  </data>
+  <data name="ReleaseDue" xml:space="preserve">
+    <value>Förfaller {0}</value>
+  </data>
+  <data name="ReadDocs" xml:space="preserve">
+    <value>Läs dokumentationen</value>
+  </data>
+  <data name="ReleaseFooter" xml:space="preserve">
+    <value>Version {0}</value>
+  </data>
+  <data name="UnreadReleases" xml:space="preserve">
+    <value>{0} olästa versioner</value>
+  </data>
+  <data name="ReleaseKindFeature" xml:space="preserve">
+    <value>Funktion</value>
+  </data>
+  <data name="ReleaseKindMaintenance" xml:space="preserve">
+    <value>Underhåll</value>
+  </data>
+  <data name="ReleaseKindHotfix" xml:space="preserve">
+    <value>Snabbkorrigering</value>
+  </data>
+  <data name="ReleaseKindSecurity" xml:space="preserve">
+    <value>Säkerhet</value>
+  </data>
+  <data name="ReleaseCategoryNew" xml:space="preserve">
+    <value>Nytt</value>
+  </data>
+  <data name="ReleaseCategoryImproved" xml:space="preserve">
+    <value>Förbättrat</value>
+  </data>
+  <data name="ReleaseCategoryFixed" xml:space="preserve">
+    <value>Åtgärdat</value>
+  </data>
+  <data name="ReleaseCategorySecurity" xml:space="preserve">
+    <value>Säkerhet</value>
+  </data>
+  <data name="ReleaseCategoryActionRequired" xml:space="preserve">
+    <value>Åtgärd krävs</value>
+  </data>
+  <data name="ReleaseCategoryDeprecated" xml:space="preserve">
+    <value>Utfasat eller borttaget</value>
+  </data>
+  <data name="ReleaseCategoryKnownIssue" xml:space="preserve">
+    <value>Känt problem</value>
+  </data>
+  <data name="ProductCore" xml:space="preserve">
+    <value>Resgrid webb</value>
+  </data>
+  <data name="ProductOmni" xml:space="preserve">
+    <value>Mobil- och skrivbordsappar</value>
+  </data>
+  <data name="ProductRelay" xml:space="preserve">
+    <value>Relay</value>
+  </data>
+  <data name="MarkAllRead" xml:space="preserve">
+    <value>Markera alla som lästa</value>
+  </data>
+  <data name="ActionRequiredFilter" xml:space="preserve">
+    <value>Åtgärd krävs</value>
+  </data>
+  <data name="ActionRequiredHeading" xml:space="preserve">
+    <value>Åtgärd krävs</value>
+  </data>
+  <data name="ActionOverdue" xml:space="preserve">
+    <value>Försenad</value>
+  </data>
+  <data name="ActionResolvedIn" xml:space="preserve">
+    <value>Löst i {0}</value>
+  </data>
+  <data name="SelfHostedUpdateAvailable" xml:space="preserve">
+    <value>En nyare Resgrid-version är tillgänglig: {0}</value>
+  </data>
+  <data name="SelfHostedSecurityUpdateAvailable" xml:space="preserve">
+    <value>En nyare Resgrid-version är tillgänglig: {0} (innehåller säkerhetsrättningar)</value>
+  </data>
+  <data name="CoreBuildLabel" xml:space="preserve">
+    <value>Bygge {0}</value>
+  </data>
+  <data name="AdminOnlyBadge" xml:space="preserve">
+    <value>Administratörer</value>
+  </data>
+  <data name="PlatformPending" xml:space="preserve">
+    <value>Väntar</value>
+  </data>
+  <data name="AllVariants" xml:space="preserve">
+    <value>Alla varianter</value>
+  </data>
+  <data name="AllPlatforms" xml:space="preserve">
+    <value>Alla plattformar</value>
+  </data>
 </root>

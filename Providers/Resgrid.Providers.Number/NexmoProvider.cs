@@ -51,6 +51,9 @@ namespace Resgrid.Providers.NumberProvider
         public Task<CarrierNumberPurchase> FindDedicatedNumberAsync(string phoneNumber, CancellationToken cancellationToken = default) =>
             Task.FromResult<CarrierNumberPurchase>(null);
 
+        public Task<PrivateVoiceFallbackStatus> VerifyPrivateVoiceFallbackAsync(string providerNumberId, string phoneNumber, bool repair, CancellationToken token) =>
+            Task.FromResult(PrivateVoiceFallbackStatus.NotConfigured);
+
         private static string GenerateGetAvailableNumbersUrl(string country)
         {
             return string.Format("number/search/{0}/{1}/{2}?features=SMS", Config.NumberProviderConfig.NexmoApiKey, Config.NumberProviderConfig.NexmoApiSecret, country);

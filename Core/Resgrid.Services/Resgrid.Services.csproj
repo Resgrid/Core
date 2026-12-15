@@ -12,6 +12,8 @@
     <EmbeddedResource Include="Resources\LmsStarterPackages\*.zip" LogicalName="Resgrid.Services.LmsStarterPackages.%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="AngleSharp" Version="1.7.1" />
+    <PackageReference Include="Markdig" Version="1.6.0" />
     <PackageReference Include="Autofac" Version="8.2.0" />
     <PackageReference Include="CommonServiceLocator" Version="2.0.7" />
     <PackageReference Include="GeoJSON.Net" Version="1.4.1" />

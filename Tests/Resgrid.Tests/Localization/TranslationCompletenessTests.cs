@@ -246,6 +246,8 @@ namespace Resgrid.Tests.Localization
 			"ShiftWorkspace|Board.AnnounceCell", "ShiftWorkspace|Board.AnnounceMember", "ShiftWorkspace|Board.NeedLine", "ShiftWorkspace|Day.CertLine",
 			// Shifts SM9 (2026-12-08): the add-on names a leave rate came from (kept in English like the add-ons) and the "#" rank column.
 			"LaborAnalytics|RateSourceBusinessOps", "LaborAnalytics|RateSourceWorkforcePro", "ScheduleAssistant|Col.Rank",
+			// Release notes (2026-12-12): the "Relay" product name is identical in every language.
+			"AcademyGuidance|ProductRelay",
 		};
 
 		private static readonly HashSet<string> KnownIdentical = new HashSet<string>(StringComparer.Ordinal)
@@ -259,7 +261,7 @@ namespace Resgrid.Tests.Localization
 			// Dispatcher desk (2026-11-19), checked side by side: "{0} min" is the same minutes abbreviation in these languages.
 			"DispatcherDesk|es|MinutesShortFormat", "DispatcherDesk|fr|MinutesShortFormat", "DispatcherDesk|it|MinutesShortFormat",
 			// These voice intake, location and caption labels use the same spelling in French.
-			"DedicatedNumber|fr|VoiceProfile.Question", "DedicatedNumber|fr|ReporterLocation.Latitude",
+			"DedicatedNumber|fr|VoiceProfile.Question", "DedicatedNumber|fr|VoiceProfile.Site", "DedicatedNumber|fr|ReporterLocation.Latitude",
 			"DedicatedNumber|fr|ReporterLocation.Longitude", "DedicatedNumber|fr|CaptionArchive.Corrections",
 			"DispatcherDesk|pl|MinutesShortFormat", "DispatcherDesk|sv|MinutesShortFormat",
 			// Training reviews (round 9B), checked side by side: "{0} h" is the same hours abbreviation, and "Actions" the same French word.
@@ -611,7 +613,14 @@ namespace Resgrid.Tests.Localization
 			// "E-mail"/"Password" as French, Italian and Polish write them, "{0} min" / "{0} h", the Resgrid Academy name, and the ISO FSRS,
 			// NREMT NCCP and OSHA programme names.
 			"AcademyGuidance|es|LessonMinutes", "AcademyGuidance|fr|LessonMinutes", "AcademyGuidance|it|LessonMinutes", "AcademyGuidance|pl|LessonMinutes",
-			"AcademyGuidance|sv|LessonMinutes", "AcademyGuidance|fr|OpenDocs", "Knowledge|fr|ColumnActions", "Knowledge|fr|ColumnQuestion",
+			"AcademyGuidance|sv|LessonMinutes", "AcademyGuidance|fr|OpenDocs",
+			// Release notes (2026-12-12): genuine cognates ("Hotfix" in German, "Maintenance" in French, "Build {0}" in de/fr/it,
+			// and the "Resgrid web" product label in el/es/fr/it/pl).
+			"AcademyGuidance|de|ReleaseKindHotfix", "AcademyGuidance|de|CoreBuildLabel",
+			"AcademyGuidance|fr|ReleaseKindMaintenance", "AcademyGuidance|fr|CoreBuildLabel", "AcademyGuidance|it|CoreBuildLabel",
+			"AcademyGuidance|el|ProductCore", "AcademyGuidance|es|ProductCore", "AcademyGuidance|fr|ProductCore",
+			"AcademyGuidance|it|ProductCore", "AcademyGuidance|pl|ProductCore",
+			"Knowledge|fr|ColumnActions", "Knowledge|fr|ColumnQuestion",
 			"Knowledge|fr|CorpusHeader", "Knowledge|de|IndexHeader", "Knowledge|fr|IndexHeader", "Knowledge|sv|IndexHeader", "Knowledge|de|KindAcademy",
 			"Knowledge|es|KindAcademy", "Knowledge|fr|KindAcademy", "Knowledge|it|KindAcademy", "Knowledge|pl|KindAcademy", "Knowledge|sv|KindAcademy",
 			"Knowledge|uk|KindAcademy", "Knowledge|el|KindAcademy", "Knowledge|fr|KindDocument", "Knowledge|fr|NoteLabel",

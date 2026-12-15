@@ -1,8 +1,9 @@
 @using Resgrid.Model
+@using Resgrid.Model.Services
 @model Resgrid.Web.Areas.User.Models.Calls.CallProtocolCaseView
 @inject IStringLocalizer<Resgrid.Localization.Areas.User.Protocols.Protocols> protocolsLocalizer
 @inject Resgrid.Model.Services.IProtocolCaseService caseService
-@inject Resgrid.Model.Services.IIntakeConversationService conversations
+@inject IReviewedSmsDeliveryService smsDelivery
 @*
     Protocols P4: the case recorded on the call for one protocol: the path in words, the determinant in force (and the override with its
     reason), the priority suggested and applied, the response hint and the post-dispatch instructions, the texts sent to the caller, and
@@ -15,20 +16,31 @@
 @if (record != null)
 {
     var departmentId = ClaimsAuthorizationHelper.GetDepartmentId();
+    IReadOnlyDictionary<string, ReviewedSmsDeliveryState> deliveryStates = null;
+    if (record.CallerMessages.Any(message => message.MessageId != null))
+    {
+        try
+        {
+            deliveryStates = await smsDelivery.ReadMessagesAsync(departmentId, record.CallerMessages.Select(message => message.MessageId), Context.RequestAborted);
+        }
+        catch (Exception error) when (error is not OperationCanceledException)
+        {
+            Resgrid.Framework.Logging.LogWarning($"Protocol SMS delivery evidence could not be loaded ({error.GetType().Name}).");
+        }
+    }
     ProtocolDecisionGraph graph = null;
-    var threadOpen = false;
+    IReadOnlyList<ProtocolSmsThread> smsThreads = Array.Empty<ProtocolSmsThread>();
     if (Model.CanEdit && !Model.Row.IsRemoved)
     {
         try
         {
             graph = record.ProtocolVersionId.HasValue ? await caseService.GetGraphForVersionAsync(departmentId, record.ProtocolVersionId.Value) : null;
-            var thread = await conversations.GetForCallAsync(departmentId, Model.CallId);
-            threadOpen = thread != null && thread.State == (int)IntakeConversationStates.Open && thread.ChannelType == (int)IntakeChannelTypes.Sms && !thread.OptedOut;
+            if (graph?.Nodes.Any(node => node?.SendToCaller == true) == true)
+                smsThreads = await caseService.GetCallerInstructionThreadsAsync(departmentId, Model.CallId, ClaimsAuthorizationHelper.GetUserId(), Context.RequestAborted);
         }
         catch (Exception)
         {
             graph = null;
-            threadOpen = false;
         }
     }
     var callerSteps = graph == null ? new List<ProtocolDecisionNode>()
@@ -96,13 +108,16 @@
             <ul class="small">
                 @foreach (var message in record.CallerMessages)
                 {
-                    <li>@message.SentOn.ToString("u") · @message.Text <span class="text-muted">(@message.Result)</span></li>
+                    var state = message.MessageId != null && deliveryStates != null && deliveryStates.TryGetValue(message.MessageId, out var observed)
+                        ? observed : message.Result == nameof(IntakeConversationActionResults.Done) ? ReviewedSmsDeliveryState.CarrierAccepted
+                        : message.Result == nameof(IntakeConversationActionResults.SendFailed) ? ReviewedSmsDeliveryState.Failed : ReviewedSmsDeliveryState.Unconfirmed;
+                    <li>@message.SentOn.ToString("u") · @message.Text <span class="text-muted">(@protocolsLocalizer["CaseCallerDelivery" + state])</span></li>
                 }
             </ul>
         }
         @if (Model.CanEdit && !Model.Row.IsRemoved)
         {
-            if (threadOpen && callerSteps.Count > 0)
+            if (smsThreads.Count > 0 && callerSteps.Count > 0)
             {
                 <div class="rgw-toolbar">
                     @foreach (var step in callerSteps)
@@ -112,6 +127,25 @@
                             <input type="hidden" name="callId" value="@Model.CallId" />
                             <input type="hidden" name="callProtocolId" value="@Model.Row.CallProtocolId" />
                             <input type="hidden" name="node" value="@step.Key" />
+                            @if (smsThreads.Count > 1)
+                            {
+                                <label>
+                                    @protocolsLocalizer["CaseCallerSmsThread"]
+                                    <select name="conversationId" class="form-control input-sm" required>
+                                        <option value="">@protocolsLocalizer["CaseCallerChooseThread"]</option>
+                                        @foreach (var thread in smsThreads)
+                                        {
+                                            <option value="@thread.ConversationId">@thread.MaskedRecipient · @thread.StartedOnUtc.ToString("u") @thread.ReplyReference</option>
+                                        }
+                                    </select>
+                                </label>
+                            }
+                            else
+                            {
+                                var thread = smsThreads[0];
+                                <input type="hidden" name="conversationId" value="@thread.ConversationId" />
+                                <span class="small">@protocolsLocalizer["CaseCallerSmsThread"] @thread.MaskedRecipient · @thread.StartedOnUtc.ToString("u") @thread.ReplyReference</span>
+                            }
                             <button type="submit" class="btn btn-default btn-xs"><i class="fa fa-commenting-o" aria-hidden="true"></i> @string.Format(protocolsLocalizer["CaseSendToCallerButton"].Value, string.IsNullOrWhiteSpace(step.Label) ? (step.IsOutcome ? protocolsLocalizer["GraphLabelPostDispatch"].Value : protocolsLocalizer["GraphLabelInstruction"].Value) : step.Label)</button>
                         </form>
                     }

@@ -120,7 +120,9 @@ namespace Resgrid.Console
 					services.AddKeyedTransient<ICommandService, RoutingUsageCommand>("RoutingUsageCommand");
 					services.AddKeyedTransient<ICommandService, BackfillShiftDayInstantsCommand>("BackfillShiftDayInstantsCommand");
 					services.AddKeyedTransient<ICommandService, ReconcileDepartmentNumbersCommand>("ReconcileDepartmentNumbersCommand");
+					services.AddKeyedTransient<ICommandService, HostedEvidenceRecoveryCommand>("HostedEvidenceRecoveryCommand");
 					services.AddKeyedTransient<ICommandService, HelpCommand>("HelpCommand");
+					services.AddKeyedTransient<ICommandService, ImportReleaseNotesCommand>("ImportReleaseNotesCommand");
 
 					services.AddHostedService<ApplicationHostedService>();
 

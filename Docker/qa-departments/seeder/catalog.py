@@ -13,14 +13,14 @@ CATALOG = Path(__file__).resolve().parent.parent / 'catalog'
 # Sections a scenario may replace or extend.
 SECTIONS = ('department', 'settings', 'statuses', 'groups', 'roles', 'ranks', 'people', 'unitTypes', 'units', 'callPriorities', 'callTypes', 'calls', 'messages', 'notes',
             'calendar', 'shifts', 'contacts', 'poiCapabilities', 'poiTypes', 'protocols', 'callTemplates', 'callNoteTemplates', 'checkInTimers', 'trainings', 'documents', 'permissions',
-            'security', 'incidentCommand', 'flags')
+            'security', 'incidentCommand', 'flags', 'seats')
 SCENARIO_FIELDS = {'id', 'name', 'purpose', 'covers', 'baseline', 'extra', 'generate', 'personas', '$comment'} | set(SECTIONS)
 _ID = re.compile(r'^[a-z][a-z0-9-]{1,30}$')
 
 
-def load_catalog(root: Path = CATALOG) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+def load_catalog(root: Path = CATALOG, scenarios_dir: str = 'scenarios') -> tuple[dict[str, Any], list[dict[str, Any]]]:
     baseline = json.loads((root / 'baseline.json').read_text())
-    scenarios = [json.loads(path.read_text()) for path in sorted((root / 'scenarios').glob('*.json'))]
+    scenarios = [json.loads(path.read_text()) for path in sorted((root / scenarios_dir).glob('*.json'))]
     return baseline, scenarios
 
 

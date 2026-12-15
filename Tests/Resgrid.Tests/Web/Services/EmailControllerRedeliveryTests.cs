@@ -54,6 +54,7 @@ NARR: SMOKE SHOWING";
 		private EmailController _controller;
 		private FakeCallEmailUpdatesRepository _ledger;
 		private EmailCallUpdateConfig _storedCad;
+		private Mock<IDroppedDispatchEmailsService> _dropped;
 
 		[SetUp]
 		public void SetUp()
@@ -170,13 +171,17 @@ NARR: SMOKE SHOWING";
 					return true;
 				});
 
+			_dropped = new Mock<IDroppedDispatchEmailsService>();
+			_dropped.Setup(d => d.RecordAsync(It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<CallEmailUpdateSources>(), It.IsAny<int>(),
+				It.IsAny<DroppedDispatchEmailReasons>(), It.IsAny<CallEmail>())).ReturnsAsync(true);
+
 			_controller = new EmailController(settings.Object, Mock.Of<INumbersService>(), Mock.Of<ILimitsService>(), calls.Object, _queue.Object,
 				departments.Object, profiles.Object, Mock.Of<ITextCommandService>(), Mock.Of<IActionLogsService>(), Mock.Of<IUserStateService>(),
 				Mock.Of<ICommunicationService>(), Mock.Of<IDistributionListsService>(), Mock.Of<IUsersService>(), Mock.Of<IEmailService>(), groups.Object,
 				messages.Object, Mock.Of<IFileService>(), units.Object, Mock.Of<IGeoLocationProvider>(), Mock.Of<ICallDispatchStatusService>(),
 				Mock.Of<IDispatchRecommendationService>(), Mock.Of<IFeatureToggleService>(), Mock.Of<Resgrid.Model.AiDispatch.IAiDispatchAdminService>(),
 				new InboundEmailReceiptsService(_receipts, TimeProvider.System), Mock.Of<IIntakeService>(), Mock.Of<Resgrid.Model.Providers.IEmailSender>(), Mock.Of<IDispatcherEmailCallService>(),
-				new UnreadableAwareEmailCallUpdates(EmailCallUpdateServices.Create(calls.Object, _ledger, () => _storedCad, departments: departments.Object), () => _unreadable), Mock.Of<IEmailCallUnitDispatchService>());
+				new UnreadableAwareEmailCallUpdates(EmailCallUpdateServices.Create(calls.Object, _ledger, () => _storedCad, departments: departments.Object), () => _unreadable), Mock.Of<IEmailCallUnitDispatchService>(), _dropped.Object);
 		}
 
 		/// <summary>The engine, except that it finds no call while the test marks the email unreadable (the format cannot read it).</summary>
@@ -424,6 +429,78 @@ NARR: SMOKE SHOWING";
 
 			_saved.Should().BeEmpty();
 			_ledger.Rows.Should().Contain(r => r.Outcome == (int)CallEmailUpdateOutcomes.CloseUnmatched);
+		}
+
+		[Test]
+		public async Task An_email_the_format_finds_no_call_in_is_recorded_for_the_department_and_still_refused()
+		{
+			// Brady Twp. (2026-12-13): an Active911 department's CAD mail had no "active" in its subject, so every email was dropped with
+			// a 403 and the department never knew. The answer stays the 403; the department now sees the email on its CAD updates page.
+			var id = Guid.NewGuid().ToString();
+			_unreadable = true;
+			var email = Email(id);
+			email.Subject = "Dispatch 9-1-1";
+
+			(await ReceiveAsync(email)).Should().Be(403, "the answer that stops Postmark is unchanged");
+			(await ReceiveAsync(email)).Should().Be(200, "the receipt is completed as before, so a redelivery is only acknowledged");
+
+			_saved.Should().BeEmpty();
+			_dropped.Verify(d => d.RecordAsync(DepartmentId, null, CallEmailUpdateSources.DispatchAddress, (int)CallEmailTypes.Active911,
+				DroppedDispatchEmailReasons.FormatFoundNoCall,
+				It.Is<CallEmail>(e => e.Subject == "Dispatch 9-1-1" && e.From == "cad@county.example" && e.MessageId == id && e.TextBody == Active911Body)),
+				Times.Once, "recorded once, on the delivery that was turned away");
+		}
+
+		[Test]
+		public async Task A_dropped_email_record_that_fails_never_changes_the_answer()
+		{
+			_dropped.Setup(d => d.RecordAsync(It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<CallEmailUpdateSources>(), It.IsAny<int>(),
+				It.IsAny<DroppedDispatchEmailReasons>(), It.IsAny<CallEmail>())).ThrowsAsync(new TimeoutException("database unavailable"));
+			var id = Guid.NewGuid().ToString();
+			_unreadable = true;
+
+			(await ReceiveAsync(Email(id))).Should().Be(403, "a failed record is never a 400, which Postmark would retry for hours");
+			(await ReceiveAsync(Email(id))).Should().Be(200, "the receipt was still completed");
+		}
+
+		[Test]
+		public async Task An_email_that_becomes_a_call_is_not_recorded_as_dropped()
+		{
+			(await ReceiveAsync(Email(Guid.NewGuid().ToString()))).Should().Be(200);
+
+			_saved.Should().ContainSingle();
+			_dropped.Verify(d => d.RecordAsync(It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<CallEmailUpdateSources>(), It.IsAny<int>(),
+				It.IsAny<DroppedDispatchEmailReasons>(), It.IsAny<CallEmail>()), Times.Never);
+		}
+
+		[Test]
+		public async Task A_close_the_format_cannot_read_is_not_recorded_as_dropped()
+		{
+			_storedCad = new EmailCallUpdateConfig
+			{
+				Enabled = true, IdSource = (int)CadCallIdSources.Label, IdLabel = "ID", IdSearchIn = (int)CadCallIdSearchAreas.SubjectThenBody, ClosePhrases = "CLOSED"
+			};
+			_unreadable = true;
+			var close = Email(Guid.NewGuid().ToString());
+			close.Subject = "CLOSED 9-1-1";
+			close.TextBody = "ID: 2026-999999-FIRE";
+
+			(await ReceiveAsync(close)).Should().Be(200, "the update engine handled it (no open call to close)");
+
+			_dropped.Verify(d => d.RecordAsync(It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<CallEmailUpdateSources>(), It.IsAny<int>(),
+				It.IsAny<DroppedDispatchEmailReasons>(), It.IsAny<CallEmail>()), Times.Never);
+		}
+
+		[Test]
+		public async Task An_email_to_an_address_no_department_owns_is_not_recorded()
+		{
+			// Out of scope: there is no department to show it to.
+			var email = Email(Guid.NewGuid().ToString(), "nobody@" + Resgrid.Config.InboundEmailConfig.DispatchDomain);
+
+			(await ReceiveAsync(email)).Should().Be(403);
+
+			_dropped.Verify(d => d.RecordAsync(It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<CallEmailUpdateSources>(), It.IsAny<int>(),
+				It.IsAny<DroppedDispatchEmailReasons>(), It.IsAny<CallEmail>()), Times.Never);
 		}
 
 		[Test]

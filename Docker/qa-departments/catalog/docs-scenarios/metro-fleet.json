@@ -1,0 +1,81 @@
+{
+  "id": "metro-fleet",
+  "name": "Metro Fleet Logistics",
+  "purpose": "Anonymized Delivery, Transit & Field Service showcase department for setup guide screenshots.",
+  "covers": ["delivery", "field service", "routes", "fleet maintenance"],
+  "department": {
+    "type": "Delivery Services",
+    "timeZone": "Eastern Standard Time",
+    "use24HourTime": false,
+    "address": { "address1": "820 Logistics Park Dr", "city": "Columbus", "state": "OH", "postalCode": "43215", "country": "United States" },
+    "location": [39.9612, -82.9988]
+  },
+  "settings": { "personnelSortOrder": "lastName", "unitsSortOrder": "name", "callsSortOrder": "date", "disableAutoAvailable": true },
+  "groups": [
+    { "name": "Central Depot", "type": "station", "location": [39.9612, -82.9988], "address": { "address1": "820 Logistics Park Dr", "city": "Columbus", "state": "OH", "postalCode": "43215", "country": "United States" } },
+    { "name": "East Distribution Yard", "type": "station", "location": [39.9720, -82.9210], "address": { "address1": "3400 Industrial Pkwy", "city": "Columbus", "state": "OH", "postalCode": "43219", "country": "United States" } }
+  ],
+  "roles": [
+    { "name": "Driver", "description": "Commercial route driver" },
+    { "name": "Field Technician", "description": "On-site equipment repair" },
+    { "name": "Fleet Dispatcher", "description": "Route and job coordinator" }
+  ],
+  "ranks": [{ "name": "Fleet Manager", "code": "FM", "color": "#0284c7" }],
+  "statuses": {
+    "units": [
+      {
+        "name": "Fleet Vehicle Statuses",
+        "unitTypes": ["Delivery Van", "Service Truck"],
+        "options": [
+          { "text": "At Depot", "color": "#16a34a", "base": "inQuarters" },
+          { "text": "Available", "color": "#15803d", "base": "available" },
+          { "text": "Loading", "color": "#f59e0b", "textColor": "#111827", "base": "loading" },
+          { "text": "En Route", "color": "#2563eb", "base": "enroute", "destination": "calls" },
+          { "text": "Delivering / On Site", "color": "#0d9488", "base": "delivering" },
+          { "text": "Breakdown / Out of Service", "color": "#dc2626", "base": "maintenance", "note": "required" }
+        ]
+      }
+    ]
+  },
+  "people": [
+    { "persona": "admin", "username": "metro.gpark", "email": "gpark@metrofleet.example", "first": "Grace", "last": "Park", "admin": true, "group": "Central Depot", "groupAdmin": true, "roles": ["Fleet Dispatcher"], "rank": "Fleet Manager", "status": "available", "staffing": "onShift", "mobile": "6145550130" },
+    { "persona": "member", "username": "metro.creed", "email": "creed@metrofleet.example", "first": "Carlos", "last": "Reed", "group": "Central Depot", "roles": ["Driver"], "status": "responding", "staffing": "onShift", "statusCall": "urgent-delivery" },
+    { "username": "metro.nball", "email": "nball@metrofleet.example", "first": "Nina", "last": "Ball", "group": "East Distribution Yard", "roles": ["Field Technician"], "status": "available", "staffing": "onShift" }
+  ],
+  "unitTypes": [
+    { "name": "Delivery Van", "class": "support" },
+    { "name": "Service Truck", "class": "support" }
+  ],
+  "units": [
+    { "name": "Van 14", "type": "Delivery Van", "station": "Central Depot", "status": "enroute", "statusCall": "urgent-delivery", "location": [39.9690, -82.9850], "roles": ["Driver"], "crew": [{ "person": "member", "role": "Driver" }] },
+    { "name": "Service Truck 3", "type": "Service Truck", "station": "East Distribution Yard", "status": "available", "location": [39.9720, -82.9210], "roles": ["Technician"], "crew": [{ "person": "Nina Ball", "role": "Technician" }] }
+  ],
+  "callTypes": [
+    { "name": "Same-Day Delivery", "class": "serviceCall" },
+    { "name": "Field Service Call", "class": "serviceCall" },
+    { "name": "Vehicle Breakdown", "class": "other" }
+  ],
+  "calls": [
+    {
+      "key": "urgent-delivery", "name": "Rush Medical Supply Delivery - Clinic West", "nature": "Temperature-controlled lab courier box; signature required at receiving dock.",
+      "type": "Same-Day Delivery", "priority": "high", "state": "active", "loggedOn": "-16m",
+      "address": "1650 W Broad St, Columbus, OH 43223", "location": [39.9570, -83.0420], "number": "JOB-782",
+      "dispatch": { "units": ["Van 14"], "people": ["member"] }
+    }
+  ],
+  "messages": [],
+  "notes": [{ "by": "admin", "title": "Pre-Trip Inspection Policy", "body": "<p>All vans must pass the pre-trip brake, tire, and lighting checklist before leaving the yard.</p>", "category": "Fleet" }],
+  "calendar": [],
+  "shifts": [],
+  "contacts": [{ "key": "clinic", "company": "Midwest Diagnostic Clinic", "email": "receiving@midwestclinic.example", "office": "6145550180" }],
+  "poiCapabilities": ["Loading Dock", "Cold Storage"],
+  "poiTypes": [{ "name": "Customer Docks", "color": "#16a34a", "destination": true, "pois": [{ "name": "Midwest Diagnostic Receiving", "location": [39.9570, -83.0420], "capabilities": ["Loading Dock", "Cold Storage"] }] }],
+  "protocols": [],
+  "callTemplates": [],
+  "callNoteTemplates": [],
+  "checkInTimers": [],
+  "trainings": [],
+  "documents": [],
+  "seats": { "workforcePro": "all", "lms": "all" },
+  "flags": { "profile": "all-on" }
+}

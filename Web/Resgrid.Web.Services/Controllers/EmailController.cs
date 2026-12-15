@@ -56,6 +56,7 @@ namespace Resgrid.Web.Services.Controllers
 		private readonly IDispatcherEmailCallService _dispatcherEmailCallService;
 		private readonly IEmailCallUpdateService _emailCallUpdateService;
 		private readonly IEmailCallUnitDispatchService _emailCallUnitDispatchService;
+		private readonly IDroppedDispatchEmailsService _droppedDispatchEmailsService;
 
 		public EmailController(IDepartmentSettingsService departmentSettingsService, INumbersService numbersService,
 			ILimitsService limitsService, ICallsService callsService, IQueueService queueService, IDepartmentsService departmentsService,
@@ -66,8 +67,10 @@ namespace Resgrid.Web.Services.Controllers
 			IDispatchRecommendationService dispatchRecommendationService, IFeatureToggleService featureToggleService,
 			Resgrid.Model.AiDispatch.IAiDispatchAdminService aiDispatchAdminService, IInboundEmailReceiptsService inboundEmailReceiptsService,
 			IIntakeService intakeService, IEmailSender emailSender, IDispatcherEmailCallService dispatcherEmailCallService,
-			IEmailCallUpdateService emailCallUpdateService, IEmailCallUnitDispatchService emailCallUnitDispatchService)
+			IEmailCallUpdateService emailCallUpdateService, IEmailCallUnitDispatchService emailCallUnitDispatchService,
+			IDroppedDispatchEmailsService droppedDispatchEmailsService)
 		{
+			_droppedDispatchEmailsService = droppedDispatchEmailsService;
 			_emailCallUpdateService = emailCallUpdateService;
 			_emailCallUnitDispatchService = emailCallUnitDispatchService;
 			_intakeService = intakeService;
@@ -415,8 +418,8 @@ namespace Resgrid.Web.Services.Controllers
 										return await AnswerUpdateAsync(receipt, closeOnly, null);
 
 									// The department's email format found no call in this email, and would read it the same way again.
-									await _inboundEmailReceiptsService.MarkCompletedAsync(receipt);
-									return NotProcessable();
+									return await FormatFoundNoCallAsync(receipt, departmentId.Value, null, CallEmailUpdateSources.DispatchAddress,
+										emailSettings.FormatType, callEmail);
 								}
 
 								// A new call is dispatched as it always was; the CAD update engine decides whether one is needed, or whether
@@ -685,8 +688,8 @@ namespace Resgrid.Web.Services.Controllers
 										return await AnswerUpdateAsync(receipt, closeOnly, null);
 
 									// The department's email format found no call in this email, and would read it the same way again.
-									await _inboundEmailReceiptsService.MarkCompletedAsync(receipt);
-									return NotProcessable();
+									return await FormatFoundNoCallAsync(receipt, departmentGroup.DepartmentId, departmentGroup.DepartmentGroupId,
+										CallEmailUpdateSources.GroupDispatchAddress, emailSettings.FormatType, callEmail);
 								}
 
 								ActionResult createdResult = null;
@@ -915,6 +918,31 @@ namespace Resgrid.Web.Services.Controllers
 		private ActionResult NotProcessable()
 		{
 			return StatusCode(StatusCodes.Status403Forbidden);
+		}
+
+		/// <summary>
+		/// The department's email format found no call in a dispatch email (and it was no close the CAD update settings read): the
+		/// receipt is completed and Postmark answered 403, as always. Before that the email is recorded for the department's CAD updates
+		/// page (M0503), so the department can see it arrived and test it, with the group whose dispatch address it reached (null for the
+		/// department's own address). Fails open: whatever the record does, the answer is the 403.
+		/// </summary>
+		private async Task<ActionResult> FormatFoundNoCallAsync(InboundEmailReceiptClaim receipt, int departmentId, int? departmentGroupId,
+			CallEmailUpdateSources source, int formatType, CallEmail callEmail)
+		{
+			await _inboundEmailReceiptsService.MarkCompletedAsync(receipt);
+
+			try
+			{
+				await _droppedDispatchEmailsService.RecordAsync(departmentId, departmentGroupId, source, formatType,
+					DroppedDispatchEmailReasons.FormatFoundNoCall, callEmail);
+			}
+			catch (Exception ex)
+			{
+				// The service never throws by contract; this keeps the answer the same if that ever changes.
+				Logging.LogException(ex, $"Recording a dropped dispatch email for department {departmentId}.");
+			}
+
+			return NotProcessable();
 		}
 
 		/// <summary>

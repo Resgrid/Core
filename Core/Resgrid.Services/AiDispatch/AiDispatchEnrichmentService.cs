@@ -253,6 +253,10 @@ namespace Resgrid.Services.AiDispatch
 				return AiDispatchOutcomes.ProtectionUnsupported;
 
 			var call = await _calls.GetCallByIdAsync(item.CallId, true);
+			if (call?.IsPrivateDispatchIntake == true || AiDispatchChannels.IsIntake(item.Channel) &&
+				HostedDispatchLanguageConfig.UsesPrivateIntakePolicy(departmentId) &&
+				(item.Channel == AiDispatchChannels.IntakeSms || item.Channel == AiDispatchChannels.IntakeVoice || AiDispatchChannels.IsConversationRefresh(item)))
+				return "PrivateDispatchIntake";
 			if (!IsEnrichable(call, departmentId, HoldsPending(item, call)))
 				return AiDispatchOutcomes.CallNotActive;
 
@@ -488,7 +492,7 @@ namespace Resgrid.Services.AiDispatch
 				.Select(p => new AiDispatchChoice(p.DepartmentCallPriorityId, p.Name.Trim())).ToList();
 			var now = _clock.GetUtcNow().UtcDateTime;
 			var candidates = (await _calls.GetActiveCallsByDepartmentAsync(departmentId) ?? new List<Call>())
-				.Where(c => c != null && c.CallId != call.CallId && !c.IsDeleted && c.State == (int)CallStates.Active)
+				.Where(c => c != null && c.CallId != call.CallId && !c.IsDeleted && !c.IsPrivateDispatchIntake && c.State == (int)CallStates.Active)
 				.OrderByDescending(c => c.LoggedOn).Take(Math.Clamp(AiDispatchConfig.MaxCandidateCalls, 0, 20))
 				.Select(c => new AiDispatchCandidateCall(c.CallId, c.Number, Truncate(c.Name, 80), Truncate(c.Address, 120), (int)Math.Max(0, (now - c.LoggedOn).TotalMinutes)))
 				.ToList();

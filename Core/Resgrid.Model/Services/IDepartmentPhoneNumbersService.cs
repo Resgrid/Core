@@ -13,6 +13,7 @@ namespace Resgrid.Model.Services
 	{
 		/// <summary>The department's Active number, else null.</summary>
 		Task<DepartmentPhoneNumber> GetActiveForDepartmentAsync(int departmentId);
+		Task<Providers.PrivateVoiceFallbackStatus> VerifyPrivateVoiceFallbackAsync(int departmentId, bool repair, CancellationToken token);
 
 		/// <summary>The department's numbers of any status, newest first.</summary>
 		Task<List<DepartmentPhoneNumber>> GetAllForDepartmentAsync(int departmentId);

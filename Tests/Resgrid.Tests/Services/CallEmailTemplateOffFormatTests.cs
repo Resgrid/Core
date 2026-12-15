@@ -41,7 +41,8 @@ namespace Resgrid.Tests.Services
 			"(1), b",
 			"x  ALPHA   512  ",
 			"Date: not a date\r\nType: nothing",
-			"line one\r\nline two"
+			"line one\r\nline two",
+			"Incident Numbers: 00117"
 		};
 
 		public static IEnumerable<Type> Templates()
@@ -74,6 +75,103 @@ namespace Resgrid.Tests.Services
 
 				await generate.Should().NotThrowAsync($"{templateType.Name} was given \"{body}\"");
 			}
+		}
+
+		[TestCaseSource(nameof(Templates))]
+		public async Task should_not_throw_when_subject_is_missing(Type templateType)
+		{
+			var template = (ICallEmailTemplate)Activator.CreateInstance(templateType);
+			var geo = new Mock<IGeoLocationProvider>();
+			var department = new Department { DepartmentId = 1, Name = "Test", TimeZone = "Eastern Standard Time" };
+			var users = new List<IdentityUser> { new IdentityUser { UserId = Guid.NewGuid().ToString() } };
+
+			foreach (var subject in new string[] { null, string.Empty })
+			{
+				var email = new CallEmail { MessageId = "preview", Subject = subject, Body = LabeledBody, TextBody = LabeledBody };
+
+				Func<Task> generate = () => template.GenerateCall(email, "manager", users, department, new List<Call>(), new List<Unit>(),
+					(int)CallPriority.High, new List<DepartmentCallPriority>(), new List<CallType>(), geo.Object);
+
+				await generate.Should().NotThrowAsync($"{templateType.Name} was given subject {(subject == null ? "null" : "\"\"")}");
+			}
+		}
+
+		[Test]
+		public async Task should_return_null_for_parkland_county_templates_when_subject_is_missing()
+		{
+			var email = new CallEmail { MessageId = "preview", Subject = null, Body = LabeledBody, TextBody = LabeledBody };
+			var department = new Department { DepartmentId = 1, Name = "Test", TimeZone = "Mountain Standard Time" };
+
+			var call1 = await new ParklandCountyTemplate().GenerateCall(email, "manager", new List<IdentityUser>(), department, new List<Call>(),
+				new List<Unit>(), (int)CallPriority.High, null, null, null);
+			var call2 = await new ParklandCounty2Template().GenerateCall(email, "manager", new List<IdentityUser>(), department, new List<Call>(),
+				new List<Unit>(), (int)CallPriority.High, null, null, null);
+
+			call1.Should().BeNull();
+			call2.Should().BeNull();
+		}
+
+		[Test]
+		public async Task should_fall_back_to_default_priority_for_parkland_county_2_when_body_is_off_format()
+		{
+			var email = new CallEmail { MessageId = "preview", Subject = "Incident Message", Body = "single line without type or dash", TextBody = "single line without type or dash" };
+			var department = new Department { DepartmentId = 1, Name = "Test", TimeZone = "Mountain Standard Time" };
+
+			var call = await new ParklandCounty2Template().GenerateCall(email, "manager", new List<IdentityUser>(), department, new List<Call>(),
+				new List<Unit>(), (int)CallPriority.High, null, null, null);
+
+			call.Should().NotBeNull();
+			call.Name.Should().Be("Call Import Type: Unknown");
+			call.Priority.Should().Be((int)CallPriority.High);
+			call.NatureOfCall.Should().Be(email.Body);
+		}
+
+		[Test]
+		public async Task should_fall_back_to_body_for_html_only_randr_email()
+		{
+			var email = new CallEmail
+			{
+				MessageId = "500",
+				Subject = "Automatic R&R Notification: Medical",
+				Body = "Address: 100 Main St\r\nCall Type: Medical",
+				TextBody = null
+			};
+
+			var call = await new RandRTemplate().GenerateCall(email, "manager", new List<IdentityUser>(), new Department(), new List<Call>(),
+				new List<Unit>(), (int)CallPriority.High, null, null, null);
+
+			call.Should().NotBeNull();
+			call.Name.Should().Be("Medical");
+			call.Address.Should().Be("100 Main St");
+			call.Notes.Should().Be(email.Body);
+		}
+
+		[TestCase("Incident Numbers: 00117")]
+		[TestCase("Incident Numbers: [12 00117]")]
+		public async Task should_ignore_a_short_randr_incident_number_ending_in_00117(string body)
+		{
+			var email = new CallEmail { MessageId = "501", Subject = "Automatic R&R Notification: Test", Body = body, TextBody = body };
+
+			var call = await new RandRTemplate().GenerateCall(email, "manager", new List<IdentityUser>(), new Department(), new List<Call>(),
+				new List<Unit>(), (int)CallPriority.High, null, null, null);
+
+			call.Should().NotBeNull();
+			call.IncidentNumber.Should().BeNull();
+		}
+
+		[Test]
+		public async Task should_still_parse_a_valid_randr_incident_number()
+		{
+			var body = "Address: 100 Main St\r\nIncident Numbers: [2020-00000249 00117]";
+			var email = new CallEmail { MessageId = "502", Subject = "Automatic R&R Notification: Fire", Body = body, TextBody = body };
+
+			var call = await new RandRTemplate().GenerateCall(email, "manager", new List<IdentityUser>(), new Department(), new List<Call>(),
+				new List<Unit>(), (int)CallPriority.High, null, null, null);
+
+			call.Should().NotBeNull();
+			call.Name.Should().Be("Fire");
+			call.Address.Should().Be("100 Main St");
+			call.IncidentNumber.Should().Be("249");
 		}
 
 		[Test]

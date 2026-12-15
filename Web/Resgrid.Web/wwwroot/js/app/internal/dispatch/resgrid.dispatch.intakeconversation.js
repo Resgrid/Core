@@ -72,9 +72,12 @@ var resgrid;
 
             function statusLabel(message) {
                 if (message.direction !== 2) return '';
-                if (message.status === 4) return '<span class="text-danger">' + esc(text('statusFailed')) + '</span>';
-                if (message.status === 2) return esc(text('statusQueued'));
-                if (message.status === 3) return esc(text('statusSent'));
+                var state = message.deliveryState || { 2: 'Pending', 3: 'CarrierAccepted', 4: 'Failed', 5: 'Unconfirmed' }[message.status];
+                if (state === 'Failed') return '<span class="text-danger">' + esc(text('statusFailed')) + '</span>';
+                if (state === 'Pending') return esc(text('statusQueued'));
+                if (state === 'CarrierAccepted') return esc(text('statusSent'));
+                if (state === 'Delivered') return esc(text('statusDelivered'));
+                if (state === 'Unconfirmed') return esc(text('statusUnconfirmed'));
                 return '';
             }
 

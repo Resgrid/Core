@@ -251,6 +251,13 @@ namespace Resgrid.Model
 		public DateTime ReceivedOn { get; set; }
 
 		public DateTime? CompletedOn { get; set; }
+		public int? DeskRecoveryKind { get; set; }
+		public string DeskRecoveryLanguage { get; set; }
+		public DateTime? DeskReviewStartedOnUtc { get; set; }
+		public DateTime? NextDeskRecoveryOnUtc { get; set; }
+		public DateTime? DeskEscalatedOnUtc { get; set; }
+		public DateTime? DeskReviewedOnUtc { get; set; }
+		public string DeskReviewedByUserId { get; set; }
 
 		/// <summary>An <see cref="IntakeScreenings"/> value on the row that created the call (M0326); null = never screened.</summary>
 		public int? Screening { get; set; }
@@ -281,9 +288,24 @@ namespace Resgrid.Model
 		public IEnumerable<string> IgnoredProperties => new string[] { "IdValue", "IdType", "TableName", "IdName" };
 	}
 
+	public enum IntakeDeskRecoveryKinds
+	{
+		SmsReview = 1,
+		SmsThread = 2,
+		Voice = 3,
+		GuidedVoice = 4
+	}
+
+	/// <summary>Supervisor view of a recovery claim. Contents and contact information stay in the authorized report.</summary>
+	public sealed record IntakeDeskReview(string ReviewId, IntakeChannelTypes Channel, DateTime ReceivedOnUtc, DateTime? EscalatedOnUtc,
+		DateTime? ReviewedOnUtc, bool IsOpen, bool CanClose, int? CallId, string DeskItemId);
+
 	/// <summary>A message handed to <c>IIntakeService</c> by a transport (SMS, email, chat, webhook, voice).</summary>
 	public class IntakeEnvelope
 	{
+		/// <summary>The original intake claim, assigned by the intake service before opening a private SMS thread.</summary>
+		public string DeskRecoveryThreadId { get; set; }
+
 		/// <summary>Explicit language preference supplied by the authorized private SMS ingress.</summary>
 		public string PrivateSmsLanguage { get; set; }
 
@@ -338,10 +360,16 @@ namespace Resgrid.Model
 		/// </summary>
 		public bool OpensConversation { get; set; }
 
+		/// <summary>Verified private dispatch report admitted without generative processing.</summary>
+		public bool IsPrivateDispatchIntake { get; set; }
+
 		/// <summary>Verified hosted voice submissions have their own department and original evidence.</summary>
 		public int? HostedVoiceDepartmentId { get; set; }
-		/// <summary>An ambiguous master-number message explicitly confirmed on a verified private number.</summary>
+		public bool IsGuidedVoiceReport { get; set; }
+		/// <summary>A separate report explicitly submitted or recovered on a verified private number.</summary>
 		public int? RecoveredSmsDepartmentId { get; set; }
+		/// <summary>A verified private SMS explicitly requested a new, reference-addressed conversation.</summary>
+		public bool OpensSeparateSmsThread { get; set; }
 	}
 
 	/// <summary>The outcome of one intake message.</summary>

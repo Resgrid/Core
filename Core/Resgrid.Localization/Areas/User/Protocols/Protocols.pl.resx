@@ -3726,6 +3726,15 @@
     <value>Ten krok nie jest instrukcją, którą można wysłać dzwoniącemu.</value>
     <comment>machine-translated</comment>
   </data>
+  <data name="CaseCallerSmsThread" xml:space="preserve">
+    <value>Rozmowa SMS</value>
+  </data>
+  <data name="CaseCallerChooseThread" xml:space="preserve">
+    <value>Wybierz rozmowę SMS</value>
+  </data>
+  <data name="CaseCallerThreadSelectionRequired" xml:space="preserve">
+    <value>Wybierz rozmowę SMS, do której chcesz wysłać instrukcję.</value>
+  </data>
   <data name="CaseCallerNoThread" xml:space="preserve">
     <value>Zgłoszenie nie ma otwartego wątku SMS z dzwoniącym.</value>
     <comment>machine-translated</comment>
@@ -3737,6 +3746,24 @@
   <data name="CaseCallerHeldByAnotherDispatcher" xml:space="preserve">
     <value>Inny dyspozytor jest połączony z wątkiem dzwoniącego.</value>
     <comment>machine-translated</comment>
+  </data>
+  <data name="CaseCallerDeliveryPending" xml:space="preserve">
+    <value>W kolejce</value>
+  </data>
+  <data name="CaseCallerDeliveryCarrierAccepted" xml:space="preserve">
+    <value>Przyjęto przez operatora</value>
+  </data>
+  <data name="CaseCallerDeliveryDelivered" xml:space="preserve">
+    <value>Dostarczono</value>
+  </data>
+  <data name="CaseCallerDeliveryFailed" xml:space="preserve">
+    <value>Nie udało się dostarczyć</value>
+  </data>
+  <data name="CaseCallerDeliveryUnconfirmed" xml:space="preserve">
+    <value>Dostarczenie niepotwierdzone</value>
+  </data>
+  <data name="CaseCallerSubmissionUnconfirmed" xml:space="preserve">
+    <value>Nie udało się potwierdzić wysłania SMS-a. Przed ponowną wysyłką skontaktuj się z osobą zgłaszającą.</value>
   </data>
   <data name="CaseCallerSendFailed" xml:space="preserve">
     <value>Nie udało się wysłać wiadomości. Zapisano ją w zgłoszeniu.</value>

@@ -79,7 +79,21 @@ namespace Resgrid.Tests.Services.DispatcherDesk
 		// ------------------------------------------------------------------ voice
 
 		private DispatcherVoiceService Voice() =>
-			new DispatcherVoiceService(_voiceProvider.Object, _routing.Object, _store.PresencesRepository, _profiles.Object, _settings.Object) { UtcNow = () => _now };
+			new DispatcherVoiceService(_voiceProvider.Object, _routing.Object, _store.PresencesRepository, _profiles.Object, _settings.Object,
+				_presence.Object) { UtcNow = () => _now };
+
+		[Test]
+		public async Task A_busy_external_phone_blocks_a_callback_before_the_dispatcher_or_caller_is_dialed()
+		{
+			AddItem(DispatcherQueueItemKinds.Text, DispatcherQueueItemStates.Queued);
+			_presence.Setup(x => x.IsExternallyVoiceBusyAsync(Dept, Me, _now)).ReturnsAsync(true);
+
+			var result = await Voice().CallBackAsync(Dept, ItemId, Me, "+15557770000");
+
+			result.Error.Should().Be(DispatcherDeskErrors.ChannelUnavailable);
+			_routing.Verify(x => x.AcceptAsync(Dept, ItemId, Me, It.IsAny<CancellationToken>()), Times.Never);
+			_voiceProvider.Invocations.Should().BeEmpty();
+		}
 
 		private void AcceptTakesIt() =>
 			_routing.Setup(x => x.AcceptAsync(Dept, ItemId, Me, It.IsAny<CancellationToken>())).ReturnsAsync(() =>
@@ -333,9 +347,34 @@ namespace Resgrid.Tests.Services.DispatcherDesk
 
 		// ------------------------------------------------------------------ conversations
 
-		private DispatcherConversationService Conversations(IDispatcherConversationMessagesRepository messages = null) =>
+		private DispatcherConversationService Conversations(IDispatcherConversationMessagesRepository messages = null,
+			IIntakeSmsProvider sms = null, IReviewedSmsDeliveryService delivery = null) =>
 			new DispatcherConversationService(messages ?? _store.MessagesRepository, _store.ItemsRepository, _store.EventsRepository, _presence.Object,
-				new Mock<IDispatcherDeskNotifier>().Object, _texts.Object, new Mock<IEmailSender>().Object, _settings.Object) { UtcNow = () => _now };
+				new Mock<IDispatcherDeskNotifier>().Object, _texts.Object, new Mock<IEmailSender>().Object, _settings.Object, intakeSms: sms,
+				delivery: delivery) { UtcNow = () => _now };
+
+		[Test]
+		public async Task Legacy_desk_sms_replies_expose_carrier_delivery()
+		{
+			var item = AddItem(DispatcherQueueItemKinds.Text, DispatcherQueueItemStates.Accepted, Me);
+			var delivery = new Mock<IReviewedSmsDeliveryService>();
+			var transport = new Mock<IIntakeSmsProvider>();
+			var callback = new Uri("https://example.com/api/Twilio/ReviewedSmsDelivery");
+			delivery.Setup(d => d.PrepareMessageAsync(Dept, item.SourceAddress, item.CallId, null, It.IsAny<string>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync(callback);
+			transport.Setup(sms => sms.SendTrackedAsync(item.SourceAddress, "Help is on the way", Dept, DispatcherConversationService.MaxReplyLength,
+				callback, It.IsAny<CancellationToken>())).ReturnsAsync(new IntakeSmsSendResult { Success = true, ProviderMessageId = "SM11111111111111111111111111111111" });
+			var service = Conversations(sms: transport.Object, delivery: delivery.Object);
+
+			(await service.SendReplyAsync(Dept, ItemId, Me, "Help is on the way")).Success.Should().BeTrue();
+
+			var message = _store.Messages.Should().ContainSingle().Subject;
+			delivery.Verify(d => d.RecordSubmissionAsync(Dept, message.DispatcherConversationMessageId, It.Is<IntakeSmsSendResult>(r => r.Success),
+				It.IsAny<CancellationToken>()), Times.Once);
+			delivery.Setup(d => d.ReadMessagesAsync(Dept, It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
+				.ReturnsAsync(new Dictionary<string, ReviewedSmsDeliveryState> { [message.DispatcherConversationMessageId] = ReviewedSmsDeliveryState.Delivered });
+			(await service.GetMessagesAsync(Dept, ItemId)).Should().ContainSingle().Which.CarrierDeliveryState.Should().Be("Delivered");
+		}
 
 		[Test]
 		public async Task A_note_is_for_the_holder_or_a_supervisor_on_open_work()

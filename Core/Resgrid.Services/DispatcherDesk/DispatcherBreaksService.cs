@@ -584,6 +584,17 @@ namespace Resgrid.Services
 				warnings.Add(warning);
 			}
 
+			var impactedLanguages = DispatcherLanguageRules.LastAvailableMatchLanguages(desk, config, userId, now);
+			if (impactedLanguages.Count > 0)
+				warnings.Add(new DispatcherDeskWarning
+				{
+					Kind = DispatcherDeskWarningKinds.LastLanguageMatch,
+					StartUtc = now,
+					EndUtc = now.AddMinutes(row.DurationMinutes),
+					UserIds = { userId },
+					Languages = impactedLanguages.ToList()
+				});
+
 			if (row.ScheduledStartOn.HasValue)
 			{
 				var difference = (int)Math.Round((now - row.ScheduledStartOn.Value).TotalMinutes);

@@ -28,12 +28,14 @@ public sealed class PrivateVoiceConferenceTests
 	private PrivateVoiceConferenceService _service;
 	private Mock<IDispatcherVoiceProvider> _carrier;
 	private Mock<IDispatcherRoutingService> _routing;
+	private Action<DispatcherQueueItem> _afterSave;
 	private (bool Enabled, string Audio, string Base) _previous;
 
 	[SetUp]
 	public void Setup()
 	{
 		_previous = (IntakeConfig.PrivateDeskConferenceEnabled, IntakeConfig.PrivateDeskTransferInviteAudioUrl, SystemBehaviorConfig.ResgridApiBaseUrl);
+		_afterSave = null;
 		IntakeConfig.PrivateDeskConferenceEnabled = true;
 		IntakeConfig.PrivateDeskTransferInviteAudioUrl = "https://audio.example/transfer.wav";
 		SystemBehaviorConfig.ResgridApiBaseUrl = "https://api.example";
@@ -61,6 +63,7 @@ public sealed class PrivateVoiceConferenceTests
 					return false;
 				item.Version = revision + 1;
 				_item = item;
+				_afterSave?.Invoke(item);
 				return true;
 			});
 		repository.Setup(x => x.GetItemAsync(_item.DispatcherQueueItemId, It.IsAny<CancellationToken>()))
@@ -158,6 +161,26 @@ public sealed class PrivateVoiceConferenceTests
 			null, It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Once);
 		_routing.Verify(x => x.RecordVoiceEventAsync(It.IsAny<DispatcherQueueItem>(), DispatcherQueueEventTypes.VoiceEnded,
 			null, It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+	}
+
+	[Test]
+	public async Task A_confirmed_caller_hangup_is_published_when_the_probe_is_cancelled_after_commit()
+	{
+		await ConnectAsync();
+		_item.PrivateVoiceConferenceState = JsonSerializer.Serialize(State() with { StartedOn = DateTime.UtcNow.AddMinutes(-1) });
+		using var probe = new CancellationTokenSource();
+		_carrier.Setup(x => x.IsCallTerminalAsync(Reporter, It.IsAny<CancellationToken>())).ReturnsAsync(true);
+		_afterSave = _ =>
+		{
+			if (State().Ended)
+				probe.Cancel();
+		};
+
+		await _service.ReconcileAsync(probe.Token);
+
+		probe.IsCancellationRequested.Should().BeTrue();
+		_routing.Verify(x => x.RecordVoiceEventAsync(It.IsAny<DispatcherQueueItem>(), DispatcherQueueEventTypes.VoiceEnded,
+			null, It.IsAny<string>(), It.Is<CancellationToken>(token => token.CanBeCanceled && !token.IsCancellationRequested)), Times.Once);
 	}
 
 	private async Task<PrivateVoiceConference> ConnectAsync()

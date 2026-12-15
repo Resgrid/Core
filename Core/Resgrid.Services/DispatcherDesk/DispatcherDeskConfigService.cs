@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Resgrid.Framework;
@@ -29,13 +30,15 @@ namespace Resgrid.Services
 		private readonly IDepartmentSettingsRepository _departmentSettingsRepository;
 		private readonly IDepartmentSettingsService _departmentSettingsService;
 		private readonly ICacheProvider _cacheProvider;
+		private readonly TimeProvider _clock;
 
 		public DispatcherDeskConfigService(IDepartmentSettingsRepository departmentSettingsRepository, IDepartmentSettingsService departmentSettingsService,
-			ICacheProvider cacheProvider)
+			ICacheProvider cacheProvider, TimeProvider clock = null)
 		{
 			_departmentSettingsRepository = departmentSettingsRepository;
 			_departmentSettingsService = departmentSettingsService;
 			_cacheProvider = cacheProvider;
+			_clock = clock ?? TimeProvider.System;
 		}
 
 		public async Task<DispatcherDeskConfig> GetConfigAsync(int departmentId, bool bypassCache = false)
@@ -102,6 +105,21 @@ namespace Resgrid.Services
 			CancellationToken cancellationToken = default)
 		{
 			var normalized = (config ?? new DispatcherDeskConfig()).Normalize();
+			normalized.ExternalVoiceFeedId = ExternalVoiceMapping.NormalizeIdentifier(normalized.ExternalVoiceFeedId);
+			if (normalized.ExternalVoiceFeedId != null)
+			{
+				var current = await GetConfigAsync(departmentId, bypassCache: true);
+				var previous = current.ExternalVoiceFeedId == normalized.ExternalVoiceFeedId
+					? current.GetExternalVoiceMappings().Where(mapping => mapping.HasBinding).ToDictionary(mapping => mapping.Extension) : [];
+				var boundAt = _clock.GetUtcNow().ToUnixTimeMilliseconds();
+				normalized.ExternalVoiceMappings = normalized.GetExternalVoiceMappings().Select(mapping =>
+					previous.TryGetValue(mapping.Extension, out var old) && string.Equals(old.DispatcherUserId, mapping.DispatcherUserId, StringComparison.OrdinalIgnoreCase)
+						? old : mapping with { BindingId = Guid.NewGuid().ToString("N"), BoundAtUnixMilliseconds = boundAt }).ToList();
+			}
+			else
+			{
+				normalized.ExternalVoiceMappings = [];
+			}
 
 			await _departmentSettingsService.SaveOrUpdateSettingAsync(departmentId, ObjectSerialization.Serialize(normalized),
 				DepartmentSettingTypes.DispatcherDeskConfig, cancellationToken);

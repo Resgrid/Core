@@ -137,9 +137,13 @@ namespace Resgrid.Framework
 			}
 
 			if (!string.IsNullOrWhiteSpace(@event.TransactionName))
-				@event.TransactionName = IsSensitivePath(@event.TransactionName) || HasSensitiveQuery(@event.TransactionName)
+			{
+				// Transaction names carry an HTTP method prefix ("GET /api/..."); strip it before matching paths, as Filter does.
+				var transactionTarget = GetRequestTargetFromTransactionName(@event.TransactionName);
+				@event.TransactionName = IsSensitivePath(transactionTarget) || IsSensitivePath(requestTarget) || HasSensitiveQuery(@event.TransactionName)
 					? WithoutQuery(RedactCapabilityPath(@event.TransactionName))
 					: RedactSensitiveUrl(@event.TransactionName);
+			}
 
 			if (@event.Message?.Formatted != null && (HasSensitiveQuery(@event.Message.Formatted) ||
 				@event.Message.Formatted.Contains("wss://", StringComparison.OrdinalIgnoreCase) ||

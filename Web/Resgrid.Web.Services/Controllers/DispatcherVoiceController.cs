@@ -359,7 +359,8 @@ namespace Resgrid.Web.Services.Controllers
 			if (active?.DepartmentId != ticket.DepartmentId || active.DepartmentPhoneNumberId != ticket.NumberId ||
 				active.Status != (int)DepartmentPhoneNumberStatuses.Active || !active.VoiceCapable)
 				return null;
-			var route = await _privateVoiceIntake.CheckVoiceEntryAsync(active, ticket.From, DateTime.UtcNow);
+			// Public check: the ticket came from a public report, which a member can file by pressing 8 on the member IVR.
+			var route = await _privateVoiceIntake.CheckPublicVoiceEntryAsync(active, ticket.From, DateTime.UtcNow);
 			var config = await _dispatcherDeskConfigService.GetConfigAsync(ticket.DepartmentId, bypassCache: true);
 			return route?.Route == VoiceIntakeRoutes.PublicVoice && config?.RoutePrivateNumberVoice == true &&
 				config.Routes(DispatcherQueueItemKinds.Voice) && config.GetPrivateNumberVoiceFallback() == ticket.Fallback ? ticket : null;

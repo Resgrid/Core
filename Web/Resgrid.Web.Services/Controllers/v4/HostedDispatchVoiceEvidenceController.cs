@@ -21,6 +21,7 @@ public sealed class HostedDispatchVoiceEvidenceController(IHostedDispatchVoiceIn
 	private HostedDispatchLanguageApprovalActor Actor =>
 		HostedDispatchLanguageApprovalActor.FromPrincipal(User, HostedDispatchLanguageApprovalSurface.Api);
 
+	/// <summary>Pages the call's hosted intake timeline (voice, SMS and captions), optionally filtered by channel, speaker, question or flag.</summary>
 	[HttpGet("Timeline")]
 	public async Task<IActionResult> Timeline(int callId, string channel, DateTime? afterTime, string afterKey, int afterRevision,
 		string speaker, string question, bool flaggedOnly, CancellationToken token)
@@ -34,6 +35,7 @@ public sealed class HostedDispatchVoiceEvidenceController(IHostedDispatchVoiceIn
 		return result == null ? NotFound() : Ok(result);
 	}
 
+	/// <summary>Records a reviewer's change (such as a flag) on a timeline entry; 409 when the entry changed since it was read.</summary>
 	[HttpPost("ReviewTimeline")]
 	public async Task<IActionResult> ReviewTimeline(int callId, HostedIntakeReviewChange input, CancellationToken token)
 	{
@@ -42,6 +44,7 @@ public sealed class HostedDispatchVoiceEvidenceController(IHostedDispatchVoiceIn
 		return await intakeHistory.ReviewAsync(Actor, callId, input, token) ? NoContent() : Conflict();
 	}
 
+	/// <summary>Department administrators: downloads the call's intake timeline as redacted JSON.</summary>
 	[HttpGet("RedactedArchive")]
 	[Authorize(Policy = ResgridResources.Department_Update)]
 	public async Task<IActionResult> RedactedArchive(int callId, CancellationToken token)
@@ -52,6 +55,7 @@ public sealed class HostedDispatchVoiceEvidenceController(IHostedDispatchVoiceIn
 		return result == null ? NotFound() : File(result, "application/json", $"dispatch-evidence-redacted-{callId}.json");
 	}
 
+	/// <summary>Returns the call's current site handoff brief.</summary>
 	[HttpGet("SiteHandoff")]
 	public async Task<IActionResult> SiteHandoff(int callId, CancellationToken token)
 	{
@@ -61,6 +65,7 @@ public sealed class HostedDispatchVoiceEvidenceController(IHostedDispatchVoiceIn
 		return brief == null ? NotFound() : Ok(brief);
 	}
 
+	/// <summary>Writes the call's site handoff brief at the expected revision; 409 when it changed since it was read.</summary>
 	[HttpPost("SiteHandoff")]
 	[Authorize(Policy = ResgridResources.Call_Update)]
 	public async Task<IActionResult> WriteSiteHandoff(int callId, SiteHandoffInput input, CancellationToken token)
@@ -73,6 +78,7 @@ public sealed class HostedDispatchVoiceEvidenceController(IHostedDispatchVoiceIn
 
 	public sealed record SiteHandoffInput(int Revision, string Summary, string Recipient, string Outstanding, string AcknowledgedBy);
 
+	/// <summary>Department administrators: downloads the call's full evidence archive as a zip; 413 when it is too large to export.</summary>
 	[HttpGet("CaseArchive")]
 	[Authorize(Policy = ResgridResources.Department_Update)]
 	public async Task<IActionResult> CaseArchive(int callId, CancellationToken token)
@@ -85,6 +91,7 @@ public sealed class HostedDispatchVoiceEvidenceController(IHostedDispatchVoiceIn
 		return result.TooLarge ? StatusCode(413) : File(result.Zip, "application/zip", $"dispatch-evidence-{callId}.zip");
 	}
 
+	/// <summary>Returns the hosted intake report for a dispatcher desk item; pass acknowledgedNotice once the reviewer has seen the notice.</summary>
 	[HttpGet("DeskReport")]
 	public async Task<IActionResult> DeskReport(string itemId, bool acknowledgedNotice, CancellationToken token)
 	{
@@ -96,6 +103,7 @@ public sealed class HostedDispatchVoiceEvidenceController(IHostedDispatchVoiceIn
 		return report == null ? NotFound() : Ok(report);
 	}
 
+	/// <summary>Lists which recorded media is retained for each voice leg of the call.</summary>
 	[HttpGet("MediaCoverage")]
 	public async Task<IActionResult> MediaCoverage(int callId, CancellationToken token)
 	{
@@ -105,6 +113,7 @@ public sealed class HostedDispatchVoiceEvidenceController(IHostedDispatchVoiceIn
 		return coverage == null ? NotFound() : Ok(coverage);
 	}
 
+	/// <summary>Lists the call's guided voice intake revisions: questions, answers, notices played and whether audio is retained.</summary>
 	[HttpGet("History")]
 	public async Task<IActionResult> History(int callId, CancellationToken token)
 	{
@@ -123,6 +132,7 @@ public sealed class HostedDispatchVoiceEvidenceController(IHostedDispatchVoiceIn
 		}).ToArray());
 	}
 
+	/// <summary>Streams one guided answer's original caller audio (or its readback with readback=true) as WAV.</summary>
 	[HttpGet("OriginalAudio")]
 	public async Task<IActionResult> OriginalAudio(int callId, string voiceId, int revision, CancellationToken token, bool readback = false)
 	{
@@ -138,6 +148,7 @@ public sealed class HostedDispatchVoiceEvidenceController(IHostedDispatchVoiceIn
 		return File(Resgrid.Framework.G711Audio.ToWave(raw), "audio/wav", $"voice-answer-{revision}.wav", enableRangeProcessing: true);
 	}
 
+	/// <summary>Pages the live captions of a call's caption session.</summary>
 	[HttpGet("Captions")]
 	public async Task<IActionResult> Captions(int callId, string session, int? beforeIndex, CancellationToken token)
 	{
@@ -147,6 +158,7 @@ public sealed class HostedDispatchVoiceEvidenceController(IHostedDispatchVoiceIn
 		return result == null ? NotFound() : Ok(result);
 	}
 
+	/// <summary>Streams a caption session's original reporter audio as WAV, optionally from an offset in seconds.</summary>
 	[HttpGet("CaptionAudio")]
 	public async Task<IActionResult> CaptionAudio(int callId, string session, CancellationToken token, double? startSeconds = null)
 	{
@@ -158,6 +170,7 @@ public sealed class HostedDispatchVoiceEvidenceController(IHostedDispatchVoiceIn
 		return audio == null ? NotFound() : File(audio, "audio/wav", "reporter-caption-audio.wav", enableRangeProcessing: true);
 	}
 
+	/// <summary>Pages the correction history of one caption line.</summary>
 	[HttpGet("CaptionCorrections")]
 	public async Task<IActionResult> CaptionCorrections(int callId, string session, int index, int? beforeRevision, CancellationToken token)
 	{
@@ -167,6 +180,7 @@ public sealed class HostedDispatchVoiceEvidenceController(IHostedDispatchVoiceIn
 		return page == null ? NotFound() : Ok(page);
 	}
 
+	/// <summary>Department administrators: corrects a caption line at the expected revision, with a reason.</summary>
 	[HttpPost("CaptionCorrections")]
 	[Authorize(Policy = ResgridResources.Department_Update)]
 	public async Task<IActionResult> CorrectCaption(CaptionCorrectionInput input, CancellationToken token)

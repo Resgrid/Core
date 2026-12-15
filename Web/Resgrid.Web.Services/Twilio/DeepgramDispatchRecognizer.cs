@@ -157,10 +157,11 @@ public sealed class DeepgramDispatchRecognizer(IHostedDispatchUsage usage = null
 				if (desired == null || rejectedTerms?.SequenceEqual(desired, StringComparer.Ordinal) == true)
 					continue;
 				rejectedTerms = null;
-				if (currentTerms.SequenceEqual(desired, StringComparer.Ordinal))
-					continue;
+				// Normalize before comparing, or an over-budget list re-sends an empty Configure on every pass.
 				if (!HostedDispatchAiLanguages.AllowsKeyterms(desired) || EstimateKeytermTokens(desired) > 500)
 					desired = [];
+				if (currentTerms.SequenceEqual(desired, StringComparer.Ordinal))
+					continue;
 
 				var currentGen = Interlocked.Increment(ref generation);
 				var completion = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -291,7 +292,7 @@ public sealed class DeepgramDispatchRecognizer(IHostedDispatchUsage usage = null
 		}
 	}
 
-	private static async Task ReadSegmentsAsync(WebSocket socket, Func<DispatchSpeechSegment, CancellationToken, ValueTask> onSegment,
+	internal static async Task ReadSegmentsAsync(WebSocket socket, Func<DispatchSpeechSegment, CancellationToken, ValueTask> onSegment,
 		Action<bool> configured, CancellationToken token)
 	{
 		var buffer = new byte[4096];
@@ -327,7 +328,8 @@ public sealed class DeepgramDispatchRecognizer(IHostedDispatchUsage usage = null
 				}
 				segment = ParseSegment(payload);
 			}
-			catch (InvalidDataException error)
+			// Malformed JSON or a non-string "type" must also surface as IOException so RecognizeAsync trips the regional breaker.
+			catch (Exception error) when (error is InvalidDataException or JsonException or InvalidOperationException)
 			{
 				throw new IOException("Deepgram returned an invalid recognition response.", error);
 			}

@@ -4,10 +4,12 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Caching.Memory;
 using Moq;
 using NUnit.Framework;
@@ -122,6 +124,41 @@ public sealed class ReleaseNotesControllerTests
 		var controller2 = new PublicReleaseNotesController(svc.Object, memCache) { ControllerContext = new ControllerContext { HttpContext = http2 } };
 		var second = await controller2.Public("core", null, null, "en", null, default) as StatusCodeResult;
 		Assert.That(second?.StatusCode, Is.EqualTo(304));
+	}
+
+	[Test]
+	public async Task PublicControllerDoesNotMemoizeCallerChosenCursors()
+	{
+		// PR 606 review: the anonymous list keyed the shared, unbounded IMemoryCache on the raw cursor, which any caller can mint.
+		ReleaseNotesConfig.Mode = "Author";
+		ReleaseNotesConfig.UseCatalog = true;
+
+		var newer = new ReleaseView(ReleaseProduct.Core, "", "2026.12.2", ReleaseKind.Maintenance,
+			DateTimeOffset.UtcNow.AddHours(-2), "Newer", "<p>Newer</p>", "Newer", false, false, null, true, false, 30, 1, [], []);
+		var older = new ReleaseView(ReleaseProduct.Core, "", "2026.12.1", ReleaseKind.Maintenance,
+			DateTimeOffset.UtcNow.AddHours(-3), "Older", "<p>Older</p>", "Older", false, false, null, true, false, 30, 1, [], []);
+		var svc = new Mock<IReleaseNotesService>();
+		svc.Setup(x => x.GetPublicHistoryAsync("en", It.IsAny<CancellationToken>())).ReturnsAsync(new ReleaseHistory(5, [newer, older]));
+		using var memCache = new MemoryCache(new MemoryCacheOptions());
+		PublicReleaseNotesController Controller() =>
+			new(svc.Object, memCache) { ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() } };
+		static JsonElement Body(IActionResult result) => JsonDocument.Parse(JsonSerializer.Serialize(((OkObjectResult)result).Value)).RootElement;
+
+		var next = Body(await Controller().Public("core", null, null, "en", null, default, take: 1)).GetProperty("nextCursor").GetString();
+		Assert.That(next, Is.Not.Null.And.Not.Empty);
+		Assert.That(memCache.Count, Is.EqualTo(1));
+
+		var page2 = Body(await Controller().Public("core", null, null, "en", next, default, take: 1));
+		Assert.That(page2.GetProperty("items")[0].GetProperty("version").GetString(), Is.EqualTo("2026.12.1"));
+
+		var cursor = JsonNode.Parse(WebEncoders.Base64UrlDecode(next))!;
+		for (var ticks = 1; ticks <= 25; ticks++)
+		{
+			cursor["Ticks"] = ticks;
+			var forged = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(cursor.ToJsonString()));
+			Assert.That(await Controller().Public("core", null, null, "en", forged, default, take: 1), Is.InstanceOf<OkObjectResult>());
+		}
+		Assert.That(memCache.Count, Is.EqualTo(1));
 	}
 
 	[Test]

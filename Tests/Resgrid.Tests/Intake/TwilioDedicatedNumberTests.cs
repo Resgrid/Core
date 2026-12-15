@@ -729,6 +729,41 @@ namespace Resgrid.Tests.Intake
 		}
 
 		[Test]
+		public async Task A_member_who_pressed_8_for_a_public_report_still_reaches_the_staffed_route()
+		{
+			// PR 606 review: the human route re-checked the caller with the member-menu check, so a member who chose the public report
+			// (option 8) was sent to Unavailable instead of the department's staffed route.
+			const string account = "AC22222222222222222222222222222222";
+			const string leg = "CA11111111111111111111111111111111";
+			const string fallback = "+17755550201";
+			var previous = (IntakeConfig.PrivateDeskVoiceEnabled, NumberProviderConfig.TwilioAccountSid);
+			try
+			{
+				(IntakeConfig.PrivateDeskVoiceEnabled, NumberProviderConfig.TwilioAccountSid) = (true, account);
+				var site = new PrivateDispatchSiteRoute { Digit = 3, Name = "North", PrimaryGroupId = 17 };
+				_voiceDesk.Setup(d => d.GetPrivateRouteAsync(_number, true)).ReturnsAsync(new DispatcherDeskConfig
+					{ RoutePrivateNumberVoice = true, PrivateNumberVoiceFallback = fallback, PrivateNumberSiteRoutes = [site] });
+				_voiceDesk.Setup(d => d.HandlePrivateSiteAsync(_number, Caller, leg, fallback, null, site, null)).ReturnsAsync("<Response><Enqueue>site</Enqueue></Response>");
+				_voice.Setup(v => v.CheckVoiceEntryAsync(_number, Caller, It.IsAny<DateTime>()))
+					.ReturnsAsync(new VoiceIntakeRouting { Route = VoiceIntakeRoutes.MemberMenu, MemberUserId = "member-1" });
+				_voice.Setup(v => v.CheckPublicVoiceEntryAsync(_number, Caller, It.IsAny<DateTime>()))
+					.ReturnsAsync(new VoiceIntakeRouting { Route = VoiceIntakeRoutes.PublicVoice });
+				var evidence = new Mock<IHostedDispatchVoiceIntakeService>();
+				evidence.Setup(v => v.ReadAsync(It.IsAny<HostedVoiceLeg>(), It.IsAny<CancellationToken>())).ThrowsAsync(new TimeoutException());
+				var flow = new HostedDispatchVoiceCallFlow(evidence.Object, _numbers.Object, _voiceDesk.Object, _voice.Object, null, null);
+				var request = RecordingCallbackController(new Dictionary<string, string>
+					{ ["AccountSid"] = account, ["CallSid"] = leg, ["From"] = Caller, ["To"] = Dedicated, ["Digits"] = "0" });
+				var controller = new HostedDispatchVoiceController(flow) { ControllerContext = request.ControllerContext };
+				var result = await controller.Consent(new string('a', 32), site.Digit, PrivateDispatchSiteRoute.MenuVersion(null, [site]));
+				((ContentResult)result).Content.Should().Contain("<Enqueue>site");
+			}
+			finally
+			{
+				(IntakeConfig.PrivateDeskVoiceEnabled, NumberProviderConfig.TwilioAccountSid) = previous;
+			}
+		}
+
+		[Test]
 		public async Task Private_voice_overflow_dials_the_staffed_fallback_when_the_queue_store_fails()
 		{
 			const string fallback = "+17755550201";

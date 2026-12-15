@@ -37,6 +37,7 @@ public class HostedDispatchMediaRecoveryTests
 		var approvals = new Mock<IHostedDispatchLanguageApprovalService>();
 		approvals.Setup(service => service.GetAsync(actor, "en", token)).ReturnsAsync(HostedDispatchLanguageApprovalResult<HostedDispatchLanguageApprovalState>.Ok(null));
 		approvals.Setup(service => service.GetCurrentGrantAsync(department, numberId, It.IsAny<CancellationToken>())).ReturnsAsync(() => grant);
+		approvals.Setup(service => service.GetCurrentGrantOrThrowOnOutageAsync(department, numberId, It.IsAny<CancellationToken>())).ReturnsAsync(() => grant);
 		var numbers = new Mock<IDepartmentPhoneNumbersService>();
 		numbers.Setup(service => service.GetActiveForDepartmentAsync(department)).ReturnsAsync(new DepartmentPhoneNumber
 			{ DepartmentId = department, DepartmentPhoneNumberId = numberId, VoiceCapable = true, Status = (int)DepartmentPhoneNumberStatuses.Active });

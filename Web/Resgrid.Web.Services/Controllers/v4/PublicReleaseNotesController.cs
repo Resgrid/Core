@@ -49,8 +49,10 @@ public sealed class PublicReleaseNotesController(IReleaseNotesService notes, IMe
 			return BadRequest();
 
 		var history = await notes.GetPublicHistoryAsync(locale ?? "en", ct);
-		var cacheKey = $"PublicReleaseNotes:list:{history.Generation}:{filter}:{cursor}:{take}";
-		if (cache != null && cache.TryGetValue(cacheKey, out CachedPayload cached))
+		// Only first pages are memoized: the cursor is caller-chosen, so keying on it would let anonymous callers fill the shared,
+		// unbounded IMemoryCache. Later pages are a cheap filter over the already-cached history.
+		var cacheKey = cursor == null ? $"PublicReleaseNotes:list:{history.Generation}:{filter}:{take}" : null;
+		if (cacheKey != null && cache != null && cache.TryGetValue(cacheKey, out CachedPayload cached))
 			return Respond(cached);
 
 		var rows = history.Releases.Where(r => (product == null || r.Product == line) &&
@@ -58,7 +60,8 @@ public sealed class PublicReleaseNotesController(IReleaseNotesService notes, IMe
 			(anchor == null || After(r, anchor))).Take(take + 1).ToArray();
 		var next = rows.Length > take ? Encode(rows[take - 1], filter) : null;
 		var payload = BuildPayload(new { items = rows.Take(take).Select(Summary).ToArray(), nextCursor = next });
-		cache?.Set(cacheKey, payload, TimeSpan.FromSeconds(60));
+		if (cacheKey != null)
+			cache?.Set(cacheKey, payload, TimeSpan.FromSeconds(60));
 		return Respond(payload);
 	}
 

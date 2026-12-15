@@ -39,6 +39,7 @@ public class HostedDispatchSmsConsentTests
 	private string _submittedReply;
 	private ReviewedSmsDeliveryState _deliveryState;
 	private DispatcherLanguageProfile _profile;
+	private Mock<IHostedDispatchVoiceProfileService> _glossary;
 	private (bool Host, bool Sms, string Signing, string Master, string TranslatorRegion, string TranslatorKey) _previous;
 
 	[SetUp]
@@ -152,9 +153,11 @@ public class HostedDispatchSmsConsentTests
 		evidence.Setup(r => r.TryAppendCaseProjectionAsync(It.IsAny<HostedDispatchLanguageEvidenceRow>(), It.IsAny<string>(), It.IsAny<int>(), Ct))
 			.ReturnsAsync((HostedDispatchLanguageEvidenceRow row, string subject, int revision, CancellationToken _) =>
 				rows.GetValueOrDefault((row.DepartmentId, subject))?.Revision == revision && Append(row, null));
+		_glossary = new Mock<IHostedDispatchVoiceProfileService>();
 		_service = new HostedDispatchSmsConsentService(approvals.Object, departments.Object, access.Object, numbers.Object, items.Object,
 			new Lazy<ICallsService>(() => calls.Object), presence.Object, threads.Object, Mock.Of<IIntakeBlockedSendersRepository>(),
-			new Lazy<IHostedDispatchSmsTransport>(() => transport.Object), evidence.Object, new EncryptionService(), TimeProvider.System, delivery.Object, received.Object);
+			new Lazy<IHostedDispatchSmsTransport>(() => transport.Object), evidence.Object, new EncryptionService(), TimeProvider.System, delivery.Object, received.Object,
+			profiles: _glossary.Object);
 	}
 
 	[TearDown]
@@ -322,6 +325,23 @@ public class HostedDispatchSmsConsentTests
 		(await _service.SendReplyAsync(Actor, ItemId, preview.Id, Ct)).Status.Should().Be(HostedSmsReplyStatus.CarrierAccepted);
 		_deliveryState = ReviewedSmsDeliveryState.Delivered;
 		(await _service.ReplyStatusAsync(Actor, ItemId, preview.Id, Ct)).Status.Should().Be(HostedSmsReplyStatus.Delivered);
+	}
+
+	[Test]
+	public async Task A_reply_preview_warns_when_an_approved_department_term_is_not_kept_verbatim()
+	{
+		// PR 606 review: the preview passed a null voice profile to EffectiveRecognitionTermsAsync, which threw and silently dropped the
+		// glossary check. It now asks for the department's approved glossary phrases directly.
+		_glossary.Setup(g => g.ApprovedGlossaryPhrasesAsync(Dept, It.IsAny<DateTimeOffset>(), Ct)).ReturnsAsync(["Gate B"]);
+		await OperatorReviewAsync();
+		await _service.RequestReporterAsync(Actor, ItemId, Ct);
+		await ReporterAsync();
+
+		var preview = await _service.PreviewReplyAsync(Actor, ItemId, "Use Gate B", (_, _) => Task.FromResult("Use la entrada B"), Ct);
+
+		preview.ConflictWarnings.Should().Contain(warning => warning.Contains("Gate B"));
+		_glossary.Verify(g => g.EffectiveRecognitionTermsAsync(It.IsAny<int>(), It.IsAny<HostedVoiceProfile>(), It.IsAny<PrivateDispatchSiteRoute>(),
+			It.IsAny<string>(), It.IsAny<DateTimeOffset>(), It.IsAny<CancellationToken>()), Times.Never);
 	}
 
 	[Test]

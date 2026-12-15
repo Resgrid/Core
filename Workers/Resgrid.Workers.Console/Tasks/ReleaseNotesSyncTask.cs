@@ -26,7 +26,8 @@ public sealed class ReleaseNotesSyncTask : IQuidjiboHandler<ReleaseNotesSyncComm
 			Interlocked.Exchange(ref _lastFailureLoggedUtcTicks, 0);
 			progress?.Report(100, "Release notes sync completed.");
 		}
-		catch (Exception ex) when (ex is not OperationCanceledException)
+		// The sync's own 30-second deadline and HTTP timeout surface as cancellations too; only a requested shutdown escapes.
+		catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
 		{
 			var now = DateTimeOffset.UtcNow.UtcTicks;
 			var previous = Interlocked.Read(ref _lastFailureLoggedUtcTicks);

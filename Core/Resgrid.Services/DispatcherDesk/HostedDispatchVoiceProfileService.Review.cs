@@ -68,6 +68,18 @@ public sealed partial class HostedDispatchVoiceProfileService
 		return HostedVoiceProfiles.RecognitionTerms(profile with { Glossary = pinned }, site, question, now);
 	}
 
+	public async Task<string[]> ApprovedGlossaryPhrasesAsync(int departmentId, DateTimeOffset now, CancellationToken token)
+	{
+		if (departmentId <= 0)
+			return [];
+		var current = await ReadGlossaryCoreAsync(departmentId, token);
+		return (current.Terms ?? []).Where(term => term is { Approved: true } &&
+				(!term.BeginsOnUtc.HasValue || term.BeginsOnUtc <= now) && (!term.ExpiresOnUtc.HasValue || term.ExpiresOnUtc > now))
+			.SelectMany(term => (term.Aliases ?? []).Prepend(term.Canonical))
+			.Where(phrase => !string.IsNullOrWhiteSpace(phrase))
+			.Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+	}
+
 	public async Task<HostedVoicePublicationPreview> PreviewPublicationAsync(HostedDispatchLanguageApprovalActor actor, CancellationToken token)
 	{
 		if (await EditableNumberAsync(actor, token) is not { } number)

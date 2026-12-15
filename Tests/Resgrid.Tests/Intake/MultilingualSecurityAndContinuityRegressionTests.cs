@@ -187,7 +187,7 @@ public class MultilingualSecurityAndContinuityRegressionTests
 			.ReturnsAsync(new IntakeChannel { DepartmentId = dept, IsEnabled = true });
 
 		var existingVoice = new Mock<IVoiceIntakeService>();
-		existingVoice.Setup(x => x.CheckVoiceEntryAsync(phone, "+15550009999", It.IsAny<DateTime>()))
+		existingVoice.Setup(x => x.CheckPublicVoiceEntryAsync(phone, "+15550009999", It.IsAny<DateTime>()))
 			.ReturnsAsync(new VoiceIntakeRouting { Route = VoiceIntakeRoutes.PublicVoice, DepartmentId = dept });
 
 		var presence = new Mock<IDispatcherPresenceService>();
@@ -262,6 +262,47 @@ public class MultilingualSecurityAndContinuityRegressionTests
 	}
 
 	[Test]
+	public async Task Approved_glossary_phrases_come_from_the_concrete_service_without_a_voice_profile()
+	{
+		// PR 606 review: the SMS preview's glossary check used to call EffectiveRecognitionTermsAsync with a null profile, which threw a
+		// NullReferenceException in the concrete service (mocks hid it). This exercises the real service.
+		const int dept = 46;
+		var now = new DateTimeOffset(2026, 12, 12, 12, 0, 0, TimeSpan.Zero);
+		var actor = new HostedDispatchLanguageApprovalActor(dept, "reviewer", HostedDispatchLanguageApprovalSurface.Web);
+		var approvals = new Mock<IHostedDispatchLanguageApprovalService>();
+		approvals.Setup(x => x.GetAsync(actor, "en", It.IsAny<CancellationToken>()))
+			.ReturnsAsync(HostedDispatchLanguageApprovalResult<HostedDispatchLanguageApprovalState>.Ok(null));
+		var numbers = new Mock<IDepartmentPhoneNumbersService>();
+		numbers.Setup(x => x.GetActiveForDepartmentAsync(dept)).ReturnsAsync(new DepartmentPhoneNumber
+		{
+			DepartmentId = dept, DepartmentPhoneNumberId = "number-46", VoiceCapable = true, Status = (int)DepartmentPhoneNumberStatuses.Active
+		});
+		var config = new Mock<IDispatcherDeskConfigService>();
+		config.Setup(x => x.GetConfigAsync(dept, true)).ReturnsAsync(new DispatcherDeskConfig());
+		HostedDispatchLanguageEvidenceRow glossary = null;
+		var ledger = new Mock<IHostedDispatchLanguageEvidenceRepository>();
+		ledger.Setup(x => x.LatestAsync(dept, "voiceRecognitionGlossary", It.IsAny<CancellationToken>())).ReturnsAsync(() => glossary);
+		ledger.Setup(x => x.TryAppendAsync(It.IsAny<HostedDispatchLanguageEvidenceRow>(), It.IsAny<int?>(), It.IsAny<CancellationToken>()))
+			.ReturnsAsync((HostedDispatchLanguageEvidenceRow row, int? _, CancellationToken _) => (glossary = row) != null);
+		var service = new HostedDispatchVoiceProfileService(approvals.Object, numbers.Object, ledger.Object,
+			new EncryptionService(), new FixedClock(now), config.Object, Mock.Of<ICacheProvider>());
+
+		(await service.ApprovedGlossaryPhrasesAsync(dept, now, CancellationToken.None)).Should().BeEmpty();
+
+		(await service.SaveGlossaryAsync(actor, 0,
+		[
+			new HostedVoiceGlossaryTerm(null, "es", "Calle Mayor", ["Mayor"], 10, null, null, Approved: true),
+			new HostedVoiceGlossaryTerm(null, "en", "Station 4", [], 5, now.AddDays(-1), now.AddDays(1), Approved: true),
+			new HostedVoiceGlossaryTerm(null, "en", "Draft Term", [], 5, null, null, Approved: false),
+			new HostedVoiceGlossaryTerm(null, "en", "Old Gate", [], 5, null, now.AddMinutes(-1), Approved: true),
+			new HostedVoiceGlossaryTerm(null, "en", "New Gate", [], 5, now.AddHours(1), null, Approved: true)
+		], CancellationToken.None)).Should().BeTrue();
+
+		(await service.ApprovedGlossaryPhrasesAsync(dept, now, CancellationToken.None))
+			.Should().BeEquivalentTo(["Calle Mayor", "Mayor", "Station 4"]);
+	}
+
+	[Test]
 	public async Task Offline_voice_profile_snapshot_succeeds_during_db_outage_and_respects_journal_withdrawal()
 	{
 		const int dept = 45;
@@ -303,6 +344,8 @@ public class MultilingualSecurityAndContinuityRegressionTests
 		approvals.Setup(x => x.GetAsync(actor, "en", It.IsAny<CancellationToken>()))
 			.ReturnsAsync(HostedDispatchLanguageApprovalResult<HostedDispatchLanguageApprovalState>.Ok(null));
 		approvals.Setup(x => x.GetCurrentGrantAsync(dept, numberId, It.IsAny<CancellationToken>()))
+			.ReturnsAsync(() => dbOutage ? null : grant);
+		approvals.Setup(x => x.GetCurrentGrantOrThrowOnOutageAsync(dept, numberId, It.IsAny<CancellationToken>()))
 			.ReturnsAsync(() => dbOutage ? throw new TimeoutException("Primary DB unreachable") : grant);
 
 		var numbers = new Mock<IDepartmentPhoneNumbersService>();

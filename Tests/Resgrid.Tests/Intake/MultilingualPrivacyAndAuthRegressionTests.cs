@@ -1,12 +1,16 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
 using System.Security.Claims;
 using System.Threading;
 using System.Threading.Tasks;
 using FluentAssertions;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
+using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using NUnit.Framework;
 using Resgrid.Framework;
@@ -156,6 +160,74 @@ public class MultilingualPrivacyAndAuthRegressionTests
 		};
 		(await controllerWithUsage.Usage("2026-12", CancellationToken.None)).Result.Should().BeOfType<StatusCodeResult>().Which.StatusCode.Should().Be(503);
 		(await controllerWithUsage.Operations("2026-12", CancellationToken.None)).Should().BeOfType<StatusCodeResult>().Which.StatusCode.Should().Be(503);
+	}
+
+	[Test]
+	public async Task HostedDispatchLanguageController_policies_let_department_and_system_admins_reach_their_own_actions()
+	{
+		// PR 606 review: a controller-level Department_Update policy was ANDed with the action-level SystemAdmin policy, and no
+		// principal carries both, so the operations actions answered 403 to everyone. Evaluate the real policy composition.
+		var services = new ServiceCollection();
+		services.AddLogging();
+		services.AddAuthorizationCore(options =>
+		{
+			// As registered in Resgrid.Web.Services Startup.
+			options.AddPolicy(ResgridResources.SystemAdmin, policy => policy.RequireClaim(ClaimTypes.Role, "Admins"));
+			options.AddPolicy(ResgridResources.Department_Update,
+				policy => policy.RequireClaim(ResgridClaimTypes.Resources.Department, ResgridClaimTypes.Actions.Update));
+		});
+		await using var provider = services.BuildServiceProvider();
+		var policies = provider.GetRequiredService<IAuthorizationPolicyProvider>();
+		var authorization = provider.GetRequiredService<Microsoft.AspNetCore.Authorization.IAuthorizationService>();
+
+		// Built as ClaimsPrincipalFactory builds them: the system admin and department admin branches are exclusive.
+		var systemAdminIdentity = new ClaimsIdentity("TestAuth");
+		ClaimsLogic.AddSystemAdminClaims(systemAdminIdentity, "root", "admin-1", "System Admin");
+		var departmentAdminIdentity = new ClaimsIdentity("TestAuth");
+		ClaimsLogic.AddGeneralClaims(departmentAdminIdentity, "owner", "owner-1", "Owner", 12, "Department", "owner@example.com", DateTime.UtcNow);
+		ClaimsLogic.AddDepartmentClaim(departmentAdminIdentity, 12, isAdmin: true);
+		var systemAdmin = new ClaimsPrincipal(systemAdminIdentity);
+		var departmentAdmin = new ClaimsPrincipal(departmentAdminIdentity);
+
+		async Task<bool> Allowed(string action, ClaimsPrincipal user)
+		{
+			var controller = typeof(HostedDispatchLanguageController);
+			var data = controller.GetCustomAttributes<AuthorizeAttribute>(inherit: true)
+				.Concat(controller.GetMethod(action)!.GetCustomAttributes<AuthorizeAttribute>(inherit: true));
+			var policy = await AuthorizationPolicy.CombineAsync(policies, data);
+			return (await authorization.AuthorizeAsync(user, policy!)).Succeeded;
+		}
+
+		foreach (var action in new[] { "UnattributedUsage", "CarrierFallback", "RepairCarrierFallback" })
+		{
+			(await Allowed(action, systemAdmin)).Should().BeTrue(action);
+			(await Allowed(action, departmentAdmin)).Should().BeFalse(action);
+		}
+		foreach (var action in new[] { "Get", "Preview", "Approve", "Withdraw", "History", "Delegates", "ChangeDelegate", "Usage", "UsageSummary", "Operations" })
+		{
+			(await Allowed(action, departmentAdmin)).Should().BeTrue(action);
+			(await Allowed(action, systemAdmin)).Should().BeFalse(action);
+		}
+	}
+
+	[Test]
+	public async Task HostedDispatchLanguageController_carrier_fallback_takes_the_department_from_the_system_admin_request()
+	{
+		// A system administrator has no PrimaryGroupSid, so the actor-derived department used before always answered 403.
+		var numbers = new Mock<IDepartmentPhoneNumbersService>();
+		numbers.Setup(x => x.VerifyPrivateVoiceFallbackAsync(12, true, It.IsAny<CancellationToken>()))
+			.ReturnsAsync(Resgrid.Model.Providers.PrivateVoiceFallbackStatus.Verified);
+		var identity = new ClaimsIdentity("TestAuth");
+		ClaimsLogic.AddSystemAdminClaims(identity, "root", "admin-1", "System Admin");
+		var controller = new HostedDispatchLanguageController(Mock.Of<IHostedDispatchLanguageApprovalService>(), numbers: numbers.Object)
+		{
+			ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext { User = new ClaimsPrincipal(identity) } }
+		};
+
+		(await controller.RepairCarrierFallback(12, CancellationToken.None)).Should().BeOfType<OkObjectResult>();
+		(await controller.CarrierFallback(0, CancellationToken.None)).Should().BeOfType<BadRequestResult>();
+		numbers.Verify(x => x.VerifyPrivateVoiceFallbackAsync(12, true, It.IsAny<CancellationToken>()), Times.Once);
+		numbers.Verify(x => x.VerifyPrivateVoiceFallbackAsync(0, It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
 	}
 
 	[Test]

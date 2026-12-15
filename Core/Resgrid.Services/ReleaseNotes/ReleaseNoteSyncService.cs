@@ -61,7 +61,8 @@ public sealed class ReleaseNoteSyncService(IReleaseFeedRepository repository)
 			else
 				await repository.RecordSyncStatusAsync(now, null, token);
 		}
-		catch (Exception ex) when (ex is not OperationCanceledException)
+		// The 30-second deadline and HttpClient timeout are failures to record; only the caller's cancellation is not.
+		catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
 		{
 			try { await repository.RecordSyncStatusAsync(now, ex.Message, ct); } catch { /* Best-effort telemetry. */ }
 			throw;

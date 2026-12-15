@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Data.Common;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -39,7 +40,14 @@ public sealed class HostedDispatchLanguageApprovalService(IDepartmentsService de
 			{ CanManageDelegation = delegation == null });
 	}, cancellationToken, allowDelegate: true);
 
-	public async Task<HostedDispatchLanguageReceipt> GetCurrentGrantAsync(int departmentId, string numberId, CancellationToken cancellationToken)
+	public Task<HostedDispatchLanguageReceipt> GetCurrentGrantAsync(int departmentId, string numberId, CancellationToken cancellationToken) =>
+		ReadCurrentGrantAsync(departmentId, numberId, throwOnOutage: false, cancellationToken);
+
+	public Task<HostedDispatchLanguageReceipt> GetCurrentGrantOrThrowOnOutageAsync(int departmentId, string numberId, CancellationToken cancellationToken) =>
+		ReadCurrentGrantAsync(departmentId, numberId, throwOnOutage: true, cancellationToken);
+
+	private async Task<HostedDispatchLanguageReceipt> ReadCurrentGrantAsync(int departmentId, string numberId, bool throwOnOutage,
+		CancellationToken cancellationToken)
 	{
 		if (!HostedDispatchLanguageConfig.Enabled || departmentId <= 0 || string.IsNullOrWhiteSpace(numberId))
 			return null;
@@ -58,7 +66,8 @@ public sealed class HostedDispatchLanguageApprovalService(IDepartmentsService de
 			var current = await LatestAsync(departmentId, cancellationToken);
 			return current?.Revision == latest.Revision && deployment.Qualification.ExpiresOnUtc > clock.GetUtcNow() ? latest : null;
 		}
-		catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
+		catch (Exception ex) when ((ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested) &&
+			!(throwOnOutage && ex is DbException or TimeoutException or OperationCanceledException))
 		{
 			Framework.Logging.LogException(ex, "Hosted dispatch language grant could not be verified.");
 			return null;

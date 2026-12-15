@@ -237,7 +237,10 @@ public sealed class HostedDispatchVoiceCallFlow(IHostedDispatchVoiceIntakeServic
 			await numbers.GetByNumberAsync(fallback) != null)
 			return PrivateDeskVoiceTwiml.Unavailable().ToString();
 
-		var screening = await voiceEntry.CheckVoiceEntryAsync(number, leg.From, DateTime.UtcNow);
+		// Public check: a member who pressed 8 on the member IVR to file a public report reached this flow through the public entry
+		// check, and the member check would route them back to the member menu (Unavailable here). Number state, blocks and allowed
+		// senders are still enforced.
+		var screening = await voiceEntry.CheckPublicVoiceEntryAsync(number, leg.From, DateTime.UtcNow);
 		if (screening?.Route != VoiceIntakeRoutes.PublicVoice)
 			return PrivateDeskVoiceTwiml.Unavailable().ToString();
 

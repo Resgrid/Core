@@ -411,6 +411,14 @@
         <member name="M:Resgrid.Web.Services.Controllers.EmailController.NotProcessable">
             <summary>A 403 is the one answer that stops Postmark retrying; used where a retry would fail the same way.</summary>
         </member>
+        <member name="M:Resgrid.Web.Services.Controllers.EmailController.FormatFoundNoCallAsync(Resgrid.Model.InboundEmailReceiptClaim,System.Int32,System.Nullable{System.Int32},Resgrid.Model.CallEmailUpdateSources,System.Int32,Resgrid.Model.CallEmail)">
+            <summary>
+            The department's email format found no call in a dispatch email (and it was no close the CAD update settings read): the
+            receipt is completed and Postmark answered 403, as always. Before that the email is recorded for the department's CAD updates
+            page (M0503), so the department can see it arrived and test it, with the group whose dispatch address it reached (null for the
+            department's own address). Fails open: whatever the record does, the answer is the 403.
+            </summary>
+        </member>
         <member name="M:Resgrid.Web.Services.Controllers.EmailController.RecordPartialCallAsync(Resgrid.Model.InboundEmailReceiptClaim,System.Boolean,System.Boolean,Resgrid.Model.Call,Resgrid.Model.InboundEmailPendingSteps)">
             <summary>
             The call row is written before its dispatch rows and the broadcast, so a failure after that (including the provider
@@ -4320,6 +4328,87 @@
             </summary>
             <returns>DepartmentRightsResult object with the department rights and group memberships</returns>
         </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.HostedDispatchLanguageController.Get(System.String,System.Threading.CancellationToken)">
+            <summary>Returns the department's current hosted dispatch language approval state, with the notice in the requested locale.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.HostedDispatchLanguageController.Preview(Resgrid.Web.Services.Controllers.v4.HostedDispatchLanguageController.PreviewRequest,System.Threading.CancellationToken)">
+            <summary>Builds the approval notice and a single-use challenge for the requested purposes.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.HostedDispatchLanguageController.Approve(Resgrid.Web.Services.Controllers.v4.HostedDispatchLanguageController.ApproveRequest,System.Threading.CancellationToken)">
+            <summary>Records the department's approval against a previewed challenge and the acknowledged notice keys.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.HostedDispatchLanguageController.Withdraw(Resgrid.Web.Services.Controllers.v4.HostedDispatchLanguageController.WithdrawRequest,System.Threading.CancellationToken)">
+            <summary>Withdraws the department's current approval when the expected revision is still current.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.HostedDispatchLanguageController.History(System.Nullable{System.Int32},System.Threading.CancellationToken)">
+            <summary>Lists approval and withdrawal receipts, newest first, before an optional revision.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.HostedDispatchLanguageController.Delegates(System.Threading.CancellationToken)">
+            <summary>Lists the department members who can be delegated approval authority.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.HostedDispatchLanguageController.ChangeDelegate(Resgrid.Web.Services.Controllers.v4.HostedDispatchLanguageController.DelegateRequest,System.Threading.CancellationToken)">
+            <summary>Grants or revokes a member's delegated approval authority at the expected revision.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.HostedDispatchLanguageController.Usage(System.String,System.Threading.CancellationToken)">
+            <summary>Returns the department's hosted language usage totals for a month (yyyy-MM).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.HostedDispatchLanguageController.UsageSummary(System.String,System.Threading.CancellationToken)">
+            <summary>Returns the department's monthly usage evaluated against the pilot thresholds.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.HostedDispatchLanguageController.Operations(System.String,System.Threading.CancellationToken)">
+            <summary>Returns the department's rated usage, provider operations and threshold summary for a month.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.HostedDispatchLanguageController.UnattributedUsage(System.String,System.Threading.CancellationToken)">
+            <summary>System administrators: returns rated usage for a month that could not be attributed to a department.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.HostedDispatchLanguageController.CarrierFallback(System.Int32,System.Threading.CancellationToken)">
+            <summary>System administrators: checks the carrier-side voice fallback on a department's active dedicated number.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.HostedDispatchLanguageController.RepairCarrierFallback(System.Int32,System.Threading.CancellationToken)">
+            <summary>System administrators: restores the carrier-side voice fallback on a department's active dedicated number.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.HostedDispatchVoiceEvidenceController.Timeline(System.Int32,System.String,System.Nullable{System.DateTime},System.String,System.Int32,System.String,System.String,System.Boolean,System.Threading.CancellationToken)">
+            <summary>Pages the call's hosted intake timeline (voice, SMS and captions), optionally filtered by channel, speaker, question or flag.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.HostedDispatchVoiceEvidenceController.ReviewTimeline(System.Int32,Resgrid.Model.Services.HostedIntakeReviewChange,System.Threading.CancellationToken)">
+            <summary>Records a reviewer's change (such as a flag) on a timeline entry; 409 when the entry changed since it was read.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.HostedDispatchVoiceEvidenceController.RedactedArchive(System.Int32,System.Threading.CancellationToken)">
+            <summary>Department administrators: downloads the call's intake timeline as redacted JSON.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.HostedDispatchVoiceEvidenceController.SiteHandoff(System.Int32,System.Threading.CancellationToken)">
+            <summary>Returns the call's current site handoff brief.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.HostedDispatchVoiceEvidenceController.WriteSiteHandoff(System.Int32,Resgrid.Web.Services.Controllers.v4.HostedDispatchVoiceEvidenceController.SiteHandoffInput,System.Threading.CancellationToken)">
+            <summary>Writes the call's site handoff brief at the expected revision; 409 when it changed since it was read.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.HostedDispatchVoiceEvidenceController.CaseArchive(System.Int32,System.Threading.CancellationToken)">
+            <summary>Department administrators: downloads the call's full evidence archive as a zip; 413 when it is too large to export.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.HostedDispatchVoiceEvidenceController.DeskReport(System.String,System.Boolean,System.Threading.CancellationToken)">
+            <summary>Returns the hosted intake report for a dispatcher desk item; pass acknowledgedNotice once the reviewer has seen the notice.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.HostedDispatchVoiceEvidenceController.MediaCoverage(System.Int32,System.Threading.CancellationToken)">
+            <summary>Lists which recorded media is retained for each voice leg of the call.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.HostedDispatchVoiceEvidenceController.History(System.Int32,System.Threading.CancellationToken)">
+            <summary>Lists the call's guided voice intake revisions: questions, answers, notices played and whether audio is retained.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.HostedDispatchVoiceEvidenceController.OriginalAudio(System.Int32,System.String,System.Int32,System.Threading.CancellationToken,System.Boolean)">
+            <summary>Streams one guided answer's original caller audio (or its readback with readback=true) as WAV.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.HostedDispatchVoiceEvidenceController.Captions(System.Int32,System.String,System.Nullable{System.Int32},System.Threading.CancellationToken)">
+            <summary>Pages the live captions of a call's caption session.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.HostedDispatchVoiceEvidenceController.CaptionAudio(System.Int32,System.String,System.Threading.CancellationToken,System.Nullable{System.Double})">
+            <summary>Streams a caption session's original reporter audio as WAV, optionally from an offset in seconds.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.HostedDispatchVoiceEvidenceController.CaptionCorrections(System.Int32,System.String,System.Int32,System.Nullable{System.Int32},System.Threading.CancellationToken)">
+            <summary>Pages the correction history of one caption line.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.HostedDispatchVoiceEvidenceController.CorrectCaption(Resgrid.Web.Services.Controllers.v4.HostedDispatchVoiceEvidenceController.CaptionCorrectionInput,System.Threading.CancellationToken)">
+            <summary>Department administrators: corrects a caption line at the expected revision, with a reason.</summary>
+        </member>
         <member name="T:Resgrid.Web.Services.Controllers.v4.InboxController">
             <summary>
             For interacting with the Inbox
@@ -6171,6 +6260,21 @@
             stamped with the time the member set it (so an offline-queued status replayed later keeps its real
             time), falling back to now when the client time is missing or implausible.
             </summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.PrivateVoiceHandoffController.Status(System.String,System.Threading.CancellationToken)">
+            <summary>Returns the handoff state of a private voice desk item, including its carrier recording status.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.PrivateVoiceHandoffController.StopRecording(Resgrid.Web.Services.Controllers.v4.PrivateVoiceHandoffController.HandoffInput,System.Threading.CancellationToken)">
+            <summary>Stops the carrier recording of a private voice desk item from the dispatcher desk.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.PrivateVoiceHandoffController.Invite(Resgrid.Web.Services.Controllers.v4.PrivateVoiceHandoffController.HandoffInput,System.Threading.CancellationToken)">
+            <summary>Invites an available, matching dispatcher to take over the item's private voice call.</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.PrivateVoiceHandoffController.Confirm(Resgrid.Web.Services.Controllers.v4.PrivateVoiceHandoffController.HandoffInput,System.Threading.CancellationToken)">
+            <summary>Completes the handoff after the replacement dispatcher has joined the call; the current dispatcher must confirm audio (AudioConfirmed).</summary>
+        </member>
+        <member name="M:Resgrid.Web.Services.Controllers.v4.PrivateVoiceHandoffController.Cancel(Resgrid.Web.Services.Controllers.v4.PrivateVoiceHandoffController.HandoffInput,System.Threading.CancellationToken)">
+            <summary>Cancels a pending handoff of the item's private voice call.</summary>
         </member>
         <member name="T:Resgrid.Web.Services.Controllers.v4.ProtectedWorkflowsController">
             <summary>

@@ -15,39 +15,55 @@ namespace Resgrid.Web.Services.Controllers.v4;
 [Route("api/v{VersionId:apiVersion}/[controller]")]
 [ApiVersion("4.0")]
 [ApiExplorerSettings(GroupName = "v4")]
-[Authorize(Policy = ResgridResources.Department_Update)]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+// Authorization is per action: department-scoped actions need Department_Update and the operations actions need SystemAdmin.
+// ASP.NET Core ANDs controller and action policies, and no principal carries both (ClaimsPrincipalFactory builds them on
+// separate branches), so a controller-level Department_Update would make the SystemAdmin actions unreachable.
 public sealed class HostedDispatchLanguageController(IHostedDispatchLanguageApprovalService approvals, IHostedDispatchUsage usage = null,
 	IDepartmentPhoneNumbersService numbers = null) : V4AuthenticatedApiControllerbase
 {
 	private HostedDispatchLanguageApprovalActor Actor =>
 		HostedDispatchLanguageApprovalActor.FromPrincipal(User, HostedDispatchLanguageApprovalSurface.Api);
 
+	/// <summary>Returns the department's current hosted dispatch language approval state, with the notice in the requested locale.</summary>
 	[HttpGet("Get")]
+	[Authorize(Policy = ResgridResources.Department_Update)]
 	public async Task<ActionResult<HostedDispatchLanguageApprovalState>> Get([FromQuery] string locale, CancellationToken cancellationToken) =>
 		Result(await approvals.GetAsync(Actor, locale, cancellationToken));
 
+	/// <summary>Builds the approval notice and a single-use challenge for the requested purposes.</summary>
 	[HttpPost("Preview")]
+	[Authorize(Policy = ResgridResources.Department_Update)]
 	public async Task<ActionResult<HostedDispatchLanguageApprovalPreview>> Preview([FromBody] PreviewRequest input, CancellationToken cancellationToken) =>
 		Result(await approvals.PreviewAsync(Actor, input?.Purposes ?? HostedDispatchLanguagePurposes.None, input?.Locale, cancellationToken));
 
+	/// <summary>Records the department's approval against a previewed challenge and the acknowledged notice keys.</summary>
 	[HttpPost("Approve")]
+	[Authorize(Policy = ResgridResources.Department_Update)]
 	public async Task<ActionResult<HostedDispatchLanguageReceipt>> Approve([FromBody] ApproveRequest input, CancellationToken cancellationToken) =>
 		Result(await approvals.ApproveAsync(Actor, input?.Challenge, input?.AcknowledgedKeys, cancellationToken));
 
+	/// <summary>Withdraws the department's current approval when the expected revision is still current.</summary>
 	[HttpPost("Withdraw")]
+	[Authorize(Policy = ResgridResources.Department_Update)]
 	public async Task<ActionResult<HostedDispatchLanguageReceipt>> Withdraw([FromBody] WithdrawRequest input, CancellationToken cancellationToken) =>
 		Result(await approvals.WithdrawAsync(Actor, input?.ExpectedRevision ?? -1, cancellationToken));
 
+	/// <summary>Lists approval and withdrawal receipts, newest first, before an optional revision.</summary>
 	[HttpGet("History")]
+	[Authorize(Policy = ResgridResources.Department_Update)]
 	public async Task<ActionResult<IReadOnlyList<HostedDispatchLanguageReceipt>>> History([FromQuery] int? beforeRevision,
 		CancellationToken cancellationToken) => Result(await approvals.HistoryAsync(Actor, beforeRevision, cancellationToken));
 
+	/// <summary>Lists the department members who can be delegated approval authority.</summary>
 	[HttpGet("Delegates")]
+	[Authorize(Policy = ResgridResources.Department_Update)]
 	public async Task<ActionResult<IReadOnlyList<HostedDispatchLanguageDelegateOption>>> Delegates(CancellationToken token) =>
 		Result(await approvals.DelegatesAsync(Actor, token));
 
+	/// <summary>Grants or revokes a member's delegated approval authority at the expected revision.</summary>
 	[HttpPost("ChangeDelegate")]
+	[Authorize(Policy = ResgridResources.Department_Update)]
 	public async Task<ActionResult<HostedDispatchLanguageDelegateOption>> ChangeDelegate([FromBody] DelegateRequest input, CancellationToken token)
 	{
 		if (input is not { Revision: int revision, Active: bool active } || string.IsNullOrWhiteSpace(input.UserId))
@@ -55,7 +71,9 @@ public sealed class HostedDispatchLanguageController(IHostedDispatchLanguageAppr
 		return Result(await approvals.ChangeDelegateAsync(Actor, input.UserId, revision, active, token));
 	}
 
+	/// <summary>Returns the department's hosted language usage totals for a month (yyyy-MM).</summary>
 	[HttpGet("Usage")]
+	[Authorize(Policy = ResgridResources.Department_Update)]
 	public async Task<ActionResult<IReadOnlyList<HostedDispatchUsageTotal>>> Usage([FromQuery] string month, CancellationToken token)
 	{
 		if (!DateTime.TryParseExact(month, "yyyy-MM", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date) || date.Year is < 2000 or > 9998)
@@ -70,7 +88,9 @@ public sealed class HostedDispatchLanguageController(IHostedDispatchLanguageAppr
 		return usage == null ? StatusCode(503) : Ok(await usage.ReadMonthAsync(actor.DepartmentId, date, token));
 	}
 
+	/// <summary>Returns the department's monthly usage evaluated against the pilot thresholds.</summary>
 	[HttpGet("UsageSummary")]
+	[Authorize(Policy = ResgridResources.Department_Update)]
 	public async Task<ActionResult<HostedDispatchUsageSummary>> UsageSummary([FromQuery] string month, CancellationToken token)
 	{
 		if (!DateTime.TryParseExact(month, "yyyy-MM", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date) || date.Year is < 2000 or > 9998)
@@ -94,7 +114,9 @@ public sealed class HostedDispatchLanguageController(IHostedDispatchLanguageAppr
 		return Ok(summary);
 	}
 
+	/// <summary>Returns the department's rated usage, provider operations and threshold summary for a month.</summary>
 	[HttpGet("Operations")]
+	[Authorize(Policy = ResgridResources.Department_Update)]
 	public async Task<IActionResult> Operations([FromQuery] string month, CancellationToken token)
 	{
 		if (!DateTime.TryParseExact(month, "yyyy-MM", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date) || date.Year is < 2000 or > 9998)
@@ -122,6 +144,7 @@ public sealed class HostedDispatchLanguageController(IHostedDispatchLanguageAppr
 		});
 	}
 
+	/// <summary>System administrators: returns rated usage for a month that could not be attributed to a department.</summary>
 	[HttpGet("UnattributedUsage")]
 	[Authorize(Policy = ResgridResources.SystemAdmin)]
 	public async Task<IActionResult> UnattributedUsage([FromQuery] string month, CancellationToken token)
@@ -133,19 +156,26 @@ public sealed class HostedDispatchLanguageController(IHostedDispatchLanguageAppr
 		return Ok(await usage.ReadRatedMonthAsync(0, date, token));
 	}
 
+	/// <summary>System administrators: checks the carrier-side voice fallback on a department's active dedicated number.</summary>
 	[HttpGet("CarrierFallback")]
 	[Authorize(Policy = ResgridResources.SystemAdmin)]
-	public Task<IActionResult> CarrierFallback(CancellationToken token) => CarrierFallbackAsync(repair: false, token);
+	public Task<IActionResult> CarrierFallback([FromQuery] int departmentId, CancellationToken token) =>
+		CarrierFallbackAsync(departmentId, repair: false, token);
 
+	/// <summary>System administrators: restores the carrier-side voice fallback on a department's active dedicated number.</summary>
 	[HttpPost("RepairCarrierFallback")]
 	[Authorize(Policy = ResgridResources.SystemAdmin)]
-	public Task<IActionResult> RepairCarrierFallback(CancellationToken token) => CarrierFallbackAsync(repair: true, token);
+	public Task<IActionResult> RepairCarrierFallback([FromQuery] int departmentId, CancellationToken token) =>
+		CarrierFallbackAsync(departmentId, repair: true, token);
 
-	private async Task<IActionResult> CarrierFallbackAsync(bool repair, CancellationToken token)
+	// A system administrator has no department of their own (no PrimaryGroupSid claim), so the department is named explicitly.
+	private async Task<IActionResult> CarrierFallbackAsync(int departmentId, bool repair, CancellationToken token)
 	{
-		if (Actor is not { DepartmentId: > 0 } actor || numbers == null)
-			return Forbid();
-		var status = await numbers.VerifyPrivateVoiceFallbackAsync(actor.DepartmentId, repair, token);
+		if (departmentId <= 0)
+			return BadRequest();
+		if (numbers == null)
+			return StatusCode(503);
+		var status = await numbers.VerifyPrivateVoiceFallbackAsync(departmentId, repair, token);
 		return Ok(new { Status = status.ToString() });
 	}
 

@@ -217,7 +217,7 @@ namespace Resgrid.Tests.Web.Services
 				var active = new DepartmentPhoneNumber { DepartmentId = DepartmentId, DepartmentPhoneNumberId = "private-42", PhoneNumber = number,
 					Status = (int)DepartmentPhoneNumberStatuses.Active, VoiceCapable = true };
 				_phoneNumbers.Setup(x => x.GetByNumberAsync(number)).ReturnsAsync(active);
-				_privateVoice.Setup(x => x.CheckVoiceEntryAsync(active, from, It.IsAny<DateTime>()))
+				_privateVoice.Setup(x => x.CheckPublicVoiceEntryAsync(active, from, It.IsAny<DateTime>()))
 					.ReturnsAsync(new VoiceIntakeRouting { Route = VoiceIntakeRoutes.PublicVoice });
 				_config.Setup(x => x.GetConfigAsync(DepartmentId, true)).ReturnsAsync(new DispatcherDeskConfig
 				{

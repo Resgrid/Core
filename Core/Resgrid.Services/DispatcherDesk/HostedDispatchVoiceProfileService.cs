@@ -217,7 +217,8 @@ public sealed partial class HostedDispatchVoiceProfileService(IHostedDispatchLan
 			{
 				using var grantRead = CancellationTokenSource.CreateLinkedTokenSource(token);
 				grantRead.CancelAfter(SnapshotIoTimeout);
-				var grant = await approvals.GetCurrentGrantAsync(departmentId, numberId, grantRead.Token);
+				// GetCurrentGrantAsync reads an outage as "no grant"; this variant throws it so the catch below can fail over.
+				var grant = await approvals.GetCurrentGrantOrThrowOnOutageAsync(departmentId, numberId, grantRead.Token);
 				if (grant == null)
 					return null;
 				qualification = grant.Qualification;

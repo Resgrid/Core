@@ -104,6 +104,30 @@ public sealed class HostedDispatchLanguageApprovalTests
 			_protection.Object, Mock.Of<IDispatcherDeskConfigService>(), _repository.Object, new EncryptionService(), _clock);
 	}
 
+	[Test]
+	public async Task The_failover_grant_lookup_surfaces_a_storage_outage_that_the_plain_lookup_reads_as_no_grant()
+	{
+		// PR 606 review: GetCurrentGrantAsync logs and returns null for every failure, so the voice profile snapshot failover never saw
+		// a fast database error. The failover lookup lets an outage through and still fails closed on anything else.
+		_repository.Setup(r => r.ReadAsync(DepartmentId, It.IsAny<int?>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
+			.ThrowsAsync(new UnreachableDatabaseException());
+		(await _service.GetCurrentGrantAsync(DepartmentId, NumberId, Stop)).Should().BeNull();
+		await FluentActions.Awaiting(() => _service.GetCurrentGrantOrThrowOnOutageAsync(DepartmentId, NumberId, Stop))
+			.Should().ThrowAsync<UnreachableDatabaseException>();
+
+		_repository.Setup(r => r.ReadAsync(DepartmentId, It.IsAny<int?>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
+			.ThrowsAsync(new TimeoutException());
+		(await _service.GetCurrentGrantAsync(DepartmentId, NumberId, Stop)).Should().BeNull();
+		await FluentActions.Awaiting(() => _service.GetCurrentGrantOrThrowOnOutageAsync(DepartmentId, NumberId, Stop))
+			.Should().ThrowAsync<TimeoutException>();
+
+		_repository.Setup(r => r.ReadAsync(DepartmentId, It.IsAny<int?>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
+			.ThrowsAsync(new System.Security.Cryptography.CryptographicException());
+		(await _service.GetCurrentGrantOrThrowOnOutageAsync(DepartmentId, NumberId, Stop)).Should().BeNull();
+	}
+
+	private sealed class UnreachableDatabaseException() : System.Data.Common.DbException("The primary database is unreachable.");
+
 	[TearDown]
 	public void RestoreConfiguration() =>
 		(HostedDispatchLanguageConfig.Enabled, HostedDispatchLanguageConfig.ApprovedDeploymentsJson,

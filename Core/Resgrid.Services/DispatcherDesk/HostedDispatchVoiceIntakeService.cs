@@ -871,7 +871,8 @@ public sealed class HostedDispatchVoiceIntakeService(IHostedDispatchLanguageAppr
 			number.Status != (int)DepartmentPhoneNumberStatuses.Active || !number.VoiceCapable)
 			return null;
 
-		var route = await existingVoiceIntake.CheckVoiceEntryAsync(number, leg.From, clock.GetUtcNow().UtcDateTime);
+		// Public check: a member reaches hosted voice intake only by pressing 8 on the member IVR for a public report.
+		var route = await existingVoiceIntake.CheckPublicVoiceEntryAsync(number, leg.From, clock.GetUtcNow().UtcDateTime);
 		if (route?.Route != VoiceIntakeRoutes.PublicVoice || !IntakeConfig.Enabled)
 			return null;
 		if (!profile.HasGuidedQuestions)

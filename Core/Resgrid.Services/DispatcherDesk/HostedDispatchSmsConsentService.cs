@@ -362,7 +362,7 @@ public sealed class HostedDispatchSmsConsentService(IHostedDispatchLanguageAppro
 		{
 			try
 			{
-				protectedTerms = await profiles.EffectiveRecognitionTermsAsync(actor.DepartmentId, null, null, null, clock.GetUtcNow(), cancellationToken);
+				protectedTerms = await profiles.ApprovedGlossaryPhrasesAsync(actor.DepartmentId, clock.GetUtcNow(), cancellationToken);
 			}
 			catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
 			{

@@ -98,7 +98,7 @@ public sealed class HostedDispatchVoiceIntakeTests
 		var presence = new Mock<IDispatcherPresenceService>();
 		presence.Setup(x => x.GetRoutableAsync(41, It.IsAny<DateTime>(), It.IsAny<IEnumerable<string>>())).ReturnsAsync(() => _available);
 		var entry = new Mock<IVoiceIntakeService>();
-		entry.Setup(x => x.CheckVoiceEntryAsync(It.IsAny<DepartmentPhoneNumber>(), Leg.From, It.IsAny<DateTime>()))
+		entry.Setup(x => x.CheckPublicVoiceEntryAsync(It.IsAny<DepartmentPhoneNumber>(), Leg.From, It.IsAny<DateTime>()))
 			.ReturnsAsync(new VoiceIntakeRouting { Route = VoiceIntakeRoutes.PublicVoice, DepartmentId = 41 });
 		var channels = new Mock<IIntakeChannelsRepository>();
 		channels.Setup(x => x.GetLiveByAddressAsync((int)IntakeChannelTypes.Voice, Leg.To)).ReturnsAsync(new IntakeChannel { DepartmentId = 41, IsEnabled = true });

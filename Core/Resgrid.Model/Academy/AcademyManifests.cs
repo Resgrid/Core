@@ -193,10 +193,12 @@ namespace Resgrid.Model.Academy
 		public List<string> Visibility { get; set; } = new List<string>();
 	}
 
-	/// <summary>A guided tour for one role (A3): first-run tasks, dismissible, remembered per member.</summary>
+	/// <summary>
+	/// A guided tour for one role (A3): first-run tasks, dismissible, remembered per member. Department administrators have no tour: the
+	/// Admin Assist Setup Wizard is their one setup walkthrough, with the Academy lessons linked from its steps.
+	/// </summary>
 	public sealed class AcademyTourManifest
 	{
-		public const string Administrator = "administrator";
 		public const string Dispatcher = "dispatcher";
 		public const string TrainingOfficer = "training-officer";
 		public const string Member = "member";

@@ -110,8 +110,9 @@ namespace Resgrid.Services
 		{
 			if (!Valid(actor))
 				return AcademyTourManifest.Member;
+			// The Admin Assist Setup Wizard is the administrator's walkthrough; a second setup checklist on the dashboard only repeats it.
 			if (actor.IsDepartmentAdmin)
-				return AcademyTourManifest.Administrator;
+				return null;
 			try
 			{
 				if (_dispatch != null && await _dispatch.CanUseDispatchAsync(actor.DepartmentId, actor.UserId))

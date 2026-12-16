@@ -1,4 +1,5 @@
 @model Resgrid.Model.AdminAssist.SetupWorkspace
+@using Resgrid.Model.Academy
 @using Resgrid.Model.AdminAssist
 @using System.Globalization
 @inject IAdminAssistCatalog catalog
@@ -9,12 +10,20 @@
 	var chosen = catalog.Areas.Count(a => a.Id == "security" || Model.Areas?.ContainsKey(a.Id) == true);
 	var percent = total > 0 ? (chosen * 100.0 / total).ToString("0.##", CultureInfo.InvariantCulture) : "0";
 	var progress = string.Format(aaLabels["Ui.AreasChosen"].Value, chosen, total);
+	// The wizard is the administrator's one setup walkthrough (there is no administrator tour); its own Academy lesson rides along here.
+	var lesson = AcademyCatalog.AdminAssistLesson(AcademyCatalog.SetupWizardLessonId, Resgrid.Config.SystemBehaviorConfig.AcademyUrl, CultureInfo.CurrentUICulture.Name);
+	var lessonName = lesson == null ? null : $"{aaLabels["Ui.WatchLesson"].Value}: {lesson.Title} {aaLabels["Ui.OpensInNewTab"].Value}";
 }
 <aside class="aa-setup-prompt" aria-labelledby="aa-setup-prompt-title">
 	<span class="aa-setup-prompt__icon" aria-hidden="true"><i class="fa fa-magic"></i></span>
 	<div class="aa-setup-prompt__body">
 		<p class="aa-setup-prompt__title"><strong id="aa-setup-prompt-title">@aaLabels["Ui.wizard"]</strong> <span class="aa-setup-prompt__mode">@aaLabels["Ui." + Model.Mode]</span></p>
-		<p class="aa-setup-prompt__text">@aaLabels["Ui.SetupPrompt"]</p>
+		<p class="aa-setup-prompt__text">@aaLabels["Ui.SetupPrompt"]
+			@if (lesson != null)
+			{
+				<a class="aa-setup-prompt__lesson" href="@lesson.Url" target="_blank" rel="noopener noreferrer" title="@lessonName" aria-label="@lessonName"><i class="fa fa-play-circle" aria-hidden="true"></i> @aaLabels["Ui.WatchLesson"]</a>
+			}
+		</p>
 		<div class="aa-setup-prompt__progress">
 			<span class="aa-setup-prompt__bar" role="img" aria-label="@progress"><span style="width: @percent%"></span></span>
 			<span class="aa-setup-prompt__count">@progress</span>

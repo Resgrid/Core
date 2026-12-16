@@ -81,12 +81,39 @@ namespace Resgrid.Tests.Academy
 		[Test]
 		public async Task Each_member_gets_the_tour_for_their_role()
 		{
-			(await _service.GetDefaultTourKeyAsync(Actor(Alice, admin: true))).Should().Be(AcademyTourManifest.Administrator);
+			(await _service.GetDefaultTourKeyAsync(Actor(Alice, admin: true))).Should().BeNull("the Admin Assist Setup Wizard is the administrator's walkthrough");
 			_dispatch.Setup(d => d.CanUseDispatchAsync(DepartmentId, Bob)).ReturnsAsync(true);
 			(await _service.GetDefaultTourKeyAsync(Actor(Bob))).Should().Be(AcademyTourManifest.Dispatcher);
 			(await _service.GetDefaultTourKeyAsync(new AcademyGuidanceActor { DepartmentId = DepartmentId, UserId = "carol", MayAssignTraining = true }))
 				.Should().Be(AcademyTourManifest.TrainingOfficer);
 			(await _service.GetDefaultTourKeyAsync(Actor("dave"))).Should().Be(AcademyTourManifest.Member);
+		}
+
+		[Test]
+		public async Task An_administrator_gets_no_setup_checklist_beside_the_setup_wizard_but_still_gets_whats_new()
+		{
+			// One department setup walkthrough: the Setup Wizard prompt is the administrator's, so the dashboard card carries no tour for
+			// them, even when they also dispatch. The release lesson still shows, and every other tour stays open from Help.
+			_dispatch.Setup(d => d.CanUseDispatchAsync(DepartmentId, Alice)).ReturnsAsync(true);
+			var release = AcademyManifests.WhatsNew.First();
+
+			var dashboard = await _service.GetDashboardAsync(Actor(Alice, admin: true), release.PublishedOn.AddDays(1));
+			dashboard.Tour.Should().BeNull();
+			dashboard.WhatsNew.Should().NotBeNull();
+
+			var tours = await _service.GetToursAsync(Actor(Alice, admin: true));
+			tours.Should().NotContain(t => t.IsMine, "no tour is the administrator's own");
+			tours.Select(t => t.Key).Should().BeEquivalentTo(new[] { AcademyTourManifest.Dispatcher, AcademyTourManifest.TrainingOfficer, AcademyTourManifest.Member });
+		}
+
+		[Test]
+		public async Task A_retired_administrator_tour_cannot_be_ticked_dismissed_or_reopened()
+		{
+			// Members who used the old tour still have "tour:administrator" rows; the key now names no tour, so nothing new is written for it.
+			(await _service.SetTaskDoneAsync(Actor(Alice, admin: true), "administrator", "setup", true)).Should().BeFalse();
+			(await _service.DismissAsync(Actor(Alice, admin: true), "tour:administrator")).Should().BeFalse();
+			(await _service.ReopenTourAsync(Actor(Alice, admin: true), "administrator")).Should().BeFalse();
+			_states.Rows.Should().BeEmpty();
 		}
 
 		[Test]

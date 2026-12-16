@@ -81,7 +81,7 @@
             </div>
             <div class="col-md-6">
                 <div class="ibox-content">
-                    @if (Resgrid.Config.InfoConfig.Locations != null && Resgrid.Config.InfoConfig.Locations.Count > 1 && Resgrid.Config.InfoConfig.IsHostedLocation())
+                    @if (Resgrid.Config.InfoConfig.Locations != null && Resgrid.Config.InfoConfig.Locations.Count > 1 && Resgrid.Config.InfoConfig.IsResgridOperated())
                     {
                         <div class="form-group m-t">
                             <label><small>@localizer["Region"]</small></label>

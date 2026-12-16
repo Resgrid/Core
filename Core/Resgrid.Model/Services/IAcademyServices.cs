@@ -26,7 +26,10 @@ namespace Resgrid.Model.Services
 		/// <summary>The dashboard card: the member's role tour while it is open, and the newest release lesson not yet dismissed.</summary>
 		Task<AcademyGuidanceView> GetDashboardAsync(AcademyGuidanceActor actor, DateTime utcNow, CancellationToken cancellationToken = default);
 
-		/// <summary>The tour this member gets by default (administrator, dispatcher, training officer, member).</summary>
+		/// <summary>
+		/// The tour this member gets by default (dispatcher, training officer, member); null for a department administrator, whose
+		/// walkthrough is the Admin Assist Setup Wizard.
+		/// </summary>
 		Task<string> GetDefaultTourKeyAsync(AcademyGuidanceActor actor);
 
 		/// <summary>Every tour in the member's language with their progress; the member's own role tour first.</summary>

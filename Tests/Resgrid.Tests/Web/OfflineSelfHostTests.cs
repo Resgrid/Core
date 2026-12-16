@@ -183,6 +183,29 @@ namespace Resgrid.Tests.Web
 			InfoConfig.IsHostedLocation().Should().Be(hosted);
 		}
 
+		// QA (qaapp.resgrid.dev) is not one of InfoConfig.Locations and config cannot override that list, so the switcher
+		// is gated on "Resgrid runs this deployment" instead: hosted locations plus resgrid.com / resgrid.dev hosts.
+		[TestCase("https://app.resgrid.com", true)]
+		[TestCase("https://app-eu-central.resgrid.com/", true)]
+		[TestCase("https://qaapp.resgrid.dev", true)]
+		[TestCase("https://QAAPP.resgrid.dev/", true)]
+		[TestCase("https://sjweb.resgrid.dev", true)]
+		[TestCase("https://resgrid.dev", true)]
+		[TestCase("https://resgrid.local", false)]
+		[TestCase("https://rg.mylocal", false)]
+		[TestCase("http://192.168.4.1", false)]
+		[TestCase("https://notresgrid.com", false)]
+		[TestCase("https://resgrid.com.example.net", false)]
+		[TestCase("qaapp.resgrid.dev", false)]
+		[TestCase("", false)]
+		[TestCase(null, false)]
+		public void Region_switcher_shows_on_resgrid_operated_deployments_including_qa(string resgridBaseUrl, bool operated)
+		{
+			SystemBehaviorConfig.ResgridBaseUrl = resgridBaseUrl;
+
+			InfoConfig.IsResgridOperated().Should().Be(operated);
+		}
+
 		#endregion
 
 		#region reCAPTCHA: blank keys still refuse; only WebConfig.RecaptchaDisabled turns it off

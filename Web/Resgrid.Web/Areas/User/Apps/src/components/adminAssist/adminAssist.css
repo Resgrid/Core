@@ -202,6 +202,11 @@
 .rgaa-feature-row__text { display: block; font-size: 12px; color: var(--rgaa-muted); }
 .rgaa-feature-row__step { display: block; font-size: 12px; margin-top: 2px; }
 .rgaa-feature-row__step .fa { color: var(--rgaa-ok); }
+/* Academy lesson for a feature, and the wizard's own walkthrough on its first step. */
+.rgaa-feature-row__lesson { display: block; margin-top: 2px; }
+.rgaa-lesson-link { font-size: 12px; }
+.rgaa-setup-lesson { margin: 0 0 12px; }
+.rgaa-setup-lesson .rgaa-lesson-link { font-size: 13px; }
 .rgaa .rgaa-check--inline { display: inline-flex; align-items: center; margin: 0; font-size: 12px; }
 .rgaa-step-module { border: 1px solid var(--rgaa-border); padding: 12px 14px; margin-bottom: 14px; }
 .rgaa-step-module > p { margin: 6px 0; }

@@ -26,6 +26,7 @@
 .aa-setup-prompt__title { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0 0 2px; font-size: 15px; color: #2f4050; }
 .aa-setup-prompt__mode { padding: 1px 8px; border: 1px solid #b4e7e8; border-radius: 10px; background: #e4f7f7; color: #106a6b; font-size: 11px; font-weight: 600; line-height: 18px; }
 .aa-setup-prompt__text { margin: 0 0 8px; color: #5c6670; }
+.aa-setup-prompt__lesson { margin-inline-start: 6px; font-size: 12px; white-space: nowrap; }
 .aa-setup-prompt__progress { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
 .aa-setup-prompt__bar { flex: 0 1 220px; height: 6px; border-radius: 3px; overflow: hidden; background: #eef0f2; }
 .aa-setup-prompt__bar > span { display: block; height: 100%; background: #1ab394; }

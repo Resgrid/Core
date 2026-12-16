@@ -87,5 +87,57 @@ namespace Resgrid.Model.Academy
 			var root = academyUrl.Trim();
 			return root.EndsWith("/", StringComparison.Ordinal) ? root : root + "/";
 		}
+
+		/// <summary>
+		/// The walkthrough of the Setup Wizard itself. The wizard is the department administrator's one setup walkthrough (there is no
+		/// administrator tour), so its first step and the dashboard's setup prompt link this lesson.
+		/// </summary>
+		public const string SetupWizardLessonId = "01-setup-wizard";
+
+		/// <summary>
+		/// The Academy lessons Admin Assist links from its modules and features: every lesson whose manifest names the Admin Assist modules or
+		/// features it teaches, in catalog order (numbered lessons, then walkthroughs), with the title in <paramref name="locale"/>. Empty when
+		/// the Academy is switched off (blank <paramref name="academyUrl"/>).
+		/// </summary>
+		public static IReadOnlyList<AdminAssistLessonLink> AdminAssistLessons(string academyUrl, string locale)
+		{
+			if (HomeUrl(academyUrl) == null)
+				return Array.Empty<AdminAssistLessonLink>();
+
+			return AcademyManifests.Lessons
+				.Where(m => (m.AdminAssist?.Areas?.Count ?? 0) > 0 || (m.AdminAssist?.Capabilities?.Count ?? 0) > 0)
+				.Select(m => AdminAssistLesson(m.Id, academyUrl, locale))
+				.Where(l => l != null)
+				.ToList();
+		}
+
+		/// <summary>One Admin Assist lesson link (<see cref="AdminAssistLessons"/>), or null when it is unknown or the Academy is off.</summary>
+		public static AdminAssistLessonLink AdminAssistLesson(string lessonId, string academyUrl, string locale)
+		{
+			var manifest = AcademyManifests.FindLesson(lessonId);
+			var url = manifest == null ? null : LessonUrl(academyUrl, Find(manifest.Id));
+			return url == null ? null : new AdminAssistLessonLink
+			{
+				Id = manifest.Id,
+				Title = AcademyManifests.Text(manifest.Title, locale),
+				Url = url,
+				AreaIds = (manifest.AdminAssist?.Areas ?? new List<string>()).ToList(),
+				CapabilityIds = (manifest.AdminAssist?.Capabilities ?? new List<string>()).ToList()
+			};
+		}
+	}
+
+	/// <summary>An Academy lesson as Admin Assist links it: the title in the member's language, the link, and what it teaches.</summary>
+	public sealed class AdminAssistLessonLink
+	{
+		public string Id { get; set; }
+		public string Title { get; set; }
+		public string Url { get; set; }
+
+		/// <summary>Admin Assist module (area) ids the lesson teaches.</summary>
+		public List<string> AreaIds { get; set; } = new List<string>();
+
+		/// <summary>Admin Assist feature (capability) ids the lesson teaches.</summary>
+		public List<string> CapabilityIds { get; set; } = new List<string>();
 	}
 }

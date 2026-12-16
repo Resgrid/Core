@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import AreaSetupChoice from './AreaSetupChoice';
 import { Chip, FindingRow, ProgressBar, byPriority, format, type Finding, type Translate } from './SetupVisuals';
-import { CommercialChip, DocsLink, FeatureRow, ModuleCard, ModuleStatusChip, inScope, keyFeatures, moduleStatus, tiers,
-  type Access, type Choice, type Feature, type Module, type Setup } from './ModuleViews';
+import { CommercialChip, DocsLink, FeatureRow, LessonLink, ModuleCard, ModuleStatusChip, inScope, keyFeatures, moduleStatus, tiers,
+  type Access, type Choice, type Feature, type Lesson, type LessonFor, type Module, type Setup } from './ModuleViews';
 
 type Pack = { id: string; labelKey: string; purposeKey: string; prerequisiteKeys: string[] };
 type StepStatus = 'done' | 'attention' | 'progress' | 'todo' | 'info';
@@ -35,6 +35,8 @@ export default function SetupWizard(props: {
   save: (operation: string, targetId?: string | null, choice?: string | null, reasonCode?: string | null) => void;
   show: (page: string, query?: string, addonsOnly?: boolean) => void;
   reviewPanel: ReactNode; summary: ReactNode;
+  /** The Academy lesson for a feature, and the walkthrough of this wizard: the wizard is the administrator's one setup walkthrough. */
+  lessonFor?: LessonFor; setupLesson?: Lesson;
 }) {
   const { t, modules, features, access, findings, choices } = props;
   const ui = (key: string) => t(`Ui.${key}`);
@@ -46,7 +48,7 @@ export default function SetupWizard(props: {
   const addonsChosen = addons.filter(m => choices[m.id] !== undefined).length;
   const featureRow = (feature: Feature) => <FeatureRow key={feature.id} feature={feature} t={t} ui={ui} access={access.find(a => a.capabilityId === feature.id)}
     setupState={props.capabilitySetup.find(s => s.capabilityId === feature.id)?.state} learned={props.learned.includes(feature.id)} canLearn={props.canSetup}
-    busy={props.busy} onLearn={value => props.save('learn', feature.id, String(value))} link={props.localLink} />;
+    busy={props.busy} onLearn={value => props.save('learn', feature.id, String(value))} link={props.localLink} lesson={props.lessonFor?.(feature.id)} />;
   const importLink = props.localLink(access.find(a => a.capabilityId === 'import-migration' && a.canConfigure)?.destination);
 
   function status(step: Step): { status: StepStatus; text: string } {
@@ -139,6 +141,7 @@ export default function SetupWizard(props: {
       <div className="ibox-content">
         <p className="rgaa-lead">{ui(`Journey${step.id}Help`)}</p>
         {step.id === 1 && <>
+          {props.setupLesson && <p className="rgaa-setup-lesson"><LessonLink lesson={props.setupLesson} ui={ui} full /></p>}
           <span className="rgaa-field-label" id="rgaa-mode-label">{ui('Mode')}</span>
           <div className="rgaa-choice-cards" role="group" aria-labelledby="rgaa-mode-label">
             {modes.map(mode => <button type="button" key={mode.value} className="rgaa-plain rgaa-choice-card" aria-pressed={props.mode === mode.value}
@@ -204,7 +207,7 @@ export default function SetupWizard(props: {
         {step.id === 7 && <>
           <div className="rgaa-module-grid">{step.modules(modules, choices).map(module => <ModuleCard key={module.id} module={module} features={features} t={t} ui={ui}
             access={access} setup={props.capabilitySetup} findings={moduleFindings(module)} choice={choices[module.id]} learned={props.learned} canLearn={props.canSetup}
-            busy={props.busy} onLearn={(id, value) => props.save('learn', id, String(value))} link={props.localLink} showStatus={false}
+            busy={props.busy} onLearn={(id, value) => props.save('learn', id, String(value))} link={props.localLink} showStatus={false} lessonFor={props.lessonFor}
             scopeControl={props.canSetup && module.tier === 'AddOn' ? <div className="rgaa-module__scope"><AreaSetupChoice key={`${module.id}:${choices[module.id] ?? ''}:${props.reasons?.[module.id] ?? ''}`}
               areaId={module.id} label={t(module.labelKey)} choice={choices[module.id]} reason={props.reasons?.[module.id]} disabled={props.busy} t={t}
               save={(choice, reason) => props.save('area', module.id, choice, reason)} /></div> : undefined} />)}</div>

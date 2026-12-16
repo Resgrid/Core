@@ -6345,6 +6345,9 @@
   <data xml:space="preserve" name="Ui.OpensInNewTab">
     <value>(відкривається в новій вкладці)</value>
   </data>
+  <data xml:space="preserve" name="Ui.WatchLesson">
+    <value>Переглянути урок</value>
+  </data>
   <data xml:space="preserve" name="Ui.OperatingProfile">
     <value>Операційний профіль підрозділу</value>
   </data>

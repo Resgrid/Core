@@ -6345,6 +6345,9 @@
   <data xml:space="preserve" name="Ui.OpensInNewTab">
     <value>(s’ouvre dans un nouvel onglet)</value>
   </data>
+  <data xml:space="preserve" name="Ui.WatchLesson">
+    <value>Voir la leçon</value>
+  </data>
   <data xml:space="preserve" name="Ui.OperatingProfile">
     <value>Profil d’exploitation du département</value>
   </data>

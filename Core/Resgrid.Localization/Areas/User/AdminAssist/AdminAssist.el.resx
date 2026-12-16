@@ -6345,6 +6345,9 @@
   <data xml:space="preserve" name="Ui.OpensInNewTab">
     <value>(ανοίγει σε νέα καρτέλα)</value>
   </data>
+  <data xml:space="preserve" name="Ui.WatchLesson">
+    <value>Παρακολούθηση μαθήματος</value>
+  </data>
   <data xml:space="preserve" name="Ui.OperatingProfile">
     <value>Προφίλ λειτουργίας τμήματος</value>
   </data>

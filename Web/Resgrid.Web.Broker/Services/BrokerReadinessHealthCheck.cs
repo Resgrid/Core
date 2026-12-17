@@ -2,6 +2,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
+using Microsoft.Extensions.Logging;
 using Resgrid.Framework;
 using Resgrid.Model.Providers;
 using Resgrid.Model.Services;
@@ -19,8 +20,11 @@ namespace Resgrid.Web.Broker.Services
 	/// thirds of its life, so a certificate inside its last <see cref="ClientCertificateRenewalWindow"/> means renewal
 	/// has been failing for hours, and the broker is about to lose the KMS.
 	///
-	/// The endpoint is unauthenticated for kubelet probes. Its body is only the status word; reason codes go to the
-	/// log, once per change of state, so an outage logs once rather than on every probe.
+	/// The endpoint is unauthenticated for kubelet probes. Its body is only the status word; the reason code and the
+	/// provider's detail (what actually failed, e.g. an expired OpenBao listener certificate) go to the log, once per
+	/// change of state, so an outage logs once rather than on every probe. The log is the host's ILogger, not Resgrid's
+	/// Logging: that one writes only to Sentry when Sentry is configured, and this line must reach the pod log too,
+	/// since appsettings.json silences the health check framework's own per-probe line.
 	/// </summary>
 	public sealed class BrokerReadinessHealthCheck : IHealthCheck
 	{
@@ -29,8 +33,9 @@ namespace Resgrid.Web.Broker.Services
 		// Under the kubelet's probe timeout (set timeoutSeconds >= 5): a slow KMS reads as not ready, not as a hung probe.
 		private static readonly TimeSpan ProbeTimeout = TimeSpan.FromSeconds(4);
 
-		// 1 = last reported healthy, 0 = last reported unhealthy, -1 = nothing reported yet.
-		private static int _lastReported = -1;
+		// The state last logged: Ready, or the reason code the broker was not ready for. Null before the first probe.
+		private static string _lastReported;
+		private const string Ready = "ready";
 
 		/// <summary>Not ready once the OpenBao client certificate has this little life left (or none).</summary>
 		public static readonly TimeSpan ClientCertificateRenewalWindow = TimeSpan.FromHours(2);
@@ -38,6 +43,7 @@ namespace Resgrid.Web.Broker.Services
 		private readonly IKeyWrappingProvider _keyWrappingProvider;
 		private readonly IHealthService _healthService;
 		private readonly TimeProvider _timeProvider;
+		private readonly ILogger<BrokerReadinessHealthCheck> _logger;
 		private readonly OpenBaoClientCertificate _clientCertificate;
 
 		/// <param name="clientCertificate">
@@ -45,45 +51,50 @@ namespace Resgrid.Web.Broker.Services
 		/// to watch.
 		/// </param>
 		public BrokerReadinessHealthCheck(IKeyWrappingProvider keyWrappingProvider, IHealthService healthService,
-			TimeProvider timeProvider, OpenBaoClientCertificate clientCertificate = null)
+			TimeProvider timeProvider, ILogger<BrokerReadinessHealthCheck> logger, OpenBaoClientCertificate clientCertificate = null)
 		{
 			_keyWrappingProvider = keyWrappingProvider;
 			_healthService = healthService;
 			_timeProvider = timeProvider;
+			_logger = logger;
 			_clientCertificate = clientCertificate;
 		}
 
 		public async Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken = default)
 		{
-			var reason = await ProbeAsync(cancellationToken);
-			Report(reason);
+			var (reason, detail) = await ProbeAsync(cancellationToken);
+			Report(reason, detail);
 
+			// The detail is for the log only: the result's description stays the bare reason code.
 			return reason == null ? HealthCheckResult.Healthy() : HealthCheckResult.Unhealthy(reason);
 		}
 
-		/// <summary>Null when ready; otherwise a value-free reason code.</summary>
-		private async Task<string> ProbeAsync(CancellationToken cancellationToken)
+		/// <summary>A null reason when ready; otherwise a value-free reason code and, where known, what failed.</summary>
+		private async Task<(string Reason, string Detail)> ProbeAsync(CancellationToken cancellationToken)
 		{
 			using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
 			timeout.CancelAfter(ProbeTimeout);
 
+			var stage = "KMS";
 			try
 			{
 				var certificate = CheckClientCertificate();
 				if (certificate != null)
-					return certificate;
+					return (certificate, null);
 
 				var kms = await _keyWrappingProvider.CheckKmsHealthAsync(timeout.Token);
 				if (kms == null || !kms.IsHealthy)
-					return kms?.Reason ?? "kms_unhealthy";
+					return (kms?.Reason ?? "kms_unhealthy", kms?.Detail);
 
 				// GetDatabaseTimestamp takes no token and returns null on failure; WaitAsync bounds it.
+				stage = "database";
 				var timestamp = await _healthService.GetDatabaseTimestamp().WaitAsync(timeout.Token);
-				return string.IsNullOrWhiteSpace(timestamp) ? "database_unavailable" : null;
+				return (string.IsNullOrWhiteSpace(timestamp) ? "database_unavailable" : null, null);
 			}
 			catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
 			{
-				return "probe_timeout";
+				// A KMS timeout here (rather than kms_unreachable) usually means packets are dropped on the way.
+				return ("probe_timeout", $"the {stage} did not answer within {ProbeTimeout.TotalSeconds:0} seconds");
 			}
 			catch (OperationCanceledException)
 			{
@@ -92,7 +103,7 @@ namespace Resgrid.Web.Broker.Services
 			catch (Exception ex)
 			{
 				Logging.LogException(ex, "Protected Data Broker readiness probe failed");
-				return "probe_failed";
+				return ("probe_failed", null);
 			}
 		}
 
@@ -112,16 +123,25 @@ namespace Resgrid.Web.Broker.Services
 			return remaining <= ClientCertificateRenewalWindow ? "kms_client_certificate_expiring" : null;
 		}
 
-		private static void Report(string reason)
+		/// <summary>
+		/// Logs once per change of state. A new reason is a new state: when an unreachable KMS becomes reachable but
+		/// refuses the login, that is logged too, not hidden behind "still not ready". The detail is not part of the
+		/// state, since it can differ between probes of the same failure.
+		/// </summary>
+		private void Report(string reason, string detail)
 		{
-			var healthy = reason == null ? 1 : 0;
-			if (Interlocked.Exchange(ref _lastReported, healthy) == healthy)
+			var state = reason ?? Ready;
+			if (Interlocked.Exchange(ref _lastReported, state) == state)
 				return;
 
-			if (healthy == 1)
-				Logging.LogInfo("Protected Data Broker is ready: KMS and database reachable.");
+			if (reason == null)
+				_logger.LogInformation("Protected Data Broker is ready: KMS and database reachable.");
+			else if (string.IsNullOrWhiteSpace(detail))
+				_logger.LogError("Protected Data Broker is NOT ready ({Reason}); protected operations fail closed until it recovers.",
+					reason);
 			else
-				Logging.LogError($"Protected Data Broker is NOT ready ({reason}); protected operations fail closed until it recovers.");
+				_logger.LogError("Protected Data Broker is NOT ready ({Reason}: {Detail}); protected operations fail closed until it recovers.",
+					reason, detail);
 		}
 	}
 }

@@ -33,6 +33,8 @@ namespace Resgrid.Repositories.DataRepository
 			if (projection.DepartmentId <= 0 || string.IsNullOrWhiteSpace(projection.EntityType) || string.IsNullOrWhiteSpace(projection.EntityId))
 				throw new ArgumentException("A search projection needs a department, entity type and entity id.");
 
+			projection.FitToColumns();
+
 			var now = DateTime.UtcNow;
 			var existing = await GetAsync(projection.DepartmentId, projection.EntityType, projection.EntityId);
 			if (existing == null)

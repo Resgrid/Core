@@ -895,6 +895,59 @@ namespace Resgrid.Tests.Services
 			}
 
 			[Test]
+			public async Task should_fall_back_for_an_html_message_whose_markup_holds_pipes()
+			{
+				// MJML and Outlook wrap layout in <!--[if mso | IE]> conditional comments. Splitting the raw HTML on
+				// those pipes read the message as the Resgrid format, with markup for the type ("IE]><table ...") and
+				// the incident number; that type then overflowed SearchProjections.Category.
+				var html = "<!doctype html><html><head><style>td { font-family: Ubuntu, Helvetica; }</style></head><body>" +
+					"<!--[if mso | IE]><table align=\"center\" border=\"0\" role=\"presentation\" style=\"width:600px;\"><tr><td><![endif]-->" +
+					"<div style=\"margin:0px auto;max-width:600px;\"><p>Your weekly summary is ready.</p></div>" +
+					"<!--[if mso | IE]></td></tr></table><table align=\"center\"><tr><td><![endif]-->" +
+					"<div><p>Thanks for using our service.</p></div>" +
+					"<!--[if mso | IE]></td></tr></table><table align=\"center\"><tr><td><![endif]-->" +
+					"<div><p>Manage your notification settings.</p></div>" +
+					"<!--[if mso | IE]></td></tr></table><table align=\"center\"><tr><td><![endif]-->" +
+					"<div><p>123 Example Road</p></div>" +
+					"<!--[if mso | IE]></td></tr></table><table align=\"center\"><tr><td><![endif]-->" +
+					"<!--[if mso | IE]></td></tr></table><![endif]--></body></html>";
+
+				// Six pipes in the markup: enough segments for the raw split to have taken this for the Resgrid format.
+				html.Split('|').Length.Should().BeGreaterThanOrEqualTo(6);
+				var email = new CallEmail { MessageId = "100", Subject = "Weekly summary", Body = html, TextBody = null };
+
+				var call = await _callEmailFactory.GenerateCallFromEmailText(CallEmailTypes.Resgrid, email, Guid.NewGuid().ToString(), _dispatchUsers,
+					null, null, null, (int)CallPriority.High, SystemPriorities(), null, null);
+
+				call.Should().NotBeNull();
+				call.Type.Should().BeNull();
+				call.IncidentNumber.Should().BeNull();
+				call.Address.Should().BeNull();
+				call.Name.Should().Be("Weekly summary");
+				call.Notes.Should().Contain("WARNING: FALLBACK RESGRID EMAIL IMPORT!");
+			}
+
+			[Test]
+			public async Task should_read_the_resgrid_format_from_the_text_of_an_html_message()
+			{
+				var html = "<html><body><div dir=\"ltr\">2020-1234 | MEDICAL | 3 | 155 Main St. Carson City, NV 89701 | 12B | " +
+					"55 Y/O Male, Chest Pain | Caller is on scene<br></div></body></html>";
+				var email = new CallEmail { MessageId = "100", Subject = "Dispatch", Body = html, TextBody = null };
+
+				var call = await _callEmailFactory.GenerateCallFromEmailText(CallEmailTypes.Resgrid, email, Guid.NewGuid().ToString(), _dispatchUsers,
+					null, null, null, (int)CallPriority.High, SystemPriorities(), null, null);
+
+				call.Should().NotBeNull();
+				call.IncidentNumber.Should().Be("2020-1234");
+				call.Type.Should().Be("MEDICAL");
+				call.Priority.Should().Be((int)CallPriority.Emergency);
+				call.Address.Should().Be("155 Main St. Carson City, NV 89701");
+				call.MapPage.Should().Be("12B");
+				call.NatureOfCall.Should().Be("55 Y/O Male, Chest Pain");
+				call.Notes.Should().Be("Caller is on scene");
+			}
+
+			[Test]
 			public async Task should_never_return_a_null_nature_or_name()
 			{
 				// Every segment blank and no subject to fall back on, the factory still has to hand

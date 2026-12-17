@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Resgrid.Framework;
 using Resgrid.Model;
 using Resgrid.Model.Identity;
 using Resgrid.Model.Providers;
@@ -30,7 +31,11 @@ namespace Resgrid.Services.CallEmailTemplates
 			// fallback below) leaves a priority the department actually owns on the call.
 			c.Priority = priority;
 
-			string[] data = email.Body.Split(char.Parse("|"));
+			// Body is the message's HTML part whenever it has one, so split its text and not its markup. E-mail builders
+			// (MJML, Outlook) wrap their layout in <!--[if mso | IE]> conditional comments, and splitting raw HTML on those
+			// pipes read any HTML message as the Resgrid format, with markup for the type, address and incident number.
+			// A plain text body comes back as it was sent (trimmed), so it splits as before.
+			string[] data = StringHelpers.HtmlToMessageText(email.Body).Split(char.Parse("|"));
 
 			// ADDRESS and NATURE are the two required values and they sit at index 3 and 5,
 			// so a body needs at least 6 segments to be a Resgrid format message. NOTES

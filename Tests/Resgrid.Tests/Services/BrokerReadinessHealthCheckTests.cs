@@ -143,6 +143,26 @@ namespace Resgrid.Tests.Services
 		}
 
 		[Test]
+		public async Task Probe_timeout_log_names_the_shared_deadline_and_the_stage_it_ran_out_in()
+		{
+			var log = new RecordingLogger();
+
+			// The last logged state is process-wide; start from a known one.
+			await Check(Kms(KeyWrappingProviderHealth.Healthy()), log);
+
+			// The database never answers: the probe's one deadline runs out while it is checking the database.
+			_health.Setup(h => h.GetDatabaseTimestamp()).Returns(new TaskCompletionSource<string>().Task);
+			var result = await Check(Kms(KeyWrappingProviderHealth.Healthy()), log);
+
+			result.Status.Should().Be(HealthStatus.Unhealthy);
+			result.Description.Should().Be("probe_timeout");
+
+			var error = log.Entries.Where(e => e.Level == LogLevel.Error).Select(e => e.Message).Single();
+			error.Should().Contain("readiness probe timed out after 4 seconds while checking the database",
+				"the deadline is shared, so the stage that was running when it expired did not necessarily get all of it");
+		}
+
+		[Test]
 		public async Task Placeholder_inside_the_audit_decorator_is_not_ready()
 		{
 			// The broker's shape when KeyWrappingProviderType is mistyped.

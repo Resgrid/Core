@@ -948,6 +948,42 @@ namespace Resgrid.Tests.Services
 			}
 
 			[Test]
+			public async Task should_keep_text_that_looks_like_markup_in_a_plain_text_body()
+			{
+				// A plain text message (Body is the text part) is not HTML: "<head>" here is what the CAD wrote, and
+				// reading it as a document head dropped it and everything after it, leaving the nature to fall back.
+				var email = BuildEmail("42|Fire|1|100 Main|A|<head> injury|Patient awake");
+
+				var call = await _callEmailFactory.GenerateCallFromEmailText(CallEmailTypes.Resgrid, email, Guid.NewGuid().ToString(), _dispatchUsers,
+					null, null, null, (int)CallPriority.High, SystemPriorities(), null, null);
+
+				call.Should().NotBeNull();
+				call.IncidentNumber.Should().Be("42");
+				call.Type.Should().Be("Fire");
+				call.Address.Should().Be("100 Main");
+				call.NatureOfCall.Should().Be("<head> injury");
+				call.Notes.Should().Be("Patient awake");
+			}
+
+			[Test]
+			public async Task should_read_the_html_part_as_text_when_the_message_also_has_a_text_part()
+			{
+				var html = "<html><head><title>Dispatch</title></head><body><p>2020-1234 | MEDICAL | 3 | 155 Main St. | 12B | " +
+					"Chest Pain | Caller is on scene</p></body></html>";
+				var text = "2020-1234 | MEDICAL | 3 | 155 Main St. | 12B | Chest Pain | Caller is on scene";
+				var email = new CallEmail { MessageId = "100", Subject = "Dispatch", Body = html, TextBody = text };
+
+				var call = await _callEmailFactory.GenerateCallFromEmailText(CallEmailTypes.Resgrid, email, Guid.NewGuid().ToString(), _dispatchUsers,
+					null, null, null, (int)CallPriority.High, SystemPriorities(), null, null);
+
+				call.Should().NotBeNull();
+				call.IncidentNumber.Should().Be("2020-1234");
+				call.Address.Should().Be("155 Main St.");
+				call.NatureOfCall.Should().Be("Chest Pain");
+				call.Notes.Should().Be("Caller is on scene");
+			}
+
+			[Test]
 			public async Task should_never_return_a_null_nature_or_name()
 			{
 				// Every segment blank and no subject to fall back on, the factory still has to hand

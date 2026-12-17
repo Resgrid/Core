@@ -93,8 +93,9 @@ namespace Resgrid.Web.Broker.Services
 			}
 			catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
 			{
-				// A KMS timeout here (rather than kms_unreachable) usually means packets are dropped on the way.
-				return ("probe_timeout", $"the {stage} did not answer within {ProbeTimeout.TotalSeconds:0} seconds");
+				// A KMS timeout here (rather than kms_unreachable) usually means packets are dropped on the way. The deadline
+				// is shared by every stage, so the stage named is only where it ran out: a slow KMS leaves the database less.
+				return ("probe_timeout", $"the readiness probe timed out after {ProbeTimeout.TotalSeconds:0} seconds while checking the {stage}");
 			}
 			catch (OperationCanceledException)
 			{

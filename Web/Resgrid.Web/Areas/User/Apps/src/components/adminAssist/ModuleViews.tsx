@@ -19,6 +19,24 @@ const recorded = new Set(['ConfigurationPresent', 'ChecksPassed', 'NeedsAttentio
 const docsOrigin = 'https://docs.resgrid.com';
 export const docsUrl = (path: string | null | undefined) => path && /^\/[a-z0-9-]+(?:\/[a-z0-9-]+)*\/(?:#[a-z0-9-]+)?$/.test(path) ? docsOrigin + path : undefined;
 
+/** An Academy lesson that teaches Admin Assist modules and features: the server builds the link from its configured Academy address. */
+export type Lesson = { id: string; title: string; url: string; areaIds: string[]; capabilityIds: string[] };
+export type LessonFor = (featureId: string) => Lesson | undefined;
+const lessonUrl = (url: string | null | undefined) => url && /^https?:\/\/[^/]/i.test(url) ? url : undefined;
+
+/**
+ * Opens an Academy lesson in a new tab. The Setup Wizard is the administrator's one setup walkthrough, so the lessons a role tour
+ * used to list are linked here, beside the features they teach; `full` names the lesson, otherwise it reads "Watch lesson".
+ */
+export function LessonLink({ lesson, ui, full }: { lesson: Lesson | undefined; ui: Translate; full?: boolean }) {
+  const url = lessonUrl(lesson?.url);
+  if (!lesson || !url) return null;
+  const name = `${ui('WatchLesson')}: ${lesson.title} ${ui('OpensInNewTab')}`;
+  return <a className="rgaa-lesson-link" href={url} target="_blank" rel="noopener noreferrer" title={name} aria-label={name}>
+    <i className="fa fa-play-circle" aria-hidden="true" /> {full ? `${ui('WatchLesson')}: ${lesson.title}` : ui('WatchLesson')}
+  </a>;
+}
+
 /** Opens the public documentation in a new tab; icon-only form for dense rows keeps a full accessible name. */
 export function DocsLink({ path, ui, subject, compact }: { path: string | null | undefined; ui: Translate; subject: string; compact?: boolean }) {
   const url = docsUrl(path);
@@ -65,9 +83,9 @@ export function CommercialChip({ module, features, access, ui, t }: { module: Mo
 const setupTone: Record<string, 'ok' | 'fail' | 'unknown' | 'muted'> = { ChecksPassed: 'ok', ConfigurationPresent: 'ok', NeedsAttention: 'fail', NotConfigured: 'unknown' };
 
 /** One key feature: what it is, the first thing to do, recorded setup and a link to its own screen. */
-export function FeatureRow({ feature, t, ui, access, setupState, learned, canLearn, busy, onLearn, link }: {
+export function FeatureRow({ feature, t, ui, access, setupState, learned, canLearn, busy, onLearn, link, lesson }: {
   feature: Feature; t: Translate; ui: Translate; access?: Access; setupState?: string; learned: boolean; canLearn: boolean; busy: boolean;
-  onLearn: (learned: boolean) => void; link: (url: string | null | undefined) => string | undefined;
+  onLearn: (learned: boolean) => void; link: (url: string | null | undefined) => string | undefined; lesson?: Lesson;
 }) {
   const destination = access?.canConfigure ? link(access.destination) : undefined;
   const blocked = access && access.state !== 'Known';
@@ -77,6 +95,7 @@ export function FeatureRow({ feature, t, ui, access, setupState, learned, canLea
       {feature.releaseStatus !== 'available' && <> <Chip tone="unknown">{ui(`Feature${feature.releaseStatus}`)}</Chip></>}
       <span className="rgaa-feature-row__text">{t(feature.purposeKey)}</span>
       <span className="rgaa-feature-row__step"><i className="fa fa-hand-o-right" aria-hidden="true" /> {t(feature.adoptionKey)}</span>
+      {lesson && <span className="rgaa-feature-row__lesson"><LessonLink lesson={lesson} ui={ui} /></span>}
       {((setupState && setupTone[setupState]) || blocked) && <span className="rgaa-feature-row__state">
         {setupState && setupTone[setupState] && <Chip tone={setupTone[setupState]}>{ui(`SetupState.${setupState}`)}</Chip>}
         {blocked && <Chip tone={access!.state === 'Unavailable' ? 'info' : 'unknown'} icon="fa-lock">{access!.reasonCodes.length > 0 ? access!.reasonCodes.map(r => ui(r)).join(' · ') : ui('AvailabilityUnknown')}</Chip>}
@@ -125,10 +144,10 @@ export function ModuleTile({ module, features, access, setup, findings, choice, 
 }
 
 /** A module with its guidance and key features. Detail features are left to Settings reference and Ask. */
-export function ModuleCard({ module, features, t, ui, access, setup, findings, choice, learned, canLearn, busy, onLearn, link, scopeControl, showStatus }: {
+export function ModuleCard({ module, features, t, ui, access, setup, findings, choice, learned, canLearn, busy, onLearn, link, scopeControl, showStatus, lessonFor }: {
   module: Module; features: Feature[]; t: Translate; ui: Translate; access: Access[]; setup: Setup[]; findings: Finding[]; choice: Choice | undefined;
   learned: string[]; canLearn: boolean; busy: boolean; onLearn: (featureId: string, learned: boolean) => void; link: (url: string | null | undefined) => string | undefined;
-  scopeControl?: ReactNode; showStatus: boolean;
+  scopeControl?: ReactNode; showStatus: boolean; lessonFor?: LessonFor;
 }) {
   const keys = keyFeatures(features, module.id);
   const details = features.filter(f => f.areaId === module.id && !isKey(f) && !f.id.startsWith('addon-'));
@@ -155,7 +174,7 @@ export function ModuleCard({ module, features, t, ui, access, setup, findings, c
     {status.measurable > 0 && <ProgressBar value={status.setUp} total={status.measurable} label={format(ui('FeaturesSetUp'), status.setUp, status.measurable)} />}
     <ul className="rgaa-features">{keys.map(feature => <FeatureRow key={feature.id} feature={feature} t={t} ui={ui} access={access.find(a => a.capabilityId === feature.id)}
       setupState={setup.find(s => s.capabilityId === feature.id)?.state} learned={learned.includes(feature.id)} canLearn={canLearn} busy={busy}
-      onLearn={value => onLearn(feature.id, value)} link={link} />)}</ul>
+      onLearn={value => onLearn(feature.id, value)} link={link} lesson={lessonFor?.(feature.id)} />)}</ul>
     {details.length > 0 && <details className="rgaa-module__more">
       <summary>{format(ui('MoreInModule'), details.length)}</summary>
       <ul className="rgaa-more-list">{details.map(feature => {

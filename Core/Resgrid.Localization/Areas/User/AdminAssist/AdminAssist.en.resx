@@ -6330,6 +6330,9 @@
   <data xml:space="preserve" name="Ui.OpensInNewTab">
     <value>(opens in a new tab)</value>
   </data>
+  <data xml:space="preserve" name="Ui.WatchLesson">
+    <value>Watch lesson</value>
+  </data>
   <data xml:space="preserve" name="Ui.OperatingProfile">
     <value>Department operating profile</value>
   </data>

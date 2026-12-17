@@ -22,7 +22,7 @@ namespace Resgrid.Tests.ReleaseNotes;
 [TestFixture, NonParallelizable]
 public sealed class ReleaseNotesTests
 {
-	private string _mode, _runningBuild, _hosting, _allowedHosts, _feedSource, _feedScope, _previewIds;
+	private string _mode, _runningBuild, _hosting, _allowedHosts, _feedSource, _feedScope, _previewIds, _resgridBaseUrl;
 	private bool _useCatalog, _devNewest, _cacheEnabled;
 
 	[SetUp]
@@ -38,6 +38,7 @@ public sealed class ReleaseNotesTests
 		_feedScope = ReleaseNotesConfig.FeedScope;
 		_previewIds = ReleaseNotesConfig.PreviewDepartmentIds;
 		_cacheEnabled = SystemBehaviorConfig.CacheEnabled;
+		_resgridBaseUrl = SystemBehaviorConfig.ResgridBaseUrl;
 	}
 
 	[TearDown]
@@ -53,6 +54,7 @@ public sealed class ReleaseNotesTests
 		ReleaseNotesConfig.FeedScope = _feedScope;
 		ReleaseNotesConfig.PreviewDepartmentIds = _previewIds;
 		SystemBehaviorConfig.CacheEnabled = _cacheEnabled;
+		SystemBehaviorConfig.ResgridBaseUrl = _resgridBaseUrl;
 	}
 
 	[TestCase("2026.12.03", "2026.12.3", 20261203)]
@@ -189,6 +191,37 @@ public sealed class ReleaseNotesTests
 		Assert.That(otaUpdate, Is.Not.Null);
 		Assert.That(otaUpdate.Version, Is.EqualTo("2026.12.4"));
 		Assert.That(otaUpdate.Delivery, Is.EqualTo("ota"));
+	}
+
+	// Blank Hosting falls back to "does Resgrid run this deployment?": hosted regions and QA (qaapp.resgrid.dev) are SaaS
+	// and never get the self-hosted core update banner; an install on its own domain does.
+	[TestCase("https://app.resgrid.com", false)]
+	[TestCase("https://qaapp.resgrid.dev", false)]
+	[TestCase("https://rg.mylocal", true)]
+	public async Task BlankHostingTreatsResgridRunDeploymentsAsSaas(string resgridBaseUrl, bool selfHosted)
+	{
+		ReleaseNotesConfig.Mode = "Mirror";
+		ReleaseNotesConfig.UseCatalog = true;
+		ReleaseNotesConfig.RunningBuild = "4.1058.0";
+		ReleaseNotesConfig.Hosting = "";
+		SystemBehaviorConfig.ResgridBaseUrl = resgridBaseUrl;
+		SystemBehaviorConfig.CacheEnabled = false;
+
+		var newer = new ReleaseNote
+		{
+			Id = Guid.NewGuid(), Product = ReleaseProduct.Core, Variant = "", Version = "2026.12.3",
+			Status = ReleaseNoteStatus.Live, CoreBuild = "4.1065.0", PublishedOn = DateTimeOffset.UtcNow.AddDays(-1),
+			Title = new() { ["en"] = "Maint" }, Summary = new() { ["en"] = "Sum" },
+			Items = [new() { Key = "k1", Title = new() { ["en"] = "M" }, Body = new() { ["en"] = "B" } }]
+		};
+		var repo = new Mock<IReleaseNotesRepository>();
+		repo.Setup(x => x.ReadAsync(false, It.IsAny<CancellationToken>())).ReturnsAsync(new ReleaseNoteEdition(9, [newer]));
+		var service = new ReleaseNotesService(repo.Object, Mock.Of<IAcademyGuidanceStatesRepository>(),
+			Mock.Of<IAcademyEntitlementService>(), Mock.Of<ICacheProvider>());
+
+		var update = await service.GetCoreUpdateAsync(default);
+
+		Assert.That(update != null, Is.EqualTo(selfHosted));
 	}
 
 	[Test]

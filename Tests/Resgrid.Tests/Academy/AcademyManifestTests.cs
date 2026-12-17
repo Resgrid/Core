@@ -126,8 +126,43 @@ namespace Resgrid.Tests.Academy
 		{
 			AcademyManifests.Lessons.Should().HaveCount(31);
 			AcademyManifests.Validate(AcademyManifests.Set).Should().BeEmpty();
-			AcademyManifests.Tours.Select(t => t.Key).Should().BeEquivalentTo(new[] { "administrator", "dispatcher", "training-officer", "member" });
+			AcademyManifests.Tours.Select(t => t.Key).Should().BeEquivalentTo(new[] { "dispatcher", "training-officer", "member" });
 			AcademyManifests.WhatsNew.Should().NotBeEmpty();
+		}
+
+		[Test]
+		public void The_setup_wizard_is_the_only_department_setup_walkthrough()
+		{
+			// The owner's rule (2026-12-15): one department setup walkthrough. Admin Assist's Setup Wizard is it; a tour that sends members
+			// to Admin Assist, or one for administrators, is a second setup checklist on the dashboard beside the wizard's own prompt.
+			AcademyManifests.FindTour("administrator").Should().BeNull("administrators are walked through setup by the Setup Wizard");
+			foreach (var tour in AcademyManifests.Tours)
+				tour.Tasks.Where(t => string.Equals(t.Page?.Controller, "AdminAssist", StringComparison.OrdinalIgnoreCase)).Select(t => tour.Key + "." + t.Key)
+					.Should().BeEmpty("the Setup Wizard is not a tour task");
+		}
+
+		[Test]
+		public void Admin_assist_links_the_lessons_that_teach_its_features_in_the_members_language()
+		{
+			var lessons = AcademyCatalog.AdminAssistLessons("https://academy.resgrid.com", "de");
+
+			lessons.Should().NotBeEmpty();
+			lessons.Should().OnlyContain(l => l.Url.StartsWith("https://academy.resgrid.com/") && (l.AreaIds.Count > 0 || l.CapabilityIds.Count > 0));
+			lessons.Select(l => l.Id).Should().OnlyHaveUniqueItems();
+			lessons.Select(l => l.Id).Should().Equal(AcademyManifests.Lessons.Select(m => m.Id).Where(id => lessons.Any(l => l.Id == id)), "the Academy's own order");
+
+			// The lessons the retired administrator tour listed are still reachable beside the features they teach.
+			var setup = lessons.Single(l => l.Id == AcademyCatalog.SetupWizardLessonId);
+			setup.Title.Should().Be(AcademyManifests.FindLesson(AcademyCatalog.SetupWizardLessonId).Title["de"]);
+			setup.Url.Should().Be("https://academy.resgrid.com/deep-dive/lessons/01-setup-wizard/");
+			foreach (var (capability, lessonId) in new[] { ("department-settings", "02-department-settings"), ("personnel", "01-people"), ("custom-statuses", "03-custom-statuses") })
+				lessons.First(l => l.CapabilityIds.Contains(capability)).Id.Should().Be(lessonId, capability + " is taught by " + lessonId);
+
+			AcademyCatalog.AdminAssistLesson(AcademyCatalog.SetupWizardLessonId, "https://academy.resgrid.com/", "en").Title
+				.Should().Be(AcademyManifests.FindLesson(AcademyCatalog.SetupWizardLessonId).Title["en"]);
+			AcademyCatalog.AdminAssistLessons("", "en").Should().BeEmpty("a blank Academy address switches the Academy off");
+			AcademyCatalog.AdminAssistLesson(AcademyCatalog.SetupWizardLessonId, " ", "en").Should().BeNull();
+			AcademyCatalog.AdminAssistLesson("no-such-lesson", "https://academy.resgrid.com/", "en").Should().BeNull();
 		}
 
 		[Test]

@@ -12,7 +12,7 @@ import NotificationPreview from './NotificationPreview';
 import SecurityPreview from './SecurityPreview';
 import SetupWizard from './SetupWizard';
 import AreaSetupChoice from './AreaSetupChoice';
-import { ModuleCard, ModuleReadiness, ModuleTile, isKey, tiers, type Module } from './ModuleViews';
+import { ModuleCard, ModuleReadiness, ModuleTile, isKey, tiers, type Lesson, type Module } from './ModuleViews';
 import { Chip, FilterPills, FindingGroups, FindingRow, FindingSubjectsContext, Ibox, MetricRow, ResultChip, SeverityChip, StatusBar, byPriority, countFindings, countsLabel, format, isSuggestion, type Finding, type FindingSubject } from './SetupVisuals';
 import AskPanel from './AskPanel';
 import PlansPanel, { type PlanSource } from './PlansPanel';
@@ -39,6 +39,8 @@ type Catalog = {
   settings: { id: string; areaId: string; valueType: string; labelKey: string; helpKey: string; location: Location; impact: { risk: string; timingKey: string; reversibilityKey: string } }[];
   articles: { id: string; locale: string; body: string; sourcePath: string; anchor: string; packVersion: string }[];
   packs: { id: string; labelKey: string; purposeKey: string; areaIds: string[]; prerequisiteKeys: string[] }[];
+  // Academy lessons by the features they teach, and the walkthrough of the Setup Wizard itself (none when the Academy is off).
+  lessons?: Lesson[]; setupLessonId?: string;
 };
 type Overview = {
   setupPlan?: SetupPlan;
@@ -282,7 +284,10 @@ export default function AdminAssistElement({ page, setup, loadingLabel, errorLab
       onClick={() => { if (!busy) showTab(id); }}><i className={`fa ${tabIcons[id] ?? 'fa-circle-o'}`} aria-hidden="true" />{ui(id)}</button>
   </li>;
   const explore = (search = '', addons = false) => { setQuery(search); setExploreTier(addons ? 'AddOn' : ''); setExploreOpen(''); setTab('explore'); };
-  const moduleCard = (module: Module) => <ModuleCard key={module.id} module={module} features={catalog.capabilities} t={t} ui={ui}
+  // A feature's lesson is the first, in Academy order, that names it; numbered lessons come before walkthroughs.
+  const lessonFor = (featureId: string) => catalog.lessons?.find(l => l.capabilityIds.includes(featureId));
+  const setupLesson = catalog.lessons?.find(l => l.id === catalog.setupLessonId);
+  const moduleCard = (module: Module) => <ModuleCard key={module.id} module={module} features={catalog.capabilities} t={t} ui={ui} lessonFor={lessonFor}
     access={overview.access} setup={overview.capabilitySetup ?? []} findings={report.findings} choice={module.id === 'security' ? 'UseNow' : workspace.areas[module.id]}
     learned={workspace.learnedCapabilityIds} canLearn={catalog.canSetup} busy={busy} onLearn={(id, value) => void save('learn', id, String(value))} link={localLink} showStatus
     scopeControl={catalog.canSetup ? <div className="rgaa-module__scope">
@@ -417,7 +422,8 @@ export default function AdminAssistElement({ page, setup, loadingLabel, errorLab
       selectedPackIds={selectedPackIds} suggestedAreas={suggestedAreas} reviewed={reviewState} localLink={localLink}
       reportCounts={{ failed: report.failed, unknown: report.unknown, required: report.required, verified: report.verified, criticalUnknown: report.hasCriticalUncertainty }}
       save={(operation, targetId = null, choice = null, reasonCode = null) => void save(operation, targetId, choice, reasonCode)}
-      show={(page, search, addons) => page === 'explore' ? explore(search ?? '', addons ?? false) : setTab(page)} reviewPanel={reviewPanel} summary={summary} />}
+      show={(page, search, addons) => page === 'explore' ? explore(search ?? '', addons ?? false) : setTab(page)} reviewPanel={reviewPanel} summary={summary}
+      lessonFor={lessonFor} setupLesson={setupLesson} />}
     {tab === 'explore' && openModule && <div className="rgaa-explore-detail">
       <nav className="rgaa-explore-detail__bar" aria-label={t(openModule.labelKey)}>
         <button type="button" className="btn btn-white btn-sm" onClick={() => setExploreOpen('')}><i className="fa fa-th-large" aria-hidden="true" /> {ui('AllAreas')}</button>

@@ -22,11 +22,13 @@ public sealed class ReleaseNotesService(IReleaseNotesRepository repository, IAca
 	public static bool IsMode(string mode) => string.Equals(ReleaseNotesConfig.Mode, mode, StringComparison.OrdinalIgnoreCase);
 	public static bool Enabled => ReleaseNotesConfig.UseCatalog &&
 		(IsMode("Author") || IsMode("Mirror") || IsMode("Snapshot"));
+	// Blank Hosting: Resgrid-run deployments (hosted regions, QA at qaapp.resgrid.dev, dev tunnels) are SaaS;
+	// anything else is a self-hosted install. IsHostedLocation alone would call QA self-hosted.
 	internal static bool SelfHosted => (ReleaseNotesConfig.Hosting ?? "").ToLowerInvariant() switch
 	{
 		"saas" => false,
 		"selfhosted" => true,
-		_ => !InfoConfig.IsHostedLocation()
+		_ => !InfoConfig.IsResgridOperated()
 	};
 
 	public static string GetRunningCoreBuild()

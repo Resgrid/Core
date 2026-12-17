@@ -7,6 +7,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
+using Resgrid.Model.Academy;
 using Resgrid.Model.AdminAssist;
 using Resgrid.Web.Services.Filters;
 using Labels = Resgrid.Localization.Areas.User.AdminAssist.AdminAssist;
@@ -54,6 +55,9 @@ namespace Resgrid.Web.Services.Controllers.v4
 				PermissionImpactTypes = Resgrid.Services.AdminAssist.PermissionImpactService.Supported,
 				// An add-on built dark (no feature released, e.g. the LMS before it is sold) is neither listed nor offered.
 				catalog.Version, Areas = catalog.ListedAreas(), Capabilities = catalog.ListedCapabilities(), catalog.Settings, catalog.Packs, catalog.Articles,
+				// The Academy lessons the wizard links from its features, and the walkthrough of the wizard itself (its first step).
+				Lessons = AcademyCatalog.AdminAssistLessons(Resgrid.Config.SystemBehaviorConfig.AcademyUrl, CultureInfo.CurrentUICulture.Name),
+				SetupLessonId = AcademyCatalog.SetupWizardLessonId,
 				Strings = labels.GetAllStrings(true).GroupBy(s => s.Name).ToDictionary(g => g.Key, g => g.First().Value),
 				RightToLeft = CultureInfo.CurrentUICulture.TextInfo.IsRightToLeft
 			};

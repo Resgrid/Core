@@ -68,6 +68,29 @@ namespace Resgrid.Config
 			return Locations.Any(l => l?.AppUrl != null &&
 				String.Equals(l.AppUrl.Trim().TrimEnd('/'), baseUrl, StringComparison.OrdinalIgnoreCase));
 		}
+
+		/// <summary>
+		/// True when Resgrid itself runs this deployment: one of the hosted <see cref="Locations"/>
+		/// (<see cref="IsHostedLocation"/>), or a Resgrid test environment whose
+		/// <see cref="SystemBehaviorConfig.ResgridBaseUrl"/> host is resgrid.com, resgrid.dev or a subdomain
+		/// of them (QA at qaapp.resgrid.dev, developer tunnels). Gates the region switcher on the logon and
+		/// register pages: QA and dev keep it, self-hosted installs (which never use those domains) do not.
+		/// <see cref="Locations"/> cannot be overridden by config, so QA can never match it by AppUrl.
+		/// </summary>
+		public static bool IsResgridOperated()
+		{
+			if (IsHostedLocation())
+				return true;
+
+			if (!Uri.TryCreate(SystemBehaviorConfig.ResgridBaseUrl?.Trim(), UriKind.Absolute, out var baseUri))
+				return false;
+
+			var host = baseUri.Host;
+			return ResgridOperatedDomains.Any(d => String.Equals(host, d, StringComparison.OrdinalIgnoreCase) ||
+				host.EndsWith("." + d, StringComparison.OrdinalIgnoreCase));
+		}
+
+		private static readonly string[] ResgridOperatedDomains = { "resgrid.com", "resgrid.dev" };
 	}
 
 	public class ResgridSystemLocation

@@ -6345,6 +6345,9 @@
   <data xml:space="preserve" name="Ui.OpensInNewTab">
     <value>(يفتح في علامة تبويب جديدة)</value>
   </data>
+  <data xml:space="preserve" name="Ui.WatchLesson">
+    <value>شاهد الدرس</value>
+  </data>
   <data xml:space="preserve" name="Ui.OperatingProfile">
     <value>ملف تشغيل القسم</value>
   </data>

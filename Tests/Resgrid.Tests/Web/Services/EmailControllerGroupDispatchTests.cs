@@ -46,6 +46,8 @@ ADDR1: 555 MAIN ST
 ID: 2026-000153-MED
 NARR: 55 YOM";
 
+		private const string UnlabeledBody = "Station 2 open house on Saturday.\nNo response needed.";
+
 		[SetUp]
 		public void SetUp()
 		{
@@ -143,8 +145,8 @@ NARR: 55 YOM";
 		[Test]
 		public async Task An_email_the_format_finds_no_call_in_is_recorded_against_the_group_address_and_still_refused()
 		{
-			// Active911 reads only an email whose subject says "active"; this one is turned away with a 403, as before.
-			var email = GroupEmail("Dispatch 9-1-1", Active911Body);
+			// Active911 reads a page by its "CALL:" line (or a subject saying "active"); an email with neither is turned away with a 403, as before.
+			var email = GroupEmail("Station news", UnlabeledBody);
 
 			var status = ((await _controller.Receive(email, CancellationToken.None)) as IStatusCodeActionResult)?.StatusCode;
 
@@ -152,7 +154,7 @@ NARR: 55 YOM";
 			_saved.Should().BeEmpty();
 			_dropped.Verify(d => d.RecordAsync(DepartmentId, _group.DepartmentGroupId, CallEmailUpdateSources.GroupDispatchAddress, (int)CallEmailTypes.Active911,
 				DroppedDispatchEmailReasons.FormatFoundNoCall,
-				It.Is<CallEmail>(e => e.Subject == "Dispatch 9-1-1" && e.From == "cad@county.example" && e.MessageId == email.MessageID && e.TextBody == Active911Body)),
+				It.Is<CallEmail>(e => e.Subject == "Station news" && e.From == "cad@county.example" && e.MessageId == email.MessageID && e.TextBody == UnlabeledBody)),
 				Times.Once);
 		}
 
@@ -162,9 +164,32 @@ NARR: 55 YOM";
 			_dropped.Setup(d => d.RecordAsync(It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<CallEmailUpdateSources>(), It.IsAny<int>(),
 				It.IsAny<DroppedDispatchEmailReasons>(), It.IsAny<CallEmail>())).ThrowsAsync(new TimeoutException("database unavailable"));
 
-			var status = ((await _controller.Receive(GroupEmail("Dispatch 9-1-1", Active911Body), CancellationToken.None)) as IStatusCodeActionResult)?.StatusCode;
+			var status = ((await _controller.Receive(GroupEmail("Station news", UnlabeledBody), CancellationToken.None)) as IStatusCodeActionResult)?.StatusCode;
 
 			status.Should().Be(403, "a failed record is never a 400, which Postmark would retry for hours");
+		}
+
+		[Test]
+		public async Task A_labeled_page_whose_subject_does_not_say_active_becomes_a_call()
+		{
+			// Brady Twp. Fire (dept 14910), 2026-12: the CAD sends the Active911 labels under the subject "Resgrid Page".
+			var status = ((await _controller.Receive(GroupEmail("Resgrid Page", Active911Body), CancellationToken.None)) as IStatusCodeActionResult)?.StatusCode;
+
+			status.Should().Be(200);
+			_saved.Should().ContainSingle();
+			_saved[0].IncidentNumber.Should().Be("2026-000153-MED");
+			_saved[0].Name.Should().Be("Medical Unknown Problems");
+			_dropped.Verify(d => d.RecordAsync(It.IsAny<int>(), It.IsAny<int?>(), It.IsAny<CallEmailUpdateSources>(), It.IsAny<int>(),
+				It.IsAny<DroppedDispatchEmailReasons>(), It.IsAny<CallEmail>()), Times.Never);
+		}
+
+		[Test]
+		public async Task A_closed_page_is_never_raised_as_a_new_call()
+		{
+			var status = ((await _controller.Receive(GroupEmail("CLOSED 9-1-1", Active911Body), CancellationToken.None)) as IStatusCodeActionResult)?.StatusCode;
+
+			_saved.Should().BeEmpty("a close page goes to the close path, never to a new call that pages the group");
+			status.Should().Be(403, "no open call carries its ID and the format's preset has no close phrases");
 		}
 
 		[Test]

@@ -97,6 +97,38 @@ namespace Resgrid.Model.Search
 		{
 			return departmentId + "|" + entityType + "|" + entityId;
 		}
+
+		/// <summary>SQL Server widths of the bounded free-text columns (M0208). PostgreSQL stores them as unbounded citext.</summary>
+		public const int TitleMaxLength = 400;
+		public const int SummaryMaxLength = 1000;
+		public const int KeywordsMaxLength = 400;
+		public const int CategoryMaxLength = 100;
+		public const int StatusMaxLength = 50;
+
+		/// <summary>
+		/// Shortens the bounded free-text columns to the width the table holds. They carry text the department or a CAD
+		/// supplied (a call's type, a document's category), and an over-long value would otherwise fail the whole write:
+		/// the entity would drop out of search, and the call history backfill would stop on that call at every sweep.
+		/// Identifier columns are left alone, a shortened id would point at the wrong row.
+		/// </summary>
+		public void FitToColumns()
+		{
+			Title = Fit(Title, TitleMaxLength);
+			Summary = Fit(Summary, SummaryMaxLength);
+			Keywords = Fit(Keywords, KeywordsMaxLength);
+			Category = Fit(Category, CategoryMaxLength);
+			Status = Fit(Status, StatusMaxLength);
+		}
+
+		private static string Fit(string value, int max)
+		{
+			if (value == null || value.Length <= max)
+				return value;
+
+			// Never end on half of a surrogate pair: PostgreSQL's driver refuses the lone surrogate.
+			var length = char.IsHighSurrogate(value[max - 1]) ? max - 1 : max;
+			return value.Substring(0, length).TrimEnd();
+		}
 	}
 
 	/// <summary>Per-index, per-department generation key and checkpoint for the shared host (plan R4 Phase 1b item 3).</summary>

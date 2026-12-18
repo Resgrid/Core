@@ -19,21 +19,21 @@ namespace Resgrid.Services.CallEmailTemplates
 			if (email == null)
 				return null;
 
-			if (String.IsNullOrEmpty(email.TextBody))
+			// The text part, or the HTML part as text when the CAD sent nothing else.
+			var body = CadEmailText.BodyText(email);
+			if (String.IsNullOrWhiteSpace(body))
 				return null;
 
+			string[] lines = body.Split(new[] { "\r\n", "\r", "\n" }, StringSplitOptions.None);
 
-			if (String.IsNullOrEmpty(email.Subject))
-				return null;
-
-			if (!email.Subject.ToLower().Contains("active"))
+			if (!IsCallPage(email.Subject, lines))
 				return null;
 
 			Call c = new Call();
 
 			// For 7966
 			if (department == null || department.DepartmentId != 7966)
-				c.Notes = email.TextBody;
+				c.Notes = body;
 
 			c.LoggedOn = DateTime.UtcNow;
 			c.Priority = priority;
@@ -41,8 +41,6 @@ namespace Resgrid.Services.CallEmailTemplates
 			c.Dispatches = new Collection<CallDispatch>();
 			c.CallSource = (int)CallSources.EmailImport;
 			c.SourceIdentifier = email.MessageId;
-
-			string[] lines = email.TextBody.Split(new[] { "\r\n", "\r", "\n" }, StringSplitOptions.None);
 
 			var sb = new StringBuilder();
 			sb.Append("<p>");
@@ -120,6 +118,30 @@ namespace Resgrid.Services.CallEmailTemplates
 			// Always a new call: whether a follow-up page updates an open call with the same ID is the CAD update engine's decision
 			// (EmailCallUpdateService, cad-email-call-updates-plan.md D1), keyed on the incident number read above.
 			return c;
+		}
+
+		private static readonly Regex NotActiveSubject = new Regex(@"\b(close|closed|cancel\w*|cleared)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+		/// <summary>
+		/// Whether the email is a page for a call. A subject saying "active" ("ACTIVE 9-1-1") always was one. Any other subject is one
+		/// when a line of the body starts with the format's "CALL:" label, since CADs that write these labels send their own subjects
+		/// ("Resgrid Page"); until 2026-12 those emails were answered 403 and dropped. A subject saying the call is closed, cancelled
+		/// or cleared ("CLOSED 9-1-1") is still not a call to create: it is left to the close path (<see cref="CadEmailText.CloseOnlyParse"/>),
+		/// as before, because the format's built-in update preset has no close phrases, so the CAD update engine would raise it as a
+		/// new call that pages everyone.
+		/// </summary>
+		internal static bool IsCallPage(string subject, IEnumerable<string> lines)
+		{
+			if (!String.IsNullOrWhiteSpace(subject))
+			{
+				if (subject.IndexOf("active", StringComparison.OrdinalIgnoreCase) >= 0)
+					return true;
+
+				if (NotActiveSubject.IsMatch(subject))
+					return false;
+			}
+
+			return lines != null && lines.Any(line => line != null && line.Trim().StartsWith("call:", StringComparison.OrdinalIgnoreCase));
 		}
 
 		/// <summary>The text after a field prefix such as "CALL:", whatever its case (the field was found case-insensitively).</summary>

@@ -552,6 +552,87 @@ namespace Resgrid.Tests.Services
 				call.NatureOfCall.Should().Contain("Elderly fall").And.NotContain("Narr:");
 			}
 
+			// Brady Twp. Fire (dept 14910), 2026-12: the county CAD writes the Active911 labels under its own subject, and every page
+			// was answered 403 and dropped because the subject did not say "active".
+			private const string ResgridPageBody = "Call: Structure Fire\r\nADDR: 41.664244,-84.437854\r\nADDR1: 100 W SUMMIT AVE\r\nID: 26-15320\r\n";
+
+			private async Task<Call> ImportActive911(CallEmail email)
+			{
+				return await _callEmailFactory.GenerateCallFromEmailText(CallEmailTypes.Active911, email, Guid.NewGuid().ToString(), _dispatchUsers,
+					new Department { DepartmentId = 14910 }, null, null, (int)CallPriority.High, null, null, null);
+			}
+
+			[Test]
+			public async Task should_read_a_page_whose_subject_does_not_say_active()
+			{
+				var call = await ImportActive911(new CallEmail { MessageId = "400", Subject = "Resgrid Page", TextBody = ResgridPageBody, Body = ResgridPageBody });
+
+				call.Should().NotBeNull();
+				call.Name.Should().Be("Structure Fire");
+				call.Address.Should().Be("100 W SUMMIT AVE");
+				call.IncidentNumber.Should().Be("26-15320");
+				call.ExternalIdentifier.Should().Be("26-15320", "the CAD update engine matches follow-up pages on it");
+				call.Notes.Should().Be(ResgridPageBody);
+				call.CallSource.Should().Be((int)CallSources.EmailImport);
+			}
+
+			[TestCase(null)]
+			[TestCase("")]
+			[TestCase("Dispatch")]
+			public async Task should_read_a_labeled_page_with_any_other_subject(string subject)
+			{
+				var call = await ImportActive911(new CallEmail { MessageId = "401", Subject = subject, TextBody = ResgridPageBody, Body = ResgridPageBody });
+
+				call.Should().NotBeNull();
+				call.Name.Should().Be("Structure Fire");
+			}
+
+			[TestCase("CLOSED 9-1-1")]
+			[TestCase("Call Close")]
+			[TestCase("CANCELLED 9-1-1")]
+			[TestCase("Call canceled")]
+			[TestCase("Incident Cleared")]
+			public async Task should_leave_a_closed_or_cancelled_page_to_the_close_path(string subject)
+			{
+				// The format's built-in update preset has no close phrases, so a close page read as a call would be raised as a new
+				// call that pages everyone; it goes to CadEmailText.CloseOnlyParse instead, as it always did.
+				var call = await ImportActive911(new CallEmail { MessageId = "402", Subject = subject, TextBody = ResgridPageBody, Body = ResgridPageBody });
+
+				call.Should().BeNull();
+			}
+
+			[Test]
+			public async Task should_still_read_an_active_page_whatever_else_its_subject_says()
+			{
+				var call = await ImportActive911(new CallEmail { MessageId = "403", Subject = "ACTIVE 9-1-1 closed road", TextBody = ResgridPageBody, Body = ResgridPageBody });
+
+				call.Should().NotBeNull("a subject saying active was always a page");
+				call.Name.Should().Be("Structure Fire");
+			}
+
+			[Test]
+			public async Task should_not_read_an_unlabeled_email_whose_subject_does_not_say_active()
+			{
+				var body = "Please call the station about the fundraiser.\nThanks";
+
+				var call = await ImportActive911(new CallEmail { MessageId = "404", Subject = "Station news", TextBody = body, Body = body });
+
+				call.Should().BeNull("no CALL: line, so the email is not a page in this format");
+			}
+
+			[Test]
+			public async Task should_read_a_page_sent_only_as_html()
+			{
+				var html = "<html><body><p>Call: Mutual Aid</p><p>ADDR: ,</p><p>ADDR1: 23569 CO RD G</p><p>ID: 26-15412</p></body></html>";
+
+				var call = await ImportActive911(new CallEmail { MessageId = "405", Subject = "Resgrid Page", TextBody = null, Body = html });
+
+				call.Should().NotBeNull("an HTML-only page used to be dropped for having no text part");
+				call.Name.Should().Be("Mutual Aid");
+				call.Address.Should().Be("23569 CO RD G");
+				call.IncidentNumber.Should().Be("26-15412");
+			}
+
 			[Test]
 			public async Task should_not_attach_a_message_without_an_incident_number_to_an_open_call()
 			{
@@ -892,6 +973,95 @@ namespace Resgrid.Tests.Services
 
 				call.Should().NotBeNull();
 				call.NatureOfCall.Should().Be("Dispatch");
+			}
+
+			[Test]
+			public async Task should_fall_back_for_an_html_message_whose_markup_holds_pipes()
+			{
+				// MJML and Outlook wrap layout in <!--[if mso | IE]> conditional comments. Splitting the raw HTML on
+				// those pipes read the message as the Resgrid format, with markup for the type ("IE]><table ...") and
+				// the incident number; that type then overflowed SearchProjections.Category.
+				var html = "<!doctype html><html><head><style>td { font-family: Ubuntu, Helvetica; }</style></head><body>" +
+					"<!--[if mso | IE]><table align=\"center\" border=\"0\" role=\"presentation\" style=\"width:600px;\"><tr><td><![endif]-->" +
+					"<div style=\"margin:0px auto;max-width:600px;\"><p>Your weekly summary is ready.</p></div>" +
+					"<!--[if mso | IE]></td></tr></table><table align=\"center\"><tr><td><![endif]-->" +
+					"<div><p>Thanks for using our service.</p></div>" +
+					"<!--[if mso | IE]></td></tr></table><table align=\"center\"><tr><td><![endif]-->" +
+					"<div><p>Manage your notification settings.</p></div>" +
+					"<!--[if mso | IE]></td></tr></table><table align=\"center\"><tr><td><![endif]-->" +
+					"<div><p>123 Example Road</p></div>" +
+					"<!--[if mso | IE]></td></tr></table><table align=\"center\"><tr><td><![endif]-->" +
+					"<!--[if mso | IE]></td></tr></table><![endif]--></body></html>";
+
+				// Six pipes in the markup: enough segments for the raw split to have taken this for the Resgrid format.
+				html.Split('|').Length.Should().BeGreaterThanOrEqualTo(6);
+				var email = new CallEmail { MessageId = "100", Subject = "Weekly summary", Body = html, TextBody = null };
+
+				var call = await _callEmailFactory.GenerateCallFromEmailText(CallEmailTypes.Resgrid, email, Guid.NewGuid().ToString(), _dispatchUsers,
+					null, null, null, (int)CallPriority.High, SystemPriorities(), null, null);
+
+				call.Should().NotBeNull();
+				call.Type.Should().BeNull();
+				call.IncidentNumber.Should().BeNull();
+				call.Address.Should().BeNull();
+				call.Name.Should().Be("Weekly summary");
+				call.Notes.Should().Contain("WARNING: FALLBACK RESGRID EMAIL IMPORT!");
+			}
+
+			[Test]
+			public async Task should_read_the_resgrid_format_from_the_text_of_an_html_message()
+			{
+				var html = "<html><body><div dir=\"ltr\">2020-1234 | MEDICAL | 3 | 155 Main St. Carson City, NV 89701 | 12B | " +
+					"55 Y/O Male, Chest Pain | Caller is on scene<br></div></body></html>";
+				var email = new CallEmail { MessageId = "100", Subject = "Dispatch", Body = html, TextBody = null };
+
+				var call = await _callEmailFactory.GenerateCallFromEmailText(CallEmailTypes.Resgrid, email, Guid.NewGuid().ToString(), _dispatchUsers,
+					null, null, null, (int)CallPriority.High, SystemPriorities(), null, null);
+
+				call.Should().NotBeNull();
+				call.IncidentNumber.Should().Be("2020-1234");
+				call.Type.Should().Be("MEDICAL");
+				call.Priority.Should().Be((int)CallPriority.Emergency);
+				call.Address.Should().Be("155 Main St. Carson City, NV 89701");
+				call.MapPage.Should().Be("12B");
+				call.NatureOfCall.Should().Be("55 Y/O Male, Chest Pain");
+				call.Notes.Should().Be("Caller is on scene");
+			}
+
+			[Test]
+			public async Task should_keep_text_that_looks_like_markup_in_a_plain_text_body()
+			{
+				// A plain text message (Body is the text part) is not HTML: "<head>" here is what the CAD wrote, and
+				// reading it as a document head dropped it and everything after it, leaving the nature to fall back.
+				var email = BuildEmail("42|Fire|1|100 Main|A|<head> injury|Patient awake");
+
+				var call = await _callEmailFactory.GenerateCallFromEmailText(CallEmailTypes.Resgrid, email, Guid.NewGuid().ToString(), _dispatchUsers,
+					null, null, null, (int)CallPriority.High, SystemPriorities(), null, null);
+
+				call.Should().NotBeNull();
+				call.IncidentNumber.Should().Be("42");
+				call.Type.Should().Be("Fire");
+				call.Address.Should().Be("100 Main");
+				call.NatureOfCall.Should().Be("<head> injury");
+				call.Notes.Should().Be("Patient awake");
+			}
+
+			[Test]
+			public async Task should_read_the_html_part_as_text_when_the_message_also_has_a_text_part()
+			{
+				var html = "<html><head><title>Dispatch</title></head><body><p>2020-1234 | MEDICAL | 3 | 155 Main St. | 12B | " +
+					"Chest Pain | Caller is on scene</p></body></html>";
+				var text = "2020-1234 | MEDICAL | 3 | 155 Main St. | 12B | Chest Pain | Caller is on scene";
+				var email = new CallEmail { MessageId = "100", Subject = "Dispatch", Body = html, TextBody = text };
+
+				var call = await _callEmailFactory.GenerateCallFromEmailText(CallEmailTypes.Resgrid, email, Guid.NewGuid().ToString(), _dispatchUsers,
+					null, null, null, (int)CallPriority.High, SystemPriorities(), null, null);
+
+				call.Should().NotBeNull();
+				call.IncidentNumber.Should().Be("2020-1234");
+				call.Address.Should().Be("155 Main St.");
+				call.NatureOfCall.Should().Be("Chest Pain");
+				call.Notes.Should().Be("Caller is on scene");
 			}
 
 			[Test]

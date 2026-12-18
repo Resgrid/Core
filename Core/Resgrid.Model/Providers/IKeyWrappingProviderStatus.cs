@@ -30,10 +30,17 @@ namespace Resgrid.Model.Providers
 		/// <summary>Value-free reason code (e.g. kms_sealed, kms_unreachable); null when healthy.</summary>
 		public string Reason { get; init; }
 
+		/// <summary>
+		/// What actually failed, for the operator's log: the transport error chain (e.g. a TLS certificate that is not time
+		/// valid) or the HTTP status. Value-free like <see cref="Reason"/>: never a token, key, or response body. Logged by
+		/// the host; never returned over HTTP, where the reason code alone is the contract.
+		/// </summary>
+		public string Detail { get; init; }
+
 		public static KeyWrappingProviderHealth Healthy() => new KeyWrappingProviderHealth { IsHealthy = true };
 
-		public static KeyWrappingProviderHealth Unhealthy(string reason) =>
-			new KeyWrappingProviderHealth { IsHealthy = false, Reason = reason };
+		public static KeyWrappingProviderHealth Unhealthy(string reason, string detail = null) =>
+			new KeyWrappingProviderHealth { IsHealthy = false, Reason = reason, Detail = detail };
 	}
 
 	public static class KeyWrappingProviderStatusExtensions

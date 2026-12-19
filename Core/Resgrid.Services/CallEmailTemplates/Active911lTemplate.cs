@@ -120,7 +120,8 @@ namespace Resgrid.Services.CallEmailTemplates
 			return c;
 		}
 
-		private static readonly Regex NotActiveSubject = new Regex(@"\b(close|closed|cancel\w*|cleared)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+		private static readonly Regex NotActiveSubject = new Regex(@"\b(close|closed|cancel\w*|cleared)\b",
+			RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
 
 		/// <summary>
 		/// Whether the email is a page for a call. A subject saying "active" ("ACTIVE 9-1-1") always was one. Any other subject is one

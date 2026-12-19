@@ -57,6 +57,18 @@ namespace Resgrid.Tests.Services
 		}
 
 		[Test]
+		public void Body_text_is_the_text_part_else_the_html_part_without_its_head()
+		{
+			var html = "<html><head><title>Dispatch</title><style>p{margin:0;}</style></head><body><p>CALL: Fire</p><p>ID: 26-1</p></body></html>";
+
+			CadEmailText.BodyText(new CallEmail { Body = html, TextBody = null }).Should().Be("CALL: Fire\nID: 26-1",
+				"the head is not text, and each paragraph is a line");
+			CadEmailText.BodyText(new CallEmail { Body = html, TextBody = "CALL: <head> injury" }).Should().Be("CALL: <head> injury",
+				"the text part is read as the sender wrote it");
+			CadEmailText.BodyText(new CallEmail { Body = null, TextBody = null }).Should().BeNull();
+		}
+
+		[Test]
 		public void Negative_coordinates_keep_their_sign()
 		{
 			var labels = new EmailLabeledFieldsConfig { Latitude = "Latitude", Longitude = "Longitude", Coordinates = "Coords" };

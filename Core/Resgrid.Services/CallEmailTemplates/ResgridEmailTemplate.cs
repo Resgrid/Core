@@ -128,19 +128,11 @@ namespace Resgrid.Services.CallEmailTemplates
 		}
 
 		/// <summary>
-		/// The body to split. Body is the message's HTML part whenever it has one, so an HTML body is split on its text and
-		/// not its markup: e-mail builders (MJML, Outlook) wrap their layout in &lt;!--[if mso | IE]&gt; conditional comments,
-		/// and splitting raw HTML on those pipes read any HTML message as the Resgrid format. The inbound paths always put
-		/// the text part in TextBody too, so a Body that is the text part is plain text and is split as it was sent: text
-		/// that only looks like markup ("&lt;head&gt; injury") is field content, not a tag to strip.
+		/// The body to split: the text part as sent, so text that only looks like markup ("&lt;head&gt; injury") stays field
+		/// content, else the HTML part read for its text. Splitting raw HTML read any HTML message as the Resgrid format, since
+		/// e-mail builders (MJML, Outlook) wrap their layout in &lt;!--[if mso | IE]&gt; conditional comments full of pipes.
 		/// </summary>
-		private static string MessageText(CallEmail email)
-		{
-			if (String.Equals(email.Body, email.TextBody, StringComparison.Ordinal))
-				return email.Body;
-
-			return StringHelpers.HtmlToMessageText(email.Body);
-		}
+		private static string MessageText(CallEmail email) => CadEmailText.BodyText(email) ?? String.Empty;
 
 		private static string GetValue(string[] data, int index)
 		{

@@ -135,7 +135,13 @@ namespace Resgrid.Model
 			}
 		}
 
-		/// <summary>The email's body as plain text: the text body, else the HTML body with tags removed.</summary>
+		/// <summary>
+		/// The email's body as plain text: the text part as the sender wrote it, else the HTML part read for its text. The document
+		/// head (title, styles), scripts and comments are dropped and block tags start lines, so a page sent only as HTML reads like
+		/// its text part would: "&lt;head&gt;&lt;title&gt;Page&lt;/title&gt;&lt;/head&gt;&lt;p&gt;Call: Fire&lt;/p&gt;" is the line "Call: Fire".
+		/// The text part comes first because the inbound endpoint has already decoded the HTML part's entities, so text the
+		/// sender escaped ("&amp;lt;head&amp;gt; injury") reads as markup there.
+		/// </summary>
 		public static string BodyText(CallEmail email)
 		{
 			if (email == null)
@@ -144,7 +150,7 @@ namespace Resgrid.Model
 			if (!string.IsNullOrWhiteSpace(email.TextBody))
 				return email.TextBody;
 
-			return HtmlToText(email.Body);
+			return string.IsNullOrWhiteSpace(email.Body) ? email.Body : Resgrid.Framework.StringHelpers.HtmlToMessageText(email.Body);
 		}
 
 		/// <summary>HTML as plain text, line breaks kept where block elements end.</summary>

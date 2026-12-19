@@ -634,6 +634,23 @@ namespace Resgrid.Tests.Services
 			}
 
 			[Test]
+			public async Task should_read_an_html_only_page_with_a_document_head()
+			{
+				// A full HTML document: the title and styles are not text, and must not run into the first line ("Resgrid
+				// Pagep{margin:0;}Call: Mutual Aid"), which left no line starting "Call:" and dropped the page.
+				var html = "<html><head><title>Resgrid Page</title><style>p{margin:0;}</style></head><body>" +
+					"<p>Call: Mutual Aid</p><p>ADDR1: 23569 CO RD G</p><p>ID: 26-15412</p></body></html>";
+
+				var call = await ImportActive911(new CallEmail { MessageId = "406", Subject = "Resgrid Page", TextBody = null, Body = html });
+
+				call.Should().NotBeNull();
+				call.Name.Should().Be("Mutual Aid");
+				call.Address.Should().Be("23569 CO RD G");
+				call.IncidentNumber.Should().Be("26-15412");
+				call.Notes.Should().NotContain("margin").And.NotContain("Resgrid Page").And.NotContain("<");
+			}
+
+			[Test]
 			public async Task should_not_attach_a_message_without_an_incident_number_to_an_open_call()
 			{
 				// An open call entered by hand has no incident number; a page without an ID line used to update it instead of
@@ -1047,21 +1064,22 @@ namespace Resgrid.Tests.Services
 			}
 
 			[Test]
-			public async Task should_read_the_html_part_as_text_when_the_message_also_has_a_text_part()
+			public async Task should_read_a_multipart_message_from_its_text_part()
 			{
-				var html = "<html><head><title>Dispatch</title></head><body><p>2020-1234 | MEDICAL | 3 | 155 Main St. | 12B | " +
-					"Chest Pain | Caller is on scene</p></body></html>";
-				var text = "2020-1234 | MEDICAL | 3 | 155 Main St. | 12B | Chest Pain | Caller is on scene";
+				// The inbound endpoint HTML-decodes the HTML part into Body, so the sender's escaped "&lt;head&gt; injury" arrives
+				// there as a real <head> tag; reading that part as HTML dropped the nature and notes. The text part has it as written.
+				var html = "<html><body><p>42|Fire|1|100 Main|A|<head> injury|Patient awake</p></body></html>";
+				var text = "42|Fire|1|100 Main|A|<head> injury|Patient awake";
 				var email = new CallEmail { MessageId = "100", Subject = "Dispatch", Body = html, TextBody = text };
 
 				var call = await _callEmailFactory.GenerateCallFromEmailText(CallEmailTypes.Resgrid, email, Guid.NewGuid().ToString(), _dispatchUsers,
 					null, null, null, (int)CallPriority.High, SystemPriorities(), null, null);
 
 				call.Should().NotBeNull();
-				call.IncidentNumber.Should().Be("2020-1234");
-				call.Address.Should().Be("155 Main St.");
-				call.NatureOfCall.Should().Be("Chest Pain");
-				call.Notes.Should().Be("Caller is on scene");
+				call.IncidentNumber.Should().Be("42");
+				call.Address.Should().Be("100 Main");
+				call.NatureOfCall.Should().Be("<head> injury");
+				call.Notes.Should().Be("Patient awake");
 			}
 
 			[Test]

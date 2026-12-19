@@ -11,8 +11,8 @@ namespace Resgrid.Model
 
 		/// <summary>
 		/// The message's HTML part when it has one, otherwise its text part (the same string as <see cref="TextBody"/>).
-		/// Templates rely on this: a Body that is not the text part is read as HTML (ResgridEmailTemplate strips its markup
-		/// before splitting), so a caller with only text must set TextBody to it too, or text that looks like a tag
+		/// Templates read the text part when there is one (<see cref="CadEmailText.BodyText"/>) and read Body as HTML only when
+		/// there is not, so a caller with only text must set TextBody to it too, or text that looks like a tag
 		/// ("&lt;head&gt; injury") is stripped as one.
 		/// </summary>
 		public string Body { get; set; }

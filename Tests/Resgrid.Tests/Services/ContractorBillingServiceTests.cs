@@ -32,6 +32,11 @@ namespace Resgrid.Tests.Services
 		private const string User = "manager";
 		private static readonly DateTime Day = new DateTime(2026, 9, 18, 0, 0, 0, DateTimeKind.Utc);
 
+		// The contract service judges "still in force" (a compliance document's expiry, a contract's end when it is activated)
+		// against the real clock, so a date that must not have passed yet counts from today; one from Day lapses as the
+		// calendar moves on, and the test fails on a date and not a change.
+		private static DateTime Today => DateTime.UtcNow.Date;
+
 		private List<RateSchedule> _schedules;
 		private List<RateScheduleEntry> _entries;
 		private List<RateScheduleEntryBand> _bands;
@@ -245,7 +250,7 @@ namespace Resgrid.Tests.Services
 		[Test]
 		public async Task Contract_status_machine_publishes_79_and_refuses_bad_transitions()
 		{
-			var contract = await _contractService.SaveContractAsync(new ServiceContract { DepartmentId = DeptId, ContactId = "customer", Name = "Standing", ContractNumber = "WFS-1", StartOn = Day, EndOn = Day.AddMonths(6), TermsNetDays = 45, InvoiceSubmissionEmail = "ap@province.example" }, User, null, null);
+			var contract = await _contractService.SaveContractAsync(new ServiceContract { DepartmentId = DeptId, ContactId = "customer", Name = "Standing", ContractNumber = "WFS-1", StartOn = Day, EndOn = Today.AddMonths(6), TermsNetDays = 45, InvoiceSubmissionEmail = "ap@province.example" }, User, null, null);
 			contract.Status.Should().Be((int)ServiceContractStatuses.Draft);
 			(await FluentActions.Awaiting(() => _contractService.SetContractStatusAsync(contract.ServiceContractId, DeptId, ServiceContractStatuses.Suspended, User, null, null)).Should().ThrowAsync<InvalidOperationException>()).Which.Message.Should().Be("contracts_status_transition_invalid");
 
@@ -271,7 +276,7 @@ namespace Resgrid.Tests.Services
 				new ServiceContractDocumentRequirement { Name = "Signed service request", Stage = (int)DocumentRequirementStages.DeploymentStart, IsMandatory = true },
 				new ServiceContractDocumentRequirement { Name = "Bond", Stage = (int)DocumentRequirementStages.BidSubmission, ComplianceDocumentType = (int)ComplianceDocumentTypes.Bond, IsMandatory = false }
 			}, User, null, null);
-			await _contractService.SaveComplianceDocumentAsync(new DepartmentComplianceDocument { DepartmentId = DeptId, DocumentType = (int)ComplianceDocumentTypes.InsuranceCertificate, Name = "COI 2026", DocumentNumber = "POL-9", ExpiresOn = Day.AddMonths(3) }, new byte[] { 1, 2, 3 }, "coi.pdf", "application/pdf", User, null, null);
+			await _contractService.SaveComplianceDocumentAsync(new DepartmentComplianceDocument { DepartmentId = DeptId, DocumentType = (int)ComplianceDocumentTypes.InsuranceCertificate, Name = "COI 2026", DocumentNumber = "POL-9", ExpiresOn = Today.AddMonths(3) }, new byte[] { 1, 2, 3 }, "coi.pdf", "application/pdf", User, null, null);
 			await _contractService.SaveComplianceDocumentAsync(new DepartmentComplianceDocument { DepartmentId = DeptId, DocumentType = (int)ComplianceDocumentTypes.Bond, Name = "Old bond", ExpiresOn = Day.AddYears(-1) }, null, null, null, User, null, null);
 
 			var forContract = await _contractService.GetContractComplianceForContractAsync(contract.ServiceContractId, DeptId);
@@ -511,7 +516,7 @@ namespace Resgrid.Tests.Services
 		{
 			var contract = await _contractService.SaveContractAsync(new ServiceContract { DepartmentId = DeptId, ContactId = "customer", Name = "Standing", StartOn = Day, InvoiceSubmissionEmail = "ap@province.example" }, User, null, null);
 			await _contractService.SaveRequirementsAsync(contract.ServiceContractId, DeptId, new List<ServiceContractDocumentRequirement> { new ServiceContractDocumentRequirement { Name = "Insurance", Stage = (int)DocumentRequirementStages.InvoiceSubmission, ComplianceDocumentType = (int)ComplianceDocumentTypes.InsuranceCertificate }, new ServiceContractDocumentRequirement { Name = "Bond", Stage = (int)DocumentRequirementStages.InvoiceSubmission, ComplianceDocumentType = (int)ComplianceDocumentTypes.Bond } }, User, null, null);
-			await _contractService.SaveComplianceDocumentAsync(new DepartmentComplianceDocument { DepartmentId = DeptId, DocumentType = (int)ComplianceDocumentTypes.InsuranceCertificate, Name = "COI", ExpiresOn = Day.AddYears(1) }, new byte[] { 9, 9 }, "coi.pdf", "application/pdf", User, null, null);
+			await _contractService.SaveComplianceDocumentAsync(new DepartmentComplianceDocument { DepartmentId = DeptId, DocumentType = (int)ComplianceDocumentTypes.InsuranceCertificate, Name = "COI", ExpiresOn = Today.AddYears(1) }, new byte[] { 9, 9 }, "coi.pdf", "application/pdf", User, null, null);
 			var deployment = new Deployment { DeploymentId = "dep-1", DepartmentId = DeptId, ServiceContractId = contract.ServiceContractId };
 			_deploymentRows.Setup(d => d.GetByIdForDepartmentAsync("dep-1", DeptId)).ReturnsAsync(deployment);
 			_deployments.Setup(d => d.GetDeploymentByIdAsync("dep-1", DeptId)).ReturnsAsync(deployment);

@@ -91,8 +91,29 @@ jobs:
             snapshot.json
             snapshot.sha256
 
+  # The Summary section of the merged pull request (.github/pull_request_template.md) is the only
+  # text of the GitHub release and of the private build receipt's notes. No Summary text falls back
+  # to the pull request title; no linked pull request falls back to the commit subject.
+  release-summary:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract pull request summary
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 scripts/release-notes/pr-summary.py --output release-summary.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-summary
+          path: release-summary.md
+          retention-days: 14
+
   docker-build-and-push:
-    needs: [build-and-test, release-notes-snapshot]
+    needs: [build-and-test, release-notes-snapshot, release-summary]
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     environment: BuildEnv
@@ -132,8 +153,11 @@ jobs:
 
     steps:
     - uses: actions/checkout@v4
+
+    - uses: actions/download-artifact@v4
       with:
-        fetch-depth: 0
+        name: release-summary
+        path: ${{ runner.temp }}/release-summary
 
     - uses: actions/download-artifact@v4
       if: needs.release-notes-snapshot.outputs.embedded == 'true' && !matrix.context
@@ -206,19 +230,10 @@ jobs:
         DIGEST: ${{ steps.image.outputs.digest }}
       run: |
         set -euo pipefail
-        prev="$(git tag --list '4.*.0' --sort=-version:refname | head -n1 || true)"
-        {
-          git log -1 --format=%B
-          if [ -n "$prev" ]; then
-            echo ""
-            echo "### Changes since $prev"
-            git log --no-merges --pretty='- %s (%h)' "${prev}..HEAD" | head -n 200
-          fi
-        } > source-notes.md
         jq -n --arg image "$IMAGE" --arg version "$BUILD" --arg digest "$DIGEST" \
           '[{name: ($image | split("/") | last), platform: "docker", registry: $image, version: $version, digest: $digest}]' > build-artifacts.json
         python3 scripts/release-notes/github-receipt.py --product core --job "$IMAGE" --build "$BUILD" \
-          --notes source-notes.md --artifacts build-artifacts.json --output release-build.json
+          --notes "$RUNNER_TEMP/release-summary/release-summary.md" --artifacts build-artifacts.json --output release-build.json
     - name: Submit private build receipt
       if: vars.RESGRID_RELEASE_NOTES_URL != ''
       env:
@@ -239,7 +254,7 @@ jobs:
   # The changelog publishes after a production shipment is confirmed.
   # ───────────────────────────────────────────────
   github-release:
-    needs: docker-build-and-push
+    needs: [docker-build-and-push, release-summary]
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
 
@@ -249,18 +264,37 @@ jobs:
     steps:
     - uses: actions/checkout@v4
 
+    - uses: actions/download-artifact@v4
+      with:
+        name: release-summary
+        path: ${{ runner.temp }}/release-summary
+
     - name: Extract version
       id: version
       run: |
         VERSION="4.${{ github.run_number }}.0"
         echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
+    # The changelog link is a GitHub release footer only; the build receipt notes stay the bare summary.
+    - name: Compose release body
+      run: |
+        set -euo pipefail
+        {
+          if [ -s "$RUNNER_TEMP/release-summary/release-summary.md" ]; then
+            cat "$RUNNER_TEMP/release-summary/release-summary.md"
+            echo ""
+            echo "---"
+            echo ""
+          fi
+          echo "See the [Resgrid Changelog](https://resgrid.com/changelog?product=core) for shipped releases."
+        } > "$RUNNER_TEMP/release-body.md"
+
     - name: Create GitHub Release
       uses: softprops/action-gh-release@v2
       with:
         tag_name: ${{ steps.version.outputs.version }}
         name: ${{ steps.version.outputs.version }}
-        body: "See the [Resgrid Changelog](https://resgrid.com/changelog?product=core) for shipped releases."
+        body_path: ${{ runner.temp }}/release-body.md
         draft: false
         prerelease: false
         make_latest: true

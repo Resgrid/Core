@@ -28,7 +28,21 @@ namespace Resgrid.Model
 		private static readonly Regex Whitespace = new Regex(@"\s+", RegexOptions.Compiled);
 		// "<" cannot sit inside a tag: an email body full of unclosed "<" is scanned once, not once per "<" (which was quadratic).
 		private static readonly Regex Tags = new Regex(@"<[^<>]*>", RegexOptions.Compiled);
-		private static readonly Regex BreakTags = new Regex(@"<\s*(br|/p|/div|/tr|/li|/h[1-6])\s*/?\s*>", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+		// What a reader never sees: comments (an unclosed one hides the rest, as it does in a mail client), scripts, styles, the
+		// title and Office XML. "<" cannot sit inside the opening tag and an unclosed block runs to the end, so the body is
+		// scanned once however many of them it holds.
+		private static readonly Regex NonTextBlocks = new Regex(@"<!--[\s\S]*?(?:-->|$)|<(script|style|title|xml)\b[^<>]*>[\s\S]*?(?:</\1\s*>|$)",
+			RegexOptions.Compiled | RegexOptions.IgnoreCase);
+		private const string TableTagNames = "table|caption|colgroup|col|thead|tbody|tfoot|tr|td|th";
+		// Whitespace between two table tags is the source's indentation, which a mail client does not show: dropping it keeps a
+		// pretty-printed row on one line.
+		private static readonly Regex TableLayoutWhitespace = new Regex(@"(</?(?:" + TableTagNames + @")\b[^<>]*>)\s+(?=</?(?:" + TableTagNames + @")\b)",
+			RegexOptions.Compiled | RegexOptions.IgnoreCase);
+		// A cell starts with a space, so "<td>Call:</td><td>Fire</td>" reads "Call: Fire" on the row's line.
+		private static readonly Regex CellTags = new Regex(@"<(?:td|th)\b[^<>]*>", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+		private static readonly Regex BreakTags = new Regex(@"</?(?:br|hr|p|div|tr|li|ul|ol|table|pre|blockquote|h[1-6])\b[^<>]*>",
+			RegexOptions.Compiled | RegexOptions.IgnoreCase);
+		private static readonly Regex LineBreaks = new Regex(@"\r\n|\r|\n", RegexOptions.Compiled);
 
 		/// <summary>
 		/// The CAD call ID an email carries under <paramref name="config"/>, normalised, or null. <paramref name="formatKey"/> is the
@@ -136,11 +150,9 @@ namespace Resgrid.Model
 		}
 
 		/// <summary>
-		/// The email's body as plain text: the text part as the sender wrote it, else the HTML part read for its text. The document
-		/// head (title, styles), scripts and comments are dropped and block tags start lines, so a page sent only as HTML reads like
-		/// its text part would: "&lt;head&gt;&lt;title&gt;Page&lt;/title&gt;&lt;/head&gt;&lt;p&gt;Call: Fire&lt;/p&gt;" is the line "Call: Fire".
-		/// The text part comes first because the inbound endpoint has already decoded the HTML part's entities, so text the
-		/// sender escaped ("&amp;lt;head&amp;gt; injury") reads as markup there.
+		/// The email's body as plain text: the text part as the sender wrote it, else the HTML part read as text
+		/// (<see cref="HtmlToText"/>). The text part comes first because the inbound endpoint has already decoded the HTML part's
+		/// entities, so text the sender escaped ("&amp;lt;head&amp;gt; injury") reads as markup there.
 		/// </summary>
 		public static string BodyText(CallEmail email)
 		{
@@ -150,17 +162,28 @@ namespace Resgrid.Model
 			if (!string.IsNullOrWhiteSpace(email.TextBody))
 				return email.TextBody;
 
-			return string.IsNullOrWhiteSpace(email.Body) ? email.Body : Resgrid.Framework.StringHelpers.HtmlToMessageText(email.Body);
+			return HtmlToText(email.Body);
 		}
 
-		/// <summary>HTML as plain text, line breaks kept where block elements end.</summary>
+		/// <summary>
+		/// An HTML body as the lines a CAD page shows, for the line-by-line readers (labels, "Call:" lines, the call ID). The title,
+		/// styles, scripts and comments are dropped; block tags and table rows start lines; a row's cells share its line, a space
+		/// apart, so "&lt;tr&gt;&lt;td&gt;ID:&lt;/td&gt;&lt;td&gt;26-1&lt;/td&gt;&lt;/tr&gt;" is the line "ID: 26-1". Line breaks in the text itself are kept (a
+		/// CAD's &lt;pre&gt; block), each line is trimmed and blank lines are dropped.
+		/// </summary>
 		public static string HtmlToText(string html)
 		{
 			if (string.IsNullOrWhiteSpace(html))
 				return html;
 
-			var withBreaks = BreakTags.Replace(html, "\n");
-			return WebUtility.HtmlDecode(Tags.Replace(withBreaks, string.Empty));
+			var text = NonTextBlocks.Replace(html, string.Empty);
+			text = TableLayoutWhitespace.Replace(text, "$1");
+			text = CellTags.Replace(text, " ");
+			text = BreakTags.Replace(text, "\n");
+			text = WebUtility.HtmlDecode(Tags.Replace(text, string.Empty));
+
+			var lines = LineBreaks.Split(text).Select(line => line.Trim()).Where(line => line.Length > 0);
+			return string.Join("\n", lines);
 		}
 
 		/// <summary>

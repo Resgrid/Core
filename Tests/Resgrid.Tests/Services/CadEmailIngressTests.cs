@@ -53,7 +53,31 @@ namespace Resgrid.Tests.Services
 
 			text.Should().EndWith("Fire at 12 Oak St");
 			watch.Elapsed.Should().BeLessThan(TimeSpan.FromSeconds(2), "the tag pattern cannot rescan the rest of the body for every \"<\"");
-			CadEmailText.HtmlToText("Units 1 < 2 <br>Engine 2").Should().Be("Units 1 < 2 \nEngine 2", "a stray \"<\" in the text stays");
+			CadEmailText.HtmlToText("Units 1 < 2 <br>Engine 2").Should().Be("Units 1 < 2\nEngine 2", "a stray \"<\" in the text stays");
+		}
+
+		[Test]
+		public void Html_tables_keep_each_row_on_one_line()
+		{
+			var html = "<table>\n  <tr>\n    <th>Call:</th>\n    <td>Structure Fire</td>\n  </tr>\n" +
+				"  <tr><td>ID</td><td>26-1234</td></tr>\n  <tr><td>Units:<td>E1, M2\n</table>";
+
+			var text = CadEmailText.HtmlToText(html);
+
+			text.Should().Be("Call: Structure Fire\nID 26-1234\nUnits: E1, M2", "a row's cells share its line, unclosed cells included");
+			CadEmailText.AfterLabel(text, "ID").Should().Be("26-1234", "a label and its value in two cells are one line");
+			LabeledFieldsTemplate.ReadLabeledValues(new EmailLabeledFieldsConfig { Name = "Call" }, null, text)[LabeledEmailFields.Name]
+				.Should().Be("Structure Fire");
+		}
+
+		[Test]
+		public void Html_keeps_the_line_breaks_of_preformatted_text()
+		{
+			var html = "<html><body><!--[if mso]><table><tr><td><![endif]--><pre>CALL: Fire\nADDR: 100 Main St\nID: 26-1</pre>" +
+				"<!--[if mso]></td></tr></table><![endif]--></body></html>";
+
+			CadEmailText.HtmlToText(html).Should().Be("CALL: Fire\nADDR: 100 Main St\nID: 26-1",
+				"a CAD's <pre> page keeps its lines, and Outlook-only comments are not text");
 		}
 
 		[Test]

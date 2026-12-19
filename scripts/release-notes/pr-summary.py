@@ -13,6 +13,7 @@ release.
 Local check without the API:  python3 pr-summary.py --body-file body.md --output summary.md
 """
 import argparse
+import http.client
 import json
 import os
 import re
@@ -20,23 +21,75 @@ import subprocess
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
 HEADING = re.compile(r"^ {0,3}(#{1,6})(?:[ \t]+(.*?))?(?:[ \t]+#+)?[ \t]*$")
 FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
-COMMENT = re.compile(r"<!--.*?(?:-->|\Z)", re.DOTALL)
+BACKTICKS = re.compile(r"`+")
+BLANK_LINE = re.compile(r"\n[ \t]*\n")
 MAX_LENGTH = 100000
+
+
+def closes_fence(marker, fence):
+    return marker is not None and marker.group(1)[0] == fence[0] and len(marker.group(1)) >= len(fence)
+
+
+def strip_text_comments(text):
+    """Drop closed HTML comments from markdown text, keeping code spans as written. An unclosed "<!--" is text."""
+    out, pos = [], 0
+    while True:
+        start = text.find("<!--", pos)
+        tick = text.find("`", pos, start if start >= 0 else len(text))
+        if tick >= 0:
+            # A code span runs to the next backtick string of the same length in its paragraph; an unmatched one is
+            # literal backticks.
+            run = BACKTICKS.match(text, tick).end() - tick
+            paragraph = BLANK_LINE.search(text, tick)
+            close = re.compile(rf"(?<!`)`{{{run}}}(?!`)").search(text, tick + run, paragraph.start() if paragraph else len(text))
+            end = close.end() if close else tick + run
+            out.append(text[pos:end])
+            pos = end
+            continue
+        if start < 0:
+            break
+        end = text.find("-->", start + 4)
+        if end < 0:
+            break
+        out.append(text[pos:start])
+        pos = end + 3
+    out.append(text[pos:])
+    return "".join(out)
+
+
+def strip_comments(lines):
+    """The lines without closed HTML comments (the template's guidance), leaving fenced code blocks and code spans alone."""
+    out, prose, fence = [], [], None
+    for line in lines:
+        marker = FENCE.match(line)
+        if fence:
+            out.append(line)
+            if closes_fence(marker, fence):
+                fence = None
+        elif marker:
+            out.extend(strip_text_comments("\n".join(prose)).split("\n") if prose else [])
+            prose, fence = [], marker.group(1)
+            out.append(line)
+        else:
+            prose.append(line)
+    out.extend(strip_text_comments("\n".join(prose)).split("\n") if prose else [])
+    return out
 
 
 def extract_summary(body):
     """Return the text under the first "Summary" heading, without HTML comments, or ""."""
-    lines = COMMENT.sub("", (body or "").replace("\r\n", "\n").replace("\r", "\n")).split("\n")
+    lines = strip_comments((body or "").replace("\r\n", "\n").replace("\r", "\n").split("\n"))
     collected, level, fence = None, 0, None
     for line in lines:
         marker = FENCE.match(line)
         if fence:
-            if marker and marker.group(1)[0] == fence[0] and len(marker.group(1)) >= len(fence):
+            if closes_fence(marker, fence):
                 fence = None
         elif marker:
             fence = marker.group(1)
@@ -61,6 +114,9 @@ def find_pull_request(api, repo, commit, token):
     """Return the merged pull request GitHub links to the commit, or None."""
     headers = {"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28",
                "User-Agent": "resgrid-release-notes"}
+    parsed = urllib.parse.urlsplit(api)
+    if parsed.scheme != "https" or not parsed.hostname:
+        raise ValueError("GITHUB_API_URL must be an https URL")
     if token:
         headers["Authorization"] = f"Bearer {token}"
     request = urllib.request.Request(f"{api}/repos/{repo}/commits/{commit}/pulls?per_page=100", headers=headers)
@@ -72,7 +128,8 @@ def find_pull_request(api, repo, commit, token):
         except urllib.error.HTTPError as error:
             if error.code != 429 and error.code < 500 or attempt == 3:
                 raise
-        except (urllib.error.URLError, TimeoutError):
+        except (OSError, http.client.HTTPException):
+            # URLError, timeouts and resets are OSErrors; a body cut off mid-read is an HTTPException (IncompleteRead).
             if attempt == 3:
                 raise
         time.sleep(2 ** attempt)
@@ -112,7 +169,7 @@ def main():
             pull = find_pull_request(api, args.repo, args.commit, os.environ.get("GITHUB_TOKEN"))
             if not pull:
                 warn(f"No merged pull request is linked to {args.commit[:12]}; using the commit subject.")
-        except (urllib.error.URLError, TimeoutError, ValueError) as error:
+        except (OSError, http.client.HTTPException, ValueError) as error:
             reason = f"HTTP {error.code}" if isinstance(error, urllib.error.HTTPError) else type(error).__name__
             warn(f"Could not read the pull request for {args.commit[:12]} ({reason}); using the commit subject.")
             pull = None

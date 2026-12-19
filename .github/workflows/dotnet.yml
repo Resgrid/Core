@@ -46,6 +46,11 @@ jobs:
         npm ci --no-audit --no-fund
         npx playwright install --with-deps chromium
 
+    # pr-summary.py writes the release notes only after a merge to master (release-summary job), so its tests run here, on
+    # every PR, before the slow .NET build. Standard library only: the runner's python3 is enough.
+    - name: Test release-notes scripts
+      run: python3 -m unittest discover -s scripts/release-notes/tests -v
+
     - name: Restore dependencies
       run: dotnet restore
 

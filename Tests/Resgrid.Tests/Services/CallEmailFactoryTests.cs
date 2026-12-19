@@ -651,6 +651,25 @@ namespace Resgrid.Tests.Services
 			}
 
 			[Test]
+			public async Task should_read_an_html_only_page_laid_out_as_a_table()
+			{
+				// Label and value in two cells of one row, indented as a CAD template writes it. Each cell on its own line left
+				// "Call:" with nothing after it: a call with no name, address or incident number.
+				var html = "<html><body><table>\n" +
+					"  <tr>\n    <td>Call:</td>\n    <td>Structure Fire</td>\n  </tr>\n" +
+					"  <tr>\n    <td>ADDR1:</td>\n    <td>100 Main St</td>\n  </tr>\n" +
+					"  <tr>\n    <td>ID:</td>\n    <td>26-1234</td>\n  </tr>\n" +
+					"</table></body></html>";
+
+				var call = await ImportActive911(new CallEmail { MessageId = "407", Subject = "Resgrid Page", TextBody = null, Body = html });
+
+				call.Should().NotBeNull();
+				call.Name.Should().Be("Structure Fire");
+				call.Address.Should().Be("100 Main St");
+				call.IncidentNumber.Should().Be("26-1234");
+			}
+
+			[Test]
 			public async Task should_not_attach_a_message_without_an_incident_number_to_an_open_call()
 			{
 				// An open call entered by hand has no incident number; a page without an ID line used to update it instead of

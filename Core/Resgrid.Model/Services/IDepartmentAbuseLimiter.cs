@@ -4,6 +4,22 @@ using System.Threading.Tasks;
 namespace Resgrid.Model.Services
 {
 	/// <summary>
+	/// What <see cref="IDepartmentAbuseLimiter.AcquireFreePlanWorkflowRunsAsync"/> decided, so a refused event is recorded with the
+	/// cap that refused it (WorkflowRunSkipReasons.RateLimit or DailyLimit) rather than one reason for both.
+	/// </summary>
+	public enum FreePlanWorkflowCapResult
+	{
+		/// <summary>Under both caps: the runs may be queued.</summary>
+		Allowed = 0,
+
+		/// <summary>Past the per-minute event cap (WorkflowConfig.FreePlanRateLimitPerDepartmentPerMinute).</summary>
+		PerMinuteCap = 1,
+
+		/// <summary>Past the daily run cap (WorkflowConfig.FreePlanDailyRunLimit).</summary>
+		DailyCap = 2
+	}
+
+	/// <summary>
 	/// Per-department caps (<see cref="Resgrid.Config.AbuseProtectionConfig"/>) on actions that make Resgrid send mail, texts or
 	/// calls on a department's behalf. Each call counts its uses; it returns false once a window's cap is passed, and the caller
 	/// then skips the send. A cache failure lets the use through.
@@ -39,9 +55,10 @@ namespace Resgrid.Model.Services
 
 		/// <summary>
 		/// Counts one workflow trigger event of a free-plan department, starting <paramref name="runs"/> workflow runs, across every
-		/// process (the per-minute event cap and the daily run cap of WorkflowConfig), and says whether the runs may be queued.
+		/// process (the per-minute event cap and the daily run cap of WorkflowConfig), and says whether the runs may be queued and,
+		/// when not, which cap refused them (the per-minute one when both do).
 		/// </summary>
-		Task<bool> TryAcquireFreePlanWorkflowRunsAsync(int departmentId, int runs, CancellationToken cancellationToken = default);
+		Task<FreePlanWorkflowCapResult> AcquireFreePlanWorkflowRunsAsync(int departmentId, int runs, CancellationToken cancellationToken = default);
 
 		/// <summary>
 		/// Takes up to <paramref name="requested"/> address lookups from the department's daily geocoding budget (AbuseProtectionConfig,

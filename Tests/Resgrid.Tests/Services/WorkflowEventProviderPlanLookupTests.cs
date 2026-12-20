@@ -204,13 +204,14 @@ namespace Resgrid.Tests.Services
 			skipped.Should().OnlyContain(r => r.SkipReason == WorkflowRunSkipReasons.RateLimit && r.EventId == limited.EventId && r.InputPayload == "{}");
 		}
 
-		[Test]
-		public async Task Free_plan_runs_the_shared_cache_refuses_are_skipped_even_when_this_process_has_room()
+		[TestCase(FreePlanWorkflowCapResult.DailyCap, WorkflowRunSkipReasons.DailyLimit)]
+		[TestCase(FreePlanWorkflowCapResult.PerMinuteCap, WorkflowRunSkipReasons.RateLimit)]
+		public async Task Free_plan_runs_the_shared_cache_refuses_are_skipped_with_the_cap_that_refused_them(FreePlanWorkflowCapResult refusal, string skipReason)
 		{
 			// The per-process counters reset on restart and are kept separately by every web, API and worker process: the shared
-			// cache is what holds the free plan's caps across them.
+			// cache is what holds the free plan's caps across them. The skip reason names whichever shared cap refused.
 			var limiter = new Mock<IDepartmentAbuseLimiter>();
-			limiter.Setup(l => l.TryAcquireFreePlanWorkflowRunsAsync(_departmentId, 2, It.IsAny<CancellationToken>())).ReturnsAsync(false);
+			limiter.Setup(l => l.AcquireFreePlanWorkflowRunsAsync(_departmentId, 2, It.IsAny<CancellationToken>())).ReturnsAsync(refusal);
 			_container.Dispose();
 			_container = WorkflowEventProviderScopeTests.Services(_workflows.Object, _runs.Object, Mock.Of<IDepartmentsService>(), _subscriptions.Object, _projection.Object,
 				abuseLimiter: limiter.Object);
@@ -222,9 +223,9 @@ namespace Resgrid.Tests.Services
 
 			await _bus.SendMessageAsync(Dispatched(WorkflowTriggerEventType.RecordCreated));
 
-			limiter.Verify(l => l.TryAcquireFreePlanWorkflowRunsAsync(_departmentId, 2, It.IsAny<CancellationToken>()), Times.Once);
+			limiter.Verify(l => l.AcquireFreePlanWorkflowRunsAsync(_departmentId, 2, It.IsAny<CancellationToken>()), Times.Once);
 			_queue.Verify(s => s.EnqueueWorkflow(It.IsAny<WorkflowQueueItem>()), Times.Never);
-			_inserted.Should().HaveCount(workflows.Length).And.OnlyContain(r => r.Status == (int)WorkflowRunStatus.Skipped && r.SkipReason == WorkflowRunSkipReasons.DailyLimit);
+			_inserted.Should().HaveCount(workflows.Length).And.OnlyContain(r => r.Status == (int)WorkflowRunStatus.Skipped && r.SkipReason == skipReason);
 		}
 
 		[Test]
@@ -242,7 +243,7 @@ namespace Resgrid.Tests.Services
 
 			await _bus.SendMessageAsync(Dispatched(WorkflowTriggerEventType.RecordCreated));
 
-			limiter.Verify(l => l.TryAcquireFreePlanWorkflowRunsAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Never);
+			limiter.Verify(l => l.AcquireFreePlanWorkflowRunsAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Never);
 			_queue.Verify(s => s.EnqueueWorkflow(It.IsAny<WorkflowQueueItem>()), Times.Once);
 		}
 

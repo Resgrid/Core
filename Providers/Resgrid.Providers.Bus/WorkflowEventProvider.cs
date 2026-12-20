@@ -349,9 +349,12 @@ namespace Resgrid.Providers.Bus
 
 					// The counters above are this process's own (they reset on restart and each web, API and worker process keeps
 					// its own); the shared cache holds the same caps across every process. A cache outage lets the runs through.
-					if (!await scope.Resolve<IDepartmentAbuseLimiter>().TryAcquireFreePlanWorkflowRunsAsync(departmentId, workflows.Count))
+					// The skip reason names the cap that refused, as the per-process checks above do.
+					var sharedCap = await scope.Resolve<IDepartmentAbuseLimiter>().AcquireFreePlanWorkflowRunsAsync(departmentId, workflows.Count);
+					if (sharedCap != FreePlanWorkflowCapResult.Allowed)
 					{
-						await RecordSkippedAsync(scope, workflows, departmentId, eventType, envelope, payloadJson, WorkflowRunSkipReasons.DailyLimit);
+						await RecordSkippedAsync(scope, workflows, departmentId, eventType, envelope, payloadJson,
+							sharedCap == FreePlanWorkflowCapResult.PerMinuteCap ? WorkflowRunSkipReasons.RateLimit : WorkflowRunSkipReasons.DailyLimit);
 						return;
 					}
 				}

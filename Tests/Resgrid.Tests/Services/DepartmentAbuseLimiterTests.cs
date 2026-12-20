@@ -8,6 +8,7 @@ using NUnit.Framework;
 using Resgrid.Config;
 using Resgrid.Model;
 using Resgrid.Model.Providers;
+using Resgrid.Model.Services;
 using Resgrid.Services;
 
 namespace Resgrid.Tests.Services
@@ -318,11 +319,11 @@ namespace Resgrid.Tests.Services
 			WorkflowConfig.FreePlanDailyRunLimit = 5;
 			try
 			{
-				(await _limiter.TryAcquireFreePlanWorkflowRunsAsync(15065, 3)).Should().BeTrue();
-				(await _limiter.TryAcquireFreePlanWorkflowRunsAsync(15065, 3)).Should().BeFalse("3 + 3 runs is past the daily 5");
-				(await _limiter.TryAcquireFreePlanWorkflowRunsAsync(15065, 2)).Should().BeTrue("the refused event's 3 runs were given back, so 2 are left");
-				(await _limiter.TryAcquireFreePlanWorkflowRunsAsync(15065, 1)).Should().BeFalse();
-				(await _limiter.TryAcquireFreePlanWorkflowRunsAsync(15066, 1)).Should().BeTrue("each department has its own count");
+				(await _limiter.AcquireFreePlanWorkflowRunsAsync(15065, 3)).Should().Be(FreePlanWorkflowCapResult.Allowed);
+				(await _limiter.AcquireFreePlanWorkflowRunsAsync(15065, 3)).Should().Be(FreePlanWorkflowCapResult.DailyCap, "3 + 3 runs is past the daily 5");
+				(await _limiter.AcquireFreePlanWorkflowRunsAsync(15065, 2)).Should().Be(FreePlanWorkflowCapResult.Allowed, "the refused event's 3 runs were given back, so 2 are left");
+				(await _limiter.AcquireFreePlanWorkflowRunsAsync(15065, 1)).Should().Be(FreePlanWorkflowCapResult.DailyCap);
+				(await _limiter.AcquireFreePlanWorkflowRunsAsync(15066, 1)).Should().Be(FreePlanWorkflowCapResult.Allowed, "each department has its own count");
 			}
 			finally
 			{
@@ -340,9 +341,34 @@ namespace Resgrid.Tests.Services
 			WorkflowConfig.FreePlanDailyRunLimit = 100;
 			try
 			{
-				(await _limiter.TryAcquireFreePlanWorkflowRunsAsync(15065, 1)).Should().BeTrue();
-				(await _limiter.TryAcquireFreePlanWorkflowRunsAsync(15065, 1)).Should().BeTrue();
-				(await _limiter.TryAcquireFreePlanWorkflowRunsAsync(15065, 1)).Should().BeFalse();
+				(await _limiter.AcquireFreePlanWorkflowRunsAsync(15065, 1)).Should().Be(FreePlanWorkflowCapResult.Allowed);
+				(await _limiter.AcquireFreePlanWorkflowRunsAsync(15065, 1)).Should().Be(FreePlanWorkflowCapResult.Allowed);
+				(await _limiter.AcquireFreePlanWorkflowRunsAsync(15065, 1)).Should().Be(FreePlanWorkflowCapResult.PerMinuteCap,
+					"the third event in a minute is past the per-minute 2, though the day has room");
+			}
+			finally
+			{
+				WorkflowConfig.FreePlanRateLimitPerDepartmentPerMinute = perMinute;
+				WorkflowConfig.FreePlanDailyRunLimit = perDay;
+			}
+		}
+
+		[Test]
+		public async Task A_free_plan_event_past_both_caps_names_the_per_minute_cap_and_gives_its_runs_back()
+		{
+			var perMinute = WorkflowConfig.FreePlanRateLimitPerDepartmentPerMinute;
+			var perDay = WorkflowConfig.FreePlanDailyRunLimit;
+			WorkflowConfig.FreePlanRateLimitPerDepartmentPerMinute = 1;
+			WorkflowConfig.FreePlanDailyRunLimit = 2;
+			try
+			{
+				(await _limiter.AcquireFreePlanWorkflowRunsAsync(15065, 2)).Should().Be(FreePlanWorkflowCapResult.Allowed);
+				(await _limiter.AcquireFreePlanWorkflowRunsAsync(15065, 1)).Should().Be(FreePlanWorkflowCapResult.PerMinuteCap,
+					"both caps refuse; the per-minute one is named, as WorkflowEventProvider's own counters are checked in that order");
+
+				WorkflowConfig.FreePlanRateLimitPerDepartmentPerMinute = 100;
+				(await _limiter.AcquireFreePlanWorkflowRunsAsync(15065, 1)).Should().Be(FreePlanWorkflowCapResult.DailyCap,
+					"the refused event's run was given back, so the day still holds exactly the first event's 2");
 			}
 			finally
 			{

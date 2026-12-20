@@ -97,34 +97,35 @@ namespace Resgrid.Services
 			return AcquireAsync("email-change-day", departmentId.ToString(), AbuseProtectionConfig.DepartmentEmailChangesPerDay, Day);
 		}
 
-		public async Task<bool> TryAcquireFreePlanWorkflowRunsAsync(int departmentId, int runs, CancellationToken cancellationToken = default)
+		public async Task<FreePlanWorkflowCapResult> AcquireFreePlanWorkflowRunsAsync(int departmentId, int runs, CancellationToken cancellationToken = default)
 		{
 			if (departmentId <= 0 || runs <= 0)
-				return true;
+				return FreePlanWorkflowCapResult.Allowed;
 
 			var id = departmentId.ToString();
-			var allowed = await AcquireAsync("wf-free-event-min", id, WorkflowConfig.FreePlanRateLimitPerDepartmentPerMinute, Minute);
+			var withinMinute = await AcquireAsync("wf-free-event-min", id, WorkflowConfig.FreePlanRateLimitPerDepartmentPerMinute, Minute);
 
 			var counted = new List<string>();
-			allowed &= await AcquireAsync("wf-free-run-day", id, WorkflowConfig.FreePlanDailyRunLimit, Day, runs, counted);
+			var withinDay = await AcquireAsync("wf-free-run-day", id, WorkflowConfig.FreePlanDailyRunLimit, Day, runs, counted);
+
+			if (withinMinute && withinDay)
+				return FreePlanWorkflowCapResult.Allowed;
 
 			// Refused runs are taken back out of the daily count, so the runs left today can still be used by a smaller event.
-			if (!allowed)
+			foreach (var key in counted)
 			{
-				foreach (var key in counted)
+				try
 				{
-					try
-					{
-						await _cacheProvider.IncrementByAsync(key, -runs, Day);
-					}
-					catch (Exception ex)
-					{
-						Logging.LogException(ex, $"Department {id}: {runs} refused workflow runs could not be taken back out of {key}.");
-					}
+					await _cacheProvider.IncrementByAsync(key, -runs, Day);
+				}
+				catch (Exception ex)
+				{
+					Logging.LogException(ex, $"Department {id}: {runs} refused workflow runs could not be taken back out of {key}.");
 				}
 			}
 
-			return allowed;
+			// The per-minute cap is named when both refuse: the order WorkflowEventProvider checks its own per-process counters in.
+			return withinMinute ? FreePlanWorkflowCapResult.DailyCap : FreePlanWorkflowCapResult.PerMinuteCap;
 		}
 
 		public async Task<int> AcquireGeocodeLookupsAsync(int departmentId, bool isFreePlan, int requested, CancellationToken cancellationToken = default)
